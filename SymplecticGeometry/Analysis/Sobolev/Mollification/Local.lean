@@ -7,9 +7,8 @@ module
 
 public import TauCeti.Analysis.Sobolev.Mollification.Friedrichs
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
-import TauCeti.Analysis.Calculus.ContDiff.Indicator
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
 # Friedrichs' lemma on an open set
@@ -40,6 +39,14 @@ on `D`.
 
 * `SymplecticGeometry.exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub`:
   Friedrichs' lemma for a compactly supported weak solution on an open set.
+* `SymplecticGeometry.ae_eq_zero_on_sdiff_of_weak_eq`: the right-hand side `f` of such a weak
+  equation vanishes almost everywhere on `D \ K`.
+* `SymplecticGeometry.weak_eq_smul_cutoff_of_weak_eq_on`: a cut-off `χ` that is `1` near `K` and
+  supported in `D` turns the weak equation on `D` into one on all of `E`, with coefficients
+  `χ aⱼ` and right-hand side `χ f - (χ b) g`.
+* `ContDiffBump.tsupport_normed_convolution_subset_cthickening`: the convolution of a function
+  that vanishes almost everywhere off a compact `K` with a normalized bump of outer radius `r` is
+  supported in the closed `r`-thickening of `K`.
 
 ## References
 
@@ -56,26 +63,46 @@ noncomputable section
 open ContinuousLinearMap Filter Metric MeasureTheory Set Topology
 open scoped Convolution ENNReal NNReal
 
+variable {E F F' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F'] [NormedSpace ℝ F']
+
+namespace ContDiffBump
+
+/-- If `g` vanishes almost everywhere off a compact set `K`, then the convolution of `g` with the
+normalized bump `ρ` is supported in the closed `ρ.rOut`-thickening of `K`. -/
+theorem tsupport_normed_convolution_subset_cthickening [μ.IsAddHaarMeasure]
+    (ρ : ContDiffBump (0 : E)) {K : Set E} (hK : IsCompact K) {g : E → F}
+    (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) :
+    tsupport (ρ.normed μ ⋆[lsmul ℝ ℝ, μ] g) ⊆ cthickening ρ.rOut K := by
+  have hgi : g =ᵐ[μ] K.indicator g := by
+    filter_upwards [hgK] with y hy
+    by_cases hyK : y ∈ K
+    · simp [hyK]
+    · simp [hyK, hy hyK]
+  rw [convolution_congr _ (EventuallyEq.refl _ (ρ.normed μ)) hgi]
+  refine ρ.tsupport_normed_convolution_subset.trans ?_
+  refine (add_subset_add_left (closure_minimal support_indicator_subset hK.isClosed)).trans ?_
+  rw [hK.closedBall_zero_add ρ.rOut_pos.le]
+
+end ContDiffBump
+
 namespace SymplecticGeometry
 
-variable {E F F' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F'] [NormedSpace ℝ F']
-  [CompleteSpace F']
+variable [CompleteSpace F']
 
-/-- If `g` vanishes almost everywhere off a closed set `K` and `∑ⱼ aⱼ ∂_{wⱼ} g + b g = f` weakly
-on `D`, then `f` vanishes almost everywhere on `D \ K`. -/
-private theorem ae_eq_zero_of_weak_eq {p : ℝ≥0∞} [Fact (1 ≤ p)] {D K : Set E} (hD : IsOpen D)
-    (hK : IsClosed K) {g : E → F} (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) {ι' : Type*} (s : Finset ι')
+/-- If `g` vanishes almost everywhere off a closed set `K`, `f` is locally integrable on the open
+set `D`, and `∑ⱼ aⱼ ∂_{wⱼ} g + b g = f` weakly on `D`, then `f` vanishes almost everywhere on
+`D \ K`. -/
+theorem ae_eq_zero_on_sdiff_of_weak_eq {D K : Set E} (hD : IsOpen D) (hK : IsClosed K)
+    {g : E → F} (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) {ι' : Type*} (s : Finset ι')
     (a : ι' → E → F →L[ℝ] F') (w : ι' → E) (b : E → F →L[ℝ] F') {f : E → F'}
-    (hf : MemLp f p (μ.restrict D))
+    (hfl : LocallyIntegrableOn f D μ)
     (hweak : ∀ ψ : E → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ → tsupport ψ ⊆ D →
       -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • a j y (g y) +
         ψ y • fderiv ℝ (a j) y (w j) (g y)) ∂μ + ∫ y, ψ y • b y (g y) ∂μ =
           ∫ y, ψ y • f y ∂μ) :
     ∀ᵐ x ∂μ, x ∈ D \ K → f x = 0 := by
-  have hfl : LocallyIntegrableOn f D μ :=
-    locallyIntegrableOn_of_locallyIntegrable_restrict (hf.locallyIntegrable Fact.out)
   refine (hD.sdiff hK).ae_eq_zero_of_integral_contDiff_smul_eq_zero
     (hfl.mono_set sdiff_subset) fun ψ hψ hψc hψU ↦ ?_
   -- Every integrand on the left vanishes: off `K` because `g` does, on `K` because `ψ` does
@@ -93,6 +120,69 @@ private theorem ae_eq_zero_of_weak_eq {p : ℝ≥0∞} [Fact (1 ≤ p)] {D K : S
     h0 (fun y hy ↦ by simp [hy]) fun y hy ↦ by simp [image_eq_zero_of_notMem_tsupport hy]]
   simp
 
+omit [FiniteDimensional ℝ E] [CompleteSpace F'] in
+/-- Let `g` vanish almost everywhere off `K`, and let `∑ⱼ aⱼ ∂_{wⱼ} g + b g = f` weakly on `D`.
+Let the smooth `χ` be supported in `D` and equal to `1` near each point of `K`, and let `f` be
+locally integrable on `D` and `(χ b) g` locally integrable. Then
+`∑ⱼ (χ aⱼ) ∂_{wⱼ} g = χ f - (χ b) g` weakly on all of `E`: for every smooth compactly supported
+`ψ`, `-∑ⱼ ∫ (∂_{wⱼ} ψ • (χ aⱼ) g + ψ • (∂_{wⱼ} (χ aⱼ)) g) = ∫ ψ • (χ f - (χ b) g)`. -/
+theorem weak_eq_smul_cutoff_of_weak_eq_on {D K : Set E} {g : E → F}
+    (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) {ι' : Type*} (s : Finset ι')
+    (a : ι' → E → F →L[ℝ] F') (w : ι' → E) (b : E → F →L[ℝ] F') {f : E → F'}
+    (hweak : ∀ ψ : E → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ → tsupport ψ ⊆ D →
+      -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • a j y (g y) +
+        ψ y • fderiv ℝ (a j) y (w j) (g y)) ∂μ + ∫ y, ψ y • b y (g y) ∂μ =
+          ∫ y, ψ y • f y ∂μ)
+    {χ : E → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (hχt : tsupport χ ⊆ D)
+    (hχ1 : ∀ x ∈ K, ∀ᶠ y in 𝓝 x, χ y = 1) (hfl : LocallyIntegrableOn f D μ)
+    (hbg : LocallyIntegrable (fun x ↦ (χ x • b x) (g x)) μ)
+    (ψ : E → ℝ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hψc : HasCompactSupport ψ) :
+    -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • (χ y • a j y) (g y) +
+      ψ y • fderiv ℝ (fun x ↦ χ x • a j x) y (w j) (g y)) ∂μ =
+        ∫ y, ψ y • (χ y • f y - (χ y • b y) (g y)) ∂μ := by
+  set ψ' : E → ℝ := fun y ↦ χ y * ψ y
+  have hψ'K {y : E} (hy : y ∈ K) : ψ' =ᶠ[𝓝 y] ψ := by
+    filter_upwards [hχ1 y hy] with z hz
+    simp [ψ', hz]
+  have haK (j : ι') {y : E} (hy : y ∈ K) : (fun x ↦ χ x • a j x) =ᶠ[𝓝 y] a j := by
+    filter_upwards [hχ1 y hy] with z hz
+    simp [hz]
+  have hψ't : tsupport ψ' ⊆ D := (tsupport_mul_subset_left (f := χ) (g := ψ)).trans hχt
+  have hw := hweak ψ' (hχ.mul hψ) hψc.mul_left hψ't
+  have hL (j : ι') : ∫ y, (fderiv ℝ ψ y (w j) • (χ y • a j y) (g y) +
+      ψ y • fderiv ℝ (fun x ↦ χ x • a j x) y (w j) (g y)) ∂μ =
+        ∫ y, (fderiv ℝ ψ' y (w j) • a j y (g y) + ψ' y • fderiv ℝ (a j) y (w j) (g y)) ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [hgK] with y hy
+    by_cases hyK : y ∈ K
+    · rw [(hψ'K hyK).fderiv_eq, (haK j hyK).fderiv_eq, (hψ'K hyK).eq_of_nhds,
+        (haK j hyK).eq_of_nhds]
+    · simp [hy hyK]
+  have hint₁ : Integrable (fun y ↦ ψ' y • f y) μ := by
+    have hc : IsCompact (tsupport ψ') := hψc.mul_left
+    exact ((hfl.integrableOn_compact_subset hψ't hc).continuousOn_smul
+      (hχ.continuous.mul hψ.continuous).continuousOn hc).integrable_of_forall_notMem_eq_zero
+      fun y hy ↦ smul_eq_zero_of_left (image_eq_zero_of_notMem_tsupport hy) _
+  have hint₂ : Integrable (fun y ↦ ψ y • (χ y • b y) (g y)) μ :=
+    hbg.integrable_smul_left_of_hasCompactSupport hψ.continuous hψc
+  have hR₂ : ∫ y, ψ y • (χ y • b y) (g y) ∂μ = ∫ y, ψ' y • b y (g y) ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [hgK] with y hy
+    by_cases hyK : y ∈ K
+    · simp [ψ', (hχ1 y hyK).self_of_nhds]
+    · simp [hy hyK]
+  calc -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • (χ y • a j y) (g y) +
+        ψ y • fderiv ℝ (fun x ↦ χ x • a j x) y (w j) (g y)) ∂μ
+      = ∫ y, ψ' y • f y ∂μ - ∫ y, ψ' y • b y (g y) ∂μ := by
+        simp_rw [hL]
+        exact eq_sub_of_add_eq hw
+    _ = ∫ y, (ψ' y • f y - ψ y • (χ y • b y) (g y)) ∂μ := by
+        rw [integral_sub hint₁ hint₂, hR₂]
+    _ = ∫ y, ψ y • (χ y • f y - (χ y • b y) (g y)) ∂μ := by
+        congr 1
+        ext y
+        simp [ψ', smul_sub, smul_smul, mul_comm]
+
 /-- **Friedrichs' lemma on an open set.** Let `D ⊆ E` be open, `K ⊆ D` compact, `1 ≤ p < ∞`,
 and `g ∈ Lᵖ` vanish almost everywhere off `K`. Let `aⱼ`, for `j ∈ s`, be `C¹` on `D`, `wⱼ`
 directions, `b` continuous on `D` and `f ∈ Lᵖ(D)`, and suppose that `∑ⱼ aⱼ ∂_{wⱼ} g + b g = f`
@@ -102,8 +192,8 @@ Let `ρᵢ = (φ i).normed μ` be normalized bumps with a fixed ratio of radii w
 to zero. Then there is a compact `K' ⊆ D` such that the smooth functions `ρᵢ ⋆ g` are eventually
 supported in `K'`, they converge to `g` in `Lᵖ`, and
 `∑ⱼ aⱼ ∂_{wⱼ} (ρᵢ ⋆ g) + b (ρᵢ ⋆ g)` converges to `f` in `Lᵖ(D)`. -/
-theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub {p : ℝ≥0∞}
-    [Fact (1 ≤ p)] [CompleteSpace F] (hp : p ≠ ∞) {D K : Set E} (hD : IsOpen D)
+theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub [μ.IsAddHaarMeasure]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] [CompleteSpace F] (hp : p ≠ ∞) {D K : Set E} (hD : IsOpen D)
     (hK : IsCompact K) (hKD : K ⊆ D)
     {g : E → F} (hg : MemLp g p μ) (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) {ι' : Type*}
     (s : Finset ι') {a : ι' → E → F →L[ℝ] F'} (ha : ∀ j ∈ s, ContDiffOn ℝ 1 (a j) D)
@@ -122,49 +212,36 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub {p : ℝ�
       Tendsto (fun i ↦ eLpNorm ((fun x ↦ ∑ j ∈ s,
         a j x (fderiv ℝ ((φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g) x (w j)) +
           b x (((φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g) x)) - f) p (μ.restrict D)) l (𝓝 0) := by
-  have hg1 : LocallyIntegrable g μ := hg.locallyIntegrable Fact.out
-  -- A cut-off `χ` that is `1` on `cthickening (δ / 2) K` and supported in `cthickening δ K ⊆ D`.
+  have hfl : LocallyIntegrableOn f D μ :=
+    locallyIntegrableOn_of_locallyIntegrable_restrict (hf.locallyIntegrable Fact.out)
+  -- A cut-off `χ`, `1` near each point of `K' = cthickening (δ / 2) K` and supported in `D`.
   obtain ⟨δ, hδ, hδD⟩ := hK.exists_cthickening_subset_open hD hKD
-  obtain ⟨χ, hχ, hχI, hχs, hχ1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
-    isOpen_thickening isClosed_cthickening
-    (cthickening_subset_thickening' hδ (half_lt_self hδ) K)
-  have hχt : tsupport χ ⊆ D := by
-    rw [tsupport, hχs]
-    exact (closure_thickening_subset_cthickening δ K).trans hδD
-  have hχc : HasCompactSupport χ :=
-    (hK.cthickening (r := δ)).of_isClosed_subset (isClosed_tsupport χ)
-      (by rw [tsupport, hχs]; exact closure_thickening_subset_cthickening δ K)
+  set K' := cthickening (δ / 2) K
+  have hK'D : K' ⊆ D := (cthickening_mono (by linarith) K).trans hδD
+  obtain ⟨χ, hχ, hχI, hχ1, hχc, hχt⟩ :=
+    (hK.cthickening (r := δ / 2)).exists_contDiff_cutoff_eventuallyEq_one hD hK'D
   have hχle (x : E) : ‖χ x‖ ≤ 1 := by
     have := hχI (mem_range_self x)
     rw [Real.norm_eq_abs, abs_le]
     exact ⟨by linarith [this.1], this.2⟩
-  -- `V = thickening (δ / 2) K` is an open neighbourhood of `K' = cthickening (δ / 4) K` on which
-  -- `χ = 1`.
-  set V := thickening (δ / 2) K
-  set K' := cthickening (δ / 4) K
-  have hVχ {y : E} (hy : y ∈ V) : χ =ᶠ[𝓝 y] fun _ ↦ 1 :=
-    Filter.mem_of_superset (isOpen_thickening.mem_nhds hy) fun z hz ↦
-      (hχ1 z).1 (thickening_subset_cthickening _ _ hz)
-  have hK'V : K' ⊆ V := cthickening_subset_thickening' (by positivity) (by linarith) K
-  have hKV : K ⊆ V := self_subset_thickening (by positivity) K
+  have hχK (x : E) (hx : x ∈ K) : χ x = 1 :=
+    (hχ1 x (self_subset_cthickening K hx)).self_of_nhds
   -- The globalized coefficients `χ aⱼ` and `χ b`.
   set a' : ι' → E → F →L[ℝ] F' := fun j x ↦ χ x • a j x
   set b' : E → F →L[ℝ] F' := fun x ↦ χ x • b x
-  have ha'V (j : ι') {y : E} (hy : y ∈ V) : a' j =ᶠ[𝓝 y] a j := by
-    filter_upwards [hVχ hy] with z hz
+  have ha'V (j : ι') {y : E} (hy : y ∈ K') : a' j =ᶠ[𝓝 y] a j := by
+    filter_upwards [hχ1 y hy] with z hz
     simp [a', hz]
-  have hb'V {y : E} (hy : y ∈ V) : b' y = b y := by simp [b', (hVχ hy).eq_of_nhds]
-  have hχ1' : ContDiff ℝ 1 χ := hχ.of_le (mod_cast le_top)
+  have hb'V {y : E} (hy : y ∈ K') : b' y = b y := by simp [b', (hχ1 y hy).self_of_nhds]
   have ha' (j : ι') (hj : j ∈ s) : ContDiff ℝ 1 (a' j) :=
-    (hχ1'.contDiffOn.smul (ha j hj)).contDiff_of_tsupport_subset hD
-      ((tsupport_smul_subset_left _ _).trans hχt)
+    (ha j hj).contDiff_smul_of_tsupport_subset hD (hχ.of_le (mod_cast le_top)).contDiffOn hχt
   have ha'K (j : ι') (hj : j ∈ s) : ∃ C, LipschitzWith C (a' j) :=
     ContDiff.lipschitzWith_of_hasCompactSupport (𝕂 := ℝ) (hχc.smul_right (f' := a j))
       (ha' j hj) one_ne_zero
   choose! C hC using ha'K
   have hb' : Continuous b' :=
-    (((contDiffOn_zero (𝕜 := ℝ)).2 (hχ.continuous.continuousOn.smul hb)).contDiff_of_tsupport_subset
-      (n := 0) hD ((tsupport_smul_subset_left _ _).trans hχt)).continuous
+    ((contDiffOn_zero.2 hb).contDiff_smul_of_tsupport_subset hD
+      (contDiffOn_zero.2 hχ.continuous.continuousOn) hχt).continuous
   obtain ⟨B, hB⟩ := (hχc.smul_right (f' := b)).exists_bound_of_continuous hb'
   have hb'm {ν : Measure E} {u : E → F} (hu : AEStronglyMeasurable u ν) :
       AEStronglyMeasurable (fun x ↦ b' x (u x)) ν := by
@@ -194,72 +271,22 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub {p : ℝ�
       (Eventually.of_forall fun x ↦ ?_)
     rw [norm_smul]
     exact mul_le_mul_of_nonneg_right (hχle x) (norm_nonneg _)
-  -- The weak equation on all of `E` with the globalized coefficients.
-  have hweak' (ψ : E → ℝ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hψc : HasCompactSupport ψ) :
-      -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • a' j y (g y) +
-        ψ y • fderiv ℝ (a' j) y (w j) (g y)) ∂μ = ∫ y, ψ y • F₀ y ∂μ := by
-    set ψ' : E → ℝ := fun y ↦ χ y * ψ y
-    have hψ'V {y : E} (hy : y ∈ V) : ψ' =ᶠ[𝓝 y] ψ := by
-      filter_upwards [hVχ hy] with z hz
-      simp [ψ', hz]
-    have hw := hweak ψ' (hχ.mul hψ) (hψc.mul_left)
-      ((tsupport_mul_subset_left (f := χ) (g := ψ)).trans hχt)
-    have hL (j : ι') : ∫ y, (fderiv ℝ ψ y (w j) • a' j y (g y) +
-        ψ y • fderiv ℝ (a' j) y (w j) (g y)) ∂μ = ∫ y, (fderiv ℝ ψ' y (w j) • a j y (g y) +
-          ψ' y • fderiv ℝ (a j) y (w j) (g y)) ∂μ := by
-      refine integral_congr_ae ?_
-      filter_upwards [hgK] with y hy
-      by_cases hyK : y ∈ K
-      · have hyV := hKV hyK
-        rw [(hψ'V hyV).fderiv_eq, (ha'V j hyV).fderiv_eq, (ha'V j hyV).eq_of_nhds,
-          (hψ'V hyV).eq_of_nhds]
-      · simp [hy hyK]
-    have hint₁ : Integrable (fun y ↦ ψ' y • f y) μ := by
-      simp_rw [ψ', mul_comm (χ _), ← smul_smul, hχf, smul_smul, mul_comm (ψ _)]
-      exact (hf₀.locallyIntegrable Fact.out).integrable_smul_left_of_hasCompactSupport
-        (hχ.continuous.mul hψ.continuous) hψc.mul_left
-    have hint₂ : Integrable (fun y ↦ ψ y • b' y (g y)) μ :=
-      (hb'g.locallyIntegrable Fact.out).integrable_smul_left_of_hasCompactSupport
-        hψ.continuous hψc
-    have hR₂ : ∫ y, ψ y • b' y (g y) ∂μ = ∫ y, ψ' y • b y (g y) ∂μ := by
-      refine integral_congr_ae ?_
-      filter_upwards [hgK] with y hy
-      by_cases hyK : y ∈ K
-      · rw [hb'V (hKV hyK), (hψ'V (hKV hyK)).eq_of_nhds]
-      · simp [hy hyK]
-    calc -∑ j ∈ s, ∫ y, (fderiv ℝ ψ y (w j) • a' j y (g y) +
-          ψ y • fderiv ℝ (a' j) y (w j) (g y)) ∂μ
-        = ∫ y, ψ' y • f y ∂μ - ∫ y, ψ' y • b y (g y) ∂μ := by
-          simp_rw [hL]
-          exact eq_sub_of_add_eq hw
-      _ = ∫ y, (ψ' y • f y - ψ y • b' y (g y)) ∂μ := by
-          rw [integral_sub hint₁ hint₂, hR₂]
-      _ = ∫ y, ψ y • F₀ y ∂μ := by
-          congr 1
-          ext y
-          simp [F₀, ψ', smul_sub, smul_smul, mul_comm]
   -- Tau Ceti's lemma for the globalized system.
   have hlim := TauCeti.tendsto_eLpNorm_sum_apply_fderiv_convolution_sub hp s ha' hC w hg hF₀
-    hweak' hφ hR
+    (weak_eq_smul_cutoff_of_weak_eq_on hgK s a w b hweak hχ hχt
+      (fun x hx ↦ hχ1 x (self_subset_cthickening K hx)) hfl (hb'g.locallyIntegrable Fact.out))
+    hφ hR
   -- `f` vanishes almost everywhere on `D \ K`, so `χ f = f` almost everywhere on `D`.
-  have hfK := ae_eq_zero_of_weak_eq hD hK.isClosed hgK s a w b hf hweak
+  have hfK := ae_eq_zero_on_sdiff_of_weak_eq hD hK.isClosed hgK s a w b hfl hweak
   -- The mollifications are eventually supported in `K'`.
   set u : ι → E → F := fun i ↦ (φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g
-  have hgi : g =ᵐ[μ] K.indicator g := by
-    filter_upwards [hgK] with y hy
-    by_cases hyK : y ∈ K
-    · simp [hyK]
-    · simp [hyK, hy hyK]
   have hsupp : ∀ᶠ i in l, tsupport (u i) ⊆ K' := by
-    filter_upwards [hφ.eventually (gt_mem_nhds (by positivity : 0 < δ / 4))] with i hi
-    simp only [u]
-    rw [convolution_congr _ (EventuallyEq.refl _ ((φ i).normed μ)) hgi]
-    refine (φ i).tsupport_normed_convolution_subset.trans ?_
-    refine (add_subset_add_left (closure_minimal support_indicator_subset hK.isClosed)).trans ?_
-    rw [hK.closedBall_zero_add (φ i).rOut_pos.le]
-    exact cthickening_mono hi.le K
-  have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) := (φ i).contDiff_normed_convolution hg1
-  refine ⟨K', hK.cthickening, (cthickening_mono (by linarith) K).trans hδD, hu, hsupp,
+    filter_upwards [hφ.eventually (gt_mem_nhds (half_pos hδ))] with i hi
+    exact ((φ i).tsupport_normed_convolution_subset_cthickening hK hgK).trans
+      (cthickening_mono hi.le K)
+  have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) :=
+    (φ i).contDiff_normed_convolution (hg.locallyIntegrable Fact.out)
+  refine ⟨K', hK.cthickening, hK'D, hu, hsupp,
     TauCeti.tendsto_eLpNorm_normed_convolution_sub hp hφ hg, ?_⟩
   -- On `D`, the error is that of the global system plus `χ b (ρᵢ ⋆ g - g)`.
   set A : ι → E → F' := fun i ↦ (fun x ↦ ∑ j ∈ s, a' j x (fderiv ℝ (u i) x (w j))) - F₀
@@ -270,12 +297,11 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub {p : ℝ�
     have key : ∑ j ∈ s, a j x (fderiv ℝ (u i) x (w j)) + b x (u i x) =
         ∑ j ∈ s, a' j x (fderiv ℝ (u i) x (w j)) + b' x (u i x) := by
       by_cases hx : x ∈ tsupport (u i)
-      · have hxV := hK'V (hi hx)
-        simp only [hb'V hxV, fun j ↦ (ha'V j hxV).eq_of_nhds]
+      · simp only [hb'V (hi hx), fun j ↦ (ha'V j (hi hx)).eq_of_nhds]
       · simp [fderiv_of_notMem_tsupport (𝕜 := ℝ) hx, image_eq_zero_of_notMem_tsupport hx]
     have hχfx : χ x • f x = f x := by
       by_cases hxK : x ∈ K
-      · rw [(hχ1 x).1 (self_subset_cthickening K hxK), one_smul]
+      · rw [hχK x hxK, one_smul]
       · rw [hxf ⟨hxD, hxK⟩, smul_zero]
     simp only [Pi.sub_apply, Pi.add_apply, A, F₀, key, hχfx, map_sub]
     abel
