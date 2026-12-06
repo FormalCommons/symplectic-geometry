@@ -82,8 +82,10 @@ chart, `mpullback_symm_eq_inChartAt`, where `D` is the model vector space `E` of
 `TauCeti.mpullback_symm_eq_inChartAt` applies Tau Ceti's
 `TauCeti.RoughForm.mpullback_extChartAt_symm_eq_inChartAt`, which asks for a point of the interior
 of `range I`; every point of the target of the restricted chart is one. The statements and
-docstrings of `TauCeti.RoughForm.extendByZeroAlong_zero`, `_add` and `_smul` follow those of Tau
-Ceti's `TauCeti.RoughForm.extendByZero_zero`, `extendByZero_add` and `extendByZero_smul`.
+docstrings of `TauCeti.RoughForm.extendByZeroAlong_zero` and `_add` follow those of Tau Ceti's
+`TauCeti.RoughForm.extendByZero_zero` and `extendByZero_add`. `_smul` follows
+`TauCeti.RoughForm.extendByZero_smul`, with its real scalar widened to the scalars that
+`TauCeti.mpullback_smul` allows.
 
 ## References
 
