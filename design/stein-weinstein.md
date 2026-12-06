@@ -15643,6 +15643,7 @@ theorem IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq
       (∀ x, f x ≤ a → τ x = 0) ∧
       (∀ x ∈ ⋃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b,
         hW.isWeinsteinStructure.flow.stableSet p, τ x = 0) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (X x)) ∧
       ∃ Ψ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
         (∀ x, Ψ x = hW.isWeinsteinStructure.flow (τ x) x) ∧
         Ψ '' {x | g x ≤ 0} = {x | f x ≤ b}
@@ -20103,7 +20104,7 @@ flow on `unitInterval × M`. In
 `SmoothForm.liouvilleField` of `Liouville/OfPrimitive.lean`:
 
 ```lean
-theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
+theorem exists_funSMulₗ_eq_along_of_isSmoothFamily [T2Space M] [BoundarylessManifold I M]
     {Λ : unitInterval → SmoothForm I M ℝ 1} (hΛ : IsSmoothFamily (𝓡∂ 1) Λ)
     {ρ : C^∞⟮I, M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
     (hnd : ∀ r x, ρ x ≤ 0 → ((mextDerivₗ I 1 (Λ r)).bilinFormAt x).Nondegenerate)
@@ -20115,6 +20116,7 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
       ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (fun p : unitInterval × M ↦ w p.1 p.2) ∧
       (∀ r x, 0 < w r x) ∧ w 0 = 1 ∧ w 1 = 1 ∧
       (∀ r x, ρ x = 0 → w r x * μ r x = 1) ∧
+      (∀ r x, ρ x = 0 → (SmoothForm.funSMulₗ (w r) (Λ r)).val x = (Λ 0).val x) ∧
       ∀ r x, ρ x ≤ 0 →
         ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (w r) (Λ r))).bilinFormAt x).Nondegenerate
 ```

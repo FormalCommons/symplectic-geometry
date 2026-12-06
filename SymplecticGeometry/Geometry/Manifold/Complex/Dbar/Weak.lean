@@ -163,7 +163,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
   integrals over `Ω` against `exp (-ψ) • μ`; `SymplecticGeometry.integrable_weightedRestrict_iff`
-  is the same for integrability.
+  is the same for integrability and `SymplecticGeometry.lintegral_weightedRestrict` for lower
+  Lebesgue integrals.
 * `SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
   `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
   `s` for the weight `ψ'`.
@@ -174,7 +175,7 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   `μ Ω` is finite and the weight is bounded below on `Ω`.
 * `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
   compact support in `Ω` are dense in the weighted `Lᵖ` spaces.
-* `SymplecticGeometry.exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`,
+* `exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`,
   `SymplecticGeometry.exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict`: on compact
   subsets of the chart images of `Ω`, Haar measure is controlled by the weighted measure.
 * `SymplecticGeometry.integrableOn_comp_extChartAt_symm_of_memLp`,
@@ -275,6 +276,16 @@ theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpac
   rw [weightedRestrict_def]
   exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
     (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
+
+/-- For `ψ` almost everywhere measurable on `Ω`, the lower Lebesgue integral of `f ≥ 0` for the
+weighted measure is the integral of `exp (-ψ) * f` over `Ω`. The function `f` need not be
+measurable. -/
+theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f : M → ℝ≥0∞) :
+    ∫⁻ x, f x ∂weightedRestrict μ Ω ψ =
+      ∫⁻ x in Ω, ENNReal.ofReal (Real.exp (-ψ x)) * f x ∂μ := by
+  rw [weightedRestrict_def]
+  exact lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ (by fun_prop)
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f
 
 /-- For `ψ` almost everywhere measurable on `Ω`, a function `g` is integrable for the weighted
 measure exactly when `exp (-ψ) • g` is integrable over `Ω`. -/
@@ -572,14 +583,16 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
   {x : M} {K : Set E}
 
-/-- On a compact subset `K` of the chart image `D` of an open set `Ω`, coordinate integrals of a
-function `g ≥ 0` read in the preferred chart at `x` are at most a constant multiple, independent
-of `g`, of its integral for the weighted measure on `Ω`. -/
-theorem exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
-    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (hK : IsCompact K)
+/-- On a compact subset `K` of the chart image of an open set `Ω`, the integral over `K`, for the
+Haar measure of a basis `b'` of the model, of a function `g ≥ 0` read in the preferred chart at
+`x` is at most a constant multiple, independent of `g`, of its integral for the weighted measure
+on `Ω`. -/
+theorem exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
+    {ι : Type*} [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M)
+    (b' : Module.Basis ι ℝ E) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
-      ∫⁻ y in K, g ((extChartAt I x).symm y) ∂(Module.finBasis ℝ E).addHaar ≤
+      ∫⁻ y in K, g ((extChartAt I x).symm y) ∂b'.addHaar ≤
         C * ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
   -- Tau Ceti's chart comparison is stated for the Borel σ-algebra `borel E`.
   obtain rfl : ‹MeasurableSpace E› = borel E := BorelSpace.measurable_eq
@@ -597,18 +610,17 @@ theorem exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestri
     (f := fun y ↦ Real.exp (-ψ (φ.symm y))) (Real.continuous_exp.comp_continuousOn
       (hψ.neg.comp ((continuousOn_extChartAt_symm x).mono fun y hy ↦ (hLD hy).1)
         fun y hy ↦ (hLD hy).2)) fun y _ ↦ Real.exp_pos _
-  refine ⟨ENNReal.ofReal m₂⁻¹ * ENNReal.ofReal m₁⁻¹,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top, fun g ↦ ?_⟩
+  -- `b'.addHaar` is a constant multiple `c` of `(Module.finBasis ℝ E).addHaar`.
+  set c := b'.addHaar.addHaarScalarFactor (Module.finBasis ℝ E).addHaar
+  refine ⟨c * (ENNReal.ofReal m₂⁻¹ * ENNReal.ofReal m₁⁻¹), by finiteness, fun g ↦ ?_⟩
   set G : M → ℝ≥0∞ := Ω.indicator fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)) * g p
   have hG : ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ =
       ∫⁻ p, G p ∂riemannianVolume I M := by
-    have hw : AEMeasurable (fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)))
-        ((riemannianVolume I M).restrict Ω) :=
-      ENNReal.measurable_ofReal.comp_aemeasurable
-        ((Real.continuous_exp.comp_continuousOn hψ.neg).aemeasurable hΩ.measurableSet)
-    rw [weightedRestrict_def, lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ hw
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), lintegral_indicator hΩ.measurableSet]
-    rfl
+    rw [lintegral_weightedRestrict (hψ.aemeasurable hΩ.measurableSet),
+      lintegral_indicator hΩ.measurableSet]
+  rw [Measure.isAddLeftInvariant_eq_smul b'.addHaar (Module.finBasis ℝ E).addHaar,
+    Measure.restrict_smul, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, mul_assoc]
+  gcongr
   calc ∫⁻ y in K, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar
       ≤ ∫⁻ y in interior L, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := lintegral_mono_set hKL
     _ ≤ ∫⁻ y in interior L, ENNReal.ofReal m₂⁻¹ * G (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := by
@@ -637,7 +649,8 @@ theorem exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict (hΩ : IsOp
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ((Module.finBasis ℝ E).addHaar.restrict K).map (extChartAt I x).symm ≤
       C • weightedRestrict (riemannianVolume I M) Ω ψ := by
   obtain ⟨C, hC, hle⟩ :=
-    exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x hK hKD
+    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x
+      (Module.finBasis ℝ E) hK hKD
   have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
     hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
   refine ⟨C, hC, Measure.le_iff.2 fun s hs ↦ ?_⟩

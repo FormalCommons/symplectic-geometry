@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Distribution.TestFunction.Integral
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
@@ -22,8 +21,8 @@ on `Ω`, `φ = extChartAt 𝓘(ℝ, E) p`, `U = unitaryCoframeDomain E p`, `b` a
 basis of `E`, `w = Complex.basisOneI.smulTower b` the real directions, and
 `a = weakDbarChartCoeff b p b' ψ`, `b₀ = weakDbarChartZeroCoeff b p b' ψ` the coefficients of the
 chart system of `Dbar/CoordFrameSystem.lean`. This file shows that on a smooth `(0,1)`-form `f`
-supported in `U ∩ Ω`, with readings `G = coordFrameReading b p f` on the coordinate vectors, the
-first component of the system computes the weighted formal adjoint `ϑ_ψ f`
+supported in `U ∩ Ω`, with readings `G = RoughForm.coordFrameReading b p f` on the coordinate
+vectors, the first component of the system computes the weighted formal adjoint `ϑ_ψ f`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`): at every `z ∈ φ '' (U ∩ Ω)`,
 
 `(∑ j, a j z (∂_{w j} G z) + b₀ z (G z)).1 = κ z ϑ_ψ f (φ.symm z) e^{-ψ (φ.symm z)}`,
@@ -39,7 +38,7 @@ representatives to `f` itself through
 tests the right side above against every real test function on `φ '' (U ∩ Ω)`. Integrating by parts
 in each direction `w j`
 (`SymplecticGeometry.neg_integral_sum_fderiv_smul_weakDbarChartCoeff_eq_integral_smul`, for the
-readings `G`, smooth by `SymplecticGeometry.contDiffOn_coordFrameReading`) turns the left side
+readings `G`, smooth by `TauCeti.SmoothForm.contDiffOn_coordFrameReading`) turns the left side
 of the weak identity into the left side above. Both sides are continuous on
 `φ '' (U ∩ Ω)`, so Tau Ceti's `IsOpen.eqOn_zero_of_integral_contDiff_smul_eq_zero` concludes.
 
@@ -88,7 +87,7 @@ variable [T2Space M] [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace
 /-- **The first component of the chart system on a smooth `(0,1)`-form, tested.** Let `Ω` be
 open, `ψ` a weight smooth on `Ω`, and `f` a smooth `1`-form of type `(0,1)` whose support lies in
 `U ∩ Ω`, where `U = unitaryCoframeDomain E p`. Write `φ` for the extended chart at `p`,
-`G = coordFrameReading b p f`, `w = Complex.basisOneI.smulTower b`,
+`G = RoughForm.coordFrameReading b p f`, `w = Complex.basisOneI.smulTower b`,
 `a = weakDbarChartCoeff b p b' ψ`, `b₀ = weakDbarChartZeroCoeff b p b' ψ` and `κ` for the
 Riemannian Jacobian of `φ.symm` for `b'`. Then for every smooth real `g` with compact support in
 `φ '' (U ∩ Ω)`, for the Haar measure of `b'`,
@@ -101,8 +100,8 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
     (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g)
     (hgD : tsupport g ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     ∫ y, g y • (∑ j, weakDbarChartCoeff b p b' ψ j y
-        (fderiv ℝ (coordFrameReading b p f.val) y (Complex.basisOneI.smulTower b j)) +
-      weakDbarChartZeroCoeff b p b' ψ y (coordFrameReading b p f.val y)).1 ∂b'.addHaar =
+        (fderiv ℝ (RoughForm.coordFrameReading b p f.val) y (Complex.basisOneI.smulTower b j)) +
+      weakDbarChartZeroCoeff b p b' ψ y (RoughForm.coordFrameReading b p f.val y)).1 ∂b'.addHaar =
     ∫ y, g y • (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm y •
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
           ((extChartAt 𝓘(ℝ, E) p).symm y) *
@@ -111,7 +110,7 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   set φ := extChartAt 𝓘(ℝ, E) p
   set S' := φ.target ∩ φ.symm ⁻¹' Ω
   set w := Complex.basisOneI.smulTower b
-  set G := coordFrameReading b p f.val with hGdef
+  set G := RoughForm.coordFrameReading b p f.val with hGdef
   have hS'm : MeasurableSet S' := (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet
   have hgS : tsupport g ⊆ S' :=
     hgD.trans (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
@@ -145,12 +144,12 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
         b'.addHaar hΩ).1 ((ae_weightedRestrict_iff hψm).1 h) p)
   -- Integration by parts, and its first component.
   have hGc : ContDiffOn ℝ 1 G S' :=
-    ((contDiffOn_coordFrameReading b p f).mono inter_subset_left).of_le (by simp)
+    ((SmoothForm.contDiffOn_coordFrameReading b p f).mono inter_subset_left).of_le (by simp)
   have hint : Integrable (fun y ↦ ∑ j, fderiv ℝ g y (w j) •
       weakDbarChartCoeff b p b' ψ j y (G y)) b'.addHaar :=
     integrable_finsetSum _ fun j _ ↦
       (((contDiffOn_weakDbarChartCoeff b p b' hψ j).continuousOn.clm_apply
-        ((contDiffOn_coordFrameReading b p f).continuousOn.mono
+        ((SmoothForm.contDiffOn_coordFrameReading b p f).continuousOn.mono
           inter_subset_left)).locallyIntegrableOn
           hS'm).integrable_smul_left_of_hasCompactSupport
         ((hg.continuous_fderiv (by simp)).clm_apply continuous_const).continuousOn
@@ -168,13 +167,12 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   · -- The representative of `F` and `f` have the same readings at almost every point of `S'`.
     filter_upwards [hchart hFs] with y hy
     by_cases hyS : y ∈ S'
-    · have hG' : coordFrameReading b p (fun x ↦
+    · have hG' : RoughForm.coordFrameReading b p (fun x ↦
           (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x)) y =
           G y := by
         funext k
-        rw [hGdef, coordFrameReading_apply, coordFrameReading_apply]
-        exact (mpullbackWithin_apply_one _ _ _ _ _).trans (by
-          rw [hy hyS]; exact (mpullbackWithin_apply_one _ _ _ _ _).symm)
+        rw [hGdef, RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin,
+          RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hy hyS]
       rw [hG']
     · simp [fderiv_of_notMem_tsupport ℝ fun h ↦ hyS (hgS h)]
   · -- The image of `F` under the adjoint is `ϑ_ψ f` at almost every point of `S'`.
@@ -187,7 +185,7 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
 /-- **The chart system computes the weighted formal adjoint of `∂̄` on smooth `(0,1)`-forms.** Let
 `Ω` be open, `ψ` a weight smooth on `Ω`, and `f` a smooth `1`-form of type `(0,1)` whose support
 lies in `U ∩ Ω`, where `U = unitaryCoframeDomain E p`. Write `φ` for the extended chart at `p`,
-`G = coordFrameReading b p f` for the readings of `f` on the coordinate vectors,
+`G = RoughForm.coordFrameReading b p f` for the readings of `f` on the coordinate vectors,
 `w = Complex.basisOneI.smulTower b`, `a = weakDbarChartCoeff b p b' ψ`,
 `b₀ = weakDbarChartZeroCoeff b p b' ψ` and `κ` for the Riemannian Jacobian of `φ.symm` for `b'`.
 Then at every `z ∈ φ '' (U ∩ Ω)`,
@@ -199,8 +197,8 @@ theorem fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun
     (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p ∩ Ω) {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     (∑ j, weakDbarChartCoeff b p b' ψ j z
-        (fderiv ℝ (coordFrameReading b p f.val) z (Complex.basisOneI.smulTower b j)) +
-      weakDbarChartZeroCoeff b p b' ψ z (coordFrameReading b p f.val z)).1 =
+        (fderiv ℝ (RoughForm.coordFrameReading b p f.val) z (Complex.basisOneI.smulTower b j)) +
+      weakDbarChartZeroCoeff b p b' ψ z (RoughForm.coordFrameReading b p f.val z)).1 =
     riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
           ((extChartAt 𝓘(ℝ, E) p).symm z) *
@@ -213,7 +211,7 @@ theorem fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun
   have hS'm : MeasurableSet S' := (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet
   -- Both sides are continuous on `S'`.
   have hLc := (continuousOn_sum_weakDbarChartCoeff_add b p b' hΩ hψ
-    (((contDiffOn_coordFrameReading b p f).mono inter_subset_left).of_le (by simp))).fst
+    (((SmoothForm.contDiffOn_coordFrameReading b p f).mono inter_subset_left).of_le (by simp))).fst
   have hsymm : ContinuousOn φ.symm S' := (continuousOn_extChartAt_symm p).mono inter_subset_left
   have hRc : ContinuousOn (fun y ↦ riemannianJacobian (I := 𝓘(ℝ, E)) b' φ.symm y •
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f (φ.symm y) *

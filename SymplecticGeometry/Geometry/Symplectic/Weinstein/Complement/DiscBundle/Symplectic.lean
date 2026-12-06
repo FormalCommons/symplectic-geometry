@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
@@ -874,8 +875,8 @@ theorem notMem_image_discBundleEmbedding_iff
       hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover w
   -- The trajectory of a point of the completion is an integral curve of the completion field.
   have hflow (z : hW.Completion) :
-      IsMIntegralCurveOn (fun t ↦ flowOf hW.completionField t z) hW.completionField univ :=
-    (isMIntegralCurveOn_flowOf hv z).mono fun t _ ↦ hc.mem_flowDomain t z
+      IsMIntegralCurve (fun t ↦ flowOf hW.completionField t z) hW.completionField :=
+    isMIntegralCurve_flowOf hv hc z
   -- The points of the range of `Θ` off the zero set are the images of the flow-out below `T`.
   have hrange : (x : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) ↔
       ∃ φ u, ∃ hu : u < -log (1 - π * k * ε ^ 2),
@@ -927,14 +928,13 @@ theorem notMem_image_discBundleEmbedding_iff
         (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 (hlt' t)⟩
     have hjL : j ∘ L = fun t ↦ flowOf hW.completionField (max t 0) z := rfl
     have hLc : Continuous L :=
-      ((((hflow z).continuousOn.comp_continuous (continuous_id.max continuous_const)
-        fun _ ↦ mem_univ _).subtype_mk _).subtype_mk _)
+      ((((hflow z).continuous.comp (continuous_id.max continuous_const)).subtype_mk _).subtype_mk _)
     have hL0 : L 0 = q.symm x := hjinj (by simp [j, L, z])
     refine ⟨q ∘ L, by simp [hL0], ?_⟩
     rw [q.isMIntegralCurveOn_comp_iff (by simp) hqZ]
     refine hj.isMIntegralCurveOn_of_comp (by simp) (fun t _ ↦ hZ _) hLc.continuousOn ?_
     rw [hjL]
-    exact ((hflow z).mono (subset_univ _)).congr fun t ht ↦ by
+    exact ((hflow z).isMIntegralCurveOn _).congr fun t ht ↦ by
       simp only [max_eq_left (mem_Ici.1 ht)]
   · rintro ⟨γ, hγ0, hγ⟩ ⟨φ, u, hu, hxu⟩
     -- The curve `j ∘ q⁻¹ ∘ γ` is the forward orbit of `z`, which stays below `T`.
@@ -943,7 +943,7 @@ theorem notMem_image_discBundleEmbedding_iff
       simpa [Function.comp_def] using hγ
     have hc' := hδ.map_of_mfderiv_eq (fun t _ ↦ (hj _).mdifferentiableAt (by simp))
       (fun t _ ↦ hZ _)
-    have heq := hc'.eqOn_of_isPreconnected ((hflow z).mono (subset_univ _)) isPreconnected_Ici
+    have heq := hc'.eqOn_of_isPreconnected ((hflow z).isMIntegralCurveOn _) isPreconnected_Ici
       self_mem_Ici (fun _ _ ↦ hv _)
       (by rw [Function.comp_apply, Function.comp_apply, hγ0, flowOf_zero])
     have hzu : z = flowOf hW.completionField u (hW.completionEnd (0, e φ)) := by

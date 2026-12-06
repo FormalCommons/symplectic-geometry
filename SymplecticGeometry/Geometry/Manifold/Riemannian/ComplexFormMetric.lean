@@ -47,9 +47,13 @@ image `p` of a point `y` of the chart target as the pullback of the form by the 
 `y` (`SymplecticGeometry.WithHermitianGram.trivializationAt_extChartAt_symm_apply_snd_apply`), as
 Tau Ceti's `TauCeti.RoughForm.inChartAt_eq_trivializationAt` does for rough forms. Over a compact
 subset of the chart target, Tau Ceti's
-`Bundle.Trivialization.exists_norm_symm_le_and_norm_le_of_isCompact` then bounds these pullbacks
-by a constant times the Hermitian Gram norm of the form
-(`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`).
+`Bundle.Trivialization.exists_norm_symm_le_and_norm_le_of_isCompact` bounds this trivialization
+and its inverse uniformly
+(`SymplecticGeometry.WithHermitianGram.exists_norm_le_and_norm_trivializationAt_snd_le`),
+so these pullbacks are bounded by a constant times the Hermitian Gram norm of the form
+(`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`),
+and conversely
+(`WithHermitianGram.exists_norm_le_of_norm_apply_mfderivWithin_extChartAt_symm_le`).
 
 The fibres of the copy are also real inner product spaces, for the real part of the Hermitian
 Gram product (`SymplecticGeometry.WithHermitianGram.instInnerProductSpaceReal`), which is the
@@ -106,7 +110,11 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
 * `SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`:
   over a compact subset of a chart target, the pullbacks of forms by the inverse chart are
-  bounded by a constant times their Hermitian Gram norm.
+  bounded by a constant times their Hermitian Gram norm, and
+  `WithHermitianGram.exists_norm_le_of_norm_apply_mfderivWithin_extChartAt_symm_le` bounds the
+  Hermitian Gram norm by the pullbacks in turn. Both come from
+  `SymplecticGeometry.WithHermitianGram.exists_norm_le_and_norm_trivializationAt_snd_le`, the
+  uniform bounds on the trivialization at `x` and its inverse over the compact set.
 
 * `SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`: for a `C^n`
   Riemannian metric, the real inner product of the copy is `C^n`.
@@ -517,6 +525,29 @@ instance instContinuousFiberNorm :
   refine ⟨((hpart reCLM).add (hpart imCLM)).sqrt.congr fun z ↦ ?_⟩
   rw [Pi.add_apply, toWithHermitianGram_symm_apply, ← norm_sq_eq, Real.sqrt_sq (norm_nonneg _)]
 
+/-- Over a compact subset `K` of the target of the extended chart at `x`, the trivialization at `x`
+of the copy and its inverse are uniformly bounded: there are `C` and `C'` such that, at every
+`y ∈ K`, every form `ω` at `φ⁻¹ y` has `‖ω‖ ≤ C ‖e ω‖` and `‖e ω‖ ≤ C' ‖ω‖`, where `e ω` is the
+reading of `ω` in the trivialization, a form on the model. -/
+theorem exists_norm_le_and_norm_trivializationAt_snd_le (x : M) {K : Set E}
+    (hK : IsCompact K) (hKt : K ⊆ (extChartAt I x).target) :
+    ∃ C C' : NNReal, ∀ y ∈ K, ∀ ω : WithHermitianGram I M k ((extChartAt I x).symm y),
+      ‖ω‖ ≤ C * ‖(trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
+          ⟨(extChartAt I x).symm y, ω⟩).2‖ ∧
+        ‖(trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
+          ⟨(extChartAt I x).symm y, ω⟩).2‖ ≤ C' * ‖ω‖ := by
+  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
+  have hbase : ∀ y ∈ (extChartAt I x).target, (extChartAt I x).symm y ∈ e.baseSet := by
+    intro y hy
+    rw [trivializationAt_baseSet]
+    exact TauCeti.extChartAt_symm_mem_chart_source hy
+  obtain ⟨C, C', hC⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact ℂ
+    (hK.image_of_continuousOn ((continuousOn_extChartAt_symm x).mono hKt))
+    (by rintro _ ⟨y, hy, rfl⟩; exact hbase y (hKt hy))
+  refine ⟨C, C', fun y hy ω ↦ ?_⟩
+  have hc := hC _ ⟨y, hy, rfl⟩ (e ⟨(extChartAt I x).symm y, ω⟩).2
+  rwa [e.symm_apply_apply_mk (hbase y (hKt hy))] at hc
+
 /-- Over a compact subset `K` of the target of the extended chart at `x`, the pullbacks by the
 inverse chart of forms in the copy are bounded by a constant times their Hermitian Gram norm: there
 is `C` with `‖ω (dφ⁻¹ v₁, …, dφ⁻¹ vₖ)‖ ≤ C ‖ω‖ ∏ ‖vᵢ‖` at every `y ∈ K`, for every form `ω` at
@@ -528,22 +559,33 @@ theorem exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set
       ‖(toWithHermitianGram I M k ((extChartAt I x).symm y)).symm ω
           (fun i ↦ mfderivWithin 𝓘(ℝ, E) I (extChartAt I x).symm (Set.range I) y (v i))‖ ≤
         C * ‖ω‖ * ∏ i, ‖v i‖ := by
-  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
-  have hbase : ∀ y ∈ (extChartAt I x).target, (extChartAt I x).symm y ∈ e.baseSet := by
-    intro y hy
-    rw [trivializationAt_baseSet]
-    exact TauCeti.extChartAt_symm_mem_chart_source hy
-  -- The model fibre norm of the coordinates of `ω` is at most `C ‖ω‖` over the image of `K`.
-  obtain ⟨_, C, hC⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact ℂ
-    (hK.image_of_continuousOn ((continuousOn_extChartAt_symm x).mono hKt))
-    (by rintro _ ⟨y, hy, rfl⟩; exact hbase y (hKt hy))
+  obtain ⟨_, C, hC⟩ := exists_norm_le_and_norm_trivializationAt_snd_le (k := k)
+    x hK hKt
   refine ⟨C, fun y hy ω v ↦ ?_⟩
-  have hc := (hC _ ⟨y, hy, rfl⟩ (e ⟨(extChartAt I x).symm y, ω⟩).2).2
-  rw [e.symm_apply_apply_mk (hbase y (hKt hy))] at hc
   rw [← trivializationAt_extChartAt_symm_apply_snd_apply x (hKt hy)]
-  calc _ ≤ ‖(e ⟨(extChartAt I x).symm y, ω⟩).2‖ * ∏ i, ‖v i‖ :=
-        ContinuousAlternatingMap.le_opNorm _ _
-    _ ≤ _ := by gcongr
+  refine (ContinuousAlternatingMap.le_opNorm _ _).trans ?_
+  gcongr
+  exact (hC y hy ω).2
+
+/-- Over a compact subset `K` of the target of the extended chart at `x`, the Hermitian Gram norm
+of a form is bounded by a constant times a bound on its pullback by the inverse chart: there is `C`
+such that, at every `y ∈ K`, if a form `η` at `φ⁻¹ y` satisfies
+`‖η (dφ⁻¹ v₁, …, dφ⁻¹ vₖ)‖ ≤ B ∏ ‖vᵢ‖` for all vectors `vᵢ` of the model, with `0 ≤ B`, then
+`‖η‖ ≤ C B`. This is the converse of `exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`. -/
+theorem exists_norm_le_of_norm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set E}
+    (hK : IsCompact K) (hKt : K ⊆ (extChartAt I x).target) :
+    ∃ C : NNReal, ∀ y ∈ K, ∀ (η : WithHermitianGram I M k ((extChartAt I x).symm y)) (B : ℝ),
+      0 ≤ B → (∀ v : Fin k → E,
+        ‖(toWithHermitianGram I M k ((extChartAt I x).symm y)).symm η
+          (fun i ↦ mfderivWithin 𝓘(ℝ, E) I (extChartAt I x).symm (Set.range I) y (v i))‖ ≤
+        B * ∏ i, ‖v i‖) → ‖η‖ ≤ C * B := by
+  obtain ⟨C, _, hC⟩ := exists_norm_le_and_norm_trivializationAt_snd_le (k := k)
+    x hK hKt
+  refine ⟨C, fun y hy η B hB hη ↦ (hC y hy η).1.trans ?_⟩
+  gcongr
+  refine ContinuousAlternatingMap.opNorm_le_bound _ hB fun v ↦ ?_
+  rw [trivializationAt_extChartAt_symm_apply_snd_apply x (hKt hy)]
+  exact hη v
 
 end WithHermitianGram
 
