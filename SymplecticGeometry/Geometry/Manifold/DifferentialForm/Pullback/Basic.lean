@@ -37,8 +37,7 @@ value of a form at `x` (`Filter.EventuallyEq.mpullback_apply_eq_self`), by Tau C
 `Filter.EventuallyEq.mpullback_eq` and `TauCeti.mpullback_id`. Pulling a form back commutes with
 negation (`TauCeti.mpullback_neg`), as Tau Ceti's `TauCeti.mpullback_sub` says for subtraction.
 
-All of these are statements about rough forms: they need only Tau Ceti's evaluation lemmas
-`TauCeti.mpullback_apply` and `TauCeti.mpullbackWithin_apply`, and no smoothness.
+All of these are statements about rough forms, and need no smoothness.
 
 ## References
 
