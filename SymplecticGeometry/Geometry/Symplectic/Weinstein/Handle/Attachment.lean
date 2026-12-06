@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Flow.LevelFlowOut
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.SlowDescent
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
@@ -68,13 +69,18 @@ The move itself changes time along each orbit through `g ⁻¹' {0}` by a functi
 and it vanishes on `{f ≤ a}` when `δ` is the margin of `exists_pos_forall_lt_flow_apply`. It
 vanishes on the stable sets in `K` too: they are invariant under `Φ` and lie in `{g < 0}`, so no
 orbit through them meets `g ⁻¹' {0}`.
+In the terms of `Geometry/Manifold/Flow/LevelFlowOut.lean`, `τ` is the weighted flow-out
+`Flow.levelFlowOut Φ g univ T μ` of `T` from the level `g ⁻¹' {0}`, and its support, smoothness
+and derivative along `X` come from the lemmas there.
 When `μ` has compact support, so does `τ`: its support lies in the compact set of points `Φ s y`
 with `s` in `tsupport μ` and `y` on `g ⁻¹' {0}`, which is inside the open set of orbits crossing
-`g ⁻¹' {0}`. There `τ` is built from the smooth crossing times and crossing point of fact (4), so
-`τ` is smooth everywhere.
+`g ⁻¹' {0}`. There `τ` is built from the smooth crossing times and crossing point of fact (4), and
+from `T`, which is smooth near `g ⁻¹' {0}`, so `τ` is smooth everywhere
+(`TauCeti.contMDiff_levelFlowOut`).
 
 Along the orbit of a point `y` of `g ⁻¹' {0}`, `τ` is `t ↦ T y * μ t`, so its derivative along
-`X` there is `T y * μ'`; with `T` bounded by `T₀` and `-1 < T₀ * μ'`, this gives `0 < 1 + dτ(X)`,
+`X` there is `T y * μ'` (`TauCeti.mvfderiv_levelFlowOut`); with `T` bounded by `T₀` and
+`-1 < T₀ * μ'`, this gives `0 < 1 + dτ(X)`,
 the condition under which the time change by `τ` is a diffeomorphism
 (`TauCeti.globalFlowTimeChangeDiffeomorph`). Where `τ` is not differentiable, `dτ` is `0`, so the
 inequality needs no smoothness of `τ`.
@@ -285,17 +291,16 @@ the function `τ : M → ℝ` defined as follows on a point `x` whose orbit unde
 `g ⁻¹' {0}`: with `c = Flow.levelCrossingTime Φ g 0 x`, so that `y = Φ c x` lies on
 `g ⁻¹' {0}` and `x = Φ (-c) y`, it is `τ x = Flow.levelCrossingTime Φ f b y * μ (-c)`, the time
 from `y` to the level `f ⁻¹' {b}` scaled by `μ` at the time of `x` along the orbit of `y`.
-It is `0` on the points whose orbits do not meet `g ⁻¹' {0}`. -/
+It is `0` on the points whose orbits do not meet `g ⁻¹' {0}`. This is the weighted flow-out
+`Flow.levelFlowOut Φ g univ (Flow.levelCrossingTime Φ f b) μ`. -/
 noncomputable def attachmentTime (g : M → ℝ) (b : ℝ) (μ : ℝ → ℝ) : M → ℝ :=
-  {x | ∃ t, g (hW.flow t x) = 0}.indicator fun x ↦
-    Flow.levelCrossingTime hW.flow f b (hW.flow (Flow.levelCrossingTime hW.flow g 0 x) x) *
-      μ (-Flow.levelCrossingTime hW.flow g 0 x)
+  Flow.levelFlowOut hW.flow g univ (Flow.levelCrossingTime hW.flow f b) μ
 
-/-- The definition of `IsWeinsteinStructure.attachmentTime`. -/
+/-- The definition of `IsWeinsteinStructure.attachmentTime`: the weighted flow-out of the time
+to `f ⁻¹' {b}` from the level `g ⁻¹' {0}`, with weight `μ`. -/
 theorem attachmentTime_def (g : M → ℝ) (b : ℝ) (μ : ℝ → ℝ) :
-    hW.attachmentTime g b μ = {x | ∃ t, g (hW.flow t x) = 0}.indicator fun x ↦
-      Flow.levelCrossingTime hW.flow f b (hW.flow (Flow.levelCrossingTime hW.flow g 0 x) x) *
-        μ (-Flow.levelCrossingTime hW.flow g 0 x) :=
+    hW.attachmentTime g b μ =
+      Flow.levelFlowOut hW.flow g univ (Flow.levelCrossingTime hW.flow f b) μ :=
   (rfl)
 
 variable {b : ℝ} {μ : ℝ → ℝ}
@@ -305,8 +310,8 @@ flow does not meet `g ⁻¹' {0}`, then `hW.attachmentTime g b μ x = 0`. -/
 theorem attachmentTime_of_forall_ne {x : M} (hx : ∀ t, g (hW.flow t x) ≠ 0) :
     hW.attachmentTime g b μ x = 0 := by
   rw [attachmentTime_def]
-  refine indicator_of_notMem ?_ _
-  rintro ⟨t, ht⟩
+  refine Flow.levelFlowOut_of_notMem ?_
+  rintro ⟨-, t, ht⟩
   exact hx t ht
 
 /-- **The time function vanishes on invariant sets off `g ⁻¹' {0}`.** If a set `s` is invariant
@@ -324,7 +329,7 @@ theorem attachmentTime_of_exists {x : M} (hx : ∃ t, g (hW.flow t x) = 0) :
     hW.attachmentTime g b μ x =
       Flow.levelCrossingTime hW.flow f b (hW.flow (Flow.levelCrossingTime hW.flow g 0 x) x) *
         μ (-Flow.levelCrossingTime hW.flow g 0 x) := by
-  rw [attachmentTime_def, indicator_of_mem hx]
+  rw [attachmentTime_def, Flow.levelFlowOut_of_mem ⟨mem_univ x, hx⟩]
 
 /-- **The time function along an orbit crossing `g ⁻¹' {0}`.** Let `g` be differentiable with
 `dg(X) > 0` on `g ⁻¹' {0}`, and let `y` lie on `g ⁻¹' {0}`. Then the time function at the point
@@ -333,23 +338,20 @@ time from `y` to the level `f ⁻¹' {b}`. -/
 theorem attachmentTime_flow_apply (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g)
     (hgX : ∀ y, g y = 0 → 0 < mvfderiv 𝓘(ℝ, E) g y (X y)) {y : M} (hy : g y = 0) (s : ℝ) :
     hW.attachmentTime g b μ (hW.flow s y) = Flow.levelCrossingTime hW.flow f b y * μ s := by
-  have hback : hW.flow (-s) (hW.flow s y) = y := hW.flow.map_neg_apply_map s y
-  -- The orbit meets `g ⁻¹' {0}` only once, at `y`, so its crossing time from `Φ s y` is `-s`.
-  have hc : Flow.levelCrossingTime hW.flow g 0 (hW.flow s y) = -s :=
-    Flow.levelCrossingTime_eq_of_subsingleton
-      (_root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
-        (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX _)
-      (by rwa [hback])
-  rw [hW.attachmentTime_of_exists ⟨-s, by rwa [hback]⟩, hc, hback, neg_neg]
+  rw [attachmentTime_def, Flow.levelFlowOut_flow_apply_of_mem (fun _ _ _ ↦ trivial)
+    (fun y _ ↦ _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+      (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX y)
+    (mem_univ y) hy]
 
 /-- **The time function is nonnegative.** If `f < b` on `g ⁻¹' {0}` and `μ ≥ 0`, then
 `0 ≤ hW.attachmentTime g b μ x` for every `x`: the level `f ⁻¹' {b}` is crossed in the future of
 each point of `g ⁻¹' {0}`, since `f` increases along the orbits. -/
 theorem attachmentTime_nonneg (hgb : ∀ y, g y = 0 → f y < b) (hμ : ∀ s, 0 ≤ μ s) (x : M) :
     0 ≤ hW.attachmentTime g b μ x := by
-  rw [attachmentTime_def]
+  rw [attachmentTime_def, Flow.levelFlowOut_def]
   exact indicator_nonneg (fun x hx ↦ mul_nonneg (Flow.levelCrossingTime_nonneg_of_monotone
-    (hW.monotone_comp_flow _) (hgb _ (Flow.apply_flow_levelCrossingTime hx))) (hμ _)) x
+    (hW.monotone_comp_flow _) (hgb _ (Flow.apply_flow_levelCrossingTime (inter_subset_right hx))))
+    (hμ _)) x
 
 /-- **The time function vanishes on the lower sublevel.** Let `δ` be such that the orbit of each
 point `y` of `g ⁻¹' {0}` stays in `{a < f}` from time `-δ` on (as given by
@@ -374,15 +376,8 @@ the image of `Function.support μ ×ˢ g ⁻¹' {0}` under `(s, y) ↦ Φ s y`: 
 not vanish is `Φ s y` for a point `y` of `g ⁻¹' {0}` and a time `s` with `μ s ≠ 0`. -/
 theorem support_attachmentTime_subset :
     Function.support (hW.attachmentTime g b μ) ⊆
-      (fun p : ℝ × M ↦ hW.flow p.1 p.2) '' (Function.support μ ×ˢ (g ⁻¹' {0})) := by
-  intro x hx
-  by_cases h : ∃ t, g (hW.flow t x) = 0
-  swap
-  · exact (hx (hW.attachmentTime_of_forall_ne fun t ht ↦ h ⟨t, ht⟩)).elim
-  rw [Function.mem_support, hW.attachmentTime_of_exists h] at hx
-  exact ⟨(-Flow.levelCrossingTime hW.flow g 0 x, hW.flow (Flow.levelCrossingTime hW.flow g 0 x) x),
-    ⟨right_ne_zero_of_mul hx, Flow.apply_flow_levelCrossingTime h⟩,
-    Flow.map_neg_apply_map _ _ _⟩
+      (fun p : ℝ × M ↦ hW.flow p.1 p.2) '' (Function.support μ ×ˢ (g ⁻¹' {0})) :=
+  Flow.support_levelFlowOut_subset.trans (image_mono (prod_mono subset_rfl inter_subset_right))
 
 /-- **The closed support of the time function.** If `g ⁻¹' {0}` is compact and `μ` has compact
 support, then the closed support of `τ = hW.attachmentTime g b μ` lies in the image of
@@ -390,17 +385,14 @@ support, then the closed support of `τ = hW.attachmentTime g b μ` lies in the 
 theorem tsupport_attachmentTime_subset (hg : IsCompact (g ⁻¹' {0})) (hμ : HasCompactSupport μ) :
     tsupport (hW.attachmentTime g b μ) ⊆
       (fun p : ℝ × M ↦ hW.flow p.1 p.2) '' (tsupport μ ×ˢ (g ⁻¹' {0})) :=
-  closure_minimal (hW.support_attachmentTime_subset.trans
-      (image_mono (prod_mono (subset_tsupport μ) subset_rfl)))
-    ((hμ.isCompact.prod hg).image (hW.flow.continuous continuous_fst continuous_snd)).isClosed
+  (Flow.tsupport_levelFlowOut_subset hμ (hg.inter_left (isClosed_tsupport _))).trans
+    (image_mono (prod_mono subset_rfl inter_subset_right))
 
 /-- **The time function has compact support**, if `g ⁻¹' {0}` is compact and the bump `μ` has
 compact support. -/
 theorem hasCompactSupport_attachmentTime (hg : IsCompact (g ⁻¹' {0}))
     (hμ : HasCompactSupport μ) : HasCompactSupport (hW.attachmentTime g b μ) :=
-  ((hμ.isCompact.prod hg).image
-    (hW.flow.continuous continuous_fst continuous_snd)).of_isClosed_subset
-      (isClosed_tsupport _) (hW.tsupport_attachmentTime_subset hg hμ)
+  Flow.hasCompactSupport_levelFlowOut hμ (hg.inter_left (isClosed_tsupport _))
 
 /-- **The time function is smooth.** Let `b` be a regular value of `f`, let `g` be smooth with
 `dg(X) > 0` along a compact level `g ⁻¹' {0}` whose points have orbits that meet `f ⁻¹' {b}`, and
@@ -411,20 +403,18 @@ theorem contMDiff_attachmentTime (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b
     (hgb : ∀ y, g y = 0 → ∃ t, f (hW.flow t y) = b)
     (hμ : ContDiff ℝ (⊤ : ℕ∞) μ) (hμc : HasCompactSupport μ) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (hW.attachmentTime g b μ) := by
-  have hU : IsOpen {x | ∃ t, g (hW.flow t x) = 0} :=
-    isOpen_setOf_exists_flow_apply_eq hW.isMIntegralCurve_flow hg.continuous
-      fun x hx ↦ ⟨hg.mdifferentiableAt (by simp), hgX x hx⟩
-  -- On the open set of orbits crossing `g ⁻¹' {0}`, `τ` is a product of smooth composites.
-  have hT := (hW.contMDiffOn_levelCrossingTime_of_isRegularValue hb).comp
-    (hW.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos hg hgX) fun x hx ↦
-      hgb _ (Flow.apply_flow_levelCrossingTime hx)
-  have hc := hμ.contMDiff.comp_contMDiffOn
-    (hW.contMDiffOn_levelCrossingTime_of_mvfderiv_pos hg hgX).neg
-  have hon := (hT.mul hc).congr fun x hx ↦ hW.attachmentTime_of_exists (b := b) (μ := μ) hx
-  -- The closed support of `τ` lies in that set, since `g (Φ (-s) (Φ s y)) = g y = 0`.
-  refine contMDiff_of_tsupport fun x hx ↦ hon.contMDiffAt (hU.mem_nhds ?_)
-  obtain ⟨⟨s, y⟩, ⟨-, hy⟩, rfl⟩ := hW.tsupport_attachmentTime_subset hgc hμc hx
-  exact ⟨-s, by simpa only [Flow.map_neg_apply_map, mem_preimage, mem_singleton_iff] using hy⟩
+  -- The time to `f ⁻¹' {b}` is smooth on the open set of orbits that meet that level, which
+  -- contains `g ⁻¹' {0}`.
+  have hf := hW.isGeneralizedMorse.contMDiff
+  have hU : IsOpen {x | ∃ t, f (hW.flow t x) = b} :=
+    isOpen_setOf_exists_flow_apply_eq hW.isMIntegralCurve_flow hf.continuous fun x hx ↦
+      ⟨hf.mdifferentiableAt (by simp), hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hx⟩
+  rw [attachmentTime_def]
+  exact _root_.TauCeti.contMDiff_levelFlowOut le_top hW.contMDiff_field hW.isCompleteVectorField
+    hW.flowOf_eq_flow hg isOpen_univ (fun _ _ _ ↦ trivial) (fun x _ ↦ hgX x)
+    (fun x _ hx ↦ (hW.contMDiffOn_levelCrossingTime_of_isRegularValue hb).contMDiffAt
+      (hU.mem_nhds (hgb x hx)))
+    (hgc.inter_left (isClosed_tsupport _)) (subset_univ _) hμ hμc
 
 /-- **The time change of the attachment moves forward along each orbit.** Let `g` be
 differentiable with `dg(X) > 0` on `g ⁻¹' {0}`, let the time `T y` from each point `y` of
@@ -439,32 +429,20 @@ theorem one_add_mvfderiv_attachmentTime_pos (hg : MDifferentiable 𝓘(ℝ, E) �
   by_cases hd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (hW.attachmentTime g b μ) x
   swap
   · simp [mvfderiv_eq_zero_iff.2 (mfderiv_zero_of_not_mdifferentiableAt hd)]
-  -- `dτ(X)` at `x` is the derivative of `τ` along the orbit of `x` at time `0`.
-  have hτ : HasDerivAt (hW.attachmentTime g b μ ∘ fun t ↦ hW.flow t x)
-      (mvfderiv 𝓘(ℝ, E) (hW.attachmentTime g b μ) x (X x)) 0 := by
-    have hc := hW.hasDerivAt_comp_flow (t := 0) (by rwa [Flow.map_zero_apply])
-    rwa [Flow.map_zero_apply] at hc
-  by_cases h : ∃ t, g (hW.flow t x) = 0
+  -- `dτ(X)` is the weighted flow-out of the time to `f ⁻¹' {b}` with weight `μ'`.
+  rw [attachmentTime_def] at hd ⊢
+  rw [_root_.TauCeti.mvfderiv_levelFlowOut (fun _ _ _ ↦ trivial)
+    (fun y _ ↦ _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+      (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX y)
+    (hW.isMIntegralCurve_flow x) hd hμ]
+  by_cases h : x ∈ univ ∩ {x | ∃ t, g (hW.flow t x) = 0}
   swap
-  · -- Off the orbits of `g ⁻¹' {0}`, `τ` vanishes along the whole orbit of `x`.
-    have h0 : (hW.attachmentTime g b μ ∘ fun t ↦ hW.flow t x) = fun _ ↦ 0 := by
-      ext t
-      refine hW.attachmentTime_of_forall_ne fun s hs ↦ h ⟨s + t, ?_⟩
-      rwa [Flow.map_add]
-    rw [h0] at hτ
-    rw [hτ.unique (hasDerivAt_const 0 0)]
-    simp
-  -- Otherwise `y = Φ c x` lies on `g ⁻¹' {0}`, and `τ (Φ t x) = T y * μ (t - c)`.
+  · rw [Flow.levelFlowOut_of_notMem h]
+    norm_num
+  -- Otherwise `y = Φ c x` lies on `g ⁻¹' {0}`, and `dτ(X) = T y * μ' (-c)`.
   set c := Flow.levelCrossingTime hW.flow g 0 x
-  have hy := Flow.apply_flow_levelCrossingTime h
-  have heq : (hW.attachmentTime g b μ ∘ fun t ↦ hW.flow t x) =
-      fun t ↦ Flow.levelCrossingTime hW.flow f b (hW.flow c x) * μ (t + -c) := by
-    ext t
-    rw [Function.comp_apply, ← hW.attachmentTime_flow_apply hg hgX hy, ← Flow.map_add,
-      neg_add_cancel_right]
-  rw [heq] at hτ
-  rw [hτ.unique ((((hμ _).hasDerivAt).comp_add_const 0 (-c)).const_mul _), zero_add]
-  obtain ⟨h0, hT₀⟩ := hT _ hy
+  rw [Flow.levelFlowOut_of_mem h]
+  obtain ⟨h0, hT₀⟩ := hT _ (Flow.apply_flow_levelCrossingTime h.2)
   rcases le_total 0 (deriv μ (-c)) with hμc | hμc
   · nlinarith [hμT (-c)]
   · nlinarith [hμT (-c)]
