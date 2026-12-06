@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 
 /-!
 # Real potentials and `∂∂bar`
@@ -47,6 +48,9 @@ In the namespace `TauCeti.SmoothAlmostComplexStructure`:
 * `covectorComplexStructure_funSMulₗ`: `a ↦ -a ∘ J` commutes with multiplication by smooth
   functions, the degree-one case of the library's
   `ContMDiffSection.realAlternatingDerivation_funSMulₗ`.
+* `covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul`: `-df ∘ J` is linear
+  in `f` and vanishes on constants, so that of `a (φ - v) + b ψ` is
+  `a (-dφ ∘ J) + b (-dψ ∘ J)`.
 * `covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt`,
   `mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt`: `λ_{g ∘ f}`
   and `ω_{g ∘ f}`; `potentialForm_ofFunction_comp_of_hasDerivAt`: the form of the potential
@@ -163,6 +167,19 @@ theorem covectorComplexStructure_funSMulₗ (g : C^∞⟮I, M; ℝ⟯) (a : Smoo
       SmoothForm.funSMulₗ g (J.covectorComplexStructure a) := by
   rw [covectorComplexStructure_apply, covectorComplexStructure_apply,
     ContMDiffSection.realAlternatingDerivation_funSMulₗ, map_neg]
+
+/-- **The primitive `-df ∘ J` of an affine combination.** The one-form `-df ∘ J` depends linearly
+on `f` and vanishes on constants, so that of `a (φ - v) + b ψ` is `a (-dφ ∘ J) + b (-dψ ∘ J)`. -/
+theorem covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul
+    (φ ψ : C^∞⟮I, M; ℝ⟯) (a b v : ℝ) :
+    J.covectorComplexStructure (mextDerivₗ I 0
+        (SmoothForm.ofFunction (a • (φ - ContMDiffMap.const v) + b • ψ))) =
+      a • J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction φ)) +
+        b • J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction ψ)) := by
+  rw [SmoothForm.ofFunction_add, SmoothForm.ofFunction_smul, SmoothForm.ofFunction_smul,
+    SmoothForm.ofFunction_sub, map_add, map_smul, map_smul, map_sub, mextDerivₗ_ofFunction_const,
+    sub_zero, AlmostComplexStructure.apply_add, AlmostComplexStructure.apply_smul,
+    AlmostComplexStructure.apply_smul]
 
 /-- **The primitive `-dh ∘ J` of a composite.** If `h = g ∘ f` for a smooth real function `f`
 and a function `g : ℝ → ℝ` with derivative `g' x` at `f x` for every `x`, then
