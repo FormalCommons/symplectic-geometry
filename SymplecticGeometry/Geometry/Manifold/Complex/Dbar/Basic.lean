@@ -54,8 +54,6 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
-* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_apply`:
-  `‖∂bar_J f x v‖ = 2⁻¹ * ‖df_x v + i df_x (J v)‖`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
   if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarRoughForm_sq_le`: if
@@ -148,12 +146,6 @@ theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
     ψ.fderiv_comp_symm_apply hn f hw, hJ, dbarFunction_apply, ← Complex.coe_smul]
   norm_num
   rfl
-
-/-- The norm of `∂bar_J f x v` is half the norm of `df_x v + i df_x (J v)`. -/
-theorem norm_dbarFunction_apply (J : SmoothAlmostComplexStructure I M) (f : M → F) (x : M)
-    (v : TangentSpace I x) :
-    ‖J.dbarFunction f x v‖ = 2⁻¹ * ‖mvfderiv I f x v + Complex.I • mvfderiv I f x (J x v)‖ := by
-  rw [dbarFunction_apply, norm_smul, norm_inv, Real.norm_ofNat]
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- At a point `a` where `∂_J f` vanishes, `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`:

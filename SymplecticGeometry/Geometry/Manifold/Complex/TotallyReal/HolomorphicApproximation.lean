@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
 import SymplecticGeometry.Geometry.Manifold.Complex.SublevelDomain
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.GluedExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.WeightedPointwise
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.Analysis.SpecialFunctions.Exp.Bounds
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 
