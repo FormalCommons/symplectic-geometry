@@ -17727,7 +17727,11 @@ Setting of 19d1–19d4: `M` is a complex manifold as in *Signs and setting*,
 with `[T2Space M]`, `ι` is finite with `Fintype.card ι = Module.finrank ℂ E`,
 and maps `U → M` are real maps `(ι → ℝ) → M`, smooth or `C^ω` for the
 real analytic structure as in issues 19b–19c. Maximal total reality of
-the tangent images is read as in issue 19c.
+the tangent images is read as in issue 19c. Issues 19d3 and 19d4 also
+take `[SecondCountableTopology M]`: 19d4 needs it for Tau Ceti's
+`nonempty_contMDiffRiemannianMetric` and for
+`exists_mdifferentiableOn_lintegral_sub_le` (issue 19e4), and 19d3
+applies 19d4. Issues 19d1 and 19d2 are local and do not take it.
 
 *`C^1`-closeness.* Closeness of maps into `M` is measured in finitely
 many holomorphic charts given in advance, which is how a basic
@@ -17799,7 +17803,7 @@ complex structure read in each is multiplication by `Complex.I`.
 
   Issue 19d3, the approximation theorem.
   `ContMDiffOn.exists_contMDiffOn_omega_near`: for `M` also
-  `[SecondCountableTopology M]` as in 19d4, let `φ` be smooth on `U`,
+  `[SecondCountableTopology M]`, let `φ` be smooth on `U`,
   injective on `U`, with maximal totally real tangent images on `U`,
   `(e, C)` as above and `ε > 0`. There are an open `U' ⊆ U` containing
   `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
@@ -18184,7 +18188,11 @@ from `J'` on `O` by issue 19f1.
    All the changes below happen inside `Ψ⁻¹ Q`.
 3. *The approximation (issue 19d3, #13686).* On the complex manifold of
    `J` on `U₀` (issue 19f1), `L` is smooth, injective and maximal totally
-   real near `A`, so `ContMDiffOn.exists_contMDiffOn_omega_near` gives a
+   real near `A`. That manifold is `T2Space` and second countable, as
+   the open subspace `U₀` of `V` is, through `IntegrableModel.homeomorph`
+   and Mathlib's `Homeomorph.t2Space` and
+   `Homeomorph.secondCountableTopology`. So
+   `ContMDiffOn.exists_contMDiffOn_omega_near` gives a
    real analytic `ψ` near `A`, `C^1`-close to `L` on `A` in finitely many
    holomorphic charts chosen in advance. Uniform continuity of the
    derivatives of the coordinate changes between those charts and `Ψ⁻¹`
