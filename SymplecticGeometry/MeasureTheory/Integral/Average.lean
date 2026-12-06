@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Integral.Average
 import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Set averages through lower averages of `ofReal (K - u)`
+# Bounds on set averages
 
 * `MeasureTheory.setAverage_const_sub`: on a set `s` of finite positive measure, the average of
   `K - u` is `K` minus the average of `u`, for `u` integrable on `s`.
@@ -24,11 +24,12 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
   is at most twice that of `‖f‖ ^ 2` plus `2 * ε ^ 2`, by Tau Ceti's
   `TauCeti.MeasureTheory.integral_sq_le_two_mul_integral_sq_add`.
 
-The last two lemmas pass from the lower average of `ofReal (K - u)` over `s`, an extended
-nonnegative quantity, to the Bochner average of `u` over `s`. When `u ≤ K` almost everywhere on
-`s`, the `ofReal` loses nothing, and the identity computes the lower average from the average of
-`u`. When only a bound on the lower average is known, as a sub-mean value inequality gives, the
-inequality turns it into a lower bound on the average of `u`.
+`MeasureTheory.setLAverage_ofReal_sub_eq` and
+`MeasureTheory.sub_setAverage_le_of_setLAverage_ofReal_sub_le` pass from the lower average of
+`ofReal (K - u)` over `s`, an extended nonnegative quantity, to the Bochner average of `u` over
+`s`. When `u ≤ K` almost everywhere on `s`, the `ofReal` loses nothing, and the identity computes
+the lower average from the average of `u`. When only a bound on the lower average is known, as a
+sub-mean value inequality gives, the inequality turns it into a lower bound on the average of `u`.
 -/
 
 public section
