@@ -150,6 +150,14 @@ theorem norm_fst_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughFor
     Real.norm_of_nonneg (riemannianJacobian_nonneg b' _ z), Real.norm_of_nonneg (Real.exp_pos _).le]
   ring
 
+/-- The first component of `weakDbarChartRhs b p b' ψ u h z` is additive in `u`: for a difference
+`u - v` it is the difference of the first components for `u` and for `v`. -/
+theorem fst_weakDbarChartRhs_sub (ψ : M → ℝ) (u v : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2)
+    (z : E) :
+    (weakDbarChartRhs b p b' ψ (u - v) h z).1 =
+      (weakDbarChartRhs b p b' ψ u h z).1 - (weakDbarChartRhs b p b' ψ v h z).1 := by
+  simp only [fst_weakDbarChartRhs, Pi.sub_apply, sub_mul, smul_sub]
+
 end Rhs
 
 variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]

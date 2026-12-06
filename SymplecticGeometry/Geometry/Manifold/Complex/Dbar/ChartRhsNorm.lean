@@ -32,6 +32,10 @@ off to `K` agree up to a constant factor, when `u` vanishes almost everywhere of
   comparisons of `L²` norms, with a constant independent of `u`.
 * `SymplecticGeometry.memLp_indicator_fst_weakDbarChartRhs`: for `u` square-integrable for the
   weighted measure, the first component cut off to `K` is square-integrable for Haar measure.
+* `SymplecticGeometry.tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub`: for
+  square-integrable functions vanishing almost everywhere off `φ.symm '' K`, convergence in the
+  weighted `L²` space is equivalent to `L²` convergence, for Haar measure, of these cut-off first
+  components. It applies the two comparisons to differences.
 
 ## References
 
@@ -142,6 +146,44 @@ theorem memLp_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ : Continuous
     exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (ψ := ψ) b p b' hΩ hψ hK hKD
   exact memLp_iff.2 ((hle u h).trans_lt
     (ENNReal.mul_lt_top hC.lt_top (memLp_iff.1 hu)))
+
+/-- On a compact subset `K` of the chart image of `Ω` under the preferred chart `φ` at `p`, let
+`u` be a family of square-integrable functions for the weighted measure and `u₀` another, all
+vanishing almost everywhere off `φ.symm '' K`. Then `u` tends to `u₀` in the weighted `L²` space
+along a filter `l` if and only if the first components of the chart right sides, cut off to `K`,
+converge in `L²` for the Haar measure of `b'`. -/
+theorem tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub (hΩ : IsOpen Ω)
+    (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
+    (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
+    (h : RoughForm 𝓘(ℝ, E) M ℂ 2) {α : Type*} {l : Filter α}
+    {u : α → Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    {u₀ : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    (hu : ∀ n, ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u n y = 0)
+    (hu₀ : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u₀ y = 0) :
+    Filter.Tendsto u l (nhds u₀) ↔ Filter.Tendsto (fun n ↦
+      eLpNorm (K.indicator (fun z ↦ (weakDbarChartRhs b p b' ψ (u n) h z).1) -
+        K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u₀ h z).1) 2 b'.addHaar) l (nhds 0) := by
+  obtain ⟨C₁, hC₁, h₁⟩ :=
+    exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (ψ := ψ) b p b' hΩ hψ hK hKD
+  obtain ⟨C₂, hC₂, h₂⟩ :=
+    exists_eLpNorm_le_mul_eLpNorm_indicator_fst_weakDbarChartRhs (ψ := ψ) b p b' hΩ hψ hK hKD
+  -- The cut-off first component of the right side of `u n - u₀` is the difference of those of
+  -- `u n` and `u₀`.
+  have hsub : ∀ n, K.indicator (fun z ↦ (weakDbarChartRhs b p b' ψ (u n) h z).1) -
+      K.indicator (fun z ↦ (weakDbarChartRhs b p b' ψ u₀ h z).1) =
+      K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ (⇑(u n) - ⇑u₀) h z).1 := fun n ↦ by
+    rw [← indicator_sub']
+    exact congrArg K.indicator (funext fun z ↦ (fst_weakDbarChartRhs_sub b p b' ψ _ _ h z).symm)
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+  simp_rw [hsub]
+  refine ⟨fun hl ↦ tendsto_nhds_bot_mono'
+    (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₁)) fun n ↦ h₁ _ h,
+    fun hl ↦ tendsto_nhds_bot_mono' (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₂))
+    fun n ↦ h₂ _ h ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) ?_⟩
+  filter_upwards [hu n, hu₀] with y hy hy₀ hyK
+  simp [hy hyK, hy₀ hyK]
 
 end SymplecticGeometry
 
