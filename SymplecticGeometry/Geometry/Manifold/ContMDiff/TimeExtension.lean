@@ -217,7 +217,7 @@ theorem _root_.ContMDiffOn.totalSpaceMk_timeExtend [IsManifold I ∞ M] {V : M �
   set e := trivializationAt G V z.2
   set W := U ∩ e.baseSet
   have hW : IsOpen W := hU.inter e.open_baseSet
-  -- The coordinates of `Z` in `e` are smooth over `W`, hence so is their extension, which are
+  -- The coordinates of `Z` in `e` are smooth over `W`, hence so is their extension, which gives
   -- the coordinates of `Z'`.
   have hg := ((e.contMDiffOn_iff fun q (hq : q ∈ univ ×ˢ W) ↦ e.mem_source.mpr hq.2.2).mp
       (hZ.mono (prod_mono subset_rfl inter_subset_left))).2.timeExtend hW
