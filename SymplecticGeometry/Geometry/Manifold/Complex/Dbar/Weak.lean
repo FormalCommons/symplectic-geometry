@@ -19,7 +19,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
@@ -125,12 +124,13 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   subspace, hence a Hilbert space.
 * `SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`: the class of a smooth form of type
   `(p,q)` that vanishes off a compact set of finite measure has type `(p,q)`.
-* `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction`: the `ofSmoothForm`
-  class of `∂̄g`, for `g` smooth with compact support, is represented by the function `∂̄g`.
 * `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm`: the
-  same, as an equality of `1`-forms.
+  `ofSmoothForm` class of `∂̄g`, for `g` smooth with compact support, is represented by the
+  `1`-form `∂̄g`.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
+* `SymplecticGeometry.hasWeakDbarOn_of_weakDbar_eq`: an element of the domain of `weakDbar`
+  solves `∂̄u = f` weakly for every `1`-form `f` that represents its image almost everywhere.
 * `SymplecticGeometry.HasWeakDbarOn.mono`, `SymplecticGeometry.hasWeakDbarOn_iUnion`: the weak
   equation `∂̄u = f` restricts to smaller sets and passes to directed unions of open sets.
 * `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
@@ -259,21 +259,6 @@ theorem ofSmoothForm_mem_ofType {β : TauCeti.SmoothForm I M ℂ (p + q)} (hK : 
   exact hβJ.apply x
 
 /-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
-`∂̄g` is represented by the function `∂̄g`: at almost every point `x`, its value on `v` is
-`J.dbarFunction g x v`. -/
-theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSupport g)
-    (hg : ContMDiff I 𝓘(ℝ, ℂ) ∞ g) (hgμ : μ (tsupport g) ≠ ⊤) :
-    ∀ᵐ x ∂μ, ∀ v : TangentSpace I x,
-      (WithHermitianGram.toWithHermitianGram I M (0 + 1) x).symm
-          (ofSmoothForm μ hgc hgμ
-            (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) ![v] =
-        J.dbarFunction g x v := by
-  filter_upwards [coeFn_symm_ofSmoothForm hgc hgμ
-    fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx v
-  rw [hx, TauCeti.SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction]
-  exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
-
-/-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
 `∂̄g` is represented by the `1`-form `∂̄g`: at almost every point `x`, its value is
 `J.dbarRoughForm g x`, the alternating map of one vector `v ↦ J.dbarFunction g x (v 0)`. -/
 theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm {g : M → ℂ}
@@ -282,8 +267,10 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm {g : M → ℂ}
           (ofSmoothForm μ hgc hgμ
             (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) =
         J.dbarRoughForm g x := by
-  filter_upwards [coeFn_ofSmoothForm_delBar_ofFunction hgc hg hgμ] with x hx
-  exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
+  filter_upwards [coeFn_symm_ofSmoothForm hgc hgμ
+    fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx
+  rw [hx, ← J.dbarRoughForm_eq_delBar]
+  exact congrArg (fun f ↦ J.dbarRoughForm f x) (TauCeti.SmoothForm.ofFunction_apply_zero _)
 
 end ComplexL2Form
 
@@ -900,6 +887,21 @@ theorem mem_graph_weakDbar_iff (hΩ : IsOpen Ω)
   refine ⟨fun ⟨u', f', hu, hf, h⟩ ↦ ?_, fun h ↦ ⟨_, _, ae_eq_refl _, ae_of_all _ fun _ ↦ rfl, h⟩⟩
   exact h.congr_ae hΩ ((ae_weightedRestrict_iff hψ₁).1 hu) ((ae_weightedRestrict_iff hψ₂).1 hf)
 
+/-- For `Ω` open and weights almost everywhere measurable on `Ω`, if `u` lies in the domain of the
+weak `∂̄` and its image is represented almost everywhere by the `1`-form `f`, then `∂̄u = f`
+weakly on `Ω`. -/
+theorem hasWeakDbarOn_of_weakDbar_eq (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    {u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)}
+    (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain) {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
+    (hTu : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+          ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) = f x) :
+    HasWeakDbarOn Ω u f :=
+  ((mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1 (LinearPMap.mem_graph _ ⟨u, hu⟩)).congr_ae hΩ
+    (ae_of_all _ fun _ ↦ rfl) ((ae_weightedRestrict_iff hψ₂).1 (hTu.mono fun _ hx ↦ hx.symm))
+
 /-- For `Ω` open and weights almost everywhere measurable on `Ω`, `(f, h)` lies in the graph of
 the weak `∂̄` on `(0,1)`-forms exactly when `∂̄f = h` weakly in every chart, for the
 representatives of the classes `f` and `h`. -/
@@ -994,8 +996,8 @@ closure in a complex manifold with a continuous Riemannian metric, let the weigh
 continuous and bounded below on `Ω`, and let `F` be smooth on an open set `U ⊇ closure Ω`. Then
 the class `u` of `F` in the weighted `L²` space of weight `ψ₁` lies in the domain of
 `weakDbar E Ω ψ₁ ψ₂`, and `weakDbar` sends it to the class of the classical `∂̄F`: at almost
-every point `x`, its value on `v` is `∂̄F x (v)` (Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction`). -/
+every point `x`, its value is the `1`-form `∂̄F x`
+(`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`). -/
 theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCompact (closure Ω))
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₁b : BddBelow (ψ₁ '' Ω)) (hψ₂ : ContinuousOn ψ₂ Ω)
     (hψ₂b : BddBelow (ψ₂ '' Ω)) {U : Set M} (hU : IsOpen U) (hΩU : closure Ω ⊆ U) {F : M → ℂ}
@@ -1003,10 +1005,10 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     ∃ (u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
       (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain),
       u =ᵐ[(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁] F ∧
-      ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
         (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-            ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) ![v] =
-          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F x v := by
+            ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) =
+          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F x := by
   set μ := riemannianVolume 𝓘(ℝ, E) M
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   -- A smooth function `G` with compact support, equal to `F` near `closure Ω`.
@@ -1031,10 +1033,10 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     rw [h₁]
     exact (hGF' h₂).eq_of_nhds
   rw [← (LinearPMap.image_iff hu).2 hgraph]
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
-    (μ := μ.weightedRestrict Ω ψ₂) hGc hGs (measure_ne_top _ _),
-    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ v
-  rw [hx v, J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
+  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
+    (μ := μ.weightedRestrict Ω ψ₂) (J := J) hGc hGs (measure_ne_top _ _),
+    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
+  rw [hx, J.dbarRoughForm_congr_of_eventuallyEq (hGF' hxΩ)]
 
 end Operators
 
