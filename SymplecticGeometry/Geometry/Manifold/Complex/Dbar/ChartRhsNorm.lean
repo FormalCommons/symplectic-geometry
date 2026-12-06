@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ChartComparison
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 
 /-!
 # Weighted `L²` norms of functions against the first component of the chart right side
@@ -18,10 +18,9 @@ and `K` a compact subset of `φ.target ∩ φ.symm ⁻¹' Ω`. The first compone
 Riemannian Jacobian of `φ.symm` in the real basis `b'`. On `K`, the factor `κ e^{-ψ ∘ φ.symm}` is
 bounded above and away from zero
 (`SymplecticGeometry.exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le`), so the
-comparison of `Lᵖ` norms through a chart in
-`Dbar/ChartComparison.lean` shows that the weighted `L²` norm of `u` and the `L²` norm, for the
-Haar measure of `b'`, of this component cut off to `K` agree up to a constant factor, when `u`
-vanishes almost everywhere off `φ.symm '' K`.
+comparison of `Lᵖ` norms through a chart in `WeightedL2/ChartComparison.lean` shows that the
+weighted `L²` norm of `u` and the `L²` norm, for the Haar measure of `b'`, of this component cut
+off to `K` agree up to a constant factor, when `u` vanishes almost everywhere off `φ.symm '' K`.
 
 ## Main results
 
