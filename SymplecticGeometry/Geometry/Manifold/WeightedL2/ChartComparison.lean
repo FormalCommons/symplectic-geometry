@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Data.ENNReal.Inv
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 
@@ -129,8 +130,7 @@ theorem exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weight
   rw [lintegral_weightedRestrict_eq_lintegral_indicator hΩ.measurableSet
     (hψ.aemeasurable hΩ.measurableSet)]
   set G : M → ℝ≥0∞ := Ω.indicator fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)) * g p
-  rw [Measure.isAddLeftInvariant_eq_smul μ (Module.finBasis ℝ E).addHaar,
-    Measure.restrict_smul, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, mul_assoc]
+  rw [Measure.setLIntegral_eq_addHaarScalarFactor_mul μ (Module.finBasis ℝ E).addHaar, mul_assoc]
   gcongr
   calc ∫⁻ y in K, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar
       ≤ ∫⁻ y in interior L, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := lintegral_mono_set hKL
