@@ -120,6 +120,8 @@ derivative in the chart (`dbarFunction_ofComplexManifold_apply_mfderivWithin_ext
   to the unitary frame.
 * `SymplecticGeometry.linearIndependent_unitaryCoframeDualAt`: its vectors are linearly
   independent at every point of the chart target.
+* `SymplecticGeometry.complexAlternatingFormInner_unitaryCoframeAt_eq_apply_unitaryCoframeDualAt`:
+  the coefficient of a `(0,1)`-form along `ω j` is its value on the `j`-th dual vector.
 * `SymplecticGeometry.contDiffOn_unitaryCoframeDualCoeffAt` and
   `SymplecticGeometry.contDiffOn_unitaryCoframeDualAt`: its coefficients and its vectors are
   smooth on the chart target.
@@ -751,6 +753,28 @@ theorem linearIndependent_unitaryCoframeDualAt {z : E} (hz : z ∈ (extChartAt �
     Matrix.isUnit_nonsing_inv_iff]
   exact isUnit_unitaryCoframeCoeffAt b p hx
 
+/-- **A coefficient in the unitary frame is a value on the dual frame.** Let `z` be a point of
+the target of the chart `φ` at `p`, and `α` a complex `1`-form at `φ.symm z` of type `(0,1)`.
+Then the Hermitian Gram product of the `j`-th form of the unitary frame with `α` is the value
+of `α` on `dφ⁻¹ (unitaryCoframeDualAt b p j z)`. -/
+theorem complexAlternatingFormInner_unitaryCoframeAt_eq_apply_unitaryCoframeDualAt {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target)
+    {α : TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z) [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+      ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 1) (j : ι) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+        (unitaryCoframeAt b p j ((extChartAt 𝓘(ℝ, E) p).symm z)) α =
+      α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+        (unitaryCoframeDualAt b p j z : E)] := by
+  have hx : (extChartAt 𝓘(ℝ, E) p).symm z ∈ (chartAt E p).source := by
+    simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
+  -- Evaluate the expansion of `α` in the unitary frame on that vector; duality leaves the
+  -- `j`-th coefficient.
+  conv_rhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul, unitaryCoframeAt_apply_unitaryCoframeDualAt b p hz, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
 /-- **Coefficients of a `(0,1)`-form in the unitary frame.** Let `z` be a point of the target of
 the chart `φ` at `p`, and `α` a complex `1`-form at `φ.symm z` of type `(0,1)`. Then the Hermitian
 Gram product of the `j`-th form of the unitary frame with `α` is
@@ -769,19 +793,16 @@ theorem complexAlternatingFormInner_unitaryCoframeAt_eq_sum {z : E}
     simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
   have hxz : extChartAt 𝓘(ℝ, E) p ((extChartAt 𝓘(ℝ, E) p).symm z) = z :=
     (extChartAt 𝓘(ℝ, E) p).right_inv hz
-  -- Evaluate both expansions of `α` on the preimage `w` of the dual vector `X j`.
+  -- In the unitary frame, duality picks out the `j`-th coefficient: it is the value of `α`
+  -- on the preimage `w` of the dual vector `X j`.
+  rw [complexAlternatingFormInner_unitaryCoframeAt_eq_apply_unitaryCoframeDualAt b p hz hα j]
   set w := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
     (unitaryCoframeDualAt b p j z : E)
-  -- In the unitary frame, duality picks out the `j`-th coefficient.
-  have h₁ := congrArg (fun β ↦ β ![w]) (eq_sum_inner_smul_unitaryCoframeAt b p hx hα)
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
-    smul_eq_mul, w, unitaryCoframeAt_apply_unitaryCoframeDualAt b p hz, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h₁
   -- In the frame `dz̄ₖ`, the coefficients of `X j` in `b` appear.
   have h₂ := congrArg (fun β ↦ β ![w]) (eq_sum_smul_conjCoordFormAt b p hx hα)
   simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
     smul_eq_mul] at h₂
-  rw [← h₁, h₂]
+  rw [h₂]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have h := conjCoordFormAt_apply_mfderivWithin_extChartAt_symm b p k hx
     (unitaryCoframeDualAt b p j z)
@@ -1139,15 +1160,9 @@ theorem complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffFor
         ((extChartAt 𝓘(ℝ, E) p).symm z)) =
       conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
         (unitaryCoframeDualAt b p j z) := by
-    have h := congrArg (fun γ ↦ γ ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-        (range 𝓘(ℝ, E)) z (unitaryCoframeDualAt b p j z : E)])
-      (eq_sum_inner_smul_unitaryCoframeAt b p hx
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).isOfType_dbarRoughForm
-          u _))
-    simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
-      unitaryCoframeAt_apply_unitaryCoframeDualAt b p hzt, smul_eq_mul, mul_ite, mul_one,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
-    rw [← h, SmoothAlmostComplexStructure.dbarRoughForm_apply, Matrix.cons_val_fin_one]
+    rw [complexAlternatingFormInner_unitaryCoframeAt_eq_apply_unitaryCoframeDualAt b p hzt
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).isOfType_dbarRoughForm u _),
+      SmoothAlmostComplexStructure.dbarRoughForm_apply, Matrix.cons_val_fin_one]
     exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hzt u _
   conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
   rw [← inner_toWithHermitianGram, map_sum, inner_sum]
