@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Function.LpSection.LpSMul
+import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -421,8 +422,8 @@ theorem HasWeakDbarOneOn.integral_sub_eq_neg_integral {Ω : Set M}
   have h2 := (hasWeakDbarOneOn_def.1 hfh x v w).2.2 θ hθ hθc hθS
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
     setIntegral_eq_integral_of_forall_compl_eq_zero] at h2
-  · rw [Measure.isAddLeftInvariant_eq_smul μ (Module.finBasis ℝ E).addHaar,
-      integral_smul_nnreal_measure, integral_smul_nnreal_measure, h2, smul_neg]
+  · rw [Measure.integral_eq_addHaarScalarFactor_smul μ (Module.finBasis ℝ E).addHaar,
+      Measure.integral_eq_addHaarScalarFactor_smul μ (Module.finBasis ℝ E).addHaar, h2, smul_neg]
   · intro y hy
     rw [image_eq_zero_of_notMem_tsupport fun h ↦ hy (hθS h), mul_zero]
   · intro y hy
