@@ -524,12 +524,8 @@ theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen �
   obtain ⟨u, hu, hle⟩ := hsol t ((div_nonneg hA ha.le).trans ht.le) hat U hU hΩU F₀ hF₀
   -- `F₀ - u` has weak `∂̄` zero on `Ω`, so Weyl's lemma gives `H`.
   have h0 : HasWeakDbarOn Ω (F₀ - u) (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) := by
-    have h := (hasWeakDbarOn_dbarRoughForm hΩ ((hF₀.mono (subset_closure.trans hΩU)).of_le
-      (by simp))).add (hu.const_smul (-1))
-    convert h using 1
-    · simp [sub_eq_add_neg]
-    · ext x : 1
-      simp
+    simpa using (hasWeakDbarOn_dbarRoughForm hΩ ((hF₀.mono (subset_closure.trans hΩU)).of_le
+      (by simp))).sub hu
   obtain ⟨H, hH, hae⟩ := h0.exists_mdifferentiableOn_ae_eq hΩ
   refine ⟨H, hH, ?_⟩
   set μ := riemannianVolume 𝓘(ℝ, E) M
