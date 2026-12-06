@@ -31,8 +31,8 @@ so is total reality that need not be maximal.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
 on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
-neighbourhood of `φ` for the compact-open `C¹` topology, and is
-`SymplecticGeometry.C1CloseInCharts`. Of it, only the closeness of the derivatives is used.
+neighbourhood of `φ` for the compact-open `C¹` topology
+(`SymplecticGeometry.C1CloseInCharts`).
 
 ## Main results
 
@@ -198,8 +198,7 @@ Let `e k`, for `k` in a finite type `κ`, be holomorphic charts of `M`, and `C k
 sets that `φ` maps into the sources of `e k`. If the tangent images of `φ` at the points of each
 `C k` are maximal totally real for the complex structure of `M`, there is `ε > 0` such that so are
 those of every map `ψ` that is differentiable at the points of each `C k` and `C¹`-close to `φ`
-within `ε` along `(e, C)` (`SymplecticGeometry.C1CloseInCharts`). Only the closeness of the
-derivatives, and that `ψ` maps each `C k` into the source of `e k`, are used. -/
+within `ε` along `(e, C)` (`SymplecticGeometry.C1CloseInCharts`). -/
 theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Finite κ] (hF : finrank ℝ F = finrank ℂ E)
     {e : κ → OpenPartialHomeomorph M E} (he : ∀ k, e k ∈ atlas E M)

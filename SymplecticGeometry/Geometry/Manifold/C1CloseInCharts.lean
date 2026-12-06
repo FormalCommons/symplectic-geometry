@@ -62,6 +62,7 @@ def C1CloseInCharts (e : κ → OpenPartialHomeomorph M E) (C : κ → Set F) (�
 
 variable {𝕜}
 
+/-- The definition of `C1CloseInCharts`, unfolded. -/
 theorem c1CloseInCharts_def {e : κ → OpenPartialHomeomorph M E} {C : κ → Set F} {ε : ℝ}
     {φ ψ : F → M} :
     C1CloseInCharts 𝕜 e C ε φ ψ ↔ ∀ k, ∀ x ∈ C k, ψ x ∈ (e k).source ∧
