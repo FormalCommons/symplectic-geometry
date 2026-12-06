@@ -196,14 +196,9 @@ theorem coordFrameForm_add (hg' : ContDiff ℝ ∞ g') (hgc' : HasCompactSupport
 theorem coordFrameForm_smul (c : ℂ) (hcg : ContDiff ℝ ∞ (c • g))
     (hcgc : HasCompactSupport (c • g)) (hcgs : tsupport (c • g) ⊆ (extChartAt 𝓘(ℝ, E) p).target) :
     coordFrameForm b p (c • g) hcg hcgc hcgs = c • coordFrameForm b p g hg hgc hgs := by
-  refine Subtype.ext (funext fun x ↦ ?_)
-  rw [SmoothForm.smul_toRoughForm, Pi.smul_apply]
-  by_cases hx : x ∈ (chartAt E p).source
-  · rw [coordFrameForm_apply_of_mem b p hcg hcgc hcgs hx,
-      coordFrameForm_apply_of_mem b p hg hgc hgs hx, Finset.smul_sum]
-    simp [smul_smul]
-  · rw [coordFrameForm_apply_of_notMem b p hcg hcgc hcgs hx,
-      coordFrameForm_apply_of_notMem b p hg hgc hgs hx, smul_zero]
+  refine Subtype.ext ?_
+  rw [SmoothForm.smul_toRoughForm, coe_coordFrameForm, coe_coordFrameForm,
+    b.sumConjCoordForm_smul, RoughForm.extendByZeroAlong_smul]
 
 end SymplecticGeometry
 

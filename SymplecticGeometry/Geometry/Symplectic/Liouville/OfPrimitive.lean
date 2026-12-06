@@ -34,9 +34,17 @@ When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`,
   unchanged.
 * `TauCeti.SmoothForm.eval₂_liouvilleField` and `TauCeti.SmoothForm.liouvilleField_eq_iff`: at a
   point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for every `w`, and `X` is the
-  only vector with this property.
+  only vector with this property. `TauCeti.SmoothForm.bilinFormAt_mextDerivₗ_liouvilleField`
+  states the first through the bilinear form of `dα` at the point.
 * `TauCeti.SmoothForm.interior_liouvilleField_apply`: `ι_X dα = α` at such a point.
 * `TauCeti.SmoothForm.contMDiffAt_liouvilleField`: the field is smooth at such a point.
+* `TauCeti.SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff` and
+  `TauCeti.SmoothForm.mfderiv_liouvilleField_mpullback`: along a smooth map `f` whose
+  differential at `x` is invertible, such as a diffeomorphism or a local diffeomorphism at `x`,
+  the flat map of `d (f^* α)` is invertible at `x` exactly when that of `dα` is invertible at
+  `f x`, and then `d_x f` sends the field of `f^* α` at `x` to the field of `α` at `f x`. The
+  second follows from `TauCeti.SmoothForm.liouvilleField_eq_iff`, since `d` commutes with the
+  pull-back (Tau Ceti's `TauCeti.SmoothForm.mextDerivₗ_mpullback`).
 * `SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`: for a smooth family `α` of
   one-forms over a manifold `N`, the map `(t, x) ↦ (α t).liouvilleField x` is smooth at each
   point where the flat map of `d (α t)` at `x` is invertible, since it is the Moser field, with
@@ -96,6 +104,13 @@ theorem eval₂_liouvilleField {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I
   rw [liouvilleField_def, SmoothTwoForm.eval₂_flat_inverse_apply hx,
     degreeOneEquiv_apply_apply_vec]
 
+/-- At a point `x` where the flat map of `dα` is invertible, the bilinear form of `dα` at `x`
+satisfies `dα(X, w) = α(w)` for the Liouville field `X` of `α`. -/
+theorem bilinFormAt_mextDerivₗ_liouvilleField {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) (w : TangentSpace I x) :
+    (mextDerivₗ I 1 α).bilinFormAt x (α.liouvilleField x) w = α.val x ![w] := by
+  rw [bilinFormAt_apply, eval₂_liouvilleField hx]
+
 /-- At a point where the flat map of `dα` is invertible, the Liouville field of `α` is the only
 vector `v` with `dα(v, w) = α(w)` for every `w`. -/
 theorem liouvilleField_eq_iff {x : M}
@@ -127,6 +142,37 @@ theorem contMDiffAt_liouvilleField [CompleteSpace E] {x : M}
     (σ := fun _ : M ↦ mextDerivₗ I 1 α) (SmoothForm.contMDiff _).contMDiffAt hx
     ((contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := id) (α := fun _ : M ↦ α)).2
       α.contMDiff.contMDiffAt)
+
+section Pullback
+
+variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
+  {f : M → M'} {x : M}
+
+/-- Along a smooth map `f` whose differential at `x` is invertible, the flat map of `d (f^* α)`
+is invertible at `x` exactly when the flat map of `dα` is invertible at `f x`. -/
+theorem isInvertible_flat_mextDerivₗ_mpullback_iff (hf : ContMDiff I I' ∞ f)
+    (hdf : (mfderiv I I' f x).IsInvertible) (α : SmoothForm I' M' ℝ 1) :
+    (SmoothTwoForm.flat (mextDerivₗ I 1 (mpullback f hf α)) x).IsInvertible ↔
+      (SmoothTwoForm.flat (mextDerivₗ I' 1 α) (f x)).IsInvertible := by
+  rw [mextDerivₗ_mpullback]
+  exact SmoothTwoForm.isInvertible_flat_mpullback_iff hf hdf _
+
+/-- **The Liouville field of a pulled-back one-form.** Let `f` be a smooth map whose differential
+at `x` is invertible, and `α` a one-form such that the flat map of `dα` is invertible at `f x`.
+Then `d_x f` sends the Liouville field of `f^* α` at `x` to the Liouville field of `α` at
+`f x`. -/
+theorem mfderiv_liouvilleField_mpullback (hf : ContMDiff I I' ∞ f)
+    (hdf : (mfderiv I I' f x).IsInvertible) {α : SmoothForm I' M' ℝ 1}
+    (hα : (SmoothTwoForm.flat (mextDerivₗ I' 1 α) (f x)).IsInvertible) :
+    mfderiv I I' f x ((mpullback f hf α).liouvilleField x) = α.liouvilleField (f x) := by
+  have hα' := (isInvertible_flat_mextDerivₗ_mpullback_iff hf hdf α).2 hα
+  refine ((liouvilleField_eq_iff hα).2 fun w ↦ ?_).symm
+  obtain ⟨u, rfl⟩ := hdf.surjective w
+  rw [← eval₂_mpullback f hf, ← mextDerivₗ_mpullback f hf, eval₂_liouvilleField hα',
+    mpullback_apply_one]
+
+end Pullback
 
 variable [FiniteDimensional ℝ E]
 
