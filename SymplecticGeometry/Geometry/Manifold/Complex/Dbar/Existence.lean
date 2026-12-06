@@ -9,17 +9,19 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearPMap.Hormander
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Closed
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.MeasureTheory.Integral.MeanInequalities
+import TauCeti.Analysis.InnerProductSpace.Projection.Minimal
 import TauCeti.Topology.Algebra.Module.LinearPMap.Basic
 
 /-!
-# Weighted `L²` solutions of `∂̄ u = g` for one level of the exhaustion
+# Weighted `L²` solutions of `∂̄ u = g`
 
 Let `M` be a complex manifold with a Riemannian metric and its volume `μ`, `Ω ⊆ M` open, and
 `T = weakDbar E Ω φ₁ φ₂`, `S = weakDbarOne E Ω φ₂ φ₃` the weak `∂̄` operators between the
 weighted `L²` spaces of weights `φ₁`, `φ₂`, `φ₃` with `2 φ₂ = φ₁ + φ₃` on `Ω`. This file solves
-`T u = g` with an `L²` bound, in the step of Hörmander's existence theorem that comes before the
-passage to the limit along the exhaustion.
+`T u = g` with an `L²` bound for each level of an exhaustion of `Ω`, and then passes to the limit
+along the levels, as in Hörmander's existence theorem.
 
 * `SymplecticGeometry.exists_weakDbar_eq_of_mem_ker_weakDbarOne`: if
   `κ ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)` on the domains of `T†` and `S`, with `κ > 0`, then
@@ -33,6 +35,14 @@ passage to the limit along the exhaustion.
   every `t ≥ 0` with `a t > A` give `u` in the domain of `T = weakDbar E Ω φ₁ φ₂` with
   `T u = ∂̄F₀` and `∫_Ω |u|² w e^{-tρ} dμ ≤ C / (a t - A) ∫_Ω |∂̄F₀|² w e^{-tρ} dμ`, where
   `φ₁ = t ρ + χ - 2 σ` and `φ₂ = t ρ + χ - σ`.
+* `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`: if for each `m` some class of norm at
+  most `R` in the weighted `L²` space on `Ω` solves `∂̄u = f` weakly on `Ω_m`, where
+  `Ω_0 ⊆ Ω_1 ⊆ ⋯` are open subsets of `Ω`, then one class of norm at most `R` solves it on
+  `⋃ m, Ω_m`.
+* `SymplecticGeometry.exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`: under the hypotheses of the
+  second result, there are `a > 0`, `A ≥ 0` and `C > 0` such that every such `F₀` and `t` give
+  `u : M → ℂ` with `∂̄u = ∂̄F₀` weakly on `Ω` (`SymplecticGeometry.HasWeakDbarOn`) and
+  `∫_Ω |u|² e^{-tρ} dμ ≤ C / (a t - A) ∫_Ω |∂̄F₀|² e^{-tρ} dμ`.
 
 For the first, write `⟪g, f⟫_{φ₂} = ∫_Ω ⟪g, f⟫ e^{-φ₂} dμ` and `e^{-φ₂} = e^{-φ₁ / 2} e^{-φ₃ / 2}`;
 the Cauchy–Schwarz inequality for lower integrals (`MeasureTheory.sq_lintegral_le`) and the
@@ -51,17 +61,35 @@ is the `g` of the first result; `φ₁ = 2 φ₂ - φ₃` gives `e^{-φ₁} = w 
 `∫_Ω |∂̄F₀|² w e^{-tρ} dμ` is infinite the class of `F₀` itself is a solution, as the constant is
 taken positive.
 
+For the third, the sets `K_m` of classes of norm at most `R` that solve the weak equation on
+`Ω_m` are nonempty, decreasing, closed (`SymplecticGeometry.isClosed_setOfPred_hasWeakDbarOn`)
+and convex (`SymplecticGeometry.convex_setOfPred_hasWeakDbarOn`), so they have a common point
+(`TauCeti.nonempty_iInter_of_antitone_isClosed_convex`), which solves the weak equation on the
+union (`SymplecticGeometry.hasWeakDbarOn_iUnion`). This takes the place of the weak limit of a
+subsequence in Hörmander's argument.
+
+For the last, take `Ω_m = Ω ∩ {s < m}`, open sets increasing to `Ω`. On `Ω_N` the weights of
+level `N` are those of `t ρ`, and `w ≤ 1` on `Ω`, so the solution of level `N` truncated to
+`Ω_N` lies in the weighted `L²` space of weight `t ρ` on `Ω`, with norm at most the square root
+of the right-hand side, and solves the weak equation on `Ω_N`; the third result applies. When the
+right-hand side is infinite, `F₀` itself is a solution
+(`SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_weakDbar_eq_of_mem_ker_weakDbarOne`: the solution of `T u = g` for
   `g` in the kernel of `S`, from the basic estimate.
 * `SymplecticGeometry.exists_weakDbar_eq_dbarFunction_lintegral_le`: the solution of
   `∂̄ u = ∂̄ F₀` for one level of the exhaustion.
+* `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`: bounded solutions on increasing open
+  sets give one on their union.
+* `SymplecticGeometry.exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`: the weighted solution
+  of `∂̄ u = ∂̄ F₀` on `Ω`.
 
 ## References
 
 * L. Hörmander, *An introduction to complex analysis in several variables*, 3rd ed.,
-  North-Holland, 1990, §4.2 and §5.2.
+  North-Holland, 1990, §4.2, §4.4 and §5.2.
 * [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012], Chapter VIII,
   §6.
 -/
@@ -209,6 +237,35 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
         rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _),
           Real.sq_sqrt (mul_nonneg (div_nonneg hC hκ.le) ENNReal.toReal_nonneg),
           ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hgfin]
+
+omit [T2Space M] in
+/-- **Solutions on increasing open sets with a common bound.** Let `Ω` be open, `ψ` continuous
+on `Ω`, and `Ω' 0 ⊆ Ω' 1 ⊆ ⋯` open subsets of `Ω`. If for every `m` some class of norm at most
+`R` in the weighted `L²` space of weight `ψ` on `Ω` solves `∂̄u = f` weakly on `Ω' m`, then some
+class of norm at most `R` solves it on `⋃ m, Ω' m`. -/
+theorem exists_norm_le_hasWeakDbarOn_iUnion {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContinuousOn ψ Ω) {Ω' : ℕ → Set M} (hmono : Monotone Ω') (ho : ∀ m, IsOpen (Ω' m))
+    (hsub : ∀ m, Ω' m ⊆ Ω) (f : RoughForm 𝓘(ℝ, E) M ℂ 1) {R : ℝ}
+    (h : ∀ m, ∃ v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
+      ‖v‖ ≤ R ∧ HasWeakDbarOn (Ω' m) v f) :
+    ∃ v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
+      ‖v‖ ≤ R ∧ HasWeakDbarOn (⋃ m, Ω' m) v f := by
+  -- The bounded solution sets on the `Ω' m` are nested, closed and convex, so they meet.
+  let : InnerProductSpace ℝ (Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)) :=
+    InnerProductSpace.rclikeToReal ℂ _
+  obtain ⟨v, hv⟩ := nonempty_iInter_of_antitone_isClosed_convex
+    (K := fun m ↦ Metric.closedBall 0 R ∩
+      {v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) | HasWeakDbarOn (Ω' m) v f})
+    (fun m m' hm ↦ inter_subset_inter_right _ fun v hv ↦ HasWeakDbarOn.mono hv (hmono hm))
+    (fun m ↦ (h m).imp fun v hv ↦ ⟨mem_closedBall_zero_iff.2 hv.1, hv.2⟩)
+    (fun m ↦ Metric.isClosed_closedBall.inter
+      (isClosed_setOfPred_hasWeakDbarOn hΩ hψ (hsub m) f))
+    (fun m ↦ (convex_closedBall _ _).inter
+      (convex_setOfPred_hasWeakDbarOn (hψ.aemeasurable hΩ.measurableSet) (ho m) (hsub m) f))
+    (Metric.isBounded_closedBall.subset inter_subset_left)
+  have hvm (m : ℕ) := mem_iInter.1 hv m
+  exact ⟨v, mem_closedBall_zero_iff.1 (hvm 0).1,
+    hasWeakDbarOn_iUnion hmono.directed_le ho fun m ↦ (hvm m).2⟩
 
 end Kernel
 section Level
@@ -361,6 +418,137 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
     exact hval
   · rw [hlhs, ← hIg]
     exact hb
+
+/-- **The weighted `L²` solution of `∂̄ u = ∂̄ F₀` on `Ω`.** Let `M` be a complex manifold with a
+smooth Riemannian metric and its volume `μ`, `Ω` open with compact closure, and `ρ` smooth on an
+open set `W ⊇ closure Ω`, strictly plurisubharmonic at every point of `closure Ω`, with `ρ < c` on
+`Ω` and `ρ = c` on `frontier Ω`. There are `a > 0`, `A ≥ 0` and `C > 0` such that for every
+`t ≥ 0` with `A < a t` and every `F₀` smooth on an open set `U ⊇ closure Ω`, some `u : M → ℂ`
+satisfies `∂̄u = ∂̄F₀` weakly on `Ω` (`HasWeakDbarOn`, with
+`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm` for `∂̄F₀`) and
+`∫_Ω |u|² e^{-tρ} dμ ≤ C / (a t - A) ∫_Ω |∂̄F₀|² e^{-tρ} dμ`, the integrals being lower Lebesgue
+integrals and `|∂̄F₀|` the Hermitian Gram norm. -/
+theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : IsOpen Ω)
+    (hΩc : IsCompact (closure Ω)) (hW : IsOpen W) (hΩW : closure Ω ⊆ W) {ρ : M → ℝ} {c : ℝ}
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
+    (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
+    ∃ a > 0, ∃ A ≥ 0, ∃ C > 0, ∀ t : ℝ, 0 ≤ t → A < a * t → ∀ U : Set M, IsOpen U →
+      closure Ω ⊆ U → ∀ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U →
+      ∃ u : M → ℂ,
+        HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀) ∧
+        ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+            ∂riemannianVolume 𝓘(ℝ, E) M ≤
+          ENNReal.ofReal (C / (a * t - A)) *
+            ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+                ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x)‖ₑ ^ 2 *
+              ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M := by
+  obtain ⟨a, ha, A, hA, C, hC, hlev⟩ :=
+    exists_weakDbar_eq_dbarFunction_lintegral_le hΩ hΩc hW hΩW hρ hsp hρc hfr
+  refine ⟨a, ha, A, hA, C + 1, by positivity, fun t ht hat U hU hΩU F₀ hF₀ ↦ ?_⟩
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  set f := J.dbarRoughForm F₀
+  set Ig := ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f x)‖ₑ ^ 2 *
+    ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ
+  have hκ : 0 < a * t - A := sub_pos.2 hat
+  have hcoef : ENNReal.ofReal (C / (a * t - A)) ≤ ENNReal.ofReal ((C + 1) / (a * t - A)) :=
+    ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (by linarith) hκ.le)
+  -- If the right side is infinite, `F₀` itself is a solution.
+  by_cases hfin : Ig = (∞ : ℝ≥0∞)
+  · refine ⟨F₀, hasWeakDbarOn_dbarRoughForm hΩ
+      ((hF₀.mono (subset_closure.trans hΩU)).of_le (by simp)), ?_⟩
+    rw [hfin, ENNReal.mul_top (ENNReal.ofReal_pos.2 (div_pos (by positivity) hκ)).ne']
+    exact le_top
+  -- The levels `Ω' m = Ω ∩ {s < m}` of the exhaustion `s = -log (c - ρ)` of `Ω`.
+  have hρΩ : ContinuousOn ρ Ω := hρ.continuousOn.mono (subset_closure.trans hΩW)
+  have hsc : ContinuousOn (fun x ↦ -Real.log (c - ρ x)) Ω :=
+    ((continuousOn_const.sub hρΩ).log fun x hx ↦ (sub_pos.2 (hρc x hx)).ne').neg
+  set Ω' : ℕ → Set M := fun m ↦ Ω ∩ (fun x ↦ -Real.log (c - ρ x)) ⁻¹' Iio (m : ℝ)
+  have hΩ'o (m : ℕ) : IsOpen (Ω' m) := hsc.isOpen_inter_preimage hΩ isOpen_Iio
+  have hΩ'm : Monotone Ω' := fun m m' h ↦
+    inter_subset_inter_right _ (preimage_mono (Iio_subset_Iio (Nat.cast_le.2 h)))
+  have hΩ'u : ⋃ m, Ω' m = Ω := by
+    refine subset_antisymm (iUnion_subset fun m ↦ inter_subset_left) fun x hx ↦ ?_
+    obtain ⟨m, hm⟩ := exists_nat_gt (-Real.log (c - ρ x))
+    exact mem_iUnion.2 ⟨m, hx, hm⟩
+  -- The weighted `L²` space of weight `t ρ` on `Ω`, and the bound `B` of the solutions.
+  set ψ : M → ℝ := t • ρ
+  have hψc : ContinuousOn ψ Ω := hρΩ.const_smul t
+  have hψm : AEMeasurable ψ (μ.restrict Ω) := hψc.aemeasurable hΩ.measurableSet
+  set B := ENNReal.ofReal (C / (a * t - A)) * Ig
+  have hB : B ≠ (∞ : ℝ≥0∞) := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin
+  set R := Real.sqrt B.toReal
+  have hnorm (v : Lp ℂ 2 (μ.weightedRestrict Ω ψ)) :
+      ∫⁻ x in Ω, ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ =
+        ENNReal.ofReal (‖v‖ ^ 2) := by
+    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, Lp.eNorm_sq_weightedRestrict hψm]
+    simp only [ψ, Pi.smul_apply, smul_eq_mul]
+  have hR (v : Lp ℂ 2 (μ.weightedRestrict Ω ψ)) : ‖v‖ ≤ R ↔ ENNReal.ofReal (‖v‖ ^ 2) ≤ B := by
+    rw [ENNReal.ofReal_le_iff_le_toReal hB, Real.le_sqrt (norm_nonneg _) ENNReal.toReal_nonneg]
+  -- For each level `N`, the truncation to `Ω' N` of the solution for that level.
+  have hlevel (N : ℕ) : ∃ v : Lp ℂ 2 (μ.weightedRestrict Ω ψ),
+      ‖v‖ ≤ R ∧ HasWeakDbarOn (Ω' N) v f := by
+    obtain ⟨σ, χ, hσ, hχ, -, h2σ, hN, hsol⟩ := hlev N
+    obtain ⟨u, hu, hTu, hb⟩ := hsol t ht hat U hU hΩU F₀ hF₀
+    have hφ₁m : AEMeasurable (t • ρ + χ - 2 • σ) (μ.restrict Ω) :=
+      (((hρΩ.const_smul t).add hχ.continuousOn).sub
+        (hσ.continuousOn.const_smul 2)).aemeasurable hΩ.measurableSet
+    have hφ₂m : AEMeasurable (t • ρ + χ - σ) (μ.restrict Ω) :=
+      (((hρΩ.const_smul t).add hχ.continuousOn).sub hσ.continuousOn).aemeasurable
+        hΩ.measurableSet
+    -- `u` solves the weak equation on `Ω`.
+    have hweak : HasWeakDbarOn Ω u f := by
+      refine ((mem_graph_weakDbar_iff hΩ hφ₁m hφ₂m).1
+        (LinearPMap.mem_graph _ ⟨u, hu⟩)).congr_ae hΩ (ae_of_all _ fun _ ↦ rfl) ?_
+      refine (ae_weightedRestrict_iff hφ₂m).1 (hTu.mono fun x hx ↦ ?_)
+      refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+      rw [J.dbarRoughForm_apply, hx w, Matrix.cons_val_zero]
+    have hσχ (x : M) (hx : x ∈ Ω' N) : σ x = 0 ∧ χ x = 0 := hN x hx.1 (le_of_lt hx.2)
+    -- Its truncation lies in the weighted `L²` space of weight `t ρ`.
+    have hmem : MemLp ((Ω' N).indicator u) 2 (μ.weightedRestrict Ω ψ) := by
+      refine memLp_two_weightedRestrict_of_norm_le_mul (a := (Ω' N).indicator 1) (C := 1)
+        hφ₁m hψm (((Lp.aestronglyMeasurable u).mono_ac
+          (absolutelyContinuous_weightedRestrict hφ₁m)).indicator (hΩ'o N).measurableSet)
+        (Lp.memLp u) (ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
+      · by_cases hx : x ∈ Ω' N <;> simp [hx]
+      · by_cases hx : x ∈ Ω' N
+        · obtain ⟨h₁, h₂⟩ := hσχ x hx
+          simp [hx, ψ, h₁, h₂]
+        · simp [hx, (Real.exp_pos _).le]
+    set v := hmem.toLp
+    have hv : ∀ᵐ x ∂μ.restrict Ω, v x = (Ω' N).indicator u x :=
+      (ae_weightedRestrict_iff hψm).1 hmem.coeFn_toLp
+    refine ⟨v, (hR v).2 ?_, (hweak.mono inter_subset_left).congr_ae (hΩ'o N) ?_
+      (ae_of_all _ fun _ ↦ rfl)⟩
+    · rw [← hnorm]
+      calc ∫⁻ x in Ω, ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ
+          ≤ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
+              ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ := by
+            refine lintegral_mono_ae (hv.mono fun x hx ↦ ?_)
+            rw [hx]
+            by_cases hxN : x ∈ Ω' N
+            · obtain ⟨h₁, h₂⟩ := hσχ x hxN
+              simp [hxN, h₁, h₂]
+            · simp [hxN]
+        _ ≤ ENNReal.ofReal (C / (a * t - A)) *
+            ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f x)‖ₑ ^ 2 *
+              ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
+              ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ := hb
+        _ ≤ B := by
+            refine mul_le_mul_of_nonneg_left
+              (setLIntegral_mono' hΩ.measurableSet fun x hx ↦ ?_) zero_le
+            refine mul_le_mul_of_nonneg_right (mul_le_of_le_one_right zero_le
+              (ENNReal.ofReal_le_one.2 ?_)) zero_le
+            exact Real.exp_le_one_iff.2 (by linarith [h2σ x hx])
+    · refine ((ae_restrict_of_ae_restrict_of_subset inter_subset_left hv).and
+        (ae_restrict_mem (hΩ'o N).measurableSet)).mono fun x ⟨hx, hxN⟩ ↦ ?_
+      rw [hx, indicator_of_mem hxN]
+  obtain ⟨v, hvR, hv⟩ := exists_norm_le_hasWeakDbarOn_iUnion hΩ hψc hΩ'm hΩ'o
+    (fun m ↦ inter_subset_left) f hlevel
+  refine ⟨v, hv.mono hΩ'u.ge, ?_⟩
+  rw [hnorm]
+  exact ((hR v).1 hvR).trans (mul_le_mul_of_nonneg_right hcoef zero_le)
 
 end Level
 
