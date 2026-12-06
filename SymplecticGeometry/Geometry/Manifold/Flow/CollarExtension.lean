@@ -13,6 +13,7 @@ import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelExtension
 import SymplecticGeometry.Geometry.Manifold.VectorField.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.VectorField.VerticalFamily
+import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
@@ -23,9 +24,9 @@ Let `ρ` be a smooth function on a boundaryless manifold `M` whose sublevel `K =
 compact, and let `Z r`, for `r ∈ [0, 1]`, be a family of vector fields, jointly smooth on
 `[0, 1] × U` for an open `U ⊇ K`, each pointing out of `K` along the level `{ρ = 0}`. Given a
 jointly smooth family `f r` of functions, this file builds a jointly smooth family `g r` that
-agrees with `f r` on `{ρ = 0}`, whose derivative along `Z r` has absolute value less than `1`
-on `K`, and that vanishes for each `r` at which `f r` vanishes on `{ρ = 0}`
-(`SymplecticGeometry.exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one`).
+agrees with `f r` on `{ρ = 0}`, whose derivative along `Z r` has absolute value less than a
+given `ε > 0` on `K`, and that vanishes for each `r` at which `f r` vanishes on `{ρ = 0}`
+(`SymplecticGeometry.exists_contMDiffMap_family_eq_abs_mvfderiv_lt`).
 
 The proof works on `ℝ × M`, so that the family becomes one field and one flow on a boundaryless
 manifold. The family `Z` is extended over `ℝ` by Seeley's operator
@@ -36,7 +37,7 @@ keeps the time coordinate (`TauCeti.flowOf_verticalField`), so the sets `A × M`
 Outward pointing along `{ρ = 0}` is an open condition in the time, which by compactness of the
 level holds for the times of an open set `A ⊇ [0, 1]`. The time extension of `f`, cut off in
 the time inside `A`, is then extended off the level `{ρ ∘ snd = 0}` of `ℝ × M` inside
-`A × M` by `TauCeti.exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level`, with `ε = 1`, and `g` is its
+`A × M` by `TauCeti.exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level`, and `g` is its
 restriction to the times of `[0, 1]`.
 
 With `f = log μ`, the functions `w r = exp (-(g r))` are the positive factors by which the proof
@@ -45,7 +46,7 @@ boundary of `K`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one`: the extension.
+* `SymplecticGeometry.exists_contMDiffMap_family_eq_abs_mvfderiv_lt`: the extension.
 
 ## References
 
@@ -69,24 +70,25 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 fields.** Let `ρ` be a smooth function on a Hausdorff boundaryless manifold `M`, modelled on a
 finite-dimensional space, with compact sublevel `K = ρ ⁻¹' Iic 0`, and let `Z r`, for
 `r ∈ unitInterval`, be vector fields on `M`, jointly smooth on `unitInterval × U` for an open
-`U ⊇ K`, with `dρ (Z r) > 0` on the level `{ρ = 0}`. For every
+`U ⊇ K`, with `dρ (Z r) > 0` on the level `{ρ = 0}`, and let `ε > 0`. For every
 jointly smooth family `f r` of functions on `M` there is a jointly smooth family `g r` of smooth
 functions such that
 * `g r = f r` on the level `{ρ = 0}`;
-* `|dg r (Z r)| < 1` on `K`;
+* `|dg r (Z r)| < ε` on `K`;
 * `g r` vanishes for each `r` such that `f r` vanishes on the level `{ρ = 0}`. -/
-theorem exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one
+theorem exists_contMDiffMap_family_eq_abs_mvfderiv_lt
     {ρ : C^∞⟮I, M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
     {Z : unitInterval → Π x : M, TangentSpace I x} {U : Set M} (hU : IsOpen U)
     (hKU : ρ ⁻¹' Iic 0 ⊆ U)
     (hZ : ContMDiffOn ((𝓡∂ 1).prod I) I.tangent ∞
       (fun q : unitInterval × M ↦ (⟨q.2, Z q.1 q.2⟩ : TangentBundle I M)) (univ ×ˢ U))
     (hout : ∀ r x, ρ x = 0 → 0 < mvfderiv I ρ x (Z r x))
-    {f : unitInterval → M → ℝ} (hf : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (uncurry f)) :
+    {f : unitInterval → M → ℝ} (hf : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (uncurry f))
+    {ε : ℝ} (hε : 0 < ε) :
     ∃ g : unitInterval → C^∞⟮I, M; ℝ⟯,
       ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (fun p : unitInterval × M ↦ g p.1 p.2) ∧
       (∀ r x, ρ x = 0 → g r x = f r x) ∧
-      (∀ r x, ρ x ≤ 0 → |mvfderiv I (g r) x (Z r x)| < 1) ∧
+      (∀ r x, ρ x ≤ 0 → |mvfderiv I (g r) x (Z r x)| < ε) ∧
       ∀ r, (∀ x, ρ x = 0 → f r x = 0) → ∀ x, g r x = 0 := by
   have hρc : Continuous ρ := ρ.contMDiff.continuous
   have hL : IsCompact (ρ ⁻¹' {(0 : ℝ)}) :=
@@ -136,21 +138,18 @@ theorem exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one
     (hG.mvfderiv hV (by simp)).continuous
   -- The open set `A ⊇ [0, 1]` of times at which `V` points out of `ℝ × K`.
   set A : Set ℝ := {t | ∀ x ∈ ρ ⁻¹' {(0 : ℝ)}, 0 < mvfderiv (𝓘(ℝ).prod I) G (t, x) (V (t, x))}
-  have hA : IsOpen A := isOpen_iff_mem_nhds.2 fun t ht ↦
-    hL.eventually_forall_of_forall_eventually fun x hx ↦
-      hcont.continuousAt.eventually (lt_mem_nhds (ht x hx))
+  have hA : IsOpen A := hL.isOpen_setOfPred_forall_prodMk_mem
+    (W := {z | 0 < mvfderiv (𝓘(ℝ).prod I) G z (V z)}) (isOpen_lt continuous_const hcont)
   have hIA : Icc (0 : ℝ) 1 ⊆ A := fun t ht x hx ↦ by
     rw [hGV]
     lift t to unitInterval using ht
     rw [hYK t x (le_of_eq hx)]
     exact hout t x hx
-  have hrI (r : unitInterval) : (r : ℝ) ∈ Icc (0 : ℝ) 1 :=
-    ⟨unitInterval.nonneg r, unitInterval.le_one r⟩
   -- A cutoff `φ` in the time, equal to `1` on `[0, 1]`, with compact support in `A`, and the
   -- function `F` on `ℝ × M` to extend off the level.
   obtain ⟨φ, hφ, hφ1, hφc, hφA, -⟩ :=
     isCompact_Icc.exists_contMDiff_one_nhds_tsupport_subset 𝓘(ℝ) hA hIA
-  have hφI (r : unitInterval) : φ r = 1 := hφ1.self_of_nhdsSet _ (hrI r)
+  have hφI (r : unitInterval) : φ r = 1 := hφ1.self_of_nhdsSet _ r.prop
   set F : ℝ × M → ℝ := fun z ↦ φ z.1 * timeExtend (uncurry f) z
   have hF : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) ∞ F := (hφ.comp contMDiff_fst).mul hf.timeExtend
   have hFI (r : unitInterval) (x : M) : F (r, x) = f r x := by
@@ -161,12 +160,12 @@ theorem exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one
     hΦ hG hF (hA.prod isOpen_univ) (hinv A) (fun z hz hz0 ↦ hz.1 z.2 hz0)
     ((hφc.prod hL).of_isClosed_subset ((isClosed_tsupport F).inter
       (isClosed_singleton.preimage hG.continuous)) hFsupp)
-    (hFsupp.trans (prod_mono hφA (subset_univ _))) one_pos
+    (hFsupp.trans (prod_mono hφA (subset_univ _))) hε
   -- The family `g` is `g'` on the slices `{r} × M`.
   refine ⟨fun r ↦ ⟨fun x ↦ g' (r, x), g'.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)⟩,
     g'.contMDiff.comp ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).prodMk contMDiff_snd),
     fun r x hx ↦ ?_, fun r x hx ↦ ?_, fun r hr ↦ ?_⟩
-  · rw [ContMDiffMap.coeFn_mk, hg'eq ((r : ℝ), x) ⟨hIA (hrI r), trivial⟩ hx, hFI]
+  · rw [ContMDiffMap.coeFn_mk, hg'eq ((r : ℝ), x) ⟨hIA r.prop, trivial⟩ hx, hFI]
   · have h := mvfderiv_comp_apply (g := ⇑g') (f := Prod.mk (r : ℝ)) x
       (g'.contMDiff.mdifferentiableAt (by simp)) (mdifferentiable_const.prodMk
         mdifferentiable_id x) (Y r x)
