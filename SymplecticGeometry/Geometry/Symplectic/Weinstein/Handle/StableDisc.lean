@@ -28,6 +28,7 @@ import TauCeti.Analysis.ODE.ExponentialDichotomy
 import TauCeti.Analysis.Calculus.TangentCone.Basic
 import Mathlib.Analysis.ODE.Transform
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
+import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -49,11 +50,14 @@ stable subspace of the linearization of `X` at `p`, along which the derivative o
 in the chart at `p`, stays bounded for all positive times.
 
 From this the file proves that the stable sets of the nondegenerate critical points are
-isotropic. The conformal scaling `φ_t^* ω = e^t ω` and `φ_t^* (ι_X ω) = e^t ι_X ω` of the flow is
-Tau Ceti's `TauCeti.IsLiouvilleVectorField.mpullback_globalFlow_eq_exp_smul` and
-`TauCeti.mpullback_globalFlow_eq_exp_smul_of_interior_eq`. They are stated for `globalFlow`, and
-apply to `SymplecticGeometry.IsWeinsteinStructure.flow` after a rewrite with
-`SymplecticGeometry.IsWeinsteinStructure.flow_def`. With them,
+isotropic. The conformal scaling `φ_t^* ω = e^t ω` of the flow is Tau Ceti's
+`TauCeti.IsLiouvilleVectorField.mpullback_globalFlow_eq_exp_smul`, stated for `globalFlow`, which
+applies to `SymplecticGeometry.IsWeinsteinStructure.flow` after a rewrite with
+`SymplecticGeometry.IsWeinsteinStructure.flow_def`. The scaling of `ι_X ω` is the case of a
+constant time of `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`: a
+time change `z ↦ φ_{τ z} z` pulls `ι_X ω` back to `e^τ ι_X ω` at each point where `τ` is
+differentiable, by Tau Ceti's
+`TauCeti.mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq`. With them,
 `Flow.mpullback_eq_zero_of_mpullback_eq_exp_smul` shows that a map into the stable set along
 which the derivative of the flow, read in the chart at `p`, stays bounded for all large times
 pulls both forms back to zero. A map `γ` into the stable set of `p`, differentiable at `y`, has
@@ -80,6 +84,9 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
 * `SymplecticGeometry.IsWeinsteinStructure.mfderiv_flow_apply_self`: the differential of each time
   map carries `X` to `X`; by `SymplecticGeometry.IsWeinsteinStructure.injective_mfderiv_flow` it
   is injective.
+* `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`: a time change
+  `z ↦ φ_{τ z} z` along the flow pulls `ι_X ω` back to `e^{τ x} ι_X ω` at each point `x` where
+  `τ` is differentiable.
 * `SymplecticGeometry.IsWeinsteinStructure.flow_apply_of_mem_criticalPoints`: the critical points of
   `f` are rest points of the flow.
 * `SymplecticGeometry.IsWeinsteinStructure.mem_stableSet_self`: a critical point of `f` lies in
@@ -299,6 +306,19 @@ theorem flowDiffeomorph_apply (t : ℝ) (y : M) : hW.flowDiffeomorph t y = hW.fl
 theorem flowDiffeomorph_symm_apply (t : ℝ) (y : M) :
     (hW.flowDiffeomorph t).symm y = hW.flow (-t) y := by
   rw [flowDiffeomorph_def, globalFlowDiffeomorph_symm_apply, hW.flow_apply, globalFlow_apply]
+
+/-- **A time change along the flow scales `ι_X ω` by `e^τ`.** For `τ : M → ℝ` differentiable
+at `x`, the map `z ↦ φ_{τ z} z`, for `φ` the flow of a Weinstein structure `(ω, X, f)`, pulls the
+one-form `ι_X ω` back to `e^{τ x} (ι_X ω)ₓ` at `x`. -/
+theorem mpullback_flow_timeChange_apply {τ : M → ℝ} {x : M}
+    (hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) τ x) :
+    mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ hW.flow (τ z) z) (RoughForm.interior X ω.val) x =
+      Real.exp (τ x) • RoughForm.interior X ω.val x := by
+  have hα : IsSmoothForm 𝓘(ℝ, E) (⊤ : ℕ∞) (RoughForm.interior X ω.val) :=
+    (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
+  rw [flow_def]
+  exact mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq _
+    (hα.contMDiff.mdifferentiable (by simp)) hW.mextDeriv_interior rfl _ hτ
 
 /-- **The flow preserves the Liouville field.** The differential of the time-`t` map of the flow
 carries `X y` to `X` at the image of `y`. -/
@@ -992,10 +1012,8 @@ theorem mpullback_interior_eq_zero_of_bounded {p : M} {γ : N → M} {y : N}
     (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
   refine hW.flow.mpullback_eq_zero_of_mpullback_eq_exp_smul
     (fun t ↦ (hW.contMDiff_flow_apply t).mdifferentiable (by simp)) (hα.of_le (by simp))
-    (fun t ↦ ?_) hγ hy hb
-  rw [flow_def]
-  exact mpullback_globalFlow_eq_exp_smul_of_interior_eq _ _
-    (hα.contMDiff.mdifferentiable (by simp)) hW.mextDeriv_interior rfl t
+    (fun t ↦ funext fun x ↦ hW.mpullback_flow_timeChange_apply (τ := fun _ ↦ t)
+      mdifferentiableAt_const) hγ hy hb
 
 /-- **A forward derivative bound makes `ω` vanish.** Let `(ω, X, f)` be a Weinstein structure
 with flow `φ`, `e` the extended chart at `p`, and `γ : N → M` differentiable at `y`, with `γ y`
