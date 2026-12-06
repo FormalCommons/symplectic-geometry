@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import TauCeti.Analysis.Distribution.TestFunction.Integral
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -34,7 +35,7 @@ the class of `f` lies in the domain of the Hilbert adjoint of `weakDbar E Ω ψ 
 the class of `ϑ_ψ f`. The first component of the weak chart system,
 `SymplecticGeometry.neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq`, carried from the
 representatives to `f` itself through
-`SymplecticGeometry.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`, then
+`SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict`, then
 tests the right side above against every real test function on `φ '' (U ∩ Ω)`. Integrating by parts
 in each direction `w j`
 (`SymplecticGeometry.neg_integral_sum_fderiv_smul_weakDbarChartCoeff_eq_integral_smul`, for the
@@ -133,15 +134,8 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   have h1 := neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq b p b' hΩ hψ.continuousOn
     hψ.continuousOn (mem_domain_adjoint_weakDbar hΩ hψ.continuousOn hψ hfc hfΩ hF) hg hgD
   rw [adjoint_weakDbar_apply hΩ hψ.continuousOn hψ hfc hfΩ hF] at h1
-  -- A property of almost every point of `Ω` holds at `φ.symm y` for almost every `y ∈ S'`.
   have hψm : AEMeasurable ψ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ.continuousOn.aemeasurable hΩ.measurableSet
-  have hchart {P : M → Prop}
-      (h : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, P x) :
-      ∀ᵐ y ∂b'.addHaar, y ∈ S' → P (φ.symm y) :=
-    (ae_restrict_iff' hS'm).1
-      ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm (I := 𝓘(ℝ, E))
-        b'.addHaar hΩ).1 ((ae_weightedRestrict_iff hψm).1 h) p)
   -- Integration by parts, and its first component.
   have hGc : ContDiffOn ℝ 1 G S' :=
     ((SmoothForm.contDiffOn_coordFrameReading b p f).mono inter_subset_left).of_le (by simp)
@@ -165,7 +159,8 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   refine hIBP.symm.trans <|
     ((congrArg Neg.neg (integral_congr_ae ?_)).trans h1).trans (integral_congr_ae ?_)
   · -- The representative of `F` and `f` have the same readings at almost every point of `S'`.
-    filter_upwards [hchart hFs] with y hy
+    filter_upwards [ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψm p b'.addHaar hFs]
+      with y hy
     by_cases hyS : y ∈ S'
     · have hG' : RoughForm.coordFrameReading b p (fun x ↦
           (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x)) y =
@@ -176,8 +171,9 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
       rw [hG']
     · simp [fderiv_of_notMem_tsupport ℝ fun h ↦ hyS (hgS h)]
   · -- The image of `F` under the adjoint is `ϑ_ψ f` at almost every point of `S'`.
-    filter_upwards [hchart (memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ.continuousOn hψ hfc
-      hfΩ).coeFn_toLp] with y hy
+    filter_upwards [ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψm p b'.addHaar
+      (memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ.continuousOn hψ hfc hfΩ).coeFn_toLp]
+      with y hy
     by_cases hyS : y ∈ S'
     · rw [hy hyS, sub_self, Real.exp_zero, ofReal_one, one_mul]
     · simp [image_eq_zero_of_notMem_tsupport fun h ↦ hyS (hgS h)]

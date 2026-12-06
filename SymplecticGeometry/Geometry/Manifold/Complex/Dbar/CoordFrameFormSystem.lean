@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameFormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
-import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -37,7 +37,7 @@ The first component follows from `SymplecticGeometry.adjoint_weakDbar_apply`, wh
 `SymplecticGeometry.mem_graph_weakDbarOne_ofSmoothForm_delBar`, which gives `S F = ∂̄ f`, and from
 `SymplecticGeometry.snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar`. Both identities
 hold almost everywhere on `M` and are carried to the chart by
-`SymplecticGeometry.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`.
+`SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict`.
 
 ## Main results
 
@@ -164,17 +164,8 @@ theorem ae_weakDbarChartRhs_eq_sum_weakDbarChartCoeff_add (hΩ : IsOpen Ω)
   have hfU := tsupport_coordFrameForm_subset_unitaryCoframeDomain_inter b p hg hgc hgs hgD
   have hfΩ := hfU.trans inter_subset_right
   have hfJ := isOfType_coordFrameForm b p hg hgc hgs
-  have hS'm : MeasurableSet S' := (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet
   have hDS : extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω) ⊆ S' :=
     image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω
-  -- A property of almost every point of `Ω` holds at `φ.symm y`, `φ` the chart, for almost every
-  -- `y ∈ S'`.
-  have hchart {ψ : M → ℝ} (hψ : ContinuousOn ψ Ω) {P : M → Prop}
-      (h : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, P x) :
-      ∀ᵐ y ∂b'.addHaar, y ∈ S' → P ((extChartAt 𝓘(ℝ, E) p).symm y) :=
-    (ae_restrict_iff' hS'm).1
-      ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm (I := 𝓘(ℝ, E))
-        b'.addHaar hΩ).1 ((ae_weightedRestrict_iff (hψ.aemeasurable hΩ.measurableSet)).1 h) p)
   -- `T† F` is the class of `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`.
   have hT : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁,
       ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hFT⟩ :
@@ -194,7 +185,10 @@ theorem ae_weakDbarChartRhs_eq_sum_weakDbarChartCoeff_add (hΩ : IsOpen Ω)
       (hψ₂.continuousOn.aemeasurable hΩ.measurableSet)
       (hψ₃.aemeasurable hΩ.measurableSet) hF hfJ hfc hKμ)]
     exact ComplexL2Form.coeFn_symm_ofSmoothForm hfc hKμ _
-  filter_upwards [hchart hψ₁ hT, hchart hψ₃ hS] with z hzT hzS hzD
+  filter_upwards [ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ
+    (hψ₁.aemeasurable hΩ.measurableSet) p b'.addHaar hT,
+    ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ (hψ₃.aemeasurable hΩ.measurableSet) p
+      b'.addHaar hS] with z hzT hzS hzD
   have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target := (hDS hzD).1
   -- Near `z`, the readings of `f` are `g`.
   have hGg : RoughForm.coordFrameReading b p f.val =ᶠ[𝓝 z] g :=
