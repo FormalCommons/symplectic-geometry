@@ -92,6 +92,7 @@ noncomputable def mpullbackDCSegment (Ψ : M → M) (hΨ : ContMDiff 𝓘(ℝ, E
 
 variable {Ψ : M → M} (hΨ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ Ψ) (φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
 
+/-- The family at `s` is `Ψ^* ((1 - s) λ_φ + s λ_ψ)`. -/
 theorem mpullbackDCSegment_def (s : unitInterval) :
     mpullbackDCSegment Ψ hΨ φ ψ s = SmoothForm.mpullback Ψ hΨ
       ((1 - (s : ℝ)) • (ofComplexManifold E M).covectorComplexStructure
