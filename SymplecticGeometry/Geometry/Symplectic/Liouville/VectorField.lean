@@ -76,7 +76,9 @@ the zero `0`.
 
 For a closed smooth two-form `σ` and a smooth Liouville field `X`, the contraction `ι_X σ` is a
 primitive of `σ` as a smooth one-form (`TauCeti.IsLiouvilleVectorField.mextDerivₗ_interiorₗ`),
-by Tau Ceti's `TauCeti.isLiouvilleVectorField_iff_mextDeriv_interior_eq`.
+by Tau Ceti's `TauCeti.isLiouvilleVectorField_iff_mextDeriv_interior_eq`; pointwise, contracting
+`d(ι_X σ)` with `X` gives back `ι_X σ`
+(`TauCeti.IsLiouvilleVectorField.bilinFormAt_mextDerivₗ_interiorₗ`).
 
 The Lie derivative is additive in the field (Tau Ceti's `TauCeti.mlieDerivForm_add_left`), so
 adding to a Liouville field `X` of `σ` a field `Z` with `L_Z σ = 0` gives again a Liouville field
@@ -374,6 +376,15 @@ theorem mextDerivₗ_interiorₗ {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
     rw [mextDerivₗ_apply, SmoothTwoForm.coe_interiorₗ]
     exact (isLiouvilleVectorField_iff_mextDeriv_interior_eq σ.mdifferentiable
       (X.contMDiff.mdifferentiable (by simp)) ((SmoothForm.isClosed_def _).1 hσ)).1 hX
+
+/-- For a closed smooth two-form `σ` and a smooth Liouville vector field `X` of `σ`, contracting
+`d(ι_X σ)` at `x` with `X x` gives `ι_X σ` at `x`. -/
+theorem bilinFormAt_mextDerivₗ_interiorₗ {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
+    {X : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} (hX : IsLiouvilleVectorField σ.val X) (x : M)
+    (w : TangentSpace I x) :
+    (mextDerivₗ I 1 (σ.interiorₗ X)).bilinFormAt x (X x) w = (σ.interiorₗ X).val x ![w] := by
+  rw [hX.mextDerivₗ_interiorₗ hσ, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply,
+    SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply]
 
 /-- For a closed smooth two-form `σ` and two smooth Liouville vector fields `X`, `X'` of `σ`, the
 one-form `ι_{X'} σ - ι_X σ` is closed. -/

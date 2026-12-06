@@ -30,8 +30,14 @@ with their norms, such as Riemannian ones; Tau Ceti's
 spaces. So two maps with the same value and the same differential at `x` pull every form back to
 the same value at `x` (`TauCeti.mpullback_apply_eq_of_mfderiv_eq`).
 
-All of these are statements about rough forms: they need only Tau Ceti's evaluation lemmas
-`TauCeti.mpullback_apply` and `TauCeti.mpullbackWithin_apply`, and no smoothness.
+On a basis `c` of the tangent space at `x`, the pullback takes the value of `φ (f x)` on the
+image of `c` under the differential, when that is given as a linear equivalence
+(`TauCeti.mpullback_apply_basis_map`). A map that is the identity near `x` does not change the
+value of a form at `x` (`Filter.EventuallyEq.mpullback_apply_eq_self`), by Tau Ceti's
+`Filter.EventuallyEq.mpullback_eq` and `TauCeti.mpullback_id`. Pulling a form back commutes with
+negation (`TauCeti.mpullback_neg`), as Tau Ceti's `TauCeti.mpullback_sub` says for subtraction.
+
+All of these are statements about rough forms, and need no smoothness.
 
 ## References
 
@@ -40,6 +46,8 @@ All of these are statements about rough forms: they need only Tau Ceti's evaluat
 -/
 
 public section
+
+open scoped Topology
 
 namespace TauCeti
 
@@ -98,6 +106,33 @@ theorem mpullback_apply_eq_of_mfderiv_eq {f g : M → M'} {x : M} (h : f x = g x
     mpullback I I' f φ x = mpullback I I' g φ x := by
   rw [mpullback_apply_eq_compContinuousLinearMap, mpullback_apply_eq_compContinuousLinearMap, hd,
     h]
+
+/-- A map that is the identity near `x` pulls every form back to a form with the same value at
+`x`. -/
+theorem _root_.Filter.EventuallyEq.mpullback_apply_eq_self {f : M → M} {x : M}
+    (h : f =ᶠ[𝓝 x] id) (φ : RoughForm I M F k) : mpullback I I f φ x = φ x := by
+  rw [h.mpullback_eq, mpullback_id]
+
+/-- The pullback `f^* φ` at `x`, evaluated on a basis `c` of the tangent space at `x`, is `φ` at
+`f x` evaluated on the image of `c` under a linear equivalence `e` whose underlying map is the
+differential of `f` at `x`. -/
+theorem mpullback_apply_basis_map {f : M → M'} {x : M}
+    {e : TangentSpace I x ≃L[ℝ] TangentSpace I' (f x)}
+    (he : (e : TangentSpace I x →L[ℝ] TangentSpace I' (f x)) = mfderiv I I' f x)
+    (φ : RoughForm I' M' F k) (c : Module.Basis (Fin k) ℝ (TangentSpace I x)) :
+    mpullback I I' f φ x c = φ (f x) (c.map e.toLinearEquiv) := by
+  rw [mpullback_apply]
+  congr 1
+  funext i
+  simp [← he]
+
+/-- Pullback commutes with negation. -/
+@[simp]
+theorem mpullback_neg [IsTopologicalAddGroup F] (f : M → M') (φ : RoughForm I' M' F k) :
+    mpullback I I' f (-φ) = -mpullback I I' f φ := by
+  funext x
+  ext v
+  simp [mpullback_apply]
 
 end TauCeti
 

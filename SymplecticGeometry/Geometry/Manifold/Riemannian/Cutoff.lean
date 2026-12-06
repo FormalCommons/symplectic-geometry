@@ -240,9 +240,7 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
   have hl : ∀ x ∈ ψ.source, ψ.symm (ψ x) = x := fun x hx ↦ ψ.left_inv hx
   have hψc : ContinuousOn ψ ψ.source := ψ.toOpenPartialHomeomorph.continuousOn
   have hKs : K ⊆ ψ.source := by
-    rw [TauCeti.extChartPartialDiffeomorph_source, (isOpen_extChartAt_target p).interior_eq]
-    exact fun x hx ↦ ⟨by simpa using hKp hx,
-      (extChartAt I p).map_source (by simpa using hKp hx)⟩
+    rwa [TauCeti.extChartPartialDiffeomorph_source_of_boundaryless I ∞ p, extChartAt_source]
   -- `K` and the set where `h` is read, in the chart.
   set Kt := ψ '' K
   set O := ψ '' (U ∩ W ∩ ψ.source)

@@ -15499,7 +15499,8 @@ are set on compact manifolds. Three pieces are missing:
   vanishes on `A.stableSubspace`) are in
   `Geometry/Symplectic/Liouville/VectorField.lean`.
 - Issue 15d, `Weinstein/Handle/StableDisc.lean`: `IsWeinsteinStructure.flow`
-  and `flow_apply`; `IsWeinsteinStructure.apply_le_of_mem_stableSet`
+  and `flow_apply` (in `Weinstein/Flow.lean`);
+  `IsWeinsteinStructure.apply_le_of_mem_stableSet`
   (`f ≤ f p` on the stable set); `IsWeinsteinStructure.exists_localStableDisc`
   (`Nonempty (hW.LocalStableDisc p A)`, for the structure
   `IsWeinsteinStructure.LocalStableDisc` whose fields are a map

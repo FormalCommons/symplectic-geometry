@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Order.Sublevel
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -415,8 +415,6 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
     (hh : ∀ x, h x = deriv κ (f x)) :
     mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) ω.val =
       (rescaledForm σ Y h).val := by
-  have hα : IsSmoothForm 𝓘(ℝ, E) (⊤ : ℕ∞) (RoughForm.interior X ω.val) :=
-    (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
   -- The time change pulls `λ = ι_X ω` back to `h • ι_Y σ`.
   have hlam : mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit)
       (RoughForm.interior X ω.val) = fun x ↦ h x • RoughForm.interior Y σ.val x := by
@@ -445,7 +443,7 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
   funext x
   exact mpullback_mextDeriv_at
     ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff.contMDiffAt.of_le
-      (by simp)) (hα.contMDiff.contMDiffAt.of_le (by simp))
+      (by simp)) (hW.isSmoothForm_interior.contMDiff.contMDiffAt.of_le (by simp))
 
 /-- **The time change pulls `X` back to a positive multiple of `X`.** Let `Y` be the restriction
 of `X` to `O_c = {f < c}`, and `τ` that of `log (κ' ∘ f)`. Then the diffeomorphism

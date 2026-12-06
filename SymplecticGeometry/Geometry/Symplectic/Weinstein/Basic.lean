@@ -51,6 +51,7 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
   `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_eq_of_val_eq_interior`: the same for a
   smooth one-form equal to `ι_X ω` at every point.
+* `SymplecticGeometry.IsWeinsteinStructure.isSmoothForm_interior`: `ι_X ω` is a smooth form.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
@@ -210,6 +211,11 @@ theorem mextDeriv_interior (hW : IsWeinsteinStructure ω X f) :
     (hW.contMDiff_field.mdifferentiable (by simp))
     ((SmoothForm.isClosed_def _).1 hW.isSymplectic.isClosed)).1
     hW.isLiouvilleVectorField
+
+/-- The one-form `λ = ι_X ω` of a Weinstein structure is smooth. -/
+theorem isSmoothForm_interior (hW : IsWeinsteinStructure ω X f) :
+    IsSmoothForm 𝓘(ℝ, E) (⊤ : ℕ∞) (RoughForm.interior X ω.val) :=
+  (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
 
 /-- For a Weinstein structure `(ω, X, f)`, a smooth one-form equal to `ι_X ω` at every point is
 a primitive of `ω`: its exterior derivative is `ω`. -/

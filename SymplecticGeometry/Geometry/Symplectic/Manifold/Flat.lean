@@ -51,6 +51,10 @@ fields smooth only near a set, and to families of two-forms along a map.
   `TauCeti.SmoothTwoForm.contMDiff_flatComp_pullback`: along a smooth map `f`, the forms
   `σ♭_{f q}` and `σ(C ·, ·)` at `f q` are smooth sections of the bundle of bilinear forms on
   the pull-back `f *ᵖ TM`.
+* `TauCeti.SmoothTwoForm.flat_mpullback_apply` and
+  `TauCeti.SmoothTwoForm.isInvertible_flat_mpullback_iff`: the flat map of `f^* σ` at `x` is
+  that of `σ` at `f x` read through `d_x f`, so where `d_x f` is invertible, one is invertible
+  exactly when the other is.
 
 The smoothness lemma takes the argument by which Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` shows that its inverse is smooth
@@ -261,6 +265,41 @@ theorem contMDiff_flatComp_pullback (σ : SmoothTwoForm I M)
     ((σ.flatComp C).contMDiff.comp hf)
 
 end Pullback
+
+section MPullback
+
+variable {E E' H H' M M' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
+  {f : M → M'}
+
+/-- The flat map at `x` of the pull-back `f^* σ` of a two-form along a smooth map `f` is the flat
+map of `σ` at `f x`, evaluated on the images of the vectors under `d_x f`. -/
+theorem flat_mpullback_apply (hf : ContMDiff I I' ∞ f) (σ : SmoothTwoForm I' M') (x : M)
+    (v w : TangentSpace I x) :
+    flat (SmoothForm.mpullback f hf σ) x v w =
+      σ.flat (f x) (mfderiv I I' f x v) (mfderiv I I' f x w) := by
+  rw [flat_apply, flat_apply, SmoothForm.eval₂_mpullback]
+
+/-- Along a smooth map `f` whose differential at `x` is invertible, the flat map of the pull-back
+`f^* σ` of a two-form is invertible at `x` exactly when the flat map of `σ` is invertible at
+`f x`. -/
+theorem isInvertible_flat_mpullback_iff (hf : ContMDiff I I' ∞ f) {x : M}
+    (hdf : (mfderiv I I' f x).IsInvertible) (σ : SmoothTwoForm I' M') :
+    (flat (SmoothForm.mpullback f hf σ) x).IsInvertible ↔ (σ.flat (f x)).IsInvertible := by
+  obtain ⟨e, he⟩ := hdf
+  -- The flat map of `f^* σ` is that of `σ`, conjugated by `d_x f` and its transpose.
+  have h : flat (SmoothForm.mpullback f hf σ) x =
+      ((e.arrowCongr (ContinuousLinearEquiv.refl ℝ ℝ)).symm :
+        (TangentSpace I' (f x) →L[ℝ] ℝ) →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L σ.flat (f x) ∘L
+        (e : TangentSpace I x →L[ℝ] TangentSpace I' (f x)) := by
+    ext v w
+    rw [flat_mpullback_apply]
+    simp [← he]
+  rw [h, ContinuousLinearMap.isInvertible_equiv_comp, ContinuousLinearMap.isInvertible_comp_equiv]
+
+end MPullback
 
 end SmoothTwoForm
 
