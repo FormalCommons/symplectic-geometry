@@ -57,6 +57,9 @@ in `Geometry/Manifold/Complex/Dbar/Closed.lean`.
 * `ComplexL2Form.locallyIntegrableOn_coordFrameReading`,
   `ComplexL2Form.locallyIntegrableOn_coordFrameReading₂`: the readings of square-integrable
   forms on a family of vectors are locally integrable on the chart image of `Ω`.
+* `ComplexL2Form.aestronglyMeasurable_indicator_coordFrameReading`,
+  `ComplexL2Form.aestronglyMeasurable_indicator_coordFrameReading₂`: these readings, cut off to a
+  measurable subset of the chart image of `Ω`, are almost everywhere strongly measurable.
 * `SymplecticGeometry.exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub`,
   `ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`:
   `L¹` distances of chart readings on compact sets are bounded by the weighted distance.
@@ -271,6 +274,36 @@ theorem locallyIntegrableOn_coordFrameReading₂ (hΩ : IsOpen Ω) (hψ : Contin
   simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin]
   exact (h.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x
     ![b i, b l]).integrableOn_compact_subset hKS hK
+
+/-- On a measurable subset `K` of the chart image of `Ω`, the readings
+`RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted
+measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
+measure. -/
+theorem aestronglyMeasurable_indicator_coordFrameReading {ι : Type*} [Finite ι] (b : ι → E)
+    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    {K : Set E} (hK : MeasurableSet K)
+    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    (f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
+    AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading b x
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) μ :=
+  have := Fintype.ofFinite ι
+  (aestronglyMeasurable_indicator_iff hK).2
+    ((f.locallyIntegrableOn_coordFrameReading hΩ hψ b x μ).aestronglyMeasurable.mono_set hKD)
+
+/-- On a measurable subset `K` of the chart image of `Ω`, the readings
+`RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
+measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
+measure. -/
+theorem aestronglyMeasurable_indicator_coordFrameReading₂ {ι : Type*} [Finite ι] (b : ι → E)
+    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    {K : Set E} (hK : MeasurableSet K)
+    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    (h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
+    AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading₂ b x
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) μ :=
+  have := Fintype.ofFinite ι
+  (aestronglyMeasurable_indicator_iff hK).2
+    ((h.locallyIntegrableOn_coordFrameReading₂ hΩ hψ b x μ).aestronglyMeasurable.mono_set hKD)
 
 end ComplexL2Form
 

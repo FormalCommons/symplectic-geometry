@@ -11,9 +11,9 @@ public import TauCeti.MeasureTheory.Function.LpSection.Basic
 # The extended norm of an `Lᵖ` section
 
 For a class `f` in Tau Ceti's space `TauCeti.LpSection 𝕜 F E p μ` of `Lᵖ` sections of a vector
-bundle, `TauCeti.LpSection.enorm_def` writes the extended norm `‖f‖ₑ` as the `Lᵖ` seminorm
+bundle, `TauCeti.LpSection.eNorm_def` writes the extended norm `‖f‖ₑ` as the `Lᵖ` seminorm
 `eLpNorm (fun x ↦ ‖f x‖) p μ` of the fibre norm of a representative, with no conversion through
-`ENNReal.toReal`. It is the counterpart for sections of Mathlib's `MeasureTheory.Lp.enorm_def`.
+`ENNReal.toReal`. It is the counterpart for sections of Mathlib's `MeasureTheory.Lp.eNorm_def`.
 -/
 
 public section
@@ -31,7 +31,7 @@ variable {𝕜 B F : Type*} [RCLike 𝕜] [TopologicalSpace B] [MeasurableSpace 
 
 /-- The extended norm of an `Lᵖ` section is the `Lᵖ` seminorm of the fibre norm of a
 representative. -/
-theorem enorm_def (f : LpSection 𝕜 F E p μ) : ‖f‖ₑ = eLpNorm (fun x ↦ ‖f x‖) p μ := by
+theorem eNorm_def (f : LpSection 𝕜 F E p μ) : ‖f‖ₑ = eLpNorm (fun x ↦ ‖f x‖) p μ := by
   rw [← ofReal_norm, norm_def, ENNReal.ofReal_toReal f.memLp_norm.eLpNorm_ne_top]
 
 end TauCeti.LpSection

@@ -16,7 +16,7 @@ import SymplecticGeometry.MeasureTheory.Function.LpSection.Basic
 # Weighted `L²` norms of form classes against their coordinate-frame readings
 
 Let `M` be a manifold with a continuous Riemannian metric and its volume, `Ω ⊆ M` open, `ψ`
-continuous on `Ω`, `w` the weighted measure `weightedRestrict (riemannianVolume I M) Ω ψ`,
+continuous on `Ω`, `w` the weighted measure `(riemannianVolume I M).weightedRestrict Ω ψ`,
 `φ = extChartAt I x` and `K` a compact subset of `φ.target ∩ φ.symm ⁻¹' Ω`. For a class `f` of
 square-integrable `1`-forms (resp. `2`-forms) for `w`, read through a representative in the
 chart by `TauCeti.RoughForm.coordFrameReading b x` (resp. `coordFrameReading₂`) and cut off to
@@ -37,14 +37,14 @@ to almost every point of `K` by
 
 ## Main results
 
-* `SymplecticGeometry.ComplexL2Form.exists_eLpNorm_indicator_coordFrameReading_le_mul_enorm`,
-  `SymplecticGeometry.ComplexL2Form.exists_eLpNorm_indicator_coordFrameReading₂_le_mul_enorm`:
+* `SymplecticGeometry.ComplexL2Form.exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm`,
+  `SymplecticGeometry.ComplexL2Form.exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm`:
   the readings on `K` are bounded in `L²` by a constant times the norm of the class.
 * `SymplecticGeometry.ComplexL2Form.memLp_indicator_coordFrameReading`,
   `SymplecticGeometry.ComplexL2Form.memLp_indicator_coordFrameReading₂`: the readings on `K` are
   square-integrable.
-* `SymplecticGeometry.ComplexL2Form.exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading`,
-  `SymplecticGeometry.ComplexL2Form.exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading₂`:
+* `SymplecticGeometry.ComplexL2Form.exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading`,
+  `SymplecticGeometry.ComplexL2Form.exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂`:
   the norm of a class of type `(0,1)` (resp. `(0,2)`) vanishing off `φ.symm '' K` is bounded by a
   constant times the `L²` norm of its readings on `K`.
 
@@ -73,44 +73,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
   {K : Set E} {ι : Type*} (b : ι → E) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure]
 
-/-- On a compact subset `K` of the chart image of `Ω`, the readings
-`RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted
-measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
-measure. -/
-theorem aestronglyMeasurable_indicator_coordFrameReading [Finite ι] (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
-    (f : ComplexL2Form I M 1 (weightedRestrict (riemannianVolume I M) Ω ψ)) :
-    AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading b x
-      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) μ :=
-  have := Fintype.ofFinite ι
-  (aestronglyMeasurable_indicator_iff hK.measurableSet).2
-    ((f.locallyIntegrableOn_coordFrameReading hΩ hψ b x μ).integrableOn_compact_subset hKD
-      hK).aestronglyMeasurable
-
-/-- On a compact subset `K` of the chart image of `Ω`, the readings
-`RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
-measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
-measure. -/
-theorem aestronglyMeasurable_indicator_coordFrameReading₂ [Finite ι] (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
-    (h : ComplexL2Form I M 2 (weightedRestrict (riemannianVolume I M) Ω ψ)) :
-    AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading₂ b x
-      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) μ :=
-  have := Fintype.ofFinite ι
-  (aestronglyMeasurable_indicator_iff hK.measurableSet).2
-    ((h.locallyIntegrableOn_coordFrameReading₂ hΩ hψ b x μ).integrableOn_compact_subset hKD
-      hK).aestronglyMeasurable
-
 /-- On a compact subset `K` of the chart image of `Ω`, the `L²` norm, for an additive Haar
 measure `μ`, of the readings `RoughForm.coordFrameReading b x` of a class `f` of
 square-integrable `1`-forms for the weighted measure, cut off to `K`, is at most a constant,
 independent of `f`, times the norm of `f`. -/
-theorem exists_eLpNorm_indicator_coordFrameReading_le_mul_enorm [Fintype ι] (hΩ : IsOpen Ω)
+theorem exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm [Fintype ι] (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : ComplexL2Form I M 1 (weightedRestrict (riemannianVolume I M) Ω ψ),
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ),
       eLpNorm (K.indicator (RoughForm.coordFrameReading b x
         fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) 2 μ ≤ C * ‖f‖ₑ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (V := ℝ)
@@ -118,9 +88,9 @@ theorem exists_eLpNorm_indicator_coordFrameReading_le_mul_enorm [Fintype ι] (h�
   obtain ⟨A, hA⟩ :=
     exists_norm_coordFrameReading_le_norm_toWithHermitianGram b x hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun f ↦ ?_⟩
-  rw [LpSection.enorm_def]
-  refine hle A (fun q ↦ ‖f q‖) _ (aestronglyMeasurable_indicator_coordFrameReading b x μ hΩ hψ hK
-    hKD f) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
+  rw [LpSection.eNorm_def]
+  refine hle A (fun q ↦ ‖f q‖) _ (aestronglyMeasurable_indicator_coordFrameReading b x μ hΩ hψ
+    hK.measurableSet hKD f) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))
   rwa [ContinuousLinearEquiv.apply_symm_apply] at this
@@ -129,10 +99,10 @@ theorem exists_eLpNorm_indicator_coordFrameReading_le_mul_enorm [Fintype ι] (h�
 measure `μ`, of the readings `RoughForm.coordFrameReading₂ b x` of a class `h` of
 square-integrable `2`-forms for the weighted measure, cut off to `K`, is at most a constant,
 independent of `h`, times the norm of `h`. -/
-theorem exists_eLpNorm_indicator_coordFrameReading₂_le_mul_enorm [Fintype ι] (hΩ : IsOpen Ω)
+theorem exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm [Fintype ι] (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ h : ComplexL2Form I M 2 (weightedRestrict (riemannianVolume I M) Ω ψ),
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ),
       eLpNorm (K.indicator (RoughForm.coordFrameReading₂ b x
         fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) 2 μ ≤ C * ‖h‖ₑ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (V := ℝ)
@@ -140,9 +110,9 @@ theorem exists_eLpNorm_indicator_coordFrameReading₂_le_mul_enorm [Fintype ι] 
   obtain ⟨A, hA⟩ :=
     exists_norm_coordFrameReading₂_le_norm_toWithHermitianGram b x hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun h ↦ ?_⟩
-  rw [LpSection.enorm_def]
+  rw [LpSection.eNorm_def]
   refine hle A (fun q ↦ ‖h q‖) _ (aestronglyMeasurable_indicator_coordFrameReading₂ b x μ hΩ hψ
-    hK hKD h) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
+    hK.measurableSet hKD h) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))
   rwa [ContinuousLinearEquiv.apply_symm_apply] at this
@@ -152,10 +122,10 @@ theorem exists_eLpNorm_indicator_coordFrameReading₂_le_mul_enorm [Fintype ι] 
 measure, cut off to `K`, are square-integrable for any additive Haar measure. -/
 theorem memLp_indicator_coordFrameReading [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
-    (f : ComplexL2Form I M 1 (weightedRestrict (riemannianVolume I M) Ω ψ)) :
+    (f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     MemLp (K.indicator (RoughForm.coordFrameReading b x
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) 2 μ := by
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_indicator_coordFrameReading_le_mul_enorm b x μ hΩ hψ hK hKD
+  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm b x μ hΩ hψ hK hKD
   exact memLp_iff.2 ((hle f).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
 
 /-- On a compact subset `K` of the chart image of `Ω`, the readings
@@ -163,11 +133,11 @@ theorem memLp_indicator_coordFrameReading [Fintype ι] (hΩ : IsOpen Ω) (hψ : 
 measure, cut off to `K`, are square-integrable for any additive Haar measure. -/
 theorem memLp_indicator_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
-    (h : ComplexL2Form I M 2 (weightedRestrict (riemannianVolume I M) Ω ψ)) :
+    (h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     MemLp (K.indicator (RoughForm.coordFrameReading₂ b x
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) 2 μ := by
   obtain ⟨C, hC, hle⟩ :=
-    exists_eLpNorm_indicator_coordFrameReading₂_le_mul_enorm b x μ hΩ hψ hK hKD
+    exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm b x μ hΩ hψ hK hKD
   exact memLp_iff.2 ((hle h).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
 
 end Readings
@@ -190,14 +160,14 @@ norm of a class `f` of square-integrable `(0,1)`-forms for the weighted measure 
 almost everywhere off `φ.symm '' K` is at most a constant, independent of `f`, times the `L²`
 norm, for the Haar measure of `b'`, of its readings `RoughForm.coordFrameReading b p` in the
 complex basis `b`, cut off to `K`. -/
-theorem exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading (hΩ : IsOpen Ω)
+theorem exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
-      ∀ f : ComplexL2Form 𝓘(ℝ, E) M 1 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ),
+      ∀ f : ComplexL2Form 𝓘(ℝ, E) M 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
       f ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) →
+      (∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
         y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → f y = 0) →
       ‖f‖ₑ ≤ C * eLpNorm (K.indicator (RoughForm.coordFrameReading b p
         fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 q).symm (f q))) 2
@@ -207,7 +177,7 @@ theorem exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading (hΩ : IsOpen Ω
   obtain ⟨A, hA⟩ :=
     exists_norm_toWithHermitianGram_le_norm_coordFrameReading b p hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun f hf hf0 ↦ ?_⟩
-  rw [LpSection.enorm_def]
+  rw [LpSection.eNorm_def]
   refine hle A (fun q ↦ ‖f q‖) _ f.aestronglyMeasurable_norm
     (hf0.mono fun y hy hyK ↦ by simp [hy hyK]) ?_
   filter_upwards [(ae_restrict_iff' hK.measurableSet).1
@@ -223,14 +193,14 @@ norm of a class `h` of square-integrable `(0,2)`-forms for the weighted measure 
 almost everywhere off `φ.symm '' K` is at most a constant, independent of `h`, times the `L²`
 norm, for the Haar measure of `b'`, of its readings `RoughForm.coordFrameReading₂ b p` in the
 complex basis `b`, cut off to `K`. -/
-theorem exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (hΩ : IsOpen Ω)
+theorem exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
-      ∀ h : ComplexL2Form 𝓘(ℝ, E) M 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ),
+      ∀ h : ComplexL2Form 𝓘(ℝ, E) M 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
       h ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) →
+      (∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
         y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → h y = 0) →
       ‖h‖ₑ ≤ C * eLpNorm (K.indicator (RoughForm.coordFrameReading₂ b p
         fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (h q))) 2
@@ -240,7 +210,7 @@ theorem exists_enorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (hΩ : IsOpen
   obtain ⟨A, hA⟩ :=
     exists_norm_toWithHermitianGram_le_norm_coordFrameReading₂ b p hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun h hh hh0 ↦ ?_⟩
-  rw [LpSection.enorm_def]
+  rw [LpSection.eNorm_def]
   refine hle A (fun q ↦ ‖h q‖) _ h.aestronglyMeasurable_norm
     (hh0.mono fun y hy hyK ↦ by simp [hy hyK]) ?_
   filter_upwards [(ae_restrict_iff' hK.measurableSet).1
