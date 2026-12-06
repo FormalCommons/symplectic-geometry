@@ -34,13 +34,15 @@ The proof is Hörmander's density argument, in three steps.
 * For smooth forms `f` with compact support in `Ω`, apply the estimate of `Dbar/BasicEstimate.lean`
   with `min l (C / a ‖dσ'‖²)` in place of `l`, where `σ'` is a global smooth function equal to `σ`
   near the support of `f`. On the support of `f` this function is `C / a ‖dσ‖²`, so the term in
-  `‖dσ‖²` cancels, and it is measurable whatever `l` is.
+  `‖dσ‖²` cancels; it is almost everywhere measurable on `Ω` since `l` is.
 * For classes vanishing off a compact subset of `Ω`, approximate jointly in the graph norms of
   `T†` and `S` by smooth forms
   (`SymplecticGeometry.exists_smoothForm_tendsto_of_ae_eq_zero_off_isCompact`).
 * For general `F`, the classes of `η ν F` vanish off compact subsets of `Ω` and converge to `F`
-  jointly in both graph norms (`SymplecticGeometry.tendsto_adjoint_weakDbar_of_ae_eq_smul` and
-  `SymplecticGeometry.tendsto_weakDbarOne_of_ae_eq_smul`), since `|∂̄η_ν|² ≤ K² e^{σ}`.
+  jointly in both graph norms, since `|∂̄η_ν|² ≤ K² e^{σ}`
+  (`SymplecticGeometry.exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul`, which puts
+  together `SymplecticGeometry.tendsto_adjoint_weakDbar_of_ae_eq_smul` and
+  `SymplecticGeometry.tendsto_weakDbarOne_of_ae_eq_smul`).
 
 In the last two steps the weight `e^{-σ}` relating the norms for `φ₂` and `φ₃` need not be
 bounded, so the left side passes to the limit by Fatou's lemma along an almost everywhere
@@ -49,6 +51,8 @@ as a lower Lebesgue integral.
 
 ## Main results
 
+* `SymplecticGeometry.exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul`: cut-offs by
+  real functions converge in the graph norms of `T†` and `S` at once.
 * `SymplecticGeometry.exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add`: the basic estimate
   on the domains of `T†` and `S`.
 
@@ -56,7 +60,8 @@ as a lower Lebesgue integral.
 
 * L. Hörmander, *An introduction to complex analysis in several variables*, 3rd ed.,
   North-Holland, 1990, Lemma 4.1.3, §4.2 and §5.2.
-* J.-P. Demailly, *Complex analytic and differential geometry*, Chapter VIII, §6.
+* [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012], Chapter VIII,
+  §6.
 -/
 
 public section
@@ -82,6 +87,75 @@ local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘
   IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M]
+
+/-- **Real cut-offs converge in the graph norms of `T†` and `S` at once.** Let `Ω` be open,
+`ψ₁`, `ψ₂`, `ψ₃` weights continuous on `Ω`, `T = weakDbar E Ω ψ₁ ψ₂` and
+`S = weakDbarOne E Ω ψ₂ ψ₃`. Let `η ν : M → ℝ` be smooth on `Ω` with values in `[0, 1]`, with
+`|∂̄η_ν|² e^{-ψ₂} ≤ C e^{-ψ₁}` and `|∂̄η_ν|² e^{-ψ₃} ≤ C e^{-ψ₂}` on `Ω` for the Hermitian Gram
+norm, and with `η ν x → 1` and `|∂̄η_ν x| → 0` at every `x ∈ Ω`. Then for every `F` in the
+domains of the Hilbert adjoint `T†` and of `S` there are classes `v ν` of `η ν F` in both domains
+with `v ν → F`, `T† (v ν) → T† F` and `S (v ν) → S F`. -/
+theorem exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul {Ω : Set M} (hΩ : IsOpen Ω)
+    {ψ₁ ψ₂ ψ₃ : M → ℝ} (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
+    (hψ₃ : ContinuousOn ψ₃ Ω) {η : ℕ → M → ℝ} (hη : ∀ ν, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (η ν) Ω)
+    (hη01 : ∀ ν x, η ν x ∈ Icc 0 1) {C : ℝ}
+    (hCT : ∀ ν, ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
+          (fun y ↦ (η ν y : ℂ)) x)‖ ^ 2 * Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x))
+    (hCS : ∀ ν, ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
+          (fun y ↦ (η ν y : ℂ)) x)‖ ^ 2 * Real.exp (-ψ₃ x) ≤ C * Real.exp (-ψ₂ x))
+    (hη1 : ∀ x ∈ Ω, Tendsto (fun ν ↦ η ν x) atTop (𝓝 1))
+    (hdη : ∀ x ∈ Ω, Tendsto (fun ν ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
+          (fun y ↦ (η ν y : ℂ)) x)‖) atTop (𝓝 0))
+    {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
+    (hS : F ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain) :
+    ∃ (v : ℕ → ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂))
+      (hvT : ∀ ν, v ν ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
+      (hvS : ∀ ν, v ν ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain),
+      (∀ ν, ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
+        (v ν).val x = (η ν x : ℂ) • F.val x) ∧
+      Tendsto v atTop (𝓝 F) ∧
+      Tendsto (fun ν ↦ LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨v ν, hvT ν⟩) atTop
+        (𝓝 (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hT⟩)) ∧
+      Tendsto (fun ν ↦ weakDbarOne E Ω ψ₂ ψ₃ ⟨v ν, hvS ν⟩) atTop
+        (𝓝 (weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hS⟩)) := by
+  set ηc : ℕ → M → ℂ := fun ν x ↦ (η ν x : ℂ)
+  have hηcs (ν : ℕ) : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (ηc ν) Ω :=
+    Complex.ofRealCLM.contMDiff.comp_contMDiffOn (hη ν)
+  have hηB (ν : ℕ) (x : M) : ‖ηc ν x‖ ≤ 1 := by
+    simpa [ηc, abs_of_nonneg (hη01 ν x).1] using (hη01 ν x).2
+  -- The conjugate of a real function is itself.
+  have hconj (ν : ℕ) : (fun y ↦ conj (ηc ν y)) = ηc ν := funext fun y ↦ Complex.conj_ofReal _
+  have hη1' (x : M) (hx : x ∈ Ω) : Tendsto (fun ν ↦ ηc ν x) atTop (𝓝 1) := by
+    have h := (Complex.continuous_ofReal.tendsto 1).comp (hη1 x hx)
+    rw [Complex.ofReal_one] at h
+    exact h
+  have hψ₂m := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
+  have hψ₃m := hψ₃.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
+  choose v hv using fun ν ↦ ComplexL2Form.exists_ofType_ae_eq_smul F
+    (((hηcs ν).continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
+      weightedRestrict_absolutelyContinuous) (ae_of_all _ (hηB ν))
+  have hCT' (ν : ℕ) : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
+        (fun y ↦ conj (ηc ν y)) x)‖ ^ 2 * Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x) := by
+    rw [hconj]
+    exact hCT ν
+  have hvT (ν : ℕ) := mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ (hηcs ν)
+    (fun x _ ↦ hηB ν x) (hCT' ν) hT (hv ν)
+  have hvS (ν : ℕ) := mem_domain_weakDbarOne_of_ae_eq_smul hΩ hψ₂m hψ₃m (hηcs ν)
+    (fun x _ ↦ hηB ν x) (hCS ν) hS (hv ν)
+  refine ⟨v, hvT, hvS, hv, ComplexL2Form.tendsto_ofType_of_ae_eq_smul (K := 1)
+    (.of_forall fun ν ↦ ae_of_all _ (hηB ν))
+      ((ae_weightedRestrict_mem hΩ.measurableSet).mono hη1') F hv,
+    tendsto_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ hηcs (fun ν x _ ↦ hηB ν x) hCT' hη1'
+      (fun x hx ↦ by simp_rw [hconj]; exact hdη x hx) hT hv,
+    tendsto_weakDbarOne_of_ae_eq_smul hΩ hψ₂m hψ₃m hηcs (fun ν x _ ↦ hηB ν x) hη1' hdη hCS hS hv
+      hvS⟩
 
 /-- **The basic estimate on the domains of `T†` and `S`.** Let `M` be a complex manifold with a
 smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ` smooth on an open
@@ -147,7 +221,6 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
   have hφ₁ : ContinuousOn (ψ - 2 • σ) Ω := hψ.continuousOn.sub (hσ.continuousOn.const_smul 2)
   have hφ₂m : AEMeasurable (ψ - σ) (μ.restrict Ω) :=
     hφ₂.continuousOn.aemeasurable hΩ.measurableSet
-  have hψm : AEMeasurable ψ (μ.restrict Ω) := hψ.continuousOn.aemeasurable hΩ.measurableSet
   set T := LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω (ψ - 2 • σ) (ψ - σ))
   set S := weakDbarOne E Ω (ψ - σ) ψ
   -- The left side, as an integral for the weighted measure of `F`.
@@ -251,20 +324,14 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
         hGT hGS hG0
     exact hlim G hGT hGS Gₙ hGₙT hGₙS
       (fun n ↦ hsmooth (f n) (hfJ n) (hfc n) (hfs n) (Gₙ n) _ _ (hGf n)) h₁ h₂ h₃
-  -- Step 3: the cut-offs `η ν F`, which converge to `F` in both graph norms.
-  set ηc : ℕ → M → ℂ := fun ν x ↦ (η ν x : ℂ)
-  have hηcs (ν : ℕ) : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (ηc ν) Ω :=
-    Complex.ofRealCLM.contMDiff.comp_contMDiffOn (hη ν)
-  have hηB (ν : ℕ) (x : M) : ‖ηc ν x‖ ≤ 1 := by
-    simpa [ηc, abs_of_nonneg (hη01 ν x).1] using (hη01 ν x).2
-  have hconj (ν : ℕ) : (fun y ↦ conj (ηc ν y)) = ηc ν := funext fun y ↦ Complex.conj_ofReal _
+  -- Step 3: the classes of `η ν F`, which vanish off compact subsets of `Ω`.
   have hd (ν : ℕ) (x : M) (hx : x ∈ Ω) :
-      ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (J.dbarRoughForm (ηc ν) x)‖ ≤
-        K * ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖ :=
+      ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        (J.dbarRoughForm (fun y ↦ (η ν y : ℂ)) x)‖ ≤ K * ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖ :=
     hK x (hΩL hx) (η ν)
   have hd2 (ν : ℕ) (x : M) (hx : x ∈ Ω) :
-      ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (J.dbarRoughForm (ηc ν) x)‖ ^ 2
-        ≤ K ^ 2 * Real.exp (σ x) :=
+      ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        (J.dbarRoughForm (fun y ↦ (η ν y : ℂ)) x)‖ ^ 2 ≤ K ^ 2 * Real.exp (σ x) :=
     calc _ ≤ (K * ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖) ^ 2 :=
           pow_le_pow_left₀ (norm_nonneg _) (hd ν x hx) 2
       _ ≤ _ := by
@@ -272,9 +339,8 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
           gcongr
           exact hdη ν x hx
   have hCT (ν : ℕ) : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-      (J.dbarRoughForm (fun y ↦ conj (ηc ν y)) x)‖ ^ 2 * Real.exp (-(ψ - σ) x) ≤
-        K ^ 2 * Real.exp (-(ψ - 2 • σ) x) := fun x hx ↦ by
-    rw [hconj]
+      (J.dbarRoughForm (fun y ↦ (η ν y : ℂ)) x)‖ ^ 2 * Real.exp (-(ψ - σ) x) ≤
+        K ^ 2 * Real.exp (-(ψ - 2 • σ) x) := fun x hx ↦
     calc _ ≤ K ^ 2 * Real.exp (σ x) * Real.exp (-(ψ - σ) x) := by gcongr; exact hd2 ν x hx
       _ = _ := by
           rw [mul_assoc, ← Real.exp_add]
@@ -282,42 +348,22 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
           simp only [Pi.sub_apply, Pi.smul_apply]
           ring
   have hCS (ν : ℕ) : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-      (J.dbarRoughForm (ηc ν) x)‖ ^ 2 * Real.exp (-ψ x) ≤ K ^ 2 * Real.exp (-(ψ - σ) x) :=
-    fun x hx ↦
+      (J.dbarRoughForm (fun y ↦ (η ν y : ℂ)) x)‖ ^ 2 * Real.exp (-ψ x) ≤
+        K ^ 2 * Real.exp (-(ψ - σ) x) := fun x hx ↦
     calc _ ≤ K ^ 2 * Real.exp (σ x) * Real.exp (-ψ x) := by gcongr; exact hd2 ν x hx
       _ = _ := by
           rw [mul_assoc, ← Real.exp_add]
           congr 2
           simp only [Pi.sub_apply]
           ring
-  choose v hv using fun ν ↦ ComplexL2Form.exists_ofType_ae_eq_smul F
-    (((hηcs ν).continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
-      weightedRestrict_absolutelyContinuous) (ae_of_all _ (hηB ν))
-  have hvT (ν : ℕ) : v ν ∈ T.domain :=
-    mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hφ₁ hφ₂.continuousOn (hηcs ν)
-      (fun x _ ↦ hηB ν x) (hCT ν) hT (hv ν)
-  have hvS (ν : ℕ) : v ν ∈ S.domain :=
-    mem_domain_weakDbarOne_of_ae_eq_smul hΩ hφ₂m hψm (hηcs ν) (fun x _ ↦ hηB ν x) (hCS ν) hS
-      (hv ν)
+  obtain ⟨v, hvT, hvS, hv, h₁, h₂, h₃⟩ :=
+    exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul hΩ hφ₁ hφ₂.continuousOn
+      hψ.continuousOn hη hη01 hCT hCS hη1 (fun x hx ↦ squeeze_zero (fun _ ↦ norm_nonneg _)
+        (fun ν ↦ hd ν x hx) (by simpa using (hdη0 x hx).const_mul K)) hT hS
   have hP (ν : ℕ) : P (v ν) (hvT ν) (hvS ν) := by
     refine hcpt _ _ _ (hηc ν) (hηΩ ν) ((hv ν).mono fun x hx hxK ↦ ?_)
     rw [hx]
-    simp [ηc, image_eq_zero_of_notMem_tsupport hxK]
-  have hη1' (x : M) (hx : x ∈ Ω) : Tendsto (fun ν ↦ ηc ν x) atTop (𝓝 1) := by
-    have h := (Complex.continuous_ofReal.tendsto 1).comp (hη1 x hx)
-    rw [Complex.ofReal_one] at h
-    exact h
-  have hdη' (x : M) (hx : x ∈ Ω) : Tendsto (fun ν ↦ ‖WithHermitianGram.toWithHermitianGram
-      𝓘(ℝ, E) M (0 + 1) x (J.dbarRoughForm (ηc ν) x)‖) atTop (𝓝 0) :=
-    squeeze_zero (fun _ ↦ norm_nonneg _) (fun ν ↦ hd ν x hx)
-      (by simpa using (hdη0 x hx).const_mul K)
-  have h₁ : Tendsto v atTop (𝓝 F) :=
-    ComplexL2Form.tendsto_ofType_of_ae_eq_smul (K := 1) (.of_forall fun ν ↦ ae_of_all _ (hηB ν))
-      ((ae_weightedRestrict_mem hΩ.measurableSet).mono hη1') F hv
-  have h₂ := tendsto_adjoint_weakDbar_of_ae_eq_smul hΩ hφ₁ hφ₂.continuousOn hηcs
-    (fun ν x _ ↦ hηB ν x) hCT hη1' (fun x hx ↦ by simp_rw [hconj]; exact hdη' x hx) hT hv
-  have h₃ := tendsto_weakDbarOne_of_ae_eq_smul hΩ hφ₂m hψm hηcs (fun ν x _ ↦ hηB ν x) hη1' hdη'
-    hCS hS hv hvS
+    simp [image_eq_zero_of_notMem_tsupport hxK]
   have hPF : P F hT hS := hlim F hT hS v hvT hvS hP h₁ h₂ h₃
   rw [hlhs F]
   calc ENNReal.ofReal κ * ∫⁻ x, ‖F.val x‖ₑ ^ 2 * w x ∂μ.weightedRestrict Ω (ψ - σ)
@@ -327,6 +373,7 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
         rw [← ENNReal.ofReal_mul hκ.le]
         congr 1
         field_simp
+        -- The two sides differ only in the proofs of membership in the domains.
         rfl
 
 end SymplecticGeometry
