@@ -464,8 +464,8 @@ theorem IsWeinsteinHomotopy.trans_pullback_diffeotopy (h : IsWeinsteinHomotopy �
         Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem hW hχW' _ _ hx,
         Function.comp_apply, (Diffeotopy.timeSlice_eventuallyEq_id hW (hχW' _) hx).eq_of_nhds]
       exact hfix 1
-  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f _ t <;> rw [hs]
-    exacts [ha s, ((χ.symm.timeSlice s).isRegularValue_comp_iff (by simp)).2 (ha 1)]
+  · exact collaredConcat_mem (s := {g | IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g a}) ha
+      (fun s ↦ ((χ.symm.timeSlice s).isRegularValue_comp_iff (by simp)).2 (ha 1)) t
 
 namespace IsWeinsteinHomotopy
 
@@ -546,8 +546,8 @@ theorem IsWeinsteinHomotopy.trans_of_isRegularValue
   refine ⟨h.trans h' hω hX hf (isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) (hbS k))
     (isRegularBarrier_const hb hb' fun k ↦ hreg' _ (hbreg k) (hbS k)) fun _ ↦ rfl,
     fun c hc hcS t ↦ ?_⟩
-  obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq f f' t <;> rw [hs]
-  exacts [hreg c hc hcS s, hreg' c hc hcS s]
+  exact collaredConcat_mem (s := {g | IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g c}) (hreg c hc hcS)
+    (hreg' c hc hcS) t
 
 /-- **Concatenation of two Weinstein homotopies fixed off given sets.** Let `t ↦ (ω t, X t, f t)`
 and `t ↦ (ω' t, X' t, f' t)` be Weinstein homotopies, the second starting where the first ends,

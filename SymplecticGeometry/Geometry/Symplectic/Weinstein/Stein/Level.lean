@@ -497,25 +497,21 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
   have hpos' (x : M) : 0 < 1 + mvfderiv 𝓘(ℝ, E) τ' x (lφ.liouvilleField x) := by
     rw [hτ', hX]
     exact hpos x
-  -- A property of every form of both halves holds along the concatenation.
-  have hΛ (P : SmoothForm 𝓘(ℝ, E) M ℝ 1 → Prop) (hPA : ∀ t, P (A t)) (hPB : ∀ s, P (B s))
-      (r : unitInterval) : P (collaredConcat A B r) := by
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq A B r <;> rw [hs]
-    exacts [hPA s, hPB s]
   refine ⟨collaredConcat A B, fun r x ↦ collaredConcat (fun t ↦ f (t, x)) (fun t ↦ g (t, x)) r,
     IsSmoothFamily.glue_collaredHalves (isSmoothFamily_funSMulₗ_expMul τ' lφ)
       (hB ▸ isSmoothFamily_mpullbackDCSegment Ψ.contMDiff φ ψ) hAB, ?_, ?_,
-    fun r x hx ↦ hΛ (fun β ↦ ((mextDerivₗ 𝓘(ℝ, E) 1 β).bilinFormAt x).Nondegenerate)
+    fun r x hx ↦ collaredConcat_mem (s := {β : SmoothForm 𝓘(ℝ, E) M ℝ 1 |
+        ((mextDerivₗ 𝓘(ℝ, E) 1 β).bilinFormAt x).Nondegenerate})
       (fun t ↦ nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expMul_of_one_add_pos t (hnd₀ x)
         (hpos' x)) (fun s ↦ hnd s x hx) r,
-    fun r x hx ↦ hΛ (fun β ↦ 0 < mvfderiv 𝓘(ℝ, E) ρ x (β.liouvilleField x)) (fun t ↦ ?_)
-      (fun s ↦ hout s x hx) r,
+    fun r x hx ↦ collaredConcat_mem (s := {β : SmoothForm 𝓘(ℝ, E) M ℝ 1 |
+        0 < mvfderiv 𝓘(ℝ, E) ρ x (β.liouvilleField x)}) (fun t ↦ ?_) (fun s ↦ hout s x hx) r,
     ?_, fun r x ↦ ?_, ?_, ?_, fun r x hx ↦ ?_⟩
   · simp [A]
   · simp [hB]
   · -- The Liouville field of `e^{t τ} λ_φ` is a positive multiple of `X_φ`.
-    rw [liouvilleField_funSMulₗ_expMul_of_one_add_pos t (hnd₀ x) (hpos' x), map_smul,
-      smul_eq_mul]
+    rw [mem_ofPred_eq, liouvilleField_funSMulₗ_expMul_of_one_add_pos t (hnd₀ x) (hpos' x),
+      map_smul, smul_eq_mul]
     exact mul_pos (inv_pos.2 (one_add_mul_mvfderiv_liouvilleField_pos t (hpos' x)))
       (by rw [hX]; exact hρ x hx)
   · rw [Function.uncurry_def]
@@ -523,15 +519,14 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
       (ContMDiffMap.contMDiff_expMul_apply contMDiff_subtypeVal_Icc τ')
       (contMDiff_one_sub_mul_add_mul (Real.contDiff_exp.comp_contMDiff hτ) contMDiff_const)
       hfg le_rfl
-  · dsimp only
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ :=
-      exists_collaredConcat_eq (fun t ↦ f (t, x)) (fun t ↦ g (t, x)) r <;> rw [hs]
-    · simp only [f, ContMDiffMap.expMul_apply]
+  · rw [← mem_Ioi]
+    refine collaredConcat_mem (fun t ↦ ?_) (fun s ↦ ?_) r
+    · simp only [f, ContMDiffMap.expMul_apply, mem_Ioi]
       exact Real.exp_pos _
     · -- `(1 - s) e^τ + s ≥ (1 - s) + s = 1`, since `τ ≥ 0`.
       have h1 := Real.one_le_exp (hτ0 x)
       have hs1 := unitInterval.le_one s
-      simp only [g, mul_one]
+      simp only [g, mul_one, mem_Ioi]
       nlinarith
   · funext x
     simp [f, hτ']
