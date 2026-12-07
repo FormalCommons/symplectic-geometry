@@ -23,7 +23,8 @@ pulls the homotopy back along a diffeotopy `η`, by
 `{f t ≤ d t}` become the fixed sublevel `{f 0 ≤ d 0}`, and near the level `{f 0 = d 0}` the
 pulled-back functions are `f 0 + (d t - d 0)`. The diffeotopy is the identity off a compact set
 and near a given closed set `A` that the levels `{f t = d t}` avoid, so there the homotopy does not
-change; and a critical point of `f t` in `A` stays a critical point of the new function.
+change; and when all critical points of `f t` lie in `A`, the new function at time `t` has the
+same critical points.
 
 ## Main declarations
 
