@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.ChartModification
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AnalyticThickening
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.BandCutoff
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.ChartPullback
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicExtension
@@ -150,7 +151,8 @@ theorem exists_isIntegrable_nhds_disc
   obtain ⟨P, K, A, β, c, μ, L, hP, hK, hKB, hBPK, hBPY, hβ, hβP, hA, hKA, hc, hcc, hc₀, hc₁, hL,
     hcA, hcY, hμ, hμc, hμ0, hKO, hcμ⟩ := exists_band_cutoffs_piOfRealCLM hB hY hO₂ hBYO
   have hBS : ∀ x ∈ B, re x ∈ S := fun x hx ↦ (hUΨ x (hBU hx)).1
-  -- Steps 5–8 in `S`: the `ε` of row 19f5.
+  -- Step 5: the closeness `ε` that the integrable structure near the disc in `S` asks of the
+  -- analytic data, chosen before the approximation.
   obtain ⟨ε, hε, h58⟩ :=
     exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM hσ hJ₁ hJf hU₀'
     hB hK hKB hXB hBS
@@ -188,7 +190,7 @@ theorem exists_isIntegrable_nhds_disc
       fun x hx ↦ hΦ x (hcU' (hAc hx))⟩
   obtain ⟨J₁'', Z, O₁, hZ, hZO, hJZ, -, hO₁, hXO₁⟩ :=
     h58 φ U' δ hU' hcU' hφ hδ hδε hφδ Φ₁ Ω₁ hΩ₁ hΦ₁ hΦhol hΦA
-  -- Step 9: back to `V`, through `Ψ` read as a partial diffeomorphism from `S`.
+  -- Step 6: back to `V`, through `Ψ` read as a partial diffeomorphism from `S`.
   have hS : Nonempty S := ⟨⟨_, hΨs 0⟩⟩
   set G := Ψ.subtypeRestr S hS
   have hGs : G.source = univ := Ψ.subtypeRestr_source_eq_univ hS subset_rfl
@@ -215,25 +217,23 @@ theorem exists_isIntegrable_nhds_disc
   · intro x hx
     obtain ⟨hx', -, hmax⟩ := hXO₁ _ ⟨x, hx, rfl⟩
     set z : S := ⟨_, hx'⟩
-    have hz : z ∈ G.source := by simp [hGs]
-    obtain ⟨e, he⟩ := G.isInvertible_mfderiv (by simp) hz
-    have hmax' : IsMaximalTotallyReal (J'.toEndomorphism (G z)).toLinearMap
-        ((LinearMap.range re.toLinearMap).map
-          (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) G z).toLinearMap) := by
-      rw [← he]
-      refine (e.toLinearEquiv.isMaximalTotallyReal_map_iff (LinearMap.ext fun v ↦ ?_)).2 hmax
-      have h := hpush z hz v
-      rw [← he] at h
-      simpa using h.symm
-    rw [hιG x hx']
-    refine hmax'.isTotallyReal.mono ?_
-    rintro _ ⟨v, rfl⟩
-    refine ⟨re (L₀ v), ⟨L₀ v, rfl⟩, ?_⟩
-    have hιc : ι = Ψ ∘ (re.comp L₀) := funext fun y ↦ (hΨι y).symm
-    rw [hιc, mfderiv_comp x (Ψ.mdifferentiableAt (by simp) (hΨs x))
-      (re.comp L₀).mdifferentiableAt, (re.comp L₀).mfderiv_eq]
-    -- The right side is `dΨ (re (L₀ v))`, by `ContinuousLinearMap.comp_apply` twice.
-    exact Ψ.mfderiv_subtypeRestr_apply S hS z (re (L₀ v))
+    -- At `z`, the structure built in `S` is `J'` read through `Ψ`.
+    have hJz : J₁''.toEndomorphism z = Ψ.symm.pushforwardEndomorphism J' (re (L₀ x)) := by
+      refine ContinuousLinearMap.ext fun v ↦ (Ψ.isInvertible_mfderiv (by simp) hx').injective ?_
+      have h := hpush z (by simp [hGs]) v
+      beta_reduce at h
+      rw [Ψ.mfderiv_subtypeRestr_apply, Ψ.mfderiv_subtypeRestr_apply, Ψ.subtypeRestr_apply] at h
+      exact h.trans (Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J' hx' v).symm
+    have hmax' : IsMaximalTotallyReal (J₁''.toEndomorphism z).toLinearMap
+        (LinearMap.range re.toLinearMap) := by
+      convert hmax using 1
+      exact LinearMap.ext fun v ↦ (J₁''.almostComplexStructureAt_apply z v).symm
+    rw [hJz] at hmax'
+    have hιc : ι = (Ψ ∘ re) ∘ L₀ := funext fun y ↦ (hΨι y).symm
+    rw [hιc]
+    exact ((Ψ.isMaximalTotallyReal_pushforwardEndomorphism_symm_range_iff J' re hx').1
+      hmax').isTotallyReal.range_mfderiv_comp
+      ((Ψ.mdifferentiableAt (by simp) hx').comp _ re.mdifferentiableAt) L₀.mdifferentiableAt
 
 end TauCeti.SmoothAlmostComplexStructure
 

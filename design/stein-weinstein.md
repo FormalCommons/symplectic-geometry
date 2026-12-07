@@ -14783,7 +14783,7 @@ of `Immersion/Slice.lean` and the use of
 size: 300 lines.
 
 *Row 19f7: the tameness kept by row 19f6.* In
-`Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`, a
+`Geometry/Manifold/Complex/TotallyReal/DiscNeighborhood.lean`, a
 second form of `exists_isIntegrable_nhds_disc` with a symplectic form
 `ω` on `V` that tames `J` at the points of `ι '' closedBall 0 1`, and
 the further conclusion that `ω` tames `J'` at every point of an open set
@@ -20528,7 +20528,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
 | 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/DiscNeighborhood.lean` | 19b, 19d3, 19f1, 19f2, 19f5 | 400 |
-| 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
+| 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/DiscNeighborhood.lean` | 19f6 | 150 |
 | 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
 | 19g2 | The normal Hessian along a totally real subspace | `Analysis/InnerProductSpace/NormalHessian.lean`, `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
 | 19g3 | A function whose `λ` vanishes along a totally real disc | `Complex/TotallyReal/NormalDerivative.lean` | 14a | 300 |
