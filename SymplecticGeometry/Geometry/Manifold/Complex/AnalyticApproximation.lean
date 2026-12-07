@@ -14,14 +14,13 @@ import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicApproximation
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicChart
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
-import TauCeti.Analysis.Calculus.FDeriv.Perturbation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
-import TauCeti.Topology.MetricSpace.Lebesgue
 
 /-!
 # Real analytic approximation of a totally real map into a complex manifold
@@ -50,8 +49,9 @@ compact.
 * Heat kernel smoothing (`ContDiffOn.exists_analyticOnNhd_fderiv_near`) gives a real analytic `T`
   close in `C¹` to `G ∘ φ` on `K'`, and `ψ = g ∘ T`. Since `e j ∘ g` is `C¹` near the compact
   `(G ∘ φ) '' C j`, the closeness of `T` to `G ∘ φ` gives that of `e j ∘ ψ` to
-  `e j ∘ φ = e j ∘ g ∘ G ∘ φ`, by Tau Ceti's estimate for compositions of `C¹`-close maps
-  (`IsCompact.exists_pos_forall_differentiableAt_comp_and_norm_sub_le`).
+  `e j ∘ φ = e j ∘ g ∘ G ∘ φ` (`SymplecticGeometry.exists_pos_c1CloseInCharts_comp`, which rests
+  on Tau Ceti's estimate for compositions of `C¹`-close maps,
+  `IsCompact.exists_pos_forall_differentiableAt_comp_and_norm_sub_le`).
 * Total reality of `ψ` on the union of the `C j` is its stability under `C¹`-small changes
   (`ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`); it holds near that union since it is
   an open condition in half the dimension (`TauCeti.ContMDiffAlmostComplexStructure`'s
@@ -122,58 +122,6 @@ private theorem exists_pi_near_piOfRealCLM {φ : (ι → ℝ) → M} {K U : Set 
       (mul_le_mul_of_nonneg_right (hFK i x hx).2.le (norm_nonneg v)))
     rw [hfi] at this
     simpa [hfd, Complex.piOfRealCLM_apply] using this
-
-omit [FiniteDimensional ℂ E] in
-/-- Let `g : (ι → ℂ) → M` be `C¹` on an open `W`, `e` a holomorphic chart, and `a` a map
-differentiable at the points of a compact `C`, with derivative continuous on `C`, values in `W`
-there, and `φ = g ∘ a` near each point of `C`, where `φ` maps `C` into the source of `e`. For
-every `ε > 0` there is `η > 0` such that, for every `T` differentiable at the points of `C` and
-within `η` of `a` there in value and derivative, at every point `x` of `C`, `g (T x)` lies in the
-source of `e`, and `e ∘ g ∘ T` and its derivative at `x` are within `ε` of `e ∘ φ` and its
-derivative. -/
-private theorem exists_pos_near_comp {g : (ι → ℂ) → M} {W : Set (ι → ℂ)} (hWo : IsOpen W)
-    (hg : ContMDiffOn 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) 1 g W) {e : OpenPartialHomeomorph M E}
-    (he : e ∈ atlas E M) {φ : (ι → ℝ) → M} {a : (ι → ℝ) → ι → ℂ} {C : Set (ι → ℝ)}
-    (hC : IsCompact C) (hda : ∀ x ∈ C, DifferentiableAt ℝ a x)
-    (hDa : ContinuousOn (fderiv ℝ a) C) (haW : MapsTo a C W)
-    (hφa : ∀ x ∈ C, φ =ᶠ[𝓝 x] g ∘ a) (hφe : MapsTo φ C e.source) {ε : ℝ} (hε : 0 < ε) :
-    ∃ η > 0, ∀ T : (ι → ℝ) → ι → ℂ, (∀ x ∈ C, DifferentiableAt ℝ T x) →
-      (∀ x ∈ C, ‖T x - a x‖ < η) → (∀ x ∈ C, ‖fderiv ℝ T x - fderiv ℝ a x‖ < η) → ∀ x ∈ C,
-        g (T x) ∈ e.source ∧ ‖e (g (T x)) - e (φ x)‖ < ε ∧
-        ‖fderiv ℝ (e ∘ (g ∘ T)) x - fderiv ℝ (e ∘ φ) x‖ < ε := by
-  -- `e ∘ g` is `C¹` on the open set `Wj`, a neighbourhood of `a '' C`
-  set Wj := W ∩ g ⁻¹' e.source
-  have hWj : IsOpen Wj := hg.continuousOn.isOpen_inter_preimage hWo e.open_source
-  have hh : ContDiffOn ℝ 1 (e ∘ g) Wj := contMDiffOn_iff_contDiffOn.1 <|
-    (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1)
-      he)).comp (hg.mono inter_subset_left) fun _ hy ↦ hy.2
-  have hdh (y) (hy : y ∈ Wj) : DifferentiableAt ℝ (e ∘ g) y :=
-    (hh.differentiableOn one_ne_zero y hy).differentiableAt (hWj.mem_nhds hy)
-  have hch (y) (hy : y ∈ Wj) : ContinuousAt (fderiv ℝ (e ∘ g)) y :=
-    (hh.continuousOn_fderiv_of_isOpen hWj le_rfl).continuousAt (hWj.mem_nhds hy)
-  have hgaφ (x) (hx : x ∈ C) : g (a x) = φ x := ((hφa x hx).eq_of_nhds).symm
-  have haWj : a '' C ⊆ Wj := image_subset_iff.2 fun x hx ↦ ⟨haW hx, by
-    rw [mem_preimage, hgaφ x hx]
-    exact hφe hx⟩
-  have hU : Wj ∈ 𝓝ˢ (a '' C) := hWj.mem_nhdsSet.2 haWj
-  -- closeness of compositions, and `T x ∈ Wj`
-  obtain ⟨δ, hδ, H⟩ := hC.exists_pos_forall_differentiableAt_comp_and_norm_sub_le (f₂ := e ∘ g)
-    hda hDa (fun y hy ↦ hdh y (haWj hy)) (fun y hy ↦ hch y (haWj hy)) (half_pos hε) hU
-  obtain ⟨r, hr, hrU⟩ := (hC.image_of_continuousOn fun x hx ↦
-    (hda x hx).continuousAt.continuousWithinAt).exists_pos_forall_mem_and_dist_lt hU
-    (fun _ _ ↦ continuousAt_id) one_pos
-  refine ⟨min δ r, lt_min hδ hr, fun T hT hTa hDTa x hx ↦ ?_⟩
-  have hTr := (lt_min_iff.1 (hTa x hx)).2
-  have hTW : T x ∈ Wj := (hrU (a x) (mem_image_of_mem a hx) (T x) (by rwa [dist_eq_norm])).1
-  obtain ⟨-, h0, h1⟩ := H T (e ∘ g) hT (fun x hx ↦ (lt_min_iff.1 (hTa x hx)).1.le)
-    (fun x hx ↦ (lt_min_iff.1 (hDTa x hx)).1.le) hdh (fun _ _ ↦ by simpa using hδ.le)
-    (fun _ _ ↦ by simpa using hδ.le) x hx
-  refine ⟨hTW.2, ?_, ?_⟩
-  · rw [← hgaφ x hx]
-    exact h0.trans_lt (half_lt_self hε)
-  -- `e ∘ φ` is `(e ∘ g) ∘ a` near `x`
-  · rw [((hφa x hx).fun_comp e).fderiv_eq, ← comp_assoc, ← comp_assoc]
-    exact h1.trans_lt (half_lt_self hε)
 
 /-- A map `G : M → ℂⁿ`, holomorphic and injective on an open `V'` with bijective differential at
 its points, maps `V'` onto an open set, on which the inverse of `G` on `V'` is real analytic. -/
@@ -275,20 +223,18 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   -- in each chart, the closeness of `T` to `a` gives that of `g ∘ T` to `φ`
   have hDac : ContinuousOn (fderiv ℝ a) K' :=
     (ha.continuousOn_fderiv_of_isOpen hUo (by simp)).mono hK'Uo
-  have hchartj (j : J) := exists_pos_near_comp hWo (hgω.of_le le_top) (he j) (hC j)
-    (fun x hx ↦ hda x (interior_subset (hCK' j hx)))
-    (hDac.mono ((hCK' j).trans interior_subset))
-    (haW.mono_left ((hCK' j).trans interior_subset))
-    (fun x hx ↦ by
-      filter_upwards [isOpen_interior.mem_nhds (hCK' j hx)] with u hu
-      exact (hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)).symm)
-    (hφe j) hε₀
-  choose η hη hηj using hchartj
-  obtain ⟨η₀, hη₀, hη₀le⟩ : ∃ η₀ > 0, ∀ j, η₀ ≤ η j := by
-    rcases isEmpty_or_nonempty J with hJ | hJ
-    · exact ⟨1, one_pos, fun j ↦ isEmptyElim j⟩
-    · obtain ⟨j₀, hj₀⟩ := Finite.exists_min η
-      exact ⟨η j₀, hη j₀, hj₀⟩
+  -- `g ∘ a = φ` near each point of each `C j`
+  have hgaφ (j : J) (x) (hx : x ∈ C j) : g ∘ a =ᶠ[𝓝 x] φ := by
+    filter_upwards [isOpen_interior.mem_nhds (hCK' j hx)] with u hu
+    exact hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)
+  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_c1CloseInCharts_comp hWo (hgω.of_le le_top)
+    (fun j ↦ IsManifold.subset_maximalAtlas (he j)) hC
+    (fun j x hx ↦ hda x (interior_subset (hCK' j hx)))
+    (fun j ↦ hDac.mono ((hCK' j).trans interior_subset))
+    (fun j x hx ↦ ⟨haW (interior_subset (hCK' j hx)), by
+      rw [mem_preimage]
+      convert hφe j hx using 2
+      exact (hgaφ j x hx).eq_of_nhds⟩) hε₀
   -- the analytic approximation `T` of `a`, and `ψ = g ∘ T`
   obtain ⟨η₁, hη₁, hη₁η₀, hη₁r, hη₁1, hη₁δ⟩ :
       ∃ η₁ > 0, η₁ ≤ η₀ ∧ η₁ ≤ r ∧ η₁ ≤ 1 / 4 ∧ η₁ ≤ δ / 4 :=
@@ -304,9 +250,10 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
       ((hTa.contDiffOn uniqueDiffOn_univ).mono (subset_univ _)))
       fun x hx ↦ hTW (interior_subset hx)
   have hclose : C1CloseInCharts ℝ e C ε₀ φ (g ∘ T) :=
-    c1CloseInCharts_def.2 fun j ↦ hηj j T (fun x _ ↦ hTd x)
-      (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).1.trans_le (hη₁η₀.trans (hη₀le j)))
-      (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).2.trans_le (hη₁η₀.trans (hη₀le j)))
+    (hη₀j T (fun _ x _ ↦ hTd x)
+      (fun j x hx ↦ (hT x (interior_subset (hCK' j hx))).1.trans_le hη₁η₀)
+      (fun j x hx ↦ (hT x (interior_subset (hCK' j hx))).2.trans_le hη₁η₀)).congr hgaφ
+      fun _ _ _ ↦ .rfl
   -- `T` is injective on `K`, being close to the inclusion of the real points
   have hTinj : InjOn T K := by
     refine injOn_of_hasFDerivAt_of_norm_sub_ofReal_le (δ := δ) (fun u _ ↦ (hTd u).hasFDerivAt)

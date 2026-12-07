@@ -37,9 +37,9 @@ manifold of `J` on `U₀` (`IntegrableModel`), and reads it in the chart `Ψ`: t
 * The real analytic approximation theorem in a complex manifold
   (`ContMDiffOn.exists_contMDiffOn_omega_near`) gives `ψ`, close to `L'` in each `e j` on
   `C j`, within a tolerance chosen in advance by
-  `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas`: closeness in a chart `e`
-  on a compact set gives closeness after any map `g` that is `C¹` near the image, here
-  `g = Ψ⁻¹ ∘ val`.
+  `SymplecticGeometry.exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts`: closeness
+  in charts `e j` on compact sets gives closeness after any map `g` that is `C¹` near the image,
+  here `g = Ψ⁻¹ ∘ val`.
 
 ## References
 
@@ -160,16 +160,11 @@ theorem exists_contMDiffOn_omega_near_piOfRealCLM (J : SmoothAlmostComplexStruct
     simp only [g, comp_apply, hvalL y hy, L]
     exact Ψ.toPartialEquiv.left_inv (hUS y hy)
   -- in each chart, closeness to `L'` gives closeness of `g ∘ ψ` to `re`
-  have hchart (j : t) := (hC j).exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas (he j) hWo
-    (hg.of_le (by simp)) hU (hCU j) (hL'.of_le (by simp)) (fun x hx ↦ ⟨hCe j hx, by
+  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts
+    (fun j ↦ IsManifold.subset_maximalAtlas (he j)) hC
+    hWo (hg.of_le (by simp)) hU hCU (hL'.of_le (by simp)) (fun j x hx ↦ ⟨hCe j hx, by
       simp only [W, mem_preimage, hvalL x (hCU j hx)]
       exact Ψ.toPartialEquiv.map_source (hUS x (hCU j hx))⟩) hε
-  choose η hη hηj using hchart
-  obtain ⟨η₀, hη₀, hη₀le⟩ : ∃ η₀ > 0, ∀ j, η₀ ≤ η j := by
-    rcases isEmpty_or_nonempty t with ht | ht
-    · exact ⟨1, one_pos, fun j ↦ isEmptyElim j⟩
-    · obtain ⟨j₀, hj₀⟩ := Finite.exists_min η
-      exact ⟨η j₀, hη j₀, hj₀⟩
   -- the real analytic approximation `ψ` of `L'`
   obtain ⟨U'', hU''o, hU''U, hCU'', ψ, hψω, hψinj, hψclose, hψtr⟩ :=
     hL'.exists_contMDiffOn_omega_near (by simp [hn]) hU hL'inj hL'tr he hC hCU hCe hη₀
@@ -183,10 +178,8 @@ theorem exists_contMDiffOn_omega_near_piOfRealCLM (J : SmoothAlmostComplexStruct
       hψ1)).differentiableAt one_ne_zero
   have hψc (x) (hx : x ∈ U'') : ContinuousAt ψ x :=
     (hψω x hx).continuousWithinAt.continuousAt (hU''o.mem_nhds hx)
-  have hfin (j) := hηj j ψ (fun x hx ↦ hψc x (hCU'' (mem_iUnion.2 ⟨j, hx⟩)))
-    (fun x hx ↦ hψd j x hx (hψclose.mapsTo j hx)) fun x hx ↦
-      ⟨hψclose.mapsTo j hx, (hψclose.norm_sub_lt hx).trans_le (hη₀le j),
-        (hψclose.norm_fderiv_sub_lt hx).trans_le (hη₀le j)⟩
+  have hfin := hη₀j ψ (fun j x hx ↦ hψc x (hCU'' (mem_iUnion.2 ⟨j, hx⟩)))
+    (fun j x hx ↦ hψd j x hx (hψclose.mapsTo j hx)) hψclose
   -- the open set `U'`, on which `val ∘ ψ` lies in the target of `Ψ`
   set U' := U'' ∩ (val hJ ∘ ψ) ⁻¹' Ψ.target
   have hU'o : IsOpen U' := ((contMDiff_val hJ).continuous.comp_continuousOn

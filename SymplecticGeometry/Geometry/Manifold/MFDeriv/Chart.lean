@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
@@ -77,11 +78,18 @@ and `TangentBundle.mem_chart_source_iff`.
 * `SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`: on a
   manifold modelled on `E` itself, the differential of a map into a normed space vanishes at a
   point exactly when the derivative of its expression in a chart `e`, on `e` itself, vanishes.
-* `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas`: if a map from a normed
-  space is close enough in a chart `e`, on a compact set, in value and derivative, to a map `a`
-  that is `C¹` there, then its composite with a map `g` that is `C¹` near the image of `a` is as
-  close as we like to `g ∘ a`. It applies `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt`
-  to `e ∘ a` and to the expression `g ∘ e.symm` of `g` in the chart.
+* `SymplecticGeometry.exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts`: if a map
+  from a normed space is close enough in finitely many charts `e k`, on compact sets `C k`, in
+  value and derivative (`SymplecticGeometry.C1CloseInCharts`), to a map `a` that is `C¹` there,
+  then its composite with a map `g` that is `C¹` near the image of `a` is as close as we like to
+  `g ∘ a`. In each chart it applies `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt` to
+  `e k ∘ a` and to the expression `g ∘ (e k).symm` of `g` in the chart.
+* `SymplecticGeometry.exists_pos_c1CloseInCharts_comp`: the same with the charts on the other
+  side. A map `T` from a normed space into a normed space, close enough to a `C¹` map `a` on
+  compact sets in value and derivative, has `g ∘ T` `C¹`-close to `g ∘ a` along finitely many
+  charts (`SymplecticGeometry.C1CloseInCharts`), for a map `g` into a manifold that is `C¹` near
+  the image of `a`. It applies `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt` to `a` and
+  to the expression `e k ∘ g` of `g` in each chart.
 
 ## References
 
@@ -336,17 +344,18 @@ section CompNear
 open Set Filter Topology
 
 variable {G N : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [TopologicalSpace N]
-  [ChartedSpace E N] [IsManifold 𝓘(𝕜, E) 1 N]
+  [ChartedSpace E N]
 
-/-- **Closeness in a chart gives closeness after a `C¹` map.** Let `e` be a chart of a `C¹`
-manifold `N`, `g : N → G` a map `C¹` on an open `W`, and `a : F → N` a map `C¹` on an open
-`Ua` that sends a compact `C ⊆ Ua` into `e.source ∩ W`. For every `ε > 0` there is `η > 0` such
-that every `ψ : F → N` continuous at the points of `C`, with `e ∘ ψ` differentiable there, and
+/-- Closeness in one chart gives closeness after a `C¹` map. Let `e` be a chart in the `C¹`
+maximal atlas of `N`, `g : N → G` a map `C¹` on an open `W`, and `a : F → N` a map `C¹` on an
+open `Ua` that sends a compact `C ⊆ Ua` into `e.source ∩ W`. For every `ε > 0` there is `η > 0`
+such that every `ψ : F → N` continuous at the points of `C`, with `e ∘ ψ` differentiable there, and
 which at every `x ∈ C` lies in `e.source` with `e ∘ ψ` and its derivative within `η` of
 `e ∘ a` and its derivative, satisfies at every `x ∈ C`: `ψ x ∈ W`, and `g ∘ ψ` and its
 derivative are within `ε` of `g ∘ a` and its derivative. -/
-theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas {C : Set F}
-    (hC : IsCompact C) {e : OpenPartialHomeomorph N E} (he : e ∈ atlas E N)
+private theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas {C : Set F}
+    (hC : IsCompact C) {e : OpenPartialHomeomorph N E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 N)
     {g : N → G} {W : Set N} (hWo : IsOpen W) (hg : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜, G) 1 g W)
     {a : F → N} {Ua : Set F} (hUa : IsOpen Ua) (hCUa : C ⊆ Ua)
     (ha : ContMDiffOn 𝓘(𝕜, F) 𝓘(𝕜, E) 1 a Ua) (haC : MapsTo a C (e.source ∩ W))
@@ -362,14 +371,12 @@ theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas {C : S
   have hUe : IsOpen Ue := ha.continuousOn.isOpen_inter_preimage hUa e.open_source
   have hCUe : C ⊆ Ue := fun x hx ↦ ⟨hCUa hx, (haC hx).1⟩
   have hf₁ : ContDiffOn 𝕜 1 (e ∘ a) Ue := contMDiffOn_iff_contDiffOn.1 <|
-    (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(𝕜, E)) (n := 1)
-      he)).comp (ha.mono inter_subset_left) fun _ hx ↦ hx.2
+    (contMDiffOn_of_mem_maximalAtlas he).comp (ha.mono inter_subset_left) fun _ hx ↦ hx.2
   -- `f₂ = g ∘ e.symm` is `C¹` on the open set `Wj = e.target ∩ e.symm ⁻¹' W`
   set Wj := e.target ∩ e.symm ⁻¹' W
   have hWj : IsOpen Wj := e.continuousOn_symm.isOpen_inter_preimage e.open_target hWo
   have hf₂ : ContDiffOn 𝕜 1 (g ∘ e.symm) Wj := contMDiffOn_iff_contDiffOn.1 <|
-    hg.comp ((contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas
-      (I := 𝓘(𝕜, E)) (n := 1) he)).mono inter_subset_left) fun _ hy ↦ hy.2
+    hg.comp ((contMDiffOn_symm_of_mem_maximalAtlas he).mono inter_subset_left) fun _ hy ↦ hy.2
   have hf₁W : MapsTo (e ∘ a) C Wj := fun x hx ↦
     ⟨e.map_source (haC hx).1, by simpa [e.left_inv (haC hx).1] using (haC hx).2⟩
   obtain ⟨η, hη, H⟩ := hC.exists_pos_forall_mem_and_norm_comp_sub_lt
@@ -392,6 +399,77 @@ theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas {C : S
   refine ⟨by simpa [e.left_inv hψe] using hWψ.2, ?_, ?_⟩
   · simpa [e.left_inv hψe, e.left_inv (haC hx).1] using H0
   · rwa [hψeq.fderiv_eq, haeq.fderiv_eq]
+
+/-- **Closeness in charts gives closeness after a `C¹` map.** Let `e k` be charts in the `C¹`
+maximal atlas of `N`, for `k` in a finite type, `g : N → G` a map `C¹` on an open `W`, and
+`a : F → N` a map `C¹` on an open `Ua` that sends compact sets `C k ⊆ Ua` into
+`(e k).source ∩ W`. For every `ε > 0` there is `η > 0` such that every `ψ : F → N` continuous at
+the points of the `C k`, with each `e k ∘ ψ` differentiable at the points of `C k`, and
+`C¹`-close to `a` within `η` along `(e, C)`, satisfies at every point `x` of each `C k`:
+`ψ x ∈ W`, and `g ∘ ψ` and its derivative are within `ε` of `g ∘ a` and its derivative. -/
+theorem SymplecticGeometry.exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts
+    {κ : Type*} [Finite κ] {e : κ → OpenPartialHomeomorph N E}
+    (he : ∀ k, e k ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 N)
+    {C : κ → Set F} (hC : ∀ k, IsCompact (C k)) {g : N → G} {W : Set N} (hWo : IsOpen W)
+    (hg : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜, G) 1 g W) {a : F → N} {Ua : Set F} (hUa : IsOpen Ua)
+    (hCUa : ∀ k, C k ⊆ Ua) (ha : ContMDiffOn 𝓘(𝕜, F) 𝓘(𝕜, E) 1 a Ua)
+    (haC : ∀ k, MapsTo a (C k) ((e k).source ∩ W)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ η > 0, ∀ ψ : F → N, (∀ k, ∀ x ∈ C k, ContinuousAt ψ x) →
+      (∀ k, ∀ x ∈ C k, DifferentiableAt 𝕜 (e k ∘ ψ) x) → C1CloseInCharts 𝕜 e C η a ψ →
+      ∀ k, ∀ x ∈ C k, ψ x ∈ W ∧ ‖g (ψ x) - g (a x)‖ < ε ∧
+        ‖fderiv 𝕜 (g ∘ ψ) x - fderiv 𝕜 (g ∘ a) x‖ < ε := by
+  -- in each chart, every small enough `η` works
+  have hk (k : κ) : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ ψ : F → N, (∀ x ∈ C k, ContinuousAt ψ x) →
+      (∀ x ∈ C k, DifferentiableAt 𝕜 (e k ∘ ψ) x) →
+      (∀ x ∈ C k, ψ x ∈ (e k).source ∧ ‖e k (ψ x) - e k (a x)‖ < η ∧
+        ‖fderiv 𝕜 (e k ∘ ψ) x - fderiv 𝕜 (e k ∘ a) x‖ < η) → ∀ x ∈ C k,
+      ψ x ∈ W ∧ ‖g (ψ x) - g (a x)‖ < ε ∧ ‖fderiv 𝕜 (g ∘ ψ) x - fderiv 𝕜 (g ∘ a) x‖ < ε := by
+    obtain ⟨η, hη, H⟩ := (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas (he k)
+      hWo hg hUa (hCUa k) ha (haC k) hε
+    filter_upwards [Ioo_mem_nhdsGT hη] with η' hη' ψ hψc hψd hψ
+    exact H ψ hψc hψd fun x hx ↦
+      ⟨(hψ x hx).1, (hψ x hx).2.1.trans hη'.2, (hψ x hx).2.2.trans hη'.2⟩
+  obtain ⟨η, hη, hηpos⟩ := ((eventually_all.2 hk).and self_mem_nhdsWithin).exists
+  exact ⟨η, hηpos, fun ψ hψc hψd hψ k ↦ hη k ψ (hψc k) (hψd k) (c1CloseInCharts_def.1 hψ k)⟩
+
+/-- **Closeness in a normed space gives closeness in charts after a `C¹` map.** Let
+`g : G → N` be a map from a normed space into a charted space, `C¹` on an open `W`, `e k`
+charts in the `C¹` maximal atlas of `N` for `k` in a finite type, and `a : F → G` a map
+differentiable at the points of compact sets `C k`, with derivative continuous on each `C k`,
+that maps each `C k` into `W ∩ g ⁻¹' (e k).source`. For every `ε > 0` there is `η > 0` such
+that every `T : F → G` differentiable at the points of the `C k` and within `η` of `a` there in
+value and derivative has `g ∘ T` `C¹`-close to `g ∘ a` within `ε` along `(e, C)`. -/
+theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite κ] {g : G → N}
+    {W : Set G} (hWo : IsOpen W) (hg : ContMDiffOn 𝓘(𝕜, G) 𝓘(𝕜, E) 1 g W)
+    {e : κ → OpenPartialHomeomorph N E} (he : ∀ k, e k ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 N)
+    {C : κ → Set F}
+    (hC : ∀ k, IsCompact (C k)) {a : F → G} (hda : ∀ k, ∀ x ∈ C k, DifferentiableAt 𝕜 a x)
+    (hDa : ∀ k, ContinuousOn (fderiv 𝕜 a) (C k))
+    (haW : ∀ k, MapsTo a (C k) (W ∩ g ⁻¹' (e k).source)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ η > 0, ∀ T : F → G, (∀ k, ∀ x ∈ C k, DifferentiableAt 𝕜 T x) →
+      (∀ k, ∀ x ∈ C k, ‖T x - a x‖ < η) →
+      (∀ k, ∀ x ∈ C k, ‖fderiv 𝕜 T x - fderiv 𝕜 a x‖ < η) →
+      C1CloseInCharts 𝕜 e C ε (g ∘ a) (g ∘ T) := by
+  -- in each chart, every small enough `η` works
+  have hk (k : κ) : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ T : F → G, (∀ x ∈ C k, DifferentiableAt 𝕜 T x) →
+      (∀ x ∈ C k, ‖T x - a x‖ < η) → (∀ x ∈ C k, ‖fderiv 𝕜 T x - fderiv 𝕜 a x‖ < η) →
+      ∀ x ∈ C k, (g ∘ T) x ∈ (e k).source ∧ ‖e k ((g ∘ T) x) - e k ((g ∘ a) x)‖ < ε ∧
+        ‖fderiv 𝕜 (e k ∘ g ∘ T) x - fderiv 𝕜 (e k ∘ g ∘ a) x‖ < ε := by
+    -- `e k ∘ g` is `C¹` on the open set `W ∩ g ⁻¹' (e k).source`
+    have hWk : IsOpen (W ∩ g ⁻¹' (e k).source) :=
+      hg.continuousOn.isOpen_inter_preimage hWo (e k).open_source
+    have hh : ContDiffOn 𝕜 1 (e k ∘ g) (W ∩ g ⁻¹' (e k).source) :=
+      contMDiffOn_iff_contDiffOn.1 <| (contMDiffOn_of_mem_maximalAtlas (he k)).comp
+        (hg.mono inter_subset_left) fun _ hy ↦ hy.2
+    obtain ⟨η, hη, H⟩ :=
+      (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt (hda k) (hDa k) hWk (haW k) hh hε
+    filter_upwards [Ioo_mem_nhdsGT hη] with η' hη' T hT hTa hDTa x hx
+    obtain ⟨hTW, h0, h1⟩ := H T hT (fun x hx ↦ (hTa x hx).trans hη'.2)
+      (fun x hx ↦ (hDTa x hx).trans hη'.2) x hx
+    exact ⟨hTW.2, h0, h1⟩
+  obtain ⟨η, hη, hηpos⟩ := ((eventually_all.2 hk).and self_mem_nhdsWithin).exists
+  exact ⟨η, hηpos, fun T hT hTa hDTa ↦ c1CloseInCharts_def.2 fun k ↦
+    hη k T (hT k) (hTa k) (hDTa k)⟩
 
 end CompNear
 
