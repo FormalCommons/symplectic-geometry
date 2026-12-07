@@ -302,6 +302,45 @@ theorem modelHandleBilin_apply_self (a b : ℝ)
   simp only [← sq]
   ring
 
+/-- The bilinear form of the model handle function is its second derivative, at every point. -/
+theorem fderiv_fderiv_modelHandle (a b : ℝ)
+    (z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fderiv ℝ (modelHandle k m a b)) z = modelHandleBilin k m a b := by
+  have h : fderiv ℝ (modelHandle k m a b) = modelHandleBilin k m a b :=
+    funext fun u ↦ ContinuousLinearMap.ext fun v ↦ (modelHandleBilin_apply a b u v).symm
+  rw [h, ContinuousLinearMap.fderiv]
+
+/-- For `0 < a`, the bilinear form of the model handle function is negative on the nonzero
+vectors of the core `ℝᵏ × 0`. -/
+theorem modelHandleBilin_apply_self_neg {a : ℝ} (b : ℝ) (ha : 0 < a)
+    {z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hz : z ∈ LinearMap.range (modelDisc k m).toLinearMap) (hz0 : z ≠ 0) :
+    modelHandleBilin k m a b z z < 0 := by
+  obtain ⟨x, rfl⟩ := hz
+  have hx : x ≠ 0 := by
+    rintro rfl
+    exact hz0 (map_zero _)
+  rw [ContinuousLinearMap.coe_coe, modelHandleBilin_apply_self, modelHandle_modelDisc]
+  have := norm_pos_iff.2 hx
+  nlinarith [mul_pos ha (pow_pos this 2)]
+
+/-- For `0 < b`, the bilinear form of the model handle function is positive on the nonzero
+vectors `(i y, w)` of the kernel of `π₀`. -/
+theorem modelHandleBilin_apply_self_pos (a : ℝ) {b : ℝ} (hb : 0 < b)
+    {z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hz : z ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) (hz0 : z ≠ 0) :
+    0 < modelHandleBilin k m a b z z := by
+  rw [mem_ker_modelDiscProj] at hz
+  have hs : (shape z).1 = 0 := by simp [shape_fst, hz]
+  have hst := shape_fst_add_shape_snd z
+  have hpos : 0 < ‖z.1‖ ^ 2 + ‖z.2‖ ^ 2 := by
+    by_contra h
+    have h1 : ‖z.1‖ = 0 := by nlinarith [sq_nonneg ‖z.1‖, sq_nonneg ‖z.2‖, norm_nonneg z.1]
+    have h2 : ‖z.2‖ = 0 := by nlinarith [sq_nonneg ‖z.1‖, sq_nonneg ‖z.2‖, norm_nonneg z.2]
+    exact hz0 (Prod.ext (norm_eq_zero.1 h1) (norm_eq_zero.1 h2))
+  rw [modelHandleBilin_apply_self, modelHandle_def, hs]
+  nlinarith [mul_pos hb hpos]
+
 end Bilin
 
 open scoped InnerProductSpace in
@@ -342,6 +381,17 @@ theorem fderiv_modelHandle_modelDisc_apply_eq_zero (a b : ℝ) (y : EuclideanSpa
     fderiv ℝ (modelHandle k m a b) (modelDisc k m y) n = 0 := by
   rw [mem_ker_modelDiscProj] at hn
   simp [fderiv_modelHandle_apply, hn]
+
+/-- The bilinear form of the model handle function pairs the core `ℝᵏ × 0` with the kernel of
+`π₀` to zero. -/
+theorem modelHandleBilin_apply_eq_zero (a b : ℝ)
+    {z w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hz : z ∈ LinearMap.range (modelDisc k m).toLinearMap)
+    (hw : w ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) :
+    modelHandleBilin k m a b z w = 0 := by
+  obtain ⟨x, rfl⟩ := hz
+  rw [ContinuousLinearMap.coe_coe, modelHandleBilin_apply]
+  exact fderiv_modelHandle_modelDisc_apply_eq_zero a b x hw
 
 /-- At a point `ι₀ y` of the core, for `g : ℝ → ℝ` that is `C²` at the value there, the Levi form
 of `g ∘ (b t - a s)` pairs the tangent vector `ι₀ x` of the core with a vector `n` of the kernel
