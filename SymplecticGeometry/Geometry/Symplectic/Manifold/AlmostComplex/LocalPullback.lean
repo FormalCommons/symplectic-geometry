@@ -88,6 +88,11 @@ place of its compact set. In particular, for a local diffeomorphism `q` from `W`
 with a structure `J'` and a two-form `τ` compatible with `J'` near the image of `p`, where `q`
 pulls `τ` back to `σ`, the structure can be taken to be the pullback of `J'` along `q` near `p`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq_localPullback`).
+
+## References
+
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Section
+  4.1, for the relative existence of compatible almost complex structures
 -/
 
 public section
