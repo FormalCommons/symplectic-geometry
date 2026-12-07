@@ -79,8 +79,7 @@ theorem ContMDiffOn.contDiffOn_extend_comp_of_mem_maximalAtlas {N : Type*} [Topo
     (he : e ∈ IsManifold.maximalAtlas I m N) :
     ContDiffOn 𝕜 m (e.extend I ∘ g) (s ∩ g ⁻¹' e.source) :=
   contMDiffOn_iff_contDiffOn.1 <|
-    (I.contMDiff.comp_contMDiffOn (contMDiffOn_of_mem_maximalAtlas he)).comp
-      (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
+    (e.contMDiffOn_extend he).comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
 
 /-- A map from a normed space into `M` that is `C^n` on a set `s` is `C^n` in every chart: its
 reading `extChartAt I x ∘ g` is `C^n` on the points of `s` that `g` maps into the source of the
