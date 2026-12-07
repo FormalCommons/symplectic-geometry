@@ -256,7 +256,7 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
   · rw [hφq]
     exact isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp hψ (by simp) hψp ha hb
       (contDiffAt_const.add contDiffAt_id) (by simp)
-  · simp [hq0, hφ, modelHandle_def]
+  · simp [hq0, hφ]
   · rw [hφq]
     exact manifoldMorseIndex_comp_modelHandle_comp hψ (by simp) hψp ha hb
       (contDiffAt_const.add contDiffAt_id) (by simp)
@@ -386,7 +386,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
     filter_upwards [hnV] with x hx
     obtain ⟨y, hy, rfl⟩ := hx
     exact (hVend hy).2.2.trans (hf' y)
-  have hp1 : ft 1 p = f p := by simpa [modelHandle_def] using hf1.self_of_nhds
+  have hp1 : ft 1 p = f p := by simpa using hf1.self_of_nhds
   refine ⟨K, hK, hKW.trans hWU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzeroU, him, hreg, J, hJ,
     B', hpB', fun x hx ↦ hWU (hBW hx.1), hSB, k, m, hkm, rfl, e, he, hpe, L',
     hX' rfl rfl (Xt 1) ?_, by rwa [hp1], hp1⟩
