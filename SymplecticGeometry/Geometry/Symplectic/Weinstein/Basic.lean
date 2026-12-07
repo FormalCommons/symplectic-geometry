@@ -592,8 +592,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- **The closed unit ball is a Weinstein domain.** Let `V` be a real inner product space of
 dimension `n + 1` with a linear symplectic form `ω`. The closed unit ball `{x | ‖x‖ ^ 2 ≤ 1}`, a
 manifold with boundary for Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the
-squared norm, with the pull-back of the constant form `ω`, the pull-back of the radial field `x ↦ x / 2`, the function
-`x ↦ ‖x‖ ^ 2` and the level `1`, is a Weinstein domain; for instance the unit ball of `ℂⁿ`. -/
+squared norm, with the pull-back of the constant form `ω`, the pull-back of the radial field
+`x ↦ x / 2`, the function `x ↦ ‖x‖ ^ 2` and the level `1`, is a Weinstein domain; for instance
+the unit ball of `ℂⁿ`. -/
 theorem isWeinsteinDomain_norm_sq_le_one {n : ℕ} (hn : finrank ℝ V = n + 1)
     (ω : SymplecticForm V) :
     letI := scalarRegularSublevelChartedSpace (contDiff_norm_sq ℝ).contMDiff
