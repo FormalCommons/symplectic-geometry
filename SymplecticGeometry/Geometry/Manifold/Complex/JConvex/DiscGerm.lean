@@ -7,13 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.LiouvilleField
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.NormalQuadratic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.NormalDerivative
-import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
 # A Stein germ along a totally real disc with a prescribed Liouville field
@@ -45,9 +42,10 @@ The construction follows Cieliebak–Eliashberg, Lemma 8.7.
 The same holds on a real manifold for an almost complex structure `J` that is integrable only on
 an open set `O ⊇ ι(F)`, with functions on `O` read on the complex manifold `N` of `J` on `O`
 through `e : N → M` (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.val` and `compVal`),
-as the fields of `SymplecticGeometry.IsSteinStructureOn` read them. The embedding lifts to `N`,
-where total reality holds since `de` is bijective and carries the complex structure of `N` to
-`J`; the germ built on `N` is pushed back to `O` through the injective map `e`.
+as the fields of `SymplecticGeometry.IsSteinStructureOn` read them. The embedding lifts to `N`
+(`IntegrableModel.isSmoothEmbedding_lift`), where it stays totally real
+(`IntegrableModel.isTotallyReal_range_mfderiv_val_comp_iff`); the germ built on `N` is extended
+back to `O` through the injective map `e` (`IntegrableModel.extend`).
 
 ## Main results
 
@@ -229,6 +227,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
     by_cases hj : ρ j (ι x) = 0
     · rw [hj, zero_mul]
     · rw [(hO'P j x (hρU j (subset_tsupport _ hj)).1).1, mul_zero]
+
 end Manifold.IsSmoothEmbedding
 
 namespace Manifold.IsSmoothEmbedding
@@ -281,40 +280,21 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq
       ∀ x ∈ closedBall (0 : F) 1, φ (ι x) = f (ι x) ∧ ∀ p, val hJ p = ι x →
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p (dCLiouvilleField (compVal hJ hφ) p) =
           mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x) := by
-  classical
   set N := (J.restrictOpen O).IntegrableModel hJ
   have he : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (val hJ) := contMDiff_val hJ
   -- The lift `ι'` of `ι` to `N`.
-  let g : F → O := fun x ↦ ⟨ι x, hιO (mem_range_self x)⟩
-  let ι' : F → N := (diffeomorph hJ).symm ∘ g
-  have hι'e (x : F) : val hJ (ι' x) = ι x := by
-    simp [ι', g]
-  have hι' : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι' :=
-    (diffeomorph hJ).symm.isSmoothEmbedding_comp (by simp)
-      (TauCeti.isSmoothEmbedding_subtypeVal_comp_iff.1 hι)
-  have hι'e' : val hJ ∘ ι' = ι := funext hι'e
+  have hιO' (x : F) : ι x ∈ O := hιO (mem_range_self x)
+  set ι' : F → N := lift hJ ι hιO'
+  have hι'e (x : F) : val hJ (ι' x) = ι x := val_lift hJ ι hιO' x
+  have hι' : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι' := isSmoothEmbedding_lift hJ hι hιO'
+  have hι'd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x :=
+    hι'.contMDiff.mdifferentiableAt (by simp)
   have hdι (x u : F) : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (ι' x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x u) := by
-    refine (congrArg (fun g : F → M ↦ (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) g x u : E)) hι'e').symm.trans ?_
-    exact mfderiv_comp_apply x (he.mdifferentiableAt (by simp))
-      (hι'.contMDiff.mdifferentiableAt (by simp)) u
+    refine (congrArg (fun g : F → M ↦ (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) g x u : E))
+      (val_comp_lift hJ ι hιO')).symm.trans ?_
+    exact mfderiv_comp_apply x (he.mdifferentiableAt (by simp)) (hι'd x) u
   have hinj (p : N) := (bijective_mfderiv_val hJ p).1
-  have hJe (p : N) (y : M) (hp : val hJ p = y) (w : E) :
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p ((ofComplexManifold E N).toEndomorphism p w) =
-        J.toEndomorphism y (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p w) := by
-    subst hp
-    exact (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) p).mfderiv_apply_commute w
-  -- Total reality moves to `N`, since `de` is bijective and carries the structure of `N` to `J`.
-  have hιJ' (x : F) (hx : x ∈ closedBall (0 : F) 1) :
-      IsTotallyReal ((ofComplexManifold E N).toEndomorphism (ι' x)).toLinearMap
-        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x).toLinearMap) := by
-    rw [isTotallyReal_iff, Submodule.disjoint_def]
-    rintro _ ⟨a, rfl⟩ ⟨_, ⟨b, rfl⟩, hb⟩
-    refine hinj (ι' x) ((Submodule.disjoint_def.1 ((isTotallyReal_iff _ _).1 (hιJ x hx)) _ ⟨a, ?_⟩
-      ⟨_, ⟨b, rfl⟩, ?_⟩).trans (map_zero _).symm)
-    · exact hdι x a
-    · rw [← hb]
-      exact (congrArg (J.toEndomorphism (ι x)) (hdι x b)).trans (hJe _ _ (hι'e x) _).symm
   -- The Stein germ on `N`, for `f ∘ e`, `φ₀ ∘ e`, the preimages of `O₀` and `L`, and `ι'`.
   have hL' : IsCompact (val hJ ⁻¹' L) :=
     (isOpenEmbedding_val hJ).isInducing.isCompact_preimage_iff
@@ -330,53 +310,37 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq
     have hφ₀d : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ₀ (val hJ (ι' x)) :=
       ((hφ₀ _ (val_mem hJ _)).contMDiffAt (O.isOpen.mem_nhds (val_mem hJ _))).mdifferentiableAt
         (by simp)
-    -- `val hJ (ι' x)` is `ι x` only up to `hι'e`, so the base point is generalized first.
-    have key (y : M) (hy : val hJ (ι' x) = y) :
-        mvfderiv 𝓘(ℝ, E) φ₀ (val hJ (ι' x)) (J.toEndomorphism y
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (ι' x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x u))) =
-          mvfderiv 𝓘(ℝ, E) φ₀ y (J.toEndomorphism y (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) := by
-      subst hy
-      rw [hdι]
-    rw [coe_compVal, mvfderiv_comp_apply _ hφ₀d (he.mdifferentiableAt (by simp))]
-    exact (congrArg _ (hJe _ _ (hι'e x) _)).trans ((key _ (hι'e x)).trans (hφ₀J x hx u))
+    rw [coe_compVal, mvfderiv_comp_apply _ hφ₀d (he.mdifferentiableAt (by simp)),
+      (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) _).mfderiv_apply_commute, ← hdι,
+      hι'e]
+    exact hφ₀J x hx u
   obtain ⟨φN, VN, hVNo, hDVN, hVNpsh, hφNL, hφND⟩ :=
-    hι'.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq hιJ'
+    hι'.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
+      (fun x hx ↦ (isTotallyReal_range_mfderiv_val_comp_iff hJ (hι'd x)).1
+        (by rw [hι'e, val_comp_lift]; exact hιJ x hx))
       (compVal hJ hf).contMDiff hY (fun x hx hYx ↦ by
-        rw [coe_compVal, Function.comp_assoc, hι'e']
+        rw [coe_compVal, Function.comp_assoc, val_comp_lift]
         exact hYf x hx hYx)
       (hO₀.preimage he.continuous) hφ₀psh hφ₀f' hφ₀J'
       (fun x hx hYx ↦ by rw [mem_preimage, hι'e]; exact hY0 x hx hYx) hL'
       (preimage_mono hLO₀)
   -- Extend `φN` from `N` to `M`, by `φ₀` off `O`.
-  set φ : M → ℝ := Function.extend (val hJ) φN φ₀
-  have hφe (p : N) : φ (val hJ p) = φN p := (val_injective hJ).extend_apply _ _ _
-  have hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ O := by
-    refine contMDiff_subtype_iff.1 ((φN.contMDiff.comp (diffeomorph hJ).symm.contMDiff).congr
-      fun y ↦ ?_)
-    rw [Function.comp_apply, ← hφe, coe_diffeomorph_symm, val_def, Function.comp_apply,
-      Homeomorph.apply_symm_apply]
-  have hφN : compVal hJ hφ = φN := ContMDiffMap.ext fun p ↦ by rw [compVal_apply, hφe]
-  refine ⟨φ, hφ, val hJ '' VN, (isLocalDiffeomorph_val hJ).isOpenMap _ hVNo, ?_,
+  refine ⟨IntegrableModel.extend hJ φN φ₀, contMDiffOn_extend hJ φN φ₀, val hJ '' VN,
+    (isLocalDiffeomorph_val hJ).isOpenMap _ hVNo, ?_,
     (image_subset_range _ _).trans (range_val hJ).subset, fun p hp ↦ ?_, ?_,
     fun x hx ↦ ⟨?_, fun p hp ↦ ?_⟩⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨ι' x, hDVN ⟨x, hx, rfl⟩, hι'e x⟩
   · obtain ⟨q, hq, hqp⟩ := hp
-    rw [← val_injective hJ hqp, hφN]
+    rw [← val_injective hJ hqp, compVal_extend]
     exact hVNpsh q hq
-  · -- Near a point `val p` of `L`, `φ ∘ e = φN = φ₀ ∘ e` near `p`, and `e` is open.
-    refine eventually_nhdsSet_iff_forall.2 fun y hy ↦ ?_
-    obtain ⟨p, rfl⟩ : y ∈ range (val hJ) := by
-      rw [range_val]
-      exact hO₀O (hLO₀ hy)
-    rw [← (isOpenEmbedding_val hJ).map_nhds_eq]
-    refine Filter.eventually_map.2 ?_
-    filter_upwards [hφNL.filter_mono (nhds_le_nhdsSet (mem_preimage.2 hy : p ∈ val hJ ⁻¹' L))]
-      with q hq
-    rw [hφe, hq, compVal_apply]
-  · rw [← hι'e, hφe, (hφND x hx).1, compVal_apply]
+  · -- `e` is open, so `𝓝ˢ L` is the image of `𝓝ˢ (e⁻¹' L)`, near which `φN = φ₀ ∘ e`.
+    rw [← image_preimage_eq_of_subset ((hLO₀.trans hO₀O).trans (range_val hJ).superset),
+      ← (isLocalDiffeomorph_val hJ).isOpenMap.map_nhdsSet_eq he.continuous]
+    exact Filter.eventually_map.2 (hφNL.mono fun q hq ↦ by rw [extend_val, hq, compVal_apply])
+  · rw [← hι'e, extend_val, (hφND x hx).1, compVal_apply]
   · obtain rfl : p = ι' x := val_injective hJ (hp.trans (hι'e x).symm)
-    rw [hφN, (hφND x hx).2, hdι]
+    rw [compVal_extend, (hφND x hx).2, hdι]
 
 end Manifold.IsSmoothEmbedding
 
