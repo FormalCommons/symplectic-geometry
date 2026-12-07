@@ -160,28 +160,18 @@ value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `f
 theorem isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v)
     (hvS : v ∉ Ioc a s.c'') (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft t) v := by
   rcases le_or_gt v a with hva | hva
-  · -- Off the interior of `U` the function `ft t` stays above `a`.
-    refine hv.of_eqOn_compl isOpen_interior.isClosed_compl
-      (fun x hx ↦ s.ft_apply_of_mem t (interior_subset (not_not.1 hx))) ?_
-    rintro ⟨x, hx, rfl⟩
-    have hxa : a < f x := lt_of_not_ge fun h ↦
-      hx (subset_interior_iff_mem_nhdsSet.2 s.U_mem_nhdsSet h)
+  · -- Near `{f ≤ a}` the function `ft t` is `f`, and above `a` it stays above `a`.
+    refine hv.of_eqOn_nhdsSet_of_lt hva s.U_mem_nhdsSet (fun x hx ↦ s.ft_apply_of_mem t hx)
+      fun x hx ↦ ?_
     rcases le_or_gt (f x) s.c'' with h | h
-    · exact (s.mapsTo t ⟨hxa, h⟩).1.not_ge hva
-    · rw [s.ft_apply_of_le t h.le] at hva
-      exact hxa.not_ge hva
-  · -- On `{f ≤ c''}` the function `ft t` stays at most `c''`.
+    · exact (s.mapsTo t ⟨hx, h⟩).1
+    · exact (s.ft_apply_of_le t h.le).symm ▸ hx
+  · -- Above `c''` the function `ft t` is `f`, and on `{f ≤ c''}` it stays at most `c''`.
     have hvc : s.c'' < v := lt_of_not_ge fun h ↦ hvS ⟨hva, h⟩
-    -- `f` is continuous, being the proper function of the Weinstein structure at time `0`.
-    have hf : Continuous f :=
-      s.ft_zero ▸ (s.isWeinsteinHomotopy.isWeinsteinStructure 0).isProperMap.continuous
-    refine hv.of_eqOn_compl (isClosed_le hf continuous_const) (K := {x | f x ≤ s.c''})
-      (fun x hx ↦ s.ft_apply_of_le t (le_of_lt (not_le.1 hx))) ?_
-    rintro ⟨x, hx, rfl⟩
+    refine hv.of_eqOn_of_le hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx)) fun x hx ↦ ?_
     rcases le_or_gt (f x) a with h | h
-    · rw [s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)] at hvc
-      exact hvc.not_ge hx
-    · exact (s.mapsTo t ⟨h, hx⟩).2.not_gt hvc
+    · exact (s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)).symm ▸ hx
+    · exact (s.mapsTo t ⟨h, hx⟩).2
 
 end SteinSublevelStep
 
