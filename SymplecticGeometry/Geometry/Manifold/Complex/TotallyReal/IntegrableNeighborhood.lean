@@ -173,8 +173,8 @@ structure is `J₁` lies in `O`.
   for every holomorphic `Φ₁` equal to `φ` at the real points where the cutoff is `1`.
 * `SymplecticGeometry.exists_tames_isIntegrable_isMaximalTotallyReal_range`: a structure
   `J₁'` tamed by `σ`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
-  image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, and for
-  which the disc is maximal totally real.
+  image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, for
+  which the disc is maximal totally real, and equal to `J` at the points of the disc.
 * `SymplecticGeometry.exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback`: its
   pullback by a diffeomorphism that is the identity off a compact subset of `S` and sends the real
   points onto the disc, integrable on the preimage, equal to `J₁` off a compact set, and for
@@ -454,6 +454,25 @@ theorem pushforwardProductPiecewise_of_notMem {J₁ : SmoothAlmostComplexStructu
     simpa using hy
   simp only [pushforwardProductPiecewise, hy', ↓reduceDIte]
 
+omit [FiniteDimensional ℝ W] in
+/-- **`J_G` agrees with `J₁` where `G` is holomorphic.** Let `J₁` be given by a field `J` of
+linear maps of `W`, and let `y` be the image `G p` of a point `p` of the source of `G` at which
+the differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to
+`J (G p)`. Then `J_G` is `J₁` at `y`. -/
+theorem pushforwardProductPiecewise_apply_of_fderiv
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
+    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) {y : S}
+    (hy : (y : W) = G p)
+    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)))
+    (v : TangentSpace 𝓘(ℝ, W) y) :
+    pushforwardProductPiecewise G S hS J₁ y v = J₁.almostComplexStructureAt y v := by
+  obtain ⟨y, hyS⟩ := y
+  dsimp only at hy
+  subst hy
+  rw [pushforwardProductPiecewise_apply_of_mem (G.map_source hp),
+    SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
+  exact pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ hp hyS hG v
+
 /-- `J_G` is smooth, as a section of the tangent endomorphism bundle of `S`, on the points of `S`
 in the target of `G`. -/
 theorem contMDiffOn_pushforwardProductPiecewise (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S) :
@@ -552,15 +571,9 @@ theorem almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_not
     have hp : p ∈ G.source := G.map_target hyG
     have hpy : G p = y := G.right_inv hyG
     have hpP : p.1 ∉ P := fun hpP ↦ hy ⟨hyκ, p, ⟨hp, hpP⟩, hpy⟩
-    have hpS : G p ∈ S := hpy ▸ y.property
-    have hyp : y = ⟨G p, hpS⟩ := Subtype.ext hpy.symm
     ext v
-    rw [pushforwardProductPiecewise_apply_of_mem hyG,
-      SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-    clear_value p
-    subst hyp
-    exact pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ₁ hp hpS
-      (hG p hp hpS hpP) v
+    exact pushforwardProductPiecewise_apply_of_fderiv hJ₁ hp hpy.symm
+      (hG p hp (hpy ▸ y.property) hpP) v
   · exact hσ.almostComplexStructureAt_cayleyCutoff_of_eq_zero _ hJ hT hJs hκs hsupp
       (image_eq_zero_of_notMem_tsupport hyκ)
 
@@ -734,13 +747,9 @@ theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
     refine ⟨Or.inl h1, ?_, fun v ↦ ?_⟩
     · rw [hJG, hρ' x ⟨hx, hxP⟩]
       exact isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl hxs hxρ.symm
-    · have hpS : G (x, 0) ∈ S := hxρ ▸ hBS x (hXB hx)
-      have hy : (⟨ρ x, hBS x (hXB hx)⟩ : S) = ⟨G (x, 0), hpS⟩ := Subtype.ext hxρ.symm
-      have hyG : ρ x ∈ G.target := hxρ ▸ G.map_source hxs
-      rw [hJG, pushforwardProductPiecewise_apply_of_mem hyG, hy,
-        pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ₁ hxs hpS
-          (hGK x hxK) v]
-      exact (hJ₁ _ v).trans (congrArg (J · v) hxρ)
+    · rw [hJG, pushforwardProductPiecewise_apply_of_fderiv hJ₁ hxs hxρ.symm (hGK x hxK),
+        SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
+      exact hJ₁ _ v
   · -- Off `P`, `J₁' = J₁ = J` at `ρ x`.
     have hJx : ∀ v, (hσ.cayleyCutoff _ hJ κ hκ hT'o hJs hκs hsupp).almostComplexStructureAt
         ⟨ρ x, hBS x (hXB hx)⟩ v = J (ρ x) v := fun v ↦ by
