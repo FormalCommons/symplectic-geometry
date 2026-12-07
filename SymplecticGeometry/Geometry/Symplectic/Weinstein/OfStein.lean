@@ -120,8 +120,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
   strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
-  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`)
-  and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets).
+  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`),
+  `SymplecticGeometry.IsSteinStructureOn.eq_of_eqOn` (for a fixed `J`, the function on `O`
+  determines the form and the field on `O`) and `SymplecticGeometry.IsSteinStructureOn.mono`
+  (it restricts to smaller open sets).
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`: the three pointwise
   conditions of a Stein structure hold at the image of a point under the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
@@ -767,6 +769,25 @@ theorem IsSteinStructureOn.congr (h : IsSteinStructureOn J σ X f O)
     ext p v
     rw [SmoothForm.mpullback_apply, SmoothForm.mpullback_apply, hσ _ (IntegrableModel.val_mem hK p)]
   · rw [hfield p, hX _ (IntegrableModel.val_mem hK p)]
+
+/-- **A Stein structure is determined by its function.** If `(J, σ, X, f)` and `(J, σ', X', f')`
+are Stein structures on `O` with the same almost complex structure `J`, and `f'` agrees with `f`
+on `O`, then `σ'` agrees with `σ` and `X'` with `X` at every point of `O`. -/
+theorem IsSteinStructureOn.eq_of_eqOn (h : IsSteinStructureOn J σ X f O)
+    (h' : IsSteinStructureOn J σ' X' f' O) (hf : Set.EqOn f' f O) {x : M} (hx : x ∈ O) :
+    σ'.val x = σ.val x ∧ X' x = X x := by
+  obtain ⟨hK, hc, -, hpull, hfield⟩ := h
+  obtain ⟨_, hc', -, hpull', hfield'⟩ := h'
+  rw [IntegrableModel.compVal_congr hK hc hc' hf, ← hpull] at hpull'
+  rw [IntegrableModel.compVal_congr hK hc hc' hf] at hfield'
+  -- Both structures are read at the point `p` of the complex manifold of `J` on `O` over `x`.
+  obtain ⟨p, rfl⟩ : x ∈ Set.range (IntegrableModel.val hK) := by
+    rwa [IntegrableModel.range_val]
+  refine ⟨?_, by rw [← hfield p, ← hfield' p]⟩
+  have H := congrFun (congrArg Subtype.val hpull') p
+  rwa [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
+    TauCeti.mpullback_apply_eq_mpullback_apply_iff
+      (IntegrableModel.bijective_mfderiv_val hK p).2] at H
 
 open IntegrableModel in
 /-- **The pointwise conditions of a Stein structure move along the induced map.** Let `K'` and
