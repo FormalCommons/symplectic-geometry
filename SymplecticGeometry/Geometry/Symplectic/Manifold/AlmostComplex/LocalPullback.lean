@@ -22,7 +22,9 @@ map `f : X → Y` agrees with `Ψ` on `U`, then at each point of `U` the differe
 complex linear for the pullback and the structure of `Y`
 (`TauCeti.SmoothAlmostComplexStructure.mfderiv_apply_localPullback_subtypeVal_comp`). This is how
 a structure defined on an open set by a pullback is compared with maps defined on the whole
-manifold, such as the blowdown and the map to the model in the complex blowup.
+manifold, such as the blowdown and the map to the model in the complex blowup. In the simplest
+case, where the map is the inclusion of an open set, the pullback is the restriction
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_subtype_val`).
 
 Such a pullback is also the pullback along `Ψ`, in the sense of
 `TauCeti.SmoothAlmostComplexStructure.pullback`, of the restriction of the structure of `Y` to `V`
@@ -123,6 +125,13 @@ theorem mfderiv_apply_localPullback_subtypeVal_comp (Ψ : U ≃ₘ^∞⟮I, I'�
     rw [hΨ]
     exact TauCeti.Manifold.mfderiv_comp_subtype_val_apply w
   rw [← hmf, mfderiv_localPullback_apply, hmf, hf x]
+
+/-- Pulling `J` back along the inclusion of an open set `W` is restricting it to `W`. -/
+@[simp]
+theorem localPullback_subtype_val (J : SmoothAlmostComplexStructure I X) (W : Opens X) :
+    localPullback (TauCeti.isLocalDiffeomorph_subtype_val (U := W)) J = J.restrictOpen W :=
+  ((eq_localPullback_iff_isPseudoholomorphic _ J (J.restrictOpen W)).2
+    (isPseudoholomorphic_subtype_val J W)).symm
 
 /-- The pullback of a structure `K` of `Y` along a diffeomorphism `Ψ` from `U` onto an open set
 `V`, followed by the inclusion of `V`, is the pullback along `Ψ` of the restriction of `K` to

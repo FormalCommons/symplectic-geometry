@@ -8,14 +8,19 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Symplectic.WittExtension
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.CriticalPoint
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Linearization
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
+import TauCeti.Geometry.Manifold.Metrizable
 
 /-!
-# The point model of a handle, read through a chart
+# The point model of a handle, read through a chart and made Stein
 
 Let `M` be a manifold modelled on a finite-dimensional complex space `E`, seen as a real space,
 with a nondegenerate two-form `σ`, and let `L : E ≃L[ℂ] ℂᵏ × ℂᵐ` be a complex linear isomorphism.
@@ -53,12 +58,31 @@ The Morse data move along the local diffeomorphism `L ∘ q` by
 `SymplecticGeometry.isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp` and
 `SymplecticGeometry.manifoldMorseIndex_comp_modelHandle_comp`, for `k₁ = (c + ·)`.
 
+The second theorem uses this to make a Weinstein structure `(σ, X, f)` Stein near a
+nondegenerate critical point `p` of `f`. Take `k` the Morse index of `f` at `p`, which is at most
+the complex dimension of `E` (`IsWeinsteinStructure.manifoldMorseIndex_le_finrank_complex`),
+`m` the rest of that dimension, `L` any complex linear isomorphism, `a = 1`, `b = 2` and
+`c = f p`. The Stein structure of `isSteinStructureOn_top`, pulled back along `q`
+(`IsSteinStructureOn.pullback`), is a Stein structure on all of `W`, so its form, field and
+function have the data that the deformation theorem above asks of a local structure
+(`IsSteinStructureOn.isSymplectic`, `IsSteinStructureOn.isLiouvilleVectorField`,
+`IsSteinStructureOn.isGradientLikeAt`), and that theorem deforms `(σ, X, f)` to it near `p`.
+The almost complex structure of the model, pulled back along `q`, extends to one on `M`
+compatible with the end form
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq_localPullback`), and
+the Stein structure on `W` descends to an open set of `M` around `p`
+(`IsSteinStructureOn.of_pullback` along the inclusion of `W`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
   above, with the pulled-back form equal to that of `σ` at `p`, and the Morse data of `φ ∘ q`
   at `p`, together with the chart `e` and the isomorphism `L'` in which `φ ∘ q` and the
   pulled-back Liouville field of `φ` read as the model.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds`:
+  a Weinstein homotopy, fixed off a compact subset of a given neighbourhood of a nondegenerate
+  critical point `p`, to a structure that is Stein near `p` for an almost complex structure
+  compatible with its form, and that reads near `p`, in a chart, as the point model.
 
 ## References
 
@@ -236,6 +260,138 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
   · rw [hφq]
     exact manifoldMorseIndex_comp_modelHandle_comp hψ (by simp) hψp ha hb
       (contDiffAt_const.add contDiffAt_id) (by simp)
+
+/-- **The point model made Stein near a nondegenerate critical point.** Let `(σ, X, f)` be a
+Weinstein structure on a Hausdorff manifold `M` modelled on a finite-dimensional complex space
+`E`, `p` a nondegenerate critical point of `f`, `U` an open neighbourhood of `p` in which `p` is
+the only zero of `X`, and `ε > 0`. Then there are a compact `K ⊆ U` and a Weinstein homotopy
+`(σt, Xt, ft)` that
+
+* starts at `(σ, X, f)` and equals it at every time outside `K`;
+* has `p` as the only zero of each `Xt t` in `U`;
+* maps `K` into `(f p - ε, f p + ε)` by every `ft t`, and keeps as regular values of every `ft t`
+  the regular values of `f` outside that interval;
+
+and whose end `(σt 1, Xt 1, ft 1)` is, near `p`, the point model of index `k`, the Morse index of
+`f` at `p`, with `k + m` the complex dimension of `E`. That is, there are
+
+* a smooth almost complex structure `J` on `M` compatible with `σt 1` and an open `B` with
+  `p ∈ B ≤ U` on which `(J, σt 1, Xt 1, ft 1)` is a Stein structure;
+* a chart `e` of the maximal atlas of `M` at `p` and a real linear isomorphism
+  `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` in which, near `p`, the field `Xt 1` reads as
+  `z ↦ L'⁻¹ (H (L' (z - e p)))`, with `H` the handle field `modelHandleField`, and the function
+  `ft 1` as `x ↦ ft 1 p + Q (L' (e x - e p))`, with `Q` the model handle function `2 t - s`;
+  and `ft 1` takes the value `f p` at `p`.
+
+The two readings in `e` are the hypotheses `hX` and `hf` of
+`IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`
+for the end structure. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds [T2Space M]
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    (hW : IsWeinsteinStructure σ X f) {p : M}
+    (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {U : TopologicalSpace.Opens M}
+    (hp : p ∈ U) (h0 : ∀ x ∈ U, X x = 0 → x = p) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧
+      ∃ (σt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+        (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+        IsWeinsteinHomotopy σt Xt ft ∧ σt 0 = σ ∧ Xt 0 = X ∧ ft 0 = f ∧
+        (∀ t, ∀ x ∉ K, (σt t).val x = σ.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, ∀ x ∈ U, Xt t x = 0 → x = p) ∧
+        (∀ t, ft t '' K ⊆ Set.Ioo (f p - ε) (f p + ε)) ∧
+        (∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Set.Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c) ∧
+        ∃ J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M, (σt 1).Compatible J ∧
+        ∃ B : TopologicalSpace.Opens M, p ∈ B ∧ B ≤ U ∧
+          IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) B ∧
+        ∃ k m : ℕ, k + m = finrank ℂ E ∧ manifoldMorseIndex 𝓘(ℝ, E) f p = k ∧
+        ∃ e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M, p ∈ e.source ∧
+        ∃ L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Xt 1) =ᶠ[nhds (e p)]
+            (fun z ↦ L'.symm (modelHandleField k m (L' (z - e p)))) ∧
+          (∀ᶠ x in nhds p, ft 1 x = ft 1 p + modelHandle k m 1 2 (L' (e x - e p))) ∧
+          ft 1 p = f p := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  -- The model `φ = f p + Q ∘ L` on `E`, with `k` the Morse index of `f` at `p`.
+  set k := manifoldMorseIndex 𝓘(ℝ, E) f p
+  set m := finrank ℂ E - k
+  have hkm : k + m = finrank ℂ E :=
+    Nat.add_sub_cancel' (hW.manifoldMorseIndex_le_finrank_complex hpf)
+  let L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
+    ContinuousLinearEquiv.ofFinrankEq (by simp [hkm])
+  let φ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯ := ⟨fun z ↦ f p + modelHandle k m 1 2 (L z),
+    contMDiff_iff_contDiff.2 (contDiff_const.add
+      ((contDiff_modelHandle 1 2).comp
+        (by exact (L.toContinuousLinearMap.restrictScalars ℝ).contDiff)))⟩
+  have hφ (z : E) : φ z = f p + modelHandle k m 1 2 (L z) := rfl
+  have hpsh (z : E) : IsManifoldStrictlyPlurisubharmonicAt E φ z := by
+    rw [show ⇑φ = fun y ↦ f p + modelHandle k m 1 2 (L y) from funext hφ]
+    exact isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp _ L two_pos
+      one_lt_two z
+  have hk := (isKahler_mextDerivₗ_covectorComplexStructure hpsh).compatible
+  set τ := mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E E).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))
+  -- The model read through `q : W → E`, as a Stein structure on all of `W`.
+  obtain ⟨W, hpW, hWU, q, hq, -, hnd, hsym, hcrit, hval, hidx, e, he, hpe, -, L', hf', hX'⟩ :=
+    exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle hW.isSymplectic.isNondegenerate hp
+      L one_pos one_lt_two hφ
+  have : SigmaCompactSpace W := TauCeti.Manifold.sigmaCompactSpace_opens 𝓘(ℝ, E) W
+  have hS := (isSteinStructureOn_top hpsh).pullback hq
+  rw [map_top] at hS
+  -- The orientation of the form of `hnd` at `p`, which is that of `hS.isSymplectic`.
+  have hor := congrArg (fun s ↦ s.orientation (k := finrank ℝ E) rfl) hsym
+  -- Deform `(σ, X, f)` to the model near `p`.
+  obtain ⟨K, hK, hKW, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzero, hend, him, hreg⟩ :=
+    hW.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint hpf hpW
+      (fun x hx ↦ h0 x (hWU hx)) hS.isSymplectic hor hS.contMDiff_tangent
+      hS.isLiouvilleVectorField hS.contMDiff hcrit hval hidx
+      (hS.isGradientLikeAt (Set.mem_univ _)) hε
+  have hzeroU (t : unitInterval) : ∀ x ∈ U, Xt t x = 0 → x = p := fun x hx hx0 ↦ by
+    by_cases hxK : x ∈ K
+    · exact hzero t x (hKW hxK) hx0
+    · rw [(hfix t x hxK).2.1] at hx0
+      exact h0 x hx hx0
+  -- An almost complex structure compatible with `σt 1`, equal near `p` to the model's.
+  have hnd1 := (hH.isWeinsteinStructure 1).isSymplectic.isNondegenerate
+  obtain ⟨J, hJ, B, hBo, hpB, hBW, hJB⟩ :=
+    hnd1.exists_compatible_restrictOpen_eq_localPullback hpW hq (ofComplexManifold E E) τ
+      (by
+        filter_upwards [hend] with y hy v w
+        rw [← SmoothForm.eval₂_mpullback q hq.contMDiff, Manifold.tangentSpaceOpenEquiv_apply,
+          Manifold.tangentSpaceOpenEquiv_apply]
+        rw [SmoothBundleForm.eval₂_apply]
+        exact (congrArg (fun a ↦ a ![v, w]) hy.1.symm).trans
+          (SmoothBundleForm.eval₂_apply (σt 1) (y : M) v w).symm)
+      (Filter.Eventually.of_forall fun y ↦
+        ⟨fun v w ↦ hk.invariant.apply (q y) v w, fun v hv ↦ SmoothTwoForm.tames_iff.1 hk.tames
+          (q y) v hv⟩)
+  -- An open set `V` of `W` around `p` on which the end structure is the model.
+  obtain ⟨V, hVend, hVo, hpV⟩ := mem_nhds_iff.1 hend
+  have hVo' : IsOpen (Subtype.val '' V : Set M) := W.isOpen.isOpenMap_subtypeVal V hVo
+  set B' : TopologicalSpace.Opens M := ⟨B ∩ Subtype.val '' V, hBo.inter hVo'⟩
+  have hpB' : p ∈ B' := ⟨hpB, ⟨p, hpW⟩, hpV, rfl⟩
+  have hι : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : W → M) :=
+    TauCeti.isLocalDiffeomorph_subtype_val
+  have hSB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) B' := by
+    refine IsSteinStructureOn.of_pullback hι (fun x hx ↦ ⟨⟨x, hBW hx.1⟩, rfl⟩) ?_
+    refine (hS.mono le_top).congr (fun x hx ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ ?_
+    · rw [localPullback_subtype_val]
+      exact hJB x hx.1
+    · rw [SmoothForm.coe_mpullback_subtype_val_apply]
+      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).1
+    · rw [VectorField.mpullback_subtypeVal_apply]
+      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.1
+    · exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.2
+  have hnV : Subtype.val '' V ∈ nhds p := hVo'.mem_nhds ⟨⟨p, hpW⟩, hpV, rfl⟩
+  have hf1 : ∀ᶠ x in nhds p, ft 1 x = f p + modelHandle k m 1 2 (L' (e x - e p)) := by
+    filter_upwards [hnV] with x hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    exact (hVend hy).2.2.trans (hf' y)
+  have hp1 : ft 1 p = f p := by simpa [modelHandle_def] using hf1.self_of_nhds
+  refine ⟨K, hK, hKW.trans hWU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzeroU, him, hreg, J, hJ,
+    B', hpB', fun x hx ↦ hWU (hBW hx.1), hSB, k, m, hkm, rfl, e, he, hpe, L',
+    hX' rfl rfl (Xt 1) ?_, by rwa [hp1], hp1⟩
+  filter_upwards [hnV] with x hx hxW
+  exact (hVend (show (⟨x, hxW⟩ : W) ∈ V from Subtype.val_injective.mem_set_image.1 hx)).2.1
 
 end SymplecticGeometry
 
