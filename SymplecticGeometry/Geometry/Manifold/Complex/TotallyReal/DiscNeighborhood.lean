@@ -16,16 +16,21 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.ChartPullback
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.IntegrableNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Thickening
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 
 /-!
 # The integrable structure across one handle
 
 Let `V` be a Hausdorff, second countable manifold modelled on a finite-dimensional complex
 space `E`, with a smooth almost complex structure `J` that is integrable on an open set `U₀`, and
-let `W ⊆ U₀` be closed. Let `ι : F → V` be a smooth embedding of a finite-dimensional real inner
-product space whose tangent images are totally real for `J`. This file proves
+let `W ⊆ U₀` be closed. Let `ι : F → V`, from a finite-dimensional real inner product space, be
+smooth and injective on `ball 0 r` for some `r > 1`, with injective differential and tangent
+images totally real for `J` at the points of that ball. This file proves
 `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc`: there is a smooth almost
 complex structure `J'` on `V`, equal to `J` off a compact set that misses `W`, integrable on an
 open set containing `W` and the image of the closed unit disc, along which `ι` is still totally
@@ -56,6 +61,16 @@ The closeness `ε` of step 5 depends only on the data of steps 1 and 2, so it is
 approximation of step 3. When `U₀` is empty, the cut-off of the band vanishes, and the real points
 themselves serve as the analytic data.
 
+The theorem first reduces to the case of a smooth embedding of all of `F` whose tangent images
+are totally real everywhere. Since `ι` is an injective immersion near the compact
+`closedBall 0 R`, `1 < R < r`, it embeds an open set around it
+(`TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`), and precomposing with a radial smooth
+embedding of `F` onto `ball 0 R` that fixes a ball around `closedBall 0 1`
+(`SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`) gives such an embedding,
+equal to `ι` near the closed unit ball. This is the argument of
+`SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`, which does not record the
+radial embedding it precomposes with; that embedding is needed here to carry total reality.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -78,14 +93,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   [SecondCountableTopology V]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- **The integrable structure across one handle.** Let `J` be a smooth almost complex structure
-on `V`, integrable on an open set `U₀`, let `W ⊆ U₀` be closed, and let `ι : F → V` be a smooth
-embedding whose tangent images are totally real for `J`. Then there are a smooth almost complex
-structure `J'` on `V`, a compact set `Z` disjoint from `W` off which `J' = J`, and an open set
-`O` containing `W` and the image under `ι` of the closed unit ball, such that `J'` is integrable
-on `O` and the tangent images of `ι` at the points of the closed unit ball are totally real for
-`J'`. This is [CieliebakEliashberg2012], Proposition 8.12, for one disc, relative to `W`. -/
-theorem exists_isIntegrable_nhds_disc
+/-- The integrable structure across one handle, for a smooth embedding `ι` of all of `F` whose
+tangent images are totally real for `J` at every point: the case to which
+`exists_isIntegrable_nhds_disc` reduces. -/
+private theorem exists_isIntegrable_nhds_disc_of_isSmoothEmbedding
     (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
     (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)
     (hWU : W ⊆ U₀) {ι : F → V} (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
@@ -234,6 +245,57 @@ theorem exists_isIntegrable_nhds_disc
     exact ((Ψ.isMaximalTotallyReal_pushforwardEndomorphism_symm_range_iff J' re hx').1
       hmax').isTotallyReal.range_mfderiv_comp
       ((Ψ.mdifferentiableAt (by simp) hx').comp _ re.mdifferentiableAt) L₀.mdifferentiableAt
+
+/-- **The integrable structure across one handle.** Let `J` be a smooth almost complex structure
+on `V`, integrable on an open set `U₀`, and let `W ⊆ U₀` be closed. Let `ι : F → V` be smooth on
+`ball 0 r` for some `r > 1`, injective there, with injective differential at each point of that
+ball and tangent images there totally real for `J`. Then there are a smooth almost complex
+structure `J'` on `V`, a compact set `Z` disjoint from `W` off which `J' = J`, and an open set
+`O` containing `W` and the image under `ι` of the closed unit ball, such that `J'` is integrable
+on `O` and the tangent images of `ι` at the points of the closed unit ball are totally real for
+`J'`. This is [CieliebakEliashberg2012], Proposition 8.12, for one disc, relative to `W`. -/
+theorem exists_isIntegrable_nhds_disc
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
+    (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)
+    (hWU : W ⊆ U₀) {ι : F → V} {r : ℝ} (hr : 1 < r)
+    (hι : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι (ball 0 r)) (hιinj : InjOn ι (ball 0 r))
+    (hιimm : ∀ x ∈ ball (0 : F) r, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x))
+    (hιJ : ∀ x ∈ ball (0 : F) r, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)) :
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) (Z : Set V) (O : Opens V),
+      IsCompact Z ∧ Disjoint Z W ∧ (∀ y ∉ Z, J'.toEndomorphism y = J.toEndomorphism y) ∧
+      W ∪ ι '' closedBall 0 1 ⊆ O ∧ (J'.restrictOpen O).IsIntegrable ∧
+      ∀ x ∈ closedBall (0 : F) 1, IsTotallyReal (J'.toEndomorphism (ι x)).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap) := by
+  -- Radii `1 < r₁ < R < r`; `ι` embeds an open set `U` around `closedBall 0 R`.
+  set R := (1 + r) / 2
+  set r₁ := (1 + R) / 2
+  have hRr : closedBall (0 : F) R ⊆ ball 0 r :=
+    closedBall_subset_ball (by simp only [R]; linarith)
+  obtain ⟨U, hRU, -, hU⟩ := TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn isOpen_ball hι
+    (isCompact_closedBall (0 : F) R) hRr (hιinj.mono hRr) fun x hx ↦ hιimm x (hRr hx)
+  -- A radial embedding `σ` of `F` onto `ball 0 R` that is the identity on `ball 0 r₁`, so that
+  -- `ι ∘ σ` is a smooth embedding of all of `F` that agrees with `ι` near `closedBall 0 1`.
+  obtain ⟨σ, hσ, hσR, hσr, -⟩ := exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := F)
+    (r := r₁) (R := R) (by simp only [R]; linarith) (by simp only [r₁, R]; linarith)
+  have hσR' (x : F) : σ x ∈ closedBall (0 : F) R :=
+    ball_subset_closedBall (hσR ▸ mem_range_self x)
+  have hισ : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ (ι ∘ σ) :=
+    hU.comp_of_boundaryless (hσ.codRestrict U fun x ↦ hRU (hσR' x)) (by simp)
+  have hιd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι (σ x) :=
+    (hι.contMDiffAt (isOpen_ball.mem_nhds (hRr (hσR' x)))).mdifferentiableAt (by simp)
+  obtain ⟨J', Z, O, hZ, hZW, hJZ, hWO, hO, hJ'⟩ :=
+    exists_isIntegrable_nhds_disc_of_isSmoothEmbedding J hJ hW hWU hισ fun x ↦
+      (hιJ _ (hRr (hσR' x))).range_mfderiv_comp (hιd x)
+        (hσ.contMDiff.mdifferentiableAt (by simp))
+  have h1 : closedBall (0 : F) 1 ⊆ ball 0 r₁ :=
+    closedBall_subset_ball (by simp only [r₁, R]; linarith)
+  have hισι : EqOn (ι ∘ σ) ι (ball 0 r₁) := fun x hx ↦ by rw [comp_apply, hσr hx, id]
+  refine ⟨J', Z, O, hZ, hZW, hJZ, by rwa [← (hισι.mono h1).image_eq], hO, fun x hx ↦ ?_⟩
+  have hev : ι ∘ σ =ᶠ[𝓝 x] ι :=
+    Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (h1 hx)) hισι
+  have h := hJ' x hx
+  rwa [hev.mfderiv_eq, hισι (h1 hx)] at h
 
 end TauCeti.SmoothAlmostComplexStructure
 
