@@ -20,6 +20,10 @@ condition. This file proves that it holds on the empty open set and passes to un
   structure on `⨆ i, O i`.
 * `SymplecticGeometry.isSteinStructureOn_bot`: any data form a Stein structure on `⊥`, the union
   of the empty family.
+* `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le`:
+  if `J` is integrable on a larger open set `O'` on which `f` is smooth, the conditions of a
+  Stein structure on `O` that involve only the function hold on the complex manifold of `J` on
+  `O'`, at the points over `O`.
 
 Integrability on the union is `isIntegrable_restrictOpen_iSup`, and smoothness of the function is
 local. A point `p` of the complex manifold `N` of `J` on the union lies over some `O i`, so it is
@@ -93,6 +97,31 @@ theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
   · exact (H i hO q).1
   · exact (H i hO q).2.1
   · exact (H i hO q).2.2
+
+/-- **The data of a Stein structure, read on a larger integrable open set.** Let `(J, σ, X, f)` be
+a Stein structure on `O`, and let `J` be integrable on an open set `O' ⊇ O` on which `f` is
+smooth, with complex manifold `N'` and map `e' : N' → M`. Then at every point `q` of `N'` with
+`e' q ∈ O`, the function `f ∘ e'` is strictly plurisubharmonic, and `de'` carries its Liouville
+field at `q` to `X (e' q)`. -/
+theorem IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le
+    {O O' : Opens M} (h : IsSteinStructureOn J σ X f O) (hO : O ≤ O')
+    (hK : (J.restrictOpen O').IsIntegrable)
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O') {q : (J.restrictOpen O').IntegrableModel hK}
+    (hq : IntegrableModel.val hK q ∈ O) :
+    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hK hf) q ∧
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hK) q
+          (dCLiouvilleField (IntegrableModel.compVal hK hf) q) =
+        X (IntegrableModel.val hK q) := by
+  obtain ⟨hK₀, hc, hpsh, hpull, hfield⟩ := h
+  have hid : Set.MapsTo id (O : Set M) O' := fun _ hx ↦ hO hx
+  obtain ⟨q', rfl⟩ := IntegrableModel.exists_map_eq hK₀ hK hid (p := q) (by simpa using hq)
+  have H := (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK₀ hK hid
+    ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
+    (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid) hf hc
+    (Function.comp_id f) (IntegrableModel.contMDiff_val hK₀) (Function.id_comp _) σ q'
+    (X (IntegrableModel.val hK₀ q'))).2
+    ⟨hpsh q', congrFun (congrArg Subtype.val hpull) q', hfield q'⟩
+  exact ⟨H.1, H.2.2.trans (by rw [IntegrableModel.val_map, id_eq])⟩
 
 /-- **Stein structures on the empty set.** Any almost complex structure, form, vector field and
 function form a Stein structure on the empty open set `⊥`. -/

@@ -30,8 +30,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.DiscNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -108,6 +108,29 @@ point `p` with `f p > 0`, then properness of `f` gives levels `0 < c < c' < f p`
 for `A = {f ≤ c}` and the part of that set below `c'`, gives a structure for which the end
 structure is Stein both on `{f < c}` and on the part of the neighbourhood of `p` above `c'`.
 
+The fifth theorem builds, along a disc `ι` in the stable set of a nondegenerate critical point
+`p`, an integrable structure and a function strictly plurisubharmonic for it, from a structure
+`J` compatible with `ω` for which `(J, ω, X, f)` is Stein on an open set `O`. Let `L ⊆ O` be
+compact, with `p ∈ L` and the unit sphere of the disc inside `interior L`, and `W` a compact
+set between `L` and `O`. The integrability theorem
+`TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames` changes `J` off
+`W` to a structure `J'` integrable on an open set `O'` around `W` and the unit disc. A thin
+closed annulus of the disc outside the unit ball goes into `interior W`
+(`Metric.exists_abs_norm_sub_le_subset_of_sphere_subset`), so for some `r₁ > 1` the disc of
+radius `r₁` lies in `O'`, and `ω` tames `J'` near it. The map `κ = ι ∘ (r₁ • ·) ∘ τ`, with
+`τ` a radial embedding of the whole space onto a ball, equal to the identity near the closed
+unit ball (`exists_isSmoothEmbedding_range_eq_ball_eqOn_id`), is a smooth embedding with range in
+`O'` and in the stable set. Along it `X` is the image of a field `Y` gradient-like for `f ∘ κ`
+(`IsWeinsteinStructure.exists_contDiff_mfderiv_apply_eq_of_range_subset_stableSet`), and the
+Stein germ along a disc,
+`IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq`,
+applies with `φ₀ = f` on `interior W`, where `J' = J`: there `(J', ω, X, f)` is still Stein,
+and its data are read on the complex manifold of `J'` on `O'` by
+`IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le`; `df` vanishes on `J`
+of the disc by
+`IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet`, and
+the only zero of `Y` is the point over `p`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -128,11 +151,16 @@ structure is Stein both on `{f < c}` and on the part of the neighbourhood of `p`
   `f > 0`, and that is Stein near a point `p` with `f p > 0`, a compatible structure for which it
   is Stein on an open set around `{f ≤ δ}`, `δ > 0`, and near `p`, and totally real along
   stable discs.
+* `IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmonicAt_disc`:
+  along a disc in the stable set of a nondegenerate critical point, an almost complex structure
+  equal to a given Stein one near a compact set `L`, integrable on an open set around `L` and
+  the disc, and a function equal to `f` near `L` and on the disc of a radius `r₁ > 1`,
+  strictly plurisubharmonic near it, whose Liouville field is `X` there.
 
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  proof of Proposition 12.12
+  proof of Proposition 12.12, Lemma 8.7 and the proof of Theorem 13.6
 -/
 
 public section
@@ -551,56 +579,6 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
   · exact (hS₁.mono inf_le_left).congr (fun x hx ↦ hJB hx.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       fun _ _ ↦ rfl
 
-/-- **The data of a Stein structure, read on a larger integrable open set.** Let `(J, σ, X, f)` be
-a Stein structure on `O`, and let `J` be integrable on an open set `O' ⊇ O` on which `f` is
-smooth, with complex manifold `N'` and map `e' : N' → M`. Then at every point `q` of `N'` with
-`e' q ∈ O`, the function `f ∘ e'` is strictly plurisubharmonic, and `de'` carries its Liouville
-field at `q` to `X (e' q)`. -/
-theorem IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_mfderiv_eq
-    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ : SmoothTwoForm 𝓘(ℝ, E) M}
-    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} {O O' : TopologicalSpace.Opens M}
-    (h : IsSteinStructureOn J σ X f O) (hO : O ≤ O') (hK : (J.restrictOpen O').IsIntegrable)
-    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O') {q : (J.restrictOpen O').IntegrableModel hK}
-    (hq : IntegrableModel.val hK q ∈ O) :
-    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hK hf) q ∧
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hK) q
-          (dCLiouvilleField (IntegrableModel.compVal hK hf) q) =
-        X (IntegrableModel.val hK q) := by
-  obtain ⟨hK₀, hc, hpsh, hpull, hfield⟩ := h
-  have hid : Set.MapsTo id (O : Set M) O' := fun _ hx ↦ hO hx
-  obtain ⟨q', rfl⟩ := IntegrableModel.exists_map_eq hK₀ hK hid (p := q) (by simpa using hq)
-  have H := (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK₀ hK hid
-    ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
-    (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid) hf hc
-    (Function.comp_id f) (IntegrableModel.contMDiff_val hK₀) (Function.id_comp _) σ q'
-    (X (IntegrableModel.val hK₀ q'))).2
-    ⟨hpsh q', congrFun (congrArg Subtype.val hpull) q', hfield q'⟩
-  exact ⟨H.1, H.2.2.trans (by rw [IntegrableModel.val_map, id_eq])⟩
-
-/-- **A closed annulus about the unit sphere inside a neighbourhood of its image.** If
-`g : F → X` is continuous and sends the unit sphere of the finite-dimensional space `F` into an
-open set `U`, then for every `r > 1` there is `R ∈ (1, r)` such that `g` sends the closed
-annulus `{1 ≤ ‖x‖ ≤ R}` into `U`. -/
-theorem exists_image_closedBall_diff_ball_subset {F X : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] [FiniteDimensional ℝ F] [TopologicalSpace X] {g : F → X}
-    (hg : Continuous g) {U : Set X} (hU : IsOpen U) (hgU : g '' Metric.sphere 0 1 ⊆ U) {r : ℝ}
-    (hr : 1 < r) :
-    ∃ R, 1 < R ∧ R < r ∧ g '' (Metric.closedBall 0 R \ Metric.ball 0 1) ⊆ U := by
-  obtain ⟨δ, hδ, hsub⟩ := (isCompact_sphere (0 : F) 1).exists_thickening_subset_open
-    (hU.preimage hg) (Set.image_subset_iff.1 hgU)
-  refine ⟨min ((1 + r) / 2) (1 + δ / 2), lt_min (by linarith) (by linarith),
-    (min_le_left _ _).trans_lt (by linarith), ?_⟩
-  rintro _ ⟨y, ⟨hyR, hy1⟩, rfl⟩
-  rw [mem_closedBall_zero_iff] at hyR
-  rw [Metric.mem_ball, dist_zero_right, not_lt] at hy1
-  have hy0 : 0 < ‖y‖ := one_pos.trans_le hy1
-  refine hsub (Metric.mem_thickening_iff.2 ⟨‖y‖⁻¹ • y, ?_, ?_⟩)
-  · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hy0.ne']
-  · have : y - ‖y‖⁻¹ • y = (1 - ‖y‖⁻¹) • y := by rw [sub_smul, one_smul]
-    rw [dist_eq_norm, this, norm_smul, Real.norm_of_nonneg (sub_nonneg.2
-      (inv_le_one_of_one_le₀ hy1)), sub_mul, one_mul, inv_mul_cancel₀ hy0.ne']
-    linarith [min_le_right ((1 + r) / 2) (1 + δ / 2)]
-
 open Metric IntegrableModel in
 /-- **An integrable structure and a Stein germ along a stable disc.** Let `(σ, X, f)` be a
 Weinstein structure on a Hausdorff manifold `M`, `J` a smooth almost complex structure compatible
@@ -665,11 +643,23 @@ theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmo
       0 < σ.eval₂ y v (J' y v) := by
     rintro y (hy | hy) v hv
     · exact hT y hy v hv
+    -- `J' y v` is notation for `J'.toEndomorphism y v`.
     · exact (congrArg (fun A ↦ 0 < σ.eval₂ y v (A v)) (hJW (interior_subset hy))).mpr
         (htame y v hv)
   -- A radius `R ∈ (1, r)` with `ι` sending the annulus `1 ≤ ‖x‖ ≤ R` into `interior W`.
-  obtain ⟨R, hR1, hRr, hRW⟩ := exists_image_closedBall_diff_ball_subset hι.contMDiff.continuous
-    isOpen_interior (hιL.trans (interior_subset.trans hLW)) hr
+  obtain ⟨w, hw, -, hwW⟩ := exists_abs_norm_sub_le_subset_of_sphere_subset one_pos
+    (isOpen_interior.preimage hι.contMDiff.continuous)
+    (Set.image_subset_iff.1 (hιL.trans (interior_subset.trans hLW)))
+  set R := min ((1 + r) / 2) (1 + w)
+  have hR1 : 1 < R := lt_min (by linarith) (by linarith)
+  have hRr : R < r := (min_le_left _ _).trans_lt (by linarith)
+  have hRW : ι '' (closedBall 0 R \ ball 0 1) ⊆ interior W := by
+    rintro _ ⟨y, ⟨hyR, hy1⟩, rfl⟩
+    rw [mem_closedBall_zero_iff] at hyR
+    rw [mem_ball_zero_iff, not_lt] at hy1
+    have hRw : R ≤ 1 + w := min_le_right _ _
+    have hyw : |‖y‖ - 1| ≤ w := abs_le.2 ⟨by linarith, by linarith⟩
+    exact hwW hyw
   have hsplit {s : Set M} (h1 : ι '' closedBall 0 1 ⊆ s) (h2 : interior W ⊆ s) {y : F}
       (hy : ‖y‖ ≤ R) : ι y ∈ s := by
     rcases le_or_gt ‖y‖ 1 with hy1 | hy1
@@ -739,10 +729,10 @@ theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmo
           rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg hr₁0.le]
           nlinarith [mem_closedBall_zero_iff.1 hx, norm_nonneg x])))
       hfO' hY (fun x _ ↦ hYf x) hfO' isOpen_interior hO₀O'
-      (fun q hq ↦ (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_and_mfderiv_eq hO₀O' hO'
+      (fun q hq ↦ (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le hO₀O' hO'
         hfO' hq).1)
       (fun x hx ↦ ⟨rfl, fun q hq ↦
-        (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_and_mfderiv_eq hO₀O' hO' hfO'
+        (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le hO₀O' hO' hfO'
           (q := q) (by rw [hq]; exact hx)).2.trans (by rw [hq, hYX])⟩)
       (fun x hx u ↦ by
         rw [hJW (interior_subset hx)]
