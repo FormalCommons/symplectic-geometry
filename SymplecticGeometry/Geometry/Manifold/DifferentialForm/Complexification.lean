@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Complexification
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 
 /-!
 # Complexification of real-linear maps of smooth forms
@@ -59,19 +58,17 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-! ### Real and imaginary parts of real forms -/
 
-/-- The real part of a real form, viewed as a complex form, is the form itself. The left side is
-the simp normal form of `mapCoeff Complex.reCLM (mapCoeff Complex.ofRealCLM α)`. -/
+/-- The real part of a real form, viewed as a complex form, is the form itself. -/
 @[simp]
-theorem mapCoeff_reCLM_comp_ofRealCLM (α : SmoothForm I M ℝ k) :
-    mapCoeff (Complex.reCLM.comp Complex.ofRealCLM) α = α := by
-  simpa [← mapCoeff_mapCoeff] using realPart_ofReal_add_I_smul_ofReal α 0
+theorem mapCoeff_reCLM_mapCoeff_ofRealCLM (α : SmoothForm I M ℝ k) :
+    mapCoeff Complex.reCLM (mapCoeff Complex.ofRealCLM α) = α := by
+  simpa using realPart_ofReal_add_I_smul_ofReal α 0
 
-/-- The imaginary part of a real form, viewed as a complex form, is zero. The left side is the
-simp normal form of `mapCoeff Complex.imCLM (mapCoeff Complex.ofRealCLM α)`. -/
+/-- The imaginary part of a real form, viewed as a complex form, is zero. -/
 @[simp]
-theorem mapCoeff_imCLM_comp_ofRealCLM (α : SmoothForm I M ℝ k) :
-    mapCoeff (Complex.imCLM.comp Complex.ofRealCLM) α = 0 := by
-  simpa [← mapCoeff_mapCoeff] using imaginaryPart_ofReal_add_I_smul_ofReal α 0
+theorem mapCoeff_imCLM_mapCoeff_ofRealCLM (α : SmoothForm I M ℝ k) :
+    mapCoeff Complex.imCLM (mapCoeff Complex.ofRealCLM α) = 0 := by
+  simpa using imaginaryPart_ofReal_add_I_smul_ofReal α 0
 
 /-- The real part of `c • φ`, for a complex scalar `c` and a complex form `φ`, is
 `c.re • Re φ - c.im • Im φ`. -/
@@ -156,7 +153,7 @@ theorem complexifyₗ_mapCoeff_ofRealCLM (f : SmoothForm I M ℝ k →ₗ[ℝ] S
 @[simp]
 theorem complexifyₗ_id : complexifyₗ (LinearMap.id : SmoothForm I M ℝ k →ₗ[ℝ] _) =
     LinearMap.id :=
-  LinearMap.ext fun φ ↦ by simp [complexifyₗ_def, LinearMap.baseChange_id, -mapCoeff_mapCoeff]
+  LinearMap.ext fun φ ↦ by simp [complexifyₗ_def, LinearMap.baseChange_id]
 
 /-- Complexification respects composition. -/
 theorem complexifyₗ_comp (g : SmoothForm I M ℝ l →ₗ[ℝ] SmoothForm I M ℝ n)
