@@ -33,9 +33,9 @@ complex tangencies are totally real:
 
 * `SymplecticGeometry.isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt`: if `f` is
   strictly plurisubharmonic at `x`, a subspace of `T_x M` on which `ω_f` vanishes is totally real
-  for `J`. At `x`, `ω_f` is a symplectic form tamed by `J` (Tau Ceti's
-  `TauCeti.SymplecticForm.ofTames`), so this follows from Tau Ceti's
-  `TauCeti.SymplecticForm.IsIsotropic.disjoint_map_of_tames`.
+  for `J`. At `x`, `ω_f(v, J v) > 0` for `v ≠ 0`, so this is a case of
+  `TauCeti.isTotallyReal_of_forall_apply_eq_zero`, from
+  `SymplecticGeometry.LinearAlgebra.TotallyReal.Basic`.
 * `SymplecticGeometry.eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero`:
   if the tangent vectors `v` of a smooth map `ι` satisfy `df(J dι(v)) = 0` near `s₀`, then `ω_f`
   vanishes on the tangent images of `ι` near `s₀`. This is the case `α = λ_f` of
@@ -178,18 +178,9 @@ theorem isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt
       SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x v w = 0) :
     IsTotallyReal ((ofComplexManifold E M).toEndomorphism x).toLinearMap V := by
-  set σ := mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))
-  -- At `x`, `ω_f` is positive on `(v, J v)`, so it is a symplectic form tamed by `J`.
-  have hpos : ∀ v, v ≠ 0 → 0 < σ.bilinFormAt x v
-      ((ofComplexManifold E M).almostComplexStructureAt x v) := fun _ hv ↦
-    hf.pos_bilinFormAt hv
-  rw [isTotallyReal_iff, ← almostComplexStructureAt_toLinearMap]
-  refine SymplecticForm.IsIsotropic.disjoint_map_of_tames ?_
-    (SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt σ x) hpos)
-  rw [SymplecticForm.isIsotropic_iff]
-  intro v hv w hw
-  simpa using hV v hv w hw
+  rw [← almostComplexStructureAt_toLinearMap]
+  exact isTotallyReal_of_forall_apply_eq_zero (fun _ hv ↦ hf.pos_bilinFormAt hv)
+    fun v hv w hw ↦ by simpa using hV v hv w hw
 
 /-- **`ω_f` vanishes on the tangent images of a map tangent to `ker λ_f`.** Let `ι : S → M` be a
 smooth map whose tangent vectors at the points of a neighbourhood of `s₀` lie in the kernel of
