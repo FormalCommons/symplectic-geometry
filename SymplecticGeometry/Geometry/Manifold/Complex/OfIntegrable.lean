@@ -517,8 +517,8 @@ theorem isTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
   exact (mfderivValEquiv hJ (f x)).toLinearEquiv.isTotallyReal_map_iff
     (toEndomorphism_comp_mfderivValEquiv hJ (f x))
 
-/-- The lift to `N` of a map into `M` with values in `O` is the inverse of the identification
-`N ≃ O` after the codomain restriction of the map to `O`. -/
+/-- The lift to `N` of a map into `M` with values in `O` is the restriction of its codomain to
+`O`, followed by the inverse of the diffeomorphism `N ≃ O`. -/
 theorem lift_eq_diffeomorph_symm_comp (hK : K.IsIntegrable) {X : Type*} (g : X → M)
     (hg : ∀ x, g x ∈ O) : lift hK g hg = (diffeomorph hK).symm ∘ fun x ↦ (⟨g x, hg x⟩ : O) := by
   simp only [lift_def, coe_diffeomorph_symm, Function.comp_def, homeomorph_symm_apply]
