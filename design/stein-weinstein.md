@@ -18203,16 +18203,17 @@ from `J'` on `O` by issue 19f1.
    on a compact neighbourhood of `L '' A` turns this into
    `C^1`-closeness of `φ_ω = Ψ⁻¹ ∘ ψ` to `re` on `A`, for any `ε` chosen
    first.
-4. *The holomorphic extension (issues 19b, 19c).*
-   `ContMDiffOn.exists_complexification` and
-   `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv` give `Φ`,
-   holomorphic and a biholomorphism of an open set containing the real
-   points of `A' = B ∩ (closure P₄ \ P₂)` onto an open set of the
-   complex manifold, equal to `ψ` at real points. Several target charts
-   are allowed: 19b glues the local extensions by the identity theorem.
-   Read in `S`, `Φ₁ = Ψ⁻¹ ∘ Φ` satisfies `dΦ₁ ∘ (I • ·) = J₁ ∘ dΦ₁`.
-   That `ψ` is injective near `A`, which 19c asks, follows from its
-   `C^1`-closeness to `L` as in step 5.
+4. *The holomorphic extension (issue 19b).*
+   `ContMDiffOn.exists_complexification` gives `Φ`, holomorphic on an
+   open set containing the real points of `A' = B ∩ (closure P₄ \ P₂)`
+   and equal to `ψ` at real points. Several target charts are allowed:
+   19b glues the local extensions by the identity theorem. Read in `S`,
+   `Φ₁ = Ψ⁻¹ ∘ val ∘ Φ`, with `val` the map from the complex manifold of
+   `J` on `U₀` to `V` (issue 19f1), is smooth on an open `Ω₁` containing
+   those real points and satisfies `dΦ₁ ∘ (I • ·) = J₁ ∘ dΦ₁` there:
+   `ContMDiffOn.exists_complexification_partialDiffeomorph_symm_comp_val`,
+   in `Complex/TotallyReal/HolomorphicExtension.lean`. Step 6 asks
+   nothing more of `Φ₁`, so `Φ` need not be a biholomorphism.
 5. *A real disc that is analytic on the inner band.* With a smooth
    `χ : (Fin n → ℝ) → ℝ`, `0 ≤ χ ≤ 1`, equal to `1` on
    `closure P₄ \ P₂` and to `0` on `P₁` and off `P₅`, put
@@ -20525,7 +20526,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f3 | The blend of the first-order extension with a holomorphic map | `Complex/TotallyReal/FirstOrderExtension.lean` | — | 250 |
 | 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
 | 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
-| 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
+| 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
 | 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
 | 19g2 | The normal Hessian along a totally real subspace | `Analysis/InnerProductSpace/NormalHessian.lean`, `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
