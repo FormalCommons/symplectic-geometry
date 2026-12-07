@@ -93,7 +93,7 @@ The almost complex structure of the model, pulled back along `q`, extends to one
 compatible with the end form
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq_localPullback`), and
 the Stein structure on `W` descends to an open set of `M` around `p`
-(`IsSteinStructureOn.of_pullback` along the inclusion of `W`). Near `p` the end function is the
+(`IsSteinStructureOn.of_restrictOpen`). Near `p` the end function is the
 model `φ ∘ q`, so `p` is a nondegenerate critical point of it of Morse index `k`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff` and Tau Ceti's
 `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` for the inclusion of `W`).
@@ -164,7 +164,8 @@ critical point of `f` in `f ⁻¹' [a₁, f p)`. Nondegenerate critical points a
 (`TauCeti.IsManifoldNondegenerateCriticalPoint.eventually_notMem_criticalPoints`), so the second
 theorem applies on an open `U ∋ p` in `{f > 0}` where `p` is the only zero of `X`. Its end
 function `f₁` agrees with `f` off the compact set `K ⊆ U`, and in `U` only `p` is a zero of the
-end field, so `f₁` has no critical point in `f₁ ⁻¹' [a₁, f p)` either, and the level
+end field, so `f₁` has no critical point that `f` does not have
+(`IsGradientLike.criticalPoints_subset`), hence none in `f₁ ⁻¹' [a₁, f p)` either, and the level
 parametrization of the stable disc,
 `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`,
 gives the disc `ι` for the level `0` and a disc for the level `a₂`. The second makes the part
@@ -185,9 +186,9 @@ the point model and the local structure of the seventh theorem, with `N = G`, th
 are concatenated by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`
 with `S = (-ε, f p + ε)`. At the end the structure is the local one on the open set that the
 normal form gives around the disc and on the open set `N' ⊆ G` that it leaves fixed, so the Stein
-structure of the local structure descends to their union (`IsSteinStructureOn.of_pullback` along
-the inclusion). Neither homotopy creates a critical point: in `U` the only zero of the fields of
-the point model is `p`, and the normal form keeps the critical points.
+structure of the local structure descends to their union (`IsSteinStructureOn.of_restrictOpen`).
+Neither homotopy creates a critical point: in `U` the only zero of the fields of the point model
+is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the critical points.
 
 ## Main results
 
@@ -513,18 +514,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
   have hVo' : IsOpen (Subtype.val '' V : Set M) := W.isOpen.isOpenMap_subtypeVal V hVo
   set B' : TopologicalSpace.Opens M := ⟨B ∩ Subtype.val '' V, hBo.inter hVo'⟩
   have hpB' : p ∈ B' := ⟨hpB, ⟨p, hpW⟩, hpV, rfl⟩
-  have hι : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : W → M) :=
-    TauCeti.isLocalDiffeomorph_subtype_val
-  have hSB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) B' := by
-    refine IsSteinStructureOn.of_pullback hι (fun x hx ↦ ⟨⟨x, hBW hx.1⟩, rfl⟩) ?_
-    refine (hS.mono le_top).congr (fun x hx ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ ?_
-    · rw [localPullback_subtype_val]
-      exact hJB x hx.1
-    · rw [SmoothForm.coe_mpullback_subtype_val_apply]
-      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).1
-    · rw [VectorField.mpullback_subtypeVal_apply]
-      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.1
-    · exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.2
+  have hSB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) B' :=
+    hS.of_restrictOpen (fun x hx ↦ hBW hx.1) (fun x hx ↦ hJB x hx.1)
+      (fun x hx ↦ (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).1)
+      (fun x hx ↦ (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.1)
+      fun x hx ↦ (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.2
   have hnV : Subtype.val '' V ∈ nhds p := hVo'.mem_nhds ⟨⟨p, hpW⟩, hpV, rfl⟩
   have hf1 : ∀ᶠ x in nhds p, ft 1 x = f p + modelHandle k m 1 2 (L' (e x - e p)) := by
     filter_upwards [hnV] with x hx
@@ -1055,16 +1049,20 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
   have hp1' : 0 < ft 1 p := hp1 ▸ hp
   -- No critical point of `ft 1` in `ft 1 ⁻¹' [a₁, f p)`: off `K` it is `f`, and in `K ⊆ U` the
   -- only zero of `Xt 1` is `p`.
+  have hcrit (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f :=
+    (hH.isWeinsteinStructure t).isGradientLike.criticalPoints_subset hW.isGradientLike
+      (fun x hx ↦ (hfix t x hx).2.1) fun x hx hX ↦ by
+        obtain rfl := hzero t x (hKU hx) hX
+        exact hpf.mem_criticalPoints
   have hc1 : criticalPoints 𝓘(ℝ, E) (ft 1) ∩ ft 1 ⁻¹' Set.Ico a₁ (ft 1 p) = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.2 fun x ⟨hx, hx'⟩ ↦ ?_
-    have hX : Xt 1 x = 0 := hW₁.isGradientLike.eq_zero_iff.2 hx
-    by_cases hxK : x ∈ K
-    · obtain rfl := hzero 1 x (hKU hxK) hX
+    have hxf := hcrit 1 hx
+    -- A critical point of `f` in `K ⊆ U` is `p`, where `ft 1` takes the value `ft 1 p`.
+    have hxK : x ∉ K := fun hxK ↦ by
+      obtain rfl := h0 x (hKU hxK) (hW.isGradientLike.eq_zero_iff.2 hxf)
       exact lt_irrefl _ hx'.2
-    · obtain ⟨-, hXx, hfx⟩ := hfix 1 x hxK
-      rw [Set.mem_preimage, hfx, hp1] at hx'
-      exact Set.eq_empty_iff_forall_notMem.1 hc x
-        ⟨hW.isGradientLike.eq_zero_iff.1 (hXx.symm.trans hX), hx'⟩
+    rw [Set.mem_preimage, (hfix 1 x hxK).2.2, hp1] at hx'
+    exact Set.eq_empty_iff_forall_notMem.1 hc x ⟨hxf, hx'⟩
   -- Step 2: the discs of row 19h2, at the levels `0` and `a₂`.
   obtain ⟨ι, r, hι, hι0, hr, hιs, hιf, -, hιc⟩ :=
     hW₁.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall he hpe L' hX1
@@ -1230,13 +1228,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
     (fun c hc hcS t ↦ hreg' c (hreg c (hf0 ▸ hc) (fun h ↦ hcS (hIS h)) 1)
       (fun h ↦ hcS (hthS h)) t)
   -- No critical point of the point model is new.
-  have hcritK (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (ft s) ⊆ criticalPoints 𝓘(ℝ, E) f := by
-    intro x hx
-    have hX : Xt s x = 0 := (hH.isWeinsteinStructure s).isGradientLike.eq_zero_iff.2 hx
-    by_cases hxK : x ∈ K
-    · obtain rfl := hzero s x (hKU hxK) hX
-      exact hpf.mem_criticalPoints
-    · exact hW.isGradientLike.eq_zero_iff.1 ((hfix s x hxK).2.1.symm.trans hX)
+  have hcritK (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (ft s) ⊆ criticalPoints 𝓘(ℝ, E) f :=
+    (hH.isWeinsteinStructure s).isGradientLike.criticalPoints_subset hW.isGradientLike
+      (fun x hx ↦ (hfix s x hx).2.1) fun x hx hX ↦ by
+        obtain rfl := hzero s x (hKU hx) hX
+        exact hpf.mem_criticalPoints
   have hcrit (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (collaredConcat ft ft' t) ⊆
       criticalPoints 𝓘(ℝ, E) f :=
     collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f}) hcritK
@@ -1257,18 +1253,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
       obtain ⟨hω', hX'⟩ := hGω x (hN'G hx)
       rw [hω, hX, hf, hω', SmoothForm.coe_mpullback_subtype_val_apply, hX', hφG x (hN'G hx)]
       exact ⟨rfl, rfl, rfl⟩
-  have hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : V → M) :=
-    TauCeti.isLocalDiffeomorph_subtype_val
-  have hSU' : IsSteinStructureOn J' (ωt' 1) (Xt' 1) (ft' 1) U' := by
-    refine IsSteinStructureOn.of_pullback hq
-      (fun x hx ↦ ⟨⟨x, hx.elim (fun h ↦ hU''V h) (fun h ↦ hNV h)⟩, rfl⟩) ?_
-    refine (hSV.mono le_top).congr (fun x _ ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ ?_
-    · rw [localPullback_subtype_val]
-    · rw [SmoothForm.coe_mpullback_subtype_val_apply]
-      exact (hend' x hx).1
-    · rw [VectorField.mpullback_subtypeVal_apply]
-      exact (hend' x hx).2.1
-    · exact (hend' x hx).2.2
+  have hSU' : IsSteinStructureOn J' (ωt' 1) (Xt' 1) (ft' 1) U' :=
+    hSV.of_restrictOpen (fun x hx ↦ hx.elim (fun h ↦ hU''V h) (fun h ↦ hNV h))
+      (fun _ _ ↦ rfl) (fun x hx ↦ (hend' x hx).1) (fun x hx ↦ (hend' x hx).2.1)
+      fun x hx ↦ (hend' x hx).2.2
   refine ⟨collaredConcat σt ωt', collaredConcat Xt Xt', collaredConcat ft ft', hHH,
     by rw [collaredConcat_zero, hσ0], by rw [collaredConcat_zero, hX0],
     by rw [collaredConcat_zero, hf0], K ∪ C, hK.union hC, hCf, fun t x hx ↦ ?_, hcrit, himH,

@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 
 /-!
@@ -154,6 +155,9 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `q`, a pulled-back Stein structure on the preimage of `O` makes `(J, σ, X, f)` a Stein
   structure on `O`; integrability descends by
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.of_localPullback_restrictOpen`.
+* `SymplecticGeometry.IsSteinStructureOn.of_restrictOpen`: a Stein structure on all of an open
+  set `V`, seen as a manifold, gives one on an open `U ≤ V` of `M` for data that agree with it
+  over `U`.
 * `SymplecticGeometry.IsSteinStructureOn.contMDiffAt_tangent` and
   `SymplecticGeometry.IsSteinStructureOn.isGradientLikeAt`: the field of a Stein structure on `O`
   is smooth, and gradient-like for the function, at every point of `O`.
@@ -1133,6 +1137,28 @@ theorem IsSteinStructureOn.of_pullback {M' : Type*} [TopologicalSpace M'] [Chart
   · exact (H p).2.1
   · rw [val_map]
     exact (H p).2.2
+
+/-- **A Stein structure on an open set, read on a smaller one of `M`.** Let `V` be an open set of
+`M`, seen as a manifold, and let `(J', σ', X', f')` be a Stein structure on all of `V`. If at the
+points of an open set `U ≤ V` of `M` the restriction of `J` to `V` agrees with `J'`, and `σ`, `X`
+and `f` agree with `σ'`, `X'` and `f'`, then `(J, σ, X, f)` is a Stein structure on `U`. This is
+`IsSteinStructureOn.of_pullback` for the inclusion of `V`. -/
+theorem IsSteinStructureOn.of_restrictOpen {U V : Opens M} (hUV : U ≤ V)
+    {J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) V} {σ' : SmoothTwoForm 𝓘(ℝ, E) V}
+    {X' : (x : V) → TangentSpace 𝓘(ℝ, E) x} {f' : V → ℝ} (h : IsSteinStructureOn J' σ' X' f' ⊤)
+    (hJ : ∀ x : V, (x : M) ∈ U → (J.restrictOpen V).toEndomorphism x = J'.toEndomorphism x)
+    (hσ : ∀ x : V, (x : M) ∈ U → σ.val x = σ'.val x) (hX : ∀ x : V, (x : M) ∈ U → X x = X' x)
+    (hf : ∀ x : V, (x : M) ∈ U → f x = f' x) :
+    IsSteinStructureOn J σ X f U := by
+  refine IsSteinStructureOn.of_pullback TauCeti.isLocalDiffeomorph_subtype_val
+    (fun x hx ↦ ⟨⟨x, hUV hx⟩, rfl⟩) ?_
+  refine (h.mono le_top).congr (fun x hx ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ hf x hx
+  · rw [localPullback_subtype_val]
+    exact hJ x hx
+  · rw [SmoothForm.coe_mpullback_subtype_val_apply]
+    exact hσ x hx
+  · rw [VectorField.mpullback_subtypeVal_apply]
+    exact hX x hx
 
 /-- **The field of a Stein structure is smooth on its open set.** If `(J, σ, X, f)` is a Stein
 structure on `O`, then `X` is smooth at every point of `O`, as a map into the tangent bundle: near

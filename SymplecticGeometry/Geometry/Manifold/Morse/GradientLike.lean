@@ -66,7 +66,9 @@ All names below are in the namespace `SymplecticGeometry`.
   critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`), hence wherever `X` does
   not vanish (`IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero`). So two functions with a common
   gradient-like field have the same critical points, near a point
-  (`IsGradientLikeAt.mem_criticalPoints_iff`) and globally (`IsGradientLike.criticalPoints_eq`).
+  (`IsGradientLikeAt.mem_criticalPoints_iff`) and globally (`IsGradientLike.criticalPoints_eq`);
+  and a field that agrees with `X` off a set, and vanishes there only at critical points of `f`,
+  creates no critical point (`IsGradientLike.criticalPoints_subset`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -783,6 +785,18 @@ the field. -/
 theorem IsGradientLike.criticalPoints_eq {g : M → ℝ} (hf : IsGradientLike f X)
     (hg : IsGradientLike g X) : criticalPoints 𝓘(ℝ, E) f = criticalPoints 𝓘(ℝ, E) g :=
   Set.ext fun x ↦ (hf.isGradientLikeAt x).mem_criticalPoints_iff (hg.isGradientLikeAt x)
+
+/-- Let `Y` be gradient-like for `g` and `X` for `f`. If `Y = X` off a set `K`, and every zero of
+`Y` in `K` is a critical point of `f`, then every critical point of `g` is one of `f`. -/
+theorem IsGradientLike.criticalPoints_subset {g : M → ℝ} {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (hY : IsGradientLike g Y) (hX : IsGradientLike f X) {K : Set M} (hYX : ∀ x ∉ K, Y x = X x)
+    (hK : ∀ x ∈ K, Y x = 0 → x ∈ criticalPoints 𝓘(ℝ, E) f) :
+    criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f := by
+  intro x hx
+  have h0 := hY.eq_zero_iff.2 hx
+  by_cases hxK : x ∈ K
+  · exact hK x hxK h0
+  · exact hX.eq_zero_iff.1 ((hYX x hxK).symm.trans h0)
 
 /-- **The local criterion through a local diffeomorphism.** Let `X'` be gradient-like for `f'`
 near `y` in `M'`, and let `Φ : M' → M` be a smooth local diffeomorphism at `y` such that
