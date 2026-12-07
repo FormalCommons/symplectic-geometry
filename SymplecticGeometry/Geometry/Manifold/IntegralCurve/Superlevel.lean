@@ -8,10 +8,10 @@ module
 public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 import TauCeti.Geometry.Manifold.IntegralCurve.Flow
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
 import SymplecticGeometry.Topology.Order.OrderClosed
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # Forward integral curves in a compact superlevel set
@@ -31,10 +31,11 @@ If moreover `K` is compact, `dg(v) > 0` at the points of `U` where `v` does not 
 vanishes nowhere in `K` except possibly at `p`, then through every point of `K` there is an
 integral curve defined for all positive time which stays in `K` and converges to `p`
 (`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`). There `v`
-need only be `C¹` at the points of `U`: the proof runs on the open submanifold `U`, where the
-curve is the maximal integral curve, and carries it back to `M` by the inclusion, along Tau
-Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`. On `U`, the cluster points as `t → ∞` lie in
-`K`, and the maximal curves through them stay among the cluster points (Tau Ceti's
+need only be `C¹` at the points of `U`: the proof runs on the open submanifold `U`, with the
+restriction `VectorField.mpullback I I Subtype.val v` of `v`, where the curve is the maximal
+integral curve, and carries it back to `M` by
+`VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`. On `U`, the cluster points as
+`t → ∞` lie in `K`, and the maximal curves through them stay among the cluster points (Tau Ceti's
 `TauCeti.mapClusterPt_atTop_maximalIntegralCurve`). Since `g` increases along the curve, it
 takes at each cluster point the supremum of its values along the curve
 (`MapClusterPt.isLUB_image_Ici_of_monotoneOn`), hence one value at all of them, so it is constant
@@ -192,26 +193,29 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
     (hp : ∀ y ∈ K, v y = 0 → y = p) (hx : x ∈ K) :
     ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurveOn γ v (Ici 0) ∧ MapsTo γ (Ici 0) K ∧
       Tendsto γ atTop (𝓝 p) := by
-  -- Work on the open submanifold `U`, where `v` is `C¹` everywhere, and carry the curve back to
-  -- `M` by the inclusion, whose differential is the identity.
+  -- Work on the open submanifold `U`, where the restriction of `v` is `C¹` everywhere, and carry
+  -- the curve back to `M` by the inclusion.
   obtain ⟨V, rfl⟩ : ∃ V : Opens M, (V : Set M) = U := ⟨⟨U, hU⟩, rfl⟩
+  set w := VectorField.mpullback I I (Subtype.val : V → M) v
   have hKsub : K ⊆ V := hKU ▸ inter_subset_left
-  have hvV : CMDiff 1 (fun y : V ↦ (⟨y, v y⟩ : TangentBundle I V)) := fun y ↦ by
-    simpa using TauCeti.Manifold.contMDiffAt_restrictOpen_vectorField (hv y y.property)
+  have hvV : CMDiff 1 (fun y : V ↦ (⟨y, w y⟩ : TangentBundle I V)) :=
+    VectorField.contMDiff_mpullback_subtypeVal fun y hy ↦ (hv y hy).contMDiffWithinAt
+  have hw (y : V) : w y = v y := VectorField.mpullback_subtypeVal_apply v y
   have hKV : IsCompact (Subtype.val ⁻¹' K : Set V) :=
     Topology.IsInducing.subtypeVal.isCompact_preimage' hK (by simpa using hKsub)
   have hgV (y : V) : MDifferentiableAt I 𝓘(ℝ) (g ∘ Subtype.val) y :=
     TauCeti.Manifold.mdifferentiableAt_comp_subtype_val_iff.2 (hg y y.property)
-  have hdV (y : V) : mvfderiv I (g ∘ Subtype.val) y (v y) = mvfderiv I g y (v y) :=
-    DFunLike.congr_fun (TauCeti.Manifold.mvfderiv_comp_subtype_val g y) (v y)
+  have hdV (y : V) : mvfderiv I (g ∘ Subtype.val) y (w y) = mvfderiv I g y (v y) := by
+    rw [hw]; exact DFunLike.congr_fun (TauCeti.Manifold.mvfderiv_comp_subtype_val g y) (v y)
   obtain ⟨γ, hγ0, hγ, hmaps, q, hq, hlim⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     (M := V) (U := univ) (g := g ∘ Subtype.val) (c := c) (x := ⟨x, hKsub hx⟩) hvV isOpen_univ
-    hKV (by ext y; simp [hKU]) (fun y _ ↦ hgV y) (fun y _ hy ↦ (hdV y).symm ▸ hgv y y.property hy)
-    (fun y hy z hz ↦ Subtype.ext ((hp _ hy.1 hy.2).trans (hp _ hz.1 hz.2).symm)) hx
-  refine ⟨Subtype.val ∘ γ, by simp [hγ0], hγ.map_of_mfderiv_eq
-    (fun t _ ↦ (contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero)
-    (fun t _ ↦ TauCeti.Manifold.mfderiv_subtype_val_apply _ _), hmaps, ?_⟩
-  rw [← hp _ hq.1 hq.2]
+    hKV (by ext y; simp [hKU])
+    (fun y _ ↦ hgV y) (fun y _ hy ↦ (hdV y).symm ▸ hgv y y.property (hw y ▸ hy))
+    (fun y hy z hz ↦ Subtype.ext ((hp _ hy.1 ((hw y).symm.trans hy.2)).trans
+      (hp _ hz.1 ((hw z).symm.trans hz.2)).symm)) hx
+  refine ⟨Subtype.val ∘ γ, by simp [hγ0],
+    VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.1 hγ, hmaps, ?_⟩
+  rw [← hp _ hq.1 ((hw q).symm.trans hq.2)]
   exact (continuous_subtypeVal.tendsto _).comp hlim
 
 end SymplecticGeometry
