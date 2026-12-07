@@ -127,6 +127,15 @@ its only zero on the disc is `p`. For `z` in the ball, the points `x` of the bal
 integral curve of `X` from `ι z` inside `ι '' closedBall 0 ‖z‖`. By uniqueness of integral curves
 it is the orbit of `ι z` (`IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`).
 
+Backwards, the orbits leave the unit disc along the disc. Suppose that the part of the stable
+set on or above `c` is `ι '' closedBall 0 1`, and let `y` be a point of the stable set with
+`f p + (c - f p) * s ^ 2 < f y < c`, for some `1 < s ≤ r`. Its forward orbit reaches the level
+`c` at a time `t > 0`, at a point `ι u` of the unit disc. Between the times `-t` and `0` the
+orbit of `ι u` keeps `f ≥ f y`, and on the disc this cuts out a closed ball of radius less than
+`s`. So `SymplecticGeometry.mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv` keeps
+the orbit on the image of that ball up to time `-t`, where it is `y`
+(`IsWeinsteinStructure.stableSet_inter_preimage_Ioi_subset_image_ball`).
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -187,6 +196,9 @@ extended radially.
   `SymplecticGeometry.IsWeinsteinStructure.flow_apply_mem_image_ball`: for a disc in the stable
   set with these levels, the forward flow moves `ι z` into `ι '' closedBall 0 ‖z‖`, and keeps
   `ι '' ball 0 s` for every `s ≤ r`.
+* `SymplecticGeometry.IsWeinsteinStructure.stableSet_inter_preimage_Ioi_subset_image_ball`: when
+  the part of the stable set on or above `c` is `ι '' closedBall 0 1`, its part above the level
+  `f p + (c - f p) * s ^ 2`, for `s ∈ (1, r]`, lies in `ι '' ball 0 s`.
 
 ## References
 
@@ -1267,6 +1279,64 @@ theorem flow_apply_mem_image_ball
     ∀ z ∈ ball (0 : F) s, ∀ t, 0 ≤ t → hW.flow t (ι z) ∈ ι '' ball 0 s := fun _ hz _ ht ↦
   image_mono (closedBall_subset_ball (mem_ball_zero_iff.1 hz))
     (hW.flow_apply_mem_image_closedBall_norm hp hk hι hιd hιp hιf hcp (ball_subset_ball hs hz) ht)
+
+/-- **The stable set just below the level of the sphere lies on the level disc.** Under the
+hypotheses of `IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`, suppose moreover that
+the part of the stable set of `p` on which `f ≥ c` is the image of the closed unit ball. Then for
+every `s ∈ (1, r]`, the points of the stable set at which `f > f p + (c - f p) * s ^ 2` lie in
+`ι '' ball 0 s`. -/
+theorem stableSet_inter_preimage_Ioi_subset_image_ball
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hι : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι (ball 0 r))
+    (hιd : ∀ x ∈ ball (0 : F) r, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x))
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p)
+    (hιf : ∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) (hcp : c < f p)
+    (hS : hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1) {s : ℝ} (hs : s ∈ Ioc 1 r) :
+    hW.flow.stableSet p ∩ f ⁻¹' Ioi (f p + (c - f p) * s ^ 2) ⊆ ι '' ball 0 s := by
+  rintro y ⟨hyS, hys⟩
+  rw [mem_preimage, mem_Ioi] at hys
+  rcases le_or_gt c (f y) with hyc | hyc
+  · exact image_mono (closedBall_subset_ball hs.1) (hS ▸ ⟨hyS, hyc⟩)
+  -- The forward orbit of `y` meets the level `c`, at a point `ι u` of the closed unit disc.
+  have hfc : Continuous f := hW.isGeneralizedMorse.contMDiff.continuous
+  obtain ⟨T, hT0, hT⟩ : ∃ T, 0 ≤ T ∧ c < f (hW.flow T y) :=
+    ((((hfc.tendsto p).comp (Flow.mem_stableSet.1 hyS)).eventually (lt_mem_nhds hcp)).and
+      (Filter.eventually_ge_atTop 0)).exists.imp fun _ h ↦ ⟨h.2, h.1⟩
+  obtain ⟨t, ⟨ht0, -⟩, ht⟩ := intermediate_value_Icc hT0
+    (hfc.comp (hW.flow.continuous_eval_const y)).continuousOn
+    ⟨by simpa using hyc.le, hT.le⟩
+  obtain ⟨u, hu, hut⟩ : hW.flow t y ∈ ι '' closedBall 0 1 :=
+    hS ▸ ⟨(Flow.apply_mem_stableSet_iff _ t).2 hyS, by simp [← ht]⟩
+  have hyu : hW.flow (-t) (ι u) = y := by
+    rw [hut, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  -- On the disc, `f ∘ ι ≥ f y` cuts out the closed ball of radius `ρ < s`.
+  set ρ := √((f p - f y) / (f p - c))
+  have hρs : ρ < s := (Real.sqrt_lt' (zero_lt_one.trans hs.1)).2 <| by
+    rw [div_lt_iff₀ (sub_pos.2 hcp)]; linarith
+  have hρ (x : F) (hx : x ∈ ball (0 : F) r) (hxy : f y ≤ f (ι x)) : ‖x‖ ≤ ρ := by
+    rw [hιf x hx] at hxy
+    refine Real.le_sqrt_of_sq_le ?_
+    rw [le_div_iff₀ (sub_pos.2 hcp)]
+    linarith
+  have hKU : closedBall (0 : F) ρ ⊆ ball 0 r := closedBall_subset_ball (hρs.trans_le hs.2)
+  -- Backwards from `ι u`, up to time `-t`, the orbit keeps `f ≥ f y`, so it stays on the
+  -- image of the closed ball of radius `ρ`.
+  have hιU (x : F) (hx : x ∈ ball (0 : F) r) : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι x :=
+    hι.contMDiffAt (isOpen_ball.mem_nhds hx)
+  have hmaps := mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv isOpen_ball hιU
+    (fun x hx ↦ ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional (hιd x hx))
+    (fun x _ ↦ (hW.contMDiff_field (ι x)).of_le (by simp))
+    (fun x hx ↦ LinearMap.mem_range.2 (hW.mem_range_mfderiv_of_image_subset_stableSet hp hk
+      ((hιU x hx).mdifferentiableAt two_ne_zero) (hιd x hx) (isOpen_ball.mem_nhds hx) hιp))
+    (isCompact_closedBall _ _) hKU (neg_nonpos.2 ht0)
+    ((hW.isMIntegralCurve_flow (ι u)).isMIntegralCurveOn _)
+    (closedBall_subset_ball hs.1 |>.trans (ball_subset_ball hs.2) hu) (Flow.map_zero_apply _ _)
+    fun x hx τ hτ hxτ ↦ mem_closedBall_zero_iff.2 <| hρ x hx <| by
+      rw [hxτ, ← hyu]
+      exact hW.monotone_comp_flow (ι u) hτ.1
+  rw [← hyu]
+  exact image_mono (closedBall_subset_ball hρs) (hmaps ⟨le_rfl, neg_nonpos.2 ht0⟩)
 
 end ForwardInvariance
 
