@@ -387,6 +387,11 @@ theorem shape_snd (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
     (shape p).2 = ∑ j, (p.1 j).im ^ 2 + ‖p.2‖ ^ 2 := by
   rw [shape_def]
 
+/-- The shape coordinates vanish at the origin: `shape 0 = (0, 0)`. -/
+@[simp]
+theorem shape_zero : shape (0 : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) = 0 := by
+  ext <;> simp
+
 theorem shape_fst_nonneg (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     0 ≤ (shape p).1 := by
   rw [shape_fst]

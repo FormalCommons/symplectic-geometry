@@ -139,7 +139,8 @@ theorem modelHandle_def (a b : ℝ) (p : EuclideanSpace ℂ (Fin k) × Euclidean
 /-- The model handle function vanishes at the origin. -/
 @[simp]
 theorem modelHandle_apply_zero (a b : ℝ) : modelHandle k m a b 0 = 0 := by
-  simp [modelHandle_def]
+  rw [modelHandle_def, shape_zero]
+  simp
 
 /-- For `k = 0` the model handle function is `p ↦ b ‖p‖²`, for every `a`: the coordinate
 `s = |x|²` vanishes on `ℂ⁰ × ℂᵐ`. -/
@@ -591,8 +592,9 @@ theorem criticalPoints_modelLevel :
   simp only [mem_criticalPoints_iff_fderiv_eq_zero, modelLevel_eq, fderiv_const_add]
 
 /-- The model level takes the value `1` at the origin. -/
+@[simp]
 theorem modelLevel_zero : modelLevel k m 0 = 1 := by
-  simp [modelLevel_def, shape_fst, shape_snd]
+  simp [modelLevel_eq]
 
 /-- The model level `1 - s + 2 t` is positive where `s < 1`. -/
 theorem modelLevel_pos {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
