@@ -490,14 +490,7 @@ be a smooth almost complex structure compatible with `σ'` on all of `M` for whi
 * `p ∈ B₁ ⊆ B`, `J` equals `J₁` on `B₁`, and `(J, σ', X', f')` is a Stein structure on `B₁`;
 * for every nondegenerate critical point `q` of `f'` and every `ι : F → M` differentiable on an
   open set `s` with `ι '' s` in the stable set of `q` for `X'`, the images of the differentials
-  of `ι` at the points of `s` are totally real for `J`.
-
-`J` is the structure of `IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal` for
-`(σ', X', f')`, with background `J₁`, the closed set `{f ≤ c}` and the open set
-`(O \ K) ∩ {f < c'}`, on which `(σ', X', f')` is still Stein for `J₀`, for levels
-`0 < c < c' < f p` with `{f ≤ c} ⊆ O \ K`; such a `c` exists since `f` is proper
-(`exists_mem_Ioo_preimage_Iic_subset`). Then `O₁ = {f < c}`, `B₁ = B ∩ {f > c'}` and
-`δ = c / 2`. -/
+  of `ι` at the points of `s` are totally real for `J`. -/
 theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_nhds [T2Space M]
     {σ σ' : SmoothTwoForm 𝓘(ℝ, E) M} {X X' : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f f' : M → ℝ}
     (hW : IsWeinsteinStructure σ X f) (hW' : IsWeinsteinStructure σ' X' f')
@@ -538,14 +531,16 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
     hW'.exists_compatible_eqOn_isTotallyReal hS' hJ₁ (isClosed_Iic.preimage hf) fun _ ↦ hcO'
   have hJB {x : M} (hx : c' < f x) : J.toEndomorphism x = J₁.toEndomorphism x :=
     hJO x fun hx' ↦ (hx.trans hx'.2).false
-  refine ⟨c / 2, half_pos hc0, J, hJ, ⟨⟨f ⁻¹' Set.Iio c, isOpen_Iio.preimage hf⟩,
-    fun x (hx : f x ≤ c / 2) ↦ show f x < c by linarith, fun x hx ↦ (hcD hx.le).1,
-    Set.disjoint_left.2 fun x hx ↦ (hcD (Set.mem_Iio.1 hx).le).2,
-    fun x hx ↦ hJA x (Set.mem_Iio.1 hx).le, ?_⟩,
+  have hmem {x : M} (hx : x ∈ hf.sublevelOpens c) : f x ≤ c :=
+    ((Continuous.mem_sublevelOpens _).1 hx).le
+  refine ⟨c / 2, half_pos hc0, J, hJ, ⟨hf.sublevelOpens c,
+    fun x (hx : f x ≤ c / 2) ↦ (Continuous.mem_sublevelOpens _).2 (by linarith),
+    fun x hx ↦ (hcD (hmem hx)).1, Set.disjoint_left.2 fun x hx ↦ (hcD (hmem hx)).2,
+    fun x hx ↦ hJA x (hmem hx), ?_⟩,
     ⟨B ⊓ ⟨f ⁻¹' Set.Ioi c', isOpen_Ioi.preimage hf⟩, ⟨hpB, hc'p⟩,
       inf_le_left, fun x hx ↦ hJB hx.2, ?_⟩, htr⟩
-  · exact (hS'.mono fun x hx ↦ hcO' (Set.mem_Iio.1 hx).le).congr
-      (fun x hx ↦ hJA x (Set.mem_Iio.1 hx).le) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+  · exact (hS'.mono fun x hx ↦ hcO' (hmem hx)).congr
+      (fun x hx ↦ hJA x (hmem hx)) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
   · exact (hS₁.mono inf_le_left).congr (fun x hx ↦ hJB hx.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       fun _ _ ↦ rfl
 
