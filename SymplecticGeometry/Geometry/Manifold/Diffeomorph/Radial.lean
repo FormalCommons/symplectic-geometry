@@ -9,11 +9,13 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
 # Radial rescalings `x ↦ τ x • x` as diffeomorphisms
@@ -56,9 +58,14 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
 * `SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`: for `E` a
   finite-dimensional real inner product space and `r < R` with `0 < R`, a radial smooth embedding
   of `E` onto `ball 0 R` that is the identity on `ball 0 r`.
+* `SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_smul`: for `0 < a < R`, a
+  smooth embedding of `E` onto `ball 0 R` that is `x ↦ a • x` on `closedBall 0 1`: the map of
+  `exists_isSmoothEmbedding_range_eq_ball_eqOn_id` for a radius between `a` and `R`, precomposed
+  with the scaling by `a`.
 
-The last map is `x ↦ k (‖x‖ ^ 2) • x`, where `k` is `1` up to `r ^ 2` and is then joined by
-Mathlib's `Real.smoothTransition` to `q ↦ R / √(q + c)`, which turns `x` into
+The map of `exists_isSmoothEmbedding_range_eq_ball_eqOn_id` is `x ↦ k (‖x‖ ^ 2) • x`, where `k`
+is `1` up to `r ^ 2` and is then joined by Mathlib's `Real.smoothTransition` to
+`q ↦ R / √(q + c)`, which turns `x` into
 `R • x / √(‖x‖ ^ 2 + c)`, a map onto `ball 0 R` like Mathlib's `OpenPartialHomeomorph.univBall`.
 The constant `c` is chosen so that `R / √(q + c) ≥ 1` on the transition, which makes the
 derivative of `s ↦ s * k (s ^ 2)` positive. Injectivity and the local diffeomorphism property
@@ -544,6 +551,25 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E]
     · simp
     simp only [τ]
     rw [mul_div_cancel_left₀ _ (norm_ne_zero_iff.2 hx)]
+
+/-- **A smooth embedding of `E` onto a ball that scales the unit ball.** For `E` a
+finite-dimensional real inner product space and `0 < a < R`, there is a smooth embedding
+`ρ : E → E` with range `ball 0 R` such that `ρ x = a • x` for `‖x‖ ≤ 1`. -/
+theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_smul [FiniteDimensional ℝ E] {a R : ℝ}
+    (ha : 0 < a) (haR : a < R) :
+    ∃ ρ : E → E, Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ρ ∧ range ρ = ball 0 R ∧
+      EqOn ρ (a • ·) (closedBall 0 1) := by
+  obtain ⟨σ, hσ, hσR, hσa, -⟩ := exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := E)
+    (r := (a + R) / 2) (by linarith) (by linarith)
+  set c : E ≃L[ℝ] E := ContinuousLinearEquiv.smulLeft (Units.mk0 a ha.ne')
+  have hc (x : E) : c x = a • x := by
+    simp [c, ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def]
+  refine ⟨σ ∘ c, TauCeti.isSmoothEmbedding_comp_continuousLinearEquiv c hσ,
+    by rw [c.surjective.range_comp, hσR], fun x hx ↦ ?_⟩
+  have hax : a • x ∈ closedBall (0 : E) a :=
+    smul_unitClosedBall_of_nonneg (E := E) ha.le ▸ smul_mem_smul_set hx
+  rw [Function.comp_apply, hc]
+  exact hσa (closedBall_subset_ball (by linarith) hax)
 
 end Ball
 

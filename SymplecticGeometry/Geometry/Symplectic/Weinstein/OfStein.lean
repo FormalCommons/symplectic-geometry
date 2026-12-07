@@ -122,8 +122,11 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
   `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`),
   `SymplecticGeometry.IsSteinStructureOn.eq_of_eqOn` (for a fixed `J`, the function on `O`
-  determines the form and the field on `O`) and `SymplecticGeometry.IsSteinStructureOn.mono`
-  (it restricts to smaller open sets).
+  determines the form and the field on `O`), `SymplecticGeometry.IsSteinStructureOn.mono`
+  (it restricts to smaller open sets) and
+  `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`
+  (on a larger open set where `J` is integrable and `f` smooth, the pointwise conditions hold
+  at the points of the complex manifold of `J` that lie over `O`).
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`: the three pointwise
   conditions of a Stein structure hold at the image of a point under the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
@@ -893,6 +896,37 @@ theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens 
     ⟨hpsh _, congrFun (congrArg Subtype.val hpull) _,
       (hfield _).trans (by rw [IntegrableModel.val_map, id_eq])⟩
   exact ⟨hK', hc', fun p ↦ (H p).1, Subtype.ext (funext fun p ↦ (H p).2.1), fun p ↦ (H p).2.2⟩
+
+/-- **The data of a Stein structure, read on a larger integrable open set.** Let `(J, σ, X, f)` be
+a Stein structure on `O`, and let `J` be integrable on an open set `O' ⊇ O` on which `f` is
+smooth, with complex manifold `N'` and map `e' : N' → M`. Then at every point `q` of `N'` with
+`e' q ∈ O`, the function `φ = f ∘ e'` is strictly plurisubharmonic, `e'^* σ` agrees with
+`ω_φ = d(-dφ ∘ i)`, and `de'` carries the Liouville field of `φ` at `q` to `X (e' q)`. -/
+theorem IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le
+    {O O' : Opens M} (h : IsSteinStructureOn J σ X f O) (hO : O ≤ O')
+    (hK : (J.restrictOpen O').IsIntegrable)
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O') {q : (J.restrictOpen O').IntegrableModel hK}
+    (hq : IntegrableModel.val hK q ∈ O) :
+    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hK hf) q ∧
+      (SmoothForm.mpullback (IntegrableModel.val hK) (IntegrableModel.contMDiff_val hK) σ).val q =
+        (mextDerivₗ 𝓘(ℝ, E) 1
+          (covectorComplexStructure
+            (ofComplexManifold E ((J.restrictOpen O').IntegrableModel hK))
+            (mextDerivₗ 𝓘(ℝ, E) 0
+              (SmoothForm.ofFunction (IntegrableModel.compVal hK hf))))).val q ∧
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hK) q
+          (dCLiouvilleField (IntegrableModel.compVal hK hf) q) =
+        X (IntegrableModel.val hK q) := by
+  obtain ⟨hK₀, hc, hpsh, hpull, hfield⟩ := h
+  have hid : Set.MapsTo id (O : Set M) O' := fun _ hx ↦ hO hx
+  obtain ⟨q', rfl⟩ := IntegrableModel.exists_map_eq hK₀ hK hid (p := q) (by simpa using hq)
+  have H := (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK₀ hK hid
+    ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
+    (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid) hf hc
+    (Function.comp_id f) (IntegrableModel.contMDiff_val hK₀) (Function.id_comp _) σ q'
+    (X (IntegrableModel.val hK₀ q'))).2
+    ⟨hpsh q', congrFun (congrArg Subtype.val hpull) q', hfield q'⟩
+  exact ⟨H.1, H.2.1, H.2.2.trans (by rw [IntegrableModel.val_map, id_eq])⟩
 
 /-- **The form of a Stein structure is compatible with its almost complex structure.** If
 `(J, σ, X, f)` is a Stein structure on `O` and `σ` is nondegenerate, then at every point of `O`

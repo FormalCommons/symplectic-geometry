@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 
 /-!
 # Stein structures on the empty set, on unions of open sets, and their rescaling
@@ -22,10 +20,9 @@ condition. This file proves that it holds on the empty open set and passes to un
   of the empty family.
 
 Integrability on the union is `isIntegrable_restrictOpen_iSup`, and smoothness of the function is
-local. A point `p` of the complex manifold `N` of `J` on the union lies over some `O i`, so it is
-the image of a point of the complex manifold `N i` of `J` on `O i` under the holomorphic map
-`N i → N` that the identity induces, and the conditions at `p` follow from those on `N i` by
-`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`.
+local. Every point of the complex manifold of `J` on the union lies over some `O i`, and the
+conditions there follow from those on `O i` by
+`SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`.
 
 It also proves that a Stein structure can be rescaled by a convex reparametrization of its
 function:
@@ -70,29 +67,12 @@ theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
   have hc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f (⨆ i, O i : Opens M) := fun x hx ↦ by
     obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hx
     exact ((h i).contMDiffOn.contMDiffAt ((O i).isOpen.mem_nhds hi)).contMDiffWithinAt
-  -- Each point `p` is `ι q` for the map `ι` from the complex manifold of `J` on some `O i`.
-  have hpt (p : (J.restrictOpen (⨆ i, O i)).IntegrableModel hK) : ∃ (i : ι)
-      (hO : Set.MapsTo id (O i : Set M) (⨆ i, O i : Opens M)) (q : _),
-      IntegrableModel.map (h i).isIntegrable hK hO q = p := by
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (IntegrableModel.val_mem hK p)
-    have hO : Set.MapsTo id (O i : Set M) (⨆ i, O i : Opens M) :=
-      fun _ hx ↦ Opens.mem_iSup.2 ⟨i, hx⟩
-    exact ⟨i, hO, IntegrableModel.exists_map_eq (h i).isIntegrable hK hO ⟨_, hi, rfl⟩⟩
-  -- The conditions at `p = ι q` follow from those at `q` on the complex manifold of `J` on `O i`.
-  have H (i : ι) (hO : Set.MapsTo id (O i : Set M) (⨆ i, O i : Opens M)) (q) :=
-    (isManifoldStrictlyPlurisubharmonicAt_map_and_iff (h i).isIntegrable hK hO
-      ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
-      (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hO) hc
-      (h i).contMDiffOn (Function.comp_id f) (IntegrableModel.contMDiff_val _)
-      (Function.id_comp _) σ q
-      (X (IntegrableModel.val hK (IntegrableModel.map (h i).isIntegrable hK hO q)))).2
-    ⟨(h i).isStrictlyPlurisubharmonic q, congrFun (congrArg Subtype.val (h i).mpullback_eq) q,
-      ((h i).mfderiv_dCLiouvilleField q).trans (by rw [IntegrableModel.val_map, id_eq])⟩
-  refine ⟨hK, hc, fun p ↦ ?_, Subtype.ext (funext fun p ↦ ?_), fun p ↦ ?_⟩ <;>
-    obtain ⟨i, hO, q, rfl⟩ := hpt p
-  · exact (H i hO q).1
-  · exact (H i hO q).2.1
-  · exact (H i hO q).2.2
+  -- Each point `p` lies over some `O i`, where the conditions hold.
+  have H (p : (J.restrictOpen (⨆ i, O i)).IntegrableModel hK) :=
+    have hp := Opens.mem_iSup.1 (IntegrableModel.val_mem hK p)
+    (h hp.choose).isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le (le_iSup O _) hK hc
+      hp.choose_spec
+  exact ⟨hK, hc, fun p ↦ (H p).1, Subtype.ext (funext fun p ↦ (H p).2.1), fun p ↦ (H p).2.2⟩
 
 /-- **Stein structures on the empty set.** Any almost complex structure, form, vector field and
 function form a Stein structure on the empty open set `⊥`. -/

@@ -25,6 +25,11 @@ import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Order.Sublevel
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.DiscGerm
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.DiscNeighborhood
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -101,6 +106,29 @@ point `p` with `f p > 0`, then properness of `f` gives levels `0 < c < c' < f p`
 for `A = {f ≤ c}` and the part of that set below `c'`, gives a structure for which the end
 structure is Stein both on `{f < c}` and on the part of the neighbourhood of `p` above `c'`.
 
+The fifth theorem builds, along a disc `ι` in the stable set of a nondegenerate critical point
+`p`, an integrable structure and a function strictly plurisubharmonic for it, from a structure
+`J` tamed by `ω` for which `(J, ω, X, f)` is Stein on an open set `O`. Let `L ⊆ O` be
+compact, with `p ∈ L` and the unit sphere of the disc inside `interior L`, and `W` a compact
+set between `L` and `O`. The integrability theorem
+`TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames` changes `J` off
+`W` to a structure `J'` integrable on an open set `O'` around `W` and the unit disc. A thin
+closed annulus of the disc outside the unit ball goes into `interior W`
+(`Metric.exists_closedBall_diff_ball_subset_of_sphere_subset`), so for some `r₁ > 1` the disc of
+radius `r₁` lies in `O'`, and `ω` tames `J'` near it. The map `κ = ι ∘ ρ`, with `ρ` an
+embedding of the whole space onto a ball that is `x ↦ r₁ • x` on the closed unit ball
+(`exists_isSmoothEmbedding_range_eq_ball_eqOn_smul`), is a smooth embedding with range in `O'`
+and in the stable set. Along it `X` is the image of a field `Y` gradient-like for `f ∘ κ`
+(`IsWeinsteinStructure.exists_contDiff_mfderiv_apply_eq_of_range_subset_stableSet`), and the
+Stein germ along a disc,
+`IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq`,
+applies with `φ₀ = f` on `interior W`, where `J' = J`: there `(J', ω, X, f)` is still Stein,
+and its data are read on the complex manifold of `J'` on `O'` by
+`IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`; `df` vanishes on `J`
+of the disc by
+`IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet`, and
+the only zero of `Y` is the point over `p`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -121,16 +149,21 @@ structure is Stein both on `{f < c}` and on the part of the neighbourhood of `p`
   `f > 0`, and that is Stein near a point `p` with `f p > 0`, a compatible structure for which it
   is Stein on an open set around `{f ≤ δ}`, `δ > 0`, and near `p`, and totally real along
   stable discs.
+* `IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmonicAt_disc`:
+  along a disc in the stable set of a nondegenerate critical point, an almost complex structure
+  equal to a given Stein one near a compact set `L`, integrable on an open set around `L` and
+  the disc, and a function equal to `f` near `L` and on the disc of a radius `r₁ > 1`,
+  strictly plurisubharmonic near it, whose Liouville field is `X` there.
 
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  proof of Proposition 12.12
+  proof of Proposition 12.12, Lemma 8.7 and the proof of Theorem 13.6
 -/
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 open Module TauCeti TauCeti.SmoothAlmostComplexStructure
 
@@ -543,6 +576,148 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
       (fun x hx ↦ hJA x (hmem hx)) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
   · exact (hS₁.mono inf_le_left).congr (fun x hx ↦ hJB hx.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       fun _ _ ↦ rfl
+
+open Metric IntegrableModel in
+/-- **An integrable structure and a Stein germ along a stable disc.** Let `(σ, X, f)` be a
+Weinstein structure on a Hausdorff manifold `M`, `J` a smooth almost complex structure tamed by
+`σ` such that `(J, σ, X, f)` is a Stein structure on an open set `O`, `p` a nondegenerate
+critical point of `f`, and `ι : F → M` a smooth embedding, `finrank ℝ F` the Morse index of `f` at
+`p`, with `ι '' ball 0 r` in the stable set of `p` for some `r > 1`. Let `L ⊆ O` be compact, with
+`p ∈ L` and `ι '' sphere 0 1 ⊆ interior L`. Then there are a smooth almost complex structure `J'`,
+an open set `O'` on which `J'` is integrable, with complex manifold `N` and map `e : N → M`, and a
+radius `r₁ ∈ (1, r)` such that
+
+* `J'` equals `J` on an open set `U` with `L ⊆ U ⊆ O'`;
+* `σ` tames `J'` on an open set around `ι '' closedBall 0 r₁`;
+* there are a function `φ` smooth on `O'` and an open set `V` with `ι '' closedBall 0 r₁ ⊆ V ⊆ O'`
+  such that `φ ∘ e` is strictly plurisubharmonic at the points over `V`, `φ = f` near `L`, and at
+  every point `ι x` with `‖x‖ ≤ r₁`, `φ (ι x) = f (ι x)` and `de` maps the Liouville field of
+  `φ ∘ e` at each point over `ι x` to `X (ι x)`. -/
+theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmonicAt_disc
+    [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    {f : M → ℝ} (hW : IsWeinsteinStructure σ X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : σ.Tames J) {O : TopologicalSpace.Opens M} (hS : IsSteinStructureOn J σ X f O)
+    {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {r : ℝ} (hr : 1 < r)
+    (hιs : ι '' ball 0 r ⊆ hW.flow.stableSet p) {L : Set M} (hL : IsCompact L)
+    (hLO : L ⊆ O) (hpL : p ∈ L) (hιL : ι '' sphere 0 1 ⊆ interior L) :
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O' : TopologicalSpace.Opens M)
+      (hJ' : (J'.restrictOpen O').IsIntegrable),
+      (∃ U : Set M, IsOpen U ∧ L ⊆ U ∧ U ⊆ O' ∧
+        ∀ x ∈ U, J'.toEndomorphism x = J.toEndomorphism x) ∧
+      ∃ r₁, 1 < r₁ ∧ r₁ < r ∧
+      (∃ T : Set M, IsOpen T ∧ ι '' closedBall 0 r₁ ⊆ T ∧
+        ∀ y ∈ T, ∀ v : TangentSpace 𝓘(ℝ, E) y, v ≠ 0 → 0 < σ.eval₂ y v (J' y v)) ∧
+      ∃ (φ : M → ℝ) (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ O') (V : Set M), IsOpen V ∧
+        ι '' closedBall 0 r₁ ⊆ V ∧ V ⊆ O' ∧
+        (∀ q, val hJ' q ∈ V → IsManifoldStrictlyPlurisubharmonicAt E (compVal hJ' hφ) q) ∧
+        φ =ᶠ[𝓝ˢ L] f ∧
+        ∀ x ∈ closedBall (0 : F) r₁, φ (ι x) = f (ι x) ∧ ∀ q, val hJ' q = ι x →
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ') q (dCLiouvilleField (compVal hJ' hφ) q) =
+            X (ι x) := by
+  have hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := hW.isGeneralizedMorse.contMDiff
+  have htame (x : M) (v : TangentSpace 𝓘(ℝ, E) x) (hv : v ≠ 0) : 0 < σ.eval₂ x v (J x v) :=
+    SmoothTwoForm.tames_iff.1 hJ x v hv
+  have hιd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι x :=
+    hι.contMDiff.mdifferentiableAt (by simp)
+  -- A compact `W` with `L ⊆ interior W` and `W ⊆ O`.
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  obtain ⟨W, hWc, hLW, hWO⟩ := exists_compact_between hL O.isOpen hLO
+  -- Row 19f7: `J'`, integrable near `W ∪ ι '' closedBall 0 1`, equal to `J` on `W`.
+  obtain ⟨J', Z, O', T, -, hZW, hJZ, hWO', hO', -, hDT, hT⟩ :=
+    exists_isIntegrable_nhds_disc_of_tames J hS.isIntegrable hWc.isClosed hWO hr
+      hι.contMDiff.contMDiffOn hι.isEmbedding.injective.injOn
+      (fun x _ ↦ hι.isImmersion.mfderiv_injective (by simp) x)
+      (fun x hx ↦ hW.isTotallyReal_range_mfderiv_of_image_subset_stableSet hp (hιd x)
+        (isOpen_ball.mem_nhds hx) hιs (htame _))
+      σ fun x _ ↦ htame _
+  have hJW {x : M} (hx : x ∈ W) : J'.toEndomorphism x = J.toEndomorphism x :=
+    hJZ x fun hxZ ↦ Set.disjoint_left.1 hZW hxZ hx
+  have hT' : ∀ y ∈ (T : Set M) ∪ interior W, ∀ v : TangentSpace 𝓘(ℝ, E) y, v ≠ 0 →
+      0 < σ.eval₂ y v (J' y v) := by
+    rintro y (hy | hy) v hv
+    · exact hT y hy v hv
+    -- `J' y v` is notation for `J'.toEndomorphism y v`.
+    · exact (congrArg (fun A ↦ 0 < σ.eval₂ y v (A v)) (hJW (interior_subset hy))).mpr
+        (htame y v hv)
+  -- A radius `R ∈ (1, r)` with `ι` sending the annulus `1 ≤ ‖x‖ ≤ R` into `interior W`.
+  obtain ⟨R, hR1, hRr, hRW⟩ := exists_closedBall_diff_ball_subset_of_sphere_subset one_pos hr
+    (isOpen_interior.preimage hι.contMDiff.continuous)
+    (Set.image_subset_iff.1 (hιL.trans (interior_subset.trans hLW)))
+  have hsplit {s : Set M} (h1 : ι '' closedBall 0 1 ⊆ s) (h2 : interior W ⊆ s) {y : F}
+      (hy : ‖y‖ ≤ R) : ι y ∈ s := by
+    rcases le_or_gt ‖y‖ 1 with hy1 | hy1
+    · exact h1 ⟨y, mem_closedBall_zero_iff.2 hy1, rfl⟩
+    · exact h2 (hRW ⟨mem_closedBall_zero_iff.2 hy, by simpa using hy1.le⟩)
+  -- The radius `r₁ ∈ (1, R)`, and the embedding `κ = ι ∘ ρ` of `F` onto `ι '' ball 0 R`,
+  -- with `ρ = (r₁ • ·)` on `closedBall 0 1`.
+  set r₁ := (1 + R) / 2 with hr₁_def
+  have hr₁ : 1 < r₁ := by linarith
+  have hr₁R : r₁ < R := by linarith
+  obtain ⟨ρ, hρ, hρR, hρ1⟩ :=
+    exists_isSmoothEmbedding_range_eq_ball_eqOn_smul (E := F) (by linarith) hr₁R
+  set κ : F → M := ι ∘ ρ
+  have hκ : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ κ := hι.comp_of_boundaryless hρ (by simp)
+  have hκR (x : F) : ‖ρ x‖ < R := mem_ball_zero_iff.1 (hρR ▸ Set.mem_range_self x)
+  have hκs : Set.range κ ⊆ hW.flow.stableSet p := by
+    rintro _ ⟨x, rfl⟩
+    exact hιs ⟨_, mem_ball_zero_iff.2 ((hκR x).trans hRr), rfl⟩
+  have hκO' : Set.range κ ⊆ O' := by
+    rintro _ ⟨x, rfl⟩
+    exact hsplit (fun _ hy ↦ hWO' (Or.inr hy)) (fun _ hy ↦ hWO' (Or.inl (interior_subset hy)))
+      (hκR x).le
+  have hdisc' : κ '' closedBall 0 1 = ι '' closedBall 0 r₁ := by
+    rw [Set.image_comp, hρ1.image_eq, Set.image_smul,
+      smul_unitClosedBall_of_nonneg (by linarith)]
+  have hdisc : ι '' closedBall 0 r₁ ⊆ (T : Set M) ∪ interior W := by
+    rintro _ ⟨y, hy, rfl⟩
+    exact hsplit (hDT.trans Set.subset_union_left) Set.subset_union_right
+      ((mem_closedBall_zero_iff.1 hy).trans hr₁R.le)
+  -- The field `Y` of `κ`, and the Stein structure of `J'` on `interior W`.
+  obtain ⟨Y, hY, hYX, hYf⟩ :=
+    hW.exists_contDiff_mfderiv_apply_eq_of_range_subset_stableSet hp hk hκ.isImmersion hκs
+  set O₀ : TopologicalSpace.Opens M := ⟨interior W, isOpen_interior⟩
+  have hS₀ : IsSteinStructureOn J' σ X f O₀ :=
+    (hS.mono (O' := O₀) fun _ hx ↦ hWO (interior_subset hx)).congr
+      (fun _ hx ↦ hJW (interior_subset hx)) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+  have hO₀O' : O₀ ≤ O' := fun _ hx ↦ hWO' (Or.inl (interior_subset hx))
+  have hfO' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O' := hfs.contMDiffOn
+  -- Row 19g for `J'` on `O'`, with `φ₀ = f` on `interior W`.
+  obtain ⟨φ, hφ, V, hV, hDV, hVO', hpsh, hφL, hφD⟩ :=
+    hκ.exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq hO' hκO'
+      (fun x hx ↦ hW.isTotallyReal_range_mfderiv_of_range_subset_stableSet hp
+        (hκ.contMDiff.mdifferentiableAt (by simp)) hκs
+        (hT' _ (hdisc (hdisc' ▸ Set.mem_image_of_mem κ hx))))
+      hfO' hY (fun x _ ↦ hYf x) hfO' isOpen_interior hO₀O'
+      (fun q hq ↦ (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le hO₀O' hO'
+        hfO' hq).1)
+      (fun x hx ↦ ⟨rfl, fun q hq ↦
+        (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le hO₀O' hO' hfO'
+          (q := q) (by rw [hq]; exact hx)).2.2.trans (by rw [hq, hYX])⟩)
+      (fun x hx u ↦ by
+        rw [hJW (interior_subset hx)]
+        exact hW.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet hS hp
+          (hκ.contMDiff.mdifferentiableAt (by simp)) hκs (hWO (interior_subset hx)) u)
+      (fun x _ hY0 ↦ by
+        have hX0 : X (κ x) = 0 := by rw [← hYX x, hY0]; exact ContinuousLinearMap.map_zero _
+        have hcrit := hW.isGradientLike.eq_zero_iff.1 hX0
+        by_cases hxp : κ x = p
+        · exact hxp ▸ hLW hpL
+        · exact absurd hcrit
+            (hW.notMem_criticalPoints_of_mem_stableSet (hκs ⟨x, rfl⟩) hxp))
+      hL hLW
+  refine ⟨J', O', hO', ⟨interior W, isOpen_interior, hLW, hO₀O',
+    fun _ hx ↦ hJW (interior_subset hx)⟩, r₁, hr₁, hr₁R.trans hRr,
+    ⟨(T : Set M) ∪ interior W, T.isOpen.union isOpen_interior, hdisc, hT'⟩, φ, hφ, V, hV,
+    hdisc' ▸ hDV, hVO', hpsh, hφL, fun y hy ↦ ?_⟩
+  obtain ⟨x, hx, hxy⟩ := hdisc' ▸ Set.mem_image_of_mem ι hy
+  obtain ⟨hφf, hφX⟩ := hφD x hx
+  refine ⟨hxy ▸ hφf, fun q hq ↦ (hφX q (hq.trans hxy.symm)).trans ((hYX _).trans ?_)⟩
+  rw [hxy]
 
 end SymplecticGeometry
 
