@@ -154,12 +154,12 @@ private theorem exists_isIntegrable_nhds_disc_of_isSmoothEmbedding
   -- analytic data, chosen before the approximation.
   obtain ⟨ε, hε, h58⟩ :=
     exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM hσ hJ₁ hJf hU₀'
-    hB hK hKB hXB hBS
+    hB hK hKB hXB hX hBS
     (fun x hx ↦ (Ψ.isMaximalTotallyReal_pushforwardEndomorphism_symm_range_iff J re
       (hBS x hx)).2 (hUΨ x (hBU hx)).2)
     hc hcc hc₀ hc₁ hL hβ hP hβP hA hKA hcA (fun x hx ↦ hBPK ⟨hXB hx.1, hx.2⟩)
     (fun x hx hxP ↦ (hBPY ⟨hx, hxP⟩).2) hμ hμc hμ0 hO₂ hKO
-    fun z h₁ h₂ ↦ ⟨(hcμ z h₁ h₂).1, hcμ z h₁ h₂⟩
+    (fun z h₁ h₂ ↦ ⟨(hcμ z h₁ h₂).1, hcμ z h₁ h₂⟩) (𝒯 := univ) fun _ _ ↦ Filter.univ_mem
   -- Steps 3 and 4: the analytic disc `φ` and its holomorphic extension `Φ₁`, read in `S`.
   obtain ⟨φ, U', δ, hU', hcU', hφ, hδ, hδε, hφδ, Φ₁, Ω₁, hΩ₁, hΦ₁, hΦhol, hΦA⟩ :
       ∃ (φ : (Fin n → ℝ) → Fin n → ℂ) (U' : Set (Fin n → ℝ)) (δ : ℝ), IsOpen U' ∧
@@ -214,7 +214,7 @@ private theorem exists_isIntegrable_nhds_disc_of_isSmoothEmbedding
     · obtain ⟨hx', hxO, -⟩ := hXO₁ _ ⟨x, hx, rfl⟩
       exact hO (Or.inr ⟨_, ⟨hxO, by simp [hGs]⟩, (hιG x hx').symm⟩)
   · intro x hx
-    obtain ⟨hx', -, hmax⟩ := hXO₁ _ ⟨x, hx, rfl⟩
+    obtain ⟨hx', -, hmax, -⟩ := hXO₁ _ ⟨x, hx, rfl⟩
     set z : S := ⟨_, hx'⟩
     -- At `z`, the structure built in `S` is `J'` read through `Ψ`.
     have hJz : J₁''.toEndomorphism z = Ψ.symm.pushforwardEndomorphism J' (re (L₀ x)) := by

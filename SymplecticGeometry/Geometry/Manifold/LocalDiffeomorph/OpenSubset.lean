@@ -58,7 +58,10 @@ sides with Tau Ceti's `Diffeomorph.nestedOpen`. Applied to
 `PartialDiffeomorph.toDiffeomorphSourceTarget`, it restricts a partial diffeomorphism to open
 subsets of its source and target that correspond under it. For equal open subsets `U = V` of
 `M`, `Diffeomorph.setCongr` is the identity of `M` read as a diffeomorphism from `U` to `V`, as
-Mathlib's `Homeomorph.setCongr` is for homeomorphisms.
+Mathlib's `Homeomorph.setCongr` is for homeomorphisms. At each point of `U`, Tau Ceti's
+restriction `Diffeomorph.subtype` of a diffeomorphism to open sets `U` and `V` has the
+differential of the diffeomorphism itself (`Diffeomorph.mfderiv_subtype_apply`, by Tau Ceti's
+`TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`).
 
 Tau Ceti reads a partial diffeomorphism `Φ` between open subsets `U` and `V` in the ambient
 manifolds as `PartialDiffeomorph.liftOpens`. The lift maps a subset `C` of `U` onto the image of
@@ -479,6 +482,14 @@ theorem subtype_symm (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g 
     (g.subtype h_iff).symm = g.symm.subtype (g.mem_iff_symm_apply_mem h_iff) :=
   Diffeomorph.ext fun y ↦ Subtype.ext <|
     (subtype_symm_apply_coe g h_iff y).trans (subtype_apply_coe _ _ y).symm
+
+/-- The derivative of the restriction of a diffeomorphism `g` to open sets `U` and `V` that it maps
+onto each other is, at each point of `U`, the derivative of `g` there. -/
+theorem mfderiv_subtype_apply (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g x ∈ V) (x : U)
+    (v : TangentSpace I x) :
+    mfderiv I J (g.subtype h_iff) x v = mfderiv I J g x v :=
+  TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := g.subtype h_iff) (A := g)
+    (funext fun y ↦ subtype_apply_coe _ _ y) v
 
 end SubtypeSymm
 
