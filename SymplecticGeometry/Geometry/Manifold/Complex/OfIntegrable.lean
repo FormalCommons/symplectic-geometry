@@ -6,10 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
+import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Symplectic.Complex.Module.Conjugacy
 
 /-!
@@ -50,11 +54,18 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.compVal`: for an integrable structure on
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
-  local diffeomorphism, and it is injective (`IntegrableModel.val_injective`) with image `O`
-  (`IntegrableModel.range_val`).
-  `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`,
-  the tangent image of `e ∘ f` is maximal totally real for `J` exactly when that of `f` is for
-  the complex structure of `N`.
+  local diffeomorphism, and an open embedding (`IntegrableModel.isOpenEmbedding_val`), injective
+  (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`).
+  `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff` and
+  `IntegrableModel.isTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`, the
+  tangent image of `e ∘ f` is (maximal) totally real for `J` exactly when that of `f` is for the
+  complex structure of `N`.
+* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.lift` and
+  `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.extend`: the lift to `N` of a map into
+  `M` with values in `O` (`val_comp_lift`), a smooth embedding if the map is one
+  (`isSmoothEmbedding_lift`); and the extension to `M` of a function on `N`, through `e` on `O`
+  and by a given function off `O`, which is smooth on `O` if the function on `N` is smooth
+  (`contMDiffOn_extend`), with `compVal` the function on `N` again (`compVal_extend`).
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
@@ -334,6 +345,51 @@ theorem range_val (hK : K.IsIntegrable) : Set.range (val hK) = O :=
   Set.Subset.antisymm (Set.range_subset_iff.2 (val_mem hK)) fun x hx ↦
     ⟨ofModel ⟨x, hx⟩, val_ofModel hK ⟨x, hx⟩⟩
 
+/-- The map `e : N → M` is an open embedding. -/
+theorem isOpenEmbedding_val (hK : K.IsIntegrable) : Topology.IsOpenEmbedding (val hK) := by
+  rw [val_def]
+  exact O.isOpen.isOpenEmbedding_subtypeVal.comp (homeomorph hK).isOpenEmbedding
+
+/-- The lift to the complex manifold `N` of a map `g` into `M` with values in `O`: the map into
+`N` whose composite with `e : N → M` is `g` (`val_comp_lift`). -/
+def lift (hK : K.IsIntegrable) {X : Type*} (g : X → M) (hg : ∀ x, g x ∈ O) :
+    X → K.IntegrableModel hK :=
+  fun x ↦ ofModel ⟨g x, hg x⟩
+
+theorem lift_def (hK : K.IsIntegrable) {X : Type*} (g : X → M) (hg : ∀ x, g x ∈ O) :
+    lift hK g hg = fun x ↦ ofModel ⟨g x, hg x⟩ :=
+  (rfl)
+
+@[simp]
+theorem val_lift (hK : K.IsIntegrable) {X : Type*} (g : X → M) (hg : ∀ x, g x ∈ O) (x : X) :
+    val hK (lift hK g hg x) = g x := by
+  rw [lift_def, val_ofModel]
+
+theorem val_comp_lift (hK : K.IsIntegrable) {X : Type*} (g : X → M) (hg : ∀ x, g x ∈ O) :
+    val hK ∘ lift hK g hg = g :=
+  funext (val_lift hK g hg)
+
+/-- The extension to `M` of a function `φ` on the complex manifold `N`: the function that is `φ`
+on `O`, read through the injective map `e : N → M`, and `g` off `O`. -/
+def extend (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → ℝ) (g : M → ℝ) : M → ℝ :=
+  Function.extend (val hK) φ g
+
+theorem extend_def (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → ℝ) (g : M → ℝ) :
+    extend hK φ g = Function.extend (val hK) φ g :=
+  (rfl)
+
+@[simp]
+theorem extend_val (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → ℝ) (g : M → ℝ)
+    (p : K.IntegrableModel hK) : extend hK φ g (val hK p) = φ p := by
+  rw [extend_def]
+  exact (val_injective hK).extend_apply φ g p
+
+theorem extend_of_notMem (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → ℝ) (g : M → ℝ)
+    {x : M} (hx : x ∉ O) : extend hK φ g x = g x := by
+  rw [extend_def, Function.extend_apply']
+  rintro ⟨p, rfl⟩
+  exact hx (val_mem hK p)
+
 section Smooth
 
 variable [FiniteDimensional ℂ E]
@@ -393,6 +449,45 @@ theorem isMaximalTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
     mfderiv_comp x ((contMDiff_val hJ).mdifferentiableAt (by simp)) hf,
     ContinuousLinearMap.toLinearMap_comp]
 
+/-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
+`J|O`, differentiable at `x`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is totally
+real for `J` if and only if the tangent image of `f` at `x` is totally real for the complex
+structure of `N`. -/
+theorem isTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'}
+    [TopologicalSpace M'] [ChartedSpace H' M'] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) {f : M' → (J.restrictOpen O).IntegrableModel hJ}
+    {x : M'} (hf : MDifferentiableAt I' 𝓘(ℝ, E) f x) :
+    IsTotallyReal (J.toEndomorphism (val hJ (f x))).toLinearMap
+        (LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hJ ∘ f) x).toLinearMap) ↔
+      IsTotallyReal
+        ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).toEndomorphism
+          (f x)).toLinearMap
+        (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap) := by
+  let D := LinearEquiv.ofBijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap
+    (bijective_mfderiv_val hJ (f x))
+  have hD : (J.toEndomorphism (val hJ (f x))).toLinearMap ∘ₗ D.toLinearMap =
+      D.toLinearMap ∘ₗ ((ofComplexManifold E _).toEndomorphism (f x)).toLinearMap := by
+    ext w
+    exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) (f x)).mfderiv_apply_commute
+      w).symm
+  have hDe : D.toLinearMap = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap :=
+    LinearMap.ext fun _ ↦ LinearEquiv.ofBijective_apply _ _
+  rw [← D.isTotallyReal_map_iff hD, ← LinearMap.range_comp, hDe,
+    mfderiv_comp x ((contMDiff_val hJ).mdifferentiableAt (by simp)) hf,
+    ContinuousLinearMap.toLinearMap_comp]
+
+/-- The lift to `N` of a smooth embedding into `M` with values in `O` is a smooth embedding. -/
+theorem isSmoothEmbedding_lift (hK : K.IsIntegrable) {F H' X : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace H'] {I : ModelWithCorners ℝ F H'} [TopologicalSpace X]
+    [ChartedSpace H' X] {g : X → M} (hg : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) ∞ g)
+    (hgO : ∀ x, g x ∈ O) : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) ∞ (lift hK g hgO) := by
+  have h : lift hK g hgO = (diffeomorph hK).symm ∘ fun x ↦ (⟨g x, hgO x⟩ : O) := by
+    simp only [lift_def, coe_diffeomorph_symm, Function.comp_def, homeomorph_symm_apply]
+  rw [h]
+  exact TauCeti.isSmoothEmbedding_diffeomorph_comp
+    (TauCeti.isSmoothEmbedding_subtypeVal_comp_iff.1 hg) (diffeomorph hK).symm
+
 /-- For a function `f` smooth on `O`, the composite `f ∘ e` of `f` with `e : N → M`, as a smooth
 function on the complex manifold `N` of an integrable structure on `O`. -/
 def compVal (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
@@ -415,6 +510,20 @@ theorem compVal_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
   ContMDiffMap.ext fun p ↦ by
     rw [compVal_apply, compVal_apply]
     exact h (val_mem hK p)
+
+/-- The extension to `M` of a smooth function on `N` is smooth on `O`. -/
+theorem contMDiffOn_extend (hK : K.IsIntegrable) (φ : C^∞⟮𝓘(ℝ, E), K.IntegrableModel hK; ℝ⟯)
+    (g : M → ℝ) : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (extend hK φ g) O := by
+  refine contMDiff_subtype_iff.1 ((φ.contMDiff.comp (diffeomorph hK).symm.contMDiff).congr
+    fun y ↦ ?_)
+  rw [Function.comp_apply, ← extend_val hK φ g, coe_diffeomorph_symm, val_def,
+    Function.comp_apply, Homeomorph.apply_symm_apply]
+
+/-- A smooth function on `N` is the composite with `e : N → M` of its extension to `M`. -/
+@[simp]
+theorem compVal_extend (hK : K.IsIntegrable) (φ : C^∞⟮𝓘(ℝ, E), K.IntegrableModel hK; ℝ⟯)
+    (g : M → ℝ) : compVal hK (contMDiffOn_extend hK φ g) = φ :=
+  ContMDiffMap.ext fun p ↦ by rw [compVal_apply, extend_val]
 
 end Smooth
 
