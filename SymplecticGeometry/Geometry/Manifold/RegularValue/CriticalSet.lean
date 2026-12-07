@@ -126,16 +126,18 @@ theorem _root_.TauCeti.IsRegularValue.of_eqOn_compl {f g : M → N} {K : Set M} 
   exact (hy.isRegularPoint ((hfg hxK).symm.trans hx)).congr_of_eventuallyEq
     (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hxK) hfg)
 
-/-- Let `f` be a continuous real-valued function, and let `g` agree with `f` above a level `c`
-and stay at most `c` where `f ≤ c`. Then every regular value `v > c` of `f` is a regular value
-of `g`. -/
+/-- Let `g` be a real-valued function that agrees with `f` above a level `c` and stays at most
+`c` where `f ≤ c`. Then every regular value `v > c` of `f` is a regular value of `g`. -/
 theorem _root_.TauCeti.IsRegularValue.of_eqOn_of_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
-    [TopologicalSpace M] [ChartedSpace H M] {f g : M → ℝ} {c v : ℝ} (hf : Continuous f)
+    [TopologicalSpace M] [ChartedSpace H M] {f g : M → ℝ} {c v : ℝ}
     (hv : IsRegularValue I 𝓘(ℝ) f v) (hcv : c < v) (hgf : Set.EqOn g f (f ⁻¹' Set.Ioi c))
-    (hg : ∀ x, f x ≤ c → g x ≤ c) : IsRegularValue I 𝓘(ℝ) g v :=
-  hv.of_eqOn_compl (isClosed_le hf continuous_const) (K := {x | f x ≤ c})
-    (fun _ hx ↦ hgf (lt_of_not_ge hx)) fun ⟨x, hx, hxv⟩ ↦ (hxv ▸ hg x hx).not_gt hcv
+    (hg : ∀ x, f x ≤ c → g x ≤ c) : IsRegularValue I 𝓘(ℝ) g v := by
+  refine isRegularValue_iff.2 fun x hx ↦ ?_
+  have hfx : c < f x := lt_of_not_ge fun h ↦ (hx ▸ hg x h).not_gt hcv
+  have hr := hv.isRegularPoint ((hgf hfx).symm.trans hx)
+  exact hr.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem
+    (hr.mdifferentiableAt.continuousAt.preimage_mem_nhds (Ioi_mem_nhds hfx)) hgf)
 
 /-- Let `g` be a real-valued function that agrees with `f` on a neighbourhood `U` of the
 sublevel set `{f ≤ a}` and stays above `a` where `f > a`. Then every regular value `v ≤ a` of `f`

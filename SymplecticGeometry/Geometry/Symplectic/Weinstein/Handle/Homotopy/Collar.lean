@@ -157,7 +157,7 @@ derivatives, their Liouville fields and `f` form a Weinstein homotopy.
   homotopy are `Ft t` on `{f ≤ c'}` and `f + e t * χ ∘ f` elsewhere: on the collar their
   derivative along the field is `(1 + e t χ' (f x))` times that of `f`, a positive multiple, and
   above `c''` they are `f`, so that regular values of `f` above `c''` give the barrier
-  (`TauCeti.IsRegularValue.of_eqOn_compl`).
+  (`TauCeti.IsRegularValue.of_eqOn_of_le`).
 
 ## Implementation notes
 
@@ -1309,8 +1309,7 @@ theorem IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm [T2Space M]
         (hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ hχ₁ hχ₀ t).isInvertible_flat,
       hH.contMDiff_ite hχ₁ hχ₀ he hV hfV hFV,
       hH.isWeinsteinStructure_ite Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV,
-      ⟨_, isRegularBarrier_const hb hb' fun k t ↦ (hreg k).of_eqOn_of_le
-        f.contMDiff.continuous (hbc k)
+      ⟨_, isRegularBarrier_const hb hb' fun k t ↦ (hreg k).of_eqOn_of_le (hbc k)
         (fun y hy ↦ (ite_eventuallyEq_of_gt hχ₁ hχ₀ t hy).eq_of_nhds) fun _ ↦ hGle t⟩⟩,
     h₀, h₀', fun t x hx ↦ ?_, hhigh⟩
   obtain ⟨h₁, h₂, h₃⟩ := hlow t x hx

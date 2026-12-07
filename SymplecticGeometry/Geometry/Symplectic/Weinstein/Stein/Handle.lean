@@ -168,10 +168,7 @@ theorem isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) 
     · exact (s.ft_apply_of_le t h.le).symm ▸ hx
   · -- Above `c''` the function `ft t` is `f`, and on `{f ≤ c''}` it stays at most `c''`.
     have hvc : s.c'' < v := lt_of_not_ge fun h ↦ hvS ⟨hva, h⟩
-    -- `f` is continuous, being the proper function of the Weinstein structure at time `0`.
-    have hf : Continuous f :=
-      s.ft_zero ▸ (s.isWeinsteinHomotopy.isWeinsteinStructure 0).isProperMap.continuous
-    refine hv.of_eqOn_of_le hf hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx)) fun x hx ↦ ?_
+    refine hv.of_eqOn_of_le hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx)) fun x hx ↦ ?_
     rcases le_or_gt (f x) a with h | h
     · exact (s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)).symm ▸ hx
     · exact (s.mapsTo t ⟨h, hx⟩).2
