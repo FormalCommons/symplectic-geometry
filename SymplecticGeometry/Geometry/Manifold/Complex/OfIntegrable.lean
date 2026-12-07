@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -37,7 +38,9 @@ isothermal charts of a surface to the charts of an integrable structure in any d
 ## Main declarations
 
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel`: the complex manifold of an integrable
-  structure, with `ChartedSpace E` and `IsManifold 𝓘(ℂ, E) ω`.
+  structure, with `ChartedSpace E` and `IsManifold 𝓘(ℂ, E) ω`, and `T2Space` and
+  `SecondCountableTopology` when `M` has them (`IntegrableModel.instT2Space`,
+  `IntegrableModel.instSecondCountableTopology`).
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.diffeomorph`: the identity, a smooth
   diffeomorphism of real manifolds to `M`.
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.isPseudoholomorphic_homeomorph` and
@@ -48,6 +51,9 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
   local diffeomorphism, and it is injective (`IntegrableModel.val_injective`).
+  `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`,
+  the tangent image of `e ∘ f` is maximal totally real for `J` exactly when that of `f` is for
+  the complex structure of `N`.
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
@@ -349,6 +355,36 @@ theorem isPseudoholomorphic_val {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M
       (val hJ) := by
   rw [val_def]
   exact (isPseudoholomorphic_subtype_val J O).comp (isPseudoholomorphic_homeomorph hJ)
+
+/-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
+`J|O`, differentiable at `x`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is maximal
+totally real for `J` if and only if the tangent image of `f` at `x` is maximal totally real for
+the complex structure of `N`. -/
+theorem isMaximalTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'}
+    [TopologicalSpace M'] [ChartedSpace H' M'] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) {f : M' → (J.restrictOpen O).IntegrableModel hJ}
+    {x : M'} (hf : MDifferentiableAt I' 𝓘(ℝ, E) f x) :
+    IsMaximalTotallyReal (J.toEndomorphism (val hJ (f x))).toLinearMap
+        (LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hJ ∘ f) x).toLinearMap) ↔
+      IsMaximalTotallyReal
+        ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).almostComplexStructureAt
+          (f x)).toLinearMap
+        (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap) := by
+  let D := LinearEquiv.ofBijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap
+    (bijective_mfderiv_val hJ (f x))
+  have hD : (J.toEndomorphism (val hJ (f x))).toLinearMap ∘ₗ D.toLinearMap =
+      D.toLinearMap ∘ₗ
+        ((ofComplexManifold E _).almostComplexStructureAt (f x)).toLinearMap := by
+    rw [almostComplexStructureAt_toLinearMap]
+    ext w
+    exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) (f x)).mfderiv_apply_commute
+      w).symm
+  have hDe : D.toLinearMap = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap :=
+    LinearMap.ext fun _ ↦ LinearEquiv.ofBijective_apply _ _
+  rw [← D.isMaximalTotallyReal_map_iff hD, ← LinearMap.range_comp, hDe,
+    mfderiv_comp x ((contMDiff_val hJ).mdifferentiableAt (by simp)) hf,
+    ContinuousLinearMap.toLinearMap_comp]
 
 /-- For a function `f` smooth on `O`, the composite `f ∘ e` of `f` with `e : N → M`, as a smooth
 function on the complex manifold `N` of an integrable structure on `O`. -/
