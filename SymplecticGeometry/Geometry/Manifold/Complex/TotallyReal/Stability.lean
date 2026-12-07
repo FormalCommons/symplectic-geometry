@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
+public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
@@ -29,9 +30,10 @@ images is an open condition on the point, where the map is `C¹` with injective 
 so is total reality that need not be maximal.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
-on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
-neighbourhood of `φ` for the compact-open `C¹` topology. Only the derivatives matter, so only
-their closeness is assumed.
+on compact sets `C k` that `φ` maps into the sources of the charts
+(`SymplecticGeometry.C1CloseInCharts`). Together with differentiability of `ψ` at the points of
+each `C k`, this describes a basic neighbourhood of `φ` for the compact-open `C¹` topology; the
+predicate alone does not ask for differentiability.
 
 ## Main results
 
@@ -61,6 +63,11 @@ their closeness is assumed.
   of Tau Ceti's `TauCeti.eventually_forall_isMaximalTotallyReal_of_isCompact`.
 * `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`:
   the same on a neighbourhood of any set of such points.
+* In the same namespace,
+  `eventually_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq` and its form near a set:
+  the same two statements without the injectivity hypothesis, when the model space of `M` has
+  twice the dimension of that of the source. Injectivity of the differential then follows from
+  maximal total reality.
 * `TauCeti.ContMDiffAlmostComplexStructure.eventually_isTotallyReal_range_mfderiv` and
   `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isTotallyReal_range_mfderiv`: the
   same two statements for total reality that need not be maximal. The proof follows Tau Ceti's
@@ -191,8 +198,8 @@ finite-dimensional real space whose dimension is the complex dimension of `M`, a
 Let `e k`, for `k` in a finite type `κ`, be holomorphic charts of `M`, and `C k ⊆ U` compact
 sets that `φ` maps into the sources of `e k`. If the tangent images of `φ` at the points of each
 `C k` are maximal totally real for the complex structure of `M`, there is `ε > 0` such that so are
-those of every map `ψ` that is differentiable at the points of each `C k`, maps `C k` into the
-source of `e k`, and has `‖fderiv ℝ (e k ∘ ψ) x - fderiv ℝ (e k ∘ φ) x‖ < ε` for `x ∈ C k`. -/
+those of every map `ψ` that is differentiable at the points of each `C k` and `C¹`-close to `φ`
+within `ε` along `(e, C)` (`SymplecticGeometry.C1CloseInCharts`). -/
 theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Finite κ] (hF : finrank ℝ F = finrank ℂ E)
     {e : κ → OpenPartialHomeomorph M E} (he : ∀ k, e k ∈ atlas E M)
@@ -204,8 +211,7 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
         (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap)) :
     ∃ ε > 0, ∀ ψ : F → M,
       (∀ k, ∀ x ∈ C k, MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ψ x) →
-      (∀ k, MapsTo ψ (C k) (e k).source) →
-      (∀ k, ∀ x ∈ C k, ‖fderiv ℝ (e k ∘ ψ) x - fderiv ℝ (e k ∘ φ) x‖ < ε) →
+      SymplecticGeometry.C1CloseInCharts ℝ e C ε φ ψ →
       ∀ k, ∀ x ∈ C k,
         IsMaximalTotallyReal ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
           (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ψ x).toLinearMap) := by
@@ -241,11 +247,12 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
     exact ⟨ε, hε, fun x hx B hB ↦ h x hx B Jc hB (by simpa using hε)⟩
   choose ε hε hrad using hrad
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · exact ⟨1, one_pos, fun _ _ _ _ k ↦ isEmptyElim k⟩
+  · exact ⟨1, one_pos, fun _ _ _ k ↦ isEmptyElim k⟩
   obtain ⟨k₀, hk₀⟩ := Finite.exists_min ε
-  refine ⟨ε k₀, hε k₀, fun ψ hψ hψe hψφ k x hx ↦ ?_⟩
+  refine ⟨ε k₀, hε k₀, fun ψ hψ hψφ k x hx ↦ ?_⟩
   exact (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k)
-    (hψe k hx) (hψ k x hx)).2 (hrad k x hx _ ((hψφ k x hx).trans_le (hk₀ k)))
+    (hψφ.mapsTo k hx) (hψ k x hx)).2
+    (hrad k x hx _ ((hψφ.norm_fderiv_sub_lt hx).trans_le (hk₀ k)))
 
 namespace TauCeti.ContMDiffAlmostComplexStructure
 
@@ -291,6 +298,37 @@ theorem eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
       (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
   eventually_nhdsSet_iff_forall.2 fun x hx ↦
     J.eventually_isMaximalTotallyReal_range_mfderiv (hf x hx) (hinj x hx) (h x hx)
+
+/-- **Maximal total reality of tangent images is an open condition, in half the dimension.** Let
+`J` be a continuous almost complex structure on `M` and `f : N → M` a map that is `C¹` at `x₀`,
+where the model space of `M` has twice the dimension of that of `N`. If the tangent image of `f`
+at `x₀` is maximal totally real for `J (f x₀)`, then the tangent image of `f` at `x` is maximal
+totally real for `J (f x)` for all `x` near `x₀`. The differential at `x₀` is then injective,
+by `TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`. -/
+theorem eventually_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq
+    (J : ContMDiffAlmostComplexStructure I n M) (hdim : 2 * finrank ℝ F = finrank ℝ E)
+    {f : N → M} {x₀ : N} (hf : ContMDiffAt I' I 1 f x₀)
+    (h : IsMaximalTotallyReal (J.almostComplexStructureAt (f x₀)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x₀).toLinearMap)) :
+    ∀ᶠ x in 𝓝 x₀, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
+  J.eventually_isMaximalTotallyReal_range_mfderiv hf
+    (h.injective_of_two_mul_finrank_eq (AlmostComplexStructure.injective_domRestrict _ _) hdim) h
+
+/-- **Maximal total reality of tangent images holds near a set where it holds, in half the
+dimension.** Let `J` be a continuous almost complex structure on `M` and `f : N → M` a map that
+is `C¹` at the points of a set `K`, where the model space of `M` has twice the dimension of that
+of `N`. If the tangent images of `f` at the points of `K` are maximal totally real for `J`, then
+so are those at all points of a neighbourhood of `K`. -/
+theorem eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq
+    (J : ContMDiffAlmostComplexStructure I n M) (hdim : 2 * finrank ℝ F = finrank ℝ E)
+    {f : N → M} {K : Set N} (hf : ∀ x ∈ K, ContMDiffAt I' I 1 f x)
+    (h : ∀ x ∈ K, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
+    ∀ᶠ x in 𝓝ˢ K, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
+  eventually_nhdsSet_iff_forall.2 fun x hx ↦
+    J.eventually_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq hdim (hf x hx) (h x hx)
 
 /-- **Total reality of tangent images is an open condition.** Let `J` be a continuous almost
 complex structure on `M` and `f : N → M` a map from a finite-dimensional manifold that is `C¹`
