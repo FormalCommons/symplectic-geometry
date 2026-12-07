@@ -8,7 +8,12 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
-# The associated bilinear form of the quadratic form of a matrix
+# Basic facts about quadratic maps
+
+Two small facts about quadratic maps that neither Mathlib nor Tau Ceti states.
+
+Composing with a linear map commutes with negation: `(-Q).comp f = -(Q.comp f)`, as
+`LinearMap.neg_comp` says for linear maps.
 
 For a square matrix `H` over a commutative ring in which `2` is invertible, the bilinear form
 associated with the quadratic form `H.toQuadraticForm'` is that of the symmetric part
@@ -16,11 +21,26 @@ associated with the quadratic form `H.toQuadraticForm'` is that of the symmetric
 
 ## Main results
 
+* `QuadraticMap.neg_comp`: the composite of `-Q` with a linear map `f` is `-(Q.comp f)`.
 * `Matrix.associated_toQuadraticForm'_apply`: the associated form of `H.toQuadraticForm'` at
   `(x, y)` is `⅟2 * ((H + Hᵀ) *ᵥ x ⬝ᵥ y)`.
 -/
 
 public section
+
+namespace QuadraticMap
+
+variable {R M N P : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
+  [Module R N] [AddCommGroup P] [Module R P]
+
+/-- Composing a quadratic map with a linear map commutes with negation: `(-Q) ∘ f` is
+`-(Q ∘ f)`. -/
+@[simp]
+theorem neg_comp (Q : QuadraticMap R N P) (f : M →ₗ[R] N) : (-Q).comp f = -(Q.comp f) := by
+  ext
+  simp
+
+end QuadraticMap
 
 namespace Matrix
 

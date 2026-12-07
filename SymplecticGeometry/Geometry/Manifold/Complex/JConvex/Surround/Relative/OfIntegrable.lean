@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Span
+import SymplecticGeometry.LinearAlgebra.QuadraticForm.Basic
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.PosDef
 
 /-!
@@ -136,11 +137,8 @@ private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O)
   refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans (hTN _ (hLT hv) _ (hspan w hw))⟩
   · have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
         (-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).comp L.toLinearMap := by
-      have hneg (Q : QuadraticMap ℝ E ℝ) (f : E →ₗ[ℝ] E) : -(Q.comp f) = (-Q).comp f := by
-        ext
-        simp
       rw [hQ]
-      exact hneg _ _
+      exact (QuadraticMap.neg_comp _ _).symm
     rw [hQ']
     exact QuadraticMap.PosDef.comp_restrict hT L.toLinearMap L.injective
       fun v hv ↦ hLT (hTNset ▸ hv)
