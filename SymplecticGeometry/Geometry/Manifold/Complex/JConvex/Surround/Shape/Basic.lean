@@ -361,13 +361,9 @@ theorem isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst :
           ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
             Complex.I).restrictScalars ℝ))
       (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))) := by
-  have hJ : (LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      Complex.I).restrictScalars ℝ =
-      ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k)) Complex.I).restrictScalars ℝ).prodMap
-        ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin m)) Complex.I).restrictScalars ℝ) := by
-    ext <;> simp
-  rw [range_modelDisc, hJ, LinearMap.prodMap_map_prod, Submodule.map_bot, Submodule.prod_sup_prod,
-    isMaximalTotallyReal_realSubspace.sup_eq_top, bot_sup_eq, LinearMap.ker_fst]
+  rw [range_modelDisc, LinearMap.lsmul_restrictScalars_prodMap, LinearMap.prodMap_map_prod,
+    Submodule.map_bot, Submodule.prod_sup_prod, isMaximalTotallyReal_realSubspace.sup_eq_top,
+    bot_sup_eq, LinearMap.ker_fst]
   convert LinearMap.isCompl_range_inl_inr
   ext ⟨x, y⟩
   simp [eq_comm]
