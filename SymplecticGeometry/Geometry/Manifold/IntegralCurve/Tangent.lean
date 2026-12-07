@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
 import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Opens
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 
 /-!

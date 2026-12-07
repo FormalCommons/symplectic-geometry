@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
-public import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # Maximal integral curves of a field restricted to an open set
