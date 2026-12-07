@@ -18,6 +18,7 @@ Let `L` be a subspace of a real vector space `E` that is totally real for an end
 injective. This is the linear algebra behind criteria for strict plurisubharmonicity whose
 Hessian degenerates along a totally real subspace. It also shows that, when `J ∘ A` is injective,
 the doubled frame of a linear map `A` is injective exactly when the image of `A` is totally real.
+Finally, a subspace on which a bilinear map tamed by `J` vanishes is totally real.
 
 ## Main results
 
@@ -35,6 +36,10 @@ the doubled frame of a linear map `A` is injective exactly when the image of `A`
 * `TauCeti.IsTotallyReal.add_pos_of_forall_notMem_pos`: the positivity statement above. The form
   `B` is nonnegative everywhere by `ContinuousLinearMap.nonneg_of_forall_notMem_nonneg`, and by
   the previous lemma at most one of `v` and `J v` lies in `L`.
+* `TauCeti.isTotallyReal_of_forall_apply_eq_zero`: a subspace on which a bilinear map `ω` with
+  `ω v (J v) > 0` for `v ≠ 0` vanishes is totally real for `J`. The argument is that of Tau
+  Ceti's `TauCeti.SymplecticForm.IsIsotropic.disjoint_map_of_tames`, for a bare bilinear map in
+  place of a symplectic form.
 * `LinearEquiv.isTotallyReal_map_iff`: a linear equivalence `e` with `K ∘ e = e ∘ J` carries the
   submodules totally real for `J` exactly onto those totally real for `K`. It is the counterpart
   for total reality of Tau Ceti's `LinearEquiv.isMaximalTotallyReal_map_iff`.
@@ -104,6 +109,24 @@ the image of `A` is totally real for `J`. -/
   ⟨isTotallyReal_range_of_injective_coprod, fun h ↦ h.injective_coprod hJA⟩
 
 end Ring
+
+section Bilinear
+
+variable {R E M : Type*} [CommSemiring R] [AddCommMonoid E] [Module R E] [AddCommMonoid M]
+  [Module R M] [Preorder M] {J : E →ₗ[R] E} {L : Submodule R E}
+
+/-- Let `ω` be a bilinear map with values in a preordered module such that `0 < ω v (J v)` for
+every `v ≠ 0`, as for a form tamed by `J`. If `ω` vanishes on `L × L`, then `L` is totally real
+for `J`. -/
+theorem _root_.TauCeti.isTotallyReal_of_forall_apply_eq_zero {ω : E →ₗ[R] E →ₗ[R] M}
+    (hω : ∀ v, v ≠ 0 → 0 < ω v (J v)) (hL : ∀ v ∈ L, ∀ w ∈ L, ω v w = 0) :
+    IsTotallyReal J L := by
+  rw [isTotallyReal_iff, Submodule.disjoint_def]
+  rintro _ hJv ⟨v, hv, rfl⟩
+  obtain rfl : v = 0 := by_contra fun h ↦ (hω v h).ne' (hL v hv _ hJv)
+  exact J.map_zero
+
+end Bilinear
 
 variable {J : E →ₗ[ℝ] E} {L : Submodule ℝ E}
 
