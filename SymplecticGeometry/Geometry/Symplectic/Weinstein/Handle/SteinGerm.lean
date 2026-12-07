@@ -22,6 +22,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -367,11 +368,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
       (fun x hx ↦ h0 x (hWU hx)) hS.isSymplectic hor hS.contMDiff_tangent
       hS.isLiouvilleVectorField hS.contMDiff hcrit hval hidx
       (hS.isGradientLikeAt (Set.mem_univ _)) hε
-  have hzeroU (t : unitInterval) : ∀ x ∈ U, Xt t x = 0 → x = p := fun x hx hx0 ↦ by
-    by_cases hxK : x ∈ K
-    · exact hzero t x (hKW hxK) hx0
-    · rw [(hfix t x hxK).2.1] at hx0
-      exact h0 x hx hx0
+  have hzeroU (t : unitInterval) : ∀ x ∈ U, Xt t x = 0 → x = p :=
+    Set.eq_of_apply_eq_zero_of_forall_notMem_eq (fun x hx ↦ (hfix t x (hx <| hKW ·)).2.1)
+      (hzero t) h0
   -- An almost complex structure compatible with `σt 1`, equal near `p` to the model's.
   have hnd1 := (hH.isWeinsteinStructure 1).isSymplectic.isNondegenerate
   obtain ⟨J, hJ, B, hBo, hpB, hBW, hJB⟩ :=
@@ -459,7 +458,8 @@ theorem IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal [T2Space M]
       toContinuousLinearMap_almostComplexStructureAt]
   exact ⟨J, hJ, fun x hx ↦ hend (hJA x hx), fun x hx ↦ hend (hJO x hx),
     fun hp _ _ _ _ _ hs hι hιs x hx ↦ hW.isTotallyReal_range_mfderiv_of_image_subset_stableSet hp
-      hs hι hιs hx (SmoothTwoForm.tames_iff.1 hJ.tames _)⟩
+      ((hι x hx).mdifferentiableAt (hs.mem_nhds hx)) (hs.mem_nhds hx) hιs
+      (SmoothTwoForm.tames_iff.1 hJ.tames _)⟩
 
 end SymplecticGeometry
 
