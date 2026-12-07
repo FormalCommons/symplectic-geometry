@@ -64,8 +64,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   (`isPseudoholomorphic_map`, `mdifferentiable_map`, by `isPseudoholomorphic_homeomorph` and
   `isPseudoholomorphic_homeomorph_symm`) if the restriction `O' → O` of `q` is pseudoholomorphic,
   with bijective complex derivative (`bijective_mfderiv_map`) if `q` is moreover a local
-  diffeomorphism on `O'`. Along the identity it is the map between the complex
-  manifolds of `J` on open sets `O' ≤ O`, onto the points over `O'` (`exists_map_id_eq`);
+  diffeomorphism on `O'`. Every point over `q '' O'` is in its image (`exists_map_eq`).
+  Along the identity it is the map between the complex manifolds of `J` on open sets `O' ≤ O`;
   along a local diffeomorphism `q` it is the map from the complex manifold of `q^* J` on the
   preimage of `O` to that of `J` on `O`.
 
@@ -444,13 +444,12 @@ theorem val_map (p : K'.IntegrableModel hK') : val hK (map hK' hK hqO p) = q (va
 theorem val_comp_map : val hK ∘ map hK' hK hqO = q ∘ val hK' :=
   funext (val_map hK' hK hqO)
 
-/-- For integrable structures `K'` on `O'` and `K` on `O` with `O' ⊆ O`, every point `p` of the
-complex manifold of `K` with `e p ∈ O'` is the image of a point of that of `K'` under the map that
-the identity induces. -/
-theorem exists_map_id_eq {O' : Opens M} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
-    (hK' : K'.IsIntegrable) (hO : Set.MapsTo id (O' : Set M) O) {p : K.IntegrableModel hK}
-    (hp : val hK p ∈ O') : ∃ p', map hK' hK hO p' = p :=
-  ⟨ofModel ⟨_, hp⟩, val_injective hK (by rw [val_map, val_ofModel, id])⟩
+/-- Every point `p` of the complex manifold of `K` with `e p` in the image `q '' O'` is the image
+of a point of the complex manifold of `K'` under the map that `q` induces. -/
+theorem exists_map_eq {p : K.IntegrableModel hK} (hp : val hK p ∈ q '' O') :
+    ∃ p', map hK' hK hqO p' = p := by
+  obtain ⟨y, hy, hyp⟩ := hp
+  exact ⟨ofModel ⟨y, hy⟩, val_injective hK (by rw [val_map, val_ofModel, hyp])⟩
 
 variable [FiniteDimensional ℂ E]
 
