@@ -100,6 +100,8 @@ the point `ρ x` is not in `Z₁`: where `ρ x = G (x, 0)`, because `G` is injec
 source; elsewhere, because the support of the weight is taken away from the compact image under
 `ρ` of the rest of the disc, which misses the image of the compact set where the weight is `1`
 since `ρ` is injective. There `J₁' = J₁`.
+At `ρ x` itself `J₁'` is `J`: over `P`, since `J_G` agrees there with `J` because `dG` at
+`(x, 0)` is complex linear for `J`; off `P`, since `J₁' = J₁` there.
 
 The disc is then moved back onto the real points. Let `h` be a diffeomorphism of `ι → ℂ`, such
 as `SymplecticGeometry.shiftRealPoints ρ μ`, that is the identity off a compact set `C ⊆ S` and
@@ -637,8 +639,8 @@ Suppose that, at each `x ∈ X`, `ρ' x` is the restriction of `dG_(x, 0)` to `V
 `x ∈ P`, and has a maximal totally real image for `J₁` if `x ∉ P`, in which case also
 `ρ x ∈ U`. Then, for every open set `O ⊇ ρ '' K`, there are a smooth almost complex structure
 `J₁'` on `S` tamed by `σ`, a compact set `Z₁` with `Z₁ ⊆ O` off which `J₁' = J₁`, and an open set
-`O₁ ⊇ U \ Z₁` on which `J₁'` is integrable, such that `ρ x ∈ O₁` and the image of `ρ' x` is
-maximal totally real for `J₁'` at each `x ∈ X`. -/
+`O₁ ⊇ U \ Z₁` on which `J₁'` is integrable, such that, at each `x ∈ X`, `ρ x ∈ O₁`, the image
+of `ρ' x` is maximal totally real for `J₁'`, and `J₁'` equals `J (ρ x)` at `ρ x`. -/
 theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
     (hσ : σ.Compatible J₁) {J : W → W →L[ℝ] W} (hJ₁ : ∀ (y : S) (v : W), J₁ y v = J y v)
     {P Q : Set V} (hP : IsClosed P) (hQ : IsOpen Q)
@@ -662,7 +664,8 @@ theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
       (U : Set S) \ Z₁ ⊆ O₁ ∧ (J₁'.restrictOpen O₁).IsIntegrable ∧
       ∀ x (hx : x ∈ X), (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ O₁ ∧
         IsMaximalTotallyReal (J₁'.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap
-          (LinearMap.range (ρ' x).toLinearMap) := by
+          (LinearMap.range (ρ' x).toLinearMap) ∧
+        ∀ v, J₁'.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩ v = J (ρ x) v := by
   -- `J₁'` is the Cayley cut-off from `J₁` towards `J_G`, with a weight `κ` that is `1` near
   -- `ρ '' K`, and `Z₁` is the set of the points over `P` in the support of `κ`.
   rcases isEmpty_or_nonempty S with hS | hS
@@ -719,24 +722,33 @@ theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
   · rintro _ ⟨y, hy, rfl⟩
     exact (hsupp hy.1).2.1
   by_cases hxP : x ∈ P
-  · -- Over `P`, the weight is `1` near `ρ x`, so `J₁' = J_G` there.
+  · -- Over `P`, the weight is `1` near `ρ x`, so `J₁' = J_G` there, and `J_G = J` at `ρ x`
+    -- since `dG` is complex linear for `J` at `(x, 0)`.
     have hxK := hXPK ⟨hx, hxP⟩
     obtain ⟨hxs, hxρ⟩ := hρG x ⟨hKB hxK, hKQ hxK⟩
     have h1 : (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ interior {y | κ y = 1} :=
       subset_interior_iff_mem_nhdsSet.2 hκ1
         ⟨(x, 0), self_subset_cthickening _ ⟨hxK, rfl⟩, hxρ⟩
-    refine ⟨Or.inl h1, ?_⟩
-    rw [hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT'o hJs hκs hsupp
-      (interior_subset h1), hρ' x ⟨hx, hxP⟩]
-    exact isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl hxs hxρ.symm
-  · -- Off `P`, `J₁' = J₁` at `ρ x`.
-    refine ⟨Or.inr ⟨hXU x hx hxP, hρZ x hx hxP⟩, ?_⟩
-    rw [almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o hT'G
-      hJ₁ hG (hρZ x hx hxP)]
-    have hJx : (J₁.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap =
-        (J (ρ x)).toLinearMap := LinearMap.ext fun v ↦
-      (SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ v).trans (hJ₁ _ v)
-    exact hJx ▸ hρJ x hx hxP
+    have hJG := hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ (hκ := hκ) hT'o hJs
+      hκs hsupp (interior_subset h1)
+    refine ⟨Or.inl h1, ?_, fun v ↦ ?_⟩
+    · rw [hJG, hρ' x ⟨hx, hxP⟩]
+      exact isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl hxs hxρ.symm
+    · have hpS : G (x, 0) ∈ S := hxρ ▸ hBS x (hXB hx)
+      have hy : (⟨ρ x, hBS x (hXB hx)⟩ : S) = ⟨G (x, 0), hpS⟩ := Subtype.ext hxρ.symm
+      have hyG : ρ x ∈ G.target := hxρ ▸ G.map_source hxs
+      rw [hJG, pushforwardProductPiecewise_apply_of_mem hyG, hy,
+        pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ₁ hxs hpS
+          (hGK x hxK) v]
+      exact (hJ₁ _ v).trans (congrArg (J · v) hxρ)
+  · -- Off `P`, `J₁' = J₁ = J` at `ρ x`.
+    have hJx : ∀ v, (hσ.cayleyCutoff _ hJ κ hκ hT'o hJs hκs hsupp).almostComplexStructureAt
+        ⟨ρ x, hBS x (hXB hx)⟩ v = J (ρ x) v := fun v ↦ by
+      rw [almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o
+        hT'G hJ₁ hG (hρZ x hx hxP)]
+      exact (SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ v).trans (hJ₁ _ v)
+    refine ⟨Or.inr ⟨hXU x hx hxP, hρZ x hx hxP⟩, ?_, hJx⟩
+    exact (LinearMap.ext hJx : _ = (J (ρ x)).toLinearMap) ▸ hρJ x hx hxP
 
 end Pushforward
 
@@ -1198,7 +1210,7 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
       (fun z hz ↦ (hCSO z hz).1) hhC hhS (X := X) (ρ := ρ) (fun x hx ↦ hρS x (hXB hx))
       (fun x _ ↦ congrFun hhρ x)
       (fun x _ ↦ hhρ ▸ (hρs.differentiable (by simp) x).hasFDerivAt)
-      (fun x hx ↦ (hXO₁ x hx).1) fun x hx ↦ (hXO₁ x hx).2
+      (fun x hx ↦ (hXO₁ x hx).1) fun x hx ↦ (hXO₁ x hx).2.1
   refine ⟨_, Z, O₁'', hZ, fun z hz ↦ ?_, hJZ, hUZ, hO₁'', hX''⟩
   rcases hZC hz with hz | hz
   · exact hZ₁O hz
