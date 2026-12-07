@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
-import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.WittExtension
 
 /-!
@@ -35,10 +34,9 @@ the form of `σ` at `p` to the form of `ω_φ` at `0`, which exists by Tau Ceti'
 theorem `TauCeti.SymplecticForm.exists_isSymplectomorphism`. The derivative of `q` at `p` is `T`,
 so the pullback of `ω_φ` along `q` agrees with `σ` at `p`, and in particular the two have the same
 symplectic orientation there. In dimension zero this holds as well, with no separate argument.
-The Morse data move along the local diffeomorphism `L ∘ q` as in the proof of
-`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`, by Tau Ceti's
-`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
-`IsLocalDiffeomorphAt.manifoldMorseIndex_comp`.
+The Morse data move along the local diffeomorphism `L ∘ q` by
+`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp` and
+`SymplecticGeometry.manifoldMorseIndex_const_add_modelHandle_comp`.
 
 ## Main results
 
@@ -128,20 +126,12 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
       hAd.mfderiv]
     exact congrArg T (tangentCoordChange_self (I := 𝓘(ℝ, E)) (x := p) (by simp))
   set ψ : W → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (q x)
-  set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
-    fun z ↦ c + modelHandle k m a b z
-  have hφq : ⇑φ ∘ q = g ∘ ψ := funext fun x ↦ by simp [ψ, g, hφ]
+  have hφq : ⇑φ ∘ q = fun x ↦ c + modelHandle k m a b (ψ x) := funext fun x ↦ by simp [ψ, hφ]
   have hψp : ψ ⟨p, hpW⟩ = 0 := by simp [ψ, hq0]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ∞ ψ ⟨p, hpW⟩ :=
     (hq _).comp (hg := ContinuousLinearEquiv.coe_restrictScalars' ℝ L ▸
       (L.restrictScalars' ℝ).toDiffeomorph.isLocalDiffeomorph _)
-  have hg : IsManifoldNondegenerateCriticalPoint
-      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g (ψ ⟨p, hpW⟩) := by
-    rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff,
-      show g = fun z ↦ modelHandle k m a b z + c from funext fun z ↦ add_comm _ _]
-    exact (isNondegenerateCriticalPoint_add_const_iff _).2
-      (isNondegenerateCriticalPoint_modelHandle_zero ha hb)
   have hnd := hnd₀.isNondegenerate_mpullback_of_isLocalDiffeomorph hq
   -- The forms of `ω_φ` at `q p = 0` and at `0` agree, as functions on `E`.
   have key : ∀ y : E, y = 0 → ∀ u u' : E, SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
@@ -159,11 +149,10 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     exact (key _ hq0 _ _).trans ((hnd₀.symplecticFormAt_apply 0 _ _).symm.trans
       (SymplecticForm.isSymplectomorphism_iff.1 hT v w))
   · rw [hφq]
-    exact (hψ.isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hg
+    exact isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp hψ (by simp) hψp ha hb c
   · simp [hq0, hφ, modelHandle_def]
-  · rw [hφq, hψ.manifoldMorseIndex_comp (by simp) hg.contMDiffAt hg.mem_criticalPoints, hψp,
-      manifoldMorseIndex_modelSpace, morseIndex_const_add, ← manifoldMorseIndex_modelSpace,
-      manifoldMorseIndex_modelHandle ha hb]
+  · rw [hφq]
+    exact manifoldMorseIndex_const_add_modelHandle_comp hψ (by simp) hψp ha hb c
 
 end SymplecticGeometry
 
