@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Analysis.ODE.Linear
+import TauCeti.Geometry.Manifold.Flow.Basic
+public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
@@ -30,6 +32,8 @@ import TauCeti.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.Flow.Opens
+import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
 # Stable sets of the flow of a Weinstein structure
@@ -64,6 +68,12 @@ whose two steps are those of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.exists_eventually_mem_linearForwardTimes`); the left
 inverse of the disc then writes the time-`T` map composed with `γ` near `y` as the disc composed
 with a map differentiable at `y`, and the chain rule carries the bound of the disc over to `γ`.
+The same bound gives the isotropy of such a disc for a form `ω'` defined only on an open set `U`
+around it, with a Liouville field `X'` equal to `X` along the disc. Along the disc the maximal
+flow of `X'` is that of `X` for positive times, by
+`TauCeti.coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici` applied to the forward orbits. Tau Ceti's
+`TauCeti.IsLiouvilleVectorField.mpullback_flowOf_apply_eq_exp_smul` then scales `ω'` along the
+disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul` concludes.
 
 ## Main declarations
 
@@ -124,6 +134,10 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
   `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`: for such a
   map, `ι_X ω` and `ω` vanish at `γ y` on the image of the differential of `γ` at `y`; the
   stable sets of the nondegenerate critical points are isotropic.
+* `IsWeinsteinStructure.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet`:
+  a disc in the stable set of a nondegenerate critical point, kept by the forward flow, is
+  isotropic for every form on a neighbourhood of it and of the point whose Liouville field
+  equals `X` along the disc.
 * `IsWeinsteinStructure.LocalStableDisc.mfderiv_apply_eq_mfderiv_ι_apply`: a map that goes
   through a local stable disc near `y` has, at `y`, the differential of the disc composed with
   that of its left inverse followed by the map.
@@ -204,7 +218,7 @@ convex set with nonempty interior and hence of unique differentiability at each 
 
 public section
 
-open Filter Function Metric Set TauCeti
+open Filter Function Metric Set TauCeti TopologicalSpace
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
@@ -959,6 +973,68 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
   rw [← mpullback_apply_pair, hW.mpullback_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
   rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+
+/-- **A stable disc is isotropic for every local form whose Liouville field is `X` along it.** Let
+`(ω, X, f)` be a Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f`, and
+`ι : F → M` differentiable on `ball 0 r`, with `ι '' ball 0 r` in the stable set of `p` and kept
+by `φ_t` for `t ≥ 0`. Let `U` be an open set containing `ι '' ball 0 r` and `p`, `ω'` a smooth
+two-form on `U`, and `X'` a `C¹` Liouville field for `ω'` on `U`, `L_{X'} ω' = ω'`, equal to `X`
+at the points of `ι '' ball 0 r`. Then the pullback of `ω'` along `ι`, restricted to the ball,
+vanishes.
+
+The argument is that of Lemma 11.13 (a) of [CieliebakEliashberg2012]: along the disc the flow of
+`X'` is `φ`, which scales `ω'` there by `e^t`. -/
+theorem mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : F → M} {r : ℝ}
+    (hι : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) ι (ball 0 r))
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p)
+    (hιX : ∀ z ∈ ball (0 : F) r, ∀ t, 0 ≤ t → hW.flow t (ι z) ∈ ι '' ball 0 r)
+    {U : Opens M} (hιU : ι '' ball 0 r ⊆ U) (hpU : p ∈ U)
+    {ω' : SmoothTwoForm 𝓘(ℝ, E) U} {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X'))
+    (hX'ω' : IsLiouvilleVectorField ω'.val X')
+    (hX'ι : ∀ x : U, (x : M) ∈ ι '' ball 0 r → X' x = X x) :
+    mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+      (fun z : (⟨ball (0 : F) r, isOpen_ball⟩ : Opens F) ↦
+        (⟨ι z, hιU (mem_image_of_mem ι z.property)⟩ : U)) ω'.val = 0 := by
+  set B : Opens F := ⟨ball (0 : F) r, isOpen_ball⟩
+  set γ₀ : B → U := fun z ↦ ⟨ι z, hιU (mem_image_of_mem ι z.property)⟩
+  -- Along the disc, the flow of `X'` is that of `X`.
+  have hfl (z : B) {t : ℝ} (ht : 0 < t) :
+      (t, γ₀ z) ∈ flowDomain X' ∧ ((flowOf X' t (γ₀ z) : U) : M) = hW.flow t (ι z) := by
+    have h := coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici hX' hιU hX'ι
+      (γ := fun s ↦ hW.flow s (ι z)) ((hW.isMIntegralCurve_flow (ι z)).isMIntegralCurveOn _)
+      (fun s hs ↦ hιX z z.property s hs) ht.le
+    simpa only [Flow.map_zero_apply] using h
+  have hdι (z : B) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (fun z : B ↦ ι z) z :=
+    (hι.mdifferentiableAt (isOpen_ball.mem_nhds z.property)).comp z
+      (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
+  have hdγ₀ (z : B) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) γ₀ z :=
+    Manifold.mdifferentiableAt_subtype_val_comp_iff.1 (hdι z)
+  funext y
+  refine RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul (p := ⟨p, hpU⟩)
+    (γ := fun t ↦ flowOf X' t ∘ γ₀) (ω'.isSmoothForm.of_le (by simp)) ?_ ?_ ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (mdifferentiableAt_flowOf_apply hX' (hfl y ht).1).comp y (hdγ₀ y)
+  · rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
+    refine (Flow.mem_stableSet.1 (hιp ⟨y, y.property, rfl⟩)).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (hfl y ht).2.symm
+  · filter_upwards [eventually_gt_atTop 0] with t ht
+    rw [mpullback_comp_at (hdγ₀ y) (mdifferentiableAt_flowOf_apply hX' (hfl y ht).1)]
+    rw [mpullback_apply_congr (η := Real.exp t • ω'.val)
+      (IsLiouvilleVectorField.mpullback_flowOf_apply_eq_exp_smul hX' ω'.mdifferentiable hX'ω'
+        (hfl y ht).1), mpullback_smul, Pi.smul_apply]
+  · intro v
+    obtain ⟨C, hC⟩ :=
+      hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp (hdι y)
+      (by rintro _ ⟨z, rfl⟩; exact hιp ⟨z, z.property, rfl⟩) v
+    refine ⟨C, ?_⟩
+    filter_upwards [hC, eventually_gt_atTop 0] with t hCt ht
+    convert hCt using 4
+    funext z
+    rw [comp_apply, Opens.extChartAt_apply, (hfl z ht).2]
 
 variable {hW} in
 /-- **Maps through a local stable disc.** Let `ι` be a local stable disc of `p`, with radius `ρ`

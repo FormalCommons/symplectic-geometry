@@ -27,6 +27,12 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   integral curve, and for `t₀, t ∈ (a, b)` the maximal flow takes `γ t₀` to `γ t` in time
   `t - t₀`, from Tau Ceti's `IsMIntegralCurveOn.subset_maximalIntegralCurveInterval` and
   `IsMIntegralCurveOn.eqOn_maximalIntegralCurve`.
+* `IsMIntegralCurveOn.flowOf_eq_of_Ici`: on a complete model space, an integral curve `γ` on
+  `[0, ∞)`, with only a one-sided derivative at `0`, is the trajectory of `γ 0` under the
+  maximal flow at every time `t ≥ 0`. Near `0` the two agree by Tau Ceti's
+  `IsMIntegralCurveOn.eqOn_of_isPreconnected`; from a small positive time on, `γ` is the maximal
+  curve by `IsMIntegralCurveOn.eqOn_maximalIntegralCurve_Ici`, and `TauCeti.flowOf_add` joins
+  the two.
 * `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
   times between `0` and `t` that lies in an open set extends to an open interval of times on
   which the trajectory is defined and stays in that set.
@@ -134,6 +140,40 @@ theorem _root_.IsMIntegralCurveOn.flowOf_sub_eq [T2Space M] [IsManifold I 1 M]
     flowOf v (t - t₀) (γ t₀) = γ t := by
   rw [flowOf_apply, (hγ.comp_add_Ioo t₀).eqOn_maximalIntegralCurve hv
     ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩ (by simp) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
+  simp
+
+/-- **An integral curve on the closed ray `[0, ∞)` is a trajectory of the maximal flow.** If `γ`
+is an integral curve of a `C¹` field `v` on `[0, ∞)`, with only a one-sided derivative at `0`,
+then for every `t ≥ 0` the maximal flow of `v` is defined at `(t, γ 0)` and takes `γ 0` to
+`γ t`. -/
+theorem _root_.IsMIntegralCurveOn.flowOf_eq_of_Ici [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] [CompleteSpace E]
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hγ : IsMIntegralCurveOn γ v (Ici 0)) (ht : 0 ≤ t) :
+    (t, γ 0) ∈ flowDomain v ∧ flowOf v t (γ 0) = γ t := by
+  -- For a small `b > 0`, the flow from `γ 0` follows `γ` up to time `b`.
+  obtain ⟨ε, hε, hεsub⟩ := Metric.isOpen_iff.1
+    (isOpen_setOf_mem_flowDomain hv continuous_id continuous_const) 0
+    (mem_flowDomain_zero (hv (γ 0)))
+  have hb : 0 < ε / 2 := half_pos hε
+  have hsub : Icc 0 (ε / 2) ⊆ {s : ℝ | (s, γ 0) ∈ flowDomain v} := fun s hs ↦ hεsub (by
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hs.1]; linarith [hs.2])
+  have heq : EqOn γ (fun s ↦ flowOf v s (γ 0)) (Icc 0 (ε / 2)) :=
+    (hγ.mono Icc_subset_Ici_self).eqOn_of_isPreconnected
+      ((isMIntegralCurveOn_flowOf hv (γ 0)).mono hsub) isPreconnected_Icc ⟨le_rfl, hb.le⟩
+      (fun _ _ ↦ hv _) (flowOf_zero v (γ 0)).symm
+  rcases le_or_gt t (ε / 2) with htb | htb
+  · exact ⟨hsub ⟨ht, htb⟩, (heq ⟨ht, htb⟩).symm⟩
+  have hγb : flowOf v (ε / 2) (γ 0) = γ (ε / 2) := (heq ⟨hb.le, le_rfl⟩).symm
+  -- From `γ b`, the maximal trajectory is `γ` shifted by `b`.
+  have htb' : (t - ε / 2, flowOf v (ε / 2) (γ 0)) ∈ flowDomain v := by
+    rw [hγb, mem_flowDomain]
+    exact hγ.Ioi_subset_maximalIntegralCurveInterval_of_Ici hb (by rw [mem_Ioi]; linarith)
+  obtain ⟨hmem, hadd⟩ := flowOf_add hv (hsub ⟨hb.le, le_rfl⟩) htb'
+  rw [add_sub_cancel] at hmem hadd
+  refine ⟨hmem, ?_⟩
+  rw [← hadd, hγb, flowOf_apply,
+    hγ.eqOn_maximalIntegralCurve_Ici hv hb (by rw [mem_Ioi]; linarith)]
   simp
 
 /-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
