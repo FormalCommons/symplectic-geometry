@@ -5,9 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
+public import TauCeti.Geometry.Manifold.Complex.LeviForm
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
-import TauCeti.LinearAlgebra.Complex.Module
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.Span
 
 /-!
 # The relative J-convex surrounding where an almost complex structure is integrable
@@ -27,7 +30,8 @@ under `e` of the given sets, and moves each hypothesis to `N` and each conclusio
 critical points by `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and Hessians by
 `criticalHessian_comp_apply`, for the local diffeomorphism `e`, tangent images by
 `IntegrableModel.range_mfderiv_val_comp` and `IntegrableModel.toEndomorphism_comp_mfderivValEquiv`,
-and sets by the open embedding `e`.
+the complex complement by `Submodule.exists_isCompl_span_complex_of_isCompl`
+(`LinearAlgebra/Complex/Span.lean`), and sets by the open embedding `e`.
 
 ## Main results
 
@@ -45,66 +49,6 @@ open Manifold Set Filter Metric TauCeti TauCeti.SmoothAlmostComplexStructure
 open scoped ContDiff Topology Pointwise
 
 namespace SymplecticGeometry
-
-/-- The complex complement on the side of the complex manifold. Let `L` be a real-linear
-automorphism of a complex vector space `E` with `j ∘ L = L ∘ (i •)`, `T` a real subspace, and
-`C` a real subspace invariant under `j` and complementary to `L T ⊔ j (L T)`. Then
-`L⁻¹ C` is a complex subspace complementary to the complex span of `T`, and `L` maps the real
-span of `i • T` and `L⁻¹ C` into `j (L T) ⊔ C`. -/
-private theorem exists_isCompl_span_complex_of_isCompl {E : Type*} [AddCommGroup E]
-    [Module ℂ E] [Module ℝ E] [IsScalarTower ℝ ℂ E] (L : E ≃ₗ[ℝ] E) (j : E →ₗ[ℝ] E)
-    (hjL : ∀ v, j (L v) = L (Complex.I • v)) (T : Submodule ℝ E) {C : Submodule ℝ E}
-    (hCj : ∀ v ∈ C, j v ∈ C) (hC : IsCompl (T.map L.toLinearMap ⊔ (T.map L.toLinearMap).map j) C) :
-    ∃ C' : Submodule ℂ E, IsCompl (Submodule.span ℂ (T : Set E)) C' ∧
-      ∀ w ∈ Submodule.span ℝ (Complex.I • (T : Set E) ∪ (C' : Set E)),
-        L w ∈ (T.map L.toLinearMap).map j ⊔ C := by
-  obtain ⟨C', hC'⟩ := (C.comap L.toLinearMap).exists_restrictScalars_eq_iff_I_smul_mem.2
-    fun v hv ↦ by
-      simp only [Submodule.mem_comap, LinearEquiv.coe_coe] at hv ⊢
-      rw [← hjL]
-      exact hCj _ hv
-  have hC'mem (v : E) : v ∈ C' ↔ L v ∈ C := by
-    rw [← Submodule.restrictScalars_mem ℝ, hC']
-    rfl
-  -- The points of `L⁻¹ (L T ⊔ j (L T))` are the sums `t + i • t'` with `t, t' ∈ T`.
-  have hmem (v : E) : L v ∈ T.map L.toLinearMap ⊔ (T.map L.toLinearMap).map j ↔
-      ∃ t ∈ T, ∃ t' ∈ T, t + Complex.I • t' = v := by
-    simp only [Submodule.mem_sup, Submodule.mem_map, LinearEquiv.coe_coe]
-    constructor
-    · rintro ⟨_, ⟨t, ht, rfl⟩, _, ⟨_, ⟨t', ht', rfl⟩, rfl⟩, h⟩
-      refine ⟨t, ht, t', ht', L.injective ?_⟩
-      rw [map_add, ← hjL, h]
-    · rintro ⟨t, ht, t', ht', rfl⟩
-      exact ⟨L t, ⟨t, ht, rfl⟩, j (L t'), ⟨L t', ⟨t', ht', rfl⟩, rfl⟩, by rw [hjL, map_add]⟩
-  obtain ⟨S, hS⟩ := ((T.map L.toLinearMap ⊔ (T.map L.toLinearMap).map j).comap
-    L.toLinearMap).exists_restrictScalars_eq_iff_I_smul_mem.2 fun v hv ↦ by
-      simp only [Submodule.mem_comap, LinearEquiv.coe_coe] at hv ⊢
-      obtain ⟨t, ht, t', ht', rfl⟩ := (hmem v).1 hv
-      refine (hmem _).2 ⟨-t', T.neg_mem ht', t, ht, ?_⟩
-      rw [smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, neg_add_eq_sub, sub_eq_add_neg,
-        add_comm]
-  have hSmem (v : E) : v ∈ S ↔ L v ∈ T.map L.toLinearMap ⊔ (T.map L.toLinearMap).map j := by
-    rw [← Submodule.restrictScalars_mem ℝ, hS]
-    rfl
-  have hspan : Submodule.span ℂ (T : Set E) = S := by
-    refine le_antisymm (Submodule.span_le.2 fun t ht ↦ (hSmem t).2 ((hmem t).2
-      ⟨t, ht, 0, T.zero_mem, by rw [smul_zero, add_zero]⟩)) fun v hv ↦ ?_
-    obtain ⟨t, ht, t', ht', rfl⟩ := (hmem v).1 ((hSmem v).1 hv)
-    exact Submodule.add_mem _ (Submodule.subset_span ht)
-      (Submodule.smul_mem _ _ (Submodule.subset_span ht'))
-  refine ⟨C', ?_, fun w hw ↦ ?_⟩
-  · rw [hspan, ← Submodule.isCompl_restrictScalars_iff ℝ, hS, hC']
-    rw [Submodule.comap_equiv_eq_map_symm, Submodule.comap_equiv_eq_map_symm]
-    exact Submodule.isCompl_map L.symm hC
-  · have hle : Submodule.span ℝ (Complex.I • (T : Set E) ∪ (C' : Set E)) ≤
-        ((T.map L.toLinearMap).map j ⊔ C).comap L.toLinearMap := by
-      refine Submodule.span_le.2 (union_subset ?_ fun v hv ↦ ?_)
-      · rintro _ ⟨t, ht, rfl⟩
-        refine Submodule.mem_sup_left ⟨L t, ⟨t, ht, rfl⟩, ?_⟩
-        rw [hjL]
-        rfl
-      · exact Submodule.mem_sup_right ((hC'mem v).1 hv)
-    exact hle hw
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
@@ -262,7 +206,8 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     exact this
   have hTNset : (TN : Set E) = (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E) :=
     LinearMap.coe_range _
-  obtain ⟨C', hC', hspan⟩ := exists_isCompl_span_complex_of_isCompl L _ hjL TN hCJ (hTM ▸ hC)
+  obtain ⟨C', hC', hspan⟩ :=
+    Submodule.exists_isCompl_span_complex_of_isCompl L _ hjL TN hCJ (hTM ▸ hC)
   rw [hTNset, ← hTM] at hspan
   rw [hTNset] at hC'
   have hφ'2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 φ' (ι 0) :=
@@ -331,6 +276,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   set ψM := extend hJ ψN φ
   have hψMe (p) : ψM (val hJ p) = ψ p := extend_val hJ ψN φ p
   have hψMcomp : ψM ∘ val hJ = ψ := funext hψMe
+  have hψMo {x} (hx : x ∉ O) : ψM x = φ x := extend_of_notMem hJ ψN φ hx
   have hev {p} {g : M → ℝ} (hp : ψ =ᶠ[𝓝 p] g ∘ val hJ) : ψM =ᶠ[𝓝 (val hJ p)] g := by
     rw [← he.map_nhds_eq p, EventuallyEq, eventually_map]
     filter_upwards [hp] with q hq
@@ -341,7 +287,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   have hcUc : IsCompact (val hJ '' closure U) := hUc.image he.continuous
   refine ⟨val hJ '' U, he.isOpenMap _ hUo, hcUc.of_isClosed_subset isClosed_closure
       (closure_minimal (image_mono subset_closure) hcUc.isClosed), ?_, ?_, κ, hκ, hκ', hκ'', hκid,
-      hκ0, ψM, contMDiffOn_extend hJ ψN φ, fun x hx ↦ extend_of_notMem hJ ψN φ hx, c₀,
+      hκ0, ψM, contMDiffOn_extend hJ ψN φ, fun x hx ↦ hψMo hx, c₀,
       by rwa [Function.comp_apply, heι] at hc₀, val hJ '' V', he.isOpenMap _ hV'o,
       hre ▸ image_subset_range _ _, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
@@ -366,7 +312,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     · obtain ⟨p, rfl⟩ := hmemO hxO
       rw [hψMe]
       exact ha₂ψ p hx
-    · rw [show ψM x = φ x from extend_of_notMem hJ ψN φ hxO]
+    · rw [hψMo hxO]
       exact hx
   · intro p hp
     rw [compVal_extend]
@@ -375,9 +321,9 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
       ext x
       refine ⟨fun ⟨hx, hxc⟩ ↦ ?_, ?_⟩
       · obtain ⟨p, rfl⟩ := hmemO hx
-        exact ⟨p, show ψ p ≤ c₀ by rwa [← hψMe], rfl⟩
+        exact ⟨p, by rwa [mem_ofPred_eq, ← hψMe], rfl⟩
       · rintro ⟨p, hp, rfl⟩
-        exact ⟨val_mem hJ p, show ψM (val hJ p) ≤ c₀ by rwa [hψMe]⟩
+        exact ⟨val_mem hJ p, by rwa [hψMe]⟩
     rw [this]
     exact hψc.image he.continuous
   · intro x hx hxc hcr
