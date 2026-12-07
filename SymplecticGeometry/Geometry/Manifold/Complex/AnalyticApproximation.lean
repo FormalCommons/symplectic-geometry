@@ -227,7 +227,8 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   have hgaφ (j : J) (x) (hx : x ∈ C j) : g ∘ a =ᶠ[𝓝 x] φ := by
     filter_upwards [isOpen_interior.mem_nhds (hCK' j hx)] with u hu
     exact hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)
-  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_c1CloseInCharts_comp hWo (hgω.of_le le_top) he hC
+  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_c1CloseInCharts_comp hWo (hgω.of_le le_top)
+    (fun j ↦ IsManifold.subset_maximalAtlas (he j)) hC
     (fun j x hx ↦ hda x (interior_subset (hCK' j hx)))
     (fun j ↦ hDac.mono ((hCK' j).trans interior_subset))
     (fun j x hx ↦ ⟨haW (interior_subset (hCK' j hx)), by

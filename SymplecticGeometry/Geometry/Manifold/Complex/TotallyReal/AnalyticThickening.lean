@@ -160,7 +160,8 @@ theorem exists_contMDiffOn_omega_near_piOfRealCLM (J : SmoothAlmostComplexStruct
     simp only [g, comp_apply, hvalL y hy, L]
     exact Ψ.toPartialEquiv.left_inv (hUS y hy)
   -- in each chart, closeness to `L'` gives closeness of `g ∘ ψ` to `re`
-  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts he hC
+  obtain ⟨η₀, hη₀, hη₀j⟩ := exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1CloseInCharts
+    (fun j ↦ IsManifold.subset_maximalAtlas (he j)) hC
     hWo (hg.of_le (by simp)) hU hCU (hL'.of_le (by simp)) (fun j x hx ↦ ⟨hCe j hx, by
       simp only [W, mem_preimage, hvalL x (hCU j hx)]
       exact Ψ.toPartialEquiv.map_source (hUS x (hCU j hx))⟩) hε
