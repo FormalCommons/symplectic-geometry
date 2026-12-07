@@ -30,9 +30,10 @@ images is an open condition on the point, where the map is `C¹` with injective 
 so is total reality that need not be maximal.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
-on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
-neighbourhood of `φ` for the compact-open `C¹` topology
-(`SymplecticGeometry.C1CloseInCharts`).
+on compact sets `C k` that `φ` maps into the sources of the charts
+(`SymplecticGeometry.C1CloseInCharts`). Together with differentiability of `ψ` at the points of
+each `C k`, this describes a basic neighbourhood of `φ` for the compact-open `C¹` topology; the
+predicate alone does not ask for differentiability.
 
 ## Main results
 
