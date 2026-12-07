@@ -35,7 +35,11 @@ normalization of `TauCeti.criticalHessian`, the second derivative, this is the p
 image of the core (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`),
 so `D` maps `T` into the core `ℝᵏ × 0` (Tau Ceti's `HasFDerivAt.apply_mem_of_eventually_sub_mem`),
 and onto it since both have dimension `k`. Then `D (j T)`
-is `iℝᵏ × 0`, and `C₁` is the preimage of `0 × ℂᵐ`; the signs come from
+is `iℝᵏ × 0`, and `C₁` is the preimage of `0 × ℂᵐ`. The splitting of the model,
+`SymplecticGeometry.isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst` and
+`SymplecticGeometry.ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst`, carried back through
+`D` by `Submodule.orderIsoMapComap`, makes `C₁` a complement and puts the span of `j T ∪ C₁`
+in `D⁻¹ (ker π₀)`; the signs come from
 `SymplecticGeometry.modelHandleBilin_apply_self_neg`,
 `SymplecticGeometry.modelHandleBilin_apply_self_pos` and
 `SymplecticGeometry.modelHandleBilin_apply_eq_zero`.
@@ -166,81 +170,43 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
       exact hTS u
     · rw [LinearEquiv.finrank_map_eq D.toLinearEquiv, LinearMap.finrank_range_of_inj hγi,
         LinearMap.finrank_range_of_inj modelDisc_injective, finrank_euclideanSpace_fin, hF]
-  have hTD {v : E} (hv : v ∈ T) : D v ∈ S := hTS'.le ⟨v, hv, rfl⟩
-  have hST {z : Z} (hz : z ∈ S) : ∃ t ∈ T, D t = z := by
-    rw [← hTS'] at hz
-    obtain ⟨t, ht, rfl⟩ := hz
-    exact ⟨t, ht, rfl⟩
+  -- Multiplication by `i` on `ℂᵏ × ℂᵐ`, which `D` intertwines with `j`.
+  set J : Z →ₗ[ℝ] Z := (LinearMap.lsmul ℂ Z Complex.I).restrictScalars ℝ
+  have hjmap (P : Submodule ℝ E) :
+      (P.map j).map (D : E →ₗ[ℝ] Z) = (P.map (D : E →ₗ[ℝ] Z)).map J := by
+    have hDJ : (D : E →ₗ[ℝ] Z) ∘ₗ j = J ∘ₗ (D : E →ₗ[ℝ] Z) :=
+      LinearMap.ext fun v ↦ by simp [J, hDj]
+    rw [← Submodule.map_comp, hDJ, Submodule.map_comp]
   -- The complement `C₁ = D⁻¹ (0 × ℂᵐ)`.
-  have hC₁ {v : E} : v ∈ (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
-      (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z) ↔ (D v).1 = 0 := Iff.rfl
-  have hspan : Submodule.span ℝ (j '' Set.range dγ ∪
-      (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
-        (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z)) ≤ K.comap (D : E →ₗ[ℝ] Z) := by
-    refine Submodule.span_le.2 ?_
-    rintro v (⟨_, ⟨u, rfl⟩, rfl⟩ | hv)
-    · obtain ⟨x, hx⟩ := hTS u
-      change D (j (dγ u)) ∈ K
-      rw [hDj, ← hx, mem_ker_modelDiscProj]
-      intro i
-      rw [Prod.smul_fst, PiLp.smul_apply, ContinuousLinearMap.coe_coe, modelDisc_apply_fst_apply]
-      simp
-    · change D v ∈ K
-      rw [mem_ker_modelDiscProj, hC₁.1 hv]
-      intro _
-      simp
-  refine ⟨(LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
-    (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z), fun v hv ↦ ?_, ?_,
-    fun _ ⟨u, hu⟩ hv ↦ ?_, fun v hv hv0 ↦ ?_, fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
-  · rw [hC₁, hDj, Prod.smul_fst, hC₁.1 hv, smul_zero]
-  · constructor
-    · rw [Submodule.disjoint_def]
-      intro v hv hvC
-      obtain ⟨a, ha, b, ⟨t, ht, rfl⟩, rfl⟩ := Submodule.mem_sup.1 hv
-      obtain ⟨x, hx⟩ := hTD ha
-      obtain ⟨x', hx'⟩ := hTD ht
-      have hz : D (a + j t) = modelDisc k m x + Complex.I • modelDisc k m x' := by
-        rw [map_add, hDj, ← hx, ← hx', ContinuousLinearMap.coe_coe]
-      have h₁ : modelDiscProj k m (D (a + j t)) = x := by
-        rw [hz]
-        ext i
-        simp [modelDisc_apply]
-      have h₂ : modelImProj k m (D (a + j t)) = x' := by
-        rw [hz]
-        ext i
-        simp [modelDisc_apply]
-      have h₀ := hC₁.1 hvC
-      have hx0 : x = 0 := by
-        rw [← h₁, modelDiscProj_apply, h₀]
-        ext
-        simp
-      have hx'0 : x' = 0 := by
-        rw [← h₂, modelImProj_apply, h₀]
-        ext
-        simp
-      refine D.map_eq_zero_iff.1 ?_
-      rw [hz, hx0, hx'0]
-      simp
-    · rw [codisjoint_iff, Submodule.eq_top_iff']
-      intro v
-      obtain ⟨t, ht, htx⟩ := hST (LinearMap.mem_range_self _ (modelDiscProj k m (D v)))
-      obtain ⟨t', ht', ht'x⟩ := hST (LinearMap.mem_range_self _ (modelImProj k m (D v)))
-      have hc : D.symm (0, (D v).2) ∈ (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
-          (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z) := by
-        rw [hC₁, D.apply_symm_apply]
-      have hv : v = t + j t' + D.symm (0, (D v).2) := by
-        refine D.injective ?_
-        rw [map_add, map_add, hDj, htx, ht'x, D.apply_symm_apply]
-        exact (modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add (D v)).symm
-      rw [hv]
-      exact Submodule.add_mem_sup (Submodule.add_mem_sup ht (Submodule.mem_map_of_mem ht')) hc
+  set K₁ : Submodule ℝ Z :=
+    LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))
+  set C₁ : Submodule ℝ E := K₁.comap (D : E →ₗ[ℝ] Z) with hC₁
+  have hC₁D : C₁.map (D : E →ₗ[ℝ] Z) = K₁ := Submodule.map_comap_eq_of_surjective D.surjective K₁
+  -- `D` carries the span of `j T ∪ C₁` into `ker π₀`, by the splitting of the model.
+  have hspan : Submodule.span ℝ (j '' Set.range dγ ∪ C₁) ≤ K.comap (D : E →ₗ[ℝ] Z) := by
+    have hT : Set.range dγ = (T : Set E) := Set.ext fun _ ↦ LinearMap.mem_range.symm
+    rw [hT, ← Submodule.map_coe, Submodule.span_union, Submodule.span_eq,
+      Submodule.span_eq, ← Submodule.map_le_iff_le_comap, Submodule.map_sup, hjmap, hTS', hC₁D]
+    exact ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst.ge
+  refine ⟨C₁, fun v hv ↦ ?_, ?_, fun _ ⟨u, hu⟩ hv ↦ ?_, fun v hv hv0 ↦ ?_,
+    fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
+  · have hmem {v : E} : v ∈ C₁ ↔ (D v).1 = 0 := by
+      simp only [C₁, K₁, Submodule.mem_comap, LinearMap.mem_ker]
+      rw [LinearMap.fst_apply, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv]
+    rw [hmem, hDj, Prod.smul_fst, hmem.1 hv, smul_zero]
+  · -- The splitting of the model, carried back through `D`.
+    refine (Submodule.orderIsoMapComap D.toLinearEquiv).isCompl_iff.2 ?_
+    rw [hC₁, ← Submodule.orderIsoMapComap_symm_apply, OrderIso.apply_symm_apply,
+      Submodule.orderIsoMapComap_apply, Submodule.map_sup, hjmap, hTS']
+    exact isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst
   · subst hu
     exact (hH _ _).trans_lt
       (modelHandleBilin_apply_self_neg 2 one_pos (hTS u) (D.map_ne_zero_iff.2 hv))
-  · exact (modelHandleBilin_apply_self_pos 1 two_pos (hspan hv)
+  · exact (modelHandleBilin_apply_self_pos 1 two_pos (Submodule.mem_comap.1 (hspan hv))
       (D.map_ne_zero_iff.2 hv0)).trans_eq (hH _ _).symm
   · subst hu
-    exact (hH _ _).trans (modelHandleBilin_apply_eq_zero 1 2 (hTS u) (hspan hw))
+    exact (hH _ _).trans (modelHandleBilin_apply_eq_zero 1 2 (hTS u)
+      (Submodule.mem_comap.1 (hspan hw)))
 
 end IsWeinsteinStructure
 

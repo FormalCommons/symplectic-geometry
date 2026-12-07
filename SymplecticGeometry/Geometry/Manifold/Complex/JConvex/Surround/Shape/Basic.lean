@@ -49,7 +49,10 @@ that is the locus `y = 0`, `w = 0`.
   of `TauCeti.complexEuclideanEquivRealProd`. By Tau Ceti's
   `TauCeti.norm_complexEuclideanEquivRealProd_symm_sq`, `‖π₀ p‖² + ‖y‖² = ‖x + i y‖²`
   (`SymplecticGeometry.norm_modelDiscProj_sq_add_norm_modelImProj_sq`), so neither projection
-  increases the norm of the first factor;
+  increases the norm of the first factor. The kernel of `π₀` is `iℝᵏ × 0 ⊔ 0 × ℂᵐ`
+  (`SymplecticGeometry.ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst`), and
+  `ℝᵏ × 0 ⊔ iℝᵏ × 0` is a complement of `0 × ℂᵐ`
+  (`SymplecticGeometry.isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst`);
 * `SymplecticGeometry.isSmoothEmbedding_modelDisc`: `ι₀` is a smooth embedding, by Tau Ceti's
   `ContinuousLinearMap.isSmoothEmbedding_of_injective`;
 * `SymplecticGeometry.mfderiv_modelDisc`: its differential at every point is `ι₀` itself;
@@ -327,6 +330,60 @@ theorem isCompl_range_modelDisc_ker_modelDiscProj :
       (LinearMap.ker (modelDiscProj k m).toLinearMap) :=
   (LinearMap.bijective_comp_iff.1 (by
     simpa [← ContinuousLinearMap.coe_comp] using Function.bijective_id)).2.1
+
+/-- The kernel of `π₀`, the vectors `(i y, w)`, is the sum of the image `iℝᵏ × 0` of the model
+disc under multiplication by `i` and the factor `0 × ℂᵐ`. -/
+theorem ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst :
+    LinearMap.ker (modelDiscProj k m).toLinearMap =
+      (LinearMap.range (modelDisc k m).toLinearMap).map
+          ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+            Complex.I).restrictScalars ℝ) ⊔
+        LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m))) := by
+  refine le_antisymm (fun v hv ↦ ?_) (sup_le ?_ fun v hv ↦ ?_)
+  · rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hv
+    rw [← modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add v, hv, map_zero, zero_add]
+    exact Submodule.add_mem_sup (Submodule.mem_map.2
+      ⟨_, LinearMap.mem_range_self _ (modelImProj k m v), by simp⟩) (by simp)
+  · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
+    rw [mem_ker_modelDiscProj]
+    intro j
+    simp [modelDisc_apply]
+  · rw [LinearMap.mem_ker, LinearMap.fst_apply] at hv
+    rw [mem_ker_modelDiscProj, hv]
+    intro _
+    simp
+
+/-- The image `ℝᵏ × 0` of the model disc and its image `iℝᵏ × 0` under multiplication by `i`
+together span a complement of the factor `0 × ℂᵐ`. -/
+theorem isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst :
+    IsCompl (LinearMap.range (modelDisc k m).toLinearMap ⊔
+        (LinearMap.range (modelDisc k m).toLinearMap).map
+          ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+            Complex.I).restrictScalars ℝ))
+      (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))) := by
+  constructor
+  · rw [Submodule.disjoint_def]
+    intro v hv hv₁
+    have hle : LinearMap.range (modelDisc k m).toLinearMap ⊔
+        (LinearMap.range (modelDisc k m).toLinearMap).map
+          ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+            Complex.I).restrictScalars ℝ) ≤
+        LinearMap.ker (LinearMap.snd ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m))) := by
+      refine sup_le ?_ ?_
+      · rintro _ ⟨x, rfl⟩
+        rw [LinearMap.mem_ker, LinearMap.snd_apply, ContinuousLinearMap.coe_coe,
+          modelDisc_apply_snd]
+      · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
+        rw [LinearMap.mem_ker, LinearMap.snd_apply, LinearMap.restrictScalars_apply,
+          LinearMap.lsmul_apply, Prod.smul_snd, ContinuousLinearMap.coe_coe, modelDisc_apply_snd,
+          smul_zero]
+    exact Prod.ext (by simpa using hv₁) (by simpa using hle hv)
+  · rw [codisjoint_iff, Submodule.eq_top_iff']
+    intro v
+    rw [← modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add v]
+    exact Submodule.add_mem_sup (Submodule.add_mem_sup (LinearMap.mem_range_self _ _)
+      (Submodule.mem_map.2 ⟨_, LinearMap.mem_range_self _ (modelImProj k m v), by simp⟩))
+      (by simp)
 
 /-- The model disc is a smooth embedding, of any regularity. -/
 theorem isSmoothEmbedding_modelDisc (n : WithTop ℕ∞) :
