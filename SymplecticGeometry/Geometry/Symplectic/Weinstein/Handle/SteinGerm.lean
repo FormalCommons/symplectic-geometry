@@ -50,8 +50,8 @@ theorem `TauCeti.SymplecticForm.exists_isSymplectomorphism`. The derivative of `
 so the pullback of `ω_φ` along `q` agrees with `σ` at `p`, and in particular the two have the same
 symplectic orientation there. In dimension zero this holds as well, with no separate argument.
 The Morse data move along the local diffeomorphism `L ∘ q` by
-`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp` and
-`SymplecticGeometry.manifoldMorseIndex_const_add_modelHandle_comp`.
+`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp` and
+`SymplecticGeometry.manifoldMorseIndex_comp_modelHandle_comp`, for `k₁ = (c + ·)`.
 
 ## Main results
 
@@ -162,7 +162,7 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     rw [hdqx, mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p)]
     exact congrArg T (tangentCoordChange_self (I := 𝓘(ℝ, E)) (x := p) (by simp))
   set ψ : W → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (q x)
-  have hφq : ⇑φ ∘ q = fun x ↦ c + modelHandle k m a b (ψ x) := funext fun x ↦ by simp [ψ, hφ]
+  have hφq : ⇑φ ∘ q = (c + ·) ∘ modelHandle k m a b ∘ ψ := funext fun x ↦ by simp [ψ, hφ]
   have hψp : ψ ⟨p, hpW⟩ = 0 := by simp [ψ, hq0]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ∞ ψ ⟨p, hpW⟩ :=
@@ -230,10 +230,12 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     exact (key _ hq0 _ _).trans ((hnd₀.symplecticFormAt_apply 0 _ _).symm.trans
       (SymplecticForm.isSymplectomorphism_iff.1 hT v w))
   · rw [hφq]
-    exact isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp hψ (by simp) hψp ha hb c
+    exact isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp hψ (by simp) hψp ha hb
+      (contDiffAt_const.add contDiffAt_id) (by simp)
   · simp [hq0, hφ, modelHandle_def]
   · rw [hφq]
-    exact manifoldMorseIndex_const_add_modelHandle_comp hψ (by simp) hψp ha hb c
+    exact manifoldMorseIndex_comp_modelHandle_comp hψ (by simp) hψp ha hb
+      (contDiffAt_const.add contDiffAt_id) (by simp)
 
 end SymplecticGeometry
 
