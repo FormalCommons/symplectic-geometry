@@ -18144,7 +18144,7 @@ disc of `Surround/` (`IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
 dimension `k = finrank ℝ F` is at most `n`, by total reality.
 
 *The statement (issue 19f6).* In
-`Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`:
+`Geometry/Manifold/Complex/TotallyReal/DiscNeighborhood.lean`:
 
 ```lean
 theorem SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc
@@ -18417,7 +18417,8 @@ asks that.
   `(x, y) ↦ x + I y`. Step 7 includes the tame Cayley cut-off
   `cayleyCutoff`, in `Geometry/Symplectic/Manifold/AlmostComplex/CayleyCutoff.lean`.
   Expected size: 400 lines.
-- 19f6, same file: steps 2–4 and 9 and the theorem above. Expected
+- 19f6, `Geometry/Manifold/Complex/TotallyReal/DiscNeighborhood.lean`:
+  steps 2–4 and 9 and the theorem above. Expected
   size: 400 lines.
 
 ### `Geometry/Symplectic/Weinstein/Complement/`
@@ -20526,7 +20527,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f3 | The blend of the first-order extension with a holomorphic map | `Complex/TotallyReal/FirstOrderExtension.lean` | — | 250 |
 | 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
 | 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
-| 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19d3, 19f1, 19f2, 19f5 | 400 |
+| 19f6 | The integrable structure across one handle | `Complex/TotallyReal/DiscNeighborhood.lean` | 19b, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
 | 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
 | 19g2 | The normal Hessian along a totally real subspace | `Analysis/InnerProductSpace/NormalHessian.lean`, `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
