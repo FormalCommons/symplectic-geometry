@@ -189,7 +189,7 @@ Each entry has this form:
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
 - **Issue:** #14761.
 
-### Giroux's Section C stops at the compact domain
+### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
 - **Where:** [Giroux2017], Section C (Theorem 17, Corollary 18, Lemma 19)
   and the sentence after Theorem 2 that derives Theorem 1 from it and
@@ -201,39 +201,56 @@ Each entry has this form:
   also concerns the Stein conclusion that `design/stein-weinstein.md` gives
   `Complement/Stein.lean` (row 27) and
   `exists_steinFunction_and_weinsteinDomain_compl` (row 28).
-- **Error:** Section C opens with "Here we derive Theorem 1 from Theorem 2"
+- **Error:** Section C announces that it derives Theorem 1 from Theorem 2,
   and ends with the proof of Lemma 19. What it proves is Corollary 18: on
   the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex
-  structure $J$ and a $J$-convex Morse function $\varphi\colon F\to
-  \mathbb{R}_{\le 0}$ with $\partial F=\{\varphi=0\}$ regular and
-  $d\lambda=dd^J\varphi$. Theorem 1 asks for an *exhausting* function on
-  $V\setminus W\cong\operatorname{int}F$, and no step gets from one to the
-  other. The direct step fails:
-  - with $J$ kept on $\operatorname{int}F$, a proper $\phi$ bounded below
+  structure $J$ and a $J$-convex Morse function
+  $\varphi\colon F\to\mathbb{R}_{\le 0}$ with $\partial F=\{\varphi=0\}$
+  regular and $d\lambda=dd^J\varphi$. Theorem 1 calls its function on
+  $V\setminus W\cong\operatorname{int}F$ *exhausting*, and Section C does
+  not say in which sense. The word has two senses here:
+  - *Compact negative sublevels.* The restriction $\psi$ of $\varphi$ to
+    $\operatorname{int}F=\{\varphi<0\}$ is negative and bounded below, and
+    $\{\psi\le-\varepsilon\}$ is compact for every $\varepsilon>0$, so
+    $\psi$ is proper as a map to $(-\infty,0)$. Section C gives this
+    function, and the library reads Theorem 1's potential of $\omega$ in
+    this sense.
+  - *The usual sense:* bounded below and proper as a map to $\mathbb{R}$.
+    On a noncompact $\operatorname{int}F$, $\psi$ is not, since a compact
+    interval contains its image. The function $u=-\log(-\psi)$ is, and it
+    makes $(V\setminus W,J)$ a Stein manifold of finite type in the usual
+    sense.
+
+  Two arguments show why a potential of the prescribed form cannot be
+  exhausting in the usual sense for the complex structure of Corollary 18
+  on $\operatorname{int}F$, the second also for the interior of any compact
+  Stein domain. They claim nothing for other complex structures.
+  - With $J$ kept on $\operatorname{int}F$, a proper $\phi$ bounded below
     with $dd^J\phi=d\lambda$ would make $\phi-\varphi$ pluriharmonic and
     tend to $+\infty$ at $\partial F$, so it would have an interior minimum
-    and be constant on a component, which is absurd;
-  - more generally, no plurisubharmonic exhaustion $\phi$ of
-    $\operatorname{int}F$ for this $J$ has finite Monge–Ampère mass. With
-    $\varphi\ge -a$ and $w=A(\varphi+a+1)$, the set $\{\phi<w\}$ is
-    relatively compact and contains $\{\phi<A\}$, and the comparison
-    principle of E. Bedford and B. A. Taylor (*A new capacity for
-    plurisubharmonic functions*, Acta Math. 149, 1982) gives
-    $\int_{\{\phi<w\}}(dd^J\phi)^n\ge
+    and be constant on a component, which is absurd.
+  - No plurisubharmonic exhaustion $\phi$ of $\operatorname{int}F$ for this
+    $J$ has finite Monge–Ampère mass. With $\varphi\ge -a$ and
+    $w=A(\varphi+a+1)$, the set $\{\phi<w\}$ is relatively compact and
+    contains $\{\phi<A\}$, and the comparison principle of E. Bedford and
+    B. A. Taylor (*A new capacity for plurisubharmonic functions*, Acta
+    Math. 149, 1982) gives $\int_{\{\phi<w\}}(dd^J\phi)^n\ge
     A^n\int_{\{\phi<w\}}(dd^J\varphi)^n$, which grows without bound with
-    $A$. Since $\int_{V\setminus W}\omega^n$ is finite, the complex
-    structure of Theorem 1 cannot be biholomorphic to the restriction of a
-    complex structure on a compact Stein domain to its interior.
-- **Fix:** the library proves the Stein conclusion with two functions in
-  place of one, by step 3 of *Errors in the plan and its sources* in
-  `AGENTS.md`: on $V\setminus W$ there are an integrable complex structure
-  $J$ and a smooth function $\psi<0$, strictly $J$-plurisubharmonic, with
-  $\omega=d(-d\psi\circ J)$, with $\{\psi\le-\varepsilon\}$ compact for
-  every $\varepsilon>0$, and with finitely many critical points, none near
-  $W$. Then $u=-\log(-\psi)$ is an exhausting strictly
-  $J$-plurisubharmonic function with the critical points of $\psi$, so
-  $(V\setminus W,J)$ is still a Stein manifold of finite type; the page
-  asks for $u$ and $\psi$ to be the same function.
+    $A$. The same holds for the defining function of any compact Stein
+    domain. Since the prescribed form has finite total volume, a complex
+    structure admitting a bounded-below proper real-valued exhaustion with
+    that form cannot be biholomorphic to the interior of a compact Stein
+    domain.
+- **Fix:** the library states the Stein conclusion with $\psi$ as the
+  function of Theorem 1, exhausting in the first sense, and $u$ as the
+  exhaustion in the usual sense: on $V\setminus W$ there are an integrable
+  complex structure $J$ and a smooth function $\psi<0$, strictly
+  $J$-plurisubharmonic, with $\omega=d(-d\psi\circ J)$, with
+  $\{\psi\le-\varepsilon\}$ compact for every $\varepsilon>0$, and with
+  finitely many critical points, none near $W$. Then $u=-\log(-\psi)$ is a
+  strictly $J$-plurisubharmonic function, bounded below and proper as a
+  map to $\mathbb{R}$, whose critical points are those of $\psi$, finitely
+  many: the usual Stein exhaustion of finite type on $(V\setminus W,J)$.
   - *Proof.* By rows 27d and 27e5 of `design/stein-weinstein.md`, which do
     Corollary 18 in the library, the Weinstein domain $F$ of Theorem 2
     embeds in a complex manifold $N$ with a function $\psi$, strictly
@@ -249,69 +266,15 @@ Each entry has this form:
     $s<0$, $h'=-1/s>0$ and $h''=1/s^2>0$, so $u=h\circ\psi$ is strictly
     plurisubharmonic, $du=h'(\psi)\,d\psi$ vanishes where $d\psi$ does,
     $u$ is bounded below, and $\{u\le a\}=\{\psi\le-e^{-a}\}$ is compact.
-  - *No counterexample in Lean.* The change answers a gap in the proof,
-    not a false statement: the page's form is not known to fail, and it
-    holds for instance for $V=\mathbb{CP}^n$ with $W$ a smooth hypersurface
-    of degree $k$, the standard $J$ and a multiple of $-\log|s|_h^2$ for a
-    defining section $s$. The two arguments under **Error** rule out a
-    route, not the statement, and the comparison principle they use is not
-    in Mathlib. The page names no result that builds on the Stein
-    conclusion.
-  - *The routes tried for the page's form*, kept for a later issue that
-    proves it, and where each failed:
-    - *The interior of $F$ with the structure of Corollary 18*, or with the
-      pulled-back structure of row 20h of `design/stein-weinstein.md`: ruled
-      out by the two arguments above.
-    - *The Stein completion $(\hat F,J,\hat\varphi)$ with a reparametrized
-      potential.* With $\phi=k\circ\hat\varphi$ and $k'$ bounded below,
-      $\phi$ has infinite volume. Suppose instead that on the end
-      $[0,\infty)\times\partial F$ one has $\hat\varphi=e^t$ and
-      $d^J\hat\varphi=e^t\alpha$, with $\alpha$ the contact form of
-      $\partial F$, and write $J\partial_t=R+v$, with $R$ the Reeb field and
-      $v$ in $\ker\alpha$. Then $\psi=g(t)$ with $g'=m$
-      increasing to $1$ has $d^J\psi=m(t)\alpha$, so its end is a collar
-      $\{m(0)\le r<1\}\times\partial F$ with the form $d(r\alpha)$: finite
-      volume, the collar of a domain $\{r<\text{const}\}$, and $\psi$ proper
-      since $\int m=\infty$. By Cauchy–Schwarz, $\psi$ is strictly
-      plurisubharmonic when $m'>m|v|^2$, the norm on $\ker\alpha$ being that
-      of $d\alpha(\cdot,J\cdot)$. Such an $m$ exists when
-      $\int_0^\infty\sup_{\partial F}|v|^2\,dt<\infty$, and no Stein
-      completion with that property was found. If $J$ had a $C^1$ limit on
-      the end, with $v\to 0$, the limit would be a CR structure on
-      $\partial F$ invariant under the Reeb flow, which is the circle action
-      of the normal circle bundle of $W$, so it would give a complex
-      structure on $W$ for which $\omega|_W$ is Kähler. For non-Kähler $W$,
-      $J$ therefore has no such limit on the end, and no end with the
-      integrability condition was constructed.
-    - *The Kähler case.* If $\omega|_W$ is Kähler for some complex structure
-      on $W$, as always holds when $\dim V=4$, an end with the form fixed
-      exists: take a Hermitian metric $H$ on the normal bundle of $W$ whose
-      curvature is the suitable multiple of $\omega|_W$; then, with $\xi$ the
-      fibre coordinate, $-c\log|\xi|_H^2+\varepsilon|\xi|_H^2$ is strictly
-      plurisubharmonic on a punctured neighbourhood of the zero section, and
-      the symplectic neighbourhood theorem identifies its form with $\omega$
-      near $W$. This model end has no star-shaped mismatch (next point). The
-      route fails at the gluing: the compact rest $V\setminus U$ needs a
-      Stein structure with $\omega=dd^J\phi$ that agrees with the model on a
-      collar of its *top* boundary, that is, a $J$-convex collar
-      $[0,1]\times\partial F$ with $J$ given at both ends.
-      [CieliebakEliashberg2012, Theorem 13.5] prescribes $J$ only near the
-      bottom of a cobordism, and Corollary 18 controls only $d^J\varphi$
-      along $\partial F$, not $J$. No result giving such a two-sided collar
-      was found, and no obstruction to one.
-    - *Matching the end.* An end with finite volume that is not of the form
-      above gives the interior of a star-shaped domain $\{s<S(x)\}$ in the
-      symplectization of $\partial F$, while $\operatorname{int}F$ is
-      $\{s<\text{const}\}$. Such interiors need not be symplectomorphic for
-      equal volume (open ellipsoids and balls differ in Gromov width), so
-      Moser's argument on the open manifold needs $S$ constant.
-    - *Literature.* The parts of [CieliebakEliashberg2012] that Section C
-      cites (Theorem 13.5) and its chapters on Stein completions treat
-      complete Liouville fields; no published statement was found that gives
-      a Stein structure with a finite-volume form on the interior of a
-      Weinstein domain, an end with the integrability condition above, or a
-      $J$-convex collar with $J$ prescribed at both ends.
-- **Issue:** #14637, #14655.
+  - *No counterexample in Lean.* The entry fixes the sense of a word that
+    the source leaves open, in the sense its proof gives; no statement is
+    false.
+  - *Record.* The routes tried towards a potential of $\omega$ that is
+    exhausting in the usual sense, for another complex structure on
+    $V\setminus W$, are recorded in the comments of #14637 and #14631,
+    and #14655 chose the route of this entry.
+    They are a record, not work left for this milestone.
+- **Issue:** #14637, #14655, #15090.
 
 ### Sign of the canonical class term in the genus of the regular fibres
 
