@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExt
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
@@ -227,9 +228,7 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
     have hW : IsOpen (U ∩ φ ⁻¹' (e k).source) :=
       hφ.continuousOn.isOpen_inter_preimage hU (e k).open_source
     have hd : ContDiffOn ℝ 1 (e k ∘ φ) (U ∩ φ ⁻¹' (e k).source) :=
-      contMDiffOn_iff_contDiffOn.1 <|
-        (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (he k))).comp
-          (hφ.mono inter_subset_left) fun _ hx ↦ hx.2
+      hφ.contDiffOn_chart_comp_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (he k))
     have hcont : ContinuousOn (fun x ↦ fderiv ℝ (e k ∘ φ) x) (C k) :=
       (hd.continuousOn_fderiv_of_isOpen hW le_rfl).mono fun x hx ↦ ⟨hCU k hx, hφe k hx⟩
     have hL (x : F) (hx : x ∈ C k) :

@@ -30,6 +30,10 @@ expression in every chart, and so does a smooth map from a normed space into a m
   is `C^n` in every chart, on the points of the chart target that the inverse chart sends into `s`.
 * `ContMDiffOn.contDiffOn_extChartAt_comp`: a map from a normed space into a manifold, `C^n` on a
   set, is `C^n` in every chart where its reading is defined.
+* `ContMDiffOn.contDiffOn_chart_comp_of_mem_maximalAtlas`: the same for every chart of the
+  maximal atlas of a manifold modelled on a normed space, not only the preferred ones. It is the
+  counterpart of Tau Ceti's `ContMDiffOn.contDiffOn_comp_symm_of_mem_maximalAtlas`, which reads a
+  map out of the manifold through the inverse of such a chart.
 -/
 
 public section
@@ -73,5 +77,16 @@ theorem ContMDiffOn.contDiffOn_extChartAt_comp {g : F → M}
     {s : Set F} (hg : ContMDiffOn 𝓘(𝕜, F) I n g s) (x : M) :
     ContDiffOn 𝕜 n (extChartAt I x ∘ g) (s ∩ g ⁻¹' (chartAt H x).source) :=
   (contMDiffOn_extChartAt.comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2).contDiffOn
+
+/-- A map `g` from a normed space into a manifold `N` modelled on `E` itself, `C^n` on a set `s`,
+read in a chart `e` of the `C^n` maximal atlas of `N`: the map `e ∘ g` is `C^n` on the points of
+`s` that `g` sends into the source of `e`. -/
+theorem ContMDiffOn.contDiffOn_chart_comp_of_mem_maximalAtlas {N : Type*} [TopologicalSpace N]
+    [ChartedSpace E N] {m : WithTop ℕ∞} {g : F → N} {s : Set F}
+    (hg : ContMDiffOn 𝓘(𝕜, F) 𝓘(𝕜, E) m g s) {e : OpenPartialHomeomorph N E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) m N) :
+    ContDiffOn 𝕜 m (e ∘ g) (s ∩ g ⁻¹' e.source) :=
+  contMDiffOn_iff_contDiffOn.1 <|
+    (contMDiffOn_of_mem_maximalAtlas he).comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
 
 end

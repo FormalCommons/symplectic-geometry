@@ -634,9 +634,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
   have hW : IsOpen W := hφ.continuousOn.isOpen_inter_preimage hU e.open_source
   have hx₀W : x₀ ∈ W := ⟨hx₀, hpe⟩
   have hd : ContDiffOn ℝ ∞ (e ∘ φ) W :=
-    contMDiffOn_iff_contDiffOn.1 <|
-      (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas he)).comp
-        (hφ.mono inter_subset_left) fun _ hx ↦ hx.2
+    hφ.contDiffOn_chart_comp_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas he)
   set ψ : EuclideanSpace ℝ ι → EuclideanSpace ℂ ι := fun x ↦ L (e (φ (q x)))
   set x₀' := q.symm x₀
   have hψ : ContDiffOn ℝ ∞ ψ (q ⁻¹' W) :=
