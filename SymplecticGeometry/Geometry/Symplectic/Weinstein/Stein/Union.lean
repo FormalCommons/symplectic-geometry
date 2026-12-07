@@ -16,6 +16,7 @@ condition. This file proves that it holds on the empty open set and passes to un
 
 * `SymplecticGeometry.IsSteinStructureOn.iSup`: a Stein structure on each `O i` is a Stein
   structure on `⨆ i, O i`.
+* `SymplecticGeometry.IsSteinStructureOn.sup`: the case of two open sets, `O₁ ⊔ O₂`.
 * `SymplecticGeometry.isSteinStructureOn_bot`: any data form a Stein structure on `⊥`, the union
   of the empty family.
 
@@ -73,6 +74,13 @@ theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
     (h hp.choose).isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le (le_iSup O _) hK hc
       hp.choose_spec
   exact ⟨hK, hc, fun p ↦ (H p).1, Subtype.ext (funext fun p ↦ (H p).2.1), fun p ↦ (H p).2.2⟩
+
+/-- **Stein structures glue over a union of two open sets.** If `(J, σ, X, f)` is a Stein
+structure on `O₁` and on `O₂`, then it is a Stein structure on `O₁ ⊔ O₂`. -/
+theorem IsSteinStructureOn.sup {O₁ O₂ : Opens M} (h₁ : IsSteinStructureOn J σ X f O₁)
+    (h₂ : IsSteinStructureOn J σ X f O₂) : IsSteinStructureOn J σ X f (O₁ ⊔ O₂) := by
+  rw [sup_eq_iSup]
+  exact IsSteinStructureOn.iSup fun b ↦ by cases b; exacts [h₂, h₁]
 
 /-- **Stein structures on the empty set.** Any almost complex structure, form, vector field and
 function form a Stein structure on the empty open set `⊥`. -/
