@@ -13,13 +13,16 @@ public import TauCeti.LinearAlgebra.QuadraticForm.PosDef
 
 For a quadratic form `Q` on a real module, the set `{v | Q v ≤ 1}` is the ellipsoid of `Q` when
 `Q` is positive definite. This file shows that this set determines a positive definite form, and
-computes its image under a linear equivalence.
+computes its image under a linear equivalence. It also pulls positive definiteness on a submodule
+back along an injective linear map.
 
 ## Main results
 
 * `QuadraticMap.PosDef.eq_of_setOfPred_le_one_eq`: if `Q` is positive definite and
   `{v | Q v ≤ 1} = {v | Q' v ≤ 1}`, then `Q = Q'`.
 * `QuadraticMap.image_setOfPred_le_one`: `e '' {v | Q v ≤ 1} = {w | Q (e.symm w) ≤ 1}`.
+* `QuadraticMap.PosDef.comp_restrict`: if `Q` is positive definite on `S` and an injective
+  linear map `f` sends `T` into `S`, then `Q.comp f` is positive definite on `T`.
 
 ## References
 
@@ -70,6 +73,23 @@ theorem image_setOfPred_le_one (Q : QuadraticMap R M N) (e : M ≃ₗ[R] P) :
     e '' {v | Q v ≤ 1} = {w | Q.comp (e.symm : P →ₗ[R] M) w ≤ 1} := by
   rw [e.image_eq_preimage_symm]
   rfl
+
+end QuadraticMap
+
+namespace QuadraticMap
+
+variable {R M N P : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N] [PartialOrder N] [AddCommMonoid P] [Module R P]
+
+/-- If `Q` is positive definite on a submodule `S` and an injective linear map `f` sends a
+submodule `T` into `S`, then the pullback `Q.comp f` is positive definite on `T`. -/
+theorem PosDef.comp_restrict {Q : QuadraticMap R M N} {S : Submodule R M}
+    (hQ : (Q.restrict S).PosDef) (f : P →ₗ[R] M) (hf : Function.Injective f)
+    {T : Submodule R P} (hT : ∀ v ∈ T, f v ∈ S) : ((Q.comp f).restrict T).PosDef := by
+  intro v hv
+  have := hQ ⟨f v, hT v v.property⟩
+    fun h ↦ hv (Subtype.ext (hf (by simpa using congrArg Subtype.val h)))
+  simpa only [restrict_apply, comp_apply] using this
 
 end QuadraticMap
 

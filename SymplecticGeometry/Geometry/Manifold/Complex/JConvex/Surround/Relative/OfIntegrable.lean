@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Span
+import SymplecticGeometry.LinearAlgebra.QuadraticForm.PosDef
 
 /-!
 # The relative J-convex surrounding where an almost complex structure is integrable
@@ -28,10 +29,13 @@ the extension to `M` of the function on `N`, equal to the given `φ` off `O`.
 The proof applies the theorem on `N` to `φ ∘ e`, the lift of `ι`, `φ' ∘ e` and the preimages
 under `e` of the given sets, and moves each hypothesis to `N` and each conclusion back to `M`:
 critical points by `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and Hessians by
-`criticalHessian_comp_apply`, for the local diffeomorphism `e`, tangent images by
+`criticalHessian_comp_apply`, for the local diffeomorphism `e`, with positive definiteness pulled
+back by `QuadraticMap.PosDef.comp_restrict`, tangent images by
 `IntegrableModel.range_mfderiv_val_comp` and `IntegrableModel.toEndomorphism_comp_mfderivValEquiv`,
 the complex complement by `Submodule.exists_isCompl_span_complex_of_isCompl`
-(`LinearAlgebra/Complex/Span.lean`), and sets by the open embedding `e`.
+(`LinearAlgebra/Complex/Span.lean`), and sets by the open embedding `e`, with
+`IntegrableModel.extend_eventuallyEq_of_eventuallyEq_comp` and
+`IntegrableModel.inter_preimage_extend` for the extension.
 
 ## Main results
 
@@ -54,6 +58,92 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : TopologicalSpace.Opens M}
+
+omit [T2Space M] [FiniteDimensional ℝ F] in
+open IntegrableModel in
+/-- The data at the centre `p₀ = lift hJ ι hιO 0` of the lifted disc that the relative
+surrounding on `N` asks for, read off the data at `ι 0` on `M` through the derivative of
+`e : N → M` at `p₀`: a complex complement of the complex span of the tangent image of the lift,
+and the definiteness and orthogonality of the critical Hessian of `φ' ∘ e` at `p₀`. -/
+private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O).IsIntegrable)
+    {ι : F → M} (hιO : ∀ x, ι x ∈ O) {φ' : M → ℝ} (hφ'O : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ' O)
+    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ') {C : Submodule ℝ E}
+    (hCJ : ∀ v ∈ C, J.toEndomorphism (ι 0) v ∈ C)
+    (hC : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap ⊔
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
+        (J.toEndomorphism (ι 0)).toLinearMap) C)
+    (hT : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).restrict
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)).PosDef)
+    (hNpos : ((criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap.restrict
+      ((LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
+        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C)).PosDef)
+    (hTN : ∀ v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap,
+      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
+        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C,
+        criticalHessian 𝓘(ℝ, E) φ' (ι 0) v w = 0) :
+    ∃ C' : Submodule ℂ E,
+      IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E))
+        C' ∧
+      ((-(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0)).toBilinForm.toQuadraticMap
+        ).restrict
+          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap)).PosDef ∧
+      ((criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0)).toBilinForm.toQuadraticMap.restrict
+        (Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) :
+          Set E) ∪ (C' : Set E)))).PosDef ∧
+      ∀ v ∈ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0),
+        ∀ w ∈ Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) :
+          Set E) ∪ (C' : Set E)),
+          criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0) v w = 0 := by
+  set p₀ := lift hJ ι hιO 0
+  have heι : val hJ p₀ = ι 0 := val_lift hJ ι hιO 0
+  -- The derivative `L` of `e` at `p₀`, which carries multiplication by `i` to `J (ι 0)`.
+  let L : E ≃ₗ[ℝ] E := (mfderivValEquiv hJ p₀).toLinearEquiv
+  have hL (v : E) : L v = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ v := mfderivValEquiv_apply hJ p₀ v
+  have hjL (v : E) : (J.toEndomorphism (ι 0)).toLinearMap (L v) = L (Complex.I • v) := by
+    have := LinearMap.congr_fun (toEndomorphism_comp_mfderivValEquiv hJ p₀) v
+    rw [toEndomorphism_ofComplexManifold, heι] at this
+    exact this
+  set TN : Submodule ℝ E :=
+    LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap
+  have hTM : LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap =
+      TN.map L.toLinearMap := by
+    have := range_mfderiv_val_comp hJ (I' := 𝓘(ℝ, F)) (f := lift hJ ι hιO) (x := 0)
+    rw [val_comp_lift hJ ι hιO] at this
+    exact this
+  have hTNset : (TN : Set E) = (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E) :=
+    LinearMap.coe_range _
+  obtain ⟨C', hC', hspan⟩ :=
+    Submodule.exists_isCompl_span_complex_of_isCompl L _ hjL TN hCJ (hTM ▸ hC)
+  rw [hTNset, ← hTM] at hspan
+  rw [hTNset] at hC'
+  -- The critical Hessian of `φ' ∘ e` at `p₀` is that of `φ'` at `ι 0`, pulled back by `L`.
+  have hφ'2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 φ' (ι 0) :=
+    (hφ'O.contMDiffAt (O.isOpen.mem_nhds (hιO 0))).of_le (by norm_cast)
+  have hH (u w : E) : criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀ u w =
+      criticalHessian 𝓘(ℝ, E) φ' (ι 0) (L u) (L w) := by
+    rw [hL, hL]
+    exact criticalHessian_comp_apply heι hφ'2 ((contMDiff_val hJ).contMDiffAt.of_le
+      (by norm_cast)) hcrit u w
+  have hQ : (criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
+      (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap.comp L.toLinearMap :=
+    QuadraticMap.ext fun v ↦ by
+      simp only [LinearMap.BilinMap.toQuadraticMap_apply, ContinuousLinearMap.toBilinForm_apply]
+      exact hH v v
+  have hLT {v : E} (hv : v ∈ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E)) :
+      L v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap := by
+    rw [hTM]
+    exact Submodule.mem_map_of_mem (by rwa [← SetLike.mem_coe, hTNset])
+  refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans (hTN _ (hLT hv) _ (hspan w hw))⟩
+  · have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
+        (-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).comp L.toLinearMap := by
+      rw [hQ]
+      -- `-(Q.comp f) = (-Q).comp f` holds by definition, and Mathlib has no lemma for it.
+      rfl
+    rw [hQ']
+    exact QuadraticMap.PosDef.comp_restrict hT L.toLinearMap L.injective
+      fun v hv ↦ hLT (hTNset ▸ hv)
+  · rw [hQ]
+    exact QuadraticMap.PosDef.comp_restrict hNpos L.toLinearMap L.injective hspan
 
 open IntegrableModel in
 /-- **The J-convex surrounding relative to a Stein germ, where `J` is integrable.** Let `J` be
@@ -188,70 +278,10 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   have hcritN : lift hJ ι hιO 0 ∈ criticalPoints 𝓘(ℝ, E) (φ' ∘ val hJ) := by
     rw [hcrite, heι]
     exact hcrit
-  -- The tangent data at the centre of the disc, read through the derivative `L` of `e`.
+  -- The tangent data at the centre of the disc.
   set p₀ := lift hJ ι hιO 0
-  let L : E ≃ₗ[ℝ] E := (mfderivValEquiv hJ p₀).toLinearEquiv
-  have hL (v : E) : L v = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ v := mfderivValEquiv_apply hJ p₀ v
-  have hjL (v : E) : (J.toEndomorphism (ι 0)).toLinearMap (L v) = L (Complex.I • v) := by
-    have := LinearMap.congr_fun (toEndomorphism_comp_mfderivValEquiv hJ p₀) v
-    rw [toEndomorphism_ofComplexManifold] at this
-    rw [heι 0] at this
-    exact this
-  set TN : Submodule ℝ E :=
-    LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap
-  have hTM : LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap =
-      TN.map L.toLinearMap := by
-    have := range_mfderiv_val_comp hJ (I' := 𝓘(ℝ, F)) (f := lift hJ ι hιO) (x := 0)
-    rw [val_comp_lift hJ ι hιO] at this
-    exact this
-  have hTNset : (TN : Set E) = (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E) :=
-    LinearMap.coe_range _
-  obtain ⟨C', hC', hspan⟩ :=
-    Submodule.exists_isCompl_span_complex_of_isCompl L _ hjL TN hCJ (hTM ▸ hC)
-  rw [hTNset, ← hTM] at hspan
-  rw [hTNset] at hC'
-  have hφ'2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 φ' (ι 0) :=
-    (hφ'O.contMDiffAt (O.isOpen.mem_nhds (hιO 0))).of_le (by norm_cast)
-  have hH (u w : TangentSpace 𝓘(ℝ, E) p₀) : criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀ u w =
-      criticalHessian 𝓘(ℝ, E) φ' (ι 0) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ u)
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ w) :=
-    criticalHessian_comp_apply (heι 0) hφ'2 ((contMDiff_val hJ).contMDiffAt.of_le
-      (by norm_cast)) hcrit u w
-  have hLT {v : E} (hv : v ∈ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E)) :
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ v ∈
-        LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap := by
-    have h1 : L v ∈ TN.map L.toLinearMap :=
-      Submodule.mem_map_of_mem (by rwa [← SetLike.mem_coe, hTNset])
-    rw [← hTM, hL] at h1
-    exact h1
-  have hLne {v : E} (hv : v ≠ 0) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p₀ v ≠ 0 := by
-    intro h0
-    exact hv (L.injective (by rw [map_zero, hL]; exact h0))
-  have hTN' : ((-(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap)).PosDef := by
-    intro v hv
-    have := hT ⟨_, hLT (hTNset ▸ v.property)⟩
-      (fun h0 ↦ hLne (fun h ↦ hv (Subtype.ext h)) (congrArg Subtype.val h0))
-    simp only [QuadraticMap.restrict_apply, _root_.neg_apply,
-      LinearMap.BilinMap.toQuadraticMap_apply, ContinuousLinearMap.toBilinForm_apply]
-    rw [hH]
-    exact this
-  have hNposN : ((criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap.restrict
-      (Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E) ∪
-        (C' : Set E)))).PosDef := by
-    intro v hv
-    have := hNpos ⟨_, hL v.val ▸ hspan v.val v.property⟩
-      (fun h0 ↦ hLne (fun h ↦ hv (Subtype.ext h)) (congrArg Subtype.val h0))
-    simp only [QuadraticMap.restrict_apply, LinearMap.BilinMap.toQuadraticMap_apply,
-      ContinuousLinearMap.toBilinForm_apply]
-    rw [hH]
-    exact this
-  have hTNN : ∀ v ∈ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0),
-      ∀ w ∈ Submodule.span ℝ
-        (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E) ∪ (C' : Set E)),
-        criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀ v w = 0 := by
-    intro v hv w hw
-    exact (hH v w).trans (hTN _ (hLT hv) _ (hL w ▸ hspan w hw))
+  obtain ⟨C', hC', hTN', hNposN, hTNN⟩ :=
+    exists_isCompl_criticalHessian_comp_val hJ hιO hφ'O hcrit hCJ hC hT hNpos hTN
   -- The sets on `N`.
   have hKO : K ⊆ range (val hJ) := hre ▸ fun x hx ↦ hφ0O (hKφ hx).2
   have hKcN : IsCompact (val hJ ⁻¹' K) := (he.isInducing.isCompact_preimage_iff hKO).2 hKc
@@ -277,10 +307,6 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   have hψMe (p) : ψM (val hJ p) = ψ p := extend_val hJ ψN φ p
   have hψMcomp : ψM ∘ val hJ = ψ := funext hψMe
   have hψMo {x} (hx : x ∉ O) : ψM x = φ x := extend_of_notMem hJ ψN φ hx
-  have hev {p} {g : M → ℝ} (hp : ψ =ᶠ[𝓝 p] g ∘ val hJ) : ψM =ᶠ[𝓝 (val hJ p)] g := by
-    rw [← he.map_nhds_eq p, EventuallyEq, eventually_map]
-    filter_upwards [hp] with q hq
-    rw [hψMe, hq, Function.comp_apply]
   have hcU {x : M} (hx : x ∈ O) (hxU : x ∉ val hJ '' U) : ∃ p, val hJ p = x ∧ p ∉ U := by
     obtain ⟨p, rfl⟩ := hmemO hx
     exact ⟨p, rfl, fun hp ↦ hxU ⟨p, hp, rfl⟩⟩
@@ -306,7 +332,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     exact ⟨p, hKV' hx, rfl⟩
   · intro x hxU hx
     obtain ⟨p, rfl, hpU⟩ := hcU (hφ0O hx.le) hxU
-    exact hev (hψκ p hpU hx)
+    exact extend_eventuallyEq_of_eventuallyEq_comp hJ φ (hψκ p hpU hx)
   · intro x hx
     by_cases hxO : x ∈ O
     · obtain ⟨p, rfl⟩ := hmemO hxO
@@ -317,14 +343,10 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   · intro p hp
     rw [compVal_extend]
     exact hψs p (by rwa [hψMe] at hp)
-  · have : {x | x ∈ O ∧ ψM x ≤ c₀} = val hJ '' {p | ψ p ≤ c₀} := by
-      ext x
-      refine ⟨fun ⟨hx, hxc⟩ ↦ ?_, ?_⟩
-      · obtain ⟨p, rfl⟩ := hmemO hx
-        exact ⟨p, by rwa [mem_ofPred_eq, ← hψMe], rfl⟩
-      · rintro ⟨p, hp, rfl⟩
-        exact ⟨val_mem hJ p, by rwa [hψMe]⟩
-    rw [this]
+  · have : {x | x ∈ O ∧ ψM x ≤ c₀} = (O : Set M) ∩ ψM ⁻¹' Iic c₀ := by
+      ext
+      simp
+    rw [this, inter_preimage_extend]
     exact hψc.image he.continuous
   · intro x hx hxc hcr
     obtain ⟨p, rfl⟩ := hmemO hx
@@ -341,7 +363,8 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     rw [← hcrite, hψMcomp] at hcr
     rcases hψcrit p hcr (by rwa [← hψMe]) with rfl | ⟨hpU, hpφ, hpneg, hpκ⟩
     · exact .inl (heι 0)
-    · refine .inr ⟨fun hxU ↦ hpU ?_, (hcrite _ _).1 hpφ, hpneg, hev hpκ⟩
+    · refine .inr ⟨fun hxU ↦ hpU ?_, (hcrite _ _).1 hpφ, hpneg,
+        extend_eventuallyEq_of_eventuallyEq_comp hJ φ hpκ⟩
       obtain ⟨q, hq, hqp⟩ := hxU
       rwa [← val_injective hJ hqp]
 

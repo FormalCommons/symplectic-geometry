@@ -70,7 +70,10 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `mfderiv_val_mfderiv_lift`, and a smooth embedding if the map is one
   (`isSmoothEmbedding_lift`); and the extension to `M` of a function on `N`, through `e` on `O`
   and by a given function off `O`, which is smooth on `O` if the function on `N` is smooth
-  (`contMDiffOn_extend`), with `compVal` the function on `N` again (`compVal_extend`).
+  (`contMDiffOn_extend`), with `compVal` the function on `N` again (`compVal_extend`); it agrees
+  near `e p` with a function `f` on `M` when the function on `N` agrees with `f ∘ e` near `p`
+  (`extend_eventuallyEq_of_eventuallyEq_comp`), and on `O` its preimages are the images under `e`
+  of those of the function on `N` (`inter_preimage_extend`).
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
@@ -394,6 +397,26 @@ theorem extend_of_notMem (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → �
   rw [extend_def, Function.extend_apply']
   rintro ⟨p, rfl⟩
   exact hx (val_mem hK p)
+
+/-- If `φ` agrees with `f ∘ e` near a point `p` of `N`, then the extension of `φ` agrees with `f`
+near `e p`, since `e : N → M` is an open embedding. -/
+theorem extend_eventuallyEq_of_eventuallyEq_comp (hK : K.IsIntegrable)
+    {φ : K.IntegrableModel hK → ℝ} (g : M → ℝ) {f : M → ℝ} {p : K.IntegrableModel hK}
+    (hp : φ =ᶠ[𝓝 p] f ∘ val hK) : extend hK φ g =ᶠ[𝓝 (val hK p)] f := by
+  rw [← (isOpenEmbedding_val hK).map_nhds_eq p, Filter.EventuallyEq, Filter.eventually_map]
+  filter_upwards [hp] with q hq
+  rw [extend_val, hq, Function.comp_apply]
+
+/-- On `O`, the preimage of a set `s` under the extension of `φ` is the image under
+`e : N → M` of the preimage of `s` under `φ`. -/
+theorem inter_preimage_extend (hK : K.IsIntegrable) (φ : K.IntegrableModel hK → ℝ)
+    (g : M → ℝ) (s : Set ℝ) : (O : Set M) ∩ extend hK φ g ⁻¹' s = val hK '' (φ ⁻¹' s) := by
+  ext x
+  refine ⟨fun ⟨hx, hxs⟩ ↦ ?_, ?_⟩
+  · refine ⟨ofModel ⟨x, hx⟩, ?_, val_ofModel hK ⟨x, hx⟩⟩
+    rwa [Set.mem_preimage, ← extend_val hK φ g, val_ofModel]
+  · rintro ⟨p, hp, rfl⟩
+    exact ⟨val_mem hK p, by rwa [Set.mem_preimage, extend_val]⟩
 
 section Smooth
 

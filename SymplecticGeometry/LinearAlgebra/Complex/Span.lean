@@ -8,8 +8,7 @@ module
 public import Mathlib.Algebra.Module.Submodule.RestrictScalars
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.Algebra.Module.Submodule.Range
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import Mathlib.Algebra.Algebra.Tower
 import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
@@ -40,25 +39,11 @@ theorem restrictScalars_span_complex {V : Type*} [AddCommGroup V] [Module ℂ V]
     [IsScalarTower ℝ ℂ V] (T : Submodule ℝ V) :
     (span ℂ (T : Set V)).restrictScalars ℝ =
       T ⊔ T.map ((LinearMap.lsmul ℂ V Complex.I).restrictScalars ℝ) := by
-  set S := T ⊔ T.map ((LinearMap.lsmul ℂ V Complex.I).restrictScalars ℝ)
-  have hmem (v : V) : v ∈ S ↔ ∃ t ∈ T, ∃ t' ∈ T, t + Complex.I • t' = v := by
-    simp only [S, mem_sup, mem_map, LinearMap.restrictScalars_apply, LinearMap.lsmul_apply]
-    constructor
-    · rintro ⟨t, ht, _, ⟨t', ht', rfl⟩, rfl⟩
-      exact ⟨t, ht, t', ht', rfl⟩
-    · rintro ⟨t, ht, t', ht', rfl⟩
-      exact ⟨t, ht, _, ⟨t', ht', rfl⟩, rfl⟩
-  obtain ⟨Q, hQ⟩ := S.exists_restrictScalars_eq_iff_I_smul_mem.2 fun v hv ↦ by
-    obtain ⟨t, ht, t', ht', rfl⟩ := (hmem v).1 hv
-    refine (hmem _).2 ⟨-t', T.neg_mem ht', t, ht, ?_⟩
-    rw [smul_add, Complex.I_smul_I_smul, add_comm]
-  refine le_antisymm ?_ (sup_le (fun t ht ↦ subset_span ht) ?_)
-  · rw [← hQ]
-    exact restrictScalars_mono ℝ (span_le.2 fun t ht ↦ by
-      rw [SetLike.mem_coe, ← restrictScalars_mem ℝ, hQ]
-      exact mem_sup_left ht)
-  · rintro _ ⟨t, ht, rfl⟩
-    exact smul_mem _ _ (subset_span ht)
+  rw [← span_smul_of_span_eq_top Complex.basisOneI.span_eq, Complex.coe_basisOneI,
+    Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.union_smul,
+    Set.singleton_smul, Set.singleton_smul, one_smul, span_union, span_eq, ← span_eq (T.map _),
+    map_coe, LinearMap.coe_restrictScalars, funext (LinearMap.lsmul_apply Complex.I),
+    Set.image_smul]
 
 /-- **A complex complement transported by a real-linear automorphism.** Let `L` be a real-linear
 automorphism of a complex module `E` with `j ∘ L = L ∘ (i •)` for a real-linear `j`, let `T` be
