@@ -27,11 +27,15 @@ import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import TauCeti.Analysis.Calculus.TangentCone.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Analysis.ODE.Transform
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import TauCeti.Geometry.Manifold.ExtChartAt
 
@@ -134,6 +138,11 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`: for such a
   map, `ι_X ω` and `ω` vanish at `γ y` on the image of the differential of `γ` at `y`; the
   stable sets of the nondegenerate critical points are isotropic.
+* `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`: so the image of
+  the differential of such a map is totally real for every almost complex structure that `ω`
+  tames at `γ y`.
+* `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_image_subset_stableSet`: the same for a map
+  that sends only a neighbourhood of `y` into the stable set.
 * `IsWeinsteinStructure.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet`:
   a disc in the stable set of a nondegenerate critical point, kept by the forward flow, is
   isotropic for every form on a neighbourhood of it and of the point whose Liouville field
@@ -973,6 +982,50 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
   rw [← mpullback_apply_pair, hW.mpullback_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
   rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+
+/-- **Stable sets are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
+structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with
+range in the stable set of `p`. If `ω` tames an almost complex structure `J` at `γ y`, that is
+`ω (v, J v) > 0` for every nonzero tangent vector `v` there, then the image of the differential of
+`γ` at `y` is totally real for `J` at `γ y`: it is isotropic for `ω`
+(`apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`), and an isotropic subspace of a
+taming form is totally real (`TauCeti.isTotallyReal_of_forall_apply_eq_zero`). -/
+theorem isTotallyReal_range_mfderiv_of_range_subset_stableSet {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {γ : N → M} {y : N}
+    (hγ : MDifferentiableAt I' 𝓘(ℝ, E) γ y) (hs : range γ ⊆ hW.flow.stableSet p)
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : ∀ v : TangentSpace 𝓘(ℝ, E) (γ y), v ≠ 0 → 0 < ω.eval₂ (γ y) v (J (γ y) v)) :
+    IsTotallyReal (J.toEndomorphism (γ y)).toLinearMap
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) γ y).toLinearMap) := by
+  have hpos (v : TangentSpace 𝓘(ℝ, E) (γ y)) (hv : v ≠ 0) :
+      0 < ω.bilinFormAt (γ y) v ((J.toEndomorphism (γ y)).toLinearMap v) := by
+    rw [SmoothForm.bilinFormAt_apply]
+    exact hJ v hv
+  refine isTotallyReal_of_forall_apply_eq_zero hpos ?_
+  rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
+  rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
+  exact hW.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet hp hγ hs v w
+
+/-- **Stable discs are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
+structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with
+`γ '' V` in the stable set of `p` for some neighbourhood `V` of `y`. If `ω` tames an almost
+complex structure `J` at `γ y`, then the image of the differential of `γ` at `y` is totally real
+for `J` at `γ y`. This is `isTotallyReal_range_mfderiv_of_range_subset_stableSet` for the
+restriction of `γ` to an open subset of `V` containing `y`. -/
+theorem isTotallyReal_range_mfderiv_of_image_subset_stableSet {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {γ : N → M} {y : N}
+    (hγ : MDifferentiableAt I' 𝓘(ℝ, E) γ y) {V : Set N} (hV : V ∈ 𝓝 y)
+    (hs : γ '' V ⊆ hW.flow.stableSet p) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : ∀ v : TangentSpace 𝓘(ℝ, E) (γ y), v ≠ 0 → 0 < ω.eval₂ (γ y) v (J (γ y) v)) :
+    IsTotallyReal (J.toEndomorphism (γ y)).toLinearMap
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) γ y).toLinearMap) := by
+  obtain ⟨W, hWV, hWo, hyW⟩ := mem_nhds_iff.1 hV
+  set U : Opens N := ⟨W, hWo⟩
+  rw [← Manifold.range_mfderiv_comp_subtype_val (U := U) ⟨y, hyW⟩]
+  refine hW.isTotallyReal_range_mfderiv_of_range_subset_stableSet (γ := γ ∘ (Subtype.val : U → N))
+    (y := ⟨y, hyW⟩) hp (Manifold.mdifferentiableAt_comp_subtype_val_iff.2 hγ) ?_ hJ
+  rintro _ ⟨z, rfl⟩
+  exact hs ⟨z, hWV z.property, rfl⟩
 
 /-- **A stable disc is isotropic for every local form whose Liouville field is `X` along it.** Let
 `(ω, X, f)` be a Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f`, and
