@@ -733,7 +733,7 @@ theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmo
         hfO' hq).1)
       (fun x hx ↦ ⟨rfl, fun q hq ↦
         (hS₀.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le hO₀O' hO' hfO'
-          (q := q) (by rw [hq]; exact hx)).2.trans (by rw [hq, hYX])⟩)
+          (q := q) (by rw [hq]; exact hx)).2.2.trans (by rw [hq, hYX])⟩)
       (fun x hx u ↦ by
         rw [hJW (interior_subset hx)]
         exact hW.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet hS hp
