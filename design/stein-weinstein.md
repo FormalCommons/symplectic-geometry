@@ -18137,8 +18137,9 @@ finite-dimensional complex normed space, `[T2Space V]`,
 complex structure. Integrability on an open `U : Opens V` is
 `(J.restrictOpen U).IsIntegrable`, with Tau Ceti's `restrictOpen` and
 the library's `IsIntegrable`. The disc is `ι : F → V`, `F` a
-finite-dimensional real inner product space, a smooth embedding with
-tangent images totally real for `J` in Tau Ceti's weak sense, as for the
+finite-dimensional real inner product space, smooth, injective and with
+injective differential on `ball 0 r` for some `r > 1`, with
+tangent images there totally real for `J` in Tau Ceti's weak sense, as for the
 disc of `Surround/` (`IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
 (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)`). Its
 dimension `k = finrank ℝ F` is at most `n`, by total reality.
@@ -18150,8 +18151,10 @@ dimension `k = finrank ℝ F` is at most `n`, by total reality.
 theorem SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc
     (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
     (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)
-    (hWU : W ⊆ U₀) {ι : F → V} (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
-    (hιJ : ∀ x, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+    (hWU : W ⊆ U₀) {ι : F → V} {r : ℝ} (hr : 1 < r)
+    (hι : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι (ball 0 r)) (hιinj : InjOn ι (ball 0 r))
+    (hιimm : ∀ x ∈ ball (0 : F) r, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x))
+    (hιJ : ∀ x ∈ ball (0 : F) r, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)) :
     ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) (Z : Set V) (O : Opens V),
       IsCompact Z ∧ Disjoint Z W ∧ (∀ y ∉ Z, J'.toEndomorphism y = J.toEndomorphism y) ∧
