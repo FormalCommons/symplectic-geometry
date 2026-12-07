@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 
 /-!
 # The Liouville field and the Weinstein structure of a Stein function
@@ -141,6 +142,16 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `q`, a pulled-back Stein structure on the preimage of `O` makes `(J, σ, X, f)` a Stein
   structure on `O`; integrability descends by
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.of_localPullback_restrictOpen`.
+* `SymplecticGeometry.IsSteinStructureOn.contMDiffAt_tangent` and
+  `SymplecticGeometry.IsSteinStructureOn.isGradientLikeAt`: the field of a Stein structure on `O`
+  is smooth, and gradient-like for the function, at every point of `O`.
+* `SymplecticGeometry.IsSteinStructureOn.isSymplectic`,
+  `SymplecticGeometry.IsSteinStructureOn.isLiouvilleVectorField`,
+  `SymplecticGeometry.IsSteinStructureOn.contMDiff`,
+  `SymplecticGeometry.IsSteinStructureOn.contMDiff_tangent` and
+  `SymplecticGeometry.IsSteinStructureOn.isGradientLike`: a Stein structure on all of `M` has a
+  symplectic form, a smooth Liouville field of it and a smooth function for which the field is
+  gradient-like.
 
 ## Implementation notes
 
@@ -985,6 +996,83 @@ theorem IsSteinStructureOn.of_pullback {M' : Type*} [TopologicalSpace M'] [Chart
   · exact (H p).2.1
   · rw [val_map]
     exact (H p).2.2
+
+/-- **The field of a Stein structure is smooth on its open set.** If `(J, σ, X, f)` is a Stein
+structure on `O`, then `X` is smooth at every point of `O`, as a map into the tangent bundle: near
+such a point it is the image of the Liouville field of `φ = f ∘ e` under the local diffeomorphism
+`e`. -/
+theorem IsSteinStructureOn.contMDiffAt_tangent (h : IsSteinStructureOn J σ X f O) {x : M}
+    (hx : x ∈ O) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X) x := by
+  obtain ⟨p, rfl⟩ : ∃ p, IntegrableModel.val h.isIntegrable p = x :=
+    ⟨_, IntegrableModel.val_ofModel h.isIntegrable ⟨x, hx⟩⟩
+  have hnd :=
+    (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
+  exact (IntegrableModel.isLocalDiffeomorph_val h.isIntegrable
+    p).contMDiffAt_of_eventually_mfderiv_apply_eq
+    (by simp) (contMDiff_dCLiouvilleField _ hnd).contMDiffAt
+    (Filter.Eventually.of_forall h.mfderiv_dCLiouvilleField)
+
+/-- **The field of a Stein structure is gradient-like for its function** at every point of its
+open set. -/
+theorem IsSteinStructureOn.isGradientLikeAt [T2Space M] [SigmaCompactSpace M]
+    (h : IsSteinStructureOn J σ X f O) {x : M} (hx : x ∈ O) : IsGradientLikeAt f X x := by
+  obtain ⟨p, rfl⟩ : ∃ p, IntegrableModel.val h.isIntegrable p = x :=
+    ⟨_, IntegrableModel.val_ofModel h.isIntegrable ⟨x, hx⟩⟩
+  exact ((isGradientLike_dCLiouvilleField h.isStrictlyPlurisubharmonic).isGradientLikeAt
+    p).of_isLocalDiffeomorphAt (IntegrableModel.isLocalDiffeomorph_val h.isIntegrable p)
+    (Filter.Eventually.of_forall fun q ↦
+      (congrFun (IntegrableModel.coe_compVal h.isIntegrable h.contMDiffOn) q).symm)
+    (Filter.Eventually.of_forall h.mfderiv_dCLiouvilleField)
+
+/-- The function of a Stein structure on all of `M` is smooth. -/
+theorem IsSteinStructureOn.contMDiff (h : IsSteinStructureOn J σ X f ⊤) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f :=
+  contMDiffOn_univ.1 (by simpa using h.contMDiffOn)
+
+/-- The field of a Stein structure on all of `M` is smooth, as a map into the tangent bundle. -/
+theorem IsSteinStructureOn.contMDiff_tangent (h : IsSteinStructureOn J σ X f ⊤) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X) :=
+  fun x ↦ h.contMDiffAt_tangent (Set.mem_univ x)
+
+/-- The field of a Stein structure on all of `M` is gradient-like for its function. -/
+theorem IsSteinStructureOn.isGradientLike [T2Space M] [SigmaCompactSpace M]
+    (h : IsSteinStructureOn J σ X f ⊤) : IsGradientLike f X :=
+  isGradientLike_of_forall_isGradientLikeAt fun x ↦ h.isGradientLikeAt (Set.mem_univ x)
+
+/-- **The form of a Stein structure on all of `M` is symplectic**: it pulls back along the
+surjective local diffeomorphism `e` to the symplectic form `ω_φ`. -/
+theorem IsSteinStructureOn.isSymplectic (h : IsSteinStructureOn J σ X f ⊤) : σ.IsSymplectic := by
+  have he := IntegrableModel.isLocalDiffeomorph_val h.isIntegrable
+  rw [← he.isSymplectic_mpullback_iff (Set.range_eq_univ.1
+    ((IntegrableModel.range_val h.isIntegrable).trans Opens.coe_top)),
+    h.mpullback_eq]
+  exact (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isSymplectic
+
+/-- **The field of a Stein structure on all of `M` is a Liouville field of its form.** Here `e`
+is a bijective local diffeomorphism, hence a diffeomorphism, along whose inverse `σ` is the
+pullback of `ω_φ` and `X` is related to the Liouville field of `φ`. -/
+theorem IsSteinStructureOn.isLiouvilleVectorField (h : IsSteinStructureOn J σ X f ⊤) :
+    IsLiouvilleVectorField σ.val X := by
+  set hK := h.isIntegrable
+  have he := IntegrableModel.isLocalDiffeomorph_val hK
+  let Φ := he.diffeomorphOfBijective
+    ⟨IntegrableModel.val_injective hK,
+      Set.range_eq_univ.1 ((IntegrableModel.range_val hK).trans Opens.coe_top)⟩
+  have hΦ : ⇑Φ = IntegrableModel.val hK := he.coe_diffeomorphOfBijective _
+  have hnd :=
+    (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
+  have hσ := SmoothForm.mpullback_symm_mpullback Φ σ
+  rw [SmoothForm.mpullback_congr Φ.contMDiff (IntegrableModel.contMDiff_val hK) hΦ,
+    h.mpullback_eq] at hσ
+  rw [← hσ]
+  refine (isLiouvilleVectorField_dCLiouvilleField hnd).mpullback Φ.symm.contMDiff
+    ((contMDiff_dCLiouvilleField _ hnd).of_le (by simp))
+    (h.contMDiff_tangent.mdifferentiable (by simp)) fun x ↦ ?_
+  obtain ⟨p, rfl⟩ : ∃ p, Φ p = x := Φ.surjective x
+  have key := Φ.mfderiv_symm_apply_mfderiv_apply (by simp) p
+    (dCLiouvilleField (IntegrableModel.compVal hK h.contMDiffOn) p)
+  rw [hΦ, h.mfderiv_dCLiouvilleField p, ← hΦ] at key
+  rwa [Φ.symm_apply_apply]
 
 end SteinStructureOn
 
