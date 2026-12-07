@@ -19,7 +19,7 @@ value and derivative (`IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt`).
 
 This is Tau Ceti's estimate for compositions of `C¹`-close maps,
 `IsCompact.exists_pos_forall_differentiableAt_comp_and_norm_sub_le`, with the same outer map on
-both sides, together with Tau Ceti's `TauCeti.IsCompact.exists_pos_forall_mem_and_dist_lt`,
+both sides, together with Tau Ceti's `IsCompact.exists_pos_forall_mem_and_dist_lt`,
 which keeps `T` inside `W`, and with strict bounds.
 -/
 

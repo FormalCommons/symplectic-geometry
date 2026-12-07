@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.AnalyticApproximation
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.ChartNear
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
 /-!
@@ -184,9 +184,9 @@ theorem exists_contMDiffOn_omega_near_piOfRealCLM (J : SmoothAlmostComplexStruct
   have hψc (x) (hx : x ∈ U'') : ContinuousAt ψ x :=
     (hψω x hx).continuousWithinAt.continuousAt (hU''o.mem_nhds hx)
   have hfin (j) := hηj j ψ (fun x hx ↦ hψc x (hCU'' (mem_iUnion.2 ⟨j, hx⟩)))
-    (fun x hx ↦ hψd j x hx (hψclose j x hx).1) fun x hx ↦
-      ⟨(hψclose j x hx).1, (hψclose j x hx).2.1.trans_le (hη₀le j),
-        (hψclose j x hx).2.2.trans_le (hη₀le j)⟩
+    (fun x hx ↦ hψd j x hx (hψclose.mapsTo j hx)) fun x hx ↦
+      ⟨hψclose.mapsTo j hx, (hψclose.norm_sub_lt hx).trans_le (hη₀le j),
+        (hψclose.norm_fderiv_sub_lt hx).trans_le (hη₀le j)⟩
   -- the open set `U'`, on which `val ∘ ψ` lies in the target of `Ψ`
   set U' := U'' ∩ (val hJ ∘ ψ) ⁻¹' Ψ.target
   have hU'o : IsOpen U' := ((contMDiff_val hJ).continuous.comp_continuousOn
