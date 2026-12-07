@@ -37,6 +37,9 @@ pulls a structure for which `ρ` is totally real back to one for which the real 
 * `SymplecticGeometry.shiftRealPoints_ofReal`: it carries `re x` to `ρ x` when `μ 0 = 1`.
 * `SymplecticGeometry.isCompact_shiftRealPoints_support`,
   `SymplecticGeometry.shiftRealPoints_eq_self_of_notMem`: it is the identity off a compact set.
+* `SymplecticGeometry.hasFDerivAt_shiftRealPoints`: its derivative.
+* `SymplecticGeometry.norm_fderiv_shiftRealPoints_sub_id_le`: its derivative is within
+  `M * b + M' * a` of the identity.
 * `SymplecticGeometry.exists_diffeomorph_coe_eq_shiftRealPoints`: it is a diffeomorphism when
   `ρ - re` is `C^1`-small.
 
@@ -114,7 +117,58 @@ theorem shiftRealPoints_eq_self_of_isOpen {U : Set (ι → ℝ)} (hU : IsOpen U)
   filter_upwards [hU.mem_nhds hz] with x hx
   simp [hρU hx]
 
+/-- The derivative of `shiftRealPoints ρ μ` at `z`: with `σ = ρ - re`, `x` and `y` the real
+and imaginary parts of `z`, it is `v ↦ v + μ y • Dσ x (re v) + Dμ y (im v) • σ x`, provided `σ`
+is differentiable at `x` and `μ` at `y`. -/
+theorem hasFDerivAt_shiftRealPoints [Finite ι] {z : ι → ℂ}
+    (hρ : DifferentiableAt ℝ (fun x ↦ ρ x - piOfRealCLM ι x) (piReCLM ι z))
+    (hμ : DifferentiableAt ℝ μ (piImCLM ι z)) :
+    HasFDerivAt (shiftRealPoints ρ μ) (ContinuousLinearMap.id ℝ (ι → ℂ) +
+      μ (piImCLM ι z) • (fderiv ℝ (fun x ↦ ρ x - piOfRealCLM ι x) (piReCLM ι z)).comp
+        (piReCLM ι) +
+      ((fderiv ℝ μ (piImCLM ι z)).comp (piImCLM ι)).smulRight
+        (ρ (piReCLM ι z) - piOfRealCLM ι (piReCLM ι z))) z := by
+  have := Fintype.ofFinite ι
+  have hd := (hasFDerivAt_id z).add
+    ((hμ.hasFDerivAt.comp z (piImCLM ι).hasFDerivAt).smul
+      (hρ.hasFDerivAt.comp z (piReCLM ι).hasFDerivAt))
+  rw [← add_assoc] at hd
+  convert hd using 1
+  · ext w : 1
+    simp [shiftRealPoints_def, piReCLM_apply, piImCLM_apply]
+  · simp only [Function.comp_apply]
+
 variable [Fintype ι]
+
+/-- **The derivative of the shift of the real points is close to the identity.** If `ρ - re`
+and `μ` are differentiable, with `‖ρ x - re x‖ ≤ a`, `‖D(ρ - re) x‖ ≤ b`, `|μ y| ≤ M` and
+`‖Dμ y‖ ≤ M'` everywhere, then the derivative of `shiftRealPoints ρ μ` lies within
+`M * b + M' * a` of the identity at every point. -/
+theorem norm_fderiv_shiftRealPoints_sub_id_le
+    (hρ : Differentiable ℝ fun x ↦ ρ x - piOfRealCLM ι x) (hμ : Differentiable ℝ μ)
+    {a b M M' : ℝ} (ha : ∀ x, ‖ρ x - piOfRealCLM ι x‖ ≤ a)
+    (hb : ∀ x, ‖fderiv ℝ (fun x ↦ ρ x - piOfRealCLM ι x) x‖ ≤ b)
+    (hM : ∀ y, |μ y| ≤ M) (hM' : ∀ y, ‖fderiv ℝ μ y‖ ≤ M') (z : ι → ℂ) :
+    ‖fderiv ℝ (shiftRealPoints ρ μ) z - ContinuousLinearMap.id ℝ (ι → ℂ)‖ ≤ M * b + M' * a := by
+  set σ : (ι → ℝ) → ι → ℂ := fun x ↦ ρ x - piOfRealCLM ι x
+  have hb0 : 0 ≤ b := (norm_nonneg _).trans (hb 0)
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have hM'0 : 0 ≤ M' := (norm_nonneg _).trans (hM' 0)
+  have ha0 : 0 ≤ a := (norm_nonneg _).trans (ha 0)
+  rw [(hasFDerivAt_shiftRealPoints (hρ _) (hμ _)).fderiv, add_assoc, add_sub_cancel_left]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  simp only [add_apply, smul_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply]
+  have h₁ : |μ (piImCLM ι z)| * ‖fderiv ℝ σ (piReCLM ι z) (piReCLM ι v)‖ ≤ M * (b * ‖v‖) :=
+    mul_le_mul (hM _) (((fderiv ℝ σ _).le_opNorm _).trans
+      (mul_le_mul (hb _) (norm_piReCLM_apply_le v) (norm_nonneg _) hb0)) (norm_nonneg _) hM0
+  have h₂ : ‖fderiv ℝ μ (piImCLM ι z) (piImCLM ι v)‖ * ‖σ (piReCLM ι z)‖ ≤ M' * ‖v‖ * a :=
+    mul_le_mul (((fderiv ℝ μ _).le_opNorm _).trans
+      (mul_le_mul (hM' _) (norm_piImCLM_apply_le v) (norm_nonneg _) hM'0)) (ha _)
+      (norm_nonneg _) (by positivity)
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_smul, norm_smul, Real.norm_eq_abs]
+  linarith
 
 /-- **The shift of the real points is a diffeomorphism.** If `ρ - re` and `μ` are `C^k`,
 `1 ≤ k`, with `‖ρ x - re x‖ ≤ a`, `‖D(ρ - re) x‖ ≤ b`, `|μ y| ≤ M` and `‖Dμ y‖ ≤ M'`
@@ -126,42 +180,27 @@ theorem exists_diffeomorph_coe_eq_shiftRealPoints {k : WithTop ℕ∞} (hk : 1 �
     (hb : ∀ x, ‖fderiv ℝ (fun x ↦ ρ x - piOfRealCLM ι x) x‖ ≤ b)
     (hM : ∀ y, |μ y| ≤ M) (hM' : ∀ y, ‖fderiv ℝ μ y‖ ≤ M') (hsmall : M * b + M' * a < 1) :
     ∃ e : (ι → ℂ) ≃ₘ^k⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ), ⇑e = shiftRealPoints ρ μ := by
-  set σ : (ι → ℝ) → ι → ℂ := fun x ↦ ρ x - piOfRealCLM ι x
-  let reL := piReCLM ι
-  let imL := piImCLM ι
-  set u : (ι → ℂ) → ι → ℂ := fun z ↦ μ (imL z) • σ (reL z)
   have hk0 : k ≠ 0 := (zero_lt_one.trans_le hk).ne'
-  have hu : ContDiff ℝ k u :=
-    (hμ.comp imL.contDiff).smul (hρ.comp reL.contDiff)
-  have hb0 : 0 ≤ b := (norm_nonneg _).trans (hb 0)
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
-  have hM'0 : 0 ≤ M' := (norm_nonneg _).trans (hM' 0)
-  have ha0 : 0 ≤ a := (norm_nonneg _).trans (ha 0)
+  -- The perturbation `u` of the identity: it is `C^k`, and its derivative obeys the estimate.
+  set u : (ι → ℂ) → ι → ℂ := shiftRealPoints ρ μ - id
+  have hu : ContDiff ℝ k u := by
+    rw [show u = fun z ↦ μ (piImCLM ι z) • (ρ (piReCLM ι z) - piOfRealCLM ι (piReCLM ι z)) by
+      ext z : 1; simp [u, shiftRealPoints_def, piReCLM_apply, piImCLM_apply]]
+    exact (hμ.comp (piImCLM ι).contDiff).smul (hρ.comp (piReCLM ι).contDiff)
   have hderiv : ∀ z, ‖fderiv ℝ u z‖₊ ≤ (M * b + M' * a).toNNReal := fun z ↦ by
-    have hd : HasFDerivAt u (μ (imL z) • (fderiv ℝ σ (reL z)).comp reL +
-        ((fderiv ℝ μ (imL z)).comp imL).smulRight (σ (reL z))) z :=
-      ((hμ.differentiable hk0 _).hasFDerivAt.comp z imL.hasFDerivAt).smul
-        ((hρ.differentiable hk0 _).hasFDerivAt.comp z reL.hasFDerivAt)
-    rw [hd.fderiv, ← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
-    refine le_max_of_le_left (ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_)
-    simp only [add_apply, smul_apply,
-      ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply]
-    have h₁ : |μ (imL z)| * ‖fderiv ℝ σ (reL z) (reL v)‖ ≤ M * (b * ‖v‖) :=
-      mul_le_mul (hM _) (((fderiv ℝ σ _).le_opNorm _).trans
-        (mul_le_mul (hb _) (norm_piReCLM_apply_le v) (norm_nonneg _) hb0)) (norm_nonneg _) hM0
-    have h₂ : ‖fderiv ℝ μ (imL z) (imL v)‖ * ‖σ (reL z)‖ ≤ M' * ‖v‖ * a :=
-      mul_le_mul (((fderiv ℝ μ _).le_opNorm _).trans
-        (mul_le_mul (hM' _) (norm_piImCLM_apply_le v) (norm_nonneg _) hM'0)) (ha _)
-        (norm_nonneg _) (by positivity)
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_smul, norm_smul, Real.norm_eq_abs]
-    linarith
+    have hs : DifferentiableAt ℝ (shiftRealPoints ρ μ) z :=
+      (hasFDerivAt_shiftRealPoints ((hρ.differentiable hk0) _)
+        ((hμ.differentiable hk0) _)).differentiableAt
+    rw [(hs.hasFDerivAt.sub (hasFDerivAt_id z)).fderiv, ← NNReal.coe_le_coe, coe_nnNorm,
+      Real.coe_toNNReal']
+    exact le_max_of_le_left (norm_fderiv_shiftRealPoints_sub_id_le (hρ.differentiable hk0)
+      (hμ.differentiable hk0) ha hb hM hM' z)
   have hlip : LipschitzWith (M * b + M' * a).toNNReal u :=
     lipschitzWith_of_nnNorm_fderiv_le (hu.differentiable hk0) hderiv
   exact ⟨hlip.idAddDiffeomorph (Real.toNNReal_lt_one.2 hsmall) hu hk, by
-    rw [LipschitzWith.coe_idAddDiffeomorph, shiftRealPoints_def]
+    rw [LipschitzWith.coe_idAddDiffeomorph]
     ext z : 1
-    simp [u, σ, reL, imL]⟩
+    simp [u]⟩
 
 /-- **For a fixed cut-off, the shift of a `C^1`-close parametrization is a diffeomorphism.**
 For a compactly supported `C^k` function `μ`, `1 ≤ k`, there is `ε > 0` such that
