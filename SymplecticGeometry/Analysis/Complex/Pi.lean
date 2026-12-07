@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Complex.OperatorNorm
+import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Normed.Operator.Pi
 
 /-!
@@ -37,6 +38,9 @@ Mathlib's `Analysis/Complex/Basic.lean`:
 * `Complex.piEquivRealProdCLM`: the real-linear isomorphism `z ↦ (re z, im z)` of `ι → ℂ` with
   `(ι → ℝ) × (ι → ℝ)`, the coordinatewise version of `Complex.equivRealProdCLM`; its inverse
   carries `(v, w) ↦ (-w, v)` to multiplication by `I` (`Complex.piEquivRealProdCLM_symm_neg_swap`).
+* `Complex.exists_pos_forall_mem_of_image_piOfRealCLM_subset`: for finite `ι`, if the real
+  points over a compact `C ⊆ ι → ℝ` lie in an open `O`, then so does every `z : ι → ℂ` whose
+  real part lies in `C` and whose imaginary part is small enough.
 -/
 
 public noncomputable section
@@ -191,6 +195,27 @@ theorem norm_piOfRealCLM : ‖piOfRealCLM ι‖ = 1 :=
     simpa using (piOfRealCLM ι).le_opNorm fun _ ↦ (1 : ℝ)
 
 end Norm
+
+section Thickening
+
+open Set Metric
+
+variable [Fintype ι]
+
+/-- If the real points `piOfRealCLM ι '' C` over a compact set `C ⊆ ι → ℝ` lie in an open set
+`O`, then there is `r > 0` such that `O` contains every `z : ι → ℂ` whose real part lies in `C`
+and whose imaginary part has norm less than `r`. -/
+theorem exists_pos_forall_mem_of_image_piOfRealCLM_subset {C : Set (ι → ℝ)} (hC : IsCompact C)
+    {O : Set (ι → ℂ)} (hO : IsOpen O) (hCO : piOfRealCLM ι '' C ⊆ O) :
+    ∃ r > 0, ∀ z : ι → ℂ, (fun i ↦ (z i).re) ∈ C → ‖fun i ↦ (z i).im‖ < r → z ∈ O := by
+  obtain ⟨r, hr, hrO⟩ :=
+    (hC.image (piOfRealCLM ι).continuous).exists_thickening_subset_open hO hCO
+  refine ⟨r, hr, fun z hz hzr ↦ hrO (mem_thickening_iff.2 ⟨_, mem_image_of_mem _ hz, ?_⟩)⟩
+  refine (dist_pi_lt_iff hr).2 fun i ↦ ?_
+  rw [piOfRealCLM_apply, dist_of_re_eq (by simp), ofReal_im, Real.dist_eq, sub_zero]
+  exact (norm_le_pi_norm (fun i ↦ (z i).im) i).trans_lt hzr
+
+end Thickening
 
 end Complex
 
