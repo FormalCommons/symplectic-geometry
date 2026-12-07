@@ -70,6 +70,11 @@ and the triple is a Weinstein structure.
   is the handle field. Its Levi form is `⟪v₁, w₁⟫ / 2 + 2 ⟪v₂, w₂⟫`
   (`SymplecticGeometry.leviForm_modelHandle_apply`), and `4 Re L(A z, w) = dφ_z(w)` for every
   `w`, which characterizes the field (`SymplecticGeometry.dCLiouvilleField_eq_of_forall`).
+* `SymplecticGeometry.dCLiouvilleField_const_add_modelHandle_comp`: for a complex linear
+  isomorphism `L : E ≃L[ℂ] ℂᵏ × ℂᵐ` and a constant `c`, the Liouville field of `c + (2 t - s) ∘ L`
+  at `y` is `L⁻¹` of the handle field at `L y`. The constant does not change the field
+  (`SymplecticGeometry.dCLiouvilleField_eq_of_eq_mul_add`), and the field moves along `L`
+  (`SymplecticGeometry.mfderiv_dCLiouvilleField_of_eq_comp`).
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
   is a Weinstein structure. It is checked condition by condition: the Liouville, completeness and
   gradient-like results above, the Morse property `SymplecticGeometry.isMorse_modelHandle`, and
@@ -383,6 +388,36 @@ theorem dCLiouvilleField_modelHandle_one_two
     fderiv_modelHandle_apply, modelHandleField_apply_snd, Complex.add_re, Complex.div_ofNat_re,
     Complex.re_ofReal_mul, Complex.re_ofReal_mul, h₁, h₂]
   ring
+
+/-- **The Liouville field of the point model.** For a complex linear isomorphism
+`L : E ≃L[ℂ] ℂᵏ × ℂᵐ` and a smooth function `φ = c + Q ∘ L` on `E`, with `Q` the model handle
+function `2 t - s`, the Liouville field of `φ` at `y` is the handle field at `L y` carried back by
+`L`. -/
+theorem dCLiouvilleField_const_add_modelHandle_comp {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {c : ℝ}
+    {φ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯} (hφ : ∀ z, φ z = c + modelHandle k m 1 2 (L z)) (y : E) :
+    dCLiouvilleField φ y = (L.restrictScalars' ℝ).symm (modelHandleField k m (L y)) := by
+  have hL : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ∞ L :=
+    ContinuousLinearEquiv.coe_restrictScalars' ℝ L ▸ (L.restrictScalars' ℝ).contDiff.contMDiff
+  set ψ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯ := ⟨fun z ↦ modelHandle k m 1 2 (L z),
+    by simpa [Function.comp_def] using (modelHandleSmoothMap k m 1 2).contMDiff.comp hL⟩
+  have hψ : ⇑ψ = fun z ↦ modelHandle k m 1 2 (L z) := ContMDiffMap.coeFn_mk _ _
+  have h₁ : dCLiouvilleField φ = dCLiouvilleField ψ :=
+    dCLiouvilleField_eq_of_eq_mul_add (c₀ := c) one_ne_zero fun z ↦ by
+      rw [hφ, one_mul, add_comm, hψ]
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      L := L.mdifferentiable
+  have h₂ := mfderiv_dCLiouvilleField_of_eq_comp hhol (ψ := modelHandleSmoothMap k m 1 2)
+    (φ := ψ) (by rw [hψ, coe_modelHandleSmoothMap, Function.comp_def]) (x := y)
+    (by simpa using isManifoldStrictlyPlurisubharmonicAt_modelHandle two_pos one_lt_two (L y))
+    (by rw [L.mfderiv_eq]; exact L.bijective)
+  rw [dCLiouvilleField_modelHandle_one_two] at h₂
+  rw [h₁, ← h₂]
+  have h₃ := (L.restrictScalars' ℝ).mfderiv_eq (x := y)
+  rw [ContinuousLinearEquiv.coe_restrictScalars'] at h₃
+  rw [h₃]
+  exact ((L.restrictScalars' ℝ).symm_apply_apply _).symm
 
 /-! ### Index zero -/
 
