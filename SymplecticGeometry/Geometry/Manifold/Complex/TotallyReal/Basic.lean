@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
 # Totally real tangent images
@@ -18,9 +21,17 @@ for any `g` differentiable at `y`. The tangent image of `f ∘ g` lies in that o
 rule `mfderiv_comp`, and total reality passes to subspaces by Tau Ceti's
 `TauCeti.IsTotallyReal.mono`. For instance, the restriction of a totally real disc to its
 boundary sphere is totally real.
+
+It also gives `TauCeti.IsTotallyReal.finrank_le_finrank_complex_of_range_mfderiv`: if a map from
+a manifold modelled on a real space `E'` to a manifold modelled on a complex space `E` has an
+injective differential at a point, with tangent image there totally real for a smooth almost
+complex structure, then `dim_ℝ E' ≤ dim_ℂ E`. It is Tau Ceti's
+`TauCeti.IsTotallyReal.two_mul_finrank_le` applied to the tangent image.
 -/
 
 public section
+
+open scoped ContDiff
 
 namespace TauCeti.IsTotallyReal
 
@@ -43,6 +54,28 @@ theorem range_mfderiv_comp {g : M₁ → M₂} {f : M₂ → M₃} {y : M₁}
     (hf : MDifferentiableAt I₂ I₃ f (g y)) (hg : MDifferentiableAt I₁ I₂ g y) :
     IsTotallyReal J (LinearMap.range (mfderiv I₁ I₃ (f ∘ g) y).toLinearMap) :=
   h.mono (by rw [mfderiv_comp y hf hg]; exact LinearMap.range_comp_le_range _ _)
+
+/-- **Dimension bound for totally real immersions.** Let `V` be a manifold modelled on a
+finite-dimensional complex space `E`, with a smooth almost complex structure `J`, and let
+`f : M → V` be a map from a manifold modelled on a real space `E'` whose differential at `x` is
+injective, with image totally real for `J` at `f x`. Then `dim_ℝ E' ≤ dim_ℂ E`. -/
+theorem finrank_le_finrank_complex_of_range_mfderiv
+    {E E' H H' M V : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H] [TopologicalSpace H']
+    {I : ModelWithCorners ℝ E H} {I' : ModelWithCorners ℝ E' H'}
+    [TopologicalSpace V] [ChartedSpace H V] [IsManifold I ∞ V]
+    [TopologicalSpace M] [ChartedSpace H' M]
+    (J : SmoothAlmostComplexStructure I V) {f : M → V} {x : M}
+    (hf : Function.Injective (mfderiv I' I f x))
+    (h : IsTotallyReal (J.toEndomorphism (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
+    Module.finrank ℝ E' ≤ Module.finrank ℂ E := by
+  have h₂ := h.two_mul_finrank_le ((J.injective (f x)).comp Subtype.val_injective)
+  rw [LinearMap.finrank_range_of_inj hf] at h₂
+  -- The tangent spaces of `M` at `x` and of `V` at `f x` are `E'` and `E` by definition.
+  change 2 * Module.finrank ℝ E' ≤ Module.finrank ℝ E at h₂
+  rw [finrank_real_of_complex] at h₂
+  omega
 
 end TauCeti.IsTotallyReal
 

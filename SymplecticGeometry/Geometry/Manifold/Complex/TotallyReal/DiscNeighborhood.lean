@@ -100,14 +100,8 @@ theorem exists_isIntegrable_nhds_disc
   set re := Complex.piOfRealCLM (Fin n)
   set D := closedBall (0 : F) 1
   -- The dimension of the disc is at most `n`, so it embeds linearly in `ℝⁿ`.
-  have hk : finrank ℝ F ≤ n := by
-    have hinj := hι.isImmersion.mfderiv_injective (by simp) (0 : F)
-    have h := (hιJ 0).two_mul_finrank_le ((J.injective (ι 0)).comp Subtype.val_injective)
-    rw [LinearMap.finrank_range_of_inj hinj] at h
-    have hE := finrank_real_of_complex E
-    -- The tangent space of `V` at `ι 0` is `E` by definition.
-    change 2 * finrank ℝ F ≤ finrank ℝ E at h
-    omega
+  have hk : finrank ℝ F ≤ n := (hιJ 0).finrank_le_finrank_complex_of_range_mfderiv J
+    (hι.isImmersion.mfderiv_injective (by simp) 0)
   obtain ⟨L₀, hL₀⟩ : ∃ L₀ : F →L[ℝ] Fin n → ℝ, Injective L₀ := by
     obtain ⟨f, hf⟩ := Module.Free.exists_linearMap_injective_of_linearIndependent_of_lift_rank_le
       (M := F) (Pi.basisFun ℝ (Fin n)).linearIndependent

@@ -36,8 +36,8 @@ The construction:
 1. `F` is identified with `ℝᵏ`, `k = dim F`, by a linear isomorphism `e`. The complex frame
    along `ι ∘ e` of `SymplecticGeometry.exists_complexFrame_mfderiv` gives `J`-linear isomorphisms
    `A x : ℂᵏ × ℂᵐ → T_(ι (e x)) V`, `m = n - k`, extending the differential of `ι ∘ e` along the
-   model disc `SymplecticGeometry.modelDisc k m`. That `k ≤ n` follows from the injectivity of
-   the extension of `dι` along `J` (`SymplecticGeometry.complexExtensionOf_mfderiv_injective`).
+   model disc `SymplecticGeometry.modelDisc k m`. That `k ≤ n` is the dimension bound
+   `TauCeti.IsTotallyReal.finrank_le_finrank_complex_of_range_mfderiv`.
 2. The chart `SymplecticGeometry.exists_partialDiffeomorph_modelDisc` realizes these frames as the
    differential of a partial diffeomorphism `Φ₀` from `ℂᵏ × ℂᵐ` along the model disc.
 3. A complex-linear isomorphism `T : ℂⁿ → ℂᵏ × ℂᵐ` sends the real point `L₀ (e x)` to the point
@@ -144,10 +144,7 @@ private theorem exists_partialDiffeomorph_modelDisc_comp
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ e) a).toLinearMap) :=
     (hιJ (e a)).range_mfderiv_comp ((hιs (e a)).mdifferentiableAt (by simp)) e.mdifferentiableAt
   have hkn : k ≤ n := by
-    have h := LinearMap.finrank_le_finrank_of_injective
-      (complexExtensionOf_mfderiv_injective J (hinj 0) (hR 0))
-    rw [finrank_real_of_complex, finrank_real_of_complex, hn] at h
-    simpa using h
+    simpa [← hn] using (hR 0).finrank_le_finrank_complex_of_range_mfderiv J (hinj 0)
   obtain ⟨A, hA, hAinv, hAI, hAι⟩ := exists_complexFrame_mfderiv J (m := n - k)
     (hιes.isImmersion_of_injective_mfderiv (by simp) hinj) hR (by omega)
   -- Step 2: the chart along the model disc, with differential `A a` at `modelDisc a`.
