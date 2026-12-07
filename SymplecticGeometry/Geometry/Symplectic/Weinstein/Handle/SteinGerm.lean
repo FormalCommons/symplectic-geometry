@@ -93,8 +93,8 @@ compatible with the end form
 the Stein structure on `W` descends to an open set of `M` around `p`
 (`IsSteinStructureOn.of_pullback` along the inclusion of `W`). Near `p` the end function is the
 model `φ ∘ q`, so `p` is a nondegenerate critical point of it of Morse index `k`
-(`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff` and Tau Ceti's
-`IsLocalDiffeomorphAt.manifoldMorseIndex_comp` for the inclusion of `W`).
+(`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff` and
+`TauCeti.manifoldMorseIndex_comp_subtypeVal` for the inclusion of `W`).
 
 The third theorem gives the almost complex structure along the stable disc. If a Weinstein
 structure is Stein for `J₀` on an open set `O`, and `J₁` is compatible with its form on all
@@ -169,7 +169,7 @@ gives the disc `ι` for the level `0` and a disc for the level `a₂`. The secon
 `Δ⁻` of the stable set where `a₂ ≤ f₁ ≤ 0` compact. Since every function of the homotopy is above
 `f p - ε > 0` on `K`, the set `Δ⁻` misses `K`, so it lies in `{f ≤ 0}`. The fourth theorem then
 gives a structure `J` for which the end structure is Stein on an open set `O₁` around `{f ≤ δ}`,
-where `J = J₀`, and on an open `B₁ ∋ p`, hence on `O₁ ⊔ B₁` (`IsSteinStructureOn.iSup`). The
+where `J = J₀`, and on an open `B₁ ∋ p`, hence on `O₁ ⊔ B₁` (`IsSteinStructureOn.sup`). The
 sixth theorem, for a compact set between `Δ⁻ ∪ {p}` and `O₁ ⊔ B₁`, gives the local structure.
 
 ## Main results
@@ -517,8 +517,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
     isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff.1
       (hcrit.congr_of_eventuallyEq hVf.symm)
   have hidx1 : manifoldMorseIndex 𝓘(ℝ, E) (ft 1) p = k := by
-    rw [← (isLocalDiffeomorph_subtype_val (I := 𝓘(ℝ, E)) (n := ∞)
-      (⟨p, hpW⟩ : W)).manifoldMorseIndex_comp (by simp)
+    rw [← manifoldMorseIndex_comp_subtypeVal (x := (⟨p, hpW⟩ : W))
       ((hH.isWeinsteinStructure 1).isGeneralizedMorse.contMDiff.contMDiffAt.of_le (by simp))
       hcrit1.mem_criticalPoints, manifoldMorseIndex_congr_of_eventuallyEq hVf, hidx]
   refine ⟨K, hK, hKW.trans hWU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzeroU, him, hreg, J, hJ,
@@ -1073,9 +1072,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
     -- Its last conclusion, on stable discs, is not used; the universe of its discs is fixed to `0`.
     IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_nhds.{_, _, 0} hW hW₁
       hS hO hK.isClosed (fun x hx ↦ (ht x (hKU hx)).2) (hfix 1) hJ₁ hSB hpB hp
-  have hSOB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) (O₁ ⊔ B₁) := by
-    rw [sup_eq_iSup]
-    exact IsSteinStructureOn.iSup fun b ↦ by cases b; exacts [hSB₁, hSO₁]
+  have hSOB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) (O₁ ⊔ B₁) := hSO₁.sup hSB₁
   have hΔO₁ : Δ ⊆ O₁ := fun x hx ↦ hO₁ (show f x ≤ δ by
     rw [← (hfix 1 x (hΔK hx)).2.2]
     linarith [hx.2.2])
