@@ -70,8 +70,10 @@ themselves serve as the analytic data.
 For the second form, step 5 is asked in addition to keep `J₁''` at the real points of the disc
 inside the set of pairs `(z, A)` for which `σ`, read through the derivative of `Ψ` at `z`, tames
 `A`. That set is a neighbourhood of each pair `(re x, J read in S at re x)`
-(`TauCeti.SmoothTwoForm.eventually_forall_eval₂_mfderiv_pos`). Since `J₁''` at such a point is
-`J'` read through `Ψ`, `σ` tames `J'` at the points of the disc, and taming is open in the point
+(`TauCeti.SmoothTwoForm.eventually_forall_eval₂_mfderiv_pos`), as `σ` tames `J` along the disc
+(`PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff`). Since `J₁''` at
+such a point is `J'` read through `Ψ`, the same iff shows that `σ` tames `J'` at the points of
+the disc, and taming is open in the point
 (`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`).
 
 The theorem first reduces to the case of a smooth embedding of all of `F` whose tangent images
@@ -180,13 +182,10 @@ private theorem exists_isIntegrable_nhds_disc_of_isSmoothEmbedding
     rintro _ ⟨x, hx, rfl⟩
     have hxS : re (L₀ x) ∈ Ψ.source := hBS _ (hXB ⟨x, hx, rfl⟩)
     refine SmoothTwoForm.eventually_forall_eval₂_mfderiv_pos σ
-      (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hxS)) fun u hu ↦ ?_
-    -- `Jf` is `J` pushed through `Ψ⁻¹`, so the derivative of `Ψ` carries it to `J`.
-    have hJu : mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (Jf (re (L₀ x)) u) =
-        J (Ψ (re (L₀ x))) (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) u) :=
-      Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J hxS u
-    rw [hJu, hΨι]
-    exact hσ x hx _ ((map_ne_zero_iff _ (Ψ.isInvertible_mfderiv (by simp) hxS).injective).2 hu)
+      ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hxS)).of_le (by simp))
+      ((Ψ.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff J σ hxS).2 ?_)
+    rw [hΨι]
+    exact hσ x hx
   -- Step 5: the closeness `ε` that the integrable structure near the disc in `S` asks of the
   -- analytic data, chosen before the approximation.
   obtain ⟨ε, hε, h58⟩ :=
@@ -258,27 +257,10 @@ private theorem exists_isIntegrable_nhds_disc_of_isSmoothEmbedding
       0 < σ.eval₂ (ι x) v (J' (ι x) v) := by
     intro x hx v hv
     obtain ⟨hx', -, -, h𝒯x⟩ := hXO₁ _ ⟨x, hx, rfl⟩
-    obtain ⟨e, he⟩ := Ψ.isInvertible_mfderiv (by simp) hx'
-    have hu : e.symm v ≠ 0 := (LinearEquiv.map_ne_zero_iff e.symm.toLinearEquiv).2 hv
-    have h : 0 < σ.eval₂ (Ψ (re (L₀ x))) (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (e.symm v))
-        (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))
-          (J₁''.toEndomorphism ⟨_, hx'⟩ (e.symm v))) :=
-      h𝒯x (e.symm v) hu
-    have hJu : mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))
-        (Ψ.symm.pushforwardEndomorphism J' (re (L₀ x)) (e.symm v)) =
-        J' (Ψ (re (L₀ x))) (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (e.symm v)) :=
-      Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J' hx' _
-    have hev : mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (e.symm v) = v := by
-      rw [← he, ContinuousLinearEquiv.coe_coe]
-      exact e.apply_symm_apply v
-    rw [hJz x hx'] at h
-    have key : σ.eval₂ (Ψ (re (L₀ x)))
-        (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (e.symm v))
-        (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))
-          (Ψ.symm.pushforwardEndomorphism J' (re (L₀ x)) (e.symm v))) =
-        σ.eval₂ (ι x) v (J' (ι x) v) := by
-      rw [hJu, hev, hΨι]
-    exact h.trans_eq key
+    have h := (Ψ.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff J' σ hx').1
+      fun u hu ↦ hJz x hx' ▸ h𝒯x u hu
+    rw [hΨι] at h
+    exact h v hv
   have hT := σ.isOpen_setOf_forall_eval₂_pos isOpen_univ
     J'.toEndomorphism.contMDiff.continuous.continuousOn
   refine ⟨J', G '' Z, O, ⟨_, hT⟩,

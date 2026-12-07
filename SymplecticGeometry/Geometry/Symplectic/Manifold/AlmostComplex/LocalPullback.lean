@@ -58,6 +58,9 @@ structure `J` of `M` to the source of `Ψ` is the field `Ψ⁻¹_* J`
 of `Ψ` read as a partial diffeomorphism from its source, Tau Ceti's
 `PartialDiffeomorph.subtypeRestr`
 (`mfderiv_subtypeRestr_apply_localPullback_toDiffeomorphSourceTarget`).
+In the same way, a two-form `σ` on `M` read through the differential of `Ψ` at a point `z` of the
+source tames `Ψ⁻¹_* J` at `z` exactly when `σ` tames `J` at `Ψ z`
+(`PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff`).
 At a point where the differential of `G` is also complex linear from `K` to a structure `J` of
 `M`, the pushforward agrees with `J` at the image point
 (`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and
@@ -293,6 +296,21 @@ theorem _root_.PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_app
   rw [Ψ.mfderiv_symm_apply_mfderiv_apply hn hz, PartialDiffeomorph.pushforwardEndomorphism_apply]
   -- `Ψ.symm.symm` is `Ψ` by definition.
   rfl
+
+omit [IsManifold IN ∞ N] in
+/-- **Taming moves through a partial diffeomorphism.** At a point `z` of the source of `Ψ`, a
+two-form `σ` on `M`, read through the differential of `Ψ` at `z`, tames the field `Ψ⁻¹_* J` at
+`z` exactly when `σ` tames `J` at `Ψ z`. -/
+theorem _root_.PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff
+    (σ : SmoothTwoForm I M) {z : N} (hz : z ∈ Ψ.source) :
+    (∀ u : TangentSpace IN z, u ≠ 0 → 0 < σ.eval₂ (Ψ z) (mfderiv IN I Ψ z u)
+        (mfderiv IN I Ψ z (Ψ.symm.pushforwardEndomorphism J z u))) ↔
+      ∀ v : TangentSpace I (Ψ z), v ≠ 0 → 0 < σ.eval₂ (Ψ z) v (J (Ψ z) v) := by
+  obtain ⟨e, he⟩ := Ψ.isInvertible_mfderiv (by simp) hz
+  simp_rw [Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J hz, ← he,
+    ContinuousLinearEquiv.coe_coe]
+  refine ⟨fun h v hv ↦ ?_, fun h u hu ↦ h _ (e.map_ne_zero_iff.2 hu)⟩
+  simpa using h (e.symm v) (e.symm.map_ne_zero_iff.2 hv)
 
 /-- The pullback of `J` to the source of `Ψ`, along `Ψ` read as the diffeomorphism from its source
 onto its target followed by the inclusion of the target, is at each point of the source the field

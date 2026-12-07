@@ -56,7 +56,7 @@ bilinear forms is a continuous section of the bilinear bundle (Tau Ceti's
 `TauCeti.SmoothTwoForm.isOpen_setOf_forall_mem_eval₂_pos_contMDiffSection_frameTopology`, which
 varies a section over a fixed compact set of points instead.
 
-Read through the derivative of a smooth map `f : E' → M` from a finite-dimensional space, the
+Read through the derivative of a `C¹` map `f : E' → M` from a finite-dimensional space, the
 same positivity is open in the point of `E'` and an endomorphism of `E'` together
 (`TauCeti.SmoothTwoForm.eventually_forall_eval₂_mfderiv_pos`): the form read through `f` is a
 continuous family of bilinear forms on `E'` (Tau Ceti's
@@ -226,13 +226,13 @@ theorem isOpen_setOf_forall_eval₂_pos {U : Set M} (hU : IsOpen U)
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 omit [FiniteDimensional ℝ E] in
-/-- Let `f : E' → M` be smooth at `z₀`, with `E'` a finite-dimensional space, and let `A₀`
+/-- Let `f : E' → M` be `C¹` at `z₀`, with `E'` a finite-dimensional space, and let `A₀`
 be an endomorphism of `E'` such that `σ(df u, df (A₀ u))` is positive at `f z₀` for every
 nonzero `u`. Then the same holds at `f z`, with `A` in place of `A₀`, for every pair `(z, A)`
 near `(z₀, A₀)`: taming, read through the derivative of `f`, is an open condition on the point
 and the endomorphism together. -/
 theorem eventually_forall_eval₂_mfderiv_pos {f : E' → M} {z₀ : E'} {A₀ : E' →L[ℝ] E'}
-    (hf : ContMDiffAt 𝓘(ℝ, E') I ∞ f z₀)
+    (hf : ContMDiffAt 𝓘(ℝ, E') I 1 f z₀)
     (h₀ : ∀ u : E', u ≠ 0 → 0 < σ.eval₂ (f z₀) (mfderiv 𝓘(ℝ, E') I f z₀ u)
       (mfderiv 𝓘(ℝ, E') I f z₀ (A₀ u))) :
     ∀ᶠ p : E' × (E' →L[ℝ] E') in 𝓝 (z₀, A₀), ∀ u : E', u ≠ 0 →
@@ -247,17 +247,18 @@ theorem eventually_forall_eval₂_mfderiv_pos {f : E' → M} {z₀ : E'} {A₀ :
     -- `B z u w` unfolds to `σ.flat (f z) (mfderiv f z u) (mfderiv f z w)`.
     flat_apply σ (f z) _ _
   -- Each entry of `B` is continuous at `z₀`: it pairs two sections along `f` with `σ`.
-  have hU (u : E') : ContMDiffAt 𝓘(ℝ, E') (I.prod 𝓘(ℝ, E)) ∞
+  have hU (u : E') : ContMDiffAt 𝓘(ℝ, E') (I.prod 𝓘(ℝ, E)) 0
       (fun z ↦ TotalSpace.mk' E (E := TangentSpace I) (f z) (mfderiv 𝓘(ℝ, E') I f z u)) z₀ := by
     -- The constant section `z ↦ (z, u)` of the tangent bundle of `E'`, followed by `tangentMap f`.
-    have hu : ContMDiffAt 𝓘(ℝ, E') 𝓘(ℝ, E').tangent ∞
+    have hu : ContMDiffAt 𝓘(ℝ, E') 𝓘(ℝ, E').tangent 0
         (fun z ↦ TotalSpace.mk' E' (E := TangentSpace 𝓘(ℝ, E')) z u) z₀ :=
       (contMDiffAt_section_iff z₀).2 (by simpa using contMDiffAt_const)
-    exact (hf.contMDiffAt_tangentMap (X := ⟨z₀, u⟩) (m := ∞) le_rfl).comp z₀ hu
+    exact (hf.contMDiffAt_tangentMap (X := ⟨z₀, u⟩) (m := 0) (by norm_num)).comp z₀ hu
   have hc : ContinuousAt B z₀ :=
     continuousAt_clm_apply.2 fun u ↦ continuousAt_clm_apply.2 fun w ↦
       (continuousWithinAt_univ _ _).1
-        (((σ.contMDiff_flat (f z₀)).comp z₀ hf).clm_bundle_apply₂_trivial
+        ((((σ.contMDiff_flat (f z₀)).of_le (by simp)).comp z₀ (hf.of_le (by simp))
+          ).clm_bundle_apply₂_trivial
           (hU u) (hU w)).continuousWithinAt
   have hc' : ContinuousAt (Prod.map B id) (z₀, A₀) := hc.prodMap continuousAt_id
   filter_upwards [hc'.eventually_mem
