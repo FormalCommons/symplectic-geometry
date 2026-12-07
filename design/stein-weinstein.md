@@ -15572,8 +15572,8 @@ coordinates `p = (x + i y, w)`, `s = |x|²` and `t = |y|² + |w|²` of issue
 - the function is 14c's `modelHandle k m a b` $=bt-as$ with `0 < a` and
   `0 < b`. The Stein side and the Weinstein side thus share one function.
   Its Morse data are already proved there (`criticalPoints_modelHandle`,
-  `isMorse_modelHandle`, `manifoldMorseIndex_modelHandle`, through Tau
-  Ceti's `Morse/Examples/Saddle.lean`), and `Model.lean` imports them
+  `isMorse_modelHandle`, `manifoldMorseIndex_modelHandle`, through the
+  quadratic model `(u, v) ↦ -‖u‖² + ‖v‖²`), and `Model.lean` imports them
   rather than proving them again.
 
 With $A$ the field, $\omega(Au,v)+\omega(u,Av)=\omega(u,v)$ holds on
