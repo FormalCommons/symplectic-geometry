@@ -38,6 +38,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import TauCeti.Geometry.Manifold.ExtChartAt
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import TauCeti.Geometry.Manifold.VectorField.Immersion
 
 /-!
@@ -154,6 +155,9 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
 * `IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`: the Liouville field is
   tangent to every immersed disc in the stable set of a nondegenerate critical point whose
   dimension is the Morse index.
+* `IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet`: for
+  a Weinstein structure that is Stein for `J` on an open set `O`, `df` vanishes on `J` of the
+  image of the differential of a map into a stable set, at its points in `O`.
 * `IsWeinsteinStructure.exists_contDiff_mfderiv_apply_eq_of_range_subset_stableSet`: along a
   smooth immersion `ι : F → M` with image in such a stable set, `X` is `dι (Y x)` for a smooth
   field `Y` on `F` with `d(f ∘ ι)(Y) > 0` off the zeros of `Y`.
@@ -221,6 +225,11 @@ A map `Φ` that is the identity on the closed unit disc `ι '' closedBall 0 1` t
 there: `X` lies in the image of the differential of `ι`, and `Φ ∘ ι = ι` on the closed ball, a
 convex set with nonempty interior and hence of unique differentiability at each of its points
 (`UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp`).
+
+For a Weinstein structure that is a Stein structure for `J` on an open set `O`, the form
+`ι_X ω` is `-df ∘ J` on `O` (`IsSteinStructureOn.apply_eq_neg_mvfderiv_toEndomorphism`). Since
+`ι_X ω` vanishes on the image of the differential of a map into a stable set, `df` then vanishes
+on `J` of that image at the points of the map in `O`.
 
 ## References
 
@@ -1278,6 +1287,34 @@ theorem mpullback_apply_eq_of_forall_image_closedBall_eq {p : M}
     (fun y _ ↦ Φ.contMDiff.mdifferentiable (by simp) y) hΦΔ x hx
 
 end IsWeinsteinStructure
+
+section Stein
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+  [T2Space M]
+  {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+  {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- **The differential of a Stein function vanishes on `J` of a disc in the stable set.** Let
+`(ω, X, f)` be a Weinstein structure that is a Stein structure for `J` on an open set `O`, `p` a
+nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`. If the range of `γ`
+lies in the stable set of `p` and `γ y ∈ O`, then `df` vanishes at `γ y` on `J` of the image of
+the differential of `γ` at `y`: there `ι_X ω = -df ∘ J`
+(`IsSteinStructureOn.apply_eq_neg_mvfderiv_toEndomorphism`), and `ι_X ω` vanishes on that
+image (`IsWeinsteinStructure.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`). -/
+theorem IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet
+    (hW : IsWeinsteinStructure ω X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {O : Opens M} (hS : IsSteinStructureOn J ω X f O) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {γ : N → M} {y : N}
+    (hγ : MDifferentiableAt I' 𝓘(ℝ, E) γ y) (hs : range γ ⊆ hW.flow.stableSet p) (hy : γ y ∈ O)
+    (u : TangentSpace I' y) :
+    mvfderiv 𝓘(ℝ, E) f (γ y) (J.toEndomorphism (γ y) (mfderiv I' 𝓘(ℝ, E) γ y u)) = 0 := by
+  rw [← neg_eq_zero, ← hS.apply_eq_neg_mvfderiv_toEndomorphism hy, ← RoughForm.interior_apply]
+  exact hW.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet hp hγ hs u
+
+end Stein
 
 end SymplecticGeometry
 
