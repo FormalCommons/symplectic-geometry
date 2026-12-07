@@ -52,8 +52,8 @@ The proof puts together results proved elsewhere in the library:
    (`TauCeti.SmoothAlmostComplexStructure.exists_eq_pushforward_of_isCompact`).
 
 The closeness `ε` of step 5 depends only on the data of steps 1 and 2, so it is chosen before the
-approximation of step 3. When `U₀` is empty, the band is empty, and the real points themselves
-serve as the analytic data.
+approximation of step 3. When `U₀` is empty, the cut-off of the band vanishes, and the real points
+themselves serve as the analytic data.
 
 ## References
 
