@@ -50,8 +50,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.compVal`: for an integrable structure on
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
-  local diffeomorphism, and it is injective (`IntegrableModel.val_injective`) with image `O`
-  (`IntegrableModel.range_val`).
+  local diffeomorphism, and an open embedding (`IntegrableModel.isOpenEmbedding_val`), injective
+  (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`).
   `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`,
   the tangent image of `e ∘ f` is maximal totally real for `J` exactly when that of `f` is for
   the complex structure of `N`.
@@ -333,6 +333,11 @@ theorem val_injective (hK : K.IsIntegrable) : Function.Injective (val hK) := by
 theorem range_val (hK : K.IsIntegrable) : Set.range (val hK) = O :=
   Set.Subset.antisymm (Set.range_subset_iff.2 (val_mem hK)) fun x hx ↦
     ⟨ofModel ⟨x, hx⟩, val_ofModel hK ⟨x, hx⟩⟩
+
+/-- The map `e : N → M` is an open embedding. -/
+theorem isOpenEmbedding_val (hK : K.IsIntegrable) : Topology.IsOpenEmbedding (val hK) := by
+  rw [val_def]
+  exact O.isOpen.isOpenEmbedding_subtypeVal.comp (homeomorph hK).isOpenEmbedding
 
 section Smooth
 
