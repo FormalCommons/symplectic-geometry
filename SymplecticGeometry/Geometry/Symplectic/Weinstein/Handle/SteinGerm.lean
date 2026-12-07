@@ -85,7 +85,7 @@ from a closed subset `A` of `O` to a structure compatible with the form everywhe
 to `J₁` outside `O`. A compatible structure is tamed, and stable sets of nondegenerate
 critical points are isotropic, so the tangent images of every disc in such a stable set are
 totally real for it
-(`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`). This is the
+(`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_image_subset_stableSet`). This is the
 hypothesis on the disc of the integrability theorem
 `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`, for the discs of
 `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`.
@@ -428,8 +428,7 @@ The structure is Tau Ceti's extension
 `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn` of `J₀` from `A`, with background
 `J₁`; `J₀` is compatible with `σ` on `O` by `IsSteinStructureOn.compatible`, and `M` is
 σ-compact since `f` is proper. Total reality is
-`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`, for the
-restriction of `ι` to `s`. -/
+`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_image_subset_stableSet`. -/
 theorem IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal [T2Space M]
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
     (hW : IsWeinsteinStructure σ X f) {J₀ J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
@@ -449,34 +448,18 @@ theorem IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal [T2Space M]
       (fun x ↦ Bundle.TotalSpace.mk' (E →L[ℝ] E)
         (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x →L[ℝ] TangentSpace 𝓘(ℝ, E) x)
         x (LinearMap.toContinuousLinearMap (J₀.almostComplexStructureAt x).toLinearMap)) O := by
-    refine (J₀.toEndomorphism.contMDiff.congr fun x ↦ ?_).contMDiffOn
-    rw [almostComplexStructureAt_toLinearMap]
-    -- Converting a continuous linear map to a linear map and back is definitionally the
-    -- original map; here it is read on `TangentSpace 𝓘(ℝ, E) x = E`.
-    congr 1
+    simpa only [toContinuousLinearMap_almostComplexStructureAt] using
+      J₀.toEndomorphism.contMDiff.contMDiffOn
   obtain ⟨J, hJ, hJA, hJO, -⟩ := hJ₁.exists_compatible_eqOn
     (fun x ↦ J₀.almostComplexStructureAt x) (fun x hx ↦ hS.compatible hσ hx) O.isOpen hA hAO hs₀
   have hend {K K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {x : M}
       (h : K.almostComplexStructureAt x = K'.almostComplexStructureAt x) :
-      K.toEndomorphism x = K'.toEndomorphism x :=
-    ContinuousLinearMap.coe_injective (by
-      rw [← almostComplexStructureAt_toLinearMap, ← almostComplexStructureAt_toLinearMap, h])
-  refine ⟨J, hJ, fun x hx ↦ hend (hJA x hx), fun x hx ↦ hend (hJO x hx),
-    fun {p} hp F _ _ ι s hs hι hιs x hx ↦ ?_⟩
-  -- `ι` restricted to the open set `s`, a map with range in the stable set.
-  set U : TopologicalSpace.Opens F := ⟨s, hs⟩
-  have hγ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ :=
-    ((hι x hx).mdifferentiableAt (hs.mem_nhds hx)).comp _
-      (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
-  have hγs : Set.range (ι ∘ (Subtype.val : U → F)) ⊆ hW.flow.stableSet p := by
-    rintro _ ⟨y, rfl⟩
-    exact hιs ⟨y, y.property, rfl⟩
-  have h := hW.isTotallyReal_range_mfderiv_of_range_subset_stableSet hp hγ hγs
-    (SmoothTwoForm.tames_iff.1 hJ.tames _)
-  have hd : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ =
-      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x :=
-    ContinuousLinearMap.ext TauCeti.Manifold.mfderiv_comp_subtype_val_apply
-  rwa [hd, Function.comp_apply] at h
+      K.toEndomorphism x = K'.toEndomorphism x := by
+    rw [← toContinuousLinearMap_almostComplexStructureAt, h,
+      toContinuousLinearMap_almostComplexStructureAt]
+  exact ⟨J, hJ, fun x hx ↦ hend (hJA x hx), fun x hx ↦ hend (hJO x hx),
+    fun hp _ _ _ _ _ hs hι hιs x hx ↦ hW.isTotallyReal_range_mfderiv_of_image_subset_stableSet hp
+      hs hι hιs hx (SmoothTwoForm.tames_iff.1 hJ.tames _)⟩
 
 end SymplecticGeometry
 

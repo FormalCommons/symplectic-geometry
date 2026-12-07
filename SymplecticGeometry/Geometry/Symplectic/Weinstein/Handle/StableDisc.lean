@@ -140,6 +140,8 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
 * `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`: so the image of
   the differential of such a map is totally real for every almost complex structure that `ω`
   tames at `γ y`.
+* `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_image_subset_stableSet`: the same, at
+  each point of an open set on which a map is differentiable and whose image is in the stable set.
 * `IsWeinsteinStructure.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet`:
   a disc in the stable set of a nondegenerate critical point, kept by the forward flow, is
   isotropic for every form on a neighbourhood of it and of the point whose Liouville field
@@ -1002,6 +1004,34 @@ theorem isTotallyReal_range_mfderiv_of_range_subset_stableSet {p : M}
   rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
   exact hW.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet hp hγ hs v w
+
+/-- **Stable discs are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
+structure, `p` a nondegenerate critical point of `f`, and `ι : F → M` differentiable on an open
+set `s`, with `ι '' s` in the stable set of `p`. If `ω` tames an almost complex structure `J` at
+`ι x` for some `x ∈ s`, then the image of the differential of `ι` at `x` is totally real for `J`
+at `ι x`. This is `isTotallyReal_range_mfderiv_of_range_subset_stableSet` for the restriction
+of `ι` to `s`. -/
+theorem isTotallyReal_range_mfderiv_of_image_subset_stableSet {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : F → M} {s : Set F}
+    (hs : IsOpen s) (hι : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) ι s)
+    (hιs : ι '' s ⊆ hW.flow.stableSet p) {x : F} (hx : x ∈ s)
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : ∀ v : TangentSpace 𝓘(ℝ, E) (ι x), v ≠ 0 → 0 < ω.eval₂ (ι x) v (J (ι x) v)) :
+    IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap) := by
+  set U : Opens F := ⟨s, hs⟩
+  have hγ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ :=
+    Manifold.mdifferentiableAt_comp_subtype_val_iff.2
+      ((hι x hx).mdifferentiableAt (hs.mem_nhds hx))
+  have hγs : range (ι ∘ (Subtype.val : U → F)) ⊆ hW.flow.stableSet p := by
+    rintro _ ⟨y, rfl⟩
+    exact hιs ⟨y, y.property, rfl⟩
+  have h := hW.isTotallyReal_range_mfderiv_of_range_subset_stableSet hp hγ hγs hJ
+  have hd : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ =
+      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x :=
+    ContinuousLinearMap.ext Manifold.mfderiv_comp_subtype_val_apply
+  rwa [hd, Function.comp_apply] at h
 
 /-- **A stable disc is isotropic for every local form whose Liouville field is `X` along it.** Let
 `(ω, X, f)` be a Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f`, and
