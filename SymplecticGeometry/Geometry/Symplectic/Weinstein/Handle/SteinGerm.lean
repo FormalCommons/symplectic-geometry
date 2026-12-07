@@ -931,9 +931,11 @@ complex space `E`, Stein for `J₀` on an open set `O ⊇ {f ≤ 0}`, and let `p
 critical point of `f` with `f p > 0`. Let `a₁ < a₂ < 0` be levels such that `f` has no critical
 point in `f ⁻¹' [a₁, f p)`, and let `0 < ε < f p`. Then there are an open `U ∋ p` on which
 `f > 0` and in which `p` is the only zero of `X`, a compact `K ⊆ U` and a Weinstein homotopy
-`(σt, Xt, ft)` with the conclusions of
-`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds` for `U` and `ε`, and
-for its end structure `(σ₁, X₁, f₁)`:
+`(σt, Xt, ft)` that starts at `(σ, X, f)`, equals it at every time outside `K`, has `p` as the
+only zero of each `Xt t` in `U`, maps `K` into `(f p - ε, f p + ε)` by every `ft t`, and keeps
+as regular values of every `ft t` the regular values of `f` outside that interval, as in
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds`; and for its end
+structure `(σ₁, X₁, f₁)`:
 
 * `p` is a nondegenerate critical point of `f₁`, with `f₁ p = f p`, of Morse index `k`, the
   Morse index of `f` at `p`;
@@ -944,8 +946,9 @@ for its end structure `(σ₁, X₁, f₁)`:
 * there are a smooth almost complex structure `J'`, a function `φ`, an open `U'` and a Stein
   structure `(J'|U', ω', X', φ|U')` on all of `U'`, with the conclusions of
   `IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc` for `(σ₁, X₁, f₁)`,
-  where the open set `G` on which `φ = f₁`, `ω' = σ₁` and `X' = X₁` contains `Δ⁻` and `p`, and
-  `J'` equals `J₀` on an open set `G' ⊆ G` around `Δ⁻`.
+  except that the open set `G ⊆ U'` on which `φ = f₁`, `ω' = σ₁` and `X' = X₁` is said to
+  contain `Δ⁻` and `p`, and that `J'` equals `J₀`, not the structure used inside the proof, on an
+  open set `G' ⊆ G` around `Δ⁻`.
 
 So `(ω', X', φ|U')`, with `N = G` and the compact `Δ⁻ ∪ {p}`, has every property that
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet` asks of a local
