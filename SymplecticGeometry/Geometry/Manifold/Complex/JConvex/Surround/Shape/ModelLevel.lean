@@ -34,7 +34,10 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   and `a < b` it is strictly plurisubharmonic everywhere
   (`SymplecticGeometry.isStrictlyPlurisubharmonicAt_modelHandle`, by the criterion with
   `f' + g' = b - a` and `g' = b`, and its manifold form
-  `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelHandle`). On a bounded set
+  `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelHandle`), and so is
+  `c + Q ∘ L` for a complex linear isomorphism `L` onto `ℂᵏ × ℂᵐ`
+  (`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp`). On a
+  bounded set
   its Levi form is then at least a fixed multiple of `max ‖D²(bt - as)‖ ‖D(bt - as)‖ ‖v‖²`
   (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelHandle`, the case of a
   closed ball of the general bound
@@ -380,6 +383,20 @@ theorem isManifoldStrictlyPlurisubharmonicAt_modelHandle {a b : ℝ} (hb : 0 < b
       (modelHandle k m a b) p :=
   isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.2 <|
     isStrictlyPlurisubharmonicAt_modelHandle hb hab p
+
+/-- For `0 < b`, `a < b`, a constant `c` and a complex linear isomorphism `L : E ≃ ℂᵏ × ℂᵐ`, the
+function `y ↦ c + Q (L y)`, with `Q` the model handle function `b t - a s`, is strictly
+plurisubharmonic at every point of `E`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (c : ℝ)
+    (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {a b : ℝ} (hb : 0 < b)
+    (hab : a < b) (z : E) :
+    IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ c + modelHandle k m a b (L y)) z := by
+  rw [isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt,
+    isStrictlyPlurisubharmonicAt_const_add_iff]
+  exact (isStrictlyPlurisubharmonicAt_modelHandle hb hab (L z)).comp
+    (contDiff_modelHandle a b).contDiffAt L.contDiff.contDiffAt
+    (by rw [L.fderiv]; exact L.injective)
 
 /-- **The margin of the model handle function on bounded sets.** For `0 < b`, `a < b` and every
 `R`, there is `c > 0` such that at every point `p` with `‖p‖ ≤ R` the real part of the Levi form

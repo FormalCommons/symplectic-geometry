@@ -24,6 +24,8 @@ has at most half the dimension of the manifold, which bounds the Morse index.
 
 * `SymplecticGeometry.IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`: at a nondegenerate
   critical point of a Weinstein structure, twice the Morse index is at most the dimension.
+* `SymplecticGeometry.IsWeinsteinStructure.manifoldMorseIndex_le_finrank_complex`: over a
+  complex model space, the Morse index is at most the complex dimension.
 
 ## References
 
@@ -60,5 +62,24 @@ theorem IsWeinsteinStructure.two_mul_manifoldMorseIndex_le (hW : IsWeinsteinStru
       LinearMap.BilinForm.mem_orthogonal_iff.2 fun v hv ↦ ?_
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
   exact hW.isLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace hp0 rfl hv hw
+
+section Complex
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **The index bound in complex dimension.** At a nondegenerate critical point of the function of
+a Weinstein structure on a manifold modelled on a complex space `E`, the Morse index is at most
+the complex dimension of `E`. -/
+theorem IsWeinsteinStructure.manifoldMorseIndex_le_finrank_complex
+    (hW : IsWeinsteinStructure σ X f) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    manifoldMorseIndex 𝓘(ℝ, E) f p ≤ finrank ℂ E := by
+  have h := hW.two_mul_manifoldMorseIndex_le hp
+  rw [finrank_real_of_complex] at h
+  omega
+
+end Complex
 
 end SymplecticGeometry
