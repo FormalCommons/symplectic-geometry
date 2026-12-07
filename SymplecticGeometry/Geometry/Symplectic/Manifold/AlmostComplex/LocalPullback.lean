@@ -51,6 +51,13 @@ Read on the tangent spaces of `M`, the pushforward at a point of `T` is the valu
 Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`
 (`localPullback_toDiffeomorphSourceTarget_symm_apply`), so the results of either side, such as
 Tau Ceti's `PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`, apply to the other.
+Seen from a partial diffeomorphism `Ψ` from `N` to `M` instead, this says that the pullback of a
+structure `J` of `M` to the source of `Ψ` is the field `Ψ⁻¹_* J`
+(`localPullback_toDiffeomorphSourceTarget_apply`), which the differential of `Ψ` carries to `J`
+(`PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_apply`); so does the differential
+of `Ψ` read as a partial diffeomorphism from its source, Tau Ceti's
+`PartialDiffeomorph.subtypeRestr`
+(`mfderiv_subtypeRestr_apply_localPullback_toDiffeomorphSourceTarget`).
 At a point where the differential of `G` is also complex linear from `K` to a structure `J` of
 `M`, the pushforward agrees with `J` at the image point
 (`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and
@@ -261,6 +268,57 @@ theorem agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm
   refine Eq.trans ?_ (congrArg _
     (localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv G K hz (hJ z hz h₀) _).symm)
   simp only [restrictOpen_apply, ContinuousLinearEquiv.apply_symm_apply]
+
+end TauCeti.SmoothAlmostComplexStructure
+
+namespace TauCeti.SmoothAlmostComplexStructure
+
+variable {EN HN N E H M : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
+  [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN}
+  [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  (Ψ : PartialDiffeomorph IN I N M ∞) (J : SmoothAlmostComplexStructure I M)
+
+omit [IsManifold IN ∞ N] in
+/-- At each point `z` of the source of a partial diffeomorphism `Ψ` from `N` to `M`, the
+differential of `Ψ` carries the field `Ψ⁻¹_* J` at `z`, that `Ψ⁻¹` pushes `J` forward to, to `J`
+at `Ψ z`. -/
+theorem _root_.PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_apply {z : N}
+    (hz : z ∈ Ψ.source) (v : TangentSpace IN z) :
+    mfderiv IN I Ψ z (Ψ.symm.pushforwardEndomorphism J z v) = J (Ψ z) (mfderiv IN I Ψ z v) := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  -- Apply the differential of `Ψ⁻¹` at `Ψ z`, which is injective.
+  apply (Ψ.symm.isInvertible_mfderiv hn (Ψ.map_source hz)).injective
+  rw [Ψ.mfderiv_symm_apply_mfderiv_apply hn hz, PartialDiffeomorph.pushforwardEndomorphism_apply]
+  -- `Ψ.symm.symm` is `Ψ` by definition.
+  rfl
+
+/-- The pullback of `J` to the source of `Ψ`, along `Ψ` read as the diffeomorphism from its source
+onto its target followed by the inclusion of the target, is at each point of the source the field
+`Ψ⁻¹_* J` that `Ψ⁻¹` pushes `J` forward to. This is
+`localPullback_toDiffeomorphSourceTarget_symm_apply` for `Ψ⁻¹`, stated from the side of `Ψ`. -/
+theorem localPullback_toDiffeomorphSourceTarget_apply [FiniteDimensional ℝ EN]
+    (z : (⟨Ψ.source, Ψ.open_source⟩ : Opens N)) (v : TangentSpace IN z) :
+    localPullback Ψ.toDiffeomorphSourceTarget.isLocalDiffeomorph_subtypeVal_comp J z v =
+      Ψ.symm.pushforwardEndomorphism J z v := by
+  apply (Ψ.isInvertible_mfderiv (by simp) z.property).injective
+  exact (mfderiv_apply_localPullback_subtypeVal_comp Ψ.toDiffeomorphSourceTarget
+    (fun x ↦ (Ψ.toDiffeomorphSourceTarget_apply_coe x).symm) J z v).trans
+    (Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J z.property v).symm
+
+/-- Read as a partial diffeomorphism from its source `S`, defined on all of `S`
+(`PartialDiffeomorph.subtypeRestr_source_eq_univ`), `Ψ` has at every point a differential that
+carries the pullback of `J` to `S` to `J`. -/
+theorem mfderiv_subtypeRestr_apply_localPullback_toDiffeomorphSourceTarget
+    [FiniteDimensional ℝ EN] (hS : Nonempty (⟨Ψ.source, Ψ.open_source⟩ : Opens N))
+    (z : (⟨Ψ.source, Ψ.open_source⟩ : Opens N)) (v : TangentSpace IN z) :
+    mfderiv IN I (Ψ.subtypeRestr _ hS) z
+        (localPullback Ψ.toDiffeomorphSourceTarget.isLocalDiffeomorph_subtypeVal_comp J z v) =
+      J (Ψ.subtypeRestr _ hS z) (mfderiv IN I (Ψ.subtypeRestr _ hS) z v) := by
+  rw [Ψ.mfderiv_subtypeRestr_apply, Ψ.mfderiv_subtypeRestr_apply,
+    localPullback_toDiffeomorphSourceTarget_apply, Ψ.subtypeRestr_apply]
+  exact Ψ.mfderiv_apply_pushforwardEndomorphism_symm_apply J z.property v
 
 end TauCeti.SmoothAlmostComplexStructure
 

@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Topology.Algebra.Module.FiniteDimension
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Stability of totally real maps
@@ -245,13 +246,11 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
       (fun x hx ↦ by simpa only [ContinuousLinearMap.coe_comp] using hJc.comp (hA x hx)) hL
     exact ⟨ε, hε, fun x hx B hB ↦ h x hx B Jc hB (by simpa using hε)⟩
   choose ε hε hrad using hrad
-  rcases isEmpty_or_nonempty κ with hκ | hκ
-  · exact ⟨1, one_pos, fun _ _ _ k ↦ isEmptyElim k⟩
-  obtain ⟨k₀, hk₀⟩ := Finite.exists_min ε
-  refine ⟨ε k₀, hε k₀, fun ψ hψ hψφ k x hx ↦ ?_⟩
+  obtain ⟨ε₀, hε₀, hε₀ε⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hε
+  refine ⟨ε₀, hε₀, fun ψ hψ hψφ k x hx ↦ ?_⟩
   exact (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k)
     (hψφ.mapsTo k hx) (hψ k x hx)).2
-    (hrad k x hx _ ((hψφ.norm_fderiv_sub_lt hx).trans_le (hk₀ k)))
+    (hrad k x hx _ ((hψφ.norm_fderiv_sub_lt hx).trans_le (hε₀ε k)))
 
 namespace TauCeti.ContMDiffAlmostComplexStructure
 

@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Complex.Isothermal
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
@@ -108,7 +109,9 @@ itself it is integrable.
   `IsIntegrable.pullback_restrictOpen_of_mapsTo` gives the same for integrability on an open set
   `O`: the pullback along a diffeomorphism `h` is integrable on every open set that `h` maps into
   `O`; and `IsIntegrable.localPullback_restrictOpen`: the pullback along a local diffeomorphism
-  `q` is integrable on the preimage of `O`;
+  `q` is integrable on the preimage of `O`, and so the pullback to the source of a partial
+  diffeomorphism `Ψ` is integrable on every open set that `Ψ` maps into `O`
+  (`isIntegrable_restrictOpen_localPullback_toDiffeomorphSourceTarget`);
   `isIntegrable_restrictOpen_of_subset_image` gives the same for the pushforward by a partial
   diffeomorphism `G`: a structure on which the differential of `G` is complex linear from one
   integrable on `O` is integrable on every open set inside the image of `O`.
@@ -563,6 +566,23 @@ theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H'
     ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen U)).2 <|
     ((isPseudoholomorphic_localPullback hq K).isPseudoholomorphicOn U).mapsToRestrict _]
   exact hK.localPullback hr
+
+variable {J} in
+/-- **The pullback to the source of a partial diffeomorphism is integrable over the integrable
+region.** Let `Ψ` be a partial diffeomorphism from `N` to `M`. If `J` is integrable on an open set
+`U₀` of `M`, then the pullback of `J` to the source of `Ψ`, along the diffeomorphism from the
+source onto the target followed by the inclusion of the target, is integrable on every open set
+of the source that `Ψ` maps into `U₀`. -/
+theorem isIntegrable_restrictOpen_localPullback_toDiffeomorphSourceTarget {EN HN N : Type*}
+    [NormedAddCommGroup EN] [NormedSpace ℝ EN] [FiniteDimensional ℝ EN] [TopologicalSpace HN]
+    {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N]
+    (Ψ : PartialDiffeomorph IN I N M ∞) {U₀ : Opens M} (hJ : (J.restrictOpen U₀).IsIntegrable)
+    {O : Opens (⟨Ψ.source, Ψ.open_source⟩ : Opens N)} (hO : ∀ z ∈ O, Ψ z ∈ U₀) :
+    ((localPullback Ψ.toDiffeomorphSourceTarget.isLocalDiffeomorph_subtypeVal_comp J).restrictOpen
+      O).IsIntegrable :=
+  (hJ.localPullback_restrictOpen _).restrictOpen_of_le fun z hz ↦ by
+    rw [Opens.mem_comap, ContinuousMap.coe_mk, Ψ.toDiffeomorphSourceTarget_apply_coe]
+    exact hO z hz
 
 variable {J} in
 /-- **The pushforward of an integrable structure is integrable on the image of an open set.** Let
