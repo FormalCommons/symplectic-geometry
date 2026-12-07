@@ -23,6 +23,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 import SymplecticGeometry.Data.Set.Function
@@ -848,12 +849,8 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
   have hXU : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
       (T% (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : U → M) X)) :=
     VectorField.contMDiff_mpullback_subtypeVal hW.contMDiff_field.contMDiffOn
-  have hXσU : IsLiouvilleVectorField
-      (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val
-      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : U → M) X) :=
-    hW.isLiouvilleVectorField.mpullback contMDiff_subtypeVal
-      (hW.contMDiff_field.of_le (by simp)) (hXU.mdifferentiable (by simp))
-      fun x ↦ VectorField.mfderiv_subtypeVal_mpullback_subtypeVal X x
+  have hXσU :=
+    IsLiouvilleVectorField.mpullback_subtypeVal hW.contMDiff_field hW.isLiouvilleVectorField U
   refine ⟨J', φ, U, ω', X', hSU, hσU.isClosed, hSU.contMDiff_tangent,
     hSU.isLiouvilleVectorField, hSU.contMDiff, hSU.isGradientLike,
     fun x hx ↦ ⟨hX'D x (Set.image_mono hD1 hx), ?_⟩, ⟨G, G.isOpen, hLG, Set.subset_union_right,
@@ -866,24 +863,31 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
   · obtain ⟨y, hy, hyx⟩ := hx
     exact hyx ▸ (hφD y (hD1 hy)).1
   · rw [(hGU x hx).2, VectorField.mpullback_subtypeVal_apply]
-  · -- Both forms tame `J'` at the points of the disc, so every form of the segment does, and a
-    -- form that tames `J'` at `x` is nondegenerate there (`SymplecticForm.ofTames`).
+  · -- Both forms tame `J'` at the points of the disc, so every form of the segment between them
+    -- does (`SymplecticForm.Tames.lineMap`), and is nondegenerate.
     intro x hx s hs
-    have hnd (B : LinearMap.BilinForm ℝ (TangentSpace 𝓘(ℝ, E) x)) (hB : B.IsAlt)
-        (hpos : ∀ v, v ≠ 0 → 0 < B v ((J'.restrictOpen U).almostComplexStructureAt x v)) :
-        B.Nondegenerate :=
-      SymplecticForm.ofTames_toBilinForm hB hpos ▸ (SymplecticForm.ofTames B hB hpos).nondegenerate
-    refine hnd _ (SmoothForm.isAlt_bilinFormAt _ x) fun v hv0 ↦ ?_
-    have h₁ := hTt x (hDT (Set.image_mono hD1 hx)) v hv0
-    have h₂ := ((SymplecticForm.compatible_iff _ _).1
-      (hSU.compatible hσU.isNondegenerate (Set.mem_univ x))).2 v hv0
-    rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, almostComplexStructureAt_apply] at h₂
-    rw [almostComplexStructureAt_apply, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_add,
-      SmoothForm.eval₂_smul, SmoothBundleForm.eval₂_sub,
-      SmoothTwoForm.eval₂_mpullback_subtype_val, smul_eq_mul]
-    simp only [restrictOpen_apply, Manifold.tangentSpaceOpenEquiv_apply,
-      Manifold.tangentSpaceOpenEquiv_symm_apply] at h₁ h₂ ⊢
-    nlinarith [mul_nonneg hs.1 h₂.le, mul_nonneg (sub_nonneg.2 hs.2) h₁.le]
+    set σU := SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ
+    set Jx := (J'.restrictOpen U).almostComplexStructureAt x
+    have h₁ : ∀ v, v ≠ 0 → 0 < σU.bilinFormAt x v (Jx v) := fun v hv0 ↦ by
+      have h := hTt x (hDT (Set.image_mono hD1 hx)) v hv0
+      rw [almostComplexStructureAt_apply, SmoothForm.bilinFormAt_apply,
+        SmoothTwoForm.eval₂_mpullback_subtype_val]
+      simpa only [restrictOpen_apply, Manifold.tangentSpaceOpenEquiv_apply,
+        Manifold.tangentSpaceOpenEquiv_symm_apply] using h
+    have h₂ : ∀ v, v ≠ 0 → 0 < ω'.bilinFormAt x v (Jx v) := fun v hv0 ↦ by
+      have h := ((SymplecticForm.compatible_iff _ _).1
+        (hSU.compatible hσU.isNondegenerate (Set.mem_univ x))).2 v hv0
+      rwa [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+        ← SmoothForm.bilinFormAt_apply] at h
+    have hnd := ((SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₁).lineMap
+      (SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₂) hs).nondegenerate
+    rw [SymplecticForm.Tames.toBilinForm_lineMap, SymplecticForm.ofTames_toBilinForm,
+      SymplecticForm.ofTames_toBilinForm] at hnd
+    convert hnd using 1
+    ext v w
+    simp only [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_add, SmoothForm.eval₂_smul,
+      SmoothBundleForm.eval₂_sub, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+    ring
 
 end SymplecticGeometry
 
