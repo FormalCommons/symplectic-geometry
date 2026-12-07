@@ -93,7 +93,7 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
       (∀ v ∈ Set.range dγ, ∀ w ∈ Submodule.span ℝ (j '' Set.range dγ ∪ C₁),
         criticalHessian 𝓘(ℝ, E) f p v w = 0) := by
   set Z := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)
-  set T : Submodule ℝ E := dγ.range with hT
+  set T : Submodule ℝ E := dγ.range
   set S : Submodule ℝ Z := LinearMap.range (modelDisc k m).toLinearMap
   set K : Submodule ℝ Z := LinearMap.ker (modelDiscProj k m).toLinearMap
   have he1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
@@ -133,7 +133,36 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
     rfl
   -- `D` maps `T` into the core.
   have hTS (u : F) : D (dγ u) ∈ S := by
-    sorry
+    -- A ball around `0` of the core whose image under `x ↦ e p + L'⁻¹ (ι₀ x)` lies in `e.target`.
+    have hc : Continuous fun x ↦ e p + L'.symm (modelDisc k m x) :=
+      continuous_const.add (L'.symm.continuous.comp (modelDisc k m).continuous)
+    obtain ⟨r₀, hr₀, hball⟩ := Metric.mem_nhds_iff.1 (hc.continuousAt (x := 0).preimage_mem_nhds
+      (e.open_target.mem_nhds (by simpa using e.map_source hpe)))
+    have hst := hW.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq he1 hpe L' hX hf
+      one_pos two_pos hr₀
+    have hγc : Filter.Tendsto γ (𝓝 0) (𝓝 p) := hγ0 ▸ hγ.continuousAt
+    -- `P` is the projection along the core, so `P ∘ ψ ∘ γ` vanishes near `0`.
+    set P : Z →L[ℝ] Z := ContinuousLinearMap.id ℝ Z - (modelDisc k m).comp (modelDiscProj k m)
+    have hev : (fun x ↦ P (ψ (γ x))) =ᶠ[𝓝 0] fun _ ↦ 0 := by
+      filter_upwards [hγc.eventually hst, hγs] with x h₁ h₂
+      obtain ⟨y, hy, hyx⟩ := h₁ h₂
+      rw [← hyx]
+      simp only [ψ, P, e.right_inv (hball hy), add_sub_cancel_left, L'.apply_symm_apply,
+        sub_apply, ContinuousLinearMap.id_apply,
+        ContinuousLinearMap.comp_apply, leftInverse_modelDiscProj y, sub_self]
+    have hψd' : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, Z) ψ (γ 0) (D : E →L[ℝ] Z) := hγ0 ▸ hψd
+    have h₁ : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, Z) (fun x ↦ P (ψ (γ x))) 0
+        (P.comp ((D : E →L[ℝ] Z).comp dγ)) :=
+      P.hasFDerivAt.hasMFDerivAt.comp 0 (hψd'.comp 0 hγ)
+    have h₁' : HasFDerivAt (fun x : F ↦ P (ψ (γ x))) (P.comp ((D : E →L[ℝ] Z).comp dγ)) 0 :=
+      hasMFDerivAt_iff_hasFDerivAt.1 h₁
+    have h₀ : HasFDerivAt (fun x : F ↦ P (ψ (γ x))) (0 : F →L[ℝ] Z) 0 :=
+      (hasFDerivAt_const (0 : Z) (0 : F)).congr_of_eventuallyEq hev
+    have h := DFunLike.congr_fun (h₁'.unique h₀) u
+    simp only [ContinuousLinearMap.comp_apply, zero_apply, P,
+      sub_apply, ContinuousLinearMap.id_apply, sub_eq_zero, ContinuousLinearEquiv.coe_coe] at h
+    rw [h]
+    exact LinearMap.mem_range_self _ _
   -- And onto it, as both have dimension `k`.
   have hTS' : T.map (D : E →ₗ[ℝ] Z) = S := by
     have : FiniteDimensional ℝ F :=
@@ -149,9 +178,76 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
     obtain ⟨t, ht, rfl⟩ := hz
     exact ⟨t, ht, rfl⟩
   -- The complement `C₁ = D⁻¹ (0 × ℂᵐ)`.
+  have hC₁ {v : E} : v ∈ (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
+      (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z) ↔ (D v).1 = 0 := Iff.rfl
+  have hspan : Submodule.span ℝ (j '' Set.range dγ ∪
+      (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
+        (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z)) ≤ K.comap (D : E →ₗ[ℝ] Z) := by
+    refine Submodule.span_le.2 ?_
+    rintro v (⟨_, ⟨u, rfl⟩, rfl⟩ | hv)
+    · obtain ⟨x, hx⟩ := hTS u
+      change D (j (dγ u)) ∈ K
+      rw [hDj, ← hx, mem_ker_modelDiscProj]
+      intro i
+      rw [Prod.smul_fst, PiLp.smul_apply, ContinuousLinearMap.coe_coe, modelDisc_apply_fst_apply]
+      simp
+    · change D v ∈ K
+      rw [mem_ker_modelDiscProj, hC₁.1 hv]
+      intro _
+      simp
   refine ⟨(LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
-    (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z), ?_, ?_, ?_, ?_, ?_⟩
-  all_goals sorry
+    (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z), fun v hv ↦ ?_, ?_,
+    fun _ ⟨u, hu⟩ hv ↦ ?_, fun v hv hv0 ↦ ?_, fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
+  · rw [hC₁, hDj, Prod.smul_fst, hC₁.1 hv, smul_zero]
+  · constructor
+    · rw [Submodule.disjoint_def]
+      intro v hv hvC
+      obtain ⟨a, ha, b, ⟨t, ht, rfl⟩, rfl⟩ := Submodule.mem_sup.1 hv
+      obtain ⟨x, hx⟩ := hTD ha
+      obtain ⟨x', hx'⟩ := hTD ht
+      have hz : D (a + j t) = modelDisc k m x + Complex.I • modelDisc k m x' := by
+        rw [map_add, hDj, ← hx, ← hx']
+        rfl
+      have h₁ : modelDiscProj k m (D (a + j t)) = x := by
+        rw [hz]
+        ext i
+        simp [modelDisc_apply]
+      have h₂ : modelImProj k m (D (a + j t)) = x' := by
+        rw [hz]
+        ext i
+        simp [modelDisc_apply]
+      have h₀ := hC₁.1 hvC
+      have hx0 : x = 0 := by
+        rw [← h₁, modelDiscProj_apply, h₀]
+        ext
+        simp
+      have hx'0 : x' = 0 := by
+        rw [← h₂, modelImProj_apply, h₀]
+        ext
+        simp
+      refine D.map_eq_zero_iff.1 ?_
+      rw [hz, hx0, hx'0]
+      simp
+    · rw [codisjoint_iff, Submodule.eq_top_iff']
+      intro v
+      obtain ⟨t, ht, htx⟩ := hST (LinearMap.mem_range_self _ (modelDiscProj k m (D v)))
+      obtain ⟨t', ht', ht'x⟩ := hST (LinearMap.mem_range_self _ (modelImProj k m (D v)))
+      have hc : D.symm (0, (D v).2) ∈ (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k))
+          (EuclideanSpace ℂ (Fin m)))).comap (D : E →ₗ[ℝ] Z) := by
+        rw [hC₁, D.apply_symm_apply]
+      have hv : v = t + j t' + D.symm (0, (D v).2) := by
+        refine D.injective ?_
+        rw [map_add, map_add, hDj, htx, ht'x, D.apply_symm_apply]
+        exact (modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add (D v)).symm
+      rw [hv]
+      exact Submodule.add_mem_sup (Submodule.add_mem_sup ht (Submodule.mem_map_of_mem ht')) hc
+  · subst hu
+    exact (hH _ _).trans_lt
+      (modelHandleBilin_apply_self_neg 2 one_pos (hTS u) (D.map_ne_zero_iff.2 hv))
+  · exact (modelHandleBilin_apply_self_pos 1 two_pos (hspan hv)
+      (D.map_ne_zero_iff.2 hv0)).trans_eq (hH _ _).symm
+  · subst hu
+    exact (hH _ _).trans (modelHandleBilin_apply_eq_zero 1 2 (hTS u) (hspan hw))
 
 end IsWeinsteinStructure
 
