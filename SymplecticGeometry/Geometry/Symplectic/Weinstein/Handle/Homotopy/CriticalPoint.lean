@@ -19,8 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LinearPath
-import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
@@ -217,12 +215,10 @@ gradient-like for it near `p`
 (`SymplecticGeometry.isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq`).
 The map `x ↦ L (e x - e p)` is a local diffeomorphism, since `z ↦ L (z - e p)` is the
 diffeomorphism `Diffeomorph.smulAdd` followed by `ContinuousLinearEquiv.toDiffeomorph`. Along it,
-the nondegenerate critical point `0` of
-`modelHandle k m a b`, of index `k`
-(`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`,
-`SymplecticGeometry.manifoldMorseIndex_modelHandle`), pulls back to one at `p` of the same index
-(`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff`,
-`TauCeti.IsRegularPoint.manifoldMorseIndex_comp`).
+the nondegenerate critical point `0` of `modelHandle k m a b`, of index `k`, pulls back to one at
+`p` of the same index
+(`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp`,
+`SymplecticGeometry.manifoldMorseIndex_const_add_modelHandle_comp`).
 
 ## The normal form at a nondegenerate critical point
 
@@ -1203,18 +1199,10 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (⊤ : ℕ∞) ψ p :=
     (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hpe).comp (hg := hτ (e p))
-  have hg : IsManifoldNondegenerateCriticalPoint
-      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g (ψ p) := by
-    rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff,
-      show g = fun z ↦ modelHandle k m a b z + f p from funext fun z ↦ add_comm _ _]
-    exact (isNondegenerateCriticalPoint_add_const_iff _).2
-      (isNondegenerateCriticalPoint_modelHandle_zero ha hb)
-  have hpf' := (hψ.isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hg
-  have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
-    rw [(hψ.isRegularPoint (by simp)).manifoldMorseIndex_comp
-        (hg.contMDiffAt) (hψ.contMDiffAt.of_le (by simp)) hg.mem_criticalPoints, hψp,
-      manifoldMorseIndex_modelSpace, morseIndex_const_add, ← manifoldMorseIndex_modelSpace,
-      manifoldMorseIndex_modelHandle ha hb, hk]
+  have hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (g ∘ ψ) p :=
+    isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp hψ (by simp) hψp ha hb (f p)
+  have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p :=
+    (manifoldMorseIndex_const_add_modelHandle_comp hψ (by simp) hψp ha hb (f p)).trans hk.symm
   have hff' : (g ∘ ψ) p = f p := by simp [g, hψp, modelHandle_def]
   obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hKeq, hzero, hX1, him, hreg, -⟩ :=
     hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpV (fun x hx ↦ h0 x hx.1) hX's
