@@ -217,8 +217,8 @@ The map `x ↦ L (e x - e p)` is a local diffeomorphism, since `z ↦ L (z - e p
 diffeomorphism `Diffeomorph.smulAdd` followed by `ContinuousLinearEquiv.toDiffeomorph`. Along it,
 the nondegenerate critical point `0` of `modelHandle k m a b`, of index `k`, pulls back to one at
 `p` of the same index
-(`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp`,
-`SymplecticGeometry.manifoldMorseIndex_const_add_modelHandle_comp`).
+(`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp`,
+`SymplecticGeometry.manifoldMorseIndex_comp_modelHandle_comp`, for `k₁ = (f p + ·)`).
 
 ## The normal form at a nondegenerate critical point
 
@@ -1200,9 +1200,11 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (⊤ : ℕ∞) ψ p :=
     (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hpe).comp (hg := hτ (e p))
   have hpf' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (g ∘ ψ) p :=
-    isManifoldNondegenerateCriticalPoint_const_add_modelHandle_comp hψ (by simp) hψp ha hb (f p)
+    isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp (k₁ := (f p + ·)) hψ (by simp) hψp
+      ha hb (contDiffAt_const.add contDiffAt_id) (by simp)
   have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p :=
-    (manifoldMorseIndex_const_add_modelHandle_comp hψ (by simp) hψp ha hb (f p)).trans hk.symm
+    (manifoldMorseIndex_comp_modelHandle_comp (k₁ := (f p + ·)) hψ (by simp) hψp ha hb
+      (contDiffAt_const.add contDiffAt_id) (by simp)).trans hk.symm
   have hff' : (g ∘ ψ) p = f p := by simp [g, hψp, modelHandle_def]
   obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hKeq, hzero, hX1, him, hreg, -⟩ :=
     hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpV (fun x hx ↦ h0 x hx.1) hX's

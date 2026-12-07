@@ -13879,8 +13879,8 @@ containing `ι '' closedBall 0 1`:
     they are;
   - the Morse data at `ι 0 = Φ 0` (`modelDisc k m 0 = 0` and
     `σ 0 = 0`) from
-    `isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
-    and `manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`
+    `isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp`
+    and `manifoldMorseIndex_comp_modelHandle_comp` through `Φ.symm`
     (`Surround/Shape/ModelLevel.lean`, #13767), for `a = 1`, `b = 64`,
     the `k₁` of 14f, and `ψ = k₁ ∘ Ψst ∘ Φ.symm` on the open `O ∋ ι 0`;
   - the radial decrease from `modelHandle_modelDisc`: on the disc,

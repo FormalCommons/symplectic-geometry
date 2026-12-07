@@ -35,8 +35,11 @@ critical point of `φ` near which `ψ = h ∘ φ`, a field of the `SymplecticGeo
 that the chart theorem gives. Near `ι 0 = Φ 0` the function is
 `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` with `k₁' > 0`, so `ι 0` is a nondegenerate critical point
 of index `k`, by
-`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
-and `SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`. On the disc,
+`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp` and
+`SymplecticGeometry.manifoldMorseIndex_comp_modelHandle_comp` along the local diffeomorphism
+`Φ.symm` at `Φ 0`, and Tau Ceti's
+`TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq` and
+`TauCeti.manifoldMorseIndex_congr_of_eventuallyEq`. On the disc,
 `ψ (ι (L (σ z))) = k₁ (-‖z‖ ^ 2)` (`SymplecticGeometry.modelHandle_modelDisc`), and the radial
 rescaling `σ z = τ z • z` moves points of a radius `[0, 1] • u` of the unit ball increasingly along
 it (`SymplecticGeometry.strictMono_mul_apply_smul_of_injective`), so `ψ ∘ ι` decreases along
@@ -158,19 +161,20 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
       (S.isOpen_discNbhd.mem_nhds
         (hD0 ▸ S.image_closedBall_subset_discNbhd ⟨0, by simp, rfl⟩))
       S.eqOn_surround
+  -- `Φ.symm` is a local diffeomorphism at `Φ 0`, which it sends to `0`.
+  have hsymm := D.chart.symm.isLocalDiffeomorphAt _ _ _ (D.chart.map_source h0src)
+  have hsymm0 : D.chart.symm (D.chart 0) = 0 := D.chart.left_inv h0src
   refine ⟨S.convexReparam, S.contDiff_convexReparam, S.convexReparam_zero,
     S.deriv_convexReparam_pos, S.iteratedDeriv_two_convexReparam_nonneg, S.surround,
     S.contMDiff_surround, S.surround_eventuallyEq, S.isManifoldStrictlyPlurisubharmonicAt_surround,
     S.isRegularValue_surround, S.image_closedBall_subset_surround_neg,
     S.eq_or_mem_criticalPoints_of_surround_nonpos, ?_, ?_, fun x hx ↦ ?_⟩
-  · exact hD0 ▸
-      isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
-      (by simp) h0src one_pos (by norm_num)
-      (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0).ne' hψ0
-  · exact hD0 ▸
-      manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm (by simp) h0src one_pos
-      (by norm_num)
-      (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0) hψ0
+  · exact hD0 ▸ (isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp hsymm (by simp)
+      hsymm0 one_pos (by norm_num) (S.contDiff_handleReparam.contDiffAt.of_le (by simp))
+      (S.deriv_handleReparam_pos 0).ne').congr_of_eventuallyEq hψ0.symm
+  · rw [← hD0, manifoldMorseIndex_congr_of_eventuallyEq hψ0]
+    exact manifoldMorseIndex_comp_modelHandle_comp hsymm (by simp) hsymm0 one_pos (by norm_num)
+      (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0)
   -- Along the radius through `x = L u`, `σ (s • u) = g s • u` with `g` strictly increasing on
   -- `[0, 1]`, `g 0 = 0` and `g 1 = 1`, and `ψ (ι (L (σ (s • u)))) = k₁ (-s ^ 2)`.
   set u := P.isometryEquiv.symm x
