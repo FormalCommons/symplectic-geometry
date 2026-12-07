@@ -59,11 +59,13 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
   finite-dimensional real inner product space and `r < R` with `0 < R`, a radial smooth embedding
   of `E` onto `ball 0 R` that is the identity on `ball 0 r`.
 * `SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_smul`: for `0 < a < R`, a
-  smooth embedding of `E` onto `ball 0 R` that is `x ↦ a • x` on `closedBall 0 1`, the last map
-  for a radius between `a` and `R`, precomposed with the scaling by `a`.
+  smooth embedding of `E` onto `ball 0 R` that is `x ↦ a • x` on `closedBall 0 1`: the map of
+  `exists_isSmoothEmbedding_range_eq_ball_eqOn_id` for a radius between `a` and `R`, precomposed
+  with the scaling by `a`.
 
-The last map is `x ↦ k (‖x‖ ^ 2) • x`, where `k` is `1` up to `r ^ 2` and is then joined by
-Mathlib's `Real.smoothTransition` to `q ↦ R / √(q + c)`, which turns `x` into
+The map of `exists_isSmoothEmbedding_range_eq_ball_eqOn_id` is `x ↦ k (‖x‖ ^ 2) • x`, where `k`
+is `1` up to `r ^ 2` and is then joined by Mathlib's `Real.smoothTransition` to
+`q ↦ R / √(q + c)`, which turns `x` into
 `R • x / √(‖x‖ ^ 2 + c)`, a map onto `ball 0 R` like Mathlib's `OpenPartialHomeomorph.univBall`.
 The constant `c` is chosen so that `R / √(q + c) ≥ 1` on the transition, which makes the
 derivative of `s ↦ s * k (s ^ 2)` positive. Injectivity and the local diffeomorphism property
