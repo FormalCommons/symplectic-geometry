@@ -21,6 +21,11 @@ import TauCeti.Geometry.Manifold.Metrizable
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
+import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Maps.Proper
@@ -129,6 +134,22 @@ of the disc by
 `IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet`, and
 the only zero of `Y` is the point over `p`.
 
+The sixth theorem turns these data into a local structure on an open set `U` around the disc,
+of the kind that the normal form near a stable disc,
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`, deforms a
+Weinstein structure to. Take an open `G ⊆ O` around `L` on which `J' = J` and `φ = f`, and
+`U = V ∪ G`. Over `G` the function `φ` is strictly plurisubharmonic on the complex manifold of `J'`
+on `O'`, since `(J', σ, X, φ)` is still Stein there, so
+`SymplecticGeometry.exists_isSteinStructureOn_restrictOpen_of_le` gives the Stein structure of
+`φ` on `U`, with its field read on that complex manifold, hence equal to `X` along the disc.
+On `G` it agrees with `σ` and `X` (`IsSteinStructureOn.eq_of_eqOn`, after pulling
+`(J', σ, X, φ)` back to `U`). When `f` has the level form `f p + (c - f p) ‖x‖²` on the disc,
+the forward flow keeps its part of radius `r₁` (`IsWeinsteinStructure.flow_apply_mem_image_ball`),
+so the pullbacks of both forms along it vanish
+(`IsWeinsteinStructure.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet`).
+Finally `σ` tames `J'` near the disc and the Stein form tames it everywhere on `U`, so every
+convex combination of the two is positive on `(v, J' v)` for `v ≠ 0`, hence nondegenerate.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -154,6 +175,10 @@ the only zero of `Y` is the point over `p`.
   equal to a given Stein one near a compact set `L`, integrable on an open set around `L` and
   the disc, and a function equal to `f` near `L` and on the disc of a radius `r₁ > 1`,
   strictly plurisubharmonic near it, whose Liouville field is `X` there.
+* `IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc`: for a disc of the
+  level form, a Stein structure on an open set around it and around `L`, equal to the given
+  structure near `L` and to `X` and `f` on the disc, with vanishing pullbacks to the disc and a
+  nondegenerate segment from `σ` to its form there.
 
 ## References
 
@@ -718,6 +743,146 @@ theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmo
   obtain ⟨hφf, hφX⟩ := hφD x hx
   refine ⟨hxy ▸ hφf, fun q hq ↦ (hφX q (hq.trans hxy.symm)).trans ((hYX _).trans ?_)⟩
   rw [hxy]
+
+open Metric IntegrableModel in
+/-- **A Stein structure along a stable disc, equal to the given one near a compact set.** Let
+`(σ, X, f)` be a Weinstein structure on a Hausdorff manifold `M`, `J` a smooth almost complex
+structure tamed by `σ` such that `(J, σ, X, f)` is a Stein structure on an open set `O`, `p` a
+nondegenerate critical point of `f`, and `ι : F → M` a smooth embedding, `finrank ℝ F` the Morse
+index of `f` at `p`, with `ι '' ball 0 r` in the stable set of `p` for some `r > 1` and
+`f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` on `ball 0 r` for some `c < f p`. Let `L ⊆ O` be compact,
+with `p ∈ L` and `ι '' sphere 0 1 ⊆ interior L`. Then there are a smooth almost complex structure
+`J'`, a function `φ` on `M`, an open set `U` and a Stein structure `(J'|U, ω', X', φ|U)` on all of
+`U` such that
+
+* `ω'` is closed, and `X'` is a smooth Liouville field of `ω'`, gradient-like for the smooth
+  function `φ|U`;
+* `X' = X` and `φ = f` at the points of `ι '' closedBall 0 1`;
+* on an open set `G` with `L ⊆ G ⊆ U`, `J' = J` and `φ = f`, and `ω' = σ|U` and `X' = X` at the
+  points of `U` over `G`;
+* for some `r' > 1` with `ι '' ball 0 r' ⊆ U`, the pullbacks of `ω'` and of `σ|U` along `ι`,
+  restricted to `ball 0 r'`, both vanish, and every form `σ|U + s • (ω' - σ|U)` with
+  `s ∈ [0, 1]` is nondegenerate at the points of `ι '' closedBall 0 1`.
+
+These are the hypotheses that
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet` asks of the
+local structure `(ω', X', φ|U)`, with `N = G`. -/
+theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
+    [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    {f : M → ℝ} (hW : IsWeinsteinStructure σ X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : σ.Tames J) {O : TopologicalSpace.Opens M} (hS : IsSteinStructureOn J σ X f O)
+    {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {r : ℝ} (hr : 1 < r)
+    (hιs : ι '' ball 0 r ⊆ hW.flow.stableSet p) {c : ℝ} (hcp : c < f p)
+    (hιf : ∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2)
+    {L : Set M} (hL : IsCompact L) (hLO : L ⊆ O) (hpL : p ∈ L)
+    (hιL : ι '' sphere 0 1 ⊆ interior L) :
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (φ : M → ℝ) (U : TopologicalSpace.Opens M)
+      (ω' : SmoothTwoForm 𝓘(ℝ, E) U) (X' : (x : U) → TangentSpace 𝓘(ℝ, E) x),
+      IsSteinStructureOn (J'.restrictOpen U) ω' X' (φ ∘ Subtype.val) ⊤ ∧
+      ω'.IsClosed ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X') ∧
+      IsLiouvilleVectorField ω'.val X' ∧
+      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (φ ∘ Subtype.val : U → ℝ) ∧
+      IsGradientLike (φ ∘ Subtype.val : U → ℝ) X' ∧
+      (∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → X' x = X x ∧ φ x = f x) ∧
+      (∃ G : Set M, IsOpen G ∧ L ⊆ G ∧ G ⊆ U ∧
+        (∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x ∧ φ x = f x) ∧
+        ∀ x : U, (x : M) ∈ G →
+          ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val x ∧
+          X' x = X x) ∧
+      ∃ r', 1 < r' ∧ ∃ hιU : ι '' ball 0 r' ⊆ U,
+        TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+            (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : TopologicalSpace.Opens F) ↦
+              (⟨ι z, hιU (Set.mem_image_of_mem ι z.property)⟩ : U)) ω'.val = 0 ∧
+        TauCeti.mpullback 𝓘(ℝ, F) 𝓘(ℝ, E)
+            (fun z : (⟨ball (0 : F) r', isOpen_ball⟩ : TopologicalSpace.Opens F) ↦
+              (⟨ι z, hιU (Set.mem_image_of_mem ι z.property)⟩ : U))
+            (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ).val = 0 ∧
+        ∀ x : U, (x : M) ∈ ι '' closedBall 0 1 → ∀ s ∈ Set.Icc (0 : ℝ) 1,
+          ((SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ +
+            s • (ω' - SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ)
+              ).bilinFormAt x).Nondegenerate := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  -- `J'`, integrable on `O'`, and `φ`, strictly plurisubharmonic over `V`, from the theorem above.
+  obtain ⟨J', O', hJ', ⟨G₀, hG₀, hLG₀, hG₀O', hJG₀⟩, r₁, hr₁, hr₁r, ⟨T, -, hDT, hTt⟩, φ, hφ,
+      V, hV, hDV, hVO', hpsh, hφL, hφD⟩ :=
+    hW.exists_isIntegrable_isManifoldStrictlyPlurisubharmonicAt_disc hJ hS hp hk hι hr hιs hL
+      hLO hpL hιL
+  obtain ⟨G₁, hG₁, hLG₁, hφG₁⟩ := mem_nhdsSet_iff_exists.1 hφL
+  -- The open set `G ⊆ O` around `L` on which `J' = J` and `φ = f`.
+  set G : TopologicalSpace.Opens M := ⟨G₀ ∩ G₁ ∩ O, (hG₀.inter hG₁).inter O.isOpen⟩
+  have hLG : L ⊆ G := fun x hx ↦ ⟨⟨hLG₀ hx, hLG₁ hx⟩, hLO hx⟩
+  have hGO' : G ≤ O' := fun x hx ↦ hG₀O' hx.1.1
+  have hSG : IsSteinStructureOn J' σ X φ G :=
+    (hS.mono (O' := G) fun x hx ↦ hx.2).congr (fun x hx ↦ hJG₀ x hx.1.1) (fun _ _ ↦ rfl)
+      (fun _ _ ↦ rfl) fun x hx ↦ hφG₁ hx.1.2
+  -- The Stein structure of `φ` on `U = V ∪ G`.
+  set U : TopologicalSpace.Opens M := ⟨V ∪ G, hV.union G.isOpen⟩
+  have hUO' : U ≤ O' := fun x hx ↦ hx.elim (fun h ↦ hVO' h) (fun h ↦ hGO' h)
+  obtain ⟨-, ω', X', hSU, hX'e⟩ := exists_isSteinStructureOn_restrictOpen_of_le hJ' hφ hUO'
+    fun q hq ↦ hq.elim (hpsh q) fun hqG ↦
+      (hSG.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le hGO' hJ' hφ hqG).1
+  have : SigmaCompactSpace U := TauCeti.Manifold.sigmaCompactSpace_opens 𝓘(ℝ, E) U
+  have hσU := hSU.isSymplectic
+  -- Along the disc of radius `r₁`, the field `X'` is `X`.
+  have hDU : ι '' closedBall 0 r₁ ⊆ U := fun x hx ↦ Or.inl (hDV hx)
+  have hX'D (x : U) (hx : (x : M) ∈ ι '' closedBall 0 r₁) : X' x = X x := by
+    obtain ⟨y, hy, hyx⟩ := hx
+    have hq := val_ofModel hJ' ⟨x, hUO' x.property⟩
+    rw [← hX'e x _ hq, (hφD y hy).2 _ (hq.trans hyx.symm), hyx]
+  have hD1 : closedBall (0 : F) 1 ⊆ closedBall 0 r₁ := closedBall_subset_closedBall hr₁.le
+  -- On `G`, the structure on `U` is that of `(J', σ, X, φ)`.
+  have hSGU := hSG.pullback (TauCeti.isLocalDiffeomorph_subtype_val (U := U))
+  rw [localPullback_subtype_val] at hSGU
+  have hGU (x : U) (hx : (x : M) ∈ G) :=
+    hSGU.eq_of_eqOn (hSU.mono le_top) (fun _ _ ↦ rfl) (x := x) hx
+  -- The pullbacks along `ι` of both forms vanish on `ball 0 r₁`.
+  have hιd : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) ι (ball 0 r₁) :=
+    (hι.contMDiff.mdifferentiable (by simp)).mdifferentiableOn
+  have hιs₁ : ι '' ball 0 r₁ ⊆ hW.flow.stableSet p :=
+    (Set.image_mono (ball_subset_ball hr₁r.le)).trans hιs
+  have hιX := hW.flow_apply_mem_image_ball hp hk (hι.contMDiff.contMDiffOn.of_le (by simp))
+    (fun x _ ↦ hι.isImmersion.mfderiv_injective (by simp) x) hιs hιf hcp hr₁r.le
+  have hιU : ι '' ball 0 r₁ ⊆ U := (Set.image_mono ball_subset_closedBall).trans hDU
+  have hpU : p ∈ U := Or.inr (hLG hpL)
+  have hXU : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (T% (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : U → M) X)) :=
+    VectorField.contMDiff_mpullback_subtypeVal hW.contMDiff_field.contMDiffOn
+  have hXσU :=
+    IsLiouvilleVectorField.mpullback_subtypeVal hW.contMDiff_field hW.isLiouvilleVectorField U
+  refine ⟨J', φ, U, ω', X', hSU, hσU.isClosed, hSU.contMDiff_tangent,
+    hSU.isLiouvilleVectorField, hSU.contMDiff, hSU.isGradientLike,
+    fun x hx ↦ ⟨hX'D x (Set.image_mono hD1 hx), ?_⟩, ⟨G, G.isOpen, hLG, Set.subset_union_right,
+      fun x hx ↦ ⟨hJG₀ x hx.1.1, hφG₁ hx.1.2⟩, fun x hx ↦ ⟨(hGU x hx).1, ?_⟩⟩, r₁, hr₁, hιU,
+    hW.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet hp hιd hιs₁ hιX hιU
+      hpU (hSU.contMDiff_tangent.of_le (by simp)) hSU.isLiouvilleVectorField
+      fun x hx ↦ hX'D x (Set.image_mono ball_subset_closedBall hx),
+    hW.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet hp hιd hιs₁ hιX hιU
+      hpU (hXU.of_le (by simp)) hXσU fun x _ ↦ VectorField.mpullback_subtypeVal_apply X x, ?_⟩
+  · obtain ⟨y, hy, hyx⟩ := hx
+    exact hyx ▸ (hφD y (hD1 hy)).1
+  · rw [(hGU x hx).2, VectorField.mpullback_subtypeVal_apply]
+  · -- Both forms tame `J'` at the points of the disc, so every form of the segment between them
+    -- does (`SymplecticForm.Tames.lineMap`), and is nondegenerate.
+    intro x hx s hs
+    set σU := SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ
+    set Jx := (J'.restrictOpen U).almostComplexStructureAt x
+    have h₁ : ∀ v, v ≠ 0 → 0 < σU.bilinFormAt x v (Jx v) := fun v hv0 ↦ by
+      have h := hTt x (hDT (Set.image_mono hD1 hx)) v hv0
+      rw [almostComplexStructureAt_apply, SmoothForm.bilinFormAt_apply,
+        SmoothTwoForm.eval₂_mpullback_subtype_val]
+      simpa only [restrictOpen_apply, Manifold.tangentSpaceOpenEquiv_apply,
+        Manifold.tangentSpaceOpenEquiv_symm_apply] using h
+    have hnd := ((SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₁).lineMap
+      (hSU.compatible hσU.isNondegenerate (Set.mem_univ x)).tames hs).nondegenerate
+    rw [SymplecticForm.Tames.toBilinForm_lineMap, SymplecticForm.ofTames_toBilinForm,
+      SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt] at hnd
+    convert hnd using 1
+    simp only [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_smul,
+      SmoothForm.bilinFormAt_sub]
+    module
 
 end SymplecticGeometry
 
