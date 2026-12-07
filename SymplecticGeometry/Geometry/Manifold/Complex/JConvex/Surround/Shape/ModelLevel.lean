@@ -78,7 +78,12 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   chain rule `TauCeti.leviForm_scalar_comp_apply`). The differential is linear in `p`:
   `SymplecticGeometry.modelHandleBilin k m a b` is the symmetric bilinear form with
   `B u v = d(bt - as)_u v` (`SymplecticGeometry.modelHandleBilin_comm`), and the function is
-  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`).
+  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`). It is the second derivative
+  of the function at every point (`SymplecticGeometry.fderiv_fderiv_modelHandle`). For `0 < a` it
+  is negative on the nonzero vectors of the core `ℝᵏ × 0`
+  (`SymplecticGeometry.modelHandleBilin_apply_self_neg`), for `0 < b` positive on the nonzero
+  vectors of the kernel of `π₀` (`SymplecticGeometry.modelHandleBilin_apply_self_pos`), and it
+  pairs these two subspaces to zero (`SymplecticGeometry.modelHandleBilin_apply_eq_zero`).
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,

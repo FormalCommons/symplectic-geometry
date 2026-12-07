@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
+import TauCeti.Analysis.Calculus.FDeriv.Submodule
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.Morse.Hessian
 
@@ -32,7 +33,8 @@ The proof reads everything through `D`. In the chart the Hessian is the bilinear
 normalization of `TauCeti.criticalHessian`, the second derivative, this is the polarization of
 `z ↦ 2 (2 t - s)` for the shape coordinates `(s, t)` of `z`. Near `p` the stable set lies in the
 image of the core (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`),
-so `D` maps `T` into the core `ℝᵏ × 0`, and onto it since both have dimension `k`. Then `D (j T)`
+so `D` maps `T` into the core `ℝᵏ × 0` (Tau Ceti's `HasFDerivAt.apply_mem_of_eventually_sub_mem`),
+and onto it since both have dimension `k`. Then `D (j T)`
 is `iℝᵏ × 0`, and `C₁` is the preimage of `0 × ℂᵐ`; the signs come from
 `SymplecticGeometry.modelHandleBilin_apply_self_neg`,
 `SymplecticGeometry.modelHandleBilin_apply_self_pos` and
@@ -142,28 +144,19 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
     have hst := hW.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq he1 hpe L' hX hf
       one_pos two_pos hr₀
     have hγc : Filter.Tendsto γ (𝓝 0) (𝓝 p) := hγ0 ▸ hγ.continuousAt
-    -- `P` is the projection along the core, so `P ∘ ψ ∘ γ` vanishes near `0`.
-    set P : Z →L[ℝ] Z := ContinuousLinearMap.id ℝ Z - (modelDisc k m).comp (modelDiscProj k m)
-    have hev : (fun x ↦ P (ψ (γ x))) =ᶠ[𝓝 0] fun _ ↦ 0 := by
+    -- Near `0`, `ψ ∘ γ` takes its values in the core, and `ψ (γ 0) = 0`.
+    have hev : ∀ᶠ x in 𝓝 0, ψ (γ x) - ψ (γ 0) ∈ S := by
       filter_upwards [hγc.eventually hst, hγs] with x h₁ h₂
       obtain ⟨y, hy, hyx⟩ := h₁ h₂
-      rw [← hyx]
-      simp only [ψ, P, e.right_inv (hball hy), add_sub_cancel_left, L'.apply_symm_apply,
-        sub_apply, ContinuousLinearMap.id_apply,
-        ContinuousLinearMap.comp_apply, leftInverse_modelDiscProj y, sub_self]
+      have hψ0 : ψ (γ 0) = 0 := by simp [ψ, hγ0]
+      rw [hψ0, sub_zero, ← hyx]
+      simp only [ψ, e.right_inv (hball hy), add_sub_cancel_left, L'.apply_symm_apply]
+      exact LinearMap.mem_range_self _ y
     have hψd' : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, Z) ψ (γ 0) (D : E →L[ℝ] Z) := hγ0 ▸ hψd
-    have h₁ : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, Z) (fun x ↦ P (ψ (γ x))) 0
-        (P.comp ((D : E →L[ℝ] Z).comp dγ)) :=
-      P.hasFDerivAt.hasMFDerivAt.comp 0 (hψd'.comp 0 hγ)
-    have h₁' : HasFDerivAt (fun x : F ↦ P (ψ (γ x))) (P.comp ((D : E →L[ℝ] Z).comp dγ)) 0 :=
-      hasMFDerivAt_iff_hasFDerivAt.1 h₁
-    have h₀ : HasFDerivAt (fun x : F ↦ P (ψ (γ x))) (0 : F →L[ℝ] Z) 0 :=
-      (hasFDerivAt_const (0 : Z) (0 : F)).congr_of_eventuallyEq hev
-    have h := DFunLike.congr_fun (h₁'.unique h₀) u
-    simp only [ContinuousLinearMap.comp_apply, zero_apply, P,
-      sub_apply, ContinuousLinearMap.id_apply, sub_eq_zero, ContinuousLinearEquiv.coe_coe] at h
-    rw [h]
-    exact LinearMap.mem_range_self _ _
+    have h₁ : HasFDerivAt (fun x : F ↦ ψ (γ x)) ((D : E →L[ℝ] Z).comp dγ) 0 :=
+      hasMFDerivAt_iff_hasFDerivAt.1 (hψd'.comp 0 hγ)
+    have h := h₁.apply_mem_of_eventually_sub_mem S.isClosed_of_finiteDimensional hev u
+    rwa [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at h
   -- And onto it, as both have dimension `k`.
   have hTS' : T.map (D : E →ₗ[ℝ] Z) = S := by
     have : FiniteDimensional ℝ F :=
