@@ -85,6 +85,10 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   restricts to a local diffeomorphism from that subset.
 * `OpenPartialHomeomorph.isLocalDiffeomorph_restrict_of_mem_maximalAtlas`: a chart of the
   maximal atlas, restricted to an open subset of its source, is a local diffeomorphism.
+* `PartialDiffeomorph.mfderiv_subtypeRestr_apply`,
+  `PartialDiffeomorph.subtypeRestr_source_eq_univ`: Tau Ceti's restriction
+  `PartialDiffeomorph.subtypeRestr` of a partial diffeomorphism to an open subset has its
+  differential, and is defined on all of that subset when the subset lies in the source.
 * `PartialDiffeomorph.restrOpen_target_eq_of_subset`: restricting a partial diffeomorphism to the
   preimage of a subset of its target gives one with that subset as target.
 * `PartialDiffeomorph.exists_diffeomorph_of_subset_target`: a partial diffeomorphism restricts to
@@ -246,6 +250,24 @@ theorem mfderiv_toDiffeomorphSourceTarget_apply (Φ : PartialDiffeomorph I J M N
     mfderiv I J Φ.toDiffeomorphSourceTarget x v = mfderiv I J Φ x v :=
   TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq
     Φ.subtypeVal_comp_toDiffeomorphSourceTarget v
+
+/-- The restriction of a partial diffeomorphism `Φ` to an open set `U`, as a partial
+diffeomorphism from `U`, has the differential of `Φ`, the tangent spaces of `U` being those of
+`M`. -/
+@[simp]
+theorem mfderiv_subtypeRestr_apply (Φ : PartialDiffeomorph I J M N n) (U : Opens M)
+    (hU : Nonempty U) (x : U) (v : TangentSpace I x) :
+    mfderiv I J (Φ.subtypeRestr U hU) x v = mfderiv I J Φ x v := by
+  rw [show ⇑(Φ.subtypeRestr U hU) = Φ ∘ Subtype.val from funext (Φ.subtypeRestr_apply U hU)]
+  exact TauCeti.Manifold.mfderiv_comp_subtype_val_apply v
+
+/-- The restriction of a partial diffeomorphism `Φ` to an open set inside its source is defined on
+all of that set. -/
+theorem subtypeRestr_source_eq_univ (Φ : PartialDiffeomorph I J M N n) {U : Opens M}
+    (hU : Nonempty U) (hUΦ : (U : Set M) ⊆ Φ.source) :
+    (Φ.subtypeRestr U hU).source = Set.univ := by
+  rw [subtypeRestr_source, Set.eq_univ_iff_forall]
+  exact fun x ↦ hUΦ x.property
 
 /-- Restricting a partial diffeomorphism `Φ` to the open set `Φ.source ∩ Φ ⁻¹' t`, for a subset `t`
 of its target, gives a partial diffeomorphism with target `t`. -/
