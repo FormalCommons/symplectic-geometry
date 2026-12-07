@@ -101,7 +101,10 @@ the target is a normed space `G` with the model `𝓘(ℝ, G)`, the right side i
 of an open subset `U`, shows that a point of `U` is a nondegenerate critical point of the
 restriction of `f` to `U` exactly when it is one of `f`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`), as Tau Ceti's
-`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points. The Morse index of
+`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points. At every point of `U`,
+with no hypotheses on `f` or on the boundary, the restriction has the same Morse index as `f`
+(`TauCeti.manifoldMorseIndex_comp_subtypeVal`), since the chart of `U` there agrees with that of
+`M` near the base point and the Morse index depends only on the germ. The Morse index of
 `g ∘ Φ.symm` at `Φ x` is that of `g` at `x` (`PartialDiffeomorph.manifoldMorseIndex_comp_symm`),
 by Tau Ceti's `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm`.
 
@@ -551,6 +554,20 @@ theorem isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff
       IsManifoldNondegenerateCriticalPoint I f x :=
   (isLocalDiffeomorph_subtype_val (I := I) (n := 2) x).isManifoldNondegenerateCriticalPoint_comp_iff
     le_rfl
+
+omit [I.Boundaryless] in
+/-- The Morse index of the restriction of `f` to an open subset `U`, at a point `x` of `U`, is the
+Morse index of `f` at `x`. -/
+@[simp]
+theorem manifoldMorseIndex_comp_subtypeVal {U : TopologicalSpace.Opens M} (x : U) :
+    manifoldMorseIndex I (f ∘ Subtype.val : U → ℝ) x = manifoldMorseIndex I f x := by
+  rw [manifoldMorseIndex_def, manifoldMorseIndex_def, U.extChartAt_apply]
+  refine morseIndex_congr_of_eventuallyEq ?_
+  have hI : Tendsto I.symm (𝓝 (extChartAt I (x : M) x)) (𝓝 (chartAt H (x : M) x)) :=
+    I.continuous_symm.tendsto' _ _ (by simp)
+  filter_upwards [(U.chartAt_subtypeVal_symm_eventuallyEq (x := x)).comp_tendsto hI] with y hy
+  simp only [extChartAt_coe_symm, Function.comp_apply] at hy ⊢
+  rw [hy]
 
 end TauCeti
 
