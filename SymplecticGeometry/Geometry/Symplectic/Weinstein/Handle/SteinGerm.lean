@@ -18,6 +18,10 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Critical
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import TauCeti.Geometry.Manifold.Metrizable
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -73,6 +77,19 @@ compatible with the end form
 the Stein structure on `W` descends to an open set of `M` around `p`
 (`IsSteinStructureOn.of_pullback` along the inclusion of `W`).
 
+The third theorem gives the almost complex structure along the stable disc. If a Weinstein
+structure is Stein for `J₀` on an open set `O`, and `J₁` is compatible with its form on all
+of `M`, such as the structure of the second theorem, Tau Ceti's extension theorem
+`TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`, with background `J₁`, extends `J₀`
+from a closed subset `A` of `O` to a structure compatible with the form everywhere and equal
+to `J₁` outside `O`. A compatible structure is tamed, and stable sets of nondegenerate
+critical points are isotropic, so the tangent images of every disc in such a stable set are
+totally real for it
+(`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`). This is the
+hypothesis on the disc of the integrability theorem
+`TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`, for the discs of
+`IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -83,6 +100,11 @@ the Stein structure on `W` descends to an open set of `M` around `p`
   a Weinstein homotopy, fixed off a compact subset of a given neighbourhood of a nondegenerate
   critical point `p`, to a structure that is Stein near `p` for an almost complex structure
   compatible with its form, and that reads near `p`, in a chart, as the point model.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal`: a structure
+  compatible with the form of a Weinstein structure, equal to a Stein structure on a closed
+  subset of the set where that is Stein and to a given compatible structure off that set, for
+  which the tangent images of the discs in the stable sets of nondegenerate critical points are
+  totally real.
 
 ## References
 
@@ -392,6 +414,69 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
     hX' rfl rfl (Xt 1) ?_, by rwa [hp1], hp1⟩
   filter_upwards [hnV] with x hx hxW
   exact (hVend (show (⟨x, hxW⟩ : W) ∈ V from Subtype.val_injective.mem_set_image.1 hx)).2.1
+
+/-- **A compatible structure that extends a Stein one from a closed set, totally real along
+stable discs.** Let `(σ, X, f)` be a Weinstein structure on a Hausdorff manifold `M`,
+Stein for `J₀` on an open set `O`, let `J₁` be a smooth almost complex structure compatible with
+`σ` on all of `M`, and let `A ⊆ O` be closed. Then there is a smooth almost complex structure
+`J` compatible with `σ` on all of `M` that equals `J₀` on `A` and `J₁` outside `O`. Moreover, for
+every nondegenerate critical point `p` of `f` and every `ι : F → M` differentiable on an open set
+`s` with `ι '' s` in the stable set of `p`, the images of the differentials of `ι` at the points
+of `s` are totally real for `J`.
+
+The structure is Tau Ceti's extension
+`TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn` of `J₀` from `A`, with background
+`J₁`; `J₀` is compatible with `σ` on `O` by `IsSteinStructureOn.compatible`, and `M` is
+σ-compact since `f` is proper. Total reality is
+`IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`, for the
+restriction of `ι` to `s`. -/
+theorem IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal [T2Space M]
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    (hW : IsWeinsteinStructure σ X f) {J₀ J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {O : TopologicalSpace.Opens M} (hS : IsSteinStructureOn J₀ σ X f O)
+    (hJ₁ : σ.Compatible J₁) {A : Set M} (hA : IsClosed A) (hAO : A ⊆ O) :
+    ∃ J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M, σ.Compatible J ∧
+      (∀ x ∈ A, J.toEndomorphism x = J₀.toEndomorphism x) ∧
+      (∀ x ∉ O, J.toEndomorphism x = J₁.toEndomorphism x) ∧
+      ∀ {p : M}, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p →
+      ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : F → M} {s : Set F},
+        IsOpen s → MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) ι s → ι '' s ⊆ hW.flow.stableSet p →
+        ∀ x ∈ s, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap) := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hσ := hW.isSymplectic.isNondegenerate
+  have hs₀ : ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E →L[ℝ] E)) ∞
+      (fun x ↦ Bundle.TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x →L[ℝ] TangentSpace 𝓘(ℝ, E) x)
+        x (LinearMap.toContinuousLinearMap (J₀.almostComplexStructureAt x).toLinearMap)) O := by
+    refine (J₀.toEndomorphism.contMDiff.congr fun x ↦ ?_).contMDiffOn
+    rw [almostComplexStructureAt_toLinearMap]
+    -- Converting a continuous linear map to a linear map and back is definitionally the
+    -- original map; here it is read on `TangentSpace 𝓘(ℝ, E) x = E`.
+    congr 1
+  obtain ⟨J, hJ, hJA, hJO, -⟩ := hJ₁.exists_compatible_eqOn
+    (fun x ↦ J₀.almostComplexStructureAt x) (fun x hx ↦ hS.compatible hσ hx) O.isOpen hA hAO hs₀
+  have hend {K K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {x : M}
+      (h : K.almostComplexStructureAt x = K'.almostComplexStructureAt x) :
+      K.toEndomorphism x = K'.toEndomorphism x :=
+    ContinuousLinearMap.coe_injective (by
+      rw [← almostComplexStructureAt_toLinearMap, ← almostComplexStructureAt_toLinearMap, h])
+  refine ⟨J, hJ, fun x hx ↦ hend (hJA x hx), fun x hx ↦ hend (hJO x hx),
+    fun {p} hp F _ _ ι s hs hι hιs x hx ↦ ?_⟩
+  -- `ι` restricted to the open set `s`, a map with range in the stable set.
+  set U : TopologicalSpace.Opens F := ⟨s, hs⟩
+  have hγ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ :=
+    ((hι x hx).mdifferentiableAt (hs.mem_nhds hx)).comp _
+      (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
+  have hγs : Set.range (ι ∘ (Subtype.val : U → F)) ⊆ hW.flow.stableSet p := by
+    rintro _ ⟨y, rfl⟩
+    exact hιs ⟨y, y.property, rfl⟩
+  have h := hW.isTotallyReal_range_mfderiv_of_range_subset_stableSet hp hγ hγs
+    (SmoothTwoForm.tames_iff.1 hJ.tames _)
+  have hd : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ (Subtype.val : U → F)) ⟨x, hx⟩ =
+      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x :=
+    ContinuousLinearMap.ext TauCeti.Manifold.mfderiv_comp_subtype_val_apply
+  rwa [hd, Function.comp_apply] at h
 
 end SymplecticGeometry
 
