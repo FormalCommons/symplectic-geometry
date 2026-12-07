@@ -20,17 +20,11 @@ condition. This file proves that it holds on the empty open set and passes to un
   structure on `⨆ i, O i`.
 * `SymplecticGeometry.isSteinStructureOn_bot`: any data form a Stein structure on `⊥`, the union
   of the empty family.
-* `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le`:
-  if `J` is integrable on a larger open set `O'` on which `f` is smooth, the pointwise
-  conditions of a Stein structure on `O` hold on the complex manifold of `J` on `O'`, at the
-  points over `O`.
 
 Integrability on the union is `isIntegrable_restrictOpen_iSup`, and smoothness of the function is
-local. A point `p` of the complex manifold `N` of `J` on an open set `O'` that lies over an open
-set `O ≤ O'` on which the structure is Stein is the image of a point of the complex manifold of
-`J` on `O` under the holomorphic map that the identity induces, so the conditions at `p` follow
-from those there by `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`; on the
-union, every point lies over some `O i`.
+local. Every point of the complex manifold of `J` on the union lies over some `O i`, and the
+conditions there follow from those on `O i` by
+`SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`.
 
 It also proves that a Stein structure can be rescaled by a convex reparametrization of its
 function:
@@ -67,37 +61,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ : SmoothTwoForm 𝓘(ℝ, E) M}
   {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
 
-/-- **The data of a Stein structure, read on a larger integrable open set.** Let `(J, σ, X, f)` be
-a Stein structure on `O`, and let `J` be integrable on an open set `O' ⊇ O` on which `f` is
-smooth, with complex manifold `N'` and map `e' : N' → M`. Then at every point `q` of `N'` with
-`e' q ∈ O`, the function `φ = f ∘ e'` is strictly plurisubharmonic, `e'^* σ` agrees with
-`ω_φ = d(-dφ ∘ i)`, and `de'` carries the Liouville field of `φ` at `q` to `X (e' q)`. -/
-theorem IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_of_le
-    {O O' : Opens M} (h : IsSteinStructureOn J σ X f O) (hO : O ≤ O')
-    (hK : (J.restrictOpen O').IsIntegrable)
-    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O') {q : (J.restrictOpen O').IntegrableModel hK}
-    (hq : IntegrableModel.val hK q ∈ O) :
-    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hK hf) q ∧
-      (SmoothForm.mpullback (IntegrableModel.val hK) (IntegrableModel.contMDiff_val hK) σ).val q =
-        (mextDerivₗ 𝓘(ℝ, E) 1
-          (covectorComplexStructure
-            (ofComplexManifold E ((J.restrictOpen O').IntegrableModel hK))
-            (mextDerivₗ 𝓘(ℝ, E) 0
-              (SmoothForm.ofFunction (IntegrableModel.compVal hK hf))))).val q ∧
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hK) q
-          (dCLiouvilleField (IntegrableModel.compVal hK hf) q) =
-        X (IntegrableModel.val hK q) := by
-  obtain ⟨hK₀, hc, hpsh, hpull, hfield⟩ := h
-  have hid : Set.MapsTo id (O : Set M) O' := fun _ hx ↦ hO hx
-  obtain ⟨q', rfl⟩ := IntegrableModel.exists_map_eq hK₀ hK hid (p := q) (by simpa using hq)
-  have H := (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK₀ hK hid
-    ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
-    (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid) hf hc
-    (Function.comp_id f) (IntegrableModel.contMDiff_val hK₀) (Function.id_comp _) σ q'
-    (X (IntegrableModel.val hK₀ q'))).2
-    ⟨hpsh q', congrFun (congrArg Subtype.val hpull) q', hfield q'⟩
-  exact ⟨H.1, H.2.1, H.2.2.trans (by rw [IntegrableModel.val_map, id_eq])⟩
-
 /-- **Stein structures glue over unions.** If `(J, σ, X, f)` is a Stein structure on each open set
 `O i` of a family, then it is a Stein structure on their union `⨆ i, O i`. -/
 theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
@@ -109,7 +72,7 @@ theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
   -- Each point `p` lies over some `O i`, where the conditions hold.
   have H (p : (J.restrictOpen (⨆ i, O i)).IntegrableModel hK) :=
     have hp := Opens.mem_iSup.1 (IntegrableModel.val_mem hK p)
-    (h hp.choose).isManifoldStrictlyPlurisubharmonicAt_compVal_of_le (le_iSup O _) hK hc
+    (h hp.choose).isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le (le_iSup O _) hK hc
       hp.choose_spec
   exact ⟨hK, hc, fun p ↦ (H p).1, Subtype.ext (funext fun p ↦ (H p).2.1), fun p ↦ (H p).2.2⟩
 

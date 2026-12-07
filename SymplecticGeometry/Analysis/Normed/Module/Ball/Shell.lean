@@ -12,7 +12,9 @@ public import Mathlib.Analysis.Normed.Module.RCLike.Basic
 
 In a proper real normed space, every open set `V` that contains the sphere of radius `r > 0`
 about the origin contains a closed shell `{y | |‖y‖ - r| ≤ w}` for some `0 < w < r`
-(`Metric.exists_abs_norm_sub_le_subset_of_sphere_subset`). The sphere is compact, so `V`
+(`Metric.exists_abs_norm_sub_le_subset_of_sphere_subset`), and so, for every `R > r`, an
+annulus `closedBall 0 R' \ ball 0 r` with `r < R' < R`
+(`Metric.exists_closedBall_diff_ball_subset_of_sphere_subset`). The sphere is compact, so `V`
 contains one of its thickenings (`IsCompact.exists_thickening_subset_open`), and a point `y ≠ 0`
 is at distance `|‖y‖ - r|` from the point `(r / ‖y‖) • y` of the sphere. In a proper normed
 group such a shell is compact (`Metric.isCompact_setOfPred_abs_norm_sub_le`): it is closed and lies
@@ -89,6 +91,21 @@ theorem exists_abs_norm_sub_le_subset_of_sphere_subset {r : ℝ} (hr : 0 < r) {V
       div_mul_cancel₀ _ (norm_ne_zero_iff.2 hy0)]
   · rw [dist_div_norm_smul_self hy0 r]
     linarith
+
+/-- In a proper real normed space, an open set containing the sphere of radius `r > 0` about the
+origin contains the annulus `closedBall 0 R' \ ball 0 r` for some `R'` strictly between `r` and
+any given `R > r`. -/
+theorem exists_closedBall_diff_ball_subset_of_sphere_subset {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    {V : Set E} (hV : IsOpen V) (hS : sphere (0 : E) r ⊆ V) :
+    ∃ R', r < R' ∧ R' < R ∧ closedBall (0 : E) R' \ ball 0 r ⊆ V := by
+  obtain ⟨w, hw, -, hwV⟩ := exists_abs_norm_sub_le_subset_of_sphere_subset hr hV hS
+  have h₁ := min_le_left ((r + R) / 2) (r + w)
+  have h₂ := min_le_right ((r + R) / 2) (r + w)
+  refine ⟨min ((r + R) / 2) (r + w), lt_min (by linarith) (by linarith), by linarith,
+    fun y ⟨hyR, hyr⟩ ↦ ?_⟩
+  rw [mem_closedBall_zero_iff] at hyR
+  rw [mem_ball_zero_iff, not_lt] at hyr
+  exact hwV (Set.mem_ofPred.2 (abs_le.2 ⟨by linarith, by linarith⟩))
 
 end Metric
 
