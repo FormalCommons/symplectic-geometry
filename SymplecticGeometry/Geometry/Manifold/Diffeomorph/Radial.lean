@@ -13,9 +13,9 @@ import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
 # Radial rescalings `x ↦ τ x • x` as diffeomorphisms
@@ -561,14 +561,11 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_smul [FiniteDimensional ℝ 
       EqOn ρ (a • ·) (closedBall 0 1) := by
   obtain ⟨σ, hσ, hσR, hσa, -⟩ := exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := E)
     (r := (a + R) / 2) (by linarith) (by linarith)
-  set c : E ≃L[ℝ] E := ContinuousLinearEquiv.smulLeft (Units.mk0 a ha.ne')
-  have hc (x : E) : c x = a • x := by
-    simp [c, ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def]
-  refine ⟨σ ∘ c, TauCeti.isSmoothEmbedding_comp_continuousLinearEquiv c hσ,
-    by rw [c.surjective.range_comp, hσR], fun x hx ↦ ?_⟩
+  refine ⟨σ ∘ (a • ·), hσ.comp_smul ha.ne',
+    by rw [(MulAction.surjective₀ ha.ne').range_comp, hσR], fun x hx ↦ ?_⟩
   have hax : a • x ∈ closedBall (0 : E) a :=
     smul_unitClosedBall_of_nonneg (E := E) ha.le ▸ smul_mem_smul_set hx
-  rw [Function.comp_apply, hc]
+  rw [Function.comp_apply]
   exact hσa (closedBall_subset_ball (by linarith) hax)
 
 end Ball
