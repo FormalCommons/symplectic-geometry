@@ -122,9 +122,9 @@ such that
 * the pullback of `ω_φ` along `q` is nondegenerate, and its symplectic form at `p` is that of
   `σ`;
 * `p` is a nondegenerate critical point of `φ ∘ q`, of value `c` and of Morse index `k`;
-* `W` lies in the source of a chart `e` of the maximal atlas of `M`, and for the real linear
-  isomorphism `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ`, `L' = L ∘ T` with `T` the differential of `q` at `p`, the
-  function `φ ∘ q` equals `x ↦ c + Q (L' (e x - e p))` on `W`;
+* `W` lies in the source of a chart `e` of the maximal atlas of `M`, and for some real linear
+  isomorphism `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` the function `φ ∘ q` equals `x ↦ c + Q (L' (e x - e p))`
+  on `W`;
 * if `a = 1` and `b = 2`, every vector field `Y` on `M` that agrees near `p`, on `W`, with the
   pullback along `q` of the Liouville field of `φ` reads in `e`, near `e p`, as
   `z ↦ L'⁻¹ (H (L' (z - e p)))`, with `H` the handle field `modelHandleField`. -/
