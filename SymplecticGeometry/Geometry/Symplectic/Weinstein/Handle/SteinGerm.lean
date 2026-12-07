@@ -23,6 +23,8 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 import SymplecticGeometry.Data.Set.Function
+import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -91,6 +93,14 @@ hypothesis on the disc of the integrability theorem
 `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`, for the discs of
 `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`.
 
+The fourth theorem applies the third to the end of a deformation such as that of the second
+theorem. If the given structure `(σ, X, f)` is Stein for `J₀` on an open set around `{f ≤ 0}`,
+and the end structure equals it off a closed set where `f > 0` and is Stein for `J₁` near a
+point `p` with `f p > 0`, then properness of `f` gives levels `0 < c < c' < f p` with
+`{f ≤ c}` inside the set where the end structure is still Stein for `J₀`; the third theorem,
+for `A = {f ≤ c}` and the part of that set below `c'`, gives a structure for which the end
+structure is Stein both on `{f < c}` and on the part of the neighbourhood of `p` above `c'`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -106,6 +116,11 @@ hypothesis on the disc of the integrability theorem
   subset of the set where that is Stein and to a given compatible structure off that set, for
   which the tangent images of the discs in the stable sets of nondegenerate critical points are
   totally real.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_nhds`:
+  for an end structure that equals a structure Stein near `{f ≤ 0}` off a closed set where
+  `f > 0`, and that is Stein near a point `p` with `f p > 0`, a compatible structure for which it
+  is Stein on an open set around `{f ≤ δ}`, `δ > 0`, and near `p`, and totally real along
+  stable discs.
 
 ## References
 
@@ -460,6 +475,79 @@ theorem IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal [T2Space M]
     fun hp _ _ _ _ _ hs hι hιs x hx ↦ hW.isTotallyReal_range_mfderiv_of_image_subset_stableSet hp
       ((hι x hx).mdifferentiableAt (hs.mem_nhds hx)) (hs.mem_nhds hx) hιs
       (SmoothTwoForm.tames_iff.1 hJ.tames _)⟩
+
+/-- **A compatible structure that is Stein near a sublevel and near a point, totally real along
+stable discs.** Let `(σ, X, f)` be a Weinstein structure on a Hausdorff manifold `M`, Stein for
+`J₀` on an open set `O` that contains the sublevel `{f ≤ 0}`, and let `(σ', X', f')` be a
+Weinstein structure that equals `(σ, X, f)` outside a closed set `K` on which `f > 0`. Let `J₁`
+be a smooth almost complex structure compatible with `σ'` on all of `M` for which
+`(σ', X', f')` is Stein on an open set `B`, and let `p ∈ B` with `f p > 0`. Then there are
+`δ > 0`, a smooth almost complex structure `J` compatible with `σ'` on all of `M`, and open sets
+`O₁` and `B₁` such that
+
+* `{f ≤ δ} ⊆ O₁ ⊆ O`, `O₁` misses `K`, `J` equals `J₀` on `O₁`, and `(J, σ', X', f')` is a
+  Stein structure on `O₁`;
+* `p ∈ B₁ ⊆ B`, `J` equals `J₁` on `B₁`, and `(J, σ', X', f')` is a Stein structure on `B₁`;
+* for every nondegenerate critical point `q` of `f'` and every `ι : F → M` differentiable on an
+  open set `s` with `ι '' s` in the stable set of `q` for `X'`, the images of the differentials
+  of `ι` at the points of `s` are totally real for `J`.
+
+`J` is the structure of `IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal` for
+`(σ', X', f')`, with background `J₁`, the closed set `{f ≤ c}` and the open set
+`(O \ K) ∩ {f < c'}`, on which `(σ', X', f')` is still Stein for `J₀`, for levels
+`0 < c < c' < f p` with `{f ≤ c} ⊆ O \ K`; such a `c` exists since `f` is proper
+(`exists_mem_Ioo_preimage_Iic_subset`). Then `O₁ = {f < c}`, `B₁ = B ∩ {f > c'}` and
+`δ = c / 2`. -/
+theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_nhds [T2Space M]
+    {σ σ' : SmoothTwoForm 𝓘(ℝ, E) M} {X X' : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f f' : M → ℝ}
+    (hW : IsWeinsteinStructure σ X f) (hW' : IsWeinsteinStructure σ' X' f')
+    {J₀ J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O B : TopologicalSpace.Opens M}
+    (hS : IsSteinStructureOn J₀ σ X f O) (hO : f ⁻¹' Set.Iic 0 ⊆ O) {K : Set M}
+    (hK : IsClosed K) (hKf : ∀ x ∈ K, 0 < f x)
+    (hfix : ∀ x ∉ K, σ'.val x = σ.val x ∧ X' x = X x ∧ f' x = f x)
+    (hJ₁ : σ'.Compatible J₁) (hS₁ : IsSteinStructureOn J₁ σ' X' f' B) {p : M} (hpB : p ∈ B)
+    (hp : 0 < f p) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M, σ'.Compatible J ∧
+      (∃ O₁ : TopologicalSpace.Opens M, f ⁻¹' Set.Iic δ ⊆ O₁ ∧ O₁ ≤ O ∧ Disjoint (O₁ : Set M) K ∧
+        (∀ x ∈ O₁, J.toEndomorphism x = J₀.toEndomorphism x) ∧
+        IsSteinStructureOn J σ' X' f' O₁) ∧
+      (∃ B₁ : TopologicalSpace.Opens M, p ∈ B₁ ∧ B₁ ≤ B ∧
+        (∀ x ∈ B₁, J.toEndomorphism x = J₁.toEndomorphism x) ∧
+        IsSteinStructureOn J σ' X' f' B₁) ∧
+      ∀ {q : M}, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f' q →
+      ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : F → M} {s : Set F},
+        IsOpen s → MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) ι s → ι '' s ⊆ hW'.flow.stableSet q →
+        ∀ x ∈ s, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap) := by
+  have hf := hW.isProperMap.continuous
+  -- A level `c ∈ (0, f p)` with `{f ≤ c}` inside `O \ K`, and a level `c'` between `c` and `f p`.
+  have hD : IsOpen ((O : Set M) \ K) := O.isOpen.sdiff hK
+  obtain ⟨c, ⟨hc0, hcp⟩, hcD, -⟩ := exists_mem_Ioo_preimage_Iic_subset hf hp
+    (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _) hD
+    fun x hx ↦ ⟨hO hx, fun hxK ↦ (hKf x hxK).not_ge hx⟩
+  obtain ⟨c', hcc', hc'p⟩ := exists_between hcp
+  -- The end structure is Stein for `J₀` on `(O \ K) ∩ {f < c'}`.
+  let O' : TopologicalSpace.Opens M :=
+    ⟨(O : Set M) \ K ∩ f ⁻¹' Set.Iio c', hD.inter (isOpen_Iio.preimage hf)⟩
+  have hS' : IsSteinStructureOn J₀ σ' X' f' O' :=
+    (hS.mono (O' := O') fun x hx ↦ hx.1.1).congr (fun _ _ ↦ rfl) (fun x hx ↦ (hfix x hx.1.2).1)
+      (fun x hx ↦ (hfix x hx.1.2).2.1) fun x hx ↦ (hfix x hx.1.2).2.2
+  have hcO' {x : M} (hx : f x ≤ c) : x ∈ O' :=
+    ⟨hcD hx, hx.trans_lt hcc'⟩
+  obtain ⟨J, hJ, hJA, hJO, htr⟩ :=
+    hW'.exists_compatible_eqOn_isTotallyReal hS' hJ₁ (isClosed_Iic.preimage hf) fun _ ↦ hcO'
+  have hJB {x : M} (hx : c' < f x) : J.toEndomorphism x = J₁.toEndomorphism x :=
+    hJO x fun hx' ↦ (hx.trans hx'.2).false
+  refine ⟨c / 2, half_pos hc0, J, hJ, ⟨⟨f ⁻¹' Set.Iio c, isOpen_Iio.preimage hf⟩,
+    fun x (hx : f x ≤ c / 2) ↦ show f x < c by linarith, fun x hx ↦ (hcD hx.le).1,
+    Set.disjoint_left.2 fun x hx ↦ (hcD (Set.mem_Iio.1 hx).le).2,
+    fun x hx ↦ hJA x (Set.mem_Iio.1 hx).le, ?_⟩,
+    ⟨B ⊓ ⟨f ⁻¹' Set.Ioi c', isOpen_Ioi.preimage hf⟩, ⟨hpB, hc'p⟩,
+      inf_le_left, fun x hx ↦ hJB hx.2, ?_⟩, htr⟩
+  · exact (hS'.mono fun x hx ↦ hcO' (Set.mem_Iio.1 hx).le).congr
+      (fun x hx ↦ hJA x (Set.mem_Iio.1 hx).le) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+  · exact (hS₁.mono inf_le_left).congr (fun x hx ↦ hJB hx.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      fun _ _ ↦ rfl
 
 end SymplecticGeometry
 
