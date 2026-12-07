@@ -19,6 +19,8 @@ import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
+import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 
 /-!
 # The stable disc of a Weinstein structure as the flow-out of a radial core
@@ -114,6 +116,17 @@ linear isometry `L₀ : F ≃ₗᵢ[ℝ] ℝᵏ`, on which the handle field is `
 the part of the stable set on or above `c` with no further hypothesis
 (`IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`).
 
+The forward flow keeps such a disc, and each smaller concentric disc in it. Let `ι` be `C²` with
+injective differential on `ball 0 r`, with `ι '' ball 0 r` in the stable set of `p`, levels
+`f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` there and `c < f p`, and let `finrank ℝ F` be the Morse
+index of `p`. Then `X` is tangent to the disc
+(`IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`), `f` increases along `X`, and
+its only zero on the disc is `p`. For `z` in the ball, the points `x` of the ball with
+`f (ι z) ≤ f (ι x)` form the compact ball `closedBall 0 ‖z‖`, so
+`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv` gives a forward
+integral curve of `X` from `ι z` inside `ι '' closedBall 0 ‖z‖`. By uniqueness of integral curves
+it is the orbit of `ι z` (`IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`).
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -170,12 +183,17 @@ extended radially.
 * `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`:
   for the point model read in a chart, a smooth embedding `ι` as above with
   `stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`.
+* `SymplecticGeometry.IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`,
+  `SymplecticGeometry.IsWeinsteinStructure.flow_apply_mem_image_ball`: for a disc in the stable
+  set with these levels, the forward flow moves `ι z` into `ι '' closedBall 0 ‖z‖`, and keeps
+  `ι '' ball 0 s` for every `s ≤ r`.
 
 ## References
 
 * [J. Milnor, *Morse Theory*], §3
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  the proof of Proposition 13.12
+  the proof of Proposition 13.12, and Chapter 9 (gradient-like vector fields), for the forward
+  invariance of the smaller discs
 -/
 
 public section
@@ -1167,6 +1185,90 @@ theorem exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBal
   exact ⟨ι, r, hι, hι0, hr1, hιs, hιf, hanti, hιc hcore⟩
 
 end PointModel
+
+/-! ### The forward flow keeps the smaller discs of a level disc -/
+
+section ForwardInvariance
+
+variable (hW : IsWeinsteinStructure ω X f) {p : M}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {ι : F → M} {c r : ℝ}
+
+/-- **The forward flow keeps the superlevel discs of a level disc.** Let `p` be a nondegenerate
+critical point of the function of a Weinstein structure `(ω, X, f)`, `F` a finite-dimensional
+space whose dimension is the Morse index of `p`, and `ι : F → M` a `C²` map with injective
+differential on `ball 0 r`, with `ι '' ball 0 r` in the stable set of `p` and
+`f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` on `ball 0 r`, where `c < f p`. Then for `z ∈ ball 0 r`
+and `t ≥ 0`, the flow moves `ι z` at time `t` into `ι '' closedBall 0 ‖z‖`. -/
+theorem flow_apply_mem_image_closedBall_norm
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hι : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι (ball 0 r))
+    (hιd : ∀ x ∈ ball (0 : F) r, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x))
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p)
+    (hιf : ∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) (hcp : c < f p)
+    {z : F} (hz : z ∈ ball (0 : F) r) {t : ℝ} (ht : 0 ≤ t) :
+    hW.flow t (ι z) ∈ ι '' closedBall 0 ‖z‖ := by
+  have hzr : ‖z‖ < r := mem_ball_zero_iff.1 hz
+  have hιU (y : F) (hy : y ∈ ball (0 : F) r) : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι y :=
+    hι.contMDiffAt (isOpen_ball.mem_nhds hy)
+  -- Since `c < f p`, the closed ball of radius `‖z‖` is the part of `ball 0 r` on which
+  -- `f ∘ ι` is at least `f (ι z)`.
+  have hKU : closedBall (0 : F) ‖z‖ = ball (0 : F) r ∩ {y | f (ι z) ≤ f (ι y)} := by
+    ext y
+    simp only [mem_closedBall_zero_iff, mem_inter_iff, mem_ofPred_eq, mem_ball_zero_iff]
+    refine ⟨fun hy ↦ ⟨hy.trans_lt hzr, ?_⟩, fun ⟨hyr, hle⟩ ↦ ?_⟩
+    · rw [hιf z hz, hιf y (mem_ball_zero_iff.2 (hy.trans_lt hzr))]
+      nlinarith [pow_le_pow_left₀ (norm_nonneg y) hy 2]
+    · rw [hιf z hz, hιf y (mem_ball_zero_iff.2 hyr)] at hle
+      exact (pow_le_pow_iff_left₀ (norm_nonneg y) (norm_nonneg z) two_ne_zero).1
+        (by nlinarith)
+  -- The only zero of `X` on the disc is `p`, the image of `0`.
+  have h0 (y : F) (hy : y ∈ closedBall (0 : F) ‖z‖) (hX0 : X (ι y) = 0) : y = 0 := by
+    have hyU : y ∈ ball (0 : F) r := (hKU ▸ hy).1
+    have hyp : ι y = p := by
+      by_contra hne
+      exact hW.notMem_criticalPoints_of_mem_stableSet (hιp ⟨y, hyU, rfl⟩) hne
+        (hW.isGradientLike.eq_zero_iff.1 hX0)
+    have hy0 : (c - f p) * ‖y‖ ^ 2 = 0 := by linarith [hιf y hyU, congrArg f hyp]
+    simpa [sub_ne_zero.2 hcp.ne] using hy0
+  have hf (y : F) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (ι y) :=
+    hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) _
+  obtain ⟨γ, hγ0, hγ, hmaps, -⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv
+    isOpen_ball hιU
+    (fun y hy ↦ ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional (hιd y hy))
+    (fun y _ ↦ (hW.contMDiff_field (ι y)).of_le (by simp))
+    (fun y hy ↦ LinearMap.mem_range.2 (hW.mem_range_mfderiv_of_image_subset_stableSet hp hk
+      ((hιU y hy).mdifferentiableAt two_ne_zero) (hιd y hy) (isOpen_ball.mem_nhds hy) hιp))
+    (isCompact_closedBall _ _) hKU (fun y _ ↦ hf y)
+    (fun _ _ h ↦ hW.isGradientLike.mvfderiv_apply_pos_of_ne_zero h) h0
+    (mem_closedBall_zero_iff.2 le_rfl)
+  -- By uniqueness of integral curves, this curve is the orbit of `ι z`.
+  have heq : EqOn γ (fun s ↦ hW.flow s (ι z)) (Ici 0) :=
+    IsMIntegralCurveOn.eqOn_of_isPreconnected hγ
+      ((hW.isMIntegralCurve_flow (ι z)).isMIntegralCurveOn _)
+      isPreconnected_Ici (mem_Ici.2 le_rfl)
+      (fun s _ ↦ (hW.contMDiff_field (γ s)).of_le (by simp))
+      (by rw [hγ0, Flow.map_zero_apply])
+  obtain ⟨y, hy, hyt⟩ := hmaps (mem_Ici.2 ht)
+  exact ⟨y, hy, hyt.trans (heq (mem_Ici.2 ht))⟩
+
+/-- **The forward flow keeps every smaller disc of a level disc.** Under the hypotheses of
+`IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`, for every `s ≤ r` the flow maps
+`ι '' ball 0 s` into itself at every time `t ≥ 0`. -/
+theorem flow_apply_mem_image_ball
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p)
+    (hι : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι (ball 0 r))
+    (hιd : ∀ x ∈ ball (0 : F) r, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x))
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p)
+    (hιf : ∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) (hcp : c < f p)
+    {s : ℝ} (hs : s ≤ r) :
+    ∀ z ∈ ball (0 : F) s, ∀ t, 0 ≤ t → hW.flow t (ι z) ∈ ι '' ball 0 s := fun _ hz _ ht ↦
+  image_mono (closedBall_subset_ball (mem_ball_zero_iff.1 hz))
+    (hW.flow_apply_mem_image_closedBall_norm hp hk hι hιd hιp hιf hcp (ball_subset_ball hs hz) ht)
+
+end ForwardInvariance
 
 end IsWeinsteinStructure
 
