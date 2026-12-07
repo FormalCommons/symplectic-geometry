@@ -833,7 +833,6 @@ private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
       ‖fderiv ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z‖ ≤
         C' * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ k := by
   set e := chartAt E p
-  have he : e ∈ atlas E M := chart_mem_atlas E p
   have hpe : p ∈ e.source := mem_chart_source E p
   -- The `∂̄` bound on `D` read through `Ψ` in the chart.
   have hχs : ((extChartAt 𝓘(ℝ, E) p).symm : E → M) = e.symm := by simp [e]
@@ -843,12 +842,8 @@ private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
   rw [hχs] at hC₂
   -- `D' = D ∘ e⁻¹ ∘ Ψ` vanishes to order `k + 1` at the real points near `z₀`.
   set D' := D ∘ e.symm ∘ Ψ
-  have hes : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e.symm (e p) :=
-    (contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E))
-      (n := ∞) he)).contMDiffAt (e.open_target.mem_nhds (e.map_source hpe))
-  have hDe : ContDiffAt ℝ (k + 1) (D ∘ e.symm) (Ψ z₀) := by
-    rw [hΨz₀]
-    exact contMDiffAt_iff_contDiffAt.1 (hD.comp_of_eq (hes.of_le (by simp)) (e.left_inv hpe))
+  have hDe : ContDiffAt ℝ (k + 1) (D ∘ e.symm) (Ψ z₀) :=
+    hΨz₀ ▸ hD.contDiffAt_comp_symm_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas p) hpe
   have hD' : ContDiffAt ℝ (k + 1) D' z₀ := by
     simpa only [D', Function.comp_assoc] using hDe.comp z₀ (hΨ.contDiffAt.of_le (by simp))
   obtain ⟨U₃, hU₃s, hU₃o, hz₀U₃⟩ := _root_.mem_nhds_iff.1
