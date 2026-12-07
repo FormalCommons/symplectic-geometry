@@ -23,7 +23,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension

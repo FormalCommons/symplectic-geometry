@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Topology.Maps.Proper.Metric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Analysis.Convex.Deriv
-import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.Maps.Proper
