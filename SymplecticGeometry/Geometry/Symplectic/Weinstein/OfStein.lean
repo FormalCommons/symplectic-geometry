@@ -120,8 +120,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
   strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
-  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`)
-  and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets).
+  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`),
+  `SymplecticGeometry.IsSteinStructureOn.eq_of_eqOn` (for a fixed `J`, the function on `O`
+  determines the form and the field on `O`) and `SymplecticGeometry.IsSteinStructureOn.mono`
+  (it restricts to smaller open sets).
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`: the three pointwise
   conditions of a Stein structure hold at the image of a point under the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
@@ -152,6 +154,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `SymplecticGeometry.IsSteinStructureOn.isGradientLike`: a Stein structure on all of `M` has a
   symplectic form, a smooth Liouville field of it and a smooth function for which the field is
   gradient-like.
+* `SymplecticGeometry.exists_isSteinStructureOn_restrictOpen_top`: on an open set `U` where `J`
+  is integrable, a function whose reading on `N` is strictly plurisubharmonic gives a Stein
+  structure on all of the manifold `U`, by pulling back that of `isSteinStructureOn_top` along
+  the inverse of `IntegrableModel.diffeomorph`.
 
 ## Implementation notes
 
@@ -768,6 +774,25 @@ theorem IsSteinStructureOn.congr (h : IsSteinStructureOn J σ X f O)
     rw [SmoothForm.mpullback_apply, SmoothForm.mpullback_apply, hσ _ (IntegrableModel.val_mem hK p)]
   · rw [hfield p, hX _ (IntegrableModel.val_mem hK p)]
 
+/-- **A Stein structure is determined by its function.** If `(J, σ, X, f)` and `(J, σ', X', f')`
+are Stein structures on `O` with the same almost complex structure `J`, and `f'` agrees with `f`
+on `O`, then `σ'` agrees with `σ` and `X'` with `X` at every point of `O`. -/
+theorem IsSteinStructureOn.eq_of_eqOn (h : IsSteinStructureOn J σ X f O)
+    (h' : IsSteinStructureOn J σ' X' f' O) (hf : Set.EqOn f' f O) {x : M} (hx : x ∈ O) :
+    σ'.val x = σ.val x ∧ X' x = X x := by
+  obtain ⟨hK, hc, -, hpull, hfield⟩ := h
+  obtain ⟨_, hc', -, hpull', hfield'⟩ := h'
+  rw [IntegrableModel.compVal_congr hK hc hc' hf, ← hpull] at hpull'
+  rw [IntegrableModel.compVal_congr hK hc hc' hf] at hfield'
+  -- Both structures are read at the point `p` of the complex manifold of `J` on `O` over `x`.
+  obtain ⟨p, rfl⟩ : x ∈ Set.range (IntegrableModel.val hK) := by
+    rwa [IntegrableModel.range_val]
+  refine ⟨?_, by rw [← hfield p, ← hfield' p]⟩
+  have H := congrFun (congrArg Subtype.val hpull') p
+  rwa [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
+    TauCeti.mpullback_apply_eq_mpullback_apply_iff
+      (IntegrableModel.bijective_mfderiv_val hK p).2] at H
+
 open IntegrableModel in
 /-- **The pointwise conditions of a Stein structure move along the induced map.** Let `K'` and
 `K` be integrable structures on open sets `O'` of `M'` and `O` of `M`, with complex manifolds
@@ -1111,6 +1136,43 @@ theorem isSteinStructureOn_top {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
   · exact mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hf (e p)) (hbij p)
 
 end Top
+
+section RestrictOpen
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+open IntegrableModel in
+/-- **The Stein structure of a function on an open set where `J` is integrable.** Let `J` be a
+smooth almost complex structure on the real manifold `M` that is integrable on an open set `U`,
+and let `f` be smooth on `U`, with `φ = f ∘ e`, its reading on the complex manifold `N` of `J` on
+`U`, strictly plurisubharmonic at every point. Then some two-form `σ` and some vector field `X` on
+the manifold `U` make `(J|_U, σ, X, f|_U)` a Stein structure on all of `U`. By
+`IsSteinStructureOn.isSymplectic`, `IsSteinStructureOn.isLiouvilleVectorField` and
+`IsSteinStructureOn.contMDiff_tangent`, `σ` is then symplectic and `X` is a smooth Liouville field
+of `σ`, and by `IsSteinStructureOn.isGradientLike`, when `U` is Hausdorff and σ-compact, `X` is
+gradient-like for `f|_U`. -/
+theorem exists_isSteinStructureOn_restrictOpen_top {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {U : Opens M} (hK : (J.restrictOpen U).IsIntegrable) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f U)
+    (hpsh : ∀ p, IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) p) :
+    ∃ (σ : SmoothTwoForm 𝓘(ℝ, E) U) (X : (x : U) → TangentSpace 𝓘(ℝ, E) x),
+      IsSteinStructureOn (J.restrictOpen U) σ X (f ∘ Subtype.val) ⊤ := by
+  have hΨ := (diffeomorph hK).symm.isLocalDiffeomorph
+  have h := (isSteinStructureOn_top hpsh).pullback hΨ
+  -- The pullback of the complex structure of `N` along `e⁻¹ : U → N` is `J` on `U`, and
+  -- `φ ∘ e⁻¹` is `f` on `U`.
+  have hJ : localPullback hΨ (ofComplexManifold E _) = J.restrictOpen U :=
+    ((eq_localPullback_iff_isPseudoholomorphic hΨ _ (J.restrictOpen U)).2 (by
+      rw [coe_diffeomorph_symm]
+      exact isPseudoholomorphic_homeomorph_symm hK)).symm
+  have hφ : ⇑(compVal hK hf) ∘ (diffeomorph hK).symm = f ∘ Subtype.val := by
+    ext x
+    simp
+  rw [hJ, hφ, map_top] at h
+  exact ⟨_, _, h⟩
+
+end RestrictOpen
 
 end SymplecticGeometry
 
