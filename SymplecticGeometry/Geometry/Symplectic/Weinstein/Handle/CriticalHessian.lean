@@ -22,8 +22,8 @@ field of `X` is the handle field `modelHandleField k m`, and
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_isCompl_criticalHessian_of_mpullback_eventuallyEq`
 splits the critical Hessian `H` of `f` at `p` along the stable set of `p`: for a map `γ : F → M`
-from a space of dimension `k`, differentiable at `0` with injective differential, with `γ 0 = p`
-and `γ x` in the stable set of `p` for `x` near `0`, and `T` the range of `dγ_0`, there is a
+from a space of dimension `k`, with an injective derivative `dγ` at `0`, with `γ 0 = p`
+and `γ x` in the stable set of `p` for `x` near `0`, and `T` the range of `dγ`, there is a
 `j`-invariant complement `C₁` of `T ⊔ j T` on which, with `j T`, the Hessian is positive
 definite, while it is negative definite on `T` and pairs `T` with `j T ⊔ C₁` to zero.
 
@@ -69,8 +69,8 @@ variable (hW : IsWeinsteinStructure ω X f) {k m : ℕ} {p : M}
 and `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` read the Weinstein structure `(ω, X, f)` near `p` as the point model,
 with the handle field `modelHandleField k m` and `f x = f p + modelHandle k m 1 2 (L' (e x - e p))`,
 and let `j : E →ₗ[ℝ] E` satisfy `L' (de_p (j v)) = i • L' (de_p v)`. Let `γ : F → M` with
-`finrank ℝ F = k` be differentiable at `0` with injective differential there, `γ 0 = p`, and
-`γ x` in the stable set of `p` for `x` near `0`. Then, for `T` the range of `dγ_0` and `H` the
+`finrank ℝ F = k` have an injective derivative `dγ` at `0`, `γ 0 = p`, and
+`γ x` in the stable set of `p` for `x` near `0`. Then, for `T` the range of `dγ` and `H` the
 critical Hessian of `f` at `p`, there is a `j`-invariant real subspace `C₁` complementary to
 `T ⊔ j T`, such that `H` is negative definite on `T`, positive definite on the span of
 `j T ∪ C₁`, and `H v w = 0` for `v ∈ T` and `w` in that span. -/
