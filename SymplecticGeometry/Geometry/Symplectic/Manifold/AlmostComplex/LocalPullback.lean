@@ -76,6 +76,18 @@ on its source, with a partial diffeomorphism that is defined at `x`, pseudoholom
 point of its source, and whose source lies in any given neighbourhood of `x`
 (`IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt`, from Tau Ceti's
 `IsLocalDiffeomorphAt.exists_partialDiffeomorph_eqOn`).
+
+Let `σ` be a nondegenerate two-form on a Hausdorff σ-compact manifold `M`, and `K` a smooth
+almost complex structure on an open set `W` such that `σ` is compatible with `K` near a point
+`p` of `W`. Then some smooth almost complex structure on `M` that is compatible with `σ`
+restricts to `K` on a neighbourhood of `p`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`). This is Tau Ceti's
+`PartialDiffeomorph.exists_compatible_mfderiv_apply_eq` for the inclusion of `W`, read as the
+partial diffeomorphism `PartialDiffeomorph.subtypeVal`, with a compact neighbourhood of `p` in
+place of its compact set. In particular, for a local diffeomorphism `q` from `W` to a manifold
+with a structure `J'` and a two-form `τ` compatible with `J'` near the image of `p`, where `q`
+pulls `τ` back to `σ`, the structure can be taken to be the pullback of `J'` along `q` near `p`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq_localPullback`).
 -/
 
 public section
@@ -369,3 +381,108 @@ theorem IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt {x 
     (eventuallyEq_of_mem (Φ.open_source.mem_nhds hy) hφΦ).symm
 
 end PartialDiffeomorph
+
+/-! ### Compatible structures prescribed near a point of an open set -/
+
+namespace TauCeti.SmoothTwoForm.IsNondegenerate
+
+open Filter Set TopologicalSpace
+open scoped Topology
+
+variable {E H M E' H' N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
+  {σ : SmoothTwoForm I M} {W : Opens M} {p : M}
+
+/-- **A compatible structure prescribed near a point.** Let `σ` be a nondegenerate two-form on a
+Hausdorff σ-compact manifold `M`, `W` an open set containing `p`, and `K` a smooth almost complex
+structure on `W` such that, at the points of `W` near `p`, `σ` (read on the tangent spaces of `W`)
+is invariant under `K` and tames it. Then there are a smooth almost complex structure `J` on `M`
+compatible with `σ` and an open set `B` with `p ∈ B ⊆ W` on which the restriction of `J` to `W`
+is `K`. -/
+theorem exists_compatible_restrictOpen_eq (hσ : σ.IsNondegenerate) (hp : p ∈ W)
+    (K : SmoothAlmostComplexStructure I W)
+    (hK : ∀ᶠ y : W in 𝓝 ⟨p, hp⟩,
+      (∀ v w : TangentSpace I y,
+        σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y (K y v))
+            (Manifold.tangentSpaceOpenEquiv y (K y w)) =
+          σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v) (Manifold.tangentSpaceOpenEquiv y w)) ∧
+        ∀ v : TangentSpace I y, v ≠ 0 →
+          0 < σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v)
+            (Manifold.tangentSpaceOpenEquiv y (K y v))) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      ∃ B : Set M, IsOpen B ∧ p ∈ B ∧ B ⊆ W ∧
+        ∀ y : W, (y : M) ∈ B → (J.restrictOpen W).toEndomorphism y = K.toEndomorphism y := by
+  have hW : Nonempty W := ⟨⟨p, hp⟩⟩
+  have : LocallyCompactSpace W := Manifold.locallyCompact_of_finiteDimensional I
+  obtain ⟨U, hUK, hUo, hpU⟩ := mem_nhds_iff.1 hK
+  obtain ⟨C, hC, hpC, hCU⟩ := exists_compact_subset hUo hpU
+  -- The forms `σ_y` on the tangent spaces of `W`, which `tangentSpaceOpenEquiv` identifies with
+  -- those of `M` by the identity.
+  let τ : ∀ y : W, SymplecticForm (TangentSpace I y) := fun y ↦ hσ.symplecticFormAt (y : M)
+  have hτ (y : W) (v w : TangentSpace I y) : τ y v w =
+      σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v) (Manifold.tangentSpaceOpenEquiv y w) :=
+    (symplecticFormAt_apply hσ (y : M) v w).trans (by rw [Manifold.tangentSpaceOpenEquiv_apply,
+      Manifold.tangentSpaceOpenEquiv_apply])
+  have hτK : ∀ y ∈ U, (τ y).Compatible (K.almostComplexStructureAt y) := fun y hy ↦
+    SymplecticForm.Compatible.of_tames
+      ((SymplecticForm.invariant_iff _ _).2 fun v w ↦ by
+        simpa only [hτ, SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
+          (hUK hy).1 v w)
+      fun v hv ↦ by
+        simpa only [hτ, SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
+          (hUK hy).2 v hv
+  -- The inclusion of `W`, as a partial diffeomorphism, has the canonical identification of
+  -- tangent spaces as its differential.
+  let ι := PartialDiffeomorph.subtypeVal I ∞ W hW
+  have hι₀ (y : W) : ι y = y := congrFun (PartialDiffeomorph.coe_subtypeVal W hW) y
+  have hι (y : W) (v : TangentSpace I y) :
+      mfderiv I I ι y v = Manifold.tangentSpaceOpenEquiv y v := by
+    rw [PartialDiffeomorph.coe_subtypeVal, Manifold.mfderiv_subtype_val,
+      ContinuousLinearEquiv.coe_coe]
+  -- Extend `K` from `C` along the inclusion of `W`.
+  obtain ⟨J, hJ, hJC⟩ := ι.exists_compatible_mfderiv_apply_eq K hσ hUo (by simp [ι]) τ hτK
+    (fun y _ v w ↦ by rw [hι, hι, hτ, hι₀]) hC hCU
+  refine ⟨J, hJ, Subtype.val '' interior C, W.isOpen.isOpenMap_subtypeVal _ isOpen_interior,
+    ⟨⟨p, hp⟩, hpC, rfl⟩, Subtype.coe_image_subset _ _, fun y hy ↦ ?_⟩
+  obtain ⟨y', hy', hyy'⟩ := hy
+  obtain rfl := Subtype.ext hyy'
+  ext v
+  have h := hJC y' (interior_subset hy') v
+  rw [hι, hι, hι₀] at h
+  refine (SmoothAlmostComplexStructure.restrictOpen_apply J W y' v).trans ?_
+  rw [← h, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- **A compatible structure equal near a point to a pullback.** Let `σ` be a nondegenerate
+two-form on a Hausdorff σ-compact manifold `M`, `W` an open set containing `p`, and
+`q : W → N` a local diffeomorphism into a manifold `N` with a smooth almost complex structure
+`J'` and a two-form `τ`. Suppose that at each point `y` of `W` near `p` the differential of `q`
+pulls `τ` back to `σ`, and `τ` is invariant under `J'` and tames it at `q y`. Then there are a
+smooth almost complex structure `J` on `M` compatible with `σ` and an open set `B` with
+`p ∈ B ⊆ W` on which the restriction of `J` to `W` is the pullback of `J'` along `q`. -/
+theorem exists_compatible_restrictOpen_eq_localPullback (hσ : σ.IsNondegenerate) (hp : p ∈ W)
+    {q : W → N} (hq : IsLocalDiffeomorph I I' ∞ q) (J' : SmoothAlmostComplexStructure I' N)
+    (τ : SmoothTwoForm I' N)
+    (hτ : ∀ᶠ y : W in 𝓝 ⟨p, hp⟩, ∀ v w : TangentSpace I y,
+      τ.eval₂ (q y) (mfderiv I I' q y v) (mfderiv I I' q y w) =
+        σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v) (Manifold.tangentSpaceOpenEquiv y w))
+    (hJ' : ∀ᶠ y : W in 𝓝 ⟨p, hp⟩,
+      (∀ v w : TangentSpace I' (q y),
+        τ.eval₂ (q y) (J' (q y) v) (J' (q y) w) = τ.eval₂ (q y) v w) ∧
+        ∀ v : TangentSpace I' (q y), v ≠ 0 → 0 < τ.eval₂ (q y) v (J' (q y) v)) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      ∃ B : Set M, IsOpen B ∧ p ∈ B ∧ B ⊆ W ∧
+        ∀ y : W, (y : M) ∈ B → (J.restrictOpen W).toEndomorphism y =
+          (SmoothAlmostComplexStructure.localPullback hq J').toEndomorphism y := by
+  refine hσ.exists_compatible_restrictOpen_eq hp _ ?_
+  filter_upwards [hτ, hJ'] with y hτy ⟨hinv, htames⟩
+  refine ⟨fun v w ↦ ?_, fun v hv ↦ ?_⟩
+  · rw [← hτy, ← hτy, SmoothAlmostComplexStructure.mfderiv_localPullback_apply,
+      SmoothAlmostComplexStructure.mfderiv_localPullback_apply, hinv]
+  · rw [← hτy, SmoothAlmostComplexStructure.mfderiv_localPullback_apply]
+    refine htames _ fun h ↦ hv ?_
+    exact (hq.isInvertible_mfderiv (by simp) y).injective (h.trans (map_zero _).symm)
+
+end TauCeti.SmoothTwoForm.IsNondegenerate
