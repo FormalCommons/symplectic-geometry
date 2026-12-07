@@ -192,7 +192,8 @@ extended radially.
 
 * [J. Milnor, *Morse Theory*], §3
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  the proof of Proposition 13.12
+  the proof of Proposition 13.12, and Chapter 9 (gradient-like vector fields), for the forward
+  invariance of the smaller discs
 -/
 
 public section
@@ -1193,7 +1194,7 @@ variable (hW : IsWeinsteinStructure ω X f) {p : M}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {ι : F → M} {c r : ℝ}
 
-/-- **The forward flow keeps the sublevel discs of a level disc.** Let `p` be a nondegenerate
+/-- **The forward flow keeps the superlevel discs of a level disc.** Let `p` be a nondegenerate
 critical point of the function of a Weinstein structure `(ω, X, f)`, `F` a finite-dimensional
 space whose dimension is the Morse index of `p`, and `ι : F → M` a `C²` map with injective
 differential on `ball 0 r`, with `ι '' ball 0 r` in the stable set of `p` and
