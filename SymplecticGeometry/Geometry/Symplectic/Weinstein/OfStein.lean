@@ -986,12 +986,11 @@ theorem IsSteinStructureOn.of_pullback {M' : Type*} [TopologicalSpace M'] [Chart
         VectorField.mfderiv_apply_mpullback (hq.isInvertible_mfderiv hn (val hK' p))]⟩
   -- Every point of the complex manifold of `J` on `O` is such an image, as `O` lies in the range
   -- of `q`.
-  have hsurj (p : (J.restrictOpen O).IntegrableModel hK) : ∃ p', map hK' hK hqO p' = p := by
+  have hmem (p : (J.restrictOpen O).IntegrableModel hK) : val hK p ∈ q '' U := by
     obtain ⟨y, hy⟩ := hO (val_mem hK p)
-    have hyU : y ∈ U := show q y ∈ O from hy ▸ val_mem hK p
-    exact ⟨ofModel ⟨y, hyU⟩, val_injective hK (by rw [val_map, val_ofModel, hy])⟩
+    exact ⟨y, show q y ∈ O from hy ▸ val_mem hK p, hy⟩
   refine ⟨hK, hc, fun p ↦ ?_, Subtype.ext (funext fun p ↦ ?_), fun p ↦ ?_⟩ <;>
-    obtain ⟨p, rfl⟩ := hsurj p
+    obtain ⟨p, rfl⟩ := exists_map_eq hK' hK hqO (hmem p)
   · exact (H p).1
   · exact (H p).2.1
   · rw [val_map]

@@ -77,7 +77,7 @@ theorem IsSteinStructureOn.iSup {ι : Sort*} {O : ι → Opens M}
     obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (IntegrableModel.val_mem hK p)
     have hO : Set.MapsTo id (O i : Set M) (⨆ i, O i : Opens M) :=
       fun _ hx ↦ Opens.mem_iSup.2 ⟨i, hx⟩
-    exact ⟨i, hO, IntegrableModel.exists_map_id_eq hK (h i).isIntegrable hO hi⟩
+    exact ⟨i, hO, IntegrableModel.exists_map_eq (h i).isIntegrable hK hO ⟨_, hi, rfl⟩⟩
   -- The conditions at `p = ι q` follow from those at `q` on the complex manifold of `J` on `O i`.
   have H (i : ι) (hO : Set.MapsTo id (O i : Set M) (⨆ i, O i : Opens M)) (q) :=
     (isManifoldStrictlyPlurisubharmonicAt_map_and_iff (h i).isIntegrable hK hO
