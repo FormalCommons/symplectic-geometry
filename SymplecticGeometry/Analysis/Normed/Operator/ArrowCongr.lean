@@ -17,9 +17,9 @@ bounds its operator norm.
 
 It also shows that conjugating a field of endomorphisms `J : E → (E →L[𝕜] E)` by equivalences
 close to the identity, and evaluating it at points close to a compact set `K`, stays inside a
-given open set around the graph of `J` over `K`, with a margin that is uniform on `K`. The inverse
-of an equivalence `A` with `‖A - 1‖ ≤ r < 1` is bounded by `(1 - r)⁻¹` directly, without
-completeness of `E`; the uniformity over `K` comes from Mathlib's
+given set that is a neighbourhood of each point of the graph of `J` over `K`, with a margin that
+is uniform on `K`. The inverse of an equivalence `A` with `‖A - 1‖ ≤ r < 1` is bounded by
+`(1 - r)⁻¹` directly, without completeness of `E`; the uniformity over `K` comes from Mathlib's
 `IsCompact.eventually_forall_of_forall_eventually`.
 
 ## Main results
@@ -71,14 +71,14 @@ end ContinuousLinearEquiv
 
 open Filter Topology in
 /-- **A uniform margin for conjugation near the identity.** Let `K` be a compact set in a normed
-space `E`, `J : E → (E →L[𝕜] E)` continuous at every point of `K`, and `T` an open set of pairs
-containing `(y, J y)` for every `y ∈ K`. Then there is `η > 0` such that `(y, A⁻¹ ∘ J z ∘ A)` lies
-in `T` for every `y ∈ K`, every `z` with `‖z - y‖ ≤ η` and every equivalence `A` with
-`‖A - 1‖ ≤ η`. -/
+space `E`, `J : E → (E →L[𝕜] E)` continuous at every point of `K`, and `T` a set of pairs that
+is a neighbourhood of `(y, J y)` for every `y ∈ K`. Then there is `η > 0` such that
+`(y, A⁻¹ ∘ J z ∘ A)` lies in `T` for every `y ∈ K`, every `z` with `‖z - y‖ ≤ η` and every
+equivalence `A` with `‖A - 1‖ ≤ η`. -/
 theorem IsCompact.exists_pos_forall_symm_comp_comp_mem {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {K : Set E} (hK : IsCompact K)
     {J : E → E →L[𝕜] E} (hJ : ∀ y ∈ K, ContinuousAt J y) {T : Set (E × (E →L[𝕜] E))}
-    (hT : IsOpen T) (hKT : ∀ y ∈ K, (y, J y) ∈ T) :
+    (hT : ∀ y ∈ K, T ∈ 𝓝 (y, J y)) :
     ∃ η > 0, ∀ y ∈ K, ∀ z, ‖z - y‖ ≤ η → ∀ A : E ≃L[𝕜] E,
       ‖(A : E →L[𝕜] E) - ContinuousLinearMap.id 𝕜 E‖ ≤ η →
         (y, (A.symm : E →L[𝕜] E) ∘L J z ∘L (A : E →L[𝕜] E)) ∈ T := by
@@ -92,8 +92,8 @@ theorem IsCompact.exists_pos_forall_symm_comp_comp_mem {𝕜 E : Type*} [Nontriv
       (hJ y hy).comp_of_eq (continuousAt_snd.add continuousAt_fst.fst) (add_zero y)
     have hc := continuousAt_snd.prodMk (continuousAt_fst.snd.snd.clm_comp
       (hJy.clm_comp continuousAt_fst.snd.fst))
-    refine hc.eventually (hT.mem_nhds ?_)
-    simpa [I] using hKT y hy
+    refine hc.eventually ?_
+    simpa [I] using hT y hy
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
     (hK.eventually_forall_of_forall_eventually (x₀ := ((0 : E), I, I))
       (P := fun p y ↦ (y, p.2.2 ∘L J (y + p.1) ∘L p.2.1) ∈ T) hP)
