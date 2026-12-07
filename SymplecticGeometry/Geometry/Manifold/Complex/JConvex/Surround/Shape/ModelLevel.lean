@@ -136,6 +136,11 @@ theorem modelHandle_def (a b : ℝ) (p : EuclideanSpace ℂ (Fin k) × Euclidean
     modelHandle k m a b p = b * (shape p).2 - a * (shape p).1 :=
   (rfl)
 
+/-- The model handle function vanishes at the origin. -/
+@[simp]
+theorem modelHandle_apply_zero (a b : ℝ) : modelHandle k m a b 0 = 0 := by
+  simp [modelHandle_def]
+
 /-- For `k = 0` the model handle function is `p ↦ b ‖p‖²`, for every `a`: the coordinate
 `s = |x|²` vanishes on `ℂ⁰ × ℂᵐ`. -/
 @[simp]
@@ -512,7 +517,7 @@ theorem isManifoldNondegenerateCriticalPoint_comp_modelHandle_comp
     (hn : 2 ≤ n) (hψp : ψ p = 0) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {k₁ : ℝ → ℝ}
     (hk₁ : ContDiffAt ℝ 2 k₁ 0) (hk₁' : deriv k₁ 0 ≠ 0) :
     IsManifoldNondegenerateCriticalPoint I (k₁ ∘ modelHandle k m a b ∘ ψ) p := by
-  have h0 : (modelHandle k m a b ∘ ψ) p = 0 := by simp [hψp, modelHandle_def]
+  have h0 : (modelHandle k m a b ∘ ψ) p = 0 := by simp [hψp]
   have hq : IsManifoldNondegenerateCriticalPoint I (modelHandle k m a b ∘ ψ) p := by
     refine (hψ.isManifoldNondegenerateCriticalPoint_comp_iff hn).2 ?_
     rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff]
@@ -530,7 +535,7 @@ theorem manifoldMorseIndex_comp_modelHandle_comp
     (hn : 2 ≤ n) (hψp : ψ p = 0) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {k₁ : ℝ → ℝ}
     (hk₁ : ContDiffAt ℝ 2 k₁ 0) (hk₁' : 0 < deriv k₁ 0) :
     manifoldMorseIndex I (k₁ ∘ modelHandle k m a b ∘ ψ) p = k := by
-  have h0 : (modelHandle k m a b ∘ ψ) p = 0 := by simp [hψp, modelHandle_def]
+  have h0 : (modelHandle k m a b ∘ ψ) p = 0 := by simp [hψp]
   have hq : IsManifoldNondegenerateCriticalPoint
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelHandle k m a b) (ψ p) := by
     rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff]
