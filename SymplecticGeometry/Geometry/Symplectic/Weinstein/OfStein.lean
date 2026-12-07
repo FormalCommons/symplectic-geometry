@@ -137,6 +137,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   (`SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`).
 * `SymplecticGeometry.IsSteinStructureOn.pullback`: a smooth local diffeomorphism `q : M' → M`
   pulls a Stein structure on `O` back to one on the preimage of `O`.
+* `SymplecticGeometry.IsSteinStructureOn.of_pullback`: conversely, when `O` lies in the range of
+  `q`, a pulled-back Stein structure on the preimage of `O` makes `(J, σ, X, f)` a Stein
+  structure on `O`; integrability descends by
+  `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.of_localPullback_restrictOpen`.
 
 ## Implementation notes
 
@@ -928,6 +932,58 @@ theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Ty
     refine ((VectorField.mpullback_apply_eq_iff (hq.isInvertible_mfderiv hn (val hK' p)) X
       _).2 ?_).symm
     rw [← mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn) (he'.mdifferentiableAt hn)]
+    exact (H p).2.2
+
+open IntegrableModel in
+/-- **Stein structures descend along local diffeomorphisms.** Let `q : M' → M` be a smooth local
+diffeomorphism and `O` an open set of `M` inside the range of `q`. If the pulled-back structure
+`q^* J` (`TauCeti.SmoothAlmostComplexStructure.localPullback`), form `q^* σ`, field
+`VectorField.mpullback q X` and function `f ∘ q` form a Stein structure on the preimage of `O`,
+then `(J, σ, X, f)` is a Stein structure on `O`. This is the converse of
+`IsSteinStructureOn.pullback` over the range of `q`; for an open set `W` of `M` and
+`q = Subtype.val : W → M`, a Stein structure on `W` read as a manifold is one on `M` on every open
+set inside `W`. -/
+theorem IsSteinStructureOn.of_pullback {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M']
+    [IsManifold 𝓘(ℝ, E) ∞ M'] {q : M' → M} (hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q)
+    (hO : (O : Set M) ⊆ Set.range q)
+    (h : IsSteinStructureOn (localPullback hq J) (SmoothForm.mpullback q hq.contMDiff σ)
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q X) (f ∘ q)
+      (O.comap ⟨q, hq.contMDiff.continuous⟩)) :
+    IsSteinStructureOn J σ X f O := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  obtain ⟨hK', hc', hpsh, hpull, hfield⟩ := h
+  set U := O.comap ⟨q, hq.contMDiff.continuous⟩
+  have hK : (J.restrictOpen O).IsIntegrable := hK'.of_localPullback_restrictOpen hq hO
+  -- Near a point `q y` of `O`, `f` is `f ∘ q` read through a local inverse of `q`.
+  have hc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O := by
+    intro x hx
+    obtain ⟨y, rfl⟩ := hO hx
+    have hy : y ∈ U := hx
+    exact (((hq y).contMDiffAt_comp_iff le_rfl).1
+      ((hc' y hy).contMDiffAt (U.isOpen.mem_nhds hy))).contMDiffWithinAt
+  have he' := contMDiff_val hK'
+  have hqO : Set.MapsTo q (U : Set M') O := fun _ hy ↦ hy
+  -- The conditions at the image of a point `p` of the complex manifold of `q^* J` on `U`, under
+  -- the map that `q` induces, follow from those at `p`.
+  have H (p : ((localPullback hq J).restrictOpen U).IntegrableModel hK') :=
+    (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK' hK hqO (hq.isLocalDiffeomorphOn _)
+      (((isPseudoholomorphic_localPullback hq J).isPseudoholomorphicOn _).mapsToRestrict hqO)
+      hc hc' rfl (hq.contMDiff.comp he') rfl σ p (X (q (val hK' p)))).2
+    ⟨hpsh p, by rw [← hpull, SmoothForm.mpullback_mpullback],
+      by rw [mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn)
+        (he'.mdifferentiableAt hn), hfield p,
+        VectorField.mfderiv_apply_mpullback (hq.isInvertible_mfderiv hn (val hK' p))]⟩
+  -- Every point of the complex manifold of `J` on `O` is such an image, as `O` lies in the range
+  -- of `q`.
+  have hsurj (p : (J.restrictOpen O).IntegrableModel hK) : ∃ p', map hK' hK hqO p' = p := by
+    obtain ⟨y, hy⟩ := hO (val_mem hK p)
+    have hyU : y ∈ U := show q y ∈ O from hy ▸ val_mem hK p
+    exact ⟨ofModel ⟨y, hyU⟩, val_injective hK (by rw [val_map, val_ofModel, hy])⟩
+  refine ⟨hK, hc, fun p ↦ ?_, Subtype.ext (funext fun p ↦ ?_), fun p ↦ ?_⟩ <;>
+    obtain ⟨p, rfl⟩ := hsurj p
+  · exact (H p).1
+  · exact (H p).2.1
+  · rw [val_map]
     exact (H p).2.2
 
 end SteinStructureOn

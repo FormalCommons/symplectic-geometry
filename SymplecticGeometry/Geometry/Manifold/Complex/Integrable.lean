@@ -115,6 +115,9 @@ itself it is integrable.
   `isIntegrable_restrictOpen_of_subset_image` gives the same for the pushforward by a partial
   diffeomorphism `G`: a structure on which the differential of `G` is complex linear from one
   integrable on `O` is integrable on every open set inside the image of `O`.
+  Conversely, `IsIntegrable.of_localPullback_restrictOpen`: if the pullback along a local
+  diffeomorphism `q` is integrable on the preimage of an open set `O` inside the range of `q`,
+  then the structure is integrable on `O`.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`: the Nijenhuis tensor of
   an integrable structure vanishes.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_iff_forall_exists_isIsothermalChart`: on a
@@ -616,6 +619,48 @@ theorem isIntegrable_restrictOpen_of_subset_image {EN HN N : Type*} [NormedAddCo
   rw [← hJ x ⟨hx, hψO hxψ⟩, G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ,
     G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ]
   exact hψ x hxψ v
+
+/-- **Integrability on an open set descends along local diffeomorphisms.** Let `q : M → N` be a
+smooth local diffeomorphism and `O` an open set of `N` inside the range of `q`. If the restriction
+of the pullback `q^* K` to the preimage of `O` is integrable, then so is the restriction of `K` to
+`O`. -/
+theorem IsIntegrable.of_localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H' N : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    [IsManifold I' ∞ N] {q : M → N} (hq : IsLocalDiffeomorph I I' ∞ q)
+    {K : SmoothAlmostComplexStructure I' N} {O : Opens N}
+    (hK : ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen
+      (O.comap ⟨q, hq.contMDiff.continuous⟩)).IsIntegrable)
+    (hO : (O : Set N) ⊆ Set.range q) : (K.restrictOpen O).IsIntegrable := by
+  refine K.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E') fun x hx ↦ ?_
+  obtain ⟨y, rfl⟩ := hO hx
+  -- Near `q y`, the inverse `G` of a local inverse of `q` is a partial diffeomorphism that agrees
+  -- with `q` on its source, and `K` is integrable on the part of `O` in its target.
+  set G := (hq y).localInverse.symm
+  have hGq : Set.EqOn q G G.source := (hq y).eqOn_localInverse_symm
+  have hJ : ∀ z ∈ G.source ∩ O.comap ⟨q, hq.contMDiff.continuous⟩, ∀ v : TangentSpace I z,
+      mfderiv I I' G z (SmoothAlmostComplexStructure.localPullback hq K z v) =
+        K (G z) (mfderiv I I' G z v) := by
+    intro z hz v
+    have hd : mfderiv I I' G z = mfderiv I I' q z :=
+      Filter.EventuallyEq.mfderiv_eq <|
+        Filter.eventually_of_mem (G.open_source.mem_nhds hz.1) fun w hw ↦ (hGq hw).symm
+    rw [hd, ← hGq hz.1]
+    exact mfderiv_localPullback_apply hq K z v
+  have hsub : ((O ⊓ ⟨G.target, G.open_target⟩ : Opens N) : Set N) ⊆
+      G '' (O.comap ⟨q, hq.contMDiff.continuous⟩ ∩ G.source) := by
+    rintro z ⟨hzO, hzG⟩
+    have hz : z ∈ (hq y).localInverse.source := hzG
+    have hw : (hq y).localInverse z ∈ G.source := (hq y).localInverse.map_source hz
+    have hqw : q ((hq y).localInverse z) = z := (hq y).localInverse_right_inv hz
+    refine ⟨(hq y).localInverse z, ⟨?_, hw⟩, (hGq hw).symm.trans hqw⟩
+    rw [SetLike.mem_coe, Opens.mem_comap, ContinuousMap.coe_mk, hqw]
+    exact hzO
+  obtain ⟨ψ, J₀, hxψ, -, hψ⟩ :=
+    (isIntegrable_restrictOpen_of_subset_image (J := K) G hJ hK
+      hsub).exists_partialDiffeomorph_of_restrictOpen (x := q y)
+      ⟨hx, (hq y).localInverse_mem_source⟩
+  exact ⟨ψ, J₀, hxψ, hψ⟩
 
 /-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
 open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
