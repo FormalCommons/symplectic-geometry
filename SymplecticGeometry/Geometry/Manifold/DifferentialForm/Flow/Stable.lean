@@ -91,6 +91,8 @@ theorem mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul {k : ℕ} {σ : Ro
       rw [← h, mpullback_apply, RoughForm.apply_eq_inChartAt_mvfderiv σ hs]
       congr 1
       funext i
+      -- `mvfderiv_comp` is stated for `e ∘ γ t`; `← Function.comp_def` fails here, since its
+      -- motive is not type correct.
       rw [show (fun z ↦ e (γ t z)) = e ∘ γ t from rfl, mvfderiv_comp y hes hγt,
         ContinuousLinearMap.comp_apply, he]
     calc Real.exp t * |c| = ‖Real.exp t * c‖ := by
@@ -128,6 +130,8 @@ theorem mpullback_eq_zero_of_mpullback_eq_exp_smul (φ : Flow ℝ M)
   RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul (γ := fun t z ↦ φ t (γ z)) hσ
     (Eventually.of_forall fun t ↦ (hφ t _).comp y hγ) (Flow.mem_stableSet.1 hy)
     (Eventually.of_forall fun t ↦ by
+      -- `mpullback_comp_at` is stated for `φ t ∘ γ`; `← Function.comp_def` fails here, since
+      -- its motive is not type correct.
       rw [show (fun z ↦ φ t (γ z)) = φ t ∘ γ from rfl, mpullback_comp_at hγ (hφ t _), hσt t,
         mpullback_smul, Pi.smul_apply])
     hb

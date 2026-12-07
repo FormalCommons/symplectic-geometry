@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Dynamics.Flow.Stable
@@ -32,8 +32,7 @@ import TauCeti.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
-import TauCeti.Geometry.Manifold.IntegralCurve.Interval
+import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
@@ -71,10 +70,8 @@ inverse of the disc then writes the time-`T` map composed with `γ` near `y` as 
 with a map differentiable at `y`, and the chain rule carries the bound of the disc over to `γ`.
 The same bound gives the isotropy of such a disc for a form `ω'` defined only on an open set `U`
 around it, with a Liouville field `X'` equal to `X` along the disc. Along the disc the maximal
-flow of `X'` is that of `X`: the forward orbit is an integral curve of `X'` on `[0, ∞)`, which by
-uniqueness (`IsMIntegralCurveOn.eqOn_of_isPreconnected`) is the maximal one for small times, and
-which, started at a small positive time, is the maximal one by
-`IsMIntegralCurveOn.eqOn_maximalIntegralCurve_Ici`. Tau Ceti's
+flow of `X'` is that of `X` for positive times, by
+`TauCeti.coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici` applied to the forward orbits. Tau Ceti's
 `TauCeti.IsLiouvilleVectorField.mpullback_flowOf_apply_eq_exp_smul` then scales `ω'` along the
 disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul` concludes.
 
@@ -137,8 +134,6 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`: for such a
   map, `ι_X ω` and `ω` vanish at `γ y` on the image of the differential of `γ` at `y`; the
   stable sets of the nondegenerate critical points are isotropic.
-* `IsWeinsteinStructure.flowOf_eq_flow_of_forall_flow_mem`: a `C¹` field on an open set that
-  agrees with `X` along a forward orbit in it has that orbit as its maximal flow.
 * `IsWeinsteinStructure.mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet`:
   a disc in the stable set of a nondegenerate critical point, kept by the forward flow, is
   isotropic for every form on a neighbourhood of it and of the point whose Liouville field
@@ -979,60 +974,6 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
   rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
 
-/-- **A local field that agrees with `X` along a forward orbit has that orbit as its flow.** Let
-`X'` be a `C¹` field on an open set `U`, equal to `X` at the points of a set `S ⊆ U`, and `x`
-a point of `U` whose forward orbit under the flow `φ` of the Weinstein structure stays in `S`.
-Then for every `t > 0` the maximal flow of `X'` on `U` is defined at `(t, x)`, with value
-`φ_t x`. -/
-theorem flowOf_eq_flow_of_forall_flow_mem {U : Opens M}
-    {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
-    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X')) {S : Set M} (hSU : S ⊆ U)
-    (hX'S : ∀ x : U, (x : M) ∈ S → X' x = X x) {x : U}
-    (hS : ∀ t, 0 ≤ t → hW.flow t x ∈ S) {t : ℝ} (ht : 0 < t) :
-    (t, x) ∈ flowDomain X' ∧ ((flowOf X' t x : U) : M) = hW.flow t x := by
-  -- The forward orbit of `x`, as a curve in `U`.
-  set c : ℝ → U := fun s ↦ ⟨hW.flow (max s 0) x, hSU (hS _ (le_max_right _ _))⟩
-  have hc0 : c 0 = x := Subtype.ext (by simp [c, Flow.map_zero_apply])
-  have hcX : IsMIntegralCurveOn c X' (Ici 0) := by
-    have h1 : IsMIntegralCurveOn (Subtype.val ∘ c) X (Ici 0) := fun s hs ↦ by
-      have hcs : (Subtype.val ∘ c) s = hW.flow s x := by simp [c, max_eq_left (mem_Ici.1 hs)]
-      rw [hcs]
-      refine ((hW.isMIntegralCurve_flow (x : M) s).hasMFDerivWithinAt
-        (s := Ici 0)).congr_of_eventuallyEq ?_ hcs
-      filter_upwards [self_mem_nhdsWithin] with u hu
-      simp [c, max_eq_left (mem_Ici.1 hu)]
-    intro s hs
-    have h2 := VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.2 h1 s hs
-    rwa [VectorField.mpullback_subtypeVal_apply, ← hX'S (c s)
-      (by simpa [c, max_eq_left (mem_Ici.1 hs)] using hS s hs)] at h2
-  -- For a small `b > 0`, the flow of `X'` from `x` follows this curve up to time `b`.
-  have hopen : IsOpen {s : ℝ | (s, x) ∈ flowDomain X'} := by
-    have hset : {s : ℝ | (s, x) ∈ flowDomain X'} = maximalIntegralCurveInterval X' x :=
-      Set.ext fun _ ↦ mem_flowDomain
-    rw [hset]
-    exact isOpen_maximalIntegralCurveInterval
-  obtain ⟨ε, hε, hεsub⟩ := Metric.isOpen_iff.1 hopen 0 (mem_flowDomain_zero (hX' x))
-  have hb : 0 < ε / 2 := half_pos hε
-  have hsub : Icc 0 (ε / 2) ⊆ {s : ℝ | (s, x) ∈ flowDomain X'} := fun s hs ↦ hεsub (by
-    rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hs.1]; linarith [hs.2])
-  have heq : EqOn c (fun s ↦ flowOf X' s x) (Icc 0 (ε / 2)) :=
-    (hcX.mono Icc_subset_Ici_self).eqOn_of_isPreconnected
-      ((isMIntegralCurveOn_flowOf hX' x).mono hsub) isPreconnected_Icc ⟨le_rfl, hb.le⟩
-      (fun _ _ ↦ hX' _) (by rw [hc0, flowOf_zero])
-  have hcb : flowOf X' (ε / 2) x = c (ε / 2) := (heq ⟨hb.le, le_rfl⟩).symm
-  -- From `c b`, the maximal trajectory of `X'` is `c` shifted.
-  have hdom := hcX.Ioi_subset_maximalIntegralCurveInterval_of_Ici hb
-  have hcurve := hcX.eqOn_maximalIntegralCurve_Ici hX' hb
-  have htb : (t - ε / 2, flowOf X' (ε / 2) x) ∈ flowDomain X' := by
-    rw [hcb, mem_flowDomain]
-    exact hdom (by rw [mem_Ioi]; linarith)
-  obtain ⟨hmem, hadd⟩ := flowOf_add hX' (hsub ⟨hb.le, le_rfl⟩) htb
-  rw [add_sub_cancel] at hmem hadd
-  refine ⟨hmem, ?_⟩
-  rw [← hadd, hcb, flowOf_apply, hcurve (by rw [mem_Ioi]; linarith)]
-  simp [c, ht.le]
-
-
 /-- **A stable disc is isotropic for every local form whose Liouville field is `X` along it.** Let
 `(ω, X, f)` be a Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f`, and
 `ι : F → M` differentiable on `ball 0 r`, with `ι '' ball 0 r` in the stable set of `p` and kept
@@ -1061,8 +1002,11 @@ theorem mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet {p
   set γ₀ : B → U := fun z ↦ ⟨ι z, hιU (mem_image_of_mem ι z.property)⟩
   -- Along the disc, the flow of `X'` is that of `X`.
   have hfl (z : B) {t : ℝ} (ht : 0 < t) :
-      (t, γ₀ z) ∈ flowDomain X' ∧ ((flowOf X' t (γ₀ z) : U) : M) = hW.flow t (ι z) :=
-    hW.flowOf_eq_flow_of_forall_flow_mem hX' hιU hX'ι (fun t ht ↦ hιX z z.property t ht) ht
+      (t, γ₀ z) ∈ flowDomain X' ∧ ((flowOf X' t (γ₀ z) : U) : M) = hW.flow t (ι z) := by
+    have h := coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici hX' hιU hX'ι
+      (γ := fun s ↦ hW.flow s (ι z)) ((hW.isMIntegralCurve_flow (ι z)).isMIntegralCurveOn _)
+      (fun s hs ↦ hιX z z.property s hs) ht.le
+    simpa only [Flow.map_zero_apply] using h
   have hdι (z : B) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (fun z : B ↦ ι z) z :=
     (hι.mdifferentiableAt (isOpen_ball.mem_nhds z.property)).comp z
       (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
@@ -1091,7 +1035,6 @@ theorem mpullback_eq_zero_of_isLiouvilleVectorField_of_image_subset_stableSet {p
     convert hCt using 4
     funext z
     rw [comp_apply, Opens.extChartAt_apply, (hfl z ht).2]
-
 
 variable {hW} in
 /-- **Maps through a local stable disc.** Let `ι` be a local stable disc of `p`, with radius `ρ`

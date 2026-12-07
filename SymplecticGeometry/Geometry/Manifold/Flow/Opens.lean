@@ -24,9 +24,15 @@ fields agree.
 * If the trajectory of `y ∈ W` under `X'` stays over `U` for the times between `0` and `t`, then
   the trajectory of `y` under `X` is defined up to time `t`, and it is the same curve
   (`TauCeti.flowOf_coe_eq_coe_flowOf_opens`).
+* On a complete model space, if an integral curve of `X` on `[0, ∞)` stays in a set `S ⊆ W`,
+  not necessarily open, over which `X'` agrees with `X`, then it is the trajectory of its
+  initial point under `X'` at all times `t ≥ 0`
+  (`TauCeti.coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici`). The curve, lifted to `W`, is an
+  integral curve of `X'` on `[0, ∞)`, and `IsMIntegralCurveOn.flowOf_eq_of_Ici` concludes.
 
-In both cases the segment lies in an open interval of times on which the trajectory stays in the
-open set where the fields agree (`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`, in
+In the first two cases the segment lies in an open interval of times on which the trajectory
+stays in the open set where the fields agree
+(`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`, in
 `SymplecticGeometry.Geometry.Manifold.Flow.Basic`). On that interval the trajectory, carried from
 `W` to `M` by the inclusion or lifted from `M` to `W`, is an integral curve of the other field, by
 `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`, since over `U` the field `X'` is the
@@ -35,12 +41,14 @@ The second comparison follows the proof of Tau Ceti's
 `TauCeti.timeDependentFlowOf_restrict_opens`
 (`TauCeti/Geometry/Manifold/Flow/TimeDependent/Opens.lean`),
 where the field on the open set is the restriction of a time-dependent field on `M`; here the two
-fields need only agree over `U`. No completeness of the model space is needed.
+fields need only agree over `U`. Neither of these two needs a complete model space.
 
 ## Main results
 
 * `TauCeti.coe_flowOf_opens_eq_flowOf`: a trajectory of `X` in `U ∩ W` is a trajectory of `X'`.
 * `TauCeti.flowOf_coe_eq_coe_flowOf_opens`: a trajectory of `X'` over `U` is a trajectory of `X`.
+* `TauCeti.coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici`: an integral curve of `X` on `[0, ∞)`
+  in a set over which the fields agree is a forward trajectory of `X'`.
 
 ## References
 
@@ -120,6 +128,31 @@ theorem flowOf_coe_eq_coe_flowOf_opens {y : W} (ht : (t, y) ∈ flowDomain (M :=
   have heq := hcurve.flowOf_sub_eq hX h0 htab
   simp only [sub_zero, Function.comp_apply, flowOf_zero] at hdom heq
   exact ⟨hdom, heq⟩
+
+omit hX hU hXX' in
+/-- **A closed-ray trajectory along which the fields agree.** Let `X'` be a `C¹` field on an open
+submanifold `W`, equal to `X` at the points of `W` in a set `S ⊆ W`, and `γ` an integral curve of
+`X` on `[0, ∞)` that stays in `S`. Then for every `t ≥ 0` the trajectory of `γ 0` under `X'` is
+defined at time `t`, with value `γ t`. Unlike in `TauCeti.coe_flowOf_opens_eq_flowOf`, the set
+where the fields agree need not be open, and `γ` need only have a one-sided derivative at `0`. -/
+theorem coe_flowOf_opens_eq_of_isMIntegralCurveOn_Ici [CompleteSpace E] {S : Set M}
+    (hSW : S ⊆ W) (hXX'S : ∀ y : W, (y : M) ∈ S → X' y = X y) {γ : ℝ → M}
+    (hγ : IsMIntegralCurveOn γ X (Ici 0)) (hγS : ∀ s, 0 ≤ s → γ s ∈ S) (ht : 0 ≤ t) :
+    (t, (⟨γ 0, hSW (hγS 0 le_rfl)⟩ : W)) ∈ flowDomain (M := W) X' ∧
+      (flowOf (M := W) X' t ⟨γ 0, hSW (hγS 0 le_rfl)⟩ : M) = γ t := by
+  -- The curve `γ`, lifted to `W` and frozen before time `0`.
+  set c : ℝ → W := fun s ↦ ⟨γ (max s 0), hSW (hγS _ (le_max_right _ _))⟩
+  have hcγ : EqOn (Subtype.val ∘ c) γ (Ici 0) := fun s hs ↦ by
+    simp [c, max_eq_left (mem_Ici.1 hs)]
+  have hc : IsMIntegralCurveOn c X' (Ici 0) := fun s hs ↦ by
+    have hXs : VectorField.mpullback I I Subtype.val X (c s) = X' (c s) := by
+      rw [VectorField.mpullback_subtypeVal_apply,
+        hXX'S _ (by simpa [c, max_eq_left (mem_Ici.1 hs)] using hγS s hs)]
+    exact hXs ▸ VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.2 (hγ.congr hcγ) s hs
+  have hc0 : c 0 = ⟨γ 0, hSW (hγS 0 le_rfl)⟩ := Subtype.ext (by simp [c])
+  obtain ⟨hdom, heq⟩ := hc.flowOf_eq_of_Ici hX' ht
+  rw [hc0] at hdom heq
+  exact ⟨hdom, by rw [heq]; exact hcγ (mem_Ici.2 ht)⟩
 
 end TauCeti
 
