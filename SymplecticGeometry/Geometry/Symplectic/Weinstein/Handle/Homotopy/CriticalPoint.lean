@@ -1205,7 +1205,7 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
   have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p :=
     (manifoldMorseIndex_comp_modelHandle_comp (k₁ := (f p + ·)) hψ (by simp) hψp ha hb
       (contDiffAt_const.add contDiffAt_id) (by simp)).trans hk.symm
-  have hff' : (g ∘ ψ) p = f p := by simp [g, hψp, modelHandle_def]
+  have hff' : (g ∘ ψ) p = f p := by simp [g, hψp]
   obtain ⟨K, hK, hKV, Xt, ft, hH, hX0, hf0, hKeq, hzero, hX1, him, hreg, -⟩ :=
     hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpV (fun x hx ↦ h0 x hx.1) hX's
       hX'ω hY'X' hf' hpf' hff' hk' hY'f hε
