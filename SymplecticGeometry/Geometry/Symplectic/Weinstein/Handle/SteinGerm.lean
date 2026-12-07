@@ -278,7 +278,8 @@ and whose end `(σt 1, Xt 1, ft 1)` is, near `p`, the point model of index `k`, 
 * a chart `e` of the maximal atlas of `M` at `p` and a real linear isomorphism
   `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` in which, near `p`, the field `Xt 1` reads as
   `z ↦ L'⁻¹ (H (L' (z - e p)))`, with `H` the handle field `modelHandleField`, and the function
-  `ft 1` as `x ↦ f p + Q (L' (e x - e p))`, with `Q` the model handle function `2 t - s`.
+  `ft 1` as `x ↦ ft 1 p + Q (L' (e x - e p))`, with `Q` the model handle function `2 t - s`;
+  and `ft 1` takes the value `f p` at `p`.
 
 The two readings in `e` are the hypotheses `hX` and `hf` of
 `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`
@@ -305,7 +306,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
         ∃ L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
           VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Xt 1) =ᶠ[nhds (e p)]
             (fun z ↦ L'.symm (modelHandleField k m (L' (z - e p)))) ∧
-          ∀ᶠ x in nhds p, ft 1 x = f p + modelHandle k m 1 2 (L' (e x - e p)) := by
+          (∀ᶠ x in nhds p, ft 1 x = ft 1 p + modelHandle k m 1 2 (L' (e x - e p))) ∧
+          ft 1 p = f p := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   -- The model `φ = f p + Q ∘ L` on `E`, with `k` the Morse index of `f` at `p`.
   set k := manifoldMorseIndex 𝓘(ℝ, E) f p
@@ -363,35 +365,31 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
   -- An open set `V` of `W` around `p` on which the end structure is the model.
   obtain ⟨V, hVend, hVo, hpV⟩ := mem_nhds_iff.1 hend
   have hVo' : IsOpen (Subtype.val '' V : Set M) := W.isOpen.isOpenMap_subtypeVal V hVo
-  have hmemV {x : W} (hx : (x : M) ∈ Subtype.val '' V) : x ∈ V := by
-    obtain ⟨y, hy, hyx⟩ := hx
-    rwa [← Subtype.ext hyx]
   set B' : TopologicalSpace.Opens M := ⟨B ∩ Subtype.val '' V, hBo.inter hVo'⟩
   have hpB' : p ∈ B' := ⟨hpB, ⟨p, hpW⟩, hpV, rfl⟩
   have hι : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : W → M) :=
     TauCeti.isLocalDiffeomorph_subtype_val
-  have hJW : localPullback hι J = J.restrictOpen W :=
-    ((eq_localPullback_iff_isPseudoholomorphic hι J (J.restrictOpen W)).2
-      (isPseudoholomorphic_subtype_val J W)).symm
   have hSB : IsSteinStructureOn J (σt 1) (Xt 1) (ft 1) B' := by
     refine IsSteinStructureOn.of_pullback hι (fun x hx ↦ ⟨⟨x, hBW hx.1⟩, rfl⟩) ?_
     refine (hS.mono le_top).congr (fun x hx ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ ?_
-    · rw [hJW]
+    · rw [localPullback_subtype_val]
       exact hJB x hx.1
     · rw [SmoothForm.coe_mpullback_subtype_val_apply]
-      exact (hVend (hmemV hx.2)).1
+      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).1
     · rw [VectorField.mpullback_subtypeVal_apply]
-      exact (hVend (hmemV hx.2)).2.1
-    · exact (hVend (hmemV hx.2)).2.2
+      exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.1
+    · exact (hVend (Subtype.val_injective.mem_set_image.1 hx.2)).2.2
   have hnV : Subtype.val '' V ∈ nhds p := hVo'.mem_nhds ⟨⟨p, hpW⟩, hpV, rfl⟩
-  refine ⟨K, hK, hKW.trans hWU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzeroU, him, hreg, J, hJ,
-    B', hpB', fun x hx ↦ hWU (hBW hx.1), hSB, k, m, hkm, rfl, e, he, hpe, L',
-    hX' rfl rfl (Xt 1) ?_, ?_⟩
-  · filter_upwards [hnV] with x hx hxW
-    exact (hVend (hmemV (x := ⟨x, hxW⟩) hx)).2.1
-  · filter_upwards [hnV] with x hx
+  have hf1 : ∀ᶠ x in nhds p, ft 1 x = f p + modelHandle k m 1 2 (L' (e x - e p)) := by
+    filter_upwards [hnV] with x hx
     obtain ⟨y, hy, rfl⟩ := hx
     exact (hVend hy).2.2.trans (hf' y)
+  have hp1 : ft 1 p = f p := by simpa [modelHandle_def] using hf1.self_of_nhds
+  refine ⟨K, hK, hKW.trans hWU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzeroU, him, hreg, J, hJ,
+    B', hpB', fun x hx ↦ hWU (hBW hx.1), hSB, k, m, hkm, rfl, e, he, hpe, L',
+    hX' rfl rfl (Xt 1) ?_, by rwa [hp1], hp1⟩
+  filter_upwards [hnV] with x hx hxW
+  exact (hVend (show (⟨x, hxW⟩ : W) ∈ V from Subtype.val_injective.mem_set_image.1 hx)).2.1
 
 end SymplecticGeometry
 
