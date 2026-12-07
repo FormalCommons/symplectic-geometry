@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Section
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Basic
 
 /-!
@@ -185,11 +186,11 @@ theorem Tames.apply_pos (h : ω.Tames J) {x : M} {v : V x} (hv : v ≠ 0) :
   tames_iff.1 h x v hv
 
 /-- A form that tames some complex structure is nondegenerate. -/
-theorem Tames.isNondegenerate (h : ω.Tames J) : ω.IsNondegenerate := by
-  rw [isNondegenerate_iff_separatingLeft]
-  intro x v hv
-  by_contra hv0
-  exact (h.apply_pos hv0).ne' (hv (J x v))
+theorem Tames.isNondegenerate (h : ω.Tames J) : ω.IsNondegenerate :=
+  isNondegenerate_def.2 fun x ↦ LinearMap.BilinForm.nondegenerate_of_apply_pos
+    (J := J.almostComplexStructureAt x) fun v hv ↦ by
+      simpa only [ContMDiffComplexStructure.almostComplexStructureAt_apply] using
+        tames_def.1 h x v hv
 
 /-- Tameness does not depend on the regularity at which the complex structure is viewed. -/
 @[simp]
