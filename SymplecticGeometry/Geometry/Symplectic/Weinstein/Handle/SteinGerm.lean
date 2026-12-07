@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Critical
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import TauCeti.Geometry.Manifold.Metrizable
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # The point model of a handle, read through a chart and made Stein
@@ -345,11 +346,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds 
       (fun x hx ↦ h0 x (hWU hx)) hS.isSymplectic hor hS.contMDiff_tangent
       hS.isLiouvilleVectorField hS.contMDiff hcrit hval hidx
       (hS.isGradientLikeAt (Set.mem_univ _)) hε
-  have hzeroU (t : unitInterval) : ∀ x ∈ U, Xt t x = 0 → x = p := fun x hx hx0 ↦ by
-    by_cases hxK : x ∈ K
-    · exact hzero t x (hKW hxK) hx0
-    · rw [(hfix t x hxK).2.1] at hx0
-      exact h0 x hx hx0
+  have hzeroU (t : unitInterval) : ∀ x ∈ U, Xt t x = 0 → x = p :=
+    Set.eq_of_apply_eq_zero_of_forall_notMem_eq (fun x hx ↦ (hfix t x (hx <| hKW ·)).2.1)
+      (hzero t) h0
   -- An almost complex structure compatible with `σt 1`, equal near `p` to the model's.
   have hnd1 := (hH.isWeinsteinStructure 1).isSymplectic.isNondegenerate
   obtain ⟨J, hJ, B, hBo, hpB, hBW, hJB⟩ :=
