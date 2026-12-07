@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.WeightDecomposition
 import SymplecticGeometry.Geometry.Symplectic.Darboux.EuclideanBasis
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
@@ -55,6 +56,8 @@ converses.
   statement is an isometry from the Euclidean inner product to `g_J(v, w) = ω(v, J w)`.
 * `TauCeti.SymplecticForm.Tames.lineMap`: the form `(1 - t) ω₀ + t ω₁`, for `t ∈ [0, 1]` and
   two forms that tame one `J`; it tames `J` too (`TauCeti.SymplecticForm.Tames.tames_lineMap`).
+  Its positivity on `(v, J v)` comes from `LinearMap.BilinForm.sub_smul_add_smul_apply_pos`
+  (`SymplecticGeometry/LinearAlgebra/BilinearForm/Positive.lean`).
 
 It also relates images under `J` to orthogonals for the metric `g_J`:
 
@@ -271,16 +274,6 @@ section LineMap
 
 variable {ω₀ ω₁ : SymplecticForm V} {J : AlmostComplexStructure V} {t : ℝ}
 
-private theorem Tames.lineMap_pos (h₀ : ω₀.Tames J) (h₁ : ω₁.Tames J)
-    (ht : t ∈ Set.Icc (0 : ℝ) 1) {v : V} (hv : v ≠ 0) :
-    0 < ((1 - t) • ω₀.toBilinForm + t • ω₁.toBilinForm) v (J v) := by
-  have a := h₀ v hv
-  have b := h₁ v hv
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-  rcases ht.2.lt_or_eq with ht' | rfl
-  · nlinarith [mul_pos (sub_pos.2 ht') a, mul_nonneg ht.1 b.le]
-  · simpa using b
-
 /-- The straight line `(1 - t) ω₀ + t ω₁`, for `t ∈ [0, 1]`, between two symplectic forms that
 tame the same complex structure `J`. It is a symplectic form, and it tames `J`
 (`TauCeti.SymplecticForm.Tames.tames_lineMap`). The name follows Mathlib's `AffineMap.lineMap`,
@@ -288,7 +281,8 @@ whose value at `t` is the same combination. -/
 def Tames.lineMap (h₀ : ω₀.Tames J) (h₁ : ω₁.Tames J) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     SymplecticForm V :=
   ofTames ((1 - t) • ω₀.toBilinForm + t • ω₁.toBilinForm)
-    ((ω₀.isAlt.smul (1 - t)).add (ω₁.isAlt.smul t)) fun _ hv ↦ lineMap_pos h₀ h₁ ht hv
+    ((ω₀.isAlt.smul (1 - t)).add (ω₁.isAlt.smul t)) fun v hv ↦
+      LinearMap.BilinForm.sub_smul_add_smul_apply_pos (h₀ v hv) (h₁ v hv) ht
 
 /-- The underlying bilinear form of `Tames.lineMap` is `(1 - t) ω₀ + t ω₁`. -/
 @[simp]
