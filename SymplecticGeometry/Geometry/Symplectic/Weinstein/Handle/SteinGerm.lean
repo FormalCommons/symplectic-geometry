@@ -61,8 +61,6 @@ The Morse data move along the local diffeomorphism `L ∘ q` as in the proof of
   above, with the pulled-back form equal to that of `σ` at `p`, and the Morse data of `φ ∘ q`
   at `p`, together with the chart `e` and the isomorphism `L'` in which `φ ∘ q` and the
   pulled-back Liouville field of `φ` read as the model.
-* `SymplecticGeometry.dCLiouvilleField_const_add_modelHandle_comp`: the Liouville field of
-  `c + (2 t - s) ∘ L` on `E` is the handle field carried back by `L`.
 
 ## References
 
@@ -81,35 +79,6 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {k m : ℕ}
-
-/-- **The Liouville field of the point model.** For a complex linear isomorphism
-`L : E ≃L[ℂ] ℂᵏ × ℂᵐ` and a smooth function `φ = c + Q ∘ L` on `E`, with `Q` the model handle
-function `2 t - s`, the Liouville field of `φ` at `y` is the handle field at `L y` carried back by
-`L`. -/
-theorem dCLiouvilleField_const_add_modelHandle_comp
-    (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {c : ℝ}
-    {φ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯} (hφ : ∀ z, φ z = c + modelHandle k m 1 2 (L z)) (y : E) :
-    dCLiouvilleField φ y = (L.restrictScalars' ℝ).symm (modelHandleField k m (L y)) := by
-  have hL : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ∞ L :=
-    ContinuousLinearEquiv.coe_restrictScalars' ℝ L ▸ (L.restrictScalars' ℝ).contDiff.contMDiff
-  set ψ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯ := ⟨fun z ↦ modelHandle k m 1 2 (L z),
-    by simpa [Function.comp_def] using (modelHandleSmoothMap k m 1 2).contMDiff.comp hL⟩
-  have hψ : ⇑ψ = fun z ↦ modelHandle k m 1 2 (L z) := ContMDiffMap.coeFn_mk _ _
-  have h₁ : dCLiouvilleField φ = dCLiouvilleField ψ :=
-    dCLiouvilleField_eq_of_eq_mul_add (c₀ := c) one_ne_zero fun z ↦ by
-      rw [hφ, one_mul, add_comm, hψ]
-  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      L := L.mdifferentiable
-  have h₂ := mfderiv_dCLiouvilleField_of_eq_comp hhol (ψ := modelHandleSmoothMap k m 1 2)
-    (φ := ψ) (by rw [hψ, coe_modelHandleSmoothMap, Function.comp_def]) (x := y)
-    (by simpa using isManifoldStrictlyPlurisubharmonicAt_modelHandle two_pos one_lt_two (L y))
-    (by rw [L.mfderiv_eq]; exact L.bijective)
-  rw [dCLiouvilleField_modelHandle_one_two] at h₂
-  rw [h₁, ← h₂]
-  have h₃ := (L.restrictScalars' ℝ).mfderiv_eq (x := y)
-  rw [ContinuousLinearEquiv.coe_restrictScalars'] at h₃
-  rw [h₃]
-  exact ((L.restrictScalars' ℝ).symm_apply_apply _).symm
 
 /-- **The point model of a handle, read through a chart with the orientation of `σ`.** Let `M`
 be modelled on a finite-dimensional complex space `E`, with a fiberwise nondegenerate form `σ`,
@@ -178,17 +147,21 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     rw [hA]
     simpa [Function.comp_def] using
       (T'.hasFDerivAt.comp z ((hasFDerivAt_id z).sub_const (e p))).hasMFDerivAt
+  -- The chain rule for `q = A ∘ e`: the differential of `q` at `x` is `T ∘ de_x`.
+  have hdqx (x : W) (v : TangentSpace 𝓘(ℝ, E) x) :
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x v =
+        (T' : E →L[ℝ] E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v) := by
+    rw [show q = A ∘ (fun x : W ↦ e x) from rfl,
+      mfderiv_comp x (hAd' (e x)).mdifferentiableAt ((he _).mdifferentiableAt (by simp)),
+      ContinuousLinearMap.comp_apply, show (fun x : W ↦ e x) = e ∘ Subtype.val from rfl,
+      TauCeti.Manifold.mfderiv_comp_subtype_val_apply, (hAd' (e x)).mfderiv]
+    -- The equation lives in the tangent space at `(A ∘ fun x ↦ e x) x`, which is the point
+    -- `q x` of the goal only once the composition is unfolded.
+    rfl
   -- The differential of `q` at `p` is `T`.
   have hdq (v : TangentSpace 𝓘(ℝ, E) (⟨p, hpW⟩ : W)) :
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q ⟨p, hpW⟩ v = T v := by
-    have hAd := hAd' (e p)
-    have hc := mfderiv_comp (⟨p, hpW⟩ : W) hAd.mdifferentiableAt
-      ((he _).mdifferentiableAt (by simp))
-    rw [show q = A ∘ (fun x : W ↦ e x) from rfl, hc, ContinuousLinearMap.comp_apply,
-      show (fun x : W ↦ e x) = e ∘ Subtype.val from rfl,
-      TauCeti.Manifold.mfderiv_comp_subtype_val_apply,
-      mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p),
-      hAd.mfderiv]
+    rw [hdqx, mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p)]
     exact congrArg T (tangentCoordChange_self (I := 𝓘(ℝ, E)) (x := p) (by simp))
   set ψ : W → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (q x)
   set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
@@ -245,22 +218,12 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     rw [htY x hx.2 hxW]
     refine (VectorField.mpullback_apply_eq_iff ((hq ⟨x, hxW⟩).isInvertible_mfderiv (by simp))
       _ _).2 ?_
-    -- The chain rule for `q = A ∘ e`, and `de` sends the pullback of `Z` to `Z`.
-    have hc := mfderiv_comp (⟨x, hxW⟩ : W) (hAd' (e x)).mdifferentiableAt
-      ((he _).mdifferentiableAt (by simp))
+    -- `de` sends the pullback of `Z` to `Z`.
     have h₁ := (hU' ⟨x, hx⟩).mfderiv_apply_mpullback (by simp) Z
     have h₂ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x
         (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun y : U' ↦ e y) Z ⟨x, hx⟩) = Z (e x) :=
       (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U') (f := e) _).symm.trans h₁
-    have hdq' (v : TangentSpace 𝓘(ℝ, E) (⟨x, hxW⟩ : W)) :
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q ⟨x, hxW⟩ v =
-          (T' : E →L[ℝ] E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v) := by
-      rw [show q = A ∘ (fun x : W ↦ e x) from rfl, hc, ContinuousLinearMap.comp_apply,
-        show (fun x : W ↦ e x) = e ∘ Subtype.val from rfl,
-        TauCeti.Manifold.mfderiv_comp_subtype_val_apply, (hAd' (e x)).mfderiv]
-      -- `↑⟨x, hxW⟩` is `x` by the reduction of the projection `Subtype.val`.
-      rfl
-    refine (hdq' _).trans ?_
+    refine (hdqx ⟨x, hxW⟩ _).trans ?_
     rw [h₂, dCLiouvilleField_const_add_modelHandle_comp L hφ]
     have hZ : (T' : E →L[ℝ] E) (Z (e x)) =
         (L.restrictScalars' ℝ).symm (modelHandleField k m (L (T' (e x - e p)))) := by
