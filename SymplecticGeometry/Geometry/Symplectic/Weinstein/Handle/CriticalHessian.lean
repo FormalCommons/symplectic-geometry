@@ -101,7 +101,9 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
   -- The differential `D = L' ∘ de_p` of the chart, read in `ℂᵏ × ℂᵐ`.
   obtain ⟨eD, heD⟩ := isInvertible_mfderiv_chart he1 hpe
   obtain ⟨D, hD⟩ : ∃ D : E ≃L[ℝ] Z, ∀ v : E, D v = L' (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p v) :=
-    ⟨(eD : E ≃L[ℝ] E).trans L', fun v ↦ by rw [← heD]; rfl⟩
+    ⟨(eD : E ≃L[ℝ] E).trans L', fun v ↦ by
+      -- `eD.trans L'` applies `eD`, then `L'`; the rewrite cannot see through the tangent space.
+      rw [← heD]; rfl⟩
   have hDj (v : E) : D (j v) = Complex.I • D v := by rw [hD, hD, hj]
   -- The map `ψ x = L' (e x - e p)` and its differential `D` at `p`.
   set ψ : M → Z := fun x ↦ L' (e x - e p)
@@ -118,18 +120,17 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
       criticalHessian 𝓘(ℝ, E) f p u w = modelHandleBilin k m 1 2 (D u) (D w) := by
     have hfψ : f =ᶠ[𝓝 p] fun x ↦ (modelHandle k m 1 2 ∘ ψ) x + f p := by
       filter_upwards [hf] with x hx
-      rw [hx, add_comm]
-      rfl
+      rw [hx, add_comm, Function.comp_apply]
     have hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, Z) 2 ψ p :=
       ((L' : E →L[ℝ] Z).contDiff.comp (contDiff_id.sub contDiff_const)).contDiffAt.contMDiffAt.comp
         p ((contMDiffAt_of_mem_maximalAtlas he hpe).of_le (by norm_cast))
     have hψp : ψ p = 0 := by simp [ψ]
     have hcrit : (0 : Z) ∈ criticalPoints 𝓘(ℝ, Z) (modelHandle k m 1 2) := by
-      rw [criticalPoints_modelHandle one_pos two_pos]
-      rfl
+      rw [criticalPoints_modelHandle one_pos two_pos]; exact Set.mem_singleton 0
     rw [criticalHessian_congr_of_eventuallyEq hfψ, criticalHessian_add_const,
       criticalHessian_comp_apply hψp (contDiff_modelHandle 1 2).contMDiff.contMDiffAt hψ hcrit,
       criticalHessian_modelSpace, fderiv_fderiv_modelHandle, hψd.mfderiv]
+    -- The two sides differ only in reading `ℂᵏ × ℂᵐ` as its tangent space at `0`.
     rfl
   -- `D` maps `T` into the core.
   have hTS (u : F) : D (dγ u) ∈ S := by
@@ -206,8 +207,7 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
       obtain ⟨x, hx⟩ := hTD ha
       obtain ⟨x', hx'⟩ := hTD ht
       have hz : D (a + j t) = modelDisc k m x + Complex.I • modelDisc k m x' := by
-        rw [map_add, hDj, ← hx, ← hx']
-        rfl
+        rw [map_add, hDj, ← hx, ← hx', ContinuousLinearMap.coe_coe]
       have h₁ : modelDiscProj k m (D (a + j t)) = x := by
         rw [hz]
         ext i
