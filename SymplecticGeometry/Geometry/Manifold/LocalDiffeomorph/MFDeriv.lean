@@ -55,8 +55,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 
 If the differential of `Φ` carries a field `A` of linear maps of the tangent spaces to a field
 `B` on the source, that of `Φ⁻¹` carries `B` to `A` on the target. The proof adapts that of Tau
-Ceti's `OpenPartialHomeomorph.MDifferentiable.isPseudoholomorphicAt_symm`, from almost complex
-structures to any fields of linear maps of the tangent spaces.
+Ceti's `PartialDiffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, from vector fields to
+fields of linear maps of the tangent spaces; its one new step writes the tangent vector at the
+image point as the image of a tangent vector at the source point.
 
 ## Main definitions
 
