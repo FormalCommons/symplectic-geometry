@@ -21,7 +21,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
 
 /-!
 # The stable disc of a Weinstein structure as the flow-out of a radial core
@@ -131,12 +130,11 @@ it is the orbit of `ι z` (`IsWeinsteinStructure.flow_apply_mem_image_closedBall
 Backwards, the orbits leave the unit disc along the disc. Suppose that the part of the stable
 set on or above `c` is `ι '' closedBall 0 1`, and let `y` be a point of the stable set with
 `f p + (c - f p) * s ^ 2 < f y < c`, for some `1 < s ≤ r`. Its forward orbit reaches the level
-`c` at a time `t > 0`, at a point `ι u` of the unit disc. The field `X` pulls back to a `C¹`
-field on `ball 0 r` (`IsOpen.exists_vectorField_mfderiv_eq`); its maximal integral curve from
-`u`, carried by `ι`, is the orbit of `ι u`. So up to time `-t` it stays where `f ∘ ι ≥ f y`,
-a closed ball of radius less than `s`, and by the escape criterion
-(`mem_maximalIntegralCurveInterval_of_isCompact_of_mapsTo_Ioc`) it is defined at `-t`, where
-`ι` sends it to `y` (`IsWeinsteinStructure.stableSet_inter_preimage_Ioi_subset_image_ball`).
+`c` at a time `t > 0`, at a point `ι u` of the unit disc. Between the times `-t` and `0` the
+orbit of `ι u` keeps `f ≥ f y`, and on the disc this cuts out a closed ball of radius less than
+`s`. So `SymplecticGeometry.mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv` keeps
+the orbit on the image of that ball up to time `-t`, where it is `y`
+(`IsWeinsteinStructure.stableSet_inter_preimage_Ioi_subset_image_ball`).
 
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
@@ -1322,50 +1320,23 @@ theorem stableSet_inter_preimage_Ioi_subset_image_ball
     rw [le_div_iff₀ (sub_pos.2 hcp)]
     linarith
   have hKU : closedBall (0 : F) ρ ⊆ ball 0 r := closedBall_subset_ball (hρs.trans_le hs.2)
-  -- The Liouville field pulls back to a `C¹` field on `ball 0 r`, tangent to the disc.
+  -- Backwards from `ι u`, up to time `-t`, the orbit keeps `f ≥ f y`, so it stays on the
+  -- image of the closed ball of radius `ρ`.
   have hιU (x : F) (hx : x ∈ ball (0 : F) r) : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) 2 ι x :=
     hι.contMDiffAt (isOpen_ball.mem_nhds hx)
-  obtain ⟨Y, hY, hYX⟩ := isOpen_ball.exists_vectorField_mfderiv_eq (m := 1) hιU (by norm_num)
+  have hmaps := mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv isOpen_ball hιU
     (fun x hx ↦ ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional (hιd x hx))
     (fun x _ ↦ (hW.contMDiff_field (ι x)).of_le (by simp))
     (fun x hx ↦ LinearMap.mem_range.2 (hW.mem_range_mfderiv_of_image_subset_stableSet hp hk
       ((hιU x hx).mdifferentiableAt two_ne_zero) (hιd x hx) (isOpen_ball.mem_nhds hx) hιp))
-  -- Follow the maximal integral curve of that field through `u`, on the open ball, backwards.
-  set B : TopologicalSpace.Opens F := ⟨ball 0 r, isOpen_ball⟩
-  have hB (x : B) : (x : F) ∈ ball (0 : F) r := TopologicalSpace.Opens.mem_mk.1 x.property
-  have hYB : CMDiff 1 (fun x : B ↦ (⟨x, Y x⟩ : TangentBundle 𝓘(ℝ, F) B)) := fun x ↦ by
-    simpa using TauCeti.Manifold.contMDiffAt_restrictOpen_vectorField (hY x (hB x))
-  set x₀ : B := ⟨u, TopologicalSpace.Opens.mem_mk.2
-    (closedBall_subset_ball hs.1 |>.trans (ball_subset_ball hs.2) hu)⟩
-  set γ := maximalIntegralCurve (I := 𝓘(ℝ, F)) (fun x : B ↦ Y x) x₀
-  set J := maximalIntegralCurveInterval (I := 𝓘(ℝ, F)) (fun x : B ↦ Y x) x₀
-  have hγ := isMIntegralCurveOn_maximalIntegralCurve (x := x₀) hYB
-  -- Carried to `M` by `ι`, it is the orbit of `ι u`.
-  have hιγ : IsMIntegralCurveOn (ι ∘ Subtype.val ∘ γ) X J :=
-    (hγ.map_of_mfderiv_eq (fun _ _ ↦ (contMDiff_subtypeVal (n := 1)).mdifferentiableAt
-      one_ne_zero) (fun _ _ ↦ TauCeti.Manifold.mfderiv_subtype_val_apply _ _)).map_of_mfderiv_eq
-      (fun τ _ ↦ (hιU _ (hB (γ τ))).mdifferentiableAt two_ne_zero)
-      (fun τ _ ↦ hYX _ (hB (γ τ)))
-  have h0 : (0 : ℝ) ∈ J := zero_mem_maximalIntegralCurveInterval hYB.contMDiffAt
-  have heq : EqOn (ι ∘ Subtype.val ∘ γ) (fun τ ↦ hW.flow τ (ι u)) J :=
-    hιγ.eqOn_of_isPreconnected ((hW.isMIntegralCurve_flow (ι u)).isMIntegralCurveOn _)
-      isPreconnected_maximalIntegralCurveInterval h0
-      (fun τ _ ↦ (hW.contMDiff_field _).of_le (by simp))
-      (by rw [comp_apply, comp_apply, show γ 0 = x₀ from maximalIntegralCurve_zero,
-        Flow.map_zero_apply])
-  -- Until time `-t` the curve stays where `f ∘ ι ≥ f y`, so in the compact ball of radius `ρ`.
-  have hmem (τ : ℝ) (hτ : τ ∈ J) (htτ : -t ≤ τ) : ((γ τ : B) : F) ∈ closedBall 0 ρ := by
-    refine mem_closedBall_zero_iff.2 (hρ _ (hB (γ τ)) ?_)
-    have := heq hτ
-    simp only [comp_apply] at this
-    rw [this, ← hyu]
-    exact hW.monotone_comp_flow (ι u) htτ
-  have hK : IsCompact (Subtype.val ⁻¹' closedBall (0 : F) ρ : Set B) :=
-    Topology.IsInducing.subtypeVal.isCompact_preimage' (isCompact_closedBall _ _)
-      (by rw [Subtype.range_coe, TopologicalSpace.Opens.coe_mk]; exact hKU)
-  have ht' : -t ∈ J := mem_maximalIntegralCurveInterval_of_isCompact_of_mapsTo_Ioc hYB hK
-    (neg_nonpos.2 ht0) fun τ hτ ↦ hmem τ hτ.1 hτ.2.1.le
-  exact ⟨γ (-t), closedBall_subset_ball hρs (hmem _ ht' le_rfl), (heq ht').trans hyu⟩
+    (isCompact_closedBall _ _) hKU (neg_nonpos.2 ht0)
+    ((hW.isMIntegralCurve_flow (ι u)).isMIntegralCurveOn _)
+    (closedBall_subset_ball hs.1 |>.trans (ball_subset_ball hs.2) hu) (Flow.map_zero_apply _ _)
+    fun x hx τ hτ hxτ ↦ mem_closedBall_zero_iff.2 <| hρ x hx <| by
+      rw [hxτ, ← hyu]
+      exact hW.monotone_comp_flow (ι u) hτ.1
+  rw [← hyu]
+  exact image_mono (closedBall_subset_ball hρs) (hmaps ⟨le_rfl, neg_nonpos.2 ht0⟩)
 
 end ForwardInvariance
 
