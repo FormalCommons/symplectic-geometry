@@ -138,6 +138,8 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
   with `J` at every point of `O`, since `ω_φ` is a Kähler form for the complex structure of `N`
   (`SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`).
+* `SymplecticGeometry.IsSteinStructureOn.apply_eq_neg_mvfderiv_toEndomorphism`: on `O`,
+  `σ(X, v) = -df(J v)`, read off `ω_φ(X_φ, u) = λ_φ(u)` on `N` through `e`.
 * `SymplecticGeometry.IsSteinStructureOn.pullback`: a smooth local diffeomorphism `q : M' → M`
   pulls a Stein structure on `O` back to one on the preimage of `O`.
 * `SymplecticGeometry.IsSteinStructureOn.of_pullback`: conversely, when `O` lies in the range of
@@ -932,6 +934,30 @@ theorem IsSteinStructureOn.compatible (h : IsSteinStructureOn J σ X f O)
       SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
     rw [hJe, hev]
     exact SmoothTwoForm.tames_iff.1 hk.tames p u fun hu ↦ hv (by rw [hu, map_zero])
+
+/-- **The Liouville form of a Stein structure.** If `(J, σ, X, f)` is a Stein structure on `O`,
+then at every point `x` of `O` the form `ι_X σ` is `-df ∘ J`: `σ(X x, v) = -df(J v)` for every
+tangent vector `v` at `x`. -/
+theorem IsSteinStructureOn.apply_eq_neg_mvfderiv_toEndomorphism
+    (h : IsSteinStructureOn J σ X f O) {x : M} (hx : x ∈ O) (v : TangentSpace 𝓘(ℝ, E) x) :
+    σ.val x ![X x, v] = -mvfderiv 𝓘(ℝ, E) f x (J.toEndomorphism x v) := by
+  set hK := h.isIntegrable
+  set e := IntegrableModel.val hK
+  obtain ⟨p, rfl⟩ : ∃ p, e p = x := ⟨_, IntegrableModel.val_ofModel hK ⟨x, hx⟩⟩
+  obtain ⟨u, rfl⟩ := (IntegrableModel.bijective_mfderiv_val hK p).2 v
+  have hfd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (e p) :=
+    ((h.contMDiffOn _ hx).contMDiffAt (O.isOpen.mem_nhds hx)).mdifferentiableAt (by simp)
+  -- Read at `p`, `σ(X, de u) = ω_φ(X_φ, u) = λ_φ(u) = -dφ(J u)`, and `dφ = df ∘ de` with
+  -- `de ∘ J = J ∘ de`.
+  rw [← h.mfderiv_dCLiouvilleField p, ← SmoothBundleForm.eval₂_apply,
+    ← SmoothForm.eval₂_mpullback _ (IntegrableModel.contMDiff_val hK), h.mpullback_eq,
+    SmoothBundleForm.eval₂_apply, apply_dCLiouvilleField_of_isInvertible _
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure (h.isStrictlyPlurisubharmonic p)),
+    covectorComplexStructure_apply_vec, SmoothForm.mextDerivₗ_ofFunction_apply,
+    IntegrableModel.coe_compVal, mvfderiv_comp_apply _ hfd
+      ((IntegrableModel.contMDiff_val hK).mdifferentiableAt (by simp)),
+    (((IntegrableModel.isPseudoholomorphic_val hK).isPseudoholomorphicAt p).mfderiv_apply_commute
+      u)]
 
 open IntegrableModel in
 /-- **Stein structures pull back along local diffeomorphisms.** If `(J, σ, X, f)` is a Stein
