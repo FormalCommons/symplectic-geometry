@@ -163,6 +163,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   is integrable, a function whose reading on `N` is strictly plurisubharmonic gives a Stein
   structure on all of the manifold `U`, by pulling back that of `isSteinStructureOn_top` along
   the inverse of `IntegrableModel.diffeomorph`.
+* `SymplecticGeometry.exists_isSteinStructureOn_restrictOpen_of_le`: the same for a function
+  on a larger integrable open set `O ⊇ U` that is strictly plurisubharmonic over `U` when read on
+  the complex manifold of `J` on `O`; the field of the structure on `U` is then the image of the
+  Liouville field read on that manifold.
 
 ## Implementation notes
 
@@ -1231,6 +1235,59 @@ theorem exists_isSteinStructureOn_restrictOpen_top {J : SmoothAlmostComplexStruc
     simp
   rw [hJ, hφ, map_top] at h
   exact ⟨_, _, h⟩
+
+open IntegrableModel in
+/-- **The Stein structure of a function on a smaller open set, with its field read on the larger
+one.** Let `J` be a smooth almost complex structure on the real manifold `M` that is integrable on
+an open set `O`, with complex manifold `N` and map `e : N → M`, let `f` be smooth on `O`, and let
+`U ≤ O` be open with `φ = f ∘ e` strictly plurisubharmonic at every point of `N` over `U`. Then
+`J` is integrable on `U`, and some two-form `σ` and vector field `X` on the manifold `U` make
+`(J|_U, σ, X, f|_U)` a Stein structure on all of `U`, as in
+`exists_isSteinStructureOn_restrictOpen_top`, whose field `X` at each point `x` of `U` is the
+image under `de` of the Liouville field of `φ` at the point `q` of `N` with `e q = x`. -/
+theorem exists_isSteinStructureOn_restrictOpen_of_le
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : Opens M}
+    (hK : (J.restrictOpen O).IsIntegrable) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) {U : Opens M} (hU : U ≤ O)
+    (hpsh : ∀ q, val hK q ∈ U → IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) q) :
+    ∃ (_ : (J.restrictOpen U).IsIntegrable)
+      (σ : SmoothTwoForm 𝓘(ℝ, E) U) (X : (x : U) → TangentSpace 𝓘(ℝ, E) x),
+      IsSteinStructureOn (J.restrictOpen U) σ X (f ∘ Subtype.val) ⊤ ∧
+      ∀ (x : U) q, val hK q = x →
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) q (dCLiouvilleField (compVal hK hf) q) = X x := by
+  have hKU : (J.restrictOpen U).IsIntegrable := hK.restrictOpen_of_le hU
+  have hfU : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f U := hf.mono hU
+  -- The reading of `f` on the complex manifold of `J` on `U` is that on `O` composed with the
+  -- local biholomorphism that the identity induces, so it is strictly plurisubharmonic.
+  have hid : Set.MapsTo id (U : Set M) O := fun _ hx ↦ hU hx
+  have hidK := ((isPseudoholomorphic_id J).isPseudoholomorphicOn U).mapsToRestrict hid
+  have hpshU (p) : IsManifoldStrictlyPlurisubharmonicAt E (compVal hKU hfU) p := by
+    have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ∞ (map hKU hK hid) :=
+      (mdifferentiable_map hKU hK hid hidK).contMDiff
+    rw [← compVal_comp_map hKU hK hid hf hfU (Function.comp_id f)]
+    exact (hpsh _ (by simpa using val_mem hKU p)).comp
+      ((compVal hK hf).contMDiff.contMDiffAt.of_le (by simp)) (hc.contMDiffAt.of_le (by simp))
+      (bijective_mfderiv_map hKU hK hid
+        ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _) hidK p).1
+  obtain ⟨σ, X, h⟩ := exists_isSteinStructureOn_restrictOpen_top hKU hfU hpshU
+  refine ⟨hKU, σ, X, h, fun x q hq ↦ ?_⟩
+  -- Read the structure on the complex manifold `N'` of `J|_U` on all of `U`, and compare it with
+  -- `N` through the local biholomorphism `g : N' → N` that the inclusion of `U` induces.
+  set hK' := h.isIntegrable
+  have hS : Set.MapsTo (Subtype.val : U → M) ((⊤ : Opens U) : Set U) O := fun y _ ↦ hU y.property
+  have hSK := ((J.isPseudoholomorphic_subtype_val U).isPseudoholomorphicOn _).mapsToRestrict hS
+  set g := map hK' hK hS
+  obtain ⟨p, rfl⟩ : ∃ p, val hK' p = x := ⟨_, val_ofModel hK' ⟨x, trivial⟩⟩
+  obtain rfl : g p = q := val_injective hK (by rw [val_map, hq])
+  have hφ : ⇑(compVal hK' h.contMDiffOn) = compVal hK hf ∘ g :=
+    (compVal_comp_map hK' hK hS hf h.contMDiffOn rfl).symm
+  rw [← h.mfderiv_dCLiouvilleField p,
+    ← mfderiv_dCLiouvilleField_of_eq_comp (mdifferentiable_map hK' hK hS hSK) hφ
+      (hpsh _ (by simp)) (bijective_mfderiv_map hK' hK hS
+        (isLocalDiffeomorph_subtype_val.isLocalDiffeomorphOn _) hSK p),
+    ← mfderiv_comp_apply p ((contMDiff_val hK).mdifferentiableAt (by simp))
+      ((contMDiff_map hK' hK hS contMDiff_subtypeVal.contMDiffOn).mdifferentiableAt (by simp)),
+    val_comp_map, Manifold.mfderiv_subtype_val_comp_apply]
 
 end RestrictOpen
 
