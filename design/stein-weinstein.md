@@ -15173,8 +15173,8 @@ values of `φ` there, as the review of #13963 suggests), `K = Δ⁻`, the
 level `-2 * ε` for its `a₂`, and `U₀ ⊆ {φ > -ε} ∩ (N' ∪ U')`. Then
 `J' = J` on an open set around `{φ ≤ 0}` (steps 3 and 4). 19h6 is
 applied on the open submanifold where `J'` is the complex structure, as
-the review of #13963 asks; checking the hypotheses of `exists_surround`
-there is #13651's. Then:
+the review of #13963 asks; *Step 7 in detail*, under *Across one
+critical level*, checks its hypotheses there. Then:
 
 - `E = S` on an open `O` that contains
   `{φ < -2 * ε} ∪ Δ⁻ ∪ ι '' closedBall 0 1`. On `{φ < -2 * ε}` both are
@@ -16504,8 +16504,8 @@ corrections (notes of the review of #14026, below).
    inside `{f < b}`, so that `C` misses the critical points above `b`.
 7. *The surrounding (row 19h6)*, on the open submanifold where the
    structure of step 5 is integrable, with the choices of *The choices of
-   issue 19, in order*. Its hypotheses of `exists_surround` are checked
-   there. Near the sphere the disc is tangent to the field `X`, the
+   issue 19, in order*: row 19n, whose hypotheses *Step 7 in detail*
+   below checks. Near the sphere the disc is tangent to the field `X`, the
    Kähler gradient of `f`, so `J X` is tangent to the level (it lies in
    the kernel of `df`, as `df (J X) = -λ_f (X) = -ω (X, X) = 0`), and
    the tangent space of the sphere, isotropic in the contact distribution
@@ -16574,6 +16574,245 @@ field, `η` fixes the critical points of `f`, and the collar of 19l3
 holds none. At `p`, `ft 1 p = F₁ p = θ p = f p < c₁ = d 1`, as `η 1`
 fixes `p` and `h` is the identity there. The regular path and the
 sublevels are those of *What it ends at*.
+
+*Step 7 in detail (#15107).* Row 19h6 is stated on a complex
+manifold, and row 19k ends on a real manifold with an almost complex
+structure `J'` that is integrable only near the disc and near the lower
+sublevel. Step 7 is therefore one theorem, row 19n, that reads 19h6 on
+the complex manifold of row 19f1 for an open set `O₇` on which `J'` is
+integrable, through a general form of 19h6 for such an open set (row
+19h7), with a refactor of row 19k (row 19k2, through the lemma 19k1)
+and a lemma on the level disc (row 19k3). Write the conclusion of 19k as
+follows: the
+homotopy `(ωt, Xt, ft)` with its end `E = (ωE, XE, fE)`, the compact
+`C` with `-ε < f` on it, the structure `(σ₁, X₁, f₁)` of the point model
+with its compact `K₁` (the `K` of 19k), `ι`, `r`, `Σ₁` the stable set of
+`p` for `X₁`, `Δ⁻ = Σ₁ ∩ f₁ ⁻¹' Icc a₂ 0`, `N'`, `J'`, `U'` and `G'`;
+and `hE : IsWeinsteinStructure ωE XE fE`, the structure at time `1` of
+the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
+
+- **Row 19k1** (`Weinstein/Handle/ModelHessian.lean`): the critical
+  Hessian of the point model along its stable disc. Let `hW` be a
+  Weinstein structure, read near `p` in a chart `e` through
+  `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` as in the hypotheses `hX` and `hf` of
+  `exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`
+  (`Handle/LevelDisc.lean`), with `a = 1` and `b = 2`, and let
+  `j : E →ₗ[ℝ] E` satisfy
+  `L' (mfderiv e p (j v)) = Complex.I • L' (mfderiv e p v)`. Let
+  `γ : F → M`, `finrank ℝ F = k`, be differentiable at `0` with
+  injective differential there, `γ 0 = p`, and `γ x` in the stable set
+  of `p` for `x` near `0`. Then, for `T` the range of `mfderiv γ 0` and
+  `H = criticalHessian 𝓘(ℝ, E) f p`, there is a real subspace `C₁`,
+  invariant under `j`, with `IsCompl (T ⊔ T.map j) C₁`, such that `H` is
+  negative definite on `T`, positive definite on the real span of
+  `j '' T ∪ C₁`, and zero on `T` times that span. Proof: by
+  `eventually_mem_image_modelDisc_of_mpullback_eventuallyEq` the stable
+  set near `p` lies in the image of the model core, so in the chart the
+  map `γ` takes its values near `0` in the affine subspace
+  `e p + L'⁻¹ (range (modelDisc k m))`, and its differential lands in
+  that subspace; both have dimension `k`, so `T` is the image of the
+  model core under `(L' ∘ mfderiv e p)⁻¹`, and `j T` that of `i` times
+  it. Take `C₁` the preimage of `0 × ℂᵐ`. In the chart, `H` is the second
+  derivative of `modelHandle k m 1 2 ∘ L'` at `0`
+  (`criticalHessian_apply_eq_fderiv_fderiv`), which is
+  `2 * (‖y‖ ^ 2 + ‖w‖ ^ 2) - ‖x‖ ^ 2` read as a quadratic form, for
+  `(x + i y, w)`: negative on the `x` directions, positive on the `y` and
+  `w` directions, and zero across. The lemma is local linear algebra and
+  uses nothing of Stein structures; the building issue searches
+  `Handle/Linearization.lean`, `Morse/ComplexIndex.lean` and Tau Ceti's
+  `Morse/` for the Hessian of the model first. Expected size: 200 lines.
+- **Row 19k2** (refactor; `Handle/SteinGerm.lean`): two more
+  conclusions of 19k, threaded through the two theorems of the file that
+  it calls.
+  1. `∀ x ∈ K₁, 0 < f₁ x`. The `K` of the point model is mapped into
+     `(f p - ε, f p + ε)` by every function of its homotopy, and
+     `ε < f p`; 19k drops this bound. With it, `Δ⁻` and the sphere miss
+     `K₁`, so `f₁ = f` on the open set `K₁ᶜ` around them.
+  2. Row 19k1's conclusion for `γ = ι`, `j = J'.toEndomorphism p` and the
+     Hessian of `f₁` at `p`. For this
+     `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds`
+     also states that its `J` reads at `p` as the complex structure of
+     `ℂᵏ × ℂᵐ`: `L' (mfderiv e p (J p v)) = Complex.I • L' (mfderiv e p v)`
+     (its `J` is the pullback of the structure of `E` by `q = T ∘ (e - e p)`,
+     and `L' = L ∘ T` with `L` complex linear); and `J' = J` near `p`,
+     since `J'` is the structure of step 4 on an open set around
+     `closure B'`, which is that `J` on `B`. The building issue checks
+     both against the proofs.
+
+  The file has about 1300 lines; if the refactor would take it past
+  1500, its first theorem moves to a file of its own first, in an issue
+  of its own. Expected size: 100 lines.
+- **Row 19k3** (`Handle/LevelDisc.lean`, after
+  `IsWeinsteinStructure.flow_apply_mem_image_ball`): the stable set just
+  below the level of the sphere lies on the level disc. Under the
+  hypotheses of `IsWeinsteinStructure.flow_apply_mem_image_closedBall_norm`
+  with the level `c` and `hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`,
+  for every `s ∈ Ioc 1 r`,
+  `hW.flow.stableSet p ∩ f ⁻¹' Ioi (f p + (c - f p) * s ^ 2) ⊆ ι '' ball 0 s`.
+  Proof: a point `y` of the left side with `f y ≥ c` lies on the closed
+  unit disc. If `f y < c`, the forward orbit of
+  `y` reaches the level `c` at a point `ι u`, `‖u‖ = 1`; the backward
+  orbit of `ι u` stays on `ι '' ball 0 s` until `f` reaches `f y`, as
+  the field is tangent to the disc
+  (`mem_range_mfderiv_of_image_subset_stableSet`) and `f ∘ ι` decreases
+  along it outward, and it meets the level `f y` once
+  (`subsingleton_setOf_flow_apply_eq`), so at `y`. This gives the
+  hypothesis `hKι` of 19h6 for `K = Δ⁻`. Expected size: 150 lines.
+- **Row 19h7** (`JConvex/Surround/Relative/OfIntegrable.lean`):
+  `exists_surround_eqOn_steinGerm_of_isIntegrable`, the statement of
+  19h6 on a Hausdorff real manifold `M` over `𝓘(ℝ, E)` with a smooth
+  almost complex structure `J`, an open `O` and
+  `hJ : (J.restrictOpen O).IsIntegrable`, with `N` its complex manifold
+  and `e = IntegrableModel.val hJ`. Each hypothesis of 19h6 is stated on
+  `M`: `{φ ≤ δ₀} ⊆ O`, compact, with `φ ∘ e` strictly plurisubharmonic
+  over it; `range ι ⊆ O`, the tangent images of `ι` totally real for
+  `J`; the four fields of `IsJOrthogonallyAttached` with `J` in place of
+  `Complex.I •`; `φ'` smooth on `O` with `φ' ∘ e` strictly
+  plurisubharmonic everywhere (so `D = O`); and the data at `ι 0` with
+  `J (ι 0)`, a real subspace `C` invariant under it in place of the
+  complex `C`, as in row 19k1. The conclusion is that of 19h6 for
+  `ψ' = IntegrableModel.extend hJ ψ'_N φ`, with `ψ'` smooth on `O`, its
+  sets in `O`, strict plurisubharmonicity for `ψ' ∘ e`, the critical
+  points those in `O`, and the compact `{x ∈ O | ψ' x ≤ c₀}`. Proof:
+  19h6 for `φ ∘ e`, `IntegrableModel.lift hJ ι`, `φ' ∘ e` and the
+  preimages under `e`. The hypotheses move by
+  `range_mfderiv_val_comp`, `isTotallyReal_range_mfderiv_val_comp_iff`,
+  `isSmoothEmbedding_lift`, `toEndomorphism_comp_mfderivValEquiv`
+  (`Complex/OfIntegrable.lean`), the chain rule, Tau Ceti's
+  `IsLocalDiffeomorph.criticalPoints_comp` and `criticalHessian_comp_apply`
+  for the local diffeomorphism `e` (`isLocalDiffeomorph_val`), and the
+  compact sets by `isOpenEmbedding_val`. Expected size: 300 lines.
+
+*Row 19n* (`Weinstein/Handle/SteinSurround.lean`, next to row 19k):
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround`.
+Hypotheses: those of 19k, with `hc` replaced by
+`criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a₁ (f p + ε) ⊆ {p}`, which
+implies it and which row
+19's `hcrit` gives with the levels of step 1 (`ε < m - f p`, `m < b`),
+and with `a₂` a regular value, no critical value of `f` in `[a₂, 0]`
+and `a₂ < -3 * ε`. Choices, in order:
+
+1. 19k, with its two new conclusions. `R ∈ (1, r)` with
+   `ι '' closedBall 0 R ⊆ U'` and `f p * (1 - R ^ 2) > a₂` (compactness
+   of the closed disc, `ι '' closedBall 0 1 ⊆ U'`), and `r₃ ∈ (1, R)`.
+   `σ : F → F` from `exists_isSmoothEmbedding_range_eq_ball_eqOn_id`,
+   with range `ball 0 R` and `σ = id` on `ball 0 r₃`; the disc of 19h7
+   is `ι ∘ σ`, whose range is `ι '' ball 0 R`, and its `r` is `r₃`.
+2. By 19i1, `IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet` for
+   `hW₁` and `hE`, the stable set of `p` for `XE` is `Σ₁`: `XE = X₁` on
+   `ι '' closedBall 0 1` (19k), on `N' ⊇ Δ⁻` and near `p`, and on the
+   points of `Σ₁` with `f₁ < a₂`, which lie off `K₁` (19k2), so
+   `f = f₁ < -ε` there and they lie off `C`, where `XE = X = X₁`.
+3. The good set `Γ = (N' \ K₁) ∪ Cᶜ`, open, on which `fE = f`; the
+   compact `Bd = C \ (N' \ K₁)`, its complement. The compact
+   `Kd = ι '' closedBall 0 R` misses `Bd ∩ {f ≤ 0}`: its points with
+   `f ≤ 0` are images of `x` with `1 ≤ ‖x‖ ≤ R` (on the open disc
+   `f > 0`, on `K₁` as well as off it), where `a₂ < f₁ ≤ 0`, so they lie
+   in `Δ⁻`, in `N' \ K₁`.
+4. `W₂` open with compact closure, `Kd ⊆ W₂ ⊆ U' ∩ f ⁻¹' Ioo a₁ (f p + ε)`,
+   with closure disjoint from `Bd ∩ {f ≤ 0}`; then `δ > 0` with
+   `{f ≤ δ} ⊆ O ∩ G'`, no critical point of `f` in `{0 ≤ f ≤ δ}`, and
+   `closure W₂ ∩ Bd ∩ {f ≤ δ} = ∅` (compactness); and
+   `W₁ = {f < δ} ∩ O ∩ G'`. So `fE = f` on `W₁ ∩ W₂ ⊆ Γ`.
+5. `O₇ = W₁ ⊔ W₂`. `J'` is integrable on `W₁` (it is `J₀` there,
+   `IsIntegrable.restrictOpen_of_eqOn` and the first field of `hS`) and
+   on `W₂` (the first field of 19k's Stein structure on `U'`), so on
+   `O₇` (`isIntegrable_restrictOpen_sup`).
+6. `φ = f`, `δ₀ = δ / 2`; `φ' = W₂.piecewise fE f`, equal to `fE` on
+   `W₂` and to `f` on `W₁`; `a₀` below `-3 * ε` and below every value
+   of `f` (bounded below, as `{f ≤ 0}` is compact); the level `-2 * ε` as
+   19h6's `a₂`; `K = Δ⁻`; `U₀ = W₂ ∩ f ⁻¹' Ioi (-ε)`.
+
+The hypotheses of 19h7, each from:
+
+- `φ`: smooth; strictly plurisubharmonic over `{f ≤ δ₀} ⊆ W₁`, from
+  `hS` through the identity of `O ∩ G'`, which is pseudoholomorphic from
+  `J₀` to `J'` (`isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff`);
+  `{f ≤ δ₀}` compact (`hW.isProperMap`); no critical point in
+  `[0, δ₀]` (step 4).
+- `ι ∘ σ`: a smooth embedding into `W₂`. Totally real: by step 2 its
+  range lies in the stable set of `p` for `hE`, and `J'` is compatible
+  with `ωE` on `U'` (`IsSteinStructureOn.compatible`), so
+  `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`
+  applies. Attached J-orthogonally to `{f ≤ 0}`: `pos`, as `f₁ > 0` on
+  the open disc, `f = f₁` off `K₁` and `f > 0` on `K₁`; `eq_zero` and the
+  radial derivative `-2 * f p`, as `f = f₁` on the open set `K₁ᶜ`, which
+  holds the sphere (row 19k2), and `f₁ (ι x) = f p * (1 - ‖x‖ ^ 2)`; the
+  kernel condition is
+  `IsWeinsteinStructure.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet`
+  for `hE`, 19k's Stein structure on `U'` and `γ = ι ∘ σ`, as `fE = f`
+  near the sphere. This is the argument of step 7 above, which that
+  lemma already proves.
+- `φ'`: smooth on `O₇` and strictly plurisubharmonic there, on `W₁` as
+  for `φ` and on `W₂` by 19k's Stein structure; equal to `f` on
+  `{f ≤ 0} ⊆ W₁`; its critical points in `O₇` are those of `f` in `W₁`,
+  of value below `0` (step 4), or those of `fE` in `W₂`, which are
+  critical points of `f` (19k) in `f ⁻¹' Ioo a₁ (f p + ε)`, so `p`;
+  `φ' (ι x) = f₁ (ι x) = f p * (1 - ‖x‖ ^ 2)` on `ball 0 r₃`, as
+  `fE = f₁` on the closed disc and on `N' ⊇ Δ⁻`; `φ' p = f p > 0`.
+- The Hessian data: row 19k2's conclusion for `f₁`, which equals `φ'`
+  near `p` (`p ∈ N' ∩ W₂`), and `J' p`; the differential of `ι ∘ σ` at
+  `0` is that of `ι`.
+- `K = Δ⁻`: compact (19k), in `f ⁻¹' Icc a₀ 0` (`f = f₁` on it), and
+  `hKι` by row 19k3 with `c = 0` and `s = r₃`. `U₀` contains the closed
+  disc, on which `f ≥ 0`.
+
+*The conclusion of row 19n*, besides that of 19k, and in the shape that
+row 19i2, `IsWeinsteinStructure.exists_conjugation`, reads with
+`hW := hE`:
+
+- `ψ' : M → ℝ` and `c₀ > f p`; the open
+  `W = {x ∈ O₇ | ψ' ∘ e strictly plurisubharmonic over x}`, which holds
+  `{x ∈ O₇ | ψ' x ≤ c₀}`; on `W`, `σS` and `XS` with
+  `IsSteinStructureOn (J'.restrictOpen W) σS XS (ψ' ∘ Subtype.val) ⊤`
+  (`exists_isSteinStructureOn_restrictOpen_of_le`), so `XS` is a smooth
+  Liouville field of `σS`, gradient-like for `ψ'` on `W`, and
+  `{x : W | ψ' x ≤ c₀}` is compact;
+- an open `O ⊆ W` with `{f < -2 * ε} ∪ Δ⁻ ∪ ι '' closedBall 0 1 ⊆ O`,
+  `σS = ωE`, `XS = XE` and `ψ' = fE` over `O`. It is a union of three
+  intersections, with no definition of its own: `W ∩ {f < -2 * ε}`,
+  where `E = (σ, X, f)` (off `C`) and `ψ' = κ̃ ∘ f = f` (off `U`, as
+  `U ⊆ U₀ ⊆ {f > -ε}`, and `κ̃ = id` on `[a₀, 0]`), both Stein for
+  `J' = J₀`; `W ∩ V' ∩ W₁ ∩ (N' \ K₁)` around `Δ⁻`, where `E = (σ, X, f)`
+  and `ψ' = f`; and `W ∩ V' ∩ W₂` around the disc, where `ψ' = fE` and
+  both are Stein for `J'` with `fE`. In each, the forms and fields agree
+  by `IsSteinStructureOn.eq_of_eqOn`;
+- `{x | ψ' x < -2 * ε} = {x | f x < -2 * ε}`: by the bound of 19h6 where
+  `f ≥ -2 * ε`, by `ψ' = f` where `f < -2 * ε`, and off `O₇`, which holds
+  `{f < δ}`, `ψ' = f` by `extend`;
+- every critical point `q` of `ψ'` on `W` with `ψ' q ≤ c₀` is a critical
+  point of `fE` with `hE.flow.stableSet q ⊆ O`. By 19h6, `q = p`, whose
+  stable set for `hE` is `Σ₁` (step 2), that is the closed disc, `Δ⁻`
+  and points with `f = f₁ < a₂`, all in `O`; or `q` is a critical point
+  of `f` with `f q < 0`, so `f q < a₂ < -2 * ε`, `q ∉ C`, and
+  `hE.flow.stableSet q ⊆ {fE ≤ fE q}` (`apply_le_of_mem_stableSet`),
+  which lies off `C`, as `fE > -ε` on `C`, so in `{f < -2 * ε}`.
+
+Step 8 then applies 19i2 to `E` and `(σS, XS, ψ')` on `W`, with `O`; step
+9 reads `J'` and `J' = J₀` on `G'`.
+
+*The notes of earlier reviews, for step 7.*
+
+- #13963: 19h6 is applied on `O₇`, as above. The stable set of `p` for
+  `E` lies in `{ψ' < c₀}`: it is `Σ₁`, whose part in `[a₂, 0]` is
+  `Δ⁻ ⊆ V'`, where `ψ' = f ≤ 0`, whose part below `a₂` lies off `U`, where
+  `ψ' = f`, and whose part above `0` is the disc. `a₀` is below every
+  value of `f`, so `ψ' = f` off `U` on all of `{f ≤ 0}`.
+- #13806: the backward orbits of `XE` from `p` meet
+  `C ∩ {-ε < f < 0}` only in `Δ⁻` (step 2), where `ψ' = f`; the open set
+  is an intersection, as above; `C ⊆ {-ε < f}` is a conclusion of 19k,
+  so no lemma on the thickening is needed.
+- #13666: the route above rests only on rows of this library; the
+  building issue compares it with the proof of Proposition 13.12 and
+  records a difference in `ERRATA.md`.
+- #5857 and #6050: step 7 does not need `{f ≤ 0} ⊆ {ψ' ≤ 0}` nor
+  `{f ≤ 0} ⊆ {ψ' < c₀}`: steps 8 and 9 read only the four points of the
+  conclusion, and `{ψ' < -2 * ε} = {f < -2 * ε}` is the one comparison of
+  sublevels they use.
+- Dimension zero, and `k = 0` in positive dimension: `F = ℝ⁰`, the disc
+  is `{p}`, the sphere is empty, `T = 0`, and `C₁` is the whole tangent
+  space (row 19k1 gives it, as `T ⊔ T.map j = ⊥`); every hypothesis
+  holds directly, and no step argues by contradiction.
 
 *Why steps 8 and 9 do not keep the changes below `b`.* In positive
 dimension, two facts show that some choice of `T`, `c₁` and `c₂` in
@@ -17174,7 +17413,8 @@ stating the conclusions that *What the homotopy ends at (item 4 of
 #13781)* lists, with `L = Δ⁻ ∪ {p}`, the almost complex structure `J'`
 of step 5, and the structure `E` as `IsSteinStructureOn J'` on `U'`); 450 lines. Its
 own file keeps `Stein/Handle.lean` under 1000
-lines. Steps 7–12, the theorem and the corollary of *The barriers* are
+lines. Step 7 is row 19n (*Step 7 in detail*). Steps 8–12, the theorem
+and the corollary of *The barriers* are
 row 19; 500 lines, as steps 10–12 apply rows 19m, 19l3 and 19j. Row 20
 has a file of its own, `Stein/Exhaustion.lean` (*The induction over
 sublevels*).
@@ -20556,6 +20796,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 18f5 | Refactor: the normal form near a stable disc, fixed near a given compact set | `Handle/Homotopy/StableDisc.lean` | 18f | 150 |
 | 14d20c | Refactor: the surrounding is negative on the core beyond the attaching sphere | `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d20b | 150 |
 | 19h6 | Refactor: the relative surrounding keeps a given compact set below the level `0` | `JConvex/Surround/Relative/Basic.lean` | 14d20c, 19h5 | 200 |
+| 19h7 | The relative surrounding on an open set where an almost complex structure is integrable | `JConvex/Surround/Relative/OfIntegrable.lean` | 19f1, 19h6 | 300 |
 | 19i1 | Stable sets of two Weinstein structures whose fields agree along one of them | `Handle/Cobordism.lean` | 15 | 150 |
 | 19i2 | Conjugation by the Liouville flows where two structures agree near the stable sets | `Handle/Conjugation.lean` | 8, 15 | 400 |
 | 19i3 | Changing the function to one with a prescribed regular sublevel, the field fixed | `Handle/Homotopy/Function.lean` | 18c | 300 |
@@ -20567,7 +20808,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
-| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m | 500 |
+| 19k1 | The critical Hessian of the point model along its stable disc | `Handle/ModelHessian.lean` | 19h2 | 200 |
+| 19k2 | Refactor: the Stein germ along the stable disc keeps its compact above the level `0` and splits the Hessian at `p` | `Handle/SteinGerm.lean` | 19k, 19k1 | 100 |
+| 19k3 | The stable set just below the level of the sphere lies on the level disc | `Handle/LevelDisc.lean` | 19h2 | 150 |
+| 19n | The relative surrounding at the end of the Stein germ along the stable disc | `Handle/SteinSurround.lean` | 19h7, 19i1, 19j, 19k2, 19k3 | 350 |
+| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m, 19n | 500 |
 | 20a | Shifting the value of a function at a critical point | `Handle/Homotopy/Function.lean` | 18c | 250 |
 | 20b | Distinct critical values | `Handle/Homotopy/CriticalValue.lean` | 18g, 20a | 250 |
 | 20c | Smoothness of the infinite concatenation of maps | `Manifold/Instances/Icc.lean` | — | 120 |
