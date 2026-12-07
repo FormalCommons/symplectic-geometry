@@ -85,11 +85,8 @@ variable {R M N P : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 submodule `T` into `S`, then the pullback `Q.comp f` is positive definite on `T`. -/
 theorem PosDef.comp_restrict {Q : QuadraticMap R M N} {S : Submodule R M}
     (hQ : (Q.restrict S).PosDef) (f : P →ₗ[R] M) (hf : Function.Injective f)
-    {T : Submodule R P} (hT : ∀ v ∈ T, f v ∈ S) : ((Q.comp f).restrict T).PosDef := by
-  intro v hv
-  have := hQ ⟨f v, hT v v.property⟩
-    fun h ↦ hv (Subtype.ext (hf (by simpa using congrArg Subtype.val h)))
-  simpa only [restrict_apply, comp_apply] using this
+    {T : Submodule R P} (hT : ∀ v ∈ T, f v ∈ S) : ((Q.comp f).restrict T).PosDef :=
+  hQ.comp (f.restrict hT) fun _ _ h ↦ Subtype.ext (hf (congrArg Subtype.val h))
 
 end QuadraticMap
 

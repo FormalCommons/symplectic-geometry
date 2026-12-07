@@ -136,9 +136,11 @@ private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O)
   refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans (hTN _ (hLT hv) _ (hspan w hw))⟩
   · have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
         (-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).comp L.toLinearMap := by
+      have hneg (Q : QuadraticMap ℝ E ℝ) (f : E →ₗ[ℝ] E) : -(Q.comp f) = (-Q).comp f := by
+        ext
+        simp
       rw [hQ]
-      -- `-(Q.comp f) = (-Q).comp f` holds by definition, and Mathlib has no lemma for it.
-      rfl
+      exact hneg _ _
     rw [hQ']
     exact QuadraticMap.PosDef.comp_restrict hT L.toLinearMap L.injective
       fun v hv ↦ hLT (hTNset ▸ hv)
