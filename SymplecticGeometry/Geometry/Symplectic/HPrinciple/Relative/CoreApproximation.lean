@@ -20,7 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Relative.CubeCoordinate
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Topology.Algebra.Support
-import SymplecticGeometry.Data.Fintype.Order
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Holonomic approximation over all cubes of a band core
@@ -789,7 +789,8 @@ theorem exists_approximation_family (c : BandCore I g a₀ a b) (hg : Continuous
   -- `δ ≤ min (min_i η i / 2) δ'`.
   choose η hη _ R _ hRc hSR hRN hRa using fun i ↦ c.exists_relativeSet hg hN haN i
   obtain ⟨δ', hδ', hδ'2, hδ'd⟩ := c.exists_pairwise_disjoint_image_cthickening
-  obtain ⟨δ₁, hδ₁, hδ₁η⟩ := Finite.exists_gt_forall_le fun i ↦ half_pos (hη i)
+  obtain ⟨δ₁, hδ₁, hδ₁η⟩ :=
+    Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) fun i ↦ half_pos (hη i)
   obtain ⟨δ, hδ, hδη, hδδ'⟩ : ∃ δ, 0 < δ ∧ (∀ i, δ ≤ η i / 2) ∧ δ ≤ δ' :=
     ⟨min δ₁ δ', lt_min hδ₁ hδ', fun i ↦ (min_le_left _ _).trans (hδ₁η i), min_le_right _ _⟩
   -- Steps 2 to 4 in the chart of each cube.
@@ -986,7 +987,8 @@ theorem exists_approximation_continuous_family (c : BandCore I g a₀ a b) (hg :
   -- `δ ≤ min (min_i η i / 2) δ'`.
   choose η hη _ R _ hRc hSR hRN hRa using fun i ↦ c.exists_relativeSet hg hN haN i
   obtain ⟨δ', hδ', hδ'2, hδ'd⟩ := c.exists_pairwise_disjoint_image_cthickening
-  obtain ⟨δ₁, hδ₁, hδ₁η⟩ := Finite.exists_gt_forall_le fun i ↦ half_pos (hη i)
+  obtain ⟨δ₁, hδ₁, hδ₁η⟩ :=
+    Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) fun i ↦ half_pos (hη i)
   obtain ⟨δ, hδ, hδη, hδδ'⟩ : ∃ δ, 0 < δ ∧ (∀ i, δ ≤ η i / 2) ∧ δ ≤ δ' :=
     ⟨min δ₁ δ', lt_min hδ₁ hδ', fun i ↦ (min_le_left _ _).trans (hδ₁η i), min_le_right _ _⟩
   -- Steps 2 to 4 in the chart of each cube, over its own parameter space `Fin (n i) → ℝ`.

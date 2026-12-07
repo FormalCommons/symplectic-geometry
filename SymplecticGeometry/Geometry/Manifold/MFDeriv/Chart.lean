@@ -15,7 +15,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import SymplecticGeometry.Data.Fintype.Order
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Differentials read in a chart
@@ -422,7 +422,7 @@ theorem SymplecticGeometry.exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1Close
   -- an `η k` for each chart, and a common lower bound `η₀` for them
   choose η hη H using fun k ↦ (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas
     (he k) hWo hg hUa (hCUa k) ha (haC k) hε
-  obtain ⟨η₀, hη₀, hη₀η⟩ := Finite.exists_gt_forall_le hη
+  obtain ⟨η₀, hη₀, hη₀η⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hη
   refine ⟨η₀, hη₀, fun ψ hψc hψd hψ k ↦ H k ψ (hψc k) (hψd k) fun x hx ↦ ?_⟩
   obtain ⟨hs, h0, h1⟩ := c1CloseInCharts_def.1 hψ k x hx
   exact ⟨hs, h0.trans_le (hη₀η k), h1.trans_le (hη₀η k)⟩
@@ -453,7 +453,7 @@ theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite 
       (hg.mono inter_subset_left) fun _ hy ↦ hy.2) hε
   -- a common lower bound `η₀` for the `η k`
   choose η hη H using hk
-  obtain ⟨η₀, hη₀, hη₀η⟩ := Finite.exists_gt_forall_le hη
+  obtain ⟨η₀, hη₀, hη₀η⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hη
   refine ⟨η₀, hη₀, fun T hT hTa hDTa ↦ c1CloseInCharts_def.2 fun k x hx ↦ ?_⟩
   obtain ⟨hTW, h0, h1⟩ := H k T (hT k) (fun x hx ↦ (hTa k x hx).trans_le (hη₀η k))
     (fun x hx ↦ (hDTa k x hx).trans_le (hη₀η k)) x hx

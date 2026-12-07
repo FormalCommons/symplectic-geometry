@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
-import SymplecticGeometry.Data.Fintype.Order
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Descending flows across a band with a set removed
@@ -231,7 +231,8 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
   choose ρ hρ0 hρ using fun p ↦ (φ p).exists_pos_forall_norm_le_negativeExtend_mem_target
   obtain ⟨δ₀, hδ₀, hδ₀ε, hδ₀ρ⟩ : ∃ δ₀, 0 < δ₀ ∧ δ₀ ≤ ε ∧ ∀ p, δ₀ ≤ ρ p ^ 2 / 2 := by
     obtain ⟨δ₁, hδ₁, hδ₁ρ⟩ :=
-      Finite.exists_gt_forall_le fun p ↦ (by have := hρ0 p; positivity : 0 < ρ p ^ 2 / 2)
+      Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot])
+        fun p ↦ (by have := hρ0 p; positivity : 0 < ρ p ^ 2 / 2)
     exact ⟨min ε δ₁, lt_min hε hδ₁, min_le_left _ _, fun p ↦ (min_le_right _ _).trans (hδ₁ρ p)⟩
   refine ⟨φ, hdisj, Φ, contMDiff_globalFlow_uncurry hXc (n := ⊤) le_top hXs, hanti, hinv,
     δ₀, ⟨hδ₀, hδ₀ε⟩, fun δ hδ hδδ₀ ↦ ?_⟩

@@ -25,7 +25,7 @@ import SymplecticGeometry.Topology.Algebra.ConstMulAction
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Separation
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import TauCeti.Topology.Algebra.Support
-import SymplecticGeometry.Data.Fintype.Order
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # The Duistermaat–Heckman formula for real `ħ`
@@ -199,7 +199,8 @@ theorem exists_cutoffLevel_radii {ι : Type*} [Finite ι] {n : ι → ℕ}
   obtain ⟨m, hm0, hm⟩ := hK.exists_forall_le' hf.continuousOn hfK
   -- A lower bound `κ i > 0` for the squares of the weights of each chart.
   choose κ hκ0 hκ using fun i ↦
-    Finite.exists_gt_forall_le fun j ↦ (by have := hk i j; positivity : (0 : ℝ) < k i j ^ 2)
+    Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot])
+      fun j ↦ (by have := hk i j; positivity : (0 : ℝ) < k i j ^ 2)
   -- `δ` below `ħ m` and below each `2πħ κ i (a i)²`.
   have hpos (i : ι) : 0 < 2 * π * ħ * κ i * a i ^ 2 := by
     have := hκ0 i; have := ha0 i; positivity
