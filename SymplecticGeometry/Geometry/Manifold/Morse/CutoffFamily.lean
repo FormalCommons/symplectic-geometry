@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -101,12 +102,10 @@ theorem IsGradientLike.exists_family_eventuallyEq_one_sub_smul_add_smul [T2Space
             ‖fderiv ℝ (F t ∘ e.symm) z‖ ^ 2) ≤
           fderiv ℝ (F t ∘ e.symm) z (mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) := by
   -- `f̃` and `f̃'` are smooth on the target of `e`.
-  have hsymm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e.symm e.target :=
-    contMDiffOn_symm_of_mem_maximalAtlas he
-  have hft : ContDiffOn ℝ ∞ (f ∘ e.symm) e.target :=
-    contMDiffOn_iff_contDiffOn.1 (hf.comp_contMDiffOn hsymm)
+  have hft : ContDiffOn ℝ ∞ (f ∘ e.symm) e.target := by
+    simpa using hf.contMDiffOn.contDiffOn_comp_symm_of_mem_maximalAtlas (S := univ) he
   have hf't : ContDiffOn ℝ ∞ (f' ∘ e.symm) e.target :=
-    contMDiffOn_iff_contDiffOn.1 (hf'.comp hsymm fun z hz ↦ e.map_target hz)
+    (hf'.contDiffOn_comp_symm_of_mem_maximalAtlas he).mono fun z hz ↦ ⟨hz, e.map_target hz⟩
   set H : E → ℝ := f' ∘ e.symm - f ∘ e.symm with hH_def
   have hHt : ContDiffOn ℝ ∞ H e.target := hf't.sub hft
   have hfH : f ∘ e.symm + H = f' ∘ e.symm := by rw [hH_def, add_sub_cancel]

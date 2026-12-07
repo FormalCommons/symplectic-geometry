@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Morse.CutoffFamily
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Morse.Lemma
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.PrimitiveEstimate
@@ -108,8 +109,8 @@ theorem IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smu
   have h0 : (0 : E) ∈ e.target := hep ▸ e.map_source hp
   have hsp : e.symm 0 = p := by rw [← hep, e.left_inv hp]
   -- The function `z ↦ |f̃ z - f p| + A ‖z‖ ‖Df̃(z)‖` is continuous at `0`, where it vanishes.
-  have hft : ContDiffOn ℝ ∞ (f ∘ e.symm) e.target :=
-    contMDiffOn_iff_contDiffOn.1 (hf.comp_contMDiffOn (contMDiffOn_symm_of_mem_maximalAtlas he))
+  have hft : ContDiffOn ℝ ∞ (f ∘ e.symm) e.target := by
+    simpa using hf.contMDiffOn.contDiffOn_comp_symm_of_mem_maximalAtlas (S := univ) he
   have hcont : ContinuousAt
       (fun z ↦ |f (e.symm z) - f p| + A * ‖z‖ * ‖fderiv ℝ (f ∘ e.symm) z‖) 0 := by
     have h1 : ContinuousAt (f ∘ e.symm) 0 :=
