@@ -21,6 +21,7 @@ import TauCeti.Geometry.Manifold.Metrizable
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
@@ -172,6 +173,19 @@ gives a structure `J` for which the end structure is Stein on an open set `O₁`
 where `J = J₀`, and on an open `B₁ ∋ p`, hence on `O₁ ⊔ B₁` (`IsSteinStructureOn.iSup`). The
 sixth theorem, for a compact set between `Δ⁻ ∪ {p}` and `O₁ ⊔ B₁`, gives the local structure.
 
+The eighth theorem finishes the construction. It applies the normal form near a stable disc,
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`, to the end of
+the point model and the local structure of the seventh theorem, with `N = G`, the compact set
+`Δ⁻ ∪ {p}` and the same `ε`. Along the closed unit disc the end function of the point model is
+`f p * (1 - ‖x‖ ^ 2)`, with values in `[0, f p]`, so the `ε`-thickening of these values lies in
+`(-ε, f p + ε)`, as does the interval `(f p - ε, f p + ε)` of the point model; the two homotopies
+are concatenated by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`
+with `S = (-ε, f p + ε)`. At the end the structure is the local one on the open set that the
+normal form gives around the disc and on the open set `N' ⊆ G` that it leaves fixed, so the Stein
+structure of the local structure descends to their union (`IsSteinStructureOn.of_pullback` along
+the inclusion). Neither homotopy creates a critical point: in `U` the only zero of the fields of
+the point model is `p`, and the normal form keeps the critical points.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
@@ -205,11 +219,15 @@ sixth theorem, for a compact set between `Δ⁻ ∪ {p}` and `O₁ ⊔ B₁`, gi
   the point model at `p`, the level disc of its end structure, and a Stein structure along that
   disc that equals the end structure near the compact part `Δ⁻` of the stable set between two
   levels below `p`, and near `p`.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
+  model followed by the normal form near the stable disc, a Weinstein homotopy fixed off a compact
+  set where `f > -ε`, creating no critical point, whose end structure is Stein for some `J'` on
+  an open set around the disc, `Δ⁻` and `p`, and equals the end of the point model near them.
 
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  proof of Proposition 12.12, Lemma 8.7 and the proof of Theorem 13.6
+  proof of Proposition 12.12, Lemma 8.7, Proposition 12.14 and the proof of Theorem 13.6
 -/
 
 public section
@@ -1098,6 +1116,169 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
     hX'l, hφc, hφg, hD, ⟨G, hG, hΔL'.trans hLG, hLG hpL, hGU, fun x hx ↦ (hJG x hx).2, hGω,
       G ∩ O₁, hG.inter O₁.isOpen, fun x hx ↦ ⟨hLG (hΔL' hx), hΔO₁ hx⟩, Set.inter_subset_left,
       fun x hx ↦ (hJG x hx.1).1.trans (hJO₁ x hx.2)⟩, r', hr', hιU, h1, h2, h3⟩
+
+open Metric in
+/-- **The Weinstein structure made Stein near the stable disc.** Let `(σ, X, f)` be a Weinstein
+structure on a Hausdorff manifold `M` modelled on a finite-dimensional complex space `E`, Stein for
+`J₀` on an open set `O ⊇ {f ≤ 0}`, and let `p` be a nondegenerate critical point of `f` with
+`f p > 0`. Let `a₁ < a₂ < 0` be levels such that `f` has no critical point in `f ⁻¹' [a₁, f p)`,
+and let `0 < ε < f p`. Then there is a Weinstein homotopy `(ωt, Xt, ft)` starting at `(σ, X, f)`
+and a compact set `C` on which `f > -ε` such that
+
+* at every time the structure equals `(σ, X, f)` off `C`, and `ft t` has no critical point that is
+  not one of `f`;
+* every `ft t` maps `C` into `(-ε, f p + ε)`, and every regular value of `f` outside that interval
+  is a regular value of every `ft t`;
+
+and there are a Weinstein structure `(σ₁, X₁, f₁)`, the end of the point model at `p`, equal to
+`(σ, X, f)` off `C`, with `p` a nondegenerate critical point of `f₁` of the Morse index `k` of `f`
+at `p` and `f₁ p = f p`, and a smooth embedding `ι : ℝᵏ → M` with `ι 0 = p` and `1 < r`, such that
+
+* `ι '' ball 0 r` lies in the stable set of `p` for `X₁`, `f₁ (ι x) = f p * (1 - ‖x‖ ^ 2)` on
+  `ball 0 r`, and the part of that stable set where `f₁ ≥ 0` is `ι '' closedBall 0 1`;
+* the part `Δ⁻` of that stable set where `a₂ ≤ f₁ ≤ 0` is compact;
+* on an open set `N'` around `Δ⁻`, `p` and `ι '' sphere 0 1`, the end structure `(ωt 1, Xt 1, ft 1)`
+  equals `(σ₁, X₁, f₁)`;
+* for a smooth almost complex structure `J'` and an open set `U'` around `ι '' closedBall 0 1` and
+  `N'`, the end structure is a Stein structure for `J'` on `U'`; at the points of
+  `ι '' closedBall 0 1` its field is `X₁` and its function is `f₁`; and `J' = J₀` on an open set
+  around `Δ⁻`. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc
+    [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    {f : M → ℝ} (hW : IsWeinsteinStructure σ X f) {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {O : TopologicalSpace.Opens M} (hS : IsSteinStructureOn J₀ σ X f O)
+    (hO : f ⁻¹' Set.Iic 0 ⊆ O) {p : M} (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hp : 0 < f p) {a₁ a₂ : ℝ} (ha : a₁ < a₂) (ha₂ : a₂ < 0)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Set.Ico a₁ (f p) = ∅) {ε : ℝ} (hε : 0 < ε)
+    (hεp : ε < f p) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = σ ∧ Xt 0 = X ∧ ft 0 = f ∧
+    ∃ C : Set M, IsCompact C ∧ (∀ x ∈ C, -ε < f x) ∧
+      (∀ t, ∀ x ∉ C, (ωt t).val x = σ.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      (∀ t, ft t '' C ⊆ Set.Ioo (-ε) (f p + ε)) ∧
+      (∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Set.Ioo (-ε) (f p + ε) →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c) ∧
+    ∃ (σ₁ : SmoothTwoForm 𝓘(ℝ, E) M) (X₁ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f₁ : M → ℝ)
+      (hW₁ : IsWeinsteinStructure σ₁ X₁ f₁),
+      (∀ x ∉ C, σ₁.val x = σ.val x ∧ X₁ x = X x ∧ f₁ x = f x) ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₁ p ∧ f₁ p = f p ∧
+    ∃ k : ℕ, manifoldMorseIndex 𝓘(ℝ, E) f p = k ∧ manifoldMorseIndex 𝓘(ℝ, E) f₁ p = k ∧
+    ∃ (ι : EuclideanSpace ℝ (Fin k) → M) (r : ℝ),
+      Manifold.IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (⊤ : ℕ∞) ι ∧
+      ι 0 = p ∧ 1 < r ∧ ι '' ball 0 r ⊆ hW₁.flow.stableSet p ∧
+      (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r, f₁ (ι x) = f p * (1 - ‖x‖ ^ 2)) ∧
+      hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Ici 0 = ι '' closedBall 0 1 ∧
+      IsCompact (hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0) ∧
+    ∃ N' : Set M, IsOpen N' ∧ hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ N' ∧ p ∈ N' ∧
+      ι '' sphere 0 1 ⊆ N' ∧
+      (∀ x ∈ N', (ωt 1).val x = σ₁.val x ∧ Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (U' : TopologicalSpace.Opens M),
+      ι '' closedBall 0 1 ⊆ U' ∧ N' ⊆ U' ∧ IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) U' ∧
+      (∀ x ∈ ι '' closedBall 0 1, Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
+      ∃ G' : Set M, IsOpen G' ∧ hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ G' ∧
+        ∀ x ∈ G', J'.toEndomorphism x = J₀.toEndomorphism x := by
+  -- The point model, its level disc and the Stein structure along it (the theorem above).
+  obtain ⟨U, -, -, -, K, hK, hKU, σt, Xt, ft, hH, hσ0, hX0, hf0, hfix, hzero, him, hreg, hW₁,
+      hnd1, hp1, k, hidx, hidx1, ι, r, hι, hι0, hr, hιs, hιf, hιc, hΔc, hSΔ, J', φ, V, ω', X', hSV,
+      hcl, hX'c, hX'l, hφc, hφg, hD, ⟨G, hG, hΔG, hpG, hGV, hφG, hGω, G', hG', hΔG', -, hJG'⟩,
+      r', hr', hιV, h1, h2, h3⟩ :=
+    hW.exists_isWeinsteinHomotopy_isSteinStructureOn_restrictOpen_nhds_disc hS hO hpf hp ha ha₂ hc
+      hε hεp
+  set Δ := hW₁.flow.stableSet p ∩ ft 1 ⁻¹' Set.Icc a₂ 0
+  set S := Set.Ioo (-ε) (f p + ε)
+  have hk : Module.finrank ℝ (EuclideanSpace ℝ (Fin k)) = manifoldMorseIndex 𝓘(ℝ, E) (ft 1) p := by
+    rw [finrank_euclideanSpace_fin, hidx1]
+  -- Row 18f5 along the disc, for the compact `Δ ∪ {p}` and the same `ε`.
+  obtain ⟨ωt', Xt', ft', hH', hω0', hX0', hf0', C, hC, -, N', hN', hLN', hSN', hpN', hN'G,
+      hfix', U'', hU'', hDU'', hU''V, hend, -, hcrit', him', hreg'⟩ :=
+    hW₁.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet hnd1 hk hι hr hιs hcl hX'c hX'l
+      hφc hφg (fun x hx ↦ (hD x hx).1) (fun x hx ↦ (hD x hx).2) hG hGV (hSΔ.trans hΔG) hpG
+      (fun x hx ↦ (hGω x hx).1) (fun x hx ↦ (hGω x hx).2) (fun x hx ↦ hφG x hx) hr' hιV
+      (h1.trans h2.symm) h3 (hΔc.union isCompact_singleton)
+      (Set.union_subset hΔG (Set.singleton_subset_iff.2 hpG)) hε
+  -- The values of `ft 1` on the disc lie in `[0, f p]`, so the thickening of 18f5 lies in `S`.
+  have hthS : thickening ε (ft 1 '' (ι '' closedBall 0 1)) ⊆ S := by
+    intro y hy
+    obtain ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, hyx⟩ := mem_thickening_iff.1 hy
+    have hx1 : ‖x‖ ≤ 1 := mem_closedBall_zero_iff.1 hx
+    rw [hιf x (mem_ball_zero_iff.2 (hx1.trans_lt hr)), Real.dist_eq, abs_lt] at hyx
+    have : 0 ≤ ‖x‖ ^ 2 := by positivity
+    have h1' : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) hx1
+    constructor <;> nlinarith
+  have hIS : Set.Ioo (f p - ε) (f p + ε) ⊆ S := Set.Ioo_subset_Ioo_left (by linarith)
+  -- Concatenation of the point model with the homotopy of 18f5.
+  obtain ⟨hHH, hsl, hfixH, himH, hregH⟩ := hH.trans_of_isRegularValue_of_notMem hH'
+    hω0'.symm hX0'.symm hf0'.symm (S := S) bddAbove_Ioo
+    (fun t x hx ↦ by rw [hσ0, hX0, hf0]; exact hfix t x hx)
+    (fun t x hx ↦ by rw [hω0', hX0', hf0']; exact (hfix' t x (Or.inl hx)))
+    (fun t ↦ (him t).trans hIS) (fun t ↦ (him' t).trans (hf0' ▸ hthS))
+    (fun c hc hcS t ↦ hreg c (hf0 ▸ hc) (fun h ↦ hcS (hIS h)) t)
+    (fun c hc hcS t ↦ hreg' c (hreg c (hf0 ▸ hc) (fun h ↦ hcS (hIS h)) 1)
+      (fun h ↦ hcS (hthS h)) t)
+  -- No critical point of the point model is new.
+  have hcritK (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (ft s) ⊆ criticalPoints 𝓘(ℝ, E) f := by
+    intro x hx
+    have hX : Xt s x = 0 := (hH.isWeinsteinStructure s).isGradientLike.eq_zero_iff.2 hx
+    by_cases hxK : x ∈ K
+    · obtain rfl := hzero s x (hKU hxK) hX
+      exact hpf.mem_criticalPoints
+    · exact hW.isGradientLike.eq_zero_iff.1 ((hfix s x hxK).2.1.symm.trans hX)
+  have hcrit (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (collaredConcat ft ft' t) ⊆
+      criticalPoints 𝓘(ℝ, E) f := by
+    obtain ⟨s, -, -, hs⟩ | ⟨s, -, -, hs⟩ := hsl t <;> rw [hs]
+    · exact hcritK s
+    · rw [hcrit' s]
+      exact hcritK 1
+  -- `f > -ε` on `K ∪ C`, as the concatenation at time `0` is `f`.
+  have hCf (x : M) (hx : x ∈ K ∪ C) : -ε < f x := by
+    have := himH 0 ⟨x, hx, rfl⟩
+    rw [collaredConcat_zero, hf0] at this
+    exact this.1
+  -- On `U'' ∪ N'`, the end structure is the local Stein structure on `V`.
+  have hNV : N' ⊆ V := hN'G.trans hGV
+  set U' : TopologicalSpace.Opens M := ⟨U'' ∪ N', hU''.union hN'⟩
+  have hend' (x : V) (hx : (x : M) ∈ U') :
+      (ωt' 1).val x = ω'.val x ∧ Xt' 1 x = X' x ∧ ft' 1 x = φ x := by
+    rcases hx with hx | hx
+    · exact hend x hx
+    · obtain ⟨hω, hX, hf⟩ := hfix' 1 x (Or.inr hx)
+      obtain ⟨hω', hX'⟩ := hGω x (hN'G hx)
+      rw [hω, hX, hf, hω', SmoothForm.coe_mpullback_subtype_val_apply, hX', hφG x (hN'G hx)]
+      exact ⟨rfl, rfl, rfl⟩
+  have hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : V → M) :=
+    TauCeti.isLocalDiffeomorph_subtype_val
+  have hSU' : IsSteinStructureOn J' (ωt' 1) (Xt' 1) (ft' 1) U' := by
+    refine IsSteinStructureOn.of_pullback hq
+      (fun x hx ↦ ⟨⟨x, hx.elim (fun h ↦ hU''V h) (fun h ↦ hNV h)⟩, rfl⟩) ?_
+    refine (hSV.mono le_top).congr (fun x _ ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) fun x hx ↦ ?_
+    · rw [localPullback_subtype_val]
+    · rw [SmoothForm.coe_mpullback_subtype_val_apply]
+      exact (hend' x hx).1
+    · rw [VectorField.mpullback_subtypeVal_apply]
+      exact (hend' x hx).2.1
+    · exact (hend' x hx).2.2
+  refine ⟨collaredConcat σt ωt', collaredConcat Xt Xt', collaredConcat ft ft', hHH,
+    by rw [collaredConcat_zero, hσ0], by rw [collaredConcat_zero, hX0],
+    by rw [collaredConcat_zero, hf0], K ∪ C, hK.union hC, hCf, fun t x hx ↦ ?_, hcrit, himH,
+    fun c hc hcS t ↦ hregH c (hf0 ▸ hc) hcS t, σt 1, Xt 1, ft 1, hW₁,
+    fun x hx ↦ hfix 1 x fun h ↦ hx (Or.inl h), hnd1, hp1, k, hidx, hidx1, ι, r, hι, hι0, hr,
+    hιs, hιf, hιc, hΔc, N', hN', fun x hx ↦ hLN' (Or.inl hx), hLN' (Or.inr rfl), hSN', ?_, J',
+    U', fun x hx ↦ Or.inl (hDU'' hx), fun x hx ↦ Or.inr hx, ?_, fun x hx ↦ ?_, G' ∩ G,
+    hG'.inter hG, fun x hx ↦ ⟨hΔG' hx, hΔG hx⟩, fun x hx ↦ hJG' x hx.1⟩
+  · have := hfixH t x hx
+    rwa [hσ0, hX0, hf0] at this
+  · intro x hx
+    simp only [collaredConcat_one]
+    exact hfix' 1 x (Or.inr hx)
+  · simp only [collaredConcat_one]
+    exact hSU'
+  · simp only [collaredConcat_one]
+    have hxV : x ∈ V := hU''V (hDU'' hx)
+    obtain ⟨-, hX, hf⟩ := hend ⟨x, hxV⟩ (hDU'' hx)
+    obtain ⟨hX', hφ⟩ := hD ⟨x, hxV⟩ hx
+    exact ⟨hX.trans hX', hf.trans hφ⟩
 
 end SymplecticGeometry
 
