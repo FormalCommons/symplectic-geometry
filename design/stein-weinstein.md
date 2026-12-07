@@ -16591,7 +16591,7 @@ with its compact `K₁` (the `K` of 19k), `ι`, `r`, `Σ₁` the stable set of
 and `hE : IsWeinsteinStructure ωE XE fE`, the structure at time `1` of
 the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
 
-- **Row 19k1** (`Weinstein/Handle/ModelHessian.lean`): the critical
+- **Row 19k1** (`Weinstein/Handle/CriticalHessian.lean`): the critical
   Hessian of the point model along its stable disc. Let `hW` be a
   Weinstein structure, read near `p` in a chart `e` through
   `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` as in the hypotheses `hX` and `hf` of
@@ -16599,9 +16599,9 @@ the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
   (`Handle/LevelDisc.lean`), with `a = 1` and `b = 2`, and let
   `j : E →ₗ[ℝ] E` satisfy
   `L' (mfderiv e p (j v)) = Complex.I • L' (mfderiv e p v)`. Let
-  `γ : F → M`, `finrank ℝ F = k`, be differentiable at `0` with
-  injective differential there, `γ 0 = p`, and `γ x` in the stable set
-  of `p` for `x` near `0`. Then, for `T` the range of `mfderiv γ 0` and
+  `γ : F → M`, `finrank ℝ F = k`, have an injective derivative `dγ` at
+  `0` (`HasMFDerivAt`), `γ 0 = p`, and `γ x` in the stable set
+  of `p` for `x` near `0`. Then, for `T` the range of `dγ` and
   `H = criticalHessian 𝓘(ℝ, E) f p`, there is a real subspace `C₁`,
   invariant under `j`, with `IsCompl (T ⊔ T.map j) C₁`, such that `H` is
   negative definite on `T`, positive definite on the real span of
@@ -20808,7 +20808,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
-| 19k1 | The critical Hessian of the point model along its stable disc | `Handle/ModelHessian.lean` | 19h2 | 200 |
+| 19k1 | The critical Hessian of the point model along its stable disc | `Handle/CriticalHessian.lean` | 19h2 | 200 |
 | 19k2 | Refactor: the Stein germ along the stable disc keeps its compact above the level `0` and splits the Hessian at `p` | `Handle/SteinGerm.lean` | 19k, 19k1 | 100 |
 | 19k3 | The stable set just below the level of the sphere lies on the level disc | `Handle/LevelDisc.lean` | 19h2 | 150 |
 | 19n | The relative surrounding at the end of the Stein germ along the stable disc | `Handle/SteinSurround.lean` | 19h7, 19i1, 19j, 19k2, 19k3 | 350 |
