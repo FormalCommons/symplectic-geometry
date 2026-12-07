@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
@@ -371,13 +371,11 @@ private theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atla
   set Ue := Ua ∩ a ⁻¹' e.source
   have hUe : IsOpen Ue := ha.continuousOn.isOpen_inter_preimage hUa e.open_source
   have hCUe : C ⊆ Ue := fun x hx ↦ ⟨hCUa hx, (haC hx).1⟩
-  have hf₁ : ContDiffOn 𝕜 1 (e ∘ a) Ue := contMDiffOn_iff_contDiffOn.1 <|
-    (contMDiffOn_of_mem_maximalAtlas he).comp (ha.mono inter_subset_left) fun _ hx ↦ hx.2
+  have hf₁ : ContDiffOn 𝕜 1 (e ∘ a) Ue := ha.contDiffOn_extend_comp_of_mem_maximalAtlas he
   -- `f₂ = g ∘ e.symm` is `C¹` on the open set `Wj = e.target ∩ e.symm ⁻¹' W`
   set Wj := e.target ∩ e.symm ⁻¹' W
   have hWj : IsOpen Wj := e.continuousOn_symm.isOpen_inter_preimage e.open_target hWo
-  have hf₂ : ContDiffOn 𝕜 1 (g ∘ e.symm) Wj := contMDiffOn_iff_contDiffOn.1 <|
-    hg.comp ((contMDiffOn_symm_of_mem_maximalAtlas he).mono inter_subset_left) fun _ hy ↦ hy.2
+  have hf₂ : ContDiffOn 𝕜 1 (g ∘ e.symm) Wj := hg.contDiffOn_comp_symm_of_mem_maximalAtlas he
   have hf₁W : MapsTo (e ∘ a) C Wj := fun x hx ↦
     ⟨e.map_source (haC hx).1, by simpa [e.left_inv (haC hx).1] using (haC hx).2⟩
   obtain ⟨η, hη, H⟩ := hC.exists_pos_forall_mem_and_norm_comp_sub_lt
@@ -449,8 +447,7 @@ theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite 
   -- `W ∩ g ⁻¹' (e k).source`
   have hk (k : κ) := (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt (hda k) (hDa k)
     (hg.continuousOn.isOpen_inter_preimage hWo (e k).open_source) (haW k)
-    (contMDiffOn_iff_contDiffOn.1 <| (contMDiffOn_of_mem_maximalAtlas (he k)).comp
-      (hg.mono inter_subset_left) fun _ hy ↦ hy.2) hε
+    (hg.contDiffOn_extend_comp_of_mem_maximalAtlas (he k)) hε
   -- a common lower bound `η₀` for the `η k`
   choose η hη H using hk
   obtain ⟨η₀, hη₀, hη₀η⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hη

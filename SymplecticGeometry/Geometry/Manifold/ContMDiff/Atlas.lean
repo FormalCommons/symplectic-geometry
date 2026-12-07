@@ -28,8 +28,12 @@ expression in every chart, and so does a smooth map from a normed space into a m
   chart.
 * `ContMDiffOn.contDiffOn_comp_extChartAt_symm`: a map into a normed space that is `C^n` on `s`
   is `C^n` in every chart, on the points of the chart target that the inverse chart sends into `s`.
-* `ContMDiffOn.contDiffOn_extChartAt_comp`: a map from a normed space into a manifold, `C^n` on a
-  set, is `C^n` in every chart where its reading is defined.
+* `ContMDiffOn.contDiffOn_extend_comp_of_mem_maximalAtlas`: a map from a normed space into a
+  manifold, `C^n` on a set, is `C^n` read in every extended chart of the maximal atlas, where its
+  reading is defined. It is the counterpart of Tau Ceti's
+  `ContMDiffOn.contDiffOn_comp_symm_of_mem_maximalAtlas`, which reads a map out of the manifold
+  through the inverse of such a chart.
+* `ContMDiffOn.contDiffOn_extChartAt_comp`: the case of the preferred chart at a point.
 -/
 
 public section
@@ -66,12 +70,23 @@ theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' s) :=
   contMDiffOn_iff_contDiffOn.mp (hf.comp' (contMDiffOn_extChartAt_symm x))
 
+/-- A map `g` from a normed space into a manifold `N`, `C^n` on a set `s`, read in a chart `e` of
+the `C^n` maximal atlas of `N` extended by the model `I`: the map `e.extend I ∘ g` is `C^n` on the
+points of `s` that `g` sends into the source of `e`. -/
+theorem ContMDiffOn.contDiffOn_extend_comp_of_mem_maximalAtlas {N : Type*} [TopologicalSpace N]
+    [ChartedSpace H N] {m : WithTop ℕ∞} {g : F → N} {s : Set F}
+    (hg : ContMDiffOn 𝓘(𝕜, F) I m g s) {e : OpenPartialHomeomorph N H}
+    (he : e ∈ IsManifold.maximalAtlas I m N) :
+    ContDiffOn 𝕜 m (e.extend I ∘ g) (s ∩ g ⁻¹' e.source) :=
+  contMDiffOn_iff_contDiffOn.1 <|
+    (e.contMDiffOn_extend he).comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
+
 /-- A map from a normed space into `M` that is `C^n` on a set `s` is `C^n` in every chart: its
 reading `extChartAt I x ∘ g` is `C^n` on the points of `s` that `g` maps into the source of the
 chart at `x`. -/
 theorem ContMDiffOn.contDiffOn_extChartAt_comp {g : F → M}
     {s : Set F} (hg : ContMDiffOn 𝓘(𝕜, F) I n g s) (x : M) :
     ContDiffOn 𝕜 n (extChartAt I x ∘ g) (s ∩ g ⁻¹' (chartAt H x).source) :=
-  (contMDiffOn_extChartAt.comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2).contDiffOn
+  hg.contDiffOn_extend_comp_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas x)
 
 end
