@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Symplectic.WittExtension
@@ -29,6 +32,18 @@ neighbourhood `W` of `p`, that sends `p` to `0` and pulls `ω_φ` back to a form
 so the pulled-back model is a structure to which that theorem can deform a Weinstein structure
 near a nondegenerate critical point of index `k`.
 
+The theorem also says how `q` reads in a chart, in the form that
+`IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`
+takes as its hypotheses: `W` lies in the source of a chart `e` of `M`, and with the real linear
+isomorphism `L' = L ∘ T`, the function `φ ∘ q` is `x ↦ c + Q (L' (e x - e p))` on `W`. For
+`a = 1` and `b = 2`, a vector field on `M` that agrees near `p` with the pullback along `q` of
+the Liouville field of `φ` reads in `e`, near `e p`, as `z ↦ L'⁻¹ (H (L' (z - e p)))`, with `H`
+the handle field `SymplecticGeometry.modelHandleField`. Here the Liouville field of `φ` at `y` is
+`L⁻¹ (H (L y))` (`SymplecticGeometry.dCLiouvilleField_const_add_modelHandle_comp`), since the
+Liouville field of `Q` is `H` (`SymplecticGeometry.dCLiouvilleField_modelHandle_one_two`) and
+the Liouville field is natural under the biholomorphism `L`
+(`SymplecticGeometry.mfderiv_dCLiouvilleField_of_eq_comp`); the derivative of `q ∘ e⁻¹` is `T`.
+
 The map `q` is the chart at `p`, centred at `p`, followed by a linear symplectomorphism `T` from
 the form of `σ` at `p` to the form of `ω_φ` at `0`, which exists by Tau Ceti's linear Darboux
 theorem `TauCeti.SymplecticForm.exists_isSymplectomorphism`. The derivative of `q` at `p` is `T`,
@@ -42,7 +57,8 @@ The Morse data move along the local diffeomorphism `L ∘ q` by
 
 * `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
   above, with the pulled-back form equal to that of `σ` at `p`, and the Morse data of `φ ∘ q`
-  at `p`.
+  at `p`, together with the chart `e` and the isomorphism `L'` in which `φ ∘ q` and the
+  pulled-back Liouville field of `φ` read as the model.
 
 ## References
 
@@ -72,7 +88,13 @@ such that
 
 * the pullback of `ω_φ` along `q` is nondegenerate, and its symplectic form at `p` is that of
   `σ`;
-* `p` is a nondegenerate critical point of `φ ∘ q`, of value `c` and of Morse index `k`. -/
+* `p` is a nondegenerate critical point of `φ ∘ q`, of value `c` and of Morse index `k`;
+* `W` lies in the source of a chart `e` of the maximal atlas of `M`, and for some real linear
+  isomorphism `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` the function `φ ∘ q` equals `x ↦ c + Q (L' (e x - e p))`
+  on `W`;
+* if `a = 1` and `b = 2`, every vector field `Y` on `M` that agrees near `p`, on `W`, with the
+  pullback along `q` of the Liouville field of `φ` reads in `e`, near `e p`, as
+  `z ↦ L'⁻¹ (H (L' (z - e p)))`, with `H` the handle field `modelHandleField`. -/
 theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsNondegenerate) {p : M} {U : TopologicalSpace.Opens M}
     (hp : p ∈ U) (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {a b c : ℝ}
@@ -85,7 +107,15 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))),
         hnd.symplecticFormAt ⟨p, hpW⟩ = hσ.symplecticFormAt p ∧
         IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (φ ∘ q) ⟨p, hpW⟩ ∧
-        (φ ∘ q) ⟨p, hpW⟩ = c ∧ manifoldMorseIndex 𝓘(ℝ, E) (φ ∘ q) ⟨p, hpW⟩ = k := by
+        (φ ∘ q) ⟨p, hpW⟩ = c ∧ manifoldMorseIndex 𝓘(ℝ, E) (φ ∘ q) ⟨p, hpW⟩ = k ∧
+      ∃ e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M, p ∈ e.source ∧ (W : Set M) ⊆ e.source ∧
+      ∃ L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
+        (∀ x, (φ ∘ q) x = c + modelHandle k m a b (L' (e x - e p))) ∧
+        (a = 1 → b = 2 → ∀ Y : (x : M) → TangentSpace 𝓘(ℝ, E) x,
+          (∀ᶠ x in nhds p, ∀ hx : x ∈ W,
+            Y x = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q (dCLiouvilleField φ) ⟨x, hx⟩) →
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y =ᶠ[nhds (e p)]
+            fun z ↦ L'.symm (modelHandleField k m (L' (z - e p)))) := by
   have hb : 0 < b := ha.trans hab
   have hpsh (z : E) : IsManifoldStrictlyPlurisubharmonicAt E φ z := by
     rw [show ⇑φ = fun y ↦ c + modelHandle k m a b (L y) from funext hφ]
@@ -110,20 +140,26 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
   have hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q := fun x ↦
     (he x).comp (hg := A.isLocalDiffeomorph _)
   have hq0 : q ⟨p, hpW⟩ = 0 := by simp [q, hA]
+  -- The differential of `A` is `T` everywhere.
+  have hAd' (z : E) : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, E) A z (T' : E →L[ℝ] E) := by
+    rw [hA]
+    simpa [Function.comp_def] using
+      (T'.hasFDerivAt.comp z ((hasFDerivAt_id z).sub_const (e p))).hasMFDerivAt
+  -- The chain rule for `q = A ∘ e`: the differential of `q` at `x` is `T ∘ de_x`.
+  have hdqx (x : W) (v : TangentSpace 𝓘(ℝ, E) x) :
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x v =
+        (T' : E →L[ℝ] E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v) := by
+    rw [show q = A ∘ (fun x : W ↦ e x) from rfl,
+      mfderiv_comp x (hAd' (e x)).mdifferentiableAt ((he _).mdifferentiableAt (by simp)),
+      ContinuousLinearMap.comp_apply, show (fun x : W ↦ e x) = e ∘ Subtype.val from rfl,
+      TauCeti.Manifold.mfderiv_comp_subtype_val_apply, (hAd' (e x)).mfderiv]
+    -- The equation lives in the tangent space at `(A ∘ fun x ↦ e x) x`, which is the point
+    -- `q x` of the goal only once the composition is unfolded.
+    rfl
   -- The differential of `q` at `p` is `T`.
   have hdq (v : TangentSpace 𝓘(ℝ, E) (⟨p, hpW⟩ : W)) :
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q ⟨p, hpW⟩ v = T v := by
-    have hAd : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, E) A (e p) (T' : E →L[ℝ] E) := by
-      rw [hA]
-      simpa [Function.comp_def] using
-        (T'.hasFDerivAt.comp (e p) ((hasFDerivAt_id (e p)).sub_const (e p))).hasMFDerivAt
-    have hc := mfderiv_comp (⟨p, hpW⟩ : W) hAd.mdifferentiableAt
-      ((he _).mdifferentiableAt (by simp))
-    rw [show q = A ∘ (fun x : W ↦ e x) from rfl, hc, ContinuousLinearMap.comp_apply,
-      show (fun x : W ↦ e x) = e ∘ Subtype.val from rfl,
-      TauCeti.Manifold.mfderiv_comp_subtype_val_apply,
-      mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p),
-      hAd.mfderiv]
+    rw [hdqx, mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p)]
     exact congrArg T (tangentCoordChange_self (I := 𝓘(ℝ, E)) (x := p) (by simp))
   set ψ : W → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (q x)
   have hφq : ⇑φ ∘ q = fun x ↦ c + modelHandle k m a b (ψ x) := funext fun x ↦ by simp [ψ, hφ]
@@ -142,7 +178,52 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) 0 u u' := by
     rintro _ rfl u u'
     rfl
-  refine ⟨W, hpW, inf_le_left, q, hq, hq0, hnd, ?_, ?_, ?_, ?_⟩
+  -- `φ ∘ q` and the Liouville field of `φ`, read in the chart `e` through `L' = L ∘ T`.
+  set L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
+    T'.trans (L.restrictScalars' ℝ)
+  have hL' (z : E) : L' z = L (T' z) := by simp [L']
+  have hL'symm (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      L'.symm w = T'.symm ((L.restrictScalars' ℝ).symm w) := by simp [L']
+  have hf (x : W) : (φ ∘ q) x = c + modelHandle k m a b (L' (e x - e p)) := by
+    simp [q, hA, hφ, hL']
+  have hX (ha1 : a = 1) (hb2 : b = 2) (Y : (x : M) → TangentSpace 𝓘(ℝ, E) x)
+      (hY : ∀ᶠ x in nhds p, ∀ hx : x ∈ W,
+        Y x = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q (dCLiouvilleField φ) ⟨x, hx⟩) :
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y =ᶠ[nhds (e p)]
+        fun z ↦ L'.symm (modelHandleField k m (L' (z - e p))) := by
+    subst ha1 hb2
+    obtain ⟨t, htY, ht, hpt⟩ := eventually_nhds_iff.1 hY
+    -- On `U' = W ∩ t`, the field `Y` is the pullback along `e` of the field `Z` below.
+    set U' : TopologicalSpace.Opens M := W ⊓ ⟨t, ht⟩
+    have hU' : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : U' ↦ e x) :=
+      e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas p)
+        fun _ hx ↦ hx.1.2
+    set Z : (z : E) → TangentSpace 𝓘(ℝ, E) z :=
+      fun z ↦ L'.symm (modelHandleField k m (L' (z - e p)))
+    refine VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback (U := U')
+      (IsManifold.maximalAtlas_subset_of_le (m := 1) (n := ∞) (by simp)
+        (IsManifold.chart_mem_maximalAtlas p)) (fun _ hx ↦ hx.1.2) Z (fun x hx ↦ ?_)
+      (show p ∈ U' from ⟨hpW, hpt⟩)
+    have hxW : x ∈ W := hx.1
+    rw [htY x hx.2 hxW]
+    refine (VectorField.mpullback_apply_eq_iff ((hq ⟨x, hxW⟩).isInvertible_mfderiv (by simp))
+      _ _).2 ?_
+    -- `de` sends the pullback of `Z` to `Z`.
+    have h₁ := (hU' ⟨x, hx⟩).mfderiv_apply_mpullback (by simp) Z
+    have h₂ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x
+        (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun y : U' ↦ e y) Z ⟨x, hx⟩) = Z (e x) :=
+      (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U') (f := e) _).symm.trans h₁
+    refine (hdqx ⟨x, hxW⟩ _).trans ?_
+    rw [h₂, dCLiouvilleField_const_add_modelHandle_comp L hφ]
+    have hZ : (T' : E →L[ℝ] E) (Z (e x)) =
+        (L.restrictScalars' ℝ).symm (modelHandleField k m (L (T' (e x - e p)))) := by
+      simp only [Z, hL', hL'symm, ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearEquiv.apply_symm_apply]
+    have hqx : q ⟨x, hxW⟩ = T' (e x - e p) := by simp [q, hA]
+    exact hZ.trans (congrArg (fun y ↦ (L.restrictScalars' ℝ).symm (modelHandleField k m (L y)))
+      hqx.symm)
+  refine ⟨W, hpW, inf_le_left, q, hq, hq0, hnd, ?_, ?_, ?_, ?_, e,
+    IsManifold.chart_mem_maximalAtlas p, mem_chart_source E p, fun _ hx ↦ hx.2, L', hf, hX⟩
   · refine SymplecticForm.toBilinForm_injective (LinearMap.ext₂ fun v w ↦ ?_)
     rw [SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt, SmoothForm.bilinFormAt_apply,
       SmoothForm.eval₂_mpullback, hdq, hdq]
