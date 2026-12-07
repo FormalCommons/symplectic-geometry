@@ -865,7 +865,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
     exact hyx ▸ (hφD y (hD1 hy)).1
   · rw [(hGU x hx).2, VectorField.mpullback_subtypeVal_apply]
   · -- Both forms tame `J'` at the points of the disc, so every form of the segment between them
-    -- does (`SymplecticForm.Tames.lineMap`), and is nondegenerate.
+    -- does, and is nondegenerate.
     intro x hx s hs
     set σU := SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ
     set Jx := (J'.restrictOpen U).almostComplexStructureAt x
@@ -875,14 +875,14 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
         SmoothTwoForm.eval₂_mpullback_subtype_val]
       simpa only [restrictOpen_apply, Manifold.tangentSpaceOpenEquiv_apply,
         Manifold.tangentSpaceOpenEquiv_symm_apply] using h
-    have hnd := ((SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₁).lineMap
-      (hSU.compatible hσU.isNondegenerate (Set.mem_univ x)).tames hs).nondegenerate
-    rw [SymplecticForm.Tames.toBilinForm_lineMap, SymplecticForm.ofTames_toBilinForm,
-      SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt] at hnd
-    convert hnd using 1
+    have h₂ := (hSU.compatible hσU.isNondegenerate (Set.mem_univ x)).tames
+    refine LinearMap.BilinForm.nondegenerate_of_apply_pos (J := Jx) fun v hv ↦ ?_
+    convert LinearMap.BilinForm.sub_smul_add_smul_apply_pos (h₁ v hv) (h₂ v hv) hs using 1
+    rw [SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
     simp only [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_smul,
-      SmoothForm.bilinFormAt_sub]
-    module
+      SmoothForm.bilinFormAt_sub, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+      smul_eq_mul]
+    ring
 
 end SymplecticGeometry
 

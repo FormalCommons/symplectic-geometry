@@ -55,6 +55,10 @@ converses.
   statement is an isometry from the Euclidean inner product to `g_J(v, w) = ω(v, J w)`.
 * `TauCeti.SymplecticForm.Tames.lineMap`: the form `(1 - t) ω₀ + t ω₁`, for `t ∈ [0, 1]` and
   two forms that tame one `J`; it tames `J` too (`TauCeti.SymplecticForm.Tames.tames_lineMap`).
+  This rests on `LinearMap.BilinForm.sub_smul_add_smul_apply_pos`: positivity of `B v w` is
+  kept along the segment between two bilinear forms.
+* `LinearMap.BilinForm.nondegenerate_of_apply_pos`: a bilinear form, not necessarily
+  alternating, with `B v (J v) > 0` for all `v ≠ 0` is nondegenerate.
 
 It also relates images under `J` to orthogonals for the metric `g_J`:
 
@@ -76,6 +80,35 @@ dimension.
 -/
 
 public section
+
+namespace LinearMap.BilinForm
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+/-- A bilinear form `B` with `B v (J v) > 0` for every nonzero `v`, for an almost complex
+structure `J`, is nondegenerate. Neither symmetry nor alternation of `B` is needed: a vector `v`
+that pairs to zero on the left with everything has `B v (J v) = 0`, and one that pairs to zero on
+the right has `B (-J v) (J (-J v)) = B (-J v) v = 0`. -/
+theorem nondegenerate_of_apply_pos {B : LinearMap.BilinForm ℝ V}
+    {J : TauCeti.AlmostComplexStructure V}
+    (hJ : ∀ v, v ≠ 0 → 0 < B v (J v)) : B.Nondegenerate := by
+  refine ⟨fun v hv ↦ ?_, fun v hv ↦ ?_⟩
+  · by_contra h
+    exact (hJ v h).ne' (hv (J v))
+  · by_contra h
+    have h' : -J v ≠ 0 := fun h0 ↦ h (by simpa using congrArg J (neg_eq_zero.1 h0))
+    have hpos := hJ _ h'
+    rw [map_neg J.toLinearMap, J.apply_apply, neg_neg] at hpos
+    exact hpos.ne' (hv _)
+
+/-- Positivity of one pairing is kept along the segment between two bilinear forms: if
+`B₀ v w > 0` and `B₁ v w > 0`, then `((1 - t) B₀ + t B₁) v w > 0` for `t ∈ [0, 1]`. -/
+theorem sub_smul_add_smul_apply_pos {B₀ B₁ : LinearMap.BilinForm ℝ V} {v w : V} {t : ℝ}
+    (h₀ : 0 < B₀ v w) (h₁ : 0 < B₁ v w) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    0 < ((1 - t) • B₀ + t • B₁) v w := by
+  simpa using convex_Ioi (0 : ℝ) h₀ h₁ (sub_nonneg.2 ht.2) ht.1 (sub_add_cancel 1 t)
+
+end LinearMap.BilinForm
 
 namespace TauCeti.SymplecticForm
 
@@ -271,16 +304,6 @@ section LineMap
 
 variable {ω₀ ω₁ : SymplecticForm V} {J : AlmostComplexStructure V} {t : ℝ}
 
-private theorem Tames.lineMap_pos (h₀ : ω₀.Tames J) (h₁ : ω₁.Tames J)
-    (ht : t ∈ Set.Icc (0 : ℝ) 1) {v : V} (hv : v ≠ 0) :
-    0 < ((1 - t) • ω₀.toBilinForm + t • ω₁.toBilinForm) v (J v) := by
-  have a := h₀ v hv
-  have b := h₁ v hv
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-  rcases ht.2.lt_or_eq with ht' | rfl
-  · nlinarith [mul_pos (sub_pos.2 ht') a, mul_nonneg ht.1 b.le]
-  · simpa using b
-
 /-- The straight line `(1 - t) ω₀ + t ω₁`, for `t ∈ [0, 1]`, between two symplectic forms that
 tame the same complex structure `J`. It is a symplectic form, and it tames `J`
 (`TauCeti.SymplecticForm.Tames.tames_lineMap`). The name follows Mathlib's `AffineMap.lineMap`,
@@ -288,7 +311,8 @@ whose value at `t` is the same combination. -/
 def Tames.lineMap (h₀ : ω₀.Tames J) (h₁ : ω₁.Tames J) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     SymplecticForm V :=
   ofTames ((1 - t) • ω₀.toBilinForm + t • ω₁.toBilinForm)
-    ((ω₀.isAlt.smul (1 - t)).add (ω₁.isAlt.smul t)) fun _ hv ↦ lineMap_pos h₀ h₁ ht hv
+    ((ω₀.isAlt.smul (1 - t)).add (ω₁.isAlt.smul t)) fun v hv ↦
+      LinearMap.BilinForm.sub_smul_add_smul_apply_pos (h₀ v hv) (h₁ v hv) ht
 
 /-- The underlying bilinear form of `Tames.lineMap` is `(1 - t) ω₀ + t ω₁`. -/
 @[simp]

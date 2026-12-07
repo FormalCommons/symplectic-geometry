@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Topology.Maps.Proper.Metric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.Maps.Proper
@@ -224,12 +225,9 @@ theorem isInvertible_flat_mextDerivₗ_covectorComplexStructure [FiniteDimension
     {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) :
     (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x).IsInvertible := by
-  refine SmoothTwoForm.isInvertible_flat_iff.2 ?_
-  -- `ω_f` tames `J` at `x`, so Tau Ceti's `SymplecticForm.ofTames` makes it nondegenerate there.
-  rw [← SymplecticForm.ofTames_toBilinForm (SmoothForm.isAlt_bilinFormAt _ x)
-    (J := (ofComplexManifold E M).almostComplexStructureAt x) fun _ hv ↦ ?_]
-  · exact SymplecticForm.nondegenerate _
-  · exact hf.pos_bilinFormAt hv
+  -- `ω_f` tames `J` at `x`, so it is nondegenerate there.
+  exact SmoothTwoForm.isInvertible_flat_iff.2 <| LinearMap.BilinForm.nondegenerate_of_apply_pos
+    (J := (ofComplexManifold E M).almostComplexStructureAt x) fun _ hv ↦ hf.pos_bilinFormAt hv
 
 /-- **The form of a strictly plurisubharmonic potential is Kähler.** If a smooth real function
 `f` on a complex manifold is strictly plurisubharmonic at every point, then its form
