@@ -7,10 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
-import SymplecticGeometry.Analysis.Complex.Pseudoconvex
-import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Linearization
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.WittExtension
@@ -27,8 +24,8 @@ function `b t - a s` of `ℂᵏ × ℂᵐ`, is strictly plurisubharmonic, so its
 Morse index `k`.
 
 This file reads this point model near a point `p` of `M` through a map `q`, defined on an open
-neighbourhood `W` of `p`, that sends `p` to `0` and pulls `ω_φ` back to a form whose symplectic
-orientation at `p` is that of `σ`. That orientation condition is the hypothesis of
+neighbourhood `W` of `p`, that sends `p` to `0` and pulls `ω_φ` back to a form that agrees with
+`σ` at `p`. The two then have the same symplectic orientation at `p`, which is the hypothesis of
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`,
 so the pulled-back model is a structure to which that theorem can deform a Weinstein structure
 near a nondegenerate critical point of index `k`.
@@ -45,13 +42,9 @@ The Morse data move along the local diffeomorphism `L ∘ q` as in the proof of
 
 ## Main results
 
-* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp`:
-  `c + Q ∘ L` is strictly plurisubharmonic at every point of `E`.
-* `SymplecticGeometry.IsWeinsteinStructure.manifoldMorseIndex_le_finrank_complex`: the Morse index
-  of a nondegenerate critical point of the function of a Weinstein structure is at most the
-  complex dimension of `E`, so that `m` with `k + m = finrank ℂ E` exists.
-* `SymplecticGeometry.exists_isLocalDiffeomorph_orientation_eq_modelHandle`: the map `q` above,
-  with the orientation of the pulled-back form at `p` and the Morse data of `φ ∘ q` at `p`.
+* `SymplecticGeometry.exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle`: the map `q`
+  above, with the pulled-back form equal to that of `σ` at `p`, and the Morse data of `φ ∘ q`
+  at `p`.
 
 ## References
 
@@ -71,32 +64,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {k m : ℕ}
 
-omit [FiniteDimensional ℂ E] in
-/-- For `0 < b`, `a < b`, a constant `c` and a complex linear isomorphism `L : E ≃ ℂᵏ × ℂᵐ`, the
-function `y ↦ c + Q (L y)`, with `Q` the model handle function `b t - a s`, is strictly
-plurisubharmonic at every point of `E`. -/
-theorem isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp (c : ℝ)
-    (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {a b : ℝ} (hb : 0 < b)
-    (hab : a < b) (z : E) :
-    IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ c + modelHandle k m a b (L y)) z := by
-  rw [isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt,
-    isStrictlyPlurisubharmonicAt_const_add_iff]
-  exact (isStrictlyPlurisubharmonicAt_modelHandle hb hab (L z)).comp
-    (contDiff_modelHandle a b).contDiffAt L.contDiff.contDiffAt
-    (by rw [L.fderiv]; exact L.injective)
-
-/-- **The index bound in complex dimension.** At a nondegenerate critical point of the function of
-a Weinstein structure on a manifold modelled on a complex space `E`, the Morse index is at most
-the complex dimension of `E`. -/
-theorem IsWeinsteinStructure.manifoldMorseIndex_le_finrank_complex
-    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
-    (hW : IsWeinsteinStructure σ X f) {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
-    manifoldMorseIndex 𝓘(ℝ, E) f p ≤ finrank ℂ E := by
-  have h := hW.two_mul_manifoldMorseIndex_le hp
-  rw [finrank_real_of_complex] at h
-  omega
-
 /-- **The point model of a handle, read through a chart with the orientation of `σ`.** Let `M`
 be modelled on a finite-dimensional complex space `E`, with a fiberwise nondegenerate form `σ`,
 `p ∈ U` with `U` open, `L : E ≃L[ℂ] ℂᵏ × ℂᵐ` a complex linear isomorphism, `0 < a < b`, and `φ`
@@ -105,10 +72,10 @@ Write `ω_φ = d(-dφ ∘ J)` for the form of `φ`, the form of `isSteinStructur
 are an open `W` with `p ∈ W ≤ U` and a smooth local diffeomorphism `q : W → E` with `q p = 0`
 such that
 
-* the pullback of `ω_φ` along `q` is nondegenerate, and its symplectic orientation at `p` is that
-  of `σ`;
+* the pullback of `ω_φ` along `q` is nondegenerate, and its symplectic form at `p` is that of
+  `σ`;
 * `p` is a nondegenerate critical point of `φ ∘ q`, of value `c` and of Morse index `k`. -/
-theorem exists_isLocalDiffeomorph_orientation_eq_modelHandle
+theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsNondegenerate) {p : M} {U : TopologicalSpace.Opens M}
     (hp : p ∈ U) (L : E ≃L[ℂ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) {a b c : ℝ}
     (ha : 0 < a) (hab : a < b) {φ : C^∞⟮𝓘(ℝ, E), E; ℝ⟯}
@@ -118,8 +85,7 @@ theorem exists_isLocalDiffeomorph_orientation_eq_modelHandle
       ∃ hnd : SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback q hq.contMDiff
           (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E E).covectorComplexStructure
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))),
-        (hnd.symplecticFormAt ⟨p, hpW⟩).orientation (k := finrank ℝ E) rfl =
-          (hσ.symplecticFormAt p).orientation rfl ∧
+        hnd.symplecticFormAt ⟨p, hpW⟩ = hσ.symplecticFormAt p ∧
         IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (φ ∘ q) ⟨p, hpW⟩ ∧
         (φ ∘ q) ⟨p, hpW⟩ = c ∧ manifoldMorseIndex 𝓘(ℝ, E) (φ ∘ q) ⟨p, hpW⟩ = k := by
   have hb : 0 < b := ha.trans hab
@@ -161,9 +127,6 @@ theorem exists_isLocalDiffeomorph_orientation_eq_modelHandle
       mfderiv_chartAt_eq_tangentCoordChange (mem_chart_source E p),
       hAd.mfderiv]
     exact congrArg T (tangentCoordChange_self (I := 𝓘(ℝ, E)) (x := p) (by simp))
-  set L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
-    { L.toLinearEquiv.restrictScalars ℝ with
-      continuous_toFun := L.continuous, continuous_invFun := L.symm.continuous }
   set ψ : W → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) := fun x ↦ L (q x)
   set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
     fun z ↦ c + modelHandle k m a b z
@@ -171,7 +134,8 @@ theorem exists_isLocalDiffeomorph_orientation_eq_modelHandle
   have hψp : ψ ⟨p, hpW⟩ = 0 := by simp [ψ, hq0]
   have hψ : IsLocalDiffeomorphAt 𝓘(ℝ, E)
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ∞ ψ ⟨p, hpW⟩ :=
-    (hq _).comp (hg := L'.toDiffeomorph.isLocalDiffeomorph _)
+    (hq _).comp (hg := ContinuousLinearEquiv.coe_restrictScalars' ℝ L ▸
+      (L.restrictScalars' ℝ).toDiffeomorph.isLocalDiffeomorph _)
   have hg : IsManifoldNondegenerateCriticalPoint
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g (ψ ⟨p, hpW⟩) := by
     rw [hψp, isManifoldNondegenerateCriticalPoint_modelSpace_iff,
@@ -189,8 +153,7 @@ theorem exists_isLocalDiffeomorph_orientation_eq_modelHandle
     rintro _ rfl u u'
     rfl
   refine ⟨W, hpW, inf_le_left, q, hq, hq0, hnd, ?_, ?_, ?_, ?_⟩
-  · refine congrArg (fun s : SymplecticForm E ↦ s.orientation (k := finrank ℝ E) rfl)
-      (SymplecticForm.toBilinForm_injective (LinearMap.ext₂ fun v w ↦ ?_))
+  · refine SymplecticForm.toBilinForm_injective (LinearMap.ext₂ fun v w ↦ ?_)
     rw [SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt, SmoothForm.bilinFormAt_apply,
       SmoothForm.eval₂_mpullback, hdq, hdq]
     exact (key _ hq0 _ _).trans ((hnd₀.symplecticFormAt_apply 0 _ _).symm.trans
