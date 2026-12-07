@@ -18463,24 +18463,30 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   Corollary 18, on the compact domain by rows 27a–27d, through Moser's
   argument and *Moser isotopy*; the rescaling of Lemma 19 is then by a
   constant, and the boundary as a level is 27e1–27e5). Section C stops
-  at the compact domain, and the library takes the corrected Stein conclusion of
-  the `ERRATA.md` entry *Giroux's Section C stops at the compact domain*:
-  a complex manifold `N`, a diffeomorphism onto the complement, and a
-  smooth strictly plurisubharmonic `ψ < 0` on `N`, with the form of `ψ`
-  the pullback of `ω`, `ψ ⁻¹' Iic (-ε)` compact for every `ε > 0`, and
-  finitely many critical points, none near `Z`; and the Stein function
-  `-log (-ψ)` (`IsSteinFunction`), with the critical points of `ψ`.
+  at the compact domain, and the library reads "exhausting" in Theorem 1
+  as the `ERRATA.md` entry *Giroux's Theorem 1 is exhausting by compact
+  negative sublevels* does: a complex manifold `N`, a diffeomorphism onto
+  the complement, and a smooth strictly plurisubharmonic `ψ < 0` on `N`,
+  the function of Theorem 1, with the form of `ψ` the pullback of `ω`,
+  `ψ ⁻¹' Iic (-ε)` compact for every `ε > 0` (exhausting in that
+  entry's sense), and finitely many critical points, none near `Z`; and
+  the Stein function `-log (-ψ)` (`IsSteinFunction`), exhausting in the
+  usual sense, with the critical points of `ψ`.
   With the function `ψ` of 27e5, `N` is the open sublevel `{ψ < 0}`
   and `ψ` is that function there.
 - `Basic.lean` (issue 28): the milestone,
   `exists_steinFunction_and_weinsteinDomain_compl`: for every large `k`,
   a degree-`k` hypersurface `Z` of part 64 with both conclusions: the
-  corrected Stein conclusion of `Stein.lean`, with `ψ` and the Stein
-  function `-log (-ψ)`, which has finitely many critical points; and a
+  Stein conclusion of `Stein.lean`, with `ψ` the function of Theorem 1,
+  exhausting by its compact sublevels `ψ ⁻¹' Iic (-ε)`, and the Stein
+  function `-log (-ψ)`, exhausting in the usual sense, which has finitely
+  many critical points; and a
   Weinstein domain `F` (`IsWeinsteinDomain`), a
   symplectomorphism of its interior onto the complement of `Z`, which
   extends continuously to `F` and maps `∂F` onto `Z` as the projection
-  of the normal circle bundle (Tau Ceti's tubular neighbourhoods). Docstring
+  of the normal circle bundle (Tau Ceti's tubular neighbourhoods). The
+  docstring says in one sentence that `ψ` is exhausting in the sense that
+  its sublevels `ψ ⁻¹' Iic (-ε)`, for `ε > 0`, are compact. Docstring
   line: "Milestone: *Stein and Weinstein complements of Donaldson
   hypersurfaces*."
 - `Skeleton.lean` (issue 29): Remark 3 (Giroux's hypersurfaces are
@@ -20004,7 +20010,7 @@ field of a Stein structure need not be `J`-convex (in `ℂ²` with
 regular level of a strictly plurisubharmonic function is. Giroux gets
 it from Theorem 17, whose path keeps one function gradient-like, so
 that its boundary level stays one of the end function. Row 27 needs
-it: the corrected Stein conclusion (`Stein.lean` above) asks for a
+it: the Stein conclusion (`Stein.lean` above) asks for a
 function that is negative exactly on the interior of the domain, and
 27d alone does not give one.
 
@@ -20263,7 +20269,8 @@ with the interior of `W`, and `ψ` there.
 *The open complement (27f, 27g, 27).* Row 27 restricts 27e5 to the
 interior of the domain, carries it to the complement of `Z` by row 26,
 and composes with `s ↦ -log (-s)`, as the proof in the `ERRATA.md`
-entry *Giroux's Section C stops at the compact domain* does.
+entry *Giroux's Theorem 1 is exhausting by compact negative sublevels*
+does.
 
 - 27f, `Geometry/Manifold/Complex/Plurisubharmonic.lean`, next to
   `IsSteinFunction.comp`, which needs `h` smooth on all of `ℝ` and so
@@ -20356,8 +20363,11 @@ entry *Giroux's Section C stops at the compact domain* does.
   conjuncts are 27f. The conjunct with `ε` is how "no critical point
   near `Z`" is stated: the complement of the compact
   `e '' (ψ ⁻¹' Iic (-ε))` in `M` is an open set around `Z` that holds
-  none. `ψ` is not proper, so it is stated as a smooth function and
-  not as an `IsSteinFunction`. 200 lines.
+  none. The function `ψ` is proper as a map to `(-∞, 0)`. On a
+  noncompact complement it fails to be proper as a map to `ℝ`, since a
+  compact interval contains its whole image. The statement therefore gives
+  `ψ` as a smooth potential and `-log (-ψ)` as the `IsSteinFunction`.
+  200 lines.
 
 27g builds on 27e5; row 27 builds on 26, 27f and 27g.
 
