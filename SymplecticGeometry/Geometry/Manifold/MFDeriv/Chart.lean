@@ -371,7 +371,7 @@ private theorem IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atla
   set Ue := Ua ∩ a ⁻¹' e.source
   have hUe : IsOpen Ue := ha.continuousOn.isOpen_inter_preimage hUa e.open_source
   have hCUe : C ⊆ Ue := fun x hx ↦ ⟨hCUa hx, (haC hx).1⟩
-  have hf₁ : ContDiffOn 𝕜 1 (e ∘ a) Ue := ha.contDiffOn_chart_comp_of_mem_maximalAtlas he
+  have hf₁ : ContDiffOn 𝕜 1 (e ∘ a) Ue := ha.contDiffOn_extend_comp_of_mem_maximalAtlas he
   -- `f₂ = g ∘ e.symm` is `C¹` on the open set `Wj = e.target ∩ e.symm ⁻¹' W`
   set Wj := e.target ∩ e.symm ⁻¹' W
   have hWj : IsOpen Wj := e.continuousOn_symm.isOpen_inter_preimage e.open_target hWo
@@ -458,7 +458,7 @@ theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite 
     have hWk : IsOpen (W ∩ g ⁻¹' (e k).source) :=
       hg.continuousOn.isOpen_inter_preimage hWo (e k).open_source
     have hh : ContDiffOn 𝕜 1 (e k ∘ g) (W ∩ g ⁻¹' (e k).source) :=
-      hg.contDiffOn_chart_comp_of_mem_maximalAtlas (he k)
+      hg.contDiffOn_extend_comp_of_mem_maximalAtlas (he k)
     obtain ⟨η, hη, H⟩ :=
       (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt (hda k) (hDa k) hWk (haW k) hh hε
     filter_upwards [Ioo_mem_nhdsGT hη] with η' hη' T hT hTa hDTa x hx

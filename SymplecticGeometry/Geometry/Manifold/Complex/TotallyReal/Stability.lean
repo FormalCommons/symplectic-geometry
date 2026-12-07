@@ -228,7 +228,7 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
     have hW : IsOpen (U ∩ φ ⁻¹' (e k).source) :=
       hφ.continuousOn.isOpen_inter_preimage hU (e k).open_source
     have hd : ContDiffOn ℝ 1 (e k ∘ φ) (U ∩ φ ⁻¹' (e k).source) :=
-      hφ.contDiffOn_chart_comp_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (he k))
+      hφ.contDiffOn_extend_comp_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (he k))
     have hcont : ContinuousOn (fun x ↦ fderiv ℝ (e k ∘ φ) x) (C k) :=
       (hd.continuousOn_fderiv_of_isOpen hW le_rfl).mono fun x hx ↦ ⟨hCU k hx, hφe k hx⟩
     have hL (x : F) (hx : x ∈ C k) :
