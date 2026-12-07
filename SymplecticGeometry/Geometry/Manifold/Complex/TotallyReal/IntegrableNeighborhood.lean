@@ -129,7 +129,15 @@ of `ρ - re` is only bounded by `(1 + L) * δ`), and of radii that keep the disc
 open set `O` along `K`. The shift `h = shiftRealPoints ρ μ` is the identity off the compact set
 of points whose real part lies in the closed support of `ρ - re`, inside that of the cut-off,
 and whose imaginary part lies in the closed support of `μ`; so the set off which the final
-structure is `J₁` lies in `O`.
+structure is `J₁` lies in `O`. Last, at a real point `re x` the final structure is the conjugate
+`A⁻¹ ∘ J (ρ x) ∘ A` of `J` by the derivative `A` of `h` there
+(`SymplecticGeometry.fderiv_apply_pullback_subtype_apply`, with the derivative of `h_S` from
+`SymplecticGeometry.mfderiv_subtype_apply_eq_fderiv`), since `J₁'` is `J` at `ρ x`. Here `ρ x`
+is within `δ` of `re x`, and `A` within `M * (1 + L) * δ + M' * δ` of the identity
+(`SymplecticGeometry.norm_fderiv_shiftRealPoints_sub_id_le`), `M` and `M'` bounding `μ` and its
+derivative. So one more term of the `min`, small against the uniform margin of
+`IsCompact.exists_pos_forall_symm_comp_comp_mem` for `J` along the real points of `X`, makes the
+final structure as close to `J` there as a given neighbourhood `𝒯` of its graph asks.
 
 ## Main results
 
@@ -184,7 +192,9 @@ structure is `J₁` lies in `O`.
   `SymplecticGeometry`: the previous steps together. There is `ε > 0`, fixed before the data
   `φ` and `Φ₁`, such that each `φ` within `ε` of the inclusion and each holomorphic `Φ₁` equal
   to it at the real points of `A` give a structure integrable near the real points of `X`,
-  for which they are maximal totally real, and equal to `J₁` off a compact set inside `O`.
+  for which they are maximal totally real, equal to `J₁` off a compact set inside `O`, and
+  whose value at each real point `re x` of `X` lies, paired with `re x`, in a given
+  neighbourhood `𝒯` of `(re x, J (re x))`.
 
 ## References
 
