@@ -808,19 +808,20 @@ theorem exists_isSmoothEmbedding_eqOn_levelDisc [FiniteDimensional ℝ F]
   have hκ0 : κ 0 = 0 := hκA (mem_Iic.2 hA.le)
   have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
   -- The level parametrization, reparametrized radially, embeds `F`.
-  obtain ⟨ι, hι, hιr, hιR, g, hg, hg0, hιg⟩ := exists_isSmoothEmbedding_eqOn_ball_of_injOn
+  obtain ⟨σ, -, -, hσr, hι, g, hg, hg0, hσg⟩ := exists_isSmoothEmbedding_eqOn_ball_of_injOn
     isOpen_univ
     (hW.contMDiff_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκc hκs hA hκA).contMDiffOn
     (by positivity) (lt_add_of_le_of_pos (le_abs_self r) one_pos) (subset_univ _)
     (hW.levelDisc_injective hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hjinj).injOn
     fun x _ ↦ hW.injective_mfderiv_levelDisc hj hjd hjX hjf hjp ha hc hρ hρr hcp hκc hκs hκd hA
       hκA x
-  refine ⟨ι, hι, hιr, hιR ▸ image_subset_range _ _, fun x hx ↦ ?_⟩
-  -- On the ray of `x`, `ι` is the level parametrization at `(g (s * ‖x‖) / ‖x‖) • x`.
+  refine ⟨_, hι, fun x hx ↦ by rw [comp_apply, hσr hx, id], range_comp_subset_range _ _,
+    fun x hx ↦ ?_⟩
+  -- On the ray of `x`, the embedding is the level parametrization at `(g (s * ‖x‖) / ‖x‖) • x`.
   have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
   have hray (s : ℝ) (hs : 0 ≤ s) :
-      ι (s • x) = hW.levelDisc j ρ c κ ((g (s * ‖x‖) / ‖x‖) • x) := by
-    rw [hιg, smul_smul, norm_smul, Real.norm_of_nonneg hs]
+      (hW.levelDisc j ρ c κ ∘ σ) (s • x) = hW.levelDisc j ρ c κ ((g (s * ‖x‖) / ‖x‖) • x) := by
+    rw [comp_apply, hσg, smul_smul, norm_smul, Real.norm_of_nonneg hs]
     rcases hs.eq_or_lt with rfl | hs
     · simp [hg0]
     · congr 2
