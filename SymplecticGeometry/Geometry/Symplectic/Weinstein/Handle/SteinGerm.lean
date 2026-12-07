@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Extension
 import SymplecticGeometry.Data.Set.Function
@@ -874,20 +875,14 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_nhds_disc
         SmoothTwoForm.eval₂_mpullback_subtype_val]
       simpa only [restrictOpen_apply, Manifold.tangentSpaceOpenEquiv_apply,
         Manifold.tangentSpaceOpenEquiv_symm_apply] using h
-    have h₂ : ∀ v, v ≠ 0 → 0 < ω'.bilinFormAt x v (Jx v) := fun v hv0 ↦ by
-      have h := ((SymplecticForm.compatible_iff _ _).1
-        (hSU.compatible hσU.isNondegenerate (Set.mem_univ x))).2 v hv0
-      rwa [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-        ← SmoothForm.bilinFormAt_apply] at h
     have hnd := ((SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₁).lineMap
-      (SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt _ x) h₂) hs).nondegenerate
+      (hSU.compatible hσU.isNondegenerate (Set.mem_univ x)).tames hs).nondegenerate
     rw [SymplecticForm.Tames.toBilinForm_lineMap, SymplecticForm.ofTames_toBilinForm,
-      SymplecticForm.ofTames_toBilinForm] at hnd
+      SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt] at hnd
     convert hnd using 1
-    ext v w
-    simp only [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_add, SmoothForm.eval₂_smul,
-      SmoothBundleForm.eval₂_sub, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-    ring
+    simp only [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_smul,
+      SmoothForm.bilinFormAt_sub]
+    module
 
 end SymplecticGeometry
 
