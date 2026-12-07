@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.PartialDiffeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import TauCeti.Geometry.Manifold.Instances.OpenBall.Diffeomorph
@@ -65,24 +66,22 @@ theorem exists_isSmoothEmbedding_range_eq_ball_of_isCompact
     (hK.image_of_continuousOn (univUnitBall.continuousOn_symm.mono
       (by rwa [univUnitBall_target]))).image e.symm.continuous
   obtain ⟨R, hR, hLR⟩ := hL.isBounded.subset_ball_lt 0 0
-  let s : V ≃L[ℝ] V := ContinuousLinearEquiv.smulLeft (Units.mk0 R hR.ne')
-  have hs (x : V) : s x = R • x := by simp [s, Units.smul_def]
   have hg (y : F) : ((TauCeti.unitBallDiffeomorph F).symm y : F) = univUnitBall y :=
     TauCeti.coe_unitBallDiffeomorph_symm_apply y
-  refine ⟨((Subtype.val ∘ (TauCeti.unitBallDiffeomorph F).symm) ∘ e) ∘ s, ?_, ?_,
-    by simp [hs, hg], ?_⟩
-  · exact TauCeti.isSmoothEmbedding_comp_continuousLinearEquiv s
-      (TauCeti.isSmoothEmbedding_comp_continuousLinearEquiv e
-        (TauCeti.isSmoothEmbedding_comp_diffeomorph _ (IsSmoothEmbedding.of_opens _)))
-  · rw [EquivLike.range_comp, EquivLike.range_comp, EquivLike.range_comp, Subtype.range_coe,
-      TauCeti.coe_unitBallOpens]
+  refine ⟨((Subtype.val ∘ (TauCeti.unitBallDiffeomorph F).symm) ∘ e) ∘ (R • ·), ?_, ?_,
+    by simp [hg], ?_⟩
+  · exact (TauCeti.isSmoothEmbedding_comp_continuousLinearEquiv e
+      (TauCeti.isSmoothEmbedding_comp_diffeomorph _ (IsSmoothEmbedding.of_opens _))).comp_smul
+        hR.ne'
+  · rw [(MulAction.surjective₀ hR.ne').range_comp, EquivLike.range_comp, EquivLike.range_comp,
+      Subtype.range_coe, TauCeti.coe_unitBallOpens]
   · intro k hk
     have hy : e.symm (univUnitBall.symm k) ∈ ball 0 R := hLR ⟨_, mem_image_of_mem _ hk, rfl⟩
     refine ⟨R⁻¹ • e.symm (univUnitBall.symm k), ?_, ?_⟩
     · rw [mem_ball_zero_iff] at hy ⊢
       rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hR.le), inv_mul_lt_one₀ hR]
       exact hy
-    · simp only [Function.comp_apply, hs, hg, smul_inv_smul₀ hR.ne', e.apply_symm_apply]
+    · simp only [Function.comp_apply, hg, smul_inv_smul₀ hR.ne', e.apply_symm_apply]
       exact univUnitBall.right_inv (by rw [univUnitBall_target]; exact hKb hk)
 
 end Ball
