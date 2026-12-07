@@ -100,9 +100,6 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
   homotopy and the end of the next are joined by their concatenation.
-* `SymplecticGeometry.eq_of_apply_eq_zero_of_forall_notMem_eq`: if `Y` agrees with `X` off a set
-  `K ⊆ W`, has no zero in `W` but `p`, and `X` has no zero in `U` but `p`, then `Y` has none in `U`
-  but `p`; it serves the fields of Weinstein homotopies fixed off a compact set.
 
 ## Implementation notes
 
@@ -719,17 +716,6 @@ theorem IsWeinsteinHomotopy.areWeinsteinHomotopic_trans
     (h.trans h' hω hX hf hc hc' hcc').areWeinsteinHomotopic
 
 end AreWeinsteinHomotopic
-
-/-- **Zeros of a field changed only on a set.** Let `Y` agree with `X` off a set `K ⊆ W`. If `p`
-is the only zero of `Y` in `W` and the only zero of `X` in `U`, then it is the only zero of `Y` in
-`U`. For the fields of a Weinstein homotopy fixed off `K`, apply it at each time. -/
-theorem eq_of_apply_eq_zero_of_forall_notMem_eq {α : Type*} {V : α → Type*} [∀ x, Zero (V x)]
-    {X Y : (x : α) → V x} {K W U : Set α} {p : α} (hKW : K ⊆ W) (hYX : ∀ x ∉ K, Y x = X x)
-    (hY : ∀ x ∈ W, Y x = 0 → x = p) (hX : ∀ x ∈ U, X x = 0 → x = p) :
-    ∀ x ∈ U, Y x = 0 → x = p := fun x hx hx0 ↦ by
-  by_cases hxK : x ∈ K
-  · exact hY x (hKW hxK) hx0
-  · exact hX x hx (hYX x hxK ▸ hx0)
 
 section Glue
 

@@ -9,15 +9,18 @@ public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Interval.Set.Defs
 
 /-!
-# Sequences of maps that agree with their successors
+# Zeros of functions that agree off a set, and sequences of maps that agree with their successors
 
-Supplements to `Mathlib/Data/Set/Function.lean`, mostly about a sequence of maps `f : ℕ → α → β`
-in which each `f (j + 1)` agrees with `f j` on a set `S j`.
+Supplements to `Mathlib/Data/Set/Function.lean`: about two dependent functions that agree off a
+set, and about a sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `f j` on
+a set `S j`.
 
 ## Main results
 
 * `Set.val_comp_codRestrict`: the inclusion of `s` after the corestriction of a map to `s` is the
   map.
+* `Set.eq_of_apply_eq_zero_of_forall_notMem_eq`: if `Y` agrees with `X` off `W`, `p` is the only
+  zero of `Y` in `W` and the only zero of `X` in `U`, then it is the only zero of `Y` in `U`.
 
 * `Set.eqOn_of_eqOn_succ`: if the sets `S j` increase, every later map agrees with `f j` on `S j`.
 * `Set.mapsTo_Icc_compl_of_eqOn_succ`: if `f (j + 1)` agrees with `f j` on `(-∞, T j]` and maps
@@ -33,6 +36,16 @@ namespace Set
 theorem val_comp_codRestrict {α β : Type*} (f : α → β) (s : Set β) (h : ∀ x, f x ∈ s) :
     Subtype.val ∘ codRestrict f s h = f :=
   rfl
+
+/-- If `Y` agrees with `X` off `W`, and `p` is the only zero of `Y` in `W` and the only zero of
+`X` in `U`, then `p` is the only zero of `Y` in `U`. -/
+theorem eq_of_apply_eq_zero_of_forall_notMem_eq {α : Type*} {V : α → Type*} [∀ x, Zero (V x)]
+    {X Y : (x : α) → V x} {W U : Set α} {p : α} (hYX : ∀ x ∉ W, Y x = X x)
+    (hY : ∀ x ∈ W, Y x = 0 → x = p) (hX : ∀ x ∈ U, X x = 0 → x = p) :
+    ∀ x ∈ U, Y x = 0 → x = p := fun x hx hx0 ↦ by
+  by_cases hxW : x ∈ W
+  · exact hY x hxW hx0
+  · exact hX x hx (hYX x hxW ▸ hx0)
 
 variable {α β : Type*} {f : ℕ → α → β}
 

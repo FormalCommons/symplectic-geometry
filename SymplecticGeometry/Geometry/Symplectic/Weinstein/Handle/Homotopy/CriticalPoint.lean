@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # Weinstein structures near a critical point
@@ -1210,7 +1211,8 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
     hW.exists_isWeinsteinHomotopy_field_function_eq_nhds hpf hpV (fun x hx ↦ h0 x hx.1) hX's
       hX'ω hY'X' hf' hpf' hff' hk' hY'f hε
   refine ⟨K, hK, hKV.trans fun x hx ↦ hx.1, Xt, ft, hH, hX0, hf0, hKeq,
-    fun t ↦ eq_of_apply_eq_zero_of_forall_notMem_eq hKV (fun x hx ↦ (hKeq t x hx).1) (hzero t) h0,
+    fun t ↦ Set.eq_of_apply_eq_zero_of_forall_notMem_eq
+      (fun x hx ↦ (hKeq t x (hx <| hKV ·)).1) (hzero t) h0,
     ?_, hX1.mono fun x hx ↦ hx.2, him, hreg⟩
   refine ((VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe)
       (hX1.mono fun x hx ↦ hx.1)).trans hY'e).trans (Eventually.of_forall fun z ↦ ?_)
@@ -1286,7 +1288,8 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoi
   have hp1 : ft 1 p = f p := hend.self_of_nhds.2.trans (hf₁p.trans hff')
   -- `p` is the only zero in `U` of each `Xt s`: in `K₁` by `hzero`, and off it by `h0`.
   have hzeroU (s : unitInterval) : ∀ x ∈ U, Xt s x = 0 → x = p :=
-    eq_of_apply_eq_zero_of_forall_notMem_eq hK₁U₂ (fun x hx ↦ (hK₁eq s x hx).1) (hzero s) h0
+    Set.eq_of_apply_eq_zero_of_forall_notMem_eq (fun x hx ↦ (hK₁eq s x (hx <| hK₁U₂ ·)).1)
+      (hzero s) h0
   -- Then along `ψ`, from `(ω, Xt 1, ft 1)` to `(ω', X', f')` near `p`.
   have hψt : Tendsto (fun y : U ↦ ψ y) (𝓝 ⟨p, hp⟩) (𝓝 p) := by
     have h := (hψ.continuousOn.continuousAt (hO.mem_nhds hpO)).tendsto
