@@ -287,13 +287,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq
   set ι' : F → N := lift hJ ι hιO'
   have hι'e (x : F) : val hJ (ι' x) = ι x := val_lift hJ ι hιO' x
   have hι' : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι' := isSmoothEmbedding_lift hJ hι hιO'
-  have hι'd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x :=
-    hι'.contMDiff.mdifferentiableAt (by simp)
   have hdι (x u : F) : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (ι' x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x u) := by
-    refine (congrArg (fun g : F → M ↦ (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) g x u : E))
-      (val_comp_lift hJ ι hιO')).symm.trans ?_
-    exact mfderiv_comp_apply x (he.mdifferentiableAt (by simp)) (hι'd x) u
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (ι' x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x u) :=
+    (mfderiv_val_mfderiv_lift hJ hιO' u).symm
   have hinj (p : N) := (bijective_mfderiv_val hJ p).1
   -- The Stein germ on `N`, for `f ∘ e`, `φ₀ ∘ e`, the preimages of `O₀` and `L`, and `ι'`.
   have hL' : IsCompact (val hJ ⁻¹' L) :=
@@ -316,7 +312,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq
     exact hφ₀J x hx u
   obtain ⟨φN, VN, hVNo, hDVN, hVNpsh, hφNL, hφND⟩ :=
     hι'.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
-      (fun x hx ↦ (isTotallyReal_range_mfderiv_val_comp_iff hJ (hι'd x)).1
+      (fun x hx ↦ (isTotallyReal_range_mfderiv_val_comp_iff hJ).1
         (by rw [hι'e, val_comp_lift]; exact hιJ x hx))
       (compVal hJ hf).contMDiff hY (fun x hx hYx ↦ by
         rw [coe_compVal, Function.comp_assoc, val_comp_lift]

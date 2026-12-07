@@ -56,13 +56,18 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
   local diffeomorphism, and an open embedding (`IntegrableModel.isOpenEmbedding_val`), injective
   (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`).
+  `IntegrableModel.mfderivValEquiv`: the derivative of `e` at a point, as a linear equivalence,
+  which carries the complex structure of `N` to `J`
+  (`IntegrableModel.toEndomorphism_comp_mfderivValEquiv`).
   `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff` and
   `IntegrableModel.isTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`, the
   tangent image of `e ∘ f` is (maximal) totally real for `J` exactly when that of `f` is for the
   complex structure of `N`.
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.lift` and
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.extend`: the lift to `N` of a map into
-  `M` with values in `O` (`val_comp_lift`), a smooth embedding if the map is one
+  `M` with values in `O` (`val_comp_lift`), as smooth or differentiable as the map
+  (`contMDiff_lift_iff`, `mdifferentiableAt_lift_iff`), with the chain rule
+  `mfderiv_val_mfderiv_lift`, and a smooth embedding if the map is one
   (`isSmoothEmbedding_lift`); and the extension to `M` of a function on `N`, through `e` on `O`
   and by a given function off `O`, which is smooth on `O` if the function on `N` is smooth
   (`contMDiffOn_extend`), with `compVal` the function on `N` again (`compVal_extend`).
@@ -419,72 +424,169 @@ theorem isPseudoholomorphic_val {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M
   rw [val_def]
   exact (isPseudoholomorphic_subtype_val J O).comp (isPseudoholomorphic_homeomorph hJ)
 
+/-- The lift to `N` of a map into `M` with values in `O` is the restriction of its codomain to
+`O`, followed by the inverse of the diffeomorphism `N ≃ O`. -/
+theorem lift_eq_diffeomorph_symm_comp (hK : K.IsIntegrable) {X : Type*} (g : X → M)
+    (hg : ∀ x, g x ∈ O) : lift hK g hg = (diffeomorph hK).symm ∘ fun x ↦ (⟨g x, hg x⟩ : O) := by
+  simp only [lift_def, coe_diffeomorph_symm, Function.comp_def, homeomorph_symm_apply]
+
+section Lift
+
+variable {F H' X : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H']
+  {I : ModelWithCorners ℝ F H'} [TopologicalSpace X] [ChartedSpace H' X]
+
+/-- For `n ≤ ∞`, the lift to `N` of a map `g` into `M` with values in `O` is `C^n` at a point if
+and only if `g` is. -/
+theorem contMDiffAt_lift_iff (hK : K.IsIntegrable) {n : WithTop ℕ∞} (hn : n ≤ ∞) {g : X → M}
+    (hg : ∀ x, g x ∈ O) {x : X} :
+    ContMDiffAt I 𝓘(ℝ, E) n (lift hK g hg) x ↔ ContMDiffAt I 𝓘(ℝ, E) n g x := by
+  rw [lift_eq_diffeomorph_symm_comp, (diffeomorph hK).symm.contMDiffAt_diffeomorph_comp_iff hn,
+    ← TauCeti.ContMDiffAt.subtypeVal_comp_iff]
+  rfl
+
+/-- For `n ≤ ∞`, the lift to `N` of a map `g` into `M` with values in `O` is `C^n` if and only
+if `g` is. -/
+theorem contMDiff_lift_iff (hK : K.IsIntegrable) {n : WithTop ℕ∞} (hn : n ≤ ∞) {g : X → M}
+    (hg : ∀ x, g x ∈ O) :
+    ContMDiff I 𝓘(ℝ, E) n (lift hK g hg) ↔ ContMDiff I 𝓘(ℝ, E) n g :=
+  forall_congr' fun _ ↦ contMDiffAt_lift_iff hK hn hg
+
+/-- The lift to `N` of a map `g` into `M` with values in `O` is differentiable at a point if and
+only if `g` is. -/
+theorem mdifferentiableAt_lift_iff (hK : K.IsIntegrable) {g : X → M} (hg : ∀ x, g x ∈ O)
+    {x : X} : MDifferentiableAt I 𝓘(ℝ, E) (lift hK g hg) x ↔ MDifferentiableAt I 𝓘(ℝ, E) g x := by
+  rw [lift_eq_diffeomorph_symm_comp,
+    (diffeomorph hK).symm.mdifferentiableAt_diffeomorph_comp_iff (by simp),
+    ← TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff]
+  rfl
+
+/-- The chain rule for `e : N → M`: the derivative of `e ∘ f` is the derivative of `e` composed
+with that of `f`, at every point. -/
+theorem mfderiv_val_comp (hK : K.IsIntegrable) (f : X → K.IntegrableModel hK) (x : X) :
+    mfderiv I 𝓘(ℝ, E) (val hK ∘ f) x =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (f x)).comp (mfderiv I 𝓘(ℝ, E) f x) := by
+  ext v
+  have h1 : mfderiv I 𝓘(ℝ, E) (val hK ∘ f) x v =
+      mfderiv I 𝓘(ℝ, E) (diffeomorph hK ∘ f) x v := by
+    rw [val_def, ← coe_diffeomorph, Function.comp_assoc,
+      Manifold.mfderiv_subtype_val_comp_apply]
+  have h2 (w) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (f x) w =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (diffeomorph hK) (f x) w := by
+    rw [val_def, ← coe_diffeomorph, Manifold.mfderiv_subtype_val_comp_apply]
+  rw [ContinuousLinearMap.comp_apply, h1, h2,
+    (diffeomorph hK).mfderiv_diffeomorph_comp (by simp), ContinuousLinearMap.comp_apply]
+
+/-- The chain rule for the lift to `N` of a map `g` into `M` with values in `O`: the derivative of
+`e : N → M` maps that of the lift to that of `g`. -/
+theorem mfderiv_val_mfderiv_lift (hK : K.IsIntegrable) {g : X → M} (hg : ∀ x, g x ∈ O) {x : X}
+    (u : TangentSpace I x) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (lift hK g hg x)
+        (mfderiv I 𝓘(ℝ, E) (lift hK g hg) x u) = mfderiv I 𝓘(ℝ, E) g x u := by
+  rw [← ContinuousLinearMap.comp_apply, ← mfderiv_val_comp, val_comp_lift]
+  -- the two sides are vectors of the tangent spaces at `val hK (lift hK g hg x)` and at `g x`,
+  -- both `E`, but the two points are only propositionally equal
+  rfl
+
+end Lift
+
+/-- The real derivative of `e : N → M` at a point `p` of `N`, as a continuous linear
+equivalence of tangent spaces. -/
+def mfderivValEquiv (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    TangentSpace 𝓘(ℝ, E) p ≃L[ℝ] TangentSpace 𝓘(ℝ, E) (val hK p) :=
+  (isLocalDiffeomorph_val hK).mfderivToContinuousLinearEquiv (by simp) p
+
+theorem mfderivValEquiv_def (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    mfderivValEquiv hK p = (isLocalDiffeomorph_val hK).mfderivToContinuousLinearEquiv (by simp) p :=
+  (rfl)
+
+@[simp]
+theorem coe_mfderivValEquiv (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    (mfderivValEquiv hK p : TangentSpace 𝓘(ℝ, E) p →L[ℝ] TangentSpace 𝓘(ℝ, E) (val hK p)) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) p := by
+  rw [mfderivValEquiv_def, IsLocalDiffeomorph.mfderivToContinuousLinearEquiv_coe]
+
+@[simp]
+theorem mfderivValEquiv_apply (hK : K.IsIntegrable) (p : K.IntegrableModel hK)
+    (v : TangentSpace 𝓘(ℝ, E) p) :
+    mfderivValEquiv hK p v = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) p v := by
+  rw [← ContinuousLinearEquiv.coe_coe, coe_mfderivValEquiv]
+
+theorem toLinearMap_mfderivValEquiv (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    (mfderivValEquiv hK p).toLinearEquiv.toLinearMap =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) p).toLinearMap :=
+  LinearMap.ext fun v ↦ by
+    rw [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv,
+      mfderivValEquiv_apply, ContinuousLinearMap.coe_coe]
+
+/-- The derivative of `e : N → M` at `p` carries the complex structure of `N` to `J`. -/
+theorem toEndomorphism_comp_mfderivValEquiv {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) (p : (J.restrictOpen O).IntegrableModel hJ) :
+    (J.toEndomorphism (val hJ p)).toLinearMap ∘ₗ (mfderivValEquiv hJ p).toLinearEquiv.toLinearMap =
+      (mfderivValEquiv hJ p).toLinearEquiv.toLinearMap ∘ₗ
+        ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).toEndomorphism
+          p).toLinearMap := by
+  rw [toLinearMap_mfderivValEquiv]
+  ext w
+  exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) p).mfderiv_apply_commute
+    w).symm
+
 /-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
-`J|O`, differentiable at `x`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is maximal
+`J|O`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is the image
+under the derivative of `e` at `f x` of the tangent image of `f` at `x`. -/
+theorem range_mfderiv_val_comp {F H' M' : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'}
+    [TopologicalSpace M'] [ChartedSpace H' M'] (hK : K.IsIntegrable)
+    {f : M' → K.IntegrableModel hK} {x : M'} :
+    LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hK ∘ f) x).toLinearMap =
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap).map
+        (mfderivValEquiv hK (f x)).toLinearEquiv.toLinearMap := by
+  rw [mfderiv_val_comp, ContinuousLinearMap.toLinearMap_comp, LinearMap.range_comp,
+    toLinearMap_mfderivValEquiv]
+
+/-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
+`J|O`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is maximal
 totally real for `J` if and only if the tangent image of `f` at `x` is maximal totally real for
 the complex structure of `N`. -/
 theorem isMaximalTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'}
     [TopologicalSpace M'] [ChartedSpace H' M'] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
     (hJ : (J.restrictOpen O).IsIntegrable) {f : M' → (J.restrictOpen O).IntegrableModel hJ}
-    {x : M'} (hf : MDifferentiableAt I' 𝓘(ℝ, E) f x) :
+    {x : M'} :
     IsMaximalTotallyReal (J.toEndomorphism (val hJ (f x))).toLinearMap
         (LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hJ ∘ f) x).toLinearMap) ↔
       IsMaximalTotallyReal
         ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).almostComplexStructureAt
           (f x)).toLinearMap
         (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap) := by
-  let D := LinearEquiv.ofBijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap
-    (bijective_mfderiv_val hJ (f x))
-  have hD : (J.toEndomorphism (val hJ (f x))).toLinearMap ∘ₗ D.toLinearMap =
-      D.toLinearMap ∘ₗ
-        ((ofComplexManifold E _).almostComplexStructureAt (f x)).toLinearMap := by
-    rw [almostComplexStructureAt_toLinearMap]
-    ext w
-    exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) (f x)).mfderiv_apply_commute
-      w).symm
-  have hDe : D.toLinearMap = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap :=
-    LinearMap.ext fun _ ↦ LinearEquiv.ofBijective_apply _ _
-  rw [← D.isMaximalTotallyReal_map_iff hD, ← LinearMap.range_comp, hDe,
-    mfderiv_comp x ((contMDiff_val hJ).mdifferentiableAt (by simp)) hf,
-    ContinuousLinearMap.toLinearMap_comp]
+  rw [almostComplexStructureAt_toLinearMap, range_mfderiv_val_comp hJ]
+  exact (mfderivValEquiv hJ (f x)).toLinearEquiv.isMaximalTotallyReal_map_iff
+    (toEndomorphism_comp_mfderivValEquiv hJ (f x))
 
 /-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
-`J|O`, differentiable at `x`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is totally
+`J|O`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is totally
 real for `J` if and only if the tangent image of `f` at `x` is totally real for the complex
 structure of `N`. -/
 theorem isTotallyReal_range_mfderiv_val_comp_iff {F H' M' : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'}
     [TopologicalSpace M'] [ChartedSpace H' M'] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
     (hJ : (J.restrictOpen O).IsIntegrable) {f : M' → (J.restrictOpen O).IntegrableModel hJ}
-    {x : M'} (hf : MDifferentiableAt I' 𝓘(ℝ, E) f x) :
+    {x : M'} :
     IsTotallyReal (J.toEndomorphism (val hJ (f x))).toLinearMap
         (LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hJ ∘ f) x).toLinearMap) ↔
       IsTotallyReal
         ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).toEndomorphism
           (f x)).toLinearMap
         (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap) := by
-  let D := LinearEquiv.ofBijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap
-    (bijective_mfderiv_val hJ (f x))
-  have hD : (J.toEndomorphism (val hJ (f x))).toLinearMap ∘ₗ D.toLinearMap =
-      D.toLinearMap ∘ₗ ((ofComplexManifold E _).toEndomorphism (f x)).toLinearMap := by
-    ext w
-    exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) (f x)).mfderiv_apply_commute
-      w).symm
-  have hDe : D.toLinearMap = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (f x)).toLinearMap :=
-    LinearMap.ext fun _ ↦ LinearEquiv.ofBijective_apply _ _
-  rw [← D.isTotallyReal_map_iff hD, ← LinearMap.range_comp, hDe,
-    mfderiv_comp x ((contMDiff_val hJ).mdifferentiableAt (by simp)) hf,
-    ContinuousLinearMap.toLinearMap_comp]
+  rw [range_mfderiv_val_comp hJ]
+  exact (mfderivValEquiv hJ (f x)).toLinearEquiv.isTotallyReal_map_iff
+    (toEndomorphism_comp_mfderivValEquiv hJ (f x))
 
 /-- The lift to `N` of a smooth embedding into `M` with values in `O` is a smooth embedding. -/
 theorem isSmoothEmbedding_lift (hK : K.IsIntegrable) {F H' X : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [TopologicalSpace H'] {I : ModelWithCorners ℝ F H'} [TopologicalSpace X]
     [ChartedSpace H' X] {g : X → M} (hg : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) ∞ g)
     (hgO : ∀ x, g x ∈ O) : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) ∞ (lift hK g hgO) := by
-  have h : lift hK g hgO = (diffeomorph hK).symm ∘ fun x ↦ (⟨g x, hgO x⟩ : O) := by
-    simp only [lift_def, coe_diffeomorph_symm, Function.comp_def, homeomorph_symm_apply]
-  rw [h]
+  rw [lift_eq_diffeomorph_symm_comp]
   exact TauCeti.isSmoothEmbedding_diffeomorph_comp
     (TauCeti.isSmoothEmbedding_subtypeVal_comp_iff.1 hg) (diffeomorph hK).symm
 
