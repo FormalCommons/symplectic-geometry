@@ -10,9 +10,9 @@ public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
 import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Opens
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import TauCeti.Geometry.Manifold.MFDeriv.Opens
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 
 /-!
 # Integral curves of a field tangent to an immersion
@@ -38,10 +38,12 @@ Backwards in time, the same pulled-back field gives
 `SymplecticGeometry.mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv`: an integral
 curve of `V` on `[a, 0]` that starts on `ι '' U`, such that every point of `U` which `ι` sends
 onto the curve lies in a compact set `K ⊆ U`, stays in `ι '' K`. Its proof follows the
-maximal integral curve of the pulled-back field on the open submanifold `U`, identifies its
+maximal integral curve of the pulled-back field on the open submanifold `U`, read in `M` by
+`isMIntegralCurveOn_subtypeVal_comp_maximalIntegralCurve_mpullback`, identifies its
 image with the given curve by uniqueness (Tau Ceti's
 `IsMIntegralCurveOn.eqOn_of_isPreconnected`), and keeps it alive up to time `a` by the escape
-criterion `mem_maximalIntegralCurveInterval_of_isCompact_of_mapsTo_Ioc`.
+criterion on `U`,
+`mem_maximalIntegralCurveInterval_mpullback_subtypeVal_of_isCompact_of_mapsTo_Ioc`.
 
 ## Main results
 
@@ -131,18 +133,17 @@ theorem mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv [T2Space N] 
   -- The pulled-back field, restricted to the open submanifold `U`.
   obtain ⟨W, hW, hWV⟩ := hU.exists_vectorField_mfderiv_eq hι (by norm_num) hιd hV htan
   obtain ⟨B, rfl⟩ : ∃ B : Opens M, (B : Set M) = U := ⟨⟨U, hU⟩, rfl⟩
-  have hWB : CMDiff 1 (fun y : B ↦ (⟨y, W y⟩ : TangentBundle I B)) := fun y ↦ by
-    simpa using TauCeti.Manifold.contMDiffAt_restrictOpen_vectorField (hW y y.property)
+  have hW' : ContMDiffOn I I.tangent 1 (T% W) B := fun y hy ↦ (hW y hy).contMDiffWithinAt
   -- Its maximal integral curve through `x`, carried to `N`, is an integral curve of `V`.
-  set δ := maximalIntegralCurve (I := I) (fun y : B ↦ W y) ⟨x, hx⟩
-  set D := maximalIntegralCurveInterval (I := I) (fun y : B ↦ W y) ⟨x, hx⟩
-  have hδ := isMIntegralCurveOn_maximalIntegralCurve (x := (⟨x, hx⟩ : B)) hWB
+  set δ := maximalIntegralCurve (VectorField.mpullback I I (Subtype.val : B → M) W) ⟨x, hx⟩
+  set D := maximalIntegralCurveInterval (VectorField.mpullback I I (Subtype.val : B → M) W)
+    ⟨x, hx⟩
   have hιm (y : B) : MDifferentiableAt I J ι y := (hι y y.property).mdifferentiableAt two_ne_zero
   have hιδ : IsMIntegralCurveOn (ι ∘ Subtype.val ∘ δ) V D :=
-    (hδ.map_of_mfderiv_eq (fun _ _ ↦ (contMDiff_subtypeVal (n := 1)).mdifferentiableAt
-      one_ne_zero) (fun _ _ ↦ TauCeti.Manifold.mfderiv_subtype_val_apply _ _)).map_of_mfderiv_eq
+    (isMIntegralCurveOn_subtypeVal_comp_maximalIntegralCurve_mpullback hW' _).map_of_mfderiv_eq
       (fun τ _ ↦ hιm (δ τ)) (fun τ _ ↦ hWV _ (δ τ).property)
-  have h0 : (0 : ℝ) ∈ D := zero_mem_maximalIntegralCurveInterval hWB.contMDiffAt
+  have h0 : (0 : ℝ) ∈ D := zero_mem_maximalIntegralCurveInterval
+    (VectorField.contMDiff_mpullback_subtypeVal hW').contMDiffAt
   -- By uniqueness, it agrees with `γ` where both are defined.
   have heq : EqOn (ι ∘ Subtype.val ∘ δ) γ (D ∩ Icc a 0) :=
     (hιδ.mono inter_subset_left).eqOn_of_isPreconnected (hγ.mono inter_subset_right)
@@ -153,10 +154,9 @@ theorem mapsTo_image_of_isMIntegralCurveOn_Icc_of_mem_range_mfderiv [T2Space N] 
   have hmem (τ : ℝ) (hτ : τ ∈ D ∩ Icc a 0) : ((δ τ : B) : M) ∈ K :=
     hγK _ (δ τ).property τ hτ.2 (heq hτ)
   -- So `δ` stays in the compact set `K` on `[a, 0]`, and is defined at `a`.
-  have hKB : IsCompact (Subtype.val ⁻¹' K : Set B) :=
-    Topology.IsInducing.subtypeVal.isCompact_preimage' hK (by simpa using hKU)
-  have haD : a ∈ D := mem_maximalIntegralCurveInterval_of_isCompact_of_mapsTo_Ioc hWB hKB ha
-    fun τ hτ ↦ hmem τ ⟨hτ.1, hτ.2.1.le, hτ.2.2⟩
+  have haD : a ∈ D :=
+    mem_maximalIntegralCurveInterval_mpullback_subtypeVal_of_isCompact_of_mapsTo_Ioc hW' hK hKU
+      ha fun τ hτ ↦ hmem τ ⟨hτ.1, hτ.2.1.le, hτ.2.2⟩
   intro τ hτ
   have hτD : τ ∈ D := ordConnected_maximalIntegralCurveInterval.out haD h0 hτ
   exact ⟨δ τ, hmem τ ⟨hτD, hτ⟩, heq ⟨hτD, hτ⟩⟩
