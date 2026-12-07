@@ -16,6 +16,7 @@ import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import SymplecticGeometry.Geometry.Manifold.Morse.SuperlevelDisc
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Trivializations of bundles across bands of a function
@@ -450,11 +451,7 @@ theorem exists_trivialization_sublevel_diff_of_critical [CompactSpace B] [IsMani
   choose ψ hψs _ _ hψ hψ_symm hfψ ρ hρ hρt hcell using fun q : Q ↦
     (φ q.val).exists_saddleChart_subset_descendingCell hdim q.prop (hs q.val)
       ⟨A.mem_baseSet_trivAt q.val, (hP q.val).2.1⟩
-  obtain ⟨ρ₀, hρ₀, hρ₀ρ⟩ : ∃ ρ₀ > 0, ∀ q, ρ₀ ≤ ρ q := by
-    rcases isEmpty_or_nonempty Q with h | h
-    · exact ⟨1, one_pos, fun q ↦ isEmptyElim q⟩
-    obtain ⟨q₀, hq₀⟩ := Finite.exists_min ρ
-    exact ⟨ρ q₀, hρ q₀, hq₀⟩
+  obtain ⟨ρ₀, hρ₀, hρ₀ρ⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hρ
   -- The depth `δ` of the band below the level.
   set δ := min δ₀ (ρ₀ ^ 2 / 2)
   have hδ : 0 < δ := lt_min hδ₀ (by positivity)
@@ -851,12 +848,12 @@ theorem exists_rotationClutching {EB B : Type} [NormedAddCommGroup EB]
   have hcirc (i : ι) (ζ : Circle) : (φ i).boundaryCircle ζ ∈ e₀.baseSet :=
     he₀b (discComplement_def φ ▸ boundaryCircle_mem_discComplement φ hdisj i ζ)
   -- So does a collar `1 - δ < ‖z‖ < 1` of each disc, for one `δ` for all discs.
-  choose δ hδ0 hδ hδe using fun i ↦ (φ i).exists_image_annulus_subset e₀.open_baseSet (hcirc i)
+  choose δ hδ0 _ hδe using fun i ↦ (φ i).exists_image_annulus_subset e₀.open_baseSet (hcirc i)
   obtain ⟨δ₀, hδ₀, hδ₀2, hδ₀le⟩ : ∃ δ₀ : ℝ, 0 < δ₀ ∧ δ₀ ≤ 1 / 2 ∧ ∀ i, δ₀ ≤ δ i := by
-    rcases isEmpty_or_nonempty ι with hι | hι
-    · exact ⟨1 / 2, one_half_pos, le_rfl, fun i ↦ isEmptyElim i⟩
-    · obtain ⟨i₀, hi₀⟩ := Finite.exists_min δ
-      exact ⟨δ i₀, hδ0 i₀, hδ i₀, hi₀⟩
+    obtain ⟨δ₁, hδ₁, hδ₁δ⟩ :=
+      Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hδ0
+    exact ⟨min δ₁ (1 / 2), lt_min hδ₁ one_half_pos, min_le_right _ _,
+      fun i ↦ (min_le_left _ _).trans (hδ₁δ i)⟩
   have hcollar (i : ι) :
       φ i '' {z | 1 - δ₀ < ‖(z : ℂ)‖ ∧ ‖(z : ℂ)‖ < 1} ⊆ e₀.baseSet := by
     rintro _ ⟨z, hz, rfl⟩

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Descending flows across a band with a set removed
@@ -229,11 +230,10 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
   have : Finite ↥(criticalPoints 𝓘(ℝ, E) f ∩ K) := hfinK.to_subtype
   choose ρ hρ0 hρ using fun p ↦ (φ p).exists_pos_forall_norm_le_negativeExtend_mem_target
   obtain ⟨δ₀, hδ₀, hδ₀ε, hδ₀ρ⟩ : ∃ δ₀, 0 < δ₀ ∧ δ₀ ≤ ε ∧ ∀ p, δ₀ ≤ ρ p ^ 2 / 2 := by
-    rcases isEmpty_or_nonempty ↥(criticalPoints 𝓘(ℝ, E) f ∩ K) with h | h
-    · exact ⟨ε, hε, le_rfl, fun p ↦ isEmptyElim p⟩
-    obtain ⟨p₀, hp₀⟩ := Finite.exists_min fun p ↦ ρ p ^ 2 / 2
-    exact ⟨min ε (ρ p₀ ^ 2 / 2), lt_min hε (by have := hρ0 p₀; positivity), min_le_left _ _,
-      fun p ↦ (min_le_right _ _).trans (hp₀ p)⟩
+    obtain ⟨δ₁, hδ₁, hδ₁ρ⟩ :=
+      Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot])
+        fun p ↦ (by have := hρ0 p; positivity : 0 < ρ p ^ 2 / 2)
+    exact ⟨min ε δ₁, lt_min hε hδ₁, min_le_left _ _, fun p ↦ (min_le_right _ _).trans (hδ₁ρ p)⟩
   refine ⟨φ, hdisj, Φ, contMDiff_globalFlow_uncurry hXc (n := ⊤) le_top hXs, hanti, hinv,
     δ₀, ⟨hδ₀, hδ₀ε⟩, fun δ hδ hδδ₀ ↦ ?_⟩
   have hsqrt : √(2 * δ) ^ 2 = 2 * δ := Real.sq_sqrt (by linarith)

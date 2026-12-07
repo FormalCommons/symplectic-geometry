@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.Order.Filter.Cofinite.Basic
 
 /-!
 # Differentials read in a chart
@@ -418,19 +419,13 @@ theorem SymplecticGeometry.exists_pos_forall_mem_and_norm_comp_sub_lt_of_c1Close
       (∀ k, ∀ x ∈ C k, DifferentiableAt 𝕜 (e k ∘ ψ) x) → C1CloseInCharts 𝕜 e C η a ψ →
       ∀ k, ∀ x ∈ C k, ψ x ∈ W ∧ ‖g (ψ x) - g (a x)‖ < ε ∧
         ‖fderiv 𝕜 (g ∘ ψ) x - fderiv 𝕜 (g ∘ a) x‖ < ε := by
-  -- in each chart, every small enough `η` works
-  have hk (k : κ) : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ ψ : F → N, (∀ x ∈ C k, ContinuousAt ψ x) →
-      (∀ x ∈ C k, DifferentiableAt 𝕜 (e k ∘ ψ) x) →
-      (∀ x ∈ C k, ψ x ∈ (e k).source ∧ ‖e k (ψ x) - e k (a x)‖ < η ∧
-        ‖fderiv 𝕜 (e k ∘ ψ) x - fderiv 𝕜 (e k ∘ a) x‖ < η) → ∀ x ∈ C k,
-      ψ x ∈ W ∧ ‖g (ψ x) - g (a x)‖ < ε ∧ ‖fderiv 𝕜 (g ∘ ψ) x - fderiv 𝕜 (g ∘ a) x‖ < ε := by
-    obtain ⟨η, hη, H⟩ := (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas (he k)
-      hWo hg hUa (hCUa k) ha (haC k) hε
-    filter_upwards [Ioo_mem_nhdsGT hη] with η' hη' ψ hψc hψd hψ
-    exact H ψ hψc hψd fun x hx ↦
-      ⟨(hψ x hx).1, (hψ x hx).2.1.trans hη'.2, (hψ x hx).2.2.trans hη'.2⟩
-  obtain ⟨η, hη, hηpos⟩ := ((eventually_all.2 hk).and self_mem_nhdsWithin).exists
-  exact ⟨η, hηpos, fun ψ hψc hψd hψ k ↦ hη k ψ (hψc k) (hψd k) (c1CloseInCharts_def.1 hψ k)⟩
+  -- an `η k` for each chart, and a common lower bound `η₀` for them
+  choose η hη H using fun k ↦ (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt_of_mem_atlas
+    (he k) hWo hg hUa (hCUa k) ha (haC k) hε
+  obtain ⟨η₀, hη₀, hη₀η⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hη
+  refine ⟨η₀, hη₀, fun ψ hψc hψd hψ k ↦ H k ψ (hψc k) (hψd k) fun x hx ↦ ?_⟩
+  obtain ⟨hs, h0, h1⟩ := c1CloseInCharts_def.1 hψ k x hx
+  exact ⟨hs, h0.trans_le (hη₀η k), h1.trans_le (hη₀η k)⟩
 
 /-- **Closeness in a normed space gives closeness in charts after a `C¹` map.** Let
 `g : G → N` be a map from a normed space into a charted space, `C¹` on an open `W`, `e k`
@@ -450,26 +445,19 @@ theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite 
       (∀ k, ∀ x ∈ C k, ‖T x - a x‖ < η) →
       (∀ k, ∀ x ∈ C k, ‖fderiv 𝕜 T x - fderiv 𝕜 a x‖ < η) →
       C1CloseInCharts 𝕜 e C ε (g ∘ a) (g ∘ T) := by
-  -- in each chart, every small enough `η` works
-  have hk (k : κ) : ∀ᶠ η in 𝓝[>] (0 : ℝ), ∀ T : F → G, (∀ x ∈ C k, DifferentiableAt 𝕜 T x) →
-      (∀ x ∈ C k, ‖T x - a x‖ < η) → (∀ x ∈ C k, ‖fderiv 𝕜 T x - fderiv 𝕜 a x‖ < η) →
-      ∀ x ∈ C k, (g ∘ T) x ∈ (e k).source ∧ ‖e k ((g ∘ T) x) - e k ((g ∘ a) x)‖ < ε ∧
-        ‖fderiv 𝕜 (e k ∘ g ∘ T) x - fderiv 𝕜 (e k ∘ g ∘ a) x‖ < ε := by
-    -- `e k ∘ g` is `C¹` on the open set `W ∩ g ⁻¹' (e k).source`
-    have hWk : IsOpen (W ∩ g ⁻¹' (e k).source) :=
-      hg.continuousOn.isOpen_inter_preimage hWo (e k).open_source
-    have hh : ContDiffOn 𝕜 1 (e k ∘ g) (W ∩ g ⁻¹' (e k).source) :=
-      contMDiffOn_iff_contDiffOn.1 <| (contMDiffOn_of_mem_maximalAtlas (he k)).comp
-        (hg.mono inter_subset_left) fun _ hy ↦ hy.2
-    obtain ⟨η, hη, H⟩ :=
-      (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt (hda k) (hDa k) hWk (haW k) hh hε
-    filter_upwards [Ioo_mem_nhdsGT hη] with η' hη' T hT hTa hDTa x hx
-    obtain ⟨hTW, h0, h1⟩ := H T hT (fun x hx ↦ (hTa x hx).trans hη'.2)
-      (fun x hx ↦ (hDTa x hx).trans hη'.2) x hx
-    exact ⟨hTW.2, h0, h1⟩
-  obtain ⟨η, hη, hηpos⟩ := ((eventually_all.2 hk).and self_mem_nhdsWithin).exists
-  exact ⟨η, hηpos, fun T hT hTa hDTa ↦ c1CloseInCharts_def.2 fun k ↦
-    hη k T (hT k) (hTa k) (hDTa k)⟩
+  -- in each chart, an `η k` that works, from `e k ∘ g` being `C¹` on the open set
+  -- `W ∩ g ⁻¹' (e k).source`
+  have hk (k : κ) := (hC k).exists_pos_forall_mem_and_norm_comp_sub_lt (hda k) (hDa k)
+    (hg.continuousOn.isOpen_inter_preimage hWo (e k).open_source) (haW k)
+    (contMDiffOn_iff_contDiffOn.1 <| (contMDiffOn_of_mem_maximalAtlas (he k)).comp
+      (hg.mono inter_subset_left) fun _ hy ↦ hy.2) hε
+  -- a common lower bound `η₀` for the `η k`
+  choose η hη H using hk
+  obtain ⟨η₀, hη₀, hη₀η⟩ := Filter.Tendsto.exists_gt_forall_le (by simp [Filter.cofinite_eq_bot]) hη
+  refine ⟨η₀, hη₀, fun T hT hTa hDTa ↦ c1CloseInCharts_def.2 fun k x hx ↦ ?_⟩
+  obtain ⟨hTW, h0, h1⟩ := H k T (hT k) (fun x hx ↦ (hTa k x hx).trans_le (hη₀η k))
+    (fun x hx ↦ (hDTa k x hx).trans_le (hη₀η k)) x hx
+  exact ⟨hTW.2, h0, h1⟩
 
 end CompNear
 
