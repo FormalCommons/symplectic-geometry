@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
+import Mathlib.Analysis.Calculus.FDeriv.Congr
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -36,6 +37,8 @@ chart sources nor the derivatives of the chart maps need be uniform.
 * `SymplecticGeometry.C1CloseInCharts.refl`: `φ` is close to itself within every `ε > 0`, when it
   maps each `C k` into the source of `e k`.
 * `SymplecticGeometry.C1CloseInCharts.trans`: the triangle inequality.
+* `SymplecticGeometry.C1CloseInCharts.congr`: closeness depends only on the germs of `φ` and `ψ`
+  at the points of the `C k`.
 
 ## References
 
@@ -45,7 +48,7 @@ chart sources nor the derivatives of the chart maps need be uniform.
 
 public section
 
-open Set
+open Set Filter Topology
 
 namespace SymplecticGeometry
 
@@ -112,6 +115,18 @@ theorem trans (h : C1CloseInCharts 𝕜 e C ε φ ψ) (h' : C1CloseInCharts 𝕜
       (h k x hx).2.1, (h' k x hx).2.1]
   · linarith [norm_sub_le_norm_sub_add_norm_sub (fderiv 𝕜 (e k ∘ χ) x) (fderiv 𝕜 (e k ∘ ψ) x)
       (fderiv 𝕜 (e k ∘ φ) x), (h k x hx).2.2, (h' k x hx).2.2]
+
+/-- Closeness along `(e, C)` depends only on the germs of `φ` and `ψ` at the points of the
+`C k`: if `φ'` and `ψ'` agree with `φ` and `ψ` near each such point, then `ψ'` is close to `φ'`
+whenever `ψ` is close to `φ`. -/
+theorem congr {φ' ψ' : F → M} (h : C1CloseInCharts 𝕜 e C ε φ ψ)
+    (hφ : ∀ k, ∀ x ∈ C k, φ =ᶠ[𝓝 x] φ') (hψ : ∀ k, ∀ x ∈ C k, ψ =ᶠ[𝓝 x] ψ') :
+    C1CloseInCharts 𝕜 e C ε φ' ψ' := by
+  intro k x hx
+  have hφe : e k ∘ φ =ᶠ[𝓝 x] e k ∘ φ' := (hφ k x hx).fun_comp (e k)
+  have hψe : e k ∘ ψ =ᶠ[𝓝 x] e k ∘ ψ' := (hψ k x hx).fun_comp (e k)
+  rw [← (hφ k x hx).eq_of_nhds, ← (hψ k x hx).eq_of_nhds, ← hφe.fderiv_eq, ← hψe.fderiv_eq]
+  exact h k x hx
 
 end C1CloseInCharts
 
