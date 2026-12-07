@@ -361,29 +361,16 @@ theorem isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst :
           ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
             Complex.I).restrictScalars ℝ))
       (LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))) := by
-  constructor
-  · rw [Submodule.disjoint_def]
-    intro v hv hv₁
-    have hle : LinearMap.range (modelDisc k m).toLinearMap ⊔
-        (LinearMap.range (modelDisc k m).toLinearMap).map
-          ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-            Complex.I).restrictScalars ℝ) ≤
-        LinearMap.ker (LinearMap.snd ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m))) := by
-      refine sup_le ?_ ?_
-      · rintro _ ⟨x, rfl⟩
-        rw [LinearMap.mem_ker, LinearMap.snd_apply, ContinuousLinearMap.coe_coe,
-          modelDisc_apply_snd]
-      · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-        rw [LinearMap.mem_ker, LinearMap.snd_apply, LinearMap.restrictScalars_apply,
-          LinearMap.lsmul_apply, Prod.smul_snd, ContinuousLinearMap.coe_coe, modelDisc_apply_snd,
-          smul_zero]
-    exact Prod.ext (by simpa using hv₁) (by simpa using hle hv)
-  · rw [codisjoint_iff, Submodule.eq_top_iff']
-    intro v
-    rw [← modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add v]
-    exact Submodule.add_mem_sup (Submodule.add_mem_sup (LinearMap.mem_range_self _ _)
-      (Submodule.mem_map.2 ⟨_, LinearMap.mem_range_self _ (modelImProj k m v), by simp⟩))
-      (by simp)
+  have hJ : (LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      Complex.I).restrictScalars ℝ =
+      ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k)) Complex.I).restrictScalars ℝ).prodMap
+        ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin m)) Complex.I).restrictScalars ℝ) := by
+    ext <;> simp
+  rw [range_modelDisc, hJ, LinearMap.prodMap_map_prod, Submodule.map_bot, Submodule.prod_sup_prod,
+    isMaximalTotallyReal_realSubspace.sup_eq_top, bot_sup_eq, LinearMap.ker_fst]
+  convert LinearMap.isCompl_range_inl_inr
+  ext ⟨x, y⟩
+  simp [eq_comm]
 
 /-- The model disc is a smooth embedding, of any regularity. -/
 theorem isSmoothEmbedding_modelDisc (n : WithTop ℕ∞) :
