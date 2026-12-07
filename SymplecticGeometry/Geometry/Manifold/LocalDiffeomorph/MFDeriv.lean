@@ -53,6 +53,11 @@ space and pull a form `B` there back to the same form on the tangent space at `�
 derivative of the transition at `w` preserves `B`. The proof of this last fact follows that of
 Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the inner product.
 
+If the differential of `Φ` carries a field `A` of linear maps of the tangent spaces to a field
+`B` on the source, that of `Φ⁻¹` carries `B` to `A` on the target. The proof adapts that of Tau
+Ceti's `OpenPartialHomeomorph.MDifferentiable.isPseudoholomorphicAt_symm`, from almost complex
+structures to any fields of linear maps of the tangent spaces.
+
 ## Main definitions
 
 * `PartialDiffeomorph.mfderivSymmEquiv`: the differential of `Φ.symm` at a point `y` of the target,
@@ -64,6 +69,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   differentiable, in the sense of `OpenPartialHomeomorph.MDifferentiable`.
 * `PartialDiffeomorph.mfderiv_symm_apply_mfderiv_apply_of_mem_target`: for `y` in the target of
   `Φ`, `d(Φ⁻¹)_y ∘ dΦ_{Φ⁻¹ y}` is the identity.
+* `PartialDiffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply`: if `dΦ` carries a field `A` of
+  linear maps to a field `B` on the source of `Φ`, then `d(Φ⁻¹)` carries `B` to `A` on its target.
 * `OpenPartialHomeomorph.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas` and
   `OpenPartialHomeomorph.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas`: for a chart `e`
   of the `C^1` maximal atlas and `z` in its target, `d(e⁻¹)_z` and `de_{e⁻¹ z}` are mutually
@@ -158,6 +165,24 @@ theorem mfderiv_symm_apply_mfderiv_apply_of_mem_target (Φ : PartialDiffeomorph 
     mfderiv J I Φ.symm y (mfderiv I J Φ (Φ.symm y) v) = v := by
   have h := Φ.mfderiv_symm_apply_mfderiv_apply hn (Φ.map_target hy) v
   rwa [Φ.right_inv hy] at h
+
+/-- If the differential of a partial diffeomorphism `Φ` of nonzero regularity carries a field `A`
+of linear maps of the tangent spaces of `M` to a field `B` of linear maps of those of `N` at each
+point of its source, then the differential of `Φ.symm` carries `B` to `A` at each point of its
+target. -/
+theorem mfderiv_symm_apply_eq_of_mfderiv_apply (Φ : PartialDiffeomorph I J M N n) (hn : n ≠ 0)
+    {A : (x : M) → TangentSpace I x →L[𝕜] TangentSpace I x}
+    {B : (y : N) → TangentSpace J y →L[𝕜] TangentSpace J y}
+    (hAB : ∀ x ∈ Φ.source, ∀ v, mfderiv I J Φ x (A x v) = B (Φ x) (mfderiv I J Φ x v))
+    {y : N} (hy : y ∈ Φ.target) (w : TangentSpace J y) :
+    mfderiv J I Φ.symm y (B y w) = A (Φ.symm y) (mfderiv J I Φ.symm y w) := by
+  obtain ⟨x, hx, rfl⟩ : ∃ x ∈ Φ.source, Φ x = y := ⟨_, Φ.map_target hy, Φ.right_inv hy⟩
+  -- `w` is the image under `dΦ_x` of a tangent vector at `x`.
+  obtain ⟨v, rfl⟩ := (Φ.isInvertible_mfderiv hn hx).surjective w
+  rw [← hAB x hx v, Φ.mfderiv_symm_apply_mfderiv_apply hn hx,
+    Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
+  -- The tangent spaces at `x` and at `Φ⁻¹ (Φ x) = x` are both the model space `E`.
+  exact congrArg (fun z ↦ (A z v : E)) (Φ.left_inv hx).symm
 
 /-- For a point `y` of the target of a partial diffeomorphism `Φ` of nonzero regularity, the
 differential of `Φ.symm` at `y`, as a continuous linear equivalence from the tangent space at `y`
