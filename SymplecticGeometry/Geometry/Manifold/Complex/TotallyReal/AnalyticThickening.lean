@@ -127,9 +127,7 @@ theorem exists_contMDiffOn_omega_near_piOfRealCLM (J : SmoothAlmostComplexStruct
       rfl
     have h := htr y hy
     rw [hd] at h
-    rw [← isMaximalTotallyReal_range_mfderiv_val_comp_iff hJ
-      ((hL' y hy).mdifferentiableWithinAt (by simp) |>.mdifferentiableAt (hU.mem_nhds hy)),
-      hvalL y hy]
+    rw [← isMaximalTotallyReal_range_mfderiv_val_comp_iff hJ, hvalL y hy]
     exact h
   -- finitely many charts of `N` covering `L' '' K`, with compact balls `C j` around points of `K`
   have hnhds (x) (hx : x ∈ K) : ∃ r > 0,
