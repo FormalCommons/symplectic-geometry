@@ -30,6 +30,10 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `TauCeti.IsRegularValue.of_eqOn_compl`: changing a map on a closed set keeps a regular value
   that the new map does not take there, since regularity depends only on the germ
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
+* `TauCeti.IsRegularValue.of_eqOn_of_le` and `TauCeti.IsRegularValue.of_eqOn_nhdsSet_of_lt`:
+  the two barriers for a real-valued `g` that agrees with `f` off a band. A regular value of `f`
+  above a level `c` stays regular for a `g` equal to `f` above `c` and at most `c` below it; one
+  at most `a` stays regular for a `g` equal to `f` near `{f ≤ a}` and above `a` elsewhere.
 * `TauCeti.IsRegularValue.of_image_criticalSet_subset`: a map whose critical values are all
   critical values of another map has each regular value of that map as a regular value.
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
@@ -64,7 +68,7 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 public section
 
 open TauCeti
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -121,6 +125,31 @@ theorem _root_.TauCeti.IsRegularValue.of_eqOn_compl {f g : M → N} {K : Set M} 
   have hxK : x ∉ K := fun h ↦ hyK ⟨x, h, hx⟩
   exact (hy.isRegularPoint ((hfg hxK).symm.trans hx)).congr_of_eventuallyEq
     (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hxK) hfg)
+
+/-- Let `f` be a continuous real-valued function, and let `g` agree with `f` above a level `c`
+and stay at most `c` where `f ≤ c`. Then every regular value `v > c` of `f` is a regular value
+of `g`. -/
+theorem _root_.TauCeti.IsRegularValue.of_eqOn_of_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] {f g : M → ℝ} {c v : ℝ} (hf : Continuous f)
+    (hv : IsRegularValue I 𝓘(ℝ) f v) (hcv : c < v) (hgf : Set.EqOn g f (f ⁻¹' Set.Ioi c))
+    (hg : ∀ x, f x ≤ c → g x ≤ c) : IsRegularValue I 𝓘(ℝ) g v :=
+  hv.of_eqOn_compl (isClosed_le hf continuous_const) (K := {x | f x ≤ c})
+    (fun _ hx ↦ hgf (lt_of_not_ge hx)) fun ⟨x, hx, hxv⟩ ↦ (hxv ▸ hg x hx).not_gt hcv
+
+/-- Let `g` be a real-valued function that agrees with `f` on a neighbourhood `U` of the
+sublevel set `{f ≤ a}` and stays above `a` where `f > a`. Then every regular value `v ≤ a` of `f`
+is a regular value of `g`. -/
+theorem _root_.TauCeti.IsRegularValue.of_eqOn_nhdsSet_of_lt {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] {f g : M → ℝ} {a v : ℝ}
+    (hv : IsRegularValue I 𝓘(ℝ) f v) (hva : v ≤ a) {U : Set M}
+    (hU : U ∈ 𝓝ˢ (f ⁻¹' Set.Iic a)) (hgf : Set.EqOn g f U)
+    (hg : ∀ x, a < f x → a < g x) : IsRegularValue I 𝓘(ℝ) g v := by
+  refine hv.of_eqOn_compl isOpen_interior.isClosed_compl
+    (fun x hx ↦ hgf (interior_subset (not_not.1 hx))) ?_
+  rintro ⟨x, hx, rfl⟩
+  exact (hg x (lt_of_not_ge fun h ↦ hx (subset_interior_iff_mem_nhdsSet.2 hU h))).not_ge hva
 
 /-- Let `g : M₂ → N` and `f : M → N` be maps such that every critical value of `g` is a critical
 value of `f`. Then every regular value of `f` is a regular value of `g`. -/
