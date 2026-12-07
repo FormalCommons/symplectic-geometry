@@ -349,9 +349,7 @@ theorem exists_conjWirtingerDeriv_apply_one_eq_mul_of_mem_twistOneKernel
   set φ : OnePoint ℂ → ℂ := fun p ↦ (e ⟨p, s p⟩).2
   have hφ : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ φ (chartAt ℂ y).source :=
     ((e.contMDiffOn_iff fun p hp ↦ e.mem_source.2 (hsource ▸ hp)).1 hsm.1.contMDiffOn).2
-  have hψs : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ.symm U := ψ.symm.contMDiffOn.mono inter_subset_left
-  have hv : ContDiffOn ℝ ∞ (φ ∘ ψ.symm) U :=
-    contMDiffOn_iff_contDiffOn.1 (hφ.comp hψs fun w hw ↦ hw.2)
+  have hv : ContDiffOn ℝ ∞ (φ ∘ ψ.symm) U := ψ.contDiffOn_comp_symm le_rfl hφ
   refine ⟨U, hU, hxU, fun w ↦ -(e ⟨ψ.symm w, twistOneDelBar J
       (e.localFrame Complex.basisOneI 0) (ψ.symm w)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ.symm w (1 : ℂ))⟩).2,
