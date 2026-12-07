@@ -17123,7 +17123,7 @@ coming from the maintainer's comment.
   ```
 
   The family is over `ℝ`, as Tau Ceti's time-dependent flows are; row
-  19 extends a homotopy that is stationary near both ends by constants.
+  19 extends the functions of a homotopy and the path to `ℝ` by `timeExtend`.
   Proof: the set of `(t, x)`, `t ∈ [0, 1]`, with `|F t x - d t| ≤ δ` is
   compact (`F t = F 0` off `K`, and `F 0` is proper), and for `δ` small
   it holds no critical point and misses `A` (`hreg`, `hAd`, compactness).
