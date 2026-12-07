@@ -25,6 +25,7 @@ import SymplecticGeometry.Topology.Algebra.ConstMulAction
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Separation
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import TauCeti.Topology.Algebra.Support
+import SymplecticGeometry.Data.Fintype.Order
 
 /-!
 # The Duistermaat–Heckman formula for real `ħ`
@@ -197,12 +198,8 @@ theorem exists_cutoffLevel_radii {ι : Type*} [Finite ι] {n : ι → ℕ}
     exact hx (mem_iUnion.2 ⟨i, mem_image_of_mem _ (mem_ball_self (ha0 i))⟩)
   obtain ⟨m, hm0, hm⟩ := hK.exists_forall_le' hf.continuousOn hfK
   -- A lower bound `κ i > 0` for the squares of the weights of each chart.
-  have hκ (i : ι) : ∃ κ > 0, ∀ j, κ ≤ k i j ^ 2 := by
-    obtain ⟨κ, hκ, hκ0⟩ := ((Filter.eventually_all.2 fun j ↦
-      Ioo_mem_nhdsGT (by have := hk i j; positivity : (0 : ℝ) < k i j ^ 2)).and
-      (self_mem_nhdsWithin (s := Ioi (0 : ℝ)) (a := 0))).exists
-    exact ⟨κ, hκ0, fun j ↦ (hκ j).2.le⟩
-  choose κ hκ0 hκ using hκ
+  choose κ hκ0 hκ using fun i ↦
+    Finite.exists_gt_forall_le fun j ↦ (by have := hk i j; positivity : (0 : ℝ) < k i j ^ 2)
   -- `δ` below `ħ m` and below each `2πħ κ i (a i)²`.
   have hpos (i : ι) : 0 < 2 * π * ħ * κ i * a i ^ 2 := by
     have := hκ0 i; have := ha0 i; positivity
