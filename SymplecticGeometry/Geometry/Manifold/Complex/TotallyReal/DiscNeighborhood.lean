@@ -16,12 +16,9 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.ChartPullback
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.IntegrableNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Thickening
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 
 /-!
 # The integrable structure across one handle
@@ -63,13 +60,10 @@ themselves serve as the analytic data.
 
 The theorem first reduces to the case of a smooth embedding of all of `F` whose tangent images
 are totally real everywhere. Since `ι` is an injective immersion near the compact
-`closedBall 0 R`, `1 < R < r`, it embeds an open set around it
-(`TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`), and precomposing with a radial smooth
-embedding of `F` onto `ball 0 R` that fixes a ball around `closedBall 0 1`
-(`SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`) gives such an embedding,
-equal to `ι` near the closed unit ball. This is the argument of
-`SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`, which does not record the
-radial embedding it precomposes with; that embedding is needed here to carry total reality.
+`closedBall 0 R`, `1 < R < r`, precomposing it with a radial smooth embedding `σ` of `F` onto
+`ball 0 R` that fixes a ball around `closedBall 0 1` gives such an embedding, equal to `ι` near
+the closed unit ball (`SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`); total
+reality passes to `ι ∘ σ` through the differential of `σ`.
 
 ## References
 
@@ -261,21 +255,18 @@ theorem exists_isIntegrable_nhds_disc
       W ∪ ι '' closedBall 0 1 ⊆ O ∧ (J'.restrictOpen O).IsIntegrable ∧
       ∀ x ∈ closedBall (0 : F) 1, IsTotallyReal (J'.toEndomorphism (ι x)).toLinearMap
         (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap) := by
-  -- Radii `1 < r₁ < R < r`; `ι` embeds an open set `U` around `closedBall 0 R`.
+  -- Radii `1 < r₁ < R < r`, and a radial embedding `σ` of `F` onto `ball 0 R` that is the
+  -- identity on `ball 0 r₁`, such that `ι ∘ σ` is a smooth embedding of all of `F`; it agrees
+  -- with `ι` near `closedBall 0 1`.
   set R := (1 + r) / 2
   set r₁ := (1 + R) / 2
   have hRr : closedBall (0 : F) R ⊆ ball 0 r :=
     closedBall_subset_ball (by simp only [R]; linarith)
-  obtain ⟨U, hRU, -, hU⟩ := TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn isOpen_ball hι
-    (isCompact_closedBall (0 : F) R) hRr (hιinj.mono hRr) fun x hx ↦ hιimm x (hRr hx)
-  -- A radial embedding `σ` of `F` onto `ball 0 R` that is the identity on `ball 0 r₁`, so that
-  -- `ι ∘ σ` is a smooth embedding of all of `F` that agrees with `ι` near `closedBall 0 1`.
-  obtain ⟨σ, hσ, hσR, hσr, -⟩ := exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := F)
-    (r := r₁) (R := R) (by simp only [R]; linarith) (by simp only [r₁, R]; linarith)
+  obtain ⟨σ, hσ, hσR, hσr, hισ, -⟩ := exists_isSmoothEmbedding_eqOn_ball_of_injOn isOpen_ball hι
+    (r := r₁) (R := R) (by simp only [R]; linarith) (by simp only [r₁, R]; linarith) hRr
+    (hιinj.mono hRr) fun x hx ↦ hιimm x (hRr hx)
   have hσR' (x : F) : σ x ∈ closedBall (0 : F) R :=
     ball_subset_closedBall (hσR ▸ mem_range_self x)
-  have hισ : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ (ι ∘ σ) :=
-    hU.comp_of_boundaryless (hσ.codRestrict U fun x ↦ hRU (hσR' x)) (by simp)
   have hιd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι (σ x) :=
     (hι.contMDiffAt (isOpen_ball.mem_nhds (hRr (hσR' x)))).mdifferentiableAt (by simp)
   obtain ⟨J', Z, O, hZ, hZW, hJZ, hWO, hO, hJ'⟩ :=
