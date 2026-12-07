@@ -460,21 +460,32 @@ theorem mdifferentiableAt_lift_iff (hK : K.IsIntegrable) {g : X → M} (hg : ∀
     ← TauCeti.Manifold.mdifferentiableAt_subtype_val_comp_iff]
   rfl
 
+/-- The chain rule for `e : N → M`: the derivative of `e ∘ f` is the derivative of `e` composed
+with that of `f`, at every point. -/
+theorem mfderiv_val_comp (hK : K.IsIntegrable) (f : X → K.IntegrableModel hK) (x : X) :
+    mfderiv I 𝓘(ℝ, E) (val hK ∘ f) x =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (f x)).comp (mfderiv I 𝓘(ℝ, E) f x) := by
+  ext v
+  have h1 : mfderiv I 𝓘(ℝ, E) (val hK ∘ f) x v =
+      mfderiv I 𝓘(ℝ, E) (diffeomorph hK ∘ f) x v := by
+    rw [val_def, ← coe_diffeomorph, Function.comp_assoc,
+      Manifold.mfderiv_subtype_val_comp_apply]
+  have h2 (w) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (f x) w =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (diffeomorph hK) (f x) w := by
+    rw [val_def, ← coe_diffeomorph, Manifold.mfderiv_subtype_val_comp_apply]
+  rw [ContinuousLinearMap.comp_apply, h1, h2,
+    (diffeomorph hK).mfderiv_diffeomorph_comp (by simp), ContinuousLinearMap.comp_apply]
+
 /-- The chain rule for the lift to `N` of a map `g` into `M` with values in `O`: the derivative of
 `e : N → M` maps that of the lift to that of `g`. -/
 theorem mfderiv_val_mfderiv_lift (hK : K.IsIntegrable) {g : X → M} (hg : ∀ x, g x ∈ O) {x : X}
     (u : TangentSpace I x) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (lift hK g hg x)
         (mfderiv I 𝓘(ℝ, E) (lift hK g hg) x u) = mfderiv I 𝓘(ℝ, E) g x u := by
-  by_cases hgx : MDifferentiableAt I 𝓘(ℝ, E) g x
-  · rw [← mfderiv_comp_apply x ((contMDiff_val hK).mdifferentiableAt (by simp))
-      ((mdifferentiableAt_lift_iff hK hg).2 hgx), val_comp_lift]
-  · rw [mfderiv_zero_of_not_mdifferentiableAt hgx,
-      mfderiv_zero_of_not_mdifferentiableAt (mt (mdifferentiableAt_lift_iff hK hg).1 hgx),
-      zero_apply, zero_apply, map_zero]
-    -- the zero vectors of the tangent spaces at `val hK (lift hK g hg x)` and at `g x`: both are
-    -- `0 : E`, but the two points are only propositionally equal
-    rfl
+  rw [← ContinuousLinearMap.comp_apply, ← mfderiv_val_comp, val_comp_lift]
+  -- the two sides are vectors of the tangent spaces at `val hK (lift hK g hg x)` and at `g x`,
+  -- both `E`, but the two points are only propositionally equal
+  rfl
 
 end Lift
 
@@ -529,17 +540,8 @@ theorem range_mfderiv_val_comp {F H' M' : Type*}
     LinearMap.range (mfderiv I' 𝓘(ℝ, E) (val hK ∘ f) x).toLinearMap =
       (LinearMap.range (mfderiv I' 𝓘(ℝ, E) f x).toLinearMap).map
         (mfderivValEquiv hK (f x)).toLinearEquiv.toLinearMap := by
-  by_cases hf : MDifferentiableAt I' 𝓘(ℝ, E) f x
-  · rw [← LinearMap.range_comp, toLinearMap_mfderivValEquiv,
-      mfderiv_comp x ((contMDiff_val hK).mdifferentiableAt (by simp)) hf,
-      ContinuousLinearMap.toLinearMap_comp]
-  · -- `f` is the lift of `e ∘ f`, so `e ∘ f` is not differentiable at `x` either
-    have hlift : lift hK (val hK ∘ f) (fun y ↦ val_mem hK (f y)) = f :=
-      funext fun y ↦ val_injective hK (val_lift hK _ _ y)
-    have hf' : ¬MDifferentiableAt I' 𝓘(ℝ, E) (val hK ∘ f) x := fun h ↦
-      hf (hlift ▸ (mdifferentiableAt_lift_iff hK _).2 h)
-    rw [mfderiv_zero_of_not_mdifferentiableAt hf, mfderiv_zero_of_not_mdifferentiableAt hf']
-    simp
+  rw [mfderiv_val_comp, ContinuousLinearMap.toLinearMap_comp, LinearMap.range_comp,
+    toLinearMap_mfderivValEquiv]
 
 /-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
 `J|O`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is maximal
