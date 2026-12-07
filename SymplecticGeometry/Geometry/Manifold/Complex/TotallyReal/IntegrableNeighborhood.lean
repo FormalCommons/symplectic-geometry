@@ -131,8 +131,8 @@ of points whose real part lies in the closed support of `ρ - re`, inside that o
 and whose imaginary part lies in the closed support of `μ`; so the set off which the final
 structure is `J₁` lies in `O`. Last, at a real point `re x` the final structure is the conjugate
 `A⁻¹ ∘ J (ρ x) ∘ A` of `J` by the derivative `A` of `h` there
-(`SymplecticGeometry.fderiv_apply_pullback_subtype_apply`, with the derivative of `h_S` from
-`SymplecticGeometry.mfderiv_subtype_apply_eq_fderiv`), since `J₁'` is `J` at `ρ x`. Here `ρ x`
+(`TauCeti.SmoothAlmostComplexStructure.pullback_toEndomorphism`, with the derivative of `h_S`
+from `Diffeomorph.mfderiv_subtype_apply`), since `J₁'` is `J` at `ρ x`. Here `ρ x`
 is within `δ` of `re x`, and `A` within `M * (1 + L) * δ + M' * δ` of the identity
 (`SymplecticGeometry.norm_fderiv_shiftRealPoints_sub_id_le`), `M` and `M'` bounding `μ` and its
 derivative. So one more term of the `min`, small against the uniform margin of
@@ -987,18 +987,6 @@ open TopologicalSpace
 variable {S : Opens (ι → ℂ)} {h : (ι → ℂ) ≃ₘ⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ)}
   {C : Set (ι → ℂ)}
 
-/-- Let `h` be a diffeomorphism of `ι → ℂ` that maps `S` onto itself, and `h_S` its restriction
-to a diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`). At a point `y ∈ S`, the derivative
-of `h_S` is that of `h`. -/
-theorem mfderiv_subtype_apply_eq_fderiv (hhS : ∀ y, y ∈ S ↔ h y ∈ S) {y : ι → ℂ} (hy : y ∈ S)
-    (v : ι → ℂ) :
-    mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) (h.subtype hhS) ⟨y, hy⟩ v = fderiv ℝ h y v := by
-  refine (TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := h.subtype hhS) (A := h)
-    (funext fun y ↦ Diffeomorph.subtype_apply_coe _ _ y) _).trans ?_
-  rw [mfderiv_eq_fderiv]
-  -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
-  rfl
-
 /-- Let `h` be a diffeomorphism of `ι → ℂ` that maps `S` onto itself, `h_S` its restriction to a
 diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`), and `ρ'` the derivative of
 `x' ↦ h (re x')` at a point `x` with `re x ∈ S`. Then the real subspace, the image of
@@ -1018,7 +1006,10 @@ theorem isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff
       ).hasFDerivAt.comp x (Complex.piOfRealCLM ι).hasFDerivAt)
   have hdv (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) (h.subtype hhS) ⟨_, hxS⟩
       (Complex.piOfRealCLM ι v) = ρ' v := by
-    rw [mfderiv_subtype_apply_eq_fderiv, hd, ContinuousLinearMap.comp_apply]
+    refine (Diffeomorph.mfderiv_subtype_apply h hhS _ _).trans ?_
+    rw [mfderiv_eq_fderiv, hd]
+    -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
+    rfl
   rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff]
@@ -1030,17 +1021,6 @@ theorem isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff
     exact ⟨v, (hdv v).symm⟩
   · rintro ⟨v, rfl⟩
     exact ⟨_, ⟨v, rfl⟩, hdv v⟩
-
-/-- Let `h` be a diffeomorphism of `ι → ℂ` that maps `S` onto itself, and `h_S` its restriction
-to a diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`). At a point `y ∈ S`, the derivative
-of `h` at `y` carries the pullback `h_S^* J` at `y` to `J` at `h_S y`. -/
-theorem fderiv_apply_pullback_subtype_apply (J : SmoothAlmostComplexStructure 𝓘(ℝ, ι → ℂ) S)
-    (hhS : ∀ y, y ∈ S ↔ h y ∈ S) {y : ι → ℂ} (hy : y ∈ S) (v : ι → ℂ) :
-    fderiv ℝ h y (J.pullback (h.subtype hhS) ⟨y, hy⟩ v) =
-      J (h.subtype hhS ⟨y, hy⟩) (fderiv ℝ h y v) := by
-  exact (mfderiv_subtype_apply_eq_fderiv hhS hy _).symm.trans
-    ((SmoothAlmostComplexStructure.mfderiv_pullback_apply _ _ _ _).trans
-      (congrArg (J (h.subtype hhS ⟨y, hy⟩)) (mfderiv_subtype_apply_eq_fderiv hhS hy v)))
 
 /-- **Pulling the structure back so that the real points become totally real.** Let `h` be a
 diffeomorphism of `ι → ℂ` that is the identity off a compact set `C ⊆ S`, and so maps `S` onto
@@ -1279,9 +1259,16 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
   refine ⟨hxS, hxO, hxmax, ?_⟩
   -- Step 9: at `re x` the pullback is `A⁻¹ ∘ J (ρ x) ∘ A`, with `A` the derivative of the shift
   -- there, which lies within `M * (1 + L) * δ + M' * δ ≤ η` of the identity.
-  let A : (ι → ℂ) ≃L[ℝ] ι → ℂ := e.mfderivToContinuousLinearEquiv (by simp) (E x)
-  have hA : (A : (ι → ℂ) →L[ℝ] ι → ℂ) = fderiv ℝ e (E x) :=
-    (e.mfderivToContinuousLinearEquiv_coe (by simp)).trans mfderiv_eq_fderiv
+  let A : (ι → ℂ) ≃L[ℝ] ι → ℂ :=
+    (e.subtype hhS).mfderivToContinuousLinearEquiv (by simp) ⟨E x, hxS⟩
+  have hA : (A : (ι → ℂ) →L[ℝ] ι → ℂ) = fderiv ℝ e (E x) := by
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    refine (DFunLike.congr_fun ((e.subtype hhS).mfderivToContinuousLinearEquiv_coe (by simp)
+      (x := ⟨E x, hxS⟩)) v).trans ?_
+    refine (Diffeomorph.mfderiv_subtype_apply e hhS _ _).trans ?_
+    rw [mfderiv_eq_fderiv]
+    -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
+    rfl
   have hre : Complex.piReCLM ι (E x) = x := by
     ext i
     simp [E, Complex.piReCLM_apply, Complex.piOfRealCLM_apply]
@@ -1304,18 +1291,18 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
   have hρη : ‖ρ x - E x‖ ≤ η := (hval x).trans (by nlinarith)
   have hp : e.subtype hhS ⟨E x, hxS⟩ = ⟨ρ x, hρS x (hXB hx)⟩ :=
     Subtype.ext ((Diffeomorph.subtype_apply_coe _ _ _).trans (congrFun hhρ x))
-  have hv (v : ι → ℂ) : J₁'.pullback (e.subtype hhS) ⟨E x, hxS⟩ v = A.symm (J (ρ x) (A v)) := by
-    have hAv (w : ι → ℂ) : A w = fderiv ℝ e (E x) w := by
-      rw [← hA, ContinuousLinearEquiv.coe_coe]
-    refine A.eq_symm_apply.2 ((hAv _).trans
-      ((fderiv_apply_pullback_subtype_apply J₁' hhS hxS v).trans ?_))
-    exact (J₁'.apply_congr hp _).trans
-      (((SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ _).symm.trans
-        ((hXO₁ x hx).2.2 _)).trans (congrArg (J (ρ x)) (hAv v).symm))
+  have hJρ : J₁'.toEndomorphism (e.subtype hhS ⟨E x, hxS⟩) = J (ρ x) := by
+    rw [hp]
+    ext v
+    exact (SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ _).symm.trans
+      ((hXO₁ x hx).2.2 v)
   have hconj : ((J₁'.pullback (e.subtype hhS)).toEndomorphism ⟨E x, hxS⟩ :
       (ι → ℂ) →L[ℝ] ι → ℂ) =
-      (A.symm : (ι → ℂ) →L[ℝ] ι → ℂ) ∘L J (ρ x) ∘L (A : (ι → ℂ) →L[ℝ] ι → ℂ) :=
-    ContinuousLinearMap.ext hv
+      (A.symm : (ι → ℂ) →L[ℝ] ι → ℂ) ∘L J (ρ x) ∘L (A : (ι → ℂ) →L[ℝ] ι → ℂ) := by
+    rw [SmoothAlmostComplexStructure.pullback_toEndomorphism, hJρ]
+    -- The closing `rfl` only unfolds the local definition of `A`.
+    exact (ContinuousLinearEquiv.conjContinuousAlgEquiv_apply _ _).trans
+      (by rw [ContinuousLinearEquiv.symm_symm]; rfl)
   rw [hconj]
   exact h𝒯η (E x) ⟨x, hx, rfl⟩ (ρ x) hρη A hAη
 
