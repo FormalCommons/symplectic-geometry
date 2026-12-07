@@ -108,7 +108,10 @@ itself it is integrable.
   `IsIntegrable.pullback_restrictOpen_of_mapsTo` gives the same for integrability on an open set
   `O`: the pullback along a diffeomorphism `h` is integrable on every open set that `h` maps into
   `O`; and `IsIntegrable.localPullback_restrictOpen`: the pullback along a local diffeomorphism
-  `q` is integrable on the preimage of `O`.
+  `q` is integrable on the preimage of `O`;
+  `isIntegrable_restrictOpen_of_subset_image` gives the same for the pushforward by a partial
+  diffeomorphism `G`: a structure on which the differential of `G` is complex linear from one
+  integrable on `O` is integrable on every open set inside the image of `O`.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`: the Nijenhuis tensor of
   an integrable structure vanishes.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_iff_forall_exists_isIsothermalChart`: on a
@@ -560,6 +563,39 @@ theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H'
     ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen U)).2 <|
     ((isPseudoholomorphic_localPullback hq K).isPseudoholomorphicOn U).mapsToRestrict _]
   exact hK.localPullback hr
+
+variable {J} in
+/-- **The pushforward of an integrable structure is integrable on the image of an open set.** Let
+`G` be a partial diffeomorphism from `N` to `M`, `K` a structure on `N` whose restriction to an
+open set `O₁` is integrable, and `J` a structure on `M` for which the differential of `G` is
+complex linear from `K` at every point of `G.source ∩ O₁`. Then the restriction of `J` to every
+open set of `M` inside `G '' (O₁ ∩ G.source)` is integrable. -/
+theorem isIntegrable_restrictOpen_of_subset_image {EN HN N : Type*} [NormedAddCommGroup EN]
+    [NormedSpace ℝ EN] [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N]
+    [ChartedSpace HN N] [IsManifold IN ∞ N] (G : PartialDiffeomorph IN I N M ∞)
+    {K : SmoothAlmostComplexStructure IN N} {O₁ : Opens N}
+    (hJ : ∀ z ∈ G.source ∩ O₁, ∀ v : TangentSpace IN z,
+      mfderiv IN I G z (K z v) = J (G z) (mfderiv IN I G z v))
+    (hK : (K.restrictOpen O₁).IsIntegrable) {O : Opens M}
+    (hO : (O : Set M) ⊆ G '' (O₁ ∩ G.source)) :
+    (J.restrictOpen O).IsIntegrable := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  refine J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := EN)
+    fun y hy ↦ ?_
+  obtain ⟨z, ⟨hzO, hzG⟩, rfl⟩ := hO hy
+  obtain ⟨ψ, J₀, hzψ, hψO, hψ⟩ := hK.exists_partialDiffeomorph_of_restrictOpen hzO
+  -- The chart `ψ ∘ G⁻¹`, in which `J` is `J₀`.
+  refine ⟨G.symm.trans ψ, J₀, ?_, fun w hw u ↦ ?_⟩
+  · rw [PartialDiffeomorph.trans_source]
+    exact ⟨G.map_source hzG, by simpa [G.left_inv hzG] using hzψ⟩
+  rw [PartialDiffeomorph.trans_source] at hw
+  obtain ⟨hwG, hwψ⟩ := hw
+  obtain ⟨x, hx, rfl⟩ : ∃ x ∈ G.source, G x = w := ⟨G.symm w, G.map_target hwG, G.right_inv hwG⟩
+  have hxψ : x ∈ ψ.source := by simpa [G.left_inv hx] using hwψ
+  obtain ⟨v, rfl⟩ := (G.isInvertible_mfderiv hn hx).surjective u
+  rw [← hJ x ⟨hx, hψO hxψ⟩, G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ,
+    G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ]
+  exact hψ x hxψ v
 
 /-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
 open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
