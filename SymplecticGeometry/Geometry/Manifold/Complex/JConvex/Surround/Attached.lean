@@ -9,7 +9,6 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
-import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
@@ -66,7 +65,7 @@ separate hypotheses.
   embedded disc of a finite-dimensional inner product space `F`, with totally real tangent
   images and attached J-orthogonally, read on `ℝᵏ`, `k = dim F`, through the isometry `ℝᵏ ≃ F`
   of the standard orthonormal basis: it keeps these properties and its image, and `k ≤ dim_ℂ E`
-  (`TauCeti.IsTotallyReal.finrank_le_finrank_complex` for the tangent image at `0`).
+  (`TauCeti.IsTotallyReal.finrank_le_finrank_complex_of_range_mfderiv` at `0`).
 * `SymplecticGeometry.IsJOrthogonallyAttached.congr_of_eventuallyEq`: only the germs of `φ` at
   the points of the sphere and the sign of `φ` on the open disc matter.
 * `SymplecticGeometry.IsJOrthogonallyAttached.map_partialDiffeomorph`: the condition is carried
@@ -363,16 +362,8 @@ theorem comp_stdOrthonormalBasis_repr_symm (h : IsJOrthogonallyAttached E φ ι)
     fun x ↦ (hιR (L x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
       (L.toContinuousLinearEquiv.toDiffeomorph.contMDiff.mdifferentiableAt (by simp)),
     h.comp_linearIsometry L.toLinearIsometry, ?_⟩
-  · -- On the tangent space `E` at `ι 0`, the complex structure is `i • ·`.
-    have hJ : (((ofComplexManifold E M).toEndomorphism (ι 0)).toLinearMap : E →ₗ[ℝ] E) =
-        (LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ :=
-      LinearMap.ext fun v : E ↦ ofComplexManifold_apply (ι 0) v
-    let D : F →L[ℝ] E := mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0
-    have hR : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
-        (LinearMap.range D.toLinearMap) := hJ ▸ hιR 0
-    have hD := hR.finrank_le_finrank_complex
-    rwa [LinearMap.finrank_range_of_inj (f := D.toLinearMap)
-      (by exact hι.isImmersion.mfderiv_injective (by simp) 0)] at hD
+  · exact (hιR 0).finrank_le_finrank_complex_of_range_mfderiv _
+      (hι.isImmersion.mfderiv_injective (by simp) 0)
   · rw [image_comp, LinearIsometryEquiv.image_closedBall, map_zero]
 
 end SymplecticGeometry.IsJOrthogonallyAttached

@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
@@ -22,11 +23,13 @@ rule `mfderiv_comp`, and total reality passes to subspaces by Tau Ceti's
 `TauCeti.IsTotallyReal.mono`. For instance, the restriction of a totally real disc to its
 boundary sphere is totally real.
 
-It also gives `TauCeti.IsTotallyReal.finrank_le_finrank_complex_of_range_mfderiv`: if a map from
-a manifold modelled on a real space `E'` to a manifold modelled on a complex space `E` has an
-injective differential at a point, with tangent image there totally real for a smooth almost
-complex structure, then `dim_ℝ E' ≤ dim_ℂ E`. It is Tau Ceti's
-`TauCeti.IsTotallyReal.two_mul_finrank_le` applied to the tangent image.
+It also gives `TauCeti.IsTotallyReal.two_mul_finrank_le_of_range_mfderiv`: if a map from a
+manifold modelled on a real space `E'` to a manifold modelled on a finite-dimensional real space
+`E` has an injective differential at a point, with tangent image there totally real for a smooth
+almost complex structure, then `2 * dim_ℝ E' ≤ dim_ℝ E`. It is Tau Ceti's
+`TauCeti.IsTotallyReal.two_mul_finrank_le` applied to the tangent image. For a complex model `E`,
+`TauCeti.IsTotallyReal.finrank_le_finrank_complex_of_range_mfderiv` states this as
+`dim_ℝ E' ≤ dim_ℂ E`.
 -/
 
 public section
@@ -56,9 +59,27 @@ theorem range_mfderiv_comp {g : M₁ → M₂} {f : M₂ → M₃} {y : M₁}
   h.mono (by rw [mfderiv_comp y hf hg]; exact LinearMap.range_comp_le_range _ _)
 
 /-- **Dimension bound for totally real immersions.** Let `V` be a manifold modelled on a
-finite-dimensional complex space `E`, with a smooth almost complex structure `J`, and let
-`f : M → V` be a map from a manifold modelled on a real space `E'` whose differential at `x` is
-injective, with image totally real for `J` at `f x`. Then `dim_ℝ E' ≤ dim_ℂ E`. -/
+finite-dimensional real space `E`, with a smooth almost complex structure `J`, and let `f : M → V`
+be a map from a manifold modelled on a real space `E'` whose differential at `x` is injective,
+with image totally real for `J` at `f x`. Then `2 * dim_ℝ E' ≤ dim_ℝ E`. -/
+theorem two_mul_finrank_le_of_range_mfderiv
+    {E E' H H' M V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H] [TopologicalSpace H']
+    {I : ModelWithCorners ℝ E H} {I' : ModelWithCorners ℝ E' H'}
+    [TopologicalSpace V] [ChartedSpace H V] [IsManifold I ∞ V]
+    [TopologicalSpace M] [ChartedSpace H' M]
+    (J : SmoothAlmostComplexStructure I V) {f : M → V} {x : M}
+    (hf : Function.Injective (mfderiv I' I f x))
+    (h : IsTotallyReal (J.toEndomorphism (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
+    2 * Module.finrank ℝ E' ≤ Module.finrank ℝ E := by
+  simpa [LinearMap.finrank_range_of_inj hf, TauCeti.finrank_tangentSpace] using
+    h.two_mul_finrank_le ((J.injective (f x)).comp Subtype.val_injective)
+
+/-- **Dimension bound for totally real immersions, complex model.** Let `V` be a manifold
+modelled on a finite-dimensional complex space `E`, with a smooth almost complex structure `J`,
+and let `f : M → V` be a map from a manifold modelled on a real space `E'` whose differential at
+`x` is injective, with image totally real for `J` at `f x`. Then `dim_ℝ E' ≤ dim_ℂ E`. -/
 theorem finrank_le_finrank_complex_of_range_mfderiv
     {E E' H H' M V : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H] [TopologicalSpace H']
@@ -70,10 +91,7 @@ theorem finrank_le_finrank_complex_of_range_mfderiv
     (h : IsTotallyReal (J.toEndomorphism (f x)).toLinearMap
       (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
     Module.finrank ℝ E' ≤ Module.finrank ℂ E := by
-  have h₂ := h.two_mul_finrank_le ((J.injective (f x)).comp Subtype.val_injective)
-  rw [LinearMap.finrank_range_of_inj hf] at h₂
-  -- The tangent spaces of `M` at `x` and of `V` at `f x` are `E'` and `E` by definition.
-  change 2 * Module.finrank ℝ E' ≤ Module.finrank ℝ E at h₂
+  have h₂ := h.two_mul_finrank_le_of_range_mfderiv J hf
   rw [finrank_real_of_complex] at h₂
   omega
 
