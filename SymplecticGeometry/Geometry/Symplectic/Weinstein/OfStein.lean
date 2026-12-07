@@ -809,11 +809,13 @@ theorem IsSteinStructureOn.eq_of_eqOn (h : IsSteinStructureOn J σ X f O)
 
 open IntegrableModel in
 /-- **Strict plurisubharmonicity moves along the induced map.** Let `K'` and `K` be integrable
-structures on open sets `O'` of `M'` and `O` of `M`, and let `q : M' → M` be a local
+structures on open sets `O'` of `M'` and `O` of `M`, with complex manifolds `N'` and `N` and
+maps `e' : N' → M'`, `e : N → M` (`IntegrableModel.val`), and let `q : M' → M` be a local
 diffeomorphism on `O'` that sends `O'` into `O` and whose restriction `O' → O` is
 pseudoholomorphic, with induced local biholomorphism `g : N' → N` (`IntegrableModel.map`). For
-`f` smooth on `O` and `f' = f ∘ q` smooth on `O'`, the reading `φ` of `f` on `N` is strictly
-plurisubharmonic at `g p` exactly when the reading `φ' = φ ∘ g` of `f'` on `N'` is at `p`. -/
+`f` smooth on `O` and `f' = f ∘ q` smooth on `O'`, write `φ = f ∘ e` and `φ' = f' ∘ e'`, so that
+`φ' = φ ∘ g`. Then `φ` is strictly plurisubharmonic at `g p` exactly when `φ'` is strictly
+plurisubharmonic at `p`. -/
 theorem isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff {M' : Type*} [TopologicalSpace M']
     [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {O' : Opens M'}
     {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
@@ -835,9 +837,10 @@ theorem isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff {M' : Type*} [Topol
 
 open IntegrableModel in
 /-- **The Liouville field moves along the induced map.** In the setting of
-`isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff`, let `ε` be any map equal to `q ∘ e'`. If
-the reading `φ` of `f` on `N` is strictly plurisubharmonic at `g p`, then `de` sends the Liouville
-field of `φ` at `g p` to the image under `dε` of the Liouville field of `φ' = φ ∘ g` at `p`. -/
+`isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff`, with its `N'`, `N`, `e'`, `e`, `g`, `φ`
+and `φ'`, let `ε : N' → M` be any map equal to `q ∘ e'`. If `φ` is strictly plurisubharmonic at
+`g p`, then the derivative `de` of `e` at `g p` sends the Liouville field of `φ` at `g p` to the
+image under the derivative `dε` of `ε` at `p` of the Liouville field of `φ'` at `p`. -/
 theorem mfderiv_val_dCLiouvilleField_compVal_map {M' : Type*} [TopologicalSpace M']
     [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {O' : Opens M'}
     {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
