@@ -127,15 +127,20 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`
   (on a larger open set where `J` is integrable and `f` smooth, the pointwise conditions hold
   at the points of the complex manifold of `J` that lie over `O`).
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff` and
+  `SymplecticGeometry.mfderiv_val_dCLiouvilleField_compVal_map`: along the holomorphic map
+  `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
+  induces, the reading of `f` is strictly plurisubharmonic at the image of a point exactly when
+  that of `f ∘ q` is at the point, by Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`
+  and its converse `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`; where it is, the two
+  Liouville fields have the same image in `M`, by `mfderiv_dCLiouvilleField_of_eq_comp`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`: the three pointwise
   conditions of a Stein structure hold at the image of a point under the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
   induces between complex manifolds of integrable structures exactly when they hold at the point
   for the composite with `q`. It gives `IsSteinStructureOn.mono`, along the identity, and
-  `IsSteinStructureOn.pullback`; strict plurisubharmonicity moves by Tau Ceti's
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp` and its converse
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`, and the form and the field by the two
-  naturality results above.
+  `IsSteinStructureOn.pullback`; strict plurisubharmonicity and the field move by the two
+  results above, and the form by `mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`.
 * `SymplecticGeometry.isSteinStructureOn_top`: on a complex manifold, a smooth strictly
   plurisubharmonic function with its form and its Liouville field is a Stein structure on `⊤`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
@@ -803,6 +808,61 @@ theorem IsSteinStructureOn.eq_of_eqOn (h : IsSteinStructureOn J σ X f O)
       (IntegrableModel.bijective_mfderiv_val hK p).2] at H
 
 open IntegrableModel in
+/-- **Strict plurisubharmonicity moves along the induced map.** Let `K'` and `K` be integrable
+structures on open sets `O'` of `M'` and `O` of `M`, with complex manifolds `N'` and `N` and
+maps `e' : N' → M'`, `e : N → M` (`IntegrableModel.val`), and let `q : M' → M` be a local
+diffeomorphism on `O'` that sends `O'` into `O` and whose restriction `O' → O` is
+pseudoholomorphic, with induced local biholomorphism `g : N' → N` (`IntegrableModel.map`). For
+`f` smooth on `O` and `f' = f ∘ q` smooth on `O'`, write `φ = f ∘ e` and `φ' = f' ∘ e'`, so that
+`φ' = φ ∘ g`. Then `φ` is strictly plurisubharmonic at `g p` exactly when `φ'` is strictly
+plurisubharmonic at `p`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {O' : Opens M'}
+    {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
+    (hK' : K'.IsIntegrable) (hK : K.IsIntegrable) {q : M' → M} (hqO : Set.MapsTo q O' O)
+    (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O')
+    (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) {f' : M' → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O')
+    (hff' : f ∘ q = f') (p : K'.IntegrableModel hK') :
+    IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (map hK' hK hqO p) ↔
+      IsManifoldStrictlyPlurisubharmonicAt E (compVal hK' hf') p := by
+  have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ∞ (map hK' hK hqO) :=
+    (mdifferentiable_map hK' hK hqO hqK).contMDiff
+  have hbij := bijective_mfderiv_map hK' hK hqO hq hqK p
+  have hφc := (compVal hK hf).contMDiff.contMDiffAt.of_le (m := 2) (x := map hK' hK hqO p)
+    (by simp)
+  rw [← compVal_comp_map hK' hK hqO hf hf' hff']
+  exact ⟨fun h ↦ h.comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.1,
+    fun h ↦ h.of_comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.2⟩
+
+open IntegrableModel in
+/-- **The Liouville field moves along the induced map.** In the setting of
+`isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff`, with its `N'`, `N`, `e'`, `e`, `g`, `φ`
+and `φ'`, let `ε : N' → M` be any map equal to `q ∘ e'`. If `φ` is strictly plurisubharmonic at
+`g p`, then the derivative `de` of `e` at `g p` sends the Liouville field of `φ` at `g p` to the
+image under the derivative `dε` of `ε` at `p` of the Liouville field of `φ'` at `p`. -/
+theorem mfderiv_val_dCLiouvilleField_compVal_map {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {O' : Opens M'}
+    {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
+    (hK' : K'.IsIntegrable) (hK : K.IsIntegrable) {q : M' → M} (hqO : Set.MapsTo q O' O)
+    (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O')
+    (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) {f' : M' → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O')
+    (hff' : f ∘ q = f') {ε : K'.IntegrableModel hK' → M} (hqε : q ∘ val hK' = ε)
+    {p : K'.IntegrableModel hK'}
+    (h : IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (map hK' hK hqO p)) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (map hK' hK hqO p)
+        (dCLiouvilleField (compVal hK hf) (map hK' hK hqO p)) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ε p (dCLiouvilleField (compVal hK' hf') p) := by
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hK' hK hqO) :=
+    contMDiff_map hK' hK hqO hq.contMDiffOn
+  rw [← hqε, ← val_comp_map hK' hK hqO, mfderiv_comp_apply p
+      ((contMDiff_val hK).mdifferentiableAt (by simp)) (hg.mdifferentiableAt (by simp)),
+    mfderiv_dCLiouvilleField_of_eq_comp (mdifferentiable_map hK' hK hqO hqK)
+      (compVal_comp_map hK' hK hqO hf hf' hff').symm h
+      (bijective_mfderiv_map hK' hK hqO hq hqK p)]
+
+open IntegrableModel in
 /-- **The pointwise conditions of a Stein structure move along the induced map.** Let `K'` and
 `K` be integrable structures on open sets `O'` of `M'` and `O` of `M`, with complex manifolds
 `N'` and `N` and maps `e' : N' → M'`, `e : N → M`, and let `q : M' → M` be a local
@@ -840,20 +900,14 @@ theorem isManifoldStrictlyPlurisubharmonicAt_map_and_iff {M' : Type*} [Topologic
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ε p (dCLiouvilleField (compVal hK' hf') p) = Y) := by
   set g := map hK' hK hqO
   have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK' hK hqO hqK
-  have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ∞ g := hhol.contMDiff
   have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hq.contMDiffOn
   have hbij := bijective_mfderiv_map hK' hK hqO hq hqK p
   have he := contMDiff_val hK
   have hge : val hK ∘ g = ε := by rw [val_comp_map, hqε]
   have hφ : ⇑(compVal hK' hf') = compVal hK hf ∘ g :=
     (compVal_comp_map hK' hK hqO hf hf' hff').symm
-  -- `φ' = φ ∘ g` is strictly plurisubharmonic at `p` exactly when `φ` is at `g p`.
-  have hpsh : IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (g p) ↔
-      IsManifoldStrictlyPlurisubharmonicAt E (compVal hK' hf') p := by
-    have hφc := (compVal hK hf).contMDiff.contMDiffAt.of_le (m := 2) (x := g p) (by simp)
-    rw [hφ]
-    exact ⟨fun h ↦ h.comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.1,
-      fun h ↦ h.of_comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.2⟩
+  have hpsh :=
+    isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff hK' hK hqO hq hqK hf hf' hff' p
   -- `ε^* σ = g^* e^* σ` and `ω_{φ'} = g^* ω_φ`, and the real derivative of `g` at `p` is onto.
   have hform : (SmoothForm.mpullback (val hK) he σ).val (g p) =
         (mextDerivₗ 𝓘(ℝ, E) 1
@@ -872,14 +926,9 @@ theorem isManifoldStrictlyPlurisubharmonicAt_map_and_iff {M' : Type*} [Topologic
         (isPseudoholomorphic_map hK' hK hqO hqK) hφ,
       SmoothForm.coe_mpullback g hg, SmoothForm.coe_mpullback g hg]
     exact (TauCeti.mpullback_apply_eq_mpullback_apply_iff hsurj).symm
-  -- `dε = de ∘ dg` at `p`, and `dg` carries the Liouville field of `φ'` to that of `φ`.
-  have hfield (h : IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (g p)) :
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (g p) (dCLiouvilleField (compVal hK hf) (g p)) = Y ↔
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ε p (dCLiouvilleField (compVal hK' hf') p) = Y := by
-    rw [← hge, mfderiv_comp_apply p (he.mdifferentiableAt (by simp))
-      (hg.mdifferentiableAt (by simp)), mfderiv_dCLiouvilleField_of_eq_comp hhol hφ h hbij]
-  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.1 h₁, hform.1 h₂, (hfield h₁).1 h₃⟩,
-    fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.2 h₁, hform.2 h₂, (hfield (hpsh.2 h₁)).2 h₃⟩⟩
+  have hfield := mfderiv_val_dCLiouvilleField_compVal_map hK' hK hqO hq hqK hf hf' hff' hqε (p := p)
+  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.1 h₁, hform.1 h₂, (hfield h₁).symm.trans h₃⟩,
+    fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.2 h₁, hform.2 h₂, (hfield (hpsh.2 h₁)).trans h₃⟩⟩
 
 /-- **Stein structures restrict to smaller open sets.** A Stein structure on `O` is a Stein
 structure on every open set `O' ≤ O`. -/
@@ -1261,14 +1310,10 @@ theorem exists_isSteinStructureOn_restrictOpen_of_le
   -- local biholomorphism that the identity induces, so it is strictly plurisubharmonic.
   have hid : Set.MapsTo id (U : Set M) O := fun _ hx ↦ hU hx
   have hidK := ((isPseudoholomorphic_id J).isPseudoholomorphicOn U).mapsToRestrict hid
-  have hpshU (p) : IsManifoldStrictlyPlurisubharmonicAt E (compVal hKU hfU) p := by
-    have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ∞ (map hKU hK hid) :=
-      (mdifferentiable_map hKU hK hid hidK).contMDiff
-    rw [← compVal_comp_map hKU hK hid hf hfU (Function.comp_id f)]
-    exact (hpsh _ (by simpa using val_mem hKU p)).comp
-      ((compVal hK hf).contMDiff.contMDiffAt.of_le (by simp)) (hc.contMDiffAt.of_le (by simp))
-      (bijective_mfderiv_map hKU hK hid
-        ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _) hidK p).1
+  have hpshU (p) : IsManifoldStrictlyPlurisubharmonicAt E (compVal hKU hfU) p :=
+    (isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff hKU hK hid
+      ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _) hidK hf hfU
+      (Function.comp_id f) p).1 (hpsh _ (by simpa using val_mem hKU p))
   obtain ⟨σ, X, h⟩ := exists_isSteinStructureOn_restrictOpen_top hKU hfU hpshU
   refine ⟨hKU, σ, X, h, fun x q hq ↦ ?_⟩
   -- Read the structure on the complex manifold `N'` of `J|_U` on all of `U`, and compare it with
@@ -1279,15 +1324,9 @@ theorem exists_isSteinStructureOn_restrictOpen_of_le
   set g := map hK' hK hS
   obtain ⟨p, rfl⟩ : ∃ p, val hK' p = x := ⟨_, val_ofModel hK' ⟨x, trivial⟩⟩
   obtain rfl : g p = q := val_injective hK (by rw [val_map, hq])
-  have hφ : ⇑(compVal hK' h.contMDiffOn) = compVal hK hf ∘ g :=
-    (compVal_comp_map hK' hK hS hf h.contMDiffOn rfl).symm
-  rw [← h.mfderiv_dCLiouvilleField p,
-    ← mfderiv_dCLiouvilleField_of_eq_comp (mdifferentiable_map hK' hK hS hSK) hφ
-      (hpsh _ (by simp)) (bijective_mfderiv_map hK' hK hS
-        (isLocalDiffeomorph_subtype_val.isLocalDiffeomorphOn _) hSK p),
-    ← mfderiv_comp_apply p ((contMDiff_val hK).mdifferentiableAt (by simp))
-      ((contMDiff_map hK' hK hS contMDiff_subtypeVal.contMDiffOn).mdifferentiableAt (by simp)),
-    val_comp_map, Manifold.mfderiv_subtype_val_comp_apply]
+  rw [mfderiv_val_dCLiouvilleField_compVal_map hK' hK hS
+      (isLocalDiffeomorph_subtype_val.isLocalDiffeomorphOn _) hSK hf h.contMDiffOn rfl rfl
+      (hpsh _ (by simp)), Manifold.mfderiv_subtype_val_comp_apply, h.mfderiv_dCLiouvilleField p]
 
 end RestrictOpen
 
