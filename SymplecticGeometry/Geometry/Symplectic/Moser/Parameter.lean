@@ -153,7 +153,7 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
     refine Subtype.ext (funext fun x ↦ ?_)
     rw [SmoothForm.coe_mpullback, funext (hχ p), hYp']
     refine mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply_of_contDiff hω₀
-      (Subtype.ext (by rw [mextDerivₗ_apply, hβ p])) hc Real.smoothTransition.zero
+      (SmoothForm.mextDerivₗ_eq_iff.2 (hβ p)).symm hc Real.smoothTransition.zero
       Real.smoothTransition.one (hX.of_le (by simp)) hcp fun s _ ↦
         Filter.Eventually.of_forall fun z ↦ ⟨rfl, ?_⟩
     have h := hinv (p, s) z

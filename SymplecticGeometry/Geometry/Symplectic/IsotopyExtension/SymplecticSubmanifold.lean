@@ -245,7 +245,7 @@ theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
         exactForms I V 1 := by
     obtain ⟨β, hdβ, -⟩ := hV (α t) (hαcl t) (hαj t)
     exact (exactForms_succ (I := I) (M := V) 0).symm ▸
-      ⟨β, Subtype.ext ((mextDerivₗ_apply _ _ _).trans hdβ)⟩
+      ⟨β, SmoothForm.mextDerivₗ_eq_iff.2 hdβ⟩
   obtain ⟨h, hh, hdh⟩ := SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms
     ((SymplecticGeometry.isSmoothFamily_mpullback_prodMk (F.velocityForm σ)).mpullback _
       (contMDiff_inclusion hVU)) hex
