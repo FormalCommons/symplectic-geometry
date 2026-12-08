@@ -122,23 +122,13 @@ theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
       mvfderiv 𝓘(ℝ, E) φ (ι x) (J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x v)) = 0) :
     IsJOrthogonallyAttached E (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO) := by
   have hv := IntegrableModel.val_lift hJ ι hιO
-  -- The chain rule through `e` at the points of the lifted sphere.
-  have hchain : ∀ x : F, ‖x‖ = 1 → ∀ w,
-      mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w =
-        mvfderiv 𝓘(ℝ, E) φ (ι x)
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w) :=
-    fun x hx w ↦ by
-      rw [mvfderiv_comp_apply _ (by rw [hv]; exact hφ x hx)
-        ((IntegrableModel.contMDiff_val hJ).mdifferentiableAt (by simp)), hv]
   refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx v ↦ ?_⟩
   · rw [Function.comp_apply, hv]
     exact hpos x hx
   · rw [Function.comp_apply, hv]
     exact heq x hx
-  · -- `rw` cannot move the vector from the tangent space at `e (lift x)` to that at `ι x`.
-    rw [hchain x hx]
-    exact (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
-      (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO x)).trans_lt (hrad x hx)
+  · exact (IntegrableModel.mvfderiv_comp_val_mfderiv_lift hJ hιO (hφ x hx) x).trans_lt
+      (hrad x hx)
   · -- `de` carries `i` to `J`.
     exact (congrArg (mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ)
       (IntegrableModel.lift hJ ι hιO x)) (ofComplexManifold_apply (E := E)

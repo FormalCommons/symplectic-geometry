@@ -1048,10 +1048,7 @@ theorem IsSteinStructureOn.apply_eq_neg_mvfderiv_toEndomorphism
     SmoothBundleForm.eval₂_apply, apply_dCLiouvilleField_of_isInvertible _
       (isInvertible_flat_mextDerivₗ_covectorComplexStructure (h.isStrictlyPlurisubharmonic p)),
     covectorComplexStructure_apply_vec, SmoothForm.mextDerivₗ_ofFunction_apply,
-    IntegrableModel.coe_compVal, mvfderiv_comp_apply _ hfd
-      ((IntegrableModel.contMDiff_val hK).mdifferentiableAt (by simp)),
-    (((IntegrableModel.isPseudoholomorphic_val hK).isPseudoholomorphicAt p).mfderiv_apply_commute
-      u)]
+    IntegrableModel.coe_compVal, IntegrableModel.mvfderiv_comp_val_toEndomorphism hK hfd]
 
 open IntegrableModel in
 /-- **Stein structures pull back along local diffeomorphisms.** If `(J, σ, X, f)` is a Stein
