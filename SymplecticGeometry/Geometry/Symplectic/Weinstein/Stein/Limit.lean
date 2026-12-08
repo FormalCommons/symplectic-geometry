@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.EventualValue
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Induction
 public import SymplecticGeometry.Topology.LocallyEventuallyConst
@@ -14,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.EventualValue
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
 import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
