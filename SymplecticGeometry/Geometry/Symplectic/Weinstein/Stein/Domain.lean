@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Level
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 
@@ -28,7 +29,9 @@ field of `φ` near the boundary of `W`, and every critical point of `φ` is the 
 point of `W`. This is the first half of Giroux's Corollary 18 [Giroux2017]. The second half makes
 `∂W` a regular level: after a diffeomorphism of `N`, `W` becomes the sublevel `{ψ ≤ 0}` of a
 smooth function `ψ`, strictly plurisubharmonic there, with `∂W` the regular level `{ψ = 0}` and
-with the form of `ψ` restricting to `σ`.
+with the form of `ψ` restricting to `σ`. Restricted to the open sublevel `{ψ < 0}`, this makes
+the interior of `W` diffeomorphic to a complex manifold with a negative strictly plurisubharmonic
+function whose form is `σ` and whose sublevels `{ψ ≤ -ε}` are compact.
 
 ## Main results
 
@@ -42,6 +45,10 @@ with the form of `ψ` restricting to `σ`.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`:
   the boundary of a compact Weinstein domain as a regular level of a function that is strictly
   plurisubharmonic on its sublevel, with its form and finitely many critical points.
+* `SymplecticGeometry.IsWeinsteinDomain.exists_diffeomorph_interior_mpullback_eq`: the interior
+  of a compact Weinstein domain is diffeomorphic to a complex manifold with a negative strictly
+  plurisubharmonic function `ψ` whose form restricts to `σ`, whose sublevels `{ψ ≤ -ε}` are
+  compact, and whose finitely many critical points lie in one of them.
 
 ## Implementation notes
 
@@ -69,6 +76,17 @@ regular level, `SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_m
 by a diffeomorphism `Θ` with `Θ^* ω_ψ = ω_φ` on `{ρ ≤ 0}`; the critical points of `ψ` there are
 among those of `φ`, which lie in the compact image of `W` and are finitely many there, since `φ`
 is generalized Morse.
+
+For the interior, the open sublevel `{ψ < 0}` (`Continuous.sublevelOpens`) is the image of the
+interior of `W`, since `ι` is injective and sends `∂W` onto `{ψ = 0}`. The inclusion of an open
+subset is pseudoholomorphic (`TauCeti.isPseudoholomorphic_ofComplexManifold_subtype_val`), so the
+form of the restricted function is the restricted form
+(`SymplecticGeometry.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`), and the
+restriction of `ι` is a symplectic map between manifolds of the same dimension, hence a local
+diffeomorphism (`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`), and a
+diffeomorphism by `IsLocalDiffeomorph.diffeomorphOfBijective`. Strict plurisubharmonicity and the
+critical points restrict to the open subset by
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp` and `TauCeti.criticalPoints_comp_subtypeVal`.
 
 ## References
 
@@ -301,6 +319,113 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq
     intro p hp
     obtain ⟨q, -, rfl⟩ := hcrit hp
     exact ⟨hp, mem_range_self q⟩
+
+/-- **The interior of a Weinstein domain with a negative potential of its form.** Let
+`(W, σW, Y, f)` be a compact Weinstein domain with top level `c`, modelled on `𝓡∂ (n + 1)`, and `E`
+a finite-dimensional complex normed space of real dimension `n + 1`. Then there are a complex
+manifold `N` modelled on `E`, a smooth function `ψ < 0` on `N`, strictly plurisubharmonic at
+every point and with every sublevel `{ψ ≤ -ε}`, `ε > 0`, compact, and a diffeomorphism `e` from
+the interior of `W` onto `N` pulling the form `ω_ψ = d(-dψ ∘ i)` of `ψ` back to the restriction
+of `σW` to the interior, such that `ψ` has finitely many critical points, all in one sublevel
+`{ψ ≤ -ε}` with `ε > 0`. -/
+theorem exists_diffeomorph_interior_mpullback_eq
+    (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (ψ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯)
+      (e : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), 𝓘(ℝ, E)⟯ N),
+      (∀ p, ψ p < 0) ∧ (∀ p, IsManifoldStrictlyPlurisubharmonicAt E ψ p) ∧
+      (∀ ε > 0, IsCompact (ψ ⁻¹' Iic (-ε))) ∧
+      SmoothForm.mpullback e e.contMDiff
+        (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))) =
+        SmoothForm.mpullback Subtype.val
+          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW ∧
+      (criticalPoints 𝓘(ℝ, E) ψ).Finite ∧
+      ∃ ε > 0, criticalPoints 𝓘(ℝ, E) ψ ⊆ ψ ⁻¹' Iic (-ε) := by
+  obtain ⟨N₀, _, _, _, ι, hι, ψ₀, hinj, hrange, hbd, hpsh, -, hω, hfin⟩ :=
+    hW.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq hE
+  -- `N` is the open sublevel `{ψ₀ < 0}`, and `ψ` the restriction of `ψ₀` to it.
+  have hψ₀c : Continuous ψ₀ := ψ₀.contMDiff.continuous
+  let U := hψ₀c.sublevelOpens 0
+  have hU {y : N₀} : y ∈ U ↔ ψ₀ y < 0 := hψ₀c.mem_sublevelOpens
+  let incl : C^∞⟮𝓘(ℝ, E), U; 𝓘(ℝ, E), N₀⟯ := ⟨Subtype.val, contMDiff_subtypeVal⟩
+  let ψ : C^∞⟮𝓘(ℝ, E), U; ℝ⟯ := ψ₀.comp incl
+  have hψ : ⇑ψ = ψ₀ ∘ Subtype.val :=
+    funext fun p ↦ ContMDiffMap.comp_apply ψ₀ incl p
+  have hψU (p : U) : ψ p < 0 := by
+    rw [hψ, comp_apply, ← hU]
+    exact p.property
+  have hψ₀ (p : U) : ψ₀ p ≤ 0 := by
+    have := (hψU p).le
+    rwa [hψ, comp_apply] at this
+  -- `ι` maps the interior of `W` bijectively onto `N`.
+  have hιU (p : (𝓡∂ (n + 1)).interior W) : ι p ∈ U := by
+    rw [hU]
+    refine lt_of_le_of_ne (hrange.subset (mem_range_self _)) fun h0 ↦ ?_
+    obtain ⟨q, hq, hqp⟩ := hbd.ge (show ι p ∈ ψ₀ ⁻¹' {0} from h0)
+    rw [hinj hqp, ← (𝓡∂ (n + 1)).compl_interior] at hq
+    exact hq p.property
+  let g : (𝓡∂ (n + 1)).interior W → U := fun p ↦ ⟨ι p, hιU p⟩
+  have hg : Subtype.val ∘ g = ι ∘ Subtype.val := rfl
+  have hval := (𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (M := W) (n := ∞)
+  have hgs : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ, E) ∞ g := by
+    rw [← ContMDiff.subtypeVal_comp_iff, hg]
+    exact hι.comp hval.contMDiff
+  have hbij : Bijective g := by
+    refine ⟨fun p q hpq ↦ Subtype.val_injective (hinj (congrArg Subtype.val hpq)), fun y ↦ ?_⟩
+    obtain ⟨p, hp⟩ : (y : N₀) ∈ range ι := hrange.ge (hU.1 y.property).le
+    have hpi : p ∈ (𝓡∂ (n + 1)).interior W := by
+      by_contra hpb
+      rw [← mem_compl_iff, (𝓡∂ (n + 1)).compl_interior] at hpb
+      have h0 : (y : N₀) ∈ ψ₀ ⁻¹' {0} := hbd ▸ ⟨p, hpb, hp⟩
+      exact (hU.1 y.property).ne h0
+    exact ⟨⟨p, hpi⟩, Subtype.ext hp⟩
+  -- The form of `ψ` is the restriction of that of `ψ₀`, so `g` pulls it back to `σW°`.
+  have hωU := mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp contMDiff_subtypeVal
+    (isPseudoholomorphic_ofComplexManifold_subtype_val U) hψ
+  have hgω : SmoothForm.mpullback g hgs
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E U).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))) =
+      SmoothForm.mpullback Subtype.val hval.contMDiff σW := by
+    rw [← hωU, ← hω, SmoothForm.mpullback_mpullback_of_comp_eq hgs contMDiff_subtypeVal
+      hval.contMDiff hι hg]
+  -- A symplectic map between manifolds of the same dimension is a local diffeomorphism.
+  have hloc : IsLocalDiffeomorph (𝓡 (n + 1)) 𝓘(ℝ, E) ∞ g := fun p ↦ by
+    rw [← IsLocalDiffeomorphAt.subtypeVal_comp_iff, hg]
+    exact (hval p).comp
+      (hg := ((SmoothTwoForm.isSymplecticMap_iff_mpullback_eq hι).2 hω).isLocalDiffeomorphAt
+        hW.isStrongFilling.isSymplectic.isNondegenerate hι
+        (finrank_euclideanSpace_fin.trans hE.symm) p.property)
+  let e := hloc.diffeomorphOfBijective hbij
+  -- The critical points of `ψ` are those of `ψ₀` in `N`.
+  have hcfin : (criticalPoints 𝓘(ℝ, E) ψ).Finite := by
+    refine (hfin.preimage Subtype.val_injective.injOn).subset fun p hp ↦ ?_
+    rw [hψ, criticalPoints_comp_subtypeVal] at hp
+    exact ⟨hp, hψ₀ p⟩
+  refine ⟨U, _, _, inferInstance, ψ, e, hψU, fun p ↦ ?_, fun ε hε ↦ ?_, ?_, hcfin, ?_⟩
+  · -- Strict plurisubharmonicity restricts along the holomorphic inclusion.
+    rw [hψ]
+    exact (hpsh _ (hψ₀ p)).comp (ψ₀.contMDiff.of_le (by simp)).contMDiffAt
+      contMDiff_subtypeVal.contMDiffAt (TauCeti.Manifold.mfderiv_subtype_val_injective p)
+  · -- `{ψ ≤ -ε}` is a closed subset of the compact image of `W`, inside `N`.
+    have himage : Subtype.val '' (ψ ⁻¹' Iic (-ε)) = ψ₀ ⁻¹' Iic (-ε) := by
+      ext y
+      refine ⟨?_, fun hy ↦ ⟨⟨y, hU.2 (lt_of_le_of_lt hy (neg_neg_iff_pos.2 hε))⟩, ?_, rfl⟩⟩
+      · rintro ⟨p, hp, rfl⟩
+        simpa [hψ] using hp
+      · simpa [hψ] using hy
+    rw [Subtype.isCompact_iff, himage]
+    refine (isCompact_range hι.continuous).of_isClosed_subset
+      (isClosed_Iic.preimage hψ₀c) fun y hy ↦ hrange.ge ?_
+    exact le_trans hy (neg_nonpos.2 hε.le)
+  · rw [SmoothForm.mpullback_congr _ hgs (hloc.coe_diffeomorphOfBijective hbij), hgω]
+  · -- A finite set of negative values lies below some `-ε < 0`.
+    have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ p ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ p ≤ -ε :=
+      hcfin.eventually_all.2 fun p _ ↦ nhdsWithin_le_nhds <|
+        (eventually_lt_nhds (neg_pos.2 (hψU p))).mono fun ε hε ↦ le_neg.2 hε.le
+    obtain ⟨ε, hε, hεpos⟩ := (hev.and self_mem_nhdsWithin).exists
+    exact ⟨ε, hεpos, hε⟩
 
 end IsWeinsteinDomain
 

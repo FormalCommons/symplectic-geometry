@@ -20965,8 +20965,7 @@ does.
   `IsLocalDiffeomorph.diffeomorphOfBijective` give `e`. `ψ ⁻¹' Iic (-ε)`
   is a closed subset of the compact image of `W`, inside `N`. The
   critical points of `ψ` are those of `ψ₀` in `N` (Tau Ceti's
-  `IsLocalDiffeomorph.criticalPoints_comp` with
-  `isLocalDiffeomorph_subtype_val`), which are finite by
+  `criticalPoints_comp_subtypeVal`), which are finite by
   27e5, and a finite set of negative values has a negative maximum.
   250 lines.
 - 27, `Complement/Stein.lean`: with the hypotheses of
