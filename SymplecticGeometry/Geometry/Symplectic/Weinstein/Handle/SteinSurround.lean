@@ -84,27 +84,6 @@ private theorem exists_radius_image_closedBall_subset {F : Type*} [NormedAddComm
   · rw [Real.dist_eq, abs_of_pos (by linarith)]
     linarith
 
-/-- A Stein structure `(J|_W, σS, XS, ψ|_W)` on all of an open set `W` agrees, at the points of
-`W` in an open set `U`, with `(σ, X)`, if `ψ = f` on `U` and `(J, σ, X, f)` agrees on `U` with
-a Stein structure `(J₁, σ₁, X₁, f₁)` on an open set `O₁ ≥ U`. -/
-private theorem IsSteinStructureOn.eq_of_restrictOpen {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
-    {W U : TopologicalSpace.Opens M} {σS : SmoothTwoForm 𝓘(ℝ, E) W}
-    {XS : (x : W) → TangentSpace 𝓘(ℝ, E) x} {ψ : M → ℝ}
-    (hSt : IsSteinStructureOn (J.restrictOpen W) σS XS (ψ ∘ Subtype.val) ⊤)
-    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
-    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ₁ : SmoothTwoForm 𝓘(ℝ, E) M}
-    {X₁ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₁ : M → ℝ} {O₁ : TopologicalSpace.Opens M}
-    (h₁ : IsSteinStructureOn J₁ σ₁ X₁ f₁ O₁) (hU : U ≤ O₁)
-    (hJ : ∀ x ∈ U, J.toEndomorphism x = J₁.toEndomorphism x) (hσ : ∀ x ∈ U, σ.val x = σ₁.val x)
-    (hX : ∀ x ∈ U, X x = X₁ x) (hff : Set.EqOn f f₁ U) (hf : Set.EqOn ψ f U) (x : W)
-    (hx : (x : M) ∈ U) :
-    σS.val x = σ.val x ∧ XS x = X x := by
-  have h : IsSteinStructureOn J σ X f U := (h₁.mono hU).congr hJ hσ hX hff
-  have h' := h.pullback (TauCeti.isLocalDiffeomorph_subtype_val (U := W))
-  rw [localPullback_subtype_val] at h'
-  have H := h'.eq_of_eqOn (hSt.mono le_top) (fun y hy ↦ hf hy) (x := x) hx
-  rwa [SmoothForm.coe_mpullback_subtype_val_apply, VectorField.mpullback_subtypeVal_apply] at H
-
 omit [FiniteDimensional ℂ E] in
 /-- The definite split of the critical Hessian of `f₁` at `p` along the tangent image of `ι` at `0`
 passes to a map `ι'` equal to `ι` near `0` with `ι' 0 = p`, and to a function `φ'` equal to `f₁`
@@ -692,25 +671,25 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
         ⟨fun h ↦ by linarith [hCf y h], by linarith⟩
       have hψ : Set.EqOn ψ' (ft 1) U₁ := fun y (hy : f y < -2 * ε) ↦ by
         rw [hψf y (by linarith), (hCfix 1 y (hU₁ y hy).1).2.2]
-      have h := hSt.eq_of_restrictOpen hS (U := U₁) (fun y hy ↦ hO (hU₁ y hy).2)
+      have h := (((hS.mono (O' := U₁) fun y hy ↦ hO (hU₁ y hy).2).congr
         (fun y hy ↦ hJG' y (hfG' (hU₁ y hy).2)) (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).1)
-        (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.1) (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.2)
-        hψ x hx
+        (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.1)
+        fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.2).eq_of_eqOn_restrictOpen hSt hψ (x := x) hx)
       exact ⟨h.1, h.2, hψ hx⟩
     · set U₂ : TopologicalSpace.Opens M :=
         ⟨V' ∩ W₁ ∩ (N' \ K₁), (hV'o.inter W₁.isOpen).inter (hN'.sdiff hK₁.isClosed)⟩
       have hψ : Set.EqOn ψ' (ft 1) U₂ := fun y hy ↦ by
         rw [hV'ψ hy.1.1, hφ'W₁ hy.1.2, hΓf y (Or.inl hy.2)]
-      have h := hSt.eq_of_restrictOpen hSW₁ (U := U₂) (fun y hy ↦ hy.1.2) (fun _ _ ↦ rfl)
+      have h := (((hSW₁.mono (O' := U₂) fun y hy ↦ hy.1.2).congr (fun _ _ ↦ rfl)
         (fun y hy ↦ (hN'fix y hy.2.1).1.trans (hK₁fix y hy.2.2).1)
         (fun y hy ↦ (hN'fix y hy.2.1).2.1.trans (hK₁fix y hy.2.2).2.1)
-        (fun y hy ↦ hΓf y (Or.inl hy.2)) hψ x ⟨⟨hx, hx₁⟩, hx₂⟩
+        fun y hy ↦ hΓf y (Or.inl hy.2)).eq_of_eqOn_restrictOpen hSt hψ (x := x)
+          ⟨⟨hx, hx₁⟩, hx₂⟩)
       exact ⟨h.1, h.2, hψ ⟨⟨hx, hx₁⟩, hx₂⟩⟩
     · set U₃ : TopologicalSpace.Opens M := ⟨V' ∩ W₂, hV'o.inter hW₂o⟩
       have hψ : Set.EqOn ψ' (ft 1) U₃ := fun y hy ↦ by rw [hV'ψ hy.1, hφ'W₂ hy.2]
-      have h := hSt.eq_of_restrictOpen hSU' (U := U₃)
-        (fun y hy ↦ (hclW₂ (subset_closure hy.2)).1.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-        (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hψ x ⟨hx, hx₁⟩
+      have h := ((hSU'.mono (O' := U₃) fun y hy ↦
+        (hclW₂ (subset_closure hy.2)).1.1).eq_of_eqOn_restrictOpen hSt hψ (x := x) ⟨hx, hx₁⟩)
       exact ⟨h.1, h.2, hψ ⟨hx, hx₁⟩⟩
   have hcritq := hE.mem_criticalPoints_and_stableSet_subset (W := W) (c₀ := c₀)
     (fun x hx hxc hxl ↦ (hψcrit x (hWO₇ hx) hxc hxl).imp (fun h ↦ h.trans hι'0)
