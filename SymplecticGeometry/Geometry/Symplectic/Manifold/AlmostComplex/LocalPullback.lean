@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 public import TauCeti.Geometry.Symplectic.Manifold.Opens
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Glue
@@ -211,12 +212,9 @@ theorem localPullback_toEndomorphism_congr {f g : X → Y} (hf : IsLocalDiffeomo
     (hfg : f =ᶠ[𝓝 z] g) :
     (localPullback hf J).toEndomorphism z = (localPullback hg J).toEndomorphism z := by
   ext v
-  -- `mfderiv_eq` gives the differentials up to `tangentSpaceCast`, the identity of the model
-  -- space between the tangent spaces at `f z` and `g z`, for which Mathlib has no lemma.
-  have hd (w : TangentSpace I z) : mfderiv I I' f z w = mfderiv I I' g z w :=
-    DFunLike.congr_fun hfg.mfderiv_eq w
   apply (hf.isInvertible_mfderiv (by simp) z).injective
-  rw [mfderiv_localPullback_apply, hd, hd, mfderiv_localPullback_apply]
+  rw [mfderiv_localPullback_apply, hfg.mfderiv_apply_eq, hfg.mfderiv_apply_eq,
+    mfderiv_localPullback_apply]
   exact J.apply_congr hfg.eq_of_nhds _
 
 /-- Let a local diffeomorphism `q : U → V` between open sets of `X`, followed by the inclusion of
