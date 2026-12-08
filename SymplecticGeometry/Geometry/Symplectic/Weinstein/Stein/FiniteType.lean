@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.CriticalValue
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # A Stein structure after finitely many critical levels
@@ -425,14 +426,14 @@ variable [T2Space M] {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → Tangen
 /-- **Moser's step for a homotopy that only scales the form above a level.** Let
 `t ↦ (ωt t, Xt t, ft t)` be a Weinstein homotopy from `(ω, X)` on a Hausdorff manifold, `f` a
 proper function bounded below, `c₁` a level, and `κ : [0, 1] → ℝ` smooth and positive with
-`κ 0 = 1`, such that on `{f ≥ c₁}` the form at time `t` is `κ t • ω` and the field is `X`. Then
+`κ 0 = 1`, such that on `{f > c₁}` the form at time `t` is `κ t • ω` and the field is `X`. Then
 there is a diffeotopy `Φ` of `M`, fixing at all times every point of `{f > c₁}`, with
 `Φ_t^* ((κ t)⁻¹ • ωt t) = ω` for every `t`. -/
 theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt ft)
     (hω : ωt 0 = ω) (hX : Xt 0 = X) {f : M → ℝ} (hf : IsProperMap f) (hfb : BddBelow (range f))
     (c₁ : ℝ) {κ : unitInterval → ℝ} (hκ : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ) (hκ0 : κ 0 = 1)
-    (hκpos : ∀ t, 0 < κ t) (hωt : ∀ t x, c₁ ≤ f x → (ωt t).val x = κ t • ω.val x)
-    (hXt : ∀ t x, c₁ ≤ f x → Xt t x = X x) :
+    (hκpos : ∀ t, 0 < κ t) (hωt : ∀ t x, c₁ < f x → (ωt t).val x = κ t • ω.val x)
+    (hXt : ∀ t x, c₁ < f x → Xt t x = X x) :
     ∃ Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M, (∀ t x, c₁ < f x → Φ (t, x) = x) ∧
       ∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
         ((κ t)⁻¹ • ωt t) = ω := by
@@ -450,23 +451,18 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
       rw [SmoothTwoForm.coe_interiorₗ, hY, ContMDiffSection.coeFn_mk]
   have hdβ (t : unitInterval) : mextDeriv (β t).val = ((κ t)⁻¹ • ωt t - (κ 0)⁻¹ • ωt 0).val := by
     rw [← SmoothForm.mextDerivₗ_eq_iff, map_sub, map_smul, hd, hd, hκ0, inv_one, one_smul]
-  -- The primitives vanish on `{f ≥ c₁}`, so off the compact sublevel `{f ≤ c₁}`.
-  obtain ⟨b, hb⟩ := hfb
-  have hK : IsCompact (f ⁻¹' Icc b c₁) := hf.isCompact_preimage isCompact_Icc
-  have hβK (t : unitInterval) (x : M) (hx : x ∉ f ⁻¹' Icc b c₁) : (β t).val x = 0 := by
-    have hx : c₁ ≤ f x := le_of_lt (not_le.1 fun h ↦ hx ⟨hb ⟨x, rfl⟩, h⟩)
+  -- The primitives vanish on `{f > c₁}`, so off the compact sublevel `{f ≤ c₁}`.
+  have hK : IsCompact (f ⁻¹' Iic c₁) := hf.isCompact_preimage_Iic hfb c₁
+  have hβK (t : unitInterval) (x : M) (hx : x ∉ f ⁻¹' Iic c₁) : (β t).val x = 0 := by
+    have hx : c₁ < f x := by simpa using hx
     ext v
-    rw [hβ, SmoothBundleForm.sub_apply, SmoothBundleForm.smul_apply, SmoothTwoForm.coe_interiorₗ,
-      SmoothTwoForm.coe_interiorₗ, hY, ContinuousAlternatingMap.sub_apply,
-      ContinuousAlternatingMap.smul_apply, RoughForm.interior_apply, RoughForm.interior_apply,
-      ContMDiffSection.coeFn_mk, ContMDiffSection.coeFn_mk, hωt t x hx, hωt 0 x hx, hXt t x hx,
-      hXt 0 x hx, hκ0, one_smul, ContinuousAlternatingMap.smul_apply, inv_smul_smul₀ (hκpos t).ne',
-      sub_self, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    rw [hβ, hY]
+    simp [RoughForm.interior_apply, hωt t x hx, hXt t x hx, (hκpos t).ne']
   obtain ⟨Φ, hΦK, hΦ⟩ := SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily
     (τ := fun t ↦ (κ t)⁻¹ • ωt t)
     (fun t ↦ (hH.isWeinsteinStructure t).isSymplectic.smul _ (inv_ne_zero (hκpos t).ne')) hβs
     hdβ hK hβK
-  refine ⟨Φ, fun t x hx ↦ hΦK t x fun h ↦ (not_le.2 hx) h.2, fun t ↦ ?_⟩
+  refine ⟨Φ, fun t x hx ↦ hΦK t x (by simpa using hx), fun t ↦ ?_⟩
   rw [hΦ t, hκ0, inv_one, one_smul]
 
 end IsWeinsteinHomotopy
