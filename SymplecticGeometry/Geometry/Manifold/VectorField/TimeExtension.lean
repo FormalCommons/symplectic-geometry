@@ -113,17 +113,10 @@ variable [IsManifold I 1 M]
 `timeExtendVectorField` of the family of vector fields. -/
 theorem timeExtendSection_eq_timeExtendVectorField
     (Z : unitInterval → Π x : M, TangentSpace I x) :
-    timeExtendSection E Z = timeExtendVectorField Z := by
-  funext t x
-  set e := trivializationAt E (TangentSpace I) x
-  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
-  have hL (v : TangentSpace I x) : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v :=
-    (congrFun (e.coe_linearMapAt_of_mem hx) v).symm
-  rw [← e.symm_apply_apply_mk hx (timeExtendSection E Z t x), ← e.symm_apply_apply_mk hx
-    (timeExtendVectorField Z t x), trivializationAt_timeExtendSection Z x hx,
-    hL (timeExtendVectorField Z t x), timeExtendVectorField_def]
-  exact congrArg _ ((LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ x) _
-    (t, x)).trans (timeExtend_congr (fun r ↦ (hL (Z r x)).symm) t)).symm
+    timeExtendSection E Z = timeExtendVectorField Z :=
+  funext₂ fun t x ↦ timeExtendSection_eq_timeExtend (X := M)
+    (tT := instTopologicalSpaceTangentBundle (I := I)) (hFB := TangentSpace.fiberBundle)
+    (hVB := TangentSpace.vectorBundle) Z t x
 
 end Tangent
 
