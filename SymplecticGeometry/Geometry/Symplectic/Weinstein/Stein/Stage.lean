@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Handle
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
+public import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # One stage of the induction over sublevels
