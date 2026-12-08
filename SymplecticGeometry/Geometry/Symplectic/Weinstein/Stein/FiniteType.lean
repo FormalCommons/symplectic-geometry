@@ -530,8 +530,7 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
     ((hH.isSmoothFamily.interiorₗ hH.contMDiff_fieldSection).fun_smul
       (hκ.inv₀ fun t ↦ (hκpos t).ne')).sub (isSmoothFamily_const _)
   have hd (t : unitInterval) : mextDerivₗ 𝓘(ℝ, E) 1 ((ωt t).interiorₗ (Y t)) = ωt t :=
-    (hH.isWeinsteinStructure t).mextDerivₗ_eq_of_val_eq_interior fun _ ↦ by
-      rw [SmoothTwoForm.coe_interiorₗ, hY, IsWeinsteinHomotopy.coe_fieldSection]
+    hH.mextDerivₗ_interiorₗ_fieldSection t
   have hdβ (t : unitInterval) : mextDeriv (β t).val = ((κ t)⁻¹ • ωt t - (κ 0)⁻¹ • ωt 0).val := by
     rw [← SmoothForm.mextDerivₗ_eq_iff, map_sub, map_smul, hd, hd, hκ0, inv_one, one_smul]
   -- The primitives vanish on `{f > c₁}`, so off the compact sublevel `{f ≤ c₁}`.

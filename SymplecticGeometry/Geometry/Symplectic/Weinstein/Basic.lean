@@ -58,7 +58,9 @@ results that need it take.
   the tangent bundle.
 * `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
   `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_eq_of_val_eq_interior`: the same for a
-  smooth one-form equal to `ι_X ω` at every point.
+  smooth one-form equal to `ι_X ω` at every point, and
+  `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_interiorₗ_fieldSection`: the same for the
+  bundled `ι_X ω`.
 * `SymplecticGeometry.IsWeinsteinStructure.isSmoothForm_interior`: `ι_X ω` is a smooth form.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
@@ -285,6 +287,13 @@ theorem mextDerivₗ_eq_of_val_eq_interior (hW : IsWeinsteinStructure ω X f)
     {α : SmoothForm 𝓘(ℝ, E) M ℝ 1} (hα : ∀ x, α.val x = RoughForm.interior X ω.val x) :
     mextDerivₗ 𝓘(ℝ, E) 1 α = ω :=
   SmoothForm.mextDerivₗ_eq_iff.2 <| by rw [funext hα, hW.mextDeriv_interior]
+
+/-- The interior product `ι_X ω` of a Weinstein structure `(ω, X, f)`, a smooth one-form, is a
+primitive of `ω`. -/
+theorem mextDerivₗ_interiorₗ_fieldSection (hW : IsWeinsteinStructure ω X f) :
+    mextDerivₗ 𝓘(ℝ, E) 1 (ω.interiorₗ hW.fieldSection) = ω :=
+  hW.mextDerivₗ_eq_of_val_eq_interior fun _ ↦ by
+    rw [SmoothTwoForm.coe_interiorₗ, coe_fieldSection]
 
 /-- Reparametrizing the function of a Weinstein structure `(ω, X, f)` by a smooth `h : ℝ → ℝ`
 with `h' > 0` at every value of `f` gives a Weinstein structure `(ω, X, h ∘ f)`, as long as
