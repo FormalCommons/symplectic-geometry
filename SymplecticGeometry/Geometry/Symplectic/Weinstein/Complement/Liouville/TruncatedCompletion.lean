@@ -79,11 +79,11 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [
 
 /-- **A compact filling of an open set that collapses onto a boundary map.** For a two-form `σ`
 on `M`, an open set `O` of `M` with a one-form `η` on it, a manifold `S` modelled on `IS` and a
-map `g : S → M`: there are a compact manifold `W` with boundary, modelled on the half-space of
-dimension `n + 1` and in the universe of `M`, a form `σ_W` and a field `Y` making `W` a strong
-filling with `U = univ`, a continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto `S`, a
-diffeomorphism `Ψ` of the charted interior of `W` onto `O`, a real `T` and a function
-`H : W → ℝ` such that
+map `g : S → M`: there are a compact Hausdorff manifold `W` with boundary, modelled on the
+half-space of dimension `n + 1` and in the universe of `M`, a form `σ_W` and a field `Y` making
+`W` a strong filling with `U = univ`, a continuous map `q : W → M`, a diffeomorphism `e` of `∂W`
+onto `S`, a diffeomorphism `Ψ` of the charted interior of `W` onto `O`, a real `T` and a
+function `H : W → ℝ` such that
 * `q` is `Ψ` on the interior;
 * `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`;
 * `Ψ` pulls `η` back to the restriction of `ι_Y σ_W` to the interior;
@@ -97,7 +97,7 @@ his statement. -/
 def HasCollapsingFilling (n : ℕ) (σ : SmoothTwoForm I M) (O : TopologicalSpace.Opens M)
     (η : SmoothForm I O ℝ 1) (IS : ModelWithCorners ℝ ES HS) (g : S → M) : Prop :=
   ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-    (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+    (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
     (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
     (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S)
     (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (T : ℝ) (H : W → ℝ),
@@ -120,7 +120,7 @@ theorem hasCollapsingFilling_def {n : ℕ} {σ : SmoothTwoForm I M} {O : Topolog
     {η : SmoothForm I O ℝ 1} {IS : ModelWithCorners ℝ ES HS} {g : S → M} :
     HasCollapsingFilling n σ O η IS g ↔
       ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-        (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+        (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
         (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
         (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S)
         (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (T : ℝ) (H : W → ℝ),
@@ -341,7 +341,8 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
   have _ := hW.isManifold_truncationChartedSpace hT
   refine ⟨{z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}, inferInstance,
     hW.truncationChartedSpace hT, hW.isManifold_truncationChartedSpace hT,
-    inferInstance, _, _, truncationMap f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he _,
+    inferInstance, inferInstance, _, _,
+    truncationMap f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he _,
     (hW.truncationBoundaryDiffeomorph hT).symm.trans e₀.symm,
     truncationInteriorDiffeomorph f hW ι hk hkε hsrc e₀ he hs h0 hι hpq hε
       (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
