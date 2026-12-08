@@ -321,12 +321,18 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   and the open set `O₈` where that structure is the end structure. -/
   have hpφ' : φ' p = f p := by
     rw [hφ', Set.piecewise_eq_of_mem _ _ _ (hι'0 ▸ hι'W₂ 0), (hN'fix p hpN').2.2, hp₁]
+  set P := {q | IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hψ') q}
+    with hP
+  have hPo : IsOpen P := isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt
+    ((IntegrableModel.compVal hJ hψ').contMDiff.of_le (by simp))
   set W : TopologicalSpace.Opens M :=
-    ⟨{x | x ∈ O₇ ∧ ∀ q, IntegrableModel.val hJ q = x →
-      IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hψ') q}, sorry⟩ with hWdef
-  have hWO₇ : W ≤ O₇ := fun x hx ↦ hx.1
+    ⟨IntegrableModel.val hJ '' P, (IntegrableModel.isOpenEmbedding_val hJ).isOpenMap _ hPo⟩
+    with hWdef
+  have hWO₇ : W ≤ O₇ := by
+    rintro _ ⟨q, -, rfl⟩
+    exact IntegrableModel.val_mem hJ q
   obtain ⟨-, σS, XS, hSt, -⟩ := exists_isSteinStructureOn_restrictOpen_of_le hJ hψ' hWO₇
-    fun q hq ↦ hq.2 q rfl
+    fun q ⟨q', hq', hqq'⟩ ↦ IntegrableModel.val_injective hJ hqq' ▸ hq'
   set O₈ : Set M := ((W : Set M) ∩ f ⁻¹' Set.Iio (-2 * ε)) ∪
     ((W : Set M) ∩ V' ∩ W₁ ∩ (N' \ K₁)) ∪ ((W : Set M) ∩ V' ∩ W₂) with hO₈
   have hO₈o : IsOpen O₈ :=
