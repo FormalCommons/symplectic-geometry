@@ -235,7 +235,10 @@ is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the c
   disc that equals the end structure near the compact part `Δ⁻` of the stable set between two
   levels below `p`, and near `p`.
 * `SymplecticGeometry.SteinGerm`: the data and properties of the Stein germ along the stable disc
-  that the next theorem gives.
+  that the next theorem gives, with the basic facts about the end of its homotopy:
+  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.ft_one_apply`,
+  `SteinGerm.isManifoldNondegenerateCriticalPoint_ft_one` and
+  `SteinGerm.mem_criticalPoints_ft_one`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
   model followed by the normal form near the stable disc, a Weinstein homotopy fixed off a compact
   set where `f > -ε`, creating no critical point, whose end structure is Stein for some `J'` on
@@ -1284,6 +1287,34 @@ structure SteinGerm [T2Space M] (σ : SmoothTwoForm 𝓘(ℝ, E) M)
   stableSet_inter_Icc_subset_G' : isWeinsteinStructure₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ G'
   preimage_Iic_subset_G' : f ⁻¹' Set.Iic 0 ⊆ G'
   toEndomorphism_eq (x : M) : x ∈ G' → J'.toEndomorphism x = J₀.toEndomorphism x
+
+namespace SteinGerm
+
+variable [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+  {f : M → ℝ} {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {p : M} {a₂ ε : ℝ}
+  (G : SteinGerm σ X f J₀ p a₂ ε)
+
+/-- The end `(ωt 1, Xt 1, ft 1)` of the homotopy of a Stein germ is a Weinstein structure. -/
+theorem isWeinsteinStructure_one : IsWeinsteinStructure (G.ωt 1) (G.Xt 1) (G.ft 1) :=
+  G.isWeinsteinHomotopy.isWeinsteinStructure 1
+
+/-- The end function of the homotopy of a Stein germ takes the value `f p` at `p`. -/
+theorem ft_one_apply : G.ft 1 p = f p :=
+  (G.eq₁_of_mem_N' p G.mem_N').2.2.trans G.f₁_apply
+
+/-- The point `p` is a nondegenerate critical point of the end function of the homotopy of a
+Stein germ. -/
+theorem isManifoldNondegenerateCriticalPoint_ft_one :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (G.ft 1) p :=
+  G.isManifoldNondegenerateCriticalPoint₁.congr_of_eventuallyEq
+    (Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦
+      (G.eq₁_of_mem_N' x hx).2.2.symm)
+
+/-- The point `p` is a critical point of the end function of the homotopy of a Stein germ. -/
+theorem mem_criticalPoints_ft_one : p ∈ criticalPoints 𝓘(ℝ, E) (G.ft 1) :=
+  G.isManifoldNondegenerateCriticalPoint_ft_one.mem_criticalPoints
+
+end SteinGerm
 
 open Metric in
 /-- **The Weinstein structure made Stein near the stable disc.** Let `(σ, X, f)` be a Weinstein

@@ -326,7 +326,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       hεp
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   have hfc : Continuous f := hW.isProperMap.continuous
-  have hE := G.isWeinsteinHomotopy.isWeinsteinStructure 1
+  have hE := G.isWeinsteinStructure_one
   set S₁ := G.isWeinsteinStructure₁.flow.stableSet p with hS₁
   set Dm := S₁ ∩ G.f₁ ⁻¹' Set.Icc a₂ 0 with hDm
   -- The values of `f` on `K` lie in `(-ε, f p + ε)`, as `K ⊆ C` and `ft 0 = f`.
@@ -442,7 +442,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hφ'φ : Set.EqOn φ' f (f ⁻¹' Set.Iic 0) := fun x (hx : f x ≤ 0) ↦
     hφ'W₁ (hδW₁ (show f x < δ by linarith))
   have hpφ' : φ' p = f p := by
-    rw [hφ'W₂ (hι'0 ▸ hι'W₂ 0), (G.eq₁_of_mem_N' p G.mem_N').2.2, G.f₁_apply]
+    rw [hφ'W₂ (hι'0 ▸ hι'W₂ 0), G.ft_one_apply]
   have hφ'0 : 0 < φ' (ι' 0) := by rw [hι'0, hpφ']; exact hp
   have hφ'p : φ' =ᶠ[𝓝 p] G.f₁ := by
     filter_upwards [hW₂o.mem_nhds (hι'0 ▸ hι'W₂ 0), G.isOpen_N'.mem_nhds G.mem_N'] with x hx₂ hxN
@@ -539,13 +539,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     rw [hS₁E]
     have hx : σ' x ∈ ball (0 : EuclideanSpace ℝ (Fin G.k)) R := hσ'r ▸ Set.mem_range_self x
     exact G.image_ball_subset ⟨σ' x, ball_subset_ball hRr.le hx, rfl⟩
-  have hndE : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (G.ft 1) p :=
-    G.isManifoldNondegenerateCriticalPoint₁.congr_of_eventuallyEq
-      (Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦
-        (G.eq₁_of_mem_N' x hx).2.2.symm)
   have hιR : ∀ x, IsTotallyReal (G.J'.toEndomorphism (ι' x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin G.k)) 𝓘(ℝ, E) ι' x).toLinearMap) :=
-    fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet hndE
+    fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet
+      G.isManifoldNondegenerateCriticalPoint_ft_one
       (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S
       fun v hv ↦ by
         simpa only [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
@@ -570,7 +567,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
           ⟨hxN, hxK⟩) hgN
       rw [← hev.mvfderiv_eq]
       exact hE.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet
-        G.isSteinStructureOn_U' hndE
+        G.isSteinStructureOn_U' G.isManifoldNondegenerateCriticalPoint_ft_one
         (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S (hW₂U' (hι'W₂ x)) v
   -- Along the sphere, `f = f₁` nearby and `f₁ ∘ ι' = f p (1 - ‖·‖²)`.
   have hrad : ∀ x : EuclideanSpace ℝ (Fin G.k), ‖x‖ = 1 → mvfderiv 𝓘(ℝ, E) f (ι' x)
@@ -685,7 +682,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       linarith [mul_nonneg hp.le this]
   have hcritq := hE.mem_criticalPoints_and_stableSet_subset (W := W) (c₀ := c₀)
     (fun x hx hxc hxl ↦ (hψcrit x (hWO₇ hx) hxc hxl).imp (fun h ↦ h.trans hι'0)
-      fun h ↦ ⟨h.2.1, h.2.2.1⟩) hndE.mem_criticalPoints hS₁E G.isCompact_C.isClosed
+      fun h ↦ ⟨h.2.1, h.2.2.1⟩) G.mem_criticalPoints_ft_one hS₁E G.isCompact_C.isClosed
     (fun y hy ↦ (G.image_C_subset 1 ⟨y, hy, rfl⟩).1) (fun y hy ↦ (G.eq_of_notMem_C 1 y hy).2.2)
     G.neg_lt_of_mem_C hc hp ha ha₂ hε
     (fun y hy ↦ hO₈sub (Or.inl (Or.inl hy))) (fun y hy ↦ hO₈sub (Or.inl (Or.inr hy)))
