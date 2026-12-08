@@ -19663,11 +19663,96 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Issue 29 (#3553) takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
-to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`
-for each `t`, with the bound
-uniform in `t`), so Remark 3 follows by *Hamiltonian flows*; that
-isotopy is built there, not here.
+(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
+for each `t`, to the smoothness and the domination that 29a gives with
+one threshold in `k` for all `t`), so Remark 3 follows by *Hamiltonian
+flows*; that isotopy is built there, not here.
+
+**Row 29a: the homotopy, with one threshold in `k`.**
+`IsUniformlyTransverse.eventually_zeroSet` takes one sequence, so applied
+to the section `s₀ k + (t : ℂ) • (s₁ k - s₀ k)` for each `t` separately
+it gives a threshold in `k` that depends on `t`. Row 29a removes that
+dependence. It is stated for any two asymptotically holomorphic
+sequences with a transversality bound along their linear homotopy, the
+form in which the last conjunct of Lemma 14 gives it (with `η = η₀ / 2`).
+In `Geometry/Symplectic/AsymptoticallyHolomorphic/Homotopy.lean`, in the
+setting of `Connectivity.lean` (`M` compact, a Riemannian metric on
+`TangentSpace I` that is continuous, `D : RescaledUnitaryCharts P σ J α
+ι k₀ ρ₀`):
+
+```lean
+theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
+    (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
+      η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
+    ∀ᶠ k : ℕ in Filter.atTop,
+      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2
+          (s₀ k q.2 + ((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2))) ∧
+      ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ (fun y ↦ TotalSpace.mk' (PowerModel k) y
+          ((s₀ k + (t : ℂ) • (s₁ k - s₀ k)) y)) ∧
+        ∀ x, (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x = 0 →
+          ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) :
+                PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x)‖ <
+            ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) :
+                PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x)‖
+```
+
+The first conjunct is the smoothness jointly in `(t, y)`, in the form
+that `SmoothIsotopy` and `ContMDiff.totalSpaceMk_timeExtend` use, for
+the family of zero sets of issue 29; the second and third are the `hsm`
+and `hdom` of `IsUniformlyTransverse.eventually_zeroSet` at every `t`.
+The domination is for the ambient metric, as in
+`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`;
+issue 29 takes the metric `hc.riemannianBundle`, as
+`IsUniformlyTransverse.eventually_zeroSet` does. Steps:
+
+1. A scalar that depends on `k`. `IsAsymptoticallyHolomorphic.const_smul`
+   takes one `c : ℂ` for all `k`, and the argument below needs
+   `c k • s k` with `|c k| ≤ 1`. In `AsymptoticallyHolomorphic/Basic.lean`,
+   after `const_smul`:
+
+   ```lean
+   theorem IsAsymptoticallyHolomorphic.smul_of_eventually_norm_le
+       {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+       {c : ℕ → ℂ} {B : ℝ} (hc : ∀ᶠ k in Filter.atTop, ‖c k‖ ≤ B) :
+       D.IsAsymptoticallyHolomorphic fun k ↦ c k • s k
+   ```
+
+   with the proof of `const_smul`: smoothness by
+   `contDiffAt_reading_and_dbarReading_const_smul` at `c k`, and the
+   constant `B * C` by `jetNorm_smul`, `dbarJetNorm_smul` and
+   `0 ≤ C` (`jetNorm_nonneg`).
+2. Joint smoothness. For `k` large, `s₀ k` and `s₁ k` are smooth
+   (`IsAsymptoticallyHolomorphic.eventually_contMDiff`); composed with
+   `Prod.snd` they are smooth sections along it. Tau Ceti's
+   `ContMDiff.sub_sectionAlong`, `ContMDiff.smul_totalSpace` (the scalar
+   `q ↦ ((q.1 : ℝ) : ℂ)`, smooth by Mathlib's `contMDiff_subtypeVal_Icc`
+   and `Complex.ofRealCLM`) and `ContMDiff.add_sectionAlong` give the
+   first conjunct. The second is its composition with
+   `y ↦ (⟨t, h⟩, y)` for `h : t ∈ Icc 0 1`.
+3. Domination, by contradiction along one sequence. If the third
+   conjunct failed frequently in `k`, choose for each such `k` a bad
+   `τ k ∈ Icc 0 1`, and `τ k = 0` otherwise. The sequence
+   `u k = s₀ k + (τ k : ℂ) • (s₁ k - s₀ k)` is asymptotically holomorphic
+   by `IsAsymptoticallyHolomorphic.add`, `.sub` and step 1 with `B = 1`,
+   and `IsUniformlyTransverse J α η u` follows from `ht` at `τ k`. So
+   `IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`
+   holds for `u` eventually, which contradicts the frequent failure
+   (`Filter.Frequently.and_eventually`).
+
+No new estimate is needed: the constants of `u` come from those of `s₀`
+and `s₁`, and the threshold of the contradiction is that of one
+sequence. Row 29a builds on merged files of part 64 only; Remark 3 in
+row 29 uses it. 150 lines.
 
 **Lemma 15, in Lean.** In `Complement/Transversality/Zeros.lean`, for an
 asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
@@ -21001,6 +21086,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27g | The interior of a Weinstein domain with a negative potential of its form | `Stein/Domain.lean` | 27e5 | 250 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
+| 29a | Lemma 14's homotopy with one threshold in $k$ for all $t$ | `AsymptoticallyHolomorphic/Basic.lean`, `AsymptoticallyHolomorphic/Homotopy.lean` | — | 150 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
