@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import SymplecticGeometry.Topology.Order.Sublevel
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
@@ -586,9 +587,7 @@ theorem criticalPoints_subset_interior (h : IsWeinsteinDomain σ Y f c) :
   intro x hx
   by_contra hxi
   rw [← mem_compl_iff, ModelWithCorners.compl_interior] at hxi
-  have hpos := h.mvfderiv_pos x hxi
-  rw [mem_criticalPoints.1 hx] at hpos
-  exact hpos.false
+  exact notMem_criticalPoints_of_mvfderiv_apply_pos (h.mvfderiv_pos x hxi) hx
 
 /-- The function of a Weinstein domain on a compact manifold has only finitely many critical
 points. -/

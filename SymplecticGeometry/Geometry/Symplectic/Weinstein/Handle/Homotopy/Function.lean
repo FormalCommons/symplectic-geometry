@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
@@ -758,8 +759,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       rcases hloc s x with h | h | h
       · exact ⟨κ, hκm, fun y hy ↦ hκid hy, hWκ, h⟩
       · exact ⟨H s, strictMono_of_deriv_pos (hHpos s), fun y hy ↦ hHfix s hy, hWH s, h⟩
-      · rw [mem_criticalPoints.1 hx] at h
-        simp at h
+      · exact (notMem_criticalPoints_of_mvfderiv_apply_pos h hx).elim
   set S := (fun q : unitInterval × M ↦ G q.1 q.2) '' (univ ×ˢ K)
   have hGW := (hWκ.isWeinsteinHomotopy_of_eqOn_compl (hW.contMDiff_field.comp contMDiff_snd) hGs
     (fun s ↦ (hWG s).1) hK.isClosed (fun s x hx ↦ hGK s hx) (S := S)

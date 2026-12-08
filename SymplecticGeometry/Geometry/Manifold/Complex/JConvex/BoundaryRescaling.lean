@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
@@ -273,10 +274,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       hD'o (subset_univ _) (hmd hφ₂s).mdifferentiableOn (hmd hφ₃s) hfr hyc with
       ⟨-, -, h⟩ | ⟨hyD, ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, μ, hμ, h⟩⟩
     · exact hcrit₃ h
-    · have hyO := hcollar (le_of_lt hyD) hy
-      have := hyO.2.2.2.1
-      rw [mem_criticalPoints.1 h] at this
-      exact absurd this (lt_irrefl _)
+    · exact (notMem_criticalPoints_of_mvfderiv_apply_pos (hcollar (le_of_lt hyD) hy).2.2.2.1 h).elim
     · exact hcrit₃ h
     · have hyO := hcollar (le_of_lt hyD) hy
       have h' := congr($h (X y))
