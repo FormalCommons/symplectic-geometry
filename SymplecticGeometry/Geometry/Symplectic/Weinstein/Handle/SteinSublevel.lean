@@ -234,9 +234,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     rw [(S.eq_of_notMem_C 1 x hxC).2.2] at hx
     exact S.subset_O₈ (Or.inl (Or.inl hx))
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
-  obtain ⟨R, h, hh, θ, hR⟩ :=
+  obtain ⟨R, h, θ, hR⟩ :=
     hE.exists_isSteinStructureOn_conjugation S.isSteinStructureOn_W S.isCompact_sublevel
       S.isOpen_O₈ S.O₈_subset_W S.eq_of_mem_O₈ S.mem_criticalPoints_and_stableSet_subset ha' ha'O
+  have hh := hR.isLocalDiffeomorph
   -- The point `p`, a critical point of the end function, lies in `O₈`.
   obtain ⟨hpR, -, hθp⟩ := hR.exists_mem_of_mem_criticalPoints p S.mem_criticalPoints_ft_one
     (S.subset_O₈ (Or.inr ⟨0, by simp, S.ι_zero⟩))

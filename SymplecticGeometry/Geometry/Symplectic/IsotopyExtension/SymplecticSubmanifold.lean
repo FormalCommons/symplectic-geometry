@@ -72,9 +72,9 @@ With `Ψ` as above and `e' = e ∘ Ψ`:
    chain rule (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_of_forall_apply_eq`) their
    pullbacks along `i` are the slices of the velocity form of `e'`, which vanish.
 3. The relative Poincaré lemma near `i(Q)`, in the form
-   `TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`, gives one open `V` with
-   `i(Q) ⊆ V ⊆ U` on which every `α_t` is exact, and the primitives can be chosen jointly smooth
-   in `t` (`SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms`).
+   `TauCeti.SmoothEmbedding.exists_forall_smoothForm_relative_primitive`, gives one open `V`
+   with `i(Q) ⊆ V ⊆ U` on which every `α_t` is exact, and the primitives can be chosen jointly
+   smooth in `t` (`SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms`).
 4. The restriction of `F` to `V` has exact velocity forms, so on the compact set `i(Q)` it is
    the restriction of a compactly supported Hamiltonian diffeotopy
    (`TauCeti.SmoothIsotopy.exists_hasHamiltonian_forall_apply_eq`).
@@ -238,9 +238,14 @@ theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
     exact h.symm
   -- Step 3: on a neighbourhood `V ⊆ U` of `i(Q)`, every `α_t` is exact, with a jointly smooth
   -- primitive `h`.
-  obtain ⟨V, hVU, hjV, hV⟩ := j.exists_forall_mem_exactForms
+  obtain ⟨V, hVU, hjV, hV⟩ := j.exists_forall_smoothForm_relative_primitive (F := ℝ)
   have hiV (q : Q) : i q ∈ V := by simpa [hj] using hjV q
-  have hex (t : unitInterval) := hV (α t) (hαcl t) (hαj t)
+  have hex (t : unitInterval) :
+      SmoothForm.mpullback (Opens.inclusion hVU) (contMDiff_inclusion hVU) (α t) ∈
+        exactForms I V 1 := by
+    obtain ⟨β, hdβ, -⟩ := hV (α t) (hαcl t) (hαj t)
+    exact (exactForms_succ (I := I) (M := V) 0).symm ▸
+      ⟨β, Subtype.ext ((mextDerivₗ_apply _ _ _).trans hdβ)⟩
   obtain ⟨h, hh, hdh⟩ := SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms
     ((SymplecticGeometry.isSmoothFamily_mpullback_prodMk (F.velocityForm σ)).mpullback _
       (contMDiff_inclusion hVU)) hex

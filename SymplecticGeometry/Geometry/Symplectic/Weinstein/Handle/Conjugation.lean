@@ -99,11 +99,12 @@ each of them is a critical point of the generalized Morse function `f` in the co
 `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation` puts the pieces together. When
 moreover `X'` is a smooth Liouville field of a two-form `σ'` on `W` that equals `σ` over `O`,
 then for every large `T` the conjugating map `h` on `R = conjugationDomain X X' O T` is a smooth
-open embedding and a local diffeomorphism that carries `(σ, X)` to `(σ', X')`. Its domain holds,
+open embedding and a local diffeomorphism that carries `(σ, X)` to `(σ', X')`
+(`SymplecticGeometry.IsLiouvilleConjugation`). Its domain holds,
 and `h` fixes, the points whose backward orbit of length `T` stays in `O ∩ W`. Its range holds
 `K`, and for each `c ≤ c₀` the sublevel `{g ∘ h ≤ c}` is compact, with image
 `φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by `image_val_preimage_conjugationMap`, since
-`φ'_{-T}` maps `K` into `O`.
+`φ'_{-T}` maps `K` into `O`. `SymplecticGeometry.IsFlowConjugation` bundles these properties.
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -673,6 +674,40 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
   exact ((hK.image (Φ.continuous continuous_const continuous_id)).image
     continuous_subtypeVal).image (hW.flow.continuous continuous_const continuous_id)
 
+/-- **A conjugation of one Liouville structure onto another.** Let `σ` be a smooth two-form and
+`X` a field on `M`, and `σ'` a smooth two-form and `X'` a field on an open set `W` of `M`. A map
+`h : R → W` on an open set `R` of `M` conjugates `(σ, X)` onto `(σ', X')` if it is a smooth local
+diffeomorphism and an open embedding, it pulls `σ'` back to the restriction of `σ` to `R`, and
+`dh (X y) = X' (h y)` at each `y ∈ R`. -/
+structure IsLiouvilleConjugation (σ : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) {W : Opens M} (σ' : SmoothTwoForm 𝓘(ℝ, E) W)
+    (X' : (x : W) → TangentSpace 𝓘(ℝ, E) x) {R : Opens M} (h : R → W) : Prop where
+  isLocalDiffeomorph : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h
+  isOpenEmbedding : Topology.IsOpenEmbedding h
+  mpullback_eq : mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σ'.val =
+    mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) σ.val
+  mfderiv_apply (y : R) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (X y) = X' (h y)
+
+/-- **A conjugation of Liouville structures by their flows.** Let `σ` and `X` be on `M`, `φ` a
+flow on `M`, `σ'` and `X'` on an open set `W` of `M`, `g : W → ℝ`, `c₀` and `T` reals and `O` a
+set of `M`. A map `h : R → W` on an open set `R` of `M` is such a conjugation if
+* it conjugates `(σ, X)` onto `(σ', X')`, in the sense of `IsLiouvilleConjugation`;
+* each `y ∈ M` whose orbit under `φ` stays in `O ∩ W` between the times `-T` and `0` lies in `R`,
+  and `h y = y`;
+* `{g ≤ c₀}` lies in the range of `h`;
+* for each `c ≤ c₀`, the sublevel `{y ∈ R | g (h y) ≤ c}` is compact, and its image in `M` is
+  `φ_T '' (φ'_{-T} '' {g ≤ c})`, where `φ'` is the maximal flow of `X'`. -/
+structure IsFlowConjugation (σ : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x)
+    (φ : Flow ℝ M) {W : Opens M} (σ' : SmoothTwoForm 𝓘(ℝ, E) W)
+    (X' : (x : W) → TangentSpace 𝓘(ℝ, E) x) (g : W → ℝ) (c₀ : ℝ) (O : Set M) (T : ℝ)
+    {R : Opens M} (h : R → W) : Prop extends IsLiouvilleConjugation σ X σ' X' h where
+  exists_mem_of_mapsTo (y : M) : MapsTo (fun s ↦ φ s y) (uIcc (-T) 0) (O ∩ W) →
+    ∃ hy : y ∈ R, (h ⟨y, hy⟩ : M) = y
+  subset_range : {x | g x ≤ c₀} ⊆ range h
+  isCompact_sublevel (c : ℝ) : c ≤ c₀ → IsCompact {y : R | g (h y) ≤ c}
+  image_val_sublevel (c : ℝ) : c ≤ c₀ → Subtype.val '' {y : R | g (h y) ≤ c} =
+    φ T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c}))
+
 /-- **Conjugating two Liouville structures by their flows.** Let `(σ, X, f)` be a Weinstein
 structure on `M`, with flow `φ`, and `X'` a smooth Liouville field of a smooth two-form `σ'` on an
 open set `W`, with maximal flow `φ'`, gradient-like for a differentiable `g : W → ℝ` at each point
@@ -681,14 +716,9 @@ of `K = {g ≤ c₀}`, with `K` compact. Let `O` be an open set of `M` with `σ'
 `φ.stableSet q ⊆ O`. Let `Φ` be a flow on `W` whose orbits are integral curves of a field `Y`
 equal to `X'` near each point of `K`.
 
-Then for every `T` large enough there are an open set `R` of `M` and a smooth open embedding
-`h : R → W`, a local diffeomorphism, such that
-* `h` pulls `σ'` back to the restriction of `σ` to `R`, and `dh (X y) = X' (h y)` at each `y ∈ R`;
-* each `y ∈ M` whose orbit under `φ` stays in `O ∩ W` between the times `-T` and `0` lies in `R`,
-  and `h y = y`;
-* `K` lies in the range of `h`;
-* for each `c ≤ c₀`, the sublevel `{y ∈ R | g (h y) ≤ c}` is compact, and its image in `M` is
-  `φ_T '' (φ'_{-T} '' {g ≤ c})`.
+Then for every `T` large enough there are an open set `R` of `M` and a map `h : R → W` that
+form a conjugation of `(σ, X)` onto `(σ', X')` by the flows, for `φ`, `g`, `c₀`, `O` and `T`,
+in the sense of `IsFlowConjugation`.
 
 The map is `h = φ'_T ∘ φ_{-T}` (`conjugationMap`) on `R = conjugationDomain X X' O T`. -/
 theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X f)
@@ -706,17 +736,7 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
     {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
     ∃ T₀, ∀ T, T₀ ≤ T → ∃ (R : Opens M) (h : R → W),
-      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h ∧
-      Topology.IsOpenEmbedding h ∧
-      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σ'.val =
-        mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) σ.val ∧
-      (∀ y : R, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (X y) = X' (h y)) ∧
-      (∀ y : M, MapsTo (fun s ↦ hW.flow s y) (uIcc (-T) 0) (O ∩ W) →
-        ∃ hy : y ∈ R, (h ⟨y, hy⟩ : M) = y) ∧
-      {x | g x ≤ c₀} ⊆ range h ∧
-      ∀ c ≤ c₀, IsCompact {y : R | g (h y) ≤ c} ∧
-        Subtype.val '' {y : R | g (h y) ≤ c} =
-          hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c})) := by
+      IsFlowConjugation σ X hW.flow σ' X' g c₀ O T h := by
   have hX1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1
       (fun z ↦ (⟨z, X z⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
     hW.contMDiff_field.of_le (by simp)
@@ -751,11 +771,11 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
     fun y ↦ isLocalDiffeomorphAt_of_bijective_mfderiv hsm.contMDiffOn isOpen_univ (Set.mem_univ y)
       BoundarylessManifold.isInteriorPoint (by simp)
       (bijective_mfderiv_conjugationMap (hU := hU) hX1 hX'1 y.property.1 y.property.2.2.2)
-  refine ⟨R, conjugationMap X X' T R hU, hsm, hloc, hh,
+  refine ⟨R, conjugationMap X X' T R hU, ⟨⟨hloc, hh,
     mpullback_conjugationMap_of_isLiouvilleVectorField hX1 hX'1 σ.mdifferentiable
       σ'.mdifferentiable hW.isLiouvilleVectorField hX'σ' hUR.subset hσσ',
-    fun y ↦ mfderiv_conjugationMap_apply_self hX1 hX'1 hXX' y.property, fun y hy ↦ ?_,
-    fun x hx ↦ ?_, fun c hc ↦ ⟨?_, himage c hc⟩⟩
+    fun y ↦ mfderiv_conjugationMap_apply_self hX1 hX'1 hXX' y.property⟩, fun y hy ↦ ?_,
+    fun x hx ↦ ?_, fun c hc ↦ ?_, himage⟩⟩
   · rw [← hW.flowOf_eq_flow] at hy
     have hyR : y ∈ R := mem_conjugationDomain_of_mapsTo hX1 hX'1 hO hXX' (hdomX _ _) hy
     exact ⟨hyR, coe_conjugationMap_of_mapsTo (x := ⟨y, hyR⟩) hX1 hX'1 hO hXX' (hdomX _ _) hy⟩
