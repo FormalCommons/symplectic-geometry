@@ -87,6 +87,8 @@ Ceti's results on the symplectization
 * `contMDiff_completionEnd_mk`, `injective_mfderiv_completionEnd_mk`,
   `injective_completionEnd_mk`: for `T > -ε`, the slice `x ↦ (T, x)` of the end is a smooth
   injective immersion of `∂W`.
+* `exists_mem_interior_toCompletion_eq_of_lt`: a point where a function on the completion is
+  below a bound `c` that it reaches on `[0, ∞) × ∂W` is the image of an interior point of `W`.
 * `isCompact_completionEnd_image_Icc`: the image of `[a, b] × ∂W` is compact for `a > -ε`.
 * `mpullback_toCompletion_completionForm`, `mpullback_completionEnd_completionForm`: `ω̂` is `σ`
   on `W` and `-d(e^s α)` on `(-ε, ∞) × ∂W`.
@@ -525,6 +527,22 @@ theorem exists_mem_interior_toCompletion_eq {r : ℝ} (hr : 0 < r) {z : h.Comple
     exact ⟨h.collarFlow q, h.collarFlow_mem_interior hqI q.2,
       (h.completionEnd_eq_toCompletion ⟨hqI.1, hqI.2.le⟩ q.2).symm⟩
   · exact hp
+
+/-- Let `F` be a function on the completion with `c ≤ F` on the image of `[0, ∞) × ∂W` under the
+end map. A point of the completion where `F < c` is the image of an interior point of `W`. -/
+theorem exists_mem_interior_toCompletion_eq_of_lt {F : h.Completion → ℝ} {c : ℝ}
+    (hF : ∀ s ≥ 0, ∀ x, c ≤ F (h.completionEnd (s, x))) {z : h.Completion} (hz : F z < c) :
+    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
+  rcases (h.range_toCompletion_union ▸ mem_univ z :
+      z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with
+    ⟨p, rfl⟩ | ⟨q, hq, rfl⟩
+  · refine ⟨p, ?_, rfl⟩
+    rw [← (𝓡∂ (n + 1)).compl_boundary]
+    intro hb
+    have := hF 0 le_rfl ⟨p, hb⟩
+    rw [h.completionEnd_zero] at this
+    exact this.not_gt hz
+  · exact absurd (hF q.1 hq.1.le q.2) hz.not_ge
 
 private theorem isSmoothForm_glue (hW : IsSmoothForm (𝓡∂ (n + 1)) ∞ αW)
     (hE : IsSmoothForm (𝓘(ℝ).prod (𝓡 n)) ∞ αE)

@@ -101,33 +101,8 @@ theorem exists_isSteinFunction_mpullback_eq
       c ≤ F (h.completionEnd (s, x)) := by
     rw [hFend s hs x, le_add_iff_nonneg_right]
     exact mul_nonneg hε.le (sub_nonneg.2 (Real.one_le_exp hs))
-  -- A point of `Ŵ` where `F < c` is the image of an interior point of `W`.
-  have hlt {z : h.Completion} (hz : F z < c) :
-      ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
-    rcases (h.range_toCompletion_union ▸ mem_univ z :
-        z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with
-      ⟨p, rfl⟩ | ⟨q, hq, rfl⟩
-    · refine ⟨p, ?_, rfl⟩
-      rw [← (𝓡∂ (n + 1)).compl_boundary]
-      intro hb
-      have := hFc 0 le_rfl ⟨p, hb⟩
-      rw [h.completionEnd_zero] at this
-      exact this.not_gt hz
-    · exact absurd (hFc q.1 (le_of_lt hq.1) q.2) hz.not_ge
   -- The critical points of `F` lie below `c`.
-  have hcritF : criticalPoints (𝓡 (n + 1)) F ⊆ F ⁻¹' Iio c := by
-    intro z hz
-    by_cases hzE : z ∈ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)
-    · have := hFpos z hzE
-      rw [mem_criticalPoints.1 hz] at this
-      exact absurd this (lt_irrefl _)
-    obtain ⟨p, hp, rfl⟩ := h.exists_mem_interior_toCompletion_eq (by positivity) hzE
-    have hpc : p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ) := by
-      rintro ⟨q, ⟨hq, -⟩, rfl⟩
-      refine hzE ⟨q, ⟨by simp only [mem_Ioi]; linarith [hq.1], trivial⟩, ?_⟩
-      exact h.completionEnd_eq_toCompletion ⟨by linarith [hq.1], hq.2⟩ q.2
-    rw [mem_preimage, hFf p hpc]
-    exact hW.lt_of_mem_interior p hp
+  have hcritF := hW.criticalPoints_completion_subset_preimage_Iio hδ0 hδ hFf hFpos
   -- Re-model the completion on `E`.
   let L : EuclideanSpace ℝ (Fin (n + 1)) ≃L[ℝ] E :=
     ContinuousLinearEquiv.ofFinrankEq (by rw [finrank_euclideanSpace_fin, hE])
@@ -178,7 +153,8 @@ theorem exists_isSteinFunction_mpullback_eq
     intro y hy
     rw [hφN, e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
     have hy' := hφcrit hy
-    obtain ⟨p, hp, hpz⟩ := hlt (z := Ψ (e y)) (lt_trans hy' hc₁)
+    obtain ⟨p, hp, hpz⟩ :=
+      h.exists_mem_interior_toCompletion_eq_of_lt hFc (z := Ψ (e y)) (lt_trans hy' hc₁)
     refine ⟨p, hp, ?_⟩
     simp only [comp_apply, hpz, Diffeomorph.symm_apply_apply]
 end IsWeinsteinDomain
