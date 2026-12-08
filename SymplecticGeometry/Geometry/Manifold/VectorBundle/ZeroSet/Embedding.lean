@@ -38,8 +38,9 @@ of sections: the private `TransverseZeroSet.sec`, `TransverseZeroSet.zeroHomeomo
 `TauCeti.RegularLevel.zeroHomeomorph` and `TauCeti.RegularLevel.coe_zeroHomeomorph_symm`;
 `transverseZeroSetChartedSpace` is the pullback form of `TauCeti.regularLevelChartedSpace`
 (`TauCeti.regularLevelChartedSpace_eq_pullbackChartedSpace`); `isManifold_transverseZeroSet`
-follows `TauCeti.isManifold_regularLevel`; and `isImmersionOfComplement_coe_transverseZeroSet`
-follows `TauCeti.isImmersionOfComplement_coe_regularLevel`.
+follows `TauCeti.isManifold_regularLevel`; `isImmersionOfComplement_coe_transverseZeroSet`
+follows `TauCeti.isImmersionOfComplement_coe_regularLevel`; and
+`isSmoothEmbedding_coe_transverseZeroSet` follows `TauCeti.isSmoothEmbedding_coe_regularLevel`.
 
 ## Main declarations
 
@@ -50,6 +51,8 @@ follows `TauCeti.isImmersionOfComplement_coe_regularLevel`.
 * `SymplecticGeometry.isManifold_transverseZeroSet`: for it, the zero set is a `C^m` manifold.
 * `SymplecticGeometry.isImmersionOfComplement_coe_transverseZeroSet`: the inclusion is a `C^m`
   immersion with complement `F'`.
+* `SymplecticGeometry.isSmoothEmbedding_coe_transverseZeroSet`: the inclusion is a `C^m` smooth
+  embedding.
 * `SymplecticGeometry.range_mfderiv_coe_transverseZeroSet`: the tangent space of the zero set at
   `z` is the kernel of the linearization of `s` at `z`.
 * `TauCeti.SmoothEmbedding.ofTransverseSection`: the inclusion of the zero set as a bundled
@@ -210,6 +213,15 @@ theorem isImmersionOfComplement_coe_transverseZeroSet :
   rw [hcomp]
   exact isImmersionOfComplement_comp_diffeomorph _ hZ
 
+/-- The inclusion of the zero set of a transverse section is a `C^m` smooth embedding, for the
+atlas `SymplecticGeometry.transverseZeroSetChartedSpace`. -/
+theorem isSmoothEmbedding_coe_transverseZeroSet :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    Manifold.IsSmoothEmbedding 𝓘(𝕜, E) J m (Subtype.val : ↥{x : X | s x = 0} → X) :=
+  letI := transverseZeroSetChartedSpace hm hsm hs hE
+  ⟨(isImmersionOfComplement_coe_transverseZeroSet hm hsm hs hE).isImmersion,
+    Topology.IsEmbedding.subtypeVal⟩
+
 /-- **The tangent space of the zero set of a transverse section.** At a zero `z` of `s`, the
 range of the differential of the inclusion of the zero set, for the atlas
 `SymplecticGeometry.transverseZeroSetChartedSpace`, is the kernel of the linearization of `s`
@@ -258,9 +270,7 @@ noncomputable def ofTransverseSection :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
     SmoothEmbedding 𝓘(𝕜, E) J m ↥{x : X | s x = 0} X :=
   letI := transverseZeroSetChartedSpace hm hsm hs hE
-  ofIsSmoothEmbedding Subtype.val
-    ⟨(isImmersionOfComplement_coe_transverseZeroSet hm hsm hs hE).isImmersion,
-      Topology.IsEmbedding.subtypeVal⟩
+  ofIsSmoothEmbedding Subtype.val (isSmoothEmbedding_coe_transverseZeroSet hm hsm hs hE)
 
 /-- The inclusion of the zero set of a transverse section is `Subtype.val`. -/
 @[simp]

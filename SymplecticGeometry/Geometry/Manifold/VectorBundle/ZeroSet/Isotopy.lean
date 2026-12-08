@@ -122,8 +122,8 @@ theorem exists_contMDiff_forall_range_eq_setOf_eq_zero {σ : ℝ → Π x, E' x}
   -- The zero set at time `0`, and its inclusion `ι` in `P` as the fibre over `0`.
   let _ : ChartedSpace E ↥{x | σ 0 x = 0} := transverseZeroSetChartedSpace hm hs₀m hs₀ hE
   have : IsManifold 𝓘(ℝ, E) ∞ ↥{x | σ 0 x = 0} := isManifold_transverseZeroSet hm hs₀m hs₀ hE
-  have hval₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) J ∞ (Subtype.val : ↥{x | σ 0 x = 0} → X) := by
-    simpa using (SmoothEmbedding.ofTransverseSection hm hs₀m hs₀ hE).isSmoothEmbedding_toFun
+  have hval₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) J ∞ (Subtype.val : ↥{x | σ 0 x = 0} → X) :=
+    isSmoothEmbedding_coe_transverseZeroSet hm hs₀m hs₀ hE
   let ι : ↥{x | σ 0 x = 0} → ↥P := fun x ↦ ⟨(0, x), x.property⟩
   have hι : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ × E) ∞ ι :=
     hval.contMDiff_iff_comp.2 (contMDiff_const.prodMk hval₀.contMDiff)

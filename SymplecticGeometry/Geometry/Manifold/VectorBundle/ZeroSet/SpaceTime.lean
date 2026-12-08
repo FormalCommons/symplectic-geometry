@@ -208,9 +208,9 @@ theorem isSmoothEmbedding_coe_spaceTimeZeroSet :
     Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞ (Subtype.val : ↥{p : ℝ × X |
       (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} →
         ℝ × X) := by
-  let _ := spaceTimeZeroSetChartedSpace hsm hs hE
-  exact ⟨(isImmersionOfComplement_coe_spaceTimeZeroSet hsm hs hE).isImmersion,
-    Topology.IsEmbedding.subtypeVal⟩
+  rw [spaceTimeZeroSetChartedSpace_def]
+  exact isSmoothEmbedding_coe_transverseZeroSet
+    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') _ _ _ _
 
 /-- **The tangent space of the zero set in space-time.** At a point `z = (t, x)` of the zero set
 of a smooth family `s` of transverse sections, the range of the differential of the inclusion
