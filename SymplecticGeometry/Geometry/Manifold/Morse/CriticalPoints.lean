@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Jet
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Geometry.Manifold.RegularValue.Open
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
 import SymplecticGeometry.Topology.DiscreteSubset
 
@@ -35,6 +36,12 @@ The same isolation makes the critical set of a Morse function discrete
 
 A function with no critical point in `f ⁻¹' t` has none in `f ⁻¹' s` for `s ⊆ t`
 (`TauCeti.criticalPoints_inter_preimage_eq_empty_of_subset`).
+
+The critical values of a `C¹` real function that is a closed map, such as a proper one, keep a
+positive distance from each regular value, since its regular values form an open set (Tau Ceti's
+`TauCeti.isOpen_setOf_isRegularValue_of_isClosedMap`). So below a regular value `c` there is an
+interval `[c - s, c)` with no critical value
+(`TauCeti.IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq`).
 
 By the chain rule, if `φ y` is a critical point of `f` and `f` and `φ` are differentiable there,
 then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
@@ -86,6 +93,25 @@ omit [IsManifold I 1 M] in
 theorem criticalPoints_inter_preimage_eq_empty_of_subset {s t : Set ℝ} (hst : s ⊆ t)
     (hc : criticalPoints I f ∩ f ⁻¹' t = ∅) : criticalPoints I f ∩ f ⁻¹' s = ∅ :=
   eq_empty_of_subset (inter_subset_inter_right _ (preimage_mono hst)) hc
+
+/-- If `c` is a regular value of a `C¹` function `f : M → ℝ` that is a closed map, then for some
+`s > 0` and every `b`, the critical points of `f` with value in `[c - s, b]` are those with value
+in `[c, b]`. -/
+theorem IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) f c) {n : WithTop ℕ∞} (hf : ContMDiff I 𝓘(ℝ) n f) (hn : 1 ≤ n)
+    (hcl : IsClosedMap f) :
+    ∃ s, 0 < s ∧ ∀ b, criticalPoints I f ∩ f ⁻¹' Icc (c - s) b =
+      criticalPoints I f ∩ f ⁻¹' Icc c b := by
+  obtain ⟨s, hs, hball⟩ :=
+    Metric.isOpen_iff.1 (isOpen_setOf_isRegularValue_of_isClosedMap hf hn hcl) c hc
+  refine ⟨s / 2, half_pos hs, fun b ↦ ?_⟩
+  ext x
+  simp only [mem_inter_iff, mem_preimage, mem_Icc]
+  refine ⟨fun hx ↦ ⟨hx.1, ?_, hx.2.2⟩, fun hx ↦ ⟨hx.1, by linarith [hx.2.1], hx.2.2⟩⟩
+  by_contra! h
+  refine isRegularValue_iff_notMem_image_criticalPoints.1 (hball ?_) ⟨x, hx.1, rfl⟩
+  rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+  constructor <;> linarith [hx.2.1]
 
 omit [IsManifold I 1 M] in
 /-- If `φ y` is a critical point of `f`, where `f` is differentiable, and `φ` is differentiable
