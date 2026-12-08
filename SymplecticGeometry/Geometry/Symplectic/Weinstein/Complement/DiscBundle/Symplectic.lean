@@ -753,7 +753,7 @@ theorem isSymplecticMap_discBundleEmbedding :
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ < ε
   · -- Near the zero section, `Θ` is the tube `Ψ`.
     have hev : discBundleEmbedding f hW ι e hk hε hkε hsrc he =ᶠ[𝓝 y] Ψ :=
-      Filter.eventually_of_mem ((isOpen_lt hν continuous_const).mem_nhds hy) fun z hz ↦
+      (hν.continuousAt.eventually_lt continuousAt_const hy).mono fun z hz ↦
         discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he hz
     rw [hev.mpullback_eq]
     exact hΨ.mpullback_apply (mem_of_forall_discBundlePolar_mem hsrc hy.le)
