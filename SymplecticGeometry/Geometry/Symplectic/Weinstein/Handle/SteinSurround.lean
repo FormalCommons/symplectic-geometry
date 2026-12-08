@@ -84,30 +84,6 @@ private theorem exists_radius_image_closedBall_subset {F : Type*} [NormedAddComm
   · rw [Real.dist_eq, abs_of_pos (by linarith)]
     linarith
 
-/-- A function that is, with some forms and fields, a Stein structure for `J` on two open sets
-`O₁` and `O₂` is strictly plurisubharmonic at every point of the complex manifold of `J` on
-`O₁ ⊔ O₂`. -/
-private theorem isManifoldStrictlyPlurisubharmonicAt_compVal_sup
-    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O₁ O₂ : TopologicalSpace.Opens M}
-    (hJ : (J.restrictOpen (O₁ ⊔ O₂)).IsIntegrable) {φ : M → ℝ}
-    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ (O₁ ⊔ O₂ : TopologicalSpace.Opens M))
-    {σ₁ σ₂ : SmoothTwoForm 𝓘(ℝ, E) M} {X₁ X₂ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-    (h₁ : IsSteinStructureOn J σ₁ X₁ φ O₁) (h₂ : IsSteinStructureOn J σ₂ X₂ φ O₂) (q) :
-    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hφ) q := by
-  rcases IntegrableModel.val_mem hJ q with hq | hq
-  · exact (h₁.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_left hJ hφ hq).1
-  · exact (h₂.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_right hJ hφ hq).1
-
-/-- The form of a Stein structure on `O`, if nondegenerate, tames its almost complex structure at
-every point of `O`. -/
-private theorem IsSteinStructureOn.eval₂_pos {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
-    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
-    {O : TopologicalSpace.Opens M} (h : IsSteinStructureOn J σ X f O) (hσ : σ.IsNondegenerate)
-    {x : M} (hx : x ∈ O) (v : TangentSpace 𝓘(ℝ, E) x) (hv : v ≠ 0) :
-    0 < σ.eval₂ x v (J x v) := by
-  have := (h.compatible hσ hx).tames v hv
-  rwa [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, almostComplexStructureAt_apply] at this
-
 /-- A Stein structure `(J|_W, σS, XS, ψ|_W)` on all of an open set `W` agrees, at the points of
 `W` in an open set `U`, with `(σ, X)`, if `ψ = f` on `U` and `(J, σ, X, f)` agrees on `U` with
 a Stein structure `(J₁, σ₁, X₁, f₁)` on an open set `O₁ ≥ U`. -/
@@ -241,53 +217,6 @@ private theorem mvfderiv_mfderiv_self_neg_of_eventuallyEq {F : Type*} [NormedAdd
   refine (mvfderiv_comp_apply x hg hγ x).symm.trans_lt ?_
   rw [hgγ.mvfderiv_eq, mvfderiv_eq_fderiv]
   exact key
-
-/-- A disc attached `J`-orthogonally to `{φ ≤ 0}` on `M`, inside an open set `O` where `J` is
-integrable, lifts to a disc attached J-orthogonally to `{φ ∘ e ≤ 0}` on the complex manifold of
-`J` on `O`, with `e : N → M` its map: the conditions on values move along `e ∘ lift = ι`, and
-those on derivatives along `de`, which carries `i` to `J`. -/
-private theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : TopologicalSpace.Opens M}
-    (hJ : (J.restrictOpen O).IsIntegrable) {φ : M → ℝ} {ι : F → M} (hιO : ∀ x, ι x ∈ O)
-    (hφ : ∀ x : F, ‖x‖ = 1 → MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (ι x))
-    (hpos : ∀ x : F, ‖x‖ < 1 → 0 < φ (ι x)) (heq : ∀ x : F, ‖x‖ = 1 → φ (ι x) = 0)
-    (hrad : ∀ x : F, ‖x‖ = 1 →
-      mvfderiv 𝓘(ℝ, E) φ (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x x) < 0)
-    (hker : ∀ x : F, ‖x‖ = 1 → ∀ v : F,
-      mvfderiv 𝓘(ℝ, E) φ (ι x) (J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x v)) = 0) :
-    IsJOrthogonallyAttached E (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO) := by
-  have hv := IntegrableModel.val_lift hJ ι hιO
-  -- The chain rule through `e` at the points of the lifted sphere.
-  have hchain : ∀ x : F, ‖x‖ = 1 → ∀ w,
-      mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w =
-        mvfderiv 𝓘(ℝ, E) φ (ι x)
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w) :=
-    fun x hx w ↦ by
-      rw [mvfderiv_comp_apply _ (by rw [hv]; exact hφ x hx)
-        ((IntegrableModel.contMDiff_val hJ).mdifferentiableAt (by simp)), hv]
-  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx v ↦ ?_⟩
-  · rw [Function.comp_apply, hv]
-    exact hpos x hx
-  · rw [Function.comp_apply, hv]
-    exact heq x hx
-  · -- `rw` cannot move the vector from the tangent space at `e (lift x)` to that at `ι x`.
-    rw [hchain x hx]
-    exact (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
-      (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO x)).trans_lt (hrad x hx)
-  · -- `de` carries `i` to `J`.
-    have hI := (isPseudoholomorphic_iff.1 (IntegrableModel.isPseudoholomorphic_val hJ)
-      (IntegrableModel.lift hJ ι hιO x)).mfderiv_apply_commute
-        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v)
-    refine (hchain x hx _).trans ?_
-    refine (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
-      ((congrArg
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
-        (ofComplexManifold_apply (E := E) (IntegrableModel.lift hJ ι hιO x)
-          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
-        (hI.trans ?_))).trans (hker x hx v)
-    exact (congrArg (fun w ↦ J.toEndomorphism (IntegrableModel.val hJ
-      (IntegrableModel.lift hJ ι hιO x)) w)
-        (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans (by rw [hv])
 
 open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
@@ -631,7 +560,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' x).toLinearMap) :=
     fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet hndE
       (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S
-      (hSU'.eval₂_pos hE.isSymplectic.isNondegenerate (hclW₂ (subset_closure (hι'W₂ x))).1.1)
+      fun v hv ↦ by
+        simpa only [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+          almostComplexStructureAt_apply] using (hSU'.compatible hE.isSymplectic.isNondegenerate
+            (hclW₂ (subset_closure (hι'W₂ x))).1.1).tames v hv
   have hval := pos_and_eq_zero_of_eqOn_closedBall (ι' := ι') (fun x hx ↦ by
       rw [hι', Function.comp_apply, hσ'id (mem_ball_zero_iff.2 (hx.trans_lt hr₃1)), id])
     hK₁f hK₁f₁ hff₁ hp fun x hx ↦ by
