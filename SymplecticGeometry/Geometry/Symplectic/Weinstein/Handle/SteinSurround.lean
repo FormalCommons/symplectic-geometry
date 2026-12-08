@@ -421,12 +421,30 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     have h := hT₁ v hv fun h ↦ hv0 (Subtype.ext h)
     rw [QuadraticMap.restrict_apply, _root_.neg_apply, LinearMap.BilinMap.toQuadraticMap_apply]
     exact neg_pos.2 h
+  have hNpos' : ((criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap.restrict
+      ((LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J'.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁)).PosDef := by
+    rw [hHp, hd]
+    rintro ⟨v, hv⟩ hv0
+    have hv' : v ∈ T.map j ⊔ C₁ := by rwa [hι'0] at hv
+    have h := hN₁ v (hspan ▸ hv') fun h ↦ hv0 (Subtype.ext h)
+    rw [QuadraticMap.restrict_apply, LinearMap.BilinMap.toQuadraticMap_apply]
+    exact h
+  have hTN' : ∀ v ∈ LinearMap.range
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap,
+      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J'.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁,
+        criticalHessian 𝓘(ℝ, E) φ' (ι' 0) v w = 0 := by
+    rw [hHp, hd]
+    intro v hv w hw
+    have hw' : w ∈ T.map j ⊔ C₁ := by rwa [hι'0] at hw
+    exact hTN₁ v hv w (hspan ▸ hw')
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
     hφ'O (hφ's := sorry) hφ'φ hφ'c hφ'ι
     hφ'0 hcrit hCJ' hC' hT'
-    (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf hKι
+    hNpos' hTN' (C := C₁) ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
     (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) hιU₀
   obtain ⟨U, hUo, hUc, hιU, hUU₀, κ, hκ, hκ', hκ'', hκid, hκ0, ψ', hψ', hψ'φ, c₀, hc₀, V', hV'o,
