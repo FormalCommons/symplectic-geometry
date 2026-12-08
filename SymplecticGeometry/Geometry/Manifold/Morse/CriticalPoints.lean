@@ -12,7 +12,9 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
+import SymplecticGeometry.Order.SuccPred.LinearLocallyFinite
 import SymplecticGeometry.Topology.DiscreteSubset
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Finiteness of isolated critical points, and critical points in charts
@@ -65,6 +67,13 @@ Read in a partial diffeomorphism `ψ` onto an open subset of a normed space, a r
 zero derivative at `ψ x` exactly when `x` is one of its critical points
 (`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`), by Tau Ceti's
 `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` applied to `ψ.symm`.
+
+The critical points of a proper Morse function that is bounded below and injective on its critical
+points can be listed as `p k`, `k < N`, by strictly increasing value, starting with a minimum
+point of the function (`TauCeti.IsMorse.exists_strictMono_criticalPoints`). The list comes from
+`Set.InjOn.exists_equiv_strictMono_of_finite_inter_preimage_Iic` and Tau Ceti's
+`TauCeti.IsMorse.finite_criticalPoints_inter_preimage_Iic`, and its first point from
+`IsProperMap.exists_isMinOn_of_bddBelow` and Tau Ceti's `IsMinOn.mem_criticalPoints`.
 -/
 
 public section
@@ -151,6 +160,60 @@ omit [IsManifold I 1 M] in
 theorem criticalPoints_sub_const (f : M → ℝ) (c : ℝ) :
     criticalPoints I (fun y ↦ f y - c) = criticalPoints I f := by
   simp only [sub_eq_add_neg, criticalPoints_add_const]
+
+/-- **The critical points of a proper Morse function, listed by value.** Let `f` be a proper Morse
+function, bounded below, on a nonempty boundaryless manifold, and injective on its critical points.
+Then there are `N : ℕ∞` with `0 < N` and points `p k` such that
+* the `p k` with `k < N` are nondegenerate critical points, and every critical point is one of
+  them;
+* `k ↦ f (p k)` is strictly increasing below `N`, and `f (p 0)` is the minimum of `f`;
+* for `k < N`, a critical value above `f (p k)` is at least `f (p (k + 1))`, and then
+  `k + 1 < N`.
+
+The values `p k` with `k ≥ N` carry no information. -/
+theorem IsMorse.exists_strictMono_criticalPoints [BoundarylessManifold I M] [Nonempty M]
+    (hf : IsMorse I f) (hp : IsProperMap f) (hbdd : BddBelow (range f))
+    (hinj : InjOn f (criticalPoints I f)) :
+    ∃ (N : ℕ∞) (p : ℕ → M), 0 < N ∧
+      (∀ k : ℕ, (k : ℕ∞) < N → IsManifoldNondegenerateCriticalPoint I f (p k)) ∧
+      (∀ x ∈ criticalPoints I f, ∃ k : ℕ, (k : ℕ∞) < N ∧ p k = x) ∧
+      (∀ i j : ℕ, i < j → (j : ℕ∞) < N → f (p i) < f (p j)) ∧
+      (∀ x, f (p 0) ≤ f x) ∧
+      ∀ k : ℕ, (k : ℕ∞) < N → ∀ x ∈ criticalPoints I f, f (p k) < f x →
+        ((k + 1 : ℕ) : ℕ∞) < N ∧ f (p (k + 1)) ≤ f x := by
+  classical
+  -- The enumeration of the critical points by value, extended to `ℕ` by a minimum point.
+  obtain ⟨N, e, he⟩ := hinj.exists_equiv_strictMono_of_finite_inter_preimage_Iic
+    (hf.finite_criticalPoints_inter_preimage_Iic hp hbdd)
+  obtain ⟨x₀, hx₀⟩ := hp.exists_isMinOn_of_bddBelow hbdd
+  have hx₀C : x₀ ∈ criticalPoints I f :=
+    hx₀.mem_criticalPoints BoundarylessManifold.isInteriorPoint
+  let p : ℕ → M := fun k ↦ if h : (k : ℕ∞) < N then (e ⟨k, h⟩ : M) else x₀
+  have hpe {k : ℕ} (h : (k : ℕ∞) < N) : p k = e ⟨k, h⟩ := by simp [p, h]
+  have hlt {i j : ℕ} (hij : i < j) (hj : (j : ℕ∞) < N) : f (p i) < f (p j) := by
+    have hi : (i : ℕ∞) < N := (Nat.cast_lt.2 hij).trans hj
+    rw [hpe hi, hpe hj]
+    exact he (Subtype.mk_lt_mk.2 hij)
+  have hsurj : ∀ x ∈ criticalPoints I f, ∃ k : ℕ, (k : ℕ∞) < N ∧ p k = x := fun x hx ↦ by
+    obtain ⟨k, hk⟩ := e.surjective ⟨x, hx⟩
+    exact ⟨k, k.property, by rw [hpe k.property, hk]⟩
+  refine ⟨N, p, zero_le.trans_lt (hsurj x₀ hx₀C).choose_spec.1, fun k hk ↦
+    hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hpe hk ▸ (e ⟨k, hk⟩).property),
+    hsurj, fun i j hij hj ↦ hlt hij hj, fun x ↦ ?_, fun k hk x hx hkx ↦ ?_⟩
+  · obtain ⟨i, hi, hix⟩ := hsurj x₀ hx₀C
+    refine le_trans ?_ (hix ▸ hx₀ (mem_univ x))
+    rcases i.eq_zero_or_pos with rfl | h
+    · rfl
+    · exact (hlt h hi).le
+  · obtain ⟨i, hi, rfl⟩ := hsurj x hx
+    have hki : k < i := not_le.1 fun h ↦ by
+      rcases h.lt_or_eq with h | rfl
+      · exact (hlt h hk).not_gt hkx
+      · exact hkx.false
+    refine ⟨(Nat.cast_le.2 hki).trans_lt hi, ?_⟩
+    rcases (Nat.succ_le_of_lt hki).lt_or_eq with h | h
+    · exact (hlt h hi).le
+    · subst h; exact le_rfl
 
 section Chart
 
