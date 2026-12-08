@@ -18830,8 +18830,9 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   disc bundle of area $1/k$ in the normal bundle of `Z`, with the form of
   the connection), which follows from the milestone and Corollary 8
   (issue 23). The page asks for both. The Hamiltonian isotopy of Remark 3
-  is 29c (*Hamiltonian isotopies of symplectic submanifolds*), applied to
-  the isotopy of zero sets along the homotopy of issue 25.
+  is row 29d (*Giroux's Remark 3*), which applies 29c (*Hamiltonian
+  isotopies of symplectic submanifolds*) to the isotopy of zero sets
+  along the homotopy of issue 25.
 
 Expected sizes: 400 to 500 lines each.
 
@@ -19704,13 +19705,13 @@ sections with coefficients of norm at most `1`, as in
 `exists_isUniformlyTransverse`.
 
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
-Issue 29 (#3553) takes the homotopy: the zero sets of
+Row 29d, for issue 29 (#3553), takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
 (`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
 for each `t`, to the smoothness and the domination that 29a gives with
-one threshold in `k` for all `t`), so Remark 3 follows by *Hamiltonian
-flows*; that isotopy is built there, not here. The zero sets along the
-homotopy are the time slices of one smooth isotopy by 29z4 (*The isotopy
+one threshold in `k` for all `t`), so Remark 3 follows by 29c; that
+isotopy is built in 29d (*Giroux's Remark 3 (29d)*), not here. The zero
+sets along the homotopy are the time slices of one smooth isotopy by 29z4 (*The isotopy
 of zero sets along a homotopy*, below).
 
 **Row 29a: the homotopy, with one threshold in `k`.**
@@ -19797,7 +19798,7 @@ issue 29 takes the metric `hc.riemannianBundle`, as
 No new estimate is needed: the constants of `u` come from those of `s₀`
 and `s₁`, and the threshold of the contradiction is that of one
 sequence. Row 29a builds on merged files of part 64 only; Remark 3 in
-row 29 uses it. 150 lines.
+row 29d uses it. 150 lines.
 
 **Lemma 15, in Lean.** In `Complement/Transversality/Zeros.lean`, for an
 asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
@@ -21030,8 +21031,8 @@ isotopy. Nothing in that step is symplectic, and nothing waits for
 row 28: on a compact manifold, the zero sets of a smooth family of
 sections over `[0, 1]`, each transverse to the zero section, are the
 time slices of a `SmoothIsotopy` that starts at the inclusion of the
-first one. Rows 29z1–29z4 prove this. The Remark 3 row that #15140 adds
-builds on 29z4; the domination along the homotopy with a threshold
+first one. Rows 29z1–29z4 prove this. Row 29d, Remark 3, builds on
+29z4; the domination along the homotopy with a threshold
 uniform in `t` (row 29a) gives it the joint smoothness and the
 transversality that 29z4 asks for, and the Hamiltonian extension of an
 isotopy of symplectic submanifolds (#15143) takes its isotopy.
@@ -21237,6 +21238,86 @@ merged `ContMDiff/TimeExtension.lean` and
 families*, `ZeroSet/Embedding.lean`, and Tau Ceti's
 `SmoothIsotopy/Basic.lean` and `EhresmannConnection/Basic.lean`.
 
+#### Giroux's Remark 3 (29d)
+
+Row 29d is the isotopy statement of Remark 3 [Giroux2017], in a form
+that needs neither row 26 nor row 28: for two asymptotically holomorphic
+sequences joined by a linear homotopy that stays uniformly transverse,
+the zero sets of the two sections of degree `k` are, for every large
+`k`, related by a compactly supported Hamiltonian diffeotopy of `M`
+that follows the zero sets of the homotopy at every time. This is the
+uniqueness up to isotopy of Auroux [Auroux1997], with the isotopy made
+Hamiltonian. Lemma 14 (`IsUniformlyTransverse.exists_isUniformlyTransverseDel`)
+gives its hypothesis `ht` with `η = η₀ / 2`, for the `s₀` of part 64 and
+the `s₁` that Proposition 13 starts from.
+
+In `Geometry/Symplectic/AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`,
+in the namespace `SymplecticGeometry.RescaledUnitaryCharts`, in the
+setting of row 29a, with `M` Hausdorff and `I` boundaryless. The
+metric is the one that `hg` fixes, so the `IsContinuousRiemannianBundle`
+instance of 29a is not a hypothesis: it follows from `hg`, as in
+`IsUniformlyTransverse.eventually_zeroSet`.
+
+```lean
+theorem IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet
+    [T2Space M] [I.Boundaryless]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hσ : σ.IsClosed) (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {n : ℕ} (hn : finrank ℝ E = 2 * (n + 1))
+    {s₀ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
+    (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
+      η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ Φ : Diffeotopy I ∞ M,
+      Φ.IsCompactlySupportedHamiltonian σ ∧
+      ∀ t : unitInterval, Φ.timeSlice t '' {x | s₀ k x = 0} =
+        {x | (s₀ k + ((t : ℝ) : ℂ) • (s₁ k - s₀ k)) x = 0}
+```
+
+At `t = 1` the right side is `{x | s₁ k x = 0}` by `simp`; row 29
+applies the theorem there. `hσ` and the nondegeneracy that `hc.tames` gives are the
+symplectic hypothesis of 29c. `hn` makes the zero sets manifolds
+modelled on `EuclideanSpace ℝ (Fin (2 * n))`, of codimension `2`, which
+29z4 and `exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`
+need. Steps, for `k` in the
+filter of 29a and with the metric fixed by
+`obtain rfl := hc.eq_riemannianBundle hg`, as in
+`IsUniformlyTransverse.eventually_zeroSet`:
+
+1. Row 29a gives the joint smoothness of
+   `s t = s₀ k + ((t : ℝ) : ℂ) • (s₁ k - s₀ k)` over
+   `unitInterval × M`, and at every `t` the smoothness and the
+   domination at the zeros; `isTransverse_of_norm_dbar_lt` turns the
+   domination into the transversality `hs` of 29z4.
+2. Row 29z4, with `X = M`, `F' = PowerModel k` and the model above,
+   gives a smooth isotopy `e`, starting at the inclusion `i` of
+   `{x | s 0 x = 0}` (`SmoothEmbedding.ofTransverseSection`), with
+   `range (e.timeSlice t) = {x | s t x = 0}` for every `t`.
+3. Each slice of `e` pulls `σ` back to a nondegenerate form:
+   `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` makes the
+   inclusion of `{x | s t x = 0}` a symplectic submanifold embedding,
+   Tau Ceti's `Manifold.IsSmoothEmbedding.exists_diffeomorph_of_range_eq`
+   writes `e.timeSlice t` as that inclusion after a diffeomorphism,
+   `hasSymplecticTangentImages_comp_diffeomorph_iff` carries the
+   tangent condition over, and
+   `isSymplecticSubmanifoldEmbedding_iff_isNondegenerate_mpullback`
+   gives the `he` of 29c.
+4. Row 29c, `exists_isCompactlySupportedHamiltonian_image_range_eq`, for
+   `i` and `e` (the zero set is compact by
+   `VectorBundle.compactSpace_setOfPred_eq_zero`, and `M` is
+   σ-compact since it is compact), gives `Φ` with
+   `Φ.timeSlice t '' range i = range (e.timeSlice t)`; `range i` is
+   `{x | s₀ k x = 0}` by `SmoothEmbedding.coe_ofTransverseSection`,
+   `zero_smul` and `add_zero`.
+
+29d builds on 29a, 29c and 29z4, and is a step of row 29, which
+applies it to the `s₀` of part 64 and the `s₁` of Lemma 14; the
+section of Proposition 13 has the zero set of `s₁`
+(`IsUniformlyTransverseDel.exists_isQuasiholomorphic`). The module
+docstring cites [Giroux2017], Remark 3, and [Auroux1997]. About 150
+lines.
+
 ## What the part uses
 
 - *Liouville structures* (merged): `IsStrongFilling`, `fillingContactForm`,
@@ -21252,7 +21333,10 @@ families*, `ZeroSet/Embedding.lean`, and Tau Ceti's
   and `Lefschetz/Perturbation/DisjointBalls.lean`.
 - *Smooth families*: smooth families of forms, fields and functions, in
   `Homotopy.lean`; *Moser isotopy*, in `Stein/FiniteType.lean` (27c);
-  *Hamiltonian flows*, in `Complement/Skeleton.lean`.
+  *Hamiltonian flows*, in `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
+  (29d).
+- *Parallel transport* (merged): transport along curves of the base of a
+  proper submersion, in 29z4.
 - The library: `dC_mapCoeff_ofReal` and
   `del_delBar_mapCoeff_ofReal_ofComplexManifold`
   (`Geometry/Manifold/DifferentialForm/Dolbeault/Potential.lean`),
@@ -21513,7 +21597,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 29z2 | Transversality is open in a family of sections | `VectorBundle/Section/TransverseFamily.lean` | — | 200 |
 | 29z3 | The zero set of a family of transverse sections in space-time | `VectorBundle/ZeroSet/SpaceTime.lean` | — | 250 |
 | 29z4 | The isotopy of the zero sets of a family of transverse sections | `VectorBundle/ZeroSet/Isotopy.lean` | 29z1, 29z2, 29z3 | 300 |
-| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29c | 500 |
+| 29d | Giroux's Remark 3 for a uniformly transverse homotopy of sections | `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean` | 29a, 29c, 29z4 | 150 |
+| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29d | 500 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
 are steps of row 14d8, and 14d15a and 14d15b of row 14d15. 14d8a
@@ -21530,8 +21615,8 @@ bent hypersurface keeps (#13193)*), 14d8e the three building issues
 of #13191, 14d8f the margin of `Ψst` and 14d8 the second and third
 building issues of #13192. Rows 19e1–19e8 are the building issues of the
 design issue 19e, which row 19d4 builds on. Rows 29z1–29z4 are steps of
-Remark 3 in row 29; the row that #15140 adds for Remark 3 builds on
-29z4.
+Remark 3 in row 29; row 29d, Remark 3 for a homotopy of sections,
+builds on 29z4 and is a step of row 29.
 
 Issues 1, 2 and 3 can start at once. The first milestone is proved in
 issue 21 and the second in issue 28. Issues 13 and 17 are design issues:
