@@ -241,8 +241,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     Xt_zero := hX'0.trans hX0
     ft_zero := hF0
     U := U ∩ hW.sublevelOpens c'
-    U_mem_nhdsSet := Filter.inter_mem hU ((hW.sublevelOpens c').isOpen.mem_nhdsSet.2
-      fun x hx ↦ hW.mem_sublevelOpens.2 ((mem_Iic.1 hx).trans_lt hac'))
+    U_mem_nhdsSet := Filter.inter_mem hU (hW.sublevelOpens_mem_nhdsSet
+      fun x hx ↦ (mem_Iic.1 hx).trans_lt hac')
     ωt_apply_of_mem := fun t x hx ↦ (hFU t x hx).1
     Xt_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.1
     ft_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.2
