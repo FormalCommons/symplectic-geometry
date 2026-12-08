@@ -230,7 +230,7 @@ variable {n : ℕ}
 include hn hk hα hασ hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
 
 /-- **The region outside a thin tube, glued to the tube.** Under the tube hypotheses of
-this section, there are a compact manifold `W` with
+this section, there are a compact Hausdorff manifold `W` with
 boundary, modelled on the half-space of dimension `n + 1`, a strong filling `(W, σ_W, Y)` with
 `U = univ`, a radius `0 < ε < r₁` with `π k ε² < 1`, a continuous map `ι : W → M` with values in
 `nonzeroOpens hs` and a diffeomorphism `e` of the circle bundle `S` of
