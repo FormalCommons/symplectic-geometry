@@ -673,17 +673,16 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
     fun x hx ↦ ⟨hO hx, fun hxK ↦ (hKf x hxK).not_ge hx⟩
   obtain ⟨c', hcc', hc'p⟩ := exists_between hcp
   -- The end structure is Stein for `J₀` on `(O \ K) ∩ {f < c'}`.
-  let O' : TopologicalSpace.Opens M :=
-    ⟨(O : Set M) \ K ∩ f ⁻¹' Set.Iio c', hD.inter (isOpen_Iio.preimage hf)⟩
+  let O' : TopologicalSpace.Opens M := ⟨(O : Set M) \ K, hD⟩ ⊓ hW.sublevelOpens c'
   have hS' : IsSteinStructureOn J₀ σ' X' f' O' :=
     (hS.mono (O' := O') fun x hx ↦ hx.1.1).congr (fun _ _ ↦ rfl) (fun x hx ↦ (hfix x hx.1.2).1)
       (fun x hx ↦ (hfix x hx.1.2).2.1) fun x hx ↦ (hfix x hx.1.2).2.2
   have hcO' {x : M} (hx : f x ≤ c) : x ∈ O' :=
-    ⟨hcD hx, hx.trans_lt hcc'⟩
+    ⟨hcD hx, hW.mem_sublevelOpens.2 (hx.trans_lt hcc')⟩
   obtain ⟨J, hJ, hJA, hJO, htr⟩ :=
     hW'.exists_compatible_eqOn_isTotallyReal hS' hJ₁ (isClosed_Iic.preimage hf) fun _ ↦ hcO'
   have hJB {x : M} (hx : c' < f x) : J.toEndomorphism x = J₁.toEndomorphism x :=
-    hJO x fun hx' ↦ (hx.trans hx'.2).false
+    hJO x fun hx' ↦ (hx.trans (hW.mem_sublevelOpens.1 hx'.2)).false
   have hmem {x : M} (hx : x ∈ hW.sublevelOpens c) : f x ≤ c :=
     (hW.mem_sublevelOpens.1 hx).le
   refine ⟨c / 2, half_pos hc0, J, hJ, ⟨hW.sublevelOpens c,

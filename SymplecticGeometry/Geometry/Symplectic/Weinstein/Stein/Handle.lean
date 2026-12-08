@@ -216,9 +216,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       (fun t x hx ↦ hVeq t x (interior_subset hx)) hFd
   rw [hω0, hX0] at habove
   have hac' : a < c' := by linarith [hpIcc.1]
-  have hFU (t : unitInterval) (x : M) (hx : x ∈ U ∩ f ⁻¹' Iio c') :
+  have hFU (t : unitInterval) (x : M) (hx : x ∈ U ∩ hW.sublevelOpens c') :
       (ω' t).val x = σ.val x ∧ X' t x = X x ∧ F t x = f x := by
-    obtain ⟨h₁, h₂, h₃⟩ := hbelow t x (le_of_lt hx.2)
+    obtain ⟨h₁, h₂, h₃⟩ := hbelow t x (hW.mem_sublevelOpens.1 hx.2).le
     obtain ⟨k₁, k₂, k₃⟩ := hUfix t x hx.1
     exact ⟨h₁.trans k₁, h₂.trans k₂, h₃.trans k₃⟩
   -- The sublevel of `F t` at `d t` is that of `ft t`, as `F t > d t` on `{f ≥ c'}`.
@@ -240,9 +240,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     ωt_zero := hω'0.trans hω0
     Xt_zero := hX'0.trans hX0
     ft_zero := hF0
-    U := U ∩ f ⁻¹' Iio c'
-    U_mem_nhdsSet := Filter.inter_mem hU ((isOpen_Iio.preimage hcont).mem_nhdsSet.2
-      fun x hx ↦ (mem_Iic.1 hx).trans_lt hac')
+    U := U ∩ hW.sublevelOpens c'
+    U_mem_nhdsSet := Filter.inter_mem hU ((hW.sublevelOpens c').isOpen.mem_nhdsSet.2
+      fun x hx ↦ hW.mem_sublevelOpens.2 ((mem_Iic.1 hx).trans_lt hac'))
     ωt_apply_of_mem := fun t x hx ↦ (hFU t x hx).1
     Xt_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.1
     ft_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.2
@@ -270,11 +270,13 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       rw [(hbelow 1 p (by linarith)).2.2]
       exact hp1
     J' := J'
-    O' := O' ⊓ ⟨f ⁻¹' Iio c', isOpen_Iio.preimage hcont⟩
-    preimage_Iic_m_subset := fun x hx ↦ ⟨hO' hx, (mem_Iic.1 hx).trans_lt hmc'⟩
+    O' := O' ⊓ hW.sublevelOpens c'
+    preimage_Iic_m_subset := fun x hx ↦
+      ⟨hO' hx, hW.mem_sublevelOpens.2 ((mem_Iic.1 hx).trans_lt hmc')⟩
     isSteinStructureOn := (hS'.mono inf_le_left).congr (fun _ _ ↦ rfl)
-      (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).1) (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).2.1)
-      (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).2.2)
+      (fun x hx ↦ (hbelow 1 x (hW.mem_sublevelOpens.1 hx.2).le).1)
+      (fun x hx ↦ (hbelow 1 x (hW.mem_sublevelOpens.1 hx.2).le).2.1)
+      (fun x hx ↦ (hbelow 1 x (hW.mem_sublevelOpens.1 hx.2).le).2.2)
     V := G
     preimage_Iic_a_subset := hG
     toEndomorphism_eq := hJ' }⟩
