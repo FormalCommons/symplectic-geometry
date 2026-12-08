@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
@@ -20,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.UnitIntervalProd
 
 /-!
 # Velocity forms of symplectic isotopies
@@ -70,6 +72,13 @@ connected.
 
 * `TauCeti.SmoothIsotopy.velocityForm_apply`, `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm`:
   the velocity form and its slices on a spatial vector `v` give `σ (∂ₜ F (t, x), dF_t v)`.
+* `TauCeti.SmoothIsotopy.velocityForm_apply_time`: the velocity form vanishes on the unit time
+  vector `(1, 0)`.
+* `TauCeti.SmoothIsotopy.velocityForm_eq_zero_iff`: the velocity form is zero when its slices
+  are (`TauCeti.SmoothForm.eq_zero_of_forall_mpullback_prodMk_eq_zero`).
+* `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`: for an isotopy that is
+  the restriction of a smooth map `G` on `ℝ × P`, the slices of the velocity form are those of
+  `ι_{∂_t} G^* σ`.
 * `TauCeti.SmoothIsotopy.eq_mfderiv_of_forall_eq_mpullback_prodMk_velocityForm`: for a
   nondegenerate `σ` and manifolds of the same dimension, the velocity `∂ₜ F (t, x)` is the only
   vector at `F (t, x)` whose contraction with `σ`, pulled back by `F_t`, is the slice of the
@@ -185,6 +194,54 @@ theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
   rw [SmoothForm.coe_mpullback]
   refine ((mpullback_apply_one _ _ x v).trans ?_).trans (velocityForm_apply σ F t x v)
   exact congrArg (fun w ↦ (F.velocityForm σ).val (t, x) ![w]) (mfderiv_prodMk_right_apply v)
+
+/-- The velocity form vanishes on the unit time vector `(1, 0)`: its value there is
+`σ (∂ₜ F, ∂ₜ F) = 0`. -/
+theorem velocityForm_apply_time (t : unitInterval) (x : P) :
+    (F.velocityForm σ).val (t, x) ![((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))] = 0 :=
+  Manifold.prodVectorField_apply (fun s : unitInterval ↦ (1 : TangentSpace (𝓡∂ 1) s))
+    (0 : Π y : P, TangentSpace J y) (t, x) ▸
+  RoughForm.apply_eq_zero_of_interior_eq (coe_velocityForm σ F).symm (t, x)
+
+/-- **A velocity form vanishes when its slices do.** The velocity form of `F` is zero exactly
+when its slice at every time `t` is zero. -/
+theorem velocityForm_eq_zero_iff :
+    F.velocityForm σ = 0 ↔ ∀ t, SmoothForm.mpullback (Prod.mk t)
+      (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ) = 0 :=
+  ⟨fun h t ↦ by rw [h, map_zero], fun h ↦
+    SmoothForm.eq_zero_of_forall_mpullback_prodMk_eq_zero h fun p ↦
+      velocityForm_apply_time σ F p.1 p.2⟩
+
+/-- **Velocity forms of restrictions to `[0, 1]`.** If `F (t, x) = G (t, x)` on `[0, 1] × P` for a
+smooth map `G : ℝ × P → M`, the slice at time `t` of the velocity form of `F` is the slice at
+`t` of the contraction `ι_{∂_t} G^* σ` with the time field of `ℝ × P`. -/
+theorem mpullback_prodMk_velocityForm_eq_timeInterior {G : ℝ × P → M}
+    (hG : ContMDiff (𝓘(ℝ, ℝ).prod J) I ∞ G) (hFG : ∀ p, F p = G (p.1, p.2))
+    (t : unitInterval) :
+    SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ) =
+      SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
+        (SmoothForm.mpullback G hG σ).timeInterior := by
+  refine SmoothBundleForm.ext_eval₁ fun x v ↦ ?_
+  have hGd := hG.mdifferentiableAt (x := ((t : ℝ), x)) (by simp)
+  symm
+  rw [SmoothForm.mpullback_apply_one, SmoothForm.coe_timeInterior]
+  refine (RoughForm.interior_apply _ _ _ _).trans ?_
+  rw [SmoothForm.coe_mpullback]
+  refine (mpullback_apply_pair _ _ _ ((1 : ℝ), (0 : E')) _).trans ?_
+  refine Eq.trans ?_ (mpullback_prodMk_velocityForm σ F t x v).symm
+  rw [mfderiv_prodMk_right_apply]
+  have hGt : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s : ℝ ↦ G (s, x)) t :=
+    hGd.comp (t : ℝ) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
+  -- The time derivative of `s ↦ F (s, x)` is that of `s ↦ G (s, x)` on the unit vector.
+  have ht : mfderiv (𝓡∂ 1) I (fun s ↦ F (s, x)) t 1 =
+      mfderiv 𝓘(ℝ, ℝ) I (fun s : ℝ ↦ G (s, x)) t 1 := by
+    rw [show (fun s ↦ F (s, x)) = (fun s : ℝ ↦ G (s, x)) ∘ Subtype.val from
+      funext fun s ↦ hFG (s, x)]
+    exact (mfderiv_comp_apply t hGt (mdifferentiableAt_subtypeVal_Icc t) 1).trans
+      (congrArg _ (mfderiv_subtypeVal_Icc_one t))
+  rw [ht, show (fun y ↦ F (t, y)) = fun y ↦ G (t, y) from funext fun y ↦ hFG (t, y), hFG]
+  exact congrArg₂ (fun a b ↦ σ.val (G (t, x)) ![a, b]) (hGd.mfderiv_apply_mk_zero (1 : ℝ))
+    (hGd.mfderiv_apply_zero_mk v)
 
 variable {σ} in
 /-- **The velocity is determined by the velocity form.** Let `σ` be nondegenerate and let `P` and
