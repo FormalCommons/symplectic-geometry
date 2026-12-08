@@ -53,8 +53,8 @@ of an orientation from `TauCeti.exists_isSymplectic_orientation_eq_of_finrank_eq
 
 * [A. A. Kosinski, *Differential Manifolds*][Kosinski1993] (the connected sum of oriented
   manifolds).
-* [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001] (area forms on
-  oriented surfaces).
+* [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures]
+  (area forms on oriented surfaces).
 -/
 
 public section
