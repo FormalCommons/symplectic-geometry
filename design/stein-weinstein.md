@@ -17863,15 +17863,11 @@ The rows.
   `n : ℕ∞` and `e : {k : ℕ // (k : ℕ∞) < n} ≃ S` with
   `StrictMono fun k ↦ g (e k)`. `n = 0` when `S` is empty (`M`
   empty in row 20), which is why `e` is an equivalence and not a
-  sequence `ℕ → α`. Proof: `S` with the order pulled back along `g`
-  (`LinearOrder.lift'`, by `hg`) has finite lower sets, so its closed
-  intervals are finite and it is a `LocallyFiniteOrder`
-  (`LocallyFiniteOrder.ofFiniteIcc`) with a least element when
-  nonempty; if `S` is finite, Mathlib's
-  `Finset.orderIsoOfFin` (or `Fintype.orderIsoFinOfCardEq`) gives `e`,
-  and otherwise `S` has no greatest element and
-  `orderIsoNatOfLinearSuccPredArch`, with
-  `LinearLocallyFiniteOrder.succOrder`, gives it with `n = ⊤`. Row 20
+  sequence `ℕ → α`. Proof: `g '' S` has finite sublevels and `S ≃ g '' S`
+  by `hg`; if it is finite, Mathlib's `Fintype.orderIsoFinOfCardEq` gives
+  `e`, and otherwise Tau Ceti's
+  `TauCeti.exists_equiv_monotone_comp_of_finite_setOf_le`, with
+  `Monotone.strictMono_of_injective`, gives it with `n = ⊤`. Row 20
   uses it for the enumeration `p` of the critical points of `f₀` by
   value under *Levels fixed in advance*, with `S` the critical points
   and `g = f₀`. Builds on no row. 100 lines.
