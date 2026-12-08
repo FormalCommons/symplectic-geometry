@@ -154,7 +154,8 @@ along `G_1` is the twist of `ι₂` (`eq_dehnTwist`). The three diffeotopies com
 subgroup `TauCeti.SmoothForm.compactIsotopyStabilizer σ`.
 
 To move `ι` along a diffeotopy `Φ` of `Sⁿ`, the isotopy `t ↦ f ∘ Φ_t`
-(`TauCeti.Diffeotopy.precompSmoothIsotopy`) keeps the pullback of `σ` at `0`
+(`TauCeti.SmoothIsotopy.precompDiffeotopy` of the constant isotopy at `f`) keeps the pullback
+of `σ` at `0`
 (`SymplecticGeometry.CotangentBundle.IsWeinsteinChart.mpullback_eq_zero`: the zero section
 is Lagrangian), so
 `TauCeti.SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq` extends it to a symplectic
@@ -586,7 +587,7 @@ theorem exists_diffeotopy_dehnTwist_eq_of_apply_zeroSection [IsManifold I ∞ M]
 /-- The first step of `exists_smoothIsotopy_of_diffeotopy`: the isotopy `t ↦ f ∘ Φ_t` keeps the
 pullback of `σ` at `0`, as the zero section is Lagrangian, so it extends to a symplectic isotopy
 `F` of an open neighbourhood `U₀` of `f(Sⁿ)`, starting at the inclusion. -/
-private theorem exists_isSymplectic_extension_precompSmoothIsotopy [IsManifold I ∞ M]
+private theorem exists_isSymplectic_extension_precompDiffeotopy [IsManifold I ∞ M]
     [I.Boundaryless] [FiniteDimensional ℝ F] [SigmaCompactSpace M] {σ : SmoothTwoForm I M}
     (hσ : σ.IsSymplectic) (f : SmoothEmbedding (𝓡 n) I ∞ (𝕊 n) M) (ι : U ≃ₘ⟮𝓣 n, I⟯ V)
     (hι : CotangentBundle.IsWeinsteinChart σ f ι)
@@ -596,16 +597,20 @@ private theorem exists_isSymplectic_extension_precompSmoothIsotopy [IsManifold I
       F.IsSymplectic (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) σ ∧
       ∀ t q, F (t, ⟨f q, hU₀ ⟨q, rfl⟩⟩) = f (Φ (t, q)) := by
   obtain ⟨U₀, hU₀, e₀, e₁, he₀, F, hFσ, hFe⟩ :=
-    SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq hσ f (Φ.precompSmoothIsotopy f)
-      fun t ↦ by
+    SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq hσ f
+      ((f.toContMDiffMap.smoothIsotopyRefl f.isSmoothEmbedding).precompDiffeotopy Φ) fun t ↦ by
         have h0 := hι.mpullback_eq_zero
-        have ht : (fun q ↦ Φ.precompSmoothIsotopy f (t, q)) = f ∘ Φ.timeSlice t :=
-          funext fun q ↦ by simp [Diffeotopy.timeSlice_apply]
+        have ht : (fun q ↦ (f.toContMDiffMap.smoothIsotopyRefl
+            f.isSmoothEmbedding).precompDiffeotopy Φ (t, q)) = f ∘ Φ.timeSlice t := by
+          rw [← funext (SmoothIsotopy.timeSlice_apply _ t),
+            SmoothIsotopy.timeSlice_precompDiffeotopy, SmoothEmbedding.coe_compDiffeomorph]
+          ext q
+          simp
         rw [ht, ← SmoothForm.coe_mpullback _ (f.contMDiff.comp (Φ.timeSlice t).contMDiff),
           ← SmoothForm.coe_mpullback _ f.contMDiff,
           ← SmoothForm.mpullback_mpullback (Φ.timeSlice t) f (Φ.timeSlice t).contMDiff f.contMDiff,
           h0, map_zero]
-  exact ⟨U₀, hU₀, e₀, e₁, he₀, F, hFσ, fun t q ↦ (hFe t q).trans (Φ.precompSmoothIsotopy_apply _ _)⟩
+  exact ⟨U₀, hU₀, e₀, e₁, he₀, F, hFσ, fun t q ↦ (hFe t q).trans (by simp)⟩
 
 omit [T2Space M] in
 /-- The second step of `exists_smoothIsotopy_of_diffeotopy`: for an open set `U₀` of `M`, the
@@ -675,7 +680,7 @@ theorem exists_smoothIsotopy_of_diffeotopy [IsManifold I ∞ M] [I.Boundaryless]
   -- Extend the isotopy `t ↦ f ∘ Φ_t` to a symplectic isotopy `F` of a neighbourhood `U₀` of
   -- `f(Sⁿ)`.
   obtain ⟨U₀, hU₀, e₀, e₁, he₀, F, hFσ, hFe⟩ :=
-    exists_isSymplectic_extension_precompSmoothIsotopy hσ f ι hι Φ
+    exists_isSymplectic_extension_precompDiffeotopy hσ f ι hι Φ
   -- `W`: the points of `U` that `ι` maps into `U₀`, and `χ : W → U₀` the map `ι`.
   obtain ⟨W, hW, χ, hχs, hχd, hχinj, hχ, hWmem, hτ⟩ := exists_restrict_of_mpullback_eq ι
     (SmoothTwoForm.isSymplectomorphism_iff_mpullback_eq.1 hι.isSymplectomorphism) U₀
