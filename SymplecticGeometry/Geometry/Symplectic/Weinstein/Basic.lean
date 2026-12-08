@@ -71,8 +71,8 @@ results that need it take.
   function, within a uniform distance of `f`, that agree near each point with a Weinstein
   structure with the form `ω` make one with `ω`; each condition but completeness is local or
   follows from the bound (`IsProperMap.of_dist_le`).
-* `SymplecticGeometry.IsWeinsteinStructure.pullback`: a diffeomorphism `Φ : M' → M` pulls a
-  Weinstein structure `(ω, X, f)` back to `(Φ^* ω, Φ^* X, f ∘ Φ)`.
+* `SymplecticGeometry.IsWeinsteinStructure.pullback`: a diffeomorphism `Φ : M' → M`, where `M'`
+  may have another model, pulls a Weinstein structure `(ω, X, f)` back to `(Φ^* ω, Φ^* X, f ∘ Φ)`.
 * `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`: a linear symplectic form on a real
   inner product space of finite dimension, with the radial field `x ↦ x / 2` and the function
   `x ↦ ‖x‖ ^ 2`, is a Weinstein structure; for instance `ℂⁿ` with its standard form and `|z|²`.
@@ -104,8 +104,8 @@ naturality of the Lie derivative of a form,
 `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`. The field stays complete because `Φ⁻¹` carries
 `X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
-generalized Morse and gradient-like by `SymplecticGeometry.IsGeneralizedMorse.comp_diffeomorph`
-and `IsGradientLike.mpullback`.
+generalized Morse and gradient-like by
+`SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
 
 In the example, the radial field `x / 2` is Liouville for the constant form by
 `TauCeti.SymplecticForm.isLiouvilleVectorField_constSmooth` with `A = 2⁻¹ • id`, which satisfies
@@ -304,22 +304,24 @@ theorem of_eqOn_compl_of_eventuallyEq_comp [T2Space M] (hW : IsWeinsteinStructur
     exact (isRegularPoint_iff_notMem_criticalPoints.1 (hc.isRegularPoint hcf)) hxf
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein
-structure on `M` and `Φ : M' → M` is a diffeomorphism, then the pulled-back form `Φ^* ω`, the
+structure on `M` and `Φ : M' → M` is a diffeomorphism from a manifold `M'` modelled on a
+possibly different finite-dimensional real space `E'`, then the pulled-back form `Φ^* ω`, the
 pulled-back field `VectorField.mpullback Φ X x = (dΦ_x)⁻¹ (X (Φ x))` and the function `f ∘ Φ` form
 a Weinstein structure on `M'`. -/
-theorem pullback (hW : IsWeinsteinStructure ω X f) {M' : Type*} [TopologicalSpace M']
-    [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M']
-    (Φ : Diffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) M' M (⊤ : ℕ∞)) :
+theorem pullback (hW : IsWeinsteinStructure ω X f)
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M'] [IsManifold 𝓘(ℝ, E') (⊤ : ℕ∞) M']
+    (Φ : Diffeomorph 𝓘(ℝ, E') 𝓘(ℝ, E) M' M (⊤ : ℕ∞)) :
     IsWeinsteinStructure (SmoothForm.mpullback Φ Φ.contMDiff ω)
-      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ X) (f ∘ Φ) := by
+      (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X) (f ∘ Φ) := by
   have hsymp : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback Φ Φ.contMDiff ω) :=
     (Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 hW.isSymplectic
-  have hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
-      (T% (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ X)) :=
+  have hX : ContMDiff 𝓘(ℝ, E') 𝓘(ℝ, E').tangent (⊤ : ℕ∞)
+      (T% (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X)) :=
     Φ.isLocalDiffeomorph.contMDiff_mpullback hW.contMDiff_field le_rfl
   have hΦX := Φ.mfderiv_apply_mpullback (by simp) X
   refine ⟨hsymp, hX, ?_, ?_, hW.isProperMap.comp Φ.toHomeomorph.isProperMap, ?_,
-    hW.isGeneralizedMorse.comp_diffeomorph Φ,
+    hW.isGeneralizedMorse.comp_isLocalDiffeomorph Φ.isLocalDiffeomorph,
     hW.isGradientLike.mpullback Φ.contMDiff fun _ ↦ Φ.isInvertible_mfderiv (by simp)⟩
   · -- Pointwise, `L_{Φ^* X} Φ^* ω = Φ^* ω` at `x` is `L_X ω = ω` at `Φ x`.
     refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
