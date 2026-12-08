@@ -24,8 +24,9 @@ integrable on an open set `O`, with complex manifold `N` and map `e : N → M`
 surrounding `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm` on `M`:
 its data live on `M`, inside `O`, its plurisubharmonicity is read through `e`
 (`IntegrableModel.compVal`), the attachment of the disc `ι` through its lift to `N`
-(`IntegrableModel.lift`), and the complex complement `C` of the tangent image of the disc at its
-centre is a real subspace of the tangent space of `M` invariant under `J`. The new function is
+(`IntegrableModel.lift`), and the split of the critical Hessian at the centre of the disc is
+stated along `J` (`LinearMap.BilinForm.HasDefiniteSplit`), with a real complement invariant
+under `J`, where the theorem on `N` takes it along multiplication by `i`. The new function is
 the extension to `M` of the function on `N`, equal to the given `φ` off `O`.
 
 The proof applies the theorem on `N` to `φ ∘ e`, the lift of `ι`, `φ' ∘ e` and the preimages
@@ -35,7 +36,8 @@ critical points by `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and Hessia
 back by `QuadraticMap.PosDef.comp_restrict`, tangent images by
 `IntegrableModel.range_mfderiv_val_comp` and `IntegrableModel.toEndomorphism_comp_mfderivValEquiv`,
 the complex complement by `Submodule.exists_isCompl_span_complex_of_isCompl`
-(`LinearAlgebra/Complex/Span.lean`), and sets by the open embedding `e`, with
+(`LinearAlgebra/Complex/Span.lean`) and `LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff`, and
+sets by the open embedding `e`, with
 `IntegrableModel.extend_eventuallyEq_of_eventuallyEq_comp` and
 `IntegrableModel.inter_preimage_extend` for the extension.
 
@@ -63,29 +65,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 
 omit [T2Space M] [FiniteDimensional ℝ F] in
 open IntegrableModel in
-/-- The data at the centre `p₀ = lift hJ ι hιO 0` of the lifted disc that the relative
-surrounding on `N` asks for, read off the data at `ι 0` on `M` through the derivative of
-`e : N → M` at `p₀`: a complex complement of the complex span of the tangent image of the lift,
-and the definiteness and orthogonality of the critical Hessian of `φ' ∘ e` at `p₀`. -/
-private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O).IsIntegrable)
+/-- The split of the critical Hessian at the centre `p₀ = lift hJ ι hιO 0` of the lifted disc
+that the relative surrounding on `N` asks for, read off the split at `ι 0` on `M` through the
+derivative of `e : N → M` at `p₀`: the critical Hessian of `φ' ∘ e` at `p₀` splits definitely
+along the tangent image of the lift and multiplication by `i`. -/
+private theorem hasDefiniteSplit_criticalHessian_comp_val (hJ : (J.restrictOpen O).IsIntegrable)
     {ι : F → M} (hιO : ∀ x, ι x ∈ O) {φ' : M → ℝ} (hφ'O : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ' O)
     (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ')
     (hsplit : (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.HasDefiniteSplit
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)
       (J.toEndomorphism (ι 0)).toLinearMap) :
-    ∃ C' : Submodule ℂ E,
-      IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E))
-        C' ∧
-      ((-(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0)).toBilinForm.toQuadraticMap
-        ).restrict
-          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap)).PosDef ∧
-      ((criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0)).toBilinForm.toQuadraticMap.restrict
-        (Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) :
-          Set E) ∪ (C' : Set E)))).PosDef ∧
-      ∀ v ∈ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0),
-        ∀ w ∈ Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) :
-          Set E) ∪ (C' : Set E)),
-          criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0) v w = 0 := by
+    (criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0)).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap)
+      ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ) := by
   obtain ⟨C, hCJ, hC, hT, hNpos, hTN⟩ := LinearMap.BilinForm.hasDefiniteSplit_def.1 hsplit
   set p₀ := lift hJ ι hιO 0
   have heι : val hJ p₀ = ι 0 := val_lift hJ ι hιO 0
@@ -126,17 +118,22 @@ private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O)
       L v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap := by
     rw [hTM]
     exact Submodule.mem_map_of_mem (by rwa [← SetLike.mem_coe, hTNset])
-  refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans <|
-    (ContinuousLinearMap.toBilinForm_apply _ _ _).symm.trans (hTN _ (hLT hv) _ (hspan w hw))⟩
-  · have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
+  have hneg : ((-(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap).restrict
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0).toLinearMap)).PosDef := by
+    have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
         (-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).comp L.toLinearMap := by
       rw [hQ]
       exact (QuadraticMap.neg_comp _ _).symm
     rw [hQ']
     exact QuadraticMap.PosDef.comp_restrict hT L.toLinearMap L.injective
       fun v hv ↦ hLT (hTNset ▸ hv)
-  · rw [hQ]
+  have hpos : ((criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap.restrict
+      (Submodule.span ℝ (Complex.I • (TN : Set E) ∪ (C' : Set E)))).PosDef := by
+    rw [hQ]
     exact QuadraticMap.PosDef.comp_restrict hNpos L.toLinearMap L.injective hspan
+  exact (LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff (T := TN)).2
+    ⟨C', hC', hneg, hpos, fun v hv w hw ↦ (hH v w).trans <|
+      (ContinuousLinearMap.toBilinForm_apply _ _ _).symm.trans (hTN _ (hLT hv) _ (hspan w hw))⟩
 
 open IntegrableModel in
 /-- **The J-convex surrounding relative to a Stein germ, where `J` is integrable.** Let `J` be
@@ -264,8 +261,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     exact hcrit
   -- The tangent data at the centre of the disc.
   set p₀ := lift hJ ι hιO 0
-  obtain ⟨C', hC', hTN', hNposN, hTNN⟩ :=
-    exists_isCompl_criticalHessian_comp_val hJ hιO hφ'O hcrit hsplit
+  have hsplitN := hasDefiniteSplit_criticalHessian_comp_val hJ hιO hφ'O hcrit hsplit
   -- The sets on `N`.
   have hKO : K ⊆ range (val hJ) := hre ▸ fun x hx ↦ hφ0O (hKφ hx).2
   have hKcN : IsCompact (val hJ ⁻¹' K) := (he.isInducing.isCompact_preimage_iff hKO).2 hKc
@@ -283,7 +279,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
       hV'sub, hKV', hψκ, ha₂ψ, hψs, hψc, hψreg, hψlt, hψcrit⟩ :=
     IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm hφN hδ₀ hφsN hKN hφcN hιN hιRN h
       isOpen_univ hr (subset_univ _) hφ'N.contMDiffOn hφ'sN (fun p hp ↦ hφ'φ hp) hφ'cN hφ'ιN
-      hφ'0N hcritN hC' hTN' hNposN hTNN ha₂ hKcN (fun p hp ↦ hKφ hp) hKιN
+      hφ'0N hcritN hsplitN ha₂ hKcN (fun p hp ↦ hKφ hp) hKιN
       (hU₀.preimage he.continuous) hιU₀N
   -- The conclusions on `M`, for the extension `ψM` of `ψ` by `φ`.
   set ψN : C^∞⟮𝓘(ℝ, E), (J.restrictOpen O).IntegrableModel hJ; ℝ⟯ := ⟨ψ, hψ⟩
