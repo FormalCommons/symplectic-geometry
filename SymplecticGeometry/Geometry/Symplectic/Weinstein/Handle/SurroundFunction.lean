@@ -54,10 +54,6 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
 
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
-
 /-- **Changing the function after the conjugation, keeping a marked regular level.** Let
 `(ωE, XE, fE)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a
 function smooth on `R`, with `XE` gradient-like for `θ` on `R` near each point where `θ ≤ c₂`.
@@ -105,8 +101,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
       haa' ha'c₁ hc₁₂ hc₂₄ hK (fun x hx ↦ (hlow x hx).1) (fun x hx ↦ (hlow x hx).2)
       (fun x hx hax ↦ (lt_or_ge (fE x) a').elim (fun h ↦ (hlow x h).2 ▸ hax)
         fun h ↦ haa'.trans_le (ha' x hx h))
-      fun x hx hxc hxcrit ↦ hcrit ⟨x, hx⟩
-        ((hgrad ⟨x, hx⟩ hxc).eq_zero_iff.1 ((hgradM x hx hxc).eq_zero_iff.2 hxcrit)) hxc
+      fun x hx hxc hxcrit ↦ hcrit ⟨x, hx⟩ (mem_criticalPoints_comp_subtypeVal.2 hxcrit) hxc
   have hmreg (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) m :=
     hFreg m hm (fun h ↦ (not_lt.2 h.2.le) hc₄m) t
   -- On the sublevel set `{x ∈ R | θ x ≤ c₁}`, `F 1 = θ`.
@@ -129,7 +124,6 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
   · -- Above `m`, `F 1 = fE` at the critical points.
     rw [hFc₄ 1 x hxE (hc₄m.le.trans hxm.le)]
     exact fun h ↦ (not_lt.2 h.2) hxm
-
 
 end SymplecticGeometry
 
