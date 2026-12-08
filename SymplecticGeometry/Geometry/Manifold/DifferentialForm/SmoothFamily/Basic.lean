@@ -20,11 +20,11 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 
 /-!
@@ -282,14 +282,11 @@ theorem val_apply_eq_mpullback_val_apply {η : SmoothForm (I.prod J) (M × N) F 
     (v : Fin k → TangentSpace (I.prod J) p) :
     η.val p v = (mpullback (fun x ↦ (x, p.2)) (contMDiff_id.prodMk contMDiff_const) η).val p.1
       (fun i ↦ (Manifold.tangentSpaceProdEquiv p (v i)).1) := by
-  rw [mpullback_apply]
-  refine hη.apply_eq_of_mfderiv_eq fun i ↦ ?_
-  have hd (y : TangentSpace I p.1) : mfderiv I (I.prod J) (fun x ↦ (x, p.2)) p.1 y =
-      (Manifold.tangentSpaceProdEquiv (I := I) (J := J) p).symm (y, 0) :=
-    (ContinuousLinearEquiv.eq_symm_apply _).mpr
-      (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left y)
-  rw [hd, mfderiv_fst_apply, mfderiv_fst_apply, Manifold.tangentSpaceProdEquiv_symm_apply,
-    Manifold.tangentSpaceProdEquiv_apply]
+  rw [coe_mpullback, RoughForm.mpullback_prodMk_left_apply]
+  exact hη.apply_eq_of_mfderiv_eq fun i ↦ (mfderiv_fst_apply p (v i)).trans
+    ((congrArg Prod.fst (Manifold.tangentSpaceProdEquiv_apply p (v i))).symm.trans
+      (mfderiv_fst_apply (J := J) p
+        (((Manifold.tangentSpaceProdEquiv p (v i)).1, 0) : TangentSpace (I.prod J) p)).symm)
 
 /-- **Forms with no component along `N` are determined by their slices.** Two smooth forms on
 `M × N` semibasic for `Prod.fst`, that is, vanishing whenever one of their arguments has zero
