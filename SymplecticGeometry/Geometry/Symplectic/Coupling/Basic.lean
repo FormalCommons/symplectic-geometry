@@ -415,9 +415,10 @@ private theorem mextDerivₗ_primitive (h : IsCouplingForm σ τ) (s t : Set.Icc
       funext fun p ↦ by simp [segmentMap, hu]
     rw [← h.mpullback_slice]
     simp only [hf]
-  refine Subtype.ext ((SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator h.isClosed
-    (contMDiff_segmentMap P s t) _ (hslice 0 s (by simp)) (hslice 1 t (by simp))).trans ?_).symm
-  rw [primitive, mextDerivₗ_apply, SmoothForm.coe_homotopyOperator]
+  refine SmoothForm.mextDerivₗ_eq_iff.2
+    ((SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator h.isClosed (contMDiff_segmentMap P s t)
+      _ (hslice 0 s (by simp)) (hslice 1 t (by simp))).trans ?_).symm
+  rw [primitive, SmoothForm.coe_homotopyOperator]
 
 /-- The primitive is invariant under the circle action, since `σ` is and `Φ` commutes with the
 action. -/

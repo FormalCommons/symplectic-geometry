@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ParameterProduct
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # Closed forms over a patch with given fibre and mixed components
@@ -136,8 +137,8 @@ theorem exists_contMDiffOn_mvfderiv_eq_mixedCurl {U : Set EB} (hU : IsOpen U) {i
     obtain ⟨g, hg, hdg⟩ := h t t.property
     rw [exactForms_succ, LinearMap.mem_range]
     refine ⟨⟨RoughForm.ofFunction IF _,
-      (isSmoothForm_ofFunction_iff.2 ((hfx t).sub hg)).mem_smoothBundleForms⟩, Subtype.ext ?_⟩
-    rw [mextDerivₗ_apply]
+      (isSmoothForm_ofFunction_iff.2 ((hfx t).sub hg)).mem_smoothBundleForms⟩,
+      SmoothForm.mextDerivₗ_eq_iff.2 ?_⟩
     funext y
     rw [mextDeriv_ofFunction]
     refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_

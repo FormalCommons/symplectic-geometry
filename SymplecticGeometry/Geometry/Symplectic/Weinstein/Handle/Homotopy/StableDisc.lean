@@ -491,7 +491,8 @@ end IsWeinsteinStructure
 /-- **A homotopy to a local structure near a disc.** Let `(ω, X, f)` be a structure on `M`, `p` a
 point, `ι : F → M` a map with `Δ = ι '' closedBall 0 1`, `(ω', X', f')` a local structure on an
 open set `U`, `N` and `L` sets and `ε` a number. Such a homotopy consists of
-* a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` starting at `(ω, X, f)`;
+* a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` starting at `(ω, X, f)`, the parent
+  `SymplecticGeometry.WeinsteinHomotopyFrom ω X f`;
 * a compact set `C ⊆ U` and an open set `N' ⊆ N` with `L ⊆ N'`, `ι '' sphere 0 1 ⊆ N'` and
   `p ∈ N'`, such that every `(ωt t, Xt t, ft t)` equals `(ω, X, f)` at the points off `C` and
   on `N'`;
@@ -504,17 +505,7 @@ the regular values of `f` outside that thickening. -/
 structure StableDiscHomotopy (ω : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x)
     (f : M → ℝ) (p : M) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (ι : F → M)
     (U : Opens M) (ω' : SmoothTwoForm 𝓘(ℝ, E) U) (X' : (x : U) → TangentSpace 𝓘(ℝ, E) x)
-    (f' : U → ℝ) (N L : Set M) (ε : ℝ) where
-  /-- The forms of the homotopy. -/
-  ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M
-  /-- The fields of the homotopy. -/
-  Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x
-  /-- The functions of the homotopy. -/
-  ft : unitInterval → M → ℝ
-  isWeinsteinHomotopy : IsWeinsteinHomotopy ωt Xt ft
-  ωt_zero : ωt 0 = ω
-  Xt_zero : Xt 0 = X
-  ft_zero : ft 0 = f
+    (f' : U → ℝ) (N L : Set M) (ε : ℝ) extends WeinsteinHomotopyFrom ω X f where
   /-- The compact set off which the homotopy is fixed. -/
   C : Set M
   isCompact_C : IsCompact C
@@ -640,7 +631,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
         hY'X' hg' hι hΔU hΔp hY'f' hY'Δ hg'Δ hN hpN (fun x hx ↦ hY'N x hx.2)
         (fun x hx ↦ hg'N x hx.2) hL₀ hL₀N hε
     obtain ⟨V, hV, hΔV, hVend⟩ := mem_nhdsSet_iff_exists.1 hend
-    refine ⟨⟨fun _ ↦ ω, Xt, ft, hH, rfl, hX0, hf0, C, hC, hCU, N', hN',
+    refine ⟨⟨⟨fun _ ↦ ω, Xt, ft, hH, rfl, hX0, hf0⟩, C, hC, hCU, N', hN',
       fun x hx ↦ hLN' (.inl (.inl hx)), fun x hx ↦ hLN' (.inl (.inr hx)), hLN' (.inr rfl), hN'N,
       fun t x hx ↦ ?_, V ∩ U, hV.inter U.isOpen, fun x hx ↦ ⟨hΔV hx, hΔU hx⟩,
       inter_subset_right, fun x hx ↦ ?_, fun _ _ ↦ rfl, hcrit, himg, hreg⟩⟩
@@ -648,6 +639,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
       · exact ⟨rfl, (hCfix t).1 hx, (hCfix t).2 hx⟩
       · exact ⟨rfl, (hN'fix t).1 hx, (hN'fix t).2 hx⟩
     · obtain ⟨hXx, hfx⟩ := hVend hx.1
+      dsimp only -- the projections of the homotopy built above
       refine ⟨(SmoothForm.coe_mpullback_subtype_val_apply ω x).symm, ?_, ?_⟩
       · rw [hXx, hY'X' x x.property]
       · rw [hfx, ← hg'f']
@@ -701,7 +693,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · exact himg s ⟨w, hw₁, rfl⟩
     · rw [(hC₁fix s).2 hw₁]
       exact (hC₀UV (hw.resolve_right hw₁)).2.1
-  refine ⟨⟨_, _, _, hK, by simp, by simp [hX0], by simp [hf0], C₀ ∪ C₁, hC₀.union hC₁,
+  refine ⟨⟨⟨_, _, _, hK, by simp, by simp [hX0], by simp [hf0]⟩, C₀ ∪ C₁, hC₀.union hC₁,
     union_subset (fun x hx ↦ (hC₀UV hx).1) (hC₁U₁.trans hU₁U), N', hN',
     fun x hx ↦ hLN' (.inl (.inl hx)), fun x hx ↦ hLN' (.inl (.inr hx)), hLN' (.inr rfl),
     hN'N₁.trans hN₁N, fun t x hx ↦ ?_, (χ.symm.timeSlice 1) ⁻¹' (V ∩ U₁),
@@ -760,6 +752,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · rw [Function.comp_apply, hχ₁symm, hfz, Function.comp_apply, χ₁.apply_symm_apply,
         hg'U x hxU]
   · -- The critical points: those of step 3 are those of `f`, and `χ` fixes each of them.
+    dsimp only -- the projections of the homotopy built above
     ext x
     obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
     · rw [hs, hcrit s]
@@ -770,6 +763,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
         rwa [← hx] at h
       · rwa [χ.symm_apply_eq_self_iff.2 (hχZ s x h)]
   · -- The barrier on `C₀ ∪ C₁`.
+    dsimp only -- the projections of the homotopy built above
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
     · rw [hs]

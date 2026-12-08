@@ -13,6 +13,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # Unit sections of the powers of a principal circle bundle
@@ -438,8 +439,8 @@ theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundary
   have hnorm y : ‖NormedSpace.normalize (s y)‖ = 1 := NormedSpace.norm_normalize (h0 y)
   obtain ⟨β, hβ⟩ := exists_powerConnection_eq_smul_of_norm_eq_one α k hα hu hnorm
   rw [exactForms_succ, LinearMap.mem_range]
-  refine ⟨β, Subtype.ext ?_⟩
-  rw [mextDerivₗ_apply, mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul α k hα
+  refine ⟨β, SmoothForm.mextDerivₗ_eq_iff.2 ?_⟩
+  rw [mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul α k hα
     (hu.of_le (by simp)) (fun y ↦ norm_ne_zero_iff.1 (by simp [hnorm y])) hβ,
     Submodule.coe_smul]
 end SymplecticGeometry

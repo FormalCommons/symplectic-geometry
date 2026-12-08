@@ -17911,7 +17911,7 @@ The rows.
     `SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`).
   - `SteinStage.next`: from such `s`, and `a' < l' ≤ s.c''` with the
     three facts above at `l'`, the stage
-    `(s.σt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
+    `(s.ωt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
     `s.c''`, and rate `S.μ + s.μ`; its fields on `l'` are those facts.
 
   The proofs are the deduction after facts 1–5 above, with
