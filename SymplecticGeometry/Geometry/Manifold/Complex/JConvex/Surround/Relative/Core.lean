@@ -274,7 +274,7 @@ theorem IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp {N :
   have hgσ {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ closedBall 0 1) : ∀ᶠ y in 𝓝 x,
       (φ ∘ Φ) (modelDisc k m y) = φ (ι 0) * (1 - ‖σ y‖ ^ 2) := by
     have : ∀ᶠ y in 𝓝 x, ‖σ y‖ < r :=
-      (continuous_norm.comp σ.continuous).continuousAt.eventually_lt continuousAt_const (hσr hx)
+      (continuous_norm.comp σ.continuous).continuousAt.eventually_lt_const (hσr hx)
     filter_upwards [this] with y hy
     rw [Function.comp_apply, hval, hφι _ (by simpa using hy), LinearIsometryEquiv.norm_map]
   obtain ⟨G, hG, hDG, hGΨ⟩ := exists_isOpen_fderiv_ne_neg_smul hO hDO hgO hg0 hneg hpos hzero

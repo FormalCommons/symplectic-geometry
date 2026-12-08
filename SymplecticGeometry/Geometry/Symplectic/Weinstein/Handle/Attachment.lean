@@ -192,7 +192,7 @@ theorem exists_flow_apply_neg {a b : ℝ} (hg : Continuous g)
     have hzK : g z < 0 := hK <| Or.inr <| mem_biUnion (hcrit z hz)
       (hW.mem_stableSet_self (hcrit z hz).1)
     obtain ⟨t, ht, hneg⟩ := ((mapClusterPt_iff_frequently.1 hz _
-      ((isOpen_lt hg continuous_const).mem_nhds hzK)).and_eventually
+      (hg.continuousAt.eventually_lt_const hzK)).and_eventually
       (eventually_le_atBot 0)).exists
     exact ⟨t, hneg, ht⟩
 

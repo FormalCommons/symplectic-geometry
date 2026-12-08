@@ -913,8 +913,8 @@ theorem completionMap_comp_completionEnd_eventuallyEq {r₁ : ℝ}
       fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1)) := by
   filter_upwards [continuousAt_fst.eventually_const_lt ht,
-    ((continuous_radialRadius k ε).comp continuous_fst).continuousAt.eventually_lt
-      continuousAt_const htr] with p hp1 hp2
+    ((continuous_radialRadius k ε).comp continuous_fst).continuousAt.eventually_lt_const htr]
+    with p hp1 hp2
   exact completionMap_completionEnd_of_collarFlow f hW ι e hk hε hkε hsrc he hcollar hp1 hp2 p.2
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in

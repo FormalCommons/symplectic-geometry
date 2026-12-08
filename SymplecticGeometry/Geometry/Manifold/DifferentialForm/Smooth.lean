@@ -80,6 +80,7 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
   `TauCeti.SmoothBundleForm.sub_apply`, `TauCeti.SmoothBundleForm.sum_apply`: the value at a
   point of a combination of smooth forms.
 * `TauCeti.SmoothForm.bilinFormAt_def`: `σ_x` is the bilinear form of `σ x`.
+* `TauCeti.SmoothForm.bilinFormAt_eq_of_apply_eq`: `σ_x` only depends on the value `σ x`.
 * `TauCeti.SmoothForm.bilinFormAt_add`, `TauCeti.SmoothForm.bilinFormAt_smul`,
   `TauCeti.SmoothForm.bilinFormAt_zero`, `TauCeti.SmoothForm.bilinFormAt_neg`,
   `TauCeti.SmoothForm.bilinFormAt_sub`.
@@ -192,6 +193,11 @@ theorem bilinFormAt_def (σ : SmoothForm I M ℝ 2) (x : M) :
     σ.bilinFormAt x = MultilinearMap.toBilinMap (σ.val x).toMultilinearMap := by
   ext v w
   simp [SmoothBundleForm.eval₂_apply]
+
+/-- Two two-forms with the same value at `x` have the same bilinear form at `x`. -/
+theorem bilinFormAt_eq_of_apply_eq {σ τ : SmoothForm I M ℝ 2} {x : M} (h : σ.val x = τ.val x) :
+    σ.bilinFormAt x = τ.bilinFormAt x := by
+  rw [bilinFormAt_def, bilinFormAt_def, h]
 
 /-- The bilinear form of a sum of two-forms is the sum of their bilinear forms. -/
 @[simp]

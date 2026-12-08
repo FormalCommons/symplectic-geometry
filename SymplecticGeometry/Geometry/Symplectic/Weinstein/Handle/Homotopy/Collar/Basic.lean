@@ -766,7 +766,7 @@ omit [IsManifold I ∞ M] in
 /-- Near a point where `f < c'`, `SymplecticGeometry.collarFunction f χ c' F a` is `F`. -/
 theorem collarFunction_eventuallyEq_of_lt {x : M} (hx : f x < c') :
     collarFunction f χ c' F a =ᶠ[𝓝 x] F := by
-  filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt continuousAt_const hx]
+  filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt_const hx]
     with y hy using collarFunction_apply_of_le hy.le
 
 omit [IsManifold I ∞ M] in
@@ -775,7 +775,7 @@ omit [IsManifold I ∞ M] in
 theorem collarFunction_eventuallyEq_of_gt (hc : c' ≤ c'')
     (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) {x : M} (hx : c'' < f x) :
     collarFunction f χ c' F a =ᶠ[𝓝 x] f := by
-  filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx]
+  filter_upwards [f.contMDiff.continuous.continuousAt.eventually_const_lt hx]
     with y hy
   rw [collarFunction_apply_of_lt (hc.trans_lt hy), hχ₀ _ hy.le, mul_zero, add_zero]
 
@@ -1027,7 +1027,7 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Y t`.
     refine (hY t t.property x (hx.le.trans hc)).congr_field ?_
-    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt continuousAt_const hx]
+    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt_const hx]
       with y hy using collarField_apply_of_eq_one Λ f χ C t (hχ₁ _ hy.le)
         (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hy.le h.1)
         (hnd _ t.property y (hy.le.trans hc))
@@ -1042,7 +1042,7 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
           eq_empty_iff_forall_notMem.1 hcrit x ⟨h, hx, hx'⟩))
   · -- Above `c''`, the field is `X`.
     refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
-    filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx']
+    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_const_lt hx']
       with y hy using hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t hy.le
 
 /-- **The structure at each time.** Under the hypotheses of
@@ -1225,8 +1225,8 @@ private theorem IsWeinsteinHomotopy.contMDiff_collarFunction (hH : IsWeinsteinHo
   intro p
   rcases lt_or_ge (f p.2) c' with hp | hp
   · refine (hH.contMDiff_function p).congr_of_eventuallyEq ?_
-    filter_upwards [(f.contMDiff.continuous.comp continuous_snd).continuousAt.eventually_lt
-      continuousAt_const hp] with q hq using collarFunction_apply_of_le hq.le
+    filter_upwards [(f.contMDiff.continuous.comp continuous_snd).continuousAt.eventually_lt_const
+      hp] with q hq using collarFunction_apply_of_le hq.le
   · have hpW : p.2 ∈ V ∪ {y | c' < f y} := by
       rcases hp.lt_or_eq with hp | hp
       · exact Or.inr hp
@@ -1294,7 +1294,7 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
   · -- Below `c'`, the field is `Xt t`, gradient-like for `Ft t`.
     refine (((hH.isWeinsteinStructure t).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
       (collarFunction_eventuallyEq_of_lt hx)).congr_field ?_
-    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt continuousAt_const hx]
+    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_lt_const hx]
       with y hy
     exact ((hW.collarForm_zero_and_off_collar Λ (hΛ 0)
       (fun _ hs y _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs y) hχ₁ hχ₀).2.2.1 t y
@@ -1310,7 +1310,7 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
   · -- Above `c''`, the field is `Xt 0` and the function `f`.
     refine ((hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
       (collarFunction_eventuallyEq_of_gt hc hχ₀ hx')).congr_field ?_
-    filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx']
+    filter_upwards [f.contMDiff.continuous.continuousAt.eventually_const_lt hx']
       with y hy using hW.collarField_apply_of_le Λ (hΛ 0) hχ₁ hχ₀ t hy.le
 
 open scoped Topology in

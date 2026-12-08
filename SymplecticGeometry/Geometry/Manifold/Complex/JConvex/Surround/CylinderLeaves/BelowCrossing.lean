@@ -205,7 +205,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : �
   have he : (fun R ↦ smoothedMin w (g R)
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) =ᶠ[𝓝 R]
         cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u := by
-    filter_upwards [hq.eventually_lt continuousAt_const hlt, hg] with R' h₁ h₂
+    filter_upwards [hq.eventually_lt_const hlt, hg] with R' h₁ h₂
     exact smoothedMin_eq_right hw (by linarith)
   refine IsConvexShapeOverRAt.congr_of_eventuallyEq ?_ he
   rcases lt_or_ge R (40 * δ) with hR₄₀ | hR₄₀

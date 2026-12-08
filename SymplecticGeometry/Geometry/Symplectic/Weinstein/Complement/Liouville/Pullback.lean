@@ -400,10 +400,8 @@ theorem completionMap_comp_completionEnd_eventuallyEq_radialMap
       =ᶠ[𝓝 (t, x)] Subtype.val ∘ radialMap f hs h0 hbandr e.toEquiv hε hεr := by
   filter_upwards [completionMap_comp_completionEnd_eventuallyEq f hW ι e.toHomeomorph hk hε.le hkε
       hsrc he hcollar htc hρ x,
-    ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
-      (show (t, x) ∈ Prod.fst ⁻¹' (radialRadius k ε ⁻¹' Iio r₁) from hρ),
-    (isOpen_Iio.preimage continuous_fst).mem_nhds
-      (show (t, x) ∈ Prod.fst ⁻¹' Iio (-log (1 - π * k * ε ^ 2)) from htT)] with q hq hq2 hq3
+    ((continuous_radialRadius k ε).comp continuous_fst).continuousAt.eventually_lt_const hρ,
+    continuousAt_fst.eventually_lt_const htT] with q hq hq2 hq3
   rw [hq, Function.comp_apply, coe_radialMap_apply f hk hkε hq3 hq2,
     Diffeomorph.coe_toHomeomorph_symm, Diffeomorph.toEquiv_coe_symm]
 

@@ -486,7 +486,7 @@ theorem isLocalDiffeomorph_discBundleEmbedding :
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ < ε
   · refine (Ψ.isLocalDiffeomorphAt _ _ _
       (mem_of_forall_discBundlePolar_mem hsrc hy.le)).congr_of_eventuallyEq ?_
-    filter_upwards [hν.continuousAt.eventually_lt continuousAt_const hy] with z hz
+    filter_upwards [hν.continuousAt.eventually_lt_const hy] with z hz
     exact discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he hz
   · have hy₀ : 0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
         (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ := hε.trans_le (not_lt.1 hy)

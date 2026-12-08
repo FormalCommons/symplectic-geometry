@@ -372,8 +372,7 @@ instance instT2Space : T2Space (DivisorBlowdown hΨ hf hl hε) := by
     rintro ⟨p, hp, hpx⟩
     exact hx (hpx ▸ Ψ.toOpenPartialHomeomorph.map_target (hK hp))
   · refine continuous_subtypeVal.continuousAt.preimage_mem_nhds
-      ((isOpen_lt (complexToRealEuclidean (Fin (n + 1))).continuous.norm
-        continuous_const).mem_nhds ?_)
+      ((complexToRealEuclidean (Fin (n + 1))).continuous.norm.continuousAt.eventually_lt_const ?_)
     refine hw.trans_lt ?_
     rw [Real.lt_sqrt (by linarith [norm_nonneg (complexToRealEuclidean (Fin (n + 1))
       (w : Fin (n + 1) → ℂ))])]

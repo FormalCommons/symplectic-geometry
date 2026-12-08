@@ -154,7 +154,7 @@ theorem exists_convexShapeFamily_sqrt {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
   -- Near a point with `ℓ > 0`, the family is `ℓ ψ (r / ℓ)`.
   have hχpos {ℓ : ℝ} (hℓ : 0 < ℓ) (r : ℝ) :
       (fun q : ℝ × ℝ ↦ χ q.1 q.2) =ᶠ[𝓝 (ℓ, r)] fun q ↦ q.1 * ψ (q.2 / q.1) := by
-    filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds hℓ] with q hq
+    filter_upwards [continuousAt_fst.eventually_const_lt hℓ] with q hq
     rw [hχne' hq.ne', abs_of_pos hq]
   -- The standard part, for every `ℓ`.
   have hstd (ℓ r : ℝ) (hr : |ℓ| * γ ≤ r) : χ ℓ r = √(ℓ ^ 2 + a * r ^ 2) := by
@@ -316,15 +316,15 @@ theorem exists_convexShapeFamily_struweShape {d K β : ℝ} (hd : 0 < d)
     rcases lt_or_ge r (2 * K * δ) with h | h
     · -- Near `(ℓ, r)` the family is `G r + (ℓ - ℓ₁)`.
       have he : Function.uncurry F =ᶠ[𝓝 (ℓ, r)] fun q ↦ G q.2 + (q.1 - ℓ₁) := by
-        filter_upwards [(isOpen_lt continuous_snd continuous_const).mem_nhds h] with q hq
+        filter_upwards [continuousAt_snd.eventually_lt_const h] with q hq
         exact hFG hq.le
       refine ContDiffAt.congr_of_eventuallyEq ?_ he
       exact ((hGs.contDiffAt (Ioi_mem_nhds hr)).comp _ contDiffAt_snd).add
         (contDiffAt_fst.sub contDiffAt_const)
     · -- Near `(ℓ, r)` the family is `φ`.
       have he : Function.uncurry F =ᶠ[𝓝 (ℓ, r)] Function.uncurry φ := by
-        filter_upwards [(isOpen_lt continuous_const (continuous_fst.mul continuous_const)).mem_nhds
-          (hℓβ hℓ), (isOpen_lt continuous_const continuous_snd).mem_nhds
+        filter_upwards [(continuous_fst.mul continuous_const).continuousAt.eventually_const_lt
+          (hℓβ hℓ), continuousAt_snd.eventually_const_lt
           (show 3 * K * δ / 2 < r by linarith)] with q hq hq'
         exact hFφ hq hq'.le
       exact (hφs (ℓ, r) ⟨mem_Ici.2 (hℓ₀ hℓ), mem_Ioi.2 (by linarith)⟩).congr_of_eventuallyEq

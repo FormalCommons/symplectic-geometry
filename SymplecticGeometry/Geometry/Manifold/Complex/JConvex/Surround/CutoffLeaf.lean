@@ -1133,7 +1133,7 @@ theorem contDiffAt_uncurry_struweSwitchLeaf {L : ℝ} (hL : 0 ≤ L) (hδ : 0 < 
   rcases lt_trichotomy ℓ (6 * δ) with hℓ | rfl | hℓ
   · -- Near `ℓ < 6 δ` the family is `sqrtAddLeaf`.
     refine hA.congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hℓ]
+    filter_upwards [continuousAt_fst.eventually_lt_const hℓ]
       with ⟨a, b⟩ (h : a < 6 * δ)
     simp only [Function.uncurry_apply_pair, A, struweSwitchLeaf_of_le h.le]
   · -- Near `ℓ = 6 δ` the leaf `sqrtAddLeaf` exceeds Struwe's shape by more than the width.
@@ -1155,7 +1155,7 @@ theorem contDiffAt_uncurry_struweSwitchLeaf {L : ℝ} (hL : 0 ≤ L) (hδ : 0 < 
       (contDiffAt_fst.sub contDiffAt_const).div_const _
     refine (contDiffAt_smoothedMax hη (div_pos (sub_pos.2 hℓ) (by norm_num)).ne' hA
       hT).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds hℓ]
+    filter_upwards [continuousAt_fst.eventually_const_lt hℓ]
       with ⟨a, b⟩ (h : 6 * δ < a)
     simp only [A, T, Function.uncurry_apply_pair, struweSwitchLeaf_of_lt h]
 
