@@ -352,6 +352,11 @@ theorem preimage_Iio_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
     (Iio_subset_Iic_self.trans (Iic_subset_Iic.2 hv))
     fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t (not_le.1 h))).le.not_gt hx
 
+/-- At every level `v ≤ a`, every function of the homotopy stays at least `v` where `f` does. -/
+theorem le_ft_apply_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) {x : M} (hx : v ≤ f x) :
+    v ≤ s.ft t x :=
+  not_lt.1 fun h ↦ hx.not_gt ((s.preimage_Iio_ft_of_le t hv).le h)
+
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where
 `f ≤ a`, near which `ft t = f`; a level `v > c''` only where `f > c''`, where `ft t = f`. -/
