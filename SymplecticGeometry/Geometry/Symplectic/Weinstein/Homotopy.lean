@@ -54,6 +54,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff` and
   `SymplecticGeometry.isWeinsteinHomotopy_sub_const_iff`: adding a constant to the functions, or
   subtracting one, with the barrier shifted by the same constant.
+* `SymplecticGeometry.IsWeinsteinHomotopy.fieldSection`: the field at each time, as a smooth
+  section of the tangent bundle, jointly smooth in the time and the point
+  (`SymplecticGeometry.IsWeinsteinHomotopy.contMDiff_fieldSection`).
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`: the functions of a Weinstein
   homotopy have a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy.refl`: the constant family of a Weinstein structure.
@@ -405,6 +408,24 @@ theorem isWeinsteinHomotopy_sub_const_iff (c : ℝ) :
   simp only [sub_eq_add_neg, isWeinsteinHomotopy_add_const_iff]
 
 namespace IsWeinsteinHomotopy
+
+/-- The field `X t` at time `t` of a Weinstein homotopy `(ω, X, f)`, as a smooth section of the
+tangent bundle. -/
+def fieldSection (hH : IsWeinsteinHomotopy ω X f) (t : unitInterval) :
+    Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
+  (hH.isWeinsteinStructure t).fieldSection
+
+@[simp]
+theorem coe_fieldSection (hH : IsWeinsteinHomotopy ω X f) (t : unitInterval) :
+    ⇑(hH.fieldSection t) = X t := by
+  rw [fieldSection, IsWeinsteinStructure.coe_fieldSection]
+
+/-- The fields of a Weinstein homotopy, as smooth sections, are jointly smooth in the time and
+the point. -/
+theorem contMDiff_fieldSection (hH : IsWeinsteinHomotopy ω X f) :
+    ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ (⟨p.2, hH.fieldSection p.1 p.2⟩ : TangentBundle 𝓘(ℝ, E) M) := by
+  simpa only [coe_fieldSection] using hH.contMDiff_field
 
 /-- **The constant Weinstein homotopy.** The constant family of a Weinstein structure is a
 Weinstein homotopy. -/

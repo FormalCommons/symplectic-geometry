@@ -53,6 +53,8 @@ results that need it take.
   `SymplecticGeometry.isWeinsteinStructure_iff`.
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelOpens`: the open sublevel `{f < c}` of a
   Weinstein structure, monotone in `c`.
+* `SymplecticGeometry.IsWeinsteinStructure.fieldSection`: the field `X`, as a smooth section of
+  the tangent bundle.
 * `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
   `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_eq_of_val_eq_interior`: the same for a
   smooth one-form equal to `ι_X ω` at every point.
@@ -230,6 +232,16 @@ theorem sublevelOpens_mono (hW : IsWeinsteinStructure ω X f) : Monotone hW.subl
   fun _ _ hcd ↦ by
     rw [hW.sublevelOpens_def, hW.sublevelOpens_def]
     exact hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens_mono hcd
+
+/-- The vector field `X` of a Weinstein structure `(ω, X, f)`, as a smooth section of the
+tangent bundle. -/
+def fieldSection (hW : IsWeinsteinStructure ω X f) :
+    Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
+  ⟨X, hW.contMDiff_field⟩
+
+@[simp]
+theorem coe_fieldSection (hW : IsWeinsteinStructure ω X f) : ⇑hW.fieldSection = X :=
+  (rfl)
 
 /-- The vector field of a Weinstein structure, as a section of the tangent bundle, is
 differentiable at every point. -/

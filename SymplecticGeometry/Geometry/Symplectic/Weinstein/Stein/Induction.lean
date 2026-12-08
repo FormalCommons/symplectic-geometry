@@ -71,6 +71,19 @@ larger open set, the later ones fixing what the earlier ones built.
   as smooth sections. Each is a Weinstein homotopy
   (`SymplecticGeometry.SteinInductionState.isWeinsteinHomotopy_piece`), the first starts at the
   first state, and each starts where the previous one ends.
+* `SymplecticGeometry.SteinInductionState.piecec`: the barriers of the pieces, constant at the
+  positions of state `k` on piece `2 k` and moving linearly to those of state `k + 1` on piece
+  `2 k + 1`. Each is a regular barrier of its piece
+  (`SymplecticGeometry.SteinInductionState.isRegularBarrier_piecec`), the first starts at the
+  positions of the first state, each starts where the previous one ends, and at each index they
+  are eventually constant (`SymplecticGeometry.SteinInductionState.exists_piecec_eq`), since a
+  position moves at most once (`SymplecticGeometry.SteinInductionState.iterate_v_eq_or`). When the
+  bounds of the rounds are at most the next critical values,
+  `SymplecticGeometry.SteinInductionState.min_le_piecec` bounds the barriers at an index below by
+  the smaller of its first position and the critical value of its gap, gap `0` taking in every
+  position below the second critical value, and
+  `SymplecticGeometry.SteinInductionState.eventually_le_piecec` makes them uniformly large at
+  large indices when the critical values tend to infinity.
 * `SymplecticGeometry.SteinInductionState.roundBound` and
   `SymplecticGeometry.SteinInductionState.roundLevel`: the bounds and next levels of the rounds,
   the next critical value and the next level when there is a next round.
@@ -634,6 +647,10 @@ theorem next_S_c''_mem_Ioo : (st.next h).S.c'' ∈ Ioo (f₀ q) β := by
   rw [next_S_c'']
   exact ⟨st.S.apply_lt_c''_of_steinSublevelStep h.c''_lt _, (st.step h).c''_lt⟩
 
+/-- The marked level at the end of the step lies above the critical value `f₀ q`. -/
+theorem apply_lt_step_ρ : f₀ q < (st.step h).ρ 1 :=
+  st.S.f_apply_of_le h.c''_lt.le ▸ (st.step h).apply_lt_ρ 1
+
 end Round
 
 section RoundHomotopy
@@ -909,16 +926,15 @@ theorem pieceω_def (n : ℕ) (t : unitInterval) :
 the homotopy of round `k`, and piece `2 k + 1` the constant family at its end. -/
 noncomputable def pieceX (n : ℕ) (t : unitInterval) :
     Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
-  ⟨((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).Xt
-      (if Even n then t else 1),
-    (WeinsteinHomotopyFrom.isWeinsteinStructure _ _).contMDiff_field⟩
+  ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2)))
+    |>.isWeinsteinHomotopy.fieldSection (if Even n then t else 1)
 
 /-- The field of a piece, as a function. -/
 theorem coe_pieceX (n : ℕ) (t : unitInterval) :
     ⇑(pieceX x₀ p u β' n t) =
       ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).Xt
-        (if Even n then t else 1) :=
-  (rfl)
+        (if Even n then t else 1) := by
+  rw [pieceX, IsWeinsteinHomotopy.coe_fieldSection]
 
 /-- **The pieces of the rounds of the recursion**, the functions: piece `2 k` is the homotopy of
 round `k`, and piece `2 k + 1` the constant family at its end. -/
@@ -1029,6 +1045,197 @@ theorem piecef_succ_zero (n : ℕ) : piecef x₀ p u β' (n + 1) 0 = piecef x₀
       WeinsteinHomotopyFrom.ft_zero, iterate_succ_S_f]
 
 end Pieces
+
+section Barriers
+
+/-- A position of state `k` below the level `a` of state `k` is a position of state `k + 1`,
+below the level `a` of state `k + 1`. -/
+theorem iterate_succ_v_of_lt_a {j : ℕ}
+    (hj : (iterate x₀ p u β' k).2.v j < (iterate x₀ p u β' k).2.S.a) :
+    (iterate x₀ p u β' (k + 1)).2.v j = (iterate x₀ p u β' k).2.v j ∧
+      (iterate x₀ p u β' (k + 1)).2.v j < (iterate x₀ p u β' (k + 1)).2.S.a := by
+  by_cases h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)
+  · have hρ := (iterate x₀ p u β' k).2.a_lt_step_ρ h
+    have ha := (iterate x₀ p u β' k).2.step_ρ_lt_next_a h
+    have hv := (iterate x₀ p u β' k).2.next_v_of_notMem h (j := j) fun h' ↦ by linarith [h'.1]
+    rw [iterate_succ_v h, iterate_succ_S h, hv]
+    exact ⟨rfl, by linarith⟩
+  · rw [iterate_succ_of_not h]
+    exact ⟨rfl, hj⟩
+
+/-- A position of state `k` below the level `a` of state `k` stays put in every later state. -/
+theorem iterate_v_of_lt_a {j : ℕ}
+    (hj : (iterate x₀ p u β' k).2.v j < (iterate x₀ p u β' k).2.S.a) {n : ℕ} (hn : k ≤ n) :
+    (iterate x₀ p u β' n).2.v j = (iterate x₀ p u β' k).2.v j := by
+  suffices (iterate x₀ p u β' n).2.v j = (iterate x₀ p u β' k).2.v j ∧
+      (iterate x₀ p u β' n).2.v j < (iterate x₀ p u β' n).2.S.a from this.1
+  induction n, hn using Nat.le_induction with
+  | base => exact ⟨rfl, hj⟩
+  | succ n _ ih =>
+    obtain ⟨h₁, h₂⟩ := iterate_succ_v_of_lt_a ih.2
+    exact ⟨h₁.trans ih.1, h₂⟩
+
+/-- **Where the positions of the recursion lie.** In state `n`, position `j` is either still the
+position `j` of the first state `x₀`, or lies below the level `a` of state `n` and above `f₀ (p k)`
+for some round `k` with `f₀ (p k) < x₀.2.v j < u k`. So each position moves at most once. -/
+theorem iterate_v_eq_or (j n : ℕ) :
+    (iterate x₀ p u β' n).2.v j = x₀.2.v j ∨
+      ((iterate x₀ p u β' n).2.v j < (iterate x₀ p u β' n).2.S.a ∧
+        ∃ k, f₀ (p k) < x₀.2.v j ∧ x₀.2.v j < u k ∧ f₀ (p k) < (iterate x₀ p u β' n).2.v j) := by
+  induction n with
+  | zero => exact Or.inl (by rw [iterate_zero])
+  | succ n ih =>
+    by_cases h : (iterate x₀ p u β' n).2.CanStep (p n) (u n) (β' n)
+    · rcases ih with hv | ⟨hlt, hk⟩
+      · rw [iterate_succ_v h, iterate_succ_S h]
+        by_cases hj : (iterate x₀ p u β' n).2.v j ∈
+            Ioo (((iterate x₀ p u β' n).2.step h).ρ 1) (u n)
+        · have hm := (iterate x₀ p u β' n).2.next_v_mem_Ioo h hj
+          have hpn := (iterate x₀ p u β' n).2.apply_lt_step_ρ h
+          exact Or.inr ⟨hm.2, n, by linarith [hj.1], hv ▸ hj.2, by linarith [hm.1]⟩
+        · exact Or.inl (((iterate x₀ p u β' n).2.next_v_of_notMem h hj).trans hv)
+      · obtain ⟨h₁, h₂⟩ := iterate_succ_v_of_lt_a hlt
+        exact Or.inr ⟨h₂, h₁ ▸ hk⟩
+    · rwa [iterate_succ_of_not h]
+
+/-- **Each position of the recursion is eventually fixed.** -/
+theorem exists_iterate_v_eq (j : ℕ) :
+    ∃ n, ∀ m ≥ n, (iterate x₀ p u β' m).2.v j = (iterate x₀ p u β' n).2.v j := by
+  by_cases h : ∃ n, (iterate x₀ p u β' n).2.v j < (iterate x₀ p u β' n).2.S.a
+  · obtain ⟨n, hn⟩ := h
+    exact ⟨n, fun m hm ↦ iterate_v_of_lt_a hn hm⟩
+  · simp only [not_exists, not_lt] at h
+    refine ⟨0, fun m _ ↦ ?_⟩
+    rcases iterate_v_eq_or (x₀ := x₀) (p := p) (u := u) (β' := β') j m with hm | ⟨hm, -⟩
+    · rw [hm, iterate_zero]
+    · exact absurd hm (not_lt.2 (h m))
+
+variable (x₀ p u β')
+
+/-- **The barriers of the pieces of the rounds of the recursion.** On piece `2 k`, the homotopy of
+round `k`, the barrier is constant at the positions of state `k`; on piece `2 k + 1`, the constant
+family at its end, it moves linearly from the positions of state `k` to those of state `k + 1`. -/
+noncomputable def piecec (n j : ℕ) (t : unitInterval) : ℝ :=
+  if Even n then (iterate x₀ p u β' (n / 2)).2.v j
+  else (1 - t) * (iterate x₀ p u β' (n / 2)).2.v j + t * (iterate x₀ p u β' (n / 2 + 1)).2.v j
+
+/-- The barrier of a piece, for any `n`. -/
+theorem piecec_def (n j : ℕ) (t : unitInterval) :
+    piecec x₀ p u β' n j t =
+      if Even n then (iterate x₀ p u β' (n / 2)).2.v j
+      else (1 - t) * (iterate x₀ p u β' (n / 2)).2.v j +
+        t * (iterate x₀ p u β' (n / 2 + 1)).2.v j :=
+  (rfl)
+
+/-- The barrier of piece `2 k` is constant, at the positions of state `k`. -/
+theorem piecec_two_mul (k : ℕ) :
+    piecec x₀ p u β' (2 * k) = fun j _ ↦ (iterate x₀ p u β' k).2.v j := by
+  ext j t
+  rw [piecec_def, show 2 * k / 2 = k by omega]
+  simp
+
+/-- The barrier of piece `2 k + 1` moves linearly from the positions of state `k` to those of
+state `k + 1`. -/
+theorem piecec_two_mul_add_one (k : ℕ) :
+    piecec x₀ p u β' (2 * k + 1) = fun j (t : unitInterval) ↦
+      (1 - t) * (iterate x₀ p u β' k).2.v j + t * (iterate x₀ p u β' (k + 1)).2.v j := by
+  ext j t
+  rw [piecec_def, show (2 * k + 1) / 2 = k by omega]
+  simp
+
+/-- **The barrier of each piece of the rounds of the recursion is a regular barrier of it.** -/
+theorem isRegularBarrier_piecec (n : ℕ) :
+    IsRegularBarrier E (piecef x₀ p u β' n) (piecec x₀ p u β' n) := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [piecef_two_mul, piecec_two_mul]
+    by_cases h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)
+    · rw [roundHomotopy_of_canStep _ h]
+      exact isRegularBarrier_step _ h
+    · rw [funext ((iterate x₀ p u β' k).2.roundHomotopy_ft_of_not h)]
+      exact isRegularBarrier_const (iterate x₀ p u β' k).2.strictMono_v
+        (iterate x₀ p u β' k).2.tendsto_v fun j _ ↦ (iterate x₀ p u β' k).2.isRegularValue_v j
+  · rw [piecef_two_mul_add_one, piecec_two_mul_add_one]
+    by_cases h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)
+    · rw [roundHomotopy_of_canStep _ h, iterate_succ_v h]
+      exact isRegularBarrier_slide _ h
+    · have hc : (fun j (t : unitInterval) ↦ (1 - (t : ℝ)) * (iterate x₀ p u β' k).2.v j +
+          t * (iterate x₀ p u β' k).2.v j) = fun j _ ↦ (iterate x₀ p u β' k).2.v j := by
+        ext j t
+        ring
+      rw [(iterate x₀ p u β' k).2.roundHomotopy_ft_of_not h, iterate_succ_of_not h, hc]
+      exact isRegularBarrier_const (iterate x₀ p u β' k).2.strictMono_v
+        (iterate x₀ p u β' k).2.tendsto_v fun j _ ↦ (iterate x₀ p u β' k).2.isRegularValue_v j
+
+/-- The barrier of the first piece starts at the positions of the first state. -/
+theorem piecec_zero_zero (j : ℕ) : piecec x₀ p u β' 0 j 0 = x₀.2.v j := by
+  rw [show (0 : ℕ) = 2 * 0 from rfl, piecec_two_mul, iterate_zero]
+
+/-- The barrier of each piece starts where the barrier of the previous piece ends. -/
+theorem piecec_succ_zero (n j : ℕ) : piecec x₀ p u β' (n + 1) j 0 = piecec x₀ p u β' n j 1 := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [piecec_two_mul_add_one, piecec_two_mul]
+    simp
+  · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by ring, piecec_two_mul, piecec_two_mul_add_one]
+    simp
+
+/-- **The barriers are eventually constant at each index.** -/
+theorem exists_piecec_eq (j : ℕ) : ∃ y n, ∀ m ≥ n, ∀ t, piecec x₀ p u β' m j t = y := by
+  obtain ⟨n, hn⟩ := exists_iterate_v_eq (x₀ := x₀) (p := p) (u := u) (β' := β') j
+  refine ⟨(iterate x₀ p u β' n).2.v j, 2 * n, fun m hm t ↦ ?_⟩
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
+  · rw [piecec_two_mul]
+    exact hn k (by omega)
+  · rw [piecec_two_mul_add_one]
+    dsimp only
+    rw [hn k (by omega), hn (k + 1) (by omega)]
+    ring
+
+/-- A lower bound for position `j` in every state is a lower bound for the barriers at `j`. -/
+theorem le_piecec {j : ℕ} {y : ℝ} (hy : ∀ k, y ≤ (iterate x₀ p u β' k).2.v j) (n : ℕ)
+    (t : unitInterval) : y ≤ piecec x₀ p u β' n j t := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [piecec_two_mul]
+    exact hy k
+  · rw [piecec_two_mul_add_one]
+    dsimp only
+    nlinarith [mul_nonneg (unitInterval.one_sub_nonneg t) (sub_nonneg.2 (hy k)),
+      mul_nonneg (unitInterval.nonneg t) (sub_nonneg.2 (hy (k + 1)))]
+
+/-- **A lower bound for the barriers.** Let the bounds `u k` be at most `f₀ (p (k + 1))`, and the
+critical values `f₀ (p k)` increase. If the first position `j` lies below `f₀ (p (k + 1))`, and
+at or above `f₀ (p k)` unless `k = 0`, then the barriers at `j` stay at or above the smaller of
+that position and `f₀ (p k)`. -/
+theorem min_le_piecec (hu : ∀ k, u k ≤ f₀ (p (k + 1))) (hp : Monotone fun k ↦ f₀ (p k))
+    {j k : ℕ} (hk : k = 0 ∨ f₀ (p k) ≤ x₀.2.v j) (hk' : x₀.2.v j < f₀ (p (k + 1))) (n : ℕ)
+    (t : unitInterval) : min (x₀.2.v j) (f₀ (p k)) ≤ piecec x₀ p u β' n j t := by
+  refine le_piecec x₀ p u β' (fun m ↦ ?_) n t
+  rcases iterate_v_eq_or (x₀ := x₀) (p := p) (u := u) (β' := β') j m with hm | ⟨-, i, hi, hi', hm⟩
+  · exact hm ▸ min_le_left _ _
+  · obtain rfl : i = k := by
+      rcases lt_trichotomy i k with h | rfl | h
+      · rcases hk with rfl | hk
+        · omega
+        · linarith [hu i, hp (show i + 1 ≤ k by omega)]
+      · rfl
+      · linarith [hp (show k + 1 ≤ i by omega)]
+    exact (min_le_right _ _).trans hm.le
+
+/-- **The barriers are large at large indices.** Let the bounds `u k` be at most `f₀ (p (k + 1))`,
+and the critical values `f₀ (p k)` increase and tend to infinity. Then for every `C`, the barriers
+at all large indices stay at or above `C` in every piece and at every time. -/
+theorem eventually_le_piecec (hu : ∀ k, u k ≤ f₀ (p (k + 1))) (hp : Monotone fun k ↦ f₀ (p k))
+    (hpt : Tendsto (fun k ↦ f₀ (p k)) atTop atTop) (C : ℝ) :
+    ∀ᶠ j in atTop, ∀ n t, C ≤ piecec x₀ p u β' n j t := by
+  obtain ⟨K, hK⟩ := (hpt.eventually_ge_atTop C).exists
+  filter_upwards [x₀.2.tendsto_v.eventually_ge_atTop (max C (f₀ (p K)))] with j hj n t
+  refine le_piecec x₀ p u β' (fun m ↦ ?_) n t
+  rcases iterate_v_eq_or (x₀ := x₀) (p := p) (u := u) (β' := β') j m with hm | ⟨-, i, -, hi', hm⟩
+  · exact hm ▸ (le_max_left _ _).trans hj
+  · refine le_trans (not_lt.1 fun hiC ↦ ?_) hm.le
+    have hiK : i < K := lt_of_not_ge fun h ↦ (hK.trans (hp h)).not_gt hiC
+    linarith [hu i, hp (show i + 1 ≤ K by omega), le_max_right C (f₀ (p K))]
+
+end Barriers
 end SteinInductionState
 
 end SymplecticGeometry
