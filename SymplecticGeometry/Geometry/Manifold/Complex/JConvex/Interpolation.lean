@@ -472,9 +472,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
       A y * η + (logCutoffConst * A y ^ 2 * η * η + A y * B y * η ^ 2) < m y ∧
       logCutoffConst * A y ^ 2 * η * η + A y * B y * η ^ 2 < κ (ι y) * m y := by
     refine (eventually_le_nhds (by norm_num)).and ((t.eventually_all).2 fun y _ ↦ ?_)
-    refine (ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hm y)).and
-      ((ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hm y)).and
-        (ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
+    refine ((ContinuousAt.tendsto (by fun_prop)).eventually_lt_const (by simpa using hm y)).and
+      (((ContinuousAt.tendsto (by fun_prop)).eventually_lt_const (by simpa using hm y)).and
+        ((ContinuousAt.tendsto (by fun_prop)).eventually_lt_const
           (by simpa using mul_pos (hκ _ ⟨y, y.property, rfl⟩) (hm y))))
   obtain ⟨η, ⟨hη3, hηt⟩, hη0⟩ :=
     ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi 0))).exists
