@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Atta
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Span
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.Basic
@@ -71,20 +72,10 @@ surrounding on `N` asks for, read off the data at `ι 0` on `M` through the deri
 and the definiteness and orthogonality of the critical Hessian of `φ' ∘ e` at `p₀`. -/
 private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O).IsIntegrable)
     {ι : F → M} (hιO : ∀ x, ι x ∈ O) {φ' : M → ℝ} (hφ'O : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ' O)
-    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ') {C : Submodule ℝ E}
-    (hCJ : ∀ v ∈ C, J.toEndomorphism (ι 0) v ∈ C)
-    (hC : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap ⊔
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap) C)
-    (hT : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)).PosDef)
-    (hNpos : ((criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap.restrict
-      ((LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C)).PosDef)
-    (hTN : ∀ v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap,
-      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C,
-        criticalHessian 𝓘(ℝ, E) φ' (ι 0) v w = 0) :
+    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ')
+    (hsplit : (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)
+      (J.toEndomorphism (ι 0)).toLinearMap) :
     ∃ C' : Submodule ℂ E,
       IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) : Set E))
         C' ∧
@@ -98,6 +89,7 @@ private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O)
         ∀ w ∈ Submodule.span ℝ (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (lift hJ ι hιO) 0) :
           Set E) ∪ (C' : Set E)),
           criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) (lift hJ ι hιO 0) v w = 0 := by
+  obtain ⟨C, hCJ, hC, hT, hNpos, hTN⟩ := LinearMap.BilinForm.hasDefiniteSplit_def.1 hsplit
   set p₀ := lift hJ ι hιO 0
   have heι : val hJ p₀ = ι 0 := val_lift hJ ι hιO 0
   -- The derivative `L` of `e` at `p₀`, which carries multiplication by `i` to `J (ι 0)`.
@@ -137,7 +129,8 @@ private theorem exists_isCompl_criticalHessian_comp_val (hJ : (J.restrictOpen O)
       L v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap := by
     rw [hTM]
     exact Submodule.mem_map_of_mem (by rwa [← SetLike.mem_coe, hTNset])
-  refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans (hTN _ (hLT hv) _ (hspan w hw))⟩
+  refine ⟨C', hC', ?_, ?_, fun v hv w hw ↦ (hH v w).trans <|
+    (ContinuousLinearMap.toBilinForm_apply _ _ _).symm.trans (hTN _ (hLT hv) _ (hspan w hw))⟩
   · have hQ' : -(criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm.toQuadraticMap =
         (-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).comp L.toLinearMap := by
       rw [hQ]
@@ -207,8 +200,9 @@ J-orthogonally to `{φ ∘ e ≤ 0}`. Let `φ'` be smooth on `O` with `φ' ∘ e
 plurisubharmonic, equal to `φ` on `{φ ≤ 0}`, with every critical point in `O` equal to `ι 0` or
 in `{φ < 0}`, and with `φ' (ι x) = φ' (ι 0) * (1 - ‖x‖ ^ 2)` on `ball 0 r`, where `1 < r` and
 `0 < φ' (ι 0)`. Let `ι 0` be a critical point of `φ'`, `T` the tangent image of `ι` at `0`, and
-`C` a real subspace invariant under `J (ι 0)` and complementary to `T ⊔ J (ι 0) T`, such that
-the critical Hessian of `φ'` at `ι 0` is negative definite on `T`, positive definite on
+let the critical Hessian of `φ'` at `ι 0` split definitely along `T` and `J (ι 0)`
+(`LinearMap.BilinForm.HasDefiniteSplit`): for some real subspace `C` invariant under `J (ι 0)`
+and complementary to `T ⊔ J (ι 0) T`, it is negative definite on `T`, positive definite on
 `J (ι 0) T ⊔ C`, and zero on `T × (J (ι 0) T ⊔ C)`. Let `a₀ < a₂ < 0`, let
 `K ⊆ {a₀ ≤ φ ≤ 0}` be compact with every point `y` of `K` where
 `φ' (ι 0) * (1 - r ^ 2) < φ y` in `ι '' ball 0 r`, and let `U₀` be an open set containing
@@ -243,20 +237,10 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
     (hφ'φ : EqOn φ' φ (φ ⁻¹' Iic 0))
     (hφ'c : ∀ x ∈ O, x ∈ criticalPoints 𝓘(ℝ, E) φ' → x = ι 0 ∨ φ x < 0)
     (hφ'ι : ∀ x ∈ ball (0 : F) r, φ' (ι x) = φ' (ι 0) * (1 - ‖x‖ ^ 2)) (hφ'0 : 0 < φ' (ι 0))
-    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ') {C : Submodule ℝ E}
-    (hCJ : ∀ v ∈ C, J.toEndomorphism (ι 0) v ∈ C)
-    (hC : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap ⊔
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap) C)
-    (hT : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)).PosDef)
-    (hNpos : ((criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap.restrict
-      ((LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C)).PosDef)
-    (hTN : ∀ v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap,
-      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap).map
-        (J.toEndomorphism (ι 0)).toLinearMap ⊔ C,
-        criticalHessian 𝓘(ℝ, E) φ' (ι 0) v w = 0)
+    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ')
+    (hsplit : (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)
+      (J.toEndomorphism (ι 0)).toLinearMap)
     {a₀ a₂ : ℝ} (ha₂ : a₂ ∈ Ioo a₀ 0) {K : Set M} (hKc : IsCompact K) (hKφ : K ⊆ φ ⁻¹' Icc a₀ 0)
     (hKι : ∀ y ∈ K, φ' (ι 0) * (1 - r ^ 2) < φ y → y ∈ ι '' ball 0 r)
     {U₀ : Set M} (hU₀ : IsOpen U₀) (hιU₀ : ι '' closedBall 0 1 ⊆ U₀) :
@@ -332,7 +316,7 @@ theorem exists_surround_eqOn_steinGerm_of_isIntegrable (hJ : (J.restrictOpen O).
   -- The tangent data at the centre of the disc.
   set p₀ := lift hJ ι hιO 0
   obtain ⟨C', hC', hTN', hNposN, hTNN⟩ :=
-    exists_isCompl_criticalHessian_comp_val hJ hιO hφ'O hcrit hCJ hC hT hNpos hTN
+    exists_isCompl_criticalHessian_comp_val hJ hιO hφ'O hcrit hsplit
   -- The sets on `N`.
   have hKO : K ⊆ range (val hJ) := hre ▸ fun x hx ↦ hφ0O (hKφ hx).2
   have hKcN : IsCompact (val hJ ⁻¹' K) := (he.isInducing.isCompact_preimage_iff hKO).2 hKc

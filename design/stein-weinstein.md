@@ -16672,9 +16672,13 @@ the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
   over it; `range ι ⊆ O`, the tangent images of `ι` totally real for
   `J`; the four fields of `IsJOrthogonallyAttached` with `J` in place of
   `Complex.I •`; `φ'` smooth on `O` with `φ' ∘ e` strictly
-  plurisubharmonic everywhere (so `D = O`); and the data at `ι 0` with
-  `J (ι 0)`, a real subspace `C` invariant under it in place of the
-  complex `C`, as in row 19k1. The conclusion is that of 19h6 for
+  plurisubharmonic everywhere (so `D = O`); and the data at `ι 0` as one
+  hypothesis, row 19k1's predicate
+  `LinearMap.BilinForm.HasDefiniteSplit T (J (ι 0)) H.toBilinForm` for
+  `T` the range of the differential of `ι` at `0` and `H` the critical
+  Hessian of `φ'` at `ι 0`, whose real subspace `C`, invariant under
+  `J (ι 0)`, takes the place of the complex `C`. The conclusion is that
+  of 19h6 for
   `ψ' = IntegrableModel.extend hJ ψ'_N φ`, with `ψ'` smooth on `O`, its
   sets in `O`, strict plurisubharmonicity for `ψ' ∘ e`, the critical
   points those in `O`, and the compact `{x ∈ O | ψ' x ≤ c₀}`. Proof:
