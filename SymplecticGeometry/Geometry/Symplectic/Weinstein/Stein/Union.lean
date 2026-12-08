@@ -17,6 +17,9 @@ condition. This file proves that it holds on the empty open set and passes to un
 * `SymplecticGeometry.IsSteinStructureOn.iSup`: a Stein structure on each `O i` is a Stein
   structure on `⨆ i, O i`.
 * `SymplecticGeometry.IsSteinStructureOn.sup`: the case of two open sets, `O₁ ⊔ O₂`.
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_compVal_sup`: if `f` is the function
+  of Stein structures for `J` on `O₁` and on `O₂`, with any forms and fields, then it is strictly
+  plurisubharmonic over all of the complex manifold of `J` on `O₁ ⊔ O₂`.
 * `SymplecticGeometry.isSteinStructureOn_bot`: any data form a Stein structure on `⊥`, the union
   of the empty family.
 
@@ -81,6 +84,21 @@ theorem IsSteinStructureOn.sup {O₁ O₂ : Opens M} (h₁ : IsSteinStructureOn 
     (h₂ : IsSteinStructureOn J σ X f O₂) : IsSteinStructureOn J σ X f (O₁ ⊔ O₂) := by
   rw [sup_eq_iSup]
   exact IsSteinStructureOn.iSup fun b ↦ by cases b; exacts [h₂, h₁]
+
+/-- **Strict plurisubharmonicity over a union of two open sets.** If `φ` is the function of a
+Stein structure for `J` on `O₁`, and also on `O₂`, possibly with other forms and fields, then
+`φ ∘ e` is strictly plurisubharmonic at every point of the complex manifold of `J` on `O₁ ⊔ O₂`,
+`e` being its map to `M`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_compVal_sup
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O₁ O₂ : TopologicalSpace.Opens M}
+    (hJ : (J.restrictOpen (O₁ ⊔ O₂)).IsIntegrable) {φ : M → ℝ}
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ (O₁ ⊔ O₂ : TopologicalSpace.Opens M))
+    {σ₁ σ₂ : SmoothTwoForm 𝓘(ℝ, E) M} {X₁ X₂ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (h₁ : IsSteinStructureOn J σ₁ X₁ φ O₁) (h₂ : IsSteinStructureOn J σ₂ X₂ φ O₂) (q) :
+    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hφ) q := by
+  rcases IntegrableModel.val_mem hJ q with hq | hq
+  · exact (h₁.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_left hJ hφ hq).1
+  · exact (h₂.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_right hJ hφ hq).1
 
 /-- **Stein structures on the empty set.** Any almost complex structure, form, vector field and
 function form a Stein structure on the empty open set `⊥`. -/

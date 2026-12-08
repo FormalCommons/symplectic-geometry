@@ -158,6 +158,9 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn.of_restrictOpen`: a Stein structure on all of an open
   set `V`, seen as a manifold, gives one on an open `U ≤ V` of `M` for data that agree with it
   over `U`.
+* `SymplecticGeometry.IsSteinStructureOn.eq_of_eqOn_restrictOpen`: a Stein structure on all of an
+  open set `W`, seen as a manifold, has the form and the field of a Stein structure on an open `U`
+  of `M` at the points of `W` in `U`, if their functions agree on `U`.
 * `SymplecticGeometry.IsSteinStructureOn.contMDiffAt_tangent` and
   `SymplecticGeometry.IsSteinStructureOn.isGradientLikeAt`: the field of a Stein structure on `O`
   is smooth, and gradient-like for the function, at every point of `O`.
@@ -1159,6 +1162,22 @@ theorem IsSteinStructureOn.of_restrictOpen {U V : Opens M} (hUV : U ≤ V)
     exact hσ x hx
   · rw [VectorField.mpullback_subtypeVal_apply]
     exact hX x hx
+
+/-- **A Stein structure on an open set and one on all of another agree where both are.** Let
+`(J, σ, X, f)` be a Stein structure on an open set `U` of `M`, and `(J|_W, σS, XS, ψ ∘ val)` a
+Stein structure on all of an open set `W`, seen as a manifold. If `ψ = f` on `U`, then `σS = σ`
+and `XS = X` at every point of `W` in `U`. This is `IsSteinStructureOn.eq_of_eqOn` for the
+pullback of `(J, σ, X, f)` along the inclusion of `W`. -/
+theorem IsSteinStructureOn.eq_of_eqOn_restrictOpen {U W : Opens M}
+    (h : IsSteinStructureOn J σ X f U) {σS : SmoothTwoForm 𝓘(ℝ, E) W}
+    {XS : (x : W) → TangentSpace 𝓘(ℝ, E) x} {ψ : M → ℝ}
+    (hS : IsSteinStructureOn (J.restrictOpen W) σS XS (ψ ∘ Subtype.val) ⊤) (hf : Set.EqOn ψ f U)
+    {x : W} (hx : (x : M) ∈ U) :
+    σS.val x = σ.val x ∧ XS x = X x := by
+  have h' := h.pullback (TauCeti.isLocalDiffeomorph_subtype_val (U := W))
+  rw [localPullback_subtype_val] at h'
+  have H := h'.eq_of_eqOn (hS.mono le_top) (fun y hy ↦ hf hy) (x := x) hx
+  rwa [SmoothForm.coe_mpullback_subtype_val_apply, VectorField.mpullback_subtypeVal_apply] at H
 
 /-- **The field of a Stein structure is smooth on its open set.** If `(J, σ, X, f)` is a Stein
 structure on `O`, then `X` is smooth at every point of `O`, as a map into the tangent bundle: near
