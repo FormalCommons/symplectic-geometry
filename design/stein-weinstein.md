@@ -17918,16 +17918,20 @@ The rows.
   `SteinSublevelStep.isRegularValue_ft` for the barrier levels. Rows 20
   and 27b read the next step's `p` and `b` off their enumeration; the
   stage keeps no index. Builds on rows 19 and 20g. 300 lines.
-- **Row 20l** (`Weinstein/BarrierSlide.lean`). Sliding finitely many
+- **Row 20l** (`Order/Filter/AtTopBot/Archimedean.lean` and
+  `Weinstein/Homotopy.lean`). Sliding finitely many
   barrier levels down into a window, the slides of *Barriers*.
-  `StrictMono.exists_slide`: for `v : ℕ → ℝ` strictly increasing and
-  tending to infinity, and reals `r < r' ≤ u`, there is `v'`, strictly
+  `StrictMono.exists_strictMono_tendsto_atTop_mem_Ioo_of_mem_Ioo`: for
+  `v : ℕ → K`, `K` a linearly ordered field, strictly increasing and
+  tending to infinity, and `r < r' ≤ u` in `K`, there is `v'`, strictly
   increasing and tending to infinity, with `v' j = v j` when
   `v j ∉ Ioo r u`, and `v' j ∈ Ioo r r'` with `v' j ≤ v j` when
   `v j ∈ Ioo r u`. Proof: finitely many `v j` lie in `Ioo r u`; move
   them by `x ↦ r + λ * (x - r)` with `0 < λ ≤ 1` small. Then
-  `isRegularBarrier_slide`: for a family `g` with no critical value of
-  any `g t` in `Ioo r u`, and every `v j ∉ Ioo r u` a regular value of
+  `isRegularBarrier_slide`: for `v : ℕ → ℝ` and any such `v'`, with
+  `v' j ∈ Ioo r u` in place of `Ioo r r'` and `v' j ≤ v j` dropped,
+  and a family `g` with no critical value of any `g t` in `Ioo r u`,
+  and every `v j ∉ Ioo r u` a regular value of
   every `g t`, the levels `fun j t ↦ (1 - t) * v j + t * v' j` are a
   regular barrier of `g` (`isRegularBarrier_one_sub_mul_add_mul`: a
   moved level stays in `Ioo r u`, the others do not move). Row 20m uses
@@ -21679,7 +21683,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 20i | A barrier that moves linearly | `Weinstein/Homotopy.lean` | 7 | 60 |
 | 20j | Enumerating a set by the values of a function | `Order/SuccPred/LinearLocallyFinite.lean` | — | 100 |
 | 20k | One stage of the induction over sublevels | `Stein/Stage.lean` | 19, 20g | 300 |
-| 20l | Sliding barrier levels into a window | `Weinstein/BarrierSlide.lean` | 20i | 150 |
+| 20l | Sliding barrier levels into a window | `Order/Filter/AtTopBot/Archimedean.lean`, `Weinstein/Homotopy.lean` | 20i | 150 |
 | 20m | The recursion over the critical points | `Stein/Induction.lean` | 20h, 20j, 20k, 20l | 400 |
 | 20n | The limit of the induction | `Stein/Limit.lean` | 20d, 20e, 20g, 20m | 400 |
 | 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 20b, 20f, 20n | 200 |
