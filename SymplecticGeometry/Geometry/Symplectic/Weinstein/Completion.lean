@@ -553,10 +553,8 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
   by_cases hpc : p ∈ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ)
   · obtain ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩ := hpc
     dsimp only at hs
-    have hs0 : s < 0 := by
-      refine hs.2.lt_of_ne fun hs0 ↦ ?_
-      rw [← (𝓡∂ (n + 1)).compl_boundary] at hp
-      exact hp (by rw [hs0, hW.isStrongFilling.collarFlow_zero]; exact x.property)
+    have hs0 : s < 0 :=
+      hs.2.lt_of_ne (hW.isStrongFilling.fst_ne_zero_of_collarFlow_mem_interior hp)
     -- Along the line of the end through `x`, `F` is strictly increasing on `(-2δ, ∞)`, since
     -- `dF(Ŷ) > 0` there.
     have hpos (t : ℝ) (ht : t ∈ Ioi (-(2 * δ))) :
@@ -574,6 +572,14 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
   · rw [hFf p hpc]
     exact hW.lt_of_mem_interior p hp
 
+/-- A function on the completion that is `c + ε (eˢ − 1)` on the end `s ≥ 0` is `c` on the
+slice `s = 0`, the boundary of `W`. -/
+theorem apply_completionEnd_zero_of_eq (hW : IsWeinsteinDomain σ Y f c)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFend : ∀ s ≥ 0, ∀ x, F (hW.isStrongFilling.completionEnd (s, x)) = c + ε * (Real.exp s - 1))
+    (x : (𝓡∂ (n + 1)).boundary W) : F (hW.isStrongFilling.completionEnd (0, x)) = c := by
+  rw [hFend 0 le_rfl x, Real.exp_zero, sub_self, mul_zero, add_zero]
+
 /-- **The sublevel `{F ≤ c}` of the completion is `W`.** Let `F` be a function on the completion
 which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
 the collar map, is `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε > 0`, and has `dF(Ŷ) > 0` on
@@ -586,8 +592,7 @@ theorem preimage_Iic_completion_eq_range (hW : IsWeinsteinDomain σ Y f c) (hε 
     (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
       0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
     F ⁻¹' Iic c = range hW.isStrongFilling.toCompletion := by
-  have hFc (x : (𝓡∂ (n + 1)).boundary W) : F (hW.isStrongFilling.completionEnd (0, x)) = c := by
-    rw [hFend 0 le_rfl x, Real.exp_zero, sub_self, mul_zero, add_zero]
+  have hFc := hW.apply_completionEnd_zero_of_eq hFend
   ext z
   refine ⟨fun hz ↦ ?_, ?_⟩
   · rcases (hW.isStrongFilling.range_toCompletion_union ▸ mem_univ z :
@@ -617,8 +622,7 @@ theorem preimage_singleton_completion_eq_image_boundary (hW : IsWeinsteinDomain 
     (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
       0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
     F ⁻¹' {c} = hW.isStrongFilling.toCompletion '' (𝓡∂ (n + 1)).boundary W := by
-  have hFc (x : (𝓡∂ (n + 1)).boundary W) : F (hW.isStrongFilling.completionEnd (0, x)) = c := by
-    rw [hFend 0 le_rfl x, Real.exp_zero, sub_self, mul_zero, add_zero]
+  have hFc := hW.apply_completionEnd_zero_of_eq hFend
   ext z
   refine ⟨fun hz ↦ ?_, ?_⟩
   · obtain ⟨p, rfl⟩ : z ∈ range hW.isStrongFilling.toCompletion := by
