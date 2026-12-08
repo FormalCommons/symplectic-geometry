@@ -34,8 +34,8 @@ level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' 
 
 The map `h` comes from `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation`, run with the
 flow of a complete field equal to `XS` near `{ψ' ≤ c₀}`, which
-`IsCompact.exists_isCompleteVectorField_eventuallyEq` gives; that lemma also says that `h` is a
-local diffeomorphism, so the Stein structure moves along it by
+`IsCompact.exists_isCompleteVectorField_eventuallyEq` gives. `exists_conjugation` also says that
+`h` is a local diffeomorphism, so the Stein structure moves along it by
 `SymplecticGeometry.IsSteinStructureOn.pullback`. A point of
 `{fE < a'}` stays there under the backward flow of `XE`, since `fE` decreases along it, so `h`
 fixes it; a point `x ∈ R` with `θ x < a'` is sent by `h` into `{ψ' < a'} ⊆ {fE < a'}`, where `h`
