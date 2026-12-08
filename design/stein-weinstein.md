@@ -16531,9 +16531,11 @@ corrections (notes of the review of #14026, below).
 9. *The almost complex structure at the end of step 8.* The end form and
    field are those of the Stein structure of `θ = ψ' ∘ h` for `h^* J'`
    on `R` (`.pullback`), which is compatible with the end form there
-   (`.compatible`). `exists_compatible_eqOn` for the end form and a
-   closed neighbourhood of `{F₁ ≤ c₁}` inside `R` gives a structure
-   `J₉` on `M`, equal to `h^* J'` on an open `O₉ ⊆ R` around it; near
+   (`.compatible`). Row 19o, for the end form, `W = R`, `K = h^* J'`
+   and the compact `{y : R | θ y ≤ c₁}`, gives a structure
+   `J₉` on `M`, equal to `h^* J'` on an open `O₉ ⊆ R` around it, and
+   `IsSteinStructureOn.of_restrictOpen` makes the end structure Stein
+   for `J₉` on `O₉`; near
    `{f ≤ a}` this is `J`, since `h` is the identity on `{f < -2 * ε}`
    and the structure of step 5 is `J` there.
 10. *Gluing and the isotopy (row 19m).* Steps 2–8 and a constant
@@ -16578,6 +16580,43 @@ field, `η` fixes the critical points of `f`, and the collar of 19l3
 holds none. At `p`, `ft 1 p = F₁ p = θ p = f p < c₁ = d 1`, as `η 1`
 fixes `p` and `h` is the identity there. The regular path and the
 sublevels are those of *What it ends at*.
+
+*Row 19o (step 9)* (`Geometry/Symplectic/Manifold/AlmostComplex/LocalPullback.lean`,
+after `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`):
+that lemma with a compact set of the open set in place of the point.
+For `σ` nondegenerate on a Hausdorff σ-compact `M`, an open `W`, a
+smooth almost complex structure `K` on `W`, and a compact `A : Set W`
+near which `σ` is invariant under `K` and tames it:
+
+```lean
+theorem exists_compatible_restrictOpen_eq_of_isCompact (hσ : σ.IsNondegenerate)
+    (K : SmoothAlmostComplexStructure I W) {A : Set W} (hA : IsCompact A)
+    (hK : ∀ᶠ y : W in 𝓝ˢ A,
+      (∀ v w : TangentSpace I y,
+        σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y (K y v))
+            (Manifold.tangentSpaceOpenEquiv y (K y w)) =
+          σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v) (Manifold.tangentSpaceOpenEquiv y w)) ∧
+        ∀ v : TangentSpace I y, v ≠ 0 →
+          0 < σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v)
+            (Manifold.tangentSpaceOpenEquiv y (K y v))) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      ∃ B : Set M, IsOpen B ∧ Subtype.val '' A ⊆ B ∧ B ⊆ W ∧
+        ∀ y : W, (y : M) ∈ B → (J.restrictOpen W).toEndomorphism y = K.toEndomorphism y
+```
+
+Proof: that of the point version, with a compact neighbourhood of `A`
+inside the open set where `hK` holds (`exists_compact_between`, as `W`
+is locally compact) in place of the compact neighbourhood of `p`, and
+Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq` for
+`PartialDiffeomorph.subtypeVal` as there. Step 9 applies it with
+`W = R`, `K` the `localPullback` of `J'` along `h` (a local
+diffeomorphism by `bijective_mfderiv_conjugationMap` and Tau Ceti's
+`isLocalDiffeomorphAt_of_injective_mfderiv`), and `hK` from
+`IsSteinStructureOn.compatible` for the Stein structure on all of `R`
+that `.pullback` gives. The lemma needs nothing of row 19n. Step 9
+gets `[SigmaCompactSpace M]` from the properness of `f`, as
+`IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal` does.
+Expected size: 120 lines.
 
 *Step 7 in detail (#15107).* Row 19h6 is stated on a complex
 manifold, and row 19k ends on a real manifold with an almost complex
@@ -20896,7 +20935,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19k2 | Refactor: the Stein germ along the stable disc keeps its compact above the level `0` and splits the Hessian at `p` | `Handle/SteinGerm.lean` | 19k, 19k1 | 100 |
 | 19k3 | The stable set just below the level of the sphere lies on the level disc | `Handle/LevelDisc.lean` | 19h2 | 150 |
 | 19n | The relative surrounding at the end of the Stein germ along the stable disc | `Handle/SteinSurround.lean` | 19h7, 19i1, 19j, 19k2, 19k3 | 350 |
-| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m, 19n | 500 |
+| 19o | A compatible structure equal to a given one near a compact subset of an open set | `AlmostComplex/LocalPullback.lean` | — | 120 |
+| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m, 19n, 19o | 500 |
 | 20a | Shifting the value of a function at a critical point | `Handle/Homotopy/Function.lean` | 18c | 250 |
 | 20b | Distinct critical values | `Handle/Homotopy/CriticalValue.lean` | 18g, 20a | 250 |
 | 20c | Smoothness of the infinite concatenation of maps | `Manifold/Instances/Icc.lean` | — | 120 |
