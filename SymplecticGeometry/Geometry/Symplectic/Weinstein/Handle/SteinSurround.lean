@@ -379,16 +379,17 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       ha ha₂0 (by linarith : f p < f p + ε) hRa hRU' G.pos_of_mem_K (fun y hy ↦ (hK₁im y hy).2)
       hff₁ (fun x hx ↦ G.image_ball_subset ⟨x, closedBall_subset_ball hRr hx, rfl⟩)
       hf₁ι hp G.stableSet_inter_Icc_subset_N' hgN fun y hy ↦ (G.eq_of_notMem_C 1 y hy).2.2
-  set W₁ : TopologicalSpace.Opens M :=
-    ⟨f ⁻¹' Set.Iio δ ∩ O ∩ G.G', ((isOpen_Iio.preimage hfc).inter O.isOpen).inter G.isOpen_G'⟩
+  set W₁ : TopologicalSpace.Opens M := hW.sublevelOpens δ ⊓ O ⊓ ⟨G.G', G.isOpen_G'⟩
   set W₂' : TopologicalSpace.Opens M := ⟨W₂, hW₂o⟩
-  have hW₁₂ : ∀ x ∈ W₁, x ∈ W₂ → G.ft 1 x = f x := fun x hx hx₂ ↦ hW₂δ x hx₂ hx.1.1
-  have hδW₁ : f ⁻¹' Set.Iio δ ⊆ W₁ := fun x hx ↦ ⟨⟨hx, (hδQ hx).1⟩, (hδQ hx).2⟩
+  have hW₁₂ : ∀ x ∈ W₁, x ∈ W₂ → G.ft 1 x = f x := fun x hx hx₂ ↦
+    hW₂δ x hx₂ (hW.mem_sublevelOpens.1 hx.1.1)
+  have hδW₁ : f ⁻¹' Set.Iio δ ⊆ W₁ := fun x hx ↦
+    ⟨⟨hW.mem_sublevelOpens.2 hx, (hδQ hx).1⟩, (hδQ hx).2⟩
   /- Step 5: `J'` is integrable on `O₇ = W₁ ⊔ W₂`. -/
   have hJW₁ : (G.J'.restrictOpen W₁).IsIntegrable :=
-    (hS.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G.G') ↦
+    (hS.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ W₁) ↦
       hx.1.2).restrictOpen_of_eqOn
-      fun y (hy : y ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G.G') v ↦
+      fun y (hy : y ∈ W₁) v ↦
         DFunLike.congr_fun (G.toEndomorphism_eq y hy.2).symm v
   have hJW₂ : (G.J'.restrictOpen W₂').IsIntegrable :=
     G.isSteinStructureOn_U'.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ W₂) ↦ hW₂U' hx
@@ -501,7 +502,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       have hev : φ' =ᶠ[𝓝 x] f := Filter.eventually_of_mem (W₁.isOpen.mem_nhds hx₁) hφ'W₁
       have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f := hev.mem_criticalPoints_iff.1 hxc
       refine Or.inr (lt_of_not_ge fun h0 ↦ ?_)
-      have hxδ : f x < δ := hx₁.1.1
+      have hxδ : f x < δ := hW.mem_sublevelOpens.1 hx₁.1.1
       obtain rfl : x = p := hc ⟨hxf, by linarith, by linarith⟩
       linarith
     · -- On `W₂`, `φ' = ft 1`, whose critical points are those of `f`, so `p` there.
@@ -517,8 +518,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   -- The strict plurisubharmonicity of `f` and `φ'` read through the complex manifold of `J'` on
   -- `O₇`: on `W₁` from `hS`, as `J' = J₀` there, and on `W₂` from `hSU'`.
   have hSW₁ : IsSteinStructureOn G.J' σ X f W₁ :=
-    (hS.mono fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G.G') ↦ hx.1.2).congr
-      (fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G.G') ↦ G.toEndomorphism_eq x hx.2)
+    (hS.mono fun x (hx : x ∈ W₁) ↦ hx.1.2).congr
+      (fun x (hx : x ∈ W₁) ↦ G.toEndomorphism_eq x hx.2)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       fun _ _ ↦ rfl
   have hSW₂ : IsSteinStructureOn G.J' (G.ωt 1) (G.Xt 1) φ' W₂' :=
@@ -635,25 +636,26 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   -- The open set `Q` where `ψ' = ft 1`, made of three pieces, and the open set `A ⊆ Cᶜ ∪ N'`
   -- where the end structure is `(σ, X, f)`. Then `O₈ = W ∩ Q`.
   set A : TopologicalSpace.Opens M :=
-    ⟨f ⁻¹' Set.Iio (-2 * ε) ∪ (G.N' \ G.K),
-      (isOpen_Iio.preimage hfc).union (G.isOpen_N'.sdiff G.isCompact_K.isClosed)⟩
+    hW.sublevelOpens (-2 * ε) ⊔ ⟨G.N' \ G.K, G.isOpen_N'.sdiff G.isCompact_K.isClosed⟩
   set Q : TopologicalSpace.Opens M :=
-    ⟨f ⁻¹' Set.Iio (-2 * ε) ∪ (V' ∩ W₁ ∩ (G.N' \ G.K)) ∪ (V' ∩ W₂),
-      ((isOpen_Iio.preimage hfc).union ((hV'o.inter W₁.isOpen).inter
-        (G.isOpen_N'.sdiff G.isCompact_K.isClosed))).union (hV'o.inter hW₂o)⟩
+    hW.sublevelOpens (-2 * ε) ⊔
+      ⟨V' ∩ W₁ ∩ (G.N' \ G.K), (hV'o.inter W₁.isOpen).inter
+        (G.isOpen_N'.sdiff G.isCompact_K.isClosed)⟩ ⊔ ⟨V' ∩ W₂, hV'o.inter hW₂o⟩
   have hAfix : ∀ y ∈ A, (G.ωt 1).val y = σ.val y ∧ G.Xt 1 y = X y ∧ G.ft 1 y = f y := by
-    rintro y ((hy : f y < -2 * ε) | hy)
-    · exact G.eq_of_notMem_C 1 y fun h ↦ by linarith [G.neg_lt_of_mem_C y h]
+    rintro y (hy | hy)
+    · exact G.eq_of_notMem_C 1 y fun h ↦
+        by linarith [G.neg_lt_of_mem_C y h, hW.mem_sublevelOpens.1 hy]
     · exact ⟨(G.eq₁_of_mem_N' y hy.1).1.trans (G.eq₁_of_notMem_K y hy.2).1,
         (G.eq₁_of_mem_N' y hy.1).2.1.trans (G.eq₁_of_notMem_K y hy.2).2.1, hgN y hy⟩
   have hQ : Q ≤ (W₁ ⊓ A) ⊔ G.U' := by
-    rintro y (((hy : f y < -2 * ε) | hy) | hy)
-    · exact Or.inl ⟨hδW₁ (show f y < δ by linarith), Or.inl hy⟩
+    rintro y ((hy | hy) | hy)
+    · have := hW.mem_sublevelOpens.1 hy
+      exact Or.inl ⟨hδW₁ (show f y < δ by linarith), Or.inl hy⟩
     · exact Or.inl ⟨hy.1.2, Or.inr hy.2⟩
     · exact Or.inr (hW₂U' hy.2)
   have hψQ : Set.EqOn ψ' (G.ft 1) Q := by
-    rintro y (((hy : f y < -2 * ε) | hy) | hy)
-    · rw [hψf y (by linarith), (hAfix y (Or.inl hy)).2.2]
+    rintro y ((hy | hy) | hy)
+    · rw [hψf y (by linarith [hW.mem_sublevelOpens.1 hy]), (hAfix y (Or.inl hy)).2.2]
     · rw [hV'ψ hy.1.1, hφ'W₁ hy.1.2, hgN y hy.2]
     · rw [hV'ψ hy.1, hφ'W₂ hy.2]
   set O₈ : Set M := (W : Set M) ∩ Q
@@ -661,7 +663,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     rintro x ((hx | hx) | hx)
     · have hx' : f x < -2 * ε := hx
       have hxO : x ∈ O₇ := hW₁O₇ (hδW₁ (show f x < δ by linarith))
-      exact ⟨hSW ⟨hxO, by rw [hψf x (by linarith)]; linarith⟩, Or.inl (Or.inl hx)⟩
+      exact ⟨hSW ⟨hxO, by rw [hψf x (by linarith)]; linarith⟩,
+        Or.inl (Or.inl (hW.mem_sublevelOpens.2 hx'))⟩
     · have hxK := hf₁K x hx.2.2
       have hx0 : f x ≤ 0 := by rw [← hff₁ x hxK]; exact hx.2.2
       have hxW₁ : x ∈ W₁ := hδW₁ (show f x < δ by linarith)
