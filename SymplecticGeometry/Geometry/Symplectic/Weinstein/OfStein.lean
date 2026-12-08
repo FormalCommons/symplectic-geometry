@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
@@ -1263,15 +1264,13 @@ theorem IsSteinStructureOn.isLiouvilleVectorField (h : IsSteinStructureOn J σ X
   let Φ := IntegrableModel.valDiffeomorph h.isIntegrable
   have hnd :=
     (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
+  have hΦX := Φ.mfderiv_apply_mpullback (by simp) X
+  rw [h.vectorField_mpullback_valDiffeomorph] at hΦX
   rw [← SmoothForm.mpullback_symm_mpullback Φ σ, h.mpullback_valDiffeomorph]
-  refine (isLiouvilleVectorField_dCLiouvilleField hnd).mpullback Φ.symm.contMDiff
+  exact (isLiouvilleVectorField_dCLiouvilleField hnd).mpullback Φ.symm.contMDiff
     ((contMDiff_dCLiouvilleField _ hnd).of_le (by simp))
-    (h.contMDiff_tangent.mdifferentiable (by simp)) fun x ↦ ?_
-  obtain ⟨p, rfl⟩ : ∃ p, Φ p = x := Φ.surjective x
-  have hX := congrFun h.vectorField_mpullback_valDiffeomorph p
-  rw [VectorField.mpullback_apply_eq_iff (Φ.isInvertible_mfderiv (by simp))] at hX
-  rw [Φ.symm_apply_apply, ← hX]
-  exact Φ.mfderiv_symm_apply_mfderiv_apply (by simp) p _
+    (h.contMDiff_tangent.mdifferentiable (by simp))
+    (Φ.mfderiv_symm_apply_eq_of_mfderiv_apply_eq (by simp) hΦX)
 
 end SteinStructureOn
 
