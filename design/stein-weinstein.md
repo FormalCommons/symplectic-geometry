@@ -19761,7 +19761,7 @@ issue 29 takes the metric `hc.riemannianBundle`, as
 1. A scalar that depends on `k`. `IsAsymptoticallyHolomorphic.const_smul`
    takes one `c : ℂ` for all `k`, and the argument below needs
    `c k • s k` with `|c k| ≤ 1`. In `AsymptoticallyHolomorphic/Basic.lean`,
-   after `const_smul`:
+   next to `const_smul`:
 
    ```lean
    theorem IsAsymptoticallyHolomorphic.smul_of_eventually_norm_le
