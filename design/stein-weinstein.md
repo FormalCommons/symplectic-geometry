@@ -20592,7 +20592,7 @@ library's `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`,
 `IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
 and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
 `IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
-`chartedSpaceCompDiffeomorph`, with `E'` the complex `E` and `E` the
+`(remodelDiffeomorph Φ Ŵ).symm`, with `E'` the complex `E` and `E` the
 model `EuclideanSpace ℝ (Fin (n + 1))` of the completion.
 
 *A Stein structure on the whole manifold (27d2).* For `M : Type u` over
