@@ -14,9 +14,10 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 Let `(ωE, XE, fE)` be a Weinstein structure, and let `θ` be the function, smooth on an open set
 `R`, that `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_conjugation`
-(`Handle/SurroundConjugation.lean`) returns: `XE` is gradient-like for `θ` on `R`, `θ = fE` on
-`{fE < a'}` and near the critical points of `θ` of low value, `θ ≥ a'` where `fE ≥ a'`, and the
-sublevel sets of `θ` in `R` are compact up to some level.
+(`Handle/SurroundConjugation.lean`) returns: `θ = fE` on `{fE < a'}` and near the critical points
+of `θ` of low value, `θ ≥ a'` where `fE ≥ a'`, and the sublevel sets of `θ` in `R` are compact up
+to some level. By `SymplecticGeometry.IsSteinConjugation.isGradientLikeAt`, `XE` is moreover
+gradient-like for `θ` on `R`.
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularValue`
 changes `fE`, with the form and the field fixed, into a function `F 1` whose sublevel set `c₁` is
