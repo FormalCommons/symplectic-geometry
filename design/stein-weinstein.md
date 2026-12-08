@@ -16611,7 +16611,7 @@ Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq` for
 `PartialDiffeomorph.subtypeVal` as there. Step 9 applies it with
 `W = R`, `K` the `localPullback` of `J'` along `h` (a local
 diffeomorphism by `bijective_mfderiv_conjugationMap` and Tau Ceti's
-`isLocalDiffeomorphAt_of_bijective_mfderiv`), and `hK` from
+`isLocalDiffeomorphAt_of_injective_mfderiv`), and `hK` from
 `IsSteinStructureOn.compatible` for the Stein structure on all of `R`
 that `.pullback` gives. The lemma needs nothing of row 19n. Step 9
 gets `[SigmaCompactSpace M]` from the properness of `f`, as
