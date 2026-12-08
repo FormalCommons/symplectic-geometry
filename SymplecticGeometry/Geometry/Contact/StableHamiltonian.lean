@@ -775,9 +775,7 @@ theorem isStableHamiltonian_zeroSliceOneForm (hε : 0 < ε)
     have hB : (mpullback Subtype.val contMDiff_subtypeVal (stableHamiltonianModel
         (zeroSliceOneForm hε σ) (mpullback (symmStripMk (abs_zero.trans_lt hε))
           (contMDiff_symmStripMk _) σ))).bilinFormAt z = σ.bilinFormAt z :=
-      LinearMap.ext₂ fun v w ↦ by
-        rw [bilinFormAt_apply, bilinFormAt_apply, SmoothBundleForm.eval₂_apply,
-          SmoothBundleForm.eval₂_apply, hval]
+      bilinFormAt_eq_of_apply_eq hval.symm
     have hnd := (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff z).1
       (hB ▸ hσ.isNondegenerate.nondegenerate_bilinFormAt z)
     rw [coe_symmStripMk, nondegenerate_bilinFormAt_stableHamiltonianModel_iff, zero_smul,

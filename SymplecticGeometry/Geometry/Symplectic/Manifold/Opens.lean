@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sets.OpenCover
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Components
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
@@ -39,7 +40,8 @@ to the `U i` is. With the test of closedness on an open cover from
   symplectic exactly when its restriction to each member of an open cover is.
 * `TauCeti.SmoothTwoForm.IsSymplectic.of_forall_exists_eventuallyEq`: a two-form that agrees,
   near each point, with some symplectic form is symplectic, since closedness only depends on the
-  germ of the form (`TauCeti.mextDeriv_congr_of_eventuallyEq`) and nondegeneracy is pointwise.
+  germ of the form (`TauCeti.SmoothForm.IsClosed.of_forall_exists_eventuallyEq`) and
+  nondegeneracy is pointwise.
 
 ## References
 
@@ -116,15 +118,11 @@ some symplectic two-form, which may change from point to point, is symplectic. -
 theorem IsSymplectic.of_forall_exists_eventuallyEq {σ : SmoothTwoForm I M}
     (h : ∀ x, ∃ τ : SmoothTwoForm I M, τ.IsSymplectic ∧ ∀ᶠ y in 𝓝 x, σ.val y = τ.val y) :
     σ.IsSymplectic := by
-  refine ⟨(SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).2 fun x ↦ ?_,
-    isNondegenerate_def.2 fun x ↦ ?_⟩ <;> obtain ⟨τ, hτ, hστ⟩ := h x
-  · rw [mextDeriv_congr_of_eventuallyEq hστ]
-    exact (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 hτ.isClosed x
-  · have hx : σ.bilinFormAt x = τ.bilinFormAt x := LinearMap.ext₂ fun v w ↦ by
-      rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply,
-        SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, hστ.self_of_nhds]
-    rw [hx]
-    exact isNondegenerate_def.1 hτ.isNondegenerate x
+  choose τ hτ hστ using h
+  refine ⟨.of_forall_exists_eventuallyEq fun x ↦ ⟨τ x, (hτ x).isClosed, hστ x⟩,
+    isNondegenerate_def.2 fun x ↦ ?_⟩
+  rw [SmoothForm.bilinFormAt_eq_of_apply_eq (hστ x).self_of_nhds]
+  exact isNondegenerate_def.1 (hτ x).isNondegenerate x
 
 end TauCeti.SmoothTwoForm
 

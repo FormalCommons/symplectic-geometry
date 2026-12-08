@@ -37,6 +37,9 @@ forms, one on each `U i`, and closedness and exactness can be tested on the memb
   `TauCeti.SmoothForm.mem_exactForms_iff_forall_mpullback_subtypeVal`: a real form is closed, or
   exact, exactly when each of its restrictions is. A primitive on `M` is glued from primitives on
   the `U i` by `TauCeti.SmoothForm.ofDisjointCover`.
+* `TauCeti.SmoothForm.IsClosed.of_forall_exists_eventuallyEq`: a form that agrees near each point
+  with some closed form is closed, since the exterior derivative at a point only depends on the
+  germ of the form there.
 
 ## References
 
@@ -159,6 +162,17 @@ theorem disjointCoverEquiv_symm_apply (hU : Pairwise (Disjoint on U)) (hcover : 
     (disjointCoverEquiv F k hU hcover).symm σ = ofDisjointCover hU hcover σ :=
   (LinearEquiv.symm_apply_eq _).mpr
     (funext fun i ↦ (mpullback_subtypeVal_ofDisjointCover hU hcover σ i).symm)
+
+open scoped Topology in
+/-- **Closedness is a local property.** A form `φ` that agrees, near each point, with some closed
+form, which may change from point to point, is closed. -/
+theorem IsClosed.of_forall_exists_eventuallyEq {φ : SmoothForm I M F k}
+    (h : ∀ x, ∃ ψ : SmoothForm I M F k, ψ.IsClosed ∧ ∀ᶠ y in 𝓝 x, φ.val y = ψ.val y) :
+    φ.IsClosed := by
+  refine (isClosed_iff_forall_mextDeriv_apply_eq_zero φ).2 fun x ↦ ?_
+  obtain ⟨ψ, hψ, hφψ⟩ := h x
+  rw [mextDeriv_congr_of_eventuallyEq hφψ]
+  exact (isClosed_iff_forall_mextDeriv_apply_eq_zero ψ).1 hψ x
 
 section DeRham
 
