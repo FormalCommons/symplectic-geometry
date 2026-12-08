@@ -70,6 +70,8 @@ theorem nonempty_steinInduction [T2Space M] (hW₀ : IsWeinsteinStructure ω₀ 
   · exact nonempty_steinInduction_of_isEmpty hW₀ hb hb'
   obtain ⟨N, p, β, hN, hnd, hsurj, hlt, hmin, hk, hβb⟩ :=
     hf₀.exists_criticalPoints_levels hW₀.isProperMap hW₀.bddBelow hinj hb.monotone hb' hbreg
+  simp only [imp_and, forall_and] at hk
+  obtain ⟨hβreg, -, hβp, hbIoo, -, hcrit, hu⟩ := hk
   -- An almost complex structure for the first stage.
   have := hW₀.isProperMap.sigmaCompactSpace
   obtain ⟨J, -⟩ := hW₀.isSymplectic.isNondegenerate.exists_compatible
@@ -79,22 +81,21 @@ theorem nonempty_steinInduction [T2Space M] (hW₀ : IsWeinsteinStructure ω₀ 
       have hne : b j ≠ f₀ (p 0) := fun h ↦
         isRegularValue_iff_notMem_image_criticalPoints.1 (hbreg j)
           ⟨_, (hnd 0 (by simpa using hN)).mem_criticalPoints, h.symm⟩
-      exact not_lt.1 fun h ↦ ((hk 0 (by simpa using hN)).2.2.2.1 j)
+      exact not_lt.1 fun h ↦ hbIoo 0 (by simpa using hN) j
         ⟨lt_of_le_of_ne hj hne.symm, h⟩
   let x₀ : Σ β, SteinInductionState ω₀ X₀ f₀ b β := ⟨β 0, st⟩
   have hspec := SteinInductionState.iterate_roundBound_spec (x₀ := x₀) (p := p) (β := β) rfl hc
-    hnd (fun k hk' ↦ (hk k hk').1) (fun k hk' ↦ (hk k hk').2.2.1)
-    (fun k hk' ↦ (hk k hk').2.2.2.2.2.1) (fun k hk' ↦ (hk k hk').2.2.2.2.2.2) hβb
+    hnd hβreg hβp hcrit hu hβb
   set u := SteinInductionState.roundBound (fun i ↦ f₀ (p i)) β N
   set β' := SteinInductionState.roundLevel (fun i ↦ f₀ (p i)) β N
   induction N using ENat.recTopCoe with
   | top =>
     exact SteinInductionState.nonempty_steinInduction_of_forall_canStep hσ hX hf hv
-      fun k ↦ (hspec k (ENat.natCast_lt_top k)).2.2.2
+      fun k ↦ by obtain ⟨-, -, -, h⟩ := hspec k (ENat.natCast_lt_top k); exact h
   | coe n =>
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_add_one.2 (by exact_mod_cast hN)
     have hcan : ∀ k < m + 1, (SteinInductionState.iterate x₀ p u β' k).2.CanStep (p k) (u k)
-        (β' k) := fun k hk' ↦ (hspec k (by exact_mod_cast hk')).2.2.2
+        (β' k) := fun k hk' ↦ by obtain ⟨-, -, -, h⟩ := hspec k (by exact_mod_cast hk'); exact h
     have hlast : ¬ ((m + 1 : ℕ) : ℕ∞) < ((m + 1 : ℕ) : ℕ∞) := lt_irrefl _
     have hm := hcan m m.lt_succ_self
     refine SteinInductionState.nonempty_steinInduction_of_canStep hσ hX hf hv hcan ?_ ?_
