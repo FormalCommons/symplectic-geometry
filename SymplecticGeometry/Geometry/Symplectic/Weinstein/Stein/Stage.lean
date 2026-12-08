@@ -43,6 +43,8 @@ the state of that induction between two steps, and the passage from one state to
   be the next `l`.
 * `SymplecticGeometry.SteinStage.next`: the stage after such a step, at a level of that margin,
   with rate `μ` plus that of the step.
+* `SymplecticGeometry.SteinStage.sublevelOpens_le_sublevelOpens`: the open sublevel `{f < a}` of
+  a stage lies in that of any stage after a step out of it whose level `a` is not lower.
 
 The stage keeps no index of the critical points: the recursion that uses it reads the next point
 and level off its own enumeration.
@@ -291,6 +293,19 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
   -- Above `b ≥ c''`, the function `S.f` has the superlevel set of `f₀`.
   rw [← S.preimage_Ioi_of_le (hpc.trans_le hpb).le]
   exact ((hδl l' hl').2.2 ▸ hx).2
+
+/-- Let `s` be a step out of a stage `S`, and `S'` a stage whose function is the end `s.ft 1` of
+the step and whose level `a` is at least that of `S`. Then the open sublevel `{S.f < S.a}` lies
+in the open sublevel `{S'.f < S'.a}`. -/
+theorem sublevelOpens_le_sublevelOpens {p : M} {b : ℝ}
+    (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p) {S' : SteinStage ω₀ X₀ f₀}
+    (hf : S'.f = s.ft 1) (ha : S.a ≤ S'.a) :
+    S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤
+      S'.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S'.a :=
+  fun x hx ↦ by
+    have hx' : x ∈ s.ft 1 ⁻¹' Iio S.a :=
+      (s.preimage_Iio_ft_of_le 1 le_rfl).symm ▸ (Continuous.mem_sublevelOpens _).1 hx
+    exact (Continuous.mem_sublevelOpens _).2 (hf ▸ (mem_Iio.1 hx').trans_le ha)
 
 /-- The level `c''` of a step across a point `p` out of a stage lies above `f₀ p`. -/
 theorem apply_lt_c''_of_steinSublevelStep {p : M} (hpc : S.c'' < f₀ p) {b : ℝ}
