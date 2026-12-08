@@ -87,8 +87,9 @@ Ceti's results on the symplectization
 * `contMDiff_completionEnd_mk`, `injective_mfderiv_completionEnd_mk`,
   `injective_completionEnd_mk`: for `T > -ε`, the slice `x ↦ (T, x)` of the end is a smooth
   injective immersion of `∂W`.
-* `exists_mem_interior_toCompletion_eq_of_lt`: a point where a function on the completion is
-  below a lower bound `c` of it on `[0, ∞) × ∂W` is the image of an interior point of `W`.
+* `exists_mem_interior_toCompletion_eq_of_notMem`: a point off the image of `[0, ∞) × ∂W` is the
+  image of an interior point of `W`; `exists_mem_interior_toCompletion_eq_of_lt` applies this to
+  a point where a function is below a lower bound `c` of it on `[0, ∞) × ∂W`.
 * `isCompact_completionEnd_image_Icc`: the image of `[a, b] × ∂W` is compact for `a > -ε`.
 * `mpullback_toCompletion_completionForm`, `mpullback_completionEnd_completionForm`: `ω̂` is `σ`
   on `W` and `-d(e^s α)` on `(-ε, ∞) × ∂W`.
@@ -516,33 +517,32 @@ theorem exists_completionEnd_or_toCompletion (z : h.Completion) :
     exact hz ⟨(0, ⟨p, hb⟩), ⟨neg_lt_zero.2 hε, trivial⟩, h.completionEnd_zero _⟩
   · exact absurd ⟨q, ⟨lt_trans (neg_lt_zero.2 hε) hq.1, trivial⟩, rfl⟩ hz
 
+/-- A point of the completion outside the image of `[0, ∞) × ∂W` under the end map is the image
+of an interior point of `W`. -/
+theorem exists_mem_interior_toCompletion_eq_of_notMem {z : h.Completion}
+    (hz : z ∉ h.completionEnd '' (Ici 0 ×ˢ univ)) :
+    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
+  rcases h.exists_completionEnd_or_toCompletion z with ⟨q, hq, rfl⟩ | hp
+  · have hq0 : q.1 < 0 := lt_of_not_ge fun hq0 ↦ hz ⟨q, ⟨hq0, trivial⟩, rfl⟩
+    exact ⟨h.collarFlow q, h.collarFlow_mem_interior ⟨hq.1, hq0⟩ q.2,
+      (h.completionEnd_eq_toCompletion ⟨hq.1, hq0.le⟩ q.2).symm⟩
+  · exact hp
+
 /-- For `r > 0`, a point of the completion outside the image of `(-r, ∞) × ∂W` under the end map
 is the image of an interior point of `W`. -/
 theorem exists_mem_interior_toCompletion_eq {r : ℝ} (hr : 0 < r) {z : h.Completion}
     (hz : z ∉ h.completionEnd '' (Ioi (-r) ×ˢ univ)) :
-    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
-  rcases h.exists_completionEnd_or_toCompletion z with ⟨q, hq, rfl⟩ | hp
-  · have hqr : q.1 ≤ -r := le_of_not_gt fun hqr ↦ hz ⟨q, ⟨hqr, trivial⟩, rfl⟩
-    have hqI : q.1 ∈ Ioo (-h.collarWidth) 0 := ⟨hq.1, by linarith⟩
-    exact ⟨h.collarFlow q, h.collarFlow_mem_interior hqI q.2,
-      (h.completionEnd_eq_toCompletion ⟨hqI.1, hqI.2.le⟩ q.2).symm⟩
-  · exact hp
+    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z :=
+  h.exists_mem_interior_toCompletion_eq_of_notMem fun ⟨q, hq, hqz⟩ ↦
+    hz ⟨q, ⟨(neg_lt_zero.2 hr).trans_le hq.1, trivial⟩, hqz⟩
 
 /-- Let `F` be a function on the completion with `c ≤ F` on the image of `[0, ∞) × ∂W` under the
 end map. A point of the completion where `F < c` is the image of an interior point of `W`. -/
 theorem exists_mem_interior_toCompletion_eq_of_lt {F : h.Completion → ℝ} {c : ℝ}
     (hF : ∀ s ≥ 0, ∀ x, c ≤ F (h.completionEnd (s, x))) {z : h.Completion} (hz : F z < c) :
-    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
-  rcases (h.range_toCompletion_union ▸ mem_univ z :
-      z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with
-    ⟨p, rfl⟩ | ⟨q, hq, rfl⟩
-  · refine ⟨p, ?_, rfl⟩
-    rw [← (𝓡∂ (n + 1)).compl_boundary]
-    intro hb
-    have := hF 0 le_rfl ⟨p, hb⟩
-    rw [h.completionEnd_zero] at this
-    exact this.not_gt hz
-  · exact absurd (hF q.1 hq.1.le q.2) hz.not_ge
+    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z :=
+  h.exists_mem_interior_toCompletion_eq_of_notMem fun ⟨q, hq, hqz⟩ ↦
+    (hF q.1 hq.1 q.2).not_gt (hqz ▸ hz)
 
 private theorem isSmoothForm_glue (hW : IsSmoothForm (𝓡∂ (n + 1)) ∞ αW)
     (hE : IsSmoothForm (𝓘(ℝ).prod (𝓡 n)) ∞ αE)
