@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
@@ -22,10 +23,11 @@ Let `M` be a manifold, possibly with boundary, and `Ω` a smooth `k`-form on `un
 Its slices `Ω_t = ι_t^* Ω`, with `ι_t : y ↦ (t, y)`, take their values at `x` in the fibre over
 `x`, which does not depend on `t`. Applying Seeley's extension operator from `[0, 1]` to
 `t ↦ Ω_t(x)` at each point `x` gives forms `TauCeti.SmoothForm.timeExtendSlice Ω s` on `M` for
-every real `s`, equal to `Ω_s` for `s ∈ [0, 1]`. They form a smooth family over `ℝ`: read in a
-tangent trivialization of `M`, which does not involve the time, their coordinates are the time
-extension (`SymplecticGeometry.timeExtend`) of those of the slices of `Ω`, which is smooth by
-`ContMDiffOn.timeExtend`. The form on `ℝ × M` with these slices
+every real `s`, equal to `Ω_s` for `s ∈ [0, 1]`. They form a smooth family over `ℝ`: the
+fibres of the bundle of forms on `M` are its model fibre, so this extension is the extension
+`SymplecticGeometry.timeExtendSection` of the slices as a family of sections of that bundle
+(`SymplecticGeometry.timeExtendSection_eq_timeExtend`), which is smooth by
+`ContMDiff.timeExtendSection`. The form on `ℝ × M` with these slices
 (`TauCeti.SmoothForm.ofSlices`) is the time extension `TauCeti.SmoothForm.timeExtend Ω`; it is
 linear in `Ω`.
 
@@ -106,24 +108,20 @@ private theorem contMDiff_timeExtend_slice (Ω : SmoothForm ((𝓡∂ 1).prod I)
         SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
           (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x) :
           RoughForm I M F k)) := by
-  refine ((contMDiff_mpullback_prodMk Ω).totalSpaceMk_timeExtend
-      (V := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) (Z := fun s x ↦
-        (mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Ω).val x) (Z' := fun s x ↦
-      SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
-        (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x))
-      fun x₀ x _ t ↦ ?_).congr fun q ↦ SymplecticGeometry.sliceSection_apply _ q
-  -- At `x`, the coordinates precompose with the inverse tangent trivialization at `x`, which
-  -- does not depend on the time. The fibres are read as the model fibre.
-  set L : E →L[ℝ] E := (trivializationAt E (TangentSpace I) x₀).symmL ℝ x
-  have he (φ : E [⋀^Fin k]→L[ℝ] F) : (trivializationAt (E [⋀^Fin k]→L[ℝ] F)
-      (fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) x₀ ⟨x, φ⟩).2 =
-        φ.compContinuousLinearMap L :=
-    FiberBundle.trivializationAt_continuousAlternatingMap_apply_snd (𝕜 := ℝ) (F₁ := E)
-      (V := TangentSpace I) (F := F) (ι := Fin k) x₀ (x := x) φ
-  refine (he _).trans ?_
-  refine ((ContinuousAlternatingMap.compContinuousLinearMapₗ (ι := Fin k) (N := F) L).map_timeExtend
-    _ (t, x)).trans ?_
-  exact SymplecticGeometry.timeExtend_congr (fun s ↦ (he _).symm) t
+  refine (ContMDiff.timeExtendSection (F' := E [⋀^Fin k]→L[ℝ] F)
+      (E' := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) (s := fun s x ↦
+        (mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Ω).val x)
+      (contMDiff_mpullback_prodMk Ω)).congr fun p ↦ ?_
+  refine (SymplecticGeometry.sliceSection_apply _ p).trans (congrArg (TotalSpace.mk' _ p.2) ?_)
+  -- The form bundle has the model fibre as fibres, up to unfolding.
+  let V := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y
+  exact (SymplecticGeometry.timeExtendSection_eq_timeExtend (X := M)
+    (F' := E [⋀^Fin k]→L[ℝ] F)
+    (tT := (inferInstance : TopologicalSpace (TotalSpace (E [⋀^Fin k]→L[ℝ] F) V)))
+    (hFB := (inferInstance : FiberBundle (E [⋀^Fin k]→L[ℝ] F) V))
+    (hVB := (inferInstance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] F) V))
+    (fun s x ↦ (mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Ω).val x)
+    p.1 p.2).symm
 
 variable (Ω Θ : SmoothForm ((𝓡∂ 1).prod I) (unitInterval × M) F k)
 
