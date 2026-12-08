@@ -85,8 +85,9 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.modelHandleBilin_apply_self_neg`), for `0 < b` positive on the nonzero
   vectors of the kernel of `π₀` (`SymplecticGeometry.modelHandleBilin_apply_self_pos`), and it
   pairs these two subspaces to zero (`SymplecticGeometry.modelHandleBilin_apply_eq_zero`). So
-  for `0 < a` and `0 < b` it splits definitely along the core and multiplication by `i`, with
-  the complement `0 × ℂᵐ` (`SymplecticGeometry.hasDefiniteSplit_modelHandleBilin`).
+  for `0 < a` and `0 < b` it splits definitely along the core and multiplication by `i`,
+  where the complement can be taken to be `0 × ℂᵐ`
+  (`SymplecticGeometry.hasDefiniteSplit_modelHandleBilin`).
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,
@@ -402,8 +403,8 @@ theorem modelHandleBilin_apply_eq_zero (a b : ℝ)
   exact fderiv_modelHandle_modelDisc_apply_eq_zero a b x hw
 
 /-- For `0 < a` and `0 < b`, the bilinear form of the model handle function splits definitely
-along the core `ℝᵏ × 0` and multiplication by `i`, with the complement `0 × ℂᵐ`
-(`LinearMap.BilinForm.HasDefiniteSplit`). -/
+along the core `ℝᵏ × 0` and multiplication by `i`, where the complement can be taken to be
+`0 × ℂᵐ` (`LinearMap.BilinForm.HasDefiniteSplit`). -/
 theorem hasDefiniteSplit_modelHandleBilin {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (modelHandleBilin k m a b).toBilinForm.HasDefiniteSplit
       (LinearMap.range (modelDisc k m).toLinearMap)
