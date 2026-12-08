@@ -51,9 +51,9 @@ A differentiable real function `g` with no zero has the same critical points as 
 (`TauCeti.criticalPoints_neg_log_comp`), by Tau Ceti's `TauCeti.mem_criticalPoints_scalar_comp_iff`,
 since the derivative `-1/s` of `s ↦ -log s` vanishes nowhere.
 
-Adding a constant `c` to `f` changes neither its critical points
-(`TauCeti.criticalPoints_add_const`), by Tau Ceti's `TauCeti.mvfderiv_add_const`, nor, up to the
-shift by `c`, its regular values (`TauCeti.isRegularValue_add_const_iff`).
+Adding a constant to `f`, or subtracting one, does not change its critical points
+(`TauCeti.criticalPoints_add_const`, `TauCeti.criticalPoints_sub_const`), by Tau Ceti's
+`TauCeti.mvfderiv_add_const`.
 
 On a boundaryless manifold, criticality at the point over `z` in the target of an extended chart
 is the vanishing of the first chart jet `ContMDiffMap.chartIteratedFDeriv g a 1` at `z`
@@ -146,11 +146,11 @@ theorem criticalPoints_add_const (f : M → ℝ) (c : ℝ) :
   Set.ext fun x ↦ by simp only [mem_criticalPoints, mvfderiv_add_const]
 
 omit [IsManifold I 1 M] in
-/-- A value `v` is regular for `f + c` exactly when `v - c` is regular for `f`. -/
-theorem isRegularValue_add_const_iff (c : ℝ) {v : ℝ} :
-    IsRegularValue I 𝓘(ℝ) (fun y ↦ f y + c) v ↔ IsRegularValue I 𝓘(ℝ) f (v - c) := by
-  simp only [isRegularValue_iff_notMem_image_criticalPoints, criticalPoints_add_const, mem_image,
-    eq_sub_iff_add_eq]
+/-- Subtracting a constant from a function does not change its critical points. -/
+@[simp]
+theorem criticalPoints_sub_const (f : M → ℝ) (c : ℝ) :
+    criticalPoints I (fun y ↦ f y - c) = criticalPoints I f := by
+  simp only [sub_eq_add_neg, criticalPoints_add_const]
 
 section Chart
 

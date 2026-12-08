@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
-import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
@@ -50,8 +49,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   form a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy`: the predicate on a family `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinHomotopy_iff`, and
-  `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff`: adding a constant to the functions, with
-  the barrier shifted by the same constant.
+  `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff` and
+  `SymplecticGeometry.isWeinsteinHomotopy_sub_const_iff`: adding a constant to the functions, or
+  subtracting one, with the barrier shifted by the same constant.
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`: the functions of a Weinstein
   homotopy have a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy.refl`: the constant family of a Weinstein structure.
@@ -338,6 +338,13 @@ theorem isWeinsteinHomotopy_add_const_iff (c : ℝ) :
       fun t ↦ (isWeinsteinStructure_add_const_iff a).2 (h.isWeinsteinStructure t),
       ⟨_, hb.add_const a⟩⟩
   exact ⟨fun h ↦ by simpa using key (-c) h, key c⟩
+
+/-- For a real constant `c`, `t ↦ (ω t, X t, f t - c)` is a Weinstein homotopy exactly when
+`t ↦ (ω t, X t, f t)` is one. -/
+@[simp]
+theorem isWeinsteinHomotopy_sub_const_iff (c : ℝ) :
+    IsWeinsteinHomotopy ω X (fun t x ↦ f t x - c) ↔ IsWeinsteinHomotopy ω X f := by
+  simp only [sub_eq_add_neg, isWeinsteinHomotopy_add_const_iff]
 
 namespace IsWeinsteinHomotopy
 

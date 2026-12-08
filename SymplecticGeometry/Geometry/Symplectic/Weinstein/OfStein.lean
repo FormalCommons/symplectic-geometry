@@ -129,8 +129,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`
   (on a larger open set where `J` is integrable and `f` smooth, the pointwise conditions hold
   at the points of the complex manifold of `J` that lie over `O`).
-* `SymplecticGeometry.isSteinStructureOn_add_const_iff`: adding a constant to `f` keeps a Stein
-  structure, since it changes neither `ω_φ` nor the Liouville field nor plurisubharmonicity.
+* `SymplecticGeometry.isSteinStructureOn_add_const_iff` and
+  `SymplecticGeometry.isSteinStructureOn_sub_const_iff`: adding a constant to `f`, or subtracting
+  one, keeps a Stein structure, since it changes neither `ω_φ` nor the Liouville field nor
+  plurisubharmonicity.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff` and
   `SymplecticGeometry.mfderiv_val_dCLiouvilleField_compVal_map`: along the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
@@ -845,6 +847,13 @@ theorem isSteinStructureOn_add_const_iff (c : ℝ) :
     · rw [dCLiouvilleField_eq_of_eq_mul_add (φ := IntegrableModel.compVal hK hc) one_ne_zero
         fun y ↦ by rw [happ, one_mul], hfield p]
   exact ⟨fun h ↦ by simpa using key (-c) h, key c⟩
+
+/-- For a real constant `c`, `(J, σ, X, f - c)` is a Stein structure on `O` exactly when
+`(J, σ, X, f)` is one. -/
+@[simp]
+theorem isSteinStructureOn_sub_const_iff (c : ℝ) :
+    IsSteinStructureOn J σ X (fun x ↦ f x - c) O ↔ IsSteinStructureOn J σ X f O := by
+  simp only [sub_eq_add_neg, isSteinStructureOn_add_const_iff]
 
 open IntegrableModel in
 /-- **Strict plurisubharmonicity moves along the induced map.** Let `K'` and `K` be integrable
