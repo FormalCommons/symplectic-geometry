@@ -33,8 +33,8 @@ Giroux's Section C recorded in `ERRATA.md`.
 
 ## Implementation notes
 
-Row 26 (`exists_isWeinsteinDomain_compl_zeroSet`) gives a compact Weinstein domain `W` and a
-symplectic diffeomorphism `Ψ` from its interior onto the complement of `Z`. The interior of `W` is
+`exists_isWeinsteinDomain_compl_zeroSet` gives a compact Weinstein domain `W` and a symplectic
+diffeomorphism `Ψ` from its interior onto the complement of `Z`. The interior of `W` is
 diffeomorphic to a complex manifold `N` with a negative potential `ψ` of the restricted form
 (`SymplecticGeometry.IsWeinsteinDomain.exists_diffeomorph_interior_mpullback_eq`), and `e` is the
 inverse of that diffeomorphism followed by `Ψ`. The Stein function and its critical points come
@@ -129,13 +129,7 @@ theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) =
       mextDerivₗ 𝓘(ℝ, F) 1 ((ofComplexManifold F N).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, F) 0 (SmoothForm.ofFunction ψ))) := by
-    rw [SmoothForm.mpullback_congr _ (Ψ.contMDiff.comp e₁.symm.contMDiff)
-      (Diffeomorph.coe_trans e₁.symm Ψ),
-      ← SmoothForm.mpullback_mpullback _ _ e₁.symm.contMDiff Ψ.contMDiff, hΨσ, ← hω,
-      SmoothForm.mpullback_mpullback,
-      SmoothForm.mpullback_congr _ contMDiff_id
-        (funext e₁.apply_symm_apply : ⇑e₁ ∘ ⇑e₁.symm = id), SmoothForm.mpullback_id,
-      LinearMap.id_apply]
+    rw [SmoothForm.mpullback_trans, hΨσ, ← hω, SmoothForm.mpullback_symm_mpullback]
   have hψd : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ) fun p ↦ -ψ p :=
     (ψ.contMDiff.neg).mdifferentiable (by simp)
   refine ⟨N, _, _, ‹_›, ψ, e₁.symm.trans Ψ, hneg, hpsh, hK, hform, hfin, hε,
