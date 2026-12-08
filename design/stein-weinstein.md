@@ -19704,7 +19704,7 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Row 29d, for issue 29 (#3553), takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
+(`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
 for each `t`, to the smoothness and the domination that 29a gives with
 one threshold in `k` for all `t`), so Remark 3 follows by 29c; that
 isotopy is built in 29d (*Giroux's Remark 3 (29d)*), not here. The zero
