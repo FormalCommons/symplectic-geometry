@@ -488,8 +488,22 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     refine ⟨?_, fun hx ↦ ⟨⟨x, hSW hx⟩, hx.2, rfl⟩⟩
     rintro ⟨y, hy, rfl⟩
     exact ⟨hWO₇ y.2, hy⟩
+  -- Below `0` and off `U`, `ψ' = κ ∘ f = f`.
+  have hψf : ∀ x, f x < -ε → ψ' x = f x := by
+    intro x hx
+    have hxU : x ∉ U := fun h ↦ by
+      have h' : -ε < f x := (hUU₀ h).1.2
+      linarith
+    rw [(hκU x hxU (by linarith)).eq_of_nhds, Function.comp_apply,
+      hκid ⟨(ha₀f x).le, by linarith⟩, id]
+  have hlev : {x | ψ' x < -2 * ε} = {x | f x < -2 * ε} := by
+    ext x
+    simp only [Set.mem_ofPred_eq]
+    refine ⟨fun hx ↦ lt_of_not_ge fun h ↦ (ha₂ψ x h).not_gt hx, fun hx ↦ ?_⟩
+    rw [hψf x (by linarith)]
+    exact hx
   refine ⟨ψ', c₀, hpφ' ▸ hι'0 ▸ hc₀, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, sorry, sorry,
-    sorry, sorry⟩
+    hlev, sorry⟩
 
 end SymplecticGeometry
 
