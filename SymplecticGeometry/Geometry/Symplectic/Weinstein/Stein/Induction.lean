@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
+import SymplecticGeometry.Order.Filter.AtTopBot.Archimedean
 
 /-!
 # The induction over sublevels
@@ -33,6 +35,13 @@ larger open set, the later ones fixing what the earlier ones built.
 * `SymplecticGeometry.IsWeinsteinStructure.nonempty_steinInduction_of_isEmpty`: on an empty
   manifold, every Weinstein structure has such a record, with constant pieces
   (`SymplecticGeometry.IsWeinsteinHomotopy.refl`) and the constant barrier `b`.
+* `SymplecticGeometry.SteinInductionState ω₀ X₀ f₀ b β`: the state between two rounds of the
+  recursion, a stage with positions of the barrier, each a regular value of its function, below
+  its level `a` or equal to a level `b j ≥ β`.
+* `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep`: one round of the recursion.
+  From a state it gives a step across the next critical point with the constant barrier of the
+  positions, then a slide of the positions down into the margin above the step, as a barrier of
+  the constant family at the end of the step, and the state after both.
 
 The fields are bundled smooth sections, as
 `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp` takes them, and the barriers satisfy
@@ -236,6 +245,128 @@ theorem nonempty_steinInduction_of_isEmpty [IsEmpty M] (hW₀ : IsWeinsteinStruc
     e_lt_apply := fun _ _ x _ ↦ isEmptyElim x }⟩
 
 end IsWeinsteinStructure
+
+/-- **A state of the recursion over the critical points**, for the data `(ω₀, X₀, f₀)` the
+induction starts from, barrier levels `b`, and a level `β`. It is a stage `S` of the induction
+with positions `v` of the barrier: strictly increasing, tending to infinity, each a regular
+value of the function of `S`, and each either below the level `a` of `S`, or equal to `b j` with
+`β ≤ b j`. -/
+@[ext]
+structure SteinInductionState (ω₀ : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f₀ : M → ℝ) (b : ℕ → ℝ) (β : ℝ) where
+  /-- The stage. -/
+  S : SteinStage ω₀ X₀ f₀
+  /-- The positions of the barrier. -/
+  v : ℕ → ℝ
+  /-- The positions increase strictly. -/
+  strictMono_v : StrictMono v
+  /-- The positions tend to infinity. -/
+  tendsto_v : Tendsto v atTop atTop
+  /-- Each position is a regular value of the function of the stage. -/
+  isRegularValue_v (j : ℕ) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) S.f (v j)
+  /-- Each position lies below `a`, or is the barrier level `b j`, at least `β`. -/
+  v_lt_or_eq (j : ℕ) : v j < S.a ∨ v j = b j ∧ β ≤ b j
+
+namespace SteinInductionState
+
+variable {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₀ : M → ℝ}
+  {b : ℕ → ℝ} {β : ℝ} (st : SteinInductionState ω₀ X₀ f₀ b β)
+
+/-- For a step out of the stage of a state whose band ends below `β`, the positions of the
+state are regular values of every function of the step. -/
+theorem isRegularValue_ft {p : M} (s : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β p)
+    (j : ℕ) (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft t) (st.v j) := by
+  refine s.isRegularValue_ft (st.isRegularValue_v j) (fun h ↦ ?_) t
+  rcases st.v_lt_or_eq j with hj | ⟨hj, hβ⟩
+  · exact hj.not_gt h.1
+  · exact (h.2.trans_lt s.c''_lt).not_ge (hj ▸ hβ)
+
+/-- **One round of the recursion over the critical points.** Let `st` be a state at level `β`
+on a Hausdorff manifold, `p` a nondegenerate critical point of `f₀` above the level `c''` of
+its stage, with `p` the only critical point of `f₀` with value in `(c'', β]`, and `β` a regular
+value of `f₀`. Let `u > β` be at most every critical value of `f₀` above `β`, and `β'` a level at
+most every `b j ≥ u`. Then there are
+* a step `s` across `p` out of the stage of `st`, with the constant regular barrier `v`;
+* a state `st'` at level `β'`, whose stage is the end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step,
+  with almost complex structure `s.J'`, open set `s.O'` and level `c''` those of the step, and
+  whose level `a` lies above `s.ρ 1`, itself above the level `a` of `st`;
+* the slide of the positions `v` of `st` to the positions `v'` of `st'`, moving linearly at
+  the end of the step, as a regular barrier of the constant family: `v' j = v j` when
+  `v j ∉ (s.ρ 1, u)`, and otherwise `v' j` lies in `(s.ρ 1, a')`, at most `v j`, for the
+  level `a'` of `st'`.
+
+When `f₀` has no critical point above `β`, every `u > β` qualifies. -/
+theorem exists_steinSublevelStep [T2Space M] {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ p) (hpc : st.S.c'' < f₀ p)
+    (hβ : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ β)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β = {p}) {u β' : ℝ}
+    (hβu : β < u) (hu : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, β < f₀ x → u ≤ f₀ x)
+    (hβ' : ∀ j, u ≤ b j → β' ≤ b j) :
+    ∃ s : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β p,
+      ∃ st' : SteinInductionState ω₀ X₀ f₀ b β',
+        IsRegularBarrier E s.ft (fun j _ ↦ st.v j) ∧
+        IsRegularBarrier E (fun _ ↦ s.ft 1) (fun j t ↦ (1 - t) * st.v j + t * st'.v j) ∧
+        st'.S.σ = s.ωt 1 ∧ st'.S.X = s.Xt 1 ∧ st'.S.f = s.ft 1 ∧ st'.S.J = s.J' ∧
+        st'.S.O = s.O' ∧ st'.S.c'' = s.c'' ∧ st.S.a < s.ρ 1 ∧ s.ρ 1 < st'.S.a ∧
+        (∀ j, st.v j ∉ Ioo (s.ρ 1) u → st'.v j = st.v j) ∧
+        ∀ j, st.v j ∈ Ioo (s.ρ 1) u → st'.v j ∈ Ioo (s.ρ 1) st'.S.a ∧ st'.v j ≤ st.v j := by
+  obtain ⟨s, δ, hδ, hδc, hδl⟩ := st.S.exists_steinSublevelStep hp hpc hβ hcrit
+  have hfp : st.S.f p = f₀ p := st.S.f_apply_of_le hpc.le
+  have hpβ : f₀ p ≤ β := (show p ∈ criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β from
+    hcrit ▸ rfl).2.2
+  have haρ : st.S.a < s.ρ 1 := by
+    linarith [st.S.a_lt_l, st.S.l_le_c'', s.apply_lt_ρ 1]
+  have hρu : s.ρ 1 + δ < u := by linarith [s.c''_lt]
+  -- Every level in `(s.ρ 1, u)` is a regular value of the end of the step.
+  have hreg : ∀ y ∈ Ioo (s.ρ 1) u, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) y := by
+    refine fun y hy ↦ isRegularValue_iff_notMem_image_criticalPoints.2 ?_
+    rintro ⟨x, hx, hxy⟩
+    set l' := min y (s.ρ 1 + δ / 2)
+    have hl' : l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ) :=
+      ⟨lt_min hy.1 (by linarith), (min_le_right _ _).trans_lt (by linarith)⟩
+    have hxβ : β < f₀ x := (hδl l' hl').2.2 ⟨hx, show l' ≤ s.ft 1 x from hxy ▸ min_le_left _ _⟩
+    have hxc : st.S.c'' < f₀ x := by linarith
+    have hSx : st.S.f x = f₀ x := st.S.f_apply_of_le hxc.le
+    have hfx : s.ft 1 x = f₀ x := by
+      rw [s.ft_apply_of_le 1 (by rw [hSx]; linarith [s.c''_lt]), hSx]
+    have hx₀ : x ∈ criticalPoints 𝓘(ℝ, E) f₀ :=
+      (st.S.mem_criticalPoints_iff_of_lt hxc).1 (s.criticalPoints_subset 1 hx)
+    linarith [hu x hx₀ hxβ, hy.2]
+  -- The positions slide down into `(s.ρ 1, s.ρ 1 + δ / 4)`.
+  obtain ⟨v', hv', hv't, hfix, hmove⟩ :=
+    st.strictMono_v.exists_strictMono_tendsto_atTop_mem_Ioo_of_mem_Ioo st.tendsto_v
+      (r := s.ρ 1) (r' := s.ρ 1 + δ / 4) (u := u) (by linarith) (by linarith)
+  have hl' : s.ρ 1 + δ / 2 ∈ Ioo (s.ρ 1) (s.ρ 1 + δ) := ⟨by linarith, by linarith⟩
+  obtain ⟨hl'O, hl'reg, hl'crit⟩ := hδl _ hl'
+  let S' := st.S.next hpc s (a' := s.ρ 1 + δ / 4) (by linarith) (by linarith) hl'O hl'reg
+    hl'crit
+  refine ⟨s, ⟨S', v', hv', hv't, fun j ↦ ?_, fun j ↦ ?_⟩,
+    isRegularBarrier_const st.strictMono_v st.tendsto_v fun j t ↦ st.isRegularValue_ft s j t,
+    isRegularBarrier_slide st.strictMono_v hv' st.tendsto_v hfix
+      (fun j hj ↦ ⟨(hmove j hj).1.1, (hmove j hj).1.2.trans (by linarith)⟩)
+      (fun _ ↦ hreg) fun j _ _ ↦ st.isRegularValue_ft s j 1,
+    by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'],
+    haρ,
+    by simp only [S', SteinStage.next_a]; linarith, hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
+  · -- Regularity of the new positions.
+    simp only [S', SteinStage.next_f]
+    by_cases hj : st.v j ∈ Ioo (s.ρ 1) u
+    · exact hreg _ ⟨(hmove j hj).1.1, by linarith [(hmove j hj).1.2]⟩
+    · rw [hfix j hj]
+      exact st.isRegularValue_ft s j 1
+  · -- Each new position lies below `a'`, or is a barrier level at least `u`.
+    simp only [S', SteinStage.next_a]
+    by_cases hj : st.v j ∈ Ioo (s.ρ 1) u
+    · exact Or.inl (hmove j hj).1.2
+    · rw [hfix j hj]
+      rcases le_or_gt (st.v j) (s.ρ 1) with h | h
+      · exact Or.inl (by linarith)
+      · have hu' : u ≤ st.v j := not_lt.1 fun h' ↦ hj ⟨h, h'⟩
+        rcases st.v_lt_or_eq j with h'' | ⟨h'', -⟩
+        · exact absurd (h''.trans haρ) (by linarith)
+        · exact Or.inr ⟨h'', hβ' j (h'' ▸ hu')⟩
+
+end SteinInductionState
 
 end SymplecticGeometry
 

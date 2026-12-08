@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Handle
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
+public import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # One stage of the induction over sublevels
@@ -33,6 +34,8 @@ the state of that induction between two steps, and the passage from one state to
   `SymplecticGeometry.SteinStage.criticalPoints_subset_preimage_Iio_l`: below any level, `f₀`
   has finitely many critical points above `c''`; if it has none, every critical point of `f`
   lies below `l`.
+* `SymplecticGeometry.SteinStage.isSteinStructureOn_sublevelOpens`: a stage is Stein on its open
+  sublevel `{f < a}`, which lies in `O`.
 * `SymplecticGeometry.SteinStage.init`: the stage at the start, with `O = ⊥`, `c'' = l` and
   `μ = 0`, when `f₀ > l` everywhere.
 * `SymplecticGeometry.SteinStage.exists_steinSublevelStep`: a step across the next critical point
@@ -185,6 +188,25 @@ theorem criticalPoints_subset_preimage_Iio_l
   by_contra hxl
   have hxc := S.criticalPoints_inter_preimage_Ici_subset ⟨hx, le_of_not_gt hxl⟩
   exact h.subset ⟨(S.mem_criticalPoints_iff_of_lt hxc).1 hx, hxc⟩
+
+/-- The open sublevel `{f < a}` of a stage lies in the open set `O` on which it is Stein. -/
+theorem sublevelOpens_le_O :
+    S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤ S.O :=
+  fun _ hx ↦ S.preimage_Iic_l_subset
+    (mem_Iic.2 (((Continuous.mem_sublevelOpens _).1 hx).trans S.a_lt_l).le)
+
+/-- A stage is a Stein structure on its open sublevel `{f < a}`. -/
+theorem isSteinStructureOn_sublevelOpens :
+    IsSteinStructureOn S.J S.σ S.X S.f
+      (S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a) :=
+  S.isSteinStructureOn.mono S.sublevelOpens_le_O
+
+/-- Below any level `e < a`, the sublevel `{f ≤ e}` of a stage lies in its open sublevel
+`{f < a}`. -/
+theorem preimage_Iic_subset_sublevelOpens {e : ℝ} (he : e < S.a) :
+    S.f ⁻¹' Iic e ⊆
+      S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a :=
+  fun _ hx ↦ (Continuous.mem_sublevelOpens _).2 ((mem_Iic.1 hx).trans_lt he)
 
 /-- **The stage at the start of the induction.** For a Weinstein structure `(ω₀, X₀, f₀)`, an
 almost complex structure `J` and levels `a < l` below every value of `f₀`, the structure
