@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.RelativePoincare
@@ -41,24 +40,23 @@ on the tube, as Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_embedding_eventually_mpullback_eq` does inside its
 proof.
 
-**A form closed on an open set.** Let `θ` be a smooth `(k + 1)`-form on `M` and `U` an open set
-on which `θ` is closed and at whose points `f q` it vanishes. Then on an open set `W` with
-`f(Q) ∩ U ⊆ W ⊆ U`, `θ` has a smooth primitive that vanishes at each point `f q` of `W` and whose
-coordinate expressions have zero derivative there. The proof applies the relative Poincaré lemma
-on the open submanifold `U` to the restriction `f⁻¹(U) → U` of `f`, and pulls the primitive
-back from the tube in `U` to its image `W` in `M` along the diffeomorphism
-`TopologicalSpace.Opens.diffeomorphImageVal`;
+**One neighbourhood for all closed forms.** For a smooth embedding `j : Q → U` into an open
+set `U ⊆ M`, there is one open set `V` of `M` with `j(Q) ⊆ V ⊆ U` on which every closed
+`(k + 1)`-form on `U` with zero pullback along `j` has a smooth primitive that vanishes at the
+points `j q`, with a zero first jet at those points `j q` at which the form vanishes
+(`TauCeti.SmoothEmbedding.exists_forall_smoothForm_relative_primitive`). Tau Ceti's lemma gives
+a tube in `U` that does not depend on the form, and the primitive is pulled back from the tube
+to its image in `M` along the diffeomorphism `TopologicalSpace.Opens.diffeomorphImageVal`;
 `TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq` gives its exterior
 derivative, and `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`, the form of Tau
 Ceti's `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` for a boundaryless
-source model, shows that this pullback keeps the zero first jet at the points `f q`.
+source model, shows that this pullback keeps the zero first jet at the points `j q`.
 
-**One neighbourhood for all closed forms.** For a smooth embedding `j : Q → U` into an open
-set `U ⊆ M`, there is one open set `V` of `M` with `j(Q) ⊆ V ⊆ U` on which every closed real
-`(k + 1)`-form on `U` with zero pullback along `j` is exact
-(`TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`). Tau Ceti's lemma gives a tube in `U`
-that does not depend on the form, and the primitive moves from the tube to its image in `M` by
-`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq`.
+**A form closed on an open set.** Let `θ` be a smooth `(k + 1)`-form on `M` and `U` an open set
+on which `θ` is closed and at whose points `f q` it vanishes. Then on an open set `W` with
+`f(Q) ∩ U ⊆ W ⊆ U`, `θ` has a smooth primitive that vanishes at each point `f q` of `W` and whose
+coordinate expressions have zero derivative there. The proof applies the previous theorem to the
+restriction `f⁻¹(U) → U` of `f` and the restriction of `θ` to `U`.
 
 **Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
 theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
@@ -117,10 +115,11 @@ it is a primitive.
 
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`: the primitive of `η₁ - η₀`
   on a tube around `f(Q)`.
+* `TauCeti.SmoothEmbedding.exists_forall_smoothForm_relative_primitive`: an open `V` with
+  `j(Q) ⊆ V ⊆ U` on which every closed form on `U` with zero pullback along `j` has a primitive
+  vanishing at the points `j q`.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_of_isOpen`: a primitive, near
   `f(Q) ∩ U`, of a form closed on an open set `U` and vanishing at the points `f q` of `U`.
-* `TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`: an open `V` with `j(Q) ⊆ V ⊆ U` on
-  which every closed real form on `U` with zero pullback along `j` is exact.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`: the
   primitive of `η₁ - η₀`, vanishing along `f(Q)` and near a closed set where `η₁ = η₀`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`: a primitive of `θ` near
@@ -189,6 +188,49 @@ theorem exists_smoothForm_relative_primitive_sub (f : SmoothEmbedding J I ∞ Q 
   · rw [SmoothBundleForm.sub_apply, hq, sub_self]
 
 open TopologicalSpace in
+/-- **One relative primitive neighbourhood for all closed forms.** Let `U ⊆ M` be open and
+`j : Q → U` a smooth embedding. Then there is an open set `V ⊆ U` of `M` containing every point
+`j q` such that every closed smooth `(k + 1)`-form `α` on `U` whose pullback along `j` vanishes
+has on `V` a smooth primitive `β` of its restriction that vanishes at every point `j q`, and whose
+chart expression has zero derivative at each point `j q` at which `α` vanishes. The set `V` does
+not depend on the form or on `k`. -/
+theorem exists_forall_smoothForm_relative_primitive {U : Opens M}
+    (j : SmoothEmbedding J I ∞ Q U) :
+    ∃ (V : Opens M) (hVU : V ≤ U) (hjV : ∀ q, (j q : M) ∈ V),
+      ∀ {k : ℕ} (α : SmoothForm I U F (k + 1)), mextDeriv α.val = 0 →
+        SmoothForm.mpullback j j.contMDiff α = 0 →
+        ∃ β : SmoothForm I V F k,
+          mextDeriv β.val =
+            (SmoothForm.mpullback (Opens.inclusion hVU) (contMDiff_inclusion hVU) α).val ∧
+          (∀ q, β.val ⟨j q, hjV q⟩ = 0) ∧
+          ∀ q, α.val (j q) = 0 →
+            HasFDerivAt (RoughForm.inChartAt β.val ⟨j q, hjV q⟩)
+              (0 : E →L[ℝ] E [⋀^Fin k]→L[ℝ] F)
+              (extChartAt I (⟨j q, hjV q⟩ : V) ⟨j q, hjV q⟩) := by
+  -- Tau Ceti's tube `W` in `U`, moved to its image in `M` along `e`.
+  obtain ⟨W, -, hjW, hW⟩ := j.exists_isSmoothForm_relative_primitive (F := F) isOpen_univ
+    (subset_univ _)
+  let e := Opens.diffeomorphImageVal (I := I) (n := ∞) W
+  have hjV (q : Q) : (j q : M) ∈ Opens.imageVal W :=
+    Opens.mem_imageVal.2 ⟨(j q).property, hjW ⟨q, rfl⟩⟩
+  have he (q : Q) : e.symm ⟨j q, hjV q⟩ = ⟨j q, hjW ⟨q, rfl⟩⟩ :=
+    Subtype.ext (Subtype.ext (Opens.coe_diffeomorphImageVal_symm_apply _ _))
+  refine ⟨Opens.imageVal W, Opens.imageVal_le W, hjV, fun {k} α hdα hjα ↦ ?_⟩
+  obtain ⟨β, hβ, hdβ, hβ0, hβ1⟩ := hW (k := k) (r := ⊤) le_top α.isSmoothForm hdα
+    (by rw [← SmoothForm.coe_mpullback _ j.contMDiff, hjα, ZeroMemClass.coe_zero])
+  refine ⟨SmoothForm.mpullback e.symm e.symm.contMDiff ⟨β, hβ.mem_smoothBundleForms⟩, ?_,
+    fun q ↦ ?_, fun q hq ↦ ?_⟩
+  · exact SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
+      (by rw [SmoothForm.coe_mpullback]; exact hdβ)
+  · rw [SmoothForm.coe_mpullback]
+    exact mpullback_apply_eq_zero (by rw [he]; exact hβ0 q)
+  · rw [SmoothForm.coe_mpullback]
+    refine hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero
+      (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (by rw [he]; exact hβ0 q) ?_
+    rw [he]
+    exact (hβ1 q hq).hasFDerivWithinAt
+
+open TopologicalSpace in
 /-- **A relative primitive of a form closed on an open set.** Let `f : Q → M` be a smooth
 embedding, `U ⊆ M` open, and `θ` a smooth `(k + 1)`-form on `M` that is closed at every point of
 `U` and vanishes at every point `f q` in `U`. Then there are an open set `W` with
@@ -215,75 +257,36 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
         exact p.property
   have hg (p : P) : (g p : M) = f p := by
     rw [val_codRestrict_apply, compLocalDiffeomorph_apply]
-  let η := mpullback (F := F) I I (Subtype.val : V → M) θ.val
-  have hηx (x : V) : η x = θ.val x := mpullback_subtype_val_apply _ x
-  have hη : IsSmoothForm I ∞ η := by
-    simpa only [SmoothForm.coe_mpullback] using
-      (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal θ).isSmoothForm
-  have hdη : mextDeriv η = 0 := by
-    rw [← mpullback_subtypeVal_mextDeriv]
+  let η := SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal θ
+  have hηx (x : V) : η.val x = θ.val x := by
+    rw [SmoothForm.coe_mpullback]
+    exact mpullback_subtype_val_apply _ x
+  have hdη : mextDeriv η.val = 0 := by
+    rw [SmoothForm.coe_mpullback, ← mpullback_subtypeVal_mextDeriv]
     funext x
     rw [mpullback_subtype_val_apply, hθU x x.property]
     -- `0 x` and `0` are the zero of the fibre, reached through two instances of `Zero`.
     rfl
-  have hgη : mpullback J I g η = 0 :=
-    funext fun p ↦ mpullback_apply_eq_zero (by rw [hηx, hg]; exact hθf p p.property)
-  -- A relative primitive `β` of `η` on a tube `T` in `U`.
-  obtain ⟨T, -, hgT, hprim⟩ := g.exists_isSmoothForm_relative_primitive (F := F) isOpen_univ
-    (subset_univ _)
-  obtain ⟨β, hβ, hdβ, hβ0, hβ1⟩ := hprim (r := ⊤) le_top hη hdη hgη
-  have hfT (q : Q) (hq : f q ∈ U) : (⟨f q, hq⟩ : V) ∈ T := by
-    have h := hgT (mem_range_self (⟨q, hq⟩ : P))
-    rwa [show g ⟨q, hq⟩ = ⟨f q, hq⟩ from Subtype.ext (hg _)] at h
-  -- `φ` is the transport of `β` from `T` to its image `W` in `M`.
-  let W := Opens.imageVal T
-  let e := Opens.diffeomorphImageVal (I := I) (n := ∞) T
+  have hgη : SmoothForm.mpullback g g.contMDiff η = 0 := by
+    refine Subtype.ext ?_
+    rw [SmoothForm.coe_mpullback, ZeroMemClass.coe_zero]
+    exact funext fun p ↦ mpullback_apply_eq_zero (by rw [hηx, hg]; exact hθf p p.property)
+  -- A relative primitive `φ` of `η` on a neighbourhood `W ⊆ U` of the image of `g`.
+  obtain ⟨W, hWV, hgW, hW⟩ := g.exists_forall_smoothForm_relative_primitive (F := F)
+  obtain ⟨φ, hdφ, hφ0, hφ1⟩ := hW η hdη hgη
   have hfW : range f ∩ U ⊆ W := by
     rintro _ ⟨⟨q, rfl⟩, hq⟩
-    exact Opens.mem_imageVal.2 ⟨hq, hfT q hq⟩
-  have he (q : Q) (hq : f q ∈ U) :
-      e.symm ⟨f q, hfW ⟨mem_range_self q, hq⟩⟩ = ⟨g ⟨q, hq⟩, hgT (mem_range_self _)⟩ :=
-    Subtype.ext (Subtype.ext (by
-      rw [Opens.coe_diffeomorphImageVal_symm_apply]; exact (hg ⟨q, hq⟩).symm))
-  let β' : SmoothForm I T F k := ⟨β, hβ.mem_smoothBundleForms⟩
-  refine ⟨W, Opens.imageVal_le T, hfW, SmoothForm.mpullback e.symm e.symm.contMDiff β', ?_,
-    fun q hq ↦ ?_, fun q hq ↦ ?_⟩
-  · rw [SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq (η := SmoothForm.mpullback
-        (Subtype.val : V → M) contMDiff_subtypeVal θ)
-        (by rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]; exact hdβ),
-      SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
-  · rw [SmoothForm.coe_mpullback]
-    exact mpullback_apply_eq_zero (by rw [he]; exact hβ0 ⟨q, hq⟩)
-  · rw [SmoothForm.coe_mpullback]
-    refine hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero
-      (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (by rw [he]; exact hβ0 ⟨q, hq⟩) ?_
-    rw [he]
-    exact (hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq)).hasFDerivWithinAt
-
-open TopologicalSpace in
-/-- **A neighbourhood of the image on which closed forms with zero pullback are exact.** Let
-`U ⊆ M` be open and `j : Q → U` a smooth embedding. Then there is an open set `V ⊆ U` of `M`
-containing every point `j q` such that every closed smooth real `(k + 1)`-form on `U` whose
-pullback along `j` vanishes is exact on `V`. The set `V` does not depend on the form or on
-`k`. -/
-theorem exists_forall_mem_exactForms {U : Opens M} (j : SmoothEmbedding J I ∞ Q U) :
-    ∃ (V : Opens M) (hVU : V ≤ U), (∀ q, (j q : M) ∈ V) ∧
-      ∀ {k : ℕ} (α : SmoothForm I U ℝ (k + 1)), mextDeriv α.val = 0 →
-        SmoothForm.mpullback j j.contMDiff α = 0 →
-        SmoothForm.mpullback (Opens.inclusion hVU) (contMDiff_inclusion hVU) α ∈
-          exactForms I V (k + 1) := by
-  obtain ⟨W, -, hjW, hW⟩ := j.exists_isSmoothForm_relative_primitive (F := ℝ) isOpen_univ
-    (subset_univ _)
-  refine ⟨Opens.imageVal W, Opens.imageVal_le W,
-    fun q ↦ Opens.mem_imageVal.2 ⟨(j q).property, hjW ⟨q, rfl⟩⟩, fun {k} α hdα hjα ↦ ?_⟩
-  obtain ⟨β, hβ, hdβ, -⟩ := hW (k := k) (r := ⊤) le_top α.isSmoothForm hdα
-    (by rw [← SmoothForm.coe_mpullback _ j.contMDiff, hjα, ZeroMemClass.coe_zero])
-  refine (exactForms_succ (I := I) (M := Opens.imageVal W) k).symm ▸
-    ⟨SmoothForm.mpullback _ (Opens.diffeomorphImageVal (I := I) (n := ∞) W).symm.contMDiff
-      ⟨β, hβ.mem_smoothBundleForms⟩, Subtype.ext ?_⟩
-  rw [mextDerivₗ_apply]
-  exact SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
-    (by rw [SmoothForm.coe_mpullback]; exact hdβ)
+    have h := hgW ⟨q, hq⟩
+    rwa [hg] at h
+  have hpt (q : Q) (hq : f q ∈ U) :
+      (⟨f q, hfW ⟨mem_range_self q, hq⟩⟩ : W) = ⟨g ⟨q, hq⟩, hgW ⟨q, hq⟩⟩ :=
+    Subtype.ext (hg ⟨q, hq⟩).symm
+  refine ⟨W, hWV, hfW, φ, ?_, fun q hq ↦ ?_, fun q hq ↦ ?_⟩
+  · rw [hdφ, SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
+  · rw [hpt q hq]
+    exact hφ0 ⟨q, hq⟩
+  · rw [hpt q hq]
+    exact hφ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq)
 
 open TopologicalSpace Filter Topology in
 /-- **A relative primitive vanishing near a set where the forms agree.** Let `f : Q → M` be a
