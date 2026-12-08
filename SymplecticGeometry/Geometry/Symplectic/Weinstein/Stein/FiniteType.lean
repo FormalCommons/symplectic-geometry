@@ -99,7 +99,7 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_eq_empty
 
 /-- **Gluing a step to the homotopy of the remaining steps.** Let `S` be a stage, `p` a point
 with `S.c'' < f₀ p`, `s` a step across `p` out of `S`, and `c'`, `c` levels. Suppose that the
-end `(s.σt 1, s.Xt 1, s.ft 1)` of the step has a homotopy, a factor `κ` and a level `c₁` with the
+end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step has a homotopy, a factor `κ` and a level `c₁` with the
 properties of `SteinStage.exists_isWeinsteinHomotopy_isSteinStructureOn_of_injOn`, with
 `s.c''` in place of `S.c''` and with the level `S.a`. Then `S` has them too, with the same `c₁`:
 the step followed by that homotopy, with factor the concatenation of `t ↦ exp (s.μ * t)` with
@@ -110,10 +110,10 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_steinSublevelStep
     (h : ∃ (σt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
       (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
       (κ : unitInterval → ℝ) (c₁ : ℝ),
-      IsWeinsteinHomotopy σt Xt ft ∧ σt 0 = s.σt 1 ∧ Xt 0 = s.Xt 1 ∧ ft 0 = s.ft 1 ∧
+      IsWeinsteinHomotopy σt Xt ft ∧ σt 0 = s.ωt 1 ∧ Xt 0 = s.Xt 1 ∧ ft 0 = s.ft 1 ∧
       max c' s.c'' ≤ c₁ ∧ c₁ < c ∧
       ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-      (∀ t x, c₁ ≤ f₀ x → (σt t).val x = κ t • (s.σt 1).val x ∧ Xt t x = s.Xt 1 x ∧
+      (∀ t x, c₁ ≤ f₀ x → (σt t).val x = κ t • (s.ωt 1).val x ∧ Xt t x = s.Xt 1 x ∧
         ft t x = s.ft 1 x) ∧
       (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) (s.ft 1)) ∧
       (∀ v, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) v → v ∉ Ioc S.a c₁ →
@@ -146,9 +146,9 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_steinSublevelStep
     bddAbove_Ioc hbar fun v hv hvS ↦ hregH v (hbar v hv hvS 1) hvS
   have hexp : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ Real.exp (s.μ * t) :=
     Real.contDiff_exp.comp_contMDiff (contMDiff_const.mul contMDiff_subtypeVal_Icc)
-  refine ⟨collaredConcat s.σt σt, collaredConcat s.Xt Xt, collaredConcat s.ft ft,
+  refine ⟨collaredConcat s.ωt σt, collaredConcat s.Xt Xt, collaredConcat s.ft ft,
     collaredConcat (fun t ↦ Real.exp (s.μ * t)) fun t ↦ Real.exp s.μ * κ t, c₁, hG,
-    by rw [collaredConcat_zero, s.σt_zero], by rw [collaredConcat_zero, s.Xt_zero],
+    by rw [collaredConcat_zero, s.ωt_zero], by rw [collaredConcat_zero, s.Xt_zero],
     by rw [collaredConcat_zero, s.ft_zero],
     max_le (le_max_left _ _ |>.trans hc'c₁) ((hpc.trans hpc'').le.trans hc''c₁), hc₁c,
     hexp.collaredConcat (contMDiff_const.mul hκ) (by simp [hκ0]) (by simp),
@@ -165,10 +165,10 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_steinSublevelStep
     exact hc''c₁.trans hx
   simp only [collaredConcat_def]
   split_ifs
-  · exact ⟨s.σt_apply_of_le _ hx'', s.Xt_apply_of_le _ hx'', s.ft_apply_of_le _ hx''⟩
+  · exact ⟨s.ωt_apply_of_le _ hx'', s.Xt_apply_of_le _ hx'', s.ft_apply_of_le _ hx''⟩
   · obtain ⟨h₁, h₂, h₃⟩ := habove _ x hx
     refine ⟨?_, h₂.trans (s.Xt_apply_of_le 1 hx''), h₃.trans (s.ft_apply_of_le 1 hx'')⟩
-    rw [h₁, s.σt_apply_of_le 1 hx'', smul_smul, Set.Icc.coe_one, mul_one, mul_comm]
+    rw [h₁, s.ωt_apply_of_le 1 hx'', smul_smul, Set.Icc.coe_one, mul_one, mul_comm]
 
 /-- **A Stein structure after finitely many critical levels.** Let `S` be a stage, on a Hausdorff
 manifold, of the induction over sublevels from the data `(ω₀, X₀, f₀)`, which need not be a
