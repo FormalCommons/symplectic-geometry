@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import TauCeti.Geometry.Symplectic.Manifold.Family
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -194,11 +195,7 @@ theorem fiberComponent_def (x : EB) :
 @[simp]
 theorem fiberComponent_apply (x : EB) (y : F) (w₁ w₂ : TangentSpace IF y) :
     τ.fiberComponent x y ![w₁, w₂] = τ (x, y) ![((0 : EB), w₁), ((0 : EB), w₂)] := by
-  rw [fiberComponent_def, mpullback_apply_pair, mfderiv_prodMk_right_apply,
-    mfderiv_prodMk_right_apply]
-  -- The two sides differ only in the type of the vectors, `TangentSpace` of the product or
-  -- the product of the tangent spaces, which agree by definition.
-  rfl
+  rw [fiberComponent_def, mpullback_prodMk_apply_two]
 
 /-- The fibre component of a sum of two-forms is the sum of their fibre components. -/
 @[simp]
@@ -257,11 +254,8 @@ theorem mextDeriv_fiberComponent_apply [IsManifold IF 2 F] {x : EB} {y : F}
       mextDeriv τ (x, y) ![((0 : EB), w₁), ((0 : EB), w₂), ((0 : EB), u)] := by
   rw [fiberComponent_def,
     ← mpullback_mextDeriv_at (f := Prod.mk x) (contMDiffAt_const.prodMk contMDiffAt_id) hτ,
-    mpullback_apply_triple, mfderiv_prodMk_right_apply, mfderiv_prodMk_right_apply,
-    mfderiv_prodMk_right_apply]
-  -- The two vector literals differ only in their element type: the tangent space at `(x, y)` on
-  -- the left, `EB × EF` on the right.
-  rfl
+    mpullback_prodMk_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
 
 /-- The **mixed component** `αᵢ(x)` of a two-form `τ` on `EB × F`, for the basis `bs` of `EB`:
 the one-form on `F` that is minus the slice over `x` of the contraction of `τ` with the constant
@@ -281,8 +275,8 @@ field `(bs i, 0)`. -/
 @[simp]
 theorem mixedComponent_apply (i : ι) (x : EB) (y : F) (w : TangentSpace IF y) :
     τ.mixedComponent bs i x y ![w] = τ (x, y) ![((0 : EB), w), (bs i, 0)] := by
-  rw [mixedComponent_def, Pi.neg_apply, ContinuousAlternatingMap.neg_apply, mpullback_apply_one,
-    interior_apply, mfderiv_prodMk_right_apply, neg_eq_iff_eq_neg]
+  rw [mixedComponent_def, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
+    mpullback_prodMk_apply_one, interior_apply, neg_eq_iff_eq_neg]
   refine (congrArg (fun v : EB × EF ↦ τ (x, y) ![v, ((0 : EB), w)])
     (Manifold.prodVectorField_apply _ _ (x, y))).trans ?_
   exact (τ (x, y)).apply_vecCons_swap _ _

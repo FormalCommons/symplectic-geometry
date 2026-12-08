@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 
@@ -65,15 +65,15 @@ Pulling a smooth form of positive degree back along a constant map gives the zer
 (`TauCeti.SmoothForm.mpullback_prodMk_add_mpullback_fst`). On vectors `v i` at `y`, the slice
 `y ↦ (b, y)` of a smooth form `φ` on `M × M'` is `φ` at `(b, y)` on the vectors `(0, v i)`
 (`TauCeti.SmoothForm.mpullback_prodMk_apply`, and `TauCeti.SmoothForm.mpullback_prodMk_apply_one`
-for a one-form).
+for a one-form), the smooth case of the rough-form `TauCeti.RoughForm.mpullback_prodMk_apply` of
+`Pullback/Prod.lean`.
 
 For a map `f : M × M₂ → M'`, the slice `z ↦ f (s, z)` is `f` composed with the inclusion
-`z ↦ (s, z)`, whose differential is `w ↦ (0, w)`
-(`TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right`). By the chain
-rule `TauCeti.mpullback_comp_at`, the pullback along the slice at `z` is the pullback along `f` at
-`(s, z)` on the vectors `(0, m i)` (`TauCeti.mpullback_comp_prodMk_apply`). When both factors are
-normed spaces with their own models, `𝓘(ℝ, E₁ × E₂)` is not syntactically the product model, so
-`TauCeti.mpullback_comp_prodMk_apply_modelSpace` states the same identity for that model.
+`z ↦ (s, z)`. By the chain rule `TauCeti.mpullback_comp_at` and
+`TauCeti.RoughForm.mpullback_prodMk_apply`, the pullback along the slice at `z` is the pullback
+along `f` at `(s, z)` on the vectors `(0, m i)` (`TauCeti.mpullback_comp_prodMk_apply`). When both
+factors are normed spaces with their own models, `𝓘(ℝ, E₁ × E₂)` is not syntactically the product
+model, so `TauCeti.mpullback_comp_prodMk_apply_modelSpace` states the same identity for that model.
 
 By Tau Ceti's `TauCeti.mpullback_comp_add_right`, if a map `u` of a normed space is invariant
 under translation by `c`, so is the pullback along `u` of every form
@@ -222,10 +222,9 @@ theorem mpullback_comp_prodMk_apply {E₂ H₂ M₂ : Type*} [NormedAddCommGroup
     mpullback I₂ I' (fun z ↦ f (s, z)) φ z m =
       mpullback (I.prod I₂) I' f φ (s, z) fun i ↦ ((0 : E), m i) := by
   -- The slice is `f ∘ Prod.mk s` by definition.
-  refine (DFunLike.congr_fun (mpullback_comp_at (f := Prod.mk s) (g := f)
-    (mdifferentiableAt_const.prodMk mdifferentiableAt_id) hf φ) m).trans ?_
-  rw [mpullback_apply]
-  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_right_apply (m i))
+  exact (DFunLike.congr_fun (mpullback_comp_at (f := Prod.mk s) (g := f)
+    (mdifferentiableAt_const.prodMk mdifferentiableAt_id) hf φ) m).trans
+    (RoughForm.mpullback_prodMk_apply s _ z m)
 
 /-- Let `f : E₁ × E₂ → M'`, on a product of normed spaces, be differentiable at `(s, z)` for the
 model `𝓘(ℝ, E₁ × E₂)`. The pullback of `φ` along the slice `z ↦ f (s, z)`, at `z` on vectors
@@ -345,8 +344,7 @@ theorem mpullback_prodMk_apply (b : M) (φ : SmoothForm (I.prod I') (M × M') F 
     (v : Fin k → TangentSpace I' y) :
     (mpullback (Prod.mk b : M' → M × M') (contMDiff_const.prodMk contMDiff_id) φ).val y v =
       φ.val (b, y) fun i ↦ (((0 : E), v i) : TangentSpace (I.prod I') (b, y)) := by
-  rw [mpullback_apply]
-  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_right_apply (v i))
+  rw [coe_mpullback, RoughForm.mpullback_prodMk_apply]
 
 /-- The slice `y ↦ (b, y)` of a smooth one-form `φ` on `M × M'` takes at `y`, on a vector `v`,
 the value of `φ` at `(b, y)` on the vector `(0, v)`. -/
@@ -354,8 +352,7 @@ theorem mpullback_prodMk_apply_one (b : M) (φ : SmoothForm (I.prod I') (M × M'
     (v : TangentSpace I' y) :
     (mpullback (Prod.mk b : M' → M × M') (contMDiff_const.prodMk contMDiff_id) φ).val y ![v] =
       φ.val (b, y) ![(((0 : E), v) : TangentSpace (I.prod I') (b, y))] := by
-  rw [mpullback_prodMk_apply]
-  exact congrArg _ (funext fun i ↦ by fin_cases i; simp)
+  rw [coe_mpullback, RoughForm.mpullback_prodMk_apply_one]
 
 /-- Let `γ : E → M'` be a smooth map from a normed space. Evaluating a smooth `k`-form `η` at
 `γ y` on the images under `dγ_y` of fixed vectors `v i` gives a smooth function of `y`. -/

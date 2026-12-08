@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Descent
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorField
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -356,17 +357,13 @@ private theorem mextDeriv_apply_rightFundamentalVectorField_prod_inl (ξ : Group
       fun y : ManifoldTotalSpace G P ↦ (y, n))
     (fun y ↦ ?_) ((SmoothForm.mpullback _ hι A).mdifferentiableAt x) hX u
   · rw [hL, SmoothForm.coe_mpullback, ← mpullback_mextDeriv_at (hι.contMDiffAt.of_le (by simp))
-      ((A.contMDiff _).of_le (by simp)), mpullback_apply_pair,
+      ((A.contMDiff _).of_le (by simp)), RoughForm.mpullback_prodMk_left_apply_two,
       mvfderiv_comp_apply x (mdifferentiable_apply_rightFundamentalVectorField_prod ξ _)
-        (hι.mdifferentiableAt (by simp)), mfderiv_prodMk_left_apply,
-        mfderiv_prodMk_left_apply] at hC
+        (hι.mdifferentiableAt (by simp)), mfderiv_prodMk_left_apply] at hC
     simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero] at hC
     rw [eq_neg_iff_add_eq_zero]
     exact hC.symm
-  · rw [Function.comp_apply, SmoothForm.mpullback_apply_one, mfderiv_prodMk_left_apply]
-    dsimp only
-    -- The two sides differ only in implicit types and instances, which agree by definition.
-    rfl
+  · rw [Function.comp_apply, SmoothForm.coe_mpullback, RoughForm.mpullback_prodMk_left_apply_one]
 
 omit [IB.Boundaryless] in
 /-- The identity of `mextDeriv_apply_rightFundamentalVectorField_prod` on vectors tangent to `N`:
