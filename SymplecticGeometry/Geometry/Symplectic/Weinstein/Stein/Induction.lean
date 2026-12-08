@@ -42,16 +42,21 @@ larger open set, the later ones fixing what the earlier ones built.
 * `SymplecticGeometry.SteinInductionState ω₀ X₀ f₀ b β`: the state between two rounds of the
   recursion, a stage with positions of the barrier, each a regular value of its function, below
   its level `a` or equal to a level `b j ≥ β`.
+* `SymplecticGeometry.SteinInductionState.CanStep` and
+  `SymplecticGeometry.SteinInductionState.IsRound`: the hypotheses and the conclusion of one
+  round of the recursion. The conclusion relates a state, a step across the next critical point
+  with the constant barrier of the positions, the state after it, and a bound: the slide of the
+  positions down into the margin above the step is a barrier of the constant family at the end
+  of the step.
 * `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep`: one round of the recursion.
-  From a state it gives a step across the next critical point with the constant barrier of the
-  positions, then a slide of the positions down into the margin above the step, as a barrier of
-  the constant family at the end of the step, and the state after both.
+  From a state and the hypotheses of a round it gives a step and a next state that meet the
+  conclusion of the round.
 * `SymplecticGeometry.SteinInductionState.exists_init`: the first state, whose stage is
   `SymplecticGeometry.SteinStage.init` and whose positions are the barrier levels `b j`.
-* `SymplecticGeometry.SteinInductionState.CanStep`, `SymplecticGeometry.SteinInductionState.step`
-  and `SymplecticGeometry.SteinInductionState.next`: the hypotheses of one round, and the step
-  and the next state that the round chooses, with lemmas for each conclusion of
-  `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep`.
+* `SymplecticGeometry.SteinInductionState.step` and `SymplecticGeometry.SteinInductionState.next`:
+  the step and the next state that a round chooses, with
+  `SymplecticGeometry.SteinInductionState.isRound_step_next` and a lemma for each field of its
+  conclusion.
 * `SymplecticGeometry.SteinInductionState.iterate`: the recursion, the sequence of states, each
   bundled with its level, obtained by taking the rounds one after the other.
   `SymplecticGeometry.SteinInductionState.iterate_spec` shows that, for critical points `p k`
@@ -74,8 +79,8 @@ larger open set, the later ones fixing what the earlier ones built.
   fixed in advance. For a proper Morse function bounded below and injective on its critical
   points, and levels `b`, it lists the critical points `p k`, `k < N`, by increasing value, and
   gives for each a regular level `β k` above `f (p k)` and below the next critical value, with
-  no `b j` in between, such that the hypotheses of
-  `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep` hold at `p k` and `β k`.
+  no `b j` in between, such that the hypotheses
+  `SymplecticGeometry.SteinInductionState.CanStep` of a round hold at `p k` and `β k`.
   The list of critical points is `TauCeti.IsMorse.exists_strictMono_criticalPoints`; only the
   levels `β k` are built here.
 
@@ -317,36 +322,81 @@ theorem isRegularValue_ft {p : M} (s : SteinSublevelStep st.S.J st.S.σ st.S.X s
   · exact hj.not_gt h.1
   · exact (h.2.trans_lt s.c''_lt).not_ge (hj ▸ hβ)
 
-/-- **One round of the recursion over the critical points.** Let `st` be a state at level `β`
-on a Hausdorff manifold, `p` a nondegenerate critical point of `f₀` above the level `c''` of
-its stage, with `p` the only critical point of `f₀` with value in `(c'', β]`, and `β` a regular
-value of `f₀`. Let `u > β` be at most every critical value of `f₀` above `β`, and `β'` a level at
-most every `b j ≥ u`. Then there are
-* a step `s` across `p` out of the stage of `st`, with the constant regular barrier `v`;
-* a state `st'` at level `β'`, whose stage is the end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step,
-  with almost complex structure `s.J'`, open set `s.O'` and level `c''` those of the step, and
-  whose level `a` lies above `s.ρ 1`, itself above the level `a` of `st`, and whose level `l`
-  lies below `u`;
-* the slide of the positions `v` of `st` to the positions `v'` of `st'`, moving linearly at
-  the end of the step, as a regular barrier of the constant family: `v' j = v j` when
-  `v j ∉ (s.ρ 1, u)`, and otherwise `v' j` lies in `(s.ρ 1, a')`, at most `v j`, for the
-  level `a'` of `st'`.
+/-- **The hypotheses of a round** of the recursion at a state `st` at level `β`, across a point
+`q`, with a bound `u` and a next level `β'`. The point `q` is a nondegenerate critical point of
+`f₀` above the level `c''` of the stage of `st`, the only one with value in `(c'', β]`; `β` is a
+regular value of `f₀`; `u > β` is at most every critical value of `f₀` above `β`; and `β'` is at
+most every `b j ≥ u`. When `f₀` has no critical point above `β`, every `u > β` qualifies. -/
+structure CanStep (st : SteinInductionState ω₀ X₀ f₀ b β) (q : M) (u β' : ℝ) : Prop where
+  /-- The point `q` is a nondegenerate critical point of `f₀`. -/
+  isManifoldNondegenerateCriticalPoint : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ q
+  /-- The point `q` lies above the level `c''` of the stage. -/
+  c''_lt : st.S.c'' < f₀ q
+  /-- The level `β` is a regular value of `f₀`. -/
+  isRegularValue : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ β
+  /-- The point `q` is the only critical point of `f₀` with value in `(c'', β]`. -/
+  criticalPoints_inter_preimage_Ioc : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β = {q}
+  /-- The bound `u` lies above `β`. -/
+  lt_u : β < u
+  /-- The bound `u` is at most every critical value of `f₀` above `β`. -/
+  u_le_apply : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, β < f₀ x → u ≤ f₀ x
+  /-- The next level `β'` is at most every `b j ≥ u`. -/
+  le_b : ∀ j, u ≤ b j → β' ≤ b j
 
-When `f₀` has no critical point above `β`, every `u > β` qualifies. -/
-theorem exists_steinSublevelStep [T2Space M] {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ p) (hpc : st.S.c'' < f₀ p)
-    (hβ : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ β)
-    (hcrit : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β = {p}) {u β' : ℝ}
-    (hβu : β < u) (hu : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, β < f₀ x → u ≤ f₀ x)
-    (hβ' : ∀ j, u ≤ b j → β' ≤ b j) :
+/-- **The conclusion of a round** of the recursion out of a state `st` at level `β`, with a step
+`s` across a point `q` out of the stage of `st`, a state `st'` at level `β'` and a bound `u`:
+* the positions `v` of `st` are a constant regular barrier of the step;
+* the slide of the positions `v` of `st` to the positions `v'` of `st'`, moving linearly at the
+  end of the step, is a regular barrier of the constant family;
+* the stage of `st'` is the end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step, with almost complex
+  structure `s.J'`, open set `s.O'` and level `c''` those of the step;
+* the level `a` of `st'` lies above `s.ρ 1`, itself above the level `a` of `st`, and the level
+  `l` of `st'` lies below `u`;
+* `v' j = v j` when `v j ∉ (s.ρ 1, u)`, and otherwise `v' j` lies in `(s.ρ 1, a')`, at most
+  `v j`, for the level `a'` of `st'`. -/
+structure IsRound (st : SteinInductionState ω₀ X₀ f₀ b β) {q : M}
+    (s : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β q) {β' : ℝ}
+    (st' : SteinInductionState ω₀ X₀ f₀ b β') (u : ℝ) : Prop where
+  /-- The positions of `st` are a constant regular barrier of the step. -/
+  isRegularBarrier_step : IsRegularBarrier E s.ft (fun j _ ↦ st.v j)
+  /-- The slide, linear in time, of the positions of `st` to those of `st'` is a regular barrier
+  of the constant family at the end of the step. -/
+  isRegularBarrier_slide :
+    IsRegularBarrier E (fun _ ↦ s.ft 1) (fun j t ↦ (1 - t) * st.v j + t * st'.v j)
+  /-- The form of `st'` is the end of the step. -/
+  S_σ : st'.S.σ = s.ωt 1
+  /-- The field of `st'` is the end of the step. -/
+  S_X : st'.S.X = s.Xt 1
+  /-- The function of `st'` is the end of the step. -/
+  S_f : st'.S.f = s.ft 1
+  /-- The almost complex structure of `st'` is that of the step. -/
+  S_J : st'.S.J = s.J'
+  /-- The open set of `st'` is that of the step. -/
+  S_O : st'.S.O = s.O'
+  /-- The level `c''` of `st'` is that of the step. -/
+  S_c'' : st'.S.c'' = s.c''
+  /-- The marked level at the end of the step lies above the level `a` of `st`. -/
+  a_lt_ρ : st.S.a < s.ρ 1
+  /-- The level `a` of `st'` lies above the marked level at the end of the step. -/
+  ρ_lt_a : s.ρ 1 < st'.S.a
+  /-- The level `l` of `st'` lies below the bound `u`. -/
+  l_lt : st'.S.l < u
+  /-- A position of `st` outside `(ρ 1, u)` is a position of `st'`. -/
+  v_of_notMem (j : ℕ) : st.v j ∉ Ioo (s.ρ 1) u → st'.v j = st.v j
+  /-- A position of `st` in `(ρ 1, u)` moves into `(ρ 1, a')`, for the level `a'` of `st'`. -/
+  v_mem_Ioo (j : ℕ) : st.v j ∈ Ioo (s.ρ 1) u → st'.v j ∈ Ioo (s.ρ 1) st'.S.a
+  /-- A position of `st` in `(ρ 1, u)` does not rise. -/
+  v_le_of_mem_Ioo (j : ℕ) : st.v j ∈ Ioo (s.ρ 1) u → st'.v j ≤ st.v j
+
+/-- **One round of the recursion over the critical points.** Let `st` be a state at level `β`
+on a Hausdorff manifold, and `p`, `u` and `β'` a point, a bound and a next level that meet the
+hypotheses `SymplecticGeometry.SteinInductionState.CanStep` of a round. Then there are a step `s`
+across `p` out of the stage of `st` and a state `st'` at level `β'` that meet its conclusion
+`SymplecticGeometry.SteinInductionState.IsRound`. -/
+theorem exists_steinSublevelStep [T2Space M] {p : M} {u β' : ℝ} (h : st.CanStep p u β') :
     ∃ s : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β p,
-      ∃ st' : SteinInductionState ω₀ X₀ f₀ b β',
-        IsRegularBarrier E s.ft (fun j _ ↦ st.v j) ∧
-        IsRegularBarrier E (fun _ ↦ s.ft 1) (fun j t ↦ (1 - t) * st.v j + t * st'.v j) ∧
-        st'.S.σ = s.ωt 1 ∧ st'.S.X = s.Xt 1 ∧ st'.S.f = s.ft 1 ∧ st'.S.J = s.J' ∧
-        st'.S.O = s.O' ∧ st'.S.c'' = s.c'' ∧ st.S.a < s.ρ 1 ∧ s.ρ 1 < st'.S.a ∧ st'.S.l < u ∧
-        (∀ j, st.v j ∉ Ioo (s.ρ 1) u → st'.v j = st.v j) ∧
-        ∀ j, st.v j ∈ Ioo (s.ρ 1) u → st'.v j ∈ Ioo (s.ρ 1) st'.S.a ∧ st'.v j ≤ st.v j := by
+      ∃ st' : SteinInductionState ω₀ X₀ f₀ b β', st.IsRound s st' u := by
+  obtain ⟨hp, hpc, hβ, hcrit, hβu, hu, hβ'⟩ := h
   obtain ⟨s, δ, hδ, hδc, hδl⟩ := st.S.exists_steinSublevelStep hp hpc hβ hcrit
   have hfp : st.S.f p = f₀ p := st.S.f_apply_of_le hpc.le
   have hpβ : f₀ p ≤ β := (show p ∈ criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β from
@@ -385,7 +435,7 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
     by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'],
     haρ,
     by simp only [S', SteinStage.next_a]; linarith, by simp only [S', SteinStage.next_l]; linarith,
-    hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
+    hfix, fun j hj ↦ by simpa [S'] using (hmove j hj).1, fun j hj ↦ (hmove j hj).2⟩
   · -- Regularity of the new positions.
     simp only [S', SteinStage.next_f]
     by_cases hj : st.v j ∈ Ioo (s.ρ 1) u
@@ -485,134 +535,90 @@ theorem exists_init (hW₀ : IsWeinsteinStructure ω₀ X₀ f₀)
   · exact Or.inl (by simpa using hba j h)
   · exact Or.inr ⟨rfl, hmb j h⟩
 
-/-- **The hypotheses of a round** of the recursion at a state `st` at level `β`, across a point
-`q`, with a bound `u` and a next level `β'`: those of
-`SymplecticGeometry.SteinInductionState.exists_steinSublevelStep`. The point `q` is a
-nondegenerate critical point of `f₀` above the level `c''` of the stage of `st`, the only one
-with value in `(c'', β]`; `β` is a regular value of `f₀`; `u > β` is at most every critical
-value of `f₀` above `β`; and `β'` is at most every `b j ≥ u`. -/
-structure CanStep (st : SteinInductionState ω₀ X₀ f₀ b β) (q : M) (u β' : ℝ) : Prop where
-  /-- The point `q` is a nondegenerate critical point of `f₀`. -/
-  isManifoldNondegenerateCriticalPoint : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ q
-  /-- The point `q` lies above the level `c''` of the stage. -/
-  c''_lt : st.S.c'' < f₀ q
-  /-- The level `β` is a regular value of `f₀`. -/
-  isRegularValue : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ β
-  /-- The point `q` is the only critical point of `f₀` with value in `(c'', β]`. -/
-  criticalPoints_inter_preimage_Ioc : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc st.S.c'' β = {q}
-  /-- The bound `u` lies above `β`. -/
-  lt_u : β < u
-  /-- The bound `u` is at most every critical value of `f₀` above `β`. -/
-  u_le_apply : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, β < f₀ x → u ≤ f₀ x
-  /-- The next level `β'` is at most every `b j ≥ u`. -/
-  le_b : ∀ j, u ≤ b j → β' ≤ b j
-
 section Round
 
 variable [T2Space M] {q : M} {u β' : ℝ} (h : st.CanStep q u β')
 include h
 
-private theorem exists_of_canStep :
-    ∃ s : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β q,
-      ∃ st' : SteinInductionState ω₀ X₀ f₀ b β',
-        IsRegularBarrier E s.ft (fun j _ ↦ st.v j) ∧
-        IsRegularBarrier E (fun _ ↦ s.ft 1) (fun j t ↦ (1 - t) * st.v j + t * st'.v j) ∧
-        st'.S.σ = s.ωt 1 ∧ st'.S.X = s.Xt 1 ∧ st'.S.f = s.ft 1 ∧ st'.S.J = s.J' ∧
-        st'.S.O = s.O' ∧ st'.S.c'' = s.c'' ∧ st.S.a < s.ρ 1 ∧ s.ρ 1 < st'.S.a ∧ st'.S.l < u ∧
-        (∀ j, st.v j ∉ Ioo (s.ρ 1) u → st'.v j = st.v j) ∧
-        ∀ j, st.v j ∈ Ioo (s.ρ 1) u → st'.v j ∈ Ioo (s.ρ 1) st'.S.a ∧ st'.v j ≤ st.v j :=
-  st.exists_steinSublevelStep h.isManifoldNondegenerateCriticalPoint h.c''_lt h.isRegularValue
-    h.criticalPoints_inter_preimage_Ioc h.lt_u h.u_le_apply h.le_b
-
 /-- **The step of a round**: a step across `q` out of the stage of `st`, as
 `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep` gives it. -/
 noncomputable def step : SteinSublevelStep st.S.J st.S.σ st.S.X st.S.f st.S.a β q :=
-  (st.exists_of_canStep h).choose
+  (st.exists_steinSublevelStep h).choose
 
 /-- **The state after a round**, at level `β'`: its stage is the end of
 `SymplecticGeometry.SteinInductionState.step`, and its positions are those of `st` slid down
 into the margin above the step. -/
 noncomputable def next : SteinInductionState ω₀ X₀ f₀ b β' :=
-  (st.exists_of_canStep h).choose_spec.choose
+  (st.exists_steinSublevelStep h).choose_spec.choose
 
-/-- What `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep` states of the step and
-the next state that a round chooses. -/
-private theorem step_next_spec :
-    IsRegularBarrier E (st.step h).ft (fun j _ ↦ st.v j) ∧
-    IsRegularBarrier E (fun _ ↦ (st.step h).ft 1)
-      (fun j t ↦ (1 - t) * st.v j + t * (st.next h).v j) ∧
-    (st.next h).S.σ = (st.step h).ωt 1 ∧ (st.next h).S.X = (st.step h).Xt 1 ∧
-    (st.next h).S.f = (st.step h).ft 1 ∧ (st.next h).S.J = (st.step h).J' ∧
-    (st.next h).S.O = (st.step h).O' ∧ (st.next h).S.c'' = (st.step h).c'' ∧
-    st.S.a < (st.step h).ρ 1 ∧ (st.step h).ρ 1 < (st.next h).S.a ∧ (st.next h).S.l < u ∧
-    (∀ j, st.v j ∉ Ioo ((st.step h).ρ 1) u → (st.next h).v j = st.v j) ∧
-    ∀ j, st.v j ∈ Ioo ((st.step h).ρ 1) u →
-      (st.next h).v j ∈ Ioo ((st.step h).ρ 1) (st.next h).S.a ∧ (st.next h).v j ≤ st.v j :=
-  (st.exists_of_canStep h).choose_spec.choose_spec
+/-- The step and the next state that a round chooses meet the conclusion
+`SymplecticGeometry.SteinInductionState.IsRound` of the round. -/
+theorem isRound_step_next : st.IsRound (st.step h) (st.next h) u :=
+  (st.exists_steinSublevelStep h).choose_spec.choose_spec
 
 /-- The positions of `st` are a constant regular barrier of the step of a round. -/
 theorem isRegularBarrier_step : IsRegularBarrier E (st.step h).ft (fun j _ ↦ st.v j) :=
-  (st.step_next_spec h).1
+  (st.isRound_step_next h).isRegularBarrier_step
 
 /-- The slide, linear in time, of the positions of `st` to those of the next state is a regular
 barrier of the constant family at the end of the step of a round. -/
 theorem isRegularBarrier_slide :
     IsRegularBarrier E (fun _ ↦ (st.step h).ft 1)
       (fun j t ↦ (1 - t) * st.v j + t * (st.next h).v j) :=
-  (st.step_next_spec h).2.1
+  (st.isRound_step_next h).isRegularBarrier_slide
 
 /-- The form of the next state is the end of the step. -/
 @[simp] theorem next_S_σ : (st.next h).S.σ = (st.step h).ωt 1 :=
-  (st.step_next_spec h).2.2.1
+  (st.isRound_step_next h).S_σ
 
 /-- The field of the next state is the end of the step. -/
 @[simp] theorem next_S_X : (st.next h).S.X = (st.step h).Xt 1 :=
-  (st.step_next_spec h).2.2.2.1
+  (st.isRound_step_next h).S_X
 
 /-- The function of the next state is the end of the step. -/
 @[simp] theorem next_S_f : (st.next h).S.f = (st.step h).ft 1 :=
-  (st.step_next_spec h).2.2.2.2.1
+  (st.isRound_step_next h).S_f
 
 /-- The almost complex structure of the next state is that of the step. -/
 @[simp] theorem next_S_J : (st.next h).S.J = (st.step h).J' :=
-  (st.step_next_spec h).2.2.2.2.2.1
+  (st.isRound_step_next h).S_J
 
 /-- The open set of the next state is that of the step. -/
 @[simp] theorem next_S_O : (st.next h).S.O = (st.step h).O' :=
-  (st.step_next_spec h).2.2.2.2.2.2.1
+  (st.isRound_step_next h).S_O
 
 /-- The level `c''` of the next state is that of the step. -/
 @[simp] theorem next_S_c'' : (st.next h).S.c'' = (st.step h).c'' :=
-  (st.step_next_spec h).2.2.2.2.2.2.2.1
+  (st.isRound_step_next h).S_c''
 
 /-- The marked level at the end of the step lies above the level `a` of `st`. -/
 theorem a_lt_step_ρ : st.S.a < (st.step h).ρ 1 :=
-  (st.step_next_spec h).2.2.2.2.2.2.2.2.1
+  (st.isRound_step_next h).a_lt_ρ
 
 /-- The level `a` of the next state lies above the marked level at the end of the step. -/
 theorem step_ρ_lt_next_a : (st.step h).ρ 1 < (st.next h).S.a :=
-  (st.step_next_spec h).2.2.2.2.2.2.2.2.2.1
+  (st.isRound_step_next h).ρ_lt_a
 
 /-- The level `l` of the next state lies below the bound `u`. -/
 theorem next_l_lt : (st.next h).S.l < u :=
-  (st.step_next_spec h).2.2.2.2.2.2.2.2.2.2.1
+  (st.isRound_step_next h).l_lt
 
 /-- A position of `st` outside `(ρ 1, u)`, for the marked level `ρ 1` at the end of the step,
 is a position of the next state. -/
 theorem next_v_of_notMem {j : ℕ} (hj : st.v j ∉ Ioo ((st.step h).ρ 1) u) :
     (st.next h).v j = st.v j :=
-  (st.step_next_spec h).2.2.2.2.2.2.2.2.2.2.2.1 j hj
+  (st.isRound_step_next h).v_of_notMem j hj
 
 /-- A position of `st` in `(ρ 1, u)`, for the marked level `ρ 1` at the end of the step, moves
 into `(ρ 1, a')`, for the level `a'` of the next state. -/
 theorem next_v_mem_Ioo {j : ℕ} (hj : st.v j ∈ Ioo ((st.step h).ρ 1) u) :
     (st.next h).v j ∈ Ioo ((st.step h).ρ 1) (st.next h).S.a :=
-  ((st.step_next_spec h).2.2.2.2.2.2.2.2.2.2.2.2 j hj).1
+  (st.isRound_step_next h).v_mem_Ioo j hj
 
 /-- No position rises in a round. -/
 theorem next_v_le (j : ℕ) : (st.next h).v j ≤ st.v j := by
   by_cases hj : st.v j ∈ Ioo ((st.step h).ρ 1) u
-  · exact ((st.step_next_spec h).2.2.2.2.2.2.2.2.2.2.2.2 j hj).2
+  · exact (st.isRound_step_next h).v_le_of_mem_Ioo j hj
   · exact (st.next_v_of_notMem h hj).le
 
 /-- The level `c''` of the next state lies above the critical value `f₀ q` and below `β`. -/
