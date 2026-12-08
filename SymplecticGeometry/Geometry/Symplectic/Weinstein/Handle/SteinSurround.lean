@@ -96,6 +96,16 @@ private theorem isManifoldStrictlyPlurisubharmonicAt_compVal_sup
   · exact (h₁.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_left hJ hφ hq).1
   · exact (h₂.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_right hJ hφ hq).1
 
+/-- The form of a Stein structure on `O`, if nondegenerate, tames its almost complex structure at
+every point of `O`. -/
+private theorem IsSteinStructureOn.eval₂_pos {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    {O : TopologicalSpace.Opens M} (h : IsSteinStructureOn J σ X f O) (hσ : σ.IsNondegenerate)
+    {x : M} (hx : x ∈ O) (v : TangentSpace 𝓘(ℝ, E) x) (hv : v ≠ 0) :
+    0 < σ.eval₂ x v (J x v) := by
+  have := (h.compatible hσ hx).tames v hv
+  rwa [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, almostComplexStructureAt_apply] at this
+
 omit [FiniteDimensional ℂ E] in
 /-- The Hessian data at `p` of the relative surrounding pass to a map `ι'` equal to `ι` near `0`
 with `ι' 0 = p`, and to a function `φ'` equal to `f₁` near `p`, the span of `J (range dι) ∪ C₁`
@@ -497,9 +507,24 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       (hδW₁ (show f (IntegrableModel.val hJ q) < δ by linarith))).1
   have hφ's := isManifoldStrictlyPlurisubharmonicAt_compVal_sup hJ hφ'O
     (hSW₁.congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hφ'W₁) hSW₂
+  -- The tangent images of `ι'` are totally real for `J'`: `ι'` maps into the stable set of `p`
+  -- for the end structure, whose form tames `J'` on `U' ⊇ W₂`.
+  have hι'S : Set.range ι' ⊆ hE.flow.stableSet p := by
+    rintro _ ⟨x, rfl⟩
+    rw [hS₁E]
+    have hx : σ' x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) R := hσ'r ▸ Set.mem_range_self x
+    exact hιs ⟨σ' x, ball_subset_ball hRr.le hx, rfl⟩
+  have hndE : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (ft 1) p :=
+    hnd₁.congr_of_eventuallyEq (Filter.eventually_of_mem (hN'.mem_nhds hpN') fun x hx ↦
+      (hN'fix x hx).2.2.symm)
+  have hιR : ∀ x, IsTotallyReal (J'.toEndomorphism (ι' x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' x).toLinearMap) :=
+    fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet hndE
+      (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S
+      (hSU'.eval₂_pos hE.isSymplectic.isNondegenerate (hclW₂ (subset_closure (hι'W₂ x))).1.1)
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
-    hφs hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
+    hφs hφK hφc hι'e hι'O hιR (h := sorry) (φ' := φ') (r := r₃) hr₃1
     hφ'O hφ's hφ'φ hφ'c hφ'ι
     hφ'0 hcrit hCJ' hC' hT'
     hNpos' hTN' (C := C₁) ha₀2 hΔc hDmf hKι
