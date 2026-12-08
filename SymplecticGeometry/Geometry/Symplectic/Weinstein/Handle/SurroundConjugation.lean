@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Conjugation
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
-import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.Metrizable
 
@@ -36,10 +34,9 @@ level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' 
 
 The map `h` comes from `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation`, run with the
 flow of a complete field equal to `XS` near `{ψ' ≤ c₀}`, which
-`IsCompact.exists_isCompleteVectorField_eventuallyEq` gives. As `h` pulls the symplectic form
-`σS` back to the restriction of `ωE`, which is nondegenerate, its differentials are injective, so
-`h` is a local diffeomorphism (`SymplecticGeometry.IsSymplecticMap.isLocalDiffeomorphAt`), and the
-Stein structure moves along it by `SymplecticGeometry.IsSteinStructureOn.pullback`. A point of
+`IsCompact.exists_isCompleteVectorField_eventuallyEq` gives; that lemma also says that `h` is a
+local diffeomorphism, so the Stein structure moves along it by
+`SymplecticGeometry.IsSteinStructureOn.pullback`. A point of
 `{fE < a'}` stays there under the backward flow of `XE`, since `fE` decreases along it, so `h`
 fixes it; a point `x ∈ R` with `θ x < a'` is sent by `h` into `{ψ' < a'} ⊆ {fE < a'}`, where `h`
 is the identity, so `x = h x` by injectivity. A critical point `y` of `θ` with `θ y ≤ c₀` is a
@@ -121,20 +118,11 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     (fun x hx ↦ (eventually_nhdsSet_iff_forall.1 hYK) x hx)
   set T := max T₀ 0
   have hT0 : 0 ≤ T := le_max_right _ _
-  obtain ⟨R, h, hsm, hemb, hpull, hfield, hfix, -, hcpt⟩ := hT₀ T (le_max_left _ _)
-  -- `h` pulls `σS` back to the nondegenerate restriction of `ωE`, so it is a local
-  -- diffeomorphism.
+  obtain ⟨R, h, hsm, hh, hemb, hpull, hfield, hfix, -, hcpt⟩ := hT₀ T (le_max_left _ _)
+  -- `h` pulls `σS` back to the restriction of `ωE`, as smooth forms.
   have hpullS : SmoothForm.mpullback h hsm σS =
       SmoothForm.mpullback (Subtype.val : R → M) contMDiff_subtypeVal ωE :=
     Subtype.ext (by simpa only [SmoothForm.coe_mpullback] using hpull)
-  have hnd :
-      SmoothTwoForm.IsNondegenerate
-        (SmoothForm.mpullback (Subtype.val : R → M) contMDiff_subtypeVal ωE) :=
-    SmoothTwoForm.isNondegenerate_mpullback_subtypeVal_iff.2 fun x _ ↦
-      hE.isSymplectic.isNondegenerate.nondegenerate_bilinFormAt x
-  have hh : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h := fun y ↦
-    ((SmoothTwoForm.isSymplecticMap_iff_mpullback_eq hsm).2 hpullS).isLocalDiffeomorphAt hnd hsm
-      rfl BoundarylessManifold.isInteriorPoint
   classical
   let θ : M → ℝ := fun x ↦ if hx : x ∈ R then ψ' (h ⟨x, hx⟩) else fE x
   have hθ (y : R) : θ y = ψ' (h y) := by simp [θ, y.property]

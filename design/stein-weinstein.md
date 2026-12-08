@@ -15255,7 +15255,8 @@ is compact, in `R`, for `c₂ ≤ c₀`, and regular for `c₂ > ψ' p = φ p`.
   point `q` of `g` in `{g ≤ c₀}` a critical point of `f` with
   `hW.flow.stableSet q ⊆ O`, and a flow on `W`
   of a field equal to `X'` near `{g ≤ c₀}`. Conclusion: for every `T`
-  large, an open `R ⊆ M` and a smooth open embedding `h : R → W` with
+  large, an open `R ⊆ M` and a smooth open embedding `h : R → W`, a
+  local diffeomorphism, with
   `h^* ω' = ω|R`, `h^* X' = X|R`, `y ∈ R` and `h y = y` for every `y`
   whose backward `X`-orbit of length `T` lies in `O ∩ W`, `{g ≤ c₀}` in
   the range of `h`, and `g ∘ h` with compact sublevels

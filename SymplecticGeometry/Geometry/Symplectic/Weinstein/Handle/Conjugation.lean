@@ -680,7 +680,7 @@ of `K = {g ≤ c₀}`, with `K` compact. Let `O` be an open set of `M` with `σ'
 equal to `X'` near each point of `K`.
 
 Then for every `T` large enough there are an open set `R` of `M` and a smooth open embedding
-`h : R → W` such that
+`h : R → W`, a local diffeomorphism, such that
 * `h` pulls `σ'` back to the restriction of `σ` to `R`, and `dh (X y) = X' (h y)` at each `y ∈ R`;
 * each `y ∈ M` whose orbit under `φ` stays in `O ∩ W` between the times `-T` and `0` lies in `R`,
   and `h y = y`;
@@ -704,7 +704,8 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
     {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
     ∃ T₀, ∀ T, T₀ ≤ T → ∃ (R : Opens M) (h : R → W),
-      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ Topology.IsOpenEmbedding h ∧
+      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h ∧
+      Topology.IsOpenEmbedding h ∧
       mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σ'.val =
         mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) σ.val ∧
       (∀ y : R, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (X y) = X' (h y)) ∧
@@ -741,8 +742,14 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
   have hcpt₀ : IsCompact (conjugationMap X X' T R hU ⁻¹' {x | g x ≤ c₀}) := by
     rw [Topology.IsEmbedding.subtypeVal.isCompact_iff, himage c₀ le_rfl]
     exact hcpt
-  refine ⟨R, conjugationMap X X' T R hU,
-    contMDiff_conjugationMap le_top hW.contMDiff_field hX' hUR.subset, hh,
+  have hsm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (conjugationMap X X' T R hU) :=
+    contMDiff_conjugationMap le_top hW.contMDiff_field hX' hUR.subset
+  -- Its differentials are bijective, so it is a local diffeomorphism.
+  have hloc : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (conjugationMap X X' T R hU) :=
+    isLocalDiffeomorph_of_mfderiv_eq hsm (by simp) fun y ↦
+      ⟨(LinearEquiv.ofBijective _ (bijective_mfderiv_conjugationMap (hU := hU) hX1 hX'1 y.property.1
+        y.property.2.2.2)).toContinuousLinearEquiv, by ext; simp⟩
+  refine ⟨R, conjugationMap X X' T R hU, hsm, hloc, hh,
     mpullback_conjugationMap_of_isLiouvilleVectorField hX1 hX'1 σ.mdifferentiable
       σ'.mdifferentiable hW.isLiouvilleVectorField hX'σ' hUR.subset hσσ',
     fun y ↦ mfderiv_conjugationMap_apply_self hX1 hX'1 hXX' y.property, fun y hy ↦ ?_,
