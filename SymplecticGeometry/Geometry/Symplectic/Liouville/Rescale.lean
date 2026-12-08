@@ -269,14 +269,16 @@ theorem rescaledForm_apply_of_isLiouvilleVectorField (hσ : σ.IsClosed)
   congr 2
   rw [← SmoothTwoForm.coe_interiorₗ, ← mextDerivₗ_apply, hX.mextDerivₗ_interiorₗ hσ]
 
-/-- **The rescaled form is local.** If two forms agree near `x`, and two fields agree near `x`,
-then the forms rescaled by the same function agree at `x`. -/
+/-- **The rescaled form is local.** If two forms, two fields and two rescaling functions agree
+near `x`, then the two rescaled forms agree at `x`. -/
 theorem rescaledForm_apply_eq_of_eventuallyEq {σ' : SmoothTwoForm I M}
-    {X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} {x : M} (hσ : ∀ᶠ y in 𝓝 x, σ.val y = σ'.val y)
-    (hX : ⇑X =ᶠ[𝓝 x] ⇑X') : (rescaledForm σ X h).val x = (rescaledForm σ' X' h).val x := by
+    {X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} {h' : C^∞⟮I, M; ℝ⟯} {x : M}
+    (hσ : ∀ᶠ y in 𝓝 x, σ.val y = σ'.val y) (hX : ⇑X =ᶠ[𝓝 x] ⇑X') (hh : ⇑h =ᶠ[𝓝 x] ⇑h') :
+    (rescaledForm σ X h).val x = (rescaledForm σ' X' h').val x := by
   rw [coe_rescaledForm, coe_rescaledForm]
   refine mextDeriv_congr_of_eventuallyEq ?_
-  filter_upwards [hσ, hX] with y h₁ h₂
+  filter_upwards [hσ, hX, hh] with y h₁ h₂ h₃
+  rw [h₃]
   congr 1
   ext v
   rw [RoughForm.interior_apply, RoughForm.interior_apply, h₁, h₂]

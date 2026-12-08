@@ -311,7 +311,7 @@ theorem isSteinStructureOn_top {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
     fun x hx ↦ by rw [Real.deriv_exp, hh, Function.comp_apply, limitFunction_apply_of_mem hx]
   refine hk.congr (fun x hx ↦ limitJ_apply_of_mem hx)
     (fun x hx ↦ rescaledForm_apply_eq_of_eventuallyEq (eventually_limitForm_apply_eq hx)
-      (limitField_eventuallyEq hx)) (fun x hx ↦ ?_) fun x hx ↦ ?_
+      (limitField_eventuallyEq hx) .rfl) (fun x hx ↦ ?_) fun x hx ↦ ?_
   · rw [← hh, rescaledField_apply, rescaledField_apply, limitField_apply_of_mem hx]
   · rw [Function.comp_apply, Function.comp_apply, limitFunction_apply_of_mem hx]
 
