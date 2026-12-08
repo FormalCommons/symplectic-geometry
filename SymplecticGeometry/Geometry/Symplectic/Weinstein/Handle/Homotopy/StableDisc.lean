@@ -60,7 +60,8 @@ In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
 * `exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet`: the local
   structure pulled back along that diffeotopy, in the form that the first result takes.
 * `exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`: the normal form near a disc in a
-  stable set, Proposition 12.14 of the book.
+  stable set, Proposition 12.14 of the book, whose conclusion is bundled as a
+  `SymplecticGeometry.StableDiscHomotopy`.
 
 ## Implementation notes
 
@@ -485,6 +486,62 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
 
 
+end IsWeinsteinStructure
+
+/-- **A homotopy to a local structure near a disc.** Let `(ω, X, f)` be a structure on `M`, `p` a
+point, `ι : F → M` a map with `Δ = ι '' closedBall 0 1`, `(ω', X', f')` a local structure on an
+open set `U`, `N` and `L` sets and `ε` a number. Such a homotopy consists of
+* a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` starting at `(ω, X, f)`;
+* a compact set `C ⊆ U` and an open set `N' ⊆ N` with `L ⊆ N'`, `ι '' sphere 0 1 ⊆ N'` and
+  `p ∈ N'`, such that every `(ωt t, Xt t, ft t)` equals `(ω, X, f)` at the points off `C` and
+  on `N'`;
+* an open set `U'` with `Δ ⊆ U' ⊆ U` on which `(ωt 1, Xt 1, ft 1)` equals `(ω', X', f')`;
+
+such that the form `ωt t` is `ω` at all times if `ω' = ω|U`, and every `ft t` has the same
+critical points as `f`, maps `C` into the `ε`-thickening of `f '' Δ`, and keeps as regular values
+the regular values of `f` outside that thickening. -/
+structure StableDiscHomotopy (ω : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x)
+    (f : M → ℝ) (p : M) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (ι : F → M)
+    (U : Opens M) (ω' : SmoothTwoForm 𝓘(ℝ, E) U) (X' : (x : U) → TangentSpace 𝓘(ℝ, E) x)
+    (f' : U → ℝ) (N L : Set M) (ε : ℝ) where
+  /-- The forms of the homotopy. -/
+  ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M
+  /-- The fields of the homotopy. -/
+  Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x
+  /-- The functions of the homotopy. -/
+  ft : unitInterval → M → ℝ
+  isWeinsteinHomotopy : IsWeinsteinHomotopy ωt Xt ft
+  ωt_zero : ωt 0 = ω
+  Xt_zero : Xt 0 = X
+  ft_zero : ft 0 = f
+  /-- The compact set off which the homotopy is fixed. -/
+  C : Set M
+  isCompact_C : IsCompact C
+  C_subset_U : C ⊆ U
+  /-- The open set on which the homotopy is fixed. -/
+  N' : Set M
+  isOpen_N' : IsOpen N'
+  L_subset_N' : L ⊆ N'
+  image_sphere_subset_N' : ι '' sphere 0 1 ⊆ N'
+  mem_N' : p ∈ N'
+  N'_subset_N : N' ⊆ N
+  eq_of_mem_compl_union (t : unitInterval) (x : M) : x ∈ Cᶜ ∪ N' →
+    (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x
+  /-- The open set around the disc on which the end of the homotopy is the local structure. -/
+  U' : Set M
+  isOpen_U' : IsOpen U'
+  image_closedBall_subset_U' : ι '' closedBall 0 1 ⊆ U'
+  U'_subset_U : U' ⊆ U
+  eq_of_mem_U' (x : U) : (x : M) ∈ U' → (ωt 1).val x = ω'.val x ∧ Xt 1 x = X' x ∧ ft 1 x = f' x
+  ωt_eq_of_eq_mpullback :
+    ω' = SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω → ∀ t, ωt t = ω
+  criticalPoints_eq (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f
+  image_C_subset (t : unitInterval) : ft t '' C ⊆ thickening ε (f '' (ι '' closedBall 0 1))
+  isRegularValue (c : ℝ) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c →
+    c ∉ thickening ε (f '' (ι '' closedBall 0 1)) → ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c
+
+namespace IsWeinsteinStructure
+
 /-- **The normal form of a Weinstein structure near a disc in a stable set.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
 embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
@@ -506,6 +563,8 @@ Then for every compact `L ⊆ N` and every `ε > 0` there are a Weinstein homoto
 * every `ft t` has the same critical points as `f`;
 * every `ft t` maps `C` into the `ε`-thickening of `f '' Δ`, and every regular value of `f`
   outside that thickening is a regular value of every `ft t`.
+
+These data are bundled as a `SymplecticGeometry.StableDiscHomotopy ω X f p ι U ω' X' f' N L ε`.
 
 This is Proposition 12.14 of [CieliebakEliashberg2012], in the form in which the proof of its
 Proposition 13.12 uses it: the book does not ask that the structures agree near `p`, but that
@@ -541,19 +600,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
         s • (ω' - SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω)).bilinFormAt
           x).Nondegenerate)
     {L : Set M} (hL : IsCompact L) (hLN : L ⊆ N) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
-      ∃ C : Set M, IsCompact C ∧ C ⊆ U ∧
-      ∃ N' : Set M, IsOpen N' ∧ L ⊆ N' ∧ ι '' sphere 0 1 ⊆ N' ∧ p ∈ N' ∧ N' ⊆ N ∧
-      (∀ t, ∀ x ∈ Cᶜ ∪ N', (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-      ∃ U' : Set M, IsOpen U' ∧ ι '' closedBall 0 1 ⊆ U' ∧ U' ⊆ U ∧
-      (∀ x : U, (x : M) ∈ U' → (ωt 1).val x = ω'.val x ∧ Xt 1 x = X' x ∧ ft 1 x = f' x) ∧
-      (ω' = SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω → ∀ t, ωt t = ω) ∧
-      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f) ∧
-      (∀ t, ft t '' C ⊆ thickening ε (f '' (ι '' closedBall 0 1))) ∧
-      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' (ι '' closedBall 0 1)) →
-        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c := by
+    Nonempty (StableDiscHomotopy ω X f p ι U ω' X' f' N L ε) := by
   classical
   have := hW.isProperMap.sigmaCompactSpace
   have hf := hW.isGeneralizedMorse.contMDiff
@@ -592,10 +639,10 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
         hY'X' hg' hι hΔU hΔp hY'f' hY'Δ hg'Δ hN hpN (fun x hx ↦ hY'N x hx.2)
         (fun x hx ↦ hg'N x hx.2) hL₀ hL₀N hε
     obtain ⟨V, hV, hΔV, hVend⟩ := mem_nhdsSet_iff_exists.1 hend
-    refine ⟨fun _ ↦ ω, Xt, ft, hH, rfl, hX0, hf0, C, hC, hCU, N', hN',
+    refine ⟨⟨fun _ ↦ ω, Xt, ft, hH, rfl, hX0, hf0, C, hC, hCU, N', hN',
       fun x hx ↦ hLN' (.inl (.inl hx)), fun x hx ↦ hLN' (.inl (.inr hx)), hLN' (.inr rfl), hN'N,
       fun t x hx ↦ ?_, V ∩ U, hV.inter U.isOpen, fun x hx ↦ ⟨hΔV hx, hΔU hx⟩,
-      inter_subset_right, fun x hx ↦ ?_, fun _ _ ↦ rfl, hcrit, himg, hreg⟩
+      inter_subset_right, fun x hx ↦ ?_, fun _ _ ↦ rfl, hcrit, himg, hreg⟩⟩
     · rcases hx with hx | hx
       · exact ⟨rfl, (hCfix t).1 hx, (hCfix t).2 hx⟩
       · exact ⟨rfl, (hN'fix t).1 hx, (hN'fix t).2 hx⟩
@@ -653,13 +700,13 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · exact himg s ⟨w, hw₁, rfl⟩
     · rw [(hC₁fix s).2 hw₁]
       exact (hC₀UV (hw.resolve_right hw₁)).2.1
-  refine ⟨_, _, _, hK, by simp, by simp [hX0], by simp [hf0], C₀ ∪ C₁, hC₀.union hC₁,
+  refine ⟨⟨_, _, _, hK, by simp, by simp [hX0], by simp [hf0], C₀ ∪ C₁, hC₀.union hC₁,
     union_subset (fun x hx ↦ (hC₀UV hx).1) (hC₁U₁.trans hU₁U), N', hN',
     fun x hx ↦ hLN' (.inl (.inl hx)), fun x hx ↦ hLN' (.inl (.inr hx)), hLN' (.inr rfl),
     hN'N₁.trans hN₁N, fun t x hx ↦ ?_, (χ.symm.timeSlice 1) ⁻¹' (V ∩ U₁),
     (hV.inter U₁.isOpen).preimage (χ.symm.timeSlice 1).continuous,
     fun x hx ↦ ?_, fun y hy ↦ ?_, fun x hx ↦ ?_, fun h ↦ absurd h hωω, fun t ↦ ?_, fun t ↦ ?_,
-    fun c hc hcε t ↦ hKreg c (fun s ↦ hreg c hc hcε s) t⟩
+    fun c hc hcε t ↦ hKreg c (fun s ↦ hreg c hc hcε s) t⟩⟩
   · -- Fixed off `C₀ ∪ C₁` and on `N'`.
     have hxW : x ∈ N' ∪ C₀ᶜ := hx.elim (fun h ↦ .inr fun h₀ ↦ h (.inl h₀)) .inl
     have hfix (s : unitInterval) : ω.val x = ω.val x ∧ Xt s x = Xt 0 x ∧ ft s x = ft 0 x := by
