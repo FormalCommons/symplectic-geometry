@@ -230,13 +230,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preim
   · -- Near a point of `W` the diffeomorphism `η 1` is the identity.
     have hev : ⇑(η.timeSlice 1) =ᶠ[𝓝 x] id :=
       eventually_of_mem (hWo.mem_nhds hx.2) fun y hy ↦ hfixW 1 y hy
-    have hdη (v : TangentSpace 𝓘(ℝ, E) x) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (η.timeSlice 1) x v = v := by
-      rw [DFunLike.congr_fun hev.mfderiv_eq v, mfderiv_id]
-      -- What is left is `tangentSpaceCast` of the identity, the identity of the model space
-      -- between the tangent spaces at `x` and `η 1 x`, for which Mathlib has no lemma.
-      rfl
-    rw [SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id _ _
-      (hfixW 1 x hx.2) hdη]
+    rw [SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_eventuallyEq_id _ _ hev]
     exact interior_subset hx.1
 
 end SymplecticGeometry

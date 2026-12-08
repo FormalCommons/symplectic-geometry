@@ -44,7 +44,9 @@ the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorp
 diffeomorphisms is pulling back twice (`TauCeti.SmoothAlmostComplexStructure.localPullback_comp`).
 A local diffeomorphism that fixes a point, with the identity as its differential there, pulls a
 structure back to one that agrees with it at that point
-(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`). At a
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`), and so
+does one that is the identity near that point
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_eventuallyEq_id`). At a
 point, the pullback depends only on the germ of the map there
 (`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_congr`). So a local
 diffeomorphism between open sets that is the inclusion near a point pulls the restriction
@@ -202,6 +204,15 @@ theorem localPullback_toEndomorphism_of_mfderiv_eq_id {q : X → X}
   apply (hq.isInvertible_mfderiv (by simp) x).injective
   rw [mfderiv_localPullback_apply, hdq, hdq]
   exact J.apply_congr hqx _
+
+/-- A local diffeomorphism `q : X → X` that is the identity near `x` pulls `J` back to a
+structure that agrees with `J` at `x`. -/
+theorem localPullback_toEndomorphism_of_eventuallyEq_id {q : X → X}
+    (hq : IsLocalDiffeomorph I I ∞ q) (J : SmoothAlmostComplexStructure I X) {x : X}
+    (h : q =ᶠ[𝓝 x] id) :
+    (localPullback hq J).toEndomorphism x = J.toEndomorphism x :=
+  localPullback_toEndomorphism_of_mfderiv_eq_id hq J h.eq_of_nhds fun v ↦ by
+    rw [h.mfderiv_eq, mfderiv_id]; exact ContinuousLinearMap.id_apply v
 
 /-- At a point `z`, the pullback of `J` along a local diffeomorphism depends only on the germ of
 the map at `z`: two local diffeomorphisms that agree near `z` pull `J` back to structures that
