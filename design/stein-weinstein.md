@@ -20977,8 +20977,8 @@ theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
     [CompactSpace Q]
     {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) (i : SmoothEmbedding J I ∞ Q M)
     {f₁ : C^∞⟮J, Q; I, M⟯} (e : SmoothIsotopy i.toContMDiffMap f₁)
-    (he : ∀ t,
-      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    (he : ∀ t, SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ)) :
     ∃ (Φ : Diffeotopy I ∞ M) (Ψ : Diffeotopy J ∞ Q), Φ.IsCompactlySupportedHamiltonian σ ∧
       ∀ t q, Φ (t, i q) = e (t, Ψ (t, q))
 
@@ -20986,8 +20986,8 @@ theorem exists_isCompactlySupportedHamiltonian_image_range_eq [SigmaCompactSpace
     [CompactSpace Q] {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
     (i : SmoothEmbedding J I ∞ Q M) {f₁ : C^∞⟮J, Q; I, M⟯}
     (e : SmoothIsotopy i.toContMDiffMap f₁)
-    (he : ∀ t,
-      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    (he : ∀ t, SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ)) :
     ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
       ∀ t, Φ.timeSlice t '' range i = range (e.timeSlice t)
 ```
@@ -21003,12 +21003,14 @@ Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29b:
    pullbacks along `i`, seen as an embedding into `U`, are the slices of
    the velocity form of `e'` (the chain rule, as in step 4 of 29b), which
    vanish by 29b.
-3. Tau Ceti's `SmoothEmbedding.exists_isSmoothForm_family_relative_primitive`
-   (`Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean`), with
-   parameter manifold `unitInterval` and degree `0`, gives an open
-   `W` with `range i ⊆ W ⊆ U` and a smooth `h` on `unitInterval × W`
-   with `dh_t` the slice of the velocity form of `F.restrict` to `W`
-   (`mpullback_prodMk_velocityForm_restrict`).
+3. Tau Ceti's `SmoothEmbedding.exists_isSmoothForm_relative_primitive`
+   (`Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean`), whose
+   neighbourhood does not depend on the form, makes every slice exact on
+   one open `V` with `range i ⊆ V ⊆ U`, and
+   `SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms`
+   (`Geometry/Manifold/DeRham/FamilyPrimitive.lean`) gives a smooth `h` on
+   `unitInterval × V` with `dh_t` the slice of the velocity form of
+   `F.restrict` to `V` (`mpullback_prodMk_velocityForm_restrict`).
 4. `exists_hasHamiltonian_forall_apply_eq`
    (`IsotopyExtension/Flow.lean`) with `K = range i` gives a compactly
    supported Hamiltonian diffeotopy `Φ` with

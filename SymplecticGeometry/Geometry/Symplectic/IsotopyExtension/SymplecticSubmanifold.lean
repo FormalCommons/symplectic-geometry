@@ -8,12 +8,18 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Velocity
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Submanifold
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Flow
+import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
+import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 
 /-!
 # Isotopies of symplectic submanifolds
@@ -27,6 +33,14 @@ chosen so that the isotopy `e'_t = e_t ∘ Ψ_t` has zero velocity form and keep
 conclusion is the hypothesis of
 `TauCeti.SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq`
 (`IsotopyExtension/Submanifold.lean`) for `e'`.
+
+When `σ` is symplectic, the isotopy `e` is then carried by an ambient Hamiltonian flow: there are
+a compactly supported Hamiltonian diffeotopy `Φ` of `M` and a diffeotopy `Ψ` of `Q` with
+`Φ_t ∘ i = e_t ∘ Ψ_t` (`TauCeti.SmoothIsotopy.exists_isCompactlySupportedHamiltonian_apply_eq`),
+so that `Φ_t` maps `i(Q)` onto `e_t(Q)`
+(`TauCeti.SmoothIsotopy.exists_isCompactlySupportedHamiltonian_image_range_eq`). The
+reparametrization `Ψ` cannot be dropped: for a Hamiltonian `Φ` the velocity form of
+`t ↦ Φ_t ∘ i` is exact, while an isotopy of `Q` can have closed velocity forms that are not exact.
 
 ## The proof
 
@@ -46,11 +60,36 @@ conclusion is the hypothesis of
    (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_precompDiffeotopy`), which is `0`, and a
    velocity form whose slices vanish is zero (`TauCeti.SmoothIsotopy.velocityForm_eq_zero_iff`).
 
+## The Hamiltonian extension
+
+With `Ψ` as above and `e' = e ∘ Ψ`:
+
+1. The neighbourhood extension
+   `TauCeti.SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq`
+   gives a symplectic isotopy `F` of an open `U ⊇ i(Q)` with `F_t ∘ i = e'_t`.
+2. The slices `α_t` of the velocity form of `F` are closed
+   (`TauCeti.SmoothIsotopy.IsSymplectic.mextDeriv_mpullback_prodMk_velocityForm`), and by the
+   chain rule (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_of_forall_apply_eq`) their
+   pullbacks along `i` are the slices of the velocity form of `e'`, which vanish.
+3. The relative Poincaré lemma near `i(Q)`, in the form
+   `TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`, gives one open `V` with
+   `i(Q) ⊆ V ⊆ U` on which every `α_t` is exact, and the primitives can be chosen jointly smooth
+   in `t` (`SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms`).
+4. The restriction of `F` to `V` has exact velocity forms, so on the compact set `i(Q)` it is
+   the restriction of a compactly supported Hamiltonian diffeotopy
+   (`TauCeti.SmoothIsotopy.exists_hasHamiltonian_forall_apply_eq`).
+
 ## Main results
 
 * `TauCeti.SmoothIsotopy.exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero`: a diffeotopy
   of the source that makes the velocity form of the isotopy zero and its pullbacks of `σ`
   constant.
+* `TauCeti.SmoothIsotopy.exists_isCompactlySupportedHamiltonian_apply_eq`: an isotopy of a compact
+  symplectic submanifold is, after a diffeotopy of the source, the restriction of a compactly
+  supported Hamiltonian diffeotopy.
+* `TauCeti.SmoothIsotopy.exists_isCompactlySupportedHamiltonian_image_range_eq`: the images of the
+  submanifold along the isotopy are its images under a compactly supported Hamiltonian
+  diffeotopy.
 
 ## Implementation notes
 
@@ -68,7 +107,7 @@ public section
 
 noncomputable section
 
-open Set Filter
+open Set Filter TopologicalSpace
 open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothIsotopy
@@ -151,5 +190,94 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
     rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_eq_mpullback_iff] at h
     rw [hf]
     exact h
+
+/-- **An isotopy of a compact symplectic submanifold followed by a Hamiltonian isotopy.** Let `σ`
+be a symplectic form on a finite-dimensional, Hausdorff, σ-compact, boundaryless manifold `M`, let
+`i : Q → M` be an embedding of a compact boundaryless manifold, and let `e` be a smooth isotopy of
+embeddings from `i` whose slices `e_t` pull `σ` back to nondegenerate forms on `Q`. Then there are
+a compactly supported Hamiltonian diffeotopy `Φ` of `M` and a diffeotopy `Ψ` of `Q` with
+`Φ_t (i q) = e_t (Ψ_t q)` for every `t` and every `q`. -/
+theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) (i : SmoothEmbedding J I ∞ Q M)
+    {f₁ : C^∞⟮J, Q; I, M⟯} (e : SmoothIsotopy i.toContMDiffMap f₁)
+    (he : ∀ t, SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ)) :
+    ∃ (Φ : Diffeotopy I ∞ M) (Ψ : Diffeotopy J ∞ Q), Φ.IsCompactlySupportedHamiltonian σ ∧
+      ∀ t q, Φ (t, i q) = e (t, Ψ (t, q)) := by
+  rcases isEmpty_or_nonempty Q with hQ | hQ
+  · exact ⟨Diffeotopy.refl I ∞ M, Diffeotopy.refl J ∞ Q,
+      Diffeotopy.isCompactlySupportedHamiltonian_refl, fun _ q ↦ isEmptyElim q⟩
+  -- The model of `Q` is finite-dimensional, since `i` is an immersion into `M`.
+  have : FiniteDimensional ℝ E' := finiteDimensional_of_injective_mfderiv
+    (i.isImmersion.mfderiv_injective (by simp) (Classical.arbitrary Q))
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  have := I.secondCountableTopology_of_sigmaCompact M
+  -- Step 1: the isotopy `e' = e ∘ Ψ` with zero velocity form, and its symplectic extension `F`.
+  obtain ⟨Ψ, hΨ0, hΨσ⟩ :=
+    exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero hσ.isClosed i e he
+  set e' := e.precompDiffeotopy Ψ
+  obtain ⟨U, hU, g₀, g₁, hg₀, F, hF, hFe⟩ := exists_isSymplectic_extension_of_mpullback_eq hσ i e'
+    fun t ↦ by simpa only [e', precompDiffeotopy_apply] using hΨσ t
+  -- Step 2: the slices `α_t` of the velocity form of `F` are closed and vanish along `i`.
+  set j := i.codRestrict U fun q ↦ hU ⟨q, rfl⟩
+  have hj (q : Q) : j q = ⟨i q, hU ⟨q, rfl⟩⟩ := Subtype.ext (i.val_codRestrict_apply U _ q)
+  set α : unitInterval → SmoothForm I U ℝ 1 := fun t ↦
+    SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ)
+  have hαcl (t : unitInterval) : mextDeriv (α t).val = 0 :=
+    hF.mextDeriv_mpullback_prodMk_velocityForm hσ.isClosed t
+  have hαj (t : unitInterval) : SmoothForm.mpullback j j.contMDiff (α t) = 0 := by
+    refine SmoothBundleForm.ext_eval₁ fun q v ↦ ?_
+    have h := mpullback_prodMk_velocityForm_of_forall_apply_eq σ F e' (χ := fun p ↦ j p.2)
+      (t := t) (x := q)
+      (fun p ↦ by rw [hj, hFe]) ((j.contMDiff.comp contMDiff_snd).mdifferentiableAt (by simp)) v
+    -- The time derivative of `(s, q) ↦ j q` is zero, so the correction term vanishes.
+    have h0 : mfderiv (𝓡∂ 1) I (fun _ : unitInterval ↦ j q) t 1 = 0 := by
+      rw [mfderiv_const, zero_apply]
+    rw [h0, map_zero, (σ.val _).map_coord_zero 0 rfl, add_zero, hΨ0, map_zero] at h
+    rw [SmoothForm.mpullback_apply_one, SmoothBundleForm.zero_apply]
+    exact h.symm
+  -- Step 3: on a neighbourhood `V ⊆ U` of `i(Q)`, every `α_t` is exact, with a jointly smooth
+  -- primitive `h`.
+  obtain ⟨V, hVU, hjV, hV⟩ := j.exists_forall_mem_exactForms
+  have hiV (q : Q) : i q ∈ V := by simpa [hj] using hjV q
+  have hex (t : unitInterval) := hV (α t) (hαcl t) (hαj t)
+  obtain ⟨h, hh, hdh⟩ := SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms
+    ((SymplecticGeometry.isSmoothFamily_mpullback_prodMk (F.velocityForm σ)).mpullback _
+      (contMDiff_inclusion hVU)) hex
+  -- Step 4: the extension by a Hamiltonian flow of the restriction of `F` to `V`.
+  set k : Q → V := fun q ↦ ⟨i q, hiV q⟩
+  have hk : Continuous k := i.contMDiff.continuous.subtype_mk _
+  obtain ⟨Φ, -, -, -, hΦ, -, -, -, hΦk⟩ := (F.restrict hVU).exists_hasHamiltonian_forall_apply_eq
+    hσ rfl (isCompact_range hk) hh fun t ↦ by
+      rw [mpullback_prodMk_velocityForm_restrict, hdh t]
+  refine ⟨Φ, Ψ, hΦ, fun t q ↦ ?_⟩
+  have := hΦk t (k q) ⟨q, rfl⟩
+  have h1 : g₀.comp (SmoothEmbedding.inclusion hVU).toContMDiffMap (k q) = i q := by
+    rw [ContMDiffMap.comp_apply, hg₀]
+    simp [k]
+  have h2 : Opens.inclusion hVU (k q) = ⟨i q, hU ⟨q, rfl⟩⟩ := Set.inclusion_mk (i q) (hiV q)
+  rw [h1, restrict_apply, h2, hFe, precompDiffeotopy_apply] at this
+  exact this
+
+/-- **A Hamiltonian isotopy carrying a compact symplectic submanifold along an isotopy.** Let `σ`
+be a symplectic form on a finite-dimensional, Hausdorff, σ-compact, boundaryless manifold `M`, let
+`i : Q → M` be an embedding of a compact boundaryless manifold, and let `e` be a smooth isotopy of
+embeddings from `i` whose slices `e_t` pull `σ` back to nondegenerate forms on `Q`. Then there is
+a compactly supported Hamiltonian diffeotopy `Φ` of `M` with `Φ_t (i(Q)) = e_t(Q)` for every
+`t`. -/
+theorem exists_isCompactlySupportedHamiltonian_image_range_eq [SigmaCompactSpace M]
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) (i : SmoothEmbedding J I ∞ Q M)
+    {f₁ : C^∞⟮J, Q; I, M⟯} (e : SmoothIsotopy i.toContMDiffMap f₁)
+    (he : ∀ t, SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ)) :
+    ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
+      ∀ t, Φ.timeSlice t '' range i = range (e.timeSlice t) := by
+  obtain ⟨Φ, Ψ, hΦ, hΦΨ⟩ := exists_isCompactlySupportedHamiltonian_apply_eq hσ i e he
+  refine ⟨Φ, hΦ, fun t ↦ ?_⟩
+  have h : ⇑(Φ.timeSlice t) ∘ i = ⇑(e.timeSlice t) ∘ ⇑(Ψ.timeSlice t) := funext fun q ↦ by
+    rw [Function.comp_apply, Function.comp_apply, Diffeotopy.timeSlice_apply,
+      Diffeotopy.timeSlice_apply, SmoothIsotopy.timeSlice_apply, hΦΨ]
+  rw [← range_comp, h]
+  exact (Ψ.timeSlice t).surjective.range_comp _
 
 end TauCeti.SmoothIsotopy
