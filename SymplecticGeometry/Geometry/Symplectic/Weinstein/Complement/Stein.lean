@@ -118,9 +118,8 @@ theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
       (∃ ε > 0, criticalPoints 𝓘(ℝ, F) ψ ⊆ ψ ⁻¹' Iic (-ε)) ∧
       IsSteinFunction F (fun p ↦ -Real.log (-ψ p)) ∧
       criticalPoints 𝓘(ℝ, F) (fun p ↦ -Real.log (-ψ p)) = criticalPoints 𝓘(ℝ, F) ψ := by
-  obtain ⟨W, _, _, _, _, σW, Y, f, c, -, -, Ψ, hW, -, hΨσ, -⟩ :=
+  obtain ⟨W, _, _, _, _, _, σW, Y, f, c, -, -, Ψ, hW, -, hΨσ, -⟩ :=
     exists_isWeinsteinDomain_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hκ₁ hq hmorse
-  have : T2Space W := sorry
   obtain ⟨N, _, _, _, ψ, e₁, hneg, hpsh, hK, hω, hfin, hε⟩ :=
     hW.exists_diffeomorph_interior_mpullback_eq hF
   -- `Ψ` pulls `σ°` back to `σW°`, which `e₁` pulls `ω_ψ` back to; so `e₁⁻¹ ≫ Ψ` pulls `σ°`
