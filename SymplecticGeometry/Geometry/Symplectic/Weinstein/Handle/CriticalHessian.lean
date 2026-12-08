@@ -20,12 +20,16 @@ field of `X` is the handle field `modelHandleField k m`, and
 `f x = f p + modelHandle k m 1 2 (L' (e x - e p))`. Write `D = L' ∘ de_p`, and let
 `j : E →ₗ[ℝ] E` be a real linear map that `D` carries to multiplication by `i`.
 
-`SymplecticGeometry.IsWeinsteinStructure.exists_isCompl_criticalHessian_of_mpullback_eventuallyEq`
-splits the critical Hessian `H` of `f` at `p` along the stable set of `p`: for a map `γ : F → M`
-from a space of dimension `k`, with an injective derivative `dγ` at `0`, with `γ 0 = p`
-and `γ x` in the stable set of `p` for `x` near `0`, and `T` the range of `dγ`, there is a
-`j`-invariant complement `C₁` of `T ⊔ j T` on which, with `j T`, the Hessian is positive
-definite, while it is negative definite on `T` and pairs `T` with `j T ⊔ C₁` to zero.
+`SymplecticGeometry.HasDefiniteSplit T j H` says that a real bilinear form `H` splits along a
+subspace `T` and a linear map `j`: some `j`-invariant complement `C₁` of `T ⊔ j T` carries, with
+`j T`, a positive definite restriction of `H`, while `H` is negative definite on `T` and pairs
+`T` with `j T ⊔ C₁` to zero.
+
+`SymplecticGeometry.IsWeinsteinStructure.hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq`
+splits the critical Hessian `H` of `f` at `p` in this way along the stable set of `p`: for a map
+`γ : F → M` from a space of dimension `k`, with an injective derivative `dγ` at `0`, with
+`γ 0 = p` and `γ x` in the stable set of `p` for `x` near `0`, `H` splits along `j` and the
+range `T` of `dγ`.
 
 The proof reads everything through `D`. In the chart the Hessian is the bilinear form
 `SymplecticGeometry.modelHandleBilin k m 1 2` of the model, by Tau Ceti's second-order chain rule
@@ -38,7 +42,7 @@ and onto it since both have dimension `k`. Then `D (j T)`
 is `iℝᵏ × 0`, and `C₁` is the preimage of `0 × ℂᵐ`. The splitting of the model,
 `SymplecticGeometry.isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst` and
 `SymplecticGeometry.ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst`, carried back through
-`D` by `Submodule.orderIsoMapComap`, makes `C₁` a complement and puts the span of `j T ∪ C₁`
+`D` by `Submodule.orderIsoMapComap`, makes `C₁` a complement and puts `j T ⊔ C₁`
 in `D⁻¹ (ker π₀)`; the signs come from
 `SymplecticGeometry.modelHandleBilin_apply_self_neg`,
 `SymplecticGeometry.modelHandleBilin_apply_self_pos` and
@@ -60,6 +64,31 @@ namespace SymplecticGeometry
 
 open TauCeti
 
+section HasDefiniteSplit
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+
+/-- A real bilinear form `H` on `V` *splits definitely* along a subspace `T` and a linear map
+`j : V → V` if some `j`-invariant subspace `C₁` is a complement of `T ⊔ j T` such that `H` is
+negative definite on `T`, positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and
+`w ∈ j T ⊔ C₁`.
+
+This is the shape of the critical Hessian at the centre of a handle of index `dim T` whose core
+has tangent space `T`, for `j` the almost complex structure at that point. -/
+def HasDefiniteSplit (T : Submodule ℝ V) (j : V →ₗ[ℝ] V) (H : V →L[ℝ] V →L[ℝ] ℝ) : Prop :=
+  ∃ C₁ : Submodule ℝ V, (∀ v ∈ C₁, j v ∈ C₁) ∧ IsCompl (T ⊔ T.map j) C₁ ∧
+    (∀ v ∈ T, v ≠ 0 → H v v < 0) ∧ (∀ v ∈ T.map j ⊔ C₁, v ≠ 0 → 0 < H v v) ∧
+    ∀ v ∈ T, ∀ w ∈ T.map j ⊔ C₁, H v w = 0
+
+theorem hasDefiniteSplit_def {T : Submodule ℝ V} {j : V →ₗ[ℝ] V} {H : V →L[ℝ] V →L[ℝ] ℝ} :
+    HasDefiniteSplit T j H ↔
+      ∃ C₁ : Submodule ℝ V, (∀ v ∈ C₁, j v ∈ C₁) ∧ IsCompl (T ⊔ T.map j) C₁ ∧
+        (∀ v ∈ T, v ≠ 0 → H v v < 0) ∧ (∀ v ∈ T.map j ⊔ C₁, v ≠ 0 → 0 < H v v) ∧
+        ∀ v ∈ T, ∀ w ∈ T.map j ⊔ C₁, H v w = 0 :=
+  Iff.rfl
+
+end HasDefiniteSplit
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   [T2Space M]
@@ -75,10 +104,10 @@ with the handle field `modelHandleField k m` and `f x = f p + modelHandle k m 1 
 and let `j : E →ₗ[ℝ] E` satisfy `L' (de_p (j v)) = i • L' (de_p v)`. Let `γ : F → M` with
 `finrank ℝ F = k` have an injective derivative `dγ` at `0`, `γ 0 = p`, and
 `γ x` in the stable set of `p` for `x` near `0`. Then, for `T` the range of `dγ` and `H` the
-critical Hessian of `f` at `p`, there is a `j`-invariant real subspace `C₁` complementary to
-`T ⊔ j T`, such that `H` is negative definite on `T`, positive definite on the span of
-`j T ∪ C₁`, and `H v w = 0` for `v ∈ T` and `w` in that span. -/
-theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
+critical Hessian of `f` at `p`, `H` splits definitely along `T` and `j` (`HasDefiniteSplit`):
+some `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
+`T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`. -/
+theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M)
     (hpe : p ∈ e.source) (L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
@@ -91,13 +120,7 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
     {γ : F → M} {dγ : F →L[ℝ] E} (hF : finrank ℝ F = k)
     (hγ : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E) γ 0 dγ) (hγi : Function.Injective dγ) (hγ0 : γ 0 = p)
     (hγs : ∀ᶠ x in 𝓝 0, γ x ∈ hW.flow.stableSet p) :
-    ∃ C₁ : Submodule ℝ E, (∀ v ∈ C₁, j v ∈ C₁) ∧
-      IsCompl (dγ.range ⊔ (dγ.range).map j) C₁ ∧
-      (∀ v ∈ Set.range dγ, v ≠ 0 → criticalHessian 𝓘(ℝ, E) f p v v < 0) ∧
-      (∀ v ∈ Submodule.span ℝ (j '' Set.range dγ ∪ C₁), v ≠ 0 →
-        0 < criticalHessian 𝓘(ℝ, E) f p v v) ∧
-      (∀ v ∈ Set.range dγ, ∀ w ∈ Submodule.span ℝ (j '' Set.range dγ ∪ C₁),
-        criticalHessian 𝓘(ℝ, E) f p v w = 0) := by
+    HasDefiniteSplit dγ.range j (criticalHessian 𝓘(ℝ, E) f p) := by
   set Z := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)
   set T : Submodule ℝ E := dγ.range
   set S : Submodule ℝ Z := LinearMap.range (modelDisc k m).toLinearMap
@@ -182,11 +205,9 @@ theorem exists_isCompl_criticalHessian_of_mpullback_eventuallyEq
     LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))
   set C₁ : Submodule ℝ E := K₁.comap (D : E →ₗ[ℝ] Z) with hC₁
   have hC₁D : C₁.map (D : E →ₗ[ℝ] Z) = K₁ := Submodule.map_comap_eq_of_surjective D.surjective K₁
-  -- `D` carries the span of `j T ∪ C₁` into `ker π₀`, by the splitting of the model.
-  have hspan : Submodule.span ℝ (j '' Set.range dγ ∪ C₁) ≤ K.comap (D : E →ₗ[ℝ] Z) := by
-    have hT : Set.range dγ = (T : Set E) := Set.ext fun _ ↦ LinearMap.mem_range.symm
-    rw [hT, ← Submodule.map_coe, Submodule.span_union, Submodule.span_eq,
-      Submodule.span_eq, ← Submodule.map_le_iff_le_comap, Submodule.map_sup, hjmap, hTS', hC₁D]
+  -- `D` carries `j T ⊔ C₁` into `ker π₀`, by the splitting of the model.
+  have hspan : T.map j ⊔ C₁ ≤ K.comap (D : E →ₗ[ℝ] Z) := by
+    rw [← Submodule.map_le_iff_le_comap, Submodule.map_sup, hjmap, hTS', hC₁D]
     exact ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst.ge
   refine ⟨C₁, fun v hv ↦ ?_, ?_, fun _ ⟨u, hu⟩ hv ↦ ?_, fun v hv hv0 ↦ ?_,
     fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
