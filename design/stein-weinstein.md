@@ -16787,8 +16787,9 @@ row 19i2, `IsWeinsteinStructure.exists_conjugation`, reads with
   `U ⊆ U₀ ⊆ {f > -ε}`, and `κ̃ = id` on `[a₀, 0]`), both Stein for
   `J' = J₀`; `W ∩ V' ∩ W₁ ∩ (N' \ K₁)` around `Δ⁻`, where `E = (σ, X, f)`
   and `ψ' = f`; and `W ∩ V' ∩ W₂` around the disc, where `ψ' = fE` and
-  both are Stein for `J'` with `fE`. In each, the forms and fields agree
-  by `IsSteinStructureOn.eq_of_eqOn`;
+  both are Stein for `J'` with `fE`. So `E` is Stein for `J'` on the union
+  of the three (`IsSteinStructureOn.sup`), where `ψ' = fE`, and the forms and
+  fields agree there by `IsSteinStructureOn.eq_of_eqOn_restrictOpen`;
 - `{x | ψ' x < -2 * ε} = {x | f x < -2 * ε}`: by the bound of 19h6 where
   `f ≥ -2 * ε`, by `ψ' = f` where `f < -2 * ε`, and off `O₇`, which holds
   `{f < δ}`, `ψ' = f` by `extend`;

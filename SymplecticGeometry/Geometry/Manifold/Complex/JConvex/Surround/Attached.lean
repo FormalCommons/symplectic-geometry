@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Discs attached J-orthogonally to a domain
@@ -48,6 +49,8 @@ separate hypotheses.
   exactly in its boundary sphere.
 * `SymplecticGeometry.IsJOrthogonallyAttached.fderiv_comp_apply_self_neg`: on the sphere, the
   radial derivative of `φ ∘ ι` is negative.
+* `SymplecticGeometry.mvfderiv_mfderiv_self_neg_of_eventuallyEq`: conversely, the radial
+  condition holds at a point of the sphere near which `φ ∘ ι = c (1 - ‖·‖²)` with `c > 0`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_lt_forall_neg`: for `C¹` data, just
   beyond the sphere the map `ι` takes values in `{φ < 0}`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.comp`: the condition persists when `φ` is
@@ -100,6 +103,32 @@ open Set Filter Topology Metric
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
+
+section Radial
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- If `g ∘ γ = c (1 - ‖·‖²)` near a point `x` of the unit sphere, with `c > 0`, and `g` and `γ`
+are differentiable there, then `dg (dγ_x x) < 0`: `g` decreases along the image under `dγ_x` of
+the outward radial direction `x`. This is the condition `mvfderiv_mfderiv_self_neg` of
+`IsJOrthogonallyAttached`. -/
+theorem mvfderiv_mfderiv_self_neg_of_eventuallyEq {γ : F → M} {g : M → ℝ} {x : F}
+    (hx : ‖x‖ = 1) (hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g (γ x))
+    (hγ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) γ x) {c : ℝ} (hc : 0 < c)
+    (hgγ : g ∘ γ =ᶠ[𝓝 x] fun y ↦ c * (1 - ‖y‖ ^ 2)) :
+    mvfderiv 𝓘(ℝ, E) g (γ x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) γ x x) < 0 := by
+  have key : fderiv ℝ (fun y : F ↦ c * (1 - ‖y‖ ^ 2)) x x < 0 := by
+    rw [((TauCeti.hasFDerivAt_one_sub_norm_sq x).const_mul c).fderiv]
+    simp [hx]
+    linarith
+  -- `x` is read as a tangent vector at `x` only up to unfolding, which `rw` does not do.
+  refine (mvfderiv_comp_apply x hg hγ x).symm.trans_lt ?_
+  rw [hgγ.mvfderiv_eq, mvfderiv_eq_fderiv]
+  exact key
+
+end Radial
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
