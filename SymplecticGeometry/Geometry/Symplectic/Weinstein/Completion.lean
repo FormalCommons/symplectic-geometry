@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
 # The completion of a Weinstein domain
@@ -69,7 +69,7 @@ domain of the proper map `F`): near the end it holds for any metric since `dF(Ŷ
 from the interior of `W` (`IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`).
 
 For such an `F`, `dF(Ŷ) > 0` on `(-2δ, ∞) × ∂W` makes `F` increase strictly along the lines of
-the end (Tau Ceti's `IsMIntegralCurveOn.strictAntiOn_comp`, applied to `-F`) up to the value `c`
+the end (`IsMIntegralCurveOn.strictMonoOn_comp`) up to the value `c`
 on `∂W`, so `F < c` at the interior points of `W`, and `F > c` on the rest of the end.
 
 ## References
@@ -528,7 +528,7 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
       rw [← (𝓡∂ (n + 1)).compl_boundary] at hp
       exact hp (by rw [hs0, hW.isStrongFilling.collarFlow_zero]; exact x.property)
     -- Along the line of the end through `x`, `F` is strictly increasing on `(-2δ, ∞)`, since
-    -- `dF(Ŷ) > 0` there. Tau Ceti states the decreasing case; apply it to `-F`.
+    -- `dF(Ŷ) > 0` there.
     have hpos (t : ℝ) (ht : t ∈ Ioi (-(2 * δ))) :
         0 < mvfderiv (𝓡 (n + 1)) F (hW.isStrongFilling.completionEnd (t, x))
           (hW.isStrongFilling.completionField (hW.isStrongFilling.completionEnd (t, x))) :=
@@ -537,21 +537,7 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
         hW.isStrongFilling.completionField (Ioi (-(2 * δ))) :=
       (hW.isStrongFilling.isMIntegralCurveOn_completionEnd x).mono
         (Ioi_subset_Ioi (by linarith))
-    have hneg : StrictAntiOn (-F ∘ fun s ↦ hW.isStrongFilling.completionEnd (s, x))
-        (Ioi (-(2 * δ))) :=
-      hγ.strictAntiOn_comp (f := -F) (convex_Ioi _)
-        (fun t ht ↦ by
-          refine MDifferentiableAt.neg (by_contra fun hnd ↦ ?_)
-          have := hpos t ht
-          rw [mem_criticalPoints.1 (mem_criticalPoints_iff_mfderiv_eq_zero.2
-            (mfderiv_zero_of_not_mdifferentiableAt hnd))] at this
-          exact lt_irrefl _ this)
-        fun t ht ↦ by
-          rw [mvfderiv_neg, neg_apply, neg_lt_zero]
-          exact hpos t (interior_subset ht)
-    have hmono : StrictMonoOn (F ∘ fun s ↦ hW.isStrongFilling.completionEnd (s, x))
-        (Ioi (-(2 * δ))) :=
-      fun a ha b hb hab ↦ neg_lt_neg_iff.1 (hneg ha hb hab)
+    have hmono := hγ.strictMonoOn_comp (convex_Ioi _) hpos
     rw [← hW.isStrongFilling.completionEnd_eq_toCompletion ⟨by linarith [hs.1], hs.2⟩]
     exact (hmono (show -(2 * δ) < s by linarith [hs.1]) (show -(2 * δ) < 0 by linarith [hs.1])
       hs0).trans_eq (hFc x)

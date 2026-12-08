@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Monotonicity along integral curves, and levels met at most once
@@ -43,6 +44,10 @@ on the set of all times.
 * `IsMIntegralCurveOn.monotoneOn_comp`: `f` increases weakly along an integral curve on a convex
   set of times when `df(v) ≥ 0` along it. This is the weak, increasing form of Tau Ceti's
   `IsMIntegralCurveOn.strictAntiOn_comp`, and its proof follows that one.
+* `IsMIntegralCurveOn.strictMonoOn_comp`: `f` increases strictly along an integral curve on a
+  convex set of times when `df(v) > 0` along it. This is Tau Ceti's
+  `IsMIntegralCurveOn.strictAntiOn_comp` applied to `-f`; no differentiability hypothesis is
+  needed, since `df(v) ≠ 0` forces `f` to be differentiable.
 -/
 
 public section
@@ -133,6 +138,19 @@ theorem monotoneOn_comp (hγ : IsMIntegralCurveOn γ v s) (hs : Convex ℝ s)
     (fun t ht ↦ (hd' t ht).differentiableAt.differentiableWithinAt) fun t ht ↦ ?_
   rw [(hd' t ht).deriv]
   exact hvf t ht
+
+/-- **Strict increase along an integral curve on a set of times.** If `df(v) > 0` at the points
+of an integral curve `γ` of `v` on a convex set of times `s`, then `f ∘ γ` is strictly monotone
+on `s`. -/
+theorem strictMonoOn_comp (hγ : IsMIntegralCurveOn γ v s) (hs : Convex ℝ s)
+    (hvf : ∀ t ∈ s, 0 < mvfderiv I f (γ t) (v (γ t))) : StrictMonoOn (f ∘ γ) s := by
+  -- Tau Ceti states the decreasing case; apply it to `-f`.
+  have hneg := hγ.strictAntiOn_comp (f := -f) hs
+    (fun t ht ↦ (TauCeti.mdifferentiableAt_of_mvfderiv_apply_ne_zero (hvf t ht).ne').neg)
+    fun t ht ↦ by
+      rw [mvfderiv_neg, neg_apply, neg_lt_zero]
+      exact hvf t (interior_subset ht)
+  exact fun a ha b hb hab ↦ neg_lt_neg_iff.1 (hneg ha hb hab)
 
 end IsMIntegralCurveOn
 
