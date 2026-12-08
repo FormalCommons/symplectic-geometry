@@ -236,6 +236,26 @@ private theorem IsWeinsteinStructure.mem_criticalPoints_and_stableSet_subset [T2
     rw [hCfix _ hqC]
     linarith
 
+omit [NormedSpace ℂ E] [FiniteDimensional ℂ E] [TopologicalSpace M] [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The values of `f` on a disc `ι'` that agrees with `ι` on the closed unit ball, where
+`f₁ ∘ ι = c (1 - ‖·‖²)` with `c > 0`, and `f = f₁` off a set `K₁` on which `f` and `f₁` are
+positive: `f > 0` on the open disc and `f = 0` on the sphere. -/
+private theorem pos_and_eq_zero_of_eqOn_closedBall {F : Type*} [NormedAddCommGroup F]
+    {ι ι' : F → M} (hιι : ∀ x : F, ‖x‖ ≤ 1 → ι' x = ι x) {f f₁ : M → ℝ} {K₁ : Set M}
+    (hK₁f : ∀ y ∈ K₁, 0 < f y) (hK₁f₁ : ∀ y ∈ K₁, 0 < f₁ y) (hff₁ : ∀ y ∉ K₁, f₁ y = f y)
+    {c : ℝ} (hc : 0 < c) (hf₁ι : ∀ x : F, ‖x‖ ≤ 1 → f₁ (ι x) = c * (1 - ‖x‖ ^ 2)) :
+    (∀ x : F, ‖x‖ < 1 → 0 < f (ι' x)) ∧ (∀ x : F, ‖x‖ = 1 → f (ι' x) = 0) := by
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · rw [hιι x hx.le]
+    by_cases hxK : ι x ∈ K₁
+    · exact hK₁f _ hxK
+    have h : ‖x‖ ^ 2 < 1 := pow_lt_one₀ (norm_nonneg x) hx two_ne_zero
+    rw [← hff₁ _ hxK, hf₁ι x hx.le]
+    exact mul_pos hc (sub_pos.2 h)
+  · have h0 : f₁ (ι x) = 0 := by rw [hf₁ι x hx.le, hx, one_pow, sub_self, mul_zero]
+    have hxK : ι x ∉ K₁ := fun h ↦ (hK₁f₁ _ h).ne' h0
+    rw [hιι x hx.le, ← hff₁ _ hxK, h0]
+
 /-- A disc attached `J`-orthogonally to `{φ ≤ 0}` on `M`, inside an open set `O` where `J` is
 integrable, lifts to a disc attached J-orthogonally to `{φ ∘ e ≤ 0}` on the complex manifold of
 `J` on `O`, with `e : N → M` its map: the conditions on values move along `e ∘ lift = ι`, and
@@ -639,9 +659,14 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet hndE
       (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S
       (hSU'.eval₂_pos hE.isSymplectic.isNondegenerate (hclW₂ (subset_closure (hι'W₂ x))).1.1)
+  have hval := pos_and_eq_zero_of_eqOn_closedBall (ι' := ι') (fun x hx ↦ by
+      rw [hι', Function.comp_apply, hσ'id (mem_ball_zero_iff.2 (hx.trans_lt hr₃1)), id])
+    hK₁f hK₁f₁ hff₁ hp fun x hx ↦ by
+      rw [hιf x (mem_ball_zero_iff.2 (hx.trans_lt (hR1.trans hRr)))]
   have hatt : IsJOrthogonallyAttached E (f ∘ IntegrableModel.val hJ)
       (IntegrableModel.lift hJ ι' hι'O) :=
-    isJOrthogonallyAttached_lift hJ hι'O (fun x _ ↦ hfs.mdifferentiableAt (by simp)) sorry sorry sorry sorry
+    isJOrthogonallyAttached_lift hJ hι'O (fun x _ ↦ hfs.mdifferentiableAt (by simp)) hval.1 hval.2
+      sorry sorry
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     hφs hφK hφc hι'e hι'O hιR (h := hatt) (φ' := φ') (r := r₃) hr₃1
