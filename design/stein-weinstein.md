@@ -20931,8 +20931,8 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero
     [SigmaCompactSpace M] [CompactSpace Q] {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
     (i : SmoothEmbedding J I ∞ Q M) {f₁ : C^∞⟮J, Q; I, M⟯}
     (e : SmoothIsotopy i.toContMDiffMap f₁)
-    (he : ∀ t,
-      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    (he : ∀ t, SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ)) :
     ∃ Ψ : Diffeotopy J ∞ Q, (e.precompDiffeotopy Ψ).velocityForm σ = 0 ∧
       ∀ t, TauCeti.mpullback J I (fun q ↦ e (t, Ψ (t, q))) σ.val =
         TauCeti.mpullback J I i σ.val
