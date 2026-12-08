@@ -227,8 +227,8 @@ theorem localPullback_restrictOpen_toEndomorphism_of_eventuallyEq {U V : Opens X
     (hqx : (fun y ↦ (q y : X)) =ᶠ[𝓝 x] Subtype.val) :
     (localPullback hq (J.restrictOpen V)).toEndomorphism x =
       (J.restrictOpen U).toEndomorphism x := by
-  have hq' : IsLocalDiffeomorph I I ∞ (Subtype.val ∘ q) := fun y ↦
-    (hq y).comp (K := I) (P := X) (TauCeti.isLocalDiffeomorph_subtype_val (q y))
+  have hq' : IsLocalDiffeomorph I I ∞ (Subtype.val ∘ q) :=
+    IsLocalDiffeomorph.subtypeVal_comp_iff.2 hq
   rw [← localPullback_subtype_val J V, ← localPullback_comp hq _ hq',
     ← localPullback_subtype_val J U]
   exact localPullback_toEndomorphism_congr hq' _ J hqx
