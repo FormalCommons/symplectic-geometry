@@ -40,6 +40,9 @@ eventually constant, with the sets `V n` as neighbourhoods.
 
 ## Main results
 
+* `SymplecticGeometry.IsLocallyEventuallyConst.of_forall_apply_eq`: a sequence whose terms no
+  longer change on the `k`-th set of an open cover from index `k` on is locally eventually
+  constant.
 * `SymplecticGeometry.eventualValue_eq_of_eventually`: where the sequence is eventually equal to
   `a`, the eventual value is `a`.
 * `SymplecticGeometry.eventuallyEq_eventualValue`: on a neighbourhood where the sequence is
@@ -77,6 +80,15 @@ def IsLocallyEventuallyConst [TopologicalSpace X] (f : ℕ → ∀ x, β x) : Pr
 theorem isLocallyEventuallyConst_def [TopologicalSpace X] (f : ℕ → ∀ x, β x) :
     IsLocallyEventuallyConst f ↔ ∀ x, ∃ k₀, ∀ᶠ y in 𝓝 x, ∀ k ≥ k₀, f k y = f k₀ y :=
   Iff.rfl
+
+/-- A sequence `f` such that `f n = f k` on the open set `U k` whenever `k ≤ n`, for open sets
+`U k` that cover the space, is eventually constant near each point. -/
+theorem IsLocallyEventuallyConst.of_forall_apply_eq [TopologicalSpace X] {f : ℕ → ∀ x, β x}
+    {U : ℕ → Set X} (hU : ∀ k, IsOpen (U k)) (hcov : ∀ x, ∃ k, x ∈ U k)
+    (h : ∀ {k n : ℕ}, k ≤ n → ∀ {x : X}, x ∈ U k → f n x = f k x) :
+    IsLocallyEventuallyConst f := fun x ↦ by
+  obtain ⟨k, hk⟩ := hcov x
+  exact ⟨k, Filter.mem_of_superset ((hU k).mem_nhds hk) fun y hy n hn ↦ h hn hy⟩
 
 /-- A constant sequence is eventually constant near each point. -/
 theorem isLocallyEventuallyConst_const [TopologicalSpace X] (g : ∀ x, β x) :
