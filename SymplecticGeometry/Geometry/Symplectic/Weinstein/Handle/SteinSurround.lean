@@ -404,7 +404,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   set j := (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap with hj
   have hspan : Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
       Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-        EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)) = T.map j ⊔ C₁ := sorry
+        EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)) = T.map j ⊔ C₁ := by
+    -- `span (j '' T ∪ C₁) = span (j '' T) ⊔ C₁ = T.map j ⊔ C₁`; still to prove.
+    sorry
   have hCJ' : ∀ v ∈ C₁, J'.toEndomorphism (ι' 0) v ∈ C₁ := hι'0 ▸ hC₁J
   have hC' : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
