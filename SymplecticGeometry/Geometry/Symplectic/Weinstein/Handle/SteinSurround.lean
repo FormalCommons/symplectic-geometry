@@ -393,11 +393,39 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       have hxE : x ∈ criticalPoints 𝓘(ℝ, E) (ft 1) := hev.mem_criticalPoints_iff.1 hxc
       have hxf := (hclW₂ (subset_closure hx₂)).1.2
       exact Or.inl ((hc ⟨hCcrit 1 hxE, hxf.1.le, hxf.2.le⟩ : x = p).trans hι'0.symm)
+  -- The Hessian data of 19k at `p`, read for `ι'`, whose derivative at `0` is that of `ι`.
+  have hι'ι : ι' =ᶠ[𝓝 0] ι :=
+    Filter.eventually_of_mem (isOpen_ball.mem_nhds (mem_ball_self (by linarith : (0 : ℝ) < r₃)))
+      fun x hx ↦ by rw [hι', Function.comp_apply, hσ'id hx, id]
+  have hd : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0 =
+      mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 := hι'ι.mfderiv_eq
+  set T := LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0).toLinearMap
+    with hTdef
+  set j := (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap with hj
+  have hspan : Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
+      Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
+        EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)) = T.map j ⊔ C₁ := sorry
+  have hCJ' : ∀ v ∈ C₁, J'.toEndomorphism (ι' 0) v ∈ C₁ := hι'0 ▸ hC₁J
+  have hC' : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J'.toEndomorphism (ι' 0)).toLinearMap) C₁ := by
+    rw [hd, hι'0]
+    exact hC₁
+  have hHp : criticalHessian 𝓘(ℝ, E) φ' (ι' 0) = criticalHessian 𝓘(ℝ, E) f₁ p := by
+    rw [hι'0]
+    exact criticalHessian_congr_of_eventuallyEq hφ'p
+  have hT' : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap).restrict
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap)).PosDef := by
+    rw [hHp, hd]
+    rintro ⟨v, hv⟩ hv0
+    have h := hT₁ v hv fun h ↦ hv0 (Subtype.ext h)
+    rw [QuadraticMap.restrict_apply, _root_.neg_apply, LinearMap.BilinMap.toQuadraticMap_apply]
+    exact neg_pos.2 h
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
     hφ'O (hφ's := sorry) hφ'φ hφ'c hφ'ι
-    hφ'0 hcrit (hCJ := sorry) (hC := sorry) (hT := sorry)
+    hφ'0 hcrit hCJ' hC' hT'
     (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
     (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) hιU₀
