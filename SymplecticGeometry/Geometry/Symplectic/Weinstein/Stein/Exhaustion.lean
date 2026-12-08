@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Critical
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Limit
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Recursion
-import TauCeti.Geometry.Manifold.MFDeriv.Exp
 
 /-!
 # Stein structures on Weinstein manifolds
@@ -113,10 +112,9 @@ theorem exists_areWeinsteinHomotopic_isSteinStructureOn_top [T2Space M]
   -- The rescaling of the start of the induction by `h 0 0`.
   have hW₀ := S.isWeinsteinStructure 0 0
   have hH₃ := hW₀.isWeinsteinHomotopy_rescale (X := S.X 0 0) (h := h 0 0)
-    (fun x ↦ by rw [hh]; exact Real.exp_pos _) fun x ↦ by
-      rw [hh, Function.comp_def, mvfderiv_exp
-        (hW₀.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) x), smul_apply, smul_eq_mul]
-      exact mul_nonneg (Real.exp_pos _).le (hW₀.isGradientLike.mvfderiv_apply_nonneg x)
+    (fun x ↦ by rw [hh]; exact Real.exp_pos _) fun x ↦ hh 0 0 ▸
+      hW₀.isGradientLike.mvfderiv_exp_comp_apply_nonneg
+        (hW₀.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) x)
   -- The glued rescaled pieces, and their barrier.
   have hH₄ := S.isWeinsteinHomotopy_infiniteConcat hh hh'
   have hc₄ := S.isRegularBarrier_infiniteConcat
