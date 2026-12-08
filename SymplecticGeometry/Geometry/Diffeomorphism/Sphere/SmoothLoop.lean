@@ -93,7 +93,7 @@ theorem exists_contMDiff_homotopy_mul_rotationLoop {γ : AddCircle (1 : ℝ) →
     · refine ContMDiffAt.contMDiffWithinAt <|
         (hγ.comp ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)).contMDiffAt
           |>.congr_of_eventuallyEq ?_
-      filter_upwards [(isOpen_Iio.preimage (continuous_fst.comp continuous_fst)).mem_nhds hq]
+      filter_upwards [(continuous_fst.comp continuous_fst).continuousAt.eventually_lt_const hq]
         with q' hq'
       simp [hG0 hq']
     · refine ContMDiffAt.contMDiffWithinAt <|
@@ -101,7 +101,7 @@ theorem exists_contMDiff_homotopy_mul_rotationLoop {γ : AddCircle (1 : ℝ) →
           ((contMDiff_uncurry_rotationLoop ε).comp
             ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd))).contMDiffAt
           |>.congr_of_eventuallyEq ?_
-      filter_upwards [(isOpen_Ioi.preimage (continuous_fst.comp continuous_fst)).mem_nhds hq]
+      filter_upwards [(continuous_fst.comp continuous_fst).continuousAt.eventually_const_lt hq]
         with q' hq'
       simp [hG1 hq']
   -- Smooth it relative to the ends, inside the clopen set `diffPlus`.

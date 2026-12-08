@@ -753,7 +753,7 @@ theorem isSymplecticMap_discBundleEmbedding :
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ < ε
   · -- Near the zero section, `Θ` is the tube `Ψ`.
     have hev : discBundleEmbedding f hW ι e hk hε hkε hsrc he =ᶠ[𝓝 y] Ψ :=
-      (hν.continuousAt.eventually_lt continuousAt_const hy).mono fun z hz ↦
+      (hν.continuousAt.eventually_lt_const hy).mono fun z hz ↦
         discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he hz
     rw [hev.mpullback_eq]
     exact hΨ.mpullback_apply (mem_of_forall_discBundlePolar_mem hsrc hy.le)
@@ -781,9 +781,9 @@ theorem isSymplecticMap_discBundleEmbedding :
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
           (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖)]
         fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k)
-          (PowerBundle ((f : B → M) *ᵖ P) k) (Bundle.sphereScale p) :=
-      Filter.eventually_of_mem ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2))
-        continuous_const).mem_nhds hkr) fun q hq ↦ val_discBundlePolar hq
+          (PowerBundle ((f : B → M) *ᵖ P) k) (Bundle.sphereScale p) := by
+      filter_upwards [(continuous_const.mul (continuous_snd.pow 2)).continuousAt.eventually_lt_const
+        hkr] with q hq using val_discBundlePolar hq
     rw [← hφ]
     refine (mpullback_apply_eq_mpullback_apply_iff hsurj).1 ?_
     rw [← mpullback_comp_at hDd ((hΘ _).mdifferentiableAt (by simp)), SmoothForm.coe_mpullback,

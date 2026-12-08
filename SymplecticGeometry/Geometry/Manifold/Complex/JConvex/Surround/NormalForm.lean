@@ -449,8 +449,8 @@ theorem exists_contDiff_fderiv_apply_self_eq_on_sphere {g : F → ℝ} (hg : Con
     contDiff_const.add (by simpa only [smul_eq_mul] using
       hbU.contDiff_smul_of_tsupport_subset hU hψU htsU)
   have hτout : ∀ y, w / 2 < |‖y‖ - 1| → τ =ᶠ[𝓝 y] fun _ ↦ 1 := fun y hy ↦ by
-    filter_upwards [(isOpen_lt (f := fun _ : F ↦ w / 2) (g := fun z : F ↦ |‖z‖ - 1|)
-      continuous_const (by fun_prop)).mem_nhds hy] with z hz
+    filter_upwards [(continuous_norm.sub continuous_const).abs.continuousAt.eventually_const_lt hy]
+      with z (hz : w / 2 < |‖z‖ - 1|)
     simp [τ, hhw _ (le_of_lt hz)]
   have hτd : ∀ y ∈ U, fderiv ℝ τ y y =
       deriv h (‖y‖ - 1) * ‖y‖ * b y + h (‖y‖ - 1) * fderiv ℝ b y y := fun y hy ↦ by
