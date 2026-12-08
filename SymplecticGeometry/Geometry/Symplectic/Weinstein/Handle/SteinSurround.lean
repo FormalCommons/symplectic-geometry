@@ -205,7 +205,8 @@ levels `a₁ < a₂ < -3ε` such that `p` is the only critical point of `f` in
 `f ⁻¹' [a₁, f p + ε]`, its conclusion holds, with end structure `E = (ωE, XE, fE)`, and
 moreover there are a function `ψ'`, a level `c₀ > f p`, an open set `W` and a Stein structure
 `(σS, XS, ψ')` for `J'` on `W` with `{x ∈ W | ψ' x ≤ c₀}` compact, and an open set `O₈ ⊆ W`
-around `{f < -2ε}`, `Δ⁻` and the closed unit disc, such that
+around `{f < -2ε}`, the closed unit disc and the part `Δ⁻` of the stable set of `p` for
+`(σ₁, X₁, f₁)` where `a₂ ≤ f₁ ≤ 0`, such that
 
 * `(σS, XS, ψ')` equals `E` over `O₈`;
 * `ψ' < -2ε` exactly where `f < -2ε`;
@@ -473,6 +474,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt (hR1.trans hRr))
     have : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) (mem_closedBall_zero_iff.1 hx)
+    -- The goal is membership in a preimage of `Ioi (-ε)`, which unfolds to this.
     change -ε < f (ι x)
     rw [← hff₁ _ hxK, hιf x hxr]
     linarith [mul_nonneg hp.le (sub_nonneg.2 this)]
