@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Jet
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
@@ -49,6 +50,10 @@ then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
 A differentiable real function `g` with no zero has the same critical points as `-log ∘ g`
 (`TauCeti.criticalPoints_neg_log_comp`), by Tau Ceti's `TauCeti.mem_criticalPoints_scalar_comp_iff`,
 since the derivative `-1/s` of `s ↦ -log s` vanishes nowhere.
+
+Adding a constant `c` to `f` changes neither its critical points
+(`TauCeti.criticalPoints_add_const`), by Tau Ceti's `TauCeti.mvfderiv_add_const`, nor, up to the
+shift by `c`, its regular values (`TauCeti.isRegularValue_add_const_iff`).
 
 On a boundaryless manifold, criticality at the point over `z` in the target of an extended chart
 is the vanishing of the first chart jet `ContMDiffMap.chartIteratedFDeriv g a 1` at `z`
@@ -132,6 +137,20 @@ theorem criticalPoints_neg_log_comp {g : M → ℝ} (hg : MDifferentiable I 𝓘
     criticalPoints I (fun y ↦ -Real.log (g y)) = criticalPoints I g :=
   Set.ext fun x ↦ mem_criticalPoints_scalar_comp_iff (φ := fun t ↦ -Real.log t) (hg x)
     (by simpa [Real.deriv_log] using hg₀ x)
+
+omit [IsManifold I 1 M] in
+/-- Adding a constant to a function does not change its critical points. -/
+@[simp]
+theorem criticalPoints_add_const (f : M → ℝ) (c : ℝ) :
+    criticalPoints I (fun y ↦ f y + c) = criticalPoints I f :=
+  Set.ext fun x ↦ by simp only [mem_criticalPoints, mvfderiv_add_const]
+
+omit [IsManifold I 1 M] in
+/-- A value `v` is regular for `f + c` exactly when `v - c` is regular for `f`. -/
+theorem isRegularValue_add_const_iff (c : ℝ) {v : ℝ} :
+    IsRegularValue I 𝓘(ℝ) (fun y ↦ f y + c) v ↔ IsRegularValue I 𝓘(ℝ) f (v - c) := by
+  simp only [isRegularValue_iff_notMem_image_criticalPoints, criticalPoints_add_const, mem_image,
+    eq_sub_iff_add_eq]
 
 section Chart
 

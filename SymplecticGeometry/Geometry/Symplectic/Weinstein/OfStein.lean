@@ -129,6 +129,8 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   `SymplecticGeometry.IsSteinStructureOn.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le`
   (on a larger open set where `J` is integrable and `f` smooth, the pointwise conditions hold
   at the points of the complex manifold of `J` that lie over `O`).
+* `SymplecticGeometry.isSteinStructureOn_add_const_iff`: adding a constant to `f` keeps a Stein
+  structure, since it changes neither `ω_φ` nor the Liouville field nor plurisubharmonicity.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff` and
   `SymplecticGeometry.mfderiv_val_dCLiouvilleField_compVal_map`: along the holomorphic map
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
@@ -819,6 +821,30 @@ theorem IsSteinStructureOn.eq_of_eqOn (h : IsSteinStructureOn J σ X f O)
   rwa [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
     TauCeti.mpullback_apply_eq_mpullback_apply_iff
       (IntegrableModel.bijective_mfderiv_val hK p).2] at H
+
+/-- **Adding a constant to the function.** For a real constant `c`, `(J, σ, X, f + c)` is a Stein
+structure on `O` exactly when `(J, σ, X, f)` is one. -/
+@[simp]
+theorem isSteinStructureOn_add_const_iff (c : ℝ) :
+    IsSteinStructureOn J σ X (fun x ↦ f x + c) O ↔ IsSteinStructureOn J σ X f O := by
+  have key {g : M → ℝ} (a : ℝ) (h : IsSteinStructureOn J σ X g O) :
+      IsSteinStructureOn J σ X (fun x ↦ g x + a) O := by
+    obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
+    have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (fun x ↦ g x + a) O := hc.add contMDiffOn_const
+    have happ (p) : IntegrableModel.compVal hK hc' p = IntegrableModel.compVal hK hc p + a := by
+      simp
+    -- The one-form `-dφ ∘ i` does not see the constant.
+    have hl := covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
+      (J := ofComplexManifold E ((J.restrictOpen O).IntegrableModel hK)) (g := (· + a))
+      (g' := ContMDiffMap.const 1) happ fun _ ↦ (hasDerivAt_id _).add_const a
+    rw [SmoothForm.funSMulₗ_const, one_smul] at hl
+    refine ⟨hK, hc', fun p ↦ ?_, by rw [hpull, hl], fun p ↦ ?_⟩
+    · rw [show ⇑(IntegrableModel.compVal hK hc') = fun y ↦ 1 * IntegrableModel.compVal hK hc y + a
+        from funext fun y ↦ by rw [happ, one_mul]]
+      exact (hpsh p).const_mul_add a one_pos
+    · rw [dCLiouvilleField_eq_of_eq_mul_add (φ := IntegrableModel.compVal hK hc) one_ne_zero
+        fun y ↦ by rw [happ, one_mul], hfield p]
+  exact ⟨fun h ↦ by simpa using key (-c) h, key c⟩
 
 open IntegrableModel in
 /-- **Strict plurisubharmonicity moves along the induced map.** Let `K'` and `K` be integrable

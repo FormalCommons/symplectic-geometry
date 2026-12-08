@@ -58,6 +58,8 @@ results that need it take.
   below.
 * `SymplecticGeometry.IsWeinsteinStructure.comp_of_tendsto_atTop`: the case of an `h` with
   `h' > 0` everywhere that tends to infinity at infinity, where both conditions hold.
+* `SymplecticGeometry.isWeinsteinStructure_add_const_iff`: `(ω, X, f + c)` is a Weinstein
+  structure exactly when `(ω, X, f)` is one, by the case `h = (· + c)` of the previous item.
 * `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, Y, g)` is a Weinstein structure
   for a smooth Liouville field `Y` that equals `X` off a compact set and a smooth `g` that equals
   `f` off a compact set, for which `Y` is gradient-like, and whose critical points in that set are
@@ -376,6 +378,17 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
     exact ((hZ.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq hgh).congr_field hYZ
 
 end IsWeinsteinStructure
+
+/-- **Adding a constant to the function.** For a real constant `c`, `(ω, X, f + c)` is a
+Weinstein structure exactly when `(ω, X, f)` is one. -/
+@[simp]
+theorem isWeinsteinStructure_add_const_iff (c : ℝ) :
+    IsWeinsteinStructure ω X (fun x ↦ f x + c) ↔ IsWeinsteinStructure ω X f := by
+  have key {g : M → ℝ} (a : ℝ) (hg : IsWeinsteinStructure ω X g) :
+      IsWeinsteinStructure ω X (fun x ↦ g x + a) :=
+    hg.comp_of_tendsto_atTop (h := (· + a)) (contDiff_id.add contDiff_const) (fun _ ↦ by simp)
+      (Filter.tendsto_atTop_add_const_right _ a Filter.tendsto_id)
+  exact ⟨fun h ↦ by simpa using key (-c) h, key c⟩
 
 /-! ### The radial Weinstein structure of a symplectic vector space -/
 

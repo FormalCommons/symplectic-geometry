@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
@@ -38,7 +39,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
 ## Main declarations
 
 * `SymplecticGeometry.IsRegularBarrier E f c`: `c` is a regular barrier of the family `f`, with
-  `SymplecticGeometry.IsRegularBarrier.comp`, `.symm`, `.trans` and `.comp_diffeomorph`.
+  `SymplecticGeometry.IsRegularBarrier.comp`, `.symm`, `.trans`, `.comp_diffeomorph` and
+  `.add_const`.
 * `SymplecticGeometry.isRegularBarrier_const`: a strictly increasing sequence of values, tending
   to infinity and regular for every function of the family, is a time-independent regular barrier.
   With `SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`, the function
@@ -47,7 +49,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   that move linearly in time between two such sequences, and are regular for `f t` at each time,
   form a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy`: the predicate on a family `(ω, X, f)`, with
-  `SymplecticGeometry.isWeinsteinHomotopy_iff`.
+  `SymplecticGeometry.isWeinsteinHomotopy_iff`, and
+  `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff`: adding a constant to the functions, with
+  the barrier shifted by the same constant.
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`: the functions of a Weinstein
   homotopy have a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy.refl`: the constant family of a Weinstein structure.
@@ -270,6 +274,16 @@ protected theorem comp_diffeomorph (hc : IsRegularBarrier E f c) {M' : Type*}
   eventually_le := hc.eventually_le
   isRegularValue k t := ((Ψ t).isRegularValue_comp_iff hn).2 (hc.isRegularValue k t)
 
+/-- **Shifting a regular barrier.** If `c` is a regular barrier of `f`, then `c + a` is a regular
+barrier of `f + a`, for a real constant `a`. -/
+protected theorem add_const (hc : IsRegularBarrier E f c) (a : ℝ) :
+    IsRegularBarrier E (fun t x ↦ f t x + a) fun k t ↦ c k t + a where
+  contMDiff k := (hc.contMDiff k).add contMDiff_const
+  strictMono t := (hc.strictMono t).add_const a
+  eventually_le C := by
+    filter_upwards [hc.eventually_le (C - a)] with k hk t using by linarith [hk t]
+  isRegularValue k t := (isRegularValue_add_const_iff a).2 (by simpa using hc.isRegularValue k t)
+
 end IsRegularBarrier
 
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
@@ -309,6 +323,21 @@ theorem isWeinsteinHomotopy_iff :
   ⟨fun h ↦ ⟨h.isSmoothFamily, h.contMDiff_field, h.contMDiff_function, h.isWeinsteinStructure,
       h.exists_isRegularBarrier⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅⟩⟩
+
+/-- **Adding a constant to the functions.** For a real constant `c`,
+`t ↦ (ω t, X t, f t + c)` is a Weinstein homotopy exactly when `t ↦ (ω t, X t, f t)` is one. A
+regular barrier `b` of `f` gives the regular barrier `b + c` of `f + c`
+(`SymplecticGeometry.IsRegularBarrier.add_const`). -/
+@[simp]
+theorem isWeinsteinHomotopy_add_const_iff (c : ℝ) :
+    IsWeinsteinHomotopy ω X (fun t x ↦ f t x + c) ↔ IsWeinsteinHomotopy ω X f := by
+  have key {g : unitInterval → M → ℝ} (a : ℝ) (h : IsWeinsteinHomotopy ω X g) :
+      IsWeinsteinHomotopy ω X (fun t x ↦ g t x + a) := by
+    obtain ⟨b, hb⟩ := h.exists_isRegularBarrier
+    exact ⟨h.isSmoothFamily, h.contMDiff_field, h.contMDiff_function.add contMDiff_const,
+      fun t ↦ (isWeinsteinStructure_add_const_iff a).2 (h.isWeinsteinStructure t),
+      ⟨_, hb.add_const a⟩⟩
+  exact ⟨fun h ↦ by simpa using key (-c) h, key c⟩
 
 namespace IsWeinsteinHomotopy
 
