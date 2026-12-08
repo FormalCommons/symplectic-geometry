@@ -15301,7 +15301,8 @@ is the identity, so `θ = fE` there, and the functions of the family are
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
   homotopy `(ω, X, ft)` with `ft 0 = f`,
   `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
-  `f > a`, `ft 1 = θ` near
+  `f > a`, `ft t = f` at each critical point `x` of `f` with
+  `c₄ ≤ f x`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
   outside `(a, c₄)` regular for every `ft t`.
   Expected size: 300 lines.
