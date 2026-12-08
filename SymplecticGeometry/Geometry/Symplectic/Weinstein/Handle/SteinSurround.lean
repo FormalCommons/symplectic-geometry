@@ -379,10 +379,24 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       simp only [Set.mem_Ioi]
       linarith⟩
     exact ⟨x, hx, by rw [hι', Function.comp_apply, hσ'id hx, id]⟩
+  have hφ'c : ∀ x ∈ O₇, x ∈ criticalPoints 𝓘(ℝ, E) φ' → x = ι' 0 ∨ f x < 0 := by
+    rintro x (hx₁ | hx₂) hxc
+    · -- On `W₁`, `φ' = f`, whose critical points below `δ` lie below `0`.
+      have hev : φ' =ᶠ[𝓝 x] f := Filter.eventually_of_mem (W₁.isOpen.mem_nhds hx₁) hφ'W₁
+      have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f := hev.mem_criticalPoints_iff.1 hxc
+      refine Or.inr (lt_of_not_ge fun h0 ↦ ?_)
+      have hxδ : f x < δ := hx₁.1.1
+      obtain rfl : x = p := hc ⟨hxf, by linarith, by linarith⟩
+      linarith
+    · -- On `W₂`, `φ' = ft 1`, whose critical points are those of `f`, so `p` there.
+      have hev : φ' =ᶠ[𝓝 x] ft 1 := Filter.eventually_of_mem (hW₂o.mem_nhds hx₂) hφ'W₂
+      have hxE : x ∈ criticalPoints 𝓘(ℝ, E) (ft 1) := hev.mem_criticalPoints_iff.1 hxc
+      have hxf := (hclW₂ (subset_closure hx₂)).1.2
+      exact Or.inl ((hc ⟨hCcrit 1 hxE, hxf.1.le, hxf.2.le⟩ : x = p).trans hι'0.symm)
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
-    hφ'O (hφ's := sorry) hφ'φ (hφ'c := sorry) hφ'ι
+    hφ'O (hφ's := sorry) hφ'φ hφ'c hφ'ι
     hφ'0 hcrit (hCJ := sorry) (hC := sorry) (hT := sorry)
     (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
