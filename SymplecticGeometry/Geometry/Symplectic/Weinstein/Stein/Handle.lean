@@ -50,8 +50,10 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
 
-The existence theorem is steps 11 and 12 of the library's proof of Theorem 13.6 of
-[CieliebakEliashberg2012], with a point as parameter space, one critical level at a time.
+The existence theorem gives the outcome of steps 1 to 12 of the library's proof of
+Proposition 13.12 of [CieliebakEliashberg2012], which follows the proof of their Theorem 13.6
+with a point as parameter space. Its proof adds step 11 and the end of step 12 to the result of
+step 10.
 
 ## References
 
@@ -229,6 +231,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
         rw [(hreg t).2]
         exact fun h ↦ (mem_Iic.1 h).not_gt (hmc'.trans_le hx)
       exact iff_of_false (hdF t x hx).not_ge h₂
+  /- End of step 12: the end structure stays Stein on the part `{f < c'}` of `O'`. -/
   refine ⟨{
     σt := ω'
     Xt := X'
