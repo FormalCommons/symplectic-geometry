@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.RelativePoincare
@@ -51,6 +52,13 @@ back from the tube in `U` to its image `W` in `M` along the diffeomorphism
 derivative, and `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`, the form of Tau
 Ceti's `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero` for a boundaryless
 source model, shows that this pullback keeps the zero first jet at the points `f q`.
+
+**One neighbourhood for all closed forms.** For a smooth embedding `j : Q → U` into an open
+set `U ⊆ M`, there is one open set `V` of `M` with `j(Q) ⊆ V ⊆ U` on which every closed real
+`(k + 1)`-form on `U` with zero pullback along `j` is exact
+(`TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`). Tau Ceti's lemma gives a tube in `U`
+that does not depend on the form, and the primitive moves from the tube to its image in `M` by
+`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq`.
 
 **Vanishing near a set where the forms agree.** Let `f`, `η₀` and `η₁` be as in the first
 theorem, of degree `k + 2`, let `O₁` be an open set on which `η₁ = η₀`, and `L ⊆ O₁` closed.
@@ -111,6 +119,8 @@ it is a primitive.
   on a tube around `f(Q)`.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_of_isOpen`: a primitive, near
   `f(Q) ∩ U`, of a form closed on an open set `U` and vanishing at the points `f q` of `U`.
+* `TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`: an open `V` with `j(Q) ⊆ V ⊆ U` on
+  which every closed real form on `U` with zero pullback along `j` is exact.
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`: the
   primitive of `η₁ - η₀`, vanishing along `f(Q)` and near a closed set where `η₁ = η₀`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`: a primitive of `θ` near
@@ -249,6 +259,31 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
       (e.symm.contMDiff.contMDiffAt.of_le (by simp)) (by rw [he]; exact hβ0 ⟨q, hq⟩) ?_
     rw [he]
     exact (hβ1 ⟨q, hq⟩ (by rw [hηx, hg]; exact hθf q hq)).hasFDerivWithinAt
+
+open TopologicalSpace in
+/-- **A neighbourhood of the image on which closed forms with zero pullback are exact.** Let
+`U ⊆ M` be open and `j : Q → U` a smooth embedding. Then there is an open set `V ⊆ U` of `M`
+containing every point `j q` such that every closed smooth real `(k + 1)`-form on `U` whose
+pullback along `j` vanishes is exact on `V`. The set `V` does not depend on the form or on
+`k`. -/
+theorem exists_forall_mem_exactForms {U : Opens M} (j : SmoothEmbedding J I ∞ Q U) :
+    ∃ (V : Opens M) (hVU : V ≤ U), (∀ q, (j q : M) ∈ V) ∧
+      ∀ {k : ℕ} (α : SmoothForm I U ℝ (k + 1)), mextDeriv α.val = 0 →
+        SmoothForm.mpullback j j.contMDiff α = 0 →
+        SmoothForm.mpullback (Opens.inclusion hVU) (contMDiff_inclusion hVU) α ∈
+          exactForms I V (k + 1) := by
+  obtain ⟨W, -, hjW, hW⟩ := j.exists_isSmoothForm_relative_primitive (F := ℝ) isOpen_univ
+    (subset_univ _)
+  refine ⟨Opens.imageVal W, Opens.imageVal_le W,
+    fun q ↦ Opens.mem_imageVal.2 ⟨(j q).property, hjW ⟨q, rfl⟩⟩, fun {k} α hdα hjα ↦ ?_⟩
+  obtain ⟨β, hβ, hdβ, -⟩ := hW (k := k) (r := ⊤) le_top α.isSmoothForm hdα
+    (by rw [← SmoothForm.coe_mpullback _ j.contMDiff, hjα, ZeroMemClass.coe_zero])
+  refine (exactForms_succ (I := I) (M := Opens.imageVal W) k).symm ▸
+    ⟨SmoothForm.mpullback _ (Opens.diffeomorphImageVal (I := I) (n := ∞) W).symm.contMDiff
+      ⟨β, hβ.mem_smoothBundleForms⟩, Subtype.ext ?_⟩
+  rw [mextDerivₗ_apply]
+  exact SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
+    (by rw [SmoothForm.coe_mpullback]; exact hdβ)
 
 open TopologicalSpace Filter Topology in
 /-- **A relative primitive vanishing near a set where the forms agree.** Let `f : Q → M` be a
