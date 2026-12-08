@@ -71,7 +71,7 @@ for Theorem 17 of [Giroux2017], the case of a Weinstein domain.
 
 The last item is Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
 `ω`; the one-forms `(κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω` are primitives of `σ t - ω`, form a smooth
-family (`SymplecticGeometry.IsSmoothFamily.interiorₗ`), and vanish on `{f ≥ c₁}`, so off a
+family (`SymplecticGeometry.IsSmoothFamily.interiorₗ`), and vanish on `{f > c₁}`, so off a
 compact sublevel. `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily` then
 gives the diffeotopy.
 
