@@ -46,11 +46,10 @@ with the form of `ψ` restricting to `σ`.
 ## Implementation notes
 
 The completion `Ŵ` of `W` carries a Weinstein structure `(ω̂, Ŷ, F)`
-(`SymplecticGeometry.IsWeinsteinDomain.exists_completion_function` and
-`SymplecticGeometry.IsWeinsteinDomain.isWeinsteinStructure_completion`), with `F = c` on `∂W`
-and `F > c` on the rest of the end. `Ŵ` is modelled on `EuclideanSpace ℝ (Fin (n + 1))`; a real
-linear equivalence of that space with `E` re-models it on `E` (`SymplecticGeometry.Remodel`), and
-the Weinstein structure moves there along `(remodelDiffeomorph Φ Ŵ).symm`
+(`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`), with `F = c` on
+`∂W` and `F > c` on the rest of the end. `Ŵ` is modelled on `EuclideanSpace ℝ (Fin (n + 1))`; a
+real linear equivalence of that space with `E` re-models it on `E` (`SymplecticGeometry.Remodel`),
+and the Weinstein structure moves there along `(remodelDiffeomorph Φ Ŵ).symm`
 (`SymplecticGeometry.IsWeinsteinStructure.pullback`). All critical points of `F` lie below `c`, so
 `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
 gives a Stein structure on all of the re-modelled completion with the same form, whose field is
@@ -62,10 +61,10 @@ the inclusion in `Ŵ` followed by the two diffeomorphisms. The form restricts to
 `F > c₁` by `SymplecticGeometry.IsStrongFilling.mfderiv_toCompletion_apply`, and a point below
 the level `c` of `Ŵ` is the image of an interior point of `W`.
 
-The function `ρ` is `F - c` read in `N`. Since `F` increases strictly along the lines of the end
-(`SymplecticGeometry.IsGradientLike.strictMonoOn_comp`), `F < c` at the interior points of `W`,
-so `{F ≤ c}` is `W` and `{F = c}` is `∂W`. For the regular level,
-`SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`
+The function `ρ` is `F - c` read in `N`, and `{F ≤ c}` is `W` and `{F = c}` is `∂W`
+(`SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range` and
+`SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`). For the
+regular level, `SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`
 (`Weinstein/Stein/Level.lean`) moves `{ρ ≤ 0}` onto the sublevel `{ψ ≤ 0}` of a new function `ψ`
 by a diffeomorphism `Θ` with `Θ^* ω_ψ = ω_φ` on `{ρ ≤ 0}`; the critical points of `ψ` there are
 among those of `φ`, which lie in the compact image of `W` and are finitely many there, since `φ`
@@ -93,44 +92,6 @@ variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHal
 
 namespace IsWeinsteinDomain
 
-/-- A function on the completion as in `exists_completion_function`, for which the field of the
-completion is gradient-like and which is `c` on `∂W`, is less than `c` at the interior points of
-`W`: off the collar it is `f`, and on the collar it increases strictly along the lines of the end
-up to the value `c` on `∂W`. -/
-private theorem lt_of_mem_interior_of_completion (hW : IsWeinsteinDomain σW Y f c) {δ : ℝ}
-    (hδ : 2 * δ < hW.isStrongFilling.collarWidth) {F : hW.isStrongFilling.Completion → ℝ}
-    (hF : IsWeinsteinStructure hW.isStrongFilling.completionForm
-      hW.isStrongFilling.completionField F)
-    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
-      F (hW.isStrongFilling.toCompletion p) = f p)
-    (hFc : ∀ x, F (hW.isStrongFilling.completionEnd (0, x)) = c)
-    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
-      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
-    {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
-    F (hW.isStrongFilling.toCompletion p) < c := by
-  by_cases hpc : p ∈ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ)
-  · obtain ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩ := hpc
-    dsimp only at hs
-    have hs0 : s < 0 := by
-      refine hs.2.lt_of_ne fun hs0 ↦ ?_
-      rw [← (𝓡∂ (n + 1)).compl_boundary] at hp
-      exact hp (by rw [hs0, hW.isStrongFilling.collarFlow_zero]; exact x.property)
-    -- Along the line of the end through `x`, `F` is strictly increasing on `(-2δ, ∞)`.
-    have hmono : StrictMonoOn (F ∘ fun s ↦ hW.isStrongFilling.completionEnd (s, x))
-        (Ioi (-(2 * δ))) :=
-      hF.isGradientLike.strictMonoOn_comp (convex_Ioi _)
-        ((hW.isStrongFilling.isMIntegralCurveOn_completionEnd x).mono
-          (Ioi_subset_Ioi (by linarith)))
-        fun t ht hcrit ↦ by
-          have := hFpos _ ⟨(t, x), ⟨ht, trivial⟩, rfl⟩
-          rw [mem_criticalPoints.1 hcrit] at this
-          exact lt_irrefl _ this
-    rw [← hW.isStrongFilling.completionEnd_eq_toCompletion ⟨by linarith [hs.1], hs.2⟩]
-    exact (hmono (show -(2 * δ) < s by linarith [hs.1]) (show -(2 * δ) < 0 by linarith [hs.1])
-      hs0).trans_eq (hFc x)
-  · rw [hFf p hpc]
-    exact hW.lt_of_mem_interior p hp
-
 /-- **A Weinstein domain in a Stein manifold, as a sublevel.** The embedding of
 `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`, into a Hausdorff
 manifold `N`, together with a smooth function `ρ` on `N` with `{ρ ≤ 0}` the image of `ι` and
@@ -157,35 +118,22 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
       (∀ p, ρ p = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ p (dCLiouvilleField φ p)) ∧
       criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0 := by
   set h := hW.isStrongFilling
-  obtain ⟨ε, hε, δ, hδ0, hδ, F, hFs, hFf, hFend, hFpos, hFp, hFbdd⟩ := hW.exists_completion_function
-  have hF := hW.isWeinsteinStructure_completion hδ0 hδ hFs hFf hFpos hFp hFbdd
+  obtain ⟨ε, hε, δ, hδ0, hδ, F, hF, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
+  have hFs := hF.isGeneralizedMorse.contMDiff
   -- `F` is `c` on the boundary of `W`.
   have hFc (x : (𝓡∂ (n + 1)).boundary W) : F (h.completionEnd (0, x)) = c := by
     rw [hFend 0 le_rfl x, Real.exp_zero, sub_self, mul_zero, add_zero]
   have hFb (x : (𝓡∂ (n + 1)).boundary W) : F (h.toCompletion x) = c := by
     rw [← h.completionEnd_zero, hFc]
   have hint (p : W) (hp : p ∈ (𝓡∂ (n + 1)).interior W) : F (h.toCompletion p) < c :=
-    hW.lt_of_mem_interior_of_completion hδ hF hFf hFc hFpos hp
+    hW.lt_of_mem_interior_completion hδ hF.isGradientLike hFf hFc hFpos hp
   have hle (z : h.Completion) : F z ≤ c ↔ z ∈ range h.toCompletion := by
-    refine ⟨fun hz ↦ ?_, ?_⟩
-    · rcases (h.range_toCompletion_union ▸ mem_univ z :
-          z ∈ range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ)) with hz' | ⟨q, hq, rfl⟩
-      · exact hz'
-      · refine absurd hz (not_le.2 ?_)
-        rw [hFend q.1 hq.1.le q.2]
-        exact lt_add_of_pos_right c (mul_pos hε (sub_pos.2 (Real.one_lt_exp_iff.2 hq.1)))
-    · rintro ⟨p, rfl⟩
-      by_cases hb : p ∈ (𝓡∂ (n + 1)).boundary W
-      · exact (hFb ⟨p, hb⟩).le
-      · exact (hint p (by rw [← (𝓡∂ (n + 1)).compl_boundary]; exact hb)).le
+    rw [← mem_Iic, ← mem_preimage,
+      hW.preimage_Iic_completion_eq_range hε hδ hF.isGradientLike hFf hFend hFpos]
   have heq (z : h.Completion) :
       F z = c ↔ z ∈ h.toCompletion '' (𝓡∂ (n + 1)).boundary W := by
-    refine ⟨fun hz ↦ ?_, ?_⟩
-    · obtain ⟨p, rfl⟩ := (hle z).1 hz.le
-      refine ⟨p, by_contra fun hb ↦ ?_, rfl⟩
-      exact (hint p (by rw [← (𝓡∂ (n + 1)).compl_boundary]; exact hb)).ne hz
-    · rintro ⟨p, hp, rfl⟩
-      exact hFb ⟨p, hp⟩
+    rw [← mem_singleton_iff, ← mem_preimage,
+      hW.preimage_singleton_completion_eq_image_boundary hε hδ hF.isGradientLike hFf hFend hFpos]
   -- A point of `Ŵ` where `F < c` is the image of an interior point of `W`.
   have hlt {z : h.Completion} (hz : F z < c) :
       ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by
@@ -355,10 +303,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq
   · rw [image_comp, ← hL, hΘL]
   · -- `Θ^* ω_ψ` agrees with `ω_φ` on the image of `ι`, so both pull back to `σW`.
     rw [← SmoothForm.mpullback_mpullback _ _ hι Θ.contMDiff, ← hω]
-    refine Subtype.ext (funext fun p ↦ ?_)
-    ext v
-    rw [SmoothForm.mpullback_apply ι, SmoothForm.mpullback_apply ι,
-      hΘω (ι p) (by have := mem_range_self (f := ι) p; rw [← hK] at this; exact this)]
+    exact SmoothForm.mpullback_eq_of_forall_apply_eq hι fun p ↦ hΘω (ι p) (hK.ge (mem_range_self p))
   · -- The critical points of `ψ` there are among those of `φ`, which lie in the compact image
     -- of `ι`, so they are finitely many.
     have hfin := hWN.isGeneralizedMorse.finite_criticalPoints_inter (isCompact_range hι.continuous)
