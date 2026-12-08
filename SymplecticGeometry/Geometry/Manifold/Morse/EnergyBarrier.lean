@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.Order.IntermediateValue

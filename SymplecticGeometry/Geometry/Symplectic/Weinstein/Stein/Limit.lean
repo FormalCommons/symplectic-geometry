@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Induction
 public import SymplecticGeometry.Topology.LocallyEventuallyConst
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.EventualValue
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
