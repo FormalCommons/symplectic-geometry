@@ -1109,6 +1109,18 @@ theorem exists_iterate_v_eq (j : ℕ) :
     · rw [hm, iterate_zero]
     · exact absurd hm (not_lt.2 (h m))
 
+/-- The positions of state `k + 1` are at most those of state `k`. -/
+theorem iterate_succ_v_le (k j : ℕ) :
+    (iterate x₀ p u β' (k + 1)).2.v j ≤ (iterate x₀ p u β' k).2.v j := by
+  by_cases h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)
+  · rw [iterate_succ_v h]
+    exact (iterate x₀ p u β' k).2.next_v_le h j
+  · rw [iterate_succ_of_not h]
+
+/-- The positions of the states do not rise. -/
+theorem antitone_iterate_v (j : ℕ) : Antitone fun k ↦ (iterate x₀ p u β' k).2.v j :=
+  antitone_nat_of_succ_le fun k ↦ iterate_succ_v_le k j
+
 variable (x₀ p u β')
 
 /-- **The barriers of the pieces of the rounds of the recursion.** On piece `2 k`, the homotopy of
@@ -1189,16 +1201,22 @@ theorem exists_piecec_eq (j : ℕ) : ∃ y n, ∀ m ≥ n, ∀ t, piecec x₀ p 
     rw [hn k (by omega), hn (k + 1) (by omega)]
     ring
 
-/-- A lower bound for position `j` in every state is a lower bound for the barriers at `j`. -/
-theorem le_piecec {j : ℕ} {y : ℝ} (hy : ∀ k, y ≤ (iterate x₀ p u β' k).2.v j) (n : ℕ)
-    (t : unitInterval) : y ≤ piecec x₀ p u β' n j t := by
+/-- A lower bound for position `j` in the states `0, …, m` is a lower bound for the barriers at
+`j` of the pieces `n < 2 m`. -/
+theorem le_piecec_of_lt {m j : ℕ} {y : ℝ} (hy : ∀ k ≤ m, y ≤ (iterate x₀ p u β' k).2.v j)
+    {n : ℕ} (hn : n < 2 * m) (t : unitInterval) : y ≤ piecec x₀ p u β' n j t := by
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
   · rw [piecec_two_mul]
-    exact hy k
+    exact hy k (by omega)
   · rw [piecec_two_mul_add_one]
     dsimp only
-    nlinarith [mul_nonneg (unitInterval.one_sub_nonneg t) (sub_nonneg.2 (hy k)),
-      mul_nonneg (unitInterval.nonneg t) (sub_nonneg.2 (hy (k + 1)))]
+    nlinarith [mul_nonneg (unitInterval.one_sub_nonneg t) (sub_nonneg.2 (hy k (by omega))),
+      mul_nonneg (unitInterval.nonneg t) (sub_nonneg.2 (hy (k + 1) (by omega)))]
+
+/-- A lower bound for position `j` in every state is a lower bound for the barriers at `j`. -/
+theorem le_piecec {j : ℕ} {y : ℝ} (hy : ∀ k, y ≤ (iterate x₀ p u β' k).2.v j) (n : ℕ)
+    (t : unitInterval) : y ≤ piecec x₀ p u β' n j t :=
+  le_piecec_of_lt x₀ p u β' (m := n + 1) (fun k _ ↦ hy k) (by omega) t
 
 /-- **A lower bound for the barriers.** Let the bounds `u k` be at most `f₀ (p (k + 1))`, and the
 critical values `f₀ (p k)` increase. If the first position `j` lies below `f₀ (p (k + 1))`, and
