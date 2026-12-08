@@ -21090,6 +21090,7 @@ on `X` and needs no finite dimension.
   `SymplecticGeometry`:
 
   ```lean
+  variable (F') in
   noncomputable def timeExtendSection (s : unitInterval → Π x, E' x) (t : ℝ) (x : X) :
       E' x :=
     (trivializationAt F' E' x).symm x
@@ -21098,7 +21099,7 @@ on `X` and needs no finite dimension.
   ```
 
   with `timeExtendSection_def`, `timeExtendSection_coe`
-  (`timeExtendSection s t x = s t x` for `t : unitInterval`),
+  (`timeExtendSection F' s t x = s t x` for `t : unitInterval`),
   `trivializationAt_timeExtendSection` (for `x` in the base set of
   `trivializationAt F' E' x₀`, the coordinates of the extension in it are
   the `timeExtend` of those of `s`: the hypothesis `hZ'` of
@@ -21191,7 +21192,7 @@ on `X` and needs no finite dimension.
   needs; the time slices are smooth embeddings by `SmoothIsotopy`
   itself. Steps:
 
-  1. `ŝ = timeExtendSection s` is smooth and equal to `s` on
+  1. `ŝ = timeExtendSection F' s` is smooth and equal to `s` on
      `unitInterval` (29z1); 29z2 gives `δ > 0` with `ŝ t` transverse for
      `t ∈ Ioo (-δ) (1 + δ)`, and `exists_contDiff_eqOn_id_Icc_mem_Ioo`
      a smooth `c` into that interval, equal to the identity on
