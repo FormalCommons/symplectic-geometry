@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Handle
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 public import SymplecticGeometry.Topology.Order.Sublevel
@@ -138,8 +139,8 @@ theorem apply_le_of_le {x : M} (hx : f₀ x ≤ S.c'') : S.f x ≤ S.c'' := by
 /-- Above any level `v ≥ c''`, the function of a stage has the superlevel set of `f₀`. For
 `v = c''`: `f ⁻¹' Ioi c'' = f₀ ⁻¹' Ioi c''`. -/
 theorem preimage_Ioi_of_le {v : ℝ} (hv : S.c'' ≤ v) : S.f ⁻¹' Ioi v = f₀ ⁻¹' Ioi v :=
-  preimage_eq_of_eqOn_preimage_Ici (Ioi_subset_Ici hv) (fun _ ↦ S.f_apply_of_le)
-    fun _ h hx ↦ ((S.apply_le_of_lt h).trans hv).not_gt hx
+  Set.EqOn.preimage_eq_of_subset (s := Ici S.c'') (fun _ ↦ S.f_apply_of_le) (Ioi_subset_Ici hv)
+    fun _ h hx ↦ ((S.apply_le_of_lt (not_le.1 h)).trans hv).not_gt hx
 
 /-- Near a point where `f₀ > c''`, the function of a stage is `f₀`. -/
 theorem eventuallyEq_of_lt {x : M} (hx : S.c'' < f₀ x) : S.f =ᶠ[𝓝 x] f₀ := by

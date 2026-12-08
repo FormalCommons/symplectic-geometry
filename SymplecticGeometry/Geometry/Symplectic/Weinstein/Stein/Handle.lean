@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Collar.Top
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SteinSublevelIsotopy
@@ -340,14 +341,16 @@ theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x
 `f` on `{f ≤ a}`, and stays above `a` where `f` does. -/
 theorem preimage_Iic_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
     s.ft t ⁻¹' Iic v = f ⁻¹' Iic v :=
-  preimage_eq_of_eqOn_preimage_Iic (Iic_subset_Iic.2 hv) (fun _ ↦ s.ft_apply_of_apply_le t)
-    fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).not_ge hx
+  Set.EqOn.preimage_eq_of_subset (s := Iic a) (fun _ ↦ s.ft_apply_of_apply_le t)
+    (Iic_subset_Iic.2 hv)
+    fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t (not_le.1 h))).not_ge hx
 
 /-- At every level `v ≤ a`, every function of the homotopy has the strict sublevel set of `f`. -/
 theorem preimage_Iio_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
     s.ft t ⁻¹' Iio v = f ⁻¹' Iio v :=
-  preimage_eq_of_eqOn_preimage_Iic (Iio_subset_Iic_self.trans (Iic_subset_Iic.2 hv))
-    (fun _ ↦ s.ft_apply_of_apply_le t) fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).le.not_gt hx
+  Set.EqOn.preimage_eq_of_subset (s := Iic a) (fun _ ↦ s.ft_apply_of_apply_le t)
+    (Iio_subset_Iic_self.trans (Iic_subset_Iic.2 hv))
+    fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t (not_le.1 h))).le.not_gt hx
 
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where

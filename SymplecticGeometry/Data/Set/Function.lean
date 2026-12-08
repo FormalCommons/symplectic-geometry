@@ -9,9 +9,9 @@ public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Interval.Set.Defs
 
 /-!
-# Zeros of functions that agree off a set, and sequences of maps that agree with their successors
+# Functions that agree on or off a set, and sequences of maps that agree with their successors
 
-Supplements to `Mathlib/Data/Set/Function.lean`: about two dependent functions that agree off a
+Supplements to `Mathlib/Data/Set/Function.lean`: about two functions that agree on or off a
 set, and about a sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `f j` on
 a set `S j`.
 
@@ -21,6 +21,8 @@ a set `S j`.
   map.
 * `Set.eq_of_apply_eq_zero_of_forall_notMem_eq`: if `Y` agrees with `X` off `W`, `p` is the only
   zero of `Y` in `W` and the only zero of `X` in `U`, then it is the only zero of `Y` in `U`.
+* `Set.EqOn.preimage_eq_of_subset`: if `g` agrees with `f` on `f ⁻¹' s`, and `g` takes no value
+  in `T ⊆ s` where `f` takes none in `s`, then `g ⁻¹' T = f ⁻¹' T`.
 
 * `Set.eqOn_of_eqOn_succ`: if the sets `S j` increase, every later map agrees with `f j` on `S j`.
 * `Set.mapsTo_Icc_compl_of_eqOn_succ`: if `f (j + 1)` agrees with `f j` on `(-∞, T j]` and maps
@@ -46,6 +48,16 @@ theorem eq_of_apply_eq_zero_of_forall_notMem_eq {α : Type*} {V : α → Type*} 
   by_cases hxW : x ∈ W
   · exact hY x hxW hx0
   · exact hX x hx (hYX x hxW ▸ hx0)
+
+/-- If `g` agrees with `f` on `f ⁻¹' s`, and `g` takes no value in `T ⊆ s` at the points where
+`f` takes no value in `s`, then `g` and `f` have the same preimage of `T`. -/
+theorem EqOn.preimage_eq_of_subset {α β : Type*} {f g : α → β} {s T : Set β}
+    (heq : EqOn g f (f ⁻¹' s)) (hT : T ⊆ s) (hg : ∀ x, f x ∉ s → g x ∉ T) :
+    g ⁻¹' T = f ⁻¹' T := by
+  ext x
+  by_cases h : f x ∈ s
+  · rw [mem_preimage, mem_preimage, heq h]
+  · exact iff_of_false (hg x h) fun hx ↦ h (hT hx)
 
 variable {α β : Type*} {f : ℕ → α → β}
 
