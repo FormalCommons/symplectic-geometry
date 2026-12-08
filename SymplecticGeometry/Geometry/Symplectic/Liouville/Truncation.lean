@@ -384,13 +384,11 @@ theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
   have hε := h.collarWidth_pos
   ext z
   refine ⟨fun hz ↦ ?_, ?_⟩
-  · rcases h.exists_completionEnd_or_toCompletion z with ⟨q, ⟨hq, -⟩, rfl⟩ | hp
-    · rcases lt_or_ge q.1 0 with hq0 | hq0
-      · exact Or.inl ⟨h.collarFlow q, h.collarFlow_mem_interior ⟨hq, hq0⟩ q.2,
-          (h.completionEnd_eq_toCompletion ⟨hq, hq0.le⟩ q.2).symm⟩
-      · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith)] at hz
-        exact Or.inr ⟨q, ⟨⟨hq0, hz⟩, trivial⟩, rfl⟩
-    · exact Or.inl hp
+  · by_cases hz' : z ∈ h.completionEnd '' (Ici 0 ×ˢ univ)
+    · obtain ⟨q, ⟨hq0, -⟩, rfl⟩ := hz'
+      rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [mem_Ici.1 hq0])] at hz
+      exact Or.inr ⟨q, ⟨⟨hq0, hz⟩, trivial⟩, rfl⟩
+    · exact Or.inl (h.exists_mem_interior_toCompletion_eq_of_notMem hz')
   · rintro (⟨p, hp, rfl⟩ | ⟨q, ⟨hq, -⟩, rfl⟩)
     · exact (completionHeight_toCompletion_neg hp).trans_le hT
     · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [hq.1])]
