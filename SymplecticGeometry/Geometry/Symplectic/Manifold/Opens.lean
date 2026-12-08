@@ -37,6 +37,9 @@ to the `U i` is. With the test of closedness on an open cover from
   nondegenerate exactly when its restriction to each member of an open cover is.
 * `TauCeti.SmoothTwoForm.isSymplectic_iff_forall_mpullback_subtypeVal`: a two-form is
   symplectic exactly when its restriction to each member of an open cover is.
+* `TauCeti.SmoothTwoForm.IsSymplectic.of_forall_exists_eventuallyEq`: a two-form that agrees,
+  near each point, with some symplectic form is symplectic, since closedness only depends on the
+  germ of the form (`TauCeti.mextDeriv_congr_of_eventuallyEq`) and nondegeneracy is pointwise.
 
 ## References
 
@@ -106,6 +109,22 @@ theorem isSymplectic_iff_forall_mpullback_subtypeVal (hcover : IsOpenCover U)
   rw [← SmoothForm.mem_closedForms_iff_isClosed,
     SmoothForm.mem_closedForms_iff_forall_mpullback_subtypeVal hcover]
   exact fun i ↦ (h i).isClosed.mem_closedForms
+
+open scoped Topology in
+/-- **Being symplectic is a local property.** A two-form `σ` that agrees, near each point, with
+some symplectic two-form, which may change from point to point, is symplectic. -/
+theorem IsSymplectic.of_forall_exists_eventuallyEq {σ : SmoothTwoForm I M}
+    (h : ∀ x, ∃ τ : SmoothTwoForm I M, τ.IsSymplectic ∧ ∀ᶠ y in 𝓝 x, σ.val y = τ.val y) :
+    σ.IsSymplectic := by
+  refine ⟨(SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).2 fun x ↦ ?_,
+    isNondegenerate_def.2 fun x ↦ ?_⟩ <;> obtain ⟨τ, hτ, hστ⟩ := h x
+  · rw [mextDeriv_congr_of_eventuallyEq hστ]
+    exact (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1 hτ.isClosed x
+  · have hx : σ.bilinFormAt x = τ.bilinFormAt x := LinearMap.ext₂ fun v w ↦ by
+      rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply,
+        SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, hστ.self_of_nhds]
+    rw [hx]
+    exact isNondegenerate_def.1 hτ.isNondegenerate x
 
 end TauCeti.SmoothTwoForm
 

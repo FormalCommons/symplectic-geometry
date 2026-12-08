@@ -97,7 +97,8 @@ All names below are in the namespace `SymplecticGeometry`.
   `c (‖X‖² + ‖df‖²) ≤ df(X)` near `x` suffices (`isGradientLikeAt_of_eventually_mul_le`).
 * `isGradientLike_of_forall_isGradientLikeAt` and
   `IsGradientLike.isGradientLikeAt`: on a σ-compact Hausdorff manifold the condition is
-  local, `isGradientLike_iff_forall_isGradientLikeAt`.
+  local, `isGradientLike_iff_forall_isGradientLikeAt`; so `Y` is gradient-like for `g` when, near
+  each point, both agree with a gradient-like pair (`IsGradientLike.of_forall_exists_eventuallyEq`).
 * `IsGradientLikeAt.one_sub_smul_add_smul` and
   `IsGradientLike.one_sub_smul_add_smul`: for a fixed field, the condition is convex in
   the function, near a point for differentiable functions, and globally. Near a point, one
@@ -983,6 +984,17 @@ gradient-like for `f` near every point. -/
 theorem isGradientLike_iff_forall_isGradientLikeAt [T2Space M] [SigmaCompactSpace M] :
     IsGradientLike f X ↔ ∀ x, IsGradientLikeAt f X x :=
   ⟨IsGradientLike.isGradientLikeAt, isGradientLike_of_forall_isGradientLikeAt⟩
+
+/-- **Gradient-like fields from local ones.** On a σ-compact Hausdorff manifold, if near each
+point `Y` and `g` agree with a field and a function for which that field is gradient-like, then `Y`
+is gradient-like for `g`. -/
+theorem IsGradientLike.of_forall_exists_eventuallyEq [T2Space M] [SigmaCompactSpace M]
+    {g : M → ℝ} {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (h : ∀ x, ∃ (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x),
+      IsGradientLike f X ∧ g =ᶠ[𝓝 x] f ∧ Y =ᶠ[𝓝 x] X) : IsGradientLike g Y :=
+  isGradientLike_of_forall_isGradientLikeAt fun x ↦
+    let ⟨_, _, hX, hgf, hYX⟩ := h x
+    ((hX.isGradientLikeAt x).congr_of_eventuallyEq hgf).congr_field hYX
 
 /-- If `X₁` is gradient-like for `f₁` and `X₂` is gradient-like for `f₂` near `x`, then on some
 neighbourhood of `x` one smooth metric satisfies `gradientLikeCondition` for both pairs with one

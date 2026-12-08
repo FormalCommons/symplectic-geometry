@@ -252,8 +252,7 @@ theorem endCoordComp_of_notMem {g : ℝ → ℝ}
 theorem endCoordComp_comp_completionEnd_eventuallyEq (g : ℝ → ℝ)
     {q : ℝ × (𝓡∂ (n + 1)).boundary W} (hq : -h.collarWidth < q.1) :
     h.endCoordComp g ∘ h.completionEnd =ᶠ[𝓝 q] fun r ↦ g r.1 :=
-  Filter.eventually_of_mem ((isOpen_Ioi.preimage continuous_fst).mem_nhds hq) fun _ hr ↦
-    h.endCoordComp_completionEnd g hr
+  (continuousAt_fst.eventually_const_lt hq).mono fun _ hr ↦ h.endCoordComp_completionEnd g hr
 
 /-- At a point `(s, x)` of the end, a function of the end coordinate is `C^k` when `g` is `C^k`
 at `s`. -/

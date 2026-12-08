@@ -27,10 +27,10 @@ theorem Complex.differentiableOn_ite_norm_lt (ρ : ℝ) :
   intro z hz
   rcases lt_or_gt_of_ne hz with hz | hz
   · refine (differentiableAt_const (1 : ℂ)).congr_of_eventuallyEq ?_ |>.differentiableWithinAt
-    filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hz] with w hw
+    filter_upwards [continuous_norm.continuousAt.eventually_lt continuousAt_const hz] with w hw
     exact ite_eq_left hw
   · refine (differentiableAt_const (0 : ℂ)).congr_of_eventuallyEq ?_ |>.differentiableWithinAt
-    filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hz] with w hw
+    filter_upwards [continuous_norm.continuousAt.eventually_const_lt hz] with w hw
     exact ite_eq_right (not_lt.mpr hw.le)
 
 end
