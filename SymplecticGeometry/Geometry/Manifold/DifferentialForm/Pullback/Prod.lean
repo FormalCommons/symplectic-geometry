@@ -37,8 +37,21 @@ factors, this file evaluates the pullbacks of forms along the two projections of
   `TauCeti.RoughForm.mpullback_prodMk_left_apply_one` and
   `TauCeti.RoughForm.mpullback_prodMk_left_apply_two`.
 
-The slice lemmas follow from Tau Ceti's `TauCeti.mpullback_apply` and the differentials of the
-slice inclusions (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`).
+The slice lemmas also come in a primed form, `TauCeti.RoughForm.mpullback_prodMk_apply'` and
+`TauCeti.RoughForm.mpullback_prodMk_left_apply'`, with the two-form cases
+`TauCeti.RoughForm.mpullback_prodMk_apply_two'` and
+`TauCeti.RoughForm.mpullback_prodMk_left_apply_two'`, whose vectors are written as
+`(Manifold.tangentSpaceProdEquiv _).symm (0, v)` and
+`(Manifold.tangentSpaceProdEquiv _).symm (v, 0)`.
+In the unprimed form, the pairs are tangent vectors of `M × M'` only once `TangentSpace` is
+unfolded to the product of the model spaces, so a lemma that evaluates a form through
+`Manifold.tangentSpaceProdEquiv` cannot rewrite them; in the primed form,
+`ContinuousLinearEquiv.apply_symm_apply` then gives the components.
+
+The unprimed slice lemmas follow from Tau Ceti's `TauCeti.mpullback_apply` and the differentials
+of the slice inclusions (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`); the primed
+ones from `TauCeti.mpullback_apply` and
+`TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right` (resp. `_left`).
 
 The first three are the rough-form versions of Tau Ceti's `TauCeti.SmoothForm.mpullback_fst_apply`,
 `TauCeti.SmoothForm.mpullback_snd_apply` and
@@ -148,6 +161,33 @@ theorem mpullback_prodMk_apply_two (b : M) (φ : RoughForm (I.prod I') (M × M')
   rw [mpullback_prodMk_apply]
   exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
 
+/-- The slice `y ↦ (b, y)` of a rough form `φ` on `M × M'` takes at `y`, on vectors `v i`, the
+value of `φ` at `(b, y)` on the vectors `(0, v i)`, carried to the tangent space of `M × M'` by
+the inverse of `Manifold.tangentSpaceProdEquiv`. Unlike in `mpullback_prodMk_apply`, these
+vectors are tangent vectors of `M × M'` without unfolding `TangentSpace`, so lemmas that
+evaluate a form through `Manifold.tangentSpaceProdEquiv` rewrite the right-hand side. -/
+theorem mpullback_prodMk_apply' (b : M) (φ : RoughForm (I.prod I') (M × M') F k) (y : M')
+    (v : Fin k → TangentSpace I' y) :
+    mpullback I' (I.prod I') (Prod.mk b) φ y v =
+      φ (b, y) fun i ↦ (Manifold.tangentSpaceProdEquiv (b, y)).symm (0, v i) := by
+  rw [mpullback_apply]
+  exact congrArg _ (funext fun i ↦ (ContinuousLinearEquiv.eq_symm_apply _).2
+    (Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right (x := b) (v i)))
+
+/-- The slice `y ↦ (b, y)` of a rough two-form `φ` on `M × M'` takes at `y`, on vectors `v` and
+`w`, the value of `φ` at `(b, y)` on the vectors `(0, v)` and `(0, w)`, carried to the tangent
+space of `M × M'` by the inverse of `Manifold.tangentSpaceProdEquiv`. Unlike in
+`mpullback_prodMk_apply_two`, these vectors are tangent vectors of `M × M'` without unfolding
+`TangentSpace`, so lemmas that evaluate a form through `Manifold.tangentSpaceProdEquiv` rewrite
+the right-hand side. -/
+theorem mpullback_prodMk_apply_two' (b : M) (φ : RoughForm (I.prod I') (M × M') F 2) (y : M')
+    (v w : TangentSpace I' y) :
+    mpullback I' (I.prod I') (Prod.mk b) φ y ![v, w] =
+      φ (b, y) ![(Manifold.tangentSpaceProdEquiv (b, y)).symm (0, v),
+        (Manifold.tangentSpaceProdEquiv (b, y)).symm (0, w)] := by
+  rw [mpullback_prodMk_apply']
+  exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
+
 /-- The slice `x ↦ (x, b)` of a rough form `φ` on `M × M'` takes at `x`, on vectors `v i`, the
 value of `φ` at `(x, b)` on the vectors `(v i, 0)`. -/
 theorem mpullback_prodMk_left_apply (b : M') (φ : RoughForm (I.prod I') (M × M') F k) (x : M)
@@ -173,6 +213,33 @@ theorem mpullback_prodMk_left_apply_two (b : M') (φ : RoughForm (I.prod I') (M 
     mpullback I (I.prod I') (fun x ↦ (x, b)) φ x ![v, w] =
       φ (x, b) ![((v, (0 : E')) : TangentSpace (I.prod I') (x, b)), (w, 0)] := by
   rw [mpullback_prodMk_left_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
+
+/-- The slice `x ↦ (x, b)` of a rough form `φ` on `M × M'` takes at `x`, on vectors `v i`, the
+value of `φ` at `(x, b)` on the vectors `(v i, 0)`, carried to the tangent space of `M × M'` by
+the inverse of `Manifold.tangentSpaceProdEquiv`. Unlike in `mpullback_prodMk_left_apply`, these
+vectors are tangent vectors of `M × M'` without unfolding `TangentSpace`, so lemmas that
+evaluate a form through `Manifold.tangentSpaceProdEquiv` rewrite the right-hand side. -/
+theorem mpullback_prodMk_left_apply' (b : M') (φ : RoughForm (I.prod I') (M × M') F k) (x : M)
+    (v : Fin k → TangentSpace I x) :
+    mpullback I (I.prod I') (fun x ↦ (x, b)) φ x v =
+      φ (x, b) fun i ↦ (Manifold.tangentSpaceProdEquiv (x, b)).symm (v i, 0) := by
+  rw [mpullback_apply]
+  exact congrArg _ (funext fun i ↦ (ContinuousLinearEquiv.eq_symm_apply _).2
+    (Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left (y := b) (v i)))
+
+/-- The slice `x ↦ (x, b)` of a rough two-form `φ` on `M × M'` takes at `x`, on vectors `v` and
+`w`, the value of `φ` at `(x, b)` on the vectors `(v, 0)` and `(w, 0)`, carried to the tangent
+space of `M × M'` by the inverse of `Manifold.tangentSpaceProdEquiv`. Unlike in
+`mpullback_prodMk_left_apply_two`, these vectors are tangent vectors of `M × M'` without
+unfolding `TangentSpace`, so lemmas that evaluate a form through
+`Manifold.tangentSpaceProdEquiv` rewrite the right-hand side. -/
+theorem mpullback_prodMk_left_apply_two' (b : M') (φ : RoughForm (I.prod I') (M × M') F 2)
+    (x : M) (v w : TangentSpace I x) :
+    mpullback I (I.prod I') (fun x ↦ (x, b)) φ x ![v, w] =
+      φ (x, b) ![(Manifold.tangentSpaceProdEquiv (x, b)).symm (v, 0),
+        (Manifold.tangentSpaceProdEquiv (x, b)).symm (w, 0)] := by
+  rw [mpullback_prodMk_left_apply']
   exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
 
 end RoughForm

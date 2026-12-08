@@ -287,6 +287,14 @@ variable {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ : SmoothTwoForm �
   {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} {a b : ℝ} {p : M}
   (s : SteinSublevelStep J σ X f a b p)
 
+/-- Every function of the homotopy stays at most `c''` where `f` does: on `{f ≤ a}` it is `f`,
+and it maps the band `{a < f ≤ c''}` into `Ioc a c''`. -/
+theorem ft_apply_le_of_le (t : unitInterval) {x : M} (hx : f x ≤ s.c'') : s.ft t x ≤ s.c'' := by
+  rcases le_or_gt (f x) a with h | h
+  · rw [s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)]
+    exact hx
+  · exact (s.mapsTo t ⟨h, hx⟩).2
+
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where
 `f ≤ a`, near which `ft t = f`; a level `v > c''` only where `f > c''`, where `ft t = f`. -/
@@ -301,10 +309,8 @@ theorem isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) 
     · exact (s.ft_apply_of_le t h.le).symm ▸ hx
   · -- Above `c''` the function `ft t` is `f`, and on `{f ≤ c''}` it stays at most `c''`.
     have hvc : s.c'' < v := lt_of_not_ge fun h ↦ hvS ⟨hva, h⟩
-    refine hv.of_eqOn_of_le hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx)) fun x hx ↦ ?_
-    rcases le_or_gt (f x) a with h | h
-    · exact (s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)).symm ▸ hx
-    · exact (s.mapsTo t ⟨h, hx⟩).2
+    exact hv.of_eqOn_of_le hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx))
+      fun x hx ↦ s.ft_apply_le_of_le t hx
 
 /-- **The next level after a step.** Let `p` be the only critical point of `f` with value in
 `[l, b]`. Then there is `δ > 0` with `ρ 1 + δ ≤ c''` such that every level `l'` in

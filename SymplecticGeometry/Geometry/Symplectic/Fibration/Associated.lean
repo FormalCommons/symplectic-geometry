@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 public import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
@@ -22,7 +23,6 @@ import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Commutative
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -614,9 +614,9 @@ theorem mpullback_associatedForm_fiber {σ : SmoothTwoForm IF F}
   refine h.symm.trans ?_
   refine SmoothBundleForm.ext_eval₂ fun v a b ↦ ?_
   rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply]
-  rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair, weinsteinForm_apply hμ,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right, (A.val x).map_coord_zero 0 rfl,
+  rw [SmoothForm.coe_mpullback, RoughForm.mpullback_prodMk_apply_two', weinsteinForm_apply hμ,
+    ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
+    (A.val x).map_coord_zero 0 rfl,
     ((gaugeCurvature (GroupLieAlgebra.bracketL IG G) A).val x).map_coord_zero
       0 rfl]
   -- The zero of the model space `EG` is the zero of the Lie algebra.
@@ -676,14 +676,12 @@ theorem mpullback_chartedMk_left_associatedForm {σ : SmoothTwoForm IF F}
   refine h.symm.trans ?_
   refine SmoothBundleForm.ext_eval₂ fun x a b ↦ ?_
   rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, SmoothForm.coe_mpullback,
-    TauCeti.mpullback_apply_pair, weinsteinForm_apply hμ,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left,
-    Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left]
+    RoughForm.mpullback_prodMk_left_apply_two', weinsteinForm_apply hμ,
+    ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
   -- The fundamental vector fields vanish at the fixed point `v₀`. The values of `A` lie in the
   -- model space `EG`, which is the Lie algebra by definition.
   have hX (ξ : EG) : fundamentalVectorField (I := IG) (G := G) IF ξ v₀ = 0 :=
     fundamentalVectorField_eq_zero_of_forall_smul_eq hv₀ ξ
-  dsimp only
   rw [hX, hX, add_zero, (σ.val v₀).map_coord_zero 0 rfl, zero_add, SmoothForm.coe_mapCoeff,
     RoughForm.mapCoeff_apply, momentMapCLM_apply]
 
