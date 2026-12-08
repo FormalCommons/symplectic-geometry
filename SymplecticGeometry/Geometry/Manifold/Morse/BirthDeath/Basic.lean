@@ -65,7 +65,6 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.isDiscrete_criticalPoints`,
   `IsGeneralizedMorse.locallyFinite_singleton_criticalPoints`,
   `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
-  `IsGeneralizedMorse.exists_lt_criticalPoints_subset_preimage_Iio`,
   `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_notMem`,
@@ -827,21 +826,6 @@ theorem finite_criticalPoints_inter_preimage_Iic [IsManifold 𝓘(ℝ, E) 1 M]
     (hf : IsGeneralizedMorse E f) (hp : IsProperMap f) (hbdd : BddBelow (range f)) (b : ℝ) :
     (criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Iic b).Finite :=
   hf.finite_criticalPoints_inter (hp.isCompact_preimage_Iic hbdd b)
-
-/-- If every critical point of a proper generalized Morse function `f`, bounded below, lies in
-`{f < c}`, then they all lie in `{f < c'}` for some `c' < c`: they are finitely many, since they lie
-in the compact sublevel `{f ≤ c}`. -/
-theorem exists_lt_criticalPoints_subset_preimage_Iio [IsManifold 𝓘(ℝ, E) 1 M]
-    (hf : IsGeneralizedMorse E f) (hp : IsProperMap f) (hbdd : BddBelow (range f)) {c : ℝ}
-    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ c' < c, criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c' := by
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite :=
-    (hf.finite_criticalPoints_inter_preimage_Iic hp hbdd c).subset fun x hx ↦
-      ⟨hx, le_of_lt (show f x < c from hc hx)⟩
-  have h : ∀ᶠ c' in 𝓝[<] c, ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x < c' :=
-    hfin.eventually_all.2 fun _ hx ↦ nhdsWithin_le_nhds (lt_mem_nhds (hc hx))
-  obtain ⟨c', hc', hc'c⟩ := (h.and self_mem_nhdsWithin).exists
-  exact ⟨c', hc'c, fun x hx ↦ hc' x hx⟩
 
 /-- A compact band `f ⁻¹' [a, b]` of a generalized Morse function contains only finitely many
 critical values, so there is a regular value strictly between `a` and `b` whenever `a < b`. -/

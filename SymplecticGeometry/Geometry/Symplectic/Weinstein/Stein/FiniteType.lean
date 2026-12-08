@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
 import Mathlib.Data.Set.Card
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
@@ -56,9 +57,9 @@ Otherwise the step and the homotopy of the induction hypothesis are glued, in
 induction: the concatenation of `t ↦ exp (μ t)`, for the rate `μ` of the step, with `exp μ`
 times the factor of the remaining steps, so that it is smooth by `ContMDiff.collaredConcat`.
 
-For a Weinstein structure `(ω, X, f)` with its critical points in `{f < c}`, these are finitely
-many, so they lie below some `c' < c` (by the argument of Tau Ceti's
-`TauCeti.IsMorse.exists_lt_forall_lt`, there on a compact manifold).
+For a Weinstein structure `(ω, X, f)` with its critical points in `{f < c}`, these lie below
+some `c' < c`, since `f` is a closed map and its critical set is closed
+(`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`).
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints`, with `a = c'`,
 makes `f` Morse with distinct critical values without changing it on `{f ≥ c'}`; the induction
 then runs from `SymplecticGeometry.SteinStage.init`, whose Stein open set is empty, at a
@@ -68,7 +69,7 @@ For the Stein structure on all of `M`, the end function
 `SymplecticGeometry.IsWeinsteinStructure.endFunction`, for a reparametrization from
 `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop` that is the identity up to a level above
 every critical value, given by
-`SymplecticGeometry.IsGeneralizedMorse.exists_lt_criticalPoints_subset_preimage_Iio`, and blows
+`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`, and blows
 up at `l`, gives the case `a = 1`, as in
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`.
 Rescaling by the constant function `a` then multiplies the form by `a` and keeps the field
@@ -367,8 +368,8 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
         IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O := by
   have := hW.isProperMap.sigmaCompactSpace
   -- A level `c' < c` above every critical value.
-  obtain ⟨c', hc'c, hc'⟩ := hW.isGeneralizedMorse.exists_lt_criticalPoints_subset_preimage_Iio
-    hW.isProperMap hW.bddBelow hc
+  obtain ⟨c', hc'c, hc'⟩ := exists_lt_criticalPoints_subset_preimage_Iio
+    (hW.isGeneralizedMorse.contMDiff.of_le (by simp)) hW.isProperMap.isClosedMap hc
   obtain ⟨ε, hε, hεc⟩ : ∃ ε > 0, c' + ε < c := ⟨(c - c') / 2, by linarith, by linarith⟩
   -- A Morse function with distinct critical values, equal to `f` on `{f ≥ c'}`.
   obtain ⟨X₁, F, hH₁, hX₁0, hF0, habove₁, hFε, hcrit₁, hreg₁, hmorse, hinj⟩ :=
@@ -432,8 +433,8 @@ theorem exists_isSteinStructureOn_top_smul [T2Space M] (hW : IsWeinsteinStructur
       criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f := by
   -- The end function, for a reparametrization that is the identity up to a level `l' < l` above
   -- every critical value and blows up at `l`, gives the case `a = 1`.
-  obtain ⟨l', hl'l, hcrit'⟩ := hW.isGeneralizedMorse.exists_lt_criticalPoints_subset_preimage_Iio
-    hW.isProperMap hW.bddBelow hcrit
+  obtain ⟨l', hl'l, hcrit'⟩ := exists_lt_criticalPoints_subset_preimage_Iio
+    (hW.isGeneralizedMorse.contMDiff.of_le (by simp)) hW.isProperMap.isClosedMap hcrit
   obtain ⟨κ, hκ, hκl, -, -, hmono, -, hκt, hκc⟩ := exists_contDiffOn_Iio_tendsto_atTop hl'l
   have hgS := hW.isSteinStructureOn_top_endFunction hκ hκl hmono hκc hcrit' hS hlO
   have hgW := hW.isWeinsteinStructure_endFunction hκ hκl hmono hκc hcrit' hκt
