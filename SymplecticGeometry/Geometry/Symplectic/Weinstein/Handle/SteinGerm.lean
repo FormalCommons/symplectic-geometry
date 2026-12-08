@@ -238,8 +238,7 @@ is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the c
 * `SymplecticGeometry.SteinGerm`: the data and properties of the Stein germ along the stable disc
   that the next theorem gives, extending `SymplecticGeometry.StableDiscGerm`, with the basic
   facts about the end of its homotopy:
-  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.Xt_one_eventuallyEq`,
-  `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
+  `SteinGerm.Xt_one_eventuallyEq`, `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
   `SteinGerm.isManifoldNondegenerateCriticalPoint_ft_one` and
   `SteinGerm.mem_criticalPoints_ft_one`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
@@ -1178,10 +1177,6 @@ variable [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → Tangen
   {f : M → ℝ} {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {p : M} {a₂ ε : ℝ}
   (G : SteinGerm σ X f J₀ p a₂ ε)
 
-/-- The end `(ωt 1, Xt 1, ft 1)` of the homotopy of a Stein germ is a Weinstein structure. -/
-theorem isWeinsteinStructure_one : IsWeinsteinStructure (G.ωt 1) (G.Xt 1) (G.ft 1) :=
-  G.isWeinsteinHomotopy.isWeinsteinStructure 1
-
 /-- Near `p`, the end vector field of the homotopy of a Stein germ is the field `X₁`. -/
 theorem Xt_one_eventuallyEq : G.Xt 1 =ᶠ[𝓝 p] G.X₁ :=
   Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦ (G.eq₁_of_mem_N' x hx).2.1
@@ -1273,7 +1268,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
     (fun c hc hcS t ↦ D.isRegularValue c (hreg₁ c hc hcS) (fun h ↦ hcS (hthS h)) t)
   -- No critical point of the point model is new.
   have hcritK (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (L.ft s) ⊆ criticalPoints 𝓘(ℝ, E) f :=
-    (L.isWeinsteinHomotopy.isWeinsteinStructure s).isGradientLike.criticalPoints_subset
+    (L.isWeinsteinStructure s).isGradientLike.criticalPoints_subset
       hW.isGradientLike (fun x hx ↦ (L.eq_of_notMem_K s x hx).2.1) fun x hx hX ↦ by
         obtain rfl := L.eq_of_mem_U_of_Xt_eq_zero s x (L.K_subset_U hx) hX
         exact hpf.mem_criticalPoints

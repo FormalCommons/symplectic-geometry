@@ -265,7 +265,7 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
   { σ := s.ωt 1
     X := s.Xt 1
     f := s.ft 1
-    isWeinsteinStructure := s.isWeinsteinHomotopy.isWeinsteinStructure 1
+    isWeinsteinStructure := s.isWeinsteinStructure_one
     J := s.J'
     O := s.O'
     isSteinStructureOn := s.isSteinStructureOn
