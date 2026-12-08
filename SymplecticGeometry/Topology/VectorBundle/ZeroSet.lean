@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.VectorBundle.Basic
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -28,6 +29,9 @@ The argument adapts the closedness step in the proof of Tau Ceti's
 * `VectorBundle.isClosed_setOfPred_eq_zero`: the zero set of a continuous section along a map is
   closed;
 * `VectorBundle.compactSpace_setOfPred_eq_zero`: so it is compact when the source of the map is.
+* `VectorBundle.isProperMap_fst_comp_coe_setOfPred_eq_zero`: for a continuous family `s t` of
+  sections over a compact base `B`, the projection `(t, x) ↦ t` from the zero set of the family
+  in `T × B` is proper.
 * `VectorBundle.eventually_forall_ne_zero`: a section along a map on `X × Y` that is continuous
   and nonzero at the points of `K ×ˢ {y}`, for a compact `K`, is nonzero at `(x, y')` for all
   `x ∈ K` and every `y'` near `y`.
@@ -79,6 +83,19 @@ include 𝕜 in
 theorem compactSpace_setOfPred_eq_zero [CompactSpace M] {b : M → B} {s : ∀ y, E (b y)}
     (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : CompactSpace {x | s x = 0} :=
   (isClosed_setOfPred_eq_zero 𝕜 hs).isClosedEmbedding_subtypeVal.compactSpace
+
+variable (𝕜) in
+include 𝕜 in
+/-- **The parameter is proper on the zero set of a family over a compact base.** Let
+`s : T → Π x, E x` be a family of sections of a topological vector bundle over a compact base
+`B`, continuous as a map `T × B → TotalSpace F E`. Then `(t, x) ↦ t` is a proper map on the
+zero set `{(t, x) | s t x = 0}` of the family in `T × B`. -/
+theorem isProperMap_fst_comp_coe_setOfPred_eq_zero {T : Type*} [TopologicalSpace T]
+    [CompactSpace B] {s : T → ∀ x, E x}
+    (hs : Continuous fun p : T × B ↦ TotalSpace.mk' F p.2 (s p.1 p.2)) :
+    IsProperMap fun z : ↥{p : T × B | s p.1 p.2 = 0} ↦ (z : T × B).1 :=
+  isProperMap_fst_of_compactSpace.comp (isClosed_setOfPred_eq_zero 𝕜 (b := Prod.snd)
+    (s := fun p : T × B ↦ s p.1 p.2) hs).isClosedEmbedding_subtypeVal.isProperMap
 
 variable (𝕜) in
 include 𝕜 in
