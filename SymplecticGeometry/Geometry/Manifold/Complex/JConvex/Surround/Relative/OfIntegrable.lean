@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Basic
+import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 
 /-!
 # The relative J-convex surrounding where an almost complex structure is integrable
@@ -98,13 +99,7 @@ private theorem hasDefiniteSplit_criticalHessian_comp_val (hJ : (J.restrictOpen 
     rw [hL, hL]
     exact criticalHessian_comp_apply heι hφ'2 ((contMDiff_val hJ).contMDiffAt.of_le
       (by norm_cast)) hcrit u w
-  have hB : (criticalHessian 𝓘(ℝ, E) (φ' ∘ val hJ) p₀).toBilinForm =
-      (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.compl₁₂ L.toLinearMap L.toLinearMap :=
-    LinearMap.ext₂ fun u w ↦ (ContinuousLinearMap.toBilinForm_apply _ _ _).trans <|
-      (hH u w).trans <| (ContinuousLinearMap.toBilinForm_apply _ _ _).symm.trans
-        (LinearMap.compl₁₂_apply _ _ _ _ _).symm
-  rw [hB]
-  exact hsplit.compl₁₂ L hTM hjL
+  exact ContinuousLinearMap.toBilinForm_eq_compl₁₂_iff.2 hH ▸ hsplit.compl₁₂ L hTM hjL
 
 omit [T2Space M] in
 /-- A disc attached `J`-orthogonally to `{φ ≤ 0}` on `M`, inside an open set `O` where `J` is
