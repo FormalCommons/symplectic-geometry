@@ -227,7 +227,9 @@ theorem mem_sublevelOpens (hW : IsWeinsteinStructure ω X f) {c : ℝ} {x : M} :
 
 /-- The open sublevel `{f < c}` of a Weinstein structure grows with the level `c`. -/
 theorem sublevelOpens_mono (hW : IsWeinsteinStructure ω X f) : Monotone hW.sublevelOpens :=
-  fun _ _ hcd _ hx ↦ hW.mem_sublevelOpens.2 ((hW.mem_sublevelOpens.1 hx).trans_le hcd)
+  fun _ _ hcd ↦ by
+    rw [hW.sublevelOpens_def, hW.sublevelOpens_def]
+    exact hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens_mono hcd
 
 /-- The vector field of a Weinstein structure, as a section of the tangent bundle, is
 differentiable at every point. -/
