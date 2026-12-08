@@ -55,9 +55,9 @@ With these two steps the file changes `f`, with the form and the field fixed, in
 whose sublevel set `c₁` is a prescribed one `{θ ≤ c₁}`: here `θ` is smooth on an open set `R`,
 `X` is gradient-like for `θ` on the compact set `{θ ≤ c₂}`, `θ = f` on `{f < a'}` and near the
 critical points of `θ` in `{θ ≤ c₂}`, `θ > a` on `R` where `f > a`, and `a < a' < c₁ < c₂`. The
-homotopy is fixed on `{f ≤ a}` and off a compact set, stays above `a` on `{f > a}`, ends equal
-to `θ` near `{θ ≤ c₁}`, and keeps the regular values of `f` outside `(a, c₄)` regular, for any given
-`c₄ > c₂`.
+homotopy is fixed on `{f ≤ a}`, off a compact set and at the critical points of `f` from `c₄` on,
+stays above `a` on `{f > a}`, ends equal to `θ` near `{θ ≤ c₁}`, and keeps the regular values of
+`f` outside `(a, c₄)` regular, for any given `c₄ > c₂`.
 
 ## Main results
 
@@ -579,7 +579,8 @@ smooth on `R`, with `X` gradient-like for `θ` near every point `x ∈ R` with `
 `θ = f` there, `θ > a` wherever `f > a` on `R`, and `θ = f` near every critical point `x ∈ R` of
 `θ` with `θ x ≤ c₂`. Then there is a Weinstein homotopy `(ω, X, F t)`, with the form and the
 field fixed, such that `F 0 = f`, every `F t` equals `f` on `{f ≤ a}` and off a compact set
-and is greater than `a` on `{f > a}`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set
+and is greater than `a` on `{f > a}`, every `F t` equals `f` at each critical point `x` of `f`
+with `c₄ ≤ f x`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set
 `{F 1 ≤ c₁}` is `{x ∈ R | θ x ≤ c₁}`, and every regular value of `f` outside `(a, c₄)` is a
 regular value of every `F t`. -/
 theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
@@ -592,6 +593,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     (hcrit : ∀ x ∈ R, θ x ≤ c₂ → x ∈ criticalPoints 𝓘(ℝ, E) θ → θ =ᶠ[𝓝 x] f) :
     ∃ F : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F ∧ F 0 = f ∧
       (∀ t x, f x ≤ a → F t x = f x) ∧ (∀ t x, a < f x → a < F t x) ∧
+      (∀ t, ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, c₄ ≤ f x → F t x = f x) ∧
       (∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) f Cᶜ) ∧
       F 1 =ᶠ[𝓝ˢ {x ∈ R | θ x ≤ c₁}] θ ∧ {x | F 1 x ≤ c₁} = {x ∈ R | θ x ≤ c₁} ∧
       ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
@@ -743,7 +745,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     ring
   have hG₁ {x : M} (hx : x ∈ R) (hθx : θ x ≤ d₁) : G 1 x = θ x := by
     simp [hG, hkR hx, hβ1 hθx]
-  refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, ⟨f ⁻¹' Icc a b ∪ K,
+  refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, fun t x hx hfx ↦ ?_,
+    ⟨f ⁻¹' Icc a b ∪ K,
     (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩, ?_, ?_,
     hFreg⟩
   · refine collaredConcat_mem (s := {g : M → ℝ | g x = f x}) (fun s ↦ hF₁f s x (.inl hx))
@@ -757,6 +760,16 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     · rw [hGθ s hxR]
       exact hcomb (hκfa hx) (haθ x hxR hx) (hβsI s _)
     · simpa [hG, hk, indicator_of_notMem hxR] using hκfa hx
+  · -- A critical point of `f` in `K` is a zero of `X`, so a critical point of `θ`, near which
+    -- `θ = f`; then `f x = θ x ≤ c₂ < b`. So `x ∉ K`, where `G s = κ ∘ f`, and `κ` fixes `f x`.
+    have hxK : x ∉ K := fun hxK ↦ by
+      have hθx := (hcrit x hxK.1 hxK.2 ((hθX x hxK.1 hxK.2).eq_zero_iff.1
+        ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff.2 hx))).eq_of_nhds
+      linarith [hxK.2]
+    refine collaredConcat_mem (s := {g : M → ℝ | g x = f x}) (fun s ↦ hF₁f s x (.inr hfx))
+      (fun s ↦ ?_) t
+    rw [mem_ofPred_eq, hGK s hxK]
+    exact hκb hfx
   · simp only [mem_compl_iff, mem_union, mem_preimage, mem_Icc, not_or, not_and_or,
       not_le] at hx
     have hfab : f x ≤ a ∨ b ≤ f x := hx.1.imp le_of_lt le_of_lt
