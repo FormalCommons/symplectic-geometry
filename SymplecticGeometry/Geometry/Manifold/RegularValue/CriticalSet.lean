@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
@@ -57,6 +58,9 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
   field, such as a biholomorphism, seen over the smaller field by `Diffeomorph.restrictScalars'`.
 * `TauCeti.IsRegularPoint.restrictScalars'`: a map differentiable over a larger field and regular
   for its self models is regular for the self models over the smaller field.
+* `TauCeti.isRegularValue_add_const_iff` and `TauCeti.isRegularValue_sub_const_iff`: adding a
+  constant to a map into a normed space, or subtracting one, moves its regular values by that
+  constant, by Tau Ceti's `TauCeti.mvfderiv_add_const`.
 * `SymplecticGeometry.criticalSet_eq_criticalPoints`: for a real-valued function the critical
   set is Tau Ceti's `TauCeti.criticalPoints`, by
   `TauCeti.isRegularPoint_iff_notMem_criticalPoints`.
@@ -236,6 +240,21 @@ theorem _root_.Diffeomorph.criticalSet_comp {n : WithTop ℕ∞}
     criticalSet I I'' (Φ ∘ f) = criticalSet I I' f := by
   ext x
   simp [Φ.comp_isRegularPoint_iff hn]
+
+/-- A value `v` is regular for `f + c` exactly when `v - c` is regular for `f`, for a map `f`
+into a normed space and a constant `c` of that space. -/
+@[simp]
+theorem _root_.TauCeti.isRegularValue_add_const_iff {f : M → E'} (c : E') {v : E'} :
+    IsRegularValue I 𝓘(𝕜, E') (fun y ↦ f y + c) v ↔ IsRegularValue I 𝓘(𝕜, E') f (v - c) := by
+  simp only [isRegularValue_iff, isRegularPoint_iff_surjective_mvfderiv, mvfderiv_add_const,
+    eq_sub_iff_add_eq]
+
+/-- A value `v` is regular for `f - c` exactly when `v + c` is regular for `f`, for a map `f`
+into a normed space and a constant `c` of that space. -/
+@[simp]
+theorem _root_.TauCeti.isRegularValue_sub_const_iff {f : M → E'} (c : E') {v : E'} :
+    IsRegularValue I 𝓘(𝕜, E') (fun y ↦ f y - c) v ↔ IsRegularValue I 𝓘(𝕜, E') f (v + c) := by
+  simp only [sub_eq_add_neg, isRegularValue_add_const_iff, neg_neg]
 
 section RestrictScalars
 

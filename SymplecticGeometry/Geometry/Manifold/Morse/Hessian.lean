@@ -108,6 +108,11 @@ with no hypotheses on `f` or on the boundary, the restriction has the same Morse
 `g ∘ Φ.symm` at `Φ x` is that of `g` at `x` (`PartialDiffeomorph.manifoldMorseIndex_comp_symm`),
 by Tau Ceti's `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm`.
 
+Adding a constant to `f`, or subtracting one, keeps its nondegenerate critical points
+(`TauCeti.isManifoldNondegenerateCriticalPoint_add_const_iff`,
+`TauCeti.isManifoldNondegenerateCriticalPoint_sub_const_iff`): read in the chart at the point, this
+is Tau Ceti's `TauCeti.isNondegenerateCriticalPoint_add_const_iff`.
+
 ## References
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
@@ -568,6 +573,23 @@ theorem manifoldMorseIndex_comp_subtypeVal {U : TopologicalSpace.Opens M} (x : U
   filter_upwards [(U.chartAt_subtypeVal_symm_eventuallyEq (x := x)).comp_tendsto hI] with y hy
   simp only [extChartAt_coe_symm, Function.comp_apply] at hy ⊢
   rw [hy]
+
+omit [I.Boundaryless] in
+/-- Adding a constant to a function does not change its nondegenerate critical points. -/
+@[simp]
+theorem isManifoldNondegenerateCriticalPoint_add_const_iff (c : ℝ) {x : M} :
+    IsManifoldNondegenerateCriticalPoint I (fun y ↦ f y + c) x ↔
+      IsManifoldNondegenerateCriticalPoint I f x := by
+  rw [isManifoldNondegenerateCriticalPoint_iff, isManifoldNondegenerateCriticalPoint_iff]
+  exact isNondegenerateCriticalPoint_add_const_iff (f := f ∘ (extChartAt I x).symm) c
+
+omit [I.Boundaryless] in
+/-- Subtracting a constant from a function does not change its nondegenerate critical points. -/
+@[simp]
+theorem isManifoldNondegenerateCriticalPoint_sub_const_iff (c : ℝ) {x : M} :
+    IsManifoldNondegenerateCriticalPoint I (fun y ↦ f y - c) x ↔
+      IsManifoldNondegenerateCriticalPoint I f x := by
+  simp only [sub_eq_add_neg, isManifoldNondegenerateCriticalPoint_add_const_iff]
 
 end TauCeti
 
