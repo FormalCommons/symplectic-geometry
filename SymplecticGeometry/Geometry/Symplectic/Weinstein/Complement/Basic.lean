@@ -86,8 +86,10 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **Stein and Weinstein complements of Donaldson hypersurfaces.** Let `M` be a closed connected
-manifold of dimension `2 (n + 1)` with a symplectic form `σ`, a compatible almost complex structure
-`J`, and a connection form `α` on a principal `Circle`-bundle `P → M` with curvature `-2π σ`. Let
+manifold of dimension `2 (n + 1)` with a two-form `σ`, a compatible almost complex structure `J`,
+and a connection form `α` on a principal `Circle`-bundle `P → M` with curvature `-2π σ`, so that
+`σ` is symplectic and integral (for every integral lift of `[σ]`, the unitary frames of its
+prequantum line bundle, `exists_prequantumLineBundle`, carry such a form `α`). Let
 `E'` be a real space of dimension `2 n` and `F` a complex space of real dimension `2 (n + 1)`. Then
 for every large `k` there is a smooth section `s` of `PowerBundle P k` whose derivative
 `∇s = powerConnection α k s` at each zero has a complex-antilinear part smaller than its
@@ -115,7 +117,7 @@ hypersurface Poincaré dual to the Euler class of `PowerBundle P k`, a hypersurf
 
 Milestone: *Stein and Weinstein complements of Donaldson hypersurfaces*. -/
 theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
-    (hn : finrank ℝ E = 2 * (n + 1)) (hE' : finrank ℝ E' = 2 * n) (hσ : σ.IsSymplectic)
+    (hn : finrank ℝ E = 2 * (n + 1)) (hE' : finrank ℝ E' = 2 * n)
     (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
@@ -178,6 +180,9 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
           q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
   classical
   have hn' : finrank ℝ E = 2 * n + 1 + 1 := by omega
+  -- `σ` is closed, as `-2π σ` is a curvature form, and nondegenerate, as `J` is compatible.
+  have hσ : σ.IsSymplectic :=
+    ⟨hα.isClosed_of_curvature_eq_smul (by simp [Real.pi_ne_zero]) hασ, hc.tames.isNondegenerate⟩
   have : Nonempty M := ‹ConnectedSpace M›.toNonempty
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
