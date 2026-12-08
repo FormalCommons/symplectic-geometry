@@ -42,6 +42,8 @@ since the tangent spaces of a manifold are its model space; on the tangent bundl
   of `unitInterval`.
 * `SymplecticGeometry.trivializationAt_timeExtendSection`: in a trivialization, the coordinates
   of the extension are the time extension of those of the family.
+* `SymplecticGeometry.timeExtendSection_eq_timeExtend`: for a bundle whose fibres are the model
+  fibre, the extension is the time extension of the family in that fibre.
 * `ContMDiffOn.timeExtendSection`, `ContMDiff.timeExtendSection`: the extension of a jointly
   smooth family is jointly smooth.
 
@@ -168,6 +170,33 @@ theorem timeExtendSection_smul (c : ℝ) (s : unitInterval → Π x, E' x) :
     Pi.smul_apply, ← e.symmₗ_apply (R := ℝ) hx, ← e.symmₗ_apply (R := ℝ) hx, map_smul]
 
 end Linear
+
+section ModelFiber
+
+variable [tT : TopologicalSpace (TotalSpace F' fun _ : X ↦ F')]
+  [hFB : FiberBundle F' fun _ : X ↦ F'] [hVB : VectorBundle ℝ F' fun _ : X ↦ F']
+
+/-- For a vector bundle whose fibres are the model fibre `F'` itself, the extension of a family
+of sections is the time extension, in `F'`, of the family.
+
+The topology of the total space and the bundle structures are named instance arguments, which
+can be given by hand (`tT`, `hFB`, `hVB`): this applies to bundles such as the tangent bundle
+of a manifold modelled on `F'`, whose fibres are `F'` only after unfolding, and which instance
+search does not find at this type. -/
+theorem timeExtendSection_eq_timeExtend (s : unitInterval → X → F') (t : ℝ) (x : X) :
+    timeExtendSection F' (E' := fun _ : X ↦ F') s t x =
+      timeExtend (fun q : unitInterval × X ↦ s q.1 q.2) (t, x) := by
+  set e := trivializationAt F' (fun _ : X ↦ F') x
+  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
+  have hL (v : F') : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v :=
+    (congrFun (e.coe_linearMapAt_of_mem hx) v).symm
+  rw [← e.symm_apply_apply_mk hx (timeExtendSection F' s t x), ← e.symm_apply_apply_mk hx
+    (timeExtend (fun q : unitInterval × X ↦ s q.1 q.2) (t, x)),
+    trivializationAt_timeExtendSection s x hx, hL (timeExtend _ (t, x))]
+  exact congrArg _ ((LinearMap.map_timeExtend (e.linearMapAt ℝ x) _ (t, x)).trans
+    (timeExtend_congr (fun r ↦ (hL (s r x)).symm) t)).symm
+
+end ModelFiber
 
 end SymplecticGeometry
 

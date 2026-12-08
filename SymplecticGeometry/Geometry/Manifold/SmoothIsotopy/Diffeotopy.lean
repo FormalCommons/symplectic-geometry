@@ -12,10 +12,11 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 /-!
 # Smooth isotopies from diffeotopies
 
-A smooth embedding `f : P → M` and a diffeotopy `Φ` of `P` give the smooth isotopy
-`(t, x) ↦ f (Φ (t, x))`, from `f` to `f ∘ Φ₁`: each slice is `f` precomposed with the
-diffeomorphism `Φ_t` (Tau Ceti's `TauCeti.isSmoothEmbedding_comp_diffeomorph`). The construction
-follows Tau Ceti's `TauCeti.Diffeotopy.smoothIsotopy`
+A smooth isotopy `F` of maps `P → M` and a diffeotopy `Ψ` of `P` give the smooth isotopy
+`(t, x) ↦ F (t, Ψ (t, x))`, from `f₀` to `f₁ ∘ Ψ₁`: each slice is `F_t` precomposed with the
+diffeomorphism `Ψ_t` (Tau Ceti's `TauCeti.isSmoothEmbedding_comp_diffeomorph`). Applied to the
+constant isotopy at a smooth embedding `f`, it moves `f` by a diffeotopy of its source. The
+construction follows Tau Ceti's `TauCeti.Diffeotopy.smoothIsotopy`
 (`TauCeti/Geometry/Manifold/SmoothIsotopy/Diffeotopy.lean`), which moves `f` by a diffeotopy of
 `M` instead.
 
@@ -26,12 +27,8 @@ fixes a neighbourhood of `A`.
 
 ## Main definitions
 
-* `TauCeti.Diffeotopy.precompSmoothIsotopy Φ f`: the isotopy `(t, x) ↦ f (Φ (t, x))` of a smooth
-  embedding `f` by a diffeotopy `Φ` of its source, from `f` to `f ∘ Φ₁`.
 * `TauCeti.SmoothIsotopy.precompDiffeotopy F Ψ`: the isotopy `(t, x) ↦ F (t, Ψ (t, x))` of a smooth
-  isotopy `F` by a diffeotopy `Ψ` of its source, from `f₀` to `f₁ ∘ Ψ₁`. Applied to the constant
-  isotopy at an embedding `f`, it gives `precompSmoothIsotopy Ψ f`, which is defined as that
-  special case.
+  isotopy `F` by a diffeotopy `Ψ` of its source, from `f₀` to `f₁ ∘ Ψ₁`.
 
 ## Main results
 
@@ -88,28 +85,7 @@ namespace TauCeti.Diffeotopy
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
-  {J : ModelWithCorners ℝ E' H'} {P : Type*} [TopologicalSpace P] [ChartedSpace H' P]
-  {n : ℕ∞ω} [IsManifold J n P]
-
-/-- The smooth isotopy `(t, x) ↦ f (Φ (t, x))` of a smooth embedding `f : P → M` given by a
-diffeotopy `Φ` of its source, from `f` to `f ∘ Φ₁`: the constant isotopy at `f` precomposed with
-`Φ`. It is the source-side counterpart of Tau Ceti's `TauCeti.Diffeotopy.smoothIsotopy`, which
-moves `f` by a diffeotopy of its target. -/
-def precompSmoothIsotopy (Φ : Diffeotopy J n P) (f : SmoothEmbedding J I n P M) :
-    SmoothIsotopy f.toContMDiffMap (f.compDiffeomorph Φ.final).toContMDiffMap :=
-  -- The special case ends at `f.toContMDiffMap.comp Φ.final.toContMDiffMap`; only the endpoint
-  -- is restated, for the bundled embedding `f.compDiffeomorph Φ.final`.
-  let G := (f.toContMDiffMap.smoothIsotopyRefl f.isSmoothEmbedding).precompDiffeotopy Φ
-  { toContMDiffMap := G.toContMDiffMap
-    map_zero_left := G.map_zero_left
-    map_one_left x := (G.map_one_left x).trans (f.compDiffeomorph_apply Φ.final x).symm
-    isSmoothEmbedding := G.isSmoothEmbedding }
-
-@[simp]
-theorem precompSmoothIsotopy_apply (Φ : Diffeotopy J n P) (f : SmoothEmbedding J I n P M)
-    (p : unitInterval × P) : Φ.precompSmoothIsotopy f p = f (Φ p) :=
-  ContMDiffMap.smoothIsotopyRefl_apply _ _ (p.1, Φ p)
+  {n : ℕ∞ω}
 
 /-- **The smooth isotopy of the identity along a diffeotopy.** Let `Φ` be a diffeotopy of `M`
 that fixes every point of some neighbourhood of `A` at all times, and whose final diffeomorphism

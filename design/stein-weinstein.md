@@ -20906,8 +20906,7 @@ Tau Ceti's relative Poincaré lemma for families instead.
 **29b, the velocity form made zero.** In
 `Geometry/Manifold/SmoothIsotopy/Diffeotopy.lean`, the isotopy
 `(t, x) ↦ F (t, Ψ (t, x))` of a smooth isotopy `F` and a diffeotopy `Ψ`
-of its source, the time-dependent counterpart of
-`Diffeotopy.precompSmoothIsotopy`:
+of its source:
 
 ```lean
 def SmoothIsotopy.precompDiffeotopy (F : SmoothIsotopy f₀ f₁) (Ψ : Diffeotopy J n P) :
