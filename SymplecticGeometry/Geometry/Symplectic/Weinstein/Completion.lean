@@ -40,7 +40,9 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
   that collar and the end is below the top level `c` at each of its critical points.
 * `SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range`,
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`: for
-  such an `F`, `{F ≤ c}` is `W` and `{F = c}` is `∂W`.
+  a function on the completion that is `f` off a thin collar of `∂W`, increasing along `Ŷ` on
+  that collar and the end, and `c + ε (eˢ − 1)` on the end, with `ε > 0`, `{F ≤ c}` is `W` and
+  `{F = c}` is `∂W`.
 
 ## Implementation notes
 
