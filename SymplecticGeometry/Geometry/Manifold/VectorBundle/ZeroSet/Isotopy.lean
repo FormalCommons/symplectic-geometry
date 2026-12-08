@@ -10,7 +10,8 @@ public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Immersion
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.TransverseFamily
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.SpaceTime
@@ -39,11 +40,11 @@ For a family `σ` over `ℝ` that is transverse at every time, the zero set
 `P = {(t, x) | σ t x = 0}` of `ℝ × X` is a manifold on which the time `P → ℝ` is a proper
 submersion (`ZeroSet/SpaceTime.lean`). Parallel transport along the time axis for an Ehresmann
 connection of that submersion carries the fibre over `0` onto the fibre over `t`, smoothly in
-`t`; read in `X`, it is the isotopy
-(`SymplecticGeometry.exists_contMDiff_forall_range_eq_setOf_eq_zero`). Each slice agrees with a
-diffeomorphism of `P` on the fibre over `0`
-(`TauCeti.IsEhresmannConnection.exists_diffeomorph_eqOn_parallelTransport`), so it is an
-injective immersion, and a smooth embedding since its source is compact.
+`t`, through injective immersions
+(`TauCeti.IsEhresmannConnection.exists_contMDiff_forall_range_eq_preimage_singleton`); read in
+`X`, it is the isotopy (`SymplecticGeometry.exists_contMDiff_forall_range_eq_setOf_eq_zero`).
+Each slice read in `X` is again an injective immersion, since its pairing with the time is the
+slice in `P` followed by the inclusion of `P`, and a smooth embedding since its source is compact.
 
 This is Ehresmann's argument for the local triviality of a proper submersion, run along the time
 axis; Giroux uses its conclusion for the zero sets of a homotopy of sections in Remark 3 of
@@ -103,136 +104,85 @@ theorem exists_contMDiff_forall_range_eq_setOf_eq_zero {σ : ℝ → Π x, E' x}
       (∀ x, Φ (0, x) = x) ∧ (∀ t, Manifold.IsSmoothEmbedding 𝓘(ℝ, E) J ∞ fun x ↦ Φ (t, x)) ∧
       ∀ t, range (fun x ↦ Φ (t, x)) = {x | σ t x = 0} := by
   subst h0
-  -- The zero set `P` in space-time, and an Ehresmann connection of the time on it.
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   have hE' : finrank ℝ (ℝ × E) + finrank ℝ F' = finrank ℝ (ℝ × V) := by
     rw [finrank_prod, finrank_prod, finrank_self]
     omega
   have hσm' := contMDiff_totalSpace_pullback_snd hσm
   have hσs' := surjective_sectionLinearization_pullback_snd hσm hσs
-  let _ : ChartedSpace (ℝ × E) ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} :=
-    transverseZeroSetChartedSpace
+  -- The zero set `P` in space-time, its atlas, and the time on it.
+  set P : Set (ℝ × X) :=
+    {p | (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
+  let _ : ChartedSpace (ℝ × E) ↥P := transverseZeroSetChartedSpace
     (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
-  have : IsManifold 𝓘(ℝ, ℝ × E) ∞ ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} :=
-    isManifold_transverseZeroSet
+  have : IsManifold 𝓘(ℝ, ℝ × E) ∞ ↥P := isManifold_transverseZeroSet
     (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
   have himm : Manifold.IsImmersionOfComplement F' 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
-      (Subtype.val : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        → ℝ × X) :=
-    isImmersionOfComplement_coe_transverseZeroSet
+      (Subtype.val : ↥P → ℝ × X) := isImmersionOfComplement_coe_transverseZeroSet
     (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
-  have hfs : Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞ fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} ↦
-        (z : ℝ × X).1 :=
+  have hval : Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
+      (Subtype.val : ↥P → ℝ × X) :=
+    ⟨himm.isImmersion, Topology.IsEmbedding.subtypeVal⟩
+  have hfs : Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞ fun z : ↥P ↦ (z : ℝ × X).1 :=
     isSubmersion_fst_comp_coe_transverseZeroSet hσm hσs hE
-  have hfp : IsProperMap fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} ↦
-        (z : ℝ × X).1 :=
+  have hfp : IsProperMap fun z : ↥P ↦ (z : ℝ × X).1 :=
     VectorBundle.isProperMap_fst_comp_coe_setOfPred_eq_zero (𝕜 := ℝ) hσm.continuous
   have := hfp.sigmaCompactSpace
   obtain ⟨D, hD⟩ := hfs.exists_isEhresmannConnection (m := ⊤) le_rfl
-  have hn : (1 : ℕ∞) ≤ ⊤ := le_top
-  have hn' : (1 : ℕ∞ω) ≤ ∞ := by simp
-  have hf : ContMDiff 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ((⊤ : ℕ∞) + 1)
-      fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        ↦ (z : ℝ × X).1 :=
-    hfs.contMDiff.of_le (by simp)
-  have hval : Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
-      (Subtype.val : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        → ℝ × X) :=
-    ⟨himm.isImmersion, Topology.IsEmbedding.subtypeVal⟩
   -- The zero set at time `0`, and its inclusion `ι` in `P` as the fibre over `0`.
   let _ : ChartedSpace E ↥{x | σ 0 x = 0} := transverseZeroSetChartedSpace hm hs₀m hs₀ hE
   have : IsManifold 𝓘(ℝ, E) ∞ ↥{x | σ 0 x = 0} := isManifold_transverseZeroSet hm hs₀m hs₀ hE
-  have hval₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) J ∞ (Subtype.val : ↥{x | σ 0 x = 0} → X) :=
-    ⟨(isImmersionOfComplement_coe_transverseZeroSet hm hs₀m hs₀ hE).isImmersion,
-      Topology.IsEmbedding.subtypeVal⟩
-  let ι : ↥{x | σ 0 x = 0} → ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        := fun x ↦ ⟨(0, x), x.property⟩
+  have hval₀ : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) J ∞ (Subtype.val : ↥{x | σ 0 x = 0} → X) := by
+    simpa using (SmoothEmbedding.ofTransverseSection hm hs₀m hs₀ hE).isSmoothEmbedding_toFun
+  let ι : ↥{x | σ 0 x = 0} → ↥P := fun x ↦ ⟨(0, x), x.property⟩
   have hι : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ × E) ∞ ι :=
     hval.contMDiff_iff_comp.2 (contMDiff_const.prodMk hval₀.contMDiff)
   have hιi : Manifold.IsImmersion 𝓘(ℝ, E) 𝓘(ℝ, ℝ × E) ∞ ι :=
-    hι.isImmersion_of_isImmersion_comp hn' (g := fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        ↦ (z : ℝ × X).2)
+    hι.isImmersion_of_isImmersion_comp (by simp) (g := fun z : ↥P ↦ (z : ℝ × X).2)
       (fun _ ↦ (contMDiff_snd.comp hval.contMDiff).mdifferentiableAt hm) hval₀.isImmersion
-  have hι0 (x : ↥{x | σ 0 x = 0}) : ι x ∈ (fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        ↦ (z : ℝ × X).1) ⁻¹' {0} :=
-    mem_preimage.2 (mem_singleton _)
-  -- Transport along the time axis.
-  let Φ : ℝ × ↥{x | σ 0 x = 0} → X := fun p ↦
-    (hD.parallelTransport (fun u ↦ u) 0 p.1 (ι p.2) : ℝ × X).2
-  -- Transport from `0` to `t` agrees on the fibre over `0` with a diffeomorphism `Ψ t` of `P`.
-  have hΨ (t : ℝ) := hD.exists_diffeomorph_eqOn_parallelTransport hn hf hfp (γ := fun u ↦ u)
-    contMDiff_id 0 t
-  choose Ψ hΨe hΨi using hΨ
-  have hΦΨ (t : ℝ) (x : ↥{x | σ 0 x = 0}) : Φ (t, x) = (Ψ t (ι x) : ℝ × X).2 := by
-    simp only [Φ, hΨe t (hι0 x)]
-  have hΨt (t : ℝ) (x : ↥{x | σ 0 x = 0}) : (Ψ t (ι x) : ℝ × X).1 = t :=
-    (hΨi t).subset (mem_image_of_mem _ (hι0 x))
-  have hΦ (t : ℝ) : (fun x ↦ (t, Φ (t, x))) = Subtype.val ∘ Ψ t ∘ ι :=
-    funext fun x ↦ Prod.ext (hΨt t x).symm (hΦΨ t x)
-  have hΦsm : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) J ∞ Φ := by
-    have h := hD.contMDiffOn_parallelTransport_param_endTime (IN := 𝓘(ℝ, ℝ)) (N := ℝ) hn hf hfp
-      isOpen_univ
-      (Γ := Prod.snd) (contMDiff_snd (M := ℝ) (N := ℝ)).contMDiffOn 0
-    have hg : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod 𝓘(ℝ, ℝ × E)) ∞
-        fun q : ℝ × ↥{x | σ 0 x = 0} ↦ (((0 : ℝ), q.1), ι q.2) :=
-      (contMDiff_const.prodMk contMDiff_fst).prodMk (hι.comp contMDiff_snd)
-    have h2 := h.comp_contMDiff hg fun q ↦ ⟨mem_univ _, rfl⟩
-    exact contMDiff_snd.comp (hval.contMDiff.comp h2)
-  refine ⟨Φ, hΦsm, fun x ↦ ?_, fun t ↦ ?_, fun t ↦ ?_⟩
-  · simp only [Φ, IsEhresmannConnection.parallelTransport_self]
-    rfl
-  · have hsl : ContMDiff 𝓘(ℝ, E) J ∞ fun x ↦ Φ (t, x) :=
-      hΦsm.comp (contMDiff_const.prodMk contMDiff_id)
-    have hΨι : Manifold.IsImmersion 𝓘(ℝ, E) 𝓘(ℝ, ℝ × E) ∞ (Ψ t ∘ ι) :=
-      (Ψ t).isImmersion_comp hn' hιi
-    have hcomp : Manifold.IsImmersion 𝓘(ℝ, E) (𝓘(ℝ, ℝ).prod J) ∞ (Subtype.val ∘ Ψ t ∘ ι) :=
-      (hval.contMDiff.comp hΨι.contMDiff).isImmersion_of_injective_mfderiv hn' fun x ↦ by
-        rw [mfderiv_comp x (hval.contMDiff.mdifferentiableAt hm)
-          (hΨι.contMDiff.mdifferentiableAt hm), ContinuousLinearMap.coe_comp]
-        exact (hval.isImmersion.mfderiv_injective hm _).comp (hΨι.mfderiv_injective hm x)
-    have himm' : Manifold.IsImmersion 𝓘(ℝ, E) J ∞ fun x ↦ Φ (t, x) :=
-      hsl.isImmersion_of_isImmersion_comp hn' (g := Prod.mk t)
-        (fun _ ↦ mdifferentiableAt_const.prodMk mdifferentiableAt_id) (by
-          rw [show (Prod.mk t ∘ fun x ↦ Φ (t, x)) = Subtype.val ∘ Ψ t ∘ ι from hΦ t]
-          exact hcomp)
-    have hinj : Injective fun x ↦ Φ (t, x) := fun x y hxy ↦ by
-      have h := congrFun (hΦ t) x
-      rw [show Φ (t, x) = Φ (t, y) from hxy, congrFun (hΦ t) y] at h
-      have := (Ψ t).injective (Subtype.val_injective h.symm)
-      exact Subtype.val_injective (congrArg (fun z : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        ↦ (z : ℝ × X).2) this)
+  have hιr : range ι = (fun z : ↥P ↦ (z : ℝ × X).1) ⁻¹' {0} := by
+    refine (range_subset_iff.2 fun _ ↦ rfl).antisymm fun p hp ↦ ?_
+    have hp' : (p : ℝ × X).1 = 0 := hp
+    have hx : σ 0 (p : ℝ × X).2 = 0 := by
+      have h := p.property
+      rw [mem_ofPred_eq, hp'] at h
+      exact h
+    exact ⟨⟨(p : ℝ × X).2, hx⟩, Subtype.ext (Prod.ext hp'.symm rfl)⟩
+  -- Transport along the time axis, read in `X`.
+  obtain ⟨Ψ, hΨ, hΨ0, hΨt⟩ := hD.exists_contMDiff_forall_range_eq_preimage_singleton le_top
+    (hfs.contMDiff.of_le (by simp)) hfp hιi
+    (fun x y h ↦ Subtype.ext (congrArg (fun z : ↥P ↦ (z : ℝ × X).2) h)) hιr
+  have hΨ1 (t : ℝ) (x : ↥{x | σ 0 x = 0}) : (Ψ (t, x) : ℝ × X).1 = t :=
+    (hΨt t).2.2.subset (mem_range_self x)
+  have hslice (t : ℝ) :
+      (fun x ↦ (t, (Ψ (t, x) : ℝ × X).2)) = Subtype.val ∘ fun x ↦ Ψ (t, x) :=
+    funext fun x ↦ Prod.ext (hΨ1 t x).symm rfl
+  have hΦ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) J ∞ fun p ↦ (Ψ p : ℝ × X).2 :=
+    contMDiff_snd.comp (hval.contMDiff.comp hΨ)
+  refine ⟨fun p ↦ (Ψ p : ℝ × X).2, hΦ, fun x ↦ by simp [hΨ0, ι], fun t ↦ ?_, fun t ↦ ?_⟩
+  · have hsl : ContMDiff 𝓘(ℝ, E) J ∞ fun x ↦ (Ψ (t, x) : ℝ × X).2 :=
+      hΦ.comp (contMDiff_const.prodMk contMDiff_id)
+    have himm : Manifold.IsImmersion 𝓘(ℝ, E) J ∞ fun x ↦ (Ψ (t, x) : ℝ × X).2 :=
+      hsl.isImmersion_of_isImmersion_comp (by simp) (g := Prod.mk t)
+        (fun _ ↦ mdifferentiableAt_const.prodMk mdifferentiableAt_id) <| by
+          rw [show (Prod.mk t ∘ fun x ↦ (Ψ (t, x) : ℝ × X).2) = _ from hslice t]
+          exact hval.isImmersion.comp_of_boundaryless (hΨt t).1 (by simp)
+    have hinj : Injective fun x ↦ (Ψ (t, x) : ℝ × X).2 := fun x y hxy ↦ by
+      have h := congrFun (hslice t) x
+      rw [show (Ψ (t, x) : ℝ × X).2 = (Ψ (t, y) : ℝ × X).2 from hxy, congrFun (hslice t) y] at h
+      exact (hΨt t).2.1 (Subtype.val_injective h.symm)
     have : CompactSpace ↥{x | σ 0 x = 0} := isCompact_iff_compactSpace.1
       (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id) hs₀m.continuous).isCompact
-    exact himm'.isSmoothEmbedding_of_isProperMap hinj hsl.continuous.isProperMap
+    exact himm.isSmoothEmbedding_of_isProperMap hinj hsl.continuous.isProperMap
   · ext y
     constructor
     · rintro ⟨x, rfl⟩
-      have h := (Ψ t (ι x)).property
-      rw [mem_ofPred_eq, hΨt] at h
-      simpa only [mem_ofPred_eq, hΦΨ] using h
+      have h := (Ψ (t, x)).property
+      rw [mem_ofPred_eq, hΨ1] at h
+      exact h
     · intro hy
-      obtain ⟨p, hp, hpq⟩ := (hΨi t).superset (show (⟨(t, y), hy⟩ : ↥{p : ℝ × X |
-      (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-        ) ∈ _ from mem_preimage.2 (mem_singleton t))
-      have hp' : (p : ℝ × X).1 = 0 := mem_singleton_iff.1 (mem_preimage.1 hp)
-      have hx : σ 0 (p : ℝ × X).2 = 0 := by
-        have h := p.property
-        rw [mem_ofPred_eq, hp'] at h
-        exact h
-      refine ⟨⟨(p : ℝ × X).2, hx⟩, ?_⟩
-      have hιp : ι ⟨(p : ℝ × X).2, hx⟩ = p := Subtype.ext (Prod.ext hp'.symm rfl)
-      simp only [hΦΨ, hιp, hpq]
+      obtain ⟨x, hx⟩ := (hΨt t).2.2.superset (show ((⟨(t, y), hy⟩ : ↥P) : ℝ × X).1 = t from rfl)
+      exact ⟨x, by simp only [hx]⟩
 
 end SymplecticGeometry
 
