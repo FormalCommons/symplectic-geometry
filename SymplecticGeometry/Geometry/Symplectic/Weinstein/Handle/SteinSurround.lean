@@ -82,6 +82,80 @@ private theorem exists_radius_image_closedBall_subset {F : Type*} [NormedAddComm
   · rw [Real.dist_eq, abs_of_pos (by linarith)]
     linarith
 
+/-- A function that is, with some forms and fields, a Stein structure for `J` on two open sets
+`O₁` and `O₂` is strictly plurisubharmonic at every point of the complex manifold of `J` on
+`O₁ ⊔ O₂`. -/
+private theorem isManifoldStrictlyPlurisubharmonicAt_compVal_sup
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O₁ O₂ : TopologicalSpace.Opens M}
+    (hJ : (J.restrictOpen (O₁ ⊔ O₂)).IsIntegrable) {φ : M → ℝ}
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ (O₁ ⊔ O₂ : TopologicalSpace.Opens M))
+    {σ₁ σ₂ : SmoothTwoForm 𝓘(ℝ, E) M} {X₁ X₂ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (h₁ : IsSteinStructureOn J σ₁ X₁ φ O₁) (h₂ : IsSteinStructureOn J σ₂ X₂ φ O₂) (q) :
+    IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hφ) q := by
+  rcases IntegrableModel.val_mem hJ q with hq | hq
+  · exact (h₁.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_left hJ hφ hq).1
+  · exact (h₂.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_right hJ hφ hq).1
+
+omit [FiniteDimensional ℂ E] in
+/-- The Hessian data at `p` of the relative surrounding pass to a map `ι'` equal to `ι` near `0`
+with `ι' 0 = p`, and to a function `φ'` equal to `f₁` near `p`, the span of `J (range dι) ∪ C₁`
+becoming the sum `J (range dι) ⊔ C₁`. -/
+private theorem hessianData_of_eventuallyEq {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {ι ι' : F → M} (hι : ι' =ᶠ[𝓝 0] ι) {p : M} (h0 : ι' 0 = p)
+    {φ' f₁ : M → ℝ} (hφ : φ' =ᶠ[𝓝 p] f₁) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {C₁ : Submodule ℝ E} (hC₁J : ∀ v ∈ C₁, J.toEndomorphism p v ∈ C₁)
+    (hC₁ : IsCompl ((mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E).range ⊔
+      (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E).range.map
+        (J.toEndomorphism p : E →L[ℝ] E).toLinearMap) C₁)
+    (hT₁ : ∀ v ∈ Set.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E), v ≠ 0 →
+      criticalHessian 𝓘(ℝ, E) f₁ p v v < 0)
+    (hN₁ : ∀ v ∈ Submodule.span ℝ ((J.toEndomorphism p : E →L[ℝ] E) ''
+        Set.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E) ∪ (C₁ : Set E)), v ≠ 0 →
+      0 < criticalHessian 𝓘(ℝ, E) f₁ p v v)
+    (hTN₁ : ∀ v ∈ Set.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E),
+      ∀ w ∈ Submodule.span ℝ ((J.toEndomorphism p : E →L[ℝ] E) ''
+        Set.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E) ∪ (C₁ : Set E)),
+      criticalHessian 𝓘(ℝ, E) f₁ p v w = 0) :
+    (∀ v ∈ C₁, J.toEndomorphism (ι' 0) v ∈ C₁) ∧
+    IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J.toEndomorphism (ι' 0)).toLinearMap) C₁ ∧
+    ((-(criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap).restrict
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap)).PosDef ∧
+    ((criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap.restrict
+      ((LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁)).PosDef ∧
+    (∀ v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap,
+      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
+        (J.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁,
+        criticalHessian 𝓘(ℝ, E) φ' (ι' 0) v w = 0) := by
+  subst h0
+  have hd : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0 = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 := hι.mfderiv_eq
+  have hHp : criticalHessian 𝓘(ℝ, E) φ' (ι' 0) = criticalHessian 𝓘(ℝ, E) f₁ (ι' 0) :=
+    criticalHessian_congr_of_eventuallyEq hφ
+  -- `span (j '' T ∪ C₁) = span (j '' T) ⊔ C₁ = T.map j ⊔ C₁`, stated for maps between the model
+  -- spaces, where `rw` sees the module structures.
+  have key : ∀ (L : F →L[ℝ] E) (l : E →L[ℝ] E) (D : Submodule ℝ E),
+      Submodule.span ℝ (l '' Set.range L ∪ (D : Set E)) =
+        (LinearMap.range L.toLinearMap).map l.toLinearMap ⊔ D := fun L l D ↦ by
+    rw [Submodule.span_union, Submodule.span_eq, ← ContinuousLinearMap.coe_coe l,
+      Submodule.span_image, ← ContinuousLinearMap.coe_coe L, ← LinearMap.coe_range,
+      Submodule.span_eq]
+  have hspan := key (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) (J.toEndomorphism (ι' 0)) C₁
+  refine ⟨hC₁J, by rw [hd]; exact hC₁, ?_, ?_, ?_⟩
+  · rw [hHp, hd]
+    rintro ⟨v, hv⟩ hv0
+    have h := hT₁ v hv fun h ↦ hv0 (Subtype.ext h)
+    rw [QuadraticMap.restrict_apply, _root_.neg_apply, LinearMap.BilinMap.toQuadraticMap_apply]
+    exact neg_pos.2 h
+  · rw [hHp, hd]
+    rintro ⟨v, hv⟩ hv0
+    have h := hN₁ v (hspan ▸ hv) fun h ↦ hv0 (Subtype.ext h)
+    rw [QuadraticMap.restrict_apply, LinearMap.BilinMap.toQuadraticMap_apply]
+    exact h
+  · rw [hHp, hd]
+    exact fun v hv w hw ↦ hTN₁ v hv w (hspan ▸ hw)
+
 open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
 Under the hypotheses of
@@ -406,61 +480,27 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hι'ι : ι' =ᶠ[𝓝 0] ι :=
     Filter.eventually_of_mem (isOpen_ball.mem_nhds (mem_ball_self (by linarith : (0 : ℝ) < r₃)))
       fun x hx ↦ by rw [hι', Function.comp_apply, hσ'id hx, id]
-  have hd : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0 =
-      mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 := hι'ι.mfderiv_eq
-  set T := LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0).toLinearMap
-    with hTdef
-  set j := (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap with hj
-  have hspan : Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
-      Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-        EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)) = T.map j ⊔ C₁ := by
-    -- `span (j '' T ∪ C₁) = span (j '' T) ⊔ C₁ = T.map j ⊔ C₁`.
-    -- Stated for maps between the model spaces, where `rw` sees the module structures.
-    have key : ∀ (L : EuclideanSpace ℝ (Fin k) →L[ℝ] E) (l : E →L[ℝ] E) (D : Submodule ℝ E),
-        Submodule.span ℝ (l '' Set.range L ∪ (D : Set E)) =
-          (LinearMap.range L.toLinearMap).map l.toLinearMap ⊔ D := fun L l D ↦ by
-      rw [Submodule.span_union, Submodule.span_eq, ← ContinuousLinearMap.coe_coe l,
-        Submodule.span_image, ← ContinuousLinearMap.coe_coe L, ← LinearMap.coe_range,
-        Submodule.span_eq]
-    exact key _ _ _
-  have hCJ' : ∀ v ∈ C₁, J'.toEndomorphism (ι' 0) v ∈ C₁ := hι'0 ▸ hC₁J
-  have hC' : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
-      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J'.toEndomorphism (ι' 0)).toLinearMap) C₁ := by
-    rw [hd, hι'0]
-    exact hC₁
-  have hHp : criticalHessian 𝓘(ℝ, E) φ' (ι' 0) = criticalHessian 𝓘(ℝ, E) f₁ p := by
-    rw [hι'0]
-    exact criticalHessian_congr_of_eventuallyEq hφ'p
-  have hT' : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap)).PosDef := by
-    rw [hHp, hd]
-    rintro ⟨v, hv⟩ hv0
-    have h := hT₁ v hv fun h ↦ hv0 (Subtype.ext h)
-    rw [QuadraticMap.restrict_apply, _root_.neg_apply, LinearMap.BilinMap.toQuadraticMap_apply]
-    exact neg_pos.2 h
-  have hNpos' : ((criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap.restrict
-      ((LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J'.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁)).PosDef := by
-    rw [hHp, hd]
-    rintro ⟨v, hv⟩ hv0
-    have hv' : v ∈ T.map j ⊔ C₁ := by rwa [hι'0] at hv
-    have h := hN₁ v (hspan ▸ hv') fun h ↦ hv0 (Subtype.ext h)
-    rw [QuadraticMap.restrict_apply, LinearMap.BilinMap.toQuadraticMap_apply]
-    exact h
-  have hTN' : ∀ v ∈ LinearMap.range
-        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap,
-      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J'.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁,
-        criticalHessian 𝓘(ℝ, E) φ' (ι' 0) v w = 0 := by
-    rw [hHp, hd]
-    intro v hv w hw
-    have hw' : w ∈ T.map j ⊔ C₁ := by rwa [hι'0] at hw
-    exact hTN₁ v hv w (hspan ▸ hw')
+  obtain ⟨hCJ', hC', hT', hNpos', hTN'⟩ :=
+    hessianData_of_eventuallyEq hι'ι hι'0 hφ'p hC₁J hC₁ hT₁ hN₁ hTN₁
+  -- The strict plurisubharmonicity of `f` and `φ'` read through the complex manifold of `J'` on
+  -- `O₇`: on `W₁` from `hS`, as `J' = J₀` there, and on `W₂` from `hSU'`.
+  have hSW₁ : IsSteinStructureOn J' σ X f W₁ :=
+    (hS.mono fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G') ↦ hx.1.2).congr
+      (fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G') ↦ hJG' x hx.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      fun _ _ ↦ rfl
+  have hSW₂ : IsSteinStructureOn J' (ωt 1) (Xt 1) φ' W₂' :=
+    (hSU'.mono fun x (hx : x ∈ W₂) ↦ (hclW₂ (subset_closure hx)).1.1).congr (fun _ _ ↦ rfl)
+      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hφ'W₂
+  have hφs : ∀ q, f (IntegrableModel.val hJ q) ≤ δ / 2 →
+      IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hφ) q := fun q hq ↦
+    (hSW₁.isManifoldStrictlyPlurisubharmonicAt_compVal_and_of_le le_sup_left hJ hφ
+      (hδW₁ (show f (IntegrableModel.val hJ q) < δ by linarith))).1
+  have hφ's := isManifoldStrictlyPlurisubharmonicAt_compVal_sup hJ hφ'O
+    (hSW₁.congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hφ'W₁) hSW₂
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
-    (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
-    hφ'O (hφ's := sorry) hφ'φ hφ'c hφ'ι
+    hφs hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
+    hφ'O hφ's hφ'φ hφ'c hφ'ι
     hφ'0 hcrit hCJ' hC' hT'
     hNpos' hTN' (C := C₁) ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
