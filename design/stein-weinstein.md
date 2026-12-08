@@ -21145,12 +21145,14 @@ on `X` and needs no finite dimension.
   `ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯` (Mathlib's
   `ContMDiffVectorBundle.pullback`). On `(0, v)` its linearization at
   `(t, x)` is that of `s t` at `x`
-  (`sectionLinearization_pullback_snd_apply_zero_mk`, from Tau Ceti's
-  `TauCeti.sectionLinearization_pullback` and
+  (`sectionLinearization_pullback_snd_apply_zero_mk`, from
+  `TauCeti.sectionLinearization_id_pullback`, the form of Tau Ceti's
+  `TauCeti.sectionLinearization_pullback` for any section of a pullback, and
   `TauCeti.sectionLinearization_comp` with `y ↦ (t, y)`), so `Ŝ` is
   transverse (`surjective_sectionLinearization_pullback_snd`), and
   `transverseZeroSetChartedSpace` makes
-  `P = ↥{p : ℝ × X | s p.1 p.2 = 0}` a manifold modelled on
+  `P = ↥{p : ℝ × X | (s p.1 p.2 : (ContMDiffMap.snd *ᵖ E') p) = 0}`, the zero
+  taken in the fibre of the pullback, a manifold modelled on
   `𝓘(ℝ, ℝ × E)`, with `finrank ℝ (ℝ × E) + finrank ℝ F' = finrank ℝ (ℝ × V)`
   from `hE`. With that atlas on `P`:
 
@@ -21163,14 +21165,13 @@ on `X` and needs no finite dimension.
   ```
 
   The first is Mathlib's `isProperMap_fst_of_compactSpace` composed with
-  the closed embedding of `P`
-  (`TauCeti.SmoothEmbedding.isClosed_range_ofTransverseSection`). For
+  the closed embedding of `P`, closed by
+  `VectorBundle.isClosed_setOfPred_eq_zero`. For
   the second, the tangent space of `P` at `z` is the kernel of the
   linearization of `Ŝ` (`range_mfderiv_coe_transverseZeroSet`); for
   `τ : ℝ`, surjectivity in the `X` direction gives `v` with `(τ, v)` in
   it, so the derivative of the time is onto at every point, and
-  `Manifold.isSubmersion_iff_forall_isSubmersionAt` with Tau Ceti's
-  `ContMDiffOn.isSubmersionAtOfComplement_of_surjective_mfderiv`
+  Tau Ceti's `ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`
   concludes. 250 lines.
 - 29z4, `Geometry/Manifold/VectorBundle/ZeroSet/Isotopy.lean`: the
   isotopy. For `[CompactSpace X]`, `[T2Space X]` and
