@@ -11,6 +11,8 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
+import SymplecticGeometry.Topology.Order.Sublevel
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # The relative surrounding at the end of the Stein germ along the stable disc
@@ -222,6 +224,47 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     rw [hff₁ _ hxK, hfx]
     have : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hxR 2
     nlinarith
+  /- Step 4: the open sets `W₂` around the disc of radius `R` and `W₁` around `{f ≤ 0}`, which
+  meet only where `ft 1 = f`. -/
+  have hKdc : IsCompact (ι '' closedBall 0 R) :=
+    (isCompact_closedBall _ _).image hι.isEmbedding.continuous
+  have hBd0 : IsClosed (Bd ∩ f ⁻¹' Set.Iic 0) :=
+    (hBdc.inter_right (isClosed_Iic.preimage hfc)).isClosed
+  have hKdf : ι '' closedBall 0 R ⊆ f ⁻¹' Set.Ioo a₁ (f p + ε) := by
+    rintro _ ⟨x, hx, rfl⟩
+    by_cases hxK : ι x ∈ K₁
+    · have := hK₁im _ hxK
+      exact ⟨by linarith [this.1], this.2⟩
+    have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
+      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt hRr)
+    have hfx : f (ι x) = f p * (1 - ‖x‖ ^ 2) := by rw [← hff₁ _ hxK, hιf x hxr]
+    have : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hx) 2
+    have : 0 ≤ ‖x‖ ^ 2 := by positivity
+    refine ⟨?_, ?_⟩ <;> simp only [hfx] <;> nlinarith
+  obtain ⟨W₂, hW₂o, hKdW₂, hclW₂, hclW₂c⟩ := exists_open_between_and_isCompact_closure hKdc
+    ((U'.isOpen.inter (isOpen_Ioo.preimage hfc)).inter hBd0.isOpen_compl)
+    fun x hx ↦ ⟨⟨hRU' hx, hKdf hx⟩, Set.disjoint_left.1 hKd hx⟩
+  have hclBd : IsClosed (closure W₂ ∩ Bd) := isClosed_closure.inter hBdc.isClosed
+  obtain ⟨δ, ⟨hδ0, hδp⟩, hδD, hδc⟩ := exists_mem_Ioo_preimage_Iic_subset hfc
+    (half_pos hp) (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _)
+    ((O.isOpen.inter hG').inter hclBd.isOpen_compl) fun x hx ↦
+      ⟨⟨hO hx, hfG' hx⟩, fun h ↦ (hclW₂ h.1).2 ⟨h.2, hx⟩⟩
+  set W₁ : TopologicalSpace.Opens M :=
+    ⟨f ⁻¹' Set.Iio δ ∩ O ∩ G', ((isOpen_Iio.preimage hfc).inter O.isOpen).inter hG'⟩ with hW₁def
+  set W₂' : TopologicalSpace.Opens M := ⟨W₂, hW₂o⟩ with hW₂def
+  have hW₁₂ : ∀ x ∈ W₁, x ∈ W₂' → x ∈ Γ := by
+    rintro x ⟨⟨hxδ, -⟩, -⟩ hx₂
+    by_contra hxΓ
+    have hxB : x ∈ Bd := ⟨by_contra fun h ↦ hxΓ (Or.inr h), fun h ↦ hxΓ (Or.inl h)⟩
+    exact (hδD (show f x ≤ δ from (hxδ : f x < δ).le)).2 ⟨subset_closure hx₂, hxB⟩
+  /- Step 5: `J'` is integrable on `O₇ = W₁ ⊔ W₂`. -/
+  have hJW₁ : (J'.restrictOpen W₁).IsIntegrable :=
+    (hS.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G') ↦ hx.1.2).restrictOpen_of_eqOn
+      fun y (hy : y ∈ f ⁻¹' Set.Iio δ ∩ O ∩ G') v ↦ DFunLike.congr_fun (hJG' y hy.2).symm v
+  have hJW₂ : (J'.restrictOpen W₂').IsIntegrable :=
+    hSU'.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ W₂) ↦ (hclW₂ (subset_closure hx)).1.1
+  set O₇ := W₁ ⊔ W₂' with hO₇
+  have hJ : (J'.restrictOpen O₇).IsIntegrable := J'.isIntegrable_restrictOpen_sup hJW₁ hJW₂
   sorry
 
 end SymplecticGeometry
