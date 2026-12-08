@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
@@ -132,6 +133,7 @@ one-form on `ℝ × M`, `M` boundaryless and Hausdorff, with slices `σ_t` and `
 at the points of `K`, and that `∂_t σ_t = dγ_t` near `[0, 1] × K`. Then there are a diffeotopy
 `Ψ` and an open set `U ⊆ ℝ × M` containing `[0, 1] × K` such that `Ψ` fixes every point outside
 a compact set at all times, fixes at all times every point `x` at which `γ_t` vanishes for every
+`t ∈ [0, 1]`, has a velocity `X_t` with `ι_{X_t} σ_t = -γ_t` at every `x` with `(t, x) ∈ U` for
 `t ∈ [0, 1]`, and satisfies `(Ψ_t^* σ_t)ₓ = (σ_0)ₓ` at every `x` whose trajectory
 `s ↦ (s, Ψ_s x)`, `s ∈ [0, t]`, stays in `U`. -/
 theorem exists_diffeotopy_mpullback_apply_eq_of_timeDeriv
@@ -152,6 +154,12 @@ theorem exists_diffeotopy_mpullback_apply_eq_of_timeDeriv
         (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) γ).val x = 0) →
           Ψ (t, x) = x) ∧
       ∃ U : Set (ℝ × M), IsOpen U ∧ Icc (0 : ℝ) 1 ×ˢ K ⊆ U ∧
+        (∀ (t : unitInterval) (x : M), ((t : ℝ), x) ∈ U →
+          RoughForm.interior (Ψ.velocity t)
+              (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
+                σ).val x =
+            -(SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
+              γ).val x) ∧
         ∀ (t : unitInterval) (x : M), (∀ s : unitInterval, s ≤ t → ((s : ℝ), Ψ (s, x)) ∈ U) →
           (SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
             (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
@@ -193,7 +201,11 @@ theorem exists_diffeotopy_mpullback_apply_eq_of_timeDeriv
   refine ⟨Ψ, ⟨C, hC, fun t x hx ↦ timeDependentFlowDiffeotopy_apply_of_forall_eq_zero _ _ _
     (fun u ↦ hXC u x hx) t⟩, fun t x hx ↦
     (timeDependentFlowDiffeotopy_apply _ _ _ _).trans (hfix t t.property x hx),
-    S, isOpen_setOfPred_eventually_nhds, hKS, fun t x hx ↦ ?_⟩
+    S, isOpen_setOfPred_eventually_nhds, hKS, fun t x hx ↦ ?_, fun t x hx ↦ ?_⟩
+  -- On `S`, where `ρ = 1` and the flat map of `σ_t` is invertible, `ι_{X_t} σ_t = -γ_t`.
+  · obtain ⟨hρx, hOx, -⟩ := hx.self_of_nhds
+    rw [funext (Diffeotopy.velocity_timeDependentFlowDiffeotopy _ hX hc t),
+      interior_moserField σ γ ρ hOx, hρx, neg_one_smul]
   -- Moser's equation holds at every point `(s, y)` of `S` with `s ∈ [0, 1]`.
   have hrate (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (y : M) (hy : (s, y) ∈ S) :
       (TauCeti.mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk s)
@@ -248,7 +260,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv
           (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
             σ)).val x =
           (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) σ).val x := by
-  obtain ⟨Ψ, hΨC, hΨ0, U, hU, hKU, hΨU⟩ :=
+  obtain ⟨Ψ, hΨC, hΨ0, U, hU, hKU, -, hΨU⟩ :=
     exists_diffeotopy_mpullback_apply_eq_of_timeDeriv σ hσ γ hK hγ hnd
   have hfix (t : unitInterval) (x : M) (hx : x ∈ K) : Ψ (t, x) = x :=
     hΨ0 t x fun s hs ↦ hγK s hs x hx
@@ -540,7 +552,7 @@ theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
     SmoothForm.mpullback_prodMk_timeDeriv_apply_eq_zero (fun u ↦ by
       rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
       exact SmoothForm.timeExtendSlice_apply_eq_zero (fun t ↦ by rw [hΩ]; exact hβK t x hx) u) s
-  obtain ⟨Φ, -, hΦ0, U, -, hKU, hΦU⟩ :=
+  obtain ⟨Φ, -, hΦ0, U, -, hKU, -, hΦU⟩ :=
     SmoothForm.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv σ
       (fun t _ ↦ hσc.mpullback _ _) B.timeDeriv hK
       (Eventually.of_forall fun p ↦ by

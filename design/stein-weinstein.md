@@ -20961,8 +20961,9 @@ The last conjunct is the hypothesis `he` of
    `mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_of_forall_mem_uIcc`,
    as in the proof of `SmoothForm.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv`
    (`Moser/Family.lean`), here with `K = univ`; the module docstring
-   credits that proof. That theorem itself does not say what the velocity
-   of its diffeotopy is, which step 4 needs.
+   credits that proof. That theorem also gives `ι_{X_t} ω_t = -γ_t` for
+   the velocity `X_t` of its diffeotopy on its open set `U`, so 29b may
+   apply it with `K = univ` in place of steps 2 and 3.
 4. By `interior_moserField` and `ρ = 1`, `ι_{X_t} ω_t = -γ_t` on `Q`
    for `t ∈ [0, 1]`, so the velocity form of the composite is
    `Ψ_t^* (γ_t - γ_t) = 0`.
