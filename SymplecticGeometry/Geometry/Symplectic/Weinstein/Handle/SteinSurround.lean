@@ -189,6 +189,53 @@ private theorem hessianData_of_eventuallyEq {F : Type*} [NormedAddCommGroup F]
   · rw [hHp, hd]
     exact fun v hv w hw ↦ hTN₁ v hv w (hspan ▸ hw)
 
+/-- The critical points of the new function in the relative surrounding: if each critical point
+`x ∈ W` of `ψ` below `c₀` is `p` or a critical point of `f` below `0`, then each is a critical
+point of the Weinstein function `g` (equal to `f` off a closed set `C` where both exceed `-ε`)
+whose stable set lies in `O₈`, given that `O₈` contains `{f < -2ε}` and the part of the stable set
+`S₁` of `p` where `f₁ ≥ a₂`, and that `f₁ = f` where `f₁ < 0`. -/
+private theorem IsWeinsteinStructure.mem_criticalPoints_and_stableSet_subset [T2Space M]
+    {σ₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {g f f₁ ψ : M → ℝ}
+    (hE : IsWeinsteinStructure σ₀ X g) {W : TopologicalSpace.Opens M} {c₀ ε a₁ a₂ : ℝ} {p : M}
+    {C S₁ O₈ : Set M}
+    (hcrit : ∀ x ∈ W, x ∈ criticalPoints 𝓘(ℝ, E) ψ → ψ x ≤ c₀ →
+      x = p ∨ x ∈ criticalPoints 𝓘(ℝ, E) f ∧ f x < 0)
+    (hpg : p ∈ criticalPoints 𝓘(ℝ, E) g) (hS₁ : hE.flow.stableSet p = S₁) (hC : IsClosed C)
+    (hCg : ∀ y ∈ C, -ε < g y) (hCfix : ∀ y ∉ C, g y = f y) (hCf : ∀ y ∈ C, -ε < f y)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Set.Icc a₁ (f p + ε) ⊆ {p}) (hp : 0 < f p)
+    (ha : a₁ < a₂) (ha₂ : a₂ < -3 * ε) (hε : 0 < ε) (hO : f ⁻¹' Set.Iio (-2 * ε) ⊆ O₈)
+    (hD : S₁ ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ O₈) (hι : S₁ ∩ f₁ ⁻¹' Set.Ici 0 ⊆ O₈)
+    (hff₁ : ∀ y, f₁ y < 0 → f₁ y = f y) :
+    ∀ q ∈ criticalPoints 𝓘(ℝ, E) (ψ ∘ Subtype.val : W → ℝ) ∩ {x | ψ x ≤ c₀},
+      (q : M) ∈ criticalPoints 𝓘(ℝ, E) g ∧ hE.flow.stableSet q ⊆ O₈ := by
+  -- Below `-2ε`, the stable sets lie off `C`, where `g = f`, so in `{f < -2ε}`.
+  have hlow : ∀ z, g z < -2 * ε → hE.flow.stableSet z ⊆ O₈ := fun z hz y hy ↦ by
+    have hyz := hE.apply_le_of_mem_stableSet hy
+    have hyC : y ∉ C := fun h ↦ by linarith [hCg y h]
+    exact hO (show f y < -2 * ε by rw [← hCfix y hyC]; linarith)
+  rintro q ⟨hq, hqc⟩
+  have hq' : (q : M) ∈ criticalPoints 𝓘(ℝ, E) ψ :=
+    ((TauCeti.isLocalDiffeomorph_subtype_val (U := W) (n := ∞) q).mem_criticalPoints_comp_iff
+      (by simp)).1 hq
+  rcases hcrit q q.property hq' hqc with hqp | ⟨hqf, hq0⟩
+  · rw [hqp, hS₁]
+    refine ⟨hpg, fun y hy ↦ ?_⟩
+    rcases le_or_gt 0 (f₁ y) with h0 | h0
+    · exact hι ⟨hy, h0⟩
+    rcases le_or_gt a₂ (f₁ y) with ha' | ha'
+    · exact hD ⟨hy, ha', h0.le⟩
+    exact hO (show f y < -2 * ε by rw [← hff₁ y h0]; linarith)
+  · have hqa : f q < a₁ := lt_of_not_ge fun h ↦ by
+      have h' : (q : M) = p := hc ⟨hqf, h, by linarith⟩
+      rw [h'] at hq0
+      linarith
+    have hqC : (q : M) ∉ C := fun h ↦ by linarith [hCf _ h]
+    have hev : g =ᶠ[𝓝 (q : M)] f :=
+      Filter.eventually_of_mem (hC.isOpen_compl.mem_nhds hqC) fun y hy ↦ hCfix y hy
+    refine ⟨hev.mem_criticalPoints_iff.2 hqf, hlow _ ?_⟩
+    rw [hCfix _ hqC]
+    linarith
+
 open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
 Under the hypotheses of
@@ -659,8 +706,14 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
         (fun y hy ↦ (hclW₂ (subset_closure hy.2)).1.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
         (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hψ x ⟨hx, hx₁⟩
       exact ⟨h.1, h.2, hψ ⟨hx, hx₁⟩⟩
+  have hcritq := hE.mem_criticalPoints_and_stableSet_subset (W := W) (c₀ := c₀)
+    (fun x hx hxc hxl ↦ (hψcrit x (hWO₇ hx) hxc hxl).imp (fun h ↦ h.trans hι'0)
+      fun h ↦ ⟨h.2.1, h.2.2.1⟩) hndE.mem_criticalPoints hS₁E hC.isClosed
+    (fun y hy ↦ (hCim 1 ⟨y, hy, rfl⟩).1) (fun y hy ↦ (hCfix 1 y hy).2.2) hCf hc hp ha ha₂ hε
+    (fun y hy ↦ hO₈sub (Or.inl (Or.inl hy))) (fun y hy ↦ hO₈sub (Or.inl (Or.inr hy)))
+    (fun y hy ↦ hO₈sub (Or.inr (hιc ▸ hy))) fun y hy ↦ hff₁ y fun h ↦ by linarith [hK₁f₁ y h]
   refine ⟨ψ', c₀, hc₀p, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, hO₈sub, hagree,
-    hlev, sorry⟩
+    hlev, hcritq⟩
 
 end SymplecticGeometry
 
