@@ -28,8 +28,9 @@ is that of `s t` at `x` (`SymplecticGeometry.sectionLinearization_pullback_snd_a
 so the section is transverse to the zero section
 (`SymplecticGeometry.surjective_sectionLinearization_pullback_snd`). Its zero set
 `P = {p | s p.1 p.2 = 0}` is then a manifold modelled on `ℝ × E`, with
-`dim E + rank E' = dim V`, through `SymplecticGeometry.transverseZeroSetChartedSpace`. For this
-atlas the time `P → ℝ` is a submersion
+`dim E + rank E' = dim V`, through `SymplecticGeometry.transverseZeroSetChartedSpace`; this atlas
+is `SymplecticGeometry.spaceTimeZeroSetChartedSpace`, and the inclusion of `P` in `ℝ × X` is a
+smooth embedding for it. For this atlas the time `P → ℝ` is a submersion
 (`SymplecticGeometry.isSubmersion_fst_comp_coe_transverseZeroSet`): the tangent space of `P` is
 the kernel of the linearization, and transversality in the `X` direction completes any time
 component to a vector of that kernel. When `X` is compact, the time is also proper on `P`; that
@@ -49,6 +50,14 @@ the inclusion `y ↦ (t, y)` of a time slice.
   time slice, its linearization is that of the section at that time.
 * `SymplecticGeometry.surjective_sectionLinearization_pullback_snd`: it is transverse to the
   zero section.
+* `SymplecticGeometry.spaceTimeZeroSetChartedSpace`,
+  `SymplecticGeometry.isManifold_spaceTimeZeroSet`,
+  `SymplecticGeometry.isSmoothEmbedding_coe_spaceTimeZeroSet`: the zero set in space-time as a
+  smooth manifold, embedded in `ℝ × X`.
+* `SymplecticGeometry.isImmersionOfComplement_coe_spaceTimeZeroSet`: the inclusion is an
+  immersion with complement the fibre of `E'`.
+* `SymplecticGeometry.range_mfderiv_coe_spaceTimeZeroSet`: its tangent space is the kernel of the
+  linearization.
 * `SymplecticGeometry.isSubmersion_fst_comp_coe_transverseZeroSet`: the time on the zero set is
   a smooth submersion.
 
@@ -137,44 +146,103 @@ theorem surjective_sectionLinearization_pullback_snd
 variable [FiniteDimensional ℝ V] [J.Boundaryless] [IsManifold J ∞ X] [FiniteDimensional ℝ F']
   [FiniteDimensional ℝ E]
 
-/-- **The time is a submersion on the zero set of a family.** Let `s` be a smooth family of
-sections of `E'`, each transverse to the zero section, and let `E` have dimension
-`dim V - rank E'`. With the atlas `SymplecticGeometry.transverseZeroSetChartedSpace` of the
-section `p ↦ s p.1 p.2` of the pull-back of `E'` along the second projection, modelled on
-`ℝ × E`, the time `(t, x) ↦ t` is a smooth submersion on the zero set
-`{(t, x) | s t x = 0}`. -/
-theorem isSubmersion_fst_comp_coe_transverseZeroSet
+/-- **The atlas of the zero set in space-time.** For a smooth family `s` of sections of `E'`,
+each transverse to the zero section, and `E` of dimension `dim V - rank E'`, the atlas
+`SymplecticGeometry.transverseZeroSetChartedSpace`, modelled on `ℝ × E`, of the zero set
+`{(t, x) | s t x = 0}` of the section `p ↦ s p.1 p.2` of the pull-back of `E'` along the second
+projection. -/
+@[instance_reducible]
+noncomputable def spaceTimeZeroSetChartedSpace
     (hsm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
       fun p : ℝ × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))
     (hs : ∀ t x, s t x = 0 → Surjective (sectionLinearization (F := F') J _root_.id (s t) x))
     (hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V) :
-    letI : ChartedSpace (ℝ × E) ↥{p : ℝ × X |
-        (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} :=
-      transverseZeroSetChartedSpace
-        (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') (by simp)
-        (contMDiff_totalSpace_pullback_snd hsm)
-        (surjective_sectionLinearization_pullback_snd hsm hs)
-        (by rw [finrank_prod, finrank_prod, finrank_self]; omega)
+    ChartedSpace (ℝ × E) ↥{p : ℝ × X |
+      (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} :=
+  transverseZeroSetChartedSpace
+    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') (by simp)
+    (contMDiff_totalSpace_pullback_snd hsm) (surjective_sectionLinearization_pullback_snd hsm hs)
+    (by rw [finrank_prod, finrank_prod, finrank_self]; omega)
+
+variable (hsm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
+    fun p : ℝ × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))
+  (hs : ∀ t x, s t x = 0 → Surjective (sectionLinearization (F := F') J _root_.id (s t) x))
+  (hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V)
+
+/-- The atlas of the zero set in space-time is the atlas of the zero set of the section
+`p ↦ s p.1 p.2` of the pull-back of `E'` along the second projection. -/
+theorem spaceTimeZeroSetChartedSpace_def :
+    spaceTimeZeroSetChartedSpace hsm hs hE = transverseZeroSetChartedSpace
+      (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') (by simp)
+      (contMDiff_totalSpace_pullback_snd hsm) (surjective_sectionLinearization_pullback_snd hsm hs)
+      (by rw [finrank_prod, finrank_prod, finrank_self]; omega) :=
+  (rfl)
+
+/-- The zero set in space-time of a smooth family of transverse sections is a smooth manifold
+for its atlas `SymplecticGeometry.spaceTimeZeroSetChartedSpace`. -/
+theorem isManifold_spaceTimeZeroSet :
+    letI := spaceTimeZeroSetChartedSpace hsm hs hE
+    IsManifold 𝓘(ℝ, ℝ × E) ∞ ↥{p : ℝ × X |
+      (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} := by
+  rw [spaceTimeZeroSetChartedSpace_def]
+  exact isManifold_transverseZeroSet
+    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') _ _ _ _
+
+/-- The inclusion of the zero set in space-time of a smooth family of transverse sections into
+`ℝ × X` is a smooth immersion with complement `F'`, for the atlas
+`SymplecticGeometry.spaceTimeZeroSetChartedSpace`. -/
+theorem isImmersionOfComplement_coe_spaceTimeZeroSet :
+    letI := spaceTimeZeroSetChartedSpace hsm hs hE
+    Manifold.IsImmersionOfComplement F' 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
+      (Subtype.val : ↥{p : ℝ × X |
+        (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} →
+          ℝ × X) := by
+  rw [spaceTimeZeroSetChartedSpace_def]
+  exact isImmersionOfComplement_coe_transverseZeroSet
+    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') _ _ _ _
+
+/-- The inclusion of the zero set in space-time of a smooth family of transverse sections into
+`ℝ × X` is a smooth embedding, for the atlas `SymplecticGeometry.spaceTimeZeroSetChartedSpace`. -/
+theorem isSmoothEmbedding_coe_spaceTimeZeroSet :
+    letI := spaceTimeZeroSetChartedSpace hsm hs hE
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞ (Subtype.val : ↥{p : ℝ × X |
+      (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} →
+        ℝ × X) := by
+  let _ := spaceTimeZeroSetChartedSpace hsm hs hE
+  exact ⟨(isImmersionOfComplement_coe_spaceTimeZeroSet hsm hs hE).isImmersion,
+    Topology.IsEmbedding.subtypeVal⟩
+
+/-- **The tangent space of the zero set in space-time.** At a point `z = (t, x)` of the zero set
+of a smooth family `s` of transverse sections, the range of the differential of the inclusion
+into `ℝ × X`, for the atlas `SymplecticGeometry.spaceTimeZeroSetChartedSpace`, is the kernel of
+the linearization at `z` of the section `p ↦ s p.1 p.2` of the pull-back of `E'` along the
+second projection. -/
+theorem range_mfderiv_coe_spaceTimeZeroSet (z : ↥{p : ℝ × X |
+      (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}) :
+    letI := spaceTimeZeroSetChartedSpace hsm hs hE
+    (mfderiv 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) (Subtype.val : ↥{p : ℝ × X |
+      (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} →
+        ℝ × X) z).range =
+      (sectionLinearization (F := F')
+        (E := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E')
+        (𝓘(ℝ, ℝ).prod J) _root_.id (fun p : ℝ × X ↦ s p.1 p.2) z).ker := by
+  rw [spaceTimeZeroSetChartedSpace_def]
+  exact range_mfderiv_coe_transverseZeroSet
+    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') _ _ _ _ z
+
+/-- **The time is a submersion on the zero set of a family.** Let `s` be a smooth family of
+sections of `E'`, each transverse to the zero section, and let `E` have dimension
+`dim V - rank E'`. With the atlas `SymplecticGeometry.spaceTimeZeroSetChartedSpace`, modelled on
+`ℝ × E`, the time `(t, x) ↦ t` is a smooth submersion on the zero set `{(t, x) | s t x = 0}`. -/
+theorem isSubmersion_fst_comp_coe_transverseZeroSet :
+    letI := spaceTimeZeroSetChartedSpace hsm hs hE
     Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞
       fun z : ↥{p : ℝ × X |
         (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} ↦
         (z : ℝ × X).1 := by
-  have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
-  have hsm' := contMDiff_totalSpace_pullback_snd hsm
-  have hs' := surjective_sectionLinearization_pullback_snd hsm hs
-  have hE' : finrank ℝ (ℝ × E) + finrank ℝ F' = finrank ℝ (ℝ × V) := by
-    rw [finrank_prod, finrank_prod, finrank_self]
-    omega
-  let _ :=
-    transverseZeroSetChartedSpace
-      (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hsm' hs' hE'
-  have :=
-    isManifold_transverseZeroSet
-      (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hsm' hs' hE'
-  have himm := isImmersionOfComplement_coe_transverseZeroSet
-    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hsm' hs' hE'
-  have hval : ContMDiff 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞ (Subtype.val : _ → ℝ × X) :=
-    fun z ↦ (himm z).contMDiffAt
+  let _ := spaceTimeZeroSetChartedSpace hsm hs hE
+  have := isManifold_spaceTimeZeroSet hsm hs hE
+  have hval := (isSmoothEmbedding_coe_spaceTimeZeroSet hsm hs hE).contMDiff
   refine (ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv (contMDiff_fst.comp hval)
     (by simp) fun z (τ : ℝ) ↦ ?_).isSubmersion
   obtain ⟨⟨t, x⟩, hz⟩ := z
@@ -193,9 +261,8 @@ theorem isSubmersion_fst_comp_coe_transverseZeroSet
     refine Prod.ext ?_ ?_
     · exact (add_zero τ).symm
     · exact (zero_add v).symm
-  obtain ⟨w, hw⟩ := (range_mfderiv_coe_transverseZeroSet
-    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hsm' hs' hE'
-    ⟨(t, x), hz⟩).ge (LinearMap.mem_ker.2 hker)
+  obtain ⟨w, hw⟩ := (range_mfderiv_coe_spaceTimeZeroSet hsm hs hE ⟨(t, x), hz⟩).ge
+    (LinearMap.mem_ker.2 hker)
   refine ⟨w, ?_⟩
   rw [mfderiv_comp_apply (I' := 𝓘(ℝ, ℝ).prod J) (f := Subtype.val) _ mdifferentiableAt_fst
     ((hval _).mdifferentiableAt (by simp)), mfderiv_fst]
