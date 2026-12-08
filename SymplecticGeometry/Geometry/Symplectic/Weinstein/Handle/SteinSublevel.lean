@@ -276,7 +276,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   set c₂ := f p + (d - f p) / 2 with hc₂
   set c₄ := (c₂ + m) / 2 with hc₄
   have hc₂₀ : c₂ ≤ S.c₀ := by linarith
-  obtain ⟨F, hF, hF0, hFa, hFa', -, ⟨C', hC', hC'fix⟩, hFreg, hFm, hF1, hF1s, hF1crit, hF1p⟩ :=
+  obtain ⟨F, hFS⟩ :=
     hE.exists_isWeinsteinHomotopy_sublevel_of_isRegularValue
       (contMDiffOn_univ.1 hR.isSteinStructureOn.contMDiffOn)
       (fun y _ ↦ hR.isGradientLikeAt y) (a := aS) (a' := -2 * ε) (c₁ := c₁) (c₂ := c₂) (c₄ := c₄)
@@ -286,9 +286,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       (fun y hy hyc ↦ (hR.apply_eq_self_of_mem_criticalPoints y hy (hyc.trans hc₂₀)).2) hpR
       hθp.self_of_nhds (by linarith [S.ft_one_apply])
       hpcrit
-  -- The field of the second homotopy is that of `ft 1`, and so are its critical points.
-  have hcritF (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (F t) = criticalPoints 𝓘(ℝ, E) (S.ft 1) :=
-    (hF.isWeinsteinStructure t).isGradientLike.criticalPoints_eq hE.isGradientLike
+  obtain ⟨C', hC', hC'fix⟩ := hFS.exists_isCompact_eqOn_compl
   /- Step 9, the almost complex structure. -/
   have hLow (x : M) (hx : f x < aS) :
       ∃ hx : x ∈ R, (h ⟨x, hx⟩ : M) = x ∧ θ x = S.ft 1 x ∧ S.ft 1 x = f x := by
@@ -304,7 +302,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   obtain ⟨J₉, hJ₉, ⟨O₉, -, hsubO₉, hSO₉⟩, hJ₉L⟩ :=
     hE.exists_isSteinStructureOn_restrictOpen_localPullback (J := J) hh hR.isSteinStructureOn
       (hR.isCompact_sublevel c₁ (by linarith))
-      hF1 (L := f ⁻¹' Iic a) (fun x hx ↦ by
+      hFS.apply_one_eventuallyEq (L := f ⁻¹' Iic a) (fun x hx ↦ by
         rw [mem_preimage, mem_Iic] at hx
         obtain ⟨hxR, -, hθx, hfx⟩ := hLow x (by linarith)
         exact ⟨hxR, by linarith⟩)
@@ -315,12 +313,13 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
           S.toEndomorphism_eq x (S.preimage_Iic_subset_G' (show f x ≤ 0 by linarith))⟩)
   /- Step 10, the gluing, with the bounded set `(a, B)`. -/
   obtain ⟨K, B, hKc, hKa, -, -, hG, hGfix, hGimg, hGreg⟩ :=
-    S.isWeinsteinHomotopy.exists_trans_of_isCompact_of_eqOn hF hF0 (a := a) (a' := aS)
+    S.isWeinsteinHomotopy.exists_trans_of_isCompact_of_eqOn hFS.isWeinsteinHomotopy hFS.apply_zero
+      (a := a) (a' := aS)
       (b₁ := f p + ε) (by linarith)
       (fun t x hx ↦ by rw [S.ωt_zero, S.Xt_zero, S.ft_zero]; exact S.eq_of_notMem_C t x hx)
       (fun t ↦ (S.image_C_subset t).trans (Ioo_subset_Ioo_left (by linarith)))
       (fun c hc hcS ↦ S.isRegularValue c (S.ft_zero ▸ hc) fun h' ↦ hcS ⟨by linarith [h'.1], h'.2⟩)
-      hFa hFa' hC' hC'fix hFreg
+      hFS.apply_of_le hFS.lt_apply hC' hC'fix hFS.isRegularValue
   refine ⟨collaredConcat S.ωt (fun _ ↦ S.ωt 1), collaredConcat S.Xt (fun _ ↦ S.Xt 1),
     collaredConcat S.ft F, hG, by rw [collaredConcat_zero, S.ωt_zero],
     by rw [collaredConcat_zero, S.Xt_zero],
@@ -329,8 +328,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       fun c hc hcS ↦ hGreg c (by rwa [S.ft_zero]) hcS⟩,
     collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f})
       S.criticalPoints_subset
-      fun t ↦ (hcritF t).trans_subset (S.criticalPoints_subset 1),
-    collaredConcat_mem (s := {g | IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g m}) hmE hFm, fun t ↦ ?_, c₁,
+      fun t ↦ (hFS.criticalPoints_eq t).trans_subset (S.criticalPoints_subset 1),
+    collaredConcat_mem (s := {g | IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g m}) hmE hFS.isRegularValue_marked,
+    fun t ↦ ?_, c₁,
     by linarith, by linarith, ?_, ?_, ?_, J₉, ?_⟩
   · -- Below `aS`, the point is off `C` and off `K`.
     rw [mem_ofPred_eq] at hx
@@ -344,9 +344,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   · refine collaredConcat_mem (s := {g : M → ℝ | a < g x}) (fun t ↦ hlow1 t x hx) (fun t ↦ ?_) t
     rw [mem_ofPred_eq]
     rcases le_or_gt (S.ft 1 x) aS with h' | h'
-    · rw [hFa t x h']
+    · rw [hFS.apply_of_le t x h']
       exact hlow1 1 x hx
-    · linarith [hFa' t x h']
+    · linarith [hFS.lt_apply t x h']
   · rcases hx with hx | hx
     · linarith [S.neg_lt_of_mem_C x hx]
     · by_cases hxC : x ∈ S.C
@@ -364,17 +364,18 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       · exact (by linarith [(S.image_C_subset t ⟨x, hxC, rfl⟩).2] : S.ft t x < m).ne
       · rw [(S.eq_of_notMem_C t x hxC).2.2]
         exact fun hxm ↦ isRegularValue_iff_notMem_image_criticalPoints.1 hmf ⟨x, hx, hxm⟩
-    · exact fun hxm ↦ isRegularValue_iff_notMem_image_criticalPoints.1 (hFm t)
-        ⟨x, (hcritF t).symm ▸ hcritE1 hx, hxm⟩
-  · rw [collaredConcat_one, hF1p, S.ft_one_apply]
+    · exact fun hxm ↦
+        isRegularValue_iff_notMem_image_criticalPoints.1 (hFS.isRegularValue_marked t)
+          ⟨x, (hFS.criticalPoints_eq t).symm ▸ hcritE1 hx, hxm⟩
+  · rw [collaredConcat_one, hFS.apply_one_apply_eq, S.ft_one_apply]
     linarith
   · rw [collaredConcat_one]
-    exact hF1crit
+    exact hFS.apply_one_notMem_Icc
   · rw [collaredConcat_one]
-    exact fun x hx ↦ hF1crit x ((hcritF 1).symm ▸ hcritE1 hx)
+    exact fun x hx ↦ hFS.apply_one_notMem_Icc x ((hFS.criticalPoints_eq 1).symm ▸ hcritE1 hx)
   · simp only [collaredConcat_one]
     refine ⟨hJ₉, ⟨O₉, ?_, hSO₉⟩, hJ₉L⟩
-    rw [hF1s]
+    rw [hFS.sublevel_apply_one]
     exact hsubO₉
 
 end SymplecticGeometry
