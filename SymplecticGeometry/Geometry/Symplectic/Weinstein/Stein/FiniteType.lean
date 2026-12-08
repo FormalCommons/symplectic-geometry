@@ -586,7 +586,7 @@ theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
   have hWψ := hgW.pullback ψ
   rw [hΦ 1] at hSψ hWψ
   have hfix (x : M) (hx : c₀ < f x) : ψ =ᶠ[𝓝 x] id :=
-    Filter.eventually_of_mem ((isOpen_lt continuous_const hW.isProperMap.continuous).mem_nhds hx)
+    (continuousAt_const.eventually_lt hW.isProperMap.continuous.continuousAt hx).mono
       fun y hy ↦ (Φ.timeSlice_apply 1 y).trans (hΦfix 1 y hy)
   -- The critical points of `g ∘ ψ` are the preimages of those of `ft 1`, which lie below `l`.
   have hcritψ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) = ψ ⁻¹' criticalPoints 𝓘(ℝ, E) (ft 1) := by

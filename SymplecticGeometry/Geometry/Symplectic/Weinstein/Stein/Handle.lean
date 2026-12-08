@@ -412,8 +412,8 @@ theorem exists_pos_forall_mem_Ioo_preimage_Iic_subset {l : ℝ}
       rintro ⟨hx, hxb⟩
       have hc : s.c'' < f x := s.c''_lt.trans hxb
       have heq : s.ft 1 =ᶠ[𝓝 x] f :=
-        Filter.eventually_of_mem ((isOpen_Ioi.preimage hfcont).mem_nhds hc) fun y hy ↦
-          s.ft_apply_of_le 1 (le_of_lt hy)
+        (continuousAt_const.eventually_lt hfcont.continuousAt hc).mono fun y hy ↦
+          s.ft_apply_of_le 1 hy.le
       refine ⟨heq.mem_criticalPoints_iff.2 hx, ?_⟩
       rw [mem_preimage, mem_Ici, s.ft_apply_of_le 1 hc.le]
       exact h₂.trans hxb.le
