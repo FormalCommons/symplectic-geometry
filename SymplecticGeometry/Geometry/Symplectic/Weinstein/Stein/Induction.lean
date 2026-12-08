@@ -909,16 +909,15 @@ theorem pieceω_def (n : ℕ) (t : unitInterval) :
 the homotopy of round `k`, and piece `2 k + 1` the constant family at its end. -/
 noncomputable def pieceX (n : ℕ) (t : unitInterval) :
     Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
-  ⟨((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).Xt
-      (if Even n then t else 1),
-    (WeinsteinHomotopyFrom.isWeinsteinStructure _ _).contMDiff_field⟩
+  ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2)))
+    |>.isWeinsteinHomotopy.fieldSection (if Even n then t else 1)
 
 /-- The field of a piece, as a function. -/
 theorem coe_pieceX (n : ℕ) (t : unitInterval) :
     ⇑(pieceX x₀ p u β' n t) =
       ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).Xt
-        (if Even n then t else 1) :=
-  (rfl)
+        (if Even n then t else 1) := by
+  rw [pieceX, IsWeinsteinHomotopy.coe_fieldSection]
 
 /-- **The pieces of the rounds of the recursion**, the functions: piece `2 k` is the homotopy of
 round `k`, and piece `2 k + 1` the constant family at its end. -/

@@ -66,12 +66,11 @@ theorem IsWeinsteinHomotopy.exists_mpullback_eq_interior (hH : IsWeinsteinHomoto
     ∃ Λ : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1, ∀ (s : unitInterval) (x : M),
       (SmoothForm.mpullback (Prod.mk (s : ℝ)) (contMDiff_const.prodMk contMDiff_id) Λ).val x =
         RoughForm.interior (Xt s) (ωt s).val x := by
-  let X : unitInterval → Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
-    fun t ↦ ⟨Xt t, (hH.isWeinsteinStructure t).contMDiff_field⟩
-  obtain ⟨β, hβ, hβα⟩ := (hH.isSmoothFamily.interiorₗ (X := X) hH.contMDiff_field).exists_extend
+  obtain ⟨β, hβ, hβα⟩ :=
+    (hH.isSmoothFamily.interiorₗ hH.contMDiff_fieldSection).exists_extend
   obtain ⟨Λ, hΛ⟩ := isSmoothFamily_def.1 hβ
   refine ⟨Λ, fun s x ↦ ?_⟩
-  rw [hΛ, hβα, SmoothTwoForm.coe_interiorₗ, ContMDiffSection.coeFn_mk]
+  rw [hΛ, hβα, SmoothTwoForm.coe_interiorₗ, IsWeinsteinHomotopy.coe_fieldSection]
 
 variable [T2Space M]
 
