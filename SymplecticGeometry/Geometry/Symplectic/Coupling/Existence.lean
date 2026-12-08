@@ -11,9 +11,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DeRham.SmoothFamily.GoodCover
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Descent
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
@@ -178,8 +178,9 @@ theorem mpullback_slice_couplingOneForm (t : Set.Icc a b) :
         SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
           (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff (β t) := by
   refine SmoothBundleForm.ext_eval₁ fun p v ↦ ?_
-  rw [SmoothForm.mpullback_apply, couplingOneForm_apply]
-  simp only [mfderiv_prodMk_left_apply, SmoothBundleForm.add_apply,
+  rw [SmoothForm.coe_mpullback, RoughForm.mpullback_prodMk_left_apply]
+  refine (couplingOneForm_apply ..).trans ?_
+  simp only [SmoothBundleForm.add_apply,
     SmoothBundleForm.smul_apply, SmoothForm.coe_mpullback, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, mpullback_apply]
 

@@ -457,7 +457,7 @@ theorem exists_mextDerivₗ_eq_and_mpullback_eq_of_leftInverse (f : SmoothEmbedd
   -- The primitive is `ρ^* β + μ`.
   refine ⟨W, hf', SmoothForm.mpullback Subtype.val hval βM + μ, ?_, ?_⟩
   · rw [map_add, SmoothForm.mextDerivₗ_mpullback,
-      show mextDerivₗ I k μ = _ from Subtype.ext ((mextDerivₗ_apply ..).trans hdμ),
+      show mextDerivₗ I k μ = _ from SmoothForm.mextDerivₗ_eq_iff.2 hdμ,
       add_sub_cancel]
   · rw [map_add, SmoothForm.mpullback_mpullback]
     simp only [f.val_comp_codRestrict W hf']
