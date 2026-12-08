@@ -139,8 +139,8 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
       refine hsχ.lt_of_ne fun h ↦ hpc (Prod.ext ?_ ht)
       rw [← h, sq_sqrt (shape_fst_nonneg p)]
     refine ⟨fun q ↦ (shape q).2, δ ^ 2, {q | √(shape q).1 < χ δ},
-      (isOpen_lt (continuous_sqrt.comp continuous_shape.fst) continuous_const).mem_nhds
-        hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_,
+      (continuous_sqrt.comp continuous_shape.fst).continuousAt.eventually_lt_const hsχ',
+        contDiff_shape.snd.contDiffAt, ?_, ?_,
         (isStrictlyPlurisubharmonicAt_shape_snd p).isLeviPosLevelAt⟩
     · ext q
       simp only [mem_inter_iff, mem_surroundHypersurface_iff, mem_ofPred_eq, mem_preimage,
@@ -160,7 +160,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     have hp' : shape p = (χ r ^ 2, r ^ 2) :=
       Prod.ext (by rw [← hsχ, sq_sqrt (shape_fst_nonneg p)]) (sq_sqrt (shape_snd_nonneg p)).symm
     refine ⟨shapeGraph χ ∘ shape, 0, {q | δ ^ 2 < (shape q).2},
-      (isOpen_lt continuous_const continuous_shape.snd).mem_nhds ht, ?_, ?_,
+      continuous_shape.snd.continuousAt.eventually_const_lt ht, ?_, ?_,
       fderiv_shapeGraph_comp_shape_ne_zero (hχ₂.differentiableAt two_ne_zero) hχr.pos_value
         hχr.pos hp', hχr.isLeviPosLevelAt hχ₂ hp'⟩
     · refine ContDiffAt.comp p ?_ contDiff_shape.contDiffAt

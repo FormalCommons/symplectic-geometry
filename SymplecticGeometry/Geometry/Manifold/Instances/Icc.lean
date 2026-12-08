@@ -640,7 +640,8 @@ theorem _root_.unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo {k : ℕ}
 `2 ^ (k + 1) * (1 - t) < 1`, that is, `t > 1 - 2⁻ᵏ⁻¹`. -/
 theorem _root_.unitInterval.eventually_two_pow_mul_one_sub_lt (k : ℕ) :
     ∀ᶠ s : unitInterval in 𝓝 1, 2 ^ (k + 1) * (1 - (s : ℝ)) < 1 :=
-  (isOpen_lt (by fun_prop) continuous_const).mem_nhds (by simp)
+  (by fun_prop : Continuous fun s : unitInterval ↦ 2 ^ (k + 1) * (1 - (s : ℝ))).continuousAt
+    |>.eventually_lt_const (by simp)
 
 /-- **The infinite concatenation near the times of stage `k`.** If consecutive families meet,
 `a (k + 1) 0 = a k 1`, then for `2 - 2 ^ (k + 1) * (1 - t) ∈ (-1 / 8, 9 / 8)`, an open set of

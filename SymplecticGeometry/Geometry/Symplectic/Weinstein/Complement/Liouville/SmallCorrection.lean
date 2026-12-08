@@ -410,8 +410,8 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
   -- The bound on `dh`, uniform in the cut-off radius, and the bound `‖s‖ ≤ C r`.
   obtain ⟨C, hC⟩ := exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul hk
     (hα.mpullback_pullbackLift f) hcurv hτ hΨ hs h0 hband₃
-    (fun p hp ↦ ((hg₀.contMDiffAt ((isOpen_lt (continuous_abs.comp continuous_snd)
-      continuous_const).mem_nhds (show |p.2| < r₂ by linarith))).of_le (by simp))) hC₁
+    (fun p hp ↦ ((hg₀.contMDiffAt ((continuous_abs.comp continuous_snd).continuousAt
+      |>.eventually_lt_const (show |p.2| < r₂ by linarith))).of_le (by simp))) hC₁
   obtain ⟨Cs, hCs0, hCs⟩ := exists_norm_apply_tubePolarMap_le hs h0 hband₃
   obtain ⟨δU, hδU, hUδ⟩ := exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet hsrc hU
   -- The cut-off radius `δ`.

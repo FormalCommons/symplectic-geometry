@@ -155,7 +155,7 @@ theorem glueShapeLevel_eventuallyEq_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ �
     (hq : q.2 < θ) :
     glueShapeLevel H g χ θ =ᶠ[𝓝 q]
       fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1)) := by
-  filter_upwards [continuous_snd.continuousAt.eventually_lt continuousAt_const hq] with z hz
+  filter_upwards [continuous_snd.continuousAt.eventually_lt_const hq] with z hz
     using glueShapeLevel_of_lt H g χ hz
 
 /-- Below the height `θ`, where `L = 64 t - s < a` and the cutoff `χ` is `0` on `Iic a`, the
@@ -164,8 +164,8 @@ theorem glueShapeLevel_eventuallyEq_of_lt_of_lt (H : ℝ × ℝ → ℝ) (g : �
     {θ a : ℝ} {q : ℝ × ℝ} (hχ₀ : EqOn χ 0 (Iic a)) (hq : q.2 < θ) (hL : 64 * q.2 - q.1 < a) :
     glueShapeLevel H g χ θ =ᶠ[𝓝 q] H := by
   filter_upwards [glueShapeLevel_eventuallyEq_of_lt H g χ hq,
-    (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt.eventually_lt
-      continuousAt_const hL] with z hz hLz
+    (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt.eventually_lt_const
+      hL] with z hz hLz
   rw [hz, hχ₀ (mem_Iic.2 hLz.le)]
   simp
 
@@ -175,9 +175,9 @@ theorem glueShapeLevel_eventuallyEq_sub_of_lt_of_lt (H : ℝ × ℝ → ℝ) {g 
     {θ t₀ b : ℝ} {q : ℝ × ℝ} (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀))
     (hχ₁ : EqOn χ 1 (Ici b)) (hq : q.2 < t₀) (hL : b < 64 * q.2 - q.1) :
     glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
-  filter_upwards [continuous_snd.continuousAt.eventually_lt continuousAt_const hq,
-    continuousAt_const.eventually_lt
-      (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt hL] with z hz hLz
+  filter_upwards [continuous_snd.continuousAt.eventually_lt_const hq,
+    (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt.eventually_const_lt
+      hL] with z hz hLz
   rcases lt_or_ge z.2 θ with hzθ | hzθ
   · rw [glueShapeLevel_of_lt H g χ hzθ, hχ₁ (mem_Ici.2 hLz.le), hg₆₄ (mem_Iic.2 hz.le)]
     simp
@@ -186,7 +186,7 @@ theorem glueShapeLevel_eventuallyEq_sub_of_lt_of_lt (H : ℝ × ℝ → ℝ) {g 
 /-- Above the height `θ`, the glued level agrees with `g t - s` near `q`. -/
 theorem glueShapeLevel_eventuallyEq_sub_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ}
     {q : ℝ × ℝ} (hq : θ < q.2) : glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
-  filter_upwards [continuousAt_const.eventually_lt continuous_snd.continuousAt hq] with z hz
+  filter_upwards [continuous_snd.continuousAt.eventually_const_lt hq] with z hz
     using glueShapeLevel_of_le H g χ hz.le
 
 /-- On a standard leaf `ρ R = √(R ^ 2 - u) / 8`, the point over `s ≥ u`, `s ≥ 0`, has
@@ -306,11 +306,10 @@ theorem contDiffAt_lineMap_shapeLevel {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ
   have hLa := hLc.continuous.continuousAt (x := q)
   have hHL : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L := by
     filter_upwards [self_mem_nhdsWithin,
-      nhdsWithin_le_nhds (hLa.eventually_lt continuousAt_const (show L q < -u₀ by linarith)),
-      nhdsWithin_le_nhds (continuousAt_const.eventually_lt hLa
-        (show -(u₀ + ε) < L q by linarith)),
-      nhdsWithin_le_nhds (continuousAt_const.eventually_lt hLa
-        (show -u₂ < L q by linarith))] with z hz h₁ h₂ h₃
+      nhdsWithin_le_nhds (hLa.eventually_lt_const (show L q < -u₀ by linarith)),
+      nhdsWithin_le_nhds (hLa.eventually_const_lt (show -(u₀ + ε) < L q by linarith)),
+      nhdsWithin_le_nhds (hLa.eventually_const_lt (show -u₂ < L q by linarith))]
+      with z hz h₁ h₂ h₃
     simp only [hL_def] at h₁ h₂ h₃ ⊢
     exact shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hz.1 hz.2
       ⟨by linarith, by linarith⟩ (Or.inl (by linarith))
@@ -351,11 +350,11 @@ theorem glueShapeLevel_eventuallyEq_sub_of_standardLeaf {ρ : ℝ → ℝ → �
     glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
   have hsnd := continuous_snd.continuousAt (x := q)
   have hLa := (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt (x := q)
-  filter_upwards [hsnd.eventually_lt continuousAt_const ht₀,
-    continuousAt_const.eventually_lt hsnd hγ,
-    continuousAt_const.eventually_lt continuous_fst.continuousAt hq₁,
-    hLa.eventually_lt continuousAt_const (show 64 * q.2 - q.1 < -u₀ by linarith),
-    continuousAt_const.eventually_lt hLa (show -u₂ < 64 * q.2 - q.1 by linarith)]
+  filter_upwards [hsnd.eventually_lt_const ht₀,
+    hsnd.eventually_const_lt hγ,
+    continuous_fst.continuousAt.eventually_const_lt hq₁,
+    hLa.eventually_lt_const (show 64 * q.2 - q.1 < -u₀ by linarith),
+    hLa.eventually_const_lt (show -u₂ < 64 * q.2 - q.1 by linarith)]
     with z hzt hzγ hz₁ hz₂ hz₃
   rcases lt_or_ge z.2 θ with hzθ | hzθ
   · rw [glueShapeLevel_of_lt H g χ hzθ, shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hz₁.le

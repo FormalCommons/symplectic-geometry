@@ -184,8 +184,8 @@ theorem exists_abs_comp_symm_le [I'.Boundaryless] (h : IsSmoothEmbedding I' 𝓘
   have hB : ∀ᶠ z in 𝓝 z₀, ‖fderiv ℝ (fderiv ℝ (ρ ∘ e.symm)) z‖ <
       ‖fderiv ℝ (fderiv ℝ (ρ ∘ e.symm)) z₀‖ + 1 :=
     -- Naming the codomain lets `ContinuousAt.norm` match the topology of the Tau Ceti lemma.
-    (hf.continuousAt_fderiv_fderiv le_rfl).norm (E := E →L[ℝ] E →L[ℝ] ℝ) |>.eventually_lt
-      continuousAt_const (lt_add_one _)
+    (hf.continuousAt_fderiv_fderiv le_rfl).norm (E := E →L[ℝ] E →L[ℝ] ℝ) |>.eventually_lt_const
+      (lt_add_one _)
   -- `D ∘ e.symm` and its derivative are bounded by the distance to `Z`.
   obtain ⟨A₂, hA₂⟩ := h.isEmbedding.exists_eventually_abs_comp_symm_le_mul_infDist_sq hD hDι he hy
   -- Combine the bounds.
@@ -304,8 +304,7 @@ theorem exists_closedBall_abs_sub_le_and_le_re_leviForm [I'.Boundaryless]
       exact (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
         (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero he) hy).not.1 h0
     refine ⟨‖fderiv ℝ (φ ∘ e.symm) z₀‖ / 2, by positivity, ?_⟩
-    filter_upwards [continuousAt_const.eventually_lt
-      ((hcd hφ).self_of_nhds.continuousAt_fderiv two_ne_zero).norm
+    filter_upwards [((hcd hφ).self_of_nhds.continuousAt_fderiv two_ne_zero).norm.eventually_const_lt
       (half_lt_self hne)] with z hz _ using hz.le
   -- Collect the conditions and take a closed ball on which they all hold.
   have hall := htarget.and <| (hsymm.eventually hS).and <| hA.and <| (hcd hφ).and <|
@@ -656,10 +655,10 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
   have hG (x₀ : M) (hx₀ : x₀ ∈ ι '' K) : G x₀ ∈ 𝓝 x₀ := by
     have hx₀Φ := hKΦ hx₀
     filter_upwards [Φ.open_target.mem_nhds hx₀Φ,
-      (Φ.continuousAt_fderiv_chartAt_comp_symm hn hx₀Φ (mem_chart_source E x₀)).norm.eventually_lt
-        continuousAt_const (lt_add_one _),
+      (Φ.continuousAt_fderiv_chartAt_comp_symm hn hx₀Φ
+        (mem_chart_source E x₀)).norm.eventually_lt_const (lt_add_one _),
       (Φ.continuousAt_fderiv_symm_comp_chartAt_symm hn hx₀Φ
-        (mem_chart_source E x₀)).norm.eventually_lt continuousAt_const (lt_add_one _)]
+        (mem_chart_source E x₀)).norm.eventually_lt_const (lt_add_one _)]
       with x h₁ h₂ h₃
     exact ⟨h₁, h₂, h₃⟩
   set κ : M → ℝ := fun x₀ ↦ η / ((‖T x₀ x₀‖ + 1) * (‖S x₀ x₀‖ + 1))

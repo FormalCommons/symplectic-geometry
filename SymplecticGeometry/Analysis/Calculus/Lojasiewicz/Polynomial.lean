@@ -241,7 +241,7 @@ theorem exists_lojasiewicz_gradient (P : MvPolynomial ι ℝ) (x₀ : EuclideanS
     by fun_prop
   filter_upwards [(PiLp.continuous_ofLp 2 _).continuousAt.preimage_mem_nhds
       (Metric.closedBall_mem_nhds _ one_pos),
-    (hc.abs.continuousAt (x := x₀)).eventually_lt (continuousAt_const (y := min ε₁ ε₂))
+    (hc.abs.continuousAt (x := x₀)).eventually_lt_const (u := min ε₁ ε₂)
       (by simpa using lt_min hε₁ hε₂)]
     with x hball hxε
   have hsq₁ : eval x (gsq P) = ∑ i, eval x (pderiv i P) ^ 2 := by simp

@@ -162,8 +162,9 @@ theorem exists_modelHandle_glue {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ × �
     · exact hCK g₀ (fun x _ ↦ (hg₀s.of_le (by norm_cast)).contDiffAt) (fun x _ ↦ hg₀' x)
         (fun x _ ↦ hg₀'' x) p ⟨⟨hp, hcp.le⟩, ht⟩
     · have hEq : g₀ ∘ H ∘ shape =ᶠ[𝓝 p] g₀ ∘ modelHandle k m 1 a := by
-        filter_upwards [hΩ.mem_nhds hp, (isOpen_lt continuous_const
-          (continuous_snd.comp continuous_shape)).mem_nhds ht] with y hy hyt
+        filter_upwards [hΩ.mem_nhds hp,
+          (continuous_snd.comp continuous_shape).continuousAt.eventually_const_lt ht]
+          with y hy hyt
         simp only [Function.comp_apply, (hH y hy).2.2 (le_of_lt hyt)]
       refine IsStrictlyPlurisubharmonicAt.congr_of_eventuallyEq ?_ hEq
       refine (hΨ p).scalar_comp (hg₀s.of_le (by norm_cast)).contDiffAt ?_ (hg₀' _) ?_

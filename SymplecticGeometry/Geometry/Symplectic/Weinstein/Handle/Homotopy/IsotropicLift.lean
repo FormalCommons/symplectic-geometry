@@ -691,7 +691,7 @@ private theorem isGradientLikeAt_isotropicLiftField_modelDisc_of_eq_zero
     filter_upwards [hB.continuousAt.eventually h] with x hx y
     simpa [hT] using hx () rfl y
   have hA : ∀ᶠ x in 𝓝 x₀, ‖fderiv ℝ Y x‖ ≤ ‖A₀‖ + 1 :=
-    (hDY.norm.continuousAt.eventually_lt continuousAt_const (lt_add_one ‖A₀‖)).mono
+    (hDY.norm.continuousAt.eventually_lt_const (lt_add_one ‖A₀‖)).mono
       fun _ h ↦ h.le
   -- Everything is pulled back along `p ↦ x`, which sends `ι₀ x₀` to `x₀`.
   have hx : Filter.Tendsto (fun p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦

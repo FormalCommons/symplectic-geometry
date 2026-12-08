@@ -67,5 +67,5 @@ theorem IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M
       (continuous_fst.mul (continuous_fst.mul (continuous_const.mul (hc hh hZ))))
   simp only [hexp]
   exact hA.eventually_forall_of_forall_eventually fun y hy ↦
-    continuousAt_const.eventually_lt (hcont.continuousAt (x := (0, y)))
+    (hcont.continuousAt (x := (0, y))).eventually_const_lt
       ((hpos y hy).trans_eq (by simp only [F, zero_mul]; rw [add_zero, add_zero]))

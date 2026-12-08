@@ -623,7 +623,7 @@ theorem contMDiffAt_discBundlePolar
     ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (discBundlePolar Q k) p :=
   (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
-    ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds hp)
+    ((continuous_const.mul (continuous_snd.pow 2)).continuousAt.eventually_lt_const hp)
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB) in

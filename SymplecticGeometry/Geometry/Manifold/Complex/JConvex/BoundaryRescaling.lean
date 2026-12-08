@@ -141,10 +141,10 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     refine isOpen_iff_mem_nhds.2 fun x ⟨hxU, h1, h2, h3, h4⟩ ↦ ?_
     filter_upwards [hU.mem_nhds hxU,
       (isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hφ₂s.of_le (by simp))).mem_nhds h1,
-      continuousAt_const.eventually_lt
-        (continuous_const.add (continuous_const.mul hFs.continuous)).continuousAt h2,
-      continuousAt_const.eventually_lt (hXc hφ₂s hxU) h3,
-      continuousAt_const.eventually_lt (hXc hφs hxU) h4] with y h0 h1 h2 h3 h4
+      (continuous_const.add (continuous_const.mul hFs.continuous)).continuousAt.eventually_const_lt
+        h2,
+      (hXc hφ₂s hxU).eventually_const_lt h3,
+      (hXc hφs hxU).eventually_const_lt h4] with y h0 h1 h2 h3 h4
     exact ⟨h0, h1, h2, h3, h4⟩
   have hL₀O {x : M} (hx : φ x = v) : x ∈ O := by
     have hxU := hKU (le_of_eq hx)
