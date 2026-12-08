@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SteinSublevel
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.SublevelIsotopy
@@ -16,8 +19,8 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.SublevelIsotopy
 # Across one critical level with a fixed marked sublevel
 
 Let `(σ, X, f)` be a Weinstein structure on `M` which is the Stein structure of `f` for an almost
-complex structure `J` on an open set around `{f ≤ 0}`, with `0` a regular value of `f`, and let
-`p` be the only critical point of `f` with value in `[0, b]`, nondegenerate. For levels `a < 0`
+complex structure `J` on an open set around `{f ≤ l}`, with `l` a regular value of `f`, and let
+`p` be the only critical point of `f` with value in `[l, b]`, nondegenerate. For levels `a < l`
 and `m ∈ (f p, b]`,
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq`
 gives a Weinstein homotopy `(ωt, Xt, ft)` from `(σ, X, f)` and a smooth path `d` of levels,
@@ -28,7 +31,11 @@ is `f + (d t - m)`; the homotopy is fixed near `{f ≤ a}` and off a compact set
 structure is the Stein structure of `ft 1`, for an almost complex structure `J'` that equals `J`
 near `{f ≤ a}`, on an open set around `{f ≤ m}`.
 
-The proof starts from the homotopy of
+The proof is written for `l = 0`, and the general statement applies it to `f - l`, through
+the lemmas that move Weinstein and Stein structures, critical points and regular values along
+the addition of a constant to the function (such as
+`SymplecticGeometry.isSteinStructureOn_sub_const_iff`). At the level `0`, it starts from the
+homotopy of
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel_of_lt`
 (`Handle/SteinSublevel.lean`), whose end is Stein around its sublevel `c₁`, with no critical
 value of the end function in `[c₁, m]`. It joins that homotopy with the constant one at its end by
@@ -44,7 +51,7 @@ structure `J'` is the pullback of the end structure of the first theorem along `
 (`SymplecticGeometry.IsSteinStructureOn.pullback`).
 
 This is step 10 of the library's proof of Proposition 13.12 of [CieliebakEliashberg2012], with
-the pullback of the almost complex structure of its step 12, at the level `0`.
+the pullback of the almost complex structure of its step 12.
 
 ## References
 
@@ -61,23 +68,10 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
 
-/-- **A Weinstein homotopy across one critical level with a fixed marked sublevel.** Let
-`(σ, X, f)` be a Weinstein structure on a Hausdorff manifold which is the Stein structure of `f`
-for `J` on an open set `O ⊇ {f ≤ 0}`, with `0` a regular value of `f`, and let `p` be a
-nondegenerate critical point that is the only critical point of `f` with value in `[0, b]`. Let
-`a < 0` and `f p < m ≤ b`.
-
-Then there is a Weinstein homotopy `(ωt, Xt, ft)` starting at `(σ, X, f)` such that
-* it is fixed on a neighbourhood of `{f ≤ a}` and off a compact set, and `a < ft t x` wherever
-  `a < f x`;
-* the critical points of every `ft t` are critical points of `f`;
-* there is a smooth path `d` with `d 0 = m` and `f p < d t ≤ m`, `d t` a regular value of `ft t`
-  with `{ft t ≤ d t} = {f ≤ m}` at every time, and `ft 1 p < d 1`;
-* on a neighbourhood of the level `{f = m}`, `ft t = f + (d t - m)` at every time;
-* there are an almost complex structure `J'` and an open set `O' ⊇ {f ≤ m}` on which
-  `(ωt 1, Xt 1, ft 1)` is the Stein structure of `ft 1` for `J'`, and `J' = J` on an open set
-  containing `{f ≤ a}`. -/
-theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq
+/-- The step across one critical level with a fixed marked sublevel, at the regular level `0`.
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq` reads it at
+an arbitrary regular level. -/
+private theorem IsWeinsteinStructure.exists_homotopy_preimage_Iic_eq_zero
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
     (hW : IsWeinsteinStructure σ X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
     {O : Opens M} (hS : IsSteinStructureOn J σ X f O) (hO : f ⁻¹' Iic 0 ⊆ O)
@@ -232,6 +226,81 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preim
       eventually_of_mem (hWo.mem_nhds hx.2) fun y hy ↦ hfixW 1 y hy
     rw [SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_eventuallyEq_id _ _ hev]
     exact interior_subset hx.1
+
+/-- **A Weinstein homotopy across one critical level with a fixed marked sublevel.** Let
+`(σ, X, f)` be a Weinstein structure on a Hausdorff manifold which is the Stein structure of `f`
+for `J` on an open set `O ⊇ {f ≤ l}`, with `l` a regular value of `f`, and let `p` be a
+nondegenerate critical point that is the only critical point of `f` with value in `[l, b]`. Let
+`a < l` and `f p < m ≤ b`.
+
+Then there is a Weinstein homotopy `(ωt, Xt, ft)` starting at `(σ, X, f)` such that
+* it is fixed on a neighbourhood of `{f ≤ a}` and off a compact set, and `a < ft t x` wherever
+  `a < f x`;
+* the critical points of every `ft t` are critical points of `f`;
+* there is a smooth path `d` with `d 0 = m` and `f p < d t ≤ m`, `d t` a regular value of `ft t`
+  with `{ft t ≤ d t} = {f ≤ m}` at every time, and `ft 1 p < d 1`;
+* on a neighbourhood of the level `{f = m}`, `ft t = f + (d t - m)` at every time;
+* there are an almost complex structure `J'` and an open set `O' ⊇ {f ≤ m}` on which
+  `(ωt 1, Xt 1, ft 1)` is the Stein structure of `ft 1` for `J'`, and `J' = J` on an open set
+  containing `{f ≤ a}`. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    (hW : IsWeinsteinStructure σ X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {O : Opens M} (hS : IsSteinStructureOn J σ X f O) {l : ℝ} (hO : f ⁻¹' Iic l ⊆ O)
+    (hl : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f l) {b : ℝ} {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b = {p}) {a m : ℝ} (ha : a < l)
+    (hpm : f p < m) (hmb : m ≤ b) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = σ ∧ Xt 0 = X ∧ ft 0 = f ∧
+      (∃ U ∈ 𝓝ˢ (f ⁻¹' Iic a), ∀ t, ∀ x ∈ U,
+        (ωt t).val x = σ.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∃ K : Set M, IsCompact K ∧ ∀ t, ∀ x ∉ K,
+        (ωt t).val x = σ.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∀ t x, a < f x → a < ft t x) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      ∃ d : unitInterval → ℝ, ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) d ∧ d 0 = m ∧
+        (∀ t, f p < d t ∧ d t ≤ m) ∧
+        (∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) (d t) ∧ ft t ⁻¹' Iic (d t) = f ⁻¹' Iic m) ∧
+        ft 1 p < d 1 ∧
+        (∃ V ∈ 𝓝ˢ (f ⁻¹' {m}), ∀ t, ∀ x ∈ V, ft t x = f x + (d t - m)) ∧
+        ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O' : Opens M),
+          f ⁻¹' Iic m ⊆ O' ∧ IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O' ∧
+          ∃ G : Opens M, f ⁻¹' Iic a ⊆ G ∧
+            ∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x := by
+  -- Translate `f` by `l` and apply the statement at the level `0` to `f - l`.
+  have hIic (c : ℝ) : (fun x ↦ f x - l) ⁻¹' Iic (c - l) = f ⁻¹' Iic c := by ext; simp
+  have hIcc : (fun x ↦ f x - l) ⁻¹' Icc 0 (b - l) = f ⁻¹' Icc l b := by ext; simp
+  have hsing : (fun x ↦ f x - l) ⁻¹' {m - l} = f ⁻¹' {m} := by ext; simp
+  obtain ⟨ωt, Xt, ft, hH, hω0, hX0, hf0, ⟨U, hU, hUfix⟩, ⟨K, hK, hKfix⟩, hlow, hcritH, d, hd,
+      hd0, hdm, hreg, hp1, ⟨V, hV, hVeq⟩, J', O', hO', hS', G, hG, hJ'⟩ :=
+    IsWeinsteinStructure.exists_homotopy_preimage_Iic_eq_zero
+      ((isWeinsteinStructure_sub_const_iff l).2 hW) ((isSteinStructureOn_sub_const_iff l).2 hS)
+      (by rw [← sub_self l, hIic]; exact hO) (by simpa using hl)
+      ((isManifoldNondegenerateCriticalPoint_sub_const_iff l).2 hp)
+      (by rw [criticalPoints_sub_const, hIcc]; exact hcrit) (a := a - l) (m := m - l)
+      (by linarith) (by simpa using hpm) (by linarith)
+  rw [hIic] at hU hO' hG
+  rw [hsing] at hV
+  refine ⟨ωt, Xt, fun t x ↦ ft t x + l, (isWeinsteinHomotopy_add_const_iff l).2 hH, hω0, hX0,
+    funext fun x ↦ by simp [hf0], ⟨U, hU, fun t x hx ↦ ?_⟩, ⟨K, hK, fun t x hx ↦ ?_⟩,
+    fun t x hx ↦ by linarith [hlow t x (by simpa using hx)], fun t ↦ by
+      rw [criticalPoints_add_const, ← criticalPoints_sub_const f l]; exact hcritH t,
+    fun t ↦ d t + l, hd.add contMDiff_const, by simp [hd0], fun t ↦ ?_, fun t ↦ ⟨?_, ?_⟩,
+    by simpa using hp1, ⟨V, hV, fun t x hx ↦ ?_⟩, J', O', hO', ?_, G, hG, hJ'⟩
+  · obtain ⟨h₁, h₂, h₃⟩ := hUfix t x hx
+    exact ⟨h₁, h₂, by simp [h₃]⟩
+  · obtain ⟨h₁, h₂, h₃⟩ := hKfix t x hx
+    exact ⟨h₁, h₂, by simp [h₃]⟩
+  · obtain ⟨h₁, h₂⟩ := hdm t
+    constructor <;> simp only at h₁ h₂ ⊢ <;> linarith
+  · simpa using (hreg t).1
+  · ext x
+    simpa using congrArg (x ∈ ·) (hreg t).2
+  · simp only [hVeq t x hx]
+    ring
+  · exact (isSteinStructureOn_add_const_iff l).2 hS'
 
 end SymplecticGeometry
 
