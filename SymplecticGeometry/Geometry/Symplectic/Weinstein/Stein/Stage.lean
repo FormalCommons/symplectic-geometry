@@ -250,7 +250,7 @@ across `p` out of `S`. Let `a' < l' ≤ s.c''` be levels such that the sublevel 
 lies in `s.O'`, `l'` is a regular value of `s.ft 1`, and every critical point of `s.ft 1` with
 value at least `l'` lies in `{f₀ > b}`, as
 `SymplecticGeometry.SteinStage.exists_steinSublevelStep` gives for `l'` in its margin. Then the
-end `(s.σt 1, s.Xt 1, s.ft 1)` of the step, Stein for `s.J'` on `s.O'`, is a stage with levels
+end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step, Stein for `s.J'` on `s.O'`, is a stage with levels
 `a'`, `l'` and `s.c''`, and rate `S.μ + s.μ`. -/
 def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p)
     {a' l' : ℝ} (ha'l' : a' < l') (hl'c : l' ≤ s.c'') (hl'O : s.ft 1 ⁻¹' Iic l' ⊆ s.O')
@@ -262,10 +262,10 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
     rw [S.f_apply_of_le hpc.le] at this
     linarith [s.m_lt_c'']
   have hle {x : M} (hx : s.c'' ≤ f₀ x) : S.f x = f₀ x := S.f_apply_of_le (hSc.le.trans hx)
-  { σ := s.σt 1
+  { σ := s.ωt 1
     X := s.Xt 1
     f := s.ft 1
-    isWeinsteinStructure := s.isWeinsteinHomotopy.isWeinsteinStructure 1
+    isWeinsteinStructure := s.isWeinsteinStructure_one
     J := s.J'
     O := s.O'
     isSteinStructureOn := s.isSteinStructureOn
@@ -278,7 +278,7 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
     preimage_Iic_l_subset := hl'O
     isRegularValue_l := hl'
     σ_apply_of_le := fun {x} hx ↦ by
-      rw [s.σt_apply_of_le 1 ((hle hx).symm ▸ hx), S.σ_apply_of_le (hSc.le.trans hx), smul_smul,
+      rw [s.ωt_apply_of_le 1 ((hle hx).symm ▸ hx), S.σ_apply_of_le (hSc.le.trans hx), smul_smul,
         ← Real.exp_add]
       simp [add_comm]
     X_apply_of_le := fun {x} hx ↦ by
@@ -299,7 +299,7 @@ variable {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
   (hl' : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l')
   (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' ⊆ f₀ ⁻¹' Ioi b)
 
-@[simp] theorem next_σ : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).σ = s.σt 1 := (rfl)
+@[simp] theorem next_σ : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).σ = s.ωt 1 := (rfl)
 @[simp] theorem next_X : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).X = s.Xt 1 := (rfl)
 @[simp] theorem next_f : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).f = s.ft 1 := (rfl)
 @[simp] theorem next_J : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).J = s.J' := (rfl)

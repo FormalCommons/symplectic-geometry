@@ -238,8 +238,7 @@ is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the c
 * `SymplecticGeometry.SteinGerm`: the data and properties of the Stein germ along the stable disc
   that the next theorem gives, extending `SymplecticGeometry.StableDiscGerm`, with the basic
   facts about the end of its homotopy:
-  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.Xt_one_eventuallyEq`,
-  `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
+  `SteinGerm.Xt_one_eventuallyEq`, `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
   `SteinGerm.isManifoldNondegenerateCriticalPoint_ft_one` and
   `SteinGerm.mem_criticalPoints_ft_one`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
@@ -1111,7 +1110,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
     preimage_Iic_subset_G' := fun x hx ↦ ⟨hLG (hfL (hfK hx)), hf1K (hfK hx)⟩,
     toEndomorphism_eq := fun x hx ↦ (hJG x hx.1).1.trans (hJO₁ x hx.2),
     ωt_one := rfl, Xt_one := rfl, ft_one := rfl, U := U, mem_U := hpt,
-    pos_of_mem_U := fun x hx ↦ (ht x hx).2, eq_of_mem_U_of_eq_zero := h0, K := K,
+    pos_of_mem_U := fun x hx ↦ (ht x hx).2, K := K,
     isCompact_K := hK, K_subset_U := hKU, eq_of_notMem_K := hfix,
     eq_of_mem_U_of_Xt_eq_zero := hzero, image_K_subset := him, isRegularValue := hreg,
     image_sphere_subset := hSΔ, φ := φ, V := U', ω' := ω', X' := X', isSteinStructureOn := hSU,
@@ -1177,10 +1176,6 @@ namespace SteinGerm
 variable [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {f : M → ℝ} {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {p : M} {a₂ ε : ℝ}
   (G : SteinGerm σ X f J₀ p a₂ ε)
-
-/-- The end `(ωt 1, Xt 1, ft 1)` of the homotopy of a Stein germ is a Weinstein structure. -/
-theorem isWeinsteinStructure_one : IsWeinsteinStructure (G.ωt 1) (G.Xt 1) (G.ft 1) :=
-  G.isWeinsteinHomotopy.isWeinsteinStructure 1
 
 /-- Near `p`, the end vector field of the homotopy of a Stein germ is the field `X₁`. -/
 theorem Xt_one_eventuallyEq : G.Xt 1 =ᶠ[𝓝 p] G.X₁ :=
@@ -1273,7 +1268,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
     (fun c hc hcS t ↦ D.isRegularValue c (hreg₁ c hc hcS) (fun h ↦ hcS (hthS h)) t)
   -- No critical point of the point model is new.
   have hcritK (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (L.ft s) ⊆ criticalPoints 𝓘(ℝ, E) f :=
-    (L.isWeinsteinHomotopy.isWeinsteinStructure s).isGradientLike.criticalPoints_subset
+    (L.isWeinsteinStructure s).isGradientLike.criticalPoints_subset
       hW.isGradientLike (fun x hx ↦ (L.eq_of_notMem_K s x hx).2.1) fun x hx hX ↦ by
         obtain rfl := L.eq_of_mem_U_of_Xt_eq_zero s x (L.K_subset_U hx) hX
         exact hpf.mem_criticalPoints
