@@ -69,10 +69,11 @@ stays above `a` on `{f > a}`, ends equal to `θ` near `{θ ≤ c₁}`, and keeps
   version near a compact set.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`: the homotopy from `f` to
   `κ ∘ f`, with the form and the field fixed.
-* `SymplecticGeometry.IsPrescribedSublevelHomotopy`: the conclusions of the last homotopy,
-  bundled as a predicate on the family of functions.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   the homotopy to a function with the prescribed sublevel set `{θ ≤ c₁}`.
+* `SymplecticGeometry.IsPrescribedSublevelHomotopy`: the conclusions of
+  `exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`, bundled as a predicate on the family
+  of functions.
 
 ## Implementation notes
 
