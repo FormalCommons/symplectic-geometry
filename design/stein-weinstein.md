@@ -17883,10 +17883,10 @@ The rows.
   of a step is the structure `SteinStage ω₀ X₀ f₀`, over the Weinstein
   structure `(ω₀, X₀, f₀)` that the induction starts from (in row 20 the
   end of rows 18g and 20b, in row 27b that of rows 18g and 27a). Its
-  fields: a Weinstein structure `(ω, X, f)`; `J` and `O : Opens M` with
-  `IsSteinStructureOn J ω X f O`; reals `a < l ≤ c''` with
+  fields: a Weinstein structure `(σ, X, f)`; `J` and `O : Opens M` with
+  `IsSteinStructureOn J σ X f O`; reals `a < l ≤ c''` with
   `f ⁻¹' Iic l ⊆ O` and `l` a regular value of `f`; a real `μ` such that
-  `ω.val x = Real.exp μ • ω₀.val x`, `X x = X₀ x` and `f x = f₀ x`
+  `σ.val x = Real.exp μ • ω₀.val x`, `X x = X₀ x` and `f x = f₀ x`
   wherever `c'' ≤ f₀ x`; `f x ≤ c''` wherever `f₀ x < c''`; and
   `criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ici l ⊆ f₀ ⁻¹' Ioi c''`. Its API:
   `f ⁻¹' Ioi c'' = f₀ ⁻¹' Ioi c''`; a critical point of `f₀` above
@@ -17901,12 +17901,12 @@ The rows.
     Hausdorff `M`, a nondegenerate critical point `p` of `f₀` with
     `S.c'' < f₀ p`, and a regular value `b` of `f₀` with
     `criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' b = {p}`: a step
-    `s : SteinSublevelStep S.J S.ω S.X S.f S.a b p` (row 19, whose
+    `s : SteinSublevelStep S.J S.σ S.X S.f S.a b p` (row 19, whose
     `hl`, `hb`, `hp` and `hcrit` come from the fields and the API) and
     a `δ > 0` with `s.ρ 1 + δ ≤ s.c''`, `s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆
     s.O'`, and every critical point of `s.ft 1` with value above
     `s.ρ 1` in `f₀ ⁻¹' Ioi b`, where `s.ft 1 = f₀`.
-  - `SteinStage.next`: from such `s` and `δ`, and `a' < l'` in
+  - `SteinStage.next`: from such `s` and `δ`, and `a' < l'` with `l'` in
     `Ioo (s.ρ 1) (s.ρ 1 + δ)`, the stage
     `(s.σt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
     `s.c''`, and rate `S.μ + s.μ`; `l'` is regular as `s.ft 1` has no
