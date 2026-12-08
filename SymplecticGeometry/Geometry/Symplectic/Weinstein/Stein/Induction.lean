@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Order.Filter.AtTopBot.Archimedean
 
@@ -42,6 +44,12 @@ larger open set, the later ones fixing what the earlier ones built.
   From a state it gives a step across the next critical point with the constant barrier of the
   positions, then a slide of the positions down into the margin above the step, as a barrier of
   the constant family at the end of the step, and the state after both.
+* `SymplecticGeometry.SteinInductionState.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
+  the end step, once the function of the stage has no critical point at or above its level `l`.
+  It applies
+  `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`
+  to the stage, with the positions from the first one at or above `a` on as its barrier levels,
+  and keeps the positions below `a` fixed in time.
 
 The fields are bundled smooth sections, as
 `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp` takes them, and the barriers satisfy
@@ -61,7 +69,7 @@ for a point as the parameter space.
 
 public section
 
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -289,7 +297,8 @@ most every `b j ≥ u`. Then there are
 * a step `s` across `p` out of the stage of `st`, with the constant regular barrier `v`;
 * a state `st'` at level `β'`, whose stage is the end `(s.ωt 1, s.Xt 1, s.ft 1)` of the step,
   with almost complex structure `s.J'`, open set `s.O'` and level `c''` those of the step, and
-  whose level `a` lies above `s.ρ 1`, itself above the level `a` of `st`;
+  whose level `a` lies above `s.ρ 1`, itself above the level `a` of `st`, and whose level `l`
+  lies below `u`;
 * the slide of the positions `v` of `st` to the positions `v'` of `st'`, moving linearly at
   the end of the step, as a regular barrier of the constant family: `v' j = v j` when
   `v j ∉ (s.ρ 1, u)`, and otherwise `v' j` lies in `(s.ρ 1, a')`, at most `v j`, for the
@@ -307,7 +316,7 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
         IsRegularBarrier E s.ft (fun j _ ↦ st.v j) ∧
         IsRegularBarrier E (fun _ ↦ s.ft 1) (fun j t ↦ (1 - t) * st.v j + t * st'.v j) ∧
         st'.S.σ = s.ωt 1 ∧ st'.S.X = s.Xt 1 ∧ st'.S.f = s.ft 1 ∧ st'.S.J = s.J' ∧
-        st'.S.O = s.O' ∧ st'.S.c'' = s.c'' ∧ st.S.a < s.ρ 1 ∧ s.ρ 1 < st'.S.a ∧
+        st'.S.O = s.O' ∧ st'.S.c'' = s.c'' ∧ st.S.a < s.ρ 1 ∧ s.ρ 1 < st'.S.a ∧ st'.S.l < u ∧
         (∀ j, st.v j ∉ Ioo (s.ρ 1) u → st'.v j = st.v j) ∧
         ∀ j, st.v j ∈ Ioo (s.ρ 1) u → st'.v j ∈ Ioo (s.ρ 1) st'.S.a ∧ st'.v j ≤ st.v j := by
   obtain ⟨s, δ, hδ, hδc, hδl⟩ := st.S.exists_steinSublevelStep hp hpc hβ hcrit
@@ -347,7 +356,8 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
       (fun _ ↦ hreg) fun j _ _ ↦ st.isRegularValue_ft s j 1,
     by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'],
     haρ,
-    by simp only [S', SteinStage.next_a]; linarith, hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
+    by simp only [S', SteinStage.next_a]; linarith, by simp only [S', SteinStage.next_l]; linarith,
+    hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
   · -- Regularity of the new positions.
     simp only [S', SteinStage.next_f]
     by_cases hj : st.v j ∈ Ioo (s.ρ 1) u
@@ -365,6 +375,58 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
         rcases st.v_lt_or_eq j with h'' | ⟨h'', -⟩
         · exact absurd (h''.trans haρ) (by linarith)
         · exact Or.inr ⟨h'', hβ' j (h'' ▸ hu')⟩
+
+/-- **The end step of the recursion over the critical points.** Let `st` be a state on a
+Hausdorff manifold whose stage `S` has every critical point of its function below its level
+`l`, and whose positions `v j` not below its level `a` all lie above `l`. Then there is a
+Weinstein homotopy `ft` from `S.f`, with the form `S.σ` and the field `S.X` fixed, such that
+* every `ft t` equals `S.f` on a neighbourhood of `{S.f ≤ S.a}` that does not depend on `t`;
+* every `ft t` maps `{S.f > S.a}` into `(S.a, ∞)`;
+* `ft` has a regular barrier `c` with `c j 0 = v j`, constant in time at each `v j < S.a`, and
+  above `S.a` at every time for each `v j ≥ S.a`;
+* `(J', S.σ, S.X, ft 1)` is a Stein structure on all of `M` for an almost complex structure `J'`
+  that agrees with `S.J` on an open set containing `{S.f ≤ S.a}`. -/
+theorem exists_isWeinsteinHomotopy_isSteinStructureOn_top [T2Space M]
+    (hcrit : criticalPoints 𝓘(ℝ, E) st.S.f ⊆ st.S.f ⁻¹' Iio st.S.l)
+    (hv : ∀ j, st.S.a ≤ st.v j → st.S.l < st.v j) :
+    ∃ ft : unitInterval → M → ℝ,
+      IsWeinsteinHomotopy (fun _ ↦ st.S.σ) (fun _ ↦ st.S.X) ft ∧ ft 0 = st.S.f ∧
+      (∃ U ∈ 𝓝ˢ (st.S.f ⁻¹' Iic st.S.a), ∀ t, ∀ x ∈ U, ft t x = st.S.f x) ∧
+      (∀ t, MapsTo (ft t) (st.S.f ⁻¹' Ioi st.S.a) (Ioi st.S.a)) ∧
+      (∃ c : ℕ → unitInterval → ℝ, IsRegularBarrier E ft c ∧ (∀ j, c j 0 = st.v j) ∧
+        (∀ j t, st.v j < st.S.a → c j t = st.v j) ∧
+        ∀ j t, st.S.a ≤ st.v j → st.S.a < c j t) ∧
+      ∃ J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M,
+        IsSteinStructureOn J' st.S.σ st.S.X (ft 1) ⊤ ∧ ∃ G : Opens M,
+          st.S.f ⁻¹' Iic st.S.a ⊆ G ∧ ∀ x ∈ G, J'.toEndomorphism x = st.S.J.toEndomorphism x := by
+  classical
+  -- The positions below `a` are those of index below `m`.
+  have hex : ∃ m, st.S.a ≤ st.v m := (st.tendsto_v.eventually_ge_atTop st.S.a).exists
+  set m := Nat.find hex
+  have hlt : ∀ j, j < m → st.v j < st.S.a := fun j hj ↦ not_le.1 (Nat.find_min hex hj)
+  have hge : ∀ j, m ≤ j → st.S.a ≤ st.v j := fun j hj ↦
+    (Nat.find_spec hex).trans (st.strictMono_v.monotone hj)
+  -- The end of row 20h, with the positions from index `m` on as its barrier levels.
+  obtain ⟨ft, hH, hft0, ⟨U, hU, hUf⟩, hmaps, ⟨c₂, hc₂, hc₂0, hc₂a⟩, J', hJ', G, hG, hGJ⟩ :=
+    st.S.isWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
+      st.S.isSteinStructureOn st.S.preimage_Iic_l_subset hcrit st.S.a_lt_l
+      (b := fun i ↦ st.v (i + m)) (fun _ _ h ↦ st.strictMono_v (by omega))
+      ((tendsto_add_atTop_iff_nat m).2 st.tendsto_v) (hv _ (hge _ (by omega)))
+  let c : ℕ → unitInterval → ℝ := fun j t ↦ if j < m then st.v j else c₂ (j - m) t
+  have hc_lt : ∀ j, j < m → ∀ t, c j t = st.v j := fun j hj _ ↦ by simp [c, hj]
+  have hc_ge : ∀ j, m ≤ j → ∀ t, c j t = c₂ (j - m) t := fun j hj _ ↦ by simp [c, not_lt.2 hj]
+  refine ⟨ft, hH, hft0, ⟨U, hU, hUf⟩, hmaps, ⟨c, hc₂.prepend (st.strictMono_v.strictMonoOn _)
+    (fun j hj t ↦ (hlt j hj).trans (hc₂a 0 t)) fun j hj t ↦
+      (st.isRegularValue_v j).of_eqOn_nhdsSet_of_lt (hlt j hj).le hU (fun x hx ↦ hUf t x hx)
+        fun x hx ↦ hmaps t hx, fun j ↦ ?_,
+    fun j t hj ↦ hc_lt j (not_le.1 fun h ↦ (hge j h).not_gt hj) t, fun j t hj ↦ ?_⟩,
+    J', hJ', G, hG, hGJ⟩
+  · rcases lt_or_ge j m with hj | hj
+    · exact hc_lt j hj 0
+    · rw [hc_ge j hj, hc₂0, Nat.sub_add_cancel hj]
+  · have hj' : m ≤ j := not_lt.1 fun h ↦ (hlt j h).not_ge hj
+    rw [hc_ge j hj' t]
+    exact hc₂a _ t
 
 end SteinInductionState
 

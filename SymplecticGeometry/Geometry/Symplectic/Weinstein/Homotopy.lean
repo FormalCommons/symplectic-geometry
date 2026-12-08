@@ -38,8 +38,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
 ## Main declarations
 
 * `SymplecticGeometry.IsRegularBarrier E f c`: `c` is a regular barrier of the family `f`, with
-  `SymplecticGeometry.IsRegularBarrier.comp`, `.symm`, `.trans`, `.comp_diffeomorph` and
-  `.add_const`.
+  `SymplecticGeometry.IsRegularBarrier.comp`, `.symm`, `.trans`, `.comp_diffeomorph`,
+  `.add_const` and `.prepend`, the last putting finitely many levels, constant in time, below it.
 * `SymplecticGeometry.isRegularBarrier_const`: a strictly increasing sequence of values, tending
   to infinity and regular for every function of the family, is a time-independent regular barrier.
   With `SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`, the function
@@ -311,6 +311,36 @@ protected theorem add_const (hc : IsRegularBarrier E f c) (a : ℝ) :
     filter_upwards [hc.eventually_le (C - a)] with k hk t using by linarith [hk t]
   isRegularValue k t := (isRegularValue_add_const_iff a).2 (by simpa using hc.isRegularValue k t)
 
+
+/-- **Prepending levels to a regular barrier.** Let `c` be a regular barrier of `f`, and let
+`v 0 < ⋯ < v (m - 1)` be levels below every `c 0 t`, each a regular value of every `f t`. Then
+the levels `v 0, …, v (m - 1)`, constant in time, followed by `c 0, c 1, …`, form a regular
+barrier of `f`. -/
+protected theorem prepend (hc : IsRegularBarrier E f c) {v : ℕ → ℝ} {m : ℕ}
+    (hv : StrictMonoOn v (Iio m)) (hvc : ∀ j < m, ∀ t, v j < c 0 t)
+    (hf : ∀ j < m, ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (v j)) :
+    IsRegularBarrier E f fun j t ↦ if j < m then v j else c (j - m) t where
+  contMDiff j := by
+    by_cases hj : j < m
+    · simpa only [hj, ite_true] using contMDiff_const
+    · simpa only [hj, ite_false] using hc.contMDiff (j - m)
+  strictMono t := by
+    refine strictMono_nat_of_lt_succ fun j ↦ ?_
+    by_cases hj : j + 1 < m
+    · simpa only [hj, show j < m by omega, ite_true] using hv (show j < m by omega) hj
+        j.lt_succ_self
+    · by_cases hj' : j < m
+      · simpa only [hj, hj', ite_true, ite_false, show j + 1 - m = 0 by omega] using hvc j hj' t
+      · simpa only [hj, hj', ite_false, show j + 1 - m = j - m + 1 by omega] using
+          hc.strictMono t (j - m).lt_succ_self
+  eventually_le C := by
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (hc.eventually_le C)
+    refine eventually_atTop.2 ⟨N + m, fun j hj t ↦ ?_⟩
+    simpa only [show ¬j < m by omega, ite_false] using hN (j - m) (by omega) t
+  isRegularValue j t := by
+    by_cases hj : j < m
+    · simpa only [hj, ite_true] using hf j hj t
+    · simpa only [hj, ite_false] using hc.isRegularValue (j - m) t
 end IsRegularBarrier
 
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
