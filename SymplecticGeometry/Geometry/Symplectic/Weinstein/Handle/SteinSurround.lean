@@ -54,6 +54,35 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
 open Metric in
+/-- A radius just above `1`: for a continuous `ι` sending the closed unit ball into an open set
+`U`, `1 < r`, `c` real and `a < 0`, some `R ∈ (1, r)` has `ι '' closedBall 0 R ⊆ U` and
+`a < c * (1 - R ^ 2)`. -/
+private theorem exists_radius_image_closedBall_subset {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [ProperSpace F] {ι : F → M} (hι : Continuous ι) {U : Set M}
+    (hU : IsOpen U) (hιU : ι '' closedBall 0 1 ⊆ U) {r : ℝ} (hr : 1 < r) (c : ℝ) {a : ℝ}
+    (ha : a < 0) :
+    ∃ R, 1 < R ∧ R < r ∧ ι '' closedBall 0 R ⊆ U ∧ a < c * (1 - R ^ 2) := by
+  obtain ⟨δ₁, hδ₁, hδ₁U⟩ := (isCompact_closedBall (0 : F) 1).exists_cthickening_subset_open
+    (hU.preimage hι) fun x hx ↦ hιU ⟨x, hx, rfl⟩
+  rw [cthickening_closedBall hδ₁.le zero_le_one] at hδ₁U
+  -- A radius slightly above `1` meets the three bounds.
+  have hlim : Filter.Tendsto (fun R : ℝ ↦ c * (1 - R ^ 2)) (𝓝 1) (𝓝 0) := by
+    have : Continuous (fun R : ℝ ↦ c * (1 - R ^ 2)) := by fun_prop
+    simpa using this.tendsto 1
+  obtain ⟨η, hη, hηa⟩ := Metric.eventually_nhds_iff.1 (hlim.eventually (lt_mem_nhds ha))
+  set R := 1 + min (min δ₁ (r - 1)) η / 2 with hRdef
+  have hm : 0 < min (min δ₁ (r - 1)) η := lt_min (lt_min hδ₁ (by linarith)) hη
+  have h1 := min_le_left (min δ₁ (r - 1)) η
+  have h2 := min_le_right (min δ₁ (r - 1)) η
+  have h3 := min_le_left δ₁ (r - 1)
+  have h4 := min_le_right δ₁ (r - 1)
+  refine ⟨R, by linarith, by linarith, ?_, hηa ?_⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    exact hδ₁U (closedBall_subset_closedBall (by linarith) hx)
+  · rw [Real.dist_eq, abs_of_pos (by linarith)]
+    linarith
+
+open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
 Under the hypotheses of
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`, with
@@ -163,28 +192,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hff₁ : ∀ x ∉ K₁, f₁ x = f x := fun x hx ↦ (hK₁fix x hx).2.2
   /- Step 1: the radius `R` of the disc `ι '' closedBall 0 R ⊆ U'`, the radius `r₃` of 19h7
   and the reparametrization `σ'` of `ball 0 R`. -/
-  obtain ⟨R, hR1, hRr, hRU', hRa⟩ : ∃ R, 1 < R ∧ R < r ∧
-      ι '' closedBall 0 R ⊆ U' ∧ a₂ < f p * (1 - R ^ 2) := by
-    obtain ⟨δ₁, hδ₁, hδ₁U⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin k)) 1)
-      |>.exists_cthickening_subset_open (U'.isOpen.preimage hι.isEmbedding.continuous)
-        fun x hx ↦ hιU' ⟨x, hx, rfl⟩
-    rw [cthickening_closedBall hδ₁.le zero_le_one] at hδ₁U
-    -- A radius slightly above `1` meets the three bounds.
-    have hlim : Filter.Tendsto (fun R : ℝ ↦ f p * (1 - R ^ 2)) (𝓝 1) (𝓝 0) := by
-      have : Continuous (fun R : ℝ ↦ f p * (1 - R ^ 2)) := by fun_prop
-      simpa using this.tendsto 1
-    obtain ⟨η, hη, hηa⟩ := Metric.eventually_nhds_iff.1 (hlim.eventually (lt_mem_nhds ha₂0))
-    set R := 1 + min (min δ₁ (r - 1)) η / 2 with hRdef
-    have hm : 0 < min (min δ₁ (r - 1)) η := lt_min (lt_min hδ₁ (by linarith)) hη
-    have h1 := min_le_left (min δ₁ (r - 1)) η
-    have h2 := min_le_right (min δ₁ (r - 1)) η
-    have h3 := min_le_left δ₁ (r - 1)
-    have h4 := min_le_right δ₁ (r - 1)
-    refine ⟨R, by linarith, by linarith, ?_, hηa ?_⟩
-    · rintro _ ⟨x, hx, rfl⟩
-      exact hδ₁U (closedBall_subset_closedBall (by linarith) hx)
-    · rw [Real.dist_eq, abs_of_pos (by linarith)]
-      linarith
+  obtain ⟨R, hR1, hRr, hRU', hRa⟩ :=
+    exists_radius_image_closedBall_subset hι.isEmbedding.continuous U'.isOpen hιU' hr (f p) ha₂0
   set r₃ := (1 + R) / 2 with hr₃
   have hr₃1 : 1 < r₃ := by linarith
   have hr₃R : r₃ < R := by linarith
