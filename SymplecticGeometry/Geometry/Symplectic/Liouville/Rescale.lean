@@ -59,6 +59,8 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
   form is nondegenerate when neither `h` nor `h + dh(X)` vanishes anywhere, and then it is
   symplectic if `σ` is.
 * `SymplecticGeometry.rescaledForm_one`, `rescaledField_one`: rescaling by `1` changes nothing.
+  `SymplecticGeometry.rescaledField_const`: rescaling by any nonzero constant leaves the field
+  unchanged.
 * `SymplecticGeometry.rescaledForm_add`, `rescaledForm_smul` and
   `rescaledForm_one_sub_smul_one_add_smul`: the rescaled form is linear in `h`, so that
   `t ↦ rescaledForm σ X ((1 - t) • 1 + t • h)` interpolates linearly between `σ` and
@@ -311,12 +313,20 @@ theorem rescaledField_apply (X : (x : M) → TangentSpace I x) (h : M → ℝ) (
   (rfl)
 
 omit [IsManifold I ∞ M] in
+/-- Rescaling by a nonzero constant function leaves the field unchanged. -/
+@[simp]
+theorem rescaledField_const (X : (x : M) → TangentSpace I x) {a : ℝ} (ha : a ≠ 0) :
+    rescaledField X (fun _ ↦ a) = X := by
+  funext x
+  rw [rescaledField_apply, mvfderiv_const]
+  simp [ha]
+
+omit [IsManifold I ∞ M] in
 /-- Rescaling by the constant function `1` leaves the field unchanged. -/
 @[simp]
 theorem rescaledField_one (X : (x : M) → TangentSpace I x) : rescaledField X 1 = X := by
-  funext x
-  rw [rescaledField_apply, Pi.one_apply, Pi.one_def, mvfderiv_const]
-  simp
+  rw [Pi.one_def]
+  exact rescaledField_const X one_ne_zero
 
 /-- The factor `x ↦ h x / (h x + dh_x (X x))` of the rescaled field is smooth for smooth `X` and
 `h`, where `h + dh(X)` vanishes nowhere. -/

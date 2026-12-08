@@ -460,9 +460,7 @@ theorem exists_isSteinStructureOn_top_smul [T2Space M] (hW : IsWeinsteinStructur
   have hdh (x : M) : mvfderiv 𝓘(ℝ, E) h x = 0 := by rw [hh, mvfderiv_const]
   have hform : rescaledForm ω Y h = a • ω := by
     rw [rescaledForm_smul, rescaledForm_one hW.isSymplectic.isClosed hW.isLiouvilleVectorField]
-  have hfield : rescaledField Y h = Y := funext fun x ↦ by
-    rw [rescaledField_apply, hdh]
-    simp [hh, ha.ne']
+  have hfield : rescaledField Y h = Y := by rw [hh, rescaledField_const Y ha.ne']
   have hderiv (t : ℝ) : deriv (fun s ↦ a * s) t = a := by simp
   have hWa := (hgW.rescale (h := h) (fun x ↦ by simp [hh, ha]) fun x ↦ by simp [hdh])
     |>.comp_of_tendsto_atTop (h := fun s ↦ a * s) (contDiff_const.mul contDiff_id)
