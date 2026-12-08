@@ -68,8 +68,7 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_notMem`,
-  `IsGeneralizedMorse.comp`, `IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
-  special case `IsGeneralizedMorse.comp_diffeomorph`.
+  `IsGeneralizedMorse.comp` and `IsGeneralizedMorse.comp_isLocalDiffeomorph`.
 * `IsGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq`: a
   critical point of a function that agrees near it with a generalized Morse function is
   nondegenerate or a birth–death centre. `IsGeneralizedMorse.of_forall_exists_eventuallyEq`: a
@@ -936,13 +935,6 @@ theorem comp_isLocalDiffeomorph {E' : Type*} [NormedAddCommGroup E'] [NormedSpac
   rcases hf.2 (Φ y) hy with hnd | hbd
   · exact .inl (((hΦ y).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hnd)
   · exact .inr ⟨hbd.some.pullback (hΦ y) ((hΦ y).mfderivToContinuousLinearEquiv (by simp))⟩
-
-/-- Pulling a generalized Morse function back along a diffeomorphism `σ : M' ≃ M` gives a
-generalized Morse function. -/
-theorem comp_diffeomorph {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M']
-    [IsManifold 𝓘(ℝ, E) ∞ M'] (hf : IsGeneralizedMorse E f) (σ : M' ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M) :
-    IsGeneralizedMorse E (f ∘ σ) :=
-  hf.comp_isLocalDiffeomorph σ.isLocalDiffeomorph
 
 end IsGeneralizedMorse
 
