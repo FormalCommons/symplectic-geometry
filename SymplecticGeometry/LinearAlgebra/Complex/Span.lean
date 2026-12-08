@@ -23,6 +23,8 @@ complement of the complex span of `T`.
 
 * `Submodule.restrictScalars_span_complex`: `(span ℂ T).restrictScalars ℝ = T ⊔ i • T`, with
   `i • T` the image of `T` under multiplication by `Complex.I`.
+* `Submodule.span_I_smul_union_eq_map_sup_restrictScalars`: for a complex subspace `C`, the real
+  span of `i • T ∪ C` is `i • T ⊔ C`.
 * `Submodule.exists_isCompl_span_complex_of_isCompl`: the complex complement obtained through a
   real-linear automorphism `L` with `j ∘ L = L ∘ (i •)`.
 -/
@@ -44,6 +46,16 @@ theorem restrictScalars_span_complex {V : Type*} [AddCommGroup V] [Module ℂ V]
     Set.singleton_smul, Set.singleton_smul, one_smul, span_union, span_eq, ← span_eq (T.map _),
     map_coe, LinearMap.coe_restrictScalars, funext (LinearMap.lsmul_apply Complex.I),
     Set.image_smul]
+
+/-- For a real subspace `T` and a complex subspace `C` of a complex module, the real span of
+`i • T ∪ C` is the sum of the image of `T` under multiplication by `i` and of `C`, as a real
+subspace. -/
+theorem span_I_smul_union_eq_map_sup_restrictScalars {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [Module ℝ V] [IsScalarTower ℝ ℂ V] (T : Submodule ℝ V) (C : Submodule ℂ V) :
+    span ℝ (Complex.I • (T : Set V) ∪ (C : Set V)) =
+      T.map ((LinearMap.lsmul ℂ V Complex.I).restrictScalars ℝ) ⊔ C.restrictScalars ℝ := by
+  rw [span_union, ← coe_restrictScalars ℝ C, span_eq, ← span_eq (T.map _), map_coe,
+    LinearMap.coe_restrictScalars, funext (LinearMap.lsmul_apply Complex.I), Set.image_smul]
 
 /-- **A complex complement transported by a real-linear automorphism.** Let `L` be a real-linear
 automorphism of a complex module `E` with `j ∘ L = L ∘ (i •)` for a real-linear `j`, let `T` be

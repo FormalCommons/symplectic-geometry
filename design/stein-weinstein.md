@@ -14892,11 +14892,15 @@ row 19h6 extends in place. Hypotheses:
   equal to `ι 0` or in `{φ < 0}`;
 - along the disc, `∀ x ∈ ball 0 r, φ̂ (ι x) = φ̂ (ι 0) * (1 - ‖x‖ ^ 2)`
   with `0 < φ̂ (ι 0)` (the disc of row 19h2 for the level `0`);
-- `ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ̂`, and a complex `C` with
+- `ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ̂`, and, for `T` the range of
+  `mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0` and `H` Tau Ceti's
+  `criticalHessian 𝓘(ℝ, E) φ̂ (ι 0)`,
+  `H.toBilinForm.HasDefiniteSplit T ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)`;
+  by `LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff` this gives a
+  complex `C` with
   `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0))) C`
-  such that, for `T` that range and `N` the real span of `Complex.I • T`
-  and `C`, Tau Ceti's `criticalHessian 𝓘(ℝ, E) φ̂ (ι 0)` is negative on
-  `T \ {0}`, positive on `N \ {0}`, and zero on `T × N`;
+  such that, for `N` the real span of `Complex.I • T` and `C`, `H` is
+  negative on `T \ {0}`, positive on `N \ {0}`, and zero on `T × N`;
 - `a₀ < 0` and an open `U₀ ⊇ ι '' closedBall 0 1`.
 
 Conclusion: there are an open `U` with
