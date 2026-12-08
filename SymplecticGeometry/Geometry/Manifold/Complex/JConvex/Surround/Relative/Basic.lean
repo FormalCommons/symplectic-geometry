@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NearDisc
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Convex.Jensen
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Convex
@@ -173,12 +174,14 @@ strengthen the hypotheses of `SymplecticGeometry.IsJOrthogonallyAttached.exists_
 `φ'` be smooth and strictly plurisubharmonic on an open set `D` containing `{φ ≤ 0}` and
 `ι '' ball 0 r`, `1 < r`, equal to `φ` on `{φ ≤ 0}`, with every critical point in `D` equal to
 `ι 0` or in `{φ < 0}`, and with `φ' (ι x) = φ' (ι 0) * (1 - ‖x‖ ^ 2)` on `ball 0 r`, where
-`0 < φ' (ι 0)`. Let `ι 0` be a critical point of `φ'`, and `C` a complex complement of the
-complex span of the tangent image `T` of `ι` at `0` such that the critical Hessian of `φ'` at
-`ι 0` is negative definite on `T`, positive definite on the real span `N` of `i • T` and `C`,
-and zero on `T × N`. Let `a₀ < a₂ < 0`, let `K ⊆ {a₀ ≤ φ ≤ 0}` be compact with every point `y`
-of `K` where `φ' (ι 0) * (1 - r ^ 2) < φ y` in `ι '' ball 0 r`, and let `U₀` be an open set
-containing `ι '' closedBall 0 1`.
+`0 < φ' (ι 0)`. Let `ι 0` be a critical point of `φ'` whose critical Hessian splits definitely
+along the tangent image `T` of `ι` at `0` and multiplication by `i`
+(`LinearMap.BilinForm.HasDefiniteSplit`); by
+`LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff`, for some complex complement `C` of the
+complex span of `T`, it is negative definite on `T`, positive definite on the real span `N` of
+`i • T` and `C`, and zero on `T × N`. Let `a₀ < a₂ < 0`, let `K ⊆ {a₀ ≤ φ ≤ 0}` be compact
+with every point `y` of `K` where `φ' (ι 0) * (1 - r ^ 2) < φ y` in `ι '' ball 0 r`, and let `U₀`
+be an open set containing `ι '' closedBall 0 1`.
 
 Then there are an open `U` with compact closure, `ι '' closedBall 0 1 ⊆ U ⊆ U₀ ∩ D`, a smooth
 `κ : ℝ → ℝ` with `κ' > 0`, `κ'' ≥ 0`, `κ = id` on `[a₀, 0]` and so `κ 0 = 0`, a smooth
@@ -207,17 +210,10 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     (hφ'φ : EqOn φ' φ (φ ⁻¹' Iic 0))
     (hφ'c : ∀ x ∈ D, x ∈ criticalPoints 𝓘(ℝ, E) φ' → x = ι 0 ∨ φ x < 0)
     (hφ'ι : ∀ x ∈ ball (0 : F) r, φ' (ι x) = φ' (ι 0) * (1 - ‖x‖ ^ 2)) (hφ'0 : 0 < φ' (ι 0))
-    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ') {C : Submodule ℂ E}
-    (hC : IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E)) C)
-    (hT : ((-(criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)).PosDef)
-    (hNpos : ((criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.toQuadraticMap.restrict
-      (Submodule.span ℝ
-        (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E) ∪ (C : Set E)))).PosDef)
-    (hTN : ∀ v ∈ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0),
-      ∀ w ∈ Submodule.span ℝ
-        (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E) ∪ (C : Set E)),
-        criticalHessian 𝓘(ℝ, E) φ' (ι 0) v w = 0)
+    (hcrit : ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ')
+    (hsplit : (criticalHessian 𝓘(ℝ, E) φ' (ι 0)).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap)
+      ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ))
     {a₀ a₂ : ℝ} (ha₂ : a₂ ∈ Ioo a₀ 0) {K : Set M} (hKc : IsCompact K) (hKφ : K ⊆ φ ⁻¹' Icc a₀ 0)
     (hKι : ∀ y ∈ K, φ' (ι 0) * (1 - r ^ 2) < φ y → y ∈ ι '' ball 0 r)
     {U₀ : Set M} (hU₀ : IsOpen U₀) (hιU₀ : ι '' closedBall 0 1 ⊆ U₀) :
@@ -251,6 +247,9 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     rcases (mem_closedBall_zero_iff.1 hy).lt_or_eq with hy | hy
     · exact (h.pos y hy).le
     · exact (h.eq_zero y hy).ge
+  -- The complex complement `C` of the complex span of the tangent image of `ι` at `0`.
+  obtain ⟨C, hC, hT, hNpos, hTN⟩ :=
+    (LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff (V := E)).1 hsplit
   -- Step 2: the chart along the disc.
   obtain ⟨m, ⟨_, L, R⟩, hU'⟩ :=
     h.exists_surround_comp_modelChart_symm hφ (fun x hx ↦ hφs x (hx.trans hδ₀.le)) hφ0 hι hιR
