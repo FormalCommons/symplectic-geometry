@@ -18,8 +18,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Flow
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
-import TauCeti.Geometry.Manifold.TubularNeighborhood.RelativePoincare
+import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 
 /-!
@@ -72,8 +71,8 @@ With `Ψ` as above and `e' = e ∘ Ψ`:
    (`TauCeti.SmoothIsotopy.IsSymplectic.mextDeriv_mpullback_prodMk_velocityForm`), and by the
    chain rule (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_of_forall_apply_eq`) their
    pullbacks along `i` are the slices of the velocity form of `e'`, which vanish.
-3. The relative Poincaré lemma near `i(Q)`
-   (`TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive`) gives one open `V` with
+3. The relative Poincaré lemma near `i(Q)`, in the form
+   `TauCeti.SmoothEmbedding.exists_forall_mem_exactForms`, gives one open `V` with
    `i(Q) ⊆ V ⊆ U` on which every `α_t` is exact, and the primitives can be chosen jointly smooth
    in `t` (`SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms`).
 4. The restriction of `F` to `V` has exact velocity forms, so on the compact set `i(Q)` it is
@@ -239,26 +238,9 @@ theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
     exact h.symm
   -- Step 3: on a neighbourhood `V ⊆ U` of `i(Q)`, every `α_t` is exact, with a jointly smooth
   -- primitive `h`.
-  obtain ⟨W, -, hjW, hW⟩ := j.exists_isSmoothForm_relative_primitive (F := ℝ) isOpen_univ
-    (subset_univ _)
-  set V : Opens M := Opens.imageVal W
-  have hVU : V ≤ U := Opens.imageVal_le W
-  have hiV (q : Q) : i q ∈ V :=
-    Opens.mem_imageVal.2 ⟨hU ⟨q, rfl⟩, by rw [← hj]; exact hjW ⟨q, rfl⟩⟩
-  have hex (t : unitInterval) : SmoothForm.mpullback (Opens.inclusion hVU)
-      (contMDiff_inclusion hVU) (α t) ∈ exactForms I V 1 := by
-    obtain ⟨β, hβ, hdβ, -⟩ := hW (k := 0) (r := ⊤) le_top (α t).isSmoothForm (hαcl t)
-      (by rw [← SmoothForm.coe_mpullback _ j.contMDiff, hαj t, ZeroMemClass.coe_zero])
-    set D := Opens.diffeomorphImageVal (I := I) (n := ∞) W
-    refine (exactForms_succ (I := I) (M := V) 0).symm ▸
-      ⟨SmoothForm.mpullback D.symm D.symm.contMDiff ⟨β, hβ.mem_smoothBundleForms⟩, ?_⟩
-    rw [SmoothForm.mextDerivₗ_mpullback]
-    have hβ' : mextDerivₗ I 0 ⟨β, hβ.mem_smoothBundleForms⟩ =
-        SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (α t) :=
-      Subtype.ext (by rw [mextDerivₗ_apply, SmoothForm.coe_mpullback]; exact hdβ)
-    have hD : Subtype.val ∘ ⇑D.symm = Opens.inclusion hVU :=
-      Opens.subtypeVal_comp_diffeomorphImageVal_symm W
-    rw [hβ', SmoothForm.mpullback_mpullback, SmoothForm.mpullback_eq_mpullback_iff, hD]
+  obtain ⟨V, hVU, hjV, hV⟩ := j.exists_forall_mem_exactForms
+  have hiV (q : Q) : i q ∈ V := by simpa [hj] using hjV q
+  have hex (t : unitInterval) := hV (α t) (hαcl t) (hαj t)
   obtain ⟨h, hh, hdh⟩ := SymplecticGeometry.exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms
     ((SymplecticGeometry.isSmoothFamily_mpullback_prodMk (F.velocityForm σ)).mpullback _
       (contMDiff_inclusion hVU)) hex
