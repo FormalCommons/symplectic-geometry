@@ -19070,7 +19070,7 @@ theorem exists_isStrongFilling_compl_zeroSet … :
 
 `HasCollapsingFilling n σ O η IS g` says: there are
 `W : Type u` with `TopologicalSpace`, `ChartedSpace (EuclideanHalfSpace (n + 1))`,
-`IsManifold (𝓡∂ (n + 1)) ∞` and `CompactSpace` instances, `σW`, `Y`, `q : C(W, M)`,
+`IsManifold (𝓡∂ (n + 1)) ∞`, `T2Space` and `CompactSpace` instances, `σW`, `Y`, `q : C(W, M)`,
 `e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S` and
 `Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O`, `T : ℝ` and `H : W → ℝ` with
 `IsStrongFilling σW univ Y`, `q x = Ψ x` on the charted interior, `Ψ`
@@ -20251,7 +20251,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
     -- `ι` as in `exists_isStrongFilling_compl_zeroSet`
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
       (f : W → ℝ) (c : ℝ) (q : C(W, M)) (e : …) (Ψ : …),
       IsWeinsteinDomain σW Y f c ∧
