@@ -163,13 +163,16 @@ derivatives, their Liouville fields and `f` form a Weinstein homotopy.
   `SymplecticGeometry.collarFunction_eventuallyEq_of_lt`,
   `SymplecticGeometry.collarFunction_eventuallyEq_of_gt`, `SymplecticGeometry.collarFunction_le`,
   `SymplecticGeometry.mvfderiv_collarFunction` and
-  `SymplecticGeometry.criticalPoints_collarFunction_subset`: those functions are `f + e t * χ ∘ f`
-  on `V` and above `c'`, `Ft t` near `{f < c'}` and `f` near `{f > c''}`, at most `c''` on
-  `{f ≤ c''}`, have derivative `(1 + e t χ' (f x)) • df` on `V` and above `c'`, and have no
-  critical point on the collar. `SymplecticGeometry.IsWeinsteinHomotopy.moserField_neg_eq` and
-  `SymplecticGeometry.IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback`: for such a
-  homotopy and `Λ`, the Moser fields `Y s` are the fields `Xt s`, and the exterior derivatives
-  of the slices of `Λ` are nondegenerate.
+  `SymplecticGeometry.criticalPoints_collarFunction_subset`: for any `F` and `a` with `F = f + a`
+  on `V`, `SymplecticGeometry.collarFunction f χ c' F a` is `f + a * χ ∘ f` on `V` and above
+  `c'`, `F` near `{f < c'}` and `f` near `{f > c''}`, at most `c''` on `{f ≤ c''}` when `a ≤ 0`
+  and `F ≤ c'` on `{f ≤ c'}`, has derivative `(1 + a χ' (f x)) • df` on `V` and above `c'`,
+  and, for `a ≤ 0`, has no critical point on a collar where `f` has none. These hold on any
+  manifold, and apply with `F = Ft t` and `a = e t`.
+  `SymplecticGeometry.IsWeinsteinHomotopy.moserField_neg_eq` and
+  `SymplecticGeometry.IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback`: for a
+  homotopy as above and `Λ`, the Moser fields `Y s` are the fields `Xt s`, and the exterior
+  derivatives of the slices of `Λ` are nondegenerate.
 
 ## Implementation notes
 
@@ -740,6 +743,98 @@ theorem collarFunction_apply_of_lt {c' : ℝ} {F : M → ℝ} {a : ℝ} {x : M} 
     collarFunction f χ c' F a x = f x + a * χ (f x) := by
   simp only [collarFunction_def, not_le.2 hx, ↓reduceIte]
 
+section CollarFunction
+
+open Filter Set
+open scoped Topology
+
+variable {f χ} {c' c'' : ℝ} {F : M → ℝ} {a : ℝ} {V : Set M}
+
+omit [IsManifold I ∞ M] in
+/-- Let `χ = 1` on `(-∞, c']` and `F = f + a` on `V`. Then at the points of `V` and of
+`{f > c'}`, `SymplecticGeometry.collarFunction f χ c' F a` is `f + a * χ ∘ f`. -/
+theorem collarFunction_eq_add_mul_of_mem (hχ₁ : ∀ r ≤ c', χ r = 1)
+    (hFV : ∀ x ∈ V, F x = f x + a) {x : M} (hx : x ∈ V ∪ {y | c' < f y}) :
+    collarFunction f χ c' F a x = f x + a * χ (f x) := by
+  rcases le_or_gt (f x) c' with h | h
+  · rcases hx with hx | hx
+    · rw [collarFunction_apply_of_le h, hFV x hx, hχ₁ _ h, mul_one]
+    · exact absurd hx h.not_gt
+  · exact collarFunction_apply_of_lt h
+
+omit [IsManifold I ∞ M] in
+/-- Near a point where `f < c'`, `SymplecticGeometry.collarFunction f χ c' F a` is `F`. -/
+theorem collarFunction_eventuallyEq_of_lt {x : M} (hx : f x < c') :
+    collarFunction f χ c' F a =ᶠ[𝓝 x] F := by
+  filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
+    using collarFunction_apply_of_le (show f y < c' from hy).le
+
+omit [IsManifold I ∞ M] in
+/-- Let `c' ≤ c''` and let `χ` be `0` on `[c'', ∞)`. Near a point where `f > c''`,
+`SymplecticGeometry.collarFunction f χ c' F a` is `f`. -/
+theorem collarFunction_eventuallyEq_of_gt (hc : c' ≤ c'')
+    (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) {x : M} (hx : c'' < f x) :
+    collarFunction f χ c' F a =ᶠ[𝓝 x] f := by
+  filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx] with y hy
+  have hy : c'' < f y := hy
+  rw [collarFunction_apply_of_lt (hc.trans_lt hy), hχ₀ _ hy.le, mul_zero, add_zero]
+
+omit [IsManifold I ∞ M] in
+/-- Let `c' ≤ c''`, let `χ` be antitone and `0` on `[c'', ∞)`, let `a ≤ 0`, and let `F ≤ c'` on
+`{f ≤ c'}`. Then on `{f ≤ c''}`, `SymplecticGeometry.collarFunction f χ c' F a` is at most
+`c''`. -/
+theorem collarFunction_le (hχ : Antitone χ) (hc : c' ≤ c'')
+    (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) (ha : a ≤ 0)
+    (hF : ∀ x, f x ≤ c' → F x ≤ c') {x : M} (hx : f x ≤ c'') :
+    collarFunction f χ c' F a x ≤ c'' := by
+  rcases le_or_gt (f x) c' with h | h
+  · rw [collarFunction_apply_of_le h]
+    exact (hF x h).trans hc
+  · rw [collarFunction_apply_of_lt h]
+    have : 0 ≤ χ (f x) := hχ₀ c'' le_rfl ▸ hχ hx
+    nlinarith
+
+omit [IsManifold I ∞ M] in
+/-- Let `χ = 1` on `(-∞, c']` and `F = f + a` on an open `V`. At the points of `V` and of
+`{f > c'}`, the derivative of `SymplecticGeometry.collarFunction f χ c' F a` is
+`(1 + a χ' (f x)) • df`. -/
+theorem mvfderiv_collarFunction (hχ₁ : ∀ r ≤ c', χ r = 1) (hV : IsOpen V)
+    (hFV : ∀ x ∈ V, F x = f x + a) {x : M} (hx : x ∈ V ∪ {y | c' < f y}) :
+    mvfderiv I (collarFunction f χ c' F a) x = (1 + a * deriv χ (f x)) • mvfderiv I f x := by
+  have hGx : collarFunction f χ c' F a =ᶠ[𝓝 x] (fun r ↦ r + a * χ r) ∘ f := by
+    filter_upwards [(hV.union (isOpen_lt continuous_const f.contMDiff.continuous)).mem_nhds
+      hx] with y hy using collarFunction_eq_add_mul_of_mem hχ₁ hFV hy
+  have hh : HasDerivAt (fun r ↦ r + a * χ r) (1 + a * deriv χ (f x)) (f x) :=
+    (hasDerivAt_id' _).add
+      (((contMDiff_iff_contDiff.1 χ.contMDiff).differentiable (by simp) _).hasDerivAt.const_mul a)
+  rw [hGx.mvfderiv_eq, mvfderiv_scalar_comp (f.contMDiff.mdifferentiableAt (by simp))
+    hh.differentiableAt, hh.deriv]
+
+omit [IsManifold I ∞ M] in
+/-- Let `χ` be antitone, `1` on `(-∞, c']` and `0` on `[c'', ∞)`, let `a ≤ 0`, and let
+`F = f + a` on an open `V ⊇ {c' ≤ f ≤ c''}`, a collar that holds no critical point of `f`.
+Then every critical point of `SymplecticGeometry.collarFunction f χ c' F a` is a critical point
+of `F` in `{f < c'}` or a critical point of `f` in `{f > c''}`. -/
+theorem criticalPoints_collarFunction_subset
+    (hcrit : criticalPoints I f ∩ f ⁻¹' Icc c' c'' = ∅)
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (ha : a ≤ 0) (hV : IsOpen V) (hfV : f ⁻¹' Icc c' c'' ⊆ V)
+    (hFV : ∀ x ∈ V, F x = f x + a) :
+    criticalPoints I (collarFunction f χ c' F a) ⊆
+      criticalPoints I F ∩ f ⁻¹' Iio c' ∪ criticalPoints I f ∩ f ⁻¹' Ioi c'' := by
+  intro x hx
+  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  rcases lt_or_ge (f x) c' with h | h
+  · exact Or.inl ⟨(collarFunction_eventuallyEq_of_lt h).mem_criticalPoints_iff.1 hx, h⟩
+  rcases lt_or_ge c'' (f x) with h' | h'
+  · exact Or.inr ⟨(collarFunction_eventuallyEq_of_gt hc hχ₀ h').mem_criticalPoints_iff.1 hx, h'⟩
+  rw [mem_criticalPoints, mvfderiv_collarFunction hχ₁ hV hFV (Or.inl (hfV ⟨h, h'⟩))] at hx
+  have : 0 ≤ a * deriv χ (f x) := mul_nonneg_of_nonpos_of_nonpos ha hχ.deriv_nonpos
+  exact (eq_empty_iff_forall_notMem.1 hcrit x ⟨mem_criticalPoints.2
+    ((smul_eq_zero.1 hx).resolve_left (by linarith)), h, h'⟩).elim
+
+end CollarFunction
+
 section Bound
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -1118,55 +1213,6 @@ private theorem IsWeinsteinHomotopy.isNondegenerate_mextDeriv_collarForm
   (hF₀ ▸ hH.isWeinsteinStructure 0).isNondegenerate_mextDeriv_collarForm Λ (hΛ 0)
     (fun _ hs x _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x) hC hχ hχ₁ hχ₀ t
 
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-/-- Let `χ = 1` on `(-∞, c']` and `Ft t = f + e t` on `V`. Then at the points of `V` and of
-`{f > c'}`, the function equal to `Ft t` on `{f ≤ c'}` and to `f + e t * χ ∘ f` elsewhere is
-`f + e t * χ ∘ f`. -/
-theorem collarFunction_eq_add_mul_of_mem (hχ₁ : ∀ r ≤ c', χ r = 1)
-    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) {x : M}
-    (hx : x ∈ V ∪ {y | c' < f y}) :
-    collarFunction f χ c' (Ft t) (e t) x = f x + e t * χ (f x) := by
-  rcases le_or_gt (f x) c' with h | h
-  · rcases hx with hx | hx
-    · rw [collarFunction_apply_of_le h, hFV t x hx, hχ₁ _ h, mul_one]
-    · exact absurd hx h.not_gt
-  · exact collarFunction_apply_of_lt h
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-open scoped Topology in
-/-- Near a point where `f < c'`, the function equal to `Ft t` on `{f ≤ c'}` and to
-`f + e t * χ ∘ f` elsewhere is `Ft t`. -/
-theorem collarFunction_eventuallyEq_of_lt (t : unitInterval) {x : M} (hx : f x < c') :
-    collarFunction f χ c' (Ft t) (e t) =ᶠ[𝓝 x] Ft t := by
-  filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
-    using collarFunction_apply_of_le (show f y < c' from hy).le
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-open scoped Topology in
-/-- Let `c' ≤ c''` and let `χ` be `0` on `[c'', ∞)`. Near a point where `f > c''`, the function
-equal to `Ft t` on `{f ≤ c'}` and to `f + e t * χ ∘ f` elsewhere is `f`. -/
-theorem collarFunction_eventuallyEq_of_gt (hc : c' ≤ c'')
-    (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) (t : unitInterval) {x : M} (hx : c'' < f x) :
-    collarFunction f χ c' (Ft t) (e t) =ᶠ[𝓝 x] f := by
-  filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx] with y hy
-  have hy : c'' < f y := hy
-  rw [collarFunction_apply_of_lt (hc.trans_lt hy), hχ₀ _ hy.le, mul_zero, add_zero]
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-/-- Let `c' ≤ c''`, let `χ` be antitone and `0` on `[c'', ∞)`, let `e t ≤ 0`, and let
-`Ft t ≤ c'` on `{f ≤ c'}`. Then on `{f ≤ c''}`, the function equal to `Ft t` on `{f ≤ c'}` and to
-`f + e t * χ ∘ f` elsewhere is at most `c''`. -/
-theorem collarFunction_le (hχ : Antitone χ) (hc : c' ≤ c'')
-    (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) (he₀ : ∀ t, e t ≤ 0)
-    (hFc' : ∀ t x, f x ≤ c' → Ft t x ≤ c') (t : unitInterval) {x : M} (hx : f x ≤ c'') :
-    collarFunction f χ c' (Ft t) (e t) x ≤ c'' := by
-  rcases le_or_gt (f x) c' with h | h
-  · rw [collarFunction_apply_of_le h]
-    exact (hFc' t x h).trans hc
-  · rw [collarFunction_apply_of_lt h]
-    have : 0 ≤ χ (f x) := hχ₀ c'' le_rfl ▸ hχ hx
-    nlinarith [he₀ t]
-
 /-- The functions `G t` are jointly smooth in `(t, x)`: they are `Ft t` on the open set
 `{f < c'}`, and `f + e t * χ ∘ f` on the open set `V ∪ {f > c'}`. -/
 private theorem IsWeinsteinHomotopy.contMDiff_collarFunction (hH : IsWeinsteinHomotopy ωt Xt Ft)
@@ -1190,52 +1236,7 @@ private theorem IsWeinsteinHomotopy.contMDiff_collarFunction (hH : IsWeinsteinHo
       ((he.comp contMDiff_fst).mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))) p) ?_
     filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds
       ((hV.union (isOpen_lt continuous_const f.contMDiff.continuous)).mem_nhds hpW)]
-      with q hq using collarFunction_eq_add_mul_of_mem hχ₁ hFV q.1 hq
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-open scoped Topology in
-/-- Let `χ = 1` on `(-∞, c']` and `Ft t = f + e t` on an open `V`. At the points of `V` and of
-`{f > c'}`, the derivative of the function equal to `Ft t` on `{f ≤ c'}` and to
-`f + e t * χ ∘ f` elsewhere is `(1 + e t χ' (f x)) • df`. -/
-theorem mvfderiv_collarFunction (hχ₁ : ∀ r ≤ c', χ r = 1) (hV : IsOpen V)
-    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) {x : M}
-    (hx : x ∈ V ∪ {y | c' < f y}) :
-    mvfderiv 𝓘(ℝ, E) (collarFunction f χ c' (Ft t) (e t)) x =
-      (1 + e t * deriv χ (f x)) • mvfderiv 𝓘(ℝ, E) f x := by
-  have hGx : collarFunction f χ c' (Ft t) (e t) =ᶠ[𝓝 x]
-      (fun r ↦ r + e t * χ r) ∘ f := by
-    filter_upwards [(hV.union (isOpen_lt continuous_const f.contMDiff.continuous)).mem_nhds
-      hx] with y hy using collarFunction_eq_add_mul_of_mem hχ₁ hFV t hy
-  have hh : HasDerivAt (fun r ↦ r + e t * χ r) (1 + e t * deriv χ (f x)) (f x) :=
-    (hasDerivAt_id' _).add
-      (((contMDiff_iff_contDiff.1 χ.contMDiff).differentiable (by simp) _).hasDerivAt.const_mul
-        (e t))
-  rw [hGx.mvfderiv_eq, mvfderiv_scalar_comp (f.contMDiff.mdifferentiableAt (by simp))
-    hh.differentiableAt, hh.deriv]
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-/-- Let `χ` be antitone, `1` on `(-∞, c']` and `0` on `[c'', ∞)`, let `e t ≤ 0`, and let
-`Ft t = f + e t` on an open `V ⊇ {c' ≤ f ≤ c''}`, a collar that holds no critical point of `f`.
-Then every critical point of the function equal to `Ft t` on `{f ≤ c'}` and to
-`f + e t * χ ∘ f` elsewhere is a critical point of `Ft t` in `{f < c'}` or a critical point of
-`f` in `{f > c''}`. -/
-theorem criticalPoints_collarFunction_subset
-    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
-    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
-    (he₀ : ∀ t, e t ≤ 0) (hV : IsOpen V) (hfV : f ⁻¹' Icc c' c'' ⊆ V)
-    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) :
-    criticalPoints 𝓘(ℝ, E) (collarFunction f χ c' (Ft t) (e t)) ⊆
-      criticalPoints 𝓘(ℝ, E) (Ft t) ∩ f ⁻¹' Iio c' ∪ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioi c'' := by
-  intro x hx
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
-  rcases lt_or_ge (f x) c' with h | h
-  · exact Or.inl ⟨(collarFunction_eventuallyEq_of_lt t h).mem_criticalPoints_iff.1 hx, h⟩
-  rcases lt_or_ge c'' (f x) with h' | h'
-  · exact Or.inr ⟨(collarFunction_eventuallyEq_of_gt hc hχ₀ t h').mem_criticalPoints_iff.1 hx, h'⟩
-  rw [mem_criticalPoints, mvfderiv_collarFunction hχ₁ hV hFV t (Or.inl (hfV ⟨h, h'⟩))] at hx
-  have : 0 ≤ e t * deriv χ (f x) := mul_nonneg_of_nonpos_of_nonpos (he₀ t) hχ.deriv_nonpos
-  exact (eq_empty_iff_forall_notMem.1 hcrit x ⟨mem_criticalPoints.2
-    ((smul_eq_zero.1 hx).resolve_left (by linarith)), h, h'⟩).elim
+      with q hq using collarFunction_eq_add_mul_of_mem hχ₁ (hFV q.1) hq
 
 open scoped Topology in
 /-- On the collar, `d (G t)` is `(1 + e t χ' (f x)) • df`, with a factor at least `1`, and `df`
@@ -1264,7 +1265,7 @@ private theorem IsWeinsteinHomotopy.mvfderiv_collarFunction_collarField_pos
       fun h ↦ eq_empty_iff_forall_notMem.1 hcrit x ⟨?_, hx⟩
     rw [mem_criticalPoints, ← hdF]
     exact mem_criticalPoints.1 h
-  rw [mvfderiv_collarFunction hχ₁ hV hFV t (Or.inl hxV), smul_apply, smul_eq_mul]
+  rw [mvfderiv_collarFunction hχ₁ hV (hFV t) (Or.inl hxV), smul_apply, smul_eq_mul]
   have : 0 ≤ e t * deriv χ (f x) := mul_nonneg_of_nonpos_of_nonpos (he₀ t) hχ.deriv_nonpos
   refine mul_pos (by linarith) (mvfderiv_collarField_pos_of_antitone Λ hC hχ hχ₁ hχ₀ t
     (hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hρ x) ?_)
@@ -1293,7 +1294,7 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Xt t`, gradient-like for `Ft t`.
     refine (((hH.isWeinsteinStructure t).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
-      (collarFunction_eventuallyEq_of_lt t hx)).congr_field ?_
+      (collarFunction_eventuallyEq_of_lt hx)).congr_field ?_
     filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
     exact ((hW.collarForm_zero_and_off_collar Λ (hΛ 0)
       (fun _ hs y _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs y) hχ₁ hχ₀).2.2.1 t y
@@ -1308,7 +1309,7 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
         ⟨hx, hx'⟩)
   · -- Above `c''`, the field is `Xt 0` and the function `f`.
     refine ((hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
-      (collarFunction_eventuallyEq_of_gt hc hχ₀ t hx')).congr_field ?_
+      (collarFunction_eventuallyEq_of_gt hc hχ₀ hx')).congr_field ?_
     filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx'] with y hy
       using hW.collarField_apply_of_le Λ (hΛ 0) hχ₁ hχ₀ t (show c'' < f y from hy).le
 
@@ -1338,20 +1339,20 @@ private theorem IsWeinsteinHomotopy.isWeinsteinStructure_collarFunction [T2Space
   have hmorse : IsGeneralizedMorse E G := by
     refine .of_forall_exists_eventuallyEq hGt fun x hx ↦ ?_
     -- Near a critical point, `G t` is `Ft t` or `f`: the collar holds none.
-    rcases criticalPoints_collarFunction_subset hcrit hχ hχ₁ hχ₀ he₀ hV hfV hFV t hx with
+    rcases criticalPoints_collarFunction_subset hcrit hχ hχ₁ hχ₀ (he₀ t) hV hfV (hFV t) hx with
       ⟨-, h₁⟩ | ⟨-, h₂⟩
     · exact ⟨_, (hH.isWeinsteinStructure t).isGeneralizedMorse,
-        collarFunction_eventuallyEq_of_lt t h₁⟩
-    · exact ⟨_, hW.isGeneralizedMorse, collarFunction_eventuallyEq_of_gt hc hχ₀ t h₂⟩
+        collarFunction_eventuallyEq_of_lt h₁⟩
+    · exact ⟨_, hW.isGeneralizedMorse, collarFunction_eventuallyEq_of_gt hc hχ₀ h₂⟩
   refine ⟨⟨SmoothForm.isClosed_mextDerivₗ _, hn⟩, contMDiff_collarField Λ f χ C t hn,
     isLiouvilleVectorField_collarField Λ f χ C t hn,
     hW.isCompleteVectorField_collarField Λ (hΛ 0) hχ₁ hχ₀ t hn,
     hW.isProperMap.congr_cocompact hGt.continuous (mem_cocompact.2 ⟨_, hK, fun y hy ↦
-      (collarFunction_eventuallyEq_of_gt hc hχ₀ t (not_le.1 hy)).eq_of_nhds⟩), ?_, hmorse,
+      (collarFunction_eventuallyEq_of_gt hc hχ₀ (not_le.1 hy)).eq_of_nhds⟩), ?_, hmorse,
     hH.isGradientLike_collarFunction Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV t⟩
   -- `G t` is continuous on the compact `{f ≤ c''}`, and is `f` off it.
   exact hW.bddBelow.range_of_eqOn_compl hK hGt.continuous.continuousOn fun y hy ↦
-    (collarFunction_eventuallyEq_of_gt hc hχ₀ t (not_le.1 hy)).eq_of_nhds
+    (collarFunction_eventuallyEq_of_gt hc hχ₀ (not_le.1 hy)).eq_of_nhds
 
 /-- **Interpolating on a regular collar above a Weinstein homotopy.** Let
 `(ωt t, Xt t, Ft t)` be a Weinstein homotopy on a Hausdorff manifold `M` with `Ft 0 = f`, and `Λ`
@@ -1405,8 +1406,8 @@ theorem IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm [T2Space M]
       hH.contMDiff_collarFunction hχ₁ hχ₀ he hV hfV hFV,
       hH.isWeinsteinStructure_collarFunction Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV,
       ⟨_, isRegularBarrier_const hb hb' fun k t ↦ (hreg k).of_eqOn_of_le (hbc k)
-        (fun y hy ↦ (collarFunction_eventuallyEq_of_gt hc hχ₀ t hy).eq_of_nhds) fun _ ↦
-          collarFunction_le hχ hc hχ₀ he₀ hFc' t⟩⟩,
+        (fun y hy ↦ (collarFunction_eventuallyEq_of_gt hc hχ₀ hy).eq_of_nhds) fun _ ↦
+          collarFunction_le hχ hc hχ₀ (he₀ t) (hFc' t)⟩⟩,
     h₀, h₀', fun t x hx ↦ ?_, hhigh⟩
   obtain ⟨h₁, h₂, h₃⟩ := hlow t x hx
   exact ⟨h₁.trans (hΛ t x), h₂.trans (by rw [hH.mextDerivₗ_mpullback_eq Λ hΛ t.property]),
