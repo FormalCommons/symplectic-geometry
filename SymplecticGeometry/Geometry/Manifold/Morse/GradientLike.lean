@@ -335,12 +335,9 @@ theorem strictMono_comp (hX : IsGradientLike f X) {γ : ℝ → M} (hγ : IsMInt
 /-- Along an integral curve of a gradient-like field, if `f` is differentiable at each point of
 the curve, then `f` is monotone along it. -/
 theorem monotone_comp (hX : IsGradientLike f X) {γ : ℝ → M} (hγ : IsMIntegralCurve γ X)
-    (hf : ∀ t, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t)) : Monotone (f ∘ γ) := by
-  -- Tau Ceti states the decreasing case; apply it to `-f`.
-  have hneg := hγ.antitone_comp (f := -f) (fun t ↦ (hf t).neg) fun t ↦ by
-    rw [mvfderiv_neg, neg_apply, neg_nonpos]
-    exact hX.mvfderiv_apply_nonneg (γ t)
-  exact fun a b hab ↦ neg_le_neg_iff.1 (hneg hab)
+    (hf : ∀ t, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t)) : Monotone (f ∘ γ) :=
+  monotoneOn_univ.1 <| (hγ.isMIntegralCurveOn univ).monotoneOn_comp convex_univ
+    (fun t _ ↦ hf t) fun t _ ↦ hX.mvfderiv_apply_nonneg (γ t)
 
 /-- Multiplying a gradient-like field by a continuous positive function gives a gradient-like
 field. -/

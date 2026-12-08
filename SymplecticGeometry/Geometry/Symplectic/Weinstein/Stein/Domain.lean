@@ -121,8 +121,7 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
   obtain ⟨ε, hε, δ, hδ0, hδ, F, hF, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
   have hFs := hF.isGeneralizedMorse.contMDiff
   -- `F` is `c` on the boundary of `W`.
-  have hFc (x : (𝓡∂ (n + 1)).boundary W) : F (h.completionEnd (0, x)) = c := by
-    rw [hFend 0 le_rfl x, Real.exp_zero, sub_self, mul_zero, add_zero]
+  have hFc := hW.apply_completionEnd_zero_of_eq hFend
   have hFb (x : (𝓡∂ (n + 1)).boundary W) : F (h.toCompletion x) = c := by
     rw [← h.completionEnd_zero, hFc]
   have hle (z : h.Completion) : F z ≤ c ↔ z ∈ range h.toCompletion := by
