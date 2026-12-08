@@ -35,10 +35,9 @@ conclusion is the hypothesis of
    family `ψ_t` of diffeomorphisms of `M` over all real times with `ψ_t ∘ i = e_t` for
    `t ∈ [0, 1]`. Let `τ` be the pullback of `σ` to `ℝ × Q` by `(t, q) ↦ ψ_t (i q)` and
    `γ = ι_{∂_t} τ`. As `τ` is closed, Cartan's formula gives `∂_t τ_t = dγ_t`
-   (`TauCeti.SmoothForm.mextDerivₗ_timeInterior`), as in the proof of
-   `TauCeti.SmoothIsotopy.exists_isSymplectic_extension_of_mpullback_eq`. For `t ∈ [0, 1]` the
-   slice `τ_t` is `e_t^* σ`, and `γ_t` is the slice of the velocity form of `e`
-   (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`).
+   (`TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior`).
+   For `t ∈ [0, 1]` the slice `τ_t` is `e_t^* σ`, and `γ_t` is the slice of the velocity form
+   of `e` (`TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`).
 2. Moser's argument along a family
    (`TauCeti.SmoothForm.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv`), with the compact set
    all of `Q`, gives a diffeotopy `Ψ` of `Q` with `Ψ_t^* τ_t = τ_0 = i^* σ` and whose velocity
@@ -62,7 +61,7 @@ once the scope `ContDiff` is open.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.2
   (Moser's argument), §3.3 (velocity forms, Theorem 3.3.2) and Exercise 3.4.20.
-* [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001], §6.2.
+* [A. Cannas da Silva, *Lectures on Symplectic Geometry*][CannasdaSilva2001Lectures], §6.2.
 -/
 
 public section
@@ -117,15 +116,11 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
     congr 1
     funext q
     simp [A, hAe, SmoothIsotopy.timeSlice_apply]
-  have hγ (p : ℝ × Q) :
-      (SmoothForm.mpullback (Prod.mk p.1) (contMDiff_const.prodMk contMDiff_id)
-          τ.timeDeriv).val p.2 =
-        mextDeriv (SmoothForm.mpullback (Prod.mk p.1) (contMDiff_const.prodMk contMDiff_id)
-          τ.timeInterior).val p.2 := by
-    rw [← SmoothForm.mextDerivₗ_timeInterior hτ, ← SmoothForm.mextDerivₗ_mpullback,
-      mextDerivₗ_apply]
   obtain ⟨Ψ, -, -, U, -, hU, hX, hΨ⟩ := τ.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv
-    (fun t _ ↦ hτ.mpullback _ _) τ.timeInterior isCompact_univ (Eventually.of_forall hγ)
+    (fun t _ ↦ hτ.mpullback _ _) τ.timeInterior isCompact_univ (Eventually.of_forall fun p ↦ by
+      rw [SmoothForm.coe_mpullback, SmoothForm.coe_timeDeriv]
+      exact congrFun
+        (SmoothForm.mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior hτ p.1) p.2)
     (fun t ht x _ ↦ by rw [hslice ⟨t, ht⟩]; exact (he _).nondegenerate_bilinFormAt x)
   have hUt (t : unitInterval) (x : Q) : ((t : ℝ), x) ∈ U := hU ⟨t.property, mem_univ x⟩
   refine ⟨Ψ, (velocityForm_eq_zero_iff σ _).2 fun t ↦ ?_, fun t ↦ ?_⟩
@@ -150,9 +145,7 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
         (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ) =
         SmoothForm.mpullback i i.contMDiff σ := by
       refine Subtype.ext (funext fun x ↦ ?_)
-      rw [← hslice t, hΨ t x fun s _ ↦ hUt s _, ← h₀, ← hslice 0]
-      -- The real time `((0 : unitInterval) : ℝ)` is `0` by definition.
-      rfl
+      rw [← hslice t, hΨ t x fun s _ ↦ hUt s _, ← h₀, ← hslice 0, Set.Icc.coe_zero]
     have hf : (fun q ↦ e (t, Ψ (t, q))) = ⇑(e.timeSlice t) ∘ ⇑(Ψ.timeSlice t) :=
       funext fun q ↦ by simp [SmoothIsotopy.timeSlice_apply, Diffeotopy.timeSlice_apply]
     rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_eq_mpullback_iff] at h

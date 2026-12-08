@@ -22,7 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.Riemannian.Interval.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.UnitIntervalProd
 
 /-!
 # Velocity forms of symplectic isotopies
@@ -73,8 +73,10 @@ connected.
 
 * `TauCeti.SmoothIsotopy.velocityForm_apply`, `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm`:
   the velocity form and its slices on a spatial vector `v` give `σ (∂ₜ F (t, x), dF_t v)`.
+* `TauCeti.SmoothIsotopy.velocityForm_apply_time`: the velocity form vanishes on the unit time
+  vector `(1, 0)`.
 * `TauCeti.SmoothIsotopy.velocityForm_eq_zero_iff`: the velocity form is zero when its slices
-  are.
+  are (`TauCeti.SmoothForm.eq_zero_of_forall_mpullback_prodMk_eq_zero`).
 * `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`: for an isotopy that is
   the restriction of a smooth map `G` on `ℝ × P`, the slices of the velocity form are those of
   `ι_{∂_t} G^* σ`.
@@ -194,47 +196,25 @@ theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
   refine ((mpullback_apply_one _ _ x v).trans ?_).trans (velocityForm_apply σ F t x v)
   exact congrArg (fun w ↦ (F.velocityForm σ).val (t, x) ![w]) (mfderiv_prodMk_right_apply v)
 
+/-- The velocity form vanishes on the unit time vector `(1, 0)`: its value there is
+`σ (∂ₜ F, ∂ₜ F) = 0`. -/
+theorem velocityForm_apply_time (t : unitInterval) (x : P) :
+    (F.velocityForm σ).val (t, x) ![((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))] = 0 := by
+  have hX : Manifold.prodVectorField (fun s : unitInterval ↦ (1 : TangentSpace (𝓡∂ 1) s))
+      (0 : Π y : P, TangentSpace J y) (t, x) =
+        ((1 : TangentSpace (𝓡∂ 1) t), (0 : E')) :=
+    Manifold.prodVectorField_apply _ _ _
+  rw [coe_velocityForm, RoughForm.interior_apply, hX]
+  exact ContinuousAlternatingMap.map_eq_zero_of_eq _ _ (i := 0) (j := 1) rfl (by decide)
+
 /-- **A velocity form vanishes when its slices do.** The velocity form of `F` is zero exactly
 when its slice at every time `t` is zero. -/
 theorem velocityForm_eq_zero_iff :
     F.velocityForm σ = 0 ↔ ∀ t, SmoothForm.mpullback (Prod.mk t)
-      (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ) = 0 := by
-  refine ⟨fun h t ↦ by rw [h, map_zero], fun h ↦ SmoothBundleForm.ext_eval₁ fun p w ↦ ?_⟩
-  obtain ⟨t, x⟩ := p
-  obtain ⟨a, v⟩ := w
-  set α := (F.velocityForm σ).val (t, x)
-  -- On a spatial vector `W = (0, v)`, the form is its slice at `t`.
-  set W : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((0 : TangentSpace (𝓡∂ 1) t), v)
-  have hW : α ![W] = 0 := by
-    refine (congrArg (fun w ↦ α ![w]) (mfderiv_prodMk_right_apply v).symm).trans ?_
-    refine (SmoothForm.mpullback_apply_one _ (contMDiff_const.prodMk contMDiff_id) _ x v).symm.trans
-      ?_
-    exact (congrArg (fun β : SmoothForm J P ℝ 1 ↦ β.val x ![v]) (h t)).trans
-      (by rw [SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply])
-  -- On the unit time vector `T = (1, 0)`, it is `σ (∂ₜ F, ∂ₜ F) = 0`.
-  set T : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))
-  have hT : α ![T] = 0 := by
-    have hX : Manifold.prodVectorField (fun s : unitInterval ↦ (1 : TangentSpace (𝓡∂ 1) s))
-        (0 : Π y : P, TangentSpace J y) (t, x) = T :=
-      Manifold.prodVectorField_apply _ _ _
-    simp only [α, coe_velocityForm]
-    rw [RoughForm.interior_apply, hX]
-    exact ContinuousAlternatingMap.map_eq_zero_of_eq _ _ (i := 0) (j := 1) rfl (by decide)
-  -- Every tangent vector is `c • T + W`.
-  set c := mvfderiv (𝓡∂ 1) (Subtype.val : unitInterval → ℝ) t a
-  have hw : ((a, v) : TangentSpace ((𝓡∂ 1).prod J) (t, x)) = c • T + W := by
-    refine Prod.ext ?_ ?_
-    · -- The tangent spaces of `[0, 1] × P` are products by definition.
-      change a = c • (1 : TangentSpace (𝓡∂ 1) t) + (0 : TangentSpace (𝓡∂ 1) t)
-      rw [add_zero]
-      exact eq_mvfderiv_subtypeVal_smul_one_Icc t a
-    · -- The tangent spaces of `[0, 1] × P` are products by definition.
-      change v = c • (0 : E') + v
-      rw [smul_zero, zero_add]
-  refine (congrArg (fun w ↦ α ![w]) hw).trans ?_
-  rw [ContinuousAlternatingMap.vecCons_add, ContinuousAlternatingMap.vecCons_smul, hT, hW,
-    smul_zero, add_zero, SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero,
-    Pi.zero_apply]
+      (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ) = 0 :=
+  ⟨fun h t ↦ by rw [h, map_zero], fun h ↦
+    SmoothForm.eq_zero_of_forall_mpullback_prodMk_eq_zero h fun p ↦
+      velocityForm_apply_time σ F p.1 p.2⟩
 
 /-- **Velocity forms of restrictions to `[0, 1]`.** If `F (t, x) = G (t, x)` on `[0, 1] × P` for a
 smooth map `G : ℝ × P → M`, the slice at time `t` of the velocity form of `F` is the slice at
