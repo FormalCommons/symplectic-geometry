@@ -857,9 +857,8 @@ theorem interior_completionField_completionForm :
 /-- For a Liouville domain, the primitive `λ̂` of the completion satisfies `dλ̂ = -ω̂`. -/
 theorem mextDerivₗ_completionPrimitive (h : IsStrongFilling σ univ Y) :
     mextDerivₗ (𝓡 (n + 1)) 1 h.completionPrimitive = -h.completionForm := by
-  apply Subtype.ext
-  funext z
-  rw [mextDerivₗ_apply, NegMemClass.coe_neg]
+  refine SmoothForm.mextDerivₗ_eq_iff.2 (funext fun z ↦ ?_)
+  rw [NegMemClass.coe_neg]
   rcases h.exists_completionEnd_or_toCompletion z with ⟨q, hq, rfl⟩ | ⟨p, hp, rfl⟩
   · rw [(h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mextDeriv_apply_eq_iff (by simp)
       ((h.completionPrimitive.contMDiff _).of_le (by simp)),

@@ -15,6 +15,7 @@ import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # The symplectic ball extension
@@ -171,8 +172,8 @@ theorem IsSymplecticBallFamily.exists_hasHamiltonian_forall_apply_eq [FiniteDime
   set α : unitInterval → SmoothForm 𝓘(ℝ, StdSpace (Fin n)) P ℝ 1 := fun t ↦
     SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (k.velocityForm σ)
   have hcl (t : unitInterval) : α t ∈ closedForms 𝓘(ℝ, StdSpace (Fin n)) P 1 :=
-    (mem_closedForms_iff_mextDerivₗ_eq_zero _ _).2 <| Subtype.ext <| by
-      rw [mextDerivₗ_apply, ZeroMemClass.coe_zero]
+    (mem_closedForms_iff_mextDerivₗ_eq_zero _ _).2 <| SmoothForm.mextDerivₗ_eq_iff.2 <| by
+      rw [ZeroMemClass.coe_zero]
       exact hks.mextDeriv_mpullback_prodMk_velocityForm hσ.isClosed t
   -- The ball `P` is smoothly contractible, so the velocity forms have smooth primitives.
   obtain ⟨h, hh, hdh⟩ :=
