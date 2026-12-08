@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Flow
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone

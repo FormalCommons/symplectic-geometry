@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 import SymplecticGeometry.Geometry.Manifold.Morse.CutoffFamily
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Morse.Lemma

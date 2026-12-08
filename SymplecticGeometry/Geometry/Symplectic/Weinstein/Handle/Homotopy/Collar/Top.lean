@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Collar.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Order.Monotone.Basic
