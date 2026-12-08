@@ -29,6 +29,7 @@ level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' 
 * `XE` is gradient-like for `θ` on `R`;
 * `{fE < a'}` lies in `R`, where `h` is the identity and `θ = fE`;
 * at each critical point `y` of `θ` on `R` with `θ y ≤ c₀`, `h y = y`, and `θ = fE` near `y`;
+* each critical point of `fE` in `O` lies in `R`, is fixed by `h`, and `θ = fE` near it;
 * `a' ≤ θ` wherever `a' ≤ fE` on `R`;
 * for each `c ≤ c₀`, `{x ∈ R | θ x ≤ c}` is compact.
 
@@ -79,6 +80,7 @@ embedding, and `θ : M → ℝ` with `θ y = ψ' (h y)` on `R`, such that
 * `h` pulls `σS` back to the restriction of `ωE`, and `dh (XE y) = XS (h y)` on `R`;
 * each `x` with `fE x < a'` lies in `R`, with `h x = x` and `θ x = fE x`;
 * each critical point `y` of `θ` on `R` with `θ y ≤ c₀` has `h y = y`, and `θ = fE` near `y`;
+* each critical point `q` of `fE` in `O` lies in `R`, with `h q = q`, and `θ = fE` near `q`;
 * `a' ≤ θ x` at each `x ∈ R` with `a' ≤ fE x`;
 * for each `c ≤ c₀`, the set of `x ∈ R` with `θ x ≤ c` is compact. -/
 theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
@@ -104,6 +106,8 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
       (∀ x, fE x < a' → ∃ hx : x ∈ R, (h ⟨x, hx⟩ : M) = x ∧ θ x = fE x) ∧
       (∀ y ∈ criticalPoints 𝓘(ℝ, E) (θ ∘ Subtype.val : R → ℝ), θ y ≤ c₀ →
         (h y : M) = y ∧ θ =ᶠ[𝓝 (y : M)] fE) ∧
+      (∀ q ∈ criticalPoints 𝓘(ℝ, E) fE, q ∈ O →
+        ∃ hq : q ∈ R, (h ⟨q, hq⟩ : M) = q ∧ θ =ᶠ[𝓝 q] fE) ∧
       (∀ x ∈ R, a' ≤ fE x → a' ≤ θ x) ∧
       ∀ c ≤ c₀, IsCompact {x | x ∈ R ∧ θ x ≤ c} := by
   have : SigmaCompactSpace M := hE.isProperMap.sigmaCompactSpace
@@ -150,36 +154,37 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
   have hinj (y : R) (hz : ∃ hz : (h y : M) ∈ R, (h ⟨h y, hz⟩ : M) = h y) : (h y : M) = y := by
     obtain ⟨hz, hhz⟩ := hz
     exact congrArg Subtype.val (hemb.injective (Subtype.ext hhz : h ⟨h y, hz⟩ = h y))
-  refine ⟨R, h, hh, θ, hemb, hθ, hSR, hpull, hfield, hgrad, fun x hx ↦ ?_, fun y hy hyc ↦ ?_,
-    fun x hxR hx ↦ ?_, fun c hc ↦ ?_⟩
-  · obtain ⟨hxR, hhx⟩ := hlow x hx
-    refine ⟨hxR, hhx, ?_⟩
-    rw [hθ ⟨x, hxR⟩, hhx]
-    exact (hSE ⟨x, hOW (ha'O hx)⟩ (ha'O hx)).2.2
-  · -- `y` is a zero of `XE`, so `h y` one of `XS`, a critical point of `ψ'` below `c₀`, which is a
-    -- critical point of `fE` in `O`, fixed by the flow of `XE`.
-    have hXy : XS (h y) = 0 := by rw [← hfield y, (hgrad y).eq_zero_iff.2 hy, map_zero]
-    have hcy := hcrit (h y) ⟨(hS.isGradientLikeAt (mem_univ (h y))).eq_zero_iff.1 hXy,
-      (hθ y).symm.trans_le hyc⟩
-    have hyO : (h y : M) ∈ O := hcy.2 (hE.mem_stableSet_self hcy.1)
-    have hhy : (h y : M) = y := hinj y (hfix _ fun s _ ↦ by
-      -- As above, `MapsTo` states the goal through the underlying function.
-      change hE.flow s (h y) ∈ O ∩ W
-      rw [hE.flow_apply_of_mem_criticalPoints hcy.1]
-      exact ⟨hyO, (h y).property⟩)
-    refine ⟨hhy, ?_⟩
-    -- Near `y`, the backward orbits of length `T` stay in the open set `O ∩ W`.
-    have hnhds : ∀ᶠ z in 𝓝 (y : M), ∀ s ∈ uIcc (-T) 0, hE.flow s z ∈ O ∩ W :=
+  -- A critical point of `fE` in `O` is fixed by the flow, so by `h`, and near it the backward
+  -- orbits of length `T` stay in the open set `O ∩ W`, where `ψ' = fE`.
+  have hcritE (q : M) (hq : q ∈ criticalPoints 𝓘(ℝ, E) fE) (hqO : q ∈ O) :
+      ∃ hq' : q ∈ R, (h ⟨q, hq'⟩ : M) = q ∧ θ =ᶠ[𝓝 q] fE := by
+    have hnhds : ∀ᶠ z in 𝓝 q, ∀ s ∈ uIcc (-T) 0, hE.flow s z ∈ O ∩ W :=
       isCompact_uIcc.eventually_forall_of_forall_eventually fun s _ ↦
         (hE.flow.continuous continuous_snd continuous_fst).continuousAt.preimage_mem_nhds
           ((hO.inter W.isOpen).mem_nhds (by
-            simp only [hE.flow_apply_of_mem_criticalPoints (hhy ▸ hcy.1)]
-            exact ⟨hhy ▸ hyO, hOW (hhy ▸ hyO)⟩))
+            simp only [hE.flow_apply_of_mem_criticalPoints hq]
+            exact ⟨hqO, hOW hqO⟩))
+    obtain ⟨hqR, hhq⟩ := hfix q hnhds.self_of_nhds
+    refine ⟨hqR, hhq, ?_⟩
     filter_upwards [hnhds] with z hz
     obtain ⟨hzR, hhz⟩ := hfix z hz
     have hzO : z ∈ O := by simpa using (hz 0 (by simp [hT0])).1
     rw [hθ ⟨z, hzR⟩, hhz]
     exact (hSE ⟨z, hOW hzO⟩ hzO).2.2
+  refine ⟨R, h, hh, θ, hemb, hθ, hSR, hpull, hfield, hgrad, fun x hx ↦ ?_, fun y hy hyc ↦ ?_,
+    hcritE, fun x hxR hx ↦ ?_, fun c hc ↦ ?_⟩
+  · obtain ⟨hxR, hhx⟩ := hlow x hx
+    refine ⟨hxR, hhx, ?_⟩
+    rw [hθ ⟨x, hxR⟩, hhx]
+    exact (hSE ⟨x, hOW (ha'O hx)⟩ (ha'O hx)).2.2
+  · -- `y` is a zero of `XE`, so `h y` one of `XS`, a critical point of `ψ'` below `c₀`, which is a
+    -- critical point of `fE` in `O`, fixed by `h`.
+    have hXy : XS (h y) = 0 := by rw [← hfield y, (hgrad y).eq_zero_iff.2 hy, map_zero]
+    have hcy := hcrit (h y) ⟨(hS.isGradientLikeAt (mem_univ (h y))).eq_zero_iff.1 hXy,
+      (hθ y).symm.trans_le hyc⟩
+    obtain ⟨hyR, hhy, hev⟩ := hcritE _ hcy.1 (hcy.2 (hE.mem_stableSet_self hcy.1))
+    have hy' : (h y : M) = y := hinj y ⟨hyR, hhy⟩
+    exact ⟨hy', hy' ▸ hev⟩
   · refine le_of_not_gt fun hlt ↦ ?_
     rw [hθ ⟨x, hxR⟩] at hlt
     have hmem := ha' _ hlt
