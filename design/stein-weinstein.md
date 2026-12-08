@@ -21113,8 +21113,8 @@ on `X` and needs no finite dimension.
   `timeExtendVectorField`, which reads the fibre as the model and needs
   no trivialization. 120 lines.
 - 29z2, `Geometry/Manifold/VectorBundle/Section/TransverseFamily.lean`:
-  transversality is open in a family. For a manifold `N` modelled on a
-  boundaryless `IN` over a finite-dimensional space, and
+  transversality is open in a family. For a manifold `N` modelled on
+  any `IN`, over any complete field in place of `ℝ`, and
   `s : N → Π x, E' x` with
   `hsm : ContMDiff (IN.prod J) (J.prod 𝓘(ℝ, F')) 1
   (fun p : N × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))`:
@@ -21126,18 +21126,19 @@ on `X` and needs no finite dimension.
   ```
 
   Off the zero set, which is closed, there is nothing to prove. At a
-  zero `(a₀, x₀)`, read `s` in `trivializationAt F' E' x₀` and the chart
-  of `X` at `x₀`: at the zeros nearby the linearization is the partial
-  derivative in the `X` direction of that reading, composed with an
-  invertible chart derivative
-  (`TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`); the
-  partial derivative is continuous in `(a, x)` and surjectivity is open
-  (Tau Ceti's `TauCeti.isOpen_setOf_surjective`). Then, for `[CompactSpace X]`,
-  a family over `N = ℝ`, `a ≤ b` and transversality at every
+  zero `(a₀, x₀)`, read `s` in `trivializationAt F' E' x₀`: at the zeros
+  nearby the linearization is onto exactly when the differential in the
+  `X` direction of that reading is
+  (`TauCeti.surjective_sectionLinearization_iff`), and surjective
+  differentials persist in a `C¹` family
+  (`ContMDiffAt.eventually_surjective_mfderiv`, in tangent coordinates by
+  Tau Ceti's `ContMDiffAt.mfderiv_right` and
+  `TauCeti.isOpen_setOf_surjective`). Then, for `[CompactSpace X]`,
+  a family over `N = ℝ` and transversality at every
   `t ∈ Icc a b`, `exists_pos_forall_surjective_sectionLinearization`
   gives `δ > 0` with transversality at every `t ∈ Ioo (a - δ) (b + δ)`,
-  by Mathlib's `generalized_tube_lemma` and
-  `IsCompact.exists_thickening_subset_open`. 200 lines.
+  by Mathlib's `IsCompact.eventually_forall_of_forall_eventually` and the
+  library's `IsOpen.exists_pos_Ioo_subset_of_Icc_subset`. 200 lines.
 - 29z3, `Geometry/Manifold/VectorBundle/ZeroSet/SpaceTime.lean`: the
   zero set in space-time. For `s : ℝ → Π x, E' x`, jointly `C^∞` over
   `ℝ × X` and transverse at every time, let `Ŝ` be the section
