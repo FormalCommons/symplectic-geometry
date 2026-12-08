@@ -80,10 +80,23 @@ structure IsSublevelHomotopy (ωE : SmoothTwoForm 𝓘(ℝ, E) M)
   isRegularValue (c : ℝ) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) fE c → c ∉ Ioo a c₄ →
     ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c
   isRegularValue_marked (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) m
-  eventuallyEq_one : F 1 =ᶠ[𝓝ˢ {x | x ∈ R ∧ θ x ≤ c₁}] θ
-  sublevel_one : {x | F 1 x ≤ c₁} = {x | x ∈ R ∧ θ x ≤ c₁}
-  one_apply_notMem_Icc (x : M) : x ∈ criticalPoints 𝓘(ℝ, E) (F 1) → F 1 x ∉ Icc c₁ m
-  one_apply_eq : F 1 p = fE p
+  apply_one_eventuallyEq : F 1 =ᶠ[𝓝ˢ {x | x ∈ R ∧ θ x ≤ c₁}] θ
+  sublevel_apply_one : {x | F 1 x ≤ c₁} = {x | x ∈ R ∧ θ x ≤ c₁}
+  apply_one_notMem_Icc (x : M) : x ∈ criticalPoints 𝓘(ℝ, E) (F 1) → F 1 x ∉ Icc c₁ m
+  apply_one_apply_eq : F 1 p = fE p
+
+omit [T2Space M] in
+/-- Every function `F t` of a family with `IsSublevelHomotopy` has the critical points of `fE`,
+since the field `XE` is gradient-like for all of them. -/
+theorem IsSublevelHomotopy.criticalPoints_eq {ωE : SmoothTwoForm 𝓘(ℝ, E) M}
+    {XE : (x : M) → TangentSpace 𝓘(ℝ, E) x} {fE : M → ℝ} {R : Opens M} {θ : M → ℝ}
+    {a c₁ c₄ m : ℝ} {p : M} {F : unitInterval → M → ℝ}
+    (h : IsSublevelHomotopy ωE XE fE R θ a c₁ c₄ m p F) (t : unitInterval) :
+    criticalPoints 𝓘(ℝ, E) (F t) = criticalPoints 𝓘(ℝ, E) fE := by
+  have h0 := h.isWeinsteinHomotopy.isWeinsteinStructure 0
+  rw [h.apply_zero] at h0
+  exact (h.isWeinsteinHomotopy.isWeinsteinStructure t).isGradientLike.criticalPoints_eq
+    h0.isGradientLike
 
 /-- **Changing the function after the conjugation, keeping a marked regular level.** Let
 `(ωE, XE, fE)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a
@@ -139,10 +152,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
       exists_isCompact_eqOn_compl := hFC
       isRegularValue := hFreg
       isRegularValue_marked := hmreg
-      eventuallyEq_one := hF1
-      sublevel_one := hF1s
-      one_apply_notMem_Icc := fun x hx ↦ ?_
-      one_apply_eq := hFp }⟩
+      apply_one_eventuallyEq := hF1
+      sublevel_apply_one := hF1s
+      apply_one_notMem_Icc := fun x hx ↦ ?_
+      apply_one_apply_eq := hFp }⟩
   -- The field is fixed, so the critical points of `F 1` are those of `fE`.
   have hxE : x ∈ criticalPoints 𝓘(ℝ, E) fE :=
     ((hF.isWeinsteinStructure 1).isGradientLike.criticalPoints_eq hE.isGradientLike).subset hx

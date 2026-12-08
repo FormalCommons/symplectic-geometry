@@ -292,10 +292,6 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       hθp.self_of_nhds (by linarith)
       hpcrit
   obtain ⟨C', hC', hC'fix⟩ := hFS.exists_isCompact_eqOn_compl
-  -- The field of the second homotopy is that of `ft 1`, and so are its critical points.
-  have hcritF (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (F t) = criticalPoints 𝓘(ℝ, E) (S.ft 1) :=
-    (hFS.isWeinsteinHomotopy.isWeinsteinStructure t).isGradientLike.criticalPoints_eq
-      hE.isGradientLike
   /- Step 9, the almost complex structure. -/
   have hLow (x : M) (hx : f x < aS) :
       ∃ hx : x ∈ R, (h ⟨x, hx⟩ : M) = x ∧ θ x = S.ft 1 x ∧ S.ft 1 x = f x := by
@@ -311,7 +307,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   obtain ⟨J₉, hJ₉, ⟨O₉, -, hsubO₉, hSO₉⟩, hJ₉L⟩ :=
     hE.exists_isSteinStructureOn_restrictOpen_localPullback (J := J) hh hR.isSteinStructureOn
       (hR.isCompact_sublevel c₁ (by linarith))
-      hFS.eventuallyEq_one (L := f ⁻¹' Iic a) (fun x hx ↦ by
+      hFS.apply_one_eventuallyEq (L := f ⁻¹' Iic a) (fun x hx ↦ by
         rw [mem_preimage, mem_Iic] at hx
         obtain ⟨hxR, -, hθx, hfx⟩ := hLow x (by linarith)
         exact ⟨hxR, by linarith⟩)
@@ -337,7 +333,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       fun c hc hcS ↦ hGreg c (by rwa [S.ft_zero]) hcS⟩,
     collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f})
       S.criticalPoints_subset
-      fun t ↦ (hcritF t).trans_subset (S.criticalPoints_subset 1),
+      fun t ↦ (hFS.criticalPoints_eq t).trans_subset (S.criticalPoints_subset 1),
     collaredConcat_mem (s := {g | IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g m}) hmE hFS.isRegularValue_marked,
     fun t ↦ ?_, c₁,
     by linarith, by linarith, ?_, ?_, ?_, J₉, ?_⟩
@@ -375,16 +371,16 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
         exact fun hxm ↦ isRegularValue_iff_notMem_image_criticalPoints.1 hmf ⟨x, hx, hxm⟩
     · exact fun hxm ↦
         isRegularValue_iff_notMem_image_criticalPoints.1 (hFS.isRegularValue_marked t)
-          ⟨x, (hcritF t).symm ▸ hcritE1 hx, hxm⟩
-  · rw [collaredConcat_one, hFS.one_apply_eq, hEp]
+          ⟨x, (hFS.criticalPoints_eq t).symm ▸ hcritE1 hx, hxm⟩
+  · rw [collaredConcat_one, hFS.apply_one_apply_eq, hEp]
     linarith
   · rw [collaredConcat_one]
-    exact hFS.one_apply_notMem_Icc
+    exact hFS.apply_one_notMem_Icc
   · rw [collaredConcat_one]
-    exact fun x hx ↦ hFS.one_apply_notMem_Icc x ((hcritF 1).symm ▸ hcritE1 hx)
+    exact fun x hx ↦ hFS.apply_one_notMem_Icc x ((hFS.criticalPoints_eq 1).symm ▸ hcritE1 hx)
   · simp only [collaredConcat_one]
     refine ⟨hJ₉, ⟨O₉, ?_, hSO₉⟩, hJ₉L⟩
-    rw [hFS.sublevel_one]
+    rw [hFS.sublevel_apply_one]
     exact hsubO₉
 
 end SymplecticGeometry
