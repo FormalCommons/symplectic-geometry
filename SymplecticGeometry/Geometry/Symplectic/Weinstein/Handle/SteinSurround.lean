@@ -664,10 +664,25 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       rw [hι', Function.comp_apply, hσ'id (mem_ball_zero_iff.2 (hx.trans_lt hr₃1)), id])
     hK₁f hK₁f₁ hff₁ hp fun x hx ↦ by
       rw [hιf x (mem_ball_zero_iff.2 (hx.trans_lt (hR1.trans hRr)))]
+  -- Along the sphere, `J'` maps the tangent space of the disc into the kernel of `df`: there
+  -- `f = ft 1` nearby, and the disc lies in the stable set of `p` for the end structure.
+  have hker : ∀ x : EuclideanSpace ℝ (Fin k), ‖x‖ = 1 → ∀ v, mvfderiv 𝓘(ℝ, E) f (ι' x)
+      (J'.toEndomorphism (ι' x) (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' x v)) = 0 :=
+    fun x hx v ↦ by
+      have hxK : ι' x ∉ K₁ := fun h ↦ (hK₁f _ h).ne' (hval.2 x hx)
+      have hxN : ι' x ∈ N' := by
+        rw [hι', Function.comp_apply, hσ'id (mem_ball_zero_iff.2 (hx.le.trans_lt hr₃1)), id]
+        exact hsN' ⟨x, mem_sphere_zero_iff_norm.2 hx, rfl⟩
+      have hev : ft 1 =ᶠ[𝓝 (ι' x)] f :=
+        Filter.eventually_of_mem ((hN'.inter hK₁.isClosed.isOpen_compl).mem_nhds ⟨hxN, hxK⟩)
+          fun y hy ↦ hΓf y (Or.inl hy)
+      rw [← hev.mvfderiv_eq]
+      exact hE.mvfderiv_toEndomorphism_mfderiv_eq_zero_of_range_subset_stableSet hSU' hndE
+        (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S (hclW₂ (subset_closure (hι'W₂ x))).1.1 v
   have hatt : IsJOrthogonallyAttached E (f ∘ IntegrableModel.val hJ)
       (IntegrableModel.lift hJ ι' hι'O) :=
     isJOrthogonallyAttached_lift hJ hι'O (fun x _ ↦ hfs.mdifferentiableAt (by simp)) hval.1 hval.2
-      sorry sorry
+      sorry hker
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     hφs hφK hφc hι'e hι'O hιR (h := hatt) (φ' := φ') (r := r₃) hr₃1
