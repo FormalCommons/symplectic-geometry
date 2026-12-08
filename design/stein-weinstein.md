@@ -20914,12 +20914,12 @@ of its source, the time-dependent counterpart of
 `Diffeotopy.precompSmoothIsotopy`:
 
 ```lean
-def SmoothIsotopy.precompDiffeotopy (F : SmoothIsotopy f₀ f₁) (Ψ : Diffeotopy J ∞ P) :
+def SmoothIsotopy.precompDiffeotopy (F : SmoothIsotopy f₀ f₁) (Ψ : Diffeotopy J n P) :
     SmoothIsotopy f₀ (f₁.comp Ψ.final.toContMDiffMap)
 
 @[simp]
 theorem SmoothIsotopy.precompDiffeotopy_apply (F : SmoothIsotopy f₀ f₁)
-    (Ψ : Diffeotopy J ∞ P) (p : unitInterval × P) :
+    (Ψ : Diffeotopy J n P) (p : unitInterval × P) :
     F.precompDiffeotopy Ψ p = F (p.1, Ψ p)
 ```
 
