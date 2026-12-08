@@ -291,6 +291,32 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     ball_subset_closedBall (hσ'r ▸ Set.mem_range_self x), rfl⟩
   have hι'O : ∀ x, ι' x ∈ O₇ := fun x ↦ hW₂O₇ (hι'W₂ x)
   set φ' : M → ℝ := (W₂ : Set M).piecewise (ft 1) f with hφ'
+  obtain ⟨m₀, hm₀⟩ := hW.bddBelow
+  set a₀ := min (m₀ - 1) (-3 * ε - 1) with ha₀
+  have ha₀f : ∀ x, a₀ < f x := fun x ↦
+    (min_le_left _ _).trans_lt (by linarith [hm₀ ⟨x, rfl⟩])
+  have ha₀2 : -2 * ε ∈ Set.Ioo a₀ 0 :=
+    ⟨(min_le_right _ _).trans_lt (by linarith), by linarith⟩
+  have hDmf : Dm ⊆ f ⁻¹' Set.Icc a₀ 0 := by
+    rintro x ⟨-, hx₁, hx₂⟩
+    have hxK : x ∉ K₁ := fun h ↦ by linarith [hK₁f₁ x h]
+    exact ⟨(ha₀f x).le, by rw [← hff₁ x hxK]; exact hx₂⟩
+  have hσ'0 : σ' 0 = 0 := hσ'id (mem_ball_self (by linarith))
+  have hι'0 : ι' 0 = p := by rw [hι', Function.comp_apply, hσ'0, hι0]
+  have hι'1 : ι' '' closedBall 0 1 = ι '' closedBall 0 1 := by
+    refine Set.image_congr fun x hx ↦ ?_
+    rw [hι', Function.comp_apply, hσ'id (closedBall_subset_ball hr₃1 hx), id]
+  obtain ⟨C₁, hC₁J, hC₁, hT₁, hN₁, hTN₁⟩ := hHess
+  /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
+  have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
+    (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
+    (hφ'O := sorry) (hφ's := sorry) (hφ'φ := sorry) (hφ'c := sorry) (hφ'ι := sorry)
+    (hφ'0 := sorry) (hcrit := sorry) (hCJ := sorry) (hC := sorry) (hT := sorry)
+    (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf (hKι := sorry)
+    (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
+    (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) (hιU₀ := sorry)
+  obtain ⟨U, hUo, hUc, hιU, hUU₀, κ, hκ, hκ', hκ'', hκid, hκ0, ψ', hψ', hψ'φ, c₀, hc₀, V', hV'o,
+    hV'O, hV'ψ, hV'1, hKV', hκU, ha₂ψ, hψs, hψK, hψc₀, hψι, hψcrit⟩ := H
   sorry
 
 end SymplecticGeometry
