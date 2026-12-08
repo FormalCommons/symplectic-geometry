@@ -16585,7 +16585,7 @@ fixes `p` and `h` is the identity there. The regular path and the
 sublevels are those of *What it ends at*.
 
 *Row 19o (step 9)* (`Geometry/Symplectic/Manifold/AlmostComplex/LocalPullback.lean`,
-after `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`):
+before `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`):
 that lemma with a compact set of the open set in place of the point.
 For `σ` nondegenerate on a Hausdorff σ-compact `M`, an open `W`, a
 smooth almost complex structure `K` on `W`, and a compact `A : Set W`
