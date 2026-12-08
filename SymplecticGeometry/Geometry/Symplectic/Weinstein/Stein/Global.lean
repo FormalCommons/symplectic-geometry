@@ -11,8 +11,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 /-!
 # A Stein structure on the whole manifold as a Stein function
 
-Let `J` be an almost complex structure on a real manifold `M` modelled on a finite-dimensional
-complex space `E`, and `(J, σ, X, f)` a Stein structure on all of `M`
+Take a real manifold `M` modelled on a finite-dimensional complex space `E`, with an almost
+complex structure `J`, and let `(J, σ, X, f)` be a Stein structure on all of `M`
 (`SymplecticGeometry.IsSteinStructureOn J σ X f ⊤`). Then `J` is integrable, with complex manifold
 `N = (J.restrictOpen ⊤).IntegrableModel _`, and the map `e : N → M` is a diffeomorphism
 (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.valDiffeomorph`). Through `e`, the data
@@ -20,9 +20,8 @@ of the structure are those of the strictly plurisubharmonic function `φ = f ∘
 pulls `σ` back to `ω_φ = d(-dφ ∘ i)` and `X` back to the Liouville field of `φ`. If moreover `f`
 is proper and bounded below, as the function of a Weinstein structure is, then `φ` is a Stein
 function, and the pullback along `e` of a Weinstein structure `(σ, X, f)` is the Weinstein
-structure `(ω_φ, X_φ, φ)` of `φ`. This is the passage from a Stein structure in the sense of
-Cieliebak–Eliashberg, Definition 11.15, on a manifold with an almost complex structure, to a
-Stein function on a complex manifold.
+structure `(ω_φ, X_φ, φ)` of `φ`. So a Stein structure on all of `M` is, up to
+a diffeomorphism, a Stein function on a complex manifold (Cieliebak–Eliashberg, §11.5).
 
 ## Main declarations
 
