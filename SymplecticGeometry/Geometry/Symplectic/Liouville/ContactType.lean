@@ -173,8 +173,8 @@ theorem SmoothEmbedding.exists_isContactForm_eq_neg_mpullback_interior [IsManifo
     (isSmoothForm_def ∞ _).mpr fun s ↦ (hβ s).mpullback_form (i.contMDiff s) (by simp)
   let α' : SmoothForm J S ℝ 1 := ⟨_, hpb.mem_smoothBundleForms⟩
   have hα'd : mextDerivₗ J 1 α' = SmoothForm.mpullback i i.contMDiff σ := by
-    refine Subtype.ext (funext fun s ↦ ?_)
-    rw [mextDerivₗ_apply, SmoothForm.coe_mpullback, ← mpullback_mextDeriv_at
+    refine SmoothForm.mextDerivₗ_eq_iff.2 (funext fun s ↦ ?_)
+    rw [SmoothForm.coe_mpullback, ← mpullback_mextDeriv_at
       ((i.contMDiff s).of_le (by simp)) ((hβ s).of_le (by simp))]
     exact mpullback_apply_congr (hdα _ (hiV (mem_range_self s)))
   refine ⟨-α', rfl, SmoothForm.isContactForm_neg_iff.2 ?_, by rw [map_neg, hα'd]⟩

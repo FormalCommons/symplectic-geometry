@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # Liouville vector fields: pullback, linearization at a zero, linear fields, local differences
@@ -372,8 +373,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 theorem mextDerivₗ_interiorₗ {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
     {X : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} (hX : IsLiouvilleVectorField σ.val X) :
     mextDerivₗ I 1 (σ.interiorₗ X) = σ :=
-  Subtype.ext <| by
-    rw [mextDerivₗ_apply, SmoothTwoForm.coe_interiorₗ]
+  SmoothForm.mextDerivₗ_eq_iff.2 <| by
+    rw [SmoothTwoForm.coe_interiorₗ]
     exact (isLiouvilleVectorField_iff_mextDeriv_interior_eq σ.mdifferentiable
       (X.contMDiff.mdifferentiable (by simp)) ((SmoothForm.isClosed_def _).1 hσ)).1 hX
 
