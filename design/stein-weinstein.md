@@ -16693,8 +16693,8 @@ Hypotheses: those of 19k, with `hc` replaced by
 `criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a₁ (f p + ε) ⊆ {p}`, which
 implies it and which row
 19's `hcrit` gives with the levels of step 1 (`ε < m - f p`, `m < b`),
-and with `a₂` a regular value, no critical value of `f` in `[a₂, 0]`
-and `a₂ < -3 * ε`. Choices, in order:
+and with `a₂ < -3 * ε` (with `0 < f p`, the new `hc` already makes `a₂`
+regular and leaves no critical value of `f` in `[a₂, 0]`). Choices, in order:
 
 1. 19k, with its two new conclusions. `R ∈ (1, r)` with
    `ι '' closedBall 0 R ⊆ U'` and `f p * (1 - R ^ 2) > a₂` (compactness
@@ -16730,8 +16730,8 @@ and `a₂ < -3 * ε`. Choices, in order:
 The hypotheses of 19h7, each from:
 
 - `φ`: smooth; strictly plurisubharmonic over `{f ≤ δ₀} ⊆ W₁`, from
-  `hS` through the identity of `O ∩ G'`, which is pseudoholomorphic from
-  `J₀` to `J'` (`isManifoldStrictlyPlurisubharmonicAt_compVal_map_iff`);
+  `hS`, as `J' = J₀` on `W₁ ⊆ O ∩ G'` (`IsSteinStructureOn.mono` and
+  `IsSteinStructureOn.congr`);
   `{f ≤ δ₀}` compact (`hW.isProperMap`); no critical point in
   `[0, δ₀]` (step 4).
 - `ι ∘ σ`: a smooth embedding into `W₂`. Totally real: by step 2 its
