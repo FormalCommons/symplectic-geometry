@@ -22,16 +22,19 @@ level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' 
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_conjugation` gives an open set
 `R` of `M`, a smooth open embedding `h : R → W`, which is a local diffeomorphism, and a function
-`θ : M → ℝ` with `θ = ψ' ∘ h` on `R`, such that
+`θ : M → ℝ` with `θ = ψ' ∘ h` on `R`, which form a `SymplecticGeometry.IsSteinConjugation`:
 
 * the restrictions of `ωE`, `XE` and `θ` to `R` form a Stein structure for the pullback of `J'`
   along `h`, and `h^* σS = ωE` and `dh (XE y) = XS (h y)` on `R`;
-* `XE` is gradient-like for `θ` on `R`;
 * `{fE < a'}` lies in `R`, where `h` is the identity and `θ = fE`;
 * at each critical point `y` of `θ` on `R` with `θ y ≤ c₀`, `h y = y`, and `θ = fE` near `y`;
 * each critical point of `fE` in `O` lies in `R`, is fixed by `h`, and `θ = fE` near it;
 * `a' ≤ θ` wherever `a' ≤ fE` on `R`;
 * for each `c ≤ c₀`, `{x ∈ R | θ x ≤ c}` is compact.
+
+When `M` is σ-compact, which holds here since `fE` is a proper map,
+`SymplecticGeometry.IsSteinConjugation.isGradientLikeAt` shows that `XE` is gradient-like for `θ`
+on `R`.
 
 The map `h` comes from `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation`, run with the
 flow of a complete field equal to `XS` near `{ψ' ≤ c₀}`, which
@@ -66,6 +69,55 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
 
+/-- **A conjugation of a structure onto a Stein structure.** Let `(ωE, XE, fE)` be a structure on
+`M`, `(σS, XS, ψ')` one on an open set `W` of `M`, `J'` an almost complex structure on `M`, `c₀`
+and `a'` levels and `O` a set. A smooth local diffeomorphism `h : R → W`, on an open set `R` of
+`M`, and a function `θ : M → ℝ` form such a conjugation if
+* `h` is an open embedding, and `θ y = ψ' (h y)` on `R`;
+* the restrictions of `ωE`, `XE` and `θ` to `R` form a Stein structure for the pullback of
+  `J'|W` along `h` (`isSteinStructureOn`);
+* `h` pulls `σS` back to the restriction of `ωE`, and `dh (XE y) = XS (h y)` on `R`;
+* each `x` with `fE x < a'` lies in `R`, with `h x = x` and `θ x = fE x`;
+* each critical point `y` of `θ` on `R` with `θ y ≤ c₀` has `h y = y`, and `θ = fE` near `y`;
+* each critical point `q` of `fE` in `O` lies in `R`, with `h q = q`, and `θ = fE` near `q`;
+* `a' ≤ θ x` at each `x ∈ R` with `a' ≤ fE x`;
+* for each `c ≤ c₀`, the set of `x ∈ R` with `θ x ≤ c` is compact. -/
+structure IsSteinConjugation (ωE : SmoothTwoForm 𝓘(ℝ, E) M)
+    (XE : (x : M) → TangentSpace 𝓘(ℝ, E) x) (fE : M → ℝ)
+    (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) {W : Opens M} (σS : SmoothTwoForm 𝓘(ℝ, E) W)
+    (XS : (x : W) → TangentSpace 𝓘(ℝ, E) x) (ψ' : M → ℝ) (c₀ : ℝ) (O : Set M) (a' : ℝ)
+    {R : Opens M} (h : R → W) (hh : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h) (θ : M → ℝ) :
+    Prop where
+  isOpenEmbedding : Topology.IsOpenEmbedding h
+  apply_eq (y : R) : θ y = ψ' (h y)
+  isSteinStructureOn :
+    IsSteinStructureOn (SmoothAlmostComplexStructure.localPullback hh (J'.restrictOpen W))
+      (SmoothForm.mpullback (Subtype.val : R → M) contMDiff_subtypeVal ωE)
+      (fun y : R ↦ XE y) (θ ∘ Subtype.val) ⊤
+  mpullback_eq : mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σS.val =
+    mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) ωE.val
+  mfderiv_apply (y : R) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (XE y) = XS (h y)
+  exists_mem_of_lt (x : M) : fE x < a' → ∃ hx : x ∈ R, (h ⟨x, hx⟩ : M) = x ∧ θ x = fE x
+  apply_eq_self_of_mem_criticalPoints (y : R) :
+    y ∈ criticalPoints 𝓘(ℝ, E) (θ ∘ Subtype.val : R → ℝ) → θ y ≤ c₀ →
+      (h y : M) = y ∧ θ =ᶠ[𝓝 (y : M)] fE
+  exists_mem_of_mem_criticalPoints (q : M) : q ∈ criticalPoints 𝓘(ℝ, E) fE → q ∈ O →
+    ∃ hq : q ∈ R, (h ⟨q, hq⟩ : M) = q ∧ θ =ᶠ[𝓝 q] fE
+  le_of_le (x : M) : x ∈ R → a' ≤ fE x → a' ≤ θ x
+  isCompact_sublevel (c : ℝ) : c ≤ c₀ → IsCompact {x | x ∈ R ∧ θ x ≤ c}
+
+/-- On the domain `R` of a conjugation onto a Stein structure, `XE` is gradient-like for `θ`,
+when `M` is σ-compact. -/
+theorem IsSteinConjugation.isGradientLikeAt [SigmaCompactSpace M]
+    {ωE : SmoothTwoForm 𝓘(ℝ, E) M} {XE : (x : M) → TangentSpace 𝓘(ℝ, E) x} {fE : M → ℝ}
+    {J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {W : Opens M} {σS : SmoothTwoForm 𝓘(ℝ, E) W}
+    {XS : (x : W) → TangentSpace 𝓘(ℝ, E) x} {ψ' : M → ℝ} {c₀ : ℝ} {O : Set M} {a' : ℝ}
+    {R : Opens M} {h : R → W} {hh : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h} {θ : M → ℝ}
+    (hC : IsSteinConjugation ωE XE fE J' σS XS ψ' c₀ O a' h hh θ) (y : R) :
+    IsGradientLikeAt (θ ∘ Subtype.val) (fun y : R ↦ XE y) y :=
+  have : SigmaCompactSpace R := TauCeti.Manifold.sigmaCompactSpace_opens 𝓘(ℝ, E) R
+  hC.isSteinStructureOn.isGradientLikeAt (mem_univ y)
+
 /-- **Conjugating a Weinstein structure onto a Stein structure that agrees with it near its stable
 sets.** Let `(ωE, XE, fE)` be a Weinstein structure on `M`, with flow `φ`, and `(σS, XS, ψ')` a
 Stein structure for `J'` on an open set `W`, with `{x ∈ W | ψ' x ≤ c₀}` compact. Let `O ⊆ W` be
@@ -73,16 +125,9 @@ open, with `σS = ωE`, `XS = XE` and `ψ' = fE` over `O`, such that each critic
 on `W` with `ψ' q ≤ c₀` is a critical point of `fE` with `φ.stableSet q ⊆ O`. Let `a'` be a level
 with `{fE < a'} ⊆ O` and `fE x < a'` at each `x ∈ W` with `ψ' x < a'`.
 
-Then there are an open set `R` of `M`, a smooth local diffeomorphism `h : R → W` that is an open
-embedding, and `θ : M → ℝ` with `θ y = ψ' (h y)` on `R`, such that
-* the restrictions of `ωE`, `XE` and `θ` to `R` form a Stein structure for the pullback of
-  `J'|W` along `h` (in particular `θ` is smooth on `R`), and `XE` is gradient-like for `θ` there;
-* `h` pulls `σS` back to the restriction of `ωE`, and `dh (XE y) = XS (h y)` on `R`;
-* each `x` with `fE x < a'` lies in `R`, with `h x = x` and `θ x = fE x`;
-* each critical point `y` of `θ` on `R` with `θ y ≤ c₀` has `h y = y`, and `θ = fE` near `y`;
-* each critical point `q` of `fE` in `O` lies in `R`, with `h q = q`, and `θ = fE` near `q`;
-* `a' ≤ θ x` at each `x ∈ R` with `a' ≤ fE x`;
-* for each `c ≤ c₀`, the set of `x ∈ R` with `θ x ≤ c` is compact. -/
+Then there are an open set `R` of `M`, a smooth local diffeomorphism `h : R → W` and a function
+`θ : M → ℝ` that form a conjugation of `(ωE, XE, fE)` onto `(σS, XS, ψ')` for `J'`, the levels
+`c₀` and `a'` and the set `O`, in the sense of `IsSteinConjugation`. -/
 theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     {ωE : SmoothTwoForm 𝓘(ℝ, E) M} {XE : (x : M) → TangentSpace 𝓘(ℝ, E) x} {fE : M → ℝ}
     (hE : IsWeinsteinStructure ωE XE fE) {J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
@@ -95,21 +140,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     {a' : ℝ} (ha' : ∀ x : W, ψ' x < a' → fE x < a')
     (ha'O : {x | fE x < a'} ⊆ O) :
     ∃ (R : Opens M) (h : R → W) (hh : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h) (θ : M → ℝ),
-      Topology.IsOpenEmbedding h ∧ (∀ y : R, θ y = ψ' (h y)) ∧
-      IsSteinStructureOn (SmoothAlmostComplexStructure.localPullback hh (J'.restrictOpen W))
-        (SmoothForm.mpullback (Subtype.val : R → M) contMDiff_subtypeVal ωE)
-        (fun y : R ↦ XE y) (θ ∘ Subtype.val) ⊤ ∧
-      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σS.val =
-        mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) ωE.val ∧
-      (∀ y : R, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (XE y) = XS (h y)) ∧
-      (∀ y : R, IsGradientLikeAt (θ ∘ Subtype.val) (fun y : R ↦ XE y) y) ∧
-      (∀ x, fE x < a' → ∃ hx : x ∈ R, (h ⟨x, hx⟩ : M) = x ∧ θ x = fE x) ∧
-      (∀ y ∈ criticalPoints 𝓘(ℝ, E) (θ ∘ Subtype.val : R → ℝ), θ y ≤ c₀ →
-        (h y : M) = y ∧ θ =ᶠ[𝓝 (y : M)] fE) ∧
-      (∀ q ∈ criticalPoints 𝓘(ℝ, E) fE, q ∈ O →
-        ∃ hq : q ∈ R, (h ⟨q, hq⟩ : M) = q ∧ θ =ᶠ[𝓝 q] fE) ∧
-      (∀ x ∈ R, a' ≤ fE x → a' ≤ θ x) ∧
-      ∀ c ≤ c₀, IsCompact {x | x ∈ R ∧ θ x ≤ c} := by
+      IsSteinConjugation ωE XE fE J' σS XS ψ' c₀ O a' h hh θ := by
   have : SigmaCompactSpace M := hE.isProperMap.sigmaCompactSpace
   have : SigmaCompactSpace W := TauCeti.Manifold.sigmaCompactSpace_opens 𝓘(ℝ, E) W
   -- A flow on `W` of a complete field equal to `XS` near the compact sublevel.
@@ -171,8 +202,8 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     have hzO : z ∈ O := by simpa using (hz 0 (by simp [hT0])).1
     rw [hθ ⟨z, hzR⟩, hhz]
     exact (hSE ⟨z, hOW hzO⟩ hzO).2.2
-  refine ⟨R, h, hh, θ, hemb, hθ, hSR, hpull, hfield, hgrad, fun x hx ↦ ?_, fun y hy hyc ↦ ?_,
-    hcritE, fun x hxR hx ↦ ?_, fun c hc ↦ ?_⟩
+  refine ⟨R, h, hh, θ, ⟨hemb, hθ, hSR, hpull, hfield, fun x hx ↦ ?_, fun y hy hyc ↦ ?_,
+    hcritE, fun x hxR hx ↦ ?_, fun c hc ↦ ?_⟩⟩
   · obtain ⟨hxR, hhx⟩ := hlow x hx
     refine ⟨hxR, hhx, ?_⟩
     rw [hθ ⟨x, hxR⟩, hhx]
