@@ -294,13 +294,14 @@ private theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
         (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v)
     refine (hchain x hx _).trans ?_
     refine (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
-      ((congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
+      ((congrArg
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
         (ofComplexManifold_apply (E := E) (IntegrableModel.lift hJ ι hιO x)
           (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
         (hI.trans ?_))).trans (hker x hx v)
     exact (congrArg (fun w ↦ J.toEndomorphism (IntegrableModel.val hJ
-      (IntegrableModel.lift hJ ι hιO x)) w) (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans
-        (by rw [hv])
+      (IntegrableModel.lift hJ ι hιO x)) w)
+        (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans (by rw [hv])
 
 open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
