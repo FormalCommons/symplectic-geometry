@@ -213,8 +213,8 @@ private theorem contMDiffAt_endFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 
       (hρ.contMDiffAt.mul hk.contMDiffAt))
   · -- Near the end, it is `c + ε (eˢ − 1)`.
     refine hk.contMDiffAt.congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
-      (show q.1 ∈ Ioi (-δ / 2) by simp only [mem_Ioi]; linarith)] with r hr
+    filter_upwards [continuousAt_fst.eventually_const_lt (show -δ / 2 < q.1 by linarith)]
+      with r hr
     exact endFunction_of_ge hδ0 (le_of_lt hr)
 
 /-- Along the end, the function on the end increases strictly on `(-2δ, ∞)`. -/
