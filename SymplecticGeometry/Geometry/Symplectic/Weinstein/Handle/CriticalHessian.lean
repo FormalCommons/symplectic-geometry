@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
+import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.Morse.Hessian
@@ -165,14 +166,7 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
   -- by `i`.
   have hsplit := (hasDefiniteSplit_modelHandleBilin (k := k) (m := m) one_pos two_pos).compl₁₂
     D.toLinearEquiv hTS' (j' := j) fun v ↦ (hDj v).symm
-  have hHD : (criticalHessian 𝓘(ℝ, E) f p).toBilinForm =
-      (modelHandleBilin k m 1 2).toBilinForm.compl₁₂ D.toLinearEquiv.toLinearMap
-        D.toLinearEquiv.toLinearMap :=
-    -- The forms are taken on the tangent space and on `E`, so `rw` misses the evaluation lemmas.
-    LinearMap.ext₂ fun u w ↦ (ContinuousLinearMap.toBilinForm_apply _ u w).trans <|
-      (hH u w).trans <| ((LinearMap.compl₁₂_apply _ _ _ u w).trans
-        (ContinuousLinearMap.toBilinForm_apply _ _ _)).symm
-  exact hHD ▸ hsplit
+  exact ContinuousLinearMap.toBilinForm_eq_compl₁₂_iff.2 hH ▸ hsplit
 
 end IsWeinsteinStructure
 

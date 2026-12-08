@@ -70,6 +70,8 @@ applied to a single form, so its sublevel sets `{x | B x x ≤ c}` are compact.
 
 * `ContinuousLinearMap.toContinuousBilinearMap_toBilinForm`:
   `L.toBilinForm.toContinuousBilinearMap = L`.
+* `ContinuousLinearMap.toBilinForm_eq_compl₁₂_iff`: the bilinear form of `B'` is the pullback
+  of that of `B` along `f` and `g` exactly when `B' u w = B (f u) (g w)`.
 * `ContinuousLinearEquiv.toBilinForm_bilinearCongr`: carrying a form along `e` is
   `LinearMap.BilinForm.congr` along `e`.
 * `ContinuousLinearEquiv.nondegenerate_bilinearCongr_sub_flip_iff`: it preserves the
@@ -125,6 +127,16 @@ theorem toContinuousBilinearMap_toBilinForm
     [ContinuousSMul 𝕜 V] [FiniteDimensional 𝕜 V] [T2Space V]
     (L : V →L[𝕜] V →L[𝕜] 𝕜) : L.toBilinForm.toContinuousBilinearMap = L :=
   (rfl)
+
+/-- The bilinear form of a continuous bilinear form `B'` on `W` is the pullback
+`B.toBilinForm.compl₁₂ f g` of that of a continuous bilinear form `B` on `X` along linear maps
+`f g : W →ₗ[𝕜] X` exactly when `B' u w = B (f u) (g w)` for all `u` and `w`. -/
+theorem toBilinForm_eq_compl₁₂_iff {𝕜 X W : Type*} [NormedField 𝕜]
+    [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X]
+    [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
+    {B : X →L[𝕜] X →L[𝕜] 𝕜} {B' : W →L[𝕜] W →L[𝕜] 𝕜} {f g : W →ₗ[𝕜] X} :
+    B'.toBilinForm = B.toBilinForm.compl₁₂ f g ↔ ∀ u w, B' u w = B (f u) (g w) := by
+  simp [LinearMap.ext_iff₂]
 
 section BilinearCongr
 

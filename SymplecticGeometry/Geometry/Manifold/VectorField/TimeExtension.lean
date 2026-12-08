@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.TimeExtension
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 
 /-!
@@ -17,11 +17,12 @@ extension operator from `[0, 1]` applies to `t ↦ Z t x` at each point `x`; thi
 `SymplecticGeometry.timeExtendVectorField Z` over `ℝ` that agrees with `Z` at the times of
 `[0, 1]` and vanishes at every time at a point where `Z` vanishes at every time.
 
-The main result is that the extension keeps joint smoothness: if `(r, x) ↦ (x, Z r x)` is smooth
-on `univ ×ˢ U` for an open `U ⊆ M`, then so is `(t, x) ↦ (x, timeExtendVectorField Z t x)`, on
-`univ ×ˢ U ⊆ ℝ × M`. Read in a tangent trivialization of `M`, which does not involve the time, the
-coordinates of the extension are the time extension `SymplecticGeometry.timeExtend` of those of
-`Z`, so `ContMDiffOn.totalSpaceMk_timeExtend` applies.
+On the tangent bundle, this extension is the extension `SymplecticGeometry.timeExtendSection`
+of a family of sections of a vector bundle, which reads the fibres in trivializations
+(`SymplecticGeometry.timeExtendSection_eq_timeExtendVectorField`). The main result, that the
+extension keeps joint smoothness, follows from that of `timeExtendSection`: if
+`(r, x) ↦ (x, Z r x)` is smooth on `univ ×ˢ U` for an open `U ⊆ M`, then so is
+`(t, x) ↦ (x, timeExtendVectorField Z t x)`, on `univ ×ˢ U ⊆ ℝ × M`.
 
 ## Main definitions
 
@@ -36,6 +37,8 @@ coordinates of the extension are the time extension `SymplecticGeometry.timeExte
   the values of the family at that point.
 * `SymplecticGeometry.timeExtendVectorField_eq_zero`: the extension vanishes at a point where
   the family vanishes at every time.
+* `SymplecticGeometry.timeExtendSection_eq_timeExtendVectorField`: on the tangent bundle, the
+  extension of a family of sections is that of the family of vector fields.
 * `ContMDiffOn.timeExtendVectorField`, `ContMDiff.timeExtendVectorField`: the extension of a
   jointly smooth family is jointly smooth.
 
@@ -102,6 +105,28 @@ theorem timeExtendVectorField_smul (c : ℝ) (Z : unitInterval → Π x : M, Tan
   funext t x
   exact congrFun (timeExtend_smul (F := E) c fun q : unitInterval × M ↦ Z q.1 q.2) (t, x)
 
+section Tangent
+
+variable [IsManifold I 1 M]
+
+/-- On the tangent bundle, the extension of a family of sections is the extension
+`timeExtendVectorField` of the family of vector fields. -/
+theorem timeExtendSection_eq_timeExtendVectorField
+    (Z : unitInterval → Π x : M, TangentSpace I x) :
+    timeExtendSection E Z = timeExtendVectorField Z := by
+  funext t x
+  set e := trivializationAt E (TangentSpace I) x
+  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
+  have hL (v : TangentSpace I x) : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v :=
+    (congrFun (e.coe_linearMapAt_of_mem hx) v).symm
+  rw [← e.symm_apply_apply_mk hx (timeExtendSection E Z t x), ← e.symm_apply_apply_mk hx
+    (timeExtendVectorField Z t x), trivializationAt_timeExtendSection Z x hx,
+    hL (timeExtendVectorField Z t x), timeExtendVectorField_def]
+  exact congrArg _ ((LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ x) _
+    (t, x)).trans (timeExtend_congr (fun r ↦ (hL (Z r x)).symm) t)).symm
+
+end Tangent
+
 end SymplecticGeometry
 
 section Smooth
@@ -120,15 +145,9 @@ theorem ContMDiffOn.timeExtendVectorField {Z : unitInterval → Π x : M, Tangen
       (fun q : unitInterval × M ↦ (⟨q.2, Z q.1 q.2⟩ : TangentBundle I M)) (univ ×ˢ U)) :
     ContMDiffOn (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun p : ℝ × M ↦ (⟨p.2, timeExtendVectorField Z p.1 p.2⟩ : TangentBundle I M))
-      (univ ×ˢ U) :=
-  hZ.totalSpaceMk_timeExtend hU fun x₀ x hx t ↦ by
-    -- At `x`, the coordinates are read through the linear map `e.linearMapAt ℝ x`, which does
-    -- not depend on the time.
-    set e := trivializationAt E (TangentSpace I) x₀
-    have hL (v : TangentSpace I x) : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v := by
-      rw [e.coe_linearMapAt_of_mem hx]
-    exact (hL _).trans <| (LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ x) _
-      (t, x)).trans (timeExtend_congr (fun s ↦ (hL (Z s x)).symm) t)
+      (univ ×ˢ U) := by
+  rw [← timeExtendSection_eq_timeExtendVectorField]
+  exact hZ.timeExtendSection (F' := E) hU
 
 /-- The extension `timeExtendVectorField Z` over `ℝ` of a jointly smooth family `Z` of vector
 fields over `unitInterval` is jointly smooth. The manifold `M` may have boundary. -/

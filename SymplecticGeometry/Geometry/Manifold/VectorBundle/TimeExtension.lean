@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.VectorField.TimeExtension
+public import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 
 /-!
 # Time extension of families of sections of a vector bundle
@@ -28,7 +28,8 @@ jointly smooth, on a manifold `X` possibly with boundary.
 
 The construction adapts `SymplecticGeometry.timeExtendVectorField`, which needs no trivialization
 since the tangent spaces of a manifold are its model space; on the tangent bundle the two agree
-(`SymplecticGeometry.timeExtendSection_eq_timeExtendVectorField`).
+(`SymplecticGeometry.timeExtendSection_eq_timeExtendVectorField`, in
+`Geometry/Manifold/VectorField/TimeExtension.lean`).
 
 ## Main definitions
 
@@ -167,28 +168,6 @@ theorem timeExtendSection_smul (c : ℝ) (s : unitInterval → Π x, E' x) :
     Pi.smul_apply, ← e.symmₗ_apply (R := ℝ) hx, ← e.symmₗ_apply (R := ℝ) hx, map_smul]
 
 end Linear
-
-section Tangent
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-
-/-- On the tangent bundle, the extension of a family of sections is the extension
-`timeExtendVectorField` of the family of vector fields. -/
-theorem timeExtendSection_eq_timeExtendVectorField
-    (Z : unitInterval → Π x : M, TangentSpace I x) :
-    timeExtendSection E Z = timeExtendVectorField Z := by
-  funext t x
-  set e := trivializationAt E (TangentSpace I) x
-  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
-  have hL (v : TangentSpace I x) : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v :=
-    (congrFun (e.coe_linearMapAt_of_mem hx) v).symm
-  rw [← e.symm_apply_apply_mk hx (timeExtendSection E Z t x), ← e.symm_apply_apply_mk hx
-    (timeExtendVectorField Z t x), trivializationAt_timeExtendSection Z x hx,
-    hL (timeExtendVectorField Z t x), timeExtendVectorField_def]
-  exact congrArg _ ((LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ x) _
-    (t, x)).trans (timeExtend_congr (fun r ↦ (hL (Z r x)).symm) t)).symm
-end Tangent
 
 end SymplecticGeometry
 

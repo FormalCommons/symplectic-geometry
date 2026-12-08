@@ -59,6 +59,12 @@ Tau Ceti's
 `TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
 `𝓘(𝕜, X)`.
 
+Any section of a pull-back `g *ᵖ E` along a continuous map `g`, not only the pull-back of a
+section of `E`, has the linearization of the same vectors read as a section of `E` along `g`
+(`TauCeti.sectionLinearization_id_pullback`), since the preferred trivialization of the
+pull-back at `y` is the pull-back of that of `E` at `g y`; this extends Tau Ceti's
+`TauCeti.sectionLinearization_pullback`, whose proof it follows.
+
 The linearization of a section of a direct sum `E₁ ×ᵇ E₂` is the pair of the linearizations of
 its two components, when their fibre coordinates are differentiable
 (`TauCeti.sectionLinearization_prod`): the preferred trivialization of `E₁ ×ᵇ E₂` is the product
@@ -106,6 +112,8 @@ one map follow from these.
 * `TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`: the same finiteness for
   zeros with surjective linearization, the model space and the fibre having equal finite
   dimension.
+* `TauCeti.sectionLinearization_id_pullback`: the linearization of any section of a pull-back
+  `g *ᵖ E` is that of the same vectors read as a section of `E` along `g`.
 * `TauCeti.sectionLinearization_prod`: the linearization of a section of a direct sum is the
   pair of the linearizations of its components.
 * `TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero`: at a zero of a section,
@@ -243,6 +251,36 @@ theorem finite_setOf_eq_zero_of_surjective_sectionLinearization [CompactSpace M]
     exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective hfin (hreg z hz)
 
 end Derivative
+
+section Pullback
+
+variable {𝕜 EM HM M B F K : Type*} {E : B → Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] [TopologicalSpace HM]
+  {I : ModelWithCorners 𝕜 EM HM} [TopologicalSpace M] [ChartedSpace HM M]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace B]
+  [∀ a, TopologicalSpace (E a)] [TopologicalSpace (TotalSpace F E)]
+  [∀ a, AddCommGroup (E a)] [∀ a, Module 𝕜 (E a)] [FiberBundle F E] [VectorBundle 𝕜 F E]
+  [FunLike K M B] [ContinuousMapClass K M B]
+
+/-- **The linearization of a section of a pull-back.** For a continuous map `g : M → B` and any
+section `s` of the pull-back `g *ᵖ E`, the linearization of `s` is that of the same family of
+vectors read as a section of `E` along `g`. Unlike Tau Ceti's
+`TauCeti.sectionLinearization_pullback`, the section need not be the pull-back of a section of
+`E`, and no smoothness is assumed. -/
+theorem sectionLinearization_id_pullback (g : K) (s : ∀ y, ((g : M → B) *ᵖ E) y) (y : M) :
+    sectionLinearization (F := F) I _root_.id s y =
+      sectionLinearization (F := F) I g (fun z ↦ (s z : E (g z))) y := by
+  refine sectionLinearization_def.trans (Eq.trans ?_
+    (sectionLinearization_def (F := F) (E := E) (b := g) (s := fun z ↦ (s z : E (g z)))).symm)
+  ext v
+  simp only [ContinuousLinearMap.comp_apply, trivializationAt,
+    FiberBundle.pullback_trivializationAt', Trivialization.pullback_apply,
+    Trivialization.pullback_symmL_apply, id_eq]
+  -- Both sides use the trivialization at `g y`; they differ only in how the pull-back fibre and
+  -- the fibre `E (g y)` are written, which agree by definition of the pull-back bundle.
+  rfl
+
+end Pullback
 
 end TauCeti
 
