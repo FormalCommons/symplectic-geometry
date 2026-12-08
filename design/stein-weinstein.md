@@ -408,13 +408,14 @@ such that the pullback
 `(SmoothForm.mpullback e _ ω, VectorField.mpullback _ _ e X, f ∘ e)` is
 `AreWeinsteinHomotopic` to the Stein structure
 $(\omega_\psi,$ `dCLiouvilleField ψ`$,\psi)$ of `IsSteinFunction.isWeinsteinStructure`.
-Proof: row 20 gives `J'` and `(ω', X', f')` on `M`, Stein on `⊤`; `N`
-is the integrable model of `J'.restrictOpen ⊤` (row 19f1) and `e` its
-identification with `M`; `ψ = f' ∘ e`, a Stein function by the
-definition of `IsSteinStructureOn`, whose form and field are the
-pullbacks of `ω'` and `X'` (the same fields); the pullback along `e` of
-the homotopy of row 20 is the homotopy. Completeness holds since `X'`
-is complete and `e` a diffeomorphism. A manifold over
+Proof: row 20 gives `J'` and `(ω', X', f')` on `M`, Stein on `⊤`;
+row 27d2 (`IsSteinStructureOn.exists_isSteinFunction_of_top`), with
+the Weinstein structure `(ω', X', f')`, gives `N`, `e` and
+`ψ = f' ∘ e`, whose form and field are the pullbacks of `ω'` and `X'`,
+and the Weinstein structure of `ψ`, which gives
+`IsGeneralizedMorse E ψ` and the completeness of
+`dCLiouvilleField ψ`; the pullback along `e` of the homotopy of row 20
+is the homotopy. A manifold over
 `EuclideanSpace ℝ (Fin (2 * n))` is one over `EuclideanSpace ℂ (Fin n)`
 after composing its charts with a real linear isometry, so the complex
 model loses no generality; it is the model the part works on (*Signs
@@ -427,7 +428,7 @@ The building issue checks Theorem 1.1 (a) and Theorem 13.9 for a
 dimension hypothesis; the design of rows 19 and 20 assumes none, and
 if the book has one, `ERRATA.md` records whether the proof needs it.
 
-Expected size: 250 lines.
+Expected size: 150 lines.
 
 ### `Geometry/Manifold/Complex/JConvex/`
 
@@ -15301,7 +15302,8 @@ is the identity, so `θ = fE` there, and the functions of the family are
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
   homotopy `(ω, X, ft)` with `ft 0 = f`,
   `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
-  `f > a`, `ft 1 = θ` near
+  `f > a`, `ft t = f` at each critical point `x` of `f` with
+  `c₄ ≤ f x`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
   outside `(a, c₄)` regular for every `ft t`.
   Expected size: 300 lines.
@@ -17576,7 +17578,8 @@ homotopies, so `fun j _ ↦ b j` is a barrier of both, and of the
 rescaling by 18a, which keeps the function. After them the function
 `f₀` is Morse with distinct critical values. Its critical points are
 then enumerated by value, `p 0, p 1, …`, finitely or infinitely many
-(`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`); write
+(`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`, with
+the injectivity from row 20b, and row 20j); write
 `N` for their number (`N = ∞` allowed), and call the interval
 `(f₀ (p k), f₀ (p (k + 1)))` the gap `k`, unbounded above for
 `k = N - 1`. A bounded gap holds finitely many `b j`, and so does
@@ -17648,7 +17651,10 @@ step `N - 1`: the levels of gap `N - 1` are the `b` of row 20h, with
 its `a` and `l` in `(d_{N-1} 1, min (d_{N-1} 1 + δ) (β (N - 1)))`, and
 row 20h moves them. The slides are constant homotopies, one after each
 step in the sequence that row 20d glues, with `isRegularBarrier_const`
-replaced by a barrier whose levels move.
+replaced by the barrier of row 20i, whose level `j` moves linearly in
+time from its place before the slide to its place after; the segment
+lies in `(d_k 1, f₀ (p (k + 1)))` for a level of gap `k`, and is a
+point for the others, so every level is regular at every time.
 
 *Properness of the limit.* `f ∞ = f_{k+1}` near `D_k`, and
 `f ∞ > a_{k+1} > d_k 1 > f₀ (p k)` off it, so `{f ∞ ≤ c}` lies in
@@ -17835,20 +17841,54 @@ The rows.
   issue first searches `Handle/Attachment.lean` (its flow-time maps and
   `exists_diffeomorph_image_sublevel_eq`) and Tau Ceti's `Morse/` for
   the diffeomorphism. 450 lines.
+- **Row 20i** (`Weinstein/Homotopy.lean`). A barrier that moves
+  linearly. `isRegularBarrier_one_sub_mul_add_mul`: for a family
+  `f : unitInterval → M → ℝ` and `b b' : ℕ → ℝ`, both strictly
+  increasing and tending to infinity, with
+  `hf : ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) ((1 - t) * b k + t * b' k)`,
+  `IsRegularBarrier E f fun k t ↦ (1 - t) * b k + t * b' k`. Proof:
+  smooth in `t` through `contMDiff_subtypeVal_Icc`; strictly increasing
+  in `k` at each time, as a combination with nonnegative weights, not
+  both zero, of two strictly increasing sequences; at least
+  `min (b k) (b' k)`, so tending to infinity uniformly. The case
+  `b = b'` is `isRegularBarrier_const`. Row 20 uses it with `f`
+  constant, for the slides of *Barriers*. Builds on row 7. 60 lines.
+- **Row 20j** (`Order/SuccPred/LinearLocallyFinite.lean`). Enumerating a
+  set by the values of a function.
+  `Set.InjOn.exists_equiv_strictMono_of_finite_inter_preimage_Iic`: for
+  `β` a linear order, `g : α → β` and `S : Set α` with
+  `hg : InjOn g S` and `hS : ∀ c, (S ∩ g ⁻¹' Iic c).Finite`, there are
+  `n : ℕ∞` and `e : {k : ℕ // (k : ℕ∞) < n} ≃ S` with
+  `StrictMono fun k ↦ g (e k)`. `n = 0` when `S` is empty (`M`
+  empty in row 20), which is why `e` is an equivalence and not a
+  sequence `ℕ → α`. Proof: `S` with the order pulled back along `g`
+  (`LinearOrder.lift'`, by `hg`) has finite lower sets, so its closed
+  intervals are finite and it is a `LocallyFiniteOrder`
+  (`LocallyFiniteOrder.ofFiniteIcc`) with a least element when
+  nonempty; if `S` is finite, Mathlib's
+  `Finset.orderIsoOfFin` (or `Fintype.orderIsoFinOfCardEq`) gives `e`,
+  and otherwise `S` has no greatest element and
+  `orderIsoNatOfLinearSuccPredArch`, with
+  `LinearLocallyFiniteOrder.succOrder`, gives it with `n = ⊤`. Row 20
+  uses it for the enumeration `p` of the critical points of `f₀` by
+  value under *Levels fixed in advance*, with `S` the critical points
+  and `g = f₀`. Builds on no row. 100 lines.
 - **Row 20** (`Weinstein/Stein/Exhaustion.lean`). The theorem
   `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`:
   for `M` Hausdorff and `hW : IsWeinsteinStructure ω X f`, there are
   an almost complex structure `J'` and a Weinstein structure
   `(ω', X', f')` with `AreWeinsteinHomotopic ω X f ω' X' f'` and
   `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b, with one
-  constant barrier `b`; the steps above by row 19 and row 20h, each
-  rescaled by row 20e, with the slides of *Barriers* between them; their
+  constant barrier `b`; the enumeration of the critical points by row
+  20j; the steps above by row 19 and row 20h, each
+  rescaled by row 20e, with the slides of *Barriers* between them, each
+  with the barrier of row 20i; their
   gluing by row 20d, with the barrier of *Barriers*, which starts at
   `b`, with `W ∞` and `J ∞` and the Stein structure of the
   rescaled `W ∞` on `⊤` by row 20g (`.congr` on each `D_k`, then
   `.iSup`); `isWeinsteinHomotopy_rescale` at the start and row 20f at
   the end; joined by `IsWeinsteinHomotopy.trans` at matching barriers.
-  The function `f'` is `exp ∘ f ∞`. 500 lines.
+  The function `f'` is `exp ∘ f ∞`. 400 lines.
 
 #### Real analytic approximation and complexification
 
@@ -21030,8 +21070,10 @@ In this order; each is blocked by the ones listed. All are parts of
 | 20f | Moving the function by an unbounded reparametrization | `Weinstein/Rescale.lean` | 7 | 150 |
 | 20g | Stein structures on unions and limits | `Stein/Union.lean` | 19j | 300 |
 | 20h | The end without critical points | `Stein/End.lean` | 16c, 20g | 450 |
-| 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 19, 20b, 20d, 20e, 20f, 20g, 20h | 500 |
-| 21 | From Weinstein to Stein up to homotopy; first milestone | `Stein/Basic.lean` | 9, 20 | 250 |
+| 20i | A barrier that moves linearly | `Weinstein/Homotopy.lean` | 7 | 60 |
+| 20j | Enumerating a set by the values of a function | `Order/SuccPred/LinearLocallyFinite.lean` | — | 100 |
+| 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 19, 20b, 20d, 20e, 20f, 20g, 20h, 20i, 20j | 400 |
+| 21 | From Weinstein to Stein up to homotopy; first milestone | `Stein/Basic.lean` | 9, 20, 27d2 | 150 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
 | 22b | The model form on a disc bundle | `Fibration/DiscBundle/Basic.lean` | — | 400 |
 | 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
