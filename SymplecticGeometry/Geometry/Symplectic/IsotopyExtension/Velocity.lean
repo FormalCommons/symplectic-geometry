@@ -73,6 +73,11 @@ connected.
 
 * `TauCeti.SmoothIsotopy.velocityForm_apply`, `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm`:
   the velocity form and its slices on a spatial vector `v` give `σ (∂ₜ F (t, x), dF_t v)`.
+* `TauCeti.SmoothIsotopy.velocityForm_eq_zero_iff`: the velocity form is zero when its slices
+  are.
+* `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`: for an isotopy that is
+  the restriction of a smooth map `G` on `ℝ × P`, the slices of the velocity form are those of
+  `ι_{∂_t} G^* σ`.
 * `TauCeti.SmoothIsotopy.eq_mfderiv_of_forall_eq_mpullback_prodMk_velocityForm`: for a
   nondegenerate `σ` and manifolds of the same dimension, the velocity `∂ₜ F (t, x)` is the only
   vector at `F (t, x)` whose contraction with `σ`, pulled back by `F_t`, is the slice of the
@@ -190,8 +195,7 @@ theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
   exact congrArg (fun w ↦ (F.velocityForm σ).val (t, x) ![w]) (mfderiv_prodMk_right_apply v)
 
 /-- **A velocity form vanishes when its slices do.** The velocity form of `F` is zero exactly
-when its slice at every time `t` is zero. On the unit time vector it is
-`σ (∂ₜ F, ∂ₜ F) = 0` in any case. -/
+when its slice at every time `t` is zero. -/
 theorem velocityForm_eq_zero_iff :
     F.velocityForm σ = 0 ↔ ∀ t, SmoothForm.mpullback (Prod.mk t)
       (contMDiff_const.prodMk contMDiff_id) (F.velocityForm σ) = 0 := by
@@ -205,7 +209,8 @@ theorem velocityForm_eq_zero_iff :
     refine (congrArg (fun w ↦ α ![w]) (mfderiv_prodMk_right_apply v).symm).trans ?_
     refine (SmoothForm.mpullback_apply_one _ (contMDiff_const.prodMk contMDiff_id) _ x v).symm.trans
       ?_
-    exact congrArg (fun β : SmoothForm J P ℝ 1 ↦ β.val x ![v]) (h t)
+    exact (congrArg (fun β : SmoothForm J P ℝ 1 ↦ β.val x ![v]) (h t)).trans
+      (by rw [SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply])
   -- On the unit time vector `T = (1, 0)`, it is `σ (∂ₜ F, ∂ₜ F) = 0`.
   set T : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))
   have hT : α ![T] = 0 := by
@@ -228,9 +233,8 @@ theorem velocityForm_eq_zero_iff :
       rw [smul_zero, zero_add]
   refine (congrArg (fun w ↦ α ![w]) hw).trans ?_
   rw [ContinuousAlternatingMap.vecCons_add, ContinuousAlternatingMap.vecCons_smul, hT, hW,
-    smul_zero, add_zero]
-  -- The value of the zero form is zero by definition.
-  rfl
+    smul_zero, add_zero, SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero,
+    Pi.zero_apply]
 
 /-- **Velocity forms of restrictions to `[0, 1]`.** If `F (t, x) = G (t, x)` on `[0, 1] × P` for a
 smooth map `G : ℝ × P → M`, the slice at time `t` of the velocity form of `F` is the slice at

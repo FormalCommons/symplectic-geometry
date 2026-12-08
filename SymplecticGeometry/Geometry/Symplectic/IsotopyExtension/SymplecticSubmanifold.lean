@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
@@ -136,7 +137,7 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
           τ.timeInterior :=
       Subtype.ext (funext fun x ↦ by
         rw [SmoothForm.coe_interiorProduct, Diffeotopy.coe_smoothVelocity, hX t x (hUt t x)]
-        rfl)
+        exact (SmoothBundleForm.neg_apply _ x).symm)
     rw [hι, add_neg_cancel, map_zero]
   · -- `Ψ_t^* e_t^* σ = Ψ_t^* τ_t = τ_0 = i^* σ`.
     have h₀ : SmoothForm.mpullback (e.timeSlice 0) (e.timeSlice 0).contMDiff σ =
@@ -150,6 +151,7 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
         SmoothForm.mpullback i i.contMDiff σ := by
       refine Subtype.ext (funext fun x ↦ ?_)
       rw [← hslice t, hΨ t x fun s _ ↦ hUt s _, ← h₀, ← hslice 0]
+      -- The real time `((0 : unitInterval) : ℝ)` is `0` by definition.
       rfl
     have hf : (fun q ↦ e (t, Ψ (t, q))) = ⇑(e.timeSlice t) ∘ ⇑(Ψ.timeSlice t) :=
       funext fun q ↦ by simp [SmoothIsotopy.timeSlice_apply, Diffeotopy.timeSlice_apply]
