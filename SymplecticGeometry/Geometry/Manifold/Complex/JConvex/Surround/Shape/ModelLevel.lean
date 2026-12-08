@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
@@ -83,7 +84,9 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   is negative on the nonzero vectors of the core `ℝᵏ × 0`
   (`SymplecticGeometry.modelHandleBilin_apply_self_neg`), for `0 < b` positive on the nonzero
   vectors of the kernel of `π₀` (`SymplecticGeometry.modelHandleBilin_apply_self_pos`), and it
-  pairs these two subspaces to zero (`SymplecticGeometry.modelHandleBilin_apply_eq_zero`).
+  pairs these two subspaces to zero (`SymplecticGeometry.modelHandleBilin_apply_eq_zero`). So
+  for `0 < a` and `0 < b` it splits definitely along the core and multiplication by `i`, with
+  the complement `0 × ℂᵐ` (`SymplecticGeometry.hasDefiniteSplit_modelHandleBilin`).
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,
@@ -397,6 +400,31 @@ theorem modelHandleBilin_apply_eq_zero (a b : ℝ)
   obtain ⟨x, rfl⟩ := hz
   rw [ContinuousLinearMap.coe_coe, modelHandleBilin_apply]
   exact fderiv_modelHandle_modelDisc_apply_eq_zero a b x hw
+
+/-- For `0 < a` and `0 < b`, the bilinear form of the model handle function splits definitely
+along the core `ℝᵏ × 0` and multiplication by `i`, with the complement `0 × ℂᵐ`
+(`LinearMap.BilinForm.HasDefiniteSplit`). -/
+theorem hasDefiniteSplit_modelHandleBilin {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (modelHandleBilin k m a b).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (modelDisc k m).toLinearMap)
+      ((LinearMap.lsmul ℂ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+        Complex.I).restrictScalars ℝ) := by
+  have hQ (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      (modelHandleBilin k m a b).toBilinForm.toQuadraticMap v = modelHandleBilin k m a b v v :=
+    (LinearMap.BilinMap.toQuadraticMap_apply _ v).trans
+      (ContinuousLinearMap.toBilinForm_apply _ v v)
+  have hK := (ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst (k := k) (m := m)).ge
+  refine LinearMap.BilinForm.hasDefiniteSplit_def.2 ⟨LinearMap.ker (LinearMap.fst ℝ _ _),
+    fun v hv ↦ ?_, isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst,
+    fun ⟨v, hv⟩ hv0 ↦ ?_, fun ⟨v, hv⟩ hv0 ↦ ?_, fun v hv w hw ↦ ?_⟩
+  · rw [LinearMap.mem_ker, LinearMap.fst_apply] at hv ⊢
+    simp [hv]
+  · rw [QuadraticMap.restrict_apply, neg_apply, neg_pos, hQ]
+    exact modelHandleBilin_apply_self_neg b ha hv fun h ↦ hv0 (Subtype.ext h)
+  · rw [QuadraticMap.restrict_apply, hQ]
+    exact modelHandleBilin_apply_self_pos a hb (hK hv) fun h ↦ hv0 (Subtype.ext h)
+  · exact (ContinuousLinearMap.toBilinForm_apply _ v w).trans
+      (modelHandleBilin_apply_eq_zero a b hv (hK hw))
 
 /-- At a point `ι₀ y` of the core, for `g : ℝ → ℝ` that is `C²` at the value there, the Levi form
 of `g ∘ (b t - a s)` pairs the tangent vector `ι₀ x` of the core with a vector `n` of the kernel
