@@ -8,11 +8,13 @@ module
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
+public import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Diffeotopy
 public import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.IsSymplectic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
@@ -79,6 +81,12 @@ connected.
 * `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_restrict`: the slices of the velocity form
   of a restriction (`TauCeti.SmoothIsotopy.restrict`, in
   `SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Basic`) are the restrictions of the slices.
+* `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_of_forall_apply_eq`: the chain rule for
+  the slices of the velocity form of an isotopy `(t, x) ↦ F (t, χ (t, x))`.
+* `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_precompDiffeotopy`: for a diffeotopy `Ψ`
+  of the source with velocity `X_t`, the slice at `t` of the velocity form of
+  `F.precompDiffeotopy Ψ` (in `SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Diffeotopy`)
+  is `Ψ_t^* (γ_t + ι_{X_t} F_t^* σ)`, with `γ_t` the slice of the velocity form of `F`.
 * `TauCeti.SmoothIsotopy.exists_opens_forall_apply_eq_of_forall_isCompact`: if the restriction
   of an isotopy to an open `V ⊇ Q` agrees on each compact subset of `V` with a diffeotopy of a
   given kind, the isotopy agrees with one on an open neighbourhood of `Q`.
@@ -281,6 +289,79 @@ theorem exists_opens_forall_apply_eq_of_forall_isCompact [FiniteDimensional ℝ 
   simpa [hf₀] using this
 
 end Restrict
+
+/-! ### Composition with a family of maps of the source -/
+
+section Comp
+
+variable {E'' H'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
+  {J' : ModelWithCorners ℝ E'' H''} {P' : Type*} [TopologicalSpace P'] [ChartedSpace H'' P']
+  [IsManifold J' ∞ P'] {g₀ g₁ : C^∞⟮J', P'; I, M⟯}
+
+/-- **The chain rule for velocity forms.** Let `G` be a smooth isotopy with
+`G (t, x) = F (t, χ (t, x))` for a map `χ : [0, 1] × P' → P` differentiable at `(t, x)`. Then the
+slice at time `t` of the velocity form of `G` sends `v` at `x` to the sum of the slice of the
+velocity form of `F` at `χ (t, x)` on `dχ_t v` and of `σ (dF_t (∂ₜ χ (t, x)), dF_t (dχ_t v))`. -/
+theorem mpullback_prodMk_velocityForm_of_forall_apply_eq (G : SmoothIsotopy g₀ g₁)
+    {χ : unitInterval × P' → P} (hG : ∀ p, G p = F (p.1, χ p)) {t : unitInterval} {x : P'}
+    (hχ : MDifferentiableAt ((𝓡∂ 1).prod J') J χ (t, x)) (v : E'') :
+    (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+        (G.velocityForm σ)).val x ![v] =
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+          (F.velocityForm σ)).val (χ (t, x)) ![mfderiv J' J (fun y ↦ χ (t, y)) x v] +
+        σ.val (F (t, χ (t, x)))
+          ![mfderiv J I (fun y ↦ F (t, y)) (χ (t, x)) (mfderiv (𝓡∂ 1) J (fun s ↦ χ (s, x)) t 1),
+            mfderiv J I (fun y ↦ F (t, y)) (χ (t, x)) (mfderiv J' J (fun y ↦ χ (t, y)) x v)] := by
+  have hF := F.contMDiff.mdifferentiableAt (x := (t, χ (t, x))) (by simp)
+  have hG' : (G : unitInterval × P' → M) = fun p ↦ F (p.1, χ p) := funext hG
+  -- The time derivative of `s ↦ F (s, χ (s, x))` splits into the partial derivatives of `F`.
+  have htime : mfderiv (𝓡∂ 1) I (fun s ↦ F (s, χ (s, x))) t 1 =
+      mfderiv (𝓡∂ 1) I (fun s ↦ F (s, χ (t, x))) t 1 +
+        mfderiv J I (fun y ↦ F (t, y)) (χ (t, x)) (mfderiv (𝓡∂ 1) J (fun s ↦ χ (s, x)) t 1) := by
+    have hχt : MDifferentiableAt (𝓡∂ 1) J (fun s ↦ χ (s, x)) t :=
+      hχ.comp t (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
+    exact DFunLike.congr_fun (hF.hasMFDerivAt_comp_prodMk (f := id) (g := fun s ↦ χ (s, x))
+      (hasMFDerivAt_id t) hχt.hasMFDerivAt).mfderiv 1
+  -- The space derivative of `y ↦ F (t, χ (t, y))` is that of `F_t` after that of `χ_t`.
+  have hspace : mfderiv J' I (fun y ↦ F (t, χ (t, y))) x v =
+      mfderiv J I (fun y ↦ F (t, y)) (χ (t, x)) (mfderiv J' J (fun y ↦ χ (t, y)) x v) :=
+    mfderiv_comp_apply (g := fun y ↦ F (t, y)) (f := fun y ↦ χ (t, y)) x
+      (hF.comp (χ (t, x)) (mdifferentiableAt_const.prodMk mdifferentiableAt_id))
+      (hχ.comp x (mdifferentiableAt_const.prodMk mdifferentiableAt_id)) v
+  rw [mpullback_prodMk_velocityForm σ G t x v,
+    mpullback_prodMk_velocityForm σ F t (χ (t, x)) (mfderiv J' J (fun y ↦ χ (t, y)) x v), hG',
+    htime, hspace,
+    ← SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_add_left, SmoothBundleForm.eval₂_apply,
+    SmoothBundleForm.eval₂_apply]
+
+end Comp
+
+/-! ### Composition with a diffeotopy of the source -/
+
+/-- **The velocity form of `F` composed with a diffeotopy.** The slice at time `t` of the
+velocity form of `(t, x) ↦ F (t, Ψ (t, x))` is the pullback by `Ψ_t` of `γ_t + ι_{X_t} F_t^* σ`,
+where `γ_t` is the slice at `t` of the velocity form of `F` and `X_t` is the velocity of `Ψ`
+(`TauCeti.Diffeotopy.velocity`, as the smooth field `TauCeti.Diffeotopy.smoothVelocity`). -/
+theorem mpullback_prodMk_velocityForm_precompDiffeotopy (Ψ : Diffeotopy J ∞ P)
+    (t : unitInterval) :
+    SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+        ((F.precompDiffeotopy Ψ).velocityForm σ) =
+      SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+            (F.velocityForm σ) +
+          SmoothForm.interiorProduct (Ψ.smoothVelocity t)
+            (SmoothForm.mpullback (F.timeSlice t) (F.timeSlice t).contMDiff σ)) := by
+  refine SmoothBundleForm.ext_eval₁ fun x v ↦ ?_
+  have hΨ : (Ψ.timeSlice t : P → P) = fun y ↦ Ψ (t, y) := funext (Ψ.timeSlice_apply t)
+  have hF : (F.timeSlice t : P → M) = fun y ↦ F (t, y) := funext (F.timeSlice_apply t)
+  have hX : Ψ.velocity t (Ψ (t, x)) = mfderiv (𝓡∂ 1) J (fun s ↦ Ψ (s, x)) t 1 := by
+    rw [Diffeotopy.velocity_apply, Ψ.mfderiv_cylinderMap_time (by simp) (x, t)]
+  refine (mpullback_prodMk_velocityForm_of_forall_apply_eq σ F _ (precompDiffeotopy_apply F Ψ)
+    (Ψ.contMDiff.mdifferentiableAt (by simp)) v).trans ?_
+  rw [SmoothForm.mpullback_apply_one (⇑(Ψ.timeSlice t)), SmoothBundleForm.add_apply,
+    ContinuousAlternatingMap.add_apply, SmoothForm.coe_interiorProduct, RoughForm.interior_apply,
+    SmoothForm.coe_mpullback (⇑(F.timeSlice t)), mpullback_apply_pair,
+    Diffeotopy.coe_smoothVelocity, hΨ, hF, hX]
 
 end SmoothIsotopy
 
