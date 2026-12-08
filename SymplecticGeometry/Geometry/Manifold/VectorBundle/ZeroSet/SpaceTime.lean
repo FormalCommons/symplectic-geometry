@@ -13,7 +13,6 @@ import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.Submersion.Split
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # The zero set of a family of transverse sections in space-time
@@ -33,9 +32,9 @@ so the section is transverse to the zero section
 atlas the time `P → ℝ` is a submersion
 (`SymplecticGeometry.isSubmersion_fst_comp_coe_transverseZeroSet`): the tangent space of `P` is
 the kernel of the linearization, and transversality in the `X` direction completes any time
-component to a vector of that kernel. When `X` is compact, the time is also proper
-(`SymplecticGeometry.isProperMap_fst_comp_coe_transverseZeroSet`), since `P` is closed in
-`ℝ × X`.
+component to a vector of that kernel. When `X` is compact, the time is also proper on `P`; that
+needs only a continuous family, and is
+`VectorBundle.isProperMap_fst_comp_coe_setOfPred_eq_zero`.
 
 The linearization along the pull-back uses `TauCeti.sectionLinearization_id_pullback`, the form
 of Tau Ceti's `TauCeti.sectionLinearization_pullback` for a section of a pull-back that is not
@@ -50,8 +49,6 @@ the inclusion `y ↦ (t, y)` of a time slice.
   time slice, its linearization is that of the section at that time.
 * `SymplecticGeometry.surjective_sectionLinearization_pullback_snd`: it is transverse to the
   zero section.
-* `SymplecticGeometry.isProperMap_fst_comp_coe_transverseZeroSet`: on a compact `X`, the time
-  on the zero set is proper.
 * `SymplecticGeometry.isSubmersion_fst_comp_coe_transverseZeroSet`: the time on the zero set is
   a smooth submersion.
 
@@ -136,18 +133,6 @@ theorem surjective_sectionLinearization_pullback_snd
   intro w
   obtain ⟨v, hv⟩ := hs t x hp w
   exact ⟨(0, v), (sectionLinearization_pullback_snd_apply_zero_mk hsm t x v).trans hv⟩
-
-omit [ContMDiffVectorBundle ∞ F' E' J] in
-/-- **The time is proper on the zero set of a family.** On a compact `X`, for a continuous
-family `s` of sections of `E'`, the time `(t, x) ↦ t` is a proper map on the zero set
-`{(t, x) | s t x = 0}` of the family in `ℝ × X`. -/
-theorem isProperMap_fst_comp_coe_transverseZeroSet [CompactSpace X]
-    (hs : Continuous fun p : ℝ × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2)) :
-    IsProperMap fun z : ↥{p : ℝ × X |
-        (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} ↦
-        (z : ℝ × X).1 :=
-  isProperMap_fst_of_compactSpace.comp (VectorBundle.isClosed_setOfPred_eq_zero ℝ
-    (b := Prod.snd) (s := fun p : ℝ × X ↦ s p.1 p.2) hs).isClosedEmbedding_subtypeVal.isProperMap
 
 variable [FiniteDimensional ℝ V] [J.Boundaryless] [IsManifold J ∞ X] [FiniteDimensional ℝ F']
   [FiniteDimensional ℝ E]

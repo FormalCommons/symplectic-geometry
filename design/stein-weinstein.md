@@ -21158,15 +21158,19 @@ on `X` and needs no finite dimension.
   from `hE`. With that atlas on `P`:
 
   ```lean
-  theorem isProperMap_fst_comp_coe_transverseZeroSet [CompactSpace X] :
-      IsProperMap fun z : P ↦ (z : ℝ × X).1
+  theorem VectorBundle.isProperMap_fst_comp_coe_setOfPred_eq_zero
+      [CompactSpace B] {s : T → Π x, E x}
+      (hs : Continuous fun p : T × B ↦ TotalSpace.mk' F p.2 (s p.1 p.2)) :
+      IsProperMap fun z : ↥{p : T × B | s p.1 p.2 = 0} ↦ (z : T × B).1
 
   theorem isSubmersion_fst_comp_coe_transverseZeroSet :
       Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞ fun z : P ↦ (z : ℝ × X).1
   ```
 
-  The first is Mathlib's `isProperMap_fst_of_compactSpace` composed with
-  the closed embedding of `P`, closed by
+  The first, in `Topology/VectorBundle/ZeroSet.lean` for any topological
+  `T` and a topological vector bundle over a compact `B`, applies to `P`
+  as it is. It is Mathlib's `isProperMap_fst_of_compactSpace` composed with
+  the closed embedding of the zero set, closed by
   `VectorBundle.isClosed_setOfPred_eq_zero`. For
   the second, the tangent space of `P` at `z` is the kernel of the
   linearization of `Ŝ` (`range_mfderiv_coe_transverseZeroSet`); for
