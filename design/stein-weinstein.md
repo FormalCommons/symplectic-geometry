@@ -19724,7 +19724,7 @@ setting of `Connectivity.lean` (`M` compact, a Riemannian metric on
 ι k₀ ρ₀`):
 
 ```lean
-theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt
+theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_complexLinearPart
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s₀ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y}

@@ -445,6 +445,22 @@ theorem IsAsymptoticallyHolomorphic.const_smul {s : ∀ k : ℕ, Π y, PowerBund
   rw [jetNorm_smul, dbarJetNorm_smul, mul_assoc]
   exact ⟨by gcongr; exact (hk x).1, by gcongr; exact (hk x).2⟩
 
+/-- Multiplying an asymptotically holomorphic sequence `s` by complex scalars `c k`, one for
+each `k`, whose norms are at most a constant `B` for `k` large, gives an asymptotically
+holomorphic sequence. -/
+theorem IsAsymptoticallyHolomorphic.smul_of_eventually_norm_le
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+    {c : ℕ → ℂ} {B : ℝ} (hc : ∀ᶠ k in Filter.atTop, ‖c k‖ ≤ B) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ c k • s k := by
+  refine ⟨hs.1.mono fun k hk x ↦ D.contDiffAt_reading_and_dbarReading_const_smul (hk x) (c k),
+    fun r ↦ ?_⟩
+  obtain ⟨C, hC⟩ := hs.2 r
+  refine ⟨B * C, (hC.and hc).mono fun k ⟨hk, hck⟩ x ↦ ?_⟩
+  have hB : 0 ≤ B := (norm_nonneg _).trans hck
+  rw [jetNorm_smul, dbarJetNorm_smul, mul_assoc]
+  exact ⟨mul_le_mul hck (hk x).1 (D.jetNorm_nonneg k r (s k) x) hB,
+    mul_le_mul hck (hk x).2 (D.dbarJetNorm_nonneg k r (s k) x) hB⟩
+
 /-- The **sum of asymptotically holomorphic sequences** is asymptotically holomorphic. -/
 theorem IsAsymptoticallyHolomorphic.add {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : D.IsAsymptoticallyHolomorphic s) (ht : D.IsAsymptoticallyHolomorphic t) :
