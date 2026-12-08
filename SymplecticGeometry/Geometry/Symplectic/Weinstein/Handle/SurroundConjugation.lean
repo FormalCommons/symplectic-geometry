@@ -26,12 +26,15 @@ level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' 
 
 * the restrictions of `ωE`, `XE` and `θ` to `R` form a Stein structure for the pullback of `J'`
   along `h`, and `h^* σS = ωE` and `dh (XE y) = XS (h y)` on `R`;
-* `XE` is gradient-like for `θ` on `R`;
 * `{fE < a'}` lies in `R`, where `h` is the identity and `θ = fE`;
 * at each critical point `y` of `θ` on `R` with `θ y ≤ c₀`, `h y = y`, and `θ = fE` near `y`;
 * each critical point of `fE` in `O` lies in `R`, is fixed by `h`, and `θ = fE` near it;
 * `a' ≤ θ` wherever `a' ≤ fE` on `R`;
 * for each `c ≤ c₀`, `{x ∈ R | θ x ≤ c}` is compact.
+
+When `M` is σ-compact, which holds here since `fE` is a proper map,
+`SymplecticGeometry.IsSteinConjugation.isGradientLikeAt` shows that `XE` is gradient-like for `θ`
+on `R`.
 
 The map `h` comes from `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation`, run with the
 flow of a complete field equal to `XS` near `{ψ' ≤ c₀}`, which
