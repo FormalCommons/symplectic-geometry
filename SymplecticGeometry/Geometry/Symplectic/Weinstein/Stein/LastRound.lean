@@ -20,16 +20,17 @@ sublevels.
 
 ## Main declarations
 
-* `SymplecticGeometry.SteinInductionState.antitone_iterate_v`: the positions of the barrier do
-  not rise from one state to the next.
-* `SymplecticGeometry.SteinInductionState.le_piecec_of_lt`: a lower bound for a position in the
-  states `0, …, m` bounds the barriers of the pieces before `2 m` at that index.
 * `SymplecticGeometry.SteinInductionState.nonempty_steinInduction_of_canStep`: when the rounds
   `k < N` can be taken and state `N` meets the hypotheses of the end step, there is a record of
   the induction. Piece `n < 2 N` is that of the rounds, piece `2 N` is the end step, with its
   barrier starting at the positions of state `N`, and the later pieces are constant at its end.
 
 The induction over sublevels follows the proof of Theorem 13.9 of [CieliebakEliashberg2012].
+
+The plan of the induction, by stages that are glued one after another and a separate end step
+once no critical level is left, follows the maintainer's addendum to the proposal on issue #14209
+of this repository,
+<https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 
 ## References
 
@@ -52,30 +53,6 @@ namespace SteinInductionState
 variable [T2Space M] {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {f₀ : M → ℝ} {b : ℕ → ℝ} {x₀ : Σ β, SteinInductionState ω₀ X₀ f₀ b β} {p : ℕ → M}
   {u β' : ℕ → ℝ}
-
-/-- The positions of state `k + 1` are at most those of state `k`. -/
-theorem iterate_succ_v_le (k j : ℕ) :
-    (iterate x₀ p u β' (k + 1)).2.v j ≤ (iterate x₀ p u β' k).2.v j := by
-  by_cases h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)
-  · rw [iterate_succ_v h]
-    exact (iterate x₀ p u β' k).2.next_v_le h j
-  · rw [iterate_succ_of_not h]
-
-/-- The positions of the states do not rise. -/
-theorem antitone_iterate_v (j : ℕ) : Antitone fun k ↦ (iterate x₀ p u β' k).2.v j :=
-  antitone_nat_of_succ_le fun k ↦ iterate_succ_v_le k j
-
-/-- A lower bound for position `j` in the states `0, …, m` is a lower bound for the barriers at
-`j` of the pieces `n < 2 m`. -/
-theorem le_piecec_of_lt {m j : ℕ} {y : ℝ} (hy : ∀ k ≤ m, y ≤ (iterate x₀ p u β' k).2.v j)
-    {n : ℕ} (hn : n < 2 * m) (t : unitInterval) : y ≤ piecec x₀ p u β' n j t := by
-  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [piecec_two_mul]
-    exact hy k (by omega)
-  · rw [piecec_two_mul_add_one]
-    dsimp only
-    nlinarith [mul_nonneg (unitInterval.one_sub_nonneg t) (sub_nonneg.2 (hy k (by omega))),
-      mul_nonneg (unitInterval.nonneg t) (sub_nonneg.2 (hy (k + 1) (by omega)))]
 
 /-- **The record of the induction with finitely many rounds.** On a Hausdorff manifold, let `x₀`
 be a state whose stage is `(ω₀, X₀, f₀)` and whose positions are the levels `b`, and `p`, `u`,
@@ -153,11 +130,6 @@ theorem nonempty_steinInduction_of_canStep {N : ℕ} (hσ : x₀.2.S.σ = ω₀)
     rw [mem_pieceOpens] at hx
     rw [hUf s x (hUsub (iterate_S_f_apply_lt_of_le (n := N) (by omega) hx).le), piecef_one]
     exact iterate_S_f_apply_of_le (by omega) hx
-  -- The constant barrier at the end of the end step.
-  have hcE1 : IsRegularBarrier E (fun _ ↦ ft 1) fun j _ ↦ cE j 1 :=
-    isRegularBarrier_const (hcE.strictMono 1)
-      (tendsto_atTop.2 fun C ↦ (hcE.eventually_le C).mono fun _ h ↦ h 1)
-      fun j _ ↦ hcE.isRegularValue j 1
   refine ⟨{
     ω := ω
     X := X
@@ -234,7 +206,7 @@ theorem nonempty_steinInduction_of_canStep {N : ℕ} (hσ : x₀.2.S.σ = ω₀)
     · rw [hf₂, hc₂]
       exact hcE
     · rw [hf₃ _ h, hc₃ _ h]
-      exact hcE1
+      exact hcE.comp (fun _ ↦ 1) contMDiff_const
   · -- `c_zero_zero`
     rcases Nat.eq_zero_or_pos N with rfl | hN
     · rw [show 0 = 2 * 0 from rfl, hc₂, hcE0, iterate_zero, hv₀]
@@ -252,7 +224,8 @@ theorem nonempty_steinInduction_of_canStep {N : ℕ} (hσ : x₀.2.S.σ = ω₀)
     filter_upwards [hcE.eventually_le C] with j hj n t
     rcases lt_trichotomy n (2 * N) with h | rfl | h
     · rw [hc₁ _ h]
-      exact le_piecec_of_lt (fun k hk ↦ ((hcE0 j) ▸ hj 0).trans (antitone_iterate_v j hk)) h t
+      exact le_piecec_of_lt x₀ p u β'
+        (fun k hk ↦ ((hcE0 j) ▸ hj 0).trans (antitone_iterate_v j hk)) h t
     · rw [hc₂]
       exact hj t
     · rw [hc₃ _ h]
