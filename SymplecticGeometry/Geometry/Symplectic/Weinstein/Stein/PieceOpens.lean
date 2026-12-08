@@ -44,9 +44,10 @@ infinity when every round is taken.
   `SymplecticGeometry.SteinInductionState.iterate_step_ρ_lt_piecef_apply`: the marked level
   `ρ 1` of the step of round `n / 2` bounds a sublevel of the end of piece `n` inside its open
   set, and every later piece stays above it off that open set.
-* `SymplecticGeometry.SteinInductionState.tendsto_apply_atTop_of_canStep` and
+* `SymplecticGeometry.SteinInductionState.strictMono_apply_of_canStep`,
+  `SymplecticGeometry.SteinInductionState.tendsto_apply_atTop_of_canStep` and
   `SymplecticGeometry.SteinInductionState.tendsto_iterate_step_ρ`: when every round is taken, the
-  critical values crossed and the marked levels tend to infinity.
+  critical values crossed increase strictly, and they and the marked levels tend to infinity.
 
 These are the open sets `G`, the almost complex structures `J` and the levels `e` of
 `SymplecticGeometry.SteinInduction`, for the pieces of the rounds; they follow the induction over
@@ -209,28 +210,38 @@ theorem iterate_S_a_le_apply {k n : ℕ} (hkn : k ≤ n) {x : M}
     rw [iterate_succ_S_f]
     exact le_roundHomotopy_ft_apply _ 1 (monotone_iterate_S_a hkn) ih
 
+/-- When round `k` can be taken, the critical value `f₀ (p k)` it crosses lies below the level
+`c''` of state `k + 1`. -/
+theorem apply_lt_iterate_succ_S_c'' {k : ℕ}
+    (h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
+    f₀ (p k) < (iterate x₀ p u β' (k + 1)).2.S.c'' := by
+  rw [iterate_succ_S h]
+  exact ((iterate x₀ p u β' k).2.next_S_c''_mem_Ioo h).1
+
+/-- When every round can be taken, the critical values `f₀ (p k)` crossed by the rounds increase
+strictly. -/
+theorem strictMono_apply_of_canStep
+    (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
+    StrictMono fun k ↦ f₀ (p k) :=
+  strictMono_nat_of_lt_succ fun k ↦
+    (apply_lt_iterate_succ_S_c'' (hcan k)).trans (hcan (k + 1)).c''_lt
+
 /-- When every round can be taken, the critical values `f₀ (p k)` crossed by the rounds tend to
 infinity: they increase strictly, and only finitely many critical points of `f₀` lie in a band
 above the level `c''` of the first stage. -/
 theorem tendsto_apply_atTop_of_canStep
     (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
     Tendsto (fun k ↦ f₀ (p k)) atTop atTop := by
-  -- The level `c''` of state `k + 1` lies above `f₀ (p k)`, itself above that of state `k`.
-  have hc (k : ℕ) : (iterate x₀ p u β' k).2.S.c'' < f₀ (p k) ∧
-      f₀ (p k) < (iterate x₀ p u β' (k + 1)).2.S.c'' := by
-    refine ⟨(hcan k).c''_lt, ?_⟩
-    rw [iterate_succ_S (hcan k)]
-    exact ((iterate x₀ p u β' k).2.next_S_c''_mem_Ioo (hcan k)).1
-  have hmono : StrictMono fun k ↦ f₀ (p k) :=
-    strictMono_nat_of_lt_succ fun k ↦ (hc k).2.trans (hc (k + 1)).1
+  have hmono := strictMono_apply_of_canStep hcan
   have hc₀ : Monotone fun k ↦ (iterate x₀ p u β' k).2.S.c'' :=
-    monotone_nat_of_le_succ fun k ↦ ((hc k).1.trans (hc k).2).le
+    monotone_nat_of_le_succ fun k ↦
+      ((hcan k).c''_lt.trans (apply_lt_iterate_succ_S_c'' (hcan k))).le
   refine tendsto_atTop_atTop_of_monotone' hmono.monotone fun ⟨C, hC⟩ ↦ ?_
   refine (Set.infinite_of_injective_forall_mem (f := p)
     (s := criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc (iterate x₀ p u β' 0).2.S.c'' C)
     (hmono.injective.of_comp (f := f₀))
     fun k ↦ ⟨(hcan k).isManifoldNondegenerateCriticalPoint.mem_criticalPoints,
-      (hc₀ (Nat.zero_le k)).trans_lt (hc k).1, hC ⟨k, rfl⟩⟩)
+      (hc₀ (Nat.zero_le k)).trans_lt (hcan k).c''_lt, hC ⟨k, rfl⟩⟩)
     ((iterate x₀ p u β' 0).2.S.finite_criticalPoints_inter_preimage_Ioc C)
 
 /-- The marked level at the end of the step of round `k` lies above the critical value
