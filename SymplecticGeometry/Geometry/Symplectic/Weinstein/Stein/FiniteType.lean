@@ -7,10 +7,14 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
 import Mathlib.Data.Set.Card
+import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.CriticalValue
 import SymplecticGeometry.Topology.Maps.Proper
 
@@ -36,6 +40,10 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   for a Weinstein structure `(ω, X, f)` all of whose critical points lie below a level `c`, a
   homotopy from `(ω, X, f)` ending Stein around a sublevel that holds every critical point and
   only scaling the form above a level `c₁ < c`.
+* `IsWeinsteinStructure.exists_isSteinStructureOn_top_smul`: for a Weinstein structure
+  `(ω, X, f)` that is Stein on an open set holding `{f < l}` and every critical point, and a
+  constant `a > 0`, a Stein structure on all of `M` with the form `a • ω` and the field `X`,
+  whose function is a Weinstein function for `(a • ω, X)` with the critical points of `f`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq`: for a
   Weinstein homotopy from `(ω, X)` that, above a level `c₁` of a proper function `f` bounded
   below, keeps the field and multiplies the form by `κ t`, a diffeotopy fixing `{f > c₁}` that
@@ -57,17 +65,33 @@ Otherwise the step and the homotopy of the induction hypothesis are glued, in
 induction: the concatenation of `t ↦ exp (μ t)`, for the rate `μ` of the step, with `exp μ`
 times the factor of the remaining steps, so that it is smooth by `ContMDiff.collaredConcat`.
 
-For a Weinstein structure `(ω, X, f)` with its critical points in `{f < c}`, these are finitely
-many, so they lie below some `c' < c` (by the argument of Tau Ceti's
-`TauCeti.IsMorse.exists_lt_forall_lt`, there on a compact manifold).
+For a Weinstein structure `(ω, X, f)` with its critical points in `{f < c}`, these lie below
+some `c' < c`, since `f` is a closed map and its critical set is closed
+(`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`).
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints`, with `a = c'`,
 makes `f` Morse with distinct critical values without changing it on `{f ≥ c'}`; the induction
 then runs from `SymplecticGeometry.SteinStage.init`, whose Stein open set is empty, at a
 level below every value of the function.
 
+For the Stein structure on all of `M`, the end function
+`SymplecticGeometry.IsWeinsteinStructure.endFunction`, for a reparametrization from
+`SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop` that is the identity up to a level above
+every critical value, given by
+`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`, and blows
+up at `l`, gives the case `a = 1`, as in
+`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`.
+Rescaling by the constant function `a` then multiplies the form by `a` and keeps the field
+(`SymplecticGeometry.rescaledForm_smul`, `SymplecticGeometry.rescaledForm_one`), and
+composing the function with `s ↦ a * s` keeps the structure Stein
+(`SymplecticGeometry.IsSteinStructureOn.rescale_comp`) and Weinstein
+(`SymplecticGeometry.IsWeinsteinStructure.rescale`,
+`SymplecticGeometry.IsWeinsteinStructure.comp_of_tendsto_atTop`). The critical points of each
+function are the zeros of `X`, for which it is gradient-like.
+
 This is the deduction of Theorem 13.9 of [CieliebakEliashberg2012] from the one-level step, for a
 point as the parameter space, stopped after finitely many critical levels; the library uses it
-for Theorem 17 of [Giroux2017], the case of a Weinstein domain.
+for Theorem 17 of [Giroux2017], the case of a Weinstein domain. The scaling by a constant is
+the constant case of Lemma 19 of [Giroux2017].
 
 The last item is Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
 `ω`; the one-forms `(κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω` are primitives of `σ t - ω`, form a smooth
@@ -357,16 +381,9 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
         criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l ∧
         IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O := by
   have := hW.isProperMap.sigmaCompactSpace
-  -- A level `c' < c` above every critical value: the critical points are finitely many, since
-  -- they lie in a compact sublevel.
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite :=
-    (hW.isGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic hW.isProperMap hW.bddBelow
-      c).subset fun x hx ↦ ⟨hx, le_of_lt (show f x < c from hc hx)⟩
-  have h : ∀ᶠ c' in 𝓝[<] c, ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x < c' :=
-    hfin.eventually_all.2 fun _ hx ↦ nhdsWithin_le_nhds (lt_mem_nhds (hc hx))
-  obtain ⟨c', hc', hc'c⟩ := (h.and self_mem_nhdsWithin).exists
-  replace hc' : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c' := fun x hx ↦ mem_Iio.2 (hc' x hx)
-  replace hc'c : c' < c := mem_Iio.1 hc'c
+  -- A level `c' < c` above every critical value.
+  obtain ⟨c', hc'c, hc'⟩ := exists_lt_criticalPoints_subset_preimage_Iio
+    (hW.isGeneralizedMorse.contMDiff.of_le (by simp)) hW.isProperMap.isClosedMap hc
   obtain ⟨ε, hε, hεc⟩ : ∃ ε > 0, c' + ε < c := ⟨(c - c') / 2, by linarith, by linarith⟩
   -- A Morse function with distinct critical values, equal to `f` on `{f ≥ c'}`.
   obtain ⟨X₁, F, hH₁, hX₁0, hF0, habove₁, hFε, hcrit₁, hreg₁, hmorse, hinj⟩ :=
@@ -414,6 +431,50 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
     have hx₁ : H.c₁ ≤ F 1 x := hFx ▸ hx
     exact ⟨H.ωt_apply_of_le _ hx₁, (H.Xt_apply_of_le _ hx₁).trans hX₁x,
       (H.ft_apply_of_le _ hx₁).trans hFx⟩
+
+/-- **A Stein structure on all of `M`, with the form scaled by a constant.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold that is a Stein structure for `J` on an open set `O`,
+and let `l` be a level with `{f < l} ⊆ O` such that every critical point of `f` lies in
+`{f < l}`. Then for every constant `a > 0` there are an almost complex structure `J'` and a
+function `g` such that `(J', a • ω, X, g)` is a Stein structure on all of `M`, `(a • ω, X, g)` is
+a Weinstein structure, and `g` has the same critical points as `f`. -/
+theorem exists_isSteinStructureOn_top_smul [T2Space M] (hW : IsWeinsteinStructure ω X f)
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : Opens M}
+    (hS : IsSteinStructureOn J ω X f O) {l : ℝ} (hlO : f ⁻¹' Iio l ⊆ O)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l) {a : ℝ} (ha : 0 < a) :
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ),
+      IsSteinStructureOn J' (a • ω) X g ⊤ ∧ IsWeinsteinStructure (a • ω) X g ∧
+      criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f := by
+  -- The end function, for a reparametrization that is the identity up to a level `l' < l` above
+  -- every critical value and blows up at `l`, gives the case `a = 1`.
+  obtain ⟨l', hl'l, hcrit'⟩ := exists_lt_criticalPoints_subset_preimage_Iio
+    (hW.isGeneralizedMorse.contMDiff.of_le (by simp)) hW.isProperMap.isClosedMap hcrit
+  obtain ⟨κ, hκ, hκl, -, -, hmono, -, hκt, hκc⟩ := exists_contDiffOn_Iio_tendsto_atTop hl'l
+  have hgS := hW.isSteinStructureOn_top_endFunction hκ hκl hmono hκc hcrit' hS hlO
+  have hgW := hW.isWeinsteinStructure_endFunction hκ hκl hmono hκc hcrit' hκt
+  -- Rescaling by the constant `a` multiplies the form by `a` and keeps the field `X`.
+  obtain ⟨Y, rfl⟩ : ∃ Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯, ⇑Y = X :=
+    ⟨⟨X, hW.contMDiff_field⟩, rfl⟩
+  set h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯ := a • 1
+  have hh : ⇑h = fun _ ↦ a := funext fun x ↦ by simp [h]
+  have hdh (x : M) : mvfderiv 𝓘(ℝ, E) h x = 0 := by rw [hh, mvfderiv_const]
+  have hform : rescaledForm ω Y h = a • ω := by
+    rw [rescaledForm_smul, rescaledForm_one hW.isSymplectic.isClosed hW.isLiouvilleVectorField]
+  have hfield : rescaledField Y h = Y := funext fun x ↦ by
+    rw [rescaledField_apply, hdh]
+    simp [hh, ha.ne']
+  have hderiv (t : ℝ) : deriv (fun s ↦ a * s) t = a := by simp
+  have hWa := (hgW.rescale (h := h) (fun x ↦ by simp [hh, ha]) fun x ↦ by simp [hdh])
+    |>.comp_of_tendsto_atTop (h := fun s ↦ a * s) (contDiff_const.mul contDiff_id)
+      (fun t ↦ (hderiv t).symm ▸ ha) (Filter.tendsto_id.const_mul_atTop ha)
+  rw [hform, hfield] at hWa
+  have hSa := hgS.rescale_comp (κ := fun s ↦ a * s) isOpen_univ (mapsTo_univ _ _)
+    (contDiff_const.mul contDiff_id).contDiffOn (fun t _ ↦ (hderiv t).symm ▸ ha)
+    (fun t _ ↦ by simp [iteratedDeriv_succ]) (h := h) fun x _ ↦ by rw [hh, hderiv]
+  rw [hform, hfield] at hSa
+  -- The critical points of both functions are the zeros of the field.
+  refine ⟨_, _, hSa, hWa, Set.ext fun x ↦ ?_⟩
+  rw [← hWa.isGradientLike.eq_zero_iff, hW.isGradientLike.eq_zero_iff]
 
 end IsWeinsteinStructure
 
