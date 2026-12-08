@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
+public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
@@ -50,6 +51,8 @@ results that need it take.
 
 * `SymplecticGeometry.IsWeinsteinStructure`: the predicate on a triple `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinStructure_iff`.
+* `SymplecticGeometry.IsWeinsteinStructure.sublevelOpens`: the open sublevel `{f < c}` of a
+  Weinstein structure, monotone in `c`.
 * `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
   `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_eq_of_val_eq_interior`: the same for a
   smooth one-form equal to `ι_X ω` at every point.
@@ -202,6 +205,29 @@ theorem isWeinsteinStructure_iff :
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩⟩
 
 namespace IsWeinsteinStructure
+
+/-- The open sublevel `{f < c}` of the function `f` of a Weinstein structure `(ω, X, f)`. -/
+noncomputable def sublevelOpens (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
+    TopologicalSpace.Opens M :=
+  hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+
+theorem sublevelOpens_def (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
+    hW.sublevelOpens c = hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c :=
+  (rfl)
+
+@[simp]
+theorem coe_sublevelOpens (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
+    (hW.sublevelOpens c : Set M) = f ⁻¹' Iio c := by
+  rw [sublevelOpens_def, Continuous.coe_sublevelOpens]
+
+@[simp]
+theorem mem_sublevelOpens (hW : IsWeinsteinStructure ω X f) {c : ℝ} {x : M} :
+    x ∈ hW.sublevelOpens c ↔ f x < c := by
+  rw [sublevelOpens_def, Continuous.mem_sublevelOpens]
+
+/-- The open sublevel `{f < c}` of a Weinstein structure grows with the level `c`. -/
+theorem sublevelOpens_mono (hW : IsWeinsteinStructure ω X f) : Monotone hW.sublevelOpens :=
+  fun _ _ hcd _ hx ↦ hW.mem_sublevelOpens.2 ((hW.mem_sublevelOpens.1 hx).trans_le hcd)
 
 /-- The vector field of a Weinstein structure, as a section of the tangent bundle, is
 differentiable at every point. -/

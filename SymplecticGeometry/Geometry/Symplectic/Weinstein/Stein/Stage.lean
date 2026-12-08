@@ -192,25 +192,24 @@ theorem criticalPoints_subset_preimage_Iio_l
 
 /-- The open sublevel `{f < c}` of the function of a stage. -/
 noncomputable def sublevelOpens (c : ℝ) : Opens M :=
-  S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+  S.isWeinsteinStructure.sublevelOpens c
 
 theorem sublevelOpens_def (c : ℝ) :
-    S.sublevelOpens c =
-      S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c :=
+    S.sublevelOpens c = S.isWeinsteinStructure.sublevelOpens c :=
   (rfl)
 
 @[simp]
 theorem coe_sublevelOpens (c : ℝ) : (S.sublevelOpens c : Set M) = S.f ⁻¹' Iio c := by
-  rw [sublevelOpens_def, Continuous.coe_sublevelOpens]
+  rw [sublevelOpens_def, IsWeinsteinStructure.coe_sublevelOpens]
 
 @[simp]
 theorem mem_sublevelOpens {c : ℝ} {x : M} : x ∈ S.sublevelOpens c ↔ S.f x < c := by
-  rw [sublevelOpens_def, Continuous.mem_sublevelOpens]
+  rw [sublevelOpens_def, IsWeinsteinStructure.mem_sublevelOpens]
 
 /-- The open sublevel `{f < c}` of a stage grows with the level `c`. -/
 theorem sublevelOpens_mono : Monotone S.sublevelOpens := fun _ _ hcd ↦ by
-  simp only [sublevelOpens_def]
-  exact Continuous.sublevelOpens_mono _ hcd
+  rw [sublevelOpens_def, sublevelOpens_def]
+  exact S.isWeinsteinStructure.sublevelOpens_mono hcd
 
 /-- The open sublevel `{f < a}` of a stage lies in the open set `O` on which it is Stein. -/
 theorem sublevelOpens_le_O : S.sublevelOpens S.a ≤ S.O :=
