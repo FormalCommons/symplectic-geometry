@@ -12,7 +12,6 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 
 /-!
@@ -57,8 +56,6 @@ every critical point of `f` lies in `{f < l}`.
   complete; both results below and `rescale` are cases of it.
 * `SymplecticGeometry.IsWeinsteinStructure.of_rescale_exp_comp`: for such a triple `(ω, X, f)`,
   rescaling by `exp ∘ f` gives a Weinstein structure, with no completeness of `X` assumed.
-  `SymplecticGeometry.IsGradientLike.mvfderiv_exp_comp_apply_nonneg` gives its hypothesis
-  `d(exp ∘ f)(X) ≥ 0` for a gradient-like `X`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp`: rescaling each member of a Weinstein
   homotopy by `exp ∘ f_t` gives a Weinstein homotopy with the same functions, hence the same
   regular barriers.
@@ -141,15 +138,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯}
   {f : M → ℝ} {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
 
-/-- **`exp ∘ f` does not decrease along a gradient-like field.** If `X` is gradient-like for `f`
-and `f` is differentiable at `x`, then `d(exp ∘ f)_x(X x) ≥ 0`. So `h = exp ∘ f` meets the
-hypothesis `dh(X) ≥ 0` of the rescalings below. -/
-theorem IsGradientLike.mvfderiv_exp_comp_apply_nonneg {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-    (hg : IsGradientLike f X) {x : M} (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f x) :
-    0 ≤ mvfderiv 𝓘(ℝ, E) (Real.exp ∘ f) x (X x) := by
-  rw [Function.comp_def, mvfderiv_exp hf, smul_apply, smul_eq_mul]
-  exact mul_nonneg (Real.exp_pos _).le (hg.mvfderiv_apply_nonneg x)
-
 /-- **Rescaling a Weinstein structure, given completeness of the rescaled field.** Let `ω` be
 symplectic, `X` a Liouville field of `ω`, and `f` a proper generalized Morse function, bounded
 below, for which `X` is gradient-like. Let `h` be a smooth positive function with `dh(X) ≥ 0`
@@ -211,7 +199,8 @@ theorem of_rescale_exp_comp [T2Space M] (hω : ω.IsSymplectic)
   have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hm.contMDiff.mdifferentiable (by simp)
   refine isWeinsteinStructure_rescale_of_isCompleteVectorField hω hL hp hb hm hg
     (fun x ↦ by rw [hh]; exact Real.exp_pos _)
-    (fun x ↦ hh ▸ hg.mvfderiv_exp_comp_apply_nonneg (hfd x)) ?_
+    (fun x ↦ hh ▸ (hg.comp hfd (Real.contDiff_exp.of_le le_top) fun _ ↦ by
+      simp [Real.exp_pos]).mvfderiv_apply_nonneg x) ?_
   rw [hh]
   exact isCompleteVectorField_rescaledField_exp_comp X.contMDiff hm.contMDiff hp
     hg.mvfderiv_apply_nonneg

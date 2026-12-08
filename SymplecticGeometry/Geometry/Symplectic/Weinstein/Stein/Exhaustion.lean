@@ -113,8 +113,8 @@ theorem exists_areWeinsteinHomotopic_isSteinStructureOn_top [T2Space M]
   have hW₀ := S.isWeinsteinStructure 0 0
   have hH₃ := hW₀.isWeinsteinHomotopy_rescale (X := S.X 0 0) (h := h 0 0)
     (fun x ↦ by rw [hh]; exact Real.exp_pos _) fun x ↦ hh 0 0 ▸
-      hW₀.isGradientLike.mvfderiv_exp_comp_apply_nonneg
-        (hW₀.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) x)
+      (hW₀.isGradientLike.comp (hW₀.isGeneralizedMorse.contMDiff.mdifferentiable (by simp))
+        (Real.contDiff_exp.of_le le_top) fun _ ↦ by simp [Real.exp_pos]).mvfderiv_apply_nonneg x
   -- The glued rescaled pieces, and their barrier.
   have hH₄ := S.isWeinsteinHomotopy_infiniteConcat hh hh'
   have hc₄ := S.isRegularBarrier_infiniteConcat
