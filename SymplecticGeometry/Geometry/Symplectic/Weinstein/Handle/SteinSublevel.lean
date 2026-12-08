@@ -188,7 +188,6 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
         (∃ O₉ : Opens M, {x | ft 1 x ≤ c₁} ⊆ O₉ ∧
           IsSteinStructureOn J₉ (ωt 1) (Xt 1) (ft 1) O₉) ∧
         ∀ᶠ x in 𝓝ˢ (f ⁻¹' Iic a), J₉.toEndomorphism x = J.toEndomorphism x := by
-  have hcont : Continuous f := hW.isGeneralizedMorse.contMDiff.continuous
   have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc 0 b := hcrit ▸ rfl
   have hfp : 0 < f p := lt_of_le_of_ne hpc.2.1 fun h ↦
     isRegularValue_iff_notMem_image_criticalPoints.1 hl ⟨p, hpc.1, h.symm⟩
@@ -294,10 +293,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     have hE' : S.ft 1 x < -2 * ε := by rw [(S.eq_of_notMem_C 1 x hxC).2.2]; linarith
     obtain ⟨hxR, hhx, hθx⟩ := hR.exists_mem_of_lt x hE'
     exact ⟨hxR, hhx, hθx, (S.eq_of_notMem_C 1 x hxC).2.2⟩
-  have hU : {x | f x < aS} ∈ 𝓝ˢ (f ⁻¹' Iic a) :=
-    (isOpen_lt hcont continuous_const).mem_nhdsSet.2 fun x hx ↦ by
+  have hU : (hW.sublevelOpens aS : Set M) ∈ 𝓝ˢ (f ⁻¹' Iic a) :=
+    hW.sublevelOpens_mem_nhdsSet fun x hx ↦ by
       rw [mem_preimage, mem_Iic] at hx
-      rw [mem_ofPred_eq]
       linarith
   obtain ⟨J₉, hJ₉, ⟨O₉, -, hsubO₉, hSO₉⟩, hJ₉L⟩ :=
     hE.exists_isSteinStructureOn_restrictOpen_localPullback (J := J) hh hR.isSteinStructureOn
@@ -308,6 +306,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
         exact ⟨hxR, by linarith⟩)
       (by
         filter_upwards [hU] with x hx
+        rw [SetLike.mem_coe, hW.mem_sublevelOpens] at hx
         obtain ⟨hxR, hhx, -, -⟩ := hLow x hx
         exact ⟨hxR, hhx,
           S.toEndomorphism_eq x (S.preimage_Iic_subset_G' (show f x ≤ 0 by linarith))⟩)
@@ -333,7 +332,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     fun t ↦ ?_, c₁,
     by linarith, by linarith, ?_, ?_, ?_, J₉, ?_⟩
   · -- Below `aS`, the point is off `C` and off `K`.
-    rw [mem_ofPred_eq] at hx
+    rw [SetLike.mem_coe, hW.mem_sublevelOpens] at hx
     have hxC := hoff x (by linarith)
     have hxK : x ∉ K := fun hxK ↦ by
       have hKx := hKa x hxK

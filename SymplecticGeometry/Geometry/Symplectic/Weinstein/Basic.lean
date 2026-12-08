@@ -52,7 +52,8 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure`: the predicate on a triple `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinStructure_iff`.
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelOpens`: the open sublevel `{f < c}` of a
-  Weinstein structure, monotone in `c`.
+  Weinstein structure, monotone in `c`, with `sublevelOpens_mem_nhds` and
+  `sublevelOpens_mem_nhdsSet`.
 * `SymplecticGeometry.IsWeinsteinStructure.fieldSection`: the field `X`, as a smooth section of
   the tangent bundle.
 * `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
@@ -232,6 +233,22 @@ theorem sublevelOpens_mono (hW : IsWeinsteinStructure ω X f) : Monotone hW.subl
   fun _ _ hcd ↦ by
     rw [hW.sublevelOpens_def, hW.sublevelOpens_def]
     exact hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens_mono hcd
+
+open scoped Topology in
+/-- The open sublevel `{f < c}` of a Weinstein structure is a neighbourhood of each point where
+`f < c`. -/
+theorem sublevelOpens_mem_nhds (hW : IsWeinsteinStructure ω X f) {c : ℝ} {x : M}
+    (hx : f x < c) : (hW.sublevelOpens c : Set M) ∈ 𝓝 x := by
+  rw [sublevelOpens_def]
+  exact hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens_mem_nhds hx
+
+open scoped Topology in
+/-- The open sublevel `{f < c}` of a Weinstein structure is a neighbourhood of each set on which
+`f < c`. -/
+theorem sublevelOpens_mem_nhdsSet (hW : IsWeinsteinStructure ω X f) {c : ℝ} {s : Set M}
+    (hs : ∀ x ∈ s, f x < c) : (hW.sublevelOpens c : Set M) ∈ 𝓝ˢ s := by
+  rw [sublevelOpens_def]
+  exact hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens_mem_nhdsSet hs
 
 /-- The vector field `X` of a Weinstein structure `(ω, X, f)`, as a smooth section of the
 tangent bundle. -/

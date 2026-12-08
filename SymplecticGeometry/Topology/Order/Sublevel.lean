@@ -38,7 +38,9 @@ space, a level `c ∈ (a, b)` with `{f ≤ c}` compact and inside `D`
 (`exists_mem_Ioo_preimage_Iic_subset`), at which the previous one applies.
 
 The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
-`Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`).
+`Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`), and a
+neighbourhood of each point and each set where `f < c` (`Continuous.sublevelOpens_mem_nhds`,
+`Continuous.sublevelOpens_mem_nhdsSet`).
 -/
 
 public section
@@ -147,5 +149,17 @@ theorem Continuous.sublevelOpens_mono {X α : Type*} [TopologicalSpace X] [Linea
     [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) :
     Monotone hf.sublevelOpens :=
   fun _ _ hcd _ hx ↦ hf.mem_sublevelOpens.2 ((hf.mem_sublevelOpens.1 hx).trans_le hcd)
+
+/-- The open sublevel `{f < c}` is a neighbourhood of each point where `f < c`. -/
+theorem Continuous.sublevelOpens_mem_nhds {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
+    {x : X} (hx : f x < c) : (hf.sublevelOpens c : Set X) ∈ 𝓝 x :=
+  (hf.sublevelOpens c).isOpen.mem_nhds (hf.mem_sublevelOpens.2 hx)
+
+/-- The open sublevel `{f < c}` is a neighbourhood of each set on which `f < c`. -/
+theorem Continuous.sublevelOpens_mem_nhdsSet {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
+    {s : Set X} (hs : ∀ x ∈ s, f x < c) : (hf.sublevelOpens c : Set X) ∈ 𝓝ˢ s :=
+  (hf.sublevelOpens c).isOpen.mem_nhdsSet.2 fun x hx ↦ hf.mem_sublevelOpens.2 (hs x hx)
 
 end
