@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SteinSurround
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SurroundAlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SurroundConjugation
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SurroundFunction
+import TauCeti.Geometry.Manifold.RegularValue.Open
 
 /-!
 # A Weinstein homotopy across one critical level that ends Stein near a sublevel set
@@ -47,9 +47,10 @@ conjugated function; and
 `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`, with the bounded set
 `(a, B)`.
 
-The levels: as `f` is proper and generalized Morse, it has finitely many critical points in
-`f ⁻¹' [-1, 0]`, none at the regular value `0`, so none with value in `(-s, 0]` for some
-`s > 0`. The `ε` of the surrounding is taken below `f p`, `m - f p`, `s / 12` and `-a / 3`.
+The levels: the regular values of the proper map `f` form an open set
+(`TauCeti.isOpen_setOf_isRegularValue_of_isClosedMap`), so `f` has no critical value in
+`(-s, s)` for some `s > 0`. The `ε` of the surrounding is taken below `f p`, `m - f p`,
+`s / 12` and `-a / 3`.
 
 This is steps 1 to 9 of the library's proof of Proposition 13.12 of [CieliebakEliashberg2012],
 which follows the proof of their Theorem 13.6 with a point as parameter space.
@@ -116,21 +117,15 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc 0 b := hcrit ▸ rfl
   have hfp : 0 < f p := lt_of_le_of_ne hpc.2.1 fun h ↦
     isRegularValue_iff_notMem_image_criticalPoints.1 hl ⟨p, hpc.1, h.symm⟩
-  /- Step 1, the levels. No critical value of `f` lies in `(-s, 0]`, as there are finitely many
-  in `[-1, 0]` and `0` is not one. -/
-  obtain ⟨δ, hδ, hδV⟩ := Metric.isOpen_iff.1
-    (((hW.isGeneralizedMorse.finite_criticalPoints_inter
-      (hW.isProperMap.isCompact_preimage (isCompact_Icc (a := -1) (b := 0)))).image
-        f).isClosed.isOpen_compl) 0 fun ⟨x, hx, hx0⟩ ↦
-      isRegularValue_iff_notMem_image_criticalPoints.1 hl ⟨x, hx.1, hx0⟩
-  set s := min δ 1
-  have hs0 : 0 < s := lt_min hδ one_pos
-  have hsδ : s ≤ δ := min_le_left _ _
-  have hs1 : s ≤ 1 := min_le_right _ _
+  /- Step 1, the levels. The regular values of the proper map `f` form an open set, so every
+  value in `(-s, s)` is regular for some `s > 0`. -/
+  obtain ⟨s, hs0, hsreg⟩ := Metric.isOpen_iff.1
+    (isOpen_setOf_isRegularValue_of_isClosedMap hW.isGeneralizedMorse.contMDiff (by simp)
+      hW.isProperMap.isClosedMap) 0 hl
   have hcritf (x : M) (hx : x ∈ criticalPoints 𝓘(ℝ, E) f) (hfx : f x ∈ Icc (-s / 2) b) :
       x = p := by
     rcases lt_or_ge (f x) 0 with h | h
-    · refine (hδV ?_ ⟨x, ⟨hx, by linarith [hfx.1], h.le⟩, rfl⟩).elim
+    · refine (isRegularValue_iff_notMem_image_criticalPoints.1 (hsreg ?_) ⟨x, hx, rfl⟩).elim
       rw [Metric.mem_ball, Real.dist_0_eq_abs, abs_lt]
       constructor <;> linarith [hfx.1]
     · have hx' : x ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc 0 b := ⟨hx, h, hfx.2⟩
