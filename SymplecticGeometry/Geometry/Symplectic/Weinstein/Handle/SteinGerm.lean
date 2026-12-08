@@ -236,7 +236,8 @@ is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the c
   levels below `p`, and near `p`.
 * `SymplecticGeometry.SteinGerm`: the data and properties of the Stein germ along the stable disc
   that the next theorem gives, with the basic facts about the end of its homotopy:
-  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.ft_one_apply`,
+  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.Xt_one_eventuallyEq`,
+  `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
   `SteinGerm.isManifoldNondegenerateCriticalPoint_ft_one` and
   `SteinGerm.mem_criticalPoints_ft_one`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
