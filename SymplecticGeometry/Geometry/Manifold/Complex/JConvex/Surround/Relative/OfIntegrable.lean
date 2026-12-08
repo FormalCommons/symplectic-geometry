@@ -44,6 +44,9 @@ sets by the open embedding `e`, with
 ## Main results
 
 * `SymplecticGeometry.exists_surround_eqOn_steinGerm_of_isIntegrable`.
+* `SymplecticGeometry.isJOrthogonallyAttached_lift`: the conditions of a J-orthogonal attachment,
+  stated on `M` with `J`, make the lift of the disc to `N` attached J-orthogonally to
+  `{φ ∘ e ≤ 0}`.
 
 ## References
 
@@ -134,6 +137,54 @@ private theorem hasDefiniteSplit_criticalHessian_comp_val (hJ : (J.restrictOpen 
   exact (LinearMap.BilinForm.hasDefiniteSplit_lsmul_I_iff (T := TN)).2
     ⟨C', hC', hneg, hpos, fun v hv w hw ↦ (hH v w).trans <|
       (ContinuousLinearMap.toBilinForm_apply _ _ _).symm.trans (hTN _ (hLT hv) _ (hspan w hw))⟩
+
+omit [T2Space M] in
+/-- A disc attached `J`-orthogonally to `{φ ≤ 0}` on `M`, inside an open set `O` where `J` is
+integrable, lifts to a disc attached J-orthogonally to `{φ ∘ e ≤ 0}` on the complex manifold of
+`J` on `O`, with `e : N → M` its map: the conditions on values move along `e ∘ lift = ι`, and
+those on derivatives along `de`, which carries `i` to `J`. -/
+theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : TopologicalSpace.Opens M}
+    (hJ : (J.restrictOpen O).IsIntegrable) {φ : M → ℝ} {ι : F → M} (hιO : ∀ x, ι x ∈ O)
+    (hφ : ∀ x : F, ‖x‖ = 1 → MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (ι x))
+    (hpos : ∀ x : F, ‖x‖ < 1 → 0 < φ (ι x)) (heq : ∀ x : F, ‖x‖ = 1 → φ (ι x) = 0)
+    (hrad : ∀ x : F, ‖x‖ = 1 →
+      mvfderiv 𝓘(ℝ, E) φ (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x x) < 0)
+    (hker : ∀ x : F, ‖x‖ = 1 → ∀ v : F,
+      mvfderiv 𝓘(ℝ, E) φ (ι x) (J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x v)) = 0) :
+    IsJOrthogonallyAttached E (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO) := by
+  have hv := IntegrableModel.val_lift hJ ι hιO
+  -- The chain rule through `e` at the points of the lifted sphere.
+  have hchain : ∀ x : F, ‖x‖ = 1 → ∀ w,
+      mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w =
+        mvfderiv 𝓘(ℝ, E) φ (ι x)
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w) :=
+    fun x hx w ↦ by
+      rw [mvfderiv_comp_apply _ (by rw [hv]; exact hφ x hx)
+        ((IntegrableModel.contMDiff_val hJ).mdifferentiableAt (by simp)), hv]
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx v ↦ ?_⟩
+  · rw [Function.comp_apply, hv]
+    exact hpos x hx
+  · rw [Function.comp_apply, hv]
+    exact heq x hx
+  · -- `rw` cannot move the vector from the tangent space at `e (lift x)` to that at `ι x`.
+    rw [hchain x hx]
+    exact (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
+      (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO x)).trans_lt (hrad x hx)
+  · -- `de` carries `i` to `J`.
+    have hI := (isPseudoholomorphic_iff.1 (IntegrableModel.isPseudoholomorphic_val hJ)
+      (IntegrableModel.lift hJ ι hιO x)).mfderiv_apply_commute
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v)
+    refine (hchain x hx _).trans ?_
+    refine (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
+      ((congrArg
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
+        (ofComplexManifold_apply (E := E) (IntegrableModel.lift hJ ι hιO x)
+          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
+        (hI.trans ?_))).trans (hker x hx v)
+    exact (congrArg (fun w ↦ J.toEndomorphism (IntegrableModel.val hJ
+      (IntegrableModel.lift hJ ι hιO x)) w)
+        (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans (by rw [hv])
 
 open IntegrableModel in
 /-- **The J-convex surrounding relative to a Stein germ, where `J` is integrable.** Let `J` be
