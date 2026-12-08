@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Family
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Integral
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.TransverseDisc
 import SymplecticGeometry.Geometry.Manifold.Orientation.Simplex
 import SymplecticGeometry.Geometry.Manifold.Orientation.AddCircle
@@ -580,7 +581,7 @@ theorem deRhamHom_normalizedBlowupForm [SecondCountableTopology M] [SigmaCompact
       (Blowup.offDivisorOpens hN.blowupChart) 1 :=
     ⟨(hψ.normalizedBlowupForm h - π', β), (relativeDeRhamCohomology.mem_cocycles_iff _ _ _).2
       ⟨(mem_closedForms_iff_mextDerivₗ_eq_zero _ _).1 (hω.sub hπ').mem_closedForms,
-        Subtype.ext ((mextDerivₗ_apply _ _ _).trans hβ).symm⟩⟩
+        (SmoothForm.mextDerivₗ_eq_iff.2 hβ).symm⟩⟩
   -- Map its class, `π l²` times the dual class, to absolute cohomology.
   have hb := congrArg ((TopPair.ofSubset ((Blowup.offDivisorOpens hN.blowupChart :
       Set (Blowup hN.blowupChart)) : Set (TopCat.of (Blowup hN.blowupChart)))).singularCohomologyπ

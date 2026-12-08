@@ -260,7 +260,7 @@ theorem exists_diffeotopy_mpullback_eq_of_mextDeriv_eq_sub {σ₀ σ₁ : Smooth
     (hK : IsCompact K) (hβK : ∀ x ∉ K, β.val x = 0) :
     ∃ Φ : Diffeotopy I ∞ M, (∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
       SmoothForm.mpullback Φ.final Φ.final.contMDiff σ₁ = σ₀ := by
-  have hdβ : mextDerivₗ I 1 β = σ₁ - σ₀ := Subtype.ext (by rw [mextDerivₗ_apply, hβ])
+  have hdβ : mextDerivₗ I 1 β = σ₁ - σ₀ := SmoothForm.mextDerivₗ_eq_iff.2 hβ
   obtain ⟨Φ, hΦK, hΦ⟩ := exists_diffeotopy_mpullback_eq_of_isSmoothFamily
     (τ := fun t : unitInterval ↦ σ₀ + (t : ℝ) • (σ₁ - σ₀)) (β := fun t ↦ (t : ℝ) • β)
     (fun t ↦ hσ t t.property) ((isSmoothFamily_const β).fun_smul contMDiff_subtypeVal_Icc)

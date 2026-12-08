@@ -497,7 +497,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
   rw [SmoothForm.coe_mpullback, Diffeotopy.timeSlice_ofReal, funext (hψ t), ← hσ' t.property,
     hYt]
   refine mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply hω₀
-    (Subtype.ext (by rw [mextDerivₗ_apply, hσ' t.property, hβ' t.property, hβ t]))
+    (SmoothForm.mextDerivₗ_eq_iff.2 (by rw [hσ' t.property, hβ' t.property, hβ t])).symm
     (hYt'.of_le (by simp)) hct
     fun s hs ↦ ?_
   -- The trajectory stays in `S`, where `ρ = 1` and the forms of `Ω` are nondegenerate.
