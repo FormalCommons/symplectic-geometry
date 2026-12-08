@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 
@@ -98,10 +99,11 @@ each of them is a critical point of the generalized Morse function `f` in the co
 `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation` puts the pieces together. When
 moreover `X'` is a smooth Liouville field of a two-form `σ'` on `W` that equals `σ` over `O`,
 then for every large `T` the conjugating map `h` on `R = conjugationDomain X X' O T` is a smooth
-open embedding that carries `(σ, X)` to `(σ', X')`. Its domain holds, and `h` fixes, the points
-whose backward orbit of length `T` stays in `O ∩ W`. Its range holds `K`, and for each `c ≤ c₀`
-the sublevel `{g ∘ h ≤ c}` is compact, with image `φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by
-`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`.
+open embedding and a local diffeomorphism that carries `(σ, X)` to `(σ', X')`. Its domain holds,
+and `h` fixes, the points whose backward orbit of length `T` stays in `O ∩ W`. Its range holds
+`K`, and for each `c ≤ c₀` the sublevel `{g ∘ h ≤ c}` is compact, with image
+`φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by `image_val_preimage_conjugationMap`, since
+`φ'_{-T}` maps `K` into `O`.
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -680,7 +682,7 @@ of `K = {g ≤ c₀}`, with `K` compact. Let `O` be an open set of `M` with `σ'
 equal to `X'` near each point of `K`.
 
 Then for every `T` large enough there are an open set `R` of `M` and a smooth open embedding
-`h : R → W` such that
+`h : R → W`, a local diffeomorphism, such that
 * `h` pulls `σ'` back to the restriction of `σ` to `R`, and `dh (X y) = X' (h y)` at each `y ∈ R`;
 * each `y ∈ M` whose orbit under `φ` stays in `O ∩ W` between the times `-T` and `0` lies in `R`,
   and `h y = y`;
@@ -704,7 +706,8 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
     {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
     ∃ T₀, ∀ T, T₀ ≤ T → ∃ (R : Opens M) (h : R → W),
-      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ Topology.IsOpenEmbedding h ∧
+      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h ∧
+      Topology.IsOpenEmbedding h ∧
       mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σ'.val =
         mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) σ.val ∧
       (∀ y : R, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (X y) = X' (h y)) ∧
@@ -741,8 +744,14 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
   have hcpt₀ : IsCompact (conjugationMap X X' T R hU ⁻¹' {x | g x ≤ c₀}) := by
     rw [Topology.IsEmbedding.subtypeVal.isCompact_iff, himage c₀ le_rfl]
     exact hcpt
-  refine ⟨R, conjugationMap X X' T R hU,
-    contMDiff_conjugationMap le_top hW.contMDiff_field hX' hUR.subset, hh,
+  have hsm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (conjugationMap X X' T R hU) :=
+    contMDiff_conjugationMap le_top hW.contMDiff_field hX' hUR.subset
+  -- Its differentials are bijective, so it is a local diffeomorphism.
+  have hloc : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (conjugationMap X X' T R hU) :=
+    fun y ↦ isLocalDiffeomorphAt_of_bijective_mfderiv hsm.contMDiffOn isOpen_univ (Set.mem_univ y)
+      BoundarylessManifold.isInteriorPoint (by simp)
+      (bijective_mfderiv_conjugationMap (hU := hU) hX1 hX'1 y.property.1 y.property.2.2.2)
+  refine ⟨R, conjugationMap X X' T R hU, hsm, hloc, hh,
     mpullback_conjugationMap_of_isLiouvilleVectorField hX1 hX'1 σ.mdifferentiable
       σ'.mdifferentiable hW.isLiouvilleVectorField hX'σ' hUR.subset hσσ',
     fun y ↦ mfderiv_conjugationMap_apply_self hX1 hX'1 hXX' y.property, fun y hy ↦ ?_,
