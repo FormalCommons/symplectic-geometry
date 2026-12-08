@@ -119,6 +119,11 @@ before. On `O` the form vanishes, so `K` is locally constant there (Tau Ceti's
 `MDifferentiableOn.eventuallyEq_const_of_mfderiv_eq_zero`), and it vanishes near each point of
 `Δ ∩ O`.
 
+The Liouville condition at a point only sees the germs of the field and of the form there
+(`Filter.EventuallyEq.mlieDerivForm_apply_eq`, `TauCeti.mlieDerivForm_congr_of_eventuallyEq`), so a
+field that agrees near each point with a Liouville field of a form that agrees there with `σ` is a
+Liouville field of `σ` (`TauCeti.IsLiouvilleVectorField.of_forall_exists_eventuallyEq`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.5
@@ -146,6 +151,21 @@ variable {E H M E' H' M' : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
   [IsManifold I 2 M] [IsManifold I' 2 M']
+
+omit [IsManifold I 2 M] in
+open scoped Topology in
+/-- **Being a Liouville field is a local property.** If, near each point, the vector field `X`
+and the two-form `σ` agree with a Liouville field of some two-form and that form, both of which may
+change from point to point, then `X` is a Liouville field of `σ`. -/
+theorem IsLiouvilleVectorField.of_forall_exists_eventuallyEq {σ : RoughForm I M ℝ 2}
+    {X : (x : M) → TangentSpace I x}
+    (h : ∀ x, ∃ (τ : RoughForm I M ℝ 2) (Y : (x : M) → TangentSpace I x),
+      IsLiouvilleVectorField τ Y ∧ (∀ᶠ y in 𝓝 x, σ y = τ y) ∧ X =ᶠ[𝓝 x] Y) :
+    IsLiouvilleVectorField σ X := by
+  refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
+  obtain ⟨τ, Y, hτ, hστ, hXY⟩ := h x
+  rw [hXY.mlieDerivForm_apply_eq, mlieDerivForm_congr_of_eventuallyEq _ hστ,
+    isLiouvilleVectorField_iff.1 hτ, hστ.self_of_nhds]
 
 /-- **Liouville fields pull back along related fields.** Let `Φ : M' → M` be smooth, `σ` a
 smooth two-form on `M`, and `X` a `C¹` Liouville vector field of `σ`. A differentiable vector
