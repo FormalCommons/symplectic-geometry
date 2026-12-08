@@ -48,6 +48,11 @@ infinity when every round is taken.
   `SymplecticGeometry.SteinInductionState.tendsto_apply_atTop_of_canStep` and
   `SymplecticGeometry.SteinInductionState.tendsto_iterate_step_ρ`: when every round is taken, the
   critical values crossed increase strictly, and they and the marked levels tend to infinity.
+* `SymplecticGeometry.SteinInductionState.u_le_apply_succ_of_canStep`: the bound of a round is at
+  most the critical value crossed by the next round, when both can be taken.
+* `SymplecticGeometry.SteinInductionState.exists_mem_pieceOpens_of_canStep` and
+  `SymplecticGeometry.SteinInductionState.iSup_pieceOpens_of_canStep`: when every round is taken,
+  the open sets of the pieces cover the manifold.
 
 These are the open sets `G`, the almost complex structures `J` and the levels `e` of
 `SymplecticGeometry.SteinInduction`, for the pieces of the rounds; they follow the induction over
@@ -218,6 +223,25 @@ theorem apply_lt_iterate_succ_S_c'' {k : ℕ}
   rw [iterate_succ_S h]
   exact ((iterate x₀ p u β' k).2.next_S_c''_mem_Ioo h).1
 
+/-- When rounds `k` and `k + 1` can be taken, the bound `u k` of round `k` is at most the
+critical value `f₀ (p (k + 1))` crossed by round `k + 1`. -/
+theorem u_le_apply_succ_of_canStep {k : ℕ}
+    (h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k))
+    (h' : (iterate x₀ p u β' (k + 1)).2.CanStep (p (k + 1)) (u (k + 1)) (β' (k + 1))) :
+    u k ≤ f₀ (p (k + 1)) := by
+  have hc := apply_lt_iterate_succ_S_c'' h
+  have hc' := h'.c''_lt
+  have hcrit := h'.isManifoldNondegenerateCriticalPoint.mem_criticalPoints
+  refine h.u_le_apply _ hcrit (lt_of_not_ge fun hle ↦ ?_)
+  -- Otherwise `p (k + 1)` is a critical point with value in `(c'', β]` for state `k`, so it is
+  -- `p k`, whose value lies below the level `c''` of state `k + 1`.
+  have hmem : p (k + 1) ∈ criticalPoints 𝓘(ℝ, E) f₀ ∩
+      f₀ ⁻¹' Ioc (iterate x₀ p u β' k).2.S.c'' (iterate x₀ p u β' k).1 :=
+    ⟨hcrit, h.c''_lt.trans (hc.trans hc'), hle⟩
+  rw [h.criticalPoints_inter_preimage_Ioc, mem_singleton_iff] at hmem
+  rw [hmem] at hc'
+  exact lt_irrefl _ (hc.trans hc')
+
 /-- When every round can be taken, the critical values `f₀ (p k)` crossed by the rounds increase
 strictly. -/
 theorem strictMono_apply_of_canStep
@@ -310,6 +334,31 @@ theorem isSteinStructureOn_piece (n : ℕ) :
   exact SteinStage.isSteinStructureOn_sublevelOpens _
 
 variable {x₀ p u β'}
+
+/-- When every round can be taken, every point lies in the open set of some piece. -/
+theorem exists_mem_pieceOpens_of_canStep
+    (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) (x : M) :
+    ∃ n, x ∈ pieceOpens x₀ p u β' n := by
+  -- Take a round `k` with `f₀ x < f₀ (p k)`; then `f₀ x` lies below the level `c''` of state
+  -- `k + 1`, and the step of round `k + 1` leaves `x` below its marked level.
+  obtain ⟨k, hk⟩ := ((tendsto_apply_atTop_of_canStep hcan).eventually_gt_atTop (f₀ x)).exists
+  set st := (iterate x₀ p u β' (k + 1)).2
+  have h := hcan (k + 1)
+  have hxc : f₀ x < st.S.c'' := hk.trans (apply_lt_iterate_succ_S_c'' (hcan k))
+  have hxm : st.S.f x ≤ (st.step h).m :=
+    ((st.S.apply_le_of_lt hxc).trans_lt (h.c''_lt.trans_eq (st.S.f_apply_of_le h.c''_lt.le).symm
+      |>.trans (st.step h).apply_lt_m)).le
+  have hxρ : (st.step h).ft 1 x ≤ (st.step h).ρ 1 :=
+    (Set.ext_iff.1 ((st.step h).preimage_Iic_ρ 1) x).2 hxm
+  refine ⟨2 * (k + 1), ?_⟩
+  rw [mem_pieceOpens, show 2 * (k + 1) / 2 + 1 = k + 1 + 1 by omega, iterate_succ_S h, next_S_f]
+  exact hxρ.trans_lt (st.step_ρ_lt_next_a h)
+
+/-- When every round can be taken, the open sets of the pieces cover the manifold. -/
+theorem iSup_pieceOpens_of_canStep
+    (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
+    ⨆ n, pieceOpens x₀ p u β' n = ⊤ :=
+  eq_top_iff.2 fun x _ ↦ Opens.mem_iSup.2 (exists_mem_pieceOpens_of_canStep hcan x)
 
 /-- For `k < n`, piece `n` at every time has on the open set of piece `k` the form of the end of
 piece `k`. -/

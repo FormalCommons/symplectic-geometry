@@ -17,11 +17,6 @@ almost complex structures, open sets and levels form a record
 
 ## Main declarations
 
-* `SymplecticGeometry.SteinInductionState.u_le_apply_succ_of_canStep`: the bound of a round is at
-  most the critical value crossed by the next round, when both can be taken.
-* `SymplecticGeometry.SteinInductionState.exists_mem_pieceOpens_of_canStep` and
-  `SymplecticGeometry.SteinInductionState.iSup_pieceOpens_of_canStep`: when every round is taken,
-  the open sets of the pieces cover the manifold.
 * `SymplecticGeometry.SteinInductionState.nonempty_steinInduction_of_forall_canStep`: when every
   round is taken from a state whose stage is `(ω₀, X₀, f₀)` with positions `b`, there is a record
   `SymplecticGeometry.SteinInduction ω₀ X₀ f₀ b`.
@@ -50,54 +45,6 @@ namespace SteinInductionState
 variable [T2Space M] {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {f₀ : M → ℝ} {b : ℕ → ℝ} {x₀ : Σ β, SteinInductionState ω₀ X₀ f₀ b β} {p : ℕ → M}
   {u β' : ℕ → ℝ}
-
-/-- When rounds `k` and `k + 1` can be taken, the bound `u k` of round `k` is at most the
-critical value `f₀ (p (k + 1))` crossed by round `k + 1`. -/
-theorem u_le_apply_succ_of_canStep {k : ℕ}
-    (h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k))
-    (h' : (iterate x₀ p u β' (k + 1)).2.CanStep (p (k + 1)) (u (k + 1)) (β' (k + 1))) :
-    u k ≤ f₀ (p (k + 1)) := by
-  have hc := apply_lt_iterate_succ_S_c'' h
-  have hc' := h'.c''_lt
-  have hcrit := h'.isManifoldNondegenerateCriticalPoint.mem_criticalPoints
-  refine h.u_le_apply _ hcrit (lt_of_not_ge fun hle ↦ ?_)
-  -- Otherwise `p (k + 1)` is a critical point with value in `(c'', β]` for state `k`, so it is
-  -- `p k`, whose value lies below the level `c''` of state `k + 1`.
-  have hmem : p (k + 1) ∈ criticalPoints 𝓘(ℝ, E) f₀ ∩
-      f₀ ⁻¹' Ioc (iterate x₀ p u β' k).2.S.c'' (iterate x₀ p u β' k).1 :=
-    ⟨hcrit, h.c''_lt.trans (hc.trans hc'), hle⟩
-  rw [h.criticalPoints_inter_preimage_Ioc, mem_singleton_iff] at hmem
-  rw [hmem] at hc'
-  exact lt_irrefl _ (hc.trans hc')
-
-variable (x₀ p u β')
-
-/-- When every round can be taken, every point lies in the open set of some piece. -/
-theorem exists_mem_pieceOpens_of_canStep
-    (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) (x : M) :
-    ∃ n, x ∈ pieceOpens x₀ p u β' n := by
-  -- Take a round `k` with `f₀ x < f₀ (p k)`; then `f₀ x` lies below the level `c''` of state
-  -- `k + 1`, and the step of round `k + 1` leaves `x` below its marked level.
-  obtain ⟨k, hk⟩ := ((tendsto_apply_atTop_of_canStep hcan).eventually_gt_atTop (f₀ x)).exists
-  set st := (iterate x₀ p u β' (k + 1)).2
-  have h := hcan (k + 1)
-  have hxc : f₀ x < st.S.c'' := hk.trans (apply_lt_iterate_succ_S_c'' (hcan k))
-  have hxm : st.S.f x ≤ (st.step h).m :=
-    ((st.S.apply_le_of_lt hxc).trans_lt (h.c''_lt.trans_eq (st.S.f_apply_of_le h.c''_lt.le).symm
-      |>.trans (st.step h).apply_lt_m)).le
-  have hxρ : (st.step h).ft 1 x ≤ (st.step h).ρ 1 :=
-    (Set.ext_iff.1 ((st.step h).preimage_Iic_ρ 1) x).2 hxm
-  refine ⟨2 * (k + 1), ?_⟩
-  rw [mem_pieceOpens, show 2 * (k + 1) / 2 + 1 = k + 1 + 1 by omega, iterate_succ_S h, next_S_f]
-  exact hxρ.trans_lt (st.step_ρ_lt_next_a h)
-
-/-- When every round can be taken, the open sets of the pieces cover the manifold. -/
-theorem iSup_pieceOpens_of_canStep
-    (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
-    ⨆ n, pieceOpens x₀ p u β' n = ⊤ :=
-  eq_top_iff.2 fun x _ ↦ Opens.mem_iSup.2 (exists_mem_pieceOpens_of_canStep x₀ p u β' hcan x)
-
-variable {x₀ p u β'}
 
 /-- **The record of the induction when every round is taken.** On a Hausdorff manifold, let
 `x₀` be a state of the recursion whose stage is `(ω₀, X₀, f₀)` and whose positions are `b`, and
@@ -130,7 +77,7 @@ theorem nonempty_steinInduction_of_forall_canStep (hσ : x₀.2.S.σ = ω₀) (h
      J := pieceJ x₀ p u β'
      G := pieceOpens x₀ p u β'
      monotone_G := monotone_pieceOpens x₀ p u β'
-     iSup_G := iSup_pieceOpens_of_canStep x₀ p u β' hcan
+     iSup_G := iSup_pieceOpens_of_canStep hcan
      isSteinStructureOn := isSteinStructureOn_piece x₀ p u β'
      ω_apply_of_lt := pieceω_apply_of_lt
      X_apply_of_lt := pieceX_apply_of_lt
