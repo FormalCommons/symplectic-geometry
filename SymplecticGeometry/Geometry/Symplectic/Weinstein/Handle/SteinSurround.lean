@@ -511,7 +511,29 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     refine ⟨fun hx ↦ lt_of_not_ge fun h ↦ (ha₂ψ x h).not_gt hx, fun hx ↦ ?_⟩
     rw [hψf x (by linarith)]
     exact hx
-  refine ⟨ψ', c₀, hpφ' ▸ hι'0 ▸ hc₀, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, sorry, sorry,
+  have hc₀p : f p < c₀ := hpφ' ▸ hι'0 ▸ hc₀
+  have hO₈sub : f ⁻¹' Set.Iio (-2 * ε) ∪ Dm ∪ ι '' closedBall 0 1 ⊆ O₈ := by
+    rintro x ((hx | hx) | hx)
+    · have hx' : f x < -2 * ε := hx
+      have hxO : x ∈ O₇ := hW₁O₇ (hδW₁ (show f x < δ by linarith))
+      exact Or.inl (Or.inl ⟨hSW ⟨hxO, by rw [hψf x (by linarith)]; linarith⟩, hx⟩)
+    · have hxK : x ∉ K₁ := fun h ↦ by linarith [hK₁f₁ x h, hx.2.2]
+      have hx0 : f x ≤ 0 := by rw [← hff₁ x hxK]; exact hx.2.2
+      have hxW₁ : x ∈ W₁ := hδW₁ (show f x < δ by linarith)
+      have hxV : x ∈ V' := hKV' hx
+      refine Or.inl (Or.inr ⟨⟨⟨hSW ⟨hW₁O₇ hxW₁, ?_⟩, hxV⟩, hxW₁⟩, hΔN' hx, hxK⟩)
+      rw [hV'ψ hxV, hφ'W₁ hxW₁]
+      linarith
+    · have hxV : x ∈ V' := hV'1 (Or.inl (hι'1 ▸ hx))
+      obtain ⟨y, hy, rfl⟩ := hx
+      have hy₂ : ι y ∈ W₂ := hιW₂ y (closedBall_subset_closedBall hR1.le hy)
+      have hyr : y ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
+        mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hy).trans_lt (hR1.trans hRr))
+      refine Or.inr ⟨⟨hSW ⟨hW₂O₇ hy₂, ?_⟩, hxV⟩, hy₂⟩
+      rw [hV'ψ hxV, hφ'W₂ hy₂, (hιE _ ⟨y, hy, rfl⟩).2, hιf y hyr]
+      have : 0 ≤ ‖y‖ ^ 2 := by positivity
+      linarith [mul_nonneg hp.le this]
+  refine ⟨ψ', c₀, hc₀p, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, hO₈sub, sorry,
     hlev, sorry⟩
 
 end SymplecticGeometry
