@@ -186,9 +186,7 @@ variable [IsManifold I ∞ M] {α : N → SmoothTwoForm I M}
 @[simp]
 theorem bilinFormAt_sliceAlong (hα : IsSmoothFamily J α) {χ : M → N} (hχ : ContMDiff I J ∞ χ)
     (x : M) : (hα.sliceAlong χ hχ).bilinFormAt x = (α (χ x)).bilinFormAt x :=
-  LinearMap.ext₂ fun v w ↦ by
-    rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply,
-      SmoothBundleForm.eval₂_apply, sliceAlong_val]
+  SmoothForm.bilinFormAt_eq_of_apply_eq (sliceAlong_val hα χ hχ x)
 
 /-- The slice of a smooth family of two-forms along `χ` is nondegenerate exactly when, at each
 point `x`, the form `α (χ x)` is nondegenerate at `x`. -/

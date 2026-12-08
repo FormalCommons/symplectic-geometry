@@ -9,6 +9,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import Mathlib.Geometry.Manifold.Instances.Sphere
@@ -112,11 +113,7 @@ theorem exists_isNondegenerate_eq_sliceAlong {V : Opens M} {W : Set M} (hW : IsO
       exact (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff ⟨y, hy⟩).1
         (hτV ▸ hσnd.nondegenerate_bilinFormAt ⟨y, hy⟩)
     · have hyW : y ∈ W := (hWV.symm.subset (mem_univ y)).resolve_right hy
-      have : τ.bilinFormAt y = η.bilinFormAt y := LinearMap.ext₂ fun v w ↦ by
-        rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply,
-          SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply]
-        exact congrArg (fun a ↦ a ![v, w]) (hτW y hyW)
-      exact this ▸ hη.nondegenerate_bilinFormAt y
+      exact SmoothForm.bilinFormAt_eq_of_apply_eq (hτW y hyW) ▸ hη.nondegenerate_bilinFormAt y
   exact ⟨τ, SmoothTwoForm.isNondegenerate_def.2 hnd, hτW, hτV⟩
 
 end Manifold
