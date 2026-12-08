@@ -199,13 +199,10 @@ theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
 /-- The velocity form vanishes on the unit time vector `(1, 0)`: its value there is
 `σ (∂ₜ F, ∂ₜ F) = 0`. -/
 theorem velocityForm_apply_time (t : unitInterval) (x : P) :
-    (F.velocityForm σ).val (t, x) ![((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))] = 0 := by
-  have hX : Manifold.prodVectorField (fun s : unitInterval ↦ (1 : TangentSpace (𝓡∂ 1) s))
-      (0 : Π y : P, TangentSpace J y) (t, x) =
-        ((1 : TangentSpace (𝓡∂ 1) t), (0 : E')) :=
-    Manifold.prodVectorField_apply _ _ _
-  rw [coe_velocityForm, RoughForm.interior_apply, hX]
-  exact ContinuousAlternatingMap.map_eq_zero_of_eq _ _ (i := 0) (j := 1) rfl (by decide)
+    (F.velocityForm σ).val (t, x) ![((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))] = 0 :=
+  Manifold.prodVectorField_apply (fun s : unitInterval ↦ (1 : TangentSpace (𝓡∂ 1) s))
+    (0 : Π y : P, TangentSpace J y) (t, x) ▸
+  RoughForm.apply_eq_zero_of_interior_eq (coe_velocityForm σ F).symm (t, x)
 
 /-- **A velocity form vanishes when its slices do.** The velocity form of `F` is zero exactly
 when its slice at every time `t` is zero. -/
