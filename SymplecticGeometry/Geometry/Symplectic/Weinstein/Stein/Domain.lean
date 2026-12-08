@@ -126,14 +126,14 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
   have hFb (x : (𝓡∂ (n + 1)).boundary W) : F (h.toCompletion x) = c := by
     rw [← h.completionEnd_zero, hFc]
   have hint (p : W) (hp : p ∈ (𝓡∂ (n + 1)).interior W) : F (h.toCompletion p) < c :=
-    hW.lt_of_mem_interior_completion hδ hF.isGradientLike hFf hFc hFpos hp
+    hW.lt_of_mem_interior_completion hδ hFf hFc hFpos hp
   have hle (z : h.Completion) : F z ≤ c ↔ z ∈ range h.toCompletion := by
     rw [← mem_Iic, ← mem_preimage,
-      hW.preimage_Iic_completion_eq_range hε hδ hF.isGradientLike hFf hFend hFpos]
+      hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos]
   have heq (z : h.Completion) :
       F z = c ↔ z ∈ h.toCompletion '' (𝓡∂ (n + 1)).boundary W := by
     rw [← mem_singleton_iff, ← mem_preimage,
-      hW.preimage_singleton_completion_eq_image_boundary hε hδ hF.isGradientLike hFf hFend hFpos]
+      hW.preimage_singleton_completion_eq_image_boundary hε hδ hFf hFend hFpos]
   -- A point of `Ŵ` where `F < c` is the image of an interior point of `W`.
   have hlt {z : h.Completion} (hz : F z < c) :
       ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z := by

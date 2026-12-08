@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Topology.Maps.Proper
+import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
 # The completion of a Weinstein domain
@@ -67,9 +68,9 @@ domain of the proper map `F`): near the end it holds for any metric since `dF(Ŷ
 (`isGradientLikeAt_of_mvfderiv_apply_pos`), and near the other points it is carried
 from the interior of `W` (`IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`).
 
-For such an `F` with `Ŷ` gradient-like, `F` increases strictly along the lines of the end
-(`SymplecticGeometry.IsGradientLike.strictMonoOn_comp`) up to the value `c` on `∂W`, so `F < c`
-at the interior points of `W`, and `F > c` on the rest of the end.
+For such an `F`, `dF(Ŷ) > 0` on `(-2δ, ∞) × ∂W` makes `F` increase strictly along the lines of
+the end (Tau Ceti's `IsMIntegralCurveOn.strictAntiOn_comp`, applied to `-F`) up to the value `c`
+on `∂W`, so `F < c` at the interior points of `W`, and `F > c` on the rest of the end.
 
 ## References
 
@@ -506,13 +507,12 @@ theorem exists_isWeinsteinStructure_completion
 
 /-! ### The top level of the completion -/
 
-/-- Let `F` be a function on the completion for which `Ŷ` is gradient-like, which is `f` on `W`
+/-- Let `F` be a function on the completion which is `f` on `W`
 away from the image of `(-δ, 0] × ∂W` under the collar map, equal to `c` on `∂W`, and has
 `dF(Ŷ) > 0` on the image of `(-2δ, ∞) × ∂W` under the end map. Then `F < c` at the interior
 points of `W`. -/
 theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) {F : hW.isStrongFilling.Completion → ℝ}
-    (hF : IsGradientLike F hW.isStrongFilling.completionField)
     (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
       F (hW.isStrongFilling.toCompletion p) = f p)
     (hFc : ∀ x, F (hW.isStrongFilling.completionEnd (0, x)) = c)
@@ -527,16 +527,31 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
       refine hs.2.lt_of_ne fun hs0 ↦ ?_
       rw [← (𝓡∂ (n + 1)).compl_boundary] at hp
       exact hp (by rw [hs0, hW.isStrongFilling.collarFlow_zero]; exact x.property)
-    -- Along the line of the end through `x`, `F` is strictly increasing on `(-2δ, ∞)`.
+    -- Along the line of the end through `x`, `F` is strictly increasing on `(-2δ, ∞)`, since
+    -- `dF(Ŷ) > 0` there. Tau Ceti states the decreasing case; apply it to `-F`.
+    have hpos (t : ℝ) (ht : t ∈ Ioi (-(2 * δ))) :
+        0 < mvfderiv (𝓡 (n + 1)) F (hW.isStrongFilling.completionEnd (t, x))
+          (hW.isStrongFilling.completionField (hW.isStrongFilling.completionEnd (t, x))) :=
+      hFpos _ ⟨(t, x), ⟨ht, trivial⟩, rfl⟩
+    have hγ : IsMIntegralCurveOn (fun s ↦ hW.isStrongFilling.completionEnd (s, x))
+        hW.isStrongFilling.completionField (Ioi (-(2 * δ))) :=
+      (hW.isStrongFilling.isMIntegralCurveOn_completionEnd x).mono
+        (Ioi_subset_Ioi (by linarith))
+    have hneg : StrictAntiOn (-F ∘ fun s ↦ hW.isStrongFilling.completionEnd (s, x))
+        (Ioi (-(2 * δ))) :=
+      hγ.strictAntiOn_comp (f := -F) (convex_Ioi _)
+        (fun t ht ↦ by
+          refine MDifferentiableAt.neg (by_contra fun hnd ↦ ?_)
+          have := hpos t ht
+          rw [mem_criticalPoints.1 (mem_criticalPoints_iff_mfderiv_eq_zero.2
+            (mfderiv_zero_of_not_mdifferentiableAt hnd))] at this
+          exact lt_irrefl _ this)
+        fun t ht ↦ by
+          rw [mvfderiv_neg, neg_apply, neg_lt_zero]
+          exact hpos t (interior_subset ht)
     have hmono : StrictMonoOn (F ∘ fun s ↦ hW.isStrongFilling.completionEnd (s, x))
         (Ioi (-(2 * δ))) :=
-      hF.strictMonoOn_comp (convex_Ioi _)
-        ((hW.isStrongFilling.isMIntegralCurveOn_completionEnd x).mono
-          (Ioi_subset_Ioi (by linarith)))
-        fun t ht hcrit ↦ by
-          have := hFpos _ ⟨(t, x), ⟨ht, trivial⟩, rfl⟩
-          rw [mem_criticalPoints.1 hcrit] at this
-          exact lt_irrefl _ this
+      fun a ha b hb hab ↦ neg_lt_neg_iff.1 (hneg ha hb hab)
     rw [← hW.isStrongFilling.completionEnd_eq_toCompletion ⟨by linarith [hs.1], hs.2⟩]
     exact (hmono (show -(2 * δ) < s by linarith [hs.1]) (show -(2 * δ) < 0 by linarith [hs.1])
       hs0).trans_eq (hFc x)
@@ -544,12 +559,11 @@ theorem lt_of_mem_interior_completion (hW : IsWeinsteinDomain σ Y f c)
     exact hW.lt_of_mem_interior p hp
 
 /-- **The sublevel `{F ≤ c}` of the completion is `W`.** Let `F` be a function on the completion
-for which `Ŷ` is gradient-like, which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
+which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
 the collar map, is `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε > 0`, and has `dF(Ŷ) > 0` on
 the image of `(-2δ, ∞) × ∂W` under the end map. Then `{F ≤ c}` is the image of `W`. -/
 theorem preimage_Iic_completion_eq_range (hW : IsWeinsteinDomain σ Y f c) (hε : 0 < ε)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) {F : hW.isStrongFilling.Completion → ℝ}
-    (hF : IsGradientLike F hW.isStrongFilling.completionField)
     (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
       F (hW.isStrongFilling.toCompletion p) = f p)
     (hFend : ∀ s ≥ 0, ∀ x, F (hW.isStrongFilling.completionEnd (s, x)) = c + ε * (Real.exp s - 1))
@@ -571,17 +585,16 @@ theorem preimage_Iic_completion_eq_range (hW : IsWeinsteinDomain σ Y f c) (hε 
     by_cases hb : p ∈ (𝓡∂ (n + 1)).boundary W
     · rw [mem_preimage, ← hW.isStrongFilling.completionEnd_zero ⟨p, hb⟩, hFc]
       exact mem_Iic.2 le_rfl
-    · exact (hW.lt_of_mem_interior_completion hδ hF hFf hFc hFpos
+    · exact (hW.lt_of_mem_interior_completion hδ hFf hFc hFpos
         (by rw [← (𝓡∂ (n + 1)).compl_boundary]; exact hb)).le
 
 /-- **The level `{F = c}` of the completion is `∂W`.** Let `F` be a function on the completion
-for which `Ŷ` is gradient-like, which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
+which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
 the collar map, is `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε > 0`, and has `dF(Ŷ) > 0` on
 the image of `(-2δ, ∞) × ∂W` under the end map. Then `{F = c}` is the image of `∂W`. -/
 theorem preimage_singleton_completion_eq_image_boundary (hW : IsWeinsteinDomain σ Y f c)
     (hε : 0 < ε) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
     {F : hW.isStrongFilling.Completion → ℝ}
-    (hF : IsGradientLike F hW.isStrongFilling.completionField)
     (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
       F (hW.isStrongFilling.toCompletion p) = f p)
     (hFend : ∀ s ≥ 0, ∀ x, F (hW.isStrongFilling.completionEnd (s, x)) = c + ε * (Real.exp s - 1))
@@ -593,10 +606,10 @@ theorem preimage_singleton_completion_eq_image_boundary (hW : IsWeinsteinDomain 
   ext z
   refine ⟨fun hz ↦ ?_, ?_⟩
   · obtain ⟨p, rfl⟩ : z ∈ range hW.isStrongFilling.toCompletion := by
-      rw [← hW.preimage_Iic_completion_eq_range hε hδ hF hFf hFend hFpos]
+      rw [← hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos]
       exact (mem_singleton_iff.1 hz).le
     refine ⟨p, by_contra fun hb ↦ ?_, rfl⟩
-    exact (hW.lt_of_mem_interior_completion hδ hF hFf hFc hFpos
+    exact (hW.lt_of_mem_interior_completion hδ hFf hFc hFpos
       (by rw [← (𝓡∂ (n + 1)).compl_boundary]; exact hb)).ne (mem_singleton_iff.1 hz)
   · rintro ⟨p, hp, rfl⟩
     rw [mem_preimage, ← hW.isStrongFilling.completionEnd_zero ⟨p, hp⟩, hFc, mem_singleton_iff]
