@@ -132,10 +132,10 @@ private theorem lt_of_mem_interior_of_completion (hW : IsWeinsteinDomain σW Y f
     exact hW.lt_of_mem_interior p hp
 
 /-- **A Weinstein domain in a Stein manifold, as a sublevel.** The embedding of
-`SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`, together with a smooth
-function `ρ` on `N` with `{ρ ≤ 0}` the image of `ι` and `{ρ = 0}` the image of the boundary of
-`W`, such that the Liouville field `X_φ` of `φ` increases `ρ` along `{ρ = 0}` and every critical
-point of `φ` lies in `{ρ < 0}`. -/
+`SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`, into a Hausdorff
+manifold `N`, together with a smooth function `ρ` on `N` with `{ρ ≤ 0}` the image of `ι` and
+`{ρ = 0}` the image of the boundary of `W`, such that the Liouville field `X_φ` of `φ` increases
+`ρ` along `{ρ = 0}` and every critical point of `φ` lies in `{ρ < 0}`. -/
 theorem exists_isSteinFunction_preimage_Iic_eq_range
     (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
