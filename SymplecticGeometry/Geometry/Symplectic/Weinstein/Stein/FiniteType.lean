@@ -55,8 +55,9 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   all of `M` with the form `ω` itself, whose field is `X` above a level `c₁ < c` and whose
   critical points lie below `c₁`, finitely many if `f` has finitely many.
 
-The proof of the second item is an induction on the number of critical points of `f₀` above
-`c''`, which is finite since they lie in a compact band
+The proof of `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn` is an
+induction on the number of critical points of `f₀` above `c''`, which is finite since they lie
+in a compact band
 (`SymplecticGeometry.SteinStage.finite_criticalPoints_inter_preimage_Ioc`).
 Each step crosses the lowest one, `p`, up to a level `b` below the next critical value (or below
 `c` after the last), by `SymplecticGeometry.SteinStage.exists_steinSublevelStep`; the stage after
@@ -99,17 +100,23 @@ point as the parameter space, stopped after finitely many critical levels; the l
 for Theorem 17 of [Giroux2017], the case of a Weinstein domain. The scaling by a constant is
 the constant case of Lemma 19 of [Giroux2017].
 
-The fourth item is Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
+The diffeotopy of
+`SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq` comes from
+Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
 `ω`; the one-forms `(κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω` are primitives of `σ t - ω`, form a smooth
 family (`SymplecticGeometry.IsSmoothFamily.interiorₗ`), and vanish on `{f > c₁}`, so off a
 compact sublevel. `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily` then
 gives the diffeotopy.
 
-The last item puts the others together. The homotopy of the second item ends in a structure that
-is Stein around its critical points and, above `c₀`, has the form `κ 1 • ω` and the field `X`;
-the third item, for `a = (κ 1)⁻¹`, makes it Stein on all of `M` with the form `(κ 1)⁻¹ • ωt 1`,
-and the fourth gives a diffeomorphism `ψ`, the identity on `{f > c₀}`, that pulls this form
-back to `ω`. Pulling the structure back along `ψ`
+`IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset` puts the others
+together. The homotopy of
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`
+ends in a structure that is Stein around its critical points and, above `c₀`, has the form
+`κ 1 • ω` and the field `X`; `IsWeinsteinStructure.exists_isSteinStructureOn_top_smul`, for
+`a = (κ 1)⁻¹`, makes it Stein on all of `M` with the form `(κ 1)⁻¹ • ωt 1`, and
+`SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq` gives a
+diffeomorphism `ψ`, the identity on `{f > c₀}`, that pulls this form back to `ω`.
+Pulling the structure back along `ψ`
 (`SymplecticGeometry.IsSteinStructureOn.pullback`,
 `SymplecticGeometry.IsWeinsteinStructure.pullback`) gives the Stein structure for `ω`. Its
 field is `X` wherever `ψ` is the identity nearby
