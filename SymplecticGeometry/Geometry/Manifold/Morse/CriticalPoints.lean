@@ -44,7 +44,9 @@ The critical values of a `C¹` real function that is a closed map, such as a pro
 positive distance from each regular value, since its regular values form an open set (Tau Ceti's
 `TauCeti.isOpen_setOf_isRegularValue_of_isClosedMap`). So below a regular value `c` there is an
 interval `[c - s, c)` with no critical value
-(`TauCeti.IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq`).
+(`TauCeti.IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq`). For the same
+reason, if every critical value of such a function lies below `c`, then all lie below some
+`c' < c` (`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`).
 
 By the chain rule, if `φ y` is a critical point of `f` and `f` and `φ` are differentiable there,
 then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
@@ -126,6 +128,23 @@ theorem IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq {c : 
   refine isRegularValue_iff_notMem_image_criticalPoints.1 (hball ?_) ⟨x, hx.1, rfl⟩
   rw [Metric.mem_ball, Real.dist_eq, abs_lt]
   constructor <;> linarith [hx.2.1]
+
+/-- If every critical point of a `C¹` function `f : M → ℝ` that is a closed map takes a value
+below `c`, then every critical point takes a value below some `c' < c`. -/
+theorem exists_lt_criticalPoints_subset_preimage_Iio (hf : ContMDiff I 𝓘(ℝ) 1 f)
+    (hcl : IsClosedMap f) {c : ℝ} (hc : criticalPoints I f ⊆ f ⁻¹' Iio c) :
+    ∃ c' < c, criticalPoints I f ⊆ f ⁻¹' Iio c' := by
+  have hc' : c ∈ (f '' criticalPoints I f)ᶜ := by
+    rintro ⟨x, hx, rfl⟩
+    exact lt_irrefl _ (hc hx)
+  obtain ⟨r, hr, hball⟩ :=
+    Metric.isOpen_iff.1 (hcl _ (isClosed_criticalPoints hf)).isOpen_compl c hc'
+  refine ⟨c - r / 2, by linarith, fun x hx ↦ mem_Iio.2 ?_⟩
+  by_contra! h
+  refine hball ?_ ⟨x, hx, rfl⟩
+  have : f x < c := hc hx
+  rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+  constructor <;> linarith
 
 omit [IsManifold I 1 M] in
 /-- If `φ y` is a critical point of `f`, where `f` is differentiable, and `φ` is differentiable
