@@ -266,7 +266,7 @@ theorem mpullback_radialMap_correctedPrimitive
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
         (t, x) =
-      (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val
+      (-fillingContactForm σW hW.fieldSection).symplectization.val
         (t, x) := by
   set σN := SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ
   set X' := correctedLiouvilleField k α hα hs hσ hh
@@ -286,13 +286,13 @@ theorem mpullback_radialMap_correctedPrimitive
   -- `ι` pulls `λ' = ι_{X'} σ` back to `ι_Y σ_W`, so the slice pulls it back to `-α`.
   have hpull : SmoothForm.mpullback (ι ∘ Subtype.val)
       (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) β =
-      -fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩ := by
+      -fillingContactForm σW hW.fieldSection := by
     rw [← SmoothForm.mpullback_mpullback Subtype.val ι
       (isSmoothEmbedding_subtypeVal_boundary W).contMDiff hι, fillingContactForm_def, neg_neg]
     congr 1
     rw [SmoothForm.mpullback_eq_iff, ← hβ, SmoothTwoForm.coe_interiorₗ,
       mpullback_interior _ _ _ _ hιY, (SmoothForm.mpullback_eq_iff hι).1 hισ]
-    rw [ContMDiffSection.coeFn_mk]
+    rw [IsStrongFilling.coe_fieldSection]
   rw [SmoothForm.mpullback_congr hΦ₀
     (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hslice, hpull]
 
@@ -316,7 +316,7 @@ theorem mpullback_radialMap_eq_completionForm
   have hev : ∀ᶠ q in 𝓝 (t, x), mpullback (𝓘(ℝ).prod (𝓡 n)) I (radialMap f hs h0 hbandr e hε hεr)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val q =
-      (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val q :=
+      (-fillingContactForm σW hW.fieldSection).symplectization.val q :=
     eventually_of_mem (hopen.mem_nhds ⟨ht, htr⟩) fun q hq ↦
       mpullback_radialMap_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW
         hι hισ hιY e hε hkε hεr he hq.1 hq.2 q.2

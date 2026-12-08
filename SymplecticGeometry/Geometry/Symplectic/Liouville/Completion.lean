@@ -148,12 +148,12 @@ private theorem collar_spec (h : IsStrongFilling σ U Y) :
       range h.collar ⊆ U ∧
       (∀ p ∈ Ioo (-h.collarWidth) 0 ×ˢ univ,
         mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow
-          (-σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val p =
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val p) ∧
+          (-σ.interiorₗ h.fieldSection).val p =
+        (fillingContactForm σ h.fieldSection).symplectization.val p) ∧
       ∀ p ∈ Ioo (-h.collarWidth) 0 ×ˢ univ,
         mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow σ.val p =
           (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-            (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+            (-fillingContactForm σ h.fieldSection).symplectization).val
               p :=
   h.exists_liouvilleCollar.choose_spec.choose_spec.choose_spec
 
@@ -187,8 +187,8 @@ theorem range_collar_subset (h : IsStrongFilling σ U Y) : range h.collar ⊆ U 
 theorem mpullback_collarFlow_neg_interiorₗ (h : IsStrongFilling σ U Y) :
     ∀ p ∈ Ioo (-h.collarWidth) 0 ×ˢ univ,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow
-          (-σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val p =
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val p :=
+          (-σ.interiorₗ h.fieldSection).val p =
+        (fillingContactForm σ h.fieldSection).symplectization.val p :=
   h.collar_spec.2.2.2.2.2.1
 
 /-- On `(-ε, 0) × ∂W`, the chosen collar map pulls `σ` back to `-d(e^s α)`. -/
@@ -196,7 +196,7 @@ theorem mpullback_collarFlow (h : IsStrongFilling σ U Y) :
     ∀ p ∈ Ioo (-h.collarWidth) 0 ×ˢ univ,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow σ.val p =
         (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-          (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+          (-fillingContactForm σ h.fieldSection).symplectization).val
             p :=
   h.collar_spec.2.2.2.2.2.2
 
@@ -568,7 +568,7 @@ form `-d(e^s α)` of the contact form `α = fillingContactForm σ Y` on the end.
 noncomputable def completionForm : SmoothTwoForm (𝓡 (n + 1)) h.Completion :=
   ⟨RoughForm.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
       (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-        (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+        (-fillingContactForm σ h.fieldSection).symplectization).val
       σ.val,
     (h.isSmoothForm_glue σ.isSmoothForm (SmoothForm.isSmoothForm _)
       h.mpullback_collarFlow).mem_smoothBundleForms⟩
@@ -577,8 +577,8 @@ noncomputable def completionForm : SmoothTwoForm (𝓡 (n + 1)) h.Completion :=
 `λ = -ι_Y σ` on `W` and `e^s α` on the end. -/
 noncomputable def completionPrimitive : SmoothForm (𝓡 (n + 1)) h.Completion ℝ 1 :=
   ⟨RoughForm.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
-      (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val
-      (-σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val,
+      (fillingContactForm σ h.fieldSection).symplectization.val
+      (-σ.interiorₗ h.fieldSection).val,
     (h.isSmoothForm_glue (SmoothForm.isSmoothForm _) (SmoothForm.isSmoothForm _)
       h.mpullback_collarFlow_neg_interiorₗ).mem_smoothBundleForms⟩
 
@@ -586,15 +586,15 @@ private theorem coe_completionForm :
     (h.completionForm : RoughForm (𝓡 (n + 1)) h.Completion ℝ 2) =
       RoughForm.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
         (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-          (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+          (-fillingContactForm σ h.fieldSection).symplectization).val
         σ.val :=
   (rfl)
 
 private theorem coe_completionPrimitive :
     (h.completionPrimitive : RoughForm (𝓡 (n + 1)) h.Completion ℝ 1) =
       RoughForm.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val
-        (-σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val :=
+        (fillingContactForm σ h.fieldSection).symplectization.val
+        (-σ.interiorₗ h.fieldSection).val :=
   (rfl)
 
 /-- The form of the completion restricts to `σ` on `W`. -/
@@ -611,7 +611,7 @@ theorem mpullback_completionEnd_completionForm :
     ∀ p ∈ Ioi (-h.collarWidth) ×ˢ univ,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionForm.val p =
         (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-          (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+          (-fillingContactForm σ h.fieldSection).symplectization).val
             p := fun p hp ↦ by
   rw [coe_completionForm]
   exact h.mpullback_completionEnd_glue hp
@@ -619,7 +619,7 @@ theorem mpullback_completionEnd_completionForm :
 /-- The primitive of the completion restricts to the Liouville primitive `-ι_Y σ` on `W`. -/
 theorem mpullback_toCompletion_completionPrimitive :
     SmoothForm.mpullback h.toCompletion h.contMDiff_toCompletion h.completionPrimitive =
-      -σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩ :=
+      -σ.interiorₗ h.fieldSection :=
   SmoothBundleForm.eq_of_forall_mem_dense ((𝓡∂ (n + 1)).dense_interior (n := ∞) (by simp))
     fun p hp ↦ by
       rw [SmoothForm.coe_mpullback, coe_completionPrimitive]
@@ -629,7 +629,7 @@ theorem mpullback_toCompletion_completionPrimitive :
 theorem mpullback_completionEnd_completionPrimitive :
     ∀ p ∈ Ioi (-h.collarWidth) ×ˢ univ,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionPrimitive.val p =
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val p :=
+        (fillingContactForm σ h.fieldSection).symplectization.val p :=
   fun p hp ↦ by
     rw [coe_completionPrimitive]
     exact h.mpullback_completionEnd_glue hp
@@ -740,7 +740,7 @@ theorem eventually_mpullback_completionEnd_completionForm
     ∀ᶠ r in 𝓝 q,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionForm.val r =
         (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-          (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+          (-fillingContactForm σ h.fieldSection).symplectization).val
             r :=
   Filter.eventually_of_mem ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq)
     h.mpullback_completionEnd_completionForm
@@ -765,7 +765,7 @@ theorem eventually_mpullback_completionEnd_completionPrimitive
     {q : ℝ × (𝓡∂ (n + 1)).boundary W} (hq : q ∈ Ioi (-h.collarWidth) ×ˢ univ) :
     ∀ᶠ r in 𝓝 q,
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionPrimitive.val r =
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val r :=
+        (fillingContactForm σ h.fieldSection).symplectization.val r :=
   Filter.eventually_of_mem ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq)
     h.mpullback_completionEnd_completionPrimitive
 
@@ -776,7 +776,7 @@ theorem mpullback_toCompletion_completionPrimitive_apply (p : W) :
   have := congrFun
     ((SmoothForm.mpullback_eq_iff _).1 h.mpullback_toCompletion_completionPrimitive) p
   simpa only [SmoothBundleForm.neg_apply, SmoothTwoForm.coe_interiorₗ,
-    ContMDiffSection.coeFn_mk] using this
+    IsStrongFilling.coe_fieldSection] using this
 
 private theorem isClosed_completionForm : h.completionForm.IsClosed := by
   rw [SmoothForm.isClosed_def]
@@ -818,7 +818,7 @@ theorem mlieDerivForm_completionField_completionEnd {q : ℝ × (𝓡∂ (n + 1)
       h.completionForm.val (h.completionEnd q) := by
   have hL := congrFun (isLiouvilleVectorField_iff.1
     (SmoothForm.isLiouvilleVectorField_symplectization
-      (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩))) q
+      (-fillingContactForm σ h.fieldSection))) q
   rw [← mextDerivₗ_apply] at hL
   exact ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mlieDerivForm_apply_eq_iff
     (by simp) ((h.completionForm.contMDiff _).of_le (by simp))
@@ -855,7 +855,7 @@ theorem interior_completionField_completionForm :
   · rw [(h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).interior_apply_eq_iff (by simp)
       (h.mfderiv_completionEnd_apply hq)]
     have hι := congrFun (SmoothForm.interior_mextDeriv_symplectization
-      (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩)) q
+      (-fillingContactForm σ h.fieldSection)) q
     ext v
     rw [RoughForm.interior_apply, h.mpullback_completionEnd_completionForm q hq,
       mextDerivₗ_apply, ← RoughForm.interior_apply, hι, NegMemClass.coe_neg, mpullback_neg,
@@ -929,7 +929,7 @@ theorem isSymplectic_completionForm_and_extends :
       (∀ p ∈ Ici 0 ×ˢ univ,
         mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionForm.val p =
           (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-            (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+            (-fillingContactForm σ h.fieldSection).symplectization).val
               p) ∧
       range h.toCompletion ∪ h.completionEnd '' (Ioi 0 ×ˢ univ) = univ ∧
       Disjoint (range h.toCompletion) (h.completionEnd '' (Ioi 0 ×ˢ univ)) ∧
@@ -941,7 +941,7 @@ theorem isSymplectic_completionForm_and_extends :
       (∀ p ∈ Ioo (-h.collarWidth) 0 ×ˢ univ,
         mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow σ.val p =
           (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-            (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+            (-fillingContactForm σ h.fieldSection).symplectization).val
               p) ∧
       (∀ q ∈ Ici 0 ×ˢ univ,
         mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd q
@@ -953,10 +953,10 @@ theorem isSymplectic_completionForm_and_extends :
       RoughForm.interior h.completionField h.completionForm.val = (-h.completionPrimitive).val ∧
       (U = univ →
         SmoothForm.mpullback h.toCompletion h.contMDiff_toCompletion h.completionPrimitive =
-            -σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩ ∧
+            -σ.interiorₗ h.fieldSection ∧
           (∀ p ∈ Ici 0 ×ˢ univ,
             mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd h.completionPrimitive.val p =
-              (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val
+              (fillingContactForm σ h.fieldSection).symplectization.val
                 p) ∧
           mextDerivₗ (𝓡 (n + 1)) 1 h.completionPrimitive = -h.completionForm) := by
   have hend {p : ℝ × (𝓡∂ (n + 1)).boundary W} (hp : p ∈ Ici 0 ×ˢ univ) :
