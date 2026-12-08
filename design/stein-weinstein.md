@@ -17395,7 +17395,8 @@ coming from the maintainer's comment.
   proof interpolates between the identity and a map that is below the
   identity near `b` (`Real.deriv_add_mul_sub_pos`). And
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`
-  takes `c₄` with `c₂ < c₄` and concludes
+  takes `c₄` with `c₂ < c₄` and concludes, as the field `isRegularValue` of
+  `IsPrescribedSublevelHomotopy`,
   `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ → ∀ t,
   IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c` in place of the `∃ c₄`; its
   proof passes `c₄` to the first. Each has no other user. Expected

@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -29,7 +28,9 @@ Besides the conclusions of
 (`Handle/Homotopy/Function.lean`), which it applies with these levels, it gives that `m` stays a
 regular value of every function of the homotopy, that `F 1` has no critical value in `[c₁, m]`,
 and that `F 1 p = fE p`. These conclusions are bundled in the predicate
-`SymplecticGeometry.IsSublevelHomotopy` on the family of functions `F`.
+`SymplecticGeometry.IsSublevelHomotopy` on the family of functions `F`, which extends the
+predicate `SymplecticGeometry.IsPrescribedSublevelHomotopy` of the conclusions of the theorem
+applied.
 
 The field is fixed and gradient-like for every function of the homotopy, so the critical points
 of `F 1` are those of `fE` (`SymplecticGeometry.IsGradientLike.criticalPoints_eq`). Below `a'`
@@ -66,37 +67,17 @@ levels and `p` a point. A family of functions `F : [0, 1] → M → ℝ` is such
 * every regular value of `fE` outside `(a, c₄)` is a regular value of every `F t`, and so is the
   marked level `m`;
 * `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, and this set is the sublevel set `{F 1 ≤ c₁}`;
-* no critical point of `F 1` has its value in `[c₁, m]`, and `F 1 p = fE p`. -/
+* no critical point of `F 1` has its value in `[c₁, m]`, and `F 1 p = fE p`.
+
+All but the marked level and the last two points are those of
+`IsPrescribedSublevelHomotopy ωE XE fE R θ a c₁ c₄ F`, which this predicate extends. -/
 structure IsSublevelHomotopy (ωE : SmoothTwoForm 𝓘(ℝ, E) M)
     (XE : (x : M) → TangentSpace 𝓘(ℝ, E) x) (fE : M → ℝ) (R : Opens M) (θ : M → ℝ)
-    (a c₁ c₄ m : ℝ) (p : M) (F : unitInterval → M → ℝ) : Prop where
-  isWeinsteinHomotopy : IsWeinsteinHomotopy (fun _ ↦ ωE) (fun _ ↦ XE) F
-  apply_zero : F 0 = fE
-  apply_of_le (t : unitInterval) (x : M) : fE x ≤ a → F t x = fE x
-  lt_apply (t : unitInterval) (x : M) : a < fE x → a < F t x
-  apply_of_mem_criticalPoints (t : unitInterval) (x : M) :
-    x ∈ criticalPoints 𝓘(ℝ, E) fE → c₄ ≤ fE x → F t x = fE x
-  exists_isCompact_eqOn_compl : ∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) fE Cᶜ
-  isRegularValue (c : ℝ) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) fE c → c ∉ Ioo a c₄ →
-    ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c
+    (a c₁ c₄ m : ℝ) (p : M) (F : unitInterval → M → ℝ) : Prop
+    extends IsPrescribedSublevelHomotopy ωE XE fE R θ a c₁ c₄ F where
   isRegularValue_marked (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) m
-  apply_one_eventuallyEq : F 1 =ᶠ[𝓝ˢ {x | x ∈ R ∧ θ x ≤ c₁}] θ
-  sublevel_apply_one : {x | F 1 x ≤ c₁} = {x | x ∈ R ∧ θ x ≤ c₁}
   apply_one_notMem_Icc (x : M) : x ∈ criticalPoints 𝓘(ℝ, E) (F 1) → F 1 x ∉ Icc c₁ m
   apply_one_apply_eq : F 1 p = fE p
-
-omit [T2Space M] in
-/-- Every function `F t` of a family with `IsSublevelHomotopy` has the critical points of `fE`,
-since the field `XE` is gradient-like for all of them. -/
-theorem IsSublevelHomotopy.criticalPoints_eq {ωE : SmoothTwoForm 𝓘(ℝ, E) M}
-    {XE : (x : M) → TangentSpace 𝓘(ℝ, E) x} {fE : M → ℝ} {R : Opens M} {θ : M → ℝ}
-    {a c₁ c₄ m : ℝ} {p : M} {F : unitInterval → M → ℝ}
-    (h : IsSublevelHomotopy ωE XE fE R θ a c₁ c₄ m p F) (t : unitInterval) :
-    criticalPoints 𝓘(ℝ, E) (F t) = criticalPoints 𝓘(ℝ, E) fE := by
-  have h0 := h.isWeinsteinHomotopy.isWeinsteinStructure 0
-  rw [h.apply_zero] at h0
-  exact (h.isWeinsteinHomotopy.isWeinsteinStructure t).isGradientLike.criticalPoints_eq
-    h0.isGradientLike
 
 /-- **Changing the function after the conjugation, keeping a marked regular level.** Let
 `(ωE, XE, fE)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a
@@ -130,7 +111,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
   have hgradM (x : M) (hx : x ∈ R) (hxc : θ x ≤ c₂) : IsGradientLikeAt θ XE x :=
     (hgrad ⟨x, hx⟩ hxc).of_isLocalDiffeomorphAt (isLocalDiffeomorph_subtype_val _)
       (.of_forall fun _ ↦ rfl) (.of_forall fun y ↦ Manifold.mfderiv_subtype_val_apply y (XE y))
-  obtain ⟨F, hF, hF0, hFa, hFa', hFc₄, hFC, hF1, hF1s, hFreg⟩ :=
+  obtain ⟨F, hF⟩ :=
     hE.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel R.isOpen
       (fun x hx ↦ (contMDiffAt_subtype_iff.1 (hθ ⟨x, hx⟩)).contMDiffWithinAt) hgradM
       haa' ha'c₁ hc₁₂ hc₂₄ hK (fun x hx ↦ (hlow x hx).1) (fun x hx ↦ (hlow x hx).2)
@@ -138,27 +119,19 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
         fun h ↦ haa'.trans_le (ha' x hx h))
       fun x hx hxc hxcrit ↦ hcrit ⟨x, hx⟩ (mem_criticalPoints_comp_subtypeVal.2 hxcrit) hxc
   have hmreg (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) m :=
-    hFreg m hm (fun h ↦ (not_lt.2 h.2.le) hc₄m) t
+    hF.isRegularValue m hm (fun h ↦ (not_lt.2 h.2.le) hc₄m) t
   -- On the sublevel set `{x ∈ R | θ x ≤ c₁}`, `F 1 = θ`.
   have hsub {x : M} (hx : x ∈ R) (hxc : θ x ≤ c₁) : F 1 x = θ x :=
-    hF1.self_of_nhdsSet ⟨hx, hxc⟩
+    hF.apply_one_eventuallyEq.self_of_nhdsSet ⟨hx, hxc⟩
   have hFp : F 1 p = fE p := (hsub hpR (hθp.trans_le hpc₁.le)).trans hθp
   refine ⟨F,
-    { isWeinsteinHomotopy := hF
-      apply_zero := hF0
-      apply_of_le := hFa
-      lt_apply := hFa'
-      apply_of_mem_criticalPoints := hFc₄
-      exists_isCompact_eqOn_compl := hFC
-      isRegularValue := hFreg
+    { toIsPrescribedSublevelHomotopy := hF
       isRegularValue_marked := hmreg
-      apply_one_eventuallyEq := hF1
-      sublevel_apply_one := hF1s
       apply_one_notMem_Icc := fun x hx ↦ ?_
       apply_one_apply_eq := hFp }⟩
   -- The field is fixed, so the critical points of `F 1` are those of `fE`.
   have hxE : x ∈ criticalPoints 𝓘(ℝ, E) fE :=
-    ((hF.isWeinsteinStructure 1).isGradientLike.criticalPoints_eq hE.isGradientLike).subset hx
+    (hF.criticalPoints_eq 1).subset hx
   rcases lt_or_ge (fE x) a' with hxa' | hxa'
   · -- Below `a'`, `F 1 = θ = fE < c₁`.
     obtain ⟨hxR, hθx⟩ := hlow x hxa'
@@ -169,7 +142,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_sublevel_of_isRegularVal
     rw [hp x hxE ⟨hxa', hxm⟩, hFp]
     exact fun h ↦ (not_lt.2 h.1) hpc₁
   · -- Above `m`, `F 1 = fE` at the critical points.
-    rw [hFc₄ 1 x hxE (hc₄m.le.trans hxm.le)]
+    rw [hF.apply_of_mem_criticalPoints 1 x hxE (hc₄m.le.trans hxm.le)]
     exact fun h ↦ (not_lt.2 h.2) hxm
 
 end SymplecticGeometry
