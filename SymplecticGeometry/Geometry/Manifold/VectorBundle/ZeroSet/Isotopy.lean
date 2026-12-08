@@ -105,24 +105,14 @@ theorem exists_contMDiff_forall_range_eq_setOf_eq_zero {σ : ℝ → Π x, E' x}
       ∀ t, range (fun x ↦ Φ (t, x)) = {x | σ t x = 0} := by
   subst h0
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
-  have hE' : finrank ℝ (ℝ × E) + finrank ℝ F' = finrank ℝ (ℝ × V) := by
-    rw [finrank_prod, finrank_prod, finrank_self]
-    omega
-  have hσm' := contMDiff_totalSpace_pullback_snd hσm
-  have hσs' := surjective_sectionLinearization_pullback_snd hσm hσs
   -- The zero set `P` in space-time, its atlas, and the time on it.
   set P : Set (ℝ × X) :=
     {p | (σ p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0}
-  let _ : ChartedSpace (ℝ × E) ↥P := transverseZeroSetChartedSpace
-    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
-  have : IsManifold 𝓘(ℝ, ℝ × E) ∞ ↥P := isManifold_transverseZeroSet
-    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
-  have himm : Manifold.IsImmersionOfComplement F' 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
-      (Subtype.val : ↥P → ℝ × X) := isImmersionOfComplement_coe_transverseZeroSet
-    (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') hm hσm' hσs' hE'
+  let _ : ChartedSpace (ℝ × E) ↥P := spaceTimeZeroSetChartedSpace hσm hσs hE
+  have : IsManifold 𝓘(ℝ, ℝ × E) ∞ ↥P := isManifold_spaceTimeZeroSet hσm hσs hE
   have hval : Manifold.IsSmoothEmbedding 𝓘(ℝ, ℝ × E) (𝓘(ℝ, ℝ).prod J) ∞
       (Subtype.val : ↥P → ℝ × X) :=
-    ⟨himm.isImmersion, Topology.IsEmbedding.subtypeVal⟩
+    isSmoothEmbedding_coe_spaceTimeZeroSet hσm hσs hE
   have hfs : Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞ fun z : ↥P ↦ (z : ℝ × X).1 :=
     isSubmersion_fst_comp_coe_transverseZeroSet hσm hσs hE
   have hfp : IsProperMap fun z : ↥P ↦ (z : ℝ × X).1 :=
