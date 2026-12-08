@@ -20781,9 +20781,9 @@ Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29a:
 
 The hypothesis `he` asks only nondegeneracy, since the pullbacks of the
 closed `σ` are closed, so every slice of `e` is a symplectic
-submanifold. The corollary follows since every `Ψ_t` is onto. If `Q` is empty both
-statements hold with the constant diffeotopy. 29b builds on 29a. About
-150 lines.
+submanifold. The corollary follows since every `Ψ_t` is onto. If `Q`
+is empty both statements hold with the constant diffeotopy. 29b builds
+on 29a. About 150 lines.
 
 ## What the part uses
 
