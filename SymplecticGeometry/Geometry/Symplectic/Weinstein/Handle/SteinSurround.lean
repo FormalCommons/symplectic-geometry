@@ -344,7 +344,19 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     · exact hx.1
     · exact hx.1.1.1
     · exact hx.1.1
-  refine ⟨ψ', c₀, hpφ' ▸ hι'0 ▸ hc₀, W, σS, XS, hSt, sorry, O₈, hO₈o, hO₈W, sorry, sorry,
+  have hSW : {x | x ∈ O₇ ∧ ψ' x ≤ c₀} ⊆ W := by
+    rintro x ⟨hxO, hxc⟩
+    obtain ⟨q, rfl⟩ : x ∈ Set.range (IntegrableModel.val hJ) := by
+      rwa [IntegrableModel.range_val]
+    exact ⟨q, hψs q hxc, rfl⟩
+  have hWK : IsCompact {x : W | ψ' x ≤ c₀} := by
+    refine Subtype.isCompact_iff.2 ?_
+    convert hψK using 1
+    ext x
+    refine ⟨?_, fun hx ↦ ⟨⟨x, hSW hx⟩, hx.2, rfl⟩⟩
+    rintro ⟨y, hy, rfl⟩
+    exact ⟨hWO₇ y.2, hy⟩
+  refine ⟨ψ', c₀, hpφ' ▸ hι'0 ▸ hc₀, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, sorry, sorry,
     sorry, sorry⟩
 
 end SymplecticGeometry
