@@ -17975,7 +17975,7 @@ The rows.
   after each slide the positions increase strictly in `j`, as row 20i
   asks. Step 0 starts from `SteinStage.init`, with `a` above the `b j`
   below `f₀ (p 0)` (the minimum of `f₀`). For `N` finite and positive,
-  piece `2 N - 1` is row 20h at the last stage, with
+  piece `2 N` is row 20h at the last stage, with
   `b` the positions of gap `N - 1` and above, re-indexed, and the levels
   below its `a` constant; the pieces after it are constant, with
   `G k = ⊤`. `N = 0` means `M` is empty, and every piece is constant.
