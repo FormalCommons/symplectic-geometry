@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 
 /-!
 # The relative surrounding at the end of the Stein germ along the stable disc
@@ -265,6 +266,31 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     hSU'.isIntegrable.restrictOpen_of_le fun x (hx : x ∈ W₂) ↦ (hclW₂ (subset_closure hx)).1.1
   set O₇ := W₁ ⊔ W₂' with hO₇
   have hJ : (J'.restrictOpen O₇).IsIntegrable := J'.isIntegrable_restrictOpen_sup hJW₁ hJW₂
+  /- Step 6: the data of row 19h7. -/
+  classical
+  have hW₁O₇ : (W₁ : Set M) ⊆ O₇ := fun x hx ↦ Or.inl hx
+  have hW₂O₇ : (W₂ : Set M) ⊆ O₇ := fun x hx ↦ Or.inr hx
+  have hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := hW.isGeneralizedMorse.contMDiff
+  have hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O₇ := hfs.contMDiffOn
+  have hδ₀ : 0 < δ / 2 := half_pos hδ0
+  have hδW₁ : f ⁻¹' Set.Iio δ ⊆ W₁ := fun x hx ↦
+    ⟨⟨hx, (hδD (show f x ≤ δ from (hx : f x < δ).le)).1.1⟩,
+      (hδD (show f x ≤ δ from (hx : f x < δ).le)).1.2⟩
+  have hφO : f ⁻¹' Set.Iic (δ / 2) ⊆ O₇ := fun x (hx : f x ≤ δ / 2) ↦
+    hW₁O₇ (hδW₁ (show f x < δ by linarith))
+  have hφK : IsCompact (f ⁻¹' Set.Iic (δ / 2)) :=
+    hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _
+  have hφc : ∀ x, f x ∈ Set.Icc 0 (δ / 2) → x ∉ criticalPoints 𝓘(ℝ, E) f := by
+    intro x hx hxc
+    obtain rfl : x = p := hc ⟨hxc, by linarith [hx.1], by linarith [hx.2]⟩
+    linarith [hx.2]
+  set ι' := ι ∘ σ' with hι'
+  have hι'e : Manifold.IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι' :=
+    hι.comp_of_boundaryless hσ' (by simp)
+  have hι'W₂ : ∀ x, ι' x ∈ W₂ := fun x ↦ hKdW₂ ⟨σ' x,
+    ball_subset_closedBall (hσ'r ▸ Set.mem_range_self x), rfl⟩
+  have hι'O : ∀ x, ι' x ∈ O₇ := fun x ↦ hW₂O₇ (hι'W₂ x)
+  set φ' : M → ℝ := (W₂ : Set M).piecewise (ft 1) f with hφ'
   sorry
 
 end SymplecticGeometry
