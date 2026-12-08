@@ -188,7 +188,7 @@ fit Tau Ceti's without a change of sign.
 | `Geometry/Symplectic/Weinstein/OfStein.lean` | the Weinstein structure of a Stein function | 8, 9, 19j |
 | `Geometry/Manifold/Complex/JConvex/` | the $J$-convex toolkit of the converse | 10–14e |
 | `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` | the bounded parameter derivative of local stable solutions | 15b |
-| `Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean` | Hamiltonian isotopies along isotopies of compact symplectic submanifolds | 29a, 29b |
+| `Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean` | Hamiltonian isotopies along isotopies of compact symplectic submanifolds | 29b, 29c |
 | `Geometry/Symplectic/Weinstein/Handle/` | Weinstein cobordisms, handles and their homotopies | 15–18, and rows of 19 and 20 |
 | `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 21 |
 | `Geometry/Symplectic/Weinstein/Complement/` | Giroux's Sections A, B and C; second milestone | 22–29 |
@@ -16532,9 +16532,11 @@ corrections (notes of the review of #14026, below).
 9. *The almost complex structure at the end of step 8.* The end form and
    field are those of the Stein structure of `θ = ψ' ∘ h` for `h^* J'`
    on `R` (`.pullback`), which is compatible with the end form there
-   (`.compatible`). `exists_compatible_eqOn` for the end form and a
-   closed neighbourhood of `{F₁ ≤ c₁}` inside `R` gives a structure
-   `J₉` on `M`, equal to `h^* J'` on an open `O₉ ⊆ R` around it; near
+   (`.compatible`). Row 19o, for the end form, `W = R`, `K = h^* J'`
+   and the compact `{y : R | θ y ≤ c₁}`, gives a structure
+   `J₉` on `M`, equal to `h^* J'` on an open `O₉ ⊆ R` around it, and
+   `IsSteinStructureOn.of_restrictOpen` makes the end structure Stein
+   for `J₉` on `O₉`; near
    `{f ≤ a}` this is `J`, since `h` is the identity on `{f < -2 * ε}`
    and the structure of step 5 is `J` there.
 10. *Gluing and the isotopy (row 19m).* Steps 2–8 and a constant
@@ -16579,6 +16581,43 @@ field, `η` fixes the critical points of `f`, and the collar of 19l3
 holds none. At `p`, `ft 1 p = F₁ p = θ p = f p < c₁ = d 1`, as `η 1`
 fixes `p` and `h` is the identity there. The regular path and the
 sublevels are those of *What it ends at*.
+
+*Row 19o (step 9)* (`Geometry/Symplectic/Manifold/AlmostComplex/LocalPullback.lean`,
+after `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`):
+that lemma with a compact set of the open set in place of the point.
+For `σ` nondegenerate on a Hausdorff σ-compact `M`, an open `W`, a
+smooth almost complex structure `K` on `W`, and a compact `A : Set W`
+near which `σ` is invariant under `K` and tames it:
+
+```lean
+theorem exists_compatible_restrictOpen_eq_of_isCompact (hσ : σ.IsNondegenerate)
+    (K : SmoothAlmostComplexStructure I W) {A : Set W} (hA : IsCompact A)
+    (hK : ∀ᶠ y : W in 𝓝ˢ A,
+      (∀ v w : TangentSpace I y,
+        σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y (K y v))
+            (Manifold.tangentSpaceOpenEquiv y (K y w)) =
+          σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v) (Manifold.tangentSpaceOpenEquiv y w)) ∧
+        ∀ v : TangentSpace I y, v ≠ 0 →
+          0 < σ.eval₂ y (Manifold.tangentSpaceOpenEquiv y v)
+            (Manifold.tangentSpaceOpenEquiv y (K y v))) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      ∃ B : Set M, IsOpen B ∧ Subtype.val '' A ⊆ B ∧ B ⊆ W ∧
+        ∀ y : W, (y : M) ∈ B → (J.restrictOpen W).toEndomorphism y = K.toEndomorphism y
+```
+
+Proof: that of the point version, with a compact neighbourhood of `A`
+inside the open set where `hK` holds (`exists_compact_between`, as `W`
+is locally compact) in place of the compact neighbourhood of `p`, and
+Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq` for
+`PartialDiffeomorph.subtypeVal` as there. Step 9 applies it with
+`W = R`, `K` the `localPullback` of `J'` along `h` (a local
+diffeomorphism by `bijective_mfderiv_conjugationMap` and Tau Ceti's
+`isLocalDiffeomorphAt_of_injective_mfderiv`), and `hK` from
+`IsSteinStructureOn.compatible` for the Stein structure on all of `R`
+that `.pullback` gives. The lemma needs nothing of row 19n. Step 9
+gets `[SigmaCompactSpace M]` from the properness of `f`, as
+`IsWeinsteinStructure.exists_compatible_eqOn_isTotallyReal` does.
+Expected size: 120 lines.
 
 *Step 7 in detail (#15107).* Row 19h6 is stated on a complex
 manifold, and row 19k ends on a real manifold with an almost complex
@@ -18751,7 +18790,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   disc bundle of area $1/k$ in the normal bundle of `Z`, with the form of
   the connection), which follows from the milestone and Corollary 8
   (issue 23). The page asks for both. The Hamiltonian isotopy of Remark 3
-  is 29b (*Hamiltonian isotopies of symplectic submanifolds*), applied to
+  is 29c (*Hamiltonian isotopies of symplectic submanifolds*), applied to
   the isotopy of zero sets along the homotopy of issue 25.
 
 Expected sizes: 400 to 500 lines each.
@@ -19627,11 +19666,96 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Issue 29 (#3553) takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
-to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`
-for each `t`, with the bound
-uniform in `t`), so Remark 3 follows by *Hamiltonian flows*; that
-isotopy is built there, not here.
+(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
+for each `t`, to the smoothness and the domination that 29a gives with
+one threshold in `k` for all `t`), so Remark 3 follows by *Hamiltonian
+flows*; that isotopy is built there, not here.
+
+**Row 29a: the homotopy, with one threshold in `k`.**
+`IsUniformlyTransverse.eventually_zeroSet` takes one sequence, so applied
+to the section `s₀ k + (t : ℂ) • (s₁ k - s₀ k)` for each `t` separately
+it gives a threshold in `k` that depends on `t`. Row 29a removes that
+dependence. It is stated for any two asymptotically holomorphic
+sequences with a transversality bound along their linear homotopy, the
+form in which the last conjunct of Lemma 14 gives it (with `η = η₀ / 2`).
+In `Geometry/Symplectic/AsymptoticallyHolomorphic/Homotopy.lean`, in the
+setting of `Connectivity.lean` (`M` compact, a Riemannian metric on
+`TangentSpace I` that is continuous, `D : RescaledUnitaryCharts P σ J α
+ι k₀ ρ₀`):
+
+```lean
+theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
+    (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
+      η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
+    ∀ᶠ k : ℕ in Filter.atTop,
+      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2
+          (s₀ k q.2 + ((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2))) ∧
+      ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ (fun y ↦ TotalSpace.mk' (PowerModel k) y
+          ((s₀ k + (t : ℂ) • (s₁ k - s₀ k)) y)) ∧
+        ∀ x, (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x = 0 →
+          ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) :
+                PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x)‖ <
+            ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) :
+                PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x)‖
+```
+
+The first conjunct is the smoothness jointly in `(t, y)`, in the form
+that `SmoothIsotopy` and `ContMDiff.totalSpaceMk_timeExtend` use, for
+the family of zero sets of issue 29; the second and third are the `hsm`
+and `hdom` of `IsUniformlyTransverse.eventually_zeroSet` at every `t`.
+The domination is for the ambient metric, as in
+`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`;
+issue 29 takes the metric `hc.riemannianBundle`, as
+`IsUniformlyTransverse.eventually_zeroSet` does. Steps:
+
+1. A scalar that depends on `k`. `IsAsymptoticallyHolomorphic.const_smul`
+   takes one `c : ℂ` for all `k`, and the argument below needs
+   `c k • s k` with `|c k| ≤ 1`. In `AsymptoticallyHolomorphic/Basic.lean`,
+   after `const_smul`:
+
+   ```lean
+   theorem IsAsymptoticallyHolomorphic.smul_of_eventually_norm_le
+       {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+       {c : ℕ → ℂ} {B : ℝ} (hc : ∀ᶠ k in Filter.atTop, ‖c k‖ ≤ B) :
+       D.IsAsymptoticallyHolomorphic fun k ↦ c k • s k
+   ```
+
+   with the proof of `const_smul`: smoothness by
+   `contDiffAt_reading_and_dbarReading_const_smul` at `c k`, and the
+   constant `B * C` by `jetNorm_smul`, `dbarJetNorm_smul` and
+   `0 ≤ C` (`jetNorm_nonneg`).
+2. Joint smoothness. For `k` large, `s₀ k` and `s₁ k` are smooth
+   (`IsAsymptoticallyHolomorphic.eventually_contMDiff`); composed with
+   `Prod.snd` they are smooth sections along it. Tau Ceti's
+   `ContMDiff.sub_sectionAlong`, `ContMDiff.smul_totalSpace` (the scalar
+   `q ↦ ((q.1 : ℝ) : ℂ)`, smooth by Mathlib's `contMDiff_subtypeVal_Icc`
+   and `Complex.ofRealCLM`) and `ContMDiff.add_sectionAlong` give the
+   first conjunct. The second is its composition with
+   `y ↦ (⟨t, h⟩, y)` for `h : t ∈ Icc 0 1`.
+3. Domination, by contradiction along one sequence. If the third
+   conjunct failed frequently in `k`, choose for each such `k` a bad
+   `τ k ∈ Icc 0 1`, and `τ k = 0` otherwise. The sequence
+   `u k = s₀ k + (τ k : ℂ) • (s₁ k - s₀ k)` is asymptotically holomorphic
+   by `IsAsymptoticallyHolomorphic.add`, `.sub` and step 1 with `B = 1`,
+   and `IsUniformlyTransverse J α η u` follows from `ht` at `τ k`. So
+   `IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`
+   holds for `u` eventually, which contradicts the frequent failure
+   (`Filter.Frequently.and_eventually`).
+
+No new estimate is needed: the constants of `u` come from those of `s₀`
+and `s₁`, and the threshold of the contradiction is that of one
+sequence. Row 29a builds on merged files of part 64 only; Remark 3 in
+row 29 uses it. 150 lines.
 
 **Lemma 15, in Lean.** In `Complement/Transversality/Zeros.lean`, for an
 asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
@@ -20226,10 +20350,16 @@ equivalence of the model spaces, with Tau Ceti's
 `Diffeomorph.isManifold_chartedSpaceComp`
 and `Diffeomorph.chartedSpaceCompDiffeomorph`
 (`Geometry/Manifold/ModelTransport/Diffeomorph.lean`), which keep the
-smooth maps. 27c on the remodelled completion, with `F` and the level
-`c`, and the complex manifold of the integrable structure (row 19f1),
-as in row 21, give, in `Weinstein/Stein/Domain.lean`, with `ω_φ` the
-form of `IsSteinFunction.isWeinsteinStructure`:
+smooth maps. The diffeomorphism `chartedSpaceCompDiffeomorph` goes
+from the manifold over `𝓘(ℝ, E)` to the completion over `𝓡 (n + 1)`,
+so the Weinstein structure of the completion moves to the remodelled
+manifold by `IsWeinsteinStructure.pullback` along a diffeomorphism
+between two models (27d1 below). 27c on the remodelled completion, with
+`F` and the level `c`, and the complex manifold of the integrable
+structure (row 19f1), as in row 21, through
+`IsSteinStructureOn.exists_isSteinFunction_of_top` (27d2 below), give,
+in `Weinstein/Stein/Domain.lean`, with `ω_φ` the form of
+`IsSteinFunction.isWeinsteinStructure`:
 
 ```lean
 theorem IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq
@@ -20257,6 +20387,63 @@ forms differ by an exact form. `φ` is proper on `N`, so `N` is a Stein
 manifold of finite type in which `W` sits with its form; `∂W` is
 transverse to the Liouville field of `φ`, but it is not a level of
 `φ`.
+
+*Pulling back across models (27d1).* `IsWeinsteinStructure.pullback`
+(`Weinstein/Basic.lean`) takes `M'` over the model `𝓘(ℝ, E)` of `M`.
+The refactor lets `M'` be modelled on another finite-dimensional real
+space `E'`, with the same name, so that its uses compile as they are:
+
+```lean
+theorem IsWeinsteinStructure.pullback (hW : IsWeinsteinStructure ω X f)
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M'] [IsManifold 𝓘(ℝ, E') ∞ M']
+    (Φ : M' ≃ₘ⟮𝓘(ℝ, E'), 𝓘(ℝ, E)⟯ M) :
+    IsWeinsteinStructure (SmoothForm.mpullback Φ Φ.contMDiff ω)
+      (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X) (f ∘ Φ)
+```
+
+The lemmas of its proof already allow two models: Tau Ceti's
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
+`MDifferentiable.isCompleteVectorField_of_surjective` and
+`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
+library's `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`,
+`IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
+and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
+`IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
+`chartedSpaceCompDiffeomorph`, with `E'` the complex `E` and `E` the
+model `EuclideanSpace ℝ (Fin (n + 1))` of the completion.
+
+*A Stein structure on the whole manifold (27d2).* For `M : Type u` over
+`𝓘(ℝ, E)`, `E` a finite-dimensional complex normed space, a Stein
+structure on `⊤` whose function is a Weinstein function is a Stein
+function on the complex manifold of `J`, with its form and field (`ω_φ`
+as in 27d). In
+`Weinstein/Stein/Global.lean`:
+
+```lean
+theorem IsSteinStructureOn.exists_isSteinFunction_of_top
+    (h : IsSteinStructureOn J σ X f ⊤) (hW : IsWeinsteinStructure σ X f) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (e : N ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
+      (φ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯),
+      ⇑φ = f ∘ e ∧ IsSteinFunction E φ ∧
+      SmoothForm.mpullback e e.contMDiff σ = ω_φ ∧
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e X = dCLiouvilleField φ ∧
+      IsWeinsteinStructure ω_φ (dCLiouvilleField φ) φ
+```
+
+`N` is `(J.restrictOpen ⊤).IntegrableModel h.isIntegrable` and `φ`
+is `IntegrableModel.compVal`. The map `IntegrableModel.val` is a local
+diffeomorphism (`isLocalDiffeomorph_val`), injective, with range `⊤`,
+so Mathlib's `IsLocalDiffeomorph.diffeomorphOfBijective` makes it
+`e`. Strict plurisubharmonicity and the form are the fields
+`isStrictlyPlurisubharmonic` and `mpullback_eq` of `h`; the field
+follows from `mfderiv_dCLiouvilleField` since `de` is invertible;
+properness and the lower bound come from `hW` through the homeomorphism
+`e`; the last conjunct is `hW.pullback e` rewritten by the three
+equalities before it. It discharges the step of 27d from 27c's
+`IsSteinStructureOn J ω X' φ ⊤` to the Stein function on `N`, and the
+same step of row 21, from row 20's structure on `⊤` to `ψ` and `e`.
 
 *The boundary as a level (27e).* Giroux's Corollary 18 also
 makes `∂W` the regular top level of the Stein function. Here this
@@ -20503,9 +20690,14 @@ with the interior of `W`, and `ψ` there.
   400 lines.
 - 27c, `Weinstein/Stein/FiniteType.lean`: the second statement above.
   300 lines.
+- 27d1, `Weinstein/Basic.lean` (refactor of row 5):
+  `IsWeinsteinStructure.pullback` along a diffeomorphism between two
+  models. 40 lines.
+- 27d2, `Weinstein/Stein/Global.lean`:
+  `IsSteinStructureOn.exists_isSteinFunction_of_top`. 120 lines.
 - 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
   completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
-  300 lines.
+  250 lines.
 - 27e1, `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
   Lemma 19, corrected, with its `ERRATA.md` entry. 250 lines.
 - 27e2, `Geometry/Symplectic/Liouville/BoundaryRescale.lean`: the
@@ -20519,7 +20711,8 @@ with the interior of `W`, and `ψ` there.
   `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`.
   200 lines.
 
-27b builds on 27a and row 19, 27c on 27b, 27d on 27c. 27e4 builds on
+27b builds on 27a and row 19, 27c on 27b, 27d on 27c, 27d1 and 27d2;
+27d1 and 27d2 build only on rows already on `main`. 27e4 builds on
 27e1, 27e2 and 27e3, 27e5 on 27d and 27e4.
 
 *The open complement (27f, 27g, 27).* Row 27 restricts 27e5 to the
@@ -20581,7 +20774,9 @@ does.
   `W` into it, since `ι` is injective and maps `∂W` onto `ψ₀ ⁻¹' {0}`,
   and onto it, since its range is `ψ₀ ⁻¹' Iic 0`. The form of `ψ` is
   the pullback of `ω_ψ₀` along the inclusion, by
-  `four_smul_potentialForm` and `mpullback_potentialForm` with Tau Ceti's
+  `mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`
+  (`Weinstein/OfStein.lean`), which is that restriction for any
+  pseudoholomorphic map, with Tau Ceti's
   `isPseudoholomorphic_ofComplexManifold_subtype_val`, so the
   restriction of `ι` pulls it back to `σW°`. Then
   `IsSymplecticMap.isLocalDiffeomorphAt` (`σW°` is nondegenerate and
@@ -20627,12 +20822,12 @@ does.
 
 27g builds on 27e5; row 27 builds on 26, 27f and 27g.
 
-#### Hamiltonian isotopies of symplectic submanifolds (29a, 29b)
+#### Hamiltonian isotopies of symplectic submanifolds (29b, 29c)
 
 Issue 29 passes from the smooth family of zero sets along the homotopy
 `s₀ + t • (s₁ - s₀)` to an ambient Hamiltonian isotopy. That step is
 general symplectic topology and uses nothing of Giroux's data, so rows
-29a and 29b state it for any isotopy of a compact symplectic submanifold
+29b and 29c state it for any isotopy of a compact symplectic submanifold
 and build it now, from merged files only. In
 `Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean`, in
 the namespace `TauCeti.SmoothIsotopy`, with the variables of
@@ -20668,7 +20863,7 @@ Hamiltonians of `Geometry/Symplectic/Hamiltonian/Localized/Manifold.lean`
 treat one submanifold, or one point, at a time). The route below uses
 Tau Ceti's relative Poincaré lemma for families instead.
 
-**29a, the velocity form made zero.** In
+**29b, the velocity form made zero.** In
 `Geometry/Manifold/SmoothIsotopy/Diffeotopy.lean`, the isotopy
 `(t, x) ↦ F (t, Ψ (t, x))` of a smooth isotopy `F` and a diffeotopy `Ψ`
 of its source, the time-dependent counterpart of
@@ -20733,9 +20928,9 @@ The last conjunct is the hypothesis `he` of
    for `t ∈ [0, 1]`, so the velocity form of the composite is
    `Ψ_t^* (γ_t - γ_t) = 0`.
 
-29a builds on merged files only. About 300 lines.
+29b builds on merged files only. About 300 lines.
 
-**29b, the Hamiltonian extension.** In `SymplecticSubmanifold.lean`:
+**29c, the Hamiltonian extension.** In `SymplecticSubmanifold.lean`:
 
 ```lean
 theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
@@ -20757,7 +20952,7 @@ theorem exists_isCompactlySupportedHamiltonian_image_range_eq [SigmaCompactSpace
       ∀ t, Φ.timeSlice t '' range i = range (e.timeSlice t)
 ```
 
-Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29a:
+Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29b:
 
 1. `exists_isSymplectic_extension_of_mpullback_eq`
    (`IsotopyExtension/Submanifold.lean`) applied to `e'` gives an open
@@ -20766,8 +20961,8 @@ Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29a:
 2. The slices of `F.velocityForm σ` are closed
    (`IsSymplectic.mextDeriv_mpullback_prodMk_velocityForm`), and their
    pullbacks along `i`, seen as an embedding into `U`, are the slices of
-   the velocity form of `e'` (the chain rule, as in step 4 of 29a), which
-   vanish by 29a.
+   the velocity form of `e'` (the chain rule, as in step 4 of 29b), which
+   vanish by 29b.
 3. Tau Ceti's `SmoothEmbedding.exists_isSmoothForm_family_relative_primitive`
    (`Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean`), with
    parameter manifold `unitInterval` and degree `0`, gives an open
@@ -20782,8 +20977,8 @@ Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29a:
 The hypothesis `he` asks only nondegeneracy, since the pullbacks of the
 closed `σ` are closed, so every slice of `e` is a symplectic
 submanifold. The corollary follows since every `Ψ_t` is onto. If `Q`
-is empty both statements hold with the constant diffeotopy. 29b builds
-on 29a. About 150 lines.
+is empty both statements hold with the constant diffeotopy. 29c builds
+on 29b. About 150 lines.
 
 ## What the part uses
 
@@ -20986,7 +21181,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19k2 | Refactor: the Stein germ along the stable disc keeps its compact above the level `0` and splits the Hessian at `p` | `Handle/SteinGerm.lean` | 19k, 19k1 | 100 |
 | 19k3 | The stable set just below the level of the sphere lies on the level disc | `Handle/LevelDisc.lean` | 19h2 | 150 |
 | 19n | The relative surrounding at the end of the Stein germ along the stable disc | `Handle/SteinSurround.lean` | 19h7, 19i1, 19j, 19k2, 19k3 | 350 |
-| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m, 19n | 500 |
+| 19o | A compatible structure equal to a given one near a compact subset of an open set | `AlmostComplex/LocalPullback.lean` | — | 120 |
+| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m, 19n, 19o | 500 |
 | 20a | Shifting the value of a function at a critical point | `Handle/Homotopy/Function.lean` | 18c | 250 |
 | 20b | Distinct critical values | `Handle/Homotopy/CriticalValue.lean` | 18g, 20a | 250 |
 | 20c | Smoothness of the infinite concatenation of maps | `Manifold/Instances/Icc.lean` | — | 120 |
@@ -21039,7 +21235,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
 | 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
-| 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
+| 27d1 | Refactor: Weinstein structures pull back along a diffeomorphism between two models | `Weinstein/Basic.lean` | 5 | 40 |
+| 27d2 | A Stein structure on the whole manifold as a Stein function on its complex manifold | `Stein/Global.lean` | 5, 19f1, 19j | 120 |
+| 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c, 27d1, 27d2 | 250 |
 | 27e1 | Lemma 19, corrected: a strictly plurisubharmonic function with a prescribed differential along a regular level | `Complex/JConvex/BoundaryRescaling.lean` | — | 250 |
 | 27e2 | Rescaling a path of Liouville forms so that they agree along the boundary | `Liouville/BoundaryRescale.lean` | — | 350 |
 | 27e3 | Moser's argument mapping a compact set onto itself, with primitives vanishing on its frontier | `Moser/Family.lean` | — | 200 |
@@ -21049,9 +21247,10 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27g | The interior of a Weinstein domain with a negative potential of its form | `Stein/Domain.lean` | 27e5 | 250 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
-| 29a | The velocity form of an isotopy of a symplectic submanifold made zero by a diffeotopy of the source | `SmoothIsotopy/Diffeotopy.lean`, `IsotopyExtension/Velocity.lean`, `IsotopyExtension/SymplecticSubmanifold.lean` | — | 300 |
-| 29b | An isotopy of a compact symplectic submanifold followed by a Hamiltonian isotopy | `IsotopyExtension/SymplecticSubmanifold.lean` | 29a | 150 |
-| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29b | 500 |
+| 29a | Lemma 14's homotopy with one threshold in $k$ for all $t$ | `AsymptoticallyHolomorphic/Basic.lean`, `AsymptoticallyHolomorphic/Homotopy.lean` | — | 150 |
+| 29b | The velocity form of an isotopy of a symplectic submanifold made zero by a diffeotopy of the source | `SmoothIsotopy/Diffeotopy.lean`, `IsotopyExtension/Velocity.lean`, `IsotopyExtension/SymplecticSubmanifold.lean` | — | 300 |
+| 29c | An isotopy of a compact symplectic submanifold followed by a Hamiltonian isotopy | `IsotopyExtension/SymplecticSubmanifold.lean` | 29b | 150 |
+| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29c | 500 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
 are steps of row 14d8, and 14d15a and 14d15b of row 14d15. 14d8a
