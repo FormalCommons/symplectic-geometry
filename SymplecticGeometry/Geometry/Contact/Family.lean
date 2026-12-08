@@ -13,8 +13,8 @@ import SymplecticGeometry.Geometry.Contact.Levi
 import SymplecticGeometry.Geometry.Contact.Moser
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
 # Smooth families of contact structures
@@ -149,11 +149,8 @@ theorem isContactFamily_iff : IsContactFamily ξ ↔
   rw [SetLike.ext_iff]
   refine forall_congr' fun v ↦ ?_
   -- The slice inclusion `Prod.mk t` sends `v` to the vertical vector `(0, v)`.
-  rw [TauCeti.SmoothForm.mem_kerDistribution, TauCeti.SmoothForm.mpullback_apply_one,
-    mfderiv_prodMk_right_apply v, Prod.mk.eta]
-  -- The two sides differ only in implicit fibre types and instances, such as those of the trivial
-  -- bundles over `M` at `q.2` and over the cylinder at `q`, which agree by definition.
-  rfl
+  rw [TauCeti.SmoothForm.mem_kerDistribution, TauCeti.SmoothForm.mpullback_prodMk_apply_one,
+    Prod.mk.eta]
 
 namespace IsContactFamily
 

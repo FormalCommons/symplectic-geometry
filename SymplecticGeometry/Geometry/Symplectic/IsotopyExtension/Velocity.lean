@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.IsSymplectic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -191,9 +192,7 @@ theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
         (F.velocityForm σ)).val x ![v] =
       σ.val (F (t, x)) ![mfderiv (𝓡∂ 1) I (fun s ↦ F (s, x)) t 1,
         mfderiv J I (fun y ↦ F (t, y)) x v] := by
-  rw [SmoothForm.coe_mpullback]
-  refine ((mpullback_apply_one _ _ x v).trans ?_).trans (velocityForm_apply σ F t x v)
-  exact congrArg (fun w ↦ (F.velocityForm σ).val (t, x) ![w]) (mfderiv_prodMk_right_apply v)
+  exact (SmoothForm.mpullback_prodMk_apply_one t _ x v).trans (velocityForm_apply σ F t x v)
 
 /-- The velocity form vanishes on the unit time vector `(1, 0)`: its value there is
 `σ (∂ₜ F, ∂ₜ F) = 0`. -/
@@ -224,12 +223,11 @@ theorem mpullback_prodMk_velocityForm_eq_timeInterior {G : ℝ × P → M}
   refine SmoothBundleForm.ext_eval₁ fun x v ↦ ?_
   have hGd := hG.mdifferentiableAt (x := ((t : ℝ), x)) (by simp)
   symm
-  rw [SmoothForm.mpullback_apply_one, SmoothForm.coe_timeInterior]
+  rw [SmoothForm.mpullback_prodMk_apply_one, SmoothForm.coe_timeInterior]
   refine (RoughForm.interior_apply _ _ _ _).trans ?_
   rw [SmoothForm.coe_mpullback]
   refine (mpullback_apply_pair _ _ _ ((1 : ℝ), (0 : E')) _).trans ?_
   refine Eq.trans ?_ (mpullback_prodMk_velocityForm σ F t x v).symm
-  rw [mfderiv_prodMk_right_apply]
   have hGt : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s : ℝ ↦ G (s, x)) t :=
     hGd.comp (t : ℝ) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
   -- The time derivative of `s ↦ F (s, x)` is that of `s ↦ G (s, x)` on the unit vector.
@@ -509,14 +507,16 @@ theorem isSmoothFamily_velocityForm (σ : SmoothTwoForm I M)
   have hkt : (k t : unitInterval × P → M) = fun p ↦ Ĝ ((t, p.1), p.2) := funext (hk t)
   have hĜd := hĜ.mdifferentiableAt (x := ((t, s), x)) (by simp)
   rw [SmoothIsotopy.mpullback_prodMk_velocityForm σ (k t) s x w, hkt]
-  rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_one, SmoothForm.coe_interiorProduct,
-    RoughForm.interior_apply, SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair,
-    unitIntervalSqSndField_apply]
+  rw [SmoothForm.mpullback_prodMk_apply_one, SmoothForm.coe_interiorProduct,
+    RoughForm.interior_apply, SmoothForm.coe_mpullback]
+  -- The spatial vector `(0, w)` lies in the model space rather than in a tangent space, so the
+  -- evaluation lemma is applied by unification rather than by `rw`.
+  refine (TauCeti.mpullback_apply_pair _ _ _ _ _).trans ?_
+  rw [unitIntervalSqSndField_apply]
   refine congrArg₂ (fun a b ↦ σ.val _ ![a, b]) ?_ ?_
   · exact (hĜd.mfderiv_apply_mk_zero _).trans
       ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd).mfderiv_apply_zero_mk _)
-  · exact (congrArg (mfderiv _ I Ĝ ((t, s), x)) (mfderiv_prodMk_right_apply w)).trans
-      (hĜd.mfderiv_apply_zero_mk _)
+  · exact hĜd.mfderiv_apply_zero_mk _
 
 end Family
 

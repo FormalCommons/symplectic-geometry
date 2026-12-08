@@ -238,9 +238,7 @@ theorem mpullback_prodMk_timeDeriv_apply_one
       (mextDerivₗ _ 1 Λ).val (t, x) ![((1 : ℝ), (0 : E)), ((0 : ℝ), u)] +
         mvfderiv (𝓘(ℝ, ℝ).prod I) (fun p ↦ Λ.val p ![((1 : ℝ), (0 : E))]) (t, x)
           ((0 : ℝ), u) := by
-  rw [mpullback_prodMk_apply, coe_timeDeriv, mextDerivₗ_apply,
-    show (fun i ↦ (((0 : ℝ), ![u] i) : TangentSpace (𝓘(ℝ, ℝ).prod I) (t, x))) = ![((0 : ℝ), u)]
-      from funext (Fin.forall_fin_one.2 rfl)]
+  rw [mpullback_prodMk_apply_one, coe_timeDeriv, mextDerivₗ_apply]
   exact mlieDerivForm_apply_eq_mextDeriv_add (fun _ ↦ rfl) (Λ.mdifferentiableAt _)
     (SymplecticGeometry.contMDiff_timeField.mdifferentiableAt (by simp)) _
 
