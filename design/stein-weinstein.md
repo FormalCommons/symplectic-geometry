@@ -20835,11 +20835,9 @@ then 27e4 with `ρ` the function `F - c` of the completion read in
 `N`: `dF` is positive on the field there, which is `Y` near `∂W`, and
 the critical points of `φ` lie in `{F < c₁}`. The pullback of `ω_ψ`
 is `σW`, since that of `ω_φ` is (27d). The critical points of `ψ` in
-`ψ ⁻¹' Iic 0` are among those of `φ`, which are finite: for this, 27c
-also states that `φ` has finitely many critical points when `f` has,
-as its proof gives (they are the images under `(Φ 1)⁻¹` of those of
-`ft 1`, which lie among those of `f`), and `W` has finitely many
-(`IsWeinsteinDomain.finite_criticalPoints`), the end none. If 27d is
+`ψ ⁻¹' Iic 0` are among those of `φ`, which lie in the compact image
+of `W`, where the generalized Morse function `φ` has finitely many
+(`IsGeneralizedMorse.finite_criticalPoints_inter`). If 27d is
 merged by then, 27e5 shares its steps through a lemma of
 `Domain.lean` rather than repeating them.
 

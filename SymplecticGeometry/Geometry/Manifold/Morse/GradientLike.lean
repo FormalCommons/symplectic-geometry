@@ -11,7 +11,7 @@ public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Topology.LocallyFinite.Basic
 import TauCeti.Analysis.RCLike.SesquilinearForm
-import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Isometry
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Pullback
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -322,16 +322,8 @@ theorem mvfderiv_apply_pos_of_ne_zero (hX : IsGradientLike f X) {x : M} (hx : X 
 critical point of `f`, the function `f` is strictly increasing on `s`. -/
 theorem strictMonoOn_comp (hX : IsGradientLike f X) {γ : ℝ → M} {s : Set ℝ} (hs : Convex ℝ s)
     (hγ : IsMIntegralCurveOn γ X s) (hcrit : ∀ t ∈ s, γ t ∉ criticalPoints 𝓘(ℝ, E) f) :
-    StrictMonoOn (f ∘ γ) s := by
-  have hf : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t) := fun t ht ↦ by
-    by_contra hnd
-    exact hcrit t ht (mem_criticalPoints_iff_mfderiv_eq_zero.2
-      (mfderiv_zero_of_not_mdifferentiableAt hnd))
-  -- Tau Ceti states the decreasing case; apply it to `-f`.
-  have hneg := hγ.strictAntiOn_comp (f := -f) hs (fun t ht ↦ (hf t ht).neg) fun t ht ↦ by
-    rw [mvfderiv_neg, neg_apply, neg_lt_zero]
-    exact hX.mvfderiv_apply_pos (hcrit t (interior_subset ht))
-  exact fun a ha b hb hab ↦ neg_lt_neg_iff.1 (hneg ha hb hab)
+    StrictMonoOn (f ∘ γ) s :=
+  hγ.strictMonoOn_comp hs fun t ht ↦ hX.mvfderiv_apply_pos (hcrit t ht)
 
 /-- Along an integral curve of a gradient-like field that meets no critical point of `f`, the
 function `f` is strictly increasing. -/
