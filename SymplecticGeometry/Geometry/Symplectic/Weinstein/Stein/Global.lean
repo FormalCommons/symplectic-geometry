@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # A Stein structure on the whole manifold as a Stein function
@@ -17,7 +16,10 @@ complex structure `J`, and let `(J, σ, X, f)` be a Stein structure on all of `M
 `N = (J.restrictOpen ⊤).IntegrableModel _`, and the map `e : N → M` is a diffeomorphism
 (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.valDiffeomorph`). Through `e`, the data
 of the structure are those of the strictly plurisubharmonic function `φ = f ∘ e` on `N`: `e`
-pulls `σ` back to `ω_φ = d(-dφ ∘ i)` and `X` back to the Liouville field of `φ`. If moreover `f`
+pulls `σ` back to `ω_φ = d(-dφ ∘ i)` and `X` back to the Liouville field of `φ`
+(`SymplecticGeometry.IsSteinStructureOn.mpullback_valDiffeomorph` and
+`SymplecticGeometry.IsSteinStructureOn.vectorField_mpullback_valDiffeomorph`, in
+`Weinstein/OfStein.lean`). If moreover `f`
 is proper and bounded below, as the function of a Weinstein structure is, then `φ` is a Stein
 function, and the pullback along `e` of a Weinstein structure `(σ, X, f)` is the Weinstein
 structure `(ω_φ, X_φ, φ)` of `φ`. So a Stein structure on all of `M` is, up to
@@ -25,9 +27,6 @@ a diffeomorphism, a Stein function on a complex manifold (Cieliebak–Eliashberg
 
 ## Main declarations
 
-* `SymplecticGeometry.IsSteinStructureOn.mpullback_valDiffeomorph` and
-  `SymplecticGeometry.IsSteinStructureOn.vectorField_mpullback_valDiffeomorph`: `e` pulls `σ`
-  back to `ω_φ`, and `X` back to the Liouville field of `φ`.
 * `SymplecticGeometry.IsSteinStructureOn.isSteinFunction_compVal`: if `f` is proper and bounded
   below, then `φ` is a Stein function.
 * `SymplecticGeometry.IsSteinStructureOn.exists_isSteinFunction_of_top`: a Stein structure on all
@@ -59,37 +58,13 @@ namespace IsSteinStructureOn
 
 open IntegrableModel
 
-/-- The diffeomorphism `e : N ≃ M` of a Stein structure on all of `M` pulls its form back to the
-form `ω_φ = d(-dφ ∘ i)` of `φ = f ∘ e` on the complex manifold `N`. -/
-theorem mpullback_valDiffeomorph (h : IsSteinStructureOn J σ X f ⊤) :
-    SmoothForm.mpullback (valDiffeomorph h.isIntegrable) (valDiffeomorph h.isIntegrable).contMDiff
-        σ =
-      mextDerivₗ 𝓘(ℝ, E) 1
-        (covectorComplexStructure
-          (ofComplexManifold E ((J.restrictOpen ⊤).IntegrableModel h.isIntegrable))
-          (mextDerivₗ 𝓘(ℝ, E) 0
-            (SmoothForm.ofFunction (compVal h.isIntegrable h.contMDiffOn)))) := by
-  rw [SmoothForm.mpullback_congr _ (contMDiff_val h.isIntegrable)
-    (coe_valDiffeomorph h.isIntegrable), h.mpullback_eq]
-
-/-- The diffeomorphism `e : N ≃ M` of a Stein structure on all of `M` pulls its field back to the
-Liouville field of `φ = f ∘ e` on the complex manifold `N`. -/
-theorem vectorField_mpullback_valDiffeomorph (h : IsSteinStructureOn J σ X f ⊤) :
-    VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (valDiffeomorph h.isIntegrable) X =
-      dCLiouvilleField (compVal h.isIntegrable h.contMDiffOn) := by
-  funext p
-  rw [VectorField.mpullback_apply_eq_iff
-    ((valDiffeomorph h.isIntegrable).isInvertible_mfderiv (by simp)), coe_valDiffeomorph]
-  exact h.mfderiv_dCLiouvilleField p
-
 /-- **The function of a Stein structure on all of `M` is a Stein function on its complex
 manifold** when it is proper and bounded below: then `φ = f ∘ e`, for the diffeomorphism
 `e : N ≃ M` from the complex manifold `N` of `J`, is a Stein function on `N`. -/
 theorem isSteinFunction_compVal (h : IsSteinStructureOn J σ X f ⊤) (hp : IsProperMap f)
     (hb : BddBelow (Set.range f)) :
     IsSteinFunction E (compVal h.isIntegrable h.contMDiffOn) := by
-  have hφ : ⇑(compVal h.isIntegrable h.contMDiffOn) = f ∘ valDiffeomorph h.isIntegrable := by
-    rw [coe_compVal, coe_valDiffeomorph]
+  have hφ := coe_compVal_eq_comp_valDiffeomorph h.isIntegrable h.contMDiffOn
   refine ⟨(compVal h.isIntegrable h.contMDiffOn).contMDiff, ?_, ?_,
     h.isStrictlyPlurisubharmonic⟩
   · rw [hφ]
@@ -117,8 +92,7 @@ theorem exists_isSteinFunction_of_top
         (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))
         (dCLiouvilleField φ) φ := by
-  have hφ : ⇑(compVal h.isIntegrable h.contMDiffOn) = f ∘ valDiffeomorph h.isIntegrable := by
-    rw [coe_compVal, coe_valDiffeomorph]
+  have hφ := coe_compVal_eq_comp_valDiffeomorph h.isIntegrable h.contMDiffOn
   have hσ := h.mpullback_valDiffeomorph
   have hX := h.vectorField_mpullback_valDiffeomorph
   have hWN := hW.pullback (valDiffeomorph h.isIntegrable)
