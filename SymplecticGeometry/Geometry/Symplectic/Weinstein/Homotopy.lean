@@ -110,7 +110,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
   homotopy and the end of the next are joined by their concatenation.
 * `SymplecticGeometry.WeinsteinHomotopyFrom ω₀ X₀ f₀`: a Weinstein homotopy `(ωt, Xt, ft)` that
-  starts at `(ω₀, X₀, f₀)`, the block of data that structures bundling such a homotopy extend.
+  starts at `(ω₀, X₀, f₀)`, the block of data that structures bundling such a homotopy extend,
+  with the constant one `SymplecticGeometry.WeinsteinHomotopyFrom.refl`.
 
 ## Implementation notes
 
@@ -880,6 +881,28 @@ theorem isWeinsteinStructure_one : IsWeinsteinStructure (H.ωt 1) (H.Xt 1) (H.ft
 /-- The homotopy joins `(ω₀, X₀, f₀)` to its end `(ωt 1, Xt 1, ft 1)`. -/
 theorem areWeinsteinHomotopic : AreWeinsteinHomotopic ω₀ X₀ f₀ (H.ωt 1) (H.Xt 1) (H.ft 1) :=
   ⟨H.ωt, H.Xt, H.ft, H.isWeinsteinHomotopy, H.ωt_zero, H.Xt_zero, H.ft_zero, rfl, rfl, rfl⟩
+
+/-- The constant Weinstein homotopy at a Weinstein structure `(ω₀, X₀, f₀)`. -/
+protected def refl (hW : IsWeinsteinStructure ω₀ X₀ f₀) : WeinsteinHomotopyFrom ω₀ X₀ f₀ :=
+  ⟨fun _ ↦ ω₀, fun _ ↦ X₀, fun _ ↦ f₀, IsWeinsteinHomotopy.refl hW, rfl, rfl, rfl⟩
+
+/-- The forms of the constant homotopy are the form `ω₀`. -/
+@[simp]
+theorem refl_ωt (hW : IsWeinsteinStructure ω₀ X₀ f₀) (t : unitInterval) :
+    (WeinsteinHomotopyFrom.refl hW).ωt t = ω₀ :=
+  (rfl)
+
+/-- The fields of the constant homotopy are the field `X₀`. -/
+@[simp]
+theorem refl_Xt (hW : IsWeinsteinStructure ω₀ X₀ f₀) (t : unitInterval) :
+    (WeinsteinHomotopyFrom.refl hW).Xt t = X₀ :=
+  (rfl)
+
+/-- The functions of the constant homotopy are the function `f₀`. -/
+@[simp]
+theorem refl_ft (hW : IsWeinsteinStructure ω₀ X₀ f₀) (t : unitInterval) :
+    (WeinsteinHomotopyFrom.refl hW).ft t = f₀ :=
+  (rfl)
 
 end WeinsteinHomotopyFrom
 

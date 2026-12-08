@@ -642,8 +642,7 @@ noncomputable def roundHomotopy (q : M) (u β' : ℝ) :
     WeinsteinHomotopyFrom st.S.σ st.S.X st.S.f :=
   haveI := Classical.propDecidable
   if h : st.CanStep q u β' then (st.step h).toWeinsteinHomotopyFrom
-  else ⟨fun _ ↦ st.S.σ, fun _ ↦ st.S.X, fun _ ↦ st.S.f,
-    IsWeinsteinHomotopy.refl st.S.isWeinsteinStructure, rfl, rfl, rfl⟩
+  else .refl st.S.isWeinsteinStructure
 
 /-- When the round can be taken, its homotopy is the step. -/
 theorem roundHomotopy_of_canStep (h : st.CanStep q u β') :
@@ -893,6 +892,13 @@ noncomputable def pieceω (n : ℕ) (t : unitInterval) : SmoothTwoForm 𝓘(ℝ,
   ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).ωt
     (if Even n then t else 1)
 
+/-- The forms of a piece, for any `n`. -/
+theorem pieceω_def (n : ℕ) (t : unitInterval) :
+    pieceω x₀ p u β' n t =
+      ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).ωt
+        (if Even n then t else 1) :=
+  (rfl)
+
 /-- **The pieces of the rounds of the recursion**, the fields, as smooth sections: piece `2 k` is
 the homotopy of round `k`, and piece `2 k + 1` the constant family at its end. -/
 noncomputable def pieceX (n : ℕ) (t : unitInterval) :
@@ -914,11 +920,18 @@ noncomputable def piecef (n : ℕ) (t : unitInterval) : M → ℝ :=
   ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).ft
     (if Even n then t else 1)
 
+/-- The functions of a piece, for any `n`. -/
+theorem piecef_def (n : ℕ) (t : unitInterval) :
+    piecef x₀ p u β' n t =
+      ((iterate x₀ p u β' (n / 2)).2.roundHomotopy (p (n / 2)) (u (n / 2)) (β' (n / 2))).ft
+        (if Even n then t else 1) :=
+  (rfl)
+
 /-- Piece `2 k` has the forms of the homotopy of round `k`. -/
 theorem pieceω_two_mul (k : ℕ) :
     pieceω x₀ p u β' (2 * k) = ((iterate x₀ p u β' k).2.roundHomotopy (p k) (u k) (β' k)).ωt := by
   ext1 t
-  rw [pieceω, show 2 * k / 2 = k by omega]
+  rw [pieceω_def, show 2 * k / 2 = k by omega]
   simp
 
 /-- Piece `2 k + 1` is constant, at the form at the end of round `k`. -/
@@ -926,7 +939,7 @@ theorem pieceω_two_mul_add_one (k : ℕ) :
     pieceω x₀ p u β' (2 * k + 1) =
       fun _ ↦ ((iterate x₀ p u β' k).2.roundHomotopy (p k) (u k) (β' k)).ωt 1 := by
   ext1 t
-  rw [pieceω, show (2 * k + 1) / 2 = k by omega]
+  rw [pieceω_def, show (2 * k + 1) / 2 = k by omega]
   simp
 
 /-- Piece `2 k` has the fields of the homotopy of round `k`. -/
@@ -947,7 +960,7 @@ theorem coe_pieceX_two_mul_add_one (k : ℕ) (t : unitInterval) :
 theorem piecef_two_mul (k : ℕ) :
     piecef x₀ p u β' (2 * k) = ((iterate x₀ p u β' k).2.roundHomotopy (p k) (u k) (β' k)).ft := by
   ext1 t
-  rw [piecef, show 2 * k / 2 = k by omega]
+  rw [piecef_def, show 2 * k / 2 = k by omega]
   simp
 
 /-- Piece `2 k + 1` is constant, at the function at the end of round `k`. -/
@@ -955,7 +968,7 @@ theorem piecef_two_mul_add_one (k : ℕ) :
     piecef x₀ p u β' (2 * k + 1) =
       fun _ ↦ ((iterate x₀ p u β' k).2.roundHomotopy (p k) (u k) (β' k)).ft 1 := by
   ext1 t
-  rw [piecef, show (2 * k + 1) / 2 = k by omega]
+  rw [piecef_def, show (2 * k + 1) / 2 = k by omega]
   simp
 
 /-- **Each piece of the rounds of the recursion is a Weinstein homotopy.** -/
