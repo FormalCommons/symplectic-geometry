@@ -43,7 +43,10 @@ the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorp
 diffeomorphisms is pulling back twice (`TauCeti.SmoothAlmostComplexStructure.localPullback_comp`).
 A local diffeomorphism that fixes a point, with the identity as its differential there, pulls a
 structure back to one that agrees with it at that point
-(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`).
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`). Likewise,
+a local diffeomorphism between open sets that is the inclusion near a point pulls the restriction
+of a structure back to its restriction at that point
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_restrictOpen_toEndomorphism_of_eventuallyEq`).
 
 A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure
 `K` of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
@@ -104,7 +107,7 @@ pulls `τ` back to `σ`, the structure can be taken to be the pullback of `J'` a
 public section
 
 open TopologicalSpace
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace TauCeti.SmoothAlmostComplexStructure
 
@@ -194,6 +197,34 @@ theorem localPullback_toEndomorphism_of_mfderiv_eq_id {q : X → X}
   apply (hq.isInvertible_mfderiv (by simp) x).injective
   rw [mfderiv_localPullback_apply, hdq, hdq]
   exact J.apply_congr hqx _
+
+/-- Let a local diffeomorphism `q : U → V` between open sets of `X`, followed by the inclusion of
+`V`, agree with the inclusion of `U` near `x`. Then at `x` the pullback along `q` of the
+restriction of `J` to `V` is the restriction of `J` to `U`. -/
+theorem localPullback_restrictOpen_toEndomorphism_of_eventuallyEq {U V : Opens X} {q : U → V}
+    (hq : IsLocalDiffeomorph I I ∞ q) (J : SmoothAlmostComplexStructure I X) {x : U}
+    (hqx : (fun y ↦ (q y : X)) =ᶠ[𝓝 x] Subtype.val) :
+    (localPullback hq (J.restrictOpen V)).toEndomorphism x =
+      (J.restrictOpen U).toEndomorphism x := by
+  have hq' : IsLocalDiffeomorph I I ∞ (Subtype.val ∘ q) := fun y ↦
+    (hq y).comp (K := I) (P := X) (TauCeti.isLocalDiffeomorph_subtype_val (q y))
+  rw [← localPullback_subtype_val J V, ← localPullback_comp hq _ hq']
+  -- Near `x`, `q` followed by the inclusion of `V` is the inclusion of `U`, whose differential is
+  -- the identity of the model space.
+  have hmf : mfderiv I I (Subtype.val ∘ q) x = mfderiv I I (Subtype.val : U → X) x :=
+    (((contMDiff_subtypeVal (I := I) (n := ∞) x).mdifferentiableAt (by simp)).hasMFDerivAt
+      |>.congr_of_eventuallyEq hqx).mfderiv
+  have hd (w : TangentSpace I x) : mfderiv I I (Subtype.val ∘ q) x w = w :=
+    (DFunLike.congr_fun hmf w).trans (Manifold.mfderiv_subtype_val_apply x w)
+  ext v
+  have h := mfderiv_localPullback_apply hq' J x v
+  rw [hd, hd] at h
+  refine h.trans ((J.apply_congr hqx.eq_of_nhds v).trans ?_)
+  have h₂ := (restrictOpen_apply J U x v).symm
+  simp only [Manifold.tangentSpaceOpenEquiv_apply, Manifold.tangentSpaceOpenEquiv_symm_apply] at h₂
+  -- The two sides lie in the tangent spaces of `X` at `q x` and of `U` at `x`, both the model
+  -- space.
+  exact h₂
 
 end TauCeti.SmoothAlmostComplexStructure
 
