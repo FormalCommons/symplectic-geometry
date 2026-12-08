@@ -8,12 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Order.Filter.AtTopBot.Archimedean
-import SymplecticGeometry.Order.SuccPred.LinearLocallyFinite
-import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # The induction over sublevels
@@ -58,6 +57,8 @@ larger open set, the later ones fixing what the earlier ones built.
   gives for each a regular level `β k` above `f (p k)` and below the next critical value, with
   no `b j` in between, such that the hypotheses of
   `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep` hold at `p k` and `β k`.
+  The list of critical points is `TauCeti.IsMorse.exists_strictMono_criticalPoints`; only the
+  levels `β k` are built here.
 
 The fields are bundled smooth sections, as
 `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp` takes them, and the barriers satisfy
@@ -440,9 +441,9 @@ end SteinInductionState
 
 end SymplecticGeometry
 
-namespace TauCeti.IsMorse
-
 open Set Filter
+
+namespace TauCeti.IsMorse
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M] {f : M → ℝ}
@@ -450,7 +451,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The critical points and the levels of the recursion over the critical points.** Let `f` be
 a proper Morse function, bounded below, on a nonempty manifold modelled on `E`, injective on its
-critical points, and `b` a strictly increasing sequence of regular values of `f` tending to
+critical points, and `b` a monotone sequence of regular values of `f` tending to
 infinity. Then there are `N : ℕ∞` with `0 < N`, points `p k` and levels `β k` such that
 * the `p k` with `k < N` are the critical points of `f`, listed by strictly increasing value,
   each nondegenerate, and `f (p 0)` is the minimum of `f`;
@@ -463,7 +464,7 @@ infinity. Then there are `N : ℕ∞` with `0 < N`, points `p k` and levels `β 
 * for `k + 1 < N`, `β (k + 1)` is at most every `b j ≥ f (p (k + 1))`. -/
 theorem exists_criticalPoints_levels [Nonempty M] (hf : IsMorse 𝓘(ℝ, E) f)
     (hp : IsProperMap f) (hbdd : BddBelow (range f)) (hinj : InjOn f (criticalPoints 𝓘(ℝ, E) f))
-    (hb : StrictMono b) (hb' : Tendsto b atTop atTop)
+    (hb : Monotone b) (hb' : Tendsto b atTop atTop)
     (hbreg : ∀ j, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (b j)) :
     ∃ (N : ℕ∞) (p : ℕ → M) (β : ℕ → ℝ), 0 < N ∧
       (∀ k : ℕ, (k : ℕ∞) < N → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (p k)) ∧
@@ -482,39 +483,12 @@ theorem exists_criticalPoints_levels [Nonempty M] (hf : IsMorse 𝓘(ℝ, E) f)
       ∀ k : ℕ, ((k + 1 : ℕ) : ℕ∞) < N → ∀ j, f (p (k + 1)) ≤ b j → β (k + 1) ≤ b j := by
   classical
   set C := criticalPoints 𝓘(ℝ, E) f
-  -- The enumeration of the critical points by value, extended to `ℕ` by a minimum point.
-  obtain ⟨N, e, he⟩ := hinj.exists_equiv_strictMono_of_finite_inter_preimage_Iic
-    (hf.finite_criticalPoints_inter_preimage_Iic hp hbdd)
-  obtain ⟨x₀, hx₀⟩ := hp.exists_isMinOn_of_bddBelow hbdd
-  have hx₀C : x₀ ∈ C := hx₀.mem_criticalPoints BoundarylessManifold.isInteriorPoint
-  let p : ℕ → M := fun k ↦ if h : (k : ℕ∞) < N then (e ⟨k, h⟩ : M) else x₀
-  have hpe {k : ℕ} (h : (k : ℕ∞) < N) : p k = e ⟨k, h⟩ := by simp [p, h]
-  have hpC {k : ℕ} (h : (k : ℕ∞) < N) : p k ∈ C := hpe h ▸ (e ⟨k, h⟩).property
-  have hlt {i j : ℕ} (hij : i < j) (hj : (j : ℕ∞) < N) : f (p i) < f (p j) := by
-    have hi : (i : ℕ∞) < N := (Nat.cast_lt.2 hij).trans hj
-    rw [hpe hi, hpe hj]
-    exact he (Subtype.mk_lt_mk.2 hij)
-  have hsurj : ∀ x ∈ C, ∃ k : ℕ, (k : ℕ∞) < N ∧ p k = x := fun x hx ↦ by
-    obtain ⟨k, hk⟩ := e.surjective ⟨x, hx⟩
-    exact ⟨k, k.property, by rw [hpe k.property, hk]⟩
-  -- A critical value above `f (p k)` is at least the next one.
+  obtain ⟨N, p, hN, hnd, hsurj, hlt', hmin, hnext'⟩ :=
+    hf.exists_strictMono_criticalPoints hp hbdd hinj
+  have hpC {k : ℕ} (h : (k : ℕ∞) < N) : p k ∈ C := (hnd k h).mem_criticalPoints
+  have hlt {i j : ℕ} (hij : i < j) (hj : (j : ℕ∞) < N) : f (p i) < f (p j) := hlt' i j hij hj
   have hnext {k : ℕ} (hk : (k : ℕ∞) < N) {x : M} (hx : x ∈ C) (hkx : f (p k) < f x) :
-      ((k + 1 : ℕ) : ℕ∞) < N ∧ f (p (k + 1)) ≤ f x := by
-    obtain ⟨i, hi, rfl⟩ := hsurj x hx
-    have hki : k < i := not_le.1 fun h ↦ by
-      rcases h.lt_or_eq with h | rfl
-      · exact (hlt h hk).not_gt hkx
-      · exact hkx.false
-    refine ⟨(Nat.cast_le.2 hki).trans_lt hi, ?_⟩
-    rcases (Nat.succ_le_of_lt hki).lt_or_eq with h | h
-    · exact (hlt h hi).le
-    · subst h; exact le_rfl
-  have hmin : ∀ x, f (p 0) ≤ f x := fun x ↦ by
-    obtain ⟨i, hi, hix⟩ := hsurj x₀ hx₀C
-    refine le_trans ?_ (hix ▸ hx₀ (mem_univ x))
-    rcases i.eq_zero_or_pos with rfl | h
-    · rfl
-    · exact (hlt h hi).le
+      ((k + 1 : ℕ) : ℕ∞) < N ∧ f (p (k + 1)) ≤ f x := hnext' k hk x hx hkx
   -- The levels: the first `b j` above `f (p k)`, or the middle of the gap when that `b j` is not
   -- below the next critical value.
   have hex (k : ℕ) : ∃ j, f (p k) < b j := (hb'.eventually_gt_atTop (f (p k))).exists
@@ -522,7 +496,7 @@ theorem exists_criticalPoints_levels [Nonempty M] (hf : IsMorse 𝓘(ℝ, E) f)
   let β : ℕ → ℝ := fun k ↦ if ((k + 1 : ℕ) : ℕ∞) < N ∧ f (p (k + 1)) ≤ b (m k) then
     (f (p k) + f (p (k + 1))) / 2 else b (m k)
   have hm (k : ℕ) : f (p k) < b (m k) := Nat.find_spec (hex k)
-  have hm_le {k j : ℕ} (h : f (p k) < b j) : b (m k) ≤ b j := hb.monotone (Nat.find_min' _ h)
+  have hm_le {k j : ℕ} (h : f (p k) < b j) : b (m k) ≤ b j := hb (Nat.find_min' _ h)
   have hβm (k : ℕ) : β k ≤ b (m k) := by
     simp only [β]
     split_ifs with h
@@ -540,9 +514,7 @@ theorem exists_criticalPoints_levels [Nonempty M] (hf : IsMorse 𝓘(ℝ, E) f)
     · exact not_le.1 fun h'' ↦ h' ⟨h, h''⟩
   have hβb {k : ℕ} (j : ℕ) : b j ∉ Ioo (f (p k)) (β k) := fun hj ↦
     (hj.2.trans_le (hβm k)).not_ge (hm_le hj.1)
-  refine ⟨N, p, β, zero_le.trans_lt (hsurj x₀ hx₀C).choose_spec.1,
-    fun k hk ↦ hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hpC hk), hsurj,
-    fun i j hij hj ↦ hlt hij hj, hmin, fun k hk ↦ ⟨?_, hβgt, hβlt, hβb, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨N, p, β, hN, hnd, hsurj, hlt', hmin, fun k hk ↦ ⟨?_, hβgt, hβlt, hβb, ?_, ?_, ?_⟩, ?_⟩
   · -- `β k` is regular: it is a `b j`, or a level inside the gap, which holds no critical value.
     simp only [β]
     split_ifs with h
