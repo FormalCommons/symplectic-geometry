@@ -775,8 +775,8 @@ omit [IsManifold I ∞ M] in
 theorem collarFunction_eventuallyEq_of_gt (hc : c' ≤ c'')
     (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) {x : M} (hx : c'' < f x) :
     collarFunction f χ c' F a =ᶠ[𝓝 x] f := by
-  filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx] with y hy
-  have hy : c'' < f y := hy
+  filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx]
+    with y hy
   rw [collarFunction_apply_of_lt (hc.trans_lt hy), hχ₀ _ hy.le, mul_zero, add_zero]
 
 omit [IsManifold I ∞ M] in
@@ -1042,8 +1042,8 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
           eq_empty_iff_forall_notMem.1 hcrit x ⟨h, hx, hx'⟩))
   · -- Above `c''`, the field is `X`.
     refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
-    filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx'] with y hy
-      using hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t hy.le
+    filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx']
+      with y hy using hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t hy.le
 
 /-- **The structure at each time.** Under the hypotheses of
 `SymplecticGeometry.IsWeinsteinStructure.isGradientLike_collarField`, for `t ∈ [0, 1]` the
@@ -1310,8 +1310,8 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
   · -- Above `c''`, the field is `Xt 0` and the function `f`.
     refine ((hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
       (collarFunction_eventuallyEq_of_gt hc hχ₀ hx')).congr_field ?_
-    filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx'] with y hy
-      using hW.collarField_apply_of_le Λ (hΛ 0) hχ₁ hχ₀ t (show c'' < f y from hy).le
+    filter_upwards [continuousAt_const.eventually_lt f.contMDiff.continuous.continuousAt hx']
+      with y hy using hW.collarField_apply_of_le Λ (hΛ 0) hχ₁ hχ₀ t hy.le
 
 open scoped Topology in
 /-- At each time, the exterior derivative of the interpolated form, its field and `G t` form a
