@@ -570,7 +570,7 @@ theorem SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
         (contMDiff_inclusion (Opens.imageVal_le V)) η).val := by
   have hφ' : mextDerivₗ I k φ =
       SmoothForm.mpullback (Subtype.val : V → W) contMDiff_subtypeVal η :=
-    Subtype.ext ((mextDerivₗ_apply _ _ _).trans hφ)
+    SmoothForm.mextDerivₗ_eq_iff.2 hφ
   rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hφ', SmoothForm.mpullback_mpullback]
   exact congrArg Subtype.val (SmoothForm.mpullback_congr _ _
     (Opens.subtypeVal_comp_diffeomorphImageVal_symm V) η)

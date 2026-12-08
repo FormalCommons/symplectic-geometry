@@ -222,7 +222,7 @@ private theorem exists_isSmoothFamily_mextDeriv_eq_profileForm_sub_logForm {l : 
         SmoothForm.ofFunction_add, map_add, profileForm_def, correctionForm_def, logForm_def,
         map_add]
       abel
-    exact (mextDerivₗ_apply _ _ _).symm.trans (congrArg Subtype.val h)
+    exact SmoothForm.mextDerivₗ_eq_iff.1 h
   · -- Off `L(l + ε t)`, the coefficient `g_t'(|z|²)` vanishes.
     have hy' : l + ε t < ‖complexToRealEuclidean (Fin (n + 1)) y.blowdown‖ :=
       notMem_closedNbhd_iff.1 hy

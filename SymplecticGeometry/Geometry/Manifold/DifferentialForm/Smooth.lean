@@ -38,7 +38,10 @@ The file also gives Tau Ceti's multiplication `TauCeti.SmoothForm.funSMulₗ g` 
 a smooth real function `g` its behaviour in `g`: it is additive in `g`, the constant function `c`
 acts as the scalar `c` (so `1` acts as the identity), and it commutes with pullback along a
 smooth map `f`, where `g` becomes `g ∘ f`. The last is the smooth-form version of Tau Ceti's
-`TauCeti.mpullback_fun_smul` for rough forms, from which it follows. The chain rule
+`TauCeti.mpullback_fun_smul` for rough forms, from which it follows. An equation `d φ = ψ`
+between smooth forms holds exactly when it holds between their underlying rough forms
+(`TauCeti.SmoothForm.mextDerivₗ_eq_iff`), by Tau Ceti's `TauCeti.mextDerivₗ_apply`.
+The chain rule
 `TauCeti.SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt` writes the differential of
 `g ∘ f` as `g' ∘ f` times the differential of `f`, by Tau Ceti's
 `TauCeti.mextDeriv_ofFunction_comp_of_hasDerivAt`. These lemmas let proofs
@@ -86,6 +89,8 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
   `TauCeti.SmoothForm.funSMulₗ_neg`, `TauCeti.SmoothForm.funSMulₗ_sub`,
   `TauCeti.SmoothForm.funSMulₗ_const`, `TauCeti.SmoothForm.funSMulₗ_one`,
   `TauCeti.SmoothForm.mpullback_funSMulₗ`.
+* `TauCeti.SmoothForm.mextDerivₗ_eq_iff`: `d φ = ψ` for smooth forms exactly when it holds for
+  their underlying rough forms.
 * `TauCeti.SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt`: `d (g ∘ f) = (g' ∘ f) df`.
 * `TauCeti.SmoothForm.mdifferentiableAt_apply_one`: a smooth one-form on a vector field
   differentiable at `x` is differentiable at `x`.
@@ -240,6 +245,18 @@ theorem bilinFormAt_mpullback {f : M → M'} (hf : ContMDiff I I' ∞ f) (β : S
     ContinuousLinearMap.coe_coe]
 
 end Pullback
+
+section ExtDeriv
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- The exterior derivative of a smooth form `φ` is the smooth form `ψ` if and only if the rough
+exterior derivative of the underlying form of `φ` is the underlying form of `ψ`. -/
+theorem mextDerivₗ_eq_iff [IsManifold I 2 M] {φ : SmoothForm I M F k}
+    {ψ : SmoothForm I M F (k + 1)} : mextDerivₗ I k φ = ψ ↔ mextDeriv φ.val = ψ.val := by
+  rw [← mextDerivₗ_apply, Subtype.ext_iff]
+
+end ExtDeriv
 
 
 section FunSMul

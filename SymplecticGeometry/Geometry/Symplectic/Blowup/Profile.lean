@@ -913,7 +913,7 @@ theorem exists_mextDeriv_eq_mpullback_subtypeVal_profileForm_sub {l ε : ℝ} {h
   refine ⟨SmoothForm.mpullback Φ Φ.contMDiff α, ?_, fun p hp ↦ ?_⟩
   · rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback,
       show mextDerivₗ _ 1 α = radialPotentialForm (Fin (n + 1)) _ hg from
-        Subtype.ext ((mextDerivₗ_apply _ _ _).trans hα),
+        SmoothForm.mextDerivₗ_eq_iff.2 hα,
       ← mpullback_blowdownDiffeomorph_symm_profileForm_sub n hh,
       SmoothForm.mpullback_mpullback_symm]
   refine ContinuousAlternatingMap.ext fun v ↦ ?_
@@ -941,7 +941,7 @@ theorem exists_mextDeriv_eq_correctionForm_sub {l ε : ℝ} {h₀ h₁ : ℝ →
         ((4 : ℝ)⁻¹ • J.covectorComplexStructure (mextDerivₗ _ 0 f)) =
         correctionForm n l ε h₁ - correctionForm n l ε h₀ := by
       rw [map_smul, correctionForm_def, correctionForm_def, ← map_sub, potentialForm_def]
-    exact (mextDerivₗ_apply _ _ _).symm.trans (congrArg Subtype.val h)
+    exact SmoothForm.mextDerivₗ_eq_iff.1 h
   -- Near `z`, the difference of the potentials is the constant `c`.
   set c := profileCorrection l h₁ ((l + ε) ^ 2) - profileCorrection l h₀ ((l + ε) ^ 2)
   have hU : IsOpen {w : Fin (n + 1) → ℂ | l + ε < ‖complexToRealEuclidean (Fin (n + 1)) w‖} :=
@@ -985,8 +985,8 @@ theorem exists_mextDeriv_eq_profileForm_sub {l ε : ℝ} {h₀ h₁ : ℝ → �
         profileForm n l ε h₁ - profileForm n l ε h₀ := by
       rw [SmoothForm.mextDerivₗ_mpullback, profileForm_def, profileForm_def,
         add_sub_add_left_eq_sub, ← map_sub]
-      exact congrArg _ (Subtype.ext ((mextDerivₗ_apply _ _ _).trans hβ))
-    exact (mextDerivₗ_apply _ _ _).symm.trans (congrArg Subtype.val h)
+      exact congrArg _ (SmoothForm.mextDerivₗ_eq_iff.2 hβ)
+    exact SmoothForm.mextDerivₗ_eq_iff.1 h
   have hp' : l + ε < ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ :=
     notMem_closedNbhd_iff.1 hp
   ext v
