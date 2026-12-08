@@ -140,19 +140,12 @@ theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
     exact (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
       (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO x)).trans_lt (hrad x hx)
   · -- `de` carries `i` to `J`.
-    have hI := (isPseudoholomorphic_iff.1 (IntegrableModel.isPseudoholomorphic_val hJ)
-      (IntegrableModel.lift hJ ι hιO x)).mfderiv_apply_commute
-        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v)
-    refine (hchain x hx _).trans ?_
-    refine (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
-      ((congrArg
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
-        (ofComplexManifold_apply (E := E) (IntegrableModel.lift hJ ι hιO x)
-          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
-        (hI.trans ?_))).trans (hker x hx v)
-    exact (congrArg (fun w ↦ J.toEndomorphism (IntegrableModel.val hJ
-      (IntegrableModel.lift hJ ι hιO x)) w)
-        (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans (by rw [hv])
+    exact (congrArg (mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ)
+      (IntegrableModel.lift hJ ι hιO x)) (ofComplexManifold_apply (E := E)
+        (IntegrableModel.lift hJ ι hιO x)
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
+      ((IntegrableModel.mvfderiv_comp_val_toEndomorphism_mfderiv_lift hJ hιO (hφ x hx) v).trans
+        (hker x hx v))
 
 open IntegrableModel in
 /-- **The J-convex surrounding relative to a Stein germ, where `J` is integrable.** Let `J` be
