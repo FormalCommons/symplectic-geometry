@@ -368,9 +368,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     have hxC : x ∉ G.C := fun h ↦ by linarith [G.neg_lt_of_mem_C x h, hff₁ x hxK]
     rw [(G.eq_of_notMem_C 1 x hxC).2.1, (G.eq₁_of_notMem_K x hxK).2.1]
   have hS₁E : hE.flow.stableSet p = S₁ :=
-    G.isWeinsteinStructure₁.stableSet_eq_of_eqOn_stableSet hE hXE
-      (Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦
-        (G.eq₁_of_mem_N' x hx).2.1)
+    G.isWeinsteinStructure₁.stableSet_eq_of_eqOn_stableSet hE hXE G.Xt_one_eventuallyEq
   /- Steps 3-4: the open sets `W₂` around the disc of radius `R` and `W₁` around `{f ≤ 0}`,
   which meet only where `ft 1 = f`. -/
   obtain ⟨W₂, hW₂o, hDW₂, hW₂U', hW₂f, δ, ⟨hδ0, hδp⟩, hδQ, hW₂δ⟩ :=
@@ -445,8 +443,8 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     rw [hφ'W₂ (hι'0 ▸ hι'W₂ 0), G.ft_one_apply]
   have hφ'0 : 0 < φ' (ι' 0) := by rw [hι'0, hpφ']; exact hp
   have hφ'p : φ' =ᶠ[𝓝 p] G.f₁ := by
-    filter_upwards [hW₂o.mem_nhds (hι'0 ▸ hι'W₂ 0), G.isOpen_N'.mem_nhds G.mem_N'] with x hx₂ hxN
-    rw [hφ'W₂ hx₂, (G.eq₁_of_mem_N' x hxN).2.2]
+    filter_upwards [hW₂o.mem_nhds (hι'0 ▸ hι'W₂ 0), G.ft_one_eventuallyEq] with x hx₂ hxN
+    rw [hφ'W₂ hx₂, hxN]
   have hcrit : ι' 0 ∈ criticalPoints 𝓘(ℝ, E) φ' := by
     rw [hι'0, hφ'p.mem_criticalPoints_iff]
     exact G.isManifoldNondegenerateCriticalPoint₁.mem_criticalPoints

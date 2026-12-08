@@ -238,7 +238,8 @@ is `p` (`IsGradientLike.criticalPoints_subset`), and the normal form keeps the c
 * `SymplecticGeometry.SteinGerm`: the data and properties of the Stein germ along the stable disc
   that the next theorem gives, extending `SymplecticGeometry.StableDiscGerm`, with the basic
   facts about the end of its homotopy:
-  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.ft_one_apply`,
+  `SteinGerm.isWeinsteinStructure_one`, `SteinGerm.Xt_one_eventuallyEq`,
+  `SteinGerm.ft_one_eventuallyEq`, `SteinGerm.ft_one_apply`,
   `SteinGerm.isManifoldNondegenerateCriticalPoint_ft_one` and
   `SteinGerm.mem_criticalPoints_ft_one`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`: the point
@@ -1181,6 +1182,14 @@ variable [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → Tangen
 theorem isWeinsteinStructure_one : IsWeinsteinStructure (G.ωt 1) (G.Xt 1) (G.ft 1) :=
   G.isWeinsteinHomotopy.isWeinsteinStructure 1
 
+/-- Near `p`, the end vector field of the homotopy of a Stein germ is the field `X₁`. -/
+theorem Xt_one_eventuallyEq : G.Xt 1 =ᶠ[𝓝 p] G.X₁ :=
+  Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦ (G.eq₁_of_mem_N' x hx).2.1
+
+/-- Near `p`, the end function of the homotopy of a Stein germ is the function `f₁`. -/
+theorem ft_one_eventuallyEq : G.ft 1 =ᶠ[𝓝 p] G.f₁ :=
+  Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦ (G.eq₁_of_mem_N' x hx).2.2
+
 /-- The end function of the homotopy of a Stein germ takes the value `f p` at `p`. -/
 theorem ft_one_apply : G.ft 1 p = f p :=
   (G.eq₁_of_mem_N' p G.mem_N').2.2.trans G.f₁_apply
@@ -1189,9 +1198,7 @@ theorem ft_one_apply : G.ft 1 p = f p :=
 Stein germ. -/
 theorem isManifoldNondegenerateCriticalPoint_ft_one :
     IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (G.ft 1) p :=
-  G.isManifoldNondegenerateCriticalPoint₁.congr_of_eventuallyEq
-    (Filter.eventually_of_mem (G.isOpen_N'.mem_nhds G.mem_N') fun x hx ↦
-      (G.eq₁_of_mem_N' x hx).2.2.symm)
+  G.isManifoldNondegenerateCriticalPoint₁.congr_of_eventuallyEq G.ft_one_eventuallyEq.symm
 
 /-- The point `p` is a critical point of the end function of the homotopy of a Stein germ. -/
 theorem mem_criticalPoints_ft_one : p ∈ criticalPoints 𝓘(ℝ, E) (G.ft 1) :=

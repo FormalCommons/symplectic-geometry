@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Collar.Top
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SteinSublevelIsotopy
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # A Stein structure across one critical level
@@ -49,6 +50,10 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   value of `f` outside `Ioc a c''` is a regular value of every `ft t`, as asked by
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
+* `SymplecticGeometry.SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`: what a
+  step hands the next one. Every level `l'` slightly above `ρ 1` has its sublevel of `ft 1` inside
+  `O'`, is a regular value of `ft 1`, and the critical points of `ft 1` at or above `l'` are those
+  of `f` above `b`.
 
 The existence theorem gives the outcome of steps 1 to 12 of the library's proof of
 Proposition 13.12 of [CieliebakEliashberg2012], which follows the proof of their Theorem 13.6
@@ -313,6 +318,73 @@ theorem isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) 
     rcases le_or_gt (f x) a with h | h
     · exact (s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)).symm ▸ hx
     · exact (s.mapsTo t ⟨h, hx⟩).2
+
+/-- **The next level after a step.** Let `p` be the only critical point of `f` with value in
+`[l, b]`. Then there is `δ > 0` with `ρ 1 + δ ≤ c''` such that every level `l'` in
+`(ρ 1, ρ 1 + δ)` satisfies:
+* the sublevel `{ft 1 ≤ l'}` lies in the open set `O'` on which the end structure is Stein;
+* `l'` is a regular value of `ft 1`;
+* the critical points of `ft 1` in `{ft 1 ≥ l'}` are exactly the critical points of `f` in
+  `{f > b}`.
+
+At these points `ft 1 = f`, by `SymplecticGeometry.SteinSublevelStep.ft_apply_of_le`, since
+`c'' < b`. The level `l'` and the remaining critical points are what the next step needs. -/
+theorem exists_pos_forall_mem_Ioo_preimage_Iic_subset {l : ℝ}
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b = {p}) :
+    ∃ δ > 0, s.ρ 1 + δ ≤ s.c'' ∧ ∀ l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ),
+      s.ft 1 ⁻¹' Iic l' ⊆ s.O' ∧ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l' ∧
+      criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' =
+        criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioi b := by
+  have hW := s.isWeinsteinHomotopy.isWeinsteinStructure 1
+  have hcont : Continuous (s.ft 1) := hW.isGeneralizedMorse.contMDiff.continuous
+  have hfcont : Continuous f := by
+    have h0 := s.isWeinsteinHomotopy.isWeinsteinStructure 0
+    rw [s.ft_zero] at h0
+    exact h0.isGeneralizedMorse.contMDiff.continuous
+  have hρc : s.ρ 1 < s.c'' := (s.ρ_le 1).trans_lt s.m_lt_c''
+  -- A uniform margin above the compact sublevel `{ft 1 ≤ ρ 1} = {f ≤ m}` inside `O'`.
+  obtain ⟨δ, hδ, hδc, hδO⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc hcont hρc
+    (hW.isProperMap.isCompact_preimage isCompact_Icc)
+    (s.O'.isOpen.mem_nhdsSet.2 ((s.preimage_Iic_ρ 1).trans_subset s.preimage_Iic_m_subset))
+  have hpl : l ≤ f p := (show p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b from hcrit ▸ rfl).2.1
+  -- The critical points of `ft 1` above a level `l' ∈ (ρ 1, b]`.
+  have hkey (l' : ℝ) (h₁ : s.ρ 1 < l') (h₂ : l' ≤ b) :
+      criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' =
+        criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioi b := by
+    ext x
+    constructor
+    · -- Such a point lies outside `{f ≤ m}`, so above `f p`, and `p` is the only critical
+      -- point of `f` with value in `[l, b]`.
+      rintro ⟨hx, hxl⟩
+      have hxm : s.m < f x := lt_of_not_ge fun h ↦
+        (show s.ft 1 x ≤ s.ρ 1 from (Set.ext_iff.1 (s.preimage_Iic_ρ 1) x).2 h).not_gt
+          (h₁.trans_le hxl)
+      have hxf := s.criticalPoints_subset 1 hx
+      refine ⟨hxf, lt_of_not_ge fun hxb ↦ ?_⟩
+      have hxp : x ∈ ({p} : Set M) := hcrit ▸ ⟨hxf, hpl.trans (s.apply_lt_m.trans hxm).le, hxb⟩
+      rw [mem_singleton_iff.1 hxp] at hxm
+      exact hxm.not_gt s.apply_lt_m
+    · -- Above `c''` the function `ft 1` is `f`, on an open set.
+      rintro ⟨hx, hxb⟩
+      have hc : s.c'' < f x := s.c''_lt.trans hxb
+      have heq : s.ft 1 =ᶠ[𝓝 x] f :=
+        Filter.eventually_of_mem ((isOpen_Ioi.preimage hfcont).mem_nhds hc) fun y hy ↦
+          s.ft_apply_of_le 1 (le_of_lt hy)
+      refine ⟨heq.mem_criticalPoints_iff.2 hx, ?_⟩
+      rw [mem_preimage, mem_Ici, s.ft_apply_of_le 1 hc.le]
+      exact h₂.trans hxb.le
+  refine ⟨δ, hδ, by linarith, fun l' ⟨h₁, h₂⟩ ↦ ?_⟩
+  have hl'b : l' ≤ b := by linarith [s.c''_lt]
+  refine ⟨fun x hx ↦ hδO (show s.ft 1 x ≤ s.ρ 1 + δ from (mem_Iic.1 hx).trans h₂.le),
+    isRegularValue_iff_notMem_image_criticalPoints.2 ?_, hkey l' h₁ hl'b⟩
+  -- A critical point on the level `l'` would be one of `f` above `b`, where `ft 1 = f > b`.
+  rintro ⟨x, hx, hxl⟩
+  have hx' : b < f x := by
+    have h : x ∈ criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' := ⟨hx, hxl.ge⟩
+    rw [hkey l' h₁ hl'b] at h
+    exact h.2
+  have hxb : b < s.ft 1 x := (s.ft_apply_of_le 1 (s.c''_lt.trans hx').le).symm ▸ hx'
+  linarith
 
 end SteinSublevelStep
 
