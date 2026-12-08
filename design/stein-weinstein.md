@@ -21285,7 +21285,7 @@ At `t = 1` the right side is `{x | s₁ k x = 0}` by `simp`; row 29
 applies the theorem there. `hσ` and the nondegeneracy that `hc.tames` gives are the
 symplectic hypothesis of 29c. `hn` makes the zero sets manifolds
 modelled on `EuclideanSpace ℝ (Fin (2 * n))`, of codimension `2`, which
-29z4 and `exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`
+29z4 and `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`
 need. Steps, for `k` in the
 filter of 29a and with the metric fixed by
 `obtain rfl := hc.eq_riemannianBundle hg`, as in
@@ -21305,16 +21305,16 @@ filter of 29a and with the metric fixed by
    inclusion of `{x | s t x = 0}` a symplectic submanifold embedding,
    Tau Ceti's `Manifold.IsSmoothEmbedding.exists_diffeomorph_of_range_eq`
    writes `e.timeSlice t` as that inclusion after a diffeomorphism,
-   `hasSymplecticTangentImages_comp_diffeomorph_iff` carries the
-   tangent condition over, and
-   `isSymplecticSubmanifoldEmbedding_iff_isNondegenerate_mpullback`
+   `Diffeomorph.isSymplecticSubmanifoldEmbedding_comp_diffeomorph_iff`
+   carries the embedding condition over, and
+   `IsSymplecticSubmanifoldEmbedding.isNondegenerate_mpullback`
    gives the `he` of 29c.
 4. Row 29c, `exists_isCompactlySupportedHamiltonian_image_range_eq`, for
    `i` and `e` (the zero set is compact by
    `VectorBundle.compactSpace_setOfPred_eq_zero`, and `M` is
    σ-compact since it is compact), gives `Φ` with
    `Φ.timeSlice t '' range i = range (e.timeSlice t)`; `range i` is
-   `{x | s₀ k x = 0}` by `SmoothEmbedding.coe_ofTransverseSection`,
+   `{x | s₀ k x = 0}` by `SmoothEmbedding.range_ofTransverseSection`,
    `zero_smul` and `add_zero`.
 
 29d builds on 29a, 29c and 29z4, and is a step of row 29, which
