@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Global
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
