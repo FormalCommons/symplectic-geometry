@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.EventualValue
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
 import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
@@ -54,6 +55,13 @@ and gives a Weinstein structure.
   structure, completeness aside, of the limit triple.
 * `SymplecticGeometry.SteinInduction.isWeinsteinStructure_rescale`: the limit triple rescaled by
   `exp ∘ f ∞` is a Weinstein structure.
+* `SymplecticGeometry.SteinInduction.isWeinsteinHomotopy_infiniteConcat`: the pieces, each member
+  rescaled by `exp ∘ f k t`, glue to a Weinstein homotopy that ends at the rescaled limit, by
+  `SymplecticGeometry.IsWeinsteinHomotopy.infiniteConcat`. They stabilize near each point since
+  the rescalings are local (`SymplecticGeometry.val_rescaledForm_congr_of_eventuallyEq`,
+  `SymplecticGeometry.rescaledField_congr_of_eventuallyEq`).
+* `SymplecticGeometry.SteinInduction.isRegularBarrier_infiniteConcat`: the glued barriers, from
+  `b` to `c'`, are a regular barrier of the glued functions.
 
 The plan of the induction, by stages that are glued and whose limit is made complete by a
 rescaling, follows the maintainer's addendum to the proposal on issue #14209 of this repository,
@@ -276,6 +284,64 @@ theorem isWeinsteinStructure_rescale [T2Space M] {h : C^(⊤ : ℕ∞)⟮𝓘(�
   IsWeinsteinStructure.of_rescale_exp_comp S.isSymplectic_limitForm
     S.isLiouvilleVectorField_limitField S.isProperMap_limitFunction S.bddBelow_range_limitFunction
     S.isGeneralizedMorse_limitFunction S.isGradientLike_limitField hh
+
+/-! ### The rescaled pieces glued -/
+
+/-- On `G k`, every later piece is, at all times, the limit triple. -/
+theorem apply_eq_limit_of_lt {k n : ℕ} (hkn : k < n) (t : unitInterval) {x : M}
+    (hx : x ∈ S.G k) :
+    (S.ω n t).val x = S.limitForm.val x ∧ S.X n t x = S.limitField x ∧
+      S.f n t x = S.limitFunction x := by
+  rw [limitForm_apply_of_mem hx, limitField_apply_of_mem hx, limitFunction_apply_of_mem hx]
+  exact ⟨S.ω_apply_of_lt hkn t hx, S.X_apply_of_lt hkn t hx, S.f_apply_of_lt hkn t hx⟩
+
+/-- **The barrier of the glued pieces.** The infinite concatenation of the barriers `c k`, ending
+at `c'`, is a regular barrier of the infinite concatenation of the functions of the pieces,
+ending at the limit function. At time `0` it is `b` (`SymplecticGeometry.infiniteConcat_zero`
+and `c_zero_zero`), and at time `1` it is `c'` (`SymplecticGeometry.infiniteConcat_one`). -/
+theorem isRegularBarrier_infiniteConcat :
+    IsRegularBarrier E (infiniteConcat S.f S.limitFunction)
+      fun j ↦ infiniteConcat (fun k ↦ S.c k j) (S.c' j) :=
+  .infiniteConcat S.isRegularBarrier_c S.c_succ_zero S.eventually_c_eq S.eventually_le_c
+    fun x ↦ by
+      obtain ⟨n, hn⟩ := S.exists_mem_G x
+      exact ⟨n + 1, Filter.mem_of_superset ((S.G n).isOpen.mem_nhds hn) fun _ hy k hk ↦
+        (S.apply_eq_limit_of_lt hk 1 hy).2.2⟩
+
+/-- **The rescaled pieces glue to a Weinstein homotopy.** Rescale each member
+`(ω k t, X k t, f k t)` of each piece by a smooth `h k t` equal to `exp ∘ f k t`, and the limit
+triple by a smooth `h'` equal to `exp ∘ f ∞`. The infinite concatenation of the rescaled pieces,
+ending at the rescaled limit, is a Weinstein homotopy. It starts at the rescaling of
+`(ω₀, X₀, f₀)` by `h 0 0`, and its functions have the regular barrier
+`SymplecticGeometry.SteinInduction.isRegularBarrier_infiniteConcat`, from `b` to `c'`. -/
+theorem isWeinsteinHomotopy_infiniteConcat [T2Space M]
+    {h : ℕ → unitInterval → C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hh : ∀ k t, ⇑(h k t) = Real.exp ∘ S.f k t) {h' : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hh' : ⇑h' = Real.exp ∘ S.limitFunction) :
+    IsWeinsteinHomotopy
+      (infiniteConcat (fun k t ↦ rescaledForm (S.ω k t) (S.X k t) (h k t))
+        (rescaledForm S.limitForm S.limitField h'))
+      (infiniteConcat (fun k t ↦ rescaledField (S.X k t) (Real.exp ∘ S.f k t))
+        (rescaledField S.limitField (Real.exp ∘ S.limitFunction)))
+      (infiniteConcat S.f S.limitFunction) := by
+  have hh0 (k : ℕ) : h (k + 1) 0 = h k 1 := DFunLike.coe_injective <| by
+    rw [hh, hh, S.f_succ_zero]
+  refine .infiniteConcat (fun k ↦ (S.isWeinsteinHomotopy k).rescale_exp_comp (hh k))
+    (fun k ↦ by rw [S.ω_succ_zero, S.X_succ_zero, hh0]) (fun k ↦ by rw [S.X_succ_zero,
+      S.f_succ_zero]) S.f_succ_zero (S.isWeinsteinStructure_rescale hh') (fun x ↦ ?_)
+    S.isRegularBarrier_c S.c_succ_zero S.eventually_c_eq S.eventually_le_c
+  obtain ⟨n, hn⟩ := S.exists_mem_G x
+  refine ⟨n + 1, Filter.mem_of_superset ((S.G n).isOpen.mem_nhds hn) fun y hy k hk t ↦ ?_⟩
+  -- Near `y`, the piece at time `t` is the limit triple, and so are their rescalings.
+  have hU : ∀ᶠ z in 𝓝 y, z ∈ S.G n := (S.G n).isOpen.mem_nhds hy
+  have hexp : Real.exp ∘ S.f k t =ᶠ[𝓝 y] Real.exp ∘ S.limitFunction :=
+    hU.mono fun z hz ↦ by simp only [Function.comp_apply, (S.apply_eq_limit_of_lt hk t hz).2.2]
+  refine ⟨val_rescaledForm_congr_of_eventuallyEq
+      (hU.mono fun z hz ↦ (S.apply_eq_limit_of_lt hk t hz).1)
+      (hU.mono fun z hz ↦ (S.apply_eq_limit_of_lt hk t hz).2.1)
+      (hexp.mono fun z hz ↦ by rw [hh, hh', hz]),
+    rescaledField_congr_of_eventuallyEq (S.apply_eq_limit_of_lt hk t hy).2.1 hexp,
+    (S.apply_eq_limit_of_lt hk t hy).2.2⟩
 
 end SteinInduction
 
