@@ -80,7 +80,8 @@ larger open set, the later ones fixing what the earlier ones built.
   position moves at most once (`SymplecticGeometry.SteinInductionState.iterate_v_eq_or`). When the
   bounds of the rounds are at most the next critical values,
   `SymplecticGeometry.SteinInductionState.min_le_piecec` bounds the barriers at an index below by
-  the critical value of the gap of its first position, and
+  the smaller of its first position and the critical value of its gap, gap `0` taking in every
+  position below the second critical value, and
   `SymplecticGeometry.SteinInductionState.eventually_le_piecec` makes them uniformly large at
   large indices when the critical values tend to infinity.
 * `SymplecticGeometry.SteinInductionState.roundBound` and
@@ -1202,18 +1203,20 @@ theorem le_piecec {j : ℕ} {y : ℝ} (hy : ∀ k, y ≤ (iterate x₀ p u β' k
       mul_nonneg (unitInterval.nonneg t) (sub_nonneg.2 (hy (k + 1)))]
 
 /-- **A lower bound for the barriers.** Let the bounds `u k` be at most `f₀ (p (k + 1))`, and the
-critical values `f₀ (p k)` increase. If the first position `j` lies in the gap
-`[f₀ (p k), f₀ (p (k + 1)))`, then the barriers at `j` stay at or above the smaller of that
-position and `f₀ (p k)`. -/
+critical values `f₀ (p k)` increase. If the first position `j` lies below `f₀ (p (k + 1))`, and
+at or above `f₀ (p k)` unless `k = 0`, then the barriers at `j` stay at or above the smaller of
+that position and `f₀ (p k)`. -/
 theorem min_le_piecec (hu : ∀ k, u k ≤ f₀ (p (k + 1))) (hp : Monotone fun k ↦ f₀ (p k))
-    {j k : ℕ} (hk : f₀ (p k) ≤ x₀.2.v j) (hk' : x₀.2.v j < f₀ (p (k + 1))) (n : ℕ)
+    {j k : ℕ} (hk : k = 0 ∨ f₀ (p k) ≤ x₀.2.v j) (hk' : x₀.2.v j < f₀ (p (k + 1))) (n : ℕ)
     (t : unitInterval) : min (x₀.2.v j) (f₀ (p k)) ≤ piecec x₀ p u β' n j t := by
   refine le_piecec x₀ p u β' (fun m ↦ ?_) n t
   rcases iterate_v_eq_or (x₀ := x₀) (p := p) (u := u) (β' := β') j m with hm | ⟨-, i, hi, hi', hm⟩
   · exact hm ▸ min_le_left _ _
   · obtain rfl : i = k := by
       rcases lt_trichotomy i k with h | rfl | h
-      · linarith [hu i, hp (show i + 1 ≤ k by omega)]
+      · rcases hk with rfl | hk
+        · omega
+        · linarith [hu i, hp (show i + 1 ≤ k by omega)]
       · rfl
       · linarith [hp (show k + 1 ≤ i by omega)]
     exact (min_le_right _ _).trans hm.le
