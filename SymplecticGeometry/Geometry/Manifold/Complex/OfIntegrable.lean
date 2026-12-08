@@ -67,7 +67,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.extend`: the lift to `N` of a map into
   `M` with values in `O` (`val_comp_lift`), as smooth or differentiable as the map
   (`contMDiff_lift_iff`, `mdifferentiableAt_lift_iff`), with the chain rule
-  `mfderiv_val_mfderiv_lift`, and a smooth embedding if the map is one
+  `mfderiv_val_mfderiv_lift` and its form `mvfderiv_comp_val_toEndomorphism_mfderiv_lift` for
+  differentials of functions along the complex structure, and a smooth embedding if the map is one
   (`isSmoothEmbedding_lift`); and the extension to `M` of a function on `N`, through `e` on `O`
   and by a given function off `O`, which is smooth on `O` if the function on `N` is smooth
   (`contMDiffOn_extend`), with `compVal` the function on `N` again (`compVal_extend`); it agrees
@@ -552,6 +553,26 @@ theorem toEndomorphism_comp_mfderivValEquiv {J : SmoothAlmostComplexStructure �
   ext w
   exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) p).mfderiv_apply_commute
     w).symm
+
+/-- For a function `φ` on `M` differentiable at `g x`, and the lift to `N` of a map `g` into `M`
+with values in `O`, the differential of `φ ∘ e` at the lift of `x` takes the complex structure
+of `N` applied to a tangent vector of the lift to the differential of `φ` at `g x` applied to `J`
+of the corresponding tangent vector of `g`. -/
+theorem mvfderiv_comp_val_toEndomorphism_mfderiv_lift
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} (hJ : (J.restrictOpen O).IsIntegrable)
+    {F H' X : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H']
+    {I : ModelWithCorners ℝ F H'} [TopologicalSpace X] [ChartedSpace H' X] {g : X → M}
+    (hg : ∀ x, g x ∈ O) {φ : M → ℝ} {x : X} (hφ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (g x))
+    (v : TangentSpace I x) :
+    mvfderiv 𝓘(ℝ, E) (φ ∘ val hJ) (lift hJ g hg x)
+        ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).toEndomorphism
+          (lift hJ g hg x) (mfderiv I 𝓘(ℝ, E) (lift hJ g hg) x v)) =
+      mvfderiv 𝓘(ℝ, E) φ (g x) (J.toEndomorphism (g x) (mfderiv I 𝓘(ℝ, E) g x v)) := by
+  have hφ' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (val hJ (lift hJ g hg x)) := by
+    rwa [val_lift]
+  rw [mvfderiv_comp_apply _ hφ' ((contMDiff_val hJ).mdifferentiableAt (by simp)),
+    (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) _).mfderiv_apply_commute,
+    mfderiv_val_mfderiv_lift, val_lift]
 
 /-- For a map `f` from a manifold into the complex manifold `N` of an integrable structure
 `J|O`, the tangent image of `e ∘ f` at `x`, with `e : N → M`, is the image
