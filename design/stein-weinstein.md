@@ -21184,12 +21184,12 @@ on `X` and needs no finite dimension.
   theorem TauCeti.SmoothEmbedding.exists_smoothIsotopy_ofTransverseSection
       (hsm : ContMDiff ((𝓡∂ 1).prod J) (J.prod 𝓘(ℝ, F')) ∞
         fun p : unitInterval × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))
-      (hs : ∀ t x, s t x = 0 → Surjective (sectionLinearization (F := F') J id (s t) x))
+      (hs : ∀ t x, s t x = 0 → Surjective (sectionLinearization (F := F') J _root_.id (s t) x))
       (hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V) :
-      letI := transverseZeroSetChartedSpace (by simp)
+      letI := transverseZeroSetChartedSpace (s := s 0) (by simp)
         (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) hE
       ∃ (f₁ : C^∞⟮𝓘(ℝ, E), ↥{x | s 0 x = 0}; J, X⟯)
-        (Φ : SmoothIsotopy (ofTransverseSection (by simp)
+        (Φ : SmoothIsotopy (ofTransverseSection (s := s 0) (by simp)
           (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) hE).toContMDiffMap f₁),
         ∀ t, range (Φ.timeSlice t) = {x | s t x = 0}
   ```
@@ -21216,7 +21216,7 @@ on `X` and needs no finite dimension.
      `contMDiffOn_parallelTransport_param_endTime` (with `N = ℝ`,
      `Γ = Prod.snd` and `s = 0`) composed with `(t, x) ↦ ((0, t), ι x)`,
      and so on `unitInterval × ↥{x | s 0 x = 0}` through the smooth
-     inclusion of `unitInterval` (Tau Ceti's `Instances/Icc.lean`). At
+     inclusion of `unitInterval` (Mathlib's `contMDiff_subtypeVal_Icc`). At
      `t = 0` it is the inclusion (`parallelTransport_self`).
   5. Transport from `0` to `t` maps `f ⁻¹' {0} = range ι` onto
      `f ⁻¹' {t}` (`bijOn_parallelTransport`), whose points are the
