@@ -50,6 +50,9 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   value of `f` outside `Ioc a c''` is a regular value of every `ft t`, as asked by
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
+* `SymplecticGeometry.SteinSublevelStep.ft_apply_of_apply_le` (and the same for the form, the
+  field and `J'`) and `SymplecticGeometry.SteinSublevelStep.le_ft_apply`: a step fixes the
+  sublevel `{f ≤ a}` pointwise and keeps `{f ≥ a}` above `a`.
 * `SymplecticGeometry.SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`: what a
   step hands the next one. Every level `l'` slightly above `ρ 1` has its sublevel of `ft 1` inside
   `O'`, is a regular value of `ft 1`, and the critical points of `ft 1` at or above `l'` are those
@@ -287,13 +290,42 @@ variable {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ : SmoothTwoForm �
   {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} {a b : ℝ} {p : M}
   (s : SteinSublevelStep J σ X f a b p)
 
+/-- The form of the homotopy at time `t` is fixed at every point of `{f ≤ a}`. -/
+theorem ωt_apply_of_apply_le (t : unitInterval) {x : M} (hx : f x ≤ a) :
+    (s.ωt t).val x = σ.val x :=
+  s.ωt_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet hx)
+
+/-- The field of the homotopy at time `t` is fixed at every point of `{f ≤ a}`. -/
+theorem Xt_apply_of_apply_le (t : unitInterval) {x : M} (hx : f x ≤ a) : s.Xt t x = X x :=
+  s.Xt_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet hx)
+
+/-- The function of the homotopy at time `t` is fixed at every point of `{f ≤ a}`. -/
+theorem ft_apply_of_apply_le (t : unitInterval) {x : M} (hx : f x ≤ a) : s.ft t x = f x :=
+  s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet hx)
+
+/-- The almost complex structure `J'` of the end equals `J` at every point of `{f ≤ a}`. -/
+theorem toEndomorphism_eq_of_apply_le {x : M} (hx : f x ≤ a) :
+    s.J'.toEndomorphism x = J.toEndomorphism x :=
+  s.toEndomorphism_eq x (s.preimage_Iic_a_subset hx)
+
 /-- Every function of the homotopy stays at most `c''` where `f` does: on `{f ≤ a}` it is `f`,
 and it maps the band `{a < f ≤ c''}` into `Ioc a c''`. -/
 theorem ft_apply_le_of_le (t : unitInterval) {x : M} (hx : f x ≤ s.c'') : s.ft t x ≤ s.c'' := by
   rcases le_or_gt (f x) a with h | h
-  · rw [s.ft_apply_of_mem t (subset_of_mem_nhdsSet s.U_mem_nhdsSet h)]
+  · rw [s.ft_apply_of_apply_le t h]
     exact hx
   · exact (s.mapsTo t ⟨h, hx⟩).2
+
+/-- Every function of the homotopy stays at least `a` where `f` does: at a point of `{f = a}` it
+is `f`, it maps the band `{a < f ≤ c''}` into `Ioc a c''`, and above `c''` it is `f`. -/
+theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x := by
+  rcases hx.lt_or_eq with h | h
+  · rcases le_or_gt (f x) s.c'' with h' | h'
+    · exact (s.mapsTo t ⟨h, h'⟩).1.le
+    · rw [s.ft_apply_of_le t h'.le]
+      exact h.le
+  · rw [s.ft_apply_of_apply_le t h.ge]
+    exact h.le
 
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where
