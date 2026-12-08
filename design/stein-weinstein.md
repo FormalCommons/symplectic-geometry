@@ -18946,7 +18946,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   With the function `ψ` of 27e5, `N` is the open sublevel `{ψ < 0}`
   and `ψ` is that function there.
 - `Basic.lean` (issue 28): the milestone,
-  `exists_steinFunction_and_weinsteinDomain_compl`: for every large `k`,
+  `exists_isSteinFunction_and_isWeinsteinDomain_compl`: for every large `k`,
   a degree-`k` hypersurface `Z` of part 64 with both conclusions: the
   Stein conclusion of `Stein.lean`, with `ψ` the function of Theorem 1,
   exhausting by its compact sublevels `ψ ⁻¹' Iic (-ε)`, and the Stein
