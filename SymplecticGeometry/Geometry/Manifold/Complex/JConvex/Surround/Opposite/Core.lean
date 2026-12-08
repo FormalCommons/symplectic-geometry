@@ -182,7 +182,7 @@ theorem exists_isOpen_fderiv_ne_neg_smul
       (shape p).1 < 1 := by
     have : Continuous fun p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦
         (shape p).1 := continuous_fst.comp continuous_shape
-    exact this.continuousAt.eventually_lt continuousAt_const (by simp)
+    exact this.continuousAt.eventually_lt_const (by simp)
   have hg0 := hg.contDiffAt (hO.mem_nhds h0O)
   obtain ⟨U, hU, hUo, hU0⟩ := _root_.eventually_nhds_iff.1
     (hs.and ((eventually_fderiv_apply_modelDisc_modelDiscProj_neg hg0 hg₀ hneg hzero).and

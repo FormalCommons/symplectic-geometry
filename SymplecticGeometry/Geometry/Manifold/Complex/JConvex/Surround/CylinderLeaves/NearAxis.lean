@@ -350,22 +350,17 @@ theorem exists_leavesNearAxis {δ η w u₂ R_q : ℝ} {c : ℝ → ℝ} {ρ : �
     refine ContDiffAt.contDiffWithinAt ?_
     rcases lt_or_ge p.1 (u₀ + 5 * η / 4) with h | h
     · have hF := (contDiffOn_smoothedMin_sqrt_sub_div_eight_sq (w := w) hc).contDiffAt
-        ((isOpen_lt continuous_fst continuous_snd).mem_nhds
-          (show p.1 < p.2 by nlinarith))
+        (continuousAt_fst.eventually_lt continuousAt_snd (show p.1 < p.2 by nlinarith))
       refine hF.congr_of_eventuallyEq ?_
-      filter_upwards [((isOpen_lt continuous_fst continuous_const).inter
-        (isOpen_lt continuous_const continuous_snd)).mem_nhds
-          (show p ∈ {q : ℝ × ℝ | q.1 < u₀ + 5 * η / 4} ∩ {q | -(η / 8) < q.2} from
-            ⟨h, show -(η / 8) < p.2 by linarith⟩)] with q hq
-      exact hTA q.1 hq.1.le q.2 hq.2.le
+      filter_upwards [continuousAt_fst.eventually_lt_const h,
+        continuousAt_snd.eventually_const_lt (show -(η / 8) < p.2 by linarith)] with q hq₁ hq₂
+      exact hTA q.1 hq₁.le q.2 hq₂.le
     · have hF : ContDiffAt ℝ ∞ (fun q : ℝ × ℝ ↦ c q.1 ^ 2) p :=
         ((hc.comp contDiff_fst).pow 2).contDiffAt
       refine hF.congr_of_eventuallyEq ?_
-      filter_upwards [((isOpen_lt continuous_const continuous_fst).inter
-        (isOpen_lt continuous_const continuous_snd)).mem_nhds
-          (show p ∈ {q : ℝ × ℝ | u₀ + η < q.1} ∩ {q | -(η / 8) < q.2} from
-            ⟨show u₀ + η < p.1 by linarith, show -(η / 8) < p.2 by linarith⟩)] with q hq
-      exact hTB q.1 hq.1.le q.2 hq.2.le
+      filter_upwards [continuousAt_fst.eventually_const_lt (show u₀ + η < p.1 by linarith),
+        continuousAt_snd.eventually_const_lt (show -(η / 8) < p.2 by linarith)] with q hq₁ hq₂
+      exact hTB q.1 hq₁.le q.2 hq₂.le
   · -- Over `[0, R_q]` the leaves are the two forms of `T`, as `R² < σ < R_q²`.
     intro u hu R hR hRσ
     have hRq : R ∈ Icc 0 R_q := ⟨hR, by nlinarith⟩

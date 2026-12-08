@@ -399,7 +399,7 @@ private theorem exists_pos_eventuallyEq_of_lt
     left
     have hΨloc : ∀ᶠ q in 𝓝 p, Ψ q = modelHandle k m 1 64 q := by
       filter_upwards [(isCompact_setOfPred_shape_le _ _).isClosed.isOpen_compl.mem_nhds hpγ,
-        (isOpen_lt (continuous_fst.comp hshape) continuous_const).mem_nhds hs4] with q hq hq4
+        (continuous_fst.comp hshape).continuousAt.eventually_lt_const hs4] with q hq hq4
       exact hΨst q hq4.le (hnotH hq)
     have hpV : Φ p ∈ V := (hεV ⟨(hβs hp).1.trans (by gcongr; linarith), hs,
       (hβs hp).2.trans (by gcongr; linarith)⟩).2

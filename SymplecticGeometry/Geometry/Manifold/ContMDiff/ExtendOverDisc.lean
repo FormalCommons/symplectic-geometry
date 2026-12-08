@@ -92,8 +92,8 @@ theorem ContMDiffOn.exists_contMDiffOn_ball_eq_of_nullhomotopic {n : ℕ∞} {a 
     · rw [hgf (not_le.1 h).le, hg₀f (mem_closedAnnulus.2 ⟨(not_le.1 h).le, h₁.le⟩)]
   refine ⟨g, fun z hz ↦ ContMDiffAt.contMDiffWithinAt ?_, fun z h₁ _ ↦ hgf h₁⟩
   by_cases h : ‖z‖ < 1
-  · exact (hg₀ z).congr_of_eventuallyEq <| Filter.eventually_of_mem
-      ((isOpen_lt continuous_norm continuous_const).mem_nhds h) fun w hw ↦ hgg₀ hw
+  · exact (hg₀ z).congr_of_eventuallyEq <|
+      (continuous_norm.continuousAt.eventually_lt_const h).mono fun w hw ↦ hgg₀ hw
   · have hzV : (annulus ℂ a' b : Set ℂ) ∈ 𝓝 z :=
       (annulus ℂ a' b).isOpen.mem_nhds
         (mem_annulus.2 ⟨by linarith [not_lt.1 h], mem_ball_zero_iff.1 hz⟩)

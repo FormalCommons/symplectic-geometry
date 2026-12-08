@@ -337,9 +337,8 @@ theorem exists_forall_isConvexShapeAt_of_sub_lt_iteratedDeriv_two {χ : ℝ → 
     refine isOpen_iff_mem_nhds.2 fun p ⟨h₁, h₂, h₃, h₄⟩ ↦ ?_
     have h₁' := h₁.ne'
     have h₂' := h₂.ne'
-    have e₁ : ∀ᶠ q in 𝓝 p, 0 < q.1 := continuousAt_const.eventually_lt continuousAt_fst h₁
-    have e₂ : ∀ᶠ q in 𝓝 p, 0 < q.2.1 :=
-      continuousAt_const.eventually_lt (by fun_prop) h₂
+    have e₁ : ∀ᶠ q in 𝓝 p, 0 < q.1 := continuousAt_fst.eventually_const_lt h₁
+    have e₂ : ∀ᶠ q in 𝓝 p, 0 < q.2.1 := continuousAt_snd.fst.eventually_const_lt h₂
     have e₃ : ∀ᶠ q in 𝓝 p, 1 / q.2.1 < q.2.2.1 / q.1 :=
       ContinuousAt.eventually_lt (by fun_prop (disch := assumption))
         (by fun_prop (disch := assumption)) h₃
@@ -1245,9 +1244,8 @@ theorem exists_forall_isConvexShapeOverRAt_of_iteratedDeriv_two_lt_add {ρ : ℝ
     refine isOpen_iff_mem_nhds.2 fun p ⟨h₁, h₂, h₃, h₄, h₅⟩ ↦ ?_
     have h₁' := h₁.ne'
     have h₂' := h₂.ne'
-    have e₁ : ∀ᶠ q in 𝓝 p, 0 < q.1 := continuousAt_const.eventually_lt continuousAt_fst h₁
-    have e₂ : ∀ᶠ q in 𝓝 p, 0 < q.2.1 :=
-      continuousAt_const.eventually_lt (by fun_prop) h₂
+    have e₁ : ∀ᶠ q in 𝓝 p, 0 < q.1 := continuousAt_fst.eventually_const_lt h₁
+    have e₂ : ∀ᶠ q in 𝓝 p, 0 < q.2.1 := continuousAt_snd.fst.eventually_const_lt h₂
     have e₃ : ∀ᶠ q in 𝓝 p, q.2.2.1 / q.1 < 1 / q.2.1 :=
       ContinuousAt.eventually_lt (by fun_prop (disch := assumption))
         (by fun_prop (disch := assumption)) h₃

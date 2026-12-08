@@ -67,7 +67,7 @@ theorem notMem_tsupport_mul_one_sub_logCutoffProfile_comp (hε : 0 < ε) (hεδ 
     (hρ : ContinuousAt ρ p) (hp : δ < ρ p) :
     p ∉ tsupport (χ * (1 - logCutoffProfile ε δ ∘ ρ)) := by
   refine notMem_tsupport_iff_eventuallyEq.2 ?_
-  filter_upwards [continuousAt_const.eventually_lt hρ hp] with x hx
+  filter_upwards [hρ.eventually_const_lt hp] with x hx
   simp [logCutoffProfile_eq_one_of_ge hε (by linarith) hx.le]
 
 /-- For `0 < 2ε ≤ δ`, the defect `1 - logCutoffProfile ε δ r` lies in `[-1, 1]`. -/
