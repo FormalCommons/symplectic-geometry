@@ -1232,11 +1232,8 @@ pullback of `ω_φ` and `X` is related to the Liouville field of `φ`. -/
 theorem IsSteinStructureOn.isLiouvilleVectorField (h : IsSteinStructureOn J σ X f ⊤) :
     IsLiouvilleVectorField σ.val X := by
   set hK := h.isIntegrable
-  have he := IntegrableModel.isLocalDiffeomorph_val hK
-  let Φ := he.diffeomorphOfBijective
-    ⟨IntegrableModel.val_injective hK,
-      Set.range_eq_univ.1 ((IntegrableModel.range_val hK).trans Opens.coe_top)⟩
-  have hΦ : ⇑Φ = IntegrableModel.val hK := he.coe_diffeomorphOfBijective _
+  let Φ := IntegrableModel.valDiffeomorph hK
+  have hΦ : ⇑Φ = IntegrableModel.val hK := IntegrableModel.coe_valDiffeomorph hK
   have hnd :=
     (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
   have hσ := SmoothForm.mpullback_symm_mpullback Φ σ

@@ -55,7 +55,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
   local diffeomorphism, and an open embedding (`IntegrableModel.isOpenEmbedding_val`), injective
-  (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`).
+  (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`), so a
+  diffeomorphism when `O = ⊤` (`IntegrableModel.valDiffeomorph`).
   `IntegrableModel.mfderivValEquiv`: the derivative of `e` at a point, as a linear equivalence,
   which carries the complex structure of `N` to `J`
   (`IntegrableModel.toEndomorphism_comp_mfderivValEquiv`, and on a vector
@@ -442,6 +443,18 @@ theorem isLocalDiffeomorph_val (hK : K.IsIntegrable) :
 theorem bijective_mfderiv_val (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
     Function.Bijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) p) :=
   (isLocalDiffeomorph_val hK p |>.isInvertible_mfderiv (by simp)).bijective
+
+/-- For an integrable structure `K` on all of `M`, the map `e : N → M` from its complex manifold
+`N`, as a smooth diffeomorphism of real manifolds: it is a bijective local diffeomorphism. -/
+def valDiffeomorph {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) (⊤ : Opens M)}
+    (hK : K.IsIntegrable) : K.IntegrableModel hK ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M :=
+  (isLocalDiffeomorph_val hK).diffeomorphOfBijective
+    ⟨val_injective hK, Set.range_eq_univ.1 ((range_val hK).trans Opens.coe_top)⟩
+
+@[simp]
+theorem coe_valDiffeomorph {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) (⊤ : Opens M)}
+    (hK : K.IsIntegrable) : ⇑(valDiffeomorph hK) = val hK :=
+  (isLocalDiffeomorph_val hK).coe_diffeomorphOfBijective _
 
 /-- The map `e : N → M` is pseudoholomorphic from the complex structure of `N` to `J`. -/
 theorem isPseudoholomorphic_val {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
