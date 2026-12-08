@@ -307,20 +307,75 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     refine Set.image_congr fun x hx ↦ ?_
     rw [hι', Function.comp_apply, hσ'id (closedBall_subset_ball hr₃1 hx), id]
   obtain ⟨C₁, hC₁J, hC₁, hT₁, hN₁, hTN₁⟩ := hHess
+  have hφ'W₂ : Set.EqOn φ' (ft 1) W₂ := fun x hx ↦ Set.piecewise_eq_of_mem _ _ _ hx
+  have hφ'W₁ : Set.EqOn φ' f W₁ := by
+    intro x hx
+    by_cases hx₂ : x ∈ W₂
+    · rw [hφ'W₂ hx₂, hΓf x (hW₁₂ x hx hx₂)]
+    · exact Set.piecewise_eq_of_notMem _ _ _ hx₂
+  have hfEs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (ft 1) := hE.isGeneralizedMorse.contMDiff
+  have hφ'O : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ' O₇ :=
+    (contMDiffOn_union_iff_of_isOpen W₁.isOpen hW₂o).2
+      ⟨hfs.contMDiffOn.congr hφ'W₁, hfEs.contMDiffOn.congr hφ'W₂⟩
+  have hφ'φ : Set.EqOn φ' f (f ⁻¹' Set.Iic 0) := fun x (hx : f x ≤ 0) ↦
+    hφ'W₁ (hδW₁ (show f x < δ by linarith))
+  have hpφ' : φ' p = f p := by
+    rw [hφ'W₂ (hι'0 ▸ hι'W₂ 0), (hN'fix p hpN').2.2, hp₁]
+  have hφ'0 : 0 < φ' (ι' 0) := by rw [hι'0, hpφ']; exact hp
+  have hφ'p : φ' =ᶠ[𝓝 p] f₁ := by
+    filter_upwards [hW₂o.mem_nhds (hι'0 ▸ hι'W₂ 0), hN'.mem_nhds hpN'] with x hx₂ hxN
+    rw [hφ'W₂ hx₂, (hN'fix x hxN).2.2]
+  have hcrit : ι' 0 ∈ criticalPoints 𝓘(ℝ, E) φ' := by
+    rw [hι'0, hφ'p.mem_criticalPoints_iff]
+    exact hnd₁.mem_criticalPoints
+  -- The disc of radius `R` lies in `W₂`, where `φ' = ft 1`.
+  have hιW₂ : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) R, ι x ∈ W₂ := fun x hx ↦
+    hKdW₂ ⟨x, hx, rfl⟩
+  have hφ'ι : ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r₃,
+      φ' (ι' x) = φ' (ι' 0) * (1 - ‖x‖ ^ 2) := by
+    intro x hx
+    have hxι : ι' x = ι x := by rw [hι', Function.comp_apply, hσ'id hx, id]
+    have hxR : x ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) R :=
+      ball_subset_closedBall (ball_subset_ball hr₃R.le hx)
+    have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
+      ball_subset_ball (hr₃R.trans hRr).le hx
+    rw [hxι, hι'0, hpφ', hφ'W₂ (hιW₂ x hxR), ← hιf x hxr]
+    -- `ft 1 = f₁` on the closed unit disc and on `N' ⊇ Δ⁻`.
+    rcases le_or_gt ‖x‖ 1 with h1 | h1
+    · exact (hιE _ ⟨x, mem_closedBall_zero_iff.2 h1, rfl⟩).2
+    refine (hN'fix _ (hΔN' ⟨hιs ⟨x, hxr, rfl⟩, ?_, ?_⟩)).2.2 <;>
+      simp only [hιf x hxr]
+    · have : ‖x‖ ^ 2 ≤ R ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hxR) 2
+      nlinarith
+    · have : 1 ≤ ‖x‖ ^ 2 := by nlinarith
+      nlinarith
+  have hιU₀ : ι' '' closedBall 0 1 ⊆ W₂ ∩ f ⁻¹' Set.Ioi (-ε) := by
+    rw [hι'1]
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨hιW₂ x (closedBall_subset_closedBall hR1.le hx), ?_⟩
+    by_cases hxK : ι x ∈ K₁
+    · exact (hK₁im _ hxK).1
+    have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
+      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt (hR1.trans hRr))
+    have : ‖x‖ ^ 2 ≤ 1 := by
+      have := mem_closedBall_zero_iff.1 hx
+      nlinarith [norm_nonneg x]
+    show -ε < f (ι x)
+    rw [← hff₁ _ hxK, hιf x hxr]
+    nlinarith
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
-    (hφ'O := sorry) (hφ's := sorry) (hφ'φ := sorry) (hφ'c := sorry) (hφ'ι := sorry)
-    (hφ'0 := sorry) (hcrit := sorry) (hCJ := sorry) (hC := sorry) (hT := sorry)
+    hφ'O (hφ's := sorry) hφ'φ (hφ'c := sorry) hφ'ι
+    hφ'0 hcrit (hCJ := sorry) (hC := sorry) (hT := sorry)
     (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf (hKι := sorry)
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
-    (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) (hιU₀ := sorry)
+    (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) hιU₀
   obtain ⟨U, hUo, hUc, hιU, hUU₀, κ, hκ, hκ', hκ'', hκid, hκ0, ψ', hψ', hψ'φ, c₀, hc₀, V', hV'o,
     hV'O, hV'ψ, hV'1, hKV', hκU, ha₂ψ, hψs, hψK, hψc₀, hψι, hψcrit⟩ := H
   /- Step 8: the open set `W` where `ψ'` is strictly plurisubharmonic, its Stein structure,
   and the open set `O₈` where that structure is the end structure. -/
-  have hpφ' : φ' p = f p := by
-    rw [hφ', Set.piecewise_eq_of_mem _ _ _ (hι'0 ▸ hι'W₂ 0), (hN'fix p hpN').2.2, hp₁]
   set P := {q | IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hψ') q}
     with hP
   have hPo : IsOpen P := isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt
