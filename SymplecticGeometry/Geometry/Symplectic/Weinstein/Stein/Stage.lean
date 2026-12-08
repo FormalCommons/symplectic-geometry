@@ -29,6 +29,10 @@ the state of that induction between two steps, and the passage from one state to
   `SymplecticGeometry.SteinStage.isManifoldNondegenerateCriticalPoint_of_lt` and
   `SymplecticGeometry.SteinStage.isRegularValue_of_lt`: above `c''` the function `f` has the
   superlevel sets, the critical points (with their nondegeneracy) and the regular values of `f₀`.
+* `SymplecticGeometry.SteinStage.finite_criticalPoints_inter_preimage_Ioc` and
+  `SymplecticGeometry.SteinStage.criticalPoints_subset_preimage_Iio_l`: below any level, `f₀`
+  has finitely many critical points above `c''`; if it has none, every critical point of `f`
+  lies below `l`.
 * `SymplecticGeometry.SteinStage.init`: the stage at the start, with `O = ⊥`, `c'' = l` and
   `μ = 0`, when `f₀ > l` everywhere.
 * `SymplecticGeometry.SteinStage.exists_steinSublevelStep`: a step across the next critical point
@@ -161,6 +165,27 @@ theorem isRegularValue_of_lt {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(�
     IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) S.f v :=
   hv.of_eqOn_of_le hcv (fun _ hx ↦ S.f_apply_of_le (le_of_lt hx)) fun _ hx ↦ S.apply_le_of_le hx
 
+/-- Below any level `v`, the function `f₀` has finitely many critical points above the level
+`c''` of a stage: they are critical points of the function of the stage, which is proper and
+generalized Morse, in the compact set where its values lie in `[c'', v]`. -/
+theorem finite_criticalPoints_inter_preimage_Ioc (v : ℝ) :
+    (criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' v).Finite := by
+  have hW := S.isWeinsteinStructure
+  refine (hW.isGeneralizedMorse.finite_criticalPoints_inter
+    (hW.isProperMap.isCompact_preimage (isCompact_Icc (a := S.c'') (b := v)))).subset
+    fun x ⟨hx, hxc, hxv⟩ ↦ ?_
+  have hfx : S.f x = f₀ x := S.f_apply_of_le (le_of_lt hxc)
+  exact ⟨(S.mem_criticalPoints_iff_of_lt hxc).2 hx, hfx ▸ le_of_lt hxc, hfx ▸ hxv⟩
+
+/-- If `f₀` has no critical point above the level `c''` of a stage, every critical point of the
+function of the stage has value below its level `l`. -/
+theorem criticalPoints_subset_preimage_Iio_l
+    (h : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioi S.c'' = ∅) :
+    criticalPoints 𝓘(ℝ, E) S.f ⊆ S.f ⁻¹' Iio S.l := fun x hx ↦ by
+  by_contra hxl
+  have hxc := S.criticalPoints_inter_preimage_Ici_subset ⟨hx, le_of_not_gt hxl⟩
+  exact h.subset ⟨(S.mem_criticalPoints_iff_of_lt hxc).1 hx, hxc⟩
+
 /-- **The stage at the start of the induction.** For a Weinstein structure `(ω₀, X₀, f₀)`, an
 almost complex structure `J` and levels `a < l` below every value of `f₀`, the structure
 `(ω₀, X₀, f₀)` itself, Stein for `J` on the empty open set, with `c'' = l` and rate `0`. -/
@@ -245,6 +270,11 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
   rw [← S.preimage_Ioi_of_le (hpc.trans_le hpb).le]
   exact ((hδl l' hl').2.2 ▸ hx).2
 
+/-- The level `c''` of a step across a point `p` out of a stage lies above `f₀ p`. -/
+theorem apply_lt_c''_of_steinSublevelStep {p : M} (hpc : S.c'' < f₀ p) {b : ℝ}
+    (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p) : f₀ p < s.c'' :=
+  (S.f_apply_of_le hpc.le ▸ s.apply_lt_m).trans s.m_lt_c''
+
 /-- **The stage after a step.** Let `S` be a stage, `p` a point with `c'' < f₀ p`, and `s` a step
 across `p` out of `S`. Let `a' < l' ≤ s.c''` be levels such that the sublevel of `s.ft 1` at `l'`
 lies in `s.O'`, `l'` is a regular value of `s.ft 1`, and every critical point of `s.ft 1` with
@@ -257,10 +287,7 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
     (hl' : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l')
     (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' ⊆ f₀ ⁻¹' Ioi b) :
     SteinStage ω₀ X₀ f₀ :=
-  have hSc : S.c'' < s.c'' := by
-    have := s.apply_lt_m
-    rw [S.f_apply_of_le hpc.le] at this
-    linarith [s.m_lt_c'']
+  have hSc : S.c'' < s.c'' := hpc.trans (S.apply_lt_c''_of_steinSublevelStep hpc s)
   have hle {x : M} (hx : s.c'' ≤ f₀ x) : S.f x = f₀ x := S.f_apply_of_le (hSc.le.trans hx)
   { σ := s.ωt 1
     X := s.Xt 1

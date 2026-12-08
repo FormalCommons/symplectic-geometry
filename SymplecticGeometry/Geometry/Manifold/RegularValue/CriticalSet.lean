@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
+import TauCeti.Order.Interval.Finite
 
 /-!
 # The critical set of a map between manifolds
@@ -37,6 +38,9 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
   at most `a` stays regular for a `g` equal to `f` near `{f ≤ a}` and above `a` elsewhere.
 * `TauCeti.IsRegularValue.of_image_criticalSet_subset`: a map whose critical values are all
   critical values of another map has each regular value of that map as a regular value.
+* `SymplecticGeometry.exists_isRegularValue_criticalPoints_inter_preimage_Ioc_eq_singleton`: the
+  lowest of finitely many critical points above a level, with distinct values, is the only one
+  below some regular value.
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
 * `SymplecticGeometry.isRegularPoint_comp_val_iff` and
@@ -331,6 +335,40 @@ theorem _root_.TauCeti.IsRegularValue.of_scalar_comp {E : Type*} [NormedAddCommG
   exact hc ⟨x, (mem_criticalPoints_scalar_comp_iff (hf x) (hxc ▸ hφ)).2 hx, by
     rw [Function.comp_apply, hxc]⟩
 
+/-- **The lowest critical level above a level, isolated by a regular value.** Let `f` be a
+real-valued function on a manifold whose critical points with value above `a` are finitely many,
+not none, have pairwise distinct values, and have values below `c`. Then the lowest of them, `p`,
+is the only critical point of `f` with value in `(a, b]`, for some regular value `b < c` of `f`. -/
+theorem exists_isRegularValue_criticalPoints_inter_preimage_Ioc_eq_singleton {E H M : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    [TopologicalSpace M] [ChartedSpace H M] {f : M → ℝ} {a c : ℝ}
+    (hfin : (criticalPoints I f ∩ f ⁻¹' Set.Ioi a).Finite)
+    (hne : (criticalPoints I f ∩ f ⁻¹' Set.Ioi a).Nonempty)
+    (hcrit : criticalPoints I f ∩ f ⁻¹' Set.Ioi a ⊆ f ⁻¹' Set.Iio c)
+    (hinj : Set.InjOn f (criticalPoints I f ∩ f ⁻¹' Set.Ioi a)) :
+    ∃ p ∈ criticalPoints I f ∩ f ⁻¹' Set.Ioi a, ∃ b < c, IsRegularValue I 𝓘(ℝ) f b ∧
+      criticalPoints I f ∩ f ⁻¹' Set.Ioc a b = {p} := by
+  set C := criticalPoints I f ∩ f ⁻¹' Set.Ioi a
+  obtain ⟨p, hp, hpmin⟩ := Set.exists_min_image _ f hfin hne
+  have hpc : f p < c := hcrit hp
+  have hap : a < f p := hp.2
+  obtain ⟨d, hpd, hd⟩ :=
+    exists_lt_forall_le_of_finite_inter_Ioo hpc ((hfin.image f).inter_of_left (Set.Ioo (f p) c))
+  have hmin : f p < min d c := lt_min hpd hpc
+  -- Every critical point above `a` has value at most `f p` or more than `b`.
+  have hgap (q : M) (hq : q ∈ C) : f q ≤ f p ∨ (f p + min d c) / 2 < f q := by
+    refine (le_or_gt (f q) (f p)).imp_right fun h ↦ ?_
+    have := hd _ (Set.mem_image_of_mem f hq) h
+    linarith [min_le_left d c]
+  refine ⟨p, hp, (f p + min d c) / 2, by linarith [min_le_right d c], ?_, ?_⟩
+  · refine isRegularValue_iff_notMem_image_criticalPoints.2 ?_
+    rintro ⟨q, hq, hqb⟩
+    have hqa : a < f q := by linarith
+    rcases hgap q ⟨hq, hqa⟩ with h | h <;> linarith
+  · refine Set.Subset.antisymm (fun q ⟨hq, hqa, hqb⟩ ↦ ?_)
+      (Set.singleton_subset_iff.2 ⟨hp.1, hp.2, by linarith⟩)
+    exact hinj ⟨hq, hqa⟩ hp
+      (le_antisymm ((hgap q ⟨hq, hqa⟩).resolve_right hqb.not_gt) (hpmin q ⟨hq, hqa⟩))
 end SymplecticGeometry
 
 end
