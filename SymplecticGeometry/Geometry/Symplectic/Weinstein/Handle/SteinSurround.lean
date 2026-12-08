@@ -370,7 +370,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     have : ‖x‖ ^ 2 ≤ 1 := by
       have := mem_closedBall_zero_iff.1 hx
       nlinarith [norm_nonneg x]
-    show -ε < f (ι x)
+    change -ε < f (ι x)
     rw [← hff₁ _ hxK, hιf x hxr]
     nlinarith
   -- Row 19k3: the points of `Δ⁻` above the level of the sphere of radius `r₃` lie on the disc.
@@ -414,8 +414,15 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hspan : Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
       Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
         EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)) = T.map j ⊔ C₁ := by
-    -- `span (j '' T ∪ C₁) = span (j '' T) ⊔ C₁ = T.map j ⊔ C₁`; still to prove.
-    sorry
+    -- `span (j '' T ∪ C₁) = span (j '' T) ⊔ C₁ = T.map j ⊔ C₁`.
+    -- Stated for maps between the model spaces, where `rw` sees the module structures.
+    have key : ∀ (L : EuclideanSpace ℝ (Fin k) →L[ℝ] E) (l : E →L[ℝ] E) (D : Submodule ℝ E),
+        Submodule.span ℝ (l '' Set.range L ∪ (D : Set E)) =
+          (LinearMap.range L.toLinearMap).map l.toLinearMap ⊔ D := fun L l D ↦ by
+      rw [Submodule.span_union, Submodule.span_eq, ← ContinuousLinearMap.coe_coe l,
+        Submodule.span_image, ← ContinuousLinearMap.coe_coe L, ← LinearMap.coe_range,
+        Submodule.span_eq]
+    exact key _ _ _
   have hCJ' : ∀ v ∈ C₁, J'.toEndomorphism (ι' 0) v ∈ C₁ := hι'0 ▸ hC₁J
   have hC' : IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι' 0).toLinearMap).map
@@ -496,7 +503,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     ext x
     refine ⟨?_, fun hx ↦ ⟨⟨x, hSW hx⟩, hx.2, rfl⟩⟩
     rintro ⟨y, hy, rfl⟩
-    exact ⟨hWO₇ y.2, hy⟩
+    exact ⟨hWO₇ y.property, hy⟩
   -- Below `0` and off `U`, `ψ' = κ ∘ f = f`.
   have hψf : ∀ x, f x < -ε → ψ' x = f x := by
     intro x hx
