@@ -24,7 +24,8 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.CriticalHessian
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.CriticalHessian
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -997,7 +998,8 @@ structure `(σ₁, X₁, f₁)`:
   contain `Δ⁻` and `p`, and that `J'` equals `J₀`, not the structure used inside the proof, on an
   open set `G' ⊆ G` around `Δ⁻` and `{f ≤ 0}`;
 * for `T` the range of the derivative of `ι` at `0`, `j = J' p` and `H` the critical Hessian of
-  `f₁` at `p`, `H` splits definitely along `T` and `j` (`HasDefiniteSplit`): some
+  `f₁` at `p`, `H` splits definitely along `T` and `j`
+  (`LinearMap.BilinForm.HasDefiniteSplit` of `H.toBilinForm`): some
   `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
   `T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`.
 
@@ -1035,9 +1037,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
       ι '' sphere 0 1 ⊆ hW₁.flow.stableSet p ∩ ft 1 ⁻¹' Set.Icc a₂ 0 ∧
     ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (φ : M → ℝ) (U' : TopologicalSpace.Opens M)
       (ω' : SmoothTwoForm 𝓘(ℝ, E) U') (X' : (x : U') → TangentSpace 𝓘(ℝ, E) x),
-      HasDefiniteSplit (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
-        (criticalHessian 𝓘(ℝ, E) (ft 1) p) ∧
+      LinearMap.BilinForm.HasDefiniteSplit
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
+          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range
+        (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
+        (criticalHessian 𝓘(ℝ, E) (ft 1) p).toBilinForm ∧
       IsSteinStructureOn (J'.restrictOpen U') ω' X' (φ ∘ Subtype.val) ⊤ ∧
       ω'.IsClosed ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X') ∧
       IsLiouvilleVectorField ω'.val X' ∧
@@ -1202,7 +1206,8 @@ smooth embedding `ι : ℝᵏ → M` with `ι 0 = p` and `1 < r`, such that
   `ι '' closedBall 0 1` its field is `X₁` and its function is `f₁`; and `J' = J₀` on an open set
   around `Δ⁻` and `{f ≤ 0}`;
 * for `T` the range of the derivative of `ι` at `0`, `j = J' p` and `H` the critical Hessian of
-  `f₁` at `p`, `H` splits definitely along `T` and `j` (`HasDefiniteSplit`): some
+  `f₁` at `p`, `H` splits definitely along `T` and `j`
+  (`LinearMap.BilinForm.HasDefiniteSplit` of `H.toBilinForm`): some
   `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
   `T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`. -/
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc
@@ -1238,9 +1243,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
       ι '' sphere 0 1 ⊆ N' ∧
       (∀ x ∈ N', (ωt 1).val x = σ₁.val x ∧ Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
     ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (U' : TopologicalSpace.Opens M),
-      HasDefiniteSplit (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
-        (criticalHessian 𝓘(ℝ, E) f₁ p) ∧
+      LinearMap.BilinForm.HasDefiniteSplit
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
+          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range
+        (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
+        (criticalHessian 𝓘(ℝ, E) f₁ p).toBilinForm ∧
       ι '' closedBall 0 1 ⊆ U' ∧ N' ⊆ U' ∧ IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) U' ∧
       (∀ x ∈ ι '' closedBall 0 1, Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
       ∃ G' : Set M, IsOpen G' ∧ hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ G' ∧

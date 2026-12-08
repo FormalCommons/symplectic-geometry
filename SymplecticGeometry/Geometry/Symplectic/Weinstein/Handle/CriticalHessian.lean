@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -20,13 +21,9 @@ field of `X` is the handle field `modelHandleField k m`, and
 `f x = f p + modelHandle k m 1 2 (L' (e x - e p))`. Write `D = L' ∘ de_p`, and let
 `j : E →ₗ[ℝ] E` be a real linear map that `D` carries to multiplication by `i`.
 
-`SymplecticGeometry.HasDefiniteSplit T j H` says that a real bilinear form `H` splits along a
-subspace `T` and a linear map `j`: some `j`-invariant complement `C₁` of `T ⊔ j T` carries, with
-`j T`, a positive definite restriction of `H`, while `H` is negative definite on `T` and pairs
-`T` with `j T ⊔ C₁` to zero.
-
 `SymplecticGeometry.IsWeinsteinStructure.hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq`
-splits the critical Hessian `H` of `f` at `p` in this way along the stable set of `p`: for a map
+splits the critical Hessian `H` of `f` at `p` along the stable set of `p`, in the sense of
+`LinearMap.BilinForm.HasDefiniteSplit` (applied to `H.toBilinForm`): for a map
 `γ : F → M` from a space of dimension `k`, with an injective derivative `dγ` at `0`, with
 `γ 0 = p` and `γ x` in the stable set of `p` for `x` near `0`, `H` splits along `j` and the
 range `T` of `dγ`.
@@ -64,31 +61,6 @@ namespace SymplecticGeometry
 
 open TauCeti
 
-section HasDefiniteSplit
-
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
-
-/-- A real bilinear form `H` on `V` *splits definitely* along a subspace `T` and a linear map
-`j : V → V` if some `j`-invariant subspace `C₁` is a complement of `T ⊔ j T` such that `H` is
-negative definite on `T`, positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and
-`w ∈ j T ⊔ C₁`.
-
-This is the shape of the critical Hessian at the centre of a handle of index `dim T` whose core
-has tangent space `T`, for `j` the almost complex structure at that point. -/
-def HasDefiniteSplit (T : Submodule ℝ V) (j : V →ₗ[ℝ] V) (H : V →L[ℝ] V →L[ℝ] ℝ) : Prop :=
-  ∃ C₁ : Submodule ℝ V, (∀ v ∈ C₁, j v ∈ C₁) ∧ IsCompl (T ⊔ T.map j) C₁ ∧
-    (∀ v ∈ T, v ≠ 0 → H v v < 0) ∧ (∀ v ∈ T.map j ⊔ C₁, v ≠ 0 → 0 < H v v) ∧
-    ∀ v ∈ T, ∀ w ∈ T.map j ⊔ C₁, H v w = 0
-
-theorem hasDefiniteSplit_def {T : Submodule ℝ V} {j : V →ₗ[ℝ] V} {H : V →L[ℝ] V →L[ℝ] ℝ} :
-    HasDefiniteSplit T j H ↔
-      ∃ C₁ : Submodule ℝ V, (∀ v ∈ C₁, j v ∈ C₁) ∧ IsCompl (T ⊔ T.map j) C₁ ∧
-        (∀ v ∈ T, v ≠ 0 → H v v < 0) ∧ (∀ v ∈ T.map j ⊔ C₁, v ≠ 0 → 0 < H v v) ∧
-        ∀ v ∈ T, ∀ w ∈ T.map j ⊔ C₁, H v w = 0 :=
-  Iff.rfl
-
-end HasDefiniteSplit
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   [T2Space M]
@@ -104,7 +76,8 @@ with the handle field `modelHandleField k m` and `f x = f p + modelHandle k m 1 
 and let `j : E →ₗ[ℝ] E` satisfy `L' (de_p (j v)) = i • L' (de_p v)`. Let `γ : F → M` with
 `finrank ℝ F = k` have an injective derivative `dγ` at `0`, `γ 0 = p`, and
 `γ x` in the stable set of `p` for `x` near `0`. Then, for `T` the range of `dγ` and `H` the
-critical Hessian of `f` at `p`, `H` splits definitely along `T` and `j` (`HasDefiniteSplit`):
+critical Hessian of `f` at `p`, `H` splits definitely along `T` and `j`
+(`LinearMap.BilinForm.HasDefiniteSplit`):
 some `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
 `T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`. -/
 theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
@@ -120,7 +93,8 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
     {γ : F → M} {dγ : F →L[ℝ] E} (hF : finrank ℝ F = k)
     (hγ : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E) γ 0 dγ) (hγi : Function.Injective dγ) (hγ0 : γ 0 = p)
     (hγs : ∀ᶠ x in 𝓝 0, γ x ∈ hW.flow.stableSet p) :
-    HasDefiniteSplit dγ.range j (criticalHessian 𝓘(ℝ, E) f p) := by
+    LinearMap.BilinForm.HasDefiniteSplit dγ.range j
+      (criticalHessian 𝓘(ℝ, E) f p).toBilinForm := by
   set Z := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)
   set T : Submodule ℝ E := dγ.range
   set S : Submodule ℝ Z := LinearMap.range (modelDisc k m).toLinearMap
@@ -209,8 +183,16 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
   have hspan : T.map j ⊔ C₁ ≤ K.comap (D : E →ₗ[ℝ] Z) := by
     rw [← Submodule.map_le_iff_le_comap, Submodule.map_sup, hjmap, hTS', hC₁D]
     exact ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst.ge
-  refine ⟨C₁, fun v hv ↦ ?_, ?_, fun _ ⟨u, hu⟩ hv ↦ ?_, fun v hv hv0 ↦ ?_,
-    fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
+  -- The quadratic form of `H`. The goals below take it on `E` rather than on the tangent space,
+  -- so `rw` misses it and `exact` uses it.
+  have hQ (v : E) :
+      (criticalHessian 𝓘(ℝ, E) f p).toBilinForm.toQuadraticMap v =
+      criticalHessian 𝓘(ℝ, E) f p v v :=
+    (LinearMap.BilinMap.toQuadraticMap_apply _ v).trans
+      (ContinuousLinearMap.toBilinForm_apply _ v v)
+  refine LinearMap.BilinForm.hasDefiniteSplit_def.2
+    ⟨C₁, fun v hv ↦ ?_, ?_, fun ⟨_, u, hu⟩ hv ↦ ?_, fun ⟨v, hv⟩ hv0 ↦ ?_,
+      fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
   · have hmem {v : E} : v ∈ C₁ ↔ (D v).1 = 0 := by
       simp only [C₁, K₁, Submodule.mem_comap, LinearMap.mem_ker]
       rw [LinearMap.fst_apply, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv]
@@ -221,10 +203,12 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
       Submodule.orderIsoMapComap_apply, Submodule.map_sup, hjmap, hTS']
     exact isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst
   · subst hu
-    exact (hH _ _).trans_lt
-      (modelHandleBilin_apply_self_neg 2 one_pos (hTS u) (D.map_ne_zero_iff.2 hv))
-  · exact (modelHandleBilin_apply_self_pos 1 two_pos (Submodule.mem_comap.1 (hspan hv))
-      (D.map_ne_zero_iff.2 hv0)).trans_eq (hH _ _).symm
+    rw [QuadraticMap.restrict_apply, neg_apply, neg_pos]
+    exact ((hQ _).trans (hH _ _)).trans_lt (modelHandleBilin_apply_self_neg 2 one_pos (hTS u)
+      (D.map_ne_zero_iff.2 fun h ↦ hv (Subtype.ext h)))
+  · rw [QuadraticMap.restrict_apply]
+    exact (modelHandleBilin_apply_self_pos 1 two_pos (Submodule.mem_comap.1 (hspan hv))
+      (D.map_ne_zero_iff.2 fun h ↦ hv0 (Subtype.ext h))).trans_eq ((hQ _).trans (hH _ _)).symm
   · subst hu
     exact (hH _ _).trans (modelHandleBilin_apply_eq_zero 1 2 (hTS u)
       (Submodule.mem_comap.1 (hspan hw)))

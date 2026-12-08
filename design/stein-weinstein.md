@@ -16602,11 +16602,14 @@ the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
   `γ : F → M`, `finrank ℝ F = k`, have an injective derivative `dγ` at
   `0` (`HasMFDerivAt`), `γ 0 = p`, and `γ x` in the stable set
   of `p` for `x` near `0`. Then, for `T` the range of `dγ` and
-  `H = criticalHessian 𝓘(ℝ, E) f p`, `HasDefiniteSplit T j H`,
-  a predicate of the same file on a real bilinear form: there is a real
-  subspace `C₁`, invariant under `j`, with `IsCompl (T ⊔ T.map j) C₁`,
-  such that `H` is negative definite on `T`, positive definite on
-  `T.map j ⊔ C₁`, and zero on `T` times `T.map j ⊔ C₁`. Proof: by
+  `H = criticalHessian 𝓘(ℝ, E) f p`,
+  `LinearMap.BilinForm.HasDefiniteSplit T j H.toBilinForm`, a predicate
+  on a real bilinear form in `LinearAlgebra/BilinearForm/DefiniteSplit.lean`:
+  there is a real subspace `C₁`, invariant under `j`, with
+  `IsCompl (T ⊔ T.map j) C₁`, such that
+  `((-H.toBilinForm.toQuadraticMap).restrict T).PosDef`,
+  `(H.toBilinForm.toQuadraticMap.restrict (T.map j ⊔ C₁)).PosDef`, and
+  `H` is zero on `T` times `T.map j ⊔ C₁`. Proof: by
   `eventually_mem_image_modelDisc_of_mpullback_eventuallyEq` the stable
   set near `p` lies in the image of the model core, so in the chart the
   map `γ` takes its values near `0` in the affine subspace
