@@ -145,14 +145,6 @@ private theorem exists_diffeotopy_mpullback_eq [FiniteDimensional ℝ E']
     rw [hBt, sub_add_cancel]
     -- `A ∘ Prod.mk t` is `fun w ↦ ψ t w` by definition of the composition.
     rfl
-  -- The slices of the time derivative of `S` are the differentials of those of `γ = ι_{∂_t} S`.
-  have hγ (p : ℝ × W) :
-      (SmoothForm.mpullback (Prod.mk p.1) (contMDiff_const.prodMk contMDiff_id)
-          S.timeDeriv).val p.2 =
-        mextDeriv (SmoothForm.mpullback (Prod.mk p.1) (contMDiff_const.prodMk contMDiff_id)
-          S.timeInterior).val p.2 := by
-    rw [← SmoothForm.mextDerivₗ_timeInterior hS, ← SmoothForm.mextDerivₗ_mpullback,
-      mextDerivₗ_apply]
   -- On `ℝ × Q`, the maps `A` and `B` agree, so `γ` pulls back to `0` there.
   have hAB : A ∘ Prod.map id f = B ∘ Prod.map id f := by
     funext p
@@ -178,7 +170,12 @@ private theorem exists_diffeotopy_mpullback_eq [FiniteDimensional ℝ E']
       ((ψ t).isLocalDiffeomorph.isLocalDiffeomorphOn _).comp_subtypeVal).nondegenerate_bilinFormAt
         (f q)
   obtain ⟨Ψ, -, hΨf, hΨ⟩ := f.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv S
-    (fun t _ ↦ hS.mpullback _ _) S.timeInterior (Eventually.of_forall hγ) (fun t _ ↦ hγf t) hnd
+    (fun t _ ↦ hS.mpullback _ _) S.timeInterior
+    (Eventually.of_forall fun p ↦ by
+      rw [SmoothForm.coe_mpullback, SmoothForm.coe_timeDeriv]
+      exact congrFun
+        (SmoothForm.mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior hS p.1) p.2)
+    (fun t _ ↦ hγf t) hnd
   refine ⟨Ψ, hΨf, hΨ.mono fun w hw t ↦ ?_⟩
   have h₀ : SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) S =
       SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ := by
