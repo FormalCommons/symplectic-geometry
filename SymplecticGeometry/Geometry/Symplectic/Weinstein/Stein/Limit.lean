@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
@@ -62,6 +63,10 @@ and gives a Weinstein structure.
   `SymplecticGeometry.rescaledField_congr_of_eventuallyEq`).
 * `SymplecticGeometry.SteinInduction.isRegularBarrier_infiniteConcat`: the glued barriers, from
   `b` to `c'`, are a regular barrier of the glued functions.
+* `SymplecticGeometry.SteinInduction.isSteinStructureOn_top`: `J ∞`, the limit form and field
+  rescaled by `exp ∘ f ∞`, and `exp ∘ f ∞` are a Stein structure on the whole manifold, glued by
+  `SymplecticGeometry.IsSteinStructureOn.iSup` from the rescaled Stein structures of the pieces
+  (`SymplecticGeometry.IsSteinStructureOn.rescale_comp`).
 
 The plan of the induction, by stages that are glued and whose limit is made complete by a
 rescaling, follows the maintainer's addendum to the proposal on issue #14209 of this repository,
@@ -342,6 +347,27 @@ theorem isWeinsteinHomotopy_infiniteConcat [T2Space M]
       (hexp.mono fun z hz ↦ by rw [hh, hh', hz]),
     rescaledField_congr_of_eventuallyEq (S.apply_eq_limit_of_lt hk t hy).2.1 hexp,
     (S.apply_eq_limit_of_lt hk t hy).2.2⟩
+
+/-- **The rescaled limit of the induction is Stein on the whole manifold.** For a smooth `h` equal
+to `exp ∘ f ∞`, the limit almost complex structure `J ∞`, the limit form and field rescaled by
+`h`, and the function `exp ∘ f ∞` form a Stein structure on `⊤`. -/
+theorem isSteinStructureOn_top {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hh : ⇑h = Real.exp ∘ S.limitFunction) :
+    IsSteinStructureOn S.limitJ (rescaledForm S.limitForm S.limitField h)
+      (rescaledField S.limitField (Real.exp ∘ S.limitFunction)) (Real.exp ∘ S.limitFunction) ⊤ := by
+  rw [← S.iSup_G]
+  refine IsSteinStructureOn.iSup fun k ↦ ?_
+  -- On `G k`, rescale the Stein structure of the end of piece `k` by `κ = exp`, then pass to the
+  -- limits, which agree with the end of piece `k` there.
+  have hk := (S.isSteinStructureOn k).rescale_comp (κ := Real.exp) isOpen_univ (mapsTo_univ _ _)
+    Real.contDiff_exp.contDiffOn (fun t _ ↦ by simpa using Real.exp_pos t)
+    (fun t _ ↦ by simpa [iteratedDeriv_eq_iterate] using (Real.exp_pos t).le) (h := h)
+    fun x hx ↦ by rw [Real.deriv_exp, hh, Function.comp_apply, limitFunction_apply_of_mem hx]
+  refine hk.congr (fun x hx ↦ limitJ_apply_of_mem hx)
+    (fun x hx ↦ val_rescaledForm_congr_of_eventuallyEq (eventually_limitForm_apply_eq hx)
+      (limitField_eventuallyEq hx) (.of_forall fun _ ↦ rfl)) (fun x hx ↦ ?_) fun x hx ↦ ?_
+  · rw [← hh, rescaledField_apply, rescaledField_apply, limitField_apply_of_mem hx]
+  · rw [Function.comp_apply, Function.comp_apply, limitFunction_apply_of_mem hx]
 
 end SteinInduction
 
