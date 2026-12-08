@@ -58,7 +58,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`).
   `IntegrableModel.mfderivValEquiv`: the derivative of `e` at a point, as a linear equivalence,
   which carries the complex structure of `N` to `J`
-  (`IntegrableModel.toEndomorphism_comp_mfderivValEquiv`).
+  (`IntegrableModel.toEndomorphism_comp_mfderivValEquiv`, and on a vector
+  `IntegrableModel.mfderiv_val_toEndomorphism`).
   `IntegrableModel.isMaximalTotallyReal_range_mfderiv_val_comp_iff` and
   `IntegrableModel.isTotallyReal_range_mfderiv_val_comp_iff`: for a map `f` into `N`, the
   tangent image of `e ∘ f` is (maximal) totally real for `J` exactly when that of `f` is for the
@@ -544,6 +545,16 @@ theorem toLinearMap_mfderivValEquiv (hK : K.IsIntegrable) (p : K.IntegrableModel
     rw [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv,
       mfderivValEquiv_apply, ContinuousLinearMap.coe_coe]
 
+/-- The derivative of `e : N → M` at `p`, applied to the complex structure of `N` applied to `w`,
+is `J` applied to the image of `w` under the derivative of `e`. -/
+theorem mfderiv_val_toEndomorphism {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) (p : (J.restrictOpen O).IntegrableModel hJ)
+    (w : TangentSpace 𝓘(ℝ, E) p) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p
+        ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)).toEndomorphism p w) =
+      J.toEndomorphism (val hJ p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p w) :=
+  (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) p).mfderiv_apply_commute w
+
 /-- The derivative of `e : N → M` at `p` carries the complex structure of `N` to `J`. -/
 theorem toEndomorphism_comp_mfderivValEquiv {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
     (hJ : (J.restrictOpen O).IsIntegrable) (p : (J.restrictOpen O).IntegrableModel hJ) :
@@ -553,8 +564,7 @@ theorem toEndomorphism_comp_mfderivValEquiv {J : SmoothAlmostComplexStructure �
           p).toLinearMap := by
   rw [toLinearMap_mfderivValEquiv]
   ext w
-  exact ((isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) p).mfderiv_apply_commute
-    w).symm
+  exact (mfderiv_val_toEndomorphism hJ p w).symm
 
 /-- For a function `φ` on `M` differentiable at `e p`, with `e : N → M`, the differential of
 `φ ∘ e` at a point `p` of `N`, applied to the complex structure of `N` applied to `w`, is the
@@ -567,7 +577,7 @@ theorem mvfderiv_comp_val_toEndomorphism {J : SmoothAlmostComplexStructure 𝓘(
       mvfderiv 𝓘(ℝ, E) φ (val hJ p)
         (J.toEndomorphism (val hJ p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) p w)) := by
   rw [mvfderiv_comp_apply _ hφ ((contMDiff_val hJ).mdifferentiableAt (by simp)),
-    (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) _).mfderiv_apply_commute]
+    mfderiv_val_toEndomorphism]
 
 /-- For a function `φ` on `M` differentiable at `g x`, and the lift to `N` of a map `g` into `M`
 with values in `O`, the differential of `φ ∘ e` at the lift of `x`, with `e : N → M`, applied to

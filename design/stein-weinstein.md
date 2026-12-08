@@ -17863,15 +17863,11 @@ The rows.
   `n : ℕ∞` and `e : {k : ℕ // (k : ℕ∞) < n} ≃ S` with
   `StrictMono fun k ↦ g (e k)`. `n = 0` when `S` is empty (`M`
   empty in row 20), which is why `e` is an equivalence and not a
-  sequence `ℕ → α`. Proof: `S` with the order pulled back along `g`
-  (`LinearOrder.lift'`, by `hg`) has finite lower sets, so its closed
-  intervals are finite and it is a `LocallyFiniteOrder`
-  (`LocallyFiniteOrder.ofFiniteIcc`) with a least element when
-  nonempty; if `S` is finite, Mathlib's
-  `Finset.orderIsoOfFin` (or `Fintype.orderIsoFinOfCardEq`) gives `e`,
-  and otherwise `S` has no greatest element and
-  `orderIsoNatOfLinearSuccPredArch`, with
-  `LinearLocallyFiniteOrder.succOrder`, gives it with `n = ⊤`. Row 20
+  sequence `ℕ → α`. Proof: `g '' S` has finite sublevels and `S ≃ g '' S`
+  by `hg`; if it is finite, Mathlib's `Fintype.orderIsoFinOfCardEq` gives
+  `e`, and otherwise Tau Ceti's
+  `TauCeti.exists_equiv_monotone_comp_of_finite_setOf_le`, with
+  `Monotone.strictMono_of_injective`, gives it with `n = ⊤`. Row 20
   uses it for the enumeration `p` of the critical points of `f₀` by
   value under *Levels fixed in advance*, with `S` the critical points
   and `g = f₀`. Builds on no row. 100 lines.
@@ -21094,6 +21090,7 @@ on `X` and needs no finite dimension.
   `SymplecticGeometry`:
 
   ```lean
+  variable (F') in
   noncomputable def timeExtendSection (s : unitInterval → Π x, E' x) (t : ℝ) (x : X) :
       E' x :=
     (trivializationAt F' E' x).symm x
@@ -21102,7 +21099,7 @@ on `X` and needs no finite dimension.
   ```
 
   with `timeExtendSection_def`, `timeExtendSection_coe`
-  (`timeExtendSection s t x = s t x` for `t : unitInterval`),
+  (`timeExtendSection F' s t x = s t x` for `t : unitInterval`),
   `trivializationAt_timeExtendSection` (for `x` in the base set of
   `trivializationAt F' E' x₀`, the coordinates of the extension in it are
   the `timeExtend` of those of `s`: the hypothesis `hZ'` of
@@ -21195,7 +21192,7 @@ on `X` and needs no finite dimension.
   needs; the time slices are smooth embeddings by `SmoothIsotopy`
   itself. Steps:
 
-  1. `ŝ = timeExtendSection s` is smooth and equal to `s` on
+  1. `ŝ = timeExtendSection F' s` is smooth and equal to `s` on
      `unitInterval` (29z1); 29z2 gives `δ > 0` with `ŝ t` transverse for
      `t ∈ Ioo (-δ) (1 + δ)`, and `exists_contDiff_eqOn_id_Icc_mem_Ioo`
      a smooth `c` into that interval, equal to the identity on
