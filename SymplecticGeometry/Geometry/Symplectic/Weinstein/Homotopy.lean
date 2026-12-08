@@ -107,6 +107,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
   homotopy and the end of the next are joined by their concatenation.
+* `SymplecticGeometry.WeinsteinHomotopyFrom ω₀ X₀ f₀`: a Weinstein homotopy `(ωt, Xt, ft)` that
+  starts at `(ω₀, X₀, f₀)`, the block of data that structures bundling such a homotopy extend.
 
 ## Implementation notes
 
@@ -779,6 +781,52 @@ theorem IsWeinsteinHomotopy.areWeinsteinHomotopic_trans
     (h.trans h' hω hX hf hc hc' hcc').areWeinsteinHomotopic
 
 end AreWeinsteinHomotopic
+
+/-- A **Weinstein homotopy starting at `(ω₀, X₀, f₀)`**: a family `t ↦ (ωt t, Xt t, ft t)` that is
+a Weinstein homotopy (`SymplecticGeometry.IsWeinsteinHomotopy`) and is `(ω₀, X₀, f₀)` at `t = 0`.
+Structures that bundle such a homotopy with further data extend this one. -/
+@[ext]
+structure WeinsteinHomotopyFrom (ω₀ : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f₀ : M → ℝ) where
+  /-- The forms of the homotopy. -/
+  ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M
+  /-- The vector fields of the homotopy. -/
+  Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x
+  /-- The functions of the homotopy. -/
+  ft : unitInterval → M → ℝ
+  /-- The family is a Weinstein homotopy. -/
+  isWeinsteinHomotopy : IsWeinsteinHomotopy ωt Xt ft
+  /-- The homotopy starts at the form `ω₀`. -/
+  ωt_zero : ωt 0 = ω₀
+  /-- The homotopy starts at the field `X₀`. -/
+  Xt_zero : Xt 0 = X₀
+  /-- The homotopy starts at the function `f₀`. -/
+  ft_zero : ft 0 = f₀
+
+namespace WeinsteinHomotopyFrom
+
+variable {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₀ : M → ℝ}
+  (H : WeinsteinHomotopyFrom ω₀ X₀ f₀)
+
+/-- The structure `(ωt t, Xt t, ft t)` at each time `t` is a Weinstein structure. -/
+theorem isWeinsteinStructure (t : unitInterval) :
+    IsWeinsteinStructure (H.ωt t) (H.Xt t) (H.ft t) :=
+  H.isWeinsteinHomotopy.isWeinsteinStructure t
+
+/-- The structure `(ω₀, X₀, f₀)` at which a Weinstein homotopy starts is a Weinstein structure. -/
+theorem isWeinsteinStructure_start (H : WeinsteinHomotopyFrom ω₀ X₀ f₀) :
+    IsWeinsteinStructure ω₀ X₀ f₀ := by
+  simpa only [H.ωt_zero, H.Xt_zero, H.ft_zero] using H.isWeinsteinStructure 0
+
+/-- The structure `(ωt 1, Xt 1, ft 1)` at which the homotopy ends is a Weinstein structure. -/
+theorem isWeinsteinStructure_one : IsWeinsteinStructure (H.ωt 1) (H.Xt 1) (H.ft 1) :=
+  H.isWeinsteinStructure 1
+
+/-- The homotopy joins `(ω₀, X₀, f₀)` to its end `(ωt 1, Xt 1, ft 1)`. -/
+theorem areWeinsteinHomotopic : AreWeinsteinHomotopic ω₀ X₀ f₀ (H.ωt 1) (H.Xt 1) (H.ft 1) :=
+  ⟨H.ωt, H.Xt, H.ft, H.isWeinsteinHomotopy, H.ωt_zero, H.Xt_zero, H.ft_zero, rfl, rfl, rfl⟩
+
+end WeinsteinHomotopyFrom
 
 section Glue
 

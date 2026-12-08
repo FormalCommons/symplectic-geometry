@@ -17908,7 +17908,7 @@ The rows.
     `s.ρ 1` in `f₀ ⁻¹' Ioi b`, where `s.ft 1 = f₀`.
   - `SteinStage.next`: from such `s` and `δ`, and `a' < l'` in
     `Ioo (s.ρ 1) (s.ρ 1 + δ)`, the stage
-    `(s.σt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
+    `(s.ωt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
     `s.c''`, and rate `S.μ + s.μ`; `l'` is regular as `s.ft 1` has no
     critical value in that window.
 

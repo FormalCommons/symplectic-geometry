@@ -56,7 +56,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 open Metric in
 /-- **A Weinstein homotopy with a split stable disc.** For a structure `(σ, X, f)` on `M`, an
 almost complex structure `J₀`, a point `p` and a level `a₂`, this bundles
-* a Weinstein homotopy `(ωt, Xt, ft)` starting at `(σ, X, f)`;
+* a Weinstein homotopy `(ωt, Xt, ft)` starting at `(σ, X, f)`, the parent
+  `SymplecticGeometry.WeinsteinHomotopyFrom σ X f`;
 * a Weinstein structure `(σ₁, X₁, f₁)` with `p` a nondegenerate critical point of `f₁` and
   `f₁ p = f p`, where the Morse indices of `f` and of `f₁` at `p` are the same number `k`;
 * a smooth embedding `ι : ℝᵏ → M` with `ι 0 = p` and a radius `r > 1`, such that `ι '' ball 0 r`
@@ -75,17 +76,7 @@ this structure. -/
 @[ext]
 structure StableDiscGerm [T2Space M] (σ : SmoothTwoForm 𝓘(ℝ, E) M)
     (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) (J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-    (p : M) (a₂ : ℝ) where
-  /-- The forms of the homotopy. -/
-  ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M
-  /-- The fields of the homotopy. -/
-  Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x
-  /-- The functions of the homotopy. -/
-  ft : unitInterval → M → ℝ
-  isWeinsteinHomotopy : IsWeinsteinHomotopy ωt Xt ft
-  ωt_zero : ωt 0 = σ
-  Xt_zero : Xt 0 = X
-  ft_zero : ft 0 = f
+    (p : M) (a₂ : ℝ) extends WeinsteinHomotopyFrom σ X f where
   /-- The form of the intermediate structure. -/
   σ₁ : SmoothTwoForm 𝓘(ℝ, E) M
   /-- The field of the intermediate structure. -/
@@ -129,7 +120,7 @@ open Metric in
 on `M`, an almost complex structure `J₀`, a point `p` and levels `a₂` and `ε`, this extends
 `StableDiscGerm σ X f J₀ p a₂`, whose intermediate structure `(σ₁, X₁, f₁)` is here the end
 `(ωt 1, Xt 1, ft 1)` of the homotopy, by
-* an open set `U ∋ p` on which `f > 0` and in which every zero of `X` and of every `Xt t` is
+* an open set `U ∋ p` on which `f > 0` and in which every zero of every `Xt t` is
   `p`, and a compact `K ⊆ U` off which the homotopy is fixed, such that every `ft t` maps `K`
   into `(f p - ε, f p + ε)` and keeps as regular values the regular values of `f` outside that
   interval;
@@ -156,7 +147,6 @@ structure LocalSteinGerm [T2Space M] (σ : SmoothTwoForm 𝓘(ℝ, E) M)
   U : TopologicalSpace.Opens M
   mem_U : p ∈ U
   pos_of_mem_U (x : M) : x ∈ U → 0 < f x
-  eq_of_mem_U_of_eq_zero (x : M) : x ∈ U → X x = 0 → x = p
   /-- The compact set off which the homotopy is fixed. -/
   K : Set M
   isCompact_K : IsCompact K

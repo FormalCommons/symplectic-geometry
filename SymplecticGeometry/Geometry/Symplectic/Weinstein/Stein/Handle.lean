@@ -35,7 +35,7 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
 ## Main declarations
 
 * `SymplecticGeometry.SteinSublevelStep J σ X f a b p`: the data and properties that one step
-  produces. Its fields are the Weinstein homotopy `t ↦ (σt t, Xt t, ft t)` from `(σ, X, f)`, a
+  produces. Its fields are the Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` from `(σ, X, f)`, a
   neighbourhood `U` of `{f ≤ a}` on which it is fixed, a marked level `m` and a level `c''` with
   `f p < m < c'' < b`, above which the function and the field are fixed and the form is scaled by
   `exp (μ t)`, a smooth path `ρ` of regular values of `ft t` in `(f p, m]` whose sublevels are
@@ -78,9 +78,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 
 /-- **One step of a Stein structure across a critical level.** For an almost complex structure
 `J`, a two-form `σ`, a vector field `X` and a function `f` on `M`, levels `a` and `b` and a point
-`p`, this bundles a Weinstein homotopy `t ↦ (σt t, Xt t, ft t)` starting at `(σ, X, f)`, a set
-`U`, levels `m`, `c''` and a constant `μ`, a path `ρ : [0, 1] → ℝ`, an almost complex structure
-`J'` and open sets `O'` and `V` of `M`, such that:
+`p`, this bundles a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` starting at `(σ, X, f)` (the
+parent `SymplecticGeometry.WeinsteinHomotopyFrom σ X f`), a set `U`, levels `m`, `c''` and a
+constant `μ`, a path `ρ : [0, 1] → ℝ`, an almost complex structure `J'` and open sets
+`O'` and `V` of `M`, such that:
 * the homotopy is fixed on `U`, a neighbourhood of `{f ≤ a}`;
 * every critical point of every `ft t` is a critical point of `f`;
 * `f p < m < c'' < b`, and on `{f ≥ c''}` the function and the field are fixed while the form at
@@ -88,34 +89,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 * every `ft t` maps the band `{a < f ≤ c''}` into `Ioc a c''`;
 * `ρ` is smooth, `ρ 0 = m` and `f p < ρ t ≤ m`; each `ρ t` is a regular value of `ft t`, with
   `{ft t ≤ ρ t} = {f ≤ m}`; and `ft 1 p < ρ 1`;
-* `(J', σt 1, Xt 1, ft 1)` is a Stein structure on `O'`, which contains `{f ≤ m}`;
+* `(J', ωt 1, Xt 1, ft 1)` is a Stein structure on `O'`, which contains `{f ≤ m}`;
 * `J'` equals `J` on `V`, which contains `{f ≤ a}`.
 
 When `p` is the only critical point of `f` in `f ⁻¹' Icc l b` for some `l > a`, the critical
 points of `ft 1` in `{f ≤ m}` are therefore among `p` and the critical points of `f` below `l`. -/
 structure SteinSublevelStep (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
     (σ : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ)
-    (a b : ℝ) (p : M) where
-  /-- The forms of the homotopy. -/
-  σt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M
-  /-- The vector fields of the homotopy. -/
-  Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x
-  /-- The functions of the homotopy. -/
-  ft : unitInterval → M → ℝ
-  /-- The family is a Weinstein homotopy. -/
-  isWeinsteinHomotopy : IsWeinsteinHomotopy σt Xt ft
-  /-- The homotopy starts at the form `σ`. -/
-  σt_zero : σt 0 = σ
-  /-- The homotopy starts at the field `X`. -/
-  Xt_zero : Xt 0 = X
-  /-- The homotopy starts at the function `f`. -/
-  ft_zero : ft 0 = f
+    (a b : ℝ) (p : M) extends WeinsteinHomotopyFrom σ X f where
   /-- The set near `{f ≤ a}` on which the homotopy is fixed. -/
   U : Set M
   /-- The set `U` is a neighbourhood of `{f ≤ a}`. -/
   U_mem_nhdsSet : U ∈ 𝓝ˢ (f ⁻¹' Iic a)
   /-- The forms are fixed on `U`. -/
-  σt_apply_of_mem (t : unitInterval) {x : M} (hx : x ∈ U) : (σt t).val x = σ.val x
+  ωt_apply_of_mem (t : unitInterval) {x : M} (hx : x ∈ U) : (ωt t).val x = σ.val x
   /-- The fields are fixed on `U`. -/
   Xt_apply_of_mem (t : unitInterval) {x : M} (hx : x ∈ U) : Xt t x = X x
   /-- The functions are fixed on `U`. -/
@@ -136,8 +123,8 @@ structure SteinSublevelStep (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
   /-- The level `c''` lies below `b`. -/
   c''_lt : c'' < b
   /-- Above `c''` the form at time `t` is `σ` scaled by `exp (μ t)`. -/
-  σt_apply_of_le (t : unitInterval) {x : M} (hx : c'' ≤ f x) :
-    (σt t).val x = Real.exp (μ * t) • σ.val x
+  ωt_apply_of_le (t : unitInterval) {x : M} (hx : c'' ≤ f x) :
+    (ωt t).val x = Real.exp (μ * t) • σ.val x
   /-- The fields are fixed above `c''`. -/
   Xt_apply_of_le (t : unitInterval) {x : M} (hx : c'' ≤ f x) : Xt t x = X x
   /-- The functions are fixed above `c''`. -/
@@ -167,7 +154,7 @@ structure SteinSublevelStep (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
   /-- The open set `O'` contains `{f ≤ m}`. -/
   preimage_Iic_m_subset : f ⁻¹' Iic m ⊆ O'
   /-- The end structure is the Stein structure of `ft 1` for `J'` on `O'`. -/
-  isSteinStructureOn : IsSteinStructureOn J' (σt 1) (Xt 1) (ft 1) O'
+  isSteinStructureOn : IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O'
   /-- The open set around `{f ≤ a}` on which `J'` equals `J`. -/
   V : Opens M
   /-- The open set `V` contains `{f ≤ a}`. -/
@@ -238,17 +225,17 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       exact iff_of_false (hdF t x hx).not_ge h₂
   /- End of step 12: the end structure stays Stein on the part `{f < c'}` of `O'`. -/
   refine ⟨{
-    σt := ω'
+    ωt := ω'
     Xt := X'
     ft := F
     isWeinsteinHomotopy := hH'
-    σt_zero := hω'0.trans hω0
+    ωt_zero := hω'0.trans hω0
     Xt_zero := hX'0.trans hX0
     ft_zero := hF0
     U := U ∩ f ⁻¹' Iio c'
     U_mem_nhdsSet := Filter.inter_mem hU ((isOpen_Iio.preimage hcont).mem_nhdsSet.2
       fun x hx ↦ (mem_Iic.1 hx).trans_lt hac')
-    σt_apply_of_mem := fun t x hx ↦ (hFU t x hx).1
+    ωt_apply_of_mem := fun t x hx ↦ (hFU t x hx).1
     Xt_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.1
     ft_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.2
     criticalPoints_subset := fun t x hx ↦ by
@@ -260,7 +247,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     apply_lt_m := hpm
     m_lt_c'' := hmc'.trans hc'c''
     c''_lt := hc''b
-    σt_apply_of_le := fun t x hx ↦ (habove t x hx).1
+    ωt_apply_of_le := fun t x hx ↦ (habove t x hx).1
     Xt_apply_of_le := fun t x hx ↦ (habove t x hx).2.1
     ft_apply_of_le := fun t x hx ↦ (habove t x hx).2.2
     mapsTo := fun t x hx ↦ ⟨?_, hFc'' t x hx.2⟩
@@ -335,12 +322,10 @@ theorem exists_pos_forall_mem_Ioo_preimage_Iic_subset {l : ℝ}
       s.ft 1 ⁻¹' Iic l' ⊆ s.O' ∧ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l' ∧
       criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' =
         criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioi b := by
-  have hW := s.isWeinsteinHomotopy.isWeinsteinStructure 1
+  have hW := s.isWeinsteinStructure_one
   have hcont : Continuous (s.ft 1) := hW.isGeneralizedMorse.contMDiff.continuous
-  have hfcont : Continuous f := by
-    have h0 := s.isWeinsteinHomotopy.isWeinsteinStructure 0
-    rw [s.ft_zero] at h0
-    exact h0.isGeneralizedMorse.contMDiff.continuous
+  have hfcont : Continuous f :=
+    s.isWeinsteinStructure_start.isGeneralizedMorse.contMDiff.continuous
   have hρc : s.ρ 1 < s.c'' := (s.ρ_le 1).trans_lt s.m_lt_c''
   -- A uniform margin above the compact sublevel `{ft 1 ≤ ρ 1} = {f ≤ m}` inside `O'`.
   obtain ⟨δ, hδ, hδc, hδO⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc hcont hρc

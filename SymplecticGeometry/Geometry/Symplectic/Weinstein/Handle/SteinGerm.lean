@@ -1111,7 +1111,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
     preimage_Iic_subset_G' := fun x hx ↦ ⟨hLG (hfL (hfK hx)), hf1K (hfK hx)⟩,
     toEndomorphism_eq := fun x hx ↦ (hJG x hx.1).1.trans (hJO₁ x hx.2),
     ωt_one := rfl, Xt_one := rfl, ft_one := rfl, U := U, mem_U := hpt,
-    pos_of_mem_U := fun x hx ↦ (ht x hx).2, eq_of_mem_U_of_eq_zero := h0, K := K,
+    pos_of_mem_U := fun x hx ↦ (ht x hx).2, K := K,
     isCompact_K := hK, K_subset_U := hKU, eq_of_notMem_K := hfix,
     eq_of_mem_U_of_Xt_eq_zero := hzero, image_K_subset := him, isRegularValue := hreg,
     image_sphere_subset := hSΔ, φ := φ, V := U', ω' := ω', X' := X', isSteinStructureOn := hSU,
