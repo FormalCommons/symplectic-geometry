@@ -364,12 +364,27 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     show -ε < f (ι x)
     rw [← hff₁ _ hxK, hιf x hxr]
     nlinarith
+  -- Row 19k3: the points of `Δ⁻` above the level of the sphere of radius `r₃` lie on the disc.
+  have hKι : ∀ y ∈ Dm, φ' (ι' 0) * (1 - r₃ ^ 2) < f y → y ∈ ι' '' ball 0 r₃ := by
+    rintro y ⟨hyS, hy₁, hy₂⟩ hy
+    have hyK : y ∉ K₁ := fun h ↦ by linarith [hK₁f₁ y h]
+    have hsub := hW₁.stableSet_inter_preimage_Ioi_subset_image_ball hnd₁
+      (by rw [finrank_euclideanSpace_fin, hidx₁]) (hι.contMDiff.contMDiffOn.of_le (by simp))
+      (fun x _ ↦ hι.isImmersion.mfderiv_injective (by simp) x) hιs
+      (fun x hx ↦ by rw [hιf x hx, hp₁]; ring) (by rw [hp₁]; exact hp) hιc
+      ⟨hr₃1, (hr₃R.trans hRr).le⟩
+    obtain ⟨x, hx, rfl⟩ := hsub ⟨hyS, by
+      rw [Set.mem_preimage, hff₁ y hyK, hp₁]
+      rw [hι'0, hpφ'] at hy
+      simp only [Set.mem_Ioi]
+      linarith⟩
+    exact ⟨x, hx, by rw [hι', Function.comp_apply, hσ'id hx, id]⟩
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     (hφs := sorry) hφK hφc hι'e hι'O (hιR := sorry) (h := sorry) (φ' := φ') (r := r₃) hr₃1
     hφ'O (hφ's := sorry) hφ'φ (hφ'c := sorry) hφ'ι
     hφ'0 hcrit (hCJ := sorry) (hC := sorry) (hT := sorry)
-    (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf (hKι := sorry)
+    (hNpos := sorry) (hTN := sorry) (C := C₁) ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
     (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) hιU₀
   obtain ⟨U, hUo, hUc, hιU, hUU₀, κ, hκ, hκ', hκ'', hκid, hκ0, ψ', hψ', hψ'φ, c₀, hc₀, V', hV'o,
