@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Of
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 
 /-!
 # The relative surrounding at the end of the Stein germ along the stable disc
@@ -147,6 +148,80 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     K₁, hK₁C, hK₁, hK₁f, hK₁f₁, hK₁fix, hnd₁, hp₁, k, hidx, hidx₁, ι, r, hι, hι0, hr, hιs, hιf,
     hιc, hΔc, N', hN', hΔN', hpN', hsN', hN'fix, J', U', hHess, hιU', hN'U', hSU', hιE, G', hG',
     hΔG', hfG', hJG', ?_⟩
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  have hfc : Continuous f := hW.isProperMap.continuous
+  have hE := hH.isWeinsteinStructure 1
+  set S₁ := hW₁.flow.stableSet p with hS₁
+  set Dm := S₁ ∩ f₁ ⁻¹' Set.Icc a₂ 0 with hDm
+  -- The values of `f` on `K₁` lie in `(-ε, f p + ε)`, as `K₁ ⊆ C` and `ft 0 = f`.
+  have hK₁im : ∀ x ∈ K₁, f x ∈ Set.Ioo (-ε) (f p + ε) := fun x hx ↦ by
+    simpa [hf0] using hCim 0 ⟨x, hK₁C hx, rfl⟩
+  -- `f = f₁` off `K₁`.
+  have hff₁ : ∀ x ∉ K₁, f₁ x = f x := fun x hx ↦ (hK₁fix x hx).2.2
+  /- Step 1: the radius `R` of the disc `ι '' closedBall 0 R ⊆ U'`, the radius `r₃` of 19h7
+  and the reparametrization `σ'` of `ball 0 R`. -/
+  obtain ⟨R, hR1, hRr, hRU', hRa⟩ : ∃ R, 1 < R ∧ R < r ∧
+      ι '' closedBall 0 R ⊆ U' ∧ a₂ < f p * (1 - R ^ 2) := by
+    obtain ⟨δ₁, hδ₁, hδ₁U⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin k)) 1)
+      |>.exists_cthickening_subset_open (U'.isOpen.preimage hι.isEmbedding.continuous)
+        fun x hx ↦ hιU' ⟨x, hx, rfl⟩
+    rw [cthickening_closedBall hδ₁.le zero_le_one] at hδ₁U
+    -- A radius slightly above `1` meets the three bounds.
+    have hlim : Filter.Tendsto (fun R : ℝ ↦ f p * (1 - R ^ 2)) (𝓝 1) (𝓝 0) := by
+      have : Continuous (fun R : ℝ ↦ f p * (1 - R ^ 2)) := by fun_prop
+      simpa using this.tendsto 1
+    obtain ⟨η, hη, hηa⟩ := Metric.eventually_nhds_iff.1 (hlim.eventually (lt_mem_nhds ha₂0))
+    set R := 1 + min (min δ₁ (r - 1)) η / 2 with hRdef
+    have hm : 0 < min (min δ₁ (r - 1)) η := lt_min (lt_min hδ₁ (by linarith)) hη
+    have h1 := min_le_left (min δ₁ (r - 1)) η
+    have h2 := min_le_right (min δ₁ (r - 1)) η
+    have h3 := min_le_left δ₁ (r - 1)
+    have h4 := min_le_right δ₁ (r - 1)
+    refine ⟨R, by linarith, by linarith, ?_, hηa ?_⟩
+    · rintro _ ⟨x, hx, rfl⟩
+      exact hδ₁U (closedBall_subset_closedBall (by linarith) hx)
+    · rw [Real.dist_eq, abs_of_pos (by linarith)]
+      linarith
+  set r₃ := (1 + R) / 2 with hr₃
+  have hr₃1 : 1 < r₃ := by linarith
+  have hr₃R : r₃ < R := by linarith
+  obtain ⟨σ', hσ', hσ'r, hσ'id, -⟩ :=
+    exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := EuclideanSpace ℝ (Fin k))
+      (by linarith : (0 : ℝ) < R) hr₃R
+  /- Step 2 (row 19i1): the stable set of `p` for the end structure is `S₁`. -/
+  have hXE : Set.EqOn (Xt 1) X₁ S₁ := by
+    intro x hx
+    rcases le_or_gt 0 (f₁ x) with h0 | h0
+    · exact (hιE x (hιc ▸ ⟨hx, h0⟩)).1
+    rcases le_or_gt a₂ (f₁ x) with ha | ha
+    · exact (hN'fix x (hΔN' ⟨hx, ha, h0.le⟩)).2.1
+    have hxK : x ∉ K₁ := fun h ↦ by linarith [hK₁f₁ x h]
+    have hxC : x ∉ C := fun h ↦ by linarith [hCf x h, hff₁ x hxK]
+    rw [(hCfix 1 x hxC).2.1, (hK₁fix x hxK).2.1]
+  have hS₁E : hE.flow.stableSet p = S₁ :=
+    hW₁.stableSet_eq_of_eqOn_stableSet hE hXE
+      (Filter.eventually_of_mem (hN'.mem_nhds hpN') fun x hx ↦ (hN'fix x hx).2.1)
+  /- Step 3: the good set `Γ`, on which `ft 1 = f`, and the compact `Bd` off it. -/
+  set Γ := (N' \ K₁) ∪ Cᶜ with hΓ
+  have hΓf : ∀ x ∈ Γ, ft 1 x = f x := by
+    rintro x (⟨hxN, hxK⟩ | hxC)
+    · rw [(hN'fix x hxN).2.2, hff₁ x hxK]
+    · exact (hCfix 1 x hxC).2.2
+  set Bd := C \ (N' \ K₁) with hBd
+  have hBdc : IsCompact Bd := hC.diff (hN'.sdiff hK₁.isClosed)
+  have hKd : Disjoint (ι '' closedBall 0 R) (Bd ∩ f ⁻¹' Set.Iic 0) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨x, hx, rfl⟩ ⟨⟨-, hxB⟩, hx0⟩
+    have hx0' : f (ι x) ≤ 0 := hx0
+    have hxK : ι x ∉ K₁ := fun h ↦ by linarith [hK₁f (ι x) h]
+    have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
+      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt hRr)
+    have hfx : f (ι x) = f p * (1 - ‖x‖ ^ 2) := by rw [← hff₁ _ hxK, hιf x hxr]
+    have hxR : ‖x‖ ≤ R := mem_closedBall_zero_iff.1 hx
+    refine hxB ⟨hΔN' ⟨hιs ⟨x, hxr, rfl⟩, ?_, by rw [hff₁ _ hxK]; exact hx0'⟩, hxK⟩
+    rw [hff₁ _ hxK, hfx]
+    have : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hxR 2
+    nlinarith
   sorry
 
 end SymplecticGeometry
