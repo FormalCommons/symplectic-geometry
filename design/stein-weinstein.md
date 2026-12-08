@@ -20963,7 +20963,7 @@ The last conjunct is the hypothesis `he` of
    (`Moser/Family.lean`), here with `K = univ`; the module docstring
    credits that proof. That theorem also gives `ι_{X_t} ω_t = -γ_t` for
    the velocity `X_t` of its diffeotopy on its open set `U`, so 29b may
-   instead apply it with `K = univ`, which gives steps 2 to 4 at once.
+   apply it with `K = univ` in place of steps 2 and 3.
 4. By `interior_moserField` and `ρ = 1`, `ι_{X_t} ω_t = -γ_t` on `Q`
    for `t ∈ [0, 1]`, so the velocity form of the composite is
    `Ψ_t^* (γ_t - γ_t) = 0`.
