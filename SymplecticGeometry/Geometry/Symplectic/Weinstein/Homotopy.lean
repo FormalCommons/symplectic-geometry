@@ -43,6 +43,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   to infinity and regular for every function of the family, is a time-independent regular barrier.
   With `SymplecticGeometry.IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`, the function
   of a Weinstein structure has such a sequence of regular values above any given bound.
+* `SymplecticGeometry.isRegularBarrier_one_sub_mul_add_mul`: levels `(1 - t) * b k + t * b' k`
+  that move linearly in time between two such sequences, and are regular for `f t` at each time,
+  form a regular barrier.
 * `SymplecticGeometry.IsWeinsteinHomotopy`: the predicate on a family `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinHomotopy_iff`.
 * `SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`: the functions of a Weinstein
@@ -189,6 +192,30 @@ theorem isRegularBarrier_const {b : ℕ → ℝ} (hb : StrictMono b)
   contMDiff _ := contMDiff_const
   strictMono _ := hb
   eventually_le C := (hb'.eventually_ge_atTop C).mono fun _ hk _ ↦ hk
+  isRegularValue := hf
+
+/-- **A regular barrier that moves linearly.** For strictly increasing sequences `b` and `b'`
+tending to infinity, the levels `(1 - t) * b k + t * b' k`, moving at constant speed from `b k`
+at time `0` to `b' k` at time `1`, form a regular barrier of `f` when each of them is a regular
+value of `f t`. -/
+theorem isRegularBarrier_one_sub_mul_add_mul {b b' : ℕ → ℝ} (hb : StrictMono b)
+    (hb' : StrictMono b') (hbt : Tendsto b atTop atTop) (hbt' : Tendsto b' atTop atTop)
+    (hf : ∀ k t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) ((1 - t) * b k + t * b' k)) :
+    IsRegularBarrier E f fun k t ↦ (1 - t) * b k + t * b' k where
+  contMDiff k := by
+    have : ContDiff ℝ (⊤ : ℕ∞) fun s : ℝ ↦ (1 - s) * b k + s * b' k := by fun_prop
+    exact this.comp_contMDiff contMDiff_subtypeVal_Icc
+  strictMono t i j hij := by
+    have ht₀ : 0 ≤ (t : ℝ) := unitInterval.nonneg t
+    have ht₁ : 0 ≤ 1 - (t : ℝ) := unitInterval.one_sub_nonneg t
+    rcases ht₀.eq_or_lt with ht | ht
+    · simpa [← ht] using hb hij
+    · exact add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left (hb hij).le ht₁)
+        (mul_lt_mul_of_pos_left (hb' hij) ht)
+  eventually_le C := by
+    filter_upwards [hbt.eventually_ge_atTop C, hbt'.eventually_ge_atTop C] with k hk hk' t
+    nlinarith [mul_le_mul_of_nonneg_left hk (unitInterval.one_sub_nonneg t),
+      mul_le_mul_of_nonneg_left hk' (unitInterval.nonneg t)]
   isRegularValue := hf
 
 namespace IsRegularBarrier
