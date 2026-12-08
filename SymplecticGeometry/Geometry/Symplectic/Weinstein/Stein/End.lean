@@ -654,8 +654,8 @@ theorem isWeinsteinStructure_endFunction (hκt : Tendsto κ (𝓝[<] c) atTop) :
   -- A critical point lies in the open set `{f < l}`, on which the end function is `f`.
   rw [hW.criticalPoints_endFunction hκ hκl hmono hκc hcrit] at hx
   exact Filter.eventuallyEq_of_mem
-    ((isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous).mem_nhds (hcrit hx))
-    ((hW.eqOn_endFunction hκ hκl hmono hκc hcrit).mono fun _ hy ↦ le_of_lt hy)
+    ((hW.sublevelOpens l).isOpen.mem_nhds (hW.mem_sublevelOpens.2 (hcrit hx)))
+    ((hW.eqOn_endFunction hκ hκl hmono hκc hcrit).mono fun _ hy ↦ (hW.mem_sublevelOpens.1 hy).le)
 
 end Structure
 
