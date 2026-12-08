@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Handle
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 public import SymplecticGeometry.Topology.Order.Sublevel
@@ -137,12 +138,9 @@ theorem apply_le_of_le {x : M} (hx : f₀ x ≤ S.c'') : S.f x ≤ S.c'' := by
 
 /-- Above any level `v ≥ c''`, the function of a stage has the superlevel set of `f₀`. For
 `v = c''`: `f ⁻¹' Ioi c'' = f₀ ⁻¹' Ioi c''`. -/
-theorem preimage_Ioi_of_le {v : ℝ} (hv : S.c'' ≤ v) : S.f ⁻¹' Ioi v = f₀ ⁻¹' Ioi v := by
-  ext x
-  rcases le_or_gt S.c'' (f₀ x) with h | h
-  · simp only [mem_preimage, mem_Ioi, S.f_apply_of_le h]
-  · exact iff_of_false (fun hx ↦ ((S.apply_le_of_lt h).trans hv).not_gt hx)
-      fun hx ↦ (h.trans_le hv).not_gt hx
+theorem preimage_Ioi_of_le {v : ℝ} (hv : S.c'' ≤ v) : S.f ⁻¹' Ioi v = f₀ ⁻¹' Ioi v :=
+  Set.EqOn.preimage_eq_of_subset (s := Ici S.c'') (fun _ ↦ S.f_apply_of_le) (Ioi_subset_Ici hv)
+    fun _ h hx ↦ ((S.apply_le_of_lt (not_le.1 h)).trans hv).not_gt hx
 
 /-- Near a point where `f₀ > c''`, the function of a stage is `f₀`. -/
 theorem eventuallyEq_of_lt {x : M} (hx : S.c'' < f₀ x) : S.f =ᶠ[𝓝 x] f₀ := by
@@ -301,11 +299,10 @@ theorem sublevelOpens_le_sublevelOpens {p : M} {b : ℝ}
     (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p) {S' : SteinStage ω₀ X₀ f₀}
     (hf : S'.f = s.ft 1) (ha : S.a ≤ S'.a) :
     S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤
-      S'.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S'.a :=
-  fun x hx ↦ by
-    have hx' : x ∈ s.ft 1 ⁻¹' Iio S.a :=
-      (s.preimage_Iio_ft_of_le 1 le_rfl).symm ▸ (Continuous.mem_sublevelOpens _).1 hx
-    exact (Continuous.mem_sublevelOpens _).2 (hf ▸ (mem_Iio.1 hx').trans_le ha)
+      S'.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S'.a := by
+  refine (le_of_eq (TopologicalSpace.Opens.ext ?_)).trans (Continuous.sublevelOpens_mono _ ha)
+  rw [Continuous.coe_sublevelOpens, Continuous.coe_sublevelOpens, hf,
+    s.preimage_Iio_ft_of_le 1 le_rfl]
 
 /-- The level `c''` of a step across a point `p` out of a stage lies above `f₀ p`. -/
 theorem apply_lt_c''_of_steinSublevelStep {p : M} (hpc : S.c'' < f₀ p) {b : ℝ}

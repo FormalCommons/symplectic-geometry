@@ -38,7 +38,7 @@ space, a level `c ∈ (a, b)` with `{f ≤ c}` compact and inside `D`
 (`exists_mem_Ioo_preimage_Iic_subset`), at which the previous one applies.
 
 The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
-`Continuous.sublevelOpens`.
+`Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`).
 -/
 
 public section
@@ -141,5 +141,11 @@ theorem Continuous.mem_sublevelOpens {X α : Type*} [TopologicalSpace X] [Linear
     [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
     {x : X} : x ∈ hf.sublevelOpens c ↔ f x < c :=
   Iff.rfl
+
+/-- The open sublevel `{f < c}` grows with the level `c`. -/
+theorem Continuous.sublevelOpens_mono {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) :
+    Monotone hf.sublevelOpens :=
+  fun _ _ hcd _ hx ↦ hf.mem_sublevelOpens.2 ((hf.mem_sublevelOpens.1 hx).trans_le hcd)
 
 end
