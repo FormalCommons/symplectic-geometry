@@ -381,7 +381,7 @@ theorem isWeinsteinHomotopy_one_sub_mul_add_mul [T2Space M] (hf : IsWeinsteinStr
           (min_le_min (ha (mem_range_self x)) (hb (mem_range_self x))).trans (hmin s x)⟩
         isGeneralizedMorse := hf.isGeneralizedMorse.of_forall_eventuallyEq (s := ∅) (hFs s)
           (fun x _ hx ↦ eventuallyEq_of_mem
-            ((hf.sublevelOpens l).isOpen.mem_nhds (hf.mem_sublevelOpens.2 (hcF s hx)))
+            (hf.sublevelOpens_mem_nhds (hcF s hx))
             fun y hy ↦ hFf s (hf.mem_sublevelOpens.1 hy).le)
           fun x hx ↦ absurd hx (notMem_empty x)
         isGradientLike := hGs s }

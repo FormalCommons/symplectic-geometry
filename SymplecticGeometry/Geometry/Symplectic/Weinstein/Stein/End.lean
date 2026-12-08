@@ -182,7 +182,7 @@ omit [T2Space M] in
 theorem mdifferentiableAt_log_deriv_comp {x : M} (hx : f x < c) :
     MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ Real.log (deriv κ (f x))) x :=
   ((hW.contMDiffOn_log_deriv_comp hκ hκl hmono).contMDiffAt
-    ((hW.sublevelOpens c).isOpen.mem_nhds (hW.mem_sublevelOpens.2 hx))).mdifferentiableAt (by simp)
+    (hW.sublevelOpens_mem_nhds hx)).mdifferentiableAt (by simp)
 
 /-- At each point `y` of `{f < c}`, the time `τ = log (κ' ∘ f)` satisfies `0 < 1 + dτ(X)`:
 `dτ(X)` is the derivative of `τ` along the orbit of `y`, where `τ` is nondecreasing, as `f` is
@@ -654,7 +654,7 @@ theorem isWeinsteinStructure_endFunction (hκt : Tendsto κ (𝓝[<] c) atTop) :
   -- A critical point lies in the open set `{f < l}`, on which the end function is `f`.
   rw [hW.criticalPoints_endFunction hκ hκl hmono hκc hcrit] at hx
   exact Filter.eventuallyEq_of_mem
-    ((hW.sublevelOpens l).isOpen.mem_nhds (hW.mem_sublevelOpens.2 (hcrit hx)))
+    (hW.sublevelOpens_mem_nhds (hcrit hx))
     ((hW.eqOn_endFunction hκ hκl hmono hκc hcrit).mono fun _ hy ↦ (hW.mem_sublevelOpens.1 hy).le)
 
 end Structure
