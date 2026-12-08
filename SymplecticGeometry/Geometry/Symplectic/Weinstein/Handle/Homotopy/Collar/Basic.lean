@@ -1225,8 +1225,8 @@ private theorem IsWeinsteinHomotopy.contMDiff_collarFunction (hH : IsWeinsteinHo
   intro p
   rcases lt_or_ge (f p.2) c' with hp | hp
   · refine (hH.contMDiff_function p).congr_of_eventuallyEq ?_
-    filter_upwards [(f.contMDiff.continuous.comp continuous_snd).continuousAt.eventually_lt
-      continuousAt_const hp] with q hq using collarFunction_apply_of_le hq.le
+    filter_upwards [(f.contMDiff.continuous.comp continuous_snd).continuousAt.eventually_lt_const
+      hp] with q hq using collarFunction_apply_of_le hq.le
   · have hpW : p.2 ∈ V ∪ {y | c' < f y} := by
       rcases hp.lt_or_eq with hp | hp
       · exact Or.inr hp

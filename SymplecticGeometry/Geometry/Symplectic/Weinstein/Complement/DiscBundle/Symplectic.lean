@@ -781,9 +781,9 @@ theorem isSymplecticMap_discBundleEmbedding :
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
           (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖)]
         fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k)
-          (PowerBundle ((f : B → M) *ᵖ P) k) (Bundle.sphereScale p) :=
-      (((continuousAt_snd (p := (φ, _))).fun_pow 2).const_mul (π * k)).eventually_lt_const
-        hkr |>.mono fun _ hq ↦ val_discBundlePolar hq
+          (PowerBundle ((f : B → M) *ᵖ P) k) (Bundle.sphereScale p) := by
+      filter_upwards [(continuous_const.mul (continuous_snd.pow 2)).continuousAt.eventually_lt_const
+        hkr] with q hq using val_discBundlePolar hq
     rw [← hφ]
     refine (mpullback_apply_eq_mpullback_apply_iff hsurj).1 ?_
     rw [← mpullback_comp_at hDd ((hΘ _).mdifferentiableAt (by simp)), SmoothForm.coe_mpullback,
