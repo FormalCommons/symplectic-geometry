@@ -29,6 +29,8 @@ the state of that induction between two steps, and the passage from one state to
   `SymplecticGeometry.SteinStage.isManifoldNondegenerateCriticalPoint_of_lt` and
   `SymplecticGeometry.SteinStage.isRegularValue_of_lt`: above `c''` the function `f` has the
   superlevel sets, the critical points (with their nondegeneracy) and the regular values of `f₀`.
+* `SymplecticGeometry.SteinStage.isSteinStructureOn_sublevelOpens`: a stage is Stein on its open
+  sublevel `{f < a}`, which lies in `O`.
 * `SymplecticGeometry.SteinStage.init`: the stage at the start, with `O = ⊥`, `c'' = l` and
   `μ = 0`, when `f₀ > l` everywhere.
 * `SymplecticGeometry.SteinStage.exists_steinSublevelStep`: a step across the next critical point
@@ -160,6 +162,25 @@ theorem isManifoldNondegenerateCriticalPoint_of_lt {x : M}
 theorem isRegularValue_of_lt {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ v) (hcv : S.c'' < v) :
     IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) S.f v :=
   hv.of_eqOn_of_le hcv (fun _ hx ↦ S.f_apply_of_le (le_of_lt hx)) fun _ hx ↦ S.apply_le_of_le hx
+
+/-- The open sublevel `{f < a}` of a stage lies in the open set `O` on which it is Stein. -/
+theorem sublevelOpens_le_O :
+    S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤ S.O :=
+  fun _ hx ↦ S.preimage_Iic_l_subset
+    (mem_Iic.2 (((Continuous.mem_sublevelOpens _).1 hx).trans S.a_lt_l).le)
+
+/-- A stage is a Stein structure on its open sublevel `{f < a}`. -/
+theorem isSteinStructureOn_sublevelOpens :
+    IsSteinStructureOn S.J S.σ S.X S.f
+      (S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a) :=
+  S.isSteinStructureOn.mono S.sublevelOpens_le_O
+
+/-- Below any level `e < a`, the sublevel `{f ≤ e}` of a stage lies in its open sublevel
+`{f < a}`. -/
+theorem preimage_Iic_subset_sublevelOpens {e : ℝ} (he : e < S.a) :
+    S.f ⁻¹' Iic e ⊆
+      S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a :=
+  fun _ hx ↦ (Continuous.mem_sublevelOpens _).2 ((mem_Iic.1 hx).trans_lt he)
 
 /-- **The stage at the start of the induction.** For a Weinstein structure `(ω₀, X₀, f₀)`, an
 almost complex structure `J` and levels `a < l` below every value of `f₀`, the structure

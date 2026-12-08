@@ -35,8 +35,6 @@ larger open set, the later ones fixing what the earlier ones built.
 * `SymplecticGeometry.IsWeinsteinStructure.nonempty_steinInduction_of_isEmpty`: on an empty
   manifold, every Weinstein structure has such a record, with constant pieces
   (`SymplecticGeometry.IsWeinsteinHomotopy.refl`) and the constant barrier `b`.
-* `SymplecticGeometry.SteinStage.openSublevel`: the open sublevel `{f < a}` of a stage, on which
-  it is Stein (`SymplecticGeometry.SteinStage.isSteinStructureOn_openSublevel`).
 * `SymplecticGeometry.SteinInductionState ω₀ X₀ f₀ b β`: the state between two rounds of the
   recursion, a stage with positions of the barrier, each a regular value of its function, below
   its level `a` or equal to a level `b j ≥ β`.
@@ -248,41 +246,12 @@ theorem nonempty_steinInduction_of_isEmpty [IsEmpty M] (hW₀ : IsWeinsteinStruc
 
 end IsWeinsteinStructure
 
-namespace SteinStage
-
-variable {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₀ : M → ℝ}
-  (S : SteinStage ω₀ X₀ f₀)
-
-/-- The open sublevel `{f < a}` of a stage, below its level `a`. -/
-def openSublevel : Opens M :=
-  ⟨S.f ⁻¹' Iio S.a,
-    isOpen_Iio.preimage S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous⟩
-
-@[simp]
-theorem mem_openSublevel_iff {x : M} : x ∈ S.openSublevel ↔ S.f x < S.a := Iff.rfl
-
-theorem coe_openSublevel : (S.openSublevel : Set M) = S.f ⁻¹' Iio S.a := (rfl)
-
-/-- The open sublevel `{f < a}` of a stage lies in the open set `O` on which it is Stein. -/
-theorem openSublevel_le_O : S.openSublevel ≤ S.O := fun _ hx ↦
-  S.preimage_Iic_l_subset (mem_Iic.2 ((S.mem_openSublevel_iff.1 hx).trans S.a_lt_l).le)
-
-/-- A stage is a Stein structure on its open sublevel `{f < a}`. -/
-theorem isSteinStructureOn_openSublevel :
-    IsSteinStructureOn S.J S.σ S.X S.f S.openSublevel :=
-  S.isSteinStructureOn.mono S.openSublevel_le_O
-
-/-- Below any level `e < a`, the sublevel of a stage lies in its open sublevel `{f < a}`. -/
-theorem preimage_Iic_subset_openSublevel {e : ℝ} (he : e < S.a) :
-    S.f ⁻¹' Iic e ⊆ S.openSublevel := fun _ hx ↦ (mem_Iic.1 hx).trans_lt he
-
-end SteinStage
-
 /-- **A state of the recursion over the critical points**, for the data `(ω₀, X₀, f₀)` the
 induction starts from, barrier levels `b`, and a level `β`. It is a stage `S` of the induction
 with positions `v` of the barrier: strictly increasing, tending to infinity, each a regular
 value of the function of `S`, and each either below the level `a` of `S`, or equal to `b j` with
 `β ≤ b j`. -/
+@[ext]
 structure SteinInductionState (ω₀ : SmoothTwoForm 𝓘(ℝ, E) M)
     (X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f₀ : M → ℝ) (b : ℕ → ℝ) (β : ℝ) where
   /-- The stage. -/
@@ -378,7 +347,7 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
       (fun _ ↦ hreg) fun j _ _ ↦ st.isRegularValue_ft s j 1,
     by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'], by simp [S'],
     haρ,
-    by simp [S']; linarith, hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
+    by simp only [S', SteinStage.next_a]; linarith, hfix, fun j hj ↦ by simpa [S'] using hmove j hj⟩
   · -- Regularity of the new positions.
     simp only [S', SteinStage.next_f]
     by_cases hj : st.v j ∈ Ioo (s.ρ 1) u
