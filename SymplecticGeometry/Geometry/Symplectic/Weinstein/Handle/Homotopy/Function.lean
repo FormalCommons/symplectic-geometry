@@ -69,6 +69,8 @@ stays above `a` on `{f > a}`, ends equal to `θ` near `{θ ≤ c₁}`, and keeps
   version near a compact set.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`: the homotopy from `f` to
   `κ ∘ f`, with the form and the field fixed.
+* `SymplecticGeometry.IsPrescribedSublevelHomotopy`: the conclusions of the last homotopy,
+  bundled as a predicate on the family of functions.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   the homotopy to a function with the prescribed sublevel set `{θ ≤ c₁}`.
 
@@ -572,6 +574,43 @@ theorem isWeinsteinHomotopy_comp (hW : IsWeinsteinStructure ω X f)
       fun x ↦ (hderiv s (f x)).ne'
     rwa [hid s (by rw [mem_Ioo, not_and_or, not_lt, not_lt] at hcab; exact hcab)] at hc'
 
+end IsWeinsteinStructure
+
+/-- **A change of the function to one with a prescribed sublevel set.** Let `(ω, X, f)` be a
+structure on `M`, `R` a set, `θ : M → ℝ` and `a`, `c₁`, `c₄` levels. A family of functions
+`F : [0, 1] → M → ℝ` is such a change if
+* `(ω, X, F t)` is a Weinstein homotopy, with the form and the field fixed, and `F 0 = f`;
+* every `F t` equals `f` on `{f ≤ a}`, is greater than `a` on `{f > a}`, and equals `f` at each
+  critical point `x` of `f` with `c₄ ≤ f x` and off a compact set that does not depend on `t`;
+* `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, and this set is the sublevel set `{F 1 ≤ c₁}`;
+* every regular value of `f` outside `(a, c₄)` is a regular value of every `F t`. -/
+structure IsPrescribedSublevelHomotopy (ω : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) (R : Set M) (θ : M → ℝ)
+    (a c₁ c₄ : ℝ) (F : unitInterval → M → ℝ) : Prop where
+  isWeinsteinHomotopy : IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F
+  apply_zero : F 0 = f
+  apply_of_le (t : unitInterval) (x : M) : f x ≤ a → F t x = f x
+  lt_apply (t : unitInterval) (x : M) : a < f x → a < F t x
+  apply_of_mem_criticalPoints (t : unitInterval) (x : M) :
+    x ∈ criticalPoints 𝓘(ℝ, E) f → c₄ ≤ f x → F t x = f x
+  exists_isCompact_eqOn_compl : ∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) f Cᶜ
+  apply_one_eventuallyEq : F 1 =ᶠ[𝓝ˢ {x ∈ R | θ x ≤ c₁}] θ
+  sublevel_apply_one : {x | F 1 x ≤ c₁} = {x ∈ R | θ x ≤ c₁}
+  isRegularValue (c : ℝ) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
+    ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c
+
+/-- Every function `F t` of a family with `IsPrescribedSublevelHomotopy` has the critical points
+of `f`, since the field `X` is gradient-like for all of them. -/
+theorem IsPrescribedSublevelHomotopy.criticalPoints_eq {R : Set M} {θ : M → ℝ} {a c₁ c₄ : ℝ}
+    {F : unitInterval → M → ℝ} (h : IsPrescribedSublevelHomotopy ω X f R θ a c₁ c₄ F)
+    (t : unitInterval) : criticalPoints 𝓘(ℝ, E) (F t) = criticalPoints 𝓘(ℝ, E) f := by
+  have h0 := h.isWeinsteinHomotopy.isWeinsteinStructure 0
+  rw [h.apply_zero] at h0
+  exact (h.isWeinsteinHomotopy.isWeinsteinStructure t).isGradientLike.criticalPoints_eq
+    h0.isGradientLike
+
+namespace IsWeinsteinStructure
+
 /-- **Changing the function of a Weinstein structure to one with a prescribed sublevel set.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a function
 smooth on `R`, with `X` gradient-like for `θ` near every point `x ∈ R` with `θ x ≤ c₂`. Let
@@ -582,7 +621,7 @@ field fixed, such that `F 0 = f`, every `F t` equals `f` on `{f ≤ a}` and off 
 and is greater than `a` on `{f > a}`, every `F t` equals `f` at each critical point `x` of `f`
 with `c₄ ≤ f x`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set
 `{F 1 ≤ c₁}` is `{x ∈ R | θ x ≤ c₁}`, and every regular value of `f` outside `(a, c₄)` is a
-regular value of every `F t`. -/
+regular value of every `F t`: the family has `IsPrescribedSublevelHomotopy ω X f R θ a c₁ c₄`. -/
 theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     (hW : IsWeinsteinStructure ω X f) {R : Set M} (hR : IsOpen R) {θ : M → ℝ}
     (hθ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ R) {a a' c₁ c₂ c₄ : ℝ}
@@ -591,13 +630,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     (hK : IsCompact {x ∈ R | θ x ≤ c₂}) (hfR : f ⁻¹' Iio a' ⊆ R)
     (hθf : EqOn θ f (f ⁻¹' Iio a')) (haθ : ∀ x ∈ R, a < f x → a < θ x)
     (hcrit : ∀ x ∈ R, θ x ≤ c₂ → x ∈ criticalPoints 𝓘(ℝ, E) θ → θ =ᶠ[𝓝 x] f) :
-    ∃ F : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F ∧ F 0 = f ∧
-      (∀ t x, f x ≤ a → F t x = f x) ∧ (∀ t x, a < f x → a < F t x) ∧
-      (∀ t, ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, c₄ ≤ f x → F t x = f x) ∧
-      (∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) f Cᶜ) ∧
-      F 1 =ᶠ[𝓝ˢ {x ∈ R | θ x ≤ c₁}] θ ∧ {x | F 1 x ≤ c₁} = {x ∈ R | θ x ≤ c₁} ∧
-      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
-        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
+    ∃ F : unitInterval → M → ℝ, IsPrescribedSublevelHomotopy ω X f R θ a c₁ c₄ F := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hf := hW.isGeneralizedMorse.contMDiff
   have hθs {x : M} (hx : x ∈ R) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ x :=
@@ -745,10 +778,17 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     ring
   have hG₁ {x : M} (hx : x ∈ R) (hθx : θ x ≤ d₁) : G 1 x = θ x := by
     simp [hG, hkR hx, hβ1 hθx]
-  refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, fun t x hx hfx ↦ ?_,
-    ⟨f ⁻¹' Icc a b ∪ K,
-    (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩, ?_, ?_,
-    hFreg⟩
+  refine ⟨_,
+    { isWeinsteinHomotopy := hF
+      apply_zero := by simp
+      apply_of_le := fun t x hx ↦ ?_
+      lt_apply := fun t x hx ↦ ?_
+      apply_of_mem_criticalPoints := fun t x hx hfx ↦ ?_
+      exists_isCompact_eqOn_compl := ⟨f ⁻¹' Icc a b ∪ K,
+        (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩
+      apply_one_eventuallyEq := ?_
+      sublevel_apply_one := ?_
+      isRegularValue := hFreg }⟩
   · refine collaredConcat_mem (s := {g : M → ℝ | g x = f x}) (fun s ↦ hF₁f s x (.inl hx))
       (fun s ↦ ?_) t
     have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith
