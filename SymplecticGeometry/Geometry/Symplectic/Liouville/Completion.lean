@@ -88,7 +88,7 @@ Ceti's results on the symplectization
   `injective_completionEnd_mk`: for `T > -ε`, the slice `x ↦ (T, x)` of the end is a smooth
   injective immersion of `∂W`.
 * `exists_mem_interior_toCompletion_eq_of_lt`: a point where a function on the completion is
-  below a bound `c` that it reaches on `[0, ∞) × ∂W` is the image of an interior point of `W`.
+  below a lower bound `c` of it on `[0, ∞) × ∂W` is the image of an interior point of `W`.
 * `isCompact_completionEnd_image_Icc`: the image of `[a, b] × ∂W` is compact for `a > -ε`.
 * `mpullback_toCompletion_completionForm`, `mpullback_completionEnd_completionForm`: `ω̂` is `σ`
   on `W` and `-d(e^s α)` on `(-ε, ∞) × ∂W`.
