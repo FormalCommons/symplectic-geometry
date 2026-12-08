@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import TauCeti.Geometry.Symplectic.Manifold.Opens
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -43,8 +44,10 @@ the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorp
 diffeomorphisms is pulling back twice (`TauCeti.SmoothAlmostComplexStructure.localPullback_comp`).
 A local diffeomorphism that fixes a point, with the identity as its differential there, pulls a
 structure back to one that agrees with it at that point
-(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`). Likewise,
-a local diffeomorphism between open sets that is the inclusion near a point pulls the restriction
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`). At a
+point, the pullback depends only on the germ of the map there
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_congr`). So a local
+diffeomorphism between open sets that is the inclusion near a point pulls the restriction
 of a structure back to its restriction at that point
 (`TauCeti.SmoothAlmostComplexStructure.localPullback_restrictOpen_toEndomorphism_of_eventuallyEq`).
 
@@ -91,7 +94,9 @@ with `σ` restricts to `K` on a neighbourhood of `A`
 is Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq` for the inclusion of `W`,
 read as the partial diffeomorphism `PartialDiffeomorph.subtypeVal`, with a compact neighbourhood
 of `A` in place of its compact set; when `W` is empty, Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible` gives the structure. The case of a
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible` gives the structure. The hypothesis
+may also be given as the compatibility of the restriction of `σ` to `W` with `K`, in the same
+namespace (`exists_compatible_restrictOpen_eq_of_isCompact_of_compatible`). The case of a
 point `p` of `W` is `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq`.
 In particular, for a local diffeomorphism `q` from `W` to a manifold
 with a structure `J'` and a two-form `τ` compatible with `J'` near the image of `p`, where `q`
@@ -198,6 +203,22 @@ theorem localPullback_toEndomorphism_of_mfderiv_eq_id {q : X → X}
   rw [mfderiv_localPullback_apply, hdq, hdq]
   exact J.apply_congr hqx _
 
+/-- At a point `z`, the pullback of `J` along a local diffeomorphism depends only on the germ of
+the map at `z`: two local diffeomorphisms that agree near `z` pull `J` back to structures that
+agree at `z`. -/
+theorem localPullback_toEndomorphism_congr {f g : X → Y} (hf : IsLocalDiffeomorph I I' ∞ f)
+    (hg : IsLocalDiffeomorph I I' ∞ g) (J : SmoothAlmostComplexStructure I' Y) {z : X}
+    (hfg : f =ᶠ[𝓝 z] g) :
+    (localPullback hf J).toEndomorphism z = (localPullback hg J).toEndomorphism z := by
+  ext v
+  -- `mfderiv_eq` gives the differentials up to `tangentSpaceCast`, the identity of the model
+  -- space between the tangent spaces at `f z` and `g z`, for which Mathlib has no lemma.
+  have hd (w : TangentSpace I z) : mfderiv I I' f z w = mfderiv I I' g z w :=
+    DFunLike.congr_fun hfg.mfderiv_eq w
+  apply (hf.isInvertible_mfderiv (by simp) z).injective
+  rw [mfderiv_localPullback_apply, hd, hd, mfderiv_localPullback_apply]
+  exact J.apply_congr hfg.eq_of_nhds _
+
 /-- Let a local diffeomorphism `q : U → V` between open sets of `X`, followed by the inclusion of
 `V`, agree with the inclusion of `U` near `x`. Then at `x` the pullback along `q` of the
 restriction of `J` to `V` is the restriction of `J` to `U`. -/
@@ -208,23 +229,9 @@ theorem localPullback_restrictOpen_toEndomorphism_of_eventuallyEq {U V : Opens X
       (J.restrictOpen U).toEndomorphism x := by
   have hq' : IsLocalDiffeomorph I I ∞ (Subtype.val ∘ q) := fun y ↦
     (hq y).comp (K := I) (P := X) (TauCeti.isLocalDiffeomorph_subtype_val (q y))
-  rw [← localPullback_subtype_val J V, ← localPullback_comp hq _ hq']
-  -- Near `x`, `q` followed by the inclusion of `V` is the inclusion of `U`, whose differential is
-  -- the identity of the model space.
-  have hmf : mfderiv I I (Subtype.val ∘ q) x = mfderiv I I (Subtype.val : U → X) x :=
-    (((contMDiff_subtypeVal (I := I) (n := ∞) x).mdifferentiableAt (by simp)).hasMFDerivAt
-      |>.congr_of_eventuallyEq hqx).mfderiv
-  have hd (w : TangentSpace I x) : mfderiv I I (Subtype.val ∘ q) x w = w :=
-    (DFunLike.congr_fun hmf w).trans (Manifold.mfderiv_subtype_val_apply x w)
-  ext v
-  have h := mfderiv_localPullback_apply hq' J x v
-  rw [hd, hd] at h
-  refine h.trans ((J.apply_congr hqx.eq_of_nhds v).trans ?_)
-  have h₂ := (restrictOpen_apply J U x v).symm
-  simp only [Manifold.tangentSpaceOpenEquiv_apply, Manifold.tangentSpaceOpenEquiv_symm_apply] at h₂
-  -- The two sides lie in the tangent spaces of `X` at `q x` and of `U` at `x`, both the model
-  -- space.
-  exact h₂
+  rw [← localPullback_subtype_val J V, ← localPullback_comp hq _ hq',
+    ← localPullback_subtype_val J U]
+  exact localPullback_toEndomorphism_congr hq' _ J hqx
 
 end TauCeti.SmoothAlmostComplexStructure
 
@@ -508,6 +515,27 @@ theorem exists_compatible_restrictOpen_eq_of_isCompact (hσ : σ.IsNondegenerate
   rw [hι, hι, hι₀] at h
   refine (SmoothAlmostComplexStructure.restrictOpen_apply J W y' v).trans ?_
   rw [← h, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- Let `σ` be a nondegenerate two-form on a Hausdorff σ-compact manifold `M`, `W` an open set, `A`
+a compact subset of `W`, and `K` a smooth almost complex structure on `W` with which the
+restriction of `σ` to `W` is compatible at the points near `A`. Then there are a smooth almost
+complex structure `J` on `M` compatible with `σ` and an open set `B` with `A ⊆ B ⊆ W` on which the
+restriction of `J` to `W` is `K`. -/
+theorem exists_compatible_restrictOpen_eq_of_isCompact_of_compatible (hσ : σ.IsNondegenerate)
+    (K : SmoothAlmostComplexStructure I W) {A : Set W} (hA : IsCompact A)
+    (hK : ∀ᶠ y : W in 𝓝ˢ A,
+      ((hσ.mpullback_subtype_val W).symplecticFormAt y).Compatible (K.almostComplexStructureAt y)) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      ∃ B : Set M, IsOpen B ∧ Subtype.val '' A ⊆ B ∧ B ⊆ W ∧
+        ∀ y : W, (y : M) ∈ B → (J.restrictOpen W).toEndomorphism y = K.toEndomorphism y := by
+  refine hσ.exists_compatible_restrictOpen_eq_of_isCompact K hA (hK.mono fun y hy ↦ ?_)
+  refine ⟨fun v w ↦ ?_, fun v hv ↦ ?_⟩
+  · simpa only [SmoothTwoForm.eval₂_mpullback_subtype_val, symplecticFormAt_apply,
+      SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      Manifold.tangentSpaceOpenEquiv_apply] using hy.invariant_apply v w
+  · simpa only [SmoothTwoForm.eval₂_mpullback_subtype_val, symplecticFormAt_apply,
+      SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      Manifold.tangentSpaceOpenEquiv_apply] using hy.associated_pos hv
 
 /-- **A compatible structure prescribed near a point.** Let `σ` be a nondegenerate two-form on a
 Hausdorff σ-compact manifold `M`, `W` an open set containing `p`, and `K` a smooth almost complex

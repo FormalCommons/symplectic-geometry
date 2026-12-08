@@ -30,10 +30,11 @@ agrees with `J` near `L`.
 
 The form `ωE` is compatible with the pulled back structure on `R`, by
 `SymplecticGeometry.IsSteinStructureOn.compatible`. So
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible_restrictOpen_eq_of_isCompact`
-(`Manifold/AlmostComplex/LocalPullback.lean`) gives `J₉` equal to it near the compact sublevel
-set, and `SymplecticGeometry.IsSteinStructureOn.of_restrictOpen` reads the Stein structure of `R`
-on `M` there. Near `L`, the pullback along `h` is the restriction of `J'`, by
+`exists_compatible_restrictOpen_eq_of_isCompact_of_compatible`, in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate` (`Manifold/AlmostComplex/LocalPullback.lean`), gives
+`J₉` equal to it near the compact sublevel set, and
+`SymplecticGeometry.IsSteinStructureOn.of_restrictOpen` reads the Stein structure of `R` on `M`
+there. Near `L`, the pullback along `h` is the restriction of `J'`, by
 `TauCeti.SmoothAlmostComplexStructure.localPullback_restrictOpen_toEndomorphism_of_eventuallyEq`.
 
 This is the step of the library's proof of Proposition 13.12 of [CieliebakEliashberg2012] that
@@ -84,25 +85,13 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_restrictOpen_localPullbac
   have hσ := hE.isSymplectic.isNondegenerate
   set K := SmoothAlmostComplexStructure.localPullback hh (J'.restrictOpen W)
   -- The sublevel set, as a compact subset of `R`.
-  have himage : Subtype.val '' {y : R | θ y ≤ c} = {x | x ∈ R ∧ θ x ≤ c} := by
-    ext x
-    exact ⟨fun ⟨y, hy, hyx⟩ ↦ hyx ▸ ⟨y.property, hy⟩, fun ⟨hx, hxc⟩ ↦ ⟨⟨x, hx⟩, hxc, rfl⟩⟩
+  have himage : Subtype.val '' {y : R | θ y ≤ c} = {x | x ∈ R ∧ θ x ≤ c} :=
+    Subtype.image_preimage_val (R : Set M) {x | θ x ≤ c}
   have hA : IsCompact {y : R | θ y ≤ c} := Subtype.isCompact_iff.2 (himage ▸ hK)
   -- `ωE` is compatible with `K` at every point of `R`.
-  obtain ⟨J₉, hJ₉, B, hBo, hAB, hBR, hJB⟩ := hσ.exists_compatible_restrictOpen_eq_of_isCompact K hA
-    (.of_forall fun y ↦ by
-      have hc := hS.compatible (hσ.mpullback_subtype_val R) (mem_univ y)
-      refine ⟨fun v w ↦ ?_, fun v hv ↦ ?_⟩
-      · have := hc.invariant_apply v w
-        simpa only [SmoothTwoForm.eval₂_mpullback_subtype_val,
-          SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-          SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
-          Manifold.tangentSpaceOpenEquiv_apply] using this
-      · have := hc.associated_pos hv
-        simpa only [SmoothTwoForm.eval₂_mpullback_subtype_val,
-          SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-          SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
-          Manifold.tangentSpaceOpenEquiv_apply] using this)
+  obtain ⟨J₉, hJ₉, B, hBo, hAB, hBR, hJB⟩ :=
+    hσ.exists_compatible_restrictOpen_eq_of_isCompact_of_compatible K hA
+      (.of_forall fun y ↦ hS.compatible _ (mem_univ y))
   rw [himage] at hAB
   obtain ⟨U, hUo, hSU, hFU⟩ := mem_nhdsSet_iff_exists.1 hF
   refine ⟨J₉, hJ₉, ⟨⟨B ∩ U, hBo.inter hUo⟩, fun x hx ↦ hBR hx.1, fun x hx ↦ ⟨hAB hx, hSU hx⟩,
