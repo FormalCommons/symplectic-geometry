@@ -590,6 +590,12 @@ theorem IsGradientLikeAt.congr_of_eventuallyEq {f₁ : M → ℝ} {x : M}
   rw [mgradient_def, hy.mvfderiv_eq, ← mgradient_def]
   exact hg y hyU
 
+/-- A field is gradient-like near `x` for `f + c`, for a constant `c`, exactly when it is for
+`f`. -/
+theorem isGradientLikeAt_add_const_iff {x : M} (c : ℝ) :
+    IsGradientLikeAt (fun y ↦ f y + c) X x ↔ IsGradientLikeAt f X x := by
+  simp only [isGradientLikeAt_def, mgradient_def, mvfderiv_add_const]
+
 /-- Being gradient-like for `f` near `x` depends only on the field near `x`: if `X` is
 gradient-like for `f` near `x` and `Y` agrees with `X` near `x`, then so is `Y`. -/
 theorem IsGradientLikeAt.congr_field {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {x : M}

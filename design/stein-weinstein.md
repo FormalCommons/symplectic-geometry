@@ -17075,7 +17075,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   the library have no such statement for alternating forms; Tau Ceti's
   `LinearMap.det_smul_one_add_smulRight` is the rank-one determinant
   lemma for endomorphisms. Expected size: 120 lines.
-- **Row 19l** (`Handle/Homotopy/Collar.lean`). For
+- **Row 19l** (`Handle/Homotopy/Collar/Basic.lean`). For
   `f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯`, `χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯` and real `C` and
   `t`, the definitions `collarForm Λ f χ C t : SmoothForm 𝓘(ℝ, E) M ℝ 1`,
   the form `x ↦ exp (C * t * (1 - χ (f x))) • (λ (t * χ (f x))).val x`
@@ -17435,7 +17435,7 @@ coming from the maintainer's comment.
   sign of `F t - d t` is constant along orbits, which gives the last.
   The building issue searches Tau Ceti's `Morse/` and `Diffeotopy/` for
   this first. Expected size: 350 lines.
-- **Row 19l3** (`Handle/Homotopy/Collar.lean`). Row 19l above a
+- **Row 19l3** (`Handle/Homotopy/Collar/Basic.lean`). Row 19l above a
   homotopy whose function moves by a constant on the collar. Its inputs
   are those of row 19l, with `hY` and `hΛ` replaced by a Weinstein
   homotopy `hH : IsWeinsteinHomotopy ωt Xt Ft` starting at
@@ -21519,8 +21519,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19j | Stein structures on an open set of an almost complex manifold | `Weinstein/OfStein.lean` | 9, 19f1 | 250 |
 | 19l1 | The exterior derivative of the slice of a family along a function | `SmoothFamily/Graph.lean` | — | 150 |
 | 19l2 | A nondegenerate alternating form plus a decomposable one | `LinearAlgebra/BilinearForm/Nondegenerate.lean` | — | 120 |
-| 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar.lean` | 19l1, 19l2 | 400 |
-| 19l3 | Interpolating on a regular collar above a homotopy whose function moves by a constant there | `Handle/Homotopy/Collar.lean` | 19l | 250 |
+| 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar/Basic.lean` | 19l1, 19l2 | 400 |
+| 19l3 | Interpolating on a regular collar above a homotopy whose function moves by a constant there | `Handle/Homotopy/Collar/Basic.lean` | 19l | 250 |
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
