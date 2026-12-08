@@ -1006,8 +1006,7 @@ theorem IsSteinStructureOn.compatible (h : IsSteinStructureOn J σ X f O)
       J.toEndomorphism (e p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p w) =
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p
           ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hK)).toEndomorphism p w) :=
-    (((IntegrableModel.isPseudoholomorphic_val hK).isPseudoholomorphicAt p).mfderiv_apply_commute
-      w).symm
+    (IntegrableModel.mfderiv_val_toEndomorphism hK p w).symm
   have hev (u w : TangentSpace 𝓘(ℝ, E) p) :
       SmoothBundleForm.eval₂ σ (e p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p u)
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p w) =
