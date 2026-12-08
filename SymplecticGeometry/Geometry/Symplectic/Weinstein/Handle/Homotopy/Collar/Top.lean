@@ -106,8 +106,9 @@ theorem IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above
     := by
   obtain ⟨Λ, hΛ⟩ := hH.exists_mpullback_eq_interior
   have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
-  have hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := (isGeneralizedMorse_iff.1 hW.isGeneralizedMorse).1
-  let fC : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := ⟨f, hfs⟩
+  -- From here on `f` is bundled as a smooth map.
+  obtain ⟨f, rfl⟩ : ∃ g : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, ⇑g = f :=
+    ⟨⟨f, (isGeneralizedMorse_iff.1 hW.isGeneralizedMorse).1⟩, ContMDiffMap.coeFn_mk _ _⟩
   -- The levels: the points whose fibre lies in `V` form an open set around `m`.
   have hU : kernImage f V ∈ 𝓝 m :=
     (isClosedMap_iff_kernImage.1 hW.isProperMap.isClosedMap hV).mem_nhds fun x hx ↦ hfV hx
@@ -134,49 +135,46 @@ theorem IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above
     · rw [hFV t x (hmV ⟨hxm.le, hx.trans h₂.le⟩)]
       linarith [hdm t]
   obtain ⟨χ₀, hχc, hχ, -, hχ0, hχ1, -⟩ := exists_contDiff_antitone_cutoff h₂ zero_le_one
-  let χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯ := ⟨χ₀, hχc.contMDiff⟩
+  obtain ⟨χ, rfl⟩ : ∃ χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯, ⇑χ = χ₀ :=
+    ⟨⟨χ₀, hχc.contMDiff⟩, ContMDiffMap.coeFn_mk _ _⟩
   -- The constant `C`.
-  obtain ⟨C, hC⟩ := exists_forall_abs_mvfderiv_le_mul Λ (fC.contMDiff.of_le (by simp))
+  obtain ⟨C, hC⟩ := exists_forall_abs_mvfderiv_le_mul Λ (f.contMDiff.of_le (by simp))
     hW.isProperMap (c' := c') (c'' := c'')
     (fun s hs x _ ↦ by
       rw [← SmoothForm.mextDerivₗ_mpullback]
       exact hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x)
     (fun s hs x hx ↦ by
       rw [show moserField _ (-Λ) 1 s = Xt ⟨s, hs⟩ from funext (hH.moserField_neg_eq Λ hΛ hs)]
-      have hFx : Ft ⟨s, hs⟩ =ᶠ[𝓝 x] fun y ↦ f y + e ⟨s, hs⟩ := by
-        filter_upwards [hV.mem_nhds (hcV hx)] with y hy using hFV _ y hy
       exact (isGradientLikeAt_add_const_iff _).1
         (((hH.isWeinsteinStructure _).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
-          hFx.symm))
+          (EqOn.eventuallyEq_of_mem (hFV _) (hV.mem_nhds (hcV hx))).symm))
     hcrit'
-  obtain ⟨hG, hω₀, hX₀, hlow, hhigh⟩ := hH.isWeinsteinHomotopy_collarForm Λ (f := fC) (χ := χ)
-    (C := C) hF₀ hΛ hcrit' (hC C le_rfl) hχ hχ1 hχ0 he he₀ hV hcV hFV hFc'
-  have hcrits (t : unitInterval) := criticalPoints_collar_ite_subset (f := fC) (χ := χ) hcrit' hχ
-    hχ1 hχ0 he₀ hV hcV hFV t
-  have hle (t : unitInterval) {x : M} := collar_ite_le (f := fC) (χ := χ) hχ hχ1 hχ0 he₀ hFc' t
-    (x := x)
-  simp only [fC, χ, ContMDiffMap.coeFn_mk] at hG hcrits hle
+  obtain ⟨hG, hω₀, hX₀, hlow, hhigh⟩ := hH.isWeinsteinHomotopy_collarForm Λ (C := C) hF₀ hΛ
+    hcrit' (hC C le_rfl) hχ hχ1 hχ0 he he₀ hV hcV hFV hFc'
   refine ⟨c', c'', C, h₁, h₂, h₃, _, _, _, hG, hω₀, hX₀, ?_, fun t x hx ↦ ?_, fun t x hx ↦ ?_,
-    fun t x hx ↦ hle t hx, fun t x hx ↦ ?_, hcrits⟩
+    fun t x hx ↦ collarFunction_le hχ h₂.le hχ0 he₀ hFc' t hx, fun t x hx ↦ ?_,
+    criticalPoints_collarFunction_subset hcrit' hχ hχ1 hχ0 he₀ hV hcV hFV⟩
   · -- The start: `e 0 = 0` wherever the collar meets `V`, and `χ = 0` above `c''`.
     funext x
-    split_ifs with h
-    · rw [hF₀]
-    · rcases le_or_gt (f x) c'' with h' | h'
-      · have h0 := hFV 0 x (hcV ⟨(not_le.1 h).le, h'⟩)
-        rw [hF₀] at h0
-        have : e 0 = 0 := by simp only [he_def]; linarith
-        rw [this, zero_mul, add_zero]
-      · rw [hχ0 _ h'.le, mul_zero, add_zero]
+    rcases le_or_gt (f x) c' with h | h
+    · rw [collarFunction_apply_of_le h, hF₀]
+    rw [collarFunction_apply_of_lt h]
+    rcases le_or_gt (f x) c'' with h' | h'
+    · have h0 := hFV 0 x (hcV ⟨h.le, h'⟩)
+      rw [hF₀] at h0
+      have : e 0 = 0 := by simp only [he_def]; linarith
+      rw [this, zero_mul, add_zero]
+    · rw [hχ0 _ h'.le, mul_zero, add_zero]
   · obtain ⟨-, h₂', h₃'⟩ := hlow t x hx
-    exact ⟨h₂', h₃', ite_eq_left hx⟩
+    exact ⟨h₂', h₃', collarFunction_apply_of_le hx⟩
   · obtain ⟨-, h₂', h₃'⟩ := hhigh t x hx
     refine ⟨h₂', h₃', ?_⟩
-    rw [ite_eq_right (not_le.2 (h₂.trans_le hx)), hχ0 _ hx, mul_zero, add_zero]
-  · split_ifs with h
-    · rw [hFV t x (hcV ⟨hx, h.trans h₂.le⟩)]
+    rw [collarFunction_apply_of_lt (h₂.trans_le hx), hχ0 _ hx, mul_zero, add_zero]
+  · rcases le_or_gt (f x) c' with h | h
+    · rw [collarFunction_apply_of_le h, hFV t x (hcV ⟨hx, h.trans h₂.le⟩)]
       linarith
-    · have : e t ≤ e t * χ₀ (f x) := by
+    · rw [collarFunction_apply_of_lt h]
+      have : e t ≤ e t * χ (f x) := by
         nlinarith [he₀ t, (Antitone.mem_Icc_of_eqOn_Iic_of_eqOn_Ici hχ hχ1 hχ0 (f x)).2]
       simp only [he_def] at this ⊢
       linarith
