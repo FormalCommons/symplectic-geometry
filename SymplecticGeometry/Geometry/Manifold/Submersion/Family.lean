@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Stability of surjective differentials in `C¹` families
@@ -64,12 +65,9 @@ theorem ContMDiffAt.eventually_surjective_mfderiv
     (hcoord (t₀, x) (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x)
       (FiberBundle.mem_baseSet_trivializationAt E' (TangentSpace J) (F t₀ x))).mpr hsurj
   have hAn := hA.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hA0)
-  have hxn := (continuousAt_snd (p := (t₀, x))).preimage_mem_nhds
-    ((trivializationAt E (TangentSpace I) x).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x))
-  have hyn := hF.continuousAt.preimage_mem_nhds
-    ((trivializationAt E' (TangentSpace J) (F t₀ x)).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt E' (TangentSpace J) (F t₀ x)))
+  have hxn := (continuousAt_snd (p := (t₀, x))).eventually_mem_baseSet_trivializationAt E
+    (TangentSpace I)
+  have hyn := hF.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)
   filter_upwards [hAn, hxn, hyn] with p hp hx hy
   exact (hcoord p hx hy).mp hp
 

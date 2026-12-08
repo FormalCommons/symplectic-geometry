@@ -21117,7 +21117,7 @@ on `X` and needs no finite dimension.
   transversality is open in a family. For a manifold `N` modelled on
   any `IN`, over any complete field in place of `ℝ`, and
   `s : N → Π x, E' x` with
-  `hsm : ContMDiff (IN.prod J) (J.prod 𝓘(ℝ, F')) 1
+  `hsm : ContMDiff (IN.prod J) (J.prod 𝓘(𝕜, F')) 1
   (fun p : N × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))`:
 
   ```lean

@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.Order.NhdsSet
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # Transversality to the zero section is open in a family of sections
@@ -24,9 +25,8 @@ Near a point `(a₀, x₀)`, read the family in the trivialization `e` of `E'` a
 jointly `C¹` family of maps `X → F'`. At a zero, the linearization is onto exactly when the
 differential of that reading is (Tau Ceti's `TauCeti.surjective_sectionLinearization_iff`), and
 surjective differentials persist in `C¹` families (`ContMDiffAt.eventually_surjective_mfderiv`).
-Away from the zero set there is nothing to prove, and the zero set is closed since `e` is
-injective on each fibre of its base set (Tau Ceti's
-`Bundle.Trivialization.snd_apply_eq_zero_iff`).
+Away from the zero set there is nothing to prove, and a continuous section that does not vanish
+at a point does not vanish nearby (`SymplecticGeometry.VectorBundle.eventually_ne_zero`).
 
 For a compact `X` and a family over `ℝ` that is transverse at every time of `[a, b]`, the times
 of transversality form an open set (Mathlib's `IsCompact.eventually_forall_of_forall_eventually`),
@@ -75,8 +75,7 @@ theorem isOpen_setOf_eq_zero_imp_surjective_sectionLinearization {s : N → Π x
       (uncurry fun a y ↦ (e ⟨id y, s a y⟩).2) p :=
     (contMDiffAt_totalSpace_iff.1 (hsm p)).2
   have hbase : ∀ᶠ q : N × X in 𝓝 p, q.2 ∈ e.baseSet :=
-    continuousAt_snd.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt F' E' p.2))
+    continuousAt_snd.eventually_mem_baseSet_trivializationAt F' E'
   have hdiff : ∀ᶠ q : N × X in 𝓝 p,
       MDifferentiableAt J 𝓘(𝕜, F') (fun y ↦ (e ⟨id y, s q.1 y⟩).2) q.2 := by
     filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf] with q hq
@@ -96,11 +95,10 @@ theorem isOpen_setOf_eq_zero_imp_surjective_sectionLinearization {s : N → Π x
     filter_upwards [hf.eventually_surjective_mfderiv le_rfl hsurj, hbase, hdiff]
       with q hq hqb hqd hq0
     exact (hiff q hqb hqd hq0).2 hq
-  · -- Off the zero set, the fibre coordinates do not vanish nearby.
-    have hne : (e ⟨p.2, s p.1 p.2⟩).2 ≠ 0 := fun h ↦ h0 <|
-      (e.snd_apply_eq_zero_iff 𝕜 (FiberBundle.mem_baseSet_trivializationAt F' E' p.2)).1 h
-    filter_upwards [hf.continuousAt.eventually_ne hne, hbase] with q hq hqb hq0
-    exact absurd ((e.snd_apply_eq_zero_iff 𝕜 (v := ⟨q.2, s q.1 q.2⟩) hqb).2 hq0) hq
+  · -- Off the zero set, the family does not vanish nearby.
+    filter_upwards [VectorBundle.eventually_ne_zero 𝕜 (b := Prod.snd)
+      (s := fun q : N × X ↦ s q.1 q.2) (hsm p).continuousAt h0] with q hq hq0
+    exact absurd hq0 hq
 
 end Field
 
