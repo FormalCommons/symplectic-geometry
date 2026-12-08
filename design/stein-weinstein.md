@@ -17075,7 +17075,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   the library have no such statement for alternating forms; Tau Ceti's
   `LinearMap.det_smul_one_add_smulRight` is the rank-one determinant
   lemma for endomorphisms. Expected size: 120 lines.
-- **Row 19l** (`Handle/Homotopy/Collar.lean`). For
+- **Row 19l** (`Handle/Homotopy/Collar/Basic.lean`). For
   `f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯`, `χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯` and real `C` and
   `t`, the definitions `collarForm Λ f χ C t : SmoothForm 𝓘(ℝ, E) M ℝ 1`,
   the form `x ↦ exp (C * t * (1 - χ (f x))) • (λ (t * χ (f x))).val x`
@@ -17435,7 +17435,7 @@ coming from the maintainer's comment.
   sign of `F t - d t` is constant along orbits, which gives the last.
   The building issue searches Tau Ceti's `Morse/` and `Diffeotopy/` for
   this first. Expected size: 350 lines.
-- **Row 19l3** (`Handle/Homotopy/Collar.lean`). Row 19l above a
+- **Row 19l3** (`Handle/Homotopy/Collar/Basic.lean`). Row 19l above a
   homotopy whose function moves by a constant on the collar. Its inputs
   are those of row 19l, with `hY` and `hΛ` replaced by a Weinstein
   homotopy `hH : IsWeinsteinHomotopy ωt Xt Ft` starting at
@@ -19704,7 +19704,7 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Row 29d, for issue 29 (#3553), takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
+(`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
 for each `t`, to the smoothness and the domination that 29a gives with
 one threshold in `k` for all `t`), so Remark 3 follows by 29c; that
 isotopy is built in 29d (*Giroux's Remark 3 (29d)*), not here. The zero
@@ -21285,7 +21285,7 @@ At `t = 1` the right side is `{x | s₁ k x = 0}` by `simp`; row 29
 applies the theorem there. `hσ` and the nondegeneracy that `hc.tames` gives are the
 symplectic hypothesis of 29c. `hn` makes the zero sets manifolds
 modelled on `EuclideanSpace ℝ (Fin (2 * n))`, of codimension `2`, which
-29z4 and `exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`
+29z4 and `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`
 need. Steps, for `k` in the
 filter of 29a and with the metric fixed by
 `obtain rfl := hc.eq_riemannianBundle hg`, as in
@@ -21305,16 +21305,16 @@ filter of 29a and with the metric fixed by
    inclusion of `{x | s t x = 0}` a symplectic submanifold embedding,
    Tau Ceti's `Manifold.IsSmoothEmbedding.exists_diffeomorph_of_range_eq`
    writes `e.timeSlice t` as that inclusion after a diffeomorphism,
-   `hasSymplecticTangentImages_comp_diffeomorph_iff` carries the
-   tangent condition over, and
-   `isSymplecticSubmanifoldEmbedding_iff_isNondegenerate_mpullback`
+   `Diffeomorph.isSymplecticSubmanifoldEmbedding_comp_diffeomorph_iff`
+   carries the embedding condition over, and
+   `IsSymplecticSubmanifoldEmbedding.isNondegenerate_mpullback`
    gives the `he` of 29c.
 4. Row 29c, `exists_isCompactlySupportedHamiltonian_image_range_eq`, for
    `i` and `e` (the zero set is compact by
    `VectorBundle.compactSpace_setOfPred_eq_zero`, and `M` is
    σ-compact since it is compact), gives `Φ` with
    `Φ.timeSlice t '' range i = range (e.timeSlice t)`; `range i` is
-   `{x | s₀ k x = 0}` by `SmoothEmbedding.coe_ofTransverseSection`,
+   `{x | s₀ k x = 0}` by `SmoothEmbedding.range_ofTransverseSection`,
    `zero_smul` and `add_zero`.
 
 29d builds on 29a, 29c and 29z4, and is a step of row 29, which
@@ -21519,8 +21519,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19j | Stein structures on an open set of an almost complex manifold | `Weinstein/OfStein.lean` | 9, 19f1 | 250 |
 | 19l1 | The exterior derivative of the slice of a family along a function | `SmoothFamily/Graph.lean` | — | 150 |
 | 19l2 | A nondegenerate alternating form plus a decomposable one | `LinearAlgebra/BilinearForm/Nondegenerate.lean` | — | 120 |
-| 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar.lean` | 19l1, 19l2 | 400 |
-| 19l3 | Interpolating on a regular collar above a homotopy whose function moves by a constant there | `Handle/Homotopy/Collar.lean` | 19l | 250 |
+| 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar/Basic.lean` | 19l1, 19l2 | 400 |
+| 19l3 | Interpolating on a regular collar above a homotopy whose function moves by a constant there | `Handle/Homotopy/Collar/Basic.lean` | 19l | 250 |
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
