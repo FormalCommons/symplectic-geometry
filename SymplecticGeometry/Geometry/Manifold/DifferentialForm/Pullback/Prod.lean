@@ -8,15 +8,16 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Append
 
 /-!
-# Pullbacks of rough forms along the projections of a product
+# Pullbacks of rough forms along the projections and slices of a product
 
 For rough forms, with no smoothness of the forms and no manifold or boundary hypotheses on the
 factors, this file evaluates the pullbacks of forms along the two projections of a product
-`M × M'`:
+`M × M'`, and along its slices:
 
 * `TauCeti.RoughForm.mpullback_fst_apply` and `TauCeti.RoughForm.mpullback_snd_apply`: the
   pullback along `Prod.fst` (resp. `Prod.snd`) reads the first (resp. second) components of the
@@ -26,7 +27,18 @@ factors, this file evaluates the pullbacks of forms along the two projections of
   the second, `pr₁^* α ∧ pr₂^* β` takes the value `α u * β w`;
 * `TauCeti.RoughForm.tsupport_wedge_mpullback_fst_snd_subset`: the support of
   `pr₁^* α ∧ pr₂^* β` lies in the product of the supports of `α` and `β`, so it is compact when
-  both supports are (`TauCeti.RoughForm.isCompact_tsupport_wedge_mpullback_fst_snd`).
+  both supports are (`TauCeti.RoughForm.isCompact_tsupport_wedge_mpullback_fst_snd`);
+* `TauCeti.RoughForm.mpullback_prodMk_apply`: the slice `y ↦ (b, y)` of a form on `M × M'` takes
+  at `y`, on vectors `v i`, the value of the form at `(b, y)` on the vectors `(0, v i)`, with
+  `TauCeti.RoughForm.mpullback_prodMk_apply_one` and `TauCeti.RoughForm.mpullback_prodMk_apply_two`
+  for one- and two-forms;
+* `TauCeti.RoughForm.mpullback_prodMk_left_apply`: in the same way, the slice `x ↦ (x, b)` takes
+  at `x`, on vectors `v i`, the value of the form at `(x, b)` on the vectors `(v i, 0)`, with
+  `TauCeti.RoughForm.mpullback_prodMk_left_apply_one` and
+  `TauCeti.RoughForm.mpullback_prodMk_left_apply_two`.
+
+The slice lemmas follow from Tau Ceti's `TauCeti.mpullback_apply` and the differentials of the
+slice inclusions (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`).
 
 The first three are the rough-form versions of Tau Ceti's `TauCeti.SmoothForm.mpullback_fst_apply`,
 `TauCeti.SmoothForm.mpullback_snd_apply` and
@@ -108,6 +120,60 @@ theorem isCompact_tsupport_wedge_mpullback_fst_snd {α : RoughForm I M ℝ k}
         (mpullback (I.prod I') I' Prod.snd β))) :=
   (hα.prod hβ).of_isClosed_subset (isClosed_tsupport _)
     (tsupport_wedge_mpullback_fst_snd_subset α β)
+
+/-- The slice `y ↦ (b, y)` of a rough form `φ` on `M × M'` takes at `y`, on vectors `v i`, the
+value of `φ` at `(b, y)` on the vectors `(0, v i)`. -/
+theorem mpullback_prodMk_apply (b : M) (φ : RoughForm (I.prod I') (M × M') F k) (y : M')
+    (v : Fin k → TangentSpace I' y) :
+    mpullback I' (I.prod I') (Prod.mk b) φ y v =
+      φ (b, y) fun i ↦ (((0 : E), v i) : TangentSpace (I.prod I') (b, y)) := by
+  rw [mpullback_apply]
+  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_right_apply (v i))
+
+/-- The slice `y ↦ (b, y)` of a rough one-form `φ` on `M × M'` takes at `y`, on a vector `v`,
+the value of `φ` at `(b, y)` on the vector `(0, v)`. -/
+theorem mpullback_prodMk_apply_one (b : M) (φ : RoughForm (I.prod I') (M × M') F 1) (y : M')
+    (v : TangentSpace I' y) :
+    mpullback I' (I.prod I') (Prod.mk b) φ y ![v] =
+      φ (b, y) ![(((0 : E), v) : TangentSpace (I.prod I') (b, y))] := by
+  rw [mpullback_prodMk_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i; simp)
+
+/-- The slice `y ↦ (b, y)` of a rough two-form `φ` on `M × M'` takes at `y`, on vectors `v` and
+`w`, the value of `φ` at `(b, y)` on the vectors `(0, v)` and `(0, w)`. -/
+theorem mpullback_prodMk_apply_two (b : M) (φ : RoughForm (I.prod I') (M × M') F 2) (y : M')
+    (v w : TangentSpace I' y) :
+    mpullback I' (I.prod I') (Prod.mk b) φ y ![v, w] =
+      φ (b, y) ![(((0 : E), v) : TangentSpace (I.prod I') (b, y)), ((0 : E), w)] := by
+  rw [mpullback_prodMk_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
+
+/-- The slice `x ↦ (x, b)` of a rough form `φ` on `M × M'` takes at `x`, on vectors `v i`, the
+value of `φ` at `(x, b)` on the vectors `(v i, 0)`. -/
+theorem mpullback_prodMk_left_apply (b : M') (φ : RoughForm (I.prod I') (M × M') F k) (x : M)
+    (v : Fin k → TangentSpace I x) :
+    mpullback I (I.prod I') (fun x ↦ (x, b)) φ x v =
+      φ (x, b) fun i ↦ ((v i, (0 : E')) : TangentSpace (I.prod I') (x, b)) := by
+  rw [mpullback_apply]
+  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_left_apply (v i))
+
+/-- The slice `x ↦ (x, b)` of a rough one-form `φ` on `M × M'` takes at `x`, on a vector `v`,
+the value of `φ` at `(x, b)` on the vector `(v, 0)`. -/
+theorem mpullback_prodMk_left_apply_one (b : M') (φ : RoughForm (I.prod I') (M × M') F 1)
+    (x : M) (v : TangentSpace I x) :
+    mpullback I (I.prod I') (fun x ↦ (x, b)) φ x ![v] =
+      φ (x, b) ![((v, (0 : E')) : TangentSpace (I.prod I') (x, b))] := by
+  rw [mpullback_prodMk_left_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i; simp)
+
+/-- The slice `x ↦ (x, b)` of a rough two-form `φ` on `M × M'` takes at `x`, on vectors `v` and
+`w`, the value of `φ` at `(x, b)` on the vectors `(v, 0)` and `(w, 0)`. -/
+theorem mpullback_prodMk_left_apply_two (b : M') (φ : RoughForm (I.prod I') (M × M') F 2)
+    (x : M) (v w : TangentSpace I x) :
+    mpullback I (I.prod I') (fun x ↦ (x, b)) φ x ![v, w] =
+      φ (x, b) ![((v, (0 : E')) : TangentSpace (I.prod I') (x, b)), (w, 0)] := by
+  rw [mpullback_prodMk_left_apply]
+  exact congrArg _ (funext fun i ↦ by fin_cases i <;> simp)
 
 end RoughForm
 
