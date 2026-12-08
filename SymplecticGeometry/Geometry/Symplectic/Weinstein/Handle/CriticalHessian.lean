@@ -35,15 +35,10 @@ normalization of `TauCeti.criticalHessian`, the second derivative, this is the p
 `z ↦ 2 (2 t - s)` for the shape coordinates `(s, t)` of `z`. Near `p` the stable set lies in the
 image of the core (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`),
 so `D` maps `T` into the core `ℝᵏ × 0` (Tau Ceti's `HasFDerivAt.apply_mem_of_eventually_sub_mem`),
-and onto it since both have dimension `k`. Then `D (j T)`
-is `iℝᵏ × 0`, and `C₁` is the preimage of `0 × ℂᵐ`. The splitting of the model,
-`SymplecticGeometry.isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst` and
-`SymplecticGeometry.ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst`, carried back through
-`D` by `Submodule.orderIsoMapComap`, makes `C₁` a complement and puts `j T ⊔ C₁`
-in `D⁻¹ (ker π₀)`; the signs come from
-`SymplecticGeometry.modelHandleBilin_apply_self_neg`,
-`SymplecticGeometry.modelHandleBilin_apply_self_pos` and
-`SymplecticGeometry.modelHandleBilin_apply_eq_zero`.
+and onto it since both have dimension `k`. The model form splits definitely along the core and
+multiplication by `i` (`SymplecticGeometry.hasDefiniteSplit_modelHandleBilin`), and `D`
+intertwines `j` with multiplication by `i`, so the split pulls back along `D`
+(`LinearMap.BilinForm.HasDefiniteSplit.compl₁₂`).
 
 ## References
 
@@ -98,7 +93,6 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
   set Z := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)
   set T : Submodule ℝ E := dγ.range
   set S : Submodule ℝ Z := LinearMap.range (modelDisc k m).toLinearMap
-  set K : Submodule ℝ Z := LinearMap.ker (modelDiscProj k m).toLinearMap
   have he1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by norm_cast) he
   -- The differential `D = L' ∘ de_p` of the chart, read in `ℂᵏ × ℂᵐ`.
@@ -167,51 +161,18 @@ theorem hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq
       exact hTS u
     · rw [LinearEquiv.finrank_map_eq D.toLinearEquiv, LinearMap.finrank_range_of_inj hγi,
         LinearMap.finrank_range_of_inj modelDisc_injective, finrank_euclideanSpace_fin, hF]
-  -- Multiplication by `i` on `ℂᵏ × ℂᵐ`, which `D` intertwines with `j`.
-  set J : Z →ₗ[ℝ] Z := (LinearMap.lsmul ℂ Z Complex.I).restrictScalars ℝ
-  have hjmap (P : Submodule ℝ E) :
-      (P.map j).map (D : E →ₗ[ℝ] Z) = (P.map (D : E →ₗ[ℝ] Z)).map J := by
-    have hDJ : (D : E →ₗ[ℝ] Z) ∘ₗ j = J ∘ₗ (D : E →ₗ[ℝ] Z) :=
-      LinearMap.ext fun v ↦ by simp [J, hDj]
-    rw [← Submodule.map_comp, hDJ, Submodule.map_comp]
-  -- The complement `C₁ = D⁻¹ (0 × ℂᵐ)`.
-  set K₁ : Submodule ℝ Z :=
-    LinearMap.ker (LinearMap.fst ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m)))
-  set C₁ : Submodule ℝ E := K₁.comap (D : E →ₗ[ℝ] Z) with hC₁
-  have hC₁D : C₁.map (D : E →ₗ[ℝ] Z) = K₁ := Submodule.map_comap_eq_of_surjective D.surjective K₁
-  -- `D` carries `j T ⊔ C₁` into `ker π₀`, by the splitting of the model.
-  have hspan : T.map j ⊔ C₁ ≤ K.comap (D : E →ₗ[ℝ] Z) := by
-    rw [← Submodule.map_le_iff_le_comap, Submodule.map_sup, hjmap, hTS', hC₁D]
-    exact ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst.ge
-  -- The quadratic form of `H`. The goals below take it on `E` rather than on the tangent space,
-  -- so `rw` misses it and `exact` uses it.
-  have hQ (v : E) :
-      (criticalHessian 𝓘(ℝ, E) f p).toBilinForm.toQuadraticMap v =
-      criticalHessian 𝓘(ℝ, E) f p v v :=
-    (LinearMap.BilinMap.toQuadraticMap_apply _ v).trans
-      (ContinuousLinearMap.toBilinForm_apply _ v v)
-  refine LinearMap.BilinForm.hasDefiniteSplit_def.2
-    ⟨C₁, fun v hv ↦ ?_, ?_, fun ⟨_, u, hu⟩ hv ↦ ?_, fun ⟨v, hv⟩ hv0 ↦ ?_,
-      fun _ ⟨u, hu⟩ w hw ↦ ?_⟩
-  · have hmem {v : E} : v ∈ C₁ ↔ (D v).1 = 0 := by
-      simp only [C₁, K₁, Submodule.mem_comap, LinearMap.mem_ker]
-      rw [LinearMap.fst_apply, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv]
-    rw [hmem, hDj, Prod.smul_fst, hmem.1 hv, smul_zero]
-  · -- The splitting of the model, carried back through `D`.
-    refine (Submodule.orderIsoMapComap D.toLinearEquiv).isCompl_iff.2 ?_
-    rw [hC₁, ← Submodule.orderIsoMapComap_symm_apply, OrderIso.apply_symm_apply,
-      Submodule.orderIsoMapComap_apply, Submodule.map_sup, hjmap, hTS']
-    exact isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst
-  · subst hu
-    rw [QuadraticMap.restrict_apply, neg_apply, neg_pos]
-    exact ((hQ _).trans (hH _ _)).trans_lt (modelHandleBilin_apply_self_neg 2 one_pos (hTS u)
-      (D.map_ne_zero_iff.2 fun h ↦ hv (Subtype.ext h)))
-  · rw [QuadraticMap.restrict_apply]
-    exact (modelHandleBilin_apply_self_pos 1 two_pos (Submodule.mem_comap.1 (hspan hv))
-      (D.map_ne_zero_iff.2 fun h ↦ hv0 (Subtype.ext h))).trans_eq ((hQ _).trans (hH _ _)).symm
-  · subst hu
-    exact (hH _ _).trans (modelHandleBilin_apply_eq_zero 1 2 (hTS u)
-      (Submodule.mem_comap.1 (hspan hw)))
+  -- The split of the model, pulled back along `D`, which intertwines `j` with multiplication
+  -- by `i`.
+  have hsplit := (hasDefiniteSplit_modelHandleBilin (k := k) (m := m) one_pos two_pos).compl₁₂
+    D.toLinearEquiv hTS' (j' := j) fun v ↦ (hDj v).symm
+  have hHD : (criticalHessian 𝓘(ℝ, E) f p).toBilinForm =
+      (modelHandleBilin k m 1 2).toBilinForm.compl₁₂ D.toLinearEquiv.toLinearMap
+        D.toLinearEquiv.toLinearMap :=
+    -- The forms are taken on the tangent space and on `E`, so `rw` misses the evaluation lemmas.
+    LinearMap.ext₂ fun u w ↦ (ContinuousLinearMap.toBilinForm_apply _ u w).trans <|
+      (hH u w).trans <| ((LinearMap.compl₁₂_apply _ _ _ u w).trans
+        (ContinuousLinearMap.toBilinForm_apply _ _ _)).symm
+  exact hHD ▸ hsplit
 
 end IsWeinsteinStructure
 
