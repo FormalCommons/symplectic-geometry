@@ -147,7 +147,7 @@ theorem preimage_Ioi_of_le {v : ℝ} (hv : S.c'' ≤ v) : S.f ⁻¹' Ioi v = f�
 theorem eventuallyEq_of_lt {x : M} (hx : S.c'' < f₀ x) : S.f =ᶠ[𝓝 x] f₀ := by
   have hcont : Continuous S.f := S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous
   have hx' : S.c'' < S.f x := by rwa [S.f_apply_of_le hx.le]
-  filter_upwards [continuousAt_const.eventually_lt hcont.continuousAt hx'] with y hy
+  filter_upwards [hcont.continuousAt.eventually_const_lt hx'] with y hy
   exact S.f_apply_of_le (not_lt.1 fun h ↦ (S.apply_le_of_lt h).not_gt hy)
 
 /-- A point where `f₀ > c''` is a critical point of the function of a stage exactly when it is

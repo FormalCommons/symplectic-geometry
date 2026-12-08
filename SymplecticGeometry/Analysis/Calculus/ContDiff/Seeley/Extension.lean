@@ -307,8 +307,7 @@ private theorem ftaylorSeriesWithin_eq_zero (h1 : ∀ z : ℝ × E, 1 ≤ z.1 �
     {s : Set (ℝ × E)} {z : ℝ × E} (hz : 1 < z.1) (m : ℕ) :
     ftaylorSeriesWithin ℝ h s z m = 0 := by
   have hev : h =ᶠ[𝓝[s] z] (0 : ℝ × E → F) := eventually_nhdsWithin_of_eventually_nhds <|
-    eventually_of_mem ((isOpen_lt continuous_const continuous_fst).mem_nhds hz)
-      fun y hy ↦ h1 y (le_of_lt hy)
+    (continuousAt_fst.eventually_const_lt hz).mono fun y hy ↦ h1 y hy.le
   simp only [ftaylorSeriesWithin]
   rw [hev.iteratedFDerivWithin_eq (h1 z hz.le), iteratedFDerivWithin_zero, Pi.zero_apply]
 
@@ -456,11 +455,11 @@ private theorem contDiffOn_seeleyCutoff_smul {f : ℝ × E → F} {U : Set E}
   intro z hz
   rcases lt_or_ge z.1 1 with hz₁ | hz₁
   · have hfz : ContDiffWithinAt ℝ ∞ f (Ici 0 ×ˢ U) z := by
-      refine (contDiffWithinAt_inter ((isOpen_lt continuous_fst continuous_const).mem_nhds
-        hz₁)).1 ((hf z ⟨⟨hz.1, hz₁.le⟩, hz.2⟩).mono fun y hy ↦ ⟨⟨hy.1.1, hy.2.le⟩, hy.1.2⟩)
+      refine (contDiffWithinAt_inter (continuousAt_fst.eventually_lt_const hz₁)).1
+        ((hf z ⟨⟨hz.1, hz₁.le⟩, hz.2⟩).mono fun y hy ↦ ⟨⟨hy.1.1, hy.2.le⟩, hy.1.2⟩)
     exact ((contDiff_seeleyCutoff.comp contDiff_fst).contDiffWithinAt).smul hfz
   · refine (contDiffAt_const (c := (0 : F))).congr_of_eventuallyEq ?_ |>.contDiffWithinAt
-    filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds
+    filter_upwards [continuousAt_fst.eventually_const_lt
       (show (3 / 4 : ℝ) < z.1 by linarith)] with y hy
     rw [seeleyCutoff_eq_zero_of_le (le_of_lt hy), zero_smul]
 

@@ -193,8 +193,8 @@ theorem one_add_mvfderiv_log_deriv_comp_pos {y : M} (hy : f y < c) :
     (by rw [Flow.map_zero_apply]; exact hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hy)
   rw [Flow.map_zero_apply] at h
   have hS : {s | f (hW.flow s y) < c} ∈ 𝓝 (0 : ℝ) :=
-    (isOpen_lt (hW.isGeneralizedMorse.contMDiff.continuous.comp
-      (hW.isMIntegralCurve_flow y).continuous) continuous_const).mem_nhds
+    (hW.isGeneralizedMorse.contMDiff.continuous.comp
+      (hW.isMIntegralCurve_flow y).continuous).continuousAt.eventually_lt_const
       (show f (hW.flow 0 y) < c by rwa [Flow.map_zero_apply])
   have hm : MonotoneOn (fun s ↦ Real.log (deriv κ (f (hW.flow s y)))) {s | f (hW.flow s y) < c} :=
     fun _ _ _ ht hst ↦ monotoneOn_log_deriv (hκ.differentiableOn (by simp)) hκl hmono

@@ -1003,7 +1003,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
   -- An open `U ∋ p` in `{f > 0}` in which `p` is the only critical point of `f`.
   obtain ⟨t, ht, hto, hpt⟩ := eventually_nhds_iff.1
     ((eventually_nhdsWithin_iff.1 hpf.eventually_notMem_criticalPoints).and
-      (continuousAt_const.eventually_lt hfc.continuousAt hp))
+      (hfc.continuousAt.eventually_const_lt hp))
   set U : TopologicalSpace.Opens M := ⟨t, hto⟩
   have h0 : ∀ x ∈ U, X x = 0 → x = p := fun x hx hX ↦
     by_contra fun hne ↦ (ht x hx).1 hne (hW.isGradientLike.eq_zero_iff.1 hX)

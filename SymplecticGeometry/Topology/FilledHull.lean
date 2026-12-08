@@ -285,8 +285,8 @@ theorem filledSublevel_subset_interior (hh : Continuous h) (hcc : c < c') :
   rw [filledSublevel_def, filledSublevel_def]
   exact IsClosed.setOfPred_isCompact_closure_connectedComponentIn_compl_subset_interior
     (isClosed_le hh continuous_const) fun x (hx : h x ≤ c) ↦ mem_interior_iff_mem_nhds.2 <|
-      mem_of_superset ((isOpen_lt hh continuous_const).mem_nhds (show h x < c' from
-        hx.trans_lt hcc)) fun _ (hy : h _ < c') ↦ hy.le
+      (hh.continuousAt.eventually_lt_const (hx.trans_lt hcc)).mono
+        fun _ ↦ le_of_lt
 
 /-- The frontier of a filled sublevel set lies on the level set. -/
 theorem frontier_filledSublevel_subset (hh : Continuous h) :

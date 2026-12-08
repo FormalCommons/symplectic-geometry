@@ -177,7 +177,7 @@ theorem of_isSmoothDisc_slice {x : B} {γ' : Path x x} {D : ℝ × ℝ → B}
   · rcases lt_or_ge ‖z‖ (1 / 2) with hz | hz
     · -- Near the origin, the map is the centre of the disc.
       refine (contMDiffAt_const (c := x)).congr_of_eventuallyEq ?_
-      filter_upwards [continuous_norm.continuousAt.eventually_lt continuousAt_const hz] with y hy
+      filter_upwards [continuous_norm.continuousAt.eventually_lt_const hz] with y hy
       have : ψ ‖y‖ = 0 := Real.smoothTransition.zero_of_nonpos (by simp at hy; linarith)
       simp only [this, mul_zero]
       exact hD.apply_zero_eq _

@@ -762,8 +762,8 @@ theorem exists_forall_π_flow_mem_ball_and_ι_eq
   have hW₀ : (chartBall 𝓘(ℝ, E) p (min r₀ (r₁ / 2) / 2) : Set M) ∩
       {x | f p - ε' < f x} ∈ 𝓝 p :=
     inter_mem (chartBall_mem_nhds _ p (by positivity))
-      (continuousAt_const.eventually_lt
-        hW.isGeneralizedMorse.contMDiff.continuous.continuousAt (by simp [hε']))
+      (hW.isGeneralizedMorse.contMDiff.continuous.continuousAt.eventually_const_lt
+        (by simp [hε']))
   obtain ⟨δ, hδ, hδW⟩ := Metric.mem_nhds_iff.1
     ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
       (by rwa [D.ι_zero]))
