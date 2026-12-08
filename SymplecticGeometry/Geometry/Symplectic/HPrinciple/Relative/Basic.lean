@@ -267,7 +267,7 @@ private theorem exists_seq_of_stages {g : M → ℝ} (hg : Continuous g) {e : �
     obtain ⟨n, hn⟩ := hUcov x
     have h := SmoothTwoForm.isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot.1
       (hΦnd n (seq n) l hl 1) x
-    rwa [SmoothForm.bilinFormAt_def, ← hεU n l x hn, ← SmoothForm.bilinFormAt_def] at h
+    rwa [SmoothForm.bilinFormAt_eq_of_apply_eq (hεU n l x hn).symm] at h
   · refine infiniteConcat_mem
       (s := {σ : SmoothTwoForm I M | mextDerivₗ I 2 σ = 0 ∧ σ - α₀ ∈ exactForms I M 2})
       (fun n t ↦ ⟨(hΦP₀ n (seq n) l hl t).1, ?_⟩) (hεc l) t
