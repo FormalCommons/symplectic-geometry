@@ -317,7 +317,29 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) (hιU₀ := sorry)
   obtain ⟨U, hUo, hUc, hιU, hUU₀, κ, hκ, hκ', hκ'', hκid, hκ0, ψ', hψ', hψ'φ, c₀, hc₀, V', hV'o,
     hV'O, hV'ψ, hV'1, hKV', hκU, ha₂ψ, hψs, hψK, hψc₀, hψι, hψcrit⟩ := H
-  sorry
+  /- Step 8: the open set `W` where `ψ'` is strictly plurisubharmonic, its Stein structure,
+  and the open set `O₈` where that structure is the end structure. -/
+  have hpφ' : φ' p = f p := by
+    rw [hφ', Set.piecewise_eq_of_mem _ _ _ (hι'0 ▸ hι'W₂ 0), (hN'fix p hpN').2.2, hp₁]
+  set W : TopologicalSpace.Opens M :=
+    ⟨{x | x ∈ O₇ ∧ ∀ q, IntegrableModel.val hJ q = x →
+      IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hψ') q}, sorry⟩ with hWdef
+  have hWO₇ : W ≤ O₇ := fun x hx ↦ hx.1
+  obtain ⟨-, σS, XS, hSt, -⟩ := exists_isSteinStructureOn_restrictOpen_of_le hJ hψ' hWO₇
+    fun q hq ↦ hq.2 q rfl
+  set O₈ : Set M := ((W : Set M) ∩ f ⁻¹' Set.Iio (-2 * ε)) ∪
+    ((W : Set M) ∩ V' ∩ W₁ ∩ (N' \ K₁)) ∪ ((W : Set M) ∩ V' ∩ W₂) with hO₈
+  have hO₈o : IsOpen O₈ :=
+    ((W.isOpen.inter (isOpen_Iio.preimage hfc)).union
+      (((W.isOpen.inter hV'o).inter W₁.isOpen).inter (hN'.sdiff hK₁.isClosed))).union
+      ((W.isOpen.inter hV'o).inter hW₂o)
+  have hO₈W : O₈ ⊆ W := by
+    rintro x ((hx | hx) | hx)
+    · exact hx.1
+    · exact hx.1.1.1
+    · exact hx.1.1
+  refine ⟨ψ', c₀, hpφ' ▸ hι'0 ▸ hc₀, W, σS, XS, hSt, sorry, O₈, hO₈o, hO₈W, sorry, sorry,
+    sorry, sorry⟩
 
 end SymplecticGeometry
 
