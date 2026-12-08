@@ -88,30 +88,20 @@ omit [FiniteDimensional ℂ E] in
 /-- The definite split of the critical Hessian of `f₁` at `p` along the tangent image of `ι` at `0`
 passes to a map `ι'` equal to `ι` near `0` with `ι' 0 = p`, and to a function `φ'` equal to `f₁`
 near `p`, in the form that the relative surrounding reads. -/
-private theorem hessianData_of_eventuallyEq {F : Type*} [NormedAddCommGroup F]
+private theorem hasDefiniteSplit_of_eventuallyEq {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {ι ι' : F → M} (hι : ι' =ᶠ[𝓝 0] ι) {p : M} (h0 : ι' 0 = p)
     {φ' f₁ : M → ℝ} (hφ : φ' =ᶠ[𝓝 p] f₁) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
     (hH : LinearMap.BilinForm.HasDefiniteSplit (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 : F →L[ℝ] E).range
       (J.toEndomorphism p : E →L[ℝ] E).toLinearMap (criticalHessian 𝓘(ℝ, E) f₁ p).toBilinForm) :
-    ∃ C₁ : Submodule ℝ E, (∀ v ∈ C₁, J.toEndomorphism (ι' 0) v ∈ C₁) ∧
-    IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap ⊔
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J.toEndomorphism (ι' 0)).toLinearMap) C₁ ∧
-    ((-(criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap).restrict
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap)).PosDef ∧
-    ((criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.toQuadraticMap.restrict
-      ((LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁)).PosDef ∧
-    (∀ v ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap,
-      ∀ w ∈ (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap).map
-        (J.toEndomorphism (ι' 0)).toLinearMap ⊔ C₁,
-        criticalHessian 𝓘(ℝ, E) φ' (ι' 0) v w = 0) := by
+    (criticalHessian 𝓘(ℝ, E) φ' (ι' 0)).toBilinForm.HasDefiniteSplit
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0).toLinearMap)
+      (J.toEndomorphism (ι' 0)).toLinearMap := by
   subst h0
   have hd : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' 0 = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0 := hι.mfderiv_eq
   have hHp : criticalHessian 𝓘(ℝ, E) φ' (ι' 0) = criticalHessian 𝓘(ℝ, E) f₁ (ι' 0) :=
     criticalHessian_congr_of_eventuallyEq hφ
   rw [hd, hHp]
-  exact LinearMap.BilinForm.hasDefiniteSplit_def.1 hH
+  exact hH
 
 /-- The critical points of the new function in the relative surrounding: if each critical point
 `x ∈ W` of `ψ` below `c₀` is `p` or a critical point of `f` below `0`, then each is a critical
@@ -511,7 +501,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hι'ι : ι' =ᶠ[𝓝 0] ι :=
     Filter.eventually_of_mem (isOpen_ball.mem_nhds (mem_ball_self (by linarith : (0 : ℝ) < r₃)))
       fun x hx ↦ by rw [hι', Function.comp_apply, hσ'id hx, id]
-  obtain ⟨C₁, hCJ', hC', hT', hNpos', hTN'⟩ := hessianData_of_eventuallyEq hι'ι hι'0 hφ'p hHess
+  have hsplit := hasDefiniteSplit_of_eventuallyEq hι'ι hι'0 hφ'p hHess
   -- The strict plurisubharmonicity of `f` and `φ'` read through the complex manifold of `J'` on
   -- `O₇`: on `W₁` from `hS`, as `J' = J₀` there, and on `W₂` from `hSU'`.
   have hSW₁ : IsSteinStructureOn J' σ X f W₁ :=
@@ -585,8 +575,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
     hφs hφK hφc hι'e hι'O hιR (h := hatt) (φ' := φ') (r := r₃) hr₃1
     hφ'O hφ's hφ'φ hφ'c hφ'ι
-    hφ'0 hcrit hCJ' hC' hT'
-    hNpos' hTN' (C := C₁) ha₀2 hΔc hDmf hKι
+    hφ'0 hcrit hsplit ha₀2 hΔc hDmf hKι
     (U₀ := W₂ ∩ f ⁻¹' Set.Ioi (-ε))
     (hU₀ := hW₂o.inter (isOpen_Ioi.preimage hfc)) hιU₀
   obtain ⟨U, -, -, -, hUU₀, κ, -, -, -, hκid, -, ψ', hψ', -, c₀, hc₀, V', hV'o,
