@@ -29,7 +29,8 @@ Liouville forms of the homotopy, read as the slices of one form `Λ` on `ℝ × 
 `e t = d t - m`, to an antitone cut-off from `TauCeti.exists_contDiff_antitone_cutoff` and to the
 constant `C` of `SymplecticGeometry.exists_forall_abs_mvfderiv_le_mul`. The levels `c' < c''`
 are taken so close to `m` that `f ⁻¹' Icc m c''` lies in `V`: as `f` is proper it is a closed
-map, so the values of `f` off `V` form a closed set that misses `m`.
+map, so the levels whose whole fibre lies in `V` form an open set (`isClosedMap_iff_kernImage`)
+around `m`.
 
 ## Main results
 
