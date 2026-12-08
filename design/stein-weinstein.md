@@ -17903,14 +17903,16 @@ The rows.
     `criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' b = {p}`: a step
     `s : SteinSublevelStep S.J S.σ S.X S.f S.a b p` (row 19, whose
     `hl`, `hb`, `hp` and `hcrit` come from the fields and the API) and
-    a `δ > 0` with `s.ρ 1 + δ ≤ s.c''`, `s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆
-    s.O'`, and every critical point of `s.ft 1` with value above
-    `s.ρ 1` in `f₀ ⁻¹' Ioi b`, where `s.ft 1 = f₀`.
-  - `SteinStage.next`: from such `s` and `δ`, and `a' < l'` with `l'` in
-    `Ioo (s.ρ 1) (s.ρ 1 + δ)`, the stage
+    a `δ > 0` with `s.ρ 1 + δ ≤ s.c''` such that every
+    `l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ)` has `s.ft 1 ⁻¹' Iic l' ⊆ s.O'`, is a
+    regular value of `s.ft 1`, and has every critical point of `s.ft 1`
+    with value at least `l'` in `f₀ ⁻¹' Ioi b`, where `s.ft 1 = f₀`
+    (all three from
+    `SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`).
+  - `SteinStage.next`: from such `s`, and `a' < l' ≤ s.c''` with the
+    three facts above at `l'`, the stage
     `(s.σt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
-    `s.c''`, and rate `S.μ + s.μ`; `l'` is regular as `s.ft 1` has no
-    critical value in that window.
+    `s.c''`, and rate `S.μ + s.μ`; its fields on `l'` are those facts.
 
   The proofs are the deduction after facts 1–5 above, with
   `SteinSublevelStep.isRegularValue_ft` for the barrier levels. Rows 20

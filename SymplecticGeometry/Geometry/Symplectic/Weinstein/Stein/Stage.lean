@@ -18,7 +18,7 @@ the state of that induction between two steps, and the passage from one state to
 
 ## Main declarations
 
-* `SymplecticGeometry.SteinStage ω₀ X₀ f₀`: a stage. It holds a Weinstein structure `(ω, X, f)`,
+* `SymplecticGeometry.SteinStage ω₀ X₀ f₀`: a stage. It holds a Weinstein structure `(σ, X, f)`,
   an almost complex structure `J` and an open set `O` on which `(J, σ, X, f)` is a Stein
   structure, levels `a < l ≤ c''` with `l` a regular value of `f` and `{f ≤ l} ⊆ O`, and a rate
   `μ`. On `{f₀ ≥ c''}` the structure is `(exp μ • ω₀, X₀, f₀)`; on `{f₀ < c''}` the function `f`
@@ -32,9 +32,10 @@ the state of that induction between two steps, and the passage from one state to
 * `SymplecticGeometry.SteinStage.init`: the stage at the start, with `O = ⊥`, `c'' = l` and
   `μ = 0`, when `f₀ > l` everywhere.
 * `SymplecticGeometry.SteinStage.exists_steinSublevelStep`: a step across the next critical point
-  `p` of `f₀` above `c''`, with a margin `δ > 0` above its marked level.
-* `SymplecticGeometry.SteinStage.next`: the stage after such a step, with its levels in that
-  margin and rate `μ` plus that of the step.
+  `p` of `f₀` above `c''`, with a margin `δ > 0` above its marked level in which every level can
+  be the next `l`.
+* `SymplecticGeometry.SteinStage.next`: the stage after such a step, at a level of that margin,
+  with rate `μ` plus that of the step.
 
 The stage keeps no index of the critical points: the recursion that uses it reads the next point
 and level off its own enumeration.
@@ -179,7 +180,7 @@ def init (hW₀ : IsWeinsteinStructure ω₀ X₀ f₀) (J : SmoothAlmostComplex
   a_lt_l := hal
   l_le_c'' := le_rfl
   preimage_Iic_l_subset x hx := absurd (hl x) (mem_Iic.1 hx).not_gt
-  isRegularValue_l := isRegularValue_iff.2 fun x hx ↦ absurd hx (hl x).ne'
+  isRegularValue_l := isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ (hl x).ne' hx
   σ_apply_of_le _ := by simp
   X_apply_of_le _ := rfl
   f_apply_of_le _ := rfl
@@ -207,15 +208,17 @@ end init
 critical point of `f₀` with `c'' < f₀ p`, and `b` a regular value of `f₀` such that `p` is the
 only critical point of `f₀` with value in `(c'', b]`. Then there is a step
 `s : SteinSublevelStep S.J S.σ S.X S.f S.a b p` across `p`, and a `δ > 0` with
-`s.ρ 1 + δ ≤ s.c''`, such that the sublevel `{s.ft 1 ≤ s.ρ 1 + δ}` lies in `s.O'` and every
-critical point of `s.ft 1` with value above `s.ρ 1` lies in `{f₀ > b}`. -/
+`s.ρ 1 + δ ≤ s.c''`, such that every level `l'` in `(s.ρ 1, s.ρ 1 + δ)` has its sublevel of
+`s.ft 1` in `s.O'`, is a regular value of `s.ft 1`, and every critical point of `s.ft 1` with
+value at least `l'` lies in `{f₀ > b}`. -/
 theorem exists_steinSublevelStep [T2Space M] {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ p) (hpc : S.c'' < f₀ p) {b : ℝ}
     (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ b)
     (hcrit : criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' b = {p}) :
     ∃ s : SteinSublevelStep S.J S.σ S.X S.f S.a b p, ∃ δ > 0, s.ρ 1 + δ ≤ s.c'' ∧
-      s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆ s.O' ∧
-      criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ioi (s.ρ 1) ⊆ f₀ ⁻¹' Ioi b := by
+      ∀ l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ), s.ft 1 ⁻¹' Iic l' ⊆ s.O' ∧
+        IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l' ∧
+        criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' ⊆ f₀ ⁻¹' Ioi b := by
   have hpb : f₀ p ≤ b := (show p ∈ criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' b from
     hcrit ▸ rfl).2.2
   have hfp : S.f p = f₀ p := S.f_apply_of_le hpc.le
@@ -237,27 +240,22 @@ theorem exists_steinSublevelStep [T2Space M] {p : M}
     (S.isManifoldNondegenerateCriticalPoint_of_lt hp hpc)
     hcrit' S.a_lt_l
   obtain ⟨δ, hδ, hδc, hδl⟩ := s.exists_pos_forall_mem_Ioo_preimage_Iic_subset hcrit'
-  refine ⟨s, δ / 2, half_pos hδ, by linarith, fun x hx ↦ ?_, fun x ⟨hx, hxρ⟩ ↦ ?_⟩
-  · refine (hδl (s.ρ 1 + 3 * δ / 4) ⟨by linarith, by linarith⟩).1 ?_
-    exact (mem_Iic.1 hx).trans (by linarith)
-  · -- Test the critical point against a level of the margin below its value.
-    have hmem : min (s.ft 1 x) (s.ρ 1 + δ / 2) ∈ Ioo (s.ρ 1) (s.ρ 1 + δ) :=
-      ⟨lt_min hxρ (by linarith), (min_le_right _ _).trans_lt (by linarith)⟩
-    have h : x ∈ criticalPoints 𝓘(ℝ, E) S.f ∩ S.f ⁻¹' Ioi b := by
-      rw [← (hδl _ hmem).2.2]
-      exact ⟨hx, min_le_left _ _⟩
-    rw [← S.preimage_Ioi_of_le (hpc.trans_le hpb).le]
-    exact h.2
+  refine ⟨s, δ, hδ, hδc, fun l' hl' ↦ ⟨(hδl l' hl').1, (hδl l' hl').2.1, fun x hx ↦ ?_⟩⟩
+  -- Above `b ≥ c''`, the function `S.f` has the superlevel set of `f₀`.
+  rw [← S.preimage_Ioi_of_le (hpc.trans_le hpb).le]
+  exact ((hδl l' hl').2.2 ▸ hx).2
 
 /-- **The stage after a step.** Let `S` be a stage, `p` a point with `c'' < f₀ p`, and `s` a step
-across `p` out of `S` with a margin `δ` as in
-`SymplecticGeometry.SteinStage.exists_steinSublevelStep`. Then for levels `a' < l'` with `l'` in
-`(s.ρ 1, s.ρ 1 + δ)`, the end `(s.σt 1, s.Xt 1, s.ft 1)` of the step, Stein for `s.J'` on
-`s.O'`, is a stage with levels `a'`, `l'` and `s.c''`, and rate `S.μ + s.μ`. -/
+across `p` out of `S`. Let `a' < l' ≤ s.c''` be levels such that the sublevel of `s.ft 1` at `l'`
+lies in `s.O'`, `l'` is a regular value of `s.ft 1`, and every critical point of `s.ft 1` with
+value at least `l'` lies in `{f₀ > b}`, as
+`SymplecticGeometry.SteinStage.exists_steinSublevelStep` gives for `l'` in its margin. Then the
+end `(s.σt 1, s.Xt 1, s.ft 1)` of the step, Stein for `s.J'` on `s.O'`, is a stage with levels
+`a'`, `l'` and `s.c''`, and rate `S.μ + s.μ`. -/
 def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p)
-    {δ : ℝ} (hδc : s.ρ 1 + δ ≤ s.c'') (hδO : s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆ s.O')
-    (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ioi (s.ρ 1) ⊆ f₀ ⁻¹' Ioi b)
-    {a' l' : ℝ} (ha'l' : a' < l') (hl' : l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ)) :
+    {a' l' : ℝ} (ha'l' : a' < l') (hl'c : l' ≤ s.c'') (hl'O : s.ft 1 ⁻¹' Iic l' ⊆ s.O')
+    (hl' : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l')
+    (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' ⊆ f₀ ⁻¹' Ioi b) :
     SteinStage ω₀ X₀ f₀ :=
   have hSc : S.c'' < s.c'' := by
     have := s.apply_lt_m
@@ -276,14 +274,9 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
     c'' := s.c''
     μ := S.μ + s.μ
     a_lt_l := ha'l'
-    l_le_c'' := by linarith [hl'.2]
-    preimage_Iic_l_subset := fun x hx ↦ hδO ((mem_Iic.1 hx).trans hl'.2.le)
-    isRegularValue_l := isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, hx, hxl⟩ ↦ by
-      -- A critical point on the level `l'` would lie above `b`, where `s.ft 1 = f₀ > b`.
-      have hxb : b < f₀ x := hcrit ⟨hx, (hxl.symm ▸ hl'.1 : s.ρ 1 < s.ft 1 x)⟩
-      have hxc : s.c'' ≤ S.f x := (hle (s.c''_lt.trans hxb).le).symm ▸ (s.c''_lt.trans hxb).le
-      rw [s.ft_apply_of_le 1 hxc, hle (s.c''_lt.trans hxb).le] at hxl
-      linarith [hl'.2, s.c''_lt]
+    l_le_c'' := hl'c
+    preimage_Iic_l_subset := hl'O
+    isRegularValue_l := hl'
     σ_apply_of_le := fun {x} hx ↦ by
       rw [s.σt_apply_of_le 1 ((hle hx).symm ▸ hx), S.σ_apply_of_le (hSc.le.trans hx), smul_smul,
         ← Real.exp_add]
@@ -297,25 +290,24 @@ def next {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.�
       rcases le_or_gt S.c'' (f₀ x) with h | h
       · exact (S.f_apply_of_le h).trans_le hx.le
       · exact (S.apply_le_of_lt h).trans hSc.le
-    criticalPoints_inter_preimage_Ici_subset := fun x ⟨hx, hxl⟩ ↦
-      s.c''_lt.trans (hcrit ⟨hx, hl'.1.trans_le hxl⟩) }
+    criticalPoints_inter_preimage_Ici_subset := fun _ hx ↦ s.c''_lt.trans (hcrit hx) }
 
 section next
 
 variable {p : M} (hpc : S.c'' < f₀ p) {b : ℝ} (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p)
-  {δ : ℝ} (hδc : s.ρ 1 + δ ≤ s.c'') (hδO : s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆ s.O')
-  (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ioi (s.ρ 1) ⊆ f₀ ⁻¹' Ioi b)
-  {a' l' : ℝ} (ha'l' : a' < l') (hl' : l' ∈ Ioo (s.ρ 1) (s.ρ 1 + δ))
+  {a' l' : ℝ} (ha'l' : a' < l') (hl'c : l' ≤ s.c'') (hl'O : s.ft 1 ⁻¹' Iic l' ⊆ s.O')
+  (hl' : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft 1) l')
+  (hcrit : criticalPoints 𝓘(ℝ, E) (s.ft 1) ∩ s.ft 1 ⁻¹' Ici l' ⊆ f₀ ⁻¹' Ioi b)
 
-@[simp] theorem next_σ : (S.next hpc s hδc hδO hcrit ha'l' hl').σ = s.σt 1 := (rfl)
-@[simp] theorem next_X : (S.next hpc s hδc hδO hcrit ha'l' hl').X = s.Xt 1 := (rfl)
-@[simp] theorem next_f : (S.next hpc s hδc hδO hcrit ha'l' hl').f = s.ft 1 := (rfl)
-@[simp] theorem next_J : (S.next hpc s hδc hδO hcrit ha'l' hl').J = s.J' := (rfl)
-@[simp] theorem next_O : (S.next hpc s hδc hδO hcrit ha'l' hl').O = s.O' := (rfl)
-@[simp] theorem next_a : (S.next hpc s hδc hδO hcrit ha'l' hl').a = a' := (rfl)
-@[simp] theorem next_l : (S.next hpc s hδc hδO hcrit ha'l' hl').l = l' := (rfl)
-@[simp] theorem next_c'' : (S.next hpc s hδc hδO hcrit ha'l' hl').c'' = s.c'' := (rfl)
-@[simp] theorem next_μ : (S.next hpc s hδc hδO hcrit ha'l' hl').μ = S.μ + s.μ := (rfl)
+@[simp] theorem next_σ : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).σ = s.σt 1 := (rfl)
+@[simp] theorem next_X : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).X = s.Xt 1 := (rfl)
+@[simp] theorem next_f : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).f = s.ft 1 := (rfl)
+@[simp] theorem next_J : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).J = s.J' := (rfl)
+@[simp] theorem next_O : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).O = s.O' := (rfl)
+@[simp] theorem next_a : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).a = a' := (rfl)
+@[simp] theorem next_l : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).l = l' := (rfl)
+@[simp] theorem next_c'' : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).c'' = s.c'' := (rfl)
+@[simp] theorem next_μ : (S.next hpc s ha'l' hl'c hl'O hl' hcrit).μ = S.μ + s.μ := (rfl)
 
 end next
 
