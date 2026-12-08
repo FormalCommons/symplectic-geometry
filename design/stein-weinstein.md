@@ -190,7 +190,7 @@ fit Tau Ceti's without a change of sign.
 | `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` | the bounded parameter derivative of local stable solutions | 15b |
 | `Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean` | Hamiltonian isotopies along isotopies of compact symplectic submanifolds | 29b, 29c |
 | `Geometry/Symplectic/Weinstein/Handle/` | Weinstein cobordisms, handles and their homotopies | 15–18, and rows of 19 and 20 |
-| `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 21 |
+| `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 20k, 20m, 20n, 21 |
 | `Geometry/Symplectic/Weinstein/Complement/` | Giroux's Sections A, B and C; second milestone | 22–29 |
 
 ### `Geometry/Manifold/Morse/GradientLike.lean`
@@ -17532,7 +17532,7 @@ stops*, and the marked regular level, which replaces route (i) of
 
 #### The induction over sublevels (#13652)
 
-Rows 20a–20h and row 20 assemble row 19 into a Stein structure on the
+Rows 20a–20n and row 20 assemble row 19 into a Stein structure on the
 whole manifold, and row 21 turns it into the first milestone. Source:
 the deduction of Theorem 13.9 from the one-level step in
 [CieliebakEliashberg2012], read for a point as the parameter space,
@@ -17561,7 +17561,8 @@ it ends at*. Write `W = (ω, X, f)` for the input of a step and
    level* now lists it. The induction needs it twice: `d 1 ≤ m < b`
    puts every barrier level above `f p` above `d 1` at the end of the
    step (*Barriers*), and `d 1 > f p` makes the sublevels `D` cofinal
-   (*Properness of the limit*).
+   (*Properness of the limit*). In the code these are the fields
+   `apply_lt_ρ` and `ρ_le` of `SteinSublevelStep`, whose path is `ρ`.
 
 From 1–4: a critical point of `W'` with value above `d 1` lies outside
 `D`, so `f` has a value above `m` there; as `f` has no critical value in
@@ -17660,7 +17661,9 @@ lies in `(d_k 1, f₀ (p (k + 1)))` for a level of gap `k`, and is a
 point for the others, so every level is regular at every time.
 
 *Properness of the limit.* `f ∞ = f_{k+1}` near `D_k`, and
-`f ∞ > a_{k+1} > d_k 1 > f₀ (p k)` off it, so `{f ∞ ≤ c}` lies in
+`f ∞ > d_k 1 > f₀ (p k)` off it, since every later step has its `a`
+above `d_k 1` and keeps `{f ≤ d_k 1}` (a maintainer's comment on
+#3544), so `{f ∞ ≤ c}` lies in
 `D_k` once `f₀ (p k) ≥ c`, and is compact. When `N` is finite, `f ∞`
 is the end function of row 20h, which is proper.
 
@@ -17688,7 +17691,9 @@ before the induction (note of the review of #8716). Rows 19–21 go in a
 folder `Weinstein/Stein/`, in place of the planned
 `Weinstein/SteinHandle.lean` and `Weinstein/Stein.lean` (note of the review of #3345):
 `Stein/Handle.lean` (row 19), `Stein/Union.lean` (row 20g),
-`Stein/End.lean` (row 20h), `Stein/Exhaustion.lean` (row 20) and
+`Stein/End.lean` (row 20h), `Stein/Stage.lean` (row 20k),
+`Stein/Induction.lean` (row 20m), `Stein/Limit.lean` (row 20n),
+`Stein/Exhaustion.lean` (row 20) and
 `Stein/Basic.lean` (row 21).
 `OfStein.lean` keeps its path; it is not of the form `SteinFoo`.
 
@@ -17872,22 +17877,149 @@ The rows.
   uses it for the enumeration `p` of the critical points of `f₀` by
   value under *Levels fixed in advance*, with `S` the critical points
   and `g = f₀`. Builds on no row. 100 lines.
+- **Row 20k** (`Weinstein/Stein/Stage.lean`). One stage of the
+  induction, written once for row 20 and row 27b. The state at the start
+  of a step is the structure `SteinStage ω₀ X₀ f₀`, over the Weinstein
+  structure `(ω₀, X₀, f₀)` that the induction starts from (in row 20 the
+  end of rows 18g and 20b, in row 27b that of rows 18g and 27a). Its
+  fields: a Weinstein structure `(ω, X, f)`; `J` and `O : Opens M` with
+  `IsSteinStructureOn J ω X f O`; reals `a < l ≤ c''` with
+  `f ⁻¹' Iic l ⊆ O` and `l` a regular value of `f`; a real `μ` such that
+  `ω.val x = Real.exp μ • ω₀.val x`, `X x = X₀ x` and `f x = f₀ x`
+  wherever `c'' ≤ f₀ x`; `f x ≤ c''` wherever `f₀ x < c''`; and
+  `criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ici l ⊆ f₀ ⁻¹' Ioi c''`. Its API:
+  `f ⁻¹' Ioi c'' = f₀ ⁻¹' Ioi c''`; a critical point of `f₀` above
+  `c''` is one of `f`, nondegenerate if it is for `f₀`; every regular
+  value of `f₀` above `c''` is one of `f`. Declarations:
+  - `SteinStage.init`: for `hW₀ : IsWeinsteinStructure ω₀ X₀ f₀`, any
+    `J` and `a < l` with `∀ x, l < f₀ x`, the stage
+    `(ω₀, X₀, f₀, J, ⊥)` with `c'' = l` and `μ = 0`
+    (`isSteinStructureOn_bot`; `{f₀ ≤ l}` is empty, so `l` is regular
+    and the last field holds trivially).
+  - `SteinStage.exists_steinSublevelStep`: for a stage `S` on a
+    Hausdorff `M`, a nondegenerate critical point `p` of `f₀` with
+    `S.c'' < f₀ p`, and a regular value `b` of `f₀` with
+    `criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' b = {p}`: a step
+    `s : SteinSublevelStep S.J S.ω S.X S.f S.a b p` (row 19, whose
+    `hl`, `hb`, `hp` and `hcrit` come from the fields and the API) and
+    a `δ > 0` with `s.ρ 1 + δ ≤ s.c''`, `s.ft 1 ⁻¹' Iic (s.ρ 1 + δ) ⊆
+    s.O'`, and every critical point of `s.ft 1` with value above
+    `s.ρ 1` in `f₀ ⁻¹' Ioi b`, where `s.ft 1 = f₀`.
+  - `SteinStage.next`: from such `s` and `δ`, and `a' < l'` in
+    `Ioo (s.ρ 1) (s.ρ 1 + δ)`, the stage
+    `(s.σt 1, s.Xt 1, s.ft 1, s.J', s.O')` with levels `a'`, `l'` and
+    `s.c''`, and rate `S.μ + s.μ`; `l'` is regular as `s.ft 1` has no
+    critical value in that window.
+
+  The proofs are the deduction after facts 1–5 above, with
+  `SteinSublevelStep.isRegularValue_ft` for the barrier levels. Rows 20
+  and 27b read the next step's `p` and `b` off their enumeration; the
+  stage keeps no index. Builds on rows 19 and 20g. 300 lines.
+- **Row 20l** (`Weinstein/BarrierSlide.lean`). Sliding finitely many
+  barrier levels down into a window, the slides of *Barriers*.
+  `StrictMono.exists_slide`: for `v : ℕ → ℝ` strictly increasing and
+  tending to infinity, and reals `r < r' ≤ u`, there is `v'`, strictly
+  increasing and tending to infinity, with `v' j = v j` when
+  `v j ∉ Ioo r u`, and `v' j ∈ Ioo r r'` with `v' j ≤ v j` when
+  `v j ∈ Ioo r u`. Proof: finitely many `v j` lie in `Ioo r u`; move
+  them by `x ↦ r + λ * (x - r)` with `0 < λ ≤ 1` small. Then
+  `isRegularBarrier_slide`: for a family `g` with no critical value of
+  any `g t` in `Ioo r u`, and every `v j ∉ Ioo r u` a regular value of
+  every `g t`, the levels `fun j t ↦ (1 - t) * v j + t * v' j` are a
+  regular barrier of `g` (`isRegularBarrier_one_sub_mul_add_mul`: a
+  moved level stays in `Ioo r u`, the others do not move). Row 20m uses
+  it with `g` constant, `r = ρ 1` of step `k`, `r'` the end of its window
+  and `u = f₀ (p (k + 1))`. Builds on row 20i. 150 lines.
+- **Row 20m** (`Weinstein/Stein/Induction.lean`). The recursion over
+  `k`, with the end step when `N` is finite. Input: on a Hausdorff `M`,
+  `hW₀ : IsWeinsteinStructure ω₀ X₀ f₀` with `f₀` Morse and
+  `InjOn f₀ (criticalPoints 𝓘(ℝ, E) f₀)`, and `b` strictly increasing,
+  tending to infinity, of regular values of `f₀`. Output: a structure
+  `SteinInduction ω₀ X₀ f₀ b` holding
+  - pieces `(ω k, X k, f k)`, `k : ℕ`, each an `IsWeinsteinHomotopy`,
+    the fields smooth sections as `IsWeinsteinHomotopy.rescale_exp_comp`
+    asks, with `(ω 0 0, X 0 0, f 0 0) = (ω₀, X₀, f₀)` and the seams
+    `ω (k + 1) 0 = ω k 1` (and for `X` and `f`);
+  - barriers `c k` of the pieces with `c 0 j 0 = b j` and the
+    hypotheses `hcc`, `hc'` (with a limit `c'`) and `hcC` of
+    `IsWeinsteinHomotopy.infiniteConcat`;
+  - `J : ℕ → SmoothAlmostComplexStructure 𝓘(ℝ, E) M` and
+    `G : ℕ → Opens M`, monotone with `⨆ k, G k = ⊤`, with
+    `IsSteinStructureOn (J k) (ω k 1) (X k 1) (f k 1) (G k)`, and, for
+    `k < n`, every time `t` and `x ∈ G k`, the piece `n` at `(t, x)`
+    and `J n` at `x` equal to the end of piece `k` and `J k` there;
+  - levels `e k` tending to infinity with `f k 1 ⁻¹' Iic (e k) ⊆ G k`
+    and `e k < f n t x` for `k < n` and `x ∉ G k`.
+
+  Name: `IsWeinsteinStructure.nonempty_steinInduction`. Construction:
+  enumerate the critical points by row 20j, `p` on `{k // k < N}`, and
+  take `β` as under *Levels fixed in advance*. Recursively over `k`, a
+  stage of row 20k with positions `v : ℕ → ℝ` of the barrier, strictly
+  increasing, tending to infinity, each regular for the stage's
+  function, each below its `a` or equal to `b j` with `b j ≥ β k`.
+  For `k < N`, piece `2 k` is the step `s` of
+  `SteinStage.exists_steinSublevelStep` at `p k` and `β k`, with the
+  constant barrier `v` (`isRegularBarrier_const` and
+  `SteinSublevelStep.isRegularValue_ft`), and the next stage is
+  `SteinStage.next`; for `k + 1 < N`, piece `2 k + 1` is
+  `IsWeinsteinHomotopy.refl` at the end of the step, with the barrier
+  of row 20l, `r = s.ρ 1`, `u = f₀ (p (k + 1))`, and the `a'` of the
+  next stage lies above the moved levels. Before and
+  after each slide the positions increase strictly in `j`, as row 20i
+  asks. Step 0 starts from `SteinStage.init`, with `a` above the `b j`
+  below `f₀ (p 0)` (the minimum of `f₀`). For `N` finite and positive,
+  piece `2 N - 1` is row 20h at the last stage, with
+  `b` the positions of gap `N - 1` and above, re-indexed, and the levels
+  below its `a` constant; the pieces after it are constant, with
+  `G k = ⊤`. `N = 0` means `M` is empty, and every piece is constant.
+  For the pieces `2 k` and `2 k + 1` with `k < N`, `G` is the open
+  sublevel, below the `a'` of the next stage, of the end of step `k`,
+  which every later piece fixes, and `e` is `s.ρ 1` of step `k`. For
+  `hcC`: level `j` is at least `min (b j) (f₀ (p k))` for the gap `k`
+  of `b j` when `N = ∞`; when `N` is finite the bound
+  comes from the `eventually_le` of row 20h's barrier, with the `b j`
+  before row 20h (approving review of #14300). Builds on rows 20h,
+  20j, 20k and 20l. 400 lines.
+- **Row 20n** (`Weinstein/Stein/Limit.lean`). The limit. For
+  `S : SteinInduction ω₀ X₀ f₀ b` on a Hausdorff `M`: the limit form,
+  field and function, `eventualValue` of the ends of the pieces, and
+  `J ∞ = SmoothAlmostComplexStructure.eventualValue S.J _`, each equal
+  on `G k` to the end of piece `k` and to `J k`; the limit function is
+  proper (`{f ∞ ≤ c} = {f k 1 ≤ c}` once `c < e k`) and bounded below,
+  and the limit triple has every field of `IsWeinsteinStructure` but
+  completeness, all local. Then:
+  - `SteinInduction.isWeinsteinStructure_rescale`: the rescaling of the
+    limit by `exp ∘ f ∞` is a Weinstein structure
+    (`IsWeinsteinStructure.of_rescale_exp_comp`);
+  - `SteinInduction.isWeinsteinHomotopy_infiniteConcat`: the pieces
+    rescaled by `IsWeinsteinHomotopy.rescale_exp_comp` glue, by
+    `IsWeinsteinHomotopy.infiniteConcat` and
+    `IsRegularBarrier.infiniteConcat`, to a Weinstein homotopy from the
+    rescaling of `(ω₀, X₀, f₀)` to the rescaled limit, with barrier from
+    `b` to `c'`; the rescaled pieces stabilize as the pieces do, since
+    the rescaled form and field at a point depend only on the germs
+    there (`rescaledForm`, `rescaledField`; the building issue searches
+    `Liouville/Rescale.lean` for this locality and adds it there if
+    missing);
+  - `SteinInduction.isSteinStructureOn_top`: `J ∞`, the rescaled limit
+    form and field, and `exp ∘ f ∞` are a Stein structure on `⊤`: on
+    each `G k`, `.rescale_comp` with `κ = exp` on the Stein structure of
+    piece `k`, then `.congr`, then `.iSup`.
+
+  Builds on rows 20d, 20e, 20g and 20m. 400 lines.
 - **Row 20** (`Weinstein/Stein/Exhaustion.lean`). The theorem
   `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`:
   for `M` Hausdorff and `hW : IsWeinsteinStructure ω X f`, there are
   an almost complex structure `J'` and a Weinstein structure
   `(ω', X', f')` with `AreWeinsteinHomotopic ω X f ω' X' f'` and
-  `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b, with one
-  constant barrier `b`; the enumeration of the critical points by row
-  20j; the steps above by row 19 and row 20h, each
-  rescaled by row 20e, with the slides of *Barriers* between them, each
-  with the barrier of row 20i; their
-  gluing by row 20d, with the barrier of *Barriers*, which starts at
-  `b`, with `W ∞` and `J ∞` and the Stein structure of the
-  rescaled `W ∞` on `⊤` by row 20g (`.congr` on each `D_k`, then
-  `.iSup`); `isWeinsteinHomotopy_rescale` at the start and row 20f at
-  the end; joined by `IsWeinsteinHomotopy.trans` at matching barriers.
-  The function `f'` is `exp ∘ f ∞`. 400 lines.
+  `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b with one
+  constant barrier `b`, giving `(ω₀, X₀, f₀)`; then
+  `isWeinsteinHomotopy_rescale` to its rescaling by `exp ∘ f₀`; then
+  row 20n for the `SteinInduction` of row 20m; then row 20f, with the
+  form and the field fixed, from `f ∞` to `exp ∘ f ∞`, with barrier
+  `c'`; joined by `IsWeinsteinHomotopy.trans` at matching barriers.
+  The function `f'` is `exp ∘ f ∞`, and Stein on `⊤` is
+  `SteinInduction.isSteinStructureOn_top`. 200 lines.
 
 #### Real analytic approximation and complexification
 
@@ -20280,7 +20412,9 @@ function by less than `ε` everywhere, also near the top level, which
 the steps below must keep.
 
 *The steps (27b).* As in *The induction over sublevels*, with its
-*Levels fixed in advance*, *The steps* and *Barriers*, cut at `N`:
+*Levels fixed in advance*, *The steps* and *Barriers*, cut at `N`, and
+through the stages of row 20k (`SteinStage.init`,
+`SteinStage.exists_steinSublevelStep` and `SteinStage.next`):
 row 18g with `U = f ⁻¹' Iio c'`, then 27a with the same `U`, give `f₀`
 Morse with distinct critical values, equal to `f`, with `X` and `ω`,
 on `{f ≥ c'}`; its critical points `p 1, …, p N`, by value, lie in
@@ -20752,9 +20886,9 @@ with the interior of `W`, and `ψ` there.
   `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`.
   200 lines.
 
-27b builds on 27a and row 19, 27c on 27b, 27d on 27c, 27d1 and 27d2;
-27d1 and 27d2 build only on rows already on `main`. 27e4 builds on
-27e1, 27e2 and 27e3, 27e5 on 27d and 27e4.
+27b builds on 27a and rows 19 and 20k, 27c on 27b, 27d on 27c, 27d1
+and 27d2; 27d1 and 27d2 build only on rows already on `main`. 27e4
+builds on 27e1, 27e2 and 27e3, 27e5 on 27d and 27e4.
 
 *The open complement (27f, 27g, 27).* Row 27 restricts 27e5 to the
 interior of the domain, carries it to the complement of `Z` by row 26,
@@ -21541,7 +21675,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 20h | The end without critical points | `Stein/End.lean` | 16c, 20g | 450 |
 | 20i | A barrier that moves linearly | `Weinstein/Homotopy.lean` | 7 | 60 |
 | 20j | Enumerating a set by the values of a function | `Order/SuccPred/LinearLocallyFinite.lean` | — | 100 |
-| 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 19, 20b, 20d, 20e, 20f, 20g, 20h, 20i, 20j | 400 |
+| 20k | One stage of the induction over sublevels | `Stein/Stage.lean` | 19, 20g | 300 |
+| 20l | Sliding barrier levels into a window | `Weinstein/BarrierSlide.lean` | 20i | 150 |
+| 20m | The recursion over the critical points | `Stein/Induction.lean` | 20h, 20j, 20k, 20l | 400 |
+| 20n | The limit of the induction | `Stein/Limit.lean` | 20d, 20e, 20g, 20m | 400 |
+| 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 20b, 20f, 20n | 200 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Stein/Basic.lean` | 9, 20, 27d2 | 150 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
 | 22b | The model form on a disc bundle | `Fibration/DiscBundle/Basic.lean` | — | 400 |
@@ -21583,7 +21721,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
 | 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
 | 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
-| 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
+| 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 20k, 27a | 400 |
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
 | 27d1 | Refactor: Weinstein structures pull back along a diffeomorphism between two models | `Weinstein/Basic.lean` | 5 | 40 |
 | 27d2 | A Stein structure on the whole manifold as a Stein function on its complex manifold | `Stein/Global.lean` | 5, 19f1, 19j | 120 |
