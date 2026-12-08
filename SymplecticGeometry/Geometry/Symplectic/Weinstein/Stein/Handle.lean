@@ -52,9 +52,9 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
 * `SymplecticGeometry.SteinSublevelStep.ft_apply_of_apply_le` (and the same for the form, the
-  field and `J'`), `SymplecticGeometry.SteinSublevelStep.le_ft_apply` and
+  field and `J'`), `SymplecticGeometry.SteinSublevelStep.le_ft_apply_of_le` and
   `SymplecticGeometry.SteinSublevelStep.lt_ft_apply`: a step fixes the sublevel `{f ≤ a}`
-  pointwise, keeps `{f ≥ a}` at least `a`, and keeps `{f > a}` above `a`.
+  pointwise, keeps `{f ≥ v}` at least `v` for every `v ≤ a`, and keeps `{f > a}` above `a`.
 * `SymplecticGeometry.SteinSublevelStep.preimage_Iic_ft_of_le` and
   `SymplecticGeometry.SteinSublevelStep.preimage_Iio_ft_of_le`: at every level `v ≤ a`, each
   function of a step has the sublevel sets of `f`.
@@ -331,14 +331,6 @@ theorem lt_ft_apply (t : unitInterval) {x : M} (hx : a < f x) : a < s.ft t x := 
   · rw [s.ft_apply_of_le t h.le]
     exact hx
 
-/-- Every function of the homotopy stays at least `a` where `f` does: at a point of `{f = a}` it
-is `f`, and where `f > a` it stays above `a`. -/
-theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x := by
-  rcases hx.lt_or_eq with h | h
-  · exact (s.lt_ft_apply t h).le
-  · rw [s.ft_apply_of_apply_le t h.ge]
-    exact h.le
-
 /-- At every level `v ≤ a`, every function of the homotopy has the sublevel set of `f`: it is
 `f` on `{f ≤ a}`, and stays above `a` where `f` does. -/
 theorem preimage_Iic_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
@@ -353,6 +345,11 @@ theorem preimage_Iio_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
   Set.EqOn.preimage_eq_of_subset (s := Iic a) (fun _ ↦ s.ft_apply_of_apply_le t)
     (Iio_subset_Iic_self.trans (Iic_subset_Iic.2 hv))
     fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t (not_le.1 h))).le.not_gt hx
+
+/-- At every level `v ≤ a`, every function of the homotopy stays at least `v` where `f` does. -/
+theorem le_ft_apply_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) {x : M} (hx : v ≤ f x) :
+    v ≤ s.ft t x :=
+  not_lt.1 fun h ↦ hx.not_gt ((s.preimage_Iio_ft_of_le t hv).le h)
 
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where
