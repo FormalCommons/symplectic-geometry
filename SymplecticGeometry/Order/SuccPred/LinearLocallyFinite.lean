@@ -71,10 +71,12 @@ theorem InjOn.exists_equiv_strictMono_of_finite_inter_preimage_Iic {g : α → �
     let e := Fintype.orderIsoFinOfCardEq T rfl
     refine ⟨Fintype.card T, ((Equiv.subtypeEquivRight fun k ↦ ENat.natCast_lt_natCast).trans
       Fin.equivSubtype.symm).trans e.toEquiv, fun k l hkl ↦ ?_⟩
-    exact Subtype.strictMono_coe _ (e.strictMono (by simpa [Fin.lt_def] using hkl))
+    simp only [Equiv.trans_apply, OrderIso.coe_toEquiv, Subtype.coe_lt_coe, e.lt_iff_lt]
+    simpa [Fin.lt_def] using hkl
   · obtain ⟨e⟩ := Infinite.nonempty_orderIso_nat_of_finite_inter_Iic hfin hT
-    exact ⟨⊤, (Equiv.subtypeUnivEquiv ENat.natCast_lt_top).trans e.symm.toEquiv,
-      fun k l hkl ↦ Subtype.strictMono_coe _ (e.symm.strictMono hkl)⟩
+    refine ⟨⊤, (Equiv.subtypeUnivEquiv ENat.natCast_lt_top).trans e.symm.toEquiv, fun k l hkl ↦ ?_⟩
+    simpa only [Equiv.trans_apply, OrderIso.coe_toEquiv, Subtype.coe_lt_coe, e.symm.lt_iff_lt,
+      Equiv.subtypeUnivEquiv_apply] using hkl
 
 end Set
 
