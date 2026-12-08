@@ -20223,10 +20223,16 @@ equivalence of the model spaces, with Tau Ceti's
 `Diffeomorph.isManifold_chartedSpaceComp`
 and `Diffeomorph.chartedSpaceCompDiffeomorph`
 (`Geometry/Manifold/ModelTransport/Diffeomorph.lean`), which keep the
-smooth maps. 27c on the remodelled completion, with `F` and the level
-`c`, and the complex manifold of the integrable structure (row 19f1),
-as in row 21, give, in `Weinstein/Stein/Domain.lean`, with `ω_φ` the
-form of `IsSteinFunction.isWeinsteinStructure`:
+smooth maps. The diffeomorphism `chartedSpaceCompDiffeomorph` goes
+from the manifold over `𝓘(ℝ, E)` to the completion over `𝓡 (n + 1)`,
+so the Weinstein structure of the completion moves to the remodelled
+manifold by `IsWeinsteinStructure.pullback` along a diffeomorphism
+between two models (27d1 below). 27c on the remodelled completion, with
+`F` and the level `c`, and the complex manifold of the integrable
+structure (row 19f1), as in row 21, through
+`IsSteinStructureOn.exists_isSteinFunction_of_top` (27d2 below), give,
+in `Weinstein/Stein/Domain.lean`, with `ω_φ` the form of
+`IsSteinFunction.isWeinsteinStructure`:
 
 ```lean
 theorem IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq
@@ -20254,6 +20260,63 @@ forms differ by an exact form. `φ` is proper on `N`, so `N` is a Stein
 manifold of finite type in which `W` sits with its form; `∂W` is
 transverse to the Liouville field of `φ`, but it is not a level of
 `φ`.
+
+*Pulling back across models (27d1).* `IsWeinsteinStructure.pullback`
+(`Weinstein/Basic.lean`) takes `M'` over the model `𝓘(ℝ, E)` of `M`.
+The refactor lets `M'` be modelled on another finite-dimensional real
+space `E'`, with the same name, so that its uses compile as they are:
+
+```lean
+theorem IsWeinsteinStructure.pullback (hW : IsWeinsteinStructure ω X f)
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M'] [IsManifold 𝓘(ℝ, E') ∞ M']
+    (Φ : M' ≃ₘ⟮𝓘(ℝ, E'), 𝓘(ℝ, E)⟯ M) :
+    IsWeinsteinStructure (SmoothForm.mpullback Φ Φ.contMDiff ω)
+      (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X) (f ∘ Φ)
+```
+
+The lemmas of its proof already allow two models: Tau Ceti's
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
+`MDifferentiable.isCompleteVectorField_of_surjective` and
+`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
+library's `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`,
+`IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
+and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
+`IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
+`chartedSpaceCompDiffeomorph`, with `E'` the complex `E` and `E` the
+model `EuclideanSpace ℝ (Fin (n + 1))` of the completion.
+
+*A Stein structure on the whole manifold (27d2).* For `M : Type u` over
+`𝓘(ℝ, E)`, `E` a finite-dimensional complex normed space, a Stein
+structure on `⊤` whose function is a Weinstein function is a Stein
+function on the complex manifold of `J`, with its form and field (`ω_φ`
+as in 27d). In
+`Weinstein/Stein/Global.lean`:
+
+```lean
+theorem IsSteinStructureOn.exists_isSteinFunction_of_top
+    (h : IsSteinStructureOn J σ X f ⊤) (hW : IsWeinsteinStructure σ X f) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (e : N ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
+      (φ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯),
+      ⇑φ = f ∘ e ∧ IsSteinFunction E φ ∧
+      SmoothForm.mpullback e e.contMDiff σ = ω_φ ∧
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e X = dCLiouvilleField φ ∧
+      IsWeinsteinStructure ω_φ (dCLiouvilleField φ) φ
+```
+
+`N` is `(J.restrictOpen ⊤).IntegrableModel h.isIntegrable` and `φ`
+is `IntegrableModel.compVal`. The map `IntegrableModel.val` is a local
+diffeomorphism (`isLocalDiffeomorph_val`), injective, with range `⊤`,
+so Mathlib's `IsLocalDiffeomorph.diffeomorphOfBijective` makes it
+`e`. Strict plurisubharmonicity and the form are the fields
+`isStrictlyPlurisubharmonic` and `mpullback_eq` of `h`; the field
+follows from `mfderiv_dCLiouvilleField` since `de` is invertible;
+properness and the lower bound come from `hW` through the homeomorphism
+`e`; the last conjunct is `hW.pullback e` rewritten by the three
+equalities before it. It discharges the step of 27d from 27c's
+`IsSteinStructureOn J ω X' φ ⊤` to the Stein function on `N`, and the
+same step of row 21, from row 20's structure on `⊤` to `ψ` and `e`.
 
 *The boundary as a level (27e).* Giroux's Corollary 18 also
 makes `∂W` the regular top level of the Stein function. Here this
@@ -20500,9 +20563,14 @@ with the interior of `W`, and `ψ` there.
   400 lines.
 - 27c, `Weinstein/Stein/FiniteType.lean`: the second statement above.
   300 lines.
+- 27d1, `Weinstein/Basic.lean` (refactor of row 5):
+  `IsWeinsteinStructure.pullback` along a diffeomorphism between two
+  models. 40 lines.
+- 27d2, `Weinstein/Stein/Global.lean`:
+  `IsSteinStructureOn.exists_isSteinFunction_of_top`. 120 lines.
 - 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
   completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
-  300 lines.
+  250 lines.
 - 27e1, `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
   Lemma 19, corrected, with its `ERRATA.md` entry. 250 lines.
 - 27e2, `Geometry/Symplectic/Liouville/BoundaryRescale.lean`: the
@@ -20516,7 +20584,8 @@ with the interior of `W`, and `ψ` there.
   `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`.
   200 lines.
 
-27b builds on 27a and row 19, 27c on 27b, 27d on 27c. 27e4 builds on
+27b builds on 27a and row 19, 27c on 27b, 27d on 27c, 27d1 and 27d2;
+27d1 and 27d2 build only on rows already on `main`. 27e4 builds on
 27e1, 27e2 and 27e3, 27e5 on 27d and 27e4.
 
 *The open complement (27f, 27g, 27).* Row 27 restricts 27e5 to the
@@ -20578,7 +20647,9 @@ does.
   `W` into it, since `ι` is injective and maps `∂W` onto `ψ₀ ⁻¹' {0}`,
   and onto it, since its range is `ψ₀ ⁻¹' Iic 0`. The form of `ψ` is
   the pullback of `ω_ψ₀` along the inclusion, by
-  `four_smul_potentialForm` and `mpullback_potentialForm` with Tau Ceti's
+  `mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`
+  (`Weinstein/OfStein.lean`), which is that restriction for any
+  pseudoholomorphic map, with Tau Ceti's
   `isPseudoholomorphic_ofComplexManifold_subtype_val`, so the
   restriction of `ι` pulls it back to `σW°`. Then
   `IsSymplecticMap.isLocalDiffeomorphAt` (`σW°` is nondegenerate and
@@ -20878,7 +20949,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
 | 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
-| 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
+| 27d1 | Refactor: Weinstein structures pull back along a diffeomorphism between two models | `Weinstein/Basic.lean` | 5 | 40 |
+| 27d2 | A Stein structure on the whole manifold as a Stein function on its complex manifold | `Stein/Global.lean` | 5, 19f1, 19j | 120 |
+| 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c, 27d1, 27d2 | 250 |
 | 27e1 | Lemma 19, corrected: a strictly plurisubharmonic function with a prescribed differential along a regular level | `Complex/JConvex/BoundaryRescaling.lean` | — | 250 |
 | 27e2 | Rescaling a path of Liouville forms so that they agree along the boundary | `Liouville/BoundaryRescale.lean` | — | 350 |
 | 27e3 | Moser's argument mapping a compact set onto itself, with primitives vanishing on its frontier | `Moser/Family.lean` | — | 200 |
