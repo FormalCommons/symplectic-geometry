@@ -684,10 +684,10 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
     hW'.exists_compatible_eqOn_isTotallyReal hS' hJ₁ (isClosed_Iic.preimage hf) fun _ ↦ hcO'
   have hJB {x : M} (hx : c' < f x) : J.toEndomorphism x = J₁.toEndomorphism x :=
     hJO x fun hx' ↦ (hx.trans hx'.2).false
-  have hmem {x : M} (hx : x ∈ hf.sublevelOpens c) : f x ≤ c :=
-    ((Continuous.mem_sublevelOpens _).1 hx).le
-  refine ⟨c / 2, half_pos hc0, J, hJ, ⟨hf.sublevelOpens c,
-    fun x (hx : f x ≤ c / 2) ↦ (Continuous.mem_sublevelOpens _).2 (by linarith),
+  have hmem {x : M} (hx : x ∈ hW.sublevelOpens c) : f x ≤ c :=
+    (hW.mem_sublevelOpens.1 hx).le
+  refine ⟨c / 2, half_pos hc0, J, hJ, ⟨hW.sublevelOpens c,
+    fun x (hx : f x ≤ c / 2) ↦ hW.mem_sublevelOpens.2 (by linarith),
     fun x hx ↦ (hcD (hmem hx)).1, Set.disjoint_left.2 fun x hx ↦ (hcD (hmem hx)).2,
     fun x hx ↦ hJA x (hmem hx), ?_⟩,
     ⟨B ⊓ ⟨f ⁻¹' Set.Ioi c', isOpen_Ioi.preimage hf⟩, ⟨hpB, hc'p⟩,
