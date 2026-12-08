@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Order.Compact
@@ -226,7 +227,7 @@ a primitive of `ω`: its exterior derivative is `ω`. -/
 theorem mextDerivₗ_eq_of_val_eq_interior (hW : IsWeinsteinStructure ω X f)
     {α : SmoothForm 𝓘(ℝ, E) M ℝ 1} (hα : ∀ x, α.val x = RoughForm.interior X ω.val x) :
     mextDerivₗ 𝓘(ℝ, E) 1 α = ω :=
-  Subtype.ext <| by rw [mextDerivₗ_apply, funext hα, hW.mextDeriv_interior]
+  SmoothForm.mextDerivₗ_eq_iff.2 <| by rw [funext hα, hW.mextDeriv_interior]
 
 /-- Reparametrizing the function of a Weinstein structure `(ω, X, f)` by a smooth `h : ℝ → ℝ`
 with `h' > 0` at every value of `f` gives a Weinstein structure `(ω, X, h ∘ f)`, as long as

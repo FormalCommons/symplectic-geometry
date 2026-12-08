@@ -278,7 +278,7 @@ theorem isClosed_mpullback_snd_add_mextDerivₗ_timeExtend_and_mpullback_prodMk_
         (mpullback Prod.snd contMDiff_snd (τ 0) +
           mextDerivₗ (𝓘(ℝ, ℝ).prod I) k (timeExtend Ω)) = τ t := by
   refine ⟨(hτ.mpullback _ _).add (isClosed_mextDerivₗ _), fun t ↦ ?_⟩
-  have h : mextDerivₗ I k (β t) = τ t - τ 0 := Subtype.ext (by rw [mextDerivₗ_apply, hdβ])
+  have h : mextDerivₗ I k (β t) = τ t - τ 0 := SmoothForm.mextDerivₗ_eq_iff.2 (hdβ t)
   rw [mpullback_prodMk_mpullback_snd_add_mextDerivₗ_timeExtend, timeExtendSlice_coe, hΩ, h,
     add_sub_cancel]
 
