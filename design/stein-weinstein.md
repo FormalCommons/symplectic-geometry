@@ -188,6 +188,7 @@ fit Tau Ceti's without a change of sign.
 | `Geometry/Symplectic/Weinstein/OfStein.lean` | the Weinstein structure of a Stein function | 8, 9, 19j |
 | `Geometry/Manifold/Complex/JConvex/` | the $J$-convex toolkit of the converse | 10–14e |
 | `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` | the bounded parameter derivative of local stable solutions | 15b |
+| `Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean` | Hamiltonian isotopies along isotopies of compact symplectic submanifolds | 29b, 29c |
 | `Geometry/Symplectic/Weinstein/Handle/` | Weinstein cobordisms, handles and their homotopies | 15–18, and rows of 19 and 20 |
 | `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 21 |
 | `Geometry/Symplectic/Weinstein/Complement/` | Giroux's Sections A, B and C; second milestone | 22–29 |
@@ -18828,7 +18829,9 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   isotropic submanifolds, and its complement is symplectomorphic to the
   disc bundle of area $1/k$ in the normal bundle of `Z`, with the form of
   the connection), which follows from the milestone and Corollary 8
-  (issue 23). The page asks for both.
+  (issue 23). The page asks for both. The Hamiltonian isotopy of Remark 3
+  is 29c (*Hamiltonian isotopies of symplectic submanifolds*), applied to
+  the isotopy of zero sets along the homotopy of issue 25.
 
 Expected sizes: 400 to 500 lines each.
 
@@ -19706,7 +19709,9 @@ Issue 29 (#3553) takes the homotopy: the zero sets of
 (`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied,
 for each `t`, to the smoothness and the domination that 29a gives with
 one threshold in `k` for all `t`), so Remark 3 follows by *Hamiltonian
-flows*; that isotopy is built there, not here.
+flows*; that isotopy is built there, not here. The zero sets along the
+homotopy are the time slices of one smooth isotopy by 29z4 (*The isotopy
+of zero sets along a homotopy*, below).
 
 **Row 29a: the homotopy, with one threshold in `k`.**
 `IsUniformlyTransverse.eventually_zeroSet` takes one sequence, so applied
@@ -20859,6 +20864,379 @@ does.
 
 27g builds on 27e5; row 27 builds on 26, 27f and 27g.
 
+#### Hamiltonian isotopies of symplectic submanifolds (29b, 29c)
+
+Issue 29 passes from the smooth family of zero sets along the homotopy
+`s₀ + t • (s₁ - s₀)` to an ambient Hamiltonian isotopy. That step is
+general symplectic topology and uses nothing of Giroux's data, so rows
+29b and 29c state it for any isotopy of a compact symplectic submanifold
+and build it now, from merged files only. In
+`Geometry/Symplectic/IsotopyExtension/SymplecticSubmanifold.lean`, in
+the namespace `TauCeti.SmoothIsotopy`, with the variables of
+`IsotopyExtension/Submanifold.lean` (`M` over a boundaryless `I`,
+finite-dimensional and Hausdorff; `Q` over a boundaryless `J`, compact),
+for `σ : SmoothTwoForm I M`, `i : SmoothEmbedding J I ∞ Q M` and
+`e : SmoothIsotopy i.toContMDiffMap f₁`.
+
+**The conclusion.** Remark 3 needs only that the time-`t` map carries
+the first zero set onto the zero set at time `t`. The rows prove the
+stronger form `Φ (t, i q) = e (t, Ψ (t, q))` for a diffeotopy `Ψ` of
+`Q`, which the proof gives anyway, and the statement about images as a
+corollary. With `Ψ` the identity the statement is false: the velocity
+form of `t ↦ Φ_t ∘ i` is `i^* dH_t`, exact, for a Hamiltonian
+diffeotopy `Φ`, while on `T² × S²` with a product form, moving
+`Q = T² × {p}` by translations in the direction `θ₁` of `T²` has the
+velocity form `dθ₂` on `Q` (up to a nonzero constant), closed and not
+exact. The rows need no compactness of `M`, only σ-compactness,
+since the extension results they use do not.
+
+**The route.** Moving `e_t` along `Q` by the Moser flow of the family
+`e_t^* σ`, with the canonical primitive given by the velocity form of
+`e`, makes the velocity form vanish, and then the merged extension
+results apply in turn. Two other routes were set aside.
+`exists_hasHamiltonian_eqOn` (`IsotopyExtension/Cohomological/Basic.lean`)
+asks that `H₁(Q; ℤ)` have no nonzero map to `ℝ`, which a zero set of
+Giroux's sections need not satisfy. A Hamiltonian built directly near
+the moving submanifold, vanishing on it with a prescribed differential
+in the normal directions, would need a parametric extension lemma that
+neither library has (Tau Ceti's
+`SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq` and the localized
+Hamiltonians of `Geometry/Symplectic/Hamiltonian/Localized/Manifold.lean`
+treat one submanifold, or one point, at a time). The route below uses
+Tau Ceti's relative Poincaré lemma for families instead.
+
+**29b, the velocity form made zero.** In
+`Geometry/Manifold/SmoothIsotopy/Diffeotopy.lean`, the isotopy
+`(t, x) ↦ F (t, Ψ (t, x))` of a smooth isotopy `F` and a diffeotopy `Ψ`
+of its source, the time-dependent counterpart of
+`Diffeotopy.precompSmoothIsotopy`:
+
+```lean
+def SmoothIsotopy.precompDiffeotopy (F : SmoothIsotopy f₀ f₁) (Ψ : Diffeotopy J ∞ P) :
+    SmoothIsotopy f₀ (f₁.comp Ψ.final.toContMDiffMap)
+
+@[simp]
+theorem SmoothIsotopy.precompDiffeotopy_apply (F : SmoothIsotopy f₀ f₁)
+    (Ψ : Diffeotopy J ∞ P) (p : unitInterval × P) :
+    F.precompDiffeotopy Ψ p = F (p.1, Ψ p)
+```
+
+In `IsotopyExtension/Velocity.lean`, its velocity form: the slice at
+`t` of `(F.precompDiffeotopy Ψ).velocityForm σ` is the pullback by
+`Ψ_t` of the slice of `F.velocityForm σ` plus `ι_{X_t} F_t^* σ`, where
+`X_t = Ψ.velocity t` (`mpullback_prodMk_velocityForm_precompDiffeotopy`;
+the chain rule for `mfderiv` in the time and space variables, as in
+`mpullback_prodMk_velocityForm_restrict`). The theorem, in
+`SymplecticSubmanifold.lean`:
+
+```lean
+theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero
+    [SigmaCompactSpace M] [CompactSpace Q] {σ : SmoothTwoForm I M} (hσ : σ.IsClosed)
+    (i : SmoothEmbedding J I ∞ Q M) {f₁ : C^∞⟮J, Q; I, M⟯}
+    (e : SmoothIsotopy i.toContMDiffMap f₁)
+    (he : ∀ t,
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    ∃ Ψ : Diffeotopy J ∞ Q, (e.precompDiffeotopy Ψ).velocityForm σ = 0 ∧
+      ∀ t, TauCeti.mpullback J I (fun q ↦ e (t, Ψ (t, q))) σ.val =
+        TauCeti.mpullback J I i σ.val
+```
+
+The last conjunct is the hypothesis `he` of
+`exists_isSymplectic_extension_of_mpullback_eq` for the isotopy
+`e.precompDiffeotopy Ψ`. Steps:
+
+1. `SmoothIsotopy.exists_contMDiff_diffeomorph_forall_apply_eq`
+   (`Geometry/Manifold/SmoothIsotopy/Family.lean`), with `A = univ`,
+   gives diffeomorphisms `ψ_t` of `M` over all real `t`, jointly smooth,
+   with `ψ_t ∘ i = e_t` on `[0, 1]`. On `ℝ × Q` let `ω` be the pullback
+   of `σ` by `(t, q) ↦ ψ_t (i q)` and `γ = ω.timeInterior`. Then `ω` is
+   closed, `∂_t ω_t = dγ_t` (`SmoothForm.mextDerivₗ_timeInterior`), the
+   slice `ω_t` is `e_t^* σ` and `γ_t` is the slice of `e.velocityForm σ`
+   for `t ∈ [0, 1]`.
+2. `ω_t` is nondegenerate on an open set containing `[0, 1] × Q`
+   (`SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk`);
+   take a cut-off `ρ` equal to `1` near `[0, 1] × Q` with support in it,
+   and `Ψ` the `timeDependentFlowDiffeotopy` of `moserField ω γ ρ`,
+   complete since `Q` is compact
+   (`isCompleteVectorField_timeDependentSuspensionField_of_compactSpace`).
+   Its velocity is the Moser field (`velocity_timeDependentFlowDiffeotopy`).
+3. `Ψ_t^* ω_t = ω_0` at every point, by `moserField_rate_eq_zero` and
+   `mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_of_forall_mem_uIcc`,
+   as in the proof of `SmoothForm.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv`
+   (`Moser/Family.lean`), here with `K = univ`; the module docstring
+   credits that proof. That theorem itself does not say what the velocity
+   of its diffeotopy is, which step 4 needs.
+4. By `interior_moserField` and `ρ = 1`, `ι_{X_t} ω_t = -γ_t` on `Q`
+   for `t ∈ [0, 1]`, so the velocity form of the composite is
+   `Ψ_t^* (γ_t - γ_t) = 0`.
+
+29b builds on merged files only. About 300 lines.
+
+**29c, the Hamiltonian extension.** In `SymplecticSubmanifold.lean`:
+
+```lean
+theorem exists_isCompactlySupportedHamiltonian_apply_eq [SigmaCompactSpace M]
+    [CompactSpace Q]
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) (i : SmoothEmbedding J I ∞ Q M)
+    {f₁ : C^∞⟮J, Q; I, M⟯} (e : SmoothIsotopy i.toContMDiffMap f₁)
+    (he : ∀ t,
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    ∃ (Φ : Diffeotopy I ∞ M) (Ψ : Diffeotopy J ∞ Q), Φ.IsCompactlySupportedHamiltonian σ ∧
+      ∀ t q, Φ (t, i q) = e (t, Ψ (t, q))
+
+theorem exists_isCompactlySupportedHamiltonian_image_range_eq [SigmaCompactSpace M]
+    [CompactSpace Q] {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
+    (i : SmoothEmbedding J I ∞ Q M) {f₁ : C^∞⟮J, Q; I, M⟯}
+    (e : SmoothIsotopy i.toContMDiffMap f₁)
+    (he : ∀ t,
+      (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ).IsNondegenerate) :
+    ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
+      ∀ t, Φ.timeSlice t '' range i = range (e.timeSlice t)
+```
+
+Steps, with `Ψ` and `e' = e.precompDiffeotopy Ψ` from 29b:
+
+1. `exists_isSymplectic_extension_of_mpullback_eq`
+   (`IsotopyExtension/Submanifold.lean`) applied to `e'` gives an open
+   `U ⊇ range i` and a symplectic isotopy `F` of `U` from the inclusion,
+   with `F (t, i q) = e' (t, q)`.
+2. The slices of `F.velocityForm σ` are closed
+   (`IsSymplectic.mextDeriv_mpullback_prodMk_velocityForm`), and their
+   pullbacks along `i`, seen as an embedding into `U`, are the slices of
+   the velocity form of `e'` (the chain rule, as in step 4 of 29b), which
+   vanish by 29b.
+3. Tau Ceti's `SmoothEmbedding.exists_isSmoothForm_family_relative_primitive`
+   (`Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean`), with
+   parameter manifold `unitInterval` and degree `0`, gives an open
+   `W` with `range i ⊆ W ⊆ U` and a smooth `h` on `unitInterval × W`
+   with `dh_t` the slice of the velocity form of `F.restrict` to `W`
+   (`mpullback_prodMk_velocityForm_restrict`).
+4. `exists_hasHamiltonian_forall_apply_eq`
+   (`IsotopyExtension/Flow.lean`) with `K = range i` gives a compactly
+   supported Hamiltonian diffeotopy `Φ` with
+   `Φ (t, i q) = F (t, i q) = e (t, Ψ (t, q))`.
+
+The hypothesis `he` asks only nondegeneracy, since the pullbacks of the
+closed `σ` are closed, so every slice of `e` is a symplectic
+submanifold. The corollary follows since every `Ψ_t` is onto. If `Q`
+is empty both statements hold with the constant diffeotopy. 29c builds
+on 29b. About 150 lines.
+
+#### The isotopy of zero sets along a homotopy (29z1–29z4)
+
+Remark 3 (issue 29) needs the zero sets of the homotopy
+`s₀ + t • (s₁ - s₀)` of issue 25 to be the images of one smooth
+isotopy. Nothing in that step is symplectic, and nothing waits for
+row 28: on a compact manifold, the zero sets of a smooth family of
+sections over `[0, 1]`, each transverse to the zero section, are the
+time slices of a `SmoothIsotopy` that starts at the inclusion of the
+first one. Rows 29z1–29z4 prove this. The Remark 3 row that #15140 adds
+builds on 29z4; the domination along the homotopy with a threshold
+uniform in `t` (row 29a) gives it the joint smoothness and the
+transversality that 29z4 asks for, and the Hamiltonian extension of an
+isotopy of symplectic submanifolds (#15143) takes its isotopy.
+
+*What exists.* Searched in Mathlib, Tau Ceti and this library, by
+statement. `TauCeti.SmoothEmbedding.ofTransverseSection`
+(`Geometry/Manifold/VectorBundle/ZeroSet/Embedding.lean`) treats one
+section. Tau Ceti's `TauCeti.exists_homeomorph_prod_of_isProperMap`
+(`Morse/ProperSubmersion.lean`) is the case of a real function on a
+boundaryless manifold, and gives a homeomorphism only;
+`TauCeti.Flow.zeroLevelProductDiffeomorph` (`Flow/LevelProduct.lean`)
+gives product coordinates once a smooth flow translating the function is
+given, and that flow is what is missing; Tau Ceti's
+`Submersion/EhresmannConnection/` has connections, horizontal lifts of
+vectors and their existence on submersions, but no transport. The
+library's *Parallel transport* (part 47, merged) has transport along
+curves of the base of a proper submersion of boundaryless manifolds,
+with its smoothness in the final time
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransport_param_endTime`),
+the diffeomorphisms that agree with it on a fibre
+(`exists_diffeomorph_eqOn_parallelTransport`) and the fibres it maps
+onto each other (`bijOn_parallelTransport`), but no isotopy of
+embeddings. `ContMDiff.totalSpaceMk_timeExtend`
+(`ContMDiff/TimeExtension.lean`) proves that a family of sections over
+`ℝ` is smooth once its coordinates are the Seeley extensions of those of
+a family over `unitInterval`; the family itself is built only for
+tangent vectors (`timeExtendVectorField`).
+
+*Route.* The issue's candidate, a time-dependent field `v_t` on `X` with
+`∇_{v_t} s_t + ∂_t s_t = 0` along `{s_t = 0}`, would also need that
+the flow of `v_t` keeps each zero set on the next one, a statement that
+nothing in the library gives. The design takes the zero set of the
+whole family in space-time instead. Over `ℝ × X` the family is one
+section of the pullback of `E'` along `Prod.snd`, transverse to the zero
+section because it is so in the `X` direction; its zero set `P` is a
+closed submanifold of `ℝ × X`, and the time `P → ℝ` is a proper
+submersion. Transport along the time axis by an Ehresmann connection of
+that submersion carries the fibre over `0` onto the fibre over `t`, and
+is smooth in `t`; read in `X`, it is the isotopy. Transport needs a
+boundaryless base, so the family is first extended from `unitInterval`
+to `ℝ` (29z1), kept transverse near `[0, 1]` (29z2), and run at the time
+`c t` of a smooth `c : ℝ → (-δ, 1 + δ)` that is the identity on
+`[0, 1]` (`exists_contDiff_eqOn_id_Icc_mem_Ioo`), as
+`SmoothIsotopy/Extension.lean` does for isotopies. The parameter enters
+through the boundary model `𝓡∂ 1`, as in `SmoothIsotopy` and
+`IsSmoothFamily`.
+
+*Setting.* As in `ZeroSet/Embedding.lean`, over `ℝ`: `X` is modelled on
+`J : ModelWithCorners ℝ V G` with `V` finite-dimensional and
+`[J.Boundaryless]`, `[IsManifold J ∞ X]`, and `E' → X` is a
+`ContMDiffVectorBundle ∞ F' E' J` with `F'` finite-dimensional; the
+zero sets are modelled on `𝓘(ℝ, E)` with
+`hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V`. 29z1 allows a boundary
+on `X` and needs no finite dimension.
+
+- 29z1, `Geometry/Manifold/VectorBundle/TimeExtension.lean`: the time
+  extension of a family of sections, in the namespace
+  `SymplecticGeometry`:
+
+  ```lean
+  noncomputable def timeExtendSection (s : unitInterval → Π x, E' x) (t : ℝ) (x : X) :
+      E' x :=
+    (trivializationAt F' E' x).symm x
+      (timeExtend (fun q : unitInterval × X ↦ (trivializationAt F' E' x ⟨q.2, s q.1 q.2⟩).2)
+        (t, x))
+  ```
+
+  with `timeExtendSection_def`, `timeExtendSection_coe`
+  (`timeExtendSection s t x = s t x` for `t : unitInterval`),
+  `trivializationAt_timeExtendSection` (for `x` in the base set of
+  `trivializationAt F' E' x₀`, the coordinates of the extension in it are
+  the `timeExtend` of those of `s`: the hypothesis `hZ'` of
+  `ContMDiffOn.totalSpaceMk_timeExtend`, from the linearity of the
+  coordinate change at `x`, `LinearMap.map_timeExtend` and
+  `timeExtend_congr`), and `ContMDiffOn.timeExtendSection` and
+  `ContMDiff.timeExtendSection` (a family smooth on `univ ×ˢ U` as a map
+  to the total space has an extension smooth on `univ ×ˢ U`). It mirrors
+  `timeExtendVectorField`, which reads the fibre as the model and needs
+  no trivialization. 120 lines.
+- 29z2, `Geometry/Manifold/VectorBundle/Section/TransverseFamily.lean`:
+  transversality is open in a family. For a manifold `N` modelled on a
+  boundaryless `IN` over a finite-dimensional space, and
+  `s : N → Π x, E' x` with
+  `hsm : ContMDiff (IN.prod J) (J.prod 𝓘(ℝ, F')) 1
+  (fun p : N × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))`:
+
+  ```lean
+  theorem isOpen_setOf_eq_zero_imp_surjective_sectionLinearization :
+      IsOpen {p : N × X | s p.1 p.2 = 0 →
+        Surjective (sectionLinearization (F := F') J id (s p.1) p.2)}
+  ```
+
+  Off the zero set, which is closed, there is nothing to prove. At a
+  zero `(a₀, x₀)`, read `s` in `trivializationAt F' E' x₀` and the chart
+  of `X` at `x₀`: at the zeros nearby the linearization is the partial
+  derivative in the `X` direction of that reading, composed with an
+  invertible chart derivative
+  (`TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`); the
+  partial derivative is continuous in `(a, x)` and surjectivity is open
+  (Tau Ceti's `TauCeti.isOpen_setOf_surjective`). Then, for `[CompactSpace X]`,
+  a family over `N = ℝ`, `a ≤ b` and transversality at every
+  `t ∈ Icc a b`, `exists_pos_forall_surjective_sectionLinearization`
+  gives `δ > 0` with transversality at every `t ∈ Ioo (a - δ) (b + δ)`,
+  by Mathlib's `generalized_tube_lemma` and
+  `IsCompact.exists_thickening_subset_open`. 200 lines.
+- 29z3, `Geometry/Manifold/VectorBundle/ZeroSet/SpaceTime.lean`: the
+  zero set in space-time. For `s : ℝ → Π x, E' x`, jointly `C^∞` over
+  `ℝ × X` and transverse at every time, let `Ŝ` be the section
+  `p ↦ s p.1 p.2` of the pullback of `E'` along
+  `ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯` (Mathlib's
+  `ContMDiffVectorBundle.pullback`). On `(0, v)` its linearization at
+  `(t, x)` is that of `s t` at `x`
+  (`sectionLinearization_pullback_snd_apply_zero_mk`, from Tau Ceti's
+  `TauCeti.sectionLinearization_pullback` and
+  `TauCeti.sectionLinearization_comp` with `y ↦ (t, y)`), so `Ŝ` is
+  transverse (`surjective_sectionLinearization_pullback_snd`), and
+  `transverseZeroSetChartedSpace` makes
+  `P = ↥{p : ℝ × X | s p.1 p.2 = 0}` a manifold modelled on
+  `𝓘(ℝ, ℝ × E)`, with `finrank ℝ (ℝ × E) + finrank ℝ F' = finrank ℝ (ℝ × V)`
+  from `hE`. With that atlas on `P`:
+
+  ```lean
+  theorem isProperMap_fst_comp_coe_transverseZeroSet [CompactSpace X] :
+      IsProperMap fun z : P ↦ (z : ℝ × X).1
+
+  theorem isSubmersion_fst_comp_coe_transverseZeroSet :
+      Manifold.IsSubmersion 𝓘(ℝ, ℝ × E) 𝓘(ℝ, ℝ) ∞ fun z : P ↦ (z : ℝ × X).1
+  ```
+
+  The first is Mathlib's `isProperMap_fst_of_compactSpace` composed with
+  the closed embedding of `P`
+  (`TauCeti.SmoothEmbedding.isClosed_range_ofTransverseSection`). For
+  the second, the tangent space of `P` at `z` is the kernel of the
+  linearization of `Ŝ` (`range_mfderiv_coe_transverseZeroSet`); for
+  `τ : ℝ`, surjectivity in the `X` direction gives `v` with `(τ, v)` in
+  it, so the derivative of the time is onto at every point, and
+  `Manifold.isSubmersion_iff_forall_isSubmersionAt` with Tau Ceti's
+  `ContMDiffOn.isSubmersionAtOfComplement_of_surjective_mfderiv`
+  concludes. 250 lines.
+- 29z4, `Geometry/Manifold/VectorBundle/ZeroSet/Isotopy.lean`: the
+  isotopy. For `[CompactSpace X]`, `[T2Space X]` and
+  `s : unitInterval → Π x, E' x`:
+
+  ```lean
+  theorem TauCeti.SmoothEmbedding.exists_smoothIsotopy_ofTransverseSection
+      (hsm : ContMDiff ((𝓡∂ 1).prod J) (J.prod 𝓘(ℝ, F')) ∞
+        fun p : unitInterval × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))
+      (hs : ∀ t x, s t x = 0 → Surjective (sectionLinearization (F := F') J id (s t) x))
+      (hE : finrank ℝ E + finrank ℝ F' = finrank ℝ V) :
+      letI := transverseZeroSetChartedSpace (by simp)
+        (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) hE
+      ∃ (f₁ : C^∞⟮𝓘(ℝ, E), ↥{x | s 0 x = 0}; J, X⟯)
+        (Φ : SmoothIsotopy (ofTransverseSection (by simp)
+          (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) hE).toContMDiffMap f₁),
+        ∀ t, range (Φ.timeSlice t) = {x | s t x = 0}
+  ```
+
+  The conclusion is the equality of images, which is what Remark 3
+  needs; the time slices are smooth embeddings by `SmoothIsotopy`
+  itself. Steps:
+
+  1. `ŝ = timeExtendSection s` is smooth and equal to `s` on
+     `unitInterval` (29z1); 29z2 gives `δ > 0` with `ŝ t` transverse for
+     `t ∈ Ioo (-δ) (1 + δ)`, and `exists_contDiff_eqOn_id_Icc_mem_Ioo`
+     a smooth `c` into that interval, equal to the identity on
+     `[0, 1]`. The family `t ↦ ŝ (c t)` is smooth, transverse at every
+     `t : ℝ`, and equal to `s t` for `t : unitInterval`.
+  2. 29z3 for it gives `P` and the proper submersion `f = (·.1.1)`.
+     `P` is Hausdorff and σ-compact (`IsProperMap.sigmaCompactSpace`), so
+     `Manifold.IsSubmersion.exists_isEhresmannConnection` gives a `C^∞`
+     connection `D` of `f`.
+  3. The map `ι : ↥{x | s 0 x = 0} → P`, `x ↦ ⟨(0, x), _⟩`, is smooth
+     (`Manifold.IsSmoothEmbedding.contMDiff_iff_comp` with the inclusion
+     of `P`), and `f ∘ ι = 0`.
+  4. `Φ (t, x) = (hD.parallelTransport id 0 t (ι x) : ℝ × X).2`, for
+     the curve `id : ℝ → ℝ`. It is smooth on `ℝ × ↥{x | s 0 x = 0}` by
+     `contMDiffOn_parallelTransport_param_endTime` (with `N = ℝ`,
+     `Γ = Prod.snd` and `s = 0`) composed with `(t, x) ↦ ((0, t), ι x)`,
+     and so on `unitInterval × ↥{x | s 0 x = 0}` through the smooth
+     inclusion of `unitInterval` (Tau Ceti's `Instances/Icc.lean`). At
+     `t = 0` it is the inclusion (`parallelTransport_self`).
+  5. Transport from `0` to `t` maps `f ⁻¹' {0} = range ι` onto
+     `f ⁻¹' {t}` (`bijOn_parallelTransport`), whose points are the
+     `(t, x)` with `s t x = 0`; this is the range of the slice at `t`,
+     and its injectivity. On `f ⁻¹' {0}` transport agrees with a
+     diffeomorphism `Ψ` of `P` (`exists_diffeomorph_eqOn_parallelTransport`),
+     so the derivative of `x ↦ (t, Φ (t, x))`, which is that of the
+     inclusion of `P` after `Ψ ∘ ι`, is injective; its first component is
+     `0`, so the derivative of the slice is injective. The source is
+     compact, as a closed subset of `X`, so the slice is proper, and
+     `Manifold.IsImmersion.isSmoothEmbedding_of_isProperMap` makes it a
+     smooth embedding.
+  6. `f₁` is the slice at `1`, and the `SmoothIsotopy` is built from the
+     fields above.
+
+  300 lines.
+
+29z1, 29z2 and 29z3 build only on merged files; 29z4 builds on all
+three. Besides them, the rows use the merged *Parallel transport*
+(`Submersion/ParallelTransport/Basic.lean` and `Smooth.lean`), the
+merged `ContMDiff/TimeExtension.lean` and
+`Analysis/SpecialFunctions/SmoothTransition/Basic.lean` of *Smooth
+families*, `ZeroSet/Embedding.lean`, and Tau Ceti's
+`SmoothIsotopy/Basic.lean` and `EhresmannConnection/Basic.lean`.
+
 ## What the part uses
 
 - *Liouville structures* (merged): `IsStrongFilling`, `fillingContactForm`,
@@ -21129,7 +21507,13 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29a | Lemma 14's homotopy with one threshold in $k$ for all $t$ | `AsymptoticallyHolomorphic/Basic.lean`, `AsymptoticallyHolomorphic/Homotopy.lean` | — | 150 |
-| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
+| 29b | The velocity form of an isotopy of a symplectic submanifold made zero by a diffeotopy of the source | `SmoothIsotopy/Diffeotopy.lean`, `IsotopyExtension/Velocity.lean`, `IsotopyExtension/SymplecticSubmanifold.lean` | — | 300 |
+| 29c | An isotopy of a compact symplectic submanifold followed by a Hamiltonian isotopy | `IsotopyExtension/SymplecticSubmanifold.lean` | 29b | 150 |
+| 29z1 | The time extension of a family of sections | `VectorBundle/TimeExtension.lean` | — | 120 |
+| 29z2 | Transversality is open in a family of sections | `VectorBundle/Section/TransverseFamily.lean` | — | 200 |
+| 29z3 | The zero set of a family of transverse sections in space-time | `VectorBundle/ZeroSet/SpaceTime.lean` | — | 250 |
+| 29z4 | The isotopy of the zero sets of a family of transverse sections | `VectorBundle/ZeroSet/Isotopy.lean` | 29z1, 29z2, 29z3 | 300 |
+| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29c | 500 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
 are steps of row 14d8, and 14d15a and 14d15b of row 14d15. 14d8a
@@ -21145,7 +21529,9 @@ of issues, listed in the items it names in *What the route of one
 bent hypersurface keeps (#13193)*), 14d8e the three building issues
 of #13191, 14d8f the margin of `Ψst` and 14d8 the second and third
 building issues of #13192. Rows 19e1–19e8 are the building issues of the
-design issue 19e, which row 19d4 builds on.
+design issue 19e, which row 19d4 builds on. Rows 29z1–29z4 are steps of
+Remark 3 in row 29; the row that #15140 adds for Remark 3 builds on
+29z4.
 
 Issues 1, 2 and 3 can start at once. The first milestone is proved in
 issue 21 and the second in issue 28. Issues 13 and 17 are design issues:
