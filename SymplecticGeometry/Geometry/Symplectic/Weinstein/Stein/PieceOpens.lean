@@ -268,14 +268,6 @@ theorem tendsto_apply_atTop_of_canStep
       (hc₀ (Nat.zero_le k)).trans_lt (hcan k).c''_lt, hC ⟨k, rfl⟩⟩)
     ((iterate x₀ p u β' 0).2.S.finite_criticalPoints_inter_preimage_Ioc C)
 
-/-- The marked level at the end of the step of round `k` lies above the critical value
-`f₀ (p k)` it crosses. -/
-private theorem apply_lt_iterate_step_ρ {k : ℕ}
-    (h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
-    f₀ (p k) < ((iterate x₀ p u β' k).2.step h).ρ 1 :=
-  (iterate x₀ p u β' k).2.S.f_apply_of_le h.c''_lt.le ▸
-    ((iterate x₀ p u β' k).2.step h).apply_lt_ρ 1
-
 end Iterate
 
 section Pieces
@@ -438,7 +430,8 @@ for piece `n` at round `n / 2`, tend to infinity. -/
 theorem tendsto_iterate_step_ρ
     (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
     Tendsto (fun n ↦ ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2))).ρ 1) atTop atTop :=
-  tendsto_atTop_mono (fun n ↦ (apply_lt_iterate_step_ρ (hcan (n / 2))).le)
+  tendsto_atTop_mono
+    (fun n ↦ ((iterate x₀ p u β' (n / 2)).2.apply_lt_step_ρ (hcan (n / 2))).le)
     ((tendsto_apply_atTop_of_canStep hcan).comp
       (Nat.tendsto_div_const_atTop two_ne_zero))
 
