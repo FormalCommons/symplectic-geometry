@@ -25,10 +25,13 @@ infinity when every round is taken.
   stage of its state. `SymplecticGeometry.SteinInductionState.le_roundHomotopy_ft_apply`: it
   stays at least `v` where the function of the stage does, for `v ≤ a`.
 * `SymplecticGeometry.SteinInductionState.monotone_iterate_S_a`,
-  `SymplecticGeometry.SteinInductionState.iterate_apply_of_le` and
+  `SymplecticGeometry.SteinInductionState.iterate_S_f_apply_lt_of_le`,
+  `SymplecticGeometry.SteinInductionState.iterate_S_f_apply_of_le` (and the same for the form,
+  the field and the almost complex structure) and
   `SymplecticGeometry.SteinInductionState.iterate_S_a_le_apply`: the levels `a` of the states
-  increase, and on the open sublevel `{f < a}` of a state every later state keeps its form, field,
-  function and almost complex structure, while off it every later function stays at least `a`.
+  increase, and a point of the open sublevel `{f < a}` of a state stays in that of every later
+  state, which keeps its form, field, function and almost complex structure there, while off it
+  every later function stays at least `a`.
 * `SymplecticGeometry.SteinInductionState.pieceOpens` and
   `SymplecticGeometry.SteinInductionState.pieceJ`: the open set and the almost complex structure
   of piece `n`, the open sublevel `{f < a}` of state `n / 2 + 1` and its almost complex
@@ -140,27 +143,60 @@ theorem iterate_succ_S_J_apply_of_apply_le {k : ℕ} {x : M}
     exact ((iterate x₀ p u β' k).2.step h).toEndomorphism_eq_of_apply_le hx
   · rw [iterate_succ_of_not h]
 
-/-- On the open sublevel `{f < a}` of the stage of state `k`, every later state has the form,
-the field, the function and the almost complex structure of state `k`, and its function stays
-below its own level `a`. -/
-theorem iterate_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
+/-- A point of the open sublevel `{f < a}` of the stage of state `k` lies in the open sublevel
+of the stage of every later state. -/
+theorem iterate_S_f_apply_lt_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
     (hx : (iterate x₀ p u β' k).2.S.f x < (iterate x₀ p u β' k).2.S.a) :
-    (iterate x₀ p u β' n).2.S.σ.val x = (iterate x₀ p u β' k).2.S.σ.val x ∧
-      (iterate x₀ p u β' n).2.S.X x = (iterate x₀ p u β' k).2.S.X x ∧
-      (iterate x₀ p u β' n).2.S.f x = (iterate x₀ p u β' k).2.S.f x ∧
-      (iterate x₀ p u β' n).2.S.J.toEndomorphism x =
-        (iterate x₀ p u β' k).2.S.J.toEndomorphism x := by
+    (iterate x₀ p u β' n).2.S.f x < (iterate x₀ p u β' n).2.S.a := by
   induction n, hkn using Nat.le_induction with
-  | base => exact ⟨rfl, rfl, rfl, rfl⟩
+  | base => exact hx
   | succ n hkn ih =>
-    obtain ⟨hσ, hX, hf, hJ⟩ := ih
-    have hxn : (iterate x₀ p u β' n).2.S.f x ≤ (iterate x₀ p u β' n).2.S.a :=
-      hf ▸ (hx.trans_le (monotone_iterate_S_a hkn)).le
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [iterate_succ_S_σ, roundHomotopy_ωt_apply_of_apply_le _ 1 hxn, hσ]
-    · rw [iterate_succ_S_X, roundHomotopy_Xt_apply_of_apply_le _ 1 hxn, hX]
-    · rw [iterate_succ_S_f, roundHomotopy_ft_apply_of_apply_le _ 1 hxn, hf]
-    · rw [iterate_succ_S_J_apply_of_apply_le hxn, hJ]
+    rw [iterate_succ_S_f, roundHomotopy_ft_apply_of_apply_le _ 1 ih.le]
+    exact ih.trans_le (iterate_S_a_le_succ n)
+
+/-- On the open sublevel `{f < a}` of the stage of state `k`, every later state has the function
+of state `k`. -/
+theorem iterate_S_f_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
+    (hx : (iterate x₀ p u β' k).2.S.f x < (iterate x₀ p u β' k).2.S.a) :
+    (iterate x₀ p u β' n).2.S.f x = (iterate x₀ p u β' k).2.S.f x := by
+  induction n, hkn using Nat.le_induction with
+  | base => rfl
+  | succ n hkn ih =>
+    rw [iterate_succ_S_f,
+      roundHomotopy_ft_apply_of_apply_le _ 1 (iterate_S_f_apply_lt_of_le hkn hx).le, ih]
+
+/-- On the open sublevel `{f < a}` of the stage of state `k`, every later state has the form of
+state `k`. -/
+theorem iterate_S_σ_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
+    (hx : (iterate x₀ p u β' k).2.S.f x < (iterate x₀ p u β' k).2.S.a) :
+    (iterate x₀ p u β' n).2.S.σ.val x = (iterate x₀ p u β' k).2.S.σ.val x := by
+  induction n, hkn using Nat.le_induction with
+  | base => rfl
+  | succ n hkn ih =>
+    rw [iterate_succ_S_σ,
+      roundHomotopy_ωt_apply_of_apply_le _ 1 (iterate_S_f_apply_lt_of_le hkn hx).le, ih]
+
+/-- On the open sublevel `{f < a}` of the stage of state `k`, every later state has the field of
+state `k`. -/
+theorem iterate_S_X_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
+    (hx : (iterate x₀ p u β' k).2.S.f x < (iterate x₀ p u β' k).2.S.a) :
+    (iterate x₀ p u β' n).2.S.X x = (iterate x₀ p u β' k).2.S.X x := by
+  induction n, hkn using Nat.le_induction with
+  | base => rfl
+  | succ n hkn ih =>
+    rw [iterate_succ_S_X,
+      roundHomotopy_Xt_apply_of_apply_le _ 1 (iterate_S_f_apply_lt_of_le hkn hx).le, ih]
+
+/-- On the open sublevel `{f < a}` of the stage of state `k`, every later state has the almost
+complex structure of state `k`. -/
+theorem iterate_S_J_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M}
+    (hx : (iterate x₀ p u β' k).2.S.f x < (iterate x₀ p u β' k).2.S.a) :
+    (iterate x₀ p u β' n).2.S.J.toEndomorphism x =
+      (iterate x₀ p u β' k).2.S.J.toEndomorphism x := by
+  induction n, hkn using Nat.le_induction with
+  | base => rfl
+  | succ n hkn ih =>
+    rw [iterate_succ_S_J_apply_of_apply_le (iterate_S_f_apply_lt_of_le hkn hx).le, ih]
 
 /-- Off the open sublevel `{f < a}` of the stage of state `k`, the functions of every later
 state stay at least that level `a`. -/
@@ -253,9 +289,7 @@ theorem pieceJ_def (n : ℕ) : pieceJ x₀ p u β' n = (iterate x₀ p u β' (n 
 theorem monotone_pieceOpens : Monotone (pieceOpens x₀ p u β') := by
   intro k n hkn x hx
   rw [mem_pieceOpens] at hx ⊢
-  have hkn' : k / 2 + 1 ≤ n / 2 + 1 := by omega
-  rw [(iterate_apply_of_le hkn' hx).2.2.1]
-  exact hx.trans_le (monotone_iterate_S_a hkn')
+  exact iterate_S_f_apply_lt_of_le (by omega) hx
 
 /-- **The end of each piece is Stein on its open set**, for its almost complex structure. -/
 theorem isSteinStructureOn_piece (n : ℕ) :
@@ -275,9 +309,8 @@ theorem pieceω_apply_of_lt {k n : ℕ} (hkn : k < n) (t : unitInterval) {x : M}
   rw [pieceω_one, pieceω_def]
   rcases (show n / 2 = k / 2 ∨ k / 2 + 1 ≤ n / 2 by omega) with h | h
   · rw [ite_eq_right (c := Even n) (by rintro ⟨m, rfl⟩; omega), ← iterate_succ_S_σ, h]
-  · obtain ⟨hσ, -, hf, -⟩ := iterate_apply_of_le h hx
-    rw [roundHomotopy_ωt_apply_of_apply_le _ _
-      (hf ▸ (hx.trans_le (monotone_iterate_S_a h)).le), hσ]
+  · rw [roundHomotopy_ωt_apply_of_apply_le _ _ (iterate_S_f_apply_lt_of_le h hx).le,
+      iterate_S_σ_apply_of_le h hx]
 
 /-- For `k < n`, piece `n` at every time has on the open set of piece `k` the field of the end
 of piece `k`. -/
@@ -288,9 +321,8 @@ theorem pieceX_apply_of_lt {k n : ℕ} (hkn : k < n) (t : unitInterval) {x : M}
   rw [coe_pieceX_one, coe_pieceX]
   rcases (show n / 2 = k / 2 ∨ k / 2 + 1 ≤ n / 2 by omega) with h | h
   · rw [ite_eq_right (c := Even n) (by rintro ⟨m, rfl⟩; omega), ← iterate_succ_S_X, h]
-  · obtain ⟨-, hX, hf, -⟩ := iterate_apply_of_le h hx
-    rw [roundHomotopy_Xt_apply_of_apply_le _ _
-      (hf ▸ (hx.trans_le (monotone_iterate_S_a h)).le), hX]
+  · rw [roundHomotopy_Xt_apply_of_apply_le _ _ (iterate_S_f_apply_lt_of_le h hx).le,
+      iterate_S_X_apply_of_le h hx]
 
 /-- For `k < n`, piece `n` at every time has on the open set of piece `k` the function of the
 end of piece `k`. -/
@@ -301,16 +333,15 @@ theorem piecef_apply_of_lt {k n : ℕ} (hkn : k < n) (t : unitInterval) {x : M}
   rw [piecef_one, piecef_def]
   rcases (show n / 2 = k / 2 ∨ k / 2 + 1 ≤ n / 2 by omega) with h | h
   · rw [ite_eq_right (c := Even n) (by rintro ⟨m, rfl⟩; omega), ← iterate_succ_S_f, h]
-  · obtain ⟨-, -, hf, -⟩ := iterate_apply_of_le h hx
-    rw [roundHomotopy_ft_apply_of_apply_le _ _ (hf ▸ (hx.trans_le (monotone_iterate_S_a h)).le),
-      hf]
+  · rw [roundHomotopy_ft_apply_of_apply_le _ _ (iterate_S_f_apply_lt_of_le h hx).le,
+      iterate_S_f_apply_of_le h hx]
 
 /-- For `k < n`, the almost complex structure of piece `n` agrees on the open set of piece `k`
 with that of piece `k`. -/
 theorem pieceJ_apply_of_lt {k n : ℕ} (hkn : k < n) {x : M} (hx : x ∈ pieceOpens x₀ p u β' k) :
     (pieceJ x₀ p u β' n).toEndomorphism x = (pieceJ x₀ p u β' k).toEndomorphism x := by
   rw [mem_pieceOpens] at hx
-  rw [pieceJ_def, pieceJ_def, (iterate_apply_of_le (by omega : k / 2 + 1 ≤ n / 2 + 1) hx).2.2.2]
+  rw [pieceJ_def, pieceJ_def, iterate_S_J_apply_of_le (by omega) hx]
 
 /-- The marked level at the end of the step of round `k` lies below the level `a` of state
 `k + 1`. -/
@@ -349,7 +380,7 @@ theorem tendsto_iterate_step_ρ
     Tendsto (fun n ↦ ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2))).ρ 1) atTop atTop :=
   tendsto_atTop_mono (fun n ↦ (apply_lt_iterate_step_ρ (hcan (n / 2))).le)
     ((tendsto_apply_atTop_of_canStep hcan).comp
-      (tendsto_atTop_atTop.2 fun c ↦ ⟨2 * c, fun n hn ↦ by omega⟩))
+      (Nat.tendsto_div_const_atTop two_ne_zero))
 
 end Pieces
 

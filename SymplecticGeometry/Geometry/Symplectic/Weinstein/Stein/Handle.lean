@@ -52,9 +52,9 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
 * `SymplecticGeometry.SteinSublevelStep.ft_apply_of_apply_le` (and the same for the form, the
-  field and `J'`), `SymplecticGeometry.SteinSublevelStep.le_ft_apply` and
+  field and `J'`), `SymplecticGeometry.SteinSublevelStep.le_ft_apply_of_le` and
   `SymplecticGeometry.SteinSublevelStep.lt_ft_apply`: a step fixes the sublevel `{f ≤ a}`
-  pointwise, keeps `{f ≥ a}` at least `a`, and keeps `{f > a}` above `a`.
+  pointwise, keeps `{f ≥ v}` at least `v` for every `v ≤ a`, and keeps `{f > a}` above `a`.
 * `SymplecticGeometry.SteinSublevelStep.preimage_Iic_ft_of_le` and
   `SymplecticGeometry.SteinSublevelStep.preimage_Iio_ft_of_le`: at every level `v ≤ a`, each
   function of a step has the sublevel sets of `f`.
@@ -328,14 +328,6 @@ theorem lt_ft_apply (t : unitInterval) {x : M} (hx : a < f x) : a < s.ft t x := 
   · exact (s.mapsTo t ⟨hx, h⟩).1
   · rw [s.ft_apply_of_le t h.le]
     exact hx
-
-/-- Every function of the homotopy stays at least `a` where `f` does: at a point of `{f = a}` it
-is `f`, and where `f > a` it stays above `a`. -/
-theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x := by
-  rcases hx.lt_or_eq with h | h
-  · exact (s.lt_ft_apply t h).le
-  · rw [s.ft_apply_of_apply_le t h.ge]
-    exact h.le
 
 /-- At every level `v ≤ a`, every function of the homotopy has the sublevel set of `f`: it is
 `f` on `{f ≤ a}`, and stays above `a` where `f` does. -/
