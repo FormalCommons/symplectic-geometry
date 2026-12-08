@@ -47,11 +47,13 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
   `(h x / (h x + dh_x(X))) • X` gives `h α` at `x`; the result above on the Liouville field
   and the contraction with the rescaled field below both come from it.
 * `SymplecticGeometry.rescaledForm`: the two-form `d(h ι_X σ)`, with `rescaledForm_def` and the
-  pointwise formula `rescaledForm_apply`, and its locality
-  `rescaledForm_apply_eq_of_eventuallyEq`.
+  pointwise formula `rescaledForm_apply`.
 * `SymplecticGeometry.rescaledField`: the field `x ↦ (h x / (h x + dh_x (X x))) • X x`, with
   `rescaledField_def` and `rescaledField_apply`, the smoothness of its factor
   `contMDiff_div_self_add_mvfderiv`, and its smoothness `contMDiff_rescaledField`.
+* `SymplecticGeometry.val_rescaledForm_congr_of_eventuallyEq` and
+  `SymplecticGeometry.rescaledField_congr_of_eventuallyEq`: at a point, the rescaled form and
+  field depend only on the germs there of the form, the field and the function.
 * `SymplecticGeometry.interior_rescaledField_rescaledForm`: `ι_Y d(h λ) = h λ` for the rescaled
   field `Y`, when `h + dh(X)` vanishes nowhere.
 * `SymplecticGeometry.isLiouvilleVectorField_rescaledField`: the rescaled field is a Liouville
@@ -269,20 +271,6 @@ theorem rescaledForm_apply_of_isLiouvilleVectorField (hσ : σ.IsClosed)
   congr 2
   rw [← SmoothTwoForm.coe_interiorₗ, ← mextDerivₗ_apply, hX.mextDerivₗ_interiorₗ hσ]
 
-/-- **The rescaled form is local.** If two forms, two fields and two rescaling functions agree
-near `x`, then the two rescaled forms agree at `x`. -/
-theorem rescaledForm_apply_eq_of_eventuallyEq {σ' : SmoothTwoForm I M}
-    {X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} {h' : C^∞⟮I, M; ℝ⟯} {x : M}
-    (hσ : ∀ᶠ y in 𝓝 x, σ.val y = σ'.val y) (hX : ⇑X =ᶠ[𝓝 x] ⇑X') (hh : ⇑h =ᶠ[𝓝 x] ⇑h') :
-    (rescaledForm σ X h).val x = (rescaledForm σ' X' h').val x := by
-  rw [coe_rescaledForm, coe_rescaledForm]
-  refine mextDeriv_congr_of_eventuallyEq ?_
-  filter_upwards [hσ, hX, hh] with y h₁ h₂ h₃
-  rw [h₃]
-  congr 1
-  ext v
-  rw [RoughForm.interior_apply, RoughForm.interior_apply, h₁, h₂]
-
 /-- Rescaling the primitive of a Liouville field by the constant function `1` gives back the
 form. -/
 @[simp]
@@ -308,6 +296,21 @@ theorem rescaledForm_one_sub_smul_one_add_smul (hσ : σ.IsClosed)
     (hX : IsLiouvilleVectorField σ.val X) (h : C^∞⟮I, M; ℝ⟯) (t : ℝ) :
     rescaledForm σ X ((1 - t) • 1 + t • h) = (1 - t) • σ + t • rescaledForm σ X h := by
   rw [rescaledForm_add, rescaledForm_smul, rescaledForm_smul, rescaledForm_one hσ hX]
+
+/-- **The rescaled form is local.** Its value at `x` depends only on the germs at `x` of the
+form, the field and the function. -/
+theorem val_rescaledForm_congr_of_eventuallyEq {σ' : SmoothTwoForm I M}
+    {X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} {h' : C^∞⟮I, M; ℝ⟯} {x : M}
+    (hσ : ∀ᶠ y in 𝓝 x, σ.val y = σ'.val y) (hX : ∀ᶠ y in 𝓝 x, X y = X' y)
+    (hh : ∀ᶠ y in 𝓝 x, h y = h' y) :
+    (rescaledForm σ X h).val x = (rescaledForm σ' X' h').val x := by
+  rw [coe_rescaledForm, coe_rescaledForm]
+  refine mextDeriv_congr_of_eventuallyEq ?_
+  filter_upwards [hσ, hX, hh] with y hσy hXy hhy
+  rw [hhy]
+  congr 1
+  ext v
+  simp only [RoughForm.interior_apply, hσy, hXy]
 
 /-! ### The rescaled field -/
 
@@ -342,6 +345,14 @@ omit [IsManifold I ∞ M] in
 theorem rescaledField_one (X : (x : M) → TangentSpace I x) : rescaledField X 1 = X := by
   rw [Pi.one_def]
   exact rescaledField_const X one_ne_zero
+
+omit [IsManifold I ∞ M] in
+/-- **The rescaled field is local.** Its value at `x` depends only on the value of the field at
+`x` and on the germ of the function at `x`. -/
+theorem rescaledField_congr_of_eventuallyEq {X₁ X₂ : (x : M) → TangentSpace I x}
+    {h₁ h₂ : M → ℝ} {x : M} (hX : X₁ x = X₂ x) (hh : h₁ =ᶠ[𝓝 x] h₂) :
+    rescaledField X₁ h₁ x = rescaledField X₂ h₂ x := by
+  rw [rescaledField_apply, rescaledField_apply, hX, hh.eq_of_nhds, hh.mvfderiv_eq]
 
 /-- The factor `x ↦ h x / (h x + dh_x (X x))` of the rescaled field is smooth for smooth `X` and
 `h`, where `h + dh(X)` vanishes nowhere. -/

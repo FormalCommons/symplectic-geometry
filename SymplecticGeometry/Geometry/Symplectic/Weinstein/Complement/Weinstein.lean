@@ -264,10 +264,10 @@ manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Girou
 the bundle of unitary frames of `PowerBundle (ι *ᵖ P) k` over `Z`. Assume moreover that `s` is
 `κ`-quasiholomorphic for the metric of `(σ, J)` with `κ < 1`, and that every critical point of
 `φ = -log ‖s‖` on the complement `nonzeroOpens hs` of `Z` is nondegenerate. Then there are a
-compact manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a two-form
-`σ_W`, a vector field `Y`, a function `f` and a real `c` with `IsWeinsteinDomain σW Y f c`, a
-continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of
-the charted interior of `W` onto `nonzeroOpens hs` such that
+compact Hausdorff manifold `W` with boundary, modelled on the half-space of dimension `n + 1`,
+a two-form `σ_W`, a vector field `Y`, a function `f` and a real `c` with
+`IsWeinsteinDomain σW Y f c`, a continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto
+`S` and a diffeomorphism `Ψ` of the charted interior of `W` onto `nonzeroOpens hs` such that
 * `q` is `Ψ` on the interior;
 * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
 * on the boundary, `q x` is the base point `ι (π (e x))` in `Z` of the frame `e x`.
@@ -302,7 +302,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
       (f : W → ℝ) (c : ℝ) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
@@ -327,8 +327,8 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       hs hdom hκ₁ hq
   obtain ⟨h, hh, hhU, hsmall, hfill⟩ :=
     exists_isStrongFilling_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hU hε
-  obtain ⟨W, tW, cW, mW, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb, hHi,
-    hHY⟩ := hasCollapsingFilling_def.1 hfill
+  obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb,
+    hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
   -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
   set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖
   have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
@@ -375,7 +375,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       exact Manifold.mfderiv_comp_subtype_val_apply _
   obtain ⟨f, c, hW, -⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
     (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφM hφY
-  exact ⟨W, tW, cW, mW, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
+  exact ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
 
 end SymplecticGeometry.PowerBundle
 
