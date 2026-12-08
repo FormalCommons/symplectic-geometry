@@ -164,6 +164,27 @@ theorem f_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M} (hx : x ∈ S.G k) :
   · exact S.f_apply_of_lt h 1 hx
   · rfl
 
+/-- For `k ≤ n`, the end of piece `n` has on `G k` the form of the end of piece `k`. -/
+theorem ω_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M} (hx : x ∈ S.G k) :
+    (S.ω n 1).val x = (S.ω k 1).val x := by
+  rcases hkn.lt_or_eq with h | rfl
+  · exact S.ω_apply_of_lt h 1 hx
+  · rfl
+
+/-- For `k ≤ n`, the end of piece `n` has on `G k` the field of the end of piece `k`. -/
+theorem X_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M} (hx : x ∈ S.G k) :
+    S.X n 1 x = S.X k 1 x := by
+  rcases hkn.lt_or_eq with h | rfl
+  · exact S.X_apply_of_lt h 1 hx
+  · rfl
+
+/-- For `k ≤ n`, the almost complex structure `J n` agrees with `J k` on `G k`. -/
+theorem J_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M} (hx : x ∈ S.G k) :
+    (S.J n).toEndomorphism x = (S.J k).toEndomorphism x := by
+  rcases hkn.lt_or_eq with h | rfl
+  · exact S.J_apply_of_lt h hx
+  · rfl
+
 end SteinInduction
 
 namespace IsWeinsteinStructure
