@@ -25,6 +25,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.StableDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.LevelDisc
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.CriticalHessian
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -184,7 +185,7 @@ structure, whose `J'` is `J₀` on an open set around `{f ≤ 0}`. Near `p` the 
 `J`, which is the structure of the second theorem on `B₁`, so at `p` it reads as multiplication
 by `i` through the chart of the point model, and the critical Hessian of the point model along
 its stable disc,
-`IsWeinsteinStructure.exists_isCompl_criticalHessian_of_mpullback_eventuallyEq`, splits the
+`IsWeinsteinStructure.hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq`, splits the
 Hessian of `f₁` at `p` along the tangent space of `ι` at `0` and its image by `J'`.
 
 The eighth theorem finishes the construction. It applies the normal form near a stable disc,
@@ -997,9 +998,10 @@ structure `(σ₁, X₁, f₁)`:
   contain `Δ⁻` and `p`, and that `J'` equals `J₀`, not the structure used inside the proof, on an
   open set `G' ⊆ G` around `Δ⁻` and `{f ≤ 0}`;
 * for `T` the range of the derivative of `ι` at `0`, `j = J' p` and `H` the critical Hessian of
-  `f₁` at `p`, there is a `j`-invariant real subspace `C₁` complementary to `T ⊔ j T` such that
-  `H` is negative definite on `T`, positive definite on the span of `j T ∪ C₁`, and `H v w = 0`
-  for `v ∈ T` and `w` in that span.
+  `f₁` at `p`, `H` splits definitely along `T` and `j`
+  (`LinearMap.BilinForm.HasDefiniteSplit` of `H.toBilinForm`): some
+  `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
+  `T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`.
 
 So `(ω', X', φ|U')`, with `N = G` and the compact `Δ⁻ ∪ {p}`, has every property that
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet` asks of a local
@@ -1035,24 +1037,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
       ι '' sphere 0 1 ⊆ hW₁.flow.stableSet p ∩ ft 1 ⁻¹' Set.Icc a₂ 0 ∧
     ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (φ : M → ℝ) (U' : TopologicalSpace.Opens M)
       (ω' : SmoothTwoForm 𝓘(ℝ, E) U') (X' : (x : U') → TangentSpace 𝓘(ℝ, E) x),
-      (∃ C₁ : Submodule ℝ E, (∀ v ∈ C₁, J'.toEndomorphism p v ∈ C₁) ∧
-        IsCompl ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E).range ⊔
-          (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E).range.map
-              (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap) C₁ ∧
-        (∀ v ∈ Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E), v ≠ 0 → criticalHessian 𝓘(ℝ, E) (ft 1) p v v < 0) ∧
-        (∀ v ∈ Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
-            Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-              EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)), v ≠ 0 →
-          0 < criticalHessian 𝓘(ℝ, E) (ft 1) p v v) ∧
-        (∀ v ∈ Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E),
-          ∀ w ∈ Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
-            Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-              EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)),
-          criticalHessian 𝓘(ℝ, E) (ft 1) p v w = 0)) ∧
+      LinearMap.BilinForm.HasDefiniteSplit
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
+          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range
+        (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
+        (criticalHessian 𝓘(ℝ, E) (ft 1) p).toBilinForm ∧
       IsSteinStructureOn (J'.restrictOpen U') ω' X' (φ ∘ Subtype.val) ⊤ ∧
       ω'.IsClosed ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% X') ∧
       IsLiouvilleVectorField ω'.val X' ∧
@@ -1175,7 +1164,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
       Complex.I • L' (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p v) := by
     rw [(hJG p (hLG hpL)).1, hJB₁ p hpB₁]
     exact hJ₁p v
-  have hHess := hW₁.exists_isCompl_criticalHessian_of_mpullback_eventuallyEq he hpe L' hX1 hf1
+  have hHess := hW₁.hasDefiniteSplit_criticalHessian_of_mpullback_eventuallyEq he hpe L' hX1 hf1
     (j := (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap) hJ'p finrank_euclideanSpace_fin
     (hι.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
     (hι.isImmersion.mfderiv_injective (by simp) 0) hι0
@@ -1217,9 +1206,10 @@ smooth embedding `ι : ℝᵏ → M` with `ι 0 = p` and `1 < r`, such that
   `ι '' closedBall 0 1` its field is `X₁` and its function is `f₁`; and `J' = J₀` on an open set
   around `Δ⁻` and `{f ≤ 0}`;
 * for `T` the range of the derivative of `ι` at `0`, `j = J' p` and `H` the critical Hessian of
-  `f₁` at `p`, there is a `j`-invariant real subspace `C₁` complementary to `T ⊔ j T` such that
-  `H` is negative definite on `T`, positive definite on the span of `j T ∪ C₁`, and `H v w = 0`
-  for `v ∈ T` and `w` in that span. -/
+  `f₁` at `p`, `H` splits definitely along `T` and `j`
+  (`LinearMap.BilinForm.HasDefiniteSplit` of `H.toBilinForm`): some
+  `j`-invariant real subspace `C₁` is a complement of `T ⊔ j T`, `H` is negative definite on
+  `T` and positive definite on `j T ⊔ C₁`, and `H v w = 0` for `v ∈ T` and `w ∈ j T ⊔ C₁`. -/
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc
     [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
     {f : M → ℝ} (hW : IsWeinsteinStructure σ X f) {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
@@ -1253,24 +1243,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
       ι '' sphere 0 1 ⊆ N' ∧
       (∀ x ∈ N', (ωt 1).val x = σ₁.val x ∧ Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
     ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (U' : TopologicalSpace.Opens M),
-      (∃ C₁ : Submodule ℝ E, (∀ v ∈ C₁, J'.toEndomorphism p v ∈ C₁) ∧
-        IsCompl ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E).range ⊔
-          (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E).range.map
-              (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap) C₁ ∧
-        (∀ v ∈ Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E), v ≠ 0 → criticalHessian 𝓘(ℝ, E) f₁ p v v < 0) ∧
-        (∀ v ∈ Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
-            Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-              EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)), v ≠ 0 →
-          0 < criticalHessian 𝓘(ℝ, E) f₁ p v v) ∧
-        (∀ v ∈ Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-            EuclideanSpace ℝ (Fin k) →L[ℝ] E),
-          ∀ w ∈ Submodule.span ℝ ((J'.toEndomorphism p : E →L[ℝ] E) ''
-            Set.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
-              EuclideanSpace ℝ (Fin k) →L[ℝ] E) ∪ (C₁ : Set E)),
-          criticalHessian 𝓘(ℝ, E) f₁ p v w = 0)) ∧
+      LinearMap.BilinForm.HasDefiniteSplit
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0 :
+          EuclideanSpace ℝ (Fin k) →L[ℝ] E).range
+        (J'.toEndomorphism p : E →L[ℝ] E).toLinearMap
+        (criticalHessian 𝓘(ℝ, E) f₁ p).toBilinForm ∧
       ι '' closedBall 0 1 ⊆ U' ∧ N' ⊆ U' ∧ IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) U' ∧
       (∀ x ∈ ι '' closedBall 0 1, Xt 1 x = X₁ x ∧ ft 1 x = f₁ x) ∧
       ∃ G' : Set M, IsOpen G' ∧ hW₁.flow.stableSet p ∩ f₁ ⁻¹' Set.Icc a₂ 0 ⊆ G' ∧
