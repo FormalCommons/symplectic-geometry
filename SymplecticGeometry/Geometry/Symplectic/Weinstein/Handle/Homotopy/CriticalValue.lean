@@ -176,8 +176,10 @@ theorem exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints
       (∀ v, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v → a + ε < v →
         ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Ft t) v) ∧
       IsMorse 𝓘(ℝ, E) (Ft 1) ∧ InjOn (Ft 1) (criticalPoints 𝓘(ℝ, E) (Ft 1)) := by
-  set U := f ⁻¹' Iio a
-  have hU : IsOpen U := isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous
+  set U := (hW.sublevelOpens a : Set M)
+  have hU : IsOpen U := (hW.sublevelOpens a).isOpen
+  have hmemU {x : M} : x ∈ U ↔ f x < a := hW.mem_sublevelOpens
+  rw [← hW.coe_sublevelOpens] at ha
   obtain ⟨b, hb, hb', -, hbreg⟩ :=
     hW.isGeneralizedMorse.exists_strictMono_isRegularValue_notMem hW.isProperMap
       (bddAbove_empty (α := ℝ))
@@ -204,16 +206,16 @@ theorem exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g v := by
     refine hv.of_eqOn_of_le hav (fun x hx ↦ h₁ x fun h ↦ ?_) fun x hx ↦ ?_
     · have : a + ε < f x := hx
-      have : f x < a := h
+      have : f x < a := hmemU.1 h
       linarith
     · by_cases hxU : x ∈ U
-      · have : f x < a := hxU
+      · have : f x < a := hmemU.1 hxU
         linarith [(abs_sub_lt_iff.1 (h₂ x)).1]
       · rw [h₁ x hxU]
         exact hx
   have hUS (g : M → ℝ) (h₂ : ∀ x, |g x - f x| < ε) : g '' U ⊆ Iic (a + ε) := by
     rintro _ ⟨x, hx, rfl⟩
-    have : f x < a := hx
+    have : f x < a := hmemU.1 hx
     exact mem_Iic.2 (by linarith [(abs_sub_lt_iff.1 (h₂ x)).1])
   obtain ⟨hG, -, hGoff, -, hGreg⟩ := hH₁.trans_of_isRegularValue_of_notMem (C := U) (K := U)
     hH₂ rfl rfl hF₂0.symm bddAbove_Iic
@@ -230,7 +232,7 @@ theorem exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints
     fun v hv hav ↦ hGreg v (hF₁0 ▸ hv) hav.not_ge,
     by simpa only [collaredConcat_one] using hmorse₂ hmorse₁,
     by simpa only [collaredConcat_one] using hinj⟩
-  obtain ⟨-, h₂, h₃⟩ := hGoff t x fun h ↦ (show f x < a from h.elim id id).not_ge hx
+  obtain ⟨-, h₂, h₃⟩ := hGoff t x fun h ↦ (hmemU.1 (h.elim id id)).not_ge hx
   exact ⟨h₂.trans (congrFun hX₁0 x), h₃.trans (congrFun hF₁0 x)⟩
 
 end IsWeinsteinStructure
