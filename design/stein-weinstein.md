@@ -77,9 +77,9 @@ fit Tau Ceti's without a change of sign.
   manifold is defined.
 - **Dimension and degenerate cases.** A Weinstein structure needs a
   symplectic form, so an odd-dimensional model forces `M` to be empty, and
-  every statement then holds trivially. In dimension zero, a proper
-  function bounded below on a discrete space forces `M` finite, and every
-  point is a nondegenerate critical point; the first milestone holds
+  every statement then holds trivially. In dimension zero, `M` is
+  discrete but need not be finite (`ℕ` with `f = id` is proper and
+  bounded below), and every point is a nondegenerate critical point; the first milestone holds
   there with the zero field. Nothing in Giroux's theorem assumes the
   hypersurface `Z` nonempty.
 
