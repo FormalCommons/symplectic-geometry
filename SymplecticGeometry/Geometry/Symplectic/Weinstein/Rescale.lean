@@ -314,8 +314,6 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
     ((eventually_ge_atTop b).and (hκt.eventually_ge_atTop b)).mono fun _ hy ↦ le_min hy.1 hy.2
   have hWs (s : unitInterval) : IsWeinsteinStructure ω X (h s ∘ f) :=
     hW.comp_of_tendsto_atTop (hhs s) (hderiv s) (tendsto_atTop_mono (hmin s) htmin)
-  have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
-    contMDiff_subtypeVal_Icc
   have hFs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun q : unitInterval × M ↦ h q.1 (f q.2)) :=
     contMDiff_one_sub_mul_add_mul hf (hκ.contMDiff.comp hf)
@@ -323,15 +321,10 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   have hbar (v : ℕ → ℝ) (hv : StrictMono v) (hvt : Tendsto v atTop atTop)
       (hvr : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (v k)) :
       IsRegularBarrier E (fun s ↦ h s ∘ f) fun k s ↦ h s (v k) :=
-    { contMDiff := fun _ ↦
-        ((contMDiff_const.sub hT).mul contMDiff_const).add (hT.mul contMDiff_const)
-      strictMono := fun s ↦ (hmono s).comp hv
-      eventually_le := fun C ↦ by
-        filter_upwards [(htmin.comp hvt).eventually_ge_atTop C] with k hk s
-        exact hk.trans (hmin s (v k))
-      isRegularValue := fun k s ↦
+    isRegularBarrier_one_sub_mul_add_mul hv ((strictMono_of_deriv_pos hκ').comp hv) hvt
+      (hκt.comp hvt) fun k s ↦
         (hvr k).scalar_comp (hf.mdifferentiable (by simp)) (hmono s).injective
-          fun x ↦ (hderiv s (f x)).ne' }
+          fun x ↦ (hderiv s (f x)).ne'
   obtain ⟨v, hv, hvt, -, hvr⟩ :=
     hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap 0
   exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hFs, hWs,
