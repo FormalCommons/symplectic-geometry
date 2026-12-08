@@ -164,6 +164,11 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn.contMDiffAt_tangent` and
   `SymplecticGeometry.IsSteinStructureOn.isGradientLikeAt`: the field of a Stein structure on `O`
   is smooth, and gradient-like for the function, at every point of `O`.
+* `SymplecticGeometry.IsSteinStructureOn.mpullback_valDiffeomorph` and
+  `SymplecticGeometry.IsSteinStructureOn.vectorField_mpullback_valDiffeomorph`: for a Stein
+  structure on all of `M`, `e` is a diffeomorphism
+  (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.valDiffeomorph`) that pulls `σ` back to
+  `ω_φ` and `X` back to the Liouville field of `φ`.
 * `SymplecticGeometry.IsSteinStructureOn.isSymplectic`,
   `SymplecticGeometry.IsSteinStructureOn.isLiouvilleVectorField`,
   `SymplecticGeometry.IsSteinStructureOn.contMDiff`,
@@ -1217,37 +1222,56 @@ theorem IsSteinStructureOn.isGradientLike [T2Space M] [SigmaCompactSpace M]
     (h : IsSteinStructureOn J σ X f ⊤) : IsGradientLike f X :=
   isGradientLike_of_forall_isGradientLikeAt fun x ↦ h.isGradientLikeAt (Set.mem_univ x)
 
+/-- The diffeomorphism `e : N ≃ M` of a Stein structure on all of `M` pulls its form back to the
+form `ω_φ = d(-dφ ∘ i)` of `φ = f ∘ e` on the complex manifold `N`. -/
+theorem IsSteinStructureOn.mpullback_valDiffeomorph (h : IsSteinStructureOn J σ X f ⊤) :
+    SmoothForm.mpullback (IntegrableModel.valDiffeomorph h.isIntegrable)
+        (IntegrableModel.valDiffeomorph h.isIntegrable).contMDiff σ =
+      mextDerivₗ 𝓘(ℝ, E) 1
+        (covectorComplexStructure
+          (ofComplexManifold E ((J.restrictOpen ⊤).IntegrableModel h.isIntegrable))
+          (mextDerivₗ 𝓘(ℝ, E) 0
+            (SmoothForm.ofFunction (IntegrableModel.compVal h.isIntegrable h.contMDiffOn)))) := by
+  rw [SmoothForm.mpullback_congr _ (IntegrableModel.contMDiff_val h.isIntegrable)
+    (IntegrableModel.coe_valDiffeomorph h.isIntegrable), h.mpullback_eq]
+
+/-- The diffeomorphism `e : N ≃ M` of a Stein structure on all of `M` pulls its field back to the
+Liouville field of `φ = f ∘ e` on the complex manifold `N`. -/
+theorem IsSteinStructureOn.vectorField_mpullback_valDiffeomorph
+    (h : IsSteinStructureOn J σ X f ⊤) :
+    VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.valDiffeomorph h.isIntegrable) X =
+      dCLiouvilleField (IntegrableModel.compVal h.isIntegrable h.contMDiffOn) := by
+  funext p
+  rw [VectorField.mpullback_apply_eq_iff
+    ((IntegrableModel.valDiffeomorph h.isIntegrable).isInvertible_mfderiv (by simp)),
+    IntegrableModel.coe_valDiffeomorph]
+  exact h.mfderiv_dCLiouvilleField p
+
 /-- **The form of a Stein structure on all of `M` is symplectic**: it pulls back along the
-surjective local diffeomorphism `e` to the symplectic form `ω_φ`. -/
+diffeomorphism `e` to the symplectic form `ω_φ`. -/
 theorem IsSteinStructureOn.isSymplectic (h : IsSteinStructureOn J σ X f ⊤) : σ.IsSymplectic := by
-  have he := IntegrableModel.isLocalDiffeomorph_val h.isIntegrable
-  rw [← he.isSymplectic_mpullback_iff (Set.range_eq_univ.1
-    ((IntegrableModel.range_val h.isIntegrable).trans Opens.coe_top)),
-    h.mpullback_eq]
+  let Φ := IntegrableModel.valDiffeomorph h.isIntegrable
+  rw [← Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective,
+    h.mpullback_valDiffeomorph]
   exact (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isSymplectic
 
-/-- **The field of a Stein structure on all of `M` is a Liouville field of its form.** Here `e`
-is a bijective local diffeomorphism, hence a diffeomorphism, along whose inverse `σ` is the
-pullback of `ω_φ` and `X` is related to the Liouville field of `φ`. -/
+/-- **The field of a Stein structure on all of `M` is a Liouville field of its form.** Along the
+inverse of the diffeomorphism `e`, `σ` is the pullback of `ω_φ`, and `X` is related to the
+Liouville field of `φ`. -/
 theorem IsSteinStructureOn.isLiouvilleVectorField (h : IsSteinStructureOn J σ X f ⊤) :
     IsLiouvilleVectorField σ.val X := by
-  set hK := h.isIntegrable
-  let Φ := IntegrableModel.valDiffeomorph hK
-  have hΦ : ⇑Φ = IntegrableModel.val hK := IntegrableModel.coe_valDiffeomorph hK
+  let Φ := IntegrableModel.valDiffeomorph h.isIntegrable
   have hnd :=
     (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
-  have hσ := SmoothForm.mpullback_symm_mpullback Φ σ
-  rw [SmoothForm.mpullback_congr Φ.contMDiff (IntegrableModel.contMDiff_val hK) hΦ,
-    h.mpullback_eq] at hσ
-  rw [← hσ]
+  rw [← SmoothForm.mpullback_symm_mpullback Φ σ, h.mpullback_valDiffeomorph]
   refine (isLiouvilleVectorField_dCLiouvilleField hnd).mpullback Φ.symm.contMDiff
     ((contMDiff_dCLiouvilleField _ hnd).of_le (by simp))
     (h.contMDiff_tangent.mdifferentiable (by simp)) fun x ↦ ?_
   obtain ⟨p, rfl⟩ : ∃ p, Φ p = x := Φ.surjective x
-  have key := Φ.mfderiv_symm_apply_mfderiv_apply (by simp) p
-    (dCLiouvilleField (IntegrableModel.compVal hK h.contMDiffOn) p)
-  rw [hΦ, h.mfderiv_dCLiouvilleField p, ← hΦ] at key
-  rwa [Φ.symm_apply_apply]
+  have hX := congrFun h.vectorField_mpullback_valDiffeomorph p
+  rw [VectorField.mpullback_apply_eq_iff (Φ.isInvertible_mfderiv (by simp))] at hX
+  rw [Φ.symm_apply_apply, ← hX]
+  exact Φ.mfderiv_symm_apply_mfderiv_apply (by simp) p _
 
 end SteinStructureOn
 
