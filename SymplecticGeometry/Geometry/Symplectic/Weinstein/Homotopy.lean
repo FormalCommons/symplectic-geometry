@@ -224,17 +224,21 @@ theorem isRegularBarrier_one_sub_mul_add_mul {b b' : ℕ → ℝ} (hb : StrictMo
       mul_le_mul_of_nonneg_left hk' (unitInterval.nonneg t)]
   isRegularValue := hf
 
-/-- **Sliding barrier levels inside a window.** Let `v` and `v'` be strictly increasing sequences
-tending to infinity, such that `v' j = v j` when `v j ∉ (r, u)`, and `v' j ∈ (r, u)` when
-`v j ∈ (r, u)`. If every value in `(r, u)` is a regular value of every `f t`, and so is every
-`v j ∉ (r, u)`, then the levels `(1 - t) * v j + t * v' j`, moving linearly from `v j` to
-`v' j`, form a regular barrier of `f`. -/
+/-- **Sliding barrier levels inside a window.** Let `v` be a strictly increasing sequence
+tending to infinity, and `v'` a strictly increasing sequence such that `v' j = v j` when
+`v j ∉ (r, u)`, and `v' j ∈ (r, u)` when `v j ∈ (r, u)`. If every value in `(r, u)` is a
+regular value of every `f t`, and so is every `v j ∉ (r, u)`, then the levels
+`(1 - t) * v j + t * v' j`, moving linearly from `v j` to `v' j`, form a regular barrier
+of `f`. -/
 theorem isRegularBarrier_slide {v v' : ℕ → ℝ} {r u : ℝ} (hv : StrictMono v)
-    (hv' : StrictMono v') (hvt : Tendsto v atTop atTop) (hvt' : Tendsto v' atTop atTop)
+    (hv' : StrictMono v') (hvt : Tendsto v atTop atTop)
     (hfix : ∀ j, v j ∉ Ioo r u → v' j = v j) (hmove : ∀ j, v j ∈ Ioo r u → v' j ∈ Ioo r u)
     (hf : ∀ t, ∀ y ∈ Ioo r u, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) y)
     (hfv : ∀ j t, v j ∉ Ioo r u → IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (v j)) :
     IsRegularBarrier E f fun j t ↦ (1 - t) * v j + t * v' j := by
+  have hvt' : Tendsto v' atTop atTop := hvt.congr' <| by
+    filter_upwards [hvt.eventually_ge_atTop u] with j hj
+    exact (hfix j fun h ↦ (not_lt.2 hj) h.2).symm
   refine isRegularBarrier_one_sub_mul_add_mul hv hv' hvt hvt' fun j t ↦ ?_
   by_cases hj : v j ∈ Ioo r u
   · refine hf t _ ?_
