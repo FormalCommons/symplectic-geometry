@@ -65,6 +65,8 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace RescaledUnitaryCharts
 
+namespace IsAsymptoticallyHolomorphic
+
 /-- **Linear homotopies of uniformly transverse asymptotically holomorphic sequences.** Let `M`
 be compact, with a continuous Riemannian metric, `σ` compatible with `J`, `α` a connection form,
 and `D` rescaled unitary charts of radius `ρ₀ > 0`. Let `s₀`, `s₁` be asymptotically holomorphic
@@ -77,7 +79,7 @@ large:
   zeros `x`, the complex-antilinear part of its covariant derivative `powerConnection α k`, for
   `J` on `T_x M` and multiplication by `i` on the fibre, has smaller operator norm than its
   complex-linear part. -/
-theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt
+theorem eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_complexLinearPart
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s₀ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y}
@@ -149,6 +151,8 @@ theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_compl
   -- Each time slice is the joint map composed with `y ↦ (t, y)`.
   exact
     hjoint.comp (contMDiff_const (c := (⟨t, ht'⟩ : unitInterval)).prodMk contMDiff_id)
+
+end IsAsymptoticallyHolomorphic
 
 end RescaledUnitaryCharts
 
