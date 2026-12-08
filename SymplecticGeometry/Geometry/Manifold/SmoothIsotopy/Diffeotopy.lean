@@ -62,11 +62,11 @@ def precompDiffeotopy [IsManifold J n P] (F : SmoothIsotopy f₀ f₁) (Ψ : Dif
     SmoothIsotopy f₀ (f₁.comp Ψ.final.toContMDiffMap) where
   toContMDiffMap := ⟨fun p ↦ F (p.1, Ψ p), F.contMDiff.comp (contMDiff_fst.prodMk Ψ.contMDiff)⟩
   map_zero_left x := by simp
-  map_one_left x := by simp [Ψ.final_apply]
+  map_one_left x := by simp
   isSmoothEmbedding t := by
     convert isSmoothEmbedding_comp_diffeomorph (Ψ.timeSlice t) (F.isSmoothEmbedding t) using 1
     ext x
-    simp [Diffeotopy.timeSlice_apply]
+    simp
 
 @[simp]
 theorem precompDiffeotopy_apply [IsManifold J n P] (F : SmoothIsotopy f₀ f₁)
@@ -75,11 +75,12 @@ theorem precompDiffeotopy_apply [IsManifold J n P] (F : SmoothIsotopy f₀ f₁)
 
 /-- The slice at `t` of `F.precompDiffeotopy Ψ` is the slice of `F` at `t` precomposed with the
 diffeomorphism `Ψ_t`. -/
+@[simp]
 theorem timeSlice_precompDiffeotopy [IsManifold J n P] (F : SmoothIsotopy f₀ f₁)
     (Ψ : Diffeotopy J n P) (t : unitInterval) :
     (F.precompDiffeotopy Ψ).timeSlice t = (F.timeSlice t).compDiffeomorph (Ψ.timeSlice t) := by
   ext x
-  simp [Diffeotopy.timeSlice_apply]
+  simp
 
 end TauCeti.SmoothIsotopy
 
