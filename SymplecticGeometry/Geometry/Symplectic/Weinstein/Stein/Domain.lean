@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Global
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
+import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 
 /-!
@@ -27,7 +28,7 @@ level of the Stein function needs more, and is not claimed here.
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`: the embedding of a
-  compact Weinstein domain in a Stein manifold of finite type, with its form.
+  compact Weinstein domain in a Stein manifold, with its form.
 
 ## Implementation notes
 
@@ -130,7 +131,7 @@ theorem exists_isSteinFunction_mpullback_eq
     exact hW.lt_of_mem_interior p hp
   -- Re-model the completion on `E`.
   let L : EuclideanSpace ℝ (Fin (n + 1)) ≃L[ℝ] E :=
-    (LinearEquiv.ofFinrankEq _ _ (by rw [finrank_euclideanSpace_fin, hE])).toContinuousLinearEquiv
+    ContinuousLinearEquiv.ofFinrankEq (by rw [finrank_euclideanSpace_fin, hE])
   let Ψ := (remodelDiffeomorph L.toDiffeomorph h.Completion).symm
   have hR := hF.pullback Ψ
   have hcrit : criticalPoints 𝓘(ℝ, E) (F ∘ Ψ) ⊆ (F ∘ Ψ) ⁻¹' Iio c := by
@@ -162,19 +163,18 @@ theorem exists_isSteinFunction_mpullback_eq
     have hA : mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) (Ψ.symm ∘ h.toCompletion) p (Y p) =
         VectorField.mpullback 𝓘(ℝ, E) (𝓡 (n + 1)) Ψ h.completionField
           (Ψ.symm (h.toCompletion p)) := by
-      rw [eq_comm, VectorField.mpullback_apply_eq_iff (Ψ.isInvertible_mfderiv (by simp)),
-        mfderiv_comp_apply p (Ψ.symm.mdifferentiable (by simp) _)
-          (h.contMDiff_toCompletion.mdifferentiable (by simp) p),
-        h.mfderiv_toCompletion_apply, Ψ.apply_symm_apply]
-      exact Ψ.symm.mfderiv_symm_apply_mfderiv_apply (by simp) _ _
+      rw [mfderiv_comp_apply p (Ψ.symm.mdifferentiable (by simp) _)
+          (h.contMDiff_toCompletion.mdifferentiable (by simp) p), h.mfderiv_toCompletion_apply]
+      exact Ψ.mfderiv_symm_apply_eq_of_mfderiv_apply_eq (by simp)
+        (Ψ.mfderiv_apply_mpullback (by simp) _) _
     have hc : c₁ ≤ (F ∘ Ψ) (Ψ.symm (h.toCompletion p)) := by
       rw [comp_apply, Ψ.apply_symm_apply]
       exact hp.le
-    rw [← hXN, eq_comm, VectorField.mpullback_apply_eq_iff (e.isInvertible_mfderiv (by simp)),
-      mfderiv_comp_apply p (e.symm.mdifferentiable (by simp) _)
+    rw [← hXN, mfderiv_comp_apply p (e.symm.mdifferentiable (by simp) _)
         ((Ψ.symm.contMDiff.comp h.contMDiff_toCompletion).mdifferentiable (by simp) p),
-      hA, comp_apply, comp_apply, e.apply_symm_apply, hX' _ hc]
-    exact e.symm.mfderiv_symm_apply_mfderiv_apply (by simp) _ _
+      hA, comp_apply, ← hX' _ hc]
+    exact e.mfderiv_symm_apply_eq_of_mfderiv_apply_eq (by simp)
+      (e.mfderiv_apply_mpullback (by simp) _) _
   · -- The critical points.
     intro y hy
     rw [hφN, e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
