@@ -35,6 +35,9 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
   `completionField`, a Weinstein structure.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`: such an `F`
   exists, and it is `c + ε (eˢ − 1)` on the end.
+* `SymplecticGeometry.IsWeinsteinDomain.criticalPoints_completion_subset_preimage_Iio`: a
+  function on the completion that is `f` off a thin collar of `∂W` and increasing along `Ŷ` on
+  that collar and the end is below the top level `c` at each of its critical points.
 * `SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range`,
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`: for
   such an `F`, `{F ≤ c}` is `W` and `{F = c}` is `∂W`.
@@ -270,6 +273,35 @@ private theorem exists_eventuallyEq_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.
   rw [← hrp, ← h.completionEnd_eq_toCompletion ⟨by linarith [hr.1.1], hr.1.2⟩ r.2]
   exact ⟨r, ⟨⟨hr.1.1.le, hr.1.2⟩, trivial⟩, rfl⟩
 
+/-- A critical point of a function `F` on the completion with `dF(Ŷ) > 0` on the image of
+`(-2δ, ∞) × ∂W` under the end map lies off that image. -/
+private theorem notMem_of_mem_criticalPoints {F : h.Completion → ℝ}
+    (hFpos : ∀ z ∈ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (h.completionField z))
+    {z : h.Completion} (hz : z ∈ criticalPoints (𝓡 (n + 1)) F) :
+    z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ) := fun hz' ↦ by
+  have := hFpos z hz'
+  rw [mem_criticalPoints.1 hz] at this
+  exact lt_irrefl _ this
+
+/-- **The critical points of a function on the completion lie below the top level.** Let
+`(W, σ, Y, f)` be a Weinstein domain with top level `c`, `δ > 0` with `2δ` less than the width of
+the collar, and `F` a function on the completion that is `f` on `W` away from the image of
+`(-δ, 0] × ∂W` under the collar map, with `dF(Ŷ) > 0` on the image of `(-2δ, ∞) × ∂W` under the
+end map. Then `F < c` at every critical point of `F`. -/
+theorem criticalPoints_completion_subset_preimage_Iio (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
+    criticalPoints (𝓡 (n + 1)) F ⊆ F ⁻¹' Iio c := fun z hz ↦ by
+  obtain ⟨p, hp, rfl, heq⟩ :=
+    exists_eventuallyEq_of_notMem hδ0 hδ hFf (notMem_of_mem_criticalPoints hFpos hz)
+  rw [mem_preimage, ← comp_apply (f := F), heq.eq_of_nhds]
+  exact hW.lt_of_mem_interior p hp
+
 private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 : 0 < δ)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) :
     ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ (completionFunction hW.isStrongFilling f c ε δ) := by
@@ -463,11 +495,7 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
   · -- The critical points of `F` are those of `f` on the interior of `W`.
     refine isGeneralizedMorse_of_forall_exists_comp_eventuallyEq (Φ := h.toCompletion ∘ Subtype.val)
       hF hW.isGeneralizedMorse fun z hz ↦ ?_
-    have hz' : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ) := fun hz' ↦ by
-      have := hFpos z hz'
-      rw [mem_criticalPoints.1 hz] at this
-      exact lt_irrefl _ this
-    obtain ⟨p, rfl, hp⟩ := hint hz'
+    obtain ⟨p, rfl, hp⟩ := hint (notMem_of_mem_criticalPoints hFpos hz)
     exact ⟨p, rfl, hΦ p, hp⟩
   · -- Where `dF(Ŷ) > 0` any metric does; elsewhere, the field is that of the interior of `W`.
     refine isGradientLike_of_forall_isGradientLikeAt fun z ↦ ?_
