@@ -216,13 +216,7 @@ theorem nonempty_steinSublevelHomotopy_of_eq_empty
     Nonempty (SteinSublevelHomotopy f₀ S.σ S.X S.f S.a S.c'' c' c) := by
   have hc₁ : S.c'' < (S.c'' + c) / 2 := by linarith
   exact ⟨{
-    ωt := fun _ ↦ S.σ
-    Xt := fun _ ↦ S.X
-    ft := fun _ ↦ S.f
-    isWeinsteinHomotopy := IsWeinsteinHomotopy.refl S.isWeinsteinStructure
-    ωt_zero := rfl
-    Xt_zero := rfl
-    ft_zero := rfl
+    toWeinsteinHomotopyFrom := .refl S.isWeinsteinStructure
     κ := fun _ ↦ 1
     c₁ := max c' ((S.c'' + c) / 2)
     max_le_c₁ := max_le_max le_rfl hc₁.le
@@ -230,18 +224,22 @@ theorem nonempty_steinSublevelHomotopy_of_eq_empty
     contMDiff_κ := contMDiff_const
     κ_zero := rfl
     κ_pos := fun _ ↦ one_pos
-    ωt_apply_of_le := fun _ _ _ ↦ (one_smul _ _).symm
-    Xt_apply_of_le := fun _ _ _ ↦ rfl
-    ft_apply_of_le := fun _ _ _ ↦ rfl
-    criticalPoints_subset := fun _ ↦ subset_rfl
-    isRegularValue_ft := fun hv _ _ ↦ hv
+    ωt_apply_of_le := fun _ _ _ ↦ by rw [WeinsteinHomotopyFrom.refl_ωt, one_smul]
+    Xt_apply_of_le := fun _ _ _ ↦ by rw [WeinsteinHomotopyFrom.refl_Xt]
+    ft_apply_of_le := fun _ _ _ ↦ by rw [WeinsteinHomotopyFrom.refl_ft]
+    criticalPoints_subset := fun _ ↦ by rw [WeinsteinHomotopyFrom.refl_ft]
+    isRegularValue_ft := fun hv _ _ ↦ by rwa [WeinsteinHomotopyFrom.refl_ft]
     l₁ := S.l
     J' := S.J
     O' := S.O
     l₁_lt := S.l_le_c''.trans_lt (hc₁.trans_le (le_max_right _ _))
-    preimage_Iio_subset := fun x hx ↦ S.preimage_Iic_l_subset (le_of_lt hx)
-    criticalPoints_subset_preimage_Iio := S.criticalPoints_subset_preimage_Iio_l h0
-    isSteinStructureOn := S.isSteinStructureOn }⟩
+    preimage_Iio_subset := fun x hx ↦
+      S.preimage_Iic_l_subset (le_of_lt (by rwa [WeinsteinHomotopyFrom.refl_ft] at hx))
+    criticalPoints_subset_preimage_Iio := by
+      simpa only [WeinsteinHomotopyFrom.refl_ft] using S.criticalPoints_subset_preimage_Iio_l h0
+    isSteinStructureOn := by
+      simpa only [WeinsteinHomotopyFrom.refl_ωt, WeinsteinHomotopyFrom.refl_Xt,
+        WeinsteinHomotopyFrom.refl_ft] using S.isSteinStructureOn }⟩
 
 /-- **Gluing a step to the homotopy of the remaining steps.** Let `S` be a stage, `p` a point
 with `S.c'' < f₀ p`, `s` a step across `p` out of `S`, and `c'`, `c` levels. A
@@ -480,7 +478,7 @@ theorem exists_isSteinStructureOn_top_smul [T2Space M] (hW : IsWeinsteinStructur
   have hgW := hW.isWeinsteinStructure_endFunction hκ hκl hmono hκc hcrit' hκt
   -- Rescaling by the constant `a` multiplies the form by `a` and keeps the field `X`.
   obtain ⟨Y, rfl⟩ : ∃ Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯, ⇑Y = X :=
-    ⟨⟨X, hW.contMDiff_field⟩, rfl⟩
+    ⟨hW.fieldSection, hW.coe_fieldSection⟩
   set h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯ := a • 1
   have hh : ⇑h = fun _ ↦ a := funext fun x ↦ by simp [h]
   have hdh (x : M) : mvfderiv 𝓘(ℝ, E) h x = 0 := by rw [hh, mvfderiv_const]
@@ -523,17 +521,17 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
       ∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
         ((κ t)⁻¹ • ωt t) = ω := by
   subst hω hX
-  -- The fields as smooth sections, and the primitives `β t = (κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω`.
-  set Y : unitInterval → ContMDiffSection 𝓘(ℝ, E) E (⊤ : ℕ∞) (TangentSpace 𝓘(ℝ, E) (M := M)) :=
-    fun t ↦ ⟨Xt t, (hH.isWeinsteinStructure t).contMDiff_field⟩ with hY
+  -- The fields as smooth sections `Y t`, and the primitives
+  -- `β t = (κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω`.
+  set Y := hH.fieldSection with hY
   set β : unitInterval → SmoothForm 𝓘(ℝ, E) M ℝ 1 :=
     fun t ↦ (κ t)⁻¹ • (ωt t).interiorₗ (Y t) - (ωt 0).interiorₗ (Y 0) with hβ
   have hβs : IsSmoothFamily (𝓡∂ 1) β :=
-    ((hH.isSmoothFamily.interiorₗ hH.contMDiff_field).fun_smul
+    ((hH.isSmoothFamily.interiorₗ hH.contMDiff_fieldSection).fun_smul
       (hκ.inv₀ fun t ↦ (hκpos t).ne')).sub (isSmoothFamily_const _)
   have hd (t : unitInterval) : mextDerivₗ 𝓘(ℝ, E) 1 ((ωt t).interiorₗ (Y t)) = ωt t :=
     (hH.isWeinsteinStructure t).mextDerivₗ_eq_of_val_eq_interior fun _ ↦ by
-      rw [SmoothTwoForm.coe_interiorₗ, hY, ContMDiffSection.coeFn_mk]
+      rw [SmoothTwoForm.coe_interiorₗ, hY, IsWeinsteinHomotopy.coe_fieldSection]
   have hdβ (t : unitInterval) : mextDeriv (β t).val = ((κ t)⁻¹ • ωt t - (κ 0)⁻¹ • ωt 0).val := by
     rw [← SmoothForm.mextDerivₗ_eq_iff, map_sub, map_smul, hd, hd, hκ0, inv_one, one_smul]
   -- The primitives vanish on `{f > c₁}`, so off the compact sublevel `{f ≤ c₁}`.
