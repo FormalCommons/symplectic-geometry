@@ -420,6 +420,13 @@ theorem coe_fieldSection (hH : IsWeinsteinHomotopy ω X f) (t : unitInterval) :
     ⇑(hH.fieldSection t) = X t := by
   rw [fieldSection, IsWeinsteinStructure.coe_fieldSection]
 
+/-- At each time `t`, the interior product `ι_{X t} ω t` of a Weinstein homotopy `(ω, X, f)`,
+a smooth one-form, is a primitive of `ω t`. -/
+theorem mextDerivₗ_interiorₗ_fieldSection (hH : IsWeinsteinHomotopy ω X f) (t : unitInterval) :
+    mextDerivₗ 𝓘(ℝ, E) 1 ((ω t).interiorₗ (hH.fieldSection t)) = ω t := by
+  rw [fieldSection]
+  exact (hH.isWeinsteinStructure t).mextDerivₗ_interiorₗ_fieldSection
+
 /-- The fields of a Weinstein homotopy, as smooth sections, are jointly smooth in the time and
 the point. -/
 theorem contMDiff_fieldSection (hH : IsWeinsteinHomotopy ω X f) :

@@ -884,12 +884,10 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stabl
     haveI := isManifold_scalarRegularSublevel ha hn (by simp) hW.isGeneralizedMorse.contMDiff
     ∀ {γ : N → (𝓡∂ (n + 1)).boundary {x | f x ≤ a}},
       range (fun y ↦ ((γ y : {x | f x ≤ a}) : M)) ⊆ hW.flow.stableSet p →
-      IsHorizontalMap IN (fillingContactForm
+      IsHorizontalMap IN (SmoothForm.kerDistribution (fillingContactForm
         (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel ha hn
           (by simp) hW.isGeneralizedMorse.contMDiff) ω)
-        ⟨VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val X,
-          (hW.isWeinsteinDomain_scalarRegularSublevel hn ha).isStrongFilling
-            |>.isOutwardPointingField.contMDiff⟩).kerDistribution γ := by
+        (hW.isWeinsteinDomain_scalarRegularSublevel hn ha).isStrongFilling.fieldSection)) γ := by
   have hf := hW.isGeneralizedMorse.contMDiff
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) ha hn
   have := isManifold_scalarRegularSublevel ha hn (by simp) hf
@@ -915,7 +913,7 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stabl
     Function.comp_apply, ← mpullback_apply_one, mpullback_interior_at _ _ _ _
     (VectorField.mfderiv_apply_mpullback (hinv w) X)] at h0
   rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply, mpullback_apply_one, ContMDiffSection.coeFn_mk,
+    ContinuousAlternatingMap.neg_apply, mpullback_apply_one, IsStrongFilling.coe_fieldSection,
     SmoothForm.coe_mpullback]
   exact neg_eq_zero.2 h0
 
@@ -970,9 +968,8 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
         (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
           hW.isRegularValue_lower hn (by simp)
           hW.isWeinsteinStructure.isGeneralizedMorse.contMDiff) ω)
-        ⟨VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val X,
-          (hW.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel hn
-            hW.isRegularValue_lower).isStrongFilling.isOutwardPointingField.contMDiff⟩)) γ := by
+        (hW.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel hn
+          hW.isRegularValue_lower).isStrongFilling.fieldSection)) γ := by
   have hf := hW.isWeinsteinStructure.isGeneralizedMorse.contMDiff
   have ha := hW.isRegularValue_lower
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) ha hn

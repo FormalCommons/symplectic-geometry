@@ -49,8 +49,8 @@ Here `hY : ContMDiff I I.tangent ∞ (T% Y)` is the smoothness of `Y`, and
 `ω.interiorₗ ⟨Y, hY⟩` is Tau Ceti's bundled interior product
 `TauCeti.SmoothTwoForm.interiorₗ` (`Geometry/Symplectic/Manifold/Flat.lean`),
 applied to `Y` as a smooth section; its value is `RoughForm.interior Y ω.val`
-by `coe_interiorₗ`. For a strong filling `h`, `hY` is
-`h.isOutwardPointingField.contMDiff`. The part adds no interior product of its own.
+by `coe_interiorₗ`. For a strong filling `h`, `⟨Y, hY⟩` is
+`h.fieldSection`. The part adds no interior product of its own.
 
 ## Decisions
 

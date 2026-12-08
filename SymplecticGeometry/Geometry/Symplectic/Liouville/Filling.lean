@@ -127,6 +127,20 @@ theorem mono (h : IsStrongFilling σ U Y) {V : Set W} (hV : IsOpen V)
     (hbV : (𝓡∂ (n + 1)).boundary W ⊆ V) (hVU : V ⊆ U) : IsStrongFilling σ V Y :=
   ⟨h.isSymplectic, hV, hbV, h.isOutwardPointingField, fun x hx ↦ h.mlieDerivForm_eq x (hVU hx)⟩
 
+/-- The Liouville field `Y` of a strong filling, as a smooth section of the tangent bundle of
+`W`. -/
+def fieldSection (h : IsStrongFilling σ U Y) :
+    Cₛ^∞⟮𝓡∂ (n + 1); EuclideanSpace ℝ (Fin (n + 1)), TangentSpace (𝓡∂ (n + 1)) (M := W)⟯ :=
+  ⟨Y, h.isOutwardPointingField.contMDiff⟩
+
+theorem fieldSection_def (h : IsStrongFilling σ U Y) :
+    h.fieldSection = ⟨Y, h.isOutwardPointingField.contMDiff⟩ :=
+  (rfl)
+
+@[simp]
+theorem coe_fieldSection (h : IsStrongFilling σ U Y) : ⇑h.fieldSection = Y :=
+  (rfl)
+
 /-- **Cutting off a Liouville field.** Let `σ` be symplectic and `Y` a vector field, smooth and
 Liouville for `σ` on an open set `U` containing the boundary of `W`, and pointing outward along
 the boundary. Then on some smaller open neighbourhood `V` of the boundary, `Y` agrees with the
@@ -170,7 +184,7 @@ theorem of_contMDiffOn [T2Space W] [SigmaCompactSpace W] (hσ : σ.IsSymplectic)
 contact type for `σ`, in the sense of Tau Ceti's `TauCeti.IsContactType`, with primitive the
 interior product `ι_Y σ`. -/
 theorem isContactType (h : IsStrongFilling σ U Y) :
-    IsContactType (𝓡 n) σ.val (σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩ :
+    IsContactType (𝓡 n) σ.val (σ.interiorₗ h.fieldSection :
       RoughForm (𝓡∂ (n + 1)) W ℝ 1) (Subtype.val : (𝓡∂ (n + 1)).boundary W → W) := by
   rw [SmoothTwoForm.coe_interiorₗ]
   exact isContactType_interior (σ.isSmoothForm.of_le (by simp))
@@ -212,7 +226,7 @@ namespace IsStrongFilling
 for the boundary inclusion and the field of a strong filling, is `fillingContactForm σ ⟨Y, _⟩`. -/
 private theorem exists_eq_fillingContactForm (h : IsStrongFilling σ U Y) :
     ∃ α : SmoothForm (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ℝ 1,
-      α = fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩ ∧ α.IsContactForm ∧
+      α = fillingContactForm σ h.fieldSection ∧ α.IsContactForm ∧
         mextDerivₗ (𝓡 n) 1 α =
           -SmoothForm.mpullback Subtype.val (isSmoothEmbedding_subtypeVal_boundary W).contMDiff
             σ := by
@@ -224,20 +238,20 @@ private theorem exists_eq_fillingContactForm (h : IsStrongFilling σ U Y) :
     h.mlieDerivForm_eq (by rw [hι]; exact h.isOutwardPointingField.isTransverseAlong_subtypeVal)
   refine ⟨α, Subtype.ext ?_, hc,
     hd.trans (congrArg _ ((SmoothForm.mpullback_eq_mpullback_iff _ _).2 ?_))⟩
-  · rw [coe_fillingContactForm, hα, hι, ContMDiffSection.coeFn_mk]
+  · rw [coe_fillingContactForm, hα, hι, coe_fieldSection]
   · rw [hι]
 
 /-- **The contact form of a strong filling.** For a strong filling, `-ι^*(ι_Y σ)` is a contact
 form on the boundary. -/
 theorem isContactForm_fillingContactForm (h : IsStrongFilling σ U Y) :
-    (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).IsContactForm := by
+    (fillingContactForm σ h.fieldSection).IsContactForm := by
   obtain ⟨α, rfl, hc, -⟩ := h.exists_eq_fillingContactForm
   exact hc
 
 /-- For a strong filling, the contact form `α = -ι^*(ι_Y σ)` of the boundary has
 `dα = -ι^*σ`. -/
 theorem mextDerivₗ_fillingContactForm (h : IsStrongFilling σ U Y) :
-    mextDerivₗ (𝓡 n) 1 (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩) =
+    mextDerivₗ (𝓡 n) 1 (fillingContactForm σ h.fieldSection) =
       -SmoothForm.mpullback Subtype.val (isSmoothEmbedding_subtypeVal_boundary W).contMDiff σ := by
   obtain ⟨α, rfl, -, hd⟩ := h.exists_eq_fillingContactForm
   exact hd
@@ -275,12 +289,12 @@ private theorem IsStrongFilling.mpullback_interiorₗ_apply_of_eq_collar
     {t : ℝ} (ht : t ∈ Ioo (-ε) 0) (x : (𝓡∂ (n + 1)).boundary W)
     (w : TangentSpace (𝓘(ℝ).prod (𝓡 n)) (t, x)) :
     mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ
-        (σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val (t, x) ![w] =
+        (σ.interiorₗ h.fieldSection).val (t, x) ![w] =
       Real.exp t * mpullback (𝓡 n) (𝓡∂ (n + 1)) Subtype.val
-        (σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val x
+        (σ.interiorₗ h.fieldSection).val x
           ![(Manifold.tangentSpaceProdEquiv (t, x) w).2] := by
   set hY := h.isOutwardPointingField.contMDiff
-  set β := σ.interiorₗ ⟨Y, hY⟩
+  set β := σ.interiorₗ h.fieldSection
   set L := mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ β.val (t, x) ![w] with hLdef
   set w₂ := (Manifold.tangentSpaceProdEquiv (t, x) w).2
   -- The pullback to the collar slice at depth `r`, evaluated on `w₂`, is continuous in `r`.
@@ -317,6 +331,7 @@ private theorem IsStrongFilling.mpullback_interiorₗ_apply_of_eq_collar
       (fun t ht x ↦ h.mem_inter_interior_of_eq_collar hε hΦY hc hcU ht x)
       (fun x ↦ (hΦY x).mono Ioo_subset_Ioc_self) (a := -ε) (b := 0)
       ⟨by linarith [ht₀.1], ht₀.2⟩ hΦ₀ ht x
+    rw [← fieldSection_def] at hsc
     have hL : L = Real.exp (t - t₀) * G (ρ t₀) := by
       rw [hLdef, hsc]
       refine (SmoothForm.symplectization_apply _ (t - t₀, x) w).trans ?_
@@ -344,8 +359,8 @@ private theorem IsStrongFilling.mpullback_interiorₗ_eq_of_eq_collar
     (hc : ∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1)) (hcU : range c ⊆ U) :
     ∀ p ∈ Ioo (-ε) 0 ×ˢ (univ : Set ((𝓡∂ (n + 1)).boundary W)),
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ
-          (σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val p =
-        (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val p := by
+          (σ.interiorₗ h.fieldSection).val p =
+        (-fillingContactForm σ h.fieldSection).symplectization.val p := by
   rintro ⟨t, x⟩ ⟨ht, -⟩
   ext w
   rw [h.mpullback_interiorₗ_apply_of_eq_collar hε hΦY hc hcU ht x w,
@@ -370,17 +385,17 @@ theorem IsStrongFilling.exists_liouvilleCollar [CompactSpace ((𝓡∂ (n + 1)).
       (∀ x, Φ (0, x) = x) ∧ (∀ x, IsMIntegralCurveOn (fun s ↦ Φ (s, x)) Y (Ioc (-ε) 0)) ∧
       (∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1)) ∧ range c ⊆ U ∧
       (∀ p ∈ Ioo (-ε) 0 ×ˢ univ, mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ
-          (-σ.interiorₗ ⟨Y, h.isOutwardPointingField.contMDiff⟩).val p =
-        (fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization.val p) ∧
+          (-σ.interiorₗ h.fieldSection).val p =
+        (fillingContactForm σ h.fieldSection).symplectization.val p) ∧
       ∀ p ∈ Ioo (-ε) 0 ×ˢ univ, mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ σ.val p =
         (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1
-          (-fillingContactForm σ ⟨Y, h.isOutwardPointingField.contMDiff⟩).symplectization).val
+          (-fillingContactForm σ h.fieldSection).symplectization).val
             p := by
   obtain ⟨ε, Φ, c, hε, hΦ0, hΦY, hc, hcU⟩ :=
     SmoothCollar.exists_eq_of_isOutwardPointing_of_subset h.isOutwardPointingField h.isOpen
       h.boundary_subset
   set hY := h.isOutwardPointingField.contMDiff
-  set β := σ.interiorₗ ⟨Y, hY⟩
+  set β := σ.interiorₗ h.fieldSection
   have hβα := h.mpullback_interiorₗ_eq_of_eq_collar hε hΦY hc hcU
   refine ⟨ε, Φ, c, hε, hΦ0, hΦY, hc, hcU, fun p hp ↦ ?_, fun p hp ↦ ?_⟩
   · ext w
@@ -399,7 +414,7 @@ theorem IsStrongFilling.exists_liouvilleCollar [CompactSpace ((𝓡∂ (n + 1)).
         ((σ.contMDiff _).mdifferentiableAt (n := ∞) (by simp))
         ((hY _).mdifferentiableAt (by simp))
         (congrFun ((SmoothForm.isClosed_def σ).1 h.isSymplectic.isClosed) _),
-        SmoothTwoForm.coe_interiorₗ, ContMDiffSection.coeFn_mk]
+        SmoothTwoForm.coe_interiorₗ, coe_fieldSection]
     calc mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ σ.val (t, x)
         = mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) Φ (mextDeriv β.val) (t, x) :=
           mpullback_apply_congr hcart

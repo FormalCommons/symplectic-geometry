@@ -269,17 +269,16 @@ induction over sublevels. -/
 theorem nonempty_steinInduction_of_isEmpty [IsEmpty M] (hW₀ : IsWeinsteinStructure ω₀ X₀ f₀)
     (hb : StrictMono b) (hb' : Tendsto b atTop atTop) :
     Nonempty (SteinInduction ω₀ X₀ f₀ b) := by
-  let X' : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
-    ⟨X₀, fun x ↦ isEmptyElim x⟩
   let J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M := ⟨0, fun x ↦ isEmptyElim x⟩
   have hG : (⊤ : Opens M) = ⊥ := Subsingleton.elim _ _
   exact ⟨{
     ω := fun _ _ ↦ ω₀
-    X := fun _ _ ↦ X'
+    X := fun _ _ ↦ hW₀.fieldSection
     f := fun _ _ ↦ f₀
-    isWeinsteinHomotopy := fun _ ↦ IsWeinsteinHomotopy.refl hW₀
+    isWeinsteinHomotopy := fun _ ↦ by
+      simpa only [IsWeinsteinStructure.coe_fieldSection] using IsWeinsteinHomotopy.refl hW₀
     ω_zero_zero := rfl
-    X_zero_zero := rfl
+    X_zero_zero := hW₀.coe_fieldSection
     f_zero_zero := rfl
     ω_succ_zero := fun _ ↦ rfl
     X_succ_zero := fun _ ↦ rfl
