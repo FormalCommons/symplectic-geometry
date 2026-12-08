@@ -236,6 +236,52 @@ private theorem IsWeinsteinStructure.mem_criticalPoints_and_stableSet_subset [T2
     rw [hCfix _ hqC]
     linarith
 
+/-- A disc attached `J`-orthogonally to `{φ ≤ 0}` on `M`, inside an open set `O` where `J` is
+integrable, lifts to a disc attached J-orthogonally to `{φ ∘ e ≤ 0}` on the complex manifold of
+`J` on `O`, with `e : N → M` its map: the conditions on values move along `e ∘ lift = ι`, and
+those on derivatives along `de`, which carries `i` to `J`. -/
+private theorem isJOrthogonallyAttached_lift {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : TopologicalSpace.Opens M}
+    (hJ : (J.restrictOpen O).IsIntegrable) {φ : M → ℝ} {ι : F → M} (hιO : ∀ x, ι x ∈ O)
+    (hφ : ∀ x : F, ‖x‖ = 1 → MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (ι x))
+    (hpos : ∀ x : F, ‖x‖ < 1 → 0 < φ (ι x)) (heq : ∀ x : F, ‖x‖ = 1 → φ (ι x) = 0)
+    (hrad : ∀ x : F, ‖x‖ = 1 →
+      mvfderiv 𝓘(ℝ, E) φ (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x x) < 0)
+    (hker : ∀ x : F, ‖x‖ = 1 → ∀ v : F,
+      mvfderiv 𝓘(ℝ, E) φ (ι x) (J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x v)) = 0) :
+    IsJOrthogonallyAttached E (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO) := by
+  have hv := IntegrableModel.val_lift hJ ι hιO
+  -- The chain rule through `e` at the points of the lifted sphere.
+  have hchain : ∀ x : F, ‖x‖ = 1 → ∀ w,
+      mvfderiv 𝓘(ℝ, E) (φ ∘ IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w =
+        mvfderiv 𝓘(ℝ, E) φ (ι x)
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x) w) :=
+    fun x hx w ↦ by
+      rw [mvfderiv_comp_apply _ (by rw [hv]; exact hφ x hx)
+        ((IntegrableModel.contMDiff_val hJ).mdifferentiableAt (by simp)), hv]
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx v ↦ ?_⟩
+  · rw [Function.comp_apply, hv]
+    exact hpos x hx
+  · rw [Function.comp_apply, hv]
+    exact heq x hx
+  · -- `rw` cannot move the vector from the tangent space at `e (lift x)` to that at `ι x`.
+    rw [hchain x hx]
+    exact (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
+      (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO x)).trans_lt (hrad x hx)
+  · -- `de` carries `i` to `J`.
+    have hI := (isPseudoholomorphic_iff.1 (IntegrableModel.isPseudoholomorphic_val hJ)
+      (IntegrableModel.lift hJ ι hιO x)).mfderiv_apply_commute
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v)
+    refine (hchain x hx _).trans ?_
+    refine (congrArg (mvfderiv 𝓘(ℝ, E) φ (ι x))
+      ((congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (IntegrableModel.val hJ) (IntegrableModel.lift hJ ι hιO x))
+        (ofComplexManifold_apply (E := E) (IntegrableModel.lift hJ ι hιO x)
+          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (IntegrableModel.lift hJ ι hιO) x v : E)).symm).trans
+        (hI.trans ?_))).trans (hker x hx v)
+    exact (congrArg (fun w ↦ J.toEndomorphism (IntegrableModel.val hJ
+      (IntegrableModel.lift hJ ι hιO x)) w) (IntegrableModel.mfderiv_val_mfderiv_lift hJ hιO v)).trans
+        (by rw [hv])
+
 open Metric in
 /-- **The relative J-convex surrounding at the end of the Stein germ along the stable disc.**
 Under the hypotheses of
@@ -387,7 +433,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     refine hxB ⟨hΔN' ⟨hιs ⟨x, hxr, rfl⟩, ?_, by rw [hff₁ _ hxK]; exact hx0'⟩, hxK⟩
     rw [hff₁ _ hxK, hfx]
     have : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hxR 2
-    nlinarith
+    linarith [mul_le_mul_of_nonneg_left this hp.le]
   /- Step 4: the open sets `W₂` around the disc of radius `R` and `W₁` around `{f ≤ 0}`, which
   meet only where `ft 1 = f`. -/
   have hKdc : IsCompact (ι '' closedBall 0 R) :=
@@ -402,9 +448,12 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt hRr)
     have hfx : f (ι x) = f p * (1 - ‖x‖ ^ 2) := by rw [← hff₁ _ hxK, hιf x hxr]
-    have : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hx) 2
-    have : 0 ≤ ‖x‖ ^ 2 := by positivity
-    refine ⟨?_, ?_⟩ <;> simp only [hfx] <;> nlinarith
+    have h1 : ‖x‖ ^ 2 ≤ R ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hx) 2
+    have h2 : 0 ≤ ‖x‖ ^ 2 := by positivity
+    refine ⟨?_, ?_⟩ <;> simp only [hfx]
+    · linarith [mul_le_mul_of_nonneg_left h1 hp.le]
+    · linarith [mul_nonneg hp.le h2]
   obtain ⟨W₂, hW₂o, hKdW₂, hclW₂, hclW₂c⟩ := exists_open_between_and_isCompact_closure hKdc
     ((U'.isOpen.inter (isOpen_Ioo.preimage hfc)).inter hBd0.isOpen_compl)
     fun x hx ↦ ⟨⟨hRU' hx, hKdf hx⟩, Set.disjoint_left.1 hKd hx⟩
@@ -510,9 +559,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       simp only [hιf x hxr]
     · have : ‖x‖ ^ 2 ≤ R ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hxR) 2
-      nlinarith
-    · have : 1 ≤ ‖x‖ ^ 2 := by nlinarith
-      nlinarith
+      linarith [mul_le_mul_of_nonneg_left this hp.le]
+    · have : 1 ≤ ‖x‖ ^ 2 := one_le_pow₀ h1.le
+      linarith [mul_le_mul_of_nonneg_left this hp.le]
   have hιU₀ : ι' '' closedBall 0 1 ⊆ W₂ ∩ f ⁻¹' Set.Ioi (-ε) := by
     rw [hι'1]
     rintro _ ⟨x, hx, rfl⟩
@@ -521,12 +570,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     · exact (hK₁im _ hxK).1
     have hxr : x ∈ ball (0 : EuclideanSpace ℝ (Fin k)) r :=
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx).trans_lt (hR1.trans hRr))
-    have : ‖x‖ ^ 2 ≤ 1 := by
-      have := mem_closedBall_zero_iff.1 hx
-      nlinarith [norm_nonneg x]
+    have : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) (mem_closedBall_zero_iff.1 hx)
     change -ε < f (ι x)
     rw [← hff₁ _ hxK, hιf x hxr]
-    nlinarith
+    linarith [mul_nonneg hp.le (sub_nonneg.2 this)]
   -- Row 19k3: the points of `Δ⁻` above the level of the sphere of radius `r₃` lie on the disc.
   have hKι : ∀ y ∈ Dm, φ' (ι' 0) * (1 - r₃ ^ 2) < f y → y ∈ ι' '' ball 0 r₃ := by
     rintro y ⟨hyS, hy₁, hy₂⟩ hy
@@ -592,9 +639,12 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     fun x ↦ hE.isTotallyReal_range_mfderiv_of_range_subset_stableSet hndE
       (hι'e.contMDiff.mdifferentiableAt (by simp)) hι'S
       (hSU'.eval₂_pos hE.isSymplectic.isNondegenerate (hclW₂ (subset_closure (hι'W₂ x))).1.1)
+  have hatt : IsJOrthogonallyAttached E (f ∘ IntegrableModel.val hJ)
+      (IntegrableModel.lift hJ ι' hι'O) :=
+    isJOrthogonallyAttached_lift hJ hι'O (fun x _ ↦ hfs.mdifferentiableAt (by simp)) sorry sorry sorry sorry
   /- Step 7: row 19h7. The hypotheses still to be proved are left as `sorry`. -/
   have H := exists_surround_eqOn_steinGerm_of_isIntegrable (J := J') (O := O₇) hJ hφ hδ₀ hφO
-    hφs hφK hφc hι'e hι'O hιR (h := sorry) (φ' := φ') (r := r₃) hr₃1
+    hφs hφK hφc hι'e hι'O hιR (h := hatt) (φ' := φ') (r := r₃) hr₃1
     hφ'O hφ's hφ'φ hφ'c hφ'ι
     hφ'0 hcrit hCJ' hC' hT'
     hNpos' hTN' (C := C₁) ha₀2 hΔc hDmf hKι
