@@ -172,18 +172,17 @@ omit [T2Space M] in
 /-- The time `log (κ' ∘ f)` is smooth on `{f < c}`. -/
 theorem contMDiffOn_log_deriv_comp :
     ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (fun x ↦ Real.log (deriv κ (f x)))
-      (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :=
+      (hW.sublevelOpens c) :=
   ((hκ.deriv_of_isOpen isOpen_Iio (by simp)).log fun _ ht ↦
     (zero_lt_one.trans_le (one_le_deriv hκ hκl hmono ht)).ne').contMDiffOn.comp
-    hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hx ↦ (Continuous.mem_sublevelOpens _).1 hx
+    hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hx ↦ hW.mem_sublevelOpens.1 hx
 
 omit [T2Space M] in
 /-- The time `log (κ' ∘ f)` is differentiable at each point of `{f < c}`. -/
 theorem mdifferentiableAt_log_deriv_comp {x : M} (hx : f x < c) :
     MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ Real.log (deriv κ (f x))) x :=
   ((hW.contMDiffOn_log_deriv_comp hκ hκl hmono).contMDiffAt
-    ((hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c).isOpen.mem_nhds
-      (Continuous.mem_sublevelOpens _ |>.2 hx))).mdifferentiableAt (by simp)
+    ((hW.sublevelOpens c).isOpen.mem_nhds (hW.mem_sublevelOpens.2 hx))).mdifferentiableAt (by simp)
 
 /-- At each point `y` of `{f < c}`, the time `τ = log (κ' ∘ f)` satisfies `0 < 1 + dτ(X)`:
 `dτ(X)` is the derivative of `τ` along the orbit of `y`, where `τ` is nondecreasing, as `f` is
@@ -263,13 +262,12 @@ theorem surjOn_add_log_deriv_comp_flow (hcrit : criticalPoints 𝓘(ℝ, E) f �
     have := Real.log_nonneg (one_le_deriv hκ hκl hmono (hall _ (le_max_left s₁ y)))
     linarith [le_max_right s₁ y]
   -- The intermediate value theorem between `s₁` and `s₂`.
-  have hsub : MapsTo (fun s ↦ hW.flow s x) (Icc s₁ s₂)
-      (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :=
-    fun s hs ↦ Continuous.mem_sublevelOpens _ |>.2 ((hmonof hs.2).trans_lt hs₂)
+  have hsub : MapsTo (fun s ↦ hW.flow s x) (Icc s₁ s₂) (hW.sublevelOpens c) :=
+    fun s hs ↦ hW.mem_sublevelOpens.2 ((hmonof hs.2).trans_lt hs₂)
   obtain ⟨s, hs, hGs⟩ := intermediate_value_Icc hs₁₂
     (continuousOn_id.add ((hW.contMDiffOn_log_deriv_comp hκ hκl hmono).continuousOn.comp
       (hW.isMIntegralCurve_flow x).continuous.continuousOn hsub)) ⟨hG₁.le, hG₂⟩
-  exact ⟨s, (Continuous.mem_sublevelOpens _).1 (hsub hs), hGs⟩
+  exact ⟨s, hW.mem_sublevelOpens.1 (hsub hs), hGs⟩
 
 end Time
 
@@ -285,18 +283,17 @@ include hW hκ hκl hmono hκc hcrit
 and tending to `∞` at `c` from the left. Then the time change `x ↦ Φ (log (κ' (f x))) x` is a
 smooth diffeomorphism from `{f < c}` onto `M` (`sublevelTimeChangeDiffeomorph_apply`). -/
 noncomputable def sublevelTimeChangeDiffeomorph :
-    hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
-      ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M :=
+    hW.sublevelOpens c ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M :=
   globalFlowTimeChangeOpensDiffeomorph hW.isCompleteVectorField le_top hW.contMDiff_field
     (hW.contMDiffOn_log_deriv_comp hκ hκl hmono)
     (fun _ hy ↦ hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono
-      ((Continuous.mem_sublevelOpens _).1 hy))
+      (hW.mem_sublevelOpens.1 hy))
     (fun x ↦ by
-      simp only [Continuous.mem_sublevelOpens]
+      simp only [hW.mem_sublevelOpens]
       rw [← hW.flow_def]
       exact ((IsLowerSet.Iio c).preimage (hW.monotone_comp_flow x)).ordConnected)
     (fun x ↦ by
-      simp only [Continuous.mem_sublevelOpens]
+      simp only [hW.mem_sublevelOpens]
       rw [← hW.flow_def]
       exact hW.surjOn_add_log_deriv_comp_flow hκ hκl hmono hκc hcrit x)
 
@@ -304,18 +301,18 @@ noncomputable def sublevelTimeChangeDiffeomorph :
 `log (κ' (f x))`. -/
 @[simp]
 theorem sublevelTimeChangeDiffeomorph_apply
-    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    (x : hW.sublevelOpens c) :
     hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit x =
       hW.flow (Real.log (deriv κ (f x))) x := by
   rw [sublevelTimeChangeDiffeomorph, globalFlowTimeChangeOpensDiffeomorph_apply, flow_def]
 
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
 theorem sublevelTimeChangeDiffeomorph_apply_of_le
-    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) (hx : f x ≤ l) :
+    (x : hW.sublevelOpens c) (hx : f x ≤ l) :
     hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit x = x := by
   rw [sublevelTimeChangeDiffeomorph_apply, deriv_eq_one_of_forall_le_eq_self
     ((hκ.differentiableOn (by simp)).differentiableAt
-      (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
+      (Iio_mem_nhds (hW.mem_sublevelOpens.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
 /-- The inverse of `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
@@ -325,7 +322,7 @@ theorem coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le {x : M} (hx : f x ≤
     (lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc)
   have h := congrArg (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm
     (hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit
-      ⟨x, (Continuous.mem_sublevelOpens _).2 hxc⟩ hx)
+      ⟨x, hW.mem_sublevelOpens.2 hxc⟩ hx)
   rw [Diffeomorph.symm_apply_apply] at h
   rw [← h]
 
@@ -340,10 +337,10 @@ theorem coe_sublevelTimeChangeDiffeomorph :
 point of `{f ≤ l}`: there the time `τ = log (κ' ∘ f)` vanishes, and so does its differential, as
 `τ` vanishes on `{f ≤ l}` and is differentiable. -/
 theorem mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le
-    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) (hx : f x ≤ l)
+    (x : hW.sublevelOpens c) (hx : f x ≤ l)
     (w : TangentSpace 𝓘(ℝ, E) x) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) x w = w := by
-  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hxc : f x < c := hW.mem_sublevelOpens.1 x.property
   have hlc : l < c :=
     lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc
   have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
@@ -406,12 +403,11 @@ restrictions to `O_c = {f < c}` of `ω`, of `X` and of `κ' ∘ f`. Then the dif
 `sublevelTimeChangeDiffeomorph : O_c → M` pulls `ω` back to the rescaled form `d(h ι_Y σ)`
 (`SymplecticGeometry.rescaledForm σ Y h`). -/
 theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
-    {σ : SmoothTwoForm 𝓘(ℝ, E) (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c)}
+    {σ : SmoothTwoForm 𝓘(ℝ, E) (hW.sublevelOpens c)}
     (hσ : σ.val = mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val ω.val)
-    {Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E)
-      (M := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c)⟯}
+    {Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := hW.sublevelOpens c)⟯}
     (hY : ∀ x, Y x = X x)
-    {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c; ℝ⟯}
+    {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), hW.sublevelOpens c; ℝ⟯}
     (hh : ∀ x, h x = deriv κ (f x)) :
     mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) ω.val =
       (rescaledForm σ Y h).val := by
@@ -426,14 +422,14 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
       exact ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff x
         ).mdifferentiableAt (by simp)
     -- `Y` is `Subtype.val`-related to `X`, so `ι_Y σ` is the restriction of `ι_X ω`.
-    have hYX (y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    have hYX (y : hW.sublevelOpens c) :
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val y (Y y) = X y := by
       rw [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
         Manifold.tangentSpaceOpenEquiv_apply, hY]
     rw [coe_sublevelTimeChangeDiffeomorph, mpullback_comp_at
         (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero) hd,
       mpullback_subtype_val_apply, mpullback_flow_log_deriv_comp_apply hW hκ hκl hmono
-        ((Continuous.mem_sublevelOpens _).1 x.property), hh, hσ,
+        (hW.mem_sublevelOpens.1 x.property), hh, hσ,
       ← mpullback_interior Subtype.val (⇑Y) X ω.val hYX, mpullback_subtype_val_apply]
     -- The two sides differ only in how the fibre at `x` is written, as a fibre over `O_c` or
     -- over `M`; both are the same space of covectors.
@@ -449,13 +445,13 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
 of `X` to `O_c = {f < c}`, and `τ` that of `log (κ' ∘ f)`. Then the diffeomorphism
 `sublevelTimeChangeDiffeomorph : O_c → M` pulls `X` back to `(1 + dτ(Y))⁻¹ Y`. -/
 theorem mpullback_sublevelTimeChangeDiffeomorph_apply
-    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    (x : hW.sublevelOpens c) :
     VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
         (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) X x =
       (1 + mvfderiv 𝓘(ℝ, E) ((fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val) x
           (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X x))⁻¹ •
         VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X x := by
-  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hxc : f x < c := hW.mem_sublevelOpens.1 x.property
   have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
   have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
     hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
@@ -477,10 +473,9 @@ to `O_c = {f < c}` of `X` and of `κ' ∘ f`. Then the diffeomorphism
 `sublevelTimeChangeDiffeomorph : O_c → M` pulls `X` back to the rescaled field
 `(h / (h + dh(Y))) Y` (`SymplecticGeometry.rescaledField Y h`). -/
 theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
-    {Y : (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) →
-      TangentSpace 𝓘(ℝ, E) x}
+    {Y : (x : hW.sublevelOpens c) → TangentSpace 𝓘(ℝ, E) x}
     (hY : ∀ x, Y x = X x)
-    {h : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c → ℝ}
+    {h : hW.sublevelOpens c → ℝ}
     (hh : ∀ x, h x = deriv κ (f x)) :
     VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
         (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) X =
@@ -489,11 +484,11 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
     funext fun x ↦ (hY x).trans (VectorField.mpullback_subtypeVal_apply X x).symm
   funext x
   have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
-    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono ((Continuous.mem_sublevelOpens _).1 x.property)
+    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono (hW.mem_sublevelOpens.1 x.property)
   -- `h = exp ∘ τ` on `{f < c}`, for `τ = log (κ' ∘ f)`, since `κ' ≥ 1` there.
   have hexp : h = Real.exp ∘ (fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val := funext fun y ↦ by
     rw [hh, Function.comp_apply, Function.comp_apply, Real.exp_log (zero_lt_one.trans_le
-      (one_le_deriv hκ hκl hmono ((Continuous.mem_sublevelOpens _).1 y.property)))]
+      (one_le_deriv hκ hκl hmono (hW.mem_sublevelOpens.1 y.property)))]
   rw [hexp, rescaledField_exp_comp_apply _ (Manifold.mdifferentiableAt_comp_subtype_val_iff.2 hτ),
     mpullback_sublevelTimeChangeDiffeomorph_apply]
 
@@ -523,7 +518,7 @@ theorem endFunction_apply (x : M) :
 /-- The end function takes the value `κ (f y)` at the image `T y` of a point `y` of `{f < c}`
 under the time change `T`. -/
 theorem endFunction_sublevelTimeChangeDiffeomorph
-    (y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    (y : hW.sublevelOpens c) :
     hW.endFunction hκ hκl hmono hκc hcrit
         (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit y) = κ (f y) := by
   rw [endFunction_apply, Diffeomorph.symm_apply_apply]
@@ -533,7 +528,7 @@ theorem contMDiff_endFunction :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (hW.endFunction hκ hκl hmono hκc hcrit) := by
   rw [endFunction_def]
   exact (hκ.contMDiffOn.comp_contMDiff (hW.isGeneralizedMorse.contMDiff.comp contMDiff_subtypeVal)
-    fun x ↦ hW.isGeneralizedMorse.contMDiff.continuous.mem_sublevelOpens.1 x.property).comp
+    fun x ↦ hW.mem_sublevelOpens.1 x.property).comp
     (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.contMDiff
 
 /-- If moreover `κ → ∞` at `c` from the left, then the end function is proper. -/
@@ -542,7 +537,7 @@ theorem isProperMap_endFunction (hκt : Tendsto κ (𝓝[<] c) atTop) :
   rw [endFunction_def]
   have h := hW.isProperMap.comp_of_tendsto_nhdsLT hW.bddBelow hκ.continuousOn hκt
   -- The general lemma is stated on the subtype `f ⁻¹' Iio c`; `T.symm` lands in `{f < c}`.
-  rw [← Continuous.coe_sublevelOpens _ c] at h
+  rw [← hW.coe_sublevelOpens c] at h
   exact h.comp
     (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.toHomeomorph.isProperMap
 
@@ -554,7 +549,7 @@ theorem bddBelow_range_endFunction :
   rintro _ ⟨x, rfl⟩
   rw [endFunction_apply]
   exact (hm (mem_range_self _)).trans (le_apply_of_monotoneOn_deriv (hκ.differentiableOn
-    (by simp)) hκl hmono ((Continuous.mem_sublevelOpens _).1
+    (by simp)) hκl hmono (hW.mem_sublevelOpens.1
       ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x).property))
 
 /-- The end function equals `f` on `{f ≤ l}`. -/
@@ -575,7 +570,7 @@ theorem lt_endFunction {x : M} (hx : l < f x) : l < hW.endFunction hκ hκl hmon
     exact hy.not_gt hx'
   rw [endFunction_apply]
   exact hly.trans_le (le_apply_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
-    ((Continuous.mem_sublevelOpens _).1 (T.symm x).property))
+    (hW.mem_sublevelOpens.1 (T.symm x).property))
 
 end EndFunction
 
@@ -592,9 +587,9 @@ to `O_c`, which is a positive multiple of that restriction, hence gradient-like 
 for `κ ∘ f`, as `κ' ≥ 1` below `c`. -/
 theorem isGradientLike_endFunction :
     IsGradientLike (hW.endFunction hκ hκl hmono hκc hcrit) X := by
-  set O := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+  set O := hW.sublevelOpens c
   set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
-  have hO (x : O) : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hO (x : O) : f x < c := hW.mem_sublevelOpens.1 x.property
   set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : O → M) X
   have hY (x : O) : Y x = X x := VectorField.mpullback_subtypeVal_apply X x
   -- The restriction `Y` of `X` to `O_c` is gradient-like for `f`.
@@ -702,11 +697,11 @@ theorem isSteinStructureOn_top_endFunction
       (localPullback (Diffeomorph.isLocalDiffeomorph_subtypeVal_comp
         (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm) J)
       ω X (hW.endFunction hκ hκl hmono hκc hcrit) ⊤ := by
-  set Oc := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+  set Oc := hW.sublevelOpens c
   set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
   have hval : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : Oc → M) :=
     TauCeti.isLocalDiffeomorph_subtype_val
-  have hfc (x : Oc) : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hfc (x : Oc) : f x < c := hW.mem_sublevelOpens.1 x.property
   -- Restrict the structure to `O_c = {f < c}`.
   have h₁ := (hS.pullback hval).mono (O' := ⊤) fun x _ ↦ hO (hfc x)
   obtain ⟨Y, hY⟩ : ∃ Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := Oc)⟯,
@@ -751,8 +746,8 @@ theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
       J.toEndomorphism x := by
   have hlc : l < c :=
     lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc
-  set y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c :=
-    ⟨x, (Continuous.mem_sublevelOpens _).2 (hx.trans_lt hlc)⟩
+  set y : hW.sublevelOpens c :=
+    ⟨x, hW.mem_sublevelOpens.2 (hx.trans_lt hlc)⟩
   have hdT := hW.mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit y hx
   have hTy : hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit y = x :=
     hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit y hx
@@ -823,10 +818,10 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
       (fun x ↦ hW.lt_endFunction hκ hκl hmono hκc hcrit') (ha.trans hll').le t.property,
     ⟨fun k _ ↦ b k, hbar b hb hbt hl'b, fun _ ↦ rfl, fun k _ ↦
       (ha.trans hll').trans (hl'b.trans_le (hb.monotone k.zero_le))⟩, _, ?_,
-    hf.sublevelOpens l', fun x (hx : f x ≤ a) ↦ (Continuous.mem_sublevelOpens _).2
+    hW.sublevelOpens l', fun x (hx : f x ≤ a) ↦ hW.mem_sublevelOpens.2
       (hx.trans_lt (ha.trans hll')), fun x hx ↦
       hW.localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le hκ hκl hmono hκc
-        hcrit' J ((Continuous.mem_sublevelOpens _).1 hx).le⟩
+        hcrit' J (hW.mem_sublevelOpens.1 hx).le⟩
   -- At time `1` the function is the end function, which is Stein on `⊤` for the pulled-back
   -- almost complex structure.
   simp only [Set.Icc.coe_one, sub_self, zero_mul, one_mul, zero_add]
