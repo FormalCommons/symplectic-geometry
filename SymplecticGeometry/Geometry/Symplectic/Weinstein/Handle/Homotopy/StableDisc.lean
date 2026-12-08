@@ -500,6 +500,7 @@ open set `U`, `N` and `L` sets and `ε` a number. Such a homotopy consists of
 such that the form `ωt t` is `ω` at all times if `ω' = ω|U`, and every `ft t` has the same
 critical points as `f`, maps `C` into the `ε`-thickening of `f '' Δ`, and keeps as regular values
 the regular values of `f` outside that thickening. -/
+@[ext]
 structure StableDiscHomotopy (ω : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x)
     (f : M → ℝ) (p : M) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (ι : F → M)
     (U : Opens M) (ω' : SmoothTwoForm 𝓘(ℝ, E) U) (X' : (x : U) → TangentSpace 𝓘(ℝ, E) x)
