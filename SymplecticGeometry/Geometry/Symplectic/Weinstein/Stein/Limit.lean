@@ -10,9 +10,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Induction
 public import SymplecticGeometry.Topology.LocallyEventuallyConst
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.EventualValue
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.InfiniteConcat
 import SymplecticGeometry.Topology.Maps.Proper
 
@@ -250,39 +250,27 @@ theorem isGeneralizedMorse_limitFunction : IsGeneralizedMorse E S.limitFunction 
     exact ⟨S.f k 1, (S.isWeinsteinStructure k 1).isGeneralizedMorse, limitFunction_eventuallyEq hk⟩
 
 /-- The limit form is symplectic. -/
-theorem isSymplectic_limitForm : S.limitForm.IsSymplectic := by
-  refine ⟨(SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).2 fun x ↦ ?_,
-    SmoothTwoForm.isNondegenerate_def.2 fun x ↦ ?_⟩
-  · obtain ⟨k, hk⟩ := S.exists_mem_G x
-    rw [mextDeriv_congr_of_eventuallyEq (eventually_limitForm_apply_eq hk)]
-    exact (SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero _).1
-      (S.isWeinsteinStructure k 1).isSymplectic.isClosed x
-  · obtain ⟨k, hk⟩ := S.exists_mem_G x
-    have h : S.limitForm.bilinFormAt x = (S.ω k 1).bilinFormAt x := LinearMap.ext₂ fun v w ↦ by
-      rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply,
-        SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, limitForm_apply_of_mem hk]
-    rw [h]
-    exact SmoothTwoForm.isNondegenerate_def.1
-      (S.isWeinsteinStructure k 1).isSymplectic.isNondegenerate x
+theorem isSymplectic_limitForm : S.limitForm.IsSymplectic :=
+  .of_forall_exists_eventuallyEq fun x ↦
+    let ⟨k, hk⟩ := S.exists_mem_G x
+    ⟨S.ω k 1, (S.isWeinsteinStructure k 1).isSymplectic, eventually_limitForm_apply_eq hk⟩
 
 /-- The limit field is a Liouville field of the limit form. -/
 theorem isLiouvilleVectorField_limitField :
-    IsLiouvilleVectorField S.limitForm.val S.limitField := by
-  refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
-  obtain ⟨k, hk⟩ := S.exists_mem_G x
-  rw [(limitField_eventuallyEq hk).mlieDerivForm_apply_eq,
-    mlieDerivForm_congr_of_eventuallyEq _ (eventually_limitForm_apply_eq hk),
-    isLiouvilleVectorField_iff.1 (S.isWeinsteinStructure k 1).isLiouvilleVectorField,
-    limitForm_apply_of_mem hk]
+    IsLiouvilleVectorField S.limitForm.val S.limitField :=
+  .of_forall_exists_eventuallyEq fun x ↦
+    let ⟨k, hk⟩ := S.exists_mem_G x
+    ⟨_, _, (S.isWeinsteinStructure k 1).isLiouvilleVectorField, eventually_limitForm_apply_eq hk,
+      limitField_eventuallyEq hk⟩
 
 /-- The limit field is gradient-like for the limit function. -/
 theorem isGradientLike_limitField [T2Space M] :
     IsGradientLike S.limitFunction S.limitField := by
   have : SigmaCompactSpace M := S.isProperMap_limitFunction.sigmaCompactSpace
-  refine isGradientLike_iff_forall_isGradientLikeAt.2 fun x ↦ ?_
-  obtain ⟨k, hk⟩ := S.exists_mem_G x
-  exact (((S.isWeinsteinStructure k 1).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
-    (limitFunction_eventuallyEq hk)).congr_field (limitField_eventuallyEq hk)
+  exact .of_forall_exists_eventuallyEq fun x ↦
+    let ⟨k, hk⟩ := S.exists_mem_G x
+    ⟨_, _, (S.isWeinsteinStructure k 1).isGradientLike, limitFunction_eventuallyEq hk,
+      limitField_eventuallyEq hk⟩
 
 /-! ### The rescaled limit -/
 
