@@ -47,7 +47,8 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
   `(h x / (h x + dh_x(X))) • X` gives `h α` at `x`; the result above on the Liouville field
   and the contraction with the rescaled field below both come from it.
 * `SymplecticGeometry.rescaledForm`: the two-form `d(h ι_X σ)`, with `rescaledForm_def` and the
-  pointwise formula `rescaledForm_apply`.
+  pointwise formula `rescaledForm_apply`, and its locality
+  `rescaledForm_apply_eq_of_eventuallyEq`.
 * `SymplecticGeometry.rescaledField`: the field `x ↦ (h x / (h x + dh_x (X x))) • X x`, with
   `rescaledField_def` and `rescaledField_apply`, the smoothness of its factor
   `contMDiff_div_self_add_mvfderiv`, and its smoothness `contMDiff_rescaledField`.
@@ -115,7 +116,7 @@ public section
 noncomputable section
 
 open Bundle
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace TauCeti.SmoothForm
 
@@ -267,6 +268,18 @@ theorem rescaledForm_apply_of_isLiouvilleVectorField (hσ : σ.IsClosed)
   rw [rescaledForm_apply]
   congr 2
   rw [← SmoothTwoForm.coe_interiorₗ, ← mextDerivₗ_apply, hX.mextDerivₗ_interiorₗ hσ]
+
+/-- **The rescaled form is local.** If two forms agree near `x`, and two fields agree near `x`,
+then the forms rescaled by the same function agree at `x`. -/
+theorem rescaledForm_apply_eq_of_eventuallyEq {σ' : SmoothTwoForm I M}
+    {X' : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯} {x : M} (hσ : ∀ᶠ y in 𝓝 x, σ.val y = σ'.val y)
+    (hX : ⇑X =ᶠ[𝓝 x] ⇑X') : (rescaledForm σ X h).val x = (rescaledForm σ' X' h).val x := by
+  rw [coe_rescaledForm, coe_rescaledForm]
+  refine mextDeriv_congr_of_eventuallyEq ?_
+  filter_upwards [hσ, hX] with y h₁ h₂
+  congr 1
+  ext v
+  rw [RoughForm.interior_apply, RoughForm.interior_apply, h₁, h₂]
 
 /-- Rescaling the primitive of a Liouville field by the constant function `1` gives back the
 form. -/
