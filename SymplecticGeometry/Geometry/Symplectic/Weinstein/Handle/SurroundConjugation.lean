@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Conjugation
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Flow.Complete
@@ -19,7 +20,7 @@ Let `E = (ωE, XE, fE)` be a Weinstein structure on `M`, and `(σS, XS, ψ')` a 
 an almost complex structure `J'` on an open set `W` of `M`, with `{x ∈ W | ψ' x ≤ c₀}` compact.
 Suppose that the two structures agree over an open set `O ⊆ W`, that every critical point of `ψ'`
 in `W` below `c₀` is a critical point of `fE` whose stable set for `E` lies in `O`, and that for a
-level `a'` the sublevel `{fE < a'}` lies in `O` and is the sublevel `{ψ' < a'}` of `W`.
+level `a'` the sublevel `{fE < a'}` lies in `O` and contains the sublevel `{ψ' < a'}` of `W`.
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_conjugation` gives an open set
 `R` of `M`, a smooth open embedding `h : R → W`, which is a local diffeomorphism, and a function
@@ -40,7 +41,7 @@ flow of a complete field equal to `XS` near `{ψ' ≤ c₀}`, which
 `h` is a local diffeomorphism (`SymplecticGeometry.IsSymplecticMap.isLocalDiffeomorphAt`), and the
 Stein structure moves along it by `SymplecticGeometry.IsSteinStructureOn.pullback`. A point of
 `{fE < a'}` stays there under the backward flow of `XE`, since `fE` decreases along it, so `h`
-fixes it; a point `x ∈ R` with `θ x < a'` is sent by `h` into `{ψ' < a'} = {fE < a'}`, where `h`
+fixes it; a point `x ∈ R` with `θ x < a'` is sent by `h` into `{ψ' < a'} ⊆ {fE < a'}`, where `h`
 is the identity, so `x = h x` by injectivity. A critical point `y` of `θ` with `θ y ≤ c₀` is a
 zero of `XE`, so `h y` is a zero of `XS` with `ψ' (h y) ≤ c₀`, hence a critical point of `fE` in
 `O`, which `h` fixes; again `y = h y`, and `h` is the identity near `y`, on the open set of points
@@ -72,7 +73,7 @@ sets.** Let `(ωE, XE, fE)` be a Weinstein structure on `M`, with flow `φ`, and
 Stein structure for `J'` on an open set `W`, with `{x ∈ W | ψ' x ≤ c₀}` compact. Let `O ⊆ W` be
 open, with `σS = ωE`, `XS = XE` and `ψ' = fE` over `O`, such that each critical point `q` of `ψ'`
 on `W` with `ψ' q ≤ c₀` is a critical point of `fE` with `φ.stableSet q ⊆ O`. Let `a'` be a level
-with `{fE < a'} ⊆ O` and `{x ∈ W | ψ' x < a'} = W ∩ {fE < a'}`.
+with `{fE < a'} ⊆ O` and `fE x < a'` at each `x ∈ W` with `ψ' x < a'`.
 
 Then there are an open set `R` of `M`, a smooth local diffeomorphism `h : R → W` that is an open
 embedding, and `θ : M → ℝ` with `θ y = ψ' (h y)` on `R`, such that
@@ -92,7 +93,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     (hSE : ∀ x : W, (x : M) ∈ O → σS.val x = ωE.val x ∧ XS x = XE x ∧ ψ' x = fE x)
     (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) (ψ' ∘ Subtype.val : W → ℝ) ∩ {x | ψ' x ≤ c₀},
       (q : M) ∈ criticalPoints 𝓘(ℝ, E) fE ∧ hE.flow.stableSet q ⊆ O)
-    {a' : ℝ} (ha' : {x : W | ψ' x < a'} = Subtype.val ⁻¹' {x | fE x < a'})
+    {a' : ℝ} (ha' : ∀ x : W, ψ' x < a' → fE x < a')
     (ha'O : {x | fE x < a'} ⊆ O) :
     ∃ (R : Opens M) (h : R → W) (hh : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ h) (θ : M → ℝ),
       Topology.IsOpenEmbedding h ∧ (∀ y : R, θ y = ψ' (h y)) ∧
@@ -138,10 +139,9 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
   let θ : M → ℝ := fun x ↦ if hx : x ∈ R then ψ' (h ⟨x, hx⟩) else fE x
   have hθ (y : R) : θ y = ψ' (h y) := by simp [θ, y.property]
   -- The inverse differentials of `h` carry `XS` back to `XE`.
-  have hXE (y : R) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h XS y = XE y := by
-    rw [VectorField.mpullback_apply, ← hfield y,
-      ← (hh y).mfderivToContinuousLinearEquiv_coe (by simp), ContinuousLinearMap.inverse_equiv]
-    exact ((hh y).mfderivToContinuousLinearEquiv (by simp)).symm_apply_apply _
+  have hXE (y : R) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h XS y = XE y :=
+    (VectorField.mpullback_apply_eq_iff (hh.isInvertible_mfderiv (by simp) y) XS (XE y)).2
+      (hfield y)
   have hSR := ((hS.pullback hh).mono (O' := ⊤) fun _ _ ↦ trivial).congr
     (σ' := SmoothForm.mpullback (Subtype.val : R → M) contMDiff_subtypeVal ωE)
     (X' := fun y : R ↦ XE y) (f' := θ ∘ Subtype.val) (fun _ _ ↦ rfl)
@@ -194,13 +194,9 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
     exact (hSE ⟨z, hOW hzO⟩ hzO).2.2
   · refine le_of_not_gt fun hlt ↦ ?_
     rw [hθ ⟨x, hxR⟩] at hlt
-    have hmem : h ⟨x, hxR⟩ ∈ {x : W | ψ' x < a'} := by rwa [mem_ofPred_eq]
-    rw [ha'] at hmem
-    have hfx : fE x < a' := by
-      have := hinj ⟨x, hxR⟩ (hlow _ hmem)
-      simp only [mem_preimage, mem_ofPred_eq] at hmem
-      rwa [this] at hmem
-    exact (not_lt.2 hx) hfx
+    have hmem := ha' _ hlt
+    rw [hinj ⟨x, hxR⟩ (hlow _ hmem)] at hmem
+    exact (not_lt.2 hx) hmem
   · have hset : {x | x ∈ R ∧ θ x ≤ c} = Subtype.val '' {y : R | ψ' (h y) ≤ c} := by
       ext x
       constructor
