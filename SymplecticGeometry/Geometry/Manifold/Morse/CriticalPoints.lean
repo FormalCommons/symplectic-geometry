@@ -37,6 +37,10 @@ critical set.
 The same isolation makes the critical set of a Morse function discrete
 (`TauCeti.IsMorse.isDiscrete_criticalPoints`).
 
+A point where the derivative of `f` along some tangent vector is nonzero, or positive, is not a
+critical point (`TauCeti.notMem_criticalPoints_of_mvfderiv_apply_ne_zero`,
+`TauCeti.notMem_criticalPoints_of_mvfderiv_apply_pos`).
+
 A function with no critical point in `f ⁻¹' t` has none in `f ⁻¹' s` for `s ⊆ t`
 (`TauCeti.criticalPoints_inter_preimage_eq_empty_of_subset`).
 
@@ -103,6 +107,20 @@ theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criti
   isDiscrete_iff_nhdsNE.2 fun _ hx ↦ inf_principal_eq_bot.2
     (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
       hx).eventually_notMem_criticalPoints
+
+omit [IsManifold I 1 M] in
+/-- A point at which the derivative of `f` along some tangent vector is nonzero is not a critical
+point of `f`. -/
+theorem notMem_criticalPoints_of_mvfderiv_apply_ne_zero {x : M} {v : TangentSpace I x}
+    (h : mvfderiv I f x v ≠ 0) : x ∉ criticalPoints I f :=
+  fun hx ↦ h (by rw [mem_criticalPoints.1 hx, zero_apply])
+
+omit [IsManifold I 1 M] in
+/-- A point at which the derivative of `f` along some tangent vector is positive is not a critical
+point of `f`. -/
+theorem notMem_criticalPoints_of_mvfderiv_apply_pos {x : M} {v : TangentSpace I x}
+    (h : 0 < mvfderiv I f x v) : x ∉ criticalPoints I f :=
+  notMem_criticalPoints_of_mvfderiv_apply_ne_zero h.ne'
 
 omit [IsManifold I 1 M] in
 /-- If `f` has no critical point in `f ⁻¹' t`, then it has none in `f ⁻¹' s` for `s ⊆ t`. -/

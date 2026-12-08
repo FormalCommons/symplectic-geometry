@@ -32,7 +32,10 @@ field or of the form. Both are read in charts from the flat statements
 At a zero `x` of the field, on a boundaryless manifold, the Lie derivative only sees the chart
 derivative `A` of the field at `x`: `(L_V φ)_x (v₀, …, vₖ₋₁) = ∑ i, φ_x (v₀, …, A vᵢ, …, vₖ₋₁)`
 (`TauCeti.mlieDerivForm_apply_of_eq_zero`), read off Tau Ceti's flat formula
-`TauCeti.lieDerivFormWithin_apply` in the chart at `x`.
+`TauCeti.lieDerivFormWithin_apply` in the chart at `x`. At a point, the Lie derivative depends
+only on the germ of the form there (`TauCeti.mlieDerivForm_congr_of_eventuallyEq`); the proof
+reads both forms in the chart and follows Tau Ceti's
+`TauCeti.mextDerivWithin_congr_of_eventuallyEq`.
 
 For a smooth vector field `X`, given as a smooth section of the tangent bundle,
 `TauCeti.SmoothForm.lieDeriv X` is the Lie derivative `φ ↦ L_X φ` as a real-linear map from smooth
@@ -71,6 +74,8 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
   homogeneity in the field.
 * `Filter.EventuallyEq.mlieDerivForm_apply_eq`: at a point, the Lie derivative only depends on
   the germ of the field there.
+* `TauCeti.mlieDerivForm_congr_of_eventuallyEq`: at a point, it only depends on the germ of the
+  form there.
 * `TauCeti.mlieDerivForm_apply_of_eq_zero`: the Lie derivative at a zero of the field.
 * `TauCeti.SmoothForm.lieDeriv`: the Lie derivative of smooth forms along a smooth vector field,
   as a linear map.
@@ -157,6 +162,31 @@ theorem _root_.Filter.EventuallyEq.mlieDerivForm_apply_eq {x : M} {σ : RoughFor
       hVW.fderivWithin_eq_of_nhds]
   rw [mlieDerivForm_def, mlieDerivForm_def]
   exact key h
+
+/-- **The Lie derivative at a point only sees the form near that point.** If the forms `σ` and
+`τ` agree near `x`, then `(L_X σ)_x = (L_X τ)_x` for every vector field `X`. -/
+theorem mlieDerivForm_congr_of_eventuallyEq {x : M} {σ τ : RoughForm I M F k}
+    (X : (y : M) → TangentSpace I y) (h : ∀ᶠ y in 𝓝 x, σ y = τ y) :
+    mlieDerivForm X σ x = mlieDerivForm X τ x := by
+  have h' : ∀ᶠ y in 𝓝 ((extChartAt I x).symm (extChartAt I x x)), σ y = τ y := by
+    rwa [extChartAt_to_inv]
+  have hmem : extChartAt I x x ∈ range I :=
+    extChartAt_target_subset_range x (mem_extChartAt_target x)
+  -- In the chart at `x`, the two forms agree near the image of `x`.
+  have hc : σ.inChartAt x =ᶠ[𝓝[range I] extChartAt I x x] τ.inChartAt x := by
+    filter_upwards [nhdsWithin_le_nhds ((continuousAt_extChartAt_symm x).preimage_mem_nhds h')]
+      with z hz
+    ext v
+    simp only [RoughForm.inChartAt_apply]
+    rw [hz]
+  -- In the chart, fields are functions `E → E`; the pullback of `X` is read as one.
+  have key (V : E → E) :
+      lieDerivFormWithin V (σ.inChartAt x) (range I) (extChartAt I x x) =
+        lieDerivFormWithin V (τ.inChartAt x) (range I) (extChartAt I x x) := by
+    rw [lieDerivFormWithin_def, lieDerivFormWithin_def,
+      hc.fderivWithin_eq (hc.eq_of_nhdsWithin hmem), hc.eq_of_nhdsWithin hmem]
+  rw [mlieDerivForm_def, mlieDerivForm_def]
+  exact key _
 
 /-! ### The Lie derivative at a zero of the field -/
 

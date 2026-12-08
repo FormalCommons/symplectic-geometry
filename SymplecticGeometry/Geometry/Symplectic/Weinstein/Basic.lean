@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import SymplecticGeometry.Topology.Order.Sublevel
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
@@ -427,10 +428,9 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
     obtain ⟨Z, h, hZ, -, hgh⟩ := hloc x
     exact ((isGeneralizedMorse_iff.1 hZ.isGeneralizedMorse).1 x).congr_of_eventuallyEq hgh
   refine ⟨hW.isSymplectic, hYd, ?_, hY, ?_, ?_, ?_, ?_⟩
-  · -- Pointwise, `L_Y ω = ω` at `x` is `L_Z ω = ω` at `x` for a local model `Z`.
-    refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
-    obtain ⟨Z, h, hZ, hYZ, -⟩ := hloc x
-    rw [hYZ.mlieDerivForm_apply_eq, isLiouvilleVectorField_iff.1 hZ.isLiouvilleVectorField]
+  · exact .of_forall_exists_eventuallyEq fun x ↦
+      let ⟨Z, _, hZ, hYZ, _⟩ := hloc x
+      ⟨ω.val, Z, hZ.isLiouvilleVectorField, .of_forall fun _ ↦ rfl, hYZ⟩
   · exact hW.isProperMap.of_dist_le hgd.continuous fun x ↦ by
       rw [Real.dist_eq, abs_sub_comm]
       exact hg x
@@ -441,9 +441,9 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
   · refine .of_forall_exists_eventuallyEq hgd fun x _ ↦ ?_
     obtain ⟨Z, h, hZ, -, hgh⟩ := hloc x
     exact ⟨h, hZ.isGeneralizedMorse, hgh⟩
-  · refine isGradientLike_iff_forall_isGradientLikeAt.2 fun x ↦ ?_
-    obtain ⟨Z, h, hZ, hYZ, hgh⟩ := hloc x
-    exact ((hZ.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq hgh).congr_field hYZ
+  · exact .of_forall_exists_eventuallyEq fun x ↦
+      let ⟨Z, h, hZ, hYZ, hgh⟩ := hloc x
+      ⟨h, Z, hZ.isGradientLike, hgh, hYZ⟩
 
 end IsWeinsteinStructure
 
@@ -586,9 +586,7 @@ theorem criticalPoints_subset_interior (h : IsWeinsteinDomain σ Y f c) :
   intro x hx
   by_contra hxi
   rw [← mem_compl_iff, ModelWithCorners.compl_interior] at hxi
-  have hpos := h.mvfderiv_pos x hxi
-  rw [mem_criticalPoints.1 hx] at hpos
-  exact hpos.false
+  exact notMem_criticalPoints_of_mvfderiv_apply_pos (h.mvfderiv_pos x hxi) hx
 
 /-- The function of a Weinstein domain on a compact manifold has only finitely many critical
 points. -/

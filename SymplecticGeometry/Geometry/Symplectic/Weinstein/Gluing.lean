@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
@@ -201,9 +202,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     exact one_pos
   · refine hφ.of_forall_eventuallyEq (s := {x | w ≤ H x}) hFs
       (fun x hx _ ↦ hFp (not_le.1 hx)) fun x hx hc ↦ ?_
-    have := hdF (x := x) hx
-    rw [mem_criticalPoints.1 hc] at this
-    exact this.false.elim
+    exact (notMem_criticalPoints_of_mvfderiv_apply_pos (hdF (x := x) hx) hc).elim
   · refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     rcases lt_or_ge (H x) w with hx | hx
     · exact (hφY.isGradientLikeAt x).congr_of_eventuallyEq (hFp hx)

@@ -215,11 +215,12 @@ that
 * the correction is small and close to `Z`: `tsupport h ⊆ U`, and `‖s x‖ * ‖dh_x‖ ≤ ε` wherever
   `s x ≠ 0`, for the norm of `mvfderiv I h x` dual to the metric of `(σ, J)`;
 * `HasCollapsingFilling` holds for that complement, the corrected primitive
-  `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` and the map `ι ∘ π` on `S`: there are a compact
-  manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form `σ_W` and a
-  field `Y` making all of `W` a strong filling (`IsStrongFilling σW univ Y`), a continuous map
-  `q : W → M`, a diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of the charted
-  interior of `W` onto `nonzeroOpens hs`, a real `T` and a function `H : W → ℝ` such that
+  `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` and the map `ι ∘ π` on `S`: there are a
+  compact Hausdorff manifold `W` with boundary, modelled on the half-space of dimension `n + 1`,
+  a form `σ_W` and a field `Y` making all of `W` a strong filling (`IsStrongFilling σW univ Y`),
+  a continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of
+  the charted interior of `W` onto `nonzeroOpens hs`, a real `T` and a function `H : W → ℝ` such
+  that
   * `q` is `Ψ` on the interior;
   * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
   * `Ψ` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
