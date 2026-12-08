@@ -37,8 +37,13 @@ When only `{f ≤ b}` is compact and `D` contains `{f ≤ a}`, `a < b`, the firs
 space, a level `c ∈ (a, b)` with `{f ≤ c}` compact and inside `D`
 (`exists_mem_Ioo_preimage_Iic_subset`), at which the previous one applies.
 
+If `g = f` on `{f ≤ a}` and `g` takes no value in `T ⊆ Iic a` where `f > a`, then
+`g ⁻¹' T = f ⁻¹' T` (`preimage_eq_of_eqOn_preimage_Iic`); its order dual is
+`preimage_eq_of_eqOn_preimage_Ici`. This is how a function changed only above a level keeps the
+sublevels below it.
+
 The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
-`Continuous.sublevelOpens`.
+`Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`).
 -/
 
 public section
@@ -122,6 +127,25 @@ theorem exists_mem_Ioo_preimage_Iic_subset {X : Type*} [TopologicalSpace X] {�
   refine ⟨a + ε / 2, hc, fun x (hx : f x ≤ _) ↦ hεD (show f x ≤ a + ε by linarith),
     hb.of_isClosed_subset (isClosed_Iic.preimage hf) (preimage_mono (Iic_subset_Iic.2 hc.2.le))⟩
 
+/-- Let `g` agree with `f` on the sublevel `{f ≤ a}`, and take no value in `T ⊆ Iic a` where
+`f > a`. Then `g` and `f` have the same preimage of `T`. For instance, if `g > a` wherever
+`f > a`, then `g` and `f` have the same sets `{· ≤ v}` and `{· < v}` for every `v ≤ a`. -/
+theorem preimage_eq_of_eqOn_preimage_Iic {X α : Type*} [LinearOrder α] {f g : X → α} {a : α}
+    {T : Set α} (hT : T ⊆ Iic a) (heq : EqOn g f (f ⁻¹' Iic a))
+    (hlt : ∀ x, a < f x → g x ∉ T) : g ⁻¹' T = f ⁻¹' T := by
+  ext x
+  rcases le_or_gt (f x) a with h | h
+  · rw [mem_preimage, mem_preimage, heq h]
+  · exact iff_of_false (hlt x h) fun hx ↦ h.not_ge (hT hx)
+
+/-- Let `g` agree with `f` on the superlevel `{f ≥ a}`, and take no value in `T ⊆ Ici a` where
+`f < a`. Then `g` and `f` have the same preimage of `T`. This is the order dual of
+`preimage_eq_of_eqOn_preimage_Iic`. -/
+theorem preimage_eq_of_eqOn_preimage_Ici {X α : Type*} [LinearOrder α] {f g : X → α} {a : α}
+    {T : Set α} (hT : T ⊆ Ici a) (heq : EqOn g f (f ⁻¹' Ici a))
+    (hlt : ∀ x, f x < a → g x ∉ T) : g ⁻¹' T = f ⁻¹' T :=
+  preimage_eq_of_eqOn_preimage_Iic (α := αᵒᵈ) (f := OrderDual.toDual ∘ f)
+    (g := OrderDual.toDual ∘ g) (T := OrderDual.ofDual ⁻¹' T) hT heq hlt
 
 /-- The open sublevel `{f < c}` of a continuous function `f` to a linear order with the
 order-closed topology. -/
@@ -141,5 +165,11 @@ theorem Continuous.mem_sublevelOpens {X α : Type*} [TopologicalSpace X] [Linear
     [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
     {x : X} : x ∈ hf.sublevelOpens c ↔ f x < c :=
   Iff.rfl
+
+/-- The open sublevel `{f < c}` grows with the level `c`. -/
+theorem Continuous.sublevelOpens_mono {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) :
+    Monotone hf.sublevelOpens :=
+  fun _ _ hcd _ hx ↦ hf.mem_sublevelOpens.2 ((hf.mem_sublevelOpens.1 hx).trans_le hcd)
 
 end

@@ -339,21 +339,15 @@ theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x
 /-- At every level `v ≤ a`, every function of the homotopy has the sublevel set of `f`: it is
 `f` on `{f ≤ a}`, and stays above `a` where `f` does. -/
 theorem preimage_Iic_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
-    s.ft t ⁻¹' Iic v = f ⁻¹' Iic v := by
-  ext x
-  rcases le_or_gt (f x) a with h | h
-  · simp only [mem_preimage, s.ft_apply_of_apply_le t h]
-  · exact iff_of_false (fun hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).not_ge (mem_Iic.1 hx))
-      fun hx ↦ (hv.trans_lt h).not_ge (mem_Iic.1 hx)
+    s.ft t ⁻¹' Iic v = f ⁻¹' Iic v :=
+  preimage_eq_of_eqOn_preimage_Iic (Iic_subset_Iic.2 hv) (fun _ ↦ s.ft_apply_of_apply_le t)
+    fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).not_ge hx
 
 /-- At every level `v ≤ a`, every function of the homotopy has the strict sublevel set of `f`. -/
 theorem preimage_Iio_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
-    s.ft t ⁻¹' Iio v = f ⁻¹' Iio v := by
-  ext x
-  rcases le_or_gt (f x) a with h | h
-  · simp only [mem_preimage, s.ft_apply_of_apply_le t h]
-  · exact iff_of_false (fun hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).le.not_gt (mem_Iio.1 hx))
-      fun hx ↦ (hv.trans_lt h).le.not_gt (mem_Iio.1 hx)
+    s.ft t ⁻¹' Iio v = f ⁻¹' Iio v :=
+  preimage_eq_of_eqOn_preimage_Iic (Iio_subset_Iic_self.trans (Iic_subset_Iic.2 hv))
+    (fun _ ↦ s.ft_apply_of_apply_le t) fun _ h hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).le.not_gt hx
 
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where

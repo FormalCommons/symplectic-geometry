@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Generic.Relative
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # Morse perturbations fixed on a sublevel set
@@ -95,11 +96,9 @@ theorem exists_isMorse_eqOn_preimage_Iic (f : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯) {
       exact hx
     · exact (hca.trans h).le
   -- Where `f > c`, also `g > c`: either `g = f` near the point, or `f ≥ a` there.
-  have hIic : g ⁻¹' Iic c = f ⁻¹' Iic c := Set.ext fun x ↦ by
-    rcases le_or_gt (f x) a with h | h
-    · rw [mem_preimage, mem_preimage, (hgf x h).eq_of_nhds]
-    · simp only [mem_preimage, mem_Iic]
-      exact iff_of_false (hg𝒱 x h.le).not_ge (hca.trans h).not_ge
+  have hIic : g ⁻¹' Iic c = f ⁻¹' Iic c :=
+    preimage_eq_of_eqOn_preimage_Iic (Iic_subset_Iic.2 hca.le) (fun x hx ↦ (hgf x hx).eq_of_nhds)
+      fun x h ↦ (hg𝒱 x h.le).not_ge
   have hgcomp : IsCompact (g ⁻¹' Ici c) :=
     hc.of_isClosed_subset (isClosed_Ici.preimage (map_continuous g)) hsub
   obtain ⟨B, hB⟩ := hgcomp.bddAbove_image (map_continuous g).continuousOn
