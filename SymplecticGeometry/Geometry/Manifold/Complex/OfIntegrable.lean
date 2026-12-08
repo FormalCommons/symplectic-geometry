@@ -56,7 +56,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
   local diffeomorphism, and an open embedding (`IntegrableModel.isOpenEmbedding_val`), injective
   (`IntegrableModel.val_injective`) with image `O` (`IntegrableModel.range_val`), so a
-  diffeomorphism when `O = ⊤` (`IntegrableModel.valDiffeomorph`).
+  diffeomorphism when `O = ⊤` (`IntegrableModel.valDiffeomorph`, through which
+  `IntegrableModel.coe_compVal_eq_comp_valDiffeomorph` reads `f ∘ e`).
   `IntegrableModel.mfderivValEquiv`: the derivative of `e` at a point, as a linear equivalence,
   which carries the complex structure of `N` to `J`
   (`IntegrableModel.toEndomorphism_comp_mfderivValEquiv`, and on a vector
@@ -699,6 +700,14 @@ theorem coe_compVal (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘
 theorem compVal_apply (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O)
     (p : K.IntegrableModel hK) : compVal hK hf p = f (val hK p) := by
   rw [coe_compVal, Function.comp_apply]
+
+/-- For an integrable structure on all of `M`, the composite `f ∘ e` is `f` composed with the
+diffeomorphism `e : N ≃ M`. -/
+theorem coe_compVal_eq_comp_valDiffeomorph
+    {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) (⊤ : Opens M)} (hK : K.IsIntegrable) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f (⊤ : Opens M)) :
+    ⇑(compVal hK hf) = f ∘ valDiffeomorph hK := by
+  rw [coe_compVal, coe_valDiffeomorph]
 
 /-- Functions equal on `O` have the same composite with `e : N → M`. -/
 theorem compVal_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
