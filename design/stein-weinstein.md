@@ -16415,8 +16415,9 @@ supported, since the form is scaled above `c''`, so the first
 conclusion of #14119 holds only in this form: the function is moved
 inside `(a, c'']` and nowhere else, and the form and field only up to
 the factor `exp (C t)` above `c''`. The conclusion is a long
-conjunction (note of the review of #14077); the building issue may
-bundle it into a structure of `Stein/Handle.lean` with these fields,
+conjunction (note of the review of #14077); the theorem bundles it
+as `Nonempty (SteinSublevelStep J ω X f a b p)`, a structure of
+`Stein/Handle.lean` with these fields,
 which row 20 then reads by name. Rows 20 and 21 use the conclusions as
 follows.
 

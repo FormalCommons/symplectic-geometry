@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Collar.Top
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.SteinSublevelIsotopy
 
 /-!
 # A Stein structure across one critical level
@@ -16,7 +18,18 @@ Cieliebak–Eliashberg's Theorem 13.6 is proved one critical level at a time: st
 Weinstein structure `(σ, X, f)` that is the Stein structure of `f` for an almost complex structure
 `J` on an open set around a regular sublevel below a critical point `p`, a Weinstein homotopy
 makes it the Stein structure of its function, for a new almost complex structure, on an open set
-around a sublevel `{f ≤ m}` with `m > f p`. This file holds the outcome of one such step.
+around a sublevel `{f ≤ m}` with `m > f p`. This file holds the outcome of one such step, and
+proves that it exists.
+
+The proof puts two results together. The first,
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq`
+(`Weinstein/Handle/SteinSublevelIsotopy.lean`), gives a homotopy that ends Stein around
+`{f ≤ m}`, keeps this sublevel along a path `d` of regular values, and moves the function only by
+the constant `d t - m` near the level `{f = m}`. The second,
+`SymplecticGeometry.IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above`
+(`Weinstein/Handle/Homotopy/Collar/Top.lean`), replaces that homotopy above a collar
+`{c' ≤ f ≤ c''}` by the constant structure with a scaled form and keeps it below `c'`. The end is
+then still Stein on the part `{f < c'}` of the open set that the first result gives.
 
 ## Main declarations
 
@@ -28,10 +41,19 @@ around a sublevel `{f ≤ m}` with `m > f p`. This file holds the outcome of one
   `{f ≤ m}` throughout, and an almost complex structure `J'`, equal to `J` on an open set `V`
   around `{f ≤ a}`, for which the end structure is a Stein structure on an open set `O'` around
   `{f ≤ m}`.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`: a step exists
+  for every `a < l`, when the structure is Stein on an open set around `{f ≤ l}`, `l` and `b` are
+  regular values of `f`, and `p` is a nondegenerate critical point, the only one with value in
+  `[l, b]`.
 * `SymplecticGeometry.SteinSublevelStep.isRegularValue_ft`: the barriers of a step. Every regular
   value of `f` outside `Ioc a c''` is a regular value of every `ft t`, as asked by
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
+
+The existence theorem gives the outcome of steps 1 to 12 of the library's proof of
+Proposition 13.12 of [CieliebakEliashberg2012], which follows the proof of their Theorem 13.6
+with a point as parameter space. Its proof adds step 11 and the end of step 12 to the result of
+step 10.
 
 ## References
 
@@ -147,6 +169,125 @@ structure SteinSublevelStep (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
   preimage_Iic_a_subset : f ⁻¹' Iic a ⊆ V
   /-- The almost complex structure `J'` equals `J` on `V`. -/
   toEndomorphism_eq (x : M) (hx : x ∈ V) : J'.toEndomorphism x = J.toEndomorphism x
+
+/-- **A Stein structure across one critical level.** Let `(σ, X, f)` be a Weinstein structure on
+a Hausdorff manifold which is the Stein structure of `f` for an almost complex structure `J` on
+an open set `O ⊇ {f ≤ l}`, with `l` and `b` regular values of `f`, and let `p` be a
+nondegenerate critical point of `f`, the only critical point with value in `[l, b]`. Then for
+every `a < l` there is a step `SteinSublevelStep J σ X f a b p`: a Weinstein homotopy from
+`(σ, X, f)`, fixed near `{f ≤ a}`, and on `{f ≥ c''}` for a level `c'' < b` up to a scaling of
+the form, which creates no critical point and keeps the sublevel `{f ≤ m}` of a level `m > f p`
+along a path of regular values, and which ends as the Stein structure of its function, on an
+open set around `{f ≤ m}`, for an almost complex structure that equals `J` near `{f ≤ a}`. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel
+    [T2Space M] {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} {O : Opens M}
+    (hW : IsWeinsteinStructure σ X f) (hS : IsSteinStructureOn J σ X f O) {l b : ℝ}
+    (hlO : f ⁻¹' Iic l ⊆ O) (hl : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f l)
+    (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b = {p}) {a : ℝ} (ha : a < l) :
+    Nonempty (SteinSublevelStep J σ X f a b p) := by
+  have hcont : Continuous f := hW.isGeneralizedMorse.contMDiff.continuous
+  have hpIcc : f p ∈ Icc l b :=
+    (show p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b from hcrit ▸ rfl).2
+  have hpb : f p < b := hpIcc.2.lt_of_ne fun h ↦
+    isRegularValue_iff_notMem_image_criticalPoints.1 hb ⟨p, hp.mem_criticalPoints, h⟩
+  obtain ⟨m, hpm, hmb⟩ := exists_between hpb
+  /- Step 10: the homotopy that keeps the marked sublevel `{f ≤ m}`. -/
+  obtain ⟨ωt, Xt, ft, hH, hω0, hX0, hf0, ⟨U, hU, hUfix⟩, -, hlow, hcritH, d, hd, hd0, hdm, hreg,
+      hp1, ⟨V, hV, hVeq⟩, J', O', hO', hS', G, hG, hJ'⟩ :=
+    hW.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq hS hlO hl hp hcrit ha hpm
+      hmb.le
+  -- No critical point of `f` has its value in `(m, b)`.
+  have hcritm : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo m b = ∅ := by
+    refine eq_empty_of_forall_notMem fun x ⟨hx, hxm, hxb⟩ ↦ ?_
+    have hxp : x ∈ ({p} : Set M) :=
+      hcrit ▸ ⟨hx, (hpIcc.1.trans hpm.le).trans hxm.le, hxb.le⟩
+    rw [mem_singleton_iff.1 hxp] at hxm
+    exact (lt_irrefl _) (hpm.trans hxm)
+  have hFd (t : unitInterval) (x : M) (hx : f x ≤ m) : ft t x ≤ d t :=
+    (Set.ext_iff.1 (hreg t).2 x).2 hx
+  /- Step 11: the scaled top above a collar `{c' ≤ f ≤ c''}`. -/
+  obtain ⟨c', c'', C, hmc', hc'c'', hc''b, ω', X', F, hH', hω'0, hX'0, hF0, hbelow, habove,
+      hFc'', hdF, hcritF⟩ :=
+    hH.exists_isWeinsteinHomotopy_exp_smul_above hf0 hmb hcritm hd (fun t ↦ (hdm t).2)
+      isOpen_interior (subset_interior_iff_mem_nhdsSet.2 hV)
+      (fun t x hx ↦ hVeq t x (interior_subset hx)) hFd
+  rw [hω0, hX0] at habove
+  have hac' : a < c' := by linarith [hpIcc.1]
+  have hFU (t : unitInterval) (x : M) (hx : x ∈ U ∩ f ⁻¹' Iio c') :
+      (ω' t).val x = σ.val x ∧ X' t x = X x ∧ F t x = f x := by
+    obtain ⟨h₁, h₂, h₃⟩ := hbelow t x (le_of_lt hx.2)
+    obtain ⟨k₁, k₂, k₃⟩ := hUfix t x hx.1
+    exact ⟨h₁.trans k₁, h₂.trans k₂, h₃.trans k₃⟩
+  -- The sublevel of `F t` at `d t` is that of `ft t`, as `F t > d t` on `{f ≥ c'}`.
+  have hFpre (t : unitInterval) : F t ⁻¹' Iic (d t) = f ⁻¹' Iic m := by
+    rw [← (hreg t).2]
+    ext x
+    rcases lt_or_ge (f x) c' with hx | hx
+    · simp only [mem_preimage, mem_Iic, (hbelow t x hx.le).2.2]
+    · have h₂ : x ∉ ft t ⁻¹' Iic (d t) := by
+        rw [(hreg t).2]
+        exact fun h ↦ (mem_Iic.1 h).not_gt (hmc'.trans_le hx)
+      exact iff_of_false (hdF t x hx).not_ge h₂
+  /- End of step 12: the end structure stays Stein on the part `{f < c'}` of `O'`. -/
+  refine ⟨{
+    σt := ω'
+    Xt := X'
+    ft := F
+    isWeinsteinHomotopy := hH'
+    σt_zero := hω'0.trans hω0
+    Xt_zero := hX'0.trans hX0
+    ft_zero := hF0
+    U := U ∩ f ⁻¹' Iio c'
+    U_mem_nhdsSet := Filter.inter_mem hU ((isOpen_Iio.preimage hcont).mem_nhdsSet.2
+      fun x hx ↦ (mem_Iic.1 hx).trans_lt hac')
+    σt_apply_of_mem := fun t x hx ↦ (hFU t x hx).1
+    Xt_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.1
+    ft_apply_of_mem := fun t x hx ↦ (hFU t x hx).2.2
+    criticalPoints_subset := fun t x hx ↦ by
+      rcases hcritF t hx with h | h
+      exacts [hcritH t h.1, h.1]
+    m := m
+    c'' := c''
+    μ := C
+    apply_lt_m := hpm
+    m_lt_c'' := hmc'.trans hc'c''
+    c''_lt := hc''b
+    σt_apply_of_le := fun t x hx ↦ (habove t x hx).1
+    Xt_apply_of_le := fun t x hx ↦ (habove t x hx).2.1
+    ft_apply_of_le := fun t x hx ↦ (habove t x hx).2.2
+    mapsTo := fun t x hx ↦ ⟨?_, hFc'' t x hx.2⟩
+    ρ := d
+    contMDiff_ρ := hd
+    ρ_zero := hd0
+    apply_lt_ρ := fun t ↦ (hdm t).1
+    ρ_le := fun t ↦ (hdm t).2
+    isRegularValue_ρ := fun t ↦ ?_
+    preimage_Iic_ρ := hFpre
+    ft_one_apply_lt := by
+      rw [(hbelow 1 p (by linarith)).2.2]
+      exact hp1
+    J' := J'
+    O' := O' ⊓ ⟨f ⁻¹' Iio c', isOpen_Iio.preimage hcont⟩
+    preimage_Iic_m_subset := fun x hx ↦ ⟨hO' hx, (mem_Iic.1 hx).trans_lt hmc'⟩
+    isSteinStructureOn := (hS'.mono inf_le_left).congr (fun _ _ ↦ rfl)
+      (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).1) (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).2.1)
+      (fun x hx ↦ (hbelow 1 x (le_of_lt hx.2)).2.2)
+    V := G
+    preimage_Iic_a_subset := hG
+    toEndomorphism_eq := hJ' }⟩
+  · -- Below `c'` the function is `ft t`, which stays above `a`; above, it exceeds `d t > a`.
+    rcases le_or_gt (f x) c' with h | h
+    · rw [(hbelow t x h).2.2]
+      exact hlow t x hx.1
+    · linarith [hdF t x h.le, (hdm t).1, hpIcc.1]
+  · -- The level `d t` of `F t` lies in `{f < c'}`, where `F t = ft t`.
+    refine (hreg t).1.of_eqOn_compl (isClosed_Ici.preimage hcont)
+      (fun x hx ↦ (hbelow t x (le_of_lt (not_le.1 hx))).2.2) ?_
+    rintro ⟨x, hx, hxd⟩
+    exact (hdF t x hx).ne' hxd
 
 namespace SteinSublevelStep
 
