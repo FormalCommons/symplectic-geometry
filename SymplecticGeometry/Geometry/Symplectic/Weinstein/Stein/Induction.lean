@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
+import Mathlib.Data.Finset.DenselyOrdered
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
@@ -53,10 +54,16 @@ larger open set, the later ones fixing what the earlier ones built.
   `SymplecticGeometry.SteinInductionState.exists_steinSublevelStep`.
 * `SymplecticGeometry.SteinInductionState.iterate`: the recursion, the sequence of states, each
   bundled with its level, obtained by taking the rounds one after the other.
-  `SymplecticGeometry.SteinInductionState.iterate_spec` shows that, for the critical points and
-  levels of `TauCeti.IsMorse.exists_criticalPoints_levels`, every round `k < N` can be taken,
-  with state `k` at level `β k` and its level `c''` above the earlier critical values and
-  below `f₀ (p k)`.
+  `SymplecticGeometry.SteinInductionState.iterate_spec` shows that, for critical points `p k`
+  and levels `β k`, `k < N`, and bounds and next levels that meet the hypotheses of each round,
+  every round `k < N` can be taken, with state `k` at level `β k` and its level `c''` above the
+  earlier critical values and below `f₀ (p k)`.
+* `SymplecticGeometry.SteinInductionState.roundBound` and
+  `SymplecticGeometry.SteinInductionState.roundLevel`: the bounds and next levels of the rounds,
+  the next critical value and the next level when there is a next round.
+  `SymplecticGeometry.SteinInductionState.iterate_roundBound_spec` is
+  `SymplecticGeometry.SteinInductionState.iterate_spec` for them, with the hypotheses that
+  `TauCeti.IsMorse.exists_criticalPoints_levels` gives.
 * `SymplecticGeometry.SteinInductionState.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
   the end step, once the function of the stage has no critical point at or above its level `l`.
   It applies
@@ -461,23 +468,16 @@ theorem exists_init (hW₀ : IsWeinsteinStructure ω₀ X₀ f₀)
     (hm : ∀ x, m ≤ f₀ x) (hmb : ∀ j, m ≤ b j → β ≤ b j) :
     ∃ st : SteinInductionState ω₀ X₀ f₀ b β, st.S.σ = ω₀ ∧ st.S.X = X₀ ∧ st.S.f = f₀ ∧
       st.S.J = J ∧ st.S.O = ⊥ ∧ st.S.c'' < m ∧ st.v = b ∧ ∀ j, b j < m → b j < st.S.a := by
-  classical
-  -- A level `A < m` above the finitely many `b j < m`.
-  obtain ⟨n, hn⟩ := eventually_atTop.1 (hb'.eventually_ge_atTop m)
-  let s : Finset ℝ := insert (m - 1) (((Finset.range n).filter (b · < m)).image b)
-  have hs : s.Nonempty := ⟨_, Finset.mem_insert_self _ _⟩
-  have hA : s.max' hs < m := by
-    obtain h | ⟨j, hj, hj'⟩ := by simpa [s] using s.max'_mem hs
-    · rw [h]; linarith
-    · exact hj' ▸ hj.2
-  have hbA (j : ℕ) (hj : b j < m) : b j ≤ s.max' hs :=
-    s.le_max' _ (Finset.mem_insert_of_mem (Finset.mem_image.2
-      ⟨j, Finset.mem_filter.2 ⟨Finset.mem_range.2 (not_le.1 fun h ↦ (hn j h).not_gt hj), hj⟩,
-        rfl⟩))
-  obtain ⟨a, hAa, ham⟩ := exists_between hA
+  -- A level `a < m` above the finitely many `b j < m`.
+  have hfin : (b '' {j | b j < m}).Finite :=
+    ((Filter.eventually_cofinite.1 (Nat.cofinite_eq_atTop ▸ hb'.eventually_ge_atTop m)).subset
+      fun _ hj ↦ not_le.2 hj).image b
+  obtain ⟨a, hba', ham'⟩ := hfin.exists_between' (finite_singleton m)
+    fun _ ⟨_, hj, hx⟩ _ hy ↦ hx ▸ (mem_singleton_iff.1 hy) ▸ hj
+  have ham : a < m := ham' m rfl
+  have hba (j : ℕ) (hj : b j < m) : b j < a := hba' _ ⟨j, hj, rfl⟩
   have hal : a < (a + m) / 2 := by linarith
   have hl : ∀ x, (a + m) / 2 < f₀ x := fun x ↦ by linarith [hm x]
-  have hba (j : ℕ) (hj : b j < m) : b j < a := by linarith [hbA j hj]
   refine ⟨⟨SteinStage.init hW₀ J hal hl, b, hb, hb', by simpa using hbreg, fun j ↦ ?_⟩,
     by simp, by simp, by simp, by simp, by simp, by simp only [SteinStage.init_c'']; linarith,
     rfl, by simpa using hba⟩
@@ -618,11 +618,47 @@ theorem next_v_le (j : ℕ) : (st.next h).v j ≤ st.v j := by
 /-- The level `c''` of the next state lies above the critical value `f₀ q` and below `β`. -/
 theorem next_S_c''_mem_Ioo : (st.next h).S.c'' ∈ Ioo (f₀ q) β := by
   rw [next_S_c'']
-  refine ⟨?_, (st.step h).c''_lt⟩
-  rw [← st.S.f_apply_of_le h.c''_lt.le]
-  exact (st.step h).apply_lt_m.trans (st.step h).m_lt_c''
+  exact ⟨st.S.apply_lt_c''_of_steinSublevelStep h.c''_lt _, (st.step h).c''_lt⟩
 
 end Round
+
+/-- **The bounds of the rounds** of the recursion, for critical values `c k`, `k < N`, and levels
+`β k`: the bound of round `k` is the next critical value `c (k + 1)` when `k + 1 < N`, and
+`β k + 1` otherwise. -/
+noncomputable def roundBound (c β : ℕ → ℝ) (N : ℕ∞) (k : ℕ) : ℝ :=
+  haveI := Classical.propDecidable
+  if ((k + 1 : ℕ) : ℕ∞) < N then c (k + 1) else β k + 1
+
+/-- **The next levels of the rounds** of the recursion, for critical values `c k`, `k < N`, and
+levels `β k`: the next level of round `k` is `β (k + 1)` when `k + 1 < N`, and the bound
+`SymplecticGeometry.SteinInductionState.roundBound c β N k` otherwise. -/
+noncomputable def roundLevel (c β : ℕ → ℝ) (N : ℕ∞) (k : ℕ) : ℝ :=
+  haveI := Classical.propDecidable
+  if ((k + 1 : ℕ) : ℕ∞) < N then β (k + 1) else roundBound c β N k
+
+section RoundBound
+
+variable {c β : ℕ → ℝ} {N : ℕ∞} {k : ℕ}
+
+/-- When there is a next round, the bound of round `k` is the next critical value. -/
+theorem roundBound_of_lt (hk : ((k + 1 : ℕ) : ℕ∞) < N) : roundBound c β N k = c (k + 1) := by
+  rw [roundBound, ite_eq_left hk]
+
+/-- In the last round, the bound is `β k + 1`. -/
+theorem roundBound_of_not_lt (hk : ¬ ((k + 1 : ℕ) : ℕ∞) < N) :
+    roundBound c β N k = β k + 1 := by
+  rw [roundBound, ite_eq_right hk]
+
+/-- When there is a next round, the next level of round `k` is `β (k + 1)`. -/
+theorem roundLevel_of_lt (hk : ((k + 1 : ℕ) : ℕ∞) < N) : roundLevel c β N k = β (k + 1) := by
+  rw [roundLevel, ite_eq_left hk]
+
+/-- In the last round, the next level is the bound. -/
+theorem roundLevel_of_not_lt (hk : ¬ ((k + 1 : ℕ) : ℕ∞) < N) :
+    roundLevel c β N k = roundBound c β N k := by
+  rw [roundLevel, ite_eq_right hk]
+
+end RoundBound
 
 end SteinInductionState
 
@@ -673,15 +709,20 @@ theorem iterate_succ_v (h : (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' 
     (iterate x₀ p u β' (k + 1)).2.v = ((iterate x₀ p u β' k).2.next h).v := by
   rw [iterate_succ h]
 
+/-- When the round across `p k` cannot be taken, state `k + 1` is state `k`. -/
+theorem iterate_succ_of_not (h : ¬ (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
+    iterate x₀ p u β' (k + 1) = iterate x₀ p u β' k := by
+  simp [iterate, h]
+
 /-- **The rounds of the recursion can be taken.** Let `p k`, `k < N`, be nondegenerate critical
-points of `f₀`, and `β k` regular values of `f₀`, such that `β k < f₀ (p (k + 1))` and
-`p k` is the only critical point of `f₀` with value in `(c, β k]` for every `c` below `f₀ (p k)`
-and above the earlier critical values `f₀ (p i)`. Let the bounds `u k` lie above `β k` and be at
-most every critical value above `β k`, and the levels `β' k` be at most every `b j ≥ u k`, and
-equal to `β (k + 1)` when `k + 1 < N`. If the first state `x₀` is at level `β 0` with `c''`
-below `f₀ (p 0)`, then for every `k < N` the state `k` of the recursion is at level `β k`, its
-`c''` lies above every `f₀ (p i)`, `i < k`, and below `f₀ (p k)`, and the round across `p k` out
-of it can be taken. -/
+points of `f₀`, and `β k` regular values of `f₀`, such that `β k < f₀ (p (k + 1))` when
+`k + 1 < N`, and `p k` is the only critical point of `f₀` with value in `(c, β k]` for every
+`c` below `f₀ (p k)` and above the earlier critical values `f₀ (p i)`. Let the bounds `u k` lie
+above `β k` and be at most every critical value above `β k`, and the levels `β' k` be at most
+every `b j ≥ u k`, and equal to `β (k + 1)` when `k + 1 < N`. If the first state `x₀` is at level
+`β 0` with `c''` below `f₀ (p 0)`, then for every `k < N` the state `k` of the recursion is at
+level `β k`, its `c''` lies above every `f₀ (p i)`, `i < k`, and below `f₀ (p k)`, and the round
+across `p k` out of it can be taken. -/
 theorem iterate_spec {N : ℕ∞} {β : ℕ → ℝ} (hx₀ : x₀.1 = β 0) (hx₀c : x₀.2.S.c'' < f₀ (p 0))
     (hp : ∀ k : ℕ, (k : ℕ∞) < N → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ (p k))
     (hβ : ∀ k : ℕ, (k : ℕ∞) < N → IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ (β k))
@@ -728,6 +769,47 @@ theorem iterate_spec {N : ℕ∞} {β : ℕ → ℝ} (hx₀ : x₀.1 = β 0) (hx
       rw [hc]
       exact hc'.trans (hβp k hk' hk)
     exact ⟨hfst, hlt', hgt', hcan _ hk _ hfst hlt' hgt'⟩
+
+/-- **The rounds of the recursion over the critical points can be taken**, with the bounds
+`SymplecticGeometry.SteinInductionState.roundBound` and the next levels
+`SymplecticGeometry.SteinInductionState.roundLevel`. Let `p k`, `k < N`, be nondegenerate
+critical points of `f₀`, and `β k` regular values of `f₀`, as
+`TauCeti.IsMorse.exists_criticalPoints_levels` gives them: `β k < f₀ (p (k + 1))` when
+`k + 1 < N`; `p k` is the only critical point of `f₀` with value in `(c, β k]` for every `c`
+below `f₀ (p k)` and above the earlier critical values; every `u` that is at most
+`f₀ (p (k + 1))` when `k + 1 < N` is at most every critical value above `β k`; and
+`β (k + 1)` is at most every `b j ≥ f₀ (p (k + 1))` when `k + 1 < N`. If the first state `x₀`
+is at level `β 0` with `c''` below `f₀ (p 0)`, then for every `k < N` the state `k` of the
+recursion is at level `β k`, its `c''` lies above every `f₀ (p i)`, `i < k`, and below
+`f₀ (p k)`, and the round across `p k` out of it can be taken. -/
+theorem iterate_roundBound_spec {N : ℕ∞} {β : ℕ → ℝ} (hx₀ : x₀.1 = β 0)
+    (hx₀c : x₀.2.S.c'' < f₀ (p 0))
+    (hp : ∀ k : ℕ, (k : ℕ∞) < N → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f₀ (p k))
+    (hβ : ∀ k : ℕ, (k : ℕ∞) < N → IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ (β k))
+    (hβp : ∀ k : ℕ, (k : ℕ∞) < N → ((k + 1 : ℕ) : ℕ∞) < N → β k < f₀ (p (k + 1)))
+    (hcrit : ∀ k : ℕ, (k : ℕ∞) < N → ∀ c, (∀ i < k, f₀ (p i) < c) → c < f₀ (p k) →
+      criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc c (β k) = {p k})
+    (hu : ∀ k : ℕ, (k : ℕ∞) < N → ∀ u, (((k + 1 : ℕ) : ℕ∞) < N → u ≤ f₀ (p (k + 1))) →
+      ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, β k < f₀ x → u ≤ f₀ x)
+    (hβb : ∀ k : ℕ, ((k + 1 : ℕ) : ℕ∞) < N → ∀ j, f₀ (p (k + 1)) ≤ b j → β (k + 1) ≤ b j)
+    (k : ℕ) (hk : (k : ℕ∞) < N) :
+    let u := roundBound (fun i ↦ f₀ (p i)) β N
+    let β' := roundLevel (fun i ↦ f₀ (p i)) β N
+    (iterate x₀ p u β' k).1 = β k ∧
+      (∀ i < k, f₀ (p i) < (iterate x₀ p u β' k).2.S.c'') ∧
+      (iterate x₀ p u β' k).2.S.c'' < f₀ (p k) ∧
+      (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k) := by
+  intro u _
+  refine iterate_spec hx₀ hx₀c hp hβ hβp hcrit (fun k hk ↦ ?_) (fun k hk ↦ hu k hk _ fun h ↦ ?_)
+    (fun k _ j hj ↦ ?_) (fun k hk ↦ roundLevel_of_lt hk) k hk
+  · by_cases h : ((k + 1 : ℕ) : ℕ∞) < N
+    · simpa [u, roundBound_of_lt h] using hβp k hk h
+    · simp [u, roundBound_of_not_lt h]
+  · simp [u, roundBound_of_lt h]
+  · by_cases h : ((k + 1 : ℕ) : ℕ∞) < N
+    · rw [roundLevel_of_lt h]
+      exact hβb k h j (by simpa [u, roundBound_of_lt h] using hj)
+    · rwa [roundLevel_of_not_lt h]
 
 end SteinInductionState
 
