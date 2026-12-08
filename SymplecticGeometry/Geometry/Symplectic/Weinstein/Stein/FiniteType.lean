@@ -12,6 +12,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
@@ -48,9 +50,14 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   Weinstein homotopy from `(ω, X)` that, above a level `c₁` of a proper function `f` bounded
   below, keeps the field and multiplies the form by `κ t`, a diffeotopy fixing `{f > c₁}` that
   pulls `(κ t)⁻¹ • ωt t` back to `ω`.
+* `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`: for a Weinstein
+  structure `(ω, X, f)` all of whose critical points lie below a level `c`, a Stein structure on
+  all of `M` with the form `ω` itself, whose field is `X` above a level `c₁ < c` and whose
+  critical points lie below `c₁`, finitely many if `f` has finitely many.
 
-The proof of the second item is an induction on the number of critical points of `f₀` above
-`c''`, which is finite since they lie in a compact band
+The proof of `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn` is an
+induction on the number of critical points of `f₀` above `c''`, which is finite since they lie
+in a compact band
 (`SymplecticGeometry.SteinStage.finite_criticalPoints_inter_preimage_Ioc`).
 Each step crosses the lowest one, `p`, up to a level `b` below the next critical value (or below
 `c` after the last), by `SymplecticGeometry.SteinStage.exists_steinSublevelStep`; the stage after
@@ -93,11 +100,30 @@ point as the parameter space, stopped after finitely many critical levels; the l
 for Theorem 17 of [Giroux2017], the case of a Weinstein domain. The scaling by a constant is
 the constant case of Lemma 19 of [Giroux2017].
 
-The last item is Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
+The diffeotopy of
+`SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq` comes from
+Moser's argument. The forms `σ t = (κ t)⁻¹ • ωt t` are symplectic and start at
 `ω`; the one-forms `(κ t)⁻¹ • ι_{Xt t} ωt t - ι_X ω` are primitives of `σ t - ω`, form a smooth
 family (`SymplecticGeometry.IsSmoothFamily.interiorₗ`), and vanish on `{f > c₁}`, so off a
 compact sublevel. `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily` then
 gives the diffeotopy.
+
+`IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset` puts the others
+together. The homotopy of
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`
+ends in a structure that is Stein around its critical points and, above `c₀`, has the form
+`κ 1 • ω` and the field `X`; `IsWeinsteinStructure.exists_isSteinStructureOn_top_smul`, for
+`a = (κ 1)⁻¹`, makes it Stein on all of `M` with the form `(κ 1)⁻¹ • ωt 1`, and
+`SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq` gives a
+diffeomorphism `ψ`, the identity on `{f > c₀}`, that pulls this form back to `ω`.
+Pulling the structure back along `ψ`
+(`SymplecticGeometry.IsSteinStructureOn.pullback`,
+`SymplecticGeometry.IsWeinsteinStructure.pullback`) gives the Stein structure for `ω`. Its
+field is `X` wherever `ψ` is the identity nearby
+(`VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`), and its critical points are the
+preimages under `ψ` of those of `ft 1` (`IsLocalDiffeomorph.criticalPoints_comp`), which lie
+in `{f ≤ c₀}` since `ψ` fixes every point above `c₀`. The final level `c₁` is taken strictly
+between `c₀` and `c`, as `ψ` is only known to be the identity on the open set `{f > c₀}`.
 
 ## References
 
@@ -525,6 +551,65 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
   rw [hΦ t, hκ0, inv_one, one_smul]
 
 end IsWeinsteinHomotopy
+
+namespace IsWeinsteinStructure
+
+variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **A Stein structure on all of `M` with the form fixed.** Let `(ω, X, f)` be a Weinstein
+structure on a Hausdorff manifold all of whose critical points lie in `{f < c}`. Then there are an
+almost complex structure `J`, a vector field `X'`, a function `φ` and a level `c₁ < c` such that
+`(J, ω, X', φ)` is a Stein structure on all of `M`, `(ω, X', φ)` is a Weinstein structure,
+`X' = X` on `{f ≥ c₁}`, every critical point of `φ` lies in `{f < c₁}`, and `φ` has finitely many
+critical points if `f` does. -/
+theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
+    [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
+    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
+    ∃ (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
+      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
+      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
+      (∀ x, c₁ ≤ f x → X' x = X x) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
+      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) := by
+  -- A homotopy to a structure that is Stein around its critical points, scaling `ω` above `c₀`.
+  obtain ⟨ωt, Xt, ft, κ, c₀, hH, hω0, hX0, -, hc₀c, hκ, hκ0, hκpos, habove, hcrit, l, J₀, O,
+    hlc₀, hlO, hcritl, hS⟩ :=
+    hW.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset hc
+  -- Its end, with the form divided by `κ 1`, is Stein on all of `M`.
+  obtain ⟨J₁, g, hgS, hgW, hgcrit⟩ := (hH.isWeinsteinStructure 1).exists_isSteinStructureOn_top_smul
+    hS hlO hcritl (inv_pos.2 (hκpos 1))
+  -- Moser's diffeotopy, fixing `{f > c₀}`, brings that form back to `ω`.
+  obtain ⟨Φ, hΦfix, hΦ⟩ := hH.exists_diffeotopy_mpullback_inv_smul_eq hω0 hX0 hW.isProperMap
+    hW.bddBelow c₀ hκ hκ0 hκpos (fun t x hx ↦ (habove t x hx.le).1)
+    fun t x hx ↦ (habove t x hx.le).2.1
+  set ψ := Φ.timeSlice 1
+  have hSψ := hgS.pullback ψ.isLocalDiffeomorph
+  rw [map_top] at hSψ
+  have hWψ := hgW.pullback ψ
+  rw [hΦ 1] at hSψ hWψ
+  have hfix (x : M) (hx : c₀ < f x) : ψ =ᶠ[𝓝 x] id :=
+    Filter.eventually_of_mem ((isOpen_lt continuous_const hW.isProperMap.continuous).mem_nhds hx)
+      fun y hy ↦ (Φ.timeSlice_apply 1 y).trans (hΦfix 1 y hy)
+  -- The critical points of `g ∘ ψ` are the preimages of those of `ft 1`, which lie below `l`.
+  have hcritψ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) = ψ ⁻¹' criticalPoints 𝓘(ℝ, E) (ft 1) := by
+    rw [ψ.isLocalDiffeomorph.criticalPoints_comp (by simp), hgcrit]
+  have hcritc₀ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) ⊆ f ⁻¹' Iic c₀ := fun x hx ↦ by
+    by_contra h
+    have h : c₀ < f x := not_le.1 h
+    rw [hcritψ, mem_preimage, (hfix x h).eq_of_nhds] at hx
+    have hl := hcritl hx
+    rw [mem_preimage, id_eq, (habove 1 x h.le).2.2] at hl
+    exact (hlc₀.trans h).not_gt (mem_Iio.1 hl)
+  refine ⟨_, _, _, (c₀ + c) / 2, hSψ, hWψ, by linarith, fun x hx ↦ ?_,
+    fun x hx ↦ ?_, fun hfin ↦ ?_⟩
+  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x (by linarith)),
+      (habove 1 x (by linarith)).2.1]
+  · have := mem_Iic.1 (hcritc₀ hx)
+    exact mem_Iio.2 (by linarith)
+  · rw [hcritψ]
+    exact (hfin.subset (hcrit 1)).preimage ψ.injective.injOn
+
+end IsWeinsteinStructure
 
 end SymplecticGeometry
 
