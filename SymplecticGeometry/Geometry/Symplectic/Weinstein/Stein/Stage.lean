@@ -35,6 +35,7 @@ the state of that induction between two steps, and the passage from one state to
   `SymplecticGeometry.SteinStage.criticalPoints_subset_preimage_Iio_l`: below any level, `f₀`
   has finitely many critical points above `c''`; if it has none, every critical point of `f`
   lies below `l`.
+* `SymplecticGeometry.SteinStage.sublevelOpens`: the open sublevel `{f < c}` of a stage.
 * `SymplecticGeometry.SteinStage.isSteinStructureOn_sublevelOpens`: a stage is Stein on its open
   sublevel `{f < a}`, which lies in `O`.
 * `SymplecticGeometry.SteinStage.init`: the stage at the start, with `O = ⊥`, `c'' = l` and
@@ -189,24 +190,42 @@ theorem criticalPoints_subset_preimage_Iio_l
   have hxc := S.criticalPoints_inter_preimage_Ici_subset ⟨hx, le_of_not_gt hxl⟩
   exact h.subset ⟨(S.mem_criticalPoints_iff_of_lt hxc).1 hx, hxc⟩
 
+/-- The open sublevel `{f < c}` of the function of a stage. -/
+noncomputable def sublevelOpens (c : ℝ) : Opens M :=
+  S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+
+theorem sublevelOpens_def (c : ℝ) :
+    S.sublevelOpens c =
+      S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c :=
+  (rfl)
+
+@[simp]
+theorem coe_sublevelOpens (c : ℝ) : (S.sublevelOpens c : Set M) = S.f ⁻¹' Iio c := by
+  rw [sublevelOpens_def, Continuous.coe_sublevelOpens]
+
+@[simp]
+theorem mem_sublevelOpens {c : ℝ} {x : M} : x ∈ S.sublevelOpens c ↔ S.f x < c := by
+  rw [sublevelOpens_def, Continuous.mem_sublevelOpens]
+
+/-- The open sublevel `{f < c}` of a stage grows with the level `c`. -/
+theorem sublevelOpens_mono : Monotone S.sublevelOpens := fun _ _ hcd ↦ by
+  simp only [sublevelOpens_def]
+  exact Continuous.sublevelOpens_mono _ hcd
+
 /-- The open sublevel `{f < a}` of a stage lies in the open set `O` on which it is Stein. -/
-theorem sublevelOpens_le_O :
-    S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤ S.O :=
-  fun _ hx ↦ S.preimage_Iic_l_subset
-    (mem_Iic.2 (((Continuous.mem_sublevelOpens _).1 hx).trans S.a_lt_l).le)
+theorem sublevelOpens_le_O : S.sublevelOpens S.a ≤ S.O :=
+  fun _ hx ↦ S.preimage_Iic_l_subset (mem_Iic.2 ((S.mem_sublevelOpens.1 hx).trans S.a_lt_l).le)
 
 /-- A stage is a Stein structure on its open sublevel `{f < a}`. -/
 theorem isSteinStructureOn_sublevelOpens :
-    IsSteinStructureOn S.J S.σ S.X S.f
-      (S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a) :=
+    IsSteinStructureOn S.J S.σ S.X S.f (S.sublevelOpens S.a) :=
   S.isSteinStructureOn.mono S.sublevelOpens_le_O
 
 /-- Below any level `e < a`, the sublevel `{f ≤ e}` of a stage lies in its open sublevel
 `{f < a}`. -/
 theorem preimage_Iic_subset_sublevelOpens {e : ℝ} (he : e < S.a) :
-    S.f ⁻¹' Iic e ⊆
-      S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a :=
-  fun _ hx ↦ (Continuous.mem_sublevelOpens _).2 ((mem_Iic.1 hx).trans_lt he)
+    S.f ⁻¹' Iic e ⊆ S.sublevelOpens S.a :=
+  fun _ hx ↦ S.mem_sublevelOpens.2 ((mem_Iic.1 hx).trans_lt he)
 
 /-- **The stage at the start of the induction.** For a Weinstein structure `(ω₀, X₀, f₀)`, an
 almost complex structure `J` and levels `a < l` below every value of `f₀`, the structure
@@ -298,11 +317,9 @@ in the open sublevel `{S'.f < S'.a}`. -/
 theorem sublevelOpens_le_sublevelOpens {p : M} {b : ℝ}
     (s : SteinSublevelStep S.J S.σ S.X S.f S.a b p) {S' : SteinStage ω₀ X₀ f₀}
     (hf : S'.f = s.ft 1) (ha : S.a ≤ S'.a) :
-    S.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S.a ≤
-      S'.isWeinsteinStructure.isGeneralizedMorse.contMDiff.continuous.sublevelOpens S'.a := by
-  refine (le_of_eq (TopologicalSpace.Opens.ext ?_)).trans (Continuous.sublevelOpens_mono _ ha)
-  rw [Continuous.coe_sublevelOpens, Continuous.coe_sublevelOpens, hf,
-    s.preimage_Iio_ft_of_le 1 le_rfl]
+    S.sublevelOpens S.a ≤ S'.sublevelOpens S'.a := by
+  refine (le_of_eq (Opens.ext ?_)).trans (S'.sublevelOpens_mono ha)
+  rw [coe_sublevelOpens, coe_sublevelOpens, hf, s.preimage_Iio_ft_of_le 1 le_rfl]
 
 /-- The level `c''` of a step across a point `p` out of a stage lies above `f₀ p`. -/
 theorem apply_lt_c''_of_steinSublevelStep {p : M} (hpc : S.c'' < f₀ p) {b : ℝ}
