@@ -57,6 +57,8 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 
 * `SymplecticGeometry.IsStrongFilling σ U Y`: `σ` is symplectic, `U` is an open neighbourhood of
   the boundary, `Y` is a smooth outward field, Liouville for `σ` on `U`.
+* `SymplecticGeometry.IsStrongFilling.fieldSection`: the field `Y` of a strong filling, as a
+  smooth section of the tangent bundle.
 * `SymplecticGeometry.fillingContactForm σ X`: the one-form `-ι^*(ι_X σ)` on the boundary, for a
   smooth vector field `X`.
 
@@ -223,7 +225,8 @@ theorem coe_fillingContactForm (σ : SmoothTwoForm (𝓡∂ (n + 1)) W)
 namespace IsStrongFilling
 
 /-- The contact form of `TauCeti.SmoothEmbedding.exists_isContactForm_eq_neg_mpullback_interior`,
-for the boundary inclusion and the field of a strong filling, is `fillingContactForm σ ⟨Y, _⟩`. -/
+for the boundary inclusion and the field of a strong filling, is
+`fillingContactForm σ h.fieldSection`. -/
 private theorem exists_eq_fillingContactForm (h : IsStrongFilling σ U Y) :
     ∃ α : SmoothForm (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ℝ 1,
       α = fillingContactForm σ h.fieldSection ∧ α.IsContactForm ∧
