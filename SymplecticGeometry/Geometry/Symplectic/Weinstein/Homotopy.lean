@@ -47,6 +47,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
 * `SymplecticGeometry.isRegularBarrier_one_sub_mul_add_mul`: levels `(1 - t) * b k + t * b' k`
   that move linearly in time between two such sequences, and are regular for `f t` at each time,
   form a regular barrier.
+* `SymplecticGeometry.isRegularBarrier_slide`: its case where the levels in a window `(r, u)` of
+  regular values move inside the window, and the others stay where they are.
 * `SymplecticGeometry.IsWeinsteinHomotopy`: the predicate on a family `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinHomotopy_iff`, and
   `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff` and
@@ -221,6 +223,29 @@ theorem isRegularBarrier_one_sub_mul_add_mul {b b' : ℕ → ℝ} (hb : StrictMo
     nlinarith [mul_le_mul_of_nonneg_left hk (unitInterval.one_sub_nonneg t),
       mul_le_mul_of_nonneg_left hk' (unitInterval.nonneg t)]
   isRegularValue := hf
+
+/-- **Sliding barrier levels inside a window.** Let `v` be a strictly increasing sequence
+tending to infinity, and `v'` a strictly increasing sequence such that `v' j = v j` when
+`v j ∉ (r, u)`, and `v' j ∈ (r, u)` when `v j ∈ (r, u)`. If every value in `(r, u)` is a
+regular value of every `f t`, and so is every `v j ∉ (r, u)`, then the levels
+`(1 - t) * v j + t * v' j`, moving linearly from `v j` to `v' j`, form a regular barrier
+of `f`. -/
+theorem isRegularBarrier_slide {v v' : ℕ → ℝ} {r u : ℝ} (hv : StrictMono v)
+    (hv' : StrictMono v') (hvt : Tendsto v atTop atTop)
+    (hfix : ∀ j, v j ∉ Ioo r u → v' j = v j) (hmove : ∀ j, v j ∈ Ioo r u → v' j ∈ Ioo r u)
+    (hf : ∀ t, ∀ y ∈ Ioo r u, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) y)
+    (hfv : ∀ j t, v j ∉ Ioo r u → IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (f t) (v j)) :
+    IsRegularBarrier E f fun j t ↦ (1 - t) * v j + t * v' j := by
+  have hvt' : Tendsto v' atTop atTop := hvt.congr' <| by
+    filter_upwards [hvt.eventually_ge_atTop u] with j hj
+    exact (hfix j fun h ↦ (not_lt.2 hj) h.2).symm
+  refine isRegularBarrier_one_sub_mul_add_mul hv hv' hvt hvt' fun j t ↦ ?_
+  by_cases hj : v j ∈ Ioo r u
+  · refine hf t _ ?_
+    simpa only [smul_eq_mul] using convex_Ioo r u hj (hmove j hj) (unitInterval.one_sub_nonneg t)
+      (unitInterval.nonneg t) (sub_add_cancel 1 (t : ℝ))
+  · rw [hfix j hj, ← add_mul, sub_add_cancel, one_mul]
+    exact hfv j t hj
 
 namespace IsRegularBarrier
 
