@@ -42,11 +42,11 @@ The induction over sublevels follows the proof of Theorem 13.9 of [CieliebakElia
 
 public section
 
-open scoped Manifold Topology
+open scoped Manifold
 
 namespace SymplecticGeometry
 
-open Set Filter TopologicalSpace TauCeti TauCeti.Manifold
+open Set Filter TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
