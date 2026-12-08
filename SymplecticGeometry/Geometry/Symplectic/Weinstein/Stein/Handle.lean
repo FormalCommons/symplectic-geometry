@@ -51,8 +51,12 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
   `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue` with `f₀ = f` and
   `S = Ioc a c''`.
 * `SymplecticGeometry.SteinSublevelStep.ft_apply_of_apply_le` (and the same for the form, the
-  field and `J'`) and `SymplecticGeometry.SteinSublevelStep.le_ft_apply`: a step fixes the
-  sublevel `{f ≤ a}` pointwise and keeps `{f ≥ a}` above `a`.
+  field and `J'`), `SymplecticGeometry.SteinSublevelStep.le_ft_apply` and
+  `SymplecticGeometry.SteinSublevelStep.lt_ft_apply`: a step fixes the sublevel `{f ≤ a}`
+  pointwise, keeps `{f ≥ a}` at least `a`, and keeps `{f > a}` above `a`.
+* `SymplecticGeometry.SteinSublevelStep.preimage_Iic_ft_of_le` and
+  `SymplecticGeometry.SteinSublevelStep.preimage_Iio_ft_of_le`: at every level `v ≤ a`, each
+  function of a step has the sublevel sets of `f`.
 * `SymplecticGeometry.SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`: what a
   step hands the next one. Every level `l'` slightly above `ρ 1` has its sublevel of `ft 1` inside
   `O'`, is a regular value of `ft 1`, and the critical points of `ft 1` at or above `l'` are those
@@ -316,16 +320,40 @@ theorem ft_apply_le_of_le (t : unitInterval) {x : M} (hx : f x ≤ s.c'') : s.ft
     exact hx
   · exact (s.mapsTo t ⟨h, hx⟩).2
 
+/-- Every function of the homotopy stays above `a` where `f` does: it maps the band
+`{a < f ≤ c''}` into `Ioc a c''`, and above `c''` it is `f`. -/
+theorem lt_ft_apply (t : unitInterval) {x : M} (hx : a < f x) : a < s.ft t x := by
+  rcases le_or_gt (f x) s.c'' with h | h
+  · exact (s.mapsTo t ⟨hx, h⟩).1
+  · rw [s.ft_apply_of_le t h.le]
+    exact hx
+
 /-- Every function of the homotopy stays at least `a` where `f` does: at a point of `{f = a}` it
-is `f`, it maps the band `{a < f ≤ c''}` into `Ioc a c''`, and above `c''` it is `f`. -/
+is `f`, and where `f > a` it stays above `a`. -/
 theorem le_ft_apply (t : unitInterval) {x : M} (hx : a ≤ f x) : a ≤ s.ft t x := by
   rcases hx.lt_or_eq with h | h
-  · rcases le_or_gt (f x) s.c'' with h' | h'
-    · exact (s.mapsTo t ⟨h, h'⟩).1.le
-    · rw [s.ft_apply_of_le t h'.le]
-      exact h.le
+  · exact (s.lt_ft_apply t h).le
   · rw [s.ft_apply_of_apply_le t h.ge]
     exact h.le
+
+/-- At every level `v ≤ a`, every function of the homotopy has the sublevel set of `f`: it is
+`f` on `{f ≤ a}`, and stays above `a` where `f` does. -/
+theorem preimage_Iic_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
+    s.ft t ⁻¹' Iic v = f ⁻¹' Iic v := by
+  ext x
+  rcases le_or_gt (f x) a with h | h
+  · simp only [mem_preimage, s.ft_apply_of_apply_le t h]
+  · exact iff_of_false (fun hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).not_ge (mem_Iic.1 hx))
+      fun hx ↦ (hv.trans_lt h).not_ge (mem_Iic.1 hx)
+
+/-- At every level `v ≤ a`, every function of the homotopy has the strict sublevel set of `f`. -/
+theorem preimage_Iio_ft_of_le (t : unitInterval) {v : ℝ} (hv : v ≤ a) :
+    s.ft t ⁻¹' Iio v = f ⁻¹' Iio v := by
+  ext x
+  rcases le_or_gt (f x) a with h | h
+  · simp only [mem_preimage, s.ft_apply_of_apply_le t h]
+  · exact iff_of_false (fun hx ↦ (hv.trans_lt (s.lt_ft_apply t h)).le.not_gt (mem_Iio.1 hx))
+      fun hx ↦ (hv.trans_lt h).le.not_gt (mem_Iio.1 hx)
 
 /-- **The barriers of a step.** Every regular value `v` of `f` outside `Ioc a c''` is a regular
 value of every function `ft t` of the homotopy. A level `v ≤ a` is taken by `ft t` only where
@@ -334,11 +362,8 @@ theorem isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) 
     (hvS : v ∉ Ioc a s.c'') (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (s.ft t) v := by
   rcases le_or_gt v a with hva | hva
   · -- Near `{f ≤ a}` the function `ft t` is `f`, and above `a` it stays above `a`.
-    refine hv.of_eqOn_nhdsSet_of_lt hva s.U_mem_nhdsSet (fun x hx ↦ s.ft_apply_of_mem t hx)
-      fun x hx ↦ ?_
-    rcases le_or_gt (f x) s.c'' with h | h
-    · exact (s.mapsTo t ⟨hx, h⟩).1
-    · exact (s.ft_apply_of_le t h.le).symm ▸ hx
+    exact hv.of_eqOn_nhdsSet_of_lt hva s.U_mem_nhdsSet (fun x hx ↦ s.ft_apply_of_mem t hx)
+      fun x hx ↦ s.lt_ft_apply t hx
   · -- Above `c''` the function `ft t` is `f`, and on `{f ≤ c''}` it stays at most `c''`.
     have hvc : s.c'' < v := lt_of_not_ge fun h ↦ hvS ⟨hva, h⟩
     exact hv.of_eqOn_of_le hvc (fun x hx ↦ s.ft_apply_of_le t (le_of_lt hx))
