@@ -32,7 +32,10 @@ field or of the form. Both are read in charts from the flat statements
 At a zero `x` of the field, on a boundaryless manifold, the Lie derivative only sees the chart
 derivative `A` of the field at `x`: `(L_V φ)_x (v₀, …, vₖ₋₁) = ∑ i, φ_x (v₀, …, A vᵢ, …, vₖ₋₁)`
 (`TauCeti.mlieDerivForm_apply_of_eq_zero`), read off Tau Ceti's flat formula
-`TauCeti.lieDerivFormWithin_apply` in the chart at `x`.
+`TauCeti.lieDerivFormWithin_apply` in the chart at `x`. At a point, the Lie derivative depends
+only on the germ of the form there (`TauCeti.mlieDerivForm_congr_of_eventuallyEq`); the proof
+reads both forms in the chart and follows Tau Ceti's
+`TauCeti.mextDerivWithin_congr_of_eventuallyEq`.
 
 For a smooth vector field `X`, given as a smooth section of the tangent bundle,
 `TauCeti.SmoothForm.lieDeriv X` is the Lie derivative `φ ↦ L_X φ` as a real-linear map from smooth

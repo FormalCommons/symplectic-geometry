@@ -35,7 +35,7 @@ and gives a Weinstein structure.
 * `SymplecticGeometry.SteinInduction.isLocallyEventuallyConst_ω`, `isLocallyEventuallyConst_X`,
   `isLocallyEventuallyConst_f` and `isLocallyEventuallyConst_J`: the ends of the pieces and the
   almost complex structures are eventually constant near each point, by
-  `SymplecticGeometry.SteinInduction.isLocallyEventuallyConst_of_apply_of_le`.
+  `SymplecticGeometry.IsLocallyEventuallyConst.of_forall_apply_eq`.
 * `SymplecticGeometry.SteinInduction.limitForm`, `SymplecticGeometry.SteinInduction.limitField`,
   `SymplecticGeometry.SteinInduction.limitFunction` and
   `SymplecticGeometry.SteinInduction.limitJ`: the limit form, field, function and almost complex
@@ -85,31 +85,26 @@ variable {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → TangentSpace
 
 /-! ### Local eventual constancy -/
 
-/-- A sequence of dependent functions `g` with `g n = g k` on `G k` whenever `k ≤ n` is eventually
-constant near each point. -/
-theorem isLocallyEventuallyConst_of_apply_of_le {β : M → Type*} {g : ℕ → ∀ x, β x}
-    (h : ∀ {k n : ℕ}, k ≤ n → ∀ {x : M}, x ∈ S.G k → g n x = g k x) :
-    IsLocallyEventuallyConst g := (isLocallyEventuallyConst_def g).2 fun x ↦ by
-  obtain ⟨k, hk⟩ := S.exists_mem_G x
-  exact ⟨k, Filter.mem_of_superset ((S.G k).isOpen.mem_nhds hk) fun y hy n hn ↦ h hn hy⟩
-
 /-- The forms of the ends of the pieces are eventually constant near each point. -/
 theorem isLocallyEventuallyConst_ω : IsLocallyEventuallyConst fun k ↦ (S.ω k 1).val :=
-  S.isLocallyEventuallyConst_of_apply_of_le fun hkn _ hx ↦ S.ω_apply_of_le hkn hx
+  .of_forall_apply_eq (fun k ↦ (S.G k).isOpen) S.exists_mem_G fun hkn _ hx ↦
+    S.ω_apply_of_le hkn hx
 
 /-- The fields of the ends of the pieces are eventually constant near each point. -/
 theorem isLocallyEventuallyConst_X : IsLocallyEventuallyConst fun k ↦ ⇑(S.X k 1) :=
-  S.isLocallyEventuallyConst_of_apply_of_le fun hkn _ hx ↦ S.X_apply_of_le hkn hx
+  .of_forall_apply_eq (fun k ↦ (S.G k).isOpen) S.exists_mem_G fun hkn _ hx ↦
+    S.X_apply_of_le hkn hx
 
 /-- The functions of the ends of the pieces are eventually constant near each point. -/
 theorem isLocallyEventuallyConst_f : IsLocallyEventuallyConst fun k ↦ S.f k 1 :=
-  S.isLocallyEventuallyConst_of_apply_of_le fun hkn _ hx ↦ S.f_apply_of_le hkn hx
+  .of_forall_apply_eq (fun k ↦ (S.G k).isOpen) S.exists_mem_G fun hkn _ hx ↦
+    S.f_apply_of_le hkn hx
 
 /-- The almost complex structures are eventually constant near each point. -/
 theorem isLocallyEventuallyConst_J : SmoothAlmostComplexStructure.IsLocallyEventuallyConst S.J :=
   SmoothAlmostComplexStructure.isLocallyEventuallyConst_iff.2 <|
-    S.isLocallyEventuallyConst_of_apply_of_le (g := fun k ↦ ⇑(S.J k).toEndomorphism)
-      fun hkn _ hx ↦ S.J_apply_of_le hkn hx
+    .of_forall_apply_eq (f := fun k ↦ ⇑(S.J k).toEndomorphism) (fun k ↦ (S.G k).isOpen)
+      S.exists_mem_G fun hkn _ hx ↦ S.J_apply_of_le hkn hx
 
 /-! ### The limits -/
 
