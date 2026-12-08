@@ -1038,7 +1038,7 @@ private theorem IsWeinsteinHomotopy.mextDerivₗ_mpullback_eq (hH : IsWeinsteinH
 
 /-- The flat map of the exterior derivative of each slice of `Λ` at `s ∈ [0, 1]` is invertible
 everywhere. -/
-private theorem IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback
+theorem IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback
     (hH : IsWeinsteinHomotopy ωt Xt Ft)
     (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
       (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
@@ -1049,7 +1049,7 @@ private theorem IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback
   exact (hH.isWeinsteinStructure _).isSymplectic.isNondegenerate.isInvertible_flat x
 
 /-- The Moser field `Y s` of `dΛ` with `-Λ` is the field `Xt s` of the homotopy. -/
-private theorem IsWeinsteinHomotopy.moserField_neg_eq (hH : IsWeinsteinHomotopy ωt Xt Ft)
+theorem IsWeinsteinHomotopy.moserField_neg_eq (hH : IsWeinsteinHomotopy ωt Xt Ft)
     (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
       (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (x : M) :
