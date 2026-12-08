@@ -124,8 +124,8 @@ theorem contDiffOn_radialTime (hε : π * k * ε ^ 2 < 1) :
 theorem mdifferentiableAt_radialTime (hε : π * k * ε ^ 2 < 1) (hr : π * k * r ^ 2 < 1) :
     MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialTime k ε) r :=
   (((contDiffOn_radialTime hε).contDiffAt
-    ((by fun_prop : Continuous fun r : ℝ ↦ π * k * r ^ 2).continuousAt.eventually_lt_const
-      hr)).differentiableAt (by simp)).mdifferentiableAt
+    ((Continuous.continuousAt (by fun_prop)).eventually_lt_const hr)).differentiableAt
+      (by simp)).mdifferentiableAt
 
 end RadialTime
 
