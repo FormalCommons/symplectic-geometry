@@ -303,13 +303,10 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_compVal_dCLiouvilleField_eq
   have hφ₀J' (x : F) (hx : ι' x ∈ val hJ ⁻¹' O₀) (u : F) : mvfderiv 𝓘(ℝ, E) (compVal hJ hφ₀) (ι' x)
       ((ofComplexManifold E N).toEndomorphism (ι' x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι' x u)) = 0 := by
     rw [mem_preimage, hι'e] at hx
-    have hφ₀d : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ₀ (val hJ (ι' x)) :=
-      ((hφ₀ _ (val_mem hJ _)).contMDiffAt (O.isOpen.mem_nhds (val_mem hJ _))).mdifferentiableAt
-        (by simp)
-    rw [coe_compVal, mvfderiv_comp_apply _ hφ₀d (he.mdifferentiableAt (by simp)),
-      (isPseudoholomorphic_iff.1 (isPseudoholomorphic_val hJ) _).mfderiv_apply_commute, ← hdι,
-      hι'e]
-    exact hφ₀J x hx u
+    have hφ₀d : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ₀ (ι x) :=
+      ((hφ₀ _ (hιO' x)).contMDiffAt (O.isOpen.mem_nhds (hιO' x))).mdifferentiableAt (by simp)
+    rw [coe_compVal]
+    exact (mvfderiv_comp_val_toEndomorphism_mfderiv_lift hJ hιO' hφ₀d u).trans (hφ₀J x hx u)
   obtain ⟨φN, VN, hVNo, hDVN, hVNpsh, hφNL, hφND⟩ :=
     hι'.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
       (fun x hx ↦ (isTotallyReal_range_mfderiv_val_comp_iff hJ).1
