@@ -152,8 +152,8 @@ theorem IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above
   obtain ⟨hG, hω₀, hX₀, hlow, hhigh⟩ := hH.isWeinsteinHomotopy_collarForm Λ (C := C) hF₀ hΛ
     hcrit' (hC C le_rfl) hχ hχ1 hχ0 he he₀ hV hcV hFV hFc'
   refine ⟨c', c'', C, h₁, h₂, h₃, _, _, _, hG, hω₀, hX₀, ?_, fun t x hx ↦ ?_, fun t x hx ↦ ?_,
-    fun t x hx ↦ collarFunction_le hχ h₂.le hχ0 he₀ hFc' t hx, fun t x hx ↦ ?_,
-    criticalPoints_collarFunction_subset hcrit' hχ hχ1 hχ0 he₀ hV hcV hFV⟩
+    fun t x hx ↦ collarFunction_le hχ h₂.le hχ0 (he₀ t) (hFc' t) hx, fun t x hx ↦ ?_,
+    fun t ↦ criticalPoints_collarFunction_subset hcrit' hχ hχ1 hχ0 (he₀ t) hV hcV (hFV t)⟩
   · -- The start: `e 0 = 0` wherever the collar meets `V`, and `χ = 0` above `c''`.
     funext x
     rcases le_or_gt (f x) c' with h | h
