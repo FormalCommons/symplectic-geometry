@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Stage
 import Mathlib.Data.Set.Card
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.CriticalValue
 
 /-!
 # A Stein structure after finitely many critical levels
@@ -27,9 +28,13 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   a factor `κ t`, and whose barriers are the regular values outside `Ioc a c₁`.
 * `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn`: the homotopy above,
   for the stage `S`.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`:
+  for a Weinstein structure `(ω, X, f)` all of whose critical points lie below a level `c`, a
+  homotopy from `(ω, X, f)` ending Stein around a sublevel that holds every critical point and
+  only scaling the form above a level `c₁ < c`.
 
-The proof is an induction on the number of critical points of `f₀` above `c''`, which is finite
-since they lie in a compact band
+The proof of the second item is an induction on the number of critical points of `f₀` above
+`c''`, which is finite since they lie in a compact band
 (`SymplecticGeometry.SteinStage.finite_criticalPoints_inter_preimage_Ioc`).
 Each step crosses the lowest one, `p`, up to a level `b` below the next critical value (or below
 `c` after the last), by `SymplecticGeometry.SteinStage.exists_steinSublevelStep`; the stage after
@@ -44,6 +49,14 @@ Otherwise the step and the homotopy of the induction hypothesis are glued, in
 induction: the concatenation of `t ↦ exp (μ t)`, for the rate `μ` of the step, with `exp μ`
 times the factor of the remaining steps, so that it is smooth by `ContMDiff.collaredConcat`.
 
+For a Weinstein structure `(ω, X, f)` with its critical points in `{f < c}`, these are finitely
+many, so they lie below some `c' < c` (by the argument of Tau Ceti's
+`TauCeti.IsMorse.exists_lt_forall_lt`, there on a compact manifold).
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints`, with `a = c'`,
+makes `f` Morse with distinct critical values without changing it on `{f ≥ c'}`; the induction
+then runs from `SymplecticGeometry.SteinStage.init`, whose Stein open set is empty, at a
+level below every value of the function.
+
 This is the deduction of Theorem 13.9 of [CieliebakEliashberg2012] from the one-level step, for a
 point as the parameter space, stopped after finitely many critical levels; the library uses it
 for Theorem 17 of [Giroux2017], the case of a Weinstein domain.
@@ -56,14 +69,14 @@ for Theorem 17 of [Giroux2017], the case of a Weinstein domain.
 
 public section
 
-open scoped Manifold ContDiff Topology
+open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
 open Set TopologicalSpace TauCeti TauCeti.Manifold
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
 
 /-- **A Weinstein homotopy ending Stein below a level.** For a function `f₀`, a two-form `σ`, a
 vector field `X`, a function `f` and levels `a`, `c''`, `c'`, `c` on `M`, this bundles a Weinstein
@@ -299,6 +312,96 @@ theorem nonempty_steinSublevelHomotopy_of_injOn [T2Space M]
   exact S.nonempty_steinSublevelHomotopy_of_steinSublevelStep hp.2 s H
 
 end SteinStage
+
+namespace IsWeinsteinStructure
+
+variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **A Stein structure around every critical point.** Let `(ω, X, f)` be a Weinstein structure
+on a Hausdorff manifold all of whose critical points lie in `{f < c}`. Then there are a Weinstein
+homotopy `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)`, a smooth positive `κ : [0, 1] → ℝ` with
+`κ 0 = 1`, and a level `c₁ < c` such that:
+* on `{f ≥ c₁}`, the form at time `t` is `κ t • ω`, and the field and the function are `X` and
+  `f`;
+* every critical point of every `ft t` is a critical point of `f`;
+* for a level `l < c₁`, every critical point of `ft 1` lies in `{ft 1 < l}`, which lies in an open
+  set `O` on which `(ωt 1, Xt 1, ft 1)` is the Stein structure of `ft 1` for some almost complex
+  structure `J`. -/
+theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
+    [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
+    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
+      (κ : unitInterval → ℝ) (c₁ : ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₁ < c ∧
+      ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
+      (∀ t x, c₁ ≤ f x →
+        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      ∃ (l : ℝ) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O : Opens M),
+        l < c₁ ∧ ft 1 ⁻¹' Iio l ⊆ O ∧
+        criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l ∧
+        IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O := by
+  have := hW.isProperMap.sigmaCompactSpace
+  -- A level `c' < c` above every critical value: the critical points are finitely many, since
+  -- they lie in a compact sublevel.
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite :=
+    (hW.isGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic hW.isProperMap hW.bddBelow
+      c).subset fun x hx ↦ ⟨hx, le_of_lt (show f x < c from hc hx)⟩
+  have h : ∀ᶠ c' in 𝓝[<] c, ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x < c' :=
+    hfin.eventually_all.2 fun _ hx ↦ nhdsWithin_le_nhds (lt_mem_nhds (hc hx))
+  obtain ⟨c', hc', hc'c⟩ := (h.and self_mem_nhdsWithin).exists
+  replace hc' : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c' := fun x hx ↦ mem_Iio.2 (hc' x hx)
+  replace hc'c : c' < c := mem_Iio.1 hc'c
+  obtain ⟨ε, hε, hεc⟩ : ∃ ε > 0, c' + ε < c := ⟨(c - c') / 2, by linarith, by linarith⟩
+  -- A Morse function with distinct critical values, equal to `f` on `{f ≥ c'}`.
+  obtain ⟨X₁, F, hH₁, hX₁0, hF0, habove₁, hFε, hcrit₁, hreg₁, hmorse, hinj⟩ :=
+    hW.exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints hc' hε
+  have hW₁ : IsWeinsteinStructure ω (X₁ 1) (F 1) := hH₁.isWeinsteinStructure 1
+  have hcritF : criticalPoints 𝓘(ℝ, E) (F 1) ⊆ F 1 ⁻¹' Iio (c' + ε) := fun x hx ↦ by
+    have : f x < c' := hc' (hcrit₁ 1 hx)
+    exact show F 1 x < c' + ε by linarith [(abs_sub_lt_iff.1 (hFε 1 x)).1]
+  -- The finite induction from the first stage, Stein on the empty open set below every value.
+  obtain ⟨J, -⟩ := hW.isSymplectic.isNondegenerate.exists_compatible
+  obtain ⟨B₁, hB₁⟩ := hW₁.bddBelow
+  have hl (x : M) : min B₁ c - 1 < F 1 x := by
+    linarith [min_le_left B₁ c, hB₁ ⟨x, rfl⟩]
+  have hlc : min B₁ c - 1 < c := by linarith [min_le_right B₁ c]
+  obtain ⟨H⟩ := (SteinStage.init hW₁ J (by linarith : min B₁ c - 1 - 1 < min B₁ c - 1)
+    hl).nonempty_steinSublevelHomotopy_of_injOn hεc (by simpa using hlc)
+    (fun x hx ↦ hmorse.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx.1))
+    (fun x hx ↦ hcritF hx.1) (hinj.mono inter_subset_left)
+  simp only [SteinStage.init_σ, SteinStage.init_X, SteinStage.init_f, SteinStage.init_a,
+    SteinStage.init_c''] at H
+  have hc''c₁ : c' + ε ≤ H.c₁ := (le_max_left _ _).trans H.max_le_c₁
+  obtain ⟨hG, -⟩ := hH₁.trans_of_isRegularValue H.isWeinsteinHomotopy H.ωt_zero.symm
+    H.Xt_zero.symm H.ft_zero.symm hW.isGeneralizedMorse hW.isProperMap (bddAbove_Iic (a := H.c₁))
+    (fun v hv hvc ↦ hreg₁ v hv (hc''c₁.trans_lt (not_le.1 hvc)))
+    fun v hv hvc ↦ H.isRegularValue_ft (hreg₁ v hv (hc''c₁.trans_lt (not_le.1 hvc)) 1)
+      fun h ↦ hvc h.2
+  refine ⟨_, _, _, collaredConcat (fun _ ↦ 1) H.κ, H.c₁, hG, by simp, by simp [hX₁0],
+    by simp [hF0], H.c₁_lt, contMDiff_const.collaredConcat H.contMDiff_κ (by simp [H.κ_zero])
+      (by simp), by simp,
+    fun t ↦ mem_Ioi.1 (collaredConcat_mem (s := Ioi (0 : ℝ)) (fun _ ↦ mem_Ioi.2 one_pos)
+      (fun t ↦ mem_Ioi.2 (H.κ_pos t)) t), fun t x hx ↦ ?_,
+    collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f}) hcrit₁
+      fun t ↦ (H.criticalPoints_subset t).trans (hcrit₁ 1),
+    H.l₁, H.J', H.O', H.l₁_lt, by rw [collaredConcat_one]; exact H.preimage_Iio_subset,
+    by rw [collaredConcat_one]; exact H.criticalPoints_subset_preimage_Iio,
+    by simpa only [collaredConcat_one] using H.isSteinStructureOn⟩
+  -- Above `c₁`, the first homotopy fixes everything, and the induction scales the form.
+  have hx' : c' ≤ f x := by linarith
+  obtain ⟨hX₁x, hFx⟩ := habove₁ 1 x hx'
+  rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
+  · simp only [collaredConcat_of_le ht]
+    exact ⟨(one_smul _ _).symm, habove₁ _ x hx'⟩
+  · simp only [collaredConcat_of_lt ht]
+    have hx₁ : H.c₁ ≤ F 1 x := hFx ▸ hx
+    exact ⟨H.ωt_apply_of_le _ hx₁, (H.Xt_apply_of_le _ hx₁).trans hX₁x,
+      (H.ft_apply_of_le _ hx₁).trans hFx⟩
+
+end IsWeinsteinStructure
 
 end SymplecticGeometry
 

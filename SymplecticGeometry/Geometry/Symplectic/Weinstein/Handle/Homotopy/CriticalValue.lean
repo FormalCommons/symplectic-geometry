@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Topology.Instances.Real
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.BirthDeath
 
 /-!
 # Distinct critical values of a Weinstein structure
@@ -44,6 +46,11 @@ critical points are countable, one choice gives them all.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`:
   a Weinstein homotopy, the form and the field fixed and the function fixed off a given open set
   containing the critical points, to a function that is injective on its critical points.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints`:
+  for a Weinstein structure with every critical point below a level `a`, the removal of the
+  birth–death points (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse`) followed by the
+  homotopy above, both inside `{f < a}`: the form fixed, nothing moved on `{f ≥ a}`, ending at a
+  Morse function with distinct critical values.
 
 ## References
 
@@ -149,6 +156,82 @@ theorem exists_isWeinsteinHomotopy_injOn_criticalPoints (hW : IsWeinsteinStructu
       (hW.mdifferentiableAt_field x)
   · have h := (hF1 ⟨x, hcritP 1 hx⟩).symm.trans (hxy.trans (hF1 ⟨y, hcritP 1 hy⟩))
     exact congrArg Subtype.val (hci h)
+
+/-- **A Morse function with distinct critical values, fixed above a level.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold all of whose critical points lie in `{f < a}`, and
+`ε > 0`. There is a Weinstein homotopy `t ↦ (ω, Xt t, Ft t)` from `(ω, X, f)`, with the form
+fixed, such that:
+* on `{f ≥ a}`, every `Xt t` is `X` and every `Ft t` is `f`;
+* `|Ft t - f| < ε` everywhere;
+* every critical point of every `Ft t` is a critical point of `f`;
+* every regular value of `f` above `a + ε` is a regular value of every `Ft t`;
+* `Ft 1` is a Morse function taking pairwise distinct values at its critical points. -/
+theorem exists_isWeinsteinHomotopy_isMorse_injOn_criticalPoints
+    (hW : IsWeinsteinStructure ω X f) {a : ℝ} (ha : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio a)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (Ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy (fun _ ↦ ω) Xt Ft ∧ Xt 0 = X ∧ Ft 0 = f ∧
+      (∀ t x, a ≤ f x → Xt t x = X x ∧ Ft t x = f x) ∧ (∀ t x, |Ft t x - f x| < ε) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (Ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      (∀ v, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v → a + ε < v →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (Ft t) v) ∧
+      IsMorse 𝓘(ℝ, E) (Ft 1) ∧ InjOn (Ft 1) (criticalPoints 𝓘(ℝ, E) (Ft 1)) := by
+  set U := f ⁻¹' Iio a
+  have hU : IsOpen U := isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous
+  obtain ⟨b, hb, hb', -, hbreg⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_notMem hW.isProperMap
+      (bddAbove_empty (α := ℝ))
+  -- Remove the birth–death points, then separate the critical values, both off `U` and within
+  -- `ε / 2`.
+  obtain ⟨X₁, F₁, hH₁, hX₁0, hF₁0, hoff₁, hε₁, hreg₁, hcrit₁, hmorse₁⟩ :=
+    hW.exists_isWeinsteinHomotopy_isMorse hb hb' hbreg hU (fun _ ⟨φ⟩ ↦ ha φ.mem_criticalPoints)
+      (half_pos hε)
+  obtain ⟨F₂, hH₂, hF₂0, hoff₂, hε₂, -, hcrit₂, hmorse₂, hinj⟩ :=
+    (hH₁.isWeinsteinStructure 1).exists_isWeinsteinHomotopy_injOn_criticalPoints hb hb'
+      (fun k ↦ hreg₁ k 1) hU ((hcrit₁ 1).trans ha) (half_pos hε)
+  have hF₂f (t : unitInterval) (x : M) (hx : x ∉ U) : F₂ t x = f x :=
+    (hoff₂ t x hx).trans (hoff₁ 1 x hx).2
+  have hF₁ε (t : unitInterval) (x : M) : |F₁ t x - f x| < ε :=
+    (hε₁ t x).trans (half_lt_self hε)
+  have hF₂ε (t : unitInterval) (x : M) : |F₂ t x - f x| < ε := by
+    have := abs_sub_lt_iff.1 (hε₂ t x)
+    have := abs_sub_lt_iff.1 (hε₁ 1 x)
+    exact abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
+  -- A function equal to `f` off `U` and within `ε` of it has the regular values of `f` above
+  -- `a + ε`, and maps `U` below `a + ε`.
+  have hreg (g : M → ℝ) (h₁ : ∀ x ∉ U, g x = f x) (h₂ : ∀ x, |g x - f x| < ε) {v : ℝ}
+      (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v) (hav : a + ε < v) :
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g v := by
+    refine hv.of_eqOn_of_le hav (fun x hx ↦ h₁ x fun h ↦ ?_) fun x hx ↦ ?_
+    · have : a + ε < f x := hx
+      have : f x < a := h
+      linarith
+    · by_cases hxU : x ∈ U
+      · have : f x < a := hxU
+        linarith [(abs_sub_lt_iff.1 (h₂ x)).1]
+      · rw [h₁ x hxU]
+        exact hx
+  have hUS (g : M → ℝ) (h₂ : ∀ x, |g x - f x| < ε) : g '' U ⊆ Iic (a + ε) := by
+    rintro _ ⟨x, hx, rfl⟩
+    have : f x < a := hx
+    exact mem_Iic.2 (by linarith [(abs_sub_lt_iff.1 (h₂ x)).1])
+  obtain ⟨hG, -, hGoff, -, hGreg⟩ := hH₁.trans_of_isRegularValue_of_notMem (C := U) (K := U)
+    hH₂ rfl rfl hF₂0.symm bddAbove_Iic
+    (fun t x hx ↦ ⟨rfl, by rw [(hoff₁ t x hx).1, hX₁0], by rw [(hoff₁ t x hx).2, hF₁0]⟩)
+    (fun t x hx ↦ ⟨rfl, rfl, by rw [hoff₂ t x hx, hF₂0]⟩) (fun t ↦ hUS _ (hF₁ε t))
+    (fun t ↦ hUS _ (hF₂ε t))
+    (fun v hv hvS t ↦ hreg _ (fun x hx ↦ (hoff₁ t x hx).2) (hF₁ε t) (hF₁0 ▸ hv) (not_le.1 hvS))
+    (fun v hv hvS t ↦ hreg _ (hF₂f t) (hF₂ε t) (hF₁0 ▸ hv) (not_le.1 hvS))
+  rw [collaredConcat_const] at hG
+  refine ⟨_, _, hG, by simp [hX₁0], by simp [hF₁0], fun t x hx ↦ ?_,
+    collaredConcat_mem (s := {g : M → ℝ | ∀ x, |g x - f x| < ε}) hF₁ε hF₂ε,
+    collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f}) hcrit₁
+      fun t ↦ (hcrit₂ t).trans (hcrit₁ 1),
+    fun v hv hav ↦ hGreg v (hF₁0 ▸ hv) hav.not_ge,
+    by simpa only [collaredConcat_one] using hmorse₂ hmorse₁,
+    by simpa only [collaredConcat_one] using hinj⟩
+  obtain ⟨-, h₂, h₃⟩ := hGoff t x fun h ↦ (show f x < a from h.elim id id).not_ge hx
+  exact ⟨h₂.trans (congrFun hX₁0 x), h₃.trans (congrFun hF₁0 x)⟩
 
 end IsWeinsteinStructure
 
