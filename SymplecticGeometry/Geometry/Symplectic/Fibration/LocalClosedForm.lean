@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ParameterProduct
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
@@ -100,11 +101,9 @@ private theorem exists_mpullback_prodMk_apply_eq_mextDeriv (i j : ι) :
         mextDeriv τ.val (x, y) ![(bs i, 0), (bs j, 0), ((0 : EB), w)] := by
   refine ⟨SmoothForm.interiorProduct (baseField bs j)
     (SmoothForm.interiorProduct (baseField bs i) (mextDerivₗ _ 2 τ)), fun x y w ↦ ?_⟩
-  rw [SmoothForm.mpullback_apply_one, mfderiv_prodMk_right_apply, SmoothForm.coe_interiorProduct,
+  rw [SmoothForm.mpullback_prodMk_apply_one, SmoothForm.coe_interiorProduct,
     RoughForm.interior_apply, SmoothForm.coe_interiorProduct, RoughForm.interior_apply,
     mextDerivₗ_apply, baseField_apply, baseField_apply]
-  -- The vector `(0, w)` lies in the tangent space of `EB × F`, which is `EB × EF` by definition.
-  rfl
 
 variable [CompleteSpace EB] [CompleteSpace EF]
 

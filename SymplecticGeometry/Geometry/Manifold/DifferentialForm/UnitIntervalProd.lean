@@ -49,14 +49,12 @@ theorem eq_zero_of_forall_mpullback_prodMk_eq_zero
   -- On a spatial vector `W = (0, v)`, the form is its slice at `t`.
   set W : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((0 : TangentSpace (𝓡∂ 1) t), v)
   have hW : α.val (t, x) ![W] = 0 := by
-    have h := mpullback_prodMk_apply t α x ![v]
+    have h := mpullback_prodMk_apply_one t α x v
     rw [hs t, SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero,
       Pi.zero_apply] at h
-    refine Eq.trans (congrArg (α.val (t, x)) (funext fun i ↦ ?_)) h.symm
-    fin_cases i
-    -- Both sides are `(0, v)`, typed once as a tangent vector of the product and once as a pair.
-    -- The tangent spaces of `[0, 1] × P` are products by definition.
-    rfl
+    -- `W` is `(0, v)` with its zero typed as a tangent vector of `[0, 1]` rather than as a vector
+    -- of the model space; the two agree by definition.
+    exact h.symm
   -- Every tangent vector is `c • T + W`, with `T = (1, 0)`.
   set T : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((1 : TangentSpace (𝓡∂ 1) t), (0 : E'))
   set c := mvfderiv (𝓡∂ 1) (Subtype.val : unitInterval → ℝ) t a

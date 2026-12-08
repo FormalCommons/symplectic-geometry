@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 import TauCeti.Geometry.Manifold.VectorBundle.Translate
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
@@ -670,15 +669,14 @@ private theorem mpullback_prodMk_zero_timeInterior_apply (hε : 0 < ε)
     (mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id)
       (mpullback (stripChart hε) (contMDiff_stripChart hε) σ).timeInterior).val y ![w] =
       σ.bilinFormAt (symmStripMk (abs_zero.trans_lt hε) y) ((1 : ℝ), (0 : E)) ((0 : ℝ), w) := by
-  rw [mpullback_apply_one, coe_timeInterior]
+  rw [mpullback_prodMk_apply_one, coe_timeInterior]
   refine (RoughForm.interior_apply _ _ _ _).trans ?_
   have h₁ : mfderiv (𝓘(ℝ).prod I) (𝓘(ℝ).prod I) (stripChart hε) ((0 : ℝ), y)
       ((1 : ℝ), (0 : E)) = ((1 : ℝ), (0 : E)) :=
     mfderiv_stripChart_apply hε y 1 0
   have h₂ : mfderiv (𝓘(ℝ).prod I) (𝓘(ℝ).prod I) (stripChart hε) ((0 : ℝ), y)
-      (mfderiv I (𝓘(ℝ).prod I) (Prod.mk (0 : ℝ)) y w) = ((0 : ℝ), w) := by
-    rw [mfderiv_prodMk_right_apply]
-    exact mfderiv_stripChart_apply hε y 0 w
+      ((0 : ℝ), w) = ((0 : ℝ), w) :=
+    mfderiv_stripChart_apply hε y 0 w
   -- `(1, 0)` is a vector of `ℝ × E` rather than of a tangent space, so the evaluation lemma is
   -- applied by unification rather than by `rw`.
   rw [coe_mpullback]
