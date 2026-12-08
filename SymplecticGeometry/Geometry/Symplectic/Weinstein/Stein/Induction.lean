@@ -96,6 +96,9 @@ larger open set, the later ones fixing what the earlier ones built.
   `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`
   to the stage, with the positions from the first one at or above `a` on as its barrier levels,
   and keeps the positions below `a` fixed in time.
+  `SymplecticGeometry.SteinInductionState.criticalPoints_next_subset_preimage_Iio_l` and
+  `SymplecticGeometry.SteinInductionState.l_lt_v_of_a_le` give its hypotheses for the state after
+  a round across the last critical point, at a next level at least the bound of the round.
 * `TauCeti.IsMorse.exists_criticalPoints_levels`: the data that the rounds of the recursion take,
   fixed in advance. For a proper Morse function bounded below and injective on its critical
   points, and levels `b`, it lists the critical points `p k`, `k < N`, by increasing value, and
@@ -342,6 +345,13 @@ theorem isRegularValue_ft {p : M} (s : SteinSublevelStep st.S.J st.S.σ st.S.X s
   rcases st.v_lt_or_eq j with hj | ⟨hj, hβ⟩
   · exact hj.not_gt h.1
   · exact (h.2.trans_lt s.c''_lt).not_ge (hj ▸ hβ)
+
+/-- In a state at a level above its level `l`, every position not below `a` lies above `l`,
+since it is a barrier level at least the level of the state. -/
+theorem l_lt_v_of_a_le (hl : st.S.l < β) {j : ℕ} (hj : st.S.a ≤ st.v j) : st.S.l < st.v j := by
+  rcases st.v_lt_or_eq j with h | ⟨h, hβ⟩
+  · exact absurd hj h.not_ge
+  · exact h ▸ hl.trans_le hβ
 
 /-- **The hypotheses of a round** of the recursion at a state `st` at level `β`, across a point
 `q`, with a bound `u` and a next level `β'`. The point `q` is a nondegenerate critical point of
@@ -650,6 +660,16 @@ theorem next_S_c''_mem_Ioo : (st.next h).S.c'' ∈ Ioo (f₀ q) β := by
 /-- The marked level at the end of the step lies above the critical value `f₀ q`. -/
 theorem apply_lt_step_ρ : f₀ q < (st.step h).ρ 1 :=
   st.S.f_apply_of_le h.c''_lt.le ▸ (st.step h).apply_lt_ρ 1
+
+/-- **No critical level is left after the last round.** If every critical point of `f₀` has
+value at most `f₀ q`, then after the round across `q`, every critical point of the function of
+the next state lies below its level `l`. -/
+theorem criticalPoints_next_subset_preimage_Iio_l
+    (hq : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f₀, f₀ x ≤ f₀ q) :
+    criticalPoints 𝓘(ℝ, E) (st.next h).S.f ⊆ (st.next h).S.f ⁻¹' Iio (st.next h).S.l := by
+  refine (st.next h).S.criticalPoints_subset_preimage_Iio_l (eq_empty_of_forall_notMem ?_)
+  rintro x ⟨hx, hxc⟩
+  exact (hq x hx).not_gt ((st.next_S_c''_mem_Ioo h).1.trans hxc)
 
 end Round
 

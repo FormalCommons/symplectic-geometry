@@ -17958,7 +17958,8 @@ The rows.
   - levels `e k` tending to infinity with `f k 1 ⁻¹' Iic (e k) ⊆ G k`
     and `e k < f n t x` for `k < n` and `x ∉ G k`.
 
-  Name: `IsWeinsteinStructure.nonempty_steinInduction`. Construction:
+  Name: `IsWeinsteinStructure.nonempty_steinInduction`, in
+  `Weinstein/Stein/Recursion.lean`. Construction:
   enumerate the critical points by row 20j, `p` on `{k // k < N}`, and
   take `β` as under *Levels fixed in advance*. Recursively over `k`, a
   stage of row 20k with positions `v : ℕ → ℝ` of the barrier, strictly
