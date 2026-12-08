@@ -14,6 +14,8 @@ import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # The relative surrounding at the end of the Stein germ along the stable disc
@@ -105,6 +107,27 @@ private theorem IsSteinStructureOn.eval₂_pos {J : SmoothAlmostComplexStructure
     0 < σ.eval₂ x v (J x v) := by
   have := (h.compatible hσ hx).tames v hv
   rwa [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, almostComplexStructureAt_apply] at this
+
+/-- A Stein structure `(J|_W, σS, XS, ψ|_W)` on all of an open set `W` agrees, at the points of
+`W` in an open set `U`, with `(σ, X)`, if `ψ = f` on `U` and `(J, σ, X, f)` agrees on `U` with
+a Stein structure `(J₁, σ₁, X₁, f₁)` on an open set `O₁ ≥ U`. -/
+private theorem IsSteinStructureOn.eq_of_restrictOpen {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    {W U : TopologicalSpace.Opens M} {σS : SmoothTwoForm 𝓘(ℝ, E) W}
+    {XS : (x : W) → TangentSpace 𝓘(ℝ, E) x} {ψ : M → ℝ}
+    (hSt : IsSteinStructureOn (J.restrictOpen W) σS XS (ψ ∘ Subtype.val) ⊤)
+    {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ₁ : SmoothTwoForm 𝓘(ℝ, E) M}
+    {X₁ : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f₁ : M → ℝ} {O₁ : TopologicalSpace.Opens M}
+    (h₁ : IsSteinStructureOn J₁ σ₁ X₁ f₁ O₁) (hU : U ≤ O₁)
+    (hJ : ∀ x ∈ U, J.toEndomorphism x = J₁.toEndomorphism x) (hσ : ∀ x ∈ U, σ.val x = σ₁.val x)
+    (hX : ∀ x ∈ U, X x = X₁ x) (hff : Set.EqOn f f₁ U) (hf : Set.EqOn ψ f U) (x : W)
+    (hx : (x : M) ∈ U) :
+    σS.val x = σ.val x ∧ XS x = X x := by
+  have h : IsSteinStructureOn J σ X f U := (h₁.mono hU).congr hJ hσ hX hff
+  have h' := h.pullback (TauCeti.isLocalDiffeomorph_subtype_val (U := W))
+  rw [localPullback_subtype_val] at h'
+  have H := h'.eq_of_eqOn (hSt.mono le_top) (fun y hy ↦ hf hy) (x := x) hx
+  rwa [SmoothForm.coe_mpullback_subtype_val_apply, VectorField.mpullback_subtypeVal_apply] at H
 
 omit [FiniteDimensional ℂ E] in
 /-- The Hessian data at `p` of the relative surrounding pass to a map `ι'` equal to `ι` near `0`
@@ -605,7 +628,38 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
       rw [hV'ψ hxV, hφ'W₂ hy₂, (hιE _ ⟨y, hy, rfl⟩).2, hιf y hyr]
       have : 0 ≤ ‖y‖ ^ 2 := by positivity
       linarith [mul_nonneg hp.le this]
-  refine ⟨ψ', c₀, hc₀p, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, hO₈sub, sorry,
+  -- Over `O₈`, the new structure is the end structure: on each of its three pieces, compare
+  -- with `hS`, `hSW₁` and `hSU'`.
+  have hagree : ∀ x : W, (x : M) ∈ O₈ →
+      σS.val x = (ωt 1).val x ∧ XS x = Xt 1 x ∧ ψ' x = ft 1 x := by
+    rintro x ((⟨-, hx⟩ | ⟨⟨⟨-, hx⟩, hx₁⟩, hx₂⟩) | ⟨⟨-, hx⟩, hx₁⟩)
+    · set U₁ : TopologicalSpace.Opens M :=
+        ⟨f ⁻¹' Set.Iio (-2 * ε), isOpen_Iio.preimage hfc⟩
+      have hU₁ : ∀ y ∈ U₁, y ∉ C ∧ f y ≤ 0 := fun y (hy : f y < -2 * ε) ↦
+        ⟨fun h ↦ by linarith [hCf y h], by linarith⟩
+      have hψ : Set.EqOn ψ' (ft 1) U₁ := fun y (hy : f y < -2 * ε) ↦ by
+        rw [hψf y (by linarith), (hCfix 1 y (hU₁ y hy).1).2.2]
+      have h := hSt.eq_of_restrictOpen hS (U := U₁) (fun y hy ↦ hO (hU₁ y hy).2)
+        (fun y hy ↦ hJG' y (hfG' (hU₁ y hy).2)) (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).1)
+        (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.1) (fun y hy ↦ (hCfix 1 y (hU₁ y hy).1).2.2)
+        hψ x hx
+      exact ⟨h.1, h.2, hψ hx⟩
+    · set U₂ : TopologicalSpace.Opens M :=
+        ⟨V' ∩ W₁ ∩ (N' \ K₁), (hV'o.inter W₁.isOpen).inter (hN'.sdiff hK₁.isClosed)⟩
+      have hψ : Set.EqOn ψ' (ft 1) U₂ := fun y hy ↦ by
+        rw [hV'ψ hy.1.1, hφ'W₁ hy.1.2, hΓf y (Or.inl hy.2)]
+      have h := hSt.eq_of_restrictOpen hSW₁ (U := U₂) (fun y hy ↦ hy.1.2) (fun _ _ ↦ rfl)
+        (fun y hy ↦ (hN'fix y hy.2.1).1.trans (hK₁fix y hy.2.2).1)
+        (fun y hy ↦ (hN'fix y hy.2.1).2.1.trans (hK₁fix y hy.2.2).2.1)
+        (fun y hy ↦ hΓf y (Or.inl hy.2)) hψ x ⟨⟨hx, hx₁⟩, hx₂⟩
+      exact ⟨h.1, h.2, hψ ⟨⟨hx, hx₁⟩, hx₂⟩⟩
+    · set U₃ : TopologicalSpace.Opens M := ⟨V' ∩ W₂, hV'o.inter hW₂o⟩
+      have hψ : Set.EqOn ψ' (ft 1) U₃ := fun y hy ↦ by rw [hV'ψ hy.1, hφ'W₂ hy.2]
+      have h := hSt.eq_of_restrictOpen hSU' (U := U₃)
+        (fun y hy ↦ (hclW₂ (subset_closure hy.2)).1.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+        (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hψ x ⟨hx, hx₁⟩
+      exact ⟨h.1, h.2, hψ ⟨hx, hx₁⟩⟩
+  refine ⟨ψ', c₀, hc₀p, W, σS, XS, hSt, hWK, O₈, hO₈o, hO₈W, hO₈sub, hagree,
     hlev, sorry⟩
 
 end SymplecticGeometry
