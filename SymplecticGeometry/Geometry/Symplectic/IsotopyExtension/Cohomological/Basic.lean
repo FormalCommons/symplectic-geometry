@@ -161,7 +161,7 @@ theorem exists_hasHamiltonian_eqOn [SigmaCompactSpace M] (hσ : σ.IsSymplectic)
       obtain ⟨Ψ, F, K, hK, hΨ, hF, hFK, hΨK, happly⟩ :=
         (φ.restrict hVU).exists_hasHamiltonian_forall_apply_eq hσ rfl hL hh fun t ↦ by
           rw [mpullback_prodMk_velocityForm_restrict_eq_add φ hVU 0 t (by rw [hdh, h0]), h0,
-            ZeroMemClass.coe_zero, mpullback_zero, zero_add]
+            ZeroMemClass.coe_zero, map_zero, zero_add]
       exact ⟨Ψ, ⟨F, K, hK, hΨ, hF, hFK, hΨK⟩, happly⟩
   exact ⟨N, hQN, hNU, Ψ, F, K, hK, hΨ, hF, hFK, hΨK, happly⟩
 

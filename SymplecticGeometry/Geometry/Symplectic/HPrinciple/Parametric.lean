@@ -196,7 +196,7 @@ theorem isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass
             (hg (piOptionEquivProdHomeomorph_mem_prodBoundary_iff.2 hy))).2
       exact exists_homotopicWith_symplecticFormsInClass e U hU hM hcover hα
         hasHomotopyExtensionProperty_prodBoundary.isClosed g
-        (b.comp φ.symm) (fun z ↦ hbC ⟨_, rfl⟩) fun z hz ↦
+        (b.comp φ.symm.toContinuousMap) (fun z ↦ hbC ⟨_, rfl⟩) fun z hz ↦
           (hb (piOptionEquivProdHomeomorph_symm_mem_boundary hz)).trans
             (by simp only [φ, Homeomorph.apply_symm_apply])
   exact (ContinuousMap.isWeakHomotopyEquivalence_inclusion_iff_subtypeVal
