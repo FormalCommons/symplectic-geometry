@@ -87,8 +87,8 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarRoughForm_appl
   rw [←
     SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_dbarRoughForm_apply
       x hy η v]
-  simp only [mpullbackWithin_apply, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  simp only [mpullbackWithin_apply, add_apply,
+    smul_apply, smul_eq_mul]
 
 /-- **The Leibniz rule for the weak `∂̄`.** On a complex manifold, if `∂̄u = f` weakly on an open
 set `Ω` and `η : M → ℂ` is smooth on `Ω`, then `∂̄(η u) = η f + u ∂̄η` weakly on `Ω`, where `∂̄η`
@@ -169,10 +169,10 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarRoughForm
           conjWirtingerDeriv (η ∘ (extChartAt 𝓘(ℝ, E) x).symm) y w *
             mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y
               ![v]) := by
-  rw [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
+  rw [map_add, Pi.add_apply, add_apply,
     mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply
       x hy η f v w]
-  simp only [mpullbackWithin_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  simp only [mpullbackWithin_apply, smul_apply, smul_eq_mul]
 
 /-- **The Leibniz rule for the weak `∂̄` of a `1`-form.** On a complex manifold, if `∂̄f = h`
 weakly on an open set `Ω` for a `1`-form `f` and a `2`-form `h`, and `η : M → ℂ` is smooth on
@@ -206,7 +206,7 @@ theorem HasWeakDbarOneOn.contMDiffOn_smul (hΩ : IsOpen Ω) {f : RoughForm 𝓘(
   -- The readings of `η f` and of `η h + ∂̄η ∧ f` in the chart.
   have hpf (u : E) (y : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
       (fun p ↦ η p • f p) y ![u] = r y * F u y := by
-    simp only [hF, hr_def, mpullbackWithin_apply, ContinuousAlternatingMap.smul_apply,
+    simp only [hF, hr_def, mpullbackWithin_apply, smul_apply,
       smul_eq_mul, Function.comp_apply]
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
         ((fun p ↦ η p • h p) + RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)

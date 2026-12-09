@@ -27,8 +27,8 @@ loops up to homotopy, and that it is the only function on loops, in every dimens
 satisfies the four axioms of `IsLagrangianMaslovIndex` (homotopy, product, direct sum, zero).
 
 Two loops `γ : Path Λ Λ` and `γ' : Path Λ' Λ'` are *freely homotopic* when
-`(γ : C(I, ℒ ι)).HomotopicWith γ' fun p ↦ p 0 = p 1`, that is, homotopic through loops whose base
-point may move.
+`γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1`, that is, homotopic
+through loops whose base point may move.
 
 * **Classification.** Lift a loop `γ` at `unitaryFrame U` to a path `δ` of unitary frames starting
   at `U` (`exists_path_lift_unitaryFrame`). The angle change of `det ∘ δ` is `π μ(γ)`
@@ -146,7 +146,7 @@ theorem maslovIndex_eq_iff_homotopic {Λ : ℒ ι} {γ γ' : Path Λ Λ} :
 
 /-- Loops of Lagrangian subspaces that are freely homotopic have the same Maslov index. -/
 theorem maslovIndex_eq_of_homotopicWith {Λ Λ' : ℒ ι} {γ : Path Λ Λ} {γ' : Path Λ' Λ'}
-    (h : (γ : C(I, ℒ ι)).HomotopicWith (γ' : C(I, ℒ ι)) fun p ↦ p 0 = p 1) :
+    (h : γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1) :
     maslovIndex γ = maslovIndex γ' := by
   obtain ⟨F⟩ := h
   exact maslovIndex_eq_of_homotopy γ γ' F.toContinuousMap (fun t ↦ F.apply_zero t)
@@ -155,7 +155,7 @@ theorem maslovIndex_eq_of_homotopicWith {Λ Λ' : ℒ ι} {γ : Path Λ Λ} {γ'
 /-- **The homotopy axiom.** Two loops of Lagrangian subspaces, at any base points, are freely
 homotopic (homotopic through loops) exactly when their Maslov indices agree. -/
 theorem homotopicWith_iff_maslovIndex_eq {Λ Λ' : ℒ ι} (γ : Path Λ Λ) (γ' : Path Λ' Λ') :
-    (γ : C(I, ℒ ι)).HomotopicWith (γ' : C(I, ℒ ι)) (fun p ↦ p 0 = p 1) ↔
+    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap (fun p ↦ p 0 = p 1) ↔
       maslovIndex γ = maslovIndex γ' := by
   refine ⟨maslovIndex_eq_of_homotopicWith, fun h ↦ ?_⟩
   -- Conjugate `γ'` to a loop at `Λ` along a path from `Λ` to `Λ'`, the image of a path of frames.
@@ -172,10 +172,10 @@ sum of the constant loop at the horizontal Lagrangian of `StdSpace (Fin n)` and 
 `halfTurnLoop k` of `ℒ (Fin 1)`, with `k` the Maslov index of `γ`, read in `Fin (n + 1)` along
 `finSumFinEquiv`. -/
 theorem homotopicWith_reindex_sum_halfTurnLoop {n : ℕ} {Λ : ℒ (Fin (n + 1))} (γ : Path Λ Λ) :
-    (γ : C(I, ℒ (Fin (n + 1)))).HomotopicWith
-      ((((Path.refl (horizontal (Fin n))).prod
+    γ.toContinuousMap.HomotopicWith
+      (((((Path.refl (horizontal (Fin n))).prod
         (halfTurnLoop (ι := Fin 1) (maslovIndex γ))).map continuous_sum).map
-          (continuous_reindex finSumFinEquiv) : C(I, ℒ (Fin (n + 1))))
+          (continuous_reindex finSumFinEquiv)).toContinuousMap)
       fun p ↦ p 0 = p 1 :=
   (homotopicWith_iff_maslovIndex_eq _ _).2 (by
     rw [maslovIndex_reindex, maslovIndex_sum, maslovIndex_refl, maslovIndex_halfTurnLoop]
@@ -198,7 +198,7 @@ integer-valued functions on loops in `ℒ (Fin n)`, one for each `n : ℕ`:
 * *zero*: constant loops have value `0`. -/
 structure IsLagrangianMaslovIndex (μ : (n : ℕ) → (Λ : ℒ (Fin n)) → Path Λ Λ → ℤ) : Prop where
   homotopicWith_iff {n : ℕ} {Λ Λ' : ℒ (Fin n)} (γ : Path Λ Λ) (γ' : Path Λ' Λ') :
-    (γ : C(I, ℒ (Fin n))).HomotopicWith (γ' : C(I, ℒ (Fin n))) (fun p ↦ p 0 = p 1) ↔
+    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap (fun p ↦ p 0 = p 1) ↔
       μ n Λ γ = μ n Λ' γ'
   smul {n : ℕ} {A : GLSymplectic (Fin n) ℝ} {Λ : ℒ (Fin n)} (Ψ : Path A A) (γ : Path Λ Λ) :
     μ n (A • Λ) ((Ψ.prod γ).map continuous_smul) = μ n Λ γ + 2 * GLSymplectic.maslovIndex Ψ

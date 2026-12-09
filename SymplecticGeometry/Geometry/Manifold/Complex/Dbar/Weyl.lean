@@ -87,7 +87,7 @@ theorem HasWeakDbarOn.exists_differentiableOn_extChartAt_ae_eq
   refine exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_apply_eq_zero
     (isOpen_extChartAt_target_inter_preimage hΩ x) (hasWeakDbarOn_def.1 h x 0).1
     fun v θ hθ hθc hθD ↦ ?_
-  simpa only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+  simpa only [map_zero, Pi.zero_apply, FunLike.coe_zero, zero_mul,
     integral_zero, neg_zero] using (setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hθD v).1
     ((hasWeakDbarOn_def.1 h x v).2.2 θ hθ hθc hθD)
 
