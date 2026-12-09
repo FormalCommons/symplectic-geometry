@@ -367,8 +367,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-            hf)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
