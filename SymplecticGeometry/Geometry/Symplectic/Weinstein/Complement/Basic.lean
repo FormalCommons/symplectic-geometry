@@ -265,14 +265,8 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
             ManifoldTotalSpace Circle
               (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
-          IsWeinsteinDomain σW Y f c ∧
-          (∀ x : (𝓡∂ (2 * n + 1 + 1)).interior W, q x = Ψ x) ∧
-          SmoothTwoForm.IsSymplecticMap
-            (SmoothForm.mpullback Subtype.val
-              ((𝓡∂ (2 * n + 1 + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-            (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-          ∀ x : (𝓡∂ (2 * n + 1 + 1)).boundary W,
-            q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
+          IsWeinsteinCompactification σ σW Y f c q Ψ
+            fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x)) := by
   have hn' : finrank ℝ E = 2 * n + 1 + 1 := by omega
   -- `σ` is closed, as `-2π σ` is a curvature form, and nondegenerate, as `J` is compatible.
   have hσ : σ.IsSymplectic :=
@@ -339,16 +333,10 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
           (j : (𝓡∂ (2 * n + 1 + 1)).boundary W → TotalSpace (PowerModel k) fun z ↦
             ι.isImmersion.NormalSpace z (WithTop.coe_ne_zero.2 ENat.top_ne_zero))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
-          IsWeinsteinDomain σW Y f c ∧
-          (∀ x : (𝓡∂ (2 * n + 1 + 1)).interior W, q x = Ψ x) ∧
-          SmoothTwoForm.IsSymplecticMap
-            (SmoothForm.mpullback Subtype.val
-              ((𝓡∂ (2 * n + 1 + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-            (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
+          IsWeinsteinCompactification σ σW Y f c q Ψ (fun x ↦ ι (j x).proj) ∧
           IsSmoothEmbedding (𝓡 (2 * n + 1)) (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞ j ∧
           range j = {v | ‖normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
-            (powerConnection α k) hs hdom hE v.proj v.snd‖ = 1} ∧
-          ∀ x : (𝓡∂ (2 * n + 1 + 1)).boundary W, q x = ι (j x).proj := by
+            (powerConnection α k) hs hdom hE v.proj v.snd‖ = 1} := by
   have hF : finrank ℝ (EuclideanSpace ℂ (Fin (n + 1))) = 2 * (n + 1) := by
     rw [finrank_real_of_complex, finrank_euclideanSpace_fin]
   filter_upwards [exists_isSteinFunction_and_isWeinsteinDomain_compl hn hE' hc hα hασ hF]
@@ -365,15 +353,15 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
   let := ι.normalSpaceVectorBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
   have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
     (Nat.eq_sub_of_add_eq' hE)
-  obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, hW, hq, hΨ, hqe⟩ := hW
+  obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, ⟨hW, hq, hΨ, hqe⟩⟩ := hW
   have hN := contMDiff_normalSpaceEquivOfNormDbarLt_symm hc (PowerBundle.finrank_eq_one P k)
     (powerConnection α k) hs hdom hE
   refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q,
-    unitFrameToNormalSpace ι hE _ hN ∘ e, Ψ, hW, hq, hΨ,
+    unitFrameToNormalSpace ι hE _ hN ∘ e, Ψ, ⟨hW, hq, hΨ, fun x ↦ (hqe x).trans ?_⟩,
     isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp)
-      (isSmoothEmbedding_unitFrameToNormalSpace ι hE _ hN), ?_, fun x ↦ (hqe x).trans ?_⟩
-  · exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace ι hE _ hN)
+      (isSmoothEmbedding_unitFrameToNormalSpace ι hE _ hN), ?_⟩
   · exact congrArg _ (proj_unitFrameToNormalSpace ι hE _ hN (e x)).symm
+  · exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace ι hE _ hN)
 
 end SymplecticGeometry
 

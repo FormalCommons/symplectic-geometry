@@ -18952,7 +18952,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   exhausting by its compact sublevels `ψ ⁻¹' Iic (-ε)`, and the Stein
   function `-log (-ψ)`, exhausting in the usual sense, which has finitely
   many critical points; and a
-  Weinstein domain `F` (`IsWeinsteinDomain`), a
+  Weinstein domain `F` (`IsWeinsteinDomain`, within `IsWeinsteinCompactification`), a
   symplectomorphism of its interior onto the complement of `Z`, which
   extends continuously to `F` and maps `∂F` onto `Z` as the projection
   of the unitary frames of the restriction of `PowerBundle P k` to `Z`,
@@ -20286,11 +20286,8 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
       (f : W → ℝ) (c : ℝ) (q : C(W, M)) (e : …) (Ψ : …),
-      IsWeinsteinDomain σW Y f c ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap … Ψ ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι (ManifoldTotalSpace.proj _ _ (e x))
+      IsWeinsteinCompactification σ σW Y f c q Ψ
+        fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))
 ```
 
 `e` and `Ψ` have the types of `exists_isStrongFilling_compl_zeroSet`.
@@ -21632,8 +21629,8 @@ final row 29.
       ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
         HasDiscBundleEmbedding ι.toContMDiffMap k σ hα (SmoothForm.mpullback ι ι.contMDiff σ)
           (nonzeroOpens hs) λ' (correctedLiouvilleField k α hα hs hσ' hh) (fun z ↦ ι z) ∧
-        ∃ W … Ψ, -- the conclusion of `exists_isWeinsteinDomain_compl_zeroSet`
-          … ∧
+        ∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ
+            (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
           (∀ x : (𝓡∂ (n + 1)).interior W,
             mfderiv (𝓡 (n + 1)) I Ψ x (Y x) = correctedLiouvilleField k α hα hs hσ' hh (Ψ x)) ∧
           ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x),
@@ -21728,8 +21725,8 @@ final row 29.
 
   ```lean
   theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet … :
-      ∃ W … Ψ, -- the conclusion of `exists_isWeinsteinDomain_compl_zeroSet`
-        … ∧
+      ∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ
+          (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
         ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M),
           (∀ p, (p : M) ∈ nonzeroOpens hs) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
           (∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) I ∞ (d p j)) ∧ (∀ p j, d p j 0 = p) ∧
@@ -21764,7 +21761,7 @@ final row 29.
         -- the Stein conclusion of `exists_isSteinFunction_and_isWeinsteinDomain_compl`
         (∃ N … ψ e, …) ∧
         -- the conclusion of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
-        (∃ W … Ψ, … ∧ ∃ C m d, … ∧ ∃ V Θ, …) ∧
+        (∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ _ ∧ ∃ C m d, … ∧ ∃ V Θ, …) ∧
         ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
           Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0}
   ```
