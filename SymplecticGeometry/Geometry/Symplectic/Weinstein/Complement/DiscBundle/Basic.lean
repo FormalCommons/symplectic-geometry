@@ -76,9 +76,10 @@ complement `nonzeroOpens hs` of `Z`, such that
 * `h` is small, as in `exists_isStrongFilling_compl_zeroSet`: its support closure lies in the
   given neighbourhood `U` of `Z`, and `‖s x‖ * ‖dh x‖ ≤ ε` off `Z`, for the given `ε > 0`;
 * the filling conclusion `HasCollapsingFilling` of `exists_isStrongFilling_compl_zeroSet` holds
-  for this `h`: a compact strong filling `W` with `U = univ`, a continuous map `q : W → M`, a
-  diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of the interior of `W` onto
-  `nonzeroOpens hs`, with `q = Ψ` on the interior, `Ψ` symplectic, `Ψ` pulling
+  for this `h`: a compact manifold `W` with a form `σ_W` and a field `Y` making all of `W` a
+  strong filling (`IsStrongFilling σW univ Y`), a continuous map `q : W → M`, a diffeomorphism
+  `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of the interior of `W` onto `nonzeroOpens hs`,
+  with `q = Ψ` on the interior, `Ψ` symplectic, `Ψ` pulling
   `λ' = zeroSetPrimitive α k hα hs - dh` back to the Liouville form `ι_Y σ_W`,
   `q x = ι (pr (e x))` on `∂W`, and a height `H` on `W`;
 * and `HasDiscBundleEmbedding` holds for `λ'`, its Liouville field and `ι`: there are an open
