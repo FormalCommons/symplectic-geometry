@@ -48,6 +48,15 @@ smooth map into the pulled-back tangent bundle (`Bundle.contMDiff_mfderiv_smul_c
 by the smooth normal quotient map; that of the equivalence itself then follows from Tau Ceti's
 `TauCeti.contMDiff_bundle_symm`, which inverts smooth families of fibrewise equivalences.
 
+From `normalSpaceZeroSectionEquiv` on, the declarations assume as instances that each fibre
+`V b` is a Hausdorff, finite-dimensional topological vector space, as Tau Ceti's
+`TauCeti/Geometry/Manifold/SmoothEmbedding/NormalSpace/VectorBundle/Equiv.lean` does; Mathlib's
+vector-bundle files take only the two topological-vector-space instances in this way. Every
+vector bundle with a finite-dimensional model fibre has them: they are Tau Ceti's
+`VectorBundle.isTopologicalAddGroup` and `VectorBundle.continuousSMul`, and Mathlib's
+`FiberBundle.t2Space` and `VectorBundle.finiteDimensional`, for a caller whose fibres do not
+carry them.
+
 ## References
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4 (normal bundles).
@@ -94,6 +103,9 @@ theorem zeroSectionVerticalPart_eq_zero_iff_mem_tangentRange (hn : 1 ≤ n) (b :
   rw [Manifold.IsImmersion.tangentRange_def, zeroSectionVerticalPart_eq_zero_iff,
     coe_zeroSectionEmbedding]
 
+variable [∀ b, IsTopologicalAddGroup (V b)] [∀ b, ContinuousSMul 𝕜 (V b)] [∀ b, T2Space (V b)]
+  [∀ b, FiniteDimensional 𝕜 (V b)]
+
 variable (IB F V) in
 /-- **The normal bundle of the zero section is the bundle.** The continuous linear equivalence
 from the normal space at `b` of the zero section `zeroSectionEmbedding IB F V hn`, Tau Ceti's
@@ -104,10 +116,6 @@ inverse sends `v` to the normal class of the velocity at `0` of `t ↦ t • v`
 def normalSpaceZeroSectionEquiv (hn : 1 ≤ n) (b : B) :
     (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b
         (ENat.one_le_iff_ne_zero_withTop.1 hn) ≃L[𝕜] V b :=
-  haveI := VectorBundle.finiteDimensional 𝕜 F V b
-  haveI := FiberBundle.t2Space F V b
-  haveI : ∀ x, IsTopologicalAddGroup (V x) := VectorBundle.isTopologicalAddGroup 𝕜 F V
-  haveI : ∀ x, ContinuousSMul 𝕜 (V x) := VectorBundle.continuousSMul 𝕜 F V
   (zeroSectionEmbedding IB F V hn).isImmersion.normalSpaceEquivOfKer b
     (ENat.one_le_iff_ne_zero_withTop.1 hn)
     (zeroSectionVerticalPart IB F V b) (zeroSectionVerticalPart_eq_zero_iff_mem_tangentRange hn b)
@@ -123,10 +131,6 @@ theorem normalSpaceZeroSectionEquiv_normalClass (hn : 1 ≤ n) (b : B)
         ((zeroSectionEmbedding IB F V hn).isImmersion.normalClass b
           (ENat.one_le_iff_ne_zero_withTop.1 hn) w) =
       zeroSectionVerticalPart IB F V b w :=
-  haveI := VectorBundle.finiteDimensional 𝕜 F V b
-  haveI := FiberBundle.t2Space F V b
-  haveI : ∀ x, IsTopologicalAddGroup (V x) := VectorBundle.isTopologicalAddGroup 𝕜 F V
-  haveI : ∀ x, ContinuousSMul 𝕜 (V x) := VectorBundle.continuousSMul 𝕜 F V
   Manifold.IsImmersion.normalSpaceEquivOfKer_normalClass ..
 
 /-- The inverse of `normalSpaceZeroSectionEquiv` sends `v` to the normal class of the vertical
@@ -146,6 +150,8 @@ section Smooth
 
 variable [IsManifold IB ∞ B] [ContMDiffVectorBundle ∞ F V IB]
   {P : Type*} [NormedAddCommGroup P] [NormedSpace 𝕜 P] [FiniteDimensional 𝕜 P]
+  [∀ b, IsTopologicalAddGroup (V b)] [∀ b, ContinuousSMul 𝕜 (V b)] [∀ b, T2Space (V b)]
+  [∀ b, FiniteDimensional 𝕜 (V b)]
 
 /-- The inverses of `normalSpaceZeroSectionEquiv` form a smooth map from the total space of `V` to
 that of the normal bundle of the zero section, with Tau Ceti's bundle structure
