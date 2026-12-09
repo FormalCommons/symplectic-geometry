@@ -243,9 +243,10 @@ variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ 
 section `s` whose derivative has, at each zero, a complex-antilinear part of smaller operator norm
 than its complex-linear part, for the metric of `(σ, J)`: the atlas
 `transverseZeroSetChartedSpace` of the transverse section `s`. -/
--- Exposed because the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt`, an embedding for this
--- atlas, typechecks against the body `SmoothEmbedding.ofTransverseSection`, an embedding for
--- `transverseZeroSetChartedSpace`, only once this atlas unfolds.
+-- Exposed for the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`, whose two sides are
+-- embeddings for this atlas and for `transverseZeroSetChartedSpace`: they have the same type only
+-- once this atlas unfolds. The body of `TauCeti.SmoothEmbedding.ofNormDbarLt` needs the same
+-- unfolding, since that body is exposed.
 @[expose, instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
@@ -270,10 +271,12 @@ theorem isManifold_zeroSetOfNormDbarLt :
 submanifold.** The inclusion of the zero set of `s`, with the atlas
 `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
--- Exposed because the two sides of `normalSpaceEquivOfNormDbarLt_def` and
--- `normalOrientationOfNormDbarLt_def` live over the normal spaces of this embedding and of
--- `SmoothEmbedding.ofTransverseSection`, which agree only once it unfolds. `Liouville/Tube.lean`
--- and `Liouville/PolarQuotient.lean` rewrite with `normalSpaceEquivOfNormDbarLt_def`.
+-- Exposed for the statements of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`,
+-- `normalSpaceEquivOfNormDbarLt_def` and `normalOrientationOfNormDbarLt_def`, whose two sides
+-- have the same type only once this embedding unfolds to `SmoothEmbedding.ofTransverseSection`.
+-- Those lemmas are needed only for the rewrites with `normalSpaceEquivOfNormDbarLt_def` in
+-- `Liouville/Tube.lean` and `Liouville/PolarQuotient.lean`, which reach the transverse-section
+-- API through it.
 @[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
