@@ -526,9 +526,8 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
   intro ι hι L c hc0 Φ hΦ z φ
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  have hL : L = normalSpaceEquivOfTransverseSection (by simp) hs hT hE :=
-    funext (normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE)
-  rw [hL] at hΦ
+  rw [show L = normalSpaceEquivOfTransverseSection (by simp) hs hT hE from
+    normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE] at hΦ
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have hΦι : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k = ι :=
