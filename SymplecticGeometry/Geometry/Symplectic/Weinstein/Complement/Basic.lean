@@ -12,13 +12,8 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversalit
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.NormalBundle
 
 /-!
 # Stein and Weinstein complements of Donaldson hypersurfaces
@@ -41,29 +36,18 @@ complement `M \ Z` is both
 `M` need not be connected, nor nonempty.
 
 The boundary `∂W` is then the unit circle bundle of the normal bundle of `Z`
-(`SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`). The normal
-bundle carries no fibre inner products of its own, only the metric carried from the line bundle
-along the normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt`
-(`SymplecticGeometry.normalSpaceMetricOfTransverseSection`), so its unit vectors are not a
-manifold of their own here; the statement gives instead a smooth embedding of `∂W` into the total
-space of the normal bundle whose image is the set of those unit vectors. It is the composite of
-the diffeomorphism of `∂W` with the unitary frames of `PowerBundle (ι *ᵖ P) k`, the diffeomorphism
-`SymplecticGeometry.Bundle.circleBundleDiffeomorph` of the frames with the unit vectors, their
-inclusion in the total space, the pull-back comparison
-`TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv` of `PowerBundle (ι *ᵖ P) k` with
-`ι *ᵖ PowerBundle P k`, smooth on total spaces
-(`TauCeti.AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv`) and isometric
-on the fibres, and the inverse of the normal-space equivalence
-as a diffeomorphism of total spaces (Tau Ceti's `TauCeti.bundleDiffeomorph`)
-(`SymplecticGeometry.exists_isSmoothEmbedding_unitFrame_normalSpace`).
+(`SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`): its
+diffeomorphism with the unitary frames of `PowerBundle (ι *ᵖ P) k`, followed by the smooth
+embedding `SymplecticGeometry.unitFrameToNormalSpace` of these frames in the total space of the
+normal bundle, is a smooth embedding of `∂W` whose image is the set of normal vectors of norm one
+for the fibre metric carried along the normal-space equivalence
+(`SymplecticGeometry.range_unitFrameToNormalSpace`).
 
 ## Main results
 
 * `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: the theorem above.
 * `SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`: `∂W` as the
   unit normal circle bundle of `Z`.
-* `SymplecticGeometry.exists_isSmoothEmbedding_unitFrame_normalSpace`: the unitary frames of the
-  line bundle over the zero set embed onto the unit normal vectors.
 
 ## Implementation notes
 
@@ -116,101 +100,6 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
-
-omit [T2Space M] [SecondCountableTopology M] [CompactSpace M] in
-/-- **The unitary frames of the line bundle over a zero set as its unit normal vectors.** Let `s`
-be a smooth section of `PowerBundle P k` whose derivative `D s` at each zero has a
-complex-antilinear part smaller than its complex-linear part, for a connection `D` and the metric
-of `(σ, J)`, and let `ι` be the inclusion `SmoothEmbedding.ofNormDbarLt …` of its zero set `Z`.
-Then there is a smooth embedding `j` of the bundle of unitary frames of `PowerBundle (ι *ᵖ P) k`
-into the total space of the normal bundle of `Z` (Tau Ceti's
-`SmoothEmbedding.normalSpaceFiberBundle`), over the identity of `Z`, whose image is the set of
-normal vectors `v` that the normal-space equivalence `normalSpaceEquivOfNormDbarLt` sends to
-vectors of norm one. These are the unit vectors of the fibre metric carried to the normal bundle
-along that equivalence (`normalSpaceMetricOfTransverseSection_inner_self`), so `j` identifies
-the unitary frames, over `Z`, with the unit normal circle bundle of `Z`. -/
-theorem exists_isSmoothEmbedding_unitFrame_normalSpace {k : ℤ} (hc : σ.Compatible J)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k)) {s : Π x, PowerBundle P k x}
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (hdom : ∀ x, s x = 0 →
-      letI := hc.riemannianBundle
-      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
-          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
-          (D s x)‖ <
-        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
-          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
-          (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) :
-    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    letI := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
-    ∃ j : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) →
-        TotalSpace (PowerModel k) fun z ↦
-          ι.isImmersion.NormalSpace z (WithTop.coe_ne_zero.2 ENat.top_ne_zero),
-      IsSmoothEmbedding (𝓘(ℝ, E').prod (𝓡 1)) (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞ j ∧
-      range j = {v | ‖normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom
-        hE v.proj v.snd‖ = 1} ∧
-      ∀ p, (j p).proj = ManifoldTotalSpace.proj _ _ p := by
-  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  intro ι
-  let := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
-  let := ι.normalSpaceVectorBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
-  have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
-    (Nat.eq_sub_of_add_eq' hE)
-  let V := PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k
-  let φ := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  -- The fibre of `V` at `z` is that of `PowerBundle P k` at `ι z` (Tau Ceti's pull-back
-  -- comparison), which the inverse of the normal-space equivalence sends to the normal space.
-  let e : ∀ z, V z ≃L[ℝ] ι.isImmersion.NormalSpace z (WithTop.coe_ne_zero.2 ENat.top_ne_zero) :=
-    fun z ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℝ ι.toContMDiffMap z).trans (φ z).symm
-  have he : ContMDiff (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
-      fun p : TotalSpace (PowerModel k) V ↦ TotalSpace.mk' (PowerModel k) p.proj
-        (e p.proj p.snd) :=
-    ((contMDiff_normalSpaceEquivOfNormDbarLt_symm hc (PowerBundle.finrank_eq_one P k) D hs hdom
-      hE).comp (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv
-        (n := ∞) (IB' := 𝓘(ℝ, E')) (𝕜' := ℝ) (f := ι.toContMDiffMap))).congr fun p ↦
-      congrArg (TotalSpace.mk' (PowerModel k) p.proj) (ContinuousLinearEquiv.trans_apply _ _ _)
-  let B := bundleDiffeomorph e he
-  -- A frame `φ` goes to its unit vector `φ 1`, then into the total space of `V`, then by `B`.
-  let := Bundle.UnitVectors.levelSetChartedSpace (F := PowerModel k) (V := V) 𝓘(ℝ, E') (n := ∞)
-    (by simp)
-  have := Bundle.UnitVectors.isManifold_levelSetChartedSpace (F := PowerModel k) (V := V) 𝓘(ℝ, E')
-    (n := ∞) (by simp)
-  let C := Bundle.circleBundleDiffeomorph 𝓘(ℝ, E') (F := PowerModel k) (V := V) (n := ∞)
-    (by simp)
-  have hval := Bundle.UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace (F := PowerModel k)
-    (V := V) 𝓘(ℝ, E') (n := ∞) (by simp)
-  refine ⟨B ∘ (fun p ↦ p.val) ∘ C,
-    isSmoothEmbedding_diffeomorph_comp (isSmoothEmbedding_comp_diffeomorph_of_boundaryless C
-      (by simp) hval) B, ?_, ?_⟩
-  · have hφe (z : ↥{x : M | s x = 0}) (w : V z) :
-        φ z (e z w) = AssociatedBundle.pullbackContinuousLinearEquiv ℝ ι.toContMDiffMap z w :=
-      (φ z).apply_symm_apply _
-    have heφ (z : ↥{x : M | s x = 0}) (y : ι.isImmersion.NormalSpace z
-        (WithTop.coe_ne_zero.2 ENat.top_ne_zero)) : (e z).symm y =
-        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℝ ι.toContMDiffMap z).symm (φ z y) :=
-      ContinuousLinearEquiv.symm_trans_apply _ _ _
-    ext v
-    constructor
-    · rintro ⟨p, rfl⟩
-      simp only [Function.comp_apply, B, bundleDiffeomorph_apply, mem_ofPred_eq]
-      exact (congrArg norm (hφe _ _)).trans
-        ((AssociatedBundle.norm_pullbackContinuousLinearEquiv _ _ _).trans (C p).norm_val)
-    · intro hv
-      have hu : ‖(B.symm v).snd‖ = 1 := by
-        rw [bundleDiffeomorph_symm_apply, heφ]
-        exact (AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm _ _ _).trans hv
-      refine ⟨C.symm (Bundle.UnitVectors.mk (B.symm v) hu), ?_⟩
-      simp only [Function.comp_apply, Diffeomorph.apply_symm_apply, Bundle.UnitVectors.val_mk]
-  · intro p
-    obtain ⟨q, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective p
-    rw [Function.comp_apply, Function.comp_apply, bundleDiffeomorph_apply,
-      Bundle.coe_circleBundleDiffeomorph_homeomorph, ManifoldTotalSpace.proj_homeomorph]
 
 /-- **Stein and Weinstein complements of Donaldson hypersurfaces.** Let `M` be a closed manifold
 of dimension `2 (n + 1)`, not necessarily connected, with a two-form `σ`, a compatible almost
@@ -409,13 +298,18 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
   have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
     (Nat.eq_sub_of_add_eq' hE)
   obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, hW, hq, hΨ, hqe⟩ := hW
-  obtain ⟨j, hj, hrange, hproj⟩ := exists_isSmoothEmbedding_unitFrame_normalSpace hc
-    (powerConnection α k) hs hdom hE
-  have hje := isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp) hj
-  have hrange' : range (j ∘ e) = range j := e.surjective.range_comp j
-  refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, j ∘ e, Ψ, hW, hq, hΨ, hje,
-    hrange'.trans hrange, fun x ↦ (hqe x).trans ?_⟩
-  rw [Function.comp_apply, hproj]
+  -- `SmoothEmbedding.ofNormDbarLt` and `normalSpaceEquivOfNormDbarLt` are the embedding and the
+  -- normal-space equivalence of the transverse section `s`.
+  have ht := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
+    (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q,
+    unitFrameToNormalSpace hs ht hE ∘ e, Ψ, hW, hq, hΨ,
+    isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp)
+      (isSmoothEmbedding_unitFrameToNormalSpace hs ht hE), ?_, fun x ↦ (hqe x).trans ?_⟩
+  · rw [normalSpaceEquivOfNormDbarLt_def]
+    exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace hs ht hE)
+  · exact congrArg _ (proj_unitFrameToNormalSpace hs ht hE (e x)).symm
 
 end SymplecticGeometry
 
