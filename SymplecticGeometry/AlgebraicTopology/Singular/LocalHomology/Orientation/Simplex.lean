@@ -113,7 +113,8 @@ private lemma toSSet_map_app_simplexOn_subtypeVal :
     (TopCat.toSSet.map (TopCat.ofHom ⟨((↑) : U → EuclideanSpace ℝ (Fin 2)),
       continuous_subtypeVal⟩)).app _ (simplexOn hU) =
       ((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv (Opposite.op ⦋2⦌)).symm
-        ((ContinuousMap.subtypeVal (fullSimplex 2)).comp (fullSimplexEquivStdSimplex 2).symm) :=
+        ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
+          (fullSimplexEquivStdSimplex 2).symm.toContinuousMap) :=
   (rfl)
 
 include hU hgσ hg in
