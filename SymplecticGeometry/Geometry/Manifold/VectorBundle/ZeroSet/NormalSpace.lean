@@ -425,6 +425,7 @@ noncomputable def normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk :
 
 /-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a normal vector `ν` at
 `z` to `(z, φ_z ν)`, for `φ_z` the normal-space equivalence at `z`. -/
+@[simp]
 theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k + 1 ≤ m)
     (v : letI := transverseZeroSetChartedSpace hm hsm hs hE
       TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
@@ -452,6 +453,7 @@ theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k +
 /-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a vector
 `w` of the fibre of the pull-back of `E'` at `z` to `(z, φ_z⁻¹ w)`, for `φ_z` the normal-space
 equivalence at `z`. -/
+@[simp]
 theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk : k + 1 ≤ m)
     (w : TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')) :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
@@ -477,7 +479,6 @@ theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk 
 
 /-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the identity of the
 zero set. -/
-@[simp]
 theorem proj_normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk : k + 1 ≤ m)
     (v : letI := transverseZeroSetChartedSpace hm hsm hs hE
       TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
@@ -493,7 +494,6 @@ theorem proj_normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk : k + 
 
 /-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the
 identity of the zero set. -/
-@[simp]
 theorem proj_normalSpaceDiffeomorphOfTransverseSection_symm {k : ℕ∞ω} (hk : k + 1 ≤ m)
     (w : TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')) :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
