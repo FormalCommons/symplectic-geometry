@@ -921,7 +921,7 @@ theorem exists_mextDeriv_eq_mpullback_subtypeVal_profileForm_sub {l ε : ℝ} {h
   rw [SmoothForm.mpullback_apply, hα0 _
       ((sq_mul_log_add_profileCorrection_eventuallyEq_of_notMem_closedNbhd n hh hp).deriv_eq.trans
         (deriv_const _ _)),
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero,
+    FunLike.coe_zero, Pi.zero_apply, FunLike.coe_zero,
     Pi.zero_apply]
 
 /-- **A primitive of the difference of two correction forms, supported in a ball.** For two
@@ -955,7 +955,7 @@ theorem exists_mextDeriv_eq_correctionForm_sub {l ε : ℝ} {h₀ h₁ : ℝ →
       pow_le_pow_left₀ hlε hw.le 2
     ext v
     simp only [f, Submodule.coe_sub, SmoothForm.coe_ofFunction, Pi.sub_apply,
-      ContinuousAlternatingMap.sub_apply, RoughForm.ofFunction_apply,
+      sub_apply, RoughForm.ofFunction_apply,
       correctionPotential_apply n hh₀, correctionPotential_apply n hh₁,
       c]
     linarith [sq_mul_log_add_profileCorrection_of_ge hh₀ hs,
@@ -991,8 +991,8 @@ theorem exists_mextDeriv_eq_profileForm_sub {l ε : ℝ} {h₀ h₁ : ℝ → �
   have hp' : l + ε < ‖complexToRealEuclidean (Fin (n + 1)) p.blowdown‖ :=
     notMem_closedNbhd_iff.1 hp
   ext v
-  rw [SmoothForm.mpullback_apply, hβ0 _ hp', ContinuousAlternatingMap.coe_zero,
-    Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [SmoothForm.mpullback_apply, hβ0 _ hp', FunLike.coe_zero,
+    Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply]
 
 /-- The radial map `F_{l,ε} z = √(h(|z|²) / |z|²) z` of a profile `h` of the blowup, composed
 with the blowdown, pulls `ω₀` back to `ω̃_{l,ε}` off the exceptional divisor. -/

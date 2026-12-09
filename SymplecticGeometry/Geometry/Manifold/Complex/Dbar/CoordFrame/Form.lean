@@ -127,8 +127,8 @@ theorem coordFrameForm_apply_of_mem {x : M} (hx : x ∈ (chartAt E p).source) :
   ext v
   refine (mpullback_apply (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) _
     (b.sumConjCoordForm g : RoughForm 𝓘(ℝ, E) E ℂ 1) x v).trans ?_
-  simp only [conjCoordFormAt_apply, ContinuousAlternatingMap.sum_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  simp only [conjCoordFormAt_apply, sum_apply,
+    smul_apply, smul_eq_mul]
   exact b.sumConjCoordForm_apply g _ _
 
 /-- Off the source of the chart at `p`, the form `coordFrameForm b p g` vanishes. -/

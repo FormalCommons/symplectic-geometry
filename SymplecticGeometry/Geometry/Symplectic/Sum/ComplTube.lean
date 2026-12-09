@@ -471,7 +471,7 @@ theorem range_map_subtypeVal_eq_range_map_embedding (q : Q) (h : ι q ∈ range 
   let s : C(Q, Q × Metric.ball (0 : ℂ) ε) :=
     (ContinuousMap.id Q).prodMk (.const Q ⟨0, Metric.mem_ball_self hε⟩)
   -- `f.rangeHomeomorph ∘ s` is `q ↦ f (q, 0)`, which is `r` only by `apply_mk_zero`
-  have hr : ∀ g : C(Q, range f), (f.rangeHomeomorph : C(_, range f)).comp s = g →
+  have hr : ∀ g : C(Q, range f), f.rangeHomeomorph.toContinuousMap.comp s = g →
       Function.Surjective (FundamentalGroup.map g q) := by
     rintro _ rfl
     rw [FundamentalGroup.map_comp]
@@ -509,8 +509,8 @@ theorem basepointChangeSubgroup_radialPath (p : prodBall Q ε) :
     hγ ▸ FundamentalGroup.basepointChangeSubgroup_map_range _ γ
   replace key := (FundamentalGroup.basepointChangeSubgroup_eq_map (f.radialPath p) _).symm.trans key
   rw [FundamentalGroup.basepointChangeSubgroup_eq_map, Subgroup.map_normalClosure _ _
-    (FundamentalGroup.fundamentalGroupMulEquivOfPath _).surjective, tubeSubgroup_def,
-    ← f.range_map_subtypeVal_eq_range_map_embedding _ h]
+    (FundamentalGroup.fundamentalGroupMulEquivOfPath _).surjective, tubeSubgroup_def]
+  erw [← f.range_map_subtypeVal_eq_range_map_embedding _ h]
   exact congrArg _ (((Subgroup.coe_map _ _).symm.trans (congrArg SetLike.coe key)).trans
     (MonoidHom.coe_range _))
 
