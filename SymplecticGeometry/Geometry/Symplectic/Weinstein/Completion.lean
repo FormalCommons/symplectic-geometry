@@ -271,55 +271,6 @@ private theorem exists_hasDerivAt_endFunction (hW : IsWeinsteinDomain σ Y f c) 
 
 /-! ### The function on the completion -/
 
-/-- Let `F` be a function on the completion that is `f` on `W` off the image of `(-δ, 0] × ∂W`
-under the collar map. Off the image of `(-2δ, ∞) × ∂W` under the end map, a point of the
-completion is the image of an interior point `p` of `W`, near which `F`, read through the
-inclusion of `W`, is `f`. -/
-private theorem exists_eventuallyEq_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
-    {F : h.Completion → ℝ}
-    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
-    {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
-    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z ∧ F ∘ h.toCompletion =ᶠ[𝓝 p] f := by
-  obtain ⟨p, hp, rfl⟩ := h.exists_mem_interior_toCompletion_eq (by positivity) hz
-  -- Off the compact image `K` of `[-δ, 0] × ∂W`, `F` is `f` read through the inclusion.
-  set K := h.completionEnd '' (Icc (-δ) 0 ×ˢ univ)
-  have hKc : IsClosed K := (h.isCompact_completionEnd_image_Icc (by linarith)).isClosed
-  have hpK : h.toCompletion p ∉ K := fun ⟨r, hr, hrp⟩ ↦
-    hz ⟨r, ⟨by simp only [mem_Ioi]; linarith [hr.1.1], trivial⟩, hrp⟩
-  refine ⟨p, hp, rfl, ?_⟩
-  filter_upwards [h.contMDiff_toCompletion.continuous.continuousAt.preimage_mem_nhds
-    (hKc.isOpen_compl.mem_nhds hpK)] with p' hp'
-  refine hFf p' fun ⟨r, hr, hrp⟩ ↦ hp' ?_
-  rw [← hrp, ← h.completionEnd_eq_toCompletion ⟨by linarith [hr.1.1], hr.1.2⟩ r.2]
-  exact ⟨r, ⟨⟨hr.1.1.le, hr.1.2⟩, trivial⟩, rfl⟩
-
-/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
-that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. Then every point of the
-completion off the image of `(-2δ, ∞) × ∂W` under the end map is the image of a point `p` of the
-interior of `W`, and near `p` the function `F ∘ toCompletion ∘ Subtype.val` on the interior is
-`f`. -/
-theorem exists_eventuallyEq_interior_of_notMem (hδ0 : 0 < δ)
-    (hδ : 2 * δ < h.collarWidth) {F : h.Completion → ℝ}
-    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
-    {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
-    ∃ p : (𝓡∂ (n + 1)).interior W, h.toCompletion p.val = z ∧
-      F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
-  obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ hFf hz
-  exact ⟨⟨p, hp⟩, rfl, heq.comp_tendsto continuous_subtypeVal.continuousAt⟩
-
-/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
-that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. If a point `p` of the
-interior of `W` is sent off the image of `(-2δ, ∞) × ∂W` under the end map, then near `p` the
-function `F ∘ toCompletion ∘ Subtype.val` on the interior is `f`. -/
-theorem eventuallyEq_interior_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
-    {F : h.Completion → ℝ}
-    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
-    {p : (𝓡∂ (n + 1)).interior W}
-    (hp : h.toCompletion p.val ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
-    F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
-  obtain ⟨p', hp', heq⟩ := exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hp
-  rwa [← Subtype.ext (h.injective_toCompletion hp')]
-
 /-- Let `(W, σ, Y, f)` be a Weinstein domain and `F` any function on the completion. If
 `dF(Ŷ) > 0` at the image of a point `p` of the interior of `W`, then `p` is not a critical point
 of the restriction of `f` to the interior. -/
@@ -347,7 +298,7 @@ theorem criticalPoints_completion_subset_preimage_Iio (hW : IsWeinsteinDomain σ
       0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
     criticalPoints (𝓡 (n + 1)) F ⊆ F ⁻¹' Iio c := fun z hz ↦ by
   obtain ⟨p, hp, rfl, heq⟩ :=
-    exists_eventuallyEq_of_notMem hδ0 hδ hFf
+    hW.isStrongFilling.exists_eventuallyEq_of_notMem hδ0 hδ hFf
       fun hz' ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos z hz') hz
   rw [mem_preimage, ← comp_apply (f := F), heq.eq_of_nhds]
   exact hW.lt_of_mem_interior p hp
@@ -370,17 +321,17 @@ theorem criticalPoints_completion_eq_image (hW : IsWeinsteinDomain σ Y f c)
   set h := hW.isStrongFilling
   ext z
   refine ⟨fun hz ↦ ?_, ?_⟩
-  · obtain ⟨p, rfl, heq⟩ := exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf
+  · obtain ⟨p, rfl, heq⟩ := h.exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf
       fun hz' ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos z hz') hz
     exact ⟨p, heq.mem_criticalPoints_iff.1
-      (((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
+      (((h.isLocalDiffeomorph_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
         (by simp)).2 hz), rfl⟩
   · rintro ⟨p, hp, rfl⟩
     have hz : h.toCompletion p.val ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ) :=
       fun hz ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp
-    exact ((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
+    exact ((h.isLocalDiffeomorph_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
       (by simp)).1
-      ((eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).mem_criticalPoints_iff.2 hp)
+      ((h.eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).mem_criticalPoints_iff.2 hp)
 
 /-- **Nondegenerate critical points on the completion.** For `F` as in
 `criticalPoints_completion_eq_image`, a point `p` of the interior of `W` is a nondegenerate
@@ -403,9 +354,9 @@ theorem isManifoldNondegenerateCriticalPoint_completion_iff (hW : IsWeinsteinDom
     exact iff_of_false
       (fun hp ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos _ hz) hp.mem_criticalPoints)
       fun hp ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp.mem_criticalPoints
-  · exact ((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p
+  · exact ((h.isLocalDiffeomorph_toCompletion_comp_subtypeVal p
       ).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).symm.trans
-      (eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).isManifoldNondegenerateCriticalPoint_iff
+      (h.eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).isManifoldNondegenerateCriticalPoint_iff
 
 /-- **Morse indices on the completion.** For `F` as in `criticalPoints_completion_eq_image`, the
 Morse index of `F` at the image of a critical point `p` of `f` on the interior of `W` is that of
@@ -421,8 +372,8 @@ theorem manifoldMorseIndex_completion (hW : IsWeinsteinDomain σ Y f c)
     (hp : p ∈ criticalPoints (𝓡 (n + 1)) fun p : (𝓡∂ (n + 1)).interior W ↦ f p) :
     manifoldMorseIndex (𝓡 (n + 1)) F (hW.isStrongFilling.toCompletion p) =
       manifoldMorseIndex (𝓡 (n + 1)) (fun p : (𝓡∂ (n + 1)).interior W ↦ f p) p := by
-  have hΦ := hW.isStrongFilling.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p
-  have heq := eventuallyEq_interior_of_notMem hδ0 hδ hFf
+  have hΦ := hW.isStrongFilling.isLocalDiffeomorph_toCompletion_comp_subtypeVal p
+  have heq := hW.isStrongFilling.eventuallyEq_interior_of_notMem hδ0 hδ hFf
     fun hz ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp
   have hF : ContMDiffAt (𝓡 (n + 1)) 𝓘(ℝ) 2 F (hW.isStrongFilling.toCompletion p) :=
     (hΦ.contMDiffAt_comp_iff (by simp)).1
@@ -442,7 +393,7 @@ private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (
       (lt_trans (by linarith) hq.1)
       (completionFunction_comp_completionEnd_eventuallyEq hδ hq)).2
       (hW.contMDiffAt_endFunction hδ0 hδ hq)
-  obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ
+  obtain ⟨p, hp, rfl, heq⟩ := h.exists_eventuallyEq_of_notMem hδ0 hδ
     (fun p hp ↦ completionFunction_toCompletion (ε := ε) hδ0 hδ hp) hz
   exact ((h.isLocalDiffeomorphAt_toCompletion hp).contMDiffAt_comp_iff le_rfl).1
     ((hW.contMDiff p).congr_of_eventuallyEq heq)
@@ -607,10 +558,10 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
       hW.isStrongFilling.completionField F := by
   let h := hW.isStrongFilling
   have := hFp.sigmaCompactSpace
-  have hΦ := h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal
+  have hΦ := h.isLocalDiffeomorph_toCompletion_comp_subtypeVal
   -- Off the end, `F` read on the interior of `W` is `f` near the point.
   have hint {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :=
-    exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hz
+    h.exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hz
   refine ⟨h.isSymplectic_completionForm, h.contMDiff_completionField,
     h.isLiouvilleVectorField_completionField, h.isCompleteVectorField_completionField, hFp, hFb,
     ?_, ?_⟩
