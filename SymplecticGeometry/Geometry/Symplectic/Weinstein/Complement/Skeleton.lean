@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Weinstein
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
-import TauCeti.Geometry.Manifold.Flow.Covering
+import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 
 /-!
 # The skeleton of the complement of a Donaldson hypersurface
@@ -22,8 +22,10 @@ whose zero set `Z` is cut out transversally as in Giroux's Proposition 5. Assume
 `κ`-quasiholomorphic with `κ < 1` and that `φ = -log ‖s‖` is Morse on `M ∖ Z`. Then `M ∖ Z` is
 the interior of a Weinstein domain `W`, by a symplectic diffeomorphism `Ψ`
 (`SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`). This file proves Giroux's
-Corollary 4 for it, and his Remark 3 for the sections of
-`SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`.
+Corollary 4 for it, and his Remark 3: given a Donaldson sequence `s₀`, for each large `k` some
+section has the conclusions of
+`SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl` and of Corollary 4, and
+has a zero set Hamiltonian isotopic to that of `s₀ k`.
 
 The skeleton of `W` is the set of interior points from which a forward integral curve of the
 Liouville field `Y` starts (it gets no definition of its own, as in
@@ -40,18 +42,17 @@ a symplectic diffeomorphism that is the inclusion of `Z` on the zero section.
   correction `h` that gives both the Weinstein domain and the disc bundle embedding of
   Corollary 8, with `dΨ` carrying `Y` to the Liouville field `X'` of the corrected primitive. So
   `Ψ` carries the forward integral curves of `Y` in the interior to those of `X'` in `M ∖ Z`, and
-  back (Tau Ceti's `TauCeti.IsLocalDiffeomorph.isMIntegralCurveOn_of_comp` and
-  `IsMIntegralCurveOn.map_of_mfderiv_eq`), and the points of `M ∖ Z` with a forward integral curve
-  of `X'` are the complement of the image of the disc bundle
+  back (Tau Ceti's `Diffeomorph.isMIntegralCurveOn_comp_iff`), and the points of `M ∖ Z` with a
+  forward integral curve of `X'` are the complement of the image of the disc bundle
   (`SymplecticGeometry.PowerBundle.hasDiscBundleEmbedding_def`). The discs are those of
   `SymplecticGeometry.IsWeinsteinDomain.exists_isSmoothEmbedding_iUnion_range_eq_skeleton`,
   carried to `M` by `Ψ`, which is symplectic.
 * `IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl`, in the
   namespace `SymplecticGeometry`:
-  for a given asymptotically holomorphic, uniformly transverse sequence `s₀`, the sections `s`
-  of large degree `k` of
-  `SymplecticGeometry.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet`
-  have Stein and Weinstein complements, the latter with Corollary 4, and the zero set of `s` is the
+  for a given asymptotically holomorphic, uniformly transverse sequence `s₀`, every large degree
+  `k` has a section `s`, obtained from
+  `SymplecticGeometry.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet`,
+  with Stein and Weinstein complements, the latter with Corollary 4, whose zero set is the
   image of that of `s₀ k` under the time-one map of a compactly supported Hamiltonian diffeotopy
   (Giroux's Remark 3).
 
@@ -176,10 +177,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
   have hcurve (γ : ℝ → (𝓡∂ (n + 1)).interior W) :
       IsMIntegralCurveOn (Ψ ∘ γ) X' (Ici 0) ↔
         IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0) :=
-    ⟨fun hγ ↦ IsLocalDiffeomorph.isMIntegralCurveOn_of_comp Ψ.isLocalDiffeomorph (by simp)
-        (fun t _ ↦ hΨY' (γ t)) (Ψ.toHomeomorph.isInducing.continuousOn_iff.2 hγ.continuousOn) hγ,
-      fun hγ ↦ hγ.map_of_mfderiv_eq (fun t _ ↦ Ψ.contMDiff.mdifferentiableAt (by simp))
-        fun t _ ↦ hΨY' (γ t)⟩
+    Ψ.isMIntegralCurveOn_comp_iff (by simp) hΨY'
   -- The zero set lies in `V`, as the image of the zero section.
   have hZV (x : M) (hx : s x = 0) : x ∈ V := by
     have h0 := hΘ0 ⟨x, hx⟩
@@ -245,10 +243,7 @@ complex-antilinear part smaller than its complex-linear part, such that
 * it has the Weinstein conclusion of that theorem, together with the skeleton and the disc
   bundle of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`;
 * the time-one map of a compactly supported Hamiltonian diffeotopy of `(M, σ)` carries the zero
-  set of `s₀ k` onto `Z`.
-
-So the hypersurfaces of `exists_isSteinFunction_and_isWeinsteinDomain_compl`, built from any
-such `s₀`, are Hamiltonian isotopic to the zero sets of `s₀`. -/
+  set of `s₀ k` onto `Z`. -/
 theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {ι : Type*} [Fintype ι] [Nonempty ι] {k₀ : ℕ} {ρ₀ : ℝ} {n : ℕ}
