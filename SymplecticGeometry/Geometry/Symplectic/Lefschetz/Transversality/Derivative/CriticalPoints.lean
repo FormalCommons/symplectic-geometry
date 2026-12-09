@@ -137,7 +137,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   then let `Δ k` be the set of `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
   `∂f a = 0`. There is `ρ₁ > 0` such that for `k` large each point of `Δ k` is at
   `rescaledDist I k` at least `2 * ρ₁` from every other zero of `∂f`, so that `Δ k` is finite
-  (`finite_of_le_rescaledDist`, for `M` preconnected); and for every `κ > 0`, `ρ > 0` and `k`
+  (`finite_of_le_rescaledDist`); and for every `κ > 0`, `ρ > 0` and `k`
   large, every `y` with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖` and
   `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` is at `rescaledDist I k` less than `ρ` from a point of `Δ k`. The
   separation applies the uniqueness of the zero in the chart centred at a point of `Δ k`, where
