@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Lift
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Linearization
-import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 
 /-!
 # The skeleton of a Weinstein domain
@@ -38,8 +37,8 @@ The inclusion `j` carries `Y'` to `Ŷ`, so a curve `Γ` in the interior is an in
 since `F < c` on the image of the interior
 (`SymplecticGeometry.IsWeinsteinDomain.lt_of_mem_interior_completion`). Conversely, the points
 of `Ŵ` where `F < c` are images of interior points
-(`SymplecticGeometry.IsStrongFilling.exists_mem_interior_toCompletion_eq_of_lt`), since `F ≥ c`
-on the end, and an orbit that stays there lifts to an integral curve of `Y'`.
+(`SymplecticGeometry.IsWeinsteinDomain.mem_range_toCompletion_comp_subtypeVal_of_lt`), since
+`F ≥ c` on the end, and an orbit that stays there lifts to an integral curve of `Y'`.
 
 When the critical points of the restriction `f'` of `f` to the interior are nondegenerate, this
 gives the skeleton as a union of isotropic discs. The critical points of `F` are the images
@@ -52,9 +51,10 @@ set of a critical point `j p` lies in `{F ≤ F (j p)} ⊆ {F < c}`
 (`SymplecticGeometry.IsWeinsteinStructure.apply_le_of_mem_stableSet`). That stable set is a union
 of isotropic embedded discs in `Ŵ`
 (`SymplecticGeometry.IsWeinsteinStructure.exists_isSmoothEmbedding_iUnion_range_eq_stableSet`);
-their ranges lie where `F < c`, inside the image of the interior, and `j` is a smooth embedding,
-so they lift to smooth embeddings into the interior (`Manifold.IsSmoothEmbedding.of_comp`), which
-pull `σ` back to zero since the form of `Ŵ` restricts to `σ` on `W`
+their ranges lie where `F < c`, inside the image of the interior, and `j` is a smooth embedding
+(`SymplecticGeometry.IsStrongFilling.isSmoothEmbedding_toCompletion_comp_subtypeVal`), so they
+lift to smooth embeddings into the interior (`Manifold.IsSmoothEmbedding.of_comp`), which pull `σ`
+back to zero since the form of `Ŵ` restricts to `σ` on `W`
 (`SymplecticGeometry.IsStrongFilling.mpullback_toCompletion_completionForm`).
 
 `SymplecticGeometry.Geometry.Symplectic.Liouville.Skeleton` is about another set: the flow-out
@@ -122,10 +122,8 @@ theorem exists_isMIntegralCurveOn_Ici_iff (hW : IsWeinsteinDomain σ Y f c) (hε
     exact hW.lt_of_mem_interior_completion hδ hFf (hW.apply_completionEnd_zero_of_eq hFend) hFpos
       (γ t).property
   -- The orbit stays where `F < c`, so in the image of the interior: lift it there.
-  have hmem (t : ℝ) (ht : 0 ≤ t) : hŴ.flow t (j x) ∈ range j := by
-    obtain ⟨p, hp, hpz⟩ := h.exists_mem_interior_toCompletion_eq_of_lt
-      (fun _ hs y ↦ hW.le_apply_completionEnd_of_eq hε hFend hs y) (hlt t ht)
-    exact ⟨⟨p, hp⟩, hpz⟩
+  have hmem (t : ℝ) (ht : 0 ≤ t) : hŴ.flow t (j x) ∈ range j :=
+    hW.mem_range_toCompletion_comp_subtypeVal_of_lt hε hFend (hlt t ht)
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨x⟩
   refine ⟨fun t ↦ invFun j (hŴ.flow (max t 0) (j x)), ?_, ?_⟩
   · dsimp only
@@ -172,10 +170,8 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomai
   obtain ⟨ε, hε, δ, hδ0, hδ, F, hŴ, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
   set j : (𝓡∂ (n + 1)).interior W → h.Completion := h.toCompletion ∘ Subtype.val
   -- The inclusion of the interior in the completion is a smooth embedding.
-  have hj : IsSmoothEmbedding (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j := by
-    simpa only [Function.id_comp] using isSmoothEmbedding_comp_isLocalDiffeomorph
-      h.isLocalDiffeomorph_toCompletion_comp_subtypeVal
-      h.isOpenEmbedding_toCompletion_comp_subtypeVal.isEmbedding IsSmoothEmbedding.id
+  have hj : IsSmoothEmbedding (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j :=
+    h.isSmoothEmbedding_toCompletion_comp_subtypeVal
   have hjinj : Injective j := hj.isEmbedding.injective
   -- The critical points of `F` are those of `f'`, nondegenerate with the same indices.
   have hnd' (p : C) : IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1)) F (h.toCompletion p) :=
@@ -183,11 +179,6 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomai
   have hidx (p : C) : manifoldMorseIndex (𝓡 (n + 1)) F (h.toCompletion p) =
       manifoldMorseIndex (𝓡 (n + 1)) f' p :=
     hW.manifoldMorseIndex_completion hδ0 hδ hFf hFpos p.property
-  -- The points of the completion where `F < c` come from the interior.
-  have hlift {z : h.Completion} (hz : F z < c) : z ∈ range j := by
-    obtain ⟨q, hq, rfl⟩ := h.exists_mem_interior_toCompletion_eq_of_lt
-      (fun _ hs y ↦ hW.le_apply_completionEnd_of_eq hε.le hFend hs y) hz
-    exact ⟨⟨q, hq⟩, rfl⟩
   -- The stable set of the image of a critical point lies where `F < c`.
   have hlt (p : C) {z : h.Completion} (hz : z ∈ hŴ.flow.stableSet (h.toCompletion p)) :
       F z < c :=
@@ -205,8 +196,9 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomai
   choose e he he0 heσ heU using hdisc
   have hrange (p : C) (k : ℕ) (v) : e p k v ∈ hŴ.flow.stableSet (h.toCompletion p) :=
     heU p ▸ mem_iUnion_of_mem k (mem_range_self v)
-  -- Read the discs back in the interior.
-  choose d hd using fun p k v ↦ hlift (hlt p (hrange p k v))
+  -- Read the discs back in the interior. The `show` keeps `j` in the statements of `hd`.
+  choose d hd using fun p k v ↦ show e p k v ∈ range j from
+    hW.mem_range_toCompletion_comp_subtypeVal_of_lt hε.le hFend (hlt p (hrange p k v))
   have hde (p : C) (k : ℕ) : j ∘ d p k = e p k :=
     funext (hd p k)
   have hdemb (p : C) (k : ℕ) : IsSmoothEmbedding

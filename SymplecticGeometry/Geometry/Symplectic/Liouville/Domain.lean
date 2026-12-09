@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.Compactness.Normed
 
@@ -396,6 +397,13 @@ theorem isOpenEmbedding_toCompletion_comp_subtypeVal :
     Topology.IsOpenEmbedding
       (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
   h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isLocalHomeomorph.isOpenEmbedding_of_injective
+    (h.injective_toCompletion.comp Subtype.val_injective)
+
+/-- The inclusion of the interior of `W` in the completion is a smooth embedding. -/
+theorem isSmoothEmbedding_toCompletion_comp_subtypeVal :
+    Manifold.IsSmoothEmbedding (𝓡 (n + 1)) (𝓡 (n + 1)) ∞
+      (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
+  h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isSmoothEmbedding (by simp)
     (h.injective_toCompletion.comp Subtype.val_injective)
 
 /-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the

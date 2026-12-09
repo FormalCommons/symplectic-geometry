@@ -662,6 +662,18 @@ theorem le_apply_completionEnd_of_eq (hW : IsWeinsteinDomain σ Y f c) (hε : 0 
   rw [hFend s hs x]
   exact le_add_of_nonneg_right (mul_nonneg hε (sub_nonneg.2 (Real.one_le_exp hs)))
 
+/-- Let `F` be a function on the completion that is `c + ε (eˢ − 1)` on the end `s ≥ 0`, with
+`ε ≥ 0`. A point of the completion where `F < c` is the image of an interior point of `W`. -/
+theorem mem_range_toCompletion_comp_subtypeVal_of_lt (hW : IsWeinsteinDomain σ Y f c)
+    (hε : 0 ≤ ε) {F : hW.isStrongFilling.Completion → ℝ}
+    (hFend : ∀ s ≥ 0, ∀ x, F (hW.isStrongFilling.completionEnd (s, x)) = c + ε * (Real.exp s - 1))
+    {z : hW.isStrongFilling.Completion} (hz : F z < c) :
+    z ∈ range (hW.isStrongFilling.toCompletion ∘ Subtype.val :
+      (𝓡∂ (n + 1)).interior W → hW.isStrongFilling.Completion) := by
+  obtain ⟨p, hp, rfl⟩ := hW.isStrongFilling.exists_mem_interior_toCompletion_eq_of_lt
+    (fun _ hs x ↦ hW.le_apply_completionEnd_of_eq hε hFend hs x) hz
+  exact ⟨⟨p, hp⟩, rfl⟩
+
 /-- **The sublevel `{F ≤ c}` of the completion is `W`.** Let `F` be a function on the completion
 which is `f` on `W` away from the image of `(-δ, 0] × ∂W` under
 the collar map, is `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε > 0`, and has `dF(Ŷ) > 0` on
