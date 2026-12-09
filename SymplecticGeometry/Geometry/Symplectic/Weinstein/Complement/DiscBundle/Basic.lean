@@ -148,7 +148,8 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
       hdom hE hU hε
-  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
+  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff
+    hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
     ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁ hbandr hprim

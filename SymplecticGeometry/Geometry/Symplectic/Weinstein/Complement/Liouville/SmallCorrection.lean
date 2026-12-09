@@ -286,18 +286,20 @@ private lemma zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive_of_eventuallyEq
     (hev : h ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] g₀ ∘ Subtype.val)
     (hdg₀ : ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
-        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v])
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f f.contMDiff) hs h0).val p
+          ![v])
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (zeroSetPrimitive α k hα hs).val
         ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
         ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
       (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
         (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-      (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
+      (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v] := by
   -- The differential of `h` along `tubePolarMap` is the difference of the primitives.
   have hdh : mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
       (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v) =
-        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f f.contMDiff) hs h0).val p
+          ![v] := by
     rw [← mfderiv_comp_apply (hg := hd)
         (hf := (tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)),
       hev.mfderiv_eq, ContinuousLinearMap.comp_apply]
@@ -359,12 +361,13 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -396,7 +399,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) ∧
+          (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v]) ∧
       ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε := by
   obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, -, hbd⟩ :=
     exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hsrc hc hŝ
@@ -409,7 +412,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     linarith)
   -- The bound on `dh`, uniform in the cut-off radius, and the bound `‖s‖ ≤ C r`.
   obtain ⟨C, hC⟩ := exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul hk
-    (hα.mpullback_pullbackLift f) hcurv hτ hΨ hs h0 hband₃
+    (hα.mpullback_pullbackLift f f.contMDiff) hcurv hτ hΨ hs h0 hband₃
     (fun p hp ↦ ((hg₀.contMDiffAt ((continuous_abs.comp continuous_snd).continuousAt
       |>.eventually_lt_const (show |p.2| < r₂ by linarith))).of_le (by simp))) hC₁
   obtain ⟨Cs, hCs0, hCs⟩ := exists_norm_apply_tubePolarMap_le hs h0 hband₃

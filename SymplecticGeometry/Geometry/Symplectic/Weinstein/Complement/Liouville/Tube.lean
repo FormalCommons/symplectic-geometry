@@ -270,8 +270,10 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((L b).symm ℓ)
         ((L b).symm (Complex.I • ℓ))) :
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
-      -- Bundled form `⇑f.toContMDiffMap *ᵖ P` on purpose: `mpullback_pullbackLift` and the
-      -- disc bundle results used with it take a bundled `C^∞` map; their types use this form.
+      -- Bundled form `⇑f.toContMDiffMap *ᵖ P` on purpose, to fit the downstream results that
+      -- still take a bundled `C^∞` map, such as `HasDiscBundleEmbedding`,
+      -- `exists_isStrongFilling_tubeExterior` and
+      -- `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, until #15482 and #15484.
       ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
           (discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k) M ∞,
         (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k |
@@ -283,10 +285,11 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
             mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundleZeroSection IB _ k b)
               ((discBundleZeroSection IB _ k).symplecticNormalRepresentative
                 (hasSymplecticTangentImages_discBundleZeroSection hk
-                  (hβ.mpullback_pullbackLift f.toContMDiffMap)
+                  (hβ.mpullback_pullbackLift f.toContMDiffMap f.toContMDiffMap.contMDiff)
                   (hf.isSymplectic_mpullback hσ f.contMDiff
                     (f.isImmersion.mfderiv_injective (by simp)))
-                  (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap hcurv k)) b
+                  (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap
+                    f.toContMDiffMap.contMDiff hcurv k)) b
                 ENat.coe_top_ne_zero
                 ((√(c b))⁻¹ • (discBundleZeroSectionNormalEquiv IB _ k b).symm
                   ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
@@ -295,7 +298,8 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
         SmoothTwoForm.IsSymplecticMapOn
           (SmoothForm.mpullback (Subtype.val : discBundleOpens _ k → _) contMDiff_subtypeVal
             (modelForm k (SmoothForm.mpullback f f.contMDiff σ)
-              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift f.toContMDiffMap))))
+              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift f.toContMDiffMap
+                f.toContMDiffMap.contMDiff))))
           σ Φ Φ.source := by
   let fc := f.toContMDiffMap
   -- The comparison of `PowerBundle Q k` with the pull-back of `PowerBundle P k`.
@@ -321,8 +325,9 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
     rw [hNs, hNs, map_smul]
     exact hLpos b (e b ℓ) ((e b).map_ne_zero_iff.2 hℓ)
   obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ := exists_partialDiffeomorph_discBundle hk
-    (hβ.mpullback_pullbackLift fc) hσ
-    (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap hcurv k) hf rfl hN₀ N hN hNpos
+    (hβ.mpullback_pullbackLift fc fc.contMDiff) hσ
+    (hβ.smul_curvature_mpullback_pullbackLift f.toContMDiffMap f.toContMDiffMap.contMDiff hcurv k)
+      hf rfl hN₀ N hN hNpos
   refine ⟨c, hcs, hc0, Φ, hr₀, fun b ↦ ?_, hΦσ⟩
   obtain ⟨hb, hΦb, hdΦ⟩ := hΦ b
   refine ⟨hb, hΦb, fun ℓ ↦ ?_⟩
@@ -385,8 +390,10 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `mpullback_pullbackLift` and the
-    -- disc bundle results used with it take a bundled `C^∞` map; their types use this form.
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit the downstream results that
+    -- still take a bundled `C^∞` map, such as `HasDiscBundleEmbedding`,
+    -- `exists_isStrongFilling_tubeExterior` and
+    -- `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, until #15482 and #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
         (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
       inferInstance
@@ -407,10 +414,11 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
               (SmoothEmbedding.symplecticNormalRepresentative
                 (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
                 (hasSymplecticTangentImages_discBundleZeroSection hk
-                  (hβ.mpullback_pullbackLift ι.toContMDiffMap)
+                  (hβ.mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff)
                   (hι.isSymplectic_mpullback hσ ι.contMDiff
                     (ι.isImmersion.mfderiv_injective (by simp)))
-                  (hβ.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hcurv k)) z
+                  (hβ.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap
+                    ι.toContMDiffMap.contMDiff hcurv k)) z
                 ENat.coe_top_ne_zero
                 ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
                     z).symm
@@ -422,7 +430,8 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
             (Subtype.val : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k → _)
             contMDiff_subtypeVal
             (modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
-              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift ι.toContMDiffMap))))
+              (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift ι.toContMDiffMap
+                ι.toContMDiffMap.contMDiff))))
           σ Φ Φ.source := by
   intro ι hι L
   have : Nonempty ↥{x : M | s x = 0} := by

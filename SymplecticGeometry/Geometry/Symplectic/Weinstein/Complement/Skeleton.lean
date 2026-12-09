@@ -146,7 +146,8 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
           SmoothTwoForm.IsSymplecticMap
             (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
               (PowerBundle.modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
-                (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift ι.toContMDiffMap))))
+                (isConnectionForm_mapCoeff_iff.2
+                  (hα.mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff))))
             (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
           (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) := by
@@ -307,7 +308,7 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
                 (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
                   (PowerBundle.modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
                     (isConnectionForm_mapCoeff_iff.2
-                      (hα.mpullback_pullbackLift ι.toContMDiffMap))))
+                      (hα.mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff))))
                 (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
               (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (2 * n + 1 + 1)) Y ∧
               (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)) ∧
