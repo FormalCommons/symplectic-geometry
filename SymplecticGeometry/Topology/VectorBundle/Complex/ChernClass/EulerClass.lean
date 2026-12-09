@@ -95,6 +95,11 @@ theorem chernClass_finrank_eq_complexEulerClass {r : ℕ} (hG : finrank ℂ G = 
   | zero => exact chernClass_one_eq_complexEulerClass G E hG
   | succ r ih =>
     have hQ : finrank ℂ (Fin (finrank ℂ G - 1) → ℂ) = r + 1 := by simp [hG]
+    -- The fibre instances that the splitting of the pull-back takes.
+    have := VectorBundle.isTopologicalAddGroup ℂ G E
+    have := VectorBundle.continuousSMul ℂ G E
+    have : ∀ b, T2Space (E b) := FiberBundle.t2Space G E
+    have : ∀ b, FiniteDimensional ℂ (E b) := fun b ↦ VectorBundle.finiteDimensional ℂ G E b
     -- Pull back to the projective bundle, where `E` splits as `S ⊕ Q` with `Q` of rank `r + 1`.
     apply injective_projectiveBundle_proj G E (by omega) _
     rw [← chernClass_pullback (ProjectiveBundle.projection ℂ G E),
