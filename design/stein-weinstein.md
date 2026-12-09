@@ -21757,7 +21757,7 @@ final row 29.
   hypersurfaces, in the setting of 29e:
 
   ```lean
-  theorem RescaledUnitaryCharts.IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
+  theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
       … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
       ∀ᶠ k : ℕ in Filter.atTop, ∃ s hs hdom,
         -- the Stein conclusion of `exists_isSteinFunction_and_isWeinsteinDomain_compl`
