@@ -243,6 +243,12 @@ variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ 
 section `s` whose derivative has, at each zero, a complex-antilinear part of smaller operator norm
 than its complex-linear part, for the metric of `(σ, J)`: the atlas
 `transverseZeroSetChartedSpace` of the transverse section `s`. -/
+-- Exposed for the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`, whose two sides are
+-- embeddings for this atlas and for `transverseZeroSetChartedSpace`: they have the same type only
+-- once this atlas unfolds. The body of `TauCeti.SmoothEmbedding.ofNormDbarLt` needs the same
+-- unfolding, since that body is exposed. `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
+-- needs it too: with `transverseZeroSetChartedSpace` as a local instance, it applies lemmas stated
+-- over this atlas, such as `TauCeti.SmoothEmbedding.coe_ofNormDbarLt`.
 @[expose, instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
@@ -267,6 +273,13 @@ theorem isManifold_zeroSetOfNormDbarLt :
 submanifold.** The inclusion of the zero set of `s`, with the atlas
 `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
+-- Exposed for the statements of `normalSpaceEquivOfNormDbarLt_def` and
+-- `normalOrientationOfNormDbarLt_def`, whose two sides have the same type only once this
+-- embedding unfolds to `SmoothEmbedding.ofTransverseSection`. Outside this file, only the proof
+-- of `totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt` in
+-- `Liouville/PolarQuotient.lean` needs the unfolding, in two places: its rewrite with
+-- `normalSpaceEquivOfNormDbarLt_def`, and its last step, which passes a hypothesis stated over
+-- this embedding to a lemma stated over `SmoothEmbedding.ofTransverseSection`.
 @[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
