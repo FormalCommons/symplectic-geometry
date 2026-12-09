@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Weinstein
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
@@ -28,7 +28,7 @@ section has the conclusions of
 has a zero set Hamiltonian isotopic to that of `s₀ k`.
 
 The skeleton of `W` is the set of interior points from which a forward integral curve of the
-Liouville field `Y` starts (it gets no definition of its own, as in
+Liouville field `Y` starts (`SymplecticGeometry.skeleton`, of
 `SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton`). Its image under `Ψ` is a finite union
 of isotropic parts of dimension at most half that of `M`, and its complement in `M` is the image of
 the disc bundle of area `1/k` of the restriction of the line bundle to `Z`, with the model form, by
@@ -100,9 +100,9 @@ moreover:
   restriction of `PowerBundle P k` to `Z` onto `V`, sending the point of the zero section over
   `z` to `ι z`, and symplectic from the model form to `σ`,
 
-such that the complement of `V` is both the image under `Ψ` of the skeleton of `W`, the set of
-interior points from which an integral curve on `[0, ∞)` of the restriction of `Y` to the
-interior starts, and the union of the ranges of all the `d p j`. -/
+such that the complement of `V` is both the image under `Ψ` of the skeleton of `Y` (`skeleton`),
+the set of interior points from which an integral curve on `[0, ∞)` of the restriction of `Y` to
+the interior starts, and the union of the ranges of all the `d p j`. -/
 theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, PowerBundle P k x}
     {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
@@ -154,9 +154,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
               (PowerBundle.modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
                 (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift ι.toContMDiffMap))))
             (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
-          (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) ''
-            {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W,
-              γ 0 = x ∧ IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)} ∧
+          (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) := by
   intro ι
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
@@ -184,18 +182,18 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
     rw [show ι ⟨x, hx⟩ = x from congrFun (SmoothEmbedding.coe_ofNormDbarLt hc _ D hs hdom hE)
       ⟨x, hx⟩] at h0
     exact h0 ▸ (Θ _).property
-  have hVc : (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) ''
-      {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W,
-        γ 0 = x ∧ IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)} := by
+  have hVc : (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y := by
     ext x
     refine ⟨fun hx ↦ ?_, ?_⟩
     · have hx0 : x ∈ nonzeroOpens hs := Bundle.mem_nonzeroOpens.2 fun h0 ↦ hx (hZV x h0)
       obtain ⟨γ, hγ0, hγ⟩ := (hV ⟨x, hx0⟩).1 hx
-      refine ⟨Ψ.symm ⟨x, hx0⟩, ⟨Ψ.symm ∘ γ, by simp [hγ0], (hcurve _).1 ?_⟩, by simp⟩
+      refine ⟨Ψ.symm ⟨x, hx0⟩, mem_skeleton_iff.2 ⟨Ψ.symm ∘ γ, by simp [hγ0], (hcurve _).1 ?_⟩,
+        by simp⟩
       convert hγ using 1
       funext t
       simp
-    · rintro ⟨y, ⟨γ, hγ0, hγ⟩, rfl⟩
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨γ, hγ0, hγ⟩ := mem_skeleton_iff.1 hy
       exact (hV (Ψ y)).2 ⟨Ψ ∘ γ, by simp [hγ0], (hcurve γ).2 hγ⟩
   -- The critical points of `f` on the interior, carried to `M`, and a choice of preimages.
   let C' := criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x
@@ -323,9 +321,7 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
                     (isConnectionForm_mapCoeff_iff.2
                       (hα.mpullback_pullbackLift ι.toContMDiffMap))))
                 (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
-              (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) ''
-                {x | ∃ γ : ℝ → (𝓡∂ (2 * n + 1 + 1)).interior W, γ 0 = x ∧
-                  IsMIntegralCurveOn γ ((𝓡∂ (2 * n + 1 + 1)).restrictInterior Y) (Ici 0)} ∧
+              (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (2 * n + 1 + 1)) Y ∧
               (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)) ∧
         ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
           Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0} := by
