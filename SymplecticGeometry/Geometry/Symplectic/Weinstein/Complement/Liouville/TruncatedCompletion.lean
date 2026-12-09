@@ -43,6 +43,9 @@ of `W` where it is nonnegative
 
 ## Main definitions
 
+* `SymplecticGeometry.IsSymplecticInteriorExtension`: a continuous map from a manifold with
+  boundary that is, on the interior, a diffeomorphism `Ψ` onto an open set pulling one two-form
+  back to the other, and a given map on the boundary.
 * `SymplecticGeometry.HasCollapsingFilling`: an open set `O` of `M` with a one-form is the
   interior of a compact strong filling with `U = univ` and a height, whose boundary is a given
   manifold `S` collapsed onto `M` by a given map `g : S → M`.
@@ -77,6 +80,43 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [
   {ES HS S : Type*} [NormedAddCommGroup ES] [NormedSpace ℝ ES] [TopologicalSpace HS]
   [TopologicalSpace S] [ChartedSpace HS S]
 
+/-- **A map extending a symplectic diffeomorphism of the interior.** For a two-form `σ` on `M`,
+an open set `O` of `M`, a manifold `W` with boundary and a two-form `σ_W` on `W`: the continuous
+map `q : W → M` is the diffeomorphism `Ψ` of the charted interior of `W` onto `O` on the
+interior, `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W` to the
+interior, and `q` is the map `g` on the boundary `∂W`. -/
+structure IsSymplecticInteriorExtension {n : ℕ} (σ : SmoothTwoForm I M)
+    {O : TopologicalSpace.Opens M} {W : Type*} [TopologicalSpace W]
+    [ChartedSpace (EuclideanHalfSpace (n + 1)) W] [IsManifold (𝓡∂ (n + 1)) ∞ W]
+    (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (q : C(W, M))
+    (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (g : (𝓡∂ (n + 1)).boundary W → M) :
+    Prop where
+  /-- `q` is `Ψ` on the interior. -/
+  apply_interior : ∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x
+  /-- `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`. -/
+  isSymplecticMap : SmoothTwoForm.IsSymplecticMap
+    (SmoothForm.mpullback Subtype.val
+      ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+    (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ
+  /-- `q` is `g` on the boundary. -/
+  apply_boundary : ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x
+
+/-- The conditions of `SymplecticGeometry.IsSymplecticInteriorExtension`, as a conjunction. -/
+theorem isSymplecticInteriorExtension_iff {n : ℕ} {σ : SmoothTwoForm I M}
+    {O : TopologicalSpace.Opens M} {W : Type*} [TopologicalSpace W]
+    [ChartedSpace (EuclideanHalfSpace (n + 1)) W] [IsManifold (𝓡∂ (n + 1)) ∞ W]
+    {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {q : C(W, M)}
+    {Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O} {g : (𝓡∂ (n + 1)).boundary W → M} :
+    IsSymplecticInteriorExtension σ σW q Ψ g ↔
+      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
+      SmoothTwoForm.IsSymplecticMap
+        (SmoothForm.mpullback Subtype.val
+          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+        (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
+      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x :=
+  ⟨fun h ↦ ⟨h.apply_interior, h.isSymplecticMap, h.apply_boundary⟩,
+    fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- **A compact filling of an open set that collapses onto a boundary map.** For a two-form `σ`
 on `M`, an open set `O` of `M` with a one-form `η` on it, a manifold `S` modelled on `IS` and a
 map `g : S → M`: there are a compact Hausdorff manifold `W` with boundary, modelled on the
@@ -84,10 +124,9 @@ half-space of dimension `n + 1` and in the universe of `M`, a form `σ_W` and a 
 `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a diffeomorphism `e` of `∂W`
 onto `S`, a diffeomorphism `Ψ` of the charted interior of `W` onto `O`, a real `T` and a
 function `H : W → ℝ` such that
-* `q` is `Ψ` on the interior;
-* `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`;
+* `q` is `Ψ` on the interior, `Ψ` pulls the restriction of `σ` to `O` back to the restriction
+  of `σ_W`, and on the boundary `q x = g (e x)` (`IsSymplecticInteriorExtension`);
 * `Ψ` pulls `η` back to the restriction of `ι_Y σ_W` to the interior;
-* on the boundary, `q x = g (e x)`;
 * `H` is a height on `W`: `0 < T`, `H` is smooth, equal to `T` on the boundary and less than
   `T` on the interior, and its derivative along `Y` is `1` wherever `H ≥ 0`.
 
@@ -101,15 +140,9 @@ def HasCollapsingFilling (n : ℕ) (σ : SmoothTwoForm I M) (O : TopologicalSpac
     (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
     (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S)
     (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (T : ℝ) (H : W → ℝ),
-    IsStrongFilling σW univ Y ∧
-    (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-    SmoothTwoForm.IsSymplecticMap
-      (SmoothForm.mpullback Subtype.val
-        ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-      (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
+    IsStrongFilling σW univ Y ∧ IsSymplecticInteriorExtension σ σW q Ψ (fun x ↦ g (e x)) ∧
     mpullback (𝓡 (n + 1)) I Ψ η.val =
       mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
-    (∀ x : (𝓡∂ (n + 1)).boundary W, q x = g (e x)) ∧
     0 < T ∧ ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H ∧
     (∀ x : (𝓡∂ (n + 1)).boundary W, H x = T) ∧
     (∀ x : (𝓡∂ (n + 1)).interior W, H x < T) ∧
@@ -124,15 +157,9 @@ theorem hasCollapsingFilling_def {n : ℕ} {σ : SmoothTwoForm I M} {O : Topolog
         (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
         (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S)
         (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (T : ℝ) (H : W → ℝ),
-        IsStrongFilling σW univ Y ∧
-        (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-        SmoothTwoForm.IsSymplecticMap
-          (SmoothForm.mpullback Subtype.val
-            ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-          (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
+        IsStrongFilling σW univ Y ∧ IsSymplecticInteriorExtension σ σW q Ψ (fun x ↦ g (e x)) ∧
         mpullback (𝓡 (n + 1)) I Ψ η.val =
           mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
-        (∀ x : (𝓡∂ (n + 1)).boundary W, q x = g (e x)) ∧
         0 < T ∧ ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H ∧
         (∀ x : (𝓡∂ (n + 1)).boundary W, H x = T) ∧
         (∀ x : (𝓡∂ (n + 1)).interior W, H x < T) ∧
@@ -348,12 +375,13 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     truncationInteriorDiffeomorph f hW ι hk hkε hsrc e₀ he hs h0 hι hpq hε
       (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
       hband hcover, _, hW.completionHeight ∘ Subtype.val,
-    hW.isStrongFilling_setOf_completionHeight_le hT, fun x ↦ ?_,
+    hW.isStrongFilling_setOf_completionHeight_le hT, ⟨fun x ↦ ?_,
     isSymplecticMap_truncationInteriorDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
+    fun x ↦ ?_⟩,
     mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
       hh hbandr hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
-    fun x ↦ ?_, hT₀,
+    hT₀,
     hW.contMDiff_completionHeight.comp (contMDiff_subtypeVal_scalarRegularSublevel
       (IsStrongFilling.isRegularValue_completionHeight hT) finrank_euclideanSpace_fin (by simp)
       hW.contMDiff_completionHeight),

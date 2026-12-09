@@ -254,7 +254,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 `O` of `M`: `(W, σ_W, Y, f, c)` is a Weinstein domain, `Ψ` is a diffeomorphism of the charted
 interior of `W` onto `O` that pulls the restriction of `σ` to `O` back to the restriction of
 `σ_W` to the interior, and the continuous map `q : W → M` is `Ψ` on the interior and the map
-`g` on the boundary.
+`g` on the boundary (`IsSymplecticInteriorExtension σ σW q Ψ g`).
 
 The data are parameters, so that statements can add conditions on them. For the complement
 `O` of the zero set `Z` of a section, Giroux's Proposition 5 and Lemma 12 give such a `W`
@@ -266,15 +266,9 @@ structure IsWeinsteinCompactification (σ : SmoothTwoForm I M) {O : TopologicalS
     (g : (𝓡∂ (n + 1)).boundary W → M) : Prop where
   /-- `(W, σ_W, Y, f, c)` is a Weinstein domain. -/
   isWeinsteinDomain : IsWeinsteinDomain σW Y f c
-  /-- `q` is `Ψ` on the interior. -/
-  apply_interior : ∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x
-  /-- `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`. -/
-  isSymplecticMap : SmoothTwoForm.IsSymplecticMap
-    (SmoothForm.mpullback Subtype.val
-      ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-    (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ
-  /-- `q` is `g` on the boundary. -/
-  apply_boundary : ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x
+  /-- `q` is `Ψ` on the interior and `g` on the boundary, and `Ψ` pulls the restriction of `σ`
+  to `O` back to the restriction of `σ_W`. -/
+  isSymplecticInteriorExtension : IsSymplecticInteriorExtension σ σW q Ψ g
 
 variable {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : Π x : W, TangentSpace (𝓡∂ (n + 1)) x} {f : W → ℝ}
@@ -284,15 +278,8 @@ variable {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
 /-- The conditions of `SymplecticGeometry.IsWeinsteinCompactification`, as a conjunction. -/
 theorem isWeinsteinCompactification_iff :
     IsWeinsteinCompactification σ σW Y f c q Ψ g ↔
-      IsWeinsteinDomain σW Y f c ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x :=
-  ⟨fun h ↦ ⟨h.isWeinsteinDomain, h.apply_interior, h.isSymplecticMap, h.apply_boundary⟩,
-    fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
+      IsWeinsteinDomain σW Y f c ∧ IsSymplecticInteriorExtension σ σW q Ψ g :=
+  ⟨fun h ↦ ⟨h.isWeinsteinDomain, h.isSymplecticInteriorExtension⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
 
 end WeinsteinCompactification
 
@@ -410,8 +397,8 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE
       hU hε
   refine ⟨h, hh, hΘ, ?_⟩
-  obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb,
-    hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
+  obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, ⟨hqΨ, hΨσ, hqe⟩, hprim, hT, hH,
+    hHb, hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
   -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
   set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖
   have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
