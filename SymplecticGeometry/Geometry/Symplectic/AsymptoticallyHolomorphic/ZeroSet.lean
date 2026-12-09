@@ -246,9 +246,7 @@ than its complex-linear part, for the metric of `(σ, J)`: the atlas
 -- Exposed for the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`, whose two sides are
 -- embeddings for this atlas and for `transverseZeroSetChartedSpace`: they have the same type only
 -- once this atlas unfolds. The body of `TauCeti.SmoothEmbedding.ofNormDbarLt` needs the same
--- unfolding, since that body is exposed. `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
--- needs it too: with `transverseZeroSetChartedSpace` as a local instance, it applies lemmas stated
--- over this atlas, such as `TauCeti.SmoothEmbedding.coe_ofNormDbarLt`.
+-- unfolding, since that body is exposed.
 @[expose, instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
