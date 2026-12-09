@@ -220,7 +220,12 @@ next to it. The new name puts `rescaledEDist` for `rescaledDist`, or, in
 a name with no distance in it, ends in `_of_rescaledEDist`. The extended
 form has no `[PreconnectedSpace M]` and keeps the old proof, in the new
 conditions. The old lemma keeps its name, its other hypotheses and its
-conclusion, and becomes a corollary on a preconnected `M` (gaining
+conclusion, and becomes a corollary. Where its only conditions are
+counting bounds, tails `R ≤ rescaledDist` and separations
+`R ≤ rescaledDist I k x x'`, it holds on any `M`, since each of them in
+the real distance gives the extended one, the last two by
+`ofReal_le_rescaledEDist_of_le`. Where it has a nearness condition, or a
+conclusion in the real distance, it holds on a preconnected `M` (gaining
 `[PreconnectedSpace M]` where it lacked it), through `rescaledEDist_le_ofReal_iff`,
 `ofReal_le_rescaledEDist_iff` and `rescaledEDist_lt_ofReal_iff`. So the
 Lefschetz files (`Lefschetz/Perturbation/`, `Lefschetz/Transversality/`)

@@ -45,6 +45,15 @@ version on any manifold, but for the real version only on a preconnected one
   `SymplecticGeometry.ofReal_le_rescaledEDist_iff_of_ne_top`: on any manifold, the real version
   recovers a finite extended distance, an upper bound `ENNReal.ofReal r` on the extended one,
   strict or not, gives the bound `r` on the real one, and so does a lower bound on a finite one.
+* `SymplecticGeometry.filter_rescaledEDist_le_ofReal_subset` and
+  `SymplecticGeometry.card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le`: on any
+  manifold, an upper bound `ENNReal.ofReal r` on the extended distance gives the bound `r` on the
+  real one, so a counting bound in the real distance gives one in the extended distance.
+* `SymplecticGeometry.ofReal_le_rescaledEDist_of_le` and
+  `SymplecticGeometry.filter_ofReal_le_rescaledEDist_eq_self`: on any manifold, a lower bound `r`
+  on the real distance gives the lower bound `ENNReal.ofReal r` on the extended one, so a finite
+  set all of whose points lie at real distance at least `r` from `y` is its own tail in the
+  extended distance.
 * `SymplecticGeometry.rescaledEDist_ne_top` and `SymplecticGeometry.ofReal_rescaledDist`: on a
   preconnected manifold, the rescaled distance is finite, and its real version recovers it.
 * `SymplecticGeometry.ofReal_le_rescaledEDist_iff`,
@@ -181,6 +190,28 @@ theorem ofReal_le_rescaledEDist_iff_of_ne_top {k : ℕ} {x y : M} {r : ℝ}
     ENNReal.ofReal r ≤ rescaledEDist I k x y ↔ r ≤ rescaledDist I k x y := by
   rw [rescaledDist_def, ENNReal.ofReal_le_iff_le_toReal h]
 
+/-- A lower bound `r` on the real rescaled distance gives the lower bound `ENNReal.ofReal r` on
+the rescaled extended distance, on any manifold. -/
+theorem ofReal_le_rescaledEDist_of_le {k : ℕ} {x y : M} {r : ℝ}
+    (h : r ≤ rescaledDist I k x y) : ENNReal.ofReal r ≤ rescaledEDist I k x y := by
+  rw [rescaledDist_def] at h
+  exact ENNReal.ofReal_le_of_le_toReal h
+
+/-- For `0 ≤ ρ`, the points of a finite set `S` at rescaled extended distance at most
+`ENNReal.ofReal ρ` from `y` are among those at rescaled distance at most `ρ`, on any manifold. -/
+theorem filter_rescaledEDist_le_ofReal_subset {k : ℕ} (S : Finset M) (y : M) {ρ : ℝ}
+    (hρ : 0 ≤ ρ) :
+    S.filter (fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ) ⊆
+      S.filter fun x ↦ rescaledDist I k x y ≤ ρ :=
+  Finset.monotone_filter_right S fun _ _ ↦ rescaledDist_le_of_rescaledEDist_le_ofReal hρ
+
+/-- If every point of a finite set `T` is at rescaled distance at least `R` from `y`, then all of
+`T` lies at rescaled extended distance at least `ENNReal.ofReal R` from `y`, on any manifold. -/
+theorem filter_ofReal_le_rescaledEDist_eq_self {k : ℕ} {T : Finset M} {y : M} {R : ℝ}
+    (hT : ∀ x ∈ T, R ≤ rescaledDist I k x y) :
+    T.filter (fun x ↦ ENNReal.ofReal R ≤ rescaledEDist I k x y) = T :=
+  Finset.filter_true_of_mem fun x hx ↦ ofReal_le_rescaledEDist_of_le (hT x hx)
+
 /-- On a preconnected manifold, the real rescaled distance recovers the extended one. -/
 theorem ofReal_rescaledDist [PreconnectedSpace M] [IsManifold I 1 M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] (k : ℕ) (x y : M) :
@@ -255,6 +286,19 @@ theorem card_filter_rescaledDist_le_of_subset {k : ℕ} {S T : Finset M} (hT : T
     (ρ : ℝ) (hρ : 0 ≤ ρ) :
     ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C * (1 + ρ) ^ m :=
   le_trans (by exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ hT)) (hS ρ hρ)
+
+/-- **A counting bound in the real distance gives one in the extended distance.** If, for every
+`ρ ≥ 0`, at most `C * (1 + ρ) ^ m` points of the finite set `S` lie at rescaled distance at most
+`ρ` from `y`, then for every `ρ ≥ 0`, at most `C * (1 + ρ) ^ m` points of `S` lie at rescaled
+extended distance at most `ENNReal.ofReal ρ` from `y`, on any manifold. -/
+theorem card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le {k : ℕ} {S : Finset M} {y : M}
+    {C : ℝ} {m : ℕ}
+    (hS : ∀ ρ : ℝ, 0 ≤ ρ →
+      ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C * (1 + ρ) ^ m)
+    (ρ : ℝ) (hρ : 0 ≤ ρ) :
+    ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤ C * (1 + ρ) ^ m :=
+  le_trans (by exact_mod_cast Finset.card_le_card (filter_rescaledEDist_le_ofReal_subset S y hρ))
+    (hS ρ hρ)
 
 open Finset in
 variable (I) in

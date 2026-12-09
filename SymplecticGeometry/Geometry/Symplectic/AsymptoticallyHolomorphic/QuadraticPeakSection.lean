@@ -95,7 +95,9 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   points at infinite rescaled extended distance from `x`. With it, the sum lemmas above have
   forms ending in `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions
   are stated with `rescaledEDist` and which need no connectedness; the forms in `rescaledDist`
-  follow from them on a preconnected `M`. `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`
+  follow from them, on any `M` where the only conditions are counting bounds, and on a
+  preconnected `M` for the nearness condition of the sums over `T.erase x`.
+  `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`
   is stated in the extended distance only.
 
 The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
@@ -663,7 +665,7 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist [T2Space M] 
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
 
 /-- **Sums of quadratic peak sections over a set of polynomial counting.** Let `M`
-be preconnected, Hausdorff and boundaryless, with a metric whose inner product is
+be Hausdorff and boundaryless, with a metric whose inner product is
 `⟪u, w⟫ = σ(u, J w)`. For every counting constant `C₀`, exponent `m` and order `r` there are `C`
 and `c > 0` such that for large `k` the following holds. Let `y` be a point and `S` a finite set
 of centres such that for every `ρ ≥ 0` at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled
@@ -674,7 +676,7 @@ distance at most `ρ` from `y`, and let `w x` be coefficients of norm at most `�
 * for every `R ≥ 0`, the `r`-jet norm at `y` of the part of the sum over the centres at rescaled
   distance at least `R` from `y` is at most `C * δ * exp (-c * R ^ 2)`. -/
 theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
     ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
@@ -690,11 +692,15 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
   obtain ⟨C, c, hc, h⟩ :=
     D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
   refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
-  obtain ⟨e₁, e₂, e₃⟩ := h y S (fun ρ hρ ↦ by
-    rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hS ρ hρ) δ w hδ hw
+  obtain ⟨e₁, e₂, -⟩ :=
+    h y S (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le hS) δ w hδ hw
   refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
-  rw [← filter_ofReal_le_rescaledEDist S y R]
-  exact e₃ R hR
+  -- The centres at rescaled distance at least `R` all lie in their own extended tail.
+  have e₃ := (h y (S.filter fun x ↦ R ≤ rescaledDist I k x y)
+    (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le
+      (card_filter_rescaledDist_le_of_subset (Finset.filter_subset _ S) hS)) δ w hδ
+    fun x hx ↦ hw x (Finset.mem_of_mem_filter x hx)).2.2 R hR
+  rwa [filter_ofReal_le_rescaledEDist_eq_self fun x hx ↦ (Finset.mem_filter.1 hx).2] at e₃
 
 /-- **Uniform jet bounds for sums of quadratic peak sections over subsets.** Let `M` be Hausdorff
 and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For every counting
@@ -818,13 +824,13 @@ theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist [T
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) S w hδ hS hw
 
 /-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be
-preconnected, Hausdorff and boundaryless, with a metric whose inner product is
+Hausdorff and boundaryless, with a metric whose inner product is
 `⟪u, w⟫ = σ(u, J w)`. For finite sets `S k` of centres with at most `C₀ * (1 + ρ) ^ m` points at
 rescaled distance at most `ρ` from any point, and coefficients `w k x` of norm at most `δ` on
 `S k`, both for large `k`, the sequence of sections
 `Σ_{x ∈ S k} D.quadraticPeakSection k x (w k x)` is asymptotically holomorphic. -/
 theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
     (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (hδ : 0 ≤ δ)
@@ -833,7 +839,7 @@ theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boun
     (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
     D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
   D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist hg hJ hα hρ₀ S w hδ
-    (hS.mono fun k h y ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal (S k) y hρ]; exact h y ρ hρ)
+    (hS.mono fun _ h y ↦ card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le (h y))
     hw
 
 end RiemannianEDist
