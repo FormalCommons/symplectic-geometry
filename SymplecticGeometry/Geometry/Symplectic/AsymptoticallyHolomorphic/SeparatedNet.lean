@@ -32,7 +32,8 @@ charts for one fixed power `k₁` cover `M`, and finitely many of them suffice. 
 `O((1 + √k) ^ dim)` points of `S`. This bounds the size of `S`, and with it the number of points
 of `S` in a `d_k`-ball of radius `r` once `r` is a fixed multiple of `√k`; smaller balls are
 covered by the local count. Each count is proved for the extended distance `rescaledEDist`, and
-then deduced for the real one `rescaledDist` on a preconnected manifold.
+then deduced for the real one `rescaledDist`: on any manifold where the only condition is a
+separation, and on a preconnected one where the conclusion counts the points of a ball.
 
 Finally it builds the net of centres. Since the size of a separated set is bounded for each `k`,
 a separated set that cannot be enlarged exists (`Finset.exists_separated_forall_exists_lt`);
@@ -54,11 +55,12 @@ serves manifolds that are not connected.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_le_of_le_rescaledEDist`: on a
   compact manifold, a `d_k`-separated set with separation `r₀` has at most `C * (1 + √k) ^ dim`
   points, with `C` independent of `k`; `exists_forall_card_le_of_le_rescaledDist` is the same
-  for the real rescaled distance, on a compact preconnected manifold.
+  for the real rescaled distance, on a compact manifold, since a separation in the real distance
+  is one in the extended distance (`SymplecticGeometry.ofReal_le_rescaledEDist_of_le`).
 * `SymplecticGeometry.RescaledUnitaryCharts.finite_of_le_rescaledEDist`: on a compact manifold,
   for every `k`, a `d_k`-separated set, not assumed finite, is finite;
   `finite_of_le_rescaledDist` is the same for the real rescaled distance, on a compact
-  preconnected manifold.
+  manifold.
 * `RescaledUnitaryCharts.exists_eventually_le_rescaledEDist_of_chart_symm_mem`: if, for all
   large `k`, the image of a ball of fixed radius of the chart centred at any point of `S k` meets
   `Z k` at most in its centre, then the points of `S k` are at extended `d_k` at least a fixed
@@ -256,18 +258,17 @@ theorem exists_forall_card_le_of_le_rescaledEDist [CompactSpace M] [T2Space M]
 include D in
 /-- **The size of a separated set, uniformly in `k`, for the real distance.** The statement of
 `exists_forall_card_le_of_le_rescaledEDist` for the real rescaled distance `rescaledDist`, on a
-compact, Hausdorff, preconnected manifold: for every `r₀ > 0` there is `C` such that for every
-`k ≥ max k₀ 1`, a finite set whose distinct points are at `rescaledDist I k` at least `r₀` has at
-most `C * (1 + √k) ^ dim` points. -/
+compact Hausdorff manifold, not necessarily connected: for every `r₀ > 0` there is `C` such that
+for every `k ≥ max k₀ 1`, a finite set whose distinct points are at `rescaledDist I k` at least
+`r₀` has at most `C * (1 + √k) ^ dim` points. -/
 theorem exists_forall_card_le_of_le_rescaledDist [CompactSpace M] [T2Space M]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∀ S : Finset M,
       (S : Set M).Pairwise (fun x x' ↦ r₀ ≤ rescaledDist I k x x') →
         (S.card : ℝ) ≤ C * (1 + √k) ^ finrank ℝ (StdSpace ι) := by
   obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
-  exact ⟨C, fun hk S hS ↦ hC hk S (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)⟩
+  exact ⟨C, fun hk S hS ↦ hC hk S (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_of_le)⟩
 
 include D in
 /-- **A separated set is finite.** On a compact Hausdorff manifold, with a Riemannian metric whose
@@ -305,15 +306,14 @@ theorem finite_of_le_rescaledEDist [CompactSpace M] [T2Space M]
 
 include D in
 /-- **A separated set is finite, for the real distance.** The statement of
-`finite_of_le_rescaledEDist` for the real rescaled distance `rescaledDist`, on a compact,
-Hausdorff, preconnected manifold: for every `k`, a set whose distinct points are at
+`finite_of_le_rescaledEDist` for the real rescaled distance `rescaledDist`, on a compact
+Hausdorff manifold, not necessarily connected: for every `k`, a set whose distinct points are at
 `rescaledDist I k` at least `r₀ > 0` is finite. -/
-theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpace M]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} {S : Set M}
     (hS : S.Pairwise fun x x' ↦ r₀ ≤ rescaledDist I k x x') : S.Finite :=
-  D.finite_of_le_rescaledEDist hg hρ₀ hr₀ (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)
+  D.finite_of_le_rescaledEDist hg hρ₀ hr₀ (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_of_le)
 
 /-- **Points isolated from a set in the charts are far from it, in the extended distance.** Let
 `M` be Hausdorff, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let

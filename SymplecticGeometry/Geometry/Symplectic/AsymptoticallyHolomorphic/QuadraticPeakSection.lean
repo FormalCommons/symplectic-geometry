@@ -95,8 +95,7 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   points at infinite rescaled extended distance from `x`. With it, the sum lemmas above have
   forms ending in `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions
   are stated with `rescaledEDist` and which need no connectedness; the forms in `rescaledDist`
-  follow from them, on any `M` where the only conditions are counting bounds, and on a
-  preconnected `M` for the nearness condition of the sums over `T.erase x`.
+  hold on any `M` too, by the real-distance forms of the lemmas of `CentreSum.lean`.
   `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`
   is stated in the extended distance only.
 
@@ -688,19 +687,15 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
           C * δ * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ∀ R : ℝ, 0 ≤ R →
           D.jetNorm k r (∑ x ∈ S with R ≤ rescaledDist I k x y,
-            D.quadraticPeakSection k x (w x)) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
-  obtain ⟨C, c, hc, h⟩ :=
-    D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
-  refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
-  obtain ⟨e₁, e₂, -⟩ :=
-    h y S (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le hS) δ w hδ hw
-  refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
-  -- The centres at rescaled distance at least `R` all lie in their own extended tail.
-  have e₃ := (h y (S.filter fun x ↦ R ≤ rescaledDist I k x y)
-    (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le
-      (card_filter_rescaledDist_le_of_subset (Finset.filter_subset _ S) hS)) δ w hδ
-    fun x hx ↦ hw x (Finset.mem_of_mem_filter x hx)).2.2 R hR
-  rwa [filter_ofReal_le_rescaledEDist_eq_self fun x hx ↦ (Finset.mem_filter.1 hx).2] at e₃
+            D.quadraticPeakSection k x (w x)) y ≤ C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_le_of_forall_jetNorm_le_of_rescaledDist
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
 
 /-- **Uniform jet bounds for sums of quadratic peak sections over subsets.** Let `M` be Hausdorff
 and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For every counting
@@ -764,16 +759,16 @@ theorem exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist [T2Spa
       fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Quadratic peak sections at the other centres of a separated set.** Let `M` be
-preconnected, Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
+Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
 constant `C₀`, exponent `m`, order `r` and radius `a` there are `C` and `c > 0` such that for all
 large `k`: let `T` be a finite set of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled
 distance at most `ρ` from any point, for every `ρ ≥ 0`, whose distinct points are at rescaled
 distance at least `R ≥ 0`. Then for `x ∈ T`, every point `y` at rescaled distance at most `a`
 from `x` and coefficients `w` of norm at most `δ ≥ 0` on `T`, the `r`-jet norm at `y` of the sum
 of `D.quadraticPeakSection k x' (w x')` over `x' ∈ T.erase x` is at most
-`C * δ * exp (-c * R ^ 2)`. -/
+`C * δ * exp (-c * R ^ 2)`. The manifold need not be connected. -/
 theorem exists_jetNorm_sum_erase_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [DecidableEq M]
+    [DecidableEq M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ)
@@ -785,15 +780,13 @@ theorem exists_jetNorm_sum_erase_quadraticPeakSection_le [T2Space M] [I.Boundary
       ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
       ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x' ∈ T.erase x, D.quadraticPeakSection k x' (w x')) y ≤
-          C * δ * Real.exp (-c * R ^ 2) := by
-  obtain ⟨C, c, hc, h⟩ :=
-    D.exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r a
-  refine ⟨C, c, hc, h.mono fun k h T R hR hT hsep x hx y hy ↦ ?_⟩
-  -- A near point is at distance at most `a ≥ 0`, so the extended forms of the conditions hold.
-  have ha : 0 ≤ a := (rescaledDist_nonneg I k x y).trans hy
-  exact h T R hR (fun y ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal T y hρ]; exact hT y ρ hρ)
-    (fun x hx x' hx' hne ↦ ofReal_le_rescaledEDist_iff.2 (hsep hx hx' hne)) x hx y
-    ((rescaledEDist_le_ofReal_iff ha).2 hy)
+          C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Sums of quadratic peak sections are asymptotically holomorphic, in the extended
 distance.** Let `M` be Hausdorff and boundaryless, with a metric whose inner product is
