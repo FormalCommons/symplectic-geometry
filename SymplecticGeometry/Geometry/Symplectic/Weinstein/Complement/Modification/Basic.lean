@@ -36,12 +36,13 @@ as in `Complement/Modification/Sum.lean`, for a fixed radius `r` and a constant 
 `‖c • s₁ k‖ ≤ 1`. The proof assembles:
 
 * Giroux's Lemma 15
-  (`RescaledUnitaryCharts.IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`):
+  (`RescaledUnitaryCharts.IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`):
   for `k` large the zeros of `∂ s₁ k` are finitely many and uniformly separated for the
-  rescaled distance, so their chart balls of radius `r` are pairwise disjoint
-  (`RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall`); and every point where
-  `κ ‖∂ s₁ k‖ ≤ ‖∂̄ s₁ k‖` is close to one of them, hence lies in one of the chart balls
-  (`RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt`). Outside the
+  extended rescaled distance, so their chart balls of radius `r` are pairwise disjoint
+  (`RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`);
+  and every point where `κ ‖∂ s₁ k‖ ≤ ‖∂̄ s₁ k‖` is close to one of them, hence lies in one of
+  the chart balls
+  (`RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`). Outside the
   balls `s k = s₁ k` near each point, so there `‖∂̄ s k‖ < κ ‖∂ s k‖`;
 * on each ball, `s k` is the change at its centre alone
   (`RescaledUnitaryCharts.powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_of_mem`),
@@ -90,7 +91,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-! ### Giroux's Proposition 13 -/
 
-/-- **Giroux's Proposition 13.** Let `M` be a closed, Hausdorff, preconnected and boundaryless
+/-- **Giroux's Proposition 13.** Let `M` be a closed, Hausdorff and boundaryless
 manifold, with a continuous Riemannian metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `D` rescaled unitary charts of radius `ρ₀ > 0`. Let `s₁` be asymptotically
 holomorphic, uniformly transverse with constant `η₀ > 0` and uniformly transverse in the sense of
@@ -99,7 +100,7 @@ large, `s k` is smooth, `κ`-quasiholomorphic, equal to `s₁ k` on a neighbourh
 of `s₁ k`, with the same zero set, and every critical point of `-log ‖s k‖` on the open set where
 `s k` does not vanish is nondegenerate. -/
 theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional ℝ E]
-    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [CompactSpace M] [T2Space M] [I.Boundaryless]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
@@ -132,7 +133,7 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
       _ ≤ 2 := by rw [inv_mul_cancel₀ hC1.ne']; norm_num
   -- The radii.
   obtain ⟨ρ₁, hρ₁, hL15⟩ :=
-    htd.exists_rescaledDist_lt_of_le_norm_zeroOnePart D hg hJ hα hρ₀ hη hκ hs₁
+    htd.exists_rescaledEDist_lt_of_le_norm_zeroOnePart D hg hJ hα hρ₀ hη hκ hs₁
   obtain ⟨r₁, hr₁, hQ⟩ :=
     D.exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change hg hJ hα hρ₀ hη hs₁ htd hc hcs hκ
   obtain ⟨r₂, hr₂, hNZ⟩ :=
@@ -156,8 +157,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
   refine ⟨fun k ↦ s₁ k - c⁻¹ • ∑ b ∈ T k,
     D.criticalPointCorrection k b r 0 (D.peakPair k b c (s₁ k)), ?_⟩
   filter_upwards [hL15 (r / 2) (half_pos hr), hQ r hr hrr₁, hNZ r hr hrr₂, hND, hSum r hr hrr₄,
-    D.eventually_disjoint_image_chart_symm_closedBall hg hρ₀ r,
-    D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (r / 2),
+    D.eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist hg hρ₀ r,
+    D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ (r / 2),
     ((D.isAsymptoticallyHolomorphic_def s₁).1 hs₁).1, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0, Real.eventually_lt_mul_sqrt r hρ₀]
     with k ⟨hfin, hsep, hnear⟩ hQk hNZk hNDk hSumk hdisj hchart hsk hk hk0 hrk
@@ -169,8 +170,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
   have hd : (T k : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r := by
     intro a ha b hb hab
     refine hdisj a b ?_
-    have := hsep (hmem.1 ha) (hmem.1 hb) hab
-    linarith
+    refine lt_of_lt_of_le ?_ (hsep (hmem.1 ha) (hmem.1 hb) hab)
+    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by linarith)
   have hs1 : ∀ y, ContDiffAt ℝ 1 (D.reading k y (s₁ k)) 0 := fun y ↦ (hsk y).1.of_le (by simp)
   have hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :=
@@ -188,7 +189,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
     have h2 : √2 ≤ 2 := by
       rw [Real.sqrt_le_left (by norm_num)]
       norm_num
-    nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z)]
+    nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z),
+      rescaledDist_lt_of_rescaledEDist_lt_ofReal hax]
   have hq : IsQuasiholomorphic J α k κ s :=
     D.isQuasiholomorphic_sub_smul_sum_criticalPointCorrection_peakPair hρ₀ hk hk0 hr hr1 hrk hs1
       hd (fun a ha z hz ↦ ((hQk a (hmem.1 ha)).2 z hz).1) fun x hx ↦ (hout x hx).le

@@ -82,7 +82,10 @@ whose model `∂̄` has Gaussian bounds with that factor.
   at `x` is `f` on `B`.
 * `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sectionOfReading_eq_zero` and
   `SymplecticGeometry.RescaledUnitaryCharts.dbarJetNorm_sectionOfReading_eq_zero`: its jet norms
-  vanish away from the image of the support of `f`.
+  vanish away from the image of the support of `f`, in particular at the points at infinite
+  rescaled extended distance from `x`
+  (`RescaledUnitaryCharts.jetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top` and
+  `RescaledUnitaryCharts.dbarJetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top`).
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_sectionOfReading` and
   `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_dbarReading_sectionOfReading`: for `f`
   with closed support in `B` and `C^n` there (`C^(n + 1)` for `∂̄`), its readings (`∂̄`
@@ -397,6 +400,29 @@ theorem exists_jetNormAt_dbarReading_sectionOfReading_le [I.Boundaryless] (r : �
 section RiemannianEDist
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+/-- Under the hypotheses of `jetNorm_sectionOfReading_eq_zero`, but with `y` at infinite rescaled
+extended distance from `x` in place of `y` outside the image of the support of `f`, the jet norms
+at `y` of the section extended by zero vanish. The manifold need not be connected. -/
+theorem jetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top [T2Space M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {k : ℕ} (hk : k₀ ≤ k)
+    (r : ℕ) {x : M} {f : StdSpace ι → ℂ} (hfb : tsupport f ⊆ ball 0 (ρ₀ * √k))
+    {y : M} (hy : rescaledEDist I k x y = ⊤) :
+    D.jetNorm k r (D.sectionOfReading k x f) y = 0 :=
+  D.jetNorm_sectionOfReading_eq_zero hk r hfb fun ⟨z, hz, hzy⟩ ↦
+    D.rescaledEDist_chart_symm_ne_top hk x (hfb hz) (by rw [hzy]; exact hy)
+
+/-- Under the hypotheses of `dbarJetNorm_sectionOfReading_eq_zero`, but with `y` at infinite
+rescaled extended distance from `x` in place of `y` outside the image of the support of `f`, the
+jet norms at `y` of `∂̄` of the section extended by zero vanish. The manifold need not be
+connected. -/
+theorem dbarJetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top [T2Space M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {k : ℕ} (hk : k₀ ≤ k)
+    (r : ℕ) {x : M} {f : StdSpace ι → ℂ} (hfb : tsupport f ⊆ ball 0 (ρ₀ * √k))
+    {y : M} (hy : rescaledEDist I k x y = ⊤) :
+    D.dbarJetNorm k r (D.sectionOfReading k x f) y = 0 :=
+  D.dbarJetNorm_sectionOfReading_eq_zero hk r hfb fun ⟨z, hz, hzy⟩ ↦
+    D.rescaledEDist_chart_symm_ne_top hk x (hfb hz) (by rw [hzy]; exact hy)
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **Gaussian bounds at chart points give Gaussian decay in the rescaled distance.** Let `M` be

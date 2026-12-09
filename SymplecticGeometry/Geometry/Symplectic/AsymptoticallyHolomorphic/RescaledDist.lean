@@ -57,6 +57,9 @@ version on any manifold, but for the real version only on a preconnected one
   far from `y`. It applies `Metric.sum_one_add_dist_pow_mul_exp_le` and
   `Metric.sum_one_add_dist_pow_mul_exp_le_of_le_dist` to the pseudometric on `M` induced by
   `x ↦ rescaledDist I k x y`, so `M` need not be connected.
+* `SymplecticGeometry.exists_sum_one_add_rescaledDist_pow_mul_exp_le_of_rescaledEDist`: the same
+  for a counting bound in the extended distance, the sums running over the points at finite
+  distance from `y`.
 * `SymplecticGeometry.card_filter_rescaledDist_le_of_subset`: such a counting bound about `y` for
   a finite set passes to its subsets.
 
@@ -267,6 +270,44 @@ theorem exists_sum_one_add_rescaledDist_pow_mul_exp_le (C₀ : ℝ) (m N : ℕ) 
     change dist (rescaledDist I k x y) (rescaledDist I k y y) = _
     rw [rescaledDist_self, Real.dist_eq, sub_zero, abs_of_nonneg (rescaledDist_nonneg I k x y)]
   simpa only [hd] using hK inst S y fun ρ hρ ↦ by simpa only [hd] using hS ρ hρ
+
+open Finset in
+variable (I) in
+/-- **Gaussian sums in the rescaled extended distance.** Let `C₀` be a counting constant, `m` and
+`N` natural numbers and `c > 0`. There is `K` such that for every `k`, every point `y` and every
+finite set `S` with at most `C₀ * (1 + ρ) ^ m` points at rescaled extended distance at most `ρ`
+from `y`, for every `ρ ≥ 0`, the sum of `(1 + d) ^ N * exp (-c * d ^ 2)`, with
+`d = rescaledDist I k x y`, over the points `x ∈ S` at finite distance from `y` is at most `K`,
+and for every `R ≥ 0` the same sum over those of them with `R ≤ d` is at most
+`K * exp (-(c / 2) * R ^ 2)`. The manifold need not be connected. -/
+theorem exists_sum_one_add_rescaledDist_pow_mul_exp_le_of_rescaledEDist (C₀ : ℝ)
+    (m N : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ K : ℝ, ∀ (k : ℕ) (y : M) (S : Finset M),
+      (∀ ρ : ℝ, 0 ≤ ρ →
+        (#{x ∈ S | rescaledEDist I k x y ≤ ENNReal.ofReal ρ} : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+      ∑ x ∈ S with rescaledEDist I k x y ≠ ∞,
+          (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2) ≤ K ∧
+      ∀ R : ℝ, 0 ≤ R →
+        ∑ x ∈ S with ENNReal.ofReal R ≤ rescaledEDist I k x y ∧ rescaledEDist I k x y ≠ ∞,
+          (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2) ≤
+            K * Real.exp (-(c / 2) * R ^ 2) := by
+  obtain ⟨K, hK⟩ := exists_sum_one_add_rescaledDist_pow_mul_exp_le (M := M) I C₀ m N hc
+  refine ⟨K, fun k y S hS ↦ ?_⟩
+  -- On the points at finite distance from `y`, bounds on the two distances agree.
+  obtain ⟨h1, h2⟩ := hK k y {x ∈ S | rescaledEDist I k x y ≠ ∞} fun ρ hρ ↦ by
+    refine le_trans ?_ (hS ρ hρ)
+    rw [filter_filter]
+    refine mod_cast card_le_card fun x hx ↦ ?_
+    simp only [mem_filter] at hx ⊢
+    refine ⟨hx.1, ?_⟩
+    rw [← ofReal_rescaledDist_of_ne_top hx.2.1]
+    exact ENNReal.ofReal_le_ofReal hx.2.2
+  refine ⟨h1, fun R hR ↦ ?_⟩
+  convert h2 R hR using 2
+  rw [filter_filter]
+  refine filter_congr fun x _ ↦ ?_
+  exact ⟨fun h ↦ ⟨h.2, (ofReal_le_rescaledEDist_iff_of_ne_top h.2).1 h.1⟩,
+    fun h ↦ ⟨(ofReal_le_rescaledEDist_iff_of_ne_top h.1).2 h.2, h.1⟩⟩
 
 end SymplecticGeometry
 

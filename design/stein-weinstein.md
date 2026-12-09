@@ -19982,7 +19982,7 @@ same sets. Steps:
    zero `z_a` with `‖z_a‖ ≤ 2 η⁻¹ κ⁻¹ C k ^ (-1/2)`; `a =
    (D.chart k y).symm z_a` is a zero of $\nabla's$ by
    `delReading_eq_zero_iff`, and `rescaledEDist I k a y < ENNReal.ofReal ρ`
-   for `k` large (`eventually_forall_rescaledDist_symm_le`).
+   for `k` large (`eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`).
 4. Separation: at a zero `a`, the same lemma in the chart at `a` makes
    `0` the only zero in the ball of radius `r`; a zero
    `b` with `rescaledEDist I k a b < ENNReal.ofReal (2 * ρ₁)` lies in the image of that

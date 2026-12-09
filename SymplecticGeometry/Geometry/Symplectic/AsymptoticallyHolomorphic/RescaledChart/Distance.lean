@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Distance
+import TauCeti.Geometry.Manifold.Riemannian.Distance
 
 /-!
 # The rescaled distance read in rescaled unitary charts
@@ -77,9 +78,14 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   (`RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le_five_div_four_mul`); on the ball
   of radius `11 / 10` it is at most `2`
   (`RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le_two`).
-* `SymplecticGeometry.RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall`: on
-  a preconnected `M`, for every radius `r` and all large `k`, centres at rescaled distance more
-  than `5 / 2 * r` have disjoint images of the closed ball of radius `r`.
+* `SymplecticGeometry.RescaledUnitaryCharts.rescaledEDist_chart_symm_ne_top`: on any `M`, the
+  points of the image of the ball of radius `ρ₀ * √k` under the inverse of the chart centred at
+  `x` are at finite rescaled distance from `x`.
+* `RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`: on
+  any `M`, for every radius `r` and all large `k`, centres at rescaled extended distance more
+  than `5 / 2 * r` have disjoint images of the closed ball of radius `r`;
+  `SymplecticGeometry.RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall` is
+  the same for the real rescaled distance, on a preconnected `M`.
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_half_le_rescaledDist_chart_symm`: on a
   preconnected `M`, for all large `k`, a point at rescaled distance at least `ρ` from `b` is at
   rescaled distance at least `ρ / 2` from the image of the closed ball of radius `ρ / 4` under
@@ -87,7 +93,9 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
 * `RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`:
   if, for every `ε > 0` and all large `k`, every point of `S k` has a point of `Z k` reading as
   a vector of norm less than `ε` in the chart centred at it, then for every `ρ > 0` and all large
-  `k`, every point of `S k` is at `d_k` less than `ρ` from a point of `Z k`.
+  `k`, every point of `S k` is at `d_k` less than `ρ` from a point of `Z k`; it follows from
+  `RescaledUnitaryCharts.eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`, the same
+  for the extended distance.
 * `SymplecticGeometry.RescaledUnitaryCharts.ofReal_le_rescaledEDist_of_notMem` and
   `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`:
   the points outside the image of the ball of radius `ρ₁ * √k` are at rescaled distance at least
@@ -340,6 +348,18 @@ theorem rescaledDist_symm_le
   rescaledDist_le_of_rescaledEDist_le_ofReal (by positivity)
     (D.rescaledEDist_symm_le hg hρ₁₀ hk x hcmp hz)
 
+/-- `rescaledEDist_symm_le` with the constant `√(3 / 2)` rounded up to `5 / 4`: under the same
+hypotheses, the rescaled extended distance from `x` to `(D.chart k x).symm z` is at most
+`5 / 4 * ‖z‖`. -/
+theorem rescaledEDist_symm_le_five_div_four_mul
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    {ρ₁ : ℝ} (hρ₁₀ : ρ₁ ≤ ρ₀)
+    {k : ℕ} (hk : k₀ ≤ k) (x : M) (hcmp : D.IsComparisonRadius k x ρ₁)
+    {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) :
+    rescaledEDist I k x ((D.chart k x).symm z) ≤ ENNReal.ofReal (5 / 4 * ‖z‖) :=
+  (D.rescaledEDist_symm_le hg hρ₁₀ hk x hcmp hz).trans <| ENNReal.ofReal_le_ofReal <|
+    mul_le_mul_of_nonneg_right (Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩) (norm_nonneg z)
+
 /-- `rescaledDist_symm_le` with the constant `√(3 / 2)` rounded up to `5 / 4`: under the same
 hypotheses, `d_k(x, (D.chart k x).symm z) ≤ 5 / 4 * ‖z‖`. -/
 theorem rescaledDist_symm_le_five_div_four_mul
@@ -348,8 +368,8 @@ theorem rescaledDist_symm_le_five_div_four_mul
     {k : ℕ} (hk : k₀ ≤ k) (x : M) (hcmp : D.IsComparisonRadius k x ρ₁)
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) :
     rescaledDist I k x ((D.chart k x).symm z) ≤ 5 / 4 * ‖z‖ :=
-  (D.rescaledDist_symm_le hg hρ₁₀ hk x hcmp hz).trans <| mul_le_mul_of_nonneg_right
-    (Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩) (norm_nonneg z)
+  rescaledDist_le_of_rescaledEDist_le_ofReal (by positivity)
+    (D.rescaledEDist_symm_le_five_div_four_mul hg hρ₁₀ hk x hcmp hz)
 
 /-- **Distances from the centre on a ball of fixed radius.** Let `M` carry a Riemannian metric
 whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every radius `R`, for all
@@ -366,6 +386,21 @@ theorem eventually_forall_rescaledDist_symm_le
   exact D.rescaledDist_symm_le hg hρ₁₀ hk x (hcmp hk x)
     (mem_ball_zero_iff.2 ((mem_ball_zero_iff.1 hz).trans hkR))
 
+/-- **Extended distances from the centre on a ball of fixed radius.** Let `M` carry a Riemannian
+metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every radius `R`,
+for all large `k`, every point `x` and every `z` in the ball of radius `R`, the rescaled
+extended distance from `x` to `(D.chart k x).symm z` is at most `5 / 4 * ‖z‖`. -/
+theorem eventually_forall_rescaledEDist_symm_le_five_div_four_mul
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) (R : ℝ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) R,
+      rescaledEDist I k x ((D.chart k x).symm z) ≤ ENNReal.ofReal (5 / 4 * ‖z‖) := by
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  filter_upwards [Real.eventually_lt_mul_sqrt R hρ₁, Filter.eventually_ge_atTop k₀]
+    with k hkR hk x z hz
+  exact D.rescaledEDist_symm_le_five_div_four_mul hg hρ₁₀ hk x (hcmp hk x)
+    (mem_ball_zero_iff.2 ((mem_ball_zero_iff.1 hz).trans hkR))
+
 /-- `eventually_forall_rescaledDist_symm_le` with the constant `√(3 / 2)` rounded up to `5 / 4`:
 for every radius `R`, for all large `k`, every point `x` and every `z` in the ball of radius `R`,
 `d_k(x, (D.chart k x).symm z) ≤ 5 / 4 * ‖z‖`. -/
@@ -374,11 +409,9 @@ theorem eventually_forall_rescaledDist_symm_le_five_div_four_mul
     (hρ₀ : 0 < ρ₀) (R : ℝ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) R,
       rescaledDist I k x ((D.chart k x).symm z) ≤ 5 / 4 * ‖z‖ := by
-  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  filter_upwards [Real.eventually_lt_mul_sqrt R hρ₁, Filter.eventually_ge_atTop k₀]
-    with k hkR hk x z hz
-  exact D.rescaledDist_symm_le_five_div_four_mul hg hρ₁₀ hk x (hcmp hk x)
-    (mem_ball_zero_iff.2 ((mem_ball_zero_iff.1 hz).trans hkR))
+  filter_upwards [D.eventually_forall_rescaledEDist_symm_le_five_div_four_mul hg hρ₀ R]
+    with k h x z hz
+  exact rescaledDist_le_of_rescaledEDist_le_ofReal (by positivity) (h x z hz)
 
 /-- **Distances from the centre on the ball of radius `11 / 10`.** Let `M` carry a Riemannian
 metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For all large `k`, every
@@ -392,6 +425,23 @@ theorem eventually_forall_rescaledDist_symm_le_two
   filter_upwards [D.eventually_forall_rescaledDist_symm_le_five_div_four_mul hg hρ₀ (11 / 10)]
     with k hd x z hz
   linarith [hd x z hz, mem_ball_zero_iff.1 hz]
+
+/-- **Points of a chart ball are at finite distance from its centre.** For `k ≥ k₀` and `z` in
+the ball of radius `ρ₀ * √k`, the rescaled extended distance from `x` to `(D.chart k x).symm z` is
+finite: the image of that ball under the inverse of the chart is preconnected and contains `x`.
+The manifold need not be connected. -/
+theorem rescaledEDist_chart_symm_ne_top
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
+    rescaledEDist I k x ((D.chart k x).symm z) ≠ ⊤ := by
+  have hpre : IsPreconnected ((D.chart k x).symm '' ball 0 (ρ₀ * √k)) :=
+    isPreconnected_ball.image _ ((D.chart k x).toOpenPartialHomeomorph.continuousOn_symm.mono
+      (D.ball_subset_target hk x))
+  have h0 : (D.chart k x).symm 0 = x := D.chart_symm_zero hk x
+  rw [rescaledEDist_def]
+  refine ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (Manifold.riemannianEDist_lt_top_of_isPreconnected I hpre ?_ ⟨z, hz, rfl⟩).ne
+  exact ⟨0, mem_ball_self ((norm_nonneg z).trans_lt (mem_ball_zero_iff.1 hz)), h0⟩
 
 /-- **A point far from a centre stays far from its chart ball.** Let `M` be a preconnected
 manifold with a Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let
@@ -409,6 +459,36 @@ theorem eventually_half_le_rescaledDist_chart_symm [PreconnectedSpace M]
   have htri := rescaledDist_sub_rescaledDist_le (I := I) k a b ((D.chart k b).symm z)
   linarith [norm_nonneg z]
 
+/-- **Far-apart centres have disjoint chart balls, in the extended distance.** Let `M` carry a
+Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every
+radius `r` and all large `k`, if two points are at rescaled extended distance more than
+`5 / 2 * r`, for instance in different components of `M`, the images of the closed ball of
+radius `r` under the inverses of the charts centred at them are disjoint. -/
+theorem eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) (r : ℝ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M, ENNReal.ofReal (5 / 2 * r) < rescaledEDist I k x y →
+      Disjoint ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r)
+        ((D.chart k y).symm '' closedBall 0 r) := by
+  filter_upwards [D.eventually_forall_rescaledEDist_symm_le_five_div_four_mul hg hρ₀ (r + 1)]
+    with k hd x y hxy
+  rw [Set.disjoint_left]
+  rintro _ ⟨z, hz, rfl⟩ ⟨w, hw, hwz⟩
+  have hz' := mem_closedBall_zero_iff.1 hz
+  have hw' := mem_closedBall_zero_iff.1 hw
+  -- Each of `x` and `y` is at rescaled distance at most `5 / 4 * r` from the common point.
+  have hbound {a : M} {v : StdSpace ι} (hv : ‖v‖ ≤ r) :
+      rescaledEDist I k a ((D.chart k a).symm v) ≤ ENNReal.ofReal (5 / 4 * r) :=
+    (hd a v (mem_ball_zero_iff.2 (by linarith))).trans (ENNReal.ofReal_le_ofReal (by linarith))
+  have hyz : rescaledEDist I k ((D.chart k x).symm z) y ≤ ENNReal.ofReal (5 / 4 * r) := by
+    rw [rescaledEDist_comm, ← hwz]
+    exact hbound hw'
+  have hle := (rescaledEDist_triangle k x ((D.chart k x).symm z) y).trans
+    (add_le_add (hbound hz') hyz)
+  rw [← ENNReal.ofReal_add (by linarith [norm_nonneg z]) (by linarith [norm_nonneg z]),
+    show 5 / 4 * r + 5 / 4 * r = 5 / 2 * r by ring] at hle
+  exact (hxy.trans_le hle).false
+
 /-- **Far-apart centres have disjoint chart balls.** Let `M` be a preconnected manifold with a
 Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every
 radius `r` and all large `k`, if two points are at rescaled distance more than `5 / 2 * r`, the
@@ -421,24 +501,41 @@ theorem eventually_disjoint_image_chart_symm_closedBall [PreconnectedSpace M]
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M, 5 / 2 * r < rescaledDist I k x y →
       Disjoint ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r)
         ((D.chart k y).symm '' closedBall 0 r) := by
-  filter_upwards [D.eventually_forall_rescaledDist_symm_le_five_div_four_mul hg hρ₀ (r + 1)]
-    with k hd x y hxy
-  rw [Set.disjoint_left]
-  rintro _ ⟨z, hz, rfl⟩ ⟨w, hw, hwz⟩
-  have hz' := mem_closedBall_zero_iff.1 hz
-  have hw' := mem_closedBall_zero_iff.1 hw
-  have h1 := hd x z (mem_ball_zero_iff.2 (by linarith))
-  have h2 := hd y w (mem_ball_zero_iff.2 (by linarith))
-  rw [hwz] at h2
-  have htri := rescaledDist_sub_rescaledDist_le (I := I) k x y ((D.chart k x).symm z)
-  linarith
+  filter_upwards [D.eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist hg hρ₀ r]
+    with k h x y hxy
+  rcases lt_or_ge r 0 with hr | hr
+  · simp [closedBall_eq_empty.2 hr]
+  · refine h x y ?_
+    rwa [ENNReal.ofReal_lt_iff_lt_toReal (by positivity) (rescaledEDist_ne_top k x y),
+      ← rescaledDist_def]
+
+/-- **Points near a set in the charts are near it for `d_k`, in the extended distance.** Let `M`
+carry a Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, let `ρ₀ > 0`, and let
+`S k` and `Z k` be sets of points for each `k`. Suppose that for every `ε > 0` and all large `k`,
+every `y ∈ S k` is the centre of a chart in which some point of `Z k` reads as a `z` with
+`‖z‖ < ε`. Then for every `ρ > 0` and all large `k`, every `y ∈ S k` is at rescaled extended
+distance less than `ρ` from a point of `Z k`. -/
+theorem eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {S Z : ℕ → Set M}
+    (hSZ : ∀ ε > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y ∈ S k,
+      ∃ z : StdSpace ι, ‖z‖ < ε ∧ (D.chart k y).symm z ∈ Z k)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y ∈ S k, ∃ a ∈ Z k, rescaledEDist I k a y < ENNReal.ofReal ρ := by
+  filter_upwards [hSZ (2 * ρ / 3) (by positivity),
+    D.eventually_forall_rescaledEDist_symm_le_five_div_four_mul hg hρ₀ ρ] with k hk hd y hy
+  obtain ⟨z, hz, hzZ⟩ := hk y hy
+  refine ⟨_, hzZ, ?_⟩
+  rw [rescaledEDist_comm]
+  exact (hd y z (mem_ball_zero_iff.2 (by linarith))).trans_lt
+    ((ENNReal.ofReal_lt_ofReal_iff hρ).2 (by linarith))
 
 /-- **Points near a set in the charts are near it for `d_k`.** Let `M` carry a Riemannian metric
 whose inner product is `g_J(u, w) = σ(u, J w)`, let `ρ₀ > 0`, and let `S k` and `Z k` be sets of
 points for each `k`. Suppose that for every `ε > 0` and all large `k`, every `y ∈ S k` is the
 centre of a chart in which some point of `Z k` reads as a `z` with `‖z‖ < ε`. Then for every
 `ρ > 0` and all large `k`, every `y ∈ S k` is at rescaled distance less than `ρ` from a point of
-`Z k`. -/
+`Z k`. The manifold need not be connected. -/
 theorem eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {S Z : ℕ → Set M}
@@ -446,13 +543,10 @@ theorem eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem
       ∃ z : StdSpace ι, ‖z‖ < ε ∧ (D.chart k y).symm z ∈ Z k)
     {ρ : ℝ} (hρ : 0 < ρ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ y ∈ S k, ∃ a ∈ Z k, rescaledDist I k a y < ρ := by
-  filter_upwards [hSZ (2 * ρ / 3) (by positivity),
-    D.eventually_forall_rescaledDist_symm_le_five_div_four_mul hg hρ₀ ρ] with k hk hd y hy
-  obtain ⟨z, hz, hzZ⟩ := hk y hy
-  refine ⟨_, hzZ, ?_⟩
-  rw [rescaledDist_comm]
-  refine (hd y z (mem_ball_zero_iff.2 (by linarith))).trans_lt ?_
-  linarith
+  filter_upwards [D.eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem hg hρ₀ hSZ hρ]
+    with k h y hy
+  obtain ⟨a, ha, hlt⟩ := h y hy
+  exact ⟨a, ha, rescaledDist_lt_of_rescaledEDist_lt_ofReal hlt⟩
 
 /-- **Points far from the centre in the chart are far for `d_k`.** Let `M` be Hausdorff, with a
 Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let `k ≥ k₀`, let `x` be a point,
