@@ -21673,7 +21673,7 @@ final row 29.
   `exists_isOpen_stableSet_inter_subset_image_ball`, since every forward
   orbit in the stable set enters that open set at some integer time.
   The pull-back is zero by
-  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`, since the
+  `mpullback_eq_zero_of_range_subset_stableSet`, since the
   stable set is invariant under the flow. 300 lines.
 - 29j, `Weinstein/Skeleton.lean`: for `hW : IsWeinsteinDomain σ Y f c`
   on a compact Hausdorff `W` whose interior critical points are all

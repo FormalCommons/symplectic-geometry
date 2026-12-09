@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Topology.Maps.Embedding
+import SymplecticGeometry.Dynamics.Flow.Stable
 
 /-!
 # Stable sets of a Weinstein structure as unions of isotropic discs
@@ -34,16 +35,21 @@ diffeomorphism `OpenPartialHomeomorph.univBall 0 r` of the whole space onto that
 with the left inverse `u⁻¹ ∘ L⁻¹ ∘ π` built from the left inverse `π` of the disc. This left
 inverse is differentiable along `d₀`, so `d₀` is an immersion (Tau Ceti's
 `ContMDiff.isImmersion_of_leftInverse`) and a topological embedding
-(`Function.LeftInverse.isEmbedding_of_continuousAt`). The `j`-th embedding is
-`φ_{-j} ∘ d₀`, an embedding since `φ_{-j}` is a diffeomorphism
-(`SymplecticGeometry.IsWeinsteinStructure.flowDiffeomorph`). Every orbit of the stable set
-enters, at some integer time `j`, a neighbourhood of `p` whose points of the stable set lie on
-`d₀`, so the stable set is the union of the images. Each image lies in the stable set, which
-the flow preserves, so the embeddings pull `ω` back to zero by
-`SymplecticGeometry.IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`.
+(`Function.LeftInverse.isEmbedding_of_continuousOn`); its range covers the stable set near `p`
+(`IsWeinsteinStructure.LocalStableDisc.exists_isOpen_stableSet_inter_subset_image_ball`).
+The `j`-th embedding is `φ_{-j} ∘ d₀`, an embedding since `φ_{-j}` is a diffeomorphism
+(`SymplecticGeometry.IsWeinsteinStructure.flowDiffeomorph`). Every point of the stable set is
+`φ_{-j}` of a point of the stable set near `p`, for some natural number `j`
+(`Flow.stableSet_subset_iUnion_image_inter`), so the stable set is the union of the images.
+Each image lies in the stable set, which the flow preserves, so the embeddings pull `ω` back to
+zero by `SymplecticGeometry.IsWeinsteinStructure.mpullback_eq_zero_of_range_subset_stableSet`.
 
 ## Main declarations
 
+* `IsWeinsteinStructure.LocalStableDisc.exists_isSmoothEmbedding_euclideanSpace`:
+  a local stable disc over a stable subspace of dimension `n` gives a smooth embedding of
+  `EuclideanSpace ℝ (Fin n)` through `p` into the stable set, whose range contains the points of
+  the stable set near `p`.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isSmoothEmbedding_iUnion_range_eq_stableSet`:
   the stable set of a nondegenerate critical point of index `m` is the union of the images of
   countably many isotropic smooth embeddings of `EuclideanSpace ℝ (Fin m)` through `p`.
@@ -69,28 +75,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
   (hW : IsWeinsteinStructure ω X f)
 
-/-- **Stable sets are unions of isotropic discs.** Let `(ω, X, f)` be a Weinstein structure on a
-Hausdorff boundaryless manifold `M`, and `p` a nondegenerate critical point of `f` of Morse
-index `m`. Then the stable set of `p` for the flow of `X` is the union of the ranges of a
-sequence of smooth embeddings `d j` of `EuclideanSpace ℝ (Fin m)` into `M`, each with
-`d j 0 = p` and pulling `ω` back to zero.
+namespace LocalStableDisc
 
-See [CieliebakEliashberg2012], Lemma 11.13 (a). -/
-theorem exists_isSmoothEmbedding_iUnion_range_eq_stableSet {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
-    ∃ (d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M)
-      (hd : ∀ j, IsSmoothEmbedding
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) 𝓘(ℝ, E) (⊤ : ℕ∞) (d j)),
-      (∀ j, d j 0 = p) ∧ (∀ j, SmoothForm.mpullback (d j) (hd j).contMDiff ω = 0) ∧
-        ⋃ j, range (d j) = hW.flow.stableSet p := by
-  set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p with hA
-  obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
-  set V := EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))
+variable {hW} {p : M} {A : E →L[ℝ] E}
+
+/-- **A local stable disc as an embedded Euclidean space.** Let `D` be a local stable disc of `p`
+over the stable subspace of `A`, of dimension `n`. Then there is a smooth embedding `d` of
+`EuclideanSpace ℝ (Fin n)` into `M` with `d 0 = p` and range in the stable set of `p`, whose range
+contains every point of the stable set of `p` in some neighbourhood of `p`. -/
+theorem exists_isSmoothEmbedding_euclideanSpace (D : hW.LocalStableDisc p A) {n : ℕ}
+    (hn : Module.finrank ℝ A.stableSubspace = n) :
+    ∃ d : EuclideanSpace ℝ (Fin n) → M,
+      IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, E) (⊤ : ℕ∞) d ∧ d 0 = p ∧
+        range d ⊆ hW.flow.stableSet p ∧ ∃ O ∈ 𝓝 p, hW.flow.stableSet p ∩ O ⊆ range d := by
+  set V := EuclideanSpace ℝ (Fin n)
   -- A linear equivalence `L` of `V` onto the stable subspace, and a radius `r` for which `L`
   -- maps the ball of radius `r` into the ball of the disc.
-  let L : V ≃L[ℝ] A.stableSubspace := ContinuousLinearEquiv.ofFinrankEq <| by
-    rw [finrank_euclideanSpace_fin, hW.isGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex
-      hp (hW.mdifferentiableAt_field p) hA]
+  let L : V ≃L[ℝ] A.stableSubspace :=
+    ContinuousLinearEquiv.ofFinrankEq <| by rw [finrank_euclideanSpace_fin, hn]
   obtain ⟨r, hr, hrL⟩ := Metric.mem_nhds_iff.1 <|
     L.continuous.tendsto 0 (by rw [map_zero]; exact ball_mem_nhds 0 D.ρ_pos)
   set u := OpenPartialHomeomorph.univBall (0 : V) r
@@ -119,53 +121,65 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_stableSet {p : M}
     have hL : MDifferentiableAt 𝓘(ℝ, A.stableSubspace) 𝓘(ℝ, V) L.symm (D.π (d₀ v)) :=
       L.symm.differentiableAt.mdifferentiableAt
     exact h2.mdifferentiableAt.comp (d₀ v) (hL.comp (d₀ v) (D.mdifferentiableAt_π (hsrc v)))
-  have hemb₀ : IsSmoothEmbedding 𝓘(ℝ, V) 𝓘(ℝ, E) (⊤ : ℕ∞) d₀ :=
-    ⟨hd₀.isImmersion_of_leftInverse (by simp) hg hgd₀,
-      hgd₀.isEmbedding_of_continuousAt hd₀.continuous fun v ↦ (hg v).continuousAt⟩
+  refine ⟨d₀, ⟨hd₀.isImmersion_of_leftInverse (by simp) hg hgd₀,
+      hgd₀.isEmbedding_of_continuousOn hd₀.continuous
+        fun _ ⟨v, hv⟩ ↦ hv ▸ (hg v).continuousAt.continuousWithinAt⟩,
+    by simp [d₀, u], fun _ ⟨v, hv⟩ ↦ hv ▸ D.image_ball_subset_stableSet ⟨_, hLu v, rfl⟩, ?_⟩
+  -- Near `p`, the points of the stable set are `ι z` with `L⁻¹ z` in the ball of radius `r`.
+  obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
+  refine ⟨O ∩ ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩ D.π ⁻¹' (L.symm ⁻¹' ball 0 r)),
+    (hO.inter (D.contMDiffOn_π.continuousOn.isOpen_inter_preimage
+      (centeredExtChartAt 𝓘(ℝ, E) p).open_source
+      (isOpen_ball.preimage L.symm.continuous))).mem_nhds
+    ⟨hpO, mem_centeredExtChartAt_source 𝓘(ℝ, E) p, by simpa using hr⟩, ?_⟩
+  rintro x ⟨hx, hxO, -, hxπ⟩
+  obtain ⟨z, hz, rfl⟩ := hOι ⟨hx, hxO⟩
+  have hzr : L.symm z ∈ ball 0 r := by simpa [D.π_ι hz] using hxπ
+  refine ⟨u.symm (L.symm z), ?_⟩
+  have huz : u (u.symm (L.symm z)) = L.symm z :=
+    u.right_inv (by rw [OpenPartialHomeomorph.univBall_target 0 hr]; exact hzr)
+  simp only [d₀, huz, ContinuousLinearEquiv.apply_symm_apply]
+
+end LocalStableDisc
+
+/-- **Stable sets are unions of isotropic discs.** Let `(ω, X, f)` be a Weinstein structure on a
+Hausdorff boundaryless manifold `M`, and `p` a nondegenerate critical point of `f` of Morse
+index `m`. Then the stable set of `p` for the flow of `X` is the union of the ranges of a
+sequence of smooth embeddings `d j` of `EuclideanSpace ℝ (Fin m)` into `M`, each with
+`d j 0 = p` and pulling `ω` back to zero.
+
+See [CieliebakEliashberg2012], Lemma 11.13 (a). -/
+theorem exists_isSmoothEmbedding_iUnion_range_eq_stableSet {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    ∃ (d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M)
+      (hd : ∀ j, IsSmoothEmbedding
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) 𝓘(ℝ, E) (⊤ : ℕ∞) (d j)),
+      (∀ j, d j 0 = p) ∧ (∀ j, SmoothForm.mpullback (d j) (hd j).contMDiff ω = 0) ∧
+        ⋃ j, range (d j) = hW.flow.stableSet p := by
+  set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p with hA
+  obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
+  obtain ⟨d₀, hemb₀, hd₀, hrange₀, O, hO, hOd₀⟩ := D.exists_isSmoothEmbedding_euclideanSpace <|
+    hW.isGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex hp
+      (hW.mdifferentiableAt_field p) hA
   -- The embeddings `d j = φ_{-j} ∘ d₀`.
-  have hrange₀ : range d₀ ⊆ hW.flow.stableSet p := by
-    rintro _ ⟨v, rfl⟩
-    exact D.image_ball_subset_stableSet ⟨_, hLu v, rfl⟩
-  set d : ℕ → V → M := fun j v ↦ hW.flow (-j) (d₀ v)
-  have hd (j : ℕ) : IsSmoothEmbedding 𝓘(ℝ, V) 𝓘(ℝ, E) (⊤ : ℕ∞) (d j) := by
+  set d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M :=
+    fun j v ↦ hW.flow (-j) (d₀ v)
+  have hd (j : ℕ) :
+      IsSmoothEmbedding (𝓡 manifoldMorseIndex 𝓘(ℝ, E) f p) 𝓘(ℝ, E) (⊤ : ℕ∞) (d j) := by
     have h := (hW.flowDiffeomorph (-j)).isSmoothEmbedding_comp (by simp) hemb₀
     rwa [show ⇑(hW.flowDiffeomorph (-j)) ∘ d₀ = d j from
       funext fun v ↦ hW.flowDiffeomorph_apply _ _] at h
   have hrange (j : ℕ) : range (d j) ⊆ hW.flow.stableSet p := by
     rintro _ ⟨v, rfl⟩
     exact (Flow.apply_mem_stableSet_iff _ _).2 (hrange₀ ⟨v, rfl⟩)
-  refine ⟨d, hd, fun j ↦ ?_, fun j ↦ ?_, ?_⟩
-  · simp only [d, d₀, u, OpenPartialHomeomorph.univBall_apply_zero, map_zero, D.ι_zero]
+  refine ⟨d, hd, fun j ↦ ?_, fun j ↦ hW.mpullback_eq_zero_of_range_subset_stableSet hp _
+    (hrange j), Subset.antisymm (iUnion_subset hrange) ?_⟩
+  · simp only [d, hd₀]
     exact hW.flow_apply_of_mem_criticalPoints hp.mem_criticalPoints _
-  · refine SmoothBundleForm.ext fun x v ↦ ?_
-    rw [SmoothForm.mpullback_apply]
-    have hv : (fun i ↦ mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) (d j) x (v i)) =
-        ![mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) (d j) x (v 0), mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) (d j) x (v 1)] := by
-      ext i
-      fin_cases i <;> rfl
-    rw [hv, hW.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet hp
-      (((hd j).contMDiff x).mdifferentiableAt (by simp)) (hrange j)]
-    simp
-  · refine Subset.antisymm (iUnion_subset hrange) fun x hx ↦ ?_
-    obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
-    have hO' : IsOpen (O ∩ ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩
-        D.π ⁻¹' (L.symm ⁻¹' ball 0 r))) :=
-      hO.inter (D.contMDiffOn_π.continuousOn.isOpen_inter_preimage
-        (centeredExtChartAt 𝓘(ℝ, E) p).open_source (isOpen_ball.preimage L.symm.continuous))
-    have hpO' : p ∈ O ∩ ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩
-        D.π ⁻¹' (L.symm ⁻¹' ball 0 r)) :=
-      ⟨hpO, mem_centeredExtChartAt_source 𝓘(ℝ, E) p, by simpa using hr⟩
-    obtain ⟨j, hjO, -, hjπ⟩ :=
-      ((Flow.mem_stableSet.1 hx).comp tendsto_natCast_atTop_atTop).eventually
-        (hO'.mem_nhds hpO') |>.exists
-    obtain ⟨z, hz, hzx⟩ := hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 hx, hjO⟩
-    have hzr : L.symm z ∈ ball 0 r := by
-      simpa [← hzx, D.π_ι hz] using hjπ
-    refine mem_iUnion.2 ⟨j, u.symm (L.symm z), ?_⟩
-    have huz : u (u.symm (L.symm z)) = L.symm z :=
-      u.right_inv (by rw [OpenPartialHomeomorph.univBall_target 0 hr]; exact hzr)
-    simp only [d, d₀, huz, ContinuousLinearEquiv.apply_symm_apply, hzx,
-      ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  · refine (Flow.stableSet_subset_iUnion_image_inter hO).trans (iUnion_mono fun j ↦ ?_)
+    rintro _ ⟨y, hy, rfl⟩
+    obtain ⟨v, rfl⟩ := hOd₀ hy
+    exact ⟨v, rfl⟩
 
 end IsWeinsteinStructure
 
