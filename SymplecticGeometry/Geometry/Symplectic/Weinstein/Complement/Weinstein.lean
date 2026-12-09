@@ -72,8 +72,8 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   says that `dΨ` carries `Y` to the Liouville field
   `SymplecticGeometry.PowerBundle.correctedLiouvilleField` of `λ_s - dh`
   (`SymplecticGeometry.PowerBundle.correctedLiouvilleField_apply_eq_iff`). The critical points
-  of the Weinstein function on the interior lie where the glued function is `φ`, so it is Morse
-  there, since `φ ∘ Ψ` is (`TauCeti.IsMorse.of_forall_eventuallyEq`).
+  of the Weinstein function on the interior lie where it is `φ`, so it is Morse on the interior
+  since `φ ∘ Ψ` is (`TauCeti.IsMorse.of_forall_eventuallyEq`).
 * `SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: the Weinstein domain alone, from
   the previous theorem.
 
