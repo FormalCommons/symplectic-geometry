@@ -74,7 +74,7 @@ the section.
 For one colour, the changes of chart of `ChartChange.lean` turn the global bounds on `s` into the
 hypotheses of the local correction at each centre
 (`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
-other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
+other centres are at rescaled extended distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
@@ -96,10 +96,10 @@ is enough that
 `j < C * R ^ m`, and the Gaussian factor beats it for a large `R`, chosen before `k`
 (`tendsto_rpow_abs_mul_exp_neg_mul_sq_cocompact`). Every partial sum is a sum of
 `affinePeakSection` over a subset of `S` with coefficients of norm at
-most `1`, so `exists_jetNorm_sum_affinePeakSection_le_of_subset` gives the bounds on its jets that
-the correction needs, uniformly in the colour, and
-`isAsymptoticallyHolomorphic_sum_affinePeakSection` shows that the final sections are
-asymptotically holomorphic. The induction over the colours is
+most `1`, so `exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist` gives the
+bounds on its jets that the correction needs, uniformly in the colour, and
+`isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist` shows that the final
+sections are asymptotically holomorphic. The induction over the colours is
 `exists_forall_le_sub_sum_of_coloring` (`ColoringInduction.lean`), starting from `0`, for the
 corrections `D.affinePeakSection k x w` and the transversality quantity on the images of the
 closed unit ball.
