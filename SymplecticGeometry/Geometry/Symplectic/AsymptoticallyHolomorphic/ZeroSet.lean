@@ -275,9 +275,11 @@ submanifold.** The inclusion of the zero set of `s`, with the atlas
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
 -- Exposed for the statements of `normalSpaceEquivOfNormDbarLt_def` and
 -- `normalOrientationOfNormDbarLt_def`, whose two sides have the same type only once this
--- embedding unfolds to `SmoothEmbedding.ofTransverseSection`. Of these, only
--- `normalSpaceEquivOfNormDbarLt_def` is used, by the rewrite in `Liouville/PolarQuotient.lean`
--- that reaches the transverse-section API through it.
+-- embedding unfolds to `SmoothEmbedding.ofTransverseSection`. Outside this file, only the proof
+-- of `totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt` in
+-- `Liouville/PolarQuotient.lean` needs the unfolding, in two places: its rewrite with
+-- `normalSpaceEquivOfNormDbarLt_def`, and its last step, which passes a hypothesis stated over
+-- this embedding to a lemma stated over `SmoothEmbedding.ofTransverseSection`.
 @[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
