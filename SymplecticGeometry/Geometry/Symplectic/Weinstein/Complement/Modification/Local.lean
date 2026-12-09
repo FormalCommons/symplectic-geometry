@@ -34,7 +34,7 @@ has no derivative at the centre. The changed section is
 the chart ball of radius `r`, and on the closed ball of radius `r / 2` the reading of the pencil
 quotient of its pair is the quadratic model `D.quotientModel k a (t k a) w`. In the proof of
 Proposition 13 the radius `r` is then taken below the separation of the points given by
-Lemma 15 (`IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`), and the
+Lemma 15 (`IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`), and the
 shift `w` is `0`.
 
 Giroux's Lemma 16, the quantitative inverse function theorem, is not needed for this change:

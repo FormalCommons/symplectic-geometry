@@ -146,8 +146,9 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   chart centred at `y`, read at a point `z` so close to `0` that its image lies in `Δ k`, and
   applies `eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`.
   These follow the proofs of
-  `IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
-  `IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
+  `IsUniformlyTransverseDel.exists_eventually_le_rescaledEDist_of_oneZeroPart_eq_zero` and
+  `IsUniformlyTransverseDel.eventually_exists_rescaledEDist_lt_of_le_norm_zeroOnePart`, in the
+  real rescaled distance.
   That the image lies in `Δ k` is
   `IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm`: near a
   centre where `η ≤ ‖s k y‖` and the first component dominates, it keeps at least half of the
@@ -158,8 +159,9 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `∂f a = 0`, `∂̄` dominates there with `κ = 1`, so `η ≤ ‖s k a‖` by the contrapositive above,
   `exists_eventually_le_rescaledDist_of_le_norm_prod` keeps `a` at a fixed rescaled distance from
   the zeros of `s k`, and the two lower bounds on the derivative of the reading of `∂f` hold
-  at `a`. It has the form of
-  `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
+  at `a`. It has the form of Giroux's Lemma 15,
+  `IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`, in the real
+  rescaled distance.
 
 ## Proof of the bound
 
