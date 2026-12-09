@@ -15,6 +15,7 @@ public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.Topology.ComplexStructure.Orbit
 import TauCeti.Geometry.Sphere.Connected
 import TauCeti.Topology.PathComponent
+import TauCeti.Data.Fin.Sum
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.Flat.TorsionFree
 
@@ -444,7 +445,7 @@ noncomputable def quaternionComplexStructure (u : Metric.sphere (0 : EuclideanSp
       stdSpaceQuaternionIsometry.toLinearMap
   square_neg := by
     ext z : 1
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv,
       LinearMap.mulLeft_apply, LinearIsometryEquiv.apply_symm_apply, ← mul_assoc,
       Quaternion.pureOfEuclideanSpace_mul_self_of_norm_eq_one

@@ -179,7 +179,7 @@ private theorem one_le_abs_stdForm_adjointEquiv_of_ne_zero {Ψ : StdSpace ι ≃
     rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
     rw [ContinuousLinearEquiv.coe_toLinearEquiv,
       image_adjointEquiv_symm_stdCylinder σ i zero_le_one,
-      Set.mem_ofPred_eq, LinearEquiv.coe_coe, hσe, hσf, hinner, hinner, hτa, hτb,
+      Set.mem_ofPred_eq, LinearEquiv.coe_toLinearMap, hσe, hσf, hinner, hinner, hτa, hτb,
       real_inner_smul_left,
       real_inner_smul_left]
     simp only [e, f, EuclideanSpace.inner_single_left, map_one, one_mul]
@@ -297,7 +297,7 @@ theorem hasLinearNonsqueezing_and_hasLinearNonsqueezing_symm_iff
   refine ⟨fun h ↦ forall_apply_eq_or_forall_apply_eq_neg_of_hasLinearNonsqueezing Ψ h.1 h.2,
     fun hΨ ↦ ⟨hasLinearNonsqueezing_of_forall_apply_eq_or_forall_apply_eq_neg hΨ,
       hasLinearNonsqueezing_of_forall_apply_eq_or_forall_apply_eq_neg ?_⟩⟩
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   refine hΨ.imp (fun h z w ↦ ?_) (fun h z w ↦ ?_)
   · simpa only [LinearEquiv.apply_symm_apply] using (h (Ψ.symm z) (Ψ.symm w)).symm
   · have := h (Ψ.symm z) (Ψ.symm w)
@@ -344,7 +344,7 @@ theorem forall_linearSymplecticWidth_image_eq_iff (Ψ : StdSpace ι →ₗ[ℝ] 
   have he : ⇑e = ⇑Ψ := LinearEquiv.coe_ofInjectiveEndo _ _
   have h₁ : HasLinearNonsqueezing (e : StdSpace ι →ₗ[ℝ] StdSpace ι) :=
     hasLinearNonsqueezing_of_forall_linearSymplecticWidth_le fun φ _ r hr ↦ by
-      rw [LinearEquiv.coe_coe, he, hball φ r hr]
+      rw [LinearEquiv.coe_toLinearMap, he, hball φ r hr]
   -- `Ψ⁻¹` also preserves the widths of ellipsoids, since `Ψ` maps ellipsoids onto ellipsoids
   have h₂ : HasLinearNonsqueezing (e.symm : StdSpace ι →ₗ[ℝ] StdSpace ι) :=
     hasLinearNonsqueezing_of_forall_linearSymplecticWidth_le fun φ _ r hr ↦ by
@@ -354,7 +354,7 @@ theorem forall_linearSymplecticWidth_image_eq_iff (Ψ : StdSpace ι →ₗ[ℝ] 
           {z | Q z ≤ 1} :=
         Set.image_preimage_eq {z | Q z ≤ 1} hsurj
       rw [himage] at hQe
-      rw [hEq, LinearEquiv.coe_coe, e.image_symm_eq_preimage, hQe]
+      rw [hEq, LinearEquiv.coe_toLinearMap, e.image_symm_eq_preimage, hQe]
       rfl
   simpa only [he] using forall_apply_eq_or_forall_apply_eq_neg_of_hasLinearNonsqueezing e h₁ h₂
 

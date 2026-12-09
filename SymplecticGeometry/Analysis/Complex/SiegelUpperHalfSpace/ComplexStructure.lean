@@ -442,10 +442,10 @@ theorem contDiffOn_ofComplexStructureMatrix :
     ((IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap blocks).1
       ⟨blocks.isLinear, blocks.continuous_of_finiteDimensional⟩).contDiff
   have h₁₁ : ContDiff ℝ ∞ fun N : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ ↦ N.toBlocks₁₁ := by
-    simpa only [blocks, LinearEquiv.coe_coe, fromBlocksLinearEquiv_symm_apply] using
+    simpa only [blocks, LinearEquiv.coe_toLinearMap, fromBlocksLinearEquiv_symm_apply] using
       hblocks.fst.fst
   have h₂₁ : ContDiff ℝ ∞ fun N : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ ↦ N.toBlocks₂₁ := by
-    simpa only [blocks, LinearEquiv.coe_coe, fromBlocksLinearEquiv_symm_apply] using
+    simpa only [blocks, LinearEquiv.coe_toLinearMap, fromBlocksLinearEquiv_symm_apply] using
       hblocks.snd.fst
   have hinv : ContDiffAt ℝ ∞ (fun N : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ ↦ N.toBlocks₂₁⁻¹) M := by
     simpa only [nonsing_inv_eq_ringInverse] using
@@ -482,7 +482,7 @@ theorem contDiffOn_complexStructureMatrix :
     ((hXYinv.prodMk ((him.contDiffAt.neg).sub (hXYinv.mul hre.contDiffAt))).prodMk
       (hinv.prodMk (hinv.mul hre.contDiffAt).neg)) using 1
   funext W
-  simp only [Function.comp_apply, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_coe,
+  simp only [Function.comp_apply, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_toLinearMap,
     fromBlocksLinearEquiv_apply, complexStructureMatrix_def]
 
 /-! ### The derivative of `J(Z)` -/

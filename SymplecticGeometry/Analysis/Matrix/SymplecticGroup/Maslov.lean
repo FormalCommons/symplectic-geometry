@@ -31,8 +31,8 @@ file proves the converse of homotopy invariance and the uniqueness of a function
 these properties, following McDuff and Salamon, Theorem 2.2.12.
 
 Loops are `Path A A`, and two loops `γ : Path A A`, `γ' : Path B B` are *freely homotopic* when
-`(γ : C(I, X)).HomotopicWith γ' fun p ↦ p 0 = p 1`: homotopic through loops whose base point may
-move.
+`γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1`: homotopic through
+loops whose base point may move.
 
 * **Classification.** Two loops at the same point are homotopic with fixed ends exactly when they
   have the same Maslov index (`TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic`), since `ρ` is
@@ -182,10 +182,12 @@ theorem maslovPhase_eq_normalizedDet {A : GLSymplectic ι ℝ} (T : (ι → ℂ)
   obtain ⟨U, rfl⟩ := exists_ofUnitary_eq_of_commute hc
   have hT : (T.toLinearEquiv : (ι → ℂ) →ₗ[ℂ] (ι → ℂ)) = Matrix.toLin' (U : Matrix ι ι ℂ) := by
     refine LinearMap.ext fun v ↦ (complexToRealEuclidean ι).injective ?_
-    rw [Matrix.toLin'_apply, complexToRealEuclidean_mulVec, ← coe_ofUnitary]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      complexToRealEuclidean_mulVec, ← coe_ofUnitary]
     exact h v
   refine Circle.ext ?_
-  rw [maslovPhase_ofUnitary, ContinuousLinearEquiv.coe_normalizedDet, hT, LinearMap.det_toLin',
+  rw [maslovPhase_ofUnitary, ContinuousLinearEquiv.coe_normalizedDet, hT,
+    Matrix.toLin'_apply', Matrix.det_mulVecLin,
     ← coe_detCircle, Circle.norm_coe, Complex.ofReal_one, div_one]
 
 /-! ### Classification of loops -/
@@ -209,7 +211,7 @@ theorem maslovIndex_eq_iff_homotopic {A : GLSymplectic ι ℝ} {γ γ' : Path A 
 
 /-- Loops that are freely homotopic have the same Maslov index. -/
 theorem maslovIndex_eq_of_homotopicWith {A B : GLSymplectic ι ℝ} {γ : Path A A} {γ' : Path B B}
-    (h : (γ : C(I, GLSymplectic ι ℝ)).HomotopicWith (γ' : C(I, GLSymplectic ι ℝ))
+    (h : γ.toContinuousMap.HomotopicWith γ'.toContinuousMap
       fun p ↦ p 0 = p 1) :
     maslovIndex γ = maslovIndex γ' := by
   obtain ⟨F⟩ := h
@@ -220,7 +222,7 @@ theorem maslovIndex_eq_of_homotopicWith {A B : GLSymplectic ι ℝ} {γ : Path A
 homotopic (homotopic through loops) exactly when their Maslov indices agree. -/
 theorem homotopicWith_iff_maslovIndex_eq {A B : GLSymplectic ι ℝ} (γ : Path A A)
     (γ' : Path B B) :
-    (γ : C(I, GLSymplectic ι ℝ)).HomotopicWith (γ' : C(I, GLSymplectic ι ℝ))
+    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap
       (fun p ↦ p 0 = p 1) ↔ maslovIndex γ = maslovIndex γ' := by
   refine ⟨maslovIndex_eq_of_homotopicWith, fun h ↦ ?_⟩
   -- Conjugate `γ'` to a loop at `A` along a path from `A` to `B`.
@@ -336,11 +338,10 @@ of the constant loop at the identity of `Sp(2n)` and the rotation loop `t ↦ e^
 `U(1) ⊆ Sp(2)`, with `k` the Maslov index of `γ`, read in `Fin (n + 1)` along `finSumFinEquiv`. -/
 theorem homotopicWith_reindex_sum_symplecticRotationLoop {n : ℕ}
     {A : GLSymplectic (Fin (n + 1)) ℝ} (γ : Path A A) :
-    (γ : C(I, GLSymplectic (Fin (n + 1)) ℝ)).HomotopicWith
+    γ.toContinuousMap.HomotopicWith
       ((((Path.refl (1 : GLSymplectic (Fin n) ℝ)).prod
         (symplecticRotationLoop (maslovIndex γ))).map continuous_sum).map
-          (reindexContinuousMulEquiv ℝ finSumFinEquiv).continuous :
-        C(I, GLSymplectic (Fin (n + 1)) ℝ))
+          (reindexContinuousMulEquiv ℝ finSumFinEquiv).continuous).toContinuousMap
       fun p ↦ p 0 = p 1 :=
   (homotopicWith_iff_maslovIndex_eq _ _).2 (by
     rw [eq_comm, GLSymplectic.maslovIndex_eq_of_coe_eq_submatrix
@@ -359,7 +360,7 @@ integer-valued functions on loops in `Sp(2n) = GLSymplectic (Fin n) ℝ`, one fo
 * *normalization*: the loop `t ↦ e^{2πit}` in `U(1) ⊆ Sp(2)` has value `1`. -/
 structure IsMaslovIndex (μ : (n : ℕ) → (A : GLSymplectic (Fin n) ℝ) → Path A A → ℤ) : Prop where
   homotopicWith_iff {n : ℕ} {A B : GLSymplectic (Fin n) ℝ} (γ : Path A A) (γ' : Path B B) :
-    (γ : C(I, GLSymplectic (Fin n) ℝ)).HomotopicWith (γ' : C(I, GLSymplectic (Fin n) ℝ))
+    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap
       (fun p ↦ p 0 = p 1) ↔ μ n A γ = μ n B γ'
   mul {n : ℕ} {A B : GLSymplectic (Fin n) ℝ} (γ : Path A A) (γ' : Path B B) :
     μ n (A * B) (γ.mul γ') = μ n A γ + μ n B γ'
@@ -416,8 +417,8 @@ theorem apply_eq_maslovIndex {n : ℕ} {A : GLSymplectic (Fin n) ℝ} (γ : Path
     have h : maslovIndex γ = 0 := by
       rw [← maslovIndex_refl (1 : GLSymplectic (Fin 0) ℝ)]
       refine maslovIndex_eq_of_homotopicWith ?_
-      rw [show (γ : C(I, GLSymplectic (Fin 0) ℝ)) =
-          ((Path.refl (1 : GLSymplectic (Fin 0) ℝ) : Path _ _) : C(I, GLSymplectic (Fin 0) ℝ)) from
+      rw [show γ.toContinuousMap =
+          (Path.refl (1 : GLSymplectic (Fin 0) ℝ)).toContinuousMap from
         ContinuousMap.ext fun _ ↦ Subsingleton.elim _ _]
       exact ContinuousMap.HomotopicWith.refl _ (by simp)
     rw [h]
