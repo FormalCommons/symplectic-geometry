@@ -35,7 +35,10 @@ isolation of each critical point as the hypothesis in place of its nondegeneracy
 critical set.
 
 The same isolation makes the critical set of a Morse function discrete
-(`TauCeti.IsMorse.isDiscrete_criticalPoints`).
+(`TauCeti.IsMorse.isDiscrete_criticalPoints`). On a manifold without boundary, a smooth function
+that agrees with a Morse function near each of its own critical points is Morse
+(`TauCeti.IsMorse.of_forall_eventuallyEq`), the counterpart for Morse functions of
+`SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`.
 
 A point where the derivative of `f` along some tangent vector is nonzero, or positive, is not a
 critical point (`TauCeti.notMem_criticalPoints_of_mvfderiv_apply_ne_zero`,
@@ -107,6 +110,17 @@ theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criti
   isDiscrete_iff_nhdsNE.2 fun _ hx ↦ inf_principal_eq_bot.2
     (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
       hx).eventually_notMem_criticalPoints
+
+omit [IsManifold I 1 M] in
+open scoped ContDiff in
+/-- **Changing a Morse function away from the critical points of the new function.** If `f` is a
+Morse function on a manifold without boundary, and the smooth function `g` agrees with `f` near
+each critical point of `g`, then `g` is a Morse function. -/
+theorem IsMorse.of_forall_eventuallyEq [I.Boundaryless] (hf : IsMorse I f) {g : M → ℝ}
+    (hg : ContMDiff I 𝓘(ℝ) ∞ g) (hfg : ∀ x ∈ criticalPoints I g, g =ᶠ[𝓝 x] f) : IsMorse I g :=
+  isMorseOn_univ.1 <| isMorseOn_iff_criticalPoints.2 ⟨hg.contMDiffOn, fun x _ hx ↦
+    (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+      ((hfg x hx).mem_criticalPoints_iff.1 hx)).congr_of_eventuallyEq (hfg x hx).symm⟩
 
 omit [IsManifold I 1 M] in
 /-- A point at which the derivative of `f` along some tangent vector is nonzero is not a critical

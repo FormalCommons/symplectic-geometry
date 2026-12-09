@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
@@ -69,9 +70,10 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   relation `σ(dΨ Y, ·) = λ_s - dh` that the gradient-like estimate needs comes from the facts that
   `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σ_W`; with the nondegeneracy of `σ`, it
   says that `dΨ` carries `Y` to the Liouville field
-  `SymplecticGeometry.PowerBundle.correctedLiouvilleField` of `λ_s - dh`. At a critical point
-  of the Weinstein function on the interior, `Y` vanishes, so the height is negative there, the
-  function is `φ` nearby, and the point is nondegenerate since `φ ∘ Ψ` is Morse.
+  `SymplecticGeometry.PowerBundle.correctedLiouvilleField` of `λ_s - dh`
+  (`SymplecticGeometry.PowerBundle.correctedLiouvilleField_apply_eq_iff`). The critical points
+  of the Weinstein function on the interior lie where it is `φ`, so it is Morse on the interior
+  since `φ ∘ Ψ` is (`TauCeti.IsMorse.of_forall_eventuallyEq`).
 * `SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: the Weinstein domain alone, from
   the previous theorem.
 
@@ -402,25 +404,17 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
       refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
       rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]
       exact Manifold.mfderiv_comp_subtype_val_apply _
-  obtain ⟨f, c, hW, a, ha, hfφ⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
+  obtain ⟨f, c, hW, a, -, hfφ, hcrit⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
     (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφMorse.isGeneralizedMorse hφY
+  -- The critical points of `f` on the interior lie in `{H < a}`, where `f = φ`.
+  have hfMorse : IsMorse (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x :=
+    hφMorse.of_forall_eventuallyEq (hW.contMDiff.comp (𝓡∂ (n + 1)).contMDiff_subtypeVal_interior)
+      fun x hx ↦ Filter.eventually_of_mem ((isOpen_lt (hH.continuous.comp continuous_subtypeVal)
+        continuous_const).mem_nhds (hcrit x hx)) fun y hy ↦ hfφ y hy
   refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, fun x ↦ ?_,
-    fun x hx ↦ ?_⟩
-  · -- `X' (Ψ x)` is the vector `σ`-dual to `λ'` at `Ψ x`, which `dΨ (Y x)` is by `hYη`.
-    rw [PowerBundle.correctedLiouvilleField_def]
-    exact ((hσ'.interiorEquiv_symm_apply_eq_iff _).2 (hYη x)).symm
-  · -- At a critical point `Y` vanishes, so the height is negative there, and `f = φ` nearby.
-    have hY0 : Y x = 0 := hW.isGradientLike.eq_zero_iff.2 hx
-    have hHx : H x < a := by
-      by_contra hle
-      have h1 := hHY x (ha.le.trans (not_lt.1 hle))
-      rw [hY0, map_zero] at h1
-      exact zero_ne_one h1
-    have hfφx : (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) =ᶠ[𝓝 x] fun x ↦ φ x :=
-      Filter.eventually_of_mem ((isOpen_lt (hH.continuous.comp continuous_subtypeVal)
-        continuous_const).mem_nhds hHx) fun y hy ↦ hfφ y hy
-    exact (hφMorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
-      (hfφx.mem_criticalPoints_iff.1 hx)).congr_of_eventuallyEq hfφx.symm
+    fun x hx ↦ hfMorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx⟩
+  -- `X' (Ψ x)` is the vector `σ`-dual to `λ'` at `Ψ x`, which `dΨ (Y x)` is by `hYη`.
+  exact ((PowerBundle.correctedLiouvilleField_apply_eq_iff hα hs hσ' hh).2 (hYη x)).symm
 
 /-- **The Weinstein domain of the complement of a zero set.** Let `M` be a closed
 manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5

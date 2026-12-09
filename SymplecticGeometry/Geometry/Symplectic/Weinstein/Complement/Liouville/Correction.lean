@@ -861,6 +861,25 @@ theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)) :=
   (rfl)
 
+/-- The value at `x` of the Liouville field `X'` of the corrected primitive is the tangent vector
+`v` with `σ_x(v, ·) = λ'_x`, for `λ' = zeroSetPrimitive α k hα hs - dh` and the restriction of `σ`
+to `nonzeroOpens hs`. -/
+theorem correctedLiouvilleField_apply_eq_iff (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {x : nonzeroOpens hs}
+    {v : TangentSpace I x} :
+    correctedLiouvilleField k α hα hs hσ hh x = v ↔ ∀ u,
+      SmoothBundleForm.eval₂
+          (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) x v u =
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
+          x ![u] := by
+  rw [correctedLiouvilleField_def]
+  exact hσ.interiorEquiv_symm_apply_eq_iff _
+
 /-- The Liouville field `X'` of the corrected primitive contracts the restriction of `σ` to
 `nonzeroOpens hs` into `λ' = zeroSetPrimitive α k hα hs - dh`: `ι_{X'} σ = λ'`. -/
 theorem interior_correctedLiouvilleField (hα : IsCircleConnectionForm α)

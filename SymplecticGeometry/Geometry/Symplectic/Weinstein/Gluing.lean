@@ -25,7 +25,8 @@ This file glues `φ` to the height into a Weinstein domain structure on `W`.
 ## Main results
 
 * `SymplecticGeometry.IsStrongFilling.exists_isWeinsteinDomain_of_height`: there are `f` and `c`
-  with `IsWeinsteinDomain σ Y f c`, and `f = φ` on `{H < a}` for some `a > 0`.
+  with `IsWeinsteinDomain σ Y f c`, and `f = φ` on `{H < a}` for some `a > 0`; every critical point
+  of `f` on the interior lies in `{H < a}`.
 
 ## Implementation notes
 
@@ -70,7 +71,7 @@ Liouville domain whose interior is Hausdorff, `T > 0`, and `H : W → ℝ` smoot
 `∂W`, less than `T` on the interior, with `dH(Y) = 1` wherever `H ≥ 0`. Let `φ : W → ℝ` be
 generalized Morse on the interior, with `Y` gradient-like for it there. Then there are `f` and
 `c` such that `(W, σ, Y, f)` is a Weinstein domain with top level `c`, and `f = φ` on `{H < a}`
-for some `a > 0`. -/
+for some `a > 0`, a set that contains every critical point of `f` on the interior. -/
 theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     [T2Space ((𝓡∂ (n + 1)).interior W)] (hσ : IsStrongFilling σ univ Y) {T : ℝ} (hT : 0 < T)
     {H : W → ℝ} (hH : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H)
@@ -81,7 +82,8 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
       fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
     (hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
       fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1)))) :
-    ∃ f : W → ℝ, ∃ c : ℝ, IsWeinsteinDomain σ Y f c ∧ ∃ a > 0, ∀ x, H x < a → f x = φ x := by
+    ∃ f : W → ℝ, ∃ c : ℝ, IsWeinsteinDomain σ Y f c ∧ ∃ a > 0, (∀ x, H x < a → f x = φ x) ∧
+      ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x), H x < a := by
   have hS := ((𝓡∂ (n + 1)).isOpen_interior (M := W) one_ne_zero).isOpenEmbedding_subtypeVal
   have hbdry {x : W} (hx : x ∉ (𝓡∂ (n + 1)).interior W) : x ∈ (𝓡∂ (n + 1)).boundary W := by
     rwa [← mem_compl_iff, ModelWithCorners.compl_interior] at hx
@@ -182,8 +184,11 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     have := TauCeti.Manifold.sigmaCompactSpace_opens (𝓡∂ (n + 1)) ((𝓡∂ (n + 1)).interiorOpens W)
     exact (Homeomorph.setCongr (ModelWithCorners.coe_interiorOpens (I := 𝓡∂ (n + 1)) (M := W)).symm)
       |>.isClosedEmbedding.sigmaCompactSpace
+  -- Every critical point of `F` lies in `{H < w}`.
+  have hcrit {x : (𝓡∂ (n + 1)).interior W} (hc : x ∈ criticalPoints (𝓡 (n + 1)) F) : H x < w :=
+    not_le.1 fun hx ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hdF hx) hc
   refine ⟨f, A + T, ⟨hσ, hfs, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, ?_, ?_⟩, w, hw,
-    fun x hx ↦ hf0 hx.le⟩
+    fun x hx ↦ hf0 hx.le, fun x hx ↦ hcrit hx⟩
   · rw [hf1 (by rw [hHb x hx]; linarith), hHb x hx]
   · -- On the interior, `f ≤ A + (χ ∘ H) H < A + T`.
     have hHx := hHi x hx
@@ -200,9 +205,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
       linarith
   · rw [(hfb hx).mvfderiv_eq, mvfderiv_const_add, hHY x (by rw [hHb x hx]; linarith)]
     exact one_pos
-  · refine hφ.of_forall_eventuallyEq (s := {x | w ≤ H x}) hFs
-      (fun x hx _ ↦ hFp (not_le.1 hx)) fun x hx hc ↦ ?_
-    exact (notMem_criticalPoints_of_mvfderiv_apply_pos (hdF (x := x) hx) hc).elim
+  · exact hφ.of_forall_eventuallyEq (s := ∅) hFs (fun x _ hc ↦ hFp (hcrit hc)) fun _ hx ↦ hx.elim
   · refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     rcases lt_or_ge (H x) w with hx | hx
     · exact (hφY.isGradientLikeAt x).congr_of_eventuallyEq (hFp hx)
