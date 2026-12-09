@@ -303,7 +303,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
         (f : W → ℝ) (c : ℝ) (q : C(W, M))
         (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
           ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+            (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
         (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
         IsWeinsteinDomain σW Y f c ∧
         (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
@@ -330,8 +330,10 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     let := ChartedSpace.empty (EuclideanHalfSpace (n + 1)) PEmpty.{u + 1}
     have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
     have : IsEmpty (ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
+        (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ)) :=
       ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `HasDiscBundleEmbedding` above takes
+    -- a bundled `C^∞` map, and its disc bundle is the pull-back in this form.
     have : IsEmpty (PowerBundle.discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
       ⟨fun p ↦ isEmptyElim (p.val.proj : M)⟩
     have : IsEmpty (⊥ : TopologicalSpace.Opens M) := ⟨fun x ↦ isEmptyElim (x : M)⟩
@@ -460,7 +462,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (f : W → ℝ) (c : ℝ) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
         ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
       IsWeinsteinDomain σW Y f c ∧
       (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
