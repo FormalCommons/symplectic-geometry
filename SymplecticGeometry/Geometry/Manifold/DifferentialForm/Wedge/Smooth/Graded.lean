@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import SymplecticGeometry.Algebra.GradedMonoid
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Assoc
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
@@ -90,13 +91,6 @@ theorem gradedMonoid_mk_eq_mk {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   congr 1
   ext x v
   rw [cast_apply, hφψ]
-
-/-- The wedge with the `0`-form of a smooth function on the right multiplies by the function. -/
-@[simp]
-theorem wedge_ofFunction (φ : SmoothForm I M ℝ k) (f : C^∞⟮I, M; ℝ⟯) :
-    wedge φ (ofFunction f) = funSMulₗ f φ :=
-  Subtype.ext <| by
-    rw [coe_wedge, coe_ofFunction, RoughForm.wedge_ofFunction, coe_funSMulₗ]
 
 /-- The wedge with the `0`-form of a smooth function on the left multiplies by the function,
 read in degree `0 + l`. -/
