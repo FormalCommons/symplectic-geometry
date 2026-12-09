@@ -208,11 +208,11 @@ def timeExtend :
   map_add' Ω Θ := by
     ext p v
     simp only [ofSlices_apply, timeExtendSlice_add, SmoothBundleForm.add_apply,
-      ContinuousAlternatingMap.add_apply]
+      add_apply]
   map_smul' c Ω := by
     ext p v
     simp only [ofSlices_apply, timeExtendSlice_smul, SmoothBundleForm.smul_apply,
-      ContinuousAlternatingMap.smul_apply, RingHom.id_apply]
+      smul_apply, RingHom.id_apply]
 
 /-- `TauCeti.SmoothForm.timeExtend Ω` is the form on `ℝ × M` with the slices
 `TauCeti.SmoothForm.timeExtendSlice Ω s`. -/

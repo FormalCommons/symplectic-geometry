@@ -143,8 +143,8 @@ theorem prodFiberIntegrand_wedge_mpullback_fst [IsManifold I 1 B] [IsManifold J 
     exact (β.val b).map_coord_zero i (by rw [hz, hfst])
   rw [happ, Function.comp_def,
     ContinuousAlternatingMap.pairedWedge_apply_append_eq_sum_of_forall _ _ _ _ _ _ hφ]
-  simp only [Finset.sum_apply, ContinuousAlternatingMap.sum_apply, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply, Finset.smul_sum]
+  simp only [Finset.sum_apply, sum_apply, Pi.smul_apply,
+    smul_apply, Finset.smul_sum]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [prodFiberIntegrand_apply, happ, SmoothForm.coe_mpullback, mpullback_apply]
   simp only [hfst, ContinuousLinearMap.mul_apply', Units.smul_def, zsmul_eq_mul, smul_eq_mul]

@@ -1357,7 +1357,7 @@ issues, in an order where each issue's blockers come before it.
      Ceti's `wedgePow_two_eq`;
    - its smooth form `TauCeti.SmoothForm.wedgePow_one`, pointwise from the
      first, in `Geometry/Manifold/DifferentialForm/Wedge/Smooth/Pow.lean`;
-   - `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm`
+   - `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm_of_finrank_eq_two`
      (on a surface, the orientation of a nondegenerate `σ` is `ofTopForm`
      of `σ`), in `Geometry/Symplectic/Manifold/Volume.lean`;
    - `TauCeti.degree_eq_orientationSign_of_preimage_eq_singleton` (the
@@ -1365,7 +1365,8 @@ issues, in an order where each issue's blockers come before it.
      with invertible derivative is the orientation sign there), in
      `Geometry/Manifold/Degree/Global.lean`.
 
-   With `volumeOrientation_eq_ofTopForm` the induced orientation is `o.sphereOrientation`,
+   With `volumeOrientation_eq_ofTopForm_of_finrank_eq_two` the induced
+   orientation is `o.sphereOrientation`,
    which is defined by `ofTopForm`. The genus of
    the sphere is `TauCeti.surfaceGenus_sphere` of prerequisite 2. Blocked by
    5. Done when these are proved.

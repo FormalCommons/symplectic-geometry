@@ -49,10 +49,11 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_orientation`: in every dimension,
   the orientation `volumeOrientation` of `σ` is Tau Ceti's other symplectic orientation
   `IsNondegenerate.orientation`.
-* `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm`: on a surface, the
-  symplectic orientation of `σ` is the orientation defined by `σ` as a top form. This is Tau
-  Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_eq_ofTopForm`, stated for
-  `volumeOrientation`, which equals Tau Ceti's `IsNondegenerate.orientation` by
+* `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm_of_finrank_eq_two`: on a
+  surface, the symplectic orientation of `σ` is the orientation defined by `σ` itself as a top
+  form (Tau Ceti's `IsNondegenerate.volumeOrientation_eq_ofTopForm` defines it by `σⁿ / n!`).
+  This is Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_eq_ofTopForm`, stated
+  for `volumeOrientation`, which equals Tau Ceti's `IsNondegenerate.orientation` by
   `volumeOrientation_eq_orientation`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_of_isPositive`: on a surface, an
   orientation for which `σ` is positive is the symplectic orientation of `σ`.
@@ -135,8 +136,8 @@ theorem IsNondegenerate.volumeOrientation_eq_orientation (h : σ.IsNondegenerate
 /-- **The symplectic orientation of a surface.** On a manifold modelled on a plane, the symplectic
 orientation of a fiberwise nondegenerate two-form `σ` is the orientation on which `σ`, as a
 nowhere-vanishing top form, is positive. -/
-theorem IsNondegenerate.volumeOrientation_eq_ofTopForm (h : σ.IsNondegenerate)
-    (hE : finrank ℝ E = 2) :
+theorem IsNondegenerate.volumeOrientation_eq_ofTopForm_of_finrank_eq_two
+    (h : σ.IsNondegenerate) (hE : finrank ℝ E = 2) :
     h.volumeOrientation (n := 1) hE = Manifold.Orientation.ofTopForm hE σ.val
       (σ.isSmoothForm.of_le zero_le)
       (fun x ↦ by simpa using h.volumeForm_apply_ne_zero (n := 1) hE x) :=
@@ -322,8 +323,8 @@ theorem volumeOrientation_sphereVolumeForm {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Fact (finrank ℝ E = 2 + 1)] (o : Orientation ℝ E (Fin (2 + 1)))
     (h : TauCeti.SmoothTwoForm.IsNondegenerate o.sphereVolumeForm) :
     h.volumeOrientation (n := 1) finrank_euclideanSpace_fin = o.sphereOrientation := by
-  rw [TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm,
-    o.sphereOrientation_eq_ofTopForm]
+  rw [TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm_of_finrank_eq_two
+    h, o.sphereOrientation_eq_ofTopForm]
 
 end Orientation
 
