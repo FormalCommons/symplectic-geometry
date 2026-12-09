@@ -21580,7 +21580,7 @@ final row 29.
   issue fixes the instance arguments):
 
   ```lean
-  theorem RescaledUnitaryCharts.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
+  theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
       … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
       ∀ᶠ k : ℕ in Filter.atTop, ∃ (s : Π x, PowerBundle P k x)
         (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
