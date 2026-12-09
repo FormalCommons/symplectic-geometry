@@ -19242,9 +19242,10 @@ reading (c). Reading (a), with each `M ∖ Θ(D_δ)` a strong filling of its
 own, is not stated: Proposition 5 already gives the Liouville domain, and
 the building issues need only `Θ`.
 
-In Corollary 8 the skeleton of $X'$ on `M ∖ Z` is written out with
-Mathlib's `IsMIntegralCurveOn`, as the stable sets of issue 15 are. On the
-Weinstein domain of issue 26 it is `skeleton (𝓡∂ (n + 1)) Y` (29j), the
+In Corollary 8 the skeleton of $X'$ on `M ∖ Z` is `forwardCompleteSet I X'`,
+the points from which an integral curve of $X'$ on `Ici 0` starts. On the
+Weinstein domain of issue 26 it is `skeleton (𝓡∂ (n + 1)) Y` (29j), that
+set for the restriction of `Y` to the interior, and the
 union of the stable sets of the critical points, which issue 29 shows from
 the gradient-like property.
 
@@ -19275,8 +19276,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
           η pulled back along Θ ∘ discBundlePolar (f *ᵖ P) k at (φ, r) =
             spherePrimitive k _ at (φ, r)) ∧
-        ∀ x : O, (x : M) ∉ V ↔
-          ∃ γ : ℝ → O, γ 0 = x ∧ IsMIntegralCurveOn γ X (Ici 0)
+        ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X
 ```
 
 Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and

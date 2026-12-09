@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IntegralCurve.ForwardComplete
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Embedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
@@ -190,8 +191,8 @@ open set `V` of `M` and a diffeomorphism `Θ` from the disc bundle of area `1/k`
   bundle to the restriction of `σ` to `V`;
 * at `(φ, r)` with `0 < r` and `π k r² < 1`, the point `Θ (discBundlePolar (φ, r))` lies in `O`,
   and `Θ ∘ discBundlePolar` pulls `η` back to the model primitive `spherePrimitive` there;
-* a point `x` of `O` lies outside `V` exactly when some integral curve of `X`, defined on
-  `[0, ∞)`, starts at `x`. -/
+* a point `x` of `O` lies outside `V` exactly when it lies in the forward-complete set
+  `forwardCompleteSet I X`: some integral curve of `X`, defined on `[0, ∞)`, starts at `x`. -/
 def HasDiscBundleEmbedding (k : ℤ) (σ : SmoothTwoForm I M) (hα : IsCircleConnectionForm α)
     (τ : SmoothForm IB B ℝ 2) (O : TopologicalSpace.Opens M) (η : SmoothForm I O ℝ 1)
     (X : Π x : O, TangentSpace I x) (g : B → M) : Prop :=
@@ -210,7 +211,7 @@ def HasDiscBundleEmbedding (k : ℤ) (σ : SmoothTwoForm I M) (hα : IsCircleCon
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
                 (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) (φ, r) v] =
             (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val (φ, r) ![v]) ∧
-    ∀ x : O, (x : M) ∉ V ↔ ∃ γ : ℝ → O, γ 0 = x ∧ IsMIntegralCurveOn γ X (Ici 0)
+    ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X
 
 variable {f} in
 /-- The defining property of `HasDiscBundleEmbedding`. -/
@@ -234,7 +235,7 @@ theorem hasDiscBundleEmbedding_def {hα : IsCircleConnectionForm α} {τ : Smoot
                   ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
                     (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) (φ, r) v] =
                 (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val (φ, r) ![v]) ∧
-        ∀ x : O, (x : M) ∉ V ↔ ∃ γ : ℝ → O, γ 0 = x ∧ IsMIntegralCurveOn γ X (Ici 0) :=
+        ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X :=
   Iff.rfl
 
 variable {f} in
@@ -842,8 +843,8 @@ theorem notMem_image_discBundleEmbedding_iff
     (x : nonzeroOpens hs) :
     (x : M) ∉ (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he
         (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar).image ↔
-      ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
-        IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ hh) (Ici 0) := by
+      x ∈ forwardCompleteSet I (correctedLiouvilleField k α hα hs hσ hh) := by
+  rw [mem_forwardCompleteSet_iff]
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
   have _ := hW.isManifold_truncationChartedSpace hT.le
