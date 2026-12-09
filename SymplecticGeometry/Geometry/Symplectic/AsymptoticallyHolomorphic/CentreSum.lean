@@ -584,8 +584,8 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist [Decida
   by_cases hxy : rescaledEDist I k x y = ⊤
   · rcases hR.eq_or_lt with rfl | hR0
     · -- For `R = 0`, the uniform bound on the sums over subsets of `T` suffices.
-      refine ((Hsum y (T.erase x) (fun ρ hρ ↦ le_trans (mod_cast Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.erase_subset x T))) (hT' y ρ hρ)) δ w hδ
+      refine ((Hsum y (T.erase x) (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le
+        (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y))) δ w hδ
           hw').1).trans ?_
       rw [sq, mul_zero, mul_zero, Real.exp_zero, mul_one]
       gcongr
