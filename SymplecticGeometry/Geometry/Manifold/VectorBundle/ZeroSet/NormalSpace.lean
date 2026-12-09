@@ -12,6 +12,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
+import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Equiv
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Topology.FiberBundle.Pullback
@@ -65,6 +66,13 @@ the normal-space isomorphisms form a fibre metric on the normal bundle of the ze
 `SymplecticGeometry.normalSpaceMetricOfTransverseSection`, built with Tau Ceti's
 `Bundle.RiemannianMetric.ofFiniteDimensional`; it is a `Bundle.RiemannianMetric` rather than
 instances, since the normal spaces already carry their quotient topology.
+
+The declarations built on the normal-space isomorphisms take as instance hypotheses that each
+fibre of `E'` is a Hausdorff, finite-dimensional topological vector space, as Mathlib does for
+vector bundles. Every vector bundle with a finite-dimensional model fibre satisfies them, by Tau
+Ceti's `VectorBundle.isTopologicalAddGroup` and `VectorBundle.continuousSMul` and Mathlib's
+`FiberBundle.t2Space` and `VectorBundle.finiteDimensional`, which a caller can use where its
+fibres carry no such instances.
 
 ## Main declarations
 
@@ -168,6 +176,9 @@ namespace SymplecticGeometry
 
 open SmoothEmbedding
 
+variable [∀ x, IsTopologicalAddGroup (E' x)] [∀ x, ContinuousSMul 𝕜 (E' x)] [∀ x, T2Space (E' x)]
+  [∀ x, FiniteDimensional 𝕜 (E' x)]
+
 /-- **The normal space of the zero set of a transverse section.** At a point `z` of the zero set
 of a transverse section `s`, the linearization of `s` at `z` descends to a continuous linear
 equivalence from the normal space of the zero set at `z` onto the fibre of `E'` at `z`
@@ -177,10 +188,6 @@ noncomputable def normalSpaceEquivOfTransverseSection (z : ↥{x : X | s x = 0})
     (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm ≃L[𝕜]
       E' (ofTransverseSection hm hsm hs hE z) :=
   letI := transverseZeroSetChartedSpace hm hsm hs hE
-  haveI := VectorBundle.isTopologicalAddGroup 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-  haveI := VectorBundle.continuousSMul 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-  haveI := FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-  haveI := VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   (ofTransverseSection hm hsm hs hE).isImmersion.normalSpaceEquivOfKer z hm
     (V := E' (ofTransverseSection hm hsm hs hE z))
     (sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z))
@@ -191,10 +198,6 @@ noncomputable def normalSpaceEquivOfTransverseSection (z : ↥{x : X | s x = 0})
 `Manifold.IsImmersion.normalSpaceEquivOfKer` of the linearization of `s`. -/
 theorem normalSpaceEquivOfTransverseSection_def (z : ↥{x : X | s x = 0}) :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
-    haveI := VectorBundle.isTopologicalAddGroup 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-    haveI := VectorBundle.continuousSMul 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-    haveI := FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-    haveI := VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
     normalSpaceEquivOfTransverseSection hm hsm hs hE z =
       (ofTransverseSection hm hsm hs hE).isImmersion.normalSpaceEquivOfKer z hm
         (V := E' (ofTransverseSection hm hsm hs hE z))
@@ -213,10 +216,6 @@ theorem normalSpaceEquivOfTransverseSection_normalClass (z : ↥{x : X | s x = 0
         ((ofTransverseSection hm hsm hs hE).isImmersion.normalClass z hm v) =
       sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z) v := by
   let := transverseZeroSetChartedSpace hm hsm hs hE
-  have := VectorBundle.isTopologicalAddGroup 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-  have := VectorBundle.continuousSMul 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
-  have := FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-  have := VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   rw [normalSpaceEquivOfTransverseSection_def,
     Manifold.IsImmersion.normalSpaceEquivOfKer_normalClass]
 
@@ -232,6 +231,8 @@ theorem normalSpaceEquivOfTransverseSection_symm_apply (z : ↥{x : X | s x = 0}
   let := transverseZeroSetChartedSpace hm hsm hs hE
   rw [ContinuousLinearEquiv.symm_apply_eq, normalSpaceEquivOfTransverseSection_normalClass]
 
+omit [∀ x, IsTopologicalAddGroup (E' x)] [∀ x, ContinuousSMul 𝕜 (E' x)] [∀ x, T2Space (E' x)]
+  [∀ x, FiniteDimensional 𝕜 (E' x)] in
 /-- **The tangent space of the zero set as the kernel of the linearization.** At a point `z` of
 the zero set of a transverse section `s`, the differential of the inclusion of the zero set at `z`
 is a linear equivalence from the tangent space of the zero set at `z` onto the kernel of the
@@ -246,6 +247,8 @@ noncomputable def tangentSpaceEquivKerOfTransverseSection (z : ↥{x : X | s x =
       hm).toLinearEquiv.trans
     (LinearEquiv.ofEq _ _ (by simpa using tangentRange_ofTransverseSection hm hsm hs hE z))
 
+omit [∀ x, IsTopologicalAddGroup (E' x)] [∀ x, ContinuousSMul 𝕜 (E' x)] [∀ x, T2Space (E' x)]
+  [∀ x, FiniteDimensional 𝕜 (E' x)] in
 /-- The equivalence `SymplecticGeometry.tangentSpaceEquivKerOfTransverseSection` sends a tangent
 vector `v` of the zero set at `z` to its image under the differential of the inclusion. -/
 @[simp]
@@ -276,12 +279,6 @@ theorem continuous_normalSpaceEquivOfTransverseSection :
   let := transverseZeroSetChartedSpace hm hsm hs hE
   have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
   let f := ofTransverseSection hm hsm hs hE
-  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  have (z : ↥{x : X | s x = 0}) : T2Space (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    FiberBundle.t2Space F' E' (f z)
-  have (z : ↥{x : X | s x = 0}) : FiniteDimensional 𝕜 (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    VectorBundle.finiteDimensional 𝕜 F' E' (f z)
   simp only [normalSpaceEquivOfTransverseSection_def]
   exact (Pullback.continuous_lift F' E' f).comp
     (f.continuous_normalSpaceEquivOfKer (E₂ := (f : ↥{x : X | s x = 0} → X) *ᵖ E') (W := F') hm
@@ -321,12 +318,6 @@ theorem contMDiff_normalSpaceEquivOfTransverseSection {k : ℕ∞ω} (hk : k + 1
   let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
   let f := ofTransverseSection hm hsm hs hE
-  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  have (z : ↥{x : X | s x = 0}) : T2Space (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    FiberBundle.t2Space F' E' (f z)
-  have (z : ↥{x : X | s x = 0}) : FiniteDimensional 𝕜 (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    VectorBundle.finiteDimensional 𝕜 F' E' (f z)
   simp only [normalSpaceEquivOfTransverseSection_def]
   exact f.contMDiff_normalSpaceEquivOfKer (E₂ := (f : ↥{x : X | s x = 0} → X) *ᵖ E') hm hk
     (Nat.eq_sub_of_add_eq' hE) (fun z ↦ sectionLinearization (F := F') J _root_.id s (f z))
@@ -395,14 +386,6 @@ noncomputable def normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk :
     (Nat.eq_sub_of_add_eq' hE)
   haveI : IsManifold 𝓘(𝕜, E) (k + 1) ↥{x : X | s x = 0} := .of_le hk
   haveI : IsManifold J (k + 1) X := .of_le hk
-  haveI : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  haveI : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  haveI (z : ↥{x : X | s x = 0}) :
-      T2Space (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-  haveI (z : ↥{x : X | s x = 0}) :
-      FiniteDimensional 𝕜 (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   (ofTransverseSection hm hsm hs hE).normalBundleDiffeomorphOfKer hm hk (Nat.eq_sub_of_add_eq' hE)
     (fun z ↦ sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z))
     (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE)
@@ -435,14 +418,6 @@ theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k +
     (Nat.eq_sub_of_add_eq' hE)
   have : IsManifold 𝓘(𝕜, E) (k + 1) ↥{x : X | s x = 0} := .of_le hk
   have : IsManifold J (k + 1) X := .of_le hk
-  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  have (z : ↥{x : X | s x = 0}) :
-      T2Space (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-  have (z : ↥{x : X | s x = 0}) :
-      FiniteDimensional 𝕜 (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   rw [normalSpaceDiffeomorphOfTransverseSection]
   exact normalBundleDiffeomorphOfKer_apply _ _ _ _ _ _ _ _ v
 
@@ -470,14 +445,6 @@ theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk 
     (Nat.eq_sub_of_add_eq' hE)
   have : IsManifold 𝓘(𝕜, E) (k + 1) ↥{x : X | s x = 0} := .of_le hk
   have : IsManifold J (k + 1) X := .of_le hk
-  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
-  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
-  have (z : ↥{x : X | s x = 0}) :
-      T2Space (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    FiberBundle.t2Space F' E' (ofTransverseSection hm hsm hs hE z)
-  have (z : ↥{x : X | s x = 0}) :
-      FiniteDimensional 𝕜 (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
-    VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   rw [normalSpaceDiffeomorphOfTransverseSection]
   exact normalBundleDiffeomorphOfKer_symm_apply _ _ _ _ _ _ _ _ w
 
@@ -527,6 +494,7 @@ variable {V G X F' E : Type*}
   [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
   {E' : X → Type*} [TopologicalSpace (TotalSpace F' E')] [∀ x, NormedAddCommGroup (E' x)]
   [∀ x, InnerProductSpace ℝ (E' x)] [FiberBundle F' E'] [VectorBundle ℝ F' E']
+  [∀ x, FiniteDimensional ℝ (E' x)]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {m : ℕ∞ω} [IsManifold J m X] [ContMDiffVectorBundle m F' E' J] {s : ∀ x, E' x}
   (hm : m ≠ 0) (hsm : ContMDiff J (J.prod 𝓘(ℝ, F')) m fun x ↦ TotalSpace.mk' F' x (s x))
@@ -589,6 +557,8 @@ variable {V G X F' E : Type*}
   {E' : X → Type*} [TopologicalSpace (TotalSpace F' E')] [∀ x, AddCommGroup (E' x)]
   [∀ x, Module ℝ (E' x)] [∀ x, TopologicalSpace (E' x)] [FiberBundle F' E']
   [VectorBundle ℝ F' E']
+  [∀ x, IsTopologicalAddGroup (E' x)] [∀ x, ContinuousSMul ℝ (E' x)] [∀ x, T2Space (E' x)]
+  [∀ x, FiniteDimensional ℝ (E' x)]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {m : ℕ∞ω} [IsManifold J m X] [ContMDiffVectorBundle m F' E' J] {s : ∀ x, E' x}
   (hm : m ≠ 0) (hsm : ContMDiff J (J.prod 𝓘(ℝ, F')) m fun x ↦ TotalSpace.mk' F' x (s x))
@@ -675,7 +645,6 @@ theorem normalOrientation_ofTransverseSection_eq_normalOrientationOfSection_iff 
     haveI : IsManifold 𝓘(ℝ, E) 1 ↥{x : X | s x = 0} :=
       .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
     haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
-    haveI (x : X) : FiniteDimensional ℝ (E' x) := VectorBundle.finiteDimensional ℝ F' E' x
     letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
       (Nat.eq_sub_of_add_eq' hE)
     letI := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
@@ -698,7 +667,6 @@ theorem normalOrientation_ofTransverseSection_eq_normalOrientationOfSection_iff 
   have : IsManifold 𝓘(ℝ, E) 1 ↥{x : X | s x = 0} :=
     .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
   have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
-  have (x : X) : FiniteDimensional ℝ (E' x) := VectorBundle.finiteDimensional ℝ F' E' x
   let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
   have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm

@@ -97,6 +97,8 @@ variable {G E : Type*} {V X F' : Type w}
   {E' : X → Type w} [TopologicalSpace (TotalSpace F' E')] [∀ x, AddCommGroup (E' x)]
   [∀ x, Module ℝ (E' x)] [∀ x, TopologicalSpace (E' x)] [FiberBundle F' E']
   [VectorBundle ℝ F' E'] [ContMDiffVectorBundle ∞ F' E' J]
+  [∀ x, IsTopologicalAddGroup (E' x)] [∀ x, ContinuousSMul ℝ (E' x)] [∀ x, T2Space (E' x)]
+  [∀ x, FiniteDimensional ℝ (E' x)]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {s : ∀ x, E' x}
   (hm : (∞ : ℕ∞ω) ≠ 0)
   (hsm : ContMDiff J (J.prod 𝓘(ℝ, F')) ∞ fun x ↦ TotalSpace.mk' F' x (s x))
