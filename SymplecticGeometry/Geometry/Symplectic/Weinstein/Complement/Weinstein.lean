@@ -57,7 +57,7 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   the complement are nondegenerate, `φ` is a Morse function there, and `φ ∘ Ψ` is a
   generalized Morse function for every such `Ψ`, by Tau Ceti's
   `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
-* `SymplecticGeometry.PowerBundle.exists_isWeinsteinDomain_compl_zeroSet`: if moreover `s` is
+* `SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: if moreover `s` is
   `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are nondegenerate, the filling
   of Proposition 5 for a small enough correction `h` is a Weinstein domain. Its field is that of
   the filling, and its function glues `φ` on the interior to the height of the filling near the
@@ -239,7 +239,7 @@ theorem exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrim
 
 end SymplecticGeometry
 
-namespace SymplecticGeometry.PowerBundle
+namespace SymplecticGeometry
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
@@ -260,8 +260,9 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The Weinstein domain of the complement of a zero set.** Let `M` be a nonempty closed
 manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5
-(`exists_isStrongFilling_compl_zeroSet`), `Z` the zero set of `s` with inclusion `ι`, and `S`
-the bundle of unitary frames of `PowerBundle (ι *ᵖ P) k` over `Z`. Assume moreover that `s` is
+(`PowerBundle.exists_isStrongFilling_compl_zeroSet`), `Z` the zero set of `s` with inclusion
+`ι = SmoothEmbedding.ofNormDbarLt …`, and `S` the bundle of unitary frames of
+`PowerBundle (ι *ᵖ P) k` over `Z`. Assume moreover that `s` is
 `κ`-quasiholomorphic for the metric of `(σ, J)` with `κ < 1`, and that every critical point of
 `φ = -log ‖s‖` on the complement `nonzeroOpens hs` of `Z` is nondegenerate. Then there are a
 compact Hausdorff manifold `W` with boundary, modelled on the half-space of dimension `n + 1`,
@@ -292,15 +293,9 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
-    letI := transverseZeroSetChartedSpace (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
@@ -326,7 +321,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
     exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
       hs hdom hκ₁ hq
   obtain ⟨h, hh, hhU, hsmall, hfill⟩ :=
-    exists_isStrongFilling_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hU hε
+    PowerBundle.exists_isStrongFilling_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hU hε
   obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb,
     hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
   -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
@@ -377,6 +372,6 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
     (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφM hφY
   exact ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
 
-end SymplecticGeometry.PowerBundle
+end SymplecticGeometry
 
 end

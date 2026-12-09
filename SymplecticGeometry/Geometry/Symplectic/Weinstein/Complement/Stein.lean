@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 # The Stein structure of the complement of a zero set
 
 Let `(M, σ, J)` and `s` be as in
-`SymplecticGeometry.PowerBundle.exists_isWeinsteinDomain_compl_zeroSet`: a closed manifold with a
+`SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: a closed manifold with a
 symplectic form and a compatible almost complex structure, and a `κ`-quasiholomorphic section `s`
 of `PowerBundle P k`, `κ < 1`, such that `φ = -log ‖s‖` is Morse on the complement of the zero set
 `Z` of `s`. This file puts a complex structure on that complement, with a negative strictly
@@ -23,7 +23,7 @@ Giroux's Section C recorded in `ERRATA.md`.
 
 ## Main results
 
-* `SymplecticGeometry.PowerBundle.exists_isSteinFunction_compl_zeroSet`: given a complex vector
+* `SymplecticGeometry.exists_isSteinFunction_compl_zeroSet`: given a complex vector
   space `F` of real dimension `n + 1`, there are a complex manifold `N` modelled on `F`, a smooth
   function `ψ < 0` on `N`, strictly plurisubharmonic everywhere with compact sublevels
   `{ψ ≤ -ε}`, `ε > 0`, and a diffeomorphism `e` from `N` onto the complement of `Z` pulling `σ`
@@ -57,7 +57,7 @@ public section
 open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Module TauCeti TauCeti.SmoothAlmostComplexStructure Bundle
 
-namespace SymplecticGeometry.PowerBundle
+namespace SymplecticGeometry
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
@@ -137,6 +137,6 @@ theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
   exact (criticalPoints_neg_log_comp hψd fun p ↦ (neg_pos.2 (hneg p)).ne').trans
     criticalPoints_neg
 
-end SymplecticGeometry.PowerBundle
+end SymplecticGeometry
 
 end
