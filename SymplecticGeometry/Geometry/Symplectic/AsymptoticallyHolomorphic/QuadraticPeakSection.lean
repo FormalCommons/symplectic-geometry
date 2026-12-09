@@ -96,7 +96,7 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   forms ending in `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions
   are stated with `rescaledEDist` and which need no connectedness; the forms in `rescaledDist`
   follow from them, on any `M` where the only conditions are counting bounds, and on a
-  preconnected `M` for the separation and nearness conditions of the sums over `T.erase x`.
+  preconnected `M` for the nearness condition of the sums over `T.erase x`.
   `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`
   is stated in the extended distance only.
 
@@ -692,11 +692,13 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
   obtain ⟨C, c, hc, h⟩ :=
     D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
   refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
-  obtain ⟨e₁, e₂, -⟩ := h y S (card_filter_rescaledEDist_le_of_subset subset_rfl hS) δ w hδ hw
+  obtain ⟨e₁, e₂, -⟩ :=
+    h y S (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le hS) δ w hδ hw
   refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
   -- The centres at rescaled distance at least `R` all lie in their own extended tail.
   have e₃ := (h y (S.filter fun x ↦ R ≤ rescaledDist I k x y)
-    (card_filter_rescaledEDist_le_of_subset (Finset.filter_subset _ S) hS) δ w hδ
+    (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le
+      (card_filter_rescaledDist_le_of_subset (Finset.filter_subset _ S) hS)) δ w hδ
     fun x hx ↦ hw x (Finset.mem_of_mem_filter x hx)).2.2 R hR
   rwa [filter_ofReal_le_rescaledEDist_eq_self fun x hx ↦ (Finset.mem_filter.1 hx).2] at e₃
 
@@ -837,7 +839,7 @@ theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boun
     (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
     D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
   D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist hg hJ hα hρ₀ S w hδ
-    (hS.mono fun _ h y ↦ card_filter_rescaledEDist_le_of_subset subset_rfl (h y))
+    (hS.mono fun _ h y ↦ card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le (h y))
     hw
 
 end RiemannianEDist
