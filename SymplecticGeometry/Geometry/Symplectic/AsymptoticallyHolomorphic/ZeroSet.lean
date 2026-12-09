@@ -249,7 +249,7 @@ theorem zeroSetChartedSpaceOfNormDbarLt_def :
       transverseZeroSetChartedSpace (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
-  rfl
+  (rfl)
 
 /-- The zero set of a smooth section with dominant holomorphic derivative at its zeros is a
 smooth manifold for the atlas `zeroSetChartedSpaceOfNormDbarLt`. -/
@@ -275,7 +275,7 @@ theorem _root_.TauCeti.SmoothEmbedding.ofNormDbarLt_def :
       SmoothEmbedding.ofTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
           (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
-  rfl
+  (rfl)
 
 /-- The inclusion `TauCeti.SmoothEmbedding.ofNormDbarLt` of the zero set is `Subtype.val`. -/
 @[simp]
