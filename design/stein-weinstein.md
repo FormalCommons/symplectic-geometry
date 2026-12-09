@@ -18972,7 +18972,9 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   (issue 23). The page asks for both. The Hamiltonian isotopy of Remark 3
   is row 29d (*Giroux's Remark 3*), which applies 29c (*Hamiltonian
   isotopies of symplectic submanifolds*) to the isotopy of zero sets
-  along the homotopy of issue 25.
+  along the homotopy of issue 25. *Giroux's Remark 3 and Corollary 4*
+  below gives the statements and splits issue 29 into 29e–29g, 29i,
+  29j and the final row 29.
 
 Expected sizes: 400 to 500 lines each.
 
@@ -19275,9 +19277,9 @@ Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
 `hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
 repeats that of Proposition 5 for the same `h`, so that the Liouville
 field of the filling and the field whose skeleton bounds `V` agree. Issue 26 takes its field from
-Proposition 5 and not from this theorem; issue 29 reconciles the field
-of Corollary 8 with that of issue 26, and if issue 26 changes the `h` of
-Proposition 5, Corollary 8 may have to be stated for that `h` too.
+Proposition 5 and not from this theorem; rows 29f and 29g reconcile the
+field of Corollary 8 with that of issue 26 (*Giroux's Remark 3 and
+Corollary 4* below).
 `Θ` pulls `λ'` back to the model primitive on the punctured disc
 bundle, so it carries $X_0$ to $X'$ there, and the range of `ι` lies in
 `V`. In dimension zero the statement is vacuous, as Proposition 5
@@ -21445,7 +21447,7 @@ theorem IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamilt
         {x | (s₀ k + ((t : ℝ) : ℂ) • (s₁ k - s₀ k)) x = 0}
 ```
 
-At `t = 1` the right side is `{x | s₁ k x = 0}` by `simp`; row 29
+At `t = 1` the right side is `{x | s₁ k x = 0}` by `simp`; row 29e
 applies the theorem there. `hσ` and the nondegeneracy that `hc.tames` gives are the
 symplectic hypothesis of 29c. `hn` makes the zero sets manifolds
 modelled on `EuclideanSpace ℝ (Fin (2 * n))`, of codimension `2`, which
@@ -21481,12 +21483,298 @@ filter of 29a and with the metric fixed by
    `{x | s₀ k x = 0}` by `SmoothEmbedding.range_ofTransverseSection`,
    `zero_smul` and `add_zero`.
 
-29d builds on 29a, 29c and 29z4, and is a step of row 29, which
-applies it to the `s₀` of part 64 and the `s₁` of Lemma 14; the
+29d builds on 29a, 29c and 29z4, and is a step of row 29: 29e
+applies it to a Donaldson sequence `s₀` and the `s₁` of Lemma 14; the
 section of Proposition 13 has the zero set of `s₁`
 (`IsUniformlyTransverseDel.exists_isQuasiholomorphic`). The module
 docstring cites [Giroux2017], Remark 3, and [Auroux1997]. About 150
 lines.
+
+#### Giroux's Remark 3 and Corollary 4 (29e–29g, 29i, 29j)
+
+Row 29 (#3553) proves Remark 3 and Corollary 4 [Giroux2017] for the
+hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a
+final row 29.
+
+**Decisions.**
+
+- *How the statements see `s₀`.* Row 28's proof picks a Donaldson
+  sequence `s₀` (`RescaledUnitaryCharts.exists_isUniformlyTransverse`),
+  a sequence `s₁` (Lemma 14) and the sections `s k` (Proposition 13)
+  inside one proof. Remark 3 is about every Donaldson sequence, so it
+  takes `D` and `s₀` as hypotheses. The milestone keeps its statement,
+  and no proof runs the construction twice: 29e moves the construction
+  out of the proof of row 28 into a theorem about the sections, for a
+  given `s₀`, with the Hamiltonian isotopy as an extra conclusion, and
+  row 28's milestone is then proved from it. Row 29's last theorem, for a
+  given `s₀`, combines 29e with the Stein theorem of row 27 and with
+  Corollary 4 below: the milestone's conclusions, the Weinstein one
+  extended by Corollary 4, and the isotopy.
+- *Where `hσ : σ.IsClosed` comes from.* From
+  `hα.isClosed_of_curvature_eq_smul` with `hασ`, as in `Basic.lean`;
+  29e passes it to 29d.
+- *Which Liouville field.* Corollary 4 uses the field `Y` of the
+  Weinstein domain `W`, carried to `M ∖ Z` by `Ψ`. On `main` the
+  Weinstein domain of 26f is built from Proposition 5 for a correction
+  `h` that 26f chooses small (a neighbourhood `U` of `Z` and an `ε`
+  from `exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub`),
+  while Corollary 8 (`exists_discBundleOpens_diffeomorph_compl_zeroSet`)
+  picks its own `h`, with `U = univ` and `ε = 1`, and so another field.
+  They are made to agree as follows. 29f gives Corollary 8 the
+  hypotheses `U` and `ε` and the two bounds on `h` of 26b. 29g then
+  builds the Weinstein domain from the filling of that theorem, for the
+  `U` and `ε` of 26f. So one `h` gives both the domain and `Θ`, and
+  `dΨ (Y x) = X' (Ψ x)` on the interior, for
+  `X' = correctedLiouvilleField … hh` of that `h`. This equation follows
+  from the facts that `Ψ` is symplectic and pulls `λ'` back to
+  `ι_Y σ_W` (the conjunct of `HasCollapsingFilling` that 26f uses only
+  inside its proof). So Corollary 4 needs that pull-back, as the review
+  of #12651 asked, but only through this equation, which 29g states.
+  Corollary 8 keeps its name and file.
+- *Stable sets on a domain with boundary.* `Weinstein/Handle/StableDisc.lean`
+  is about a Weinstein structure on a boundaryless manifold, with the
+  flow `hW.flow`. On a domain `W` with boundary, `Y` is not complete on
+  the interior, so these results apply to the completion `Ŵ`, which
+  `IsWeinsteinDomain.exists_isWeinsteinStructure_completion` makes a
+  Weinstein manifold, with a function `F` equal to `f` off a thin
+  collar, `{F ≤ c}` the image of `W` (`preimage_Iic_completion_eq_range`)
+  and every critical point below `c`
+  (`criticalPoints_completion_subset_preimage_Iio`). What they give
+  there: `f ≤ f p` on the stable set of `p` (`apply_le_of_mem_stableSet`),
+  the local stable disc (`exists_localStableDisc`,
+  `exists_isOpen_stableSet_inter_subset_image_ball`), and the isotropy
+  of every map into a stable set
+  (`interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`,
+  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`), and,
+  from `Morse/TrappedOrbit.lean`, that a forward orbit staying in a
+  compact set with finitely many critical points lies in the stable set
+  of one of them (`exists_mem_stableSet_of_forall_flow_apply_mem`, with
+  the sublevel case `IsGradientLike.exists_mem_stableSet_of_isCompact`).
+  What is missing: (1) the stable set as a union of embedded discs, not only near `p` (29i); (2) the passage
+  between orbits in the interior of `W` and orbits of `Ŵ` that stay in
+  `{F < c}`, with the critical points and their nondegeneracy (29j).
+- *Isotropic in which sense.* No predicate is added, as in *Stable discs*:
+  each stable set is the union of the ranges of countably many smooth
+  embeddings `d j` of `EuclideanSpace ℝ (Fin m)`, `m` the Morse index,
+  each through `p` and pulling the symplectic form back to zero, with
+  `2 * m` at most the dimension. The library has no global stable
+  manifold theorem for Weinstein fields (Tau Ceti's
+  `IsAdaptedPseudoGradient.exists_isSmoothEmbedding_stableSet` needs a
+  field that is linear in a Morse chart, on a compact manifold), so the
+  discs are not claimed to form one injectively immersed disc.
+- *The skeleton* gets no definition, as in Corollary 8: it is the set of
+  points of the interior of `W` from which an integral curve of `Y`
+  (`IsMIntegralCurveOn … (Ici 0)`) starts.
+
+**Steps.**
+
+- 29e, `Complement/Basic.lean`: in the setting of
+  `exists_isSteinFunction_and_isWeinsteinDomain_compl`, with the metric
+  `hc.riemannianBundle`, rescaled unitary charts `D`, and an
+  asymptotically holomorphic `s₀` with
+  `IsUniformlyTransverse J α η₀ s₀`, `0 < η₀` (a sketch; the building
+  issue fixes the instance arguments):
+
+  ```lean
+  theorem RescaledUnitaryCharts.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
+      … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
+      ∀ᶠ k : ℕ in Filter.atTop, ∃ (s : Π x, PowerBundle P k x)
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)),
+        (∀ x, s x = 0 → ‖(0, 1)-part of powerConnection α k s x‖ <
+          ‖(1, 0)-part of powerConnection α k s x‖) ∧
+        IsQuasiholomorphic J α k (1 / 2) s ∧
+        (∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+          IsManifoldNondegenerateCriticalPoint I
+            (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) ∧
+        ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
+          Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0}
+  ```
+
+  The domination is written as in row 28. The proof is that of row 28
+  from Lemma 14 on (`exists_isUniformlyTransverseDel`,
+  `IsUniformlyTransverseDel.exists_isQuasiholomorphic`, and the
+  domination at the zeros of `s k` from that of `s₁ k`), and the
+  diffeotopy is 29d,
+  `IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet`,
+  for `s₀`, `s₁`, `η = η₀ / 2` and the homotopy bound of Lemma 14 as `ht`,
+  at `t = 1`, where the right side is `{x | s₁ k x = 0}` by `simp`, which
+  is `{x | s k x = 0}` by the zero-set conjunct of Proposition 13. Row
+  28's milestone keeps its statement and gets a shorter proof: the
+  empty case as now, then this theorem for the `s₀` of
+  `exists_isUniformlyTransverse`, and the theorems of rows 26 and 27.
+  The module docstring adds Remark 3 [Giroux2017] and [Auroux1997] to
+  its references. 150 lines.
+- 29f, `Complement/DiscBundle/Basic.lean`: Corollary 8 with a small
+  correction. `exists_discBundleOpens_diffeomorph_compl_zeroSet` gets the
+  hypotheses `{U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε)`
+  of `exists_isStrongFilling_compl_zeroSet`, and after `hh` the
+  conjuncts `tsupport h ⊆ U` and
+  `letI := hc.riemannianBundle; ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε`.
+  The proof passes `hU` and `hε` to
+  `exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive` in
+  place of `Filter.univ_mem` and `one_pos`, and keeps the two bounds that
+  it now drops. A refactor of one theorem, which nothing uses yet.
+  80 lines.
+- 29g, `Complement/Weinstein.lean`: with the hypotheses of
+  `exists_isWeinsteinDomain_compl_zeroSet`,
+
+  ```lean
+  theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet … :
+      ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+        HasDiscBundleEmbedding ι.toContMDiffMap k σ hα (SmoothForm.mpullback ι ι.contMDiff σ)
+          (nonzeroOpens hs) λ' (correctedLiouvilleField k α hα hs hσ' hh) (fun z ↦ ι z) ∧
+        ∃ W … Ψ, -- the conclusion of `exists_isWeinsteinDomain_compl_zeroSet`
+          … ∧
+          (∀ x : (𝓡∂ (n + 1)).interior W,
+            mfderiv (𝓡 (n + 1)) I Ψ x (Y x) = correctedLiouvilleField k α hα hs hσ' hh (Ψ x)) ∧
+          ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x),
+            IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1))
+              (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) x
+  ```
+
+  with `λ' = zeroSetPrimitive α k hα hs - dh` and `hσ'` as in 29f. The
+  proof is that of 26f with 29f, for 26f's `U` and `ε`, in place of
+  Proposition 5. The field equation is the pointwise identity that 26f
+  proves for the gradient-like estimate, together with the nondegeneracy
+  of `σ` on `nonzeroOpens hs` (`correctedLiouvilleField` is the
+  `σ`-dual of `λ'`). The critical points: where the height `H` is
+  `≥ 0`, `dH(Y) = 1`, so `Y ≠ 0`, and the gradient-like inequality of
+  `IsWeinsteinDomain` gives `df(Y) > 0`. So every critical point of `f`
+  has `H < 0`. There `f = φ ∘ q` near the point, by the conjunct of
+  `IsStrongFilling.exists_isWeinsteinDomain_of_height` that 26f now
+  drops, and `φ ∘ Ψ` is Morse by `isMorse_neg_log_norm` and
+  `IsMorse.comp_isLocalDiffeomorph`. `exists_isWeinsteinDomain_compl_zeroSet`
+  keeps its statement and is proved from this theorem. An empty `M` is
+  treated as in 26f. 250 lines.
+- 29i, `Weinstein/Handle/StableManifold.lean`: for
+  `hW : IsWeinsteinStructure ω X f` on a Hausdorff boundaryless `M` and a
+  nondegenerate critical point `p` of index `m = manifoldMorseIndex f p`,
+
+  ```lean
+  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_iUnion_range_eq_stableSet
+      (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+      ∃ d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M,
+        (∀ j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) 𝓘(ℝ, E) ∞ (d j)) ∧ (∀ j, d j 0 = p) ∧
+        (∀ j, SmoothForm.mpullback (d j) (hd j) ω = 0) ∧
+        ⋃ j, range (d j) = hW.flow.stableSet p
+  ```
+
+  (`hd j` the smoothness of `d j`). With a local stable disc `D`
+  (`exists_localStableDisc`), `d j` is `hW.flow (-j)` after `D.ι` on the
+  ball of radius `D.ρ`, read through Mathlib's
+  `OpenPartialHomeomorph.univBall 0 D.ρ` and a linear isometry of
+  `EuclideanSpace ℝ (Fin m)` onto `A.stableSubspace`, whose dimension is
+  `m` by `IsGradientLike.finrank_range_eq_manifoldMorseIndex`. `D.ι` is
+  an embedding on the ball since it is an immersion there with the
+  continuous left inverse `D.π`, and the flow maps are diffeomorphisms
+  (`flowDiffeomorph`). The union is the stable set by
+  `exists_isOpen_stableSet_inter_subset_image_ball`, since every forward
+  orbit in the stable set enters that open set at some integer time.
+  The pull-back is zero by
+  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`, since the
+  stable set is invariant under the flow. 300 lines.
+- 29j, `Weinstein/Skeleton.lean`: for `hW : IsWeinsteinDomain σ Y f c`
+  on a compact Hausdorff `W` whose interior critical points are all
+  nondegenerate, with `Y'` the restriction of `Y` to the interior and
+  `C` the critical points of `f` on the interior:
+
+  ```lean
+  theorem IsWeinsteinDomain.exists_isSmoothEmbedding_iUnion_range_eq_skeleton … :
+      C.Finite ∧ ∃ d : ∀ p : C, ℕ →
+          EuclideanSpace ℝ (Fin (manifoldMorseIndex (𝓡 (n + 1)) f' p)) → (𝓡∂ (n + 1)).interior W,
+        (∀ p, 2 * manifoldMorseIndex (𝓡 (n + 1)) f' p ≤ n + 1) ∧
+        (∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) (𝓡 (n + 1)) ∞ (d p j)) ∧
+        (∀ p j, d p j 0 = p) ∧
+        (∀ p j, SmoothForm.mpullback (d p j) _ σ' = 0) ∧
+        {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W, γ 0 = x ∧ IsMIntegralCurveOn γ Y' (Ici 0)} =
+          ⋃ p, ⋃ j, range (d p j)
+  ```
+
+  with `f'` and `σ'` the restrictions of `f` and `σ` to the interior.
+  The steps, in the completion `Ŵ` with the function `F` of
+  `exists_isWeinsteinStructure_completion`: the critical points of `F`
+  are the images of `C` (`criticalPoints_completion_subset_preimage_Iio`,
+  `dF(Ŷ) > 0` on the collar and the end, and `F = f` off the collar,
+  where `toCompletion` is a local diffeomorphism) and are nondegenerate,
+  hence finitely many (Tau Ceti's
+  `IsMorse.finite_criticalPoints_inter_preimage_Iic`). `toCompletion`
+  carries integral curves of `Y'` to integral curves of the completion
+  field (the lemma `mfderiv_toCompletion_apply_of_mem_interior` of
+  `Liouville/Completion.lean`, made public), and an orbit of `Ŵ` that
+  stays in `{F < c}` comes back to the interior, since `{F = c}` is the
+  image of `∂W` (`preimage_singleton_completion_eq_image_boundary`). A
+  forward orbit from the skeleton stays in the compact `{F ≤ c}`, so
+  `exists_mem_stableSet_of_forall_flow_apply_mem` for `K = {F ≤ c}`,
+  applied to the Weinstein structure of `Ŵ`, puts it in a stable set;
+  conversely the stable set of a critical
+  point `p̂` lies in `{F ≤ F p̂} ⊆ {F < c}`. The discs are those of 29i
+  in `Ŵ`, read back in the interior, and `completionForm` restricts to
+  `σ` there. The index bound is
+  `IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`. The module
+  docstring points to `Liouville/Skeleton.lean` (23a), which has the
+  same basename and is about the skeleton of a completion. 350 lines.
+- 29, `Complement/Skeleton.lean`: Corollary 4, first for one section, with
+  the hypotheses of `exists_isWeinsteinDomain_compl_zeroSet`:
+
+  ```lean
+  theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet … :
+      ∃ W … Ψ, -- the conclusion of `exists_isWeinsteinDomain_compl_zeroSet`
+        … ∧
+        ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M),
+          (∀ p, (p : M) ∈ nonzeroOpens hs) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
+          (∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) I ∞ (d p j)) ∧ (∀ p j, d p j 0 = p) ∧
+          (∀ p j, SmoothForm.mpullback (d p j) _ σ = 0) ∧
+          ∃ (V : TopologicalSpace.Opens M)
+            (Θ : discBundleOpens (ι *ᵖ P) k ≃ₘ⟮(𝓘(ℝ, E')).prod 𝓘(ℝ, PowerModel k), I⟯ V),
+            (∀ z, (Θ (discBundleZeroSection 𝓘(ℝ, E') (ι *ᵖ P) k z) : M) = ι z) ∧
+            SmoothTwoForm.IsSymplecticMap
+              (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
+              (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+            (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) ''
+              {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W, γ 0 = x ∧ IsMIntegralCurveOn γ Y' (Ici 0)} ∧
+            (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
+  ```
+
+  `C` is the image under `Ψ` of the critical points of `f` on the
+  interior, `m p` the Morse index there, and `d p j` is `Ψ` after the
+  disc of 29j (`Ψ` is symplectic). The skeleton, the union of the stable
+  sets of the finitely many critical points, is thus a finite union of
+  isotropic parts of dimension at most half that of `M`, and its
+  complement is the image of the whole disc bundle of area `1/k` with
+  the model form. The proof: 29g gives `h`, `HasDiscBundleEmbedding` and
+  the field equation. Since `dΨ` carries `Y'` to `X'`, `Ψ` carries the
+  skeleton of `Y'` onto the set of points of `M ∖ Z` with a forward
+  integral curve of `X'` on `Ici 0`, which is the complement of `V` by
+  `hasDiscBundleEmbedding_def`. 29j gives the rest. Then for Giroux's
+  hypersurfaces, in the setting of 29e:
+
+  ```lean
+  theorem RescaledUnitaryCharts.IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
+      … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
+      ∀ᶠ k : ℕ in Filter.atTop, ∃ s hs hdom,
+        -- the Stein conclusion of `exists_isSteinFunction_and_isWeinsteinDomain_compl`
+        (∃ N … ψ e, …) ∧
+        -- the conclusion of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
+        (∃ W … Ψ, … ∧ ∃ C m d, … ∧ ∃ V Θ, …) ∧
+        ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
+          Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0}
+  ```
+
+  from 29e, `exists_isSteinFunction_compl_zeroSet` and the theorem above,
+  as row 28 is proved; for an empty `M` everything is empty, as there.
+  So the hypersurface of row 28, built from any Donaldson sequence `s₀`,
+  is the image of the zero set of `s₀ k` under the time-one map of a
+  compactly supported Hamiltonian diffeotopy (Remark 3), and has
+  Corollary 4. The module docstring cites [Giroux2017], Remark 3 and
+  Corollary 4, and [Auroux1997], and points to `Liouville/Skeleton.lean`
+  and `Weinstein/Skeleton.lean`. 250 lines.
+
+29e builds on 29d; 29f on merged files only (row 23); 29g on 29f; 29i
+on merged files only (rows 5 and 15d); 29j on 29i; row
+29 on 29e, 29g and 29j. Row 29 reaches 29a, 29c and 29z4 only through
+29d, so its building issues carry #15185 (29d) as a blocker in their
+place, and keep #3547 (row 23) and #3552 (row 28).
 
 ## What the part uses
 
@@ -21503,8 +21791,8 @@ lines.
   and `Lefschetz/Perturbation/DisjointBalls.lean`.
 - *Smooth families*: smooth families of forms, fields and functions, in
   `Homotopy.lean`; *Moser isotopy*, in `Stein/FiniteType.lean` (27c);
-  *Hamiltonian flows*, in `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
-  (29d).
+  *Hamiltonian flows*, in `IsotopyExtension/SymplecticSubmanifold.lean`
+  (29c), which 29d reaches through that file.
 - *Parallel transport* (merged): transport along curves of the base of a
   proper submersion, in 29z4.
 - The library: `dC_mapCoeff_ofReal` and
@@ -21774,7 +22062,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 29z3 | The zero set of a family of transverse sections in space-time | `VectorBundle/ZeroSet/SpaceTime.lean` | — | 250 |
 | 29z4 | The isotopy of the zero sets of a family of transverse sections | `VectorBundle/ZeroSet/Isotopy.lean` | 29z1, 29z2, 29z3 | 300 |
 | 29d | Giroux's Remark 3 for a uniformly transverse homotopy of sections | `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean` | 29a, 29c, 29z4 | 150 |
-| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28, 29d | 500 |
+| 29e | Giroux's sections for a given Donaldson sequence, with Remark 3's Hamiltonian isotopy | `Complement/Basic.lean` | 29d | 150 |
+| 29f | Corollary 8 with a small correction | `Complement/DiscBundle/Basic.lean` | — | 80 |
+| 29g | The Weinstein domain of the complement with the disc bundle of Corollary 8 | `Complement/Weinstein.lean` | 29f | 250 |
+| 29i | Stable sets as unions of embedded isotropic discs | `Weinstein/Handle/StableManifold.lean` | — | 300 |
+| 29j | The skeleton of a Weinstein domain | `Weinstein/Skeleton.lean` | 29i | 350 |
+| 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 29e, 29g, 29j | 250 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
 are steps of row 14d8, and 14d15a and 14d15b of row 14d15. 14d8a
@@ -21792,7 +22085,7 @@ of #13191, 14d8f the margin of `Ψst` and 14d8 the second and third
 building issues of #13192. Rows 19e1–19e8 are the building issues of the
 design issue 19e, which row 19d4 builds on. Rows 29z1–29z4 are steps of
 Remark 3 in row 29; row 29d, Remark 3 for a homotopy of sections,
-builds on 29z4 and is a step of row 29.
+builds on 29z4 and is a step of row 29, as are 29e–29g, 29i and 29j.
 
 Issues 1, 2 and 3 can start at once. The first milestone is proved in
 issue 21 and the second in issue 28. Issues 13 and 17 are design issues:
