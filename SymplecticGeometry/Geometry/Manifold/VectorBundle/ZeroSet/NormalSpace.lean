@@ -70,15 +70,6 @@ instances, since the normal spaces already carry their quotient topology.
 * `SymplecticGeometry.normalSpaceEquivOfTransverseSection`: the isomorphism of the normal space
   of the zero set at `z` with `E'_z`, sending the normal class of `v` to `L_z v`
   (`SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`).
-* `SymplecticGeometry.sectionLinearization_tangentSpaceCast_mfderiv_eq_zero_of_mem_tangentRange`,
-  `SymplecticGeometry.sectionLinearization_tangentSpaceCast_mfderiv`: for an embedding `j` of the
-  zero set into a manifold `Y` and a map `Φ : Y → X` with `Φ ∘ j = f` near `z`, the map
-  `L_z ∘ D Φ (j z)` vanishes on the tangent range of `j` at `z`, and its value at `w` is the image
-  of the normal class of `w` under Tau Ceti's normal map `TauCeti.SmoothEmbedding.normalMap` of
-  the square followed by the isomorphism above. This is the step of [Giroux2017], Section A, where
-  the derivative of the section at its zero set is shown to vanish on the tangent space of the
-  zero set; the proofs use Tau Ceti's `TauCeti.SmoothEmbedding.tangentRange_le_comap_mfderiv` and
-  `TauCeti.SmoothEmbedding.normalMap_normalClass`.
 * `SymplecticGeometry.continuous_normalSpaceEquivOfTransverseSection`: its total-space map into
   `E'` is continuous for the quotient topology of the normal bundle.
 * `SymplecticGeometry.contMDiff_normalSpaceEquivOfTransverseSection`,
@@ -103,7 +94,6 @@ instances, since the normal spaces already carry their quotient topology.
 ## References
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A
 -/
 
 public section
@@ -203,58 +193,6 @@ theorem normalSpaceEquivOfTransverseSection_symm_apply (z : ↥{x : X | s x = 0}
       (ofTransverseSection hm hsm hs hE).isImmersion.normalClass z hm v := by
   let := transverseZeroSetChartedSpace hm hsm hs hE
   rw [ContinuousLinearEquiv.symm_apply_eq, normalSpaceEquivOfTransverseSection_normalClass]
-
-section Extension
-
-variable {V' G' Y : Type*} [NormedAddCommGroup V'] [NormedSpace 𝕜 V'] [TopologicalSpace G']
-  {I' : ModelWithCorners 𝕜 V' G'} [TopologicalSpace Y] [ChartedSpace G' Y] {n : ℕ∞ω}
-
-/-- **The linearization along an extension of the zero set kills its tangent vectors.** Let `j`
-embed the zero set of a transverse section `s` into a manifold `Y`, and let `Φ : Y → X` satisfy
-`Φ ∘ j = ι` near `z`, where `ι` is the inclusion of the zero set. Then the linearization of `s`
-at `ι z` vanishes on the image under `D Φ (j z)` of each vector tangent to `j` at `z`, carried
-from `Φ (j z)` to `ι z`. -/
-theorem sectionLinearization_tangentSpaceCast_mfderiv_eq_zero_of_mem_tangentRange (hn : n ≠ 0)
-    {z : ↥{x : X | s x = 0}} {Φ : Y → X}
-    (j : letI := transverseZeroSetChartedSpace hm hsm hs hE
-      SmoothEmbedding 𝓘(𝕜, E) I' n ↥{x : X | s x = 0} Y)
-    (hΦ : Φ ∘ j =ᶠ[𝓝 z] ofTransverseSection hm hsm hs hE)
-    {w : TangentSpace I' (j z)}
-    (hw : letI := transverseZeroSetChartedSpace hm hsm hs hE
-      w ∈ j.isImmersion.tangentRange z hn) :
-    sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z)
-      (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE z)
-        (mfderiv I' J Φ (j z) w)) = 0 := by
-  let := transverseZeroSetChartedSpace hm hsm hs hE
-  have h := j.tangentRange_le_comap_mfderiv (ofTransverseSection hm hsm hs hE) (u := _root_.id)
-    hn hm hΦ hw
-  rwa [Submodule.mem_comap, tangentRange_ofTransverseSection hm hsm hs hE (_root_.id z),
-    LinearMap.mem_ker] at h
-
-/-- **The linearization along an extension of the zero set factors through the normal space.**
-With `j`, `Φ` as in
-`SymplecticGeometry.sectionLinearization_tangentSpaceCast_mfderiv_eq_zero_of_mem_tangentRange`,
-the linearization of `s` at `ι z` applied to `D Φ (j z) w`, carried to `ι z`, is the image of the
-normal class of `w` along `j` under the normal map `TauCeti.SmoothEmbedding.normalMap` of the
-square `Φ ∘ j = ι` followed by `SymplecticGeometry.normalSpaceEquivOfTransverseSection`. -/
-theorem sectionLinearization_tangentSpaceCast_mfderiv (hn : n ≠ 0)
-    {z : ↥{x : X | s x = 0}} {Φ : Y → X}
-    (j : letI := transverseZeroSetChartedSpace hm hsm hs hE
-      SmoothEmbedding 𝓘(𝕜, E) I' n ↥{x : X | s x = 0} Y)
-    (hΦ : Φ ∘ j =ᶠ[𝓝 z] ofTransverseSection hm hsm hs hE)
-    (w : TangentSpace I' (j z)) :
-    letI := transverseZeroSetChartedSpace hm hsm hs hE
-    sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z)
-        (tangentSpaceCast J (Φ (j z)) (ofTransverseSection hm hsm hs hE z)
-          (mfderiv I' J Φ (j z) w)) =
-      normalSpaceEquivOfTransverseSection hm hsm hs hE z
-        (j.normalMap (ofTransverseSection hm hsm hs hE) (u := _root_.id) hn hm hΦ
-          (j.isImmersion.normalClass z hn w)) := by
-  let := transverseZeroSetChartedSpace hm hsm hs hE
-  rw [normalMap_normalClass]
-  exact (normalSpaceEquivOfTransverseSection_normalClass hm hsm hs hE z _).symm
-
-end Extension
 
 /-- **The tangent space of the zero set as the kernel of the linearization.** At a point `z` of
 the zero set of a transverse section `s`, the differential of the inclusion of the zero set at `z`
