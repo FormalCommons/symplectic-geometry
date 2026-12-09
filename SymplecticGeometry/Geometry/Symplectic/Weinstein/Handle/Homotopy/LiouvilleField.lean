@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
