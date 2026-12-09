@@ -257,6 +257,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [T2Space M]
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
 
+omit [FiniteDimensional ℝ E] in
+/-- A point of a local stable graph of `g` over the range of `P` is `P u + g (P u)`. -/
+private theorem eq_add_of_mem_localStableGraph {P : E →L[ℝ] E} (hP : IsIdempotentElem P)
+    {g : E → E} (hPg : ∀ z, P (g z) = 0) {Φ : E → Prop} {ρ : ℝ}
+    (hset : {u | Φ u ∧ ‖P u‖ ≤ ρ} = (fun z ↦ z + g z) '' (Set.range P ∩ closedBall 0 ρ))
+    {u : E} (hu : Φ u) (huP : ‖P u‖ ≤ ρ) : u = P u + g (P u) := by
+  have hmem : u ∈ {u | Φ u ∧ ‖P u‖ ≤ ρ} := ⟨hu, huP⟩
+  rw [hset] at hmem
+  obtain ⟨w, ⟨⟨v, hv⟩, -⟩, hw⟩ := hmem
+  simp only at hw
+  have hPu : P u = w := by
+    rw [← hw, map_add, hPg, add_zero, ← hv, ← mul_apply_eq_comp, hP.eq]
+  rw [hPu, hw]
+
 namespace IsWeinsteinStructure
 
 variable (hW : IsWeinsteinStructure ω X f)
@@ -468,20 +482,6 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
         (by exact_mod_cast le_top)
     exact hsymm.comp z (hF m z hgz).contMDiffAt
   -- A confined forward solution that starts over the ball starts on the graph of `g`.
-  have hgraph (c : ℝ → E) (hc : IsIntegralCurveOn c
-      (fun _ w ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p + w)) (Ici 0))
-      (hcr : MapsTo c (Ici 0) (closedBall 0 r)) (hcP : ‖P (c 0)‖ ≤ ρ) :
-      c 0 = P (c 0) + g (P (c 0)) := by
-    have hmem : c 0 ∈ {u : E | (∃ c : ℝ → E, IsIntegralCurveOn c
-        (fun _ w ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p + w)) (Ici 0) ∧
-          c 0 = u ∧ MapsTo c (Ici 0) (closedBall 0 r)) ∧ ‖P u‖ ≤ ρ} :=
-      ⟨⟨c, hc, rfl, hcr⟩, hcP⟩
-    rw [hset] at hmem
-    obtain ⟨u, ⟨⟨v, hv⟩, -⟩, hu⟩ := hmem
-    simp only at hu
-    have hPu : P (c 0) = u := by
-      rw [← hu, map_add, hPg, add_zero, ← hv, ← mul_apply_eq_comp, hP.eq]
-    rw [hPu, hu]
   have hinv (T : ℝ) (x : M) : hW.flow (-T) (hW.flow T x) = x := by simp
   have hQ (x : E) : P x ∈ S := hPS ▸ LinearMap.mem_range_self (P : E →ₗ[ℝ] E) x
   set Q : E →L[ℝ] S := P.codRestrict S hQ
@@ -516,11 +516,11 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
     have hιh : ∀ᶠ w in 𝓝 z, ι (h w) = hW.flow T (ι w) := hev.mono fun w ⟨hw, hhw⟩ ↦ by
       rw [hnorm] at hhw
       obtain ⟨hwi, hwmaps, -⟩ := hy w (hball w hw)
-      have hgw := hgraph (fun s ↦ y w (s + T))
-        ((hwi.comp_add T).mono fun s hs ↦ by
+      have hgw := eq_add_of_mem_localStableGraph hP hPg hset ⟨fun s ↦ y w (s + T),
+        (hwi.comp_add T).mono fun s hs ↦ by
           rw [mem_vadd_set_iff_neg_vadd_mem, neg_neg, vadd_eq_add, mem_Ici]
-          exact add_nonneg hT0 hs)
-        (fun s hs ↦ hwmaps (mem_Ici.2 (add_nonneg hs hT0)))
+          exact add_nonneg hT0 hs,
+        rfl, fun s hs ↦ hwmaps (mem_Ici.2 (add_nonneg hs hT0))⟩
         (by simpa using hhw.le.trans (min_le_left _ _))
       simp only [zero_add] at hgw
       rw [(horb w hw T hT0).2, hgw]
@@ -596,7 +596,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
       calc ‖P (Y 0)‖ ≤ ‖P‖ * (ρ / (‖P‖ + 1)) :=
             P.le_opNorm_of_le (by rw [hY0]; exact hxb.le.trans (min_le_right _ _))
         _ < ρ := h1
-    have hw := hgraph Y hYi (fun t ht ↦ mem_closedBall_zero_iff.2 (hcx t ht).2) hPY.le
+    have hw := eq_add_of_mem_localStableGraph hP hPg hset
+      ⟨Y, hYi, rfl, fun t ht ↦ mem_closedBall_zero_iff.2 (hcx t ht).2⟩ hPY.le
     refine ⟨Q (Y 0), by simpa [hQP] using hPY, ?_⟩
     simp only [hι, hQP]
     rw [← hw, hY0, hκ, centeredExtChartAt_apply, add_sub_cancel,
@@ -986,7 +987,7 @@ theorem interior_apply_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
     RoughForm.interior X ω.val (γ y) ![mfderiv I' 𝓘(ℝ, E) γ y v] = 0 := by
   rw [← mpullback_apply_one, hW.mpullback_interior_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
-  rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
 
 /-- **Stable sets are isotropic.** Let `(ω, X, f)` be a Weinstein structure, `p` a nondegenerate
 critical point of `f`, and `γ : N → M` differentiable at `y`, with range in the stable set of
@@ -1001,7 +1002,7 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
     ω.val (γ y) ![mfderiv I' 𝓘(ℝ, E) γ y v, mfderiv I' 𝓘(ℝ, E) γ y w] = 0 := by
   rw [← mpullback_apply_pair, hW.mpullback_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
-  rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
 
 /-- **Smooth maps into a stable set pull `ω` back to zero.** Let `(ω, X, f)` be a Weinstein
 structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` a smooth map with range in

@@ -496,7 +496,8 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
   have hcs (ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
       ψ.val ∈ compactlySupportedClosedForms _ _ 2 :=
     (compactlySupportedClosedForms_eq_closedForms _ 2).ge ψ.property
-  have hφψ := integralTopForm_wedge_self_eq_of_sub_mem_exactForms oM even_two (hcs φ) (hcs ψ) hex
+  have hφψ := integralTopForm_wedge_self_eq_of_sub_mem_exactForms oM (hcs φ)
+    ((mem_compactlySupportedClosedForms _).mp (hcs ψ)).1 hex
   rw [← SmoothForm.coe_wedge, ← SmoothForm.coe_wedge, hψ] at hφψ
   -- `∫ ψ ∧ ψ = 2c ∫_S β + c² ∫ Θ ∧ Θ`, by the general computation for sphere bundles.
   obtain ⟨b⟩ : Nonempty S := inferInstance
