@@ -427,9 +427,6 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     have := PowerModel.finrank_real_eq_two k
     exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hβ hcurv hk
       hs).to_subtype
-  have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
@@ -437,10 +434,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
   obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ :=
     exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
       hι (Nat.eq_sub_of_add_eq' hE) L
-      (by
-        rw [show L = normalSpaceEquivOfTransverseSection (by simp) hs hT hE from
-          funext (normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE)]
-        exact contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
+      (contMDiff_normalSpaceEquivOfNormDbarLt hc _ D hs hdom hE)
       (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc
         (PowerBundle.finrank_eq_one P k) D hs hdom hE)
   refine ⟨c, hcs, hc0, Φ, hr₀, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
