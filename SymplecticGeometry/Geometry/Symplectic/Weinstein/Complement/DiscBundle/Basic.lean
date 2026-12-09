@@ -73,6 +73,8 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 (Giroux's Proposition 5), with `Z` the zero set of `s`, `ι` its inclusion, `S` as there and
 `pr : S → Z` its projection (`π` there), there is a function `h : M → ℝ`, smooth on the
 complement `nonzeroOpens hs` of `Z`, such that
+* `h` is small, as in `exists_isStrongFilling_compl_zeroSet`: its support closure lies in the
+  given neighbourhood `U` of `Z`, and `‖s x‖ * ‖dh x‖ ≤ ε` off `Z`, for the given `ε > 0`;
 * the filling conclusion `HasCollapsingFilling` of `exists_isStrongFilling_compl_zeroSet` holds
   for this `h`: a compact strong filling `W` with `U = univ`, a continuous map `q : W → M`, a
   diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of the interior of `W` onto
@@ -115,11 +117,14 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
-    [Nonempty M] :
+    {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      tsupport h ⊆ U ∧
+      (letI := hc.riemannianBundle
+        ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
       HasCollapsingFilling n σ (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
@@ -139,14 +144,14 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
-  obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, -, -⟩ :=
+  obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
-      hdom hE Filter.univ_mem one_pos
+      hdom hE hU hε
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
     ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁ hbandr hprim
-  refine ⟨h, hh, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
+  refine ⟨h, hh, hhU, hsmall, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]
   exact hΦι _
 
