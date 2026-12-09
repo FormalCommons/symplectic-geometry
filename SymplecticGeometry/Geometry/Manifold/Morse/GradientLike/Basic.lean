@@ -169,6 +169,12 @@ theorem mvfderiv_apply_pos_of_mul_le
 
 namespace IsGradientLike
 
+/-- On an empty manifold, every field is gradient-like for every function. -/
+theorem of_isEmpty [IsEmpty M] (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) :
+    IsGradientLike f X :=
+  ⟨⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩, fun _ ↦ 1,
+    continuous_const, fun _ ↦ one_pos, isEmptyElim⟩
+
 /-- A gradient-like field increases `f` strictly at every point that is not critical for `f`. -/
 theorem mvfderiv_apply_pos (hX : IsGradientLike f X) {x : M}
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by

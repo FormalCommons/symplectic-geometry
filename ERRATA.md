@@ -200,7 +200,7 @@ Each entry has this form:
   Weinstein domain that `design/stein-weinstein.md` calls `W`. The entry
   also concerns the Stein conclusion that `design/stein-weinstein.md` gives
   `Complement/Stein.lean` (row 27) and
-  `exists_steinFunction_and_weinsteinDomain_compl` (row 28).
+  `exists_isSteinFunction_and_isWeinsteinDomain_compl` (row 28).
 - **Error:** Section C announces that it derives Theorem 1 from Theorem 2,
   and ends with the proof of Lemma 19. What it proves is Corollary 18: on
   the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex

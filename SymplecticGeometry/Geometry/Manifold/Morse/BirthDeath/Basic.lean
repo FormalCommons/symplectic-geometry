@@ -762,6 +762,11 @@ theorem isGeneralizedMorse_iff : IsGeneralizedMorse E f ↔
 
 namespace IsGeneralizedMorse
 
+variable (E) in
+/-- Every function on an empty manifold is generalized Morse. -/
+theorem of_isEmpty [IsEmpty M] (f : M → ℝ) : IsGeneralizedMorse E f :=
+  ⟨isEmptyElim, fun x ↦ isEmptyElim x⟩
+
 /-- A generalized Morse function is smooth. -/
 theorem contMDiff (hf : IsGeneralizedMorse E f) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f :=
   hf.1
