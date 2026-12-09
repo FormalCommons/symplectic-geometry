@@ -367,8 +367,8 @@ For the tube `Φ` around the zero set `Z` of a transverse section, `f` the inclu
 `g = Φ ∘ discBundlePolar _ k` on an open set of the `(φ, r)` where it is smooth, and `ŝ` the
 Hadamard quotient along `g`, the map `j φ = (φ, 0)` satisfies these hypotheses
 with `c φ = √(c' (π φ))` for the function `c'` of the tube
-(`PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero`): on the slice `r = 0`, the
-extended form is `-(2πk)⁻¹` times the connection form of the frame bundle. -/
+(`PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass`): on the slice
+`r = 0`, the extended form is `-(2πk)⁻¹` times the connection form of the frame bundle. -/
 theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleConnectionForm α)
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
