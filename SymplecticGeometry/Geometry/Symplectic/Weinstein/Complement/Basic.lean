@@ -10,7 +10,6 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Global
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -39,7 +38,7 @@ complement `M \ Z` is both
 
 ## Implementation notes
 
-For a nonempty `M`, the section is built in three steps, for rescaled unitary charts of
+The section is built in three steps, for rescaled unitary charts of
 `(σ, J, α)` (`SymplecticGeometry.exists_rescaledUnitaryCharts`):
 
 * an asymptotically holomorphic, uniformly transverse sequence `s₀`
@@ -57,8 +56,8 @@ The derivative of `s₁ k` is dominated by its complex-linear part at its zeros 
 (`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`,
 in the namespace `SymplecticGeometry`),
 and the covariant derivatives of `s k` and `s₁ k` agree there, since the sections agree near the
-zero set. So `s k` satisfies the hypotheses of the two theorems of the complement. For an empty
-`M`, every conclusion holds with empty manifolds `N` and `W`.
+zero set. So `s k` satisfies the hypotheses of the two theorems of the complement, which hold
+for an empty `M` too.
 
 ## References
 
@@ -179,38 +178,6 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
   -- `σ` is closed, as `-2π σ` is a curvature form, and nondegenerate, as `J` is compatible.
   have hσ : σ.IsSymplectic :=
     ⟨hα.isClosed_of_curvature_eq_smul (by simp [Real.pi_ne_zero]) hασ, hc.tames.isNondegenerate⟩
-  rcases isEmpty_or_nonempty M with hM | hM
-  · -- For an empty `M`, everything is empty: take empty manifolds `N` and `W`.
-    refine Filter.Eventually.of_forall fun k ↦ ?_
-    intro hE
-    have hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-        fun x ↦ TotalSpace.mk' (PowerModel k) x (isEmptyElim x : PowerBundle P k x) :=
-      fun x ↦ isEmptyElim x
-    have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
-    refine ⟨fun x ↦ isEmptyElim x, hs, fun x ↦ isEmptyElim x, ?_, ?_⟩
-    · let := ChartedSpace.empty F PEmpty.{u + 1}
-      refine ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, ⟨isEmptyElim, isEmptyElim⟩,
-        .ofIsEmpty, isEmptyElim, isEmptyElim, fun _ _ ↦ (Set.toFinite _).isCompact, ?_,
-        Set.toFinite _, ⟨1, one_pos, fun x ↦ isEmptyElim x⟩, .of_isEmpty _ _, ?_⟩
-      · ext x
-        exact isEmptyElim x
-      · ext x
-        exact isEmptyElim x
-    · intro ι
-      let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
-        (powerConnection α k) hs (fun x ↦ isEmptyElim x) hE
-      have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
-        (powerConnection α k) hs (fun x ↦ isEmptyElim x) hE
-      let := ChartedSpace.empty (EuclideanHalfSpace (2 * n + 1 + 1)) PEmpty.{u + 1}
-      have : IsEmpty (ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
-        ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
-      exact ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, inferInstance,
-        inferInstance, 0, isEmptyElim, isEmptyElim, 0,
-        ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty, .of_isEmpty,
-        fun x ↦ isEmptyElim (x : PEmpty),
-        SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
-        fun x ↦ isEmptyElim (x : PEmpty)⟩
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
