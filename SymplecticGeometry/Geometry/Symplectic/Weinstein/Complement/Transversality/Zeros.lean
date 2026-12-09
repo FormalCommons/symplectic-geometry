@@ -53,21 +53,22 @@ separated for the rescaled distance, and every point where `∂̄ (s k)` dominat
   `‖u 0‖ ≤ η * r / 2`, `∂ (s k)` has a zero in the chart, at chart distance at most
   `2 * η⁻¹ * ‖u 0‖` from the centre, and no other zero in the image of the closed ball of
   radius `r`.
-* `IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
-  `IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`: the
+* `IsUniformlyTransverseDel.exists_eventually_le_rescaledEDist_of_oneZeroPart_eq_zero` and
+  `IsUniformlyTransverseDel.eventually_exists_rescaledEDist_lt_of_le_norm_zeroOnePart`: the
   zeros are uniformly separated for the rescaled distance, by uniqueness in the chart centred at
-  a zero (`RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`), and
+  a zero (`RescaledUnitaryCharts.exists_eventually_le_rescaledEDist_of_chart_symm_mem`), and
   every point where `∂̄ (s k)` dominates is close to one, since the zero in the chart centred at
   it reads as a vector of norm `O(k ^ (-1/2))`
-  (`RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`).
-* `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`: Giroux's Lemma 15.
+  (`RescaledUnitaryCharts.eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`).
+* `IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`: Giroux's Lemma 15.
   If `s` is uniformly transverse in the sense of `∂` with constant `η > 0` and `κ > 0`, there
   is `ρ₁ > 0` such that for every `ρ > 0` and `k` large the zeros of `∂ (s k)` form a finite
-  set whose distinct points are at rescaled distance at least `2 * ρ₁`, and every point where
-  `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at rescaled distance less than `ρ` from one of them. The
+  set whose distinct points are at extended rescaled distance `rescaledEDist` at least `2 * ρ₁`,
+  and every point where `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at extended rescaled distance less than
+  `ρ` from one of them; `M` need not be connected. The
   inverse function theorem, with the two estimates above, gives a zero near such a point, and
   its uniqueness clause in the chart centred at a zero separates the zeros; the counting of
-  `AsymptoticallyHolomorphic/SeparatedNet.lean` (`finite_of_le_rescaledDist`) gives finiteness.
+  `AsymptoticallyHolomorphic/SeparatedNet.lean` (`finite_of_le_rescaledEDist`) gives finiteness.
 
 ## References
 
@@ -200,7 +201,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
 section Lemma15
 
 variable [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M] [I.Boundaryless]
-  [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
 variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -210,9 +211,8 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 
 include hg hJ hα hρ₀ hη hκ hs ht
 
-omit [PreconnectedSpace M] in
 /-- **A unique zero of `∂ s` in the chart centred at a point where `∂̄ s` dominates.** Under the
-hypotheses of `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`, there is
+hypotheses of `IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`, there is
 a radius `0 < r ≤ 1` such that, for `k` large, at every point `x` where
 `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` and the reading `u` of `∂ (s k)` in the chart centred at `x` has
 `‖u 0‖ ≤ η * r / 2`, there is `z` with `‖z‖ ≤ 2 * η⁻¹ * ‖u 0‖` at which `∂ (s k)` vanishes at
@@ -247,16 +247,17 @@ theorem IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zer
 
 omit hκ in
 /-- **The zeros of `∂ s` are uniformly separated.** Under the hypotheses of
-`IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`, there is `ρ₁ > 0` such
-that, for `k` large, distinct zeros of `∂ (s k)` are at rescaled distance at least `2 * ρ₁`. -/
-theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero :
+`IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`, there is `ρ₁ > 0` such
+that, for `k` large, distinct zeros of `∂ (s k)` are at extended rescaled distance at least
+`2 * ρ₁`. -/
+theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledEDist_of_oneZeroPart_eq_zero :
     ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop,
       {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
-        2 * ρ₁ ≤ rescaledDist I k a b := by
+        ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b := by
   obtain ⟨r, hr, -, hU⟩ :=
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       one_pos hs ht
-  obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
+  obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledEDist_of_chart_symm_mem hg hρ₀
     (S := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0})
     (Z := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}) hr (by
       filter_upwards [hU, Filter.eventually_ge_atTop k₀,
@@ -274,22 +275,22 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
         (huniq 0 (mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
   exact ⟨ρ₁, hρ₁, by filter_upwards [hsep] with k hk a ha b hb hab using hk a ha b hb hab⟩
 
-omit [PreconnectedSpace M] in
 /-- **A zero of `∂ s` near every point where `∂̄ s` dominates.** Under the hypotheses of
-`IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`, for every `ρ > 0` and
-`k` large, every point `y` where `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at rescaled distance less than
-`ρ` from a zero of `∂ (s k)`. -/
-theorem IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart
+`IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`, for every `ρ > 0` and
+`k` large, every point `y` where `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at extended rescaled distance
+less than `ρ` from a zero of `∂ (s k)`. -/
+theorem IsUniformlyTransverseDel.eventually_exists_rescaledEDist_lt_of_le_norm_zeroOnePart
     {ρ : ℝ} (hρ : 0 < ρ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
         ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
-      ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧ rescaledDist I k a y < ρ := by
+      ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧
+        rescaledEDist I k a y < ENNReal.ofReal ρ := by
   obtain ⟨r, hr, -, hU⟩ :=
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       hκ hs ht
   obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le D hg hJ hα hρ₀ hs
   -- The zero given by the chart centred at `y` reads as a point of norm less than any `ε`.
-  have hnear := D.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem hg hρ₀
+  have hnear := D.eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem hg hρ₀
     (S := fun k ↦ {y | κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
       ‖J.zeroOnePart (powerConnection α k (s k) y)‖})
     (Z := fun k ↦ {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}) (fun ε hε ↦ by
@@ -304,31 +305,32 @@ theorem IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_ze
         _ = ε := by field_simp) hρ
   filter_upwards [hnear] with k hk y hy using hk y hy
 
-/-- **Giroux's Lemma 15: the zeros of `∂ s`.** Let `M` be closed, Hausdorff and preconnected,
-with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and
+/-- **Giroux's Lemma 15: the zeros of `∂ s`.** Let `M` be closed and Hausdorff, not necessarily
+connected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and
 `ρ₀ > 0`. Let `s` be asymptotically holomorphic and uniformly transverse in the sense of `∂`
 with constant `η > 0`, and let `κ > 0`. There is `ρ₁ > 0` such that, for every `ρ > 0` and
 all large `k`, the zero set of the `(1,0)`-part `∂ (s k)` of `D_k (s k)` is finite, its
-distinct points are at rescaled distance `rescaledDist I k` at least `2 * ρ₁`, and every point
-`y` where `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at rescaled distance less than `ρ` from a zero. -/
-theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart :
+distinct points are at extended rescaled distance `rescaledEDist I k` at least `2 * ρ₁`, and
+every point `y` where `κ * ‖∂ (s k)‖ ≤ ‖∂̄ (s k)‖` is at extended rescaled distance less than
+`ρ` from a zero. -/
+theorem IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart :
     ∃ ρ₁ > 0, ∀ ρ > 0, ∀ᶠ k : ℕ in Filter.atTop,
       {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Finite ∧
       ({a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
-        2 * ρ₁ ≤ rescaledDist I k a b) ∧
+        ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b) ∧
       ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
           ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
         ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧
-          rescaledDist I k a y < ρ := by
+          rescaledEDist I k a y < ENNReal.ofReal ρ := by
   obtain ⟨ρ₁, hρ₁, hsep⟩ :=
-    IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero D hg hJ hα
+    IsUniformlyTransverseDel.exists_eventually_le_rescaledEDist_of_oneZeroPart_eq_zero D hg hJ hα
       hρ₀ hη hs ht
   refine ⟨ρ₁, hρ₁, fun ρ hρ ↦ ?_⟩
   filter_upwards [hsep,
-    IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D hg hJ hα
+    IsUniformlyTransverseDel.eventually_exists_rescaledEDist_lt_of_le_norm_zeroOnePart D hg hJ hα
       hρ₀ hη hκ hs ht hρ]
     with k hsepk hnear
-  exact ⟨D.finite_of_le_rescaledDist hg hρ₀ (by positivity) hsepk, hsepk, hnear⟩
+  exact ⟨D.finite_of_le_rescaledEDist hg hρ₀ (by positivity) hsepk, hsepk, hnear⟩
 
 end Lemma15
 
