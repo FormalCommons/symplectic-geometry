@@ -7,10 +7,11 @@ name: tauceti-release
 # branch has passed the commit the library pins and Tau Ceti's library,
 # toolchain or dependencies have changed on the way, and if so opens an issue
 # for the agents, unless a move is open, or a move to that commit was closed
-# (closing one skips the commit), or the last move was opened less than three
-# days ago, by UTC dates. A move costs the fleet hours and many follow-up
-# issues, so the timer opens one every three days at most; a run started by
-# hand (Run workflow) is not held to that.
+# (closing one skips the commit), or the last move was opened less than
+# MOVE_EVERY_DAYS days ago, by UTC dates. That is set to 1 below, so the
+# timer opens one move a day at most; a higher number spaces the moves out,
+# each of which costs the fleet hours and follow-up issues. A run started by
+# hand (Run workflow) is not held to it.
 # Tau Ceti's version tags, one for each Lean release, are on audited
 # commits, so the library does not wait for them. fc-worker counts this
 # workflow's issues as the project's own: its config lists github-actions[bot]
@@ -48,8 +49,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # The timer opens a move when the last one was opened at least
-          # this many days ago, by UTC dates.
-          MOVE_EVERY_DAYS: 3
+          # this many days ago, by UTC dates: with 1, on a later day.
+          MOVE_EVERY_DAYS: 1
         run: |
           set -euo pipefail
           pinned=$(jq -r '.packages[] | select(.name == "TauCeti") | .rev' lake-manifest.json)
@@ -104,7 +105,7 @@ jobs:
               [[ $last =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] || { echo "::error::unexpected date of the last move: $last"; exit 1; }
               days=$(( ($(date -u -d "$(date -u +%F)" +%s) - $(date -u -d "${last:0:10}" +%s)) / 86400 ))
               if [ "$days" -lt "$MOVE_EVERY_DAYS" ]; then
-                echo "the last move was opened on ${last:0:10}, and the timer opens the next one $MOVE_EVERY_DAYS days after that at the earliest"
+                echo "the last move was opened on ${last:0:10}, and the timer opens the next one on day $MOVE_EVERY_DAYS after that at the earliest, by UTC dates"
                 exit 0
               fi
             fi
@@ -135,7 +136,7 @@ jobs:
           5. The files taken from Tau Ceti have Tau Ceti's header, not the library's: a copy at Tau Ceti's path, or a sibling \`FromTauCeti.lean\` (\`AGENTS.md\`, *Files*). Delete each of them all of whose declarations Tau Ceti has at this commit, whether or not it breaks the build, and import Tau Ceti's file where the library imported the copy. Where Tau Ceti has only some of a copy's declarations, remove those from the copy, import Tau Ceti's file in it, and say so in its module docstring; its header and the rest of it stay, names included. Leave the other copies as they are.
           6. The library defers to Tau Ceti and repeats nothing of it (\`AGENTS.md\`, *Use what exists*), and steps 4 and 5 remove only what shares a name or is a copy. So once the pull request is open, create the issues that remove the rest: one for each top-level directory of \`TauCeti/\` in which this move adds or changes files (\`git -C .lake/packages/TauCeti diff --stat $pinned $audited -- TauCeti/\`), titled "Use Tau Ceti \`$short\`: \`<directory>\`" and labelled \`proposed\`. Mark each as blocked by this issue, so that it waits for the merge. Each says which files of Tau Ceti it covers and how to list them, and asks this: for every declaration that those files gained or changed in the move, search the whole library for the same definition, statement or notion under any name, \`private\` lemmas and steps proved inside longer proofs included. Remove the library's, and move every use to Tau Ceti's. Keep only what says more than Tau Ceti's, restated on top of it, and name it in the description.
 
-          Move to this commit even if Tau Ceti's audit moves on meanwhile: the timer opens the next move after this issue is closed, and $MOVE_EVERY_DAYS days after the day this one was opened at the earliest, by UTC dates; a run of the workflow started by hand may open it sooner. Closing this issue without a move skips this commit.
+          Move to this commit even if Tau Ceti's audit moves on meanwhile: the timer opens the next move after this issue is closed, and on day $MOVE_EVERY_DAYS after the day this one was opened at the earliest, by UTC dates; a run of the workflow started by hand may open it sooner. Closing this issue without a move skips this commit.
 
           The audit says nothing of whether Tau Ceti builds. If the Tau Ceti modules that the library imports do not build at this commit, open no pull request: comment here what fails, label this issue \`needs-human\`, and stop. A maintainer then closes it.
 
