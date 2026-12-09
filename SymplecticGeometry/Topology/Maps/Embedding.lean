@@ -21,6 +21,8 @@ The file also shows that the corestriction of an open embedding to a set contain
 an open embedding (`Topology.IsOpenEmbedding.codRestrict`), and that an inducing map whose image
 of a set `t` is closed maps each closed subset of `t` onto a closed set
 (`Topology.IsInducing.isClosed_image_of_subset`).
+It also shows that a continuous map with a left inverse that is continuous on its range is an
+embedding (`Function.LeftInverse.isEmbedding_of_continuousOn`).
 -/
 
 public section
@@ -34,6 +36,15 @@ protected theorem Topology.IsOpenEmbedding.codRestrict {X Y : Type*} [Topologica
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) (s : Set Y) (h : ∀ x, f x ∈ s) :
     IsOpenEmbedding (codRestrict f s h) :=
   .of_isEmbedding_isOpenMap (hf.isEmbedding.codRestrict s h) (hf.isOpenMap.codRestrict h)
+
+/-- A continuous map `f` with a left inverse `g` that is continuous on the range of `f` is an
+embedding. -/
+theorem Function.LeftInverse.isEmbedding_of_continuousOn {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {f : X → Y} {g : Y → X} (h : LeftInverse g f) (hf : Continuous f)
+    (hg : ContinuousOn g (range f)) : Topology.IsEmbedding f :=
+  Topology.IsEmbedding.subtypeVal.comp (Topology.IsEmbedding.of_leftInverse
+    (f := (range f).domRestrict g) (g := rangeFactorization f) (fun x ↦ h x) hg.domRestrict
+    hf.rangeFactorization)
 
 namespace Topology.IsInducing
 
