@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IntegralCurve.ForwardComplete
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableManifold
@@ -24,9 +25,10 @@ Weinstein manifold with flow `φ`. Write `Y'` for the restriction of `Y` to the 
 (Tau Ceti's `ModelWithCorners.restrictInterior`) and `j` for the inclusion of the interior in `Ŵ`.
 
 The skeleton of `W`, `SymplecticGeometry.skeleton`, is the set of interior points from which an
-integral curve of `Y'` on `[0, ∞)` starts; it is defined for any vector field on any manifold with
-boundary. This file identifies these points with those of the interior whose forward orbit under
-`φ` stays in `{F < c}`, and identifies the curves with the orbits.
+integral curve of `Y'` on `[0, ∞)` starts, the forward-complete set
+(`SymplecticGeometry.forwardCompleteSet`) of `Y'`; it is defined for any vector field on any
+manifold with boundary. This file identifies these points with those of the interior whose forward
+orbit under `φ` stays in `{F < c}`, and identifies the curves with the orbits.
 
 The inclusion `j` carries `Y'` to `Ŷ`, so a curve `Γ` in the interior is an integral curve of
 `Y'` exactly when `j ∘ Γ` is one of `Ŷ`, and the image under `j` of an integral curve of `Y'` on
@@ -97,20 +99,20 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 /-- The skeleton of a vector field `V` on a manifold `M` with boundary, with model `I`: the set of
 points `x` of the interior of `M` from which an integral curve `γ` on `[0, ∞)` of the restriction
-of `V` to the interior starts, with `γ 0 = x`. -/
-def skeleton (V : (x : M) → TangentSpace I x) : Set (I.interior M) :=
-  {x | ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0)}
+of `V` to the interior starts, with `γ 0 = x`: the forward-complete set (`forwardCompleteSet`)
+of that restriction. -/
+noncomputable def skeleton (V : (x : M) → TangentSpace I x) : Set (I.interior M) :=
+  forwardCompleteSet 𝓘(ℝ, E) (I.restrictInterior V)
 
 theorem skeleton_def (V : (x : M) → TangentSpace I x) :
-    skeleton I V =
-      {x | ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0)} :=
+    skeleton I V = forwardCompleteSet 𝓘(ℝ, E) (I.restrictInterior V) :=
   (rfl)
 
 variable {I} in
 theorem mem_skeleton_iff {V : (x : M) → TangentSpace I x} {x : I.interior M} :
     x ∈ skeleton I V ↔
-      ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0) :=
-  Iff.rfl
+      ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0) := by
+  rw [skeleton_def, mem_forwardCompleteSet_iff]
 
 end Skeleton
 
