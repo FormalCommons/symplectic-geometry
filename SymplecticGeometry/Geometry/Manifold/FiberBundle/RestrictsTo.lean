@@ -280,7 +280,7 @@ theorem mpullback_fiberInclusionMap_eq_zero_of_isSemibasic (e : Trivialization F
     TauCeti.mpullback IF IM (e.fiberInclusionMap hb) α = 0 := by
   funext v
   ext w
-  rw [TauCeti.mpullback_apply, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [TauCeti.mpullback_apply, Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply]
   exact hα.apply_eq_zero _ _ 0 (TauCeti.range_mfderiv_le_ker_mfderiv_of_eventually_eq
     (Filter.Eventually.of_forall (e.proj_fiberInclusionMap hb)) ⟨w 0, rfl⟩)
 
@@ -323,7 +323,7 @@ theorem mextDeriv_apply_eq_zero_of_mextDeriv_mpullback [IsManifold IF 2 F] [IsMa
   have h' : TauCeti.mpullback IF IM (e.fiberInclusionMap hx) (TauCeti.mextDeriv α) =
       TauCeti.mpullback IF IM (e.fiberInclusionMap hx) 0 := by
     rw [TauCeti.mpullback_mextDeriv (e.contMDiff_fiberInclusionMap he' hx) hα', h,
-      TauCeti.mpullback_zero]
+      map_zero]
   exact e.apply_eq_of_mpullback_fiberInclusionMap_eq he hx h' hu
 
 /-- **The derivative of a semibasic form on vertical vectors.** Let `e` be a trivialization of
@@ -637,7 +637,7 @@ theorem mextDeriv_glueForm_apply_of_mem_ker [IsManifold IF 2 F] [IsManifold IM 2
     (hA.contMDiff_proj.of_le (by simp)) (fun i y hy ↦ (A.trivAt i).mem_source.2 (hρ i hy))
     (fun i ↦ TauCeti.isSmoothForm_mpullback_subtypeVal_of_contMDiffOn fun y hy ↦
       ((hθ i y ((A.trivAt i).mem_source.1 hy)).of_le (by simp)).contMDiffWithinAt) x hv,
-    glueForm_apply, ContinuousAlternatingMap.sum_apply]
+    glueForm_apply, sum_apply]
   calc _ = ∑ i ∈ (ρ.fintsupport (proj x)).attach, ρ i.val (proj x) *
         TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i.val y).2)
           (TauCeti.mextDeriv (σ i.val).val) x v :=
@@ -654,7 +654,7 @@ theorem mextDeriv_glueForm_apply_of_mem_ker [IsManifold IF 2 F] [IsManifold IM 2
         TauCeti.mpullback IM IF (fun y ↦ (A.trivAt i y).2) (TauCeti.mextDeriv (σ i).val) x v
     _ = _ := by
       refine (Finset.sum_subset (ρ.finsupport_subset_fintsupport _) fun i _ hi ↦ ?_).symm.trans
-        (Finset.sum_congr rfl fun i _ ↦ by rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul])
+        (Finset.sum_congr rfl fun i _ ↦ by rw [smul_apply, smul_eq_mul])
       rw [show ρ i (proj x) = 0 by simpa [ρ.mem_finsupport] using hi, zero_mul]
 
 /-- **The glued form is smooth.** Along a smooth atlas, for a partition of unity of the base
@@ -797,7 +797,7 @@ theorem mextDeriv_glueForm_eq_zero [IsManifold IF 2 F] [IsManifold IM 2 M]
       fun y hy ↦ glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ hy),
     ← TauCeti.mpullback_mextDeriv_at ((hA.contMDiffAt_snd_trivAt hb).of_le (by simp))
       ((σ.contMDiff _).of_le (by simp)), (SmoothForm.isClosed_def _).1 hσ,
-    TauCeti.mpullback_zero]
+    map_zero]
 
 omit [IsManifold IM 1 M] in
 /-- **The glued form of a form of square zero has square zero.** Along a `C^n` atlas with
@@ -815,7 +815,7 @@ theorem wedge_glueForm_self_eq_zero {n : WithTop ℕ∞}
   funext x
   have hx := glueForm_apply_eq_mpullback_snd_trivAt hA hn hH hloc hρ
     ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt (proj x)))
-  rw [RoughForm.wedge_apply_congr hx hx, ← TauCeti.mpullback_wedge, hσ, TauCeti.mpullback_zero]
+  rw [RoughForm.wedge_apply_congr hx hx, ← TauCeti.mpullback_wedge, hσ, map_zero]
 
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base
@@ -872,7 +872,7 @@ theorem restrictsTo_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (hτ : τ.val = glueForm A ρ fun _ ↦ σ.val) : A.RestrictsTo σ τ :=
   restrictsTo_of_apply_eq_sum hA hH hρ fun x u _ ↦ by
-    rw [hτ, glueForm_apply, ContinuousAlternatingMap.sum_apply]
+    rw [hτ, glueForm_apply, sum_apply]
     refine Finset.sum_subset (ρ.finsupport_subset_fintsupport _) (fun c _ hc ↦ ?_)
       |>.trans (Finset.sum_congr rfl fun c _ ↦ ?_)
     · rw [ρ.mem_finsupport, mem_support, not_not] at hc
@@ -997,7 +997,7 @@ theorem restrictsTo_add_iff (hτ : A.RestrictsTo σ τ) (β : SmoothForm IM M �
     A.RestrictsTo σ (τ + β) ↔ ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
       TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') β.val = 0 := by
   refine forall₃_congr fun b b' hb' ↦ ?_
-  rw [Submodule.coe_add, TauCeti.mpullback_add, hτ b b' hb', add_eq_left]
+  rw [Submodule.coe_add, map_add, hτ b b' hb', add_eq_left]
 
 /-- A two-form that agrees with `τ₂` on every pair whose second vector is vertical restricts to
 `σ` along `A` when `τ₂` does: the two differ by a semibasic form, which vanishes on the
@@ -1054,7 +1054,7 @@ theorem RestrictsTo.add_sum_wedge_mpullback [IsManifold IB 1 B] {p q : ℕ}
 theorem convex_setOfPred_restrictsTo (A : Atlas F proj) (σ : SmoothForm IF F ℝ k) :
     Convex ℝ {τ : SmoothForm IM M ℝ k | A.RestrictsTo σ τ} := by
   intro τ₁ hτ₁ τ₂ hτ₂ a c _ _ hac b b' hb'
-  rw [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul, TauCeti.mpullback_add,
+  rw [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul, map_add,
     TauCeti.mpullback_smul, TauCeti.mpullback_smul, hτ₁ b b' hb', hτ₂ b b' hb', ← add_smul, hac,
     one_smul]
 
