@@ -298,18 +298,14 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
   have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
     (Nat.eq_sub_of_add_eq' hE)
   obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, hW, hq, hΨ, hqe⟩ := hW
-  -- `SmoothEmbedding.ofNormDbarLt` and `normalSpaceEquivOfNormDbarLt` are the embedding and the
-  -- normal-space equivalence of the transverse section `s`.
-  have ht := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-    (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  have hN := contMDiff_normalSpaceEquivOfNormDbarLt_symm hc (PowerBundle.finrank_eq_one P k)
+    (powerConnection α k) hs hdom hE
   refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q,
-    unitFrameToNormalSpace hs ht hE ∘ e, Ψ, hW, hq, hΨ,
+    unitFrameToNormalSpace ι hE _ hN ∘ e, Ψ, hW, hq, hΨ,
     isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp)
-      (isSmoothEmbedding_unitFrameToNormalSpace hs ht hE), ?_, fun x ↦ (hqe x).trans ?_⟩
-  · rw [normalSpaceEquivOfNormDbarLt_def]
-    exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace hs ht hE)
-  · exact congrArg _ (proj_unitFrameToNormalSpace hs ht hE (e x)).symm
+      (isSmoothEmbedding_unitFrameToNormalSpace ι hE _ hN), ?_, fun x ↦ (hqe x).trans ?_⟩
+  · exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace ι hE _ hN)
+  · exact congrArg _ (proj_unitFrameToNormalSpace ι hE _ hN (e x)).symm
 
 end SymplecticGeometry
 
