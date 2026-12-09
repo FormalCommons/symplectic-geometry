@@ -21659,25 +21659,26 @@ final row 29.
   ```lean
   theorem IsWeinsteinStructure.exists_isSmoothEmbedding_iUnion_range_eq_stableSet
       (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
-      ∃ d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M,
-        (∀ j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) 𝓘(ℝ, E) ∞ (d j)) ∧ (∀ j, d j 0 = p) ∧
-        (∀ j, SmoothForm.mpullback (d j) (hd j) ω = 0) ∧
+      ∃ (d : ℕ → EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → M)
+        (hd : ∀ j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) 𝓘(ℝ, E) ∞ (d j)),
+        (∀ j, d j 0 = p) ∧ (∀ j, SmoothForm.mpullback (d j) (hd j).contMDiff ω = 0) ∧
         ⋃ j, range (d j) = hW.flow.stableSet p
   ```
 
-  (`hd j` the smoothness of `d j`). With a local stable disc `D`
+  With a local stable disc `D`
   (`exists_localStableDisc`), `d j` is `hW.flow (-j)` after `D.ι` on the
-  ball of radius `D.ρ`, read through Mathlib's
-  `OpenPartialHomeomorph.univBall 0 D.ρ` and a linear isometry of
-  `EuclideanSpace ℝ (Fin m)` onto `A.stableSubspace`, whose dimension is
-  `m` by `IsGradientLike.finrank_range_eq_manifoldMorseIndex`. `D.ι` is
+  ball of radius `D.ρ`, read through a continuous linear equivalence `L`
+  of `EuclideanSpace ℝ (Fin m)` onto `A.stableSubspace`, whose dimension
+  is `m` by `IsGradientLike.finrank_stableSubspace_eq_manifoldMorseIndex`,
+  and Mathlib's `OpenPartialHomeomorph.univBall 0 r`, for an `r` with
+  `L '' ball 0 r ⊆ ball 0 D.ρ`. `D.ι` is
   an embedding on the ball since it is an immersion there with the
   continuous left inverse `D.π`, and the flow maps are diffeomorphisms
   (`flowDiffeomorph`). The union is the stable set by
   `exists_isOpen_stableSet_inter_subset_image_ball`, since every forward
   orbit in the stable set enters that open set at some integer time.
   The pull-back is zero by
-  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`, since the
+  `mpullback_eq_zero_of_range_subset_stableSet`, since the
   stable set is invariant under the flow. 300 lines.
 - 29j, `Weinstein/Skeleton.lean`: for `hW : IsWeinsteinDomain σ Y f c`
   on a compact Hausdorff `W` whose interior critical points are all

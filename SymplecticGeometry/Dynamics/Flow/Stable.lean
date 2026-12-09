@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
+import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 /-!
 # Stable sets of a flow that are a single point, and orbits that do not reach their limit
@@ -24,6 +25,10 @@ The proof here takes the same steps for stable sets of an arbitrary flow.
 In a Hausdorff space, the orbit of a point `x ≠ p` of the stable set of `p` never reaches `p`
 (`Flow.apply_ne_of_mem_stableSet`): `p` is a rest point (`Flow.fixed_of_mem_stableSet`), so
 flowing back from it gives `p` again.
+
+Each point of the stable set of `p` is the image, under the flow at minus some natural number
+`n`, of a point of the stable set in a given neighbourhood of `p`
+(`Flow.stableSet_subset_iUnion_image_inter`), since its orbit at the times `n` tends to `p`.
 
 ## References
 
@@ -56,6 +61,15 @@ the stable set of `p` under a flow of `ℝ` never passes through `p`. -/
 theorem apply_ne_of_mem_stableSet [T2Space α] {φ : Flow ℝ α} {p x : α}
     (hx : x ∈ stableSet φ p) (hxp : x ≠ p) (t : ℝ) : φ t x ≠ p := fun h ↦ hxp <| by
   rw [← φ.map_neg_apply_map t x, h, fixed_of_mem_stableSet hx]
+
+/-- **Stable sets are swept out from a neighbourhood of their point.** Let `φ` be a flow of `ℝ`
+and `O` a neighbourhood of `p`. Every point of the stable set of `p` is `φ (-n) y` for some
+natural number `n` and some point `y` of the stable set of `p` in `O`. -/
+theorem stableSet_subset_iUnion_image_inter {φ : Flow ℝ α} {p : α} {O : Set α} (hO : O ∈ 𝓝 p) :
+    stableSet φ p ⊆ ⋃ n : ℕ, φ (-n) '' (stableSet φ p ∩ O) := fun x hx ↦ by
+  obtain ⟨n, hn⟩ :=
+    ((mem_stableSet.1 hx).comp tendsto_natCast_atTop_atTop).eventually hO |>.exists
+  exact mem_iUnion.2 ⟨n, φ n x, ⟨(apply_mem_stableSet_iff φ n).2 hx, hn⟩, φ.map_neg_apply_map _ x⟩
 
 end Flow
 
