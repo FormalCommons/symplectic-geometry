@@ -137,7 +137,7 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
     hi.isNondegenerate_mpullback.volumeOrientation_eq_map _ hE' _ e
       (by rw [SmoothForm.mpullback_mpullback]; simp only [hge])
   have hmap : (oM.toHomologicalOrientation (n := 1) finrank_euclideanSpace_fin).mapFundamentalClass
-      finrank_euclideanSpace_fin (g : C(Remodel Φ Z, X)) =
+      finrank_euclideanSpace_fin g.toContinuousMap =
       (oZ.toHomologicalOrientation (n := 1) hE').mapFundamentalClass hE'
         ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
     rw [hoM, Manifold.Orientation.mapFundamentalClass_toHomologicalOrientation_map_comp hE']
@@ -164,7 +164,7 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
   have hadj := g.adjunction_formula hE G J₀ hJg oM ho
   have hev : ∀ c, (oM.toHomologicalOrientation (n := 1) finrank_euclideanSpace_fin
       ).evalFundamentalClass finrank_euclideanSpace_fin (ModuleCat.of ℤ (ULift ℤ))
-        (g : C(Remodel Φ Z, X)) c =
+        g.toContinuousMap c =
       (oZ.toHomologicalOrientation (n := 1) hE').evalFundamentalClass hE'
         (ModuleCat.of ℤ (ULift ℤ)) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ c := fun c ↦ by
     rw [HomologicalOrientation.evalFundamentalClass_apply,

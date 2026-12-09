@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -283,7 +284,7 @@ theorem mlieDerivForm_apply_eq_mextDeriv_apply (hA : A.IsContMDiff ∞ IB IF IM)
       (RoughForm.interior X τ.val) :=
     (isSmoothBundleForm_def 1 _).2 ((τ.isSmoothForm.of_le (by simp)).interior hX).contMDiff
   rw [SmoothForm.mlieDerivForm_eq_interior_mextDeriv_add (hX.mdifferentiable one_ne_zero),
-    Pi.add_apply, ContinuousAlternatingMap.add_apply,
+    Pi.add_apply, add_apply,
     (A.trivAt (proj x)).mextDeriv_apply_eq_zero_of_isSemibasic
       (hA.mdifferentiable_trivAt (by simp) _) ((hA.contMDiffOn_trivAt_symm _).of_le (by simp))
       hsb hsm (A.mem_baseSet_trivAt _) (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩), add_zero,
@@ -521,7 +522,7 @@ theorem _root_.TauCeti.IsEhresmannConnection.IsSymplectic.mextDeriv_apply_eq_zer
     have hι : MDifferentiable IF IM ((A.trivAt (proj x)).fiberInclusionMap hc) :=
       ((A.trivAt (proj x)).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm _)
         hc).mdifferentiable (by simp)
-    rw [mpullback_zero]
+    rw [map_zero]
     funext w
     refine mpullback_mlieDerivForm_apply_eq_zero_of_eventuallyEq_const hX1 (hι w) 0
       ((τ.isSmoothForm.contMDiff.mdifferentiable (by simp)) _) (c := σ.val w) ?_
