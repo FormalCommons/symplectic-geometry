@@ -149,6 +149,11 @@ theorem chernClass_one_eq_firstChernClass :
       firstChernClass_eq_zero_of_finrank_eq_zero hn, map_zero]
   | succ n ih =>
     have hS : finrank ℂ ℂ = 0 + 1 := finrank_self ℂ
+    -- The fibre instances that the splitting of the pull-back takes.
+    have := VectorBundle.isTopologicalAddGroup ℂ G E
+    have := VectorBundle.continuousSMul ℂ G E
+    have : ∀ b, T2Space (E b) := FiberBundle.t2Space G E
+    have : ∀ b, FiniteDimensional ℂ (E b) := fun b ↦ VectorBundle.finiteDimensional ℂ G E b
     -- Pull back to the projective bundle, where `E` splits as `S ⊕ Q` with `Q` of rank `n`.
     apply injective_projectiveBundle_proj G E (by omega) _
     rw [← chernClass_pullback (ProjectiveBundle.projection ℂ G E),
