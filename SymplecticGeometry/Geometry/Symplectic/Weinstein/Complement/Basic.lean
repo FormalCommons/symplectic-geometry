@@ -6,11 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Stein
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Global
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.NormalBundle
 
 /-!
 # Stein and Weinstein complements of Donaldson hypersurfaces
@@ -32,9 +35,19 @@ complement `M \ Z` is both
 
 `M` need not be connected, nor nonempty.
 
+The boundary `∂W` is then the unit circle bundle of the normal bundle of `Z`
+(`SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`): its
+diffeomorphism with the unitary frames of `PowerBundle (ι *ᵖ P) k`, followed by the smooth
+embedding `SymplecticGeometry.unitFrameToNormalSpace` of these frames in the total space of the
+normal bundle, is a smooth embedding of `∂W` whose image is the set of normal vectors of norm one
+for the fibre metric carried along the normal-space equivalence
+(`SymplecticGeometry.range_unitFrameToNormalSpace`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: the theorem above.
+* `SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`: `∂W` as the
+  unit normal circle bundle of `Z`.
 
 ## Implementation notes
 
@@ -69,6 +82,7 @@ public section
 
 open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Module TauCeti TauCeti.SmoothAlmostComplexStructure TauCeti.OrthonormalFrameBundle Bundle
+  Manifold
 
 namespace SymplecticGeometry
 
@@ -211,6 +225,91 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
       hmorse (by omega),
     exists_isWeinsteinDomain_compl_zeroSet hn' hk' hα hσ hc hασ _ hs hdom hE one_half_lt_one hq
       hmorse⟩
+
+/-- **The boundary of Giroux's Weinstein domain is the unit normal circle bundle of `Z`.** In
+the setting of `exists_isSteinFunction_and_isWeinsteinDomain_compl`, for every large `k` there are a
+section `s` of `PowerBundle P k` with dominant complex-linear derivative at its zeros, with zero
+set `Z` and inclusion `ι`, and a compact Weinstein domain `W` with a continuous map `q : W → M`
+and a symplectic diffeomorphism `Ψ` of its interior onto the complement of `Z`, equal to `q` on
+the interior, as there, and moreover a smooth embedding `j` of `∂W` into the total space of the
+normal bundle of `Z` whose image is the set of normal vectors sent to vectors of norm one by the
+normal-space equivalence `normalSpaceEquivOfNormDbarLt`, that is, the unit normal circle bundle
+of `Z` for the fibre metric carried along that equivalence, and such that `q` sends each
+`x ∈ ∂W` to the base point `ι (j x).proj` of `j x`. So `∂W` is diffeomorphic to the unit normal
+circle bundle of `Z`, and `q` collapses each of its circles onto its base point. -/
+theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
+    (hn : finrank ℝ E = 2 * (n + 1)) (hE' : finrank ℝ E' = 2 * n)
+    (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * Real.pi) • σ) :
+    ∀ᶠ k : ℕ in Filter.atTop,
+      have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+        rw [PowerModel.finrank_real_eq_two, hn, hE']; ring
+      ∃ (s : Π x, PowerBundle P k x)
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+        (hdom : ∀ x, s x = 0 →
+          letI := hc.riemannianBundle
+          ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k s x)‖ <
+            ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k s x)‖),
+        letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+          (powerConnection α k) hs hdom hE
+        haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+          (powerConnection α k) hs hdom hE
+        let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+          (powerConnection α k) hs hdom hE
+        letI := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
+        ∃ (W : Type u) (_ : TopologicalSpace W)
+          (_ : ChartedSpace (EuclideanHalfSpace (2 * n + 1 + 1)) W)
+          (_ : IsManifold (𝓡∂ (2 * n + 1 + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
+          (σW : SmoothTwoForm (𝓡∂ (2 * n + 1 + 1)) W)
+          (Y : Π x, TangentSpace (𝓡∂ (2 * n + 1 + 1)) x)
+          (f : W → ℝ) (c : ℝ) (q : C(W, M))
+          (j : (𝓡∂ (2 * n + 1 + 1)).boundary W → TotalSpace (PowerModel k) fun z ↦
+            ι.isImmersion.NormalSpace z (WithTop.coe_ne_zero.2 ENat.top_ne_zero))
+          (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
+          IsWeinsteinDomain σW Y f c ∧
+          (∀ x : (𝓡∂ (2 * n + 1 + 1)).interior W, q x = Ψ x) ∧
+          SmoothTwoForm.IsSymplecticMap
+            (SmoothForm.mpullback Subtype.val
+              ((𝓡∂ (2 * n + 1 + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+            (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
+          IsSmoothEmbedding (𝓡 (2 * n + 1)) (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞ j ∧
+          range j = {v | ‖normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+            (powerConnection α k) hs hdom hE v.proj v.snd‖ = 1} ∧
+          ∀ x : (𝓡∂ (2 * n + 1 + 1)).boundary W, q x = ι (j x).proj := by
+  have hF : finrank ℝ (EuclideanSpace ℂ (Fin (n + 1))) = 2 * (n + 1) := by
+    rw [finrank_real_of_complex, finrank_euclideanSpace_fin]
+  filter_upwards [exists_isSteinFunction_and_isWeinsteinDomain_compl hn hE' hc hα hασ hF]
+    with k hk
+  intro hE
+  obtain ⟨s, hs, hdom, -, hW⟩ := hk
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+    (powerConnection α k) hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+    (powerConnection α k) hs hdom hE
+  let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k)
+    (powerConnection α k) hs hdom hE
+  let := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
+  let := ι.normalSpaceVectorBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
+  have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
+    (Nat.eq_sub_of_add_eq' hE)
+  obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, hW, hq, hΨ, hqe⟩ := hW
+  -- `SmoothEmbedding.ofNormDbarLt` and `normalSpaceEquivOfNormDbarLt` are the embedding and the
+  -- normal-space equivalence of the transverse section `s`.
+  have ht := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
+    (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q,
+    unitFrameToNormalSpace hs ht hE ∘ e, Ψ, hW, hq, hΨ,
+    isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp)
+      (isSmoothEmbedding_unitFrameToNormalSpace hs ht hE), ?_, fun x ↦ (hqe x).trans ?_⟩
+  · rw [normalSpaceEquivOfNormDbarLt_def]
+    exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace hs ht hE)
+  · exact congrArg _ (proj_unitFrameToNormalSpace hs ht hE (e x)).symm
 
 end SymplecticGeometry
 

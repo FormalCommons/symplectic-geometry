@@ -18957,8 +18957,12 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   extends continuously to `F` and maps `∂F` onto `Z` as the projection
   of the unitary frames of the restriction of `PowerBundle P k` to `Z`,
   which 22a's `normalSpaceEquivOfTransverseSection` relates to the normal
-  circle bundle of `Z` (the corollary that says so is #15432). The
-  docstring says in one sentence that `ψ` is exhausting in the sense that
+  circle bundle of `Z`: the corollary
+  `exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`, next to
+  the milestone, embeds `∂F` smoothly in the total space of the normal
+  bundle, onto the vectors that `normalSpaceEquivOfNormDbarLt` sends to
+  vectors of norm one, over `q`. The
+  milestone's docstring says in one sentence that `ψ` is exhausting in the sense that
   its sublevels `ψ ⁻¹' Iic (-ε)`, for `ε > 0`, are compact. Docstring
   line: "Milestone: *Stein and Weinstein complements of Donaldson
   hypersurfaces*."
@@ -19250,6 +19254,7 @@ with `ι`, `S` and `π` as there:
 ```lean
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      tsupport h ⊆ U ∧ (∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
       -- the filling conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
       HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
           (fun v ↦ ι (π v)) ∧
@@ -21519,7 +21524,7 @@ final row 29.
   `h` that 26f chooses small (a neighbourhood `U` of `Z` and an `ε`
   from `exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub`),
   while Corollary 8 (`exists_discBundleOpens_diffeomorph_compl_zeroSet`)
-  picks its own `h`, with `U = univ` and `ε = 1`, and so another field.
+  picked its own `h` before 29f, with `U = univ` and `ε = 1`, and so another field.
   They are made to agree as follows. 29f gives Corollary 8 the
   hypotheses `U` and `ε` and the two bounds on `h` of 26b. 29g then
   builds the Weinstein domain from the filling of that theorem, for the
