@@ -59,6 +59,11 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
 * `SymplecticGeometry.isMorse_neg_log_norm`: if the critical points of `φ` on the complement
   are nondegenerate, `φ` is a Morse function there. Then so is `φ ∘ Ψ` for every such `Ψ`, by
   Tau Ceti's `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
+* `SymplecticGeometry.IsWeinsteinCompactification`: a Weinstein domain `W` with a symplectic
+  diffeomorphism `Ψ` of its interior onto an open set `O` of `M` and a continuous map `q : W → M`
+  that is `Ψ` on the interior and a given map on the boundary. The data stay parameters, so that
+  the theorems below and those of `Complement/Basic.lean` and `Complement/Skeleton.lean` can
+  quantify over them and add conditions on them.
 * `SymplecticGeometry.exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet`: if
   moreover `s` is `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are
   nondegenerate, Giroux's Corollary 8
@@ -238,6 +243,63 @@ end SymplecticGeometry
 
 namespace SymplecticGeometry
 
+section WeinsteinCompactification
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W]
+
+/-- **A Weinstein compactification of an open set.** For a two-form `σ` on `M` and an open set
+`O` of `M`: `(W, σ_W, Y, f, c)` is a Weinstein domain, `Ψ` is a diffeomorphism of the charted
+interior of `W` onto `O` that pulls the restriction of `σ` to `O` back to the restriction of
+`σ_W` to the interior, and the continuous map `q : W → M` is `Ψ` on the interior and the map
+`g` on the boundary.
+
+The data are parameters, so that statements can add conditions on them. For the complement
+`O` of the zero set `Z` of a section, Giroux's Proposition 5 and Lemma 12 give such a `W`
+(`exists_isWeinsteinDomain_compl_zeroSet`), with `g` the projection of a circle bundle over `Z`
+followed by the inclusion of `Z`, so that `q` collapses `∂W` onto `Z`. -/
+structure IsWeinsteinCompactification (σ : SmoothTwoForm I M) {O : TopologicalSpace.Opens M}
+    (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x : W, TangentSpace (𝓡∂ (n + 1)) x) (f : W → ℝ)
+    (c : ℝ) (q : C(W, M)) (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O)
+    (g : (𝓡∂ (n + 1)).boundary W → M) : Prop where
+  /-- `(W, σ_W, Y, f, c)` is a Weinstein domain. -/
+  isWeinsteinDomain : IsWeinsteinDomain σW Y f c
+  /-- `q` is `Ψ` on the interior. -/
+  apply_interior : ∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x
+  /-- `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`. -/
+  isSymplecticMap : SmoothTwoForm.IsSymplecticMap
+    (SmoothForm.mpullback Subtype.val
+      ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+    (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ
+  /-- `q` is `g` on the boundary. -/
+  apply_boundary : ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x
+
+variable {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
+  {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : Π x : W, TangentSpace (𝓡∂ (n + 1)) x} {f : W → ℝ}
+  {c : ℝ} {q : C(W, M)}
+  {Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O} {g : (𝓡∂ (n + 1)).boundary W → M}
+
+/-- The conditions of `SymplecticGeometry.IsWeinsteinCompactification`, as a conjunction. -/
+theorem isWeinsteinCompactification_iff :
+    IsWeinsteinCompactification σ σW Y f c q Ψ g ↔
+      IsWeinsteinDomain σW Y f c ∧
+      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
+      SmoothTwoForm.IsSymplecticMap
+        (SmoothForm.mpullback Subtype.val
+          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+        (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
+      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x :=
+  ⟨fun h ↦ ⟨h.isWeinsteinDomain, h.apply_interior, h.isSymplecticMap, h.apply_boundary⟩,
+    fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
+
+end WeinsteinCompactification
+
+end SymplecticGeometry
+
+namespace SymplecticGeometry
+
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
 open Module TauCeti TauCeti.OrthonormalFrameBundle
@@ -262,8 +324,8 @@ for the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` and its Li
 `X' = correctedLiouvilleField k α hα hs hσ' hh` on `nonzeroOpens hs`:
 * the disc bundle conclusion `PowerBundle.HasDiscBundleEmbedding` of Giroux's Corollary 8
   (`PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`) holds for `λ'`, `X'` and `ι`;
-* there are `W`, `σ_W`, `Y`, `f`, `c`, `q`, `e` and `Ψ` with the conclusion of
-  `exists_isWeinsteinDomain_compl_zeroSet`, and moreover
+* there are `W`, `σ_W`, `Y`, `f`, `c`, `q`, `e` and `Ψ` with the conclusion
+  `IsWeinsteinCompactification` of `exists_isWeinsteinDomain_compl_zeroSet`, and moreover
   * `dΨ` carries the field `Y` of the Weinstein domain to `X'` at every interior point of `W`;
   * every critical point of `f` on the interior of `W` is nondegenerate.
 
@@ -305,14 +367,8 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
           ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
         (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
-        IsWeinsteinDomain σW Y f c ∧
-        (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-        SmoothTwoForm.IsSymplecticMap
-          (SmoothForm.mpullback Subtype.val
-            ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-          (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-        (∀ x : (𝓡∂ (n + 1)).boundary W,
-          q x = ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
+        IsWeinsteinCompactification σ σW Y f c q Ψ
+          (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
         (∀ x : (𝓡∂ (n + 1)).interior W,
           mfderiv (𝓡 (n + 1)) I Ψ x (Y x) =
             PowerBundle.correctedLiouvilleField (σ := σ) k α hα hs
@@ -343,9 +399,9 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
       fun φ ↦ isEmptyElim (φ.proj : M), fun x ↦ isEmptyElim x⟩, PEmpty, inferInstance,
       inferInstance, IsManifold.empty _, inferInstance, inferInstance, 0, isEmptyElim,
       isEmptyElim, 0, ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty,
-      .of_isEmpty, fun x ↦ isEmptyElim (x : PEmpty),
-      SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
-      fun x ↦ isEmptyElim (x : PEmpty), fun x ↦ isEmptyElim (x : PEmpty),
+      ⟨.of_isEmpty, fun x ↦ isEmptyElim (x : PEmpty),
+        SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
+        fun x ↦ isEmptyElim (x : PEmpty)⟩, fun x ↦ isEmptyElim (x : PEmpty),
       fun x ↦ isEmptyElim (x : PEmpty)⟩
   obtain ⟨U, hU, ε, hε, hgrad⟩ :=
     exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
@@ -413,7 +469,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     hφMorse.of_forall_eventuallyEq (hW.contMDiff.comp (𝓡∂ (n + 1)).contMDiff_subtypeVal_interior)
       fun x hx ↦ Filter.eventually_of_mem ((isOpen_lt (hH.continuous.comp continuous_subtypeVal)
         continuous_const).mem_nhds (hcrit x hx)) fun y hy ↦ hfφ y hy
-  refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, fun x ↦ ?_,
+  refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, ⟨hW, hqΨ, hΨσ, hqe⟩, fun x ↦ ?_,
     fun x hx ↦ hfMorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx⟩
   -- `X' (Ψ x)` is the vector `σ`-dual to `λ'` at `Ψ x`, which `dΨ (Y x)` is by `hYη`.
   exact ((PowerBundle.correctedLiouvilleField_apply_eq_iff hα hs hσ' hh).2 (hYη x)).symm
@@ -432,6 +488,8 @@ a two-form `σ_W`, a vector field `Y`, a function `f` and a real `c` with
 * `q` is `Ψ` on the interior;
 * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
 * on the boundary, `q x` is the base point `ι (π (e x))` in `Z` of the frame `e x`.
+
+That is, `IsWeinsteinCompactification σ σW Y f c q Ψ g` for `g x = ι (π (e x))`.
 
 `W`, `σ_W`, `Y`, `q`, `e` and `Ψ` are those of Proposition 5 for a correction `h` small enough
 that `Y` is gradient-like for `φ ∘ Ψ` on the interior, and `f` glues `φ ∘ q` there to the height
@@ -464,18 +522,12 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
         ManifoldTotalSpace Circle
           (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
-      IsWeinsteinDomain σW Y f c ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
-  obtain ⟨-, -, -, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, -, -⟩ :=
+      IsWeinsteinCompactification σ σW Y f c q Ψ
+        fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x)) := by
+  obtain ⟨-, -, -, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, -, -⟩ :=
     exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet hn hk hα hσ hc hασ D hs
       hdom hE hκ₁ hq hmorse
-  exact ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
+  exact ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW⟩
 
 end SymplecticGeometry
 

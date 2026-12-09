@@ -132,14 +132,8 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
         ManifoldTotalSpace Circle
           (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
-      IsWeinsteinDomain σW Y f c ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-      (∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
+      IsWeinsteinCompactification σ σW Y f c q Ψ
+        (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
       ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M)
         (hd : ∀ p j, IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (m p))) I ∞ (d p j)),
         (∀ p : C, (p : M) ∈ nonzeroOpens hs) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
@@ -161,7 +155,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
   intro ι
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  obtain ⟨h, hh, hΘ, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, hΨY,
+  obtain ⟨h, hh, hΘ, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, ⟨hW, hqΨ, hΨσ, hqe⟩, hΨY,
     hnd⟩ := exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet hn hk hα hσ hc hασ
       D hs hdom hE hκ₁ hq hmorse
   obtain ⟨V, Θ, hΘ0, hΘσ, -, hV⟩ := PowerBundle.hasDiscBundleEmbedding_def.1 hΘ
@@ -208,7 +202,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
   have hpre_surj : Surjective pre := fun y ↦
     ⟨⟨g y, (hfin.image g).mem_toFinset.2 (mem_image_of_mem g y.property)⟩,
       Subtype.ext (hg (hpre _))⟩
-  refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, C,
+  refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, ⟨hW, hqΨ, hΨσ, hqe⟩, C,
     fun p ↦ manifoldMorseIndex (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) (pre p),
     fun p j v ↦ g (d' (pre p) j v),
     fun p j ↦ isSmoothEmbedding_subtypeVal_comp_iff.2 (Ψ.isSmoothEmbedding_comp (by simp)
@@ -299,14 +293,8 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
             ManifoldTotalSpace Circle
               (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
-          IsWeinsteinDomain σW Y f c ∧
-          (∀ x : (𝓡∂ (2 * n + 1 + 1)).interior W, q x = Ψ x) ∧
-          SmoothTwoForm.IsSymplecticMap
-            (SmoothForm.mpullback Subtype.val
-              ((𝓡∂ (2 * n + 1 + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-            (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-          (∀ x : (𝓡∂ (2 * n + 1 + 1)).boundary W,
-            q x = ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
+          IsWeinsteinCompactification σ σW Y f c q Ψ
+            (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
           ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M)
             (hd : ∀ p j, IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (m p))) I ∞ (d p j)),
             (∀ p : C, (p : M) ∈ nonzeroOpens hs) ∧ (∀ p, 2 * m p ≤ 2 * n + 1 + 1) ∧
