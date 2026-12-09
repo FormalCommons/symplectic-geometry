@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.Complex.MeanValue
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Mollification
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Complex.UniformLimit
-import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
+import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity.Basic
 import TauCeti.MeasureTheory.Function.PreciseRepresentative
 
 /-!

@@ -11,7 +11,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.Lp
 import TauCeti.Analysis.Sobolev.Mollification.Basic
-import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
+import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity.Basic
 import TauCeti.MeasureTheory.Function.UnifTight
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FDerivApply
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic

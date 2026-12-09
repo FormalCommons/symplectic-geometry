@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
-public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
+public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq.Basic
 import SymplecticGeometry.LinearAlgebra.BilinearForm.CauchySchwarz
 
 /-!

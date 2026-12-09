@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Sphere.Equator
 public import TauCeti.AlgebraicTopology.Sphere.Puncture
 public import TauCeti.Analysis.Normed.Group.BallSphere
 public import TauCeti.Topology.Homotopy.FiberHomotopyEquiv.Basic
-public import TauCeti.Topology.Homotopy.PuncturedStarConvex
+public import TauCeti.Topology.Homotopy.Punctured.StarConvex
 
 import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Topology.Homeomorph.SetCongr

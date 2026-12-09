@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 public import SymplecticGeometry.Geometry.Symplectic.Neighborhood.TangentProjection
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.ProjectionSplit
 import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.PolarComplexStructure.Basic
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Extension
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Extension.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
-public import TauCeti.Geometry.Manifold.Gluing.Boundary
+public import TauCeti.Geometry.Manifold.Gluing.Boundary.Basic
 public import TauCeti.Topology.Constructions.DoubleAlong.Separation
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 import Mathlib.Algebra.Order.Interval.Set.Group

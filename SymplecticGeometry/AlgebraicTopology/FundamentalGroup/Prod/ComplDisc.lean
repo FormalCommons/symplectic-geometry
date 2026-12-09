@@ -16,7 +16,7 @@ import TauCeti.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.PuncturedDisc
 public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
-public import TauCeti.Topology.Homotopy.PuncturedStarConvex
+public import TauCeti.Topology.Homotopy.Punctured.StarConvex
 
 /-!
 # Removing a codimension-two product from a space

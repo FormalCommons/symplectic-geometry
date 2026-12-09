@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Alternating.Conormal
+public import TauCeti.LinearAlgebra.Alternating.Conormal.Basic
 public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 import SymplecticGeometry.LinearAlgebra.Alternating.Basic
 import TauCeti.LinearAlgebra.Alternating.Curry

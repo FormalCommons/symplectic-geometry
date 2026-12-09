@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Circle.Basic
-public import TauCeti.Topology.Homotopy.PuncturedStarConvex
+public import TauCeti.Topology.Homotopy.Punctured.StarConvex
 import Mathlib.Analysis.Calculus.Deriv.ZPow
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 
