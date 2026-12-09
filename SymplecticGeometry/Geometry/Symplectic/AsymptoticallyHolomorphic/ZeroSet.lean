@@ -98,6 +98,10 @@ cap identities of the last section do too; the dual class identity does not need
   for one covariant derivative, the `(1,0)`-part of `D' s(x)` is nonzero for every `D'`.
 * `SymplecticGeometry.isTransverse_of_norm_dbar_lt`: the linearization of `s` is onto at its
   zeros.
+* `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`,
+  `SymplecticGeometry.isManifold_zeroSetOfNormDbarLt` and
+  `TauCeti.SmoothEmbedding.ofNormDbarLt`: the atlas, manifold structure and inclusion of the zero
+  set of such a smooth section, for the transversality of `isTransverse_of_norm_dbar_lt`.
 * `SymplecticGeometry.isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: the zero set is a
   symplectic submanifold.
 * `SymplecticGeometry.symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`: its normal symplectic form
@@ -208,6 +212,79 @@ theorem isTransverse_of_norm_dbar_lt [g : RiemannianBundle (fun x : M ↦ Tangen
   exact AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt
     (J := J.almostComplexStructureAt x) (hL x)
     ((norm_complexAntilinearPart_sectionLinearization_lt_iff D (hs x hx) hx).2 (hdom x hx))
+
+section ZeroSetOfNormDbarLt
+
+/-! ### The zero set of a section with dominant holomorphic derivative
+
+For a smooth section `s` whose derivative has, at each zero, a complex-antilinear part smaller
+than its complex-linear part for the metric of `(σ, J)`, the atlas, the manifold structure and
+the inclusion of the zero set that `isTransverse_of_norm_dbar_lt` gives, named so that a statement
+can refer to them without restating the transversality proof. -/
+
+variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  [FiniteDimensional ℝ E'] (hc : σ.Compatible J) (hL : ∀ x, finrank ℂ (L x) = 1)
+  (D : CovariantDerivative I F L)
+  (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+  (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖)
+  (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E)
+
+/-- The atlas, modelled on `E'` with `dim E' + dim F = dim E`, of the zero set of a smooth
+section `s` whose derivative has, at each zero, a complex-antilinear part of smaller operator norm
+than its complex-linear part, for the metric of `(σ, J)`: the atlas
+`transverseZeroSetChartedSpace` of the transverse section `s`. -/
+@[expose, instance_reducible]
+noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
+  transverseZeroSetChartedSpace (by simp) hs
+    (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+      (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+
+theorem zeroSetChartedSpaceOfNormDbarLt_def :
+    zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE =
+      transverseZeroSetChartedSpace (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
+  (rfl)
+
+/-- The zero set of a smooth section with dominant holomorphic derivative at its zeros is a
+smooth manifold for the atlas `zeroSetChartedSpaceOfNormDbarLt`. -/
+theorem isManifold_zeroSetOfNormDbarLt :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    IsManifold 𝓘(ℝ, E') ∞ ↥{x : M | s x = 0} :=
+  isManifold_transverseZeroSet (by simp) hs _ hE
+
+/-- **The zero set of a section with dominant holomorphic derivative is an embedded
+submanifold.** The inclusion of the zero set of `s`, with the atlas
+`SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
+embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
+@[expose]
+noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    SmoothEmbedding 𝓘(ℝ, E') I ∞ ↥{x : M | s x = 0} M :=
+  SmoothEmbedding.ofTransverseSection (by simp) hs
+    (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+      (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+
+theorem _root_.TauCeti.SmoothEmbedding.ofNormDbarLt_def :
+    SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE =
+      SmoothEmbedding.ofTransverseSection (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
+  (rfl)
+
+/-- The inclusion `TauCeti.SmoothEmbedding.ofNormDbarLt` of the zero set is `Subtype.val`. -/
+@[simp]
+theorem _root_.TauCeti.SmoothEmbedding.coe_ofNormDbarLt :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    ⇑(SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE) = Subtype.val :=
+  SmoothEmbedding.coe_ofTransverseSection (by simp) hs _ hE
+
+end ZeroSetOfNormDbarLt
 
 /-- **Zero sets of sections with dominant holomorphic derivative are symplectic.** Let `σ` be
 compatible with `J`, let the fibres of `L` be complex lines, and let `D` be a covariant derivative
