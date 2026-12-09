@@ -19242,10 +19242,11 @@ reading (c). Reading (a), with each `M ∖ Θ(D_δ)` a strong filling of its
 own, is not stated: Proposition 5 already gives the Liouville domain, and
 the building issues need only `Θ`.
 
-The skeleton gets no definition, as the stable sets of issue 15 get none:
-the statement writes the set with Mathlib's `IsMIntegralCurveOn`. On the
-Weinstein domain of issue 26 it is the union of the stable sets of the
-critical points, which issue 29 shows from the gradient-like property.
+In Corollary 8 the skeleton of $X'$ on `M ∖ Z` is written out with
+Mathlib's `IsMIntegralCurveOn`, as the stable sets of issue 15 are. On the
+Weinstein domain of issue 26 it is `skeleton (𝓡∂ (n + 1)) Y` (29j), the
+union of the stable sets of the critical points, which issue 29 shows from
+the gradient-like property.
 
 **Corollary 8, in Lean.** A sketch in the sense of *Proposition 5, in
 Lean*; the hypotheses are those of `exists_isStrongFilling_compl_zeroSet`,
@@ -21567,9 +21568,11 @@ final row 29.
   `IsAdaptedPseudoGradient.exists_isSmoothEmbedding_stableSet` needs a
   field that is linear in a Morse chart, on a compact manifold), so the
   discs are not claimed to form one injectively immersed disc.
-- *The skeleton* gets no definition, as in Corollary 8: it is the set of
-  points of the interior of `W` from which an integral curve of `Y`
-  (`IsMIntegralCurveOn … (Ici 0)`) starts.
+- *The skeleton* is `SymplecticGeometry.skeleton I Y` (29j), with
+  `skeleton_def` and `mem_skeleton_iff`: the set of points of the
+  interior of `W` from which an integral curve of `Y'`
+  (`IsMIntegralCurveOn … (Ici 0)`) starts. It takes the field and no
+  Weinstein structure.
 
 **Steps.**
 
@@ -21693,8 +21696,7 @@ final row 29.
         (∀ p, 2 * manifoldMorseIndex (𝓡 (n + 1)) f' p ≤ n + 1) ∧
         (∀ p j, d p j 0 = p) ∧
         (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff σ' = 0) ∧
-        {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W, γ 0 = x ∧ IsMIntegralCurveOn γ Y' (Ici 0)} =
-          ⋃ p, ⋃ j, range (d p j)
+        skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j)
   ```
 
   with `f'` and `σ'` the restrictions of `f` and `σ` to the interior.
@@ -21738,8 +21740,7 @@ final row 29.
             SmoothTwoForm.IsSymplecticMap
               (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
               (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
-            (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) ''
-              {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W, γ 0 = x ∧ IsMIntegralCurveOn γ Y' (Ici 0)} ∧
+            (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
             (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
   ```
 
