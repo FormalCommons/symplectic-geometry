@@ -85,10 +85,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   `‖s x‖ * ‖dh_x‖ ≤ ε` wherever `s x ≠ 0`, for the metric of `(σ, J)`.
 
 `Φ` is the tube of `exists_partialDiffeomorph_discBundle_zeroSet` and `h` the function of
-Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). The transversality
-`hT` of `s` follows from `hdom` (`isTransverse_of_norm_dbar_lt`); it is a hypothesis so that
-the statement names the charted structure of `Z` through it, and any proof of it gives the same
-structure. -/
+Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
 theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
@@ -103,12 +100,10 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
-    (hT : ∀ x, s x = 0 →
-      Function.Surjective (sectionLinearization (F := PowerModel k) I _root_.id s x))
     {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
-    letI := transverseZeroSetChartedSpace (by simp) hs hT hE
-    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
-    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
         (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
       inferInstance
@@ -148,8 +143,8 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
       letI := hc.riemannianBundle
       ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε := by
   intro ι
-  let := transverseZeroSetChartedSpace (by simp) hs hT hE
-  have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   have hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
@@ -160,7 +155,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   have hΦι (z) : Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) =
       ι z := (hΦ z).2.1
   have h0 (z) : s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) =
-      0 := (hΦι z).symm ▸ SmoothEmbedding.ofTransverseSection_apply_eq_zero _ hs hT hE z
+      0 := by rw [hΦι, SmoothEmbedding.coe_ofNormDbarLt]; exact z.property
   -- The Hadamard quotient of `s` along `Φ` on the slice `r = 0`.
   have hŝ (φ) : TotalSpace.mk' (PowerModel k)
         (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k (φ, 0)))
@@ -178,13 +173,13 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
     unfold ManifoldTotalSpace.proj
     rw [Homeomorph.symm_apply_apply]
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk hα hσ hc hασ
-      D hs hdom hE hc0 (by exact hΦ) z φ
+      D hs hdom hE hc0 hΦ z φ
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   have hτ := (hι.isSymplectic_mpullback hσ ι.contMDiff
     (ι.isImmersion.mfderiv_injective (by simp))).isNondegenerate
   have hzero (x : M) (hx : s x = 0) :
       ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = x :=
-    ⟨⟨x, hx⟩, (hΦι _).trans (by rw [SmoothEmbedding.coe_ofTransverseSection])⟩
+    ⟨⟨x, hx⟩, (hΦι _).trans (by rw [SmoothEmbedding.coe_ofNormDbarLt])⟩
   -- The image of the zero section under `Φ` is `Z`, so `U` is a neighbourhood of it.
   have hrange : (range fun z ↦
       Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) =
@@ -197,7 +192,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
   obtain ⟨h, r₁, hr₁, -, hhU, hh, hbandr, hprim, hsmall⟩ :=
     exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk hα hασ hcurv
-      (by exact hτ) (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))
+      hτ hΦσ hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))
       hŝ (hrange ▸ hU) hε
   exact ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩
 
@@ -276,19 +271,17 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
             (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ) := by
   intro ι
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
-      hdom hE hT hU hε
+      hdom hE hU hε
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   refine ⟨h, hh, hhU, hsmall,
     (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn
-    hk hα hασ hcurv (by exact hτ) (by exact hΦσ) hs h0 hzero
+    hk hα hασ hcurv hτ hΦσ hs h0 hzero
     (hσ.isNondegenerate.mpullback_subtype_val _) hh hr₁ hbandr hprim).congr fun φ ↦ ?_⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]
   exact hΦι _

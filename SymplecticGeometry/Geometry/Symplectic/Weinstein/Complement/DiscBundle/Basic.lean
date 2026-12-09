@@ -135,23 +135,19 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           (hσ.isNondegenerate.mpullback_subtype_val _) hh)
         fun z ↦ ι z := by
   intro ι
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, -, -⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
-      hdom hE hT Filter.univ_mem one_pos
+      hdom hE Filter.univ_mem one_pos
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
     ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁ hbandr hprim
   refine ⟨h, hh, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]
-  -- `hΦι` is stated for `ofTransverseSection`, to which `ι` unfolds (`ofNormDbarLt_def`); the
-  -- type of `Φ` depends on the embedding, so the two are matched by unfolding, not rewriting.
   exact hΦι _
 
 end PowerBundle
