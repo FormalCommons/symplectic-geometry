@@ -15,6 +15,7 @@ import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 
@@ -1035,7 +1036,7 @@ theorem isKahler_profileForm {l ε : ℝ} {h : ℝ → ℝ} (hh : IsBlowupProfil
       ← SmoothForm.mpullback_mpullback _ _ (blowdownPuncturedDiffeomorph n).contMDiff, ω₀E_def]
     exact (isKahler_mpullback_radialMap hh.contDiff.contDiffOn _
       fun s _ ↦ hh.deriv_pos s).compatible.mpullback
-      isPseudoholomorphic_blowdownPuncturedDiffeomorph _
+      _ isPseudoholomorphic_blowdownPuncturedDiffeomorph
       fun x ↦ ((blowdownPuncturedDiffeomorph n).isInvertible_mfderiv (x := x) (by simp)).injective
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2 ⟨isClosed_profileForm n l ε h,
     SmoothTwoForm.compatible_of_compatible_restrictOpen (fun b : Bool ↦ bif b then V else U)

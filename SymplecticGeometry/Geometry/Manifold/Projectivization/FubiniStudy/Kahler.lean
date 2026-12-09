@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
@@ -115,7 +116,7 @@ theorem compatible_fubiniStudyForm :
       ((ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm (n := n) 1).mdifferentiable
         one_ne_zero)
   rw [fubiniStudyForm_def]
-  exact (ComplexProjectiveSpace.compatible_fubiniStudyForm.mpullback hhol _ fun x ↦
+  exact (ComplexProjectiveSpace.compatible_fubiniStudyForm.mpullback _ hhol fun x ↦
     (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
       ℝ).isInvertible_mfderiv
       (by simp) (x := x)).injective).smul _ Real.pi_pos
