@@ -88,8 +88,8 @@ theorem factorial_dvd_evalFundamentalClass_chernClass_sphere {r : ℕ}
   -- the Newton class `s_{r+1}` of the class of `κ^* V` in `K((ℂP¹)^(r+1))`
   obtain ⟨k, hk⟩ := newtonClassHom_mem_zmultiples (m := r + 1)
     (SplitK0.of ((FiniteRankBundleCore.ofBundleOfFinrankEq ℂ G V rfl).pullback
-      (((sphereHomeomorphTopCatSphere.{0} (F := E) (n := 2 * r + 1 + 1) Fact.out).symm :
-        C(TopCat.sphere.{0} (2 * r + 1 + 1), sphere (0 : E) 1)).comp
+      ((sphereHomeomorphTopCatSphere.{0} (F := E) (n := 2 * r + 1 + 1)
+        Fact.out).symm.toContinuousMap.comp
           (projectiveLinePowCollapse r))))
   rw [newtonClassHom_of, FiniteRankBundleCore.newtonClass_pullback,
     FiniteRankBundleCore.newtonClass_ofBundleOfFinrankEq] at hk
