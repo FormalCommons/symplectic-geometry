@@ -18973,7 +18973,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   is row 29d (*Giroux's Remark 3*), which applies 29c (*Hamiltonian
   isotopies of symplectic submanifolds*) to the isotopy of zero sets
   along the homotopy of issue 25. *Giroux's Remark 3 and Corollary 4*
-  below gives the statements and splits issue 29 into 29e–29j and the
+  below gives the statements and splits issue 29 into 29e–29g, 29i, 29j and the
   final row 29.
 
 Expected sizes: 400 to 500 lines each.
@@ -21490,10 +21490,10 @@ section of Proposition 13 has the zero set of `s₁`
 docstring cites [Giroux2017], Remark 3, and [Auroux1997]. About 150
 lines.
 
-#### Giroux's Remark 3 and Corollary 4 (29e–29j)
+#### Giroux's Remark 3 and Corollary 4 (29e–29g, 29i, 29j)
 
 Row 29 (#3553) proves Remark 3 and Corollary 4 [Giroux2017] for the
-hypersurfaces of row 28. It is split into 29e–29j and a final row 29.
+hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a final row 29.
 
 **Decisions.**
 
@@ -21544,10 +21544,13 @@ hypersurfaces of row 28. It is split into 29e–29j and a final row 29.
   `exists_isOpen_stableSet_inter_subset_image_ball`), and the isotropy
   of every map into a stable set
   (`interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`,
-  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`). What is
-  missing: (1) that a forward orbit in a compact set with finitely many
-  critical points tends to one of them (29h); (2) the stable set as a
-  union of embedded discs, not only near `p` (29i); (3) the passage
+  `apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`), and,
+  from `Morse/TrappedOrbit.lean`, that a forward orbit staying in a
+  compact set with finitely many critical points lies in the stable set
+  of one of them (`exists_mem_stableSet_of_forall_flow_apply_mem`, with
+  the sublevel case `IsGradientLike.exists_mem_stableSet_of_isCompact`).
+  What is missing: (1) the stable set as a
+  union of embedded discs, not only near `p` (29i); (2) the passage
   between orbits in the interior of `W` and orbits of `Ŵ` that stay in
   `{F < c}`, with the critical points and their nondegeneracy (29j).
 - *Isotropic in which sense.* No predicate is added, as in *Stable discs*:
@@ -21644,25 +21647,6 @@ hypersurfaces of row 28. It is split into 29e–29j and a final row 29.
   `IsMorse.comp_isLocalDiffeomorph`. `exists_isWeinsteinDomain_compl_zeroSet`
   keeps its statement and is proved from this theorem. An empty `M` is
   treated as in 26f. 250 lines.
-- 29h, `Dynamics/Flow/OmegaLimit.lean` and `Weinstein/Flow.lean`:
-  `Flow.exists_tendsto_atTop_of_monotoneOn_of_mapsTo`, which is Tau Ceti's
-  `Flow.exists_tendsto_atTop_of_antitone` for a forward orbit that stays
-  in a compact set `K` instead of a compact space, for a function
-  monotone along it, with the same proof
-  (`TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset` with `K`,
-  and `Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`); and, for
-  `hW : IsWeinsteinStructure ω X f` on a Hausdorff boundaryless `M`,
-
-  ```lean
-  theorem IsWeinsteinStructure.exists_mem_stableSet_of_mapsTo {K : Set M} (hK : IsCompact K)
-      (hfin : (criticalPoints 𝓘(ℝ, E) f ∩ K).Finite) {x : M}
-      (hx : ∀ t, 0 ≤ t → hW.flow t x ∈ K) :
-      ∃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ K, x ∈ hW.flow.stableSet p
-  ```
-
-  At a cluster point `z` of the orbit, `f` is constant along the orbit
-  of `z`, so `df(X) = 0` at `z`, and the gradient-like inequality makes
-  `z` critical. The module docstrings credit Tau Ceti's lemma. 120 lines.
 - 29i, `Weinstein/Handle/StableManifold.lean`: for
   `hW : IsWeinsteinStructure ω X f` on a Hausdorff boundaryless `M` and a
   nondegenerate critical point `p` of index `m = manifoldMorseIndex f p`,
@@ -21721,7 +21705,8 @@ hypersurfaces of row 28. It is split into 29e–29j and a final row 29.
   stays in `{F < c}` comes back to the interior, since `{F = c}` is the
   image of `∂W` (`preimage_singleton_completion_eq_image_boundary`). A
   forward orbit from the skeleton stays in the compact `{F ≤ c}`, so
-  29h puts it in a stable set; conversely the stable set of a critical
+  `exists_mem_stableSet_of_forall_flow_apply_mem` for `K = {F ≤ c}`,
+  applied to the Weinstein structure of `Ŵ`, puts it in a stable set; conversely the stable set of a critical
   point `p̂` lies in `{F ≤ F p̂} ⊆ {F < c}`. The discs are those of 29i
   in `Ŵ`, read back in the interior, and `completionForm` restricts to
   `σ` there. The index bound is
@@ -21784,8 +21769,8 @@ hypersurfaces of row 28. It is split into 29e–29j and a final row 29.
   Corollary 4, and [Auroux1997], and points to `Liouville/Skeleton.lean`
   and `Weinstein/Skeleton.lean`. 250 lines.
 
-29e builds on 29d; 29f on merged files only (row 23); 29g on 29f; 29h
-and 29i on merged files only (rows 5 and 15d); 29j on 29h and 29i; row
+29e builds on 29d; 29f on merged files only (row 23); 29g on 29f; 29i
+on merged files only (rows 5 and 15d); 29j on 29i; row
 29 on 29e, 29g and 29j. Row 29 reaches 29a, 29c and 29z4 only through
 29d, so its building issues carry #15185 (29d) as a blocker in their
 place, and keep #3547 (row 23) and #3552 (row 28).
@@ -22079,9 +22064,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 29e | Giroux's sections for a given Donaldson sequence, with Remark 3's Hamiltonian isotopy | `Complement/Basic.lean` | 29d | 150 |
 | 29f | Corollary 8 with a small correction | `Complement/DiscBundle/Basic.lean` | — | 80 |
 | 29g | The Weinstein domain of the complement with the disc bundle of Corollary 8 | `Complement/Weinstein.lean` | 29f | 250 |
-| 29h | Forward orbits in a compact set tend to a critical point | `Dynamics/Flow/OmegaLimit.lean`, `Weinstein/Flow.lean` | — | 120 |
 | 29i | Stable sets as unions of embedded isotropic discs | `Weinstein/Handle/StableManifold.lean` | — | 300 |
-| 29j | The skeleton of a Weinstein domain | `Weinstein/Skeleton.lean` | 29h, 29i | 350 |
+| 29j | The skeleton of a Weinstein domain | `Weinstein/Skeleton.lean` | 29i | 350 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 29e, 29g, 29j | 250 |
 
 A letter after a row's number marks a step of that row: 14d8a–14d8f
@@ -22100,7 +22084,7 @@ of #13191, 14d8f the margin of `Ψst` and 14d8 the second and third
 building issues of #13192. Rows 19e1–19e8 are the building issues of the
 design issue 19e, which row 19d4 builds on. Rows 29z1–29z4 are steps of
 Remark 3 in row 29; row 29d, Remark 3 for a homotopy of sections,
-builds on 29z4 and is a step of row 29, as are 29e–29j.
+builds on 29z4 and is a step of row 29, as are 29e–29g, 29i and 29j.
 
 Issues 1, 2 and 3 can start at once. The first milestone is proved in
 issue 21 and the second in issue 28. Issues 13 and 17 are design issues:
