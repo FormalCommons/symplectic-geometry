@@ -226,7 +226,7 @@ theorem apply_couplingField (h : IsCouplingForm σ τ)
       -mfderiv ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) 𝓘(ℝ)
         (fun y : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (y.2 : ℝ)) x v := by
   have := congrArg (fun β ↦ β x ![v]) h.interior_eq
-  simp only [RoughForm.interior_apply, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
+  simp only [RoughForm.interior_apply, Pi.neg_apply, neg_apply,
     mextDeriv_ofFunction_apply] at this
   -- `this` states the same equation in the fibre `Bundle.Trivial _ ℝ x`, which is `ℝ`.
   exact this
@@ -489,8 +489,8 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
     refine ⟨fun z ↦ ?_, fun x ↦ ?_⟩
     · rw [map_add, map_sub, map_smul, hα.mpullback_op_smul, mpullback_smul_primitive h]
     · simp only [SmoothBundleForm.add_apply, SmoothBundleForm.sub_apply,
-        SmoothBundleForm.smul_apply, ContinuousAlternatingMap.add_apply,
-        ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply,
+        SmoothBundleForm.smul_apply, add_apply,
+        sub_apply, smul_apply,
         hα.apply_rightFundamentalVectorField]
       simp [β, c, primitive_apply_rightFundamentalVectorField h]
   obtain ⟨γ, hγ, -⟩ := hα.existsUnique_eq_add_mpullback hα'

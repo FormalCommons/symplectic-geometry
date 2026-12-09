@@ -238,9 +238,9 @@ theorem _root_.TauCeti.RoughForm.isVerticallyClosedOn_const_iff {c : B}
     τ.IsVerticallyClosedOn IB (fun _ ↦ c) s ↔ ∀ x ∈ s, mextDeriv τ x = 0 := by
   refine ⟨fun h x hx ↦ ContinuousAlternatingMap.ext fun w ↦ ?_, fun h x hx _ _ _ _ _ ↦ ?_⟩
   · have hw : w = ![w 0, w 1, w 2] := (FinVec.etaExpand_eq w).symm
-    rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply, hw]
+    rw [FunLike.coe_zero, Pi.zero_apply, hw]
     exact h x hx _ (by simp) _ (by simp) _
-  · rw [h x hx, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  · rw [h x hx, FunLike.coe_zero, Pi.zero_apply]
 
 /-- A smooth two-form is vertically closed for a constant map exactly when it is closed. -/
 theorem isVerticallyClosed_const_iff {c : B} :
@@ -291,8 +291,8 @@ theorem _root_.TauCeti.RoughForm.IsVerticallyClosedOn.smul_add_one_sub_smul [IsM
       (RoughForm.differentiableWithinAt_range_inChartAt_of_mdifferentiableAt
         (fun y ↦ (f ∘ proj) y • (τ₁ - τ₂) y) (hg.smul_section hδ))
       (τ₂.differentiableWithinAt_range_inChartAt_of_mdifferentiableAt (hτ₂ x hx)),
-    ContinuousAlternatingMap.add_apply, mextDeriv_fun_smul hg hδ, hdδ,
-    ContinuousAlternatingMap.sub_apply, h₁ x hx η₁ hη₁ η₂ hη₂ v, h₂ x hx η₁ hη₁ η₂ hη₂ v]
+    add_apply, mextDeriv_fun_smul hg hδ, hdδ,
+    sub_apply, h₁ x hx η₁ hη₁ η₂ hη₂ v, h₂ x hx η₁ hη₁ η₂ hη₂ v]
   -- The derivative formula reads the arguments in degree `0 + 1 + 2`, through `Fin.cast`.
   change (mextDeriv (RoughForm.ofFunction IM (f ∘ proj))).wedge (τ₁ - τ₂) x ![η₁, η₂, v] +
     _ + _ = 0
@@ -365,14 +365,14 @@ end Pullback
 theorem _root_.TauCeti.SmoothForm.IsClosed.isVerticallyClosed (h : τ.IsClosed) :
     IsVerticallyClosed IB proj τ := isVerticallyClosed_iff.2 fun x _ _ _ _ _ ↦ by
   rw [(SmoothForm.isClosed_def τ).1 h, Pi.zero_apply,
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
 
 /-- The sum of two vertically closed two-forms is vertically closed. -/
 theorem IsVerticallyClosed.add (h₁ : IsVerticallyClosed IB proj τ₁)
     (h₂ : IsVerticallyClosed IB proj τ₂) : IsVerticallyClosed IB proj (τ₁ + τ₂) := by
   refine isVerticallyClosed_iff.2 fun x η₁ hη₁ η₂ hη₂ v ↦ ?_
   rw [← mextDerivₗ_apply, map_add, SmoothBundleForm.add_apply, mextDerivₗ_apply,
-    mextDerivₗ_apply, ContinuousAlternatingMap.add_apply,
+    mextDerivₗ_apply, add_apply,
     isVerticallyClosed_iff.1 h₁ x η₁ hη₁ η₂ hη₂ v,
     isVerticallyClosed_iff.1 h₂ x η₁ hη₁ η₂ hη₂ v, add_zero]
 
@@ -381,7 +381,7 @@ theorem IsVerticallyClosed.smul (h : IsVerticallyClosed IB proj τ) (c : ℝ) :
     IsVerticallyClosed IB proj (c • τ) := by
   refine isVerticallyClosed_iff.2 fun x η₁ hη₁ η₂ hη₂ v ↦ ?_
   rw [Submodule.coe_smul, mextDeriv_smul, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply, isVerticallyClosed_iff.1 h x η₁ hη₁ η₂ hη₂ v, smul_zero]
+    smul_apply, isVerticallyClosed_iff.1 h x η₁ hη₁ η₂ hη₂ v, smul_zero]
 
 /-- A finite sum of vertically closed two-forms is vertically closed. -/
 theorem IsVerticallyClosed.sum {ι : Type*} {s : Finset ι} {f : ι → SmoothTwoForm IM M}
@@ -550,7 +550,7 @@ theorem horizontalDistribution_add_of_isSemibasic {β : SmoothTwoForm IM M}
     horizontalDistribution IB proj (τ + β) = horizontalDistribution IB proj τ := by
   refine horizontalDistribution_eq_of_forall fun x η hη v ↦ ?_
   simp only [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply, Submodule.coe_add,
-    Pi.add_apply, ContinuousAlternatingMap.add_apply]
+    Pi.add_apply, add_apply]
   exact add_eq_left.2 (hβ.apply_eq_zero x _ 0 hη)
 
 /-- Two two-forms that agree on every pair whose second vector is vertical have the same
@@ -862,7 +862,7 @@ theorem isVerticallyClosed_glueForm [IsManifold IB ∞ B]
   change ∑ i ∈ ρ.fintsupport (proj x), (dρ i).wedge (θ i) x ![η₁, η₂, v] = 0
   rw [Finset.sum_congr rfl hterm]
   simp only [RoughForm.wedge_def, RoughForm.wedgeWith_apply']
-  rw [← ContinuousAlternatingMap.sum_apply, ← ContinuousAlternatingMap.pairedWedge_sum_left,
+  rw [← sum_apply, ← ContinuousAlternatingMap.pairedWedge_sum_left,
     SmoothPartitionOfUnity.sum_fintsupport_mextDeriv_ofFunction_comp (hproj.of_le (by simp))]
   simp
 
