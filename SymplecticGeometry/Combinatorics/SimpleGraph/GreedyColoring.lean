@@ -25,10 +25,10 @@ finiteness of the vertex type. Its proof follows that of Tau Ceti's
 
 As an application, a finite set `S` with a symmetric function `d`, with values in a linear
 order, can be coloured so that distinct points of `S` with one colour are at `d`-distance at
-least `R`: colour the graph on `S` joining distinct points at distance less than `R`. For real
-`d`, if at most `C * (1 + r) ^ m` points
-of `S` lie within distance `r` of each point of `S`, then for `R ≥ 1` this takes at most
-`(2 ^ m * C + 1) * R ^ m` colours. Donaldson [Donaldson1996] colours the centres of a cover
+least `R`: colour the graph on `S` joining distinct points at distance less than `R`. Given a
+map `f : ℝ → β`, if at most `C * (1 + r) ^ m` points of `S` lie within distance `f r` of each
+point of `S`, then for `R ≥ 1` this takes at most `(2 ^ m * C + 1) * R ^ m` colours, with the
+separation `f R`. Donaldson [Donaldson1996] colours the centres of a cover
 by balls in this way.
 
 ## Main results
@@ -38,7 +38,8 @@ by balls in this way.
 * `Finset.exists_coloring_le_of_card_lt_le`: if each point of `S` has at most `K` other points
   of `S` at distance less than `R`, then `K + 1` colours suffice.
 * `Finset.exists_coloring_le_of_card_le_mul_pow`: under the counting bound
-  `#{x ∈ S | d x y ≤ r} ≤ C * (1 + r) ^ m`, at most `(2 ^ m * C + 1) * R ^ m` colours suffice.
+  `#{x ∈ S | d x y ≤ f r} ≤ C * (1 + r) ^ m`, at most `(2 ^ m * C + 1) * R ^ m` colours suffice
+  for the separation `f R`.
 
 ## References
 
@@ -97,16 +98,18 @@ theorem exists_coloring_le_of_card_lt_le {β : Type*} [LinearOrder β] [Decidabl
   exact col.valid (v := ⟨x, hx⟩) (w := ⟨x', hx'⟩)
     ⟨fun h ↦ hne (congrArg Subtype.val h), not_le.mp hlt⟩ hc
 
-/-- Let `d` be a symmetric real function on `α`, and `S` a finite set with the counting bound
-`#{x ∈ S | d x y ≤ r} ≤ C * (1 + r) ^ m` for all `y ∈ S` and `r ≥ 0`. Then for every `R ≥ 1`
-there is a colouring of `α` with `N ≤ (2 ^ m * C + 1) * R ^ m` colours in which any two
-distinct points of `S` with the same colour are at distance at least `R`. -/
-theorem exists_coloring_le_of_card_le_mul_pow {d : α → α → ℝ} (hd : ∀ x y, d x y = d y x)
-    (S : Finset α) {C : ℝ} (hC : 0 ≤ C) {m : ℕ}
-    (hS : ∀ y ∈ S, ∀ r, 0 ≤ r → (#{x ∈ S | d x y ≤ r} : ℝ) ≤ C * (1 + r) ^ m)
+/-- Let `d` be a symmetric function on `α` with values in a linear order `β`, let `f : ℝ → β`,
+and let `S` be a finite set with the counting bound `#{x ∈ S | d x y ≤ f r} ≤ C * (1 + r) ^ m`
+for all `y ∈ S` and `r ≥ 0`. Then for every `R ≥ 1` there is a colouring of `α` with
+`N ≤ (2 ^ m * C + 1) * R ^ m` colours in which any two distinct points of `S` with the same
+colour are at distance at least `f R`. A real `d` takes `f = id`, an extended distance
+`f = ENNReal.ofReal`. -/
+theorem exists_coloring_le_of_card_le_mul_pow {β : Type*} [LinearOrder β] {d : α → α → β}
+    (hd : ∀ x y, d x y = d y x) (f : ℝ → β) (S : Finset α) {C : ℝ} (hC : 0 ≤ C) {m : ℕ}
+    (hS : ∀ y ∈ S, ∀ r, 0 ≤ r → (#{x ∈ S | d x y ≤ f r} : ℝ) ≤ C * (1 + r) ^ m)
     {R : ℝ} (hR : 1 ≤ R) :
     ∃ N : ℕ, (N : ℝ) ≤ (2 ^ m * C + 1) * R ^ m ∧
-      ∃ c : α → Fin N, (S : Set α).Pairwise fun x x' ↦ c x = c x' → R ≤ d x x' := by
+      ∃ c : α → Fin N, (S : Set α).Pairwise fun x x' ↦ c x = c x' → f R ≤ d x x' := by
   classical
   have hpow : C * (1 + R) ^ m ≤ 2 ^ m * C * R ^ m := by
     rw [mul_comm (2 ^ m) C, mul_assoc, ← mul_pow]

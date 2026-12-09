@@ -39,10 +39,9 @@ a separated set that cannot be enlarged exists (`Finset.exists_separated_forall_
 every point is then at `d_k` less than `r₀` from one of its points, so lies in the image of the
 closed ball of radius `r` of the chart at that point
 (`RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), once `√2 * r₀ ≤ r`. The
-colouring is the greedy one of `Finset.exists_coloring_le_of_card_lt_le`, fed by the count at
-radius `R` as in the proof of `Finset.exists_coloring_le_of_card_le_mul_pow`, here for the
-extended distance. The net is built for `rescaledEDist`, and the net for `rescaledDist` follows
-on a preconnected manifold.
+colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, applied to the
+extended distance with `f = ENNReal.ofReal`. The net is built for `rescaledEDist`, and the net
+for `rescaledDist` follows on a preconnected manifold.
 
 ## Main results
 
@@ -508,22 +507,8 @@ theorem exists_separated_chart_cover_coloring_of_rescaledEDist [CompactSpace M] 
     linarith
   · -- The greedy colouring of the graph of centres at distance less than `R`, whose degrees the
     -- count at radius `R` bounds.
-    have hpow : B' * (1 + R) ^ n ≤ 2 ^ n * B' * R ^ n := by
-      rw [mul_comm (2 ^ n) B', mul_assoc, ← mul_pow]
-      gcongr
-      linarith
-    have hR0 : 0 ≤ 2 ^ n * B' * R ^ n :=
-      mul_nonneg (mul_nonneg (by positivity) hB') (pow_nonneg (zero_le_one.trans hR) n)
-    refine ⟨⌊2 ^ n * B' * R ^ n⌋₊ + 1, ?_, Finset.exists_coloring_le_of_card_lt_le
-      (rescaledEDist_comm (I := I) k) S fun y _ ↦ Nat.le_floor ?_⟩
-    · have h1 : (1 : ℝ) ≤ R ^ n := one_le_pow₀ hR
-      have h2 := Nat.floor_le hR0
-      push_cast
-      nlinarith
-    · refine le_trans ?_ ((hcount y R (zero_le_one.trans hR)).trans hpow)
-      exact_mod_cast Finset.card_le_card fun x hx ↦ by
-        simp only [Finset.mem_filter] at hx ⊢
-        exact ⟨hx.1, hx.2.2.le⟩
+    exact Finset.exists_coloring_le_of_card_le_mul_pow (rescaledEDist_comm (I := I) k)
+      ENNReal.ofReal S hB' (fun y _ ρ hρ ↦ hcount y ρ hρ) hR
 
 include D in
 /-- **A coloured separated net of rescaled chart balls.** Let `M` be compact, Hausdorff and

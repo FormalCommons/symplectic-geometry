@@ -263,7 +263,8 @@ The lemmas, by file:
   the ball is preconnected and contains `x` (`chart_symm_zero`).
   `eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`, with
   the hypothesis `ENNReal.ofReal (5 / 2 * r) < rescaledEDist I k x y`, by
-  `rescaledEDist_triangle` and `rescaledEDist_symm_le`.
+  `rescaledEDist_triangle` and
+  `eventually_forall_rescaledEDist_symm_le_five_div_four_mul`.
   `eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`, with the
   conclusion `rescaledEDist I k a y < ENNReal.ofReal ρ`; the real form
   follows from it on any manifold
