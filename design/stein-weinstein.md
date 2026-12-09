@@ -19081,9 +19081,11 @@ theorem exists_isStrongFilling_compl_zeroSet … :
 `IsManifold (𝓡∂ (n + 1)) ∞`, `T2Space` and `CompactSpace` instances, `σW`, `Y`, `q : C(W, M)`,
 `e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S` and
 `Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O`, `T : ℝ` and `H : W → ℝ` with
-`IsStrongFilling σW univ Y`, `q x = Ψ x` on the charted interior, `Ψ`
-pulling the restriction of `σ` back to that of `σW` and `η` back to
-`RoughForm.interior Y σW.val`, `q x = g (e x)` on the boundary, and
+`IsStrongFilling σW univ Y`,
+`IsSymplecticInteriorExtension σ σW q Ψ (fun x ↦ g (e x))` (`q x = Ψ x` on
+the charted interior, `Ψ` pulling the restriction of `σ` back to that of
+`σW`, `q x = g (e x)` on the boundary), `Ψ` pulling `η` back to
+`RoughForm.interior Y σW.val`, and
 `0 < T`, `H` smooth, `H = T` on the boundary, `H < T` on the interior and
 `mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1` wherever `0 ≤ H x`.
 Here `O = nonzeroOpens hs` is `(range ι)ᶜ` and `λ'` is the corrected
