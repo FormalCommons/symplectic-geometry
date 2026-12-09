@@ -18973,8 +18973,8 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   is row 29d (*Giroux's Remark 3*), which applies 29c (*Hamiltonian
   isotopies of symplectic submanifolds*) to the isotopy of zero sets
   along the homotopy of issue 25. *Giroux's Remark 3 and Corollary 4*
-  below gives the statements and splits issue 29 into 29e–29g, 29i, 29j and the
-  final row 29.
+  below gives the statements and splits issue 29 into 29e–29g, 29i,
+  29j and the final row 29.
 
 Expected sizes: 400 to 500 lines each.
 
@@ -21493,7 +21493,8 @@ lines.
 #### Giroux's Remark 3 and Corollary 4 (29e–29g, 29i, 29j)
 
 Row 29 (#3553) proves Remark 3 and Corollary 4 [Giroux2017] for the
-hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a final row 29.
+hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a
+final row 29.
 
 **Decisions.**
 
@@ -21549,8 +21550,7 @@ hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a final row 29
   compact set with finitely many critical points lies in the stable set
   of one of them (`exists_mem_stableSet_of_forall_flow_apply_mem`, with
   the sublevel case `IsGradientLike.exists_mem_stableSet_of_isCompact`).
-  What is missing: (1) the stable set as a
-  union of embedded discs, not only near `p` (29i); (2) the passage
+  What is missing: (1) the stable set as a union of embedded discs, not only near `p` (29i); (2) the passage
   between orbits in the interior of `W` and orbits of `Ŵ` that stay in
   `{F < c}`, with the critical points and their nondegeneracy (29j).
 - *Isotropic in which sense.* No predicate is added, as in *Stable discs*:
@@ -21706,7 +21706,8 @@ hypersurfaces of row 28. It is split into 29e–29g, 29i, 29j and a final row 29
   image of `∂W` (`preimage_singleton_completion_eq_image_boundary`). A
   forward orbit from the skeleton stays in the compact `{F ≤ c}`, so
   `exists_mem_stableSet_of_forall_flow_apply_mem` for `K = {F ≤ c}`,
-  applied to the Weinstein structure of `Ŵ`, puts it in a stable set; conversely the stable set of a critical
+  applied to the Weinstein structure of `Ŵ`, puts it in a stable set;
+  conversely the stable set of a critical
   point `p̂` lies in `{F ≤ F p̂} ⊆ {F < c}`. The discs are those of 29i
   in `Ŵ`, read back in the interior, and `completionForm` restricts to
   `σ` there. The index bound is
