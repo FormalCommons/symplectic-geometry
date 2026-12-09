@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Map
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
@@ -124,6 +125,21 @@ one map follow from these.
   of linear maps continuous there composes the linearization with its value.
 * `TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`: the same for a field
   of linear maps between bundles along two maps, continuous there in coordinates.
+* `TauCeti.sectionLinearization_tangentSpaceCast_mfderiv`: let `ι` embed a manifold `Z` into
+  `X`, and let a continuous linear map `L` from the normal space of `ι` at `z` to the fibre of
+  `E'` at `ι z` send normal classes to the linearization of `s`. For an embedding `j` of `Z`
+  into a manifold `Y` and a map `Φ : Y → X` with `Φ ∘ j = ι` near `z`, the linearization of
+  `s` at `ι z` after `D Φ (j z)` is `L` after Tau Ceti's normal map
+  `TauCeti.SmoothEmbedding.normalMap` of the square, on normal classes along `j`. It is Tau Ceti's
+  `TauCeti.SmoothEmbedding.normalMap_normalClass` followed by the hypothesis on `L`. For the zero
+  set of a transverse section, `L` is `SymplecticGeometry.normalSpaceEquivOfTransverseSection`
+  and the hypothesis is `SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`,
+  which is where transversality enters; this instance is the step of [Giroux2017], Section A,
+  where the derivative of the section along the zero set vanishes on its tangent space.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A
 -/
 
 public section
@@ -559,6 +575,47 @@ theorem sectionLinearization_clm_apply_of_eq_zero
       (Φ x).comp (sectionLinearization (F := F₁) IM b t x) := by
   have hΦ' := (continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ
   exact sectionLinearization_clm_apply_of_continuousAt_inCoordinates hΦ'.1 hΦ'.1 hΦ'.2 ht hx
+
+
+section Extension
+
+variable {𝕜 V G X F' V' G' Y EZ HZ Z : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V] [TopologicalSpace G] {J : ModelWithCorners 𝕜 V G}
+  [TopologicalSpace X] [ChartedSpace G X]
+  [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {E' : X → Type*} [TopologicalSpace (TotalSpace F' E')] [∀ x, AddCommGroup (E' x)]
+  [∀ x, Module 𝕜 (E' x)] [∀ x, TopologicalSpace (E' x)] [FiberBundle F' E']
+  [VectorBundle 𝕜 F' E'] {s : ∀ x, E' x}
+  [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+  [TopologicalSpace G'] {I' : ModelWithCorners 𝕜 V' G'} [TopologicalSpace Y] [ChartedSpace G' Y]
+  [NormedAddCommGroup EZ] [NormedSpace 𝕜 EZ] [TopologicalSpace HZ]
+  {IZ : ModelWithCorners 𝕜 EZ HZ} [TopologicalSpace Z] [ChartedSpace HZ Z] {n n' : ℕ∞ω}
+
+/-- **The linearization along an extension of an embedded manifold factors through the normal
+space.** Let `ι` embed `Z` into `X`, and let `L` be a continuous linear map from the normal
+space of `ι` at `z` to the fibre of `E'` at `ι z` that sends the normal class of each tangent
+vector `v` at `ι z` to the linearization of `s` at `ι z` applied to `v`. Let `j` embed `Z`
+into a manifold `Y`, and let `Φ : Y → X` satisfy `Φ ∘ j = ι` near `z`. Then the linearization
+of `s` at `ι z` applied to `D Φ (j z) w`, carried to `ι z`, is the image under `L` of the
+normal class of `w` along `j` under the normal map `TauCeti.SmoothEmbedding.normalMap` of the
+square `Φ ∘ j = ι`. For the zero set of a transverse section, `L` can be
+`SymplecticGeometry.normalSpaceEquivOfTransverseSection`, by
+`SymplecticGeometry.normalSpaceEquivOfTransverseSection_normalClass`. -/
+theorem sectionLinearization_tangentSpaceCast_mfderiv (hn : n ≠ 0) (hn' : n' ≠ 0)
+    {ι : SmoothEmbedding IZ J n' Z X} {z : Z}
+    {L : ι.isImmersion.NormalSpace z hn' →L[𝕜] E' (ι z)}
+    (hL : ∀ v : TangentSpace J (ι z),
+      L (ι.isImmersion.normalClass z hn' v) =
+        sectionLinearization (F := F') J _root_.id s (ι z) v)
+    {Φ : Y → X} (j : SmoothEmbedding IZ I' n Z Y) (hΦ : Φ ∘ j =ᶠ[𝓝 z] ι)
+    (w : TangentSpace I' (j z)) :
+    sectionLinearization (F := F') J _root_.id s (ι z)
+        (tangentSpaceCast J (Φ (j z)) (ι z) (mfderiv I' J Φ (j z) w)) =
+      L (j.normalMap ι (u := _root_.id) hn hn' hΦ (j.isImmersion.normalClass z hn w)) := by
+  rw [SmoothEmbedding.normalMap_normalClass]
+  exact (hL _).symm
+
+end Extension
 
 end TauCeti
 

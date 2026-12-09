@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hadamard
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
 
 /-!
@@ -361,8 +362,8 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
             ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') _ k z).symm
               ((√(c z))⁻¹ • pb.symm (pb (√(c z) • φ.frame 1))))) := by
       rw [hw, SmoothEmbedding.normalClass_symplecticNormalRepresentative, hφ]
-    rw [sectionLinearization_tangentSpaceCast_mfderiv ENat.coe_top_ne_zero ENat.coe_top_ne_zero hL
-      j hΦ, hw', SmoothEmbedding.normalMap_normalClass, tangentSpaceCast_apply]
+    rw [sectionLinearization_tangentSpaceCast_mfderiv ENat.coe_top_ne_zero ENat.coe_top_ne_zero
+      (L := L) hL j hΦ, hw', SmoothEmbedding.normalMap_normalClass, tangentSpaceCast_apply]
     refine (congrArg (fun v ↦ L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v))
       (hΦ' _)).trans ?_
     rw [SmoothEmbedding.normalClass_symplecticNormalRepresentative]
