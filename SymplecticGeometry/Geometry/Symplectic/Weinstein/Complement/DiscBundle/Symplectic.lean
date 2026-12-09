@@ -109,6 +109,9 @@ hypotheses above, so the truncated completion of that theorem comes with the dif
 
 ## Main definitions
 
+* `SymplecticGeometry.PowerBundle.IsSymplecticDiscBundleDiffeomorph`: a diffeomorphism of the
+  disc bundle onto an open set of `M` that is a given map on the zero section and symplectic
+  from the model form.
 * `SymplecticGeometry.PowerBundle.HasDiscBundleEmbedding`: the conclusions on the disc bundle
   map `Θ` of Giroux's Corollary 8, for a given primitive, vector field and zero section map.
 
@@ -180,15 +183,51 @@ section DiscBundleEmbeddingPredicate
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
 
+/-- A diffeomorphism `Θ` from the disc bundle of area `1/k` of `PowerBundle (f *ᵖ P) k` onto an
+open set `V` of `M` is a symplectic disc bundle diffeomorphism over `g : B → M` if
+* `Θ` sends the point of the zero section over `b` to `g b`;
+* `Θ` is a symplectic map from the restriction of the model form `modelForm k τ _` to the disc
+  bundle to the restriction of `σ` to `V`, where the model form is built from the pull-back of the
+  connection form `α` along `f`. -/
+structure IsSymplecticDiscBundleDiffeomorph (k : ℤ) (σ : SmoothTwoForm I M)
+    (hα : IsCircleConnectionForm α) (τ : SmoothForm IB B ℝ 2) {V : TopologicalSpace.Opens M}
+    (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V)
+    (g : B → M) : Prop where
+  /-- `Θ` sends the point of the zero section over `b` to `g b`. -/
+  apply_discBundleZeroSection :
+    ∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = g b
+  /-- `Θ` pulls the restriction of `σ` back to the restriction of the model form. -/
+  isSymplecticMap :
+    SmoothTwoForm.IsSymplecticMap
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+      (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ
+
+variable {f} in
+/-- `IsSymplecticDiscBundleDiffeomorph` as a conjunction. -/
+theorem isSymplecticDiscBundleDiffeomorph_iff {hα : IsCircleConnectionForm α}
+    {τ : SmoothForm IB B ℝ 2} {V : TopologicalSpace.Opens M}
+    {Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V}
+    {g : B → M} :
+    IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ↔
+      (∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = g b) ∧
+        SmoothTwoForm.IsSymplecticMap
+          (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+            contMDiff_subtypeVal
+            (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+              f.contMDiff))))
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ :=
+  ⟨fun h ↦ ⟨h.apply_discBundleZeroSection, h.isSymplecticMap⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 /-- The conclusions on the disc bundle map `Θ` in Giroux's Corollary 8 (applied to the corrected
 primitive `η = λ'` and its Liouville field `X = X'`, with `O` the complement of the zero set).
 For a connection form `α` on `P` with pull-back along `f : B → M`, a form `τ` on `B`, an open set
 `O` of `M` with a one-form `η` and a vector field `X` on it, and a map `g : B → M`: there are an
 open set `V` of `M` and a diffeomorphism `Θ` from the disc bundle of area `1/k` of
 `PowerBundle (f *ᵖ P) k` onto `V` such that
-* `Θ` sends the point of the zero section over `b` to `g b`;
-* `Θ` is a symplectic map from the restriction of the model form `modelForm k τ _` to the disc
-  bundle to the restriction of `σ` to `V`;
+* `Θ` sends the zero section to `g` and is symplectic from the restriction of the model form
+  `modelForm k τ _` to that of `σ` (`IsSymplecticDiscBundleDiffeomorph`);
 * at `(φ, r)` with `0 < r` and `π k r² < 1`, the point `Θ (discBundlePolar (φ, r))` lies in `O`,
   and `Θ ∘ discBundlePolar` pulls `η` back to the model primitive `spherePrimitive` there;
 * a point `x` of `O` lies outside `V` exactly when it lies in the forward-complete set
@@ -198,12 +237,7 @@ def HasDiscBundleEmbedding (k : ℤ) (σ : SmoothTwoForm I M) (hα : IsCircleCon
     (X : Π x : O, TangentSpace I x) (g : B → M) : Prop :=
   ∃ (V : TopologicalSpace.Opens M)
     (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-    (∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = g b) ∧
-    SmoothTwoForm.IsSymplecticMap
-      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-        contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
-      (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+    IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
     (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
       ∃ hx : (Θ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) : M) ∈ O,
         ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r),
@@ -221,13 +255,7 @@ theorem hasDiscBundleEmbedding_def {hα : IsCircleConnectionForm α} {τ : Smoot
     HasDiscBundleEmbedding f k σ hα τ O η X g ↔
       ∃ (V : TopologicalSpace.Opens M)
         (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-        (∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = g b) ∧
-        SmoothTwoForm.IsSymplecticMap
-          (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-            contMDiff_subtypeVal
-            (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-              f.contMDiff))))
-          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+        IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
           ∃ hx : (Θ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) : M) ∈ O,
             ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r),
@@ -1007,9 +1035,9 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
   have hΘ (y) : (Θ y : M) = discBundleEmbedding f hW ι e hk hε hkε hsrc he y :=
     coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr
       hcollar hιinj hband y
-  refine hasDiscBundleEmbedding_def.2 ⟨_, Θ, fun b ↦ ?_,
+  refine hasDiscBundleEmbedding_def.2 ⟨_, Θ, ⟨fun b ↦ ?_,
     isSymplecticMap_discBundleEmbeddingDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-      hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband,
+      hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband⟩,
     fun φ r hr hkr ↦ ?_,
     notMem_image_discBundleEmbedding_iff f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
       hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover⟩

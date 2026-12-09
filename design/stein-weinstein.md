@@ -19271,15 +19271,18 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
 `Θ : discBundleOpens (f *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V` with
 
 ```lean
-        (∀ b, (Θ (discBundleZeroSection IB (f *ᵖ P) k b) : M) = g b) ∧
-        SmoothTwoForm.IsSymplecticMap
-          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k τ _))
-          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+        IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
           η pulled back along Θ ∘ discBundlePolar (f *ᵖ P) k at (φ, r) =
             spherePrimitive k _ at (φ, r)) ∧
         ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X
 ```
+
+The structure `IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g`, in the
+same file, with `isSymplecticDiscBundleDiffeomorph_iff`, says that
+`Θ (discBundleZeroSection IB (f *ᵖ P) k b) = g b` for every `b` and that
+`Θ` is a symplectic map from the restriction of `modelForm k τ _` to
+that of `σ`.
 
 Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
 `hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
@@ -21737,9 +21740,9 @@ final row 29.
   a finite `C : Finset M` of points of `O`, indices `m : C → ℕ` with
   `2 * m p ≤ n + 1`, smooth embeddings
   `d p j : EuclideanSpace ℝ (Fin (m p)) → M` with `d p j 0 = p` and
-  `(d p j)^* σ = 0`, and an open `V` with a symplectic diffeomorphism
-  `Θ : discBundleOpens (f *ᵖ P) k ≃ V` from `modelForm k τ _` to `σ`,
-  equal to `f` on the zero section, with
+  `(d p j)^* σ = 0`, and an open `V` with a diffeomorphism
+  `Θ : discBundleOpens (f *ᵖ P) k ≃ V` such that
+  `IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f`, with
   `Vᶜ = Ψ '' skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j)`.
 
   `C` is the image under `Ψ` of the critical points of `f` on the
