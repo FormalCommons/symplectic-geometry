@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.SmoothEmbedding
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
@@ -101,7 +102,7 @@ the identity of `Z`, whose map of fibres at `z` is the pull-back comparison
 noncomputable def powerBundleDiffeomorphNormalSpace :
     letI := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
       (Nat.eq_sub_of_add_eq' hE)
-    TotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ≃ₘ⟮
+    TotalSpace (PowerModel k) (PowerBundle ((ι : Z → M) *ᵖ P) k) ≃ₘ⟮
         𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k), 𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)⟯
       TotalSpace (PowerModel k) fun z ↦ ι.isImmersion.NormalSpace z ENat.coe_top_ne_zero :=
   letI := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
@@ -110,23 +111,24 @@ noncomputable def powerBundleDiffeomorphNormalSpace :
     (Nat.eq_sub_of_add_eq' hE)
   bundleDiffeomorph
     (fun z ↦ (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-      (F := PowerModel k) ℝ ι.toContMDiffMap z).trans (N z).symm)
+      (F := PowerModel k) ℝ ι z).trans (N z).symm)
     ((hN.comp (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv
-        (n := ∞) (IB' := 𝓘(ℝ, E')) (𝕜' := ℝ) (f := ι.toContMDiffMap))).congr fun p ↦
+        (n := ∞) (IB' := 𝓘(ℝ, E')) (𝕜' := ℝ) (f := ι))).congr fun p ↦
       congrArg (TotalSpace.mk' (PowerModel k) p.proj) (ContinuousLinearEquiv.trans_apply _ _ _))
 
 omit [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` sends a vector of the fibre of
 `PowerBundle (ι *ᵖ P) k` at `z` to the inverse image under `N z` of its image under the
 pull-back comparison. -/
+@[simp]
 theorem powerBundleDiffeomorphNormalSpace_apply
-    (p : TotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :
+    (p : TotalSpace (PowerModel k) (PowerBundle ((ι : Z → M) *ᵖ P) k)) :
     letI := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
       (Nat.eq_sub_of_add_eq' hE)
     powerBundleDiffeomorphNormalSpace ι hE N hN p =
       ⟨p.proj, (N p.proj).symm
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k)
-          ℝ ι.toContMDiffMap p.proj p.snd)⟩ := by
+          ℝ ι p.proj p.snd)⟩ := by
   let := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
     (Nat.eq_sub_of_add_eq' hE)
   have := ι.normalSpaceVectorBundle (P := PowerModel k) ENat.coe_top_ne_zero
@@ -137,13 +139,14 @@ theorem powerBundleDiffeomorphNormalSpace_apply
 omit [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- The inverse of `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` sends a normal vector
 at `z` to the inverse image, under the pull-back comparison, of its image under `N z`. -/
+@[simp]
 theorem powerBundleDiffeomorphNormalSpace_symm_apply
     (v : TotalSpace (PowerModel k) fun z ↦ ι.isImmersion.NormalSpace z ENat.coe_top_ne_zero) :
     letI := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
       (Nat.eq_sub_of_add_eq' hE)
     (powerBundleDiffeomorphNormalSpace ι hE N hN).symm v =
       ⟨v.proj, (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-        (F := PowerModel k) ℝ ι.toContMDiffMap v.proj).symm (N v.proj v.snd)⟩ := by
+        (F := PowerModel k) ℝ ι v.proj).symm (N v.proj v.snd)⟩ := by
   let := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
     (Nat.eq_sub_of_add_eq' hE)
   have := ι.normalSpaceVectorBundle (P := PowerModel k) ENat.coe_top_ne_zero
@@ -155,7 +158,7 @@ theorem powerBundleDiffeomorphNormalSpace_symm_apply
 omit [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` lies over the identity of `Z`. -/
 theorem proj_powerBundleDiffeomorphNormalSpace
-    (p : TotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :
+    (p : TotalSpace (PowerModel k) (PowerBundle ((ι : Z → M) *ᵖ P) k)) :
     letI := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
       (Nat.eq_sub_of_add_eq' hE)
     (powerBundleDiffeomorphNormalSpace ι hE N hN p).proj = p.proj := by
@@ -171,10 +174,10 @@ the image of its unit vector `φ 1` under that diffeomorphism
 (`SymplecticGeometry.unitFrameToNormalSpace_homeomorph`). -/
 noncomputable def unitFrameToNormalSpace :
     ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) →
+        (Fiber ℂ (PowerModel k) (PowerBundle ((ι : Z → M) *ᵖ P) k) ℂ) →
       TotalSpace (PowerModel k) fun z ↦ ι.isImmersion.NormalSpace z ENat.coe_top_ne_zero :=
   letI := Bundle.UnitVectors.levelSetChartedSpace (F := PowerModel k)
-    (V := PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) 𝓘(ℝ, E') (n := ∞) (by simp)
+    (V := PowerBundle ((ι : Z → M) *ᵖ P) k) 𝓘(ℝ, E') (n := ∞) (by simp)
   fun p ↦ powerBundleDiffeomorphNormalSpace ι hE N hN
     (Bundle.circleBundleDiffeomorph 𝓘(ℝ, E') (n := ∞) (by simp) p).val
 
@@ -182,7 +185,7 @@ noncomputable def unitFrameToNormalSpace :
 `φ 1` under `SymplecticGeometry.powerBundleDiffeomorphNormalSpace`. -/
 theorem unitFrameToNormalSpace_homeomorph
     (p : TotalSpace Circle (Fiber ℂ (PowerModel k)
-      (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :
+      (PowerBundle ((ι : Z → M) *ᵖ P) k) ℂ)) :
     unitFrameToNormalSpace ι hE N hN (ManifoldTotalSpace.homeomorph _ _ p) =
       powerBundleDiffeomorphNormalSpace ι hE N hN ⟨p.proj, p.snd.frame 1⟩ := by
   rw [unitFrameToNormalSpace, Bundle.coe_circleBundleDiffeomorph_homeomorph]
@@ -191,10 +194,10 @@ theorem unitFrameToNormalSpace_homeomorph
 @[simp]
 theorem proj_unitFrameToNormalSpace
     (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k)
-      (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :
+      (PowerBundle ((ι : Z → M) *ᵖ P) k) ℂ)) :
     (unitFrameToNormalSpace ι hE N hN p).proj =
       ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k)
-        (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) p := by
+        (PowerBundle ((ι : Z → M) *ᵖ P) k) ℂ) p := by
   obtain ⟨q, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective p
   rw [unitFrameToNormalSpace_homeomorph, proj_powerBundleDiffeomorphNormalSpace,
     ManifoldTotalSpace.proj_homeomorph]
@@ -213,7 +216,7 @@ theorem isSmoothEmbedding_unitFrameToNormalSpace :
     (Nat.eq_sub_of_add_eq' hE)
   have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) ENat.coe_top_ne_zero
     (by simp) (Nat.eq_sub_of_add_eq' hE)
-  let V := PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+  let V := PowerBundle ((ι : Z → M) *ᵖ P) k
   let := Bundle.UnitVectors.levelSetChartedSpace (F := PowerModel k) (V := V) 𝓘(ℝ, E') (n := ∞)
     (by simp)
   have := Bundle.UnitVectors.isManifold_levelSetChartedSpace (F := PowerModel k) (V := V) 𝓘(ℝ, E')
@@ -235,7 +238,7 @@ theorem range_unitFrameToNormalSpace :
     range (unitFrameToNormalSpace ι hE N hN) = {v | ‖N v.proj v.snd‖ = 1} := by
   let := ι.normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero
     (Nat.eq_sub_of_add_eq' hE)
-  let V := PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+  let V := PowerBundle ((ι : Z → M) *ᵖ P) k
   let := Bundle.UnitVectors.levelSetChartedSpace (F := PowerModel k) (V := V) 𝓘(ℝ, E') (n := ∞)
     (by simp)
   let C := Bundle.circleBundleDiffeomorph 𝓘(ℝ, E') (F := PowerModel k) (V := V) (n := ∞)

@@ -861,6 +861,25 @@ theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)) :=
   (rfl)
 
+/-- The value at `x` of the Liouville field `X'` of the corrected primitive is the tangent vector
+`v` with `σ_x(v, ·) = λ'_x`, for `λ' = zeroSetPrimitive α k hα hs - dh` and the restriction of `σ`
+to `nonzeroOpens hs`. -/
+theorem correctedLiouvilleField_apply_eq_iff (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {x : nonzeroOpens hs}
+    {v : TangentSpace I x} :
+    correctedLiouvilleField k α hα hs hσ hh x = v ↔ ∀ u,
+      SmoothBundleForm.eval₂
+          (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) x v u =
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
+          x ![u] := by
+  rw [correctedLiouvilleField_def]
+  exact hσ.interiorEquiv_symm_apply_eq_iff _
+
 /-- The Liouville field `X'` of the corrected primitive contracts the restriction of `σ` to
 `nonzeroOpens hs` into `λ' = zeroSetPrimitive α k hα hs - dh`: `ι_{X'} σ = λ'`. -/
 theorem interior_correctedLiouvilleField (hα : IsCircleConnectionForm α)
@@ -971,17 +990,14 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
         (sphereLiouvilleField IB k p.val) := by
   set q : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
   -- `X' q` is the vector pairing in `σ` with each `u = dg_p w` to `λ'(u)`; so is `dg_p X₀`.
-  rw [correctedLiouvilleField_def]
-  refine (hσ.interiorEquiv_symm_apply_eq_iff _).2 fun u ↦ ?_
+  refine (correctedLiouvilleField_apply_eq_iff hα hs hσ hh).2 fun u ↦ ?_
   obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f) hcurv hτ
     hΨ hs h0 hp u
-  refine Eq.trans ?_ (hσ.eval₂_interiorEquiv_symm _ q _)
-  rw [← correctedLiouvilleField_def k α hα hs hσ hh]
-  refine Eq.symm <| (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <|
-    ((eval₂_correctedLiouvilleField hα hs hσ hh q _).trans (hprim w)).trans <|
-    Eq.trans ?_ (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).symm
+  refine (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <| Eq.trans ?_ <|
+    (hprim w).symm.trans (zeroSetPrimitive_sub_mextDerivₗ_apply hα hs hh q _).symm
   -- In polar coordinates, `σ` is `d λ₀`, which pairs `X₀` with `w` to `λ₀(w)`.
-  refine (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
+  refine Eq.symm <|
+    (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
     (SmoothForm.eval₂_mpullback_subtypeVal _ p _ w).symm.trans <|
     (congrArg (fun β ↦ SmoothBundleForm.eval₂ β p (sphereLiouvilleField IB k p.val) w)
       (mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk (hα.mpullback_pullbackLift f) hcurv
