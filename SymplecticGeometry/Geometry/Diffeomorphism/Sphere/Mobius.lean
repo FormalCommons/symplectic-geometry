@@ -346,8 +346,8 @@ noncomputable def mobiusPolarHomotopy :
   -- The two `show`s state the set and the end map as in the type, so that the lemmas about
   -- `cast` and `mono` rewrite applications of `mobiusPolarHomotopy`.
   ((((ProjectiveSpecialLinearGroup.polarHomotopy (Fin 2) ℂ).precomp
-    (mobiusEquiv.symm : C(mobiusSubgroup, PSL(2, ℂ)))).compContinuousMap
-      (mobiusEquiv : C(PSL(2, ℂ), mobiusSubgroup))).mono
+    (ContinuousMap.ofClass mobiusEquiv.symm)).compContinuousMap
+      (ContinuousMap.ofClass mobiusEquiv)).mono
         (show {φ : mobiusSubgroup | (φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) ∈
           rotationSubgroup} ⊆ _ from fun _ ↦ coe_mem_rotationSubgroup_iff.1)).cast
     (ContinuousMap.ext fun φ ↦ mobiusEquiv.apply_symm_apply φ)

@@ -846,7 +846,7 @@ theorem twistOneKernelTransfer_apply (J₀ : SmoothAlmostComplexStructure 𝓘(�
     twistOneKernelTransfer J₀ hJ hi h hQ s =
       twistOneKernelEquivOfProd hJ hi h (twistOneKernelEval J₀ s) := by
   rw [twistOneKernelTransfer, LinearMap.comp_apply, LinearMap.coe_complexOfMapISmul,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
 
 /-- When a two-form tames `J₀`, `J` and `i`, `twistOneKernelTransfer J₀ hJ hi h hQ` is bijective. -/
 theorem twistOneKernelTransfer_bijective
