@@ -40,8 +40,8 @@ every point is then at `d_k` less than `r₀` from one of its points, so lies in
 closed ball of radius `r` of the chart at that point
 (`RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), once `√2 * r₀ ≤ r`. The
 colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, applied to the
-extended distance with `f = ENNReal.ofReal`. The net is built for `rescaledEDist`, and the net
-for `rescaledDist` follows on a preconnected manifold.
+extended distance with `f = ENNReal.ofReal`. The net is built for `rescaledEDist`, so that it
+serves manifolds that are not connected.
 
 ## Main results
 
@@ -77,8 +77,6 @@ for `rescaledDist` follows on a preconnected manifold.
   counting bound above and, for every `R ≥ 1`, a colouring by `O(R ^ dim)` colours of which each
   colour class is `R`-separated, all in the extended distance; `r₀` and the constant depend on
   `r`, but not on `k` or `R`.
-  `SymplecticGeometry.RescaledUnitaryCharts.exists_separated_chart_cover_coloring`
-  is the same for the real rescaled distance, on a compact preconnected manifold.
 
 ## References
 
@@ -509,44 +507,6 @@ theorem exists_separated_chart_cover_coloring_of_rescaledEDist [CompactSpace M] 
     -- count at radius `R` bounds.
     exact Finset.exists_coloring_le_of_card_le_mul_pow (rescaledEDist_comm (I := I) k)
       ENNReal.ofReal S hB' (fun y _ ρ hρ ↦ hcount y ρ hρ) hR
-
-include D in
-/-- **A coloured separated net of rescaled chart balls.** Let `M` be compact, Hausdorff and
-preconnected, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, and let the
-rescaled unitary charts have radius `ρ₀ > 0`. For every radius `r > 0` there are `r₀ > 0` and
-`C` such that for every `k ≥ max k₀ 1` there is a finite set `S` of centres with:
-
-* its distinct points at rescaled distance `rescaledDist I k` at least `r₀`;
-* every point of `M` of the form `(D.chart k x).symm z` with `x ∈ S` and `‖z‖ ≤ r`;
-* for every `y` and `ρ ≥ 0`, at most `C * (1 + ρ) ^ dim` points of `S` at rescaled distance at
-  most `ρ` from `y`;
-* for every `R ≥ 1`, a colouring `c : M → Fin N` with `N ≤ C * R ^ dim` colours in which
-  distinct points of `S` of the same colour are at rescaled distance at least `R`.
-
-Here `dim` is the real dimension of `StdSpace ι`, and `r₀`, `C` depend on `r`, but neither on
-`k` nor on `R`. -/
-theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
-    (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
-    ∃ r₀ > 0, ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∃ S : Finset M,
-      (S : Set M).Pairwise (fun x x' ↦ r₀ ≤ rescaledDist I k x x') ∧
-      (∀ y : M, ∃ x ∈ S, ∃ z ∈ closedBall (0 : StdSpace ι) r, (D.chart k x).symm z = y) ∧
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
-          C * (1 + ρ) ^ finrank ℝ (StdSpace ι)) ∧
-      ∀ {R : ℝ}, 1 ≤ R → ∃ N : ℕ, (N : ℝ) ≤ C * R ^ finrank ℝ (StdSpace ι) ∧
-        ∃ c : M → Fin N,
-          (S : Set M).Pairwise fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x' := by
-  obtain ⟨r₀, hr₀, C, h⟩ := D.exists_separated_chart_cover_coloring_of_rescaledEDist hg hρ₀ hr
-  refine ⟨r₀, hr₀, C, fun {k} hk ↦ ?_⟩
-  obtain ⟨S, hS, hcov, hcount, hcol⟩ := h hk
-  refine ⟨S, hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.1, hcov, fun y ρ hρ ↦ ?_,
-    fun {R} hR ↦ ?_⟩
-  · convert hcount y ρ hρ using 4 with x
-    exact (rescaledEDist_le_ofReal_iff hρ).symm
-  · obtain ⟨N, hN, c, hc⟩ := hcol hR
-    exact ⟨N, hN, c, hc.mono' fun _ _ h hcc ↦ ofReal_le_rescaledEDist_iff.1 (h hcc)⟩
 
 end RescaledUnitaryCharts
 

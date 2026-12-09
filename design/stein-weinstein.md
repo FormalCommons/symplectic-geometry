@@ -19790,7 +19790,7 @@ stated for any pointwise quantity `Q`, here
 `(D.chart k x).symm '' closedBall 0 r₁`. What is specific to
 `transversalityQuantity` is redone for `Q`:
 
-- the net: `exists_separated_chart_cover_coloring` covers `M` by the
+- the net: `exists_separated_chart_cover_coloring_of_rescaledEDist` covers `M` by the
   images of the closed unit balls, and `r₁ < 1`. Since `gaussianDel` is
   not invariant under translations, the estimate is applied in the chart
   at each centre, so the net must cover by balls of radius `r₁`. 25h
@@ -20000,7 +20000,7 @@ asymptotically holomorphic `s` with the predicate, not only for the
 **Files and steps.**
 
 - 25h, `AsymptoticallyHolomorphic/SeparatedNet.lean`: the cover radius
-  as an argument of `exists_separated_chart_cover_coloring`, and its use
+  as an argument of `exists_separated_chart_cover_coloring_of_rescaledEDist`, and its use
   in `exists_isUniformlyTransverse` moved to radius `1`. 150 lines.
 - 25i, `AsymptoticallyHolomorphic/QuadraticPeakSection.lean`:
   `peakFunction_mul₂`, `peakSection_mul₂`, `quadraticPeakSection`, its
