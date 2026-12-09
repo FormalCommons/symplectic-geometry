@@ -30,7 +30,7 @@ restriction of the Liouville field to the interior.
 
 * `SymplecticGeometry.mem_forwardCompleteSet_iff`: membership, unfolded.
 * `SymplecticGeometry.mem_forwardCompleteSet_of_eq_zero`: a zero of `v` lies in the set.
-* `SymplecticGeometry.IsMIntegralCurveOn.apply_mem_forwardCompleteSet`: the set is invariant
+* `IsMIntegralCurveOn.apply_mem_forwardCompleteSet`: the set is invariant
   under the forward motion along integral curves.
 * `Diffeomorph.image_forwardCompleteSet`: a diffeomorphism `ψ` that carries `v` to `w` carries the
   set of `v` onto that of `w`, by Tau Ceti's `Diffeomorph.isMIntegralCurveOn_comp_iff`.
@@ -67,13 +67,13 @@ theorem mem_forwardCompleteSet_iff {x : M} :
   Iff.rfl
 
 /-- The initial point of an integral curve on `[0, ∞)` lies in the forward-complete set. -/
-theorem IsMIntegralCurveOn.zero_mem_forwardCompleteSet {γ : ℝ → M}
+theorem _root_.IsMIntegralCurveOn.zero_mem_forwardCompleteSet {γ : ℝ → M}
     (hγ : IsMIntegralCurveOn γ v (Ici 0)) : γ 0 ∈ forwardCompleteSet I v :=
   ⟨γ, rfl, hγ⟩
 
 /-- Every point of an integral curve on `[0, ∞)`, at a time `t ≥ 0`, lies in the
 forward-complete set: the set is invariant under the forward motion along integral curves. -/
-theorem IsMIntegralCurveOn.apply_mem_forwardCompleteSet {γ : ℝ → M}
+theorem _root_.IsMIntegralCurveOn.apply_mem_forwardCompleteSet {γ : ℝ → M}
     (hγ : IsMIntegralCurveOn γ v (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
     γ t ∈ forwardCompleteSet I v := by
   refine ⟨γ ∘ (· + t), by simp, (hγ.comp_add t).mono fun s (hs : 0 ≤ s) ↦ ?_⟩

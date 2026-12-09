@@ -844,7 +844,6 @@ theorem notMem_image_discBundleEmbedding_iff
     (x : M) ∉ (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he
         (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar).image ↔
       x ∈ forwardCompleteSet I (correctedLiouvilleField k α hα hs hσ hh) := by
-  rw [mem_forwardCompleteSet_iff]
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
   have _ := hW.isManifold_truncationChartedSpace hT.le
@@ -907,7 +906,9 @@ theorem notMem_image_discBundleEmbedding_iff
         -log (1 - π * k * ε ^ 2) := by
     rw [hW.completionHeight_flowOf_completionField_completionEnd_zero (by linarith), not_lt]
     exact hu
-  rw [IsLocalDiffeomorph.mem_image_iff, hrange]
+  have hqx := q.apply_mem_forwardCompleteSet_iff (by simp) hqZ (x := q.symm x)
+  rw [q.apply_symm_apply] at hqx
+  rw [IsLocalDiffeomorph.mem_image_iff, hrange, hqx, mem_forwardCompleteSet_iff]
   constructor
   · intro hx
     -- The forward orbit of `z` stays in the image of `W`, by the description of the flow-out.
@@ -936,27 +937,23 @@ theorem notMem_image_discBundleEmbedding_iff
     have hLc : Continuous L :=
       ((((hflow z).continuous.comp (continuous_id.max continuous_const)).subtype_mk _).subtype_mk _)
     have hL0 : L 0 = q.symm x := hjinj (by simp [j, L, z])
-    refine ⟨q ∘ L, by simp [hL0], ?_⟩
-    rw [q.isMIntegralCurveOn_comp_iff (by simp) hqZ]
+    refine ⟨L, hL0, ?_⟩
     refine hj.isMIntegralCurveOn_of_comp (by simp) (fun t _ ↦ hZ _) hLc.continuousOn ?_
     rw [hjL]
     exact ((hflow z).isMIntegralCurveOn _).congr fun t ht ↦ by
       simp only [max_eq_left (mem_Ici.1 ht)]
   · rintro ⟨γ, hγ0, hγ⟩ ⟨φ, u, hu, hxu⟩
-    -- The curve `j ∘ q⁻¹ ∘ γ` is the forward orbit of `z`, which stays below `T`.
-    have hδ : IsMIntegralCurveOn (q.symm ∘ γ) Z (Ici 0) := by
-      rw [← q.isMIntegralCurveOn_comp_iff (by simp) hqZ]
-      simpa [Function.comp_def] using hγ
-    have hc' := hδ.map_of_mfderiv_eq (fun t _ ↦ (hj _).mdifferentiableAt (by simp))
+    -- The curve `j ∘ γ` is the forward orbit of `z`, which stays below `T`.
+    have hc' := hγ.map_of_mfderiv_eq (fun t _ ↦ (hj _).mdifferentiableAt (by simp))
       (fun t _ ↦ hZ _)
     have heq := hc'.eqOn_of_isPreconnected ((hflow z).isMIntegralCurveOn _) isPreconnected_Ici
       self_mem_Ici (fun _ _ ↦ hv _)
-      (by rw [Function.comp_apply, Function.comp_apply, hγ0, flowOf_zero])
+      (by rw [Function.comp_apply, hγ0, flowOf_zero])
     have hzu : z = flowOf hW.completionField u (hW.completionEnd (0, e φ)) := by
       simp only [z, hxu, j, coe_flowOutInteriorPoint]
     have ht : (0 : ℝ) ≤ -log (1 - π * k * ε ^ 2) - u := by linarith
-    have hh' := hlt ((q.symm ∘ γ) (-log (1 - π * k * ε ^ 2) - u))
-    rw [show j ((q.symm ∘ γ) _) = (j ∘ q.symm ∘ γ) _ from rfl, heq ht] at hh'
+    have hh' := hlt (γ (-log (1 - π * k * ε ^ 2) - u))
+    rw [show j (γ _) = (j ∘ γ) _ from rfl, heq ht] at hh'
     beta_reduce at hh'
     rw [hzu, hW.isLiouvilleCompletion_completion.flowOf_flowOf
       hW.interior_completionField_completionForm, sub_add_cancel] at hh'
