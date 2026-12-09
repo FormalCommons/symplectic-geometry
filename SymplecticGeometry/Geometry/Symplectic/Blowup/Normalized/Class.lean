@@ -135,7 +135,7 @@ theorem mpullback_ballLiftPartialDiffeomorph_normalizedBlowupForm_sub {h : ℝ �
           (Blowup.contMDiff_blowdown_real _) σ).val y =
       (profileForm n l ε h - SmoothForm.mpullback blowdown
         ((contMDiff_blowdown ∞).restrictScalars' ℝ) (ω₀E n)).val y := by
-  rw [Submodule.coe_sub, Submodule.coe_sub, mpullback_sub, Pi.sub_apply, Pi.sub_apply,
+  rw [Submodule.coe_sub, Submodule.coe_sub, map_sub, Pi.sub_apply, Pi.sub_apply,
     hψ.normalizedBlowupForm_eq_on_ballLift hh _ hy,
     hψ.mpullback_ballLiftPartialDiffeomorph_mpullback_blowdown hy]
 
