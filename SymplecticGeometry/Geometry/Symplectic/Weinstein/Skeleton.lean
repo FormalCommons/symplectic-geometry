@@ -23,9 +23,10 @@ Liouville domain, with Liouville field `Ŷ`, and `F` a function on `Ŵ` as in
 Weinstein manifold with flow `φ`. Write `Y'` for the restriction of `Y` to the interior of `W`
 (Tau Ceti's `ModelWithCorners.restrictInterior`) and `j` for the inclusion of the interior in `Ŵ`.
 
-The skeleton of `W` is the set of interior points from which an integral curve of `Y'` on
-`[0, ∞)` starts. This file identifies these points with those of the interior whose forward orbit
-under `φ` stays in `{F < c}`, and identifies the curves with the orbits.
+The skeleton of `W`, `SymplecticGeometry.skeleton`, is the set of interior points from which an
+integral curve of `Y'` on `[0, ∞)` starts; it is defined for any vector field on any manifold with
+boundary. This file identifies these points with those of the interior whose forward orbit under
+`φ` stays in `{F < c}`, and identifies the curves with the orbits.
 
 The inclusion `j` carries `Y'` to `Ŷ`, so a curve `Γ` in the interior is an integral curve of
 `Y'` exactly when `j ∘ Γ` is one of `Ŷ`, and the image under `j` of an integral curve of `Y'` on
@@ -61,11 +62,16 @@ back to zero since the form of `Ŵ` restricts to `σ` on `W`
 of the boundary of `W` in its completion, the complement of the points whose forward orbit stays
 in `W`.
 
+## Main definitions
+
+* `SymplecticGeometry.skeleton I V`: the points of the interior of a manifold `M` with boundary,
+  with model `I`, from which an integral curve on `[0, ∞)` of the restriction of the vector field
+  `V` to the interior starts.
+
 ## Main results
 
-* `SymplecticGeometry.IsWeinsteinDomain.exists_isMIntegralCurveOn_Ici_iff`: an interior point `x`
-  is the initial point of an integral curve of `Y'` on `[0, ∞)` exactly when `F (φ_t (j x)) < c`
-  for all `t ≥ 0`.
+* `SymplecticGeometry.IsWeinsteinDomain.mem_skeleton_iff_forall_flow_lt`: an interior point `x`
+  is in the skeleton of `Y` exactly when `F (φ_t (j x)) < c` for all `t ≥ 0`.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isSmoothEmbedding_iUnion_range_eq_skeleton`: if the
   critical points of `f'` are nondegenerate, they are finitely many, and the skeleton is the union
   of the ranges of countably many smooth embeddings of Euclidean spaces into the interior through
@@ -84,6 +90,30 @@ open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
+section Skeleton
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The skeleton of a vector field `V` on a manifold `M` with boundary, with model `I`: the set of
+points `x` of the interior of `M` from which an integral curve `γ` on `[0, ∞)` of the restriction
+of `V` to the interior starts, with `γ 0 = x`. -/
+def skeleton (V : (x : M) → TangentSpace I x) : Set (I.interior M) :=
+  {x | ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0)}
+
+theorem skeleton_def (V : (x : M) → TangentSpace I x) :
+    skeleton I V =
+      {x | ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0)} :=
+  (rfl)
+
+variable {I} in
+theorem mem_skeleton_iff {V : (x : M) → TangentSpace I x} {x : I.interior M} :
+    x ∈ skeleton I V ↔
+      ∃ γ : ℝ → I.interior M, γ 0 = x ∧ IsMIntegralCurveOn γ (I.restrictInterior V) (Ici 0) :=
+  Iff.rfl
+
+end Skeleton
+
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
 
@@ -100,9 +130,9 @@ flow `φ`, is `f` on `W` away from the image of `(-δ, 0] × ∂W` under the col
 `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε ≥ 0`, and has `dF(Ŷ) > 0` on the image of
 `(-2δ, ∞) × ∂W` under the end map, where `2δ` is less than the width of the collar. Then a
 point `x` of the interior of `W` is the initial point of an integral curve on `[0, ∞)` of the
-restriction of `Y` to the interior exactly when `F < c` along the forward orbit
-under `φ` of its image in the completion. -/
-theorem exists_isMIntegralCurveOn_Ici_iff (hW : IsWeinsteinDomain σ Y f c) (hε : 0 ≤ ε)
+restriction of `Y` to the interior, that is, lies in the skeleton of `Y`, exactly when `F < c`
+along the forward orbit under `φ` of its image in the completion. -/
+theorem mem_skeleton_iff_forall_flow_lt (hW : IsWeinsteinDomain σ Y f c) (hε : 0 ≤ ε)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) {F : hW.isStrongFilling.Completion → ℝ}
     (hŴ : IsWeinsteinStructure hW.isStrongFilling.completionForm
       hW.isStrongFilling.completionField F)
@@ -112,11 +142,11 @@ theorem exists_isMIntegralCurveOn_Ici_iff (hW : IsWeinsteinDomain σ Y f c) (hε
     (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
       0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
     (x : (𝓡∂ (n + 1)).interior W) :
-    (∃ γ : ℝ → (𝓡∂ (n + 1)).interior W,
-        γ 0 = x ∧ IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)) ↔
+    x ∈ skeleton (𝓡∂ (n + 1)) Y ↔
       ∀ t ≥ 0, F (hŴ.flow t (hW.isStrongFilling.toCompletion x)) < c := by
   set h := hW.isStrongFilling
   set j : (𝓡∂ (n + 1)).interior W → h.Completion := h.toCompletion ∘ Subtype.val
+  rw [mem_skeleton_iff]
   refine ⟨fun ⟨γ, hγ0, hγ⟩ t ht ↦ ?_, fun hlt ↦ ?_⟩
   · rw [← hγ0, ← hŴ.flowOf_eq_flow, h.flowOf_completionField_toCompletion_eq hγ ht]
     exact hW.lt_of_mem_interior_completion hδ hFf (hW.apply_completionEnd_zero_of_eq hFend) hFpos
@@ -143,8 +173,9 @@ restriction `f'` of `f` to the interior of `W` is nondegenerate. Then `f'` has f
 critical points, and for each of them, `p`, of Morse index `m p`, there is a sequence of smooth
 embeddings `d p j` of `EuclideanSpace ℝ (Fin (m p))` into the interior of `W`, with `d p j 0 = p`,
 each pulling back to zero the restriction of `σ` to the interior, such that `2 * m p ≤ n + 1` and
-the skeleton of `W`, the set of interior points from which an integral curve on `[0, ∞)` of the
-restriction of `Y` to the interior starts, is the union of the ranges of all the `d p j`. -/
+the skeleton of `Y` (`skeleton`), the set of interior points from which an integral curve on
+`[0, ∞)` of the restriction of `Y` to the interior starts, is the union of the ranges of all the
+`d p j`. -/
 theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomain σ Y f c)
     (hnd : ∀ p ∈ criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x,
       IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1))
@@ -161,9 +192,7 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomai
         (∀ p j, d p j 0 = p) ∧
         (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff
           (SmoothForm.mpullback Subtype.val (𝓡∂ (n + 1)).contMDiff_subtypeVal_interior σ) = 0) ∧
-        {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W,
-            γ 0 = x ∧ IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)} =
-          ⋃ p, ⋃ j, range (d p j) := by
+        skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j) := by
   set h := hW.isStrongFilling
   set f' : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ f x
   set C := criticalPoints (𝓡 (n + 1)) f'
@@ -221,7 +250,7 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_skeleton (hW : IsWeinsteinDomai
           convert heσ p k using 3
           exact hde p k
   · ext x
-    rw [mem_ofPred_eq, hW.exists_isMIntegralCurveOn_Ici_iff hε.le hδ hŴ hFf hFend hFpos x,
+    rw [hW.mem_skeleton_iff_forall_flow_lt hε.le hδ hŴ hFf hFend hFpos x,
       mem_iUnion₂]
     refine ⟨fun hx ↦ ?_, fun ⟨p, k, v, hv⟩ t _ ↦ hlt p ?_⟩
     · -- The forward orbit stays in the compact `{F ≤ c}`, so it tends to a critical point.
