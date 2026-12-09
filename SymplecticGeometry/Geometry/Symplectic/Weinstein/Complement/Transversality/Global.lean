@@ -31,29 +31,31 @@ net, starting from a uniformly transverse section, gives Giroux's Lemma 14.
   bounds on the `3`-jet of `s` and the `2`-jet of `∂̄ s`, and the lower bound
   `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` on the images of the balls of a radius
   `r₁ ∈ (0, 1]` in the charts at the centres. The radius does not depend on the bounds, so that
-  the net may be chosen before them.
+  the net may be chosen before them. Counting and separation are measured with the rescaled
+  extended distance `rescaledEDist`, so that `M` need not be connected.
 * `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`: Giroux's Lemma 14.
   An asymptotically holomorphic `s₀` that is uniformly transverse with constant `η₀ > 0` is
   joined by the linear path `s₀ + t • (s₁ - s₀)`, `t ∈ [0, 1]`, along which the transversality
   quantity stays at least `η₀ / 2` for all large `k`, to an asymptotically holomorphic `s₁` that
-  is uniformly transverse in the sense of `∂`.
+  is uniformly transverse in the sense of `∂`. The manifold need not be connected.
 
 Like `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`, the proof of the
 first is an instance of `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`. The global
 bounds give the hypotheses of the local correction
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_del` at every centre. Near a
 centre `x ∈ T`, the corrections at the other centres form a Gaussian tail in `C²`
-(`exists_jetNorm_sum_erase_quadraticPeakSection_le`), and at every point the whole correction
-has `2`-jet norm `O(δ)` (`exists_jetNorm_sum_quadraticPeakSection_le`). Both effects on the
+(`exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist`), and at every point the
+whole correction has `2`-jet norm `O(δ)`
+(`exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist`). Both effects on the
 transversality quantity of `∂ s` are bounded by
 `SymplecticGeometry.RescaledUnitaryCharts.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm`.
 
 The proof of Lemma 14 adapts that of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, starting from `s₀`
-instead of `0`: the colouring step `exists_eventually_forall_le_of_coloring`, now with cover
-radius `r₁`, the constants of `exists_coloring_iteration_constants` and the iteration
-`exists_forall_le_sub_sum_of_coloring`. The colouring step also passes on the bound on the
-`1`-jet of the correction. The coefficients at the centres of colour `j` have norm at
+instead of `0`: the colouring step `exists_eventually_forall_le_of_coloring_of_rescaledEDist`,
+now with cover radius `r₁`, the constants of `exists_coloring_iteration_constants` and the
+iteration `exists_forall_le_sub_sum_of_coloring`. The colouring step also passes on the bound on
+the `1`-jet of the correction. The coefficients at the centres of colour `j` have norm at
 most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and the bound
 along the path follows from
 `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
@@ -85,14 +87,15 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 namespace RescaledUnitaryCharts
 
-/-- **Correcting one colour of a separated set of centres, for `∂ s`.** Let `M` be preconnected,
-Hausdorff and boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form, `ρ₀ > 0`
-and `ι` nonempty. There is a radius `0 < r₁ ≤ 1` such that for every bound `B`, counting
-constant `C₀` and exponent `m` there are an exponent `p > 0`, `δ₀ > 0` and constants `C₁`, `C₂`
-and `c₂ > 0` such that, for `0 < δ < δ₀` and `ε = δ / log (1 / δ) ^ p`, the following holds for
-all large `k`. Let `T` be a finite set of centres with at most `C₀ * (1 + ρ) ^ m` points at
-rescaled distance at most `ρ` from any point, for every `ρ ≥ 0`, whose distinct points are at
-rescaled distance at least `R ≥ 0`. Let `s` be a section of `PowerBundle P k` whose readings are
+/-- **Correcting one colour of a separated set of centres, for `∂ s`.** Let `M` be Hausdorff and
+boundaryless, not necessarily connected, with the metric `σ(·, J ·)`, let `α` be a connection
+form, `ρ₀ > 0` and `ι` nonempty. There is a radius `0 < r₁ ≤ 1` such that for every bound `B`,
+counting constant `C₀` and exponent `m` there are an exponent `p > 0`, `δ₀ > 0` and constants
+`C₁`, `C₂` and `c₂ > 0` such that, for `0 < δ < δ₀` and `ε = δ / log (1 / δ) ^ p`, the following
+holds for all large `k`. Let `T` be a finite set of centres with at most `C₀ * (1 + ρ) ^ m`
+points at rescaled extended distance `rescaledEDist` at most `ρ` from any point, for every
+`ρ ≥ 0`, whose distinct points are at rescaled extended distance at least `R ≥ 0`. Let `s` be a
+section of `PowerBundle P k` whose readings are
 `C³` and whose `∂̄` readings are `C²` at the centre of every chart, with `D.jetNorm k 3 s ≤ B` and
 `D.dbarJetNorm k 2 s ≤ B * k ^ (-1 / 2)` everywhere. Then there are coefficients `w x` of norm at
 most `δ` on `T` such that `D.delTransversalityQuantity k t y`, for
@@ -101,7 +104,7 @@ most `δ` on `T` such that `D.delTransversalityQuantity k t y`, for
   `‖z‖ ≤ r₁`;
 * at least the same quantity for `s` minus `C₁ * δ`, at every point `y`. -/
 theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
@@ -110,8 +113,9 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
       ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-          ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
+          ((T.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+            C₀ * (1 + ρ) ^ m) →
+        (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
         ∀ s : Π y, PowerBundle P k y,
         (∀ y, ContDiffAt ℝ 3 (D.reading k y s) 0 ∧ ContDiffAt ℝ 2 (D.dbarReading k y s) 0) →
         (∀ y, D.jetNorm k 3 s y ≤ B ∧ D.dbarJetNorm k 2 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -128,13 +132,15 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
   refine ⟨min r₁ 1, lt_min hr₁ one_pos, min_le_right _ _, fun B C₀ m ↦ ?_⟩
   obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 2 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := H₀ B'
-  obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2
+  obtain ⟨C, c, -, Hsum⟩ :=
+    D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m 2
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
-    D.exists_jetNorm_sum_erase_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2 2
+    D.exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m 2 2
   obtain ⟨Cs, hCs, Hstab⟩ := D.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm hρ₀
   refine ⟨p, hp, δ₀, hδ₀, Cs * C, Cs * C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
+    Filter.eventually_ne_atTop 0,
+    D.eventually_forall_rescaledEDist_symm_le_five_div_four_mul hg hρ₀ (11 / 10), HB',
     D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
@@ -160,8 +166,8 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
       obtain ⟨z, hz, rfl⟩ := hy
       have hz1 : ‖z‖ ≤ 1 := (mem_closedBall_zero_iff.1 hz).trans (min_le_right _ _)
       exact htail T R hR hT hsep x hx _
-        (hdist x z (mem_ball_zero_iff.2 (hz1.trans_lt (by norm_num)))) δ w hδ.le
-        fun x' _ ↦ hw x')
+        ((hdist x z (mem_ball_zero_iff.2 (hz1.trans_lt (by norm_num)))).trans
+          (ENNReal.ofReal_le_ofReal (by linarith))) δ w hδ.le fun x' _ ↦ hw x')
     (fun w hw y ↦ (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1)
   refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
   · have := hnear x hx _ (Set.mem_image_of_mem _ hz)
@@ -172,16 +178,16 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
 end RescaledUnitaryCharts
 
 open RescaledUnitaryCharts in
-/-- **Giroux's Lemma 14.** Let `M` be compact, Hausdorff, preconnected and boundaryless, with the
-metric `g(u, w) = σ(u, J w)`, let `α` be a connection form, let `D` be rescaled unitary charts of
-radius `ρ₀ > 0`, and let `ι` be nonempty. Let `s₀` be an asymptotically holomorphic sequence of
-sections, `s₀ k` of `PowerBundle P k`, which is uniformly transverse with constant `η₀ > 0`. Then
-there is an asymptotically holomorphic sequence `s₁` which is uniformly transverse in the sense
-of `∂` with some constant `η > 0`, such that, for all large `k`, every section
-`s₀ k + t • (s₁ k - s₀ k)` with `t ∈ [0, 1]` has transversality quantity at least `η₀ / 2` at
-every point. -/
+/-- **Giroux's Lemma 14.** Let `M` be compact, Hausdorff and boundaryless, not necessarily
+connected, with the metric `g(u, w) = σ(u, J w)`, let `α` be a connection form, let `D` be
+rescaled unitary charts of radius `ρ₀ > 0`, and let `ι` be nonempty. Let `s₀` be an
+asymptotically holomorphic sequence of sections, `s₀ k` of `PowerBundle P k`, which is uniformly
+transverse with constant `η₀ > 0`. Then there is an asymptotically holomorphic sequence `s₁`
+which is uniformly transverse in the sense of `∂` with some constant `η > 0`, such that, for all
+large `k`, every section `s₀ k + t • (s₁ k - s₀ k)` with `t ∈ [0, 1]` has transversality
+quantity at least `η₀ / 2` at every point. -/
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [T2Space M]
-    [I.Boundaryless] [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     [DecidableEq ι] [Nonempty ι]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -195,12 +201,13 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
   classical
   set m := Module.finrank ℝ (StdSpace ι)
   obtain ⟨r₁, hr₁, -, Hcorr⟩ := D.exists_correction_del_of_separated hg hJ hα hρ₀
-  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ hr₁
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring_of_rescaledEDist hg hρ₀ hr₁
   obtain ⟨hs₀sm, hs₀B⟩ := (D.isAsymptoticallyHolomorphic_def _).1 hs₀
   obtain ⟨B₀, hB₀⟩ := hs₀B 3
   obtain ⟨B₁, hB₁⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 3
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, H⟩ := Hcorr (B₀ + B₁) C₀ m
-  obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 1
+  obtain ⟨C, c, -, Hsum⟩ :=
+    D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m 1
   obtain ⟨R, hR, b, δ, hb, hb0, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m (max C₁ C) C₂ (lt_min hδ₀ hη₀) hc₂ C₀
   set N₀ := ⌈C₀ * R ^ m⌉₊
@@ -231,8 +238,7 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
               (B₀ + B₁) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
         have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
-        have hU := hB₁k S (fun y ρ hρ ↦ by
-          rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hcount y ρ hρ) U hUS w hw y
+        have hU := hB₁k S hcount U hUS w hw y
         rw [sub_eq_add_neg]
         refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
           D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg
@@ -270,7 +276,8 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
   -- Choose the centres and the coefficients for each `k`.
   obtain ⟨S, hSw⟩ := hstep.choice
   obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
-  have hsum := D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection hg hJ hα hρ₀ S w
+  have hsum :=
+    D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist hg hJ hα hρ₀ S w
     zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1.1)
   refine ⟨fun k ↦ s₀ k - ∑ x ∈ S k, D.quadraticPeakSection k x (w k x), ?_,
     ⟨b N₀, hb _, (D.isUniformlyTransverseDel_def).2 (hw.mono fun _ h ↦ h.2)⟩, ?_⟩

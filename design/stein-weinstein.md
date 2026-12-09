@@ -19826,7 +19826,8 @@ The last conjunct is the linear homotopy of Giroux's statement, with a
 threshold in `k` uniform in `t`; each `s₀ + t • (s₁ - s₀)` is
 asymptotically holomorphic by `IsAsymptoticallyHolomorphic.add` and
 `.const_smul`. Proof: `s₁ k = s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x
-(w x)` over the net of 25h, by `exists_eventually_forall_le_of_coloring`
+(w x)` over the net of 25h, by
+`exists_eventually_forall_le_of_coloring_of_rescaledEDist`
 with cover radius `r₁` and `exists_forall_le_sum_of_coloring` with
 `exists_correction_del_of_separated`, as `exists_isUniformlyTransverse`
 is proved, but starting from `s₀` instead of `0`; the property of the
