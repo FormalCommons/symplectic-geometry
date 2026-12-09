@@ -399,7 +399,7 @@ theorem fderiv_frameChange_apply (hα : IsCircleConnectionForm α) {k : ℕ} (hk
   have hA := congrArg (· ![u]) (hα.mpullback_apply_eq_mpullback_division_add
     (D.isOpen_image_symm_ball hk y le_rfl) (D.contMDiffOn_frame hk y) hpy
     (hFx.mdifferentiableAt (by simp)))
-  simp only [ContinuousAlternatingMap.add_apply] at hA
+  simp only [add_apply] at hA
   -- The model forms in the two charts.
   have hmy := D.connectionForm_eq_model hk y w hwB v
   rw [mpullback_apply_one (v := (v : TangentSpace 𝓘(ℝ, StdSpace ι) w))] at hmy
@@ -418,7 +418,7 @@ theorem fderiv_frameChange_apply (hα : IsCircleConnectionForm α) {k : ℕ} (hk
     ((contMDiff_pow (I := 𝓡 1) (G := Circle) (n := 1) k).mdifferentiableAt one_ne_zero).comp w hgs
   have hd := mvfderiv_coe_circle_apply hgk v
   rw [mpullback_pow_circleAngularForm_apply hgs, mpullback_comp_at hsymm hg,
-    ContinuousAlternatingMap.smul_apply] at hd
+    smul_apply] at hd
   rw [mpullback_apply_one (v := (v : TangentSpace 𝓘(ℝ, StdSpace ι) w))] at hd
   rw [← mvfderiv_eq_fderiv_apply (v := (v : TangentSpace 𝓘(ℝ, StdSpace ι) w))]
   rw [he, hd, smul_eq_mul]
