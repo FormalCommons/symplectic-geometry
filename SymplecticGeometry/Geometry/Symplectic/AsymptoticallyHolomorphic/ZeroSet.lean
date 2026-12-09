@@ -288,6 +288,8 @@ theorem _root_.TauCeti.SmoothEmbedding.isClosed_range_ofNormDbarLt :
     IsClosed (Set.range (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE)) :=
   SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs _ hE
 
+variable [∀ x, FiniteDimensional ℝ (L x)]
+
 /-- **The normal space of the zero set of a section with dominant holomorphic derivative.** At a
 point `z` of the zero set, the continuous linear equivalence from the normal space of the
 embedding `TauCeti.SmoothEmbedding.ofNormDbarLt` at `z` onto the fibre of `L` at `z` induced by
@@ -389,6 +391,7 @@ theorem normalSpaceEquivOfNormDbarLt_symm_apply (z : ↥{x : M | s x = 0})
       (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.normalClass z (by simp) v :=
   normalSpaceEquivOfTransverseSection_symm_apply (by simp) hs _ hE z v
 
+omit [∀ x, FiniteDimensional ℝ (L x)] in
 /-- The tangent range of the embedding `TauCeti.SmoothEmbedding.ofNormDbarLt` at a point `z` of
 the zero set is the kernel of the linearization of `s` at `z`. -/
 theorem _root_.TauCeti.SmoothEmbedding.tangentRange_ofNormDbarLt (z : ↥{x : M | s x = 0}) :
@@ -496,6 +499,7 @@ form of the zero set at `z` (`TauCeti.SmoothEmbedding.symplecticNormalForm`) is 
 pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`. -/
 theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    [∀ x, FiniteDimensional ℝ (L x)]
     (hc : σ.Compatible J) (hL : ∀ x, finrank ℂ (L x) = 1) (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (hdom : ∀ x, s x = 0 →
@@ -535,6 +539,7 @@ section Orientation
 open scoped InnerProductSpace
 
 variable [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [FiniteDimensional ℂ F] [VectorBundle ℂ F L]
+  [∀ x, FiniteDimensional ℝ (L x)]
 
 /-- **The normal orientation of a symplectic zero set.** In the setting of
 `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, let `L` moreover be a complex line
@@ -681,6 +686,7 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
         (finrank_real_eq_two_of_finrank_complex_eq_one hF) =
       complexEulerClass F L (r := 0) hF := by
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
+  have (x : M) : FiniteDimensional ℝ (L x) := VectorBundle.finiteDimensional ℝ F L x
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   rw [normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt hc hF D hs hdom hE hk,
