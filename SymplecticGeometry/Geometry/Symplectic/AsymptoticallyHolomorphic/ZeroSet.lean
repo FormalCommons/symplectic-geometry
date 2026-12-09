@@ -355,6 +355,8 @@ theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
   unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   intro z ℓ hℓ
   set f := SmoothEmbedding.ofTransverseSection hm hs hT hE
@@ -425,6 +427,8 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt 
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
   unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rw [normalOrientation_ofTransverseSection_eq_normalOrientationOfSection_iff hm hs hT hE hk]
   intro z
@@ -530,6 +534,8 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   rw [normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt hc hF D hs hdom hE
     hk]
+  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
   unfold SmoothEmbedding.ofNormDbarLt
   rw [← normalOrientationOfSection_reindex, ← VectorBundleOrientation.reindex_trans]
   exact SmoothEmbedding.dualClass_ofTransverseSection_eq_complexEulerClass (by simp) hs hT hE hF
@@ -596,6 +602,8 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
   have := isManifold_transverseZeroSet hm hs hT hE
   have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE hk]
+  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
   unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rw [SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass
@@ -702,6 +710,8 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
   have := isManifold_transverseZeroSet hm hs hT hE
   have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE (k := 0) hk]
+  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
   unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rw [SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass_of_finrank_eq_zero
