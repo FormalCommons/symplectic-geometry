@@ -446,6 +446,7 @@ theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k +
     (Nat.eq_sub_of_add_eq' hE)
   have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
+  -- The diffeomorphism is `bundleDiffeomorph` of the normal-space equivalences.
   exact bundleDiffeomorph_apply _ _ v
 
 /-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a vector
@@ -471,6 +472,7 @@ theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk 
     (Nat.eq_sub_of_add_eq' hE)
   have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
+  -- The diffeomorphism is `bundleDiffeomorph` of the normal-space equivalences.
   exact bundleDiffeomorph_symm_apply _ _ w
 
 /-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the identity of the
