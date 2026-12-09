@@ -86,8 +86,8 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
     have hσ : σ.val (curveLift (· • v) t) = 0 := by
       rw [Submodule.coe_sub, Pi.sub_apply, profileForm_eq_on_compl n hh _ ht, sub_self]
     refine ContinuousAlternatingMap.ext fun w ↦ ?_
-    rw [SmoothForm.mpullback_apply, hσ, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    rw [SmoothForm.mpullback_apply, hσ, FunLike.coe_zero, Pi.zero_apply,
+      FunLike.coe_zero, Pi.zero_apply]
   have hK : IsCompact (g '' fullSimplex 2) :=
     (isCompact_fullSimplex 2).image_of_continuousOn
       ((continuousOn_iff_continuous_domRestrict.2 hg.continuous).mono hU)
@@ -118,7 +118,7 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
     rw [Metric.mem_ball, dist_zero_right, not_lt] at ht
     exact hr.trans_le (mul_le_mul_of_nonneg_right ht hv0.le)
   rw [h0 t hnot]
-  exact congrFun ContinuousAlternatingMap.coe_zero _
+  rfl
 
 /-- **The relative integral of `ω̃_{l,ε} - π^* ω₀` over a simplex of a fibre.** Under the
 hypotheses of `integral_curveLift_smul_profileForm_sub`, let `β` be a one-form on the model
