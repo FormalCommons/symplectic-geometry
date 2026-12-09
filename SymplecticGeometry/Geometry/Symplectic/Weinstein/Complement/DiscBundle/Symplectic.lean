@@ -391,11 +391,12 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField (hW : IsStrongFill
     rw [SmoothForm.coe_mpullback]
     exact (mpullback_interior _ _ _ _ fun z ↦ (hval z).mfderiv_apply_mpullback (by simp) Y').symm
   have hq := (SmoothTwoForm.isSymplecticMap_iff_mpullback_eq q.contMDiff).1
-    (isSymplecticMap_truncationInteriorDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-      hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)
+    (isSymplecticMap_truncationInteriorDiffeomorph f f.contMDiff hn hk hα hασ hcurv hτ hΨ hs h0 hσ
+      hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)
   exact q.isLocalDiffeomorph.mfderiv_apply_eq_of_interior_eq hσ hq
-    (mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hn hk hα hασ hcurv hτ hΨ hs h0
-      hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)
+    (mpullback_truncationInteriorDiffeomorph_correctedPrimitive f f.contMDiff hn hk hα hασ hcurv hτ
+      hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband
+      hcover)
     hZ (interior_correctedLiouvilleField hα hs hσ hh)
 
 include hα hs h0 hh hprim hε hεr in
@@ -520,8 +521,8 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul
   have hpt : (⟨_, hmem⟩ : nonzeroOpens hs) = ⟨_, hG⟩ :=
     Subtype.ext (flowOutMap_def f hW ι e hk hε hkε hsrc he (φ, u))
   -- The completion map pulls `λ'` back to `-λ̂` below the height `T`.
-  have h1 := correctedPrimitive_apply_mfderiv_completionMap f hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-    hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
+  have h1 := correctedPrimitive_apply_mfderiv_completionMap f f.contMDiff hk hα hασ hcurv hτ hΨ hs
+    h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
     (hW.completionHeight_flowOf_completionField_completionEnd_zero_lt hT hu (e φ)) hGd hG
     ![mfderiv (𝓘(ℝ).prod (IB.prod (𝓡 1))) (𝓡 (n + 1)) Fl (u, φ) w]
   -- The flow-out pulls `-λ̂` back to `e^u` times its pull-back along `ι₁`.
@@ -998,11 +999,11 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (correctedLiouvilleField k α hα hs hσ hh)
         fun b ↦ Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) := by
-  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hn hk hα hασ hcurv hτ hΨ hs
-    h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
+  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f f.contMDiff hn hk hα hασ hcurv
+    hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
   obtain ⟨W, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
-    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
-    hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
+    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f f.contMDiff hn hk
+    hα hασ hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   set Θ := discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr hcollar
     hιinj hband

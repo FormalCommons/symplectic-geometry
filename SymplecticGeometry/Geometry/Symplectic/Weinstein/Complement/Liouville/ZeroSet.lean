@@ -196,7 +196,8 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
   obtain ⟨h, r₁, hr₁, -, hhU, hh, hbandr, hprim, hsmall⟩ :=
-    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk hα hασ hcurv
+    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap
+      ι.toContMDiffMap.contMDiff hk hα hασ hcurv
       hτ hΦσ hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))
       hŝ (hrange ▸ hU) hε
   exact ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩
@@ -284,7 +285,8 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff
     hασ k
   refine ⟨h, hh, hhU, hsmall,
-    (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn
+    (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap
+      ι.toContMDiffMap.contMDiff hn
     hk hα hασ hcurv hτ hΦσ hs h0 hzero
     (hσ.isNondegenerate.mpullback_subtype_val _) hh hr₁ hbandr hprim).congr fun φ ↦ ?_⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]

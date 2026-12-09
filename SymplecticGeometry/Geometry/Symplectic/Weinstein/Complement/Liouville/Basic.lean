@@ -403,7 +403,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
-  (f : C^∞⟮IB, B; I, M⟯)
+  {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
@@ -514,13 +515,13 @@ the set of times `t < T` with `ρ t < r₁`. -/
 theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
     (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-            f.contMDiff)))) σ Ψ
+            hf)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -538,7 +539,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
                 ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
               (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
+            (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val p ![v])
     {Z : Type*}
     (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
@@ -569,7 +570,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   · obtain ⟨hpk, hpΨ, -⟩ := mem_polarQuotientOpens.1 (hp ht)
     exact (contMDiffAt_comp_discBundlePolar hpk hpΨ).mdifferentiableAt (by simp)
   -- There `X' = dg (X₀ p)`.
-  have hX := correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
+  have hX := correctedLiouvilleField_tubePolarMap f hf hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
     (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)
   simp only [tubePolarMap_apply] at hX
   have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
@@ -592,13 +593,13 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
     (hn : Module.finrank ℝ E = n + 1) (hk : 0 < k) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-            f.contMDiff)))) σ Ψ
+            hf)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -616,7 +617,7 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
                 ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
               (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
+            (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val p ![v])
     {F : nonzeroOpens hs → ℝ} (hF : ContMDiff I 𝓘(ℝ) ∞ F) {c : ℝ}
     (hc : IsRegularValue I 𝓘(ℝ) F c)
     (hXF : ∀ x, F x = c → 0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x))
@@ -663,7 +664,7 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
     coe_radialMap_apply f hk hkε htT htr φ
   have hγc : IsMIntegralCurveOn γ X'
       {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁} :=
-    isMIntegralCurveOn_correctedLiouvilleField_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hband
+    isMIntegralCurveOn_correctedLiouvilleField_radialMap f hf hk hα hcurv hτ hΨ hs h0 hσ hh hband
       hprim (Equiv.refl _) hε hkε hεr₁ φ
   -- The times of `(-collarWidth, 0]` where `ρ < r₁` form an interval, since `ρ` decreases.
   set J := {t ∈ Ioc (-hW.collarWidth) 0 | radialRadius k ε t < r₁}
@@ -691,7 +692,8 @@ section RadialMap
 variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
   {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The radial map is a local diffeomorphism below `T`.** Let `e` be a diffeomorphism from
 the frames `S` of the power bundle onto a manifold `N`, such as `tubeSliceDiffeomorph` onto the
 boundary `∂W` of a manifold with boundary, and `ρ = radialRadius k ε` with `0 < k` and
@@ -725,7 +727,8 @@ theorem isLocalDiffeomorphAt_discBundlePolar_radialRadius
   rw [coe_discBundlePolarPartialDiffeomorph, Diffeomorph.coe_prodComm] at h
   exact h
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The radial formula is injective below `T`.** For `0 < k` and `π k ε² < 1`, the map
 `(φ, t) ↦ Ψ (discBundlePolar (φ, ρ t))`, with `ρ = radialRadius k ε`, is injective on the pairs
 with `t < -log (1 - π k ε²)` whose polar point lies in the source of `Ψ`. -/
@@ -776,7 +779,8 @@ private def radialEndMap (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) : M :=
   Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t))
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include hk hε hkε hsrc in
 private theorem continuousOn_radialEndMap :
     ContinuousOn (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦ radialEndMap f (Ψ := Ψ) e (ε := ε) p.1 p.2)
@@ -812,14 +816,16 @@ def completionMap : C(hW.Completion, M) :=
       rw [radialEndMap, radialRadius_zero (Int.cast_pos.2 hk) hε, ← he,
         Homeomorph.apply_symm_apply]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- On `W`, the map `completionMap` is `ι`. -/
 @[simp]
 theorem completionMap_toCompletion (p : W) :
     completionMap f hW ι e hk hε hkε hsrc he (hW.toCompletion p) = ι p := by
   rw [completionMap, IsStrongFilling.completionGlue_toCompletion]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- At the point `(s, x)` of the end with `s ≥ 0`, the map `completionMap` is
 `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
 theorem completionMap_completionEnd {s : ℝ} (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
@@ -836,21 +842,24 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 def truncationMap (T : ℝ) : C({z | hW.completionHeight z ≤ T}, M) :=
   (completionMap f hW ι e hk hε hkε hsrc he).restrict _
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- The map `truncationMap` is `completionMap` at each point of the truncation. -/
 @[simp]
 theorem truncationMap_apply (T : ℝ) (z : {z | hW.completionHeight z ≤ T}) :
     truncationMap f hW ι e hk hε hkε hsrc he T z = completionMap f hW ι e hk hε hkε hsrc he z := by
   rw [truncationMap, ContinuousMap.restrict_apply]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- On `W`, the map `truncationMap` is `ι`. -/
 theorem truncationMap_toCompletion {T : ℝ} (p : W)
     (hp : hW.toCompletion p ∈ {z | hW.completionHeight z ≤ T}) :
     truncationMap f hW ι e hk hε hkε hsrc he T ⟨_, hp⟩ = ι p := by
   rw [truncationMap_apply, completionMap_toCompletion]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- At the point `(s, x)` of the end with `0 ≤ s ≤ T`, the map `truncationMap` is
 `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
 theorem truncationMap_completionEnd {T s : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T)
@@ -861,7 +870,7 @@ theorem truncationMap_completionEnd {T s : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T)
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε s)) := by
   rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hs]
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- If `Ψ` sends the zero section to `f`, then at the point `(T, x)` of the end with
 `T = -log (1 - π k ε²)`, where the radius vanishes, the map `truncationMap` is `f` at the base
 point of the frame `e⁻¹ x`. -/
@@ -880,7 +889,8 @@ theorem truncationMap_completionEnd_neg_log
   rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hT,
     radialRadius_neg_log hkε, discBundlePolar_zero IB, hΨf]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The end formula below the collar.** Suppose that for each frame `φ`, the map `ι` sends the
 point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, with
 `ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t < r₁`, as
@@ -900,7 +910,8 @@ theorem completionMap_completionEnd_of_collarFlow {r₁ : ℝ}
   · rw [hW.completionEnd_eq_toCompletion ⟨ht, h⟩, completionMap_toCompletion,
       ← hcollar _ t ⟨ht, h⟩ htr, e.apply_symm_apply]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The end formula near a point below the collar.** In the setting of
 `completionMap_completionEnd_of_collarFlow`, near each point `(t, x)` of the end with
 `t > -collarWidth` and `ρ t < r₁`, the map `completionMap ∘ completionEnd` is
@@ -1008,7 +1019,8 @@ theorem val_comp_truncationInteriorMap
   ext z
   simp
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- At the image of an interior point `p` of `W` at which `ι` is a smooth local diffeomorphism,
 the map `completionMap` on the completion, modelled on `ℝⁿ⁺¹`, is one too: near `p`, it is `ι`
 read through the inclusion of `W` in its completion. -/
@@ -1053,7 +1065,8 @@ theorem isLocalDiffeomorphAt_truncationInteriorMap_iff
   ext z'
   simp
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The map on the completion is a local diffeomorphism on the end below `T`.** Let `e` be a
 diffeomorphism from the frames `S` of the power bundle onto `∂W`, and suppose that for each frame
 `φ`, the map `ι` sends the point `Φ (t, e φ)` of the collar of `W` to
@@ -1088,7 +1101,8 @@ theorem isLocalDiffeomorphAt_completionMap_completionEnd
   exact (IsLocalDiffeomorphAt.congr_of_eventuallyEq hrad heq).of_comp_right
     (hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), ht', trivial⟩)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The map on the completion is a local diffeomorphism on the interior of the truncation.**
 Let `e` be a diffeomorphism from the frames `S` of the power bundle onto `∂W`, let `ι` be a
 smooth local diffeomorphism at each interior point of `W`, and suppose that for each frame `φ`,

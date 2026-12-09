@@ -116,7 +116,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
-  (f : C^∞⟮IB, B; I, M⟯)
+  {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
@@ -138,13 +139,13 @@ smooth function `F` on `nonzeroOpens hs`, equal to `(r₁ / 4)² - r²` at `g (�
 theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace B] [T2Space M]
     (hk : 0 < k) (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-            f.contMDiff)))) σ Ψ
+            hf)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -162,7 +163,7 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
                 ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
               (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v]) :
+            (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val p ![v]) :
     ∃ F : nonzeroOpens hs → ℝ, ContMDiff I 𝓘(ℝ) ∞ F ∧
       (∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 ≤ r₁ / 4 →
         F ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩ =
@@ -245,7 +246,7 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
       (hgsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds hmem)).mdifferentiableAt (by simp)
     -- In the area coordinate `t = π (a - g)`, which is `π r²` along `tubePolarMap` near `p`,
     -- the field `X'` has `dt(X') = π ε² - 1/k`.
-    have hdt := mfderiv_correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
+    have hdt := mfderiv_correctedLiouvilleField_tubePolarMap f hf hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
       (p := p) hε.ne' (hprim p hε (by linarith)) (t := π • ((fun _ ↦ a) - g))
       ((mdifferentiableAt_const.sub hd).const_smul π) (by
         filter_upwards [((continuous_snd.comp continuous_subtypeVal).continuousAt
@@ -392,7 +393,8 @@ variable (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       ¬ ∃ φ r, 0 < r ∧ r < ε ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = x)
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E]
-  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)] in
 include hsub in
 /-- Suppose that the sublevel `{F ≤ c}` is the set of points of `nonzeroOpens hs` that are not
 `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`. Then no point of the sublevel, read in `M`, is
@@ -403,7 +405,8 @@ theorem coe_sublevel_ne_discBundlePolar :
   fun p φ r hr hp ↦ (hsub p).1 p.property ⟨φ, r, hr.1, hr.2, hp.symm⟩
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E]
-  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)] in
 include hsub in
 /-- Suppose that the sublevel `{F ≤ c}` is the set of points of `nonzeroOpens hs` that are not
 `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`. Then each point of `nonzeroOpens hs` is, in `M`,
@@ -417,7 +420,7 @@ theorem mem_range_coe_sublevel_or_exists_discBundlePolar_eq (y : nonzeroOpens hs
   · obtain ⟨φ, r, hr, hrε, hφ⟩ := not_not.1 ((hsub y).not.1 hy)
     exact .inr ⟨φ, r, ⟨hr, hrε⟩, hφ⟩
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include hsub in
 /-- **The region outside a thin tube is compact.** Let `M` be compact and `ε > 0`, and suppose
 that the sublevel `{F ≤ c}` is the set of points of `nonzeroOpens hs` that are not
