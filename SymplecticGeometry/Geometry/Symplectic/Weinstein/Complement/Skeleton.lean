@@ -107,7 +107,8 @@ diffeomorphism of the interior of `W` onto `O`. The predicate says that there ar
   `d p j 0 = p`, each pulling `σ` back to zero;
 * an open set `V` of `M` and a diffeomorphism `Θ` from the disc bundle of area `1/k` of
   `PowerBundle (f *ᵖ P) k` onto `V`, sending the point of the zero section over `b` to `f b`,
-  and symplectic from the restriction of the model form `modelForm k τ _` to that of `σ`,
+  and symplectic from the restriction of the model form `modelForm k τ _` to that of `σ`
+  (`PowerBundle.IsSymplecticDiscBundleDiffeomorph`),
 
 such that the complement of `V` is both the image under `Ψ` of the skeleton of `Y` and the union
 of the ranges of all the `d p j`.
@@ -126,12 +127,7 @@ def HasSkeletonDiscBundleDecomposition (f : C^∞⟮IB, B; I, M⟯) (k : ℤ) (�
     ∃ (V : TopologicalSpace.Opens M)
       (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
         ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-      (∀ b, (Θ (PowerBundle.discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = f b) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
-          (PowerBundle.modelForm k τ
-            (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
-        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+      PowerBundle.IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f ∧
       (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
       (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
 
@@ -149,12 +145,7 @@ theorem hasSkeletonDiscBundleDecomposition_def :
         ∃ (V : TopologicalSpace.Opens M)
           (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
             ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-          (∀ b, (Θ (PowerBundle.discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = f b) ∧
-          SmoothTwoForm.IsSymplecticMap
-            (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
-              (PowerBundle.modelForm k τ
-                (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
-            (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+          PowerBundle.IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f ∧
           (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) :=
   Iff.rfl
@@ -169,7 +160,7 @@ theorem HasSkeletonDiscBundleDecomposition.exists_image_skeleton_eq_iUnion_range
       (∀ p : C, (p : M) ∈ O) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
       (∀ p j, d p j 0 = p) ∧ (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff σ = 0) ∧
       (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j) := by
-  obtain ⟨C, m, d, hd, hC, hm, hd0, hdσ, V, Θ, -, -, hV, hV'⟩ :=
+  obtain ⟨C, m, d, hd, hC, hm, hd0, hdσ, V, Θ, -, hV, hV'⟩ :=
     hasSkeletonDiscBundleDecomposition_def.1 h
   exact ⟨C, m, d, hd, hC, hm, hd0, hdσ, hV.symm.trans hV'⟩
 
@@ -240,7 +231,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
   obtain ⟨h, hh, hΘ, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, ⟨hW, hqΨ, hΨσ, hqe⟩, hΨY,
     hnd⟩ := exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet hn hk hα hσ hc hασ
       D hs hdom hE hκ₁ hq hmorse
-  obtain ⟨V, Θ, hΘ0, hΘσ, -, hV⟩ := PowerBundle.hasDiscBundleEmbedding_def.1 hΘ
+  obtain ⟨V, Θ, ⟨hΘ0, hΘσ⟩, -, hV⟩ := PowerBundle.hasDiscBundleEmbedding_def.1 hΘ
   obtain ⟨hfin, d', hd', hidx, hd'0, hd'σ, hskel⟩ :=
     hW.exists_isSmoothEmbedding_iUnion_range_eq_skeleton hnd
   set X' := PowerBundle.correctedLiouvilleField (σ := σ) k α hα hs
@@ -284,8 +275,8 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       (hd' (pre p) j)),
     fun p ↦ hpre p ▸ (Ψ (pre p)).property, fun p ↦ hidx (pre p),
     fun p j ↦ by simp only [hd'0, hpre], fun p j ↦ ?_, V, Θ,
-    fun z ↦ (hΘ0 z).trans (congrFun (SmoothEmbedding.coe_toContMDiffMap ι) z).symm, hΘσ, hVc,
-    ?_⟩⟩
+    ⟨fun z ↦ (hΘ0 z).trans (congrFun (SmoothEmbedding.coe_toContMDiffMap ι) z).symm, hΘσ⟩,
+    hVc, ?_⟩⟩
   · -- `Ψ` is symplectic and the discs of the skeleton pull the form of `W` back to zero.
     rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq Ψ.contMDiff] at hΨσ
     calc SmoothForm.mpullback _ _ σ
