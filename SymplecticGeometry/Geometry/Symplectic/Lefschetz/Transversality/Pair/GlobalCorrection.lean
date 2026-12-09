@@ -24,9 +24,10 @@ by at most a multiple of the size of the coefficients everywhere.
 
 ## Main results
 
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_pair_of_separated`: the rank-two
-  form of `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`, with the
-  coefficients of both components at a centre `x` in one vector
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_pair_of_separated`: a rank-two
+  counterpart of `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`, on a
+  preconnected `M` and with the counting bound and separation in the real rescaled distance, with
+  the coefficients of both components at a centre `x` in one vector
   `w x : EuclideanSpace ℂ (Fin 2 × Option ι)` of norm at most `δ`, and the lower bound
   `ε / 8 - C₂ * δ * exp (-c₂ * R ^ 2)` near the centres for `ε = δ / log (1 / δ) ^ p`.
 

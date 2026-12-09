@@ -30,7 +30,7 @@ transverse with constant `η` (`SymplecticGeometry.IsUniformlyTransverse`).
 Start from a sequence `s₀` that is asymptotically holomorphic and uniformly transverse with some
 constant `η₀ > 0` (`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`), and
 from the pair `(s₀ k, s₀ k)`. For each large `k`, the centres of a separated net
-(`exists_separated_chart_cover_coloring`) are corrected colour by colour by
+(`exists_separated_chart_cover_coloring_of_rescaledEDist`) are corrected colour by colour by
 `exists_forall_le_sub_sum_of_coloring`, each colour by the one-colour correction for pairs
 `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_pair_of_separated`, with the sizes
 and lower bounds of `exists_coloring_iteration_constants`. The jets of the partial sums are

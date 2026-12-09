@@ -282,7 +282,7 @@ The lemmas, by file:
   with the conclusion `ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b`,
   by `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`.
   `exists_separated_chart_cover_coloring_of_rescaledEDist`: the net of
-  `exists_separated_chart_cover_coloring` with its separation, counting
+  separated chart balls, with its separation, counting
   bound and colouring in the extended distance, the colouring by
   `Finset.exists_coloring_le_of_card_lt_le` and the count at radius `R`.
 - `CentreSum.lean`. Only `PeakSection.lean` and

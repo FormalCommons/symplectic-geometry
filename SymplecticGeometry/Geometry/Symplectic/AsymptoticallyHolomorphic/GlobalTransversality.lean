@@ -43,22 +43,25 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   then `k`, uniformly in `x` and `s`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`: one step of the
   iteration over colours. All centres of a finite set `T` of polynomial counting whose distinct
-  points are at rescaled distance at least `R` are corrected at once, with coefficients of norm at
-  most `δ`. Near each centre of `T` the corrected section has transversality quantity at least
-  `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`, and at every point the quantity drops by at most `C₁ * δ`.
-  Its hypotheses are global bounds on the `2`-jet of `s` and the `1`-jet of `∂̄ s`.
+  points are at rescaled extended distance at least `R` are corrected at once, with coefficients
+  of norm at most `δ`. Near each centre of `T` the corrected section has transversality quantity
+  at least `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`, and at every point the quantity drops by at most
+  `C₁ * δ`. Its hypotheses are global bounds on the `2`-jet of `s` and the `1`-jet of `∂̄ s`.
 * `SymplecticGeometry.exists_coloring_iteration_constants`: the choice of the separation `R`,
   the sizes `δ j` and the lower bounds `b j` that make the iteration work when a correction of
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
   for at most `C * R ^ m` colours.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring`: the step
-  for all large `k`, for any cover radius, quantity, property of the coefficients and one-colour
-  property. The separated nets of `exists_separated_chart_cover_coloring` and their colourings
-  are fed to a given iteration over colours, and its bound on the chart balls of the centres
-  becomes a bound on all of `M`.
+* `RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring_of_rescaledEDist`: the step for
+  all large `k`, for any cover radius, quantity, property of the coefficients and one-colour
+  property. The separated nets of `exists_separated_chart_cover_coloring_of_rescaledEDist` and
+  their colourings are fed to a given iteration over colours, and its bound on the chart balls of
+  the centres becomes a bound on all of `M`.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring` is the same
+  for the real rescaled distance, on a preconnected `M`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`: on a compact,
-  Hausdorff, preconnected and boundaryless `M`, there are an asymptotically holomorphic sequence
-  `s` of sections and `η > 0` such that `s` is uniformly transverse with constant `η`.
+  Hausdorff and boundaryless `M`, not necessarily connected, there are an asymptotically
+  holomorphic sequence `s` of sections and `η > 0` such that `s` is uniformly transverse with
+  constant `η`.
 
 The proof of the local correction divides the reading of `s` by the cut-off Gaussian, which meets
 the hypotheses of the local transversality estimate
@@ -71,7 +74,7 @@ the section.
 For one colour, the changes of chart of `ChartChange.lean` turn the global bounds on `s` into the
 hypotheses of the local correction at each centre
 (`exists_forall_jetNormAt_le_of_forall_jetNorm_le`). Near a centre `x ∈ T`, the corrections at the
-other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
+other centres are at rescaled extended distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
@@ -79,23 +82,24 @@ Both effects on the transversality quantity are bounded by
 `exists_forall_le_sub_sum_of_forall_le_sub` (`ColoringInduction.lean`) combines the three
 bounds.
 
-For the milestone, `exists_separated_chart_cover_coloring` gives, for each large `k`, a finite
-set `S` of centres whose closed unit chart balls cover `M`, with polynomial counting, and for
-every `R ≥ 1` a colouring with at most `C * R ^ m` colours in which centres of one colour are at
-rescaled distance at least `R`. Starting from the zero section, colour `j` is corrected by
-`exists_correction_of_separated` with coefficients of size `δ_j = b_j / A`, where
-`A = 2 max C₁ 0 + 2` and `b_{j+1} = δ_j / log (1 / δ_j) ^ p / 8`. Then `b_{j+1} ≤ b_j - C₁ δ_j`
-keeps the bound on the centres already treated, and on the new ones it is enough that
+For the milestone, `exists_separated_chart_cover_coloring_of_rescaledEDist` gives, for each large
+`k`, a finite set `S` of centres whose closed unit chart balls cover `M`, with polynomial
+counting, and for every `R ≥ 1` a colouring with at most `C * R ^ m` colours in which centres of
+one colour are at rescaled extended distance at least `R`. Starting from the zero section, colour
+`j` is corrected by `exists_correction_of_separated` with coefficients of size `δ_j = b_j / A`,
+where `A = 2 max C₁ 0 + 2` and `b_{j+1} = δ_j / log (1 / δ_j) ^ p / 8`. Then
+`b_{j+1} ≤ b_j - C₁ δ_j` keeps the bound on the centres already treated, and on the new ones it
+is enough that
 `8 C₂ exp (-c₂ R²) log (1 / δ_j) ^ p ≤ 1` for every colour `j`. The logarithms
 `u_j = log (1 / b_j)` satisfy `u_{j+1} = u_j + log (8 A) + p log (u_j + log A)`, so
 `Real.exists_le_mul_mul_log_of_le_add_log` bounds `log (1 / δ_j)` by a polynomial in `R` for
 `j < C * R ^ m`, and the Gaussian factor beats it for a large `R`, chosen before `k`
 (`tendsto_rpow_abs_mul_exp_neg_mul_sq_cocompact`). Every partial sum is a sum of
 `affinePeakSection` over a subset of `S` with coefficients of norm at
-most `1`, so `exists_jetNorm_sum_affinePeakSection_le_of_subset` gives the bounds on its jets that
-the correction needs, uniformly in the colour, and
-`isAsymptoticallyHolomorphic_sum_affinePeakSection` shows that the final sections are
-asymptotically holomorphic. The induction over the colours is
+most `1`, so `exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist` gives the
+bounds on its jets that the correction needs, uniformly in the colour, and
+`isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist` shows that the final
+sections are asymptotically holomorphic. The induction over the colours is
 `exists_forall_le_sub_sum_of_coloring` (`ColoringInduction.lean`), starting from `0`, for the
 corrections `D.affinePeakSection k x w` and the transversality quantity on the images of the
 closed unit ball.
@@ -451,13 +455,14 @@ theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryl
       _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         gcongr; exact le_max_right _ _
 
-/-- **Correcting one colour of a separated set of centres.** Let `M` be preconnected, Hausdorff and
-boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
-bound `B`, counting constant `C₀` and exponent `m` there are an exponent `p > 0`, `δ₀ > 0` and
-constants `C₁`, `C₂` and `c₂ > 0` such that, for `0 < δ < δ₀` and `ε = δ / log (1 / δ) ^ p`, the
-following holds for all large `k`. Let `T` be a finite set of centres with at most
-`C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point, for every `ρ ≥ 0`, whose
-distinct points are at rescaled distance at least `R ≥ 0`. Let `s` be a section of
+/-- **Correcting one colour of a separated set of centres.** Let `M` be Hausdorff and
+boundaryless, not necessarily connected, with the metric `σ(·, J ·)`, let `α` be a connection form
+and `ρ₀ > 0`. For every bound `B`, counting constant `C₀` and exponent `m` there are an exponent
+`p > 0`, `δ₀ > 0` and constants `C₁`, `C₂` and `c₂ > 0` such that, for `0 < δ < δ₀` and
+`ε = δ / log (1 / δ) ^ p`, the following holds for all large `k`. Let `T` be a finite set of
+centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled extended distance `rescaledEDist` at
+most `ρ` from any point, for every `ρ ≥ 0`, whose distinct points are at rescaled extended
+distance at least `R ≥ 0`. Let `s` be a section of
 `PowerBundle P k` whose readings are `C²` and whose `∂̄` readings are `C¹` at the centre of every
 chart, with `D.jetNorm k 2 s ≤ B` and `D.dbarJetNorm k 1 s ≤ B * k ^ (-1 / 2)` everywhere. Then
 there are coefficients `w x` of norm at most `δ` on `T` such that
@@ -465,7 +470,7 @@ there are coefficients `w x` of norm at most `δ` on `T` such that
 * at least `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` at `y = (D.chart k x).symm z`, for `x ∈ T` and
   `‖z‖ ≤ 1`;
 * at least the same quantity for `s` minus `C₁ * δ`, at every point `y`. -/
-theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+theorem exists_correction_of_separated [T2Space M] [I.Boundaryless]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -473,8 +478,9 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∃ C₁ C₂ c₂ : ℝ, 0 < c₂ ∧ ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-          ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
+          ((T.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+            C₀ * (1 + ρ) ^ m) →
+        (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
         ∀ s : Π y, PowerBundle P k y,
         (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
         (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -488,12 +494,14 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
   classical
   obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 1 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction hg hα hρ₀ B'
-  obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
+  obtain ⟨C, c, -, Hsum⟩ :=
+    D.exists_jetNorm_sum_affinePeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
-    D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
+    D.exists_jetNorm_sum_erase_affinePeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m 1 2
   refine ⟨p, hp, δ₀, hδ₀, C, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
+    Filter.eventually_ne_atTop 0,
+    D.eventually_forall_rescaledEDist_symm_le_five_div_four_mul hg hρ₀ (11 / 10), HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
@@ -516,9 +524,10 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
       ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
     (fun w hw x hx y hy ↦ by
       obtain ⟨z, hz, rfl⟩ := hy
-      exact htail T R hR hT hsep x hx _ (hdist x z
-        (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))))
-        δ w hδ.le fun x' _ ↦ hw x')
+      have hz1 := mem_closedBall_zero_iff.1 hz
+      exact htail T R hR hT hsep x hx _ ((hdist x z
+        (mem_ball_zero_iff.2 (hz1.trans_lt (by norm_num)))).trans
+        (ENNReal.ofReal_le_ofReal (by linarith))) δ w hδ.le fun x' _ ↦ hw x')
     (fun w hw y ↦ (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1)
   exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
     simpa using hnear x hx _ (Set.mem_image_of_mem _ hz), fun y ↦ by simpa using hall y⟩
@@ -532,14 +541,15 @@ colour `j` is corrected with coefficients of size `δ j`, by `hcorr`, which is t
 `exists_correction_of_separated` for `δ j`, and the lower bound `b j` holds near the centres of
 the colours below `j`. It is `exists_forall_le_sub_sum_of_coloring` for the corrections
 `D.affinePeakSection k x w`, starting from `0`, the transversality quantity and the relation
-of rescaled distance at least `R`. -/
+of rescaled extended distance at least `R`. -/
 private theorem exists_forall_le_transversalityQuantity_of_coloring
     {k : ℕ} {S : Finset M}
     {N : ℕ} (c : M → Fin N) {B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ}
     (hδ0 : ∀ j, 0 < δ j) (hδ : ∀ j, δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
     (hnew : ∀ j < N,
       b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
-    (hsep : (S : Set M).Pairwise fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x')
+    (hsep : (S : Set M).Pairwise fun x x' ↦
+      c x = c x' → ENNReal.ofReal R ≤ rescaledEDist I k x x')
     (hsm : ∀ (U : Finset M) (w : M → EuclideanSpace ℂ (Option ι)) (y : M),
       ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0)
@@ -547,7 +557,8 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring
       D.jetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤ B ∧
         D.dbarJetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
           B * (k : ℝ) ^ (-1 / 2 : ℝ))
-    (hcorr : ∀ j < N, ∀ T ⊆ S, (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
+    (hcorr : ∀ j < N, ∀ T ⊆ S,
+      (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
       ∀ s : Π y, PowerBundle P k y,
       (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
       (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -583,26 +594,77 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring
     simpa only [zero_sub] using hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- **The colouring step for all large `k`.** Let `M` be compact, Hausdorff and preconnected, with
-the metric `σ(·, J ·)`, let `D` have radius `ρ₀ > 0`, and let `r > 0` be a cover radius. There is
-a counting constant `C₀` with the following property. Fix a separation `R ≥ 1`, an antitone
-sequence of lower bounds `b`, a quantity `Q k S w y` of coefficients `w : M → W` on a finite set
-`S` of centres at the point `y`, a property `Ψ k S w` of the coefficients, such as a bound on
-their norms, and a property `Φ j k T` of the colour `j` and a set `T` of centres, such as the
-conclusion of a one-colour correction. Write `m` for the real dimension of `StdSpace ι` and
-`N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
+/-- **The colouring step for all large `k`, in the extended distance.** Let `M` be compact and
+Hausdorff, not necessarily connected, with the metric `σ(·, J ·)`, let `D` have radius `ρ₀ > 0`,
+and let `r > 0` be a cover radius. There is a counting constant `C₀` with the following property.
+Fix a separation `R ≥ 1`, an antitone sequence of lower bounds `b`, a quantity `Q k S w y` of
+coefficients `w : M → W` on a finite set `S` of centres at the point `y`, a property `Ψ k S w` of
+the coefficients, such as a bound on their norms, and a property `Φ j k T` of the colour `j` and a
+set `T` of centres, such as the conclusion of a one-colour correction. Write `m` for the real
+dimension of `StdSpace ι` and `N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
 * for each `j < N₀`, for all large `k`, `Φ j k T` holds for every finite `T` with at most
-  `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point and whose distinct
-  points are at rescaled distance at least `R`;
+  `C₀ * (1 + ρ) ^ m` points at rescaled extended distance at most `ρ` from any point and whose
+  distinct points are at rescaled extended distance at least `R`;
 * for all large `k`, for every finite `S` with that counting bound and every colouring of `S` by
-  `N ≤ N₀` colours in which distinct centres of one colour are at rescaled distance at least `R`,
-  if `Φ j k T` holds for every colour `j < N` and every such `R`-separated `T ⊆ S`, then some
-  coefficients `w` with `Ψ k S w` make `Q` at least `b N` on the images of the closed ball of
-  radius `r` in the charts at the centres of `S`.
+  `N ≤ N₀` colours in which distinct centres of one colour are at rescaled extended distance at
+  least `R`, if `Φ j k T` holds for every colour `j < N` and every such `R`-separated `T ⊆ S`,
+  then some coefficients `w` with `Ψ k S w` make `Q` at least `b N` on the images of the closed
+  ball of radius `r` in the charts at the centres of `S`.
 
 Then, for all large `k`, there are a finite set `S` with the counting bound and coefficients `w`
 with `Ψ k S w` such that `Q` is at least `b N₀` everywhere. The set `S` and its colourings are
-those of `exists_separated_chart_cover_coloring` for the cover radius `r`. -/
+those of `exists_separated_chart_cover_coloring_of_rescaledEDist` for the cover radius `r`. -/
+theorem exists_eventually_forall_le_of_coloring_of_rescaledEDist [CompactSpace M] [T2Space M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
+    ∃ C₀ : ℝ, ∀ {W : Type*} {R : ℝ} {b : ℕ → ℝ} (Φ : ℕ → ℕ → Finset M → Prop)
+      (Ψ : ℕ → Finset M → (M → W) → Prop)
+      (Q : ℕ → Finset M → (M → W) → M → ℝ), 1 ≤ R → Antitone b →
+      (∀ j < ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊, ∀ᶠ k : ℕ in Filter.atTop,
+        ∀ T : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+          ((T.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+            C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) →
+        (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
+          Φ j k T) →
+      (∀ᶠ k : ℕ in Filter.atTop, ∀ S : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+          ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+            C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) →
+        ∀ N ≤ ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊, ∀ c : M → Fin N,
+        (S : Set M).Pairwise
+          (fun x x' ↦ c x = c x' → ENNReal.ofReal R ≤ rescaledEDist I k x x') →
+        (∀ j < N, ∀ T ⊆ S,
+          (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
+          Φ j k T) →
+        ∃ w : M → W, Ψ k S w ∧
+          ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r, b N ≤ Q k S w ((D.chart k x).symm z)) →
+      ∀ᶠ k : ℕ in Filter.atTop, ∃ S : Finset M,
+        (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+          ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+            C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ∧
+        ∃ w : M → W, Ψ k S w ∧ ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
+  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring_of_rescaledEDist hg hρ₀ hr
+  refine ⟨C₀, fun {W} {R b} Φ Ψ Q hR hbanti hΦ hiter ↦ ?_⟩
+  set N₀ := ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊
+  filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦ hΦ j j.isLt, hiter,
+    Filter.eventually_ge_atTop (max k₀ 1)] with k hΦk hiterk hk
+  obtain ⟨S, -, hcover, hcount, hcol⟩ := hnet hk
+  obtain ⟨N, hN, c, hc⟩ := hcol hR
+  have hNN₀ : N ≤ N₀ := by exact_mod_cast hN.trans (Nat.le_ceil _)
+  obtain ⟨w, hw, hlow⟩ := hiterk S hcount N hNN₀ c hc fun j hj T hT hsep ↦
+    hΦk ⟨j, hj.trans_le hNN₀⟩ T
+      (fun y ρ hρ ↦ (hcount y ρ hρ).trans' (by
+        exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ hT))) hsep
+  refine ⟨S, hcount, w, hw, fun y ↦ ?_⟩
+  obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
+  exact (hbanti hNN₀).trans (hlow x hx z hz)
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **The colouring step for all large `k`.** The form of
+`exists_eventually_forall_le_of_coloring_of_rescaledEDist` for the real rescaled distance, on a
+compact, Hausdorff and preconnected `M`: the counting bounds and separations of its hypotheses and
+conclusion are stated with `rescaledDist`, which on a preconnected `M` gives the same conditions
+as `rescaledEDist`. -/
 theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
     [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -629,39 +691,46 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
           ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ∧
         ∃ w : M → W, Ψ k S w ∧ ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ hr
+  obtain ⟨C₀, h⟩ := D.exists_eventually_forall_le_of_coloring_of_rescaledEDist hg hρ₀ hr
   refine ⟨C₀, fun {W} {R b} Φ Ψ Q hR hbanti hΦ hiter ↦ ?_⟩
-  set N₀ := ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊
-  filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦ hΦ j j.isLt, hiter,
-    Filter.eventually_ge_atTop (max k₀ 1)] with k hΦk hiterk hk
-  obtain ⟨S, -, hcover, hcount, hcol⟩ := hnet hk
-  obtain ⟨N, hN, c, hc⟩ := hcol hR
-  have hNN₀ : N ≤ N₀ := by exact_mod_cast hN.trans (Nat.le_ceil _)
-  obtain ⟨w, hw, hlow⟩ := hiterk S hcount N hNN₀ c hc fun j hj T hT hsep ↦
-    hΦk ⟨j, hj.trans_le hNN₀⟩ T
-      (fun y ↦ card_filter_rescaledDist_le_of_subset hT (hcount y)) hsep
-  refine ⟨S, hcount, w, hw, fun y ↦ ?_⟩
-  obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
-  exact (hbanti hNN₀).trans (hlow x hx z hz)
+  -- On a preconnected `M` the extended conditions are the real ones.
+  have hcount {k : ℕ} {S : Finset M} :
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+          C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ↔
+      ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
+          C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι) :=
+    forall_congr' fun y ↦ forall₂_congr fun ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal S y hρ]
+  filter_upwards [h Φ Ψ Q hR hbanti
+    (fun j hj ↦ (hΦ j hj).mono fun k h T hT hsep ↦
+      h T (hcount.1 hT) (hsep.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.1))
+    (hiter.mono fun k h S hS N hN c hc hΦS ↦
+      h S (hcount.1 hS) N hN c (hc.mono' fun _ _ h hcc ↦ ofReal_le_rescaledEDist_iff.1 (h hcc))
+        fun j hj T hT hsep ↦
+          hΦS j hj T hT (hsep.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2))]
+    with k ⟨S, hS, hw⟩
+  exact ⟨S, hcount.1 hS, hw⟩
 
-/-- **Global uniform transversality.** Let `M` be compact, Hausdorff, preconnected and
-boundaryless, with the metric `g(u, w) = σ(u, J w)`, let `α` be a connection form and let `D` be
-rescaled unitary charts of radius `ρ₀ > 0`. There are an asymptotically holomorphic sequence `s`
-of sections, `s k` of `PowerBundle P k`, and `η > 0` such that `s` is uniformly transverse with
-constant `η`: for all large `k` and every point `y`,
+/-- **Global uniform transversality.** Let `M` be compact, Hausdorff and boundaryless, not
+necessarily connected, with the metric `g(u, w) = σ(u, J w)`, let `α` be a connection form and
+let `D` be rescaled unitary charts of radius `ρ₀ > 0`. There are an asymptotically holomorphic
+sequence `s` of sections, `s k` of `PowerBundle P k`, and `η > 0` such that `s` is uniformly
+transverse with constant `η`: for all large `k` and every point `y`,
 `η ≤ max ‖s k y‖ ((2π k)^(-1/2) ‖∂ (s k) y‖)`.
 
 Milestone: *Global uniform transversality of asymptotically holomorphic sections*. -/
 theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic s ∧
       ∃ η > 0, IsUniformlyTransverse J α η s := by
   classical
   set m := Module.finrank ℝ (StdSpace ι)
-  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ one_pos
-  obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring_of_rescaledEDist hg hρ₀ one_pos
+  obtain ⟨B, hBk⟩ :=
+    D.exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist hg hJ hα hρ₀ C₀ m 2
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
     D.exists_correction_of_separated hg hJ hα hρ₀ B C₀ m
   obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
@@ -681,7 +750,8 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
   obtain ⟨S, hSw⟩ := hgood.choice
   obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
   exact ⟨fun k ↦ -∑ x ∈ S k, D.affinePeakSection k x (w k x),
-    (D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S w zero_le_one
+    (D.isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist hg hJ hα hρ₀ S w
+      zero_le_one
       (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1)).neg, _, hb _,
     isUniformlyTransverse_def.2 (hw.mono fun _ h ↦ h.2)⟩
 
