@@ -149,11 +149,6 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
       F z = c ↔ z ∈ h.toCompletion '' (𝓡∂ (n + 1)).boundary W := by
     rw [← mem_singleton_iff, ← mem_preimage,
       hW.preimage_singleton_completion_eq_image_boundary hε hδ hFf hFend hFpos]
-  -- `F` is at least `c` on the end.
-  have hFge (s : ℝ) (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
-      c ≤ F (h.completionEnd (s, x)) := by
-    rw [hFend s hs x, le_add_iff_nonneg_right]
-    exact mul_nonneg hε.le (sub_nonneg.2 (Real.one_le_exp hs))
   -- The critical points of `F` lie below `c`.
   have hcritF := hW.criticalPoints_completion_subset_preimage_Iio hδ0 hδ hFf hFpos
   -- Re-model the completion on `E`.
@@ -214,9 +209,11 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
     intro y hy
     rw [hφN, e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
     have hy' := hφcrit hy
-    obtain ⟨p, hp, hpz⟩ :=
-      h.exists_mem_interior_toCompletion_eq_of_lt hFge (z := Ψ (e y)) (lt_trans hy' hc₁)
+    obtain ⟨⟨p, hp⟩, hpz⟩ :=
+      hW.mem_range_toCompletion_comp_subtypeVal_of_lt hε.le hFend (z := Ψ (e y))
+        (lt_trans hy' hc₁)
     refine ⟨p, hp, ?_⟩
+    rw [comp_apply] at hpz
     simp only [comp_apply, hpz, Diffeomorph.symm_apply_apply]
   · -- `{ρ ≤ 0}` is the image of `W`.
     ext y
