@@ -19254,6 +19254,7 @@ with `ι`, `S` and `π` as there:
 ```lean
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      tsupport h ⊆ U ∧ (∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
       -- the filling conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
       HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
           (fun v ↦ ι (π v)) ∧
@@ -21523,7 +21524,7 @@ final row 29.
   `h` that 26f chooses small (a neighbourhood `U` of `Z` and an `ε`
   from `exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub`),
   while Corollary 8 (`exists_discBundleOpens_diffeomorph_compl_zeroSet`)
-  picks its own `h`, with `U = univ` and `ε = 1`, and so another field.
+  picked its own `h` before 29f, with `U = univ` and `ε = 1`, and so another field.
   They are made to agree as follows. 29f gives Corollary 8 the
   hypotheses `U` and `ε` and the two bounds on `h` of 26b. 29g then
   builds the Weinstein domain from the filling of that theorem, for the
