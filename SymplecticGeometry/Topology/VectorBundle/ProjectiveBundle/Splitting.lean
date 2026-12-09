@@ -46,8 +46,10 @@ component is read through the left inverse of `j` given by Tau Ceti's
 spaces.
 
 The splitting assumes as instances that each fibre `E b` is a Hausdorff, finite-dimensional
-topological vector space, as Mathlib's statements about vector bundles do. Every vector bundle
-with a finite-dimensional model fibre has them: they are Tau Ceti's
+topological vector space, as Tau Ceti's
+`TauCeti/Geometry/Manifold/SmoothEmbedding/NormalSpace/VectorBundle/Equiv.lean` does; Mathlib's
+vector-bundle files take only the two topological-vector-space instances in this way. Every vector
+bundle with a finite-dimensional model fibre has them: they are Tau Ceti's
 `VectorBundle.isTopologicalAddGroup` and `VectorBundle.continuousSMul`, and Mathlib's
 `FiberBundle.t2Space` and `VectorBundle.finiteDimensional`, for a caller whose fibres do not
 carry them.
