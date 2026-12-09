@@ -133,7 +133,8 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
         (fun φ : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ)) ∧
-      HasDiscBundleEmbedding ι.toContMDiffMap k σ hα (SmoothForm.mpullback ι ι.contMDiff σ)
+      HasDiscBundleEmbedding ι.toContMDiffMap ι.toContMDiffMap.contMDiff k σ hα
+        (SmoothForm.mpullback ι ι.contMDiff σ)
         (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
@@ -152,7 +153,8 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
     hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
-    ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁ hbandr hprim
+    ι.toContMDiffMap ι.toContMDiffMap.contMDiff hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁
+    hbandr hprim
   refine ⟨h, hh, hhU, hsmall, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]
   exact hΦι _

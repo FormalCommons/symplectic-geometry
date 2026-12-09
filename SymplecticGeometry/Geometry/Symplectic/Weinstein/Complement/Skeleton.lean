@@ -127,7 +127,7 @@ def HasSkeletonDiscBundleDecomposition (f : C^∞⟮IB, B; I, M⟯) (k : ℤ) (�
     ∃ (V : TopologicalSpace.Opens M)
       (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
         ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-      PowerBundle.IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f ∧
+      PowerBundle.IsSymplecticDiscBundleDiffeomorph f f.contMDiff k σ hα τ Θ f ∧
       (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
       (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
 
@@ -145,7 +145,7 @@ theorem hasSkeletonDiscBundleDecomposition_def :
         ∃ (V : TopologicalSpace.Opens M)
           (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
             ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-          PowerBundle.IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f ∧
+          PowerBundle.IsSymplecticDiscBundleDiffeomorph f f.contMDiff k σ hα τ Θ f ∧
           (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) :=
   Iff.rfl

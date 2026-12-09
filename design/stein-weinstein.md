@@ -19262,23 +19262,24 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
       -- the filling conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
       HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
           (fun v ↦ ι (π v)) ∧
-      HasDiscBundleEmbedding ι k σ hα (ι^* σ) (nonzeroOpens hs) λ'
+      HasDiscBundleEmbedding ι ι.contMDiff k σ hα (ι^* σ) (nonzeroOpens hs) λ'
           (correctedLiouvilleField k α hα hs hσ' hh) ι
 ```
 
-`HasDiscBundleEmbedding f k σ hα τ O η X g` says: there are
+`HasDiscBundleEmbedding f hf k σ hα τ O η X g`, for `f` in any
+`ContinuousMapClass K B M` with `hf : ContMDiff IB I ∞ f`, says: there are
 `V : TopologicalSpace.Opens M` and
 `Θ : discBundleOpens (f *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V` with
 
 ```lean
-        IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
+        IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g ∧
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
           η pulled back along Θ ∘ discBundlePolar (f *ᵖ P) k at (φ, r) =
             spherePrimitive k _ at (φ, r)) ∧
         ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X
 ```
 
-The structure `IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g`, in the
+The structure `IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g`, in the
 same file, with `isSymplecticDiscBundleDiffeomorph_iff`, says that
 `Θ (discBundleZeroSection IB (f *ᵖ P) k b) = g b` for every `b` and that
 `Θ` is a symplectic map from the restriction of `modelForm k τ _` to
@@ -21632,7 +21633,8 @@ final row 29.
   ```lean
   theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet … :
       ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-        HasDiscBundleEmbedding ι.toContMDiffMap k σ hα (SmoothForm.mpullback ι ι.contMDiff σ)
+        HasDiscBundleEmbedding ι.toContMDiffMap ι.toContMDiffMap.contMDiff k σ hα
+          (SmoothForm.mpullback ι ι.contMDiff σ)
           (nonzeroOpens hs) λ' (correctedLiouvilleField k α hα hs hσ' hh) (fun z ↦ ι z) ∧
         ∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ
             (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
@@ -21742,7 +21744,7 @@ final row 29.
   `d p j : EuclideanSpace ℝ (Fin (m p)) → M` with `d p j 0 = p` and
   `(d p j)^* σ = 0`, and an open `V` with a diffeomorphism
   `Θ : discBundleOpens (f *ᵖ P) k ≃ V` such that
-  `IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ f`, with
+  `IsSymplecticDiscBundleDiffeomorph f f.contMDiff k σ hα τ Θ f`, with
   `Vᶜ = Ψ '' skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j)`.
 
   `C` is the image under `Ψ` of the critical points of `f` on the
