@@ -90,6 +90,10 @@ Ceti's results on the symplectization
 * `exists_mem_interior_toCompletion_eq_of_notMem`: a point off the image of `[0, ∞) × ∂W` is the
   image of an interior point of `W`; `exists_mem_interior_toCompletion_eq_of_lt` applies this to
   a point where a function is below a lower bound `c` of it on `[0, ∞) × ∂W`.
+* `exists_eventuallyEq_of_notMem`, `exists_eventuallyEq_interior_of_notMem`,
+  `eventuallyEq_interior_of_notMem`: a function on the completion that agrees with `f` on `W`
+  off the image of `(-δ, 0] × ∂W` agrees with `f` near each point of `W` sent off the image of
+  `(-2δ, ∞) × ∂W`, on `W` and on its interior.
 * `isCompact_completionEnd_image_Icc`: the image of `[a, b] × ∂W` is compact for `a > -ε`.
 * `mpullback_toCompletion_completionForm`, `mpullback_completionEnd_completionForm`: `ω̂` is `σ`
   on `W` and `-d(e^s α)` on `(-ε, ∞) × ∂W`.
@@ -543,6 +547,57 @@ theorem exists_mem_interior_toCompletion_eq_of_lt {F : h.Completion → ℝ} {c 
     ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z :=
   h.exists_mem_interior_toCompletion_eq_of_notMem fun ⟨q, hq, hqz⟩ ↦
     (hF q.1 hq.1 q.2).not_gt (hqz ▸ hz)
+
+/-- Let `F` be a function on the completion that is `f` on `W` off the image of `(-δ, 0] × ∂W`
+under the collar map. Off the image of `(-2δ, ∞) × ∂W` under the end map, a point of the
+completion is the image of an interior point `p` of `W`, near which `F`, read through the
+inclusion of `W`, is `f`. -/
+theorem exists_eventuallyEq_of_notMem {f : W → ℝ} {δ : ℝ} (hδ0 : 0 < δ)
+    (hδ : 2 * δ < h.collarWidth)
+    {F : h.Completion → ℝ}
+    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
+    {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
+    ∃ p ∈ (𝓡∂ (n + 1)).interior W, h.toCompletion p = z ∧ F ∘ h.toCompletion =ᶠ[𝓝 p] f := by
+  obtain ⟨p, hp, rfl⟩ := h.exists_mem_interior_toCompletion_eq (by positivity) hz
+  -- Off the compact image `K` of `[-δ, 0] × ∂W`, `F` is `f` read through the inclusion.
+  set K := h.completionEnd '' (Icc (-δ) 0 ×ˢ univ)
+  have hKc : IsClosed K := (h.isCompact_completionEnd_image_Icc (by linarith)).isClosed
+  have hpK : h.toCompletion p ∉ K := fun ⟨r, hr, hrp⟩ ↦
+    hz ⟨r, ⟨by simp only [mem_Ioi]; linarith [hr.1.1], trivial⟩, hrp⟩
+  refine ⟨p, hp, rfl, ?_⟩
+  filter_upwards [h.contMDiff_toCompletion.continuous.continuousAt.preimage_mem_nhds
+    (hKc.isOpen_compl.mem_nhds hpK)] with p' hp'
+  refine hFf p' fun ⟨r, hr, hrp⟩ ↦ hp' ?_
+  rw [← hrp, ← h.completionEnd_eq_toCompletion ⟨by linarith [hr.1.1], hr.1.2⟩ r.2]
+  exact ⟨r, ⟨⟨hr.1.1.le, hr.1.2⟩, trivial⟩, rfl⟩
+
+/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
+that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. Then every point of the
+completion off the image of `(-2δ, ∞) × ∂W` under the end map is the image of a point `p` of the
+interior of `W`, and near `p` the function `F ∘ toCompletion ∘ Subtype.val` on the interior is
+`f`. -/
+theorem exists_eventuallyEq_interior_of_notMem {f : W → ℝ} {δ : ℝ} (hδ0 : 0 < δ)
+    (hδ : 2 * δ < h.collarWidth) {F : h.Completion → ℝ}
+    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
+    {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
+    ∃ p : (𝓡∂ (n + 1)).interior W, h.toCompletion p.val = z ∧
+      F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
+  obtain ⟨p, hp, rfl, heq⟩ := h.exists_eventuallyEq_of_notMem hδ0 hδ hFf hz
+  exact ⟨⟨p, hp⟩, rfl, heq.comp_tendsto continuous_subtypeVal.continuousAt⟩
+
+/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
+that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. If a point `p` of the
+interior of `W` is sent off the image of `(-2δ, ∞) × ∂W` under the end map, then near `p` the
+function `F ∘ toCompletion ∘ Subtype.val` on the interior is `f`. -/
+theorem eventuallyEq_interior_of_notMem {f : W → ℝ} {δ : ℝ} (hδ0 : 0 < δ)
+    (hδ : 2 * δ < h.collarWidth)
+    {F : h.Completion → ℝ}
+    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
+    {p : (𝓡∂ (n + 1)).interior W}
+    (hp : h.toCompletion p.val ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
+    F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
+  obtain ⟨p', hp', heq⟩ := h.exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hp
+  rwa [← Subtype.ext (h.injective_toCompletion hp')]
 
 private theorem isSmoothForm_glue (hW : IsSmoothForm (𝓡∂ (n + 1)) ∞ αW)
     (hE : IsSmoothForm (𝓘(ℝ).prod (𝓡 n)) ∞ αE)
