@@ -552,11 +552,7 @@ rescaled distance at most `ρ` from any point, for every `ρ ≥ 0`, whose disti
 rescaled distance at least `R ≥ 0`. Then for `x ∈ T`, every point `y` at rescaled distance at
 most `a` from `x` and coefficients `w` of norm at most `δ ≥ 0` on `T`, the `r`-jet norm at `y` of
 the sum of `F k x' (w x')` over `x' ∈ T.erase x` is at most `C' * δ * exp (-c' * R ^ 2)`.
-
-The manifold need not be connected. If `y` is at infinite distance from `x`, the condition
-`rescaledDist I k x y ≤ a` holds for every `a ≥ 0`. Then for `R > 0` the other centres of `T`,
-at finite distance from `x`, are all at infinite distance from `y` and add nothing, and for
-`R = 0` the bound is the uniform bound on the sums. -/
+The manifold need not be connected. -/
 theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist [DecidableEq M]
     {r : ℕ}
     (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
@@ -584,6 +580,7 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist [Decida
   filter_upwards [H, Hsum, H₂] with k H Hsum H₂ T R hR hT hsep x hx y hy δ w hδ hw
   have hT' (y : M) := card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le (hT y)
   have hw' (x' : M) (hx' : x' ∈ T.erase x) : ‖w x'‖ ≤ δ := hw x' (Finset.mem_of_mem_erase hx')
+  -- At finite distance from `x`, the real conditions at `y` give the extended ones (last case).
   by_cases hxy : rescaledEDist I k x y = ⊤
   · rcases hR.eq_or_lt with rfl | hR0
     · -- For `R = 0`, the uniform bound on the sums over subsets of `T` suffices.
