@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Topology.Maps.Proper
@@ -577,11 +576,10 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
     · exact isGradientLikeAt_of_mvfderiv_apply_pos (hF.contMDiffAt.of_le (by simp))
         (h.contMDiff_completionField.contMDiffAt.of_le (by simp)) (hFpos z hz)
     · obtain ⟨p, rfl, hp⟩ := hint hz
-      refine hW.isGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt (hΦ p) hp
-        (Filter.Eventually.of_forall fun p' ↦ ?_)
-      rw [ModelWithCorners.mfderiv_comp_subtypeVal_interior p'
-        (h.contMDiff_toCompletion.mdifferentiableAt (by simp))]
-      exact h.mfderiv_toCompletion_apply p'.val
+      exact hW.isGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt (hΦ p) hp
+        (Filter.Eventually.of_forall fun p' ↦ by
+          have hp' := h.mfderiv_toCompletion_comp_subtypeVal_apply p'
+          rwa [ModelWithCorners.restrictInterior_apply] at hp')
 
 /-- **A Weinstein structure on the completion of a Weinstein domain.** Let `(W, σ, Y, f)` be a
 compact Weinstein domain with top level `c`, and `Ŵ` the completion of its Liouville domain, with
