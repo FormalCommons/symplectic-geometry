@@ -169,7 +169,8 @@ complement of `ι₂ (Q)` in `M₂` is simply connected, then for a point `p = (
 `π₁(M₁, ι₁ q)` modulo the normal closure of the image of `ι₁_* : π₁(Q, q) → π₁(M₁, ι₁ q)`. -/
 def fundamentalGroupMulEquiv (p : Q × annulus ℂ δ ε) :
     FundamentalGroup M₁ (ι₁ p.1) ⧸
-        Subgroup.normalClosure (range (FundamentalGroup.map ι₁.toContinuousMap p.1)) ≃*
+        Subgroup.normalClosure (range (FundamentalGroup.map ι₁.toContinuousMap p.1) :
+          Set (FundamentalGroup M₁ (ι₁ p.1))) ≃*
       FundamentalGroup (FiberSum f₁ f₂ hδ hδε)
         (GluedAlong.inlContinuousMap _ (f₁.collarMap hδε p)) :=
   (QuotientGroup.congr _ _
@@ -315,7 +316,8 @@ universe: `E(1)` is lifted to it (`rationalEllipticSurface.OnModel`).
 Milestone: *Fundamental group after summing with the rational elliptic surface*. -/
 def fibreSum_fundamentalGroupMulEquiv (w : (∀ i, AddCircle (p i)) × annulus ℂ δ ε) :
     FundamentalGroup X (ι w.1) ⧸
-        Subgroup.normalClosure (range (FundamentalGroup.map ι.toContinuousMap w.1)) ≃*
+        Subgroup.normalClosure (range (FundamentalGroup.map ι.toContinuousMap w.1) :
+          Set (FundamentalGroup X (ι w.1))) ≃*
       FundamentalGroup (FiberSum f₁ f₂ hδ hδε)
         (GluedAlong.inlContinuousMap _ (f₁.collarMap hδε w)) :=
   FiberSum.fundamentalGroupMulEquiv f₁ f₂ hδ hδε w
@@ -436,14 +438,18 @@ private theorem nonempty_mulEquiv_quotient_of_fiberSum {κ : Type w} {X : Type u
     exact normalClosure_basepointChangeSubgroup_eq _ _ _
   have hN₀ : Subgroup.normalClosure (basepointChangeSubgroup (χ none) (R none) :
       Set (FundamentalGroup X (ι none t))) =
-        Subgroup.normalClosure (range (map (ι none).toContinuousMap t)) := by
+        Subgroup.normalClosure (range (map (ι none).toContinuousMap t) :
+          Set (FundamentalGroup X (ι none t))) := by
     rw [normalClosure_basepointChangeSubgroup_eq (χ none) (Path.refl _),
       basepointChangeSubgroup_eq_map, fundamentalGroupMulEquivOfPath_refl]
-    simp [R]
-  have hφN₀ : (Subgroup.normalClosure (range (map (ι none).toContinuousMap t))).map φ = ⊥ :=
+    congr 1
+    exact (congrArg SetLike.coe (Subgroup.map_id _)).trans (MonoidHom.coe_range _)
+  have hφN₀ : (Subgroup.normalClosure (range (map (ι none).toContinuousMap t) :
+      Set (FundamentalGroup X (ι none t)))).map φ = ⊥ :=
     (Subgroup.map_eq_bot_iff _).2 fun g hg ↦ by
       simpa [φ] using hg
-  have hNK : Subgroup.normalClosure (range (map (ι none).toContinuousMap t)) ≤ K₀ :=
+  have hNK : Subgroup.normalClosure (range (map (ι none).toContinuousMap t) :
+      Set (FundamentalGroup X (ι none t))) ≤ K₀ :=
     hN₀ ▸ Subgroup.normalClosure_mono (subset_iUnion (fun k ↦
       (basepointChangeSubgroup (χ k) (R k) : Set (FundamentalGroup X (ι none t)))) none)
   have hφs : Function.Surjective φ := Ψ.surjective.comp (QuotientGroup.mk'_surjective _)

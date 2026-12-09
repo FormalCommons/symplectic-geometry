@@ -840,13 +840,13 @@ private theorem isClosed_completionForm : h.completionForm.IsClosed := by
   · exact ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mextDeriv_apply_eq_iff (by simp)
       ((h.completionForm.contMDiff _).of_le (by simp)) (ψ := 0)).2 (by
         rw [mextDeriv_congr_of_eventuallyEq
-          (h.eventually_mpullback_completionEnd_completionForm hq), mpullback_zero]
+          (h.eventually_mpullback_completionEnd_completionForm hq), map_zero]
         exact congrFun ((SmoothForm.isClosed_def _).1 (SmoothForm.isClosed_mextDerivₗ _)) q)
   · exact ((h.isLocalDiffeomorphAt_toCompletion hp).mextDeriv_apply_eq_iff (by simp)
       ((h.completionForm.contMDiff _).of_le (by simp)) (ψ := 0)).2 (by
         rw [mextDeriv_congr_of_eventuallyEq
           (Filter.Eventually.of_forall h.mpullback_toCompletion_completionForm_apply),
-          mpullback_zero]
+          map_zero]
         exact congrFun ((SmoothForm.isClosed_def _).1 h.isSymplectic.isClosed) p)
 
 private theorem isNondegenerate_completionForm : h.completionForm.IsNondegenerate := by

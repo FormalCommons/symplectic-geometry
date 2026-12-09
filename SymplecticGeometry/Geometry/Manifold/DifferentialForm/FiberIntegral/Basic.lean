@@ -175,7 +175,7 @@ theorem fiberIntegrand_apply (α : RoughForm IM M ℝ (r + m)) (b : B)
 theorem fiberIntegrand_add (α β : RoughForm IM M ℝ (r + m)) (b : B)
     (v : Fin r → TangentSpace I b) :
     e.fiberIntegrand (J := J) (α + β) b v = e.fiberIntegrand α b v + e.fiberIntegrand β b v := by
-  simp only [fiberIntegrand_def, mpullback_add, prodFiberIntegrand_add]
+  simp only [fiberIntegrand_def, map_add, prodFiberIntegrand_add]
 
 /-- The integrand is homogeneous in the form. -/
 @[simp]
@@ -188,7 +188,7 @@ theorem fiberIntegrand_smul (c : ℝ) (α : RoughForm IM M ℝ (r + m)) (b : B)
 @[simp]
 theorem fiberIntegrand_zero (b : B) (v : Fin r → TangentSpace I b) :
     e.fiberIntegrand (J := J) (0 : RoughForm IM M ℝ (r + m)) b v = 0 := by
-  simp only [fiberIntegrand_def, mpullback_zero, prodFiberIntegrand_zero]
+  simp only [fiberIntegrand_def, map_zero, prodFiberIntegrand_zero]
 
 /-- The integrand of `-α` is minus that of `α`. -/
 @[simp]
@@ -202,7 +202,7 @@ theorem fiberIntegrand_neg (α : RoughForm IM M ℝ (r + m)) (b : B)
 theorem fiberIntegrand_sub (α β : RoughForm IM M ℝ (r + m)) (b : B)
     (v : Fin r → TangentSpace I b) :
     e.fiberIntegrand (J := J) (α - β) b v = e.fiberIntegrand α b v - e.fiberIntegrand β b v := by
-  simp only [fiberIntegrand_def, mpullback_sub, prodFiberIntegrand_sub]
+  simp only [fiberIntegrand_def, map_sub, prodFiberIntegrand_sub]
 
 /-- The integrand is additive in each base vector `v i`. -/
 theorem fiberIntegrand_update_add [DecidableEq (Fin r)] (α : RoughForm IM M ℝ (r + m)) (b : B)
@@ -670,7 +670,7 @@ theorem fiberIntegral_apply (α : SmoothForm IM M ℝ (r + m)) (b : B)
 theorem fiberIntegral_apply_eq_zero_of_forall {α : SmoothForm IM M ℝ (r + m)} {b : B}
     (hα : ∀ x, proj x = b → α.val x = 0) : (A.fiberIntegral hA ho α).val b = 0 := by
   ext v
-  rw [fiberIntegral_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
+  rw [fiberIntegral_apply, FunLike.coe_zero, Pi.zero_apply,
     ← integralTopForm_zero o]
   congr 1
   funext y
