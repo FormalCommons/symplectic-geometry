@@ -28,7 +28,7 @@ the matrix `p(D)`. -/
 theorem aeval_toLin' (D : Matrix m m R) (p : R[X]) :
     aeval (toLin' D) p = toLin' (aeval D p) := by
   have hD (D : Matrix m m R) : toLin' D = toLinAlgEquiv' D :=
-    LinearMap.ext fun v => by rw [toLin'_apply, toLinAlgEquiv'_apply]
+    LinearMap.ext fun v => by rw [toLin'_apply', mulVecLin_apply, toLinAlgEquiv'_apply]
   rw [hD, hD, ← AlgEquiv.coe_toAlgHom, aeval_algHom_apply]
 
 end Matrix

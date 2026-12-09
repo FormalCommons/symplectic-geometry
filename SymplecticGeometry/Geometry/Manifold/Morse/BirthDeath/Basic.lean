@@ -562,7 +562,7 @@ cubic coordinate is that of `φ`, reindexed along `finrank E' = finrank E`. -/
 noncomputable def pullback : BirthDeathChart E' (f ∘ Φ) y where
   quadraticPart := pullbackQuadraticPart φ hΦ A
   toMorseBottChart :=
-    (φ.toMorseBottChart.pullback hΦ A).congr (eqOn_pullbackQuadraticPart φ hΦ A)
+    (φ.toMorseBottChart.pullback hΦ A).congr (eqOn_pullbackQuadraticPart φ hΦ A).symm
   cubicIndex := (finCongr A.toLinearEquiv.finrank_eq).symm φ.cubicIndex
   weight_cubicIndex := by
     rw [MorseBottChart.congr_weight, MorseBottChart.pullback_weight, comp_apply,
@@ -657,7 +657,7 @@ on the source of `φ`, with the chart, the coordinates, the weights and the cubi
 `φ`. Its quadratic part is `g` minus the cubic term. -/
 noncomputable def congr : BirthDeathChart E g x where
   quadraticPart := congrQuadraticPart φ g
-  toMorseBottChart := φ.toMorseBottChart.congr (eqOn_congrQuadraticPart φ h)
+  toMorseBottChart := φ.toMorseBottChart.congr (eqOn_congrQuadraticPart φ h).symm
   cubicIndex := φ.cubicIndex
   weight_cubicIndex := by rw [MorseBottChart.congr_weight]; exact φ.weight_cubicIndex
   weight_ne_zero := by rw [MorseBottChart.congr_weight]; exact φ.weight_ne_zero

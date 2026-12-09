@@ -20,7 +20,7 @@ one pair of vectors are positive on the same oriented bases.
 
 On an oriented real vector space of dimension `m`, the same decomposition gives the density of a
 top form `φ` that has the sign of the orientation `o` on every basis: Tau Ceti's density
-`φ.toDensity o` is then `|φ|` (`AlternatingMap.toDensity_apply_eq_abs`).
+`φ.toDensity o` is then `|φ|` (`AlternatingMap.toDensity_apply_eq_abs_of_forall_basis`).
 -/
 
 public section
@@ -44,17 +44,15 @@ open Module in
 /-- The density of a top form `φ` that is nonnegative on the positively oriented bases of `o`
 and nonpositive on the negatively oriented ones is `|φ|`: on every family `v` it takes the value
 `|φ v|`. -/
-theorem toDensity_apply_eq_abs {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-    {m : ℕ} [Fact (finrank ℝ V = m)] {φ : V [⋀^Fin m]→ₗ[ℝ] ℝ} {o : Orientation ℝ V (Fin m)}
+theorem toDensity_apply_eq_abs_of_forall_basis {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [FiniteDimensional ℝ V] {m : ℕ} [Fact (finrank ℝ V = m)] {φ : V [⋀^Fin m]→ₗ[ℝ] ℝ}
+    {o : Orientation ℝ V (Fin m)}
     (hφ : ∀ b : Basis (Fin m) ℝ V, 0 ≤ (o.signBasis b : ℝ) * φ b) (v : Fin m → V) :
     φ.toDensity o v = |φ v| := by
   let c := finBasisOfFinrankEq ℝ V (Fact.out : finrank ℝ V = m)
-  have h : φ v = φ c * c.det v := by
-    simpa using congrArg (fun f ↦ f v) (φ.eq_smul_basis_det c)
   have hc := hφ c
   rw [← φ.toDensity_apply_basis] at hc
-  rw [(φ.toDensity o).apply_eq_abs_det_mul c, ← abs_of_nonneg hc, φ.toDensity_apply_basis,
-    abs_mul, abs_unit_intCast, one_mul, h, abs_mul, mul_comm]
+  exact φ.toDensity_apply_eq_abs hc v
 
 end AlternatingMap
 

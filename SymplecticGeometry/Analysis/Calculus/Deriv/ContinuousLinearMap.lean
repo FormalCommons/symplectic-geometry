@@ -46,7 +46,8 @@ theorem deriv_apply_apply_eq_neg {F G : Type*} [NormedAddCommGroup F] [NormedSpa
   have h := TauCeti.clm_apply_fderiv_eq_zero (𝕜 := 𝕜) (E := 𝕜) (F := F →L[𝕜] F →L[𝕜] G) (G := G)
     (L := (apply 𝕜 G w).comp (apply 𝕜 _ v) + (apply 𝕜 G v).comp (apply 𝕜 _ w)) (g := ω)
     (hskew.mono fun s hs => by simp [hs v w]) 1
-  simpa [eq_neg_iff_add_eq_zero] using h
+  have h' : fderiv 𝕜 ω t 1 v w + fderiv 𝕜 ω t 1 w v = 0 := by simpa using h
+  exact eq_neg_iff_add_eq_zero.2 h'
 
 end SymplecticGeometry
 

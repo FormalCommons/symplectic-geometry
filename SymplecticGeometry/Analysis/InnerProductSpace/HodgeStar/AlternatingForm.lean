@@ -84,7 +84,7 @@ theorem alternatingFormEquiv_lieMap {k : ℕ} {A : V →L[ℝ] V}
     simpa only [ContinuousLinearMap.coe_coe] using hA
   ext v
   rw [alternatingFormEquiv_apply, inner_lieMap_left hA', lieMap_apply_ιMulti, inner_sum,
-    ContinuousAlternatingMap.neg_apply, fderivCompContinuousLinearMap_id_apply]
+    neg_apply, fderivCompContinuousLinearMap_id_apply]
   simp [alternatingFormEquiv_apply]
 
 end TauCeti

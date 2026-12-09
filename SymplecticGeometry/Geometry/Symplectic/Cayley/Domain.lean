@@ -17,9 +17,10 @@ For `A B` in a ring `R` over `ℝ`, Tau Ceti's Cayley path
 `TauCeti.cayleyPathFormula b A B = A (1 + b C)(1 - b C)⁻¹`, with
 `C = TauCeti.cayleyFormula A B = -(1 + A B)(1 - A B)⁻¹`, involves two inverses. This file names
 the set of triples `(b, A, B)` where both `1 - A B` and `1 - b C` are units, and shows that in a
-complete normed `ℝ`-algebra it is open and the Cayley path is smooth on it. The pairs `(A, B)`
-for which the whole segment `b ∈ [0, 1]` lies in it form an open set too, by compactness of
-`[0, 1]`. For a compatible `J₀` and a tame `J`, every `|b| ≤ 1` gives a point of the domain, and
+complete normed `ℝ`-algebra it is open and the Cayley path is smooth on it, by Tau Ceti's
+`TauCeti.contDiffAt_cayleyFormula`. The pairs `(A, B)` for which the whole segment `b ∈ [0, 1]`
+lies in it form an open set too, by compactness of `[0, 1]`. For a compatible `J₀` and a tame
+`J`, every `|b| ≤ 1` gives a point of the domain, and
 the path from `J₀` to `J` stays among the tame structures, and among the compatible ones when `J`
 is compatible. Both facts hold on any topological vector space isomorphic to a
 finite-dimensional normed space, such as a fibre of a vector bundle.
@@ -30,8 +31,6 @@ finite-dimensional normed space, such as a fibre of a vector bundle.
 * `SymplecticGeometry.map_mem_cayleyDomain_iff`: algebra isomorphisms preserve the domain.
 * `TauCeti.cayleyPathFormula_zero`, `TauCeti.cayleyPathFormula_one`: the two ends of the path, and
   `TauCeti.cayleyPathFormula_self`: the path from a square root of `-1` to itself is constant.
-* `TauCeti.contDiffAt_cayleyFormula`: the Cayley coordinate is smooth, jointly in both
-  arguments, wherever `1 - A B` is a unit.
 * `SymplecticGeometry.isOpen_cayleyDomain`, `SymplecticGeometry.contDiffOn_cayleyPathFormula`.
 * `SymplecticGeometry.isOpen_setOfPred_forall_Icc_mem_cayleyDomain`: the pairs `(A, B)` whose
   segment over `[0, 1]` lies in the domain form an open set.
@@ -100,21 +99,6 @@ theorem cayleyPathFormula_self {A : R} (hA : A * A = -1) (b : ℝ) :
   simp [cayleyPathFormula_def, cayleyFormula_def, hA]
 
 end Ring
-
-section Normed
-
-variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R] [CompleteSpace R]
-
-/-- The Cayley coordinate `cayleyFormula A B` is smooth, jointly in `A` and `B`, at every pair
-with `1 - A B` a unit. -/
-theorem contDiffAt_cayleyFormula {n : WithTop ℕ∞} {A B : R} (h : IsUnit (1 - A * B)) :
-    ContDiffAt ℝ n (fun p : R × R ↦ cayleyFormula p.1 p.2) (A, B) := by
-  have hAB : ContDiffAt ℝ n (fun p : R × R ↦ p.1 * p.2) (A, B) :=
-    contDiffAt_fst.mul contDiffAt_snd
-  simp only [cayleyFormula_def]
-  exact ((contDiffAt_const.add hAB).mul ((contDiffAt_const.sub hAB).inverse h)).neg
-
-end Normed
 
 end TauCeti
 

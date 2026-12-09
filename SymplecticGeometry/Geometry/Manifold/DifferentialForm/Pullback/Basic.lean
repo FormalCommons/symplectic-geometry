@@ -34,8 +34,7 @@ On a basis `c` of the tangent space at `x`, the pullback takes the value of `φ 
 image of `c` under the differential, when that is given as a linear equivalence
 (`TauCeti.mpullback_apply_basis_map`). A map that is the identity near `x` does not change the
 value of a form at `x` (`Filter.EventuallyEq.mpullback_apply_eq_self`), by Tau Ceti's
-`Filter.EventuallyEq.mpullback_eq` and `TauCeti.mpullback_id`. Pulling a form back commutes with
-negation (`TauCeti.mpullback_neg`), as Tau Ceti's `TauCeti.mpullback_sub` says for subtraction.
+`Filter.EventuallyEq.mpullback_eq` and `TauCeti.mpullback_id`.
 
 All of these are statements about rough forms, and need no smoothness.
 
@@ -55,7 +54,8 @@ variable {E H M E' H' M' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [To
   [TopologicalSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ E H}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
-  {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {k : ℕ}
+  {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [ContinuousAdd F]
+  [ContinuousConstSMul ℝ F] {k : ℕ}
 
 /-- The pullback within `s` of a one-form `α` by `f`, evaluated at `x` on a tangent vector `v`,
 is `α` at `f x` evaluated on the derivative of `f` within `s` at `x` applied to `v`. -/
@@ -125,14 +125,6 @@ theorem mpullback_apply_basis_map {f : M → M'} {x : M}
   congr 1
   funext i
   simp [← he]
-
-/-- Pullback commutes with negation. -/
-@[simp]
-theorem mpullback_neg [IsTopologicalAddGroup F] (f : M → M') (φ : RoughForm I' M' F k) :
-    mpullback I I' f (-φ) = -mpullback I I' f φ := by
-  funext x
-  ext v
-  simp [mpullback_apply]
 
 end TauCeti
 

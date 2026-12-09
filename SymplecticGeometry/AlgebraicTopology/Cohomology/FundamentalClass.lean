@@ -79,7 +79,7 @@ theorem evalFundamentalClass_singularCohomologyValueMap {M M' : ModuleCat.{0} �
     (f : C(N, X))
     (c : (TopCat.of X).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ M n) :
     o.evalFundamentalClass hn M' f
-        ((TopCat.of X).singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ g n c) =
+        ((TopCat.of X).singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ g n c) =
       g.hom (o.evalFundamentalClass hn M f c) := by
   rw [evalFundamentalClass_apply, evalFundamentalClass_apply,
     TopCat.singularKronecker_coefficient_naturality, ModuleCat.hom_comp, LinearMap.comp_apply]

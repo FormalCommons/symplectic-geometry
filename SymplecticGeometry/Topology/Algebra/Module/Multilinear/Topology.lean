@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Multilinear.Topology
+import Mathlib.Topology.Algebra.Module.UniformConvergence
 
 /-!
 # Continuous scalar multiplication by a larger field on continuous multilinear maps

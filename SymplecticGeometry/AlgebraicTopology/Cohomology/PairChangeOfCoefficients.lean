@@ -187,7 +187,7 @@ theorem singularCohomologyValueMap_comp (P : TopPair.{w}) (R : C) (k : Type*) [R
 @[reassoc]
 theorem singularCohomologyπ_singularCohomologyValueMap (P : TopPair.{w}) (R : C) (k : Type*)
     [Ring k] [Linear k C] (g : M ⟶ M') (n : ℕ) :
-    P.singularCohomologyπ R k M n ≫ P.fst.singularCohomologyValueMap R k g n =
+    P.singularCohomologyπ R k M n ≫ P.fst.singularCohomologyValueMap (R := R) k g n =
       P.singularCohomologyValueMap R k g n ≫ P.singularCohomologyπ R k M' n := by
   rw [singularCohomologyValueMap, TopCat.singularCohomologyValueMap, singularCohomologyπ,
     singularCohomologyπ, ← homologyMap_comp, ← homologyMap_comp]

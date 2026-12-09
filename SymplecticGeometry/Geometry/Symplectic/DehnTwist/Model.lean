@@ -930,7 +930,7 @@ theorem apply_modelTwist_eq_modelTwist_lineMap {R₀ R₁ : ℝ → ℝ} {r₀ :
       funext s
       exact modelTwist_of_cotangentNorm_eq_zero _ hz
     rw [hc]
-    refine Φ.apply_eq_self_of_velocity_eq_zero (fun s ↦ ?_) t
+    refine Φ.apply_eq_self_of_forall_velocity_eq_zero (fun s ↦ ?_) t
     rw [hX s]
     exact hσ.isNondegenerate.hamiltonianVectorField_eq_zero_iff.2
       (hge.mvfderiv_comp_cotangentNorm_eq_zero (hgd 0).differentiableAt

@@ -14,8 +14,8 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
 
 Two loops `γ γ' : Path x x` that are homotopic with fixed ends (`Path.Homotopic`) are also
 homotopic through loops, the base point being allowed to move:
-`(γ : C(I, X)).HomotopicWith γ' fun p ↦ p 0 = p 1`. This is the easy half of the comparison
-between based and free homotopy classes of loops; Tau Ceti's
+`γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1`. This is the easy
+half of the comparison between based and free homotopy classes of loops; Tau Ceti's
 `Path.exists_trans_homotopic_trans_of_homotopicWith` and `Path.homotopicWith_trans_trans_symm`
 give the rest. Read as maps from the circle through Tau Ceti's `Path.toCircle`, such loops are
 freely homotopic, by Tau Ceti's `Path.Homotopic.joined_toCircle` and
@@ -61,7 +61,7 @@ variable {X : Type*} [TopologicalSpace X] {x : X}
 /-- Loops at `x` that are homotopic with fixed ends are homotopic through loops: a homotopy
 relative to the ends keeps every intermediate map closed. -/
 theorem homotopicWith {γ γ' : Path x x} (h : γ.Homotopic γ') :
-    (γ : C(I, X)).HomotopicWith (γ' : C(I, X)) fun p ↦ p 0 = p 1 := by
+    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1 := by
   obtain ⟨F⟩ := h
   exact ⟨{ toHomotopy := F.toHomotopy, prop' := fun s ↦ by simp }⟩
 
@@ -86,11 +86,11 @@ variable {X : Type*} [TopologicalSpace X] {x y : X}
 path `δ` from `x` to `y` (`H (s, 0) = H (s, 1) = δ s`) gives a homotopy with fixed ends from
 `γ₀ · δ` to `δ · γ₁`. -/
 theorem trans_homotopic_trans_of_homotopy {γ₀ : Path x x} {γ₁ : Path y y}
-    (H : (γ₀ : C(I, X)).Homotopy γ₁) (δ : Path x y) (h₀ : ∀ s, H (s, 0) = δ s)
+    (H : γ₀.toContinuousMap.Homotopy γ₁.toContinuousMap) (δ : Path x y) (h₀ : ∀ s, H (s, 0) = δ s)
     (h₁ : ∀ s, H (s, 1) = δ s) : (γ₀.trans δ).Homotopic (δ.trans γ₁) := by
   -- The square of `H` along `Path.id : 0 ⟶ 1`, whose tracks at `0` and `1` are both `δ`.
   have h := (Path.Homotopic.map_trans_evalAt H Path.id).pathCast
-    (show x = (γ₀ : C(I, X)) 0 by simp) (show y = (γ₁ : C(I, X)) 1 by simp)
+    (show x = γ₀.toContinuousMap 0 by simp) (show y = γ₁.toContinuousMap 1 by simp)
   convert h using 1 <;> ext t
   · simp only [Path.trans_apply, Path.cast_coe, Path.map_coe, Function.comp_apply, Path.id,
       ContinuousMap.Homotopy.evalAt_apply]

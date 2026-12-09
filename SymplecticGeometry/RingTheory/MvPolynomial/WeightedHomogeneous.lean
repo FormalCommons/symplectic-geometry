@@ -53,8 +53,7 @@ the pair of projective points (`TauCeti.mulVec_surjective_jacobiMatrixAt_sumElim
 These follow the proof of Tau Ceti's `TauCeti.mulVec_surjective_jacobiMatrixAt_iff_of_mk_eq_mk`.
 
 Renaming the variables along `f` keeps weighted homogeneity, for the weights pulled back along
-`f` (`MvPolynomial.IsWeightedHomogeneous.rename`, a case of Tau Ceti's
-`MvPolynomial.IsWeightedHomogeneous.aeval`), and
+`f` (Tau Ceti's `MvPolynomial.IsWeightedHomogeneous.rename`), and
 every polynomial is weighted homogeneous of degree `0` for the zero weights
 (`MvPolynomial.isWeightedHomogeneous_zero_weight`). For the weights `1`, the weighted homogeneous
 components are the homogeneous components (`MvPolynomial.weightedHomogeneousComponent_one`), so
@@ -123,13 +122,6 @@ end PDeriv
 section Rename
 
 variable {σ τ R M : Type*} [CommSemiring R] [AddCommMonoid M]
-
-/-- Renaming the variables along `f` turns a polynomial that is weighted homogeneous of degree
-`m` for the weights `w ∘ f` into one that is weighted homogeneous of degree `m` for `w`. -/
-theorem IsWeightedHomogeneous.rename {f : σ → τ} {w : τ → M} {m : M} {φ : MvPolynomial σ R}
-    (h : φ.IsWeightedHomogeneous (w ∘ f) m) : (rename f φ).IsWeightedHomogeneous w m := by
-  rw [rename_eq_aeval]
-  exact h.aeval fun i ↦ isWeightedHomogeneous_X R w (f i)
 
 /-- Every polynomial is weighted homogeneous of degree `0` for the weights `0`. -/
 theorem isWeightedHomogeneous_zero_weight (φ : MvPolynomial σ R) :

@@ -63,10 +63,10 @@ theorem verticalForm_fun_smul_fst (c : N → ℝ) (σ : N → RoughForm I M F k)
     verticalForm J (fun p ↦ c p • σ p) = fun z ↦ c z.1 • verticalForm J σ z := by
   funext z
   ext v
-  simp only [verticalForm_apply, Pi.smul_apply, ContinuousAlternatingMap.smul_apply]
+  simp only [verticalForm_apply, Pi.smul_apply, smul_apply]
   -- The scalar action on the left comes from the pointwise one on `RoughForm`, which `simp`
-  -- does not match with `ContinuousAlternatingMap.smul_apply`.
-  exact ContinuousAlternatingMap.smul_apply (σ z.1 z.2) (c z.1) _
+  -- does not match with `smul_apply`.
+  exact smul_apply (σ z.1 z.2) (c z.1) _
 
 omit [IsManifold I 1 M] [IsManifold J 1 N] in
 /-- The value of the vertical form `TauCeti.verticalForm J β` at `p` is the pullback of `β p.1`

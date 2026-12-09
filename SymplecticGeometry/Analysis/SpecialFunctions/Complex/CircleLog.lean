@@ -112,10 +112,9 @@ is `C^n` at `x`. -/
 theorem contDiffAt_of_contDiffAt_exp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {n : WithTop ℕ∞} {θ : E → ℝ} {x : E} (hθ : ContinuousAt θ x)
     (h : ContDiffAt ℝ n (fun y ↦ (exp (θ y) : ℂ)) x) : ContDiffAt ℝ n θ x := by
-  rw [← contMDiffAt_iff_contDiffAt, ← contMDiffWithinAt_univ]
-  exact ContMDiffWithinAt.of_comp_isLocalDiffeomorph
-    (TauCeti.isLocalDiffeomorphAt_circleExp (θ x))
-    hθ.continuousWithinAt (contMDiffAt_iff_contDiffAt.2 h).of_coe_sphere.contMDiffWithinAt
+  rw [← contMDiffAt_iff_contDiffAt]
+  exact ((TauCeti.isLocalDiffeomorphAt_circleExp (θ x)).comp_contMDiffAt_iff hθ).1
+    (contMDiffAt_iff_contDiffAt.2 h).of_coe_sphere
 
 /-- A real function `θ`, continuous on an open set `s`, whose exponential `y ↦ exp (i θ y)` is
 `C^n` on `s` as a map into the circle, is `C^n` on `s`. -/

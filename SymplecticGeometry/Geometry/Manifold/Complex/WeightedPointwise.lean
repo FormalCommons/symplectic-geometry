@@ -120,7 +120,7 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
   have hK₁ : IsCompact K₁ := hK.inter_right isClosed_closedBall
   have hK₁U' : K₁ ⊆ U' := inter_subset_right.trans hrU'
   set g := e ∘ γ
-  have hg : ContDiffOn ℝ 1 g U' := hγ.contDiffOn_extChartAt_comp (γ x₀)
+  have hg : ContDiffOn ℝ 1 g U' := hγ.contDiffOn_extChartAt_comp_inter (γ x₀)
   have hsrc {x : X} (hx : x ∈ U') : γ x ∈ e.source := by
     rw [extChartAt_source]; exact hx.2
   have hgsymm {x : X} (hx : x ∈ U') : e.symm (g x) = γ x := e.left_inv (hsrc hx)

@@ -429,11 +429,11 @@ The change of cochain values in singular cohomology, in the namespace
 `TopCat`, for any abelian `C`, the counterpart of Tau Ceti's
 `singularCohomologyChainCoefficientIso`:
 
-- `singularCohomologyValueMap X R k g n` for `g : M ⟶ M'`, the map on
+- `singularCohomologyValueMap X k g n` for `g : M ⟶ M'`, the map on
   cohomology of `ChainComplex.linearYonedaObjMap k g`, with its value on a
   cocycle class, `_id`, `_comp` and `_naturality` (it commutes with
   `singularCohomologyMap f`).
-- `singularCohomologyValueIso X R k e n` for `e : M ≅ M'`.
+- `singularCohomologyValueIso X k e n` for `e : M ≅ M'`.
 - `singularCup_singularCohomologyValueMap`: if `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`, the
   change of values carries the cup product along `μ` to the cup product
   along `μ'`.

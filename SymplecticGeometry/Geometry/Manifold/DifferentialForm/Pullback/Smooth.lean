@@ -44,8 +44,8 @@ Let `g : M → M'` be `C^n` on an open set `u`, and `f : M → ℝ` a `C^m` func
 (`TauCeti.isSmoothForm_fun_smul_mpullback`, a step of the proof of Tau Ceti's
 `TauCeti.isSmoothForm_sum_finsupport_smul_mpullback` stated on its own, at any order).
 
-Since pulling a form back commutes with negation (`TauCeti.mpullback_neg` of
-`Pullback/Basic.lean`), a diffeomorphism preserves `-σ` exactly when it preserves `σ`
+Since pulling a form back commutes with negation (`map_neg`, since
+`mpullback` is linear), a diffeomorphism preserves `-σ` exactly when it preserves `σ`
 (`TauCeti.SmoothForm.diffeomorphStabilizer_neg`).
 
 By Tau Ceti's naturality `TauCeti.mpullback_mextDeriv_ofFunction_apply`, and

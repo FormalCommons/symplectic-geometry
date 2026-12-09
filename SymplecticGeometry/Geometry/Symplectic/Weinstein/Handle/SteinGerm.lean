@@ -36,6 +36,7 @@ import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Topology.MetricSpace.Thickening
+import TauCeti.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.DiscGerm
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.DiscNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
@@ -1247,7 +1248,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_
       rw [L.f₁_ι x (mem_ball_zero_iff.2 (hx1.trans_lt L.one_lt_r))]
       have h1' : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) hx1
       constructor <;> nlinarith [sq_nonneg ‖x‖]
-    simpa [S, Real.thickening_Icc hp.le hε] using thickening_subset_of_subset ε h
+    simpa [S, Real.thickening_Icc hε hp.le] using thickening_subset_of_subset ε h
   have hIS : Set.Ioo (f p - ε) (f p + ε) ⊆ S := Set.Ioo_subset_Ioo_left (by linarith)
   -- The point model ends where the homotopy of 18f5 starts.
   have hreg₁ (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (L.ft 0) c) (hcS : c ∉ S) :

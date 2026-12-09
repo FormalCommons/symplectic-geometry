@@ -44,8 +44,8 @@ theorem symm_toLinearMap {f : Dual R V} {v : V} (h : IsUnit (1 + f v)) :
 `x - f x • (1 + f v)⁻¹ • v`. -/
 theorem symm_apply {f : Dual R V} {v : V} (h : IsUnit (1 + f v)) (x : V) :
     (dilatransvection h).symm x = x - f x • ((h.unit⁻¹ : Rˣ) : R) • v := by
-  rw [← coe_coe, symm_toLinearMap, LinearMap.transvection.apply, Units.smul_def, Units.val_neg,
-    neg_smul, smul_neg, sub_eq_add_neg]
+  rw [← LinearEquiv.coe_toLinearMap, symm_toLinearMap, LinearMap.transvection.apply,
+    Units.smul_def, Units.val_neg, neg_smul, smul_neg, sub_eq_add_neg]
 
 end LinearEquiv.dilatransvection
 

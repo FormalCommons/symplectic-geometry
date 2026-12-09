@@ -202,7 +202,8 @@ theorem DiffContOnCl.norm_fderiv_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h 
     calc ‖h y‖ ^ 2 ≤ ⨍ z in ball y (r / 2), ‖h z‖ ^ 2 ∂μ :=
           (hh.differentiableOn.diffContOnCl_ball hcsub).norm_sq_le_setAverage_ball hr2
       _ ≤ (r / (r / 2)) ^ finrank ℝ V * A :=
-          μ.setAverage_ball_le_div_pow_mul_setAverage_ball (fun _ ↦ sq_nonneg _) hr2 hsub
+          μ.setAverage_ball_le_div_pow_mul_setAverage_ball (.of_forall fun _ ↦ sq_nonneg _)
+            hr2.le hsub
             (((hh.continuousOn_ball.norm.pow 2).integrableOn_compact
               (isCompact_closedBall c r)).mono_set ball_subset_closedBall)
       _ = 2 ^ finrank ℝ V * A := by rw [div_div_eq_mul_div, mul_div_cancel_left₀ _ hr.ne']

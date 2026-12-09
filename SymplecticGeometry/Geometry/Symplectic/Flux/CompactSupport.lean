@@ -380,7 +380,7 @@ theorem IsCompactlySupportedHamiltonian.exists_eqOn_id [FiniteDimensional ℝ E]
   -- The Hamiltonian `F_t ∘ φ_t⁻¹` of the velocity vanishes on the open set `Kᶜ`, so the velocity
   -- vanishes there, and each point of `Kᶜ` stays fixed.
   have hfix (t : unitInterval) (x : M) (hx : x ∉ K) : Φ (t, x) = x := by
-    refine Φ.apply_eq_self_of_velocity_eq_zero (fun s ↦ ?_) t
+    refine Φ.apply_eq_self_of_forall_velocity_eq_zero (fun s ↦ ?_) t
     have hH : ((fun y ↦ F (y, s)) ∘ (Φ.timeSlice s).symm) =ᶠ[nhds x] fun _ ↦ 0 := by
       filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy
       refine hFK _ ?_

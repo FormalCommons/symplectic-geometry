@@ -130,7 +130,7 @@ private def chartSplitting : (E × P) ≃ₗ[ℝ] TangentSpace J (f z) :=
           B.toLinearMap ∘ₗ
             ((f.normalSpaceTrivialization hn hdim z₀).linearEquivAt ℝ z hz).toLinearMap,
         LinearMap.ext fun a ↦ by
-          simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearMap.coe_coe,
+          simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
             Trivialization.linearEquivAt_symm_apply, LinearMap.id_apply, ← hsymm]
           rw [← Trivialization.linearEquivAt_symm_apply (R := ℝ) _ z hz,
             LinearEquiv.symm_apply_apply]⟩
@@ -145,8 +145,8 @@ private theorem chartSplitting_apply (p : E × P) :
   conv_rhs => rw [← ((f.normalSpaceTrivialization hn hdim z₀).linearEquivAt ℝ z hz).apply_symm_apply
     p.2]
   simp only [chartSplitting, LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply,
-    Function.Exact.splitSurjectiveEquiv_symm_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    ContinuousLinearMap.coe_coe]
+    Function.Exact.splitSurjectiveEquiv_symm_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
 
 /-- The normal class of the splitting of `(u, w)` is `N⁻¹ w`. -/
 private theorem normalClass_chartSplitting (p : E × P) :

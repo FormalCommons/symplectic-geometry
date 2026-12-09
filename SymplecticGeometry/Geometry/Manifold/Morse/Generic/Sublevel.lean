@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Generic.Relative
 import SymplecticGeometry.Data.Set.Function
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 
 /-!
 # Morse perturbations fixed on a sublevel set

@@ -56,7 +56,7 @@ theorem eq_one_iff_of_forall_mulInvariantExp [PreconnectedSpace G] {χ : G →�
   let ε := leftInvariantDerivationEquivGroupLieAlgebra (I := I) (G := G)
     BoundarylessManifold.isInteriorPoint
   have hw : α ∘ₗ ε.toLinearMap = lieWeight χ := eq_lieWeight fun X ↦ by
-    rw [lieExp_eq_mulInvariantExp, h, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    rw [lieExp_eq_mulInvariantExp, h, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [← (lieWeight_injective (I := I)).eq_iff, lieWeight_one, ← hw]
   exact ⟨fun h0 ↦ LinearMap.ext fun ξ ↦ by simpa using LinearMap.congr_fun h0 (ε.symm ξ),
     fun h0 ↦ by simp [h0]⟩

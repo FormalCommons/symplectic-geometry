@@ -441,7 +441,8 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
   -- `h`: `Φ₀` read in the chart `κ` and in the coordinates of `L`.
   set h : EuclideanSpace ℂ (Fin k ⊕ Fin m) → E := κ ∘ Φ₀ ∘ Lr.symm
   have hh : ContDiffOn ℝ ∞ h (Lr.symm ⁻¹' S₀) :=
-    (Φ₀.contMDiffOn.contDiffOn_extChartAt_comp _).comp Lr.symm.contDiff.contDiffOn fun _ hx ↦ hx
+    (Φ₀.contMDiffOn.contDiffOn_extChartAt_comp_inter _).comp Lr.symm.contDiff.contDiffOn
+      fun _ hx ↦ hx
   obtain ⟨x₀, rfl⟩ := hp₀
   have hp₀S : Lr (modelDisc k m x₀) ∈ Lr.symm ⁻¹' S₀ := by
     rw [mem_preimage, Lr.symm_apply_apply]
@@ -542,7 +543,7 @@ private theorem exists_eventually_norm_conjWirtingerDeriv_extChartAt_le {N : ℕ
   have hU' : IsOpen U' := hU.preimage Lr.symm.continuous
   have hz₀' : Lr z₀ ∈ U' := by rwa [mem_preimage, Lr.symm_apply_apply]
   have hY : ContDiffOn ℝ 1 Y U' :=
-    ((Φ₀.contMDiffOn.contDiffOn_extChartAt_comp x₂).of_le (by simp)).comp
+    ((Φ₀.contMDiffOn.contDiffOn_extChartAt_comp_inter x₂).of_le (by simp)).comp
       (hG.comp Lr.symm.contDiff.contDiffOn fun _ hv ↦ hv) fun _ hv ↦ hGS ⟨_, hv, rfl⟩
   have hGz₀ := hGS ⟨z₀, hz₀, rfl⟩
   have hYT : Y (Lr z₀) ∈ T := by
@@ -621,7 +622,7 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
     Φ₀.isOpen_inter_preimage (chartAt E x₁).open_source
   -- `h₁`: `Φ₀` read in the chart at `x₁`.
   set h₁ := extChartAt 𝓘(ℝ, E) x₁ ∘ Φ₀
-  have hh₁ : ContDiffOn ℝ ∞ h₁ S₁ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp x₁
+  have hh₁ : ContDiffOn ℝ ∞ h₁ S₁ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp_inter x₁
   -- `O`: the open set near `K` where both maps land in `S₁`.
   set O := U₁ ∩ (U₂ ∩ G₂ ⁻¹' S₁)
   have hO : IsOpen O := hU₁.inter (hG₂.continuousOn.isOpen_inter_preimage hU₂ hS₁)
@@ -1068,7 +1069,8 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
   set S₀ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source
   have hS₀ : IsOpen S₀ :=
     Φ₀.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
-  have hh : ContDiffOn ℝ ∞ (fun y ↦ κ (Φ₀ y)) S₀ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp _
+  have hh : ContDiffOn ℝ ∞ (fun y ↦ κ (Φ₀ y)) S₀ :=
+    Φ₀.contMDiffOn.contDiffOn_extChartAt_comp_inter _
   -- Near `p₀`, `G'` agrees with the local map `G x₀` to order `N + 2`.
   obtain ⟨Cg, hCg⟩ := hG'b x₀ {p₀} isCompact_singleton
     (singleton_subset_iff.2 ⟨mem_range_self _, hpU x₀⟩)

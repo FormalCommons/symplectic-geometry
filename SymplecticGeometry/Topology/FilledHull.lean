@@ -15,7 +15,7 @@ import TauCeti.Topology.Frontier
 
 For a set `K` of a topological space, the points whose connected component in `Kᶜ` has compact
 closure form `K` together with the relatively compact components of `Kᶜ`. This set is Tau Ceti's
-`TauCeti.fillIn K univ`
+`TauCeti.fillIn univ K`
 (`setOfPred_isCompact_closure_connectedComponentIn_compl_eq_fillIn`) and, in an R₀ space, Tau Ceti's
 filled hull `TauCeti.filledHull K` for the bornology of relatively compact sets
 (`setOfPred_isCompact_closure_connectedComponentIn_compl_eq_filledHull`). Tau Ceti proves it compact
@@ -78,12 +78,12 @@ open Set Filter Topology
 variable {X : Type*} [TopologicalSpace X] {K L : Set X} {x : X}
 
 /-- The set of points whose component in `Kᶜ` has compact closure is Tau Ceti's filling
-`TauCeti.fillIn K univ` of `K` in the whole space. -/
+`TauCeti.fillIn univ K` of `K` in the whole space. -/
 theorem setOfPred_isCompact_closure_connectedComponentIn_compl_eq_fillIn :
-    {x | IsCompact (closure (connectedComponentIn Kᶜ x))} = TauCeti.fillIn K univ := by
+    {x | IsCompact (closure (connectedComponentIn Kᶜ x))} = TauCeti.fillIn univ K := by
   ext x
   by_cases hx : x ∈ K
-  · exact ⟨fun _ ↦ TauCeti.subset_fillIn hx,
+  · exact ⟨fun _ ↦ (TauCeti.fillIn univ).le_closure K hx,
       fun _ ↦ TauCeti.isCompact_closure_connectedComponentIn_compl_of_mem hx⟩
   · simp [TauCeti.mem_fillIn_iff, hx, ← compl_eq_univ_sdiff]
 
@@ -96,7 +96,7 @@ theorem not_isCompact_closure_connectedComponentIn_compl_setOfPred_isCompact_clo
       {x | IsCompact (closure (connectedComponentIn Kᶜ x))}ᶜ x)) := by
   rw [setOfPred_isCompact_closure_connectedComponentIn_compl_eq_fillIn] at hx ⊢
   simpa [← compl_eq_univ_sdiff] using
-    TauCeti.isFilledIn_iff.1 (TauCeti.isFilledIn_fillIn K univ) x ⟨mem_univ x, hx⟩
+    TauCeti.isFilledIn_iff.1 (TauCeti.isFilledIn_fillIn univ K) x ⟨mem_univ x, hx⟩
 
 section Closed
 
@@ -139,7 +139,7 @@ theorem IsClosed.setOfPred_isCompact_closure_connectedComponentIn_compl_subset_i
   have hmono : {x | IsCompact (closure (connectedComponentIn Kᶜ x))} ⊆
       {x | IsCompact (closure (connectedComponentIn Lᶜ x))} := by
     simp only [setOfPred_isCompact_closure_connectedComponentIn_compl_eq_fillIn]
-    exact TauCeti.fillIn_mono (hKL.trans interior_subset)
+    exact (TauCeti.fillIn univ).monotone (hKL.trans interior_subset)
   intro x hx
   by_cases hxK : x ∈ K
   · refine interior_mono ?_ (hKL hxK)
@@ -240,7 +240,7 @@ theorem setOfPred_le_subset_filledSublevel : {x | h x ≤ c} ⊆ filledSublevel 
 /-- The filled sublevel sets increase with the level. -/
 theorem filledSublevel_mono : Monotone (filledSublevel h) := fun _ _ hcc ↦ by
   simp only [filledSublevel_def, setOfPred_isCompact_closure_connectedComponentIn_compl_eq_fillIn]
-  exact TauCeti.fillIn_mono fun _ (hx : _ ≤ _) ↦ hx.trans hcc
+  exact (TauCeti.fillIn univ).monotone fun _ (hx : _ ≤ _) ↦ hx.trans hcc
 
 /-- The filled sublevel sets cover the space. -/
 theorem iUnion_filledSublevel : ⋃ c, filledSublevel h c = univ :=

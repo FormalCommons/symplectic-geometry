@@ -115,7 +115,7 @@ private lemma sphereOneIsoCircleUnlifted_hom_eq :
       TopCat.ofHom (diskBoundaryHomeomorph.{0} 2).toHomotopyEquiv.toFun ≫
         TopCat.ofHom ⟨modelEquiv.toLinearIsometry.unitSphereMap,
           modelEquiv.toLinearIsometry.continuous_unitSphereMap⟩ ≫
-        TopCat.ofHom (homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle)) := by
+        TopCat.ofHom homeomorphSphere.symm.toContinuousMap := by
   ext x
   -- The right side is a composite of continuous maps evaluated at `x`.
   change _ = ((homeomorphSphere.symm
@@ -137,7 +137,7 @@ theorem singularHomologyOneIso_inv_eq_complexOrientation :
           Complex.finrank_real_complex).inv ≫
         (reducedSingularHomologyι A 1).app _ ≫
           ((singularHomologyFunctor C 1).obj A).map
-            (TopCat.ofHom (homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle))) := by
+            (TopCat.ofHom homeomorphSphere.symm.toContinuousMap) := by
   have hφ := reducedSingularHomologySphereIsoOfOrientation_hom_naturality A _ Complex.orientation
     modelEquiv map_orientation_modelEquiv (finrank_euclideanSpace_ulift_fin 2)
   dsimp only at hφ
@@ -525,13 +525,13 @@ theorem ιHomology₁_simplex₁_expLoop :
   rw [singularHomologyOneIso_inv_eq_complexOrientation, ← Category.assoc, ← Preadditive.neg_comp,
     ← ιHomology₁_arc]
   have hs : (TopCat.toSSet.map (TopCat.ofHom
-      (homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle)))).app _
+      homeomorphSphere.symm.toContinuousMap)).app _
         (TopCat.simplex₁ (arc 0 2)) = TopCat.simplex₁ expLoop.toContinuousMap := by
     rw [TopCat.toSSet_map_app_simplex₁]
     congr 1
     ext t
     simp only [arc_apply, halfTurn, ContinuousMap.comp_apply, TopCat.hom_ofHom,
-      ContinuousMap.coe_ofClass, Homeomorph.symm_apply_apply, Path.coe_toContinuousMap,
+      Homeomorph.coe_toContinuousMap, Homeomorph.symm_apply_apply, Path.coe_toContinuousMap,
       expLoop_apply]
     ring_nf
   refine Eq.trans ?_ (SSet.ιHomology₁_homologyMap A _ _ δ_zero_simplex₁_arc_eq_δ_one).symm

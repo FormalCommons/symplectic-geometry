@@ -219,7 +219,7 @@ theorem fiberComponent_zero (x : EB) :
 /-- The fibre component of `-τ` is minus that of `τ`. -/
 @[simp]
 theorem fiberComponent_neg (x : EB) : (-τ).fiberComponent x = -τ.fiberComponent x := by
-  simp only [fiberComponent_def, mpullback_neg]
+  simp only [fiberComponent_def, map_neg]
 
 /-- The fibre component of `c • τ`, for a constant `c`, is `c` times that of `τ`. -/
 @[simp]

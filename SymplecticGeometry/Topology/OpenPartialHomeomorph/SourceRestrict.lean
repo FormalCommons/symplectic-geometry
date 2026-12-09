@@ -75,7 +75,8 @@ theorem centeredSourceRestrict_apply (a : X) (x : e.source) :
 /-- The centred restriction of `e` at `a` is the restriction of `e` to its source followed by
 the translation by `-e a`. -/
 theorem centeredSourceRestrict_eq_comp (a : X) :
-    e.centeredSourceRestrict a = (Homeomorph.subRight (e a) : C(Y, Y)).comp e.sourceRestrict :=
+    e.centeredSourceRestrict a =
+      (Homeomorph.subRight (e a)).toContinuousMap.comp e.sourceRestrict :=
   ContinuousMap.ext fun x ↦ by simp
 
 /-- The centred restriction of `e` at a point of its source vanishes at that point only. -/

@@ -109,11 +109,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 `z ↦ g • z`. If `f` is differentiable at `y`, then it is differentiable at `g • y`. -/
 theorem MDifferentiableAt.at_smul_of_map_smul (g : G) (hfg : ∀ z, f (g • z) = g • f z) {y : M}
     (hf : MDifferentiableAt I I' f y) : MDifferentiableAt I I' f (g • y) := by
-  rw [← Diffeomorph.constSmul_apply (I := I) (n := 1) g,
-    ← Diffeomorph.mdifferentiableAt_comp_diffeomorph_iff _ one_ne_zero,
-    show f ∘ Diffeomorph.constSmul I 1 g = Diffeomorph.constSmul I' 1 g ∘ f from
-      funext fun z ↦ by simpa only [Function.comp_apply, Diffeomorph.constSmul_apply] using hfg z,
-    Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff _ one_ne_zero]
-  exact hf
+  have heq : (Diffeomorph.constSmul I' 1 g ∘ f) ∘ Diffeomorph.constSmul I 1 g⁻¹ = f := by
+    funext z
+    rw [Function.comp_apply, Function.comp_apply, Diffeomorph.constSmul_apply,
+      Diffeomorph.constSmul_apply, ← hfg, smul_inv_smul]
+  have hy : Diffeomorph.constSmul I 1 g⁻¹ (g • y) = y := by
+    rw [Diffeomorph.constSmul_apply, inv_smul_smul]
+  rw [← heq]
+  exact MDifferentiableAt.comp_of_eq
+    (hg := ((Diffeomorph.constSmul I' 1 g).mdifferentiable one_ne_zero (f y)).comp y hf)
+    (hf := (Diffeomorph.constSmul I 1 g⁻¹).mdifferentiable one_ne_zero (g • y)) (hy := hy)
 
 end

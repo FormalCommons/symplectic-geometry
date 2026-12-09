@@ -153,7 +153,8 @@ theorem mem_baseSetOpens_iff {e : Trivialization F proj} {b : B} :
 total space, read through a trivialization `e` whose base set contains `b`: the inverse of
 `Bundle.Trivialization.preimageSingletonHomeomorph`, followed by the inclusion of the fibre. -/
 def fiberInclusionMap (e : Trivialization F proj) {b : B} (hb : b ∈ e.baseSet) : C(F, Z) :=
-  (ContinuousMap.subtypeVal (proj ⁻¹' {b})).comp (e.preimageSingletonHomeomorph hb).symm
+  (ContinuousMap.subtypeVal (proj ⁻¹' {b})).comp
+    (e.preimageSingletonHomeomorph hb).symm.toContinuousMap
 
 lemma fiberInclusionMap_apply (e : Trivialization F proj) {b : B} (hb : b ∈ e.baseSet) (f : F) :
     e.fiberInclusionMap hb f = e.toOpenPartialHomeomorph.symm (b, f) :=

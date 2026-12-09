@@ -71,7 +71,7 @@ theorem mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul {k : ℕ} {σ : Ro
     mpullback I' I γ₀ σ y = 0 := by
   set e := extChartAt I p with he
   ext v
-  rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
   set c := mpullback I' I γ₀ σ y v
   choose C hC using fun i ↦ hb (v i)
   obtain ⟨r, hr, B, -, -, hσB⟩ := hσ.exists_ball_norm_inChartAt_le p
@@ -87,7 +87,7 @@ theorem mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_smul {k : ℕ} {σ : Ro
     have heq : Real.exp t * c = σ.inChartAt p (e (γ t y))
         fun i ↦ mvfderiv I' (fun z ↦ e (γ t z)) y (v i) := by
       have h := congrArg (fun α ↦ α v) hσt'
-      simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul] at h
+      simp only [smul_apply, smul_eq_mul] at h
       rw [← h, mpullback_apply, RoughForm.apply_eq_inChartAt_mvfderiv σ hs]
       congr 1
       funext i

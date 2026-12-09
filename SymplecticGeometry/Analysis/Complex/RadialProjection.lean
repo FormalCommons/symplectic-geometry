@@ -58,11 +58,11 @@ namespace Circle
 radial projection onto the unit sphere of `ℂ`, read in `Circle`. It is Tau Ceti's
 `Complex.directionFrom 0 univ` restricted to `{0}ᶜ` (`radialProjection_eq_directionFrom_comp`). -/
 def radialProjection : C(({0}ᶜ : Set ℂ), Circle) :=
-  (homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle)).comp
+  homeomorphSphere.symm.toContinuousMap.comp
     (TauCeti.complSingletonHomotopyEquivSphere (0 : ℂ)).toFun
 
 theorem radialProjection_def :
-    radialProjection = (homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle)).comp
+    radialProjection = homeomorphSphere.symm.toContinuousMap.comp
       (TauCeti.complSingletonHomotopyEquivSphere (0 : ℂ)).toFun :=
   (rfl)
 

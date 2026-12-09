@@ -62,7 +62,8 @@ at `y`. -/
 theorem homeomorphMulEquivOfEq_fromPath_mk (e : X ≃ₜ Y) (h : e x = y) (γ : Path x x) :
     homeomorphMulEquivOfEq e h (fromPath (Path.Homotopic.Quotient.mk γ)) =
       fromPath (Path.Homotopic.Quotient.mk ((γ.map e.continuous).cast h.symm h.symm)) := by
-  rw [homeomorphMulEquivOfEq_apply, mapOfEq_fromPath_mk]
+  rw [homeomorphMulEquivOfEq_apply]
+  exact mapOfEq_fromPath_mk _ h γ
 
 /-- The inverse of the isomorphism `π₁(X, x) ≃* π₁(Y, y)` induced by a homeomorphism
 `e : X ≃ₜ Y` with `e x = y` sends the class of a loop `γ` at `y` to the class of the loop
@@ -71,7 +72,8 @@ theorem homeomorphMulEquivOfEq_symm_fromPath_mk (e : X ≃ₜ Y) (h : e x = y) (
     (homeomorphMulEquivOfEq e h).symm (fromPath (Path.Homotopic.Quotient.mk γ)) =
       fromPath (Path.Homotopic.Quotient.mk ((γ.map e.symm.continuous).cast
         (e.symm_apply_eq.mpr h.symm).symm (e.symm_apply_eq.mpr h.symm).symm)) := by
-  rw [homeomorphMulEquivOfEq_symm_apply, mapOfEq_fromPath_mk]
+  rw [homeomorphMulEquivOfEq_symm_apply]
+  exact mapOfEq_fromPath_mk _ _ γ
 
 /-- The inverse of the change of base point along a path `γ` from `x₀` to `x₁` sends the class of
 a loop `g` at `x₁` to the class of the loop `γ · g · γ⁻¹` at `x₀`. -/

@@ -66,7 +66,8 @@ variable {E H X E' H' Y F : Type*}
 /-- The pull-back of a form `φ` on `Y` along an inducing map `f : X → Y`, for instance the
 inclusion of a subset, has compact support when `φ` has compact support contained in the range
 of `f`. -/
-theorem RoughForm.isCompact_tsupport_mpullback_of_isInducing {f : X → Y} (hf : IsInducing f)
+theorem RoughForm.isCompact_tsupport_mpullback_of_isInducing [ContinuousAdd F]
+    [ContinuousConstSMul ℝ F] {f : X → Y} (hf : IsInducing f)
     {φ : RoughForm I' Y F k} (hφ : IsCompact (_root_.tsupport (α := E' [⋀^Fin k]→L[ℝ] F) φ))
     (hφf : _root_.tsupport (α := E' [⋀^Fin k]→L[ℝ] F) φ ⊆ range f) :
     IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) (mpullback I I' f φ)) :=

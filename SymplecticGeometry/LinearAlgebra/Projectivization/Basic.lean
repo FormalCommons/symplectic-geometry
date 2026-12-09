@@ -10,29 +10,20 @@ public import TauCeti.LinearAlgebra.Projectivization.Basic
 public import SymplecticGeometry.Algebra.Notation.Pi.Basic
 
 /-!
-# The representative of a point of a projective space normalized by a linear form
+# Representatives of points of a projective space
 
 For a linear form `φ` on a vector space `V` over a field `K`, every point `x` of `ℙ K V` on which
-`φ` does not vanish has exactly one representative `v` with `φ v = 1`. This file names it
-`Projectivization.normalizedRep φ x`.
-
-## Main definitions
-
-* `Projectivization.normalizedRep φ x`: the representative of `x` on which `φ` is `1` (and `0`
-  if `φ` vanishes on `x`).
+`φ` does not vanish has exactly one representative `v` with `φ v = 1`, Tau Ceti's
+`Projectivization.normalizedRep φ x`. This file adds facts about it and about the representatives
+of points in the standard affine charts.
 
 ## Main results
 
-* `Projectivization.apply_normalizedRep`: `φ` takes the value `1` on the normalized
-  representative, on `Projectivization.linearProjectionDomain φ`.
-* `Projectivization.normalizedRep_ne_zero`: the normalized representative is nonzero there.
-* `Projectivization.normalizedRep_eq_zero_iff`: it is `0` exactly off
-  `Projectivization.linearProjectionDomain φ`.
 * `Projectivization.apply_smul_normalizedRep`: a vector `u` of the line `x` is
   `φ u • normalizedRep φ x`.
-* `Projectivization.mem_range_map_iff`: over a division ring, a point is in the image of the map
-  induced by an injective linear map `f` exactly when its representative is in the range of
-  `f`.
+* `Projectivization.mem_range_map_iff_rep_mem`: over a division ring, a point is in the image
+  of the map induced by an injective linear map `f` exactly when its representative is in the
+  range of `f`.
 * `Projectivization.affineOpen_eq_linearProjectionDomain`: the standard affine open `U_i` of
   `ℙ K (ι → K)`, over a division ring `K`, is the set where the `i`-th coordinate form does not
   vanish.
@@ -78,7 +69,7 @@ theorem affineOpen_injective {K : Type*} [DivisionRing K] {ι : Type*} :
 
 /-- A point of `ℙ K W` lies in the image of the map induced by an injective linear map `f`
 exactly when its representative lies in the range of `f`. -/
-theorem mem_range_map_iff {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
+theorem mem_range_map_iff_rep_mem {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     [AddCommGroup W] [Module K W] {f : V →ₗ[K] W} (hf : Function.Injective f) {x : ℙ K W} :
     x ∈ Set.range (map f hf) ↔ x.rep ∈ LinearMap.range f := by
   constructor
@@ -94,51 +85,6 @@ theorem mem_range_map_iff {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Mod
     simp_rw [hu]
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-/-- The representative of a point `x` of `ℙ K V` on which the linear form `φ` takes the value
-`1`, if `φ` does not vanish on `x`; it is `0` otherwise. -/
-def normalizedRep (φ : V →ₗ[K] K) (x : ℙ K V) : V :=
-  (φ x.rep)⁻¹ • x.rep
-
-theorem normalizedRep_def (φ : V →ₗ[K] K) (x : ℙ K V) : normalizedRep φ x = (φ x.rep)⁻¹ • x.rep :=
-  (rfl)
-
-@[simp]
-theorem normalizedRep_mk (φ : V →ₗ[K] K) {v : V} (hv : v ≠ 0) :
-    normalizedRep φ (mk K v hv) = (φ v)⁻¹ • v := by
-  obtain ⟨a, ha⟩ := exists_smul_eq_mk_rep K v hv
-  rw [normalizedRep_def, ← ha, Units.smul_def, map_smul, smul_eq_mul, smul_smul, mul_inv]
-  congr 1
-  field_simp
-
-theorem normalizedRep_mem_submodule (φ : V →ₗ[K] K) (x : ℙ K V) :
-    normalizedRep φ x ∈ x.submodule := by
-  rw [normalizedRep_def, submodule_eq]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-
-theorem apply_normalizedRep {φ : V →ₗ[K] K} {x : ℙ K V} (hx : x ∈ linearProjectionDomain φ) :
-    φ (normalizedRep φ x) = 1 := by
-  rw [mem_linearProjectionDomain_iff] at hx
-  rw [normalizedRep_def, map_smul, smul_eq_mul, inv_mul_cancel₀ hx]
-
-/-- The normalized representative of a point of `linearProjectionDomain φ`, where `φ` does not
-vanish, is nonzero. -/
-theorem normalizedRep_ne_zero {φ : V →ₗ[K] K} {x : ℙ K V} (hx : x ∈ linearProjectionDomain φ) :
-    normalizedRep φ x ≠ 0 := fun h ↦ one_ne_zero (by rw [← apply_normalizedRep hx, h, map_zero])
-
-/-- The normalized representative of a point outside `linearProjectionDomain φ`, where `φ`
-vanishes, is `0`. -/
-theorem normalizedRep_of_notMem {φ : V →ₗ[K] K} {x : ℙ K V}
-    (hx : x ∉ linearProjectionDomain φ) : normalizedRep φ x = 0 := by
-  rw [mem_linearProjectionDomain_iff, not_not] at hx
-  rw [normalizedRep_def, hx, inv_zero, zero_smul]
-
-/-- The normalized representative of `x` is `0` exactly when `x` lies outside
-`linearProjectionDomain φ`, that is, when `φ` vanishes on `x`. -/
-@[simp]
-theorem normalizedRep_eq_zero_iff {φ : V →ₗ[K] K} {x : ℙ K V} :
-    normalizedRep φ x = 0 ↔ x ∉ linearProjectionDomain φ :=
-  ⟨fun h hx ↦ normalizedRep_ne_zero hx h, normalizedRep_of_notMem⟩
 
 /-- A vector of the line `x` is the multiple of the normalized representative by its value
 under `φ`. -/

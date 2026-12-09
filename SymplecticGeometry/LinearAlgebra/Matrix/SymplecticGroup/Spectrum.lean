@@ -98,7 +98,8 @@ theorem toLinearMap₂'_J_eq_zero_of_mem_genEigenspace {A : Matrix (l ⊕ l) (l 
   refine LinearMap.apply_eq_zero_of_mem_maxGenEigenspace_of_compl₁₂_eq_smul _ ?_ hμν
     ((Module.End.genEigenspace _ μ).monotone le_top hv)
     ((Module.End.genEigenspace _ ν).monotone le_top hw)
-  rw [one_smul, Matrix.toLinearMap₂'_comp, (SymplecticGroup.mem_iff' (A := A)).1 hA]
+  rw [one_smul, Matrix.toLin'_apply', Matrix.toLinearMap₂'_comp,
+    (SymplecticGroup.mem_iff' (A := A)).1 hA]
 
 end Domain
 

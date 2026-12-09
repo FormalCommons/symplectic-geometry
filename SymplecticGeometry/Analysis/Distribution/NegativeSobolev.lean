@@ -150,7 +150,7 @@ theorem isLocallySobolevAt_neg_one_of_norm_le {T : 𝓓'(Ω, ℂ)} {x : E} (hx :
     (inter_mem hV (Ω.isOpen.mem_nhds hx)) inter_subset_right (1 : ℂ)
   obtain ⟨K, hK⟩ := exists_norm_cutoffTempered_le_of_norm_le v hT (hχV.trans inter_subset_left)
   exact isLocallySobolevAt_iff_exists_memSobolev_cutoffTempered.2
-    ⟨χ, by simp [hχx], TemperedDistribution.memSobolev_neg_of_norm_le hK⟩
+    ⟨χ, by simp [hχx], TemperedDistribution.memSobolev_neg_of_norm_le ENNReal.ofNat_ne_top hK⟩
 
 end Distribution
 

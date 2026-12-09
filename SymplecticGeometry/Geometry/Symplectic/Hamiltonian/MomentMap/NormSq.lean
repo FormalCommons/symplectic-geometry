@@ -111,7 +111,7 @@ theorem momentNormSq_toDual_symm_eq_apply_momentSharp :
 `B.dualForm hB` that `B` induces on `𝔤*`. -/
 theorem momentNormSq_toDual_symm_eq_dualForm :
     momentNormSq μ (B.toDual hB).symm x = B.dualForm hB (μ x) (μ x) := by
-  rw [momentNormSq_apply, LinearEquiv.coe_coe, LinearMap.BilinForm.dualForm_apply_eq]
+  rw [momentNormSq_apply, LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.dualForm_apply_eq]
 
 /-- For a nonnegative form `B`, the norm square of `μ x` is nonnegative. -/
 theorem momentNormSq_nonneg (hpos : B.IsNonneg) :

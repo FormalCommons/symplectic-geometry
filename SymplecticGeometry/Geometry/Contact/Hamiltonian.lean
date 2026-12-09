@@ -117,7 +117,7 @@ theorem preservesDistribution_kerDistribution_iff_ker_mpullback_flowOf [I.Bounda
     have hpull := ((hα.preservesDistribution_kerDistribution_iff hXd).1
       hpres).mpullback_flowOf_apply hα (α.contMDiff_apply_vectorField hX) hx
     ext v
-    rw [RoughForm.mem_ker, mem_kerDistribution, hpull, ContinuousAlternatingMap.smul_apply,
+    rw [RoughForm.mem_ker, mem_kerDistribution, hpull, smul_apply,
       smul_eq_mul, mul_eq_zero, or_iff_right (Real.exp_pos _).ne']
   · -- The flow condition gives `dφ_t (ker α_x) ⊆ ker α_(φ_t x)`.
     exact preservesDistribution_kerDistribution_of_mfderiv_flowOf_mem

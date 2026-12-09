@@ -79,9 +79,9 @@ theorem fundamentalGroup_map_subtypeVal_compl_bijective_of_finite [ConnectedSpac
     -- `U \ {a}` into `U` and of `U` into `X`.
     have hfac : ContinuousMap.subtypeVal ((insert a s)ᶜ : Set X) =
         (ContinuousMap.subtypeVal (U : Set X)).comp
-          ((ContinuousMap.subtypeVal ({a'}ᶜ : Set U)).comp (e.symm : C(_, _))) := by
+          ((ContinuousMap.subtypeVal ({a'}ᶜ : Set U)).comp e.symm.toContinuousMap) := by
       ext y
-      simp only [e, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
+      simp only [e, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
         Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply, ContinuousMap.subtypeVal_apply]
       rw [Homeomorph.Set.coe_coe_subtypeCompl_symm_apply (t := (U : Set X))]
     rw [hfac, FundamentalGroup.map_comp, FundamentalGroup.map_comp, MonoidHom.coe_comp,

@@ -75,7 +75,8 @@ radial extension of `uᵢ` equals `uᵢ` on the unit circle. So the section is c
 closed disc and on the complement of the open discs, a finite closed cover of `M`
 (`LocallyFinite.continuous`). The determinant of an isomorphism and the determinant of a frame
 vanish nowhere (`TauCeti.DetBundle.ofFrame_ne_zero`), and the radial extension of a function
-without zeros vanishes only at the centre (`TauCeti.sphereCone_eq_zero_iff`). The local index is
+without zeros vanishes only at the centre (`TauCeti.sphereCone_eq_zero_iff_of_ne_zero`). The
+local index is
 `SymplecticGeometry.CoordinateDisc.sectionIndex_eq_degree_sphereCone`.
 
 For symplectic frames, the frames show that `ω` is nondegenerate, so it is compatible with a
@@ -349,7 +350,8 @@ private theorem clutchingSection_eq_zero_iff {x : M} :
   obtain ⟨z, -, rfl⟩ := (φ i).mem_openDisc_iff.1 hi
   rw [clutchingSection_of_mem_openDisc hφ hΦ hΦout hi, smul_eq_zero,
     or_iff_left (discSection_ne_zero (Φ := Φ) i _), radialCoeff_apply,
-    sphereCone_eq_zero_iff (f := clutchingDet hφ hΦ hΦout i ∘ Circle.homeomorphSphere.symm)
+    sphereCone_eq_zero_iff_of_ne_zero
+      (f := clutchingDet hφ hΦ hΦout i ∘ Circle.homeomorphSphere.symm)
       fun _ ↦ clutchingDet_ne_zero hφ hΦ hΦout i _]
   constructor
   · intro hz

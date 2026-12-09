@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
