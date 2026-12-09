@@ -112,7 +112,7 @@ theorem exists_singularCohomologyTopCatSphereEquiv_eq_mul_evalFundamentalClass
       singularCohomologyTopCatSphereEquiv ℤ (𝟙_ (ModuleCat.{0} ℤ)) d
           ((TopCat.sphere.{0} (d + 1)).integralCohomologyEquiv (d + 1) u) =
         s * o.evalFundamentalClass hn (ModuleCat.of ℤ ℤ)
-          (e : C(M, TopCat.sphere.{0} (d + 1))) u := by
+          e.toContinuousMap u := by
   have : ConnectedSpace M := e.symm.surjective.connectedSpace e.symm.continuous
   -- the standard generator, with the coefficients `ULift ℤ` of `[M]`, is `±e_*[M]`
   have hγ := (isFundamentalClass_singularHomologyFunctor_map_app_iff integralCoeffIso.symm
