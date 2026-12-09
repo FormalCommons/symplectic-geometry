@@ -164,8 +164,8 @@ theorem couplingOneForm_apply (x : ManifoldTotalSpace Circle P × Set.Icc a b)
   have hcomp : (Prod.snd ∘ Prod.swap :
       ManifoldTotalSpace Circle P × Set.Icc a b → ManifoldTotalSpace Circle P) = Prod.fst :=
     funext fun _ ↦ Prod.snd_swap
-  rw [coe_couplingOneForm, ContinuousAlternatingMap.add_apply, hswap, hcomp]
-  simp only [SmoothForm.coe_mpullback, ContinuousAlternatingMap.smul_apply, Prod.fst_swap,
+  rw [coe_couplingOneForm, add_apply, hswap, hcomp]
+  simp only [SmoothForm.coe_mpullback, smul_apply, Prod.fst_swap,
     TauCeti.mpullback_apply, smul_eq_mul, mul_assoc]
   simp only [TauCeti.mfderiv_fst_apply]
 
@@ -181,8 +181,8 @@ theorem mpullback_slice_couplingOneForm (t : Set.Icc a b) :
   rw [SmoothForm.coe_mpullback, RoughForm.mpullback_prodMk_left_apply]
   refine (couplingOneForm_apply ..).trans ?_
   simp only [SmoothBundleForm.add_apply,
-    SmoothBundleForm.smul_apply, SmoothForm.coe_mpullback, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul, mpullback_apply]
+    SmoothBundleForm.smul_apply, SmoothForm.coe_mpullback, add_apply,
+    smul_apply, smul_eq_mul, mpullback_apply]
 
 /-! ### The coupling form `pr^* π^* σ + d A` -/
 
@@ -342,9 +342,9 @@ theorem interior_couplingForm (hα : IsCircleConnectionForm α) (σ : SmoothTwoF
   have hA : (fun q ↦ (couplingOneForm α β hβ).val q ![couplingField IB P a b q]) =
       fun q ↦ (q.2 : ℝ) - a :=
     funext (hα.couplingOneForm_apply_couplingField hβ)
-  rw [ContinuousAlternatingMap.add_apply, h0, zero_add, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply, mextDeriv_ofFunction_apply, mextDerivₗ_apply, hC, hA]
-  rw [mvfderiv_sub_const, mvfderiv_apply_eq_mfderiv_apply]
+  rw [add_apply, h0, zero_add, Pi.neg_apply,
+    neg_apply, mextDeriv_ofFunction_apply, mextDerivₗ_apply, hC, hA]
+  rw [TauCeti.mvfderiv_sub_const, mvfderiv_apply_eq_mfderiv_apply]
 
 /-- **The coupling form of a connection form and a family of primitives.** Let `α` be a connection
 form with curvature `F`, let `τ` be a family of two-forms on `B` indexed by `[a, b]`, and let `σ`

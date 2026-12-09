@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
+public import TauCeti.Analysis.SpecialFunctions.SmoothLowerTruncation
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
