@@ -198,13 +198,13 @@ theorem SmoothForm.IsContactForm.notMem_range_mfderiv_of_interior_eq_neg [IsMani
   obtain ⟨v, hv⟩ := LinearMap.mem_range.1 hs
   replace hv : mfderiv J I i s v = Z (i s) := hv
   have hβZ (u : TangentSpace I (i s)) : β (i s) ![u] = -σ.val (i s) ![Z (i s), u] := by
-    rw [← RoughForm.interior_apply, hZσ, ContinuousAlternatingMap.neg_apply, neg_neg]
+    rw [← RoughForm.interior_apply, hZσ, neg_apply, neg_neg]
   have hαβ (w : TangentSpace J s) : α.val s ![w] = β (i s) ![mfderiv J I i s w] := by
     rw [← hiβ, TauCeti.mpullback_apply_one]
   have hdαv (w : TangentSpace J s) :
       mextDeriv α.val s ![v, w] = -σ.val (i s) ![mfderiv J I i s v, mfderiv J I i s w] := by
     rw [← mextDerivₗ_apply, hdα, SmoothBundleForm.neg_apply,
-      ContinuousAlternatingMap.neg_apply, SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair]
+      neg_apply, SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair]
   have hαv : α.val s ![v] = 0 := by
     rw [hαβ, hv, hβZ, (σ.val (i s)).map_eq_zero_of_eq _ (i := 0) (j := 1) rfl (by simp),
       neg_zero]
