@@ -21729,19 +21729,18 @@ final row 29.
   theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet … :
       ∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ
           (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
-        ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M),
-          (∀ p, (p : M) ∈ nonzeroOpens hs) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
-          (∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) I ∞ (d p j)) ∧ (∀ p j, d p j 0 = p) ∧
-          (∀ p j, SmoothForm.mpullback (d p j) _ σ = 0) ∧
-          ∃ (V : TopologicalSpace.Opens M)
-            (Θ : discBundleOpens (ι *ᵖ P) k ≃ₘ⟮(𝓘(ℝ, E')).prod 𝓘(ℝ, PowerModel k), I⟯ V),
-            (∀ z, (Θ (discBundleZeroSection 𝓘(ℝ, E') (ι *ᵖ P) k z) : M) = ι z) ∧
-            SmoothTwoForm.IsSymplecticMap
-              (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
-              (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
-            (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
-            (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
+        HasSkeletonDiscBundleDecomposition ι k σ hα (ι^* σ) Y Ψ
   ```
+
+  The predicate `HasSkeletonDiscBundleDecomposition f k σ hα τ Y Ψ`, in
+  the same file, with `hasSkeletonDiscBundleDecomposition_def`, asks for
+  a finite `C : Finset M` of points of `O`, indices `m : C → ℕ` with
+  `2 * m p ≤ n + 1`, smooth embeddings
+  `d p j : EuclideanSpace ℝ (Fin (m p)) → M` with `d p j 0 = p` and
+  `(d p j)^* σ = 0`, and an open `V` with a symplectic diffeomorphism
+  `Θ : discBundleOpens (f *ᵖ P) k ≃ V` from `modelForm k τ _` to `σ`,
+  equal to `f` on the zero section, with
+  `Vᶜ = Ψ '' skeleton (𝓡∂ (n + 1)) Y = ⋃ p, ⋃ j, range (d p j)`.
 
   `C` is the image under `Ψ` of the critical points of `f` on the
   interior, `m p` the Morse index there, and `d p j` is `Ψ` after the
@@ -21763,7 +21762,8 @@ final row 29.
         -- the Stein conclusion of `exists_isSteinFunction_and_isWeinsteinDomain_compl`
         (∃ N … ψ e, …) ∧
         -- the conclusion of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
-        (∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ _ ∧ ∃ C m d, … ∧ ∃ V Θ, …) ∧
+        (∃ W … Ψ, IsWeinsteinCompactification σ σW Y f c q Ψ _ ∧
+          HasSkeletonDiscBundleDecomposition ι k σ hα (ι^* σ) Y Ψ) ∧
         ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
           Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0}
   ```
