@@ -141,9 +141,10 @@ Weinstein domain with top level `c`, and `F` a function on its completion as in
 `exists_isWeinsteinStructure_completion`: `F` makes the completion a Weinstein structure, with
 flow `φ`, is `f` on `W` away from the image of `(-δ, 0] × ∂W` under the collar map, is
 `c + ε (eˢ − 1)` on the end `s ≥ 0` for some `ε ≥ 0`, and has `dF(Ŷ) > 0` on the image of
-`(-2δ, ∞) × ∂W` under the end map. Then a point `x` of the interior of `W` is the initial point of
-an integral curve on `[0, ∞)` of the restriction of `Y` to the interior exactly when
-`F (φ_t x) < c` for all `t ≥ 0`. -/
+`(-2δ, ∞) × ∂W` under the end map, where `2δ` is less than the width of the collar. Then a
+point `x` of the interior of `W` is the initial point of an integral curve on `[0, ∞)` of the
+restriction of `Y` to the interior exactly when `F < c` along the forward orbit
+under `φ` of its image in the completion. -/
 theorem exists_isMIntegralCurveOn_Ici_iff (hW : IsWeinsteinDomain σ Y f c) (hε : 0 ≤ ε)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) {F : hW.isStrongFilling.Completion → ℝ}
     (hŴ : IsWeinsteinStructure hW.isStrongFilling.completionForm
