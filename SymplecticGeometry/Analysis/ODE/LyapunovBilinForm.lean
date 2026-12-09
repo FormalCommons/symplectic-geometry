@@ -157,8 +157,9 @@ at `t`, is `-2 * B (P (w t)) (P w')`, for a symmetric bilinear form `B` and an o
 theorem hasDerivAt_neg_apply_self_comp (hB : ∀ u v, B u v = B v u) (P : X →L[ℝ] X)
     {w : ℝ → X} {w' : X} {t : ℝ} (hw : HasDerivAt w w' t) :
     HasDerivAt (fun s ↦ -B (P (w s)) (P (w s))) (-2 * B (P (w t)) (P w')) t := by
-  have h := (hasDerivAt_const t B).clm_apply_self (P.hasFDerivAt.comp_hasDerivAt t hw) hB
-  rw [zero_apply, zero_apply, zero_add] at h
+  have h := (hasDerivAt_const t B).clm_apply_self (P.hasFDerivAt.comp_hasDerivAt t hw)
+    (hB _ _)
+  rw [zero_apply, zero_apply, zero_add, nsmul_eq_mul, Nat.cast_ofNat] at h
   rw [neg_mul]
   exact h.neg
 

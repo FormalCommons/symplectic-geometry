@@ -30,8 +30,6 @@ frames in `ℂⁿ` (§2.3).
   matrix `c 𝟙` are `(Re c) 𝟙` and `(Im c) 𝟙`.
 * `Matrix.transpose_map_ofReal_mul_map_ofReal`: `(P.map ofReal)ᵀ * Q.map ofReal` is the image of
   the real product `Pᵀ * Q`.
-* `Matrix.conjTranspose_map_ofReal`: the conjugate transpose of a real matrix, read over `ℂ`, is
-  its transpose.
 * `Matrix.map_im_conjTranspose_mul_self`: the Gram matrix `Mᴴ M` of `M = X + i Y` has imaginary
   part `Xᵀ Y - Yᵀ X`; so it is real if `Xᵀ Y = Yᵀ X`
   (`Matrix.map_im_conjTranspose_mul_self_eq_zero_of_transpose_mul_eq`).
@@ -77,12 +75,6 @@ theorem map_im_smul_one [DecidableEq n] (c : ℂ) :
 theorem transpose_map_ofReal_mul_map_ofReal [Fintype m] (P : Matrix m n ℝ) (Q : Matrix m p ℝ) :
     (P.map ofReal)ᵀ * Q.map ofReal = (Pᵀ * Q).map ofReal := by
   rw [← transpose_map, map_ofReal_mul]
-
-/-- A real matrix, read over `ℂ`, has its transpose as conjugate transpose. -/
-@[simp]
-theorem conjTranspose_map_ofReal (P : Matrix m n ℝ) : (P.map ofReal)ᴴ = (P.map ofReal)ᵀ := by
-  ext i j
-  simp
 
 /-- The imaginary part of the Gram matrix `Mᴴ M` of the complex matrix `M = X + i Y`, for real
 matrices `X` and `Y`, is `Xᵀ Y - Yᵀ X`. -/

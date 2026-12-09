@@ -324,7 +324,7 @@ theorem mpullback_mlieDerivForm_apply_of_eventually_related {Φ : M' → M} {x :
     have hσL := mlieDerivForm_eq_interior_mextDeriv_add_apply (hσ.mdifferentiableAt (by simp))
       (hX.mdifferentiableAt (by simp))
     rw [← Pi.add_apply] at hσL
-    rw [mpullback_apply_congr hσL, mpullback_add, Pi.add_apply, hιd,
+    rw [mpullback_apply_congr hσL, map_add, Pi.add_apply, hιd,
       mpullback_mextDeriv_at hΦ (RoughForm.contMDiffAt_interior hX hσ),
       mextDeriv_congr_of_eventuallyEq hι, mlieDerivForm_eq_interior_mextDeriv_add_apply hη hY]
 

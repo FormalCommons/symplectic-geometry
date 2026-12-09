@@ -332,7 +332,7 @@ theorem exists_operator_and_sqrt_neg_mul_self :
   · rw [← he', ← he']
     simpa using hQ'p.isSymmetric (e u) (e v)
   · rw [← he']
-    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_toLinearMap,
+    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
       LinearMap.coe_toContinuousLinearMap', Function.comp_apply,
       ContinuousLinearEquiv.apply_symm_apply]
     rw [← SymplecticForm.apply_polarComplexStructure]

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Equiv.Basic
+public import TauCeti.Topology.Algebra.Module.Equiv.SMul
 
 /-!
 # Basic facts about continuous linear equivalences
@@ -17,8 +18,9 @@ kept in its namespace so that they can move upstream unchanged.
 
 * `ContinuousLinearEquiv.toLinearEquiv_refl`: the underlying linear equivalence of the identity
   is the identity, as Mathlib states for `LinearIsometryEquiv.toLinearEquiv_refl`.
-* `ContinuousLinearEquiv.smulLeft_symm`, `ContinuousLinearEquiv.smulLeft_symm_apply`: the inverse
-  of scalar multiplication by a group element `g` is scalar multiplication by `g⁻¹`.
+* `ContinuousLinearEquiv.smulLeft_symm`: the inverse of scalar multiplication by a group element
+  `g` is scalar multiplication by `g⁻¹`, from Tau Ceti's
+  `ContinuousLinearEquiv.smulLeft_symm_apply`.
 * `ContinuousLinearEquiv.coe_toUnit`, `ContinuousLinearEquiv.coe_toUnit_inv`,
   `ContinuousLinearEquiv.unitsEquiv_symm_apply`: the unit of the ring of continuous endomorphisms
   given by an automorphism `e` is `e`, with inverse `e.symm`, and it is the image of `e` under the
@@ -47,13 +49,6 @@ section DistribMulAction
 
 variable {R : Type*} [Semiring R] {M : Type*} [TopologicalSpace M] [AddCommMonoid M] [Module R M]
   {G : Type*} [Group G] [DistribMulAction G M] [ContinuousConstSMul G M] [SMulCommClass G R M]
-
-/-- The inverse of scalar multiplication by a group element `g` is scalar multiplication by
-`g⁻¹`. -/
-@[simp]
-theorem smulLeft_symm_apply (g : G) (x : M) :
-    (smulLeft g : M ≃L[R] M).symm x = g⁻¹ • x :=
-  (smulLeft g).symm_apply_eq.2 (by simp)
 
 /-- The inverse of scalar multiplication by a group element `g` is scalar multiplication by
 `g⁻¹`, as continuous linear equivalences. -/

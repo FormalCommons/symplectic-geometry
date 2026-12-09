@@ -120,7 +120,7 @@ theorem weightOneForm_apply (k : ι → ℝ) (z : StdSpace ι)
 theorem weightOneForm_const (c : ℝ) :
     weightOneForm (fun _ : ι ↦ c) = (2 * c) • (stdForm ι).radialPrimitive := by
   refine SmoothBundleForm.ext_eval₁ fun z v ↦ ?_
-  rw [weightOneForm_apply, SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
+  rw [weightOneForm_apply, SmoothBundleForm.smul_apply, smul_apply,
     SymplecticForm.radialPrimitive_apply]
   -- Tangent vectors at `z` are points of `StdSpace ι`, where `stdForm_apply` is stated.
   suffices ∀ w : StdSpace ι, ∑ j, c * (z.x j * w.y j - z.y j * w.x j) =

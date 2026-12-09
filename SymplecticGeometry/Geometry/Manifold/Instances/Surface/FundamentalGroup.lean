@@ -328,7 +328,7 @@ theorem isPushout_fundamentalGroup_puncture_succ :
       Category.comp_id]
   · refine (FundamentalGroup.mapOfEq_mapOfEq_eq_mapOfEq ?_ _ _ _ p).symm
     refine ContinuousMap.ext fun w ↦ Subtype.ext <| Subtype.ext ?_
-    simp only [σ, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass]
+    simp only [σ, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap]
     rw [coe_coe_puncturedSummandHomeomorph_apply, coe_puncturedNeckInr_apply,
       ConnectedSum.coe_neckInr_apply, ConnectedSum.coe_neckInr_apply, val_codRestrict_apply]
   · refine (FundamentalGroup.mapOfEq_mapOfEq_eq_mapOfEq ?_ _ _ _ p).symm
@@ -340,7 +340,8 @@ theorem isPushout_fundamentalGroup_puncture_succ :
     simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk,
       ConnectedSum.coe_restrictRightHomeomorph_inr, succDiffeomorph_puncturedSuccInr_apply]
     exact congrArg _ (Subtype.ext (by
-      rw [ConnectedSum.coe_punctureMap, coe_coe_puncturedSummandHomeomorph_apply]))
+      rw [ConnectedSum.coe_punctureMap, Homeomorph.coe_toContinuousMap,
+        coe_coe_puncturedSummandHomeomorph_apply]))
 
 /-! ### The step of the induction -/
 

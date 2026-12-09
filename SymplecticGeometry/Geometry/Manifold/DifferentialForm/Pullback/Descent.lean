@@ -71,8 +71,9 @@ theorem IsBasic.isSemibasic (hα : IsBasic I' f α) : IsSemibasic I' f α :=
 
 /-- A form that is basic for a differentiable map `f` is invariant under every differentiable
 self-map `σ` over `f`, that is, with `f ∘ σ = f`. -/
-theorem IsBasic.mpullback_eq (hα : IsBasic I' f α) (hf : MDifferentiable I I' f) {σ : M → M}
-    (hσ : MDifferentiable I I σ) (hfσ : f ∘ σ = f) : mpullback I I σ α = α := by
+theorem IsBasic.mpullback_eq [ContinuousAdd V] [ContinuousConstSMul ℝ V] (hα : IsBasic I' f α)
+    (hf : MDifferentiable I I' f) {σ : M → M} (hσ : MDifferentiable I I σ)
+    (hfσ : f ∘ σ = f) : mpullback I I σ α = α := by
   ext x v
   rw [mpullback_apply]
   refine isBasic_iff.mp hα (congrFun hfσ x) _ _ fun i ↦ ?_
@@ -85,7 +86,8 @@ variable (I' f) in
 /-- **Pullbacks from the base are semibasic.** For any map `f : M → M'` and any form `ω` on `M'`,
 the pullback of `ω` along `f` is semibasic for `f` at every point `x`. -/
 @[simp]
-theorem isSemibasicAt_mpullback (ω : RoughForm I' M' V k) (x : M) :
+theorem isSemibasicAt_mpullback [ContinuousAdd V] [ContinuousConstSMul ℝ V]
+    (ω : RoughForm I' M' V k) (x : M) :
     IsSemibasicAt I' f (mpullback I I' f ω) x :=
   isSemibasic_def.mp (isBasic_mpullback ω).isSemibasic x
 
@@ -93,7 +95,8 @@ variable (I' f) in
 /-- **Pullbacks from the base are semibasic.** For any map `f : M → M'` and any form `ω` on `M'`,
 the pullback of `ω` along `f` is semibasic for `f`. -/
 @[simp]
-theorem isSemibasic_mpullback (ω : RoughForm I' M' V k) :
+theorem isSemibasic_mpullback [ContinuousAdd V] [ContinuousConstSMul ℝ V]
+    (ω : RoughForm I' M' V k) :
     IsSemibasic I' f (mpullback I I' f ω) :=
   (isBasic_mpullback ω).isSemibasic
 

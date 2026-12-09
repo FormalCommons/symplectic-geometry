@@ -75,7 +75,7 @@ private theorem HasWeakConjWirtingerDerivOn.contDiffOn_real_smul
   have hline (w : ℂ) (x : ℂ) : lineDeriv ℝ (Φ : ℂ → ℝ) x w =
       ψ x * lineDeriv ℝ (φ : ℂ → ℝ) x w + fderiv ℝ ψ x w * φ x := by
     rw [hΦ, TestFunction.lineDeriv_fun_smul_of_differentiableOn
-      (hψ.differentiableOn (by simp)) φ x w]
+      (hψ.differentiableOn (by simp)) φ (by simp) x w]
     simp only [smul_eq_mul]
   have hside (w : ℂ) (Ψ : 𝓓(Ω, ℝ)) (hΨ : ⇑Ψ = fun x ↦ fderiv ℝ ψ x w • φ x) :
       ∫ z, lineDeriv ℝ (φ : ℂ → ℝ) z w • (ψ z • u z) ∂μ =

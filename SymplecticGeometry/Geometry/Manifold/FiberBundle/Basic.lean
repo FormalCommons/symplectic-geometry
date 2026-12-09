@@ -296,7 +296,7 @@ theorem mpullback_add_mpullback_proj_apply
         (α + SmoothForm.mpullback (projContMDiffMap ∞ F E IB IF)
           (projContMDiffMap ∞ F E IB IF).contMDiff a).val x =
       TauCeti.mpullback IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) α.val x + a.val x := by
-  rw [Submodule.coe_add, SmoothForm.coe_mpullback, mpullback_add, Pi.add_apply,
+  rw [Submodule.coe_add, SmoothForm.coe_mpullback, map_add, Pi.add_apply,
     mpullback_mpullback_proj_apply a.val hτ]
 
 variable (F E IB IF) in

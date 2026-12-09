@@ -106,7 +106,7 @@ theorem ofFunction_wedge (f : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M ℝ l) 
         (funSMulₗ f φ) := by
   ext x v
   rw [cast_apply, coe_wedge, coe_ofFunction, RoughForm.ofFunction_wedge_apply, coe_funSMulₗ]
-  simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul, Function.comp_def]
+  simp only [smul_apply, smul_eq_mul, Function.comp_def]
 
 /-- A real multiple `r` of the `0`-form `1` is the `0`-form of the constant function `r`. -/
 theorem smul_ofFunction_one (r : ℝ) :

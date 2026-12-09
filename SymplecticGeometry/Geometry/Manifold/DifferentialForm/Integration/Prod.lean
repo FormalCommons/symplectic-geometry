@@ -221,7 +221,7 @@ theorem integralTopForm_wedge_mpullback_fst_snd {m n : ℕ}
       (mpullback (I.prod J) J Prod.snd (∑ j, γ' j)) = ∑ i, ∑ j,
         RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
           (mpullback (I.prod J) J Prod.snd (γ' j)) := by
-    rw [mpullback_sum, mpullback_sum, RoughForm.sum_wedge]
+    rw [map_sum, map_sum, RoughForm.sum_wedge]
     simp only [RoughForm.wedge_sum]
   have hint : ∀ i j, IntegrableTopForm (RoughForm.wedge (mpullback (I.prod J) I Prod.fst (β' i))
       (mpullback (I.prod J) J Prod.snd (γ' j))) := fun i j ↦

@@ -92,7 +92,7 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
   have hD1 : ∀ t < c, 1 ≤ D t := fun t _ ↦
     le_add_of_nonneg_right (mul_nonneg (hP.deriv_nonneg _) (sq_nonneg _))
   have hinv : Tendsto (fun t ↦ (c - t)⁻¹) (𝓝[<] c) atTop := by
-    simpa using TauCeti.tendsto_inv_pow_sub_nhdsLT (a := c) one_ne_zero
+    simpa using (TauCeti.tendsto_inv_pow_sub_nhdsLT_iff (a := c)).2 one_ne_zero
   have hyT : Tendsto y (𝓝[<] c) atTop := by
     simpa [hy_def, sub_eq_add_neg] using hinv.atTop_add (tendsto_const_nhds (x := -(c - l)⁻¹))
   have hy1 : ∀ᶠ t in 𝓝[<] c, 1 ≤ y t := hyT.eventually_ge_atTop 1

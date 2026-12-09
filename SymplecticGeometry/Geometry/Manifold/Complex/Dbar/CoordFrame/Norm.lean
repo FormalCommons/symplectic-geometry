@@ -93,8 +93,8 @@ theorem exists_norm_toWithHermitianGram_le_sum_norm_apply_mfderivWithin (k : ℕ
   let β : E [⋀^Fin k]→L[ℝ] ℂ := α.compContinuousLinearMap d
   have hβ : β.IsOfType (Complex.I • ContinuousLinearMap.id ℝ E) 0 k :=
     hα.compContinuousLinearMap fun w ↦ by
-      rw [SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply]
-      exact (mfderivWithin_extChartAt_symm_smul ℝ (hKt hz) Complex.I w).symm
+      exact (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply (E := E)
+        (M := M) _ (d w)).trans (mfderivWithin_extChartAt_symm_smul ℝ (hKt hz) Complex.I w).symm
   have h := hC₁ z hz (toWithHermitianGram 𝓘(ℝ, E) M k _ α) (C₂ * ∑ f : Fin k → ι,
     ‖β (fun a ↦ b (f a))‖) (by positivity) fun v ↦ by
       rw [ContinuousLinearEquiv.symm_apply_apply]

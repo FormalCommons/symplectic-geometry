@@ -408,7 +408,7 @@ theorem quotientDelJetMap_apply_snd_apply_single_apply (h : EuclideanSpace ℂ �
             (EuclideanSpace.single j 1) / h z ^ 2 +
         2 * quadraticPerturbation w z * wirtingerDeriv h z (EuclideanSpace.single i 1) *
           wirtingerDeriv h z (EuclideanSpace.single j 1) / h z ^ 3 := by
-  simp [quotientDelJetMap, Matrix.mulVec, dotProduct, Pi.single_apply]
+  simp [quotientDelJetMap, Matrix.mulVec, dotProduct]
 
 /-- Where `h` is `C²` and does not vanish, `quotientDelJetMap h z w` is the value and the
 Wirtinger derivative at `z` of `quotientDel (quadraticPerturbation w) h`. -/
