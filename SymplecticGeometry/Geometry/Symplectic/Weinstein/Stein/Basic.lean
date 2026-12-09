@@ -26,7 +26,7 @@ joins `(σ, X, f)` to a Weinstein structure that is a Stein structure on all of 
 structure is, through the diffeomorphism from the complex manifold of its almost complex
 structure, the Weinstein structure of a Stein function
 (`SymplecticGeometry.IsSteinStructureOn.exists_isSteinFunction_of_top`). Pulling the homotopy back
-along that diffeomorphism (`SymplecticGeometry.IsWeinsteinHomotopy.pullback`) gives the result.
+along that diffeomorphism (`SymplecticGeometry.AreWeinsteinHomotopic.pullback`) gives the result.
 
 Together with the converse direction, that a Stein function `φ` gives a Weinstein structure
 through a Morse perturbation of `exp ∘ φ`
@@ -83,10 +83,9 @@ theorem IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic {M : T
         (dCLiouvilleField ψ) ψ := by
   obtain ⟨J', σ', X', f', hW', hhom, hS⟩ := hW.exists_areWeinsteinHomotopic_isSteinStructureOn_top
   obtain ⟨N, _, _, _, e, ψ, hψ, hSψ, hσ, hX, hWψ⟩ := hS.exists_isSteinFunction_of_top hW'
-  obtain ⟨σt, Xt, ft, hH, rfl, rfl, rfl, rfl, rfl, rfl⟩ := areWeinsteinHomotopic_def.1 hhom
   refine ⟨N, _, _, _, e, ψ, hSψ, hWψ.isGeneralizedMorse, hWψ.isCompleteVectorField, ?_⟩
   rw [← hσ, ← hX, hψ]
-  exact (hH.pullback e).areWeinsteinHomotopic
+  exact hhom.pullback e
 
 /-- **Passage between Stein and Weinstein structures.** For a finite-dimensional complex space
 `E` and Hausdorff manifolds modelled on it, in a universe `u`:

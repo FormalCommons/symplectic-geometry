@@ -109,7 +109,8 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   open sets around a set of critical points of `f₀`, inside windows of values that miss a given
   sequence of regular values tending to infinity.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
-  homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
+  homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl`, `.symm` and `.pullback` (along a
+  diffeomorphism), and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
   homotopy and the end of the next are joined by their concatenation.
 * `SymplecticGeometry.WeinsteinHomotopyFrom ω₀ X₀ f₀`: a Weinstein homotopy `(ωt, Xt, ft)` that
@@ -849,6 +850,19 @@ protected theorem AreWeinsteinHomotopic.symm (h : AreWeinsteinHomotopic ω₀ X�
     AreWeinsteinHomotopic ω₁ X₁ f₁ ω₀ X₀ f₀ := by
   obtain ⟨ω, X, f, h, rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
   simpa only [unitInterval.symm_zero, unitInterval.symm_one] using h.symm.areWeinsteinHomotopic
+
+/-- Being Weinstein homotopic is preserved by pull-back along a diffeomorphism `Φ : M' → M`: if
+`(ω₀, X₀, f₀)` and `(ω₁, X₁, f₁)` are Weinstein homotopic on `M`, then so are
+`(Φ^* ω₀, Φ^* X₀, f₀ ∘ Φ)` and `(Φ^* ω₁, Φ^* X₁, f₁ ∘ Φ)` on `M'`. -/
+theorem AreWeinsteinHomotopic.pullback (h : AreWeinsteinHomotopic ω₀ X₀ f₀ ω₁ X₁ f₁)
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M']
+    (Φ : Diffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) M' M (⊤ : ℕ∞)) :
+    AreWeinsteinHomotopic (SmoothForm.mpullback Φ Φ.contMDiff ω₀)
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ X₀) (f₀ ∘ Φ)
+      (SmoothForm.mpullback Φ Φ.contMDiff ω₁)
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ X₁) (f₁ ∘ Φ) := by
+  obtain ⟨ω, X, f, h, rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
+  exact (h.pullback Φ).areWeinsteinHomotopic
 
 /-- Two Weinstein homotopies, the second starting where the first ends, with regular barriers that
 agree at the seam, join the start of the first to the end of the second, by their concatenation
