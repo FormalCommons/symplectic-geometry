@@ -391,7 +391,7 @@ $g_k$).
   the zero set is finite, each zero is positive by `orientation_map_add_of_norm_lt`, and its cardinality is
   $\langle e(L^{\otimes k}\otimes\mathbb C^2),[M]\rangle=k^2m$, by Tau Ceti's
   `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign`,
-  the library's `eulerClass_prod` (`Topology/VectorBundle/Orientation/Whitney.lean`)
+  Tau Ceti's `TauCeti.VectorBundleOrientation.eulerClass_reindex_prod`
   and $c_1(L^{\otimes k})=ka$.
 
 ### `Geometry/Symplectic/Lefschetz/Transversality/Derivative/`

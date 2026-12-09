@@ -930,20 +930,19 @@ coefficients. The file imports Tau Ceti's `Singular/Sphere.lean` and
 ### `Topology/VectorBundle/Orientation/Complex/Whitney.lean`
 
 The integral Whitney formula for Euler classes of complex bundles, in Tau
-Ceti's terms and namespace, which Tau Ceti's `Orientation/Whitney.lean`
-proves only when the Thom classes are fixed by any chosen classes of the
-model fibres:
+Ceti's terms and namespace, from the real formula of Tau Ceti's
+`Orientation/Whitney.lean`:
 
 - that `TauCeti.complZeroPairCross` sends the local generators selected by
   orientations `ω₁` and `ω₂` of the model fibres, of dimensions `m + 1` and
   `n + 1`, to `(-1) ^ ((m + 1) * (n + 1))` times the generator selected by
-  `ω₁.prod ω₂` (`Orientation.complZeroPairCross_localCohomologyClass`, in
+  `ω₁.prod ω₂` (`Orientation.complZeroPairCross_localCohomologyClass_reindex`, in
   `AlgebraicTopology/Cohomology/Local/CrossOrientation.lean`); with the
   fibrewise steps of `TauCeti.VectorBundleOrientation.thomClassOfModel_prod`
   it gives `TauCeti.VectorBundleOrientation.eulerClass_prod`, with no sign
   (an Euler class of odd rank is `2`-torsion), for
-  `TauCeti.VectorBundleOrientation.eulerClass` (in
-  `Topology/VectorBundle/Orientation/Whitney.lean`);
+  `TauCeti.VectorBundleOrientation.eulerClass` (Tau Ceti now has it as
+  `TauCeti.VectorBundleOrientation.eulerClass_reindex_prod`);
 - that the complex orientation of `E₁ ×ᵇ E₂` is the product of the complex
   orientations, reindexed;
 - `TauCeti.complexEulerClass_prod`: `complexEulerClass (G₁ × G₂) (E₁ ×ᵇ E₂) =

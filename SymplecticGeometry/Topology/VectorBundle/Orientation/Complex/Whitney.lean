@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.Whitney
+public import TauCeti.Topology.VectorBundle.Orientation.Whitney
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
 
@@ -27,7 +29,7 @@ fibrewise direct sum `E₁ ×ᵇ E₂`.
   `e(E₁) ⌣ e(E₂)` of the Euler classes of the factors, the cup product being
   `TopCat.singularCup ℤ TauCeti.integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom` on
   classes with values in `ULift ℤ`. It follows from the first result and
-  `TauCeti.VectorBundleOrientation.eulerClass_prod`, the Whitney formula for oriented real
+  `TauCeti.VectorBundleOrientation.eulerClass_reindex_prod`, the Whitney formula for oriented real
   bundles.
 
 ## Main results
@@ -92,7 +94,8 @@ end Orientation
 
 section EulerClass
 
-/-! `VectorBundleOrientation.eulerClass_prod` is stated over `Type`, and so is this section. -/
+/-! `VectorBundleOrientation.eulerClass_reindex_prod` is stated over `Type`, and so is this
+section. -/
 
 variable {B : Type} [TopologicalSpace B]
   {F₁ : Type} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [NormedSpace ℂ F₁]
@@ -118,9 +121,10 @@ theorem complexEulerClass_prod {r₁ r₂ r : ℕ} (hF₁ : finrank ℂ F₁ = r
       (TopCat.of B).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
         (2 * r₁ + 2) (2 * r₂ + 2) (2 * r + 2) (by omega)
         (complexEulerClass F₁ E₁ hF₁) (complexEulerClass F₂ E₂ hF₂) := by
-  rw [complexEulerClass_def, complexEulerClass_def, complexEulerClass_def,
-    ← VectorBundleOrientation.eulerClass_prod (m := 2 * r₁ + 1) (n := 2 * r₂ + 1)
-      (d := 2 * r + 1) _ _ (SymplecticGeometry.finrank_real_of_finrank_complex_eq_add_one hF₁)
+  rw [integralCoeffComul_eq_uliftTensorSelfIso_inv, complexEulerClass_def, complexEulerClass_def,
+    complexEulerClass_def,
+    ← VectorBundleOrientation.eulerClass_reindex_prod (m := 2 * r₁ + 1) (n := 2 * r₂ + 1)
+      (k := 2 * r + 1) _ _ (SymplecticGeometry.finrank_real_of_finrank_complex_eq_add_one hF₁)
       (SymplecticGeometry.finrank_real_of_finrank_complex_eq_add_one hF₂) (by omega),
     VectorBundleOrientation.reindex_prod_complex (by omega) (by omega) (by omega)]
 
