@@ -243,13 +243,7 @@ variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ 
 section `s` whose derivative has, at each zero, a complex-antilinear part of smaller operator norm
 than its complex-linear part, for the metric of `(σ, J)`: the atlas
 `transverseZeroSetChartedSpace` of the transverse section `s`. -/
--- Exposed for the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`, whose two sides are
--- embeddings for this atlas and for `transverseZeroSetChartedSpace`: they have the same type only
--- once this atlas unfolds. The body of `TauCeti.SmoothEmbedding.ofNormDbarLt` needs the same
--- unfolding, since that body is exposed. `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
--- needs it too: with `transverseZeroSetChartedSpace` as a local instance, it applies lemmas stated
--- over this atlas, such as `TauCeti.SmoothEmbedding.coe_ofNormDbarLt`.
-@[expose, instance_reducible]
+@[instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
@@ -273,27 +267,12 @@ theorem isManifold_zeroSetOfNormDbarLt :
 submanifold.** The inclusion of the zero set of `s`, with the atlas
 `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
--- Exposed for the statements of `normalSpaceEquivOfNormDbarLt_def` and
--- `normalOrientationOfNormDbarLt_def`, whose two sides have the same type only once this
--- embedding unfolds to `SmoothEmbedding.ofTransverseSection`. Outside this file, only the proof
--- of `totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt` in
--- `Liouville/PolarQuotient.lean` needs the unfolding, in two places: its rewrite with
--- `normalSpaceEquivOfNormDbarLt_def`, and its last step, which passes a hypothesis stated over
--- this embedding to a lemma stated over `SmoothEmbedding.ofTransverseSection`.
-@[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
     SmoothEmbedding 𝓘(ℝ, E') I ∞ ↥{x : M | s x = 0} M :=
   SmoothEmbedding.ofTransverseSection (by simp) hs
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-
-theorem _root_.TauCeti.SmoothEmbedding.ofNormDbarLt_def :
-    SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE =
-      SmoothEmbedding.ofTransverseSection (by simp) hs
-        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
-          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
-  (rfl)
 
 /-- The inclusion `TauCeti.SmoothEmbedding.ofNormDbarLt` of the zero set is `Subtype.val`. -/
 @[simp]
@@ -321,13 +300,6 @@ noncomputable def normalSpaceEquivOfNormDbarLt (z : ↥{x : M | s x = 0}) :
   normalSpaceEquivOfTransverseSection (by simp) hs
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z
-
-theorem normalSpaceEquivOfNormDbarLt_def :
-    normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE =
-      normalSpaceEquivOfTransverseSection (by simp) hs
-        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
-          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
-  (rfl)
 
 /-- **The normal isomorphism of the zero set of a section with dominant holomorphic derivative is
 smooth.** With the vector bundle structure of Tau Ceti's
@@ -390,14 +362,6 @@ noncomputable def normalOrientationOfNormDbarLt {ι : Type*} [Fintype ι]
   normalOrientationOfSection (by simp) hs
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE hι o'
-
-theorem normalOrientationOfNormDbarLt_def {ι : Type*} [Fintype ι]
-    (hι : Fintype.card ι = finrank ℝ F) (o' : VectorBundleOrientation F L ι) :
-    normalOrientationOfNormDbarLt hc hL D hs hdom hE hι o' =
-      normalOrientationOfSection (by simp) hs
-        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
-          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE hι o' :=
-  (rfl)
 
 /-- The normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` sends the
 normal class of an ambient tangent vector `v` at `z` to the linearization of `s` at `z` applied to
@@ -552,7 +516,7 @@ theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
   · rwa [← SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply hc.tames.isNondegenerate]
   rw [SmoothEmbedding.symplecticNormalSpace_def]
   -- Unfold the embedding to the transverse one that `tangentRange_ofTransverseSection` is stated
-  -- for; `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on it.
+  -- for; a rewrite would fail, as terms in the goal depend on it.
   unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rwa [SmoothEmbedding.tangentRange_ofTransverseSection]
 
@@ -608,7 +572,7 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt [I.Boundaryle
   let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
   -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
-  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
+  -- a rewrite would fail, as terms in the goal depend on them.
   unfold normalOrientationOfNormDbarLt SmoothEmbedding.ofNormDbarLt
     zeroSetChartedSpaceOfNormDbarLt
   rw [normalOrientation_ofTransverseSection_eq_normalOrientationOfSection_iff hm hs hT hE hk]
@@ -716,7 +680,7 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
       (finrank_real_eq_two_of_finrank_complex_eq_one hF).symm),
     ← VectorBundleOrientation.reindex_trans]
   -- Unfold the named forms to the transverse ones that the lemma below is stated for;
-  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
+  -- a rewrite would fail, as terms in the goal depend on them.
   unfold normalOrientationOfNormDbarLt SmoothEmbedding.ofNormDbarLt
   exact SmoothEmbedding.dualClass_ofTransverseSection_eq_complexEulerClass (by simp) hs hT hE hF
 

@@ -131,10 +131,10 @@ theorem eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet
   -- Step 3: every slice of `e` pulls `σ` back to a nondegenerate form.
   have hnd (t : unitInterval) : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ) := by
-    let _ : ChartedSpace E' {x | s t x = 0} := transverseZeroSetChartedSpace (by simp) (hsl t)
-      (htr t) hE
-    have : IsManifold 𝓘(ℝ, E') ∞ {x | s t x = 0} :=
-      isManifold_transverseZeroSet (by simp) (hsl t) (htr t) hE
+    let _ := zeroSetChartedSpaceOfNormDbarLt (E' := E') hc
+      (PowerBundle.finrank_eq_one (P := P) k) (powerConnection α k) (hsl t) (hdom t) hE
+    have := isManifold_zeroSetOfNormDbarLt (E' := E') hc
+      (PowerBundle.finrank_eq_one (P := P) k) (powerConnection α k) (hsl t) (hdom t) hE
     have hi := isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt (E' := E') hc
       (PowerBundle.finrank_eq_one (P := P) k) (powerConnection α k) (hsl t) (hdom t) hE
     obtain ⟨φ, hφ⟩ := (e.timeSlice t).isSmoothEmbedding.exists_diffeomorph_of_range_eq

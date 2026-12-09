@@ -64,9 +64,12 @@ nonzero, which gives such an `r₁`.
   for some `0 < r₁ ≤ r₀`.
 * `SymplecticGeometry.PowerBundle.hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization`:
   its value at `r = 0` through the differentials of `Φ` and of the polar map.
-* `SymplecticGeometry.PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero`: along a
-  tube around the zero set of a transverse section, with the normal derivative of the tube, the
-  value at `(φ, 0)` is the pull-back identification applied to `√(c z) • φ 1`;
+* `PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass`:
+  along a tube around a smooth embedding `ι`, given an isomorphism `L` of its normal spaces with
+  the fibres that sends normal classes to the linearization of `s`, with the normal derivative of
+  the tube, the value at `(φ, 0)` is the pull-back identification applied to `√(c z) • φ 1`;
+  `SymplecticGeometry.PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero` is the case
+  of the zero set of a transverse section, and
   `PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt` states this
   with the hypotheses of
   `SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet` and the clause of
@@ -270,6 +273,104 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
+omit [I.Boundaryless] in
+/-- **The Hadamard quotient along a tube around an embedded manifold at `r = 0`.** Let
+`ι : Z → M` be a smooth embedding, `z` a point of `Z`, `s` a section of `PowerBundle P k`
+differentiable at `ι z`, and `L` a continuous linear equivalence from the normal space of `ι` at
+`z` onto the fibre of `PowerBundle P k` at `ι z` that sends the normal class of each tangent
+vector `v` at `ι z` to the linearization of `s` at `ι z` applied to `v`. Let `Φ` be a map from
+the disc bundle of `PowerBundle (ι *ᵖ P) k` to `M` that agrees with `ι` on the zero section near
+`z` and is differentiable at `0_z`, and let `c z > 0`. Suppose that for every `ℓ` in the fibre of
+`PowerBundle P k` at `ι z`, the differential of `Φ` at `0_z` sends the symplectic
+representative, for a form `τ` on the disc bundle, of the normal vector of the zero section
+given by `(√(c z))⁻¹ • ℓ` read in `PowerBundle (ι *ᵖ P) k`, to the symplectic representative,
+for a form `σ` on `M`, of `L⁻¹ ℓ`. Then for a unitary frame `φ` of the fibre of
+`PowerBundle (ι *ᵖ P) k` over `z`, the Hadamard quotient of `p ↦ s (Φ (discBundlePolar _ k p))`
+at `(φ, 0)`, as a point of the total space of `PowerBundle P k`, is the image of `√(c z) • φ 1`
+in the fibre at `ι z` under `AssociatedBundle.pullbackContinuousLinearEquiv`. -/
+theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
+    {Z : Type*} [TopologicalSpace Z] [ChartedSpace E' Z] [IsManifold 𝓘(ℝ, E') ∞ Z]
+    {ι : SmoothEmbedding 𝓘(ℝ, E') I ∞ Z M} {z : Z}
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)) (ι z))
+    (L : ι.isImmersion.NormalSpace z ENat.coe_top_ne_zero ≃L[ℝ] PowerBundle P k (ι z))
+    (hL : ∀ v : TangentSpace I (ι z),
+      L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v) =
+        sectionLinearization (F := PowerModel k) I _root_.id s (ι z) v) :
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
+        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+      .of_le (n := ∞) (by simp)
+    ∀ {σ : SmoothTwoForm I M} {hσ : σ.IsNondegenerate}
+      (hι : hσ.HasSymplecticTangentImages 𝓘(ℝ, E') ι)
+      {τ : SmoothTwoForm (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k))
+        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k)} {hτ : τ.IsNondegenerate}
+      (hj : hτ.HasSymplecticTangentImages 𝓘(ℝ, E')
+        (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k))
+      {c : Z → ℝ} {Φ : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k → M}
+      (_ : 0 < c z)
+      (_ : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k =ᶠ[𝓝 z] ι)
+      (_ : MDifferentiableAt (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
+        (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z))
+      (_ : ∀ ℓ : PowerBundle P k (ι z),
+        mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
+            (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)
+            ((discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
+              |>.symplecticNormalRepresentative hj z ENat.coe_top_ne_zero
+              ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+                  z).symm
+                ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
+                  (P := P) (F := PowerModel k) ℂ ι.toContMDiffMap z).symm ℓ))) =
+          ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero (L.symm ℓ))
+      (φ : Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ z),
+      TotalSpace.mk' (PowerModel k)
+          (Φ (discBundlePolar _ k (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)))
+          (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
+            (fun p ↦ Φ (discBundlePolar _ k p)) (fun p ↦ s (Φ (discBundlePolar _ k p)))
+            (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)) =
+        TotalSpace.mk' (PowerModel k) (ι z)
+          (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+            (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
+  intro σ hσ hι τ hτ hj c Φ hc hΦ hΦd hΦ' φ
+  set j := discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+  set x₀ := ManifoldTotalSpace.homeomorph Circle
+    (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ⟨z, φ⟩
+  set pb := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+    (F := PowerModel k) ℂ ι.toContMDiffMap z
+  have hp : discBundlePolar _ k (x₀, 0) = j z := by
+    rw [discBundlePolar_zero 𝓘(ℝ, E')]
+    simp [x₀, j]
+  have hx : Φ (discBundlePolar _ k (x₀, 0)) = ι z := hp ▸ hΦ.eq_of_nhds
+  rw [hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization x₀ (hp ▸ hΦd) (hx ▸ hs)]
+  -- Move the base point from `Φ (discBundlePolar _ k (x₀, 0))` to `ι z`.
+  rw [apply_eq_of_tangentSpaceCast (I := I) (fun y v ↦ TotalSpace.mk' (PowerModel k) y
+    (sectionLinearization (F := PowerModel k) I _root_.id s y v)) hx rfl]
+  refine congrArg (TotalSpace.mk' (PowerModel k) (ι z)) ?_
+  -- The linearization of `s` along `Φ` only sees the normal class at the zero section.
+  have key : ∀ q, q = j z → ∀ w : TangentSpace (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) q,
+      j.isImmersion.normalClass z ENat.coe_top_ne_zero w =
+        (discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') _ k z).symm (φ.frame 1) →
+      sectionLinearization (F := PowerModel k) I _root_.id s (ι z)
+          (tangentSpaceCast I (Φ q) (ι z) (mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ q w)) =
+        pb (√(c z) • φ.frame 1) := by
+    rintro _ rfl w hw
+    have hφ : (√(c z))⁻¹ • pb.symm (pb (√(c z) • φ.frame 1)) = φ.frame 1 := by
+      rw [ContinuousLinearEquiv.symm_apply_apply, inv_smul_smul₀ (Real.sqrt_pos.2 hc).ne']
+    have hw' : j.isImmersion.normalClass z ENat.coe_top_ne_zero w =
+        j.isImmersion.normalClass z ENat.coe_top_ne_zero
+          (j.symplecticNormalRepresentative hj z ENat.coe_top_ne_zero
+            ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') _ k z).symm
+              ((√(c z))⁻¹ • pb.symm (pb (√(c z) • φ.frame 1))))) := by
+      rw [hw, SmoothEmbedding.normalClass_symplecticNormalRepresentative, hφ]
+    have h := congrArg (fun v ↦ L (j.normalMap ι (u := _root_.id) ENat.coe_top_ne_zero
+      ENat.coe_top_ne_zero hΦ v)) hw'
+    simp only [SmoothEmbedding.normalMap_normalClass, id_eq] at h
+    rw [← hL, h, tangentSpaceCast_apply]
+    refine (congrArg (fun v ↦ L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v))
+      (hΦ' _)).trans ?_
+    rw [SmoothEmbedding.normalClass_symplecticNormalRepresentative]
+    exact ContinuousLinearEquiv.apply_symm_apply _ _
+  exact key _ hp _ (normalClass_mfderiv_discBundlePolar_zero z φ)
+
 /-- **The Hadamard quotient along a tube around a zero set at `r = 0`.** Let `s` be a smooth
 transverse section of `PowerBundle P k`, with zero set `Z`, inclusion `ι`, and `L` the
 isomorphism `normalSpaceEquivOfTransverseSection` of the normal spaces of `Z` with the fibres of
@@ -328,45 +429,10 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero
   intro ι L σ hσ hι τ hτ hj c Φ z hc hΦ hΦd hΦ' φ
   let := transverseZeroSetChartedSpace (by simp) hs hT hE
   have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
-  set j := discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
-  set x₀ := ManifoldTotalSpace.homeomorph Circle
-    (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ⟨z, φ⟩
-  set pb := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-    (F := PowerModel k) ℂ ι.toContMDiffMap z
-  have hp : discBundlePolar _ k (x₀, 0) = j z := by
-    rw [discBundlePolar_zero 𝓘(ℝ, E')]
-    simp [x₀, j]
-  have hx : Φ (discBundlePolar _ k (x₀, 0)) = ι z := hp ▸ hΦ.eq_of_nhds
-  rw [hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization x₀ (hp ▸ hΦd)
-    ((hs _).mdifferentiableAt (by simp))]
-  -- Move the base point from `Φ (discBundlePolar _ k (x₀, 0))` to `ι z`.
-  rw [apply_eq_of_tangentSpaceCast (I := I) (fun y v ↦ TotalSpace.mk' (PowerModel k) y
-    (sectionLinearization (F := PowerModel k) I _root_.id s y v)) hx rfl]
-  refine congrArg (TotalSpace.mk' (PowerModel k) (ι z)) ?_
-  -- The linearization of `s` along `Φ` only sees the normal class at the zero section.
-  have key : ∀ q, q = j z → ∀ w : TangentSpace (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) q,
-      j.isImmersion.normalClass z ENat.coe_top_ne_zero w =
-        (discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') _ k z).symm (φ.frame 1) →
-      sectionLinearization (F := PowerModel k) I _root_.id s (ι z)
-          (tangentSpaceCast I (Φ q) (ι z) (mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ q w)) =
-        pb (√(c z) • φ.frame 1) := by
-    rintro _ rfl w hw
-    have hφ : (√(c z))⁻¹ • pb.symm (pb (√(c z) • φ.frame 1)) = φ.frame 1 := by
-      rw [ContinuousLinearEquiv.symm_apply_apply, inv_smul_smul₀ (Real.sqrt_pos.2 hc).ne']
-    have hw' : w - j.symplecticNormalRepresentative hj z ENat.coe_top_ne_zero
-        ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') _ k z).symm
-          ((√(c z))⁻¹ • pb.symm (pb (√(c z) • φ.frame 1)))) ∈
-        j.isImmersion.tangentRange z ENat.coe_top_ne_zero := by
-      rw [← Manifold.IsImmersion.normalClass_eq_iff, hw,
-        SmoothEmbedding.normalClass_symplecticNormalRepresentative, hφ]
-    have h0 := sectionLinearization_tangentSpaceCast_mfderiv_eq_zero_of_mem_tangentRange
-      (by simp) hs hT hE ENat.coe_top_ne_zero j hΦ hw'
-    rw [map_sub, map_sub, map_sub, sub_eq_zero] at h0
-    refine h0.trans ((congrArg _ ((tangentSpaceCast_apply _ _ _).trans (hΦ' _))).trans ?_)
-    rw [← normalSpaceEquivOfTransverseSection_normalClass,
-      SmoothEmbedding.normalClass_symplecticNormalRepresentative]
-    exact ContinuousLinearEquiv.apply_symm_apply _ _
-  exact key _ hp _ (normalClass_mfderiv_discBundlePolar_zero z φ)
+  exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
+    ((hs _).mdifferentiableAt (by simp)) (L z)
+    (normalSpaceEquivOfTransverseSection_normalClass (by simp) hs hT hE z) hι hj hc hΦ hΦd
+    (by exact hΦ') φ
 
 /-- **The Hadamard quotient along a tube around a zero set is nonzero near `r = 0`.** Let `s` be a
 smooth transverse section of `PowerBundle P k` over a compact manifold, with zero set `Z`,
@@ -524,17 +590,15 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
             (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
   intro ι hι L c hc0 Φ hΦ z φ
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  rw [show L = normalSpaceEquivOfTransverseSection (by simp) hs hT hE from
-    normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE] at hΦ
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have hΦι : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k = ι :=
     funext fun z ↦ (hΦ z).2.1
   -- Passing the last hypothesis through `by exact` postpones its unification until the other
   -- arguments are elaborated; given directly, it exhausts the heartbeats.
-  exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero hs hT hE hι _ (hc0 z)
+  exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
+    ((hs _).mdifferentiableAt (by simp)) (L z)
+    (normalSpaceEquivOfNormDbarLt_normalClass hc _ D hs hdom hE z) hι _ (hc0 z)
     (Filter.EventuallyEq.of_eq hΦι) (Φ.mdifferentiableAt (by simp) (hΦ z).1)
     (by exact (hΦ z).2.2) φ
 
