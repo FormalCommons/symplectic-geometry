@@ -340,7 +340,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-      PowerBundle.HasDiscBundleEmbedding ι.toContMDiffMap ι.toContMDiffMap.contMDiff k σ hα
+      PowerBundle.HasDiscBundleEmbedding ι ι.contMDiff k σ hα
         (SmoothForm.mpullback ι ι.contMDiff σ) (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
@@ -376,9 +376,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     have : IsEmpty (ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ)) :=
       ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `HasDiscBundleEmbedding` above is
-    -- stated for `ι.toContMDiffMap`, so its disc bundle is the pull-back in this form.
-    have : IsEmpty (PowerBundle.discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+    have : IsEmpty (PowerBundle.discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       ⟨fun p ↦ isEmptyElim (p.val.proj : M)⟩
     have : IsEmpty (⊥ : TopologicalSpace.Opens M) := ⟨fun x ↦ isEmptyElim (x : M)⟩
     refine ⟨0, contMDiffOn_const, PowerBundle.hasDiscBundleEmbedding_def.2 ⟨⊥, .ofIsEmpty,

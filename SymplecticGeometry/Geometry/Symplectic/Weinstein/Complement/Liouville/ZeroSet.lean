@@ -7,6 +7,7 @@ module
 
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.SmallCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.SmoothEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
@@ -104,34 +105,31 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: the results of `Tube.lean` used here
-    -- are stated in this form, until #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
-        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
+        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
       inferInstance
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback ι ι.contMDiff σ) ∧
     ∃ (Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) M ∞)
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞)
       (h0 : ∀ z,
-        s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) = 0)
+        s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) = 0)
       (h : M → ℝ) (_ : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (r₁ : ℝ),
       SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback
-          (Subtype.val : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k → _)
+          (Subtype.val : discBundleOpens ((ι : _ → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
-            (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift ι.toContMDiffMap
-              ι.toContMDiffMap.contMDiff))))
+            (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift ι ι.contMDiff))))
         σ Φ Φ.source ∧
-      (∀ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = ι z) ∧
+      (∀ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = ι z) ∧
       (∀ x, s x = 0 →
-        ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = x) ∧
+        ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = x) ∧
       0 < r₁ ∧
       {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) × ℝ |
+          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) × ℝ |
           |p.2| < r₁} ⊆
         polarQuotientOpens Φ hs h0 ∧
       (∀ (p : polarQuotientOpens Φ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
@@ -141,8 +139,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
               ![mfderiv ((𝓘(ℝ, E').prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Φ hs h0) p v] -
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Φ hs h0 p)
               (mfderiv ((𝓘(ℝ, E').prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Φ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift ι.toContMDiffMap
-            ι.toContMDiffMap.contMDiff)).val p ![v]) ∧
+          (spherePrimitive k (hα.mpullback_pullbackLift ι ι.contMDiff)).val p ![v]) ∧
       tsupport h ⊆ U ∧
       letI := hc.riemannianBundle
       ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε := by
@@ -156,20 +153,20 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   -- The tube `Φ` around `Z`.
   obtain ⟨c, -, hc0, Φ, -, hΦ, hΦσ⟩ :=
     exists_partialDiffeomorph_discBundle_zeroSet hk hα hσ hc hασ D hs hdom hE
-  have hΦι (z) : Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) =
+  have hΦι (z) : Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) =
       ι z := (hΦ z).2.1
-  have h0 (z) : s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) =
+  have h0 (z) : s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) =
       0 := by rw [hΦι, SmoothEmbedding.coe_ofNormDbarLt]; exact z.property
   -- The Hadamard quotient of `s` along `Φ` on the slice `r = 0`.
   have hŝ (φ) : TotalSpace.mk' (PowerModel k)
-        (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k (φ, 0)))
+        (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k (φ, 0)))
         (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
-          (fun p ↦ Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))
-          (fun p ↦ s (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))) (φ, 0)) =
+          (fun p ↦ Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p))
+          (fun p ↦ s (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p))) (φ, 0)) =
       TotalSpace.mk' (PowerModel k)
-        ((ι.toContMDiffMap : _ → M) (ManifoldTotalSpace.proj _ _ φ))
+        ((ι : _ → M) (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ ι.toContMDiffMap (ManifoldTotalSpace.proj _ _ φ)
+          (F := PowerModel k) ℂ ι (ManifoldTotalSpace.proj _ _ φ)
           (√(c (ManifoldTotalSpace.proj _ _ φ)) •
             ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) := by
     obtain ⟨⟨z, φ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
@@ -178,16 +175,16 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
     rw [Homeomorph.symm_apply_apply]
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk hα hσ hc hασ
       D hs hdom hE hc0 hΦ z φ
-  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff
+  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι ι.contMDiff
     hασ k
   have hτ := (hι.isSymplectic_mpullback hσ ι.contMDiff
     (ι.isImmersion.mfderiv_injective (by simp))).isNondegenerate
   have hzero (x : M) (hx : s x = 0) :
-      ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = x :=
+      ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = x :=
     ⟨⟨x, hx⟩, (hΦι _).trans (by rw [SmoothEmbedding.coe_ofNormDbarLt])⟩
   -- The image of the zero section under `Φ` is `Z`, so `U` is a neighbourhood of it.
   have hrange : (range fun z ↦
-      Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) =
+      Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) =
       {x | s x = 0} :=
     Subset.antisymm (range_subset_iff.2 h0) fun x hx ↦ hzero x hx
   -- Giroux's Lemma 7: the corrected primitive near `Z`, with the correction supported in `U`
@@ -196,8 +193,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
   obtain ⟨h, r₁, hr₁, -, hhU, hh, hbandr, hprim, hsmall⟩ :=
-    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap
-      ι.toContMDiffMap.contMDiff hk hα hασ hcurv
+    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι ι.contMDiff hk hα hασ hcurv
       hτ hΦσ hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))
       hŝ (hrange ▸ hU) hε
   exact ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩
@@ -282,11 +278,10 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
       hdom hE hU hε
-  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff
+  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι ι.contMDiff
     hασ k
   refine ⟨h, hh, hhU, hsmall,
-    (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap
-      ι.toContMDiffMap.contMDiff hn
+    (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι ι.contMDiff hn
     hk hα hασ hcurv hτ hΦσ hs h0 hzero
     (hσ.isNondegenerate.mpullback_subtype_val _) hh hr₁ hbandr hprim).congr fun φ ↦ ?_⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]

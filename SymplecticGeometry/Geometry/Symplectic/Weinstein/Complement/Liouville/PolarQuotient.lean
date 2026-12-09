@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hadamard
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
 
@@ -298,33 +299,31 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
     (hL : ∀ v : TangentSpace I (ι z),
       L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v) =
         sectionLinearization (F := PowerModel k) I _root_.id s (ι z) v) :
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit the callers of
-    -- `HasDiscBundleEmbedding`, which still pass a bundled `C^∞` map, until #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     ∀ {σ : SmoothTwoForm I M} {hσ : σ.IsNondegenerate}
       (hι : hσ.HasSymplecticTangentImages 𝓘(ℝ, E') ι)
       {τ : SmoothTwoForm (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k))
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k)} {hτ : τ.IsNondegenerate}
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k)} {hτ : τ.IsNondegenerate}
       (hj : hτ.HasSymplecticTangentImages 𝓘(ℝ, E')
-        (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k))
-      {c : Z → ℝ} {Φ : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k → M}
+        (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k))
+      {c : Z → ℝ} {Φ : discBundleOpens ((ι : _ → M) *ᵖ P) k → M}
       (_ : 0 < c z)
-      (_ : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k =ᶠ[𝓝 z] ι)
+      (_ : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k =ᶠ[𝓝 z] ι)
       (_ : MDifferentiableAt (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
-        (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z))
+        (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z))
       (_ : ∀ ℓ : PowerBundle P k (ι z),
         mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
-            (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)
-            ((discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
+            (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)
+            ((discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k)
               |>.symplecticNormalRepresentative hj z ENat.coe_top_ne_zero
-              ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+              ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k
                   z).symm
                 ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
-                  (P := P) (F := PowerModel k) ℂ ι.toContMDiffMap z).symm ℓ))) =
+                  (P := P) (F := PowerModel k) ℂ ι z).symm ℓ))) =
           ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero (L.symm ℓ))
-      (φ : Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ z),
+      (φ : Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ z),
       TotalSpace.mk' (PowerModel k)
           (Φ (discBundlePolar _ k (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)))
           (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
@@ -332,13 +331,13 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
             (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)) =
         TotalSpace.mk' (PowerModel k) (ι z)
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
+            (F := PowerModel k) ℂ ι z (√(c z) • φ.frame 1)) := by
   intro σ hσ hι τ hτ hj c Φ hc hΦ hΦd hΦ' φ
-  set j := discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+  set j := discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k
   set x₀ := ManifoldTotalSpace.homeomorph Circle
-    (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ⟨z, φ⟩
+    (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ⟨z, φ⟩
   set pb := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-    (F := PowerModel k) ℂ ι.toContMDiffMap z
+    (F := PowerModel k) ℂ ι z
   have hp : discBundlePolar _ k (x₀, 0) = j z := by
     rw [discBundlePolar_zero 𝓘(ℝ, E')]
     simp [x₀, j]
@@ -392,36 +391,34 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
     let L := normalSpaceEquivOfTransverseSection (by simp) hs hT hE
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit the callers of
-    -- `HasDiscBundleEmbedding`, which still pass a bundled `C^∞` map, until #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     ∀ {σ : SmoothTwoForm I M} {hσ : σ.IsNondegenerate}
       (hι : hσ.HasSymplecticTangentImages 𝓘(ℝ, E') ι)
       {τ : SmoothTwoForm (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k))
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k)} {hτ : τ.IsNondegenerate}
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k)} {hτ : τ.IsNondegenerate}
       (hj : hτ.HasSymplecticTangentImages 𝓘(ℝ, E')
-        (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k))
+        (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k))
       {c : ↥{x : M | s x = 0} → ℝ} (_ : ∀ z, 0 < c z)
       {Ψ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) M ∞} {r₀ : ℝ} (_ : 0 < r₀)
-      (_ : {x : discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k |
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞} {r₀ : ℝ} (_ : 0 < r₀)
+      (_ : {x : discBundleOpens ((ι : _ → M) *ᵖ P) k |
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
-          (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)).symm x).snd‖ < r₀} ⊆ Ψ.source)
-      (_ : ∀ z, Ψ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = ι z)
+          (PowerBundle ((ι : _ → M) *ᵖ P) k)).symm x).snd‖ < r₀} ⊆ Ψ.source)
+      (_ : ∀ z, Ψ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = ι z)
       (_ : ∀ z, ∀ ℓ : PowerBundle P k (ι z),
         mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Ψ
-            (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)
-            ((discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
+            (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)
+            ((discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k)
               |>.symplecticNormalRepresentative hj z ENat.coe_top_ne_zero
-              ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+              ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k
                   z).symm
                 ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
-                  (P := P) (F := PowerModel k) ℂ ι.toContMDiffMap z).symm ℓ))) =
+                  (P := P) (F := PowerModel k) ℂ ι z).symm ℓ))) =
           ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero ((L z).symm ℓ)),
       ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ ≤ r₀ ∧ ∀ (φ : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) (r : ℝ),
+          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ)) (r : ℝ),
         |r| < r₁ → hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
           (fun p ↦ Ψ (discBundlePolar _ k p)) (fun p ↦ s (Ψ (discBundlePolar _ k p))) (φ, r) ≠
             0 := by
@@ -435,10 +432,10 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     (fun z ↦ (hΨι z).symm ▸ SmoothEmbedding.ofTransverseSection_apply_eq_zero _ hs hT hE z)
     fun φ hφ ↦ ?_
   obtain ⟨⟨z, φ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
-  have hz : discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z ∈ Ψ.source := by
+  have hz : discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z ∈ Ψ.source := by
     refine hΨ ?_
     have h := congrFun (homeomorph_symm_comp_discBundleZeroSection (IB := 𝓘(ℝ, E'))
-      (Q := (ι.toContMDiffMap : _ → M) *ᵖ P) (k := k)) z
+      (Q := (ι : _ → M) *ᵖ P) (k := k)) z
     simp only [Function.comp_apply, Bundle.coe_zeroSectionEmbedding] at h
     rw [mem_ofPred_eq, h]
     -- `simp` does not see this fibre's `0` as the `0` of `norm_zero`, but unification does.
@@ -455,7 +452,7 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     smul_ne_zero (Real.sqrt_pos.2 (hc z)).ne' (φ.frame.map_ne_zero_iff.2 one_ne_zero)
   apply hφ1
   apply (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-    (F := PowerModel k) ℂ ι.toContMDiffMap z).injective
+    (F := PowerModel k) ℂ ι z).injective
   rw [map_zero]
   exact (eq_of_heq hv).symm
 variable {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
@@ -495,52 +492,49 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit the callers of
-    -- `HasDiscBundleEmbedding`, which still pass a bundled `C^∞` map, until #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
-        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
+        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
       inferInstance
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     ∀ {c : ↥{x : M | s x = 0} → ℝ}, (∀ z, 0 < c z) →
     ∀ {Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
-        (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) M ∞},
-      (∀ z, discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z ∈ Φ.source ∧
-          Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = ι z ∧
+        (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞},
+      (∀ z, discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z ∈ Φ.source ∧
+          Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = ι z ∧
           ∀ ℓ : PowerBundle P k (ι z),
             mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
-              (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)
+              (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)
               (SmoothEmbedding.symplecticNormalRepresentative
-                (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k)
+                (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k)
                 (hasSymplecticTangentImages_discBundleZeroSection hk
-                  (hβ.mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff)
+                  (hβ.mpullback_pullbackLift ι ι.contMDiff)
                   (hι.isSymplectic_mpullback hσ ι.contMDiff
                     (ι.isImmersion.mfderiv_injective (by simp)))
-                  (hβ.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap
-                    ι.toContMDiffMap.contMDiff hcurv k)) z
+                  (hβ.smul_curvature_mpullback_pullbackLift ι ι.contMDiff hcurv k)) z
                 ENat.coe_top_ne_zero
-                ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+                ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k
                     z).symm
                   ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
-                    (P := P) (F := PowerModel k) ℂ ι.toContMDiffMap z).symm ℓ))) =
+                    (P := P) (F := PowerModel k) ℂ ι z).symm ℓ))) =
               ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero ((L z).symm ℓ)) →
     ∀ (z : ↥{x : M | s x = 0})
-      (φ : Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ z),
+      (φ : Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ z),
       TotalSpace.mk' (PowerModel k)
-          (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k
+          (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k
             (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)))
           (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
-            (fun p ↦ Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))
-            (fun p ↦ s (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p)))
+            (fun p ↦ Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p))
+            (fun p ↦ s (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p)))
             (ManifoldTotalSpace.homeomorph _ _ ⟨z, φ⟩, 0)) =
         TotalSpace.mk' (PowerModel k) (ι z)
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
+            (F := PowerModel k) ℂ ι z (√(c z) • φ.frame 1)) := by
   intro ι hι L c hc0 Φ hΦ z φ
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  have hΦι : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k = ι :=
+  have hΦι : Φ ∘ discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k = ι :=
     funext fun z ↦ (hΦ z).2.1
   -- Passing the last hypothesis through `by exact` postpones its unification until the other
   -- arguments are elaborated; given directly, it exhausts the heartbeats.
