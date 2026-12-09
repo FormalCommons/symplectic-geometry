@@ -329,8 +329,8 @@ theorem mul_mvfderiv_dCLiouvilleField_comp {g g' g'' : ℝ → ℝ} {φ ψ a b :
   rw [mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt hψ ha hb hg hg',
     covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt (g' := a) hψ
       fun y ↦ ha y ▸ hg y] at key
-  simp only [SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
-    SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
+  simp only [SmoothBundleForm.add_apply, add_apply,
+    SmoothForm.coe_funSMulₗ, smul_apply, smul_eq_mul,
     SmoothForm.extDerivWedgeₗ_apply, hcast, RoughForm.wedge_apply_one_one,
     mextDeriv_ofFunction_apply, covectorComplexStructure_apply_vec,
     SmoothForm.mextDerivₗ_ofFunction_apply, SmoothAlmostComplexStructure.apply_apply, map_neg,

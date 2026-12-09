@@ -612,6 +612,11 @@ theorem IsPrescribedSublevelHomotopy.criticalPoints_eq {R : Set M} {θ : M → �
   exact (h.isWeinsteinHomotopy.isWeinsteinStructure t).isGradientLike.criticalPoints_eq
     h0.isGradientLike
 
+/-- A value `(1 - u) p + u q` with `u ∈ [0, 1]` lies above `m` when `p` and `q` do. -/
+private theorem lt_one_sub_mul_add_mul {m p q u : ℝ} (hp : m < p) (hq : m < q)
+    (hu : u ∈ Icc (0 : ℝ) 1) : m < (1 - u) * p + u * q := by
+  simpa using convex_Ioi m hp hq (sub_nonneg.2 hu.2) hu.1 (by ring)
+
 namespace IsWeinsteinStructure
 
 /-- **Changing the function of a Weinstein structure to one with a prescribed sublevel set.** Let
@@ -638,10 +643,6 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   have hf := hW.isGeneralizedMorse.contMDiff
   have hθs {x : M} (hx : x ∈ R) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ x :=
     (hθ x hx).contMDiffAt (hR.mem_nhds hx)
-  -- A value `(1 - u) p + u q` with `u ∈ [0, 1]` lies above `m` when `p` and `q` do.
-  have hcomb {m p q u : ℝ} (hp : m < p) (hq : m < q) (hu : u ∈ Icc (0 : ℝ) 1) :
-      m < (1 - u) * p + u * q := by
-    simpa using convex_Ioi m hp hq (sub_nonneg.2 hu.2) hu.1 (by ring)
   -- First step: the homotopy from `f` to `κ ∘ f`, for a `κ` that is at least `c₂` from `a'` on.
   set b := c₄
   obtain ⟨κ, hκ, hκm, hκ', hκa, hκb, hκc⟩ :=
@@ -795,12 +796,12 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       (fun s ↦ ?_) t
     have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith
     simp [hG, hkR (hfR hxa), hθf hxa, hκa (show f x ∈ Iic a from hx)]
-  · refine collaredConcat_mem (s := {g : M → ℝ | a < g x}) (fun s ↦ hcomb hx (hκfa hx) s.prop)
-      (fun s ↦ ?_) t
+  · refine collaredConcat_mem (s := {g : M → ℝ | a < g x})
+      (fun s ↦ lt_one_sub_mul_add_mul hx (hκfa hx) s.prop) (fun s ↦ ?_) t
     rw [mem_ofPred_eq]
     by_cases hxR : x ∈ R
     · rw [hGθ s hxR]
-      exact hcomb (hκfa hx) (haθ x hxR hx) (hβsI s _)
+      exact lt_one_sub_mul_add_mul (hκfa hx) (haθ x hxR hx) (hβsI s _)
     · simpa [hG, hk, indicator_of_notMem hxR] using hκfa hx
   · -- A critical point of `f` in `K` is a zero of `X`, so a critical point of `θ`, near which
     -- `θ = f`; then `f x = θ x ≤ c₂ < b`. So `x ∉ K`, where `G s = κ ∘ f`, and `κ` fixes `f x`.
@@ -836,7 +837,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       have hκx : c₁ < κ (f x) := by linarith [hκc _ hfx]
       by_cases hxR : x ∈ R
       · rw [hGθ 1 hxR] at hx
-        exact not_lt.2 hx (hcomb hκx (not_le.1 fun h ↦ hxθ ⟨hxR, h⟩) (hβsI 1 _))
+        exact not_lt.2 hx
+          (lt_one_sub_mul_add_mul hκx (not_le.1 fun h ↦ hxθ ⟨hxR, h⟩) (hβsI 1 _))
       · have : G 1 x = κ (f x) := by simp [hG, hk, indicator_of_notMem hxR]
         linarith
     · rintro ⟨hxR, hθx⟩
