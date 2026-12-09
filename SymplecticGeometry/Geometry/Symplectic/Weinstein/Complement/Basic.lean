@@ -7,10 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Stein
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.HamiltonianIsotopy
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Global
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.NormalBundle
@@ -45,27 +45,40 @@ for the fibre metric carried along the normal-space equivalence
 
 ## Main results
 
-* `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: the theorem above.
+* `SymplecticGeometry.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet`:
+  for a given asymptotically holomorphic, uniformly transverse sequence `s₀`, Giroux's sections
+  `s` of large degree `k`, with the zero set of `s` the image of that of `s₀ k` under the time-one
+  map of a compactly supported Hamiltonian diffeotopy (Giroux's Remark 3).
+* `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: Giroux's Theorems 1
+  and 2, as described above.
 * `SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`: `∂W` as the
   unit normal circle bundle of `Z`.
 
 ## Implementation notes
 
-The section is built in three steps, for rescaled unitary charts of
-`(σ, J, α)` (`SymplecticGeometry.exists_rescaledUnitaryCharts`):
+The section is built in three steps from rescaled unitary charts of `(σ, J, α)`
+(`SymplecticGeometry.exists_rescaledUnitaryCharts`) and an asymptotically holomorphic, uniformly
+transverse sequence `s₀`, which exists by Donaldson's theorem
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`):
 
-* an asymptotically holomorphic, uniformly transverse sequence `s₀`
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, Donaldson's theorem);
 * a sequence `s₁` that is moreover uniformly transverse in the sense of `∂`
   (`SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, Giroux's
-  Lemma 14), which is uniformly transverse with half the constant of `s₀`;
+  Lemma 14), joined to `s₀` by a linear homotopy that stays uniformly transverse with half the
+  constant of `s₀`;
 * sections `s k`, for `k` large, that are `1 / 2`-quasiholomorphic, with `-log ‖s k‖` Morse on
   the complement of the zero set and `s k = s₁ k` near the zero set of `s₁ k`, which is that of
   `s k`
   (`SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseDel.exists_isQuasiholomorphic`,
-  Giroux's Proposition 13).
+  Giroux's Proposition 13);
+* the Hamiltonian diffeotopy along the homotopy from `s₀` to `s₁`
+  (`IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet`,
+  in the namespace `SymplecticGeometry.RescaledUnitaryCharts`),
+  taken at time one.
 
-The derivative of `s₁ k` is dominated by its complex-linear part at its zeros for `k` large
+The first two steps and the diffeotopy are
+`SymplecticGeometry.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet`,
+for a given `s₀`. The derivative of `s₁ k` is dominated by its complex-linear part at its zeros
+for `k` large
 (`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`,
 in the namespace `SymplecticGeometry`),
 and the covariant derivatives of `s k` and `s₁ k` agree there, since the sections agree near the
@@ -74,8 +87,10 @@ for an empty `M` too.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Theorems 1 and 2
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Theorems 1 and 2,
+  Remark 3
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
+* [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
 -/
 
 public section
@@ -100,6 +115,76 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+omit [SecondCountableTopology M] in
+/-- **Giroux's sections for a given Donaldson sequence.** Let `M` be a closed manifold of
+dimension `2 (n + 1)`, with the metric `g(v, w) = σ(v, J w)` of a compatible pair `(σ, J)` with
+`σ` closed, a circle connection form `α`, and rescaled unitary charts `D` of radius
+`ρ₀ > 0`. Let `s₀` be asymptotically holomorphic for `D` and uniformly transverse with constant
+`η₀ > 0`. Then for every large `k` there is a smooth section `s` of `PowerBundle P k` such that
+
+* at each zero of `s`, the complex-antilinear part of `∇s = powerConnection α k s` is smaller than
+  its complex-linear part;
+* `s` is `1 / 2`-quasiholomorphic;
+* every critical point of `-log ‖s‖` on the complement `nonzeroOpens hs` of the zero set is
+  nondegenerate;
+* the time-one map of a compactly supported Hamiltonian diffeotopy of `(M, σ)` carries the zero
+  set of `s₀ k` onto that of `s`. -/
+theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    {ι : Type*} [Fintype ι] [Nonempty ι] {k₀ : ℕ} {ρ₀ : ℝ} {n : ℕ}
+    (hn : finrank ℝ E = 2 * (n + 1))
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hσ : σ.IsClosed) (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
+    ∀ᶠ k : ℕ in Filter.atTop,
+      ∃ (s : Π x, PowerBundle P k x)
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)),
+        (∀ x, s x = 0 →
+          ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k s x)‖ <
+            ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+              (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+              (powerConnection α k s x)‖) ∧
+        IsQuasiholomorphic J α k (1 / 2) s ∧
+        (∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+          IsManifoldNondegenerateCriticalPoint I
+            (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) ∧
+        ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
+          Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0} := by
+  classical
+  obtain rfl := hc.eq_riemannianBundle hg
+  let := hc.riemannianBundle
+  have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
+    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  obtain ⟨s₁, hs₁, ⟨η, hη, htd⟩, hhom⟩ :=
+    ht₀.exists_isUniformlyTransverseDel D hg hc hα hρ₀ hη₀ hs₀
+  -- At `t = 1` the homotopy of Lemma 14 is `s₁`, so `s₁` is uniformly transverse.
+  have ht₁ : IsUniformlyTransverse J α (η₀ / 2) s₁ := isUniformlyTransverse_def.2 <| by
+    filter_upwards [hhom] with k hk x
+    simpa using hk 1 ⟨zero_le_one, le_rfl⟩ x
+  obtain ⟨s, hsev⟩ := RescaledUnitaryCharts.IsUniformlyTransverseDel.exists_isQuasiholomorphic D
+    hg hc hα hρ₀ (half_pos hη₀) hη one_half_pos one_half_lt_one hs₁ ht₁ htd
+  filter_upwards [hsev, ht₁.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc
+    hα hρ₀ (half_pos hη₀) hs₁,
+    hs₀.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet hg hσ hc hα D hρ₀
+      (half_pos hη₀) hn hs₁ hhom] with k ⟨hs, hq, hnear, hzero, hmorse⟩ hdom₁ ⟨Φ, hΦ, hΦs⟩
+  -- At a zero `x` of `s k`, `s k = s₁ k` near `x`, so their covariant derivatives agree there.
+  have hzero' (x : M) (hx : s k x = 0) : s₁ k x = 0 := by
+    simpa using (hzero ▸ hx : x ∈ {y | s₁ k y = 0})
+  have hD (x : M) (hx : s k x = 0) : powerConnection α k (s k) x = powerConnection α k (s₁ k) x :=
+    (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq_of_mem
+      ((hs x).mdifferentiableAt (by simp))
+      (hnear.filter_mono (nhds_le_nhdsSet (show x ∈ {y | s₁ k y = 0} from hzero' x hx)))
+      (mem_univ x)
+  refine ⟨s k, hs, fun x hx ↦ hD x hx ▸ hdom₁ x (hzero' x hx), hq, hmorse, Φ, hΦ, ?_⟩
+  -- The homotopy of Lemma 14 ends at `s₁ k`, whose zero set is that of `s k`.
+  rw [hzero]
+  simpa using hΦs 1
 
 /-- **Stein and Weinstein complements of Donaldson hypersurfaces.** Let `M` be a closed manifold
 of dimension `2 (n + 1)`, not necessarily connected, with a two-form `σ`, a compatible almost
@@ -198,29 +283,12 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 1)) (by simpa using hn) hc hα hασ
   obtain ⟨s₀, hs₀, η₀, hη₀, ht₀⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
-  obtain ⟨s₁, hs₁, ⟨η, hη, htd⟩, hhom⟩ :=
-    ht₀.exists_isUniformlyTransverseDel D hc.inner_eq_eval₂ hc hα hρ₀ hη₀ hs₀
-  -- At `t = 1` the homotopy of Lemma 14 is `s₁`, so `s₁` is uniformly transverse.
-  have ht₁ : IsUniformlyTransverse J α (η₀ / 2) s₁ := isUniformlyTransverse_def.2 <| by
-    filter_upwards [hhom] with k hk x
-    simpa using hk 1 ⟨zero_le_one, le_rfl⟩ x
-  obtain ⟨s, hsev⟩ := RescaledUnitaryCharts.IsUniformlyTransverseDel.exists_isQuasiholomorphic D
-    hc.inner_eq_eval₂ hc hα hρ₀ (half_pos hη₀) hη one_half_pos one_half_lt_one hs₁ ht₁ htd
-  filter_upwards [hsev, ht₁.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc
-    hα hρ₀ (half_pos hη₀) hs₁, Filter.eventually_gt_atTop 0] with k ⟨hs, hq, hnear, hzero, hmorse⟩
-    hdom₁ hk
+  filter_upwards [ht₀.eventually_exists_isQuasiholomorphic_image_zeroSet hn hc.inner_eq_eval₂
+    hσ.isClosed hc hα D hρ₀ hη₀ hs₀, Filter.eventually_gt_atTop 0]
+    with k ⟨s, hs, hdom, hq, hmorse, _⟩ hk
   intro hE
-  -- At a zero `x` of `s k`, `s k = s₁ k` near `x`, so their covariant derivatives agree there.
-  have hzero' (x : M) (hx : s k x = 0) : s₁ k x = 0 := by
-    simpa using (hzero ▸ hx : x ∈ {y | s₁ k y = 0})
-  have hD (x : M) (hx : s k x = 0) : powerConnection α k (s k) x = powerConnection α k (s₁ k) x :=
-    (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq_of_mem
-      ((hs x).mdifferentiableAt (by simp))
-      (hnear.filter_mono (nhds_le_nhdsSet (show x ∈ {y | s₁ k y = 0} from hzero' x hx)))
-      (mem_univ x)
-  have hdom (x : M) (hx : s k x = 0) := hD x hx ▸ hdom₁ x (hzero' x hx)
   have hk' : (0 : ℤ) < k := by exact_mod_cast hk
-  exact ⟨s k, hs, hdom,
+  exact ⟨s, hs, hdom,
     exists_isSteinFunction_compl_zeroSet hn' hk' hα hσ hc hασ _ hs hdom hE one_half_lt_one hq
       hmorse (by omega),
     exists_isWeinsteinDomain_compl_zeroSet hn' hk' hα hσ hc hασ _ hs hdom hE one_half_lt_one hq
@@ -298,18 +366,14 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
   have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
     (Nat.eq_sub_of_add_eq' hE)
   obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, hW, hq, hΨ, hqe⟩ := hW
-  -- `SmoothEmbedding.ofNormDbarLt` and `normalSpaceEquivOfNormDbarLt` are the embedding and the
-  -- normal-space equivalence of the transverse section `s`.
-  have ht := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-    (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  have hN := contMDiff_normalSpaceEquivOfNormDbarLt_symm hc (PowerBundle.finrank_eq_one P k)
+    (powerConnection α k) hs hdom hE
   refine ⟨s, hs, hdom, W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q,
-    unitFrameToNormalSpace hs ht hE ∘ e, Ψ, hW, hq, hΨ,
+    unitFrameToNormalSpace ι hE _ hN ∘ e, Ψ, hW, hq, hΨ,
     isSmoothEmbedding_comp_diffeomorph_of_boundaryless e (by simp)
-      (isSmoothEmbedding_unitFrameToNormalSpace hs ht hE), ?_, fun x ↦ (hqe x).trans ?_⟩
-  · rw [normalSpaceEquivOfNormDbarLt_def]
-    exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace hs ht hE)
-  · exact congrArg _ (proj_unitFrameToNormalSpace hs ht hE (e x)).symm
+      (isSmoothEmbedding_unitFrameToNormalSpace ι hE _ hN), ?_, fun x ↦ (hqe x).trans ?_⟩
+  · exact (e.surjective.range_comp _).trans (range_unitFrameToNormalSpace ι hE _ hN)
+  · exact congrArg _ (proj_unitFrameToNormalSpace ι hE _ hN (e x)).symm
 
 end SymplecticGeometry
 

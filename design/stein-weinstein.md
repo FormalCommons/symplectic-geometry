@@ -21515,9 +21515,9 @@ final row 29.
   given `s₀`, combines 29e with the Stein theorem of row 27 and with
   Corollary 4 below: the milestone's conclusions, the Weinstein one
   extended by Corollary 4, and the isotopy.
-- *Where `hσ : σ.IsClosed` comes from.* From
-  `hα.isClosed_of_curvature_eq_smul` with `hασ`, as in `Basic.lean`;
-  29e passes it to 29d.
+- *Where `hσ : σ.IsClosed` comes from.* 29e takes it as a hypothesis
+  and passes it to 29d; row 28 gets it from
+  `hα.isClosed_of_curvature_eq_smul` with `hασ`, in `Basic.lean`.
 - *Which Liouville field.* Corollary 4 uses the field `Y` of the
   Weinstein domain `W`, carried to `M ∖ Z` by `Ψ`. On `main` the
   Weinstein domain of 26f is built from Proposition 5 for a correction
@@ -21581,7 +21581,7 @@ final row 29.
   issue fixes the instance arguments):
 
   ```lean
-  theorem RescaledUnitaryCharts.IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
+  theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
       … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
       ∀ᶠ k : ℕ in Filter.atTop, ∃ (s : Π x, PowerBundle P k x)
         (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
