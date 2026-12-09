@@ -269,6 +269,12 @@ namespace IsSteinFunction
 variable {φ : M → ℝ}
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+variable (E) in
+/-- Every function on an empty manifold is a Stein function. -/
+theorem of_isEmpty [IsEmpty M] (φ : M → ℝ) : IsSteinFunction E φ :=
+  ⟨isEmptyElim, continuous_of_discreteTopology.isProperMap, by simp, isEmptyElim⟩
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- Composing a Stein function with a smooth `h : ℝ → ℝ` with `h' > 0` and `h'' ≥ 0` gives a
 Stein function. -/
 theorem comp (hφ : IsSteinFunction E φ) {h : ℝ → ℝ} (hh : ContDiff ℝ ∞ h)
