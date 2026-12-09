@@ -171,7 +171,7 @@ theorem bilinFormAt_mextDerivₗ_funSMulₗ_smul_apply_of_bilinFormAt_eq {X : Ta
   have hXX (c : ℝ) : α.val x ![c • X] = 0 := by
     rw [← hX, map_smul, isAlt_bilinFormAt _ x X, smul_zero]
   rw [bilinFormAt_mextDerivₗ_funSMulₗ_apply, hXX, map_smul, map_smul, LinearMap.smul_apply, hX,
-    coe_funSMulₗ, ContinuousAlternatingMap.smul_apply, smul_eq_mul, smul_eq_mul]
+    coe_funSMulₗ, smul_apply, smul_eq_mul, smul_eq_mul]
   field_simp
   ring
 

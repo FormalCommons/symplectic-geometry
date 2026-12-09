@@ -412,7 +412,7 @@ theorem IsStrongFilling.exists_liouvilleCollar [CompactSpace ((𝓡∂ (n + 1)).
     have hw := congrArg (fun φ ↦ φ ![w]) (hβα p hp)
     simp only [SmoothForm.symplectization_apply] at hw ⊢
     simp only [mpullback_apply, SmoothBundleForm.neg_apply,
-      ContinuousAlternatingMap.neg_apply] at hw ⊢
+      neg_apply] at hw ⊢
     rw [hw]
     simp
   · obtain ⟨t, x⟩ := p
