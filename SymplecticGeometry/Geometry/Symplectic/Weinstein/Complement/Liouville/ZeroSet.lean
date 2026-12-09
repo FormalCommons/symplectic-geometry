@@ -231,12 +231,10 @@ primitive `λ_s = -(2πk)⁻¹ β` of `σ` by an exact form `dh` supported near 
 connection one-form of the unit section `s / ‖s‖`, and makes it the interior of a compact
 Liouville domain. Here the Liouville domain is `W`, a strong filling on all of itself, its
 Liouville form on the interior is `λ'`, and the compactification is made explicit by `q` and
-`e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`
-through `circleBundleDiffeomorph`, which takes a unitary frame to its unit vector in
-`PowerBundle (ι *ᵖ P) k`, the identification of `PowerBundle (ι *ᵖ P) k` with
-`ι *ᵖ PowerBundle P k` (Tau Ceti's `TauCeti.AssociatedBundle.pullbackDiffeomorph`), and the
-inverse of `normalSpaceEquivOfTransverseSection`, for the fibre metric carried along it; `q`
-then collapses each circle onto its base point. The normalization is Giroux's: `Z` is dual to
+`e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`,
+for the fibre metric carried from `PowerBundle P k`, through
+`SymplecticGeometry.unitFrameToNormalSpace`; `q` then collapses each circle onto its base point.
+The normalization is Giroux's: `Z` is dual to
 the Euler class of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`),
 whose real image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The zero set `Z`
 is not empty, since otherwise `λ_s` would be a primitive of `σ` on all of the closed manifold
