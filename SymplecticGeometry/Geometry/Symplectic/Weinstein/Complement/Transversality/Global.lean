@@ -231,7 +231,8 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
               (B₀ + B₁) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
         have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
-        have hU := hB₁k S hcount U hUS w hw y
+        have hU := hB₁k S (fun y ρ hρ ↦ by
+          rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hcount y ρ hρ) U hUS w hw y
         rw [sub_eq_add_neg]
         refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
           D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg

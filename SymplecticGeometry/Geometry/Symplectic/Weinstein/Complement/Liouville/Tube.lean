@@ -377,15 +377,9 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     [Nonempty M] :
-    letI := transverseZeroSetChartedSpace (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfTransverseSection (by simp) hs
@@ -438,8 +432,8 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  let := transverseZeroSetChartedSpace hm hs hT hE
-  have := isManifold_transverseZeroSet hm hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ :=

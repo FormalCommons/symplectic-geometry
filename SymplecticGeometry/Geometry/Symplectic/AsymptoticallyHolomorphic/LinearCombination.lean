@@ -31,6 +31,9 @@ are such combinations. Sums over a set of centres are in `CentreSum.lean`.
   rescaled distance from `x` to `y`, then the combinations have such a bound with a factor
   `‖w‖`; and the same for `∂̄` with a factor `k ^ (-1 / 2)`. The finitely many bounds are first
   made uniform with `Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq`.
+* `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_smul_eq_zero`,
+  `SymplecticGeometry.RescaledUnitaryCharts.dbarJetNorm_sum_smul_eq_zero`: if the jet norms (of
+  `∂̄`) of the members vanish at a point, so do those of the combinations.
 
 ## References
 
@@ -75,6 +78,34 @@ theorem eventually_contDiffAt_reading_and_dbarReading_sum_smul {κ : Type*} [Fin
         ContDiffAt ℝ ∞ (D.dbarReading k y (∑ j, w j • s k x j)) 0 :=
   hs.mono fun _ h x y w ↦ D.contDiffAt_reading_and_dbarReading_sum fun j _ ↦
     D.contDiffAt_reading_and_dbarReading_const_smul (h x y j) (w j)
+
+/-! ### Vanishing at a point -/
+
+/-- If the readings of the members of a finite family of sections are smooth at `0` in the chart
+at `y`, and their `r`-jet norms at `y` are `0`, then so is that of every combination
+`∑ j, w j • s j`. -/
+theorem jetNorm_sum_smul_eq_zero {κ : Type*} [Fintype κ] {k r : ℕ} {y : M}
+    {s : κ → Π y, PowerBundle P k y} (hs : ∀ j, ContDiffAt ℝ ∞ (D.reading k y (s j)) 0)
+    (h0 : ∀ j, D.jetNorm k r (s j) y = 0) (w : EuclideanSpace ℂ κ) :
+    D.jetNorm k r (∑ j, w j • s j) y = 0 := by
+  refine le_antisymm ((D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ ?_).trans ?_)
+    (D.jetNorm_nonneg _ _ _ _)
+  · rw [reading_smul]
+    exact (hs j).const_smul (w j)
+  · simp [h0]
+
+/-- If the readings and `∂̄` readings of the members of a finite family of sections are smooth
+at `0` in the chart at `y`, and the `r`-jet norms at `y` of their `∂̄` are `0`, then so is that of
+the `∂̄` of every combination `∑ j, w j • s j`. -/
+theorem dbarJetNorm_sum_smul_eq_zero {κ : Type*} [Fintype κ] {k r : ℕ} {y : M}
+    {s : κ → Π y, PowerBundle P k y}
+    (hs : ∀ j, ContDiffAt ℝ ∞ (D.reading k y (s j)) 0 ∧
+      ContDiffAt ℝ ∞ (D.dbarReading k y (s j)) 0)
+    (h0 : ∀ j, D.dbarJetNorm k r (s j) y = 0) (w : EuclideanSpace ℂ κ) :
+    D.dbarJetNorm k r (∑ j, w j • s j) y = 0 :=
+  le_antisymm ((D.dbarJetNorm_sum_le_of_contDiffAt_infty fun j _ ↦
+    D.contDiffAt_reading_and_dbarReading_const_smul (hs j) (w j)).trans (by simp [h0]))
+    (D.dbarJetNorm_nonneg _ _ _ _)
 
 /-! ### Gaussian bounds -/
 

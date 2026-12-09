@@ -313,10 +313,8 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       ∀ x : (𝓡∂ (n + 1)).boundary W,
         q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
   intro ι
-  have hTr := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  let := transverseZeroSetChartedSpace (by simp) hs hTr hE
-  have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hTr hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   obtain ⟨U, hU, ε, hε, hgrad⟩ :=
     exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
       hs hdom hκ₁ hq
