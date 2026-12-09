@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import TauCeti.Geometry.Symplectic.Liouville.Completion
+public import TauCeti.Geometry.Manifold.IntegralCurve.Interior
+import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.Flow.Covering
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.Compactness.Normed
@@ -67,6 +70,12 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   the Liouville field of the completion at `(s, x)` is `g' s`.
 * `SymplecticGeometry.IsStrongFilling.setOf_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
   image of `W` when, on `(-ε, ∞)`, `g s ≤ 0` holds exactly for `s ≤ 0`.
+* `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`: a curve in the
+  interior of `W` is an integral curve of the restriction of `Y` exactly when its image in the
+  completion is one of `Ŷ`.
+* `SymplecticGeometry.IsStrongFilling.flowOf_completionField_toCompletion_eq`: the image in the
+  completion of such a curve on `[0, ∞)` is, at times `t ≥ 0`, the orbit under the flow of `Ŷ`
+  of the image of its initial point.
 * `SymplecticGeometry.IsStrongFilling.isLiouvilleCompletion_completion`: the completion of a
   Liouville domain is a completion of `W` in the sense of `TauCeti.IsLiouvilleCompletion`.
 
@@ -368,6 +377,66 @@ private theorem contMDiffAt_endCoordComp_max_and_mvfderiv {z : h.Completion}
     (differentiableAt_id.congr_of_eventuallyEq hid), hid.deriv_eq, deriv_id]
 
 end
+
+/-! ### The interior of `W` in its completion -/
+
+section Interior
+
+variable [CompactSpace ((𝓡∂ (n + 1)).boundary W)] (h : IsStrongFilling σ U Y)
+
+/-- The inclusion of the interior of `W` in the completion is a local diffeomorphism. -/
+theorem isLocalDiffeomorph_toCompletion_comp_subtypeVal :
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞
+      (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) := fun p ↦
+  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
+    (hg := h.isLocalDiffeomorphAt_toCompletion p.property)
+
+/-- The inclusion of the interior of `W` in the completion is an open embedding. -/
+theorem isOpenEmbedding_toCompletion_comp_subtypeVal :
+    Topology.IsOpenEmbedding
+      (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
+  h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isLocalHomeomorph.isOpenEmbedding_of_injective
+    (h.injective_toCompletion.comp Subtype.val_injective)
+
+/-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the
+interior to the Liouville field of the completion. -/
+theorem mfderiv_toCompletion_comp_subtypeVal_apply (p : (𝓡∂ (n + 1)).interior W) :
+    mfderiv (𝓡 (n + 1)) (𝓡 (n + 1)) (h.toCompletion ∘ Subtype.val) p
+        ((𝓡∂ (n + 1)).restrictInterior Y p) =
+      h.completionField (h.toCompletion p) := by
+  rw [ModelWithCorners.mfderiv_comp_subtypeVal_interior p
+    (h.contMDiff_toCompletion.mdifferentiableAt (by simp)), ModelWithCorners.restrictInterior_apply]
+  exact h.mfderiv_toCompletion_apply p.val
+
+/-- **Integral curves in the interior and in the completion.** A curve `Γ` in the interior of `W`
+is an integral curve on `s` of the restriction of `Y` to the interior exactly when its image in
+the completion is an integral curve on `s` of the Liouville field of the completion. -/
+theorem isMIntegralCurveOn_toCompletion_comp_iff {Γ : ℝ → (𝓡∂ (n + 1)).interior W}
+    {s : Set ℝ} :
+    IsMIntegralCurveOn (h.toCompletion ∘ Subtype.val ∘ Γ) h.completionField s ↔
+      IsMIntegralCurveOn Γ ((𝓡∂ (n + 1)).restrictInterior Y) s := by
+  refine ⟨fun hΓ ↦ ?_, fun hΓ ↦ ?_⟩
+  · refine h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isMIntegralCurveOn_of_comp
+      (by simp) (fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)) ?_ hΓ
+    exact h.isOpenEmbedding_toCompletion_comp_subtypeVal.isInducing.continuousOn_iff.2
+      hΓ.continuousOn
+  · exact hΓ.map_of_mfderiv_eq (f := h.toCompletion ∘ Subtype.val)
+      (fun t _ ↦ (h.isLocalDiffeomorph_toCompletion_comp_subtypeVal (Γ t)).mdifferentiableAt
+        (by simp))
+      fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)
+
+/-- **Forward integral curves in the interior are orbits of the completion.** If `Γ` is an
+integral curve on `[0, ∞)` of the restriction of `Y` to the interior of `W`, then for `t ≥ 0` the
+flow of the Liouville field of the completion takes the image of `Γ 0` in time `t` to the image
+of `Γ t`. -/
+theorem flowOf_completionField_toCompletion_eq {Γ : ℝ → (𝓡∂ (n + 1)).interior W}
+    (hΓ : IsMIntegralCurveOn Γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)) {t : ℝ}
+    (ht : 0 ≤ t) :
+    flowOf h.completionField t (h.toCompletion (Γ 0)) = h.toCompletion (Γ t) :=
+  ((h.isMIntegralCurveOn_toCompletion_comp_iff.2 hΓ).flowOf_eq_of_Ici
+    (h.contMDiff_completionField.of_le (by simp)) ht).2
+
+end Interior
 
 /-! ### Compact `W` -/
 
