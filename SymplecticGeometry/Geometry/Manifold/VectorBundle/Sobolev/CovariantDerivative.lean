@@ -125,7 +125,7 @@ def zeroOrderL (i : Fin A.n) :
     (A.isCompact_closure_image i)
     (A.closure_image_subset_target_inter_preimage_baseSet i) k (finBasis ℝ F)
     (finBasis ℝ (E →L[ℝ] F))
-    (by simpa only [inter_univ] using hcov.contDiffOn_chartZeroOrder A hcovs isOpen_univ i)).comp
+    (by simpa only [inter_univ] using hcov.contDiffOn_chartZeroOrder_of_isOpen A hcovs isOpen_univ i)).comp
     ((ContinuousLinearMap.piMap fun _ : Fin (finrank ℝ F) ↦ Wkp.lowerOrderL k).comp
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun i : Fin A.sectionChartData.n ↦
         ∀ _ : Fin (finrank ℝ F), Wkp μ (A.sectionChartData.image i) p (k + 1)) i))
@@ -157,7 +157,7 @@ theorem zeroOrderL_apply_ae (i : Fin A.n) (w : A.sectionChartData.SobolevData μ
     (A.isCompact_closure_image i)
     (A.closure_image_subset_target_inter_preimage_baseSet i) k (finBasis ℝ F)
     (finBasis ℝ (E →L[ℝ] F))
-    (by simpa only [inter_univ] using hcov.contDiffOn_chartZeroOrder A hcovs isOpen_univ i)
+    (by simpa only [inter_univ] using hcov.contDiffOn_chartZeroOrder_of_isOpen A hcovs isOpen_univ i)
     (fun j ↦ Wkp.lowerOrderL k (w i j)) c
   filter_upwards [hz, A.sectionChartData.chartValueL_apply_ae μ p k i
     (fun i j ↦ Wkp.lowerOrderL k (w i j))] with y hy hv
@@ -257,7 +257,7 @@ private theorem chartData_overlap_eq {i i' : Fin A.n} {y : E} (hy : y ∈ A.over
         F →L[ℝ] F) v) =
       ((A.triv i).coordChangeL ℝ (A.triv i') ((A.chart i').symm y) : F →L[ℝ] F).comp
         ((A.chartZeroOrder cov i (A.transition i i' y) v).comp (fderiv ℝ (A.transition i i') y)) :=
-    (hcov.mono (subset_univ _)).fderiv_coordChangeL_add_chartZeroOrder A
+    (hcov.mono (subset_univ _)).fderiv_coordChangeL_add_chartZeroOrder
       (hcov.mono (subset_univ _)) hy v
   rw [hX, hv, add_assoc, ← hfd, key, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add]
 
@@ -351,7 +351,7 @@ theorem chartValueL_sobolevL_ofContMDiffSection_ae
       ((hc.hasWeakFDerivOn_fderiv (μ := μ) (Ω := A.image i)).congr_ae hcoord.symm),
     hcoord, ae_restrict_mem (A.image i).isOpen.measurableSet] with y h hc' hy
   rw [h, hc']
-  exact ((hcov.mono (subset_univ _)).coord_tangentHom_eq_fderiv_add_chartZeroOrder A hy
+  exact ((hcov.mono (subset_univ _)).coord_tangentHom_eq_fderiv_add_chartZeroOrder hy
     ((s.contMDiff _).mdifferentiableAt (by simp))).symm
 
 /-- **Compatibility with the order.** Forgetting the highest weak derivative of the realization of

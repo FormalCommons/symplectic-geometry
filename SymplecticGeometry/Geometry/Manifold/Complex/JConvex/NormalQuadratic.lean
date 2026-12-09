@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice

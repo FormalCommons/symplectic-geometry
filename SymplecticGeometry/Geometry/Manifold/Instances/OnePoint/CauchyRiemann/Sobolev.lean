@@ -337,7 +337,7 @@ theorem contDiffOn_chartZeroOrder_twistOneConnection_apply_one
     (A : FiniteBundleAtlas ℂ (OnePoint ℂ) ℂ (twistCore (𝕜 := ℂ) 1).Fiber) (i : Fin A.n) :
     ContDiffOn ℝ ∞ (fun z ↦ A.chartZeroOrder twistOneConnection i z 1)
       ((A.chart i).target ∩ (A.chart i).symm ⁻¹' (A.triv i).baseSet) := by
-  have := isCovariantDerivativeOn_twistOneConnection.contDiffOn_chartZeroOrder A
+  have := isCovariantDerivativeOn_twistOneConnection.contDiffOn_chartZeroOrder_of_isOpen A
     (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) isOpen_univ i
   rw [inter_univ] at this
   exact this.clm_apply contDiffOn_const
@@ -424,7 +424,7 @@ theorem exists_coord_zeroOnePart_twistOneDelBar_apply
     rw [A.coord_tangentHom_zeroOnePart_zeroOnePart J hz,
       ContinuousLinearMap.complexAntilinearPartL_half_smul_add_I_smul_comp_apply (hKK z hzU)
         (hK1 z hzU),
-      hcov.coord_tangentHom_eq_fderiv_add_chartZeroOrder A hz hs, hΓ]
+      hcov.coord_tangentHom_eq_fderiv_add_chartZeroOrder hz hs, hΓ]
     simp only [ContinuousLinearMap.complexLinearPart_add,
       ContinuousLinearMap.complexAntilinearPart_add, add_apply,
       ContinuousLinearMap.complexLinearPart_complex_smul,

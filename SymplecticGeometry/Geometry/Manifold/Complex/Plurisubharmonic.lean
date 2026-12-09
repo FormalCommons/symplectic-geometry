@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Po
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv

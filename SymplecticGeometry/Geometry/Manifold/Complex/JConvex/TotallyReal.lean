@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 public import TauCeti.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian

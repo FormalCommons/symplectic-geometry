@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Topology.Algebra.Module.Alternating.AlmostComplexType
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 
