@@ -243,6 +243,9 @@ variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ 
 section `s` whose derivative has, at each zero, a complex-antilinear part of smaller operator norm
 than its complex-linear part, for the metric of `(σ, J)`: the atlas
 `transverseZeroSetChartedSpace` of the transverse section `s`. -/
+-- Exposed because the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt`, an embedding for this
+-- atlas, typechecks against the body `SmoothEmbedding.ofTransverseSection`, an embedding for
+-- `transverseZeroSetChartedSpace`, only once this atlas unfolds.
 @[expose, instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
@@ -267,6 +270,10 @@ theorem isManifold_zeroSetOfNormDbarLt :
 submanifold.** The inclusion of the zero set of `s`, with the atlas
 `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
+-- Exposed because the two sides of `normalSpaceEquivOfNormDbarLt_def` and
+-- `normalOrientationOfNormDbarLt_def` live over the normal spaces of this embedding and of
+-- `SmoothEmbedding.ofTransverseSection`, which agree only once it unfolds. `Liouville/Tube.lean`
+-- and `Liouville/PolarQuotient.lean` rewrite with `normalSpaceEquivOfNormDbarLt_def`.
 @[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
