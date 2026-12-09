@@ -520,10 +520,13 @@ variable {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
 /-- **The Hadamard quotient along the tube of a zero set at `r = 0`, for the tube's data.** This
-is `totalSpaceMk_hadamardQuotient_discBundlePolar_zero` with the hypotheses of
-`exists_partialDiffeomorph_discBundle_zeroSet`, and with the part of its conclusion about a
-function `c` and a partial diffeomorphism `Φ` along the zero section as hypotheses: `c` is
-positive, and at every point `z` of the zero set `Z`, `0_z` lies in the source of `Φ`,
+is `totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass` for the embedding
+`TauCeti.SmoothEmbedding.ofNormDbarLt` of the zero set and the equivalence
+`SymplecticGeometry.normalSpaceEquivOfNormDbarLt`, which sends normal classes to the linearization
+of `s` by `SymplecticGeometry.normalSpaceEquivOfNormDbarLt_normalClass`. It is stated with the
+hypotheses of `exists_partialDiffeomorph_discBundle_zeroSet`, and with the part of its conclusion
+about a function `c` and a partial diffeomorphism `Φ` along the zero section as hypotheses: `c`
+is positive, and at every point `z` of the zero set `Z`, `0_z` lies in the source of `Φ`,
 `Φ (0_z) = ι z`, and the differential of `Φ` at `0_z` sends the symplectic representative of the
 normal vector given by `(√(c z))⁻¹ • ℓ` to that of `L⁻¹ ℓ`. Then for a unitary frame `φ` of the
 fibre of `PowerBundle (ι *ᵖ P) k` over `z`, the Hadamard quotient of

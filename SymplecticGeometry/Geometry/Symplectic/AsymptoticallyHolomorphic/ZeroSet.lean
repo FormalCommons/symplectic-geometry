@@ -389,6 +389,18 @@ theorem normalSpaceEquivOfNormDbarLt_symm_apply (z : ↥{x : M | s x = 0})
       (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.normalClass z (by simp) v :=
   normalSpaceEquivOfTransverseSection_symm_apply (by simp) hs _ hE z v
 
+/-- The tangent range of the embedding `TauCeti.SmoothEmbedding.ofNormDbarLt` at a point `z` of
+the zero set is the kernel of the linearization of `s` at `z`. -/
+theorem _root_.TauCeti.SmoothEmbedding.tangentRange_ofNormDbarLt (z : ↥{x : M | s x = 0}) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.tangentRange z (by simp) =
+      (sectionLinearization (F := F) I _root_.id s
+        (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z)).ker := by
+  -- Unfold the embedding to the transverse one that `tangentRange_ofTransverseSection` is stated
+  -- for; a rewrite would fail, as terms in the goal depend on it.
+  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
+  exact SmoothEmbedding.tangentRange_ofTransverseSection (by simp) hs _ hE z
+
 /-- The normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` carries the
 normal orientation `SymplecticGeometry.normalOrientationOfNormDbarLt` at `z` to the orientation
 `o'` at `z`. -/
@@ -514,11 +526,7 @@ theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
     normalSpaceEquivOfNormDbarLt_symm_apply,
     SmoothEmbedding.symplecticNormalForm_normalClass_normalClass _ _ _ _ _ ?_]
   · rwa [← SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply hc.tames.isNondegenerate]
-  rw [SmoothEmbedding.symplecticNormalSpace_def]
-  -- Unfold the embedding to the transverse one that `tangentRange_ofTransverseSection` is stated
-  -- for; a rewrite would fail, as terms in the goal depend on it.
-  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
-  rwa [SmoothEmbedding.tangentRange_ofTransverseSection]
+  rwa [SmoothEmbedding.symplecticNormalSpace_def, SmoothEmbedding.tangentRange_ofNormDbarLt]
 
 section Orientation
 
