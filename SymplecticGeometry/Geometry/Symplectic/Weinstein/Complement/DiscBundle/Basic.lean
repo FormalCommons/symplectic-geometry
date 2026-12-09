@@ -16,7 +16,7 @@ This file proves Giroux's Corollary 8 in the setting of Section A of [Giroux2017
 a closed symplectic manifold `(M, σ)` with a compatible `J`, a prequantum circle bundle `P` with
 connection form `α` of curvature `-(2π) σ`, and a smooth section `s` of `PowerBundle P k`,
 `0 < k`, whose derivative at each zero has a smaller complex-antilinear than complex-linear part,
-with zero set `Z` and inclusion `ι = SmoothEmbedding.ofTransverseSection …`.
+with zero set `Z` and inclusion `ι = SmoothEmbedding.ofNormDbarLt …`.
 
 Besides the strong filling of Proposition 5 (`SymplecticGeometry.HasCollapsingFilling`), for the
 same function `h`, there are (`SymplecticGeometry.PowerBundle.HasDiscBundleEmbedding`) an open
@@ -116,15 +116,9 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     [Nonempty M] :
-    letI := transverseZeroSetChartedSpace (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
       HasCollapsingFilling n σ (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -141,21 +135,20 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           (hσ.isNondegenerate.mpullback_subtype_val _) hh)
         fun z ↦ ι z := by
   intro ι
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  let := transverseZeroSetChartedSpace (by simp) hs hT hE
-  have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, -, -⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
-      hdom hE hT Filter.univ_mem one_pos
+      hdom hE Filter.univ_mem one_pos
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
     ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁ hbandr hprim
   refine ⟨h, hh, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
-  rw [discBundlePolar_zero 𝓘(ℝ, E'), hΦι]
+  rw [discBundlePolar_zero 𝓘(ℝ, E')]
+  exact hΦι _
 
 end PowerBundle
 
