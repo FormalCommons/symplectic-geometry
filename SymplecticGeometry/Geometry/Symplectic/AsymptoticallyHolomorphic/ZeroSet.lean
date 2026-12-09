@@ -246,7 +246,9 @@ than its complex-linear part, for the metric of `(σ, J)`: the atlas
 -- Exposed for the statement of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`, whose two sides are
 -- embeddings for this atlas and for `transverseZeroSetChartedSpace`: they have the same type only
 -- once this atlas unfolds. The body of `TauCeti.SmoothEmbedding.ofNormDbarLt` needs the same
--- unfolding, since that body is exposed.
+-- unfolding, since that body is exposed. `AsymptoticallyHolomorphic/HamiltonianIsotopy.lean`
+-- needs it too: with `transverseZeroSetChartedSpace` as a local instance, it applies lemmas stated
+-- over this atlas, such as `TauCeti.SmoothEmbedding.coe_ofNormDbarLt`.
 @[expose, instance_reducible]
 noncomputable def zeroSetChartedSpaceOfNormDbarLt : ChartedSpace E' ↥{x : M | s x = 0} :=
   transverseZeroSetChartedSpace (by simp) hs
@@ -271,12 +273,11 @@ theorem isManifold_zeroSetOfNormDbarLt :
 submanifold.** The inclusion of the zero set of `s`, with the atlas
 `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`, as a smooth embedding into `M`: the
 embedding `TauCeti.SmoothEmbedding.ofTransverseSection` of the transverse section `s`. -/
--- Exposed for the statements of `TauCeti.SmoothEmbedding.ofNormDbarLt_def`,
--- `normalSpaceEquivOfNormDbarLt_def` and `normalOrientationOfNormDbarLt_def`, whose two sides
--- have the same type only once this embedding unfolds to `SmoothEmbedding.ofTransverseSection`.
--- Those lemmas are needed only for the rewrites with `normalSpaceEquivOfNormDbarLt_def` in
--- `Liouville/Tube.lean` and `Liouville/PolarQuotient.lean`, which reach the transverse-section
--- API through it.
+-- Exposed for the statements of `normalSpaceEquivOfNormDbarLt_def` and
+-- `normalOrientationOfNormDbarLt_def`, whose two sides have the same type only once this
+-- embedding unfolds to `SmoothEmbedding.ofTransverseSection`. Of these, only
+-- `normalSpaceEquivOfNormDbarLt_def` is used, by the rewrite in `Liouville/PolarQuotient.lean`
+-- that reaches the transverse-section API through it.
 @[expose]
 noncomputable def _root_.TauCeti.SmoothEmbedding.ofNormDbarLt :
     letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
