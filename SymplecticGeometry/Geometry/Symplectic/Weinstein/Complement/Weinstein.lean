@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
@@ -53,23 +55,30 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   complement, a field `Y` that `dΨ` carries to the field of `λ_s - dh` is gradient-like for
   `φ ∘ Ψ`. The metric is `hc.metric` pulled back along `Ψ`, for which `Ψ` is a local
   isometry, and the constant is `c` (`SymplecticGeometry.isGradientLike_comp_of_mul_le`).
-* `SymplecticGeometry.isMorse_neg_log_norm` and
-  `SymplecticGeometry.isGeneralizedMorse_neg_log_norm_comp`: if the critical points of `φ` on
-  the complement are nondegenerate, `φ` is a Morse function there, and `φ ∘ Ψ` is a
-  generalized Morse function for every such `Ψ`, by Tau Ceti's
-  `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
-* `SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: if moreover `s` is
-  `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are nondegenerate, the filling
-  of Proposition 5 for a small enough correction `h` is a Weinstein domain. Its field is that of
-  the filling, and its function glues `φ` on the interior to the height of the filling near the
-  boundary (`SymplecticGeometry.IsStrongFilling.exists_isWeinsteinDomain_of_height`). The pointwise
+* `SymplecticGeometry.isMorse_neg_log_norm`: if the critical points of `φ` on the complement
+  are nondegenerate, `φ` is a Morse function there. Then so is `φ ∘ Ψ` for every such `Ψ`, by
+  Tau Ceti's `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
+* `SymplecticGeometry.exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet`: if
+  moreover `s` is `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are
+  nondegenerate, Giroux's Corollary 8
+  (`SymplecticGeometry.PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`), applied
+  with the `U` and `ε` above, gives one correction `h` for which both the disc bundle embedding
+  holds and the filling of Proposition 5 is a Weinstein domain. Its field is that of the filling,
+  and its function glues `φ` on the interior to the height of the filling near the boundary
+  (`SymplecticGeometry.IsStrongFilling.exists_isWeinsteinDomain_of_height`). The pointwise
   relation `σ(dΨ Y, ·) = λ_s - dh` that the gradient-like estimate needs comes from the facts that
-  `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σ_W`.
+  `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σ_W`; with the nondegeneracy of `σ`, it
+  says that `dΨ` carries `Y` to the Liouville field
+  `SymplecticGeometry.PowerBundle.correctedLiouvilleField` of `λ_s - dh`. At a critical point
+  of the Weinstein function on the interior, `Y` vanishes, so the height is negative there, the
+  function is `φ` nearby, and the point is nondegenerate since `φ ∘ Ψ` is Morse.
+* `SymplecticGeometry.exists_isWeinsteinDomain_compl_zeroSet`: the Weinstein domain alone, from
+  the previous theorem.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B, the proof
-  of Proposition 13
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A,
+  Corollary 8, and Section B, the proof of Proposition 13
 -/
 
 public section
@@ -178,21 +187,6 @@ theorem isMorse_neg_log_norm [I.Boundaryless]
   exact ((((hs y).norm_bundle hy).log (norm_ne_zero_iff.2 hy)).neg).comp y
     contMDiff_subtypeVal.contMDiffAt
 
-omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [FiniteDimensional ℝ E] in
-/-- On a boundaryless `M`, if every critical point of `φ = -log ‖s‖` on `nonzeroOpens hs` is
-nondegenerate, then for every smooth local diffeomorphism `Ψ` onto open sets of
-`nonzeroOpens hs` from a manifold modelled on a normed space `E'`, such as the diffeomorphism of
-the interior of a filling onto `nonzeroOpens hs`, `φ ∘ Ψ` is a generalized Morse function. -/
-theorem isGeneralizedMorse_neg_log_norm_comp [I.Boundaryless] {E' M' : Type*}
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace M'] [ChartedSpace E' M']
-    [IsManifold 𝓘(ℝ, E') ∞ M']
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
-      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x)
-    {Ψ : M' → nonzeroOpens hs} (hΨ : IsLocalDiffeomorph 𝓘(ℝ, E') I ∞ Ψ) :
-    IsGeneralizedMorse E' fun x ↦ -Real.log ‖s (Ψ x)‖ :=
-  ((isMorse_neg_log_norm hs hmorse).comp_isLocalDiffeomorph hΨ).isGeneralizedMorse
-
 /-- **The field of the corrected primitive is gradient-like for `-log ‖s‖`.** In the setting of
 `exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`, there are a
 neighbourhood `U` of the zero set of `s` and a constant `ε > 0` with the following property. Let
@@ -259,6 +253,175 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
+/-- **The Weinstein domain and the disc bundle of the complement of a zero set.** In the setting
+of `exists_isWeinsteinDomain_compl_zeroSet`, with `Z`, `ι` and `S` as there, there is a function
+`h : M → ℝ`, smooth on the complement `nonzeroOpens hs` of `Z`, with the following properties,
+for the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` and its Liouville field
+`X' = correctedLiouvilleField k α hα hs hσ' hh` on `nonzeroOpens hs`:
+* the disc bundle conclusion `PowerBundle.HasDiscBundleEmbedding` of Giroux's Corollary 8
+  (`PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`) holds for `λ'`, `X'` and `ι`;
+* there are `W`, `σ_W`, `Y`, `f`, `c`, `q`, `e` and `Ψ` with the conclusion of
+  `exists_isWeinsteinDomain_compl_zeroSet`, and moreover
+  * `dΨ` carries the field `Y` of the Weinstein domain to `X'` at every interior point of `W`;
+  * every critical point of `f` on the interior of `W` is nondegenerate.
+
+So the Weinstein domain and the disc bundle come from one correction `h`. -/
+theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : ℕ}
+    (hn : finrank ℝ E = n + 1) (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
+    (hασ : hα.curvature = -(2 * Real.pi) • σ)
+    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖)
+    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
+    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      PowerBundle.HasDiscBundleEmbedding ι.toContMDiffMap k σ hα
+        (SmoothForm.mpullback ι ι.contMDiff σ) (nonzeroOpens hs)
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
+        (PowerBundle.correctedLiouvilleField (σ := σ) k α hα hs
+          (hσ.isNondegenerate.mpullback_subtype_val _) hh)
+        (fun z ↦ ι z) ∧
+      ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+        (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
+        (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
+        (f : W → ℝ) (c : ℝ) (q : C(W, M))
+        (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
+          ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+        (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
+        IsWeinsteinDomain σW Y f c ∧
+        (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
+        SmoothTwoForm.IsSymplecticMap
+          (SmoothForm.mpullback Subtype.val
+            ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+          (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
+        (∀ x : (𝓡∂ (n + 1)).boundary W,
+          q x = ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
+        (∀ x : (𝓡∂ (n + 1)).interior W,
+          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) =
+            PowerBundle.correctedLiouvilleField (σ := σ) k α hα hs
+              (hσ.isNondegenerate.mpullback_subtype_val _) hh (Ψ x)) ∧
+        ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x),
+          IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1))
+            (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) x := by
+  intro ι
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
+  rcases isEmpty_or_nonempty M with hM | hM
+  · -- For an empty `M`, the complement, the zero set and its disc bundle are empty: take `h = 0`,
+    -- the empty open set and an empty `W`.
+    let := ChartedSpace.empty (EuclideanHalfSpace (n + 1)) PEmpty.{u + 1}
+    have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
+    have : IsEmpty (ManifoldTotalSpace Circle
+        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
+      ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
+    have : IsEmpty (PowerBundle.discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
+      ⟨fun p ↦ isEmptyElim (p.val.proj : M)⟩
+    have : IsEmpty (⊥ : TopologicalSpace.Opens M) := ⟨fun x ↦ isEmptyElim (x : M)⟩
+    refine ⟨0, contMDiffOn_const, PowerBundle.hasDiscBundleEmbedding_def.2 ⟨⊥, .ofIsEmpty,
+      fun b ↦ isEmptyElim (b : M),
+      SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim x,
+      fun φ ↦ isEmptyElim (φ.proj : M), fun x ↦ isEmptyElim x⟩, PEmpty, inferInstance,
+      inferInstance, IsManifold.empty _, inferInstance, inferInstance, 0, isEmptyElim,
+      isEmptyElim, 0, ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty,
+      .of_isEmpty, fun x ↦ isEmptyElim (x : PEmpty),
+      SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
+      fun x ↦ isEmptyElim (x : PEmpty), fun x ↦ isEmptyElim (x : PEmpty),
+      fun x ↦ isEmptyElim (x : PEmpty)⟩
+  obtain ⟨U, hU, ε, hε, hgrad⟩ :=
+    exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
+      hs hdom hκ₁ hq
+  obtain ⟨h, hh, hhU, hsmall, hfill, hΘ⟩ :=
+    PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE
+      hU hε
+  refine ⟨h, hh, hΘ, ?_⟩
+  obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb,
+    hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
+  -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
+  set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖
+  have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
+    funext x
+    exact congrArg (fun y ↦ -Real.log ‖s y‖) (hqΨ x)
+  have : T2Space ((𝓡∂ (n + 1)).interior W) := Ψ.toHomeomorph.isEmbedding.t2Space
+  have hΨd := Ψ.isLocalDiffeomorph
+  have hφMorse : IsMorse (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ φ x := by
+    rw [hφΨ]
+    exact (isMorse_neg_log_norm hs hmorse).comp_isLocalDiffeomorph hΨd
+  -- `dΨ (Y x)` is `σ`-dual to the primitive `λ' = λ_s - dh` at `Ψ x`, for the restriction of `σ`
+  -- to `nonzeroOpens hs`.
+  have hYη (x : (𝓡∂ (n + 1)).interior W) (v : TangentSpace I (Ψ x)) :
+      SmoothBundleForm.eval₂
+          (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) (Ψ x)
+          (mfderiv (𝓡 (n + 1)) I Ψ x (Y x)) v =
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
+          (Ψ x) ![v] := by
+    -- `Ψ^* λ'` is `ι_Y` of the restriction of `σ_W` to the interior, for the restriction of `Y`.
+    have hη := hprim.trans (mpullback_interior Subtype.val
+      (fun x : (𝓡∂ (n + 1)).interior W ↦ (Y x : TangentSpace (𝓡 (n + 1)) x)) Y σW.val
+      fun x ↦ by
+        -- The tangent spaces of the interior at `x` and of `W` at `↑x` are both the model
+        -- space, which `rw` does not see through.
+        rw [ModelWithCorners.mfderiv_subtypeVal_interior]
+        exact ContinuousLinearMap.id_apply (Y x))
+    rw [← SmoothForm.coe_mpullback _
+      ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff] at hη
+    exact (SmoothTwoForm.isSymplecticMapOn_univ.2 hΨσ).eval₂_mfderiv_eq_of_mpullback_eq
+      (Set.mem_univ x) (congrFun hη x) ((hΨd x).isInvertible_mfderiv (by simp)).surjective v
+  have hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
+      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))) := by
+    rw [hφΨ]
+    refine hgrad h hhU hsmall hΨd (fun x ↦ ?_) _ fun x v ↦ ?_
+    · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
+        (by simp)
+    · -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
+      -- vector of the interior, while the goal has `fun x ↦ (Ψ x : M)` and `Y x`, a tangent
+      -- vector of `W`: `rw` does not find its pattern, so the equation is stated here first.
+      have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =
+          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) :=
+        Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
+      rw [hd, ← SmoothForm.eval₂_mpullback_subtypeVal σ (Ψ x) _ v]
+      refine (hYη x v).trans ?_
+      rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
+      congr 1
+      refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
+      rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]
+      exact Manifold.mfderiv_comp_subtype_val_apply _
+  obtain ⟨f, c, hW, a, ha, hfφ⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
+    (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφMorse.isGeneralizedMorse hφY
+  refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, fun x ↦ ?_,
+    fun x hx ↦ ?_⟩
+  · -- `X' (Ψ x)` is the vector `σ`-dual to `λ'` at `Ψ x`, which `dΨ (Y x)` is by `hYη`.
+    rw [PowerBundle.correctedLiouvilleField_def]
+    exact ((hσ'.interiorEquiv_symm_apply_eq_iff _).2 (hYη x)).symm
+  · -- At a critical point `Y` vanishes, so the height is negative there, and `f = φ` nearby.
+    have hY0 : Y x = 0 := hW.isGradientLike.eq_zero_iff.2 hx
+    have hHx : H x < a := by
+      by_contra hle
+      have h1 := hHY x (ha.le.trans (not_lt.1 hle))
+      rw [hY0, map_zero] at h1
+      exact zero_ne_one h1
+    have hfφx : (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) =ᶠ[𝓝 x] fun x ↦ φ x :=
+      Filter.eventually_of_mem ((isOpen_lt (hH.continuous.comp continuous_subtypeVal)
+        continuous_const).mem_nhds hHx) fun y hy ↦ hfφ y hy
+    exact (hφMorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+      (hfφx.mem_criticalPoints_iff.1 hx)).congr_of_eventuallyEq hfφx.symm
+
 /-- **The Weinstein domain of the complement of a zero set.** Let `M` be a closed
 manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5
 (`PowerBundle.exists_isStrongFilling_compl_zeroSet`), `Z` the zero set of `s` with inclusion
@@ -313,75 +476,9 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W,
         q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
-  intro ι
-  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-  rcases isEmpty_or_nonempty M with hM | hM
-  · -- For an empty `M`, the complement and the zero set are empty: take an empty `W`.
-    let := ChartedSpace.empty (EuclideanHalfSpace (n + 1)) PEmpty.{u + 1}
-    have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
-    have : IsEmpty (ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
-      ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
-    exact ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, inferInstance,
-      inferInstance, 0, isEmptyElim, isEmptyElim, 0,
-      ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty, .of_isEmpty,
-      fun x ↦ isEmptyElim (x : PEmpty),
-      SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
-      fun x ↦ isEmptyElim (x : PEmpty)⟩
-  obtain ⟨U, hU, ε, hε, hgrad⟩ :=
-    exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
-      hs hdom hκ₁ hq
-  obtain ⟨h, hh, hhU, hsmall, hfill⟩ :=
-    PowerBundle.exists_isStrongFilling_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hU hε
-  obtain ⟨W, tW, cW, mW, t2W, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb,
-    hHi, hHY⟩ := hasCollapsingFilling_def.1 hfill
-  -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
-  set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖
-  have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
-    funext x
-    exact congrArg (fun y ↦ -Real.log ‖s y‖) (hqΨ x)
-  have : T2Space ((𝓡∂ (n + 1)).interior W) := Ψ.toHomeomorph.isEmbedding.t2Space
-  have hΨd := Ψ.isLocalDiffeomorph
-  have hφM : IsGeneralizedMorse (EuclideanSpace ℝ (Fin (n + 1)))
-      fun x : (𝓡∂ (n + 1)).interior W ↦ φ x := by
-    rw [hφΨ]
-    exact isGeneralizedMorse_neg_log_norm_comp hs hmorse hΨd
-  have hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
-      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))) := by
-    rw [hφΨ]
-    refine hgrad h hhU hsmall hΨd (fun x ↦ ?_) _ fun x v ↦ ?_
-    · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
-        (by simp)
-    · -- `dΨ (Y x)` is `σ`-dual to the primitive `η`; unfold `η = λ_s - dh` at `Ψ x`.
-      -- `Ψ^* η` is `ι_Y` of the restriction of `σ_W` to the interior, for the restriction of `Y`.
-      have hη := hprim.trans (mpullback_interior Subtype.val
-        (fun x : (𝓡∂ (n + 1)).interior W ↦ (Y x : TangentSpace (𝓡 (n + 1)) x)) Y σW.val
-        fun x ↦ by
-          -- The tangent spaces of the interior at `x` and of `W` at `↑x` are both the model
-          -- space, which `rw` does not see through.
-          rw [ModelWithCorners.mfderiv_subtypeVal_interior]
-          exact ContinuousLinearMap.id_apply (Y x))
-      rw [← SmoothForm.coe_mpullback _
-        ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff] at hη
-      -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
-      -- vector of the interior, while the goal has `fun x ↦ (Ψ x : M)` and `Y x`, a tangent
-      -- vector of `W`: `rw` does not find its pattern, so the equation is stated here first.
-      have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =
-          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) :=
-        Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
-      rw [hd]
-      refine (SmoothForm.eval₂_mpullback_subtypeVal σ (Ψ x) _ v).symm.trans ?_
-      refine ((SmoothTwoForm.isSymplecticMapOn_univ.2 hΨσ).eval₂_mfderiv_eq_of_mpullback_eq
-        (Set.mem_univ x) (congrFun hη x)
-        ((hΨd x).isInvertible_mfderiv (by simp)).surjective v).trans ?_
-      rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
-      congr 1
-      refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
-      rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]
-      exact Manifold.mfderiv_comp_subtype_val_apply _
-  obtain ⟨f, c, hW, -⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
-    (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφM hφY
+  obtain ⟨-, -, -, W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, -, -⟩ :=
+    exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet hn hk hα hσ hc hασ D hs
+      hdom hE hκ₁ hq hmorse
   exact ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
 
 end SymplecticGeometry
