@@ -55,11 +55,9 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   complement, a field `Y` that `dΨ` carries to the field of `λ_s - dh` is gradient-like for
   `φ ∘ Ψ`. The metric is `hc.metric` pulled back along `Ψ`, for which `Ψ` is a local
   isometry, and the constant is `c` (`SymplecticGeometry.isGradientLike_comp_of_mul_le`).
-* `SymplecticGeometry.isMorse_neg_log_norm` and
-  `SymplecticGeometry.isGeneralizedMorse_neg_log_norm_comp`: if the critical points of `φ` on
-  the complement are nondegenerate, `φ` is a Morse function there, and `φ ∘ Ψ` is a
-  generalized Morse function for every such `Ψ`, by Tau Ceti's
-  `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
+* `SymplecticGeometry.isMorse_neg_log_norm`: if the critical points of `φ` on the complement
+  are nondegenerate, `φ` is a Morse function there. Then so is `φ ∘ Ψ` for every such `Ψ`, by
+  Tau Ceti's `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
 * `SymplecticGeometry.exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet`: if
   moreover `s` is `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are
   nondegenerate, Giroux's Corollary 8
@@ -188,21 +186,6 @@ theorem isMorse_neg_log_norm [I.Boundaryless]
   have hy : s y ≠ 0 := mem_nonzeroOpens.1 y.property
   exact ((((hs y).norm_bundle hy).log (norm_ne_zero_iff.2 hy)).neg).comp y
     contMDiff_subtypeVal.contMDiffAt
-
-omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [FiniteDimensional ℝ E] in
-/-- On a boundaryless `M`, if every critical point of `φ = -log ‖s‖` on `nonzeroOpens hs` is
-nondegenerate, then for every smooth local diffeomorphism `Ψ` onto open sets of
-`nonzeroOpens hs` from a manifold modelled on a normed space `E'`, such as the diffeomorphism of
-the interior of a filling onto `nonzeroOpens hs`, `φ ∘ Ψ` is a generalized Morse function. -/
-theorem isGeneralizedMorse_neg_log_norm_comp [I.Boundaryless] {E' M' : Type*}
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace M'] [ChartedSpace E' M']
-    [IsManifold 𝓘(ℝ, E') ∞ M']
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
-      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x)
-    {Ψ : M' → nonzeroOpens hs} (hΨ : IsLocalDiffeomorph 𝓘(ℝ, E') I ∞ Ψ) :
-    IsGeneralizedMorse E' fun x ↦ -Real.log ‖s (Ψ x)‖ :=
-  ((isMorse_neg_log_norm hs hmorse).comp_isLocalDiffeomorph hΨ).isGeneralizedMorse
 
 /-- **The field of the corrected primitive is gradient-like for `-log ‖s‖`.** In the setting of
 `exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`, there are a
@@ -427,11 +410,11 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     rw [PowerBundle.correctedLiouvilleField_def]
     exact ((hσ'.interiorEquiv_symm_apply_eq_iff _).2 (hYη x)).symm
   · -- At a critical point `Y` vanishes, so the height is negative there, and `f = φ` nearby.
-    have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) = 0 := hW.isGradientLike.eq_zero_iff.2 hx
+    have hY0 : Y x = 0 := hW.isGradientLike.eq_zero_iff.2 hx
     have hHx : H x < a := by
       by_contra hle
       have h1 := hHY x (ha.le.trans (not_lt.1 hle))
-      rw [show Y x = 0 from hY0, map_zero] at h1
+      rw [hY0, map_zero] at h1
       exact zero_ne_one h1
     have hfφx : (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) =ᶠ[𝓝 x] fun x ↦ φ x :=
       Filter.eventually_of_mem ((isOpen_lt (hH.continuous.comp continuous_subtypeVal)
