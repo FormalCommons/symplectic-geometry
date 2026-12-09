@@ -263,7 +263,8 @@ theorem relDualClassOf_ofTransverseSection {k : Type*} [CommRing k] {R M : Modul
   refine (eq_relDualClassOf_iff_forall_slice _ hm _ _ hΦ _ _).2 fun x ↦ ?_
   rw [← TopPair.singularCohomologyMap_comp_apply,
     singularCohomologyMap_normalSlice_thomPairMapOfNeZero hm hsm hs hE hΦ x,
-    ← TopPair.singularCohomologyMap_comp_apply, fiberThomPairMap_comp_thomPairMapOfFiberwise]
+    ← TopPair.singularCohomologyMap_comp_apply]
+  erw [fiberThomPairMap_comp_thomPairMapOfFiberwise]
   -- The fibre is over `f.toContinuousMap x`, which is `f x` by definition.
   rfl
 

@@ -286,7 +286,8 @@ theorem moment_inv_smul_im_mfderiv_inv_mul_curveVelocity_polar_smul
   rw [funext fun τ : ℝ ↦ C.polar_apply (τ • ξ) u, C.polar_apply,
     C.mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom, C.im_cplx_lieMap, mul_inv_rev, ← map_inv,
     ← C.expI_neg, mul_smul, hμ, Lie.coadjointRepresentation_apply, inv_inv,
-    ← Lie.tangentAd_apply, Lie.tangentAd_inv, LieEquiv.apply_symm_apply]
+    ← Lie.tangentAd_apply, map_inv]
+  exact congrArg _ ((Lie.tangentAd u).apply_symm_apply ξ)
 
 end OneForm
 

@@ -16,6 +16,7 @@ import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Complex
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
+import Mathlib.Topology.Baire.LocallyCompactRegular
 
 /-!
 # The degree of a smooth projective hypersurface

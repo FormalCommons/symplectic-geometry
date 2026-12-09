@@ -282,27 +282,21 @@ noncomputable def topCatSphereCollapse :
   TopCat.ofHom (X := ↑(TopCat.sphere.{0} (d + 1) ⊗ TopCat.sphere.{0} (e + 1)))
     (Y := ↑(TopCat.sphere.{0} (d + 1 + e + 1)))
     (((sphereHomeomorphTopCatSphere (by omega) :
-          sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (d + 1 + e + 1)) :
-        C(sphere (0 : G) 1, TopCat.sphere.{0} (d + 1 + e + 1))).comp
+          sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (d + 1 + e + 1)).toContinuousMap).comp
       ((sphereCollapse h p q r).comp
         (((sphereHomeomorphTopCatSphere hE).symm.prodCongr (sphereHomeomorphTopCatSphere hF).symm :
-            TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _) :
-          C(TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1),
-            sphere (0 : E) 1 × sphere (0 : F) 1))))
+            TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _).toContinuousMap)))
 
 theorem topCatSphereCollapse_def :
     topCatSphereCollapse h p q r hE hF =
       TopCat.ofHom (X := ↑(TopCat.sphere.{0} (d + 1) ⊗ TopCat.sphere.{0} (e + 1)))
         (Y := ↑(TopCat.sphere.{0} (d + 1 + e + 1)))
         (((sphereHomeomorphTopCatSphere (by omega) :
-              sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (d + 1 + e + 1)) :
-            C(sphere (0 : G) 1, TopCat.sphere.{0} (d + 1 + e + 1))).comp
+              sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (d + 1 + e + 1)).toContinuousMap).comp
           ((sphereCollapse h p q r).comp
             (((sphereHomeomorphTopCatSphere hE).symm.prodCongr
                 (sphereHomeomorphTopCatSphere hF).symm :
-                TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _) :
-              C(TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1),
-                sphere (0 : E) 1 × sphere (0 : F) 1)))) :=
+                TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _).toContinuousMap))) :=
   (rfl)
 
 @[simp]
@@ -479,14 +473,11 @@ theorem exists_singularCohomologyMap_sphereCollapse_eq_smul_integralCup {N : ℕ
             (X := ↑(TopCat.sphere.{0} (d + 1) ⊗ TopCat.sphere.{0} (e + 1)))
             (Y := ↑(TopCat.sphere.{0} (N + 1)))
             (((sphereHomeomorphTopCatSphere hG :
-                  sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (N + 1)) :
-                C(sphere (0 : G) 1, TopCat.sphere.{0} (N + 1))).comp
+                  sphere (0 : G) 1 ≃ₜ TopCat.sphere.{0} (N + 1)).toContinuousMap).comp
               ((sphereCollapse h p q r).comp
                 (((sphereHomeomorphTopCatSphere hE).symm.prodCongr
                   (sphereHomeomorphTopCatSphere hF).symm :
-                    TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _) :
-                  C(TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1),
-                    sphere (0 : E) 1 × sphere (0 : F) 1)))))
+                    TopCat.sphere.{0} (d + 1) × TopCat.sphere.{0} (e + 1) ≃ₜ _).toContinuousMap))))
           (N + 1) u =
         (ε * singularCohomologyTopCatSphereEquiv ℤ (𝟙_ (ModuleCat.{0} ℤ)) N
             ((TopCat.sphere.{0} (N + 1)).integralCohomologyEquiv (N + 1) u)) •
@@ -515,14 +506,13 @@ collapse `SymplecticGeometry.sphereCollapse : S² × S^{2(m+1)} → S^{2(m+2)}` 
 spheres `TopCat.sphere` through `TauCeti.sphereHomeomorphTopCatSphere`. -/
 noncomputable def projectiveLinePowCollapse :
     (m : ℕ) → C(Fin (m + 1) → ℙ ℂ (Fin 2 → ℂ), TopCat.sphere.{0} (2 * m + 1 + 1))
-  | 0 => (homeomorphTopCatSphere.{0} :
-      C(ℙ ℂ (Fin 2 → ℂ), TopCat.sphere.{0} 2)).comp (ContinuousMap.eval 0)
+  | 0 => (homeomorphTopCatSphere.{0} : ℙ ℂ (Fin 2 → ℂ) ≃ₜ TopCat.sphere.{0} 2).toContinuousMap.comp
+      (ContinuousMap.eval 0)
   | m + 1 =>
     (((sphereHomeomorphTopCatSphere
           (F := EuclideanSpace ℝ (Fin (2 * (m + 1) + 1 + 1 + 1))) (by simp) :
             sphere (0 : EuclideanSpace ℝ (Fin (2 * (m + 1) + 1 + 1 + 1))) 1 ≃ₜ
-              TopCat.sphere.{0} (2 * (m + 1) + 1 + 1)) :
-          C(_, TopCat.sphere.{0} (2 * (m + 1) + 1 + 1))).comp
+              TopCat.sphere.{0} (2 * (m + 1) + 1 + 1)).toContinuousMap).comp
         ((sphereCollapse (E := EuclideanSpace ℝ (Fin (1 + 1 + 1)))
             (F := EuclideanSpace ℝ (Fin (2 * m + 1 + 1 + 1)))
             (G := EuclideanSpace ℝ (Fin (2 * (m + 1) + 1 + 1 + 1))) (by simp; ring)
@@ -532,18 +522,17 @@ noncomputable def projectiveLinePowCollapse :
               (F := EuclideanSpace ℝ (Fin (1 + 1 + 1))) (by simp)).symm.prodCongr
             (sphereHomeomorphTopCatSphere
               (F := EuclideanSpace ℝ (Fin (2 * m + 1 + 1 + 1))) (by simp)).symm :
-              TopCat.sphere.{0} (1 + 1) × TopCat.sphere.{0} (2 * m + 1 + 1) ≃ₜ _) :
-            C(TopCat.sphere.{0} (1 + 1) × TopCat.sphere.{0} (2 * m + 1 + 1),
-              sphere (0 : EuclideanSpace ℝ (Fin (1 + 1 + 1))) 1 ×
-                sphere (0 : EuclideanSpace ℝ (Fin (2 * m + 1 + 1 + 1))) 1)))).comp
-      (((homeomorphTopCatSphere.{0} :
-          C(ℙ ℂ (Fin 2 → ℂ), TopCat.sphere.{0} 2)).comp (ContinuousMap.eval 0)).prodMk
+              TopCat.sphere.{0} (1 + 1) × TopCat.sphere.{0} (2 * m + 1 + 1)
+                ≃ₜ _).toContinuousMap))).comp
+      (((homeomorphTopCatSphere.{0} : ℙ ℂ (Fin 2 → ℂ) ≃ₜ TopCat.sphere.{0} 2).toContinuousMap.comp
+          (ContinuousMap.eval 0)).prodMk
         ((projectiveLinePowCollapse m).comp
           ⟨Fin.tail, continuous_pi fun _ ↦ continuous_apply _⟩))
 
 theorem projectiveLinePowCollapse_zero :
-    projectiveLinePowCollapse 0 = (homeomorphTopCatSphere.{0} :
-      C(ℙ ℂ (Fin 2 → ℂ), TopCat.sphere.{0} 2)).comp (ContinuousMap.eval 0) :=
+    projectiveLinePowCollapse 0 =
+      (homeomorphTopCatSphere.{0} : ℙ ℂ (Fin 2 → ℂ) ≃ₜ TopCat.sphere.{0} 2).toContinuousMap.comp
+        (ContinuousMap.eval 0) :=
   (rfl)
 
 /-- `κ_{m+2}(x)` is the collapse of `(x₀, κ_{m+1}(x₁, …, x_{m+1}))`, read on `TopCat.sphere`. -/
@@ -617,8 +606,9 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_smul_prod_cher
     -- `κ_{m+2}` is `x ↦ (x₀, κ_{m+1}(tail x))` followed by the collapse
     let Ψ : TopCat.of (Fin (m + 1 + 1) → ℙ ℂ (Fin 2 → ℂ)) ⟶
         TopCat.sphere.{0} (1 + 1) ⊗ TopCat.sphere.{0} (2 * m + 1 + 1) :=
-      TopCat.ofHom (((homeomorphTopCatSphere.{0} :
-          C(ℙ ℂ (Fin 2 → ℂ), TopCat.sphere.{0} 2)).comp (ContinuousMap.eval 0)).prodMk
+      TopCat.ofHom
+        (((homeomorphTopCatSphere.{0} : ℙ ℂ (Fin 2 → ℂ) ≃ₜ TopCat.sphere.{0} 2).toContinuousMap.comp
+          (ContinuousMap.eval 0)).prodMk
         ((projectiveLinePowCollapse m).comp tail))
     have hΨ₀ : Ψ ≫ fst _ _ = TopCat.ofHom (ContinuousMap.eval 0) ≫
         (TopCat.isoOfHomeo (X := TopCat.of (ℙ ℂ (Fin 2 → ℂ)))
@@ -683,8 +673,8 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_evalFundamenta
       ∀ u : (TopCat.of (sphere (0 : E) 1)).integralCohomology (2 * m + 1 + 1),
       TopCat.singularCohomologyMap
           (TopCat.ofHom (X := TopCat.of (Fin (m + 1) → ℙ ℂ (Fin 2 → ℂ)))
-            (((sphereHomeomorphTopCatSphere.{0} (F := E) (n := 2 * m + 1 + 1) Fact.out).symm :
-                C(TopCat.sphere.{0} (2 * m + 1 + 1), sphere (0 : E) 1)).comp
+            (((sphereHomeomorphTopCatSphere.{0} (F := E) (n := 2 * m + 1 + 1)
+                Fact.out).symm.toContinuousMap).comp
               (projectiveLinePowCollapse m))) (2 * m + 1 + 1) u =
         (ε * (o.toHomologicalOrientation finrank_euclideanSpace_fin).evalFundamentalClass
             finrank_euclideanSpace_fin (ModuleCat.of ℤ ℤ) (ContinuousMap.id _) u) •
