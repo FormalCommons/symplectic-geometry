@@ -560,6 +560,16 @@ theorem isWeinsteinDomain_iff :
 
 namespace IsWeinsteinDomain
 
+/-- On an empty manifold, every form, field, function and level make a Weinstein domain. -/
+theorem of_isEmpty [IsEmpty W] : IsWeinsteinDomain σ Y f c where
+  isStrongFilling := .of_isEmpty
+  contMDiff := isEmptyElim
+  eq_of_mem_boundary x := isEmptyElim x
+  lt_of_mem_interior x := isEmptyElim x
+  mvfderiv_pos x := isEmptyElim x
+  isGeneralizedMorse := .of_isEmpty _ _
+  isGradientLike := .of_isEmpty _ _
+
 /-- The function of a Weinstein domain is at most its top level. -/
 theorem le (h : IsWeinsteinDomain σ Y f c) (x : W) : f x ≤ c := by
   by_cases hx : x ∈ (𝓡∂ (n + 1)).interior W

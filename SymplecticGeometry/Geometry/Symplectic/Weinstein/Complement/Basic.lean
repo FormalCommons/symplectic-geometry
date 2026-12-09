@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Global
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -188,15 +189,9 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
     have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
     refine ⟨fun x ↦ isEmptyElim x, hs, fun x ↦ isEmptyElim x, ?_, ?_⟩
     · let := ChartedSpace.empty F PEmpty.{u + 1}
-      let e : PEmpty.{u + 1} ≃ₘ⟮𝓘(ℝ, F), I⟯ nonzeroOpens hs :=
-        { Equiv.equivOfIsEmpty _ _ with
-          contMDiff_toFun := isEmptyElim
-          contMDiff_invFun := isEmptyElim }
       refine ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, ⟨isEmptyElim, isEmptyElim⟩,
-        e, isEmptyElim, isEmptyElim, fun _ _ ↦ (Set.toFinite _).isCompact, ?_, Set.toFinite _,
-        ⟨1, one_pos, fun x ↦ isEmptyElim x⟩,
-        ⟨fun x ↦ isEmptyElim x, continuous_of_discreteTopology.isProperMap,
-          ⟨0, fun _ ⟨x, _⟩ ↦ isEmptyElim x⟩, isEmptyElim⟩, ?_⟩
+        .ofIsEmpty, isEmptyElim, isEmptyElim, fun _ _ ↦ (Set.toFinite _).isCompact, ?_,
+        Set.toFinite _, ⟨1, one_pos, fun x ↦ isEmptyElim x⟩, .of_isEmpty _ _, ?_⟩
       · ext x
         exact isEmptyElim x
       · ext x
@@ -210,33 +205,12 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
       have : IsEmpty (ManifoldTotalSpace Circle
           (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
         ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
-      let e : (𝓡∂ (2 * n + 1 + 1)).boundary PEmpty.{u + 1} ≃ₘ⟮𝓡 (2 * n + 1), (𝓘(ℝ, E').prod (𝓡 1))⟯
-          ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) :=
-        { Equiv.equivOfIsEmpty _ _ with
-          contMDiff_toFun := fun x ↦ isEmptyElim (x : PEmpty)
-          contMDiff_invFun := isEmptyElim }
-      let Ψ : (𝓡∂ (2 * n + 1 + 1)).interior PEmpty.{u + 1} ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯
-          nonzeroOpens hs :=
-        { Equiv.equivOfIsEmpty _ _ with
-          contMDiff_toFun := fun x ↦ isEmptyElim (x : PEmpty)
-          contMDiff_invFun := isEmptyElim }
-      refine ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, inferInstance,
+      exact ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, inferInstance,
         inferInstance, 0, isEmptyElim, isEmptyElim, 0,
-        ⟨isEmptyElim, continuous_of_discreteTopology⟩, e, Ψ,
-        ?_, fun x ↦ isEmptyElim (x : PEmpty),
+        ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty, .of_isEmpty,
+        fun x ↦ isEmptyElim (x : PEmpty),
         SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
         fun x ↦ isEmptyElim (x : PEmpty)⟩
-      have hW : PEmpty.{u + 1} → False := isEmptyElim
-      refine ⟨⟨⟨SmoothForm.isClosed_zero,
-          SmoothTwoForm.isNondegenerate_iff_separatingLeft.2 fun x ↦ (hW x).elim⟩, isOpen_univ,
-          subset_univ _, isOutwardPointingField_iff.2 ⟨fun x ↦ (hW x).elim, fun x ↦ (hW x).elim⟩,
-          fun x ↦ (hW x).elim⟩,
-        fun x ↦ (hW x).elim, fun x ↦ (hW x).elim, fun x ↦ (hW x).elim, fun x ↦ (hW x).elim,
-        isGeneralizedMorse_iff.2 ⟨fun x ↦ (hW x).elim, fun x ↦ (hW x).elim⟩,
-        (isGradientLike_def _ _).2 ⟨⟨fun x ↦ (hW x).elim, fun x ↦ (hW x).elim,
-          fun x ↦ (hW x).elim, fun x ↦ (hW x).elim, fun x ↦ (hW x).elim⟩, fun _ ↦ 1,
-          continuous_const, fun _ ↦ one_pos, fun x ↦ (hW x).elim⟩⟩
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace

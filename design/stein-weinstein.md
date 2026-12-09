@@ -18955,7 +18955,9 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   Weinstein domain `F` (`IsWeinsteinDomain`), a
   symplectomorphism of its interior onto the complement of `Z`, which
   extends continuously to `F` and maps `∂F` onto `Z` as the projection
-  of the normal circle bundle (Tau Ceti's tubular neighbourhoods). The
+  of the unitary frames of the restriction of `PowerBundle P k` to `Z`,
+  which 22a's `normalSpaceEquivOfTransverseSection` relates to the normal
+  circle bundle of `Z` (the corollary that says so is #15432). The
   docstring says in one sentence that `ψ` is exhausting in the sense that
   its sublevels `ψ ⁻¹' Iic (-ε)`, for `ε > 0`, are compact. Docstring
   line: "Milestone: *Stein and Weinstein complements of Donaldson

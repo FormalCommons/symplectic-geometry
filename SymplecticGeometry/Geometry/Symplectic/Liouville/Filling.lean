@@ -124,6 +124,13 @@ theorem isStrongFilling_iff :
 
 namespace IsStrongFilling
 
+/-- On an empty manifold, every form, set and field make a strong filling. -/
+theorem of_isEmpty [IsEmpty W] : IsStrongFilling σ U Y := by
+  obtain rfl : σ = 0 := by ext x; exact isEmptyElim x
+  exact ⟨⟨SmoothForm.isClosed_zero, SmoothTwoForm.isNondegenerate_iff_separatingLeft.2
+      isEmptyElim⟩, U.eq_empty_of_isEmpty ▸ isOpen_empty, fun x ↦ isEmptyElim x,
+    isOutwardPointingField_iff.2 ⟨isEmptyElim, isEmptyElim⟩, fun x ↦ isEmptyElim x⟩
+
 /-- A strong filling restricts to any smaller open neighbourhood of the boundary. -/
 theorem mono (h : IsStrongFilling σ U Y) {V : Set W} (hV : IsOpen V)
     (hbV : (𝓡∂ (n + 1)).boundary W ⊆ V) (hVU : V ⊆ U) : IsStrongFilling σ V Y :=
