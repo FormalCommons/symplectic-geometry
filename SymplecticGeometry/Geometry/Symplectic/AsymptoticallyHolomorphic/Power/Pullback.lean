@@ -281,7 +281,7 @@ theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnect
     (φ : ManifoldTotalSpace Circle
         (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ))
     (v : TangentSpace (IB'.prod (𝓡 1)) φ) :
-    (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![v] =
+    (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f f.contMDiff) k).val φ ![v] =
       ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
           f
           (ManifoldTotalSpace.proj _ _ φ)

@@ -514,12 +514,13 @@ the set of times `t < T` with `ρ t < r₁`. -/
 theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
     (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -537,7 +538,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
                 ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
               (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
     {Z : Type*}
     (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
@@ -591,12 +592,13 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
     (hn : Module.finrank ℝ E = n + 1) (hk : 0 < k) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -614,7 +616,7 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
                 ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
               (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
     {F : nonzeroOpens hs → ℝ} (hF : ContMDiff I 𝓘(ℝ) ∞ F) {c : ℝ}
     (hc : IsRegularValue I 𝓘(ℝ) F c)
     (hXF : ∀ x, F x = c → 0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x))

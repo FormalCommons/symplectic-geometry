@@ -257,14 +257,17 @@ section Pullback
 
 variable {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB']
   [TopologicalSpace HB'] {IB' : ModelWithCorners ℝ EB' HB'} [TopologicalSpace B']
-  [ChartedSpace HB' B'] [IsManifold IB' ∞ B'] (f : C^∞⟮IB', B'; IB, B⟯)
+  [ChartedSpace HB' B'] [IsManifold IB' ∞ B'] {K : Type*} [FunLike K B' B]
+  [ContinuousMapClass K B' B] (f : K) (hf : ContMDiff IB' IB ∞ f)
+  [ContMDiffFiberBundle ∞ Circle ((f : B' → B) *ᵖ P) IB' (𝓡 1)]
 
 omit [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 /-- The pull-back of a connection form `α` on `P` along the canonical map
-`Bundle.Pullback.lift f` is a connection form on the pull-back bundle `f *ᵖ P`. -/
+`Bundle.Pullback.lift f` is a connection form on the pull-back bundle `f *ᵖ P`, for a smooth map
+`f : B' → B`. -/
 theorem IsCircleConnectionForm.mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
     IsCircleConnectionForm (SmoothForm.mpullback _
-      (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) := by
+      (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f hf) α) := by
   exact hα.mpullback _ fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z)
 
 variable [IB'.Boundaryless]
@@ -274,8 +277,8 @@ omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 `IsCircleConnectionForm.mpullback_pullbackLift` on `f *ᵖ P` is the pull-back `f^* F_α` of the
 curvature of `α`. -/
 theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
-    (hα.mpullback_pullbackLift f).curvature = SmoothForm.mpullback f f.contMDiff hα.curvature := by
-  exact hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
+    (hα.mpullback_pullbackLift f hf).curvature = SmoothForm.mpullback f hf hα.curvature := by
+  exact hα.curvature_mpullback hf _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
     (ManifoldTotalSpace.proj_comp_pullbackLift ⇑f)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
@@ -285,9 +288,9 @@ curvature of the pulled-back connection form `IsCircleConnectionForm.mpullback_p
 theorem IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift
     (hα : IsCircleConnectionForm α) {σ : SmoothForm IB B ℝ 2}
     (hcurv : hα.curvature = -(2 * Real.pi) • σ) (k : ℤ) :
-    (k : ℝ) • (hα.mpullback_pullbackLift f).curvature =
-      -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
-  rw [hα.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]
+    (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature =
+      -(2 * Real.pi * k) • SmoothForm.mpullback f hf σ := by
+  rw [hα.curvature_mpullback_pullbackLift f hf, hcurv, map_smul, smul_smul]
   congr 1
   ring
 

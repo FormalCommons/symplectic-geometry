@@ -154,12 +154,13 @@ variable (hn : Module.finrank ℝ E = n + 1)
   (hk : 0 < k) (hα : IsCircleConnectionForm α)
   (hασ : hα.curvature = -(2 * π) • σ)
   {τ : SmoothForm IB B ℝ 2}
-  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
   (hτ : SmoothTwoForm.IsNondegenerate τ)
   (hΨ : SmoothTwoForm.IsSymplecticMapOn
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+          σ Ψ
       Ψ.source)
   (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
     fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -177,7 +178,7 @@ variable (hn : Module.finrank ℝ E = n + 1)
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+          (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
 
 section RadialMap
 

@@ -221,7 +221,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     {r : X → ℝ} (hsr : ∀ p, s (g p) = r p • ŝ p) {p : X} (hx : g p ∈ nonzeroOpens hs)
     (v : TangentSpace IX p) :
     (zeroSetPrimitive α k hα hs).val ⟨g p, hx⟩ ![mfderiv IX IB g p v] =
-      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g g.contMDiff)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val ⟨p, mem_nonzeroOpens_of_apply_eq_smul g hs hŝ (hsr p) hx⟩
         ![v] := by
@@ -253,7 +253,8 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     g ℂ g.contMDiff hŝ) p).normalize_bundle hŝp
       ).mdifferentiableAt (by simp)
   refine (zeroSetPrimitive_apply α k hα hs ⟨g p, hx⟩ (mfderiv IX IB g p v)).trans
-    (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)
+    (Eq.trans ?_
+      (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g g.contMDiff) _ ⟨p, hp⟩ v).symm)
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
     ((phaseForm_powerConnection_mpullback_pullbackLift k g hu v).symm.trans ?_)
   -- The pulled-back unit section of `s` is `sign r` times the unit section of `ŝ'`.
@@ -386,18 +387,20 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
     (hjφ : MDifferentiableAt (IB'.prod (𝓡 1)) IX j φ)
     (w : TangentSpace (IB'.prod (𝓡 1)) φ) :
-    (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
+    (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g g.contMDiff)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val
           ⟨j φ, mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)⟩
           ![mfderiv (IB'.prod (𝓡 1)) IX j φ w] =
       -(2 * Real.pi * k)⁻¹ *
-        (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![w] := by
+        (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f f.contMDiff) k).val φ
+          ![w] := by
   have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)
   have hŝp := mem_nonzeroOpens.1 hp
   have hû := (((AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
     g ℂ g.contMDiff hŝ) (j φ)).normalize_bundle hŝp).mdifferentiableAt (by simp)
-  refine (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨j φ, hp⟩ _).trans ?_
+  refine
+    (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g g.contMDiff) _ ⟨j φ, hp⟩ _).trans ?_
   rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hα]
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t) ?_
   rw [phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]

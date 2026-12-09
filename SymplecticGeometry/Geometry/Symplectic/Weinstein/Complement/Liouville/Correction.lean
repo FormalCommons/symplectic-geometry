@@ -537,7 +537,8 @@ def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleC
     SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (polarQuotientOpens Ψ hs h0) ℝ 1 :=
   SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
       (contMDiff_toNonzeroOpensHadamardQuotient hs h0)
-      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)
+        (tubePolarMap Ψ hs h0).contMDiff)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
           (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
@@ -551,7 +552,8 @@ theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
     polarPrimitiveDifference k α hα hαQ hs h0 =
       SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
       (contMDiff_toNonzeroOpensHadamardQuotient hs h0)
-          (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+          (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)
+            (tubePolarMap Ψ hs h0).contMDiff)
             (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
               (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
               (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
@@ -568,7 +570,8 @@ theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0)
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (polarPrimitiveDifference k α hα hαQ hs h0).val p ![v] =
-      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)
+        (tubePolarMap Ψ hs h0).contMDiff)
           (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
             (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
             (contMDiff_hadamardQuotient_tubePolarMap hs h0))).val
@@ -617,10 +620,12 @@ theorem isClosed_polarPrimitiveDifference (hk : k ≠ 0) (hα : IsCircleConnecti
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
     (polarPrimitiveDifference k α hα hαQ hs h0).IsClosed := by
   -- The exterior derivative of `λ̂` is the restriction of `g^* σ`, for `g = tubePolarMap`.
-  have hcurv' : (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)).curvature =
+  have hcurv' : (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)
+      (tubePolarMap Ψ hs h0).contMDiff).curvature =
       -(2 * π) • SmoothForm.mpullback (tubePolarMap Ψ hs h0) (tubePolarMap Ψ hs h0).contMDiff σ :=
     by rw [hα.curvature_mpullback_pullbackLift, hασ, _root_.map_smul]
-  have hd := mextDeriv_zeroSetPrimitive _ (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+  have hd := mextDeriv_zeroSetPrimitive _ (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0)
+    (tubePolarMap Ψ hs h0).contMDiff)
     hcurv' hk (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
       (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
       (contMDiff_hadamardQuotient_tubePolarMap hs h0))
@@ -708,7 +713,7 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
             (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     SmoothForm.mpullback (polarZeroSlice Ψ hs h0 hX) (polarZeroSlice Ψ hs h0 hX).contMDiff
-        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0) = 0 := by
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f f.contMDiff) hs h0) = 0 := by
   have hj (φ) := (congrArg (fun p ↦ TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar _ k p))
     (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
       (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
@@ -743,11 +748,12 @@ derivative of `g₀` at `p` along the vector `(ξ_φ, 0)`, for the fundamental v
 theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -774,7 +780,8 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
         (∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| < r₂ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
-              (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v]) ∧
+              (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f f.contMDiff) hs h0).val
+                p ![v]) ∧
         (∀ φ, g₀ (φ, 0) = 0) ∧
         ∀ r₃ < r₂, ∃ C : ℝ, ∀ p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ, |p.2| ≤ r₃ →
@@ -962,12 +969,13 @@ Liouville field `X'` of `λ'` at `g p` is the image `dg_p (X₀ p)` of the Liouv
 theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -983,7 +991,7 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
             ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
           (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
             (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-        (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+        (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v]) :
     correctedLiouvilleField k α hα hs hσ hh
         ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩ =
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p
@@ -991,7 +999,8 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
   set q : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
   -- `X' q` is the vector pairing in `σ` with each `u = dg_p w` to `λ'(u)`; so is `dg_p X₀`.
   refine (correctedLiouvilleField_apply_eq_iff hα hs hσ hh).2 fun u ↦ ?_
-  obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f) hcurv hτ
+  obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f f.contMDiff)
+    hcurv hτ
     hΨ hs h0 hp u
   refine (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <| Eq.trans ?_ <|
     (hprim w).symm.trans (zeroSetPrimitive_sub_mextDerivₗ_apply hα hs hh q _).symm
@@ -1000,7 +1009,8 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
     (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
     (SmoothForm.eval₂_mpullback_subtypeVal _ p _ w).symm.trans <|
     (congrArg (fun β ↦ SmoothBundleForm.eval₂ β p (sphereLiouvilleField IB k p.val) w)
-      (mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk (hα.mpullback_pullbackLift f) hcurv
+      (mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk (hα.mpullback_pullbackLift f
+        f.contMDiff) hcurv
         hΨ hs h0).symm).trans
     (SmoothForm.eval₂_mpullback _ (tubePolarMap Ψ hs h0).contMDiff σ p _ w)
 
@@ -1011,12 +1021,13 @@ for `g = tubePolarMap`, and equal near `p` along `g` to the area coordinate `π 
 theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
+            f.contMDiff)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -1032,7 +1043,7 @@ theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
             ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
           (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
             (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-        (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+        (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
     {t : M → ℝ} (ht : MDifferentiableAt I 𝓘(ℝ) t (tubePolarMap Ψ hs h0 p))
     (htg : t ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] fun q ↦ π * q.val.2 ^ 2) :
     mfderiv I 𝓘(ℝ) t (tubePolarMap Ψ hs h0 p)
