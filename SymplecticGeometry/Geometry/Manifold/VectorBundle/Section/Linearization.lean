@@ -7,8 +7,10 @@ module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Map
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
+import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -34,7 +36,9 @@ that is `C^1` at a point are continuous there on the pulled-back tangent bundle
 `TauCeti.snd_trivialization_sectionLinearization_apply`. For a `C^m` section of a `C^m` bundle
 and a `C^k` map `g`, with `k + 1 ≤ m`, the same argument with
 `Bundle.Pullback.contMDiffAt_mfderiv_apply` in place of the continuity lemma shows that the map
-is `C^k` (`SymplecticGeometry.contMDiff_sectionLinearization_pullback`).
+is `C^k` (`SymplecticGeometry.contMDiff_sectionLinearization_pullback`), and so is the same map
+read in the pull-back `g *ᵖ E'`, by Tau Ceti's `Bundle.Pullback.contMDiff_iff`
+(`SymplecticGeometry.contMDiff_sectionLinearization_pullbackBundle`).
 
 On a manifold whose model `I` has no boundary, the fibre coordinate of a section near a zero can
 also be read in the extended chart of `I`: its derivative there is the linearization read in the
@@ -97,6 +101,8 @@ one map follow from these.
   along a continuous map into its zero set is continuous on the pulled-back tangent bundle.
 * `SymplecticGeometry.contMDiff_sectionLinearization_pullback`: along a `C^k` map into the zero
   set of a `C^m` section, `k + 1 ≤ m`, it is `C^k` there.
+* `SymplecticGeometry.contMDiff_sectionLinearization_pullbackBundle`: the same map, with values
+  in the pull-back of the bundle along that map, is `C^k`.
 * `TauCeti.sectionLinearization_congr`: the linearization depends only on the germ of the
   section.
 * `TauCeti.snd_trivialization_sectionLinearization_apply`: at a zero, the linearization read in
@@ -430,6 +436,23 @@ theorem contMDiff_sectionLinearization_pullback {EY HY K : Type*} [NormedAddComm
       ((ht _ hp).mdifferentiableAt hm) (hgs _) p.snd
   exact (Pullback.contMDiffAt_mfderiv_apply g (hg p₀.proj)
     (ht _ (mem_baseSet_trivializationAt F' E' _)) hkm).congr_of_eventuallyEq heq
+
+/-- **The linearization of a section along its zeros is smooth into the pull-back.** For a `C^m`
+section `s` of a `C^m` vector bundle `E'` over `X` and a `C^k` map `g : Y → X` into the zero set
+of `s`, with `k + 1 ≤ m`, the map `(y, v) ↦ (y, L_{g y} v)` from the pull-back along `g` of the
+tangent bundle of `X` to the pull-back `g *ᵖ E'` is `C^k`, where `L_x` is the linearization of `s`
+at `x`. -/
+theorem contMDiff_sectionLinearization_pullbackBundle {EY HY K : Type*} [NormedAddCommGroup EY]
+    [NormedSpace 𝕜 EY] [TopologicalSpace HY] {IY : ModelWithCorners 𝕜 EY HY} [ChartedSpace HY Y]
+    [FunLike K Y X] [ContinuousMapClass K Y X] {k m : ℕ∞ω} [ContMDiffVectorBundle m F' E' J]
+    (hkm : k + 1 ≤ m) (hs : ContMDiff J (J.prod 𝓘(𝕜, F')) m fun x ↦ TotalSpace.mk' F' x (s x))
+    (g : K) (hg : ContMDiff IY J k g) (hgs : ∀ y, s (g y) = 0) :
+    ContMDiff (IY.prod 𝓘(𝕜, V)) (IY.prod 𝓘(𝕜, F')) k
+      fun p : TotalSpace V ((g : Y → X) *ᵖ (TangentSpace J)) ↦
+        TotalSpace.mk' F' (E := (g : Y → X) *ᵖ E') p.proj
+          (sectionLinearization (F := F') J _root_.id s (g p.proj) p.snd) :=
+  (Pullback.contMDiff_iff g hg).2
+    ⟨contMDiff_proj _, contMDiff_sectionLinearization_pullback hkm hs g hg hgs⟩
 
 end SymplecticGeometry
 
