@@ -45,6 +45,13 @@ component is read through the left inverse of `j` given by Tau Ceti's
 `TauCeti.continuous_bundleComplementFiberEquiv_symm_fst`; so the splitting is continuous on total
 spaces.
 
+The splitting assumes as instances that each fibre `E b` is a Hausdorff, finite-dimensional
+topological vector space, as Mathlib's statements about vector bundles do. Every vector bundle
+with a finite-dimensional model fibre has them: they are Tau Ceti's
+`VectorBundle.isTopologicalAddGroup` and `VectorBundle.continuousSMul`, and Mathlib's
+`FiberBundle.t2Space` and `VectorBundle.finiteDimensional`, for a caller whose fibres do not
+carry them.
+
 ## Main definitions
 
 * `ProjectiveBundle.tautologicalComplementProjection 𝕜 G E p`: the projection `P_{j(E)} - P_{j(S)}`.
@@ -217,19 +224,34 @@ private theorem injective_pullbackEmbedding (p : ProjectiveBundle 𝕜 G E) :
     Injective (pullbackEmbedding 𝕜 G E p) :=
   injective_trivialEmbedding 𝕜 G E p.proj
 
+private theorem starProjection_map_add_tautologicalComplementProjection
+    (p : ProjectiveBundle 𝕜 G E) (u : EuclideanSpace 𝕜 (Fin (trivialEmbeddingDim 𝕜 G E))) :
+    (p.snd.submodule.map (trivialEmbedding 𝕜 G E p.proj).toLinearMap).starProjection u +
+        tautologicalComplementProjection 𝕜 G E p u =
+      (trivialEmbedding 𝕜 G E p.proj).range.starProjection u := by
+  rw [tautologicalComplementProjection_def, sub_apply, add_sub_cancel]
+
+private theorem finrank_eq_finrank_prod [∀ b, FiniteDimensional 𝕜 (E b)]
+    (p : ProjectiveBundle 𝕜 G E) :
+    finrank 𝕜 (E p.proj) = finrank 𝕜 (p.snd.submodule × tautologicalComplement 𝕜 G E p) := by
+  have hE := VectorBundle.finrank_eq 𝕜 G E p.proj
+  have hl := Submodule.finrank_le p.snd.submodule
+  rw [Projectivization.finrank_submodule, hE] at hl
+  rw [finrank_prod, Projectivization.finrank_submodule,
+    finrank_range_tautologicalComplementProjection, hE]
+  omega
+
+variable [∀ b, IsTopologicalAddGroup (E b)] [∀ b, ContinuousSMul 𝕜 (E b)]
+
 /-- The vector of `E b` whose image is the projection of `u` onto the image of `E b`. -/
 private def leftInverse (p : ProjectiveBundle 𝕜 G E) :
     EuclideanSpace 𝕜 (Fin (trivialEmbeddingDim 𝕜 G E)) →L[𝕜] E p.proj :=
-  have : ∀ b, IsTopologicalAddGroup (E b) := VectorBundle.isTopologicalAddGroup 𝕜 G E
-  have : ∀ b, ContinuousSMul 𝕜 (E b) := VectorBundle.continuousSMul 𝕜 G E
   ContinuousLinearMap.fst 𝕜 _ _ ∘L (TauCeti.bundleComplementFiberEquiv (F := G)
     (E := projection 𝕜 G E *ᵖ E) (pullbackEmbedding 𝕜 G E) injective_pullbackEmbedding
       p).symm.toContinuousLinearMap
 
 private theorem leftInverse_apply (p : ProjectiveBundle 𝕜 G E)
     (u : EuclideanSpace 𝕜 (Fin (trivialEmbeddingDim 𝕜 G E))) :
-    have : ∀ b, IsTopologicalAddGroup (E b) := VectorBundle.isTopologicalAddGroup 𝕜 G E
-    have : ∀ b, ContinuousSMul 𝕜 (E b) := VectorBundle.continuousSMul 𝕜 G E
     leftInverse p u = ((TauCeti.bundleComplementFiberEquiv (F := G)
       (E := projection 𝕜 G E *ᵖ E) (pullbackEmbedding 𝕜 G E) injective_pullbackEmbedding
         p).symm u).1 :=
@@ -239,8 +261,6 @@ private theorem trivialEmbedding_leftInverse (p : ProjectiveBundle 𝕜 G E)
     (u : EuclideanSpace 𝕜 (Fin (trivialEmbeddingDim 𝕜 G E))) :
     trivialEmbedding 𝕜 G E p.proj (leftInverse p u) =
       (trivialEmbedding 𝕜 G E p.proj).range.starProjection u :=
-  have : ∀ b, IsTopologicalAddGroup (E b) := VectorBundle.isTopologicalAddGroup 𝕜 G E
-  have : ∀ b, ContinuousSMul 𝕜 (E b) := VectorBundle.continuousSMul 𝕜 G E
   TauCeti.bundleComplementFiberEquiv_symm_apply_fst (F := G) (E := projection 𝕜 G E *ᵖ E)
     (pullbackEmbedding 𝕜 G E) injective_pullbackEmbedding p u
 
@@ -277,13 +297,6 @@ private theorem trivialEmbedding_tautologicalPart (p : ProjectiveBundle 𝕜 G E
   rw [coe_tautologicalPart, trivialEmbedding_leftInverse, Submodule.starProjection_eq_self_iff.2
     (LinearMap.map_le_range (Submodule.starProjection_apply_mem _ _))]
 
-private theorem starProjection_map_add_tautologicalComplementProjection
-    (p : ProjectiveBundle 𝕜 G E) (u : EuclideanSpace 𝕜 (Fin (trivialEmbeddingDim 𝕜 G E))) :
-    (p.snd.submodule.map (trivialEmbedding 𝕜 G E p.proj).toLinearMap).starProjection u +
-        tautologicalComplementProjection 𝕜 G E p u =
-      (trivialEmbedding 𝕜 G E p.proj).range.starProjection u := by
-  rw [tautologicalComplementProjection_def, sub_apply, add_sub_cancel]
-
 /-- The splitting of `E b` along the line `p` and its complement, as a continuous linear map. -/
 private def splitting (p : ProjectiveBundle 𝕜 G E) :
     E p.proj →L[𝕜] p.snd.submodule × tautologicalComplement 𝕜 G E p :=
@@ -304,15 +317,7 @@ private theorem injective_splitting (p : ProjectiveBundle 𝕜 G E) : Injective 
           sub_apply, sub_add_cancel]
     _ = trivialEmbedding 𝕜 G E p.proj 0 := by rw [h₁, h₂, zero_add]
 
-private theorem finrank_eq_finrank_prod (p : ProjectiveBundle 𝕜 G E) :
-    finrank 𝕜 (E p.proj) = finrank 𝕜 (p.snd.submodule × tautologicalComplement 𝕜 G E p) := by
-  have := VectorBundle.finiteDimensional 𝕜 G E p.proj
-  have hE := VectorBundle.finrank_eq 𝕜 G E p.proj
-  have hl := Submodule.finrank_le p.snd.submodule
-  rw [Projectivization.finrank_submodule, hE] at hl
-  rw [finrank_prod, Projectivization.finrank_submodule,
-    finrank_range_tautologicalComplementProjection, hE]
-  omega
+variable [∀ b, FiniteDimensional 𝕜 (E b)] [∀ b, T2Space (E b)]
 
 variable (𝕜 G E) in
 /-- The splitting of the pull-back of `E` to its projective bundle: over a line `p ⊆ E b`, the
@@ -321,10 +326,6 @@ isomorphism of `E b` with the sum of the line `p` and of its complement
 total spaces (`continuous_pullbackEquivTautologicalProdComplement`). -/
 def pullbackEquivTautologicalProdComplement (p : ProjectiveBundle 𝕜 G E) :
     (projection 𝕜 G E *ᵖ E) p ≃L[𝕜] (Tautological 𝕜 G E ×ᵇ tautologicalComplement 𝕜 G E) p :=
-  have : ∀ b, IsTopologicalAddGroup (E b) := VectorBundle.isTopologicalAddGroup 𝕜 G E
-  have : ∀ b, ContinuousSMul 𝕜 (E b) := VectorBundle.continuousSMul 𝕜 G E
-  have := VectorBundle.finiteDimensional 𝕜 G E p.proj
-  have := FiberBundle.t2Space G E p.proj
   ((splitting p).toLinearMap.linearEquivOfInjective (injective_splitting p)
     (finrank_eq_finrank_prod p)).toContinuousLinearEquiv
 
@@ -410,8 +411,6 @@ theorem continuous_pullbackEquivTautologicalProdComplement :
       TotalSpace.mk' (𝕜 × (Fin (finrank 𝕜 G - 1) → 𝕜))
         (E := Tautological 𝕜 G E ×ᵇ tautologicalComplement 𝕜 G E) v.proj
         (pullbackEquivTautologicalProdComplement 𝕜 G E v.proj v.snd) := by
-  have : ∀ b, IsTopologicalAddGroup (E b) := VectorBundle.isTopologicalAddGroup 𝕜 G E
-  have : ∀ b, ContinuousSMul 𝕜 (E b) := VectorBundle.continuousSMul 𝕜 G E
   have hp := FiberBundle.continuous_proj G (projection 𝕜 G E *ᵖ E)
   refine FiberBundle.Prod.continuous_iff.2 ⟨continuous_totalSpace_tautological_iff.2
     ⟨hp, ?_⟩, (TauCeti.isEmbedding_totalSpace_range _ _).continuous_iff.2 ?_⟩
