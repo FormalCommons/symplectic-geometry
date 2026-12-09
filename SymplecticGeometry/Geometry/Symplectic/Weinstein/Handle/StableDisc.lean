@@ -28,6 +28,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import TauCeti.Analysis.Calculus.TangentCone.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Analysis.ODE.Transform
@@ -140,6 +141,8 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`: for such a
   map, `ι_X ω` and `ω` vanish at `γ y` on the image of the differential of `γ` at `y`; the
   stable sets of the nondegenerate critical points are isotropic.
+* `IsWeinsteinStructure.mpullback_eq_zero_of_range_subset_stableSet`: a smooth map into such a
+  stable set pulls `ω` back to zero.
 * `IsWeinsteinStructure.isTotallyReal_range_mfderiv_of_range_subset_stableSet`: so the image of
   the differential of such a map is totally real for every almost complex structure that `ω`
   tames at `γ y`.
@@ -999,6 +1002,21 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
   rw [← mpullback_apply_pair, hW.mpullback_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
   rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+
+/-- **Smooth maps into a stable set pull `ω` back to zero.** Let `(ω, X, f)` be a Weinstein
+structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` a smooth map with range in
+the stable set of `p`. Then the pullback of `ω` by `γ` is zero.
+
+See [CieliebakEliashberg2012], Lemma 11.13 (a). -/
+theorem mpullback_eq_zero_of_range_subset_stableSet [IsManifold I' 1 N] {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {γ : N → M}
+    (hγ : ContMDiff I' 𝓘(ℝ, E) (⊤ : ℕ∞) γ) (hs : range γ ⊆ hW.flow.stableSet p) :
+    SmoothForm.mpullback γ hγ ω = 0 :=
+  SmoothBundleForm.ext fun y ↦ by
+    have hγy := (hγ y).mdifferentiableAt (by simp)
+    rw [SmoothForm.coe_mpullback, hW.mpullback_eq_zero_of_bounded hγy (hs ⟨y, rfl⟩)
+      (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγy hs)]
+    simp
 
 /-- **Stable sets are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
 structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with
