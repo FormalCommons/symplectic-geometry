@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasih
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.InteriorExtension
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing

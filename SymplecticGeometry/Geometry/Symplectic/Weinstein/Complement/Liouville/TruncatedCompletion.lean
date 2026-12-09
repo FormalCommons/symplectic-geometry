@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.InteriorExtension
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
@@ -43,9 +44,6 @@ of `W` where it is nonnegative
 
 ## Main definitions
 
-* `SymplecticGeometry.IsSymplecticInteriorExtension`: a continuous map from a manifold with
-  boundary that is, on the interior, a diffeomorphism `Ψ` onto an open set pulling one two-form
-  back to the other, and a given map on the boundary.
 * `SymplecticGeometry.HasCollapsingFilling`: an open set `O` of `M` with a one-form is the
   interior of a compact strong filling with `U = univ` and a height, whose boundary is a given
   manifold `S` collapsed onto `M` by a given map `g : S → M`.
@@ -79,43 +77,6 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {ES HS S : Type*} [NormedAddCommGroup ES] [NormedSpace ℝ ES] [TopologicalSpace HS]
   [TopologicalSpace S] [ChartedSpace HS S]
-
-/-- **A map extending a symplectic diffeomorphism of the interior.** For a two-form `σ` on `M`,
-an open set `O` of `M`, a manifold `W` with boundary and a two-form `σ_W` on `W`: the continuous
-map `q : W → M` is the diffeomorphism `Ψ` of the charted interior of `W` onto `O` on the
-interior, `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W` to the
-interior, and `q` is the map `g` on the boundary `∂W`. -/
-structure IsSymplecticInteriorExtension {n : ℕ} (σ : SmoothTwoForm I M)
-    {O : TopologicalSpace.Opens M} {W : Type*} [TopologicalSpace W]
-    [ChartedSpace (EuclideanHalfSpace (n + 1)) W] [IsManifold (𝓡∂ (n + 1)) ∞ W]
-    (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (q : C(W, M))
-    (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) (g : (𝓡∂ (n + 1)).boundary W → M) :
-    Prop where
-  /-- `q` is `Ψ` on the interior. -/
-  apply_interior : ∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x
-  /-- `Ψ` pulls the restriction of `σ` to `O` back to the restriction of `σ_W`. -/
-  isSymplecticMap : SmoothTwoForm.IsSymplecticMap
-    (SmoothForm.mpullback Subtype.val
-      ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-    (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ
-  /-- `q` is `g` on the boundary. -/
-  apply_boundary : ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x
-
-/-- The conditions of `SymplecticGeometry.IsSymplecticInteriorExtension`, as a conjunction. -/
-theorem isSymplecticInteriorExtension_iff {n : ℕ} {σ : SmoothTwoForm I M}
-    {O : TopologicalSpace.Opens M} {W : Type*} [TopologicalSpace W]
-    [ChartedSpace (EuclideanHalfSpace (n + 1)) W] [IsManifold (𝓡∂ (n + 1)) ∞ W]
-    {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {q : C(W, M)}
-    {Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O} {g : (𝓡∂ (n + 1)).boundary W → M} :
-    IsSymplecticInteriorExtension σ σW q Ψ g ↔
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g x :=
-  ⟨fun h ↦ ⟨h.apply_interior, h.isSymplecticMap, h.apply_boundary⟩,
-    fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
 
 /-- **A compact filling of an open set that collapses onto a boundary map.** For a two-form `σ`
 on `M`, an open set `O` of `M` with a one-form `η` on it, a manifold `S` modelled on `IS` and a
