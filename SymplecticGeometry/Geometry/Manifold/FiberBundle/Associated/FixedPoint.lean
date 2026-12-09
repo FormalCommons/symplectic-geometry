@@ -264,7 +264,7 @@ theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b
         (h.mfderivToContinuousLinearEquiv hn v w)).val := by
     rw [mfderivMkEquiv_def, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.ofSubmodules_apply]
-  rw [h₁, tangentSpaceCast_apply, hc, h.mfderiv_comp_diffeomorph hn]
+  rw [h₁, tangentSpaceCast_apply, hc, (h.isLocalDiffeomorph v).mfderiv_comp hn]
   -- `ContinuousLinearMap.comp_apply` does not match the right side, whose tangent spaces of `F`
   -- at `v` and at `h v` agree only by definition.
   exact (Trivialization.coe_mfderivFiberInclusionMapEquiv_apply he hb (h v) _).trans
@@ -284,7 +284,7 @@ theorem mfderivMkEquiv_smul_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {
     funext fun w ↦ by rw [Function.comp_apply, Diffeomorph.smul_apply, mk_smul]
   refine Subtype.ext ((coe_mfderivMkEquiv_apply hn hv _ w).trans
     (Eq.trans ?_ (coe_mfderivMkEquiv_apply hn hv p _).symm))
-  rw [hc, h.mfderiv_comp_diffeomorph hn]
+  rw [hc, (h.isLocalDiffeomorph v).mfderiv_comp hn]
   -- `h` is `w ↦ g • w` by definition, and `ContinuousLinearMap.comp_apply` does not match, since
   -- the tangent spaces of `F` at `v` and at `h v` agree only by definition.
   -- The derivative of `w ↦ [p, w]` at `g • v`, which is `v`, is that at `v`.
@@ -449,7 +449,7 @@ theorem coe_fixedPointVerticalEquiv_apply_of_mem (hn : n ≠ 0) (hv : ∀ g : G,
       (e.open_target.mem_nhds (e.mem_target.2 hbe))).mdifferentiableAt hn
   rw [fixedPointVerticalEquiv_mk hn hv L hL, coe_mfderivMkEquiv_apply, hc,
     trivializationAt_mk_snd hb, hL]
-  rw [← Function.comp_assoc, (Diffeomorph.smul IG IF n g).mfderiv_comp_diffeomorph hn,
+  rw [← Function.comp_assoc, ((Diffeomorph.smul IG IF n g).isLocalDiffeomorph v).mfderiv_comp hn,
     mfderiv_comp (Diffeomorph.smul IG IF n g v) hf
       (mdifferentiableAt_const.prodMk mdifferentiableAt_id)]
   -- `ContinuousLinearMap.comp_apply` does not match the left side, whose tangent spaces agree

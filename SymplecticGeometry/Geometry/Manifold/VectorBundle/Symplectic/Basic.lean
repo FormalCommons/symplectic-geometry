@@ -1045,7 +1045,7 @@ theorem exists_isSymplecticFrameOn_of_darboux [FiniteDimensional ℝ F] {κ : Ty
   have hΦL (x : M) (hx : x ∈ U) (v : StdSpace κ) : Φ x v = L x v := by
     simp only [Φ, hx, ↓reduceDIte]
     rw [LinearEquiv.coe_toContinuousLinearEquiv',
-      ← LinearEquiv.coe_coe, LinearEquiv.coe_ofInjectiveOfFinrankEq]
+      ← LinearEquiv.coe_toLinearMap, LinearEquiv.coe_ofInjectiveOfFinrankEq]
   have hΦ (x : M) (hx : x ∈ U) (v : StdSpace κ) :
       Φ x v = ∑ i, (v.x i • a i x + v.y i • b i x) := by
     rw [hΦL x hx, hL]

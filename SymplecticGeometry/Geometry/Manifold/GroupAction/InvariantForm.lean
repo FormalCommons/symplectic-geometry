@@ -105,7 +105,7 @@ theorem mlieDerivForm_fundamentalVectorField_eq_zero_of_boundarylessManifold {k 
       ((contMDiff_fundamentalVectorField (m := 1) (n := ∞) (by simp) ξ).mdifferentiable
         one_ne_zero)
       (BoundarylessModel.mfderiv_interiorDiffeomorph_fundamentalVectorField I' ∞ ξ),
-    mlieDerivForm_fundamentalVectorField_eq_zero hβ ξ, mpullback_zero]
+    mlieDerivForm_fundamentalVectorField_eq_zero hβ ξ, map_zero]
 
 /-- If a closed one-form `γ` is invariant under every element of `G`, then for each `ξ` in the
 Lie algebra of `G` the function `x ↦ γ_x(X_ξ x)`, which pairs `γ` with the fundamental vector

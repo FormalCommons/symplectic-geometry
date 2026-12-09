@@ -360,7 +360,7 @@ private theorem mextDeriv_apply_rightFundamentalVectorField_prod_inl (ξ : Group
       ((A.contMDiff _).of_le (by simp)), RoughForm.mpullback_prodMk_left_apply_two,
       mvfderiv_comp_apply x (mdifferentiable_apply_rightFundamentalVectorField_prod ξ _)
         (hι.mdifferentiableAt (by simp)), mfderiv_prodMk_left_apply] at hC
-    simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero] at hC
+    simp only [Pi.zero_apply, FunLike.coe_zero] at hC
     rw [eq_neg_iff_add_eq_zero]
     exact hC.symm
   · rw [Function.comp_apply, SmoothForm.coe_mpullback, RoughForm.mpullback_prodMk_left_apply_one]
@@ -430,7 +430,7 @@ private theorem mextDeriv_apply_rightFundamentalVectorField_prod_inr (ξ : Group
       have h := mpullback_apply_one (I := IN) (I' := 𝓘(ℝ).prod IN) (Prod.mk (0 : ℝ))
         (mlieDerivForm (Manifold.prodVectorField (constVectorField (1 : ℝ))
           (0 : Π y : N, TangentSpace IN y)) (SmoothForm.mpullback _ hφ A).val) n v
-      rw [hV, ContinuousAlternatingMap.coe_zero, Pi.zero_apply] at h
+      rw [hV, FunLike.coe_zero, Pi.zero_apply] at h
       exact h.symm
     -- Its right side is the identity, pushed forward along `(s, m) ↦ (γ s, m)`.
     rw [hC, SmoothForm.coe_mpullback, ← mpullback_mextDeriv_at
@@ -492,7 +492,7 @@ theorem mlieDerivForm_rightFundamentalVectorField_prod_eq_zero (ξ : GroupLieAlg
         TangentSpace ((IB.prod IG).prod IN) q)) A.val = 0 := by
   funext q
   ext v
-  rw [Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply, ← Matrix.cons_head_tail v,
+  rw [Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply, ← Matrix.cons_head_tail v,
     Subsingleton.elim (Matrix.vecTail v) ![],
     mlieDerivForm_apply_eq_mextDeriv_add (fun _ ↦ rfl) (A.mdifferentiableAt q)
       (mdifferentiable_rightFundamentalVectorField_prod ξ q),
