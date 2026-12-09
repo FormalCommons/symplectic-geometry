@@ -10,9 +10,11 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embeddin
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
 public import Mathlib.Topology.VectorBundle.Riemannian
 
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Equiv
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.Riemannian.FiniteDimensional
 
 /-!
@@ -35,8 +37,8 @@ linearization `L_z : T_z X → E'_z` itself, whose kernel is the tangent range
 (`TauCeti.SmoothEmbedding.sectionLinearization_ofTransverseSection_eq_zero_iff`); it is the
 analogue for zero sets of sections of Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel`
 for level sets.
-Its continuity is `SymplecticGeometry.continuous_sectionLinearization_pullback`, read through the
-quotient map of the normal bundle.
+Its continuity is `TauCeti.SmoothEmbedding.continuous_normalSpaceEquivOfKer`, fed by
+`SymplecticGeometry.continuous_sectionLinearization_pullback`.
 
 With Tau Ceti's vector bundle structure on the normal bundle (`normalSpaceFiberBundle`,
 `normalSpaceVectorBundle`, model fibre `F'`), the same isomorphisms, now with values in the
@@ -150,6 +152,16 @@ theorem sectionLinearization_ofTransverseSection_eq_zero_iff (z : ↥{x : X | s 
       v ∈ (ofTransverseSection hm hsm hs hE).isImmersion.tangentRange z hm := by
   rw [tangentRange_ofTransverseSection, LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
 
+/-- The normal space of the zero set of a transverse section at `z` has the dimension of the fibre
+of `E'` at `z`. -/
+theorem finrank_normalSpace_ofTransverseSection (z : ↥{x : X | s x = 0}) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    finrank 𝕜 ((ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) =
+      finrank 𝕜 (E' (ofTransverseSection hm hsm hs hE z)) :=
+  letI := transverseZeroSetChartedSpace hm hsm hs hE
+  ((ofTransverseSection hm hsm hs hE).finrank_normalSpace_eq hm (Nat.eq_sub_of_add_eq' hE) z).trans
+    (VectorBundle.finrank_eq 𝕜 F' E' _).symm
+
 end TauCeti.SmoothEmbedding
 
 namespace SymplecticGeometry
@@ -173,8 +185,7 @@ noncomputable def normalSpaceEquivOfTransverseSection (z : ↥{x : X | s x = 0})
     (V := E' (ofTransverseSection hm hsm hs hE z))
     (sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z))
     (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE z)
-    (((ofTransverseSection hm hsm hs hE).finrank_normalSpace_eq hm (Nat.eq_sub_of_add_eq' hE)
-      z).trans (VectorBundle.finrank_eq 𝕜 F' E' _).symm)
+    (finrank_normalSpace_ofTransverseSection hm hsm hs hE z)
 
 /-- `SymplecticGeometry.normalSpaceEquivOfTransverseSection` is Tau Ceti's
 `Manifold.IsImmersion.normalSpaceEquivOfKer` of the linearization of `s`. -/
@@ -189,8 +200,7 @@ theorem normalSpaceEquivOfTransverseSection_def (z : ↥{x : X | s x = 0}) :
         (V := E' (ofTransverseSection hm hsm hs hE z))
         (sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z))
         (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE z)
-        (((ofTransverseSection hm hsm hs hE).finrank_normalSpace_eq hm (Nat.eq_sub_of_add_eq' hE)
-          z).trans (VectorBundle.finrank_eq 𝕜 F' E' _).symm) :=
+        (finrank_normalSpace_ofTransverseSection hm hsm hs hE z) :=
   (rfl)
 
 /-- The normal-space equivalence of a transverse section sends the normal class of an ambient
@@ -265,21 +275,22 @@ theorem continuous_normalSpaceEquivOfTransverseSection :
         (normalSpaceEquivOfTransverseSection hm hsm hs hE v.proj v.snd) := by
   let := transverseZeroSetChartedSpace hm hsm hs hE
   have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
-  set f := ofTransverseSection hm hsm hs hE
-  rw [f.continuous_normalBundle_iff hm]
-  -- On an ambient representative `(z, v)` the map is `(z, L_z v)`.
-  have hrep : (fun v : TotalSpace F' fun z ↦ f.isImmersion.NormalSpace z hm ↦ TotalSpace.mk' F'
-      (f v.proj)
-      (normalSpaceEquivOfTransverseSection hm hsm hs hE v.proj v.snd)) ∘ f.normalQuotientMap hm =
-      fun p ↦ TotalSpace.mk' F' (f p.proj)
-        (sectionLinearization (F := F') J _root_.id s (f p.proj) p.snd) := by
-    funext p
-    rw [comp_apply, normalQuotientMap_apply]
-    exact congrArg (TotalSpace.mk' F' (f p.proj))
-      (normalSpaceEquivOfTransverseSection_normalClass hm hsm hs hE p.proj p.snd)
-  rw [hrep]
-  exact continuous_sectionLinearization_pullback (ENat.one_le_iff_ne_zero_withTop.mpr hm) hsm
-    (map_continuous f) (ofTransverseSection_apply_eq_zero hm hsm hs hE)
+  let f := ofTransverseSection hm hsm hs hE
+  have : ∀ x, IsTopologicalAddGroup (E' x) := VectorBundle.isTopologicalAddGroup 𝕜 F' E'
+  have : ∀ x, ContinuousSMul 𝕜 (E' x) := VectorBundle.continuousSMul 𝕜 F' E'
+  have (z : ↥{x : X | s x = 0}) : T2Space (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
+    FiberBundle.t2Space F' E' (f z)
+  have (z : ↥{x : X | s x = 0}) : FiniteDimensional 𝕜 (((f : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
+    VectorBundle.finiteDimensional 𝕜 F' E' (f z)
+  simp only [normalSpaceEquivOfTransverseSection_def]
+  exact (Pullback.continuous_lift F' E' f).comp
+    (f.continuous_normalSpaceEquivOfKer (E₂ := (f : ↥{x : X | s x = 0} → X) *ᵖ E') (W := F') hm
+      (fun z ↦ sectionLinearization (F := F') J _root_.id s (f z))
+      (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE)
+      (finrank_normalSpace_ofTransverseSection hm hsm hs hE)
+      (Pullback.continuous_iff.2 ⟨Pullback.continuous_proj _ _ _,
+        continuous_sectionLinearization_pullback (ENat.one_le_iff_ne_zero_withTop.mpr hm) hsm
+          (map_continuous f) (ofTransverseSection_apply_eq_zero hm hsm hs hE)⟩))
 
 /-- **The normal isomorphism of the zero set is smooth.** For
 `k + 1 ≤ m`, with the vector bundle structure of Tau Ceti's
@@ -320,8 +331,7 @@ theorem contMDiff_normalSpaceEquivOfTransverseSection {k : ℕ∞ω} (hk : k + 1
   exact f.contMDiff_normalSpaceEquivOfKer (E₂ := (f : ↥{x : X | s x = 0} → X) *ᵖ E') hm hk
     (Nat.eq_sub_of_add_eq' hE) (fun z ↦ sectionLinearization (F := F') J _root_.id s (f z))
     (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE)
-    (fun z ↦ (f.finrank_normalSpace_eq hm (Nat.eq_sub_of_add_eq' hE) z).trans
-      (VectorBundle.finrank_eq 𝕜 F' E' _).symm)
+    (finrank_normalSpace_ofTransverseSection hm hsm hs hE)
     (contMDiff_sectionLinearization_pullbackBundle hk hsm f
       (f.contMDiff.of_le (le_self_add.trans hk)) (ofTransverseSection_apply_eq_zero hm hsm hs hE))
 
@@ -396,8 +406,7 @@ noncomputable def normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk :
   (ofTransverseSection hm hsm hs hE).normalBundleDiffeomorphOfKer hm hk (Nat.eq_sub_of_add_eq' hE)
     (fun z ↦ sectionLinearization (F := F') J _root_.id s (ofTransverseSection hm hsm hs hE z))
     (sectionLinearization_ofTransverseSection_eq_zero_iff hm hsm hs hE)
-    (fun z ↦ ((ofTransverseSection hm hsm hs hE).finrank_normalSpace_eq hm
-      (Nat.eq_sub_of_add_eq' hE) z).trans (VectorBundle.finrank_eq 𝕜 F' E' _).symm)
+    (finrank_normalSpace_ofTransverseSection hm hsm hs hE)
     (contMDiff_sectionLinearization_pullbackBundle hk hsm (ofTransverseSection hm hsm hs hE)
       ((ofTransverseSection hm hsm hs hE).contMDiff.of_le (le_self_add.trans hk))
       (ofTransverseSection_apply_eq_zero hm hsm hs hE))
@@ -435,9 +444,7 @@ theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k +
       FiniteDimensional 𝕜 (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
     VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   rw [normalSpaceDiffeomorphOfTransverseSection]
-  exact (normalBundleDiffeomorphOfKer_apply _ _ _ _ _ _ _ _ v).trans
-    -- The two sides differ only in reading the fibres of the pull-back of `E'` as those of `E'`.
-    (by rw [normalSpaceEquivOfTransverseSection_def]; rfl)
+  exact normalBundleDiffeomorphOfKer_apply _ _ _ _ _ _ _ _ v
 
 /-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a vector
 `w` of the fibre of the pull-back of `E'` at `z` to `(z, φ_z⁻¹ w)`, for `φ_z` the normal-space
@@ -472,9 +479,7 @@ theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk 
       FiniteDimensional 𝕜 (((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') z) :=
     VectorBundle.finiteDimensional 𝕜 F' E' (ofTransverseSection hm hsm hs hE z)
   rw [normalSpaceDiffeomorphOfTransverseSection]
-  exact (normalBundleDiffeomorphOfKer_symm_apply _ _ _ _ _ _ _ _ w).trans
-    -- The two sides differ only in reading the fibres of the pull-back of `E'` as those of `E'`.
-    (by rw [normalSpaceEquivOfTransverseSection_def]; rfl)
+  exact normalBundleDiffeomorphOfKer_symm_apply _ _ _ _ _ _ _ _ w
 
 /-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the identity of the
 zero set. -/
