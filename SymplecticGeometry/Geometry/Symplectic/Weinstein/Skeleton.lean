@@ -8,9 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import TauCeti.Geometry.Manifold.IntegralCurve.Interior
-import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
-import SymplecticGeometry.Geometry.Manifold.Flow.Basic
-import TauCeti.Geometry.Manifold.Flow.Covering
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 
 /-!
 # Forward orbits in the interior of a Weinstein domain and in its completion
@@ -25,14 +23,14 @@ The skeleton of `W` is the set of interior points from which an integral curve o
 `[0, ∞)` starts. This file identifies these points with those of the interior whose forward orbit
 under `φ` stays in `{F < c}`, and identifies the curves with the orbits.
 
-The inclusion `j` is an injective local diffeomorphism carrying `Y'` to `Ŷ`, so a curve `Γ` in
-the interior is an integral curve of `Y'` exactly when `j ∘ Γ` is one of `Ŷ`
-(`SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`): one direction is
-Tau Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`, the other Tau Ceti's
-`IsLocalDiffeomorph.isMIntegralCurveOn_of_comp`, with `Γ` continuous since `j` is an open
-embedding. Uniqueness of integral curves on `[0, ∞)`
-(`IsMIntegralCurveOn.flowOf_eq_of_Ici`) then makes `j ∘ Γ` the orbit of `j (Γ 0)` at times
-`t ≥ 0`, and that orbit stays in `{F < c}`, since `F < c` on the image of the interior
+The inclusion `j` carries `Y'` to `Ŷ`, so a curve `Γ` in the interior is an integral curve of
+`Y'` exactly when `j ∘ Γ` is one of `Ŷ`, and the image under `j` of an integral curve of `Y'` on
+`[0, ∞)` is, at times `t ≥ 0`, the orbit under the flow of `Ŷ` of `j (Γ 0)`
+(`SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff` and
+`SymplecticGeometry.IsStrongFilling.flowOf_completionField_toCompletion_eq`, in
+`SymplecticGeometry.Geometry.Symplectic.Liouville.Domain`). That flow is `φ`
+(`SymplecticGeometry.IsWeinsteinStructure.flowOf_eq_flow`), and the orbit stays in `{F < c}`,
+since `F < c` on the image of the interior
 (`SymplecticGeometry.IsWeinsteinDomain.lt_of_mem_interior_completion`). Conversely, the points
 of `Ŵ` where `F < c` are images of interior points
 (`SymplecticGeometry.IsStrongFilling.exists_mem_interior_toCompletion_eq_of_lt`), since `F ≥ c`
@@ -44,12 +42,6 @@ in `W`.
 
 ## Main results
 
-* `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`: a curve in the
-  interior of `W` is an integral curve of `Y'` exactly when its image in the completion is one of
-  `Ŷ`.
-* `SymplecticGeometry.IsStrongFilling.toCompletion_apply_eq_flow`: the image in the completion of
-  an integral curve of `Y'` on `[0, ∞)` is, at each time `t ≥ 0`, the orbit under `φ` of the image
-  of its initial point.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isMIntegralCurveOn_Ici_iff`: an interior point `x`
   is the initial point of an integral curve of `Y'` on `[0, ∞)` exactly when `F (φ_t (j x)) < c`
   for all `t ≥ 0`.
@@ -70,67 +62,6 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
-
-namespace IsStrongFilling
-
-variable (h : IsStrongFilling σ univ Y)
-
-/-- The inclusion of the interior of `W` in the completion is a local diffeomorphism. -/
-theorem isLocalDiffeomorph_toCompletion_comp_subtypeVal :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞
-      (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) := fun p ↦
-  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
-    (hg := h.isLocalDiffeomorphAt_toCompletion p.property)
-
-/-- The inclusion of the interior of `W` in the completion is an open embedding. -/
-theorem isOpenEmbedding_toCompletion_comp_subtypeVal :
-    Topology.IsOpenEmbedding
-      (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
-  h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isLocalHomeomorph.isOpenEmbedding_of_injective
-    (h.injective_toCompletion.comp Subtype.val_injective)
-
-/-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the
-interior to the Liouville field of the completion. -/
-theorem mfderiv_toCompletion_comp_subtypeVal_apply (p : (𝓡∂ (n + 1)).interior W) :
-    mfderiv (𝓡 (n + 1)) (𝓡 (n + 1)) (h.toCompletion ∘ Subtype.val) p
-        ((𝓡∂ (n + 1)).restrictInterior Y p) =
-      h.completionField (h.toCompletion p) := by
-  rw [ModelWithCorners.mfderiv_comp_subtypeVal_interior p
-    (h.contMDiff_toCompletion.mdifferentiableAt (by simp)), ModelWithCorners.restrictInterior_apply]
-  exact h.mfderiv_toCompletion_apply p.val
-
-/-- **Integral curves in the interior and in the completion.** A curve `Γ` in the interior of `W`
-is an integral curve on `s` of the restriction of `Y` to the interior exactly when its image in
-the completion is an integral curve on `s` of the Liouville field of the completion. -/
-theorem isMIntegralCurveOn_toCompletion_comp_iff {Γ : ℝ → (𝓡∂ (n + 1)).interior W}
-    {s : Set ℝ} :
-    IsMIntegralCurveOn (h.toCompletion ∘ Subtype.val ∘ Γ) h.completionField s ↔
-      IsMIntegralCurveOn Γ ((𝓡∂ (n + 1)).restrictInterior Y) s := by
-  refine ⟨fun hΓ ↦ ?_, fun hΓ ↦ ?_⟩
-  · refine h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isMIntegralCurveOn_of_comp
-      (by simp) (fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)) ?_ hΓ
-    exact h.isOpenEmbedding_toCompletion_comp_subtypeVal.isInducing.continuousOn_iff.2
-      hΓ.continuousOn
-  · exact hΓ.map_of_mfderiv_eq (f := h.toCompletion ∘ Subtype.val)
-      (fun t _ ↦ (h.isLocalDiffeomorph_toCompletion_comp_subtypeVal (Γ t)).mdifferentiableAt
-        (by simp))
-      fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)
-
-/-- **Forward integral curves in the interior are orbits of the completion.** Let `F` make the
-completion, with its form and Liouville field, a Weinstein structure, with flow `φ`. If `Γ` is an
-integral curve on `[0, ∞)` of the restriction of `Y` to the interior of `W`, then for `t ≥ 0` its
-image at time `t` in the completion is `φ_t` of the image of `Γ 0`. -/
-theorem toCompletion_apply_eq_flow {F : h.Completion → ℝ}
-    (hŴ : IsWeinsteinStructure h.completionForm h.completionField F)
-    {Γ : ℝ → (𝓡∂ (n + 1)).interior W}
-    (hΓ : IsMIntegralCurveOn Γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0)) {t : ℝ}
-    (ht : 0 ≤ t) :
-    h.toCompletion (Γ t) = hŴ.flow t (h.toCompletion (Γ 0)) := by
-  rw [← hŴ.flowOf_eq_flow]
-  exact ((h.isMIntegralCurveOn_toCompletion_comp_iff.2 hΓ).flowOf_eq_of_Ici
-    (hŴ.contMDiff_field.of_le (by simp)) ht).2.symm
-
-end IsStrongFilling
 
 namespace IsWeinsteinDomain
 
@@ -161,7 +92,7 @@ theorem exists_isMIntegralCurveOn_Ici_iff (hW : IsWeinsteinDomain σ Y f c) (hε
   set h := hW.isStrongFilling
   set j : (𝓡∂ (n + 1)).interior W → h.Completion := h.toCompletion ∘ Subtype.val
   refine ⟨fun ⟨γ, hγ0, hγ⟩ t ht ↦ ?_, fun hlt ↦ ?_⟩
-  · rw [← hγ0, ← h.toCompletion_apply_eq_flow hŴ hγ ht]
+  · rw [← hγ0, ← hŴ.flowOf_eq_flow, h.flowOf_completionField_toCompletion_eq hγ ht]
     exact hW.lt_of_mem_interior_completion hδ hFf (hW.apply_completionEnd_zero_of_eq hFend) hFpos
       (γ t).property
   -- The orbit stays where `F < c`, so in the image of the interior: lift it there.
