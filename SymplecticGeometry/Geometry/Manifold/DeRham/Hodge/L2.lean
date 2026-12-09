@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
+import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Green
+import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Pairing
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Chart
 public import Mathlib.MeasureTheory.Function.Holder

@@ -240,7 +240,7 @@ theorem exists_complexFrame_mfderiv_apply_zero_mem {ι : EuclideanSpace ℝ (Fin
         (Submodule.inclusion hP (P.projectionOnto C hC (bC w))))
     rw [LinearEquiv.apply_symm_apply] at h
     simp only [S, Sₗ, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
-      Function.comp_apply, LinearEquiv.coe_coe]
+      Function.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [← haC_apply, ← h, Submodule.coe_inclusion, Submodule.coe_projectionOnto_apply,
       hbC_apply]
   -- The shear `T`, invertible, complex linear and the identity on the first factor.

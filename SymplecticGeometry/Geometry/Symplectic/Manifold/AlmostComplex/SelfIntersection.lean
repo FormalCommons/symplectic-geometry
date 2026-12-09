@@ -307,8 +307,8 @@ theorem selfIntersectionNumber_compDiffeomorphOfBoundaryless_symm [T2Space M] [C
       finrank_euclideanSpace_fin o e hn,
     ← TopCat.singularCohomologyMap_comp_apply]
   -- The pull-back along `e` and then along its inverse is the identity.
-  have hid : TopCat.ofHom (e.toHomeomorph : C(C, M)) ≫
-      TopCat.ofHom (e.symm.toHomeomorph : C(M, C)) = 𝟙 (TopCat.of C) := by
+  have hid : TopCat.ofHom e.toHomeomorph.toContinuousMap ≫
+      TopCat.ofHom e.symm.toHomeomorph.toContinuousMap = 𝟙 (TopCat.of C) := by
     ext x
     simp
   rw [hid, TopCat.singularCohomologyMap_id, ModuleCat.id_apply]
@@ -490,7 +490,7 @@ theorem selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq
         (((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
           hE).fundamentalClass hE) =
       (oM.toHomologicalOrientation finrank_euclideanSpace_fin).mapFundamentalClass
-        finrank_euclideanSpace_fin (f : C(M, X))) :
+        finrank_euclideanSpace_fin (ContinuousMap.ofClass f)) :
     f.selfIntersectionNumber hE J hJ oM =
       ((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
           hE).uliftCupPairing hE (p := 2) (q := 2) rfl b b := by
@@ -506,6 +506,7 @@ theorem selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq
       (by rw [Complex.finrank_real_complex]),
     dualClass_cap_fundamentalClass f hn hdim hf (m := 1) (d := 3) finrank_euclideanSpace_fin hE
       oX oM, hb]
+  rfl
 
 end DualClass
 

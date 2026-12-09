@@ -88,7 +88,7 @@ theorem pathMaslovIndex_eq_of_homotopy {Λ₀ Λ₁ Λ₀' Λ₁' : ℒ ι} (γ�
     (hF₁ : ∀ s, Module.finrank ℝ
       ↥((F (s, 1) : Submodule ℝ (StdSpace ι)) ⊓ (V : Submodule ℝ (StdSpace ι))) = k') :
     pathMaslovIndex γ₀ V = pathMaslovIndex γ₁ V := by
-  let H : ContinuousMap.Homotopy (γ₀ : C(I, ℒ ι)) (γ₁ : C(I, ℒ ι)) :=
+  let H : ContinuousMap.Homotopy γ₀.toContinuousMap γ₁.toContinuousMap :=
     { toContinuousMap := F
       map_zero_left := h₀
       map_one_left := h₁ }
