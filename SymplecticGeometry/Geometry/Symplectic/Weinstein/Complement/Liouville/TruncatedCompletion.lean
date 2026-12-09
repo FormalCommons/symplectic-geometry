@@ -153,7 +153,8 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
-  (f : C^∞⟮IB, B; I, M⟯)
+  {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
@@ -189,12 +190,12 @@ variable {n : ℕ}
   (hn : Module.finrank ℝ E = n + 1)
   (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
   {τ : SmoothForm IB B ℝ 2}
-  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
+  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature = -(2 * π * k) • τ)
   (hτ : SmoothTwoForm.IsNondegenerate τ)
   (hΨ : SmoothTwoForm.IsSymplecticMapOn
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
           σ Ψ
       Ψ.source)
   (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
@@ -214,7 +215,7 @@ variable {n : ℕ}
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
+          (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val p ![v])
 
 include hn hk hα hασ hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
 
@@ -257,7 +258,7 @@ theorem exists_isStrongFilling_tubeExterior :
         σW ∧
       ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
         correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩ := by
-  obtain ⟨F, hF, -, -, hFε⟩ := exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos f hk hα
+  obtain ⟨F, hF, -, -, hFε⟩ := exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos f hf hk hα
     hcurv hτ hΨ hs h0 hσ hh hr₁ hbandr hprim
   obtain ⟨ε, hε, hε4, hkε⟩ := exists_pos_lt_and_pi_mul_sq_lt_one (k := k) (div_pos hr₁ four_pos)
   have hεr : ε < r₁ := by linarith
@@ -295,7 +296,7 @@ theorem exists_isStrongFilling_tubeExterior :
   -- pulls the restriction of `σ` back to the form of `W_ε` by definition of that form.
   exact ⟨{x | F x ≤ c}, inferInstance, _, inferInstance, inferInstance, inferInstance,
     _, _, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr,
-    coe_collarFlow_tubeSliceDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hF hc
+    coe_collarFlow_tubeSliceDiffeomorph f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hF hc
       hXF hε hεr hεS hlevel,
     Subtype.val_injective.comp Subtype.val_injective, coe_sublevel_ne_discBundlePolar f hs hsub,
     mem_range_coe_sublevel_or_exists_discBundlePolar_eq f hs hsub,
@@ -321,7 +322,7 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
   rw [hasCollapsingFilling_def]
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨W, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr, hcollar,
-    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
+    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hf hn hk hα hασ
     hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   -- The truncation `{completionHeight ≤ T}` of the completion of `W`.
   have hT₀ := neg_log_one_sub_pi_mul_sq_pos hk' hε hkε
@@ -337,11 +338,11 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
       (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
       hband hcover, _, hW.completionHeight ∘ Subtype.val,
     hW.isStrongFilling_setOf_completionHeight_le hT, ⟨fun x ↦ ?_,
-    isSymplecticMap_truncationInteriorDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+    isSymplecticMap_truncationInteriorDiffeomorph f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
     fun x ↦ ?_⟩,
-    mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
-      hh hbandr hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
+    mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hf hn hk hα hασ hcurv hτ hΨ hs h0
+      hσ hh hbandr hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
     hT₀,
     hW.contMDiff_completionHeight.comp (contMDiff_subtypeVal_scalarRegularSublevel
       (IsStrongFilling.isRegularValue_completionHeight hT) finrank_euclideanSpace_fin (by simp)

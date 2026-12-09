@@ -256,7 +256,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     (Eq.trans ?_
       (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g g.contMDiff) _ ⟨p, hp⟩ v).symm)
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
-    ((phaseForm_powerConnection_mpullback_pullbackLift k g hu v).symm.trans ?_)
+    ((phaseForm_powerConnection_mpullback_pullbackLift k g g.contMDiff hu v).symm.trans ?_)
   -- The pulled-back unit section of `s` is `sign r` times the unit section of `ŝ'`.
   -- `V` fixes the fibre type that `(e q).symm` expects, which the elaborator does not infer.
   have hw : (fun q ↦ (e q).symm (NormedSpace.normalize (V := PowerBundle P k (g q)) (s (g q)))) =
@@ -276,7 +276,8 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
 
 variable {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB'] [TopologicalSpace HB']
   {IB' : ModelWithCorners ℝ EB' HB'} [TopologicalSpace B'] [ChartedSpace HB' B']
-  [IsManifold IB' ∞ B'] (f : C^∞⟮IB', B'; IB, B⟯)
+  [IsManifold IB' ∞ B'] {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
+  (hf : ContMDiff IB' IB ∞ f) [ContMDiffFiberBundle ∞ Circle ((f : B' → B) *ᵖ P) IB' (𝓡 1)]
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsManifold IX ∞ X]
   [IsManifold IB' ∞ B'] in
@@ -393,7 +394,7 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
           ⟨j φ, mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)⟩
           ![mfderiv (IB'.prod (𝓡 1)) IX j φ w] =
       -(2 * Real.pi * k)⁻¹ *
-        (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f f.contMDiff) k).val φ
+        (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f hf) k).val φ
           ![w] := by
   have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)
   have hŝp := mem_nonzeroOpens.1 hp
@@ -401,9 +402,9 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
     g ℂ g.contMDiff hŝ) (j φ)).normalize_bundle hŝp).mdifferentiableAt (by simp)
   refine
     (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g g.contMDiff) _ ⟨j φ, hp⟩ _).trans ?_
-  rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hα]
+  rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hf hα]
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t) ?_
-  rw [phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]
+  rw [phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv k g g.contMDiff hjφ hû]
   have hU := totalSpaceMk_normalize_eq_frame g f hc hj
   exact TotalSpace.congr_fiber₂ (E := PowerBundle P k) (fun _ v x ↦ ⟪Complex.I • v, x⟫_ℝ) (hU φ)
     (CovariantDerivative.totalSpaceMk_alongMap_congr (powerConnection α k) hU φ w)

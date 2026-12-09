@@ -270,10 +270,8 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((L b).symm ℓ)
         ((L b).symm (Complex.I • ℓ))) :
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
-      -- Bundled form `⇑f.toContMDiffMap *ᵖ P` on purpose, to fit the downstream results that
-      -- still take a bundled `C^∞` map, such as `HasDiscBundleEmbedding`,
-      -- `exists_isStrongFilling_tubeExterior` and
-      -- `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, until #15482 and #15484.
+      -- Bundled form `⇑f.toContMDiffMap *ᵖ P` on purpose, to fit `HasDiscBundleEmbedding`,
+      -- which still takes a bundled `C^∞` map, until #15483 and #15484.
       ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
           (discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k) M ∞,
         (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k |
@@ -390,10 +388,8 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit the downstream results that
-    -- still take a bundled `C^∞` map, such as `HasDiscBundleEmbedding`,
-    -- `exists_isStrongFilling_tubeExterior` and
-    -- `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, until #15482 and #15484.
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose, to fit `HasDiscBundleEmbedding`,
+    -- which still takes a bundled `C^∞` map, until #15483 and #15484.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
         (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
       inferInstance
