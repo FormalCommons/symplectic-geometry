@@ -224,7 +224,8 @@ conclusion, and becomes a corollary. Where its only conditions are
 counting bounds, tails `R ≤ rescaledDist` and separations
 `R ≤ rescaledDist I k x x'`, it holds on any `M`, since each of them in
 the real distance gives the extended one, the last two by
-`ofReal_le_rescaledEDist_of_le`. Where it has a nearness condition, or a
+`ofReal_le_rescaledEDist_of_le`. The sums over `T.erase x`, with a nearness
+condition, hold on any `M` too. Where it has another nearness condition, or a
 conclusion in the real distance, it holds on a preconnected `M` (gaining
 `[PreconnectedSpace M]` where it lacked it), through `rescaledEDist_le_ofReal_iff`,
 `ofReal_le_rescaledEDist_iff` and `rescaledEDist_lt_ofReal_iff`. So the
