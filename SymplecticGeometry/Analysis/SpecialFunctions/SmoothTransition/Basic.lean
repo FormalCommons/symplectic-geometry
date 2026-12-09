@@ -13,6 +13,7 @@ import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
+public import TauCeti.Analysis.SpecialFunctions.SmoothLowerTruncation
 
 /-!
 # Cutoffs and reparametrizations built from the smooth transition function

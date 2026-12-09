@@ -390,7 +390,7 @@ theorem complexEulerClass_normalComplexStructure_compDiffeomorphOfBoundaryless
         ((f.compDiffeomorphOfBoundaryless e (by simp)).normalComplexStructure hn J hν'
           (f.mapsTo_tangentRange_compDiffeomorphOfBoundaryless e (by simp) (A := (J ·)) hJ)).Fiber
           hG =
-      TopCat.singularCohomologyMap (TopCat.ofHom (e.toHomeomorph : C(M', M))) (2 * r + 2)
+      TopCat.singularCohomologyMap (TopCat.ofHom e.toHomeomorph.toContinuousMap) (2 * r + 2)
         (complexEulerClass G (f.normalComplexStructure hn J hν hJ).Fiber hG) := by
   have h1 : 1 ≤ (∞ : ℕ∞ω) := by simp
   let := f.normalSpaceFiberBundle hn hν
@@ -406,7 +406,7 @@ theorem complexEulerClass_normalComplexStructure_compDiffeomorphOfBoundaryless
       ((f.normalSpaceEquivCompDiffeomorphOfBoundaryless_normalComplexStructureAt e h1 J hJ x
         ν).trans (normalComplexStructure_apply f hn J hν hJ (e x) _).symm)
   exact complexEulerClass_eq_singularCohomologyMap_of_fiberwise hG hG
-    (g := (e.toHomeomorph : C(M', M)))
+    (g := e.toHomeomorph.toContinuousMap)
     (Kg.continuous_fiberEquivOfIntertwines _ Kf _ hΦ _
       (f.continuous_normalSpaceEquivCompDiffeomorphOfBoundaryless e h1))
 

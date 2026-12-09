@@ -73,7 +73,8 @@ variable {E E' H H' M M' F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H] [TopologicalSpace H']
   {I : ModelWithCorners ℝ E H} {I' : ModelWithCorners ℝ E' H'}
   [TopologicalSpace M] [ChartedSpace H M] [TopologicalSpace M'] [ChartedSpace H' M']
-  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {k l : ℕ}
+  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [ContinuousAdd F]
+  [ContinuousConstSMul ℝ F] {k l : ℕ}
 
 /-- The pullback of a rough form along the first projection of a product, evaluated on tangent
 vectors, is the form evaluated on their first components. -/

@@ -58,12 +58,11 @@ variable {n d : ℕ} (X : SmoothProjectiveHypersurface n d)
 /-- The square relating the inclusion of `X` into `ℂℙⁿ⁺¹` to the inclusion of the hyperplane
 section `Y ∩ {x₀ = 0}` into the Veronese image `Y`. -/
 theorem veroneseHomeomorph_comp_subtypeVal [NeZero d] :
-    (X.veroneseHomeomorph : C(ℙ ℂ (Fin (n + 2) → ℂ), X.veroneseImage)).comp
+    X.veroneseHomeomorph.toContinuousMap.comp
         (ContinuousMap.subtypeVal X.carrier) =
       (ContinuousMap.subtypeVal {y : X.veroneseImage |
         (y : ℙ ℂ (Fin (veroneseDim (n + 2) d - 1 + 1) → ℂ)) ∉ affineOpen 0}).comp
-        (X.veroneseHyperplaneHomeomorph : C(X, {y : X.veroneseImage |
-          (y : ℙ ℂ (Fin (veroneseDim (n + 2) d - 1 + 1) → ℂ)) ∉ affineOpen 0})) :=
+        X.veroneseHyperplaneHomeomorph.toContinuousMap :=
   ContinuousMap.ext fun _ ↦ by simp
 
 /-- **The Lefschetz hyperplane theorem in homotopy, for hypersurfaces.** For `d ≠ 0`, the

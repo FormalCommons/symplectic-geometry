@@ -72,7 +72,7 @@ theorem singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProject
         (Circle.singularHomologyOneIso A).hom := by
   set sC := reducedSingularHomologySphereIsoOfOrientation A Complex.orientation
     Complex.finrank_real_complex
-  set h := TopCat.ofHom (Circle.homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle))
+  set h := TopCat.ofHom Circle.homeomorphSphere.symm.toContinuousMap
   -- The map to `Circle` is radial projection about `p`, then `φ` on unit spheres, then `h`.
   have hdir : TopCat.ofHom (Circle.radialProjectionAt φ p) =
       TopCat.ofHom (complSingletonHomotopyEquivSphere p).toFun ≫

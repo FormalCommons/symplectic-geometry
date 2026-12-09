@@ -123,7 +123,8 @@ theorem localHomologyMap_homeomorph_fundamentalClassRel_comap {d : ℕ}
     ← localHomologyRestriction_comp_localHomologyMap R _ (singleton_subset_iff.2 (mem_range_self x))
       hx, ConcreteCategory.comp_apply, localHomologyRestriction_fundamentalClassRel, comap_apply,
     IsOpenEmbedding.coe_localOrientationEquiv_symm, ← ConcreteCategory.comp_apply,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap R hι hι' φ.isOpenEmbedding _ hφ,
+    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom R hι hι'
+      φ.isOpenEmbedding _ hφ,
     ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
 /-- **The boundary class under a homeomorphism.** Let `h : X ≃ₜ X'` and `φ : M ≃ₜ M'` be

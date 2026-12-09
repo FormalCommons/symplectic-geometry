@@ -33,9 +33,9 @@ of `M` at `x` can be read in `c`: in the source of `c` first, through the invers
 
 ## Main results
 
-* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap`: along such a square,
-  the isomorphism for `ι` followed by the map induced by `h` is the isomorphism for `φ` followed
-  by the isomorphism for `ι'`.
+* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom`: along
+  such a square, the isomorphism for `ι` followed by the map induced by `h` is the isomorphism
+  for `φ` followed by the isomorphism for `ι'`.
 * `TauCeti.localHomologyPointClass_comp_localHomologyIsoOfIsOpenEmbedding_hom`: the isomorphism
   at a point carries the class of the point to the class of its image.
 * `Topology.IsOpenEmbedding.injective_localHomologyMap`: with coefficients in a module, the
@@ -92,8 +92,9 @@ variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 by the map induced by `h` is the identification with `Hₖ(M', M' ∖ {φ x})` followed by the
 identification with `Hₖ(X', X' ∖ {ι' (φ x)})`. -/
 @[reassoc]
-lemma localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap {ι : M → X} {ι' : M' → X'}
-    {φ : M → M'} (hι : IsOpenEmbedding ι) (hι' : IsOpenEmbedding ι') (hφ : IsOpenEmbedding φ)
+lemma localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom {ι : M → X}
+    {ι' : M' → X'} {φ : M → M'} (hι : IsOpenEmbedding ι) (hι' : IsOpenEmbedding ι')
+    (hφ : IsOpenEmbedding φ)
     (h : C(X, X')) (hsq : h ∘ ι = ι' ∘ φ) (x : M) (hx : h ⁻¹' {ι' (φ x)} ⊆ {ι x}) (k : ℕ) :
     (localHomologyIsoOfIsOpenEmbedding R hι x k).hom ≫ localHomologyMap R h hx k =
       (localHomologyIsoOfIsOpenEmbedding R hφ x k).hom ≫

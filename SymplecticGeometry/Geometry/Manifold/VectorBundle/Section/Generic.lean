@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
+import Mathlib.Topology.Baire.CompleteMetrizable
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!

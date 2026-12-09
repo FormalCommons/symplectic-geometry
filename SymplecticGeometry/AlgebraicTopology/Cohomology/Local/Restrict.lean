@@ -133,7 +133,7 @@ theorem injective_singularCohomologyMap_ofSubsetMap_subtypeVal_univ_comp {Y : Ty
     -- `generalize_proofs` replaces them by hypotheses.
     generalize_proofs
     rw [ofSubsetMap_fst_apply, ofSubsetMap_fst_apply]
-    simp only [ConcreteCategory.hom_ofHom, ContinuousMap.coe_mk, Homeomorph.Set.univ_apply]
+    simp only [ConcreteCategory.hom_ofHom]
     exact (ContinuousMap.subtypeVal_apply univ w).symm
   have hinj := ConcreteCategory.injective_of_mono_of_preservesPullback
     (singularCohomologyMapIso R k M j n).hom

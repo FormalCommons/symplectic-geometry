@@ -206,7 +206,7 @@ theorem tendsto_frameTopology_of_tendstoLocallyUniformlyOn (A : FiniteBundleAtla
     have hxU : x ∈ U' ⟨y, hyT⟩ :=
       Trivialization.mem_baseSetOpens_iff.2 (A.dom_subset_baseSet _ hxy.1)
     have hxs : (⟨x, hxU⟩ : U' ⟨y, hyT⟩) ∈ (extChartAt 𝓘(𝕜, E) (c ⟨y, hyT⟩)).source := by
-      rw [Opens.extChartAt_source_eq]
+      rw [Opens.mem_extChartAt_source_iff]
       simpa [c] using A.dom_subset_chart_source _ hxy.1
     refine ⟨⟨y, hyT⟩, hxU, hxs, interior_maximal (preimage_mono interior_subset)
       (isOpen_interior.preimage continuous_subtypeVal) ?_⟩

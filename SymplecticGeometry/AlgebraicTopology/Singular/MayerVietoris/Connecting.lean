@@ -272,7 +272,7 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
         inv (TopPair.singularHomologyMap (TopPair.excisionMap V U) R n)) ≫
         (TopPair.interPair V U).singularHomologyδ R n m h ≫
         SSet.homologyMap (toSSet.map ((TopPair.interPairSndIso V U).hom ≫
-          ofHom (Homeomorph.setCongr (Set.inter_comm V U)))) R m) := by
+          ofHom (Homeomorph.setCongr (Set.inter_comm V U)).toContinuousMap)) R m) := by
   have := TopPair.isIso_singularHomologyMap_excisionMap R V U
     (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n
   have := TauCeti.isIso_homologyMap_smallSingularChainι R ![U, V] (hU.vecCons hV)
@@ -290,7 +290,7 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
     rw [TopCat.isoOfHomeo_inv]
     refine (TopCat.ofHom_comp _ _).symm.trans
       (congrArg TopCat.ofHom (ContinuousMap.ext fun y => Subtype.ext ?_))
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
+    simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
       Homeomorph.setCongr_symm_apply, ContinuousMap.inclusion_apply_coe]
   obtain ⟨g, hgr, hgb⟩ : ∃ g, ((SSet.chainComplexFunctor C).obj R).map
         (toSmallSingularSubcomplex ![U, V] (Matrix.cons_val_zero U ![V]).superset) ≫ g = 0 ∧

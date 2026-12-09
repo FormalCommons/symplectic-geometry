@@ -199,8 +199,8 @@ theorem mextDeriv_fun_smul_apply_eq_zero {k : ℕ} {φ : RoughForm I M F k} {χ 
     mextDeriv (fun y ↦ χ y • φ y) x = 0 := by
   have h₀ : φ.inChartAt x (extChartAt I x x) = 0 := by
     ext v
-    rw [RoughForm.inChartAt_apply, extChartAt_to_inv, hφx, ContinuousAlternatingMap.coe_zero,
-      Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    rw [RoughForm.inChartAt_apply, extChartAt_to_inv, hφx, FunLike.coe_zero,
+      Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply]
   have hχ' : DifferentiableWithinAt ℝ (χ ∘ (extChartAt I x).symm) (Set.range I)
       (extChartAt I x x) := by
     simpa using

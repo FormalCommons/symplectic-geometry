@@ -152,8 +152,8 @@ positive, is positive for `o` at `x`. -/
 theorem IsPositiveAt.sum_smul {ι : Type*} {s : Finset ι} {w : ι → ℝ} {φ : ι → RoughForm I M ℝ k}
     (hφ : ∀ i ∈ s, IsPositiveAt o (φ i) x) (hw : ∀ i ∈ s, 0 ≤ w i) (hw' : ∃ i ∈ s, 0 < w i) :
     IsPositiveAt o (∑ i ∈ s, w i • φ i) x := fun c hc ↦ by
-  rw [Finset.sum_apply, ContinuousAlternatingMap.sum_apply]
-  simp only [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  rw [Finset.sum_apply, sum_apply]
+  simp only [Pi.smul_apply, smul_apply, smul_eq_mul]
   obtain ⟨j, hj, hwj⟩ := hw'
   exact Finset.sum_pos' (fun i hi ↦ mul_nonneg (hw i hi) (hφ i hi c hc).le)
     ⟨j, hj, mul_pos hwj (hφ j hj c hc)⟩
@@ -178,7 +178,7 @@ theorem IsPositiveAt.neg (h : IsPositiveAt o φ x) : IsPositiveAt (-o) (-φ) x :
   have key : -φ x c = |d.det c| * φ x d := by
     simpa [Orientation.signBasis_eq_neg_of_orientation_eq_neg _ d c hc] using
       (φ x).toAlternatingMap.signBasis_mul_apply_eq_abs_det_mul d c
-  rw [Pi.neg_apply, ContinuousAlternatingMap.neg_apply, key]
+  rw [Pi.neg_apply, neg_apply, key]
   exact mul_pos (abs_pos.2 (d.isUnit_det c).ne_zero) (h.apply_pos hd)
 
 /-- If `φ` is positive for `o` at `x`, then `φ` is positive on a basis `c` of the tangent space
@@ -192,7 +192,7 @@ theorem IsPositiveAt.apply_pos_iff (h : IsPositiveAt o φ x)
   · -- Otherwise `c` is positive for `-o`, on which `-φ` is positive, so `φ` is negative on `c`.
     have hneg := h.neg.apply_pos (c := c)
       (by rw [Manifold.Orientation.orientationAt_neg, hc']; exact (neg_neg c.orientation).symm)
-    rw [Pi.neg_apply, ContinuousAlternatingMap.neg_apply] at hneg
+    rw [Pi.neg_apply, neg_apply] at hneg
     linarith
 
 /-- An orientation on which a top form is positive at `x` is unique there: if `φ` is positive
@@ -214,7 +214,7 @@ theorem IsPositiveAt.exists_pos_smul (hφ : IsPositiveAt o φ x) (hψ : IsPositi
   have hφb := hφ.apply_pos hb
   refine ⟨ψ x b / φ x b, div_pos (hψ.apply_pos hb) hφb, ?_⟩
   ext v
-  rw [ContinuousAlternatingMap.smul_apply, (ψ x).apply_eq_det_mul b v, (φ x).apply_eq_det_mul b v,
+  rw [smul_apply, (ψ x).apply_eq_det_mul b v, (φ x).apply_eq_det_mul b v,
     smul_eq_mul]
   field_simp
 

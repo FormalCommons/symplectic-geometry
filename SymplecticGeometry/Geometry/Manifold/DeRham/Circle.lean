@@ -123,7 +123,7 @@ theorem mpullback_planeAngularForm_eq_smul_of_hasFDerivAt {f : ℂ → ℂ} {f' 
   refine ContinuousAlternatingMap.ext fun v ↦ ?_
   -- The tangent vectors of `ℂ` are elements of `ℂ` only up to unfolding `TangentSpace`.
   erw [mpullback_apply, mfderiv_eq_fderiv, hf.fderiv, planeAngularForm_apply_eq_im,
-    ContinuousAlternatingMap.smul_apply, planeAngularForm_apply_eq_im]
+    smul_apply, planeAngularForm_apply_eq_im]
   exact h (v 0)
 
 /-- Multiplication by a complex number `a` of modulus one preserves the `1`-form `x dy - y dx` on
