@@ -39,7 +39,10 @@ a separated set that cannot be enlarged exists (`Finset.exists_separated_forall_
 every point is then at `d_k` less than `r₀` from one of its points, so lies in the image of the
 closed ball of radius `r` of the chart at that point
 (`RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), once `√2 * r₀ ≤ r`. The
-colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, fed by the count.
+colouring is the greedy one of `Finset.exists_coloring_le_of_card_lt_le`, fed by the count at
+radius `R` as in the proof of `Finset.exists_coloring_le_of_card_le_mul_pow`, here for the
+extended distance. The net is built for `rescaledEDist`, and the net for `rescaledDist` follows
+on a preconnected manifold.
 
 ## Main results
 
@@ -57,21 +60,26 @@ colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, f
   for every `k`, a `d_k`-separated set, not assumed finite, is finite;
   `finite_of_le_rescaledDist` is the same for the real rescaled distance, on a compact
   preconnected manifold.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`:
-  if, for all large `k`, the image of a ball of fixed radius of the chart centred at any point of
-  `S k` meets `Z k` at most in its centre, then the points of `S k` are at `d_k` at least a fixed
-  `2 * ρ₁ > 0` from the other points of `Z k`, on a preconnected manifold, by
-  `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt`. With `S = Z`, the
-  sets `Z k` are uniformly separated.
+* `RescaledUnitaryCharts.exists_eventually_le_rescaledEDist_of_chart_symm_mem`: if, for all
+  large `k`, the image of a ball of fixed radius of the chart centred at any point of `S k` meets
+  `Z k` at most in its centre, then the points of `S k` are at extended `d_k` at least a fixed
+  `2 * ρ₁ > 0` from the other points of `Z k`, by
+  `RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`. With `S = Z`,
+  the sets `Z k` are uniformly separated.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`
+  is the same for the real rescaled distance, on a preconnected manifold.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_filter_rescaledEDist_le`: on a
   compact manifold, at most `C * (1 + r) ^ dim` of its points lie in a `d_k`-ball of radius `r`,
   with `C` independent of `k`, of the ball and of `r`; `exists_forall_card_filter_rescaledDist_le`
   is the same for the real rescaled distance, on a compact preconnected manifold.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_separated_chart_cover_coloring`: for every
-  radius `r > 0` and all `k ≥ max k₀ 1`, a finite `r₀`-separated set of centres whose closed
-  balls of radius `r` in the charts `D.chart k x` cover `M`, with the counting bound above and,
-  for every `R ≥ 1`, a colouring by `O(R ^ dim)` colours of which each colour class is
-  `R`-separated; `r₀` and the constant depend on `r`, but not on `k` or `R`.
+* `RescaledUnitaryCharts.exists_separated_chart_cover_coloring_of_rescaledEDist`: on a compact
+  manifold, for every radius `r > 0` and all `k ≥ max k₀ 1`, a finite `r₀`-separated set of
+  centres whose closed balls of radius `r` in the charts `D.chart k x` cover `M`, with the
+  counting bound above and, for every `R ≥ 1`, a colouring by `O(R ^ dim)` colours of which each
+  colour class is `R`-separated, all in the extended distance; `r₀` and the constant depend on
+  `r`, but not on `k` or `R`.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_separated_chart_cover_coloring`
+  is the same for the real rescaled distance, on a compact preconnected manifold.
 
 ## References
 
@@ -310,6 +318,34 @@ theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpac
     (hS : S.Pairwise fun x x' ↦ r₀ ≤ rescaledDist I k x x') : S.Finite :=
   D.finite_of_le_rescaledEDist hg hρ₀ hr₀ (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)
 
+/-- **Points isolated from a set in the charts are far from it, in the extended distance.** Let
+`M` be Hausdorff, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let
+`ρ₀ > 0`, and let `S k` and `Z k` be sets of points for each `k`. Suppose that there is `r > 0`
+such that, for all large `k` and every `a ∈ S k`, the only `w` in the closed ball of radius `r`
+with `(D.chart k a).symm w ∈ Z k` is `w = 0`. Then there is `ρ₁ > 0` such that, for all large
+`k`, every point of `S k` is at rescaled extended distance at least `2 * ρ₁` from every other
+point of `Z k`. The manifold need not be connected. -/
+theorem exists_eventually_le_rescaledEDist_of_chart_symm_mem [T2Space M]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {S Z : ℕ → Set M} {r : ℝ} (hr : 0 < r)
+    (hZ : ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      (D.chart k a).symm w ∈ Z k → w = 0) :
+    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ b ∈ Z k, a ≠ b →
+      ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b := by
+  have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  refine ⟨r / 4, by positivity, ?_⟩
+  filter_upwards [hZ,
+    D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ (2 * (r / 4)),
+    Filter.eventually_ge_atTop k₀] with k hZk hzk hk₀ a ha b hb hab
+  by_contra hlt
+  rw [not_le] at hlt
+  -- `b` lies in the image of the ball of radius `r` of the chart centred at `a`.
+  obtain ⟨z, hz, rfl⟩ := hzk a b hlt
+  have hd := rescaledDist_lt_of_rescaledEDist_lt_ofReal hlt
+  have hzr : z ∈ closedBall (0 : StdSpace ι) r :=
+    mem_closedBall_zero_iff.2 (by nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z)])
+  exact hab (by rw [hZk a ha z hzr hb, D.chart_symm_zero hk₀])
+
 /-- **Points isolated from a set in the charts are far from it.** Let `M` be Hausdorff and
 preconnected, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let
 `ρ₀ > 0`, and let `S k` and `Z k` be sets of points for each `k`. Suppose that there is `r > 0`
@@ -325,17 +361,10 @@ theorem exists_eventually_le_rescaledDist_of_chart_symm_mem [T2Space M] [Preconn
       (D.chart k a).symm w ∈ Z k → w = 0) :
     ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ S k, ∀ b ∈ Z k, a ≠ b →
       2 * ρ₁ ≤ rescaledDist I k a b := by
-  have h2 : √2 ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-  refine ⟨r / 4, by positivity, ?_⟩
-  filter_upwards [hZ, D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (2 * (r / 4)),
-    Filter.eventually_ge_atTop k₀] with k hZk hzk hk₀ a ha b hb hab
-  by_contra hlt
-  rw [not_le] at hlt
-  -- `b` lies in the image of the ball of radius `r` of the chart centred at `a`.
-  obtain ⟨z, hz, rfl⟩ := hzk a b hlt
-  have hzr : z ∈ closedBall (0 : StdSpace ι) r :=
-    mem_closedBall_zero_iff.2 (by nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z)])
-  exact hab (by rw [hZk a ha z hzr hb, D.chart_symm_zero hk₀])
+  obtain ⟨ρ₁, hρ₁, h⟩ := D.exists_eventually_le_rescaledEDist_of_chart_symm_mem hg hρ₀ hr hZ
+  refine ⟨ρ₁, hρ₁, ?_⟩
+  filter_upwards [h] with k h a ha b hb hab
+  exact ofReal_le_rescaledEDist_iff.1 (h a ha b hb hab)
 
 include D in
 /-- **Points of a separated set in a `d_k`-ball, uniformly in `k`.** Let `M` be compact and
@@ -412,6 +441,91 @@ theorem exists_forall_card_filter_rescaledDist_le [CompactSpace M] [T2Space M]
   exact (rescaledEDist_le_ofReal_iff hr).symm
 
 include D in
+/-- **A coloured separated net of rescaled chart balls, in the extended distance.** Let `M` be
+compact and Hausdorff, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, and
+let the rescaled unitary charts have radius `ρ₀ > 0`. For every radius `r > 0` there are
+`r₀ > 0` and `C` such that for every `k ≥ max k₀ 1` there is a finite set `S` of centres with:
+
+* its distinct points at rescaled extended distance `rescaledEDist I k` at least `r₀`;
+* every point of `M` of the form `(D.chart k x).symm z` with `x ∈ S` and `‖z‖ ≤ r`;
+* for every `y` and `ρ ≥ 0`, at most `C * (1 + ρ) ^ dim` points of `S` at rescaled extended
+  distance at most `ρ` from `y`;
+* for every `R ≥ 1`, a colouring `c : M → Fin N` with `N ≤ C * R ^ dim` colours in which
+  distinct points of `S` of the same colour are at rescaled extended distance at least `R`.
+
+Here `dim` is the real dimension of `StdSpace ι`, and `r₀`, `C` depend on `r`, but neither on
+`k` nor on `R`. The manifold need not be connected. -/
+theorem exists_separated_chart_cover_coloring_of_rescaledEDist [CompactSpace M] [T2Space M]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
+    ∃ r₀ > 0, ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∃ S : Finset M,
+      (S : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') ∧
+      (∀ y : M, ∃ x ∈ S, ∃ z ∈ closedBall (0 : StdSpace ι) r, (D.chart k x).symm z = y) ∧
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+          C * (1 + ρ) ^ finrank ℝ (StdSpace ι)) ∧
+      ∀ {R : ℝ}, 1 ≤ R → ∃ N : ℕ, (N : ℝ) ≤ C * R ^ finrank ℝ (StdSpace ι) ∧
+        ∃ c : M → Fin N, (S : Set M).Pairwise fun x x' ↦
+          c x = c x' → ENNReal.ofReal R ≤ rescaledEDist I k x x' := by
+  classical
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  set n := finrank ℝ (StdSpace ι)
+  have h2 : (0 : ℝ) < √2 := by positivity
+  set r₀ := (√2)⁻¹ * min r ρ₁ with hr₀_def
+  have hr₀ : 0 < r₀ := by positivity
+  have hr₀r : √2 * r₀ ≤ r := by
+    rw [hr₀_def, mul_inv_cancel_left₀ h2.ne']
+    exact min_le_left _ _
+  obtain ⟨A, hA⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
+  obtain ⟨B, hB⟩ := D.exists_forall_card_filter_rescaledEDist_le hg hρ₀ hr₀
+  set B' := max B 0
+  have hB' : 0 ≤ B' := le_max_right B 0
+  refine ⟨r₀, hr₀, 2 ^ n * B' + 1, fun {k} hk ↦ ?_⟩
+  have hk₀ : k₀ ≤ k := (le_max_left _ _).trans hk
+  have hk1 : 1 ≤ √(k : ℝ) :=
+    Real.one_le_sqrt.2 (by exact_mod_cast (le_max_right k₀ 1).trans hk)
+  have hr₀ρ : r₀ ≤ (√2)⁻¹ * (ρ₁ * √k) := by
+    rw [hr₀_def]
+    gcongr
+    exact (min_le_right _ _).trans (le_mul_of_one_le_right hρ₁.le hk1)
+  -- A separated set that cannot be enlarged, since the separated sets have bounded size.
+  obtain ⟨S, hS, hmax⟩ := Finset.exists_separated_forall_exists_lt
+    (rescaledEDist_comm (I := I) k)
+    (fun x ↦ by rw [rescaledEDist_self]; exact ENNReal.ofReal_pos.2 hr₀)
+    (K := ⌊A * (1 + √(k : ℝ)) ^ n⌋₊) fun S hS ↦ Nat.le_floor (hA hk S hS)
+  have hcount (y : M) (ρ : ℝ) (hρ : 0 ≤ ρ) :
+      ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+        B' * (1 + ρ) ^ n :=
+    (hB hk S hS y hρ).trans (by gcongr; exact le_max_left _ _)
+  refine ⟨S, hS, fun y ↦ ?_, fun y ρ hρ ↦ (hcount y ρ hρ).trans ?_, fun {R} hR ↦ ?_⟩
+  · -- The cover, from maximality and the comparison of `d_k` with the chart norm.
+    obtain ⟨x, hx, hxy⟩ := hmax y
+    obtain ⟨z, hz, rfl⟩ :=
+      D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁₀ hk₀ x (hcmp hk₀ x) hr₀ρ hxy
+    exact ⟨x, hx, z, mem_closedBall_zero_iff.2 (hz.le.trans hr₀r), rfl⟩
+  · gcongr
+    have h1 : B' ≤ 2 ^ n * B' := le_mul_of_one_le_left hB' (one_le_pow₀ one_le_two)
+    linarith
+  · -- The greedy colouring of the graph of centres at distance less than `R`, whose degrees the
+    -- count at radius `R` bounds.
+    have hpow : B' * (1 + R) ^ n ≤ 2 ^ n * B' * R ^ n := by
+      rw [mul_comm (2 ^ n) B', mul_assoc, ← mul_pow]
+      gcongr
+      linarith
+    have hR0 : 0 ≤ 2 ^ n * B' * R ^ n :=
+      mul_nonneg (mul_nonneg (by positivity) hB') (pow_nonneg (zero_le_one.trans hR) n)
+    refine ⟨⌊2 ^ n * B' * R ^ n⌋₊ + 1, ?_, Finset.exists_coloring_le_of_card_lt_le
+      (rescaledEDist_comm (I := I) k) S fun y _ ↦ Nat.le_floor ?_⟩
+    · have h1 : (1 : ℝ) ≤ R ^ n := one_le_pow₀ hR
+      have h2 := Nat.floor_le hR0
+      push_cast
+      nlinarith
+    · refine le_trans ?_ ((hcount y R (zero_le_one.trans hR)).trans hpow)
+      exact_mod_cast Finset.card_le_card fun x hx ↦ by
+        simp only [Finset.mem_filter] at hx ⊢
+        exact ⟨hx.1, hx.2.2.le⟩
+
+include D in
 /-- **A coloured separated net of rescaled chart balls.** Let `M` be compact, Hausdorff and
 preconnected, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, and let the
 rescaled unitary charts have radius `ρ₀ > 0`. For every radius `r > 0` there are `r₀ > 0` and
@@ -439,47 +553,15 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
       ∀ {R : ℝ}, 1 ≤ R → ∃ N : ℕ, (N : ℝ) ≤ C * R ^ finrank ℝ (StdSpace ι) ∧
         ∃ c : M → Fin N,
           (S : Set M).Pairwise fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x' := by
-  classical
-  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  set n := finrank ℝ (StdSpace ι)
-  have h2 : (0 : ℝ) < √2 := by positivity
-  set r₀ := (√2)⁻¹ * min r ρ₁ with hr₀_def
-  have hr₀ : 0 < r₀ := by positivity
-  have hr₀r : √2 * r₀ ≤ r := by
-    rw [hr₀_def, mul_inv_cancel_left₀ h2.ne']
-    exact min_le_left _ _
-  obtain ⟨A, hA⟩ := D.exists_forall_card_le_of_le_rescaledDist hg hρ₀ hr₀
-  obtain ⟨B, hB⟩ := D.exists_forall_card_filter_rescaledDist_le hg hρ₀ hr₀
-  set B' := max B 0
-  refine ⟨r₀, hr₀, 2 ^ n * B' + 1, fun {k} hk ↦ ?_⟩
-  have hk₀ : k₀ ≤ k := (le_max_left _ _).trans hk
-  have hk1 : 1 ≤ √(k : ℝ) :=
-    Real.one_le_sqrt.2 (by exact_mod_cast (le_max_right k₀ 1).trans hk)
-  have hr₀ρ : r₀ ≤ (√2)⁻¹ * (ρ₁ * √k) := by
-    rw [hr₀_def]
-    gcongr
-    exact (min_le_right _ _).trans (le_mul_of_one_le_right hρ₁.le hk1)
-  -- A separated set that cannot be enlarged, since the separated sets have bounded size.
-  obtain ⟨S, hS, hmax⟩ := Finset.exists_separated_forall_exists_lt (rescaledDist_comm (I := I) k)
-    (fun x ↦ by rw [rescaledDist_self]; exact hr₀)
-    (K := ⌊A * (1 + √(k : ℝ)) ^ n⌋₊) fun S hS ↦ Nat.le_floor (hA hk S hS)
-  have hcount (y : M) (ρ : ℝ) (hρ : 0 ≤ ρ) :
-      ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ B' * (1 + ρ) ^ n :=
-    (hB hk S hS y hρ).trans (by gcongr; exact le_max_left _ _)
-  refine ⟨S, hS, fun y ↦ ?_, fun y ρ hρ ↦ (hcount y ρ hρ).trans ?_, fun {R} hR ↦ ?_⟩
-  · -- The cover, from maximality and the comparison of `d_k` with the chart norm.
-    obtain ⟨x, hx, hxy⟩ := hmax y
-    rw [← rescaledEDist_lt_ofReal_iff] at hxy
-    obtain ⟨z, hz, rfl⟩ :=
-      D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁₀ hk₀ x (hcmp hk₀ x) hr₀ρ hxy
-    exact ⟨x, hx, z, mem_closedBall_zero_iff.2 (hz.le.trans hr₀r), rfl⟩
-  · gcongr
-    have h1 : B' ≤ 2 ^ n * B' :=
-      le_mul_of_one_le_left (le_max_right B 0) (one_le_pow₀ one_le_two)
-    linarith
-  · -- The colouring, by the greedy colouring of the graph of nearby centres.
-    exact Finset.exists_coloring_le_of_card_le_mul_pow (rescaledDist_comm (I := I) k) S
-      (le_max_right B 0) (fun y _ ρ hρ ↦ hcount y ρ hρ) hR
+  obtain ⟨r₀, hr₀, C, h⟩ := D.exists_separated_chart_cover_coloring_of_rescaledEDist hg hρ₀ hr
+  refine ⟨r₀, hr₀, C, fun {k} hk ↦ ?_⟩
+  obtain ⟨S, hS, hcov, hcount, hcol⟩ := h hk
+  refine ⟨S, hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.1, hcov, fun y ρ hρ ↦ ?_,
+    fun {R} hR ↦ ?_⟩
+  · convert hcount y ρ hρ using 4 with x
+    exact (rescaledEDist_le_ofReal_iff hρ).symm
+  · obtain ⟨N, hN, c, hc⟩ := hcol hR
+    exact ⟨N, hN, c, hc.mono' fun _ _ h hcc ↦ ofReal_le_rescaledEDist_iff.1 (h hcc)⟩
 
 end RescaledUnitaryCharts
 
