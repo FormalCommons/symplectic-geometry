@@ -21,6 +21,8 @@ The file also shows that the corestriction of an open embedding to a set contain
 an open embedding (`Topology.IsOpenEmbedding.codRestrict`), and that an inducing map whose image
 of a set `t` is closed maps each closed subset of `t` onto a closed set
 (`Topology.IsInducing.isClosed_image_of_subset`).
+It also shows that a continuous map with a left inverse that is continuous at each point of its
+range is an embedding (`Function.LeftInverse.isEmbedding_of_continuousAt`).
 -/
 
 public section
@@ -34,6 +36,18 @@ protected theorem Topology.IsOpenEmbedding.codRestrict {X Y : Type*} [Topologica
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) (s : Set Y) (h : ∀ x, f x ∈ s) :
     IsOpenEmbedding (codRestrict f s h) :=
   .of_isEmbedding_isOpenMap (hf.isEmbedding.codRestrict s h) (hf.isOpenMap.codRestrict h)
+
+/-- A continuous map `f` with a left inverse `g` that is continuous at each point of the range
+of `f` is an embedding. -/
+theorem Function.LeftInverse.isEmbedding_of_continuousAt {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {f : X → Y} {g : Y → X} (h : LeftInverse g f) (hf : Continuous f)
+    (hg : ∀ x, ContinuousAt g (f x)) : Topology.IsEmbedding f := by
+  refine ⟨Topology.isInducing_iff_nhds.2 fun x ↦ le_antisymm (hf.tendsto x).le_comap ?_,
+    h.injective⟩
+  have hx := (hg x).tendsto
+  rw [h x] at hx
+  calc comap f (𝓝 (f x)) ≤ comap f (comap g (𝓝 x)) := comap_mono hx.le_comap
+    _ = 𝓝 x := by rw [comap_comap, h.comp_eq_id, comap_id]
 
 namespace Topology.IsInducing
 
