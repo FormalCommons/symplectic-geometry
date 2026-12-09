@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NormalSpace
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Data.ENat.Basic
@@ -30,8 +29,10 @@ the line bundle `PowerBundle (ι *ᵖ P) k` over `Z`: at `z`, Tau Ceti's pull-ba
 `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv` identifies the fibre of
 `PowerBundle (ι *ᵖ P) k` with that of `PowerBundle P k` at `ι z`, which the inverse of the
 normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfTransverseSection` sends onto the
-normal space. Both maps are smooth on total spaces, so together they form a diffeomorphism of
-total spaces over the identity of `Z`, built with Tau Ceti's `TauCeti.bundleDiffeomorph`.
+normal space. Both maps are diffeomorphisms of total spaces over the identity of `Z`
+(`TauCeti.AssociatedBundle.pullbackTotalSpaceDiffeomorph` and the inverse of
+`SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection`), and their composite is the
+identification.
 
 Composed with the diffeomorphism `SymplecticGeometry.Bundle.circleBundleDiffeomorph` of the
 unitary frames of `PowerBundle (ι *ᵖ P) k` with its unit vectors and with the inclusion of the
@@ -100,19 +101,11 @@ noncomputable def powerBundleDiffeomorphNormalSpace :
   haveI := isManifold_transverseZeroSet ENat.coe_top_ne_zero hsm hs hE
   letI := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
     hE).normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  haveI := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
-    hE).normalSpaceVectorBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  bundleDiffeomorph
-    (fun z ↦ (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-      (F := PowerModel k) ℝ
-        (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs hE).toContMDiffMap z).trans
-      (normalSpaceEquivOfTransverseSection ENat.coe_top_ne_zero hsm hs hE z).symm)
-    (((contMDiff_normalSpaceEquivOfTransverseSection_symm ENat.coe_top_ne_zero hsm hs hE (k := ∞)
-      (by simp)).comp (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv
-        (n := ∞) (IB' := 𝓘(ℝ, E')) (𝕜' := ℝ)
-        (f := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
-          hE).toContMDiffMap))).congr fun p ↦
-      congrArg (TotalSpace.mk' (PowerModel k) p.proj) (ContinuousLinearEquiv.trans_apply _ _ _))
+  (AssociatedBundle.pullbackTotalSpaceDiffeomorph ∞ 𝓘(ℝ, E') (G := Circle) (P := P)
+    (F := PowerModel k)
+    (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs hE).toContMDiffMap).trans
+    (normalSpaceDiffeomorphOfTransverseSection ENat.coe_top_ne_zero hsm hs hE (k := ∞)
+      (show (∞ : ℕ∞ω) + 1 ≤ ∞ from le_rfl)).symm
 
 /-- `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` sends a vector of the fibre of
 `PowerBundle (ι *ᵖ P) k` at `z` to the inverse image, under the normal-space equivalence at `z`,
@@ -135,10 +128,18 @@ theorem powerBundleDiffeomorphNormalSpace_apply
   have := isManifold_transverseZeroSet ENat.coe_top_ne_zero hsm hs hE
   let := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
     hE).normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  have := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
-    hE).normalSpaceVectorBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  rw [powerBundleDiffeomorphNormalSpace, bundleDiffeomorph_apply]
-  exact congrArg (TotalSpace.mk' (PowerModel k) p.proj) (ContinuousLinearEquiv.trans_apply _ _ _)
+  -- The diffeomorphism is the pull-back comparison followed by the inverse of
+  -- `normalSpaceDiffeomorphOfTransverseSection`. `Diffeomorph.coe_trans` does not rewrite it:
+  -- the target of the first and the source of the second are the same type only up to unfolding,
+  -- so `h.trans` applies the composite to `p` by its definition.
+  have h := normalSpaceDiffeomorphOfTransverseSection_symm_apply ENat.coe_top_ne_zero hsm hs hE
+    (k := ∞) (show (∞ : ℕ∞ω) + 1 ≤ ∞ from le_rfl)
+    ((AssociatedBundle.pullbackTotalSpaceDiffeomorph ∞ 𝓘(ℝ, E') (G := Circle) (P := P)
+      (F := PowerModel k)
+      (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs hE).toContMDiffMap p))
+  refine h.trans ?_
+  rw [AssociatedBundle.coe_pullbackTotalSpaceDiffeomorph, AssociatedBundle.pullbackHomeomorph_apply,
+    AssociatedBundle.pullbackContinuousLinearEquiv_apply]
 
 /-- The inverse of `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` sends a normal vector
 at `z` to the inverse image, under the pull-back comparison, of its image under the normal-space
@@ -163,11 +164,18 @@ theorem powerBundleDiffeomorphNormalSpace_symm_apply
   have := isManifold_transverseZeroSet ENat.coe_top_ne_zero hsm hs hE
   let := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
     hE).normalSpaceFiberBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  have := (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs
-    hE).normalSpaceVectorBundle (P := PowerModel k) ENat.coe_top_ne_zero (Nat.eq_sub_of_add_eq' hE)
-  rw [powerBundleDiffeomorphNormalSpace, bundleDiffeomorph_symm_apply]
+  -- As in `powerBundleDiffeomorphNormalSpace_apply`, `h'.trans` applies the inverse of the
+  -- composite to `v` by its definition.
+  have h := normalSpaceDiffeomorphOfTransverseSection_apply ENat.coe_top_ne_zero hsm hs hE
+    (k := ∞) (show (∞ : ℕ∞ω) + 1 ≤ ∞ from le_rfl) v
+  have h' := congrArg (AssociatedBundle.pullbackTotalSpaceDiffeomorph ∞ 𝓘(ℝ, E') (G := Circle)
+      (P := P) (F := PowerModel k)
+      (SmoothEmbedding.ofTransverseSection ENat.coe_top_ne_zero hsm hs hE).toContMDiffMap).symm h
+  refine h'.trans ?_
+  rw [AssociatedBundle.coe_pullbackTotalSpaceDiffeomorph_symm,
+    AssociatedBundle.pullbackHomeomorph_symm_apply]
   exact congrArg (TotalSpace.mk' (PowerModel k) v.proj)
-    (ContinuousLinearEquiv.symm_trans_apply _ _ _)
+    (AssociatedBundle.pullbackContinuousLinearEquiv_symm_apply _ _ _).symm
 
 /-- `SymplecticGeometry.powerBundleDiffeomorphNormalSpace` lies over the identity of the zero
 set. -/

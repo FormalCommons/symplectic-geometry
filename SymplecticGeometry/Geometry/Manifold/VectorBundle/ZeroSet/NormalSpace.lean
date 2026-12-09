@@ -42,7 +42,9 @@ pull-back `ι *ᵖ E'` of `E'` along the inclusion `ι` of the zero set, are `C^
 in both directions. Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalBundle_iff` lets one check
 the first direction on ambient tangent representatives, where the map is
 `SymplecticGeometry.contMDiff_sectionLinearization_pullback`; the inverse direction is Tau Ceti's
-`TauCeti.contMDiff_bundle_symm`.
+`TauCeti.contMDiff_bundle_symm`. Together they make the isomorphisms a `C^k` diffeomorphism of
+total spaces, `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection`, built with Tau
+Ceti's `TauCeti.bundleDiffeomorph`.
 
 The orientation `SymplecticGeometry.normalOrientationOfSection` and its two lemmas,
 `SymplecticGeometry.map_normalOrientationOfSection_apply` and
@@ -83,6 +85,9 @@ instances, since the normal spaces already carry their quotient topology.
   `SymplecticGeometry.contMDiff_normalSpaceEquivOfTransverseSection_symm`: for `k + 1 ≤ m`, its
   total-space map from the normal bundle to the pull-back of `E'` to the zero set, and that of
   its inverse, are `C^k`.
+* `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection`: for `k + 1 ≤ m`, these maps
+  as a `C^k` diffeomorphism from the normal bundle onto the pull-back of `E'` to the zero set,
+  over the identity of the zero set.
 * `SymplecticGeometry.normalSpaceMetricOfTransverseSection`: for a real bundle with inner products
   on its fibres, the fibre metric on the normal bundle of the zero set carried back from `E'` along
   these isomorphisms, so that they are isometries
@@ -387,6 +392,117 @@ theorem contMDiff_normalSpaceEquivOfTransverseSection_symm {k : ℕ∞ω} (hk : 
     (E₂ := (ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')
     (fun z ↦ normalSpaceEquivOfTransverseSection hm hsm hs hE z)
     (contMDiff_normalSpaceEquivOfTransverseSection hm hsm hs hE hk)
+
+/-- **The normal bundle of the zero set as a diffeomorphism.** For `k + 1 ≤ m`, with the vector
+bundle structure of Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceFiberBundle` (model fibre `F'`)
+on the normal bundle of the zero set `Z` of a transverse section, the `C^k` diffeomorphism from the
+total space of the normal bundle of `Z` onto that of the pull-back of `E'` along the inclusion of
+`Z`, over the identity of `Z`, whose map of fibres at `z` is the normal-space equivalence
+`SymplecticGeometry.normalSpaceEquivOfTransverseSection` at `z`
+(`SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection_apply`). -/
+noncomputable def normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk : k + 1 ≤ m) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    (TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) ≃ₘ^k⟮
+        𝓘(𝕜, E).prod 𝓘(𝕜, F'), 𝓘(𝕜, E).prod 𝓘(𝕜, F')⟯
+      TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E') :=
+  letI := transverseZeroSetChartedSpace hm hsm hs hE
+  haveI := isManifold_transverseZeroSet hm hsm hs hE
+  haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+    .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  haveI := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  bundleDiffeomorph (fun z ↦ normalSpaceEquivOfTransverseSection hm hsm hs hE z)
+    (contMDiff_normalSpaceEquivOfTransverseSection hm hsm hs hE hk)
+
+/-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a normal vector `ν` at
+`z` to `(z, φ_z ν)`, for `φ_z` the normal-space equivalence at `z`. -/
+theorem normalSpaceDiffeomorphOfTransverseSection_apply {k : ℕ∞ω} (hk : k + 1 ≤ m)
+    (v : letI := transverseZeroSetChartedSpace hm hsm hs hE
+      TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    normalSpaceDiffeomorphOfTransverseSection hm hsm hs hE hk v =
+      ⟨v.proj, normalSpaceEquivOfTransverseSection hm hsm hs hE v.proj v.snd⟩ := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  have := isManifold_transverseZeroSet hm hsm hs hE
+  have : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+    .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  exact bundleDiffeomorph_apply _ _ v
+
+/-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` sends a vector
+`w` of the fibre of the pull-back of `E'` at `z` to `(z, φ_z⁻¹ w)`, for `φ_z` the normal-space
+equivalence at `z`. -/
+theorem normalSpaceDiffeomorphOfTransverseSection_symm_apply {k : ℕ∞ω} (hk : k + 1 ≤ m)
+    (w : TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    (normalSpaceDiffeomorphOfTransverseSection hm hsm hs hE hk).symm w =
+      ⟨w.proj, (normalSpaceEquivOfTransverseSection hm hsm hs hE w.proj).symm w.snd⟩ := by
+  let := transverseZeroSetChartedSpace hm hsm hs hE
+  have := isManifold_transverseZeroSet hm hsm hs hE
+  have : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+    .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  have : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+  let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  have := (ofTransverseSection hm hsm hs hE).normalSpaceVectorBundle (P := F') hm
+    (Nat.eq_sub_of_add_eq' hE)
+  exact bundleDiffeomorph_symm_apply _ _ w
+
+/-- `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the identity of the
+zero set. -/
+@[simp]
+theorem proj_normalSpaceDiffeomorphOfTransverseSection {k : ℕ∞ω} (hk : k + 1 ≤ m)
+    (v : letI := transverseZeroSetChartedSpace hm hsm hs hE
+      TotalSpace F' fun z ↦ (ofTransverseSection hm hsm hs hE).isImmersion.NormalSpace z hm) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    (normalSpaceDiffeomorphOfTransverseSection hm hsm hs hE hk v).proj = v.proj := by
+  rw [normalSpaceDiffeomorphOfTransverseSection_apply]
+
+/-- The inverse of `SymplecticGeometry.normalSpaceDiffeomorphOfTransverseSection` lies over the
+identity of the zero set. -/
+@[simp]
+theorem proj_normalSpaceDiffeomorphOfTransverseSection_symm {k : ℕ∞ω} (hk : k + 1 ≤ m)
+    (w : TotalSpace F' ((ofTransverseSection hm hsm hs hE : ↥{x : X | s x = 0} → X) *ᵖ E')) :
+    letI := transverseZeroSetChartedSpace hm hsm hs hE
+    haveI := isManifold_transverseZeroSet hm hsm hs hE
+    haveI : IsManifold 𝓘(𝕜, E) 1 ↥{x : X | s x = 0} :=
+      .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    haveI : IsManifold J 1 X := .of_le (ENat.one_le_iff_ne_zero_withTop.mpr hm)
+    letI := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
+      (Nat.eq_sub_of_add_eq' hE)
+    ((normalSpaceDiffeomorphOfTransverseSection hm hsm hs hE hk).symm w).proj = w.proj := by
+  rw [normalSpaceDiffeomorphOfTransverseSection_symm_apply]
 
 end SymplecticGeometry
 
