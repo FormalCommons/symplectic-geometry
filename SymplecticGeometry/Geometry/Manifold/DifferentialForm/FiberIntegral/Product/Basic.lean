@@ -506,7 +506,7 @@ private theorem isSmoothForm_prodFiberIntegralRoughForm [T2Space F]
   let e := trivializationAt E (TangentSpace I) x
   have hX (i : Fin r) : ContMDiffOn I I.tangent ∞
       (fun y ↦ (⟨y, e.symmL ℝ y (v i)⟩ : TangentBundle I B)) e.baseSet :=
-    (e.contMDiffOn_section_symm e.open_baseSet subset_rfl contMDiffOn_const).congr
+    (e.contMDiffOn_section_symm subset_rfl contMDiffOn_const).congr
       fun y hy ↦ by rw [e.symmL_apply hy]
   simpa only [prodFiberIntegralRoughForm_apply, comp_def] using
     (contMDiffOn_integralTopForm_prodFiberIntegrand (n := ⊤) o α.isSmoothForm e.open_baseSet

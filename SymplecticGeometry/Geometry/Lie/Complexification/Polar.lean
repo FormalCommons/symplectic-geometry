@@ -384,7 +384,7 @@ theorem apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom [FiniteDimensional ℝ E
     exact (ContinuousLinearMap.comp_apply _ _ y).trans <| (congrArg φ hA).trans <|
       (congrFun (LinearMap.coe_toContinuousLinearMap' _) _).trans <|
       (LinearMap.comp_apply _ _ _).trans <| (congrArg (B η) (C.im_lie_cplx_lieMap η y)).trans <|
-      hl.trans (zero_apply y).symm
+      hl.trans (LinearMap.zero_apply y).symm
   refine (φ.apply_oneSubExpNegDivSelf_apply_of_comp_eq_zero hφ _).trans ?_
   have hd : mfderiv IM 𝓘(ℝ, EC) (fun z ↦ L (ξ z)) z w = L (mfderiv IM 𝓘(ℝ, E) ξ z w) :=
     congrArg (· w) (L.hasMFDerivAt.comp z hξ.hasMFDerivAt).mfderiv
@@ -423,8 +423,8 @@ theorem hasDerivAt_polar_symm_fst_comp [FiniteDimensional ℝ E]
   have hξd : HasDerivAt ξ (deriv ξ t) t := (mdifferentiableAt_iff_differentiableAt.1 hξ).hasDerivAt
   -- `Bc` is `B`, read on the model space `E`, so its values are `B`'s by definition.
   refine (HasDerivAt.clm_apply_self (hasDerivAt_const t Bc) hξd
-    fun v w ↦ hBs.eq v w).congr_deriv ?_
-  rw [zero_apply, zero_apply, zero_add, hkey, ← hd, hη]
+    (hBs.eq _ _)).congr_deriv ?_
+  rw [zero_apply, zero_apply, zero_add, hkey, ← hd, hη, nsmul_eq_mul, Nat.cast_ofNat]
   exact congrArg (2 * ·) (LinearMap.toContinuousBilinearMap_apply B η _)
 
 /-- **Linear growth of the polar radius.** For connected `G` and a symmetric, nonnegative,

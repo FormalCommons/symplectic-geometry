@@ -65,7 +65,8 @@ definition, which is why the file imports all of
 * `TopCat.singularKronecker_uliftIntegralCohomologyIso_hom` and
   `TopCat.singularKronecker_integralCohomologyOne`: Kronecker pairings after
   `TopCat.uliftIntegralCohomologyIso`, and that of the unit class with zeroth homology.
-* `TopCat.integralCohomologyEquiv_apply_eq_linearCongr` and `TopCat.integralCohomologyEquiv_symm_apply`: the
+* `TopCat.integralCohomologyEquiv_apply_eq_linearCongr` and
+  `TopCat.integralCohomologyEquiv_symm_apply`: the
   values of Tau Ceti's `TopCat.integralCohomologyEquiv` and of its inverse.
 * `TopCat.integralCohomologyEquiv_symm_naturality`: the inverse of
   `TopCat.integralCohomologyEquiv` commutes with pull-backs;
@@ -263,7 +264,8 @@ coefficients and values `ℤ`: the change of chain coefficients
 `TopCat.singularCohomologyChainCoefficientMap` along the inverse of `TauCeti.integralCoeffIso`,
 followed by the change of linear structure `TopCat.singularCohomologyLinearCongr`, from
 `CategoryTheory.Linear.preadditiveIntLinear` to `ModuleCat.instLinear`. -/
-theorem integralCohomologyEquiv_apply_eq_linearCongr (X : TopCat.{0}) (n : ℕ) (y : X.integralCohomology n) :
+theorem integralCohomologyEquiv_apply_eq_linearCongr (X : TopCat.{0}) (n : ℕ)
+    (y : X.integralCohomology n) :
     X.integralCohomologyEquiv n y =
       singularCohomologyLinearCongr (Subsingleton.elim _ ModuleCat.instLinear) X (𝟙_ _) (𝟙_ _) n
         (@TopCat.singularCohomologyChainCoefficientMap _ _ _ _ _ _ X ℤ _
