@@ -163,7 +163,7 @@ milestone states it.
 ### Manifolds that are not connected
 
 The hypersurface theorem and its connectivity conclusion need a connected
-`M`: `Connectivity.lean`, `Hypersurface.lean` and the Lefschetz files keep
+`M`: `Hypersurface.lean` keeps `[ConnectedSpace M]`, and the Lefschetz files keep
 `[PreconnectedSpace M]`. Giroux's construction (rows 25h–26 and 28 of
 `design/stein-weinstein.md`) uses the estimates of this part up to
 `exists_isUniformlyTransverse` on every closed `M`, and those estimates
@@ -231,8 +231,9 @@ lemmas.
 
 The lemmas, by file:
 
-- `RescaledDist.lean`. `card_filter_rescaledEDist_le_of_subset`, the
-  extended counting bound for a subset. The Gaussian sums for an extended
+- `RescaledDist.lean`. An extended counting bound passes to a subset by
+  `Finset.card_le_card (Finset.filter_subset_filter _ hT)`, with no lemma
+  of its own. The Gaussian sums for an extended
   counting bound, over the centres at finite distance from `y`:
 
   ```lean
@@ -262,7 +263,8 @@ The lemmas, by file:
   the ball is preconnected and contains `x` (`chart_symm_zero`).
   `eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`, with
   the hypothesis `ENNReal.ofReal (5 / 2 * r) < rescaledEDist I k x y`, by
-  `rescaledEDist_triangle` and `rescaledEDist_symm_le`.
+  `rescaledEDist_triangle` and
+  `eventually_forall_rescaledEDist_symm_le_five_div_four_mul`.
   `eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`, with the
   conclusion `rescaledEDist I k a y < ENNReal.ofReal ρ`; the real form
   follows from it on any manifold
@@ -279,7 +281,7 @@ The lemmas, by file:
 - `SeparatedNet.lean`. `exists_eventually_le_rescaledEDist_of_chart_symm_mem`,
   with the conclusion `ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b`,
   by `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`.
-  `exists_rescaledEDist_separated_chart_cover_coloring`: the net of
+  `exists_separated_chart_cover_coloring_of_rescaledEDist`: the net of
   `exists_separated_chart_cover_coloring` with its separation, counting
   bound and colouring in the extended distance, the colouring by
   `Finset.exists_coloring_le_of_card_lt_le` and the count at radius `R`.
@@ -322,7 +324,7 @@ The lemmas, by file:
   is the extended form of `exists_eventually_forall_le_of_coloring`, which
   the Lefschetz files use: the same with the counting bounds and
   separations of its hypotheses and conclusion extended, from
-  `exists_rescaledEDist_separated_chart_cover_coloring`.
+  `exists_separated_chart_cover_coloring_of_rescaledEDist`.
   `exists_isUniformlyTransverse` drops `[PreconnectedSpace M]` in place,
   with the same proof through the extended forms, and so does its private
   colouring step `exists_forall_le_transversalityQuantity_of_coloring`,
