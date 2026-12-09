@@ -440,8 +440,10 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
       hι (Nat.eq_sub_of_add_eq' hE) L
       (contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
-      (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc (PowerBundle.finrank_eq_one P k) D
-        hs hdom hE)
+      (by
+        have h := symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc
+          (PowerBundle.finrank_eq_one P k) D hs hdom hE
+        rwa [funext (normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE)] at h)
   refine ⟨c, hcs, hc0, Φ, hr₀, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
   rw [map_smul]
   exact (hΦ z).2.2 ℓ
