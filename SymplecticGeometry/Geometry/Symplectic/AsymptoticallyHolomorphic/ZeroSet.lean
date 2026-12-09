@@ -43,13 +43,13 @@ taken for `g_J` and the norm of `L_x`, then
   (`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`);
 * its normal symplectic form `TauCeti.SmoothEmbedding.symplecticNormalForm` is positive on each
   pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))` with `ℓ ≠ 0` in `L_z`, for `N` the isomorphism
-  `SymplecticGeometry.normalSpaceEquivOfTransverseSection` of the normal space at `z` with `L_z`
+  `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` of the normal space at `z` with `L_z`
   (`symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`);
 * if `L` is moreover a complex line bundle, the normal orientation of the zero set `Z` induced
   by the symplectic orientations of `M` and of `Z` (`TauCeti.SmoothEmbedding.normalOrientation`)
   is the one carried from the canonical orientation of `L` by the linearization of `s`
-  (`SymplecticGeometry.normalOrientationOfSection`)
-  (`normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt`);
+  (`SymplecticGeometry.normalOrientationOfNormDbarLt`)
+  (`normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt`);
 * for such `L`, the dual class of `Z` with this normal orientation is the Euler class
   `TauCeti.complexEulerClass` of `L` (`dualClass_zeroSet_of_norm_dbar_lt`), and, if `M` is
   compact, the push-forward of the fundamental class `[Z]` is the cap product of that Euler class
@@ -101,12 +101,16 @@ cap identities of the last section do too; the dual class identity does not need
 * `SymplecticGeometry.zeroSetChartedSpaceOfNormDbarLt`,
   `SymplecticGeometry.isManifold_zeroSetOfNormDbarLt` and
   `TauCeti.SmoothEmbedding.ofNormDbarLt`: the atlas, manifold structure and inclusion of the zero
-  set of such a smooth section, for the transversality of `isTransverse_of_norm_dbar_lt`.
+  set of such a smooth section, for the transversality of `isTransverse_of_norm_dbar_lt`, with
+  `TauCeti.SmoothEmbedding.isClosed_range_ofNormDbarLt`,
+  `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` and
+  `SymplecticGeometry.normalOrientationOfNormDbarLt`: its closed range, normal spaces and normal
+  orientations.
 * `SymplecticGeometry.isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: the zero set is a
   symplectic submanifold.
 * `SymplecticGeometry.symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`: its normal symplectic form
   is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`.
-* `SymplecticGeometry.normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt`:
+* `SymplecticGeometry.normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt`:
   for a complex line bundle, the normal orientation of the zero set induced by the symplectic
   orientations is the one carried from the complex orientation of `L`.
 * `SymplecticGeometry.dualClass_zeroSet_of_norm_dbar_lt`: its dual class is the Euler class of
@@ -218,9 +222,10 @@ section ZeroSetOfNormDbarLt
 /-! ### The zero set of a section with dominant holomorphic derivative
 
 For a smooth section `s` whose derivative has, at each zero, a complex-antilinear part smaller
-than its complex-linear part for the metric of `(σ, J)`, the atlas, the manifold structure and
-the inclusion of the zero set that `isTransverse_of_norm_dbar_lt` gives, named so that a statement
-can refer to them without restating the transversality proof. -/
+than its complex-linear part for the metric of `(σ, J)`, the atlas, the manifold structure, the
+inclusion and its closed range, the normal-space equivalence and the normal orientation of the
+zero set that `isTransverse_of_norm_dbar_lt` gives, named so that a statement can refer to them
+without restating the transversality proof. -/
 
 variable [I.Boundaryless] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   [FiniteDimensional ℝ E'] (hc : σ.Compatible J) (hL : ∀ x, finrank ℂ (L x) = 1)
@@ -284,6 +289,138 @@ theorem _root_.TauCeti.SmoothEmbedding.coe_ofNormDbarLt :
     ⇑(SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE) = Subtype.val :=
   SmoothEmbedding.coe_ofTransverseSection (by simp) hs _ hE
 
+/-- The range of the inclusion `TauCeti.SmoothEmbedding.ofNormDbarLt` of the zero set is
+closed. -/
+theorem _root_.TauCeti.SmoothEmbedding.isClosed_range_ofNormDbarLt :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    IsClosed (Set.range (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE)) :=
+  SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs _ hE
+
+/-- **The normal space of the zero set of a section with dominant holomorphic derivative.** At a
+point `z` of the zero set, the continuous linear equivalence from the normal space of the
+embedding `TauCeti.SmoothEmbedding.ofNormDbarLt` at `z` onto the fibre of `L` at `z` induced by
+the linearization of `s`: the equivalence `SymplecticGeometry.normalSpaceEquivOfTransverseSection`
+of the transverse section `s`. -/
+noncomputable def normalSpaceEquivOfNormDbarLt (z : ↥{x : M | s x = 0}) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.NormalSpace z (by simp) ≃L[ℝ]
+      L (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z) :=
+  normalSpaceEquivOfTransverseSection (by simp) hs
+    (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+      (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z
+
+theorem normalSpaceEquivOfNormDbarLt_def (z : ↥{x : M | s x = 0}) :
+    normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z =
+      normalSpaceEquivOfTransverseSection (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z :=
+  (rfl)
+
+/-- **The normal orientation of the zero set of a section with dominant holomorphic
+derivative.** For an orientation `o'` of `L`, the orientation of the normal bundle of the
+embedding `TauCeti.SmoothEmbedding.ofNormDbarLt` whose fibre at `z` is carried to `o'` at `z` by
+the normal-space equivalence: the orientation `SymplecticGeometry.normalOrientationOfSection` of
+the transverse section `s`. -/
+noncomputable def normalOrientationOfNormDbarLt {ι : Type*} [Fintype ι]
+    (hι : Fintype.card ι = finrank ℝ F) (o' : VectorBundleOrientation F L ι) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceVectorBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    -- A proof term, not `by simp`: the topology on the total space is found by instance search,
+    -- which runs before a tactic proof here would be elaborated.
+    VectorBundleOrientation F
+      (fun z ↦ (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.NormalSpace z
+        (WithTop.coe_ne_zero.2 ENat.top_ne_zero)) ι :=
+  normalOrientationOfSection (by simp) hs
+    (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+      (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE hι o'
+
+theorem normalOrientationOfNormDbarLt_def {ι : Type*} [Fintype ι]
+    (hι : Fintype.card ι = finrank ℝ F) (o' : VectorBundleOrientation F L ι) :
+    normalOrientationOfNormDbarLt hc hL D hs hdom hE hι o' =
+      normalOrientationOfSection (by simp) hs
+        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
+          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE hι o' :=
+  (rfl)
+
+/-- The normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` sends the
+normal class of an ambient tangent vector `v` at `z` to the linearization of `s` at `z` applied to
+`v`. -/
+@[simp]
+theorem normalSpaceEquivOfNormDbarLt_normalClass (z : ↥{x : M | s x = 0})
+    (v : TangentSpace I (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z)) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z
+        ((SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.normalClass z (by simp)
+          v) =
+      sectionLinearization (F := F) I _root_.id s
+        (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z) v :=
+  normalSpaceEquivOfTransverseSection_normalClass (by simp) hs _ hE z v
+
+/-- The inverse of the normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt`
+sends the linearization of `s` at `z` applied to `v` to the normal class of `v`. -/
+@[simp]
+theorem normalSpaceEquivOfNormDbarLt_symm_apply (z : ↥{x : M | s x = 0})
+    (v : TangentSpace I (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z)) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    (normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z).symm
+        (sectionLinearization (F := F) I _root_.id s
+          (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z) v) =
+      (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.normalClass z (by simp) v :=
+  normalSpaceEquivOfTransverseSection_symm_apply (by simp) hs _ hE z v
+
+/-- The normal-space equivalence `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` carries the
+normal orientation `SymplecticGeometry.normalOrientationOfNormDbarLt` at `z` to the orientation
+`o'` at `z`. -/
+@[simp]
+theorem map_normalOrientationOfNormDbarLt_apply {ι : Type*} [Fintype ι]
+    (hι : Fintype.card ι = finrank ℝ F) (o' : VectorBundleOrientation F L ι)
+    (z : ↥{x : M | s x = 0}) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceVectorBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    Orientation.map ι (normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z).toLinearEquiv
+        (normalOrientationOfNormDbarLt hc hL D hs hdom hE hι o' z) =
+      o' (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE z) :=
+  map_normalOrientationOfSection_apply (by simp) hs _ hE hι o' z
+
+/-- Reindexing the orientation of `L` reindexes the normal orientation
+`SymplecticGeometry.normalOrientationOfNormDbarLt`. -/
+@[simp]
+theorem normalOrientationOfNormDbarLt_reindex {ι ι' : Type*} [Fintype ι] [Fintype ι']
+    (e : ι ≃ ι') (hι' : Fintype.card ι' = finrank ℝ F) (o' : VectorBundleOrientation F L ι) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceVectorBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    normalOrientationOfNormDbarLt hc hL D hs hdom hE hι' (VectorBundleOrientation.reindex e o') =
+      VectorBundleOrientation.reindex e (normalOrientationOfNormDbarLt hc hL D hs hdom hE
+        ((Fintype.card_congr e).trans hι') o') :=
+  normalOrientationOfSection_reindex (by simp) hs _ hE e hι' o'
+
+/-- Reversing the orientation of `L` reverses the normal orientation
+`SymplecticGeometry.normalOrientationOfNormDbarLt`. -/
+@[simp]
+theorem normalOrientationOfNormDbarLt_neg {ι : Type*} [Fintype ι]
+    (hι : Fintype.card ι = finrank ℝ F) (o' : VectorBundleOrientation F L ι) :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceVectorBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    normalOrientationOfNormDbarLt hc hL D hs hdom hE hι (-o') =
+      -normalOrientationOfNormDbarLt hc hL D hs hdom hE hι o' :=
+  normalOrientationOfSection_neg (by simp) hs _ hE hι o'
+
 end ZeroSetOfNormDbarLt
 
 /-- **Zero sets of sections with dominant holomorphic derivative are symplectic.** Let `σ` be
@@ -324,7 +461,7 @@ theorem isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [I.Boundaryless
 open scoped InnerProductSpace in
 /-- **The normal form of a symplectic zero set is positive on complex lines.** In the setting of
 `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, let `N` be the isomorphism
-`SymplecticGeometry.normalSpaceEquivOfTransverseSection` of the normal space of the zero set at
+`SymplecticGeometry.normalSpaceEquivOfNormDbarLt` of the normal space of the zero set at
 `z` onto the fibre of `L` at `z`. For every nonzero `ℓ` in that fibre, the normal symplectic
 form of the zero set at `z` (`TauCeti.SmoothEmbedding.symplecticNormalForm`) is positive on the
 pair `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`. -/
@@ -344,35 +481,27 @@ theorem symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt [I.Boundaryless]
       0 < (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).symplecticNormalForm
         (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc hL D hs hdom
           hE).hasSymplecticTangentImages z (by simp)
-        ((normalSpaceEquivOfTransverseSection (by simp) hs
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z).symm ℓ)
-        ((normalSpaceEquivOfTransverseSection (by simp) hs
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z).symm
-          (Complex.I • ℓ)) := by
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
+        ((normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z).symm ℓ)
+        ((normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z).symm (Complex.I • ℓ)) := by
   let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
-  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
-  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
-  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   intro z ℓ hℓ
-  set f := SmoothEmbedding.ofTransverseSection hm hs hT hE
-  have hz0 : s (f z) = 0 := SmoothEmbedding.ofTransverseSection_apply_eq_zero hm hs hT hE z
+  set f := SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE
+  have hz0 : s (f z) = 0 := by rw [SmoothEmbedding.coe_ofNormDbarLt]; exact z.property
   let := hc.riemannianBundle
   have hd := (norm_complexAntilinearPart_sectionLinearization_lt_iff D
     ((hs (f z)).mdifferentiableAt (by simp)) hz0).2 (hdom (f z) hz0)
   have hg := hc.symplecticFormAt_almostComplexStructureAt (f z)
   obtain ⟨u, w, hu, hw, hwK, hpos⟩ :=
     SymplecticForm.exists_pos_apply_of_norm_complexAntilinearPart_lt hg (hL (f z)) hd hℓ
-  rw [← hw, ← hu, normalSpaceEquivOfTransverseSection_symm_apply,
-    normalSpaceEquivOfTransverseSection_symm_apply,
-    SmoothEmbedding.symplecticNormalForm_normalClass_normalClass _ _ _ _ _
-      (by rwa [SmoothEmbedding.symplecticNormalSpace_def,
-        SmoothEmbedding.tangentRange_ofTransverseSection])]
-  rwa [← SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply hc.tames.isNondegenerate]
+  rw [← hw, ← hu, normalSpaceEquivOfNormDbarLt_symm_apply,
+    normalSpaceEquivOfNormDbarLt_symm_apply,
+    SmoothEmbedding.symplecticNormalForm_normalClass_normalClass _ _ _ _ _ ?_]
+  · rwa [← SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply hc.tames.isNondegenerate]
+  rw [SmoothEmbedding.symplecticNormalSpace_def]
+  -- Unfold the embedding to the transverse one that `tangentRange_ofTransverseSection` is stated
+  -- for; `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on it.
+  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
+  rwa [SmoothEmbedding.tangentRange_ofTransverseSection]
 
 section Orientation
 
@@ -387,9 +516,9 @@ variable [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [FiniteDimensional ℂ F]
 bundle. Orient `M` by the symplectic orientation of `σ` and the zero set `Z` of `s`, of dimension
 `2 k`, by the symplectic orientation of the pull-back of `σ`. The normal orientation of `Z` that
 these induce (`TauCeti.SmoothEmbedding.normalOrientation`, the tangent directions first) is the
-orientation `SymplecticGeometry.normalOrientationOfSection` carried from the canonical
+orientation `SymplecticGeometry.normalOrientationOfNormDbarLt` carried from the canonical
 orientation `TauCeti.VectorBundleOrientation.complex` of `L` by the linearization of `s`. -/
-theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt [I.Boundaryless]
+theorem normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt [I.Boundaryless]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
     (hc : σ.Compatible J) (hF : finrank ℂ F = 1) (D : CovariantDerivative I F L)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
@@ -414,10 +543,8 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt 
         ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation hk) =
-      normalOrientationOfSection (by simp) hs
-        (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-          (VectorBundle.finrank_eq_one ℂ F L hF) D
-          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE (Fintype.card_fin _)
+      normalOrientationOfNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom hE
+        (Fintype.card_fin _)
         (VectorBundleOrientation.reindex
           (finCongr (finrank_real_eq_two_mul_finrank_complex (V := F)).symm)
           (VectorBundleOrientation.complex F L)) := by
@@ -429,7 +556,8 @@ theorem normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt 
   have := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
   -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
   -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
-  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
+  unfold normalOrientationOfNormDbarLt SmoothEmbedding.ofNormDbarLt
+    zeroSetChartedSpaceOfNormDbarLt
   rw [normalOrientation_ofTransverseSection_eq_normalOrientationOfSection_iff hm hs hT hE hk]
   intro z
   have hv := coe_tangentSpaceEquivKerOfTransverseSection_apply hm hs hT hE z
@@ -490,7 +618,7 @@ variable {E M : Type u} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **The dual class of a symplectic zero set is the Euler class.** In the setting of
-`normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt`, orient `M` and the zero
+`normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt`, orient `M` and the zero
 set `Z` of `s` by their symplectic orientations. The dual class of `Z` for the normal orientation
 that these induce, read in degree `2` along `Fin (finrank ℝ F) ≃ Fin 2`, is the Euler class
 `TauCeti.complexEulerClass` of the complex line bundle `L`. -/
@@ -512,10 +640,8 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
         hE).normalSpaceVectorBundle (P := F) (by simp) (Nat.eq_sub_of_add_eq' hE)
     (SmoothEmbedding.ofNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
         hE).dualClass (by simp) (Nat.eq_sub_of_add_eq' hE)
-        (SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (VectorBundle.finrank_eq_one ℂ F L hF) D
-            (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
+        (SmoothEmbedding.isClosed_range_ofNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D
+          hs hdom hE)
         (VectorBundleOrientation.reindex
           (finCongr (finrank_real_eq_two_of_finrank_complex_eq_one hF))
           ((SmoothEmbedding.ofNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
@@ -532,12 +658,13 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  rw [normalOrientation_zeroSet_eq_normalOrientationOfSection_of_norm_dbar_lt hc hF D hs hdom hE
-    hk]
-  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
+  rw [normalOrientation_zeroSet_eq_normalOrientationOfNormDbarLt hc hF D hs hdom hE hk,
+    ← normalOrientationOfNormDbarLt_reindex (hι' := (Fintype.card_fin 2).trans
+      (finrank_real_eq_two_of_finrank_complex_eq_one hF).symm),
+    ← VectorBundleOrientation.reindex_trans]
+  -- Unfold the named forms to the transverse ones that the lemma below is stated for;
   -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
-  unfold SmoothEmbedding.ofNormDbarLt
-  rw [← normalOrientationOfSection_reindex, ← VectorBundleOrientation.reindex_trans]
+  unfold normalOrientationOfNormDbarLt SmoothEmbedding.ofNormDbarLt
   exact SmoothEmbedding.dualClass_ofTransverseSection_eq_complexEulerClass (by simp) hs hT hE hF
 
 end DualClass
@@ -595,20 +722,15 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
-  let := transverseZeroSetChartedSpace hm hs hT hE
-  have := isManifold_transverseZeroSet hm hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
   have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE hk]
-  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
-  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
-  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rw [SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass
-    (SmoothEmbedding.ofTransverseSection hm hs hT hE) hm (Nat.eq_sub_of_add_eq' hE)
-    (SmoothEmbedding.isClosed_range_ofTransverseSection hm hs hT hE) (m := 2 * j + 1)
+    (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE) hm (Nat.eq_sub_of_add_eq' hE)
+    (SmoothEmbedding.isClosed_range_ofNormDbarLt hc hL D hs hdom hE) (m := 2 * j + 1)
     (d := 2 * j + 3) (by omega) (by omega)
     ((hc.tames.isNondegenerate.volumeOrientation (n := j + 2)
       (by rw [← hE, hk, hF2]; ring)).reindex (finCongr (by rw [hF2]; ring)))
@@ -617,7 +739,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
   rw [Manifold.Orientation.reindex_finCongr_reindex_finCongr, finCongr_refl,
     Manifold.Orientation.reindex_refl] at h
   refine h.trans (congrArg _ (ContinuousMap.ext fun z ↦ ?_))
-  exact congrFun (SmoothEmbedding.coe_ofTransverseSection hm hs hT hE) z
+  exact congrFun (SmoothEmbedding.coe_ofNormDbarLt hc hL D hs hdom hE) z
 
 /-- **Symplectic zero sets as embedded closed manifolds.** In the setting of
 `singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt`, there are a compact Hausdorff
@@ -703,20 +825,15 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
         ⟨Subtype.val, continuous_subtypeVal⟩ := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
-  let := transverseZeroSetChartedSpace hm hs hT hE
-  have := isManifold_transverseZeroSet hm hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
   have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE (k := 0) hk]
-  -- Unfold the named forms to the transverse ones that the lemmas below are stated for;
-  -- `rw [SmoothEmbedding.ofNormDbarLt_def]` fails, as terms in the goal depend on them.
-  unfold SmoothEmbedding.ofNormDbarLt zeroSetChartedSpaceOfNormDbarLt
   rw [SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass_of_finrank_eq_zero
-    (SmoothEmbedding.ofTransverseSection hm hs hT hE) hm (Nat.eq_sub_of_add_eq' hE)
-    (SmoothEmbedding.isClosed_range_ofTransverseSection hm hs hT hE) (d := 1) hk
+    (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE) hm (Nat.eq_sub_of_add_eq' hE)
+    (SmoothEmbedding.isClosed_range_ofNormDbarLt hc hL D hs hdom hE) (d := 1) hk
     (by rw [← hE, hk, hF2])
     ((hc.tames.isNondegenerate.volumeOrientation (n := 1)
       (by rw [← hE, hk, hF2])).reindex (finCongr (by rw [hF2])))
@@ -725,7 +842,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
   rw [Manifold.Orientation.reindex_finCongr_reindex_finCongr, finCongr_refl,
     Manifold.Orientation.reindex_refl] at h
   refine h.trans (congrArg _ (ContinuousMap.ext fun z ↦ ?_))
-  exact congrFun (SmoothEmbedding.coe_ofTransverseSection hm hs hT hE) z
+  exact congrFun (SmoothEmbedding.coe_ofNormDbarLt hc hL D hs hdom hE) z
 
 /-- **Symplectic zero sets of sections with dominant holomorphic derivative.** Let `M` be a
 closed manifold with a two-form `σ` compatible with an almost complex structure `J`, let `L → M`
@@ -778,10 +895,8 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           hE).normalSpaceVectorBundle (P := F) (by simp) (Nat.eq_sub_of_add_eq' hE)
       (SmoothEmbedding.ofNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
           hE).dualClass (by simp) (Nat.eq_sub_of_add_eq' hE)
-          (SmoothEmbedding.isClosed_range_ofTransverseSection (by simp) hs
-            (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-              (VectorBundle.finrank_eq_one ℂ F L hF) D
-              (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
+          (SmoothEmbedding.isClosed_range_ofNormDbarLt hc
+            (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom hE)
           (VectorBundleOrientation.reindex
             (finCongr (finrank_real_eq_two_of_finrank_complex_eq_one hF))
             ((SmoothEmbedding.ofNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
