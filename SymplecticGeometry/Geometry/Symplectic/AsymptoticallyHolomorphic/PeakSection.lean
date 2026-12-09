@@ -100,8 +100,9 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   sections at `x` vanish off the image of a chart ball at `x`. With it, the three sum lemmas above
   and `isAsymptoticallyHolomorphic_sum_affinePeakSection` below have forms ending in
   `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions are stated with
-  `rescaledEDist` and which need no connectedness. The forms in `rescaledDist` follow from them
-  on a preconnected `M`.
+  `rescaledEDist` and which need no connectedness. The forms in `rescaledDist` follow from them,
+  on any `M` where the only conditions are counting bounds, and on a preconnected `M` for the
+  separation and nearness conditions of the sums over `T.erase x`.
 * `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_peakSection`,
   `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_peakSection_mul`: peak
   sections at a sequence of centres are asymptotically holomorphic.
@@ -588,7 +589,7 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_rescaledEDist [T2Space M] [I.
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m
 
 /-- **Sums of affine combinations of peak sections over a set of polynomial counting.** Let `M`
-be preconnected, Hausdorff and boundaryless, with a metric whose inner product is
+be Hausdorff and boundaryless, with a metric whose inner product is
 `⟪u, w⟫ = σ(u, J w)`. For every counting constant `C₀`, exponent `m` and order `r` there are `C`
 and `c > 0` such that for large `k` the following holds. Let `y` be a point and `S` a finite set
 of centres such that for every `ρ ≥ 0` at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled
@@ -599,7 +600,7 @@ distance at most `ρ` from `y`, and let `w x` be coefficients of norm at most `�
 * for every `R ≥ 0`, the `r`-jet norm at `y` of the part of the sum over the centres at rescaled
   distance at least `R` from `y` is at most `C * δ * exp (-c * R ^ 2)`. -/
 theorem exists_jetNorm_sum_affinePeakSection_le [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
     ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
@@ -615,11 +616,13 @@ theorem exists_jetNorm_sum_affinePeakSection_le [T2Space M] [I.Boundaryless]
   obtain ⟨C, c, hc, h⟩ :=
     D.exists_jetNorm_sum_affinePeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
   refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
-  obtain ⟨e₁, e₂, e₃⟩ := h y S (fun ρ hρ ↦ by
-    rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hS ρ hρ) δ w hδ hw
+  obtain ⟨e₁, e₂, -⟩ := h y S (card_filter_rescaledEDist_le_of_subset subset_rfl hS) δ w hδ hw
   refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
-  rw [← filter_ofReal_le_rescaledEDist S y R]
-  exact e₃ R hR
+  -- The centres at rescaled distance at least `R` all lie in their own extended tail.
+  have e₃ := (h y (S.filter fun x ↦ R ≤ rescaledDist I k x y)
+    (card_filter_rescaledEDist_le_of_subset (Finset.filter_subset _ S) hS) δ w hδ
+    fun x hx ↦ hw x (Finset.mem_of_mem_filter x hx)).2.2 R hR
+  rwa [filter_ofReal_le_rescaledEDist_eq_self fun x hx ↦ (Finset.mem_filter.1 hx).2] at e₃
 
 /-- **Uniform jet bounds for sums of peak sections over subsets, in the extended distance.** Let
 `M` be Hausdorff and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For
@@ -650,8 +653,8 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist [T2Sp
         hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m
 
-/-- **Uniform jet bounds for sums of peak sections over subsets.** Let `M` be preconnected,
-Hausdorff and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For every
+/-- **Uniform jet bounds for sums of peak sections over subsets.** Let `M` be Hausdorff
+and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For every
 counting constant `C₀`, exponent `m` and order `r` there is `B` such that for large `k` the
 following holds. Let `S` be a finite set of centres such that, for every point `y` and every
 `ρ ≥ 0`, at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled distance at most `ρ` from `y`. Then
@@ -659,7 +662,7 @@ for every `U ⊆ S`, all coefficients `w x` of norm at most `1` on `U` and every
 `t = ∑ x ∈ U, affinePeakSection k x (w x)` has `r`-jet norm at most `B` at `y`, and `∂̄ t` has
 `r`-jet norm at most `B * k ^ (-1 / 2)` at `y`. -/
 theorem exists_jetNorm_sum_affinePeakSection_le_of_subset [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
     ∃ B : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ S : Finset M,
@@ -671,8 +674,8 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_subset [T2Space M] [I.Boundar
             B * (k : ℝ) ^ (-1 / 2 : ℝ) := by
   obtain ⟨B, h⟩ :=
     D.exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
-  exact ⟨B, h.mono fun k h S hS ↦ h S fun y ρ hρ ↦ by
-    rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hS y ρ hρ⟩
+  exact ⟨B, h.mono fun _ h S hS ↦ h S fun y ↦
+    card_filter_rescaledEDist_le_of_subset subset_rfl (hS y)⟩
 
 /-- **Peak sections at the other centres of a separated set, in the extended distance.** Let `M`
 be Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting constant `C₀`,
@@ -859,13 +862,13 @@ theorem isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist [T2Sp
         hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) S w hδ hS hw
 
-/-- **Sums of peak sections are asymptotically holomorphic.** Let `M` be preconnected, Hausdorff
-and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For finite sets
+/-- **Sums of peak sections are asymptotically holomorphic.** Let `M` be Hausdorff and
+boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For finite sets
 `S k` of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any
 point, and coefficients `w k x` of norm at most `δ` on `S k`, both for large `k`, the sequence of
 sections `Σ_{x ∈ S k} D.affinePeakSection k x (w k x)` is asymptotically holomorphic. -/
 theorem isAsymptoticallyHolomorphic_sum_affinePeakSection [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
     (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (Option ι)) (hδ : 0 ≤ δ)
@@ -874,7 +877,7 @@ theorem isAsymptoticallyHolomorphic_sum_affinePeakSection [T2Space M] [I.Boundar
     (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
     D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.affinePeakSection k x (w k x) :=
   D.isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist hg hJ hα hρ₀ S w hδ
-    (hS.mono fun k h y ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal (S k) y hρ]; exact h y ρ hρ)
+    (hS.mono fun _ h y ↦ card_filter_rescaledEDist_le_of_subset subset_rfl (h y))
     hw
 
 end RiemannianEDist
