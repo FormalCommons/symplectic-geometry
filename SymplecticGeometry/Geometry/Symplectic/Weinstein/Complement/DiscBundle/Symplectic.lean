@@ -170,7 +170,8 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
-  (f : C^∞⟮IB, B; I, M⟯)
+  {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
@@ -201,22 +202,21 @@ structure IsSymplecticDiscBundleDiffeomorph (k : ℤ) (σ : SmoothTwoForm I M)
     SmoothTwoForm.IsSymplecticMap
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
       (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ
 
-variable {f} in
+variable {f hf} in
 /-- `IsSymplecticDiscBundleDiffeomorph` as a conjunction. -/
 theorem isSymplecticDiscBundleDiffeomorph_iff {hα : IsCircleConnectionForm α}
     {τ : SmoothForm IB B ℝ 2} {V : TopologicalSpace.Opens M}
     {Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V}
     {g : B → M} :
-    IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ↔
+    IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g ↔
       (∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) = g b) ∧
         SmoothTwoForm.IsSymplecticMap
           (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
             contMDiff_subtypeVal
-            (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f
-              f.contMDiff))))
+            (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
           (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ :=
   ⟨fun h ↦ ⟨h.apply_discBundleZeroSection, h.isSymplecticMap⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
@@ -237,42 +237,42 @@ def HasDiscBundleEmbedding (k : ℤ) (σ : SmoothTwoForm I M) (hα : IsCircleCon
     (X : Π x : O, TangentSpace I x) (g : B → M) : Prop :=
   ∃ (V : TopologicalSpace.Opens M)
     (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-    IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
+    IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g ∧
     (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
       ∃ hx : (Θ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) : M) ∈ O,
         ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r),
           η.val ⟨_, hx⟩
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
                 (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) (φ, r) v] =
-            (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val (φ, r) ![v]) ∧
+            (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val (φ, r) ![v]) ∧
     ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X
 
-variable {f} in
+variable {f hf} in
 /-- The defining property of `HasDiscBundleEmbedding`. -/
 theorem hasDiscBundleEmbedding_def {hα : IsCircleConnectionForm α} {τ : SmoothForm IB B ℝ 2}
     {O : TopologicalSpace.Opens M} {η : SmoothForm I O ℝ 1} {X : Π x : O, TangentSpace I x}
     {g : B → M} :
-    HasDiscBundleEmbedding f k σ hα τ O η X g ↔
+    HasDiscBundleEmbedding f hf k σ hα τ O η X g ↔
       ∃ (V : TopologicalSpace.Opens M)
         (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-        IsSymplecticDiscBundleDiffeomorph f k σ hα τ Θ g ∧
+        IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g ∧
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
           ∃ hx : (Θ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) : M) ∈ O,
             ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r),
               η.val ⟨_, hx⟩
                   ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
                     (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) (φ, r) v] =
-                (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val (φ, r) ![v]) ∧
+                (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val (φ, r) ![v]) ∧
         ∀ x : O, (x : M) ∉ V ↔ x ∈ forwardCompleteSet I X :=
   Iff.rfl
 
-variable {f} in
+variable {f hf} in
 /-- `HasDiscBundleEmbedding` depends on the map `g` only through its values: it passes to a
 map `g'` equal to `g` at every point. -/
 theorem HasDiscBundleEmbedding.congr {hα : IsCircleConnectionForm α} {τ : SmoothForm IB B ℝ 2}
     {O : TopologicalSpace.Opens M} {η : SmoothForm I O ℝ 1} {X : Π x : O, TangentSpace I x}
-    {g g' : B → M} (hΘ : HasDiscBundleEmbedding f k σ hα τ O η X g) (hg : ∀ b, g b = g' b) :
-    HasDiscBundleEmbedding f k σ hα τ O η X g' :=
+    {g g' : B → M} (hΘ : HasDiscBundleEmbedding f hf k σ hα τ O η X g) (hg : ∀ b, g b = g' b) :
+    HasDiscBundleEmbedding f hf k σ hα τ O η X g' :=
   funext hg ▸ hΘ
 
 end DiscBundleEmbeddingPredicate
@@ -301,12 +301,12 @@ section Tube
 variable (hn : Module.finrank ℝ E = n + 1)
   (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
   {τ : SmoothForm IB B ℝ 2}
-  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f f.contMDiff).curvature = -(2 * π * k) • τ)
+  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f hf).curvature = -(2 * π * k) • τ)
   (hτ : SmoothTwoForm.IsNondegenerate τ)
   (hΨ : SmoothTwoForm.IsSymplecticMapOn
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
           σ Ψ
       Ψ.source)
   (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
@@ -326,7 +326,7 @@ variable (hn : Module.finrank ℝ E = n + 1)
               ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val p ![v])
+          (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val p ![v])
 
 /-! ### The gluing data
 
@@ -420,10 +420,10 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField (hW : IsStrongFill
     rw [SmoothForm.coe_mpullback]
     exact (mpullback_interior _ _ _ _ fun z ↦ (hval z).mfderiv_apply_mpullback (by simp) Y').symm
   have hq := (SmoothTwoForm.isSymplecticMap_iff_mpullback_eq q.contMDiff).1
-    (isSymplecticMap_truncationInteriorDiffeomorph f f.contMDiff hn hk hα hασ hcurv hτ hΨ hs h0 hσ
+    (isSymplecticMap_truncationInteriorDiffeomorph f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ
       hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)
   exact q.isLocalDiffeomorph.mfderiv_apply_eq_of_interior_eq hσ hq
-    (mpullback_truncationInteriorDiffeomorph_correctedPrimitive f f.contMDiff hn hk hα hασ hcurv hτ
+    (mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hf hn hk hα hασ hcurv hτ
       hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband
       hcover)
     hZ (interior_correctedLiouvilleField hα hs hσ hh)
@@ -443,7 +443,7 @@ private theorem correctedPrimitive_apply_mfderiv_slice
         ![mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
           x] =
       (SmoothForm.mpullback (fun φ ↦ (φ, ε)) (contMDiff_id.prodMk contMDiff_const)
-        (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff))).val φ ![x] := by
+        (spherePrimitive k (hα.mpullback_pullbackLift f hf))).val φ ![x] := by
   set q : polarQuotientOpens Ψ hs h0 := ⟨(φ, ε), hφ⟩
   set G := fun p : ManifoldTotalSpace Circle
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
@@ -550,7 +550,7 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul
   have hpt : (⟨_, hmem⟩ : nonzeroOpens hs) = ⟨_, hG⟩ :=
     Subtype.ext (flowOutMap_def f hW ι e hk hε hkε hsrc he (φ, u))
   -- The completion map pulls `λ'` back to `-λ̂` below the height `T`.
-  have h1 := correctedPrimitive_apply_mfderiv_completionMap f f.contMDiff hk hα hασ hcurv hτ hΨ hs
+  have h1 := correctedPrimitive_apply_mfderiv_completionMap f hf hk hα hασ hcurv hτ hΨ hs
     h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
     (hW.completionHeight_flowOf_completionField_completionEnd_zero_lt hT hu (e φ)) hGd hG
     ![mfderiv (𝓘(ℝ).prod (IB.prod (𝓡 1))) (𝓡 (n + 1)) Fl (u, φ) w]
@@ -627,11 +627,11 @@ theorem correctedPrimitive_apply_mfderiv_flowOutMap
   have hpt : (⟨_, he p.1 ▸ hι (e p.1)⟩ : nonzeroOpens hs) =
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq p.1 hT⟩ :=
     Subtype.ext (congrFun hslice p.1)
-  have h0' := correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hn hk hα hασ hcurv hτ hΨ hs
-    h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hT
+  have h0' := correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hf hn hk hα hασ hcurv hτ hΨ
+    hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hT
     (mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) j p.1 v.1)
-  rw [correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-    hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hp v, hd, hpt, h0',
+  rw [correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ
+    hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hp v, hd, hpt, h0',
     exp_zero, one_mul, hj]
 
 /-- **The disc bundle embedding pulls the corrected primitive back to the model primitive.** Under
@@ -649,7 +649,7 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar
         ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
           (fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
             (discBundlePolar ((f : B → M) *ᵖ P) k p)) (φ, r) v] =
-      (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val (φ, r) ![v] := by
+      (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val (φ, r) ![v] := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   set u := radialTime k ε r
@@ -699,18 +699,17 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq (φ, u).1 hu⟩ :=
     Subtype.ext (discBundleEmbedding_discBundlePolar f hW ι e hk hε hkε hsrc he φ hr hkr)
   -- The slice `r = ε`, where the tube hypothesis `hprim` identifies the two primitives.
-  have hslice := correctedPrimitive_apply_mfderiv_slice f hα hs h0 hh hprim hε hεr φ
+  have hslice := correctedPrimitive_apply_mfderiv_slice f hf hα hs h0 hh hprim hε hεr φ
     (hpq φ ε ⟨hε, le_rfl⟩) w.1
-  have h3 := spherePrimitive_apply_mfderiv_radialRadius hk hkε (hα.mpullback_pullbackLift f
-    f.contMDiff)
+  have h3 := spherePrimitive_apply_mfderiv_radialRadius hk hkε (hα.mpullback_pullbackLift f hf)
     (p := (φ, u)) hu w
   rw [hv] at h3
   have hru : rm (φ, u) = (φ, r) := Prod.ext rfl (radialRadius_radialTime hk' hkε hr.le hkr)
-  rw [hd, hpt, correctedPrimitive_apply_mfderiv_flowOutMap f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
+  rw [hd, hpt, correctedPrimitive_apply_mfderiv_flowOutMap f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
     hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar (p := (φ, u)) hu w]
   refine (congrArg (fun t ↦ exp u * t) hslice).trans (h3.symm.trans ?_)
   exact apply_eq_of_tangentSpaceCast (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
-    (fun y x ↦ (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val y ![x])
+    (fun y x ↦ (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val y ![x])
       hru (v₁ := v) rfl
 
 /-- On the punctured part of the disc bundle, `Θ ∘ discBundlePolar`, `Θ = discBundleEmbedding`,
@@ -721,7 +720,7 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
     TauCeti.mpullback ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
         (fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
           (discBundlePolar ((f : B → M) *ᵖ P) k p)) σ.val (φ, r) =
-      (mextDerivₗ _ 1 (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff))).val
+      (mextDerivₗ _ 1 (spherePrimitive k (hα.mpullback_pullbackLift f hf))).val
         (φ, r) := by
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   set g := fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
@@ -740,7 +739,7 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
   -- The map `g` with values in `nonzeroOpens hs`, which is all that matters near `(φ, r)`.
   obtain ⟨g', hg's, hg'⟩ := hgs.exists_subtypeVal_comp_eventuallyEq (hgO _ hx)
   -- Near `(φ, r)`, the model primitive is the pull-back of `λ'` along `g'`.
-  have hθ : ∀ᶠ y in 𝓝 (φ, r), (spherePrimitive k (hα.mpullback_pullbackLift f f.contMDiff)).val y =
+  have hθ : ∀ᶠ y in 𝓝 (φ, r), (spherePrimitive k (hα.mpullback_pullbackLift f hf)).val y =
       TauCeti.mpullback ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I g'
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val y := by
@@ -751,8 +750,8 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
     refine ContinuousAlternatingMap.ext fun v ↦ ?_
     conv_lhs => rw [show v = ![v 0] from (FinVec.etaExpand_eq v).symm]
     rw [TauCeti.mpullback_apply,
-      ← correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hn hk hα hασ hcurv hτ
-        hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ'
+      ← correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hf hn hk hα hασ hcurv
+        hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ'
         hy'.1 hy'.2 (v 0)]
     have hpt : g' (φ', r') = ⟨g (φ', r'), hgO _ hy⟩ := Subtype.ext hgy.eq_of_nhds
     rw [hpt]
@@ -777,7 +776,7 @@ theorem isSymplecticMap_discBundleEmbedding :
     SmoothTwoForm.IsSymplecticMap
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
       σ (discBundleEmbedding f hW ι e hk hε hkε hsrc he) := by
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   have hΘ := isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
@@ -824,10 +823,10 @@ theorem isSymplecticMap_discBundleEmbedding :
     rw [← mpullback_comp_at hDd ((hΘ _).mdifferentiableAt (by simp)), SmoothForm.coe_mpullback,
       ← mpullback_comp_at hDd ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
       hev.mpullback_eq]
-    refine (mpullback_discBundleEmbedding_discBundlePolar_apply f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
-      hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr hkr).trans ?_
+    refine (mpullback_discBundleEmbedding_discBundlePolar_apply f hf hn hk hα hασ hcurv hτ hΨ hs h0
+      hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr hkr).trans ?_
     rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk.ne'
-      (hα.mpullback_pullbackLift f f.contMDiff) hcurv, SmoothForm.coe_mpullback]
+      (hα.mpullback_pullbackLift f hf) hcurv, SmoothForm.coe_mpullback]
 
 /-- **The disc bundle embedding is symplectic.** Under the hypotheses of
 this section, with `ι` injective and missing the image under `Ψ` of the open band `0 < r < ε`,
@@ -842,7 +841,7 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph
     SmoothTwoForm.IsSymplecticMap
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
         contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f f.contMDiff))))
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
       (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ)
       (discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq
         (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
@@ -853,8 +852,8 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph
     funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
       hεr hcollar hιinj hband)
   rw [SmoothTwoForm.isSymplecticMap_mpullback_iff_comp contMDiff_subtypeVal Θ.contMDiff, hΘ]
-  exact isSymplecticMap_discBundleEmbedding f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
-    hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar
+  exact isSymplecticMap_discBundleEmbedding f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι
+    hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar
 
 /-- **The complement of the disc bundle embedding is the forward-complete set of the corrected
 field.** Under the hypotheses of this section, with `ι` injective and missing the image under
@@ -905,7 +904,7 @@ theorem notMem_image_discBundleEmbedding_iff
       (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
       finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight _ w
   have hqZ (w) : mfderiv (𝓡 (n + 1)) I q w (Z w) = correctedLiouvilleField k α hα hs hσ hh (q w) :=
-    mfderiv_truncationInteriorDiffeomorph_completionField f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
+    mfderiv_truncationInteriorDiffeomorph_completionField f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
       hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover w
   -- The trajectory of a point of the completion is an integral curve of the completion field.
   have hflow (z : hW.Completion) :
@@ -1020,15 +1019,15 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (IB.prod (𝓡 1)) (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0))) ∧
-      HasDiscBundleEmbedding f k σ hα τ (nonzeroOpens hs)
+      HasDiscBundleEmbedding f hf k σ hα τ (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (correctedLiouvilleField k α hα hs hσ hh)
         fun b ↦ Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) := by
-  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f f.contMDiff hn hk hα hασ hcurv
+  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hf hn hk hα hασ hcurv
     hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
   obtain ⟨W, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
-    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f f.contMDiff hn hk
+    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hf hn hk
     hα hασ hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   set Θ := discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr hcollar
@@ -1037,10 +1036,10 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
     coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr
       hcollar hιinj hband y
   refine hasDiscBundleEmbedding_def.2 ⟨_, Θ, ⟨fun b ↦ ?_,
-    isSymplecticMap_discBundleEmbeddingDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+    isSymplecticMap_discBundleEmbeddingDiffeomorph f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband⟩,
     fun φ r hr hkr ↦ ?_,
-    notMem_image_discBundleEmbedding_iff f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
+    notMem_image_discBundleEmbedding_iff f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
       hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover⟩
   · rw [hΘ, discBundleEmbedding_discBundleZeroSection]
   · have hx := discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs
@@ -1050,8 +1049,8 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
     rw [hpt, show (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) =
       fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
         (discBundlePolar ((f : B → M) *ᵖ P) k p) from funext fun p ↦ hΘ _]
-    exact correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hn hk hα hασ hcurv
-      hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr
+    exact correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hf hn hk hα hασ
+      hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr
       hkr v
 
 end Compact

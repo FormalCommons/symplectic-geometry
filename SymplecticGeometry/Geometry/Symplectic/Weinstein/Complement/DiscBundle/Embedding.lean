@@ -124,7 +124,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {s : Π x, PowerBundle P k x}
-  (f : C^∞⟮IB, B; I, M⟯)
+  {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K)
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
@@ -151,7 +152,8 @@ def flowOutMap
   completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he
     (flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1)))
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 theorem flowOutMap_def
     (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       × ℝ) :
@@ -160,7 +162,8 @@ theorem flowOutMap_def
         (flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1))) :=
   (rfl)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The flow-out map on the end.** For `u ≥ 0`, the map `flowOutMap` sends `(φ, u)` to
 `Ψ (discBundlePolar (φ, ρ u))`, with `ρ = radialRadius k ε`. -/
 theorem flowOutMap_of_nonneg
@@ -173,7 +176,8 @@ theorem flowOutMap_of_nonneg
     zero_add, completionMap_completionEnd f hW ι e.toHomeomorph hk hε.le hkε hsrc he hu]
   simp
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The flow-out map in the radius.** For a radius `0 < r ≤ ε`, the map `flowOutMap` sends
 `(φ, radialTime k ε r)` to `Ψ (discBundlePolar (φ, r))`. -/
 theorem flowOutMap_radialTime
@@ -200,7 +204,8 @@ def flowOutInteriorPoint
   ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 hlt⟩
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [IsManifold IB ∞ B] [FiniteDimensional ℝ E]
-  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)] in
 /-- The point `flowOutInteriorPoint φ u`, read in the completion, is `ψ_u (0, e φ)`. -/
 @[simp]
 theorem coe_flowOutInteriorPoint
@@ -247,7 +252,8 @@ theorem flowOutMap_eq_truncationInteriorDiffeomorph
   rw [Function.comp_apply, coe_flowOutInteriorPoint] at h
   rw [h, flowOutMap_def]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include hιW hεr hcollar in
 /-- **The flow-out map is a local diffeomorphism below `T`.** Let `ι` be a smooth local
 diffeomorphism at each interior point of `W`, and suppose that for each frame `φ`, the map `ι`
@@ -272,7 +278,8 @@ theorem isLocalDiffeomorphAt_flowOutMap
   have hG := hW.isLocalDiffeomorph_flowOf_completionField_completionEnd_zero (u, e φ)
   exact hswap.comp (hg := he'.comp (hg := hG.comp (hg := hq)))
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include hιW hεr hcollar in
 /-- **The flow-out map is smooth below `T`.** In the setting of
 `isLocalDiffeomorphAt_flowOutMap`, the map `flowOutMap` is smooth on the pairs `(φ, u)` with
@@ -333,7 +340,8 @@ theorem flowOutMap_mem_nonzeroOpens
 
 /-! ### The glued map on the disc bundle -/
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The flow-out map through the radial time.** For a point `y` of the disc bundle whose vector
 `v` has norm `0 < ‖v‖ ≤ ε`, the flow-out map at the radial coordinates of `y`
 (`discBundleRadialPartialDiffeomorph`) is `Ψ y`. -/
@@ -369,7 +377,8 @@ def discBundleEmbedding (y : discBundleOpens ((f : B → M) *ᵖ P) k) : M :=
   else flowOutMap f hW ι e hk hε hkε hsrc he
     ((discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε).toPartialEquiv.symm y)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 theorem discBundleEmbedding_def (y : discBundleOpens ((f : B → M) *ᵖ P) k) :
     discBundleEmbedding f hW ι e hk hε hkε hsrc he y =
       if ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
@@ -379,7 +388,8 @@ theorem discBundleEmbedding_def (y : discBundleOpens ((f : B → M) *ᵖ P) k) :
           y) :=
   (rfl)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- At a point whose vector has norm `< ε`, the disc bundle embedding is `Ψ`. -/
 theorem discBundleEmbedding_of_norm_lt {y : discBundleOpens ((f : B → M) *ᵖ P) k}
     (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
@@ -387,7 +397,8 @@ theorem discBundleEmbedding_of_norm_lt {y : discBundleOpens ((f : B → M) *ᵖ 
     discBundleEmbedding f hW ι e hk hε hkε hsrc he y = Ψ y := by
   rw [discBundleEmbedding_def, ite_eq_left hy]
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include h0 in
 /-- If `Ψ` sends the zero section into the zero set of `s`, then so does the disc bundle
 embedding: at a point whose vector is zero, `s` vanishes at its image. -/
@@ -398,7 +409,8 @@ theorem apply_discBundleEmbedding_of_norm_eq_zero {y : discBundleOpens ((f : B �
   rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hy ▸ hε)]
   exact apply_of_discBundle_norm_eq_zero h0 hy
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- At a point whose vector is nonzero, the disc bundle embedding is the flow-out map at the
 radial coordinates of the point. -/
 theorem discBundleEmbedding_of_norm_pos {y : discBundleOpens ((f : B → M) *ᵖ P) k}
@@ -414,7 +426,8 @@ theorem discBundleEmbedding_of_norm_pos {y : discBundleOpens ((f : B → M) *ᵖ
       h.le).symm
   · rfl
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- The disc bundle embedding sends each point of the zero section to its image under `Ψ`. -/
 @[simp]
 theorem discBundleEmbedding_discBundleZeroSection (b : B) :
@@ -426,7 +439,8 @@ theorem discBundleEmbedding_discBundleZeroSection (b : B) :
   rw [Homeomorph.symm_apply_apply, _root_.Bundle.zeroSection_snd, norm_zero]
   exact hε
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- In the radial coordinates `(φ, u)` with `u < -log (1 - π k ε²)`, those of
 `discBundleRadialPartialDiffeomorph`, the disc bundle embedding is the flow-out map. -/
 theorem discBundleEmbedding_discBundleRadialPartialDiffeomorph
@@ -443,7 +457,8 @@ theorem discBundleEmbedding_discBundleRadialPartialDiffeomorph
     ((mem_discBundleRadialPartialDiffeomorph_target_iff IB _ hk hkε).1 (D.map_source hs)),
     D.left_inv hs]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 /-- **The disc bundle embedding in polar coordinates.** At a pair `(φ, r)` with `0 < r` and
 `π k r² < 1`, the disc bundle embedding sends `discBundlePolar (φ, r)` to the flow-out map at
 `(φ, radialTime k ε r)`. -/
@@ -472,7 +487,8 @@ theorem discBundleEmbedding_discBundlePolar_mem_nonzeroOpens
   exact flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq φ
     (radialTime_lt_neg_log (Int.cast_pos.2 hk) hkε hr hkr)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include hιW hεr hcollar in
 /-- **The disc bundle embedding is a local diffeomorphism.** In the setting of
 `isLocalDiffeomorphAt_flowOutMap`, the map `discBundleEmbedding` is a smooth local
@@ -542,7 +558,8 @@ theorem injective_discBundleEmbedding :
       hinj (hpos y₁ h₁).1 (hpos y₂ h₂).1 h]
 
 
-omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
 include h0 in
 /-- **The range of the disc bundle embedding off the zero set.** If `Ψ` sends the zero section
 into the zero set of `s`, a point `y` off that zero set lies in the range of
