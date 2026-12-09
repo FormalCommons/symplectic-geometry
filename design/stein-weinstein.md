@@ -19621,7 +19621,7 @@ Building issues 25a–25g below. They give the local estimate that
 Issue 25, split into 25h–25n: the predicate that $\nabla's$ is
 transverse to zero in the real sense, Lemma 14 with its homotopy, and
 Lemma 15 [Giroux2017, Section B], in the setting of part 64: `M` closed,
-Hausdorff, preconnected and boundaryless, `hg : ∀ y v w, inner ℝ v w =
+Hausdorff and boundaryless, not assumed connected (25o and 25p below), `hg : ∀ y v w, inner ℝ v w =
 σ.eval₂ y v (J y w)`, `hJ : σ.Compatible J`, `hα : IsCircleConnectionForm
 α` and rescaled unitary charts `D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀`
 with `0 < ρ₀`. Lemma 16, the quantitative inverse function theorem, is
@@ -19811,7 +19811,7 @@ stated for any pointwise quantity `Q`, here
 
 ```lean
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel
-    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [CompactSpace M] [T2Space M] [I.Boundaryless]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     [DecidableEq ι] [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
@@ -19943,8 +19943,8 @@ asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
 `0 < η` and `0 < κ`:
 
 ```lean
-theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
-    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+theorem IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart
+    [CompactSpace M] [T2Space M] [I.Boundaryless]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
@@ -19952,16 +19952,16 @@ theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
     ∃ ρ₁ > 0, ∀ ρ > 0, ∀ᶠ k in Filter.atTop,
       {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Finite ∧
       ({a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
-        2 * ρ₁ ≤ rescaledDist I k a b) ∧
+        ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b) ∧
       ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
           ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
         ∃ a, J.oneZeroPart (powerConnection α k (s k) a) = 0 ∧
-          rescaledDist I k a y < ρ
+          rescaledEDist I k a y < ENNReal.ofReal ρ
 ```
 
 Here $\Delta_k$ is the set of the first conjunct and $\Gamma_k$ the set
 of the hypothesis of the third; $B_k(a,\rho)$ is the ball of
-`rescaledDist I k` about `a`, which for `ρ ≤ ρ₁` are disjoint by the
+`rescaledEDist I k` about `a`, which for `ρ ≤ ρ₁` are disjoint by the
 second conjunct. No new definition of $\Gamma_k$, $\Delta_k$ or the
 balls is made; issue 26 states its modification near $\Delta_k$ with the
 same sets. Steps:
@@ -19981,17 +19981,17 @@ same sets. Steps:
    `finrank ℝ (StdSpace ι) = finrank ℝ (EuclideanSpace ℂ ι)`, gives a
    zero `z_a` with `‖z_a‖ ≤ 2 η⁻¹ κ⁻¹ C k ^ (-1/2)`; `a =
    (D.chart k y).symm z_a` is a zero of $\nabla's$ by
-   `delReading_eq_zero_iff`, and `rescaledDist I k a y < ρ` for `k`
-   large (`eventually_forall_rescaledDist_symm_le`).
+   `delReading_eq_zero_iff`, and `rescaledEDist I k a y < ENNReal.ofReal ρ`
+   for `k` large (`eventually_forall_rescaledDist_symm_le`).
 4. Separation: at a zero `a`, the same lemma in the chart at `a` makes
    `0` the only zero in the ball of radius `r`; a zero
-   `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
+   `b` with `rescaledEDist I k a b < ENNReal.ofReal (2 * ρ₁)` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
    `RescaledChart/Unitary.lean` and `RescaledChart/Distance.lean` (`IsComparisonRadius`,
    `exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so `b = a`.
 5. Finiteness: a set whose distinct points are at rescaled distance at
    least `2 * ρ₁` in a compact `M` is finite, by the counting of
-   `SeparatedNet.lean` (`exists_forall_card_le_of_le_rescaledDist`).
+   `SeparatedNet.lean` (`finite_of_le_rescaledEDist`).
 
 Lemma 15 needs no homotopy and no correction, so it holds for every
 asymptotically holomorphic `s` with the predicate, not only for the
@@ -20017,14 +20017,35 @@ asymptotically holomorphic `s` with the predicate, not only for the
 - 25m, `Weinstein/Complement/Transversality/Global.lean`:
   `exists_correction_del_of_separated` and Lemma 14,
   `IsUniformlyTransverse.exists_isUniformlyTransverseDel`. 450 lines.
-- 25n, `Weinstein/Complement/Transversality/Zeros.lean`: Lemma 15,
+- 25n, `Weinstein/Complement/Transversality/Zeros.lean`: Lemma 15, first
+  stated with `rescaledDist` on a preconnected `M` as
   `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
   350 lines.
+- 25o, `Weinstein/Complement/Transversality/Global.lean`: Lemma 14
+  without connectedness. `exists_correction_del_of_separated` changes in
+  place to the extended counting bound and separation of *Manifolds that
+  are not connected* (`design/asymptotically-holomorphic-sections.md`),
+  through the `_of_rescaledEDist` forms of the sums of quadratic peak
+  sections, and Lemma 14 drops `[PreconnectedSpace M]`, through
+  `exists_eventually_forall_le_of_coloring_of_rescaledEDist`. 150 lines.
+- 25p, `Weinstein/Complement/Transversality/Zeros.lean` and
+  `Weinstein/Complement/Modification/Basic.lean`: Lemma 15 in the
+  extended distance, as stated above, with its steps
+  (`exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
+  `eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart` become
+  `…_rescaledEDist_…` in the same way, through
+  `exists_eventually_le_rescaledEDist_of_chart_symm_mem` and
+  `eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`), and
+  Proposition 13 without `[PreconnectedSpace M]`, as
+  *Giroux's Proposition 13* below says. The rename updates every use and
+  every docstring that names the old lemmas. 200 lines.
 
 25h builds on merged files only, 25i on 25f (for `quadraticPerturbation`),
 25j on 25e (for `IsRealTransverseOn`), 25k on 25e and 25j, 25l on 25g,
-25i and 25k, 25m on 25h and 25l, and 25n on 25j and #10133. Issue 25 is
-the union of 25m and 25n.
+25i and 25k, 25m on 25h and 25l, and 25n on 25j and #10133. 25o builds on
+25m and issues 28 and 29 of part 64, and 25p on 25n, 26e and issue 27 of
+part 64. Issue 25 is the union of 25m and 25n; the chain of row 28 holds
+on every closed `M` once 25o and 25p are done.
 
 No error against Giroux's paper was found in designing these steps.
 
@@ -20048,7 +20069,7 @@ of a given Weinstein structure, and here no Weinstein structure exists
 before the section is changed.
 
 **Setting.** That of *Giroux's Lemmas 14 and 15* for the construction
-(`M` closed, Hausdorff, preconnected and boundaryless, `hg`, `hJ`, `hα`,
+(`M` closed, Hausdorff and boundaryless, not assumed connected, `hg`, `hJ`, `hα`,
 `D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀` with `0 < ρ₀`), and that of
 `exists_isStrongFilling_compl_zeroSet` for the domain (`hn`, `σ`
 symplectic, `hc : σ.Compatible J`, `hασ`, `[Nonempty M]`, the model `E'`
@@ -20059,7 +20080,7 @@ metric of `hc.riemannianBundle`, while Lemma 12
 (`IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`)
 is stated for the metric $g_k=2\pi k\,\sigma(\cdot,J\cdot)$. Giroux's
 $\Gamma_k$ and $\Delta_k$ are the sets of Lemma 15 with the same `κ`, and
-$B_k(a,\rho)$ the balls of `rescaledDist I k`; as there, no set or ball
+$B_k(a,\rho)$ the balls of `rescaledEDist I k`; as there, no set or ball
 gets a definition of its own. The zero set of $\nabla's$ appears in the
 statements of Lemma 15 and of 26e only, and the predicate
 `J.oneZeroPart (powerConnection α k (s k) a) = 0` is short, so the
@@ -20102,7 +20123,7 @@ derivative of $s_1$ has norm at least $\eta_0$ and its $(0,1)$-part is
 $O(k^{-1/2})$. So the balls about the points of $\Delta_k$ of a radius
 fixed below stay away from `Z`, and the change of the section there
 keeps `s = s₁` near `Z`. Lemma 15
-(`IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`)
+(`IsUniformlyTransverseDel.exists_rescaledEDist_lt_of_le_norm_zeroOnePart`)
 gives that $\Delta_k$ is finite, its points pairwise at rescaled distance
 at least $2\rho_1$, and $\Gamma_k$ inside the union of the balls
 $B_k(a,\rho)$ for any `ρ > 0` and `k` large.
@@ -20180,8 +20201,8 @@ contain the balls $B_k(a,\rho)$, so the points outside them lie outside
 $\Gamma_k$ and the inequality holds strictly there. The images of the
 closed balls of radius `r` about the points of $\Delta_k$ are pairwise
 disjoint for `k` large once $5r/2<2\rho_1$
-(`eventually_disjoint_image_chart_symm_closedBall`), and $\Delta_k$ is
-finite (`finite_of_le_rescaledDist`, or Lemma 15). The corrections at its
+(`eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`), and
+$\Delta_k$ is finite (`finite_of_le_rescaledEDist`, or Lemma 15). The corrections at its
 points are summed: `DisjointBalls.lean` gives that near each ball the sum
 is the one correction there (`eventually_add_sum_apply_eq_of_mem`),
 away from all of them it is `0` (`eventually_add_sum_apply_eq_self`), and
@@ -20210,7 +20231,7 @@ and the namespaces):
 
 ```lean
 theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic
-    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [CompactSpace M] [T2Space M] [I.Boundaryless]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ η κ : ℝ} (hη₀ : 0 < η₀) (hη : 0 < η)
     (hκ : 0 < κ) (hκ₁ : κ < 1)

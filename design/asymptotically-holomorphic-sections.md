@@ -43,8 +43,9 @@ review of #3195 suggested. `DESIGN.md` is corrected to this folder.
 ### The setting
 
 Throughout, `M` is a compact, connected, boundaryless smooth manifold
-modelled on `EuclideanSpace ℝ (Fin (2 * n))`, with a symplectic form
-`ω : TauCeti.SmoothTwoForm I M` (`ω.IsSymplectic`) and an almost complex
+(the estimates up to global transversality drop connectedness, as
+*Manifolds that are not connected* below says) modelled on
+`EuclideanSpace ℝ (Fin (2 * n))`, with a symplectic form `ω : TauCeti.SmoothTwoForm I M` (`ω.IsSymplectic`) and an almost complex
 structure `J : TauCeti.SmoothAlmostComplexStructure I M` with
 `ω.Compatible J` (one exists by Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`).
@@ -158,6 +159,179 @@ parameter, and the proofs use one family from `exists_rescaledUnitaryCharts`
 throughout. The hypersurface theorem mentions no chart. The
 right-inverse form of transversality on the page is not built, since no
 milestone states it.
+
+### Manifolds that are not connected
+
+The hypersurface theorem and its connectivity conclusion need a connected
+`M`: `Connectivity.lean`, `Hypersurface.lean` and the Lefschetz files keep
+`[PreconnectedSpace M]`. Giroux's construction (rows 25h–26 and 28 of
+`design/stein-weinstein.md`) uses the estimates of this part up to
+`exists_isUniformlyTransverse` on every closed `M`, and those estimates
+hold there. This section says how they are stated without connectedness.
+
+**What fails.** Points of two components are at
+`Manifold.riemannianEDist` `∞`, so `rescaledDist I k x y`, the `toReal`
+of `rescaledEDist I k x y`, is `0` for them. A counting bound on
+`{x ∈ S | rescaledDist I k x y ≤ ρ}` then counts every centre of the
+other components, a separation `R ≤ rescaledDist I k x x'` fails for two
+centres in different components, and `rescaledDist_triangle` is false.
+
+**The route: the extended distance.** Counting, separation and nearness
+are stated with `rescaledEDist`. Reducing the milestone of row 28 to the
+components is not done: it would need disjoint unions of finite families
+of manifolds (Mathlib has the binary `Sum` only), the restriction to a
+component of `P`, `α`, `J`, the metric and the charts `D`, and the gluing
+of Stein functions and Weinstein domains over the components, which
+neither library has. The extended distance needs no new definition. Its
+triangle inequality `rescaledEDist_triangle` holds on every manifold; the
+counts of `SeparatedNet.lean` are already proved for it
+(`exists_forall_card_le_of_le_rescaledEDist`,
+`exists_forall_card_filter_rescaledEDist_le`,
+`finite_of_le_rescaledEDist`); the maximal separated sets and greedy
+colourings that the net uses (`Finset.exists_separated_forall_exists_lt`,
+`Finset.exists_coloring_le_of_card_lt_le`) are stated for any linear
+order, so for `ℝ≥0∞`; and Tau Ceti's
+`TauCeti.Manifold.riemannianEDist_lt_top_of_isPreconnected` makes the
+distance finite on a preconnected set, such as the image of a chart ball.
+
+**The conventions.** In the extended forms below:
+
+- a counting bound about `y` is
+  `#{x ∈ S | rescaledEDist I k x y ≤ ENNReal.ofReal ρ} ≤ C₀ * (1 + ρ) ^ m`
+  for every `ρ ≥ 0`;
+- a separation is `ENNReal.ofReal R ≤ rescaledEDist I k x x'`, true for
+  points of two components;
+- a condition that `x` is near `y` is
+  `rescaledEDist I k x y ≤ ENNReal.ofReal a`, or `<`;
+- the Gaussian bound of a section at one centre keeps `rescaledDist`, as
+  `exists_peakSection_estimates` has it: it holds on every manifold. A
+  family summed over centres is also asked to vanish at infinite
+  distance: its jet norms at `y` are `0` when
+  `rescaledEDist I k x y = ∞`. For peak sections this holds because
+  `D.sectionOfReading k x f` vanishes off the image of the chart ball at
+  `x`, which is preconnected and contains `x`. Sums over `S` at `y` are
+  then bounded by the sums of the Gaussian bounds over the centres at
+  finite distance from `y`.
+
+**Names, and the files that stay connected.** A lemma of this part whose
+statement has a counting, separation or nearness condition, and that a
+file which stays connected uses, gets its extended form as a new lemma
+next to it. The new name puts `rescaledEDist` for `rescaledDist`, or, in
+a name with no distance in it, ends in `_of_rescaledEDist`. The extended
+form has no `[PreconnectedSpace M]` and keeps the old proof, in the new
+conditions. The old lemma keeps its name, its other hypotheses and its
+conclusion, and becomes a corollary on a preconnected `M` (gaining
+`[PreconnectedSpace M]` where it lacked it), through `rescaledEDist_le_ofReal_iff`,
+`ofReal_le_rescaledEDist_iff` and `rescaledEDist_lt_ofReal_iff`. So the
+Lefschetz files (`Lefschetz/Perturbation/`, `Lefschetz/Transversality/`)
+change nothing. A lemma that no file which stays connected uses directly
+changes in place.
+`ZeroDistance.lean` does not change, since only Lefschetz files use its
+lemmas.
+
+The lemmas, by file:
+
+- `RescaledDist.lean`. `card_filter_rescaledEDist_le_of_subset`, the
+  extended counting bound for a subset. The Gaussian sums for an extended
+  counting bound, over the centres at finite distance from `y`:
+
+  ```lean
+  theorem exists_sum_one_add_rescaledDist_pow_mul_exp_le_of_rescaledEDist (C₀ : ℝ)
+      (m N : ℕ) {c : ℝ} (hc : 0 < c) :
+      ∃ K : ℝ, ∀ (k : ℕ) (y : M) (S : Finset M),
+        (∀ ρ : ℝ, 0 ≤ ρ →
+          (#{x ∈ S | rescaledEDist I k x y ≤ ENNReal.ofReal ρ} : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+        ∑ x ∈ S with rescaledEDist I k x y ≠ ∞,
+            (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2) ≤ K ∧
+        ∀ R : ℝ, 0 ≤ R →
+          ∑ x ∈ S with ENNReal.ofReal R ≤ rescaledEDist I k x y ∧ rescaledEDist I k x y ≠ ∞,
+            (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2) ≤
+              K * Real.exp (-(c / 2) * R ^ 2)
+  ```
+
+  It is `exists_sum_one_add_rescaledDist_pow_mul_exp_le` for the set
+  `{x ∈ S | rescaledEDist I k x y ≠ ∞}`, on which the two distances
+  agree (`ofReal_rescaledDist_of_ne_top`), so that the extended count
+  gives the real one. `rescaledDist_triangle`,
+  `rescaledDist_sub_rescaledDist_le` and the iff lemmas keep
+  `[PreconnectedSpace M]`: they are false without it, and no extended form
+  uses them.
+- `RescaledChart/Distance.lean`. `rescaledEDist_chart_symm_ne_top`: for
+  `k₀ ≤ k` and `z ∈ ball 0 (ρ₀ * √k)`,
+  `rescaledEDist I k x ((D.chart k x).symm z) ≠ ∞`, since the image of
+  the ball is preconnected and contains `x` (`chart_symm_zero`).
+  `eventually_disjoint_image_chart_symm_closedBall_of_rescaledEDist`, with
+  the hypothesis `ENNReal.ofReal (5 / 2 * r) < rescaledEDist I k x y`, by
+  `rescaledEDist_triangle` and `rescaledEDist_symm_le`.
+  `eventually_exists_rescaledEDist_lt_of_exists_chart_symm_mem`, with the
+  conclusion `rescaledEDist I k a y < ENNReal.ofReal ρ`; the real form
+  follows from it on any manifold
+  (`rescaledDist_lt_of_rescaledEDist_lt_ofReal`), and keeps its statement
+  without `[PreconnectedSpace M]`. `eventually_half_le_rescaledDist_chart_symm`
+  does not change: only `Lefschetz/Perturbation/BaseBallBoundary.lean` uses
+  it. `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt` exists
+  already.
+- `ChartSection.lean`. `jetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top`
+  and `dbarJetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top`: with
+  the hypotheses of `jetNorm_sectionOfReading_eq_zero` but
+  `rescaledEDist I k x y = ∞` in place of `hy`, the jet norms at `y`
+  vanish, by `rescaledEDist_chart_symm_ne_top`.
+- `SeparatedNet.lean`. `exists_eventually_le_rescaledEDist_of_chart_symm_mem`,
+  with the conclusion `ENNReal.ofReal (2 * ρ₁) ≤ rescaledEDist I k a b`,
+  by `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`.
+  `exists_rescaledEDist_separated_chart_cover_coloring`: the net of
+  `exists_separated_chart_cover_coloring` with its separation, counting
+  bound and colouring in the extended distance, the colouring by
+  `Finset.exists_coloring_le_of_card_lt_le` and the count at radius `R`.
+- `CentreSum.lean`. Only `PeakSection.lean` and
+  `QuadraticPeakSection.lean` use its lemmas, so they change in place and
+  keep their names: `exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le`,
+  `exists_jetNorm_sum_le_of_forall_jetNorm_le`,
+  `exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le`,
+  `isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le` and
+  `exists_jetNorm_sum_erase_le_of_forall_jetNorm_le` take an extended
+  counting bound (the last also an extended separation and nearness, and
+  no `[PreconnectedSpace M]`), and, besides the Gaussian bounds `hF` and
+  `hFd`, their vanishing at infinite distance:
+  `∀ᶠ k in Filter.atTop, ∀ x y w, rescaledEDist I k x y = ∞ →
+  D.jetNorm k r (F k x w) y = 0`, and the same for `D.dbarJetNorm` where
+  `hFd` is a hypothesis. In the sum bounds the centres at infinite
+  distance add nothing (`jetNorm_sum_le` and the vanishing), and the rest
+  is bounded by `exists_sum_one_add_rescaledDist_pow_mul_exp_le_of_rescaledEDist`;
+  the tail over the other centres of `T` uses `rescaledEDist_triangle` in
+  place of `rescaledDist_sub_rescaledDist_le`.
+- `PeakSection.lean` and `QuadraticPeakSection.lean`. The vanishing of the
+  jet norms of `affinePeakSection` and `quadraticPeakSection`, and of
+  their `∂̄`, at infinite distance for `k` large, from the lemmas of
+  `ChartSection.lean` and the supports of the peak functions
+  (`eventually_tsupport_peakFunction_subset_ball` and its counterparts).
+  The extended forms of `exists_jetNorm_sum_affinePeakSection_le`,
+  `exists_jetNorm_sum_affinePeakSection_le_of_subset`,
+  `exists_jetNorm_sum_erase_affinePeakSection_le`,
+  `isAsymptoticallyHolomorphic_sum_affinePeakSection`,
+  `exists_jetNorm_sum_quadraticPeakSection_le`,
+  `exists_jetNorm_sum_erase_quadraticPeakSection_le` and
+  `isAsymptoticallyHolomorphic_sum_quadraticPeakSection`, each with the
+  suffix `_of_rescaledEDist`; the real forms, which Lefschetz files use,
+  become corollaries. `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`,
+  which only `Weinstein/Complement/Transversality/Global.lean` uses,
+  changes in place.
+- `GlobalTransversality.lean`. `exists_correction_of_separated` changes in
+  place: its counting bound and separation become extended, and it drops
+  `[PreconnectedSpace M]`. `exists_eventually_forall_le_of_coloring_of_rescaledEDist`
+  is the extended form of `exists_eventually_forall_le_of_coloring`, which
+  the Lefschetz files use: the same with the counting bounds and
+  separations of its hypotheses and conclusion extended, from
+  `exists_rescaledEDist_separated_chart_cover_coloring`.
+  `exists_isUniformlyTransverse` drops `[PreconnectedSpace M]` in place,
+  with the same proof through the extended forms, and so does its private
+  colouring step `exists_forall_le_transversalityQuantity_of_coloring`,
+  whose colouring becomes extended; the statement of the milestone names
+  no distance.
+
+The issues are 27–29 of *Issues* below. *Giroux's Lemmas 14 and 15* and
+*Giroux's Proposition 13* in `design/stein-weinstein.md` say what changes
+in the files of Giroux's chain.
 
 ### The class of the line bundle: the prerequisites
 
@@ -726,8 +900,26 @@ each prerequisite issue first searches both for its statement.
     relative CW model and its corollary). Waits for 9 and 24.
 26. **Donaldson's hypersurface theorem** (`Hypersurface.lean`). Waits for
     5, 10, 23 and 25.
+27. **The extended distance: counts, nets and vanishing far away**
+    (`RescaledDist.lean`, `RescaledChart/Distance.lean`,
+    `ChartSection.lean`, `SeparatedNet.lean`), the lemmas of these files
+    in *Manifolds that are not connected*, with the real forms of
+    `SeparatedNet.lean` and `RescaledChart/Distance.lean` that the
+    Lefschetz files use reproved from them. Waits for nothing but merged
+    files. About 300 lines.
+28. **Sums over centres in the extended distance** (`CentreSum.lean`,
+    `PeakSection.lean`, `QuadraticPeakSection.lean`), the lemmas of these
+    files in *Manifolds that are not connected*: those of `CentreSum.lean`
+    in place, and the real forms of the peak-section sums reproved from
+    their extended forms. Waits for 27. About 400 lines.
+29. **Global uniform transversality without connectedness**
+    (`GlobalTransversality.lean`): `exists_correction_of_separated` and
+    `exists_isUniformlyTransverse` in place,
+    `exists_eventually_forall_le_of_coloring_of_rescaledEDist`, and
+    `exists_eventually_forall_le_of_coloring` reproved from it. Waits for
+    28. About 250 lines.
 
-Every issue that waits for nothing is done. Of the others, issue 13 waits
+Every issue among 1–26 that waits for nothing is done. Of the others, issue 13 waits
 only for issues that are done, and issue 10 waits only for #3391.
 
 ## Uses
