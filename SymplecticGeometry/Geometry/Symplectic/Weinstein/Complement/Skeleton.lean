@@ -99,9 +99,10 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
 
 /-- **A splitting of `M` into an isotropic skeleton and a disc bundle.** Let `σ` be a two-form on
-`M`, `α` a connection form on `P`, `f : B → M` a smooth map, `τ` a two-form on `B`, `O` an open
-set of `M`, `Y` a vector field on the manifold with boundary `W` (of dimension `n + 1`) and `Ψ` a
-diffeomorphism of the interior of `W` onto `O`. The predicate says that there are
+`M`, `α` a connection form on `P`, `f : B → M` a smooth map (with `hf` its smoothness), `τ` a
+two-form on `B`, `O` an open set of `M`, `Y` a vector field on the manifold with boundary `W`
+(of dimension `n + 1`) and `Ψ` a diffeomorphism of the interior of `W` onto `O`. The
+predicate says that there are
 * a finite set `C` of points of `O`, and for each `p ∈ C` an integer `m p` with `2 * m p ≤ n + 1`
   and smooth embeddings `d p j`, `j : ℕ`, of `EuclideanSpace ℝ (Fin (m p))` into `M`, with
   `d p j 0 = p`, each pulling `σ` back to zero;
@@ -116,7 +117,9 @@ of the ranges of all the `d p j`.
 For the complement `O` of the zero set `Z` of a section, with `f` the inclusion of `Z` and
 `τ = f^* σ`, this is the conclusion of Giroux's Corollary 4
 (`exists_isWeinsteinDomain_skeleton_compl_zeroSet`). -/
-def HasSkeletonDiscBundleDecomposition (f : C^∞⟮IB, B; I, M⟯) (k : ℤ) (σ : SmoothTwoForm I M)
+def HasSkeletonDiscBundleDecomposition {K : Type*} [FunLike K B M] [ContinuousMapClass K B M]
+    (f : K) (hf : ContMDiff IB I ∞ f) [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
+    (k : ℤ) (σ : SmoothTwoForm I M)
     (hα : IsCircleConnectionForm α) (τ : SmoothForm IB B ℝ 2) {O : TopologicalSpace.Opens M}
     (Y : Π x : W, TangentSpace (𝓡∂ (n + 1)) x)
     (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O) : Prop :=
@@ -127,17 +130,19 @@ def HasSkeletonDiscBundleDecomposition (f : C^∞⟮IB, B; I, M⟯) (k : ℤ) (�
     ∃ (V : TopologicalSpace.Opens M)
       (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
         ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-      PowerBundle.IsSymplecticDiscBundleDiffeomorph f f.contMDiff k σ hα τ Θ f ∧
+      PowerBundle.IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ f ∧
       (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
       (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
 
-variable {f : C^∞⟮IB, B; I, M⟯} {k : ℤ} {σ : SmoothTwoForm I M} {hα : IsCircleConnectionForm α}
+variable {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] {f : K}
+  {hf : ContMDiff IB I ∞ f} [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
+  {k : ℤ} {σ : SmoothTwoForm I M} {hα : IsCircleConnectionForm α}
   {τ : SmoothForm IB B ℝ 2} {O : TopologicalSpace.Opens M}
   {Y : Π x : W, TangentSpace (𝓡∂ (n + 1)) x} {Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O}
 
 /-- The defining property of `HasSkeletonDiscBundleDecomposition`. -/
 theorem hasSkeletonDiscBundleDecomposition_def :
-    HasSkeletonDiscBundleDecomposition f k σ hα τ Y Ψ ↔
+    HasSkeletonDiscBundleDecomposition f hf k σ hα τ Y Ψ ↔
       ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M)
         (hd : ∀ p j, IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (m p))) I ∞ (d p j)),
         (∀ p : C, (p : M) ∈ O) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
@@ -145,7 +150,7 @@ theorem hasSkeletonDiscBundleDecomposition_def :
         ∃ (V : TopologicalSpace.Opens M)
           (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
             ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
-          PowerBundle.IsSymplecticDiscBundleDiffeomorph f f.contMDiff k σ hα τ Θ f ∧
+          PowerBundle.IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ f ∧
           (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) :=
   Iff.rfl
@@ -154,7 +159,7 @@ theorem hasSkeletonDiscBundleDecomposition_def :
 finite union of embedded discs in `O`, of dimension at most half of `n + 1`, on which `σ`
 vanishes. -/
 theorem HasSkeletonDiscBundleDecomposition.exists_image_skeleton_eq_iUnion_range
-    (h : HasSkeletonDiscBundleDecomposition f k σ hα τ Y Ψ) :
+    (h : HasSkeletonDiscBundleDecomposition f hf k σ hα τ Y Ψ) :
     ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M)
       (hd : ∀ p j, IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (m p))) I ∞ (d p j)),
       (∀ p : C, (p : M) ∈ O) ∧ (∀ p, 2 * m p ≤ n + 1) ∧
@@ -219,11 +224,11 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       (f : W → ℝ) (c : ℝ) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
         ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
       IsWeinsteinCompactification σ σW Y f c q Ψ
         (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
-      HasSkeletonDiscBundleDecomposition ι.toContMDiffMap k σ hα
+      HasSkeletonDiscBundleDecomposition ι ι.contMDiff k σ hα
         (SmoothForm.mpullback ι ι.contMDiff σ) Y Ψ := by
   intro ι
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
@@ -275,7 +280,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       (hd' (pre p) j)),
     fun p ↦ hpre p ▸ (Ψ (pre p)).property, fun p ↦ hidx (pre p),
     fun p j ↦ by simp only [hd'0, hpre], fun p j ↦ ?_, V, Θ,
-    ⟨fun z ↦ (hΘ0 z).trans (congrFun (SmoothEmbedding.coe_toContMDiffMap ι) z).symm, hΘσ⟩,
+    ⟨hΘ0, hΘσ⟩,
     hVc, ?_⟩⟩
   · -- `Ψ` is symplectic and the discs of the skeleton pull the form of `W` back to zero.
     rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq Ψ.contMDiff] at hΨσ
@@ -360,11 +365,11 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
           (f : W → ℝ) (c : ℝ) (q : C(W, M))
           (e : (𝓡∂ (2 * n + 1 + 1)).boundary W ≃ₘ⟮𝓡 (2 * n + 1), (𝓘(ℝ, E').prod (𝓡 1))⟯
             ManifoldTotalSpace Circle
-              (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+              (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
           IsWeinsteinCompactification σ σW Y f c q Ψ
             (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
-          HasSkeletonDiscBundleDecomposition ι.toContMDiffMap k σ hα
+          HasSkeletonDiscBundleDecomposition ι ι.contMDiff k σ hα
             (SmoothForm.mpullback ι ι.contMDiff σ) Y Ψ) ∧
         ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧
           Φ.timeSlice 1 '' {x | s₀ k x = 0} = {x | s x = 0} := by

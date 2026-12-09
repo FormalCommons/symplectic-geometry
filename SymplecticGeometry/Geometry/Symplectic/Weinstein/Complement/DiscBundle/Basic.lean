@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Symplectic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.SmoothEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 
 /-!
@@ -133,7 +134,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
         (fun φ : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ)) ∧
-      HasDiscBundleEmbedding ι.toContMDiffMap ι.toContMDiffMap.contMDiff k σ hα
+      HasDiscBundleEmbedding ι ι.contMDiff k σ hα
         (SmoothForm.mpullback ι ι.contMDiff σ)
         (nonzeroOpens hs)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -149,11 +150,11 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
       hdom hE hU hε
-  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap ι.toContMDiffMap.contMDiff
+  have hcurv := hα.smul_curvature_mpullback_pullbackLift ι ι.contMDiff
     hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens
-    ι.toContMDiffMap ι.toContMDiffMap.contMDiff hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁
+    ι ι.contMDiff hn hk hα hασ hcurv hτ hΦσ hs h0 hzero hσ' hh hr₁
     hbandr hprim
   refine ⟨h, hh, hhU, hsmall, hF.congr fun φ ↦ ?_, hΘ.congr hΦι⟩
   rw [discBundlePolar_zero 𝓘(ℝ, E')]
