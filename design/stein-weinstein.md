@@ -18991,7 +18991,7 @@ smooth section `s : Π x, PowerBundle P k x` whose `(0, 1)`-part is
 smaller than its `(1, 0)`-part at each zero, the hypothesis `hdom` of
 `isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, for the
 metric of `(σ, J)` and `D = powerConnection α k`. Then
-`Z = s⁻¹' {0}` with `ι = SmoothEmbedding.ofTransverseSection …` is a
+`Z = s⁻¹' {0}` with `ι = SmoothEmbedding.ofNormDbarLt …` is a
 symplectic submanifold of codimension two dual to the Euler class of
 `PowerBundle P k`, by that theorem and
 `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. This is the

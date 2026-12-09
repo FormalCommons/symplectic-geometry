@@ -18,7 +18,7 @@ closed symplectic manifold `(M, σ)` with a compatible `J` and a prequantum circ
 connection form `α` of curvature `-(2π) σ`, let `s` be a smooth section of `PowerBundle P k`,
 `0 < k`, whose derivative at each zero has a smaller complex-antilinear than complex-linear part.
 Its zero set `Z` is then a closed symplectic submanifold of codimension two, with inclusion
-`ι = SmoothEmbedding.ofTransverseSection …`, and the complement `nonzeroOpens hs = (range ι)ᶜ`
+`ι = SmoothEmbedding.ofNormDbarLt …`, and the complement `nonzeroOpens hs = (range ι)ᶜ`
 is the interior of a compact strong filling `W` whose boundary is the bundle `S` of unitary
 frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, and which maps
 continuously to `M`, collapsing each circle of `∂W` to its base point on `Z`.
@@ -261,15 +261,9 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
-    letI := transverseZeroSetChartedSpace (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
       tsupport h ⊆ U ∧
       (letI := hc.riemannianBundle
@@ -284,8 +278,8 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
   intro ι
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
-  let := transverseZeroSetChartedSpace (by simp) hs hT hE
-  have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
+  let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
   obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, hhU, hsmall⟩ :=
