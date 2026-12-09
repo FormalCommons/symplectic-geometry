@@ -293,10 +293,12 @@ private theorem exists_eventuallyEq_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.
   rw [← hrp, ← h.completionEnd_eq_toCompletion ⟨by linarith [hr.1.1], hr.1.2⟩ r.2]
   exact ⟨r, ⟨⟨hr.1.1.le, hr.1.2⟩, trivial⟩, rfl⟩
 
-/-- The interior version of `exists_eventuallyEq_of_notMem`: off the image of `(-2δ, ∞) × ∂W`
-under the end map, a point of the completion is the image of a point `p` of the interior of `W`,
-near which `F`, read through the inclusion of the interior, is `f`. -/
-private theorem exists_eventuallyEq_interior_of_notMem (hδ0 : 0 < δ)
+/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
+that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. Then every point of the
+completion off the image of `(-2δ, ∞) × ∂W` under the end map is the image of a point `p` of the
+interior of `W`, and near `p` the function `F ∘ toCompletion ∘ Subtype.val` on the interior is
+`f`. -/
+theorem exists_eventuallyEq_interior_of_notMem (hδ0 : 0 < δ)
     (hδ : 2 * δ < h.collarWidth) {F : h.Completion → ℝ}
     (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
     {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
@@ -305,9 +307,11 @@ private theorem exists_eventuallyEq_interior_of_notMem (hδ0 : 0 < δ)
   obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ hFf hz
   exact ⟨⟨p, hp⟩, rfl, heq.comp_tendsto continuous_subtypeVal.continuousAt⟩
 
-/-- At a point `p` of the interior of `W` whose image is off the image of `(-2δ, ∞) × ∂W` under
-the end map, `F`, read through the inclusion of the interior, is `f` near `p`. -/
-private theorem eventuallyEq_interior_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
+/-- Let `0 < δ` with `2δ` less than the width of the collar, and `F` a function on the completion
+that is `f` on `W` off the image of `(-δ, 0] × ∂W` under the collar map. If a point `p` of the
+interior of `W` is sent off the image of `(-2δ, ∞) × ∂W` under the end map, then near `p` the
+function `F ∘ toCompletion ∘ Subtype.val` on the interior is `f`. -/
+theorem eventuallyEq_interior_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
     {F : h.Completion → ℝ}
     (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
     {p : (𝓡∂ (n + 1)).interior W}
@@ -316,9 +320,10 @@ private theorem eventuallyEq_interior_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < 
   obtain ⟨p', hp', heq⟩ := exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hp
   rwa [← Subtype.ext (h.injective_toCompletion hp')]
 
-/-- A point of the interior of `W` at whose image some function `F` on the completion has
-`dF(Ŷ) > 0` is not a critical point of `f` on the interior: `Y` does not vanish there. -/
-private theorem notMem_criticalPoints_interior_of_mvfderiv_pos (hW : IsWeinsteinDomain σ Y f c)
+/-- Let `(W, σ, Y, f)` be a Weinstein domain and `F` any function on the completion. If
+`dF(Ŷ) > 0` at the image of a point `p` of the interior of `W`, then `p` is not a critical point
+of the restriction of `f` to the interior. -/
+theorem notMem_criticalPoints_interior_of_mvfderiv_pos (hW : IsWeinsteinDomain σ Y f c)
     {F : hW.isStrongFilling.Completion → ℝ} {p : (𝓡∂ (n + 1)).interior W}
     (hpos : 0 < mvfderiv (𝓡 (n + 1)) F (hW.isStrongFilling.toCompletion p)
       (hW.isStrongFilling.completionField (hW.isStrongFilling.toCompletion p))) :
