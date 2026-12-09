@@ -153,7 +153,7 @@ private theorem firstChernClass_mpullback_prodMk_eq_of_forall
   let ι (t : ℝ) : C^∞⟮I, M; 𝓘(ℝ, ℝ).prod I, ℝ × M⟯ :=
     ⟨Prod.mk t, contMDiff_const.prodMk contMDiff_id⟩
   have key (t : ℝ) : (h t).firstChernClass G =
-      TopCat.singularCohomologyMap (TopCat.ofHom (ι t : C(M, ℝ × M))) 2
+      TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass (ι t))) 2
         (TauCeti.firstChernClass G J.toContinuousComplexStructure.Fiber) := by
     -- The pull-back of `TM` along `ι t` and then the projection is `TM`.
     let Φ : ∀ x, ((ι t : M → ℝ × M) *ᵖ (verticalTangentBundle I M 𝓘(ℝ, ℝ) ℝ)) x ≃L[ℝ]
@@ -183,7 +183,8 @@ private theorem firstChernClass_mpullback_prodMk_eq_of_forall
       ContMDiffComplexStructure.firstChernClass_pullback]
   -- The inclusions `ι 0` and `ι 1` are homotopic.
   -- The ends of `s ↦ (s, x)` are `ι 0 x` and `ι 1 x` by definition.
-  let H : TopCat.Homotopy (TopCat.ofHom (ι 0 : C(M, ℝ × M))) (TopCat.ofHom (ι 1 : C(M, ℝ × M))) :=
+  let H : TopCat.Homotopy (TopCat.ofHom (ContinuousMap.ofClass (ι 0)))
+      (TopCat.ofHom (ContinuousMap.ofClass (ι 1))) :=
     { toFun := fun q ↦ ((q.1 : ℝ), q.2)
       continuous_toFun := by fun_prop
       map_zero_left := fun _ ↦ rfl
