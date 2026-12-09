@@ -59,10 +59,19 @@ are such families.
   other centres of `T` has jet norm `O(δ * exp (-c * R ^ 2))`. By `rescaledEDist_triangle`, the
   other centres are at rescaled extended distance at least `R - a` from a point within `a ≥ 0` of
   `x`, so this is the tail bound above together with `Real.exp_neg_mul_max_sub_sq_le`.
+* `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le_of_rescaledDist`
+  and `RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist`:
+  the same bounds with the counting bounds, tails, separations and nearness conditions in the
+  real distance `rescaledDist`, again on any manifold. The first three give their extended forms
+  (`SymplecticGeometry.card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le`,
+  `SymplecticGeometry.ofReal_le_rescaledEDist_of_le`). A nearness condition does not when `y` is
+  at infinite distance from `x`; then for `R > 0` the other centres of `T`, at finite distance
+  from `x`, are at infinite distance from `y` and add nothing, and for `R = 0` the uniform bound
+  on the sums applies.
 
 None of these needs `M` to be connected: points of two components are at rescaled extended
-distance `∞`, and the counting bounds, separations and nearness conditions are stated with
-`rescaledEDist`.
+distance `∞`, and outside the forms ending in `_of_rescaledDist` the counting bounds,
+separations and nearness conditions are stated with `rescaledEDist`.
 
 ## References
 
@@ -346,6 +355,55 @@ theorem exists_jetNorm_sum_le_of_forall_jetNorm_le {r : ℕ}
     _ = C₂ * K₂ * δ * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
     _ ≤ _ := by gcongr; exact le_max_right _ _
 
+/-- **Sums of a family with Gaussian bounds over a set of polynomial counting, in the real
+distance.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, for every
+counting constant `C₀` and exponent `m` there are `C'` and `c' > 0` such that for large `k` the
+following holds. Let `y` be a point and `S` a finite set of centres such that for every `ρ ≥ 0`
+at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled distance at most `ρ` from `y`, and let `w x`
+be coefficients of norm at most `δ` on `S`. Then for `t = ∑ x ∈ S, F k x (w x)`:
+* the `r`-jet norm of `t` at `y` is at most `C' * δ`;
+* the `r`-jet norm of `∂̄ t` at `y` is at most `C' * δ * k ^ (-1 / 2)`;
+* for every `R ≥ 0`, the `r`-jet norm at `y` of the part of the sum over the centres at rescaled
+  distance at least `R` from `y` is at most `C' * δ * exp (-c' * R ^ 2)`.
+
+The manifold need not be connected. -/
+theorem exists_jetNorm_sum_le_of_forall_jetNorm_le_of_rescaledDist {r : ℕ}
+    (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.jetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hFd : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.dbarJetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
+          Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hF₀ : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V), rescaledEDist I k x y = ⊤ →
+      D.jetNorm k r (F k x w) y = 0)
+    (hFd₀ : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V), rescaledEDist I k x y = ⊤ →
+      D.dbarJetNorm k r (F k x w) y = 0)
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (F k x w)) 0) (C₀ : ℝ) (m : ℕ) :
+    ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
+      (∀ ρ : ℝ, 0 ≤ ρ → ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
+        C₀ * (1 + ρ) ^ m) →
+      ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ S, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x ∈ S, F k x (w x)) y ≤ C * δ ∧
+        D.dbarJetNorm k r (∑ x ∈ S, F k x (w x)) y ≤ C * δ * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
+        ∀ R : ℝ, 0 ≤ R →
+          D.jetNorm k r (∑ x ∈ S with R ≤ rescaledDist I k x y, F k x (w x)) y ≤
+            C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C, c, hc, h⟩ := D.exists_jetNorm_sum_le_of_forall_jetNorm_le hF hFd hF₀ hFd₀ hs C₀ m
+  refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
+  obtain ⟨e₁, e₂, -⟩ :=
+    h y S (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le hS) δ w hδ hw
+  refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
+  -- The centres at rescaled distance at least `R` all lie in their own extended tail.
+  have e₃ := (h y (S.filter fun x ↦ R ≤ rescaledDist I k x y)
+    (card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le
+      (card_filter_rescaledDist_le_of_subset (Finset.filter_subset _ S) hS)) δ w hδ
+    fun x hx ↦ hw x (Finset.mem_of_mem_filter x hx)).2.2 R hR
+  rwa [filter_ofReal_le_rescaledEDist_eq_self fun x hx ↦ (Finset.mem_filter.1 hx).2] at e₃
+
 /-- **Uniform jet bounds for sums of a family with Gaussian bounds over subsets.** Under the
 hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, for every
@@ -484,6 +542,75 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [DecidableEq M] {r : �
     _ ≤ max C 0 * δ * (Real.exp (c * a' ^ 2) * Real.exp (-(c / 2) * R ^ 2)) := by
         gcongr; exact Real.exp_neg_mul_max_sub_sq_le hc.le hR
     _ = _ := by ring
+
+/-- **A family with Gaussian bounds at the other centres of a separated set, in the real
+distance.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, for
+every counting constant `C₀`, exponent `m` and radius `a` there are `C'` and `c' > 0` such that
+for all large `k`: let `T` be a finite set of centres with at most `C₀ * (1 + ρ) ^ m` points at
+rescaled distance at most `ρ` from any point, for every `ρ ≥ 0`, whose distinct points are at
+rescaled distance at least `R ≥ 0`. Then for `x ∈ T`, every point `y` at rescaled distance at
+most `a` from `x` and coefficients `w` of norm at most `δ ≥ 0` on `T`, the `r`-jet norm at `y` of
+the sum of `F k x' (w x')` over `x' ∈ T.erase x` is at most `C' * δ * exp (-c' * R ^ 2)`.
+
+The manifold need not be connected. If `y` is at infinite distance from `x`, the condition
+`rescaledDist I k x y ≤ a` holds for every `a ≥ 0`. Then for `R > 0` the other centres of `T`,
+at finite distance from `x`, are all at infinite distance from `y` and add nothing, and for
+`R = 0` the bound is the uniform bound on the sums. -/
+theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le_of_rescaledDist [DecidableEq M]
+    {r : ℕ}
+    (hF : ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.jetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hF₀ : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V), rescaledEDist I k x y = ⊤ →
+      D.jetNorm k r (F k x w) y = 0)
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0) (C₀ : ℝ) (m : ℕ) (a : ℝ) :
+    ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+      (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
+      ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
+      ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x' ∈ T.erase x, F k x' (w x')) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C, c, hc, H⟩ := D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le hF hF₀ hs C₀ m a
+  obtain ⟨C₁, c₁, -, Hsum⟩ :=
+    D.exists_jetNorm_sum_le_and_sum_filter_le_of_forall_jetNorm_le hF hF₀ hs C₀ m
+  obtain ⟨C₂, -, N₂, c₂, -, H₂⟩ :=
+    D.exists_jetNorm_sum_le_mul_sum_filter_of_forall_jetNorm_le
+      (fun k x y ↦ rescaledEDist I k x y ≠ ⊤) hF
+      (hF₀.mono fun _ h x y w hxy ↦ h x y w (not_not.1 hxy)) hs
+  refine ⟨max C (max C₁ 0), c, hc, ?_⟩
+  filter_upwards [H, Hsum, H₂] with k H Hsum H₂ T R hR hT hsep x hx y hy δ w hδ hw
+  have hT' (y : M) := card_filter_rescaledEDist_le_of_card_filter_rescaledDist_le (hT y)
+  have hw' (x' : M) (hx' : x' ∈ T.erase x) : ‖w x'‖ ≤ δ := hw x' (Finset.mem_of_mem_erase hx')
+  by_cases hxy : rescaledEDist I k x y = ⊤
+  · rcases hR.eq_or_lt with rfl | hR0
+    · -- For `R = 0`, the uniform bound on the sums over subsets of `T` suffices.
+      refine ((Hsum y (T.erase x) (fun ρ hρ ↦ le_trans (mod_cast Finset.card_le_card
+        (Finset.filter_subset_filter _ (Finset.erase_subset x T))) (hT' y ρ hρ)) δ w hδ
+          hw').1).trans ?_
+      rw [sq, mul_zero, mul_zero, Real.exp_zero, mul_one]
+      gcongr
+      exact le_max_of_le_right (le_max_left _ _)
+    · -- For `R > 0`, every other centre is at finite distance from `x`, so at infinite distance
+      -- from `y`.
+      have h0 := H₂ y (T.erase x) δ w hw'
+      rw [Finset.filter_false_of_mem, Finset.sum_empty, mul_zero] at h0
+      · exact h0.trans (by positivity)
+      intro x' hx' hx'y
+      obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
+      have hxx' : rescaledEDist I k x x' ≠ ⊤ := fun h ↦ by
+        have : R ≤ rescaledDist I k x x' := hsep hx hx'T (Ne.symm hne)
+        rw [rescaledDist_def, h, ENNReal.toReal_top] at this
+        linarith
+      exact (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hxx', hx'y⟩)
+        (rescaledEDist_triangle k x x' y)) hxy
+  · refine (H T R hR hT' (hsep.mono' fun _ _ ↦ ofReal_le_rescaledEDist_of_le) x hx y
+      (by rw [← ofReal_rescaledDist_of_ne_top hxy]; exact ENNReal.ofReal_le_ofReal hy) δ w hδ
+        hw).trans ?_
+    gcongr
+    exact le_max_left _ _
 
 end Family
 

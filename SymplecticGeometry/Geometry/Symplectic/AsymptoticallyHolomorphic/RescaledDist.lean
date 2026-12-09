@@ -60,9 +60,8 @@ version on any manifold, but for the real version only on a preconnected one
   `SymplecticGeometry.rescaledEDist_le_ofReal_iff` and
   `SymplecticGeometry.rescaledEDist_lt_ofReal_iff`: on a preconnected manifold, bounds by
   `ENNReal.ofReal r` on the extended distance are bounds by `r` on the real one.
-  `SymplecticGeometry.filter_rescaledEDist_le_ofReal` and
-  `SymplecticGeometry.filter_ofReal_le_rescaledEDist` say the same of the points of a finite set
-  that such bounds select.
+  `SymplecticGeometry.filter_rescaledEDist_le_ofReal` says the same of the points of a finite set
+  that such an upper bound selects.
 * `SymplecticGeometry.exists_sum_one_add_rescaledDist_pow_mul_exp_le`: over a finite set with
   polynomially many points in each rescaled ball about `y`, the sums of Gaussians in the rescaled
   distance to `y` are bounded uniformly in `k`, `y` and the set, with Gaussian decay for the part
@@ -248,15 +247,6 @@ theorem filter_rescaledEDist_le_ofReal [PreconnectedSpace M] [IsManifold I 1 M]
     S.filter (fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ) =
       S.filter fun x ↦ rescaledDist I k x y ≤ ρ :=
   Finset.filter_congr fun _ _ ↦ rescaledEDist_le_ofReal_iff hρ
-
-/-- On a preconnected manifold, the points of a finite set `S` at rescaled extended distance at
-least `ENNReal.ofReal R` from `y` are those at rescaled distance at least `R`. -/
-theorem filter_ofReal_le_rescaledEDist [PreconnectedSpace M] [IsManifold I 1 M]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {k : ℕ} (S : Finset M) (y : M)
-    (R : ℝ) :
-    S.filter (fun x ↦ ENNReal.ofReal R ≤ rescaledEDist I k x y) =
-      S.filter fun x ↦ R ≤ rescaledDist I k x y :=
-  Finset.filter_congr fun _ _ ↦ ofReal_le_rescaledEDist_iff
 
 /-- The triangle inequality for the real rescaled distance, on a preconnected manifold. Without
 that hypothesis it can fail, since the real distance is `0` between points at infinite distance. -/
