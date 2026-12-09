@@ -18917,7 +18917,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
 - `Quasiholomorphic.lean` (issue 24): quasiholomorphic sections
   (Definition 11) and Lemma 12, on the sections and estimates of
   *Asymptotically holomorphic sections*.
-- `Transversality/` (issue 25, split into 25h–25n below): the derivative
+- `Transversality/` (issue 25, split into 25h–25p below): the derivative
   transversality of Lemma 14 and the local estimates of Lemmas 15–16.
   *Giroux's Lemmas 14 and 15* below gives the statements and the steps;
   Lemma 16 is #10133.
@@ -19618,7 +19618,7 @@ Building issues 25a–25g below. They give the local estimate that
 
 #### Giroux's Lemmas 14 and 15
 
-Issue 25, split into 25h–25n: the predicate that $\nabla's$ is
+Issue 25, split into 25h–25p: the predicate that $\nabla's$ is
 transverse to zero in the real sense, Lemma 14 with its homotopy, and
 Lemma 15 [Giroux2017, Section B], in the setting of part 64: `M` closed,
 Hausdorff and boundaryless, not assumed connected (25o and 25p below), `hg : ∀ y v w, inner ℝ v w =
@@ -21746,6 +21746,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 300 |
 | 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
 | 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
+| 25o | Giroux's Lemma 14 without connectedness | `Complement/Transversality/Global.lean` | 25m, issues 28 and 29 of part 64 | 150 |
+| 25p | Giroux's Lemma 15 in the extended distance, and Proposition 13 without connectedness | `Complement/Transversality/Zeros.lean`, `Complement/Modification/Basic.lean` | 25n, 26e, issue 27 of part 64 | 200 |
 | 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
 | 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 20k, 27a | 400 |
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
@@ -21760,7 +21762,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27f | The Stein function `-log (-ψ)` of a negative strictly plurisubharmonic function | `Complex/Plurisubharmonic.lean`, `Morse/CriticalPoints.lean` | — | 100 |
 | 27g | The interior of a Weinstein domain with a negative potential of its form | `Stein/Domain.lean` | 27e5 | 250 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
-| 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
+| 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 25o, 25p, 27 | 300 |
 | 29a | Lemma 14's homotopy with one threshold in $k$ for all $t$ | `AsymptoticallyHolomorphic/Basic.lean`, `AsymptoticallyHolomorphic/Homotopy.lean` | — | 150 |
 | 29b | The velocity form of an isotopy of a symplectic submanifold made zero by a diffeotopy of the source | `SmoothIsotopy/Diffeotopy.lean`, `IsotopyExtension/Velocity.lean`, `IsotopyExtension/SymplecticSubmanifold.lean` | — | 300 |
 | 29c | An isotopy of a compact symplectic submanifold followed by a Hamiltonian isotopy | `IsotopyExtension/SymplecticSubmanifold.lean` | 29b | 150 |
