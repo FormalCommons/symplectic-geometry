@@ -1406,7 +1406,7 @@ as Tau Ceti's `TauCeti.SchottkyDouble` is, so its topology (`DoubleAlong.inl`,
 `disjoint_image_compl`, `t2Space`, with their `inr` forms) is cited, not
 proved again. Its smooth structure is Tau Ceti's
 `TauCeti.BoundaryPushout.chartedSpace` and `TauCeti.BoundaryPushout.isManifold`
-(`Geometry/Manifold/Gluing/Boundary.lean`), with `c` on both sides;
+(`Geometry/Manifold/Gluing/Boundary/Basic.lean`), with `c` on both sides;
 18d–18g hold in every dimension, as `End.lean` does.
 
 18a. **Boundary degrees under homeomorphisms.**

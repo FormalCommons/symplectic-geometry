@@ -212,7 +212,7 @@ left-invariant fields.
   `mem_horizontalDistribution`, `IsConnectionForm.isCompl_horizontalDistribution`,
   `IsConnectionForm.mfderiv_op_smul_mem_horizontalDistribution` and
   `IsConnectionForm.isEhresmannConnection`, in
-  `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection/Horizontal.lean`.
+  `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection/Horizontal/Basic.lean`.
 - The affine structure is Tau Ceti's `IsConnectionForm.add_isAdTensorialForm`,
   `IsConnectionForm.isAdTensorialForm_sub` and
   `IsConnectionForm.isConnectionForm_iff_isAdTensorialForm_sub`, in

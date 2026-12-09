@@ -122,7 +122,7 @@ prerequisites (#806–#810), which `DESIGN.md` listed.
 ### The cohomology ring of $\mathbb CP^n$ by the Thom isomorphism
 
 Tau Ceti has the additive cohomology of $\mathbb CP^n$ only
-(`AlgebraicTopology/Cellular/ComplexProjective/Cohomology.lean`). For a
+(`AlgebraicTopology/Cellular/ComplexProjective/Cohomology/Basic.lean`). For a
 complex vector space $V$ of dimension $n+1$ let $T\to\mathbb P(V)$ be the
 tautological line. The complement of its zero section is $V\setminus\{0\}$,
 which is a sphere of dimension $2n+1$ up to homotopy. In the long exact

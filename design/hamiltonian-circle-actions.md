@@ -71,9 +71,9 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
   `hodgeStar_mem_harmonicForms` and `harmonicForms_le_closedForms`
   (`DeRham/Harmonic.lean`), the wedge characterization
   `SmoothForm.inner_smul_riemannianVolumeForm_eq_wedge_hodgeStar`
-  (`Riemannian/HodgeStar.lean`), definiteness
+  (`Riemannian/HodgeStar/Pairing.lean`), definiteness
   `integralTopForm_inner_self_smul_riemannianVolumeForm_eq_zero_iff`
-  (`Riemannian/Codifferential.lean`), graded commutativity
+  (`Riemannian/HodgeStar/Pairing.lean`), graded commutativity
   `SmoothForm.wedge_comm`, and a smooth metric on every σ-compact manifold,
   `nonempty_contMDiffRiemannianMetric`
   (`Geometry/Manifold/VectorBundle/Riemannian/Existence.lean`).
