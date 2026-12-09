@@ -119,7 +119,7 @@ theorem apply_eq_mfderiv_of_interior_eq (hσ : σ.IsNondegenerate) (k : SmoothIs
       mfderiv J 𝓘(ℝ) (fun y ↦ h (t, y)) x v :=
     hGk.mfderiv_apply_eq v
   rw [← RoughForm.interior_apply, hY, hα, Pi.add_apply, Pi.add_apply,
-    ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.add_apply, mpullback_apply_one,
+    add_apply, add_apply, mpullback_apply_one,
     mextDeriv_ofFunction_apply, mextDeriv_ofFunction_apply, ← hcomp, hmf]
 
 /-- **Extension by a symplectic flow.** Let `σ` be a symplectic form on `M`, `k` a smooth isotopy
@@ -184,7 +184,7 @@ theorem exists_hasHamiltonian_forall_apply_eq (hσ : σ.IsSymplectic) (k : Smoot
     k.exists_diffeotopy_interior_velocity_eq_forall_apply_eq hσ hd hK
       (β := 0) (fun t ↦ by rw [h0, ZeroMemClass.coe_zero, mextDeriv_zero]) isCompact_empty
       (fun t y _ ↦ by rw [h0, SmoothBundleForm.zero_apply]) hh
-      (fun t ↦ by rw [hα t, h0, ZeroMemClass.coe_zero, mpullback_zero, zero_add])
+      (fun t ↦ by rw [hα t, h0, ZeroMemClass.coe_zero, map_zero, zero_add])
   have hgen : Φ.IsGeneratedBy σ G := Diffeotopy.isGeneratedBy_iff.2 ⟨hG, fun t ↦
     SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq.2 (by
       rw [hint t, h0, ZeroMemClass.coe_zero, zero_add])⟩

@@ -109,7 +109,7 @@ theorem firstChernClass_pullback_eq_add [T2Space M] [SigmaCompactSpace M]
     [Fact (finrank ℝ P = 2 * finrank ℂ Gν)] :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
-    TopCat.singularCohomologyMap (TopCat.ofHom (f : C(M, X))) 2
+    TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
         (firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) =
       firstChernClass G' (j.toContMDiff ⊤).toContinuousComplexStructure.Fiber +
         firstChernClass Gν (f.normalComplexStructure hn J hdim fun x ↦

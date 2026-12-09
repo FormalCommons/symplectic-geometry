@@ -212,8 +212,8 @@ theorem isTotallyReal_range_mfderiv_of_isHorizontalMap [IsManifold I ∞ S]
   rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
   refine (eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero hι
     (Eventually.of_forall fun s' v' ↦ ?_)).self_of_nhds v w
-  rw [toEndomorphism_ofComplexManifold_apply]
-  exact hξ s' v'
+  exact (congrArg _ (toEndomorphism_ofComplexManifold_apply (E := E) (M := M) _ _)).trans
+    (hξ s' v')
 
 /-- **Isotropic submanifolds of a J-convex level tangent to its complex tangencies are totally
 real.** Let `f ⁻¹' {c}` be a J-convex level and `ι : S → M` a smooth map with image in the level

@@ -978,8 +978,6 @@ theorem contMDiffOn_continuousDet_mfderiv_tmul_localTriv_symm {e : OpenPartialHo
             Bundle.Pullback (blowdown c) (TauCeti.CanonicalBundle 𝓘(ℂ, Fin (n + 1) → ℂ) M) z)
           ⊗ₜ[ℂ] (((hypersurfaceData c).lineBundleCore n).localTriv j).symm z 1))
       ((hypersurfaceData c).U j ∩ blowdown c ⁻¹' e.source) := by
-  have hU : IsOpen ((hypersurfaceData c).U j ∩ blowdown c ⁻¹' e.source) :=
-    ((hypersurfaceData c).isOpen_U j).inter (e.open_source.preimage (blowdown c).continuous)
   refine ContMDiffOn.tmul_section (b := id) (F₂ := ℂ)
     (F₁ := (Fin (n + 1) → ℂ) [⋀^Fin (finrank ℂ (Fin (n + 1) → ℂ))]→L[ℂ] ℂ)
     (E₁ := (blowdown c) *ᵖ (TauCeti.CanonicalBundle 𝓘(ℂ, Fin (n + 1) → ℂ) M))
@@ -993,7 +991,7 @@ theorem contMDiffOn_continuousDet_mfderiv_tmul_localTriv_symm {e : OpenPartialHo
   · have hsub : (hypersurfaceData c).U j ∩ blowdown c ⁻¹' e.source ⊆
         (((hypersurfaceData c).lineBundleCore n).localTriv j).baseSet := fun z hz ↦ by
       simpa using hz.1
-    exact (((hypersurfaceData c).lineBundleCore n).localTriv j).contMDiffOn_section_symm hU hsub
+    exact (((hypersurfaceData c).lineBundleCore n).localTriv j).contMDiffOn_section_symm hsub
       (contMDiffOn_const (c := (1 : ℂ)))
 
 /-- **The local frames of `π^*K_M ⊗ 𝒪(nE)` do not vanish.** At a point `z` of the chart `j` of
