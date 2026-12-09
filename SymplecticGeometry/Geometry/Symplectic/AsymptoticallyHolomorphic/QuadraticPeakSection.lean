@@ -90,7 +90,7 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
 * `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
   of bounded norm, such sums form an asymptotically holomorphic sequence, by
   `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
-* `RescaledUnitaryCharts.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top`:
+* `eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top`:
   for large `k`, the jet norms of `quadraticPeakSection k x w` and of its `∂̄` are `0` at the
   points at infinite rescaled extended distance from `x`. With it, the sum lemmas above have
   forms ending in `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions
@@ -596,8 +596,8 @@ with `ρ₀ > 0`, for large `k`, the `r`-jet norms at `y` of `D.quadraticPeakSec
 its `∂̄` are `0`, for every order `r`, whenever `y` is at infinite rescaled extended distance from
 `x`: the peak sections at `x` vanish off the image of a chart ball at `x`, whose points are all at
 finite distance from `x`. -/
-theorem eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top [T2Space M]
-    [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+theorem eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top
+    [T2Space M] [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hρ₀ : 0 < ρ₀) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (r : ℕ) (x y : M) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)),
       rescaledEDist I k x y = ⊤ →
@@ -656,10 +656,10 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist [T2Space M] 
   D.exists_jetNorm_sum_le_of_forall_jetNorm_le
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    ((D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
 
 /-- **Sums of quadratic peak sections over a set of polynomial counting.** Let `M`
@@ -719,10 +719,10 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_subset [T2Space M] [I.Boun
   D.exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    ((D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
 
 
@@ -752,8 +752,8 @@ theorem exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist [T2Spa
           C * δ * Real.exp (-c * R ^ 2) :=
   D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
     ((D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀).mono
       fun _ h x y w ↦ (h x y w).1) C₀ m a
 
@@ -809,10 +809,12 @@ theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist [T
   D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
-    (fun r ↦ (D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    (fun r ↦ (D.eventually_jetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) S w hδ hS hw
 
 /-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be

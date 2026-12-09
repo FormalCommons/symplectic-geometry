@@ -93,7 +93,7 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   `R`, the sum of affine combinations of peak sections at the other centres of `T` has jet norm
   `O(δ * exp (-c * R ^ 2))`; the case `F = affinePeakSection` of
   `RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`.
-* `RescaledUnitaryCharts.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top`:
+* `eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top`:
   for large `k`, the jet norms of `affinePeakSection k x w` and of its `∂̄` are `0` at the points
   at infinite rescaled extended distance from `x`, by
   `RescaledUnitaryCharts.jetNorm_sum_smul_eq_zero` and its `∂̄` version, since the peak
@@ -522,8 +522,8 @@ boundaryless manifold with `ρ₀ > 0`, for large `k`, the `r`-jet norms at `y` 
 `D.affinePeakSection k x w` and of its `∂̄` are `0`, for every order `r`, whenever `y` is at
 infinite rescaled extended distance from `x`: the peak sections at `x` vanish off the image of a
 chart ball at `x`, whose points are all at finite distance from `x`. -/
-theorem eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top [T2Space M]
-    [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+theorem eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top
+    [T2Space M] [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hρ₀ : 0 < ρ₀) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (r : ℕ) (x y : M) (w : EuclideanSpace ℂ (Option ι)),
       rescaledEDist I k x y = ⊤ →
@@ -581,10 +581,10 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_rescaledEDist [T2Space M] [I.
   D.exists_jetNorm_sum_le_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    ((D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    ((eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m
 
 /-- **Sums of affine combinations of peak sections over a set of polynomial counting.** Let `M`
@@ -644,10 +644,10 @@ theorem exists_jetNorm_sum_affinePeakSection_le_of_subset_of_rescaledEDist [T2Sp
   D.exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    ((D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    ((eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) C₀ m
 
 /-- **Uniform jet bounds for sums of peak sections over subsets.** Let `M` be preconnected,
@@ -700,8 +700,8 @@ theorem exists_jetNorm_sum_erase_affinePeakSection_le_of_rescaledEDist [T2Space 
           C * δ * Real.exp (-c * R ^ 2) :=
   D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
     ((D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀).mono
       fun _ h x y w ↦ (h x y w).1) C₀ m a
 
@@ -851,10 +851,12 @@ theorem isAsymptoticallyHolomorphic_sum_affinePeakSection_of_rescaledEDist [T2Sp
   D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
     (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀)
     (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀)
-    (fun r ↦ (D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).1)
-    (fun r ↦ (D.eventually_jetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top hρ₀).mono
-      fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_affinePeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) S w hδ hS hw
 
 /-- **Sums of peak sections are asymptotically holomorphic.** Let `M` be preconnected, Hausdorff
