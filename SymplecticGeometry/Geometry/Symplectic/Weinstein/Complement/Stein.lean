@@ -75,7 +75,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **The Stein structure of the complement of a zero set.** Let `M`, `σ`, `J`, `α`, `k > 0` and
-`s` be as in `exists_isWeinsteinDomain_compl_zeroSet`: `M` is a nonempty closed manifold of
+`s` be as in `exists_isWeinsteinDomain_compl_zeroSet`: `M` is a closed manifold of
 dimension `n + 1`, `s` is `κ`-quasiholomorphic with `κ < 1`, and every critical point of
 `-log ‖s‖` on the complement `nonzeroOpens hs` of the zero set of `s` is nondegenerate. Let `F`
 be a finite-dimensional complex normed space of real dimension `n + 1`. Then there are a complex
@@ -99,7 +99,7 @@ theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) [Nonempty M]
+    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x)

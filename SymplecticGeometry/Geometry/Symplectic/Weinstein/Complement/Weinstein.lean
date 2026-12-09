@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -258,7 +259,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
-/-- **The Weinstein domain of the complement of a zero set.** Let `M` be a nonempty closed
+/-- **The Weinstein domain of the complement of a zero set.** Let `M` be a closed
 manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5
 (`PowerBundle.exists_isStrongFilling_compl_zeroSet`), `Z` the zero set of `s` with inclusion
 `ι = SmoothEmbedding.ofNormDbarLt …`, and `S` the bundle of unitary frames of
@@ -289,7 +290,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) [Nonempty M]
+    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
@@ -315,6 +316,19 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
   intro ι
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
   have := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+  rcases isEmpty_or_nonempty M with hM | hM
+  · -- For an empty `M`, the complement and the zero set are empty: take an empty `W`.
+    let := ChartedSpace.empty (EuclideanHalfSpace (n + 1)) PEmpty.{u + 1}
+    have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
+    have : IsEmpty (ManifoldTotalSpace Circle
+        (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ)) :=
+      ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
+    exact ⟨PEmpty, inferInstance, inferInstance, IsManifold.empty _, inferInstance,
+      inferInstance, 0, isEmptyElim, isEmptyElim, 0,
+      ⟨isEmptyElim, continuous_of_discreteTopology⟩, .ofIsEmpty, .ofIsEmpty, .of_isEmpty,
+      fun x ↦ isEmptyElim (x : PEmpty),
+      SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim (x : PEmpty),
+      fun x ↦ isEmptyElim (x : PEmpty)⟩
   obtain ⟨U, hU, ε, hε, hgrad⟩ :=
     exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
       hs hdom hκ₁ hq
