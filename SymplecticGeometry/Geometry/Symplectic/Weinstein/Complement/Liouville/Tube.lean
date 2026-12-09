@@ -37,7 +37,7 @@ function `c`.
 
 In Giroux's Section A, `f` is the inclusion of a zero set `Z` of a section with dominant
 holomorphic derivative, `Q` the pull-back of the prequantum bundle to `Z` and `N` the
-isomorphism `SymplecticGeometry.normalSpaceEquivOfTransverseSection` followed by the
+isomorphism `SymplecticGeometry.normalSpaceEquivOfNormDbarLt` followed by the
 comparison of pull-backs; the orientation hypothesis is then
 `SymplecticGeometry.symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt`.
 
@@ -70,7 +70,7 @@ partial diffeomorphism that theorem gives, as in
   isomorphism of the normal bundle of `f` with the pull-back of `PowerBundle P k`.
 * `SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet`: the tube around
   the zero set of a section of `PowerBundle P k` with dominant holomorphic derivative, with `L`
-  the isomorphism `SymplecticGeometry.normalSpaceEquivOfTransverseSection`.
+  the isomorphism `SymplecticGeometry.normalSpaceEquivOfNormDbarLt`.
 
 ## References
 
@@ -352,7 +352,7 @@ derivative for a covariant derivative `D` has, at each zero, a complex-antilinea
 than its complex-linear part, for the metric of `(σ, J)`. Let `Z` be its zero set, modelled on
 `E'` with `dim E' + 2 = dim E`, a symplectic submanifold with inclusion `ι`
 (`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`), and `L` the isomorphism
-`normalSpaceEquivOfTransverseSection` of its normal spaces with the fibres of `PowerBundle P k`.
+`normalSpaceEquivOfNormDbarLt` of its normal spaces with the fibres of `PowerBundle P k`.
 If `M` is compact and nonempty, so that `Z` is not empty (`zeroSet_nonempty`), then for
 `Q = ι *ᵖ P` with the pulled-back connection form there are a smooth positive function `c` on
 `Z` and a partial diffeomorphism `Φ` from the disc bundle of area `1/k` in `PowerBundle Q k` to
@@ -382,9 +382,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
-    let L := normalSpaceEquivOfTransverseSection (by simp) hs
-      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
-        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
         (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
       inferInstance
@@ -439,11 +437,12 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
   obtain ⟨c, hcs, hc0, Φ, hr₀, hΦ, hΦσ⟩ :=
     exists_partialDiffeomorph_discBundle_pullback hk hβ hσ hcurv
       hι (Nat.eq_sub_of_add_eq' hE) L
-      (contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
       (by
-        have h := symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc
-          (PowerBundle.finrank_eq_one P k) D hs hdom hE
-        rwa [funext (normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE)] at h)
+        rw [show L = normalSpaceEquivOfTransverseSection (by simp) hs hT hE from
+          funext (normalSpaceEquivOfNormDbarLt_def hc _ D hs hdom hE)]
+        exact contMDiff_normalSpaceEquivOfTransverseSection hm hs hT hE (k := ∞) (by simp))
+      (symplecticNormalForm_zeroSet_pos_of_norm_dbar_lt hc
+        (PowerBundle.finrank_eq_one P k) D hs hdom hE)
   refine ⟨c, hcs, hc0, Φ, hr₀, fun z ↦ ⟨(hΦ z).1, (hΦ z).2.1, fun ℓ ↦ ?_⟩, hΦσ⟩
   rw [map_smul]
   exact (hΦ z).2.2 ℓ
