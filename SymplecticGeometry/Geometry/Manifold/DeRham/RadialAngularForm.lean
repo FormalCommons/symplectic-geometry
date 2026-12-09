@@ -85,7 +85,7 @@ theorem radialAngularForm_apply (β : ℝ → ℝ) (z : ℂ) (v : Fin 1 → ℂ)
   rw [radialAngularForm_def]
   -- The form takes vectors of the tangent spaces of `ℂ`, which are `ℂ` only after unfolding
   -- `TangentSpace`, so these rewrites need `erw`.
-  erw [ContinuousAlternatingMap.smul_apply, planeAngularForm_apply]
+  erw [smul_apply, planeAngularForm_apply]
   rfl
 
 variable {β : ℝ → ℝ} {a b : ℝ}

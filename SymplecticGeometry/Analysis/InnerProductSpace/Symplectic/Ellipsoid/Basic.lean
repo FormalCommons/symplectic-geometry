@@ -61,7 +61,7 @@ theorem stdEllipsoidForm_def (r : ι → ℝ) :
 @[simp]
 theorem stdEllipsoidForm_apply (r : ι → ℝ) (z : StdSpace ι) :
     stdEllipsoidForm r z = ∑ j, (z.x j ^ 2 + z.y j ^ 2) / r j ^ 2 := by
-  simp only [stdEllipsoidForm_def, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [stdEllipsoidForm_def, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
     QuadraticMap.weightedSumSquares_apply, Fintype.sum_sum_type, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp [div_eq_inv_mul]

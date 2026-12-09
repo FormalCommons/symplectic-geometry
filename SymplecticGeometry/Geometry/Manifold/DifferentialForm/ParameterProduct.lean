@@ -245,7 +245,7 @@ theorem mextDeriv_prod_apply_inl_eq_zero [PreconnectedSpace M] {n : ℕ}
     rw [← mvfderiv_apply_eq_mfderiv_apply]
     have h := mextDeriv_prod_apply_snoc_inr (hdφd (z := (p, y)) ⟨hp, trivial⟩) a v
     rw [mextDeriv_mextDeriv_of_isOpen hW hφ ⟨hp, trivial⟩] at h
-    rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply, Finset.sum_eq_zero fun i _ ↦ ?_,
+    rw [FunLike.coe_zero, Pi.zero_apply, Finset.sum_eq_zero fun i _ ↦ ?_,
       zero_add] at h
     · rw [zero_apply]
       exact ((isUnit_neg_one (α := ℤ)).pow (n + 1)).smul_eq_zero.mp h.symm

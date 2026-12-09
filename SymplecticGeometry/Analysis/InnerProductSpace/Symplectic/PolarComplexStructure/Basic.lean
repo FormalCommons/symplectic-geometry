@@ -115,7 +115,7 @@ theorem mapsTo_polarComplexStructure (ω : SymplecticForm V) {K : Submodule ℝ 
     ring
   have hJ := (isComplexLinearMap_iff_apply _ _ K.reflection.toLinearMap).1
     (ω.isComplexLinearMap_polarComplexStructure_of_inner K.reflection.inner_map_map hRω) v
-  simp only [LinearIsometryEquiv.coe_toLinearEquiv, LinearEquiv.coe_coe] at hJ
+  simp only [LinearIsometryEquiv.coe_toLinearEquiv, LinearEquiv.coe_toLinearMap] at hJ
   -- The fixed space of the reflection is `K`.
   rw [SetLike.mem_coe, ← Submodule.reflection_eq_self_iff, hJ,
     Submodule.reflection_mem_subspace_eq_self hv]
@@ -332,7 +332,7 @@ theorem exists_operator_and_sqrt_neg_mul_self :
   · rw [← he', ← he']
     simpa using hQ'p.isSymmetric (e u) (e v)
   · rw [← he']
-    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
+    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_toLinearMap,
       LinearMap.coe_toContinuousLinearMap', Function.comp_apply,
       ContinuousLinearEquiv.apply_symm_apply]
     rw [← SymplecticForm.apply_polarComplexStructure]

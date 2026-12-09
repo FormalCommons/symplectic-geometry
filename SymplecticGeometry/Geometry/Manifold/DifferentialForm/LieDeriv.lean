@@ -209,7 +209,7 @@ theorem mlieDerivForm_apply_of_eq_zero [I.Boundaryless] [IsManifold I 1 M]
   refine (lieDerivFormWithin_apply (V := Y) (φ.inChartAt x) v).trans ?_
   rw [hY, map_zero, RoughForm.inChartAt_extChartAt_self, ← hA]
   -- The zero form is applied to tangent vectors at `x`, which are vectors of `E` only up to
-  -- unfolding `TangentSpace`, so `ContinuousAlternatingMap.coe_zero` does not rewrite it.
+  -- unfolding `TangentSpace`, so `FunLike.coe_zero` does not rewrite it.
   exact zero_add _
 
 /-! ### Lie derivatives along horizontal fields of a product -/
@@ -273,7 +273,7 @@ theorem mpullback_prodMk_mlieDerivForm_prodVectorField_zero_eq_zero
     rw [Function.comp_apply, ← hslice q.1, mpullback_apply]
     exact congrArg (β q) (funext fun i ↦ hι q i)
   rw [hg, mvfderiv_comp_snd_apply, Manifold.prodVectorField_snd, Pi.zero_apply, map_zero,
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
 
 end Horizontal
 

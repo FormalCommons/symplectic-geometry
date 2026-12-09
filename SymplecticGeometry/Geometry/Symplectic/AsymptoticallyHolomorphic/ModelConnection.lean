@@ -70,7 +70,7 @@ variable {ι}
 theorem stdConnectionForm_apply (x : StdSpace ι) (v : TangentSpace 𝓘(ℝ, StdSpace ι) x) :
     (stdConnectionForm ι).val x ![v] = -Real.pi * stdForm ι x v := by
   rw [stdConnectionForm_def, SmoothBundleForm.smul_apply,
-    ContinuousAlternatingMap.smul_apply, SymplecticForm.radialPrimitive_apply, smul_eq_mul]
+    smul_apply, SymplecticForm.radialPrimitive_apply, smul_eq_mul]
   ring
 
 /-- **The exterior derivative of the model connection form**: `dA₀ = -2π ω₀`, the constant
@@ -109,7 +109,7 @@ theorem exists_contDiffOn_add_mextDeriv_eq_stdConnectionForm
       exact sub_self _
   refine ⟨θ, hθ, fun x hx ↦ ?_⟩
   ext v
-  rw [ContinuousAlternatingMap.add_apply, mextDeriv_ofFunction_modelSpace_apply, hθw x hx v,
+  rw [add_apply, mextDeriv_ofFunction_modelSpace_apply, hθw x hx v,
     Pi.sub_apply]
   -- `v` lives in `TangentSpace 𝓘(ℝ, StdSpace ι) x` while `A x - B x` takes vectors of
   -- `StdSpace ι`, which blocks `rw [ContinuousAlternatingMap.sub_apply]`.

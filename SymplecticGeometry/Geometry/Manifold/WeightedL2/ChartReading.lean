@@ -254,7 +254,7 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
         refine (congrArg norm ((congrArg₂ (· - ·) (mpullbackWithin_apply _ _ _ y v)
           (mpullbackWithin_apply _ _ _ y v)).trans ?_)).trans_le
             ((hC₁ y hy (f _ - g _) v).trans_eq ?_)
-        · rw [map_sub, ContinuousAlternatingMap.sub_apply]
+        · rw [map_sub, sub_apply]
         · rw [norm_norm]
           ring
     _ = C₁ * (∏ i, ‖v i‖) * (eLpNorm (fun y ↦ h ((extChartAt I x).symm y)) 1
@@ -581,7 +581,7 @@ theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω)
     μ hKt hf).mono fun z hz hzK ↦ by
     ext k
     rw [Pi.zero_apply, RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hz hzK, map_zero,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+      FunLike.coe_zero, Pi.zero_apply]
 
 /-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. If a class `h` of
 square-integrable `2`-forms for the weighted measure vanishes almost everywhere off `φ.symm '' K`,
@@ -601,7 +601,7 @@ theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω)
     ext i l
     rw [Pi.zero_apply, Pi.zero_apply,
       RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin, hz hzK, map_zero,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+      FunLike.coe_zero, Pi.zero_apply]
 
 /-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. The readings
 `RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted

@@ -351,7 +351,8 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n :
     ← ConcreteCategory.comp_apply, ← singularCohomologyπ_singularCohomologyChainCoefficientMap,
     ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
     ← singularCohomologyπ_singularCohomologyValueMap, ConcreteCategory.comp_apply,
-    TopCat.integralCohomologyEquiv_apply_eq_linearCongr, TopCat.uliftIntegralCohomologyIso_hom, Iso.symm_hom,
+    TopCat.integralCohomologyEquiv_apply_eq_linearCongr, TopCat.uliftIntegralCohomologyIso_hom,
+    Iso.symm_hom,
     integralCoeffIso_inv_eq_uliftIntIso_inv]
   -- The two sides differ only in writing the coefficients `ℤ` as `ModuleCat.of ℤ ℤ` or as the
   -- unit `𝟙_ (ModuleCat ℤ)`, which Mathlib defines to be it.
