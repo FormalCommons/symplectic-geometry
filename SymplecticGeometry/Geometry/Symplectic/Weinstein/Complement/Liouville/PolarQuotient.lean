@@ -298,6 +298,8 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
     (hL : ∀ v : TangentSpace I (ι z),
       L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v) =
         sectionLinearization (F := PowerModel k) I _root_.id s (ι z) v) :
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `mpullback_pullbackLift` and the
+    -- disc bundle results used with it take a bundled `C^∞` map; their types use this form.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
         (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
@@ -390,6 +392,8 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
     let L := normalSpaceEquivOfTransverseSection (by simp) hs hT hE
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `mpullback_pullbackLift` and the
+    -- disc bundle results used with it take a bundled `C^∞` map; their types use this form.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
         (discBundleOpens ((ι.toContMDiffMap : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
@@ -491,6 +495,8 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
+    -- Bundled form `⇑ι.toContMDiffMap *ᵖ P` on purpose: `mpullback_pullbackLift` and the
+    -- disc bundle results used with it take a bundled `C^∞` map; their types use this form.
     haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
         (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k)) :=
       inferInstance

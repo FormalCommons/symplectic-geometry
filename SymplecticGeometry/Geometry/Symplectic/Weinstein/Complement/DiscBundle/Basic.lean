@@ -131,7 +131,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (𝓘(ℝ, E').prod (𝓡 1))
         (fun φ : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ↦
+            (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ)) ∧
       HasDiscBundleEmbedding ι.toContMDiffMap k σ hα (SmoothForm.mpullback ι ι.contMDiff σ)
         (nonzeroOpens hs)
