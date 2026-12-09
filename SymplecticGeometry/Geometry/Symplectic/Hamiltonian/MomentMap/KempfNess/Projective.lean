@@ -238,7 +238,7 @@ theorem projectivizationMoment_mk_apply_eq_rayleighQuotient
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))).rayleighQuotient (WithLp.toLp 2 v) := by
   rw [projectivizationMoment_mk_apply, ContinuousLinearMap.rayleighQuotient,
     ContinuousLinearMap.reApplyInnerSelf_apply, toEuclideanCLM_apply, map_smul,
-    LinearMap.smul_apply, toLpLin_toLp, toLin'_apply, inner_smul_left, ← inner_conj_symm]
+    LinearMap.smul_apply, toLpLin_toLp, inner_smul_left, ← inner_conj_symm]
   simp only [Complex.conj_I, RCLike.re_to_complex, Complex.mul_re, Complex.neg_re,
     Complex.I_re, Complex.neg_im, Complex.I_im, Complex.conj_im]
   ring
@@ -393,7 +393,7 @@ theorem momentWeight_projectivizationMoment_mk (C : LieComplexification I G IC G
     ((hA.tendsto_rayleighQuotient_toEuclideanLin_exp_smul_sup' hs).const_mul (-(1 / 2))).congr
       fun t ↦ ?_
   rw [smul_mk, projectivizationMoment_mk_apply_eq_rayleighQuotient, hsmul,
-    coe_apply_expI_smul C ρ φ hφ hρ ξ t, toLpLin_toLp, toLin'_apply]
+    coe_apply_expI_smul C ρ φ hφ hρ ξ t, toLpLin_toLp]
 
 /-- **A positive moment weight on `ℂPⁿ`.** In the setting of `coe_apply_expI_smul`, let `Gc`
 act on `ℂⁿ⁺¹` through `ρ`, and let `X` be the skew-Hermitian matrix of `dφ ξ`, so that
@@ -436,10 +436,10 @@ theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc
   have hcurve (t : ℝ) : WithLp.toLp 2
       ((ρ (C.expI (t • ξ)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v) =
       toEuclideanLin (NormedSpace.exp (t • (Complex.I • X))) x := by
-    rw [coe_apply_expI_smul C ρ φ hφ hρ ξ t, toLpLin_toLp, toLin'_apply]
+    rw [coe_apply_expI_smul C ρ φ hφ hρ ξ t, toLpLin_toLp]
   refine ⟨?_, fun s t hst ↦ ?_, ?_⟩
   · -- The eigenspaces of `-(i • X)` are those of `i • X` at the negated eigenvalues.
-    refine IsConcreteLE.le_iff.mp (iSup₂_le fun μ (hμ : μ ∈ Set.Iio 0) ↦ ?_)
+    refine IsMemLE.le_iff_mem_imp_mem.mp (iSup₂_le fun μ (hμ : μ ∈ Set.Iio 0) ↦ ?_)
       (hA.mem_iSup_eigenspace (S := Set.Iio 0) hlt)
     rw [neg_smul, map_neg]
     refine le_iSup₂_of_le (-μ) (Set.mem_Ioi.mpr (neg_pos.mpr hμ)) ?_

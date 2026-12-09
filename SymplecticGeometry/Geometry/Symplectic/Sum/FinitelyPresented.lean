@@ -530,21 +530,21 @@ theorem map_normalClosure_basepointChangeSubgroup_graphTorus {κ : Type*}
           Set (FundamentalGroup (ProdTorusOnModel I M p L)
             ((diffeomorph I L).toHomeomorph x)))) := by
   have hD : (homeomorphMulEquiv (diffeomorph I L).toHomeomorph x).toMonoidHom =
-      map ((diffeomorph I L (M := M) (p := p)).toHomeomorph :
-        C(M × ∀ j, AddCircle (p j), ProdTorusOnModel I M p L)) x := by
+      map (diffeomorph I L (M := M) (p := p)).toHomeomorph.toContinuousMap x := by
     ext q
     rw [MulEquiv.coe_toMonoidHom, homeomorphMulEquiv_apply, mapOfEq_rfl]
+    rfl
   have hk : ∀ k, (graphTorus I L (hf k)).toContinuousMap =
-      ((diffeomorph I L (M := M) (p := p)).toHomeomorph :
-        C(M × ∀ j, AddCircle (p j), ProdTorusOnModel I M p L)).comp
+      (diffeomorph I L (M := M) (p := p)).toHomeomorph.toContinuousMap.comp
         (SymplecticGeometry.graphTorus (hf k)).toContinuousMap := fun k ↦ by
     ext t
     simp
-  rw [hD, Subgroup.map_normalClosure _ _
-    (hD ▸ (homeomorphMulEquiv (diffeomorph I L).toHomeomorph x).surjective), eq_comm]
+  rw [Subgroup.map_normalClosure _ _
+    (homeomorphMulEquiv (diffeomorph I L).toHomeomorph x).surjective, eq_comm]
   refine (Subgroup.normalClosure_iUnion_congr fun k ↦
     normalClosure_basepointChangeSubgroup_range_eq_of_eq_comp _ _ (hk k) _ (ψ k)).trans ?_
-  simp only [Subgroup.coe_map, image_iUnion]
+  simp only [Subgroup.coe_map, image_iUnion, hD]
+  rfl
 
 end ProdTorusOnModel
 

@@ -17,6 +17,8 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.Circle
 import SymplecticGeometry.GroupTheory.GroupAction.FixedPoints
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
 
 /-!
 # The converse of minimal coupling
@@ -548,9 +550,9 @@ theorem bandMap_orbitRelFiber_slice (hf : Continuous f) (h : IsFreeRegularLevel 
     rw [bandMap_slice, bandMap_slice]
     rfl
   rw [hslice, LinearMap.ker_eq_bot]
-  exact ⟨(D.mfderiv_comp_diffeomorph_injective_iff hd).mpr
+  exact ⟨((D.isLocalDiffeomorph p).injective_mfderiv_comp_iff hd).mpr
       ((injective_mfderiv_bandMap_slice_iff (hv.of_le (by simp)) hcomplete t).mpr hιi),
-    (D.range_mfderiv_comp_diffeomorph hd _ p).trans <|
+    ((D.isLocalDiffeomorph p).range_mfderiv_comp hd).trans <|
       range_mfderiv_bandMap_slice (hv.of_le (by simp)) hcomplete hf hW hfv hband
         FreeRegularLevel.apply_val hιi (by simpa using h.finrank_sub.symm) t⟩
 
