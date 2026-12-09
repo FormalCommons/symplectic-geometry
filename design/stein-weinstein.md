@@ -20075,7 +20075,7 @@ before the section is changed.
 (`M` closed, Hausdorff and boundaryless, not assumed connected, `hg`, `hJ`, `hα`,
 `D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀` with `0 < ρ₀`), and that of
 `exists_isStrongFilling_compl_zeroSet` for the domain (`hn`, `σ`
-symplectic, `hc : σ.Compatible J`, `hασ`, `[Nonempty M]`, the model `E'`
+symplectic, `hc : σ.Compatible J`, `hασ`, the model `E'`
 of the zero set). The predicate `IsQuasiholomorphic J α k κ s` compares
 two operator norms for the same metric, so it does not change when the
 metric is multiplied by a positive constant: it may be read for the
@@ -20269,7 +20269,7 @@ trivially; Lemma 14, which issue 28 uses first, takes `[Nonempty ι]`.
 ```lean
 theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1)
     (hk : 0 < k) (hα) (hσ : σ.IsSymplectic) (hc : σ.Compatible J) (hασ) (D) (hs) (hdom)
-    (hE) [Nonempty M] {κ : ℝ} (hκ₁ : κ < 1)
+    (hE) {κ : ℝ} (hκ₁ : κ < 1)
     (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
