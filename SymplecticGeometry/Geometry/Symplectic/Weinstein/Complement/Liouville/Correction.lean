@@ -990,17 +990,14 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
         (sphereLiouvilleField IB k p.val) := by
   set q : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
   -- `X' q` is the vector pairing in `σ` with each `u = dg_p w` to `λ'(u)`; so is `dg_p X₀`.
-  rw [correctedLiouvilleField_def]
-  refine (hσ.interiorEquiv_symm_apply_eq_iff _).2 fun u ↦ ?_
+  refine (correctedLiouvilleField_apply_eq_iff hα hs hσ hh).2 fun u ↦ ?_
   obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f) hcurv hτ
     hΨ hs h0 hp u
-  refine Eq.trans ?_ (hσ.eval₂_interiorEquiv_symm _ q _)
-  rw [← correctedLiouvilleField_def k α hα hs hσ hh]
-  refine Eq.symm <| (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <|
-    ((eval₂_correctedLiouvilleField hα hs hσ hh q _).trans (hprim w)).trans <|
-    Eq.trans ?_ (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).symm
+  refine (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <| Eq.trans ?_ <|
+    (hprim w).symm.trans (zeroSetPrimitive_sub_mextDerivₗ_apply hα hs hh q _).symm
   -- In polar coordinates, `σ` is `d λ₀`, which pairs `X₀` with `w` to `λ₀(w)`.
-  refine (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
+  refine Eq.symm <|
+    (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
     (SmoothForm.eval₂_mpullback_subtypeVal _ p _ w).symm.trans <|
     (congrArg (fun β ↦ SmoothBundleForm.eval₂ β p (sphereLiouvilleField IB k p.val) w)
       (mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk (hα.mpullback_pullbackLift f) hcurv
