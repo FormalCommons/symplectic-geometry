@@ -21687,12 +21687,12 @@ final row 29.
 
   ```lean
   theorem IsWeinsteinDomain.exists_isSmoothEmbedding_iUnion_range_eq_skeleton … :
-      C.Finite ∧ ∃ d : ∀ p : C, ℕ →
-          EuclideanSpace ℝ (Fin (manifoldMorseIndex (𝓡 (n + 1)) f' p)) → (𝓡∂ (n + 1)).interior W,
+      C.Finite ∧ ∃ (d : ∀ p : C, ℕ →
+          EuclideanSpace ℝ (Fin (manifoldMorseIndex (𝓡 (n + 1)) f' p)) → (𝓡∂ (n + 1)).interior W)
+        (hd : ∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) (𝓡 (n + 1)) ∞ (d p j)),
         (∀ p, 2 * manifoldMorseIndex (𝓡 (n + 1)) f' p ≤ n + 1) ∧
-        (∀ p j, Manifold.IsSmoothEmbedding 𝓘(ℝ, _) (𝓡 (n + 1)) ∞ (d p j)) ∧
         (∀ p j, d p j 0 = p) ∧
-        (∀ p j, SmoothForm.mpullback (d p j) _ σ' = 0) ∧
+        (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff σ' = 0) ∧
         {x | ∃ γ : ℝ → (𝓡∂ (n + 1)).interior W, γ 0 = x ∧ IsMIntegralCurveOn γ Y' (Ici 0)} =
           ⋃ p, ⋃ j, range (d p j)
   ```
