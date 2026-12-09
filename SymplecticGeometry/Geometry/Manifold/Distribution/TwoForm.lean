@@ -71,7 +71,7 @@ theorem restrictTwoForm_apply (τ : SmoothTwoForm IM M) (x : M) (v : Fin 2 → D
     letI := hD.fiberBundle; letI := hD.vectorBundle
     hD.restrictTwoForm τ x v = τ.val x (Subtype.val ∘ v) := by
   let := hD.fiberBundle; let := hD.vectorBundle
-  simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.compContinuousLinearMap_apply,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv_symm_apply, inclusionHom_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Submodule.coe_subtypeL,
@@ -85,7 +85,7 @@ theorem bilinFormAt_restrictTwoForm (τ : SmoothTwoForm IM M) (x : M) :
     (hD.restrictTwoForm τ).bilinFormAt x = (τ.bilinFormAt x).restrict (D x) := by
   let := hD.fiberBundle; let := hD.vectorBundle
   ext u v
-  simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.bilinFormAt_tangentEquiv_symm, inclusionHom_apply,
     LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, Submodule.subtypeL_apply]

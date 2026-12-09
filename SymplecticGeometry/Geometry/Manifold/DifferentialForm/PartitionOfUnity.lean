@@ -160,7 +160,7 @@ theorem mextDeriv_glueForms_apply_of_mem_ker [IsManifold IX 1 X]
   rw [show ρ.glueForms proj W η = _ from funext (glueForms_apply ρ proj W η),
     mextDeriv_sum_finsupport_smul hproj.continuous.continuousAt fun i _ ↦
       isSmoothForm_smul_extendByZeroOfOpens hproj hW hη i,
-    ContinuousAlternatingMap.sum_apply, ← Finset.sum_attach]
+    sum_apply, ← Finset.sum_attach]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hx : x ∈ W i := hW i ((ρ.mem_fintsupport_iff (proj x) i).mp i.property)
   have hμ := ((contMDiffAt_mpullback_subtypeVal_iff (extendByZeroOfOpens (η i)) ⟨x, hx⟩).1

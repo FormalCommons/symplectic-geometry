@@ -348,7 +348,7 @@ theorem extendByZeroAlong_zero :
   classical
   rw [extendByZeroAlong_def]
   exact (congrArg (ψ.source.piecewise · (0 : RoughForm I M F k))
-    (mpullback_zero (I := I) (I' := 𝓘(ℝ, D)) (F := F) (k := k) ψ)).trans
+    (map_zero (mpullback (F := F) (k := k) I 𝓘(ℝ, D) ψ))).trans
     (Set.piecewise_same ψ.source (0 : RoughForm I M F k))
 
 /-- Extension by zero along `ψ` is additive. -/
@@ -360,7 +360,7 @@ theorem extendByZeroAlong_add (b : D → D [⋀^Fin k]→L[ℝ] F) :
   rw [extendByZeroAlong_def, extendByZeroAlong_def, extendByZeroAlong_def,
     ← Set.piecewise_add, add_zero]
   exact congrArg (ψ.source.piecewise · (0 : RoughForm I M F k))
-    (mpullback_add (I := I) (I' := 𝓘(ℝ, D)) ψ (a : RoughForm 𝓘(ℝ, D) D F k) b)
+    (map_add (mpullback I 𝓘(ℝ, D) ψ) (a : RoughForm 𝓘(ℝ, D) D F k) b)
 
 /-- Extension by zero along `ψ` commutes with multiplication by a constant, for any scalars that
 act continuously on the coefficient space and commute with the real action. -/
@@ -569,7 +569,7 @@ theorem localize_apply_of_mem {y : D} (hy : y ∈ ψ.target) (v : Fin k → D) :
     α.localize ψ χ y v =
       χ (ψ.symm y) • α.val (ψ.symm y) (fun i ↦ mfderiv 𝓘(ℝ, D) I ψ.symm y (v i)) := by
   refine (congrArg (fun f : D [⋀^Fin k]→L[ℝ] F ↦ f v) (localize_of_mem _ _ _ hy)).trans ?_
-  refine (ContinuousAlternatingMap.smul_apply (R' := ℝ)
+  refine (smul_apply (M := ℝ)
     (TauCeti.mpullback (F := F) 𝓘(ℝ, D) I ψ.symm α.val y) _ v).trans ?_
   exact congrArg _ (TauCeti.mpullback_apply _ _ _ v)
 
@@ -604,7 +604,7 @@ theorem localize_apply_eq_zero_of_notMem {y : D} (hy : y ∉ ψ '' tsupport χ) 
   by_cases hyt : y ∈ ψ.target
   · ext v
     rw [localize_apply_of_mem _ _ _ hyt, image_eq_zero_of_notMem_tsupport (f := χ), zero_smul,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+      FunLike.coe_zero, Pi.zero_apply]
     exact fun h ↦ hy ⟨_, h, ψ.right_inv hyt⟩
   · exact localize_apply_of_notMem _ _ _ hyt
 
@@ -704,7 +704,7 @@ theorem extendByZeroAlong_localize_apply (hχ : tsupport χ ⊆ ψ.source) (x : 
     refine (localize_apply_of_mem _ _ _ (ψ.map_source hx) _).trans ?_
     rw [h]
     exact (congrArg (· • α.val x v) (congrArg χ (ψ.left_inv hx))).trans
-      (ContinuousAlternatingMap.smul_apply (R' := ℝ) _ _ v).symm
+      (smul_apply (M := ℝ) _ _ v).symm
   · rw [RoughForm.extendByZeroAlong_apply_of_notMem _ hx,
       image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hχ h)), zero_smul]
 
