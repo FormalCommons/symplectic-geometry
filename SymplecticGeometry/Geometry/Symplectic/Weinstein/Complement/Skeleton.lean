@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
-import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 
 /-!
 # The skeleton of the complement of a Donaldson hypersurface
@@ -48,9 +47,9 @@ a symplectic diffeomorphism that is the inclusion of `Z` on the zero section.
   `SymplecticGeometry.exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet` a
   correction `h` that gives both the Weinstein domain and the disc bundle embedding of
   Corollary 8, with `dΨ` carrying `Y` to the Liouville field `X'` of the corrected primitive. So
-  `Ψ` carries the forward integral curves of `Y` in the interior to those of `X'` in `M ∖ Z`, and
-  back (Tau Ceti's `Diffeomorph.isMIntegralCurveOn_comp_iff`), and the points of `M ∖ Z` with a
-  forward integral curve of `X'` are the complement of the image of the disc bundle
+  `Ψ` carries the skeleton of `Y` onto the forward-complete set of `X'` in `M ∖ Z`
+  (`Diffeomorph.image_forwardCompleteSet`), and that set is the complement of the image of the
+  disc bundle
   (`SymplecticGeometry.PowerBundle.hasDiscBundleEmbedding_def`). The discs are those of
   `SymplecticGeometry.IsWeinsteinDomain.exists_isSmoothEmbedding_iUnion_range_eq_skeleton`,
   carried to `M` by `Ψ`, which is symplectic.
@@ -250,11 +249,10 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       mfderiv (𝓡 (n + 1)) I Ψ x ((𝓡∂ (n + 1)).restrictInterior Y x) = X' (Ψ x) := by
     rw [ModelWithCorners.restrictInterior_apply]
     exact hΨY x
-  -- `Ψ` carries the forward integral curves of `Y` in the interior to those of `X'`, and back.
-  have hcurve (γ : ℝ → (𝓡∂ (n + 1)).interior W) :
-      IsMIntegralCurveOn (Ψ ∘ γ) X' (Ici 0) ↔
-        IsMIntegralCurveOn γ ((𝓡∂ (n + 1)).restrictInterior Y) (Ici 0) :=
-    Ψ.isMIntegralCurveOn_comp_iff (by simp) hΨY'
+  -- `Ψ` carries the skeleton of `Y` onto the forward-complete set of `X'`.
+  have hΨskel : Ψ '' skeleton (𝓡∂ (n + 1)) Y = forwardCompleteSet I X' := by
+    rw [skeleton_def]
+    exact Ψ.image_forwardCompleteSet (by simp) hΨY'
   -- The zero set lies in `V`, as the image of the zero section.
   have hZV (x : M) (hx : s x = 0) : x ∈ V := by
     have h0 := hΘ0 ⟨x, hx⟩
@@ -262,18 +260,11 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       ⟨x, hx⟩] at h0
     exact h0 ▸ (Θ _).property
   have hVc : (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y := by
+    rw [← image_image Subtype.val Ψ, hΨskel]
     ext x
-    refine ⟨fun hx ↦ ?_, ?_⟩
-    · have hx0 : x ∈ nonzeroOpens hs := Bundle.mem_nonzeroOpens.2 fun h0 ↦ hx (hZV x h0)
-      obtain ⟨γ, hγ0, hγ⟩ := (hV ⟨x, hx0⟩).1 hx
-      refine ⟨Ψ.symm ⟨x, hx0⟩, mem_skeleton_iff.2 ⟨Ψ.symm ∘ γ, by simp [hγ0], (hcurve _).1 ?_⟩,
-        by simp⟩
-      convert hγ using 1
-      funext t
-      simp
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨γ, hγ0, hγ⟩ := mem_skeleton_iff.1 hy
-      exact (hV (Ψ y)).2 ⟨Ψ ∘ γ, by simp [hγ0], (hcurve γ).2 hγ⟩
+    refine ⟨fun hx ↦ ⟨⟨x, Bundle.mem_nonzeroOpens.2 fun h0 ↦ hx (hZV x h0)⟩, (hV _).1 hx, rfl⟩, ?_⟩
+    rintro ⟨y, hy, rfl⟩
+    exact (hV y).2 hy
   -- The critical points of `f` on the interior, carried to `M`, and a choice of preimages.
   let C' := criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x
   let g : (𝓡∂ (n + 1)).interior W → M := fun x ↦ Ψ x
