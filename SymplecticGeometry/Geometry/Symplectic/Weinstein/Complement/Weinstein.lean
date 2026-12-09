@@ -414,7 +414,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
   refine ⟨W, tW, cW, mW, t2W, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe, fun x ↦ ?_,
     fun x hx ↦ hfMorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx⟩
   -- `X' (Ψ x)` is the vector `σ`-dual to `λ'` at `Ψ x`, which `dΨ (Y x)` is by `hYη`.
-  exact ((PowerBundle.correctedLiouvilleField_apply_eq_iff k α hα hs hσ' hh).2 (hYη x)).symm
+  exact ((PowerBundle.correctedLiouvilleField_apply_eq_iff hα hs hσ' hh).2 (hYη x)).symm
 
 /-- **The Weinstein domain of the complement of a zero set.** Let `M` be a closed
 manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5

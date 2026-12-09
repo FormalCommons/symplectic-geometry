@@ -861,7 +861,6 @@ theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)) :=
   (rfl)
 
-variable (α k) in
 /-- The value at `x` of the Liouville field `X'` of the corrected primitive is the tangent vector
 `v` with `σ_x(v, ·) = λ'_x`, for `λ' = zeroSetPrimitive α k hα hs - dh` and the restriction of `σ`
 to `nonzeroOpens hs`. -/

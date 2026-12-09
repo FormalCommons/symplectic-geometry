@@ -35,9 +35,9 @@ isolation of each critical point as the hypothesis in place of its nondegeneracy
 critical set.
 
 The same isolation makes the critical set of a Morse function discrete
-(`TauCeti.IsMorse.isDiscrete_criticalPoints`). A smooth function that agrees with a Morse
-function near each of its own critical points is Morse (`TauCeti.IsMorse.of_forall_eventuallyEq`),
-the counterpart for Morse functions of
+(`TauCeti.IsMorse.isDiscrete_criticalPoints`). On a manifold without boundary, a smooth function
+that agrees with a Morse function near each of its own critical points is Morse
+(`TauCeti.IsMorse.of_forall_eventuallyEq`), the counterpart for Morse functions of
 `SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`.
 
 A point where the derivative of `f` along some tangent vector is nonzero, or positive, is not a
