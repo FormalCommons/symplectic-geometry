@@ -95,9 +95,10 @@ results that need it take.
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_eq_boundary` and
   `SymplecticGeometry.IsWeinsteinDomain.level_unique`: `f ≤ c`, the boundary is the level
   `f ⁻¹' {c}`, and `f` determines `c` when the boundary is nonempty.
-* `SymplecticGeometry.IsWeinsteinDomain.criticalPoints_subset_interior` and
-  `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints`: the critical points of `f` are
-  interior points, and there are finitely many of them.
+* `SymplecticGeometry.IsWeinsteinDomain.criticalPoints_subset_interior`,
+  `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints` and
+  `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints_interior`: the critical points of
+  `f` are interior points, and there are finitely many of them, also for `f` on the interior.
 * `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel` and
   `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`: a sublevel
   `{f ≤ c}` of a Weinstein structure at a regular value `c` is compact, and with the pulled-back
@@ -617,6 +618,14 @@ theorem finite_criticalPoints [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) 
       |>.mem_criticalPoints_comp_iff le_rfl).2 hx
   have hfin := (h.isGeneralizedMorse.finite_criticalPoints_inter hK).image Subtype.val
   rwa [inter_eq_right.2 hcrit, image_preimage_eq_of_subset (by simpa using hsub)] at hfin
+
+/-- The restriction of the function of a Weinstein domain on a compact manifold to the interior
+has only finitely many critical points. -/
+theorem finite_criticalPoints_interior [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) :
+    (criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x).Finite :=
+  (h.finite_criticalPoints.preimage Subtype.val_injective.injOn).subset fun x hx ↦
+    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := 1) x
+      |>.mem_criticalPoints_comp_iff le_rfl).1 hx
 
 end IsWeinsteinDomain
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
@@ -39,6 +40,13 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
 * `SymplecticGeometry.IsWeinsteinDomain.criticalPoints_completion_subset_preimage_Iio`: a
   function on the completion that is `f` off a thin collar of `∂W` and increasing along `Ŷ` on
   that collar and the end is below the top level `c` at each of its critical points.
+* `SymplecticGeometry.IsWeinsteinDomain.criticalPoints_completion_eq_image`,
+  `SymplecticGeometry.IsWeinsteinDomain.isManifoldNondegenerateCriticalPoint_completion_iff`,
+  `SymplecticGeometry.IsWeinsteinDomain.manifoldMorseIndex_completion`: for such a function, the
+  critical points are the images of those of `f` on the interior of `W`, with the same
+  nondegeneracy and Morse indices, and
+  `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints_completion`: there are finitely
+  many of them.
 * `SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range`,
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`: for
   a function on the completion that is `f` off a thin collar of `∂W`, increasing along `Ŷ` on
@@ -77,6 +85,15 @@ from the interior of `W` (`IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorph
 For such an `F`, `dF(Ŷ) > 0` on `(-2δ, ∞) × ∂W` makes `F` increase strictly along the lines of
 the end (`IsMIntegralCurveOn.strictMonoOn_comp`) up to the value `c`
 on `∂W`, so `F < c` at the interior points of `W`, and `F > c` on the rest of the end.
+
+The same two facts give the critical points of `F` and their Hessians. Off the end
+`(-2δ, ∞) × ∂W`, `F` read on the interior of `W` is `f` near the point, and the inclusion of the
+interior in `Ŵ` is a local diffeomorphism, which preserves critical points, their nondegeneracy
+and their Morse indices (Tau Ceti's `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`,
+`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
+`IsLocalDiffeomorphAt.manifoldMorseIndex_comp`). On the end neither `F` nor `f` has a critical
+point: `dF(Ŷ) > 0` there, so `Ŷ` does not vanish, nor does `Y`, which the differential of the
+inclusion sends to `Ŷ`, and a gradient-like field vanishes exactly at the critical points.
 
 ## References
 
@@ -276,6 +293,41 @@ private theorem exists_eventuallyEq_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.
   rw [← hrp, ← h.completionEnd_eq_toCompletion ⟨by linarith [hr.1.1], hr.1.2⟩ r.2]
   exact ⟨r, ⟨⟨hr.1.1.le, hr.1.2⟩, trivial⟩, rfl⟩
 
+/-- The interior version of `exists_eventuallyEq_of_notMem`: off the image of `(-2δ, ∞) × ∂W`
+under the end map, a point of the completion is the image of a point `p` of the interior of `W`,
+near which `F`, read through the inclusion of the interior, is `f`. -/
+private theorem exists_eventuallyEq_interior_of_notMem (hδ0 : 0 < δ)
+    (hδ : 2 * δ < h.collarWidth) {F : h.Completion → ℝ}
+    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
+    {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
+    ∃ p : (𝓡∂ (n + 1)).interior W, h.toCompletion p.val = z ∧
+      F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
+  obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ hFf hz
+  exact ⟨⟨p, hp⟩, rfl, heq.comp_tendsto continuous_subtypeVal.continuousAt⟩
+
+/-- At a point `p` of the interior of `W` whose image is off the image of `(-2δ, ∞) × ∂W` under
+the end map, `F`, read through the inclusion of the interior, is `f` near `p`. -/
+private theorem eventuallyEq_interior_of_notMem (hδ0 : 0 < δ) (hδ : 2 * δ < h.collarWidth)
+    {F : h.Completion → ℝ}
+    (hFf : ∀ p ∉ h.collarFlow '' (Ioc (-δ) 0 ×ˢ univ), F (h.toCompletion p) = f p)
+    {p : (𝓡∂ (n + 1)).interior W}
+    (hp : h.toCompletion p.val ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
+    F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
+  obtain ⟨p', hp', heq⟩ := exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hp
+  rwa [← Subtype.ext (h.injective_toCompletion hp')]
+
+/-- A point of the interior of `W` at whose image some function `F` on the completion has
+`dF(Ŷ) > 0` is not a critical point of `f` on the interior: `Y` does not vanish there. -/
+private theorem notMem_criticalPoints_interior_of_mvfderiv_pos (hW : IsWeinsteinDomain σ Y f c)
+    {F : hW.isStrongFilling.Completion → ℝ} {p : (𝓡∂ (n + 1)).interior W}
+    (hpos : 0 < mvfderiv (𝓡 (n + 1)) F (hW.isStrongFilling.toCompletion p)
+      (hW.isStrongFilling.completionField (hW.isStrongFilling.toCompletion p))) :
+    p ∉ criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x := by
+  intro hp
+  have hY : Y p = 0 := hW.isGradientLike.eq_zero_iff.2 hp
+  rw [← hW.isStrongFilling.mfderiv_toCompletion_apply, hY, map_zero, map_zero] at hpos
+  exact lt_irrefl 0 hpos
+
 /-- **The critical points of a function on the completion lie below the top level.** Let
 `(W, σ, Y, f)` be a Weinstein domain with top level `c`, `δ > 0` with `2δ` less than the width of
 the collar, and `F` a function on the completion that is `f` on `W` away from the image of
@@ -294,6 +346,85 @@ theorem criticalPoints_completion_subset_preimage_Iio (hW : IsWeinsteinDomain σ
       fun hz' ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos z hz') hz
   rw [mem_preimage, ← comp_apply (f := F), heq.eq_of_nhds]
   exact hW.lt_of_mem_interior p hp
+
+/-- **The critical points of a function on the completion.** Let `(W, σ, Y, f)` be a Weinstein
+domain, `δ > 0` with `2δ` less than the width of the collar, and `F` a function on the completion
+that is `f` on `W` away from the image of `(-δ, 0] × ∂W` under the collar map, with `dF(Ŷ) > 0` on
+the image of `(-2δ, ∞) × ∂W` under the end map. Then the critical points of `F` are the images of
+the critical points of `f` on the interior of `W`. -/
+theorem criticalPoints_completion_eq_image (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
+    criticalPoints (𝓡 (n + 1)) F =
+      (fun p : (𝓡∂ (n + 1)).interior W ↦ hW.isStrongFilling.toCompletion p) ''
+        criticalPoints (𝓡 (n + 1)) fun p : (𝓡∂ (n + 1)).interior W ↦ f p := by
+  set h := hW.isStrongFilling
+  ext z
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · obtain ⟨p, rfl, heq⟩ := exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf
+      fun hz' ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos z hz') hz
+    exact ⟨p, heq.mem_criticalPoints_iff.1
+      (((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
+        (by simp)).2 hz), rfl⟩
+  · rintro ⟨p, hp, rfl⟩
+    have hz : h.toCompletion p.val ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ) :=
+      fun hz ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp
+    exact ((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p).mem_criticalPoints_comp_iff
+      (by simp)).1
+      ((eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).mem_criticalPoints_iff.2 hp)
+
+/-- **Nondegenerate critical points on the completion.** For `F` as in
+`criticalPoints_completion_eq_image`, a point `p` of the interior of `W` is a nondegenerate
+critical point of `f` on the interior exactly when its image is a nondegenerate critical point
+of `F`. -/
+theorem isManifoldNondegenerateCriticalPoint_completion_iff (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
+    (p : (𝓡∂ (n + 1)).interior W) :
+    IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1)) F (hW.isStrongFilling.toCompletion p) ↔
+      IsManifoldNondegenerateCriticalPoint (𝓡 (n + 1))
+        (fun p : (𝓡∂ (n + 1)).interior W ↦ f p) p := by
+  set h := hW.isStrongFilling
+  by_cases hz : h.toCompletion p.val ∈ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)
+  · -- On the end, neither point is critical.
+    exact iff_of_false
+      (fun hp ↦ notMem_criticalPoints_of_mvfderiv_apply_pos (hFpos _ hz) hp.mem_criticalPoints)
+      fun hp ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp.mem_criticalPoints
+  · exact ((h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p
+      ).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).symm.trans
+      (eventuallyEq_interior_of_notMem hδ0 hδ hFf hz).isManifoldNondegenerateCriticalPoint_iff
+
+/-- **Morse indices on the completion.** For `F` as in `criticalPoints_completion_eq_image`, the
+Morse index of `F` at the image of a critical point `p` of `f` on the interior of `W` is that of
+`f` at `p`. -/
+theorem manifoldMorseIndex_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
+    {p : (𝓡∂ (n + 1)).interior W}
+    (hp : p ∈ criticalPoints (𝓡 (n + 1)) fun p : (𝓡∂ (n + 1)).interior W ↦ f p) :
+    manifoldMorseIndex (𝓡 (n + 1)) F (hW.isStrongFilling.toCompletion p) =
+      manifoldMorseIndex (𝓡 (n + 1)) (fun p : (𝓡∂ (n + 1)).interior W ↦ f p) p := by
+  have hΦ := hW.isStrongFilling.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal p
+  have heq := eventuallyEq_interior_of_notMem hδ0 hδ hFf
+    fun hz ↦ hW.notMem_criticalPoints_interior_of_mvfderiv_pos (hFpos _ hz) hp
+  have hF : ContMDiffAt (𝓡 (n + 1)) 𝓘(ℝ) 2 F (hW.isStrongFilling.toCompletion p) :=
+    (hΦ.contMDiffAt_comp_iff (by simp)).1
+      ((hW.isGeneralizedMorse.contMDiff.of_le (by simp) p).congr_of_eventuallyEq heq)
+  rw [← manifoldMorseIndex_congr_of_eventuallyEq heq]
+  exact (hΦ.manifoldMorseIndex_comp (by simp) hF
+    ((hΦ.mem_criticalPoints_comp_iff (by simp)).1 (heq.mem_criticalPoints_iff.2 hp))).symm
 
 private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 : 0 < δ)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) :
@@ -471,17 +602,10 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
       hW.isStrongFilling.completionField F := by
   let h := hW.isStrongFilling
   have := hFp.sigmaCompactSpace
-  -- The inclusion of the interior of `W` is a local diffeomorphism.
-  have hΦ (p : (𝓡∂ (n + 1)).interior W) : IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞
-      (h.toCompletion ∘ Subtype.val) p :=
-    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
-      (hg := h.isLocalDiffeomorphAt_toCompletion p.property)
+  have hΦ := h.isLocalDiffeomorphAt_toCompletion_comp_subtypeVal
   -- Off the end, `F` read on the interior of `W` is `f` near the point.
-  have hint {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :
-      ∃ p : (𝓡∂ (n + 1)).interior W, h.toCompletion p.val = z ∧
-        F ∘ (h.toCompletion ∘ Subtype.val) =ᶠ[𝓝 p] fun p' ↦ f p'.val := by
-    obtain ⟨p, hp, rfl, heq⟩ := exists_eventuallyEq_of_notMem hδ0 hδ hFf hz
-    exact ⟨⟨p, hp⟩, rfl, heq.comp_tendsto continuous_subtypeVal.continuousAt⟩
+  have hint {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :=
+    exists_eventuallyEq_interior_of_notMem hδ0 hδ hFf hz
   refine ⟨h.isSymplectic_completionForm, h.contMDiff_completionField,
     h.isLiouvilleVectorField_completionField, h.isCompleteVectorField_completionField, hFp, hFb,
     ?_, ?_⟩
@@ -625,6 +749,22 @@ theorem preimage_singleton_completion_eq_image_boundary (hW : IsWeinsteinDomain 
       (by rw [← (𝓡∂ (n + 1)).compl_boundary]; exact hb)).ne (mem_singleton_iff.1 hz)
   · rintro ⟨p, hp, rfl⟩
     rw [mem_preimage, ← hW.isStrongFilling.completionEnd_zero ⟨p, hp⟩, hFc, mem_singleton_iff]
+
+/-! ### The critical points of the completion -/
+
+/-- **A function on the completion has finitely many critical points.** For `F` as in
+`criticalPoints_completion_eq_image`, on the completion of a compact Weinstein domain, `F` has only
+finitely many critical points. -/
+theorem finite_criticalPoints_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
+    (criticalPoints (𝓡 (n + 1)) F).Finite := by
+  rw [hW.criticalPoints_completion_eq_image hδ0 hδ hFf hFpos]
+  exact hW.finite_criticalPoints_interior.image _
 
 end IsWeinsteinDomain
 

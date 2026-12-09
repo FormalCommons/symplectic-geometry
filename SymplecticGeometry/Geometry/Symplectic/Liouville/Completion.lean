@@ -275,6 +275,13 @@ theorem isLocalDiffeomorphAt_toCompletion {p : W} (hp : p ∈ (𝓡∂ (n + 1)).
   rw [toCompletion_def]
   exact SmoothCollar.WithEnd.isLocalDiffeomorphAt_inclusion h.collar hp
 
+/-- The inclusion of the interior of `W`, as a manifold without boundary, in the completion is a
+local diffeomorphism. -/
+theorem isLocalDiffeomorphAt_toCompletion_comp_subtypeVal (p : (𝓡∂ (n + 1)).interior W) :
+    IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (h.toCompletion ∘ Subtype.val) p :=
+  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
+    (hg := h.isLocalDiffeomorphAt_toCompletion p.property)
+
 /-- The end starts at the boundary: `(0, x)` is the boundary point `x` of `W`. -/
 @[simp] theorem completionEnd_zero (x : (𝓡∂ (n + 1)).boundary W) :
     h.completionEnd (0, x) = h.toCompletion x := by
