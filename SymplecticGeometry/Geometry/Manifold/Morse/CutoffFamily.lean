@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator

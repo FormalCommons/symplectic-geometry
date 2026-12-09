@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy

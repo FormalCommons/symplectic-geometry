@@ -77,9 +77,9 @@ fit Tau Ceti's without a change of sign.
   manifold is defined.
 - **Dimension and degenerate cases.** A Weinstein structure needs a
   symplectic form, so an odd-dimensional model forces `M` to be empty, and
-  every statement then holds trivially. In dimension zero, a proper
-  function bounded below on a discrete space forces `M` finite, and every
-  point is a nondegenerate critical point; the first milestone holds
+  every statement then holds trivially. In dimension zero, `M` is
+  discrete but need not be finite (`ℕ` with `f = id` is proper and
+  bounded below), and every point is a nondegenerate critical point; the first milestone holds
   there with the zero field. Nothing in Giroux's theorem assumes the
   hypersurface `Z` nonempty.
 
@@ -176,7 +176,7 @@ fit Tau Ceti's without a change of sign.
 
 | File | Contents | Issues |
 |---|---|---|
-| `Geometry/Manifold/Morse/GradientLike.lean` | gradient-like fields and their API | 1 |
+| `Geometry/Manifold/Morse/GradientLike/` | gradient-like fields and their API | 1 |
 | `Geometry/Manifold/Morse/BirthDeath/Basic.lean` | birth–death charts, generalized Morse functions | 2 |
 | `Geometry/Manifold/DifferentialForm/Dolbeault/Potential.lean` (existing) | $\lambda_f$ and $\omega_f$ under composition, and $\omega_f$ as $2\,i\partial\bar\partial f$ | 3 |
 | `Geometry/Manifold/Complex/Plurisubharmonic.lean` | Stein functions, positivity | 4 |
@@ -193,10 +193,10 @@ fit Tau Ceti's without a change of sign.
 | `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 20k, 20m, 20n, 21 |
 | `Geometry/Symplectic/Weinstein/Complement/` | Giroux's Sections A, B and C; second milestone | 22–29 |
 
-### `Geometry/Manifold/Morse/GradientLike.lean`
+### `Geometry/Manifold/Morse/GradientLike/`
 
 In `SymplecticGeometry`, for a boundaryless `M` over `𝓘(ℝ, E)` with `E`
-finite-dimensional:
+finite-dimensional, in `Basic.lean`:
 
 - `IsGradientLike (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) : Prop`,
   the existence of a metric `g` and a continuous `δ > 0` with
@@ -210,7 +210,7 @@ finite-dimensional:
   `IsGradientLike.comp` (`h ∘ f` for `h` with `h' > 0`), and
   `isGradientLike_mgradient` (the gradient of `f` for any smooth metric,
   with `δ = 1 / 2`).
-- `isGradientLike_of_forall_isGradientLikeAt`: the condition is local. If each
+- `isGradientLike_of_forall_isGradientLikeAt` (in `Local.lean`): the condition is local. If each
   point has a neighbourhood, a metric and a constant for which the
   inequality holds there, the metrics glue by a partition of unity: for a
   convex combination of metrics, $|X|^2$ is the combination, and $|df|^2$ is
@@ -14210,7 +14210,7 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
   zeros. State the dynamical part for any field tangent to an embedded
   closed ball that is gradient-like for a function whose restriction
   has only that zero. Search Tau Ceti's `Flow` and
-  `Morse/GradientLike.lean` first. Under `ψ' = A * ψ + c₀` (row 14h)
+  `Morse/GradientLike/` first. Under `ψ' = A * ψ + c₀` (row 14h)
   the field is unchanged, since the metric is scaled by `A`. So the
   disc lies in the stable set of the Weinstein structure of `ψ'` near
   the disc, once issue 8's completeness makes a flow of it.
@@ -16206,7 +16206,7 @@ agree (forms pulled back by `Subtype.val`).
      fields stay Liouville (`X_{βH}` is Hamiltonian) and complete (equal
      to `X` off a compact set). Where `β` or `β'` is not `1`, `df` is
      bounded below, so for `s₀` small the fields stay gradient-like for
-     the functions there (the open conditions of `Morse/GradientLike.lean`,
+     the functions there (the open conditions of `Morse/GradientLike/Perturbation.lean`,
      such as `exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`)
      and the functions have no critical points there; the values stay
      within `ε` of `f p`.
@@ -21555,7 +21555,7 @@ In this order; each is blocked by the ones listed. All are parts of
 
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
-| 1 | Gradient-like vector fields | `Morse/GradientLike.lean` | — | 300 |
+| 1 | Gradient-like vector fields | `Morse/GradientLike/` | — | 300 |
 | 2 | Birth–death points and generalized Morse functions | `Morse/BirthDeath/Basic.lean` | — | 350 |
 | 3 | The primitive $-df\circ J$ and the form $\omega_f$ | `Dolbeault/Potential.lean` | — | 300 |
 | 4 | Stein functions, positivity and the Kähler form | `Complex/Plurisubharmonic.lean` | 3 | 350 |
