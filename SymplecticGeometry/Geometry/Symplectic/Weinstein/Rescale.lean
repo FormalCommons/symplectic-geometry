@@ -12,7 +12,6 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 
 /-!
@@ -199,12 +198,12 @@ theorem of_rescale_exp_comp [T2Space M] (hω : ω.IsSymplectic)
   rw [← hh]
   have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hm.contMDiff.mdifferentiable (by simp)
   refine isWeinsteinStructure_rescale_of_isCompleteVectorField hω hL hp hb hm hg
-    (fun x ↦ by rw [hh]; exact Real.exp_pos _) (fun x ↦ ?_) ?_
-  · rw [hh, Function.comp_def, mvfderiv_exp (hfd x), smul_apply, smul_eq_mul]
-    exact mul_nonneg (Real.exp_pos _).le (hg.mvfderiv_apply_nonneg x)
-  · rw [hh]
-    exact isCompleteVectorField_rescaledField_exp_comp X.contMDiff hm.contMDiff hp
-      hg.mvfderiv_apply_nonneg
+    (fun x ↦ by rw [hh]; exact Real.exp_pos _)
+    (fun x ↦ hh ▸ (hg.comp hfd (Real.contDiff_exp.of_le le_top) fun _ ↦ by
+      simp [Real.exp_pos]).mvfderiv_apply_nonneg x) ?_
+  rw [hh]
+  exact isCompleteVectorField_rescaledField_exp_comp X.contMDiff hm.contMDiff hp
+    hg.mvfderiv_apply_nonneg
 
 /-- **Rescaling the Liouville form is a Weinstein homotopy.** If `(ω, X, f)` is a Weinstein
 structure and `h` is a smooth positive function with `dh(X) ≥ 0`, then rescaling by
