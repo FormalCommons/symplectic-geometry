@@ -49,7 +49,8 @@ for the fibre metric carried along the normal-space equivalence
   for a given asymptotically holomorphic, uniformly transverse sequence `s₀`, Giroux's sections
   `s` of large degree `k`, with the zero set of `s` the image of that of `s₀ k` under the time-one
   map of a compactly supported Hamiltonian diffeotopy (Giroux's Remark 3).
-* `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: the theorem above.
+* `SymplecticGeometry.exists_isSteinFunction_and_isWeinsteinDomain_compl`: Giroux's Theorems 1
+  and 2, as described above.
 * `SymplecticGeometry.exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace`: `∂W` as the
   unit normal circle bundle of `Z`.
 
@@ -117,8 +118,8 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [SecondCountableTopology M] in
 /-- **Giroux's sections for a given Donaldson sequence.** Let `M` be a closed manifold of
-dimension `2 (n + 1)`, with the metric `g(v, w) = σ(v, J w)` of a compatible pair `(σ, J)`, a
-circle connection form `α` of curvature `-2π σ`, and rescaled unitary charts `D` of radius
+dimension `2 (n + 1)`, with the metric `g(v, w) = σ(v, J w)` of a compatible pair `(σ, J)` with
+`σ` closed, a circle connection form `α`, and rescaled unitary charts `D` of radius
 `ρ₀ > 0`. Let `s₀` be asymptotically holomorphic for `D` and uniformly transverse with constant
 `η₀ > 0`. Then for every large `k` there is a smooth section `s` of `PowerBundle P k` such that
 
@@ -134,8 +135,7 @@ theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
     {ι : Type*} [Fintype ι] [Nonempty ι] {k₀ : ℕ} {ρ₀ : ℝ} {n : ℕ}
     (hn : finrank ℝ E = 2 * (n + 1))
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
-    (hασ : hα.curvature = -(2 * Real.pi) • σ)
+    (hσ : σ.IsClosed) (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
     (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
@@ -161,7 +161,6 @@ theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
-  have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (by simp [Real.pi_ne_zero]) hασ
   obtain ⟨s₁, hs₁, ⟨η, hη, htd⟩, hhom⟩ :=
     ht₀.exists_isUniformlyTransverseDel D hg hc hα hρ₀ hη₀ hs₀
   -- At `t = 1` the homotopy of Lemma 14 is `s₁`, so `s₁` is uniformly transverse.
@@ -284,8 +283,9 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 1)) (by simpa using hn) hc hα hασ
   obtain ⟨s₀, hs₀, η₀, hη₀, ht₀⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
-  filter_upwards [ht₀.eventually_exists_isQuasiholomorphic_image_zeroSet hn hc.inner_eq_eval₂ hc
-    hα hασ D hρ₀ hη₀ hs₀, Filter.eventually_gt_atTop 0] with k ⟨s, hs, hdom, hq, hmorse, _⟩ hk
+  filter_upwards [ht₀.eventually_exists_isQuasiholomorphic_image_zeroSet hn hc.inner_eq_eval₂
+    hσ.isClosed hc hα D hρ₀ hη₀ hs₀, Filter.eventually_gt_atTop 0]
+    with k ⟨s, hs, hdom, hq, hmorse, _⟩ hk
   intro hE
   have hk' : (0 : ℤ) < k := by exact_mod_cast hk
   exact ⟨s, hs, hdom,
