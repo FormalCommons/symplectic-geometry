@@ -175,7 +175,7 @@ theorem radialPotentialForm_apply (g : ℝ → ℝ) (hg : ContDiffOn ℝ ∞ g (
       rw [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply, coe_radialPotential]
       rfl)) z
   rw [SmoothBundleForm.eval₂_apply, radialPotentialForm_def, key, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply]
+    smul_apply]
   -- Read `v` and `w` as vectors of `ι → ℂ`, where the Levi form takes them.
   revert v w
   intro (v : ι → ℂ) (w : ι → ℂ)

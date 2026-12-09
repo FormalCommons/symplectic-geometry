@@ -196,7 +196,7 @@ theorem cutoffWeightOneForm_apply_weightChart (k' : ι → ℝ) {X : (x : M) →
         (weightGenerator ((2 * π) • k') (EuclideanSpace.sumEquivProd z))) = X (Φ z)) :
     (cutoffWeightOneForm Φ hρ hs k).val (Φ z) ![X (Φ z)] =
       ρ (Φ z) * (2 * π * ∑ j, k j * k' j * (z.x j ^ 2 + z.y j ^ 2)) := by
-  rw [cutoffWeightOneForm_val, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
+  rw [cutoffWeightOneForm_val, smul_apply, smul_eq_mul,
     mpullback_symm_weightOneForm_apply_weightChart k k' hz hX]
 
 variable {Φ} in

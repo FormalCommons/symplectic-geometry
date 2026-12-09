@@ -426,7 +426,7 @@ theorem IsIsotropicMap.exists_darbouxChart_inter_range_eq
     (stdInl k m).comp (LinearMap.toContinuousLinearMap (ofX (Fin k) ∘ₗ L.toLinearMap))
   have hιapp (a : E') : ι a = stdInl k m (ofX (Fin k) (L a)) := by
     simp only [ι, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
-      LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv]
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv]
   have hιF : ⇑ι = stdInl k m ∘ ofX (Fin k) ∘ L := funext hιapp
   have hι : Injective ι := by
     rw [hιF]

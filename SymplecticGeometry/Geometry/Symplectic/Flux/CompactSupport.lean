@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Velocity
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
 /-!
 # Compactly supported Hamiltonian diffeomorphisms
