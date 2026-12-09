@@ -426,7 +426,7 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
   simp only [TotalSpace.mk_inj]
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ]
-  simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply,
+  simp only [Pi.add_apply, add_apply,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
     TauCeti.mpullback_apply, Pi.sub_apply,
     sub_apply, Pi.smul_apply', smul_apply, smul_eq_mul, p]
@@ -824,8 +824,8 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
     proj_comp_unitFrame k]
   -- The local form of `α` in `σ` is `θ^* dθ + π^* σ^* α`, and `(θ ^ k)^* dθ = k θ^* dθ`.
   rw [hW_def, mpullback_fun_zpow_circleAngularForm_apply hθd k,
-    hα.apply_eq_mpullback_add_mpullback hU hσc hσ hqU, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul, ManifoldTotalSpace.coe_projContMDiffMap]
+    hα.apply_eq_mpullback_add_mpullback hU hσc hσ hqU, add_apply,
+    smul_apply, smul_eq_mul, ManifoldTotalSpace.coe_projContMDiffMap]
   ring
 
 /-- **The connection form of the frame bundle along the unit frame map**, at a point. For a
@@ -854,7 +854,7 @@ theorem mpullback_unitFrame_sphereConnectionForm (hα : IsCircleConnectionForm �
   Subtype.ext (funext fun q ↦ ContinuousAlternatingMap.ext_fin_one fun ξ ↦ by
     rw [SmoothForm.mpullback_apply_one, sphereConnectionForm_val,
       sphereConnectionFormAt_unitFrame_apply_mfderiv k hα, Submodule.coe_smul, Pi.smul_apply,
-      ContinuousAlternatingMap.smul_apply, smul_eq_mul])
+      smul_apply, smul_eq_mul])
 
 /-- **The unit frame map scales the fundamental vector fields by `k`**: its differential sends
 the fundamental vector field of `ξ` at `q` to `k` times the fundamental vector field of `ξ` at

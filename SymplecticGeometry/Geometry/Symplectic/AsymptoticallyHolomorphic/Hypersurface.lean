@@ -217,9 +217,9 @@ theorem IsUniformlyTransverse.eventually_zeroSet
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) {j : ℕ} (hn : finrank ℝ E = 2 * (j + 2)) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ∃ (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      ∃ (_ : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
           (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)))
-        (hdom : ∀ x, s k x = 0 →
+        (_ : ∀ x, s k x = 0 →
           letI := hc.riemannianBundle
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
               (Complex.smulIEquiv (PowerBundle P k x) :
@@ -313,7 +313,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   refine ⟨Z, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, i, hi, ?_, hclass⟩
   have hie : (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)) =
-      (ContinuousMap.subtypeVal {x : M | s k x = 0}).comp e :=
+      (ContinuousMap.subtypeVal {x : M | s k x = 0}).comp e.toContinuousMap :=
     ContinuousMap.ext fun _ ↦ by simp [e]
   rw [hie]
   exact (e.toHomotopyEquiv.isWeakHomotopyEquivalence.isNConnected_comp_iff').2 hconn
