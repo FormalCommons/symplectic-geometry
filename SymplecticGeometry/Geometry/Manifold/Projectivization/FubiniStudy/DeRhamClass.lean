@@ -137,7 +137,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
       ← TopCat.singularCohomologyRealImageAddMonoidHom_naturality]
     · -- The hyperplane class restricts to the hyperplane class.
       rw [TopCat.uliftIntegralCohomologyIso_inv, TopCat.uliftIntegralCohomologyIso_inv,
-        ← TopCat.singularCohomologyValueMap_naturality_apply,
+        ← TopCat.singularCohomologyValueMap_singularCohomologyMap_apply,
         ← TopCat.uliftIntegralCohomologyIso_inv, hyperplaneClass_map]
     · -- A line has area `π`.
       rw [closedForms.coe_mpullback, map_smul, Submodule.coe_smul, integralTopForm_smul,
