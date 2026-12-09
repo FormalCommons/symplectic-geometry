@@ -309,12 +309,52 @@ noncomputable def normalSpaceEquivOfNormDbarLt (z : ↥{x : M | s x = 0}) :
     (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
       (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z
 
-theorem normalSpaceEquivOfNormDbarLt_def (z : ↥{x : M | s x = 0}) :
-    normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE z =
+theorem normalSpaceEquivOfNormDbarLt_def :
+    normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE =
       normalSpaceEquivOfTransverseSection (by simp) hs
         (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) hL D
-          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE z :=
+          (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE :=
   (rfl)
+
+/-- **The normal isomorphism of the zero set of a section with dominant holomorphic derivative is
+smooth.** With the vector bundle structure of Tau Ceti's
+`TauCeti.SmoothEmbedding.normalSpaceFiberBundle` on the normal spaces of the embedding
+`TauCeti.SmoothEmbedding.ofNormDbarLt`, the map of total spaces induced by
+`SymplecticGeometry.normalSpaceEquivOfNormDbarLt`, into the pull-back of `L` to the zero set, is
+smooth. -/
+theorem contMDiff_normalSpaceEquivOfNormDbarLt :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    ContMDiff (𝓘(ℝ, E').prod 𝓘(ℝ, F)) (𝓘(ℝ, E').prod 𝓘(ℝ, F)) ∞
+      fun v : TotalSpace F fun z ↦
+          (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.NormalSpace z
+            (WithTop.coe_ne_zero.2 ENat.top_ne_zero) ↦
+        TotalSpace.mk' F
+          (E := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE : ↥{x : M | s x = 0} → M) *ᵖ L)
+          v.proj (normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE v.proj v.snd) :=
+  contMDiff_normalSpaceEquivOfTransverseSection (by simp) hs _ hE (k := ∞) (by simp)
+
+/-- **The inverse normal isomorphism of the zero set of a section with dominant holomorphic
+derivative is smooth.** With the vector bundle structure of Tau Ceti's
+`TauCeti.SmoothEmbedding.normalSpaceFiberBundle` on the normal spaces of the embedding
+`TauCeti.SmoothEmbedding.ofNormDbarLt`, the map of total spaces induced by the inverse of
+`SymplecticGeometry.normalSpaceEquivOfNormDbarLt`, from the pull-back of `L` to the zero set, is
+smooth. -/
+theorem contMDiff_normalSpaceEquivOfNormDbarLt_symm :
+    letI := zeroSetChartedSpaceOfNormDbarLt hc hL D hs hdom hE
+    haveI := isManifold_zeroSetOfNormDbarLt hc hL D hs hdom hE
+    letI := (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).normalSpaceFiberBundle (P := F)
+      (by simp) (Nat.eq_sub_of_add_eq' hE)
+    ContMDiff (𝓘(ℝ, E').prod 𝓘(ℝ, F)) (𝓘(ℝ, E').prod 𝓘(ℝ, F)) ∞
+      fun w : TotalSpace F
+          ((SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE : ↥{x : M | s x = 0} → M) *ᵖ L) ↦
+        TotalSpace.mk' F
+          (E := fun z ↦ (SmoothEmbedding.ofNormDbarLt hc hL D hs hdom hE).isImmersion.NormalSpace
+            z (WithTop.coe_ne_zero.2 ENat.top_ne_zero))
+          w.proj ((normalSpaceEquivOfNormDbarLt hc hL D hs hdom hE w.proj).symm w.snd) :=
+  contMDiff_normalSpaceEquivOfTransverseSection_symm (by simp) hs _ hE (k := ∞) (by simp)
 
 /-- **The normal orientation of the zero set of a section with dominant holomorphic
 derivative.** For an orientation `o'` of `L`, the orientation of the normal bundle of the
