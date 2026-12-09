@@ -281,7 +281,7 @@ theorem dbarAdjointFieldRe_def (f : SmoothForm I M ℂ 1) :
     J.dbarAdjointFieldRe f = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
       J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp) := by
   simp only [dbarAdjointFieldRe, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, SmoothForm.sharpEquiv_apply]
+    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply]
 
 /-- The real-linear map sending a complex `1`-form `f` to the real vector field
 `B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts
@@ -296,7 +296,7 @@ theorem dbarAdjointFieldIm_def (f : SmoothForm I M ℂ 1) :
     J.dbarAdjointFieldIm f = (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap
       (SmoothForm.mapCoeff reCLM f).sharp - (SmoothForm.mapCoeff imCLM f).sharp) := by
   simp only [dbarAdjointFieldIm, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, SmoothForm.sharpEquiv_apply]
+    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply]
 
 /-- The value of `A` at `x` is `(X x + J (Y x)) / 2`. -/
 theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
@@ -762,8 +762,8 @@ theorem delBar_val_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h 
     refine ContinuousAlternatingMap.ext fun v ↦ ?_
     refine (congrArg (fun (η : SmoothForm I M ℂ (0 + 1 + 1)) ↦ η.val x v) key).trans ?_
     simp only [pow_zero, one_smul, Submodule.coe_add, Pi.add_apply,
-      ContinuousAlternatingMap.add_apply, SmoothForm.cast_apply,
-      ContinuousAlternatingMap.smul_apply, SmoothForm.coe_wedgeWith, RoughForm.wedgeWith_apply',
+      add_apply, SmoothForm.cast_apply,
+      smul_apply, SmoothForm.coe_wedgeWith, RoughForm.wedgeWith_apply',
       hdφ]
     rw [ContinuousAlternatingMap.pairedWedge_apply_zero_left,
       ← ContinuousAlternatingMap.wedgeMul_def, hφ, hh'h.self_of_nhds, add_comm]

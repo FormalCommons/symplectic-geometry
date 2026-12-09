@@ -107,7 +107,7 @@ theorem mextDerivₗ_covectorComplexStructure_apply_I_smul (f : C^∞⟮𝓘(ℝ
   rw [coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm (u := f) _
     (fun y ↦ congrFun (SmoothForm.ofFunction_apply_zero f) y)]
   simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero] at h
-  simp only [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
+  simp only [Pi.smul_apply, smul_apply, smul_eq_mul, h]
   ring
 
 /-- The value of `ω_f = d(-df ∘ J)` at `x` on `(v, J w)`, for tangent vectors `v` and `w` at `x`,
@@ -118,7 +118,7 @@ theorem mextDerivₗ_covectorComplexStructure_apply_toEndomorphism (f : C^∞⟮
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x
         ![v, (ofComplexManifold E M).toEndomorphism x w] =
       4 * (manifoldLeviForm E f x v w).re := by
-  rw [toEndomorphism_ofComplexManifold_apply]
+  rw [toEndomorphism_ofComplexManifold_apply (E := E) x w]
   exact mextDerivₗ_covectorComplexStructure_apply_I_smul f x v w
 
 /-- **`ω_f` at a point is determined by the Levi form there.** If two smooth real functions `f`
@@ -215,7 +215,8 @@ theorem isKahler_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
     ⟨SmoothForm.isClosed_mextDerivₗ _, ⟨SmoothTwoForm.invariant_iff.2 fun x v w ↦ ?_,
       SmoothTwoForm.tames_iff.2 fun x _ hv ↦ (hf x).pos_eval₂ hv⟩⟩
   simp only [SmoothBundleForm.eval₂_apply]
-  rw [toEndomorphism_ofComplexManifold_apply, toEndomorphism_ofComplexManifold_apply, hω]
+  rw [toEndomorphism_ofComplexManifold_apply (E := E) x v,
+    toEndomorphism_ofComplexManifold_apply (E := E) x w, hω]
   simpa using ddbarForm_apply_I_smul (E := E) f x v w
 
 /-- **Strict plurisubharmonicity at a point makes `ω_f` nondegenerate there.** If a smooth real

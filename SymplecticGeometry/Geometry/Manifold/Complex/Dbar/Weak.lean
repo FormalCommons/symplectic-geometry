@@ -432,7 +432,7 @@ theorem HasWeakDbarOn.add {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(�
   intro x v
   obtain ⟨a₁, b₁, c₁⟩ := h₁ x v
   obtain ⟨a₂, b₂, c₂⟩ := h₂ x v
-  simp only [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply]
+  simp only [map_add, Pi.add_apply, add_apply]
   refine ⟨a₁.add a₂, b₁.add b₂, fun θ hθ hθc hθD ↦ ?_⟩
   simp only [add_mul]
   rw [integral_add (a₁.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v)
@@ -448,7 +448,7 @@ theorem HasWeakDbarOn.const_smul {u : M → ℂ} {f : RoughForm 𝓘(ℝ, E) M �
     (h : HasWeakDbarOn Ω u f) (c : ℂ) : HasWeakDbarOn Ω (c • u) (c • f) := by
   intro x v
   obtain ⟨a, b, hc⟩ := h x v
-  simp only [mpullbackWithin_smul, Pi.smul_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [mpullbackWithin_smul, Pi.smul_apply, smul_apply,
     smul_eq_mul]
   refine ⟨a.smul c, b.smul c, fun θ hθ hθc hθD ↦ ?_⟩
   simp only [mul_assoc, integral_const_mul, hc θ hθ hθc hθD, mul_neg]
@@ -470,7 +470,7 @@ theorem HasWeakDbarOn.sub {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(�
 /-- The weak equation `∂̄ 0 = 0`. -/
 theorem hasWeakDbarOn_zero : HasWeakDbarOn Ω (0 : M → ℂ) (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) := by
   intro x v
-  simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+  simp only [map_zero, Pi.zero_apply, FunLike.coe_zero, zero_mul,
     integral_zero, neg_zero]
   exact ⟨integrableOn_zero.locallyIntegrableOn, integrableOn_zero.locallyIntegrableOn,
     fun _ _ _ _ ↦ trivial⟩
@@ -518,7 +518,7 @@ theorem HasWeakDbarOneOn.add {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
   obtain ⟨a₂, b₂, c₂⟩ := H₂ x v w
   obtain ⟨a₁', -, -⟩ := H₁ x w v
   obtain ⟨a₂', -, -⟩ := H₂ x w v
-  simp only [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply]
+  simp only [map_add, Pi.add_apply, add_apply]
   refine ⟨a₁.add a₂, b₁.add b₂, fun θ hθ hθc hθD ↦ ?_⟩
   have i₁ := (a₁'.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v).sub
     (a₁.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD w)
@@ -538,7 +538,7 @@ theorem HasWeakDbarOneOn.const_smul {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
     HasWeakDbarOneOn Ω (c • f) (c • h) := by
   intro x v w
   obtain ⟨a, b, hc⟩ := H x v w
-  simp only [mpullbackWithin_smul, Pi.smul_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [mpullbackWithin_smul, Pi.smul_apply, smul_apply,
     smul_eq_mul]
   refine ⟨a.smul c, b.smul c, fun θ hθ hθc hθD ↦ ?_⟩
   simp only [mul_assoc, ← mul_sub, integral_const_mul, hc θ hθ hθc hθD, mul_neg]
@@ -561,7 +561,7 @@ theorem HasWeakDbarOneOn.sub {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
 theorem hasWeakDbarOneOn_zero :
     HasWeakDbarOneOn Ω (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) (0 : RoughForm 𝓘(ℝ, E) M ℂ 2) := by
   intro x v w
-  simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+  simp only [map_zero, Pi.zero_apply, FunLike.coe_zero, zero_mul,
     sub_zero, integral_zero, neg_zero]
   exact ⟨integrableOn_zero.locallyIntegrableOn, integrableOn_zero.locallyIntegrableOn,
     fun _ _ _ _ ↦ trivial⟩
@@ -574,7 +574,7 @@ theorem HasWeakDbarOn.hasWeakDbarOneOn_zero {u : M → ℂ} {f : RoughForm 𝓘(
   intro x v w
   obtain ⟨-, hfv, hv⟩ := h x v
   obtain ⟨-, hfw, hw⟩ := h x w
-  simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+  simp only [map_zero, Pi.zero_apply, FunLike.coe_zero, zero_mul,
     integral_zero, neg_zero]
   refine ⟨hfv, integrableOn_zero.locallyIntegrableOn, fun θ hθ hθc hθD ↦ ?_⟩
   have hθ' (z : E) : ContDiff ℝ ∞ fun y ↦ conjWirtingerDeriv θ y z :=
@@ -868,7 +868,7 @@ private theorem weakDbarOneGraph_snd_eq_zero (hΩ : IsOpen Ω)
   · rw [hv v]
     exact (H' x (v 0) (v 1)).2.1
   · have := (H' x (v 0) (v 1)).2.2 θ hθ hθc hθD
-    simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+    simp only [map_zero, Pi.zero_apply, FunLike.coe_zero, zero_mul,
       sub_zero, integral_zero] at this
     rw [hv v]
     exact neg_eq_zero.1 this.symm

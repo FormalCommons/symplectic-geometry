@@ -706,7 +706,7 @@ theorem inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt {x : M}
   have h := congrArg (fun α ↦ α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
       (range 𝓘(ℝ, E)) (extChartAt 𝓘(ℝ, E) p x) (b l)])
     (eq_sum_inner_smul_unitaryCoframeAt b p hx (isOfType_conjCoordFormAt b p k hx))
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [sum_apply, smul_apply,
     conjCoordFormAt_apply_mfderivWithin_extChartAt_symm_basis b p l hx k,
     ← unitaryCoframeCoeffAt_def, smul_eq_mul] at h
   rw [Matrix.mul_apply, Matrix.one_apply]
@@ -736,10 +736,10 @@ theorem unitaryCoframeAt_apply_unitaryCoframeDualAt {y : E}
       (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) y z] = conj (b.coord l z) := by
     have h := conjCoordFormAt_apply_mfderivWithin_extChartAt_symm b p l hx z
     rwa [hxy] at h
-  rw [unitaryCoframeAt_eq_sum_smul b p hx k, ContinuousAlternatingMap.sum_apply, ← Matrix.one_apply,
+  rw [unitaryCoframeAt_eq_sum_smul b p hx k, sum_apply, ← Matrix.one_apply,
     ← Matrix.mul_nonsing_inv _ hA, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  rw [ContinuousAlternatingMap.smul_apply]
+  rw [smul_apply]
   refine (congrArg (_ • ·) (hd l _)).trans ?_
   rw [Module.Basis.coord_apply, repr_unitaryCoframeDualAt, conj_unitaryCoframeDualCoeffAt,
     smul_eq_mul, Matrix.of_apply]
@@ -778,7 +778,7 @@ theorem complexAlternatingFormInner_unitaryCoframeAt_eq_apply_unitaryCoframeDual
   -- Evaluate the expansion of `α` in the unitary frame on that vector; duality leaves the
   -- `j`-th coefficient.
   conv_rhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [sum_apply, smul_apply,
     smul_eq_mul, unitaryCoframeAt_apply_unitaryCoframeDualAt b p hz, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
@@ -807,7 +807,7 @@ theorem complexAlternatingFormInner_unitaryCoframeAt_eq_sum {z : E}
     (unitaryCoframeDualAt b p j z : E)
   -- In the frame `dz̄ₖ`, the coefficients of `X j` in `b` appear.
   have h₂ := congrArg (fun β ↦ β ![w]) (eq_sum_smul_conjCoordFormAt b p hx hα)
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [sum_apply, smul_apply,
     smul_eq_mul] at h₂
   rw [h₂]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -1002,7 +1002,7 @@ theorem mpullbackWithin_extChartAt_symm_apply_eq_sum_unitaryCoframeCutoffForm
   have hx := ((mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy).2
   simp only [mpullbackWithin_apply]
   conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeCutoffForm b p hf fun h ↦ absurd hx h]
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [sum_apply, smul_apply,
     smul_eq_mul]
 
 /-- **Duality for the cut-off frame, read in the chart.** At a point `y` of `φ '' U`, `φ` being
