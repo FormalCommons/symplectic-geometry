@@ -35,8 +35,10 @@ the end, for `u > -ε`, the flow-out sends `(u, x)` to the point `(u, x)` of the
 It also identifies the range of the flow-out of the boundary of any Tau Ceti completion, for all
 times: it is the set of points whose forward trajectory leaves `W`
 (`TauCeti.IsLiouvilleCompletion.range_flowOf_comp`). Its complement, the set of points whose
-forward trajectory stays in `W`, is the skeleton of the Liouville domain; the file defines no
-skeleton, and shares its name with `Weinstein/Complement/Skeleton.lean` only in its basename.
+forward trajectory stays in `W`, is the skeleton of the Liouville domain. The file defines no
+skeleton and studies only the flow-out. It shares its basename with
+`SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton`, which compares the forward orbits of
+the interior of a Weinstein domain with the orbits of its completion.
 
 ## Main results
 

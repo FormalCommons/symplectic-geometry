@@ -21706,10 +21706,10 @@ final row 29.
   hence finitely many (Tau Ceti's
   `IsMorse.finite_criticalPoints_inter_preimage_Iic`). `toCompletion`
   carries integral curves of `Y'` to integral curves of the completion
-  field (the lemma `mfderiv_toCompletion_apply_of_mem_interior` of
-  `Liouville/Completion.lean`, made public), and an orbit of `Ŵ` that
-  stays in `{F < c}` comes back to the interior, since `{F = c}` is the
-  image of `∂W` (`preimage_singleton_completion_eq_image_boundary`). A
+  field and back (by the public `mfderiv_toCompletion_apply` of
+  `Liouville/Completion.lean`), and an
+  orbit of `Ŵ` that stays in `{F < c}` comes back to the interior, since
+  `F ≥ c` on the end (`exists_mem_interior_toCompletion_eq_of_lt`). A
   forward orbit from the skeleton stays in the compact `{F ≤ c}`, so
   `exists_mem_stableSet_of_forall_flow_apply_mem` for `K = {F ≤ c}`,
   applied to the Weinstein structure of `Ŵ`, puts it in a stable set;
@@ -21719,7 +21719,8 @@ final row 29.
   `σ` there. The index bound is
   `IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`. The module
   docstring points to `Liouville/Skeleton.lean` (23a), which has the
-  same basename and is about the skeleton of a completion. 350 lines.
+  same basename and is about the flow-out of the boundary of a
+  completion. 350 lines.
 - 29, `Complement/Skeleton.lean`: Corollary 4, first for one section, with
   the hypotheses of `exists_isWeinsteinDomain_compl_zeroSet`:
 
