@@ -90,6 +90,13 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
 * `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
   of bounded norm, such sums form an asymptotically holomorphic sequence, by
   `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
+* `eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top`:
+  for large `k`, the jet norms of `quadraticPeakSection k x w` and of its `∂̄` are `0` at the
+  points at infinite rescaled extended distance from `x`. With it, the sum lemmas above have
+  forms ending in `_of_rescaledEDist`, whose counting bounds, separations and nearness conditions
+  are stated with `rescaledEDist` and which need no connectedness; the forms in `rescaledDist`
+  follow from them on a preconnected `M`. `exists_jetNorm_sum_quadraticPeakSection_le_of_subset`
+  is stated in the extended distance only.
 
 The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
 `SymplecticGeometry.jetNormAt_coord_smul_le` and
@@ -584,17 +591,90 @@ theorem exists_dbarJetNorm_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
 
 /-! ### Sums of quadratic peak sections -/
 
-/-- **Sums of quadratic peak sections over a set of polynomial counting.** Under the hypotheses
-of `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for every counting
-constant `C₀`, exponent `m` and order `r` there are `C` and `c > 0` such that for large `k` the
-following holds. Let `y` be a point and `S` a finite set of centres such that for every `ρ ≥ 0` at
-most `C₀ * (1 + ρ) ^ m` of them lie at rescaled distance at most `ρ` from `y`, and let `w x` be
-coefficients of norm at most `δ` on `S`. Then for `t = ∑ x ∈ S, quadraticPeakSection k x (w x)`:
+/-- **Quadratic peak sections vanish at infinite distance.** On a Hausdorff boundaryless manifold
+with `ρ₀ > 0`, for large `k`, the `r`-jet norms at `y` of `D.quadraticPeakSection k x w` and of
+its `∂̄` are `0`, for every order `r`, whenever `y` is at infinite rescaled extended distance from
+`x`: the peak sections at `x` vanish off the image of a chart ball at `x`, whose points are all at
+finite distance from `x`. -/
+theorem eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top
+    [T2Space M] [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (r : ℕ) (x y : M) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)),
+      rescaledEDist I k x y = ⊤ →
+        D.jetNorm k r (D.quadraticPeakSection k x w) y = 0 ∧
+          D.dbarJetNorm k r (D.quadraticPeakSection k x w) y = 0 := by
+  filter_upwards [Filter.eventually_ge_atTop k₀,
+    eventually_tsupport_peakFunction_mul_subset_ball (ι := ι) hρ₀,
+    eventually_tsupport_peakFunction_mul₂_subset_ball (ι := ι) hρ₀,
+    D.eventually_contDiffAt_reading_and_dbarReading_elim_peakSection_mul₂ hρ₀]
+    with k hk h₁ h₂ hs r x y w hxy
+  have hj (j : ι ⊕ Sym2 ι) :
+      D.jetNorm k r (Sum.elim (D.peakSection_mul k x) (D.peakSection_mul₂ k x) j) y = 0 ∧
+        D.dbarJetNorm k r (Sum.elim (D.peakSection_mul k x) (D.peakSection_mul₂ k x) j) y =
+          0 := by
+    cases j with
+    | inl i =>
+      rw [Sum.elim_inl, peakSection_mul_def]
+      exact ⟨D.jetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top hk r (h₁ i) hxy,
+        D.dbarJetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top hk r (h₁ i) hxy⟩
+    | inr e =>
+      rw [Sum.elim_inr, peakSection_mul₂_def]
+      exact ⟨D.jetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top hk r (h₂ e) hxy,
+        D.dbarJetNorm_sectionOfReading_eq_zero_of_rescaledEDist_eq_top hk r (h₂ e) hxy⟩
+  rw [quadraticPeakSection_eq_sum]
+  exact ⟨D.jetNorm_sum_smul_eq_zero (fun j ↦ (hs x y j).1) (fun j ↦ (hj j).1) w,
+    D.dbarJetNorm_sum_smul_eq_zero (hs x y) (fun j ↦ (hj j).2) w⟩
+
+/-- **Sums of quadratic peak sections over a set of polynomial counting, in the
+extended distance.** Let `M` be Hausdorff and boundaryless, with a metric whose inner product is
+`⟪u, w⟫ = σ(u, J w)`. For every counting constant `C₀`, exponent `m` and order `r` there are `C`
+and `c > 0` such that for large `k` the following holds. Let `y` be a point and `S` a finite set
+of centres such that for every `ρ ≥ 0` at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled
+extended distance at most `ρ` from `y`, and let `w x` be coefficients of norm at most `δ` on `S`.
+Then for `t = ∑ x ∈ S, quadraticPeakSection k x (w x)`:
+* the `r`-jet norm of `t` at `y` is at most `C * δ`;
+* the `r`-jet norm of `∂̄ t` at `y` is at most `C * δ * k ^ (-1 / 2)`;
+* for every `R ≥ 0`, the `r`-jet norm at `y` of the part of the sum over the centres at rescaled
+  extended distance at least `R` from `y` is at most `C * δ * exp (-c * R ^ 2)`.
+
+The manifold need not be connected. -/
+theorem exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist [T2Space M] [I.Boundaryless]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
+    ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
+      (∀ ρ : ℝ, 0 ≤ ρ →
+        ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+          C₀ * (1 + ρ) ^ m) →
+      ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)), 0 ≤ δ → (∀ x ∈ S, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤ C * δ ∧
+        D.dbarJetNorm k r (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤
+          C * δ * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
+        ∀ R : ℝ, 0 ≤ R →
+          D.jetNorm k r (∑ x ∈ S with ENNReal.ofReal R ≤ rescaledEDist I k x y,
+            D.quadraticPeakSection k x (w x)) y ≤ C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_le_of_forall_jetNorm_le
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
+
+/-- **Sums of quadratic peak sections over a set of polynomial counting.** Let `M`
+be preconnected, Hausdorff and boundaryless, with a metric whose inner product is
+`⟪u, w⟫ = σ(u, J w)`. For every counting constant `C₀`, exponent `m` and order `r` there are `C`
+and `c > 0` such that for large `k` the following holds. Let `y` be a point and `S` a finite set
+of centres such that for every `ρ ≥ 0` at most `C₀ * (1 + ρ) ^ m` of them lie at rescaled
+distance at most `ρ` from `y`, and let `w x` be coefficients of norm at most `δ` on `S`. Then for
+`t = ∑ x ∈ S, quadraticPeakSection k x (w x)`:
 * the `r`-jet norm of `t` at `y` is at most `C * δ`;
 * the `r`-jet norm of `∂̄ t` at `y` is at most `C * δ * k ^ (-1 / 2)`;
 * for every `R ≥ 0`, the `r`-jet norm at `y` of the part of the sum over the centres at rescaled
   distance at least `R` from `y` is at most `C * δ * exp (-c * R ^ 2)`. -/
 theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
+    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
     ∃ C : ℝ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
@@ -606,26 +686,32 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le [T2Space M] [I.Boundaryless]
           C * δ * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ∀ R : ℝ, 0 ≤ R →
           D.jetNorm k r (∑ x ∈ S with R ≤ rescaledDist I k x y,
-            D.quadraticPeakSection k x (w x)) y ≤ C * δ * Real.exp (-c * R ^ 2) :=
-  D.exists_jetNorm_sum_le_of_forall_jetNorm_le
-    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
+            D.quadraticPeakSection k x (w x)) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C, c, hc, h⟩ :=
+    D.exists_jetNorm_sum_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r
+  refine ⟨C, c, hc, h.mono fun k h y S hS δ w hδ hw ↦ ?_⟩
+  obtain ⟨e₁, e₂, e₃⟩ := h y S (fun ρ hρ ↦ by
+    rw [filter_rescaledEDist_le_ofReal S y hρ]; exact hS ρ hρ) δ w hδ hw
+  refine ⟨e₁, e₂, fun R hR ↦ ?_⟩
+  rw [← filter_ofReal_le_rescaledEDist S y R]
+  exact e₃ R hR
 
-/-- **Uniform jet bounds for sums of quadratic peak sections over subsets.** Under the hypotheses
-of `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for every counting
+/-- **Uniform jet bounds for sums of quadratic peak sections over subsets.** Let `M` be Hausdorff
+and boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For every counting
 constant `C₀`, exponent `m` and order `r` there is `B` such that for large `k` the following
 holds. Let `S` be a finite set of centres such that, for every point `y` and every `ρ ≥ 0`, at
-most `C₀ * (1 + ρ) ^ m` of them lie at rescaled distance at most `ρ` from `y`. Then for every
-`U ⊆ S`, all coefficients `w x` of norm at most `1` on `U` and every point `y`, the sum
+most `C₀ * (1 + ρ) ^ m` of them lie at rescaled extended distance at most `ρ` from `y`. Then for
+every `U ⊆ S`, all coefficients `w x` of norm at most `1` on `U` and every point `y`, the sum
 `t = ∑ x ∈ U, quadraticPeakSection k x (w x)` has `r`-jet norm at most `B` at `y`, and `∂̄ t` has
-`r`-jet norm at most `B * k ^ (-1 / 2)` at `y`. -/
+`r`-jet norm at most `B * k ^ (-1 / 2)` at `y`. The manifold need not be connected. -/
 theorem exists_jetNorm_sum_quadraticPeakSection_le_of_subset [T2Space M] [I.Boundaryless]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
     ∃ B : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ S : Finset M,
       (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
+        ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+          C₀ * (1 + ρ) ^ m) →
       ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ U, ‖w x‖ ≤ 1) → ∀ y : M,
         D.jetNorm k r (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ B ∧
           D.dbarJetNorm k r (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
@@ -633,25 +719,43 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_subset [T2Space M] [I.Boun
   D.exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
 
-/-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be Hausdorff and
-boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For finite sets `S k`
-of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any
-point, and coefficients `w k x` of norm at most `δ` on `S k`, both for large `k`, the sequence of
-sections `Σ_{x ∈ S k} D.quadraticPeakSection k x (w k x)` is asymptotically holomorphic. -/
-theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boundaryless]
-    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
-    (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (hδ : 0 ≤ δ)
-    (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-      (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
-    (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
-    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
-  D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
-    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
-    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
-    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) S w hδ hS hw
+
+/-- **Quadratic peak sections at the other centres of a separated set, in the extended
+distance.** Let `M` be Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
+constant `C₀`, exponent `m`, order `r` and radius `a` there are `C` and `c > 0` such that for all
+large `k`: let `T` be a finite set of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled
+extended distance at most `ρ` from any point, for every `ρ ≥ 0`, whose distinct points are at
+rescaled extended distance at least `R ≥ 0`. Then for `x ∈ T`, every point `y` at rescaled
+extended distance at most `a` from `x` and coefficients `w` of norm at most `δ ≥ 0` on `T`, the
+`r`-jet norm at `y` of the sum of `D.quadraticPeakSection k x' (w x')` over `x' ∈ T.erase x` is
+at most `C * δ * exp (-c * R ^ 2)`. The manifold need not be connected. -/
+theorem exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist [T2Space M]
+    [I.Boundaryless] [DecidableEq M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ)
+    (a : ℝ) :
+    ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
+      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+        ((T.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+          C₀ * (1 + ρ) ^ m) →
+      (T : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal R ≤ rescaledEDist I k x x') →
+      ∀ x ∈ T, ∀ y : M, rescaledEDist I k x y ≤ ENNReal.ofReal a →
+      ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
+        D.jetNorm k r (∑ x' ∈ T.erase x, D.quadraticPeakSection k x' (w x')) y ≤
+          C * δ * Real.exp (-c * R ^ 2) :=
+  D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
+    ((eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    ((D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀).mono
+      fun _ h x y w ↦ (h x y w).1) C₀ m a
 
 /-- **Quadratic peak sections at the other centres of a separated set.** Let `M` be
 preconnected, Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
@@ -675,11 +779,62 @@ theorem exists_jetNorm_sum_erase_quadraticPeakSection_le [T2Space M] [I.Boundary
       ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
       ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x' ∈ T.erase x, D.quadraticPeakSection k x' (w x')) y ≤
-          C * δ * Real.exp (-c * R ^ 2) :=
-  D.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le
-    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
-    ((D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀).mono
-      fun _ h x y w ↦ (h x y w).1) C₀ m a
+          C * δ * Real.exp (-c * R ^ 2) := by
+  obtain ⟨C, c, hc, h⟩ :=
+    D.exists_jetNorm_sum_erase_quadraticPeakSection_le_of_rescaledEDist hg hJ hα hρ₀ C₀ m r a
+  refine ⟨C, c, hc, h.mono fun k h T R hR hT hsep x hx y hy ↦ ?_⟩
+  -- A near point is at distance at most `a ≥ 0`, so the extended forms of the conditions hold.
+  have ha : 0 ≤ a := (rescaledDist_nonneg I k x y).trans hy
+  exact h T R hR (fun y ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal T y hρ]; exact hT y ρ hρ)
+    (fun x hx x' hx' hne ↦ ofReal_le_rescaledEDist_iff.2 (hsep hx hx' hne)) x hx y
+    ((rescaledEDist_le_ofReal_iff ha).2 hy)
+
+/-- **Sums of quadratic peak sections are asymptotically holomorphic, in the extended
+distance.** Let `M` be Hausdorff and boundaryless, with a metric whose inner product is
+`⟪u, w⟫ = σ(u, J w)`. For finite sets `S k` of centres with at most `C₀ * (1 + ρ) ^ m` points at
+rescaled extended distance at most `ρ` from any point, and coefficients `w k x` of norm at most
+`δ` on `S k`, both for large `k`, the sequence of sections
+`Σ_{x ∈ S k} D.quadraticPeakSection k x (w k x)` is asymptotically holomorphic. The manifold
+need not be connected. -/
+theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist [T2Space M]
+    [I.Boundaryless] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
+    (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (hδ : 0 ≤ δ)
+    (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+      (((S k).filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal ρ).card : ℝ) ≤
+        C₀ * (1 + ρ) ^ m)
+    (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
+  D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
+    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).1)
+    (fun r ↦
+      (eventually_jetNorm_and_dbarJetNorm_quadraticPeakSection_eq_zero_of_rescaledEDist_eq_top D
+        hρ₀).mono fun _ h x y w hxy ↦ (h r x y w hxy).2)
+    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) S w hδ hS hw
+
+/-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be
+preconnected, Hausdorff and boundaryless, with a metric whose inner product is
+`⟪u, w⟫ = σ(u, J w)`. For finite sets `S k` of centres with at most `C₀ * (1 + ρ) ^ m` points at
+rescaled distance at most `ρ` from any point, and coefficients `w k x` of norm at most `δ` on
+`S k`, both for large `k`, the sequence of sections
+`Σ_{x ∈ S k} D.quadraticPeakSection k x (w k x)` is asymptotically holomorphic. -/
+theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boundaryless]
+    [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
+    (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (hδ : 0 ≤ δ)
+    (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+      (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
+    (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
+  D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection_of_rescaledEDist hg hJ hα hρ₀ S w hδ
+    (hS.mono fun k h y ρ hρ ↦ by rw [filter_rescaledEDist_le_ofReal (S k) y hρ]; exact h y ρ hρ)
+    hw
 
 end RiemannianEDist
 
