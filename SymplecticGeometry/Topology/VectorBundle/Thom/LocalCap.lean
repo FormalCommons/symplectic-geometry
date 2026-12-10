@@ -240,7 +240,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
     (μ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
       {zeroSection P E b} n)
     (hμ : (e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 n).inv
-        μ = (SymplecticGeometry.localHomologyCross (0 : P) (0 : Q) (k + 1) q n (hk ▸ hn)).hom
+        μ = (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : Q) (k + 1) q n (hk ▸ hn)).hom
           (((Orientation.reindex ℝ P (finCongr hk)
             (e.mapOrientation (Fin r) (c.mem_of_mapsTo_symm hb hcb hSe h0)
             (o b))).localOrientation (hr.trans hk)).val ⊗ₜ ζ)) :
@@ -268,7 +268,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
     ((e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 n).inv μ)
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at h
   rw [h, hμ]
-  exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientation
+  exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation
     hr hn _ ζ
 
 /-- **The local cap computation at a point of the zero section**, in rank zero. Let `e` be a
@@ -292,7 +292,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
     (μ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
       {zeroSection P E b} n)
     (hμ : (e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 n).inv
-        μ = (SymplecticGeometry.localHomologyCross (0 : P) (0 : Q) 0 q n (hk ▸ hn)).hom
+        μ = (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : Q) 0 q n (hk ▸ hn)).hom
           (((Orientation.reindex ℝ P (finCongr hk)
             (e.mapOrientation (Fin r) (c.mem_of_mapsTo_symm hb hcb hSe h0)
             (o b))).localOrientationOfZeroDim (hr.trans hk)).val ⊗ₜ ζ)) :
@@ -321,7 +321,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
     ((e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 q).inv μ)
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at h
   rw [h, hμ]
-  exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_of_zero hr _ ζ
+  exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_of_zero hr _ ζ
 
 end Cap
 
