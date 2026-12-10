@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.ChartCover
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Matrix.ContDiff
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -441,11 +442,11 @@ theorem L2Form.IsWeakSolution.exists_contDiffOn_ae_eq_localize {u : L2Form I M k
   · refine ContDiffOn.sum fun p _ ↦ ?_
     refine ContDiffOn.smul (f := fun y ↦ ((G y)⁻¹ *ᵥ fun q ↦ g' y (e q) / D y) p) ?_
       contDiffOn_const
-    simp only [Matrix.mulVec, dotProduct]
-    refine ContDiffOn.sum fun q _ ↦ ContDiffOn.mul ?_ ?_
+    refine contDiffOn_pi.1 (ContDiffOn.matrix_mulVec (contDiffOn_pi.2 fun i ↦ contDiffOn_pi.2
+      fun j ↦ ?_) (contDiffOn_pi.2 fun q ↦ ?_)) p
     · exact (ContDiffOn.matrix_inv_apply (fun p q ↦ (ψ.contDiffOn_formInnerInChart_apply (e p)
         (e q)).mono hVt)
-        (fun y hy ↦ (ψ.posDef_formInnerInChart (by simp) e (hVt hy)).det_pos.ne') p q)
+        (fun y hy ↦ (ψ.posDef_formInnerInChart (by simp) e (hVt hy)).det_pos.ne') i j)
     · exact (hg'.clm_apply contDiffOn_const).div (hD.mono hVt) fun y hy ↦
         (volumeDensity_pos ψ b (hVt hy)).ne'
   · filter_upwards [hwg, ae_restrict_mem hV.measurableSet] with y hy hyV

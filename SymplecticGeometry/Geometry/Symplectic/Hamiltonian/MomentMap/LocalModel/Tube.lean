@@ -58,10 +58,10 @@ compares along the zero section.
 * `SymplecticGeometry.LocalModelData.exists_isLocalDiffeomorphAt`: the equivariant map
   `Ψ : Y → M` with `Ψ [g, 0] = g • x`, smooth and a local diffeomorphism at the classes `[g, p]`
   with `p` in an open `H`-invariant neighbourhood of `0`, and with differential `T` at `[1, 0]`.
-* `SymplecticGeometry.LocalModelData.mpullback_apply_mk_zero_eq_balancedProductInducedForm`,
-  `SymplecticGeometry.LocalModelData.eval₂_mfderiv_mk_zero_eq_eval₂_balancedProductInducedForm`:
-  such a `Ψ₀` pulls `σ` back to `ω` at every point `[g, 0]`, as forms and on pairs of tangent
-  vectors.
+* `SymplecticGeometry.LocalModelData.mpullback_apply_mk_zero_eq_balancedProductInducedForm`:
+  such a `Ψ₀` pulls `σ` back to `ω` at every point `[g, 0]`, as forms. On pairs of tangent
+  vectors this is an instance of Tau Ceti's
+  `TauCeti.SmoothForm.eval₂_mfderiv_smul_eq_of_eval₂_mfderiv_eq`.
 * `SymplecticGeometry.LocalModelData.mpullback_subtypeVal_apply_mk_zero_eq`: the same for the
   restrictions to an open set of `Y` that contains the zero section and on which `Ψ₀` is smooth.
 
@@ -257,66 +257,6 @@ theorem mpullback_apply_mk_zero_eq_balancedProductInducedForm :
     (M := BalancedProduct (stabilizer G x) (stabilizer G x).RightTranslation (A × V))
   have := ContMDiffSMul.contMDiffConstSMul I (I' := I') (n := 1) (G := G) (M := M)
   exact mpullback_apply_smul_eq_of_apply_eq g (hΨ g) hσg hω hdiff h₁
-
-omit [FiniteDimensional ℝ E'] [I'.Boundaryless] [T2Space M] in
-/-- **The tube map pulls `σ` back to the descended form along the zero section**, on pairs of
-tangent vectors: in the setting of
-`SymplecticGeometry.LocalModelData.mpullback_apply_mk_zero_eq_balancedProductInducedForm`, for
-every `g ∈ G` and all tangent vectors `u`, `v` of `Y` at `[g, 0]`,
-`σ_{Ψ₀ [g, 0]} (dΨ₀ u, dΨ₀ v) = ω_{[g, 0]} (u, v)`. -/
-theorem eval₂_mfderiv_mk_zero_eq_eval₂_balancedProductInducedForm :
-    letI := D.fiberDistribMulAction
-    haveI := D.contMDiffSMul_fiberDistribMulAction
-    letI := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I
-      𝓘(ℝ, A × V) F
-    haveI := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-      (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-    ∀ {σ : SmoothTwoForm I' M}, (∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
-        (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ) →
-      ∀ {Ψ₀ : BalancedProduct (stabilizer G x) (stabilizer G x).RightTranslation (A × V) → M},
-      (∀ (g : G) y, Ψ₀ (g • y) = g • Ψ₀ y) →
-      Ψ₀ (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-        ((0 : A), (0 : V))) = x →
-      MDifferentiableAt 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) I' Ψ₀
-        (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-          ((0 : A), (0 : V))) →
-      (∀ u v, SmoothBundleForm.eval₂ σ x
-          (mfderiv 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) I' Ψ₀
-            (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-              ((0 : A), (0 : V))) u)
-          (mfderiv 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) I' Ψ₀
-            (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-              ((0 : A), (0 : V))) v) =
-        SmoothBundleForm.eval₂
-            (balancedProductInducedForm I G _ D.contMDiff_covectorCLM D.covectorCLM_smul
-              D.mpullback_smul_mpullback_snd_constSmooth
-              D.isMomentMap_mpullback_snd_constSmooth)
-          (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-            ((0 : A), (0 : V))) u v) →
-      ∀ (g : G) u v,
-        SmoothBundleForm.eval₂ σ
-            (Ψ₀ (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation g)
-              ((0 : A), (0 : V))))
-            (mfderiv 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) I' Ψ₀
-              (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation g)
-                ((0 : A), (0 : V))) u)
-            (mfderiv 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) I' Ψ₀
-              (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation g)
-                ((0 : A), (0 : V))) v) =
-          SmoothBundleForm.eval₂
-              (balancedProductInducedForm I G _ D.contMDiff_covectorCLM D.covectorCLM_smul
-                D.mpullback_smul_mpullback_snd_constSmooth
-                D.isMomentMap_mpullback_snd_constSmooth)
-            (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation g)
-              ((0 : A), (0 : V))) u v := by
-  intro σ hσ Ψ₀ hΨ hΨ1 hdiff hT g u v
-  let := D.fiberDistribMulAction
-  have := D.contMDiffSMul_fiberDistribMulAction
-  let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I 𝓘(ℝ, A × V) F
-  have := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-    (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-  rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply, ← mpullback_apply_pair,
-    D.mpullback_apply_mk_zero_eq_balancedProductInducedForm hσ hΨ hΨ1 hdiff hT g]
 
 omit [FiniteDimensional ℝ E'] [I'.Boundaryless] [T2Space M] in
 /-- **The tube map pulls `σ` back to the descended form along the zero section**, on an open set:

@@ -7,10 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Associated.Metric
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
-public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
+public import TauCeti.Topology.VectorBundle.Associated.Circle.Character
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
 
 /-!
 # Powers of a principal circle bundle
@@ -69,23 +68,16 @@ complex scalars on the fibres, `TauCeti.AssociatedBundle.instIsScalarTower` of
   `Geometry/Manifold/VectorBundle/Associated/` (`Basic.lean` and `Metric.lean`), since the action
   is smooth (`SymplecticGeometry.PowerModel.instContMDiffSMul`).
 
-The weights add under tensor products: `SymplecticGeometry.powerAddEquiv` identifies each fibre
-of `PowerBundle P (k + l)` with the tensor product of the fibres of `PowerBundle P k` and
-`PowerBundle P l`, by `[p, z * w] ↦ [p, z] ⊗ [p, w]`, and is continuous on total spaces into Tau
-Ceti's tensor product bundle (`Topology/VectorBundle/TensorProduct/Basic.lean`). The continuity
-is checked on `P × ℂ`, of which the total space is a quotient
-(`TauCeti.AssociatedBundle.isOpenQuotientMap_totalSpaceMk_mk`). The statement has the form that
-`TauCeti.complexEulerClass_eq_of_fiberwise` asks for; the tensor product fibres carry their module
-topology, and the real structure that instance search finds on them is the one of
-`TauCeti.complexEulerClass_tensorProduct`.
-
-Over a compact normal base, the two identifications compute the Euler classes
-(`TauCeti.complexEulerClass`). Through `powerAddEquiv`, Tau Ceti's
-`TauCeti.complexEulerClass_eq_of_fiberwise` and the library's
-`TauCeti.complexEulerClass_tensorProduct` (with finite trivializing covers from compactness), the
-class of `PowerBundle P k` is additive in `k`, so it is `k` times the class of `PowerBundle P 1`;
-through `powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, the class of
-`PowerBundle P 1` is that of `V` over every base
+The bundle of weight `k` is Tau Ceti's line of the character `z ↦ zᵏ` of `Circle`: `PowerModel k`
+and `TauCeti.CharacterLine` are both `ℂ` with that action, and Tau Ceti's
+`TauCeti.PrincipalBundle.Extend.continuous_associatedEquivOfEquivariant` identifies both bundles
+with the line of the extension of `P` along the character. So the Euler class
+(`TauCeti.complexEulerClass`) of `PowerBundle P k` is Tau Ceti's
+`TauCeti.PrincipalBundle.characterFirstChernClass` of that character
+(`SymplecticGeometry.PowerBundle.complexEulerClass_eq_characterFirstChernClass`), and Tau Ceti's
+`TauCeti.PrincipalBundle.characterFirstChernClass_zpow` makes it `k` times the class of
+`PowerBundle P 1`, over every base. Through `powerOneEquiv`, for the unitary frames of a Hermitian
+line bundle `V`, the class of `PowerBundle P 1` is that of `V`
 (`SymplecticGeometry.PowerBundle.complexEulerClass_one`), so the class of weight `k` is `k` times
 the class of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
 When the Hermitian structure of `V` comes from a smooth metric `g` invariant under `i`, rather
@@ -101,8 +93,6 @@ structures of the bundle by `example`s.
 
 * `SymplecticGeometry.PowerModel k`: `ℂ` with the circle acting by `g • z = g ^ k * z`.
 * `SymplecticGeometry.PowerBundle P k`: the complex line bundle `P ×_{Circle} ℂ` of weight `k`.
-* `SymplecticGeometry.powerAddEquiv k l`: the fibrewise isomorphism from
-  `PowerBundle P (k + l)` to `PowerBundle P k ⊗ PowerBundle P l`.
 * `SymplecticGeometry.PowerBundle.powerOneEquiv`: for the unitary frames of a Hermitian line bundle
   `V`, the fibrewise identification of the bundle of weight one with `V`.
 
@@ -117,24 +107,20 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
-* `SymplecticGeometry.powerAddEquiv_mk`: `[p, z * w] ↦ [p, z] ⊗ [p, w]`.
-* `SymplecticGeometry.continuous_powerAddEquiv`: `powerAddEquiv` is continuous on total spaces.
 * `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv`,
   `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv_symm`: `powerOneEquiv` and its inverse
   are continuous on total spaces.
-* `SymplecticGeometry.PowerBundle.complexEulerClass_add`,
-  `SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`: over a compact normal base,
-  `e(PowerBundle P (k + l)) = e(PowerBundle P k) + e(PowerBundle P l)`, and
+* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_characterFirstChernClass`: the Euler class
+  of `PowerBundle P k` is Tau Ceti's first Chern class of the line of the character `z ↦ zᵏ`.
+* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`:
   `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_one`: for the unitary frames of a Hermitian
   line bundle `V`, the Euler class of the bundle of weight one is `e(V)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_power`: for the unitary frames of a Hermitian
-  line bundle `V` over a compact normal base, the Euler class of the bundle of weight `k` is
-  `k • e(V)`.
+  line bundle `V`, the Euler class of the bundle of weight `k` is `k • e(V)`.
 * `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`: the same for the unitary
   frames of a smooth line bundle `V` with an `i`-invariant smooth metric.
-* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`: its case `k = 1`, which needs
-  neither compactness nor normality.
+* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`: its case `k = 1`.
 
 ## References
 
@@ -493,98 +479,38 @@ end PowerOne
 
 end PowerBundle
 
-/-! ### Tensor products of the bundles of weight `k` -/
-
-open scoped TensorProduct TauCeti.ModuleTopology
-
-/-- **The bundle of weight `k + l` is the tensor product of those of weights `k` and `l`.** Over
-each point `b`, the complex linear isomorphism from `PowerBundle P (k + l) b` to
-`PowerBundle P k b ⊗[ℂ] PowerBundle P l b` that sends `[p, z * w]` to `[p, z] ⊗ [p, w]`
-(`SymplecticGeometry.powerAddEquiv_mk`). The tensor product carries the topology of Tau Ceti's
-tensor product bundle, its module topology. -/
-def powerAddEquiv (k l : ℤ) (b : B) :
-    PowerBundle P (k + l) b ≃L[ℂ] PowerBundle P k b ⊗[ℂ] PowerBundle P l b :=
-  -- A point of the fibre of `P` over `b`, through which both sides are identified with `ℂ`.
-  let p := (FiberBundle.homeomorphAt Circle P b).symm 1
-  haveI := VectorBundle.finiteDimensional ℂ (PowerModel (k + l)) (PowerBundle P (k + l)) b
-  haveI := FiberBundle.t2Space (PowerModel (k + l)) (PowerBundle P (k + l)) b
-  letI : IsModuleTopology ℂ (PowerBundle P (k + l) b) := isModuleTopologyOfFiniteDimensional
-  LinearEquiv.toContinuousLinearEquivOfIsModuleTopology <|
-    (PowerBundle.frameEquiv p).toLinearEquiv ≪≫ₗ (TensorProduct.lid ℂ ℂ).symm ≪≫ₗ
-      TensorProduct.congr (PowerBundle.frameEquiv p).symm.toLinearEquiv
-        (PowerBundle.frameEquiv p).symm.toLinearEquiv
-
-variable {P} in
-/-- `powerAddEquiv` sends `[p, z * w]` to `[p, z] ⊗ [p, w]`, for every point `p` of the fibre
-of `P`. -/
-@[simp]
-theorem powerAddEquiv_mk {k l : ℤ} {b : B} (p : P b) (z : PowerModel k) (w : PowerModel l) :
-    powerAddEquiv P k l b (AssociatedBundle.mk Circle p
-        (PowerModel.toComplex.symm (PowerModel.toComplex z * PowerModel.toComplex w))) =
-      AssociatedBundle.mk Circle p z ⊗ₜ[ℂ] AssociatedBundle.mk Circle p w := by
-  -- Write each class as a multiple of the class of the point that defines `powerAddEquiv`.
-  simp only [PowerBundle.mk_eq_smul_mk ((FiberBundle.homeomorphAt Circle P b).symm 1) p]
-  rw [TensorProduct.smul_tmul_smul, map_smul]
-  congr 1
-  · rw [LinearIsometryEquiv.apply_symm_apply, zpow_add₀ (Circle.coe_ne_zero _)]
-    ring
-  · simp [powerAddEquiv]
-
-/-- **`powerAddEquiv` is continuous on total spaces**: as a map from the total space of
-`PowerBundle P (k + l)` to that of Tau Ceti's tensor product bundle of `PowerBundle P k` and
-`PowerBundle P l`, with model fibre `TauCeti.ProjectiveTensor ℂ (PowerModel k) (PowerModel l)`.
-This is the hypothesis of `TauCeti.complexEulerClass_eq_of_fiberwise`. -/
-theorem continuous_powerAddEquiv (k l : ℤ) :
-    Continuous fun v : TotalSpace (PowerModel (k + l)) (PowerBundle P (k + l)) ↦
-      TotalSpace.mk' (ProjectiveTensor ℂ (PowerModel k) (PowerModel l))
-        (E := fun b ↦ PowerBundle P k b ⊗[ℂ] PowerBundle P l b) v.proj
-        (powerAddEquiv P k l v.proj v.snd) := by
-  -- The total space of `PowerBundle P (k + l)` is a quotient of `P × ℂ`, on which the map is
-  -- `(p, z) ↦ [p, z] ⊗ [p, 1]`.
-  refine (AssociatedBundle.isOpenQuotientMap_totalSpaceMk_mk Circle P
-    (PowerModel (k + l))).isQuotientMap.continuous_iff.2 ?_
-  have hp : Continuous fun x : TotalSpace Circle P × PowerModel (k + l) ↦
-      TotalSpace.mk' Circle x.1.proj x.1.snd := continuous_fst
-  refine (Continuous.tmul_section (hp.totalSpaceMk_associatedBundleMk
-    ((PowerModel.toComplex.symm.continuous.comp PowerModel.toComplex.continuous).comp
-      continuous_snd))
-    (hp.totalSpaceMk_associatedBundleMk
-      (continuous_const (y := (PowerModel.toComplex.symm 1 : PowerModel l))))).congr fun x ↦ ?_
-  rw [Function.comp_apply, Function.comp_apply, ← powerAddEquiv_mk]
-  simp
-
 /-! ### The Euler classes of the bundles of weight `k` -/
 
 namespace PowerBundle
 
 section EulerClass
 
-variable {B : Type} [TopologicalSpace B] [NormalSpace B] [CompactSpace B]
+variable {B : Type} [TopologicalSpace B]
   (P : B → Type) [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
 
-/-- **The Euler class is additive in the weight**: over a compact normal base, the Euler class of
-`PowerBundle P (k + l)` is the sum of those of `PowerBundle P k` and `PowerBundle P l`. -/
-theorem complexEulerClass_add (k l : ℤ) :
-    complexEulerClass (r := 0) (PowerModel (k + l)) (PowerBundle P (k + l))
-        (PowerModel.finrank_eq_one _) =
-      complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (PowerModel.finrank_eq_one _) +
-        complexEulerClass (r := 0) (PowerModel l) (PowerBundle P l)
-          (PowerModel.finrank_eq_one _) :=
-  (complexEulerClass_eq_of_fiberwise _ _ (continuous_powerAddEquiv P k l)).trans
-    (complexEulerClass_tensorProduct (PowerModel.finrank_eq_one k) (PowerModel.finrank_eq_one l)
-      (.of_compactSpace ..) (.of_compactSpace ..))
+/-- **The bundle of weight `k` is the line of the character `z ↦ zᵏ`**: the Euler class of
+`PowerBundle P k` is Tau Ceti's first Chern class of the line of the `k`-th power of the identity
+character of `Circle`. -/
+theorem complexEulerClass_eq_characterFirstChernClass (k : ℤ) :
+    complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (PowerModel.finrank_eq_one _) =
+      PrincipalBundle.characterFirstChernClass P (ContinuousMonoidHom.id Circle ^ k) := by
+  rw [PrincipalBundle.characterFirstChernClass_eq_extend, lineFirstChernClass_def]
+  -- `PowerModel.toComplex` intertwines the action of weight `k` with that of the character.
+  refine complexEulerClass_eq_of_fiberwise _ _
+    (PrincipalBundle.Extend.continuous_associatedEquivOfEquivariant (P := P)
+      ((ContinuousMonoidHom.id Circle ^ k : Circle →ₜ* Circle) : Circle →* Circle)
+      (map_continuous (ContinuousMonoidHom.id Circle ^ k))
+      (PowerModel.toComplex (k := k)).toContinuousLinearEquiv fun g w ↦ ?_)
+  simp [Circle.smul_def]
 
-/-- Over a compact normal base, the Euler class of `PowerBundle P k` is `k` times that of
-`PowerBundle P 1`. -/
+/-- The Euler class of `PowerBundle P k` is `k` times that of `PowerBundle P 1`. -/
 theorem complexEulerClass_eq_zsmul (k : ℤ) :
     complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (PowerModel.finrank_eq_one _) =
       k • complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
         (PowerModel.finrank_eq_one _) := by
-  -- The Euler class, as a function of the weight, is an additive map from `ℤ`.
-  let f : ℤ →+ _ := AddMonoidHom.mk' (fun k ↦ complexEulerClass (r := 0) (PowerModel k)
-    (PowerBundle P k) (PowerModel.finrank_eq_one _)) (complexEulerClass_add P)
-  simpa [f] using map_zsmul f k 1
+  rw [complexEulerClass_eq_characterFirstChernClass, complexEulerClass_eq_characterFirstChernClass,
+    PrincipalBundle.characterFirstChernClass_zpow, zpow_one]
 
 end EulerClass
 
@@ -592,13 +518,12 @@ section PowerOneEulerClass
 
 open OrthonormalFrameBundle
 
-variable {B F : Type} [TopologicalSpace B] [NormalSpace B] [CompactSpace B]
+variable {B F : Type} [TopologicalSpace B]
   [NormedAddCommGroup F] [NormedSpace ℂ F] [Fact (finrank ℂ F = 1)] {V : B → Type}
   [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℂ (V b)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   [ContinuousFiberNorm F V]
 
-omit [NormalSpace B] [CompactSpace B] in
 /-- **The Euler class of the bundle of weight one**: for the principal `Circle`-bundle of unitary
 frames of a Hermitian line bundle `V`, the Euler class of the bundle of weight one is that of `V`.
 -/
@@ -609,7 +534,7 @@ theorem complexEulerClass_one :
   complexEulerClass_eq_of_fiberwise _ _
     (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv) continuous_powerOneEquiv
 
-/-- **The Euler class of a power of a Hermitian line bundle**: over a compact normal base, for
+/-- **The Euler class of a power of a Hermitian line bundle**: for
 the principal `Circle`-bundle of unitary frames of a Hermitian line bundle `V`, the Euler class of
 the bundle of weight `k` is `k` times that of `V`. -/
 theorem complexEulerClass_power (k : ℤ) :
@@ -625,8 +550,7 @@ section MetricEulerClass
 open OrthonormalFrameBundle
 
 variable {E H B : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] [CompactSpace B]
-  [NormalSpace B]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B]
   {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
   {V : B → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
@@ -638,7 +562,6 @@ attribute [local instance] finrank_real_complex_fact'
 
 open scoped VectorBundle.ComplexToReal
 
-omit [CompactSpace B] [NormalSpace B] in
 /-- **The Euler class of a smooth Hermitian line bundle is that of its bundle of weight one.**
 Let `g` be a smooth metric on a complex line bundle `V` over a manifold, invariant under
 multiplication by `i`, and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`.
@@ -666,7 +589,7 @@ theorem complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I ∞ F V)
     continuous_powerOneEquiv).symm
 
 /-- **The Euler class of a power of a smooth Hermitian line bundle.** Let `g` be a smooth metric on
-a complex line bundle `V` over a compact normal manifold, invariant under multiplication by `i`,
+a complex line bundle `V` over a manifold, invariant under multiplication by `i`,
 and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`. Then `k` times the Euler class
 of `V` is the Euler class of the bundle `PowerBundle P k` of weight `k`.
 
