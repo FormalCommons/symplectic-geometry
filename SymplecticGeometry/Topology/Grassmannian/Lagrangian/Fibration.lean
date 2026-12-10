@@ -25,7 +25,7 @@ every path of Lagrangians lifts to a path of unitary matrices through any given 
 `TauCeti.HasHomotopyLiftingProperty.exists_path_lift_fiber`).
 
 The local sections come from the basic chart `graphYChart`. A symmetric matrix `S` gives the
-Lagrangian frame `fromRows S 1`, whose unitary matrix `unitaryOfFrame` frames the chart point
+Lagrangian frame `fromRows S 1`, whose unitary matrix `graphYUnitary S` frames the chart point
 `graphY S` and depends continuously on `S`. This is a continuous section of `unitaryFrame` over
 the open set of Lagrangians transverse to `{y = 0}`, and `{x = 0}` is one of them. Every
 Lagrangian is `W • {x = 0}` for a unitary `W`, and translating the section by `W` gives one
@@ -77,15 +77,15 @@ theorem exists_trivialization_unitaryFrame (Λ : ℒ ι) :
   let c : OpenPartialHomeomorph (ℒ ι) (selfAdjoint (Matrix ι ι ℝ)) := graphYChart
   let V : Set (ℒ ι) := W • c.source
   have hV : IsOpen V := c.open_source.smul W
-  let s : (ℒ ι) → unitaryGroup ι ℂ := fun Λ' ↦ W * unitaryOfFrame
-    (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 (c (W⁻¹ • Λ')).property))
+  let s : (ℒ ι) → unitaryGroup ι ℂ := fun Λ' ↦ W * graphYUnitary (c (W⁻¹ • Λ'))
   have hsec : ∀ Λ' ∈ V, unitaryFrame (s Λ') = Λ' := fun Λ' h ↦ by
-    rw [unitaryFrame_mul, ← graphY_eq_unitaryFrame, ← graphYChart_symm_apply,
+    rw [unitaryFrame_mul, unitaryFrame_graphYUnitary, ← graphYChart_symm_apply,
       c.left_inv (mem_smul_set_iff_inv_smul_mem.1 h), smul_inv_smul]
   have hs : ContinuousOn s V :=
-    continuousOn_const.mul <| (continuous_unitaryOfFrame continuous_subtypeVal
+    continuousOn_const.mul <| ((continuous_unitaryOfFrame continuous_subtypeVal
       continuous_const fun S ↦ isLagrangian_range_fromRows_one
-        (isHermitian_iff_isSymm.1 S.property)).comp_continuousOn
+        (isHermitian_iff_isSymm.1 S.property)).congr
+          fun S ↦ (graphYUnitary_def S).symm).comp_continuousOn
       (c.continuousOn.comp (continuous_const_smul _).continuousOn
         fun _ h ↦ mem_smul_set_iff_inv_smul_mem.1 h)
   refine ⟨Subgroup.localSectionTrivializationOfCosetFibers _ continuous_unitaryFrame
