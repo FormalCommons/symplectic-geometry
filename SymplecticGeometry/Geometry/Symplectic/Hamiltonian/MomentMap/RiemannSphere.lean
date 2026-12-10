@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.FubiniStudy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.MeasureTheory.Integral.PolarCoord
@@ -50,10 +49,10 @@ Fubini–Study density (`OnePoint.integralTopForm_smul_fubiniStudyForm`), and in
 it is `2π ∫₀^∞ r³ / (π (1 + r²)³) dr = 1 / 2`. The planar computation follows the proof of Tau
 Ceti's `OnePoint.integral_fubiniStudyDensity`, with the height as an extra factor.
 
-At a point `z` of the affine chart, the fundamental vector field of `ξ₁` is the velocity at time
-zero of the orbit `t ↦ exp (t ξ₁) • z` (`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero`).
-That orbit is the curve `t ↦ e^{-2πit} z` of `ℂ`, mapped into the sphere, whose velocity at time
-zero is `-2πi z`; the two derivatives agree by uniqueness, and `-2πi z = -2π (i z)`.
+At a point `z` of the affine chart, the orbit `t ↦ exp (t ξ₁) • z` is the curve
+`t ↦ e^{-2πit} z` of `ℂ`, mapped into the sphere, whose velocity at time zero is `-2πi z`. By Tau
+Ceti's `TauCeti.mfderiv_fundamentalVectorField_eq_of_hasMFDerivAt`, applied to the identity of the
+sphere, that velocity is the fundamental vector field of `ξ₁` at `z`, and `-2πi z = -2π (i z)`.
 
 ## Main definitions
 
@@ -124,16 +123,15 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (x : OnePoint ℂ) :
     rw [rotationVectorField_infty, smul_zero]
     exact fundamentalVectorField_eq_zero_of_forall_smul_eq circle_smul_infty _
   | coe z =>
-    -- The velocity at time zero of the orbit `t ↦ exp (t ξ₁) • z` is the fundamental vector field;
-    -- compare it with the velocity of `t ↦ e^{-2πit} z`, read in the affine chart.
-    have hγ := hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := 𝓘(ℝ, ℂ))
-      circlePeriodOneGenerator (z : OnePoint ℂ)
-    have horbit : (fun t : ℝ ↦ mulInvariantExp (I := 𝓡 1) (G := Circle)
-        (t • circlePeriodOneGenerator) • (z : OnePoint ℂ)) =
-        fun t : ℝ ↦ ((Complex.exp ((t : ℂ) * (-(2 * π) * Complex.I)) * z : ℂ) : OnePoint ℂ) := by
+    -- The orbit `t ↦ exp (t ξ₁) • z` is the curve `t ↦ e^{-2πit} z` of `ℂ`, mapped into the
+    -- sphere, so the fundamental vector field at `z` is that curve's velocity at time zero.
+    have horbit : (fun t : ℝ ↦ id (mulInvariantExp (I := 𝓡 1) (G := Circle)
+        (t • circlePeriodOneGenerator) • (z : OnePoint ℂ))) =
+        ((↑) : ℂ → OnePoint ℂ) ∘
+          fun t : ℝ ↦ Complex.exp ((t : ℂ) * (-(2 * π) * Complex.I)) * z := by
       funext t
-      rw [mulInvariantExp_smul_circlePeriodOneGenerator, circle_smul_coe, Circle.coe_exp,
-        ← Complex.exp_neg]
+      rw [id, Function.comp_apply, mulInvariantExp_smul_circlePeriodOneGenerator,
+        circle_smul_coe, Circle.coe_exp, ← Complex.exp_neg]
       congr 3
       push_cast
       ring
@@ -141,16 +139,20 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (x : OnePoint ℂ) :
         (-(2 * π) * Complex.I * z : ℂ) 0 := by
       simpa [mul_comm] using
         (Complex.hasDerivAt_exp_mul_ofReal (-(2 * π) * Complex.I) 0).mul_const z
-    have h2 := (hasMFDerivAt_coe _).comp (0 : ℝ) hf.hasFDerivAt.hasMFDerivAt
-    rw [horbit] at hγ
-    -- Read both derivatives as maps `ℝ →L[ℝ] ℂ`, the model of the tangent spaces.
-    have h3 : (1 : ℝ →L[ℝ] ℝ).smulRight
-          (fundamentalVectorField 𝓘(ℝ, ℂ) circlePeriodOneGenerator (z : OnePoint ℂ) : ℂ) =
-        (ContinuousLinearMap.id ℝ ℂ).comp
-          (ContinuousLinearMap.toSpanSingleton ℝ (-(2 * π) * Complex.I * z : ℂ)) :=
-      hasMFDerivAt_unique (x := (0 : ℝ)) hγ h2
-    rw [ContinuousLinearMap.id_comp, ContinuousLinearMap.smulRight_one_eq_toSpanSingleton] at h3
-    refine (ContinuousLinearMap.toSpanSingleton_inj.1 h3).trans ?_
+    have hv : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (fun t : ℝ ↦ id (mulInvariantExp (I := 𝓡 1)
+        (G := Circle) (t • circlePeriodOneGenerator) • (z : OnePoint ℂ))) 0
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (-(2 * π) * Complex.I * z : ℂ)) := by
+      -- The derivative, read as a map `ℝ →L[ℝ] ℂ` into the model of the tangent spaces.
+      have hd : (ContinuousLinearMap.id ℝ ℂ).comp
+          (ContinuousLinearMap.toSpanSingleton ℝ (-(2 * π) * Complex.I * z : ℂ)) =
+          (1 : ℝ →L[ℝ] ℝ).smulRight (-(2 * π) * Complex.I * z : ℂ) := by
+        rw [ContinuousLinearMap.id_comp, ContinuousLinearMap.smulRight_one_eq_toSpanSingleton]
+      rw [horbit]
+      exact ((hasMFDerivAt_coe _).comp (0 : ℝ) hf.hasFDerivAt.hasMFDerivAt).congr_mfderiv hd
+    have h := mfderiv_fundamentalVectorField_eq_of_hasMFDerivAt (I' := 𝓘(ℝ, ℂ))
+      mdifferentiableAt_id hv
+    rw [mfderiv_id, ContinuousLinearMap.id_apply] at h
+    refine h.trans ?_
     rw [rotationVectorField_coe]
     -- The tangent space at `z` is `ℂ`; the identity is one of complex numbers.
     have h : (-(2 * π) * Complex.I * z : ℂ) = ((-(2 * π) : ℝ) • (Complex.I * z) : ℂ) := by
