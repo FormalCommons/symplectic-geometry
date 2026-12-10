@@ -1569,7 +1569,7 @@ it into issues; the overview fixes its folders and its dependencies.
         AnalyticOnNhd ℂ (siegelAction ψ) S) ∧
       (MulAction.stabilizer G (basePoint : S)).map G.subtype =
         ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
-      Function.Bijective (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
+      IsHomeomorph (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
       (∀ F : S → 𝒥₀,
         (Function.Bijective F ∧ (F basePoint : ACS) = stdComplexStructure (Fin n) ∧
           ∀ (Ψ : G) Z, (F (Ψ • Z) : ACS) = (Ψ : GL (Fin n ⊕ Fin n) ℝ) • (F Z : ACS)) ↔
@@ -1594,8 +1594,7 @@ it into issues; the overview fixes its folders and its dependencies.
   `coe_GLSymplectic_smul`, `analyticOnNhd_siegelAction` with
   `GLSymplectic.mem_iff'`, `map_subtype_stabilizer_basePoint` with
   `range_realify_comp_toUnits`, and
-  `MulAction.injective_ofQuotientStabilizer` with
-  `exists_smul_basePoint_eq`). The second conjunct is new: the formula of
+  `quotientStabilizerHomeomorphOfSigmaCompact`). The second conjunct is new: the formula of
   the action, which the holomorphy conjunct needs to speak of it, and which
   `siegelAction_def` writes as $(AZ+B)(CZ+D)^{-1}$.
 
