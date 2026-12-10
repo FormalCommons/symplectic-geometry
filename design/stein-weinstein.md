@@ -148,9 +148,12 @@ fit Tau Ceti's without a change of sign.
   after the reparametrization flat at the ends, the glued `c k` are
   smooth. Cieliebak–Eliashberg's step-by-step constructions meet in this
   way, at fixed regular levels. `AreWeinsteinHomotopic` means joined by
-  one Weinstein homotopy, as in their Theorem 1.1 and the milestone; it is
-  reflexive and symmetric, and the part does not claim that it is
-  transitive. A proof that builds a homotopy in finitely many steps
+  one Weinstein homotopy; it is reflexive and symmetric, and the part does
+  not claim that it is transitive. Their Theorem 1.1 uses instead the
+  relation of their Definition 11.19, where a homotopy may compose finitely
+  many families with a barrier each, so that their relation is transitive
+  (`ERRATA.md`, *Cieliebak–Eliashberg's Weinstein homotopies with a single
+  regular barrier*). A proof that builds a homotopy in finitely many steps
   glues them by `.trans` with matching barriers; the infinitely many
   steps of the induction over sublevels are glued by row 20d
   (*The induction over sublevels*).
