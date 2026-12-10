@@ -1352,6 +1352,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ## atlas/constructing-symplectic-manifolds.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Asymptotic holomorphy is measured by jets in rescaled charts
 
 - **Kind:** `difference`.
