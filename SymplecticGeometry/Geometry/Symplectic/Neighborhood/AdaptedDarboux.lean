@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import TauCeti.Geometry.Symplectic.Darboux.Immersion
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Extend
@@ -365,8 +366,8 @@ theorem HasSymplecticTangentImages.exists_darbouxChart_inter_range_eq
         e.source ∩ e ⁻¹' {z | ∀ j : Fin n, k ≤ (j : ℕ) → z.x j = 0 ∧ z.y j = 0} := by
   have hinj (q : Q) : Injective (mfderiv J I f q) := f.isImmersion.mfderiv_injective (by simp) q
   have hkn : k ≤ n := by
-    have := LinearMap.finrank_le_finrank_of_injective (hinj q₀)
-    rw [finrank_tangentSpace, finrank_tangentSpace] at this
+    have : Nonempty Q := ⟨q₀⟩
+    have := f.isImmersion.finrank_le
     omega
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hkn
   let L : E' ≃L[ℝ] StdSpace (Fin k) :=

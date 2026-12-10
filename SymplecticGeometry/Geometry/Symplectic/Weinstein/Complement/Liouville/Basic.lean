@@ -20,7 +20,8 @@ This file is for Giroux's Proposition 5: the complement of the zero set of the s
 interior of a Liouville domain `F`, built from the region `W_ε` outside a thin tube around the
 zero set (`Complement/Liouville/Filling.lean`) by attaching a part of the end of its completion.
 On that end, the map to the complement follows the radial integral curves of the Liouville field
-`X' = correctedLiouvilleField` of the corrected primitive of Giroux's Lemma 7.
+`X' = correctedLiouvilleField` of the corrected primitive, from the correction near the zero
+set that takes the place of Giroux's Lemma 7.
 
 So far it contains these radial curves, the collar of `W_ε` along them, the radial map along
 them as a local diffeomorphism, and the map `q` from a truncation of the completion of `W_ε` to
@@ -33,7 +34,7 @@ This derivative is the component along `ℝ` of the Liouville field
 `X₀ = sphereLiouvilleField IB k` of the model primitive at `(φ, ρ)`, which is `0` along `S`; so
 `t ↦ (φ, ρ t)` is an integral curve of `X₀` on `S × ℝ`.
 
-In the setting of Giroux's Lemma 7, with the band `|r| < r₁` inside `polarQuotientOpens` and the
+In the setting of that correction, with the band `|r| < r₁` inside `polarQuotientOpens` and the
 pull-back of the corrected primitive along `g = tubePolarMap` equal to the model primitive for
 `0 < r < r₁`, the field `X'` at `g (φ, r)` is `dg (X₀ (φ, r))`
 (`PowerBundle.correctedLiouvilleField_tubePolarMap`). By the chain rule, the curve

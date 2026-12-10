@@ -99,8 +99,8 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its use in the proof of Proposition 5.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
+  of Proposition 5, where the library replaces Lemma 7 by a correction near the zero set.
 -/
 
 public section

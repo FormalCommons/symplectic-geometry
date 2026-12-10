@@ -12,7 +12,7 @@ import SymplecticGeometry.Topology.Order.Compact
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 
 /-!
-# Giroux's Lemma 7 with a small correction
+# A small correction near the zero set, in place of Giroux's Lemma 7
 
 This file proves the correction near the zero set that takes the place of Lemma 7 of Giroux's
 Section A in the library's proof of his Proposition 5: the correcting function `h` on `M` can be
@@ -41,9 +41,9 @@ is made for a continuous metric on `S × ℝ`, and any one will do: the proof ta
 Ceti's `TauCeti.nonempty_contMDiffRiemannianMetric`, which a Hausdorff base allows, so the
 statement involves no metric on `S × ℝ`.
 
-Lemma 7 follows, `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`. The
-function `g₀` of `exists_pos_mfderiv_eq_polarPrimitiveDifference` is cut off near `r = δ / 2` and
-carried to `M` through the polar coordinates and `Ψ`
+The correction follows, `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`.
+The function `g₀` of `exists_pos_mfderiv_eq_polarPrimitiveDifference` is cut off near
+`r = δ / 2` and carried to `M` through the polar coordinates and `Ψ`
 (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`, in
 `Fibration/DiscBundle/Descent.lean`). The result `h` is smooth where `s` does not vanish, since
 `s` vanishes on the image of the zero section, and its topological support lies in the target of
@@ -67,13 +67,13 @@ through the differential `mfderiv` of `h`, evaluated along `tubePolarMap`, and i
 * `SymplecticGeometry.PowerBundle.exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul`: the
   differential of `h` is bounded at the points `g p` with `0 < r < δ`, uniformly in `δ`.
 * `SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`:
-  Giroux's Lemma 7, near the zero set of `s`, with the correction supported in a given
-  neighbourhood of the zero set and with `‖s‖ ‖dh‖ ≤ ε`.
+  the correction near the zero set that takes the place of Giroux's Lemma 7, supported in a
+  given neighbourhood of the zero set and with `‖s‖ ‖dh‖ ≤ ε`.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its proof, and the proof of Proposition 5.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
+  of Proposition 5; the correction here takes the place of Lemma 7.
 -/
 
 public section
@@ -257,9 +257,9 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
 
 end Bound
 
-/-! ### Lemma 7 with a small correction -/
+/-! ### A small correction near the zero set -/
 
-section Lemma7
+section SmallCorrection
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
@@ -471,7 +471,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     rwa [tubePolarMap_apply] at hsp
 
 
-end Lemma7
+end SmallCorrection
 
 end PowerBundle
 
