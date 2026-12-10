@@ -241,24 +241,19 @@ theorem Tames.invariant_of_forall_isLagrangian_map (hJ : ω.Tames J)
   refine (ω.invariant_iff J).2 fun v w ↦ ?_
   rcases eq_or_ne v 0 with rfl | hv
   · simp
-  -- `ω(J v, J ·)` vanishes on the kernel of `ω(v, ·)`, so it is `c • ω(v, ·)`; its value at
-  -- `J v`, with `ω(v, J v) > 0`, gives `c = 1`.
+  -- `ω(J v, J ·)` vanishes on the kernel of `ω(v, ·)`, so it is a multiple of `ω(v, ·)`;
+  -- comparing the two at `J v`, where `ω(v, J v) > 0`, shows that the factor is `1`.
   have hker : LinearMap.ker (ω.toBilinForm v) ≤
       LinearMap.ker ((ω.toBilinForm (J v)).comp J.toLinearMap) := fun u hu ↦ by
     simpa using apply_apply_eq_zero_of_forall_isLagrangian_map (f := J.toLinearMap) h
       (by simpa using hu)
-  obtain ⟨c, hc⟩ :=
-    Submodule.mem_span_singleton.1 (Module.Dual.mem_span_singleton_of_ker_le_ker hker)
-  have hc' (u : V) : c * ω v u = ω (J v) (J u) := by
-    simpa using LinearMap.congr_fun hc u
-  have hc1 : c = 1 := by
-    have h₁ : c * ω v (J v) = ω (J v) (J (J v)) := hc' (J v)
-    have h₂ : ω (J v) (J (J v)) = ω v (J v) := by
-      rw [J.apply_apply]
-      exact (ω.apply_neg (J v) v).trans (ω.neg_eq (J v) v)
-    rw [h₂] at h₁
-    exact mul_right_cancel₀ (hJ v hv).ne' (h₁.trans (one_mul _).symm)
-  rw [← hc' w, hc1, one_mul]
+  have h₁ : ω v (J v) * ω (J v) (J w) = ω (J v) (J (J v)) * ω v w :=
+    Module.Dual.mul_apply_eq_mul_apply_of_ker_le_ker hker (J v) w
+  have h₂ : ω (J v) (J (J v)) = ω v (J v) := by
+    rw [J.apply_apply]
+    exact (ω.apply_neg (J v) v).trans (ω.neg_eq (J v) v)
+  rw [h₂] at h₁
+  exact mul_left_cancel₀ (hJ v hv).ne' h₁
 
 /-- `J` is compatible with `ω` exactly when `ω` tames `J` and the image under `J` of each
 Lagrangian subspace is Lagrangian. -/
