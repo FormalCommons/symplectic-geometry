@@ -15,8 +15,8 @@ with zero flux is homotopic to a Hamiltonian isotopy, so that the kernel of
 the endpoint flux is $\mathrm{Ham}$, is Tau Ceti's; the part only uses it.
 
 All declarations of Tau Ceti and Mathlib named below were checked against
-the pinned Tau Ceti `1ecb9b509a56` and its Mathlib. Paths of Tau Ceti files
-are relative to `.lake/packages/TauCeti/TauCeti/`, and paths of the
+the then pinned Tau Ceti `1ecb9b509a56` and its Mathlib. Paths of Tau Ceti
+files are relative to `.lake/packages/TauCeti/TauCeti/`, and paths of the
 library's files relative to `SymplecticGeometry/`.
 
 ## What there is, and what is missing
