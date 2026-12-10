@@ -168,11 +168,17 @@ def modelDisc :
 
 variable {k m}
 
+/-- The model disc is the real inclusion `ofRealCLM` followed by the inclusion of the first
+factor. -/
+theorem modelDisc_def :
+    modelDisc k m = ContinuousLinearMap.inl ℝ _ _ ∘L EuclideanSpace.ofRealCLM :=
+  (rfl)
+
 /-- The model disc sends `x` to the point with coordinates `(x j : ℂ)` in the first factor and
 `0` in the second. -/
 theorem modelDisc_apply (x : EuclideanSpace ℝ (Fin k)) :
     modelDisc k m x = (WithLp.toLp 2 fun j ↦ (x j : ℂ), 0) := by
-  ext j <;> simp [modelDisc]
+  ext j <;> simp [modelDisc_def]
 
 /-- The `j`-th coordinate of the first component of `ι₀ x` is `x j`. -/
 @[simp]
@@ -188,13 +194,13 @@ theorem modelDisc_apply_snd (x : EuclideanSpace ℝ (Fin k)) : (modelDisc k m x)
 /-- The model disc `ι₀` preserves norms: `‖ι₀ x‖ = ‖x‖`. -/
 @[simp]
 theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ = ‖x‖ := by
-  simp [modelDisc]
+  simp [modelDisc_def]
 
 /-- In the real coordinates `(x, y)` of `ℂᵏ`, the first component of `ι₀ x` is `(x, 0)`. -/
 @[simp]
 theorem complexEuclideanEquivRealProd_modelDisc_fst (x : EuclideanSpace ℝ (Fin k)) :
     complexEuclideanEquivRealProd (Fin k) (modelDisc k m x).1 = (x, 0) := by
-  simp [modelDisc, EuclideanSpace.ofRealCLM_apply]
+  simp [modelDisc_def, EuclideanSpace.ofRealCLM_apply]
 
 variable (k m) in
 /-- The projection `π₀ : ℂᵏ × ℂᵐ → ℝᵏ`, `(z, w) ↦ Re z`, onto the core: the real part of the first
@@ -204,19 +210,24 @@ def modelDiscProj :
     EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
   EuclideanSpace.reCLM ∘L ContinuousLinearMap.fst ℝ _ _
 
+/-- The projection `π₀` is the first projection followed by the real part `reCLM`. -/
+theorem modelDiscProj_def :
+    modelDiscProj k m = EuclideanSpace.reCLM ∘L ContinuousLinearMap.fst ℝ _ _ :=
+  (rfl)
+
 /-- The projection `π₀` sends `(z, w)` to the real parts of the coordinates of `z`. -/
 @[simp]
 theorem modelDiscProj_apply (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelDiscProj k m p = WithLp.toLp 2 fun j ↦ (p.1 j).re := by
   ext j
-  simp [modelDiscProj]
+  simp [modelDiscProj_def]
 
 /-- The projection `π₀` sends `(z, w)` to the first component of `z` in the real coordinates
 `(x, y)` of `ℂᵏ`. -/
 theorem modelDiscProj_apply_eq_complexEuclideanEquivRealProd
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelDiscProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).1 := by
-  simp [modelDiscProj, EuclideanSpace.reCLM_apply]
+  simp [modelDiscProj_def, EuclideanSpace.reCLM_apply]
 
 variable (k m) in
 /-- The projection `(z, w) ↦ Im z` of `ℂᵏ × ℂᵐ` onto `ℝᵏ`, as a real continuous linear map: the
@@ -225,29 +236,35 @@ def modelImProj :
     EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
   EuclideanSpace.imCLM ∘L ContinuousLinearMap.fst ℝ _ _
 
+/-- The projection `(z, w) ↦ Im z` is the first projection followed by the imaginary part
+`imCLM`. -/
+theorem modelImProj_def :
+    modelImProj k m = EuclideanSpace.imCLM ∘L ContinuousLinearMap.fst ℝ _ _ :=
+  (rfl)
+
 /-- The projection `(z, w) ↦ Im z` sends `p` to the imaginary parts of the coordinates of `p.1`. -/
 @[simp]
 theorem modelImProj_apply (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelImProj k m p = WithLp.toLp 2 fun j ↦ (p.1 j).im := by
   ext j
-  simp [modelImProj]
+  simp [modelImProj_def]
 
 /-- The projection `(z, w) ↦ Im z` sends `(z, w)` to the second component of `z` in the real
 coordinates `(x, y)` of `ℂᵏ`. -/
 theorem modelImProj_apply_eq_complexEuclideanEquivRealProd
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelImProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).2 := by
-  simp [modelImProj, EuclideanSpace.imCLM_apply]
+  simp [modelImProj_def, EuclideanSpace.imCLM_apply]
 
 /-- The projection `π₀` does not increase norms: `‖π₀ v‖ ≤ ‖v₁‖`. -/
 theorem norm_modelDiscProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelDiscProj k m v‖ ≤ ‖v.1‖ := by
-  simpa [modelDiscProj] using EuclideanSpace.norm_reCLM_le v.1
+  simpa [modelDiscProj_def] using EuclideanSpace.norm_reCLM_le v.1
 
 /-- The projection `(z, w) ↦ Im z` does not increase the norm of `z`. -/
 theorem norm_modelImProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelImProj k m v‖ ≤ ‖v.1‖ := by
-  simpa [modelImProj] using EuclideanSpace.norm_imCLM_le v.1
+  simpa [modelImProj_def] using EuclideanSpace.norm_imCLM_le v.1
 
 /-- The first component of `p - ι₀ (π₀ p)` has the norm of `Im p₁`. -/
 theorem norm_fst_sub_modelDisc_modelDiscProj

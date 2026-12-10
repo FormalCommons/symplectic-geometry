@@ -215,14 +215,10 @@ theorem fderiv_isotropicLiftField_apply
                 (complexEuclideanEquivRealProd (Fin k) u.1).2),
         (2⁻¹ : ℝ) • u.2) := by
   set e := complexEuclideanEquivRealProd (Fin k)
-  set Lx : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    EuclideanSpace.reCLM ∘L ContinuousLinearMap.fst ℝ _ _
-  set Ly : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    EuclideanSpace.imCLM ∘L ContinuousLinearMap.fst ℝ _ _
-  have hLx (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) : Lx q = (e q.1).1 := by
-    simp [Lx, e, EuclideanSpace.reCLM_apply]
-  have hLy (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) : Ly q = (e q.1).2 := by
-    simp [Ly, e, EuclideanSpace.imCLM_apply]
+  set Lx := modelDiscProj k m
+  set Ly := modelImProj k m
+  have hLx : ∀ q, Lx q = (e q.1).1 := modelDiscProj_apply_eq_complexEuclideanEquivRealProd
+  have hLy : ∀ q, Ly q = (e q.1).2 := modelImProj_apply_eq_complexEuclideanEquivRealProd
   rw [← hLx] at hY
   have hY₁ : HasFDerivAt Y (fderiv ℝ Y (Lx p)) (Lx p) :=
     (hY.differentiableAt (by norm_num)).hasFDerivAt
