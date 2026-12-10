@@ -50,7 +50,6 @@ compact, preconnected, boundaryless, Hausdorff oriented manifold.
 
 public section
 
-open Module
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace TauCeti

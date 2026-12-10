@@ -65,19 +65,6 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
   `mem_exactForms_one_iff_forall_pathIntegral_eq_zero`
   (`PathIntegral.lean`): on a connected manifold a closed one-form is
   exact when its integrals along smooth loops at one point vanish.
-- **Hodge theory.** The library's `Geometry/Manifold/DeRham/Hodge/Basic.lean`
-  (merged) has the Hodge theorem
-  `TauCeti.harmonicForms.bijective_toDeRhamCohomology` on a compact
-  oriented boundaryless Riemannian manifold. Tau Ceti has
-  `hodgeStar_mem_harmonicForms` and `harmonicForms_le_closedForms`
-  (`DeRham/Harmonic.lean`), the wedge characterization
-  `SmoothForm.inner_smul_riemannianVolumeForm_eq_wedge_hodgeStar`
-  (`Riemannian/HodgeStar/Basic.lean`), definiteness
-  `integralTopForm_inner_self_smul_riemannianVolumeForm_eq_zero_iff`
-  (`Riemannian/HodgeStar/Pairing.lean`), graded commutativity
-  `SmoothForm.wedge_comm`, and a smooth metric on every σ-compact manifold,
-  `nonempty_contMDiffRiemannianMetric`
-  (`Geometry/Manifold/VectorBundle/Riemannian/Existence.lean`).
 - **Wedge powers and interior products** (Tau Ceti):
   `SmoothForm.wedgePow` (`DifferentialForm/Wedge/Smooth/Pow.lean`), with
   no lemma on closedness; the pointwise power rule
