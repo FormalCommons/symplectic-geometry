@@ -118,6 +118,8 @@ theorem integral_curveLift_smul_profileForm_sub (hh : IsBlowupProfile l ε h)
     rw [Metric.mem_ball, dist_zero_right, not_lt] at ht
     exact hr.trans_le (mul_le_mul_of_nonneg_right ht hv0.le)
   rw [h0 t hnot]
+  -- The zero here is a form on `TangentSpace 𝓘(ℝ, ℂ) t` with values in `Bundle.Trivial ℂ ℝ t`,
+  -- which are `ℂ` and `ℝ` only by definition, so no `zero_apply` lemma matches it.
   rfl
 
 /-- **The relative integral of `ω̃_{l,ε} - π^* ω₀` over a simplex of a fibre.** Under the
