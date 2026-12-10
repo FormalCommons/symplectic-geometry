@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
+public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
+public import TauCeti.RepresentationTheory.InvariantForm
 
 import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
 
 /-!
 # The induced form on `G ×_K N`, read on `G × N`
@@ -18,7 +21,10 @@ map. Tau Ceti's `TauCeti.CotangentBundle.balancedProductInducedForm` is the desc
 form `-d⟨f, θ⟩ + pr_N^* σ` to the balanced product `G ×_K N`, and Tau Ceti states its pullback
 along the quotient map from `K.RightTranslation × N`. This file states it along the projection
 `(g, n) ↦ [g, n]` from `G × N` itself, and the equivariance of Tau Ceti's moment map
-`TauCeti.CotangentBundle.balancedProductInducedMomentMap`, which needs no smooth structure.
+`TauCeti.CotangentBundle.balancedProductInducedMomentMap`, which needs no smooth structure. For an
+`Ad`-invariant nondegenerate form `B` on `𝔤`, this equivariance and the `G`-invariance of the norm
+square of an equivariant map (`TauCeti.momentNormSq_smul`) make the norm square of the moment map
+at `[g, n]` independent of `g`.
 
 ## Main results
 
@@ -26,6 +32,8 @@ along the quotient map from `K.RightTranslation × N`. This file states it along
   `[g, n] ↦ Ad*_g (f n)` is equivariant for `k • [g, n] = [k g, n]` and the coadjoint action, for
   any action of `K` on a set `N`. Its proof is the equivariance step of the proof of Tau Ceti's
   `TauCeti.CotangentBundle.isEquivariantMomentMap_balancedProductInducedForm`, stated apart.
+* `TauCeti.CotangentBundle.dualForm_balancedProductInducedMomentMap_mk`: for `Ad`-invariant `B`,
+  `B^∨ (μ [g, n]) (μ [g, n]) = B^∨ (f n) (f n)`, with `B^∨ = B.dualForm hB`.
 * `TauCeti.CotangentBundle.mpullback_mk_balancedProductInducedForm`: the induced form on
   `G ×_K N` pulls back to `TauCeti.CotangentBundle.inducedForm` along `G × N → G ×_K N`.
 * `TauCeti.CotangentBundle.eval₂_balancedProductInducedForm_mfderiv_mk`: its values on images of
@@ -65,6 +73,28 @@ theorem balancedProductInducedMomentMap_smul {N : Type*} [MulAction K N] {f : N 
     rw [BalancedProduct.smul_mk_toRightTranslation, balancedProductInducedMomentMap_mk,
       balancedProductInducedMomentMap_mk, map_mul]
     exact mul_apply_eq_comp _ _ _
+
+/-- For an `Ad`-invariant nondegenerate form `B` on `𝔤`, the norm square of the moment map
+`μ [g, n] = Ad*_g (f n)` of `G ×_K N` at `[g, n]` is that of `f n`:
+`B^∨ (μ [g, n]) (μ [g, n]) = B^∨ (f n) (f n)`, with `B^∨ = B.dualForm hB`. -/
+theorem dualForm_balancedProductInducedMomentMap_mk [FiniteDimensional ℝ E] {N : Type*}
+    [MulAction K N] {f : N → E →L[ℝ] ℝ}
+    (hfK : ∀ (k : K) (n : N), f (k • n) = f n ∘L Lie.adjointContinuousLinearMap (I := I) (k : G)⁻¹)
+    {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hB : B.Nondegenerate)
+    (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) (g : G) (n : N) :
+    B.dualForm hB
+        (balancedProductInducedMomentMap G hfK (BalancedProduct.mk K (K.toRightTranslation g) n))
+        (balancedProductInducedMomentMap G hfK (BalancedProduct.mk K (K.toRightTranslation g) n)) =
+      B.dualForm hB (f n : E →ₗ[ℝ] ℝ) (f n : E →ₗ[ℝ] ℝ) := by
+  have h := momentNormSq_smul (ρ := Lie.adjointRepresentation ℝ I G)
+    (by simpa only [Lie.coadjointRepresentation_def] using
+      balancedProductInducedMomentMap_smul hfK)
+    (hBG.toDual_symm_dual_apply hB) g (BalancedProduct.mk K (K.toRightTranslation 1) n)
+  rw [BalancedProduct.smul_mk_toRightTranslation, mul_one,
+    SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm,
+    SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm,
+    balancedProductInducedMomentMap_mk (g := 1), map_one] at h
+  exact h
 
 variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsClosed (K : Set G)]
   {EN HN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [FiniteDimensional ℝ EN]
