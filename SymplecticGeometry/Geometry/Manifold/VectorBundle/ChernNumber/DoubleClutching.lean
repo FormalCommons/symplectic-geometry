@@ -103,7 +103,7 @@ variable [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] [Nonempty ((�
 sublevel set `{height ≤ 0}` of the double. -/
 def sublevelBoundaryBandProj :
     C(sublevelBoundary (contMDiff_height c).continuous, (𝓡∂ (n + 1)).boundary W) where
-  toFun z := bandProj c ((z : height c ⁻¹' Iic 0) : c.Double)
+  toFun z := bandProj c ((z : {x | height c x ≤ 0}) : c.Double)
   continuous_toFun := (contMDiffOn_bandProj c).continuousOn.comp_continuous
     (continuous_subtypeVal.comp continuous_subtypeVal) fun z ↦
       image_subset_range _ _
@@ -111,7 +111,7 @@ def sublevelBoundaryBandProj :
 
 @[simp]
 theorem sublevelBoundaryBandProj_apply (z : sublevelBoundary (contMDiff_height c).continuous) :
-    sublevelBoundaryBandProj c z = bandProj c ((z : height c ⁻¹' Iic 0) : c.Double) :=
+    sublevelBoundaryBandProj c z = bandProj c ((z : {x | height c x ≤ 0}) : c.Double) :=
   (rfl)
 
 end TauCeti.SmoothCollar.Double
@@ -168,11 +168,11 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
       (Ψ.comp (sublevelBoundaryBandProj c)).comp g := by
     ext1 z
     simp only [ContinuousMap.comp_apply, sublevelBoundaryBandProj_apply]
-    have hz : ((g z : height c ⁻¹' Iic 0) : c.Double) =
+    have hz : ((g z : {x | height c x ≤ 0}) : c.Double) =
         inl c (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
       coe_homeomorphSublevel c _
     rw [hz, bandProj_inl_coe]
-  have := compactSpace_preimage_Iic (contMDiff_height c).continuous
+  have := compactSpace_setOf_le (contMDiff_height c).continuous
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
     (homeomorphSublevel c) φ

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LocalClosedForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # A two-form closed near a fibre, for a connection with Hamiltonian curvature
@@ -176,7 +177,7 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   let τ₁ : SmoothTwoForm IM M := SmoothForm.blend _ hg hgW μ hμ τ
   have hρ1 {c : B} (hc : c ∈ V) : ρ c = 1 := hVρ c hc
   have hVS {c : B} (hc : c ∈ V) : c ∈ S :=
-    hρS (subset_tsupport _ (by rw [Function.mem_support, hρ1 hc]; exact one_ne_zero))
+    hρS (TauCeti.preimage_one_subset_tsupport ρ (hρ1 hc))
   refine ⟨V, hV, hb₀V, τ₁, fun p hp ↦ ?_, fun p u v hv ↦ ?_⟩
   · -- Over `V`, `τ₁` is `Φ^* η`, whose exterior derivative is `Φ^* dη = 0`.
     have hev : ∀ᶠ q in 𝓝 p, τ₁.val q = μ q :=

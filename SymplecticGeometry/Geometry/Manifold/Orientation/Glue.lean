@@ -117,7 +117,7 @@ def iGlue : Orientation I X ι :=
   -- The model orientation only selects a representative lift, which the quotient forgets.
   have hι := (o (Classical.arbitrary κ)).card_eq
   ofVectorBundleOrientation
-    (((finBasisOfFinrankEq ℝ E hι.symm).reindex (Fintype.equivFin ι).symm).orientation) hι
+    (_root_.Orientation.nonempty_of_card_eq_finrank hι).some hι
     ⟨iGlueAt hf hcov o, fun b ↦ by
       -- Near the image of a point of `M k`, the tangent orientations are carried from `o k` by a
       -- local diffeomorphism, so they are locally constant.
