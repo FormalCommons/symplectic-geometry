@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.Matrix.Block.FractionalLinear
 public import TauCeti.LinearAlgebra.Matrix.Realify
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
 import TauCeti.Analysis.Calculus.FDeriv.Inv
+import TauCeti.Analysis.Matrix.BlockFractionalLinear
 import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Data.Matrix.Block
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
@@ -38,22 +39,21 @@ plane by Möbius transformations.
 
 ## Main definitions
 
-* `SiegelUpperHalfSpace.num`, `SiegelUpperHalfSpace.denom`: the matrices `AZ + B` and `CZ + D`.
 * The `MulAction` of `Matrix.symplecticGroup ι ℝ` on `SiegelUpperHalfSpace ι`, with
-  `SiegelUpperHalfSpace.coe_smul` its formula.
+  `SiegelUpperHalfSpace.coe_smul` its formula: Tau Ceti's fractional linear map
+  `Matrix.blockFractionalLinear` of the complex matrix `Ψ.map ofReal`, whose numerator and
+  denominator `Matrix.blockNum` and `Matrix.blockDenom` are `AZ + B` and `CZ + D`.
 
 ## Main results
 
-* `SiegelUpperHalfSpace.num_eq_blockNum`, `SiegelUpperHalfSpace.denom_eq_blockDenom`: `AZ + B`
-  and `CZ + D` are Tau Ceti's `Matrix.blockNum` and `Matrix.blockDenom` of `Ψ.map ofReal`.
-* `SiegelUpperHalfSpace.transpose_num_mul_denom_sub`: the identity
+* `SiegelUpperHalfSpace.transpose_blockNum_mul_blockDenom_sub`: the identity
   `(AZ + B)ᵀ(CZ + D) - (CZ + D)ᵀ(AZ + B) = Zᵀ - Z` for symplectic `Ψ`.
-* `SiegelUpperHalfSpace.isUnit_denom`: `CZ + D` is invertible.
+* `SiegelUpperHalfSpace.isUnit_blockDenom`: `CZ + D` is invertible.
 * `SiegelUpperHalfSpace.map_ofReal_im_smul`: the imaginary part of `Ψ • Z` is
   `(CZ + D)⁻ᴴ (Im Z) (CZ + D)⁻¹`.
-* `SiegelUpperHalfSpace.differentiableOn_num_mul_inv_denom`: the formula is holomorphic on the
-  open set (`SiegelUpperHalfSpace.isOpen_setOfPred_isUnit_det_denom`) where `CZ + D` is invertible,
-  which contains the Siegel upper half space.
+* `SiegelUpperHalfSpace.differentiableOn_blockFractionalLinear`: the formula is holomorphic on the
+  open set (`SiegelUpperHalfSpace.isOpen_setOfPred_isUnit_det_blockDenom`) where `CZ + D` is
+  invertible, which contains the Siegel upper half space.
 * `SiegelUpperHalfSpace.fromBlocks_re_smul_I`: every point `X + iY` is the image of `i𝟙` under
   the symplectic matrix `!![G, X G⁻ᵀ; 0, G⁻ᵀ]`, where `G` is invertible with `G Gᵀ = Y`; hence
   the action is transitive (`SiegelUpperHalfSpace.exists_smul_I_eq`).
@@ -72,16 +72,15 @@ The action is (2.5.19) of McDuff–Salamon, and its properties are those of thei
 The algebra comes from Tau Ceti's `Matrix.conjTranspose_blockDenom_mul_blockNum_sub`, the identity
 `(Cz + D)ᴴ(Aw + B) - (Az + B)ᴴ(Cw + D) = w - zᴴ` for `U(n, n)` at two points `z`, `w`, applied to
 `Ψ.map ofReal` through `Matrix.SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J`. At `z = Zᵀᴴ` and
-`w = Z` it is the symmetric identity `transpose_num_mul_denom_sub`, since `Ψ` is real; at `z = w`
-it is the hermitian one, `(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ`, whose consequences
-used here are Tau Ceti's `Matrix.dotProduct_sub_conjTranspose_mulVec_eq_zero`, which gives the
-invertibility of `CZ + D`, and `Matrix.conjTranspose_blockFractionalLinear_sub`, which gives the
-imaginary part of `Ψ • Z`. Transitivity is checked by the explicit matrix above, whose membership is
-Mathlib's `SymplecticGroup.fromBlocks_mem_iff` applied directly, with
-`G` from Tau Ceti's `Matrix.PosDef.exists_generalLinearGroup_mul_transpose_eq`, so that this file
-does not need the complex structures of `ComplexStructure.lean`. Holomorphy is stated with the
-operator norm on matrices (`Matrix.Norms.Operator`); all norms on matrices give the same
-differentiable maps.
+`w = Z` it is the symmetric identity `transpose_blockNum_mul_blockDenom_sub`, since `Ψ` is real; at
+`z = w` it is the hermitian one, `(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ`, whose
+consequences used here are Tau Ceti's `Matrix.dotProduct_sub_conjTranspose_mulVec_eq_zero`, which
+gives the invertibility of `CZ + D`, and `Matrix.conjTranspose_blockFractionalLinear_sub`, which
+gives the imaginary part of `Ψ • Z`. Transitivity is checked by the explicit matrix above, whose
+membership is Mathlib's `SymplecticGroup.fromBlocks_mem_iff` applied directly, with `G` from Tau
+Ceti's `Matrix.PosDef.exists_generalLinearGroup_mul_transpose_eq`, so that this file does not need
+the complex structures of `ComplexStructure.lean`. Holomorphy is stated with the operator norm on
+matrices (`Matrix.Norms.Operator`); all norms on matrices give the same differentiable maps.
 
 Since the action is transitive, Tau Ceti's
 `TauCeti.quotientStabilizerEquiv (symplecticGroup ι ℝ) SiegelUpperHalfSpace.I` is the bijection
@@ -107,68 +106,46 @@ namespace SiegelUpperHalfSpace
 
 variable {ι : Type*} [Fintype ι]
 
-/-! ### The numerator and the denominator -/
+/-! ### The numerator and the denominator
 
-/-- The numerator `AZ + B` of the action of `Ψ = !![A, B; C, D]` on a complex matrix `Z`. -/
-def num (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  Ψ.toBlocks₁₁.map ofReal * Z + Ψ.toBlocks₁₂.map ofReal
-
-/-- The denominator `CZ + D` of the action of `Ψ = !![A, B; C, D]` on a complex matrix `Z`. -/
-def denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  Ψ.toBlocks₂₁.map ofReal * Z + Ψ.toBlocks₂₂.map ofReal
-
-theorem num_def (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) :
-    num Ψ Z = Ψ.toBlocks₁₁.map ofReal * Z + Ψ.toBlocks₁₂.map ofReal :=
-  (rfl)
-
-theorem denom_def (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) :
-    denom Ψ Z = Ψ.toBlocks₂₁.map ofReal * Z + Ψ.toBlocks₂₂.map ofReal :=
-  (rfl)
-
-/-- The numerator `AZ + B` is Tau Ceti's block numerator of the complex matrix `Ψ.map ofReal`. -/
-theorem num_eq_blockNum (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) :
-    num Ψ Z = blockNum (Ψ.map ofReal) Z := by
-  rw [num_def, blockNum_def, toBlocks₁₁_map, toBlocks₁₂_map]
-
-/-- The denominator `CZ + D` is Tau Ceti's automorphy factor of the complex matrix
-`Ψ.map ofReal`. -/
-theorem denom_eq_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Z : Matrix ι ι ℂ) :
-    denom Ψ Z = blockDenom (Ψ.map ofReal) Z := by
-  rw [denom_def, blockDenom_def, toBlocks₂₁_map, toBlocks₂₂_map]
+For a real matrix `Ψ = !![A, B; C, D]`, the numerator `AZ + B` and the denominator `CZ + D` of
+the action are Tau Ceti's `Matrix.blockNum` and `Matrix.blockDenom` of the complex matrix
+`Ψ.map ofReal`, and `(AZ + B)(CZ + D)⁻¹` is its `Matrix.blockFractionalLinear`. -/
 
 variable [DecidableEq ι]
 
 /-- For a symplectic `Ψ = !![A, B; C, D]` and any complex matrix `Z`,
 `(AZ + B)ᵀ(CZ + D) - (CZ + D)ᵀ(AZ + B) = Zᵀ - Z`. -/
-theorem transpose_num_mul_denom_sub {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
+theorem transpose_blockNum_mul_blockDenom_sub {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
     (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z : Matrix ι ι ℂ) :
-    (num Ψ Z)ᵀ * denom Ψ Z - (denom Ψ Z)ᵀ * num Ψ Z = Zᵀ - Z := by
+    (blockNum (Ψ.map ofReal) Z)ᵀ * blockDenom (Ψ.map ofReal) Z -
+      (blockDenom (Ψ.map ofReal) Z)ᵀ * blockNum (Ψ.map ofReal) Z = Zᵀ - Z := by
   -- Tau Ceti's hermitian identity at the two points `Zᵀᴴ` and `Z`; since `Ψ` is real,
-  -- `(denom Ψ Zᵀᴴ)ᴴ = (denom Ψ Z)ᵀ` and likewise for `num`.
+  -- `(CZᵀᴴ + D)ᴴ = (CZ + D)ᵀ` and likewise for `AZ + B`.
   have h := conjTranspose_blockDenom_mul_blockNum_sub
     (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) Zᵀᴴ Z
-  simp only [SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ, ← num_eq_blockNum,
-    ← denom_eq_blockDenom, conjTranspose_conjTranspose] at h
-  have e₁ : (denom Ψ Zᵀᴴ)ᴴ = (denom Ψ Z)ᵀ := by
-    simp [denom_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
-      transpose_add, transpose_mul]
-  have e₂ : (num Ψ Zᵀᴴ)ᴴ = (num Ψ Z)ᵀ := by
-    simp [num_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
-      transpose_add, transpose_mul]
+  simp only [SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ,
+    conjTranspose_conjTranspose] at h
+  have e₁ : (blockDenom (Ψ.map ofReal) Zᵀᴴ)ᴴ = (blockDenom (Ψ.map ofReal) Z)ᵀ := by
+    simp [blockDenom_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
+      transpose_add, transpose_mul, toBlocks₂₁_map, toBlocks₂₂_map]
+  have e₂ : (blockNum (Ψ.map ofReal) Zᵀᴴ)ᴴ = (blockNum (Ψ.map ofReal) Z)ᵀ := by
+    simp [blockNum_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
+      transpose_add, transpose_mul, toBlocks₁₁_map, toBlocks₁₂_map]
   rw [e₁, e₂] at h
   rw [← neg_sub, h, neg_sub]
 
 /-- The denominator `CZ + D` of a symplectic matrix is invertible at every point `Z` of the Siegel
 upper half space. -/
-theorem isUnit_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
-    (Z : SiegelUpperHalfSpace ι) : IsUnit (denom Ψ Z) := by
+theorem isUnit_blockDenom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
+    (Z : SiegelUpperHalfSpace ι) : IsUnit (blockDenom (Ψ.map ofReal) Z) := by
   have hY := posDef_map_ofReal_iff.2 Z.posDef_map_im
   rw [← mulVec_injective_iff_isUnit]
   intro v w hvw
   by_contra hne
   have hu : v - w ≠ 0 := sub_ne_zero.2 hne
-  have hN : denom Ψ Z *ᵥ (v - w) = 0 := by rw [mulVec_sub, hvw, sub_self]
-  rw [denom_eq_blockDenom, ← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hN
+  have hN : blockDenom (Ψ.map ofReal) Z *ᵥ (v - w) = 0 := by rw [mulVec_sub, hvw, sub_self]
+  rw [← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hN
   have key := dotProduct_sub_conjTranspose_mulVec_eq_zero
     (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) hN
   have h2I : (2 * I : ℂ) ≠ 0 := by simp
@@ -179,96 +156,70 @@ theorem isUnit_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ sym
 
 /-- The determinant of `CZ + D` is a unit, for symplectic `Ψ` and `Z` in the Siegel upper half
 space. -/
-theorem isUnit_det_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
-    (Z : SiegelUpperHalfSpace ι) : IsUnit (denom Ψ Z).det :=
-  (isUnit_iff_isUnit_det _).1 (isUnit_denom hΨ Z)
+theorem isUnit_det_blockDenom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
+    (Z : SiegelUpperHalfSpace ι) : IsUnit (blockDenom (Ψ.map ofReal) Z).det :=
+  (isUnit_iff_isUnit_det _).1 (isUnit_blockDenom hΨ Z)
 
 /-- For symplectic `Ψ` and `Z` in the Siegel upper half space, `(AZ + B)(CZ + D)⁻¹` is
 symmetric. -/
-theorem isSymm_num_mul_inv_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
-    (Z : SiegelUpperHalfSpace ι) : (num Ψ Z * (denom Ψ Z)⁻¹).IsSymm := by
-  have hMN : (num Ψ Z)ᵀ * denom Ψ Z = (denom Ψ Z)ᵀ * num Ψ Z :=
-    sub_eq_zero.1 (by rw [transpose_num_mul_denom_sub hΨ, Z.isSymm.eq, sub_self])
+theorem isSymm_blockFractionalLinear {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ)
+    (Z : SiegelUpperHalfSpace ι) : (blockFractionalLinear (Ψ.map ofReal) Z).IsSymm := by
+  have hMN : (blockNum (Ψ.map ofReal) Z)ᵀ * blockDenom (Ψ.map ofReal) Z =
+      (blockDenom (Ψ.map ofReal) Z)ᵀ * blockNum (Ψ.map ofReal) Z :=
+    sub_eq_zero.1 (by rw [transpose_blockNum_mul_blockDenom_sub hΨ, Z.isSymm.eq, sub_self])
+  rw [blockFractionalLinear_def]
   exact isSymm_mul_nonsing_inv_of_transpose_mul_eq hMN.symm
 
 /-- For symplectic `Ψ` and `Z` in the Siegel upper half space, the imaginary part of
 `(AZ + B)(CZ + D)⁻¹` is `(CZ + D)⁻ᴴ (Im Z) (CZ + D)⁻¹`. -/
-theorem map_im_num_mul_inv_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
+theorem map_im_blockFractionalLinear {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
     (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    ((num Ψ Z * (denom Ψ Z)⁻¹).map Complex.im).map ofReal =
-      ((denom Ψ Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ).map Complex.im).map ofReal * (denom Ψ Z)⁻¹ := by
-  have hd := isUnit_det_denom hΨ Z
-  rw [denom_eq_blockDenom, ← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hd
+    ((blockFractionalLinear (Ψ.map ofReal) Z).map Complex.im).map ofReal =
+      ((blockDenom (Ψ.map ofReal) Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ).map Complex.im).map ofReal *
+        (blockDenom (Ψ.map ofReal) Z)⁻¹ := by
+  have hd := isUnit_det_blockDenom hΨ Z
+  rw [← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hd
   have h := conjTranspose_blockFractionalLinear_sub
     (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) hd
-  rw [blockFractionalLinear_def, SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ,
-    ← num_eq_blockNum, ← denom_eq_blockDenom] at h
-  have h2 : num Ψ Z * (denom Ψ Z)⁻¹ - (num Ψ Z * (denom Ψ Z)⁻¹)ᴴ =
-      ((denom Ψ Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ) - (Z : Matrix ι ι ℂ)ᴴ) * (denom Ψ Z)⁻¹ := by
+  rw [SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at h
+  have h2 : blockFractionalLinear (Ψ.map ofReal) Z - (blockFractionalLinear (Ψ.map ofReal) Z)ᴴ =
+      ((blockDenom (Ψ.map ofReal) Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ) - (Z : Matrix ι ι ℂ)ᴴ) *
+        (blockDenom (Ψ.map ofReal) Z)⁻¹ := by
     rw [← neg_sub, h, ← neg_sub (Z : Matrix ι ι ℂ), Matrix.mul_neg, Matrix.neg_mul, neg_neg]
-  rw [map_im_map_ofReal_of_transpose_eq (isSymm_num_mul_inv_denom hΨ Z).eq,
+  rw [map_im_map_ofReal_of_transpose_eq (isSymm_blockFractionalLinear hΨ Z).eq,
     map_im_map_ofReal_of_transpose_eq Z.isSymm.eq, h2, Matrix.mul_smul, Matrix.smul_mul]
 
 /-- For symplectic `Ψ` and `Z` in the Siegel upper half space, the imaginary part of
 `(AZ + B)(CZ + D)⁻¹` is positive definite. -/
-theorem posDef_map_im_num_mul_inv_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
+theorem posDef_map_im_blockFractionalLinear {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
     (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    ((num Ψ Z * (denom Ψ Z)⁻¹).map Complex.im).PosDef := by
-  have hd := isUnit_det_denom hΨ Z
-  rw [← posDef_map_ofReal_iff, map_im_num_mul_inv_denom hΨ Z]
+    ((blockFractionalLinear (Ψ.map ofReal) Z).map Complex.im).PosDef := by
+  have hd := isUnit_det_blockDenom hΨ Z
+  rw [← posDef_map_ofReal_iff, map_im_blockFractionalLinear hΨ Z]
   exact (posDef_map_ofReal_iff.2 Z.posDef_map_im).conjTranspose_mul_mul_same
     (mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 (isUnit_nonsing_inv_det _ hd)))
 
 /-! ### The action -/
 
 instance : SMul (symplecticGroup ι ℝ) (SiegelUpperHalfSpace ι) where
-  smul Ψ Z := mk (num Ψ.val Z * (denom Ψ.val Z)⁻¹) (isSymm_num_mul_inv_denom Ψ.property Z)
-    (posDef_map_im_num_mul_inv_denom Ψ.property Z)
+  smul Ψ Z := mk (blockFractionalLinear (Ψ.val.map ofReal) Z)
+    (isSymm_blockFractionalLinear Ψ.property Z) (posDef_map_im_blockFractionalLinear Ψ.property Z)
 
 /-- A symplectic matrix `Ψ = !![A, B; C, D]` acts on the Siegel upper half space by
 `Ψ • Z = (AZ + B)(CZ + D)⁻¹`. -/
 theorem coe_smul (Ψ : symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    ((Ψ • Z : SiegelUpperHalfSpace ι) : Matrix ι ι ℂ) = num Ψ Z * (denom Ψ Z)⁻¹ :=
+    ((Ψ • Z : SiegelUpperHalfSpace ι) : Matrix ι ι ℂ) =
+      blockFractionalLinear ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z :=
   (rfl)
 
 /-- The imaginary part of `Ψ • Z`, read as a complex matrix, is `(CZ + D)⁻ᴴ (Im Z) (CZ + D)⁻¹`.
 This is the analogue of `UpperHalfPlane.im_smul_eq_div_normSq`. -/
 theorem map_ofReal_im_smul (Ψ : symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    (Ψ • Z).im.map ofReal = ((denom Ψ Z)⁻¹)ᴴ * Z.im.map ofReal * (denom Ψ Z)⁻¹ := by
+    (Ψ • Z).im.map ofReal =
+      ((blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z)⁻¹)ᴴ * Z.im.map ofReal *
+        (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z)⁻¹ := by
   rw [im_def, im_def, coe_smul]
-  exact map_im_num_mul_inv_denom Ψ.property Z
-
-@[simp]
-theorem num_one (Z : Matrix ι ι ℂ) : num 1 Z = Z := by
-  simp [num_def, ← fromBlocks_one]
-
-@[simp]
-theorem denom_one (Z : Matrix ι ι ℂ) : denom 1 Z = 1 := by
-  simp [denom_def, ← fromBlocks_one]
-
-/-- The numerator satisfies `num (Φ * Ψ) Z = num Φ W * denom Ψ Z` for
-`W = num Ψ Z * (denom Ψ Z)⁻¹`, whenever `denom Ψ Z` is invertible. -/
-theorem num_mul (Φ Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) {Z : Matrix ι ι ℂ}
-    (hZ : IsUnit (denom Ψ Z).det) :
-    num (Φ * Ψ) Z = num Φ (num Ψ Z * (denom Ψ Z)⁻¹) * denom Ψ Z := by
-  have h₁ := toBlocks₁₁_mul Φ Ψ
-  have h₂ := toBlocks₁₂_mul Φ Ψ
-  rw [num_def Φ, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_assoc, nonsing_inv_mul _ hZ,
-    Matrix.mul_one, num_def, num_def, denom_def, h₁, h₂]
-  simp only [Matrix.map_add _ ofReal_add, map_ofReal_mul]
-  noncomm_ring
-
-/-- The denominator is a cocycle: `denom (Φ * Ψ) Z = denom Φ W * denom Ψ Z` for
-`W = num Ψ Z * (denom Ψ Z)⁻¹`, whenever `denom Ψ Z` is invertible. -/
-theorem denom_mul (Φ Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) {Z : Matrix ι ι ℂ}
-    (hZ : IsUnit (denom Ψ Z).det) :
-    denom (Φ * Ψ) Z = denom Φ (num Ψ Z * (denom Ψ Z)⁻¹) * denom Ψ Z := by
-  have h₃ := toBlocks₂₁_mul Φ Ψ
-  have h₄ := toBlocks₂₂_mul Φ Ψ
-  rw [denom_def Φ, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_assoc, nonsing_inv_mul _ hZ,
-    Matrix.mul_one, denom_def, num_def, denom_def, h₃, h₄]
-  simp only [Matrix.map_add _ ofReal_add, map_ofReal_mul]
-  noncomm_ring
+  exact map_im_blockFractionalLinear Ψ.property Z
 
 /-- The symplectic group acts on the Siegel upper half space by
 `Ψ • Z = (AZ + B)(CZ + D)⁻¹`. -/
@@ -278,9 +229,8 @@ instance : MulAction (symplecticGroup ι ℝ) (SiegelUpperHalfSpace ι) where
     simp [coe_smul]
   mul_smul Φ Ψ Z := by
     ext1
-    have hZ := isUnit_det_denom Ψ.property Z
-    rw [coe_smul, coe_smul, coe_smul, Submonoid.coe_mul, num_mul _ _ hZ, denom_mul _ _ hZ,
-      ← coe_smul, Matrix.mul_inv_rev, Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ hZ]
+    rw [coe_smul, coe_smul, coe_smul, Submonoid.coe_mul, map_ofReal_mul,
+      blockFractionalLinear_mul_of_isUnit (isUnit_det_blockDenom Ψ.property Z)]
 
 /-! ### Holomorphy -/
 
@@ -289,39 +239,44 @@ section Holomorphy
 open scoped Matrix.Norms.Operator
 
 /-- The complex matrices `Z` at which `CZ + D` is invertible form an open set. -/
-theorem isOpen_setOfPred_isUnit_det_denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
-    IsOpen {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det} :=
-  ((continuous_const.matrix_mul continuous_id).add continuous_const).isOpen_setOfPred_isUnit_det
+theorem isOpen_setOfPred_isUnit_det_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
+    IsOpen {Z : Matrix ι ι ℂ | IsUnit (blockDenom (Ψ.map ofReal) Z).det} :=
+  (continuous_const.matrix_blockDenom continuous_id).isOpen_setOfPred_isUnit_det
 
 /-- The open set where `CZ + D` is invertible contains the Siegel upper half space, when `Ψ` is
 symplectic. -/
-theorem range_coe_subset_setOfPred_isUnit_det_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
+theorem range_coe_subset_setOfPred_isUnit_det_blockDenom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
     (hΨ : Ψ ∈ symplecticGroup ι ℝ) :
     Set.range ((↑) : SiegelUpperHalfSpace ι → Matrix ι ι ℂ) ⊆
-      {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det} := by
+      {Z : Matrix ι ι ℂ | IsUnit (blockDenom (Ψ.map ofReal) Z).det} := by
   rintro _ ⟨Z, rfl⟩
-  exact isUnit_det_denom hΨ Z
+  exact isUnit_det_blockDenom hΨ Z
 
 omit [DecidableEq ι] in
-theorem differentiable_num (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) : Differentiable ℂ (num Ψ) := by
+theorem differentiable_blockNum (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
+    Differentiable ℂ (blockNum (Ψ.map ofReal)) := by
   classical
+  simp only [funext (blockNum_def _)]
   exact (differentiable_id.const_mul _).add_const _
 
 omit [DecidableEq ι] in
-theorem differentiable_denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) : Differentiable ℂ (denom Ψ) := by
+theorem differentiable_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
+    Differentiable ℂ (blockDenom (Ψ.map ofReal)) := by
   classical
+  simp only [funext (blockDenom_def _)]
   exact (differentiable_id.const_mul _).add_const _
 
 /-- The map `Z ↦ (AZ + B)(CZ + D)⁻¹` is holomorphic on the open set where `CZ + D` is invertible,
 which contains the Siegel upper half space when `Ψ` is symplectic. The norm on matrices is the
 operator norm; any other norm gives the same differentiable maps. -/
-theorem differentiableOn_num_mul_inv_denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
-    DifferentiableOn ℂ (fun Z ↦ num Ψ Z * (denom Ψ Z)⁻¹)
-      {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det} := by
+theorem differentiableOn_blockFractionalLinear (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
+    DifferentiableOn ℂ (fun Z ↦ blockFractionalLinear (Ψ.map ofReal) Z)
+      {Z : Matrix ι ι ℂ | IsUnit (blockDenom (Ψ.map ofReal) Z).det} := by
+  simp only [blockFractionalLinear_def]
   intro Z hZ
   refine DifferentiableAt.differentiableWithinAt ?_
-  exact (differentiable_num Ψ Z).mul
-    ((Matrix.hasFDerivAt_inv hZ).differentiableAt.comp Z (differentiable_denom Ψ Z))
+  exact (differentiable_blockNum Ψ Z).mul
+    ((Matrix.hasFDerivAt_inv hZ).differentiableAt.comp Z (differentiable_blockDenom Ψ Z))
 
 end Holomorphy
 
@@ -349,9 +304,8 @@ theorem fromBlocks_re_smul_I (Z : SiegelUpperHalfSpace ι) {G : GL ι ℝ}
   have hinv : (D.map ofReal)⁻¹ = (G : Matrix ι ι ℝ)ᵀ.map ofReal :=
     inv_eq_left_inv (by rw [← map_ofReal_mul, hDG]; simp)
   ext1
-  rw [coe_smul, coe_eq_re_add_I_smul_im Z, num_def, denom_def]
-  simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
-    toBlocks_fromBlocks₂₂, coe_I]
+  rw [coe_smul, blockFractionalLinear_def, coe_eq_re_add_I_smul_im Z, fromBlocks_map,
+    blockNum_fromBlocks, blockDenom_fromBlocks, coe_I]
   rw [Matrix.map_zero _ (by simp), Matrix.zero_mul, zero_add, hinv, Matrix.add_mul,
     Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, ← map_ofReal_mul, ← map_ofReal_mul, hG,
     Matrix.mul_assoc, hGD, Matrix.mul_one, add_comm]
@@ -390,21 +344,21 @@ theorem smul_I_eq_I_iff (Ψ : symplecticGroup ι ℝ) :
       (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₂₂ = (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₁₁ ∧
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₂₁ =
           -(Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₁₂ := by
-  have hd := isUnit_det_denom Ψ.property SiegelUpperHalfSpace.I
-  rw [← coe_inj, coe_smul, coe_I, ← I_smul_map_ofReal_eq_iff]
-  have hnum : num Ψ (I • 1 : Matrix ι ι ℂ) =
+  have hd := isUnit_det_blockDenom Ψ.property SiegelUpperHalfSpace.I
+  rw [← coe_inj, coe_smul, blockFractionalLinear_def, coe_I, ← I_smul_map_ofReal_eq_iff]
+  have hnum : blockNum ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) (I • 1 : Matrix ι ι ℂ) =
       I • (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₁₁.map ofReal +
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₁₂.map ofReal := by
-    rw [num_def, Matrix.mul_smul, Matrix.mul_one]
-  have hdenom : denom Ψ (I • 1 : Matrix ι ι ℂ) =
+    rw [blockNum_def, toBlocks₁₁_map, toBlocks₁₂_map, Matrix.mul_smul, Matrix.mul_one]
+  have hdenom : blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) (I • 1 : Matrix ι ι ℂ) =
       I • (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₂₁.map ofReal +
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).toBlocks₂₂.map ofReal := by
-    rw [denom_def, Matrix.mul_smul, Matrix.mul_one]
+    rw [blockDenom_def, toBlocks₂₁_map, toBlocks₂₂_map, Matrix.mul_smul, Matrix.mul_one]
   rw [coe_I] at hd
   rw [← hnum, ← hdenom]
   constructor
   · intro h
-    rw [← nonsing_inv_mul_cancel_right _ (num _ _) hd, h, Matrix.smul_mul, Matrix.one_mul]
+    rw [← nonsing_inv_mul_cancel_right _ (blockNum _ _) hd, h, Matrix.smul_mul, Matrix.one_mul]
   · intro h
     rw [h, Matrix.smul_mul, mul_nonsing_inv _ hd]
 
@@ -486,8 +440,10 @@ theorem homeomorphUpperHalfPlane_smul (Ψ : symplecticGroup ι ℝ) (g : SL(2, �
     homeomorphUpperHalfPlane (Ψ • Z) = g • homeomorphUpperHalfPlane Z := by
   ext1
   rw [coe_homeomorphUpperHalfPlane_apply, UpperHalfPlane.coe_specialLinearGroup_apply,
-    coe_homeomorphUpperHalfPlane_apply, coe_smul, mul_inv_apply_default, hg]
-  simp [num_def, denom_def, Matrix.mul_apply, toBlocks₁₁, toBlocks₁₂, toBlocks₂₁, toBlocks₂₂]
+    coe_homeomorphUpperHalfPlane_apply, coe_smul, blockFractionalLinear_def, mul_inv_apply_default,
+    hg]
+  simp [blockNum_def, blockDenom_def, Matrix.mul_apply, toBlocks₁₁, toBlocks₁₂, toBlocks₂₁,
+    toBlocks₂₂]
 
 end Unique
 
