@@ -47,9 +47,14 @@ the chart, the criteria also take the estimate after a change of coordinates `U`
   `(X × I) × Circle` with fibre map `(1 - t) f₀(x, z) + t f₁(x, z)` at `((x, t), z)`, built with
   the multiplication of morphisms by continuous scalar functions
   (`TauCeti.FiniteRankBundleCore.fiberMap_smul`);
+* `TauCeti.FiniteRankBundleCore.isIso_segmentHom_of_isUnit`: it is invertible when `f₀` is an
+  automorphism and `(1 - t) 1 + t f₀⁻¹ f₁` is invertible on every fibre for every `t ∈ I`, as
+  `TauCeti.FiniteRankBundleCore.fiberMap_segmentHom_comp_pullbackForgetTimeIso_inv` computes the
+  segment after `f₀⁻¹`;
 * `TauCeti.FiniteRankBundleCore.isIso_segmentHom_of_norm_conj_lt_one` and
-  `TauCeti.FiniteRankBundleCore.isIso_segmentHom`: it is invertible when `‖U⁻¹ f₀⁻¹ f₁ U - 1‖ < 1`
-  for some `U` at each point, in particular when `‖f₀⁻¹ f₁ - 1‖ < 1` everywhere;
+  `TauCeti.FiniteRankBundleCore.isIso_segmentHom`: in particular, it is invertible when
+  `‖U⁻¹ f₀⁻¹ f₁ U - 1‖ < 1` for some `U` at each point, and so when `‖f₀⁻¹ f₁ - 1‖ < 1`
+  everywhere;
 * `TauCeti.FiniteRankBundleCore.nonempty_iso_clutching_of_norm_conj_lt_one` and
   `TauCeti.FiniteRankBundleCore.nonempty_iso_clutching_of_norm_lt_one`: nearby clutching
   functions give isomorphic clutchings.
@@ -200,7 +205,33 @@ theorem fiberMap_segmentHom_one (f₀ f₁ : E.circlePullback ⟶ E.circlePullba
     (segmentHom f₀ f₁).fiberMap ((w.1, 1), w.2) = f₁.fiberMap w := by
   simp [fiberMap_segmentHom]
 
+/-- After `f₀⁻¹`, the segment from an automorphism `f₀` to a morphism `f₁` has fibre map
+`(1 - t) 1 + t (f₀⁻¹ ∘ f₁)(x, z)` at `((x, t), z)`. -/
+theorem fiberMap_segmentHom_comp_pullbackForgetTimeIso_inv
+    (f₀ : E.circlePullback ≅ E.circlePullback) (f₁ : E.circlePullback ⟶ E.circlePullback)
+    (b : (X × I) × Circle) :
+    (segmentHom f₀.hom f₁ ≫ (pullbackForgetTimeIso f₀).inv).fiberMap b =
+      (1 - algebraMap ℝ 𝕜 b.1.2) •
+        (1 : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) +
+      algebraMap ℝ 𝕜 b.1.2 • (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2)) := by
+  rw [fiberMap_comp, pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime,
+    fiberMap_segmentHom, ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul,
+    ContinuousLinearMap.comp_smul, fiberMap_hom_inv_id, ← ContinuousLinearMap.one_def]
+
 variable [CompleteSpace 𝕜]
+
+/-- The segment from an automorphism `f₀` to a morphism `f₁` is invertible if at every point `w`
+and every time `s ∈ I` the map `(1 - s) 1 + s (f₀⁻¹ ∘ f₁)(w)` is invertible. -/
+theorem isIso_segmentHom_of_isUnit (f₀ : E.circlePullback ≅ E.circlePullback)
+    (f₁ : E.circlePullback ⟶ E.circlePullback)
+    (h : ∀ (w : X × Circle) (s : I), IsUnit ((1 - algebraMap ℝ 𝕜 s) • 1 +
+      algebraMap ℝ 𝕜 s • (f₀.inv.fiberMap w).comp (f₁.fiberMap w))) :
+    IsIso (segmentHom f₀.hom f₁) := by
+  have : IsIso (segmentHom f₀.hom f₁ ≫ (pullbackForgetTimeIso f₀).inv) :=
+    (isIso_iff_isUnit_fiberMap _).2 fun b ↦ by
+      rw [fiberMap_segmentHom_comp_pullbackForgetTimeIso_inv]
+      exact h (b.1.1, b.2) b.1.2
+  exact IsIso.of_isIso_comp_right (segmentHom f₀.hom f₁) (pullbackForgetTimeIso f₀).inv
 
 /-- The segment from an automorphism `f₀` to a morphism `f₁` is invertible if at every point `w`
 some change of coordinates `U` brings `f₀⁻¹ ∘ f₁` within distance less than `1` of the identity:
@@ -210,30 +241,19 @@ theorem isIso_segmentHom_of_norm_conj_lt_one (f₀ : E.circlePullback ≅ E.circ
     (f₁ : E.circlePullback ⟶ E.circlePullback)
     (h : ∀ w, ∃ U : ((Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜))ˣ,
       ‖↑U⁻¹ * ((f₀.inv.fiberMap w).comp (f₁.fiberMap w)) * ↑U - 1‖ < 1) :
-    IsIso (segmentHom f₀.hom f₁) := by
-  have : IsIso (segmentHom f₀.hom f₁ ≫ (pullbackForgetTimeIso f₀).inv) :=
-      (isIso_iff_isUnit_fiberMap _).2 fun b ↦ by
-    obtain ⟨U, hU⟩ := h (b.1.1, b.2)
-    set s := algebraMap ℝ 𝕜 b.1.2 with hs_def
-    have hs : ‖s‖ ≤ 1 := by
-      rw [hs_def, norm_algebraMap', Real.norm_eq_abs, abs_of_nonneg b.1.2.property.1]
-      exact b.1.2.property.2
-    rw [fiberMap_comp, pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime,
-      fiberMap_segmentHom, ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul,
-      ContinuousLinearMap.comp_smul, fiberMap_hom_inv_id, ← ContinuousLinearMap.one_def]
-    set g := (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2))
-    -- The goal is stated in the endomorphisms of `Fin r → 𝕜`, `r` the rank of the pullback of
-    -- `E` to `(X × I) × Circle`; state it in those of `Fin E.circlePullback.rank → 𝕜`, the same
-    -- ring since both ranks are that of `E` by definition.
-    change IsUnit ((1 - s) •
-      (1 : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) + s • g)
+    IsIso (segmentHom f₀.hom f₁) :=
+  isIso_segmentHom_of_isUnit f₀ f₁ fun w s ↦ by
+    obtain ⟨U, hU⟩ := h w
+    have hs : ‖algebraMap ℝ 𝕜 s‖ ≤ 1 := by
+      rw [norm_algebraMap', Real.norm_eq_abs, abs_of_nonneg s.property.1]
+      exact s.property.2
+    set g := (f₀.inv.fiberMap w).comp (f₁.fiberMap w)
     -- `((1 - s) 1 + s g) U` is the point `(1 - s) U + s (g U)` of the segment from `U` to `g U`,
     -- and `‖U⁻¹ (g U) - 1‖ < 1`.
     have hc := Units.isUnit_one_sub_smul_add_smul_of_norm_lt_one U (b := g * ↑U)
       (by rwa [← mul_assoc]) hs
     rwa [← one_mul (U : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)),
       ← smul_mul_assoc, ← smul_mul_assoc, one_mul, ← add_mul, Units.isUnit_mul_units] at hc
-  exact IsIso.of_isIso_comp_right (segmentHom f₀.hom f₁) (pullbackForgetTimeIso f₀).inv
 
 /-- The segment from an automorphism `f₀` to a morphism `f₁` is invertible if `f₀⁻¹ ∘ f₁` is
 everywhere within distance less than `1` of the identity. -/

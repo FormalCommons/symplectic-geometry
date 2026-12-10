@@ -79,8 +79,9 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   `Homeomorph.measurePreserving_liouvilleMeasure` and
   `TauCeti.SymplecticForm.liouvilleMeasure_constSmooth_stdSymplecticForm` (Lebesgue
   measure on the product model); the Duistermaat–Heckman measure
-  `duistermaatHeckmanMeasure` (`DuistermaatHeckman.lean`), the push-forward
-  of the Liouville measure, with `duistermaatHeckmanMeasure_univ`.
+  `TauCeti.SmoothTwoForm.duistermaatHeckmanMeasure` (`DuistermaatHeckman.lean`),
+  the push-forward of the Liouville measure, with
+  `TauCeti.SmoothTwoForm.duistermaatHeckmanMeasure_univ`.
 - **The model integral** (`MeasureTheory/Measure/Lebesgue/HalfSqRadius.lean`):
   `TauCeti.map_volume_euclideanSpace_half_sq_add_sq`, the push-forward of
   Lebesgue measure under $z\mapsto(|z_j|^2/2)_j$ is $(2\pi)^n$ times Lebesgue
@@ -333,11 +334,9 @@ On `StdSpace ι` the Liouville measure of the constant `stdForm ι` is
 Lebesgue measure, `SymplecticGeometry.liouvilleMeasure_constSmooth_stdForm`,
 so `SymplecticGeometry.integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm`
 turns a Liouville integral over the target of a symplectic chart from
-`StdSpace (Fin n)` into a Lebesgue integral over its source, and
-`SymplecticGeometry.integral_stdSpace_iteratedDeriv_neg_sum_mul_sq` reads the
-model integral of `HalfSqRadius.lean` on `StdSpace ι`. Issue 10 uses these
-two, `integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm` and
-`integral_stdSpace_iteratedDeriv_neg_sum_mul_sq`, at each fixed point. The file also proves that the symplectic volume of
+`StdSpace (Fin n)` into a Lebesgue integral over its source. Issue 10 uses it
+at each fixed point, with the model integral of `HalfSqRadius.lean`. The file
+also proves that the symplectic volume of
 a nonempty compact manifold is positive,
 `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`.
 
@@ -349,7 +348,9 @@ support, the integral over the closed orthant of $\mathbb R^\iota$ of
 `MeasureTheory.integral_iteratedDeriv_neg_sum_mul_sq`: for `a i > 0`,
 `∫ z, iteratedDeriv (card ι) F (-∑ i, a i * (z.1 i ^ 2 + z.2 i ^ 2)) = F 0 * π ^ card ι / ∏ i, a i`
 on `EuclideanSpace ℝ ι × EuclideanSpace ℝ ι`, by
-`map_volume_euclideanSpace_half_sq_add_sq`.
+`map_volume_euclideanSpace_half_sq_add_sq`; and
+`SymplecticGeometry.integral_stdSpace_iteratedDeriv_neg_sum_mul_sq`, the same
+integral on `StdSpace ι`, which issue 10 uses at each fixed point.
 
 ### `Localization/Weights.lean`
 
@@ -436,7 +437,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 5. **The localization lemma.** `Equivariant/Localization.lean`. About 250
    lines. Blocked by 4.
 6. **Liouville integrals in symplectic charts.** `LiouvilleMeasure.lean`.
-   About 350 lines. Blocked by 7.
+   About 350 lines. No blockers.
 7. **The model integral.** `HalfSqRadius.lean`. About 200 lines. No
    blockers.
 8. **Weights at isolated fixed points.** `Localization/Weights.lean`. About
@@ -448,7 +449,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 11. **The milestone.** `Localization/DuistermaatHeckman.lean`, by Decisions
     1 and 2. About 150 lines. Blocked by 10.
 
-Issues 1, 2 and 7 can start at once.
+Issues 1, 2, 6 and 7 can start at once.
 
 ## References
 
