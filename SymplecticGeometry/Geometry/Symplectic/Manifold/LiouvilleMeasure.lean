@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Measure
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.MeasureTheory.Measure.Haar.InnerProductSpace
 import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.HalfSqRadius
@@ -25,27 +24,26 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 
 /-!
-# Integrating the symplectic volume form
+# Liouville volume and Liouville integrals in symplectic charts
 
 Let `σ` be a fiberwise nondegenerate two-form on a manifold `M` modelled on a space of dimension
 `2 * n`, with its symplectic orientation
 (`TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation`),
-the orientation on which the volume form `σⁿ / n!` is positive. This file shows that integrating
+the orientation on which the volume form `σⁿ / n!` is positive. Tau Ceti shows that integrating
 the top form `f σⁿ / n!` against the symplectic orientation is integrating `f` against the
 Liouville measure `|σⁿ / n!|` (`TauCeti.SmoothTwoForm.liouvilleMeasure`), for every continuous
 compactly supported function `f`:
 
 `∫_M f σⁿ / n! = ∫ f dλ_σ`
 
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`). It is the case of the
-symplectic volume form of `TauCeti.integralTopForm_smul_eq_integral_measure`, and holds in every
-dimension, including dimension `0`. With `f = 1`, on a compact manifold it says that the integral
-of `σⁿ / n!` is the Liouville measure of the whole manifold (Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`). So on a compact surface, two
-nondegenerate closed two-forms with the same de Rham class and the same symplectic orientation
-have the same total Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`).
-With Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, the
-case `f = 1` shows that the
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`). With `f = 1`, on a
+compact manifold it says that the integral of `σⁿ / n!` is the Liouville measure of the whole
+manifold (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`).
+
+This file draws consequences of that case. On a compact surface, two nondegenerate closed
+two-forms with the same de Rham class and the same symplectic orientation have the same total
+Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`). With Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, it shows that the
 symplectic volume of a nonempty compact manifold is positive
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). In dimension `4`,
 where `σ ∧ σ` is twice the volume form, the integral of `σ ∧ σ` against the orientation
@@ -56,7 +54,7 @@ nondegenerate two-form on a nonempty closed manifold of positive dimension is no
 (`TauCeti.SmoothTwoForm.IsNondegenerate.notMem_exactForms`): otherwise its volume form, a wedge
 power of it, would be exact too.
 
-It also computes Liouville integrals in symplectic coordinates. A partial diffeomorphism
+This file also computes Liouville integrals in symplectic coordinates. A partial diffeomorphism
 `Φ : N → M` that pulls `σ` back to a two-form `τ` on its source carries the Liouville measure of
 `τ` on the source to that of `σ` on the target
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.map_restrict_liouvilleMeasure`). So it sends each
@@ -114,20 +112,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
   {n : ℕ} [hn : Fact (finrank ℝ E = 2 * n)] {σ : SmoothTwoForm I M}
-
-/-- **Integrating the symplectic volume form is integrating against the Liouville measure.** For
-a fiberwise nondegenerate two-form `σ` on a manifold modelled on a space of dimension `2 * n`,
-and a continuous compactly supported function `f`, the integral of the top form `f σⁿ / n!`
-against the symplectic orientation is the integral of `f` against the Liouville measure. -/
-theorem IsNondegenerate.integralTopForm_smul_volumeForm (h : σ.IsNondegenerate) {f : M → ℝ}
-    (hf : Continuous f) (hc : HasCompactSupport f) :
-    integralTopForm (h.volumeOrientation hn.out) (fun x ↦ f x • (σ.volumeForm n).val x) =
-      ∫ x, f x ∂σ.liouvilleMeasure n := by
-  rw [liouvilleMeasure_def]
-  -- The volume form is positive exactly on the bases of the symplectic orientation.
-  exact integralTopForm_smul_eq_integral_measure _ ((σ.volumeForm n).isSmoothForm.of_le bot_le)
-    (signBasis_orientationAt_mul_nonneg_of_iff _
-      fun _ c ↦ h.orientation_eq_orientationAt_volumeOrientation_iff hn.out c) hf hc
 
 /-- **Cohomologous nondegenerate forms on a surface have the same area.** On a compact
 boundaryless Hausdorff manifold of dimension `2`, two fiberwise nondegenerate closed two-forms

@@ -440,8 +440,8 @@ private theorem exists_mem_criticalPoints_tendsto_expI_smul (h : IsComplexifiedA
       Tendsto (fun t : ℝ ↦ C.expI (t • ξ) • p) atTop (𝓝 q) := by
   have := topologicalGroup_of_lieGroup I ∞ (G := G)
   -- `μ` is a moment map for `-σ`, which is nondegenerate since `σ` is compatible with `J`.
-  have hμ' : (-σ).IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) μ := by
-    simpa using hμ.neg
+  have hμ' : (-σ).IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) μ :=
+    SmoothTwoForm.isMomentMap_neg_iff.2 hμ
   have hσ' : (-σ).IsNondegenerate :=
     SmoothTwoForm.isNondegenerate_neg_iff.2
       (SmoothTwoForm.compatible_of_inner_eq hg).isNondegenerate
@@ -565,8 +565,8 @@ theorem continuousOn_momentWeight (h : IsComplexifiedAction C J)
     (hμ.contMDiff_of_neg ξ).continuous
   -- `(ξ, y) ↦ μ y ξ` is continuous, since `μ` is continuous as a map to `E →L[ℝ] ℝ`; the Lie
   -- algebra `GroupLieAlgebra I G` is the model space `E` by definition.
-  have hμ' : (-σ).IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) μ := by
-    simpa using hμ.neg
+  have hμ' : (-σ).IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) μ :=
+    SmoothTwoForm.isMomentMap_neg_iff.2 hμ
   have hc₂ : Continuous fun q : E × M ↦ μ q.2 q.1 :=
     ((hμ'.continuous_linearMap_comp (LinearMap.toContinuousLinearMap :
       (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (E →L[ℝ] ℝ))).comp continuous_snd).clm_apply continuous_fst

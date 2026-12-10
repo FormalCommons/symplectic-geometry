@@ -13,7 +13,7 @@ import TauCeti.Analysis.Complex.RealIdentity
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Probability.Moments.ComplexMGF
 import SymplecticGeometry.Topology.Algebra.ConstMulAction
-import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
+import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure.Integral
 
 /-!
 # Duistermaat–Heckman localization
@@ -30,7 +30,7 @@ measure, the measure of `σⁿ / n!`.
   It is `SymplecticGeometry.integralTopForm_exp_neg_mul_eq_finsum_of_pos`, whose left side is the
   integral of the top component `e^{-ħ H} σⁿ / n!` of `e^{σ - ħH}` against the symplectic
   orientation, turned into a Liouville integral by
-  `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`.
+  `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`.
 * `SymplecticGeometry.integral_cexp_neg_mul_eq_finsum_fixedPoints`: the formula for complex
   `ħ ≠ 0`. The left side is `complexMGF H λ_σ (-ħ)`, an entire function of `ħ`, since `H` is
   continuous, hence bounded, and `λ_σ` is finite on the compact space `M`
@@ -97,7 +97,7 @@ theorem integral_exp_neg_mul_eq_finsum_of_pos (hσ : σ.IsSymplectic)
   simp only [hH] at h
   have hf : Continuous fun x ↦ Real.exp (-ħ * μ x circlePeriodOneGenerator) :=
     Real.continuous_exp.comp (continuous_const.mul hc.continuous)
-  rw [← h, ← hσ.isNondegenerate.integralTopForm_smul_volumeForm hf
+  rw [← h, ← hσ.isNondegenerate.integralTopForm_fun_smul_volumeForm hf
     (HasCompactSupport.of_compactSpace _)]
   congr 1
   funext x

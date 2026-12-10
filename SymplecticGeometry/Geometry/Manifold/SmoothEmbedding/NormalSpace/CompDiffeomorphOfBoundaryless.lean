@@ -133,7 +133,7 @@ def normalSpaceEquivCompDiffeomorphOfBoundaryless (f : SmoothEmbedding I' I n M 
       f.isImmersion.NormalSpace (e x) (ENat.one_le_iff_ne_zero_withTop.1 h1) :=
   (f.compDiffeomorphOfBoundaryless e h1).normalSpaceEquiv f (ENat.one_le_iff_ne_zero_withTop.1 h1)
     (ENat.one_le_iff_ne_zero_withTop.1 h1) (u := e) (v := _root_.id)
-    (by rw [mfderiv_id]; exact ContinuousLinearMap.isInvertible_equiv (f := .refl ℝ _))
+    (by rw [mfderiv_id]; exact ContinuousLinearMap.isInvertible_id)
     (e.isInvertible_mfderiv (ENat.one_le_iff_ne_zero_withTop.1 h1)).surjective
     (EventuallyEq.of_eq (id_comp_compDiffeomorphOfBoundaryless f e h1))
 
