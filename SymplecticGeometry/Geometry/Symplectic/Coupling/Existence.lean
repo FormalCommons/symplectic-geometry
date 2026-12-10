@@ -34,6 +34,10 @@ condition `[τ t] - [τ a] = -(t - a) c₁(P)`. That condition makes the forms
 `A = (2π)⁻¹ (t - a) pr^* α⁰ + pr^* π^* β_t` on the product then gives the coupling form
 `pr^* π^* τ_a + d A`.
 
+Here `c₁(P)` is the Chern–Weil class `SymplecticGeometry.realFirstChernClass`; unlike the
+proposition, the statement does not identify it with the real image of the integral first Chern
+class of `P`, which is not proved over a general base.
+
 ## Main definitions
 
 * `SymplecticGeometry.couplingOneForm α β hβ`: the one-form `A` above, for a one-form `α` on the

@@ -863,6 +863,26 @@ Each entry has this form:
   5.4.7, was not read.
 - **Issue:** #16161.
 
+### Connection forms normalized on the generator of period 2π
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, the
+  connection forms of its construction.
+- **Difference:** the page's circle has period one, and its connection
+  forms $\alpha_\lambda$ take the value $1$ on the fundamental field $X$ of
+  the period-one generator. The library's connection forms
+  (`SymplecticGeometry.IsCircleConnectionForm`) take the value $1$ on the
+  fundamental field of `circleLieGenerator`, whose exponential has period
+  $2\pi$, and $X$ is the field of
+  `circlePeriodOneGenerator = 2π • circleLieGenerator`. So a connection
+  form of the page is $(2\pi)^{-1}$ times one of the library, and its
+  curvature is $(2\pi)^{-1}$ times the library's `curvature`. The
+  construction of `Coupling/Existence.lean` carries this factor
+  (`SymplecticGeometry.couplingOneForm`). No statement of the milestone
+  mentions a connection form, so the milestone needs no translation.
+- **Compared with:** the plan alone.
+- **Issue:** #16159.
+
 ### Reduced forms are unique among symplectic forms
 
 - **Kind:** `difference`.
@@ -936,6 +956,39 @@ Each entry has this form:
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
   that `references.bib` links), and the plan.
 - **Issue:** #16170.
+
+### The converse of Minimal coupling for a band in a boundaryless manifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, its
+  converse, from [McDuffSalamon2017], Proposition 5.1.9 (ii).
+- **Difference:** the page starts from a compact connected symplectic
+  manifold $M$ with boundary $H^{-1}(a)\sqcup H^{-1}(b)$, on which a free
+  Hamiltonian circle action has $H(M)=[a,b]$, and concludes that $M$ is
+  equivariantly symplectomorphic to a coupling form on $P\times[a,b]$. The
+  library's `SymplecticGeometry.exists_isCouplingForm_comp_eq` takes a
+  boundaryless symplectic manifold $M$ with a Hamiltonian circle action
+  whose band $K=H^{-1}([a,b])$ is compact and on which the action is free;
+  so $M$ of the page is that band, as the page's notes on the source read
+  it, but it must lie in a boundaryless manifold to which the form, the
+  action and $H$ extend. Connectedness and $H(K)=[a,b]$ are not assumed.
+  The conclusion gives, for the circle bundle $P$ of the level $H^{-1}(a)$,
+  a smooth, equivariant, injective map $\psi:P\times[a,b]\to M$ with range
+  $K$ and $H\circ\psi=\lambda$, such that $\psi^*\omega$ is a coupling form
+  for a smooth family of symplectic forms satisfying the page's
+  cohomological condition. The band carries no smooth structure in the
+  statement, so the inverse of $\psi$ is not shown to be smooth; since
+  $\psi^*\omega$ is nondegenerate, $\psi$ is an immersion. `DESIGN.md`
+  (part 39) and `design/minimal-coupling.md` (*Decisions*) chose this form:
+  a statement on Tau Ceti's atlas of the band would need to compare, along
+  the two end levels, the charts of $P\times[a,b]$, products of charts of
+  the boundaryless $P$ with those of the interval, with the half-space
+  charts of the band, and Tau Ceti's product theorem for bands
+  (`TauCeti.exists_bandHomeomorph_diffeomorph`) leaves that out. That a
+  compact manifold with boundary as on the page embeds in such a
+  boundaryless manifold, which would give the page's hypotheses, is not proved.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
+- **Issue:** #16159.
 
 ### The group is connected in the Kähler stability milestones
 
@@ -1048,6 +1101,39 @@ Each entry has this form:
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
   that `references.bib` links), and the plan.
 - **Issue:** #16170.
+
+### The real first Chern class of Minimal coupling is a Chern–Weil class
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, the
+  class $c_1(P)_{\mathbb R}$ of its cohomological condition.
+- **Difference:** the page uses the real first Chern class of $P$ in the
+  book's convention. The library states the condition with
+  `SymplecticGeometry.realFirstChernClass`, a de Rham class defined by
+  Chern–Weil theory as $-(2\pi)^{-1}[F_\alpha]$ for the curvature of any
+  connection form `α` (`IsCircleConnectionForm.realFirstChernClass_eq`).
+  With this class the page's condition is the curvature condition that the
+  page's construction needs. The library compares it with the integral
+  class when $P$ is the unitary frame bundle of a Hermitian line bundle
+  $V$ over a closed connected orientable surface
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`),
+  over $\mathbb CP^N$
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`),
+  and when $V$ is the pull-back of $\mathcal O(1)$ along a smooth map
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). In
+  each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
+  real image of the Euler class of $V$, which is its first Chern class
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
+  the class of a two-form on a surface oriented by $o$ with the fundamental
+  class of $-o$ (see the entry on the Fubini–Study form under
+  `atlas/almost-complex-structures.md`); with the opposite pairing, the
+  real image of $c_1(P)$ is the library's class. For a principal circle
+  bundle over a general base that is not given as such a frame bundle, the
+  comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
+  *The Chern class*) leaves it out, and no milestone uses it.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
+- **Issue:** #16159.
 
 ## atlas/symplectic-fibrations.md
 
