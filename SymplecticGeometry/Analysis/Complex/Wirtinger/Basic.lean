@@ -40,6 +40,7 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   place of `\bar∂`.
 * `TauCeti.tsupport_conjWirtingerDeriv_apply_subset`, `HasCompactSupport.conjWirtingerDeriv_apply`:
   `\bar∂g(·) v` vanishes off the topological support of `g`, so it has compact support with `g`.
+  The first is Tau Ceti's `TauCeti.tsupport_conjWirtingerDeriv_subset` evaluated at `v`.
 * `MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDeriv`: a function locally
   integrable on `D` times `\bar∂θ(·) v`, for `θ` of class `C¹` with compact support in `D`, is
   integrable on `D`.
@@ -168,7 +169,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `e₁ - e₂`, since `e₂ = e₁ - (e₁ - e₂)`.
 * `TauCeti.two_smul_I_smul_conjWirtingerDeriv_apply`: `2 I \bar∂g(x) v = I Dg(x) v - Dg(x)(I v)`
   for every `g`, the counterpart, rotated by `I`, of Tau Ceti's
-  `TauCeti.fderiv_apply_one_add_I_smul_fderiv_apply_I`.
+  `TauCeti.fderiv_apply_one_add_I_smul_fderiv_apply_I`. Tau Ceti's
+  `TauCeti.I_smul_fderiv_apply_one_sub_fderiv_apply_I` is the same identity
+  for `V = ℂ` and `v = 1`.
 * `OpenPartialHomeomorph.fderiv_symm_I_smul_fderiv_apply_sub_I_smul` and
   `OpenPartialHomeomorph.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le`: for `e` real
   differentiable at `p ∈ e.source`, with `e.symm` real differentiable at `e p`, the defect
@@ -193,8 +196,8 @@ theorem wirtingerDeriv_of_notMem_tsupport {z : V} (hz : z ∉ tsupport g) :
 `θ`. -/
 theorem tsupport_conjWirtingerDeriv_apply_subset (θ : V → W) (v : V) :
     tsupport (fun y ↦ conjWirtingerDeriv θ y v) ⊆ tsupport θ :=
-  closure_minimal (fun y hy ↦ by_contra fun h ↦
-    hy (by simp [conjWirtingerDeriv_of_notMem_tsupport h])) (isClosed_tsupport θ)
+  (tsupport_comp_subset (g := fun L : V →L⋆[ℂ] W ↦ L v) (zero_apply v) _).trans
+    (tsupport_conjWirtingerDeriv_subset θ)
 
 /-- The conjugate Wirtinger derivative, in a fixed direction, of a map with compact support has
 compact support. -/
