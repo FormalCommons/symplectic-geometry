@@ -371,7 +371,9 @@ to the line that begins the page's section of `ERRATA.md`,
 `**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
 sources of the page's milestones that were read in no copy when those
 milestones were stated: they were compared with the plan, or with an
-account of the source, and not with the source. Never write, in a design or
+account of the source, and not with the source. Take a key off the line when
+you have read the source and compared every milestone of the page that
+cites it. Never write, in a design or
 a pull request, that a later issue will compare a statement with a source:
 compare it, or say that it was not compared.
 
@@ -429,7 +431,8 @@ code, by the rules above:
   request adds a milestone's theorem or changes its statement, or a design
   states one, its description says in which copy each cited result was
   read: read it there yourself and compare. A source is under
-  **Sources not read** only if the bibliography leads to no free copy of it.
+  **Sources not read** only as *Differences from the plan and its sources*
+  says.
 
 A pull request that adds or changes the design is reviewed like code. Check
 it against what the plan says about building the library and against the
@@ -444,6 +447,8 @@ few hundred lines each.
 ## Triage
 
 An issue that builds a part of the library must agree with the design and
-the plan, as `ERRATA.md` corrects it. If it does not, say where, and correct
+the plan, as `ERRATA.md` corrects it, up to a convention that `ERRATA.md`
+records and, where the plan's wording admits a weaker reading and the
+source's, in either reading. If it does not, say where, and correct
 the issue or close it. An issue that changes the design must say why the
 design is wrong or incomplete; check that reason.
