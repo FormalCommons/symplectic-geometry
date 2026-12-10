@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Matrix.Realify
-import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
+import TauCeti.LinearAlgebra.Matrix.PosDef.Basic
 
 /-!
 # Real positive definite matrices over an `RCLike` field
@@ -16,7 +16,8 @@ an `RCLike` field `𝕜` (for instance `ℂ`), through the inclusion `ℝ → �
 Tau Ceti's realification: the realification of `A.map (algebraMap ℝ 𝕜)` is the block diagonal
 matrix with two copies of `A` (`Matrix.realify_map_ofReal`), and realification preserves and
 reflects positive definiteness (`Matrix.posDef_realify_iff`), and a block diagonal matrix is
-positive definite exactly when its diagonal blocks are (`Matrix.posDef_fromBlocks_zero_zero_iff`).
+positive definite exactly when its diagonal blocks are (Tau Ceti's
+`Matrix.posDef_fromBlocks_zero₁₂_zero₂₁_iff`).
 
 ## Main results
 
@@ -37,7 +38,7 @@ field. -/
 @[simp]
 theorem posDef_map_algebraMap_iff {A : Matrix n n ℝ} :
     (A.map (algebraMap ℝ 𝕜)).PosDef ↔ A.PosDef := by
-  rw [← posDef_realify_iff, realify_map_ofReal, posDef_fromBlocks_zero_zero_iff, and_self]
+  rw [← posDef_realify_iff, realify_map_ofReal, posDef_fromBlocks_zero₁₂_zero₂₁_iff, and_self]
 
 /-- A real matrix is positive definite exactly when it is positive definite as a complex matrix.
 This is `posDef_map_algebraMap_iff` for `ℂ`, stated with the coercion `ℝ → ℂ`, the form that `simp`
