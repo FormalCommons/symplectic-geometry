@@ -305,28 +305,26 @@ Each entry has this form:
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
-### Clean reduction of Lagrangian submanifolds asks for a nonempty coisotropic submanifold
+### The transverse clause of clean Lagrangian reduction asks for a nonempty intersection
 
 - **Kind:** `difference`.
 - **Where:** `atlas/symplectic-group-actions.md`, *Clean reduction of
   Lagrangian submanifolds*.
-- **Difference:** the plan does not assume that $Q$ or $L\cap Q$ is
-  nonempty. If either is empty, its conclusions hold trivially, because
-  the image $\bar L$ is empty. The library's theorem
-  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`
-  assumes `[Nonempty N]` for the parametrization `f : N → M` of $Q$. Its
-  transverse clause, from
-  `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, also assumes
-  that the intersection `C` is nonempty. Both come from reading dimensions
-  off model spaces. When `N` is empty, nothing ties the dimension of its
-  model to those of `M` and of the Lagrangian, so the dimension $n-k$ of
-  the source does not follow from them. An empty `C` can be modelled on a
+- **Difference:** the plan does not assume that $L\cap Q$ is nonempty;
+  when it is empty, its conclusions hold trivially, because the image
+  $\bar L$ is empty. The transverse clause of the library's theorem
+  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`,
+  from `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, assumes
+  that the intersection `C` is nonempty. An empty `C` can be modelled on a
   space of any dimension, so the source of `leafSpaceMk ∘ c` need not have
-  dimension $n-k$. The general and injective clauses allow an empty `C`.
-  The milestone *Regular coisotropic reduction* needs neither assumption.
+  dimension $n-k$. The general and injective clauses allow an empty `C`,
+  and an empty `N`. In place of a nonempty `N`, the theorem assumes that
+  the model of `N` has dimension at most that of `M`, which is the
+  plan's hypothesis that $Q$ has a codimension $k$; for a nonempty `N` it
+  follows from `f` being an immersion.
 - **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
   5.4.7, was not read.
-- **Issue:** #16161.
+- **Issue:** #16161, #16297.
 
 ### The centre of the equivariant Darboux chart is a fixed point
 

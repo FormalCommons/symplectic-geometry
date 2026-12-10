@@ -29,8 +29,8 @@ disjoint union of countably many open sets of that space, with the same range as
 ## Main results
 
 * `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image`: for a
-  second countable, nonempty `N` and a boundaryless `C`, and for any nondegenerate `τ` on the
-  reduced space whose pullback is `f^* σ`, the set `leafSpaceMk '' range c` satisfies
+  second countable `N` with `dim N ≤ dim M` and a boundaryless `C`, and for any nondegenerate `τ`
+  on the reduced space whose pullback is `f^* σ`, the set `leafSpaceMk '' range c` satisfies
   `IsLagrangianImmersionRange` for `τ` in dimension `dim P - (dim M - dim N)`: it is the range of
   a Lagrangian immersion whose source is a second countable Hausdorff manifold in the universe
   of `C`.
@@ -68,16 +68,18 @@ variable {E H M F H' N : Type*}
 
 /-- **The reduced Lagrangian immersion.** Let `f` be a coisotropic immersion of a second countable
 manifold `N` with regular characteristic foliation, `g` a Lagrangian immersion, and `c` a clean
-intersection of `f` and `g` from a boundaryless manifold `C` in the universe `u`, with `N`
-nonempty. Let `τ` be a nondegenerate two-form on the leaf space whose pullback to `N` is `f^* σ`.
-Then the image of `range c` in the leaf space is the range of a Lagrangian immersion for `τ` from
-a Hausdorff, second countable manifold in the universe `u`, modelled on
-`EuclideanSpace ℝ (Fin (dim P - (dim M - dim N)))` (`IsLagrangianImmersionRange`). The empty `C`
-is allowed; the nonempty `N` gives `dim N ≤ dim M ≤ 2 dim N`, which an empty `N` leaves free. -/
-theorem isLagrangianImmersionRange_leafSpaceMk_image [L.Boundaryless] [Nonempty N]
+intersection of `f` and `g` from a boundaryless manifold `C` in the universe `u`, and suppose
+that the model of `N` has dimension at most that of `M`. Let `τ` be a nondegenerate two-form on the
+leaf space whose pullback to `N` is `f^* σ`. Then the image of `range c` in the leaf space is the
+range of a Lagrangian immersion for `τ` from a Hausdorff, second countable manifold in the
+universe `u`, modelled on `EuclideanSpace ℝ (Fin (dim P - (dim M - dim N)))`
+(`IsLagrangianImmersionRange`). The empty `C` and the empty `N` are allowed. For a nonempty `N`,
+the hypothesis `dim N ≤ dim M` holds since `f` is an immersion; for an empty `N`, nothing ties the
+dimension of its model to that of `M`, and without the hypothesis the conclusion can fail. -/
+theorem isLagrangianImmersionRange_leafSpaceMk_image [L.Boundaryless]
     [SecondCountableTopology N] (hc : IsCleanIntersection I J K L f g c)
     (hR : (h.characteristicFoliation hi hf hσc hn).IsRegular)
-    (hg : hσ.IsLagrangianImmersion K g) :
+    (hg : hσ.IsLagrangianImmersion K g) (hFE : finrank ℝ F ≤ finrank ℝ E) :
     letI := Foliation.leafSpaceChartedSpace hR
     haveI := Foliation.isManifold_leafSpace hR
     ∀ {τ : SmoothTwoForm
@@ -92,12 +94,9 @@ theorem isLagrangianImmersionRange_leafSpaceMk_image [L.Boundaryless] [Nonempty 
   intro τ hτ hτσ
   have := hc.isSmoothEmbedding.isImmersion.isManifold
   -- For an empty `C`, the source is empty, of the right dimension since `g` is a Lagrangian
-  -- immersion and `N` is nonempty.
+  -- immersion and `dim N ≤ dim M`.
   rcases isEmpty_or_nonempty C with hC | ⟨⟨x₀⟩⟩
-  · obtain ⟨x⟩ := ‹Nonempty N›
-    have hG := hg.two_mul_finrank
-    have hF := h.finrank_ker_bilinFormAt_mpullback_add hf (hi.mfderiv_injective (by simp) x)
-    have hk := h.finrank_le_two_mul_finrank x
+  · have hG := hg.two_mul_finrank
     let := ChartedSpace.empty
       (EuclideanSpace ℝ (Fin (finrank ℝ G - (finrank ℝ E - finrank ℝ F)))) PEmpty.{u + 1}
     have hι : hτ.IsLagrangianImmersion
