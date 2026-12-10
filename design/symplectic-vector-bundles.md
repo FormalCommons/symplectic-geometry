@@ -93,7 +93,8 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
     `polarFormulaAt` and `polarEndAt` with their lemmas,
     `contMDiffOn_polarFormulaAt` and `contMDiffOn_polarEndAt`, which go
     through an equivalence of `F` with a Euclidean space; each use of Tau
-    Ceti's `Tames.isUnit_one_sub_mul` (`Geometry/Symplectic/Cayley/Basic.lean`),
+    Ceti's `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`
+    (`Topology/VectorBundle/Complex/Cayley.lean`),
     in the symplectic-to-complex direction of the classification; and
     `Compatible.mem_cayleyPathDomain`, which applies part 9's
     `Compatible.mem_cayleyDomain` in `F` (see *Contractibility and the
@@ -1339,8 +1340,9 @@ that of the theorem of the previous section end with the line Milestone:
 - **Symplectic to complex.** Transport $J_1$ by $\Phi$ to
   $J_1'$ (`ContMDiffComplexStructure.pushforward`), which tames $\omega_2$
   by `Tames.pushforward`, since $\Phi$ carries $\omega_1$ to $\omega_2$. For two structures taming the same form,
-  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's linear
-  `Tames.isUnit_one_sub_mul`) and $J_2A=AJ_1'$; it is a polynomial in the
+  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's
+  `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`) and $J_2A=AJ_1'$; it is a
+  polynomial in the
   sections, hence $C^n$, and $A\circ\Phi$ is the complex isomorphism. No
   ODE is needed in this direction.
 - **Complex to symplectic.** Transport $\omega_1$ to $\omega_1'$
