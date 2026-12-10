@@ -788,23 +788,22 @@ Each entry has this form:
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
   `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
-  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
-  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
-  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
-  $-o$, not of $o$
-  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
-  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
+  on which the second fact is stated, is minus the classical one, as the
+  entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So
   `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
   `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
   $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
-  of the tangent bundle. The plan's equation is the library's for the
-  opposite pairing of de Rham classes with surfaces: where the plan has
-  $h$, read $-h$ in these two theorems. The form, its normalization and the
-  area of a line are the plan's; only the comparison of classes carries the
-  sign, as in the entries on the blowup form and on Lefschetz pencils under
-  `atlas/constructing-symplectic-manifolds.md`.
+  of the tangent bundle. The form, its normalization, the area of a line and
+  the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
+  Tau Ceti's integral classes. The library's
+  `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
+  tautological line, is minus the classical hyperplane class. So the plan's
+  equation, for the classical $h$, is what the first theorem says: where
+  the plan has $h$, read $-h$ for the library's class, in both theorems.
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #8883, #16207.
 
@@ -1126,11 +1125,12 @@ Each entry has this form:
   each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
   real image of the Euler class of $V$, which is its first Chern class
   (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
-  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
-  the class of a two-form on a surface oriented by $o$ with the fundamental
-  class of $-o$ (see the entry on the Fubini–Study form under
-  `atlas/almost-complex-structures.md`); with the opposite pairing, the
-  real image of $c_1(P)$ is the library's class. For a principal circle
+  minus sign is that of Tau Ceti's integral classes: `TauCeti.deRhamHom` is
+  the classical map, and Tau Ceti's Euler class of a complex line bundle is
+  minus the classical first Chern class, as the entry *Real first Chern
+  classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So the real image of the
+  classical $c_1(P)$ is the library's class. For a principal circle
   bundle over a general base that is not given as such a frame bundle, the
   comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
   *The Chern class*) leaves it out, and no milestone uses it.
@@ -1441,7 +1441,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   are the negatives of the classical ones; a Chern number, which pairs two
   such classes, is the classical one. The sign in other dimensions was not
   compared, and this entry claims nothing about it. The de Rham homomorphism
-  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `TauCeti.deRhamHom` is the classical map: it integrates forms over smooth
+  simplices, and so, on a closed surface oriented by $o$, the class of a
+  two-form takes the value $\int_o$ on Tau Ceti's fundamental class of $-o$,
+  which is the classical fundamental class of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Put the other way,
+  on Tau Ceti's fundamental class of $o$ it takes the value $-\int_o$; this
+  is a sign of Tau Ceti's fundamental class, not of the comparison map.
+  This paragraph is the account of the sign that the other entries of this
+  file which meet it refer to. The image under `TauCeti.deRhamHom` of
   `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
   minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
   `TauCeti.complexEulerClass`
@@ -2522,17 +2531,21 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2g-2=mk^2-k\langle K\smile a,[M]\rangle$. The two formulas differ by
   $2k\langle K\smile a,[M]\rangle$, which is not zero in general: for
   $\mathbb CP^2$ with the Fubini–Study form normalized so that a line has
-  area one, the library's lift is minus the hyperplane class $h$ (it pairs
-  with a line as minus the area), $K=-3h$, $m=1$ and
-  $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
-  $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not. The library takes its own sign:
+  area one, the library's lift is minus the library's hyperplane class $h$
+  (it pairs with Tau Ceti's fundamental class of a line as minus the area),
+  $m=1$, and $K$, minus Tau Ceti's first Chern class of $TM$, is $-3h$
+  (`firstChernClass_tangentSpace`, in
+  `Geometry/Manifold/Projectivization/ChernClass.lean`), so that
+  $\langle K\smile a,[M]\rangle=3$. Since the library's $h$ is minus the
+  classical hyperplane class, this $K$ is minus the classical canonical
+  class. The fibres of degree $k$ have genus $(k-1)(k-2)/2$, so
+  $2g-2=k^2-3k$, which the library's formula gives and the page's, read
+  with this $K$, does not. The library takes its own sign:
   `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
-  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the opposite
-  pairing of de Rham classes with surfaces, under which the lift is $-a$.
+  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the lift $-a$.
   The design's milestone `exists_isLefschetzPencil` takes this sign: its
   fibre closures have $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, and its
   Lefschetz fibration on the blowup $\widetilde M$ has
@@ -2541,8 +2554,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
   the library's lift, the page's signs give $12$ and $27$. The reason is
-  that the library pairs de Rham classes with surfaces the opposite way,
-  so that the page's integral lift is the library's $-a$; with that
+  the sign of Tau Ceti's integral classes, which the entry *Real first
+  Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains: `TauCeti.deRhamHom` is the
+  classical map, so $a$ is an integral lift of $[\omega]$ in the classical
+  sense. The other classes in the formula are Tau Ceti's: $K$ is minus
+  Tau Ceti's first Chern class of $TM$, which on $\mathbb CP^2$ is minus
+  the classical canonical class, as above, and the pairing is with Tau
+  Ceti's fundamental class $[M]$, whose sign against the classical one in
+  dimension four this file does not compare. Read with Tau Ceti's classes,
+  the library's statement is the page's for the lift $-a$; with that
   translation the page's formulas and the library's say the same thing.
 - **Compared with:** the plan alone, and its reading in
   `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
@@ -2569,8 +2590,9 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   section of the $k$-th power of the prequantum bundle of an integral lift
   $a$, whose Euler class is $-k\,a$, so $i_*[\bar F]=(-k\,a)\frown[M]$. The
   pairing of $[\omega]_{\mathbb R}$ with $i_*[\bar F]$ is the pairing of
-  $i^*[\omega]_{\mathbb R}$ with $[\bar F]$, which on a closed oriented
-  surface is minus the integral of $\omega$ over it
+  $i^*[\omega]_{\mathbb R}$ with Tau Ceti's fundamental class $[\bar F]$,
+  which on a closed oriented surface is minus the integral of $\omega$ over
+  it
   (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
@@ -2580,10 +2602,12 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces,
-  under which the page's integral lift is the library's $-a$. The
-  sign is the one `exists_symplecticHypersurface` already has for
-  Donaldson's hypersurfaces. The base-point count
+  statement for the lift $-a$. The minus sign of the pairing is that of Tau
+  Ceti's fundamental class of a surface, not of `TauCeti.deRhamHom`, as
+  the entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains; the entry above gives the
+  translation. The sign is the one `exists_symplecticHypersurface` already
+  has for Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
@@ -2650,21 +2674,22 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `complexEulerClass L = -a`, and `exists_symplecticHypersurface`
   (`Hypersurface.lean`) states $i_*[Z]=(-k\,a)\frown[M]$, for the
   fundamental classes of `toHomologicalOrientation` of the symplectic
-  orientations. The reason is how de Rham classes pair with
-  homology: an integral lift is taken through `TauCeti.deRhamHom`, which
-  pairs with the fundamental class of a closed oriented surface as minus
-  the integral
-  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`),
-  so that $-a$ is the lift of $[\omega]$ for the usual pairing, and the
-  Euler class of $L$, which is its usual first Chern class, is $-a$
-  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
-  library's statement is the page's for the lift $-a$. How the
+  orientations. The reason is the sign of Tau Ceti's integral classes,
+  which the entry *Real first Chern classes are Chern–Weil de Rham
+  classes* under `atlas/symplectic-fibrations.md` explains: the lift $a$ is
+  taken through `TauCeti.deRhamHom`, which is the classical map, so $a$ is
+  the page's lift; but Tau Ceti's Euler class of a line bundle is minus its
+  classical first Chern class, so the bundle with classical $c_1(L)=a$ has
+  `complexEulerClass L = -a`
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). Read
+  with Tau Ceti's classes, the library's statement is the page's for the
+  lift $-a$, as in the entries above on Lefschetz pencils. How the
   fundamental classes of `toHomologicalOrientation` compare with
   integration in higher dimensions is not fixed in the library, as the
   docstring of `exists_symplecticHypersurface` says. The zero-set
   criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`
-  involves no lift and has the page's class, with $c_1(L)$ read as the
-  Euler class. The entries above on Lefschetz pencils use the same sign.
+  involves no lift and has the page's form, with $c_1(L)$ read as Tau
+  Ceti's Euler class and the Poincaré dual as Tau Ceti's dual class.
 - **Compared with:** the plan alone; [McDuffSalamon2017] and
   [Donaldson1996] were not read.
 - **Issue:** #16187.
