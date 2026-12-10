@@ -24,16 +24,18 @@ that tangent vector is the class of the unit vector `φ 1`, under the identifica
 `SymplecticGeometry.PowerBundle.discBundleZeroSectionNormalEquiv` of the normal space of the zero
 section with the fibre of `PowerBundle Q k`.
 
-This is the step of Giroux's Section A that identifies the value at `r = 0` of a section pulled
-back along the tube in polar coordinates and divided by the radius.
+This is a step of the library's proof of Giroux's Proposition 5 (Section A): it identifies the
+value at `r = 0` of a section pulled back along the tube in polar coordinates and divided by the
+radius.
 
 The file then treats the derivative `u (φ, r)` of the polar map on `(ξ φ, 0)`, for the
 fundamental vector field `ξ` of `circleLieGenerator` on the frames, which vanishes on the slice
 `r = 0`. Along the circle orbit of `φ` the polar map is `(t, r) ↦ r e^{it} φ 1`, so `u (φ, r)` is
 `r` times the velocity on `i` of the map `discBundleFrameMap Q k x φ : z ↦ φ z` from `ℂ` to the
 disc bundle at `z = r`. That velocity depends continuously on `r`, and at `r = 0` its normal
-class to the zero section is the class of `φ i`. This is the input that Giroux's Lemma 7 needs
-to compute, on the zero section, the circle derivative divided by the radius.
+class to the zero section is the class of `φ i`. This is the input that the correction near the
+zero set, which takes the place of Giroux's Lemma 7, needs to compute, on the zero section, the
+circle derivative divided by the radius.
 
 ## Main definitions
 
@@ -72,8 +74,8 @@ The circle derivative is computed by writing `ξ φ` as the velocity of the orbi
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its use in the proof of Proposition 5.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
+  of Proposition 5, where the library replaces Lemma 7 by a correction near the zero set.
 -/
 
 public section
