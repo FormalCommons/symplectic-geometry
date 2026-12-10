@@ -20,10 +20,8 @@ the set of triples `(b, A, B)` where both `1 - A B` and `1 - b C` are units, and
 complete normed `ℝ`-algebra it is open and the Cayley path is smooth on it, by Tau Ceti's
 `TauCeti.contDiffAt_cayleyFormula`. The pairs `(A, B)` for which the whole segment `b ∈ [0, 1]`
 lies in it form an open set too, by compactness of `[0, 1]`. For a compatible `J₀` and a tame
-`J`, every `|b| ≤ 1` gives a point of the domain, and
-the path from `J₀` to `J` stays among the tame structures, and among the compatible ones when `J`
-is compatible. Both facts hold on any topological vector space isomorphic to a
-finite-dimensional normed space, such as a fibre of a vector bundle.
+`J`, every `|b| ≤ 1` gives a point of the domain, also on any topological vector space isomorphic
+to a finite-dimensional normed space, such as a fibre of a vector bundle.
 
 ## Main definitions and results
 
@@ -38,8 +36,6 @@ finite-dimensional normed space, such as a fibre of a vector bundle.
   with `|b| ≤ 1`, give a point of the domain, and
   `TauCeti.SymplecticForm.Compatible.mem_cayleyDomain_of_continuousLinearEquiv` does so on a
   space isomorphic to a finite-dimensional normed space.
-* `TauCeti.SymplecticForm.Compatible.exists_toLinearMap_eq_cayleyPathFormula`: on such a space,
-  the Cayley path represents a tame structure, and a compatible one when its endpoint is.
 
 ## References
 
@@ -206,32 +202,6 @@ theorem Compatible.mem_cayleyDomain_of_continuousLinearEquiv (h₀ : ω.Compatib
   rw [← map_mem_cayleyDomain_iff L.conjContinuousAlgEquiv]
   exact (h₀.transport L.toLinearEquiv).mem_cayleyDomain (h.transport L.toLinearEquiv)
     hb (by ext; simp [← hA]) (by ext; simp [← hB])
-
-/-- Let `W` be a topological vector space isomorphic to a finite-dimensional normed space, `ω` a
-symplectic form on `W`, `J₀` an `ω`-compatible and `J` an `ω`-tame complex structure, represented
-by continuous endomorphisms `A` and `B`. Then the Cayley path
-`cayleyPathFormula (Real.smoothTransition t) A B` represents an `ω`-tame complex structure, which is
-`ω`-compatible when `J` is. -/
-theorem Compatible.exists_toLinearMap_eq_cayleyPathFormula (h₀ : ω.Compatible J₀)
-    (h : ω.Tames J) (L : W ≃L[ℝ] F) (hA : A.toLinearMap = J₀.toLinearMap)
-    (hB : B.toLinearMap = J.toLinearMap) (t : ℝ) :
-    ∃ K : AlmostComplexStructure W,
-      K.toLinearMap = (cayleyPathFormula (Real.smoothTransition t) A B).toLinearMap ∧
-        ω.Tames K ∧ (ω.Compatible J → ω.Compatible K) := by
-  have h₀' := h₀.transport L.toLinearEquiv
-  have h' := h.transport L.toLinearEquiv
-  refine ⟨(h₀'.cayleyPath h' t).transport L.toLinearEquiv.symm, ?_, ?_, fun hc ↦ ?_⟩
-  · have hL := h₀'.toContinuousLinearMap_cayleyPath h' t
-      (A := L.conjContinuousAlgEquiv A) (B := L.conjContinuousAlgEquiv B) (by ext; simp [← hA])
-      (by ext; simp [← hB])
-    rw [← map_cayleyPathFormula] at hL
-    ext v
-    have := congrArg (fun C : F →L[ℝ] F ↦ L.symm (C (L v))) hL
-    simpa [AlmostComplexStructure.transport_apply] using this
-  · simpa [transport_transport_symm] using
-      (h₀'.tames_cayleyPath h' t).transport L.toLinearEquiv.symm
-  · simpa [transport_transport_symm] using
-      (h₀'.compatible_cayleyPath (hc.transport L.toLinearEquiv) t).transport L.toLinearEquiv.symm
 
 end ContinuousLinearEquiv
 
