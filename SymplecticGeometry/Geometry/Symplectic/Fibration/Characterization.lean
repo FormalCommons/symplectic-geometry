@@ -105,6 +105,10 @@ path-connected, as the image of the total space.
   §6.5, Theorem 6.5.3 and Remark 6.5.4.
 * [F. Lalonde, D. McDuff, *Symplectic structures on fiber bundles*][LalondeMcDuff2003],
   with the erratum [LalondeMcDuff2005].
+
+Unlike Theorem B.2 of [LalondeMcDuff2005], the theorems here assume symplectic trivializations
+along all loops, and unlike Remark 6.5.4 of [McDuffSalamon2017] and the erratum, they do not
+show that the lifting condition is independent of `τ`; see `ERRATA.md`.
 -/
 
 public section
@@ -383,7 +387,11 @@ trivializations along loops, and let `b₀ : B`. The following are equivalent:
    loop `q` whose class in `H₁(B; ℤ)` is torsion, and every symplectic trivialization `hΦ` along
    `γ`, the loop transgression of `a` lies in `Γ_σ`.
 
-As the first statement does not mention `b₀`, whether the third holds does not depend on `b₀`. -/
+As the first statement does not mention `b₀`, whether the third holds does not depend on `b₀`.
+
+This differs from the cited results: Theorem B.2 of [LalondeMcDuff2005] assumes no
+trivializations along loops, and the sources also show that the lifting condition in 3 does not
+depend on `τ`, which is not proved here (see `ERRATA.md`). -/
 theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ IB IF IM)
     (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)

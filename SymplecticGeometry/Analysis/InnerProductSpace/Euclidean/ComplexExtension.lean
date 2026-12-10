@@ -66,8 +66,6 @@ least as close as `x + i y` to every real point. Finally
 points with imaginary part `0` are those of Tau Ceti's `TauCeti.realSubspace`,
 `EuclideanSpace.ofRealCLM_reCLM_of_imCLM_eq_zero` that such a point is the point
 `ofRealCLM x` of its real part `x`, and
-`TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff` reads this through
-`EuclideanSpace.sumEquivProd` as the vanishing of the imaginary parts of all coordinates, and
 `TauCeti.infDist_realSubspace` that the distance from `x + i y` to `TauCeti.realSubspace` is
 `‖y‖`.
 
@@ -266,14 +264,6 @@ theorem _root_.TauCeti.infDist_realSubspace (z : EuclideanSpace ℂ ι) :
       _ ≤ dist z k := by
         rw [dist_eq_norm, ← EuclideanSpace.imCLM_apply]
         exact EuclideanSpace.norm_imCLM_le _
-
-/-- The point of `EuclideanSpace ℂ (ι ⊕ κ)` that corresponds to `p = (z, w)` has imaginary part
-`0` exactly when all coordinates of `z` and of `w` are real. -/
-theorem _root_.TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff
-    {κ : Type*} [Fintype κ] {p : EuclideanSpace ℂ ι × EuclideanSpace ℂ κ} :
-    (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p)).2 = 0 ↔
-      (∀ i, (p.1 i).im = 0) ∧ ∀ j, (p.2 j).im = 0 := by
-  simp [PiLp.ext_iff]
 
 /-- For `J` with `J² = -1`, the extension of `f` along `J` takes multiplication by `i` to `J`. -/
 theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}

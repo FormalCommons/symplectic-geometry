@@ -426,7 +426,9 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
   3. the `∃!` above, whose formula is the page's
      $\pi^*\omega_{\mathrm{red}}=i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$;
   4. the dimension formula, for nonempty $Q$;
-  5. `orbitLevelQuotientDiffeomorph` carries the reduced form of the
+  5. the product's zero-level quotient $P/G$ has a unique symplectic form
+     with the zero-level equation of the product;
+  6. `orbitLevelQuotientDiffeomorph` carries the reduced form of the
      product's zero level to that of $Q$, as in
      `mpullback_orbitLevelQuotientDiffeomorph`.
 
