@@ -14,12 +14,12 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 
 Let `P` be a smooth principal `Circle`-bundle over a compact, boundaryless, Hausdorff manifold `B`
 with an orientation `o` of dimension `2`, so that the curvature of a connection form on `P` is a
-top form. Two connection forms differ by the pull-back `π^* a` of a `1`-form, so
-their curvatures differ by the exact form `d a`, whose integral vanishes by Stokes' theorem: the
-integral of the curvature does not depend on the connection form. Conversely, if `B` is moreover
-preconnected, a smooth top form with the same integral as the curvature differs from it by an
-exact form `d a` (Poincaré duality in the top degree), so it is the curvature of the connection
-form `α + π^* a`.
+top form. The de Rham class of the curvature does not depend on the connection form
+(`IsCircleConnectionForm.deRhamCohomology_mk_curvature_eq`), and the integral of a closed top form
+depends only on its class, so neither does the integral of the curvature. Conversely, if `B`
+is moreover preconnected, a smooth top form with the same integral as the curvature differs from
+it by an exact form `d a` (Poincaré duality in the top degree), so it is the curvature of the
+connection form `α + π^* a`.
 
 ## Main results
 
@@ -52,26 +52,13 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteD
   [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
   {α β : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-/-- Adding the pull-back of a `1`-form on the base to a connection form does not change the
-integral of its curvature over a compact, boundaryless, oriented base. -/
-theorem IsCircleConnectionForm.integralTopForm_curvature_add_mpullback
-    (hα : IsCircleConnectionForm α) (o : Manifold.Orientation IB B (Fin 2))
-    (a : SmoothForm IB B ℝ 1) :
-    integralTopForm o (hα.add_mpullback a).curvature.val = integralTopForm o hα.curvature.val := by
-  let : MeasurableSpace EB := borel EB
-  have : BorelSpace EB := ⟨rfl⟩
-  rw [hα.curvature_add_mpullback a, Submodule.coe_add,
-    integralTopForm_add_of_compactSpace o (hα.curvature.isSmoothForm.of_le (by simp))
-      ((mextDerivₗ IB 1 a).isSmoothForm.of_le (by simp)),
-    integralTopForm_eq_zero_of_mem_exactForms (φ := mextDerivₗ IB 1 a) o (by simp), add_zero]
-
 /-- Over a compact, boundaryless, oriented base, the curvatures of any two connection forms on a
 principal `Circle`-bundle have the same integral. -/
 theorem IsCircleConnectionForm.integralTopForm_curvature_eq (hα : IsCircleConnectionForm α)
     (hβ : IsCircleConnectionForm β) (o : Manifold.Orientation IB B (Fin 2)) :
     integralTopForm o hβ.curvature.val = integralTopForm o hα.curvature.val := by
-  obtain ⟨a, rfl, -⟩ := hα.existsUnique_eq_add_mpullback hβ
-  exact hα.integralTopForm_curvature_add_mpullback o a
+  simpa only [deRhamCohomology.integral_mk] using
+    congrArg (deRhamCohomology.integral o) (hα.deRhamCohomology_mk_curvature_eq hβ)
 
 /-- Over a compact, preconnected, boundaryless, oriented base, every smooth `2`-form whose
 integral is that of the curvature of a connection form `α` is the curvature of a connection

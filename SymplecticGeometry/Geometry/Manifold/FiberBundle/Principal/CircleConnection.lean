@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
+public import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
@@ -211,18 +211,6 @@ section Curvature
 
 variable [IB.Boundaryless]
 
-/-- The inverse `r ξ₀ ↦ r` of `circleLieGeneratorEquiv`, read as a real linear form on the model
-space of the Lie algebra of `Circle`, is invariant under the adjoint action, which is trivial. -/
-theorem circleLieGeneratorEquiv_symm_adjointContinuousLinearMap (z : Circle)
-    (X : EuclideanSpace ℝ (Fin 1)) :
-    (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
-        (adjointContinuousLinearMap (I := 𝓡 1) z X) =
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) X :=
-  -- Tau Ceti states the triviality of `Ad` as the identity of `GroupLieAlgebra (𝓡 1) Circle`,
-  -- which is the model space `EuclideanSpace ℝ (Fin 1)` by definition; the identity map applied to
-  -- `X` is `X` by definition.
-  congrArg _ (DFunLike.congr_fun (adjointContinuousLinearMap_eq_id z) X)
-
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
 smooth `2`-form on `B` whose pull-back along the projection is `d α`
 (`IsCircleConnectionForm.curvature_eq_iff`). It is Tau Ceti's central curvature form
@@ -231,12 +219,14 @@ smooth `2`-form on `B` whose pull-back along the projection is `d α`
 McDuff–Salamon is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
   (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing GroupLieAlgebra.bracketL_apply_eq_lie
-    circleLieGeneratorEquiv_symm_adjointContinuousLinearMap
+    (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
     hα.curvature = (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing
       GroupLieAlgebra.bracketL_apply_eq_lie
-      circleLieGeneratorEquiv_symm_adjointContinuousLinearMap :=
+      (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) :=
   (rfl)
 
 /-- The pull-back of the curvature of a connection form `α` along the projection is `d α`. -/
@@ -246,11 +236,12 @@ theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm
       mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback_proj_curvaturePairing_eq_mextDerivₗ
     (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
-    (hL := circleLieGeneratorEquiv_symm_adjointContinuousLinearMap)
+    (hL := apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
   rw [SmoothForm.mapCoeff_mapCoeff, circleLieGeneratorEquiv_symm_comp_toSpanSingleton,
     SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
-  -- `h` pulls back along Tau Ceti's `ManifoldTotalSpace.proj Circle P`, which is the map underlying
-  -- `projContMDiffMap` by definition.
+  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
   exact h
 
 /-- The curvature of a connection form `α` is the only `2`-form on the base whose pull-back along
@@ -261,11 +252,8 @@ theorem IsCircleConnectionForm.curvature_eq_iff (hα : IsCircleConnectionForm α
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff β =
       mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
-  have hf := ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)
-  refine ⟨fun h ↦ h ▸ hα.mpullback_curvature, fun h ↦ ?_⟩
-  exact SmoothForm.mpullback_injective_of_surjective hf.contMDiff
-    (by simpa using ManifoldTotalSpace.proj_surjective Circle P) (hf.surjective_mfderiv (by simp))
-    (hα.mpullback_curvature.trans h.symm)
+  rw [← hα.mpullback_curvature,
+    (ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1)).eq_iff, eq_comm]
 
 /-- The curvature of a connection form is closed. -/
 theorem IsCircleConnectionForm.isClosed_curvature (hα : IsCircleConnectionForm α) :

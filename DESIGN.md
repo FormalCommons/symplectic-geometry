@@ -3555,7 +3555,9 @@ Differential topology and complex analysis only; it waits for no part of
   compact).
 - **Builds on:** Tau Ceti (principal and associated bundles, their
   fundamental fields and smooth structure, equivariant moment maps); the
-  merged `Principal/BasicForm.lean` (basic forms descend) and
+  merged `Principal/BasicForm.lean` (invariant forms along fundamental
+  fields), Tau Ceti's `TauCeti.PrincipalBundle.isBasic_proj_of_mpullback_eq`
+  (basic forms descend) and
   `CircleConnection.lean`.
 - **Milestones:** *Weinstein's universal construction for associated
   symplectic fibrations*, by the page's direct route.

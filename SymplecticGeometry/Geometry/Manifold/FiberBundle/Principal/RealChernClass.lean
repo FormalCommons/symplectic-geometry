@@ -106,7 +106,8 @@ theorem IsCircleConnectionForm.deRhamCohomology_mk_curvature_eq (hα : IsCircleC
       deRhamCohomology.mk IB 2 ⟨hα.curvature, hα.curvature_mem_closedForms⟩ := by
   have h := PrincipalBundle.IsConnectionForm.deRhamCohomology_mk_curvaturePairing_eq
     (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
-    (hL := circleLieGeneratorEquiv_symm_adjointContinuousLinearMap)
+    (hL := Lie.apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
     (isConnectionForm_mapCoeff_iff.mpr hβ) (isConnectionForm_mapCoeff_iff.mpr hα)
   simp only [IsCircleConnectionForm.curvature_def]
   exact h
