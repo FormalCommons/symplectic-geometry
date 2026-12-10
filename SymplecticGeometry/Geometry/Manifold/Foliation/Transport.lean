@@ -96,21 +96,11 @@ theorem IsFoliationChart.snd_mfderiv_apply_eq_zero_iff {𝓕 : Foliation I n M k
     {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) m} (hφ : 𝓕.IsFoliationChart φ)
     (hm : m ≠ 0) {y : M} (hy : y ∈ φ.source) (v : TangentSpace I y) :
     (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y := by
-  have h := hφ.map_mfderiv_distribution y hy
-  obtain ⟨e, he⟩ := φ.isInvertible_mfderiv hm hy
-  constructor
-  · intro hv
-    have hv' : (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap v ∈
-        (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap := by
-      rw [h]
-      exact hv
-    obtain ⟨w, hw, hwv⟩ := hv'
-    rw [← he] at hwv
-    exact e.injective hwv ▸ hw
-  · intro hv
-    have hv' := Submodule.mem_map_of_mem (f := (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap) hv
-    rw [h] at hv'
-    exact hv'
+  rw [← Submodule.comap_map_eq_of_injective (φ.isInvertible_mfderiv hm hy).injective
+    (𝓕.distribution y), hφ.map_mfderiv_distribution y hy]
+  -- Membership in `comap _ (ker snd)` is `(dφ_y v).2 = 0`, read in `F₁ × F₂`, which is
+  -- `TangentSpace 𝓘(ℝ, F₁ × F₂) _` by definition; `simp` cannot see through that.
+  rfl
 
 end Chart
 
@@ -137,13 +127,10 @@ theorem exists_isFoliationChart_of_boundarylessManifold (𝓕 : Foliation I ∞ 
   have hΦ (y : M) (hy : y ∈ Φ.source) :
       (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap =
         LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
-    obtain ⟨e, he⟩ := Φ.isInvertible_mfderiv (by simp) hy
-    ext w
-    refine ⟨fun ⟨v, hv, hvw⟩ ↦ hvw ▸ (hflat y hy v).2 hv, fun hw ↦ ?_⟩
-    obtain ⟨v, rfl⟩ := e.surjective w
-    refine ⟨v, (hflat y hy v).1 ?_, by simp [← he]⟩
-    rw [← he]
-    exact hw
+    rw [show 𝓕.distribution y = (LinearMap.ker (LinearMap.snd ℝ F₁ F₂)).comap
+        (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap from
+      Submodule.ext fun v ↦ (hflat y hy v).symm]
+    exact Submodule.map_comap_eq_of_surjective (Φ.isInvertible_mfderiv (by simp) hy).surjective _
   obtain ⟨φ, r, hφ, hxφ, hr, ht, -, -⟩ :=
     𝓕.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd Φ hΦ hx
   exact ⟨φ, r, hφ, hxφ, hr, ht⟩
