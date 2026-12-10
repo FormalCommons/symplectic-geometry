@@ -240,8 +240,7 @@ theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm
       (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
   rw [SmoothForm.mapCoeff_mapCoeff, circleLieGeneratorEquiv_symm_comp_toSpanSingleton,
     SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
-  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
-    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+  rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
   exact h
 
 /-- The curvature of a connection form `α` is the only `2`-form on the base whose pull-back along
@@ -283,8 +282,7 @@ theorem IsCircleConnectionForm.add_mpullback (hα : IsCircleConnectionForm α)
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).add_mpullback_proj
     (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) a)
   rw [SmoothForm.mpullback_mapCoeff, ← map_add] at h
-  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
-    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+  rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
   exact isConnectionForm_mapCoeff_iff.mp h
 
 variable [IB.Boundaryless]
@@ -309,8 +307,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
       SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply,
       LinearMap.id_apply] at h
     beta_reduce
-    rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
-      (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+    rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
     exact h
   · suffices h : SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
         circleLieGeneratorModel) a' = a by
@@ -318,8 +315,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     refine huniq _ ?_
     beta_reduce
     rw [ha', map_add, SmoothForm.mpullback_mapCoeff,
-      SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
-        (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+      ManifoldTotalSpace.mpullback_projContMDiffMap]
 
 /-- Adding the pull-back of a `1`-form `a` on the base to a connection form adds `d a` to its
 curvature. -/

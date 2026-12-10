@@ -48,7 +48,7 @@ null-homotopic smooth loop in `U` bounds one
 loop transgression is additive. So it is a homomorphism on
 the fundamental group of `U`, and over a path-connected `U` Tau Ceti's
 `TauCeti.HurewiczOne.homologyLift` makes it a homomorphism `H₁(U; ℤ) → H¹_dR(F)`, the
-homomorphism of [McDuffSalamon2017], Theorem 6.5.3, given by the pull-back of a class on `M`
+homomorphism of [McDuffSalamon2017], Remark 6.5.4, given by the pull-back of a class on `M`
 along `Φ`.
 
 For a closed form `τ` restricting to `σ`, this homomorphism sends a class of `H₁(U; ℤ)` into
@@ -57,8 +57,9 @@ on its image in `H₁(B; ℤ)`. Given a triangulation `f : Realization K ≃ₜ 
 the image `B₁` of the `1`-skeleton, every class of `H₁(B; ℤ)` comes from `B₁`, so the condition
 of statement 4 of `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` can be read on
 `H₁(B₁; ℤ)` through `Φ`: this is the form of the characterization of Hamiltonian fibrations in
-[McDuffSalamon2017], Theorem 6.5.3, with the trivialization over the `1`-skeleton read as one
-over an open neighbourhood of it. The triangulation need not be smooth.
+[McDuffSalamon2017], Remark 6.5.4, which adds it to the equivalent conditions of Theorem 6.5.3,
+with the trivialization over the `1`-skeleton read as one over an open neighbourhood of it. The
+triangulation need not be smooth.
 
 ## Main definitions
 
@@ -161,6 +162,11 @@ neighbourhood of `B₁` its path component is a path-connected open neighbourhoo
   §6.5, Theorem 6.5.3 and Remark 6.5.4.
 * [F. Lalonde, D. McDuff, *Symplectic structures on fiber bundles*][LalondeMcDuff2003],
   with the erratum [LalondeMcDuff2005].
+
+Unlike Theorem B.2 of [LalondeMcDuff2005], `isHamiltonianFibration_tfae_oneSkeleton` and
+`isHamiltonianFibration_tfae_triangulation` assume symplectic trivializations along all loops,
+and unlike Remark 6.5.4 of [McDuffSalamon2017] and the erratum, they do not
+show that the lifting condition is independent of `τ`; see `ERRATA.md`.
 -/
 
 public section
@@ -714,6 +720,10 @@ The following are equivalent:
 5. some class `a` as in 4 has this property for every such `Φ`, `U` and `b₀'`.
 
 Such `Φ` and `U` exist (`exists_trivialization_skeleton_one`), so 5 is not vacuous.
+
+This differs from the cited results: Theorem B.2 of [LalondeMcDuff2005] assumes no
+trivializations along loops, and the sources also show that the lifting condition in 3 does not
+depend on `τ`, which is not proved here (see `ERRATA.md`).
 
 Milestone: *Characterization of Hamiltonian fibrations*. -/
 theorem isHamiltonianFibration_tfae_triangulation [CompactSpace M] [ConnectedSpace M]

@@ -27,7 +27,10 @@ parameters of a compact `K ⊆ L`, and closed on a fixed open neighbourhood `W` 
 parameters. `SymplecticGeometry.exists_homotopy_exact_of_closed_near_attaching_fin_one` deforms
 `τ`, smoothly in the parameter and in time, through forms nondegenerate on `Q` and fixed near `A`,
 to forms exact on all of `D`; parameters for which `τ` is already exact near `Q` stay exact near
-`Q`. This is the case `m = 1` of the handle-core lemma (McDuff–Salamon, Lemma 7.3.2).
+`Q`. This is the case `m = 1` of the handle-core lemma (McDuff–Salamon, Lemma 7.3.2). The forms
+here live on all of `D`, not on the cube alone, are closed on a neighbourhood in `D` of the
+attaching faces, and, for the relative clause, exact on a neighbourhood in `D` of the cube;
+`ERRATA.md` compares this with the statement for forms on the cube.
 
 ## The construction
 

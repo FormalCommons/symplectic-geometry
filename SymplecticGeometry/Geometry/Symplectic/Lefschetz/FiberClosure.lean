@@ -253,9 +253,11 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
       (B.card : ℤ) = (k : ℤ) ^ 2 *
         ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
           ).uliftCupPairing hE (p := 2) (q := 2) rfl
-            (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+            (complexEulerClass (r := 0) (CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : ℤ)))
+              (PowerBundle P 1)
               (CharacterLine.finrank_eq_one _))
-            (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+            (complexEulerClass (r := 0) (CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : ℤ)))
+              (PowerBundle P 1)
               (CharacterLine.finrank_eq_one _)) ∧
       IsLefschetzPencil σ J B (fun y : B.complOpens ↦ pencilMap k s y) ∧
       (∃ δ ψ g, IsNormalizedBaseData σ J B (fun y : B.complOpens ↦ pencilMap k s y) δ ψ g) ∧
@@ -271,7 +273,8 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
           Set.range i = fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
             (Projectivization.mk ℂ ![a, b] hab) ∧
           ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl
-              (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
+              (complexEulerClass (CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))
+                (PowerBundle P k) (r := 0)
                 (CharacterLine.finrank_eq_one _))).hom
             (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation
               (n := 3) hE).fundamentalClass hE) =

@@ -17,7 +17,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 # Symplectic forms and complex structures for a fixed inner product
 
 Fix an inner product `g` on a finite-dimensional real normed space `V`. A complex structure `J`
-gives the symplectic form `ω_{g,J}(v, w) = ½ (g (J v) w - g v (J w))`, which `J` tames, and which
+gives the symplectic form `ω_{g,J}(v, w) = ½ (g (J v) w - g v (J w))`, which tames `J`, and which
 is `g (J ·, ·)` when `J` preserves `g`. In the other direction, a symplectic form `ω` gives the
 complex structure `J_{g,ω}` of `SymplecticGeometry.metricPolarComplexStructure`. These two
 continuous maps are mutually inverse up to homotopy:
@@ -48,7 +48,7 @@ equivalent. The same inverses fix the complex structures that preserve `g` and t
 
 ## Main results
 
-* `SymplecticGeometry.tames_metricSymplecticForm`: `J` tames `ω_{g,J}`.
+* `SymplecticGeometry.tames_metricSymplecticForm`: `ω_{g,J}` tames `J`.
 * `SymplecticGeometry.metricSymplecticForm_eq_of_apply_apply`: for `g`-orthogonal `J`,
   `ω_{g,J}(v, w) = g (J v) w`.
 * `SymplecticGeometry.continuous_metricSymplecticForm`: `J ↦ ω_{g,J}` is continuous.
@@ -97,7 +97,7 @@ private theorem metricSymplecticBilinForm_pos {v : V} (hv : v ≠ 0) :
   linarith
 
 /-- The symplectic form `ω_{g,J}(v, w) = ½ (g (J v) w - g v (J w))` of an inner product `g` and a
-complex structure `J`. It is tamed by `J` (`SymplecticGeometry.tames_metricSymplecticForm`), and
+complex structure `J`. It tames `J` (`SymplecticGeometry.tames_metricSymplecticForm`), and
 it is `g (J ·, ·)` when `J` preserves `g`
 (`SymplecticGeometry.metricSymplecticForm_eq_of_apply_apply`). -/
 noncomputable def metricSymplecticForm : SymplecticForm V :=
@@ -116,7 +116,7 @@ theorem metricSymplecticForm_apply (v w : V) :
       2⁻¹ * ((g : V →L[ℝ] V →L[ℝ] ℝ) (J v) w - (g : V →L[ℝ] V →L[ℝ] ℝ) v (J w)) := by
   simp
 
-/-- A complex structure `J` tames `ω_{g,J}`. -/
+/-- The form `ω_{g,J}` tames the complex structure `J`. -/
 theorem tames_metricSymplecticForm : (metricSymplecticForm g J).Tames J :=
   tames_ofTames _ _
 
@@ -179,7 +179,7 @@ private theorem continuous_polarStraightHomotopy :
   simp [AffineMap.lineMap_apply_module]
 
 /-- The straight-line homotopy `(t, ω) ↦ (1 - t) ω_{g,J_{g,ω}} + t ω`, from `ω ↦ ω_{g,J_{g,ω}}` at
-`t = 0` to the identity of the symplectic forms at `t = 1`. Both forms are tamed by `J_{g,ω}`, so
+`t = 0` to the identity of the symplectic forms at `t = 1`. Both forms tame `J_{g,ω}`, so
 every form on the segment is symplectic. -/
 noncomputable def polarStraightHomotopy :
     ContinuousMap.Homotopy
