@@ -79,7 +79,7 @@ separate hypotheses.
 For a diffeomorphism `σ`, Tau Ceti already gives the other properties of `ι ∘ σ` that a
 reparametrization needs: it is a smooth embedding when `ι` is
 (`TauCeti.isSmoothEmbedding_comp_diffeomorph`), and its tangent images are those of `ι`
-(`Diffeomorph.range_mfderiv_comp_diffeomorph`). For a bijection `σ` of `F` that maps the open
+(`IsLocalDiffeomorphAt.range_mfderiv_comp`). For a bijection `σ` of `F` that maps the open
 unit ball onto itself and fixes the unit sphere pointwise,
 `Equiv.image_closedBall_eq_of_eqOn_sphere` (in `SymplecticGeometry.Topology.MetricSpace.Ball`)
 shows that `ι ∘ σ` and `ι` give the same disc.
