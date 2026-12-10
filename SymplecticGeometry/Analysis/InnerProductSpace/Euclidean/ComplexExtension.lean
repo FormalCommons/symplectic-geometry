@@ -123,17 +123,16 @@ takes multiplication by `i` to `J` (`complexExtensionOf_apply_I_smul`), and for 
 multiplication by `i` it is `complexExtension` (`complexExtension_def`). -/
 def complexExtensionOf (J : W →L[ℝ] W) :
     (EuclideanSpace ℝ ι →L[ℝ] W) →L[ℝ] (EuclideanSpace ℂ ι →L[ℝ] W) :=
-  precomp W ((fst ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap) +
-    (compL ℝ (EuclideanSpace ℂ ι) W W J).comp
-      (precomp W ((snd ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap))
+  precomp W EuclideanSpace.reCLM +
+    (compL ℝ (EuclideanSpace ℂ ι) W W J).comp (precomp W EuclideanSpace.imCLM)
 
 /-- The extension of `f` along `J` sends `z` to `f x + J (f y)`, where `(x, y)` are the real and
 imaginary parts of `z`. -/
 theorem complexExtensionOf_apply (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
     (z : EuclideanSpace ℂ ι) :
     complexExtensionOf ι J f z = f (complexEuclideanEquivRealProd ι z).1 +
-      J (f (complexEuclideanEquivRealProd ι z).2) :=
-  (rfl)
+      J (f (complexEuclideanEquivRealProd ι z).2) := by
+  simp [complexExtensionOf, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
 
 /-- The extension of `f` along `J` sends `x + i y` to `f x + J (f y)`. -/
 @[simp]
