@@ -119,6 +119,9 @@ public section
 open Bundle Set Filter TauCeti TauCeti.OrthonormalFrameBundle Real
 open scoped Manifold ContDiff Topology
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 attribute [local instance] finrank_real_complex_fact'
@@ -139,7 +142,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
@@ -163,14 +166,14 @@ variable (hn : Module.finrank ℝ E = n + 1)
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
           σ Ψ
       Ψ.source)
-  (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+  (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+    fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
   (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
   (hσ : SmoothTwoForm.IsNondegenerate
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
   {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
   (hbandr : {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
         polarQuotientOpens Ψ hs h0)
   (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
         ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
@@ -194,7 +197,7 @@ with `0`, in an interval `(a, T)` on which every line `t ↦ Φ (t, y)` is an in
 `correctedLiouvilleField`, and the slice `t = 0` of `Φ` is `ι`. -/
 theorem exists_Ioo_isMIntegralCurveOn_radialMap {Z : Type*} {ι : Z → nonzeroOpens hs}
     (e :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z)
     {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
     (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
@@ -223,7 +226,7 @@ theorem contMDiffAt_radialMap
     {J : ModelWithCorners ℝ E' H'} [TopologicalSpace Z] [ChartedSpace H' Z]
     {ι : Z → nonzeroOpens hs} (hι : ContMDiff J I ∞ ι)
     (e :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z)
     {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
     (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
@@ -243,7 +246,7 @@ variable
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
   (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I ι p (Y p) = correctedLiouvilleField k α hα hs hσ hh (ι p))
   (e :
-    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+    ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
       (𝓡∂ (n + 1)).boundary W)
   {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
   (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
@@ -342,7 +345,7 @@ variable
   (hsrc :
     ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
   (e :
-    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+    ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
   (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
   (hι : ∀ p, ι p ∈ nonzeroOpens hs)
@@ -364,7 +367,7 @@ each interior point `p` of `W` in the completion, `completionMap` pulls `σ` bac
 `completionForm` of the completion. -/
 theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y) (ι : C(W, M))
     (e :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
+      ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
         (𝓡∂ (n + 1)).boundary W)
     {ε : ℝ} (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
     (hsrc :
@@ -451,7 +454,7 @@ pull the restriction of `σ` to `nonzeroOpens hs` back to the symplectic form `�
 filling, and let the model space of `M` have dimension `n + 1`. Then `ι` is a smooth local
 diffeomorphism at each interior point of `W`. -/
 theorem isLocalDiffeomorphAt_of_mpullback_nonzeroOpens (hW : IsStrongFilling σW U Y)
-    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x)}
     {ι : C(W, M)} (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
     (hισ : SmoothForm.mpullback _ hιs
