@@ -374,7 +374,7 @@ $B(\lambda)$.
   symplectic submanifold (`IsSymplecticSubmanifoldEmbedding`), and
   `normalSpaceDivisorEquiv`, its normal bundle as $L$, from *Complex
   blowup*'s `normalSpaceZeroSectionEquiv` (`Tautological.lean`) through
-  `inr`.
+  `modelChart`.
 - `complDivisorSymplectomorph`: the complement of $Z$ is
   symplectomorphic to $M\setminus\psi(B(\lambda))$, as open subsets,
   through `inl` and the gluing map.
