@@ -16,7 +16,6 @@ import SymplecticGeometry.Topology.VectorBundle.Thom.CupEulerClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Algebra.DirectSum.Pow
-import TauCeti.Algebra.Polynomial.Div
 
 /-!
 # The hyperplane class and the cohomology ring of a complex projective space
@@ -46,12 +45,15 @@ cohomology ring of `ℙ ℂ V` is `ℤ[X] ⧸ (X ^ (n + 1))`, with `X` going to 
 * `Projectivization.hyperplaneClass_pow_eq_zero`: `h ^ (n + 1) = 0`, and
   `Projectivization.evenIntegralCohomologyMap_hyperplaneClass_pow_eq_zero`: so
   `(f^* h) ^ (n + 1) = 0` for every continuous map `f : X → ℙ ℂ V`.
-* `Projectivization.aeval_hyperplaneClass_eq_zero_iff` and
-  `Projectivization.surjective_aeval_hyperplaneClass`: a polynomial `p ∈ ℤ[X]` has `p(h) = 0`
-  exactly when `X ^ (n + 1)` divides it, and every even class is some `p(h)`.
+* `Projectivization.surjective_aeval_hyperplaneClass`: every even class is some `p(h)`, for
+  `p ∈ ℤ[X]`, by Tau Ceti's `DirectSum.surjective_aeval_of_one`.
 * `Projectivization.evenIntegralCohomologyEquiv`: the ring isomorphism
-  `ℤ[X] ⧸ (X ^ (n + 1)) ≃+* ⨁ k, H^{2k}(ℙ ℂ V; ℤ)`, with `evenIntegralCohomologyEquiv_mk` and
+  `ℤ[X] ⧸ (X ^ (n + 1)) ≃+* ⨁ k, H^{2k}(ℙ ℂ V; ℤ)`, Tau Ceti's
+  `DirectSum.truncatedPolynomialAlgEquiv` for the graded `ℤ`-algebra
+  `TopCat.EvenIntegralCohomology.gAlgebra`, with `evenIntegralCohomologyEquiv_mk` and
   `evenIntegralCohomologyEquiv_mk_X`.
+* `Projectivization.aeval_hyperplaneClass_eq_zero_iff`: so `p(h) = 0` exactly when
+  `X ^ (n + 1)` divides `p`.
 
 The powers of `h` are taken in `TopCat.EvenIntegralCohomology`, with `h` in the summand of index
 `1`, and `h ^ k` read in the summand of index `k`, of degree `2k`.
@@ -222,61 +224,41 @@ theorem evenIntegralCohomologyMap_hyperplaneClass_pow_eq_zero {X : Type} [Topolo
         ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)) ^ (n + 1) = 0 := by
   rw [← map_pow, hyperplaneClass_pow_eq_zero hV, map_zero]
 
-/-- A polynomial with integer coefficients vanishes at the hyperplane class exactly when it is a
-multiple of `X ^ (n + 1)`. -/
-theorem aeval_hyperplaneClass_eq_zero_iff (hV : finrank ℂ V = n + 1) (p : ℤ[X]) :
-    aeval ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)) p = 0 ↔
-      X ^ (n + 1) ∣ p := by
-  set x := (TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)
-  refine ⟨fun hp ↦ ?_, fun ⟨q, hq⟩ ↦ by rw [hq, map_mul, map_pow, aeval_X,
-    hyperplaneClass_pow_eq_zero hV, zero_mul]⟩
-  set r := p %ₘ X ^ (n + 1)
-  have hr : aeval x r = 0 := by
-    rw [← modByMonic_add_div p (X ^ (n + 1)), map_add, map_mul, map_pow, aeval_X,
-      hyperplaneClass_pow_eq_zero hV, zero_mul, add_zero] at hp
-    exact hp
-  rw [← modByMonic_eq_zero_iff_dvd (monic_X_pow (n + 1))]
-  ext i
-  rw [coeff_zero]
-  rcases le_or_gt i n with hi | hi
-  · have hri := (TopCat.aeval_evenIntegralCohomologyOf_apply _ (hyperplaneClass V) r i).symm.trans
-      (congrArg (fun y : (TopCat.of (ℙ ℂ V)).EvenIntegralCohomology ↦ y i) hr)
-    rw [DirectSum.zero_apply] at hri
-    exact (bijective_zsmul_hyperplaneClass_pow hV hi).1 (hri.trans (zero_smul ℤ _).symm)
-  · exact coeff_modByMonic_X_pow_of_le p hi
-
 /-- Every class in the even integral cohomology ring of `ℙ ℂ V` is a polynomial in the hyperplane
 class, for `finrank ℂ V = n + 1`. -/
 theorem surjective_aeval_hyperplaneClass (hV : finrank ℂ V = n + 1) :
     Function.Surjective
       (aeval (R := ℤ) ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V))) := by
-  intro y
-  induction y using DirectSum.induction_on with
-  | zero => exact ⟨0, map_zero _⟩
-  | of k a =>
-    rcases le_or_gt k n with hk | hk
-    · obtain ⟨m, rfl⟩ := (bijective_zsmul_hyperplaneClass_pow hV hk).2 a
-      refine ⟨m • X ^ k, ?_⟩
-      rw [map_zsmul, map_pow, aeval_X]
-      conv_lhs => rw [DirectSum.of_one_pow_eq_of_apply]
-      exact (map_zsmul _ _ _).symm
-    · have := ModuleCat.subsingleton_of_isZero (isZero_integralCohomology_of_lt hV (m := 2 * k)
-        (by omega))
-      exact ⟨0, by rw [map_zero, Subsingleton.elim a 0, map_zero]⟩
-  | add y z hy hz =>
-    obtain ⟨p, rfl⟩ := hy
-    obtain ⟨q, rfl⟩ := hz
-    exact ⟨p + q, map_add _ p q⟩
+  let := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  -- Tau Ceti's lemma uses the `ℤ`-algebra structure that `gAlgebra` induces, which is the
+  -- default one since `Algebra ℤ` is a subsingleton.
+  rw [Subsingleton.elim (Ring.toIntAlgebra _) (DirectSum.instAlgebra ℤ _)]
+  refine DirectSum.surjective_aeval_of_one fun d ↦ ?_
+  rcases le_or_gt d n with hd | hd
+  · refine eq_top_iff.2 fun y _ ↦ Submodule.mem_span_singleton.2 ?_
+    obtain ⟨m, hm⟩ := (bijective_zsmul_hyperplaneClass_pow hV hd).2 y
+    -- The span is taken for the `ℤ`-action of the module structure, `hm` uses that of the group.
+    exact ⟨m, (int_smul_eq_zsmul _ _ _).trans hm⟩
+  · have := ModuleCat.subsingleton_of_isZero (isZero_integralCohomology_of_lt hV (m := 2 * d)
+      (by omega))
+    exact Subsingleton.elim _ _
 
 /-- **The integral cohomology ring of `ℂPⁿ`.** For `finrank ℂ V = n + 1`, the even integral
 cohomology ring of `ℙ ℂ V` is `ℤ[X] ⧸ (X ^ (n + 1))`, with `X` sent to the hyperplane class. -/
 def evenIntegralCohomologyEquiv (hV : finrank ℂ V = n + 1) :
     ℤ[X] ⧸ Ideal.span {(X ^ (n + 1) : ℤ[X])} ≃+* (TopCat.of (ℙ ℂ V)).EvenIntegralCohomology :=
-  (Ideal.quotEquivOfEq (by
-      ext p
-      rw [RingHom.mem_ker, Ideal.mem_span_singleton]
-      exact (aeval_hyperplaneClass_eq_zero_iff hV p).symm)).trans
-    (RingHom.quotientKerEquivOfSurjective (surjective_aeval_hyperplaneClass hV))
+  letI := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  RingEquiv.ofClass <| DirectSum.truncatedPolynomialAlgEquiv (by
+      -- Tau Ceti's hypothesis uses the `ℤ`-algebra structure that `gAlgebra` induces, which is
+      -- the default one since `Algebra ℤ` is a subsingleton.
+      rw [Subsingleton.elim (DirectSum.instAlgebra ℤ _) (Ring.toIntAlgebra _)]
+      exact surjective_aeval_hyperplaneClass hV)
+    (hyperplaneClass_pow_eq_zero hV) (by
+      intro d hd m₁ m₂ h
+      -- Tau Ceti's hypothesis uses the `ℤ`-action of the module structure, the bijection that of
+      -- the group.
+      exact (bijective_zsmul_hyperplaneClass_pow hV hd).1 <|
+        (int_smul_eq_zsmul _ _ _).symm.trans (h.trans (int_smul_eq_zsmul _ _ _)))
 
 /-- `Projectivization.evenIntegralCohomologyEquiv` sends the class of a polynomial `p` to `p`
 evaluated at the hyperplane class. -/
@@ -284,15 +266,27 @@ evaluated at the hyperplane class. -/
 theorem evenIntegralCohomologyEquiv_mk (hV : finrank ℂ V = n + 1) (p : ℤ[X]) :
     evenIntegralCohomologyEquiv hV (Ideal.Quotient.mk (Ideal.span {(X ^ (n + 1) : ℤ[X])}) p) =
       aeval ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)) p := by
-  rw [evenIntegralCohomologyEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
-    RingHom.quotientKerEquivOfSurjective_apply_mk, AlgHom.toRingHom_eq_coe,
-    RingHom.coe_coe]
+  let := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  -- Tau Ceti's lemma uses the `ℤ`-algebra structure that `gAlgebra` induces, which is the
+  -- default one since `Algebra ℤ` is a subsingleton.
+  rw [evenIntegralCohomologyEquiv, RingEquiv.coe_ofClass,
+    Subsingleton.elim (Ring.toIntAlgebra _) (DirectSum.instAlgebra ℤ _)]
+  exact DirectSum.truncatedPolynomialAlgEquiv_mk _ _ _ p
 
 /-- `Projectivization.evenIntegralCohomologyEquiv` sends `X` to the hyperplane class. -/
 theorem evenIntegralCohomologyEquiv_mk_X (hV : finrank ℂ V = n + 1) :
     evenIntegralCohomologyEquiv hV (Ideal.Quotient.mk (Ideal.span {(X ^ (n + 1) : ℤ[X])}) X) =
       (TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V) := by
   rw [evenIntegralCohomologyEquiv_mk, aeval_X]
+
+/-- A polynomial with integer coefficients vanishes at the hyperplane class exactly when it is a
+multiple of `X ^ (n + 1)`. -/
+theorem aeval_hyperplaneClass_eq_zero_iff (hV : finrank ℂ V = n + 1) (p : ℤ[X]) :
+    aeval ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)) p = 0 ↔
+      X ^ (n + 1) ∣ p := by
+  rw [← evenIntegralCohomologyEquiv_mk hV,
+    map_eq_zero_iff _ (evenIntegralCohomologyEquiv hV).injective,
+    Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
 
 end Ring
 

@@ -30,8 +30,6 @@ of a subgroup, and states there the naturality of the adjoint action. For a smoo
   is a Lie group in the topology of `G`.
 * `ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd`: `φ.groupLieAlgebraLieHom` intertwines
   `Ad g` and `Ad (φ g)`.
-* `ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv`: `φ.groupLieAlgebraLieHom` carries the
-  left-trivialized derivative `d(L_{x⁻¹})_x v` to `d(L_{(φ x)⁻¹})_{φ x} (dφ_x v)`.
 * `ContMDiffMonoidMorphism.mfderiv_val_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
   derivative at `1` of `g ↦ (ρ g : R)` is `ρ.groupLieAlgebraLieHom`, read in `R`.
 
@@ -41,9 +39,9 @@ the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discret
 a subgroup it is applied to the inclusion, made smooth by Tau Ceti's
 `ContinuousMonoidHom.toContMDiffMonoidMorphism`. The naturality of `Ad` restates Tau Ceti's
 `MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap` for `groupLieAlgebraLieHom` and
-`TauCeti.Lie.tangentAd`. The identity `mfderiv_inv_mul_mfderiv` is derived from Tau Ceti's
-`ContMDiffMonoidMorphism.mfderiv_mulInvariantVectorField`, by writing `v` as the value at `x`
-of a left-invariant vector field. The identity `mfderiv_val_apply_one` is the chain rule
+`TauCeti.Lie.tangentAd`. The image of left-trivialized derivatives is Tau Ceti's
+`ContMDiffMonoidMorphism.leftMaurerCartanForm_apply_mfderiv`, which this file does not restate.
+The identity `mfderiv_val_apply_one` is the chain rule
 through Tau Ceti's `Units.hasMFDerivAt_val`, the steps that Tau Ceti's private
 `groupLieAlgebraMap_toUnitsSmoothHom` takes for the special orthogonal group.
 -/
@@ -76,18 +74,6 @@ theorem ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd
   simpa only [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
     TauCeti.Lie.tangentAd_apply, ContMDiffMonoidMorphism.coe_toMonoidHom] using
     φ.toMonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap g ξ
-
-/-- A smooth homomorphism carries left-trivialized derivatives to left-trivialized derivatives
-through its Lie algebra map: for `v` tangent at `x`,
-`d(L_{(φ x)⁻¹})_{φ x} (dφ_x v) = φ.groupLieAlgebraLieHom (d(L_{x⁻¹})_x v)`. -/
-theorem ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv
-    (φ : ContMDiffMonoidMorphism I I' ∞ G G') (x : G) (v : TangentSpace I x) :
-    mfderiv I' I' ((φ x)⁻¹ * ·) (φ x) (mfderiv I I' φ x v) =
-      φ.groupLieAlgebraLieHom (mfderiv I I (x⁻¹ * ·) x v) := by
-  obtain ⟨X, rfl⟩ := TauCeti.exists_mulInvariantVectorField_eq v
-  rw [φ.mfderiv_mulInvariantVectorField, TauCeti.mfderiv_inv_mul_mulInvariantVectorField,
-    TauCeti.mfderiv_inv_mul_mulInvariantVectorField,
-    ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom]
 
 end Adjoint
 

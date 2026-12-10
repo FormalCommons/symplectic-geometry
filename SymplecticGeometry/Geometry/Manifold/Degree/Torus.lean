@@ -14,8 +14,8 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
-import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Topology.Circle.PowerCover
+import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 
 /-!
@@ -43,8 +43,9 @@ the coordinates in `ℂ`
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). For `n ≠ 0`, the
 power map `w ↦ w ^ n` of the torus is a local diffeomorphism
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npowTorus`): in the
-product charts it is the product of the power maps of the circles, `Circle.isLocalDiffeomorph_npow`
-(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. For `n ≠ 0` the power map
+product charts it is the product of the power maps of the circles, Tau Ceti's
+`Circle.isLocalDiffeomorph_pow`, by Tau Ceti's `IsLocalDiffeomorph.prodMap`. For `n ≠ 0` the
+power map
 `SymplecticGeometry.ClosedConnectedOrientedSurface.npowTorus n : Circle × Circle → torus` is also
 a quotient covering map onto `torus` for its kernel
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npowTorus`, from
@@ -249,8 +250,7 @@ theorem isLocalDiffeomorph_npowTorus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
     IsLocalDiffeomorph (𝓡 2) (𝓡 2) m (npowTorus n) := by
   -- In the product charts it is the product of the power maps of the two circles.
   let D := torusProdDiffeomorph m
-  have hprod := (Circle.isLocalDiffeomorph_npow (m := m) hn).prodMap
-    (Circle.isLocalDiffeomorph_npow hn)
+  have hprod := (Circle.isLocalDiffeomorph_pow hn m).prodMap (Circle.isLocalDiffeomorph_pow hn m)
   have heq : npowTorus n = D.symm ∘ Prod.map (· ^ n) (· ^ n) ∘ D := by
     have h₁ :=
       coe_prodEuclideanDiffeomorph (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) m

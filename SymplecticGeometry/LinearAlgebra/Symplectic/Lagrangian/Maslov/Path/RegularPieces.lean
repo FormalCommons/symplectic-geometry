@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Crossing.Form
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Basic
-public import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
+public import TauCeti.Geometry.Lie.Subgroup.Unitary.Determinant
 import SymplecticGeometry.Data.Matrix.Basis
 import SymplecticGeometry.LinearAlgebra.Matrix.Realify
 import TauCeti.Analysis.Matrix.ContDiff
@@ -31,8 +31,9 @@ paths are built.
   `Topology/Grassmannian/Lagrangian/Quotient.lean`), gets the frame
   `s ↦ rotationFrame Z (ε s) = e^{ε s J₀} Z` for a frame `Z` of `Λ` (`range_rotationFrame`).
 * `SymplecticGeometry.LagrangianGrassmannian.coordinateRotate i θ Λ`: the image of `Λ` under the
-  unitary matrix `Matrix.UnitaryGroup.detSection ι i (Circle.exp θ) = diag(1, …, e^{iθ}, …, 1)`,
-  which turns the `i`-th coordinate plane; `coordinateHalfTurn i` is the loop
+  unitary matrix
+  `Matrix.UnitaryGroup.diagonalCircleSmoothHom i (Circle.exp θ) = diag(1, …, e^{iθ}, …, 1)`, which
+  turns the `i`-th coordinate plane; `coordinateHalfTurn i` is the loop
   `s ↦ coordinateRotate i (π s) {x = 0}`, with frame `s ↦ coordinateRotationFrame i (π s)`.
 
 ## Main results
@@ -312,13 +313,13 @@ theorem exists_chartPath {Λ Λ' : ℒ ι}
 /-! ### The coordinate half-turn -/
 
 /-- The rotation of a Lagrangian `Λ` by the diagonal unitary matrix
-`detSection ι i (Circle.exp θ) = diag(1, …, e^{iθ}, …, 1)`, which turns the `i`-th coordinate
-plane `(xᵢ, yᵢ)` by the angle `θ` and fixes the others. -/
+`diagonalCircleSmoothHom i (Circle.exp θ) = diag(1, …, e^{iθ}, …, 1)`, which turns the `i`-th
+coordinate plane `(xᵢ, yᵢ)` by the angle `θ` and fixes the others. -/
 noncomputable def coordinateRotate (i : ι) (θ : ℝ) (Λ : ℒ ι) : ℒ ι :=
-  detSection ι i (Circle.exp θ) • Λ
+  diagonalCircleSmoothHom i (Circle.exp θ) • Λ
 
 theorem coordinateRotate_def (i : ι) (θ : ℝ) (Λ : ℒ ι) :
-    coordinateRotate i θ Λ = detSection ι i (Circle.exp θ) • Λ :=
+    coordinateRotate i θ Λ = diagonalCircleSmoothHom i (Circle.exp θ) • Λ :=
   (rfl)
 
 @[simp]
@@ -333,7 +334,7 @@ theorem coordinateRotate_coordinateRotate (i : ι) (θ φ : ℝ) (Λ : ℒ ι) :
 
 theorem continuous_coordinateRotate (i : ι) (Λ : ℒ ι) :
     Continuous fun θ : ℝ ↦ coordinateRotate i θ Λ :=
-  ((continuous_detSection i).comp Circle.exp.continuous).smul continuous_const
+  ((map_continuous (diagonalCircleSmoothHom i)).comp Circle.exp.continuous).smul continuous_const
 
 /-- The columns of `coordinateRotationFrame i θ` span `coordinateRotate i θ {x = 0}`. -/
 theorem range_coordinateRotationFrame (i : ι) (θ : ℝ) :
@@ -343,7 +344,7 @@ theorem range_coordinateRotationFrame (i : ι) (θ : ℝ) :
       LinearMap.range (toEuclideanLin (fromRows (0 : Matrix ι ι ℝ) 1)) := by
     rw [StdSpace.range_toEuclideanLin_fromRows_one_eq_graphY, StdSpace.graphY_zero, coe_vertical]
   rw [coordinateRotate_def, unitary_smul_def, coe_smul_of_coe_eq _ hV, GLSymplectic.coe_ofUnitary,
-    coe_detSection]
+    coe_diagonalCircleSmoothHom, coe_unitaryTorusHom]
   congr 2
   set D := diagonal fun j ↦ ((Pi.mulSingle i (Circle.exp θ) : ι → Circle) j : ℂ) with hD
   have hR : D.realify = fromBlocks (D.map RCLike.re) (-D.map RCLike.im) (D.map RCLike.im)
@@ -449,9 +450,9 @@ theorem posDef_lagrangianCrossingForm_coordinateRotationFrame_pi_div_two (i : ι
 theorem pathMaslovIndex_coordinateHalfTurn (i : ι) (V : ℒ ι) :
     pathMaslovIndex (coordinateHalfTurn i) V = 1 := by
   let E : unitaryGroup ι ℂ := scalarHom ι ℂ (circleEquivUnitary (Circle.exp (Real.pi / 2)))
-  let g (t : I) : unitaryGroup ι ℂ := detSection ι i (Circle.exp (Real.pi * t)) * E
+  let g (t : I) : unitaryGroup ι ℂ := diagonalCircleSmoothHom i (Circle.exp (Real.pi * t)) * E
   have hg : Continuous g :=
-    (((continuous_detSection i).comp Circle.exp.continuous).comp
+    (((map_continuous (diagonalCircleSmoothHom i)).comp Circle.exp.continuous).comp
       (continuous_const.mul continuous_subtypeVal)).mul
       continuous_const
   have hE : unitaryFrame E = vertical ι := by
@@ -460,7 +461,8 @@ theorem pathMaslovIndex_coordinateHalfTurn (i : ι) (V : ℒ ι) :
     rw [unitaryFrame_mul, hE, coordinateHalfTurn_apply, coordinateRotate_def]
   have hdet (t : I) : ((g t : unitaryGroup ι ℂ) : Matrix ι ι ℂ).det =
       Complex.exp ((Real.pi * t + Fintype.card ι * (Real.pi / 2) : ℝ) * Complex.I) := by
-    rw [Submonoid.coe_mul, det_mul, ← coe_detCircle, detCircle_detSection]
+    rw [Submonoid.coe_mul, det_mul, ← coe_detCircle, coe_diagonalCircleSmoothHom,
+      detCircle_unitaryTorusHom, Fintype.prod_pi_mulSingle']
     simp only [E, coe_scalarHom_eq_smul_one, coe_circleEquivUnitary, det_smul, det_one, mul_one,
       Circle.coe_exp]
     rw [← Complex.exp_natCast_mul, ← Complex.exp_add]

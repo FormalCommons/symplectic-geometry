@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+import TauCeti.Geometry.Manifold.FiberProduct.Manifold
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Sard.Transversality
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diagonal
@@ -26,11 +27,6 @@ that finitely many continuous maps `f i : N → M` are homotopic to smooth maps 
 * `SymplecticGeometry.exists_contMDiff_homotopic_forall_ne`: the statement above.
 * `SymplecticGeometry.exists_contMDiff_homotopic_forall_ne_addCircle`: its case for maps from
   `AddCircle p`, when `2 ≤ dim M`.
-* `SymplecticGeometry.range_mfderiv_sup_ne_top_of_finrank_lt`: if `dim N + dim Z < dim P`, the
-  images of the tangent spaces of `N` and `Z` under maps into `P` never span a tangent space
-  of `P`. Its proof is the dimension count of Tau Ceti's
-  `TauCeti.isTransverseAt_iff_notMem_range`, there for maps into a normed space, here for maps into
-  a manifold, in the form that `ContMDiff.isNullSet_setOf_exists_not_transverse` uses.
 
 ## Proof
 
@@ -43,7 +39,8 @@ into `M × M` is a submersion for `i ≠ j`, so it is transverse to the diagonal
 parametric transversality theorem `ContMDiff.isNullSet_setOf_exists_not_transverse`, the
 parameters whose slice is not transverse to the diagonal form a null set. Away from the finitely
 many such null sets, every slice is transverse to the diagonal, and since
-`dim N + dim M < 2 dim M` it misses the diagonal. The slice at such a parameter is homotopic to
+`dim N + dim M < 2 dim M` it misses the diagonal, by Tau Ceti's dimension count
+`TauCeti.finrank_le_add_finrank_of_transverse`. The slice at such a parameter is homotopic to
 `g₀ i` through the slices along the segment from `0`.
 
 ## References
@@ -62,33 +59,7 @@ namespace SymplecticGeometry
 variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [FiniteDimensional ℝ EN]
   {HN : Type*} [TopologicalSpace HN] {J : ModelWithCorners ℝ EN HN}
   {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
-
-/-- **Dimension count for transversality.** Let `γ : N → P` and `g : Z → P` be maps of manifolds
-modelled on finite-dimensional real spaces, with `dim N + dim Z < dim P`. At any `x : N` and
-`z : Z`, the images of the tangent spaces at `x` and `z` do not span the tangent space of `P`.
-So `γ` can be transverse to `g` only where it misses the range of `g`. -/
-theorem range_mfderiv_sup_ne_top_of_finrank_lt {EZ : Type*} [NormedAddCommGroup EZ]
-    [NormedSpace ℝ EZ] [FiniteDimensional ℝ EZ] {HZ : Type*} [TopologicalSpace HZ]
-    {IZ : ModelWithCorners ℝ EZ HZ} {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
-    {EP : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
-    {HP : Type*} [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} {P : Type*}
-    [TopologicalSpace P] [ChartedSpace HP P]
-    (hdim : finrank ℝ EN + finrank ℝ EZ < finrank ℝ EP) (γ : N → P) (g : Z → P) (x : N) (z : Z) :
-    (mfderiv J IP γ x).range ⊔
-      (((tangentSpaceCast IP (g z) (γ x)).toContinuousLinearMap).comp
-        (mfderiv IZ IP g z)).range ≠ ⊤ := by
-  have : FiniteDimensional ℝ EP := Module.finite_of_finrank_pos (by omega)
-  intro h
-  have h1 := LinearMap.finrank_range_le (mfderiv J IP γ x).toLinearMap
-  have h2 := LinearMap.finrank_range_le
-    (((tangentSpaceCast IP (g z) (γ x)).toContinuousLinearMap).comp (mfderiv IZ IP g z)).toLinearMap
-  have h3 := Submodule.finrank_add_le_finrank_add_finrank (mfderiv J IP γ x).range
-    (((tangentSpaceCast IP (g z) (γ x)).toContinuousLinearMap).comp (mfderiv IZ IP g z)).range
-  rw [h, finrank_top] at h3
-  rw [finrank_tangentSpace] at h1 h2 h3
-  omega
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [IsManifold I ∞ M] [J.Boundaryless]
@@ -165,10 +136,13 @@ theorem exists_contMDiff_homotopic_forall_ne (hdim : finrank ℝ EN < finrank �
         ((continuous_subtypeVal.comp continuous_fst).smul continuous_const))
     · simp [hF0]
     · simp [g]
-  · refine range_mfderiv_sup_ne_top_of_finrank_lt (IZ := I) (IP := I.prod I)
-      (by rw [finrank_prod]; omega) (fun x ↦ Φ i j (x, s)) (fun z : M ↦ (z, z)) x (g i x)
+  · -- The slice is transverse to the diagonal at `(x, g i x)`, which `dim N < dim M` rules out.
+    have hle := finrank_le_add_finrank_of_transverse (IX := J) (IY := I) (IN := I.prod I)
+      (f := fun x ↦ Φ i j (x, s)) (g := fun z : M ↦ (z, z)) (p := (x, g i x))
       (not_not.1 fun h ↦ hs ⟨(i, j), hij⟩
         ⟨⟨x, g i x⟩, Prod.ext (by simp [Φ, g]) (by simpa [Φ, g] using hx.symm), h⟩)
+    rw [finrank_prod] at hle
+    omega
 
 /-- **General position of finitely many loops.** In a Hausdorff manifold `M` of dimension at
 least two, smooth and without boundary, finitely many continuous loops `f i : AddCircle p → M`
