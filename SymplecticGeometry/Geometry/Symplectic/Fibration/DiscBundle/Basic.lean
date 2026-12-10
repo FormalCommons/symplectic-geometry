@@ -210,10 +210,6 @@ open scoped Manifold ContDiff
 
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
-circle. -/
-local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace SymplecticGeometry
 
 namespace PowerBundle

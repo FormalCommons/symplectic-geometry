@@ -898,7 +898,8 @@ theorem linear_lt_sqrt_iff {ℓ a d r : ℝ} (hℓ : 0 ≤ ℓ) (hda : d ^ 2 < a
 
 /-- **The crossing of the square-root and linear shapes** (Cieliebak–Eliashberg, Lemma 4.18).
 For `0 ≤ ℓ` and `d² < a`, the only `r > 0` where `√(ℓ² + a r²) = ℓ + d r` is
-`r = 2 ℓ d / (a - d²)`. -/
+`r = 2 ℓ d / (a - d²)`. The book prints this crossing without the factor `ℓ`, which is right
+only for `ℓ = 1`. -/
 theorem sqrt_eq_linear_iff {ℓ a d r : ℝ} (hℓ : 0 ≤ ℓ) (hda : d ^ 2 < a)
     (hr : 0 < r) : √(ℓ ^ 2 + a * r ^ 2) = ℓ + d * r ↔ r = 2 * ℓ * d / (a - d ^ 2) :=
   eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (sqrt_lt_linear_iff hℓ hda hr)
@@ -930,7 +931,8 @@ theorem linear_lt_quadratic_iff {ℓ b c d r : ℝ} (hℓ : 0 < ℓ) (hc : 0 < c
 
 /-- **The crossing of the quadratic and linear shapes** (Cieliebak–Eliashberg, Lemma 4.18).
 For `0 < ℓ` and `0 < c`, the only `r > 0` where `ℓ + b r + c r² / (2 ℓ) = ℓ + d r` is
-`r = 2 ℓ (d - b) / c`, which is positive when `b < d`. -/
+`r = 2 ℓ (d - b) / c`, which is positive when `b < d`. The book prints this crossing without the
+factor `ℓ`, which is right only for `ℓ = 1`. -/
 theorem quadratic_eq_linear_iff {ℓ b c d r : ℝ} (hℓ : 0 < ℓ) (hc : 0 < c) (hr : 0 < r) :
     ℓ + b * r + c * r ^ 2 / (2 * ℓ) = ℓ + d * r ↔ r = 2 * ℓ * (d - b) / c :=
   eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (quadratic_lt_linear_iff hℓ hc hr)

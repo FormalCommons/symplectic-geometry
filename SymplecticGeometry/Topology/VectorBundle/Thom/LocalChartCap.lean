@@ -79,21 +79,18 @@ variable [∀ b, TopologicalSpace (E b)] [FiberBundle P E] [Zero Q] [T1Space B] 
   [∀ J : Type w, PreservesColimitsOfShape (Discrete J) (tensorLeft M)]
   (k : Type*) [Ring k] [Linear k C] [MonoidalLinear k C] (u : T ⟶ R ⊗ S') (μ : M ⊗ S' ⟶ N)
 
-/-- **The cap product of an excisive couple, carried through the chart of the total space.** Let
-`a ∈ Hʳ(E, E ∖ 0)` and `a' ∈ Hʳ(P × Q, (P ∖ 0) × Q)` have the same pull-back to
-`(P × S, (P ∖ 0) × S)`, along the chart and along the inclusion. Then, for `r + q = n`, carrying a
-class of `Hₙ(P × Q, P × Q ∖ 0)` to `Hₙ(E, E ∖ 0_b)` by the chart, reading it relative to
-`E ∖ 0 ∪ E ∖ E_b`, capping with `a` by the cap product of the excisive couple `(E ∖ 0, E ∖ E_b)`,
-pushing forward along the projection to `H_q(B, B ∖ b)` and reading the result in `c` (excision to
-the source of `c`, then `c`) is reading the class relative to `(P ∖ 0) × Q ∪ P × (Q ∖ 0)`, capping
-with `a'` by the cap product of the couple `((P ∖ 0) × Q, P × (Q ∖ 0))` and pushing forward along
-the second projection to `H_q(Q, Q ∖ 0)`. -/
-theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
+/- The statement of `localChartLocalHomologyIso_hom_comp_singularRelativeCap` for a morphism `p`
+equal to the bundle projection. The sets cut out by `thomPairProj` live in the ambient space of the
+Thom pair, which `rw` does not see through; with `p` a variable, `subst` replaces it by the
+projection written out, in the statement and in its proofs at once. -/
+private theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_of_eq
+    (p : TopCat.of (TotalSpace P E) ⟶ TopCat.of B)
+    (hp : p = TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩) (hS : IsOpen S)
     (hSc : S ⊆ c.target) (hSe : MapsTo c.symm S e.baseSet) (hb : b ∈ c.source) (hcb : c b = 0)
     (h0 : (0 : Q) ∈ S)
     (hU : IsOpen ((↑) ⁻¹' (zeroSectionCompl P E : Set (TopCat.of (TotalSpace P E))) :
       Set ↥((zeroSectionCompl P E : Set (TopCat.of (TotalSpace P E))) ∪
-        TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹' ({b}ᶜ : Set (TopCat.of B)))))
+        p ⁻¹' ({b}ᶜ : Set (TopCat.of B)))))
     {r q n : ℕ} (hn : r + q = n)
     (a : (TopPair.ofSubset (X := TopCat.of (TotalSpace P E))
       (zeroSectionCompl P E)).singularCohomology R k M r)
@@ -110,15 +107,14 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
             TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of (TotalSpace P E))
           (localChart_preimage_zeroSectionCompl hSe).superset) r a) :
     (localChartLocalHomologyIso T hS hSc hSe hb hcb h0 n).hom ≫
-        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-          (zeroSectionCompl_union_compl_preimage_singleton b).superset hv) T n ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦ by
+          subst hp; exact (zeroSectionCompl_union_compl_preimage_singleton b).superset hv) T n ≫
         TopCat.singularRelativeCap k u μ _
-          (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-          hU ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
+          (p ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
+          hU ((isOpen_compl_singleton.preimage p.hom.continuous).preimage
             continuous_subtypeVal) r q n hn a ≫
         TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
-            (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def]) N q ≫
+          (TopPair.ofSubsetMap p (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) N q ≫
         ((localHomologyIsoOfIsOpenEmbedding N c.open_source.isOpenEmbedding_subtypeVal
           ⟨b, hb⟩ q).inv : localHomology N {b} q ⟶ _) ≫
         localHomologyMap N c.sourceRestrict
@@ -134,7 +130,7 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
           r q n hn a' ≫
         TopPair.singularHomologyMap
           (TopPair.ofSubsetMap (snd (TopCat.of P) (TopCat.of Q)) (mapsTo_preimage _ _)) N q := by
-  simp only [thomPairProj_def]
+  subst hp
   have hW := (isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × Q)
   have h0' : ((0, 0) : P × Q) ∈ univ ×ˢ S := mk_mem_prod (mem_univ _) h0
   have hpt := (localChart_preimage_singleton_zeroSection hS hSc hSe hb hcb h0).subset
@@ -214,6 +210,65 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
   -- The two sides differ only by the local definitions `ι`, `VW` and `j`, and by the second
   -- projection of the product `TopCat.of P ⊗ TopCat.of Q`, which is `Prod.snd` by definition.
   exact h3
+
+
+/-- **The cap product of an excisive couple, carried through the chart of the total space.** Let
+`a ∈ Hʳ(E, E ∖ 0)` and `a' ∈ Hʳ(P × Q, (P ∖ 0) × Q)` have the same pull-back to
+`(P × S, (P ∖ 0) × S)`, along the chart and along the inclusion. Then, for `r + q = n`, carrying a
+class of `Hₙ(P × Q, P × Q ∖ 0)` to `Hₙ(E, E ∖ 0_b)` by the chart, reading it relative to
+`E ∖ 0 ∪ E ∖ E_b`, capping with `a` by the cap product of the excisive couple `(E ∖ 0, E ∖ E_b)`,
+pushing forward along the projection to `H_q(B, B ∖ b)` and reading the result in `c` (excision to
+the source of `c`, then `c`) is reading the class relative to `(P ∖ 0) × Q ∪ P × (Q ∖ 0)`, capping
+with `a'` by the cap product of the couple `((P ∖ 0) × Q, P × (Q ∖ 0))` and pushing forward along
+the second projection to `H_q(Q, Q ∖ 0)`. -/
+theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
+    (hSc : S ⊆ c.target) (hSe : MapsTo c.symm S e.baseSet) (hb : b ∈ c.source) (hcb : c b = 0)
+    (h0 : (0 : Q) ∈ S)
+    (hU : IsOpen ((↑) ⁻¹' (zeroSectionCompl P E : Set (TopCat.of (TotalSpace P E))) :
+      Set ↥((zeroSectionCompl P E : Set (TopCat.of (TotalSpace P E))) ∪
+        thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))))
+    {r q n : ℕ} (hn : r + q = n)
+    (a : (TopPair.ofSubset (X := TopCat.of (TotalSpace P E))
+      (zeroSectionCompl P E)).singularCohomology R k M r)
+    (a' : (TopPair.ofSubset
+      (fst (TopCat.of P) (TopCat.of Q) ⁻¹' ({0}ᶜ : Set (TopCat.of P)))).singularCohomology R k M r)
+    (ha : TopPair.singularCohomologyMap
+        (TopPair.ofSubsetMap (B := {x | x.val.1 ≠ 0})
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+            TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of P ⊗ TopCat.of Q)
+          fun _ hw ↦ hw) r a' =
+      TopPair.singularCohomologyMap
+        (TopPair.ofSubsetMap (B := {x | x.val.1 ≠ 0})
+          (TopCat.ofHom ⟨e.localChart c S, (isOpenEmbedding_localChart hS hSc hSe).continuous⟩ :
+            TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of (TotalSpace P E))
+          (localChart_preimage_zeroSectionCompl hSe).superset) r a) :
+    (localChartLocalHomologyIso T hS hSc hSe hb hcb h0 n).hom ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
+          (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv) T n ≫
+        TopCat.singularRelativeCap k u μ _
+          (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
+          hU ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
+            continuous_subtypeVal) r q n hn a ≫
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (thomPairProj P E)
+            (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) N q ≫
+        ((localHomologyIsoOfIsOpenEmbedding N c.open_source.isOpenEmbedding_subtypeVal
+          ⟨b, hb⟩ q).inv : localHomology N {b} q ⟶ _) ≫
+        localHomologyMap N c.sourceRestrict
+          (hcb ▸ (c.sourceRestrict_preimage_singleton hb).subset) q =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap _
+          (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl
+            (0 : P) (0 : Q))) T n ≫
+        TopCat.singularRelativeCap k u μ
+          (fst (TopCat.of P) (TopCat.of Q) ⁻¹' ({0}ᶜ : Set (TopCat.of P)))
+          (snd (TopCat.of P) (TopCat.of Q) ⁻¹' ({0}ᶜ : Set (TopCat.of Q)))
+          (TopCat.isOpen_subtypeVal_preimage_preimage_fst_union isOpen_compl_singleton)
+          (TopCat.isOpen_subtypeVal_preimage_preimage_snd_union isOpen_compl_singleton)
+          r q n hn a' ≫
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (snd (TopCat.of P) (TopCat.of Q)) (mapsTo_preimage _ _)) N q := by
+  exact localChartLocalHomologyIso_hom_comp_singularRelativeCap_of_eq k u μ _ (thomPairProj_def P E)
+    hS hSc hSe hb hcb h0 hU hn a a' ha
 
 end Bundle.Trivialization
 

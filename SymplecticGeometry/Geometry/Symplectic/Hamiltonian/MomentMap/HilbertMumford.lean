@@ -363,8 +363,8 @@ theorem momentWeight_eq_moment_iff (h : IsComplexifiedAction C J)
 omit [CompactSpace M] [ContMDiffSMul IC I' ∞ Gc M]
   [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **Moment weights under `G`.** For a complexified action, with `-μ` an equivariant moment map
-for `σ` and `G` connected, `w_μ(u x, Ad u ξ) = w_μ(x, ξ)` for every `u : G`. -/
-theorem momentWeight_toHom_smul [FiniteDimensional ℝ E] [ConnectedSpace G]
+for `σ`, `w_μ(u x, Ad u ξ) = w_μ(x, ξ)` for every `u : G`. -/
+theorem momentWeight_toHom_smul [FiniteDimensional ℝ E]
     (h : IsComplexifiedAction C J) (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x) (u : G) (x : M)
     (ξ : GroupLieAlgebra I G) :
     momentWeight C μ (C.toHom u • x) (Lie.tangentAd (I := I) u ξ) = momentWeight C μ x ξ := by
@@ -487,9 +487,9 @@ theorem momentWeight_eq_moment_limitPoint (h : IsComplexifiedAction C J)
   exact tendsto_nhds_unique (tendsto_momentWeight h hμ hg p ξ)
     ((hc.tendsto _).comp (tendsto_limitPoint h hμ hg p ξ))
 
-/-- **Limit points under `G`.** Under the hypotheses of `tendsto_limitPoint`, with `G` connected,
+/-- **Limit points under `G`.** Under the hypotheses of `tendsto_limitPoint`,
 `(u x)⁺_{Ad u ξ} = u x⁺_ξ` for every `u : G`. -/
-theorem limitPoint_toHom_smul [ConnectedSpace G] (h : IsComplexifiedAction C J)
+theorem limitPoint_toHom_smul (h : IsComplexifiedAction C J)
     (hμ : σ.IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace 𝓘(ℝ, E') x), ⟪u, w⟫ = σ.eval₂ x u (J x w))
     (u : G) (x : M) (ξ : GroupLieAlgebra I G) :
@@ -609,7 +609,6 @@ open _root_.Bundle
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [ConnectedSpace G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC}
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -624,7 +623,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 open scoped RealInnerProductSpace
 
-omit [ConnectedSpace G] in
 /-- **The slope identity.** For a complexified action on a compact manifold, with `-μ` an
 equivariant moment map for `σ` and the metric `g(u, w) = σ(u, J w)`, the derivative of
 `t ↦ Φ_p (C.expI (-(t • ξ)))`, the Kempf–Ness function along `exp (-i t ξ)`, tends to
@@ -641,7 +639,6 @@ theorem tendsto_deriv_kempfNessFunction (h : IsComplexifiedAction C J)
   rw [hd]
   exact (tendsto_momentWeight h hμ.toIsMomentMap hg p ξ).neg
 
-omit [ConnectedSpace G] in
 /-- Along `t ↦ C.expI (-(t • ξ))`, the Kempf–Ness function decreases with slope at least
 `w_μ(p, ξ)`: `Φ_p (C.expI (-(t • ξ))) ≤ -(w_μ(p, ξ) * t)` for `t ≥ 0`, under the hypotheses of
 `tendsto_deriv_kempfNessFunction`. -/
@@ -657,7 +654,6 @@ theorem kempfNessFunction_expI_neg_smul_le (h : IsComplexifiedAction C J)
   simp only [zero_smul, neg_zero, C.expI_zero, kempfNessFunction_one, sub_zero] at this
   linarith
 
-omit [ConnectedSpace G] in
 /-- If the moment weight `w_μ(p, ξ)` is positive, then the Kempf–Ness function `Φ_p` is not
 bounded below, under the hypotheses of `tendsto_deriv_kempfNessFunction`: along
 `t ↦ C.expI (-(t • ξ))` it is at most `-(w_μ(p, ξ) * t)` for `t ≥ 0`. -/
@@ -673,7 +669,6 @@ theorem not_bddBelow_kempfNessFunction_of_momentWeight_pos (h : IsComplexifiedAc
   rw [mul_div_cancel₀ _ hw.ne'] at hup
   linarith [(hm ⟨_, rfl⟩).trans hup, neg_abs_le m]
 
-omit [ConnectedSpace G] in
 /-- **The asymptotic slope of the Kempf–Ness function.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, `Φ_p (C.expI (-(s • ξ))) / s` tends to `-w_μ(p, ξ)` as
 `s → ∞`. -/
@@ -687,7 +682,6 @@ theorem tendsto_kempfNessFunction_expI_neg_smul_div (h : IsComplexifiedAction C 
     (.of_forall (hasDerivAt_kempfNessFunction_expI_neg_smul C μ p h hμ hg ξ))
     (tendsto_momentWeight h hμ.toIsMomentMap hg p ξ).neg
 
-omit [ConnectedSpace G] in
 /-- **A linear bound gives a weight.** Under the hypotheses of `tendsto_deriv_kempfNessFunction`,
 if `Φ_p (C.expI (s • ζ)) ≤ -(c * s)` for every `s > 0`, then `c ≤ w_μ(p, -ζ)`. -/
 theorem le_momentWeight_neg_of_kempfNessFunction_expI_smul_le (h : IsComplexifiedAction C J)
@@ -704,7 +698,7 @@ theorem le_momentWeight_neg_of_kempfNessFunction_expI_smul_le (h : IsComplexifie
       (div_le_iff₀ hs).2 (by linarith [hc s hs]))
   linarith
 
-omit [ConnectedSpace G] [FiniteDimensional ℝ E'] [MulAction G M] [ContMDiffSMul I I' ∞ G M]
+omit [FiniteDimensional ℝ E'] [MulAction G M] [ContMDiffSMul I I' ∞ G M]
   [ContMDiffSMul IC I' ∞ Gc M] [RiemannianBundle (fun x : M ↦ TangentSpace I' x)] in
 /-- **Kempf–Ness functions along a convergent curve.** On a compact manifold, with `-μ` a moment
 map for `σ`, if `k` converges along `l`, then `Φ_p (k s)` is eventually bounded along `l`,
@@ -735,7 +729,6 @@ theorem exists_eventually_abs_kempfNessFunction_le
   exact (abs_kempfNessFunction_expI_mul_toHom_le C μ p hBs
     (LinearMap.BilinForm.isNonneg_of_posDef hBp) hL' _ _).trans hs
 
-omit [ConnectedSpace G] in
 /-- **Moment weights under the parabolic subgroup.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, `w_μ(q x, ξ) = w_μ(x, ξ)` for every `q` in the
 parabolic subgroup `C.parabolic ξ`. -/
@@ -792,7 +785,7 @@ theorem exists_momentWeight_smul_eq_moment_of_forall_expI_smul_eq [CompactSpace 
     momentWeight_eq_moment_iff h hμ.toIsMomentMap hg]
   exact hx
 
-omit [ConnectedSpace G] [CompactSpace M] [ContMDiffSMul IC I' ∞ Gc M]
+omit [CompactSpace M] [ContMDiffSMul IC I' ∞ Gc M]
   [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **Splitting a polystable point.** For a complexified action, with `-μ` an equivariant moment
 map for `σ`, if `p` is polystable then for every `ξ` there are `q` in the parabolic subgroup
@@ -809,7 +802,6 @@ theorem IsPolystable.exists_mem_parabolic_smul_eq [CompactSpace G] (h : IsComple
   · rw [h.moment_toHom_smul hμ, hg0, map_zero]
   · rw [smul_smul, ← hgu, inv_smul_smul]
 
-omit [ConnectedSpace G] in
 /-- **A polystable point of weight zero.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, with `G` compact, if `p` is polystable and
 `w_μ(p, ξ) = 0`, then `p = q • x` for some `q` in the parabolic subgroup `C.parabolic ξ` and
@@ -824,7 +816,6 @@ theorem IsPolystable.exists_mem_parabolic_smul_eq_of_momentWeight_eq_zero [Compa
   rw [hx0, LinearMap.zero_apply, ← hw,
     momentWeight_smul_of_mem_parabolic h hμ hg (⟨q, hq⟩ : C.parabolic ξ)]
 
-omit [ConnectedSpace G] in
 /-- **Polystable points have nonpositive weights.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, with `G` compact, if `p` is polystable then `w_μ(p, ξ) ≤ 0`
 for every `ξ` in the Lie algebra of `G`. -/
@@ -838,10 +829,9 @@ theorem IsPolystable.momentWeight_nonpos [CompactSpace G] (h : IsComplexifiedAct
   rw [momentWeight_smul_of_mem_parabolic h hμ hg (⟨q, hq⟩ : C.parabolic ξ)]
   simpa [hx0] using momentWeight_le h hμ.toIsMomentMap hg x ξ
 
-omit [ConnectedSpace G] in
 /-- **The moment-weight inequality.** For a complexified action on a compact manifold, with `-μ`
 an equivariant moment map for `σ`, the metric `g(u, w) = σ(u, J w)` and a symmetric, nonnegative,
-nondegenerate, `Ad`-invariant form `B` on the Lie algebra of the connected group `G`,
+nondegenerate, `Ad`-invariant form `B` on the Lie algebra of `G`,
 `w_μ(p, ξ) ≤ √(B ξ ξ) * √(‖μ (g • p)‖²)` for every `ξ` and every `g : Gc`, where `‖μ x‖²` is
 `momentNormSq μ (B.toDual hB).symm x`: both norms are those of `B`. -/
 theorem momentWeight_le_mul_norm (h : IsComplexifiedAction C J)
@@ -883,7 +873,6 @@ theorem momentWeight_le_mul_norm (h : IsComplexifiedAction C J)
     fun _ _ ↦ le_rfl
   linarith
 
-omit [ConnectedSpace G] in
 /-- **Stable points have negative weights.** For a complexified action on a compact Hausdorff
 manifold without boundary, with `G` compact, `-μ` an equivariant moment map for `σ` and the
 metric `g(u, w) = σ(u, J w)`, if `p` is stable then `w_μ(p, ξ) < 0` for every nonzero `ξ` in
@@ -903,7 +892,6 @@ theorem IsStable.momentWeight_neg [CompactSpace G] [T2Space M] [BoundarylessMani
   exact (h.discreteTopology_stabilizer_iff_of_moment_eq_zero hμ hg hx0).1 hd ξ
     ((h.expI_smul_smul_eq_self_iff).1 hx)
 
-omit [ConnectedSpace G] in
 /-- **Limit points of polystable points.** For a complexified action on a compact Hausdorff
 manifold, with `G` compact, `-μ` an equivariant moment map for `σ` and the metric
 `g(u, w) = σ(u, J w)`, if `p` is polystable and `w_μ(p, ξ) = 0`, then the limit point `p⁺_ξ`
@@ -933,7 +921,7 @@ open _root_.Bundle
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -952,7 +940,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 open scoped RealInnerProductSpace
 
-omit [ConnectedSpace G] in
 /-- **Semistable points have nonpositive weights.** In the Kähler setting of
 `isSemistable_iff_bddBelow_kempfNessFunction`, if `p` is semistable then `w_μ(p, ξ) ≤ 0` for
 every `ξ` in the Lie algebra of `G`, in particular for every `ξ ∈ nonzeroPeriods I G`. -/
@@ -1087,7 +1074,7 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G] [BoundarylessManifold I G]
+  [CompactSpace G] [T2Space G] [BoundarylessManifold I G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC}
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -1103,7 +1090,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {C : LieComplexification I G IC Gc} {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
 /-- **A weight-zero direction whose limit point leaves the orbit.** Under the hypotheses of
-`tendsto_limitPoint`, with `-μ` equivariant and `G` connected, suppose that some `y` in the
+`tendsto_limitPoint`, with `-μ` equivariant, suppose that some `y` in the
 `Gc`-orbit of `p` and some `ζ ∈ nonzeroPeriods I G` have `C.expI (t • ζ) • y → x` as `t → ∞`,
 where `μ x = 0` and `x` is not in the orbit of `p`. Then some `ξ ∈ nonzeroPeriods I G` has
 `w_μ(p, ξ) = 0` and its limit point `p⁺_ξ` is not in the orbit of `p`. -/
@@ -1144,7 +1131,7 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -1161,9 +1148,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-omit [ConnectedSpace G] in
 /-- **A destabilizing period.** Under the hypotheses of `tendsto_limitPoint`, with `-μ`
-equivariant, `G` connected and without boundary, and `B` a positive definite `Ad`-invariant
+equivariant, `G` without boundary, and `B` a positive definite `Ad`-invariant
 symmetric form on the Lie algebra, if `p` is not semistable then some `λ ∈ nonzeroPeriods I G`
 has `0 < w_μ(p, λ)`. -/
 theorem exists_momentWeight_pos_of_not_isSemistable [BoundarylessManifold I G]
@@ -1210,7 +1196,6 @@ theorem exists_momentWeight_pos_of_not_isSemistable [BoundarylessManifold I G]
   rw [momentWeight_smul_of_nonneg h hμ.toIsMomentMap hg p l hc.le] at hw
   exact ⟨l, hl, pos_of_mul_pos_right hw hc.le⟩
 
-omit [ConnectedSpace G] in
 /-- **The semistable Hilbert–Mumford criterion.** Under the hypotheses of `tendsto_limitPoint`,
 with `σ` closed and `G`-invariant, `-μ` equivariant, the model of `G` without
 boundary, and `B` a positive definite `Ad`-invariant symmetric form on the Lie algebra, a point

@@ -117,49 +117,41 @@ Each entry has this form:
   and 2.5.2, was read in no copy.
 - **Issue:** #16, #16158.
 
-### Crossing form: the frame expression, not the Lagrangian complement
+### Crossing form: no identification of the tangent space with quadratic forms
 
 - **Kind:** `difference`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
   of Lagrangian subspaces*, the quadratic form $Q_t$; [RobbinSalamon1993],
   Theorem 1.1.
-- **Difference:** Theorem 1.1 of Robbin–Salamon describes the form $Q$ that
-  a curve $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ in
-  three parts. Part (1) builds it from a Lagrangian complement $W$ of
-  $\Lambda$: for $v\in\Lambda$ and small $t$ let $w(t)\in W$ satisfy
-  $v+w(t)\in\Lambda(t)$, and set
-  $Q(v)=\frac{d}{dt}\big|_{t=0}\,\omega(v,w(t))$; the claim is that $Q$ does
-  not depend on $W$. Part (2) gives, for a frame $(X(t),Y(t))$ and
-  $v=(X(0)u,Y(0)u)$, the value
-  $Q(v)=\langle X(0)u,\dot Y(0)u\rangle-\langle Y(0)u,\dot X(0)u\rangle$.
-  Part (3) is the naturality $Q(\Psi\Lambda,\Psi\hat\Lambda)\circ\Psi
-  =Q(\Lambda,\hat\Lambda)$ for symplectic $\Psi$. The library takes the
-  expression of part (2) as its definition:
-  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+- **Difference:** Robbin–Salamon read the form $Q$ that a curve
+  $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ as the image
+  of its velocity under an identification of the tangent space
+  $T_\Lambda\mathcal{L}(n)$ with the quadratic forms on $\Lambda$, which they
+  set up before Theorem 1.1. The library does not set up that
+  identification. It defines $Q$ by the frame expression of part (2) of the
+  theorem: `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
   $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
-  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`), and for
-  $V$ the whole space it is $Q$ on all of $\Lambda$ in the coordinates of
-  the frame. It proves that this does not depend on the frame
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`). It
+  proves that this does not depend on the frame
   (`SymplecticGeometry.lagrangianCrossingForm_mul_apply`, a conjunct of the
   milestone theorem
   `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`, and
-  `lagrangianCrossingForm_mul_equivalent`), and part (3) up to isometry
-  (`lagrangianCrossingForm_symplectic_mul_equivalent`). Part (1) is not
-  proved: neither the library nor `design/maslov-index.md` defines $Q$
-  through a complement $W$ or shows that this agrees with the frame
-  expression. The module docstring of Tau Ceti's
-  `TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` remarks that the
-  complement description is the frame that sends $v\in\Lambda$ to
-  $v+w(s)$, so that part (1) would follow from the independence of the
-  frame, but no declaration there states it either. Nor does the library
-  set up the identification of the tangent space $T_\Lambda\mathcal{L}(n)$
-  with the quadratic forms on $\Lambda$ that the paper states before the
-  theorem. The milestone's statement, which
-  asks for the frame expression and its independence of the frame, is met.
-- **Compared with:** the source itself: Theorem 1.1 and its proof, read in
-  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
-  the plan links under the milestone.
-- **Issue:** #16379.
+  `lagrangianCrossingForm_mul_equivalent`), part (3) up to isometry
+  (`lagrangianCrossingForm_symplectic_mul_equivalent`), and part (1): the
+  form defined through a complement $W$ of $\Lambda$,
+  `SymplecticGeometry.complementCrossingForm`, equals the frame expression
+  for every complement, Lagrangian or not
+  (`complementCrossingForm_eq_lagrangianCrossingForm`), so it does not depend
+  on $W$. The library's form is a function on $\Lambda$ attached to a path
+  with a differentiable frame, not a function of a tangent vector of
+  $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
+  expression and its independence of the frame, is met.
+- **Compared with:** for #16379, the source itself: Theorem 1.1 and its
+  proof, read in the preprint of [RobbinSalamon1993] dated August 1992, the
+  free copy that the plan links under the milestone. For #16533, part (1)
+  was compared with the account of it in the earlier text of this entry,
+  not with the source.
+- **Issue:** #16379, #16533.
 
 ### Hörmander index: only its independence of the path
 
@@ -612,7 +604,8 @@ Each entry has this form:
   module docstring of `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`
   credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
   `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
-  credit for the top class and for $c_1$;
+  credit for the top class and for $c_1$, and `Tensor.lean` and `Core.lean`
+  there credit for $c_1$ of a tensor product of line bundles;
   *The bases* in `design/chern-classes.md`.
 - **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
   bundle over a paracompact base (the standing convention of his Chapter 3),
@@ -650,20 +643,31 @@ Each entry has this form:
   `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
   Euler class and $c_1$ as `TauCeti.firstChernClass`
   (`chernClass_finrank_eq_complexEulerClass`,
-  `chernClass_one_eq_firstChernClass`). That the properties of Theorem 3.2
-  determine the classes is neither in the library nor in
-  `design/chern-classes.md`. The design takes compact bases because every
-  base of *Projective hypersurfaces* is compact, and the plan asks for
-  nothing more.
+  `chernClass_one_eq_firstChernClass`). So does the first Chern class of a
+  tensor product of complex line bundles, $c_1(L\otimes L')=c_1(L)+c_1(L')$,
+  for bundles (`chernClass_one_tensorProduct`) and for Tau Ceti's
+  finite-rank cores (`TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`),
+  which `Tensor.lean` and `Core.lean` credit to Milnor–Stasheff, whose
+  account takes no compact base. The two other results of `Core.lean`,
+  `TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq` and
+  `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
+  `[CompactSpace B]` too, since they rest on `chernClass_congr` and
+  `SymplecticGeometry.Bundle.chernClass_trivial` above.
+  That the properties of Theorem 3.2 determine the classes is neither in
+  the library nor in `design/chern-classes.md`. The design takes compact
+  bases because every base of *Projective hypersurfaces* is compact, and
+  the plan asks for nothing more.
 - **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
   `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
   convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
   Theorem 4D.1, in the free copy on its author's web page, which has no key
   in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
-  which `EulerClass.lean` and `FirstChernClass.lean` cite, and
+  which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
+  `Core.lean` cite, and
   [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
-  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` cite.
-- **Issue:** #16213.
+  `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
+  `Tensor.lean` cite.
+- **Issue:** #16213, #16393.
 
 ### Euler number of the tangent bundle in positive dimension only
 
@@ -990,28 +994,6 @@ Each entry has this form:
   boundaryless manifold, which would give the page's hypotheses, is not proved.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
 - **Issue:** #16159.
-
-### The group is connected in the Kähler stability milestones
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
-  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2,
-  Theorems 12.2, 12.5 and 12.6.
-- **Difference:** the plan takes $G$ compact and connected, and so does the
-  milestone `hilbertMumford` (`KempfNess/NumericalCriterion.lean`), through
-  `[ConnectedSpace G]`, as do some library lemmas it rests on, such as
-  `momentWeight_toHom_smul` (`MomentMap/HilbertMumford.lean`). The milestone
-  `kempfNess` (`KempfNess/Stability.lean`) and
-  `isSemistable_iff_momentWeight_nonpos` hold for every compact $G$.
-  The source's results cited for them hold for any compact subgroup $G$ of
-  $\mathrm U(n)$: it asks for connectedness only in its chapter on
-  rationality, and remarks in Chapter 4 that for connected $G$ the
-  normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
-  that is not connected the milestone says nothing, while the source's
-  theorems apply.
-- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
-  that `references.bib` links), and the plan.
-- **Issue:** #16170.
 
 ### The Hilbert–Mumford criteria test only nonzero periods
 
@@ -2011,6 +1993,126 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Cieliebak–Eliashberg's Weinstein homotopies with a single regular barrier
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.6, Definition 11.19 and the
+  definition of simple and composed Morse homotopies after it (author
+  version, p. 246), with Definition 11.5; the notion of homotopy in
+  Theorem 1.1 (a) and in *Passage between Stein and Weinstein structures*
+  in `atlas/constructing-symplectic-manifolds.md`, whose notes for
+  formalizers point to these places.
+- **Difference:** on a manifold, the book calls a family of functions
+  $\varphi_t$ a simple Morse homotopy when smooth functions
+  $c_1 < c_2 < \cdots$ on $[0,1]$ exist with $c_k(t)$ a regular value of
+  $\varphi_t$ and $\bigcup_k\{\varphi_t \le c_k(t)\} = V$, and a Morse
+  homotopy when it is a composition of finitely many simple ones; a
+  Weinstein homotopy is a smooth family of Weinstein structures whose
+  functions form a Morse homotopy, and Liouville homotopies (Definition
+  11.5) are composed of simple ones in the same way. Figure 11.1 shows a
+  composition of two simple homotopies that is not simple. So the book's
+  relation of being Weinstein homotopic is transitive. The library's
+  `IsWeinsteinHomotopy` (`Geometry/Symplectic/Weinstein/Homotopy.lean`)
+  asks for one sequence of levels on all of $[0,1]$
+  (`IsRegularBarrier`, with $c_k \to \infty$ uniformly, which for
+  exhausting functions is the book's union condition): it is the book's
+  simple case. `AreWeinsteinHomotopic` means joined by one such homotopy.
+  It is reflexive and symmetric, and two homotopies concatenate by
+  `IsWeinsteinHomotopy.trans` and
+  `IsWeinsteinHomotopy.areWeinsteinHomotopic_trans` only when their
+  barriers agree at the seam; the library does not claim that the
+  relation is transitive.
+
+  On a manifold, the two notions ask the same of the critical points of
+  each member: the book's formulation by exhaustions asks of each
+  $\varphi_t$ only that its critical points be Morse or birth–death, and
+  the library's `IsWeinsteinHomotopy` asks that each member be an
+  `IsWeinsteinStructure`, whose function is generalized Morse (see the
+  module docstring of `Geometry/Symplectic/Weinstein/Basic.lean` and
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*). The
+  finitely many separated birth–death times of Smale homotopies
+  (Definition 9.32) are asked only on a cobordism; at most, the
+  description of a simple homotopy through Smale homotopies could be
+  read as such a condition on each piece between two consecutive levels.
+  The members differ instead in the gradient-like condition: each member
+  of a homotopy of the book satisfies (9.9) with a constant $\delta$,
+  while `IsGradientLike` lets $\delta$ be a positive continuous function,
+  as *Cieliebak–Eliashberg's gradient-like condition with a constant*
+  says. So neither notion contains the other: the book's has several
+  barriers where the library's has one, and the library's allows members
+  that meet (9.9) with no constant $\delta$. A library homotopy whose
+  members all satisfy (9.9) with a constant $\delta$, for instance one
+  whose members each have finitely many critical points, is a Weinstein
+  homotopy of the book, and a Weinstein homotopy of the book is a chain
+  of finitely many library homotopies, each starting where the one
+  before ends. The milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
+  homotopy exists in the library's sense, so its conclusion is not
+  comparable with the book's.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Theorem 1.1, Definition 9.32,
+  Definition 11.5, §11.6 with Definition 11.19, the paragraph after it and
+  Figure 11.1.
+- **Issue:** #16361.
+
+### Cieliebak–Eliashberg's gradient-like condition with a constant
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
+  11.10, with the definition of a Weinstein structure in the introduction
+  (p. 4); for the Weinstein structures of *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
+  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
+  metric and some constant $\delta > 0$. The library's `IsGradientLike`
+  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
+  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
+  positive continuous function. The book's condition implies the
+  library's. The converse holds on a compact set, where $\delta$ has a
+  positive minimum, and away from the zeros of $X$, where the metric
+  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
+  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
+  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
+  combinations of metrics, since $|d\varphi|^2$ is a convex function of
+  the metric. So the two agree for Weinstein domains (the field points
+  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
+  and for Weinstein structures with finitely many critical points. They
+  differ near infinitely many zeros: on the disjoint union of planes
+  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
+  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
+  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
+  condition, with $\delta$ constant on each plane, but no metric gives a
+  constant: at the zero of the $k$-th plane, averaging the linearized
+  inequality over the unit circle bounds $\delta$ by a multiple of
+  $1/k$. (The example is disconnected; a connected one was not
+  checked.) Of the milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
+  takes a Weinstein structure in the library's sense, so it assumes less
+  than the book, but the members of its homotopy are also Weinstein
+  structures only in that sense. The first half concludes only the
+  library's condition, although $X_\psi$ is the gradient of $\psi$ for
+  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
+  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
+  introduction's definition are those of the library: an exhausting
+  function is a proper one bounded below; birth–death points are the
+  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function*; and for a domain, `IsWeinsteinDomain` asks that the
+  function be constant on the boundary and below that value inside, with
+  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
+  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
+  the upper boundary, and the inequality inside because the function has
+  no interior maximum in positive dimension, a zero of a Liouville field
+  having index at most half the dimension (Lemma 11.13 (a)).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
+  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
+  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
+  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
+  cites, was read in no copy.
+- **Issue:** #16361.
+
 ### Donaldson's hypersurfaces on connected manifolds of dimension at least four
 
 - **Kind:** `difference`.
@@ -3004,6 +3106,30 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` (version 2.2, November 2017).
 - **Issue:** #16179.
 
+### Cieliebak–Eliashberg's Corollary 12.13 as the standard handle at one critical point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Corollary 12.13 (p. 264 of
+  the authors' version).
+- **Difference:** the book deduces from Proposition 12.12 that a Weinstein
+  structure with hyperbolic and embryonic critical points is homotopic to
+  one that is Stein, near all its critical points, for a complex structure
+  given in advance. The theorem that `Handle/Homotopy/CriticalPoint.lean`
+  calls Corollary 12.13,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`,
+  treats one nondegenerate critical point `p`: with the form fixed, it ends
+  at `modelHandleField k m` and `f p + modelHandle k m a b`, read near `p`
+  through a chart in which `ω` is constant and a linear isomorphism with
+  `ℂᵏ × ℂᵐ`. It says nothing of a complex structure, which it neither takes
+  as data nor shows the end to be Stein for; the point model is made Stein
+  in `Handle/SteinGerm.lean`, for the route of Proposition 13.12. Neither
+  the library nor `design/stein-weinstein.md` has the corollary at all
+  critical points at once, nor its embryonic case (see *Cieliebak–Eliashberg's
+  Proposition 12.12 only at nondegenerate critical points*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.12 and Corollary 12.13.
+- **Issue:** #16359.
+
 ### Cieliebak–Eliashberg's Corollary 4.4 without its homotopy
 
 - **Kind:** `difference`.
@@ -3030,6 +3156,36 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: the statement of Corollary 4.4.
 - **Issue:** #16188.
 
+### Cieliebak–Eliashberg's Lemma 12.9 only at a point and along a disc
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.3, Lemma 12.9 (p. 260–261 of
+  the authors' version).
+- **Difference:** the book's lemma takes an isotropic submanifold `L`,
+  possibly with boundary, a compact `K ⊆ L`, and two Liouville fields `X`
+  and `X_loc` tangent to `L` and gradient-like for a function that is
+  transversely nondegenerate along `L`; it gives Liouville fields `X_t`,
+  tangent to `L` and gradient-like, equal to `X` off `V_loc` and on
+  `L ∩ {X_loc = X}`, and equal to `(1 - t) X + t X_loc` near `K` for every
+  `t`. The library proves two cases, both with a fixed function, in
+  `Handle/Homotopy/LiouvilleField.lean`:
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`, for `L`
+  a point `p` that is a nondegenerate critical point or the centre of a
+  birth–death chart, and
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall`,
+  for a disc on whose points the two fields already agree. Both end at
+  `X_loc` near `K` only at time `1`; they do not say that the fields
+  between are the segment from `X` to `X_loc` near `K`, nor that they stay
+  tangent to a submanifold. The lemma for an isotropic submanifold of
+  positive dimension on which the fields differ is neither in the library
+  nor in `design/stein-weinstein.md`: the steps that the book takes with it
+  (in Propositions 12.12 and 12.14) are taken there by other routes. That
+  one step suffices at a point, where the book takes several small ones, is
+  a different proof and not a difference of statement.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.9 and its proof.
+- **Issue:** #16359.
+
 ### Cieliebak–Eliashberg's Lemma 2.7 only on a compact set
 
 - **Kind:** `difference`.
@@ -3051,29 +3207,52 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: the statement of Lemma 2.7.
 - **Issue:** #16188.
 
-### Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the crossings without the factor λ
+### Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places the crossings without the factor λ
 
 - **Kind:** `error`.
-- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (c).
-- **Error:** the lemma says that, for every $\lambda > 0$, the crossings
-  $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
-  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, and its proof reduces to
-  $\lambda = 1$ by rescaling. Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$
-  and $S_\lambda(r) = \lambda S_1(r/\lambda)$, the crossings for $\lambda$
-  are $\lambda$ times those for $\lambda = 1$, so the bound fails for
-  $\lambda \ne 1$. For $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the
-  numerical condition holds ($0.5 < 27$), but the crossings are about
-  $0.67$ and $32.3$, both above $4b/(a-c) \approx 0.13$. What the
-  rescaling gives is $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$.
-- **Fix:** the library states no bound on the crossings, so no statement
-  changes. `exists_crossings_quadratic_sqrt`
-  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) places
-  them on either side of a point `r₀` where the quadratic shape is below
-  the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c) from a
-  point below instead of its numerical condition*.
+- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (a)–(c).
+- **Error:** the lemma is stated for every $\lambda > 0$, for the shapes
+  $S_\lambda(r) = \sqrt{\lambda^2 + a r^2}$,
+  $Q_\lambda(r) = \lambda + b r + c r^2/(2\lambda)$ and
+  $L_\lambda(r) = \lambda + d r$, but each of its three clauses gives the
+  crossings of the shapes for $\lambda = 1$: (a) says that $Q_\lambda$ and
+  $L_\lambda$ meet only at $r_{QL} = 2(d-b)/c$, (b) that $S_\lambda$ and
+  $L_\lambda$ meet only at $r_{SL} = 2d/(a-d^2)$, and (c) that the two
+  crossings $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
+  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$; the proof of (c) reduces to
+  $\lambda = 1$ by rescaling, and calls (a) and (b) simple computations.
+  Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$,
+  $S_\lambda(r) = \lambda S_1(r/\lambda)$ and
+  $L_\lambda(r) = \lambda L_1(r/\lambda)$, the crossings for $\lambda$ are
+  $\lambda$ times those for $\lambda = 1$, so all three clauses fail for
+  $\lambda \ne 1$:
+  - (a) for $\lambda = 2$, $b = 1$, $c = 1$, $d = 2$ the formula gives
+    $2$, but $Q_2(2) = 5$ and $L_2(2) = 6$; the shapes meet at $4$.
+  - (b) for $\lambda = 2$, $a = 2$, $d = 1$ the formula gives $2$, but
+    $S_2(2) = \sqrt{12}$ and $L_2(2) = 4$; the shapes meet at $4$.
+  - (c) for $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the numerical
+    condition holds ($0.5 < 27$), but the crossings are about $0.67$ and
+    $32.3$, both above $4b/(a-c) \approx 0.13$.
+
+  What the rescaling gives is $r_{QL} = 2\lambda(d-b)/c$,
+  $r_{SL} = 2\lambda d/(a-d^2)$ and
+  $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$. The proof of Lemma 4.19
+  applies (a) and (c) with $\lambda = 1$ only, where the printed
+  formulas are right.
+- **Fix:** the library states (a) and (b) with the factor:
+  `quadratic_eq_linear_iff` and `sqrt_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) give
+  the crossings `2 ℓ (d - b) / c` and `2 ℓ d / (a - d²)` of the shapes of
+  parameter `ℓ`. It states no bound on the crossings of (c), so no
+  statement changes there. `exists_crossings_quadratic_sqrt` (same file)
+  places them on either side of a point `r₀` where the quadratic shape is
+  below the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c)
+  from a point below instead of its numerical condition*.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: the statement of Lemma 4.18 and its proof.
-- **Issue:** #16188.
+  the `url` of `references.bib`: the definitions of $S_\lambda$,
+  $Q_\lambda$ and $L_\lambda$ before Lemma 4.17, the statement of
+  Lemma 4.18 and its proof.
+- **Issue:** #16188, #16438.
 
 ### Cieliebak–Eliashberg's Lemma 4.18 (c) from a point below instead of its numerical condition
 
@@ -3084,8 +3263,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $S_\lambda$ and the quadratic shape $Q_\lambda$ meet at exactly two
   points $r_{SQ} < r'_{SQ}$ with $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$,
   depending smoothly on $a$, $b$, $c$. That bound holds only for
-  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the
-  crossings without the factor λ*.
+  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places
+  the crossings without the factor λ*.
   `exists_crossings_quadratic_sqrt`
   (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) takes,
   for `c > 0`, a point `r₀ > 0` where the quadratic shape is below the
@@ -3147,6 +3326,112 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: the statement of Lemma 4.26.
 - **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Proposition 11.9 for the stable space only
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.3, Proposition 11.9 (p. 241–242
+  of the authors' version).
+- **Difference:** the book's proposition holds at any zero `p` of a
+  Liouville field, possibly degenerate: (a) the sum `E⁻ ⊕ E⁰` of the stable
+  and centre spaces at `p` is isotropic, (b) the local stable manifold is
+  isotropic, (c) the local unstable manifold is coisotropic, and (d) at an
+  embryonic zero the extended stable manifold is isotropic. The library,
+  citing (a) and (b) in `Handle/Linearization.lean` and
+  `Handle/StableDisc.lean`, has the isotropy of the stable space `E⁻` at
+  any zero (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`,
+  `Geometry/Symplectic/Liouville/VectorField.lean`),
+  the index bound `IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`, and
+  the isotropy of the stable set of a nondegenerate critical point of a
+  Weinstein structure
+  (`IsWeinsteinStructure.mpullback_eq_zero_of_range_subset_stableSet`).
+  The centre space in (a), part (b) at a degenerate zero, and parts (c) and
+  (d) are neither in the library nor in `design/stein-weinstein.md`, which
+  leaves out the stable sets of birth–death points (see
+  *Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical
+  points*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 11.9.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical points
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Proposition 12.12, its
+  embryonic case, with Lemma 9.35 (p. 193), Definition 11.10 and
+  Remark 11.11 (ii) (p. 243 of the authors' version).
+- **Difference:** the book proves the local normal form at a hyperbolic and
+  at an embryonic (birth–death) critical point. The library has only the
+  hyperbolic case
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`,
+  `Handle/Homotopy/CriticalPoint.lean`). The embryonic case, and the
+  stable half-discs of Lemma 9.35 that its proof uses, are neither in the
+  library nor in `design/stein-weinstein.md` (issue 18g of that design):
+  the half-disc is a centre-stable manifold of a degenerate zero, which
+  neither Mathlib nor Tau Ceti provides. That `IsWeinsteinStructure`
+  allows birth–death points, which the book's Definition 11.10 excludes,
+  and that the library removes them instead, is recorded in item 1 of
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 9.35, Definition 11.10,
+  Remark 11.11, Proposition 12.12 and its proof.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.12 without its clause on the stable manifold
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Proposition 12.12,
+  hyperbolic case, conclusions (ii) and (iv) and the clause on a fixed
+  function (p. 264 of the authors' version).
+- **Difference:** besides what the library states, the book's proposition
+  says (ii) that `X_t` has a unique zero in `V_loc`, at `p`, and that it is
+  hyperbolic; (iv) that if `X_loc` and `X` have the same stable manifold of
+  `p`, then so has every `X_t`; and that the function can be kept fixed
+  whenever `φ_loc = φ`, independently of the form.
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`
+  (`Handle/Homotopy/CriticalPoint.lean`) states that `p` is the only zero of
+  each `X t` in `U`, given that it is the only zero of `X` there, but not
+  that it is hyperbolic; it has no clause on stable manifolds; and it has
+  no clause on a fixed function. Only its fixed-form version,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`,
+  keeps the function when `f' = f` on `U`, so a local structure with
+  another form and the same function is reached with the function fixed
+  neither in the library nor in `design/stein-weinstein.md`. The
+  fixed-form version, which `CriticalPoint.lean` also credits as the
+  hyperbolic case of the proposition, likewise does not say that the zero
+  stays hyperbolic and has no clause (iv). (The
+  hypothesis that `p` is the only zero of `X` in `U` is implicit in the
+  book: its (ii) at `t = 0` says so of `V_loc`.)
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.12 and its proof.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.14 with agreement near the critical point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.5, Proposition 12.14 (p. 265 of
+  the authors' version).
+- **Difference:** the book asks the local structure to coincide with
+  `(ω, X, φ)` on the disc `Δ` and near `∂Δ`, and gives a homotopy that
+  stays equal to `(ω, X, φ)` outside `V_loc` and on the whole region where
+  the two structures agree. The library's
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
+  (`Handle/Homotopy/StableDisc.lean`) also asks them to agree on an open
+  set `N` containing `p`, which the book does not; it keeps the homotopy
+  fixed off a compact subset of `U`, near `ι '' sphere 0 1`, near `p` and
+  near a given compact `L ⊆ N`, but not on the rest of the set where the
+  two structures agree. The proof of Proposition 13.12 uses the
+  proposition only after Corollary 12.13 has made the structure standard
+  near `p`, so the extra hypothesis holds there. On the forms the library
+  asks less than the book: equal pullbacks along the disc, and every form
+  of the segment from `ω` to `ω_loc` nondegenerate at the points of `Δ`;
+  both hold when the forms agree at the points of `Δ`. So it does without
+  the isotropic neighbourhood theorem with which the book's proof begins,
+  and without Lemma 12.8.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.14 and its proof, and the
+  proof of Proposition 13.12.
+- **Issue:** #16359.
 
 ### Cieliebak–Eliashberg's Proposition 3.26 without clauses (b), (d), (e) and (f)
 
@@ -3263,29 +3548,92 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   its use in the proof of Theorem 8.5.
 - **Issue:** #16188.
 
-### Constants of the quadratic shape need a small γ
+### Cieliebak–Eliashberg's Proposition 9.19 and §11.4 inside one Weinstein manifold
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §9.4, Proposition 9.19 (p. 198 of
+  the authors' version), Definition 11.10 (Weinstein cobordisms) and the
+  reading of Lemma 11.13 in §11.4 (p. 244) as a handle decomposition.
+- **Difference:** the book's Weinstein cobordisms are compact manifolds
+  with boundary; Proposition 9.19 gives, in a flow box, a diffeotopy that
+  preserves the trajectories, is the identity near the boundary and near
+  the skeleton, and pushes a regular sublevel into a given neighbourhood of
+  the lower boundary and the skeleton; and §11.4 reads regular sublevels as
+  a handle decomposition, with no numbered statement. The library's
+  `IsWeinsteinCobordism` (`Handle/Cobordism.lean`) is the region between
+  two regular levels of a Weinstein structure on a boundaryless manifold,
+  so it covers only the cobordisms cut out of a Weinstein manifold: in
+  positive dimension, only those whose lower boundary bounds a Weinstein
+  domain. The attachment theorem,
+  `IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq`
+  (`Handle/Attachment.lean`), moves along the orbits, by a diffeomorphism
+  of the whole manifold that fixes `{f ≤ a}` and the stable sets pointwise
+  and carries any sublevel `{g ≤ 0}` around the lower domain and the stable
+  sets onto `{f ≤ b}`. It fixes the stable
+  sets pointwise, where Proposition 9.19 fixes a neighbourhood of the
+  skeleton, so it is not comparable with that proposition. No handle is
+  glued to a domain, and no framing is taken; the converse of
+  *Passage between Stein and Weinstein structures* builds no new manifold.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 9.19, Definition 11.10,
+  Lemma 11.13 and the discussion after it.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 9.23 (a) only for Weinstein structures and Lyapunov functions
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §9.5, Proposition 9.23 (p. 200 of
+  the authors' version).
+- **Difference:** part (a) of the book's proposition holds for any vector
+  field `X` with a hyperbolic or embryonic zero `p` and for weak Lyapunov
+  functions: those whose critical points are the zeros of `X` and that
+  increase along `X` elsewhere. The library's
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`
+  (`Handle/Homotopy/Function.lean`) takes the field of a Weinstein
+  structure and a critical point of its function, and asks `X` to be
+  gradient-like, in the sense of (9.9), for the new function near `p`; it
+  gives a homotopy of functions for which `X` is gradient-like. So a weak
+  Lyapunov function is neither taken nor produced, and other fields are
+  not covered. Part (b), for families through a birth or death point, is
+  neither in the library nor in `design/stein-weinstein.md`.
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`,
+  the version along a disc, follows the book's proof of part (a) and is
+  not a numbered result of the book.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3, the definitions of (weak) Lyapunov
+  functions, and Proposition 9.23 with its proof.
+- **Issue:** #16359.
+
+### Constants of the quadratic shape under an explicit bound on γ
 
 - **Kind:** `difference`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
   §4.5, Remark 4.20.
-- **Error:** the remark offers `c = (1 + a)/2` and `b = γ(a - 1)/16` for the
-  quadratic shape `1 + b r + c r²/2` in the proof of Lemma 4.19, which needs
-  that shape to pass below `√(1 + a r²)` before `γ` and needs `b < 1`, with no
-  bound on `γ` in terms of `a`. For `a = 100` and `γ = 1/2`, the quadratic
-  shape at `γ` is about `8.86` while `√(1 + a γ²)` is about `5.10`, and
-  `b ≈ 3.09 > 1`. Lemma 4.19 itself is not affected, since a smaller `γ` gives
-  a stronger conclusion.
-- **Fix:** `quadratic_lt_sqrt_of_mul_sq_le` proves the remark's claim under
-  `γ (a + 1)² ≤ a - 1`, which also gives `b < 1`, with the counterexample above
-  as an `example` next to it; `exists_isConvexShapeAt_eq_linear_eq_sqrt` uses
-  the constants for `min γ ((a - 1)/(a + 1)²)` (both in
-  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
+- **Difference:** the proof of Lemma 4.19 chooses `c ∈ (1, a)` and
+  `b ∈ (0, 1)` with `2b²(a + c)² < (a - c)³` and `4b < γ(a - c)`, so that by
+  Lemma 4.18 (c) the quadratic shape `1 + b r + c r²/2` meets `√(1 + a r²)`
+  before `4b/(a - c) < γ`. The remark offers `c = (1 + a)/2` and
+  `b = γ(a - 1)/16` for `γ` small enough, without a bound. For these,
+  `4b < γ(a - c)` always holds, `b < 1` holds exactly when `γ(a - 1) < 16`,
+  and the cubic one exactly when `γ²(3a + 1)² < 64(a - 1)`; so a bound is
+  needed: for `a = 100` and `γ = 1/2`, `b ≈ 3.09 > 1` and
+  `2b²(a + c)² ≈ 4.3·10⁵ > (a - c)³ ≈ 1.2·10⁵`. The library does not check
+  these conditions. It uses another sufficient condition, that the quadratic
+  shape is below `√(1 + a r²)` at `r = γ` (the hypothesis of
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt` with `r₀ = γ`),
+  which `quadratic_lt_sqrt_of_mul_sq_le` proves for the remark's constants
+  under `γ (a + 1)² ≤ a - 1`; this bound also implies both of the source's
+  conditions above, and gives `b < 1/16`.
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt` applies it to
+  `min γ ((a - 1)/(a + 1)²)` (all three in
+  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`). The
+  library's own condition needs its bound as well: for `a = 100` and
+  `γ = 1/2` the quadratic shape at `γ` is about `8.86` while
+  `√(1 + a γ²)` is about `5.10`, as the `example` next to
+  `quadratic_lt_sqrt_of_mul_sq_le` checks. Lemma 4.19 is unaffected, since a
+  smaller `γ` gives a stronger conclusion.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: Remark 4.20 and the proof of Lemma 4.19.
-  There the remark asks for `γ` to be sufficiently small, which the text
-  above does not mention; so no error of the book is claimed here, and the
-  hypothesis `γ (a + 1)² ≤ a - 1` of `quadratic_lt_sqrt_of_mul_sq_le` is an
-  explicit form of that condition.
 - **Issue:** #6628.
 
 ### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
@@ -3370,6 +3718,34 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.1, Lemma 12.1 (i), Remark
+  12.2 (a) and Corollary 12.3 (i); the library uses the rescaling in its
+  route to *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`, which no milestone states.
+- **Difference:** for a Weinstein cobordism with Liouville form
+  $\lambda$ and field $X$, Lemma 12.1 (i) says that $f\lambda$ defines a
+  Weinstein structure with the same function exactly when $f > 0$ and
+  $f + df(X) > 0$, with Liouville field $(f/(f + df(X)))X$; by Remark
+  12.2 (a) the same holds on a Weinstein manifold when the new field is
+  also complete, which is automatic when $df(X) \ge 0$. Corollary 12.3
+  (i) joins $\lambda$ to $f\lambda$ by the forms $(1 - t + tf)\lambda$
+  under the same condition. In `Geometry/Symplectic/Weinstein/Rescale.lean`,
+  `IsWeinsteinStructure.rescale`,
+  `isWeinsteinStructure_rescale_of_isCompleteVectorField` and the
+  homotopy `IsWeinsteinStructure.isWeinsteinHomotopy_rescale` ask
+  $dh(X) \ge 0$ of the factor $h > 0$ in place of $h + dh(X) > 0$, and
+  give only the implication from the condition to a Weinstein structure;
+  the converse is not stated. The library's route rescales only by
+  factors that grow along the field, such as $\exp\circ f$, so it needs
+  no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
+  12.3 with their proofs.
+- **Issue:** #16361.
 
 ### The constant term of Q in the proof of Proposition 4.33
 
@@ -3549,6 +3925,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The local normal form needs forms of the same orientation
 
+- **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, Proposition 12.12 (hyperbolic case), in the form that issue 18d of
   `design/stein-weinstein.md` gave it.
@@ -3570,6 +3947,13 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`)
   and of `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`.
   The counterexample is recorded in the theorem's docstring.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the authors'
+  version at the `url` of `references.bib`: Proposition 12.12 (p. 264) and
+  its proof. The book's statement has no orientation condition either: it
+  asks of `ω_loc` only that it be symplectic near `p`, so the example above
+  is also a counterexample to the book's hyperbolic case. The proof's first
+  step, which moves `ω_loc` onto `ω` near `p` by Darboux's theorem and a
+  diffeotopy, is where the condition is needed.
 - **Issue:** #8720.
 
 ### The lower bound on the quadratic part in Lemma 4.32 (b)
