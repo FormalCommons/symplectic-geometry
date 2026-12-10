@@ -565,7 +565,7 @@ theorem mvfderiv_dCLiouvilleField_exp_comp_mem_Icc {ψ : C^∞⟮𝓘(ℝ, E), M
     (fun _ ↦ Real.hasDerivAt_exp _) (fun _ ↦ Real.hasDerivAt_exp _) (hω.isInvertible_flat x)
   set X := dCLiouvilleField ψ x
   have hpos : 0 < ψ x := hψx x ▸ Real.exp_pos _
-  -- `ω_φ(X, J X) ≥ 0`, since `J` tames `ω_φ`.
+  -- `ω_φ(X, J X) ≥ 0`, since `ω_φ` tames `J`.
   have hωX : 0 ≤ (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
       (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x
         ![X, (ofComplexManifold E M).toEndomorphism x X] := by

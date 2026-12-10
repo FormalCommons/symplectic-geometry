@@ -18,7 +18,7 @@ Let `L` be a subspace of a real vector space `E` that is totally real for an end
 injective. This is the linear algebra behind criteria for strict plurisubharmonicity whose
 Hessian degenerates along a totally real subspace. It also shows that, when `J ∘ A` is injective,
 the doubled frame of a linear map `A` is injective exactly when the image of `A` is totally real.
-Finally, a subspace on which a bilinear map tamed by `J` vanishes is totally real.
+Finally, a subspace on which a bilinear map that tames `J` vanishes is totally real.
 
 ## Main results
 
@@ -116,8 +116,8 @@ variable {R E M : Type*} [CommSemiring R] [AddCommMonoid E] [Module R E] [AddCom
   [Module R M] [Preorder M] {J : E →ₗ[R] E} {L : Submodule R E}
 
 /-- Let `ω` be a bilinear map with values in a preordered module such that `0 < ω v (J v)` for
-every `v ≠ 0`, as for a form tamed by `J`. If `ω` vanishes on `L × L`, then `L` is totally real
-for `J`. -/
+every `v ≠ 0`, as for a form that tames `J`. If `ω` vanishes on `L × L`, then `L` is totally
+real for `J`. -/
 theorem _root_.TauCeti.isTotallyReal_of_forall_apply_eq_zero {ω : E →ₗ[R] E →ₗ[R] M}
     (hω : ∀ v, v ≠ 0 → 0 < ω v (J v)) (hL : ∀ v ∈ L, ∀ w ∈ L, ω v w = 0) :
     IsTotallyReal J L := by
