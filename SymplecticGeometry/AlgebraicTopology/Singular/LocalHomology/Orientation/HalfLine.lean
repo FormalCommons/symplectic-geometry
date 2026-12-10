@@ -54,8 +54,8 @@ In the namespace `SymplecticGeometry.EuclideanHalfSpace`:
 * `toHomologicalOrientation_apply_eq_localOrientationOfCoordinate`: on the interior, it is the
   local orientation of the depth coordinate.
 
-The facts about the depth that the proofs use, that it is injective, an open embedding on the
-interior and orientation-preserving there, are in
+The facts about the depth that the proofs use, that it is an open embedding on the interior of
+`[0, ε)` and preserves orientation there, are in
 `SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Basic` and
 `SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation`.
 
