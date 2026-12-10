@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.EulerClass
 
 /-!
 # The self-intersection number of a `J`-invariant surface
@@ -462,8 +463,8 @@ theorem selfIntersectionNumber_eq_uliftCupPairing_dualClass
       Complex.finrank_real_complex rfl,
     ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
     dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
-    Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass _ _
-      Complex.finrank_real_complex,
+    Bundle.ContinuousComplexStructure.complexEulerClass_fiber_eq_eulerClass _ _
+      (finrank_self ℂ) Complex.finrank_real_complex,
     hν, ← Bundle.ContinuousComplexStructure.orientation_eq_reindex]
 
 /-- **The self-intersection number is the square of any class dual to the surface.** Let `X`,

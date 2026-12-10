@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.EulerClass
 
 /-!
 # The symplectic orientation is the orientation of a tamed complex structure
@@ -41,7 +41,7 @@ All of them are in the namespace `TauCeti.SmoothTwoForm`.
 * `IsNondegenerate.complexEulerClass_eq_eulerClass`: on a surface, the
   Euler class `TauCeti.complexEulerClass` of the complex line bundle `(TM, J)` is the Euler class
   of the tangent bundle oriented by the symplectic orientation of `σ`. It follows from
-  `TauCeti.Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass` for `J` and the
+  `TauCeti.Bundle.ContinuousComplexStructure.complexEulerClass_fiber_eq_eulerClass` for `J` and the
   first result.
 
 ## Proof
@@ -163,8 +163,6 @@ variable {E H M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimens
   {J : ContMDiffComplexStructure I m E (TangentSpace I : M → Type)}
   [Fact (finrank ℝ E = 2 * finrank ℂ ℂ)]
 
-open scoped VectorBundle.ComplexToReal
-
 /-- **The Euler class of a tamed complex structure on a surface.** Let `σ` be a nondegenerate
 smooth two-form on a manifold `M` modelled on a plane, and `J` a complex structure on the tangent
 bundle, of any regularity, tamed by `σ`. Then the Euler class of the complex line bundle
@@ -174,7 +172,7 @@ theorem IsNondegenerate.complexEulerClass_eq_eulerClass (h : σ.IsNondegenerate)
     (hE : finrank ℝ E = 2) (hJ : (ContMDiffTwoForm.tangentEquiv.symm σ).Tames J) :
     complexEulerClass ℂ J.toContinuousComplexStructure.Fiber (r := 0) (finrank_self ℂ) =
       (h.volumeOrientation (n := 1) hE).toVectorBundleOrientation.eulerClass hE := by
-  rw [J.toContinuousComplexStructure.complexEulerClass_eq_eulerClass ℂ hE,
+  rw [J.toContinuousComplexStructure.complexEulerClass_fiber_eq_eulerClass ℂ _ hE,
     h.orientation_eq_toVectorBundleOrientation_volumeOrientation (n := 1) hE hJ]
 
 end EulerClass

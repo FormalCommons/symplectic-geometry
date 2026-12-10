@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.EulerCharacteristic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.EulerClass
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.EulerClass
 
 /-!
 # The top Chern class of an almost complex manifold and its Euler characteristic
@@ -35,8 +35,8 @@ The top Chern class is the Euler class of `J.Fiber`
 cohomology through `TopCat.uliftIntegralCohomologyIso`, which does not change its evaluation
 (`TauCeti.HomologicalOrientation.evalFundamentalClass_uliftIntegralCohomologyIso_hom`). It is the
 Euler class of the tangent bundle oriented by `J`
-(`TauCeti.Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass`), whose evaluation on
-the fundamental class is the Euler characteristic
+(`TauCeti.Bundle.ContinuousComplexStructure.complexEulerClass_fiber_eq_eulerClass`), whose
+evaluation on the fundamental class is the Euler characteristic
 (`TauCeti.Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType`).
 The argument is
 that of `SymplecticGeometry.evalFundamentalClass_chernClass_eq_eulerChar`
@@ -54,7 +54,7 @@ with the complex structure on the tangent bundle in place of complex charts.
 public section
 
 open Bundle Module
-open scoped Manifold ContDiff VectorBundle.ComplexToReal
+open scoped Manifold ContDiff
 
 namespace TauCeti.Bundle.ContinuousComplexStructure
 
@@ -84,7 +84,8 @@ theorem evalFundamentalClass_chernClass_eq_eulerChar
     omega
   rw [SymplecticGeometry.Bundle.chernClass_finrank_eq_complexEulerClass hG,
     HomologicalOrientation.evalFundamentalClass_uliftIntegralCohomologyIso_hom,
-    J.complexEulerClass_eq_eulerClass G hE, ← toVectorBundleOrientation_tangentOrientation J hE,
+    J.complexEulerClass_fiber_eq_eulerClass G hG hE,
+    ← toVectorBundleOrientation_tangentOrientation J hE,
     Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType]
 
 end TauCeti.Bundle.ContinuousComplexStructure

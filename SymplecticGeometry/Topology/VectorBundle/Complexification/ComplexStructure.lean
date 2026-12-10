@@ -123,15 +123,14 @@ theorem continuous_complexificationEquiv :
   have hJim := hJ.comp him
   rw [FiberBundle.Prod.continuous_iff]
   constructor
-  · refine ((J.totalSpaceHomeomorph G).symm.continuous.comp
+  · refine (J.continuous_totalSpaceMk_fiberEquiv_symm G
       (hre.add_totalSpace ℝ hJim)).congr fun p ↦ ?_
-    simp only [Function.comp_apply, id_eq, totalSpaceHomeomorph_symm_apply,
-      ← fiberEquiv_complexificationEquiv_fst, ContinuousLinearEquiv.symm_apply_apply]
+    simp only [id_eq, ← fiberEquiv_complexificationEquiv_fst,
+      ContinuousLinearEquiv.symm_apply_apply]
   · refine ((ConjugateBundle.toConjHomeomorph G J.Fiber).continuous.comp
-      ((J.totalSpaceHomeomorph G).symm.continuous.comp (hre.sub_totalSpace ℝ hJim))).congr
+      (J.continuous_totalSpaceMk_fiberEquiv_symm G (hre.sub_totalSpace ℝ hJim))).congr
         fun p ↦ ?_
-    simp only [Function.comp_apply, id_eq, totalSpaceHomeomorph_symm_apply,
-      ConjugateBundle.toConjHomeomorph_apply,
+    simp only [Function.comp_apply, id_eq, ConjugateBundle.toConjHomeomorph_apply,
       ← fiberEquiv_ofConj_complexificationEquiv_snd, ContinuousLinearEquiv.symm_apply_apply,
       toConj_ofConj]
 

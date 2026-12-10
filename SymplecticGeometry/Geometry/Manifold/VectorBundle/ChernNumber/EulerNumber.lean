@@ -155,8 +155,7 @@ theorem chernNumber_eq_sum_sign_of_transverse {s : ∀ x, V x}
       (fun _ _ ↦ ContinuousLinearMap.isFredholm_of_finiteDimensional _) htr
       (fun _ _ ↦ by rw [index_sectionLinearization_of_finiteDimensional, hn, hF, sub_self])
   refine ⟨hZ, ?_⟩
-  have hs' : Continuous fun x ↦ TotalSpace.mk' ℂ x ((J.fiberEquiv x).symm (s x)) :=
-    ((J.totalSpaceHomeomorph ℂ).symm.continuous.comp hs.continuous).congr fun x ↦ by simp
+  have hs' := J.continuous_totalSpaceMk_fiberEquiv_symm ℂ hs.continuous
   have hset : {x | (J.fiberEquiv x).symm (s x) = 0} = {x | s x = 0} := by
     ext x
     exact (J.fiberEquiv x).symm.map_eq_zero_iff
