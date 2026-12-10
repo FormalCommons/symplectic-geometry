@@ -12,7 +12,7 @@ import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminor
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Additive
 import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
-import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
+import TauCeti.Geometry.Manifold.Projectivization.LineBundle.Tensor
 
 /-!
 # The Euler class of a tensor product of complex line bundles
@@ -49,8 +49,8 @@ then gives the two terms `pr₁^* e(T)` and `pr₂^* e(T')`.
 
 For `𝒪(1)`: the Euler class of Tau Ceti's `twistCore 0` is zero
 (`Projectivization.complexEulerClass_twistCore_zero`). Through
-`Projectivization.twistCoreTensorEquiv 1 (-1)`, `twistCore 1 ⊗ twistCore (-1)` is isomorphic to it,
-and the additivity gives `e(𝒪(1)) = -e(𝒪(-1))`, which is the hyperplane class by
+Tau Ceti's `Projectivization.twistTensorEquiv 1 (-1)`, `twistCore 1 ⊗ twistCore (-1)` is isomorphic
+to it, and the additivity gives `e(𝒪(1)) = -e(𝒪(-1))`, which is the hyperplane class by
 `Projectivization.complexEulerClass_twistCore_neg_one`.
 
 ## References
@@ -135,8 +135,9 @@ theorem complexEulerClass_twistCore_one :
     rw [show (1 : ℤ) + -1 = 0 by norm_num]
     exact complexEulerClass_twistCore_zero
   have h := complexEulerClass_eq_of_fiberwise (by simp) (finrank_self ℂ)
-    (φ := twistCoreTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1))
-    (continuous_twistCoreTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1))
+    (φ := fun x ↦ (twistTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1) x).symm)
+    ((twistTensorDiffeomorph (𝕜 := ℂ) (n := n) 1 (-1)).symm.continuous.congr
+      (twistTensorDiffeomorph_symm_apply 1 (-1)))
   rw [h₀, ← SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (by simp),
     firstChernClass_tensorProduct_eq_add (finrank_self ℂ) (finrank_self ℂ),
     SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),

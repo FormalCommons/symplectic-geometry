@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Prod
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Sum
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Hom
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 
 /-!
@@ -37,10 +38,10 @@ For two-forms `ω₁` on `V₁` and `ω₂` on `V₂` over the same base, this f
 
 ## Implementation notes
 
-The form `ω₁.prod ω₂` at `x` is `ω₁ x ∘ fst + ω₂ x ∘ snd`, as continuous alternating maps. Its
-smoothness combines the smoothness of `fst` and `snd` on total spaces (Tau Ceti's
-`Bundle.Prod.contMDiff_fst` and `Bundle.Prod.contMDiff_snd`) with
-`contMDiff_compContinuousLinearMap_totalSpace`; this needs the model fibres to be
+The form `ω₁.prod ω₂` is the sum of the pull-backs of `ω₁` along `fst` and of `ω₂` along `snd`,
+by Tau Ceti's `ContMDiffSection.compContinuousLinearMap`. The projections are `C^n` sections of
+the hom bundles by Tau Ceti's `Bundle.Prod.contMDiff_fst` and `Bundle.Prod.contMDiff_snd` with
+`TauCeti.contMDiff_hom_bundle_iff`; this needs the model fibres to be
 finite-dimensional. The tameness and compatibility of sums are Tau Ceti's
 `TauCeti.SymplecticForm.prod_tames` and `TauCeti.SymplecticForm.prod_compatible` on each fibre.
 The maps of total spaces in `pushforward_prodCongr` and `pushforward_prodComm` are smooth by
@@ -87,26 +88,19 @@ section Prod
 direct-sum bundle `V₁ ×ᵇ V₂` whose value at `x` on `(v₁, v₂)`, `(w₁, w₂)` is
 `ω₁ x (v₁, w₁) + ω₂ x (v₂, w₂)`. -/
 def prod (ω₁ : ContMDiffTwoForm I n F₁ V₁) (ω₂ : ContMDiffTwoForm I n F₂ V₂) :
-    ContMDiffTwoForm I n (F₁ × F₂) (V₁ ×ᵇ V₂) where
-  toFun x := (ω₁ x).compContinuousLinearMap (ContinuousLinearMap.fst ℝ (V₁ x) (V₂ x)) +
-    (ω₂ x).compContinuousLinearMap (ContinuousLinearMap.snd ℝ (V₁ x) (V₂ x))
-  contMDiff_toFun := by
-    have h₁ := (contMDiff_compContinuousLinearMap_totalSpace (ι := Fin 2) (G := ℝ)
-      (F₁ := F₁) (F₂ := F₁ × F₂) (W := Trivial M ℝ) _ ((TauCeti.contMDiff_hom_bundle_iff
-        fun x ↦ ContinuousLinearMap.fst ℝ (V₁ x) (V₂ x)).2 Bundle.Prod.contMDiff_fst)).comp
-      ω₁.contMDiff
-    have h₂ := (contMDiff_compContinuousLinearMap_totalSpace (ι := Fin 2) (G := ℝ)
-      (F₁ := F₂) (F₂ := F₁ × F₂) (W := Trivial M ℝ) _ ((TauCeti.contMDiff_hom_bundle_iff
-        fun x ↦ ContinuousLinearMap.snd ℝ (V₁ x) (V₂ x)).2 Bundle.Prod.contMDiff_snd)).comp
-      ω₂.contMDiff
-    exact h₁.add_section h₂
+    ContMDiffTwoForm I n (F₁ × F₂) (V₁ ×ᵇ V₂) :=
+  ω₁.compContinuousLinearMap ⟨fun x ↦ ContinuousLinearMap.fst ℝ (V₁ x) (V₂ x),
+      (TauCeti.contMDiff_hom_bundle_iff _).2 Bundle.Prod.contMDiff_fst⟩ +
+    ω₂.compContinuousLinearMap ⟨fun x ↦ ContinuousLinearMap.snd ℝ (V₁ x) (V₂ x),
+      (TauCeti.contMDiff_hom_bundle_iff _).2 Bundle.Prod.contMDiff_snd⟩
 
 /-- The direct sum `ω₁.prod ω₂` at `x` is `ω₁ x` on the first components plus `ω₂ x` on the
 second. -/
 theorem prod_def (ω₁ : ContMDiffTwoForm I n F₁ V₁) (ω₂ : ContMDiffTwoForm I n F₂ V₂) (x : M) :
     ω₁.prod ω₂ x = (ω₁ x).compContinuousLinearMap (ContinuousLinearMap.fst ℝ (V₁ x) (V₂ x)) +
-      (ω₂ x).compContinuousLinearMap (ContinuousLinearMap.snd ℝ (V₁ x) (V₂ x)) :=
-  (rfl)
+      (ω₂ x).compContinuousLinearMap (ContinuousLinearMap.snd ℝ (V₁ x) (V₂ x)) := by
+  simp only [prod, ContMDiffSection.coe_add, Pi.add_apply,
+    ContMDiffSection.compContinuousLinearMap_apply, ContMDiffSection.coeFn_mk]
 
 /-- The direct sum takes on `(v₁, v₂)`, `(w₁, w₂)` the value `ω₁ x (v₁, w₁) + ω₂ x (v₂, w₂)`. -/
 @[simp]
