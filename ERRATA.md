@@ -3085,19 +3085,29 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Kind:** `difference`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
   §4.5, Remark 4.20.
-- **Difference:** for the proof of Lemma 4.19, the remark takes
-  `c = (1 + a)/2` and `b = γ(a - 1)/16` in the quadratic shape
-  `1 + b r + c r²/2`, which must lie below `√(1 + a r²)` at `r = γ`, with
-  `b < 1`, and asks for `γ` to be small enough without saying how small.
-  The library makes this explicit: `quadratic_lt_sqrt_of_mul_sq_le` proves
-  the first under `γ (a + 1)² ≤ a - 1`, a bound that also gives `b < 1`, and
+- **Difference:** the proof of Lemma 4.19 chooses `c ∈ (1, a)` and
+  `b ∈ (0, 1)` with `2b²(a + c)² < (a - c)³` and `4b < γ(a - c)`, so that by
+  Lemma 4.18 (c) the quadratic shape `1 + b r + c r²/2` meets `√(1 + a r²)`
+  before `4b/(a - c) < γ`. The remark offers `c = (1 + a)/2` and
+  `b = γ(a - 1)/16` for `γ` small enough, without a bound. For these,
+  `4b < γ(a - c)` always holds, `b < 1` holds exactly when `γ(a - 1) < 16`,
+  and the cubic one exactly when `γ²(3a + 1)² < 64(a - 1)`; so a bound is
+  needed: for `a = 100` and `γ = 1/2`, `b ≈ 3.09 > 1` and
+  `2b²(a + c)² ≈ 4.3·10⁵ > (a - c)³ ≈ 1.2·10⁵`. The library does not check
+  these conditions. It uses another sufficient condition, that the quadratic
+  shape is below `√(1 + a r²)` at `r = γ` (the hypothesis of
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt` with `r₀ = γ`),
+  which `quadratic_lt_sqrt_of_mul_sq_le` proves for the remark's constants
+  under `γ (a + 1)² ≤ a - 1`; this bound also implies both of the source's
+  conditions above, and gives `b < 1/16`.
   `exists_isConvexShapeAt_eq_linear_eq_sqrt` applies it to
-  `min γ ((a - 1)/(a + 1)²)` (both in
-  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`). Some bound
-  is needed: for `a = 100` and `γ = 1/2` the quadratic shape at `γ` is about
-  `8.86` while `√(1 + a γ²)` is about `5.10`, as the `example` next to
-  `quadratic_lt_sqrt_of_mul_sq_le` checks, and `b ≈ 3.09 > 1`. Lemma 4.19 is
-  unaffected, since a smaller `γ` gives a stronger conclusion.
+  `min γ ((a - 1)/(a + 1)²)` (all three in
+  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`). The
+  library's own condition needs its bound as well: for `a = 100` and
+  `γ = 1/2` the quadratic shape at `γ` is about `8.86` while
+  `√(1 + a γ²)` is about `5.10`, as the `example` next to
+  `quadratic_lt_sqrt_of_mul_sq_le` checks. Lemma 4.19 is unaffected, since a
+  smaller `γ` gives a stronger conclusion.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: Remark 4.20 and the proof of Lemma 4.19.
 - **Issue:** #6628.
