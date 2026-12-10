@@ -142,6 +142,7 @@ theorem IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq [FiniteDimensi
       isOpen_univ fun _ _ ↦ mem_univ _
   refine ⟨fun p ↦ Φ 0 (p.1, ψ p.2), hψ.isSymplecticBallFamily_diffeotopy_comp
     (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 (hΦ 0)).1, fun z ↦ (Φ 0).apply_zero _, ?_⟩
+  -- `hΦc 0 1`, with the composite `(t, s) ↦ Ψ (s, ψ 0)` evaluated.
   have h : Φ 0 (1, Ψ (0, ψ 0)) = Ψ (1, ψ 0) := hΦc 0 1
   rwa [Ψ.apply_zero, ← Ψ.final_apply, hΨ] at h
 
