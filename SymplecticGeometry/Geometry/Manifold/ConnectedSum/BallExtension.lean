@@ -15,7 +15,7 @@ import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 # Connected sums along balls given near the closed unit ball
 
 McDuff and Salamon form the connected sum from embeddings of the closed unit ball `B` of the
-model space `E`, each the restriction of a smooth embedding of an open neighbourhood `U` of `B`.
+model space `E`, each of which extends to a smooth embedding of some open set `U ⊇ B`.
 The library's `SymplecticGeometry.ConnectedSum.AnnulusSum` takes instead balls `ι : E → M` that
 are open embeddings and smooth local diffeomorphisms on all of `E`, although it reads them only
 on the open unit ball. This file closes the gap.
