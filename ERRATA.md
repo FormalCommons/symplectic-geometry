@@ -62,8 +62,11 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*.
 - **Error:** the milestone says, with no bound on $n$, that the space of
@@ -79,7 +82,9 @@ Each entry has this form:
   `nat_card_connectedComponents_almostComplexStructure_stdSpace_of_isEmpty`:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
-- **Issue:** #16.
+- **Compared with:** the plan alone; McDuffSalamon2017, Propositions 2.5.1
+  and 2.5.2, was read in no copy.
+- **Issue:** #16, #16158.
 
 ### The fundamental group of U(n) in dimension zero
 
@@ -111,6 +116,35 @@ Each entry has this form:
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
 - **Issue:** #4.
+
+### The standard orientation of the plane is read as the symplectic one
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
+  structures are standard*, the description of the component of $J_0$.
+- **Difference:** the plan describes the component of $J_0$ through an
+  orientation of $\mathbb{R}^{2n}$ that it calls standard, without fixing
+  which one, while its conventions give $\mathbb{R}^{2n}$ the coordinates
+  $z=(x,y)$. Two orientations come to mind, and they differ by the sign
+  $(-1)^{n(n-1)/2}$: that of the coordinate basis in the order
+  $(x_1,\dots,x_n,y_1,\dots,y_n)$, and the symplectic orientation of
+  $\omega_0$, that of the bases $(x_1,y_1,\dots,x_n,y_n)$. Since
+  $J_0x_j=y_j$, the bases adapted to $J_0$ induce the second, so with the
+  first the description would leave out $J_0$ itself whenever $n\equiv2,3$
+  modulo $4$, for instance on $\mathbb{R}^4$. The library uses the
+  symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`): the fourth conjunct of
+  `complexStructures_classification`, from
+  `isPositivelyOriented_iff_orientation` and
+  `connectedComponent_stdComplexStructure`, says that the component of $J_0$
+  consists of the structures whose adapted bases
+  $(v_1,Jv_1,\dots,v_n,Jv_n)$ induce that orientation. For the coordinate
+  orientation, multiply by $(-1)^{n(n-1)/2}$. The plan can be read either
+  way; only the reading that the library uses is true for every $n$.
+- **Compared with:** the plan alone, and decision 6 of
+  `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16158.
 
 ## atlas/almost-complex-structures.md
 
