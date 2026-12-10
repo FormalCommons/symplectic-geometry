@@ -17,7 +17,7 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
+import SymplecticGeometry.Topology.VectorBundle.Complex.Orientation
 import TauCeti.Topology.VectorBundle.Complex.EulerClass
 
 /-!
