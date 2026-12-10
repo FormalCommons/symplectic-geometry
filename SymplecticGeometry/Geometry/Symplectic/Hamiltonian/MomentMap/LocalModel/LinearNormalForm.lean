@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Symplectic.Coadjoint
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
-import SymplecticGeometry.Algebra.Lie.Coadjoint
 
 /-!
 # The representation of `K` on the linear normal form model
