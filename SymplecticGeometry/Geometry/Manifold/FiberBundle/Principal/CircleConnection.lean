@@ -283,8 +283,8 @@ theorem IsCircleConnectionForm.add_mpullback (hα : IsCircleConnectionForm α)
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).add_mpullback_proj
     (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) a)
   rw [SmoothForm.mpullback_mapCoeff, ← map_add] at h
-  -- `h` pulls back along Tau Ceti's `ManifoldTotalSpace.proj Circle P`, which is the map underlying
-  -- `projContMDiffMap` by definition.
+  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
   exact isConnectionForm_mapCoeff_iff.mp h
 
 variable [IB.Boundaryless]
@@ -306,17 +306,20 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
   refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩
   · have h := congrArg (SmoothForm.mapCoeff L) ha
     rw [map_add, ← SmoothForm.mpullback_mapCoeff, SmoothForm.mapCoeff_mapCoeff,
-      SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
-    -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
+      SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply,
+      LinearMap.id_apply] at h
+    beta_reduce
+    rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+      (ManifoldTotalSpace.coe_projContMDiffMap ..)]
     exact h
   · suffices h : SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
         circleLieGeneratorModel) a' = a by
       rw [← h, SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply]
     refine huniq _ ?_
     beta_reduce
-    rw [ha', map_add, SmoothForm.mpullback_mapCoeff]
-    -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
-    rfl
+    rw [ha', map_add, SmoothForm.mpullback_mapCoeff,
+      SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+        (ManifoldTotalSpace.coe_projContMDiffMap ..)]
 
 /-- Adding the pull-back of a `1`-form `a` on the base to a connection form adds `d a` to its
 curvature. -/
