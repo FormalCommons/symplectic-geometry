@@ -30,9 +30,9 @@ equivalence). For a map `p : E ⟶ B` with finitely many trivializations coverin
 Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`; the file adds the form over a finite
 union of open sets, each inside the base set of some trivialization, for the restriction of `p`
 there (`TopCat.lerayHirschRestrict_biUnion_bijective`), with the classes read through Tau Ceti's
-fibre inclusions `Bundle.Trivialization.fiberInclusion`. When one of the classes of degree zero
-is the unit, the pull-back `p^*` is injective
-(`TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`).
+fibre inclusions `Bundle.Trivialization.fiberInclusion`. That the pull-back `p^*` is injective when
+one of the classes of degree zero is the unit is Tau Ceti's
+`TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`.
 
 The integral form, for `TopCat.integralCohomology` and the integral cup product
 `TopCat.integralCup`, is `TopCat.integralLerayHirsch_bijective`, with
@@ -258,28 +258,6 @@ lemma lerayHirschEquiv_lof (s : Finset Y)
   rw [lerayHirschEquiv_apply, lerayHirsch_lof]
 
 end FiberBundle
-
-section Injective
-
-variable {E B : TopCat.{w}} (p : E ⟶ B) (n : ℕ) {ι : ℕ → Type*} [∀ d, DecidableEq (ι d)]
-
-/-- If the Leray–Hirsch map of `p` is injective in degree `n` and one of the classes of degree
-zero is the unit, then `p^* : Hⁿ(B; k) ⟶ Hⁿ(E; k)` is injective: it is the Leray–Hirsch map on
-the summand of the unit class. -/
-theorem singularCohomologyMap_injective_of_lerayHirsch_injective
-    (c : ∀ d, ι d → E.singularCohomology (𝟙_ (ModuleCat.{w} k)) k (𝟙_ (ModuleCat.{w} k)) d)
-    (h : Function.Injective (lerayHirsch p n c)) (i₀ : ι 0)
-    (hi₀ : c 0 i₀ = singularCohomologyZeroOne E) :
-    Function.Injective (TopCat.singularCohomologyMap (R := 𝟙_ (ModuleCat.{w} k)) (k := k)
-      (M := 𝟙_ (ModuleCat.{w} k)) p n) := by
-  intro a b hab
-  refine DirectSum.of_injective (β := fun j : Σ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-    ι pq.val.1 ↦ B.singularCohomology (𝟙_ (ModuleCat.{w} k)) k (𝟙_ (ModuleCat.{w} k)) j.1.val.2)
-    ⟨⟨(0, n), zero_add n⟩, i₀⟩ (h ?_)
-  rw [← DirectSum.lof_eq_of k, ← DirectSum.lof_eq_of k, lerayHirsch_lof, lerayHirsch_lof, hi₀,
-    singularCup_singularCohomologyZeroOne_right, singularCup_singularCohomologyZeroOne_right, hab]
-
-end Injective
 
 /-! ### Integral coefficients -/
 
