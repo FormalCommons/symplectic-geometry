@@ -175,7 +175,8 @@ Weinstein homotopy with the form fixed, supported in a compact subset of `U`, en
 `(X', f')` near `p`, and keeps `f` if `f' = f` on `U`
 (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`). This is the
 hyperbolic case of Proposition 12.12 of [CieliebakEliashberg2012] for a local structure with the
-same form.
+same form. Unlike the book, it does not say that the zero at `p` stays hyperbolic, and has no
+clause on stable manifolds.
 
 If `f' = f` on `U`, moving the field alone is enough
 (`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`). Otherwise,
@@ -202,7 +203,9 @@ handle on `ℂᵏ × ℂᵐ` (`Handle/Model.lean`). Then a Weinstein homotopy wi
 supported in a compact subset of `U`, ends with the field `modelHandleField k m` and the function
 `f p + modelHandle k m a b` near `p`, read in `e` through `L` and centred at `e p`
 (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`). This is Corollary 12.13
-of [CieliebakEliashberg2012].
+of [CieliebakEliashberg2012] at one critical point; the book's corollary makes the structure
+Stein near all critical points at once, for a given complex structure, of which this theorem
+says nothing.
 
 It is the previous section for the local structure given by the model. On the part of `U` where
 `ω` is constant in `e`, the handle field read in `E`, `A = L⁻¹ ∘ modelHandleField k m ∘ L`, is
@@ -231,7 +234,9 @@ gradient-like for `f'` near `p`, and the symplectic orientation of `ω'` at `p` 
 Weinstein homotopy, supported in a compact subset of `U`, ends equal to `(ω', X', f')` near `p`
 (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`).
 This is the hyperbolic case of Proposition 12.12 of [CieliebakEliashberg2012]; the orientation
-hypothesis is needed, by the example of the section on transport along a change of chart.
+hypothesis is needed, by the example of the section on transport along a change of chart. Unlike
+the book, it does not say that the zero at `p` stays hyperbolic, has no clause on stable
+manifolds, and keeps the function fixed only in the fixed-form version above.
 
 Darboux charts of `ω` and `ω'` at `p` give a change of chart `ψ` fixing `p`, of positive
 determinant, with `ψ^* ω = ω'` near `p`

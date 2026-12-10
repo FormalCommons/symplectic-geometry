@@ -220,10 +220,6 @@ public section
 open Bundle TauCeti
 open scoped Manifold ContDiff Topology
 
-/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
-`z ↦ zᵏ` of the circle. -/
-local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace SymplecticGeometry
 
 namespace RescaledUnitaryCharts
