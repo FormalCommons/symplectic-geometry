@@ -34,7 +34,8 @@ Already proved:
   `Matrix.GeneralLinearGroup.mem_range_realify_iff`
   (`LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Unitary.lean`), and in
   orthogonal matrices, `Matrix.orthogonalGroup_inf_centralizer_J`; the
-  determinant of a realification, `Matrix.det_realify` ($=|\det|^2$);
+  positive determinant of a realified invertible matrix,
+  `Matrix.GeneralLinearGroup.range_realify_le_GLPos`;
 - the matrix of a continuous automorphism of Euclidean space,
   `Matrix.GeneralLinearGroup.ofEuclideanCLE`, a group isomorphism with inverse
   `Matrix.toEuclideanCLE`, both continuous in families
@@ -534,7 +535,8 @@ it mentions complex structures.
       (specialOrthogonalGroup (ι ⊕ ι) ℝ).subtype =
     (Matrix.unitaryGroup ι ℂ).map (Matrix.realifyAlgHom ι ℂ)
   ```
-  from `Matrix.orthogonalGroup_inf_centralizer_J` and `Matrix.det_realify`.
+  from `Matrix.orthogonalGroup_inf_centralizer_J` and
+  `Matrix.GeneralLinearGroup.range_realify_le_GLPos`.
 - `exists_specialOrthogonalGroup_smul_stdComplexStructure_eq
   (hJ : J ∈ orthogonalComplexStructures (ι ⊕ ι)) (hJ' : IsPositivelyOriented J) :
   ∃ g : specialOrthogonalGroup (ι ⊕ ι) ℝ, g • J₀ = J`,
