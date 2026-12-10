@@ -92,11 +92,6 @@ with the varying `ξ` in place of the constant one. It pushes the field
 `(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`.
 Composing with a `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`,
 the regularity of `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
-
-`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero` is the velocity at time zero of the orbit
-curve `t ↦ exp (t ξ) • x` of a `C¹` left action: it is `ξ_M(x)`. It is Tau Ceti's
-`TauCeti.isMIntegralCurve_mulInvariantExp_smul_smul` at `t = 0`, and the counterpart for left
-actions of Tau Ceti's `TauCeti.tangentMap_op_mulInvariantExp_smul_zero`.
 -/
 
 public section
@@ -486,35 +481,5 @@ theorem _root_.ContMDiff.contMDiff_prod_fundamentalVectorField [ContMDiffSMul I 
 end TauCeti
 
 end Smoothness
-
-section OrbitVelocity
-
-namespace TauCeti
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I (minSmoothness ℝ 3) G]
-  [T2Space G] [BoundarylessManifold I G]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction G M] [ContMDiffSMul I I' 1 G M]
-
-/-- **Velocity of an orbit at time zero.** For a `C¹` left action, the curve
-`t ↦ exp (t ξ) • x` has derivative `ξ_M(x)` at `t = 0`. -/
-theorem hasMFDerivAt_mulInvariantExp_smul_smul_zero (ξ : GroupLieAlgebra I G) (x : M) :
-    HasMFDerivAt 𝓘(ℝ) I' (fun t : ℝ ↦ mulInvariantExp (t • ξ) • x) 0
-      ((1 : ℝ →L[ℝ] ℝ).smulRight (fundamentalVectorField I' ξ x)) := by
-  have h := isMIntegralCurve_mulInvariantExp_smul_smul (I' := I') ξ x 0
-  beta_reduce at h
-  -- The point `exp (0 • ξ) • x` is `x`; it is generalized first, since the derivative lies in the
-  -- tangent space at that point.
-  generalize hy : mulInvariantExp ((0 : ℝ) • ξ) • x = y at h
-  rw [zero_smul, mulInvariantExp_zero, one_smul] at hy
-  subst hy
-  exact h
-
-end TauCeti
-
-end OrbitVelocity
 
 end

@@ -15,7 +15,7 @@ On a finite-dimensional manifold `M` whose tangent bundle carries a smooth Riema
 `g`, a smooth real one-form `a` defines the smooth vector field `a♯` characterised by
 `g(a♯, v) = a(v)`, the musical "sharp" of `a` (`TauCeti.SmoothForm.sharp`). Its value at each
 point is Tau Ceti's pointwise metric dual `TauCeti.RoughForm.metricDual`, and its smoothness is
-Tau Ceti's `TauCeti.IsSmoothForm.contMDiff_metricDual`; this file bundles the two into a smooth
+Tau Ceti's `TauCeti.SmoothForm.contMDiff_metricDual`; this file bundles the two into a smooth
 section of the tangent bundle, the type that Tau Ceti's `TauCeti.vectorFieldDerivation` takes.
 
 The file `OneForm/Flat.lean` goes the other way, from vector fields to one-forms, and the two
@@ -31,7 +31,9 @@ equivalence between smooth one-forms and smooth vector fields.
 * `TauCeti.SmoothForm.sharp_mapCoeff_apply`: the sharp of `L ∘ f`, for a real-linear map `L`,
   is the Riesz representative of `L ∘ f` at each point.
 * `TauCeti.SmoothForm.flat_sharp`, `TauCeti.SmoothForm.sharp_flat`: the flat of `a♯` is `a`, and
-  the sharp of `X♭` is `X`; `TauCeti.SmoothForm.sharp_flat_apply` and
+  the sharp of `X♭` is `X`. The former is Tau Ceti's
+  `TauCeti.RoughForm.apply_eq_ofSubsingleton_innerSL_metricDual` read through
+  `TauCeti.SmoothForm.flat_val_apply`; `TauCeti.SmoothForm.sharp_flat_apply` and
   `TauCeti.SmoothForm.metricDual_flat` state the latter pointwise, for a field given as a
   function with a proof of its smoothness.
 * `TauCeti.SmoothForm.sharpEquiv`: the sharp as an `ℝ`-linear equivalence, with the flat as its
@@ -61,9 +63,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The smooth vector field `a♯` metrically dual to a smooth real one-form `a`: at each point
 `x` it is the tangent vector `w` with `g_x(w, v) = a_x(v)` for every tangent vector `v`. -/
 def sharp (a : SmoothForm I M ℝ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
-  ⟨RoughForm.metricDual a.val, by
-    have : IsManifold I ((∞ : ℕ∞ω) + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
-    exact a.isSmoothForm.contMDiff_metricDual⟩
+  ⟨RoughForm.metricDual a.val, a.contMDiff_metricDual⟩
 
 /-- The value of the sharp of `a` at `x` is the metric dual of `a` at `x`. -/
 @[simp]
@@ -118,8 +118,8 @@ theorem sharp_sub (a b : SmoothForm I M ℝ 1) : (a - b).sharp = a.sharp - b.sha
 /-- The flat of the sharp of a one-form `a` is `a`. -/
 @[simp]
 theorem flat_sharp (a : SmoothForm I M ℝ 1) : flat a.sharp a.sharp.contMDiff = a :=
-  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
-    rw [degreeOneEquiv_flat_apply, inner_sharp_apply, degreeOneEquiv_apply_apply_vec]
+  Subtype.ext <| funext fun x ↦ by
+    rw [flat_val_apply, sharp_apply, ← RoughForm.apply_eq_ofSubsingleton_innerSL_metricDual]
 
 /-- The metric dual of the flat of a smooth vector field `X`, given as a function with a proof
 `hX` of its smoothness, takes the value `X x` at each point `x`. Since `sharp_apply` unfolds the

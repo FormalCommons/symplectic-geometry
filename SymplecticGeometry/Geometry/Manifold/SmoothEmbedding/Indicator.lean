@@ -25,7 +25,7 @@ partial diffeomorphism from `univ` onto its range whose inverse is `invFunOn Φ 
 (`IsLocalDiffeomorph.partialDiffeomorphOfInjective`). If moreover `χ` is supported in a set `K`
 whose image `Φ '' K` is closed in `M`, the extension by zero is smooth, by
 `PartialDiffeomorph.contMDiff_indicator_image_comp_symm` for that partial diffeomorphism. Unlike
-`PartialDiffeomorph.contMDiff_indicator_comp_symm`, no compactness of the support is needed.
+Tau Ceti's `PartialDiffeomorph.contMDiff_indicator_comp`, no compactness of the support is needed.
 
 ## Main results
 

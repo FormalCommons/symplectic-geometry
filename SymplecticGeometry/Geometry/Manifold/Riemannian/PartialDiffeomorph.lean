@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
+import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -306,7 +307,7 @@ theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
   have hβc : IsCompact (tsupport β) := hT.of_isClosed_subset (isClosed_tsupport β) hβT
   have hβψ : tsupport β ⊆ ψ.symm.source := hβT.trans hTψ
   obtain ⟨hz, hd⟩ := hC β (hβ.differentiable hn) hβT
-  refine ⟨ψ.symm.contMDiff_indicator_comp_symm hβ.contMDiff hβc hβψ,
+  refine ⟨ψ.contMDiff_indicator_comp hβ.contMDiff hβc hβψ,
     ψ.symm.hasCompactSupport_indicator_comp_symm hβc hβψ,
     ψ.symm.tsupport_indicator_comp_symm_subset hβc hβψ, fun x hx ↦ hz x ?_, fun x v ↦ ?_⟩
   · rintro ⟨y, hy, rfl⟩
