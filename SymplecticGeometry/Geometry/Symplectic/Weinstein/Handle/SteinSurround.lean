@@ -329,7 +329,7 @@ private theorem SteinGerm.nonempty_steinSurround_of_surround [T2Space M]
       x = ι' 0 ∨ x ∉ U ∧ x ∈ criticalPoints 𝓘(ℝ, E) f ∧ f x < 0 ∧ ψ' =ᶠ[𝓝 x] κ ∘ f) :
     Nonempty (SteinSurround σ X f J₀ p a₂ ε) := by
   have hE := G.isWeinsteinStructure_one
-  set Dm := G.isWeinsteinStructure₁.flow.stableSet p ∩ G.f₁ ⁻¹' Set.Icc a₂ 0 with hDm
+  set Dm := G.isWeinsteinStructure₁.flow.stableSet p ∩ G.f₁ ⁻¹' Set.Icc a₂ 0
   /- Step 8: the open set `W` where `ψ'` is strictly plurisubharmonic, its Stein structure,
   and the open set `O₈` where that structure is the end structure. -/
   set P := {q | IsManifoldStrictlyPlurisubharmonicAt E (IntegrableModel.compVal hJ hψ') q}
