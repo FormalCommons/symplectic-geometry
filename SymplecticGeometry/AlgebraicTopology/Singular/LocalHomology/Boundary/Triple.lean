@@ -169,6 +169,12 @@ def collarSegmentTripleInnerMap :
     (TopCat.ofHom ⟨fun w : ↥({z}ᶜ : Set D) ↦
       ⟨(w : D), notMem_collarSegment hc z w.property⟩, by fun_prop⟩) rfl
 
+/-- The inclusion `TauCeti.IsCollar.collarSegmentTripleInnerMap` sends `w ∈ D` to `w`. -/
+@[simp]
+lemma collarSegmentTripleInnerMap_fst_apply (w : D) :
+    (TopPair.Hom.fst (collarSegmentTripleInnerMap hc z) w).val = w :=
+  (rfl)
+
 -- `CollarModel.boundaryTripleMap hc z` is a map into `CollarModel.spaceTriple z`, which is
 -- `collarSegmentTriple c z` after unfolding `collarSegment` and `CollarModel.segment`; its source
 -- has inner pair `TopPair.ofSubset ({z}ᶜ : Set D)` after unfolding the `abbrev`s
