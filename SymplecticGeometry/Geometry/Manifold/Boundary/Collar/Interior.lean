@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
+import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
@@ -22,11 +23,18 @@ takes values of positive depth. Gluings of other manifolds to the interior of `W
 collar, such as attaching an end (`Boundary/Collar/End.lean`) or capping boundary circles with
 discs (`Gluing/CapDiscs/Basic.lean`), are built on these coordinates.
 
+In the other direction, the collar restricted to positive depth, `c.interiorMap`, is a map
+between boundaryless models: from `∂W` times Tau Ceti's charted interior of `[0, 1)`, over
+`ℝⁿ × ℝ¹`, to the charted interior of `W`, over `ℝⁿ⁺¹`. It is a `C^k` open embedding. Its
+orientation sign is in `Boundary/Collar/Orientation.lean`.
+
 ## Main definitions
 
 * `TauCeti.SmoothCollar.interiorRange`: the part of the charted interior of `W`, over
   `ℝⁿ⁺¹`, covered by the collar.
 * `TauCeti.SmoothCollar.interiorCoord`: the collar coordinates of a point of it.
+* `TauCeti.SmoothCollar.interiorMap`: the collar on positive depth, into the charted interior of
+  `W`.
 
 ## Main results
 
@@ -37,6 +45,9 @@ discs (`Gluing/CapDiscs/Basic.lean`), are built on these coordinates.
   point back to the point.
 * `TauCeti.SmoothCollar.isLocalDiffeomorph_interiorCoord`: the collar coordinates are a
   smooth local diffeomorphism.
+* `TauCeti.SmoothCollar.isOpenEmbedding_interiorMap`,
+  `TauCeti.SmoothCollar.contMDiff_interiorMap`: the collar on positive depth is a `C^k` open
+  embedding between the boundaryless models.
 
 ## References
 
@@ -45,7 +56,7 @@ discs (`Gluing/CapDiscs/Basic.lean`), are built on these coordinates.
 
 public section
 
-open Set Function TopologicalSpace
+open Set Function TopologicalSpace Topology
 open scoped Manifold ContDiff
 
 noncomputable section
@@ -120,6 +131,46 @@ theorem isLocalDiffeomorph_interiorCoord [IsManifold (𝓡∂ (n + 1)) 1 W] :
     exact (isLocalDiffeomorph_subtype_val q).comp
       (hg := (𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior' _)
   exact hg.comp (hg := c.diffeomorphOpensRange.symm.isLocalDiffeomorph _)
+
+/-! ### The collar on positive depth between the boundaryless models -/
+
+/-- The collar on positive depth, as a continuous map between boundaryless models: from `∂W`,
+modelled on `ℝⁿ`, times Tau Ceti's charted interior `(0, 1)` of the depth segment `[0, 1)`,
+modelled on `ℝ¹`, to the charted interior of `W`, modelled on `ℝⁿ⁺¹`. It sends `(x, t)` to
+`c (x, t)`. -/
+def interiorMap : C(↥((𝓡∂ (n + 1)).boundary W) × (𝓡∂ 1).interior (normalIioOpens 1),
+    (𝓡∂ (n + 1)).interior W) where
+  toFun p := ⟨c (p.1, p.2.val), (c.apply_mem_interior_iff_pos _).2
+    (mem_interior_opens_iff.1 p.2.property)⟩
+  continuous_toFun := (c.continuous.comp
+    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+
+/-- As a point of `W`, the value of `c.interiorMap` at `(x, t)` is `c (x, t)`. -/
+@[simp] theorem coe_interiorMap_apply
+    (p : ↥((𝓡∂ (n + 1)).boundary W) × (𝓡∂ 1).interior (normalIioOpens 1)) :
+    (c.interiorMap p : W) = c (p.1, p.2.val) :=
+  (rfl)
+
+/-- Followed by the inclusion of the interior, `c.interiorMap` is the collar after the inclusion
+of the interior of the depth segment. -/
+theorem subtypeVal_comp_interiorMap :
+    Subtype.val ∘ c.interiorMap = c ∘ Prod.map id Subtype.val :=
+  funext c.coe_interiorMap_apply
+
+/-- The collar on positive depth is an open embedding into the charted interior of `W`. -/
+theorem isOpenEmbedding_interiorMap : IsOpenEmbedding c.interiorMap := by
+  refine .of_comp _
+    ((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional W).isOpenEmbedding_subtypeVal ?_
+  rw [subtypeVal_comp_interiorMap]
+  exact c.isOpenEmbedding.comp (IsOpenEmbedding.id.prodMap
+    ((𝓡∂ 1).isOpen_interior one_ne_zero).isOpenEmbedding_subtypeVal)
+
+/-- The collar on positive depth is `C^k` between the boundaryless models `ℝⁿ × ℝ¹` and
+`ℝⁿ⁺¹`. -/
+theorem contMDiff_interiorMap :
+    ContMDiff ((𝓡 n).prod (𝓡 1)) (𝓡 (n + 1)) k c.interiorMap :=
+  ContMDiff.codRestrict_interior (c.contMDiff.comp (contMDiff_fst.prodMk
+    ((ModelWithCorners.contMDiff_subtypeVal_interior (𝓡∂ 1)).comp contMDiff_snd))) _
 
 end TauCeti.SmoothCollar
 

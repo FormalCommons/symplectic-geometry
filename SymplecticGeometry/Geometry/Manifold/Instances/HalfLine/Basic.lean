@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.Boundary.Charts
 
 /-!
 # The coordinate of the half-line
@@ -17,6 +19,10 @@ shows that its coordinate `t ↦ t 0`, a map to `ℝ`, is an immersion at every 
 point `0` included, and a local diffeomorphism at every point where it is positive, also on each
 open subset of the half-line. The first two proofs identify `ℝ¹` with `ℝ` by Mathlib's
 `PiLp.equivOfUnique`; the third composes the second with the inclusion of the open subset.
+
+On the interior of an open subset of the half-line, Tau Ceti's charted interior, whose points are
+those of positive coordinate (`TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`),
+the coordinate is an injective local diffeomorphism, hence an open embedding into `ℝ`.
 
 That the coordinate preserves orientation is in
 `SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation`.
@@ -29,11 +35,13 @@ That the coordinate preserves orientation is in
   local diffeomorphism to `ℝ` where it is positive.
 * `TauCeti.EuclideanHalfSpace.isLocalDiffeomorphAt_opens_val_zero`: the same on an open subset
   of the half-line.
+* `TauCeti.EuclideanHalfSpace.isOpenEmbedding_interior_opens_val_zero`: the coordinate is an open
+  embedding into `ℝ` of the interior of an open subset of the half-line.
 -/
 
 public section
 
-open Manifold
+open Manifold Topology
 
 namespace TauCeti.EuclideanHalfSpace
 
@@ -69,6 +77,23 @@ theorem isLocalDiffeomorphAt_opens_val_zero {U : TopologicalSpace.Opens (Euclide
     {t : U} (ht : 0 < (t : EuclideanHalfSpace 1).val 0) :
     IsLocalDiffeomorphAt (𝓡∂ 1) 𝓘(ℝ) n (fun s : U ↦ (s : EuclideanHalfSpace 1).val 0) t :=
   (isLocalDiffeomorph_subtype_val t).comp (hg := isLocalDiffeomorphAt_val_zero ht)
+
+/-- The coordinate `s ↦ s 0` is an open embedding into `ℝ` of the interior of an open subset `U`
+of the half-line, Tau Ceti's charted interior. -/
+theorem isOpenEmbedding_interior_opens_val_zero
+    (U : TopologicalSpace.Opens (EuclideanHalfSpace 1)) :
+    IsOpenEmbedding fun s : (𝓡∂ 1).interior U ↦ ((s : U) : EuclideanHalfSpace 1).val 0 := by
+  refine IsLocalHomeomorph.isOpenEmbedding_of_injective
+    (IsLocalDiffeomorph.isLocalHomeomorph (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 1))) (J := 𝓘(ℝ))
+      (n := 1) fun s ↦ ?_) fun s t h ↦ ?_
+  · exact (ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior' s).comp
+      (hg := isLocalDiffeomorphAt_opens_val_zero
+        ((ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff (mem_chart_source _ _)).1
+          s.property))
+  · refine Subtype.ext <| Subtype.ext <| Subtype.ext ?_
+    ext i
+    fin_cases i
+    exact h
 
 end TauCeti.EuclideanHalfSpace
 

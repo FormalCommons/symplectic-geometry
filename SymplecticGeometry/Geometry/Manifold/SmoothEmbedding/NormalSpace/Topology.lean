@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Pullback
 
 /-!
 # Continuity of maps out of the intrinsic normal bundle
@@ -22,9 +23,10 @@ continuous as soon as `v` is `C¹` at each of these points
 `ContMDiffAt.congr_of_eventuallyEq`, this covers an ambient map that agrees, near the image of
 `f`, with a map that is `C¹` there.
 
-The proof is that of Tau Ceti's `TauCeti.SmoothEmbedding.continuous_normalBundleMap`, with the
-continuity of `v` and of its tangent map taken pointwise, at the points over the image of `f`,
-through `ContMDiffAt.continuousAt` and `ContMDiffAt.continuousAt_tangentMap`.
+On ambient representatives the normal-bundle map is `Bundle.Pullback.pullbackTangentMap`, the
+map of pulled-back ambient tangent bundles that the differentials of `v` induce. As in Tau Ceti's
+`TauCeti.SmoothEmbedding.continuous_normalBundleMap`, the proof passes the continuity of that map
+(`Bundle.Pullback.continuous_pullbackTangentMap_of_contMDiffAt`) to the quotient.
 
 For a family `g x : T_(f x) N → E₂ x` of continuous linear maps whose kernels are the tangent
 ranges of `f`, Tau Ceti's `Manifold.IsImmersion.normalSpaceEquivOfKer` gives isomorphisms of the
@@ -81,34 +83,12 @@ theorem continuous_normalBundleMap_of_contMDiffAt
     (hn : n ≠ 0) (hm : m ≠ 0) {u : M → M'} {v : N → N'}
     (hv : ∀ x, ContMDiffAt J J' 1 v (f x)) (h : v ∘ f = g ∘ u) :
     Continuous (f.normalBundleMap (K := K) (K' := K') g hn hm h) := by
-  let T : TotalSpace F ((f : M → N) *ᵖ (TangentSpace J)) →
-      TotalSpace F' ((g : M' → N') *ᵖ (TangentSpace J')) := fun p =>
-    ⟨u p.proj, tangentSpaceCast J' (v (f p.proj)) (g (u p.proj))
-      (mfderiv J J' v (f p.proj) p.snd)⟩
-  have hT : Continuous T := by
-    apply (inducing_pullbackTotalSpaceEmbedding F' (TangentSpace J')
-      (g : M' → N')).continuous_iff.mpr
-    have heq : pullbackTotalSpaceEmbedding g ∘ T =
-        fun p => (u p.proj, tangentMap J J' v (Pullback.lift f p)) := by
-      funext p
-      -- The two tangent vectors have equal base points by the commuting square, and then
-      -- `tangentSpaceCast` is the identity.
-      simp only [Function.comp_apply, pullbackTotalSpaceEmbedding, T, tangentMap,
-        Pullback.lift]
-      congr 1
-      apply TotalSpace.ext (congrFun h p.proj).symm
-      rfl
-    rw [heq]
-    have hvf : Continuous (v ∘ f) := continuous_iff_continuousAt.2 fun x ↦
-      (hv x).continuousAt.comp f.contMDiff.continuous.continuousAt
-    have hu : Continuous u := g.isEmbedding.continuous_iff.2 (h ▸ hvf)
-    refine (hu.comp (Pullback.continuous_proj F (TangentSpace J) f)).prodMk
-      (continuous_iff_continuousAt.2 fun p ↦ ?_)
-    exact (ContMDiffAt.continuousAt_tangentMap (x₀ := Pullback.lift f p) (hv p.proj)
-      le_rfl).comp (Pullback.continuous_lift F (TangentSpace J) f).continuousAt
   rw [f.continuous_normalBundle_iff hn]
-  convert (g.isQuotientMap_normalQuotientMap (K := K') hm).continuous.comp hT using 1
+  convert (g.isQuotientMap_normalQuotientMap (K := K') hm).continuous.comp
+    (Pullback.continuous_pullbackTangentMap_of_contMDiffAt (F := F) (F' := F')
+      f.contMDiff.continuous g.isEmbedding.isInducing hv h) using 1
   funext p
+  rw [comp_apply, comp_apply, Pullback.pullbackTangentMap_def]
   exact f.normalBundleMap_normalQuotientMap g hn hm h p
 
 section KerEquiv

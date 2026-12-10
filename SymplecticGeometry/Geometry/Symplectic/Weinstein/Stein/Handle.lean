@@ -21,7 +21,8 @@ Weinstein structure `(σ, X, f)` that is the Stein structure of `f` for an almos
 `J` on an open set around a regular sublevel below a critical point `p`, a Weinstein homotopy
 makes it the Stein structure of its function, for a new almost complex structure, on an open set
 around a sublevel `{f ≤ m}` with `m > f p`. This file holds the outcome of one such step, and
-proves that it exists.
+proves that it exists. Only the case of a point as parameter space is proved, and the function is
+not kept fixed.
 
 The proof puts two results together. The first,
 `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_preimage_Iic_eq`
@@ -66,7 +67,9 @@ then still Stein on the part `{f < c'}` of the open set that the first result gi
 The existence theorem gives the outcome of steps 1 to 12 of the library's proof of
 Proposition 13.12 of [CieliebakEliashberg2012], which follows the proof of their Theorem 13.6
 with a point as parameter space. Its proof adds step 11 and the end of step 12 to the result of
-step 10.
+step 10. Unlike Proposition 13.12, which keeps a given integrable structure on the whole
+cobordism, it ends Stein for a new almost complex structure `J'`, and it does not give the
+functions as `f` composed with a diffeotopy.
 
 ## References
 

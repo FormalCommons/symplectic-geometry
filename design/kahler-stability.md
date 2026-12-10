@@ -5,9 +5,9 @@ It proves two milestones of `atlas/symplectic-group-actions.md`, the
 *Kempf–Ness correspondence* and the *Hilbert–Mumford numerical criteria*,
 following McDuff–Salamon [McDuffSalamon2017], §5.7 (equations
 (5.7.2)–(5.7.4) and Theorem 5.7.2), and Georgoulas–Robbin–Salamon
-[GeorgoulasRobbinSalamon2021] (arXiv v2: Lemmas 2.1, 2.3 and 8.4,
-Theorems 4.1 and 4.3, Definition 7.1, Theorems 7.2, 7.3 and 8.5, Theorems
-12.2, 12.4, 12.5 and 12.6). The convergence
+[GeorgoulasRobbinSalamon2021] (arXiv v2: Lemmas 2.1, 2.3, 7.5 and 8.4,
+Theorems 4.1, 4.3 and 5.3, Definition 7.1, Theorems 7.2, 7.3, 7.4 and 8.5,
+Theorems 12.2, 12.4, 12.5 and 12.6). The convergence
 of the gradient flow of $\tfrac12\|\mu\|^2$ follows Lerman (E. Lerman,
 *Gradient flow of the norm squared of a moment map*, Enseign. Math. 51
 (2005), 117–127), whose proof needs a Łojasiewicz inequality and a local
@@ -95,7 +95,10 @@ adjust implicit arguments and instance arguments to what elaborates.
    `ContMDiffMonoidMorphism.groupLieAlgebraLieHom`, with `map_lieExp` for
    its exponential (`Geometry/Lie/Functor.lean`). Then
    `cplx` is a `TauCeti.AlmostComplexStructure` on `GroupLieAlgebra IC Gc`
-   that commutes with each `ad` (a complex Lie algebra). The range of
+   that commutes with each `ad` (a complex Lie algebra), and, as the field
+   `cplx_tangentAd_toHom`, with `Ad (toHom u)` for each `u : G`. For
+   connected `Gc` the second follows from the first; for disconnected `G`
+   it does not (#16408). The range of
    `lieMap` is `TauCeti.IsMaximalTotallyReal` for `cplx`, so that it and
    the range of `cplx ∘ lieMap` are complementary. Finally there is
    `polar : (E × G) ≃ₘ⟮_, IC⟯ Gc`, with `𝔤` read as its model space `E` (the
@@ -265,7 +268,7 @@ All in `SymplecticGeometry`, with `C : LieComplexification I G IC Gc`.
 - `C.expI ξ := mulInvariantExp (C.cplx (C.lieMap ξ))`, with `expI_zero`,
   `expI_add_smul` for `s t : ℝ`
   (`expI ((s + t) • ξ) = expI (s • ξ) * expI (t • ξ)`), and
-  `C.toHom u * C.expI ξ * (C.toHom u)⁻¹ = C.expI (Ad u ξ)` for connected `G`.
+  `C.toHom u * C.expI ξ * (C.toHom u)⁻¹ = C.expI (Ad u ξ)`.
 - `IsComplexifiedAction C J` (decision 2), with
   `IsComplexifiedAction.fundamentalVectorField_cplx` and
   `isMIntegralCurve_expI_smul` (the velocity of $t\mapsto\exp(it\xi)p$ is
@@ -305,7 +308,7 @@ All in `SymplecticGeometry`, with `C : LieComplexification I G IC Gc`.
 
 ### `Geometry/Lie/Complexification/Polar.lean` (the polar radius)
 
-For connected `G` and a symmetric `Ad`-invariant `B`, so that `B` is also
+For a symmetric `Ad`-invariant `B`, so that `B` is also
 `ad`-invariant (`TauCeti.Lie.lieInvariant_iff_adjoint_invariant`):
 
 - `polar_symm_inv`: if `C.polar.symm a = (η, u)` then
@@ -958,7 +961,7 @@ with every element of `𝔞 ξ`. It is a set in the statements below; a
 proof that needs it as a `Submodule` builds it there.
 
 - `sqrt_polar_symm_fst_le_add_mul` (`Geometry/Lie/Complexification/Polar.lean`,
-  with the polar radius): for connected `G`, a symmetric, nonnegative, `Ad`-invariant `B`,
+  with the polar radius): for a symmetric, nonnegative, `Ad`-invariant `B`,
   a curve `a` with `HasLeftTrivializedDerivOn a v univ` and
   `√(B (C.im (v t)) (C.im (v t))) ≤ K` for all `t`, the polar radius
   `√(B η η)` of `a t`, for `(η, u) = C.polar.symm (a t)`, is at most that of
