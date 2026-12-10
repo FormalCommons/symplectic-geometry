@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Matrix.Hermitian.Signature.Matrix
 public import TauCeti.Geometry.Symplectic.Lagrangian.Crossing
 public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
+import TauCeti.LinearAlgebra.Projection
 import SymplecticGeometry.Analysis.Calculus.Deriv.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
@@ -384,12 +385,8 @@ theorem complementCrossingForm_eq_derivWithin {Λ : ℝ → ℒ ι} {S : Set ℝ
   rw [complementCrossingForm_def]
   refine Filter.EventuallyEq.derivWithin_eq_of_mem ?_ ht
   filter_upwards [hw] with s ⟨hc, hwW, hwΛ⟩
-  -- The projection of `v = (v + w s) + (-w s)` onto `Λ s` along `W` is `v + w s`.
-  have hP : (Λ s : Submodule ℝ (StdSpace ι)).projection W hc v = v + w s := by
-    conv_lhs => rw [← add_neg_cancel_right v (w s)]
-    rw [map_add, Submodule.projection_apply_of_mem_left hc hwΛ,
-      (Submodule.projection_apply_eq_zero_iff hc).2 (neg_mem hwW), add_zero]
-  simp only [hc, ↓reduceDIte, hP, add_sub_cancel_left]
+  simp only [hc, ↓reduceDIte, Submodule.projection_apply_eq_of_mem_of_sub_mem (v := v) hc hwΛ
+    (by simpa using neg_mem hwW), add_sub_cancel_left]
 
 /-- **The crossing form through a complement is the frame form** ([RobbinSalamon1993],
 Theorem 1.1 (1) and (2)). Let `Z` be a frame of a family `Λ` of Lagrangians near `t` in `S`,
