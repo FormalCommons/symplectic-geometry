@@ -28,6 +28,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Data.Set.Function
+import TauCeti.Data.Nat.Cast.Order.Field
 
 /-!
 # Weinstein structures near a critical point
@@ -751,8 +752,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_continuou
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   let τ : ℕ → unitInterval := fun k ↦ Set.projIcc 0 1 zero_le_one ((k : ℝ) / N)
   have hτ (k : ℕ) (hk : k ≤ N) : (τ k : ℝ) = k / N :=
-    congrArg Subtype.val (Set.projIcc_of_mem _
-      ⟨by positivity, div_le_one_of_le₀ (by exact_mod_cast hk) hN'.le⟩)
+    congrArg Subtype.val (Set.projIcc_of_mem _ (Nat.cast_div_mem_Icc hk))
   have hτ0 : τ 0 = 0 := Subtype.ext (by rw [hτ 0 (Nat.zero_le _)]; simp)
   have hτN : τ N = 1 := Subtype.ext (by rw [hτ N le_rfl]; simp [hN'.ne'])
   -- The function of the model after the `k`-th piece: `R k`, and `Q'` after the last one.

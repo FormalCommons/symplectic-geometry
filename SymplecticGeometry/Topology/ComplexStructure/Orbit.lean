@@ -12,6 +12,7 @@ public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import TauCeti.Topology.Algebra.GroupAction.Transitive
 import SymplecticGeometry.Topology.ComplexStructure.Basic
+import TauCeti.Topology.Algebra.Group.Quotient.Basic
 
 /-!
 # Complex structures as the homogeneous space GL(2n, ℝ)/GL(n, ℂ)
@@ -57,7 +58,7 @@ matrices goes to `g • J₀`. -/
 noncomputable def quotientRealifyHomeomorph :
     GL (ι ⊕ ι) ℝ ⧸ (Matrix.GeneralLinearGroup.realify ι ℂ).range ≃ₜ
       AlmostComplexStructure (StdSpace ι) :=
-  (Homeomorph.Quotient.congrRight fun _ _ ↦ by rw [stabilizer_stdComplexStructure]).trans
+  (Subgroup.quotientHomeomorphOfEq (stabilizer_stdComplexStructure (ι := ι)).symm).trans
     (quotientStabilizerHomeomorphOfSigmaCompact _ (stdComplexStructure ι))
 
 variable {ι}
@@ -66,7 +67,7 @@ variable {ι}
 @[simp]
 theorem quotientRealifyHomeomorph_mk (g : GL (ι ⊕ ι) ℝ) :
     quotientRealifyHomeomorph ι (QuotientGroup.mk g) = g • stdComplexStructure ι := by
-  rw [quotientRealifyHomeomorph, Homeomorph.trans_apply]
+  rw [quotientRealifyHomeomorph, Homeomorph.trans_apply, Subgroup.quotientHomeomorphOfEq_mk]
   exact quotientStabilizerHomeomorphOfSigmaCompact_mk _ _ g
 
 /-- The positively oriented complex structures on `StdSpace ι` form a clopen set: the orbit
