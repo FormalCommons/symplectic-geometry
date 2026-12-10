@@ -1881,7 +1881,8 @@ Weinstein1978.
   *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out*).
   The library uses neither the bound `φ′ > d` nor the book's constant
   (`design/stein-weinstein.md`, *One bent hypersurface with a margin
-  (#13191)*). Its Struwe piece is that of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
+  (#13191)*). Its Struwe piece is that
+  of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
   with `K = exp (4 / d ^ 2)`, whose slope at `K δ` is `d / 2`
   (`deriv_struweShape`), as in Lemma 4.31. `isShapeLevelMarginAt_bendLeaf`
   gives it the margin `d ^ 2 / 50` in the scale-free sense of
