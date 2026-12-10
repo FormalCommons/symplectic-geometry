@@ -618,9 +618,9 @@ theorem norm_fderiv_isotropicLiftFunction_le {ψ : EuclideanSpace ℝ (Fin k) �
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
   rw [fderiv_isotropicLiftFunction_apply P hψ]
   have hx : ‖(e u.1).1‖ ≤ ‖u‖ :=
-    (norm_complexEuclideanEquivRealProd_fst_le u.1).trans (norm_fst_le u)
+    (EuclideanSpace.reCLM_apply u.1 ▸ EuclideanSpace.norm_reCLM_le u.1).trans (norm_fst_le u)
   have hy : ‖(e u.1).2‖ ≤ ‖u‖ :=
-    (norm_complexEuclideanEquivRealProd_snd_le u.1).trans (norm_fst_le u)
+    (EuclideanSpace.imCLM_apply u.1 ▸ EuclideanSpace.norm_imCLM_le u.1).trans (norm_fst_le u)
   have h₁ : ‖fderiv ℝ ψ (e p.1).1 (e u.1).1‖ ≤ ‖fderiv ℝ ψ (e p.1).1‖ * ‖u‖ :=
     (fderiv ℝ ψ (e p.1).1).le_opNorm_of_le hx
   have h₂ : ‖P (e u.1).2 y‖ ≤ ‖P‖ * ‖u‖ * ‖y‖ := P.le_of_opNorm₂_le_of_le le_rfl hy le_rfl

@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.Torus.FirstHomology
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 public import TauCeti.CategoryTheory.Preadditive.NSMul
+import TauCeti.AlgebraicTopology.Singular.Coefficients.ULift
 
 /-!
 # Circle-valued maps on first singular homology
@@ -25,12 +26,12 @@ As a consequence, a self-map `w` of the circle acts on `H₁(S¹; ℤ)` as multi
 `z ↦ zⁿ` for `n` its degree (`Circle.joined_iff_circleDegree_eq`), which is the `n`-th power of the
 identity in the group `C(S¹, S¹)`.
 
-Both statements are also given for singular homology with coefficients
-`ModuleCat.of ℤ (ULift ℤ)`, those of Tau Ceti's fundamental classes, by transporting them along the
-isomorphism of coefficients `ULift ℤ ≅ ℤ` and comparing Mathlib's singular homology functor with
-Tau Ceti's induced maps (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`). In
-that form, reading `H₁(S¹)` in `ℤ` through `Circle.singularHomologyOneIso`, the image under
-`u : Y → S¹` of the class of a free loop `ℓ : S¹ → Y` is the degree of `u ∘ ℓ`
+Both statements are also given for singular homology with coefficients `ModuleCat.of ℤ (ULift ℤ)`,
+those of Tau Ceti's fundamental classes, by transporting them along the isomorphism of coefficients
+`TauCeti.uliftIntIso : ULift ℤ ≅ ℤ` and comparing Mathlib's singular homology functor with Tau
+Ceti's induced maps (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`). In that
+form, reading `H₁(S¹)` in `ℤ` through `Circle.singularHomologyOneIso`, the image under `u : Y → S¹`
+of the class of a free loop `ℓ : S¹ → Y` is the degree of `u ∘ ℓ`
 (`ContinuousMap.singularHomologyOneIso_hom_map_map_inv_one`).
 
 ## Main results
@@ -151,8 +152,7 @@ theorem singularHomologyFunctor_map_mul (u v : C(Y, Circle)) :
         ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
           (TopCat.ofHom v) := by
   -- Transport from coefficients `ℤ` along the isomorphism of coefficients `ULift ℤ ≅ ℤ`.
-  let α := (singularHomologyFunctor (ModuleCat.{0} ℤ) 1).mapIso
-    (ULift.moduleEquiv (R := ℤ) (M := ℤ)).toModuleIso
+  let α := (singularHomologyFunctor (ModuleCat.{0} ℤ) 1).mapIso uliftIntIso
   have h : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ ℤ)).map
         (TopCat.ofHom (u * v)) =
       ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ ℤ)).map
@@ -173,8 +173,7 @@ theorem singularHomologyFunctor_map_eq_circleDegree_smul (w : C(Circle, Circle))
     ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
         (TopCat.ofHom w) = w.circleDegree • 𝟙 _ := by
   -- Transport from coefficients `ℤ` along the isomorphism of coefficients `ULift ℤ ≅ ℤ`.
-  let α := (singularHomologyFunctor (ModuleCat.{0} ℤ) 1).mapIso
-    (ULift.moduleEquiv (R := ℤ) (M := ℤ)).toModuleIso
+  let α := (singularHomologyFunctor (ModuleCat.{0} ℤ) 1).mapIso uliftIntIso
   have h : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ ℤ)).map
       (TopCat.ofHom w) = w.circleDegree • 𝟙 _ := by
     ext1
