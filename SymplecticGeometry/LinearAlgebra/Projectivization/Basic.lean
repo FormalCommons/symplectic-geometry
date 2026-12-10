@@ -21,17 +21,14 @@ of points in the standard affine charts.
 
 * `Projectivization.apply_smul_normalizedRep`: a vector `u` of the line `x` is
   `φ u • normalizedRep φ x`.
-* `Projectivization.mem_range_map_iff_rep_mem`: over a division ring, a point is in the image
-  of the map induced by an injective linear map `f` exactly when its representative is in the
-  range of `f`.
 * `Projectivization.affineOpen_eq_linearProjectionDomain`: the standard affine open `U_i` of
   `ℙ K (ι → K)`, over a division ring `K`, is the set where the `i`-th coordinate form does not
   vanish.
 * `Projectivization.affineOpen_injective`: distinct indices give distinct standard affine opens.
 * `Projectivization.affineChart_symm_affineChart`: on the standard affine open `U_i`, the inverse
   of the standard affine chart at `i` is a left inverse of the chart.
-* `Projectivization.mk_insertNth_one_affineChart`: the same in `simp`-normal form: on `U_i`, the
-  line through `Fin.insertNth i 1 (affineChart i x)` is `x`.
+* `Projectivization.mk_insertNth_affineChart`, Tau Ceti's form of the same with its left side in
+  `simp`-normal form, is made a `simp` lemma.
 * `Projectivization.affineChart_symm_injective`: the inverse of the standard affine chart is
   injective.
 * `Projectivization.insertNth_one_affineChart_eq_normalizedRep`: on the standard affine open
@@ -67,23 +64,6 @@ theorem affineOpen_injective {K : Type*} [DivisionRing K] {ι : Type*} :
   exact ((mk_single_mem_affineOpen_iff (K := K) i j).1
     (h ▸ (mk_single_mem_affineOpen_iff i i).2 rfl)).symm
 
-/-- A point of `ℙ K W` lies in the image of the map induced by an injective linear map `f`
-exactly when its representative lies in the range of `f`. -/
-theorem mem_range_map_iff_rep_mem {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
-    [AddCommGroup W] [Module K W] {f : V →ₗ[K] W} (hf : Function.Injective f) {x : ℙ K W} :
-    x ∈ Set.range (map f hf) ↔ x.rep ∈ LinearMap.range f := by
-  constructor
-  · rintro ⟨y, rfl⟩
-    refine LinearMap.map_le_range (p := y.submodule) ?_
-    rw [← submodule_map f hf y, submodule_eq]
-    exact Submodule.mem_span_singleton_self _
-  · rintro ⟨u, hu⟩
-    have hu0 : u ≠ 0 := by rintro rfl; exact x.rep_ne_zero (by simp [← hu])
-    refine ⟨mk K u hu0, ?_⟩
-    rw [map_mk]
-    conv_rhs => rw [← mk_rep x]
-    simp_rw [hu]
-
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- A vector of the line `x` is the multiple of the normalized representative by its value
@@ -102,15 +82,9 @@ theorem affineChart_symm_affineChart {n : ℕ} {i : Fin (n + 1)} {x : ℙ K (Fin
     (hx : x ∈ affineOpen i) : (affineChart i).symm (affineChart i x) = x :=
   (affineChart i).left_inv (by rwa [affineChart_source])
 
-/-- On the standard affine open `U_i`, the line through the homogeneous coordinates `[1 : z]`, with
-`1` in position `i` and `z` the affine coordinates of `x`, is `x`. This is
-`affineChart_symm_affineChart` with its left side in `simp`-normal form. -/
-@[simp]
-theorem mk_insertNth_one_affineChart {n : ℕ} {i : Fin (n + 1)} {x : ℙ K (Fin (n + 1) → K)}
-    (hx : x ∈ affineOpen i) :
-    mk K (Fin.insertNth (α := fun _ ↦ K) i 1 (affineChart i x))
-      (Fin.insertNth_one_ne_zero i _) = x := by
-  simpa using affineChart_symm_affineChart hx
+/- Tau Ceti's `mk_insertNth_affineChart` states `affineChart_symm_affineChart` with its left side
+in `simp`-normal form, so it is made a `simp` lemma here. -/
+attribute [simp] mk_insertNth_affineChart
 
 /-- The inverse of the standard affine chart at `i` is injective, since its target is all of
 `Fin n → K`. -/
