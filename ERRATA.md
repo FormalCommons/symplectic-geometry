@@ -141,24 +141,25 @@ Each entry has this form:
   McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
-### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
+### Sp(2n)/U(n) and the Siegel space only as topological spaces
 
 - **Kind:** `difference`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
   space*.
-- **Difference:** from the stabilizer of $i\mathbb{1}$ the plan concludes
-  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are
-  isomorphic, without saying in which category. The milestone
+- **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)\cong\mathcal{S}_n$, and does not name
+  the category; the identification can be read as a bijection, a
+  homeomorphism or a diffeomorphism. The milestone
   `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
-  proves that the stabilizer of `basePoint` in
+  states that the stabilizer of `basePoint` in
   `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
-  the orbit map of `basePoint` induces a bijection
-  (`MulAction.ofQuotientStabilizer`) from the quotient by the stabilizer
-  onto the Siegel upper half space. It does not state that this bijection is
-  a homeomorphism or a diffeomorphism of homogeneous spaces. The plan can be
-  read either way.
+  the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
+  Siegel upper half space is a homeomorphism
+  (`SiegelUpperHalfSpace.quotientStabilizerHomeomorph`). It puts no smooth
+  structure on the quotient, so under the diffeomorphism reading it says
+  less.
 - **Compared with:** the plan alone.
-- **Issue:** #16162.
+- **Issue:** #16162, #16249.
 
 ## atlas/almost-complex-structures.md
 

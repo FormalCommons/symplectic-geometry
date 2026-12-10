@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Complex.SiegelUpperHalfSpace
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
 import TauCeti.Analysis.Matrix.PosDef
+import TauCeti.Topology.Instances.Matrix
 
 /-!
 # The Siegel upper half space in the symmetric matrices
@@ -29,7 +30,7 @@ needs of it beyond Tau Ceti.
 ## Main results
 
 * `TauCeti.SiegelUpperHalfSpace.isOpenEmbedding_toSymm`: the Siegel upper half space is
-  homeomorphic to an open subset of the complex symmetric matrices.
+  homeomorphic to an open subset of the complex symmetric matrices; hence it is locally compact.
 
 ## References
 
@@ -88,6 +89,14 @@ theorem isOpenEmbedding_toSymm : IsOpenEmbedding (toSymm : SiegelUpperHalfSpace 
   have hf : Continuous f :=
     (continuous_subtypeVal.matrix_map Complex.continuous_im).subtype_mk _
   exact Matrix.isOpen_setOfPred_posDef_selfAdjoint.preimage hf
+
+/-- The Siegel upper half space is locally compact: it is homeomorphic to an open subset of the
+complex symmetric matrices, a closed subset of the finite-dimensional space of complex
+matrices. -/
+instance : LocallyCompactSpace (SiegelUpperHalfSpace g) :=
+  haveI : LocallyCompactSpace {Z : Matrix (Fin g) (Fin g) ℂ // Z.IsSymm} :=
+    (isClosed_eq continuous_id.matrix_transpose continuous_id).locallyCompactSpace
+  isOpenEmbedding_toSymm.locallyCompactSpace
 
 /-! ### Genus one: the upper half plane -/
 
