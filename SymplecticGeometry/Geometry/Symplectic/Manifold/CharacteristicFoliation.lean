@@ -225,17 +225,10 @@ private theorem exists_isCharacteristicSubmersion_of_partialDiffeomorph
     rw [← Topology.IsInducing.subtypeVal.isPreconnected_image]
     convert (convex_ball (0 : F₁) 1).isPreconnected.prod
       (isPreconnected_singleton (x := (b : F₂)))
-  · -- `dΦ_u` is injective, so the kernel of `σ` is the preimage of `ker snd` under it.
-    have h := (Submodule.comap_map_eq_of_injective
-      (Φ.isInvertible_mfderiv (by simp) (huΦ u)).injective
-      (LinearMap.ker (σ.bilinFormAt u))).symm.trans
-      (congrArg (Submodule.comap _) (hker u (huΦ u)))
-    ext v
+  · ext v
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hderiv,
       SmoothTwoForm.bilinFormAt_mpullback_subtype_val]
-    -- Membership in `comap _ (ker snd)` is `(dΦ_u v).2 = 0`, read in `F₁ × F₂`, which is
-    -- `TangentSpace 𝓘(ℝ, F₁ × F₂) _` by definition; `simp` cannot see through that.
-    exact (SetLike.ext_iff.1 h v).symm
+    exact Φ.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd (by simp) (huΦ u) (hker u (huΦ u)) v
 
 /-- **Characteristic charts.** Let `σ` be a closed two-form on a boundaryless manifold of dimension
 `k + 2r` whose kernels all have dimension `k`. Every point `x` has an open neighbourhood `U` with a

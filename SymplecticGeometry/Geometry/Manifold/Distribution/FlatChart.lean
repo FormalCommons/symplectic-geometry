@@ -32,6 +32,9 @@ model; here only `M` is boundaryless, and the target is open by
 
 ## Main results
 
+* `PartialDiffeomorph.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd`: if the derivative of a
+  partial diffeomorphism `φ` into `F₁ × F₂` carries a subspace `V` onto `F₁ × {0}`, then `v ∈ V`
+  exactly when `dφ v` has second component `0`.
 * `TauCeti.IsInvolutiveDistribution.exists_flatPartialDiffeomorph`: a flat partial
   diffeomorphism into `F₁ × F₂`, centred at a given point, whose target contains the unit ball.
 
@@ -47,6 +50,29 @@ noncomputable section
 
 open Set Manifold Module
 open scoped Manifold ContDiff
+
+namespace PartialDiffeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H M : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M]
+  [ChartedSpace H M] {n : WithTop ℕ∞} {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
+
+/-- Let `φ` be a partial diffeomorphism into `F₁ × F₂` whose derivative at a point `y` of its
+source carries a subspace `V` of the tangent space at `y` onto the kernel of the second projection.
+Then a tangent vector `v` at `y` lies in `V` exactly when `dφ_y v` has second component `0`. -/
+theorem snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd
+    (φ : PartialDiffeomorph I 𝓘(𝕜, F₁ × F₂) M (F₁ × F₂) n) (hn : n ≠ 0) {y : M}
+    (hy : y ∈ φ.source) {V : Submodule 𝕜 (TangentSpace I y)}
+    (hV : V.map (mfderiv I 𝓘(𝕜, F₁ × F₂) φ y).toLinearMap =
+      LinearMap.ker (LinearMap.snd 𝕜 F₁ F₂)) (v : TangentSpace I y) :
+    (mfderiv I 𝓘(𝕜, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ V := by
+  rw [← Submodule.comap_map_eq_of_injective (φ.isInvertible_mfderiv hn hy).injective V, hV]
+  -- Membership in `comap _ (ker snd)` is `(dφ_y v).2 = 0`, read in `F₁ × F₂`, which is
+  -- `TangentSpace 𝓘(𝕜, F₁ × F₂) _` by definition; `simp` cannot see through that.
+  rfl
+
+end PartialDiffeomorph
 
 namespace TauCeti
 

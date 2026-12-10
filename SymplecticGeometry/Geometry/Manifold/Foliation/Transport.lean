@@ -95,12 +95,8 @@ space of the foliation exactly when `dφ_y v` is horizontal. -/
 theorem IsFoliationChart.snd_mfderiv_apply_eq_zero_iff {𝓕 : Foliation I n M k}
     {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) m} (hφ : 𝓕.IsFoliationChart φ)
     (hm : m ≠ 0) {y : M} (hy : y ∈ φ.source) (v : TangentSpace I y) :
-    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y := by
-  rw [← Submodule.comap_map_eq_of_injective (φ.isInvertible_mfderiv hm hy).injective
-    (𝓕.distribution y), hφ.map_mfderiv_distribution y hy]
-  -- Membership in `comap _ (ker snd)` is `(dφ_y v).2 = 0`, read in `F₁ × F₂`, which is
-  -- `TangentSpace 𝓘(ℝ, F₁ × F₂) _` by definition; `simp` cannot see through that.
-  rfl
+    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y :=
+  φ.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd hm hy (hφ.map_mfderiv_distribution y hy) v
 
 end Chart
 
