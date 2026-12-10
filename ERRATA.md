@@ -760,26 +760,6 @@ Each entry has this form:
 - **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
 - **Issue:** #16200.
 
-### The Nijenhuis tensor is not shown to be smooth
-
-- **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*,
-  part 1.
-- **Difference:** the plan concludes from the $C^\infty(M)$-bilinearity and
-  the skew-symmetry of $N_J$ that it is a two-form on $M$ with values in
-  $TM$. Part 1 of
-  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor` gives, at each
-  point $x$, a skew-symmetric continuous bilinear map `J.nijenhuis x` on
-  $T_xM$ whose value on vector fields differentiable at $x$ is the bracket
-  expression (Tau Ceti's `nijenhuis`, `nijenhuis_apply` and
-  `nijenhuis_antisymm`). This is tensoriality at each point, and
-  $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
-  Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
-  bilinear maps $TM\times TM\to TM$, and the part's design does not plan
-  it. Issue #16283 asks for that proof; once it is done, this entry goes.
-- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
-- **Issue:** #16200.
-
 ### Sign of the de Rham class of the Fubini–Study form
 
 - **Kind:** `difference`.
