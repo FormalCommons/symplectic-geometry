@@ -28,7 +28,9 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
   pair `(X, A)` followed by the map to relative homology
   (`TauCeti.TopTriple.singularHomologyδOfSubset_eq_comp_singularHomologyπ`).
 * `TauCeti.TopTriple.singularHomologyδ_coefficient_naturality`: the connecting morphism of any
-  triple is natural in the coefficients.
+  triple is natural in the coefficients;
+  `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
+  subsets.
 
 ## References
 
@@ -116,6 +118,17 @@ lemma singularHomologyδ_coefficient_naturality (n m : ℕ) (hm : m + 1 = n) :
   exact (Category.assoc _ _ _).symm.trans
     ((TopPair.singularHomologyδ_coefficient_naturality φ (outerPair.obj T) n m hm =≫
       (innerPair.obj T).singularHomologyπ R' m).trans (Category.assoc _ _ _))
+
+/-- The connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` of the triple of nested subsets `B ⊆ A ⊆ X` is
+natural in the coefficients, with the coefficient map of its source written for
+`TopPair.ofSubset A`. -/
+@[reassoc, elementwise]
+lemma singularHomologyδOfSubset_coefficient_naturality (n m : ℕ) (hm : m + 1 = n) :
+    singularHomologyδOfSubset R h n m hm ≫
+        (innerPair.obj (ofSubset h)).singularHomologyCoefficientMap φ m =
+      (TopPair.ofSubset A).singularHomologyCoefficientMap φ n ≫
+        singularHomologyδOfSubset R' h n m hm :=
+  (ofSubset h).singularHomologyδ_coefficient_naturality φ n m hm
 
 end Coefficient
 
