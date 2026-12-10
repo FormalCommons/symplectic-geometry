@@ -228,7 +228,7 @@ integral with the Liouville measure, and the formula.
 | `Geometry/Manifold/DifferentialForm/Equivariant/Calculus.lean` | the functional calculus $F(f+\tau)$ |
 | `Geometry/Manifold/DifferentialForm/Equivariant/Localization.lean` | the localization lemma |
 | `Geometry/Manifold/DifferentialForm/Integration/Measure.lean` | integrating a top form against its measure |
-| `Geometry/Symplectic/Manifold/LiouvilleMeasure.lean` | the symplectic case |
+| `Geometry/Symplectic/Manifold/LiouvilleMeasure.lean` | Liouville integrals in symplectic charts |
 | `MeasureTheory/Measure/Lebesgue/HalfSqRadius.lean` | the model integral |
 | `Geometry/Symplectic/Hamiltonian/Localization/Weights.lean` | weights at isolated fixed points |
 | `Geometry/Symplectic/Hamiltonian/Localization/LocalizingForm.lean` | the one-form $\theta$ of Decision 6 |
@@ -320,8 +320,9 @@ and nonpositive on every negatively oriented one (stated with
 and a continuous compactly supported `f`,
 `integralTopForm o (fun x ↦ f x • φ x) = ∫ x, f x ∂φ.measure`. The proof is
 that of `TauCeti.integralTopForm_smul_riemannianVolumeForm` at Tau Ceti `75c8aed5fea6`, credited by
-name and commit. Its symplectic case is
-`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`:
+name and commit. Its symplectic case is Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`, in
+`TauCeti/Geometry/Symplectic/Manifold/LiouvilleMeasure/Integral.lean`:
 `integralTopForm (h.volumeOrientation hn) (fun x ↦ f x • σ.volumeForm n x) = ∫ x, f x ∂σ.liouvilleMeasure n`.
 
 ### `HalfSqRadius.lean`
