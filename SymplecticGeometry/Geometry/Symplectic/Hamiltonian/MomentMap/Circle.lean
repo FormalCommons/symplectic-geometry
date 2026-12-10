@@ -47,7 +47,7 @@ map exactly when `f` is smooth and the fundamental vector field of `ξ₁` is a 
 field of `f`. Moment maps are stated for left actions, while principal circle bundles carry a
 right action. A left action of `Circle` by the same maps, `op z • x = z • x`, has the right
 fundamental vector fields
-(`SymplecticGeometry.fundamentalVectorField_eq_rightFundamentalVectorField`). So if the right
+(`TauCeti.fundamentalVectorField_eq_rightFundamentalVectorField`). So if the right
 fundamental vector field of `ξ₁` is a Hamiltonian vector field of a smooth `f`, then
 `x ↦ f x • ξ₁*` is a moment map of that left action.
 
