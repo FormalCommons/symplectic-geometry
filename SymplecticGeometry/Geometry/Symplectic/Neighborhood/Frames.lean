@@ -62,6 +62,9 @@ total spaces. These are the smoothness facts that the extension along a submanif
   fibrewise map of constant rank: that projection is smooth by
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_of_isCompl`, applied
   to the frames of `K^{⊥g}` and `K` above.
+* `W^ω` is the orthogonal of `W` for the smooth field of forms `σ`, which is injective in
+  each fibre, so `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_injective` applies with
+  no complement; for this piece the map need only have injective derivatives.
 * The projections onto the pieces along complementary pieces are smooth by Tau Ceti's
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`.
 
@@ -84,6 +87,9 @@ total spaces. These are the smoothness facts that the extension along a submanif
   `TauCeti.SmoothEmbedding.contMDiff_totalSpace_projection_radical`: the projections onto
   `W` along `J K ⊕ E`, onto `J K` along `W ⊕ E`, onto `E` along `W ⊕ J K`, and onto `K` along
   `K^{⊥g}` are smooth.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`:
+  for a smooth map `f` with injective derivatives, not necessarily an embedding, frames of the
+  symplectic complements `W^ω` of the tangent images, of size `dim M - dim Q`.
 
 ## References
 
@@ -419,5 +425,43 @@ theorem contMDiff_totalSpace_projection_radical (hc : σ.Compatible Jc)
         (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm _
 
 end TauCeti.SmoothEmbedding
+
+namespace TauCeti.SmoothTwoForm.IsNondegenerate
+
+variable {E E' H H' M Q : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace Q] [ChartedSpace H' Q]
+  [IsManifold J ∞ Q] {K : Type*} [FunLike K Q M] [ContinuousMapClass K Q M]
+  {σ : SmoothTwoForm I M}
+
+/-- **Frames of the symplectic complements of the tangent images.** Let `σ` be a nondegenerate
+two-form on `M` and `f : Q → M` a smooth map whose derivatives are injective. Then the symplectic
+complements `W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have `C^∞` local
+frames of size `dim M - dim Q` in the pull-back `f *ᵖ TM`. The map need not be isotropic, so
+`W` may meet `W^ω`. -/
+theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNondegenerate)
+    {f : K} (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
+    HasLocalContMDiffSubbundleFrames (E := (f : Q → M) *ᵖ (TangentSpace I)) J ∞ E
+      (Fin (finrank ℝ E - finrank ℝ E'))
+      fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range := by
+  have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
+    |>.orthogonal_of_injective (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flat (f q))
+      (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
+      fun q ↦ (isNondegenerate_iff_injective_flat.mp hσ) (f q)
+  -- As in `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_normalComplement`, the
+  -- family is rewritten as that of `h`.
+  have hfun : (fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) =
+      fun q ↦ LinearMap.BilinForm.orthogonal (σ.flat (f q)).toLinearMap₁₂
+        (mfderiv J I f q).range :=
+    funext fun q ↦ (hσ.orthogonal_flat (f q) _).symm
+  rw [hfun]
+  exact h
+
+end TauCeti.SmoothTwoForm.IsNondegenerate
 
 end
