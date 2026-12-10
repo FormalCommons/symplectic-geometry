@@ -30,6 +30,9 @@ cores of rank one, over a compact base.
   `SymplecticGeometry.Bundle.chernClass_one_tensorProduct` through the fibrewise identification
   `TauCeti.FiniteRankBundleCore.tensorFiberEquiv`.
 
+The last result is credited below to Milnor–Stasheff (§14), who assume no compactness of the
+base; like every result of this file, it is stated over a compact base only.
+
 ## References
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,

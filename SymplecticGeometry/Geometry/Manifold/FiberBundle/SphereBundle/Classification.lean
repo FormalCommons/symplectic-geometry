@@ -1380,9 +1380,10 @@ theorem not_exists_diffeomorph_ruledSurface_prod :
 `proj : M → S` over a closed connected oriented surface, given by a smooth atlas with fibre
 `OnePoint ℂ` and coordinate changes in `diffPlus`, is diffeomorphic over `S` to exactly one of
 the product `Prod.fst : S × OnePoint ℂ → S` and the ruled surface `ruledSurface S`. By
-`exists_diffeomorph_prod_iff_even_chernNumber`, the sphere bundle associated with the unitary
-frames of a Hermitian line bundle is diffeomorphic over `S` to the product exactly when the first
-Chern number of the line bundle is even.
+`exists_diffeomorph_prod_iff_even_chernNumber_powerBundle` of `SphereBundle/PrincipalCircle.lean`,
+the sphere bundle `P ×_{S¹} OnePoint ℂ` of a smooth principal `Circle`-bundle `P` is diffeomorphic
+over `S` to the product exactly when the Euler number of `P`, the first Chern number of
+`PowerBundle P 1`, is even.
 
 Milestone: *Classification of oriented 2-sphere bundles over surfaces*. -/
 theorem exists_diffeomorph_prod_xor_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) IM)

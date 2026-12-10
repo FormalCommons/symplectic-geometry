@@ -32,8 +32,13 @@ homotopy when they have regular barriers that agree at the seam. Without that hy
 concatenation can fail to have any regular barrier: a pair of critical points born in the first
 homotopy, or dying in the second, blocks the values between its critical values at the seam, and
 such pairs can block every regular value there. Two Weinstein structures are *Weinstein
-homotopic* when one Weinstein homotopy joins them, as in Cieliebak–Eliashberg's Theorem 1.1; this
-relation is reflexive and symmetric, and it is not claimed here to be transitive.
+homotopic* when one Weinstein homotopy joins them; this relation is reflexive and symmetric, and
+it is not claimed here to be transitive. Cieliebak–Eliashberg's Theorem 1.1 uses the relation of
+their Definition 11.19, which differs in two ways: a Weinstein homotopy on a manifold may be a
+composition of finitely many families with a barrier each, so their relation is transitive; and
+each member satisfies the gradient-like condition (9.9) with a constant `δ`, while
+`SymplecticGeometry.IsGradientLike` lets `δ` be a positive continuous function (see the entry
+*Cieliebak–Eliashberg's gradient-like condition with a constant* in `ERRATA.md`).
 
 ## Main declarations
 

@@ -178,15 +178,15 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_canonicalThomCla
     {q n : ℕ} (hn : r + q = n) :
     (e.localChartLocalHomologyIso T hS hSc hSe hb hcb h0 n).hom ≫
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-          (zeroSectionCompl_union_compl_preimage_singleton b).superset hv) T n ≫
+          (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv) T n ≫
         TopCat.singularRelativeCap ℤ u μ _
-          (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
+          (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
           ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
-          ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
+          ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
             continuous_subtypeVal) r q n hn (o.canonicalThomClass hr) ≫
         TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
-            (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def]) N q ≫
+          (TopPair.ofSubsetMap (thomPairProj P E)
+            (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) N q ≫
         ((localHomologyIsoOfIsOpenEmbedding N
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv :
             localHomology N {b} q ⟶ _) ≫
@@ -249,17 +249,16 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
         ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
-              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+            (TopPair.ofSubsetMap (thomPairProj P E)
+              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B))))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
-              (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹'
-                ({b}ᶜ : Set (TopCat.of B)))
+              (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
               ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
-              ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
+              ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
                 continuous_subtypeVal) r q n hn (o.canonicalThomClass hr)
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-                (zeroSectionCompl_union_compl_preimage_singleton b).superset hv)
+                (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv)
                 (ModuleCat.of ℤ (ULift.{0} ℤ)) n μ)))) = ζ := by
   subst hk
   simp only [finCongr_refl, Orientation.reindex_refl] at hμ
@@ -268,7 +267,8 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
       hb hcb h0 (ρ_ _).inv (ρ_ _).hom hn)
     ((e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 n).inv μ)
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at h
-  rw [h, hμ]
+  refine h.trans ?_
+  rw [hμ]
   exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation
     hr hn _ ζ
 
@@ -302,17 +302,16 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
         ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
-              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+            (TopPair.ofSubsetMap (thomPairProj P E)
+              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B))))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
-              (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹'
-                ({b}ᶜ : Set (TopCat.of B)))
+              (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
               ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
-              ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
+              ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
                 continuous_subtypeVal) r q n hn (o.canonicalThomClass hr)
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-                (zeroSectionCompl_union_compl_preimage_singleton b).superset hv)
+                (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv)
                 (ModuleCat.of ℤ (ULift.{0} ℤ)) n μ)))) = ζ := by
   subst hk
   obtain rfl : q = n := by omega
@@ -322,7 +321,8 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
       hb hcb h0 (ρ_ _).inv (ρ_ _).hom (zero_add q))
     ((e.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe hb hcb h0 q).inv μ)
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply] at h
-  rw [h, hμ]
+  refine h.trans ?_
+  rw [hμ]
   exact Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_of_zero hr _ ζ
 
 end Cap

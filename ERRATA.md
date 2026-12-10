@@ -612,7 +612,8 @@ Each entry has this form:
   module docstring of `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`
   credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
   `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
-  credit for the top class and for $c_1$;
+  credit for the top class and for $c_1$, and `Tensor.lean` and `Core.lean`
+  there credit for $c_1$ of a tensor product of line bundles;
   *The bases* in `design/chern-classes.md`.
 - **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
   bundle over a paracompact base (the standing convention of his Chapter 3),
@@ -650,20 +651,31 @@ Each entry has this form:
   `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
   Euler class and $c_1$ as `TauCeti.firstChernClass`
   (`chernClass_finrank_eq_complexEulerClass`,
-  `chernClass_one_eq_firstChernClass`). That the properties of Theorem 3.2
-  determine the classes is neither in the library nor in
-  `design/chern-classes.md`. The design takes compact bases because every
-  base of *Projective hypersurfaces* is compact, and the plan asks for
-  nothing more.
+  `chernClass_one_eq_firstChernClass`). So does the first Chern class of a
+  tensor product of complex line bundles, $c_1(L\otimes L')=c_1(L)+c_1(L')$,
+  for bundles (`chernClass_one_tensorProduct`) and for Tau Ceti's
+  finite-rank cores (`TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`),
+  which `Tensor.lean` and `Core.lean` credit to Milnor–Stasheff, whose
+  account takes no compact base. The two other results of `Core.lean`,
+  `TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq` and
+  `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
+  `[CompactSpace B]` too, since they rest on `chernClass_congr` and
+  `SymplecticGeometry.Bundle.chernClass_trivial` above.
+  That the properties of Theorem 3.2 determine the classes is neither in
+  the library nor in `design/chern-classes.md`. The design takes compact
+  bases because every base of *Projective hypersurfaces* is compact, and
+  the plan asks for nothing more.
 - **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
   `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
   convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
   Theorem 4D.1, in the free copy on its author's web page, which has no key
   in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
-  which `EulerClass.lean` and `FirstChernClass.lean` cite, and
+  which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
+  `Core.lean` cite, and
   [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
-  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` cite.
-- **Issue:** #16213.
+  `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
+  `Tensor.lean` cite.
+- **Issue:** #16213, #16393.
 
 ### Euler number of the tangent bundle in positive dimension only
 
@@ -994,20 +1006,20 @@ Each entry has this form:
 ### The group is connected in the Kähler stability milestones
 
 - **Kind:** `difference`.
-- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
-  correspondence* and *Hilbert–Mumford numerical criteria*;
-  [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and Theorems 4.1,
-  4.3, 7.3, 12.2, 12.5 and 12.6.
-- **Difference:** the plan takes $G$ compact and connected, and so do the
-  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
-  (`KempfNess/NumericalCriterion.lean`), through `[ConnectedSpace G]`, as
-  do the library lemmas they rest on, such as
-  `isSemistable_iff_momentWeight_nonpos` (`MomentMap/HilbertMumford.lean`).
+- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
+  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2,
+  Theorems 12.2, 12.5 and 12.6.
+- **Difference:** the plan takes $G$ compact and connected, and so does the
+  milestone `hilbertMumford` (`KempfNess/NumericalCriterion.lean`), through
+  `[ConnectedSpace G]`, as do some library lemmas it rests on, such as
+  `momentWeight_toHom_smul` (`MomentMap/HilbertMumford.lean`). The milestone
+  `kempfNess` (`KempfNess/Stability.lean`) and
+  `isSemistable_iff_momentWeight_nonpos` hold for every compact $G$.
   The source's results cited for them hold for any compact subgroup $G$ of
   $\mathrm U(n)$: it asks for connectedness only in its chapter on
   rationality, and remarks in Chapter 4 that for connected $G$ the
   normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
-  that is not connected the milestones say nothing, while the source's
+  that is not connected the milestone says nothing, while the source's
   theorems apply.
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
   that `references.bib` links), and the plan.
@@ -1164,95 +1176,6 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [Seidel2003] in arXiv version 2.
 - **Issue:** #16182.
 
-### Framings of a Lagrangian sphere are read with smooth isotopies
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
-  Lagrangian sphere*, the definition of a framing; [Seidel2003], the
-  paragraph before Proposition 1.11.
-- **Difference:** the page and Seidel call two parametrizations
-  $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
-  inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
-  with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
-  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
-  takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
-  diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
-  (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
-  union of classes of `FramingRel`, and the invariance of the twist under
-  `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
-  the milestone, is weaker than invariance under the path reading. The two
-  agree once a continuous path in the diffeomorphism group can be replaced by
-  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
-  can be read both ways; the experts may say which was meant.
-- **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
-  [Seidel1997Thesis] was not read.
-- **Issue:** #16182.
-
-### Model Dehn twists are built for one turn only
-
-- **Kind:** `difference`.
-- **Where:** [Seidel2003], Lemma 1.8 and equation (1.7), for *Dehn twist
-  along a framed Lagrangian sphere* in `atlas/symplectic-fibrations.md`.
-- **Difference:** Seidel's lemma takes a smooth $R$ that vanishes for large
-  $t$ and satisfies $R(-t)=R(t)-kt$ for small $|t|$, for any integer $k$,
-  and shows that the time-$2\pi$ map of $R(\mu)$ extends to a compactly
-  supported symplectic automorphism $\phi$ of $T^*S^n$ with
-  $\phi^*\theta-\theta=dK$. The library's
-  `SymplecticGeometry.IsTwistProfile` (`DehnTwist/Model.lean`) asks for
-  $k=1$, with the relation for every $t$; `SymplecticGeometry.modelTwist`,
-  `SymplecticGeometry.mpullback_modelTwist_liouvilleForm` and the rest of
-  the file treat that case only, and $k=-1$ only as the inverse
-  (`SymplecticGeometry.coe_modelTwist_symm`). The relation for every $t$
-  loses nothing, since the twist depends only on $R$ restricted to
-  $[0,\infty)$. The
-  page's milestone takes $k=1$, as the library does.
-- **Compared with:** [Seidel2003] in arXiv version 2.
-- **Issue:** #16182.
-
-### The chart and framing of a Dehn twist are compared only without boundary
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
-  Lagrangian sphere*, the twist along a sphere; [Seidel2003], §1.1 and the
-  paragraph before Proposition 1.11.
-- **Difference:** the page lets $M$ have a boundary, with the sphere $L$ in
-  its interior. In Seidel's §1.1 a symplectic manifold is compact, with a
-  boundary along which a Liouville field points outward. The library's
-  twist `SymplecticGeometry.dehnTwist` (`DehnTwist/Sphere.lean`), its
-  symplecticity and exactness (`SymplecticGeometry.mpullback_dehnTwist`,
-  `SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`) and its
-  independence of the profile
-  (`SymplecticGeometry.exists_diffeotopy_dehnTwist_eq_of_isTwistProfile`)
-  allow a boundary. Its independence of the chart and of the framing, such as
-  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and hence the
-  milestone `SymplecticGeometry.dehnTwist_isSymplectic_and_framing_invariant`,
-  assume `[I.Boundaryless]`. For a manifold with boundary they apply to its
-  interior, where the twist and the isotopies have compact support, but the
-  library does not state the passage back to $M$. `design/dehn-twists.md`
-  (*Decisions*) makes this choice.
-- **Compared with:** the plan; [Seidel2003] in arXiv version 2.
-- **Issue:** #16182.
-
-### The one framing of a Lagrangian 2-sphere is not proved
-
-- **Kind:** `difference`.
-- **Where:** [Seidel2008], §1a, for *Dehn twist along a framed Lagrangian
-  sphere* in `atlas/symplectic-fibrations.md`.
-- **Difference:** for a Lagrangian 2-sphere in a closed symplectic
-  4-manifold, Seidel explains that the twist does not depend on the
-  identification of $S^2$ with $L$, since the model twist commutes with
-  $O(3)$ and $\mathrm{Diff}(S^2)$ is homotopy equivalent to $O(3)$ by Smale's theorem.
-  The library proves only that the twist depends on the class of the
-  parametrization under `SymplecticGeometry.FramingRel`, for every $n$; it
-  does not prove that any two parametrizations of a 2-sphere, or of a
-  circle, are related. `DESIGN.md` (part 55) and `design/dehn-twists.md`
-  (*Milestones*) leave this out of the milestone, so that the part does not
-  wait for *Diffeomorphisms of the 2-sphere*. The page mentions the fact
-  among its remarks, not in the statement of the milestone.
-- **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
-  [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
-- **Issue:** #16182.
-
 ### Fibre integrals over compact fibres only
 
 - **Kind:** `difference`.
@@ -1285,6 +1208,30 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `design/fiber-integration.md` (*Decisions* and *References*); the source
   itself was not read.
 - **Issue:** #16176.
+
+### Framings of a Lagrangian sphere are read with smooth isotopies
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the definition of a framing; [Seidel2003], the
+  paragraph before Proposition 1.11.
+- **Difference:** the page and Seidel call two parametrizations
+  $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
+  inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
+  with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
+  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
+  takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
+  diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
+  (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
+  union of classes of `FramingRel`, and the invariance of the twist under
+  `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
+  the milestone, is weaker than invariance under the path reading. The two
+  agree once a continuous path in the diffeomorphism group can be replaced by
+  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
+  can be read both ways; the experts may say which was meant.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
+  [Seidel1997Thesis] was not read.
+- **Issue:** #16182.
 
 ### Hamiltonian fibrations: independence of the lifting condition from τ
 
@@ -1372,6 +1319,27 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   not [McDuffSalamon2017].
 - **Issue:** #16180.
 
+### Model Dehn twists are built for one turn only
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], Lemma 1.8 and equation (1.7), for *Dehn twist
+  along a framed Lagrangian sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel's lemma takes a smooth $R$ that vanishes for large
+  $t$ and satisfies $R(-t)=R(t)-kt$ for small $|t|$, for any integer $k$,
+  and shows that the time-$2\pi$ map of $R(\mu)$ extends to a compactly
+  supported symplectic automorphism $\phi$ of $T^*S^n$ with
+  $\phi^*\theta-\theta=dK$. The library's
+  `SymplecticGeometry.IsTwistProfile` (`DehnTwist/Model.lean`) asks for
+  $k=1$, with the relation for every $t$; `SymplecticGeometry.modelTwist`,
+  `SymplecticGeometry.mpullback_modelTwist_liouvilleForm` and the rest of
+  the file treat that case only, and $k=-1$ only as the inverse
+  (`SymplecticGeometry.coe_modelTwist_symm`). The relation for every $t$
+  loses nothing, since the twist depends only on $R$ restricted to
+  $[0,\infty)$. The
+  page's milestone takes $k=1$, as the library does.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
 ### Oriented 2-sphere bundles are bundles with a smooth atlas in Diff⁺(S²)
 
 - **Kind:** `difference`.
@@ -1388,19 +1356,20 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   says that every such bundle is diffeomorphic over $B$ to exactly one of
   `S × OnePoint ℂ` and the fixed model `ruledSurface S`. That a bundle
   whose total space is orientable has such an atlas, which is the other
-  reading of the word, is not proved. The second statement,
-  `exists_diffeomorph_prod_iff_even_chernNumber`, is stated for the bundle
-  of unitary frames of a smooth Hermitian line bundle $V$, with the first
-  Chern number of $V$ as the Euler number, and not for an arbitrary smooth
-  principal `Circle`-bundle: the library does not show that every
-  principal circle bundle is such a frame bundle. The plan's word
-  "orientable" can be read the library's way, since the milestone's name
-  speaks of oriented bundles. No reading of the plan restricts the parity
-  criterion to frame bundles: that half is narrower than the plan until
-  #16329 proves it for every principal circle bundle.
+  reading of the word, is not proved. The plan's word "orientable" can be
+  read the library's way, since the milestone's name speaks of oriented
+  bundles. The parity criterion,
+  `exists_diffeomorph_prod_iff_even_chernNumber_powerBundle`, holds for
+  every smooth principal `Circle`-bundle $P$; it takes as Euler number of
+  $P$ the first Chern number of the line bundle `PowerBundle P 1`, that
+  is $P\times_{S^1}\mathbb C$ for the weight-one character. Conventions
+  for the Euler number differ by a sign, which does not change its
+  parity. The library proves it only for smooth bundles, and does not
+  show that a topological principal circle bundle has a smooth structure.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was read in no
   copy.
-- **Issue:** #16184; the gap in the parity criterion is #16329.
+- **Issue:** #16184; the parity criterion for every principal circle
+  bundle is #16329.
 
 ### Real first Chern classes are Chern–Weil de Rham classes
 
@@ -1480,6 +1449,30 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** the plan alone.
 - **Issue:** #16167.
 
+### The chart and framing of a Dehn twist are compared only without boundary
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the twist along a sphere; [Seidel2003], §1.1 and the
+  paragraph before Proposition 1.11.
+- **Difference:** the page lets $M$ have a boundary, with the sphere $L$ in
+  its interior. In Seidel's §1.1 a symplectic manifold is compact, with a
+  boundary along which a Liouville field points outward. The library's
+  twist `SymplecticGeometry.dehnTwist` (`DehnTwist/Sphere.lean`), its
+  symplecticity and exactness (`SymplecticGeometry.mpullback_dehnTwist`,
+  `SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`) and its
+  independence of the profile
+  (`SymplecticGeometry.exists_diffeotopy_dehnTwist_eq_of_isTwistProfile`)
+  allow a boundary. Its independence of the chart and of the framing, such as
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and hence the
+  milestone `SymplecticGeometry.dehnTwist_isSymplectic_and_framing_invariant`,
+  assume `[I.Boundaryless]`. For a manifold with boundary they apply to its
+  interior, where the twist and the isotopies have compact support, but the
+  library does not state the passage back to $M$. `design/dehn-twists.md`
+  (*Decisions*) makes this choice.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
 ### The coefficients on the nontrivial 2-sphere bundle are integrals over two sections
 
 - **Kind:** `difference`.
@@ -1548,6 +1541,26 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   conventions) and `design/flux-homomorphism.md`, Decisions 1 and 4; the
   book itself was not read.
 - **Issue:** #16177.
+
+### The one framing of a Lagrangian 2-sphere is not proved
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2008], §1a, for *Dehn twist along a framed Lagrangian
+  sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** for a Lagrangian 2-sphere in a closed symplectic
+  4-manifold, Seidel explains that the twist does not depend on the
+  identification of $S^2$ with $L$, since the model twist commutes with
+  $O(3)$ and $\mathrm{Diff}(S^2)$ is homotopy equivalent to $O(3)$ by Smale's theorem.
+  The library proves only that the twist depends on the class of the
+  parametrization under `SymplecticGeometry.FramingRel`, for every $n$; it
+  does not prove that any two parametrizations of a 2-sphere, or of a
+  circle, are related. `DESIGN.md` (part 55) and `design/dehn-twists.md`
+  (*Milestones*) leave this out of the milestone, so that the part does not
+  wait for *Diffeomorphisms of the 2-sphere*. The page mentions the fact
+  among its remarks, not in the statement of the milestone.
+- **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
+  [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
+- **Issue:** #16182.
 
 ## atlas/constructing-symplectic-manifolds.md
 
@@ -2009,6 +2022,126 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
   `references.bib`.
 - **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Weinstein homotopies with a single regular barrier
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.6, Definition 11.19 and the
+  definition of simple and composed Morse homotopies after it (author
+  version, p. 246), with Definition 11.5; the notion of homotopy in
+  Theorem 1.1 (a) and in *Passage between Stein and Weinstein structures*
+  in `atlas/constructing-symplectic-manifolds.md`, whose notes for
+  formalizers point to these places.
+- **Difference:** on a manifold, the book calls a family of functions
+  $\varphi_t$ a simple Morse homotopy when smooth functions
+  $c_1 < c_2 < \cdots$ on $[0,1]$ exist with $c_k(t)$ a regular value of
+  $\varphi_t$ and $\bigcup_k\{\varphi_t \le c_k(t)\} = V$, and a Morse
+  homotopy when it is a composition of finitely many simple ones; a
+  Weinstein homotopy is a smooth family of Weinstein structures whose
+  functions form a Morse homotopy, and Liouville homotopies (Definition
+  11.5) are composed of simple ones in the same way. Figure 11.1 shows a
+  composition of two simple homotopies that is not simple. So the book's
+  relation of being Weinstein homotopic is transitive. The library's
+  `IsWeinsteinHomotopy` (`Geometry/Symplectic/Weinstein/Homotopy.lean`)
+  asks for one sequence of levels on all of $[0,1]$
+  (`IsRegularBarrier`, with $c_k \to \infty$ uniformly, which for
+  exhausting functions is the book's union condition): it is the book's
+  simple case. `AreWeinsteinHomotopic` means joined by one such homotopy.
+  It is reflexive and symmetric, and two homotopies concatenate by
+  `IsWeinsteinHomotopy.trans` and
+  `IsWeinsteinHomotopy.areWeinsteinHomotopic_trans` only when their
+  barriers agree at the seam; the library does not claim that the
+  relation is transitive.
+
+  On a manifold, the two notions ask the same of the critical points of
+  each member: the book's formulation by exhaustions asks of each
+  $\varphi_t$ only that its critical points be Morse or birth–death, and
+  the library's `IsWeinsteinHomotopy` asks that each member be an
+  `IsWeinsteinStructure`, whose function is generalized Morse (see the
+  module docstring of `Geometry/Symplectic/Weinstein/Basic.lean` and
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*). The
+  finitely many separated birth–death times of Smale homotopies
+  (Definition 9.32) are asked only on a cobordism; at most, the
+  description of a simple homotopy through Smale homotopies could be
+  read as such a condition on each piece between two consecutive levels.
+  The members differ instead in the gradient-like condition: each member
+  of a homotopy of the book satisfies (9.9) with a constant $\delta$,
+  while `IsGradientLike` lets $\delta$ be a positive continuous function,
+  as *Cieliebak–Eliashberg's gradient-like condition with a constant*
+  says. So neither notion contains the other: the book's has several
+  barriers where the library's has one, and the library's allows members
+  that meet (9.9) with no constant $\delta$. A library homotopy whose
+  members all satisfy (9.9) with a constant $\delta$, for instance one
+  whose members each have finitely many critical points, is a Weinstein
+  homotopy of the book, and a Weinstein homotopy of the book is a chain
+  of finitely many library homotopies, each starting where the one
+  before ends. The milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
+  homotopy exists in the library's sense, so its conclusion is not
+  comparable with the book's.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Theorem 1.1, Definition 9.32,
+  Definition 11.5, §11.6 with Definition 11.19, the paragraph after it and
+  Figure 11.1.
+- **Issue:** #16361.
+
+### Cieliebak–Eliashberg's gradient-like condition with a constant
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
+  11.10, with the definition of a Weinstein structure in the introduction
+  (p. 4); for the Weinstein structures of *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
+  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
+  metric and some constant $\delta > 0$. The library's `IsGradientLike`
+  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
+  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
+  positive continuous function. The book's condition implies the
+  library's. The converse holds on a compact set, where $\delta$ has a
+  positive minimum, and away from the zeros of $X$, where the metric
+  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
+  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
+  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
+  combinations of metrics, since $|d\varphi|^2$ is a convex function of
+  the metric. So the two agree for Weinstein domains (the field points
+  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
+  and for Weinstein structures with finitely many critical points. They
+  differ near infinitely many zeros: on the disjoint union of planes
+  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
+  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
+  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
+  condition, with $\delta$ constant on each plane, but no metric gives a
+  constant: at the zero of the $k$-th plane, averaging the linearized
+  inequality over the unit circle bounds $\delta$ by a multiple of
+  $1/k$. (The example is disconnected; a connected one was not
+  checked.) Of the milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
+  takes a Weinstein structure in the library's sense, so it assumes less
+  than the book, but the members of its homotopy are also Weinstein
+  structures only in that sense. The first half concludes only the
+  library's condition, although $X_\psi$ is the gradient of $\psi$ for
+  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
+  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
+  introduction's definition are those of the library: an exhausting
+  function is a proper one bounded below; birth–death points are the
+  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function*; and for a domain, `IsWeinsteinDomain` asks that the
+  function be constant on the boundary and below that value inside, with
+  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
+  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
+  the upper boundary, and the inequality inside because the function has
+  no interior maximum in positive dimension, a zero of a Liouville field
+  having index at most half the dimension (Lemma 11.13 (a)).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
+  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
+  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
+  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
+  cites, was read in no copy.
+- **Issue:** #16361.
 
 ### Donaldson's hypersurfaces on connected manifolds of dimension at least four
 
@@ -3050,29 +3183,52 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: the statement of Lemma 2.7.
 - **Issue:** #16188.
 
-### Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the crossings without the factor λ
+### Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places the crossings without the factor λ
 
 - **Kind:** `error`.
-- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (c).
-- **Error:** the lemma says that, for every $\lambda > 0$, the crossings
-  $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
-  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, and its proof reduces to
-  $\lambda = 1$ by rescaling. Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$
-  and $S_\lambda(r) = \lambda S_1(r/\lambda)$, the crossings for $\lambda$
-  are $\lambda$ times those for $\lambda = 1$, so the bound fails for
-  $\lambda \ne 1$. For $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the
-  numerical condition holds ($0.5 < 27$), but the crossings are about
-  $0.67$ and $32.3$, both above $4b/(a-c) \approx 0.13$. What the
-  rescaling gives is $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$.
-- **Fix:** the library states no bound on the crossings, so no statement
-  changes. `exists_crossings_quadratic_sqrt`
-  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) places
-  them on either side of a point `r₀` where the quadratic shape is below
-  the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c) from a
-  point below instead of its numerical condition*.
+- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (a)–(c).
+- **Error:** the lemma is stated for every $\lambda > 0$, for the shapes
+  $S_\lambda(r) = \sqrt{\lambda^2 + a r^2}$,
+  $Q_\lambda(r) = \lambda + b r + c r^2/(2\lambda)$ and
+  $L_\lambda(r) = \lambda + d r$, but each of its three clauses gives the
+  crossings of the shapes for $\lambda = 1$: (a) says that $Q_\lambda$ and
+  $L_\lambda$ meet only at $r_{QL} = 2(d-b)/c$, (b) that $S_\lambda$ and
+  $L_\lambda$ meet only at $r_{SL} = 2d/(a-d^2)$, and (c) that the two
+  crossings $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
+  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$; the proof of (c) reduces to
+  $\lambda = 1$ by rescaling, and calls (a) and (b) simple computations.
+  Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$,
+  $S_\lambda(r) = \lambda S_1(r/\lambda)$ and
+  $L_\lambda(r) = \lambda L_1(r/\lambda)$, the crossings for $\lambda$ are
+  $\lambda$ times those for $\lambda = 1$, so all three clauses fail for
+  $\lambda \ne 1$:
+  - (a) for $\lambda = 2$, $b = 1$, $c = 1$, $d = 2$ the formula gives
+    $2$, but $Q_2(2) = 5$ and $L_2(2) = 6$; the shapes meet at $4$.
+  - (b) for $\lambda = 2$, $a = 2$, $d = 1$ the formula gives $2$, but
+    $S_2(2) = \sqrt{12}$ and $L_2(2) = 4$; the shapes meet at $4$.
+  - (c) for $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the numerical
+    condition holds ($0.5 < 27$), but the crossings are about $0.67$ and
+    $32.3$, both above $4b/(a-c) \approx 0.13$.
+
+  What the rescaling gives is $r_{QL} = 2\lambda(d-b)/c$,
+  $r_{SL} = 2\lambda d/(a-d^2)$ and
+  $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$. The proof of Lemma 4.19
+  applies (a) and (c) with $\lambda = 1$ only, where the printed
+  formulas are right.
+- **Fix:** the library states (a) and (b) with the factor:
+  `quadratic_eq_linear_iff` and `sqrt_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) give
+  the crossings `2 ℓ (d - b) / c` and `2 ℓ d / (a - d²)` of the shapes of
+  parameter `ℓ`. It states no bound on the crossings of (c), so no
+  statement changes there. `exists_crossings_quadratic_sqrt` (same file)
+  places them on either side of a point `r₀` where the quadratic shape is
+  below the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c)
+  from a point below instead of its numerical condition*.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: the statement of Lemma 4.18 and its proof.
-- **Issue:** #16188.
+  the `url` of `references.bib`: the definitions of $S_\lambda$,
+  $Q_\lambda$ and $L_\lambda$ before Lemma 4.17, the statement of
+  Lemma 4.18 and its proof.
+- **Issue:** #16188, #16438.
 
 ### Cieliebak–Eliashberg's Lemma 4.18 (c) from a point below instead of its numerical condition
 
@@ -3083,8 +3239,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $S_\lambda$ and the quadratic shape $Q_\lambda$ meet at exactly two
   points $r_{SQ} < r'_{SQ}$ with $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$,
   depending smoothly on $a$, $b$, $c$. That bound holds only for
-  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the
-  crossings without the factor λ*.
+  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places
+  the crossings without the factor λ*.
   `exists_crossings_quadratic_sqrt`
   (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) takes,
   for `c > 0`, a point `r₀ > 0` where the quadratic shape is below the
@@ -3262,29 +3418,36 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   its use in the proof of Theorem 8.5.
 - **Issue:** #16188.
 
-### Constants of the quadratic shape need a small γ
+### Constants of the quadratic shape under an explicit bound on γ
 
 - **Kind:** `difference`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
   §4.5, Remark 4.20.
-- **Error:** the remark offers `c = (1 + a)/2` and `b = γ(a - 1)/16` for the
-  quadratic shape `1 + b r + c r²/2` in the proof of Lemma 4.19, which needs
-  that shape to pass below `√(1 + a r²)` before `γ` and needs `b < 1`, with no
-  bound on `γ` in terms of `a`. For `a = 100` and `γ = 1/2`, the quadratic
-  shape at `γ` is about `8.86` while `√(1 + a γ²)` is about `5.10`, and
-  `b ≈ 3.09 > 1`. Lemma 4.19 itself is not affected, since a smaller `γ` gives
-  a stronger conclusion.
-- **Fix:** `quadratic_lt_sqrt_of_mul_sq_le` proves the remark's claim under
-  `γ (a + 1)² ≤ a - 1`, which also gives `b < 1`, with the counterexample above
-  as an `example` next to it; `exists_isConvexShapeAt_eq_linear_eq_sqrt` uses
-  the constants for `min γ ((a - 1)/(a + 1)²)` (both in
-  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
+- **Difference:** the proof of Lemma 4.19 chooses `c ∈ (1, a)` and
+  `b ∈ (0, 1)` with `2b²(a + c)² < (a - c)³` and `4b < γ(a - c)`, so that by
+  Lemma 4.18 (c) the quadratic shape `1 + b r + c r²/2` meets `√(1 + a r²)`
+  before `4b/(a - c) < γ`. The remark offers `c = (1 + a)/2` and
+  `b = γ(a - 1)/16` for `γ` small enough, without a bound. For these,
+  `4b < γ(a - c)` always holds, `b < 1` holds exactly when `γ(a - 1) < 16`,
+  and the cubic one exactly when `γ²(3a + 1)² < 64(a - 1)`; so a bound is
+  needed: for `a = 100` and `γ = 1/2`, `b ≈ 3.09 > 1` and
+  `2b²(a + c)² ≈ 4.3·10⁵ > (a - c)³ ≈ 1.2·10⁵`. The library does not check
+  these conditions. It uses another sufficient condition, that the quadratic
+  shape is below `√(1 + a r²)` at `r = γ` (the hypothesis of
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt` with `r₀ = γ`),
+  which `quadratic_lt_sqrt_of_mul_sq_le` proves for the remark's constants
+  under `γ (a + 1)² ≤ a - 1`; this bound also implies both of the source's
+  conditions above, and gives `b < 1/16`.
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt` applies it to
+  `min γ ((a - 1)/(a + 1)²)` (all three in
+  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`). The
+  library's own condition needs its bound as well: for `a = 100` and
+  `γ = 1/2` the quadratic shape at `γ` is about `8.86` while
+  `√(1 + a γ²)` is about `5.10`, as the `example` next to
+  `quadratic_lt_sqrt_of_mul_sq_le` checks. Lemma 4.19 is unaffected, since a
+  smaller `γ` gives a stronger conclusion.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: Remark 4.20 and the proof of Lemma 4.19.
-  There the remark asks for `γ` to be sufficiently small, which the text
-  above does not mention; so no error of the book is claimed here, and the
-  hypothesis `γ (a + 1)² ≤ a - 1` of `quadratic_lt_sqrt_of_mul_sq_le` is an
-  explicit form of that condition.
 - **Issue:** #6628.
 
 ### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
@@ -3369,6 +3532,34 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.1, Lemma 12.1 (i), Remark
+  12.2 (a) and Corollary 12.3 (i); the library uses the rescaling in its
+  route to *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`, which no milestone states.
+- **Difference:** for a Weinstein cobordism with Liouville form
+  $\lambda$ and field $X$, Lemma 12.1 (i) says that $f\lambda$ defines a
+  Weinstein structure with the same function exactly when $f > 0$ and
+  $f + df(X) > 0$, with Liouville field $(f/(f + df(X)))X$; by Remark
+  12.2 (a) the same holds on a Weinstein manifold when the new field is
+  also complete, which is automatic when $df(X) \ge 0$. Corollary 12.3
+  (i) joins $\lambda$ to $f\lambda$ by the forms $(1 - t + tf)\lambda$
+  under the same condition. In `Geometry/Symplectic/Weinstein/Rescale.lean`,
+  `IsWeinsteinStructure.rescale`,
+  `isWeinsteinStructure_rescale_of_isCompleteVectorField` and the
+  homotopy `IsWeinsteinStructure.isWeinsteinHomotopy_rescale` ask
+  $dh(X) \ge 0$ of the factor $h > 0$ in place of $h + dh(X) > 0$, and
+  give only the implication from the condition to a Weinstein structure;
+  the converse is not stated. The library's route rescales only by
+  factors that grow along the field, such as $\exp\circ f$, so it needs
+  no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
+  12.3 with their proofs.
+- **Issue:** #16361.
 
 ### The constant term of Q in the proof of Proposition 4.33
 

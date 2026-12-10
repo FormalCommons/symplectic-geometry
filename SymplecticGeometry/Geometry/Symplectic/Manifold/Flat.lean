@@ -45,6 +45,8 @@ fields smooth only near a set, and to families of two-forms along a map.
   `TauCeti.SmoothTwoForm.Compatible.orthogonal_flatComp`: the orthogonal of a subspace for the
   bilinear form `σ♭_x` is its symplectic complement, and, for a compatible almost complex
   structure `J`, its orthogonal for `σ(J ·, ·)` is its orthogonal for the metric `σ(·, J ·)`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.ker_toLinearMap₁₂_flat_eq_bot`: for a nondegenerate
+  `σ`, the bilinear form `σ♭_x` has kernel `0`.
 * `TauCeti.SmoothTwoForm.Tames.flatComp_apply_self_eq_zero_iff`: if `σ` tames `J`, the form
   `σ(J ·, ·)` vanishes on the diagonal only at `0`.
 * `TauCeti.SmoothTwoForm.contMDiff_flat_pullback` and
@@ -205,6 +207,13 @@ theorem IsNondegenerate.orthogonal_flat (hω : σ.IsNondegenerate) (x : M)
   congr 1
   ext v w
   simp
+
+/-- The flat map of a nondegenerate two-form, as a bilinear form, has kernel `0`: the only vector
+`v` with `σ_x(v, ·) = 0` is `0`. -/
+theorem IsNondegenerate.ker_toLinearMap₁₂_flat_eq_bot (hω : σ.IsNondegenerate) (x : M) :
+    LinearMap.ker (σ.flat x).toLinearMap₁₂ = ⊥ :=
+  LinearMap.ker_eq_bot.mpr fun _ _ h ↦
+    isNondegenerate_iff_injective_flat.mp hω x (ContinuousLinearMap.coe_injective h)
 
 /-- For a compatible almost complex structure `J`, the orthogonal of a subspace for the forms
 `σ(J ·, ·)` is its orthogonal for the metric `g = σ(·, J ·)`: by invariance, the two forms differ

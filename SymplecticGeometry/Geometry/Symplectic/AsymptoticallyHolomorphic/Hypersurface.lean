@@ -66,10 +66,11 @@ packaged as abstract manifolds `Z` with an embedding
 a Hermitian line bundle `V`, the Euler class of `PowerBundle P k` is `k e(V)`
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`). The prequantum line
 bundle of an integral lift `a` of `[σ]` (`SymplecticGeometry.exists_prequantumLineBundle`) has
-Euler class `-a`, so the class of `Z` is `(-k a) ⌢ [M]`. The sign comes from the lift, not from
-the Euler class, which is the usual first Chern class: on closed oriented surfaces the de Rham
-homomorphism pairs with the fundamental class of `toHomologicalOrientation` as minus integration,
-so `-a` is the integral lift of `[σ]` for the usual pairing of degree-two classes with surfaces.
+Euler class `-a`, so the class of `Z` is `(-k a) ⌢ [M]`. Since `TauCeti.deRhamHom` is the
+classical de Rham map, `a` is the classical integral lift, and the bundle's classical first Chern
+class is `a`. The sign is that of Tau Ceti's integral classes: its Euler class of a complex line
+bundle, like its fundamental class of an oriented surface, is minus the classical one. `ERRATA.md`
+gives this account, in the entry on real first Chern classes as Chern–Weil de Rham classes.
 Here `[M]` is the fundamental class of `toHomologicalOrientation`; the library does not yet relate
 it to integration in higher dimensions.
 
@@ -377,15 +378,15 @@ codimension two, whose inclusion is `(n + 1)`-connected, such that, for the fund
 of the symplectic orientations of `M` and `Z`, `i` pushes `[Z]` forward to `(-k a) ⌢ [M]`.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum line bundle of
-`SymplecticGeometry.exists_prequantumLineBundle`. The minus sign is that of the lift, not of the
-Euler class, which is the usual first Chern class: on closed oriented surfaces, `deRhamHom` pairs
-with the fundamental class of `toHomologicalOrientation` as minus integration
-(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
-`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`,
-`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). So `-a` is the integral lift
-of `[σ]` for the usual pairing of degree-two classes with surfaces. The classes `[M]` and `[Z]`
-are those of `toHomologicalOrientation`, whose relation to integration in higher dimensions the
-library does not yet fix.
+`SymplecticGeometry.exists_prequantumLineBundle`. Since `deRhamHom` is the classical de Rham map,
+`a` is the classical integral lift of `[σ]`, and the bundle's classical first Chern class is `a`.
+The minus sign is that of Tau Ceti's Euler class of a complex line bundle, which is minus the
+classical first Chern class (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`,
+`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`), as Tau Ceti's fundamental
+class of an oriented surface is minus the classical one
+(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`). The classes `[M]`
+and `[Z]` are those of `toHomologicalOrientation`, whose relation to integration in higher
+dimensions the library does not yet fix.
 
 Milestone: *Donaldson's symplectic hypersurface theorem*. -/
 theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2))
