@@ -615,9 +615,11 @@ Chart points and transverse pairs, as algebra: G7–G9.
   `graphY S = ofFrame S 1 (isLagrangian_range_fromRows_one hS)`, `hS` the
   symmetry of `S`, for the Lagrangian frame `fromRows S 1`, whose span is
   `StdSpace.graphY S` (`StdSpace.range_toEuclideanLin_fromRows_one_eq_graphY`);
-  and `graphY_eq_unitaryFrame`, saying
-  `graphY S = unitaryFrame (unitaryOfFrame (isLagrangian_range_fromRows_one hS))`,
-  the unitary frame of the complex frame `S + i·1`. It follows from
+  and `graphYUnitary S`, the unitary matrix
+  `unitaryOfFrame (isLagrangian_range_fromRows_one hS)` of the complex frame
+  `S + i·1`, with
+  `unitaryFrame_graphYUnitary : unitaryFrame (graphYUnitary S) = graphY S`,
+  which follows from
   `graphY_eq_ofFrame` by `unitaryFrame_unitaryOfFrame` (`Action.lean`).
   `continuous_graphY` (`Graph.lean`) also goes through `graphY_eq_ofFrame`.
 - `ℒ.graph (S : selfAdjoint (Matrix ι ι ℝ)) : ℒ ι`, whose submodule is
@@ -834,10 +836,9 @@ built the same way; the building issue credits it.
   `U` of `{Λ' | IsCompl Λ' (horizontal ι)}`), which contains `Λ` because
   `vertical ι = graphY 0` (`graphY_zero`, `Transverse.lean`) is in the
   chart source, the section is
-  `Λ' ↦ U * unitaryOfFrame (isLagrangian_range_fromRows_one hS)`, where
-  `S` is the chart value of `U⁻¹ • Λ'` in `graphYChart` and `hS` its
-  symmetry (`isHermitian_iff_isSymm.1 S.property`). It is a section by
-  `unitaryFrame_mul`, `graphY_eq_unitaryFrame` (`Transverse.lean`) and
+  `Λ' ↦ U * graphYUnitary S`, where
+  `S` is the chart value of `U⁻¹ • Λ'` in `graphYChart`. It is a section by
+  `unitaryFrame_mul`, `unitaryFrame_graphYUnitary` (`Transverse.lean`) and
   `graphYChart_symm_apply`; it is continuous on the open set by
   `continuous_unitaryOfFrame` (`Quotient.lean`) for the frames
   `fromRows S 1`, composed with the continuity of `graphYChart` on its
