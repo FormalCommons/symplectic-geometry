@@ -181,10 +181,8 @@ theorem isPositivelyOriented_smul_stdComplexStructure_iff (g : GL (ι ⊕ ι) �
   have hs : g⁻¹ * h ∈ MulAction.stabilizer _ (stdComplexStructure ι) := by
     rw [MulAction.mem_stabilizer_iff, mul_smul, hgh, inv_smul_smul]
   rw [stabilizer_stdComplexStructure] at hs
-  obtain ⟨A, hA⟩ := hs
   have hA' : 0 < ((g⁻¹ * h : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).det := by
-    rw [← hA, Matrix.GeneralLinearGroup.coe_realify, Matrix.det_realify]
-    exact RCLike.normSq_pos.2 A.det_ne_zero
+    simpa [Matrix.mem_glpos] using Matrix.GeneralLinearGroup.range_realify_le_GLPos hs
   have hh' : 0 < (h : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).det := by simpa [Matrix.mem_glpos] using hh
   have hmul : (h : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).det =
       (g : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).det *

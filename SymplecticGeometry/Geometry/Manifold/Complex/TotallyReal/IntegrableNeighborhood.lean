@@ -23,6 +23,7 @@ import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.ShiftRealPoints
 import SymplecticGeometry.Analysis.Normed.Operator.ArrowCongr
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # The integrable structure near a totally real disc, in a chart
@@ -598,8 +599,7 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_inter
   have hΦ : (G.symm.subtypeRestr S hS).symm.target = Subtype.val ⁻¹' G.target := by simp
   -- Points where `κ = 1` lie in `T`, so in the target of `G`.
   have hsub : interior {y | κ y = 1} ⊆ Subtype.val ⁻¹' G.target := fun y hy ↦
-    hTG (hsupp (subset_tsupport κ (Function.mem_support.2 (by
-      rw [show κ y = 1 from interior_subset hy]; exact one_ne_zero))))
+    hTG (hsupp (TauCeti.preimage_one_subset_tsupport κ (interior_subset hy)))
   refine (hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp
     ).isIntegrable_restrictOpen_of_eq_pushforwardEndomorphism_constSmooth _
     (AlmostComplexStructure.product V) (hΦ ▸ hsub) fun z hz w ↦ ?_

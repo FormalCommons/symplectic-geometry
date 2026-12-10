@@ -55,7 +55,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 `j`: `η (j v) = i • η v` for every tangent vector `v`. -/
 theorem zeroOnePart_eq_zero_iff {x : M} {η : TangentSpace I x →L[ℝ] V x} :
     j.zeroOnePart η = 0 ↔ ∀ v, η (j x v) = Complex.I • η v := by
-  rw [← ContinuousLinearMap.coe_inj, toLinearMap_zeroOnePart, ContinuousLinearMap.toLinearMap_zero,
+  rw [← ContinuousLinearMap.toLinearMap_eq_zero, toLinearMap_zeroOnePart,
     ← isComplexLinear_iff_complexAntilinearPart_eq_zero Complex.toLinearMap_I_comp_toLinearMap_I]
   exact ⟨fun h v ↦ h.apply v, fun h ↦ isComplexLinear_of_apply h⟩
 

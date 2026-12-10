@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
+public import TauCeti.Geometry.Symplectic.Manifold.Moser
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
@@ -48,6 +49,9 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
 * `SymplecticGeometry.moserField`: the cut-off Moser field of a family of two-forms.
 * `SymplecticGeometry.moserField_congr`: the field at time `t` depends only on the slices of
   `σ` and `β` at `t` and on `ρ (t, ·)`.
+* `SymplecticGeometry.moserField_eq_smul_moserVectorField`, `SymplecticGeometry.moserField_one`:
+  over `ℝ`, the field is `ρ` times Tau Ceti's `TauCeti.SmoothTwoForm.moserVectorField`, and is
+  that field for the cutoff `1`.
 * `SymplecticGeometry.interior_moserField`, `SymplecticGeometry.interior_moserField_eq`:
   the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`, and `SymplecticGeometry.bilinFormAt_moserField`:
   its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point; and
@@ -136,6 +140,21 @@ theorem moserField_def (σ : SmoothForm (J.prod I) (N × M) ℝ 2)
           (-SmoothForm.degreeOneEquiv
             (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β) x) :=
   (rfl)
+
+/-- Over the parameter manifold `ℝ`, the cut-off Moser field is the cutoff times Tau Ceti's Moser
+vector field `TauCeti.SmoothTwoForm.moserVectorField` of the same families. -/
+theorem moserField_eq_smul_moserVectorField (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 2)
+    (β : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (ρ : ℝ × M → ℝ) (t : ℝ) (x : M) :
+    moserField σ β ρ t x = ρ (t, x) • SmoothTwoForm.moserVectorField σ β t x := by
+  rw [moserField_def, SmoothTwoForm.moserVectorField_def]
+
+/-- Over the parameter manifold `ℝ` and with the constant cutoff `1`, the Moser field is Tau
+Ceti's Moser vector field `TauCeti.SmoothTwoForm.moserVectorField`. -/
+theorem moserField_one (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 2)
+    (β : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) :
+    moserField σ β (fun _ ↦ 1) = SmoothTwoForm.moserVectorField σ β := by
+  funext t x
+  rw [moserField_eq_smul_moserVectorField, one_smul]
 
 /-- The Moser field at time `t` depends only on the slices of `σ` and `β` at `t` and on
 `ρ (t, ·)`: families over two parameter manifolds `N` and `N'` whose slices at `t` and `t'`

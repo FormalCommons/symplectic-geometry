@@ -172,7 +172,8 @@ theorem card_setOfPred_linearSection_eq_zero {ℓ : (Fin (n + 2) → ℂ) →ₗ
     (LinearMap.ker ℓ).exists_linearMap_injective_range_eq (F := Fin 2 → ℂ) (by simp [hk])
   have hmem (p : ℙ ℂ (Fin (n + 2) → ℂ)) :
       p ∈ Set.range (Projectivization.map L hL) ↔ ℓ p.rep = 0 := by
-    rw [mem_range_map_iff_rep_mem, hrange, LinearMap.mem_ker]
+    rw [mem_range_map_iff, hrange, submodule_eq, Submodule.span_singleton_le_iff_mem,
+      LinearMap.mem_ker]
   have hset : Subtype.val '' {x : X | X.linearSection ℓ x = 0} =
       X.carrier ∩ Set.range (Projectivization.map L hL) := by
     rw [← Subtype.image_preimage_coe]
