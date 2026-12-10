@@ -485,9 +485,10 @@ The change of cochain values in singular cohomology, in the namespace
 for `g : M ⟶ M'`, the map on cohomology of
 `ChainComplex.linearYonedaObjMap k g`, with `_id`, `_comp` and `_naturality`,
 and `singularCohomologyValueIso X k e n` for `e : M ≅ M'`
-(`TauCeti/AlgebraicTopology/Cohomology/Basic.lean`). This file adds:
+(`TauCeti/AlgebraicTopology/Cohomology/Basic.lean`); its value on a cocycle
+class is Tau Ceti's `ChainComplex.homologyMap_linearYonedaObjMap_homologyπ_apply`.
+This file adds:
 
-- `singularCohomologyValueMap_homologyπ`: its value on a cocycle class.
 - `singularCup_singularCohomologyValueMap`: if `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`, the
   change of values carries the cup product along `μ` to the cup product
   along `μ'`.
