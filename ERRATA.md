@@ -167,6 +167,42 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+### The flux group is the set of fluxes of smooth loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, the flux group $\Gamma_\sigma$
+  used by *Coupling forms* and *Hamiltonian fibrations*;
+  McDuff–Salamon [McDuffSalamon2017], Definition 10.2.9 and the
+  countability of $\Gamma_\sigma$ stated after it, which part 52 of
+  `DESIGN.md`, *Flux homomorphism*, proves.
+- **Difference:** the book defines $\Gamma_\sigma$ as the image under the
+  flux of the fundamental group of $\mathrm{Symp}_0$, the identity
+  component of the symplectomorphism group in the $C^\infty$ topology, so it uses
+  continuous loops in that group. It proves that $\Gamma_\sigma$ is
+  countable through the local contractibility of $\mathrm{Symp}_0$. The
+  library puts no topology on diffeomorphism groups (`DESIGN.md`, *Flux and
+  cohomology*). Its flux group is Tau Ceti's `TauCeti.fluxGroup σ`: the
+  fluxes of diffeotopies, smooth in time and space, that preserve `σ` at
+  every time and end at the identity. `TauCeti.countable_fluxGroup`
+  (`Geometry/Symplectic/Flux/Countable.lean`) proves that this set is
+  countable, for any closed `σ` on a closed manifold, connected or not.
+  Every smooth loop is a continuous loop in $\mathrm{Symp}_0$, so this set
+  lies in the book's $\Gamma_\sigma$. But neither the library nor its
+  design shows the reverse inclusion, which would need every continuous
+  loop in $\mathrm{Symp}_0$ to be homotopic to a smooth one. So the
+  library's countability is about a group that may be smaller than the
+  book's. Proposition 10.2.12 is not affected:
+  `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`
+  (`Flux/Family.lean`) is about smooth paths, as the book's is, and its
+  proof needs only the countability of the smaller group.
+- **Compared with:** the plan's account of the book
+  (`atlas/symplectic-fibrations.md`, its notes on the flux group and its
+  conventions) and `design/flux-homomorphism.md`, Decisions 1 and 4; the
+  book itself was not read.
+- **Issue:** #16177.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification
