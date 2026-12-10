@@ -138,6 +138,7 @@ theorem exists_tendsto_eventually_inv_smul_eq_smul_chart_symm (h : IsComplexifie
       ((C.toHom.contMDiff_toFun.mdifferentiableAt (by simp)).comp t
         ((contMDiff_mulInvariantExp.mdifferentiableAt (by simp)).comp t hβ')))
 
+omit [ConnectedSpace G] in
 /-- **The local criterion at a zero of the moment map.** Let a compact connected Lie group `G`
 with complexification `C : LieComplexification I G IC Gc` act on a compact manifold `M` without
 boundary, let the action of `Gc` be a complexified action for an integrable almost complex

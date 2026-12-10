@@ -119,7 +119,8 @@ orbit projection:
 2. `Z` is a manifold, `i` is a smooth embedding, and `n + dim 𝔤 = dim M` if `Z` is nonempty;
 3. `i` is coisotropic;
 4. the leaves of the characteristic foliation of `i` are the `G`-orbits;
-5. `Z / G` is a manifold, with a unique symplectic form `ω_red` such that `π^* ω_red = i^* σ`;
+5. `Z / G` is a manifold, with a symplectic form `ω_red` such that `π^* ω_red = i^* σ`, and every
+  two-form `η` on `Z / G` with `π^* η = i^* σ` is `ω_red`;
 6. `dim (Z / G) + 2 dim 𝔤 = dim M` if `Z` is nonempty;
 7. at each `z ∈ Z`, the null directions of `σ_z` on `ker dμ_z` are the orbit directions `𝔤 · z`,
   and for every symplectic `η` on `Z / G` with `π^* η = i^* σ`, the equivalence
@@ -153,13 +154,20 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
         le_rfl).leaf z = MulAction.orbit G z) ∧
     (IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ)) ∞
         (MulAction.orbitRel.Quotient G h.zeroLevel) ∧
-      ∃! η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
+      ∃ η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
           (MulAction.orbitRel.Quotient G h.zeroLevel),
         η.IsSymplectic ∧
           SmoothForm.mpullback _
               (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff η =
             SmoothForm.mpullback Subtype.val
-              (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff σ) ∧
+              (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff σ ∧
+          ∀ η' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
+              (MulAction.orbitRel.Quotient G h.zeroLevel),
+            SmoothForm.mpullback _
+                (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff η' =
+              SmoothForm.mpullback Subtype.val
+                (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff σ →
+            η' = η) ∧
     (Nonempty h.zeroLevel →
       finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) +
         2 * finrank ℝ (GroupLieAlgebra I G) = finrank ℝ E') ∧
@@ -188,6 +196,9 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
   let := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree' hn
   have := h.isManifold_zeroLevel hσ.isNondegenerate hfree' hn
   have := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree' hn
+  have hπ := h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn
+  obtain ⟨η, hη, -⟩ :=
+    h.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback hσ hG hfree' hn
   refine ⟨fun x hx ↦ h.forall_differential_surjective_of_stabilizer_eq_bot hσ.isNondegenerate
       hfree' x (neg_eq_zero.2 hx),
     ⟨h.isManifold_zeroLevel hσ.isNondegenerate hfree' hn,
@@ -196,7 +207,8 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
     h.isCoisotropicMap_coe_zeroLevel hσ.isNondegenerate hfree' hn,
     h.leaf_characteristicFoliation_zeroLevel hfree' hn hσ,
     ⟨h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree' hn,
-      h.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback hσ hG hfree' hn⟩,
+      ⟨η, hη.1, hη.2, fun _ hη' ↦ SmoothForm.mpullback_injective_of_surjective hπ.contMDiff
+        Quotient.mk_surjective (fun z ↦ hπ.surjective_mfderiv (by simp) z) (hη'.trans hη.2.symm)⟩⟩,
     fun ⟨z⟩ ↦ h.finrank_quotientModelSpace_zeroLevel hσ.isNondegenerate hfree' hn z,
     fun z ↦ ⟨h.map_subtype_ker_restrict_zeroLevel hσ.isNondegenerate z,
       fun _ hη hpull ↦ hσ.isNondegenerate.isSymplectomorphism_reducedSpaceEquivTangentSpace _
