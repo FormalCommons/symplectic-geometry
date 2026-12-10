@@ -208,7 +208,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
+      ∀ᶠ x in 𝓝 p, ∀ t : unitInterval, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   classical
   have := hW.isProperMap.sigmaCompactSpace
   have hωc := hW.isSymplectic.isClosed
@@ -272,9 +272,9 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       Set.Icc.coe_one, one_smul, hD, ← (h z hz).2.2.1, add_sub_cancel]
   refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
       (hCc.of_isClosed_subset (isClosed_tsupport G) hGC) hgl,
-      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, fun t ↦ ?_⟩
+      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
   -- So `Z = Y' - X` near `p`, and `Y t = X + t Z` is the segment there.
-  filter_upwards [hY1] with x hx
+  filter_upwards [hY1] with x hx t
   have hZx : Z x = Y' x - X x := by
     rw [← hx]
     simp [hY]
@@ -299,7 +299,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
+      ∀ᶠ x in 𝓝 p, ∀ t : unitInterval, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
     φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1)
     (fun z hz ↦ φ.eqOn_comp_symm_quadratic hz)
@@ -322,7 +322,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
+      ∀ᶠ x in 𝓝 p, ∀ t : unitInterval, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   obtain ⟨K, -, hK⟩ := φ.exists_norm_fderiv_normalForm_smul_le
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
     φ.toMorseBottChart.mem_maximalAtlas φ.toMorseBottChart.mem_source
@@ -346,7 +346,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds (hW : IsWeinsteinStructure ω X
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
+      ∀ᶠ x in 𝓝 p, ∀ t : unitInterval, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   rcases hpf with hnd | hbd
   · obtain ⟨φ⟩ := hnd.nonempty_morseChart
       (Eventually.of_forall fun y ↦ hW.isGeneralizedMorse.contMDiff y)
@@ -382,7 +382,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
       (∃ O' : Set M, IsOpen O' ∧ L ⊆ O' ∧ ∀ t, EqOn (Y t) X O') ∧
-      ∀ t : unitInterval, ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1),
+      ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1), ∀ t : unitInterval,
         Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   classical
   have := hW.isProperMap.sigmaCompactSpace
@@ -498,8 +498,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
       rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hY'O x ⟨hVU hxV, hxO⟩, hHO₁ x hxO₁, sub_self,
         smul_zero, zero_smul, add_zero, smul_zero, add_zero]
   · -- Near `Δ`, `β = 1`, so `Z = Y' - X` there, and `X + t Z` is the segment.
-    intro t
-    filter_upwards [hβ1.eventually_nhdsSet, V.isOpen.mem_nhdsSet.2 hΔV] with x hx hxV
+    filter_upwards [hβ1.eventually_nhdsSet, V.isOpen.mem_nhdsSet.2 hΔV] with x hx hxV t
     have hXβ : ω.hamiltonianVectorField β x = 0 :=
       SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq hx
     rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hXβ, hx.self_of_nhds, smul_zero, add_zero,

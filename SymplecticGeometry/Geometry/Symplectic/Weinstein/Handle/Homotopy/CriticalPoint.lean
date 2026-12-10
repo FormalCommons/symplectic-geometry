@@ -470,7 +470,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub_of_subset [T
     hW.exists_isWeinsteinHomotopy_field_eq_nhds
       (hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hpc) hpV hX's hX'ω
       hY'X' hY'f
-  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := (hYs 1).mono fun x hx ↦ by simpa using hx
+  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := hYs.mono fun x hx ↦ by simpa using hx 1
   have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
   have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z :=
     (VectorField.mpullback_eventuallyEq_of_tendsto (e.tendsto_symm hpe) hY1).trans hY'e
@@ -877,7 +877,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
   obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hYs⟩ :=
     hW1.exists_isWeinsteinHomotopy_field_eq_nhds (.inl (hpf'.congr_of_eventuallyEq hF1.symm))
       hpV hX'₀ hX'₀ω (fun x hx ↦ hY'X' x (hVU hx)) (hY'f'.congr_of_eventuallyEq hF1)
-  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := (hYs 1).mono fun x hx ↦ by simpa using hx
+  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := hYs.mono fun x hx ↦ by simpa using hx 1
   -- Glue the two at the barriers of `f`.
   have hFC : F 1 '' C ⊆ Ioo (f p - ε) (f p + ε) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -939,7 +939,7 @@ private theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_forall_eq [T2Space M
   obtain ⟨Y, hYW, hY0, ⟨C, hC, hCV, hCX⟩, hYs⟩ :=
     hW.exists_isWeinsteinHomotopy_field_eq_nhds (.inl hpf) hpV hX'₀ hX'₀ω
       (fun x hx ↦ hY'X' x (hVU hx)) (hY'f'.congr_of_eventuallyEq hff')
-  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := (hYs 1).mono fun x hx ↦ by simpa using hx
+  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := hYs.mono fun x hx ↦ by simpa using hx 1
   refine ⟨C, hC, hCV.trans hVU, Y, hYW, hY0, fun t x hx ↦ hCX t hx,
     fun t x hx hx0 ↦ h0 x hx ?_, hY1, ?_⟩
   · -- Every field of the family is gradient-like for `f`, so its zeros are those of `X`.
