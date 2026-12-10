@@ -8,7 +8,9 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
+import SymplecticGeometry.MeasureTheory.Measure.Haar.InnerProductSpace
 import TauCeti.MeasureTheory.Measure.Lebesgue.HalfSqRadius
 import TauCeti.MeasureTheory.Measure.Lebesgue.Weighted.Orthant
 
@@ -24,6 +26,12 @@ number of elements of a finite type `ι`. This file computes two integrals of th
 * over `ℂ^ι`, read as `EuclideanSpace ℝ ι × EuclideanSpace ℝ ι`, and for weights `a i > 0`,
   `∫ F⁽ⁿ⁾ (-∑ i, a i * (x i ^ 2 + y i ^ 2)) d(x, y) = F 0 * π ^ n / ∏ i, a i`
   (`MeasureTheory.integral_iteratedDeriv_neg_sum_mul_sq`).
+
+The second integral is also read on the standard symplectic space `StdSpace ι`, with
+coordinates `z.x` and `z.y`
+(`SymplecticGeometry.integral_stdSpace_iteratedDeriv_neg_sum_mul_sq`), through
+`EuclideanSpace.sumEquivProd`, which preserves Lebesgue measure
+(`EuclideanSpace.volume_preserving_sumEquivProd`).
 
 In equivariant localization the second integral is the contribution of an isolated fixed point
 of a circle action, computed in a chart in which the moment map is a weighted sum of squares.
@@ -120,5 +128,24 @@ theorem integral_iteratedDeriv_neg_sum_mul_sq (hF : ContDiff ℝ (Fintype.card �
   field_simp
 
 end MeasureTheory
+
+namespace SymplecticGeometry
+
+open MeasureTheory
+
+/-- For weights `wⱼ > 0` and `F` of class `C^m` with compact support, where `m` is the number of
+elements of `ι`, the integral over `StdSpace ι` of `F⁽ᵐ⁾(-∑ⱼ wⱼ (xⱼ² + yⱼ²))` is
+`F 0 * π ^ m / ∏ⱼ wⱼ`. -/
+theorem integral_stdSpace_iteratedDeriv_neg_sum_mul_sq {ι : Type*} [Fintype ι] {F : ℝ → ℝ}
+    (hF : ContDiff ℝ (Fintype.card ι) F) (hFc : HasCompactSupport F) {w : ι → ℝ}
+    (hw : ∀ j, 0 < w j) :
+    ∫ z : StdSpace ι, iteratedDeriv (Fintype.card ι) F (-∑ j, w j * (z.x j ^ 2 + z.y j ^ 2)) =
+      F 0 * π ^ Fintype.card ι / ∏ j, w j := by
+  rw [← integral_iteratedDeriv_neg_sum_mul_sq hF hFc hw,
+    ← (EuclideanSpace.volume_preserving_sumEquivProd _ _).integral_comp
+      EuclideanSpace.sumEquivProd.toHomeomorph.measurableEmbedding]
+  simp only [StdSpace.sumEquivProd_apply_fst, StdSpace.sumEquivProd_apply_snd]
+
+end SymplecticGeometry
 
 end
