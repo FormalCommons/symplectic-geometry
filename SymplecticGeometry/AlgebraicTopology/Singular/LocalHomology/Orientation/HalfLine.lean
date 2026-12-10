@@ -19,12 +19,12 @@ import TauCeti.Topology.Path.RealCoordinate
 The initial segment `[0, ε)` of the half-line, Tau Ceti's
 `TauCeti.EuclideanHalfSpace.normalIioOpens ε`, carries the standard orientation
 `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation ε`. Its interior, the points of
-positive depth (`TauCeti.EuclideanHalfSpace.mem_interior_opens_iff`), is a manifold
-without boundary modelled on `ℝ¹` (Tau Ceti's charted interior), oriented by the restriction of
-this orientation carried there by `TauCeti.Manifold.Orientation.toInterior`; so Tau Ceti's
-`TauCeti.Manifold.Orientation.toHomologicalOrientation` gives a generator of the local homology of
-the interior at each of its points, and, through the inclusion of the interior, an open embedding,
-a generator of `H₁([0, ε), [0, ε) ∖ {x}; ℤ)`.
+positive depth (`TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`), is a
+manifold without boundary modelled on `ℝ¹` (Tau Ceti's charted interior), oriented by the
+restriction of this orientation carried there by `TauCeti.Manifold.Orientation.toInterior`;
+so Tau Ceti's `TauCeti.Manifold.Orientation.toHomologicalOrientation` gives a generator of the
+local homology of the interior at each of its points, and, through the inclusion of the interior,
+an open embedding, a generator of `H₁([0, ε), [0, ε) ∖ {x}; ℤ)`.
 
 This file identifies these generators with the topological ones of Tau Ceti.
 
@@ -102,12 +102,14 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
   -- The depth of `[0, ε)`, an injective map.
   set d : C(normalIioOpens ε, ℝ) :=
     ⟨fun s ↦ (s : EuclideanHalfSpace 1).val 0, by fun_prop⟩
-  have hd : d ⁻¹' {d x} ⊆ {(x : normalIioOpens ε)} := fun s hs ↦
-    Subtype.val_injective (Function.LeftInverse.injective normalRay_normalCoord
-      (by simpa [d] using hs))
+  have hd : d ⁻¹' {d x} ⊆ {(x : normalIioOpens ε)} := fun s hs ↦ by
+    refine Subtype.ext <| Subtype.ext ?_
+    ext i
+    fin_cases i
+    simpa [d] using hs
   set G := localHomologyIsoOfIsOpenEmbedding R hι x 1
   set F := localHomologyIsoOfIsOpenEmbedding R
-    (isOpenEmbedding_interior_normalIioOpens_val_zero ε) x 1
+    (isOpenEmbedding_interior_opens_val_zero _) x 1
   -- After the inclusion of the interior, the depth is an open embedding, so the map it induces
   -- on local homology at `x` is injective.
   have key : G.hom ≫ localHomologyMap R d hd 1 = F.hom := by
@@ -139,11 +141,11 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ
         ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior.toHomologicalOrientation
         (by simp) x =
       localOrientationOfCoordinate finrank_euclideanSpace_fin hW
-        (isOpenEmbedding_interior_normalIioOpens_val_zero ε).continuous.continuousOn
-        (isOpenEmbedding_interior_normalIioOpens_val_zero ε).injective.injOn hx := by
+        (isOpenEmbedding_interior_opens_val_zero _).continuous.continuousOn
+        (isOpenEmbedding_interior_opens_val_zero _).injective.injOn hx := by
   have hg : IsOpenEmbedding (W.domRestrict fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
       ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0) :=
-    (isOpenEmbedding_interior_normalIioOpens_val_zero ε).comp hW.isOpenEmbedding_subtypeVal
+    (isOpenEmbedding_interior_opens_val_zero _).comp hW.isOpenEmbedding_subtypeVal
   -- A path in `W` crossing `x` upwards in depth.
   obtain ⟨γ, hγ, hγx⟩ := hg.exists_path_forall_lt_and_lt isCompact_singleton
     isPreconnected_singleton (Set.singleton_nonempty x) (Set.singleton_subset_iff.2 hx)
