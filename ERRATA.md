@@ -3962,12 +3962,19 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, §4.7, Lemma 4.32 (b), and its use for the `Q`-part in the proof of
   Proposition 4.33.
-- **Error:** the lemma states, for the quadratic shape
-  `Q r = 1 + b r + c r²/2` with `b > 0`, `c > 1` and `r > 0`, the bound
-  "μ̄ ≥ min {1 - 1/c, b²/(1 - b²)}" on the normalized modulus of convexity.
-  Its proof only reaches `ε ≤ b²/(1 + b²)` in the last step, and the printed
-  bound is false. In the criterion of Proposition 4.30, take the point with
-  `u = 0` and `s = r`: then `r L²_{ε,2}(Q)` is
+- **Error:** the lemma states, for the family
+  `Q_λ(r) = λ + b r + c r²/(2λ)` of §4.5 with `λ > 0`, `b > 0`, `c > 1`
+  and `r > 0`, the bound "μ̄ ≥ min {1 - 1/c, b²/(1 - b²)}" on the
+  normalized modulus of convexity. Its proof first reduces to `λ = 1`:
+  `Q_λ(r) = λ Q_1(r/λ)`, so the hypersurface of `Q_λ` is the image of that
+  of `Q_1` under `(r, R) ↦ (λ r, λ R)`, which preserves `μ̄`. It then only
+  reaches `ε ≤ b²/(1 + b²)` in the last step, and the printed bound is
+  false. The counterexample below is the case `λ = 1`, with
+  `Q = Q_1 = 1 + b r + c r²/2`; by the same rescaling, the part of the
+  hypersurface of `Q_λ` over `0 < r < λ δ` is the image of the part of
+  that of `Q_1` over `0 < r < δ`, so the bound fails for every `λ > 0`
+  with the same `b` and `c`. In the criterion of Proposition 4.30, take
+  the point with `u = 0` and `s = r`: then `r L²_{ε,2}(Q)` is
   `(c - 1) r + (b + c r)³ - ε (b + c r)(1 + (b + c r)²)`, which tends to
   `b (b² - ε (1 + b²))` as `r → 0`. So the modulus near `r = 0` is at most
   `b²/(1 + b²)`. For `b = 1/2` and `c = 2` the printed bound is `1/3`, while
@@ -3985,8 +3992,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
   authors' version that `references.bib` links: the definition of `Q`
-  in §4.5 (page 73), Lemma 4.32 (b) with the last step of its proof
-  (pages 87–88), and the choice `b = γ (a - 1)/16` with the quoted bound
+  in §4.5 (page 73), Lemma 4.32 (b) with the rescaling to `λ = 1` and the
+  last step of its proof (pages 87–88), and the choice `b = γ (a - 1)/16` with the quoted bound
   in the proof of Proposition 4.33 (pages 89–90).
 - **Issue:** #13244, #16242.
 
