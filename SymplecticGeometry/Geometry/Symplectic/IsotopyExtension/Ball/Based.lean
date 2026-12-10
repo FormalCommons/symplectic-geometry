@@ -20,7 +20,9 @@ symplectic embeddings of the closed ball `B(r)`, `0 < r`, whose two ends `e (0, 
 `e (1, ·)` are centred at the same point `p₀`. This file replaces `e` by a family `e'` with the
 same two ends whose centre `e' (t, 0)` is `p₀` at every time
 (`SymplecticGeometry.exists_based_family_of_family`). This is the first proof of Lemma 7.1.25
-of [McDuffSalamon2017].
+of [McDuffSalamon2017]. The lemma there is a bijection on the path components of spaces of
+embeddings; this file proves its injectivity, for smooth families, and puts no topology on those
+spaces (see `ERRATA.md`).
 
 The proof follows theirs. The centres `t ↦ e (t, 0)` form a smooth loop based at `p₀`. Since `M`
 is simply connected, the loop bounds a smooth map `H` on the square with `H (t, 0) = e (t, 0)`,
