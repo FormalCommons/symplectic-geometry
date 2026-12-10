@@ -102,15 +102,16 @@ variable [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] [Nonempty ((�
 /-- The projection `bandProj` of the band onto `∂W`, on the boundary `{height = 0}` of the
 sublevel set `{height ≤ 0}` of the double. -/
 def sublevelBoundaryBandProj :
-    C(sublevelBoundary (contMDiff_height c).continuous, (𝓡∂ (n + 1)).boundary W) where
+    C((contMDiff_height c).continuous.sublevelBoundary 0, (𝓡∂ (n + 1)).boundary W) where
   toFun z := bandProj c ((z : {x | height c x ≤ 0}) : c.Double)
   continuous_toFun := (contMDiffOn_bandProj c).continuousOn.comp_continuous
     (continuous_subtypeVal.comp continuous_subtypeVal) fun z ↦
       image_subset_range _ _
-        ((preimage_height_zero c).subset (mem_sublevelBoundary_iff_eq_zero.1 z.property))
+        ((preimage_height_zero c).subset
+          ((contMDiff_height c).continuous.mem_sublevelBoundary_iff_eq.1 z.property))
 
 @[simp]
-theorem sublevelBoundaryBandProj_apply (z : sublevelBoundary (contMDiff_height c).continuous) :
+theorem sublevelBoundaryBandProj_apply (z : (contMDiff_height c).continuous.sublevelBoundary 0) :
     sublevelBoundaryBandProj c z = bandProj c ((z : {x | height c x ≤ 0}) : c.Double) :=
   (rfl)
 
@@ -158,8 +159,9 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
         (isOrientationPreservingAt_inlInterior c o))
   -- The homeomorphism of `S` with `{height ≤ 0}` maps `∂S` to the level set `{height = 0}`.
   let g : C(↥(range (Subtype.val : (𝓡∂ 2).interior S → S))ᶜ,
-      sublevelBoundary (contMDiff_height c).continuous) :=
-    ⟨fun z ↦ ⟨homeomorphSublevel c z, mem_sublevelBoundary_iff_eq_zero.2 <| by
+      (contMDiff_height c).continuous.sublevelBoundary 0) :=
+    ⟨fun z ↦ ⟨homeomorphSublevel c z,
+      (contMDiff_height c).continuous.mem_sublevelBoundary_iff_eq.2 <| by
         rw [coe_homeomorphSublevel, height_inl_eq_zero_iff]
         exact (𝓡∂ 2).compl_range_subtypeVal_interior.subset z.property⟩,
       ((homeomorphSublevel c).continuous.comp continuous_subtypeVal).subtype_mk _⟩
@@ -172,7 +174,7 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
         inl c (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
       coe_homeomorphSublevel c _
     rw [hz, bandProj_inl_coe]
-  have := compactSpace_setOf_le (contMDiff_height c).continuous
+  have := (contMDiff_height c).continuous.compactSpace_setOf_le 0
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
     (homeomorphSublevel c) φ
