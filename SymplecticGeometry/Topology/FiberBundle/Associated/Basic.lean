@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.LocalSection
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+import TauCeti.Topology.FiberBundle.Associated.FiberInclusion
 
 /-!
 # The preferred trivializations of an associated bundle on the preferred local section
@@ -18,7 +19,9 @@ section of `P` at `b'`, the point of `P b` with coordinate `1` in that trivializ
 shows that the preferred trivialization of `P ×_G F` at `b'` gives the class `[σ b, v]` the
 coordinate `v`, so that its inverse sends `v` to `[σ b, v]`, and every point over `b` is the class
 of `σ b` and its coordinate. These follow from Tau Ceti's
-`TauCeti.AssociatedBundle.trivializationAt_mk`.
+`TauCeti.AssociatedBundle.trivializationAt_mk` and, for the inverse,
+`TauCeti.AssociatedBundle.trivializationAt_symm_eq_fiberInclusion`, which states it on total
+spaces; `TauCeti.AssociatedBundle.trivializationAt_symm_eq_mk` is its form in the fibre over `b`.
 
 ## Main results
 
@@ -67,9 +70,9 @@ theorem trivializationAt_symm_eq_mk [Nonempty F] {b' b : B}
       mk G (localSection G P b' b) v := by
   have hb' : b ∈ (trivializationAt F (AssociatedBundle G P F) b').baseSet := by
     rwa [baseSet_trivializationAt]
-  have h := (trivializationAt F (AssociatedBundle G P F) b').symm_apply_apply_mk hb'
-    (mk G (localSection G P b' b) v)
-  rwa [trivializationAt_mk_localSection hb] at h
+  have h := (trivializationAt F (AssociatedBundle G P F) b').mk_symm hb' v
+  rw [trivializationAt_symm_eq_fiberInclusion hb, ← mk_localSection hb, fiberInclusion_apply] at h
+  exact TotalSpace.mk_inj.1 h
 
 /-- A point `v` over `b` is the class `[σ b, w]` of its coordinate `w` in the preferred
 trivialization of `P ×_G F` at `b'`, where `σ = localSection G P b'` is the preferred local

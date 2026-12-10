@@ -12,7 +12,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Subm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
-import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
+import SymplecticGeometry.LinearAlgebra.Projectivization.Action
+import TauCeti.Topology.ComplexProjectiveSpace.Projectivization.Unitary
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
 
 /-!
@@ -29,9 +30,10 @@ form through `fubiniStudyForm_def`. The potentials are proved on `ℂⁿ⁺¹ �
 * `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm`: the Fubini–Study form is invariant
   under the unitary group, acting by `U • [x] = [U x]`. Tau Ceti's
   biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω` carries this
-  action to Tau Ceti's action `A • [x] = [A x]` on its model
-  (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), which preserves
-  Tau Ceti's form (`TauCeti.ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm`).
+  action, written through `Matrix.UnitaryGroup.toGL`
+  (`Matrix.UnitaryGroup.toGL_smul_projectivization`), to Tau Ceti's action `A • [x] = [A x]` on
+  its model (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul`), which
+  preserves Tau Ceti's form (`TauCeti.ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm`).
 * `SymplecticGeometry.compatible_fubiniStudyForm`: the Fubini–Study form is compatible with `J`.
   It is `π` times the pull-back of Tau Ceti's form, which is compatible with the complex
   structure of `TauCeti.ComplexProjectiveSpace n`
@@ -91,7 +93,9 @@ theorem mpullback_unitary_smul_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) �
   -- actions of `U`, and Tau Ceti's action preserves Tau Ceti's form.
   have hcomp : D ∘ (U • ·) = (U • ·) ∘ D := by
     funext x
-    simp [D]
+    rw [Function.comp_apply, ← Matrix.UnitaryGroup.toGL_smul_projectivization]
+    simp [D, -Matrix.UnitaryGroup.toGL_smul_projectivization,
+      ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul]
   rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback_of_comp_eq _ _
       ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
