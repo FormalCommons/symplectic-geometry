@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 import SymplecticGeometry.Topology.Category.TopCat.Trivialization
 import SymplecticGeometry.LinearAlgebra.LinearIndependent
-import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.DeRham.DegreeZero
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 
@@ -51,7 +50,7 @@ along the smooth fibre inclusions (`TauCeti.deRhamHom_map`); the continuous fibr
 Tau Ceti's fibre inclusions in `TopCat` by `Bundle.Trivialization.ofHom_fiberInclusionMap`.
 
 For the injectivity, the singular pull-back is injective by
-`TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`, since the de Rham homomorphism
+`TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`, since the de Rham homomorphism
 sends the class of `1` to the unit (`TauCeti.deRhamHom_const_one`); the de Rham theorem on `B`
 (`TauCeti.bijective_deRhamHom`) and naturality (`TauCeti.deRhamHom_map`) carry this to de Rham
 classes.
@@ -151,9 +150,9 @@ theorem map_injective_of_lerayHirsch_injective (hproj : ContMDiff IM IB ∞ proj
     (i₀ : ι 0) (hi₀ : c 0 i₀ = deRhamCohomology.const IM M 1) :
     Function.Injective (deRhamCohomology.map proj hproj m) := by
   -- The singular pull-back is injective, since the unit class is among the singular classes.
-  have hsing := singularCohomologyMap_injective_of_lerayHirsch_injective (k := ℝ)
-    (ofHom ⟨proj, hproj.continuous⟩) m (fun d i ↦ deRhamHom IM M d (c d i)) h i₀
-    (by rw [hi₀, deRhamHom_const_one])
+  have hsing := injective_singularCohomologyMap_of_injective_lerayHirsch (k := ℝ)
+    (ofHom ⟨proj, hproj.continuous⟩) m (fun d i ↦ deRhamHom IM M d (c d i)) i₀
+    (by rw [hi₀, deRhamHom_const_one]) h
   -- The de Rham theorem on `M` and on `B` carries it to the de Rham pull-back.
   refine fun a b hab ↦ (bijective_deRhamHom IB B m).1 (hsing ?_)
   rw [← deRhamHom_map hproj, ← deRhamHom_map hproj, hab]
