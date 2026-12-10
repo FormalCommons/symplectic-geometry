@@ -8,13 +8,13 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.MomentMap
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.TangentSpace
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# The local model at a point of a Hamiltonian `G`-manifold, and its tangent space at `[1, 0]`
+# The local model at a point of a Hamiltonian `G`-manifold
 
 Let a real Lie group `G` act smoothly on a manifold `M` with a nondegenerate two-form `σ` and a
 coadjoint-equivariant moment map `μ`, and let `x ∈ M` have compact stabilizer `H = G_x` which
@@ -44,14 +44,6 @@ representation `h ↦ dh_x` (`TauCeti.contMDiff_tangentRepresentation_apply` and
 `TauCeti.mfderiv_tangentRepresentation_apply_one`), through continuous linear maps
 `T_x M → V` and `V → T_x M` that read the quotient `W^σ ⧸ (W ∩ W^σ)` on `W^σ`.
 
-Finally, the tangent space of the model `Y = G ×_H (A × V)` at `[1, 0]` is identified with
-`T_x M`: `SymplecticGeometry.LocalModelData.linearModelEquiv` identifies it with the linear model
-`(𝔪 × 𝔪*) × (𝔮 × V)`, and Tau Ceti's equivariant linear normal form at `x`, with `V` read as the
-slice through `eV`, identifies that model with `T_x M`. A direction `(ξ, 0)` at `(1, 0, 0)` with
-`ξ = h + m + q`, `h ∈ 𝔤_x`, `m ∈ 𝔪`, `q ∈ 𝔮`, has the same image under `dπ` as `(m + q, 0)`
-(`SymplecticGeometry.LocalModelData.linearModelEquiv_mk_zero_mk_zero`), and `h_M(x) = 0`, so the
-composite sends it to `ξ_M(x)`.
-
 ## Main definitions
 
 * `SymplecticGeometry.LocalModelData.ofPoint`: the data of the local model at `x`.
@@ -76,12 +68,7 @@ composite sends it to `ξ_M(x)`.
 * `SymplecticGeometry.LocalModelData.exists_linearEquiv_linearModel_ofPoint`: Tau Ceti's
   equivariant linear normal form at `x`, with `V` read as the slice through `eV`, as a linear
   isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M` that takes `σ_x` to the form of the model, sends `m`
-  and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer. The two
-  results below are derived from it.
-* `SymplecticGeometry.LocalModelData.exists_linearEquiv_tangentSpace_ofPoint`: a linear
-  isomorphism from the tangent space of the model at `[1, 0]` to `T_x M` that takes the
-  descended form to `σ_x`, intertwines the actions of the stabilizer, and sends `dπ (ξ, 0)` to
-  `ξ_M(x)`.
+  and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer.
 * `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`: the splitting of the data
   at `x` and a linear isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`, in the form of the hypotheses
   `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
@@ -483,79 +470,6 @@ theorem exists_linearEquiv_linearModel_ofPoint :
     · exact Subtype.ext (coe_adjoint𝔮_apply _ k q)
     · exact (congrArg eV (repV_apply _ k b)).trans
         (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k b)
-
-/-! ### The tangent space at `[1, 0]` -/
-
-/-- **The tangent space of the local model at `[1, 0]` is `T_x M`.** For the data `D` of the
-local model at `x`, with `Y = G ×_{G_x} (A × V)`, its descended form `ω` and the
-projection `π (g, p) = [g, p]`, some linear isomorphism `T : T_{[1, 0]} Y ≃ T_x M`
-
-* takes `ω` at `[1, 0]` to `σ_x`;
-* intertwines the differential at `[1, 0]` of `y ↦ k • y` with `dk_x`, for each `k ∈ G_x`;
-* sends `dπ_(1, 0, 0) (ξ, 0)` to the fundamental vector `ξ_M(x)`, for each `ξ ∈ 𝔤`. -/
-theorem exists_linearEquiv_tangentSpace_ofPoint :
-    let _ := d.chartedSpace
-    let _ := d.lieGroup
-    let _ := d.contMDiffSMul (I'' := I) (M := G)
-    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
-    letI := D.fiberDistribMulAction
-    haveI := D.contMDiffSMul_fiberDistribMulAction
-    letI := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I
-      𝓘(ℝ, A × V) F
-    haveI := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-      (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-    ∃ T : TangentSpace 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V)))
-        (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-          ((0 : A), (0 : V))) ≃ₗ[ℝ] TangentSpace I' x,
-      (∀ u v, SmoothBundleForm.eval₂ σ x (T u) (T v) =
-        SmoothBundleForm.eval₂
-            (balancedProductInducedForm I G _ D.contMDiff_covectorCLM D.covectorCLM_smul
-              D.mpullback_smul_mpullback_snd_constSmooth
-              D.isMomentMap_mpullback_snd_constSmooth)
-          (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-            ((0 : A), (0 : V))) u v) ∧
-      (∀ (k : stabilizer G x) u,
-        T (D.tangentRepresentationOneZero k u) =
-          tangentRepresentation (fun (g : G) _ ↦
-            ContMDiffSMul.mdifferentiable_const_smul (I := I) (n := ∞) (by simp) g x) k
-            (T u)) ∧
-      ∀ ξ : GroupLieAlgebra I G,
-        T (D.orbitTangentMap ξ) = InfinitesimalAction.fundamental I G I' M ξ x := by
-  intro _ _ _ D
-  let := D.fiberDistribMulAction
-  have := D.contMDiffSMul_fiberDistribMulAction
-  let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I 𝓘(ℝ, A × V) F
-  have := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-    (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-  obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
-    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
-  refine ⟨D.linearModelEquiv.symm ≪≫ₗ e, fun u v ↦ ?_, fun k u ↦ ?_, fun ξ ↦ ?_⟩
-  · obtain ⟨y₁, rfl⟩ := D.linearModelEquiv.surjective u
-    obtain ⟨y₂, rfl⟩ := D.linearModelEquiv.surjective v
-    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-      LinearEquiv.symm_apply_apply, he, eval₂_balancedProductInducedForm_linearModelEquiv]
-  · obtain ⟨y, rfl⟩ := D.linearModelEquiv.surjective u
-    rw [← linearModelEquiv_linearModelRepresentation, LinearEquiv.trans_apply,
-      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
-    exact hek k y
-  · -- Write `ξ = h + m + q` with `h ∈ 𝔤_x`, `m ∈ 𝔪` and `q ∈ 𝔮`.
-    obtain ⟨κ, hκ, q, hq, rfl⟩ := Submodule.mem_sup.1 (h𝔮.sup_eq_top ▸ Submodule.mem_top (x := ξ))
-    obtain ⟨h, hh, m, hm, rfl⟩ := Submodule.mem_sup.1 (h𝔪'.symm ▸ hκ)
-    -- The `𝔥` direction is in the kernel of `dπ`, so `dπ (ξ, 0)` is in the image of the model.
-    have hm' : m ∈ D.𝔪 := hm
-    have hq' : q ∈ D.𝔮 := hq
-    rw [← D.linearModelEquiv_mk_zero_mk_zero ⟨m, hm'⟩ ⟨q, hq'⟩
-      ((congrArg (· ∈ D.𝔥) (by abel : h + m + q - (m + q) = h)).mpr hh),
-      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-    -- `e` sends `((m, 0), (q, 0))` to `m_M(x) + q_M(x)`, and `h_M(x) = 0`.
-    have h0 : (InfinitesimalAction.fundamental I G I' M).eval x h = 0 :=
-      (InfinitesimalAction.eval_apply _ x h).trans ((InfinitesimalAction.mem_isotropy_iff _ x).1 hh)
-    have hsplit : (((⟨m, hm'⟩ : D.𝔪), (0 : Module.Dual ℝ D.𝔪)), ((⟨q, hq'⟩ : D.𝔮), (0 : V))) =
-        ((⟨m, hm'⟩, 0), (0, 0)) + ((0, 0), (⟨q, hq'⟩, 0)) := by
-      simp
-    rw [hsplit, map_add, he𝔪, he𝔮, ← InfinitesimalAction.eval_apply,
-      ← InfinitesimalAction.eval_apply, ← InfinitesimalAction.eval_apply, map_add, map_add, h0,
-      zero_add]
 
 /-! ### The linear normal form at `x` in the shape of Tau Ceti's local normal form -/
 

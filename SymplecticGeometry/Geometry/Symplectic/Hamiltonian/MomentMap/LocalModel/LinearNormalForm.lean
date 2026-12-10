@@ -10,45 +10,20 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 
 /-!
-# The two-form of the local model at `(1, 0, 0)` and the linear normal form
+# The representation of `K` on the linear normal form model
 
 Let `D : SymplecticGeometry.LocalModelData K V A` be the data of the Marle–Guillemin–Sternberg
-local model `G ×_K (𝔪* × V)`, with its splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` and the identification
-`A ≃ 𝔪*`. This file computes the two-form `D.form` of the local model on `G × (A × V)` at the
-point `(1, 0, 0)`, whose tangent space is `𝔤 × A × V`, and compares it with the linear normal form
-model `(𝔪 × 𝔪*) × (𝔮 × V)` of Tau Ceti's `MomentMap/LinearNormalForm.lean`, whose form is
-
-`Ω((ξ, a, ζ, v), (ξ', a', ζ', v')) = a'(ξ) - a(ξ') + τ ⁅ζ, ζ'⁆ + σ(v, v')`,
-
-the sum of `TauCeti.cotangentSymplecticForm`, the Kirillov form
-`Module.Dual.kirillovSymplecticForm` of `τ` on `𝔮` and `σ`.
-
-At `(1, 0, 0)` the covector of the local model is `τ`, and the derivative of `μ_V` vanishes, so
-the form pairs `(ξᵢ, aᵢ, bᵢ)` to `τ ⁅ξ₁, ξ₂⁆ - ι𝔪 a₁ ξ₂ + ι𝔪 a₂ ξ₁ + σ (b₁, b₂)`. Since
-`𝔥 ⊕ 𝔪 = 𝔤_τ`, only the components in `𝔪` and `𝔮` contribute, and with the same signs as the
-model: no change of sign is needed.
+local model `G ×_K (𝔪* × V)`, with its splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮`. This file gives the
+representation of `K` on the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` of Tau Ceti's
+`MomentMap/LinearNormalForm.lean`: the adjoint action on `𝔪` and `𝔮`, its dual on `𝔪*`, and
+`rep` on `V`. Tau Ceti's equivariant linear normal form intertwines it with the tangent
+representation at a point
+(`SymplecticGeometry.LocalModelData.exists_linearEquiv_linearModel_ofPoint`).
 
 ## Main definitions
 
-* `SymplecticGeometry.LocalModelData.linearModelMap`: the injective linear map
-  `(𝔪 × 𝔪*) × (𝔮 × V) → 𝔤 × A × V`, `((m, f), (q, b)) ↦ (m + q, f, b)`, onto the complement
-  `(𝔪 ⊕ 𝔮) × A × V` of `𝔥 × 0`.
 * `SymplecticGeometry.LocalModelData.linearModelRepresentation`: the representation of `K` on the
-  model, by the adjoint action on `𝔪` and `𝔮`, its dual on `𝔪*` and `rep` on `V`.
-
-## Main results
-
-* `SymplecticGeometry.LocalModelData.eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq`: the form
-  at `(1, 0, 0)` on tangent vectors `(ξᵢ, aᵢ, bᵢ)`.
-* `SymplecticGeometry.LocalModelData.eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq_add_of_mem_𝔥`:
-  the form at `(1, 0, 0)` does not change when an element of `𝔥` is added to the `𝔤` component
-  of its first argument.
-* `SymplecticGeometry.LocalModelData.eval₂_form_one_zero_linearModelMap`: through
-  `linearModelMap`, the form at `(1, 0, 0)` is the form of the linear normal form model.
-* `SymplecticGeometry.LocalModelData.isCompl_range_linearModelMap`: the range of
-  `linearModelMap` is a complement of `𝔥 × 0`.
-* `SymplecticGeometry.LocalModelData.linearModelMap_linearModelRepresentation`: `linearModelMap`
-  takes the action of `k ∈ K` on the model to `(ξ, p) ↦ (Ad_k ξ, k • p)` on `𝔤 × (A × V)`.
+  model.
 
 ## References
 
@@ -81,103 +56,6 @@ variable {K : Subgroup G} [IsClosed (K : Set G)] [CompactSpace K] [FiniteDimensi
   {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensional ℝ A]
   (D : LocalModelData (I := I) K (F := F) V A)
 
-/-! ### The form at `(1, 0, 0)` -/
-
-/-- **The form of the local model at `(1, 0, 0)`.** It pairs the tangent vectors `(ξᵢ, aᵢ, bᵢ)` to
-`τ ⁅ξ₁, ξ₂⁆ - ι𝔪 a₁ ξ₂ + ι𝔪 a₂ ξ₁ + σ (b₁, b₂)`. -/
-theorem eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq
-    {u₁ u₂ : TangentSpace (I.prod 𝓘(ℝ, A × V)) ((1 : G), ((0 : A), (0 : V)))}
-    {ξ₁ ξ₂ : GroupLieAlgebra I G} {a₁ a₂ : A} {b₁ b₂ : V}
-    (hu₁ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₁ = (ξ₁, (a₁, b₁)))
-    (hu₂ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₂ = (ξ₂, (a₂, b₂))) :
-    D.form.eval₂ ((1 : G), ((0 : A), (0 : V))) u₁ u₂ =
-      D.τ ⁅ξ₁, ξ₂⁆ - D.ι𝔪 a₁ ξ₂ + D.ι𝔪 a₂ ξ₁ + D.σ b₁ b₂ := by
-  rw [D.eval₂_form_one_of_tangentSpaceProdEquiv_eq hu₁ hu₂, covector_apply]
-  simp [momentMap_def]
-
-/-- The form of the local model at `(1, 0, 0)` does not see the `𝔥` component of its first
-argument: for `h ∈ 𝔥`, it pairs `(h + ξ₁, a₁, b₁)` and `(ξ₂, a₂, b₂)` to
-`τ ⁅ξ₁, ξ₂⁆ - ι𝔪 a₁ ξ₂ + ι𝔪 a₂ ξ₁ + σ (b₁, b₂)`, as it pairs `(ξ₁, a₁, b₁)` and `(ξ₂, a₂, b₂)`. -/
-theorem eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq_add_of_mem_𝔥
-    {u₁ u₂ : TangentSpace (I.prod 𝓘(ℝ, A × V)) ((1 : G), ((0 : A), (0 : V)))}
-    {h ξ₁ ξ₂ : GroupLieAlgebra I G} {a₁ a₂ : A} {b₁ b₂ : V} (hh : h ∈ D.𝔥)
-    (hu₁ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₁ = (h + ξ₁, (a₁, b₁)))
-    (hu₂ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₂ = (ξ₂, (a₂, b₂))) :
-    D.form.eval₂ ((1 : G), ((0 : A), (0 : V))) u₁ u₂ =
-      D.τ ⁅ξ₁, ξ₂⁆ - D.ι𝔪 a₁ ξ₂ + D.ι𝔪 a₂ ξ₁ + D.σ b₁ b₂ := by
-  rw [D.eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq hu₁ hu₂]
-  simp [add_lie, D.τ.mem_lieAnnihilator_iff.1 (D.𝔥_le_lieAnnihilator hh),
-    D.ι𝔪_apply_of_mem_sup _ (Submodule.mem_sup_left hh)]
-
-/-! ### The linear normal form model -/
-
-/-- The linear map `(𝔪 × 𝔪*) × (𝔮 × V) → 𝔤 × A × V`, `((m, f), (q, b)) ↦ (m + q, f, b)`, from the
-linear normal form model to the tangent space of `G × (A × V)` at `(1, 0, 0)`, where `f ∈ 𝔪*` is
-read in `A` through `equivDual𝔪`. -/
-def linearModelMap :
-    (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V) →ₗ[ℝ] GroupLieAlgebra I G × (A × V) :=
-  ((D.𝔪.subtype ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.fst ℝ _ _) +
-      (D.𝔮.subtype ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _)).prod
-    ((D.equivDual𝔪.symm.toLinearMap ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.fst ℝ _ _).prod
-      (LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _))
-
-@[simp]
-theorem linearModelMap_apply (m : D.𝔪) (f : Module.Dual ℝ D.𝔪) (q : D.𝔮) (b : V) :
-    D.linearModelMap ((m, f), (q, b)) = ((m : GroupLieAlgebra I G) + q, (D.equivDual𝔪.symm f, b)) :=
-  (rfl)
-
-/-- `linearModelMap` is injective: on `𝔪 × 𝔮` it is the sum map, injective by
-`injective_coprod_subtype_𝔪_𝔮`, and on `𝔪* × V` it is `equivDual𝔪.symm × id`. -/
-theorem injective_linearModelMap : Function.Injective D.linearModelMap := by
-  rintro ⟨⟨m, f⟩, q, b⟩ ⟨⟨m', f'⟩, q', b'⟩ h
-  simp only [linearModelMap_apply, Prod.mk.injEq] at h
-  obtain ⟨hmq, hf, rfl⟩ := h
-  obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1
-    (D.injective_coprod_subtype_𝔪_𝔮 (a₁ := (m, q)) (a₂ := (m', q')) hmq)
-  rw [D.equivDual𝔪.symm.injective hf]
-
-/-- The range of `linearModelMap` is `(𝔪 ⊕ 𝔮) × A × V`. -/
-theorem range_linearModelMap :
-    LinearMap.range D.linearModelMap = (D.𝔪 ⊔ D.𝔮).prod ⊤ := by
-  refine le_antisymm ?_ fun ⟨ξ, a, b⟩ ⟨hξ, _⟩ ↦ ?_
-  · rintro _ ⟨⟨⟨m, f⟩, q, b⟩, rfl⟩
-    exact ⟨Submodule.add_mem_sup m.property q.property, trivial⟩
-  obtain ⟨m, hm, q, hq, rfl⟩ := Submodule.mem_sup.1 hξ
-  exact ⟨((⟨m, hm⟩, D.equivDual𝔪 a), (⟨q, hq⟩, b)), by simp⟩
-
-/-- The range of `linearModelMap` is a complement of the space `𝔥 × 0` of the directions
-`(ξ, 0, 0)` with `ξ ∈ 𝔥`. -/
-theorem isCompl_range_linearModelMap :
-    IsCompl (LinearMap.range D.linearModelMap) (D.𝔥.prod ⊥) := by
-  rw [range_linearModelMap]
-  exact D.isCompl_𝔥_sup.symm.prod isCompl_top_bot
-
-/-- **The form of the local model at `(1, 0, 0)` is the linear normal form.** On tangent vectors
-`linearModelMap xᵢ`, the form at `(1, 0, 0)` is the form of the linear normal form model
-`(𝔪 × 𝔪*) × (𝔮 × V)`: the sum of the canonical form of `𝔪 × 𝔪*`, the Kirillov form of `τ` on
-`𝔮` and `σ`. -/
-theorem eval₂_form_one_zero_linearModelMap
-    {u₁ u₂ : TangentSpace (I.prod 𝓘(ℝ, A × V)) ((1 : G), ((0 : A), (0 : V)))}
-    {x₁ x₂ : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)}
-    (hu₁ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₁ = D.linearModelMap x₁)
-    (hu₂ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₂ = D.linearModelMap x₂) :
-    D.form.eval₂ ((1 : G), ((0 : A), (0 : V))) u₁ u₂ =
-      (cotangentSymplecticForm.prod ((D.τ.kirillovSymplecticForm D.isCompl_𝔮).prod D.σ)) x₁ x₂ := by
-  obtain ⟨⟨m₁, f₁⟩, q₁, b₁⟩ := x₁
-  obtain ⟨⟨m₂, f₂⟩, q₂, b₂⟩ := x₂
-  rw [linearModelMap_apply] at hu₁ hu₂
-  rw [D.eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq hu₁ hu₂]
-  have h𝔮 (a : A) (q : D.𝔮) : D.ι𝔪 a q = 0 :=
-    D.ι𝔪_apply_of_mem_sup a (Submodule.mem_sup_right q.property)
-  have h₁ := D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m₁.property)
-  have h₂ := D.τ.mem_lieAnnihilator_iff'.1 (D.𝔪_le_lieAnnihilator m₂.property)
-  simp only [lie_add, add_lie, map_add, h₁, h₂, ι𝔪_apply_coe, h𝔮, LinearEquiv.apply_symm_apply,
-    SymplecticForm.prod_apply, cotangentSymplecticForm_apply,
-    Module.Dual.kirillovSymplecticForm_apply]
-  ring
-
-/-! ### The action of `K` -/
-
 /-- The representation of `K` on the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)`: the adjoint
 action on `𝔪` and `𝔮`, its dual on `𝔪*` and `rep` on `V`, as in Tau Ceti's equivariant linear normal
 form `exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_reduction`. -/
@@ -198,19 +76,6 @@ theorem linearModelRepresentation_apply (k : K) (m : D.𝔪) (f : Module.Dual �
     D.linearModelRepresentation k ((m, f), (q, b)) =
       ((D.adjoint𝔪 k m, D.adjoint𝔪.dual k f), (D.adjoint𝔮 k q, D.repV k b)) :=
   (rfl)
-
-/-- **`linearModelMap` is equivariant.** For `k ∈ K`, `linearModelMap` takes the action of `k` on
-the linear normal form model to `(ξ, p) ↦ (Ad_k ξ, k • p)` on `𝔤 × (A × V)`. -/
-theorem linearModelMap_linearModelRepresentation (k : K)
-    (x : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) :
-    letI := D.fiberDistribMulAction
-    D.linearModelMap (D.linearModelRepresentation k x) =
-      (adjointRepresentation ℝ I G k (D.linearModelMap x).1, k • (D.linearModelMap x).2) := by
-  obtain ⟨⟨m, f⟩, q, b⟩ := x
-  let := D.fiberDistribMulAction
-  rw [fiberDistribMulAction_smul]
-  simp only [linearModelRepresentation_apply, linearModelMap_apply, coe_adjoint𝔪_apply,
-    coe_adjoint𝔮_apply, map_add, repA_apply, LinearEquiv.apply_symm_apply, repV_apply]
 
 end LocalModelData
 
