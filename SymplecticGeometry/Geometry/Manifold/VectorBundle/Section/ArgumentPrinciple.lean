@@ -232,7 +232,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     rw [pullback_apply]
     exact hτo x
   have ht' : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x (t x) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, ht.comp continuous_subtypeVal⟩
+    Pullback.continuous_section_comp ht continuous_subtypeVal
   refine Eq.trans ?_ (sum_sectionIndex_eq_boundaryDegree (oL.pullback i₁) hF
     (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)) hn
     (SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio hg.continuous)

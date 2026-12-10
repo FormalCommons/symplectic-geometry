@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import TauCeti.RingTheory.MvPolynomial.LinearSubst
+import TauCeti.RingTheory.MvPolynomial.Jacobian.Basic
 import SymplecticGeometry.LinearAlgebra.Projectivization.BinaryForm
 
 /-!
@@ -24,6 +24,8 @@ of these points, that is, if the differential of `f` there does not vanish on th
 
 The binary form is `aeval (LinearMap.toMatrix' ι).toMvPolynomial f`, whose zeros Tau Ceti's
 `TauCeti.preimage_map_complexProjectiveZeroLocus` identifies with the points of the line on `X`.
+Its partial derivatives come from those of `f` by the chain rule
+`TauCeti.jacobiMatrixAt_aeval_toMvPolynomial`.
 
 In complex dimension `n = 0` the hypersurface is a set of points of `ℂℙ¹`, and the line is all of
 `ℂℙ¹`: the hypersurface has `d` points
@@ -83,16 +85,12 @@ theorem card_inter_line {ι : (Fin 2 → ℂ) →ₗ[ℂ] (Fin (n + 2) → ℂ)}
     obtain ⟨w, hw⟩ := htr p ((hmem p).2 hp)
     by_contra! h
     refine hw ?_
-    have hj (j : Fin 2) :
-        ∑ i, ι (Pi.single j 1) i * eval (ι p.rep) (pderiv i X.poly) = 0 := by
-      rw [← h j, hFdef, pderiv_aeval, map_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_mul, Matrix.eval_aeval_toMvPolynomial, LinearMap.toMatrix'_mulVec, mul_comm]
-      simp [M, LinearMap.toMatrix'_apply]
-    conv_lhs => rw [pi_eq_sum_univ' w]
-    simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    simp [mul_assoc, ← Finset.mul_sum, hj]
+    -- The chain rule applied to `w`: `J_F(p) w = J_f(ι p) (ι w)`.
+    have e := congr_fun (congr_arg (fun A ↦ Matrix.mulVec A w) (jacobiMatrixAt_aeval_toMvPolynomial
+      (fun _ : Unit ↦ X.poly) (LinearMap.toMatrix' ι) p.rep)) ()
+    simp only [← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec] at e
+    rw [← hFdef] at e
+    simpa [Matrix.mulVec, dotProduct, jacobiMatrixAt_apply, h, mul_comm] using e.symm
   have hset : X.carrier ∩ range (Projectivization.map ι hι) =
       Projectivization.map ι hι '' {p | eval p.rep F = 0} := by
     rw [← image_preimage_eq_inter_range]
