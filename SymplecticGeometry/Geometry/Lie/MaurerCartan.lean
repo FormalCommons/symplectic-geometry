@@ -110,7 +110,8 @@ theorem differentiable_mfderiv_inv_mul_mfderiv {γ : E' → G} (hγ : ContMDiff 
     Differentiable ℝ fun y ↦
       mfderiv I I ((γ y)⁻¹ * ·) (γ y) (mfderiv 𝓘(ℝ, E') I γ y v) := by
   simpa [leftMaurerCartanForm_apply] using
-    SmoothForm.differentiable_apply_one_mfderiv (leftMaurerCartanForm I G) hγ v
+    ((leftMaurerCartanForm I G).isSmoothForm.contDiff_apply_mfderiv (hγ.of_le (by simp)) v)
+      |>.differentiable (by simp)
 
 end LeftTrivialization
 

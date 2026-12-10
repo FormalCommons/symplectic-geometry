@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ContinuousAlternatingMap
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.BilinearTensor.Connection
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 
@@ -16,8 +16,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 Let `∇` be a connection on the tangent bundle of a manifold and let `σ` be a smooth real
 two-form. Its covariant derivative `∇σ` can be read in two ways: as the derivative of the field
 of bilinear maps `σ♭ = TauCeti.SmoothTwoForm.flat σ` for the connection induced by `∇` on
-`Hom(TM, Hom(TM, ℝ))`, that is `covT.hom (covT.hom (CovariantDerivative.trivial ℝ)) σ.flat`,
-or as the derivative of `σ` itself for the connection
+`Hom(TM, Hom(TM, ℝ))`, that is Tau Ceti's `CovariantDerivative.bilinear covT` applied to
+`σ.flat`, or as the derivative of `σ` itself for the connection
 `covT.continuousAlternatingMap (Fin 2) (CovariantDerivative.trivial ℝ)` induced on alternating
 maps. This file shows that the two agree.
 
@@ -28,7 +28,7 @@ through the first one.
 
 ## Main results
 
-* `CovariantDerivative.hom_hom_flat_apply_eq_continuousAlternatingMap`: the two readings of `∇σ`
+* `CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap`: the two readings of `∇σ`
   agree. The proof evaluates both on extensions of the tangent vectors to vector fields, by
   Tau Ceti's `CovariantDerivative.hom_hom_apply` and
   `CovariantDerivative.continuousAlternatingMap_apply`, as Tau Ceti's private
@@ -54,9 +54,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 bundle, is the same whether `σ` is read as the field of bilinear maps `σ♭`, with the connection
 induced on `Hom(TM, Hom(TM, ℝ))`, or as a field of alternating maps, with the connection induced
 on alternating maps: `(∇_u σ♭) v w = (∇_u σ)(v, w)`. -/
-theorem hom_hom_flat_apply_eq_continuousAlternatingMap (σ : TauCeti.SmoothTwoForm I M) (x : M)
+theorem bilinear_flat_apply_eq_continuousAlternatingMap (σ : TauCeti.SmoothTwoForm I M) (x : M)
     (u v w : TangentSpace I x) :
-    covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w =
+    covT.bilinear σ.flat x u v w =
       covT.continuousAlternatingMap (Fin 2) (trivial ℝ) σ.val x u ![v, w] := by
   have hV := mdifferentiableAt_extend I E v
   have hW := mdifferentiableAt_extend I E w
@@ -70,7 +70,7 @@ theorem hom_hom_flat_apply_eq_continuousAlternatingMap (σ : TauCeti.SmoothTwoFo
     funext i; fin_cases i <;> rfl
   simp only [htuple, Fin.sum_univ_two, extend_apply_self] at h₁ h₂
   simp only [TauCeti.SmoothTwoForm.flat_apply, TauCeti.SmoothBundleForm.eval₂_apply] at h₁
-  rw [h₁, h₂, sub_sub]
+  rw [bilinear_def, h₁, h₂, sub_sub]
   congr 2 <;> exact congrArg (σ.val x) (by funext i; fin_cases i <;> rfl)
 
 end CovariantDerivative
