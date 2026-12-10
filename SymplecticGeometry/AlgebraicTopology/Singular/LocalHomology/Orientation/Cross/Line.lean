@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Sheets
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
 
 /-!
 # The sign of the cross product of local orientations with the real line
@@ -33,13 +34,21 @@ map to the homology of `(F × ℝ) ∖ {0}` relative to `(F ∖ {0}) × ℝ`, wh
   of the product of the pairs `(F, F ∖ {0})` and `(ℝ, ℝ ∖ {0})` in the second factor
   (`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`) sends
   `z × ι` to `(-1) ^ (m + 1)` times the image of the relative cross product `z × δι`. The
-  boundary `δι` is `[-1] - [1]` in `H₀(ℝ ∖ {0})` (`TauCeti.singularHomologyδ_localOrientation_real`,
-  from Tau Ceti's generator `[-b 0] - [b 0]` of the reduced homology of the zero-sphere), and the
-  relative cross product with the class of a point `t` is the map induced by `jₜ`
+  boundary `δι` is `[-1] - [1]` in `H₀(ℝ ∖ {0})`
+  (`TauCeti.singularHomologyδ_localOrientation_real`), and the relative cross product with the class
+  of a point `t` is the map induced by `jₜ`
   (`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
 
 A local orientation of `F × ℝ` has infinite order
 (`TauCeti.IsLocalOrientation.linearEquiv`), so the sign is `(-1) ^ (m + 1)`.
+
+## Implementation notes
+
+The boundary of the local orientation of `ℝ` is read off a path crossing the origin upwards: Tau
+Ceti's `TauCeti.cubeRelClass_pathPairHom_singularHomologyComplSingletonIsoOfOrientation_hom`, in
+`TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Real.lean`, shows that the oriented
+isomorphism sends its class to `-1`, and
+`TauCeti.cubeRelClass_singularHomologyMap_pathPairHom_singularHomologyδ` gives its boundary.
 
 ## Main results
 
@@ -85,43 +94,30 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_re
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).singularHomologyδ R 1 0 =
     singularHomology₀Section R (X := TopCat.of ({0}ᶜ : Set ℝ)) ⟨-1, by norm_num⟩ -
       singularHomology₀Section R (X := TopCat.of ({0}ᶜ : Set ℝ)) ⟨1, by norm_num⟩ := by
-  let e := complSingletonHomotopyEquivSphere (0 : ℝ)
-  let b : OrthonormalBasis (Fin 1) ℝ ℝ := OrthonormalBasis.singleton (Fin 1) ℝ
-  have hS : reducedSingularHomologySphereIsoOfOrientation R (Basis.singleton (Fin 1) ℝ).orientation
-      (finrank_self ℝ) = reducedSingularHomologySphereIso R b :=
-    reducedSingularHomologySphereIsoOfOrientation_eq R _ _ b
-      (congrArg Basis.orientation (Basis.toBasis_toOrthonormalBasis _ _))
-  -- `H₀` of radial projection `ℝ ∖ {0} ⟶ S⁰` has a left inverse, induced by the inclusion.
-  have hid : ((singularHomologyFunctor C 0).obj R).map (TopCat.ofHom e.toFun) ≫
-      ((singularHomologyFunctor C 0).obj R).map (TopCat.ofHom e.invFun) = 𝟙 _ := by
-    rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
-    exact TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor e.left_inv.some R 0
-  have hhom := singularHomologyComplSingletonIsoOfOrientation_refl_hom R
-    (OpenPartialHomeomorph.mem_refl_source (0 : ℝ)) (Basis.singleton (Fin 1) ℝ).orientation
+  -- The straight path from `-1` to `1` crosses the origin upwards. Tau Ceti computes the image of
+  -- its class under the oriented isomorphism, and the boundary of that class.
+  let γ : C(unitInterval, ℝ) := ⟨fun t ↦ 2 * (t : ℝ) - 1, by fun_prop⟩
+  have h₀ : γ 0 < 0 := by norm_num [γ]
+  have h₁ : 0 < γ 1 := by norm_num [γ]
+  set e := singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl ℝ)
+    (x := 0) (OpenPartialHomeomorph.mem_refl_source _) (Basis.singleton (Fin 1) ℝ).orientation
     (finrank_self ℝ)
-  rw [hS] at hhom
-  -- The inverse of the local homology isomorphism, followed by the reduced connecting morphism
-  -- and radial projection, is the inverse of the sphere generator.
-  have hinv : (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl ℝ)
-      (x := 0) (OpenPartialHomeomorph.mem_refl_source _) (Basis.singleton (Fin 1) ℝ).orientation
-      (finrank_self ℝ)).inv ≫
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).reducedSingularHomologyδ R 0 ≫
-        (reducedSingularHomologyFunctor R 0).map (TopCat.ofHom e.toFun) =
-      (reducedSingularHomologySphereIso R b).inv := by
-    rw [← cancel_mono (reducedSingularHomologySphereIso R b).hom, Iso.inv_hom_id,
-      Category.assoc, Category.assoc, ← hhom, Iso.inv_hom_id]
-  have : Mono (((singularHomologyFunctor C 0).obj R).map (TopCat.ofHom e.toFun)) :=
-    mono_of_mono_fac hid
-  refine (cancel_mono (((singularHomologyFunctor C 0).obj R).map (TopCat.ofHom e.toFun))).1 ?_
-  rw [← TopPair.reducedSingularHomologyδ_comp_ι]
-  -- The reduced homology of `ℝ ∖ {0}` appears as that of the subspace of the pair, which `rw`
-  -- does not identify with `TopCat.of ({0}ᶜ : Set ℝ)`.
-  erw [Category.assoc, Category.assoc, ← (reducedSingularHomologyι R 0).naturality,
-    reassoc_of% hinv]
-  rw [reducedSingularHomologySphereIso_inv_ι, Preadditive.sub_comp,
-    singularHomology₀Section_naturality, singularHomology₀Section_naturality]
-  have hb : b 0 = 1 := OrthonormalBasis.singleton_apply _
-  congr 2 <;> ext <;> simp [e, hb]
+  have hinv : e.inv = -(cubeRelClass R ≫ TopPair.singularHomologyMap
+      (pathPairHom (X := TopCat.of ℝ) (B := {0}ᶜ) γ (Set.mem_compl_singleton_iff.2 h₀.ne)
+        (Set.mem_compl_singleton_iff.2 h₁.ne')) R 1) := by
+    rw [← cancel_mono e.hom, Iso.inv_hom_id, Preadditive.neg_comp, Category.assoc,
+      cubeRelClass_pathPairHom_singularHomologyComplSingletonIsoOfOrientation_hom R γ h₀ h₁,
+      neg_neg]
+  rw [hinv, Preadditive.neg_comp, Category.assoc]
+  -- The boundary lands in the homology of the subspace of the pair, which `rw` does not identify
+  -- with the singular homology of `TopCat.of ({0}ᶜ : Set ℝ)`.
+  erw [cubeRelClass_singularHomologyMap_pathPairHom_singularHomologyδ]
+  have hγ₀ : (⟨γ 0, Set.mem_compl_singleton_iff.2 h₀.ne⟩ : ({0}ᶜ : Set ℝ)) = ⟨-1, by norm_num⟩ :=
+    Subtype.ext (by norm_num [γ])
+  have hγ₁ : (⟨γ 1, Set.mem_compl_singleton_iff.2 h₁.ne'⟩ : ({0}ᶜ : Set ℝ)) = ⟨1, by norm_num⟩ :=
+    Subtype.ext (by norm_num [γ])
+  rw [hγ₀, hγ₁]
+  exact neg_sub _ _
 
 /-- **The boundary of the local orientation of the line.** The connecting morphism of
 `(ℝ, ℝ ∖ {0})` sends the local orientation of `ℝ` selected by its standard orientation to the class
