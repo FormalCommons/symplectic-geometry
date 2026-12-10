@@ -516,10 +516,8 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
     rw [hΨre _ hu (by simp)]
     simp [c₀, e.left_inv huW.2]
   -- The derivative of `Ψ'` on real vectors is that of `φ`.
-  set R : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℂ ι :=
-    (c₀.symm : (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) →L[ℝ] EuclideanSpace ℂ ι).comp
-      (ContinuousLinearMap.inl ℝ _ _)
-  have hRx : R x₀' = z₀ := by simp [R, z₀]
+  set R : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℂ ι := EuclideanSpace.ofRealCLM
+  have hRx : R x₀' = z₀ := EuclideanSpace.ofRealCLM_apply x₀'
   have hmf (u : EuclideanSpace ℝ ι) :
       mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (c₀.symm (u, 0)) =
         mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ (q u) := by
@@ -537,9 +535,9 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
       hasMFDerivAt_iff_hasFDerivAt.2 q.hasFDerivAt
     have h2' := hφx₀.hasMFDerivAt.comp x₀' hq'
     have h2 := h2'.congr_of_eventuallyEq (f₁ := Ψ' ∘ R)
-      (hreal.mono fun u hu ↦ by simpa [R] using hu.2.1)
+      (hreal.mono fun u hu ↦ by simpa [R, EuclideanSpace.ofRealCLM_apply] using hu.2.1)
     have h := congrArg (fun T ↦ T u) (h1.mfderiv.symm.trans h2.mfderiv)
-    have hRu : R u = c₀.symm (u, 0) := by simp [R]
+    have hRu : R u = c₀.symm (u, 0) := EuclideanSpace.ofRealCLM_apply u
     have hqx : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ (q x₀') = mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ := by
       rw [ContinuousLinearEquiv.apply_symm_apply]
     rw [← hRu]
