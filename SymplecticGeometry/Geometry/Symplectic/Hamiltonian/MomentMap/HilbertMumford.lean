@@ -624,6 +624,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 open scoped RealInnerProductSpace
 
+omit [ConnectedSpace G] in
 /-- **The slope identity.** For a complexified action on a compact manifold, with `-μ` an
 equivariant moment map for `σ` and the metric `g(u, w) = σ(u, J w)`, the derivative of
 `t ↦ Φ_p (C.expI (-(t • ξ)))`, the Kempf–Ness function along `exp (-i t ξ)`, tends to
@@ -640,6 +641,7 @@ theorem tendsto_deriv_kempfNessFunction (h : IsComplexifiedAction C J)
   rw [hd]
   exact (tendsto_momentWeight h hμ.toIsMomentMap hg p ξ).neg
 
+omit [ConnectedSpace G] in
 /-- Along `t ↦ C.expI (-(t • ξ))`, the Kempf–Ness function decreases with slope at least
 `w_μ(p, ξ)`: `Φ_p (C.expI (-(t • ξ))) ≤ -(w_μ(p, ξ) * t)` for `t ≥ 0`, under the hypotheses of
 `tendsto_deriv_kempfNessFunction`. -/
@@ -655,6 +657,7 @@ theorem kempfNessFunction_expI_neg_smul_le (h : IsComplexifiedAction C J)
   simp only [zero_smul, neg_zero, C.expI_zero, kempfNessFunction_one, sub_zero] at this
   linarith
 
+omit [ConnectedSpace G] in
 /-- If the moment weight `w_μ(p, ξ)` is positive, then the Kempf–Ness function `Φ_p` is not
 bounded below, under the hypotheses of `tendsto_deriv_kempfNessFunction`: along
 `t ↦ C.expI (-(t • ξ))` it is at most `-(w_μ(p, ξ) * t)` for `t ≥ 0`. -/
@@ -670,6 +673,7 @@ theorem not_bddBelow_kempfNessFunction_of_momentWeight_pos (h : IsComplexifiedAc
   rw [mul_div_cancel₀ _ hw.ne'] at hup
   linarith [(hm ⟨_, rfl⟩).trans hup, neg_abs_le m]
 
+omit [ConnectedSpace G] in
 /-- **The asymptotic slope of the Kempf–Ness function.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, `Φ_p (C.expI (-(s • ξ))) / s` tends to `-w_μ(p, ξ)` as
 `s → ∞`. -/
@@ -683,6 +687,7 @@ theorem tendsto_kempfNessFunction_expI_neg_smul_div (h : IsComplexifiedAction C 
     (.of_forall (hasDerivAt_kempfNessFunction_expI_neg_smul C μ p h hμ hg ξ))
     (tendsto_momentWeight h hμ.toIsMomentMap hg p ξ).neg
 
+omit [ConnectedSpace G] in
 /-- **A linear bound gives a weight.** Under the hypotheses of `tendsto_deriv_kempfNessFunction`,
 if `Φ_p (C.expI (s • ζ)) ≤ -(c * s)` for every `s > 0`, then `c ≤ w_μ(p, -ζ)`. -/
 theorem le_momentWeight_neg_of_kempfNessFunction_expI_smul_le (h : IsComplexifiedAction C J)
@@ -830,6 +835,7 @@ theorem IsPolystable.momentWeight_nonpos [CompactSpace G] (h : IsComplexifiedAct
   rw [momentWeight_smul_of_mem_parabolic h hμ hg (⟨q, hq⟩ : C.parabolic ξ)]
   simpa [hx0] using momentWeight_le h hμ.toIsMomentMap hg x ξ
 
+omit [ConnectedSpace G] in
 /-- **The moment-weight inequality.** For a complexified action on a compact manifold, with `-μ`
 an equivariant moment map for `σ`, the metric `g(u, w) = σ(u, J w)` and a symmetric, nonnegative,
 nondegenerate, `Ad`-invariant form `B` on the Lie algebra of the connected group `G`,
@@ -969,7 +975,6 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [ConnectedSpace G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -1150,6 +1155,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
+omit [ConnectedSpace G] in
 /-- **A destabilizing period.** Under the hypotheses of `tendsto_limitPoint`, with `-μ`
 equivariant, `G` connected and without boundary, and `B` a positive definite `Ad`-invariant
 symmetric form on the Lie algebra, if `p` is not semistable then some `λ ∈ nonzeroPeriods I G`

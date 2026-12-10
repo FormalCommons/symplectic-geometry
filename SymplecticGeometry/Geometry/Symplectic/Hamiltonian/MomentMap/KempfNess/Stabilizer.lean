@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Restrict
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 import SymplecticGeometry.Topology.Connected.Basic
 import SymplecticGeometry.Topology.Algebra.Group.Connected
 
@@ -574,6 +575,12 @@ noncomputable def IsComplexifiedAction.stabilizerComplexification (h : IsComplex
     cplx := h.stabilizerCplx hμ hg hx dK
     cplx_lie := h.stabilizerCplx_lie hμ hg hx dK
     isMaximalTotallyReal_range := h.isMaximalTotallyReal_range_restrict hμ hg hx dH dK hmaps
+    -- `Gc₀` is connected, so `cplx` commutes with all of its adjoint action.
+    cplx_tangentAd_toHom _ _ :=
+      have := isPreconnected_iff_preconnectedSpace.1
+        (MulAction.stabilizer Gc x).isPreconnected_ambientConnectedComponentOfOne
+      Lie.map_tangentAd_apply_of_map_lie (h.stabilizerCplx hμ hg hx dK).toLinearMap
+        (h.stabilizerCplx_lie hμ hg hx dK) _ _
     polar := h.stabilizerPolar hμ hg hx
     polar_apply' ξ u := Subtype.ext <| by
       rw [h.coe_stabilizerPolar_apply, Subgroup.coe_mul, dK.coe_mulInvariantExp,
