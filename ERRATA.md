@@ -83,32 +83,6 @@ Each entry has this form:
   stated for every $n$ (`design/linear-complex-structures.md`).
 - **Issue:** #16.
 
-### Smoothness of the Siegel correspondence is stated in coordinates
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
-  space*.
-- **Difference:** the plan calls the map $Z\mapsto J(Z)$ from
-  $\mathcal{S}_n$ onto $\mathcal{J}(\mathbb{R}^{2n},\omega_0)$ a
-  diffeomorphism, without saying which smooth structure the space of
-  compatible complex structures carries. The milestone
-  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
-  gives neither space a manifold structure. It proves that `compatibleEquiv`
-  is a bijection, that its matrix is `complexStructureMatrix` and that the
-  matrix of its inverse is `ofComplexStructureMatrix`, and that these two
-  formulas are `ContDiffOn` of every order on open sets of matrices: the
-  complex matrices with invertible imaginary part, which contain
-  $\mathcal{S}_n$, and the real matrices with invertible lower left block,
-  which contain the matrices of the compatible structures
-  (`contDiffOn_complexStructureMatrix`,
-  `contDiffOn_ofComplexStructureMatrix`). This is the usual sense of a
-  diffeomorphism between subsets of vector spaces; a diffeomorphism of
-  manifolds would need a manifold structure on the compatible complex
-  structures, which the milestone does not use. The plan can be read either
-  way.
-- **Compared with:** the plan alone.
-- **Issue:** #16162.
-
 ### The fundamental group of U(n) in dimension zero
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Fundamental group of the
