@@ -30,8 +30,8 @@ every bundle of rank at least two. The argument replaces the book's cutting of t
    sections has no zeros if the rank exceeds `d` (Tau Ceti's
    `ContMDiffSection.mem_residual_setOf_affineFamily_ne_zero`), and a discrete set of zeros if
    the rank is `d` (`ContMDiffSection.mem_residual_setOfPred_isDiscrete_zero_affineFamily`).
-2. A map `g : M → M` homotopic to the identity has image in a compact subset `K` of `M°` that
-   misses a nonempty open subset of `M°` (`ModelWithCorners.exists_homotopy_push`).
+2. There is a map `g : M → M` homotopic to the identity with image in a compact subset `K` of `M°`
+   that misses a nonempty open subset of `M°` (`ModelWithCorners.exists_homotopy_push`).
 3. `M°` is connected, and stays connected after removing a closed discrete set, so some
    diffeotopy of `M°` has a final map that sends no point of `K` to a zero of `σ`
    (`TauCeti.exists_diffeotopy_apply_one_notMem`); its inverse carries the finitely many zeros in
