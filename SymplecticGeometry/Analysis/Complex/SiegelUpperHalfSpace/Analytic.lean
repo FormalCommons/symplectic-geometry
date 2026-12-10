@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Complex.SiegelUpperHalfSpace
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Matrix.Normed
 import TauCeti.Analysis.Matrix.BlockFractionalLinear
-import TauCeti.Analysis.Matrix.Normed
+import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 
 /-!
 # Real analyticity of the fractional linear action in the block matrix and the point
@@ -23,7 +23,8 @@ real manifold structure on the Siegel upper half space.
 
 The proof applies Tau Ceti's `AnalyticAt.matrix_blockFractionalLinear_apply` over `ℝ` with the
 block matrix as a variable, where Tau Ceti's `TauCeti.analyticAt_siegelAction` applies it over `ℂ`
-with the block matrix fixed.
+with the block matrix fixed. The entrywise criterion `Matrix.analyticAt_linftyOp_iff` reduces the
+claim to these entries.
 
 ## Main results
 
@@ -51,29 +52,25 @@ theorem analyticAt_uncurry_siegelAction {M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕
     {Ω : Matrix (Fin g) (Fin g) ℂ} (h : IsUnit (siegelFactor M Ω).det) :
     AnalyticAt ℝ (Function.uncurry siegelAction) (M, Ω) := by
   rw [siegelFactor_eq_blockDenom] at h
-  -- Each entry is analytic, by Tau Ceti's entrywise analyticity of the fractional linear map.
-  have hentries : AnalyticAt ℝ
-      (fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
-        fun i j ↦ blockFractionalLinear (p.1.map ((↑) : ℝ → ℂ)) p.2 i j) (M, Ω) := by
-    refine AnalyticAt.pi fun i ↦ AnalyticAt.pi fun j ↦
-      AnalyticAt.matrix_blockFractionalLinear_apply (𝕜 := ℝ)
-        (G := fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
-          p.1.map ((↑) : ℝ → ℂ)) (fun a b ↦ ?_) (fun a b ↦ ?_) h.ne_zero i j
-    · have hfst := (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℝ a b).comp
-        (LinearMap.fst ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
-          (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
-      exact (Complex.ofRealCLM.analyticAt _).comp hfst
-    · exact (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℂ a b).comp
-        (LinearMap.snd ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
-          (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
-  -- Pass from the entries to the matrix through `Matrix.of`, a continuous linear equivalence.
-  have heq : Function.uncurry siegelAction = ofContinuousLinearEquiv ℝ ∘
-      fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
-        fun i j ↦ blockFractionalLinear (p.1.map ((↑) : ℝ → ℂ)) p.2 i j := by
-    ext ⟨M', Ω'⟩ i j
-    simp [coe_ofContinuousLinearEquiv, siegelAction_eq_blockFractionalLinear]
+  refine analyticAt_linftyOp_iff.2 fun i j ↦ ?_
+  -- State the entry function explicitly, so that it is not unified across the matrix norms.
+  have heq : (fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
+      Function.uncurry siegelAction p i j) =
+      fun p ↦ blockFractionalLinear (p.1.map ((↑) : ℝ → ℂ)) p.2 i j := by
+    ext ⟨M', Ω'⟩
+    simp [siegelAction_eq_blockFractionalLinear]
   rw [heq]
-  exact ((ofContinuousLinearEquiv ℝ).analyticAt _).comp hentries
+  -- Each entry is analytic, by Tau Ceti's entrywise analyticity of the fractional linear map.
+  refine AnalyticAt.matrix_blockFractionalLinear_apply (𝕜 := ℝ)
+    (G := fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
+      p.1.map ((↑) : ℝ → ℂ)) (fun a b ↦ ?_) (fun a b ↦ ?_) h.ne_zero i j
+  · have hfst := (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℝ a b).comp
+      (LinearMap.fst ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
+        (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
+    exact (Complex.ofRealCLM.analyticAt _).comp hfst
+  · exact (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℂ a b).comp
+      (LinearMap.snd ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
+        (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
 
 end TauCeti
 

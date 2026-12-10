@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 /-!
 # Stability and the Kempf–Ness function
 
-In the Kähler setting of `KempfNess/NormSquare.lean` (a compact connected group `G` with
+In the Kähler setting of `KempfNess/NormSquare.lean` (a compact group `G` with
 complexification `C`, a compact manifold `M` with a closed nondegenerate `G`-invariant form `σ`,
 a complexified action, an equivariant moment map `-μ`, the metric `σ(·, J ·)`, and a symmetric,
 positive definite, `Ad`-invariant form `B` on the Lie algebra), this file characterizes the
@@ -122,7 +122,7 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -139,7 +139,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [ConnectedSpace G] [CompactSpace M]
+omit [I.Boundaryless] [CompactSpace G] [T2Space G] [CompactSpace M]
   [T2Space M] [MulAction G M] in
 /-- At a semistable point `p`, the infimum of `‖μ‖²` over the orbit of `p` is `0`, for a
 nonnegative form `B` and a continuous `‖μ‖²`. -/
@@ -160,7 +160,7 @@ theorem IsSemistable.iInf_momentNormSq_smul_eq_zero {hB : B.Nondegenerate} {p : 
 
 variable {hB : B.Nondegenerate}
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [ConnectedSpace G] [T2Space M]
+omit [I.Boundaryless] [CompactSpace G] [T2Space G] [T2Space M]
   [MulAction G M] in
 /-- Conversely to `IsSemistable.iInf_momentNormSq_smul_eq_zero`, for a positive definite form `B`
 and a continuous `‖μ‖²`, if the infimum of `‖μ‖²` over the `Gc`-orbit of `p` is `0`, then `p` is
@@ -175,7 +175,7 @@ theorem isSemistable_of_iInf_momentNormSq_smul_eq_zero (hBp : B.toQuadraticMap.P
   rw [← h0]
   exact le_ciInf fun g ↦ hxmin (subset_closure (MulAction.mem_orbit p g))
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [ConnectedSpace G] [T2Space M]
+omit [I.Boundaryless] [CompactSpace G] [T2Space G] [T2Space M]
   [MulAction G M] in
 /-- For a positive definite form `B` and a continuous `‖μ‖²`, a point `p` is semistable exactly
 when the infimum of `‖μ‖²` over its `Gc`-orbit is `0`. -/
@@ -209,7 +209,7 @@ theorem IsSemistable.moment_eq_zero_of_tendsto (h : IsComplexifiedAction C J) (h
   exact hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp)
     hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.continuous
 
-omit [ConnectedSpace G] [ContMDiffSMul IC I' ∞ Gc M] in
+omit [ContMDiffSMul IC I' ∞ Gc M] in
 /-- Let `g : ℝ → Gc` be a curve such that `(g t)⁻¹ • p` is the negative gradient
 flow of `‖μ‖²` from `p` at time `t`, and `t ↦ Φ_p (g t)` has derivative `-2 ‖μ ((g t)⁻¹ • p)‖²`;
 for a complexified action, `exists_mem_orbit_maximalIntegralCurve` gives such a curve. If
@@ -320,8 +320,8 @@ theorem mem_lowerBounds_range_kempfNessFunction (h : IsComplexifiedAction C J)
   exact le_of_tendsto hlim ((eventually_ge_atTop 0).mono hlow)
 
 /-- **Semistability is boundedness below of the Kempf–Ness function.** In the Kähler setting of
-`momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `G` compact and
-connected, `-μ` an equivariant moment map for a complexified action, the metric `σ(·, J ·)`, and
+`momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `G` compact,
+`-μ` an equivariant moment map for a complexified action, the metric `σ(·, J ·)`, and
 `B` symmetric, positive definite and `Ad`-invariant: a point `p` is semistable exactly when its
 Kempf–Ness function `Φ_p : Gc → ℝ` is bounded below.
 
@@ -358,7 +358,6 @@ section Proper
 
 omit [I.Boundaryless] [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
-omit [ConnectedSpace G] in
 /-- The Kempf–Ness function at a zero `q` of the moment map with discrete stabilizer in `Gc` is
 proper, in the setting of `kempfNessFunction_add_moment_le`. -/
 theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedAction C J)
@@ -382,7 +381,8 @@ theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedActio
   rw [mem_closedBall_zero_iff]
   linarith
 
-omit [I.Boundaryless] [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G] [CompactSpace M]
+omit [I.Boundaryless] [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G]
+  [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- For a complexified action, with `-μ` an equivariant moment map for `σ` and the metric
 `σ(·, J ·)`, the Kempf–Ness function of `g • p` is proper exactly when that of `p` is. -/
@@ -482,7 +482,7 @@ end Proper
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
-/-- **The Kempf–Ness correspondence.** Let `G` be a compact connected Lie group with
+/-- **The Kempf–Ness correspondence.** Let `G` be a compact Lie group with
 complexification `C : LieComplexification I G IC Gc`, acting on a compact manifold `M` without
 boundary that carries a Kähler pair `(σ, J)`, with each `g • ·` preserving `σ`, and let the action
 of `Gc` be a complexified action. Let `-μ` be an equivariant moment map for `σ` (the library's
@@ -510,9 +510,9 @@ This is [GeorgoulasRobbinSalamon2021], Lemma 2.1 and Theorems 4.1, 4.3 and 7.3; 
 It states only part of the first three results there: not the gradient correspondence of
 Theorem 4.1 (ii); not the Morse–Bott property, the critical-set and Hessian statements, the flow
 statements, the cocycle identity or the compactness statement of Theorem 4.3; and not the second
-claim of Lemma 2.1. Unlike those results, which hold for every compact `G`, it assumes `G`
-connected; convexity is along the curves `g * C.expI (t • ξ)` rather than along geodesics of a
-metric on `Gc ⧸ G`, and `Gc` is any `LieComplexification` of `G`.
+claim of Lemma 2.1. Like those results, it holds for every compact `G`, connected or not.
+Convexity is along the curves `g * C.expI (t • ξ)` rather than along geodesics of a metric on
+`Gc ⧸ G`, and `Gc` is any `LieComplexification` of `G`.
 
 Milestone: *Kempf–Ness correspondence*. -/
 theorem kempfNess (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)

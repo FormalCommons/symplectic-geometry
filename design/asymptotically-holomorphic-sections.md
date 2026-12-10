@@ -115,9 +115,14 @@ then $k$). A statement $\exists C,\ \forall^\infty k,\ \forall x\,y,\ \dots\le
 C\,k^{-1/2}$ says this directly. An `IsBigO` along `atTop` for functions of
 $k$ alone would need a supremum over $x$ and $y$ before it could be stated.
 
-Higher derivatives are measured in charts, not by iterated covariant
-derivatives, which would need connections on $L^{\otimes k}\otimes
-T^*M^{\otimes r}$ that neither library has. The part builds a family of
+Higher derivatives are measured in charts. When the part was designed,
+neither library had connections on $L^{\otimes k}\otimes T^*M^{\otimes r}$;
+Tau Ceti now has them (`CovariantDerivative.continuousMultilinearMap`,
+`CovariantDerivative.iteratedCovariantDerivative`), and *Jets and iterated
+covariant derivatives* below compares the two notions. The chart jets stay
+the norms of the estimates: the peak sections, the local transversality
+step and the colour iteration compute with flat derivatives of readings,
+and the chart changes give the bounds on balls. The part builds a family of
 **rescaled unitary charts**: for $k\ge k_0$ and every $x\in M$, a chart
 $\psi_{k,x}$ from a ball of radius proportional to $\sqrt k$ in `StdSpace (Fin n)`
 onto a neighbourhood of $x$, with $\psi_{k,x}(0)=x$ and
@@ -158,6 +163,153 @@ parameter, and the proofs use one family from `exists_rescaledUnitaryCharts`
 throughout. The hypersurface theorem mentions no chart. The
 right-inverse form of transversality on the page is not built, since no
 milestone states it.
+
+### Jets and iterated covariant derivatives
+
+Auroux's Definition 1 [Auroux2002] bounds the covariant derivatives
+$\nabla^js_k$ in the metric $g_k$. This section plans the theorems that
+make the chart jets equivalent to those bounds, at every order, with
+constants that depend neither on $k$ nor on the centre $x$. Today the
+library compares them at orders $0$ and $1$ only (`jetNorm_zero`,
+`dbarJetNorm_zero`, `rpow_mul_norm_oneZeroPart_powerConnection_eq`,
+`rpow_mul_norm_zeroOnePart_powerConnection_eq`).
+
+**What Tau Ceti has.** For connections `covT` on `TM` and `cov` on a real
+bundle `V`, `CovariantDerivative.iteratedCovariantDerivative covT cov j σ`
+(`Geometry/Manifold/VectorBundle/CovariantDerivative/IteratedCovariantDerivative.lean`)
+is $\nabla^j\sigma$, a section of the bundle of continuous multilinear maps
+$(T_xM)^j\to V_x$, defined by the recursion
+$(\nabla^{j+1}\sigma)(u_0,u)=(\nabla_{u_0}\nabla^j\sigma)(u)$ with the
+connection `covT.continuousMultilinearMap (Fin j) cov` on that bundle. Its
+evaluation rule is `covariantDerivative_continuousMultilinearMap_apply`:
+$(\nabla_uA)(V_1,\dots,V_j)=\nabla_u(A(V_1,\dots,V_j))-\sum_iA(\dots,\nabla_uV_i,\dots)$.
+Tau Ceti proves smoothness, linearity, the order and the symbols of
+$\nabla^j$, and nothing about it in a chart or a frame: the coordinate
+files (`CovariantDerivative/Coordinate/`, `CovariantDerivative/LocalFrame.lean`)
+read only first covariant derivatives, through `christoffelMap` and
+`christoffelForm` in a trivialization. The connection on a bundle of
+continuous linear maps is `CovariantDerivative.hom`
+(`CovariantDerivative/Hom.lean`), with `hom_apply`.
+
+**The connections.** `covT` is Mathlib's
+`CovariantDerivative.leviCivitaConnection I M`, for the instance
+`[RiemannianBundle (fun x : M ↦ TangentSpace I x)]` whose inner product is
+$\sigma(\cdot,J\cdot)$. The statements take that instance with
+`[IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]` and the
+hypothesis `hg : ∀ y v w, inner ℝ v w = σ.eval₂ y v (J y w)` of
+`rpow_mul_norm_oneZeroPart_powerConnection_eq`, so that the operator norms
+are those of $g_J$, as in `transversalityQuantity`. Tau Ceti's
+`instContMDiffCovariantDerivativeLeviCivitaConnection` makes `covT` smooth.
+This covers `TauCeti.SmoothTwoForm.Compatible.metric`: for
+`h : σ.Compatible J`, the instance is the library's `h.riemannianBundle`,
+which is `⟨h.metric.toRiemannianMetric⟩`; Mathlib's
+`Bundle.instIsContMDiffRiemannianBundle` makes it smooth, and `hg` follows
+from `TauCeti.SmoothTwoForm.Compatible.metric_inner`. `Hypersurface.lean`
+passes between `hg` and this instance with `h.eq_riemannianBundle`. `cov` is `powerConnection α k`
+on `L k`. For $\bar\partial s$, the bundle is
+`fun y ↦ TangentSpace I y →L[ℝ] PowerBundle P k y`, the section is
+`fun y ↦ J.zeroOnePart (powerConnection α k s y)`, and the connection is
+`covT.hom (powerConnection α k)`. The antilinear subbundle is not used:
+$\bar\partial s$ is a section of the bundle of all real-linear maps, whose
+norm is the one `rpow_mul_norm_zeroOnePart_powerConnection_eq` uses.
+
+**The statements.** In `D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀`, on a
+boundaryless `M`, with `hg`, `hα : IsCircleConnectionForm α` and
+`0 < ρ₀`, and writing `∇ʲ` for
+`iteratedCovariantDerivative (leviCivitaConnection I M) (powerConnection α k) j`
+and `∇̄ʲ` for
+`iteratedCovariantDerivative (leviCivitaConnection I M) ((leviCivitaConnection I M).hom (powerConnection α k)) j`,
+for every `r : ℕ`:
+
+- `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm`:
+  `∃ C, ∀ᶠ k in atTop, ∀ x s, ContDiffAt ℝ r (D.reading k x s) 0 →
+  ∑ j ∈ Finset.range (r + 1), (2 * π * k) ^ (-(j : ℝ) / 2) * ‖∇ʲ s x‖ ≤ C * D.jetNorm k r s x`;
+- `exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative`: the
+  same hypotheses, and `D.jetNorm k r s x ≤ C * ∑ j ∈ Finset.range (r + 1),
+  (2 * π * k) ^ (-(j : ℝ) / 2) * ‖∇ʲ s x‖`;
+- `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm`
+  and `exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart`:
+  the same with `ContDiffAt ℝ (r + 1) (D.reading k x s) 0`, `D.dbarJetNorm`,
+  `∇̄ʲ` applied to `fun y ↦ J.zeroOnePart (powerConnection α k s y)`, and the
+  weight `(2 * π * k) ^ (-((j : ℝ) + 1) / 2)`, since $\nabla^j\bar\partial s$
+  has $j+1$ slots.
+
+The weight is the factor by which the norm of a multilinear map in
+$g_k=2\pi k\,g_J$ differs from its norm in $g_J$. The hypothesis
+`ContDiffAt ℝ r` at the centre makes the section $C^r$ near $x$, which is
+what the recursion needs; at order $r$ the jet norm sees nothing more. They
+are in `RescaledUnitaryCharts`, in the files below. At $r=0$ they are
+`jetNorm_zero` and `rpow_mul_norm_zeroOnePart_powerConnection_eq`. With
+them, `IsAsymptoticallyHolomorphic` gives Auroux's bounds at the centre of
+every chart, and the converse holds for sequences whose readings are
+smooth at the centres; no definition changes.
+
+**The route.** Fix $k\ge k_0$, $k\ne0$, $x$, and let $\psi$ be
+`D.chart k x` and $e$ the frame `D.frame k x`.
+
+1. *A connection on a trivial bundle over the model space.* For
+   $\Gamma:E\to(E\to_LE\to_LE)$, $A:E\to(E\to_LF\to_LF)$ and $f:E\to F$,
+   define $\hat\nabla^0f=f$ and
+   $\hat\nabla^{j+1}f(z)(u_0,u)=D(\hat\nabla^jf)(z)(u_0)(u)+A(z)(u_0)(\hat\nabla^jf(z)(u))-\sum_i\hat\nabla^jf(z)(u_1,\dots,\Gamma(z)(u_0)(u_i),\dots,u_j)$.
+   By induction, $\hat\nabla^jf(z)-D^jf(z)$ is a sum of terms bilinear in
+   a derivative of order less than $j-i$ of $(\Gamma,A)$ and $D^if(z)$,
+   $i<j$, each polynomial in the jets of $\Gamma$ and $A$. So if $f$ is
+   $C^r$ at $z$ and the $(r-1)$-jets of $\Gamma$ and $A$ at $z$ are at most
+   $B$, then $\|\hat\nabla^jf(z)-D^jf(z)\|\le C(r,B)\,$`jetNormAt ℝ (j - 1) f z`
+   for $1\le j\le r$, and, the system being triangular with identity
+   diagonal, the sum of the $\|\hat\nabla^jf(z)\|$ for $j\le r$ and
+   `jetNormAt ℝ r f z` bound each other with constants depending on $r$
+   and $B$ only. This is calculus on normed spaces and mentions no
+   manifold.
+2. *Reading $\nabla^j$ in a chart and a trivialization.* For a partial
+   diffeomorphism $\psi$ onto an open subset of $E$ and continuous linear
+   equivalences $\Phi_z:V_{\psi^{-1}z}\to F$ on its target, if `covT` and
+   `cov` read on the target as $dw+\Gamma(\cdot)(\cdot)w$ and
+   $df+A(\cdot)f$ (for vector fields and sections differentiable there,
+   carried by $d\psi^{-1}$ and $\Phi$), then for $\sigma$ whose reading $f$
+   is $C^j$ near $z$,
+   $\Phi_z(\nabla^j\sigma(\psi^{-1}z)(d\psi^{-1}_zu_1,\dots,d\psi^{-1}_zu_j))=\hat\nabla^jf(z)(u)$.
+   The induction tests the evaluation rule on the vector fields that are
+   constant in the chart, whose covariant derivatives are the $\Gamma$
+   terms. This statement is about Tau Ceti's notions alone.
+3. *The Levi-Civita connection in the rescaled chart.* On the ball of
+   radius `ρ₀ * √k`, $\psi^{-1}$ pulls $g_J$ back to $(2\pi k)^{-1}g_{k,x}$,
+   where $g_{k,x}(z)(u,v)=\omega_0(u,J_{k,x}(z)v)$ is the library's
+   `D.associatedBilinFormInChart k x` (`ChartTransition.lean`) and
+   $J_{k,x}$ the pushed-forward structure, since $\psi$ pulls $\omega_0$
+   back to $2\pi k\,\sigma$. The Koszul expression is natural under such
+   maps (Tau Ceti's `TauCeti.Manifold.koszulBilinear_mpullback`,
+   `LeviCivita/Basic.lean`, or, through a Riemannian structure on the
+   ball, `TauCeti.IsLocalRiemannianIsometry.mfderiv_leviCivitaConnection_mpullback`),
+   it does not change when the form is multiplied by a constant, and on an
+   open subset of the model space it gives $dw+\Gamma_{k,x}(\cdot)w$ with
+   $\Gamma_{k,x}$ Tau Ceti's `TauCeti.Manifold.christoffelSecondKind` of
+   $g_{k,x}$ (`christoffelMap_opens_eq_christoffelSecondKind`,
+   `LeviCivita/Opens.lean`;
+   `leviCivitaConnection_model_space_eq_fderiv_add_christoffelSecondKind`,
+   `LeviCivita/VectorSpace.lean`). The uniform bounds are already proved:
+   `exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInChart_le`
+   bounds every derivative of order at most $r$ of $\Gamma_{k,x}$ on the
+   ball by $Ck^{-1/2}$, with $C$ independent of $k$ and $x$; only
+   boundedness is needed here.
+4. *The connection on `L k` in the frame.* `powerConnection_chart_symm_apply`
+   already reads $D_k$ as $df+iA_0f$ (`connectionReading`), with $A_0$
+   linear and independent of $k$ and $x$, and $\Phi_z$ is
+   `D.fibreEquiv k x z`. For $\bar\partial s$, $\Phi_z$ sends
+   $B:T_{\psi^{-1}z}M\to L_{\psi^{-1}z}$ to `D.fibreEquiv k x z` $\circ
+   B\circ d\psi^{-1}_z$, `hom_apply` reads `covT.hom (powerConnection α k)`
+   with $A(z)(u)(B)=iA_0(z)(u)\,B-B\circ\Gamma_{k,x}(z)(u)$, and
+   `zeroOnePart_powerConnection_chart_symm_apply` says that the reading of
+   $\bar\partial s$ is `D.dbarReading k x s`.
+5. *The centre.* The derivative of $\psi$ at $x$ is $\sqrt{2\pi k}$ times
+   a linear isometry from $g_J$ to the Euclidean norm (the fact behind
+   `rpow_mul_norm_oneZeroPart_powerConnection_eq`), and $\Phi_0$ is an
+   isometry. With Mathlib's
+   `ContinuousMultilinearMap.norm_compContinuous_linearIsometryEquiv`,
+   step 2 at $z=0$ gives
+   $(2\pi k)^{-j/2}\|\nabla^js(x)\|=\|\hat\nabla^jf(0)\|$, and the same with
+   $(2\pi k)^{-(j+1)/2}$ for $\bar\partial s$. Step 1, with the bounds of
+   steps 3 and 4, gives the four statements.
 
 ### Manifolds that are not connected
 
@@ -717,6 +869,22 @@ and the prerequisites, placed by topic.
   `MvPolynomial.volume_ball_le_mul_volume_setOfPred_exists_root`) and the bound
   `MvPolynomial.volume_thickening_zeroLocus_le_pow_four_mul_sq`
   ($C_mD^4t^2$), from which `volume_thickening_zeroLocus_le` follows.
+- `Analysis/Calculus/IteratedFDeriv/Connection.lean`: step 1 of *Jets and
+  iterated covariant derivatives*, in the namespace `SymplecticGeometry`:
+  `iteratedConnectionFDeriv Γ A j f`, the iterated derivative of
+  $f:E\to F$ for the Christoffel field $\Gamma$ on $E$ and the connection
+  field $A$ on the trivial bundle $F$, with `iteratedConnectionFDeriv_zero`
+  and `iteratedConnectionFDeriv_succ_apply`;
+  `norm_iteratedConnectionFDeriv_sub_iteratedFDeriv_le`, the bound of the
+  difference by lower jets; and the two-sided comparison with `jetNormAt`,
+  `exists_sum_norm_iteratedConnectionFDeriv_le_jetNormAt` and
+  `exists_jetNormAt_le_sum_norm_iteratedConnectionFDeriv`, with constants
+  that depend only on the order and a bound for the jets of $\Gamma$ and $A$.
+- `Geometry/Manifold/VectorBundle/CovariantDerivative/IteratedChart.lean`:
+  step 2, `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply`:
+  where `covT` and `cov` read as $dw+\Gamma w$ and $df+Af$ in a partial
+  diffeomorphism and a trivialization, Tau Ceti's
+  `iteratedCovariantDerivative` reads as `iteratedConnectionFDeriv Γ A`.
 
 ### Files of the part
 
@@ -830,6 +998,24 @@ and the prerequisites, placed by topic.
   class is $-k\,a$ while its Chern–Weil class is $k[\omega]$ (prerequisite
   3). The lift is fixed before $k$, as the page's notes say. The file also
   has `zeroSet_nonempty` by the argument above.
+- `CovariantJet/`: the comparison of *Jets and iterated covariant
+  derivatives*. `CovariantJet/Christoffel.lean` (step 3):
+  `RescaledUnitaryCharts.leviCivitaConnection_chart_symm_apply`, the
+  Levi-Civita connection of $g_J$ read in `D.chart k x` as
+  $dw+\Gamma_{k,x}(\cdot)w$, with $\Gamma_{k,x}$ the
+  `christoffelSecondKind` of `D.associatedBilinFormInChart k x`.
+  `CovariantJet/Basic.lean` (steps 4 and 5 for $s$):
+  `rpow_mul_norm_iteratedCovariantDerivative_eq`, the rescaled norm of
+  $\nabla^js(x)$ as the norm at $0$ of `iteratedConnectionFDeriv` of the
+  reading, and the comparisons
+  `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm` and
+  `exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative`.
+  `CovariantJet/Dbar.lean` (the same for $\bar\partial s$): the reading of
+  `(leviCivitaConnection I M).hom (powerConnection α k)`,
+  `rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq`,
+  `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm`
+  and `exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart`.
+  All are in the namespace `SymplecticGeometry.RescaledUnitaryCharts`.
 
 ## Issues
 
@@ -925,9 +1111,29 @@ each prerequisite issue first searches both for its statement.
     `exists_eventually_forall_le_of_coloring_of_rescaledEDist`, and
     `exists_eventually_forall_le_of_coloring` reproved from it. Waits for
     28. About 250 lines.
+30. **Iterated derivatives for a connection on the model space**
+    (`IteratedFDeriv/Connection.lean`, step 1 of *Jets and iterated
+    covariant derivatives*). Waits for nothing. About 300 lines.
+31. **Iterated covariant derivatives in a chart and a trivialization**
+    (`CovariantDerivative/IteratedChart.lean`, step 2). Waits for 30. About
+    350 lines.
+32. **The Levi-Civita connection in the rescaled charts**
+    (`CovariantJet/Christoffel.lean`, step 3). Waits for nothing but merged
+    files. About 250 lines.
+33. **Jets and iterated covariant derivatives of sections**
+    (`CovariantJet/Basic.lean`, steps 4 and 5 for $s$). Waits for 31 and 32.
+    About 300 lines.
+34. **Jets of $\bar\partial s$ and its iterated covariant derivatives**
+    (`CovariantJet/Dbar.lean`, steps 4 and 5 for $\bar\partial s$). It also
+    rewrites the `ERRATA.md` entry *Asymptotic holomorphy is measured by
+    jets in rescaled charts*: the comparison with Auroux's covariant bounds
+    at the centres of the charts then exists at every order, and the entry
+    keeps what still differs, that the definition takes a family of charts
+    as a parameter. Waits for 33. About 300 lines.
 
 Every issue among 1–26 that waits for nothing is done. Of the others, issue 13 waits
-only for issues that are done, and issue 10 waits only for #3391.
+only for issues that are done, and issue 10 waits only for #3391. Issues
+30 and 32 wait for nothing.
 
 ## Uses
 
@@ -951,7 +1157,9 @@ only for issues that are done, and issue 10 waits only for #3391.
   `TopCat.uliftIntegralCohomologyIso`.
 - Merged files of *Smooth families*: `hasFiniteGoodCover_of_compactSpace`.
 - Tau Ceti: Darboux charts, compatible almost complex structures and their
-  metrics, complex-linear and antilinear parts, covariant derivatives and
+  metrics, complex-linear and antilinear parts, covariant derivatives,
+  their iterates, induced connections on Hom bundles, Levi-Civita
+  connections and Christoffel symbols, and
   metric compatibility, associated bundles and their sections, section
   linearizations and zero sets, symplectic submanifold embeddings, Morse
   and Morse–Bott CW models, `IsNConnected`, the polydisc Cauchy integral and

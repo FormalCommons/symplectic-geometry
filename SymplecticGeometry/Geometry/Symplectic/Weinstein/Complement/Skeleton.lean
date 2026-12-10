@@ -28,8 +28,9 @@ has a zero set Hamiltonian isotopic to that of `s₀ k`.
 
 The skeleton of `W` is the set of interior points from which a forward integral curve of the
 Liouville field `Y` starts (`SymplecticGeometry.skeleton`, of
-`SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton`). Its image under `Ψ` is a finite union
-of isotropic parts of dimension at most half that of `M`, and its complement in `M` is the image of
+`SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton`). Its image under `Ψ` is a countable
+union of isotropic embedded discs of dimension at most half that of `M`, countably many through
+each of finitely many points, and its complement in `M` is the image of
 the disc bundle of area `1/k` of the restriction of the line bundle to `Z`, with the model form, by
 a symplectic diffeomorphism that is the inclusion of `Z` on the zero section.
 
@@ -37,7 +38,8 @@ a symplectic diffeomorphism that is the inclusion of `Z` on the zero section.
 
 * `SymplecticGeometry.HasSkeletonDiscBundleDecomposition`: the conclusion of Corollary 4 on the
   data of a Weinstein compactification of an open set `O`. The image of the skeleton under `Ψ` is
-  a finite union of isotropic embedded discs, and its complement in `M` is the image of a disc
+  a countable union of isotropic embedded discs, countably many through each of finitely many
+  points, and its complement in `M` is the image of a disc
   bundle of area `1/k` by a symplectic diffeomorphism that is `f` on the zero section.
 
 ## Main results
@@ -162,8 +164,8 @@ theorem hasSkeletonDiscBundleDecomposition_def :
   Iff.rfl
 
 /-- Under `HasSkeletonDiscBundleDecomposition`, the image under `Ψ` of the skeleton of `Y` is a
-finite union of embedded discs in `O`, of dimension at most half of `n + 1`, on which `σ`
-vanishes. -/
+countable union of embedded discs in `O`, countably many through each of finitely many points,
+of dimension at most half of `n + 1`, on which `σ` vanishes. -/
 theorem HasSkeletonDiscBundleDecomposition.exists_image_skeleton_eq_iUnion_range
     (h : HasSkeletonDiscBundleDecomposition f hf k σ hα τ Y Ψ) :
     ∃ (C : Finset M) (m : C → ℕ) (d : ∀ p : C, ℕ → EuclideanSpace ℝ (Fin (m p)) → M)
