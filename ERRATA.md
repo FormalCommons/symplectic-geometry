@@ -226,20 +226,34 @@ Each entry has this form:
   $k$-dependent estimates are written*) chose this because neither Tau
   Ceti nor Mathlib has connections on $L^{\otimes k}\otimes T^*M^{\otimes r}$,
   and argues that the bounds on covariant derivatives follow from the jet
-  bounds through the chart changes. The library proves only part of that:
-  from the jet bounds it derives the bound of order $0$ on $\bar\partial s_k$
+  bounds through the chart changes. The library proves only part of that.
+  At the centre of each chart it proves equalities, not only bounds: the
+  rescaled norms of $\partial s_k$ and $\bar\partial s_k$ at $x$ are the
+  norms at $0$ of the model $\partial$ of the reading and of the
+  $\bar\partial$ reading
+  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`,
+  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_eq` in
+  `Basic.lean`), $\|s_k(x)\|$ is the jet norm of order $0$
+  (`RescaledUnitaryCharts.jetNorm_zero`), and the norm of the
+  $\bar\partial$ reading at $0$ is the $\bar\partial$ jet norm of order $0$
+  (`RescaledUnitaryCharts.dbarJetNorm_zero`, both in `Reading.lean`). So the
+  two notions agree, up to constants, on the bounds of $s_k$ and
+  $\nabla s_k$ and of $\bar\partial s_k$ itself, in both directions. From
+  these the library derives the bound of order $0$ on $\bar\partial s_k$
   in the rescaled metric, uniformly in the point
   (`RescaledUnitaryCharts.exists_norm_zeroOnePart_powerConnection_le`,
   `RescaledUnitaryCharts.exists_rpow_mul_norm_zeroOnePart_powerConnection_le`),
-  and bounds the rescaled $\partial s_k$ at the centre of a chart by the
-  $1$-jet norm
-  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`),
-  all in `Basic.lean`. It proves no bound of higher order on covariant
-  derivatives, nothing in the converse direction, and no comparison
-  between the notions for two chart families `D` and `D'`. So `exists_peakSection_estimates`,
+  and bounds by the $1$-jet norm of the rescaled $\partial s_k$ and
+  $\bar\partial s_k$ at the centre
+  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`,
+  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm`).
+  It compares no derivatives of higher order, in either direction, and
+  does not compare the notions for two chart families `D` and `D'`. So
+  `exists_peakSection_estimates`,
   `exists_isUniformlyTransverse` and
   `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` state
-  the milestones for a notion that is not shown to agree with the source's,
+  the milestones for a notion that is shown to agree with the source's
+  only at these low orders,
   and their Gaussian bounds are bounds on these jets. The hypersurface
   theorem `exists_symplecticHypersurface` mentions no chart and is not
   affected. The estimates use explicit constants and "for all large $k$"
