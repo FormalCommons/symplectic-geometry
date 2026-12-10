@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LeftInverseAlong
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
+import TauCeti.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -336,7 +337,7 @@ private theorem mul (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
   refine ⟨hd₁.mul hd₂, ?_, ?_, ?_⟩
   · rw [norm_mul]
     nlinarith [mul_nonneg ha hb]
-  · refine (norm_fderiv_mul_le hd₁ hd₂).trans ?_
+  · refine (TauCeti.norm_fderiv_mul_le hd₁ hd₂).trans ?_
     nlinarith [mul_le_mul hv₁ hD₂ (norm_nonneg _) ha, mul_le_mul hv₂ hD₁ (norm_nonneg _) hb]
   · rw [conjWirtingerDeriv_fun_mul hd₁ hd₂]
     refine (norm_add_le _ _).trans ?_
