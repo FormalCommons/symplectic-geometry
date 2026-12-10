@@ -432,8 +432,9 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
-Sternberg1977, Thurston1976, Weinstein1978.
+**Sources not read:** GotayLashofSniatyckiWeinstein1983,
+GuilleminLermanSternberg1996, McDuffSalamon2017, Sternberg1977, Thurston1976,
+Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
