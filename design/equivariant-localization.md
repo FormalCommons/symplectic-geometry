@@ -435,7 +435,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 5. **The localization lemma.** `Equivariant/Localization.lean`. About 250
    lines. Blocked by 4.
 6. **Liouville integrals in symplectic charts.** `LiouvilleMeasure.lean`.
-   About 350 lines. No blockers.
+   About 350 lines. Blocked by 7.
 7. **The model integral.** `HalfSqRadius.lean`. About 200 lines. No
    blockers.
 8. **Weights at isolated fixed points.** `Localization/Weights.lean`. About
@@ -447,7 +447,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 11. **The milestone.** `Localization/DuistermaatHeckman.lean`, by Decisions
     1 and 2. About 150 lines. Blocked by 10.
 
-Issues 1, 2, 6 and 7 can start at once.
+Issues 1, 2 and 7 can start at once.
 
 ## References
 
