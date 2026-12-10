@@ -308,26 +308,6 @@ Each entry has this form:
   McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
-### Sp(2n)/U(n) and the Siegel space only as topological spaces
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
-  space*.
-- **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
-  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are isomorphic, and
-  does not name the category; the identification can be read as a bijection, a
-  homeomorphism or a diffeomorphism. The milestone
-  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
-  states that the stabilizer of `basePoint` in
-  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
-  the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
-  Siegel upper half space is a homeomorphism
-  (`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`). It puts no smooth
-  structure on the quotient, so under the diffeomorphism reading it says
-  less.
-- **Compared with:** the plan alone.
-- **Issue:** #16162, #16249.
-
 ### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
 
 - **Kind:** `difference`.
