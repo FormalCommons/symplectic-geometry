@@ -49,6 +49,11 @@ classes coming from absolute homology it is the absolute cross product
 relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split again by the inverse of
 `ModuleCat.uliftTensorSelfIso`, it is the cross product of pairs
 (`localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
+The exchange of factors `X × Y → Y × X` carries `a × b` to `(-1)^(p * q) b × a`
+(`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), by Tau Ceti's graded
+commutativity of the cross product of pairs,
+`TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding`, and the commutativity of the
+multiplication of `ULift ℤ`.
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
@@ -79,6 +84,8 @@ reassociation is derived there from that of the ordered product.
   orientations of vector spaces is a local orientation.
 * `SymplecticGeometry.localHomologyCrossAt_assoc`: associativity of the cross product of local
   homology classes.
+* `SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`: graded commutativity
+  of the cross product of local homology classes.
 
 ## References
 
@@ -298,6 +305,47 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt (f : C(
     localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction]
   exact ModuleCat.MonoidalCategory.tensor_ext fun a b ↦
     localHomologyRestriction_localHomologyCross_localHomologyMap_tmul f g hf hg _ _ a b
+
+/-- **Graded commutativity of the cross product of local homology classes.** For
+`a ∈ Hₚ(X, X ∖ {x}; ℤ)` and `b ∈ H_q(Y, Y ∖ {y}; ℤ)`, the exchange of factors
+`X × Y → Y × X` carries `a × b` to `(-1)^(p * q) b × a`. -/
+theorem localHomologyCrossAt_comp_localHomologyMap_prodSwap (x : X) (y : Y) (p q n : ℕ)
+    (h : p + q = n) :
+    localHomologyCrossAt x y p q n h ≫
+        localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
+          (S := {(x, y)}) (T := {(y, x)})
+          (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) n =
+      ((-1 : ℤ) ^ (p * q)) • ((β_ _ _).hom ≫ localHomologyCrossAt y x q p n (by omega)) := by
+  -- Tau Ceti's graded commutativity of the cross product of pairs, with coefficients `ULift ℤ`.
+  have key := TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding (TopCat.of X)
+    (TopCat.of Y) ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y))
+    (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h
+  rw [← TopCat.singularHomologyCrossRelPair_def (TopCat.of Y) (TopCat.of X)] at key
+  simp only [← Category.assoc] at key
+  rw [← TopCat.singularHomologyCrossRelPair_def (TopCat.of X) (TopCat.of Y)] at key
+  simp only [Category.assoc, ← TopPair.singularHomologyCoefficientMap_def] at key
+  -- The multiplication of `ULift ℤ` is commutative.
+  have hμ : (β_ (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ))).hom ≫
+      (ModuleCat.uliftTensorSelfIso ℤ).hom = (ModuleCat.uliftTensorSelfIso ℤ).hom :=
+    ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ by
+      rw [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply a b]
+      exact (ModuleCat.uliftTensorSelfIso_hom_tmul ℤ b a).trans
+        ((congrArg ULift.up (mul_comm _ _)).trans
+          (ModuleCat.uliftTensorSelfIso_hom_tmul ℤ a b).symm)
+  rw [localHomologyCrossAt_eq, localHomologyCrossAt_eq]
+  -- `erw`: the map of pairs of `localHomologyMap` is typed on `TopCat.of (X × Y)`, and the cross
+  -- product lands in the pair of that space written as `TopCat.of X ⊗ TopCat.of Y`.
+  erw [localHomologyMap_def]
+  rw [← Category.assoc (β_ _ _).hom, ← Preadditive.zsmul_comp, ← key]
+  simp only [Category.assoc]
+  congr 1
+  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
+    ← TopPair.singularHomologyCoefficientMap_comp_assoc, hμ, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp]
+  -- Both maps of pairs are the exchange of factors `X × Y → Y × X`.
+  congr 2
+  exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (by
+    ext p <;> simp only [ConcreteCategory.comp_apply, TopCat.tensorObjIsoProd_hom_apply] <;> rfl)
 
 end Cross
 
