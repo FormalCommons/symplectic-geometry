@@ -7,22 +7,18 @@ module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import TauCeti.Geometry.Manifold.Immersion.Differential
 
 /-!
 # Inverse extended charts as smooth embeddings
 
-Let `M` be a manifold without boundary whose model space `E` is a finite-dimensional real or
-complex normed space. On the target of the extended chart `extChartAt I x`, an open subset of `E`,
-the inverse chart is a `C^n` smooth embedding into `M`, for `1 ≤ n`, and so is its restriction to
-any open subset `P` of that target (`isSmoothEmbedding_extChartAt_symm`).
+Let `M` be a `C^n` manifold modelled on `I : ModelWithCorners 𝕜 E H`. On every open subset `P`
+of the model space `E` contained in the target of the extended chart `extChartAt I x`, the inverse
+chart is a `C^n` smooth embedding `P → M` (`isSmoothEmbedding_extChartAt_symm`).
 
-It is smooth by Mathlib's `contMDiffOn_extChartAt_symm`. Its differential is injective since the
-chart, differentiable on its source, is a left inverse of it, so it is an immersion by Tau Ceti's
-`ContMDiff.isImmersion_of_injective_mfderiv`. It is injective, and an open map: it maps an open
-subset `U` of `P` onto the points of the chart's source that the chart sends into `U`, an open
-set. So it is an open embedding.
+It is an immersion with trivial complement: in the chart of `P` at a point and the chart of `M`
+at `x`, it is the identity. It is injective, and an open map: it maps an open subset `U` of `P`
+onto the points of the chart's source that the chart sends into `U`, an open set. So it is an
+open embedding.
 
 ## Main results
 
@@ -40,38 +36,34 @@ public section
 open scoped Manifold ContDiff
 open Set Topology TopologicalSpace
 
-variable {𝕜 : Type*} [RCLike 𝕜] {E H M : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [I.Boundaryless]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H M : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞ω} [IsManifold I n M]
 
-/-- Let `M` be a `C^n` manifold, `1 ≤ n`, without boundary and modelled on a finite-dimensional
-space `E`, and let `x ∈ M`. On every open subset `P` of `E` contained in the target of the
-extended chart at `x`, the inverse `(extChartAt I x).symm` of that chart is a `C^n` smooth
-embedding `P → M`. -/
-theorem isSmoothEmbedding_extChartAt_symm (hn : 1 ≤ n) (x : M) {P : Opens E}
+/-- Let `M` be a `C^n` manifold modelled on `E`, and let `x ∈ M`. On every open subset `P` of `E`
+contained in the target of the extended chart at `x`, the inverse `(extChartAt I x).symm` of that
+chart is a `C^n` smooth embedding `P → M`. -/
+theorem isSmoothEmbedding_extChartAt_symm (x : M) {P : Opens E}
     (hP : (P : Set E) ⊆ (extChartAt I x).target) :
     Manifold.IsSmoothEmbedding 𝓘(𝕜, E) I n fun y : P ↦ (extChartAt I x).symm y := by
-  have hn0 : n ≠ 0 := by rintro rfl; simp at hn
-  have hf : ContMDiff 𝓘(𝕜, E) I n fun y : P ↦ (extChartAt I x).symm y :=
-    (contMDiffOn_extChartAt_symm x).comp_contMDiff contMDiff_subtypeVal fun y ↦ hP y.property
+  have hf : Continuous fun y : P ↦ (extChartAt I x).symm y :=
+    (continuousOn_extChartAt_symm x).comp_continuous continuous_subtypeVal
+      fun y ↦ hP y.property
   have hleft (y : P) : extChartAt I x ((extChartAt I x).symm y) = y :=
     (extChartAt I x).right_inv (hP y.property)
-  refine ⟨hf.isImmersion_of_injective_mfderiv hn fun y v w hvw ↦ ?_, ?_⟩
-  · -- The chart is a left inverse, so the differential of the inclusion of `P` factors through
-    -- the differential of `(extChartAt I x).symm`.
-    have : IsManifold I 1 M := IsManifold.of_le hn
-    have hsrc : (extChartAt I x).symm y ∈ (chartAt H x).source := by
-      rw [← extChartAt_source (I := I)]
+  refine ⟨Manifold.IsImmersionOfComplement.isImmersion (F := PUnit.{1}) fun y ↦ ?_, ?_⟩
+  · refine Manifold.IsImmersionAtOfComplement.mk_of_continuousAt hf.continuousAt
+      (.prodUnique 𝕜 E PUnit.{1}) (chartAt E y) (chartAt H x) (mem_chart_source E y) ?_
+      (IsManifold.chart_mem_maximalAtlas y) (IsManifold.chart_mem_maximalAtlas x) ?_
+    · rw [← extChartAt_source (I := I)]
       exact (extChartAt I x).map_target (hP y.property)
-    have hcomp := mfderiv_comp y (mdifferentiableAt_extChartAt hsrc)
-      ((hf y).mdifferentiableAt hn0)
-    rw [show (extChartAt I x ∘ fun y : P ↦ (extChartAt I x).symm y) = Subtype.val from
-      funext hleft] at hcomp
-    have h := congrArg (mfderiv I 𝓘(𝕜, E) (extChartAt I x) ((extChartAt I x).symm y)) hvw
-    rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply, ← hcomp] at h
-    exact (Manifold.IsImmersion.of_opens (I := 𝓘(𝕜, E)) (n := 1) P).mfderiv_injective
-      one_ne_zero y h
-  · refine (IsOpenEmbedding.of_continuous_injective_isOpenMap hf.continuous
+    · intro z hz
+      replace hz : z ∈ (chartAt E y).target := by simpa using hz
+      have hw : ((chartAt E y).symm z : E) = z := by
+        rw [TopologicalSpace.Opens.chartAt_eq] at hz ⊢
+        simpa using ((chartAt E y.val).subtypeRestr_symm_eqOn ⟨y⟩ hz).symm
+      simpa [hw] using hleft ((chartAt E y).symm z)
+  · refine (IsOpenEmbedding.of_continuous_injective_isOpenMap hf
       (fun y z h ↦ Subtype.ext ((hleft y).symm.trans ((congrArg _ h).trans (hleft z))))
       fun U hU ↦ ?_).isEmbedding
     -- The image of `U` is the preimage of `U` under the chart, within its source.

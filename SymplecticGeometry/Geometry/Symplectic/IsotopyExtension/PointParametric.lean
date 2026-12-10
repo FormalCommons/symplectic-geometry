@@ -163,9 +163,9 @@ theorem exists_isCompactlySupportedHamiltonian_final_apply_eq [FiniteDimensional
     ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final p = q := by
   -- A smooth path `c` from `p` to `q`, and the inverse chart at `p` on its target.
   obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := I) (n := ⊤) p q
-  let P : Opens E := ⟨(extChartAt I p).target, isOpen_extChartAt_target p⟩
+  let P : Opens E := extChartTargetOpens I p
   have hemb : IsSmoothEmbedding 𝓘(ℝ, E) I ∞ fun x : P ↦ (extChartAt I p).symm x :=
-    isSmoothEmbedding_extChartAt_symm (by simp) p le_rfl
+    isSmoothEmbedding_extChartAt_symm p (by simp [P])
   have hH : ContMDiff ((𝓡∂ 1).prod (𝓡∂ 1)) I ∞ fun x : unitInterval × unitInterval ↦ c x.2 :=
     hc.comp contMDiff_snd
   have he : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) I ∞
@@ -173,7 +173,7 @@ theorem exists_isCompactlySupportedHamiltonian_final_apply_eq [FiniteDimensional
     hemb.contMDiff.comp contMDiff_snd
   obtain ⟨Φ, -, -, -, hΦ, -, -, hΦc, -⟩ :=
     exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq hσ rfl hH he (fun _ ↦ hemb)
-      (x₀ := ⟨extChartAt I p p, mem_extChartAt_target p⟩)
+      (x₀ := ⟨extChartAt I p p, mem_extChartTargetOpens.2 (mem_extChartAt_target p)⟩)
       (fun _ ↦ (extChartAt_to_inv p).trans hc₀.symm) isOpen_univ fun _ _ ↦ Set.mem_univ _
   refine ⟨Φ 0, hΦ 0, ?_⟩
   -- `hΦc 0 1`, with the composite `(t, s) ↦ c s` evaluated.
