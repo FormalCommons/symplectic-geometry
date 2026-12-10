@@ -829,24 +829,18 @@ table may fall behind.
   Tau Ceti's `Matrix.UnitaryGroup.detCircleEquivOfUnique`
   (`Analysis/Matrix/UnitaryGroup/Torus.lean`, with forward map `detCircle`),
   along the
-  stable range, which commutes with $\det$; and its corollary that
+  stable range, which commutes with $\det$. The milestone's claim that
   $\mathrm{SU}(n)$ (Mathlib's `Matrix.specialUnitaryGroup`) is simply
-  connected, for $n\ge1$ through the continuous retraction
-  `Matrix.UnitaryGroup.toSpecialUnitaryAt` of Tau Ceti, of $\mathrm{U}(n)$
-  onto $\mathrm{SU}(n)$, $A\mapsto A\operatorname{diag}(1,\dots,\overline{\det A},\dots,1)$
-  with the correcting entry at a chosen index $i_0$: a loop
-  in $\mathrm{SU}(n)$ is trivial in $\pi_1(\mathrm{U}(n))$, since its
-  determinant is constant, and the retraction carries the null-homotopy back.
-  For $n=0$ the group is a point. The two counterexamples for $n=0$, for
+  connected, for every $n$, is Tau Ceti's instance
+  `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupComplex`. The two
+  counterexamples for $n=0$, for
   $\mathrm{U}(0)$ and $\mathrm{Sp}(0)$, both apply the general
   `FundamentalGroup.not_surjective_map_circle_of_subsingleton`
   (`AlgebraicTopology/FundamentalGroup/Circle.lean`), which also holds
   `Circle.homotopic_iff_angleChange_map_eq`: for `d : X → S¹` injective on
   $\pi_1$, two paths with the same ends are homotopic iff their images have
-  the same angle change. The retraction and the facts about `detCircle`
-  it uses are in `Analysis/Matrix/UnitaryGroup/Basic.lean`.
-  Tau Ceti's `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupFinTwoComplex`
-  is the case $n=2$. Last, `Analysis/Matrix/SymplecticGroup/FundamentalGroup.lean`
+  the same angle change. The facts about `detCircle` it uses are in
+  `Analysis/Matrix/UnitaryGroup/Basic.lean`. Last, `Analysis/Matrix/SymplecticGroup/FundamentalGroup.lean`
   ($\pi_1(\mathrm{Sp}(2n))\cong\mathbb{Z}$ for $n\ge1$, through *Symplectic
   group*'s homotopy equivalence).
 - **Builds on:** Mathlib, Tau Ceti; the last file also on *Symplectic group*.
@@ -4096,7 +4090,7 @@ proves it, using what is listed in the part.
 | *Unitary group as Sp ∩ O ∩ GL(n,C)* | Existing: `Matrix.symplecticGroup_inf_orthogonalGroup`, `Matrix.symplecticGroup_inf_centralizer_J`, `Matrix.orthogonalGroup_inf_centralizer_J` (`LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Unitary.lean`) identify each pairwise intersection with the image of $\mathrm{U}(n)$ under realification, and the fact that any two of the three conditions imply the third holds for matrices over an arbitrary commutative ring by `SymplecticGroup.mem_iff_mem_orthogonalGroup_of_commute`, `SymplecticGroup.commute_J_of_mem_orthogonalGroup` (`LinearAlgebra/SymplecticGroup.lean`). |
 | *Spectrum of a symplectic matrix* | *Symplectic group*. |
 | *Symplectic polar decomposition and the maximal compact subgroup* | *Symplectic group*. Existing parts: `SymplecticGroup.rpow_mem` (`Analysis/Matrix/Polar/Symplectic.lean`), `TauCeti.GLSymplectic.maximal_isCompact_unitarySubgroup`, `Matrix.isPathConnected_symplecticGroup`, `TauCeti.GLSymplectic.polarHomotopy`; the right decomposition with uniqueness in a C*-algebra (`Units.polarUnitary_mul_sqrt_star_mul`, `Units.mul_eq_iff_polarUnitary_eq_and_sqrt_star_mul_eq`). The library adds that the positive factor is symplectic, that the polar homotopy is the book's $f_t$ and fixes $\mathrm{U}(n)$, so that it is a deformation retraction, and the homotopy equivalence. |
-| *Fundamental group of the unitary group* | *Unitary group topology*: the isomorphisms for $n\ge1$ (see `ERRATA.md`), and, as a corollary, $\mathrm{SU}(n)$ simply connected for every $n$. Existing in part: the case $\mathrm{SU}(2)$, `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupFinTwoComplex`. |
+| *Fundamental group of the unitary group* | *Unitary group topology*: the isomorphisms for $n\ge1$ (see `ERRATA.md`), and $\mathrm{SU}(n)$ simply connected for every $n$, which exists: Tau Ceti's `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupComplex`. |
 | *Maslov index for loops of symplectic matrices* | *Maslov index*. Existing parts: `TauCeti.GLSymplectic.maslovIndex` with `maslovIndex_eq_of_homotopy`, `maslovIndex_mul`, `maslovIndex_sum`, `maslovIndex_scalarRotationLoop`. The library adds the converse of the homotopy axiom and uniqueness. |
 | *Lagrangian frames and the Lagrangian Grassmannian* | *Lagrangian Grassmannian*. |
 | *Maslov index for loops of Lagrangian subspaces* | *Maslov index*. |

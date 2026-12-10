@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Invariant
 import TauCeti.Dynamics.Flow.Stable
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # The weighted flow-out of a function from a level
@@ -128,8 +129,8 @@ theorem tsupport_levelFlowOut_subset [T2Space M] (hβ : HasCompactSupport β)
 `tsupport f ∩ G ⁻¹' {0}` is compact. -/
 theorem hasCompactSupport_levelFlowOut [T2Space M] (hβ : HasCompactSupport β)
     (hK : IsCompact (tsupport f ∩ G ⁻¹' {0})) : HasCompactSupport (levelFlowOut Φ G O f β) :=
-  ((hβ.isCompact.prod hK).image (Φ.continuous continuous_fst continuous_snd)).of_isClosed_subset
-    (isClosed_tsupport _) (tsupport_levelFlowOut_subset hβ hK)
+  .of_tsupport_subset_image (hβ.isCompact.prod hK)
+    (Φ.continuous continuous_fst continuous_snd).continuousOn (tsupport_levelFlowOut_subset hβ hK)
 
 end Flow
 

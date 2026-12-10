@@ -179,7 +179,7 @@ noncomputable def fermat (n d : ℕ) : SmoothProjectiveHypersurface n d where
       norm_num at h
       norm_cast at h
     · rw [Pi.zero_apply] at hi
-      exact ⟨i, by simp [psum, pderiv_X, Pi.single_apply, hd, hi]⟩
+      exact ⟨i, by simp [pderiv_psum, hd, hi]⟩
 
 @[simp]
 theorem fermat_poly (n d : ℕ) : (fermat n d).poly = ∑ j, MvPolynomial.X j ^ d := by

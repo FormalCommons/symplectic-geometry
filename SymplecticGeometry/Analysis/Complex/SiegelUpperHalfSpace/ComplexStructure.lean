@@ -655,11 +655,15 @@ Milestone: *Siegel upper half space*. -/
 theorem mulAction_symplecticGroup_and_compatibleEquiv :
     MulAction.IsPretransitive (symplecticGroup ι ℝ) (SiegelUpperHalfSpace ι) ∧
     (∀ Ψ : symplecticGroup ι ℝ,
-      IsOpen {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det} ∧
+      IsOpen {Z : Matrix ι ι ℂ | IsUnit
+          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det} ∧
       Set.range ((↑) : SiegelUpperHalfSpace ι → Matrix ι ι ℂ) ⊆
-        {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det} ∧
-      DifferentiableOn ℂ (fun Z ↦ num Ψ Z * (denom Ψ Z)⁻¹)
-        {Z : Matrix ι ι ℂ | IsUnit (denom Ψ Z).det}) ∧
+        {Z : Matrix ι ι ℂ | IsUnit
+          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det} ∧
+      DifferentiableOn ℂ
+        (fun Z ↦ blockFractionalLinear ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z)
+        {Z : Matrix ι ι ℂ | IsUnit
+          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det}) ∧
     (MulAction.stabilizer (symplecticGroup ι ℝ)
         (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι)).toSubmonoid.map
         (symplecticGroup ι ℝ).subtype =
@@ -692,9 +696,9 @@ theorem mulAction_symplecticGroup_and_compatibleEquiv :
     ContDiffOn ℝ ∞ (ofComplexStructureMatrix : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ → Matrix ι ι ℂ)
       {M : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ | IsUnit M.toBlocks₂₁.det} :=
   ⟨inferInstance,
-    fun Ψ ↦ ⟨isOpen_setOfPred_isUnit_det_denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ),
-      range_coe_subset_setOfPred_isUnit_det_denom Ψ.property,
-      differentiableOn_num_mul_inv_denom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)⟩,
+    fun Ψ ↦ ⟨isOpen_setOfPred_isUnit_det_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ),
+      range_coe_subset_setOfPred_isUnit_det_blockDenom Ψ.property,
+      differentiableOn_blockFractionalLinear (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)⟩,
     map_stabilizer_I,
     ⟨MulAction.injective_ofQuotientStabilizer _ _, fun Z ↦
       (exists_smul_I_eq Z).imp' QuotientGroup.mk fun Ψ hΨ ↦

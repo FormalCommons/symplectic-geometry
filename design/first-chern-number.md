@@ -568,9 +568,9 @@ docstrings end with the same milestone line.
   1-manifold by Tau Ceti's regular fibres
   (`Geometry/Manifold/RegularValue/ManifoldLevel.lean`), collared in
   $\Sigma_1$ by Tau Ceti's band homeomorphism, so $X=\Sigma_1$ with interior
-  $\{g<0\}$ is an instance; the collar is
-  `SymplecticGeometry.isCollared_inclusion_levelSet` of prerequisite 7 (the
-  inclusion of $g^{-1}(0)$ into $\{g\le0\}$ is `TauCeti.IsCollared`). A
+  $\{g<0\}$ is an instance; the collar is Tau Ceti's
+  `TauCeti.isCollared_levelInclusion_of_compactSpace` (the inclusion
+  `TauCeti.levelInclusion` of $g^{-1}(0)$ into $\{g\le0\}$ is `TauCeti.IsCollared`). A
   compact surface with boundary in the representation that
   *Symplectic vector bundles* fixes for its last milestone, a manifold over
   `𝓡∂ 2`, is an instance with `ι` the inclusion of the interior and `f` that
@@ -803,11 +803,11 @@ issues, in an order where each issue's blockers come before it.
    Done when these are proved and build.
 2. **Evenness of the first Betti number of a closed orientable surface.**
    `AlgebraicTopology/Singular/SurfaceGenus.lean` (the name of Tau Ceti's
-   file, so that the two merge): `TauCeti.HomologicalOrientation.even_finrank_singularHomology_one`,
-   for a compact homologically oriented surface (connected or not), `finrank ℚ
-   H₁(M; ℚ)` is even. Only this is new; the step from evenness to
-   `χ = 2 - 2 * surfaceGenus` is already Tau Ceti's
-   `eulerChar_eq_two_sub_two_mul_genus_iff_even_finrank` with
+   file, so that the two merge). The evenness of `finrank ℚ H₁(M; ℚ)` for a
+   compact homologically oriented surface is Tau Ceti's
+   `TauCeti.HomologicalOrientation.even_finrank_singularHomology_of_odd`, and
+   `χ = 2 - 2 * surfaceGenus` is Tau Ceti's
+   `eulerChar_eq_two_sub_two_mul_genus` with
    `genus_eq_surfaceGenus` (`AlgebraicTopology/Cellular/EulerCharacteristic/Genus.lean`;
    `TauCeti.IsMorse.finiteCWType` or `FiniteCWType.of_isManifold` gives the
    instance). The same file has `TauCeti.surfaceGenus_sphere`: the unit
@@ -1258,22 +1258,15 @@ issues, in an order where each issue's blockers come before it.
      given by Sard's theorem (`TauCeti.dense_isRegularValue`), whose fibre
      is finite, and interpolating in `|g|` back to the original map near the
      level set.
-   - `Geometry/Manifold/RegularValue/LevelCollar.lean`:
-     `SymplecticGeometry.isCollared_inclusion_levelSet`, for a smooth
+   - `Geometry/Manifold/RegularValue/LevelCollar.lean`: for a smooth
      `g : M → ℝ` on a compact manifold without boundary with regular value
-     `0`, the inclusion of $g^{-1}(0)$ into $\{g\le0\}$ is
-     `TauCeti.IsCollared`.
-     Compactness is the case `Splitting.lean` uses, and it makes the band
-     below compact. No new flow is built: by compactness the critical values
-     of `g` stay away from $0$, so for some $\varepsilon>0$ Tau Ceti's
-     `TauCeti.exists_bandHomeomorph` (`Geometry/Manifold/Morse/Deformation.lean`),
-     applied to `-g` on $[0,\varepsilon]$, gives
-     `e : g⁻¹[-ε, 0] ≃ₜ g⁻¹{0} × Icc 0 ε` with second component `-g` and
-     first component the identity on the level, and the collar is
-     $(y,t)\mapsto e^{-1}(y,\varepsilon t)$. The smooth version
-     `exists_bandHomeomorph_diffeomorph` is there if a smooth collar is
-     needed. The smooth form of the argument principle above uses this
-     lemma, and so does `Splitting.lean`.
+     `0`, the inclusion `TauCeti.levelInclusion g 0` of $g^{-1}(0)$ into
+     $\{g\le0\}$ is `TauCeti.IsCollared` by Tau Ceti's
+     `TauCeti.isCollared_levelInclusion_of_compactSpace`
+     (`Geometry/Manifold/Morse/Deformation/Collar.lean`); this file gives the
+     rest of the boundary-degree setting of $\{g\le0\}$. The smooth form of
+     the argument principle above uses this collar, and so does
+     `Splitting.lean`.
 
    Done when these are proved. It can start at once.
 8. **Capping a surface with boundary.**
@@ -1561,7 +1554,7 @@ proved again. Its smooth structure is Tau Ceti's
     `isRegularValue_height_zero`, `preimage_height_Iic` (the range of
     `Double.inl`), `preimage_height_Iio` (the range of `inlInterior`),
     `preimage_height_zero` (the seam collar's image of depth `0`), and
-    `Double.homeomorphSublevel : W ≃ₜ height ⁻¹' Iic 0`, from
+    `Double.homeomorphSublevel : W ≃ₜ {x | height x ≤ 0}`, from
     `Double.inl`, which maps the interior onto `{height < 0}`. Blocked
     by 18e.
 18h. **The clutched bundle over the double.** `DoubleClutching.lean`.

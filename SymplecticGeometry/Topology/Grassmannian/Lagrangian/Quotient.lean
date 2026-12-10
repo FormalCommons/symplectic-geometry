@@ -9,8 +9,9 @@ public import TauCeti.Analysis.InnerProductSpace.Projection.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
 public import TauCeti.Topology.Algebra.GroupAction.Transitive
-public import TauCeti.Topology.Homeomorph.Quotient
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
+import TauCeti.Topology.Algebra.Group.Quotient.Basic
+import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # The Lagrangian Grassmannian as the homogeneous space `U(n)/O(n)`
@@ -98,14 +99,14 @@ induces a homeomorphism from the quotient of `U(n)` by the real orthogonal subgr
 the space of Lagrangian subspaces of `StdSpace ι`. -/
 noncomputable def quotientHomeomorph :
     unitaryGroup ι ℂ ⧸ UnitaryGroup.realSubgroup ι ≃ₜ ℒ ι :=
-  (Homeomorph.Quotient.congrRight fun _ _ ↦ by rw [stabilizer_horizontal]).trans
+  (Subgroup.quotientHomeomorphOfEq (stabilizer_horizontal (ι := ι)).symm).trans
     (quotientStabilizerHomeomorph _ (horizontal ι)
       (continuous_unitaryFrame.congr unitaryFrame_def))
 
 @[simp]
 theorem quotientHomeomorph_mk (U : unitaryGroup ι ℂ) :
     quotientHomeomorph ι (QuotientGroup.mk U) = unitaryFrame U := by
-  rw [quotientHomeomorph, Homeomorph.trans_apply, Homeomorph.Quotient.congrRight_mk,
+  rw [quotientHomeomorph, Homeomorph.trans_apply, Subgroup.quotientHomeomorphOfEq_mk,
     quotientStabilizerHomeomorph_mk, unitaryFrame_def]
 
 /-- The unitary frame map is an open quotient map: it is the quotient map `U(n) → U(n)/O(n)`
@@ -124,7 +125,6 @@ theorem isQuotientMap_unitaryFrame :
 
 /-! ### Continuity in the frame -/
 
-open scoped Matrix.Norms.L2Operator in
 /-- The unitary matrix of a Lagrangian frame `fromRows X Y` depends continuously on the frame. -/
 theorem continuous_unitaryOfFrame {T : Type*} [TopologicalSpace T] {X Y : T → Matrix ι ι ℝ}
     (hX : Continuous X) (hY : Continuous Y)
@@ -134,9 +134,8 @@ theorem continuous_unitaryOfFrame {T : Type*} [TopologicalSpace T] {X Y : T → 
   have hM : Continuous fun t ↦ (X t).map Complex.ofReal + Complex.I • (Y t).map Complex.ofReal :=
     (hX.matrix_map Complex.continuous_ofReal).add
       ((hY.matrix_map Complex.continuous_ofReal).const_smul Complex.I)
-  have hGL : Continuous fun t ↦ GeneralLinearGroup.mkOfDetNeZero _
-      (det_ne_zero_of_isLagrangian_range_fromRows (h t)) :=
-    Units.isOpenEmbedding_val.continuous_iff.2 hM
+  have hGL := hM.generalLinearGroup_mkOfDetNeZero
+    fun t ↦ det_ne_zero_of_isLagrangian_range_fromRows (h t)
   simp_rw [continuous_induced_rng, Function.comp_def, coe_unitaryOfFrame]
   exact Units.continuous_val.comp (GeneralLinearGroup.continuous_realOrthonormalize hGL)
 

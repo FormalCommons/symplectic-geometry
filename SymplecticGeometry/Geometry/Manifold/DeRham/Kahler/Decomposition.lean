@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Hodge.Dimension
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.DeRham.Kahler.Identities
+import TauCeti.Algebra.DirectSum.Component
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 
@@ -357,31 +358,56 @@ theorem isHodgeDecomposition_hodgePiece (o : Manifold.Orientation I M (Fin m))
     Hodge.IsHodgeDecomposition (conj k) k
       (fun p : ℤ ↦ hodgePiece J k p.toNat (k - p).toNat) where
   isInternal := by
-    refine DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top (fun i ↦ ?_) ?_
-    · rw [Submodule.disjoint_def]
-      intro c hci hc
+    -- The projection onto the piece of index `i`, and `0` outside `0 ≤ i ≤ k`.
+    let P : ℤ → Module.End ℂ (complexDeRhamCohomology I M k) := fun i ↦
+      if 0 ≤ i ∧ i ≤ k then typeProjectionCohomology o hJ hσ hg hkl i.toNat ((k : ℤ) - i).toNat
+      else 0
+    have hP (i j : ℤ) (hj : 0 ≤ j ∧ j ≤ k) {c : complexDeRhamCohomology I M k}
+        (hc : c ∈ hodgePiece J k j.toNat ((k : ℤ) - j).toNat) :
+        P i c = if i = j then c else 0 := by
       by_cases hi : 0 ≤ i ∧ i ≤ k
-      · -- The projection onto the piece of index `i` fixes `c` and kills the other pieces.
-        have hP := typeProjectionCohomology_of_mem o hJ hσ hg hkl (p := i.toNat)
-          (q := ((k : ℤ) - i).toNat) hci
-        rw [ite_eq_left rfl] at hP
-        rw [← hP]
-        refine (iSup₂_le fun j hj ↦ ?_ : _ ≤ LinearMap.ker
-          (typeProjectionCohomology o hJ hσ hg hkl i.toNat ((k : ℤ) - i).toNat)) hc
-        intro d hd
-        rw [LinearMap.mem_ker, typeProjectionCohomology_of_mem o hJ hσ hg hkl hd, ite_eq_right]
-        rw [Prod.mk.injEq]
+      · simp only [P, ite_eq_left hi]
+        rw [typeProjectionCohomology_of_mem o hJ hσ hg hkl hc]
+        by_cases hij : i = j
+        · rw [ite_eq_left (by rw [hij]), ite_eq_left hij]
+        · rw [ite_eq_right hij, ite_eq_right]
+          rw [Prod.mk.injEq]
+          omega
+      · rw [ite_eq_right (by omega)]
+        simp only [P, ite_eq_right hi, LinearMap.zero_apply]
+    have hrange (i : ℤ) : LinearMap.range (P i) = hodgePiece J k i.toNat ((k : ℤ) - i).toNat := by
+      by_cases hi : 0 ≤ i ∧ i ≤ k
+      · refine le_antisymm ?_ fun c hc ↦ ⟨c, by rw [hP i i hi hc, ite_eq_left rfl]⟩
+        rintro _ ⟨c, rfl⟩
+        simpa only [P, ite_eq_left hi] using typeProjectionCohomology_mem o hJ hσ hg hkl _ _ c
+      · rw [hodgePiece_toNat_eq_bot J (by omega)]
+        simp only [P, ite_eq_right hi, LinearMap.range_zero]
+    have hmem (i : ℤ) (c) : P i c ∈ hodgePiece J k i.toNat ((k : ℤ) - i).toNat :=
+      hrange i ▸ LinearMap.mem_range_self _ c
+    rw [← funext hrange]
+    refine DirectSum.isInternal_range_of_sum_eq (Finset.Icc 0 k) (fun i c ↦ ?_)
+      (fun i j hij c ↦ ?_) fun c ↦ ?_
+    · by_cases hi : 0 ≤ i ∧ i ≤ k
+      · rw [hP i i hi (hmem i c), ite_eq_left rfl]
+      · simp only [P, ite_eq_right hi, LinearMap.zero_apply]
+    · by_cases hj : 0 ≤ j ∧ j ≤ k
+      · rw [hP i j hj (hmem j c), ite_eq_right hij]
+      · simp only [P, ite_eq_right hj, LinearMap.zero_apply, map_zero]
+    · conv_rhs => rw [← sum_typeProjectionCohomology o hJ hσ hg hkl c]
+      refine Finset.sum_nbij' (fun i ↦ (i.toNat, ((k : ℤ) - i).toNat)) (fun pq ↦ (pq.1 : ℤ))
+        (fun i hi ↦ ?_) (fun pq hpq ↦ ?_) (fun i hi ↦ ?_) (fun pq hpq ↦ ?_) fun i hi ↦ ?_
+      · rw [Finset.mem_Icc] at hi
+        rw [Finset.mem_antidiagonal]
         omega
-      · rw [hodgePiece_toNat_eq_bot J (by omega)] at hci
-        exact (Submodule.mem_bot ℂ).1 hci
-    · refine eq_top_iff.2 fun c _ ↦ ?_
-      rw [← sum_typeProjectionCohomology o hJ hσ hg hkl c]
-      refine Submodule.sum_mem _ fun pq hpq ↦ Submodule.mem_iSup_of_mem (pq.1 : ℤ) ?_
-      rw [Finset.mem_antidiagonal] at hpq
-      have h₁ : (pq.1 : ℤ).toNat = pq.1 := Int.toNat_natCast _
-      have h₂ : ((k : ℤ) - pq.1).toNat = pq.2 := by omega
-      rw [h₁, h₂]
-      exact typeProjectionCohomology_mem o hJ hσ hg hkl _ _ c
+      · rw [Finset.mem_antidiagonal] at hpq
+        rw [Finset.mem_Icc]
+        omega
+      · rw [Finset.mem_Icc] at hi
+        exact Int.toNat_of_nonneg hi.1
+      · rw [Finset.mem_antidiagonal] at hpq
+        ext <;> dsimp only <;> omega
+      · rw [Finset.mem_Icc] at hi
+        simp only [P, ite_eq_left hi]
   map_conj p := by
     rw [map_conj_hodgePiece, sub_sub_cancel]
   exists_forall_lt_eq_bot := ⟨0, fun p hp ↦ hodgePiece_toNat_eq_bot J (Or.inl hp)⟩

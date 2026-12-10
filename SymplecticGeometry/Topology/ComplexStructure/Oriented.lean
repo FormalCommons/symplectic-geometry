@@ -18,6 +18,7 @@ import TauCeti.Topology.PathComponent
 import TauCeti.Data.Fin.Sum
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.Flat.TorsionFree
+import TauCeti.Topology.Algebra.Group.Quotient.Basic
 
 /-!
 # The components of the space of complex structures, SO(2n)/U(n), and the case of ℝ⁴
@@ -181,9 +182,8 @@ theorem map_stabilizer_specialOrthogonalGroup_stdComplexStructure :
   · obtain ⟨hJ, hO⟩ := mem_map_realifyAlgHom_unitaryGroup_iff.1 hM
     obtain ⟨A, hA, rfl⟩ := hM
     have hpos : 0 < (realifyAlgHom ι ℂ A).det := by
-      rw [realifyAlgHom_apply, det_realify]
-      exact RCLike.normSq_pos.2 fun h ↦ by
-        simpa [h] using Unitary.star_mul_self_of_mem (det_of_mem_unitary hA)
+      simpa [Matrix.mem_glpos] using
+        Matrix.GeneralLinearGroup.range_realify_le_GLPos ⟨Unitary.toUnits ⟨A, hA⟩, rfl⟩
     have hdet := (det_eq_one_or_neg_one_of_mem_orthogonalGroup hO).resolve_right (by linarith)
     exact ⟨⟨_, mem_specialOrthogonalGroup_iff.2 ⟨hO, hdet⟩⟩,
       mem_stabilizer_specialOrthogonalGroup_stdComplexStructure_iff.2 hJ, rfl⟩
@@ -233,10 +233,8 @@ noncomputable def quotientUnitaryHomeomorph :
     specialOrthogonalGroup (ι ⊕ ι) ℝ ⧸
         MulAction.stabilizer (specialOrthogonalGroup (ι ⊕ ι) ℝ) (stdComplexStructure ι) ≃ₜ
       positiveOrthogonalComplexStructures ι :=
-  (Homeomorph.Quotient.congrRight fun _ _ ↦ by
-      rw [SubMulAction.stabilizer_of_subMul
-        ⟨_, stdComplexStructure_mem_positiveOrthogonalComplexStructures (ι := ι)⟩]).trans
-    (quotientStabilizerHomeomorph _
+  (Subgroup.quotientHomeomorphOfEq (by rw [SubMulAction.stabilizer_of_subMul])).trans
+    (quotientStabilizerHomeomorph (specialOrthogonalGroup (ι ⊕ ι) ℝ)
       ⟨_, stdComplexStructure_mem_positiveOrthogonalComplexStructures⟩
       (continuous_induced_rng.2 (continuous_id.smul continuous_const)))
 
@@ -245,7 +243,7 @@ noncomputable def quotientUnitaryHomeomorph :
 theorem coe_quotientUnitaryHomeomorph_mk (g : specialOrthogonalGroup (ι ⊕ ι) ℝ) :
     (quotientUnitaryHomeomorph ι (QuotientGroup.mk g) : AlmostComplexStructure (StdSpace ι)) =
       g • stdComplexStructure ι := by
-  rw [quotientUnitaryHomeomorph, Homeomorph.trans_apply]
+  rw [quotientUnitaryHomeomorph, Homeomorph.trans_apply, Subgroup.quotientHomeomorphOfEq_mk]
   exact congrArg Subtype.val (quotientStabilizerHomeomorph_mk _ _ _ g)
 
 /-! ### The component of `J₀` -/

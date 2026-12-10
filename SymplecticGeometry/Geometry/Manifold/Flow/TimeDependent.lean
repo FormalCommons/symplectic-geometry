@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorField.Constant
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -569,7 +570,7 @@ theorem exists_timeDependentField_param_eq_curveVelocity {n : ℕ∞} {Γ : N ×
       simp [zeroSection_def, hV0 hp]
   · obtain ⟨hχ1, hψ1⟩ := hUT (mk_mem_prod hc (subset_of_mem_nhdsSet hT hu))
     have hb : Γ (c, u) ∈ e.baseSet :=
-      hχO (subset_tsupport _ (by simp [hχ1] : χ (c, u) ≠ 0))
+      hχO (TauCeti.preimage_one_subset_tsupport χ hχ1)
     simp only [V, w, v, hψ1, hχ1, one_smul, e.symmL_apply hb]
     exact e.symm_apply_apply_mk hb _
 
