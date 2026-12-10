@@ -19,19 +19,19 @@ Every entry has a kind:
   of a source or of the plan that it could not justify; or it does not use
   a convention of the plan. No error is claimed.
 
-An entry without a **Kind** line was added before the kinds existed. Read it
-as an `error` until it has one.
+An entry without a **Kind** line was added before the kinds existed, and may
+lack **Compared with**. Read it by what it says: as an `error` only if it
+shows one.
 
 There is a section for each page of the plan, in the plan's order, headed
 with the page's file name, such as `## atlas/linear-symplectic-geometry.md`,
 and `## Other sources` last, for entries on sources that no page covers. Add
 a missing section in its place in that order. A section can begin with the
-line `**Sources not read:** Key1, Key2.`, with the `references.bib` keys of
-the sources of the page's milestones of which no free copy could be read:
-the milestones that cite them were compared with the plan only. Within a
-section, entries go in alphabetical order of their titles, with a blank
-line between them, so that two pull requests conflict only when their
-entries land in the same place.
+line `**Sources not read:** Key1, Key2.`, with `references.bib` keys;
+`AGENTS.md` says which sources it lists (*Differences from the plan and its
+sources*). Within a section, entries go in alphabetical order of their
+titles, with a blank line between them, so that two pull requests conflict
+only when their entries land in the same place.
 
 Each entry has this form:
 

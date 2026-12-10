@@ -244,8 +244,9 @@ line of a comment with `axiom`.
   milestone sits where its subject belongs. Its docstring ends with a line
   that names the milestone, such as "Milestone: *Bézout's theorem for plane
   curves*." That line is the only place a docstring mentions the plan. It has
-  the plan's hypotheses and conclusion, in the plan's generality or more. If
-  the library proves a more general result, the milestone is that result, or
+  the plan's hypotheses and conclusion, in the plan's generality or more, up
+  to a convention that `ERRATA.md` records. If the library proves a more
+  general result, the milestone is that result, or
   a corollary of it in the plan's form. If the plan's statement is wrong, see
   the next section.
 - **Documentation.** Every definition and every main theorem has a docstring
@@ -329,9 +330,11 @@ the same pull request, when your work, a design included, does one of these:
   source's, or a part of the result where neither the library nor its design
   has the rest. Say what the source's result has that the library's does
   not. A milestone can agree with the plan and still say less than the
-  source that the plan cites. If the plan's statement can also be read as
-  the source's, prove that reading if you can; if you prove the weaker one,
-  the entry says so, and the experts decide which was meant.
+  source that the plan cites. Where the plan's wording admits both a
+  weaker reading and the source's, prove the source's if you can. If you
+  prove the weaker one, it counts as the plan's statement and an entry of
+  kind `difference` is enough; the entry says that the plan can be read
+  both ways, so that the experts can decide which was meant.
 - It gives up a step, a lemma or a route of a source, or of the plan,
   because you doubt a step or could not see why it holds, and cannot show an
   error; not because another proof was easier in Lean. Say which, and where
@@ -362,18 +365,23 @@ When you add a milestone's theorem, change its statement, or state it in a
 design, first read each result that the plan cites for it, wherever
 `references.bib` gives a `url` or an `eprint` (an arXiv number) that leads to
 a free copy of the source, and compare the statements. Say in the pull
-request's description in which copy you read it. If no free copy can be
-read, add the source's key to the line that begins the page's section of
-`ERRATA.md`, `**Sources not read:** Key1, Key2.`, unless it is there. Never
-write, in a design or a pull request, that a later issue will compare a
-statement with a source: compare it, or say that it was not compared.
+request's description in which copy you read it. If the bibliography leads
+to no free copy of a source, and you read it in no other copy, add its key
+to the line that begins the page's section of `ERRATA.md`,
+`**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
+sources of the page's milestones that were read in no copy when those
+milestones were stated: they were compared with the plan, or with an
+account of the source, and not with the source. Never write, in a design or
+a pull request, that a later issue will compare a statement with a source:
+compare it, or say that it was not compared.
 
 If a theorem differs from the result of a source that its docstring credits,
 the docstring says how, in a sentence.
 
-None of this lets a milestone be weaker than the plan's statement, or differ
-from it other than by being more general or by a convention that `ERRATA.md`
-records. That needs an entry of kind `error`, as the section above says.
+None of this lets a milestone be weaker than the plan's statement, in the
+weaker of its readings, or differ from it other than by being more general
+or by a convention that `ERRATA.md` records. That needs an entry of kind
+`error`, as the section above says.
 
 ## Reviewing
 
@@ -395,9 +403,10 @@ code, by the rules above:
   with their API, and its supporting lemmas are public and placed by topic.
 - It fits the design (`DESIGN.md`, and the part's file under `design/`): the
   files, the definitions and the names it gives.
-- A milestone's statement matches the plan, or is more general. If it is
-  weaker or different, the pull request adds an entry of kind `error` to
-  `ERRATA.md`. Check
+- A milestone's statement matches the plan, is more general, or differs
+  only by a convention that an entry of `ERRATA.md` records. If it is
+  otherwise weaker or different, the pull request adds an entry of kind
+  `error` to `ERRATA.md`. Check
   that the error is real, and that each change to the statement has a
   counterexample that shows it is needed.
 - A change to `lakefile.toml`, `lake-manifest.json` or `lean-toolchain`
@@ -414,11 +423,13 @@ code, by the rules above:
   `difference` or `reported error` says what differs and what it was
   compared with; what it says of the library and of the source is true; and
   it claims no error. Neither kind stands in for the entry of kind `error`
-  that a weaker milestone needs. Where a pull request adds a milestone's
-  theorem or changes its statement, or a design states one, its description
-  says in which copy each cited result was read: read it there yourself and
-  compare. A source is under **Sources not read** only if its `url` or
-  `eprint` gives no free copy.
+  that a weaker milestone needs; but where the plan's wording admits a
+  weaker reading and the source's, and the theorem proves the weaker one,
+  an entry of kind `difference` that says so is enough. Where a pull
+  request adds a milestone's theorem or changes its statement, or a design
+  states one, its description says in which copy each cited result was
+  read: read it there yourself and compare. A source is under
+  **Sources not read** only if the bibliography leads to no free copy of it.
 
 A pull request that adds or changes the design is reviewed like code. Check
 it against what the plan says about building the library and against the
