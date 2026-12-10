@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
+import TauCeti.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 
 /-!
 # The first three derivatives at a birth–death critical point
@@ -31,8 +32,8 @@ particular in the preferred chart `extChartAt 𝓘(ℝ, E) x`
 read in `q` is the normal form composed with the transition map `τ = q.symm.trans ψ` to the chart
 `ψ` of `φ`, which is `C³` with invertible derivative since both charts lie in the maximal atlas
 (`TauCeti.contDiffAt_symm_trans_of_mem_maximalAtlas`, `TauCeti.exists_hasFDerivAt_symm_trans`).
-The chain rules `SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero` and
-`SymplecticGeometry.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero` carry the vanishing
+The chain rules `SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero` and Tau Ceti's
+`TauCeti.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero` carry the vanishing
 differential, the one-dimensional kernel of the Hessian and the nonzero cubic term back through
 `τ`, the kernel vector being `Dτ⁻¹ e`.
 
@@ -235,8 +236,7 @@ theorem exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas
       rw [← ker_fderiv_fderiv_normalForm_zero] at h
       rwa [hDe, hτu]
     rw [heq.fderiv.fderiv.fderiv_eq,
-      SymplecticGeometry.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero hN
-        (by simp [minSmoothness_of_isRCLikeNormedField]) hτ hc hv,
+      TauCeti.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero hN hτ hc hv,
       hDe, hτu, fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single]
     norm_num
 
