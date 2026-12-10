@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
+import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -47,6 +48,15 @@ conclude. Out of a bundle whose model fibre has dimension one, it is enough to t
 section that is `C^n` and nowhere zero on `u` (`ContMDiffOn.hom_bundle_of_finrank_eq_one` and
 `ContMDiffOn.bundleMap_of_finrank_eq_one`), since such a section is a local frame by Tau Ceti's
 `IsLocalFrameOn.of_finrank_eq_one`.
+
+A family of bilinear maps `A x : V x →L V x →L V' x` with values in a vector bundle `V'` is a
+`C^n` section on a subset of the base set of a trivialization `e` of `V` as soon as its values
+`A x (e.localFrame b i x) (e.localFrame b j x)` on pairs of local-frame vectors of `e` are `C^n`
+there (`TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame`). This extends Tau Ceti's
+`TauCeti.Manifold.contMDiffOn_bilinear_of_localFrame`, for scalar-valued forms, and its proof
+follows that one: near each point, over the base set of the trivialization of `V'` at that point,
+Tau Ceti's `TauCeti.Manifold.contMDiffOn_hom_of_localFrame` tests the outer and then the inner
+linear maps on the local frame.
 -/
 
 public section
@@ -289,5 +299,49 @@ theorem ContMDiffOn.bundleMap_of_finrank_eq_one (hF : Module.finrank 𝕜 F = 1)
   (IsLocalFrameOn.of_finrank_eq_one (ι := Unit) hF hs hs₀).contMDiffOn_bundleMap hu fun _ ↦ hA
 
 end LineBundle
+
+section Bilinear
+
+variable {𝕜 B EB HB F F' : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
+  [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {V : B → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)]
+  [∀ x, TopologicalSpace (V x)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V]
+  {V' : B → Type*} [∀ x, AddCommGroup (V' x)] [∀ x, Module 𝕜 (V' x)]
+  [∀ x, TopologicalSpace (V' x)] [∀ x, IsTopologicalAddGroup (V' x)]
+  [∀ x, ContinuousSMul 𝕜 (V' x)] [TopologicalSpace (TotalSpace F' V')]
+  [FiberBundle F' V'] [VectorBundle 𝕜 F' V'] {n : WithTop ℕ∞}
+  [ContMDiffVectorBundle n F V IB] [ContMDiffVectorBundle n F' V' IB]
+
+/-- **A bundle-valued bilinear section is tested on pairs of local-frame vectors.** Let `e` be a
+trivialization of `V` and `b` a basis of the model fibre of `V`. A family of continuous bilinear
+maps `A x : V x →L V x →L V' x` is a `C^n` section of the bundle of bilinear maps on a subset `u`
+of `e.baseSet` as soon as each value `A x (e.localFrame b i x) (e.localFrame b j x)` on two
+local-frame vectors of `e` is a `C^n` section of `V'` on `u`. -/
+theorem TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame {ι : Type*}
+    (b : Module.Basis ι 𝕜 F)
+    {e : Trivialization F (TotalSpace.proj : TotalSpace F V → B)} [MemTrivializationAtlas e]
+    {u : Set B} (hu : u ⊆ e.baseSet) {A : ∀ x, V x →L[𝕜] V x →L[𝕜] V' x}
+    (hA : ∀ i j : ι, ContMDiffOn IB (IB.prod 𝓘(𝕜, F')) n
+      (fun x ↦ TotalSpace.mk' F' x (A x (e.localFrame b i x) (e.localFrame b j x))) u) :
+    ContMDiffOn IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] F')) n
+      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] F')
+        (E := fun x ↦ V x →L[𝕜] V x →L[𝕜] V' x) x (A x)) u := by
+  intro x hx
+  let e' := trivializationAt F' V' x
+  have hx' : x ∈ e'.baseSet := mem_baseSet_trivializationAt F' V' x
+  have hu' : u ∩ e'.baseSet ⊆ e.baseSet ∩ e'.baseSet := Set.inter_subset_inter_left _ hu
+  -- On `u ∩ e'.baseSet`, test the outer and then the inner linear maps on the local frame of `e`.
+  have h := contMDiffOn_hom_of_localFrame (V' := fun x ↦ V x →L[𝕜] V' x)
+    (e' := e.continuousLinearMap (RingHom.id 𝕜) e') b (f := id) contMDiffOn_id
+    (fun y hy ↦ ⟨(hu' hy).1, (hu' hy).1, (hu' hy).2⟩) fun i ↦
+    contMDiffOn_hom_of_localFrame (e' := e') b (f := id) contMDiffOn_id hu'
+      fun j ↦ (hA i j).mono Set.inter_subset_left
+  exact (contMDiffWithinAt_inter (e'.open_baseSet.mem_nhds hx')).1 (h x ⟨hx, hx'⟩)
+
+end Bilinear
 
 end
