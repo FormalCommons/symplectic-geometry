@@ -431,7 +431,9 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
 
 - `Matrix.toEuclideanCLM_symm_toContinuousLinearMap :
   toEuclideanCLM.symm (LinearMap.toContinuousLinearMap f) = toEuclideanLin.symm f`,
-  for any `RCLike 𝕜`; it imports only Mathlib. `Topology/ComplexStructure/Basic.lean`
+  for any `RCLike 𝕜`; besides Mathlib it imports only the library's
+  `Analysis/Normed/Lp/PiLp.lean`, which imports only Tau Ceti.
+  `Topology/ComplexStructure/Basic.lean`
   uses it.
 
 ### `Algebra/Star/Basic.lean`
@@ -725,7 +727,9 @@ into `Topology/ComplexStructure/Compatible/SymplecticForms.lean`, for
 `metricComplexStructures_innerSL`; it states its own equivariance
 with Tau Ceti's `transport` directly. *Siegel upper half
 space* imports `Action.lean` and `Standard.lean`. `DESIGN.md` records these
-two in its build-order table. *Complex submanifolds* imports `Hom.lean` into
+two in its build-order table. *Standard model* imports `Action.lean` into
+`LinearAlgebra/Symplectic/Standard/Matrix.lean`, for
+`AlmostComplexStructure.toEuclideanLin_symm_mul_self`. *Complex submanifolds* imports `Hom.lean` into
 `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`, for
 `IsComplexLinearMap.exists_leftInverse_of_injective`, and *Adjunction*
 imports it into `LinearAlgebra/ComplexStructure/Orientation.lean`, for
