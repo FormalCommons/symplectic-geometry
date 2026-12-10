@@ -215,12 +215,11 @@ theorem fderiv_isotropicLiftField_apply
                 (complexEuclideanEquivRealProd (Fin k) u.1).2),
         (2⁻¹ : ℝ) • u.2) := by
   set e := complexEuclideanEquivRealProd (Fin k)
-  set Lx : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    (ContinuousLinearMap.fst ℝ _ _) ∘L e.toContinuousLinearMap ∘L
-      (ContinuousLinearMap.fst ℝ _ _)
-  set Ly : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    (ContinuousLinearMap.snd ℝ _ _) ∘L e.toContinuousLinearMap ∘L
-      (ContinuousLinearMap.fst ℝ _ _)
+  set Lx := modelDiscProj k m
+  set Ly := modelImProj k m
+  have hLx : ∀ q, Lx q = (e q.1).1 := modelDiscProj_apply_eq_complexEuclideanEquivRealProd
+  have hLy : ∀ q, Ly q = (e q.1).2 := modelImProj_apply_eq_complexEuclideanEquivRealProd
+  rw [← hLx] at hY
   have hY₁ : HasFDerivAt Y (fderiv ℝ Y (Lx p)) (Lx p) :=
     (hY.differentiableAt (by norm_num)).hasFDerivAt
   have hB : HasFDerivAt (fderiv ℝ Y) (fderiv ℝ (fderiv ℝ Y) (Lx p)) (Lx p) :=
@@ -230,8 +229,9 @@ theorem fderiv_isotropicLiftField_apply
     (Ly.hasFDerivAt.sub ((hB.comp p Lx.hasFDerivAt).clm_adjoint.clm_apply Ly.hasFDerivAt)))).prodMk
     (hasFDerivAt_snd.const_smul (2⁻¹ : ℝ))
   rw [show isotropicLiftField m Y = fun p ↦ (e.symm (Y (Lx p), Ly p - (fderiv ℝ Y (Lx p)).adjoint
-    (Ly p)), (2⁻¹ : ℝ) • p.2) from funext fun p ↦ isotropicLiftField_apply Y p, h.fderiv]
-  simp [Lx, Ly, sub_sub, add_comm]
+    (Ly p)), (2⁻¹ : ℝ) • p.2) from funext fun p ↦ by rw [hLx, hLy, isotropicLiftField_apply Y p],
+    h.fderiv]
+  simp [hLx, hLy, sub_sub, add_comm]
 
 /-- The derivative of the Liouville lift scales the constant product form at rate one:
 `ω (A u) v + ω u (A v) = ω u v` for `A` the derivative at `p = (x + i y, w)`, when `Y` is `C²`

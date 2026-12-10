@@ -108,9 +108,8 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
         iteratedFDeriv_succ_apply_right, Fin.init_update_last, Function.update_self]
     rw [hlast, hlast, hQ]
   · -- Vanishing on real arguments: `D` vanishes on the real points `y + i 0` of `U`.
-    set L : EuclideanSpace ℝ ι' →L[ℝ] EuclideanSpace ℂ ι' :=
-      e.symm.toContinuousLinearMap ∘L .inl ℝ _ _
-    have hL (y) : L y = e.symm (y, 0) := by simp [L]
+    set L : EuclideanSpace ℝ ι' →L[ℝ] EuclideanSpace ℂ ι' := EuclideanSpace.ofRealCLM
+    have hL (y) : L y = e.symm (y, 0) := EuclideanSpace.ofRealCLM_apply y
     have hLx : L (e x).1 = x := by rw [hL, ← hx]; simp
     have hxL : (e x).1 ∈ L ⁻¹' U := by simpa [hLx]
     have hU' : IsOpen (L ⁻¹' U) := hU.preimage L.continuous
