@@ -75,13 +75,10 @@ theorem exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero {F : Type*}
     (h0 : ∀ x ∈ U, imCLM x = 0 → ∀ j ≤ N, iteratedFDeriv ℝ j D x = 0) :
     ∃ U' ∈ 𝓝ˢ K, ∃ C, ∀ z ∈ U', ∀ j ≤ N + 1,
       ‖iteratedFDeriv ℝ j D z‖ ≤ C * ‖imCLM z‖ ^ (N + 1 - j) := by
-  -- `TauCeti.infDist_realSubspace` and the membership in `TauCeti.realSubspace` are stated with
-  -- `TauCeti.complexEuclideanEquivRealProd`.
-  simp only [EuclideanSpace.imCLM_apply] at hKre h0 ⊢
   obtain ⟨C, hC⟩ := hK.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow
     (Z := (realSubspace ι' : Set (EuclideanSpace ℂ ι')))
-    (fun z hz ↦ complexEuclideanEquivRealProd_snd_eq_zero_iff.1 (hKre z hz)) hU hKU hD
-    fun x hx ↦ h0 x hx.2 (complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hx.1)
+    (fun z hz ↦ mem_realSubspace_iff_imCLM_eq_zero.2 (hKre z hz)) hU hKU hD
+    fun x hx ↦ h0 x hx.2 (mem_realSubspace_iff_imCLM_eq_zero.1 hx.1)
   refine ⟨_, hC, C, fun z hz j hj ↦ ?_⟩
   rw [← infDist_realSubspace]
   exact hz j hj
@@ -95,13 +92,12 @@ theorem exists_le_mul_norm_sq_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' �
     (hr0 : ∀ z ∈ S, 0 ≤ r z) (hre : ∀ z ∈ S, imCLM z = 0 → r z = 0)
     (hL : IsCompact L) (hLS : L ⊆ S) (hLre : ∀ z ∈ L, imCLM z = 0) :
     ∃ U ∈ 𝓝ˢ L, ∃ C, ∀ z ∈ U, r z ≤ C * ‖imCLM z‖ ^ 2 := by
-  simp only [EuclideanSpace.imCLM_apply] at hre hLre ⊢
   have hre' : ∀ z ∈ (realSubspace ι' : Set (EuclideanSpace ℂ ι')) ∩ S, r z = 0 := fun z hz ↦
-    hre z hz.2 (complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hz.1)
+    hre z hz.2 (mem_realSubspace_iff_imCLM_eq_zero.1 hz.1)
   -- The real points of `S` are local minima of `r`, so `r` vanishes there to first order.
   obtain ⟨C, hC⟩ :=
     hL.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist
-      (fun z hz ↦ complexEuclideanEquivRealProd_snd_eq_zero_iff.1 (hLre z hz)) hS hLS hr hre'
+      (fun z hz ↦ mem_realSubspace_iff_imCLM_eq_zero.2 (hLre z hz)) hS hLS hr hre'
       fun z hz ↦ IsLocalMin.fderiv_eq_zero <|
         Filter.mem_of_superset (hS.mem_nhds hz.2) fun w hw ↦ (hre' z hz).symm ▸ hr0 w hw
   refine ⟨_, hC, C, fun z hz ↦ ?_⟩

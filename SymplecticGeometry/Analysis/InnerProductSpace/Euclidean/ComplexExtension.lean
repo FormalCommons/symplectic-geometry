@@ -49,25 +49,16 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
   commutes with multiplication by `i` in each argument and vanishes on tuples of real points is
   zero.
 
-Along the way, `TauCeti.complexEuclideanEquivRealProd_I_smul` and
-`TauCeti.I_smul_complexEuclideanEquivRealProd_symm` say how multiplication by `i` acts on real
-and imaginary parts. `EuclideanSpace.reCLM_apply`, `EuclideanSpace.imCLM_apply` and
-`EuclideanSpace.ofRealCLM_apply` identify Tau Ceti's maps `EuclideanSpace.reCLM`,
-`EuclideanSpace.imCLM` and `EuclideanSpace.ofRealCLM` with the components of
-`TauCeti.complexEuclideanEquivRealProd` and of its inverse on `(x, 0)`, so that Tau Ceti's
-`EuclideanSpace.norm_reCLM_le`, `EuclideanSpace.norm_imCLM_le` and
-`EuclideanSpace.norm_ofRealCLM` bound the norms of the real and imaginary parts and give the norm
-of the point `x + i 0`. `TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk` gives the norm
-of the point `0 + i y`. `TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero` gives
-the distance `‖y‖` from `x + i y` to `x + i 0`, and
-`TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le` says that `x + i 0` is at
-least as close as `x + i y` to every real point. Finally
-`TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff` says that the
-points with imaginary part `0` are those of Tau Ceti's `TauCeti.realSubspace`,
-`EuclideanSpace.ofRealCLM_reCLM_of_imCLM_eq_zero` that such a point is the point
-`ofRealCLM x` of its real part `x`, and
-`TauCeti.infDist_realSubspace` that the distance from `x + i y` to `TauCeti.realSubspace` is
-`‖y‖`.
+Along the way, `TauCeti.I_smul_complexEuclideanEquivRealProd_symm` says how multiplication by
+`i` acts on a point given by its real and imaginary parts. `EuclideanSpace.reCLM_apply`,
+`EuclideanSpace.imCLM_apply` and `EuclideanSpace.ofRealCLM_apply` identify Tau Ceti's maps
+`EuclideanSpace.reCLM`, `EuclideanSpace.imCLM` and `EuclideanSpace.ofRealCLM` with the
+components of `TauCeti.complexEuclideanEquivRealProd` and of its inverse on `(x, 0)`.
+`TauCeti.mem_realSubspace_iff_imCLM_eq_zero` says that the points of Tau Ceti's
+`TauCeti.realSubspace` are those with imaginary part `0`,
+`EuclideanSpace.ofRealCLM_reCLM_of_imCLM_eq_zero` that such a point is the point `ofRealCLM x` of
+its real part `x`, and `TauCeti.infDist_realSubspace` that the distance from a point `z` to
+`TauCeti.realSubspace` is `‖imCLM z‖`.
 
 ## References
 
@@ -197,12 +188,6 @@ theorem complexExtension_apply_symm (f : EuclideanSpace ℝ ι →L[ℝ] F)
   rw [complexExtension_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- Multiplication by `i` on `ℂⁿ` sends `x + i y` to `-y + i x`. -/
-theorem _root_.TauCeti.complexEuclideanEquivRealProd_I_smul (z : EuclideanSpace ℂ ι) :
-    complexEuclideanEquivRealProd ι (Complex.I • z) =
-      (-(complexEuclideanEquivRealProd ι z).2, (complexEuclideanEquivRealProd ι z).1) := by
-  ext i <;> simp
-
-/-- Multiplication by `i` on `ℂⁿ` sends `x + i y` to `-y + i x`. -/
 theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
     (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
     Complex.I • (complexEuclideanEquivRealProd ι).symm p =
@@ -211,59 +196,26 @@ theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
   simp
   linear_combination (↑(p.2.ofLp i) : ℂ) * Complex.I_sq
 
-/-- The purely imaginary point `0 + i y` of `ℂⁿ` has the norm of `y`. -/
-@[simp]
-theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk
-    (y : EuclideanSpace ℝ ι) : ‖(complexEuclideanEquivRealProd ι).symm (0, y)‖ = ‖y‖ := by
-  have h := norm_complexEuclideanEquivRealProd_symm_sq (ι := ι) (0, y)
-  rw [norm_zero, zero_pow two_ne_zero, zero_add] at h
-  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
-
-/-- A point `x + i y` of `ℂⁿ` lies at distance `‖y‖` from the real point `x + i 0`. -/
-theorem _root_.TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero
-    (z : EuclideanSpace ℂ ι) :
-    ‖z - (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0)‖ =
-      ‖(complexEuclideanEquivRealProd ι z).2‖ := by
-  have h : z - (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) =
-      (complexEuclideanEquivRealProd ι).symm (0, (complexEuclideanEquivRealProd ι z).2) :=
-    (complexEuclideanEquivRealProd ι).injective (by ext <;> simp)
-  rw [h, norm_complexEuclideanEquivRealProd_symm_zero_mk]
-
-/-- Replacing a point `x + i y` of `ℂⁿ` by its real point `x + i 0` does not increase its
-distance to a real point `k`. -/
-theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le
-    (z : EuclideanSpace ℂ ι) {k : EuclideanSpace ℂ ι}
-    (hk : (complexEuclideanEquivRealProd ι k).2 = 0) :
-    ‖(complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) - k‖ ≤
-      ‖z - k‖ := by
-  have h : (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) - k =
-      (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι (z - k)).1, 0) :=
-    (complexEuclideanEquivRealProd ι).injective (by ext <;> simp [hk])
-  rw [h, ← EuclideanSpace.ofRealCLM_apply, EuclideanSpace.norm_ofRealCLM,
-    ← EuclideanSpace.reCLM_apply]
-  exact EuclideanSpace.norm_reCLM_le _
-
-/-- A point of `ℂⁿ` has imaginary part `0` exactly when it lies in the real subspace `ℝⁿ`. -/
-theorem _root_.TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff {z : EuclideanSpace ℂ ι} :
-    (complexEuclideanEquivRealProd ι z).2 = 0 ↔ z ∈ realSubspace ι := by
+/-- A point of `ℂⁿ` lies in the real subspace `ℝⁿ` exactly when its imaginary part is `0`. -/
+theorem _root_.TauCeti.mem_realSubspace_iff_imCLM_eq_zero {z : EuclideanSpace ℂ ι} :
+    z ∈ realSubspace ι ↔ EuclideanSpace.imCLM z = 0 := by
   simp [PiLp.ext_iff]
 
-/-- The distance from a point `x + i y` of `ℂⁿ` to the real subspace `ℝⁿ` is `‖y‖`. -/
+/-- The distance from a point of `ℂⁿ` to the real subspace `ℝⁿ` is the norm of its imaginary
+part. -/
 theorem _root_.TauCeti.infDist_realSubspace (z : EuclideanSpace ℂ ι) :
     Metric.infDist z (realSubspace ι : Set (EuclideanSpace ℂ ι)) =
-      ‖(complexEuclideanEquivRealProd ι z).2‖ := by
+      ‖EuclideanSpace.imCLM z‖ := by
+  open EuclideanSpace in
   refine le_antisymm ?_ ((Metric.le_infDist ⟨0, zero_mem _⟩).2 fun k hk ↦ ?_)
-  · refine (Metric.infDist_le_dist_of_mem (complexEuclideanEquivRealProd_snd_eq_zero_iff.1
-      (by simp : (complexEuclideanEquivRealProd ι ((complexEuclideanEquivRealProd ι).symm
-        ((complexEuclideanEquivRealProd ι z).1, 0))).2 = 0))).trans_eq ?_
-    rw [dist_eq_norm, norm_sub_complexEuclideanEquivRealProd_symm_fst_zero]
-  · have hk : (complexEuclideanEquivRealProd ι k).2 = 0 :=
-      complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hk
-    calc ‖(complexEuclideanEquivRealProd ι z).2‖
-        = ‖(complexEuclideanEquivRealProd ι (z - k)).2‖ := by simp [hk]
-      _ ≤ dist z k := by
-        rw [dist_eq_norm, ← EuclideanSpace.imCLM_apply]
-        exact EuclideanSpace.norm_imCLM_le _
+  · -- The real point `ofRealCLM (reCLM z)` lies at distance `‖imCLM z‖` from `z`.
+    refine (Metric.infDist_le_dist_of_mem (y := ofRealCLM (reCLM z))
+      (mem_realSubspace_iff_imCLM_eq_zero.2 (imCLM_ofRealCLM _))).trans_eq ?_
+    rw [dist_eq_norm, sub_eq_of_eq_add' (ofRealCLM_reCLM_add_I_smul z).symm, norm_smul,
+      Complex.norm_I, one_mul, norm_ofRealCLM]
+  · rw [dist_eq_norm, ← sub_zero (imCLM z), ← mem_realSubspace_iff_imCLM_eq_zero.1 hk,
+      ← map_sub]
+    exact norm_imCLM_le _
 
 /-- For `J` with `J² = -1`, the extension of `f` along `J` takes multiplication by `i` to `J`. -/
 theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}
@@ -271,8 +223,8 @@ theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}
     (z : EuclideanSpace ℂ ι) :
     complexExtensionOf ι J f (Complex.I • z) = J (complexExtensionOf ι J f z) := by
   have hJJ (v : W) : J (J v) = -v := by simpa using congr($hJ v)
-  rw [complexExtensionOf_apply, complexExtensionOf_apply, complexEuclideanEquivRealProd_I_smul,
-    map_add, hJJ, map_neg, add_comm]
+  simp [complexExtensionOf_def, EuclideanSpace.reCLM_smul, EuclideanSpace.imCLM_smul, hJJ,
+    add_comm]
 
 /-- Let `f : ℝⁿ → W` be a real-linear map such that `J ∘ f` is injective, and whose image is
 totally real for `J`, that is meets its image under `J` only in `0`. Then the extension of `f`
@@ -313,7 +265,7 @@ theorem complexExtension_unique (f : EuclideanSpace ℝ ι →L[ℝ] F)
       (complexEuclideanEquivRealProd ι).symm (p.1, 0) +
         Complex.I • (complexEuclideanEquivRealProd ι).symm (p.2, 0) := by
     apply (complexEuclideanEquivRealProd ι).injective
-    simp [complexEuclideanEquivRealProd_I_smul]
+    simp [I_smul_complexEuclideanEquivRealProd_symm]
   rw [complexExtension_apply_symm, hp, map_add, hg, hgf, hgf]
 
 /-- The complex-linear extension of an injective real-linear map `f : ℝⁿ → F` whose image is
