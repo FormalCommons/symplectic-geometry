@@ -31,17 +31,20 @@ for every character `χ`:
   values in the unit circle, and its commutation with real scalars;
 * Tau Ceti's identification `TauCeti.CharacterLine.toComplex` with `ℂ` as a complex linear
   isometry equivalence, `TauCeti.CharacterLine.toComplexLIE`, and with its scalars restricted to
-  `ℝ`, `TauCeti.CharacterLine.toComplexReal`.
+  `ℝ`, `TauCeti.CharacterLine.toComplexReal`; the norm and the Hermitian inner product through
+  `TauCeti.CharacterLine.toComplex` (`TauCeti.CharacterLine.norm_toComplex`,
+  `TauCeti.CharacterLine.inner_toComplex`, `TauCeti.CharacterLine.inner_apply`).
 
 The declarations follow those of the library's `SymplecticGeometry.PowerModel`, the line of the
 character `z ↦ zᵏ` of `Circle`, which they generalize to every character.
 
 When `G = Circle`, the type `CharacterLine χ` also has, through its `ℂ`-module structure,
 Mathlib's action of weight one of `Circle` on complex modules (`Circle.instSMul`,
-`Circle.instMulAction`), and `g • w` would elaborate to it. The file gives the action through
-`χ`, Tau Ceti's `TauCeti.CharacterLine.instDistribMulAction`, as `SMul` and `MulAction`
-instances of higher priority (`TauCeti.CharacterLine.instSMul`,
-`TauCeti.CharacterLine.instMulAction`), as the library's `PowerModel` does. The definition of
+`Circle.instMulAction`, `Circle.instDistribMulAction`), and `g • w` would elaborate to it. The
+file gives Tau Ceti's action through `χ`, `TauCeti.CharacterLine.instDistribMulAction`, high
+priority, and adds `SMul` and `MulAction` instances of high priority built from it
+(`TauCeti.CharacterLine.instSMul`, `TauCeti.CharacterLine.instMulAction`), as the library's
+`PowerModel` does. The definition of
 `CharacterLine χ` as `ℂ` is not exposed by Tau Ceti's module, which this file imports with
 `import all` to build its instances from those of `ℂ`.
 -/
@@ -85,6 +88,10 @@ instance instFactFinrankEqOne : Fact (finrank ℂ (CharacterLine χ) = 1) :=
 theorem finrank_real_eq_two : finrank ℝ (CharacterLine χ) = 2 :=
   SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one (finrank_eq_one χ)
 
+/- The action of `G` through `χ`, rather than an action through the `ℂ`-module structure, such
+as Mathlib's `Circle.instDistribMulAction` when `G = Circle`. -/
+attribute [instance high] instDistribMulAction
+
 /-- The action of `G` through `χ`, rather than an action through the `ℂ`-module structure, such
 as Mathlib's `Circle.instSMul` when `G = Circle`. -/
 instance (priority := high) instSMul : SMul G (CharacterLine χ) :=
@@ -99,6 +106,12 @@ instance (priority := high) instMulAction : MulAction G (CharacterLine χ) :=
 multiplication by `ψ g`, and not Mathlib's action of weight one. -/
 example (ψ : Circle →ₜ* Circle) (g : Circle) (w : CharacterLine ψ) : g • w = (ψ g : ℂ) • w :=
   smul_def g w
+
+/-- For a character `ψ` of `Circle`, the action on the line of `ψ` that distributes over addition
+is the one through `ψ`. -/
+example (ψ : Circle →ₜ* Circle) (g : Circle) (u w : CharacterLine ψ) :
+    g • (u + w) = (ψ g : ℂ) • u + (ψ g : ℂ) • w := by
+  rw [smul_add, smul_def, smul_def]
 
 instance instSMulCommClassReal : SMulCommClass G ℝ (CharacterLine χ) where
   smul_comm g c w := by rw [smul_def, smul_def, smul_comm]
@@ -125,12 +138,32 @@ theorem coe_toComplexLIE : ⇑(toComplexLIE χ) = toComplex χ :=
 theorem coe_toComplexLIE_symm : ⇑(toComplexLIE χ).symm = (toComplex χ).symm :=
   (rfl)
 
+variable {χ} in
+/-- Tau Ceti's identification of the line of a character with `ℂ` preserves the norm. -/
+@[simp]
+theorem norm_toComplex (w : CharacterLine χ) : ‖toComplex χ w‖ = ‖w‖ :=
+  (toComplexLIE χ).norm_map w
+
+variable {χ} in
+/-- Tau Ceti's identification of the line of a character with `ℂ` preserves the Hermitian inner
+product. -/
+theorem inner_toComplex (u w : CharacterLine χ) :
+    inner ℂ (toComplex χ u) (toComplex χ w) = inner ℂ u w :=
+  (toComplexLIE χ).inner_map_map u w
+
+open ComplexConjugate in
+variable {χ} in
+/-- The Hermitian inner product of the line of a character, computed in `ℂ` through Tau Ceti's
+identification `TauCeti.CharacterLine.toComplex`, as for `RCLike.inner_apply`. -/
+@[simp]
+theorem inner_apply (u w : CharacterLine χ) :
+    inner ℂ u w = toComplex χ w * conj (toComplex χ u) := by
+  rw [← inner_toComplex, RCLike.inner_apply]
+
 /-- The line of a character as `ℂ`, as a real continuous linear equivalence: Tau Ceti's
 `TauCeti.CharacterLine.toComplex` with scalars restricted to `ℝ`. -/
-def toComplexReal : CharacterLine χ ≃L[ℝ] ℂ where
-  toLinearEquiv := (toComplex χ).toLinearEquiv.restrictScalars ℝ
-  continuous_toFun := (toComplex χ).continuous
-  continuous_invFun := (toComplex χ).symm.continuous
+def toComplexReal : CharacterLine χ ≃L[ℝ] ℂ :=
+  (toComplex χ).restrictScalars ℝ
 
 /-- `TauCeti.CharacterLine.toComplexReal` agrees with `TauCeti.CharacterLine.toComplex` as a
 function. -/
@@ -142,9 +175,7 @@ theorem toComplexReal_apply (w : CharacterLine χ) : toComplexReal χ w = toComp
 `TauCeti.CharacterLine.toComplex`. -/
 @[simp]
 theorem toComplexReal_symm_apply (w : ℂ) : (toComplexReal χ).symm w = (toComplex χ).symm w :=
-  (toComplexReal χ).injective (by
-    rw [ContinuousLinearEquiv.apply_symm_apply, toComplexReal_apply,
-      ContinuousLinearEquiv.apply_symm_apply])
+  (rfl)
 
 end CharacterLine
 
