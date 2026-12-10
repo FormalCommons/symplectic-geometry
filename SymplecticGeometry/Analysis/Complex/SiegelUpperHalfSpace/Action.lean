@@ -39,18 +39,6 @@ open scoped MatrixGroups
 
 namespace TauCeti.SiegelUpperHalfSpace
 
-/-- The entries of the element of `SL(2, ℝ)` that Tau Ceti attaches to a symplectic matrix of
-genus one are those of the matrix. -/
-private theorem coe_mulEquivSpecialLinearGroup_symm_mulEquivGLSymplectic
-    (Ψ : GLSymplectic (Fin 1) ℝ) (i j : Fin 2) :
-    (GLSymplecticFin.mulEquivSpecialLinearGroup ℝ
-        ((GLSymplecticFin.mulEquivGLSymplectic 1 ℝ).symm Ψ) : Matrix (Fin 2) (Fin 2) ℝ) i j =
-      ((Ψ : GL (Fin 1 ⊕ Fin 1) ℝ) : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ)
-        (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) := by
-  rw [GLSymplecticFin.coe_mulEquivSpecialLinearGroup_apply,
-    GLSymplecticFin.coe_mulEquivGLSymplectic_symm_apply]
-  simp [Equiv.coe_reindexGL]
-
 /-- In genus one, the action of a symplectic matrix `Ψ` on the Siegel upper half space is, through
 `homeomorphUpperHalfPlane`, the Möbius action on the upper half plane of the matrix of `SL(2, ℝ)`
 with the same entries. -/
@@ -62,10 +50,19 @@ theorem homeomorphUpperHalfPlane_smul (Ψ : GLSymplectic (Fin 1) ℝ)
         homeomorphUpperHalfPlane Z := by
   have h₀ : (finSumFinEquiv.symm (0 : Fin (1 + 1)) : Fin 1 ⊕ Fin 1) = Sum.inl 0 := rfl
   have h₁ : (finSumFinEquiv.symm (1 : Fin (1 + 1)) : Fin 1 ⊕ Fin 1) = Sum.inr 0 := rfl
+  -- The element of `SL(2, ℝ)` has the entries of `Ψ`, reindexed along `finSumFinEquiv`.
+  have hΨ (i j : Fin 2) :
+      (GLSymplecticFin.mulEquivSpecialLinearGroup ℝ
+          ((GLSymplecticFin.mulEquivGLSymplectic 1 ℝ).symm Ψ) : Matrix (Fin 2) (Fin 2) ℝ) i j =
+        ((Ψ : GL (Fin 1 ⊕ Fin 1) ℝ) : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ)
+          (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) := by
+    rw [GLSymplecticFin.coe_mulEquivSpecialLinearGroup_apply,
+      GLSymplecticFin.coe_mulEquivGLSymplectic_symm_apply]
+    simp [Equiv.coe_reindexGL]
   ext1
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
   simp only [← Homeomorph.coe_toEquiv, toEquiv_homeomorphUpperHalfPlane,
-    coe_mulEquivSpecialLinearGroup_symm_mulEquivGLSymplectic, h₀, h₁]
+    hΨ, h₀, h₁]
   simp [siegelAction_def, siegelNumerator_def, siegelFactor_def, Matrix.mul_apply, toBlocks₁₁,
     toBlocks₁₂, toBlocks₂₁, toBlocks₂₂, div_eq_mul_inv]
 
