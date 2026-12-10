@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Annulus
 
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
-import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 
 /-!
 # Connected sums along balls given near the closed unit ball
@@ -20,12 +19,11 @@ The library's `SymplecticGeometry.ConnectedSum.AnnulusSum` takes instead balls `
 are open embeddings and smooth local diffeomorphisms on all of `E`, although it reads them only
 on the open unit ball. This file closes the gap.
 
-A map `ι : E → M` that is injective on an open set `U ⊇ B` and a smooth local diffeomorphism at
-each point of `U` agrees on a ball of radius `r > 1` with a ball `κ : E → M` defined on all of
-`E` (`SymplecticGeometry.ConnectedSum.exists_eqOn_ball_of_injOn`): `κ = ι ∘ σ` for a radial
-smooth embedding `σ` of `E` onto a ball inside `U` that is the identity on the smaller ball, by
-the library's `SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`. The extension
-`SymplecticGeometry.ConnectedSum.extendBall ι` is such a `κ`, chosen once for all.
+A map `ι : E → M` that is injective on `B` and a smooth local diffeomorphism on an open set
+`U ⊇ B` agrees on a ball of radius `r > 1` with a ball `κ : E → M` defined on all of `E`, by
+the library's `SymplecticGeometry.exists_isOpenEmbedding_isLocalDiffeomorph_eqOn_ball_of_injOn`
+(`SmoothEmbedding/Radial.lean`). The extension `SymplecticGeometry.ConnectedSum.extendBall ι` is
+such a `κ`, chosen once for all.
 
 The connected sum `AnnulusSum` along the extensions of `ι₁` and `ι₂` is then the connected sum of
 the book along `ι₁` and `ι₂` themselves: its pieces are `M_i \ ι_i (closedBall 0 ε²)`
@@ -38,9 +36,8 @@ on neighbourhoods of `B` (`AnnulusSum.exists_diffeomorph_extendBall_isOrientatio
 
 ## Main definitions and results
 
-* `SymplecticGeometry.ConnectedSum.exists_eqOn_ball_of_injOn`: a ball defined on all of `E` that
-  agrees with `ι` on a ball of radius greater than `1`.
-* `SymplecticGeometry.ConnectedSum.extendBall`: a chosen such ball, with
+* `SymplecticGeometry.ConnectedSum.extendBall`: a ball defined on all of `E` that agrees with `ι`
+  on a ball of radius greater than `1`, with
   `isOpenEmbedding_extendBall`, `isLocalDiffeomorph_extendBall`,
   `extendBall_eventuallyEq` (it agrees with `ι` near each point of `B`) and
   `isOrientationPreservingAt_extendBall`.
@@ -71,47 +68,29 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {ι : E → M} {U : Set E}
 
-/-- Let `ι : E → M` be injective on an open set `U` containing the closed unit ball, and a smooth
-local diffeomorphism at each point of `U`. Then some ball `κ : E → M`, an open embedding and a
-smooth local diffeomorphism of all of `E`, agrees with `ι` on a ball of radius `r > 1`. -/
-theorem exists_eqOn_ball_of_injOn (hU : IsOpen U) (hBU : closedBall 0 1 ⊆ U)
-    (hinj : InjOn ι U) (hι : ∀ x ∈ U, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι x) :
-    ∃ κ : E → M, IsOpenEmbedding κ ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ κ ∧
-      ∃ r, 1 < r ∧ EqOn κ ι (ball 0 r) := by
-  obtain ⟨δ, hδ, hδU⟩ := (isCompact_closedBall (0 : E) 1).exists_cthickening_subset_open hU hBU
-  rw [cthickening_closedBall hδ.le zero_le_one] at hδU
-  obtain ⟨σ, -, -, hσ, hemb, -⟩ := exists_isSmoothEmbedding_eqOn_ball_of_injOn hU
-    (fun x hx ↦ (hι x hx).contMDiffAt.contMDiffWithinAt) (r := 1 + δ / 2) (by positivity)
-    (by linarith) hδU (hinj.mono hδU) fun x hx ↦ by
-      obtain ⟨e, he⟩ := (hι x (hδU hx)).isInvertible_mfderiv (by simp)
-      rw [← he]
-      exact e.injective
-  have hd : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (ι ∘ σ) :=
-    hemb.isImmersion.isLocalDiffeomorph rfl (by simp)
-  exact ⟨ι ∘ σ, hd.isLocalHomeomorph.isOpenEmbedding_of_injective hemb.isEmbedding.injective, hd,
-    1 + δ / 2, by linarith, fun x hx ↦ by simp [hσ hx]⟩
-
 open scoped Classical in
 /-- A ball defined on all of `E` that extends `ι` from a neighbourhood of the closed unit ball:
 an open embedding and smooth local diffeomorphism of `E` that agrees with `ι` on a ball of radius
-greater than `1`, chosen once for all. Such a ball exists when `ι` is injective on an open set
-containing the closed unit ball and a smooth local diffeomorphism at each of its points
-(`exists_eqOn_ball_of_injOn`); otherwise `extendBall ι` is `ι`. -/
+greater than `1`, chosen once for all. Such a ball exists when `ι` is injective on the closed
+unit ball and a smooth local diffeomorphism on an open set containing it
+(`exists_isOpenEmbedding_isLocalDiffeomorph_eqOn_ball_of_injOn`); otherwise `extendBall ι` is
+`ι`. -/
 noncomputable def extendBall (ι : E → M) : E → M :=
   if h : ∃ κ : E → M, IsOpenEmbedding κ ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ κ ∧
       ∃ r, 1 < r ∧ EqOn κ ι (ball 0 r) then h.choose else ι
 
-variable (hU : IsOpen U) (hBU : closedBall 0 1 ⊆ U) (hinj : InjOn ι U)
-  (hι : ∀ x ∈ U, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι x)
+variable (hU : IsOpen U) (hBU : closedBall 0 1 ⊆ U) (hinj : InjOn ι (closedBall 0 1))
+  (hι : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι U)
 include hU hBU hinj hι
 
-/-- For `ι` injective on an open set containing the closed unit ball and a smooth local
-diffeomorphism at each of its points, `extendBall ι` is an open embedding and a smooth local
+/-- For `ι` injective on the closed unit ball and a smooth local diffeomorphism on an open set
+containing it, `extendBall ι` is an open embedding and a smooth local
 diffeomorphism of `E` that agrees with `ι` on a ball of radius greater than `1`. -/
 theorem extendBall_spec :
     IsOpenEmbedding (extendBall ι) ∧ IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (extendBall ι) ∧
       ∃ r, 1 < r ∧ EqOn (extendBall ι) ι (ball 0 r) := by
-  have h := exists_eqOn_ball_of_injOn hU hBU hinj hι
+  have h :=
+    exists_isOpenEmbedding_isLocalDiffeomorph_eqOn_ball_of_injOn hU zero_le_one hBU hinj hι
   simp only [extendBall, h, ↓reduceDIte]
   exact h.choose_spec
 
@@ -159,10 +138,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {M₁ M₂ : Type u} [TopologicalSpace M₁] [ChartedSpace E M₁] [IsManifold 𝓘(ℝ, E) ∞ M₁]
   [TopologicalSpace M₂] [ChartedSpace E M₂] [IsManifold 𝓘(ℝ, E) ∞ M₂] [T2Space M₁] [T2Space M₂]
   {ι₁ : E → M₁} {ι₂ : E → M₂} {U₁ U₂ : Set E}
-  (hU₁ : IsOpen U₁) (hBU₁ : closedBall 0 1 ⊆ U₁) (hinj₁ : InjOn ι₁ U₁)
-  (hι₁ : ∀ x ∈ U₁, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁ x)
-  (hU₂ : IsOpen U₂) (hBU₂ : closedBall 0 1 ⊆ U₂) (hinj₂ : InjOn ι₂ U₂)
-  (hι₂ : ∀ x ∈ U₂, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂ x)
+  (hU₁ : IsOpen U₁) (hBU₁ : closedBall 0 1 ⊆ U₁) (hinj₁ : InjOn ι₁ (closedBall 0 1))
+  (hι₁ : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁ U₁)
+  (hU₂ : IsOpen U₂) (hBU₂ : closedBall 0 1 ⊆ U₂) (hinj₂ : InjOn ι₂ (closedBall 0 1))
+  (hι₂ : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂ U₂)
   (Φ : E ≃ₗᵢ[ℝ] E) {ε : ℝ} (hε : ε ≠ 0)
 
 /-- In the connected sum along the extensions of balls `ι₁` and `ι₂` given near the closed unit
@@ -206,8 +185,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **The connected sum of McDuff–Salamon does not depend on its choices, for balls given near
 the closed unit ball.** Let `M₁` and `M₂` be connected Hausdorff smooth manifolds modelled on a
 nontrivial finite-dimensional real inner product space `E`, with orientations `o₁` and `o₂`. For
-`i = 1, 2` let `ι_i : E → M_i` be injective on an open set `U_i` containing the closed unit ball,
-a smooth local diffeomorphism at each point of `U_i`, and orientation-preserving on the open unit
+`i = 1, 2` let `ι_i : E → M_i` be injective on the closed unit ball, a smooth local
+diffeomorphism on an open set `U_i` containing it, and orientation-preserving on the open unit
 ball from an orientation `oE` of `E`; let `Φ` be a linear isometry of `E` of negative determinant
 and `0 < ε` with `ε² < 1`. Take another such choice `ι₁'`, `ι₂'` (on `U₁'`, `U₂'`), `Φ'`, `ε'`,
 for an orientation `oE'` of `E`. Then the two connected sums `AnnulusSum` along the extensions
@@ -218,18 +197,18 @@ balls (`AnnulusSum.inl_eq_inr_extendBall_iff`, `mem_piece_extendBall_iff`), with
 Milestone: *Disc theorem*. -/
 theorem AnnulusSum.exists_diffeomorph_extendBall_isOrientationPreservingAt
     {ι₁ ι₁' : E → M₁} {ι₂ ι₂' : E → M₂} {U₁ U₂ U₁' U₂' : Set E}
-    (hU₁ : IsOpen U₁) (hBU₁ : closedBall 0 1 ⊆ U₁) (hinj₁ : InjOn ι₁ U₁)
-    (hι₁ : ∀ x ∈ U₁, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁ x)
-    (hU₂ : IsOpen U₂) (hBU₂ : closedBall 0 1 ⊆ U₂) (hinj₂ : InjOn ι₂ U₂)
-    (hι₂ : ∀ x ∈ U₂, IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂ x)
+    (hU₁ : IsOpen U₁) (hBU₁ : closedBall 0 1 ⊆ U₁) (hinj₁ : InjOn ι₁ (closedBall 0 1))
+    (hι₁ : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁ U₁)
+    (hU₂ : IsOpen U₂) (hBU₂ : closedBall 0 1 ⊆ U₂) (hinj₂ : InjOn ι₂ (closedBall 0 1))
+    (hι₂ : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂ U₂)
     (Φ : E ≃ₗᵢ[ℝ] E) (hΦ : LinearMap.det (Φ.toLinearEquiv : E →ₗ[ℝ] E) < 0) {ε : ℝ}
     (hε : 0 < ε) (hε₁ : ε ^ 2 < 1) (oE : TauCeti.Manifold.Orientation 𝓘(ℝ, E) E ι)
     (ho₁ : ∀ ξ ∈ ball (0 : E) 1, IsOrientationPreservingAt oE o₁ ι₁ ξ)
     (ho₂ : ∀ ξ ∈ ball (0 : E) 1, IsOrientationPreservingAt oE o₂ ι₂ ξ)
-    (hU₁' : IsOpen U₁') (hBU₁' : closedBall 0 1 ⊆ U₁') (hinj₁' : InjOn ι₁' U₁')
-    (hι₁' : ∀ x ∈ U₁', IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁' x)
-    (hU₂' : IsOpen U₂') (hBU₂' : closedBall 0 1 ⊆ U₂') (hinj₂' : InjOn ι₂' U₂')
-    (hι₂' : ∀ x ∈ U₂', IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂' x)
+    (hU₁' : IsOpen U₁') (hBU₁' : closedBall 0 1 ⊆ U₁') (hinj₁' : InjOn ι₁' (closedBall 0 1))
+    (hι₁' : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁' U₁')
+    (hU₂' : IsOpen U₂') (hBU₂' : closedBall 0 1 ⊆ U₂') (hinj₂' : InjOn ι₂' (closedBall 0 1))
+    (hι₂' : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂' U₂')
     (Φ' : E ≃ₗᵢ[ℝ] E) (hΦ' : LinearMap.det (Φ'.toLinearEquiv : E →ₗ[ℝ] E) < 0) {ε' : ℝ}
     (hε' : 0 < ε') (hε₁' : ε' ^ 2 < 1) (oE' : TauCeti.Manifold.Orientation 𝓘(ℝ, E) E ι)
     (ho₁' : ∀ ξ ∈ ball (0 : E) 1, IsOrientationPreservingAt oE' o₁ ι₁' ξ)
