@@ -24,7 +24,7 @@ file shows that these spaces form a smooth vector bundle over `Q`, of rank `dim 
 
 * The symplectic complements `W_q^ω` have smooth local frames in `f *ᵖ TM`
   (`hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`, in the same namespace), so they
-  form a smooth vector bundle (`contMDiffVectorBundle_orthogonal_range_mfderiv`).
+  form a smooth vector bundle (`contMDiffVectorBundle_orthogonalRangeMFDeriv`).
 * Inside it, the radicals of the `W_q^ω`, which are the tangent images read in `W_q^ω`, have
   smooth local frames (`IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal`):
   a smooth local frame of the tangent images is a frame of them in `W_q^ω`, and it is smooth
@@ -46,7 +46,11 @@ hypothesis of the construction: it follows from any point of `Q` by Tau Ceti's
 it is a condition on the dimensions alone. In the Lagrangian case the bundle has rank `0`.
 
 The construction follows Tau Ceti's conformal symplectic normal bundle of a contact isotropic
-immersion (`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Bundle.lean`): the proof of
+immersion (`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Bundle.lean`):
+`orthogonalRangeMFDeriv` and `mem_orthogonalRangeMFDeriv_iff` adapt
+`TauCeti.leviOrthogonalPullback` and `TauCeti.mem_leviOrthogonalPullback_iff`, the proof of
+`contMDiffVectorBundle_orthogonalRangeMFDeriv` adapts that of
+`TauCeti.contMDiffVectorBundle_leviOrthogonalPullback`, the proof of
 `IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal` adapts that of
 `TauCeti.hasLocalContMDiffSubbundleFrames_comap_range`, and the definition and the smoothness
 theorem adapt `TauCeti.conformalSymplecticNormalPrebundle`,
@@ -65,7 +69,8 @@ theorem adapt `TauCeti.conformalSymplecticNormalPrebundle`,
 
 All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
 
-* `contMDiffVectorBundle_orthogonal_range_mfderiv`: the symplectic complements of the tangent
+* `mem_orthogonalRangeMFDeriv_iff`: membership in `orthogonalRangeMFDeriv`.
+* `contMDiffVectorBundle_orthogonalRangeMFDeriv`: the symplectic complements of the tangent
   images form a smooth vector bundle.
 * `IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal`: the tangent images
   have smooth local frames inside it.
@@ -107,13 +112,22 @@ abbrev orthogonalRangeMFDeriv (hσ : σ.IsNondegenerate) (f : Q → M) (q : Q) :
     Submodule ℝ ((f *ᵖ (TangentSpace I)) q) :=
   (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ EQ] [IsManifold J ∞ Q] in
+/-- A vector `w` of the fibre of `f *ᵖ TM` at `q` lies in `orthogonalRangeMFDeriv J hσ f q`
+exactly when `σ_{f q} v w = 0` for every `v` in the tangent image `df_q(T_q Q)`. -/
+theorem mem_orthogonalRangeMFDeriv_iff (hσ : σ.IsNondegenerate) {f : Q → M} {q : Q}
+    {w : (f *ᵖ (TangentSpace I)) q} :
+    w ∈ orthogonalRangeMFDeriv J hσ f q ↔
+      ∀ v ∈ (mfderiv J I f q).range, hσ.symplecticFormAt (f q) v w = 0 :=
+  SymplecticForm.mem_orthogonal_iff (V := TangentSpace I (f q))
+
 /-- **The bundle of symplectic complements is a smooth vector bundle.** For a smooth map
 `f : Q → M` with injective derivatives and a nondegenerate two-form `σ`, the symplectic
 complements `W_q^ω` of the tangent images, with the subspace topology of `f *ᵖ TM` and the atlas
 of their smooth local frames
 (`TauCeti.SmoothTwoForm.IsNondegenerate.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`),
 form a smooth vector bundle of rank `dim M - dim Q`. -/
-theorem contMDiffVectorBundle_orthogonal_range_mfderiv (hσ : σ.IsNondegenerate) {f : K}
+theorem contMDiffVectorBundle_orthogonalRangeMFDeriv (hσ : σ.IsNondegenerate) {f : K}
     (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
     letI := subbundleTopology E (E := (f : Q → M) *ᵖ (TangentSpace I))
       (F' := Fin (finrank ℝ E - finrank ℝ EQ) → ℝ)
@@ -131,7 +145,7 @@ open Classical in
 isotropic map `f : Q → M` with injective derivatives, the radicals of the symplectic complements
 `W_q^ω` of the tangent images, that is the kernels of the restrictions of `ω = σ_{f q}` to the
 `W_q^ω`, have smooth local frames of size `dim Q` in the bundle of the `W_q^ω`
-(`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffVectorBundle_orthogonal_range_mfderiv`). These
+(`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffVectorBundle_orthogonalRangeMFDeriv`). These
 radicals are the tangent images `W_q`, read in `W_q^ω`. -/
 theorem IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal
     {hσ : σ.IsNondegenerate} {f : K} (h : hσ.IsIsotropicMap J f) (hf : ContMDiff J I ∞ f)
@@ -159,13 +173,11 @@ theorem IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal
   refine hasLocalContMDiffSubbundleFrames_iff.2 fun q₀ ↦ ?_
   obtain ⟨U, hU, hq₀, T, hT, hTs⟩ := hasLocalContMDiffSubbundleFrames_iff.1
     (ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) hf (by simp) hinj) q₀
-  have hTr {q : Q} (hq : q ∈ U) (i) : T i q ∈ (mfderiv J I f q).range :=
-    (hT.span_eq hq).le (Submodule.subset_span ⟨i, rfl⟩)
   -- The frame of the tangent images, read in the symplectic complements; it is zero off `U`.
   let Z (i) (q : Q) : orthogonalRangeMFDeriv J hσ f q :=
     if hq : T i q ∈ (mfderiv J I f q).range then ⟨T i q, hiso q hq⟩ else 0
   have hZ {q : Q} (hq : q ∈ U) (i) : (Z i q).val = T i q := by
-    simp only [Z, hTr hq i, ↓reduceDIte]
+    exact congrArg Subtype.val (dite_eq_left (hT.apply_mem i hq))
   have hsmooth (i) : ContMDiffOn J (J.prod 𝓘(ℝ, Fin (finrank ℝ E - finrank ℝ EQ) → ℝ)) ∞
       (fun q ↦ TotalSpace.mk' (Fin (finrank ℝ E - finrank ℝ EQ) → ℝ)
         (E := fun q ↦ orthogonalRangeMFDeriv J hσ f q) q
@@ -211,7 +223,7 @@ def IsIsotropicMap.symplecticNormalPrebundle {hσ : σ.IsNondegenerate} {f : K}
     (orthogonalRangeMFDeriv J hσ f)
   letI := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).fiberBundle
   letI := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).vectorBundle
-  have := contMDiffVectorBundle_orthogonal_range_mfderiv hσ hf hinj
+  have := contMDiffVectorBundle_orthogonalRangeMFDeriv hσ hf hinj
   (h.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal hf hinj).quotientPrebundle
     (by simp only [Fintype.card_fin, finrank_fin_fun]; omega)
 
@@ -231,7 +243,7 @@ theorem IsIsotropicMap.symplecticNormalPrebundle_eq {hσ : σ.IsNondegenerate} {
       (orthogonalRangeMFDeriv J hσ f)
     letI := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).fiberBundle
     letI := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).vectorBundle
-    haveI := contMDiffVectorBundle_orthogonal_range_mfderiv hσ hf hinj
+    haveI := contMDiffVectorBundle_orthogonalRangeMFDeriv hσ hf hinj
     h.symplecticNormalPrebundle hf hinj hdim =
       (h.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal hf hinj).quotientPrebundle
         (by simp only [Fintype.card_fin, finrank_fin_fun]; omega) :=
@@ -257,7 +269,7 @@ theorem IsIsotropicMap.contMDiffVectorBundle_symplecticNormalPrebundle
     (orthogonalRangeMFDeriv J hσ f)
   let := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).fiberBundle
   let := (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj).vectorBundle
-  have := contMDiffVectorBundle_orthogonal_range_mfderiv hσ hf hinj
+  have := contMDiffVectorBundle_orthogonalRangeMFDeriv hσ hf hinj
   rw [h.symplecticNormalPrebundle_eq hf hinj hdim]
   exact (h.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal hf hinj
     ).contMDiffVectorBundle_quotientPrebundle _
