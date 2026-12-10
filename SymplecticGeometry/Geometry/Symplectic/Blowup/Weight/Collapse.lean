@@ -60,9 +60,11 @@ milestone that collects the properties of the blowup.
 * `SymplecticGeometry.WeightBlowup.isSymplectic_form_and_divisor`: the blowup along a ball,
   collecting for symplectic `σ` the symplectic form of `Blowup/Weight/Basic.lean`, the divisor
   with its form `l² ω_FS` and its normal bundle, the tautological line
-  (`continuous_normalSpaceDivisorEquiv`), through the smooth symplectic identification with the
-  normal bundle of the model's zero section of `Blowup/Weight/NormalBundle.lean`
-  (`normalSpaceDivisorEquiv_def`), the description of the blowup as a quotient above, and
+  (`continuous_normalSpaceDivisorEquiv`), through the identification `normalSpaceModelChartEquiv`
+  with the normal bundle of the model's zero section (`normalSpaceDivisorEquiv_def`, in
+  `Blowup/Weight/Basic.lean`), which is smooth and symplectic by
+  `contMDiff_normalSpaceModelChartEquiv` and `symplecticNormalForm_normalSpaceModelChartEquiv` of
+  `Blowup/Weight/NormalBundle.lean`, the description of the blowup as a quotient above, and
   the volume identity `liouvilleMeasure_form_add` of `Blowup/Weight/Volume.lean`.
 
 ## References
