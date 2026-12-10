@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 
@@ -14,9 +13,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 # Sections of a Hom bundle, read on the total space
 
 A section `A` of the bundle `Hom(V, W)` of continuous linear maps acts on the total space of `V`
-by the `C^n` map `v ↦ ⟨v.proj, A v.proj v.snd⟩` (`ContMDiffSection.totalSpaceMap`), and on
-sections of `V` by the linear map `s ↦ (x ↦ A x (s x))` (`ContMDiffSection.applyLinearMap`),
-Tau Ceti's `ContMDiffSection.mapLinearMap` for the fibre maps of `A`. When `V` has finite rank,
+by the `C^n` map `v ↦ ⟨v.proj, A v.proj v.snd⟩` (`ContMDiffSection.totalSpaceMap`); its action
+on sections of `V` is Tau Ceti's `ContMDiffSection.clmApply`. When `V` has finite rank,
 the frame topology on sections of `Hom(V, W)` is controlled by these maps of total spaces: a
 family of sections is continuous for Tau Ceti's `ContMDiffSection.frameTopology`, for any frame
 system, as soon as the family of maps of total spaces is continuous for the weak Whitney topology
@@ -39,9 +37,6 @@ continuity of composition in the weak Whitney topology concludes.
   applied to a vector.
 * `ContMDiffSection.contMDiff_totalSpace_apply`: the fibrewise action of `A` is `C^n`
 * `ContMDiffSection.totalSpaceMap`, with `ContMDiffSection.totalSpaceMap_apply`
-* `ContMDiffSection.applyLinearMap`: the `𝕜`-linear map `s ↦ (x ↦ A x (s x))` from sections of
-  `V` to sections of `W`, with `ContMDiffSection.applyLinearMap_apply` and
-  `ContMDiffSection.tsupport_applyLinearMap_subset`
 * `ContMDiffSection.continuous_frameTopology_of_continuous_totalSpaceMap`
 
 ## References
@@ -113,35 +108,6 @@ omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsMa
 theorem totalSpaceMap_apply (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯)
     (v : TotalSpace F₁ V) : A.totalSpaceMap v = ⟨v.proj, A v.proj v.snd⟩ :=
   (rfl)
-
-omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
-/-- A section `A` of `Hom(V, W)` acts on sections of `V`: the `𝕜`-linear map sending a section
-`s` of `V` to the section `x ↦ A x (s x)` of `W`. It is Tau Ceti's `ContMDiffSection.mapLinearMap`
-for the fibre maps `A x`. -/
-noncomputable def applyLinearMap (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
-    Cₛ^n⟮I; F₁, V⟯ →ₗ[𝕜] Cₛ^n⟮I; F₂, W⟯ :=
-  mapLinearMap (fun x ↦ (A x : V x →ₗ[𝕜] W x)) A.contMDiff_totalSpace_apply
-
-omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
-/-- `A.applyLinearMap` is Tau Ceti's `ContMDiffSection.mapLinearMap` for the fibre maps of `A`. -/
-theorem applyLinearMap_def (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
-    A.applyLinearMap =
-      mapLinearMap (fun x ↦ (A x : V x →ₗ[𝕜] W x)) A.contMDiff_totalSpace_apply :=
-  (rfl)
-
-omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
-/-- The section `A s` takes at `x` the value `A x (s x)`. -/
-@[simp]
-theorem applyLinearMap_apply (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯)
-    (s : Cₛ^n⟮I; F₁, V⟯) (x : M) : A.applyLinearMap s x = A x (s x) := by
-  rw [applyLinearMap_def, mapLinearMap_apply, ContinuousLinearMap.coe_coe]
-
-omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
-/-- Applying a section of `Hom(V, W)` does not enlarge the closed support of a section. -/
-theorem tsupport_applyLinearMap_subset (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯)
-    (s : Cₛ^n⟮I; F₁, V⟯) : (A.applyLinearMap s).tsupport ⊆ s.tsupport := by
-  rw [applyLinearMap_def]
-  exact tsupport_mapLinearMap_subset _ _ s
 
 /-- A family of sections `A p` of `Hom(V, W)`, with `V` of finite rank, is continuous for the
 frame topology of any frame system as soon as their maps of total spaces

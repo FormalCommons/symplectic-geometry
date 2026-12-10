@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.FundamentalGroup.WedgeSum
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
-import SymplecticGeometry.Topology.WedgeSum
 
 /-!
 # The two circles of the torus through `0` form a wedge of two circles
@@ -18,8 +17,8 @@ it with Tau Ceti's wedge of two circles `TauCeti.WedgeSum fun _ : Fin 2 => (1 : 
 `i`-th circle `Circle` going to the points `Pi.single i [s]`, along Mathlib's homeomorphism
 `AddCircle.homeomorphCircle` of `AddCircle 1` with `Circle`. The map out of the wedge is
 `TauCeti.WedgeSum.lift`; its coordinates are those of `TauCeti.WedgeSum.proj`, so it is injective
-by `TauCeti.WedgeSum.proj_injective`. The wedge is compact
-(`TauCeti.WedgeSum.compactSpace`) and the torus is Hausdorff, so this continuous bijection is a
+by `TauCeti.WedgeSum.proj_injective`. The wedge is compact, by Tau Ceti's `CompactSpace`
+instance on `TauCeti.WedgeSum`, and the torus is Hausdorff, so this continuous bijection is a
 homeomorphism (`Continuous.homeoOfEquivCompactToT2`).
 
 Through Tau Ceti's `TauCeti.WedgeSum.circleFundamentalGroupMulEquiv`, the fundamental group of

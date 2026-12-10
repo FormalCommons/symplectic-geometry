@@ -153,8 +153,8 @@ the only `dualClass` is a private helper of local orientations.
   $d_Z\frown[X]=i_*[Z]$ with no sign. Under Tau Ceti's identification of
   linear orientations with local homology generators the cross product is
   not the product orientation: by the library's
-  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`
-  (and `crossSign_eq`), the cross product of the local orientations of `ω`
+  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`,
+  the cross product of the local orientations of `ω`
   and `ω'` is $(-1)^{\dim\cdot\dim'}$ times the local orientation of
   `ω.prod ω'`. Exchanging the two blocks of a basis costs the same sign, so
   the cross product normal first is the local orientation of the linear
@@ -186,8 +186,8 @@ the only `dualClass` is a private helper of local orientations.
     Ceti's `thomEquivOfBiUnionEqUniv`) would also give it over every
     manifold, but this part, and through it the milestone, would then wait
     for that extension's covering-dimension issues (17–23 there). The
-    finite covers stay where *Chern classes* needs them, for the
-    classifying maps of its Whitney formula.
+    finite covers stay in *Chern classes* as general results; no milestone
+    uses them since Tau Ceti proves the Whitney formula for $c_1$.
   - Tau Ceti's chain-level homology Thom isomorphism
     `TauCeti.quasiIso_pushforwardCapChainMap_thomPair` (`Thom/Homology.lean`),
     a quasi-isomorphism between complexes of free modules, gives a

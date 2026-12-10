@@ -18,11 +18,11 @@ for `u` near `x₀`, vanish to second order at `x₀`; dividing by `s ^ 2` along
 and letting `s → 0` gives `K * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every real `K`
 (`HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually`).
 
-If moreover `D` and `Y` are `C³` at `x₀` and a vector `e₀` lies in the kernels of `B` and `A`, both
+If moreover `D` and `Y` are `C²` at `x₀` and a vector `e₀` lies in the kernels of `B` and `A`, both
 sides vanish to fourth order along the parabola `u = x₀ + s • e₀ + s ^ 2 • w`: there
 `D u / s ^ 2` and `Y u / s ^ 2` tend to `α = B w + D²D(x₀) e₀ e₀ / 2` and
 `β = A w + D²Y(x₀) e₀ e₀ / 2` (`ContDiffAt.tendsto_inv_sq_smul_add_smul_add_sq_smul`, from
-Tau Ceti's Taylor expansion `ContDiffAt.isBigO_sub_taylor_two`), so
+Tau Ceti's Taylor expansion `ContDiffAt.isLittleO_sub_taylor_two`), so
 `K * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`
 (`ContDiffAt.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero`).
 
@@ -93,17 +93,17 @@ theorem HasFDerivAt.mul_norm_sq_add_opNorm_sq_le_apply_apply_of_eventually
 
 /-! ### Fourth order, along a kernel direction -/
 
-/-- **The quadratic rate along a parabola tangent to a kernel direction.** Let `G` be `C³` at `x`,
+/-- **The quadratic rate along a parabola tangent to a kernel direction.** Let `G` be `C²` at `x`,
 vanish there, and let `DG(x) e = 0`. Then along `t ↦ x + t • e + t ^ 2 • w`,
 `G (x + t • e + t ^ 2 • w) / t ^ 2` tends to `DG(x) w + D²G(x) e e / 2` as `t → 0`. -/
 theorem ContDiffAt.tendsto_inv_sq_smul_add_smul_add_sq_smul {G : E → F} {x e : E}
-    (hG : ContDiffAt ℝ 3 G x) (hG₀ : G x = 0) (he : fderiv ℝ G x e = 0) (w : E) :
+    (hG : ContDiffAt ℝ 2 G x) (hG₀ : G x = 0) (he : fderiv ℝ G x e = 0) (w : E) :
     Tendsto (fun t : ℝ ↦ (t ^ 2)⁻¹ • G (x + t • e + t ^ 2 • w)) (𝓝[≠] 0)
       (𝓝 (fderiv ℝ G x w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ G) x e e)) := by
   set L := fderiv ℝ G x
   set Q := fderiv ℝ (fderiv ℝ G) x
   set R : E → F := fun x' ↦ G x' - G x - L (x' - x) - (2⁻¹ : ℝ) • Q (x' - x) (x' - x)
-  have hR : R =O[𝓝 x] fun x' ↦ ‖x' - x‖ ^ 3 := hG.isBigO_sub_taylor_two
+  have hR : R =o[𝓝 x] fun x' ↦ ‖x' - x‖ ^ 2 := hG.isLittleO_sub_taylor_two
   set z : ℝ → E := fun t ↦ e + t • w
   have hz : Continuous z := by fun_prop
   have hγ : Tendsto (fun t : ℝ ↦ x + t • e + t ^ 2 • w) (𝓝 0) (𝓝 x) := by
@@ -111,17 +111,14 @@ theorem ContDiffAt.tendsto_inv_sq_smul_add_smul_add_sq_smul {G : E → F} {x e :
     simpa using this.tendsto 0
   have hγx (t : ℝ) : x + t • e + t ^ 2 • w - x = t • z t := by
     simp only [z, smul_add, smul_smul]; abel_nf; simp [sq]
-  -- The remainder is `O(t ^ 3)`, hence `o(t ^ 2)`.
+  -- The remainder is `o(‖t • z t‖ ^ 2)`, hence `o(t ^ 2)`, since `z` is bounded near `0`.
   have hRt : (fun t : ℝ ↦ R (x + t • e + t ^ 2 • w)) =o[𝓝 0] fun t ↦ t ^ 2 := by
-    have h₁ := hR.comp_tendsto hγ
-    have h₂ : (fun t : ℝ ↦ ‖x + t • e + t ^ 2 • w - x‖ ^ 3) =O[𝓝 0] fun t ↦ ‖t‖ ^ 3 := by
-      have hb : (fun t ↦ ‖z t‖ ^ 3) =O[𝓝 0] fun _ ↦ (1 : ℝ) :=
-        ((hz.norm.pow 3).continuousAt (x := 0)).isBigO_one ℝ
-      refine (IsBigO.mul (isBigO_refl (fun t : ℝ ↦ ‖t‖ ^ 3) _) hb).congr' ?_ (by simp)
-      filter_upwards with t
-      simp [hγx, norm_smul, mul_pow]
-    refine (h₁.trans h₂).trans_isLittleO ?_
-    simpa [norm_pow] using (isLittleO_pow_pow (𝕜 := ℝ) (by norm_num : 2 < 3)).norm_left
+    refine (hR.comp_tendsto hγ).trans_isBigO ?_
+    have hb : (fun t ↦ ‖z t‖ ^ 2) =O[𝓝 0] fun _ ↦ (1 : ℝ) :=
+      ((hz.norm.pow 2).continuousAt (x := 0)).isBigO_one ℝ
+    refine (IsBigO.mul (isBigO_refl (fun t : ℝ ↦ t ^ 2) _) hb).congr' ?_ (by simp)
+    filter_upwards with t
+    simp [hγx, norm_smul, mul_pow]
   have hmain : ∀ t : ℝ, t ≠ 0 → (t ^ 2)⁻¹ • G (x + t • e + t ^ 2 • w) =
       L w + (2⁻¹ : ℝ) • Q (z t) (z t) + (t ^ 2)⁻¹ • R (x + t • e + t ^ 2 • w) := by
     intro t ht
@@ -142,13 +139,13 @@ theorem ContDiffAt.tendsto_inv_sq_smul_add_smul_add_sq_smul {G : E → F} {x e :
   exact hlim.congr' (eventually_nhdsWithin_of_forall fun t ht ↦ (hmain t ht).symm)
 
 /-- **An inequality between vanishing derivatives, at fourth order, in operator norm.** Let
-`D : E → F →L[ℝ] ℝ` and `Y : E → F` be `C³` at `x₀` and vanish there, and let `e` lie in the
+`D : E → F →L[ℝ] ℝ` and `Y : E → F` be `C²` at `x₀` and vanish there, and let `e` lie in the
 kernels of their derivatives there. If `K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for every `u`
 near `x₀`, then for every `w`, with `α = DD(x₀) w + D²D(x₀) e e / 2` and
 `β = DY(x₀) w + D²Y(x₀) e e / 2`, `K * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`. -/
 theorem ContDiffAt.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero
-    {D : E → F →L[ℝ] ℝ} {Y : E → F} {x₀ e : E} (hD : ContDiffAt ℝ 3 D x₀) (hD₀ : D x₀ = 0)
-    (hDe : fderiv ℝ D x₀ e = 0) (hY : ContDiffAt ℝ 3 Y x₀) (hY₀ : Y x₀ = 0)
+    {D : E → F →L[ℝ] ℝ} {Y : E → F} {x₀ e : E} (hD : ContDiffAt ℝ 2 D x₀) (hD₀ : D x₀ = 0)
+    (hDe : fderiv ℝ D x₀ e = 0) (hY : ContDiffAt ℝ 2 Y x₀) (hY₀ : Y x₀ = 0)
     (hYe : fderiv ℝ Y x₀ e = 0) {K : ℝ}
     (h : ∀ᶠ u in 𝓝 x₀, K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)) (w : E) :
     K * (‖fderiv ℝ Y x₀ w + (2⁻¹ : ℝ) • fderiv ℝ (fderiv ℝ Y) x₀ e e‖ ^ 2 +

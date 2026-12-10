@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
+import TauCeti.Topology.Order.IntermediateValue
 
 /-!
 # The map `univBall` onto a ball, and on the real line
@@ -104,10 +105,9 @@ theorem strictMono_univBall_real (c r : ℝ) : StrictMono (univBall c r) := by
   rcases le_or_gt r 0 with hr | hr
   · intro x y h
     simpa [univBall_apply_of_nonpos c hr] using h
-  refine ((continuous_univBall c r).strictMono_of_inj
-    fun x y h ↦ (univBall c r).injOn (by simp) (by simp) h).resolve_right fun h ↦ ?_
-  have h1 := h zero_lt_one
-  rw [univBall_real_apply c hr, univBall_real_apply c hr, zero_div, mul_zero, add_zero] at h1
+  refine (continuous_univBall c r).strictMono_of_inj_of_lt
+    (fun x y h ↦ (univBall c r).injOn (by simp) (by simp) h) zero_lt_one ?_
+  rw [univBall_real_apply c hr, univBall_real_apply c hr, zero_div, mul_zero, add_zero]
   have : 0 < r * (1 / √(1 + 1 ^ 2)) := by positivity
   linarith
 

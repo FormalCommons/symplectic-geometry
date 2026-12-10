@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import Mathlib.Algebra.Order.Star.Real
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Analysis.Real.Sqrt
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic

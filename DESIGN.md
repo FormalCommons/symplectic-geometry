@@ -1123,10 +1123,8 @@ it into issues; the overview fixes its folders and its dependencies.
   $g\cdot(V_0,V_1)$: a unitary matrix takes $V$ to $V_0$; the moved $W$ is
   $\{x=Sy\}$ with $S$ symmetric, by the graph statement above; and the shear
   $\begin{pmatrix}1&S\\0&1\end{pmatrix}$ fixes $V_0$ and takes $V_1$ to
-  $\{x=Sy\}$. The shear is symplectic for symmetric $S$ by Tau Ceti's
-  `SymplecticGroup.fromBlocks_upper_mem`, for any index type, lifted to
-  `TauCeti.GLSymplectic ι ℝ` by
-  `(TauCeti.GLSymplectic.mulEquivSymplecticGroup ι ℝ).symm`. For $n=0$ these
+  $\{x=Sy\}$. For symmetric $S$ the shear is Tau Ceti's
+  `TauCeti.GLSymplectic.upperUnipotent S hS`, for any index type. For $n=0$ these
   statements hold trivially, $\mathcal{L}(0)$ being a point.
 - **Milestones:** *Lagrangian frames and the Lagrangian Grassmannian*.
 - **The topology**, as the design file decides it: for $V$ a real inner
@@ -1376,12 +1374,16 @@ it into issues; the overview fixes its folders and its dependencies.
 
 - **Files:** `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean` (the space
   $\mathcal{S}_n$ of complex symmetric matrices with positive definite
-  imaginary part), `.../Action.lean` (the action of $\mathrm{Sp}(2n)$ by
-  $(AZ+B)(CZ+D)^{-1}$, its holomorphy and transitivity, the stabilizer of
-  $i\mathbb{1}$), `.../ComplexStructure.lean` (the equivariant bijection with
-  the compatible complex structures on `StdSpace ι` and its explicit formula).
-  For $n=1$ it is compared with Mathlib's `UpperHalfPlane` action and with Tau
-  Ceti's `stdComplexSymplecticForm_tames_iff_im_pos`.
+  imaginary part as an open subset of the symmetric matrices, and for $n=1$
+  its homeomorphism with `UpperHalfPlane`), `.../Action.lean` (for $n=1$,
+  the action of $\mathrm{Sp}(2)$ against Mathlib's action of `SL(2, ℝ)`),
+  `.../ComplexStructure.lean` (the equivariant bijection with the compatible
+  complex structures on `StdSpace (Fin n)` and its explicit formula). The
+  space itself, the action of $\mathrm{Sp}(2n)$ by $(AZ+B)(CZ+D)^{-1}$, its
+  holomorphy and transitivity, and the stabilizer of $i\mathbb{1}$ are Tau
+  Ceti's (*Tau Ceti's Siegel space*, below). For $n=1$ it is compared with
+  Mathlib's `UpperHalfPlane` action and with Tau Ceti's
+  `stdComplexSymplecticForm_tames_iff_im_pos`.
   General files about matrices, outside the part's folder, serve it:
   `LinearAlgebra/Matrix/PosDef/Basic.lean` (`Matrix.posDef_iff_of_unique`:
   over an index type with one element, a matrix is positive definite exactly
@@ -1430,13 +1432,164 @@ it into issues; the overview fixes its folders and its dependencies.
   `Symplectic/Subspace.lean` of *Symplectic vector spaces*. All these files
   are merged. So the part needs only level-0 parts
   and merged files of other parts, and still sits at level 1.
-- **Milestones:** *Siegel upper half space*. The proof of transitivity checks
-  the formula for $J(Z)$ directly, which breaks the circularity between the
-  book's exercise and lemma that the plan points out. The milestone's
-  smoothness conjuncts are stated as `ContDiff` of the bijection and its
-  inverse in coordinates (symmetric matrices on one side, matrices on the
-  other), a decision that the issue for `ComplexStructure.lean` makes
-  precise.
+- **Tau Ceti's Siegel space.** Since the move to Tau Ceti `2843bb3f0450`, the
+  part has no type of its own: it uses Tau Ceti's
+  `TauCeti.SiegelUpperHalfSpace g : Set (Matrix (Fin g) (Fin g) ℂ)` (in
+  `TauCeti/Analysis/Complex/SiegelUpperHalfSpace.lean`), with its points as
+  elements of the subtype, the subspace topology, and the action of
+  `TauCeti.GLSymplectic (Fin g) ℝ`, a subgroup of `GL (Fin g ⊕ Fin g) ℝ`, in
+  place of `Matrix.symplecticGroup ι ℝ`. The real and imaginary parts of a
+  point `Z` are written `(Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re` and
+  `.map Complex.im`, as Tau Ceti writes them. The reason: a second type over
+  an arbitrary index `ι` would keep a copy of Tau Ceti's definition, of its
+  action and of most of `Basic.lean` and `Action.lean`, and it would need an
+  equivalence with Tau Ceti's space for `ι = Fin g` and lemmas transported
+  along it. The plan states the milestone for $\mathcal S_n$ and
+  $\mathbb R^{2n}$, which `Fin n` and `StdSpace (Fin n)` give, and no other
+  part needs another index. The statements about matrices that do not
+  mention the space (`complexStructureMatrix`, `ofComplexStructureMatrix`,
+  their smoothness and derivative) keep an arbitrary finite `ι`.
+  For each declaration of the part before the change:
+  - removed, Tau Ceti's used instead: the structure `SiegelUpperHalfSpace ι`
+    with `coe`, `@[ext]`, `coe_mk`, `mk_coe`, `coe_injective`, `coe_inj`,
+    `mem_range_coe_iff` and `canLift` (Mathlib's subtype API and
+    `mem_siegelUpperHalfSpace_iff`); `re`, `im` with `re_def`, `im_def`,
+    `re_apply`, `im_apply`, `re_mk`, `im_mk`, `isSymm_re`, `isSymm_im`,
+    `coe_eq_re_add_I_smul_im` and `ext_re_im` (Tau Ceti's `transpose_eq` with
+    `Matrix.IsSymm.map`, and `Matrix.map_re_add_I_smul_map_im`); the
+    topology with `isEmbedding_coe`, `continuous_coe`, `continuous_re`,
+    `continuous_im`, `Continuous.siegelUpperHalfSpaceMk` and the `T3Space`
+    and `Inhabited` instances (the subspace topology, its instances and
+    `Continuous.subtype_mk`); `I`, `coe_I`, `re_I`, `im_I`, `posDef_im`,
+    `isUnit_det_map_im` (`basePoint`, `coe_basePoint`, `posDef_im`,
+    `det_im_ne_zero`); the `SMul` and `MulAction` instances of
+    `symplecticGroup ι ℝ`, `coe_smul` and `map_ofReal_im_smul` (the
+    `MulAction (GLSymplectic (Fin g) ℝ)` instance, `coe_GLSymplectic_smul`,
+    `siegelAction_map_im_map_ofReal`); `transpose_blockNum_mul_blockDenom_sub`,
+    `conjTranspose_blockDenom_mul_blockNum_sub`, `isUnit_blockDenom`,
+    `isUnit_det_blockDenom`, `isSymm_blockFractionalLinear`,
+    `map_im_blockFractionalLinear`, `posDef_map_im_blockFractionalLinear` and
+    the private `blocks_relations`, which #15759 restated with Tau Ceti's
+    `Matrix.blockNum` and `Matrix.blockDenom` (Tau Ceti's lemmas for
+    similitudes at multiplier `1`: `transpose_siegelNumerator_mul_siegelFactor`,
+    `conjTranspose_siegelFactor_mul_siegelNumerator_sub`,
+    `isUnit_det_siegelFactor`, `transpose_siegelAction`,
+    `siegelAction_map_im_map_ofReal`, `siegelAction_mem`; Tau Ceti's
+    `siegelFactor_eq_blockDenom` and `siegelAction_eq_blockFractionalLinear`
+    pass to `blockDenom` and `blockFractionalLinear` where a proof needs
+    them); `fromBlocks_re_mem_symplecticGroup`, `fromBlocks_re_smul_I`,
+    `exists_smul_I_eq` and the `IsPretransitive` instance
+    (`exists_smul_basePoint_eq` and the instance of `Homogeneous.lean`);
+    `smul_I_eq_I_iff`, `smul_I_eq_I_iff_commute`, `mem_stabilizer_I_iff`,
+    `map_stabilizer_I` and the private `I_smul_map_ofReal_eq_iff`
+    (`mem_stabilizer_basePoint_iff`, `stabilizerBasePointEquiv`,
+    `map_subtype_stabilizer_basePoint`, with
+    `Matrix.GeneralLinearGroup.range_realify_comp_toUnits` for the
+    milestone); `isOpen_setOfPred_isUnit_det_blockDenom`,
+    `range_coe_subset_setOfPred_isUnit_det_blockDenom`,
+    `differentiable_blockNum`, `differentiable_blockDenom` and
+    `differentiableOn_blockFractionalLinear` (`analyticOnNhd_siegelAction` of
+    `Topology.lean`, and its `ContinuousSMul` instances);
+    `complexStructureMatrix_coe` (it is `complexStructureMatrix_def` at a
+    point).
+  - restated on Tau Ceti's space, in `Basic.lean` and in the namespace
+    `TauCeti.SiegelUpperHalfSpace`, since Tau Ceti has neither: `toSymm`
+    (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
+    `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
+    and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
+    becomes a step of its proof; and `homeomorphUpperHalfPlane :
+    SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
+    is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
+    (`toEquiv_homeomorphUpperHalfPlane`), with `homeomorphUpperHalfPlane_basePoint`;
+    its two coercion lemmas give way to Tau Ceti's
+    `coe_siegelUpperHalfSpaceOneEquiv_apply` and `…_symm_apply`.
+  - restated, in `Action.lean` and the same namespace, for
+    `Ψ : GLSymplectic (Fin 1) ℝ`: `exists_specialLinearGroup_coe_eq` and
+    `homeomorphUpperHalfPlane_smul` (Tau Ceti does not compare the genus-one
+    action with Mathlib's).
+  - restated in `ComplexStructure.lean`, in `SymplecticGeometry.SiegelUpperHalfSpace`,
+    for `Z : TauCeti.SiegelUpperHalfSpace g` and `Ψ : GLSymplectic (Fin g) ℝ`
+    acting on complex structures through its coercion to
+    `GL (Fin g ⊕ Fin g) ℝ` (in place of `GLSymplectic.ofSymplecticGroup`):
+    `complexStructureMatrix_smul_basePoint` (was `…_smul_I`),
+    `complexStructureMatrix_smul`, the private
+    `complexStructureMatrix_eq_mul_transpose_mul_J`, `complexStructure :
+    TauCeti.SiegelUpperHalfSpace g → AlmostComplexStructure (StdSpace (Fin g))`,
+    `complexStructure_toLinearMap`, `complexStructure_basePoint` (was
+    `complexStructure_I`), `complexStructure_smul`,
+    `compatible_complexStructure`, `eq_complexStructure_of_smul`,
+    `ofComplexStructureMatrix_complexStructureMatrix`, the private
+    `ofCompatible`, `compatibleEquiv`, `coe_compatibleEquiv_apply`,
+    `coe_compatibleEquiv_symm_apply`, `eq_compatibleEquiv_iff`, the
+    milestone below, and, for `g = 1` in place of `[Unique ι]`,
+    `complexStructure_single_inl` and
+    `stdComplexSymplecticForm_tames_transport_complexStructure`.
+  - kept as they are, over any finite `ι`: the rest of
+    `ComplexStructure.lean` (`complexStructureMatrix` and its lemmas that
+    take a matrix, `ofComplexStructureMatrix` and its lemmas,
+    `contDiffOn_complexStructureMatrix`, `contDiffOn_ofComplexStructureMatrix`,
+    `imReBlocks`, `complexStructureMatrixDeriv`,
+    `hasFDerivAt_complexStructureMatrix` and the identities after it).
+  The users in *Space of compatible complex structures* follow
+  (`design/compatible-structure-space.md`).
+- **Milestones:** *Siegel upper half space*. Transitivity is Tau Ceti's,
+  proved with translations and Levi elements and without complex
+  structures, and compatibility of $J(Z)$ is checked from its formula, which
+  breaks the circularity between the book's exercise and lemma that the plan
+  points out. The smoothness conjuncts are `ContDiffOn` of the bijection and
+  its inverse in coordinates (matrices on both sides, for the operator norm),
+  and holomorphy is Tau Ceti's `analyticOnNhd_siegelAction` (multiplier
+  `1`), for the entrywise norm Tau Ceti states it with, named by the `letI`s
+  (all three are needed, or the scoped operator norm is found instead);
+  analyticity does not depend on the norm, but an instance must be named.
+  Writing `S` for `TauCeti.SiegelUpperHalfSpace n`, `G` for
+  `GLSymplectic (Fin n) ℝ`, `ACS`
+  for `AlmostComplexStructure (StdSpace (Fin n))`, `𝒥₀` for
+  `{J : ACS // (stdForm (Fin n)).Compatible J}` and `ψ` for
+  `((Ψ : GL (Fin n ⊕ Fin n) ℝ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ)`,
+  with `open scoped Matrix.Norms.Operator`:
+
+  ```lean
+  theorem mulAction_GLSymplectic_and_compatibleEquiv (n : ℕ) :
+      MulAction.IsPretransitive G S ∧
+      (∀ (Ψ : G) (Z : S), ((Ψ • Z : S) : Matrix (Fin n) (Fin n) ℂ) = siegelAction ψ Z) ∧
+      (∀ Ψ : G,
+        letI : SeminormedAddCommGroup (Matrix (Fin n) (Fin n) ℂ) :=
+          Matrix.seminormedAddCommGroup
+        letI : NormedAddCommGroup (Matrix (Fin n) (Fin n) ℂ) := Matrix.normedAddCommGroup
+        letI : NormedSpace ℂ (Matrix (Fin n) (Fin n) ℂ) := Matrix.normedSpace
+        AnalyticOnNhd ℂ (siegelAction ψ) S) ∧
+      (MulAction.stabilizer G (basePoint : S)).map G.subtype =
+        ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
+      Function.Bijective (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
+      (∀ F : S → 𝒥₀,
+        (Function.Bijective F ∧ (F basePoint : ACS) = stdComplexStructure (Fin n) ∧
+          ∀ (Ψ : G) Z, (F (Ψ • Z) : ACS) = (Ψ : GL (Fin n ⊕ Fin n) ℝ) • (F Z : ACS)) ↔
+          F = compatibleEquiv) ∧
+      (∀ Z : S, toEuclideanLin.symm (compatibleEquiv Z : ACS).toLinearMap =
+        complexStructureMatrix (Z : Matrix (Fin n) (Fin n) ℂ)) ∧
+      (∀ J : 𝒥₀, (compatibleEquiv.symm J : Matrix (Fin n) (Fin n) ℂ) =
+        ofComplexStructureMatrix (toEuclideanLin.symm (J : ACS).toLinearMap)) ∧
+      IsOpen {Z : Matrix (Fin n) (Fin n) ℂ | IsUnit (Z.map Complex.im).det} ∧
+      (∀ Z : S, IsUnit ((Z : Matrix (Fin n) (Fin n) ℂ).map Complex.im).det) ∧
+      ContDiffOn ℝ ∞ (complexStructureMatrix :
+          Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ)
+        {Z | IsUnit (Z.map Complex.im).det} ∧
+      IsOpen {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ | IsUnit M.toBlocks₂₁.det} ∧
+      (∀ J : 𝒥₀, IsUnit (toEuclideanLin.symm (J : ACS).toLinearMap).toBlocks₂₁.det) ∧
+      ContDiffOn ℝ ∞ (ofComplexStructureMatrix :
+          Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ → Matrix (Fin n) (Fin n) ℂ)
+        {M | IsUnit M.toBlocks₂₁.det}
+  ```
+
+  Its proof takes the first five conjuncts from Tau Ceti (the instance,
+  `coe_GLSymplectic_smul`, `analyticOnNhd_siegelAction` with
+  `GLSymplectic.mem_iff'`, `map_subtype_stabilizer_basePoint` with
+  `range_realify_comp_toUnits`, and
+  `MulAction.injective_ofQuotientStabilizer` with
+  `exists_smul_basePoint_eq`). The second conjunct is new: the formula of
+  the action, which the holomorphy conjunct needs to speak of it, and which
+  `siegelAction_def` writes as $(AZ+B)(CZ+D)^{-1}$.
 
 ### 12. Symplectic vector bundles (needs `design/symplectic-vector-bundles.md`)
 
@@ -1610,12 +1763,11 @@ it into issues; the overview fixes its folders and its dependencies.
   it, and their convergence in the weak Whitney topology; another step of
   the proof of that lemma, generalizing the lemmas of Tau Ceti's file of the
   same name and sitting beside it so that the two can merge),
-  `Geometry/Manifold/VectorBundle/Cayley.lean` (smoothness of Tau Ceti's
-  `cayleyPathFormula` as a map into the endomorphism bundle of any vector
-  bundle, along a base map, at every order, generalizing by the same proof
-  Tau Ceti's `ContMDiffAt.cayleyPathFormula_hom_bundle`, which is the case
-  of $TM$ at order $\infty$; it supplies the joint regularity that the lemma of
-  `Section/Topology.lean` asks for in the contractibility proofs; and
+  `Geometry/Manifold/VectorBundle/Cayley.lean` (the joint regularity that
+  the lemma of `Section/Topology.lean` asks for in the contractibility
+  proofs is Tau Ceti's `ContMDiffAt.cayleyPathFormula_hom_bundle`, the
+  smoothness of `cayleyPathFormula` as a map into the endomorphism bundle of
+  any vector bundle, along a base map, at every order; the file has
   `Bundle.cayleyPathDomain`, the set of points $q$ of the total space at
   which, read in a trivialization, the triple of a coefficient $b$, the
   reference endomorphism at $q$ and the fibre value of $q$ lies in part 9's
@@ -2489,8 +2641,9 @@ complete target and a function on the whole half-space.
 - **Files:** `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`
   (the subtypes of taming and of compatible structures of
   `TauCeti.SmoothAlmostComplexStructure I M` for a nondegenerate `ω` are
-  contractible in Tau Ceti's `frameTopology`, by the contraction along Tau
-  Ceti's Cayley path and its restriction to the compatible structures; the
+  contractible in Tau Ceti's `frameTopology`, by Tau Ceti's
+  `contractibleSpace_tames_frameTopology` and
+  `contractibleSpace_compatible_frameTopology`; the
   spaces of compatible and of taming forms for a fixed structure, and the
   homotopy equivalence $\omega\mapsto J_{g,\omega}$, are stated on part 12's
   `Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpace I)` with its frame topology,
@@ -2691,7 +2844,7 @@ complete target and a function on the whole half-space.
   symplectomorphisms, and `IsKahler`), `LeviCivita.lean`, `Curvature.lean`
   (the curvature and the sign of the sectional curvature),
   `Geodesic.lean` (the geodesics $J\exp(-J\hat Jt)$ and completeness) and
-  `Siegel.lean` (for $V$ = `StdSpace ι` the holomorphic diffeomorphism with
+  `Siegel.lean` (for $V$ = `StdSpace (Fin n)` the holomorphic diffeomorphism with
   *Siegel upper half space*'s $\mathcal S_n$ and the pulled-back metric).
 - **Builds on:** *Nijenhuis tensor* (only `Integrable.lean`); *Almost
   complex manifolds* (only `Metric.lean`); the merged
@@ -2978,8 +3131,7 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   (`TauCeti.deRhamCohomology` with
   `wedge`, `TauCeti.poincarePairing`, `interiorClass_eq_zero_iff`,
   `integralTopForm_mextDeriv_eq_zero`, periods of closed one-forms,
-  averaging of forms); the merged Hodge theorem of *Hodge theory*
-  (`Geometry/Manifold/DeRham/Hodge/Basic.lean`).
+  averaging of forms, Poincaré duality `TauCeti.bijective_poincarePairing`).
 - **Milestones:** *Frankel–Ono Hamiltonianity criterion*.
 - **The design file decides:** the route to the nondegeneracy of the
   pairing in degrees $(1,m-1)$: through Tau Ceti's singular duality

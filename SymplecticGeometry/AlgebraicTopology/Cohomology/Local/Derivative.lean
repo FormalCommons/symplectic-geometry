@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Topology.Homotopy.Affine
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
-public import TauCeti.AlgebraicTopology.Cohomology.HomotopyInvariance
 public import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
@@ -26,10 +25,9 @@ The proof adapts Tau Ceti's `TauCeti.localHomologyMap_domRestrict_eq_affine_of_h
 homology counterpart, to cohomology. On a small ball about `x` inside `U`, the remainder
 `f y - f x - f' (y - x)` is at most a small multiple of `‖y - x‖`, and since `‖f' v‖` is bounded
 below by a multiple of `‖v‖`, the straight-line homotopy from `f` to its linearization does not
-take the value `f x` on the ball away from `x`. So the two maps agree on the cohomology of the
-ball relative to the ball minus `x` (`TopPair.Homotopy.congr_singularCohomologyMap`), and
-restriction to the ball is an isomorphism on relative cohomology by excision
-(`TopPair.isIso_singularCohomologyMap_excisionMap_of_isClosed_subset`).
+take the value `f x` on the ball away from `x`. Maps of pairs that are homotopic in this way on
+a neighbourhood of `x` induce the same map on relative cohomology, by excision onto that
+neighbourhood (Tau Ceti's `TopPair.singularCohomologyMap_ofSubsetMap_eq_of_homotopy`).
 
 ## Main results
 
@@ -90,22 +88,16 @@ theorem singularCohomologyMap_ofSubsetMap_eq_affine_of_hasFDerivAt {f : E → F}
     rw [← div_eq_mul_inv, div_lt_one (by positivity)]
     linarith [K.coe_nonneg]
   obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.1 (Filter.inter_mem hU (hf.isLittleO.def hε))
-  -- Restriction from `(U, U ∖ {x})` to the ball is an isomorphism on cohomology, by excision.
+  -- By excision, it suffices that the two maps are homotopic on the ball `A` about `x`, through
+  -- maps that avoid `f x` away from `x`: the straight-line homotopy from `f` to its linearization.
   set A : Set (TopCat.of U) := Subtype.val ⁻¹' ball x r
   set S : Set (TopCat.of U) := {⟨x, hx⟩}
-  have := isIso_singularCohomologyMap_excisionMap_of_isClosed_subset R k M (U := A) (K := S)
+  refine singularCohomologyMap_ofSubsetMap_eq_of_homotopy (U := A) (K := S)
+    (isOpen_ball.preimage continuous_subtypeVal)
     -- `S` is a set of `TopCat.of U`, whose points are those of `U` only up to unfolding.
-    (isOpen_ball.preimage continuous_subtypeVal) (by exact isClosed_singleton (X := U))
-    (singleton_subset_iff.2 (mem_preimage.2 (mem_ball_self hr))) n
-  rw [← cancel_mono (TopPair.singularCohomologyMap (excisionMap A Sᶜ) n),
-    ← singularCohomologyMap_comp, ← singularCohomologyMap_comp]
-  -- After the excision map, both maps of pairs come from maps of ambient spaces on the ball.
-  refine (congrArg (TopPair.singularCohomologyMap · n) (excisionMap_comp_ofSubsetMap _ _)).trans
-    (Eq.trans ?_ (congrArg (TopPair.singularCohomologyMap · n)
-      (excisionMap_comp_ofSubsetMap _ _)).symm)
-  -- On the ball, the straight-line homotopy from `f` to its linearization avoids `f x` off `x`.
-  refine (ofSubsetHomotopy (ContinuousMap.Homotopy.affine _ _)
-    (fun t y hy ↦ ?_)).congr_singularCohomologyMap R k M n
+    (by exact isClosed_singleton (X := U))
+    (singleton_subset_iff.2 (mem_preimage.2 (mem_ball_self hr)))
+    _ _ (ContinuousMap.Homotopy.affine _ _) (fun t y hy ↦ ?_) n
   have hrem : ‖f y - f x - f' (y - x)‖ ≤ ε * ‖((y : U) : E) - x‖ := (hrU y.property).2
   -- The point of the segment is `f x + f' (y - x) + (1 - t) • (f y - f x - f' (y - x))`.
   have hseg : (1 - (t : ℝ)) • f y + (t : ℝ) • (f x + f' (y - x)) - f x =

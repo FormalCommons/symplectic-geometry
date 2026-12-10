@@ -243,8 +243,8 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
   rw [← hα, hcap, TopPair.singularHomologyCoefficientMap_id, Category.comp_id,
     ModuleCat.comp_apply, TopPair.singularHomologyCoefficientMap_hom_inv_id_apply,
     singularRelativeCap_singularHomologyCrossRelPair_of_linearInt hA hB,
-    TopPair.singularKronecker_def, TauCeti.ChainComplex.kronecker_coefficient_naturality,
-    ModuleCat.comp_apply, TauCeti.integralCoeffIso_hom_apply, TopPair.singularKronecker_def]
+    TopPair.singularKronecker_coefficient_naturality, ModuleCat.comp_apply,
+    TauCeti.integralCoeffIso_hom_apply]
   exact int_smul_eq_zsmul _ _ _
 
 end ULift

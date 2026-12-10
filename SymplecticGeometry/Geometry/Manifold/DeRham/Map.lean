@@ -191,7 +191,7 @@ theorem map_map_of_leftInverse {E' H' : Type*} [NormedAddCommGroup E'] [NormedSp
     (hf : ContMDiff I' I ∞ f) (hs : ContMDiff I I' ∞ s) (hfs : Function.LeftInverse f s)
     {k : ℕ} (c : deRhamCohomology I M k) :
     map s hs k (map f hf k c) = c := by
-  rw [← LinearMap.comp_apply, ← map_comp, map_congr (f := f ∘ s) _ contMDiff_id (funext hfs),
+  rw [map_map, map_congr (f := f ∘ s) _ contMDiff_id (funext hfs),
     map_id, LinearMap.id_apply]
 
 section ProdContraction

@@ -264,7 +264,12 @@ and Tau Ceti's
 any normal base from finitely many linear trivializations whose base sets
 cover it. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now gives the
 Whitney formula over every base, so the milestone no longer rests on a
-finite trivializing cover. It is recorded as a predicate on bundles,
+finite trivializing cover. The covers, the covering dimension below and
+the classifying maps they give stay in the library as general results on
+bundles and on dimension, and no milestone uses them; the steps that only
+the old proof used (the restriction to the two axes of an external tensor
+product, and degree two of the cohomology of $X\times\mathbb CP^n$) are
+removed. A finite trivializing cover is recorded as a predicate on bundles,
 `SymplecticGeometry.Bundle.HasFiniteTrivializingCover 𝕜 F E`, that some
 `s : Finset (Trivialization F (π F E))` consists of `𝕜`-linear
 trivializations whose base sets cover `B`. Its sources are compactness and
@@ -348,7 +353,8 @@ gets a Thom isomorphism from it. That part proves the Thom isomorphism
 over Hausdorff, locally compact, second-countable bases by Tau Ceti's
 Mayer–Vietoris induction (`design/poincare-duals.md`, *Decisions*), and so
 waits for no issue of this extension. Issues 17–23 served the Whitney
-formula for $c_1$ alone, which Tau Ceti now proves over every base.
+formula for $c_1$ alone, which Tau Ceti now proves over every base, so they
+serve no milestone.
 
 ## Conventions
 
@@ -783,8 +789,7 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, for the value of
-`TauCeti.LocalOrientation.crossSign m 0`:
+in the second factor, which no file of the library uses any more (#15896):
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of
@@ -871,8 +876,8 @@ map induced by the coefficient associator and by the associator
 `(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign;
 and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
 with coefficients in `ULift ℤ` multiplied by
-`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for the value of
-`TauCeti.LocalOrientation.crossSign` in the file below. The
+`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for
+`SymplecticGeometry.localHomologyCross_assoc` in the file below. The
 chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 `SSet.shuffleAssocHomotopy` on singular chains, and
 `TopCat.shufflePairAssocHomotopy`, its descent to the relative chains.
@@ -886,15 +891,17 @@ The cross product of local orientations, for the Whitney file below:
 `SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
 orientations of vector spaces to a local orientation; and
 `TauCeti.LocalOrientation.cross`, with `cross_neg_left`, `cross_neg_right`,
-the naturality `cross_map_complZeroPairIso`, and the sign
-`TauCeti.LocalOrientation.crossSign m n` comparing it with
-`TauCeti.LocalOrientation.prod` (`coe_cross_eq_crossSign_smul`), whose value
-is not computed there.
+and the naturality `cross_map_complZeroPairIso`. The sign
+`(-1) ^ ((m + 1) * (n + 1))` comparing it with
+`TauCeti.LocalOrientation.prod` (`coe_cross_eq_neg_one_pow_smul`) is in
+`Cross/Sign.lean`, from Tau Ceti's
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`.
 
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 
 Tau Ceti's Mayer–Vietoris connecting morphism read through the pair of
-one piece, for computing `crossSign m 0` through the sphere generator:
+one piece, for reading the ordered product with the line on the sheets
+(`Orientation/Sheets.lean`) through the sphere generator:
 `TopCat.mayerVietorisδ_eq_singularHomologyδ_left`, the composite of
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
@@ -913,8 +920,8 @@ each followed by the inclusion of its pair into `(X, U ∩ V)`.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Suspension.lean`
 
-The sphere suspension read in the pair `(E, E ∖ {0})`, for computing
-`crossSign m 0`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
+The sphere suspension read in the pair `(E, E ∖ {0})`, for the sheets of
+`Orientation/Sheets.lean`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
 `p` its last vector, `E ∖ {0}` is covered by `SymplecticGeometry.complRay p` and
 `SymplecticGeometry.complRay (-p)`, the points off the open rays through `p` and
 `-p`. `SymplecticGeometry.mayerVietorisδ_singularHomologyδ_localOrientation`: the
@@ -1016,7 +1023,9 @@ dimensions are included (both sides vanish).
 
 ### Files of the extension
 
-These serve *The extension for `auxiliary/first-chern-class.md`* above.
+The last three serve *The extension for `auxiliary/first-chern-class.md`*
+above. The others are general results on covering dimension and on vector
+bundles that serve no milestone (*Finite trivializing covers*, above).
 Neither Mathlib nor Tau Ceti has a file or folder at these paths.
 
 #### `Topology/CoveringDimension/Basic.lean`
@@ -1095,14 +1104,11 @@ finite trivializing cover, from `exists_isSubordinate_card_finsupport_le`
 and `IsCompact.hasCoveringDimensionLE_finrank_of_chartedSpace`. Mathlib's instances
 make such a space locally compact, paracompact and normal.
 
-#### The tensor formula over a finite trivializing cover
+#### `Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`
 
-The merged statements that assume a compact normal base for a classifying
-map are generalized to a normal base and `HasFiniteTrivializingCover`
-hypotheses, and every use is updated:
-`SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` and
-`exists_complexEulerClass_eq_singularCohomologyMap_tautological`
-(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`).
+`SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin`: over a
+normal base, a line bundle with a finite trivializing cover is the
+pull-back of the tautological line of some `ℙ 𝕜 (Fin N → 𝕜)`.
 
 #### `Geometry/Manifold/Projectivization/HyperplaneClass.lean`
 
@@ -1143,7 +1149,8 @@ then imports `ChernClass/FirstChernClass.lean`.
   indices, the additive cohomology of $\mathbb CP^n$ and its comparison with
   `ℙ ℂ (Fin (n + 1) → ℂ)`, trivial embeddings and complements of bundles,
   tensor products of bundles, `Projectivization.twistCore`, Morse functions
-  and Poincaré–Hopf for their gradients; for the extension, its gap
+  and Poincaré–Hopf for their gradients; for the finite trivializing
+  covers, its gap
   trivializations of a partition of unity
   (`Topology/FiberBundle/GapTrivialization.lean`,
   `Topology/VectorBundle/Countable.lean`) and its embedding of a bundle with
@@ -1230,14 +1237,17 @@ at once.
 24. **The tensor formula over a finite trivializing cover.** The
     generalization of `ClassifyingMap.lean` and of
     `complexEulerClass_tensorProduct`, with their uses. Waits for 22.
+    Tau Ceti's `TauCeti.firstChernClass_tensorProduct_eq_add` has since
+    replaced the tensor formula.
 25. **The Whitney formula for $c_1$ over manifolds.**
     `Geometry/Manifold/VectorBundle/FirstChernClass.lean`. Waits for 23 and
-    24.
+    24. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` has since replaced
+    it, and the file is removed.
 26. **$c_1$ on projective space and the normalization of $h$.**
     `Geometry/Manifold/Projectivization/HyperplaneClass.lean` and the
     additions to `ChernClass/FirstChernClass.lean` and
     `Geometry/Manifold/Projectivization/ChernClass.lean`.
 
-With 25 and 26 merged the milestone *First Chern class of a complex vector
-bundle* is proved. *Complex blowup*'s `ChernClass.lean` waits for 25 and 26,
-not for the part as a whole.
+Issues 17–25 serve no milestone now. With 26 merged the milestone *First
+Chern class of a complex vector bundle* is proved. *Complex blowup*'s
+`ChernClass.lean` waits for 26, not for the part as a whole.

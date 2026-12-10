@@ -129,8 +129,8 @@ path: `(b, f A, f B)` lies in it exactly when `(b, A, B)` does. -/
 theorem map_mem_cayleyDomain_iff {S E : Type*} [Ring S] [Algebra ℝ S] [EquivLike E R S]
     [AlgEquivClass E ℝ R S] (f : E) {b : ℝ} {A B : R} :
     (b, f A, f B) ∈ cayleyDomain S ↔ (b, A, B) ∈ cayleyDomain R := by
-  simp only [mem_cayleyDomain, ← map_mul, ← map_one f, ← map_sub, ← map_cayleyFormula,
-    ← map_smul, isUnit_map_iff]
+  simp only [mem_cayleyDomain, isUnit_one_sub_map_mul_map_iff,
+    isUnit_one_sub_smul_cayleyFormula_map_iff]
 
 end Ring
 

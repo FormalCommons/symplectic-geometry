@@ -38,10 +38,12 @@ category over the commutative ring `ℤ`, the latter the structure that every pr
 has over `ℤ`. These two structures are not definitionally equal, but they are equal
 (`CategoryTheory.Linear.subsingletonInt`), and the identification transports classes along that
 equality, by `TopCat.singularCohomologyLinearCongr` (`LinearCongr.lean`). Tau Ceti gives the
-equivalence with its naturality, its Kronecker pairings and its compatibility with cup products
-(`TopCat.integralCohomologyEquiv_integralCup`); this file adds its values, its naturality and
-an external cup product read through its inverse. The values are read off Tau Ceti's
-definition, which is why the file imports all of
+equivalence with its value (`TopCat.integralCohomologyEquiv_apply`), its naturality, its
+Kronecker pairings and its compatibility with cup products
+(`TopCat.integralCohomologyEquiv_integralCup`); this file reads its values and those of its
+inverse through `TopCat.singularCohomologyLinearCongr`, and adds the naturality of its inverse and
+an external cup product read through that inverse. The Kronecker pairing of the unit class is read
+off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the file imports all of
 `TauCeti.AlgebraicTopology.Cohomology.IntegralCup`.
 
 ## Main definitions
@@ -244,9 +246,7 @@ theorem integralCohomologyEquiv_symm_apply (X : TopCat.{0}) (n : ℕ)
         Linear.preadditiveIntLinear (ModuleCat.of ℤ ℤ) integralCoeffIso.hom n
         (singularCohomologyLinearCongr (Subsingleton.elim ModuleCat.instLinear _) X (𝟙_ _) (𝟙_ _) n
           a) := by
-  rw [LinearEquiv.symm_apply_eq, integralCohomologyEquiv.eq_1]
-  simp only [Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom,
-    singularCohomologyChainCoefficientIso_inv, ConcreteCategory.comp_apply, eqToIso.hom]
+  rw [LinearEquiv.symm_apply_eq, integralCohomologyEquiv_apply]
   have h := ConcreteCategory.congr_hom (singularCohomologyChainCoefficientMap_comp_eqToHom X ℤ
     Linear.preadditiveIntLinear ModuleCat.instLinear (Subsingleton.elim _ _) (ModuleCat.of ℤ ℤ)
     integralCoeffIso.hom n)
