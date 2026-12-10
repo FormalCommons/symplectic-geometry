@@ -374,7 +374,34 @@ Each entry has this form:
 
 ## atlas/almost-complex-structures.md
 
-**Sources not read:** Chern1955, McDuffSalamon2017.
+**Sources not read:** Chern1955, GriffithsHarris1978, McDuffSalamon2017.
+
+### Hodge pieces are subspaces of de Rham cohomology, not Dolbeault groups
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Hodge decomposition on
+  closed Kähler manifolds*; Demailly2012, Chapter VI, Theorem (8.5), p. 311,
+  and (8.12), p. 313.
+- **Difference:** Demailly's $H^{p,q}(X;\mathbb C)$ is Dolbeault
+  cohomology, and Theorem (8.5) gives canonical isomorphisms
+  $H^k_{DR}(X;\mathbb C)\cong\bigoplus_{p+q=k}H^{p,q}(X;\mathbb C)$ and
+  $H^{q,p}\cong\overline{H^{p,q}}$; Corollary (8.7) adds that Bott–Chern
+  cohomology maps isomorphically onto both. The plan takes $H^{p,q}(M)$ to
+  be the classes of closed forms of type $(p,q)$, and remarks that this
+  agrees with Dolbeault cohomology. The library follows the plan:
+  `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`
+  (`Geometry/Manifold/DeRham/Kahler/Decomposition.lean`) is a subspace of
+  `complexDeRhamCohomology I M k`, and the milestone
+  `TauCeti.SmoothTwoForm.IsKahler.hodge_decomposition`
+  (`Kahler/HodgeNumbers.lean`) and `isHodgeDecomposition_hodgePiece` are
+  about these subspaces. Neither the library nor `design/hodge-theory.md`
+  compares them with Dolbeault or Bott–Chern cohomology (Tau Ceti's
+  `dolbeaultCohomology` needs a manifold modelled on `𝓘(ℂ, E)`), so the
+  library has the plan's statement but not the identification of its pieces
+  and Hodge numbers with Demailly's.
+- **Compared with:** Demailly2012, in the free copy that `references.bib`
+  links to (the version of June 21, 2012), pp. 311–313.
+- **Issue:** #16209.
 
 ### Hypersurfaces of degree zero are empty
 
