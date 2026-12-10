@@ -425,7 +425,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
   have : Nonempty ↥{x : M | s x = 0} := by
     obtain ⟨x⟩ := ‹Nonempty M›
     obtain ⟨m, hm⟩ := J.even_finrank x
-    have := PowerModel.finrank_real_eq_two k
+    have : Module.finrank ℝ (PowerModel k) = 2 := CharacterLine.finrank_real_eq_two _
     exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hβ hcurv hk
       hs).to_subtype
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE

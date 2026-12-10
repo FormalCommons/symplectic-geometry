@@ -928,7 +928,7 @@ map induced by the coefficient associator and by the associator
 and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
 with coefficients in `ULift ℤ` multiplied by
 `(ModuleCat.uliftTensorSelfIso ℤ).hom`, for
-`SymplecticGeometry.localHomologyCross_assoc` in the file below. The
+`SymplecticGeometry.localHomologyCrossAt_assoc` in the file below. The
 chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 `SSet.shuffleAssocHomotopy` on singular chains, and
 `TopCat.shufflePairAssocHomotopy`, its descent to the relative chains.
@@ -936,10 +936,10 @@ chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Cross/Basic.lean`
 
 The cross product of local orientations:
-`SymplecticGeometry.localHomologyCross`, Tau Ceti's local cross product
+`SymplecticGeometry.localHomologyCrossAt`, Tau Ceti's local cross product
 `TauCeti.localHomologyCross` along `{x}` and `{y}`, restricted to the local
 homology of `X × Y` at `(x, y)`;
-`SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
+`SymplecticGeometry.isLocalOrientation_localHomologyCrossAt`, that it carries local
 orientations of vector spaces to a local orientation; and
 `TauCeti.LocalOrientation.cross`. The sign
 `(-1) ^ ((m + 1) * (n + 1))` comparing it with
