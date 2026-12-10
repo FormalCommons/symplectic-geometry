@@ -276,6 +276,15 @@ variable {B F : Type*} {E : B → Type*}
   [IsManifold IF ∞ F] [FiberBundle F E] [ContMDiffFiberBundle ∞ F E IB IF]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {k : ℕ}
 
+/-- Pulling a smooth form on the base back along the `C^n` projection `projContMDiffMap n` is
+pulling it back along Tau Ceti's projection `TauCeti.ManifoldTotalSpace.proj F E`, whatever the
+smoothness proofs. -/
+theorem mpullback_projContMDiffMap {n : ℕ∞ω}
+    (h : ContMDiff (IB.prod IF) IB ∞ (projContMDiffMap n F E IB IF)) (a : SmoothForm IB B G k) :
+    SmoothForm.mpullback (projContMDiffMap n F E IB IF) h a =
+      SmoothForm.mpullback (proj F E) (contMDiff_proj ∞ F E IB IF) a :=
+  SmoothForm.mpullback_congr _ _ coe_projContMDiffMap a
+
 omit [IsManifold IB ∞ B] [IsManifold IF ∞ F] [ContMDiffFiberBundle ∞ F E IB IF] in
 /-- A section `τ` of a fibre bundle, differentiable at `x` as a map into the charted total space,
 pulls the pull-back `π^* a` of a form on the base back to `a` at `x`. -/

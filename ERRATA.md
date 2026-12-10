@@ -62,10 +62,11 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
 
 ### Complex structures on the zero space form one component
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*.
 - **Error:** the milestone says, with no bound on $n$, that the space of
@@ -81,7 +82,31 @@ Each entry has this form:
   `nat_card_connectedComponents_almostComplexStructure_stdSpace_of_isEmpty`:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
-- **Issue:** #16.
+- **Compared with:** the plan alone; McDuffSalamon2017, Propositions 2.5.1
+  and 2.5.2, was read in no copy.
+- **Issue:** #16, #16158.
+
+### Hörmander index: only its independence of the path
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the property on the dependence on the reference
+  Lagrangian; [RobbinSalamon1993], Theorem 3.5.
+- **Difference:** the milestone asks that $\mu(\Lambda,V_1)-\mu(\Lambda,V_0)$
+  depend only on $V_0$, $V_1$ and the two ends of $\Lambda$, and cites
+  Theorem 3.5 of Robbin–Salamon for it, which, by the plan's account, also
+  gives a formula for this Hörmander index when the Lagrangians are graphs.
+  The library proves the independence only:
+  `SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_sub_pathMaslovIndex`
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), a
+  conjunct of the milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`. Neither
+  the library nor `design/maslov-index.md` defines the Hörmander index as a
+  function of four Lagrangians or proves the formula for graphs. The
+  milestone's statement is met; the rest of Theorem 3.5 is not.
+- **Compared with:** the plan's account of [RobbinSalamon1993], Theorem 3.5,
+  in the milestone's list of sources; the paper itself was not read.
+- **Issue:** #16155.
 
 ### Lagrangian Grassmannian and U(n)/O(n) only as topological spaces
 
@@ -106,8 +131,28 @@ Each entry has this form:
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #16153.
 
+### Regular representatives: interior crossings not shown simple
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the existence of representatives with regular
+  crossings; [RobbinSalamon1993], Lemma 2.2.
+- **Difference:** by the plan's account, the perturbation of Lemma 2.2 gives,
+  besides regular crossings at the ends, simple crossings in the interior
+  (crossings where the intersection with the reference Lagrangian is a line).
+  The library's
+  `SymplecticGeometry.LagrangianGrassmannian.exists_homotopic_regular`
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Regular.lean`), a conjunct
+  of `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`,
+  gives a homotopic path with a smooth frame whose crossings are all regular,
+  as the milestone asks, and says nothing on their dimension.
+- **Compared with:** the plan's account of the proof of [RobbinSalamon1993],
+  Lemma 2.2, under the milestone; the paper itself was not read.
+- **Issue:** #16155.
+
 ### The fundamental group of U(n) in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Fundamental group of the
   unitary group*.
 - **Error:** the milestone asserts, with no bound on $n$, that the complex
@@ -117,10 +162,11 @@ Each entry has this form:
   `Matrix.symplecticGroup (Fin 0) ℝ` each have one element (the empty matrix),
   so their fundamental groups are trivial, while $\pi_1(S^1)\cong\mathbb{Z}$.
 - **Fix:** the *Unitary group topology* part of `DESIGN.md` states both
-  isomorphisms for $n\ge1$, the generality in which the book's argument
-  works; for $n=0$, next to them, the library proves that the fundamental
-  groups are trivial, which is the counterexample. For the unitary group
-  this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
+  isomorphisms for $n\ge1$, where the plan's proof route, through the
+  fibrations of $\mathrm{U}(n)$ over $S^1$ and of $\mathrm{SU}(n)$ over
+  $S^{2n-1}$, works; for $n=0$, next to them, the library proves that the
+  fundamental groups are trivial, which is the counterexample. For the
+  unitary group this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
   stated for a nonempty index type, with the counterexample
   `Matrix.UnitaryGroup.not_bijective_fundamentalGroupMap_detCircle_of_isEmpty`
   (`Analysis/Matrix/UnitaryGroup/FundamentalGroup.lean`); that the fundamental
@@ -135,7 +181,57 @@ Each entry has this form:
   search shows that the fundamental group is trivial for an empty index type.
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
+- **Compared with:** the plan alone; the counterexample is checked in Lean.
+  McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
+
+### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
+  space*.
+- **Difference:** from the stabilizer of $i\mathbb{1}$ the plan concludes
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are
+  isomorphic, without saying in which category. The milestone
+  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
+  proves that the stabilizer of `basePoint` in
+  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
+  the orbit map of `basePoint` induces a bijection
+  (`MulAction.ofQuotientStabilizer`) from the quotient by the stabilizer
+  onto the Siegel upper half space. It does not state that this bijection is
+  a homeomorphism or a diffeomorphism of homogeneous spaces. The plan can be
+  read either way.
+- **Compared with:** the plan alone.
+- **Issue:** #16162.
+
+### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
+  structures are standard*, the description of the component of $J_0$.
+- **Difference:** the plan describes the component of $J_0$ as the complex
+  structures compatible with an orientation of $\mathbb{R}^{2n}$ that it calls
+  standard. It fixes neither that orientation nor what compatibility means,
+  that is, the order in which a basis adapted to $J$ lists its vectors.
+  The library takes the interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$ together
+  with the symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`), which is the orientation of the
+  interleaved Darboux bases $(x_1,y_1,\dots,x_n,y_n)$; this is the fourth
+  conjunct of `complexStructures_classification`, from
+  `isPositivelyOriented_iff_orientation` and
+  `connectedComponent_stdComplexStructure`. It is also the complex orientation
+  that the identification $(x,y)\mapsto x+iy$ of the plan's conventions
+  gives. The other natural pairing, the block order
+  $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the orientation of the coordinate
+  basis $(x_1,\dots,x_n,y_1,\dots,y_n)$, describes the same component, since
+  $J_0x_j=y_j$. The two orientations, and the two orders, differ by the sign
+  $(-1)^{n(n-1)/2}$, so a statement in one convention translates into the
+  other by changing both together; for $n=1$ they agree. Only a mix of the
+  two conventions would leave out $J_0$, when $n\equiv2,3$ modulo $4$.
+- **Compared with:** the plan alone, and decision 6 of
+  `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16158.
 
 ## atlas/almost-complex-structures.md
 
@@ -212,12 +308,67 @@ Each entry has this form:
   (ii), was read in no copy.
 - **Issue:** #16204; #16284 completes the statement.
 
+### Sign of the de Rham class of the Fubini–Study form
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Fubini–Study form on
+  complex projective space*, the remark after the milestone that relates
+  the normalization to the hyperplane class $h$.
+- **Difference:** the plan concludes $[\omega_{\mathrm{FS}}]=\pi h$ from the
+  area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
+  has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
+  (`integralTopForm_mpullback_map_fubiniStudyForm` and
+  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
+  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
+  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
+  $-o$, not of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
+  $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
+  `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
+  $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
+  of the tangent bundle. The plan's equation is the library's for the
+  opposite pairing of de Rham classes with surfaces: where the plan has
+  $h$, read $-h$ in these two theorems. The form, its normalization and the
+  area of a line are the plan's; only the comparison of classes carries the
+  sign, as in the entries on the blowup form and on Lefschetz pencils under
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #8883, #16207.
+
 ## atlas/symplectic-group-actions.md
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
+### Clean reduction of Lagrangian submanifolds asks for a nonempty coisotropic submanifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Clean reduction of
+  Lagrangian submanifolds*.
+- **Difference:** the plan does not assume that $Q$ or $L\cap Q$ is
+  nonempty. If either is empty, its conclusions hold trivially, because
+  the image $\bar L$ is empty. The library's theorem
+  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`
+  assumes `[Nonempty N]` for the parametrization `f : N → M` of $Q$. Its
+  transverse clause, from
+  `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, also assumes
+  that the intersection `C` is nonempty. Both come from reading dimensions
+  off model spaces. When `N` is empty, nothing ties the dimension of its
+  model to those of `M` and of the Lagrangian, so the dimension $n-k$ of
+  the source does not follow from them. An empty `C` can be modelled on a
+  space of any dimension, so the source of `leafSpaceMk ∘ c` need not have
+  dimension $n-k$. The general and injective clauses allow an empty `C`.
+  The milestone *Regular coisotropic reduction* needs neither assumption.
+- **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
+  5.4.7, was not read.
+- **Issue:** #16161.
+
 ### The centre of the equivariant Darboux chart is a fixed point
 
+- **Kind:** `error`.
 - **Where:** `atlas/symplectic-group-actions.md`, *Equivariant Darboux
   theorem and quadratic local moment maps*.
 - **Error:** the milestone lets the point $p$ be any point of $M$, but asks
@@ -232,13 +383,111 @@ Each entry has this form:
   `TauCeti.SmoothTwoForm.IsSymplectic.exists_equivariant_darbouxChart` and
   `TauCeti.SmoothTwoForm.IsMomentMap.exists_weightModelChart`, which
   *Equivariant normal forms* translates (see `DESIGN.md`).
+- **Compared with:** the plan, and CannasdaSilva2001, Theorems 3.1.1 and
+  3.1.2, in the free copy that `references.bib` links to (the notes of
+  July 2001, pp. 33–34): both theorems take the centre of the chart to be a
+  point fixed by the group. GuilleminSternberg1990, which the plan cites
+  for the proof, was not read.
 - **Issue:** #2247.
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** McDuffSalamon2017, Thurston1976.
+**Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
+Sternberg1977, Thurston1976, Weinstein1978.
+
+### The flux group is the set of fluxes of smooth loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, the flux group $\Gamma_\sigma$
+  and its countability, used by *Coupling form of a symplectic connection*,
+  *Curvature identity for symplectic connections* and *Characterization of
+  Hamiltonian fibrations*; McDuff–Salamon [McDuffSalamon2017], Definition
+  10.2.9 and the countability of $\Gamma_\sigma$ stated after it.
+- **Difference:** the book defines $\Gamma_\sigma$ as the image under the
+  flux of the fundamental group of $\mathrm{Symp}_0$, the identity
+  component of the symplectomorphism group with its topology, so it uses
+  continuous loops in that group. It proves that $\Gamma_\sigma$ is
+  countable through the local contractibility of $\mathrm{Symp}_0$. The
+  library's flux group is instead Tau Ceti's `TauCeti.fluxGroup σ`, which is
+  not defined through a fundamental group: its elements are the fluxes of
+  diffeotopies, smooth in time and space, that preserve `σ` at every time
+  and end at the identity. A $C^\infty$ topology on diffeomorphism groups
+  is available (Tau Ceti's `Diffeomorph.weakWhitneyTopology`), but neither
+  the library nor Tau Ceti compares continuous loops in it with smooth ones,
+  and the library's proof of countability does not use it.
+  `TauCeti.countable_fluxGroup`
+  (`SymplecticGeometry/Geometry/Symplectic/Flux/Countable.lean`) proves
+  that this set is countable, for any closed `σ` on a closed manifold,
+  connected or not. Every smooth loop is a continuous loop in
+  $\mathrm{Symp}_0$ (`TauCeti.Diffeotopy.continuous_timeSlice`), so this
+  set lies in the book's $\Gamma_\sigma$. But neither the library nor its
+  design shows the reverse inclusion, which would need every continuous
+  loop in $\mathrm{Symp}_0$ to be homotopic to a smooth one. So the
+  library's countability is about a group that may be smaller than the
+  book's. Proposition 10.2.12 is not affected:
+  `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`
+  (`SymplecticGeometry/Geometry/Symplectic/Flux/Family.lean`) is about
+  smooth paths, as the book's is, and its proof needs only the
+  countability of the smaller group.
+- **Compared with:** the plan's account of the book
+  (`atlas/symplectic-fibrations.md`, its notes on the flux group and its
+  conventions) and `design/flux-homomorphism.md`, Decisions 1 and 4; the
+  book itself was not read.
+- **Issue:** #16177.
 
 ## atlas/constructing-symplectic-manifolds.md
+
+### Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends
+
+- **Kind:** `error`.
+- **Where:** [CieliebakEliashberg2012], §12.2, Lemma 12.7 (i), read with
+  the book's definition, just before Lemma 12.5, of two Weinstein
+  structures that agree up to scaling on a subset; the book invokes the
+  lemma in the proof of Theorem 13.6, for *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`,
+  in Chapter 14, and in the proof of Theorem 15.1 (§15.2).
+- **Error:** on a product cobordism $W = [a,d]\times\Sigma$ with
+  $\varphi(r,x) = r$ and $W' = ([a,b]\cup[c,d])\times\Sigma$, the lemma
+  lifts a path $W'_t$ of Weinstein structures on $W'$ with function
+  $\varphi$, starting at the restriction of a structure $W$, to a path
+  $W_t$ on $W$ with function $\varphi$, starting at $W$, whose
+  restriction to $W'$ is $W'_t$ up to scaling. By the book's definition,
+  agreeing up to scaling on a subset means that one structure is
+  $(C\omega, X, \varphi)$ for the other's $(\omega, X, \varphi)$ and a
+  single constant $C > 0$. Read so on $W'$, which has two components, (i)
+  is false. Take a closed manifold $\Sigma$ of dimension $2n - 1$ with a
+  contact form $\alpha$, $\lambda = e^r\alpha$ on $[0,3]\times\Sigma$,
+  $b = 1$, $c = 2$, and let $W'_t$ have the Liouville form
+  $e^{4t}\lambda$ on $[0,1]\times\Sigma$ and $\lambda$ on
+  $[2,3]\times\Sigma$; both have the Liouville field $\partial_r$, which
+  is gradient-like for $r$. If $W_t$ had the form $C_t e^{4t}\lambda$
+  near $\{1\}\times\Sigma$ and $C_t\lambda$ near $\{2\}\times\Sigma$,
+  Stokes' theorem on $[1,2]\times\Sigma$ would give
+  $\int (d\lambda_t)^n = C_t^n\,(e^{2n} - e^{n(1+4t)})
+  \int_\Sigma \alpha\wedge(d\alpha)^{n-1}$, which is not positive for
+  $t \ge 1/4$. But $(d\lambda_t)^n$ is a volume form for every $t$,
+  continuous in $t$ and positive at $t = 0$ for the orientation in which
+  that integral over $\Sigma$ is positive, so its integral is positive.
+  For $n = 1$, $\Sigma = S^1$ and $\alpha = d\theta$ this is the test of
+  #16139. With a constant for each end the path lifts: $e^{4t}\lambda$ on
+  all of $W$ is $W'_t$ on the lower end and $e^{4t}$ times it on the
+  upper one. The proof does not say which reading it gives: it first
+  multiplies the path on $W'$ by $e^{\sigma\circ\varphi}$ for an
+  increasing $\sigma$, and does not say how that factor is removed again
+  on $W'$.
+- **Fix:** the library does not use Lemma 12.7. At the top of each step
+  of row 19 of `design/stein-weinstein.md` it uses
+  `IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above`
+  (`Geometry/Symplectic/Weinstein/Handle/Homotopy/Collar/Top.lean`),
+  which keeps the given homotopy as it is below a regular collar and is
+  the starting structure scaled by $e^{Ct}$ above it: the reading with a
+  constant for each end, equal to $1$ at the lower one. Whether the uses
+  of Lemma 12.7 in the proof of Theorem 13.6, in Chapter 14 and in the
+  proof of Theorem 15.1 (§15.2) need only that reading was not checked.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §12.2, the definition before Lemma 12.5,
+  Lemma 12.7 and its proof.
+- **Issue:** #16148.
 
 ### Cieliebak–Eliashberg's Lemma 5.40 only at the real points of ℂⁿ
 
@@ -294,27 +543,88 @@ Each entry has this form:
 - **Kind:** `difference`.
 - **Where:** [CieliebakEliashberg2012], Theorem 13.9 and Theorem 1.1
   (a), for *Passage between Stein and Weinstein structures* in
-  `atlas/constructing-symplectic-manifolds.md`.
+  `atlas/constructing-symplectic-manifolds.md`; and the versions for
+  cobordisms, Theorems 13.4–13.6.
 - **Difference:** the book gives, on a Weinstein manifold
   $(V,\omega,X,\varphi)$, a Stein structure $(J,\varphi)$ with the same
   function, up to a target reparametrization that Theorem 1.1 leaves
   out of its notation, and a Weinstein homotopy to $W(J,\varphi)$ with
-  the function fixed. The theorem
-  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic` in
-  `design/stein-weinstein.md` (rows 20 and 21) gives a Stein function
-  `ψ` and a homotopy that need not fix the function, and `ψ` need not
-  be a reparametrization of the given one: rows 18g and 20b first make
-  the function Morse with distinct critical values, the one-level steps
-  of row 19 do not end at `κ 1 ∘ f` (*The comparison inside the handle*
-  there), and the end function is `exp ∘ f ∞`. The plan's milestone asks
-  only for a homotopy through Weinstein structures, so it can be read in
-  this weaker form or in the book's. Neither the book nor the design
-  assumes anything on the dimension.
+  the function fixed. In Theorem 13.9, $\varphi$ is an exhausting Morse
+  function (Definition 11.10). In Theorem 1.1 (a), $\varphi$ is an
+  exhausting generalized Morse function, since the introduction defines
+  Weinstein structures that way (p. 4); the remark after Corollary 13.7
+  (p. 274) extends that corollary to generalized Morse functions.
+  Theorems 13.4, 13.5 and 13.6 keep the function in the same way, within
+  an ambient complex structure, relative to the lower boundary, and for
+  families. The theorem
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`; rows 20 and 21 of
+  `design/stein-weinstein.md`), which is also the second conjunct of the
+  milestone
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`,
+  gives a Stein function `ψ` and a homotopy that need not fix the
+  function, and `ψ` need not be a reparametrization of the given one.
+  The plan's milestone asks only for a homotopy through Weinstein
+  structures, so it can be read in this weaker form or in the book's.
+  Neither the book nor the design assumes anything on the dimension.
+
+  The homotopy is that of
+  `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`
+  (`Geometry/Symplectic/Weinstein/Stein/Exhaustion.lean`), made of five
+  pieces, and four of them may change the function:
+  1. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` (row 18g)
+     perturbs the function near each birth–death point to make it Morse.
+     The library's Weinstein structures allow such points. Definition
+     11.10, and so Theorem 13.9, excludes them, but Theorem 1.1 (a)
+     admits them and keeps the function there, so this piece changes the
+     function in a case that Theorem 1.1 (a) covers.
+  2. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
+     (row 20b) moves the critical values apart, so that each step of the
+     induction crosses a single critical point.
+  3. The rescaling of the Liouville form,
+     `IsWeinsteinStructure.isWeinsteinHomotopy_rescale`, holds the
+     function fixed.
+  4. The induction over sublevels,
+     `IsWeinsteinStructure.nonempty_steinInduction` (row 19), crosses each
+     critical level by the route of #14240 (`design/stein-weinstein.md`,
+     *The route: a marked regular level and a scaled top*). A step starts
+     from the function $g$ of the current stage, which the earlier pieces
+     and steps may already have changed, and has its own marked regular
+     level $m$. It keeps the sublevel $\{g\le m\}$ as a set
+     (`SteinSublevelStep.preimage_Iic_ρ`), but its end function there
+     need not be a reparametrization of $g$; in particular it need not
+     be `κ 1 ∘ g` (*The comparison inside the handle* in the design).
+  5. `IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto` replaces
+     the limit function `f ∞` by `exp ∘ f ∞`. This is a change of
+     target, but `f ∞` need not be target equivalent to the given
+     function.
+
+  Why: across one critical level the book pulls the Stein structure back
+  by a diffeomorphism that takes the sublevels of the given function to
+  those of the $J$-convex one (Lemma 9.29), and then joins the result to
+  the given structure with the function fixed (Theorem 6.23 and
+  Corollary 12.3). The design calls this route (i)
+  (`design/stein-weinstein.md`, *The comparison inside the handle: the
+  marked regular level (#14240)*) and names three ingredients for it
+  that neither the library nor Tau Ceti has: Lemma 9.29, which compares
+  two functions across the critical level; a Morse lemma with
+  parameters, since near the critical point the function is the point
+  model of row 18d and not a reparametrization of the given one; and a
+  homotopy with fixed function across the critical level, where the
+  level is singular, built from the isotopies of contact structures that
+  the Gray theorems (`Geometry/Contact/Gray.lean` and Tau Ceti's) give
+  on the regular levels only. The marked regular level reuses the rows
+  already built inside the handle and gives all that the induction
+  needs, so it was taken instead.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
-  `references.bib`: Theorem 1.1, Section 13.2, the proofs of
-  Theorems 13.4 and 13.5 and of Proposition 13.12, and the proof of
-  Theorem 8.16, along which the book derives Theorem 13.9.
-- **Issue:** #16106.
+  `references.bib`: Theorem 1.1 (a) with the convention on target
+  equivalence just before it and the definition of a Weinstein structure
+  (p. 4), Definition 11.10, Section 13.2 with Theorems 13.4–13.6 and
+  13.9, the proofs of Theorems 13.4 and 13.5 and of Proposition 13.12,
+  the remark after Corollary 13.7 (pp. 273–274), and the proof of
+  Theorem 8.16, along which the book derives Theorem 13.9; and, for the
+  three ingredients of route (i), `design/stein-weinstein.md`.
+- **Issue:** #16106, #16143.
 
 ### Cieliebak–Eliashberg's Theorem 5.53 only on compact sets
 
@@ -510,17 +820,52 @@ Each entry has this form:
     They are a record, not work left for this milestone.
 - **Issue:** #14637, #14655, #15090.
 
+### Lemma 7.1.25 is stated for smooth families of ball embeddings
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Uniqueness of
+  the symplectic blowup*, the paragraph on simply connected $M$, and
+  [McDuffSalamon2017], Lemma 7.1.25, which it cites.
+- **Difference:** the plan states that, for simply connected $M$, the
+  inclusion of the symplectic embeddings of $B(\lambda)$ centred at $p_0$
+  into all of them induces a bijection of path components, and derives the
+  isotopy of the blowup forms from it. The library puts no topology on
+  spaces of embeddings, so the bijection is not stated. What it proves is
+  the injectivity, for smooth families over `unitInterval`:
+  `exists_based_family_of_family`
+  (`Geometry/Symplectic/IsotopyExtension/Ball/Based.lean`) replaces a
+  smooth family of ball embeddings whose two ends are centred at $p_0$ by
+  one with the same ends that is centred at $p_0$ at all times; two based
+  embeddings joined only by a continuous path of embeddings are not
+  covered. The consequence for the blowup is
+  `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
+  every ball embedding is joined by a smooth family to one centred at
+  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
+  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
+  give it as it stands: it needs a second embedding of the same radius,
+  and agrees with it only on a small ball. The route is the one inside its
+  proof, a compactly supported Hamiltonian diffeotopy that moves the
+  centre to $p_0$, composed with the embedding.
+  `design/symplectic-blowup.md` leaves that corollary to a later proof that
+  needs it.
+- **Compared with:** the plan alone, with its account of
+  [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
+  `references.bib` gives no free one.
+- **Issue:** #16183, #16280.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the genus of the regular
   fibre closures and the number of singular fibres; and, in
   `design/lefschetz-pencils.md`, `two_mul_genus_sub_two` in the section on
   `Lefschetz/FiberClosure.lean`, and `card_criticalPoints` and
   `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil.lean`.
-- **Error:** a sign convention that follows from the one in the entry
-  below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$ for an
-  integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
+- **Difference:** a sign convention, which follows from the one in the
+  entry below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$
+  for an integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
   regular fibre closures $\Sigma$ satisfy $i_*[\Sigma]=(-k\,a)\frown[M]$, so
   $\langle c_1,i_*[\Sigma]\rangle=-k\langle c_1\smile a,[M]\rangle
   =k\langle K\smile a,[M]\rangle$; adjunction, in the form
@@ -532,8 +877,8 @@ Each entry has this form:
   with a line as minus the area), $K=-3h$, $m=1$ and
   $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
   $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not.
-- **Fix:** `two_mul_genus_sub_two` (in
+  the page's does not. The library takes its own sign:
+  `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
@@ -546,22 +891,30 @@ Each entry has this form:
   (`card_criticalPoints`), since $\chi(\widetilde M)=\chi(M)+mk^2$ equals
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
-  the library's lift, the page's signs give $12$ and $27$.
+  the library's lift, the page's signs give $12$ and $27$. The reason is
+  that the library pairs de Rham classes with surfaces the opposite way,
+  so that the page's integral lift is the library's $-a$; with that
+  translation the page's formulas and the library's say the same thing.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12513, #12643.
 
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the class of the regular
   fibre closures; and the item *Fibres in real homology* of
-  `design/lefschetz-pencils.md`, which reads that class as the equation
-  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
+  `design/lefschetz-pencils.md`, which reads that class through an
+  equation in $H_2(M;\mathbb R)$ and, under the library's signs, states it
+  as $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, where
+  $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
   the milestone `exists_isLefschetzPencil` in the section on
   `Lefschetz/Pencil.lean` of that file.
-- **Error:** not a mathematical error but a sign convention. The page gives
-  the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
-  the library's conventions, with the fundamental classes of
+- **Difference:** a sign convention. The page gives the class of each
+  regular fibre closure as $\mathrm{PD}(k[\omega])$; under the library's
+  conventions, with the fundamental classes of
   `toHomologicalOrientation` for the symplectic orientations, that
   equation is false. The fibre closure $\bar F$ is the zero set of a
   section of the $k$-th power of the prequantum bundle of an integral lift
@@ -573,21 +926,26 @@ Each entry has this form:
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
   real homology. If both equations held, $i_*[\bar F]$ would equal its own
-  negative there, which is impossible.
-- **Fix:** `eventually_exists_isLefschetzPencil_of_integral` (in
+  negative there, which is impossible. The library takes the opposite
+  sign: `eventually_exists_isLefschetzPencil_of_integral` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces. The
+  statement for the opposite pairing of de Rham classes with surfaces,
+  under which the page's integral lift is the library's $-a$. The
   sign is the one `exists_symplecticHypersurface` already has for
   Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12512, #12647.
 
 ### Sign of the exceptional class in the class of the blowup form
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Symplectic
   structure on the almost complex blowup*, the item on the cohomology class,
   and *Ball embeddings give symplectic forms on the blowup*, whose class
@@ -623,7 +981,39 @@ Each entry has this form:
   `Blowup.firstChernClass_normalComplexStructure_divisorRealEmbedding`). The
   sign appears only when integral classes are compared with de Rham
   integration.
+- **Compared with:** the plan alone, with its account of the convention for
+  $e$ in [McDuffSalamon2017], p. 311, and of (7.1.30); the book was read in
+  no copy, since `references.bib` gives no free one.
 - **Issue:** #8166.
+
+### The normal bundle of the divisor of a weighted blowup is a real isomorphism
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Symplectic
+  blowup along a ball*, the item on the exceptional divisor, after
+  [McDuffSalamon2017], (7.1.14).
+- **Difference:** the plan says that the divisor $Z$ of the blowup
+  $\widetilde M_\psi$ has normal bundle $L$, the tautological line bundle.
+  The milestone `WeightBlowup.isSymplectic_form_and_divisor`
+  (`Geometry/Symplectic/Blowup/Weight/Collapse.lean`) gives, at each line
+  $\ell$, an $\mathbb R$-linear isomorphism from the normal space of $Z$
+  (Tau Ceti's `NormalSpace` of the immersion, a real vector space) onto
+  $\ell$, such that these maps form a continuous map of total spaces and
+  send the normal class of each tangent vector of the model at the zero
+  section to its image under the differential of the blowdown. That last
+  property determines the maps, but the statement says neither that they
+  are smooth nor that they are complex linear for a complex structure on
+  the normal bundle, so it gives an isomorphism of continuous real vector
+  bundles of rank two, not of complex line bundles. Nor does it say that
+  they preserve the orientations given by the symplectic normal forms. The
+  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
+  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
+  smooth fibrewise isomorphism that preserves them, so the milestone does
+  not show that the library's blowup meets the hypothesis of its blowdown.
+- **Compared with:** the plan alone, with its account of
+  [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
+  `references.bib` gives no free one.
+- **Issue:** #16183, #16281.
 
 ### The parametric h-principle on open manifolds is a weak equivalence
 
@@ -655,6 +1045,7 @@ Each entry has this form:
 
 ### The pointwise connected-sum obstruction in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Pointwise
   connected-sum obstruction for symplectic forms*.
 - **Error:** the milestone excludes only the dimensions $2n=2$ and $2n=6$,
@@ -670,7 +1061,47 @@ Each entry has this form:
   `exists_isSymplectic_connectedSum_of_eq_zero` proves that for $n=0$ the
   symplectic form and both homotopies always exist (both in
   `Geometry/Symplectic/Sum/Pointwise.lean`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Lemma 7.2.2, was
+  read in no copy.
 - **Issue:** #3447.
+
+### The rational elliptic surface is the total space of the Hesse pencil
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Fundamental
+  group after summing with the rational elliptic surface*.
+- **Difference:** the plan builds $E(1)$ by blowing up $\mathbb CP^2$ in the
+  nine base points of a cubic pencil. Its statement takes a smooth fibre
+  $T$ and asks that $T$ and $T'$ be identified symplectically once the areas
+  agree. This can be read in two ways: for some smooth fibre and some such
+  identification, or for every fibre, identification and framing. The
+  library proves the first reading only, for its own model of $E(1)$, and
+  the experts may decide which reading the plan means. Its $E(1)$ is the
+  hypersurface $s(x^3+y^3+z^3)+t\,xyz=0$ of
+  $\mathbb CP^2\times\mathbb CP^1$, the total space of the Hesse pencil
+  (`SymplecticGeometry.rationalEllipticSurface`, in
+  `Geometry/Symplectic/Sum/RationalEllipticSurface/Basic.lean`), with the
+  pull-back of $\omega_{\mathrm{FS}}\oplus\omega_{\mathrm{FS}}$ as its
+  form. Its torus is the one fibre over $[1:0]$, the Fermat cubic
+  (`rationalEllipticSurface.fibreEmbedding`), identified with the standard
+  torus by one chosen diffeomorphism
+  (`rationalEllipticSurface.torusDiffeomorph`, from Moser's theorem), and
+  framed by one chosen framing, built from the affine coordinate of the
+  base (`rationalEllipticSurface.OnModel.torusFraming`). The milestone
+  `SymplecticGeometry.fibreSum_fundamentalGroupMulEquiv` is stated for the
+  sum with this framed torus only. It holds for any framing of the torus
+  in $X$, any radii $0\le\delta<\varepsilon$, and any product
+  neighbourhoods on both sides. That the total space of a
+  pencil with nine distinct base points is the blowup of $\mathbb CP^2$ at
+  them is classical, but the library proves neither this nor a
+  diffeomorphism with the surface of another pencil, nor the statement for
+  another fibre, identification or framing. The total space was taken so
+  that the part waits for no part on blowups (*The rational elliptic
+  surface* in *Departures from the plan's advice* of `DESIGN.md`, and
+  Decisions 4 and 6 of `design/symplectic-sums.md`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Exercise 7.2.6 and
+  Example 7.1.7, was read in no copy.
+- **Issue:** #16185.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
@@ -729,6 +1160,100 @@ Each entry has this form:
   application of `exists_convexShapeFamily_surround`) are both the line
   `s = 64 t + 1` where `γ² ≤ t`.
 - **Issue:** #9005.
+
+### The fibre metric in Lemma 12.8 (i) and (iii)
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §12.3, Lemma 12.8 (i) and (iii) and their proof (p. 259 and 260),
+  for the lift `Ŷ = p ∂_p + z ∂_z / 2 + X_H`, `H = ⟨p, Y(q)⟩`, and
+  `ρ = |p|² + |z|²`, the norm of `p` coming from a Riemannian metric on `L`
+  that the book introduces before the lemma without tying it to `Y`.
+- **Error:** the lemma assumes only that the eigenvalues of `DY` at the
+  zeros of `Y` have real part `< 1`, and claims in (i) that
+  `Ŷ · ρ ≥ ε ρ` near `K` for some `ε > 0`, and in (iii) that `Ŷ` is
+  gradient-like for `ψ̂ = ψ + ρ` near `K` when `Y` is gradient-like for `ψ`.
+  In coordinates the `p`-component of `Ŷ` is `(I - DY(q)ᵀ) p`. The proof
+  passes from the eigenvalues of `I - DY(q)` having real part at least `ε`
+  near `K` to `⟨p, (I - DY(q)) p⟩ ≥ ε |p|²` in normal coordinates at `q`.
+  That step fails in two ways.
+  1. *At a zero, for a metric not adapted to `Y`.* A lower bound on the real
+     parts of the eigenvalues does not bound the quadratic form, which
+     depends on the symmetric part. Take `L = ℝ²` with the Euclidean metric,
+     `ℓ = 0` and `Y q = M q` with `M = [[1/2, 3], [0, 1/2]]`, whose only
+     eigenvalue is `1/2`. At `q = 0` and `p = (1, 1)`,
+     `⟨p, (I - Mᵀ) p⟩ = -2`, so `Ŷ · ρ = -4 s² = -2 ρ` at `(0, s p)` for
+     every `s ≠ 0`, and (i) fails near `K = {0}`. With `ψ q = ⟨q, S q⟩`, `S`
+     positive definite with `Mᵀ S + S M` positive definite, `Y` is
+     gradient-like for `ψ`, while `Ŷ · ψ̂ = -4 s² < 0` at `(0, s p)`, where
+     `Ŷ ≠ 0`, so (iii) fails too. This is the example of row 18e in
+     `design/stein-weinstein.md`. It rules out reading the lemma for every
+     Riemannian metric, the Euclidean one included, or for a metric fixed
+     before `Y`.
+  2. *Away from the zeros, for every metric.* The hypothesis concerns only
+     the zeros of `Y`, but the proof uses the eigenvalue bound on all of a
+     neighbourhood of `K`. Take `L = ℝ²`, `ℓ = 0`, `J` the rotation by a
+     right angle and `Y q = (|q|² - 1) q + J q`. Its only zero is `0`, where
+     `DY = J - I` has eigenvalues `-1 ± i`, so the hypothesis holds. The
+     unit circle `K` is a periodic orbit of period `T = 2π`, and its
+     multipliers are `1` and `exp ∫₀ᵀ div Y = e^{4π}`, since `div Y = 2` on
+     the circle. For any metric, with `G(q)` its matrix on covectors, along
+     the cotangent lift `p' = -DYᵀ p` of an orbit one has
+     `Ŷ · ρ = 2 ρ + (d/dt) ρ`. If `Ŷ · ρ ≥ ε ρ` held near `K`, then
+     `ρ(T) ≥ e^{(ε - 2) T} ρ(0)` along the lift of the circle. But the lift
+     of the return map is `Φ(T)^{-T}`, which has the real eigenvalue
+     `e^{-4π} = e^{-2T}`, and along its eigenvector
+     `ρ(T) = e^{-4T} ρ(0)`. So no Riemannian metric on `L` gives (i) near
+     this `K`. Here `Y` is gradient-like for no function, so (iii) is not
+     affected.
+
+  What the proof does justify is a metric adapted to `Y` at its zeros. At a
+  zero `q₀` the eigenvalues of `I - DY(q₀)` have positive real part, so
+  there is a scalar product `P` with `P(p, (I - DY(q₀)ᵀ) p) > 0` for
+  `p ≠ 0`, a Lyapunov form of `I - DY(q₀)ᵀ`. For a metric equal to such a
+  `P` at `q₀`, the book's computation gives the inequality of (i) on a
+  neighbourhood of `q₀`. If `Y` is gradient-like for `ψ` and has finitely
+  many zeros in `K`, (i) holds near all of `K` for the conformal metric
+  `e^{C ψ} G₀`, where `G₀` is constant and Lyapunov as above near each
+  zero, and `C` is large. Writing `S_G = 2 G + (d/dt) G` along the lift,
+  one has `S_{e^{Cψ} G₀} = e^{C ψ} (C (Y · ψ) G₀ + S_{G₀})`. Here `Y · ψ ≥ 0`
+  everywhere and `S_{G₀} > 0` near the zeros, while `Y · ψ` has a positive
+  lower bound on the rest of `K`. This metric is not in the book. For (iii)
+  the inequality of (i) is needed only near the zeros, since at a point of
+  `L` where `Y ≠ 0` one has `Ŷ · ψ̂ = Y · ψ > 0` and that is an open
+  condition. So (iii) holds for every metric that is Lyapunov in this sense
+  at each zero of `Y` in `K`.
+- **Fix:** on `ℝᵏ`, the library proves (iii), and the nullity and the
+  stable dimension of (ii), but not (i). In place of the metric it uses a
+  constant bilinear form `P`, under hypotheses that differ from result to
+  result (`Geometry/Symplectic/Weinstein/Handle/Homotopy/IsotropicLift.lean`,
+  row 18e of `design/stein-weinstein.md`).
+  - For (iii), `exists_nhds_isGradientLike_isotropicLiftField` takes one
+    symmetric `P` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero
+    `x₀` of `Y` in `K`, and puts `P(y, y)` in place of `|p|²` in `ψ̂`.
+    Without such a hypothesis the conclusion fails, as example 1 shows.
+  - For (ii), the results concern one point `x` of the core, which need
+    not be a zero of `Y`, with no `K`.
+    `finrank_ker_fderiv_isotropicLiftField_modelDisc` takes any bilinear
+    `P` with the positivity above at `x`, and
+    `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
+    symmetric positive definite one.
+
+  A positive definite `P` with that positivity at `x₀` exists exactly when
+  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
+  there. So at a single zero the hypotheses of both results for (ii) can be
+  met wherever the book's hypothesis holds. The result for (iii) is not
+  comparable with the corrected lemma. It says less, since a single `P`
+  must serve at every zero in `K`, while a metric adapted to `Y` may change
+  from zero to zero. It also says more, since it does not ask `P` to be
+  positive: for `k = 1`, `DY(x₀) = 2` and `P = -1`, one has
+  `P(y, y - 2 y) = y² > 0`, so it applies at a zero where the book's
+  hypothesis fails. No result of the library uses the lift: row 18f does
+  without it.
+- **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
+  free version linked from `references.bib` and the open-access copy of the
+  published book (https://d-nb.info/1245792601/34), which agree here.
+- **Issue:** #16147.
 
 ### The local normal form needs forms of the same orientation
 
@@ -837,3 +1362,164 @@ Each entry has this form:
   89–90 for Proposition 4.33); the two steps were reported in point 2 of a
   comment of 2 December 2026 on #13164.
 - **Issue:** #16146.
+
+### The surrounding domain of Theorems 8.4 and 8.5 (c) need not contain the old one
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Definition 8.2, Theorem 8.4 and Theorem 8.5 (c).
+- **Difference:** in the book `W` is a cobordism whose lower boundary
+  `∂₋W` is J-concave. By Definition 8.2, Theorem 8.4 gives, inside any
+  neighbourhood `U` of `∂₋W ∪ Δ`, a J-convex hypersurface that bounds a
+  domain lying in `U` and containing `∂₋W ∪ Δ`; Theorem 8.5 (c) gives such a
+  hypersurface as a level of its function `ψ`. In the library the old
+  domain is the sublevel `{φ ≤ 0}` and `∂₋W` is the level `{φ = 0}`, so the
+  book's domain, together with `{φ ≤ 0}`, is a new sublevel that contains
+  all of `{φ ≤ 0}` and the disc and lies in `{φ ≤ 0} ∪ U`.
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) give the disc
+  in `{ψ < 0}` and `ψ = h ∘ φ` near every point off `U`, with `h 0 = 0`
+  and `h' > 0`; so `{ψ ≤ 0}` agrees with `{φ ≤ 0}` off `U` and lies in
+  `{φ ≤ 0} ∪ U`, but nothing is said at the points of `{φ ≤ 0}`, or of
+  `{φ = 0}`, in `U` off the disc. The relative surrounding of rows 19h5
+  and 19h6, `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Relative/Basic.lean`), gives
+  the disc and the points of `{φ ≤ 0}` off `U` in `{ψ' < c₀}`, with
+  `{ψ' ≤ c₀}` compact; it also gives `ψ' = φ' = φ ≤ 0 < c₀` on a given
+  compact `K ⊆ {a₀ ≤ φ ≤ 0}`. It states neither that the rest of
+  `{φ ≤ 0}`, beyond `K`, lies in `{ψ' ≤ c₀}` nor that `{ψ' ≤ c₀}` lies in
+  `{φ ≤ 0} ∪ U`.
+  `design/stein-weinstein.md` (*Comparison with `φ`*, under issue 14d)
+  looked for two sufficient conditions for `{φ ≤ 0} ⊆ {ψ ≤ 0}` near the
+  boundary sphere of the disc, where `ψ = h ∘ f` and the model `Ψ` is read
+  through the chart `Φ` along the disc: (P1) `Ψ ≤ Ψst` on the handle
+  `H γ`, and (P2) `(1 + Ψst) ∘ Φ.symm ≤ 0` wherever `φ ≤ 0` near the
+  sphere. For (P1), with the standard function `Ψst = a t - s`, the level
+  `-1` of the `Ψ` that extends the collar (`exists_modelSurround`) has
+  points of `H γ` with `s = 64 t₁ + 1`, where
+  `Ψst = (a - 64) t₁ - 1 < -1`, so (P1) fails for every `a < 64`; the
+  library's model takes the coefficient `64` (`modelHandle k m 1 64`), and
+  there the statement of `exists_modelSurround_comp_modelChart_symm` does
+  not give (P1), which is neither proved nor refuted. (P2) can fail for
+  charts that the hypotheses allow: near `0` in `ℂ²`, the boundary
+  `Re z₁ = |z₂|² + 2 Re (z₂²)` is J-convex, its Levi form on the complex
+  tangent line being `|dz₂|²`, but its transverse quadratic part is
+  `-|w|²` along imaginary `w`, below the model's `64 t`, and no
+  complex-linear frame removes the term `Re (z₂²)`. So the containment
+  argument stops there. Whether a second-order holomorphic correction of
+  `Φ` along the core gives (P2) is open. No error of the book is claimed:
+  it deduces Theorem 8.4 from Theorem 8.5 through Lemma 8.7, a route the
+  library does not take.
+- **Compared with:** [CieliebakEliashberg2012] itself, Definition 8.2 and
+  Theorems 8.4 and 8.5 (pp. 156–157), in the open-access copy of the
+  published book (https://d-nb.info/1245792601/34); and, for (P1) and
+  (P2), the account in `design/stein-weinstein.md`, *Comparison with `φ`*
+  under issue 14d and step 4 of the route of row 14d7.
+- **Issue:** #16144.
+
+### The surrounding has no homotopy from the given function (Theorem 8.5)
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5, the homotopy `ψ_t`.
+- **Difference:** Theorem 8.5 also gives a homotopy `ψ_t`, `t ∈ [0, 1]`,
+  of J-convex functions with its properties (a) and (b), from `ψ₀ = φ` to
+  `ψ₁ = ψ`. `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical` give only the end
+  function, and the model of Corollary 4.4 is stated without its homotopy
+  too. For `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, the
+  entry *Cieliebak–Eliashberg's Theorem 8.5 in a relative form* (#16215)
+  records that it gives no homotopy. `design/stein-weinstein.md` (the entry of
+  `Surround/Basic.lean`) states neither Theorem 8.5 nor its homotopies.
+  The Weinstein homotopy of
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround`
+  (`Geometry/Symplectic/Weinstein/Handle/SteinSurround.lean`) is the
+  deformation to the Stein germ that comes before the surrounding; it does
+  not join `ψ'` to the germ through J-convex functions.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding is not J-orthogonal to a larger totally real submanifold
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, the last sentences of Theorems 8.4 and 8.5.
+- **Difference:** both theorems add a conditional conclusion for a totally
+  real submanifold `L ⊃ Δ` with `dim L > dim Δ`: in Theorem 8.4, if `L` is
+  J-orthogonally attached to `∂₋W`, the surrounding hypersurface can be
+  taken J-orthogonal to `L`; in Theorem 8.5, if `L` is J-orthogonal to
+  every regular level of `φ`, so can every `ψ_t`.
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical` have no such `L`: they
+  concern the disc `ι` alone. For
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, the entry
+  *Cieliebak–Eliashberg's Theorem 8.5 in a relative form* (#16215) records
+  the same.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorems 8.4 and 8.5
+  (pp. 156–157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding keeps the critical point and its stable disc only in part (Theorem 8.5 (b))
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5 (b).
+- **Difference:** in Theorem 8.5 (b), the restriction of `ψ` to the region
+  `N ⊂ U` of the modification has `p` as its only critical point, and the
+  stable disc of `p` for `ψ` is `Δ`. In the library,
+  `IsJOrthogonallyAttached.exists_surround_critical` gives, within
+  `{ψ ≤ 0}` only, that each critical point is `ι 0` or a critical point of
+  `φ` near which `ψ = h ∘ φ`, which may lie in `U`; that `ι 0` is
+  nondegenerate of index `dim F`; and that `ψ ∘ ι` strictly decreases along
+  each radius of the disc. `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`
+  gives that `ι 0` is the only critical point of `ψ'` in
+  `U ∩ {ψ' ≤ c₀}`, and that `ψ' = φ'` near the closed disc. Neither says
+  anything of critical points in `U` above the sublevel, nor that the disc
+  is the stable disc of `ι 0` for the gradient of the new function. Row 19n
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround`)
+  records only that the stable set, for the Liouville field of the end
+  structure, of each critical point `q` with `ψ' q ≤ c₀` lies in the open set where
+  the structure is unchanged.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding of Theorem 8.5 starts from a germ and agrees with it in part
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5, its hypotheses and (a).
+- **Difference:** Theorem 8.5 starts from a J-convex Morse function `φ`
+  on all of `W`, constant on `∂₋W` without critical points there, and a
+  critical point `p` all of whose backward gradient trajectories reach
+  `∂₋W`, with stable disc `Δ`. Its `ψ` has J-convex levels on all of `W`
+  and, by (a), equals `φ` near `∂₋W` and outside a neighbourhood `N ⊂ U`
+  of `Δ`, and is target equivalent to `φ` near `Δ`. In
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical` the function `φ` is
+  smooth on all of `M` but assumed strictly plurisubharmonic only on
+  `{φ ≤ 0}`, and `ψ` is not related to it near the disc; `ψ` is the convex
+  reparametrization `h ∘ φ`, not `φ`, off `U`, and `ψ` is strictly
+  plurisubharmonic only on `{ψ ≤ 0}`. The entry *Cieliebak–Eliashberg's
+  Theorem 8.5 in a relative form* (#16215) compares
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm` with the same
+  theorem: it starts from a second function near the disc, is a
+  reparametrization of `φ` off `U`, and is strictly plurisubharmonic only
+  on a sublevel. Beyond that entry: its given function `φ'` equals `φ` on
+  `{φ ≤ 0}`, with `φ' (ι x) = φ' (ι 0) (1 - ‖x‖²)` and a Hessian at `ι 0`
+  that splits definitely along the disc, and `ι` is not assumed to be a
+  stable disc. Its `ψ'` equals `φ'` on an open set containing the closed
+  disc (equality, which is more than target equivalence), the points of
+  `{a₀ ≤ φ ≤ 0}` off `U` and a given compact set. At the points off `U`
+  where `φ > 0`, and near the points of `{φ = 0}` in `U` off the disc and
+  that compact set, nothing ties `ψ'` to `φ` or `φ'` beyond the lower
+  bound `a₂ ≤ ψ'` wherever `a₂ ≤ φ`.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
