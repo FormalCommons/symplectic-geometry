@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Equivariant
 
 /-!
 # Maps of unitary frame bundles from symplectic maps of Hermitian line bundles
@@ -196,17 +196,13 @@ theorem diffeomorphicOver_associatedBundle_of_real_inner_I_smul {Ψ : ∀ x, V x
       (fun p : TotalSpace F V ↦ TotalSpace.mk' F' p.proj (Ψ p.proj p.snd))) :
     ManifoldTotalSpace.DiffeomorphicOver (I.prod IX) (I.prod IX) ∞
       X (AssociatedBundle Circle (Fiber ℂ F V ℂ) X)
-      X (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) X) := by
-  refine ManifoldTotalSpace.diffeomorphicOver_iff.2
-    ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := IX) (MonoidHom.id Circle)
-      (symplecticFrameMap F' Ψ) (fun b p g ↦ symplecticFrameMap_op_circle_smul hΨ b g p)
-      (by
-        rw [← ManifoldTotalSpace.fiberwiseMap_eq]
-        exact contMDiff_symplecticFrameMap hΨ hs)
-      (fun _ _ ↦ rfl), ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
-  obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
-    ManifoldTotalSpace.proj_homeomorph_apply]
+      X (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) X) :=
+  AssociatedBundle.diffeomorphicOver_of_equivariant (IF := IX) (MonoidHom.id Circle)
+    (symplecticFrameMap F' Ψ) (fun b p g ↦ symplecticFrameMap_op_circle_smul hΨ b g p)
+    (by
+      rw [← ManifoldTotalSpace.fiberwiseMap_eq]
+      exact contMDiff_symplecticFrameMap hΨ hs)
+    (fun _ _ ↦ rfl)
 
 end Associated
 
