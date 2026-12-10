@@ -576,6 +576,40 @@ Each entry has this form:
     They are a record, not work left for this milestone.
 - **Issue:** #14637, #14655, #15090.
 
+### Lemma 7.1.25 is stated for smooth families of ball embeddings
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Uniqueness of
+  the symplectic blowup*, the paragraph on simply connected $M$, and
+  [McDuffSalamon2017], Lemma 7.1.25, which it cites.
+- **Difference:** the plan states that, for simply connected $M$, the
+  inclusion of the symplectic embeddings of $B(\lambda)$ centred at $p_0$
+  into all of them induces a bijection of path components, and derives the
+  isotopy of the blowup forms from it. The library puts no topology on
+  spaces of embeddings, so the bijection is not stated. What it proves is
+  the injectivity, for smooth families over `unitInterval`:
+  `exists_based_family_of_family`
+  (`Geometry/Symplectic/IsotopyExtension/Ball/Based.lean`) replaces a
+  smooth family of ball embeddings whose two ends are centred at $p_0$ by
+  one with the same ends that is centred at $p_0$ at all times; two based
+  embeddings joined only by a continuous path of embeddings are not
+  covered. The consequence for the blowup is
+  `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
+  every ball embedding is joined by a smooth family to one centred at
+  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
+  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
+  give it as it stands: it needs a second embedding of the same radius,
+  and agrees with it only on a small ball. The route is the one inside its
+  proof, a compactly supported Hamiltonian diffeotopy that moves the
+  centre to $p_0$, composed with the embedding.
+  `design/symplectic-blowup.md` leaves that corollary to a later proof that
+  needs it.
+- **Compared with:** the plan alone, with its account of
+  [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
+  `references.bib` gives no free one.
+- **Issue:** #16183, #16280.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
 - **Kind:** `difference`.
@@ -667,6 +701,7 @@ Each entry has this form:
 
 ### Sign of the exceptional class in the class of the blowup form
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Symplectic
   structure on the almost complex blowup*, the item on the cohomology class,
   and *Ball embeddings give symplectic forms on the blowup*, whose class
@@ -702,7 +737,39 @@ Each entry has this form:
   `Blowup.firstChernClass_normalComplexStructure_divisorRealEmbedding`). The
   sign appears only when integral classes are compared with de Rham
   integration.
+- **Compared with:** the plan alone, with its account of the convention for
+  $e$ in [McDuffSalamon2017], p. 311, and of (7.1.30); the book was read in
+  no copy, since `references.bib` gives no free one.
 - **Issue:** #8166.
+
+### The normal bundle of the divisor of a weighted blowup is a real isomorphism
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Symplectic
+  blowup along a ball*, the item on the exceptional divisor, after
+  [McDuffSalamon2017], (7.1.14).
+- **Difference:** the plan says that the divisor $Z$ of the blowup
+  $\widetilde M_\psi$ has normal bundle $L$, the tautological line bundle.
+  The milestone `WeightBlowup.isSymplectic_form_and_divisor`
+  (`Geometry/Symplectic/Blowup/Weight/Collapse.lean`) gives, at each line
+  $\ell$, an $\mathbb R$-linear isomorphism from the normal space of $Z$
+  (Tau Ceti's `NormalSpace` of the immersion, a real vector space) onto
+  $\ell$, such that these maps form a continuous map of total spaces and
+  send the normal class of each tangent vector of the model at the zero
+  section to its image under the differential of the blowdown. That last
+  property determines the maps, but the statement says neither that they
+  are smooth nor that they are complex linear for a complex structure on
+  the normal bundle, so it gives an isomorphism of continuous real vector
+  bundles of rank two, not of complex line bundles. Nor does it say that
+  they preserve the orientations given by the symplectic normal forms. The
+  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
+  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
+  smooth fibrewise isomorphism that preserves them, so the milestone does
+  not show that the library's blowup meets the hypothesis of its blowdown.
+- **Compared with:** the plan alone, with its account of
+  [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
+  `references.bib` gives no free one.
+- **Issue:** #16183, #16281.
 
 ### The parametric h-principle on open manifolds is a weak equivalence
 
