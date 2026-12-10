@@ -125,10 +125,16 @@ Each entry has this form:
   loops $\Psi=\Phi_1^{-1}\Phi_2$ along the components of $C$, each run
   through in the direction that $\Sigma_1$ induces on its boundary, and its
   extension lemma asks for $\deg(\rho\circ\Psi)=0$ along $\partial\Sigma$ run
-  through in the same way. The library has no boundary orientation of
-  curves, and does not parametrize the components of a compact 1-manifold by
-  loops, which would need their classification. In place of the sum it uses
-  the boundary Maslov index
+  through in the same way. Tau Ceti has the pieces this needs: the induced
+  orientation of a boundary (`TauCeti.boundaryOrientation`), the boundary
+  orientation `TauCeti.HomologicalOrientation.boundary`, whose fundamental
+  class is the boundary of the relative fundamental class
+  (`TauCeti.HomologicalOrientation.fundamentalClass_boundary`), and the
+  parametrization of a compact connected oriented 1-manifold without
+  boundary by `Circle`
+  (`TauCeti.exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`).
+  What is missing is the link between them, below. In place of the sum the
+  library uses the boundary Maslov index
   (`TauCeti.HomologicalOrientation.boundaryMaslovIndex`, with its forms
   `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex` and
   `TauCeti.Manifold.Orientation.boundaryMaslovIndex`): the degree of
@@ -147,7 +153,8 @@ Each entry has this form:
   the boundary direction have this property, nor that every splitting along
   a smooth separating curve comes from such a $g$. So the two theorems are
   not directly comparable with the plan's statements, although they agree
-  with them once these two facts are known. The extension lemma does not
+  with them once these two facts are known. Issue #16250 asks for the first
+  of them, which would remove this difference. The extension lemma does not
   ask for a nonempty boundary, which only makes it more general.
 - **Compared with:** the plan alone, and `Splitting.lean` and
   `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
