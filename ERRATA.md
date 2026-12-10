@@ -746,6 +746,44 @@ Each entry has this form:
 - **Compared with:** the plan alone.
 - **Issue:** #1148.
 
+### Kähler submanifolds are stated with a vanishing Nijenhuis tensor
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Complex submanifolds of
+  Kähler manifolds*, the claim that the Kähler property passes to
+  complex submanifolds.
+- **Difference:** in the plan, a Kähler manifold has an integrable $J$, one
+  that is constant in the charts of some atlas, and the milestone asks that
+  the restricted structure be Kähler in that sense. The milestone's theorem,
+  `TauCeti.SmoothTwoForm.Tames.complex_submanifold`
+  (`Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`), concludes
+  less: with Tau Ceti's `TauCeti.SmoothTwoForm.IsKahler`, which asks for
+  $N_J=0$ instead of integrability, it says that if $(\sigma,J)$ is closed,
+  compatible and has $N_J=0$, then the pull-back of $\sigma$ with the
+  restricted structure is too (`TauCeti.SmoothTwoForm.IsKahler.restrict`).
+  This is a gap in the theorem's statement, not a convention: the bullet
+  *Integrable and Kähler* of `DESIGN.md` keeps `IsKahler` for results whose
+  proof needs only $N_J=0$, and plans the integrability predicate for the
+  integrable case of this milestone. The library has no integrability
+  theorem in general, only in real dimension two
+  (`TauCeti.SmoothAlmostComplexStructure.isIntegrable_of_finrank_eq_two`),
+  so it cannot pass from the one notion to the other. It does prove the
+  missing part: an integrable $J$ has $N_J=0$
+  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`),
+  so a Kähler triple of the plan is an `IsKahler` pair and restricts as
+  above; and on a submanifold without boundary whose tangent spaces are
+  $J$-invariant, the restriction of an integrable $J$ is integrable
+  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`). The
+  milestone's theorem and its docstring do not include this last result;
+  #16284 adds it to the statement, and the gap lasts until then. The rest
+  of the milestone in this part (nondegeneracy, taming, compatibility, and
+  the symplectic submanifold when the form is closed) is as the plan
+  states it.
+- **Compared with:** the plan alone, and the bullet *Integrable and
+  Kähler* and part 25 of `DESIGN.md`; McDuffSalamon2017, Exercise 4.3.5
+  (ii), was read in no copy.
+- **Issue:** #16204; #16284 completes the statement.
+
 ### Lie brackets in the Nijenhuis tensor are Mathlib's
 
 - **Kind:** `difference`.
@@ -905,6 +943,26 @@ Each entry has this form:
   5.4.7, was not read.
 - **Issue:** #16161.
 
+### Connection forms normalized on the generator of period 2π
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, the
+  connection forms of its construction.
+- **Difference:** the page's circle has period one, and its connection
+  forms $\alpha_\lambda$ take the value $1$ on the fundamental field $X$ of
+  the period-one generator. The library's connection forms
+  (`SymplecticGeometry.IsCircleConnectionForm`) take the value $1$ on the
+  fundamental field of `circleLieGenerator`, whose exponential has period
+  $2\pi$, and $X$ is the field of
+  `circlePeriodOneGenerator = 2π • circleLieGenerator`. So a connection
+  form of the page is $(2\pi)^{-1}$ times one of the library, and its
+  curvature is $(2\pi)^{-1}$ times the library's `curvature`. The
+  construction of `Coupling/Existence.lean` carries this factor
+  (`SymplecticGeometry.couplingOneForm`). No statement of the milestone
+  mentions a connection form, so the milestone needs no translation.
+- **Compared with:** the plan alone.
+- **Issue:** #16159.
+
 ### Reduced forms are unique among symplectic forms
 
 - **Kind:** `difference`.
@@ -978,6 +1036,39 @@ Each entry has this form:
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
   that `references.bib` links), and the plan.
 - **Issue:** #16170.
+
+### The converse of Minimal coupling for a band in a boundaryless manifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, its
+  converse, from [McDuffSalamon2017], Proposition 5.1.9 (ii).
+- **Difference:** the page starts from a compact connected symplectic
+  manifold $M$ with boundary $H^{-1}(a)\sqcup H^{-1}(b)$, on which a free
+  Hamiltonian circle action has $H(M)=[a,b]$, and concludes that $M$ is
+  equivariantly symplectomorphic to a coupling form on $P\times[a,b]$. The
+  library's `SymplecticGeometry.exists_isCouplingForm_comp_eq` takes a
+  boundaryless symplectic manifold $M$ with a Hamiltonian circle action
+  whose band $K=H^{-1}([a,b])$ is compact and on which the action is free;
+  so $M$ of the page is that band, as the page's notes on the source read
+  it, but it must lie in a boundaryless manifold to which the form, the
+  action and $H$ extend. Connectedness and $H(K)=[a,b]$ are not assumed.
+  The conclusion gives, for the circle bundle $P$ of the level $H^{-1}(a)$,
+  a smooth, equivariant, injective map $\psi:P\times[a,b]\to M$ with range
+  $K$ and $H\circ\psi=\lambda$, such that $\psi^*\omega$ is a coupling form
+  for a smooth family of symplectic forms satisfying the page's
+  cohomological condition. The band carries no smooth structure in the
+  statement, so the inverse of $\psi$ is not shown to be smooth; since
+  $\psi^*\omega$ is nondegenerate, $\psi$ is an immersion. `DESIGN.md`
+  (part 39) and `design/minimal-coupling.md` (*Decisions*) chose this form:
+  a statement on Tau Ceti's atlas of the band would need to compare, along
+  the two end levels, the charts of $P\times[a,b]$, products of charts of
+  the boundaryless $P$ with those of the interval, with the half-space
+  charts of the band, and Tau Ceti's product theorem for bands
+  (`TauCeti.exists_bandHomeomorph_diffeomorph`) leaves that out. That a
+  compact manifold with boundary as on the page embeds in such a
+  boundaryless manifold, which would give the page's hypotheses, is not proved.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
+- **Issue:** #16159.
 
 ### The group is connected in the Kähler stability milestones
 
@@ -1090,6 +1181,39 @@ Each entry has this form:
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
   that `references.bib` links), and the plan.
 - **Issue:** #16170.
+
+### The real first Chern class of Minimal coupling is a Chern–Weil class
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Minimal coupling*, the
+  class $c_1(P)_{\mathbb R}$ of its cohomological condition.
+- **Difference:** the page uses the real first Chern class of $P$ in the
+  book's convention. The library states the condition with
+  `SymplecticGeometry.realFirstChernClass`, a de Rham class defined by
+  Chern–Weil theory as $-(2\pi)^{-1}[F_\alpha]$ for the curvature of any
+  connection form `α` (`IsCircleConnectionForm.realFirstChernClass_eq`).
+  With this class the page's condition is the curvature condition that the
+  page's construction needs. The library compares it with the integral
+  class when $P$ is the unitary frame bundle of a Hermitian line bundle
+  $V$ over a closed connected orientable surface
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`),
+  over $\mathbb CP^N$
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`),
+  and when $V$ is the pull-back of $\mathcal O(1)$ along a smooth map
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). In
+  each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
+  real image of the Euler class of $V$, which is its first Chern class
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
+  the class of a two-form on a surface oriented by $o$ with the fundamental
+  class of $-o$ (see the entry on the Fubini–Study form under
+  `atlas/almost-complex-structures.md`); with the opposite pairing, the
+  real image of $c_1(P)$ is the library's class. For a principal circle
+  bundle over a general base that is not given as such a frame bundle, the
+  comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
+  *The Chern class*) leaves it out, and no milestone uses it.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
+- **Issue:** #16159.
 
 ## atlas/symplectic-fibrations.md
 
@@ -2428,6 +2552,40 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** the plan alone, and `design/poincare-duals.md`.
 - **Issue:** #16179.
 
+## auxiliary/smooth-primitives.md
+
+**Sources not read:** BottTu1982, McDuffSalamon2017, Weil1952.
+
+### Weil's convex covers only on compact manifolds, as contractible covers
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/smooth-primitives.md`, *Smooth families of
+  primitives*, where the page gets a finite good cover of a closed manifold
+  from Weil's construction [Weil1952, §1, pp. 120–122]; and
+  `SymplecticGeometry.hasFiniteGoodCover_of_compactSpace`
+  (`Geometry/Manifold/DeRham/GoodCover/Compact.lean`), whose module
+  docstring credits that construction.
+- **Difference:** as the page reports it, Weil's result holds on every
+  paracompact manifold: its open sets have compact closures, form a
+  locally finite family, and each nonempty finite intersection of them is
+  diffeomorphic to a convex open subset of $\mathbb{R}^n$. The
+  library proves only the compact case, for a compact Hausdorff
+  boundaryless manifold modelled on a finite-dimensional space, and its
+  conclusion, `HasFiniteGoodCover I M`, says only that each nonempty
+  intersection of members of a finite cover is smoothly contractible
+  (`SymplecticGeometry.IsSmoothlyContractible`), not that it is
+  diffeomorphic to a convex or star-shaped open set. Its proof does carry
+  each such intersection onto a convex set in a chart, but no statement
+  records it. Neither the library nor `design/smooth-families.md` has the
+  noncompact case or the convex charts. The milestone does not need them:
+  `SymplecticGeometry.exists_primitiveMap_of_hasFiniteGoodCover` assumes
+  only `HasFiniteGoodCover I M`, which every good cover in the page's sense
+  satisfies, through the straight-line contractions of its star-shaped
+  sets, and the page applies Weil's result only to closed manifolds.
+- **Compared with:** the page's account of Weil1952; the article itself
+  was not read.
+- **Issue:** #16191.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
@@ -2474,10 +2632,11 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 - **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
-  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, where
-  `J` is any complex structure on `ℂⁿ` with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`,
-  the bound (4.1), and the sets on which `J`-convexity is claimed are not
-  bounded.
+  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, and
+  §4.7: Propositions 4.33 and 4.34, from which the book proves clause (iv)
+  of both theorems. In each, `J` is any complex structure on `ℂⁿ` with
+  `‖J - i‖_{C²} ≤ c(a, n) γ¹²`, the bound (4.1), and the sets on which
+  `J`-convexity is claimed are not bounded.
 - **Error:** in Theorem 4.1, `Σ` agrees with the level `{a r² - R² = -1}`
   wherever `r ≥ γ`; in Theorem 4.2, `Ψ = a r² - R²` on `Ω_ext ∩ {r ≥ γ}`;
   in Corollary 4.4, `Ψ₀ = a r² - R²` on all of `ℂⁿ`. Each is claimed
@@ -2513,9 +2672,22 @@ Sternberg1977, Thurston1976, Weinstein1978.
     `p` is inside `Ω_ext` and `Ψ = Q` near `p`, and for `T` large the Levi
     form above is negative, so `Ψ` is not `J`-convex at `p`.
   - Corollary 4.4: the same point shows that `Ψ₀ = Q` is not `J`-convex.
+  - Proposition 4.33: its shape is `S r = √(1 + a r²)` for `r ≥ γ`, so its
+    hypersurface `{R = φ(r)}` is the level `{Q = -1}` there, as `Σ` in
+    Theorem 4.1, and the point chosen for Theorem 4.1 (iv) shows that it is
+    not `J`-convex.
+  - Proposition 4.34: here `a = 64`, and each shape `φ_τ` of the family of
+    Proposition 4.27 is `S_τ r = √(64 r² + τ²)` for `τ ≥ 0` and
+    `√(64 r² - τ²)` for `τ < 0` where `r ≥ γ` (Proposition 4.27 (b), with
+    Lemma 4.26 (c)). So each hypersurface `{R = φ_τ(r)}` is a level
+    `{64 r² - R² = v}` there, with `v = ∓τ²`. At `p = (T + i Y, 0)` with
+    `Y = √(64 T² - v)` and `T > γ`, the Levi form above is
+    `63/2 - 2 η Y` in the coorientation by `∇Q`, in which the level is
+    `i`-convex for `J = i`, and it is negative for `T` large. So no level
+    of the family is `J`-convex for all `J` with (4.1).
 
   For every `γ` and every positive `c(a, n)` some `η` gives (4.1), so no
-  choice of the constant saves the three statements. The counterexample was
+  choice of the constant saves the five statements. The counterexample was
   proposed in #16139, after point 6 of the comment of 2 December on
   #13164; each step above was checked here against the source's
   statements. Nothing is claimed for bounded sets.
@@ -2531,10 +2703,13 @@ Sternberg1977, Thurston1976, Weinstein1978.
   it, `IsJOrthogonallyAttached.exists_surround` and
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
-  three statements, nor the bound (4.1).
+  five statements, nor the bound (4.1).
 - **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
-- **Issue:** #16145.
+  copy of the published book at https://d-nb.info/1245792601/34; the
+  bullets on Propositions 4.33 and 4.34 with the authors' version that
+  `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
+  89–90 for Propositions 4.33 and 4.34).
+- **Issue:** #16145, #16262.
 
 ### The corner of the hypersurface in Theorem 4.2
 
@@ -2828,10 +3003,13 @@ Sternberg1977, Thurston1976, Weinstein1978.
   from Proposition 4.30 (iv) with `σ = d/2`, the lower bound for `φ′` that
   concavity gives up to `K δ`. As `d < 1`, this is `d²/32`, and so
   `μ̄ > γ² (a - 1)²/2¹³` there. It is still of order `γ²` for fixed `a`,
-  so the common lower bound `c_a γ⁶` of the four parts, and the tolerance
-  `c (a, n) γ¹²`, stand with a smaller `c_a`. The library uses neither the
-  bound `φ′ > d` nor the book's constant (`design/stein-weinstein.md`,
-  *One bent hypersurface with a margin (#13191)*). Its Struwe piece is that
+  so the common lower bound `c_a γ⁶` of the four parts stands with a smaller
+  `c_a`, and so does the tolerance `c (a, n) γ¹²` on a bounded part of the
+  hypersurface. On all of it no tolerance of this form holds (the entry
+  *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out*).
+  The library uses neither the bound `φ′ > d` nor the book's constant
+  (`design/stein-weinstein.md`, *One bent hypersurface with a margin
+  (#13191)*). Its Struwe piece is that
   of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
   with `K = exp (4 / d ^ 2)`, whose slope at `K δ` is `d / 2`
   (`deriv_struweShape`), as in Lemma 4.31. `isShapeLevelMarginAt_bendLeaf`
