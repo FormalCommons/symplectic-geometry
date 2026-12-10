@@ -7,6 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
 /-!
 # Consequences of the triangle inequality for the `Lᵖ` seminorm
@@ -18,7 +19,8 @@ of the norms, which the triangle inequality `MeasureTheory.eLpNorm_sum_le` bound
 
 If `‖c‖ ≤ m` almost everywhere and `‖g‖_p ≤ ‖f‖_p < ∞`, then `(1 - m) ‖f‖_p ≤ ‖f + c g‖_p`
 (`MeasureTheory.one_sub_mul_eLpNorm_le_eLpNorm_add_smul`). An inequality `‖a n‖_p ≤ ‖b n‖_p`
-passes to limits in `Lᵖ` (`MeasureTheory.eLpNorm_le_eLpNorm_of_tendsto`).
+passes to limits in `Lᵖ` (`MeasureTheory.eLpNorm_le_eLpNorm_of_tendsto`), by Tau Ceti's continuity
+of the `Lᵖ` distance, `TauCeti.tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub`.
 -/
 
 public section
@@ -82,22 +84,16 @@ theorem one_sub_mul_eLpNorm_le_eLpNorm_add_smul {𝕜 : Type*} [NormedField 𝕜
 /-- **Passing an `Lᵖ` norm inequality to the limit.** If `a' n → a` and `b' n → b` in `Lᵖ`
 along a nontrivial filter `l`, and eventually `‖a' n‖_p ≤ ‖b' n‖_p`, then `‖a‖_p ≤ ‖b‖_p`. -/
 theorem eLpNorm_le_eLpNorm_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {p : ℝ≥0∞}
-    (hp : 1 ≤ p) {a b : α → E} {a' b' : ι → α → E}
+    {a b : α → E} {a' b' : ι → α → E}
     (hle : ∀ᶠ n in l, eLpNorm (a' n) p μ ≤ eLpNorm (b' n) p μ)
     (hta : Tendsto (fun n ↦ eLpNorm (a' n - a) p μ) l (𝓝 0))
     (htb : Tendsto (fun n ↦ eLpNorm (b' n - b) p μ) l (𝓝 0)) :
     eLpNorm a p μ ≤ eLpNorm b p μ := by
-  refine ge_of_tendsto (by simpa using (hta.add htb).add tendsto_const_nhds) ?_
-  filter_upwards [hle] with n hn
-  calc eLpNorm a p μ = eLpNorm ((a - a' n) + a' n) p μ := by rw [sub_add_cancel]
-    _ ≤ eLpNorm (a - a' n) p μ + eLpNorm (a' n) p μ := eLpNorm_add_le hp
-    _ ≤ eLpNorm (a' n - a) p μ + eLpNorm ((b' n - b) + b) p μ := by
-        rw [eLpNorm_sub_comm, sub_add_cancel]
-        gcongr
-    _ ≤ eLpNorm (a' n - a) p μ + eLpNorm (b' n - b) p μ + eLpNorm b p μ := by
-        rw [add_assoc]
-        gcongr
-        exact eLpNorm_add_le hp
+  have hlim {c : α → E} {c' : ι → α → E} (h : Tendsto (fun n ↦ eLpNorm (c' n - c) p μ) l (𝓝 0)) :
+      Tendsto (fun n ↦ eLpNorm (c' n) p μ) l (𝓝 (eLpNorm c p μ)) := by
+    simpa using TauCeti.tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub (Y := 0)
+      (h.congr fun n ↦ eLpNorm_sub_comm _ _ _ _)
+  exact le_of_tendsto_of_tendsto (hlim hta) (hlim htb) hle
 
 end MeasureTheory
 
