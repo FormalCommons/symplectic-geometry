@@ -13,6 +13,7 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Natura
 import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Graph
 import SymplecticGeometry.Analysis.Calculus.Deriv.Matrix
 import Mathlib.RingTheory.Flat.TorsionFree
+import TauCeti.Algebra.Order.Group.Pointwise.Interval
 
 /-!
 # The crossing-form formula for paths of Lagrangian subspaces
@@ -286,15 +287,8 @@ private theorem crossing_sum_subpath {Λ Λ' : ℒ ι} (γ : Path Λ Λ') {V W :
       (lagrangianCrossingForm (Z (φ r)) (Z' (φ r)) V).signature := by
     rw [lagrangianCrossingForm_smul, QuadraticForm.signature_smul_of_pos _ hba]
   have hbij : BijOn φ (Ioo 0 1) (Ioo (a : ℝ) b) := by
-    refine ⟨fun r hr ↦ ?_, fun r _ r' _ h ↦ ?_, fun t ht ↦ ?_⟩
-    · constructor <;> simp only [φ] <;> nlinarith [hr.1, hr.2]
-    · have h' : r * (b - a) = r' * (b - a) := by simp only [φ] at h; linear_combination h
-      exact mul_right_cancel₀ hba.ne' h'
-    · refine ⟨(t - a) / (b - a), ⟨div_pos (sub_pos.2 ht.1) hba,
-        (div_lt_one hba).2 (by linarith [ht.2])⟩, ?_⟩
-      simp only [φ]
-      field_simp
-      ring
+    convert bijOn_add_mul_sub_Ioo (Subtype.coe_lt_coe.2 hab) using 1
+    funext r; simp only [φ]; ring
   have h0 : φ 0 = a := by simp [φ]
   have h1 : φ 1 = b := by simp [φ]
   rw [key, hσ, hσ, finsum_mem_congr rfl fun r _ ↦ hσ r,

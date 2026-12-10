@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
 import SymplecticGeometry.Topology.Algebra.ConstMulAction
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Separation
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # The localizing one-form of a circle action
@@ -306,7 +307,7 @@ theorem mextDerivₗ_cutoffWeightOneForm_apply_of_eventuallyEq_one {x : M}
     (mextDerivₗ I 1 (cutoffWeightOneForm Φ hρ hs k)).val x =
       TauCeti.mpullback I 𝓘(ℝ, StdSpace ι) Φ.symm
         (mextDerivₗ 𝓘(ℝ, StdSpace ι) 1 (weightOneForm k)).val x := by
-  have hxt : x ∈ Φ.target := hs (subset_tsupport ρ (by simp [hx.self_of_nhds]))
+  have hxt : x ∈ Φ.target := hs (TauCeti.preimage_one_subset_tsupport ρ hx.self_of_nhds)
   rw [mpullback_apply_eq_compContinuousLinearMap]
   refine mextDerivₗ_apply_eq_of_eventuallyEq_mpullback
     ((Φ.symm.contMDiffAt hxt).of_le (by simp)) ?_
@@ -322,7 +323,7 @@ theorem mextDerivₗ_cutoffWeightOneForm_half_apply_of_eventuallyEq_one {σ : Sm
     (hσ : SmoothTwoForm.IsSymplecticMapOn (stdForm ι).constSmooth σ Φ Φ.source) {x : M}
     (hx : ρ =ᶠ[𝓝 x] 1) :
     (mextDerivₗ I 1 (cutoffWeightOneForm Φ hρ hs fun _ ↦ 1 / 2)).val x = σ.val x := by
-  have hxt : x ∈ Φ.target := hs (subset_tsupport ρ (by simp [hx.self_of_nhds]))
+  have hxt : x ∈ Φ.target := hs (TauCeti.preimage_one_subset_tsupport ρ hx.self_of_nhds)
   refine SmoothBundleForm.apply_eq_of_eval₂_eq fun v w ↦ ?_
   rw [SmoothBundleForm.eval₂_apply,
     mextDerivₗ_cutoffWeightOneForm_apply_of_eventuallyEq_one hρ hs _ hx,

@@ -47,10 +47,10 @@ index is defined for maps on the boundary `(𝓡∂ 2).boundary S` itself.
 
 A smooth `g : M → ℝ` with regular value `0` on a closed oriented surface `M` gives an instance of
 this setting: `X = Σ₁ = {g ≤ 0}`, with interior `{g < 0}`
-(`SymplecticGeometry.range_inclusion_preimage_Iio`) and collared boundary the level set `g⁻¹(0)`
-(`SymplecticGeometry.isCollared_inclusion_levelSet`). For a complex vector bundle `E` over `M`
-with a frame `Φ₁` over `Σ₁` and a frame `Φ₂` over `Σ₂ = {g ≥ 0}`, the first Chern number of `E`
-is the boundary degree on `Σ₁` of the normalized complex determinant of the transition
+(`TauCeti.range_inclusion_eq_compl_range_levelInclusion`) and collared boundary the level set
+`g⁻¹(0)` (`TauCeti.isCollared_levelInclusion_of_compactSpace`). For a complex vector bundle
+`E` over `M` with a frame `Φ₁` over `Σ₁` and a frame `Φ₂` over `Σ₂ = {g ≥ 0}`, the first Chern
+number of `E` is the boundary degree on `Σ₁` of the normalized complex determinant of the transition
 `Φ₁⁻¹ ∘ Φ₂` (`SymplecticGeometry.Bundle.chernNumber_eq_boundaryDegree_normalizedDet`). Indeed the
 determinants of the two frames (`TauCeti.DetBundle.ofFrame`) are nowhere-zero sections of the
 determinant line `TauCeti.DetBundle ℂ G E` over `Σ₁` and over `Σ₂`, and on `g⁻¹(0)` the second is
@@ -351,21 +351,23 @@ variable {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensi
 by `oM`, and `g : M → ℝ` smooth with regular value `0`. For a continuous `Ψ` from the boundary
 `sublevelBoundary` of `{g ≤ 0}` to `Sp(2n)`, this is the boundary Maslov index of `Ψ` on the
 compact surface `{g ≤ 0}`, whose interior `{g < 0}` carries the orientation restricted from `oM`
-and whose boundary is collared by `SymplecticGeometry.isCollared_inclusion_levelSet`. -/
+and whose boundary is collared by `TauCeti.isCollared_levelInclusion_of_compactSpace`. -/
 def sublevelBoundaryMaslovIndex (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
     ℤ :=
-  haveI := compactSpace_preimage_Iic hg.continuous
+  haveI := compactSpace_setOf_le hg.continuous
   (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
     (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
-    (range_inclusion_preimage_Iio hg.continuous) (isCollared_inclusion_levelSet hg h0) Ψ
+    (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
+    (isCollared_levelInclusion_of_compactSpace hg h0) Ψ
 
 theorem sublevelBoundaryMaslovIndex_def
     (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
-    haveI := compactSpace_preimage_Iic hg.continuous
+    haveI := compactSpace_setOf_le hg.continuous
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
         (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
-        (range_inclusion_preimage_Iio hg.continuous) (isCollared_inclusion_levelSet hg h0) Ψ :=
+        (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
+        (isCollared_levelInclusion_of_compactSpace hg h0) Ψ :=
   (rfl)
 
 /-- The boundary Maslov index of `Ψ` on `{g ≤ 0}` is the boundary degree there of `ρ ∘ Ψ`, where
@@ -374,7 +376,7 @@ theorem sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree
     (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       oM.sublevelBoundaryDegree hn hg h0 (maslovPhaseMap.comp Ψ) := by
-  have := compactSpace_preimage_Iic hg.continuous
+  have := compactSpace_setOf_le hg.continuous
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryDegree_def, boundaryMaslovIndex_def]
 
 /-- The pointwise product of two maps from the boundary of `{g ≤ 0}` to `Sp(2n)` has the sum of
@@ -383,7 +385,7 @@ theorem sublevelBoundaryMaslovIndex_mul
     (Ψ Ψ' : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 (Ψ * Ψ') =
       oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ + oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := compactSpace_preimage_Iic hg.continuous
+  have := compactSpace_setOf_le hg.continuous
   simp only [sublevelBoundaryMaslovIndex_def, boundaryMaslovIndex_mul]
 
 /-- Homotopic maps from the boundary of `{g ≤ 0}` to `Sp(2n)` have the same boundary Maslov
@@ -391,7 +393,7 @@ index on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_eq_of_homotopy
     {Ψ Ψ' : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)} (F : Ψ.Homotopy Ψ') :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := compactSpace_preimage_Iic hg.continuous
+  have := compactSpace_setOf_le hg.continuous
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryMaslovIndex_def]
   exact boundaryMaslovIndex_eq_of_homotopy _ _ _ _ _ F
 
@@ -399,7 +401,7 @@ theorem sublevelBoundaryMaslovIndex_eq_of_homotopy
 `Φ : {g ≤ 0} → Sp(2n)` has boundary Maslov index `0` on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic
     {Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)}
-    (Φ : C(g ⁻¹' Iic 0, GLSymplectic n ℝ))
+    (Φ : C({x | g x ≤ 0}, GLSymplectic n ℝ))
     (hΦ : ∀ z : ↥(sublevelBoundary hg.continuous), Φ z = Ψ z) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = 0 := by
   rw [sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree]
@@ -447,16 +449,16 @@ transition `(Φ₁ x)⁻¹ ∘ Φ₂ x`. -/
 theorem chernNumber_eq_boundaryDegree_normalizedDet
     (oM : HomologicalOrientation M EM 2) (hn : finrank ℝ EM = 2)
     (hg : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, EM) 𝓘(ℝ) g 0)
-    {Φ₁ : ∀ x : g ⁻¹' Iic 0, G ≃L[ℂ] E x}
-    (hΦ₁ : Continuous fun q : g ⁻¹' Iic 0 × G ↦ TotalSpace.mk' G (q.1 : M) (Φ₁ q.1 q.2))
+    {Φ₁ : ∀ x : {x | g x ≤ 0}, G ≃L[ℂ] E x}
+    (hΦ₁ : Continuous fun q : {x | g x ≤ 0} × G ↦ TotalSpace.mk' G (q.1 : M) (Φ₁ q.1 q.2))
     {Φ₂ : ∀ x : g ⁻¹' Ici 0, G ≃L[ℂ] E x}
     (hΦ₂ : Continuous fun q : g ⁻¹' Ici 0 × G ↦ TotalSpace.mk' G (q.1 : M) (Φ₂ q.1 q.2))
     {u : C(↥(sublevelBoundary hg.continuous), Circle)}
     (hu : ∀ (z : ↥(sublevelBoundary hg.continuous))
-      (hz : ((z : g ⁻¹' Iic 0) : M) ∈ g ⁻¹' Ici 0),
+      (hz : ((z : {x | g x ≤ 0}) : M) ∈ g ⁻¹' Ici 0),
       u z = ((Φ₂ ⟨_, hz⟩).trans (Φ₁ z).symm).normalizedDet) :
     chernNumber oM hn G E = oM.sublevelBoundaryDegree hn hg h0 u := by
-  let j₁ : ↥(sublevelBoundary hg.continuous) → g ⁻¹' Iic 0 := Subtype.val
+  let j₁ : ↥(sublevelBoundary hg.continuous) → {x | g x ≤ 0} := Subtype.val
   let j₂ : ↥(sublevelBoundary hg.continuous) → g ⁻¹' Ici 0 :=
     fun z ↦ ⟨_, mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩
   -- The determinants of the two frames are nowhere vanishing sections of the determinant line
@@ -504,10 +506,10 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     [Fact (finrank ℝ F = 2 * finrank ℂ G)]
     (oM : HomologicalOrientation M EM 2) (hn : finrank ℝ EM = 2)
     (hg : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, EM) 𝓘(ℝ) g 0)
-    {Φ₁ : ∀ x : g ⁻¹' Iic 0, StdSpace κ ≃L[ℝ] V x}
-    (hΦ₁ : Continuous fun q : g ⁻¹' Iic 0 × StdSpace κ ↦
+    {Φ₁ : ∀ x : {x | g x ≤ 0}, StdSpace κ ≃L[ℝ] V x}
+    (hΦ₁ : Continuous fun q : {x | g x ≤ 0} × StdSpace κ ↦
       TotalSpace.mk' F (q.1 : M) (Φ₁ q.1 q.2))
-    (hΦ₁σ : ∀ (x : g ⁻¹' Iic 0) v w, σ.bilinFormAt x (Φ₁ x v) (Φ₁ x w) = stdForm κ v w)
+    (hΦ₁σ : ∀ (x : {x | g x ≤ 0}) v w, σ.bilinFormAt x (Φ₁ x v) (Φ₁ x w) = stdForm κ v w)
     {Φ₂ : ∀ x : g ⁻¹' Ici 0, StdSpace κ ≃L[ℝ] V x}
     (hΦ₂ : Continuous fun q : g ⁻¹' Ici 0 × StdSpace κ ↦
       TotalSpace.mk' F (q.1 : M) (Φ₂ q.1 q.2))
@@ -532,17 +534,17 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     exact chernNumber_eq_boundaryDegree_normalizedDet oM hn hg h0
       (Φ₁ := fun x ↦ isEmptyElim (x : M)) (Φ₂ := fun x ↦ isEmptyElim (x : M))
       continuous_of_discreteTopology continuous_of_discreteTopology
-      fun z ↦ isEmptyElim ((z : g ⁻¹' Iic 0) : M)
+      fun z ↦ isEmptyElim ((z : {x | g x ≤ 0}) : M)
   -- Otherwise `σ` is compatible with some `J`, and `κ → ℂ` is a complex model of `(V, J)`.
   obtain ⟨J, _, hJ, hJσ⟩ := exists_compatible_symplecticChernNumber_eq_chernNumber oM hn G hframe
   -- Complex frames of `(V, J)` from the symplectic frames, by changes of frame `P` and `P'`.
   obtain ⟨P, Θ₁, hP, hΘ₁, hΘ₁Φ⟩ :=
-    hJ.exists_continuous_GLSymplectic_complexFrame (f := ((↑) : g ⁻¹' Iic 0 → M)) hΦ₁ hΦ₁σ
+    hJ.exists_continuous_GLSymplectic_complexFrame (f := ((↑) : {x | g x ≤ 0} → M)) hΦ₁ hΦ₁σ
   obtain ⟨P', Θ₂, hP', hΘ₂, hΘ₂Φ⟩ :=
     hJ.exists_continuous_GLSymplectic_complexFrame (f := ((↑) : g ⁻¹' Ici 0 → M)) hΦ₂ hΦ₂σ
   -- On the boundary the new transition is `P⁻¹ Ψ P'`.
   let Pinv : C(↥(sublevelBoundary hg.continuous), GLSymplectic κ ℝ) :=
-    ((⟨P, hP⟩ : C(g ⁻¹' Iic 0, GLSymplectic κ ℝ))⁻¹).comp
+    ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹).comp
       ⟨Subtype.val, continuous_subtypeVal⟩
   let Pout : C(↥(sublevelBoundary hg.continuous), GLSymplectic κ ℝ) :=
     (⟨P', hP'⟩ : C(g ⁻¹' Ici 0, GLSymplectic κ ℝ)).comp
@@ -557,7 +559,7 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     HomologicalOrientation.sublevelBoundaryMaslovIndex_mul,
     HomologicalOrientation.sublevelBoundaryMaslovIndex_mul,
     oM.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic hn hg h0
-      ((⟨P, hP⟩ : C(g ⁻¹' Iic 0, GLSymplectic κ ℝ))⁻¹) fun _ ↦ by
+      ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹) fun _ ↦ by
         simp only [Pinv, ContinuousMap.comp_apply, ContinuousMap.coe_mk],
     oM.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici hn hg h0 (Ψ := Pout) ⟨P', hP'⟩ fun _ ↦ by
       simp only [Pout, ContinuousMap.comp_apply, ContinuousMap.coe_mk],

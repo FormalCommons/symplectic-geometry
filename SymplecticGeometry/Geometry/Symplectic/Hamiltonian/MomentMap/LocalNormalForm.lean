@@ -48,10 +48,9 @@ where `ω` is nondegenerate
 (`SymplecticGeometry.LocalModelData.nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero`).
 The zero section `G ⧸ H → Y` is a smooth embedding with invariant image
 (`TauCeti.BalancedProduct.isSmoothEmbedding_zeroSectionRightTranslation`) of the compact
-manifold `G ⧸ H`, and `Y` is Hausdorff
-(Mathlib's instance `t2Space_quotient_mulAction_of_properSMul`, with Tau Ceti's `properSMul_prod`)
-and second countable (`TauCeti.BalancedProduct.secondCountableTopology_rightTranslation`), so the
-equivariant Moser correction
+manifold `G ⧸ H`, and `Y` is Hausdorff (`TauCeti.BalancedProduct.instT2SpaceRightTranslation`)
+and second countable (`TauCeti.BalancedProduct.instSecondCountableTopologyRightTranslation`), so
+the equivariant Moser correction
 `TauCeti.SmoothEmbedding.exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along` applies.
 The tube map of `SymplecticGeometry.LocalModelData.exists_isLocalDiffeomorphAt`, whose
 differential at `[1, 0]` is `T`, is such a `Ψ₀`.

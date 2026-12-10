@@ -289,8 +289,7 @@ theorem tangentRepresentationOneZero_mkTangentMap (k : K) (y : GroupLieAlgebra I
       (fun p : G × (A × V) ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2) ∘
         fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2) := by
     funext p
-    simp only [Function.comp_apply, BalancedProduct.smul_mk_toRightTranslation]
-    rw [← Subgroup.coe_inv, BalancedProduct.mk_toRightTranslation_mul, inv_smul_smul]
+    exact BalancedProduct.val_smul_mk_toRightTranslation k p.1 p.2
   have hfix : (fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2))
       ((1 : G), ((0 : A), (0 : V))) = ((1 : G), ((0 : A), (0 : V))) :=
     Prod.ext (by simp) (smul_zero (A := A × V) k)
