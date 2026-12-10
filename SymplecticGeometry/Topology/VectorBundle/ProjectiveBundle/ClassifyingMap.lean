@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
+import TauCeti.Topology.VectorBundle.Section
 
 /-!
 # Classifying maps of line bundles to projective spaces
@@ -20,8 +20,7 @@ the line `j b (E b)`. Over a normal base, finitely many linear trivializations w
 cover it (`SymplecticGeometry.Bundle.HasFiniteTrivializingCover`, which compactness gives) give
 such an embedding into some `Fin N → 𝕜`
 (`SymplecticGeometry.Bundle.HasFiniteTrivializingCover.exists_continuous_injective_fin`). So such
-a line bundle is pulled back from a finite projective space, and for a complex line bundle the
-Euler class is the pull-back of the Euler class of the tautological line.
+a line bundle is pulled back from a finite projective space.
 
 ## Main results
 
@@ -31,11 +30,7 @@ Euler class is the pull-back of the Euler class of the tautological line.
   continuous on total spaces.
 * `SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin`: over a normal base, every line
   bundle with a finite trivializing cover is the pull-back of the tautological line of some
-  `ℙ 𝕜 (Fin N → 𝕜)`, in the form that
-  `TauCeti.complexEulerClass_eq_singularCohomologyMap_of_fiberwise` takes.
-* `SymplecticGeometry.Bundle.exists_complexEulerClass_eq_singularCohomologyMap_tautological`: the
-  Euler class of a complex line bundle with a finite trivializing cover over a normal base is
-  pulled back from that of the tautological line of some `ℙ ℂ (Fin N → ℂ)`.
+  `ℙ 𝕜 (Fin N → 𝕜)`.
 
 ## Proof
 
@@ -156,30 +151,6 @@ theorem exists_fiberwise_tautological_fin (hF : finrank 𝕜 F = 1)
   exact ⟨N, g, φ, hφ⟩
 
 end FiniteTrivializingCover
-
-section EulerClass
-
-open TauCeti
-
-variable {B : Type} [TopologicalSpace B] [NormalSpace B]
-  {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedSpace ℂ G] [IsScalarTower ℝ ℂ G]
-  [FiniteDimensional ℂ G]
-  {E : B → Type} [TopologicalSpace (TotalSpace G E)] [∀ b, AddCommGroup (E b)]
-  [∀ b, Module ℝ (E b)] [∀ b, Module ℂ (E b)] [∀ b, IsScalarTower ℝ ℂ (E b)]
-  [∀ b, TopologicalSpace (E b)] [FiberBundle G E] [VectorBundle ℂ G E]
-
-/-- The Euler class of a complex line bundle `E` with a finite trivializing cover over a normal
-base is the pull-back of the Euler class of the tautological line of some `ℙ ℂ (Fin N → ℂ)`,
-along a continuous map. -/
-theorem exists_complexEulerClass_eq_singularCohomologyMap_tautological
-    (hG : finrank ℂ G = 1) (hE : HasFiniteTrivializingCover ℂ G E) :
-    ∃ (N : ℕ) (g : C(B, ℙ ℂ (Fin N → ℂ))),
-      complexEulerClass (r := 0) G E hG = TopCat.singularCohomologyMap (TopCat.ofHom g) 2
-        (complexEulerClass (r := 0) ℂ (Tautological ℂ (Fin N → ℂ)) (finrank_self ℂ)) := by
-  obtain ⟨N, g, φ, hφ⟩ := exists_fiberwise_tautological_fin hG hE
-  exact ⟨N, g, complexEulerClass_eq_singularCohomologyMap_of_fiberwise (finrank_self ℂ) hG hφ⟩
-
-end EulerClass
 
 end SymplecticGeometry.Bundle
 

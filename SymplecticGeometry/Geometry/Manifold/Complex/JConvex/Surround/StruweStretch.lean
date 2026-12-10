@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweMargin
+import TauCeti.Analysis.Calculus.Deriv.MeanValue
 
 
 /-!
@@ -179,9 +180,8 @@ theorem strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv_of_pos {γ : ℝ}
       (Ioc 1 (exp (1 / γ ^ 2))) := by
   have h := fun r (hr : 1 < r) ↦
     hasDerivAt_mul_struweShape_sub_mul_deriv one_pos le_rfl (1 - γ ^ 2 / 2) c hr
-  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioc 1 _)
-    (fun r hr ↦ (h r hr.1).continuousAt.continuousWithinAt)
-    (fun r hr ↦ (h r (by rw [interior_Ioc] at hr; exact hr.1)).hasDerivWithinAt) fun r hr ↦ ?_
+  refine TauCeti.strictMonoOn_of_hasDerivAt_pos (convex_Ioc 1 _) (fun r hr ↦ h r hr.1)
+    fun r hr ↦ ?_
   rw [interior_Ioc] at hr
   rw [div_one]
   have hL : 0 < log r := log_pos hr.1

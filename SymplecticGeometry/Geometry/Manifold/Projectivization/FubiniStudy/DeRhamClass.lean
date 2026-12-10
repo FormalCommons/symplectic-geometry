@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
-import TauCeti.LinearAlgebra.ExtendByZero
+import TauCeti.Geometry.Manifold.Projectivization.CoordLine
 
 /-!
 # The de Rham class of the Fubini–Study form
@@ -59,10 +59,10 @@ fundamental class of `o` (`Projectivization.complexManifoldEvalFundamentalClass_
 so the surface comparison
 `TauCeti.Manifold.Orientation.deRhamHom_mk_eq_neg_realImage_of_integralTopForm_eq` gives
 `deRhamHom [φ] = -h`. Over `ℂPⁿ` with `n ≥ 1`, restriction along the coordinate line, the
-inclusion `Function.ExtendByZero.linearMap` of `Fin.castLE`, is injective on `H²(-; ℝ)`
-(`Projectivization.injective_singularCohomologyMap_map_real`); both sides restrict to the classes
-on `ℂP¹`, since a line has area `π` (`integralTopForm_mpullback_map_fubiniStudyForm`) and `h`
-restricts to `h` (`Projectivization.hyperplaneClass_map`). For `n = 0` the space is a point
+inclusion `Projectivization.coordLineEmbedding` of the first two coordinates, is injective on
+`H²(-; ℝ)` (`Projectivization.injective_singularCohomologyMap_map_real`); both sides restrict to
+the classes on `ℂP¹`, since a line has area `π` (`integralTopForm_mpullback_map_fubiniStudyForm`)
+and `h` restricts to `h` (`Projectivization.hyperplaneClass_map`). For `n = 0` the space is a point
 (`Projectivization.isZero_singularCohomology_of_finrank_eq_one`). This reduction is
 that of `SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`, for a
 fixed closed form instead of a curvature form. The corollary for the first Chern class uses
@@ -125,10 +125,8 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
       (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) (K := ℂ) (E := Fin (0 + 1) → ℂ) (by simp)
       two_ne_zero)).elim _ _
   · -- Restrict to a projective line, on which `H²(-; ℝ)` injects.
-    let ι := Function.ExtendByZero.linearMap ℂ ℂ
-      (Fin.castLE (by omega) : Fin 2 → Fin (m + 1 + 1))
-    have hι : Function.Injective ι :=
-      Function.ExtendByZero.linearMap_injective ℂ (Fin.castLE_injective _)
+    let ι := coordLineEmbedding (𝕜 := ℂ) m
+    have hι := coordLineEmbedding_injective (𝕜 := ℂ) m
     have hf := contMDiff_map_restrictScalars ι hι ∞
     refine injective_singularCohomologyMap_map_real ι hι (n := 1) (by simp) one_ne_zero ?_
     have h := deRhamHom_map hf 2 (deRhamCohomology.mk _ 2 ⟨(Real.pi)⁻¹ • fubiniStudyForm (m + 1),

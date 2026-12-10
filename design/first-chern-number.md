@@ -1259,13 +1259,13 @@ issues, in an order where each issue's blockers come before it.
      given by Sard's theorem (`TauCeti.dense_isRegularValue`), whose fibre
      is finite, and interpolating in `|g|` back to the original map near the
      level set.
-   - `Geometry/Manifold/RegularValue/LevelCollar.lean`: for a smooth
-     `g : M → ℝ` on a compact manifold without boundary with regular value
-     `0`, the inclusion `TauCeti.levelInclusion g 0` of $g^{-1}(0)$ into
+   - `Geometry/Manifold/RegularValue/SublevelBoundaryDegree.lean`: for a
+     smooth `g : M → ℝ` on a compact manifold without boundary with regular
+     value `0`, the inclusion `TauCeti.levelInclusion g 0` of $g^{-1}(0)$ into
      $\{g\le0\}$ is `TauCeti.IsCollared` by Tau Ceti's
      `TauCeti.isCollared_levelInclusion_of_compactSpace`
-     (`Geometry/Manifold/Morse/Deformation/Collar.lean`); this file gives the
-     rest of the boundary-degree setting of $\{g\le0\}$. The smooth form of
+     (`Geometry/Manifold/Morse/Deformation/Collar.lean`); this file gives
+     with it the boundary degree on $\{g\le0\}$. The smooth form of
      the argument principle above uses this collar, and so does
      `Splitting.lean`.
 
@@ -1483,17 +1483,12 @@ proved again. Its smooth structure is Tau Ceti's
     `bandProj (seamCollar c c e (x, t)) = x` (`bandProj_seamCollar`). Can start
     at once.
 18e. **The double is a closed manifold.** The topology of `c.Double` is
-    Tau Ceti's, except connectedness, which it lacks.
-    `TauCeti.DoubleAlong.connectedSpace` in
-    `Topology/Constructions/DoubleAlong/Connected.lean`: the double of a
-    connected space along a nonempty subset is connected (both copies are
-    connected and meet along the subset). In
+    Tau Ceti's. In
     `Geometry/Manifold/Boundary/Collar/Double/Topology.lean`, the instance
-    `T2Space c.Double` for Hausdorff `W`, from `DoubleAlong.t2Space` and
-    `ModelWithCorners.isClosed_boundary`; compactness is Tau Ceti's
-    instance, through `Double.homeomorphDoubleAlong`. So `c.Double` is
-    connected when `W` is connected with nonempty boundary. The two copies
-    of `W` are `Double.inl` and `Double.inr`, and their closed-embedding,
+    `T2Space c.Double` for Hausdorff `W`; it, compactness and
+    connectedness are Tau Ceti's instances on `BoundaryPushout`. So
+    `c.Double` is connected when `W` is connected with nonempty boundary.
+    The two copies of `W` are `Double.inl` and `Double.inr`, and their closed-embedding,
     agreement and open-interior facts are Tau Ceti's. Blocked by 18d.
 18f. **The orientation of the double.**
     `Geometry/Manifold/Boundary/Collar/Double/Orientation.lean`: for an

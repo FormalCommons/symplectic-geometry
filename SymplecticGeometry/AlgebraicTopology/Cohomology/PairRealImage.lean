@@ -101,7 +101,7 @@ theorem singularKronecker_singularCohomologyRealImage
     P.singularKronecker ℤ n ((P.singularCohomologyIntChainsIso ℝ n).hom
         (P.singularCohomologyRealImage n x)) =
       P.singularKronecker ℤ n x ≫ intToRealCoeff := by
-  simp [singularKronecker_singularCohomologyValueMap]
+  simp [singularKronecker_coefficient_naturality]
 
 variable {P} in
 /-- **Naturality of the real image of a pair**: for a map of pairs `f : P ⟶ P'`, the real image
@@ -133,7 +133,7 @@ theorem singularCohomologyπ_singularCohomologyRealImage :
   rw [TopCat.singularCohomologyRealImage_def, singularCohomologyRealImage_def, ← Category.assoc,
     Iso.comp_inv_eq, Category.assoc, Category.assoc,
     singularCohomologyπ_singularCohomologyIntChainsIso_hom, Iso.inv_hom_id_assoc,
-    singularCohomologyπ_singularCohomologyValueMap]
+    singularCohomologyπ_comp_homologyMap_linearYonedaObjMap]
 
 end TopPair
 

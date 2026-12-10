@@ -263,13 +263,11 @@ theorem symm_mfderiv_smul {g : G} (hg : g ∈ stabilizer G x) {v : E'}
 
 /-- The inverse of a linearizing chart at `x` has derivative the identity at `0`. -/
 theorem hasMFDerivAt_chart_symm :
-    HasMFDerivAt 𝓘(ℝ, E') I' e.chart.symm 0 (ContinuousLinearMap.id ℝ E') := by
-  refine (e.mdifferentiableAt_chart_symm e.zero_mem_target).hasMFDerivAt.congr_mfderiv
-    (ContinuousLinearMap.ext fun w ↦ ?_)
-  -- `de_x` is the identity, and it undoes the derivative of `e.symm` at `0`.
-  have h := e.toPartialDiffeomorph.mfderiv_apply_mfderiv_symm_apply (by simp) e.zero_mem_target w
-  rwa [coe_toPartialDiffeomorph, coe_toPartialDiffeomorph_symm, e.symm_zero,
-    e.mfderiv_chart_self] at h
+    HasMFDerivAt 𝓘(ℝ, E') I' e.chart.symm 0 (ContinuousLinearMap.id ℝ E') :=
+  have hd := e.mdifferentiableAt_chart_symm e.zero_mem_target
+  hd.hasMFDerivAt.congr_mfderiv <| ContinuousLinearMap.ext
+    (e.chart.mfderiv_symm_apply_of_hasMFDerivAt_id e.mem_chart_source e.chart_apply_self hd
+      e.hasMFDerivAt_chart)
 
 /-- The inverse of a linearizing chart at `x` has differential the identity at `0`. -/
 @[simp]

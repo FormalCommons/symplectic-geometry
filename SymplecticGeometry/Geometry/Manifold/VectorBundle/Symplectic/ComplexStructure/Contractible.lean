@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Cayley
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
 import SymplecticGeometry.Topology.Homotopy.Affine
+import TauCeti.Geometry.Symplectic.Cayley.Bundle.Smooth
 import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
@@ -134,9 +135,9 @@ theorem contMDiffOn_cayleyPathFormula_of_contMDiffOn
   have hproj : ContMDiff (𝓘(ℝ).prod (I.prod 𝓘(ℝ, F →L[ℝ] F))) I n
       (fun p : ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) ↦ p.2.proj) :=
     (contMDiff_proj _).comp contMDiff_snd
-  exact (ContMDiffAt.cayleyPathFormula_hom_bundle_of_vectorBundle
+  exact (ContMDiffAt.cayleyPathFormula_hom_bundle
     (f := fun p : ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) ↦ p.2.proj)
-    (b := fun p ↦ Real.smoothTransition p.1) (A := fun p ↦ A p.2) (B := fun p ↦ p.2.snd)
+    (c := fun p ↦ Real.smoothTransition p.1) (A := fun p ↦ A p.2) (C := fun p ↦ p.2.snd)
     hproj.contMDiffAt
     (Real.smoothTransition.contDiff.contMDiff.comp contMDiff_fst).contMDiffAt
     (((hA q hq₁).contMDiffAt (hW.mem_nhds hq₁)).comp (t, q) contMDiff_snd.contMDiffAt)
