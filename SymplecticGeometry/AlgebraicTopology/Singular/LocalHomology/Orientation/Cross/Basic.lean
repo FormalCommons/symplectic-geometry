@@ -419,17 +419,6 @@ theorem isLocalOrientation_localHomologyCross {F₁ F₂ : Type} [NormedAddCommG
 
 end SymplecticGeometry
 
-/-- The map of local homology at the origins induced by the isomorphism of pairs
-`f.complZeroPairIso` is the map induced by `f`. -/
-theorem ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom {E E' : Type}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    (f : E ≃L[ℝ] E') (k : ℕ) :
-    TopPair.singularHomologyMap f.complZeroPairIso.hom (ModuleCat.of ℤ (ULift.{0} ℤ)) k =
-      TauCeti.localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (f : E →L[ℝ] E').toContinuousMap
-        (fun a ha ↦ by simpa using ha) k := by
-  rw [complZeroPairIso_hom]
-  exact (TauCeti.localHomologyMap_def _ _ _ _).symm
-
 namespace TauCeti.LocalOrientation
 
 open SymplecticGeometry
@@ -486,9 +475,9 @@ theorem cross_map_complZeroPairIso (hE : finrank ℝ E = m + 1) (hF : finrank �
       (cross hE hF hd z z').map (f.prodCongr g).complZeroPairIso := by
   refine Subtype.ext ?_
   rw [coe_cross, coe_map, coe_map, coe_map, coe_cross,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom]
+    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap,
+    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap,
+    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   have hn := localHomologyMap_tensorHom_localHomologyMap_localHomologyCross_apply
     (f : E →L[ℝ] E').toContinuousMap (g : F →L[ℝ] F').toContinuousMap
     (x := 0) (x' := 0) (y := 0) (y' := 0)
@@ -515,7 +504,7 @@ theorem map_prodAssoc_cross {e f : ℕ} (hE : finrank ℝ E = m + 1) (hF : finra
       cross hE (finrank_prod_eq_succ hF hG hf) he' z (cross hF hG hf z' z'') := by
   refine Subtype.ext ?_
   rw [coe_map, coe_cross, coe_cross, coe_cross, coe_cross,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom]
+    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   -- Apply associativity to `(z ⊗ z') ⊗ z''`, with `z ⊗ z'` typed as an element of the tensor
   -- product in `ModuleCat`, whose module structure the outer tensor product uses.
   have h (w : ↑(localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set E)
