@@ -118,6 +118,10 @@ open scoped Manifold ContDiff
 open TauCeti Bundle Metric
 open scoped Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace RescaledUnitaryCharts
@@ -145,13 +149,13 @@ theorem fibreEquiv_def (k : ℕ) (x : M) (z : StdSpace ι) :
 
 /-- The coordinate of the class of the frame and of `w` is `w`, as a complex number. -/
 @[simp]
-theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : PowerModel k) :
+theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : 𝕃 k) :
     D.fibreEquiv k x z (AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z)) w) =
       CharacterLine.toComplex _ w := by
   rw [fibreEquiv_def, PowerBundle.frameEquiv_mk]
 
 /-- The vector of coordinate `w` is the class of the frame and of `w`, seen in the model fibre
-`PowerModel k`. -/
+`CharacterLine (ContinuousMonoidHom.id Circle ^ k)`. -/
 theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
     (D.fibreEquiv k x z).symm w =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
@@ -425,20 +429,21 @@ theorem powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
   have hzt : z ∈ ψ.target := D.ball_subset_target hk x hz
   have hψz : ψ (ψ.symm z) = z := ψ.right_inv hzt
   have hU : IsOpen (ψ.symm '' ball 0 (ρ₀ * √k)) := D.isOpen_image_symm_ball hk x le_rfl
-  -- The coordinate of `s` in the frame, as a function on `M` with values in `PowerModel k`, is
+  -- The coordinate of `s` in the frame, as a function on `M` with values in the model
+  -- fibre, is
   -- `g ∘ ψ`, with `g` the reading followed by the real-linear equivalence `L`.
-  set L : ℂ ≃L[ℝ] PowerModel k := (CharacterLine.toComplexReal _).symm
+  set L : ℂ ≃L[ℝ] 𝕃 k := (CharacterLine.toComplexReal _).symm
   have hL (w : ℂ) : L w = (CharacterLine.toComplex _).symm w :=
     CharacterLine.toComplexReal_symm_apply _ w
-  set g : StdSpace ι → PowerModel k := L ∘ D.reading k x s
+  set g : StdSpace ι → 𝕃 k := L ∘ D.reading k x s
   have hgw (w : StdSpace ι) : g w = L (D.reading k x s w) := rfl
-  have hg : HasFDerivAt g ((L : ℂ →L[ℝ] PowerModel k).comp (fderiv ℝ (D.reading k x s) z)) z :=
+  have hg : HasFDerivAt g ((L : ℂ →L[ℝ] 𝕃 k).comp (fderiv ℝ (D.reading k x s) z)) z :=
     L.hasFDerivAt.comp z hs.hasFDerivAt
   have hψ : MDifferentiableAt I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm z) :=
     ψ.mdifferentiableAt (by simp) (ψ.map_target hzt)
-  have hgd : MDifferentiableAt 𝓘(ℝ, StdSpace ι) 𝓘(ℝ, PowerModel k) g z :=
+  have hgd : MDifferentiableAt 𝓘(ℝ, StdSpace ι) 𝓘(ℝ, 𝕃 k) g z :=
     hg.differentiableAt.mdifferentiableAt
-  have hf : MDifferentiableAt I 𝓘(ℝ, PowerModel k) (g ∘ ψ) (ψ.symm z) := (hψz ▸ hgd).comp _ hψ
+  have hf : MDifferentiableAt I 𝓘(ℝ, 𝕃 k) (g ∘ ψ) (ψ.symm z) := (hψz ▸ hgd).comp _ hψ
   have hsf : ∀ y ∈ ψ.symm '' ball 0 (ρ₀ * √k),
       s y = AssociatedBundle.mk Circle (D.frame k x y) ((g ∘ ψ) y) := by
     intro y hy
@@ -753,8 +758,8 @@ map into the total space of the bundle. -/
 theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
     (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y}
     (hs : ContDiffAt ℝ n (D.reading k x s) 0) :
-    ContMDiffAt I (I.prod 𝓘(ℝ, PowerModel k)) n
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x := by
+    ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x := by
   set ψ := D.chart k x
   have hU : ψ.symm '' ball 0 (ρ₀ * √k) ∈ 𝓝 x := D.image_symm_ball_mem_nhds hk x
     (by have := Nat.pos_of_ne_zero hk0; positivity) le_rfl
@@ -762,7 +767,7 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   have hF : ContMDiffAt I (I.prod (𝓡 1)) n
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
     ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
-  set L : ℂ ≃L[ℝ] PowerModel k := (CharacterLine.toComplexReal _).symm
+  set L : ℂ ≃L[ℝ] 𝕃 k := (CharacterLine.toComplexReal _).symm
   have hL (w : ℂ) : L w = (CharacterLine.toComplex _).symm w :=
     CharacterLine.toComplexReal_symm_apply _ w
   have hψ : ContMDiffAt I 𝓘(ℝ, StdSpace ι) n ψ x :=
@@ -770,10 +775,10 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   have hr0 : ContMDiffAt 𝓘(ℝ, StdSpace ι) 𝓘(ℝ, ℂ) n (D.reading k x s) (ψ x) := by
     rw [D.apply_self hk x]
     exact hs.contMDiffAt
-  have hr : ContMDiffAt I 𝓘(ℝ, PowerModel k) n (fun y ↦ L (D.reading k x s (ψ y))) x :=
-    (L : ℂ →L[ℝ] PowerModel k).contMDiff.contMDiffAt.comp x (hr0.comp x hψ)
+  have hr : ContMDiffAt I 𝓘(ℝ, 𝕃 k) n (fun y ↦ L (D.reading k x s (ψ y))) x :=
+    (L : ℂ →L[ℝ] 𝕃 k).contMDiff.contMDiffAt.comp x (hr0.comp x hψ)
   have hmk := hF.totalSpaceMk_associatedBundleMk hr
-  refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (PowerModel k) (PowerBundle P k)
+  refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (𝕃 k) (PowerBundle P k)
     I).contMDiffAt.comp x hmk).congr_of_eventuallyEq ?_
   filter_upwards [hU] with y hy
   simp only [Function.comp_apply, Homeomorph.symm_apply_apply]

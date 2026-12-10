@@ -128,8 +128,9 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs₁ hs₂ hsB₁ hsB₂
   -- Smoothness of sections whose reading at the centre is `C²`, as maps into the total space.
   have hmd {u : Π y, PowerBundle P k y} {y : M} (hu : ContDiffAt ℝ 2 (D.reading k y u) 0) :
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y :=
+      MDifferentiableAt I (I.prod 𝓘(ℝ, CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))))
+        (fun y ↦ TotalSpace.mk' (CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) y
+          (u y)) y :=
     (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hu).mdifferentiableAt (by simp)
   have hneg {u : Π y, PowerBundle P k y × PowerBundle P k y} :
       (fun y ↦ ((-u) y).1) = -(fun y ↦ (u y).1) ∧ (fun y ↦ ((-u) y).2) = -(fun y ↦ (u y).2) :=

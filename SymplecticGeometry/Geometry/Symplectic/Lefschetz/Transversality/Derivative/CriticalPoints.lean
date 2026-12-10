@@ -220,6 +220,10 @@ public section
 open Bundle TauCeti
 open scoped Manifold ContDiff Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace RescaledUnitaryCharts
@@ -421,10 +425,10 @@ not vanish and both components are differentiable at `y`, the pencil quotient `f
 satisfies `D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`: near `y`, `s¹ = f • s⁰`. -/
 theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y}
     {y : M}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     (hne : (s y).1 ≠ 0) :
     powerConnection α k (fun y' ↦ (s y').2) y =
       pencilQuotient k s y • powerConnection α k (fun y' ↦ (s y').1) y +
@@ -434,11 +438,11 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
     filter_upwards [VectorBundle.eventually_ne_zero ℝ (b := id) (s := fun y' ↦ (s y').1)
       hd₀.continuousAt hne] with y' hy'
     exact (pencilQuotient_smul_fst hy').symm
-  have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' ((pencilQuotient k s • fun y' ↦ (s y').1) y'))
+  have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' ((pencilQuotient k s • fun y' ↦ (s y').1) y'))
       y :=
     hd₁.congr_of_eventuallyEq
-      (hev.mono fun y' h ↦ congrArg (TotalSpace.mk' (PowerModel k) y') h.symm)
+      (hev.mono fun y' h ↦ congrArg (TotalSpace.mk' (𝕃 k) y') h.symm)
   have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
   rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀
     (mdifferentiableAt_pencilQuotient hd₀ hd₁ hne)]
@@ -482,10 +486,10 @@ derivatives of the components satisfy `c * ‖∂̄s¹‖ + 2 * (c * ‖∂̄s�
 theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {η κ : ℝ}
     (hne : (s y).1 ≠ 0) (hy : ‖s y‖ ≤ 2 * ‖(s y).1‖)
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
     (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
     (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
@@ -550,10 +554,10 @@ components are less than `η / 3`, then `‖∂̄f y‖ < ‖∂f y‖`. -/
 theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {η : ℝ}
     (hne : (s y).1 ≠ 0) (hy : ‖s y‖ ≤ 2 * ‖(s y).1‖)
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
     (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
     (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
@@ -571,10 +575,10 @@ sections of `PowerBundle P k` are differentiable at `y`, then
 `D_k (b • s⁰ - a • s¹) = b • D_k s⁰ - a • D_k s¹` at `y`. -/
 theorem powerConnection_smul_fst_sub_smul_snd {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y) :
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y) :
     powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y =
       b • powerConnection α k (fun y' ↦ (s y').1) y -
         a • powerConnection α k (fun y' ↦ (s y').2) y := by
@@ -592,10 +596,10 @@ differentiable, and `f` the pencil quotient. If the section `u = b • s⁰ - a 
 `y`, then `D_k u = -a • (df_y ⊗ s⁰(y))` at `y`. -/
 theorem powerConnection_smul_fst_sub_smul_snd_eq {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     (hne : (s y).1 ≠ 0) (hu : b • (s y).1 - a • (s y).2 = 0) :
     powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y =
       (-a) • (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
@@ -612,10 +616,10 @@ the section `u = b • s⁰ - a • s¹` vanishes at `y`, then the `(0,1)`-part 
 smaller norm than its `(1,0)`-part. -/
 theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     (hne : (s y).1 ≠ 0) (hab : ![a, b] ≠ 0) (hu : b • (s y).1 - a • (s y).2 = 0)
     (hlt : ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖) :
     ‖J.zeroOnePart (powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y)‖ <
@@ -643,10 +647,10 @@ components are differentiable, and `f` the pencil quotient of the swapped pair, 
 then the `(0,1)`-part of `D_k u` at `y` has smaller norm than its `(1,0)`-part. -/
 theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_swap {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     (hne : (s y).2 ≠ 0) (hab : ![a, b] ≠ 0) (hu : b • (s y).1 - a • (s y).2 = 0)
     (hlt : ‖J.dbarFunction (pencilQuotient k fun y' ↦ (s y').swap) y‖ <
       ‖J.delFunction (pencilQuotient k fun y' ↦ (s y').swap) y‖) :

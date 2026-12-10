@@ -79,6 +79,10 @@ noncomputable section
 open Bundle Manifold TauCeti TauCeti.Manifold TauCeti.PrincipalBundle
 open scoped Manifold ContDiff Topology InnerProductSpace
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
@@ -112,8 +116,8 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
           (fun p ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f (h p)).symm (u p)) z w) =
       (powerConnection α k).alongMap K ((f : B' → B) ∘ h) u z w := by
   set τ : ∀ y, P y := localSection Circle P (f (h z))
-  set e₀ := trivializationAt (PowerModel k) (PowerBundle P k) (f (h z))
-  set e₁ := trivializationAt (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) (h z)
+  set e₀ := trivializationAt (𝕃 k) (PowerBundle P k) (f (h z))
+  set e₁ := trivializationAt (𝕃 k) (PowerBundle ((f : B' → B) *ᵖ P) k) (h z)
   have hy₀ := mem_baseSet_trivializationAt Circle P (f (h z))
   have hy₀e : f (h z) ∈ e₀.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
   have hb₀e : h z ∈ e₁.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
@@ -122,21 +126,21 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
   have hc := AssociatedBundle.sectionCoord_pullbackContinuousLinearEquiv_symm (𝕜 := ℝ) (𝕜' := ℂ)
     f hh.continuousAt u
   -- The comparison `e (h z)` sends the preferred frame at `h z` to that at `f (h z)`.
-  have hsymm (x : PowerModel k) :
-      AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ f (h z)
+  have hsymm (x : 𝕃 k) :
+      AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := 𝕃 k) ℂ f (h z)
         (e₁.symmL ℝ (h z) x) = e₀.symmL ℝ (f (h z)) x := by
     rw [Trivialization.symmL_apply _ hb₀e, Trivialization.symmL_apply _ hy₀e,
       AssociatedBundle.trivializationAt_symm_eq_mk (P := (f : B' → B) *ᵖ P) hy₀,
       AssociatedBundle.trivializationAt_symm_eq_mk hy₀, localSection_pullback f hy₀,
-      AssociatedBundle.pullbackContinuousLinearEquiv_apply (F := PowerModel k),
-      AssociatedBundle.pullbackEquiv_mk (F := PowerModel k)]
+      AssociatedBundle.pullbackContinuousLinearEquiv_apply (F := 𝕃 k),
+      AssociatedBundle.pullbackEquiv_mk (F := 𝕃 k)]
   -- Near `f (h z)`, the section `τ`, in the charted total space, is the preferred section of `P`
   -- at `f (h z)`; near `h z`, the preferred section of `f *ᵖ P` at `h z` is `τ ∘ f`.
   have hτ : preferredSection Circle P (f (h z)) =ᶠ[𝓝 (f (h z))] fun y ↦
       ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P (f (h z)) y⟩ :=
     .of_eq (preferredSection_eq_homeomorph_mk_localSection Circle P (f (h z)))
   have hτf := preferredSection_pullback (G := Circle) (P := P) f (h z)
-  set g := sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z))
+  set g := sectionCoord ℝ (F := 𝕃 k) ((f : B' → B) ∘ h) u (f (h z))
   set c : ℂ := Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
     (preferredSection Circle P (f (h z))) α.val (f (h z))
       ![mfderiv IB' IB f (h z) (mfderiv K IB' h z w)] : ℝ)
@@ -149,10 +153,10 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
   have hL : (powerConnection (SmoothForm.mpullback _
         (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f hf) α) k).alongMap K h
         (fun p ↦ (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f (h p)).symm (u p)) z w =
+          (F := 𝕃 k) ℂ f (h p)).symm (u p)) z w =
       e₁.symmL ℝ (h z) (mvfderiv K g z w) +
         c • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f (h z)).symm (u z) := by
+          (F := 𝕃 k) ℂ f (h z)).symm (u z) := by
     rw [CovariantDerivative.alongMap_apply, hc.mvfderiv_eq, christoffelForm_powerConnection,
       powerConnectionForm_apply, hτf.mpullback_eq, SmoothForm.coe_mpullback,
       ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((hf (h z)).of_le (by simp))
@@ -160,7 +164,7 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
           (f (h z))).congr_of_eventuallyEq hτ.symm),
       mpullback_apply_one, ← hτ.mpullback_eq]
   rw [hL, hR, map_add, map_smul, hsymm, ContinuousLinearEquiv.apply_symm_apply
-    (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ f
+    (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := 𝕃 k) ℂ f
       (h z)) (u z)]
   -- The two sides differ only in the instances of the fibre at `f (h z)`, seen as a fibre of the
   -- pull-back `f *ᵖ PowerBundle P k` on the left.
@@ -177,8 +181,8 @@ at `b` of the corresponding section `y ↦ (e y)⁻¹ (u y)` of `PowerBundle (f 
 for `powerConnection α k`. Here `e y` is `AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`. -/
 theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
     {u : Π y, PowerBundle P k (f y)} {b : B'}
-    (hu : MDifferentiableAt IB' 𝓘(ℝ, PowerModel k)
-      (sectionCoord ℝ (F := PowerModel k) (f : B' → B) u (f b)) b)
+    (hu : MDifferentiableAt IB' 𝓘(ℝ, 𝕃 k)
+      (sectionCoord ℝ (F := 𝕃 k) (f : B' → B) u (f b)) b)
     (v : TangentSpace IB' b) :
     AssociatedBundle.pullbackContinuousLinearEquiv ℂ f b
         (powerConnection (SmoothForm.mpullback _
@@ -187,12 +191,12 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
       (powerConnection α k).alongMap IB' f u b v := by
   -- The section of `PowerBundle (f *ᵖ P) k` is differentiable at `b`, since near `b` its
   -- coordinate is that of `u`.
-  have hX : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y
+  have hX : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y
         ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f y).symm (u y))) b :=
-    (mdifferentiableAt_sectionCoord_iff (𝕜 := ℝ) (F := PowerModel k) id _ mdifferentiableAt_id
-      (mem_baseSet_trivializationAt (PowerModel k) _ b)).1
+          (F := 𝕃 k) ℂ f y).symm (u y))) b :=
+    (mdifferentiableAt_sectionCoord_iff (𝕜 := ℝ) (F := 𝕃 k) id _ mdifferentiableAt_id
+      (mem_baseSet_trivializationAt (𝕃 k) _ b)).1
       (hu.congr_of_eventuallyEq
         (AssociatedBundle.sectionCoord_pullbackContinuousLinearEquiv_symm (𝕜 := ℝ) (𝕜' := ℂ) f
           continuousAt_id u))
@@ -209,8 +213,8 @@ Both phase forms are taken for multiplication by `i` in the fibres. Here `e y` i
 `AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`. -/
 theorem phaseForm_powerConnection_mpullback_pullbackLift
     {u₀ : Π y, PowerBundle P k y} {b : B'}
-    (hu₀ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u₀ y)) (f b))
+    (hu₀ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u₀ y)) (f b))
     (v : TangentSpace IB' b) :
     (powerConnection (SmoothForm.mpullback _
         (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f hf) α) k).phaseForm
@@ -219,13 +223,13 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift
       (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u₀ (f b)
         (mfderiv IB' IB f b v) := by
   have hfd : MDifferentiableAt IB' IB f b := (hf b).mdifferentiableAt (by simp)
-  have hg := mdifferentiableAt_sectionCoord (𝕜 := ℝ) (F := PowerModel k) (f : B' → B)
-    (fun y ↦ u₀ (f y)) (hu₀.comp b hfd) (mem_baseSet_trivializationAt (PowerModel k) _ (f b))
+  have hg := mdifferentiableAt_sectionCoord (𝕜 := ℝ) (F := 𝕃 k) (f : B' → B)
+    (fun y ↦ u₀ (f y)) (hu₀.comp b hfd) (mem_baseSet_trivializationAt (𝕃 k) _ (f b))
   -- The comparison `e b` lands in the fibre of `PowerBundle P k` at `f b`, written as a pull-back.
   have he : AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-        (F := PowerModel k) ℂ f b
+        (F := 𝕃 k) ℂ f b
       ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-        (F := PowerModel k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
+        (F := 𝕃 k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
     ContinuousLinearEquiv.apply_symm_apply _ _
   rw [CovariantDerivative.phaseForm_smul_id_apply, CovariantDerivative.phaseForm_smul_id_apply,
     ← AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f b,
@@ -248,23 +252,23 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv
     {h : R → B'} {z : R}
     {W : Π y, PowerBundle ((f : B' → B) *ᵖ P) k y}
     (hh : MDifferentiableAt K IB' h z)
-    (hW : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (W y)) (h z))
+    (hW : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (W y)) (h z))
     (w : TangentSpace K z) :
     (powerConnection (SmoothForm.mpullback _
         (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f hf) α) k).phaseForm
         (fun _ ↦ Complex.I • .id ℝ _) W (h z) (mfderiv K IB' h z w) =
-      ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
+      ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := 𝕃 k) ℂ
           f (h z) (W (h z)),
         (powerConnection α k).alongMap K ((f : B' → B) ∘ h)
-          (fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
+          (fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := 𝕃 k) ℂ
             f (h p) (W (h p))) z w⟫_ℝ := by
   have hcomp := (powerConnection (SmoothForm.mpullback _
     (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f hf) α) k).alongMap_pullback
       h hh hW
   have key := pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f hf
     (α := α) (u := fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-      (F := PowerModel k) ℂ f (h p) (W (h p))) hh w
+      (F := 𝕃 k) ℂ f (h p) (W (h p))) hh w
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
   rw [CovariantDerivative.phaseForm_smul_id_apply, ← ContinuousLinearMap.comp_apply, ← hcomp,
     ← key]
@@ -280,16 +284,16 @@ comparison `e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, and `
 derivative along `f ∘ π` for `powerConnection α k`. -/
 theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnectionForm α)
     (φ : ManifoldTotalSpace Circle
-        (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ))
+        (OrthonormalFrameBundle.Fiber ℂ (𝕃 k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ))
     (v : TangentSpace (IB'.prod (𝓡 1)) φ) :
     (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f hf) k).val φ ![v] =
-      ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
+      ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := 𝕃 k) ℂ
           f
           (ManifoldTotalSpace.proj _ _ φ)
           (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1),
         (powerConnection α k).alongMap (IB'.prod (𝓡 1))
           ((f : B' → B) ∘ ManifoldTotalSpace.proj _ _)
-          (fun φ ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k)
+          (fun φ ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := 𝕃 k)
             ℂ f
             (ManifoldTotalSpace.proj _ _ φ)
             (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) φ v⟫_ℝ := by
@@ -297,7 +301,7 @@ theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnect
     (x := φ)
   have key := pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f hf
     (α := α) (u := fun φ ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P)
-      (F := PowerModel k) ℂ f
+      (F := 𝕃 k) ℂ f
       (ManifoldTotalSpace.proj _ _ φ)
       (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) hπ v
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key

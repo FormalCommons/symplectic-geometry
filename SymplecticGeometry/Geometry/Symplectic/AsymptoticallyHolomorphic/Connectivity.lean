@@ -197,6 +197,10 @@ public section
 open scoped Manifold ContDiff ContinuousMap
 open TauCeti Bundle Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 universe u
@@ -226,8 +230,8 @@ then `η ≤ ‖s x‖`. -/
 theorem le_norm_of_mem_criticalPoints_of_le_transversalityQuantity {k : ℕ}
     {s : Π y, PowerBundle P k y} {x : M} {η : ℝ} (ht : η ≤ transversalityQuantity J α k s x)
     (hd : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
-    (hdiff : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (hx : s x ≠ 0)
+    (hdiff : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x) (hx : s x ≠ 0)
     (hcrit : x ∈ criticalPoints I (fun y ↦ Real.log (‖s y‖ ^ 2))) : η ≤ ‖s x‖ := by
   have heq := (isMetricCompatible_powerConnection α k).norm_oneZeroPart_eq_norm_zeroOnePart_of_log
     J (PowerBundle.finrank_eq_one P k x) hdiff hx (mem_criticalPoints.1 hcrit)
@@ -259,9 +263,9 @@ then the linearization of `s` at `x` is surjective. -/
 theorem surjective_sectionLinearization_of_le_transversalityQuantity {k : ℕ}
     {s : Π y, PowerBundle P k y} {x : M} {η : ℝ} (ht : η ≤ transversalityQuantity J α k s x)
     (hd : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
-    (hdiff : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (hx : s x = 0) :
-    Function.Surjective (sectionLinearization (F := PowerModel k) I id s x) := by
+    (hdiff : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x) (hx : s x = 0) :
+    Function.Surjective (sectionLinearization (F := 𝕃 k) I id s x) := by
   rw [← (powerConnection α k).apply_eq_sectionLinearization hdiff hx,
     ← J.oneZeroPart_add_zeroOnePart (powerConnection α k s x)]
   exact ContinuousLinearMap.surjective_add_of_norm_lt (PowerBundle.finrank_eq_one P k x)
@@ -401,8 +405,8 @@ closed embedding `j` of the zero set `Z = {x | s x = 0}`, with no cell of dimens
 theorem RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet [I.Boundaryless]
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {k : ℕ}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {s : Π y, PowerBundle P k y}
-    (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)))
     {η C δ : ℝ} (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
     (hd : ∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
     (hreg : ∀ x, η ≤ ‖s x‖ →
@@ -432,8 +436,8 @@ set `Z = {x | s x = 0}` is nonempty, then its inclusion into `M` is `(dim M / 2 
 theorem RescaledUnitaryCharts.isNConnected_zeroSet_inclusion [I.Boundaryless]
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {k : ℕ}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {s : Π y, PowerBundle P k y}
-    (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)))
     {η C δ : ℝ} (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
     (hd : ∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
     (hreg : ∀ x, η ≤ ‖s x‖ →
@@ -502,8 +506,8 @@ theorem IsUniformlyTransverse.le_norm_of_mem_criticalPoints
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) x → s k x ≠ 0 →
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) x → s k x ≠ 0 →
       x ∈ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2)) → η ≤ ‖s k x‖ := by
   rcases le_or_gt η 0 with hη | hη
   · exact Filter.Eventually.of_forall fun k x _ _ _ ↦ hη.trans (norm_nonneg _)
@@ -592,9 +596,9 @@ theorem IsUniformlyTransverse.eventually_surjective_sectionLinearization
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) x → s k x = 0 →
-      Function.Surjective (sectionLinearization (F := PowerModel k) I id (s k) x) := by
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) x → s k x = 0 →
+      Function.Surjective (sectionLinearization (F := 𝕃 k) I id (s k) x) := by
   filter_upwards [isUniformlyTransverse_def.1 ht,
     D.eventually_rpow_mul_norm_zeroOnePart_powerConnection_lt hJ hα hρ₀ hs hη]
     with k hk hsk x hdiff hx
@@ -637,8 +641,8 @@ theorem IsUniformlyTransverse.isComplexNegativeAt_log_norm_sq [I.Boundaryless]
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) x → s k x ≠ 0 →
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) x → s k x ≠ 0 →
       x ∈ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2)) →
       J.IsComplexNegativeAt (fun y ↦ Real.log (‖s k y‖ ^ 2)) x := by
   obtain ⟨C, hC⟩ := ht.exists_eventually_oneSection D hJ hα hρ₀ hη hs
@@ -659,8 +663,8 @@ theorem IsUniformlyTransverse.finrank_div_two_le_manifoldMorseIndex [I.Boundaryl
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) x → s k x ≠ 0 →
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) x → s k x ≠ 0 →
       x ∈ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2)) →
       Module.finrank ℝ E / 2 ≤ manifoldMorseIndex I (fun y ↦ Real.log (‖s k y‖ ^ 2)) x := by
   filter_upwards [ht.isComplexNegativeAt_log_norm_sq D hJ hα hρ₀ hη hs]
@@ -678,8 +682,8 @@ theorem IsUniformlyTransverse.isComplexNegativeAt_logNormSq [I.Boundaryless]
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ x ∈ criticalPoints I (logNormSq hsm),
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)), ∀ x ∈ criticalPoints I (logNormSq hsm),
       (J.restrictOpen (nonzeroOpens hsm)).IsComplexNegativeAt (logNormSq hsm) x := by
   filter_upwards [ht.isComplexNegativeAt_log_norm_sq D hJ hα hρ₀ hη hs] with k hk hsm
   exact isComplexNegativeAt_logNormSq_of_isComplexNegativeAt hsm fun x hx hcrit ↦
@@ -700,8 +704,8 @@ theorem IsUniformlyTransverse.exists_isMorse_eqOn_logNormSq [I.Boundaryless] [T2
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ ε : ℝ, 0 < ε →
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)), ∀ ε : ℝ, 0 < ε →
       (∀ x : M, 0 < ‖s k x‖ ^ 2 → ‖s k x‖ ^ 2 ≤ ε →
         x ∉ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2))) →
       ∃ g : C^∞⟮I, nonzeroOpens hsm; 𝓘(ℝ), ℝ⟯, IsMorse I g ∧
@@ -729,8 +733,8 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_nonzeroOpens [I.
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)), ∀ ε : ℝ, 0 < ε →
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)), ∀ ε : ℝ, 0 < ε →
       (∀ x : M, 0 < ‖s k x‖ ^ 2 → ‖s k x‖ ^ 2 ≤ ε →
         x ∉ criticalPoints I (fun y ↦ Real.log (‖s k y‖ ^ 2))) →
       (∀ hAW : {x : M | 0 < ‖s k x‖ ^ 2 ∧ ‖s k x‖ ^ 2 ≤ ε} ⊆ (nonzeroOpens hsm : Set M),
@@ -813,8 +817,8 @@ private theorem IsUniformlyTransverse.exists_eventually_oneSection_of_jetNorm_su
       (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
       (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
       (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
-      ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) ∧
+      ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) ∧
       (∀ x, η / 2 ≤ transversalityQuantity J α k s x) ∧
       (∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ <
         η / 2) ∧
