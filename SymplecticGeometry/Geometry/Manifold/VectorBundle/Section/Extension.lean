@@ -22,8 +22,8 @@ trivialization at `b` (Tau Ceti's `TauCeti.Manifold.mfderiv_totalSpaceMk`). In a
 vector bundle with fibre `F` over a Hausdorff manifold with finite-dimensional model `E`, for
 every vector `p` over `q`, every covector `ξ : E →L[ℝ] ℝ` and every `b : F` there is a global
 smooth section `s` through `p` with `D u = ξ u • b` (`ContMDiffSection.exists_mfderiv_eq`). Near
-`q` it reads, in the trivialization at `q`, as `y ↦ e p + (f y - f q) • b`, where `f` is a smooth function with
-differential `ξ` at `q` (`SmoothBumpFunction.bumpCovector`); Tau Ceti's
+`q` it reads, in the trivialization at `q`, as `y ↦ e p + (f y - f q) • b`, where `f` is a smooth
+function with differential `ξ` at `q` (`SmoothBumpFunction.bumpCovector`); Tau Ceti's
 `Bundle.Trivialization.exists_contMDiffSection_snd_eventuallyEq` gives a global section with
 this coordinate.
 
