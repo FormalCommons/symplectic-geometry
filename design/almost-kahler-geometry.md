@@ -57,7 +57,9 @@ derivative on $TM$. In the statements,
 - **Induced connections** (Tau Ceti,
   `Geometry/Manifold/VectorBundle/CovariantDerivative/`):
   `CovariantDerivative.hom` with `hom_apply` and `hom_hom_apply`
-  (`Hom.lean`), the trivial connection `CovariantDerivative.trivial` with
+  (`Hom.lean`), the connection `CovariantDerivative.bilinear` it induces on
+  bilinear forms, with `bilinear_def` (`BilinearTensor/Connection.lean`),
+  the trivial connection `CovariantDerivative.trivial` with
   `trivial_apply` (`Trivial.lean`), and torsion (`Torsion.lean`, on
   Mathlib's `CovariantDerivative.torsion`). The second identity of the
   first milestone comes from Tau Ceti's `Kahler/Connection.lean` (below).
@@ -81,7 +83,7 @@ derivative on $TM$. In the statements,
   TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ`, with `flat_apply`
   (`σ.flat x v w = σ.eval₂ x v w`) and `contMDiff_flat`
   (`Geometry/Symplectic/Manifold/Flat.lean`). So $\nabla\sigma$ at `x` is
-  `cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x`, and no new
+  `cov.bilinear σ.flat x`, and no new
   definition is needed.
 - **The metric of a compatible pair.** Tau Ceti's
   `Geometry/Symplectic/Manifold/AlmostComplex/Metric.lean` works with a
@@ -128,7 +130,7 @@ derivative on $TM$. In the statements,
      $TM$, taken as a variable. Each lemma states the regularity of the
      metric that it uses: none for `inner_hom_apply_apply_eq`,
      `[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]` for
-     `hom_hom_flat_apply_eq_inner`, and `∞` for `hom_apply_eq_neg_comp`, which
+     `bilinear_flat_apply_eq_inner`, and `∞` for `hom_apply_eq_neg_comp`, which
      uses Tau Ceti's `Kahler/Connection.lean`. They take the hypothesis
      `hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)` of Tau Ceti's
      `AlmostComplex/Metric.lean`, and any `cov` with
@@ -162,11 +164,12 @@ derivative on $TM$. In the statements,
 Two further choices:
 
 3. **$\nabla\sigma$ as a Hom-connection derivative.** $\nabla\sigma$ is
-   `cov.hom (cov.hom (trivial ℝ)) σ.flat`, the derivative of $\sigma$ read
-   as a field of bilinear maps, rather than Tau Ceti's
+   `cov.bilinear σ.flat`, the derivative of $\sigma$ read as a field of
+   bilinear maps for Tau Ceti's iterated Hom connection
+   `CovariantDerivative.bilinear` (unfolded by `bilinear_def`), rather than Tau Ceti's
    `CovariantDerivative.derivBilinearTensor`, whose argument order differs
    and which nothing below needs. This bilinear reading is kept, and
-   `TwoForm.lean`'s `hom_hom_flat_apply_eq_continuousAlternatingMap` equates
+   `TwoForm.lean`'s `bilinear_flat_apply_eq_continuousAlternatingMap` equates
    it with the alternating one of Tau Ceti's `mextDeriv_apply_two`, so that
    formula applies to it.
 4. **The fourth identity is linear algebra.** Once the first three hold and
@@ -217,9 +220,9 @@ None. The part states its results with Mathlib's and Tau Ceti's objects:
 For `covT : CovariantDerivative I E (TangentSpace I : M → Type _)`,
 `σ : TauCeti.SmoothTwoForm I M`, `x : M` and `u v w : TangentSpace I x`:
 
-- `CovariantDerivative.hom_hom_flat_apply_eq_continuousAlternatingMap`:
+- `CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap`:
   ```
-  covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w =
+  covT.bilinear σ.flat x u v w =
     covT.continuousAlternatingMap (Fin 2) (trivial ℝ) σ.val x u ![v, w]
   ```
   that is, $(\nabla_u\sigma^\flat)(v,w)=(\nabla_u\sigma)(v,w)$. Proof: extend
@@ -260,9 +263,9 @@ Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
 - The second identity, $\langle D u v, w\rangle = -\langle D u w, v\rangle$,
   is Tau Ceti's `inner_hom_apply_left_eq_neg_swap` (`Kahler/Connection.lean`),
   for an orthogonal $J$ and a metric connection.
-- `hom_hom_flat_apply_eq_inner [IsContMDiffRiemannianBundle I 1 E _] (hJ)
+- `bilinear_flat_apply_eq_inner [IsContMDiffRiemannianBundle I 1 E _] (hJ)
   (hcov : cov.IsMetricCompatible) x u v w :
-  cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w = ⟪D u v, w⟫`:
+  cov.bilinear σ.flat x u v w = ⟪D u v, w⟫`:
   $(\nabla_u\sigma)(v,w)=\langle(\nabla_uJ)v,w\rangle$, from
   `inner_apply_left_of_inner_eq`, `hom_hom_apply`, `hom_apply` and metric
   compatibility on extended fields.
