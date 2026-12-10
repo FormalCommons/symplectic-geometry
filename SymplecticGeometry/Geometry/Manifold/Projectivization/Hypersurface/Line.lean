@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import TauCeti.RingTheory.MvPolynomial.LinearSubst
+import TauCeti.RingTheory.MvPolynomial.Jacobian.Basic
 import SymplecticGeometry.LinearAlgebra.Projectivization.BinaryForm
 
 /-!
@@ -24,6 +24,8 @@ of these points, that is, if the differential of `f` there does not vanish on th
 
 The binary form is `aeval (LinearMap.toMatrix' ι).toMvPolynomial f`, whose zeros Tau Ceti's
 `TauCeti.preimage_map_complexProjectiveZeroLocus` identifies with the points of the line on `X`.
+Its partial derivatives come from those of `f` by the chain rule
+`TauCeti.jacobiMatrixAt_aeval_toMvPolynomial`.
 
 In complex dimension `n = 0` the hypersurface is a set of points of `ℂℙ¹`, and the line is all of
 `ℂℙ¹`: the hypersurface has `d` points
@@ -85,10 +87,12 @@ theorem card_inter_line {ι : (Fin 2 → ℂ) →ₗ[ℂ] (Fin (n + 2) → ℂ)}
     refine hw ?_
     have hj (j : Fin 2) :
         ∑ i, ι (Pi.single j 1) i * eval (ι p.rep) (pderiv i X.poly) = 0 := by
-      rw [← h j, hFdef, pderiv_aeval, map_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_mul, Matrix.eval_aeval_toMvPolynomial, LinearMap.toMatrix'_mulVec, mul_comm]
-      simp [M, LinearMap.toMatrix'_apply]
+      have e := congr_fun₂ (jacobiMatrixAt_aeval_toMvPolynomial (fun _ : Unit ↦ X.poly)
+        (LinearMap.toMatrix' ι) p.rep) () j
+      simp only [jacobiMatrixAt_apply, Matrix.mul_apply, LinearMap.toMatrix'_mulVec,
+        LinearMap.toMatrix'_apply] at e
+      rw [← h j, hFdef, e]
+      exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     conv_lhs => rw [pi_eq_sum_univ' w]
     simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
     rw [Finset.sum_comm]
