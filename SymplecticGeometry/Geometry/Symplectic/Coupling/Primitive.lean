@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.IntervalCont
 public import SymplecticGeometry.Geometry.Symplectic.Coupling.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The invariant primitive of the difference of two coupling forms
@@ -311,8 +312,10 @@ theorem mpullback_bot_apply_prodVectorField_eq_zero (h : IsCouplingForm η τ)
         (fun x : ManifoldTotalSpace Circle P × ℝ ↦ (x.1, (⊥ : Icc a b))) p v =
       ((v.1, 0) : TangentSpace ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) (p.1, (⊥ : Icc a b))) := by
     intro v
-    rw [mfderiv_prodMk mdifferentiableAt_fst mdifferentiableAt_const, mfderiv_const]
-    exact Prod.ext (mfderiv_fst_apply p v) rfl
+    rw [mdifferentiableAt_fst.mfderiv_prodMk_apply mdifferentiableAt_const, mfderiv_fst_apply,
+      mfderiv_const]
+    -- the zero of the model space is the zero of the tangent space only by definition
+    rfl
   have hX0 : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ, ℝ)) ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
       (fun x : ManifoldTotalSpace Circle P × ℝ ↦ (x.1, (⊥ : Icc a b))) p
       (Manifold.prodVectorField

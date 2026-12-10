@@ -131,11 +131,10 @@ theorem continuous_fiberEquivOfCommuteAt_pullback {X : Type*} [TopologicalSpace 
     Continuous fun p : TotalSpace G₁ ((f : X → B₁) *ᵖ K₁.Fiber) ↦
       TotalSpace.mk' G₂ (E := K₂.Fiber) (g p.proj)
         (K₁.fiberEquivOfCommuteAt K₂ (Ψ p.proj) (hΨ p.proj) p.snd) := by
-  refine ((K₂.totalSpaceHomeomorph G₂).symm.continuous.comp (hc.comp
+  refine (K₂.continuous_totalSpaceMk_fiberEquiv_symm G₂ (hc.comp
     (Pullback.continuous_fiberwise (Φ := fun b ↦ K₁.fiberEquiv b)
       ((K₁.totalSpaceHomeomorph G₁).continuous.congr (K₁.totalSpaceHomeomorph_apply G₁))
       f))).congr fun p ↦ ?_
-  rw [Function.comp_apply, Function.comp_apply, totalSpaceHomeomorph_symm_apply]
   exact congrArg (TotalSpace.mk' G₂ (g p.proj))
     (K₁.fiberEquivOfCommuteAt_apply K₂ (Ψ p.proj) (hΨ p.proj) p.snd).symm
 
@@ -178,10 +177,9 @@ theorem continuous_fiberEquivConjOfAnticommute
       TotalSpace.mk' (Conjugate G₂) (E := ConjugateBundle J₂.Fiber) p.proj
         (J₁.fiberEquivConjOfAnticommute J₂ Φ hΦ p.proj p.snd) := by
   refine ((ConjugateBundle.toConjHomeomorph G₂ J₂.Fiber).continuous.comp
-    ((J₂.totalSpaceHomeomorph G₂).symm.continuous.comp
+    (J₂.continuous_totalSpaceMk_fiberEquiv_symm G₂
     (hc.comp (J₁.totalSpaceHomeomorph G₁).continuous))).congr fun p ↦ ?_
-  rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, totalSpaceHomeomorph_apply,
-    totalSpaceHomeomorph_symm_apply,
+  rw [Function.comp_apply, totalSpaceHomeomorph_apply,
     ConjugateBundle.toConjHomeomorph_apply, fiberEquivConjOfAnticommute_apply]
 
 end Anticommute
@@ -224,8 +222,8 @@ theorem continuous_frameOfCommute [TopologicalSpace X]
     (hc : Continuous fun q : X × E ↦ TotalSpace.mk' F (f q.1) (Ψ q.1 q.2)) :
     Continuous fun q : X × E ↦ TotalSpace.mk' G (E := J.Fiber) (f q.1)
       (J.frameOfCommute Ψ hΨ q.1 q.2) := by
-  refine ((J.totalSpaceHomeomorph G).symm.continuous.comp hc).congr fun q ↦ ?_
-  rw [Function.comp_apply, totalSpaceHomeomorph_symm_apply, frameOfCommute_apply]
+  refine (J.continuous_totalSpaceMk_fiberEquiv_symm G hc).congr fun q ↦ ?_
+  rw [frameOfCommute_apply]
 
 end Frame
 

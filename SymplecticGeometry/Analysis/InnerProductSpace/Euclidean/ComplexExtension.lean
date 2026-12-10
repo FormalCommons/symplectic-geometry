@@ -65,7 +65,8 @@ least as close as `x + i y` to every real point. Finally
 `TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff` says that the
 points with imaginary part `0` are those of Tau Ceti's `TauCeti.realSubspace`,
 `TauCeti.complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero` that such a point is the
-point `x + i 0` of its real part `x`, and
+point `x + i 0` of its real part `x` (`EuclideanSpace.ofRealCLM_reCLM_of_imCLM_eq_zero` says
+this with Tau Ceti's maps), and
 `TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff` reads this through
 `EuclideanSpace.sumEquivProd` as the vanishing of the imaginary parts of all coordinates, and
 `TauCeti.infDist_realSubspace` that the distance from `x + i y` to `TauCeti.realSubspace` is
@@ -107,6 +108,12 @@ theorem ofRealCLM_apply (x : EuclideanSpace ℝ ι) :
     ofRealCLM x = (complexEuclideanEquivRealProd ι).symm (x, 0) := by
   ext i
   simp
+
+/-- A point of `ℂⁿ` with imaginary part `0` is the real point `ofRealCLM x` of its real part
+`x`. -/
+theorem ofRealCLM_reCLM_of_imCLM_eq_zero {z : EuclideanSpace ℂ ι} (hz : imCLM z = 0) :
+    ofRealCLM (reCLM z) = z := by
+  simpa [hz] using ofRealCLM_reCLM_add_I_smul z
 
 end EuclideanSpace
 
@@ -264,8 +271,9 @@ theorem _root_.TauCeti.infDist_realSubspace (z : EuclideanSpace ℂ ι) :
       complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hk
     calc ‖(complexEuclideanEquivRealProd ι z).2‖
         = ‖(complexEuclideanEquivRealProd ι (z - k)).2‖ := by simp [hk]
-      _ ≤ dist z k := dist_eq_norm z k ▸ EuclideanSpace.imCLM_apply (z - k) ▸
-          EuclideanSpace.norm_imCLM_le _
+      _ ≤ dist z k := by
+        rw [dist_eq_norm, ← EuclideanSpace.imCLM_apply]
+        exact EuclideanSpace.norm_imCLM_le _
 
 /-- The point of `EuclideanSpace ℂ (ι ⊕ κ)` that corresponds to `p = (z, w)` has imaginary part
 `0` exactly when all coordinates of `z` and of `w` are real. -/

@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 import TauCeti.Geometry.Manifold.DifferentialForm.ParametricPrimitive
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Smooth primitives of smooth families of one-forms
@@ -109,8 +109,8 @@ theorem exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms {α : N → Smoot
     refine (SmoothForm.mpullback_apply_one _ _ Ω z v).trans
       (Eq.trans ?_ (SmoothForm.mpullback_apply_one _ hψ Ω (z, t) (v, 0)).symm)
     congr 2
-    exact (MDifferentiableAt.mfderiv_apply_mk_zero
-      (hψ.mdifferentiable (by simp) (z, t)) v).symm
+    exact (MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq
+      (hψ.mdifferentiable (by simp) (z, t)) .rfl v).symm
   obtain ⟨F, hF, -, hFd⟩ := exists_contMDiff_mvfderiv_eq_of_forall_exists (r := ⊤)
     (SmoothForm.mpullback _ hψ Ω).isSmoothForm
     (fun t ↦ ⟨_, (hg t).mdifferentiable (by simp), hB t⟩) x₀
