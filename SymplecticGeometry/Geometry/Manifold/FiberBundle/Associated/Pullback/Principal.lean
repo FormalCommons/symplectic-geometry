@@ -14,6 +14,7 @@ public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The product `P × F` as the pull-back of `P` to `P ×_G F`
@@ -475,9 +476,7 @@ theorem mfderiv_pullbackProjDiffeomorph_fundamental (hn : 1 ≤ n) (ξ : GroupLi
   -- The orbit map of `x` for the diagonal action sends `ξ` to `(x ξ, -X_ξ(v))`.
   have hγ : mfderiv IG ((IB.prod IG).prod IF) (fun g : G ↦ (op g • x.1, g⁻¹ • x.2)) 1 ξ =
       (rightFundamentalVectorField (IB.prod IG) ξ x.1, -fundamentalVectorField IF ξ x.2) := by
-    rw [mfderiv_prodMk h₁ h₂]
-    -- `(f.prod g) ξ` is `(f ξ, g ξ)` by definition; `ContinuousLinearMap.prod_apply` does not
-    -- rewrite, since the tangent space of the product model is not reducibly a product.
+    rw [h₁.mfderiv_prodMk_apply h₂]
     exact Prod.ext (rightFundamentalVectorField_apply ξ x.1).symm
       (mfderiv_inv_smul_one_apply ξ)
   -- The orbit map of `Φ x` is `Φ` composed with the orbit map of `x` for the diagonal action.

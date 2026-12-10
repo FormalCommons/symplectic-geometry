@@ -18,7 +18,7 @@ Smale's theorem [Smale1959].
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. Every Tau Ceti declaration
-named below was checked against the pinned version `c9d170eed5a8`.
+named below was checked against the then pinned version `c9d170eed5a8`.
 
 ## Notation
 

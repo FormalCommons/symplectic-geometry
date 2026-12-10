@@ -985,7 +985,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
   · -- The two arguments of `σ_u`.
     congr 1
     ext i
-    fin_cases i <;> simp [Matrix.vec_single_eq_const]
+    fin_cases i <;> simp
   · -- The curvature term: the derivative of the projection after `ds` is the identity.
     -- Tau Ceti's lemmas on sections are stated for `fun y ↦ homeomorph ⟨y, τ y⟩`.
     have hsec : preferredSection Circle P b =ᶠ[𝓝 y.1] fun y ↦
