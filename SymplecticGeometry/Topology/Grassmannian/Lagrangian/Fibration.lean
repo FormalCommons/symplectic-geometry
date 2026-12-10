@@ -82,10 +82,7 @@ theorem exists_trivialization_unitaryFrame (Λ : ℒ ι) :
     rw [unitaryFrame_mul, unitaryFrame_graphYUnitary, ← graphYChart_symm_apply,
       c.left_inv (mem_smul_set_iff_inv_smul_mem.1 h), smul_inv_smul]
   have hs : ContinuousOn s V :=
-    continuousOn_const.mul <| ((continuous_unitaryOfFrame continuous_subtypeVal
-      continuous_const fun S ↦ isLagrangian_range_fromRows_one
-        (isHermitian_iff_isSymm.1 S.property)).congr
-          fun S ↦ (graphYUnitary_def S).symm).comp_continuousOn
+    continuousOn_const.mul <| continuous_graphYUnitary.comp_continuousOn
       (c.continuousOn.comp (continuous_const_smul _).continuousOn
         fun _ h ↦ mem_smul_set_iff_inv_smul_mem.1 h)
   refine ⟨Subgroup.localSectionTrivializationOfCosetFibers _ continuous_unitaryFrame

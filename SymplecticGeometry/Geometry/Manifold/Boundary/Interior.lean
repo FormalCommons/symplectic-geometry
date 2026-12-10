@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import TauCeti.Geometry.Manifold.Boundary.Interior
+public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
@@ -58,6 +59,9 @@ across it by `TauCeti.Manifold.Orientation.map`.
   `TauCeti.Manifold.Orientation.eq_toInterior_iff`: the carried orientation is the only one for
   which the inverse does. `TauCeti.Manifold.Orientation.toInterior_neg`: carrying commutes with
   reversing the orientation.
+* `TauCeti.Manifold.Orientation.isOrientationPreservingAt_subtypeVal_toInterior`: for an
+  orientation `o` of `M`, the inclusion `I.interior M → M` preserves orientation from
+  `(o.restrict (I.interiorOpens M)).toInterior` to `o`.
 
 ## References
 
@@ -212,6 +216,19 @@ theorem eq_toInterior_iff {o : Orientation I (I.interiorOpens M) ι}
 theorem toInterior_neg (o : Orientation I (I.interiorOpens M) ι) :
     (-o).toInterior = -o.toInterior := by
   simp only [toInterior_def, map_neg]
+
+/-- For an orientation `o` of `M`, the inclusion of Tau Ceti's charted interior `I.interior M`
+into `M` preserves orientation, from the restriction of `o` to the interior carried to
+`I.interior M`, to `o`. -/
+theorem isOrientationPreservingAt_subtypeVal_toInterior (o : Orientation I M ι)
+    (x : I.interior M) :
+    IsOrientationPreservingAt (o.restrict (I.interiorOpens M)).toInterior o Subtype.val x := by
+  have h := (o.isOrientationPreservingAt_restrict (I.interiorOpens M) _).comp
+    (isOrientationPreservingAt_interiorOpensDiffeomorph_symm (o.restrict (I.interiorOpens M)) 1 x)
+  -- The identification followed by the inclusion of the open interior is the inclusion.
+  convert h using 1
+  ext y
+  simp only [Function.comp_apply, ModelWithCorners.coe_interiorOpensDiffeomorph_symm_apply]
 
 end TauCeti.Manifold.Orientation
 
