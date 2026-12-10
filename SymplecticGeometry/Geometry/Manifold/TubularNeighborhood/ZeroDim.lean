@@ -26,7 +26,7 @@ Here every class involved is the class of a point with a sign: the classes of `P
 the local orientations at the origin that their orientations select
 (`Orientation.localOrientationOfZeroDim`). Their cross product is the local orientation of
 `P × E` at the origin selected by the product orientation
-(`Orientation.localHomologyCross_localOrientationOfZeroDim_tmul_localOrientationOfZeroDim`), and
+(`Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientationOfZeroDim`), and
 the chart of the total space and the tube carry the class of a point to that of its image. The
 local orientation of `X` at `f z` is Tau Ceti's
 `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim`, the class of `f z` with the
@@ -131,7 +131,7 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_cross_of_finrank_eq_zero
         0
         ((Trivialization.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe
           (mem_centeredExtChartAt_source I z) (centeredExtChartAt_self I z) h0 0).hom
-          ((SymplecticGeometry.localHomologyCross (0 : P) (0 : E) 0 0 0 rfl).hom
+          ((SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) 0 0 0 rfl).hom
             ((Orientation.localOrientationOfZeroDim (Orientation.reindex ℝ P (finCongr hP)
                 ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
                   (Fin (finrank ℝ P)) (mem_baseSet_trivializationAt P _ z)
@@ -164,7 +164,7 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_cross_of_finrank_eq_zero
   -- The product orientation is indexed by `Fin (0 + 0)`, which instance search does not reduce.
   have : IsEmpty (Fin (0 + 0)) := inferInstanceAs (IsEmpty (Fin 0))
   -- The orientation of `Z` at `z` is one of `E` only by definition, so `rw` does not match.
-  erw [Orientation.localHomologyCross_localOrientationOfZeroDim_tmul_localOrientationOfZeroDim
+  erw [Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientationOfZeroDim
     hP hE]
   rw [Orientation.coe_localOrientationOfZeroDim, apply_ite (DFunLike.coe _),
     apply_ite (DFunLike.coe _), map_neg, map_neg, key,
