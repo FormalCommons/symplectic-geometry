@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProdu
 public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
 public import TauCeti.RepresentationTheory.InvariantForm
 
-import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
 
 /-!

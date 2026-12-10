@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
-public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.MomentMap
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
 import SymplecticGeometry.Algebra.Lie.Coadjoint
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
