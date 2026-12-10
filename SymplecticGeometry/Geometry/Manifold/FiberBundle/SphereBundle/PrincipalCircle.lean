@@ -59,10 +59,6 @@ noncomputable section
 open Bundle Module MulOpposite TauCeti TauCeti.OrthonormalFrameBundle
 open scoped Manifold ContDiff
 
-/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
-`z ↦ zᵏ` of the circle. -/
-local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace SymplecticGeometry
 
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber
