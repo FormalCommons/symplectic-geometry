@@ -8,8 +8,10 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.BilinearTensor.Connection
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.EndomorphismForm
 import TauCeti.Geometry.Symplectic.Manifold.Kahler.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.TwoForm
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Trilinear
 
 /-!
@@ -50,7 +52,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
 The proofs follow the first, coordinate-free, proof of [McDuffSalamon2017], Lemma 4.1.14. The
 skew-adjointness of `∇_u J` is Tau Ceti's
 `TauCeti.SmoothAlmostComplexStructure.inner_hom_apply_left_eq_neg_swap`, which needs only an
-orthogonal `J`, and the formula for `dσ` is Tau Ceti's
+orthogonal `J`. The formula for `∇σ` reads `∇σ` on alternating maps by
+`CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap` and then applies Tau Ceti's
+`CovariantDerivative.IsMetricCompatible.continuousAlternatingMap_apply_eq_inner_hom_apply` to
+`σ(a, b) = ⟪J a, b⟫`. The formula for `dσ` is Tau Ceti's
 `TauCeti.SmoothAlmostComplexStructure.mextDeriv_kahlerTwoForm_eq_cyclic` for the Kähler two-form
 `⟪J ·, ·⟫`, which is `σ` by `TauCeti.SmoothAlmostComplexStructure.kahlerTwoForm_eq_of_inner_eq`.
 The last identity comes from the linear algebra of
@@ -110,20 +115,11 @@ theorem bilinear_flat_apply_eq_inner
     (x : M) (u v w : TangentSpace I x) :
     cov.bilinear σ.flat x u v w =
       ⟪cov.hom cov J.toEndomorphism x u v, w⟫ := by
-  have hV := mdifferentiableAt_extend I E v
-  have hW := mdifferentiableAt_extend I E w
-  have hJx := J.mdifferentiableAt_toEndomorphism x
-  have hσ := σ.contMDiff_flat.mdifferentiableAt (x := x) (by simp)
-  have hflat (y : M) (a b : TangentSpace I y) : σ.flat y a b = ⟪J y a, b⟫ := by
-    rw [SmoothTwoForm.flat_apply, inner_apply_left_of_inner_eq hJ]
-  have h₁ := cov.hom_hom_apply cov (CovariantDerivative.trivial ℝ) hσ hV hW u
-  have h₂ := cov.hom_apply cov hJx hV u
-  have h₃ := hcov.mvfderiv_inner_eq (fun _ ↦ u) (hJx.clm_bundle_apply hV) hW
-  simp only [extend_apply_self] at h₁ h₂ h₃
-  rw [CovariantDerivative.bilinear_def, h₁, h₂, CovariantDerivative.trivial_apply]
-  simp only [hflat]
-  rw [h₃, inner_sub_left]
-  abel
+  rw [CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap]
+  exact hcov.continuousAlternatingMap_apply_eq_inner_hom_apply
+    (J.mdifferentiableAt_toEndomorphism x) ((σ.contMDiff x).mdifferentiableAt (by simp))
+    (.of_forall fun y a b ↦ by
+      rw [← SmoothBundleForm.eval₂_apply, inner_apply_left_of_inner_eq hJ]) u v w
 
 /-- If `⟪u, v⟫ = σ(u, J v)`, `∇` is a Levi-Civita connection and `σ` is closed, then
 `v ↦ ∇_v J` is anti-linear for the complex structure `A ↦ J ∘ A`: `∇_{J v} J = -J ∘ ∇_v J`. -/

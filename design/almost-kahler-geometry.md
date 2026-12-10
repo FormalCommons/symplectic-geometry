@@ -267,8 +267,11 @@ Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
   (hcov : cov.IsMetricCompatible) x u v w :
   cov.bilinear σ.flat x u v w = ⟪D u v, w⟫`:
   $(\nabla_u\sigma)(v,w)=\langle(\nabla_uJ)v,w\rangle$, from
-  `inner_apply_left_of_inner_eq`, `hom_hom_apply`, `hom_apply` and metric
-  compatibility on extended fields.
+  `CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap` and
+  Tau Ceti's
+  `CovariantDerivative.IsMetricCompatible.continuousAlternatingMap_apply_eq_inner_hom_apply`
+  for `A := J.toEndomorphism`, with `inner_apply_left_of_inner_eq` at every
+  point.
 - The third identity, $d\sigma$ as the cyclic sum of $\langle D u v,
   w\rangle$, is Tau Ceti's `mextDeriv_kahlerTwoForm_eq_cyclic` for a smooth
   metric and a torsion-free metric connection, rewritten by
