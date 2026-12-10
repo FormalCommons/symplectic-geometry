@@ -15,8 +15,6 @@ public import TauCeti.AlgebraicTopology.Cohomology.Local.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StdSimplex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The class of a positively oriented simplex in local homology
@@ -271,14 +269,9 @@ theorem singularKronecker_localCohomologyClass_relClass
       (singleton_subset_iff.2 h0),
     HomologicalOrientation.fundamentalClassOn_singleton,
     Manifold.Orientation.toHomologicalOrientation_neg, HomologicalOrientation.neg_apply,
-    LocalOrientation.coe_neg,
-    Manifold.Orientation.toHomologicalOrientation_apply_eq_localOrientationOfOrientedChart hE _ hE
-      (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin 2))) (by simp)
-      (ContinuousLinearEquiv.refl ℝ _) ?_ ?_,
-    ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl, map_neg,
-    Orientation.kronecker_localCohomologyClass]
-  · simpa using hasFDerivAt_id (𝕜 := ℝ) (0 : EuclideanSpace ℝ (Fin 2))
-  · rw [ContinuousLinearEquiv.toLinearEquiv_refl, Orientation.map_refl]
-    exact Manifold.Orientation.orientationAt_euclideanSpace 2 0
+    Manifold.Orientation.euclideanSpace_eq_model,
+    Manifold.Orientation.toHomologicalOrientation_model_apply,
+    ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
+    LocalOrientation.coe_neg, map_neg, Orientation.kronecker_localCohomologyClass]
 
 end TauCeti.SmoothSimplex
