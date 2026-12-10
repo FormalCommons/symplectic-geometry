@@ -311,6 +311,66 @@ Each entry has this form:
   copy.
 - **Issue:** #16158.
 
+## atlas/symplectic-manifolds.md
+
+**Sources not read:** McDuffSalamon2017.
+
+### The page and the plan's sign page use opposite signs
+
+- **Kind:** `difference`.
+- **Where:** the signs in which `atlas/symplectic-manifolds.md` states its
+  milestones, among them *Symplectic vector fields and isotopy
+  generators*, *Hamiltonian flows and the Poisson algebra*, *Hamiltonian
+  isotopies and their composition*, *Canonical cotangent structure and
+  cotangent lifts* and the milestones on symplectizations and on
+  hypersurfaces of contact type; against `auxiliary/02-signs.md`.
+- **Difference:** `auxiliary/02-signs.md` fixes, for every page, the
+  usual bracket of vector fields, $\iota(X_H)\omega=-dH$,
+  $\omega_{\mathrm{can}}=d\lambda_{\mathrm{can}}$ on $T^*L$, the
+  symplectization $(\mathbb{R}\times M,d(e^t\alpha))$ and the contact form
+  $\iota(Z)\omega|_M$ of a hypersurface of contact type, and asks a page
+  whose source has other signs to restate it in these. The page instead
+  states its milestones in McDuff–Salamon's signs: the bracket
+  $[X,Y]_{\mathrm b}$, which is minus the usual one,
+  $\iota(X_H)\omega=dH$, $\omega_{\mathrm{can}}=-d\lambda_{\mathrm{can}}$,
+  $-d(e^s\alpha)$ for symplectizations, and $-i^*(\iota_Y\omega)$ for
+  contact forms of hypersurfaces.
+  The page does not say that it departs from the sign page, and the sign
+  page names no page as an exception, so the plan is not consistent here.
+  The library follows the milestones, which fix their own signs
+  (`DESIGN.md`, *Manifolds, families and signs* and *Signs on
+  `atlas/symplectic-manifolds.md`*): it writes them with Tau Ceti's and
+  Mathlib's objects as they are, and makes no definition for a sign
+  change. A statement of the page reads in the signs of
+  `auxiliary/02-signs.md` as follows.
+  - On a given symplectic manifold $(M,\omega)$, the page's $X_H$ and the
+    page's bracket are minus those of the sign page: the sign page's
+    $X_H$ is `TauCeti.SmoothTwoForm.hamiltonianVectorField` of $-H$, and
+    the page's bracket is `-VectorField.mlieBracket`. Both pages define
+    $\{F,G\}$ as $\omega(X_F,X_G)$, where the two signs cancel, so the
+    Poisson brackets agree; and with each page's own bracket of vector
+    fields, $F\mapsto X_F$ takes Poisson brackets to brackets on both.
+    The contact form that the page gives a hypersurface transverse to a
+    Liouville field $Z$ of $\omega$ is minus the sign page's; with Tau
+    Ceti's `TauCeti.IsContactType`, whose primitive $\lambda$ satisfies
+    $\iota_Z\omega=\lambda$, it is $-i^*\lambda$.
+  - On cotangent bundles and symplectizations the page's symplectic form
+    is minus the sign page's: Tau Ceti's
+    `TauCeti.CotangentBundle.symplecticForm` is $-d\lambda_{\mathrm{can}}$
+    (`TauCeti.CotangentBundle.symplecticForm_eq_neg_mextDeriv`), as on the
+    page, and the page's $-d(e^s\alpha)$ is $-d$ of
+    `TauCeti.SmoothForm.symplectization α`, which the sign page uses
+    without the sign. On these, the Hamiltonian field of a function, the
+    Liouville fields, the induced contact forms and the Reeb fields are
+    the same under both, the orientation given by $\omega^n$ in dimension
+    $2n$ changes by $(-1)^n$, and $(q,p)\mapsto(q,-p)$ carries one
+    cotangent form to the other.
+- **Compared with:** the plan alone, `atlas/symplectic-manifolds.md`
+  and `auxiliary/02-signs.md`; McDuffSalamon2017, whose signs the page
+  takes, was not read. The approving review of #420 first noted that the
+  two pages disagree.
+- **Issue:** #16190.
+
 ## atlas/almost-complex-structures.md
 
 **Sources not read:** Chern1955, McDuffSalamon2017.
