@@ -90,7 +90,8 @@ noncomputable def quotientDiffeomorph :
   letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
     (isClosed_realSubgroup ι)
   (quotientHomeomorph ι).diffeomorphOfImmersions
-    (key _ _ stabilizer_horizontal _ quotientHomeomorph_mk) Manifold.IsImmersion.id rfl
+    (key _ _ stabilizer_horizontal _ quotientHomeomorph_mk) Manifold.IsImmersion.id
+    (Function.id_comp _)
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` has `quotientHomeomorph ι` as its homeomorphism. -/
 theorem toHomeomorph_quotientDiffeomorph :
