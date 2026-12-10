@@ -250,7 +250,7 @@ theorem mpullback_snd_sub_mem_exactForms_of_map_eq [IsManifold IF ∞ F] [IsMani
     (fun v ↦ by simp [hG₀, e.coe_fiberInclusionMap])
     (fun v ↦ by simp [hG₁, e.coe_fiberInclusionMap]) k
   have := congrArg (· (deRhamCohomology.mk IM k ⟨τ₀, hτ₀.mem_closedForms⟩)) hH
-  rw [deRhamCohomology.map_comp p _ hp hc, LinearMap.comp_apply, hH', h, deRhamCohomology.map_mk,
+  rw [← deRhamCohomology.map_map p _ hp hc, hH', h, deRhamCohomology.map_mk,
     deRhamCohomology.map_mk, deRhamCohomology.mk_eq_mk_iff] at this
   simpa using this
 
