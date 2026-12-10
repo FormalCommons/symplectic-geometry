@@ -10,7 +10,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.RankZero
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
 public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoefficients
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
 import SymplecticGeometry.Topology.VectorBundle.Thom.ChangeOfCoefficients
 import SymplecticGeometry.Topology.VectorBundle.EulerClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.PointClass
