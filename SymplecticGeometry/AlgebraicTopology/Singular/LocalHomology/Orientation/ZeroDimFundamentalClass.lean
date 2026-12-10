@@ -8,8 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
-import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-import TauCeti.AlgebraicTopology.Cohomology.DegreeZero
+import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 
 /-!
 # The fundamental class of a finite set of signed points
@@ -20,15 +19,18 @@ hence finite. A sign `s x = ±1` at every point gives Tau Ceti's homological ori
 point classes, `[M] = ∑ₓ s x • [x]` in `H₀(M; ℤ)`
 (`TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`): the image of the right side in the
 local homology at `y` is `s y` times the class of `y`, since the class of every other point
-vanishes there, and the fundamental class is the unique class with these images.
+vanishes there, and the fundamental class is the unique class with these images. A map
+`f : M → X` sends it to `f_*[M] = ∑ₓ s x • [f x]`
+(`TauCeti.HomologicalOrientation.mapFundamentalClass_ofUnits`).
 
-Pairing with the fundamental class is then the signed sum of the values at the points: for a
-degree-zero class `c` with values in any abelian group, `⟨c, [M]⟩ = ∑ₓ s x • c(x)`, where `c(x)`
-is the Kronecker pairing of `c` with the class of `x`
+Pairing with this image is then the signed sum of the values at the image points: for a
+degree-zero class `c` on `X` with values in any abelian group, `⟨c, f_*[M]⟩ = ∑ₓ s x • c(f x)`,
+where `c(y)` is the Kronecker pairing of `c` with the class of `y`
 (`TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits`). The unit class
 `1 ∈ H⁰(M; ℤ)` has the value `1` at every point
 (`TauCeti.singularHomology₀Section_singularKronecker_integralCohomologyOne_apply`), so it pairs
-to the sum of the signs, and to the number of points `Nat.card M` when every sign is `+1`.
+with `[M]` to the sum of the signs, and to the number of points `Nat.card M` when every sign is
+`+1`.
 
 A smooth orientation `o` of a zero-dimensional manifold gives the homological orientation
 `o.toHomologicalOrientationOfZeroDim`, which is `ofUnits` of the sign of the tangent orientation
@@ -38,16 +40,16 @@ the unit class pairs to `Nat.card M`. Together these extend Tau Ceti's
 `TauCeti.Manifold.Orientation.fundamentalClass_toHomologicalOrientationOfZeroDim_of_subsingleton`
 from one point to finitely many.
 
-The value of the unit class at a point is read from the definition of
-`TopCat.integralCohomologyOne`, which Tau Ceti does not expose, through `import all`.
-
 ## Main results
 
 * `TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`: `[M] = ∑ₓ s x • [x]`.
-* `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits`: `⟨c, [M]⟩ = ∑ₓ s x • c(x)` for
-  a degree-zero class `c`.
+* `TauCeti.HomologicalOrientation.mapFundamentalClass_ofUnits`: `f_*[M] = ∑ₓ s x • [f x]`.
+* `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits`:
+  `⟨c, f_*[M]⟩ = ∑ₓ s x • c(f x)` for a degree-zero class `c`, and
+  `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits_id`: `⟨c, [M]⟩ = ∑ₓ s x • c(x)`.
 * `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits_integralCohomologyOne`:
-  `⟨1, [M]⟩ = ∑ₓ s x`, and `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits_one`:
+  `⟨1, [M]⟩ = ∑ₓ s x`, and
+  `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits_one_eq_card`:
   `⟨1, [M]⟩ = Nat.card M` when every sign is `+1`.
 * `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`: the homological
   orientation of a smooth orientation is given by its signs.
@@ -69,21 +71,10 @@ open scoped Manifold
 
 namespace TauCeti
 
-/-- The unit class `1 ∈ H⁰(X; ℤ)` has the value `1` at every point: its Kronecker pairing with
-the class of a point is `1`. -/
-@[simp]
-theorem singularHomology₀Section_singularKronecker_integralCohomologyOne_apply
-    {X : TopCat.{0}} (x : X) :
-    (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) x ≫
-      X.singularKronecker ℤ 0 X.integralCohomologyOne).hom 1 = 1 := by
-  rw [TopCat.integralCohomologyOne, singularHomology₀Section_singularKronecker_homologyπ,
-    TopCat.iCycles_constSingularCocycle, SSet.ιChainComplex_constCochain]
-  simp
-
 namespace HomologicalOrientation
 
 variable {M E : Type} [TopologicalSpace M] [T2Space M] [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [FiniteDimensional ℝ E] [ChartedSpace E M] [CompactSpace M]
+  [FiniteDimensional ℝ E] [ChartedSpace E M] [CompactSpace M] {X : Type} [TopologicalSpace X]
 
 /-- **The fundamental class of a finite set of signed points.** For a compact space `M` modelled
 on a zero-dimensional space, the fundamental class of the homological orientation given by signs
@@ -108,19 +99,46 @@ theorem fundamentalClass_ofUnits [Fintype M] (hE : finrank ℝ E = 0) (s : M →
   · refine (map_zsmul _ _ _).trans ?_
     rw [singularHomologyToLocalHomology_singularHomology₀Section]
 
+/-- **The image of the fundamental class of signed points.** For the homological orientation of
+a compact zero-dimensional `M` given by signs `s x = ±1` and a map `f : M → X`, the image of the
+fundamental class is `f_*[M] = ∑ₓ s x • [f x]` in `H₀(X; ℤ)`. -/
+theorem mapFundamentalClass_ofUnits [Fintype M] (hE : finrank ℝ E = 0) (s : M → ℤˣ)
+    (f : C(M, X)) :
+    (ofUnits hE s).mapFundamentalClass hE f =
+      ∑ x, (s x : ℤ) • singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (X := TopCat.of X) (f x) 1 := by
+  rw [mapFundamentalClass_def, fundamentalClass_ofUnits, map_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [map_zsmul]
+  exact congrArg _ (ConcreteCategory.congr_hom
+    (singularHomology₀Section_naturality (ModuleCat.of ℤ (ULift.{0} ℤ)) (TopCat.ofHom f) x) 1)
+
+/-- **The pairing with the image of the fundamental class of signed points.** For the homological
+orientation of a compact zero-dimensional `M` given by signs `s x = ±1` and a map `f : M → X`,
+the pairing of a degree-zero class `c` on `X`, with values in any abelian group `V`, with
+`f_*[M]` is `∑ₓ s x • c(f x)`, where `c(y)` is the Kronecker pairing of `c` with the class of
+the point `y`. -/
+theorem evalFundamentalClass_ofUnits [Fintype M] (hE : finrank ℝ E = 0) (s : M → ℤˣ)
+    (V : ModuleCat.{0} ℤ) (f : C(M, X))
+    (c : (TopCat.of X).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ V 0) :
+    (ofUnits hE s).evalFundamentalClass hE V f c =
+      ∑ x, (s x : ℤ) • (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (X := TopCat.of X) (f x) ≫ (TopCat.of X).singularKronecker ℤ 0 c).hom 1 := by
+  rw [evalFundamentalClass_apply, mapFundamentalClass_ofUnits, map_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [map_zsmul, ModuleCat.hom_comp, LinearMap.comp_apply]
+
 /-- **The pairing with the fundamental class of signed points.** For the homological orientation
 of a compact zero-dimensional `M` given by signs `s x = ±1`, the pairing of a degree-zero class
 `c`, with values in any abelian group `V`, with the fundamental class is `∑ₓ s x • c(x)`, where
 `c(x)` is the Kronecker pairing of `c` with the class of the point `x`. -/
-theorem evalFundamentalClass_ofUnits [Fintype M] (hE : finrank ℝ E = 0) (s : M → ℤˣ)
+theorem evalFundamentalClass_ofUnits_id [Fintype M] (hE : finrank ℝ E = 0) (s : M → ℤˣ)
     (V : ModuleCat.{0} ℤ)
     (c : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ V 0) :
     (ofUnits hE s).evalFundamentalClass hE V (ContinuousMap.id M) c =
       ∑ x, (s x : ℤ) • (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (X := TopCat.of M) x ≫ (TopCat.of M).singularKronecker ℤ 0 c).hom 1 := by
-  rw [evalFundamentalClass_apply, mapFundamentalClass_id, fundamentalClass_ofUnits, map_sum]
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [map_zsmul, ModuleCat.hom_comp, LinearMap.comp_apply]
+        (X := TopCat.of M) x ≫ (TopCat.of M).singularKronecker ℤ 0 c).hom 1 :=
+  evalFundamentalClass_ofUnits hE s V (ContinuousMap.id M) c
 
 /-- **The unit class pairs to the sum of the signs.** For the homological orientation of a
 compact zero-dimensional `M` given by signs `s x = ±1`, `⟨1, [M]⟩ = ∑ₓ s x`. -/
@@ -128,13 +146,13 @@ theorem evalFundamentalClass_ofUnits_integralCohomologyOne [Fintype M]
     (hE : finrank ℝ E = 0) (s : M → ℤˣ) :
     (ofUnits hE s).evalFundamentalClass hE (ModuleCat.of ℤ ℤ) (ContinuousMap.id M)
         (TopCat.of M).integralCohomologyOne = ∑ x, (s x : ℤ) := by
-  rw [evalFundamentalClass_ofUnits]
+  rw [evalFundamentalClass_ofUnits_id]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [singularHomology₀Section_singularKronecker_integralCohomologyOne_apply, smul_eq_mul, mul_one]
 
 /-- **The unit class counts the points.** For the homological orientation of a compact
 zero-dimensional `M` with every sign `+1`, `⟨1, [M]⟩ = Nat.card M`. -/
-theorem evalFundamentalClass_ofUnits_one (hE : finrank ℝ E = 0) :
+theorem evalFundamentalClass_ofUnits_one_eq_card (hE : finrank ℝ E = 0) :
     (ofUnits hE (1 : M → ℤˣ)).evalFundamentalClass hE (ModuleCat.of ℤ ℤ) (ContinuousMap.id M)
         (TopCat.of M).integralCohomologyOne = Nat.card M := by
   have : Subsingleton E := finrank_zero_iff.1 hE
@@ -176,7 +194,7 @@ theorem evalFundamentalClass_toHomologicalOrientationOfZeroDim_eq_card
   have hs : (fun x ↦ if o.orientationAt x = positiveOrientation then 1 else -1 : M → ℤˣ) = 1 :=
     funext fun x ↦ by simp [ho x]
   rw [toHomologicalOrientationOfZeroDim_eq_ofUnits o, hs,
-    HomologicalOrientation.evalFundamentalClass_ofUnits_one]
+    HomologicalOrientation.evalFundamentalClass_ofUnits_one_eq_card]
 
 end Manifold.Orientation
 
