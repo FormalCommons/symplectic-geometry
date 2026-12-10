@@ -779,7 +779,9 @@ table may fall behind.
   name: its polar deformation at time $t$ is $A(A^*A)^{-t/2}$,
   `Matrix.GeneralLinearGroup.coe_polarDeformation_eq_mul_rpow`; *Linear
   complex structures* adds to this file that the deformation of a matrix of
-  square $-1$ keeps square $-1$),
+  square $-1$ keeps square $-1$, and *First Chern number* that the deformation
+  at time $t$ of a positive semidefinite matrix is its power $1-t$,
+  `Matrix.GeneralLinearGroup.coe_polarDeformation_of_nonneg`),
   `Analysis/Matrix/Polar/Symplectic.lean` (the right decomposition
   $\Psi=UP$ with uniqueness, `SymplecticGroup.existsUnique_unitary_mul_posDef`:
   Tau Ceti's `Units.polarUnitary_mul_sqrt_star_mul` gives the factorization,
@@ -807,8 +809,14 @@ table may fall behind.
   `Analysis/Matrix/Polar/Basic.lean` and the merged
   `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean` of
   *Linear complex structures*; besides Tau Ceti, that file imports only
-  `Algebra/Star/Basic.lean`, which besides Mathlib imports only two library
-  files that import only Mathlib.
+  `Algebra/Star/Basic.lean`, which besides Mathlib imports only
+  `Algebra/Ring/Units.lean`, which imports only Mathlib, and
+  `Algebra/GroupWithZero/Units/Basic.lean`, which imports only Mathlib and
+  that file; all three are merged files of *Linear complex structures*.
+  `Analysis/Matrix/Polar/GLSymplectic.lean` imports, besides this part's
+  files and Tau Ceti, the merged
+  `LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Reindex.lean` of
+  *Maslov index*, which imports only Tau Ceti.
 - **Milestones:** *Spectrum of a symplectic matrix*, *Symplectic polar
   decomposition and the maximal compact subgroup*.
 
@@ -4196,7 +4204,7 @@ behind.
 | 1 | *Symplectic vector spaces* | *Standard model*, *Symplectic group* |
 | 1 | *Lagrangian Grassmannian* | *Standard model*, *Symplectic vector spaces* (only `Subspace.lean`, which is merged) |
 | 1 | *Linear nonsqueezing* | *Standard model* |
-| 1 | *Linear complex structures* | *Standard model*; *Compatible complex structures* (only `LinearAlgebra/Symplectic/Compatible.lean`, which besides Mathlib and Tau Ceti imports `LinearAlgebra/ComplexStructure/Action.lean` and `LinearAlgebra/ComplexStructure/Hom.lean` of this part and other merged files that import no file of this part; all of them are merged. In turn, *Compatible complex structures* uses the merged `LinearAlgebra/ComplexStructure/Action.lean`, `Topology/ComplexStructure/Basic.lean`, `LinearAlgebra/ComplexStructure/Standard.lean` and `Topology/ComplexStructure/Orthogonal.lean` of this part, as its row lists) |
+| 1 | *Linear complex structures* | *Standard model*; *Compatible complex structures* (only `LinearAlgebra/Symplectic/Compatible.lean`, which besides Mathlib and Tau Ceti imports `LinearAlgebra/ComplexStructure/Action.lean` and `LinearAlgebra/ComplexStructure/Hom.lean` of this part and other merged files that import no file of this part; all of them are merged. In turn, *Compatible complex structures* uses the merged `LinearAlgebra/ComplexStructure/Action.lean`, `LinearAlgebra/ComplexStructure/Hom.lean`, `Topology/ComplexStructure/Basic.lean`, `LinearAlgebra/ComplexStructure/Standard.lean` and `Topology/ComplexStructure/Orthogonal.lean` of this part, as its row lists) |
 | 1 | *Siegel upper half space* | *Standard model*; *Lagrangian Grassmannian* (only `LinearAlgebra/Matrix/OfReal.lean`, which besides Mathlib and Tau Ceti imports `Analysis/Complex/Euclidean/Space.lean`, as the part's *Builds on* says, and is merged); *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `LinearAlgebra/ComplexStructure/Standard.lean`, which besides it imports `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures* and the library's `Geometry/Symplectic/Orientation.lean`, neither of which imports a file of this part, and that file; all of them are merged) |
 | 1 | *Symplectic vector bundles* | *Standard model*, *Linear Moser*; its existence issue also the two `PolarComplexStructure/` issues of *Compatible complex structures*, its contractibility issue the Cayley domain issue of that part, and its homotopy-equivalence issue those three, none of which waits for another part |
 | 1 | *Hamiltonian flows* | *Smooth families* (only `Diffeotopy/Real.lean`, for `SymplecticIsotopy.lean`, and `ContMDiff/TimeExtension.lean`, for `Flux/CompactSupport.lean`; the other files can start at once); `PoissonAlgebra.lean` imports `Geometry/Manifold/DifferentialForm/Flow/Family.lean` of *Contact geometry*, which besides Tau Ceti imports only `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` of *Moser isotopy* and `Geometry/Manifold/DifferentialForm/SmoothFamily/Basic.lean` of *Smooth families*; all three are merged, so it can start at once |
