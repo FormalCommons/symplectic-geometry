@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import TauCeti.LinearAlgebra.Matrix.OfReal
 
 /-!
 # Chart points and transverse pairs of Lagrangians
@@ -280,8 +281,9 @@ private theorem exists_isCompl_graphY_smul_one (Λ : ℒ ι) :
   have hU : X.map Complex.ofReal + Complex.I • Y.map Complex.ofReal = U := by
     ext i j
     simp [X, Y, mul_comm Complex.I]
-  obtain ⟨t, ht⟩ := exists_det_sub_smul_ne_zero (X := X) (Y := Y)
+  obtain ⟨s, hs⟩ := exists_det_add_smul_ne_zero (X := X) (Y := Y)
     (by rw [hU]; exact (UnitaryGroup.det_isUnit U).ne_zero)
+  obtain ⟨t, ht⟩ : ∃ t : ℝ, (X - t • Y).det ≠ 0 := ⟨-s, by rwa [neg_smul, sub_neg_eq_add]⟩
   refine ⟨t, (isCompl_iff_disjoint _ _).2 (Submodule.disjoint_def.2 fun z hz hzU ↦ ?_)⟩
   rw [coe_unitaryFrame] at hzU
   obtain ⟨u, rfl⟩ := hzU

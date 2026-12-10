@@ -186,13 +186,13 @@ Facts about real matrices read over `ℂ` through `map ofReal`, in the namespace
 `Matrix`, next in spirit to Tau Ceti's
 `Matrix.map_im_conjTranspose_mul_self_mul_map_ofReal`
 (`LinearAlgebra/Matrix/OfReal.lean`), whose `Matrix.map_ofReal_mul` they use.
-General lemmas, which the Siegel upper half space uses too:
+A general lemma, which the Siegel upper half space uses too, together with
+Tau Ceti's `Matrix.conjTranspose_map_ofReal`:
 
 - `Matrix.transpose_map_ofReal_mul_map_ofReal`:
   `(P.map ofReal)ᵀ * Q.map ofReal = (Pᵀ * Q).map ofReal`.
-- `Matrix.conjTranspose_map_ofReal`: `(P.map ofReal)ᴴ = (P.map ofReal)ᵀ`.
 
-Three facts about complex frames:
+Facts about complex frames:
 
 - `Matrix.map_im_conjTranspose_mul_self_eq_zero_of_transpose_mul_eq
   {X Y : Matrix m n ℝ} (h : Xᵀ * Y = Yᵀ * X)`: for
@@ -201,11 +201,10 @@ Three facts about complex frames:
   `toEuclideanLin (fromRows X Y)` is the image of
   `Matrix.realImage (X.map ofReal + I • Y.map ofReal)` under
   `TauCeti.complexToRealEuclideanIsometry ι`.
-- `Matrix.exists_det_sub_smul_ne_zero {X Y : Matrix ι ι ℝ}
-  (h : (X.map ofReal + I • Y.map ofReal).det ≠ 0) : ∃ t : ℝ, (X - t • Y).det ≠ 0`:
-  `t ↦ det (X - t Y)` is a real polynomial, nonzero at `t = -i`, so it is not
-  identically zero (Mathlib's `Polynomial.funext`). `Transverse.lean` uses it
-  for a common transverse Lagrangian.
+
+For a common transverse Lagrangian, `Transverse.lean` uses Tau Ceti's
+`Matrix.exists_det_add_smul_ne_zero` (`LinearAlgebra/Matrix/OfReal.lean`): if
+`det (X + i Y) ≠ 0`, then `det (X + s Y) ≠ 0` for some real `s`.
 
 ### `LinearAlgebra/Matrix/SelfAdjoint.lean`
 
