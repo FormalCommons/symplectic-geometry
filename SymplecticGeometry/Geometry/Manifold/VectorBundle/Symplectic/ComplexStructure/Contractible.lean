@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Cayley
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
 import SymplecticGeometry.Topology.Homotopy.Affine
-import SymplecticGeometry.Topology.Homotopy.Subtype
+import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
 # Tame and compatible structures and forms on a vector bundle: contractibility and the polar map
@@ -356,8 +356,8 @@ def Compatible.compatibleCayleyContraction (hcover : ∀ x, ∃ i, x ∈ U i) :
     (ContinuousMap.id {J : ContMDiffComplexStructure I n F V // ω.Compatible J}).HomotopyRel
       (ContinuousMap.const _ ⟨J₀, h₀⟩) {⟨J₀, h₀⟩} :=
   letI := ContMDiffComplexStructure.frameTopology (I := I) (n := n) e U hU
-  (h₀.cayleyContraction e U hU hcover).restrictSubtype (fun _ hJ ↦ hJ.tames) h₀
-    fun t J hJ ↦ by
+  ContinuousMap.HomotopyRel.restrictSubtype (fun _ hJ ↦ hJ.tames) h₀
+    (h₀.cayleyContraction e U hU hcover) fun t J hJ ↦ by
       rw [h₀.cayleyContraction_apply e U hU hcover]
       exact h₀.compatible_cayleyPath hJ _
 
