@@ -851,7 +851,7 @@ bounds of `s₀`. For `k` large:
    chart pull-backs as the local field, which is compatible because the
    charts pull `stdForm` back to `2π k ω` (`RescaledUnitaryCharts.eval₂_eq`).
 
-No estimate enters `J'`: it is compatible, hence tames `ω`, by construction,
+No estimate enters `J'`: it is compatible, hence tamed by `ω`, by construction,
 and the pencil's fields that involve the form, `isNondegenerate_ker`,
 are proved with the original `J`, for which the quotient's `∂` dominates its
 `∂̄` at every regular point. So no interpolation of `J` to `J₀`, and no use
