@@ -369,7 +369,7 @@ theorem contDiff_flatDel {n : ℕ∞} {f : StdSpace ι → ℂ} (hf : ContDiff �
 theorem flatDel_eq_zero_iff (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z = 0 ↔
       ∀ v, fderiv ℝ f z (stdComplexStructure ι v) = -(Complex.I * fderiv ℝ f z v) := by
-  rw [← ContinuousLinearMap.coe_inj, ContinuousLinearMap.toLinearMap_zero, toLinearMap_flatDel,
+  rw [← ContinuousLinearMap.toLinearMap_eq_zero, toLinearMap_flatDel,
     ← isComplexAntilinear_iff_complexLinearPart_eq_zero
       (AlmostComplexStructure.ofComplexModule ℂ).square_neg,
     isComplexAntilinear_iff, LinearMap.ext_iff]
