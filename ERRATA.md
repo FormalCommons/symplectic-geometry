@@ -1536,24 +1536,18 @@ Weinstein1978.
   into all of them induces a bijection of path components, and derives the
   isotopy of the blowup forms from it. The library puts no topology on
   spaces of embeddings, so the bijection is not stated. What it proves is
-  the injectivity, for smooth families over `unitInterval`:
-  `exists_based_family_of_family`
+  the injectivity and the surjectivity, for smooth families over
+  `unitInterval`. For the injectivity, `exists_based_family_of_family`
   (`Geometry/Symplectic/IsotopyExtension/Ball/Based.lean`) replaces a
   smooth family of ball embeddings whose two ends are centred at $p_0$ by
   one with the same ends that is centred at $p_0$ at all times; two based
   embeddings joined only by a continuous path of embeddings are not
   covered. The consequence for the blowup is
   `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
-  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
-  every ball embedding is joined by a smooth family to one centred at
-  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
-  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
-  give it as it stands: it needs a second embedding of the same radius,
-  and agrees with it only on a small ball. The route is the one inside its
-  proof, a compactly supported Hamiltonian diffeotopy that moves the
-  centre to $p_0$, composed with the embedding.
-  `design/symplectic-blowup.md` leaves that corollary to a later proof that
-  needs it.
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). For the surjectivity,
+  `IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq` (same file
+  as the injectivity) joins every ball embedding by a smooth family to one
+  centred at $p_0$, for connected $M$.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
   `references.bib` gives no free one.

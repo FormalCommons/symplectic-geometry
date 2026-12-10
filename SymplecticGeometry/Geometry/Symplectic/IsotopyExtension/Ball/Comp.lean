@@ -31,6 +31,9 @@ normalization of a family of ball embeddings does in the proof of McDuff–Salam
   `φ^* τ`; one direction is `comp`, the other is `comp` along `φ⁻¹`.
 * `SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`: `z ↦ Φ (s, j z)` is a
   symplectic ball embedding when the slice `Φ_s` preserves `σ`.
+* `SymplecticGeometry.IsSymplecticBallEmbedding.isSymplecticBallFamily_diffeotopy_comp`:
+  `(s, z) ↦ Φ (s, j z)` is a smooth family of symplectic ball embeddings when every slice
+  `Φ_s` preserves `σ`.
 * `SymplecticGeometry.IsSymplecticBallEmbedding.comp_of_mapsTo`: `j ∘ χ` is a symplectic
   embedding of `B(R)` when `χ` is a symplectic embedding of `B(R)`, `R ≤ r`, for `ω₀` that maps
   `B(R)` into itself.
@@ -104,6 +107,18 @@ theorem IsSymplecticBallEmbedding.diffeotopy_comp (hj : IsSymplecticBallEmbeddin
     (by rw [← SmoothForm.coe_mpullback _ (Φ.timeSlice s).contMDiff,
       SmoothForm.mem_diffeomorphStabilizer.1 hΦ])
   simpa only [comp_def, Diffeotopy.timeSlice_apply] using h
+
+/-- If `j` is a symplectic embedding of `B(r)` into `(M, σ)` and every slice of a diffeotopy `Φ`
+of `M` preserves `σ`, then `(s, z) ↦ Φ (s, j z)` is a smooth family of symplectic embeddings of
+`B(r)`. -/
+theorem IsSymplecticBallEmbedding.isSymplecticBallFamily_diffeotopy_comp
+    (hj : IsSymplecticBallEmbedding σ r j) {Φ : Diffeotopy I ∞ M}
+    (hΦ : ∀ s, Φ.timeSlice s ∈ SmoothForm.diffeomorphStabilizer σ) :
+    IsSymplecticBallFamily σ r fun p ↦ Φ (p.1, j p.2) := by
+  obtain ⟨U, hUo, hrU, hjU⟩ := hj.exists_contMDiffOn
+  exact (isSymplecticBallFamily_def _ _ _).2 ⟨⟨U, hUo, hrU, Φ.contMDiff.comp_contMDiffOn
+    (contMDiffOn_fst.prodMk (hjU.comp contMDiffOn_snd fun _ hp ↦ hp.2))⟩,
+    fun s ↦ hj.diffeotopy_comp (hΦ s)⟩
 
 /-- If `j` is a symplectic embedding of `B(r)` into `(M, σ)` and `χ` is a symplectic embedding
 of `B(R)`, `R ≤ r`, for `ω₀` that maps `B(R)` into itself, then `j ∘ χ` is a symplectic embedding
