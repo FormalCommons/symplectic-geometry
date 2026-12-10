@@ -185,9 +185,9 @@ hypothesis: where Leray–Hirsch fails it has the value `0`, and no theorem
 is stated there.
 
 The extension leaves these hypotheses as they are. It concerns only $c_1$,
-in the form `firstChernClass`, and gets the Whitney formula over bases that
-need not be compact from finite trivializing covers, which it builds over
-every finite-dimensional manifold. The classes $c_k$ over such bases would
+in the form `firstChernClass`, whose Whitney formula over every base is Tau
+Ceti's `TauCeti.firstChernClass_prod_eq_add`, so it needs no finite
+trivializing cover. The classes $c_k$ over such bases would
 need Leray–Hirsch over the same covers, which the plan does not ask for.
 
 ### `FirstChernClass.lean` stays where it is
@@ -203,8 +203,8 @@ and so the two stay one notion.
 
 ### The extension for `auxiliary/first-chern-class.md`
 
-Most of *First Chern class of a complex vector bundle* is merged. What is
-missing is the Whitney formula over a base that is not compact, the value
+Most of *First Chern class of a complex vector bundle* is merged, and its
+Whitney formula over every base is Tau Ceti's. What is missing is the value
 of $c_1(T\mathbb CP^{n-1})$, $c_1$ of the tautological line in the form of
 `firstChernClass`, and the page's normalization of $h$ by its value on a
 projective line. The class is Tau Ceti's `TauCeti.firstChernClass`,
@@ -212,9 +212,10 @@ with values in `H²(B; ULift ℤ)` as everywhere in the library; statements
 that involve $h$ go through `TopCat.uliftIntegralCohomologyIso`, as
 `chernClass_one_eq_firstChernClass` does.
 
-**The milestone.** Each theorem below (not the definition) carries the line
-*Milestone: First Chern class of a complex vector bundle*; together they are
-the page's statement.
+**The milestone.** Each library theorem below carries the line
+*Milestone: First Chern class of a complex vector bundle*; together with the
+definition and the Whitney formula, which are Tau Ceti's and used as they
+stand, they are the page's statement.
 
 - The class: Tau Ceti's `TauCeti.firstChernClass G E`, defined for a
   complex vector bundle over any `B : Type`.
@@ -254,14 +255,16 @@ the page's statement.
   This is the argument of `evalFundamentalClass_hyperplaneClass_pow` of
   *Projective hypersurfaces* for a single linear form.
 
-**Finite trivializing covers.** The Whitney formula over compact bases
-rests on a classifying map of each line to a finite projective space, from
-a fibrewise injection into a trivial bundle; and Tau Ceti's
+**Finite trivializing covers.** The library's earlier proof of the Whitney
+formula over compact bases rested on a classifying map of each line to a
+finite projective space, from a fibrewise injection into a trivial bundle;
+and Tau Ceti's
 `TauCeti.exists_continuous_injective_pi_of_iUnion_baseSet`
 (`Topology/VectorBundle/TrivialEmbedding.lean`) gives such an injection over
 any normal base from finitely many linear trivializations whose base sets
-cover it. So the extension needs one thing: a finite trivializing cover. It
-is recorded as a predicate on bundles,
+cover it. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now gives the
+Whitney formula over every base, so the milestone no longer rests on a
+finite trivializing cover. It is recorded as a predicate on bundles,
 `SymplecticGeometry.Bundle.HasFiniteTrivializingCover 𝕜 F E`, that some
 `s : Finset (Trivialization F (π F E))` consists of `𝕜`-linear
 trivializations whose base sets cover `B`. Its sources are compactness and
@@ -344,8 +347,8 @@ hypotheses of Tau Ceti's `TauCeti.thomEquivOfBiUnionEqUniv` (index type
 gets a Thom isomorphism from it. That part proves the Thom isomorphism
 over Hausdorff, locally compact, second-countable bases by Tau Ceti's
 Mayer–Vietoris induction (`design/poincare-duals.md`, *Decisions*), and so
-waits for no issue of this extension. Issues 17–23 serve the Whitney
-formula for $c_1$ alone.
+waits for no issue of this extension. Issues 17–23 served the Whitney
+formula for $c_1$ alone, which Tau Ceti now proves over every base.
 
 ## Conventions
 

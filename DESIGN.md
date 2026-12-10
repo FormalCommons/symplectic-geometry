@@ -2854,15 +2854,12 @@ complete target and a function on the whole half-space.
   formula (Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`, over any base),
   $c_1(L)=-h$ (`complexEulerClass_twistCore_neg_one`) and
   $c(T\mathbb CP^m)=(1+h)^{m+1}$ (`totalChernClass_tangentSpace`). The
-  extension adds the Whitney formula over every finite-dimensional
-  manifold, which Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now
-  gives over any base; and $c_1(T\mathbb CP^{n-1})=nh$, read off
+  extension adds $c_1(T\mathbb CP^{n-1})=nh$, read off
   `totalChernClass_tangentSpace` in degree two through
-  `chernClass_one_eq_firstChernClass`. The design update decides how the
-  finite trivializing cover is obtained (Tau Ceti's
-  `TauCeti.FiniteBundleAtlas.nonempty` covers only compact bases) and
-  states *First Chern class of a complex vector bundle*, which this part
-  then proves in full. These issues wait for no part.
+  `chernClass_one_eq_firstChernClass`. The milestone no longer rests on a
+  finite trivializing cover. The design update states *First Chern class
+  of a complex vector bundle*, which this part then proves in full. These
+  issues wait for no part.
 
 ### 34. Projective hypersurfaces (needs `design/projective-hypersurfaces.md`)
 
