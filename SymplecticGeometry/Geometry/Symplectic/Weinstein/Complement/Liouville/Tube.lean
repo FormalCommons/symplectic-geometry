@@ -387,12 +387,6 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) ∞
-        (ManifoldTotalSpace (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
-      inferInstance
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
-        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
-      .of_le (n := ∞) (by simp)
     ∃ c : ↥{x : M | s x = 0} → ℝ, ContMDiff 𝓘(ℝ, E') 𝓘(ℝ) ∞ c ∧ (∀ z, 0 < c z) ∧
       ∃ Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) I
           (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞,

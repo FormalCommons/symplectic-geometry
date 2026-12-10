@@ -302,9 +302,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_normalClass
     (hL : ∀ v : TangentSpace I (ι z),
       L (ι.isImmersion.normalClass z ENat.coe_top_ne_zero v) =
         sectionLinearization (F := 𝕃[k]) I _root_.id s (ι z) v) :
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
-        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
-      .of_le (n := ∞) (by simp)
     ∀ {σ : SmoothTwoForm I M} {hσ : σ.IsNondegenerate}
       (hι : hσ.HasSymplecticTangentImages 𝓘(ℝ, E') ι)
       {τ : SmoothTwoForm (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k]))
@@ -394,9 +391,6 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
     let L := normalSpaceEquivOfTransverseSection (by simp) hs hT hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
-        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
-      .of_le (n := ∞) (by simp)
     ∀ {σ : SmoothTwoForm I M} {hσ : σ.IsNondegenerate}
       (hι : hσ.HasSymplecticTangentImages 𝓘(ℝ, E') ι)
       {τ : SmoothTwoForm (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k]))
@@ -495,12 +489,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) ∞
-        (ManifoldTotalSpace (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
-      inferInstance
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
-        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
-      .of_le (n := ∞) (by simp)
     ∀ {c : ↥{x : M | s x = 0} → ℝ}, (∀ z, 0 < c z) →
     ∀ {Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) I
         (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞},
