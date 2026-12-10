@@ -331,8 +331,10 @@ The tangent spaces of the quotient, and the first milestone.
   3. the inclusion is a coisotropic map;
   4. every leaf of its characteristic foliation is a `G`-orbit, as in
      `leaf_characteristicFoliation_zeroLevel`;
-  5. the quotient is a manifold, and the `∃!` of
-     `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback`;
+  5. the quotient is a manifold, it has a symplectic form with the pullback
+     equation, as in
+     `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback`,
+     and every two-form with that equation is equal to it;
   6. `Nonempty h.zeroLevel →
      finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) + 2 * finrank ℝ 𝔤 = finrank ℝ E'`;
   7. at each `z`, the kernel of `σ_z` on `K z`, mapped into `T_z M`, is the
@@ -423,8 +425,9 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
   1. $d\mu$ is onto at every point of $Q$ (so $\mu$ is transverse to
      $\mathcal O$);
   2. the inclusion of $Q$ is a smooth embedding;
-  3. the `∃!` above, whose formula is the page's
-     $\pi^*\omega_{\mathrm{red}}=i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$;
+  3. a symplectic form with the equation above, whose formula is the page's
+     $\pi^*\omega_{\mathrm{red}}=i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$, to which
+     every two-form with that equation is equal;
   4. the dimension formula, for nonempty $Q$;
   5. the product's zero-level quotient $P/G$ has a unique symplectic form
      with the zero-level equation of the product;
