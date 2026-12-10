@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Topology.MetricSpace.Tube
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Relative primitives near an embedded submanifold
@@ -332,7 +333,7 @@ theorem exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn
   obtain ⟨χ, hχO₁, hχ1, -⟩ := hL.exists_contMDiffMap_tsupport_subset_eventually_eq_one I hO₁ hLO₁
   let O' : Set M := interior {x | χ x = 1}
   have hχO' (x : M) (hx : x ∈ O') : χ x = 1 := interior_subset hx
-  have hO'χ : O' ⊆ tsupport χ := fun x hx ↦ subset_tsupport _ (by simp [hχO' x hx])
+  have hO'χ : O' ⊆ tsupport χ := fun x hx ↦ TauCeti.preimage_one_subset_tsupport χ (hχO' x hx)
   -- The open sets `W₁ ⊆ W₂ ⊆ W`.
   let W₁ : Opens M := Opens.imageVal W₁'
   have hW₁W₀ : (W₁ : Set M) ⊆ W₀ := Opens.imageVal_le W₁'

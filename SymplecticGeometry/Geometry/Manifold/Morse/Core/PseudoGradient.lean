@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # A compactly supported pseudo-gradient near a compact set
@@ -92,7 +93,7 @@ theorem _root_.IsCompact.exists_contMDiff_pseudoGradient_eq_zero_off {K : Set M}
       · exact (hdesc x (hχU hxL) hx0).le
     · rw [hχ0 x hxL, zero_mul]
   · rw [hdX, hχV (hKV hx), one_mul]
-    exact hdesc x (hχU (subset_tsupport χ (by simp [hχV (hKV hx)]))) hx0
+    exact hdesc x (hχU (TauCeti.preimage_one_subset_tsupport χ (hχV (hKV hx)))) hx0
   · obtain ⟨φ, -, hφ⟩ := hchart x hx hx0
     refine ⟨φ.restr hVo (hKV hx), fun y hy ↦ ?_⟩
     rw [MorseChart.restr_source] at hy
