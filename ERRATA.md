@@ -864,6 +864,8 @@ Weinstein1978.
 
 ## atlas/constructing-symplectic-manifolds.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends
 
 - **Kind:** `error`.
@@ -1628,63 +1630,7 @@ Weinstein1978.
 
 ## auxiliary/connected-sums-and-blowups.md
 
-### Balls of the connected sum defined on the whole model space
-
-- **Kind:** `difference`.
-- **Where:** `auxiliary/connected-sums-and-blowups.md`, *Disc theorem*, its
-  second statement; and the first statement of *Blowup as a connected sum
-  with the reversed projective space* in
-  `atlas/constructing-symplectic-manifolds.md`, which `DESIGN.md` gives to
-  part 57 too. One entry covers both, by the rule of one entry per
-  difference: the library proves that first statement with
-  `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt` (the
-  docstring of `exceptionalClass_restrict_divisor` names it), the theorem
-  from which it also gets the disc theorem's second statement, so the
-  difference is the same at both places.
-- **Difference:** the page forms the oriented connected sum from
-  orientation-preserving embeddings $\iota_i$ of the closed unit ball $B$,
-  which extend to smooth embeddings of some open set containing $B$. The
-  library states the independence of the sum from these choices only for
-  balls defined on the whole model space $E$, in two forms.
-  - `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`
-    (`Geometry/Manifold/ConnectedSum/OrientationPreserving.lean`) proves
-    the first statement of the blowup milestone and, through
-    `TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`,
-    the disc theorem's second statement. It is about Tau Ceti's
-    `TauCeti.ConnectedSum`, which has no isometry $\Phi$, no
-    $\varepsilon$ and no annulus: it removes only the centres $e_i(0)$ and
-    glues $e_1(v)$ to $e_2(v/\lvert v\rvert^2)$ for every $v\ne0$, so it
-    uses each ball $e_i\colon E\to M_i$ on all of $E$. Its balls are open
-    embeddings and smooth local diffeomorphisms of all of $E$, and the
-    theorem asks $e_1$ to preserve and $e_2$ to reverse orientation at
-    every point of $E$, not only on the unit ball.
-  - `SymplecticGeometry.ConnectedSum.AnnulusSum` and its theorem
-    `AnnulusSum.exists_diffeomorph_isOrientationPreservingAt` (both in
-    `Geometry/Manifold/ConnectedSum/Annulus.lean`) give the page's own
-    construction, for $\iota_i\colon E\to M_i$ that are open embeddings and
-    smooth local diffeomorphisms of all of $E$, orientation-preserving on
-    the open unit ball. This construction reads $\iota_i$ only on the open
-    unit ball: it removes the image of the closed ball of radius
-    $\varepsilon^2$ and glues along the image of the annulus
-    $\varepsilon^2<\lvert\xi\rvert<1$.
-    `AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`
-    (same file) identifies each `AnnulusSum` with Tau Ceti's oriented
-    connected sum by an orientation-preserving diffeomorphism.
-
-  An embedding given on a neighbourhood of $B$ agrees near $B$ with one
-  defined on all of $E$: compose it with a radial diffeomorphism of $E$ onto
-  a ball of radius $\rho>1$ inside that neighbourhood, equal to the
-  identity on a ball slightly larger than $B$. The result preserves
-  orientation at every point of $E$, since the ball of radius $\rho$ is
-  connected and contains $B$. So every connected sum of the page is an
-  `AnnulusSum`, and its balls so extended satisfy the hypotheses of the
-  Tau Ceti form, the second one composed with $\Phi$ as `AnnulusSum` does;
-  but the library states neither this reduction nor the
-  independence for balls given on a neighbourhood of $B$. #16268 proposes
-  to remove the difference.
-- **Compared with:** the plan alone; [McDuffSalamon2017], Exercise 7.1.4,
-  which the page follows for the construction, was not read.
-- **Issue:** #16179, #16268.
+**Sources not read:** McDuffSalamon2017.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
