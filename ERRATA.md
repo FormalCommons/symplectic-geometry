@@ -708,12 +708,10 @@ Each entry has this form:
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
   `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
-  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
-  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
-  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
-  $-o$, not of $o$
-  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
-  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
+  on which the second fact is stated, is minus the classical one, as the
+  entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So
   `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
@@ -721,10 +719,7 @@ Each entry has this form:
   $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
   of the tangent bundle. The form, its normalization, the area of a line and
   the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
-  Tau Ceti's integral classes, as the entry *Real first Chern classes are
-  Chern–Weil de Rham classes* under `atlas/symplectic-fibrations.md`
-  explains. Tau Ceti's fundamental class of $\mathbb CP^1$ for its complex
-  orientation is minus the classical one, and the library's
+  Tau Ceti's integral classes. The library's
   `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
   tautological line, is minus the classical hyperplane class. So the plan's
   equation, for the classical $h$, is what the first theorem says: where
@@ -2345,10 +2340,14 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $\mathbb CP^2$ with the Fubini–Study form normalized so that a line has
   area one, the library's lift is minus the library's hyperplane class $h$
   (it pairs with Tau Ceti's fundamental class of a line as minus the area),
-  $K=-3h$, $m=1$ and
-  $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
-  $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not. The library takes its own sign:
+  $m=1$, and $K$, minus Tau Ceti's first Chern class of $TM$, is $-3h$
+  (`firstChernClass_tangentSpace`, in
+  `Geometry/Manifold/Projectivization/ChernClass.lean`), so that
+  $\langle K\smile a,[M]\rangle=3$. Since the library's $h$ is minus the
+  classical hyperplane class, this $K$ is minus the classical canonical
+  class. The fibres of degree $k$ have genus $(k-1)(k-2)/2$, so
+  $2g-2=k^2-3k$, which the library's formula gives and the page's, read
+  with this $K$, does not. The library takes its own sign:
   `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
@@ -2366,9 +2365,12 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   Chern classes are Chern–Weil de Rham classes* under
   `atlas/symplectic-fibrations.md` explains: `TauCeti.deRhamHom` is the
   classical map, so $a$ is an integral lift of $[\omega]$ in the classical
-  sense, but Tau Ceti's fundamental class of a surface and its Euler class
-  of a line bundle are minus the classical ones. Read with Tau Ceti's
-  classes, the page's integral lift is the library's $-a$; with that
+  sense. The other classes in the formula are Tau Ceti's: $K$ is minus
+  Tau Ceti's first Chern class of $TM$, which on $\mathbb CP^2$ is minus
+  the classical canonical class, as above, and the pairing is with Tau
+  Ceti's fundamental class $[M]$, whose sign against the classical one in
+  dimension four this file does not compare. Read with Tau Ceti's classes,
+  the library's statement is the page's for the lift $-a$; with that
   translation the page's formulas and the library's say the same thing.
 - **Compared with:** the plan alone, and its reading in
   `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
