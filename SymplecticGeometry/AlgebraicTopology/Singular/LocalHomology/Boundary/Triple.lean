@@ -145,6 +145,13 @@ lemma notMem_collarSegment {w : D} (hw : w ≠ z) : (w : X) ∉ collarSegment c 
   rw [collarSegment_eq_image_segment]
   exact CollarModel.notMem_image_segment hc z hw
 
+/-- A point `c (m, t)` of a collar lies on the segment `c ({z} × [0, 1 / 2])` exactly when
+`m = z` and `t ≤ 1 / 2`. -/
+lemma apply_mem_collarSegment_iff {m : D} {t : Ico (0 : ℝ) 1} :
+    c (m, t) ∈ collarSegment c z ↔ m = z ∧ (t : ℝ) ≤ 1 / 2 := by
+  rw [collarSegment_def]
+  exact hc.isOpenEmbedding.injective.mem_set_image
+
 /-- The segment of a collar is compact. -/
 lemma isCompact_collarSegment : IsCompact (collarSegment c z) := by
   rw [collarSegment_eq_image_segment]
