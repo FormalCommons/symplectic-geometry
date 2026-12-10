@@ -18,7 +18,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle

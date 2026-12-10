@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.Analysis.Normed.Module.RCLike.Basic

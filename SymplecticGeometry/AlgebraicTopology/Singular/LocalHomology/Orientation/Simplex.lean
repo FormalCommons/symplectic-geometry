@@ -16,6 +16,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StdSimplex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The class of a positively oriented simplex in local homology

@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Coordinates
 

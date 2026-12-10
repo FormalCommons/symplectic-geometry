@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ArrowCongr
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Equiv

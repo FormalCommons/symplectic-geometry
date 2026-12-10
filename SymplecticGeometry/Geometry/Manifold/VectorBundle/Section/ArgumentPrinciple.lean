@@ -12,6 +12,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.RegularValue.FiniteZeros
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Topology.VectorBundle.Orientation.ArgumentPrinciple
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv

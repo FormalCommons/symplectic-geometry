@@ -16,8 +16,6 @@ kept in its namespace so that they can move upstream unchanged.
 
 ## Main results
 
-* `ContinuousLinearEquiv.toLinearEquiv_refl`: the underlying linear equivalence of the identity
-  is the identity, as Mathlib states for `LinearIsometryEquiv.toLinearEquiv_refl`.
 * `ContinuousLinearEquiv.smulLeft_symm`: the inverse of scalar multiplication by a group element
   `g` is scalar multiplication by `g⁻¹`, from Tau Ceti's
   `ContinuousLinearEquiv.smulLeft_symm_apply`.
@@ -30,20 +28,6 @@ kept in its namespace so that they can move upstream unchanged.
 public section
 
 namespace ContinuousLinearEquiv
-
-section Refl
-
-variable (R : Type*) [Semiring R] (M : Type*) [TopologicalSpace M] [AddCommMonoid M]
-  [Module R M]
-
-/-- The linear equivalence underlying the identity continuous linear equivalence is
-`LinearEquiv.refl`. -/
-@[simp]
-theorem toLinearEquiv_refl :
-    (ContinuousLinearEquiv.refl R M).toLinearEquiv = LinearEquiv.refl R M :=
-  rfl
-
-end Refl
 
 section DistribMulAction
 
