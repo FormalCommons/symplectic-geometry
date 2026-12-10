@@ -7,9 +7,8 @@ criterion*, following McDuff–Salamon [McDuffSalamon2017], Theorem 5.1.6
 and its proof, with two changes of route that `DESIGN.md` already
 announces or leaves to this file: the Poincaré dual of an orbit is
 replaced by an integral identity, and the nondegeneracy of the pairing
-between $H^1$ and $H^{m-1}$ comes from the Hodge theorem that the library
-has (Griffiths–Harris [GriffithsHarris1978], Chapter 0, §6; Bott–Tu
-[BottTu1982], §5, for the pairing).
+between $H^1$ and $H^{m-1}$ comes from Tau Ceti's Poincaré duality
+`TauCeti.bijective_poincarePairing` (Bott–Tu [BottTu1982], §5).
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All declarations of Tau
@@ -57,8 +56,10 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
   (`Wedge.lean`, with `wedge_mem_closedForms` and
   `wedge_mem_exactForms_of_right_mem`); `integralTopForm`, Stokes'
   theorem `integralTopForm_eq_zero_of_mem_exactCompactlySupportedForms`
-  and the pairing `poincarePairing` (`PoincarePairing/Basic.lean`), whose
-  nondegeneracy Tau Ceti does not prove; `compactlySupportedForms_eq_top`
+  and the pairing `poincarePairing` with the invariance
+  `integralTopForm_wedge_eq_of_sub_mem_exactForms` (`PoincarePairing/Basic.lean`);
+  Poincaré duality `bijective_poincarePairing`
+  (`PoincarePairing/Duality.lean`); `compactlySupportedForms_eq_top`
   on a compact manifold (`CompactSupport.lean`); homotopy invariance
   `deRhamCohomology.map_eq_of_homotopy` (`HomotopyInvariance.lean`); and
   `mem_exactForms_one_iff_forall_pathIntegral_eq_zero`
@@ -95,18 +96,18 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
 
 `DESIGN.md` leaves two questions to this file, and the issue a third.
 
-1. **Nondegeneracy of the pairing, through the Hodge theorem.** Of the two
+1. **Nondegeneracy of the pairing, through Poincaré duality.** Of the two
    routes `DESIGN.md` offers, singular duality would need the wedge
    product and integration to match the cup and cap products under
    `TauCeti.deRhamHom`, a comparison that neither library proves; periods
    of closed one-forms describe $H^1$ but say nothing directly about
-   $H^{m-1}$. The Hodge theorem gives it in a few steps: choose a metric;
-   a closed $(m-1)$-form $\beta$ is $h+d\theta$ with $h$ harmonic; $\star h$
-   is a harmonic, hence closed, one-form; and
-   $\int\star h\wedge\beta=\int\star h\wedge h=\pm\int|h|^2\,\mathrm{vol}$,
-   so the hypothesis forces $h=0$. The statement is at the level of forms,
-   as the milestone's proof uses it, and needs no dimension hypothesis: an
-   orientation indexed by `Fin m` fixes the dimension.
+   $H^{m-1}$. Tau Ceti's `bijective_poincarePairing` gives it at once: on
+   a compact manifold $H^{m-1}_c=H^{m-1}$, every linear form on it is the
+   pairing with a class in $H^1$, so a class of degree $m-1$ that pairs to
+   zero with all of $H^1$ is killed by every linear form, hence is zero.
+   The statement is at the level of forms, as the milestone's proof uses
+   it, and needs no dimension hypothesis: an orientation indexed by
+   `Fin m` fixes the dimension.
 2. **The hypothesis on $[\omega]^{n-1}\smile-$.** It is stated as
    injectivity of `deRhamCohomology.wedge I M (2 * (n - 1)) 1 c`, where
    `c` is the class `deRhamCohomology.mk` of the closed form
@@ -169,13 +170,12 @@ theorem TauCeti.mem_exactForms_of_forall_integralTopForm_wedge_eq_zero
     β ∈ exactForms I M l
 ```
 
-The proof installs a metric from `nonempty_contMDiffRiemannianMetric`
-with `letI`, as `DeRham/Hodge/Basic.lean`'s users do, and follows
-Decision 1. The step "the integral of $\gamma\wedge\beta$ depends only on
-the class of $\beta$" (and, for issue 3, of $\gamma$) is
-`wedge_mem_exactForms_of_right_mem` (or `_of_left_mem`) with
-`compactlySupportedForms_eq_top` and Stokes' theorem; if it takes more
-than a few lines, it is a public lemma of this file.
+The proof follows Decision 1. The step "the integral of $\gamma\wedge\beta$
+depends only on the class of $\beta$" is `wedge_mem_exactForms_of_right_mem`
+with `compactlySupportedForms_eq_top` and Stokes' theorem; if it takes
+more than a few lines, it is a public lemma of this file. For issue 3, the
+same step in $\gamma$ is Tau Ceti's
+`integralTopForm_wedge_eq_of_sub_mem_exactForms`.
 
 ### Closed wedge powers (Tau Ceti's `TauCeti/Geometry/Manifold/DeRham/Wedge.lean`)
 
@@ -312,7 +312,6 @@ algebra is used, and for `G` a Lie group on a boundaryless model `J`,
 
 - From *Moment maps*: `MomentMap/WeaklyHamiltonian.lean` (#2258), for the
   moment map in result 3.
-- From *Hodge theory*: the merged `Geometry/Manifold/DeRham/Hodge/Basic.lean`.
 - From Tau Ceti and Mathlib: the declarations of *What there is*.
 
 ## Building issues
@@ -337,7 +336,5 @@ Issues 1 and 2 can start at once.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   Theorem 5.1.6 and its proof.
-* [P. Griffiths and J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
-  Chapter 0, §6 (the Hodge theorem).
 * [R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §5
   (the Poincaré pairing).

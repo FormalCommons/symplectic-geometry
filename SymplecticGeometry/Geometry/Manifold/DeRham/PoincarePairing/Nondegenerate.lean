@@ -32,8 +32,6 @@ under a change of the first form by an exact one is Tau Ceti's
 
 ## References
 
-* [P. Griffiths and J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
-  Chapter 0, §6.
 * [R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §5.
 -/
 

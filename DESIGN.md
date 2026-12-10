@@ -2983,8 +2983,7 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   (`TauCeti.deRhamCohomology` with
   `wedge`, `TauCeti.poincarePairing`, `interiorClass_eq_zero_iff`,
   `integralTopForm_mextDeriv_eq_zero`, periods of closed one-forms,
-  averaging of forms); the merged Hodge theorem of *Hodge theory*
-  (`Geometry/Manifold/DeRham/Hodge/Basic.lean`).
+  averaging of forms, Poincaré duality `TauCeti.bijective_poincarePairing`).
 - **Milestones:** *Frankel–Ono Hamiltonianity criterion*.
 - **The design file decides:** the route to the nondegeneracy of the
   pairing in degrees $(1,m-1)$: through Tau Ceti's singular duality
