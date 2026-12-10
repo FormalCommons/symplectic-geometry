@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.OrderedFlow
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import SymplecticGeometry.Geometry.Manifold.Algebra.Monoid
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import TauCeti.Geometry.Manifold.Instances.Icc
 
 /-!
 # Truncations of diffeotopies
@@ -142,7 +142,9 @@ velocity of `φ`. -/
 theorem velocity_truncate (Φ : Diffeotopy J n M) (hn : 1 ≤ n) (T t : I) :
     (Φ.truncate T).velocity t = (T : ℝ) • Φ.velocity (T * t) := by
   rw [truncate_def, Φ.velocity_reparam hn t (r := T)
-    (by rw [ContMDiffMap.coe_mulLeft]; exact mfderiv_mul_left_one T t), ContMDiffMap.mulLeft_apply]
+    (by
+      rw [ContMDiffMap.coe_mulLeft, show (T * ·) = (· * T) from funext (mul_comm T)]
+      exact mfderiv_mul_const_one t T), ContMDiffMap.mulLeft_apply]
 
 variable [IsManifold J ∞ M]
 
