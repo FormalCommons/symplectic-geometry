@@ -38,6 +38,9 @@ statement for a coisotropic subspace `W` needs on top of it:
   statements together.
 * `TauCeti.SymplecticForm.ker_restrict_orthogonal`: in finite dimension, the radical of `W^ω`
   is `W ∩ W^ω`.
+* `TauCeti.SymplecticForm.ReducedSpace.mk_eq_mk_iff_sub_mem`: in finite dimension, two vectors
+  of `W^ω` have the same class in its reduced space exactly when they differ by an element of
+  `W`.
 * `TauCeti.SymplecticForm.ker_restrict_le_comap_of_forall_apply_eq`,
   `TauCeti.SymplecticForm.exists_isSymplectomorphism_reducedSpace_of_forall_apply_eq`: a linear
   map that sends `U₀` into `U₁` and preserves `ω` on `U₀`, when the reduced space of `U₁` has
@@ -156,6 +159,13 @@ theorem ker_restrict_orthogonal :
   ext u
   rw [mem_ker_restrict_iff, orthogonal_orthogonal, Submodule.mem_comap, Submodule.subtype_apply,
     Submodule.mem_inf, and_iff_left u.property]
+
+/-- In finite dimension, two vectors of `W^ω` have the same class in the reduced space of `W^ω`
+exactly when they differ by an element of `W`. -/
+theorem ReducedSpace.mk_eq_mk_iff_sub_mem {u v : ω.orthogonal W} :
+    (Submodule.Quotient.mk u : ω.ReducedSpace (ω.orthogonal W)) = Submodule.Quotient.mk v ↔
+      (u : V) - v ∈ W := by
+  rw [ReducedSpace.mk_eq_mk_iff, orthogonal_orthogonal]
 
 end Orthogonal
 

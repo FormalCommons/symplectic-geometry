@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.EqualChernNumber
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
-import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Equivariant
 
 /-!
 # Associated bundles of an arbitrary smooth principal circle bundle
@@ -35,7 +35,10 @@ every Hermitian line bundle whose first Chern number is that of `PowerBundle Q 1
 the clutching line bundle of `SymplecticGeometry.ruledSurfaceDisc S` with that number
 (`SymplecticGeometry.diffeomorphicOver_associatedBundle_clutchingLineBundle`). With
 `X = OnePoint ℂ`, this brings every smooth principal circle bundle to the setting of
-`SymplecticGeometry.exists_diffeomorph_prod_iff_even_chernNumber`.
+`SymplecticGeometry.exists_diffeomorph_prod_iff_even_chernNumber`, which then gives the parity
+criterion for every smooth principal circle bundle `P` over `S`: `P ×_{S¹} OnePoint ℂ` is trivial
+over `S` exactly when the first Chern number of `PowerBundle P 1`, the Euler number of `P`, is
+even (`SymplecticGeometry.exists_diffeomorph_prod_iff_even_chernNumber_powerBundle`).
 
 ## Main results
 
@@ -45,6 +48,9 @@ the clutching line bundle of `SymplecticGeometry.ruledSurfaceDisc S` with that n
 * `SymplecticGeometry.diffeomorphicOver_associatedBundle_of_chernNumber_powerBundle_eq`,
   `SymplecticGeometry.diffeomorphicOver_associatedBundle_clutchingLineBundle`: the comparison for
   an arbitrary smooth principal circle bundle over `S`.
+* `SymplecticGeometry.exists_diffeomorph_prod_iff_even_chernNumber_powerBundle`: for a smooth
+  principal circle bundle `P` over `S`, `P ×_{S¹} OnePoint ℂ` is diffeomorphic over `S` to the
+  product exactly when the Euler number of `P` is even.
 
 ## References
 
@@ -91,16 +97,11 @@ theorem diffeomorphicOver_associatedBundle_unitFrame :
     ManifoldTotalSpace.DiffeomorphicOver (IB.prod IX) (IB.prod IX) ∞
       X (AssociatedBundle Circle Q X)
       X (AssociatedBundle Circle (Fiber ℂ (𝕃 1) (PowerBundle Q 1) ℂ) X) := by
-  refine ManifoldTotalSpace.diffeomorphicOver_iff.2
-    ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := IX) (MonoidHom.id Circle)
-      (fun _ ↦ unitFrameAt 1) (fun _ p g ↦ by rw [unitFrameAt_op_smul, zpow_one g]; rfl)
-      ((contMDiff_unitFrame 1).congr fun q ↦ ?_) (fun _ _ ↦ rfl),
-      ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
-  · obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
-    rw [unitFrame_homeomorph, Homeomorph.symm_apply_apply]
-  · obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-    rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
-      ManifoldTotalSpace.proj_homeomorph_apply]
+  refine AssociatedBundle.diffeomorphicOver_of_equivariant (IF := IX) (MonoidHom.id Circle)
+    (fun _ ↦ unitFrameAt 1) (fun _ p g ↦ by rw [unitFrameAt_op_smul, zpow_one g]; rfl)
+    ((contMDiff_unitFrame 1).congr fun q ↦ ?_) (fun _ _ ↦ rfl)
+  obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
+  rw [unitFrame_homeomorph, Homeomorph.symm_apply_apply]
 
 end PowerBundle
 
@@ -158,6 +159,37 @@ theorem diffeomorphicOver_associatedBundle_clutchingLineBundle :
           Subsingleton.pairwise).Fiber ℂ) X) :=
   diffeomorphicOver_associatedBundle_of_chernNumber_powerBundle_eq
     (chernNumber_clutchingLineBundle_unique _ _ _).symm
+
+/-- **The sphere bundle of a principal circle bundle is trivial exactly when its Euler number is
+even.** For a smooth principal `Circle`-bundle `P` over `S`, the associated sphere bundle
+`P ×_{S¹} OnePoint ℂ` is diffeomorphic over `S` to the product `S × OnePoint ℂ` if and only if the
+first Chern number of the line bundle `PowerBundle P 1 = P ×_{S¹} ℂ`, which is the Euler number of
+`P`, is even. This extends `exists_diffeomorph_prod_iff_even_chernNumber`, the case of the unitary
+frame bundle of a Hermitian line bundle. -/
+theorem exists_diffeomorph_prod_iff_even_chernNumber_powerBundle :
+    (∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
+        ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
+      ∀ y, (Φ y).1 = ManifoldTotalSpace.proj _ _ y) ↔
+    Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) (𝕃 1) (PowerBundle P 1)) := by
+  obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
+    (diffeomorphicOver_associatedBundle_clutchingLineBundle (IX := 𝓘(ℝ, ℂ)) S (P := P)
+      (X := OnePoint ℂ))
+  have key := exists_diffeomorph_prod_iff_even_chernNumber (F := ℂ)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) (𝕃 1) (PowerBundle P 1))
+      Subsingleton.pairwise).Fiber)
+  rw [chernNumber_clutchingLineBundle_unique] at key
+  rw [← key]
+  constructor
+  · rintro ⟨Φ, hΦ⟩
+    refine ⟨Ψ.symm.trans Φ, fun y ↦ ?_⟩
+    rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ,
+      ← ManifoldTotalSpace.isOverBase_iff.1 hΨ (Ψ.symm y), Diffeomorph.apply_symm_apply]
+  · rintro ⟨Φ, hΦ⟩
+    refine ⟨Ψ.trans Φ, fun y ↦ ?_⟩
+    rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ, ManifoldTotalSpace.isOverBase_iff.1 hΨ]
 
 end Surface
 

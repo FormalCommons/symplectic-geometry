@@ -19004,8 +19004,9 @@ asks that.
 Giroux's paper, for a closed integral symplectic manifold, in the
 conventions of *Integral classes and line bundles* in `DESIGN.md`.
 
-- `Liouville/` (issue 22, split into 22a–22h below): Section A, Lemma 7
-  and Proposition 5. Lemma 7 changes the Liouville primitive of the
+- `Liouville/` (issue 22, split into 22a–22h below): Section A,
+  Proposition 5. A correction near `Z`, which takes the place of Giroux's
+  Lemma 7, changes the Liouville primitive of the
   complement of `Z` by an exact form so that, near `Z`, it is the model
   primitive of a disc bundle; Proposition 5 then makes the complement the
   interior of a Liouville domain `F` (`IsStrongFilling σ univ Y`), with a
@@ -19088,8 +19089,9 @@ Expected sizes: 400 to 500 lines each.
 
 #### Giroux's Section A
 
-Issue 22, Lemma 7 and Proposition 5 [Giroux2017, Section A], split into
-22a–22h. The statement follows the conventions of *Integral classes and
+Issue 22, Proposition 5 [Giroux2017, Section A], with a correction near
+the zero set in place of Giroux's Lemma 7, split into 22a–22h. The
+statement follows the conventions of *Integral classes and
 line bundles* in `DESIGN.md` and the hypersurfaces of issue 28.
 
 **Setting.** `M` is a closed manifold over a model `I` of a space `E`
@@ -19140,8 +19142,9 @@ $t_0$ reaches `Z` after the time $T=-\log(1-k\,t_0)$, the same from every
 point. That uniform time is what makes `F` a sublevel of a completion
 below.
 
-**Lemma 7, in Lean.** For a tube `Φ` of 22c and the forms of 22a–22d
-(a sketch: the pull-backs are `SmoothForm.mpullback` along the smooth
+**The correction near the zero set, in Lean.** For a tube `Φ` of 22c
+and the forms of 22a–22d (a sketch: the pull-backs are
+`SmoothForm.mpullback` along the smooth
 maps of 22a and 22c, and the building issue fixes their arguments):
 
 ```lean
@@ -19199,15 +19202,15 @@ the charted interior, `Ψ` pulling the restriction of `σ` back to that of
 `RoughForm.interior Y σW.val`, and
 `0 < T`, `H` smooth, `H = T` on the boundary, `H < T` on the interior and
 `mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1` wherever `0 ≤ H x`.
-Here `O = nonzeroOpens hs` is `(range ι)ᶜ` and `λ'` is the corrected
-primitive of Lemma 7. The bound on `h` is for the metric
-`hc.riemannianBundle`.
+Here `O = nonzeroOpens hs` is `(range ι)ᶜ` and `λ'` is the primitive
+corrected near the zero set (22e, 26a). The bound on `h` is for the
+metric `hc.riemannianBundle`.
 
 The interior is Tau Ceti's charted interior, as in *Weinstein/Basic.lean*
 above, and the complement is an open submanifold of `M`, so `Ψ` is a
 symplectomorphism of boundaryless manifolds, as issue 28 states it. For
 issue 26, 22h also proves that `Ψ` pulls the corrected primitive
-$\lambda'$ of Lemma 7 back to Tau Ceti's primitive
+$\lambda'$ back to Tau Ceti's primitive
 `RoughForm.interior Y σW.val` on the interior, and 26b adds the
 conditions of 26a on `h`, for a neighbourhood `U` of `Z` and an `ε > 0`
 taken as hypotheses, and the height `H : W → ℝ` with its level `T`
@@ -19217,8 +19220,9 @@ then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `norma
 fibre metric transported along it (22a).
 
 **The construction of `F`.** No real blow-up is built. With $\lambda'$
-from Lemma 7, its Liouville field $X'$ equals $X_0$ on the punctured tube
-of radius `r₁`. Fix $0<\varepsilon<r_1$. The set $W_\varepsilon$ of
+from the correction near the zero set, its Liouville field $X'$ equals
+$X_0$ on the punctured tube of radius `r₁`. Fix $0<\varepsilon<r_1$.
+The set $W_\varepsilon$ of
 points of the complement outside the open tube of radius $\varepsilon$
 is a regular sublevel of a function equal to $-r^2$ on the tube, with
 $X'$ pointing out along its boundary; so `isStrongFilling_scalarRegularSublevel`,
@@ -19303,7 +19307,8 @@ sign of *Liouville structures*.
   equals `-c • A` on the slice `r = 0`, since the pull-back of
   `powerConnection α k` to `Z` is the power connection of the pulled-back
   form. 450 lines.
-- 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: Lemma 7
+- 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: the
+  correction near the zero set that takes the place of Giroux's Lemma 7
   (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive` above, now in
   `Complement/Liouville/SmallCorrection.lean` with the conditions of 26a), and the
   Liouville field `X'` of $\lambda'$ (Tau Ceti's
@@ -19472,7 +19477,8 @@ the only local input, as the review of #3345 asks.
   `Fibration/DiscBundle/`. 300 lines.
 - 23c, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Embedding.lean`:
   in the abstract setting of `TruncatedCompletion.lean` (a tube `Ψ` over a
-  compact `B`, and `h`, `r₁` as Lemma 7 gives them), the map `Θ` above,
+  compact `B`, and `h`, `r₁` as the correction near the zero set gives
+  them), the map `Θ` above,
   glued from its two descriptions; smooth, injective, a local
   diffeomorphism, and a diffeomorphism onto the open set `V` that is its
   range, which contains `Ψ` of the zero section. 450 lines.
@@ -19563,7 +19569,7 @@ jets form a real hypersurface. Two consequences:
   content of Lemma 14.
 
 So the library follows Giroux's route, the real quantitative Sard
-theorem of Donaldson [Donaldson1996] in the real form of Mohsen
+theorem of Donaldson [Donaldson1999, Section 5] in the real form of Mohsen
 (arXiv:1307.0837, §6), but proves it as `Avoidance.lean` proves the
 complex estimate: the bad parameters lie near the image of a rational
 map from a space of one real dimension less, that image lies in the zero
@@ -20231,7 +20237,8 @@ $\lambda_s=-(2\pi k)^{-1}\beta$ for the phase form $\beta$ of the unit
 section $u=s/\|s\|$, and its Liouville field is `zeroSetLiouvilleField`.
 The Liouville domain `W` of Proposition 5 has a different field: on the
 interior, `Y` is the field of $\lambda'=\lambda_s-dh$, with the `h` of
-Lemma 7 (the fourth conjunct of `exists_isStrongFilling_compl_zeroSet`).
+the correction near the zero set (the fourth conjunct of
+`exists_isStrongFilling_compl_zeroSet`).
 The two are related by a change of phase. For $\theta=2\pi k\,h$ and
 $s'=e^{i\theta}s$, which is smooth on the complement and has
 $\|s'\|=\|s\|$, the unit section is $e^{i\theta}u$, whose phase form is
@@ -20245,8 +20252,8 @@ at every point where $2\pi k\,\|s\|\,\|dh\|\le\varepsilon\|\partial s\|$.
 On a neighbourhood `U` of `Z`, $\|\partial s\|$ is bounded below by
 some $m>0$ (`hdom` at the zeros, continuity and compactness), so an `h`
 with `tsupport h ⊆ U` and $\|s\|\,\|dh\|\le\varepsilon m/(2\pi k)$ on
-the complement is enough. Lemma 7 gives `h` with neither property, and
-26a adds both.
+the complement is enough. The correction of 22e gives `h` with neither
+property, and 26a adds both.
 
 **Where the critical points are.** At a point where `s ≠ 0` and
 $\|\bar\partial s\|\le\kappa\|\partial s\|$ with $\kappa<1$, the covectors
@@ -20456,8 +20463,8 @@ first alternative, and `Y` is gradient-like for it.
 
 **Steps.**
 
-- 26a, `Complement/Liouville/SmallCorrection.lean`: Lemma 7 with a small
-  correction: in the setting of
+- 26a, `Complement/Liouville/SmallCorrection.lean`: a small correction
+  near the zero set, in place of Giroux's Lemma 7: in the setting of
   `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, for a
   Riemannian metric on `M`, every neighbourhood `U` of the image of the
   zero section and every `ε > 0`, the function `h` can also be taken
@@ -20518,15 +20525,17 @@ first alternative, and `Y` is gradient-like for it.
 26a, 26c and 26g build on merged files only; 26b builds on 26a, 26d on
 26g, 26e on 26c and 26d, and 26f on 26b, 26c and 26e. Issue 26 is 26f.
 
-**An error.** Giroux concludes from Lemma 12 that, for a transverse
-quasiholomorphic section with Morse $\varphi$, the Liouville
-compactification of Proposition 5 is a Weinstein domain. Two steps are
-missing: the field of the compactification is that of $\lambda_s-dh$,
-not of $\lambda_s$, on the support of `dh`, where Lemma 12 says nothing;
-and $\varphi$ is infinite on the boundary, while its natural bounded
-replacement $-\|s\|^2$ is not smooth on the compactification. The route
-above closes both, through 26a, 26c and the function of 26f; `ERRATA.md`
-records it.
+**A step left out.** Giroux concludes from Lemma 12 that, for a
+transverse quasiholomorphic section with Morse $\varphi$, the Liouville
+compactification of Proposition 5 is a Weinstein domain. On the interior
+of his compactification the field is that of $\lambda_s$, which Lemma 12
+covers; but $\varphi$ is infinite on the boundary, while its natural
+bounded replacement $-\|s\|^2$ is not smooth on the compactification, and
+he does not say which function to take near the boundary. The
+compactification here also differs from his: its field is that of
+$\lambda_s-dh$, not of $\lambda_s$, on the support of `dh`, where
+Lemma 12 says nothing. The route above deals with both, through 26a, 26c
+and the function of 26f; `ERRATA.md` records it as a difference.
 
 #### Giroux's Theorem 17, Corollary 18 and Lemma 19 on the compact domain (#14636)
 
@@ -22136,11 +22145,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22b | The model form on a disc bundle | `Fibration/DiscBundle/Basic.lean` | — | 400 |
 | 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
 | 22d | The primitive of the complement and its polar pull-back | `Complement/Liouville/Primitive.lean` | 22c | 450 |
-| 22e | Giroux's Lemma 7 | `Complement/Liouville/Correction.lean` | 22d | 400 |
+| 22e | Correction near the zero set, in place of Giroux's Lemma 7 | `Complement/Liouville/Correction.lean` | 22d | 400 |
 | 22f | The filling outside a thin tube | `Complement/Liouville/Filling.lean` | 22e | 350 |
 | 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
 | 22h | Giroux's Proposition 5 | `Complement/Liouville/ZeroSet.lean` | 22f, 22g | 450 |
-| 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
+| 22 | Giroux's Proposition 5 | `Complement/Liouville/` | 22h | — |
 | 23a | The symplectization of a completion and its skeleton | `Liouville/Skeleton.lean` | — | 200 |
 | 23b | The radial time of the model disc bundle | `Complement/DiscBundle/Radial.lean` | — | 300 |
 | 23c | The disc bundle of area $1/k$ in the complement of the skeleton | `Complement/DiscBundle/Embedding.lean` | 23a, 23b | 450 |
@@ -22163,7 +22172,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 25m | Giroux's Lemma 14 | `Complement/Transversality/Global.lean` | 25h, 25l | 450 |
 | 25n | Giroux's Lemma 15 | `Complement/Transversality/Zeros.lean` | 25j, #10133 | 350 |
 | 25 | Derivative transversality and local estimates | `Complement/Transversality/` | 25m, 25n | — |
-| 26a | Lemma 7 with a small correction | `Complement/Liouville/SmallCorrection.lean` | 22 | 400 |
+| 26a | Small correction near the zero set | `Complement/Liouville/SmallCorrection.lean` | 22 | 400 |
 | 26b | Proposition 5 with the small correction and the height | `Complement/Liouville/ZeroSet.lean`, `Complement/Liouville/TruncatedCompletion.lean` | 26a | 300 |
 | 26c | Pointwise Lemma 12, changes of phase and critical points | `Complement/Quasiholomorphic.lean` | 24 | 400 |
 | 26g | The critical-point correction for a pair that depends on the centre | `Lefschetz/Perturbation/CriticalPoint/Uniform.lean` | — | 300 |

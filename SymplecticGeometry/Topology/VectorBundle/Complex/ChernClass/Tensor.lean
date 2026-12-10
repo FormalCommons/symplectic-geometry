@@ -19,7 +19,9 @@ the first Chern class of Tau Ceti's tensor product bundle `L ⊗ L'` is `c₁(L)
 (`SymplecticGeometry.Bundle.chernClass_one_tensorProduct`). This is Tau Ceti's additivity of
 the first Chern class of lines, `TauCeti.firstChernClass_tensorProduct_eq_add`, read through
 `SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass` and
-`SymplecticGeometry.Bundle.chernClass_one_eq_complexEulerClass`.
+`SymplecticGeometry.Bundle.chernClass_one_eq_complexEulerClass`. The result is credited below to
+Milnor–Stasheff (§14), who assume no compactness of the base; here it is stated over a compact
+base only.
 
 ## References
 

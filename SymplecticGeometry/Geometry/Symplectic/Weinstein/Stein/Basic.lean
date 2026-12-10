@@ -31,9 +31,14 @@ along that diffeomorphism (`SymplecticGeometry.AreWeinsteinHomotopic.pullback`) 
 Together with the converse direction, that a Stein function `φ` gives a Weinstein structure
 through a Morse perturbation of `exp ∘ φ`
 (`SymplecticGeometry.IsSteinFunction.exists_isWeinsteinStructure`), this gives the passage between
-Stein and Weinstein structures (Cieliebak–Eliashberg, Theorem 1.1 (a) and Theorem 13.9),
-except that the book keeps the function along the homotopy, up to an increasing reparametrization
-of its values, and the library does not. Neither direction assumes anything on the dimension: in
+Stein and Weinstein structures (Cieliebak–Eliashberg, Theorem 1.1 (a) and Theorem 13.9), with
+three differences. The book keeps the function along the homotopy, up to an increasing
+reparametrization of its values, and the library does not. A Weinstein homotopy here has one
+regular barrier on all of `[0, 1]`, where the book's may be a composition of several. Its members,
+and the given structure, are gradient-like with a positive continuous `δ` in place of the book's
+constant. The entries *Cieliebak–Eliashberg's Weinstein homotopies with a single regular barrier*
+and *Cieliebak–Eliashberg's gradient-like condition with a constant* in `ERRATA.md` compare the
+two notions. Neither direction assumes anything on the dimension: in
 odd real dimension there is no complex model `E`, and the library's induction over sublevels needs
 no restriction in even dimension.
 
@@ -72,7 +77,10 @@ pullback `(e^* σ, e^* X, f ∘ e)` is Weinstein homotopic to the Weinstein stru
 
 Unlike Theorem 13.9 of [CieliebakEliashberg2012], whose homotopy has the given function at every
 time after an increasing reparametrization of `ℝ`, here the function may change along the
-homotopy, and `ψ` is not claimed to be `g ∘ f ∘ e` for an increasing `g`. -/
+homotopy, and `ψ` is not claimed to be `g ∘ f ∘ e` for an increasing `g`. The homotopy is one with a
+single regular barrier, and Weinstein structures are gradient-like with a positive continuous `δ`
+rather than a constant, so neither the hypothesis nor the conclusion is the book's; the module
+docstring says how they compare. -/
 theorem IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic {M : Type u}
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
