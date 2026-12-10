@@ -203,9 +203,10 @@ above, and a closed one-form on the simply connected sphere
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], the paragraph
   before Proposition 1.11 (arXiv version 2): the Dehn twist along a framed Lagrangian sphere.
-  Seidel works with exact Lagrangian spheres in compact exact symplectic manifolds with boundary
-  and compares twists up to isotopy through exact symplectomorphisms; here `M` has no boundary,
-  and the isotopies are through symplectomorphisms that need not be exact.
+  Seidel's ambient manifold is compact and exact, with a Liouville field pointing out along its
+  boundary, his sphere is an exact Lagrangian, and his isotopies of twists are through exact
+  symplectomorphisms. Here the isotopies are through symplectomorphisms that need not be exact,
+  and the independence of the chart and of the framing assumes that `M` has no boundary.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], 3rd ed.,
   p. 270 (the compactly supported twist).
 * [P. Seidel, *Floer homology and the symplectic isotopy problem*][Seidel1997Thesis], Lemma 2.2:
