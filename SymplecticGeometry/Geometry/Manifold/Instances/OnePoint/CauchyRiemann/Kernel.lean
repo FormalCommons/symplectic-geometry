@@ -141,8 +141,8 @@ the real dimension of `twistOneKernel J` (`SymplecticGeometry.finrank_ker_twistO
 and evaluation at `0` and `∞` is injective on `twistOneKernel J`, since a nonzero element has a
 single zero; so this real dimension is at most `4`. As the index is the dimension of the kernel
 minus that of the cokernel, the kernel has real dimension exactly `4`, and a Fredholm operator
-whose index is the dimension of its kernel is onto
-(`ContinuousLinearMap.IsFredholm.surjective_of_index_eq_finrank_ker`).
+whose index is the dimension of its kernel is onto (Tau Ceti's
+`ContinuousLinearMap.surjective_of_index_eq_finrank_ker`).
 
 For the family, fix `J₀`. A projection of `W^{1,2}` onto the finite-dimensional kernel of
 `D_{J₀}`, read in `ℂ × ℂ` through `twistOneKernelEval J₀` and averaged with its conjugate by
@@ -548,7 +548,8 @@ theorem finiteDimensional_twistOneKernel (hJ : σ.Tames J) (hi : σ.Tames 𝒊) 
 `D_J w` for a `W^{k+1,2}` section `w` of `𝒪(1)`. -/
 theorem twistOneDelBarSobolev_surjective (hJ : σ.Tames J) (hi : σ.Tames 𝒊) (k : ℕ) :
     Function.Surjective (twistOneDelBarSobolev J k) := by
-  refine (isFredholm_twistOneDelBarSobolev hJ hi k).surjective_of_index_eq_finrank_ker ?_
+  have := (isFredholm_twistOneDelBarSobolev hJ hi k).finite_coker
+  refine ContinuousLinearMap.surjective_of_index_eq_finrank_ker _ ?_
   rw [index_twistOneDelBarSobolev hJ hi k, finrank_ker_twistOneDelBarSobolev hJ hi k,
     finrank_real_of_complex, finrank_twistOneKernel hJ hi]
   norm_num
