@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 public import TauCeti.Geometry.Symplectic.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
+public import TauCeti.Topology.VectorBundle.Complex.Intertwiner
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
@@ -64,6 +65,8 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
 
 ## Main results
 
+* `contMDiff_intertwiner`: Tau Ceti's intertwiner `(1 - K J) / 2` of two `Cⁿ` complex structures
+  is a `Cⁿ` section of the endomorphism bundle.
 * `isClosedEmbedding_toEndomorphism_frameTopology`: for covering frames, the complex structures
   form a closed subspace of the sections.
 * `frameTopology_eq_of_covers`: for a locally compact model of the base, the topology does not
@@ -161,6 +164,22 @@ theorem toContinuousComplexStructure_injective :
 theorem apply_apply (J : ContMDiffComplexStructure I n F V) (x : M) (v : V x) :
     J x (J x v) = -v :=
   J.toContinuousComplexStructure.apply_apply x v
+
+/-- The intertwiner `(1 - K x ∘ J x) / 2` of two `Cⁿ` complex structures `J` and `K`
+(`TauCeti.Bundle.ContinuousComplexStructure.intertwiner`) is a `Cⁿ` section of the endomorphism
+bundle. This is the `Cⁿ` counterpart of
+`TauCeti.Bundle.ContinuousComplexStructure.continuous_intertwiner`. -/
+theorem contMDiff_intertwiner [ContMDiffVectorBundle n F V I]
+    (J K : ContMDiffComplexStructure I n F V) :
+    ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) n fun x ↦
+      TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) x
+        (J.toContinuousComplexStructure.intertwiner K.toContinuousComplexStructure x) := by
+  have h := (TauCeti.contMDiff_id_endomorphism.sub_section
+    (K.toEndomorphism.contMDiff.clm_bundle_comp J.toEndomorphism.contMDiff)).const_smul_section
+      (a := (2⁻¹ : ℝ))
+  convert h using 3 with x
+  ext v
+  simp [TauCeti.Bundle.ContinuousComplexStructure.intertwiner_apply]
 
 /-- The value of a complex structure at a point, as an almost complex structure on the
 fibre. -/

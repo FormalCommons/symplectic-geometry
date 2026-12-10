@@ -40,11 +40,11 @@ along a symplectic isomorphism `Φ`; then `ω₂` tames both `J₂` and the tran
 `(1 - J₂ J₁') / 2` (`TauCeti.Bundle.ContinuousComplexStructure.intertwiner`), which carries `J₁'`
 to `J₂` (`TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner`), is invertible too
 (`TauCeti.Bundle.ContinuousComplexStructure.isUnit_intertwiner_iff`). It is `Cⁿ` since `J₁'` and
-`J₂` are. From complex to symplectic: transport `ω₁` along a complex
-isomorphism; then `ω₁'` and `ω₂` both tame `J₂`, so all their convex combinations are
-nondegenerate, and the linear Moser flow of the segment from `ω₁'` to `ω₂` along
-`Real.smoothTransition` (`SymplecticGeometry.segmentMoserFlow`), applied in each fibre, pulls
-`ω₂` back to `ω₁'`.
+`J₂` are (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_intertwiner`). From
+complex to symplectic: transport `ω₁` along a complex isomorphism; then `ω₁'` and `ω₂` both tame
+`J₂`, so all their convex combinations are nondegenerate, and the linear Moser flow of the
+segment from `ω₁'` to `ω₂` along `Real.smoothTransition` (`SymplecticGeometry.segmentMoserFlow`),
+applied in each fibre, pulls `ω₂` back to `ω₁'`.
 
 The fibres carry no norm, so the Moser flow at `x` is computed on a Euclidean space through
 `Bundle.euclideanEquivAt F V x`, as `SymplecticGeometry.Bundle.mapBilinPairAt`. The flow is
@@ -53,6 +53,10 @@ pair of forms on the open set `SymplecticGeometry.invertibleSegments`
 (`SymplecticGeometry.contDiffOn_segmentMoserFlow`), so
 `SymplecticGeometry.Bundle.contMDiffAt_mapBilinPairAt` shows that it is a `Cⁿ` section of the
 endomorphism bundle.
+
+In both directions the isomorphism is a `Cⁿ` section of the endomorphism bundle that is
+invertible in every fibre, made into fibrewise equivalences by
+`ContMDiff.exists_bundleEquiv_of_isUnit`.
 
 ## References
 
@@ -95,30 +99,17 @@ theorem Tames.exists_complex_bundleEquiv [ContMDiffVectorBundle m F V I] (h : ω
         (fun v : TotalSpace F V ↦ TotalSpace.mk' F v.proj (Ψ v.proj v.snd)) ∧
       ∀ x v, Ψ x (J x v) = J' x (Ψ x v) := by
   have hn := h.isNondegenerate
-  let T := J.toContinuousComplexStructure.intertwiner J'.toContinuousComplexStructure
-  have hu (x : M) : IsUnit (T x) :=
+  have hu (x : M) :
+      IsUnit (J.toContinuousComplexStructure.intertwiner J'.toContinuousComplexStructure x) :=
     (TauCeti.Bundle.ContinuousComplexStructure.isUnit_intertwiner_iff _ _ x).2 <|
       TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames
         (σ := hn.symplecticFormAt) (by simpa using hn.tames_iff.1 h' x)
         (by simpa using hn.tames_iff.1 h x)
-  let Ψ x := ContinuousLinearEquiv.unitsEquiv ℝ (V x) (hu x).unit
-  have hΨ (x : M) (v : V x) : Ψ x v = T x v := by
-    simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
-  refine ⟨Ψ, ?_, fun x v ↦ ?_⟩
-  · -- `T x` is `2⁻¹ • (1 - J' x ∘ J x)`, built from `Cᵐ` sections of the endomorphism bundle.
-    have hsec : ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) m fun x ↦
-        TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) x
-          ((2⁻¹ : ℝ) • (ContinuousLinearMap.id ℝ (V x) - (J' x).comp (J x))) :=
-      (TauCeti.contMDiff_id_endomorphism.sub_section
-        (J'.toEndomorphism.contMDiff.clm_bundle_comp
-          J.toEndomorphism.contMDiff)).const_smul_section
-    refine ((TauCeti.contMDiff_hom_bundle_iff fun x ↦ (Ψ x : V x →L[ℝ] V x)).1 ?_)
-    convert hsec using 3 with x
-    ext v
-    simp [hΨ, T, TauCeti.Bundle.ContinuousComplexStructure.intertwiner_apply]
-  · simpa [hΨ] using
-      (TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner J.toContinuousComplexStructure
-        J'.toContinuousComplexStructure x v).symm
+  obtain ⟨Ψ, hΨ, hsm⟩ := (J.contMDiff_intertwiner J').exists_bundleEquiv_of_isUnit hu
+  refine ⟨Ψ, hsm, fun x v ↦ ?_⟩
+  simpa [← ContinuousLinearEquiv.coe_coe, hΨ] using
+    (TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner J.toContinuousComplexStructure
+      J'.toContinuousComplexStructure x v).symm
 
 end Complex
 
@@ -160,30 +151,24 @@ theorem exists_symplectic_bundleEquiv_of_forall_isNondegenerate
     simp only [P, mapBilinPairAt_def]
     exact (isUnit_segmentMoserFlow (mem_invertibleSegments h x (E x))).map
       (E x).symm.conjContinuousAlgEquiv
-  let Ψ x := ContinuousLinearEquiv.unitsEquiv ℝ (V x) (hu x).unit
-  have hΨ (x : M) (v : V x) : Ψ x v = P x v := by
-    simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
-  refine ⟨Ψ, (TauCeti.contMDiff_hom_bundle_iff fun x ↦ (Ψ x : V x →L[ℝ] V x)).1 ?_,
-    fun x v w ↦ ?_⟩
-  · have hP : ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) n fun x ↦
-        TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) x (P x) := fun x ↦
-      contMDiffAt_mapBilinPairAt E isOpen_invertibleSegments contDiffOn_segmentMoserFlow
-        (fun f _ hp ↦ segmentMoserFlow_conj f hp) (f := id) (ω.contMDiff_flat x)
-        (ω'.contMDiff_flat x) (mem_invertibleSegments h x _)
-    convert hP using 3 with x
-    ext v
-    simp [hΨ]
-  · -- Read in the equivalence `E x`, this is the defining property of the Moser flow.
-    let e := E x
-    have hskew (η : ContMDiffTwoForm I n F V) (v w : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) :
-        e.bilinearCongr (η.flat x) v w = -e.bilinearCongr (η.flat x) w v := by
-      simp only [ContinuousLinearEquiv.bilinearCongr_apply, flat_apply, ← bilinFormAt_apply]
-      exact ((η.isAlt_bilinFormAt x).neg_eq _ _).symm
-    have key := apply_segmentMoserFlow (mem_invertibleSegments h x e) (hskew ω) (hskew ω')
-      (e v) (e w)
-    simp only [ContinuousLinearEquiv.bilinearCongr_apply] at key
-    rw [hΨ, hΨ]
-    simpa [P, mapBilinPairAt_def, e, bilinFormAt_apply, flat_apply] using key
+  have hP : ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) n fun x ↦
+      TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) x (P x) := fun x ↦
+    contMDiffAt_mapBilinPairAt E isOpen_invertibleSegments contDiffOn_segmentMoserFlow
+      (fun f _ hp ↦ segmentMoserFlow_conj f hp) (f := id) (ω.contMDiff_flat x)
+      (ω'.contMDiff_flat x) (mem_invertibleSegments h x _)
+  obtain ⟨Ψ, hΨ, hsm⟩ := hP.exists_bundleEquiv_of_isUnit hu
+  refine ⟨Ψ, hsm, fun x v w ↦ ?_⟩
+  -- Read in the equivalence `E x`, this is the defining property of the Moser flow.
+  let e := E x
+  have hskew (η : ContMDiffTwoForm I n F V) (v w : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) :
+      e.bilinearCongr (η.flat x) v w = -e.bilinearCongr (η.flat x) w v := by
+    simp only [ContinuousLinearEquiv.bilinearCongr_apply, flat_apply, ← bilinFormAt_apply]
+    exact ((η.isAlt_bilinFormAt x).neg_eq _ _).symm
+  have key := apply_segmentMoserFlow (mem_invertibleSegments h x e) (hskew ω) (hskew ω')
+    (e v) (e w)
+  simp only [ContinuousLinearEquiv.bilinearCongr_apply] at key
+  rw [← ContinuousLinearEquiv.coe_coe, hΨ]
+  simpa [P, mapBilinPairAt_def, e, bilinFormAt_apply, flat_apply] using key
 
 end Moser
 
