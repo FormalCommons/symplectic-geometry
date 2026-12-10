@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.ModelTransport.Interior
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 
 /-!
 # Group actions on the boundaryless model of a manifold
@@ -36,7 +37,8 @@ boundary.
   Both are `Diffeomorph.mfderiv_fundamentalVectorField`, for the `C¹` diffeomorphism
   `interiorDiffeomorph I 1` and its inverse, so no hypothesis on the action is needed.
 * `TauCeti.BoundarylessModel.instContMDiffSMulInteriorChartedSpace`: a `C^n` scalar multiplication
-  on `M` is a `C^n` scalar multiplication on the copy with its vector-space atlas;
+  on `M` is a `C^n` scalar multiplication on the copy with its vector-space atlas, by
+  `ContMDiffSMul.of_diffeomorph` for the inverse of `interiorDiffeomorph`;
   `TauCeti.BoundarylessModel.instContMDiffConstSMulInteriorChartedSpace` is the same for actions
   by `C^n` maps.
 -/
@@ -165,17 +167,9 @@ multiplication on its copy with the vector-space atlas. -/
 instance instContMDiffSMulInteriorChartedSpace {EG HG : Type*} [NormedAddCommGroup EG]
     [NormedSpace 𝕜 EG] [TopologicalSpace HG] {IG : ModelWithCorners 𝕜 EG HG} [TopologicalSpace G]
     [ChartedSpace HG G] [SMul G M] {n : ℕ∞ω} [ContMDiffSMul IG I n G M] :
-    ContMDiffSMul IG 𝓘(𝕜, E) n G (BoundarylessModel I M) where
-  contMDiff_smul := by
-    let Φ := interiorDiffeomorph I (M := M) n
-    have h : (fun p : G × BoundarylessModel I M ↦ p.1 • p.2) =
-        Φ ∘ (fun p : G × M ↦ p.1 • p.2) ∘ fun p ↦ (p.1, Φ.symm p.2) := by
-      funext p
-      rw [Function.comp_apply, Function.comp_apply, interiorDiffeomorph_smul,
-        Diffeomorph.apply_symm_apply]
-    rw [h]
-    exact Φ.contMDiff.comp ((contMDiff_smul (I := IG) (I' := I)).comp
-      (contMDiff_fst.prodMk (Φ.symm.contMDiff.comp contMDiff_snd)))
+    ContMDiffSMul IG 𝓘(𝕜, E) n G (BoundarylessModel I M) :=
+  .of_diffeomorph (interiorDiffeomorph I (M := M) n).symm (contMDiff_smul (I := IG) (I' := I))
+    (interiorDiffeomorph_symm_smul I n)
 
 /-- If every `g • ·` is `C^n` on a boundaryless manifold, then every `g • ·` is `C^n` on its copy
 with the vector-space atlas. -/

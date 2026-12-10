@@ -41,9 +41,11 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
   `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
   an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances. Like
   `Prod.contMDiffSMul`, it is an instance.
-* `ContMDiffSMul.of_continuousLinearEquiv`: an action of `G` on a normed space `M` is jointly
-  `Cⁿ` if a continuous linear equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map
-  `f : G → N → N`, that is, if `e (g • x) = f g (e x)`.
+* `ContMDiffSMul.of_diffeomorph`: an action of `G` on a manifold `M` is jointly `Cⁿ` if a `Cⁿ`
+  diffeomorphism `Φ : M ≃ₘ^n⟮J, J'⟯ N` carries it to a jointly `Cⁿ` map `f : G → N → N`, that
+  is, if `Φ (g • x) = f g (Φ x)`.
+* `ContMDiffSMul.of_continuousLinearEquiv`: the same for a continuous linear equivalence
+  `e : M ≃L[𝕜] N` between normed spaces, in place of `Φ`.
 -/
 
 public section
@@ -152,6 +154,32 @@ end ContMDiffSMul
 
 namespace ContMDiffSMul
 
+section Diffeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
+  {J : ModelWithCorners 𝕜 EM HM} {EN : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN]
+  {HN : Type*} [TopologicalSpace HN] {J' : ModelWithCorners 𝕜 EN HN}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [TopologicalSpace M]
+  [ChartedSpace HM M] [TopologicalSpace N] [ChartedSpace HN N] [SMul G M] {n : ℕ∞ω}
+
+/-- An action of `G` on a manifold `M` is jointly `Cⁿ` if a `Cⁿ` diffeomorphism
+`Φ : M ≃ₘ^n⟮J, J'⟯ N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
+`Φ (g • x) = f g (Φ x)`: then `g • x = Φ.symm (f g (Φ x))`. With `f g y = g • y`, this says that
+an action on `M` is jointly `Cⁿ` when `Φ` is equivariant for a jointly `Cⁿ` action on `N`. -/
+@[to_additive
+/-- An additive action of `G` on a manifold `M` is jointly `Cⁿ` if a `Cⁿ` diffeomorphism
+`Φ : M ≃ₘ^n⟮J, J'⟯ N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
+`Φ (g +ᵥ x) = f g (Φ x)`. -/]
+theorem of_diffeomorph (Φ : M ≃ₘ^n⟮J, J'⟯ N) {f : G → N → N}
+    (hf : ContMDiff (I.prod J') J' n fun p : G × N ↦ f p.1 p.2)
+    (hΦ : ∀ (g : G) (x : M), Φ (g • x) = f g (Φ x)) : ContMDiffSMul I J n G M :=
+  ⟨(Φ.symm.contMDiff.comp (hf.comp (contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)))).congr
+    fun p ↦ (Φ.symm_apply_apply _).symm.trans (congrArg Φ.symm (hΦ p.1 p.2))⟩
+
+end Diffeomorph
+
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [NormedAddCommGroup M]
@@ -159,8 +187,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 
 /-- An action of `G` on a normed space `M` is jointly `Cⁿ` if a continuous linear equivalence
 `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
-`e (g • x) = f g (e x)`: then `g • x = e.symm (f g (e x))`. With `f g y = g • y`, this says that
-an action on `M` is jointly `Cⁿ` when `e` is equivariant for a jointly `Cⁿ` action on `N`. -/
+`e (g • x) = f g (e x)`. This is `ContMDiffSMul.of_diffeomorph` for `e`, which is a `Cⁿ`
+diffeomorphism for every `n`, `ω` included. -/
 @[to_additive
 /-- An additive action of `G` on a normed space `M` is jointly `Cⁿ` if a continuous linear
 equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
@@ -168,9 +196,9 @@ equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N
 theorem of_continuousLinearEquiv (e : M ≃L[𝕜] N) {f : G → N → N}
     (hf : ContMDiff (I.prod 𝓘(𝕜, N)) 𝓘(𝕜, N) n fun p : G × N ↦ f p.1 p.2)
     (he : ∀ (g : G) (x : M), e (g • x) = f g (e x)) : ContMDiffSMul I 𝓘(𝕜, M) n G M :=
-  ⟨(e.symm.contDiff.contMDiff.comp
-      (hf.comp (contMDiff_fst.prodMk (e.contDiff.contMDiff.comp contMDiff_snd)))).congr
-    fun p ↦ (e.symm_apply_apply _).symm.trans (congrArg e.symm (he p.1 p.2))⟩
+  -- Mathlib's `ContinuousLinearEquiv.toDiffeomorph` is only for `n = ∞`, so `e` is made a `Cⁿ`
+  -- diffeomorphism here.
+  of_diffeomorph ⟨e.toEquiv, e.contDiff.contMDiff, e.symm.contDiff.contMDiff⟩ hf he
 
 end ContMDiffSMul
 
