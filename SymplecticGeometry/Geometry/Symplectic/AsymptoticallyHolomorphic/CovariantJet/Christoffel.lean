@@ -87,14 +87,14 @@ theorem inner_mfderiv_chart_symm_apply (hg : ∀ y (v w : TangentSpace I y),
   rw [hg, associatedBilinFormInChart_apply, ← h]
   field_simp
 
-/-- **The Levi-Civita connection in a rescaled chart.** Let `M` carry a smooth Riemannian metric
+/-- **The Levi-Civita connection in a rescaled chart.** Let `M` carry a `C¹` Riemannian metric
 whose inner product is `σ(·, J ·)`, let `k ≥ k₀` with `k ≠ 0`, and let `ψ` be the chart centred
 at `x` for the power `k`. If a vector field `W` on `M` reads as `w y = dψ (W (ψ⁻¹ y))` on an
 open set `U` inside the target of `ψ`, and `w` is differentiable at `z ∈ U`, then
 `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_{k,x}(z)(u, w z))`, with `Γ_{k,x}` the Christoffel symbols
 of the second kind of the forms `g_{k,x} = ω₀(·, J_x ·)` read in the chart, its direction first. -/
 theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ y (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) {U : Set (StdSpace ι)} (hU : IsOpen U)
     (hUt : U ⊆ (D.chart k x).target) {W : Π y : M, TangentSpace I y} {w : StdSpace ι → StdSpace ι}
@@ -106,8 +106,6 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
       mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
         (fderiv ℝ w z u +
           christoffelSecondKind (D.associatedBilinFormInChart k x) z u (w z)) := by
-  have : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
   set c : ℝ := (2 * Real.pi * k)⁻¹
   have hc : c ≠ 0 := by positivity
   have hG : ∀ y ∈ U, ∀ a b : StdSpace ι,
@@ -124,10 +122,9 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
     have h : DifferentiableAt ℝ (fun y ↦ c • D.associatedBilinFormInChart k x y) z :=
       (D.chart k x).differentiableAt_of_inner_mfderiv_symm (by simp) hzt
         (Filter.eventually_of_mem (hU.mem_nhds hz) hG)
-    have h' := DifferentiableAt.const_smul (𝕜 := ℝ) (E := StdSpace ι)
-      (F := StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℝ) h c⁻¹
-    rwa [show (c⁻¹ • fun y ↦ c • D.associatedBilinFormInChart k x y) =
-      D.associatedBilinFormInChart k x from funext fun y ↦ inv_smul_smul₀ hc _] at h'
+    have : Invertible c := invertibleOfNonzero hc
+    exact (differentiableAt_smul_iff (𝕜 := ℝ) (R := ℝ) (f := D.associatedBilinFormInChart k x)
+      (x := z) c).1 h
   rw [christoffelSecondKind_smul_apply (f := fun _ ↦ c) (differentiableAt_const c) hgd hc
     (D.isInvertible_associatedBilinFormInChart hzt)]
   simp
