@@ -3786,8 +3786,8 @@ geometry and waits for no part.
   with $A$ the preimage of $B$).
 - **Builds on:** Tau Ceti only.
 - **Milestones:** *Disc theorem*, both sentences: the first from
-  `ClosedBall.lean`, the second from `OrientationPreserving.lean` and, for
-  the book's choices of $\iota_i$, $\Phi$ and $\varepsilon$, `Annulus.lean`.
+  `ClosedBall.lean`, the second, for the book's balls given near the closed
+  unit ball, from `Geometry/Manifold/ConnectedSum/BallExtension.lean`.
   The independence needs connected summands, as Tau Ceti's theorem does
   (and Hausdorff, σ-compact ones, which the plan's convention that
   manifolds are Hausdorff and second countable gives).
@@ -4517,7 +4517,7 @@ Both milestones, proved in full. Their parts wait for no part of
 
 | Milestone | Where |
 |---|---|
-| *Disc theorem* | *Connected sums* (`ClosedBall.lean`, `OrientationPreserving.lean`, `Annulus.lean`). Existing input: `TauCeti.SmoothEmbedding.exists_diffeotopy_eqOn_of_isOrientationPreservingAt`, which takes embeddings of all of the model space. |
+| *Disc theorem* | *Connected sums* (`ClosedBall.lean`, `BallExtension.lean`). Existing input: `TauCeti.SmoothEmbedding.exists_diffeotopy_eqOn_of_isOrientationPreservingAt`, which takes embeddings of all of the model space. |
 | *First Chern class of a blowup at a point* | *Complex blowup* (`ChernClass.lean`, `CanonicalBundle.lean`), with *Poincaré duals of submanifolds* and *Chern classes*. |
 
 ## Departures from the plan's advice
