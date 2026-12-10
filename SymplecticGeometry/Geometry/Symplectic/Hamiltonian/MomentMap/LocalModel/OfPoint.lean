@@ -72,6 +72,11 @@ composite sends it to `ξ_M(x)`.
   `TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_symplecticSliceRepresentation_apply_one`: the
   representation of the stabilizer on the symplectic slice, read on `V` through `eV`, is smooth,
   and its derivative at `1` is the action of the isotropy algebra.
+* `SymplecticGeometry.LocalModelData.exists_linearEquiv_linearModel_ofPoint`: Tau Ceti's
+  equivariant linear normal form at `x`, with `V` read as the slice through `eV`, as a linear
+  isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M` that takes `σ_x` to the form of the model, sends `m`
+  and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer. The two
+  results below are derived from it.
 * `SymplecticGeometry.LocalModelData.exists_linearEquiv_tangentSpace_ofPoint`: a linear
   isomorphism from the tangent space of the model at `[1, 0]` to `T_x M` that takes the
   descended form to `σ_x`, intertwines the actions of the stabilizer, and sends `dπ (ξ, 0)` to
@@ -80,8 +85,7 @@ composite sends it to `ξ_M(x)`.
   at `x` and a linear isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`, in the form of the hypotheses
   `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`. The
-  isomorphism is Tau Ceti's equivariant linear normal form at `x` with `V` read as the slice
-  through `eV`, as in `exists_linearEquiv_tangentSpace_ofPoint`.
+  isomorphism is that of `exists_linearEquiv_linearModel_ofPoint`.
 
 ## References
 
@@ -408,6 +412,67 @@ theorem ofPoint_equivDual𝔪 :
     (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).equivDual𝔪 = eA :=
   (rfl)
 
+/-! ### The linear normal form at `x` -/
+
+/-- **The linear normal form at `x`.** For the data `D` of the local model at `x`, some linear
+isomorphism `e : (𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`
+
+* takes `σ_x` to the sum of the canonical form of `𝔪 × 𝔪*`, the Kirillov form of `τ = μ x` on
+  `𝔮` and the form `D.σ` of `V`;
+* sends `((m, 0), (0, 0))` to `m_M(x)` for `m ∈ 𝔪` and `((0, 0), (q, 0))` to `q_M(x)` for
+  `q ∈ 𝔮`;
+* intertwines the representation `D.linearModelRepresentation` of `G_x` with `k ↦ dk_x`. -/
+theorem exists_linearEquiv_linearModel_ofPoint :
+    let _ := d.chartedSpace
+    let _ := d.lieGroup
+    let _ := d.contMDiffSMul (I'' := I) (M := G)
+    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+    ∃ e : ((D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) ≃ₗ[ℝ] TangentSpace I' x,
+      (∀ y z, σ.eval₂ x (e y) (e z) =
+        (cotangentSymplecticForm.prod ((D.τ.kirillovSymplecticForm D.isCompl_𝔮).prod D.σ)) y z) ∧
+      (∀ m : D.𝔪, e ((m, 0), (0, 0)) = InfinitesimalAction.fundamental I G I' M m x) ∧
+      (∀ q : D.𝔮, e ((0, 0), (q, 0)) = InfinitesimalAction.fundamental I G I' M q x) ∧
+      ∀ (k : stabilizer G x) y,
+        e (D.linearModelRepresentation k y) =
+          tangentRepresentation (fun (g : G) _ ↦
+            ContMDiffSMul.mdifferentiable_const_smul (I := I) (n := ∞) (by simp) g x) k
+            (e y) := by
+  intro _ _ _ D
+  obtain ⟨e, he, he𝔪, he𝔮, -, hek⟩ :=
+    hσ.exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_symplecticSlice hσG
+      (hμ.momentCocycle_eq_zero x) (isCompact_iff_compactSpace.2 ‹_›) h𝔪 h𝔪' h𝔮
+  -- `D`'s model `(𝔪 × 𝔪*) × (𝔮 × V)` is Tau Ceti's with the symplectic slice read on `V`.
+  let ψ : ((D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) ≃ₗ[ℝ]
+      ((𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
+        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :=
+    (LinearEquiv.refl ℝ _).prodCongr ((LinearEquiv.refl ℝ _).prodCongr eV)
+  have hψ (m f q b) : ψ ((m, f), (q, b)) = ((m, f), (q, eV b)) := rfl
+  refine ⟨ψ ≪≫ₗ e, fun y z ↦ ?_, fun m ↦ ?_, fun q ↦ ?_, fun k y ↦ ?_⟩
+  · obtain ⟨⟨m₁, f₁⟩, q₁, b₁⟩ := y
+    obtain ⟨⟨m₂, f₂⟩, q₂, b₂⟩ := z
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply]
+    refine (hσ.symplecticFormAt_apply x _ _).symm.trans ((he.apply _ _).trans ?_)
+    simp only [hψ, SymplecticForm.prod_apply]
+    -- `ofPoint` is exposed: the `𝔪`, `𝔮` and `τ` of `D` are those of `x` by definition, and its
+    -- form `σ` is the reduced form read through `eV`, so the two sides agree by unfolding `D`.
+    rfl
+  · rw [LinearEquiv.trans_apply, hψ, map_zero]
+    exact he𝔪 m
+  · rw [LinearEquiv.trans_apply, hψ, map_zero]
+    exact he𝔮 q
+  · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, ← hek]
+    congr 1
+    obtain ⟨⟨m, f⟩, q, b⟩ := y
+    rw [linearModelRepresentation_apply, hψ, hψ]
+    refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_)
+    · exact Subtype.ext (coe_adjoint𝔪_apply _ k m)
+    · -- `D.sub𝔪` is `𝔪` by definition, since `sub𝔪` and `ofPoint` are exposed.
+      rw [adjoint𝔪_def]
+      rfl
+    · exact Subtype.ext (coe_adjoint𝔮_apply _ k q)
+    · exact (congrArg eV (repV_apply _ k b)).trans
+        (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k b)
+
 /-! ### The tangent space at `[1, 0]` -/
 
 /-- **The tangent space of the local model at `[1, 0]` is `T_x M`.** For the data `D` of the
@@ -451,42 +516,17 @@ theorem exists_linearEquiv_tangentSpace_ofPoint :
   let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I 𝓘(ℝ, A × V) F
   have := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
     (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-  obtain ⟨e, he, he𝔪, he𝔮, -, hek⟩ :=
-    hσ.exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_symplecticSlice hσG
-      (hμ.momentCocycle_eq_zero x) (isCompact_iff_compactSpace.2 ‹_›) h𝔪 h𝔪' h𝔮
-  -- `D`'s model `(𝔪 × 𝔪*) × (𝔮 × V)` is Tau Ceti's with the symplectic slice read on `V`.
-  let ψ : ((D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) ≃ₗ[ℝ]
-      ((𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
-        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :=
-    (LinearEquiv.refl ℝ _).prodCongr ((LinearEquiv.refl ℝ _).prodCongr eV)
-  have hψ (m f q b) : ψ ((m, f), (q, b)) = ((m, f), (q, eV b)) := rfl
-  refine ⟨D.linearModelEquiv.symm ≪≫ₗ ψ ≪≫ₗ e, fun u v ↦ ?_, fun k u ↦ ?_, fun ξ ↦ ?_⟩
+  obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
+    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+  refine ⟨D.linearModelEquiv.symm ≪≫ₗ e, fun u v ↦ ?_, fun k u ↦ ?_, fun ξ ↦ ?_⟩
   · obtain ⟨y₁, rfl⟩ := D.linearModelEquiv.surjective u
     obtain ⟨y₂, rfl⟩ := D.linearModelEquiv.surjective v
-    simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-    refine (hσ.symplecticFormAt_apply x _ _).symm.trans ((he.apply _ _).trans ?_)
-    rw [eval₂_balancedProductInducedForm_linearModelEquiv]
-    obtain ⟨⟨m₁, f₁⟩, q₁, b₁⟩ := y₁
-    obtain ⟨⟨m₂, f₂⟩, q₂, b₂⟩ := y₂
-    simp only [hψ, SymplecticForm.prod_apply]
-    -- `ofPoint` is exposed: the `𝔪`, `𝔮` and `τ` of `D` are those of `x` by definition, and its
-    -- form `σ` is the reduced form read through `eV`, so the two sides agree by unfolding `D`.
-    rfl
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+      LinearEquiv.symm_apply_apply, he, eval₂_balancedProductInducedForm_linearModelEquiv]
   · obtain ⟨y, rfl⟩ := D.linearModelEquiv.surjective u
-    rw [← linearModelEquiv_linearModelRepresentation]
-    simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-    rw [← hek]
-    congr 1
-    obtain ⟨⟨m, f⟩, q, b⟩ := y
-    rw [linearModelRepresentation_apply, hψ, hψ]
-    refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_)
-    · exact Subtype.ext (coe_adjoint𝔪_apply _ k m)
-    · -- `D.sub𝔪` is `𝔪` by definition, since `sub𝔪` and `ofPoint` are exposed.
-      rw [adjoint𝔪_def]
-      rfl
-    · exact Subtype.ext (coe_adjoint𝔮_apply _ k q)
-    · exact (congrArg eV (repV_apply _ k b)).trans
-        (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k b)
+    rw [← linearModelEquiv_linearModelRepresentation, LinearEquiv.trans_apply,
+      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
+    exact hek k y
   · -- Write `ξ = h + m + q` with `h ∈ 𝔤_x`, `m ∈ 𝔪` and `q ∈ 𝔮`.
     obtain ⟨κ, hκ, q, hq, rfl⟩ := Submodule.mem_sup.1 (h𝔮.sup_eq_top ▸ Submodule.mem_top (x := ξ))
     obtain ⟨h, hh, m, hm, rfl⟩ := Submodule.mem_sup.1 (h𝔪'.symm ▸ hκ)
@@ -494,20 +534,17 @@ theorem exists_linearEquiv_tangentSpace_ofPoint :
     have hm' : m ∈ D.𝔪 := hm
     have hq' : q ∈ D.𝔮 := hq
     rw [← D.linearModelEquiv_mk_zero_mk_zero ⟨m, hm'⟩ ⟨q, hq'⟩
-      ((congrArg (· ∈ D.𝔥) (by abel : h + m + q - (m + q) = h)).mpr hh)]
-    simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, hψ, map_zero]
+      ((congrArg (· ∈ D.𝔥) (by abel : h + m + q - (m + q) = h)).mpr hh),
+      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
     -- `e` sends `((m, 0), (q, 0))` to `m_M(x) + q_M(x)`, and `h_M(x) = 0`.
-    have he𝔪𝔮 (m' : 𝔪.toSubmodule) (q' : 𝔮.toSubmodule) :
-        e ((m', 0), (q', 0)) =
-          InfinitesimalAction.fundamental I G I' M (m' + q' : GroupLieAlgebra I G) x := by
-      rw [← InfinitesimalAction.eval_apply, map_add, InfinitesimalAction.eval_apply,
-        InfinitesimalAction.eval_apply, ← he𝔪, ← he𝔮, ← map_add]
-      simp
-    refine (he𝔪𝔮 ⟨m, hm⟩ ⟨q, hq⟩).trans ?_
     have h0 : (InfinitesimalAction.fundamental I G I' M).eval x h = 0 :=
       (InfinitesimalAction.eval_apply _ x h).trans ((InfinitesimalAction.mem_isotropy_iff _ x).1 hh)
-    rw [← InfinitesimalAction.eval_apply, ← InfinitesimalAction.eval_apply, map_add, map_add,
-      map_add, h0, zero_add]
+    have hsplit : (((⟨m, hm'⟩ : D.𝔪), (0 : Module.Dual ℝ D.𝔪)), ((⟨q, hq'⟩ : D.𝔮), (0 : V))) =
+        ((⟨m, hm'⟩, 0), (0, 0)) + ((0, 0), (⟨q, hq'⟩, 0)) := by
+      simp
+    rw [hsplit, map_add, he𝔪, he𝔮, ← InfinitesimalAction.eval_apply,
+      ← InfinitesimalAction.eval_apply, ← InfinitesimalAction.eval_apply, map_add, map_add, h0,
+      zero_add]
 
 /-! ### The linear normal form at `x` in the shape of Tau Ceti's local normal form -/
 
@@ -558,56 +595,29 @@ theorem exists_linearNormalForm_ofPoint :
   let := D.repDistribMulAction
   -- `D.𝔪.subtype m` is `m` read in `E`, and the continuous linear form of `D.τ` takes the values
   -- of `D.τ`, both by definition; the statement keeps Tau Ceti's form of these hypotheses.
-  refine ⟨rfl, D.equiv𝔥.finrank_eq, D.proj𝔪_coe, fun _ ↦ D.proj𝔪_apply_of_mem_𝔮,
+  refine ⟨rfl, D.equiv𝔥.finrank_eq, D.proj𝔪_coe,
+    fun _ hq ↦ D.proj𝔪_apply_of_mem_sup (Submodule.mem_sup_right hq),
     D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod,
     fun m ↦ D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m.property), ?_⟩
-  obtain ⟨e, he, he𝔪, he𝔮, -, hek⟩ :=
-    hσ.exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_symplecticSlice hσG
-      (hμ.momentCocycle_eq_zero x) (isCompact_iff_compactSpace.2 ‹_›) h𝔪 h𝔪' h𝔮
-  -- `D`'s model `(𝔪 × 𝔪*) × (𝔮 × V)` is Tau Ceti's with the symplectic slice read on `V`.
-  let ψ : ((D.𝔪E × Module.Dual ℝ D.𝔪E) × (D.𝔮 × V)) ≃ₗ[ℝ]
-      ((𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
-        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :=
-    (LinearEquiv.refl ℝ _).prodCongr ((LinearEquiv.refl ℝ _).prodCongr eV)
-  have hψ (m f q b) : ψ ((m, f), (q, b)) = ((m, f), (q, eV b)) := rfl
-  refine ⟨ψ ≪≫ₗ e, fun y z ↦ ?_, fun m ↦ ?_, fun q ↦ ?_, fun k a v ↦ ?_⟩
-  · obtain ⟨⟨m₁, f₁⟩, q₁, b₁⟩ := y
-    obtain ⟨⟨m₂, f₂⟩, q₂, b₂⟩ := z
-    simp only [LinearEquiv.trans_apply]
-    refine (hσ.symplecticFormAt_apply x _ _).symm.trans ((he.apply _ _).trans ?_)
-    have hΩ (y z : (𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
-        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :
-        cotangentSymplecticForm.prod (((μ x).kirillovSymplecticForm h𝔮).prod
-          ((hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
-            ((InfinitesimalAction.fundamental I G I' M).orbitTangent x)))) y z =
-          z.1.2 y.1.1 - y.1.2 z.1.1 + (μ x ⁅(y.2.1 : GroupLieAlgebra I G), z.2.1⁆ +
-            (hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
-              ((InfinitesimalAction.fundamental I G I' M).orbitTangent x)) y.2.2 z.2.2) := by
-      simp only [SymplecticForm.prod_apply, cotangentSymplecticForm_apply,
-        Module.Dual.kirillovSymplecticForm_apply]
-    rw [hΩ, add_assoc]
-    -- `ofPoint` is exposed: its `𝔪` and `𝔮` are those of `x`, its `τ` is `μ x`, which its
-    -- continuous linear form takes the values of, and its form `σ` is the reduced form read
-    -- through `eV`, so the two sides agree by unfolding `D`.
-    rfl
-  · rw [LinearEquiv.trans_apply, hψ, map_zero]
-    exact he𝔪 m
-  · rw [LinearEquiv.trans_apply, hψ, map_zero]
-    exact he𝔮 q
-  · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hψ, hψ]
-    refine (congrArg e ?_).trans ((hek k ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, eV v))).trans ?_)
-    · obtain ⟨η, rfl⟩ := D.equivStrongDual𝔪.surjective a
-      simp only [Representation.prod_apply_apply, map_zero]
-      refine Prod.ext (Prod.ext rfl ?_) (Prod.ext rfl ?_)
-      · dsimp only
-        rw [strongDual𝔪DistribMulAction_smul, toLinearMap_equivStrongDual𝔪,
-          toLinearMap_equivStrongDual𝔪, equivDual𝔪_repA, adjoint𝔪_def]
-        -- `D.sub𝔪` is `𝔪` by definition, since `sub𝔪` and `ofPoint` are exposed.
-        rfl
-      · dsimp only
-        rw [repDistribMulAction_smul]
-        exact ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k v
-    · exact DFunLike.congr_fun (tangentRepresentation_apply _ k) _
+  obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
+    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+  refine ⟨e, fun y z ↦ ?_, he𝔪, he𝔮, fun k a v ↦ ?_⟩
+  · -- `he y z` restated with the form applied through its coercion, which `obtain` has
+    -- beta-reduced in `he`, so that the `_apply` lemmas below match it.
+    have h : σ.eval₂ x (e y) (e z) =
+        (cotangentSymplecticForm.prod ((D.τ.kirillovSymplecticForm D.isCompl_𝔮).prod D.σ)) y z :=
+      he y z
+    simp only [SymplecticForm.prod_apply, cotangentSymplecticForm_apply,
+      Module.Dual.kirillovSymplecticForm_apply] at h
+    -- The continuous linear form of `D.τ` takes the values of `D.τ` by definition.
+    exact h.trans (add_assoc _ _ _).symm
+  · obtain ⟨η, rfl⟩ := D.equivStrongDual𝔪.surjective a
+    have := hek k ((0, D.equivDual𝔪 η), (0, v))
+    rw [linearModelRepresentation_apply, map_zero, map_zero, ← equivDual𝔪_repA, repV_apply,
+      tangentRepresentation_apply] at this
+    rw [strongDual𝔪DistribMulAction_smul, toLinearMap_equivStrongDual𝔪,
+      toLinearMap_equivStrongDual𝔪, repDistribMulAction_smul]
+    exact this
 
 end LocalModelData
 

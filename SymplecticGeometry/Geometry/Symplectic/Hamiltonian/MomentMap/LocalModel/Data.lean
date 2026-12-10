@@ -464,9 +464,9 @@ theorem proj𝔪_coe (m : D.𝔪) : D.proj𝔪 (m : GroupLieAlgebra I G) = m := 
   rw [proj𝔪_apply]
   exact Submodule.projectionOnto_apply_left _ m
 
-/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` vanishes on `𝔮`. -/
-theorem proj𝔪_apply_of_mem_𝔮 {ξ : GroupLieAlgebra I G} (hξ : ξ ∈ D.𝔮) : D.proj𝔪 ξ = 0 := by
-  rw [proj𝔪_apply, Submodule.projectionOnto_apply_of_mem_right _ (Submodule.mem_sup_right hξ)]
+/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` vanishes on `𝔥 ⊕ 𝔮`. -/
+theorem proj𝔪_apply_of_mem_sup {ξ} (hξ : ξ ∈ D.𝔥 ⊔ D.𝔮) : D.proj𝔪 ξ = 0 := by
+  rw [proj𝔪_apply, Submodule.projectionOnto_apply_of_mem_right _ hξ]
   -- The zeros of `𝔪` and of `𝔪E` agree by definition.
   rfl
 
