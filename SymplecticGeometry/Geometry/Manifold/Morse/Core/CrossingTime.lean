@@ -135,22 +135,17 @@ theorem exists_radial_extension_levelCrossingTime [IsManifold 𝓘(ℝ, E) ∞ M
     (isMIntegralCurve_globalFlow hX hXc y).subsingleton_setOfPred_apply_eq (hanti y)
       fun _ ht ↦ ⟨hgd _, (hneg _ ht.ge (ht.le.trans hab)).ne⟩
   -- Each flow line from the sphere reaches the level `a`.
-  obtain ⟨T, hT0, hT⟩ :=
+  obtain ⟨T, -, hT⟩ :=
     exists_forall_globalFlow_lt hX hXc (hg.of_le (by simp)) hab hcompact hneg
   have hreach (c : EuclideanSpace ℝ {i // φ.weight i < 0}) (hc : ‖c‖ = ρ) :
       ∃ t, g (Φ t (ι c)) = a := by
-    have hlow : g (Φ T (ι c)) < a := hT _ (hb c hc) T le_rfl
-    have hu : Tendsto (fun t ↦ g (Φ t (ι c))) atBot (𝓝 (g p)) :=
-      (hg.continuous.tendsto p).comp (Flow.mem_unstableSet.1
-        (φ.descendingCell_subset_unstableSet hX hXc hXφ hρ
-          (φ.toChart_symm_negativeExtend_mem_descendingCell hc.le)))
-    obtain ⟨t₀, ht₀, ht₀0⟩ :=
-      ((hu.eventually (lt_mem_nhds ha)).and (eventually_le_atBot 0)).exists
-    have hcont : Continuous fun t ↦ g (Φ t (ι c)) :=
-      hg.continuous.comp (Φ.continuous_eval_const _)
-    obtain ⟨t, -, ht⟩ := intermediate_value_Icc' (ht₀0.trans hT0) hcont.continuousOn
-      ⟨hlow.le, ht₀.le⟩
-    exact ⟨t, ht⟩
+    have hu : Φ T (ι c) ∈ Φ.unstableSet p := (Flow.apply_mem_unstableSet_iff Φ T).2
+      (φ.descendingCell_subset_unstableSet hX hXc hXφ hρ
+        (φ.toChart_symm_negativeExtend_mem_descendingCell hc.le))
+    obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet
+      (hg.continuous.comp (Φ.continuous_eval_const _)) hg.continuous.continuousAt hu
+      ⟨(hT _ (hb c hc) T le_rfl).le, ha⟩
+    exact ⟨t + T, by rwa [Φ.map_add]⟩
   -- The crossing time, as a function of the coordinates, is smooth near the sphere.
   set τ : EuclideanSpace ℝ {i // φ.weight i < 0} → ℝ :=
     fun c ↦ Flow.levelCrossingTime Φ g a (ι c)

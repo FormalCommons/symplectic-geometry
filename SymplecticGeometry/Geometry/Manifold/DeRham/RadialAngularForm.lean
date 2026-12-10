@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Integral.PolarCoord
 import TauCeti.Topology.Algebra.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
-import SymplecticGeometry.Order.Basic
+import TauCeti.Order.Monotone.Basic
 
 /-!
 # The angular form cut off near the origin
@@ -219,7 +219,7 @@ theorem integralTopForm_mextDeriv_radialAngularForm (hβ : ContDiff ℝ 1 β) (h
     integralTopForm Manifold.Orientation.complex
       (mextDeriv (radialAngularForm β)) = 2 * π := by
   have hβd : Differentiable ℝ β := hβ.differentiable (by simp)
-  have hab : a ≤ b := (lt_of_forall_le_eq_of_forall_ge_eq zero_ne_one hβa hβb).le
+  have hab : a ≤ b := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hβa hβb zero_ne_one
   -- The form is smooth with compact support, hence integrable.
   have hint : IntegrableTopForm (mextDeriv (radialAngularForm β)) :=
     (isSmoothForm_mextDeriv (isSmoothForm_radialAngularForm (by simp) hβ ha hβa) (n := 0)
