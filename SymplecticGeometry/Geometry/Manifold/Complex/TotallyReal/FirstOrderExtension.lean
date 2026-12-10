@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import TauCeti.Analysis.Calculus.ContDiff.Cutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Blending the adapted normal extension with a map that agrees with it to first order
@@ -361,7 +362,7 @@ theorem exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn [CompleteS
       (continuousAt_fst.eventually hpβ).mono fun q hq ↦ adaptedNormalBlend_of_eq_one hq
     have hpt : p ∈ t := by
       obtain ⟨-, (⟨hp', -⟩ | hp')⟩ := (hes hp).1
-      · exact absurd (subset_tsupport β (by simp [hpβ.self_of_nhds])) hp'
+      · exact absurd (TauCeti.preimage_one_subset_tsupport β hpβ.self_of_nhds) hp'
       · exact hp'
     rw [he, hGΦ.fderiv_eq, hGΦ.eq_of_nhds]
     exact hΦhol p hpt v w

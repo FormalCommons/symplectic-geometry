@@ -305,9 +305,8 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens (hσ₀ : σ�
   -- The restricted form is nondegenerate, so of constant rank `0`.
   have hk (q : Q₀) : finrank ℝ (LinearMap.ker
       ((SmoothForm.mpullback f₀ f₀.contMDiff σ₀).bilinFormAt q)) = 0 := by
-    rw [((isNondegenerate_mpullback_iff f₀.contMDiff).2
-      ⟨h₀, f₀.isImmersion.mfderiv_injective hn⟩).nondegenerate_bilinFormAt q |>.ker_eq_bot,
-      finrank_bot]
+    rw [(h₀.isNondegenerate_mpullback f₀.isSmoothEmbedding).nondegenerate_bilinFormAt q
+      |>.ker_eq_bot, finrank_bot]
   have hdim : finrank ℝ E₀ = finrank ℝ E₁ := by
     have h₀ := f₀.isImmersion.finrank_normalSpace_add_finrank q₀ hn
     have h₁ := f₁.isImmersion.finrank_normalSpace_add_finrank (φ q₀) hn

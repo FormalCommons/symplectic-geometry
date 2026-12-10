@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Icc
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Uniqueness of coupling forms
@@ -634,7 +635,7 @@ theorem mpullback_timeDependentFlowOf_prodIccMoserField_apply
   · exact ⟨hs, mem_univ _, by rw [hy s]; exact t.property⟩
   rw [add_sub_cancel_left]
   exact SmoothTwoForm.isInvertible_flat_iff.mpr
-    (hnd (s, z) (subset_tsupport ρ (by rw [Function.mem_support, hz]; exact one_ne_zero)))
+    (hnd (s, z) (TauCeti.preimage_one_subset_tsupport ρ hz))
 
 variable [CompactSpace B] [FiniteDimensional ℝ EB]
 

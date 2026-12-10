@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 import TauCeti.Geometry.Manifold.Morse.Bott.EulerCharacteristic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ProjectiveLineAction
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberDiffeomorph
@@ -46,7 +46,8 @@ functions:
 3. both fibres are homeomorphic to `F`, by the diffeomorphism of regular fibres.
 
 In real dimension four the fibres are closed surfaces; when `F` is homologically oriented,
-`χ(F) = 2 - 2g` (`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_surfaceGenus`), and
+`χ(F) = 2 - 2g` (`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus` and
+`TauCeti.HomologicalOrientation.genus_eq_surfaceGenus`), and
 the count reads `χ(X) = 4 - 4g + ℓ`.
 
 ## Main results
@@ -200,8 +201,10 @@ theorem eulerChar_eq_four_sub_four_mul_surfaceGenus (h : IsLefschetzFibration ω
   have : CompactSpace {x // π x = y} := isCompact_iff_compactSpace.1
     (isClosed_singleton.preimage h.contMDiff.continuous).isCompact
   have : ConnectedSpace {x // π x = y} := isConnected_iff_connectedSpace.1 hconn
-  rw [h.eulerChar_eq hy hconn, o.eulerChar_eq_two_sub_two_mul_surfaceGenus
-    (by simp [hE, Complex.finrank_real_pi])]
+  have hF : finrank ℝ (Fin (finrank ℝ E - finrank ℝ (Fin 1 → ℂ)) → ℝ) = 2 := by
+    simp [hE, Complex.finrank_real_pi]
+  rw [h.eulerChar_eq hy hconn, o.eulerChar_eq_two_sub_two_mul_genus hF,
+    o.genus_eq_surfaceGenus hF]
   ring
 
 end EulerCharacteristic

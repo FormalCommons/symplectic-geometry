@@ -186,8 +186,7 @@ theorem isNondegenerate_prod_of_hasSymplecticTangentImages {hσ : σ.IsNondegene
     {ι : SmoothEmbedding J I ∞ Q M} (hι : hσ.HasSymplecticTangentImages J ι) :
     (SmoothTwoForm.prod (SmoothForm.mpullback ι ι.contMDiff σ)
       stdComplexSymplecticForm.constSmooth).IsNondegenerate :=
-  ((SmoothTwoForm.IsNondegenerate.isSymplecticSubmanifoldEmbedding_iff_of_isSmoothEmbedding
-    ι.isSmoothEmbedding).2 hι).isNondegenerate_mpullback.prod
+  (hι.isNondegenerate_mpullback ι.isSmoothEmbedding).prod
     (SymplecticForm.isNondegenerate_constSmooth _)
 
 /-- If `ι` has symplectic tangent images for a nondegenerate `σ`, the zero slice has symplectic
@@ -196,9 +195,7 @@ theorem hasSymplecticTangentImages_zeroSlice {hσ : σ.IsNondegenerate}
     {ι : SmoothEmbedding J I ∞ Q M} (hι : hσ.HasSymplecticTangentImages J ι) :
     (isNondegenerate_prod_of_hasSymplecticTangentImages hι).HasSymplecticTangentImages J
       (zeroSlice J Q) :=
-  hasSymplecticTangentImages_zeroSlice_prod
-    ((SmoothTwoForm.IsNondegenerate.isSymplecticSubmanifoldEmbedding_iff_of_isSmoothEmbedding
-      ι.isSmoothEmbedding).2 hι).isNondegenerate_mpullback
+  hasSymplecticTangentImages_zeroSlice_prod (hι.isNondegenerate_mpullback ι.isSmoothEmbedding)
 
 /-! ### The normal bundle of the zero slice
 

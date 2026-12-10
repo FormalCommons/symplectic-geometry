@@ -30,7 +30,12 @@ The special case for relative CW models: if `X` is a Hausdorff space with a rela
 structure over the image of an embedding `j : Z → X`, with no cells of dimension at most `n`,
 and `h : X ≃ₕ M` is a homotopy equivalence with `h ∘ j = f`, then `f : Z → M` is `n`-connected
 (`ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv`). The models of Tau Ceti's
-`TauCeti.IsMorse.exists_relCWComplex_homotopyEquiv_sublevel` have this form.
+`TauCeti.IsMorse.exists_relCWComplex_homotopyEquiv_sublevel` have this form. With no cells of
+dimension at most `n`, the image of `j` is the `n`-skeleton, so its inclusion is `n`-connected by
+Tau Ceti's `TauCeti.isNConnected_of_range_eq_skeletonLT`, and composing with the homeomorphism
+onto that image and with `h` keeps it so. The lemma is applied to the inclusion of that image, a
+subspace of `X`, and not to `j` itself, because it takes its source in the universe of `X`,
+while `Z` may live in another one.
 
 ## References
 
@@ -75,16 +80,20 @@ theorem of_relCWComplex_homotopyEquiv [T2Space X] {j : C(Z, X)}
     (hj : IsEmbedding j) (hh : ∀ z, h (j z) = f z)
     (hcell : ∀ m < n + 1, IsEmpty (RelCWComplex.cell (univ : Set X) m)) :
     f.IsNConnected n := by
-  -- The square `h ∘ (range j ↪ univ) = f ∘ (range j ≃ Z)`, with `h` read on `univ`.
-  set e := hj.toHomeomorph
-  set g := (Homeomorph.Set.univ X).toHomotopyEquiv.trans h
-  have hsq : g.toFun.comp (ContinuousMap.inclusion (subset_univ _)) =
-      f.comp e.symm.toContinuousMap := by
+  -- The base `range j` is the `n`-skeleton, so its inclusion is `n`-connected, and `f` is that
+  -- inclusion read through `Z ≃ₜ range j` and followed by `h`.
+  have hD : (skeletonLT (univ : Set X) (n + 1) : Set X) = range j := by
+    exact_mod_cast TauCeti.skeletonLT_eq_base_of_isEmpty_cell (univ : Set X) (n + 1) hcell
+  have hA : range (subtypeVal (range j)) = skeletonLT (univ : Set X) (n + 1) := by
     ext x
-    obtain ⟨z, rfl⟩ := e.surjective x
-    simpa [e, g] using hh z
-  exact of_isEmpty_cell_of_comp_eq hcell e.symm.toHomotopyEquiv.isWeakHomotopyEquivalence
-    g.isWeakHomotopyEquivalence hsq
+    simp [hD]
+  set e := hj.toHomeomorph
+  have hf : f = (h.toFun.comp (subtypeVal (range j))).comp e.toContinuousMap := by
+    ext z
+    simp [e, hh]
+  rw [hf, e.isWeakHomotopyEquivalence.isNConnected_comp_iff',
+    h.isWeakHomotopyEquivalence.isNConnected_comp_iff]
+  exact TauCeti.isNConnected_of_range_eq_skeletonLT IsEmbedding.subtypeVal rfl hA
 
 end ContinuousMap.IsNConnected
 

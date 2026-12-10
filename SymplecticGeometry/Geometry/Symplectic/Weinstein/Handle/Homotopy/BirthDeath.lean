@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Perturbation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.BumpFunction.Basic
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Removing the birth–death points of a Weinstein structure
@@ -201,9 +202,8 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
       (hhs.of_le (by simp)) (hXs.of_le (by simp)) (hZs.of_le (by simp)) l hApos
   -- A bound for `h`.
   have hhc : HasCompactSupport h :=
-    ((isCompact_closedBall 0 (ρ / 2)).image_of_continuousOn
-      (e.continuousOn_symm.mono ((closedBall_subset_closedBall (by linarith)).trans hρt))
-      ).of_isClosed_subset (isClosed_tsupport h) hhK
+    .of_tsupport_subset_image (isCompact_closedBall 0 (ρ / 2))
+      (e.continuousOn_symm.mono ((closedBall_subset_closedBall (by linarith)).trans hρt)) hhK
   obtain ⟨Bh, hBh⟩ := hhc.exists_bound_of_continuous hhs.continuous
   set b := min (min s₀ s₁) (ε / (2 * (|Bh| + 1)))
   have hb : 0 < b := lt_min (lt_min hs₀ hs₁) (by positivity)

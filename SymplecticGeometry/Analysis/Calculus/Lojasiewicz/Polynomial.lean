@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.Choice
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.DerivGrowth
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.Analysis.MvPolynomial.Jacobian
+import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.Differentiable
 
 /-!
@@ -216,9 +217,8 @@ private theorem exists_rpow_le_sqrt_of_pos (P : MvPolynomial ι ℝ) (a : ι →
   obtain ⟨⟨hdx, hM⟩, htδ⟩ := hsub ⟨hpos, hlt.trans_le (min_le_left _ _)⟩
   have hmain := one_le_sqrt_mul_of_minSet P a hxS htδ hdx hM
   have hmin := (hxS t htδ).2.2 y rfl (Metric.mem_closedBall.1 hy)
-  have htq : t ^ (1 - q) = (t ^ (q - 1))⁻¹ := by
-    rw [← Real.rpow_neg hpos.le, neg_sub]
-  rw [htq, inv_le_iff_one_le_mul₀ (Real.rpow_pos_of_pos hpos _)]
+  rw [Real.rpow_one_sub_eq_inv_rpow_sub_one hpos.le,
+    inv_le_iff_one_le_mul₀ (Real.rpow_pos_of_pos hpos _)]
   calc (1 : ℝ) ≤ √(eval (x t) (gsq P)) * (L * t ^ (q - 1)) := hmain
     _ ≤ √(eval y (gsq P)) * (L * t ^ (q - 1)) := by
       gcongr
