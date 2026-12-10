@@ -533,6 +533,7 @@ theorem map_normalClosure_basepointChangeSubgroup_graphTorus {κ : Type*}
       map (diffeomorph I L (M := M) (p := p)).toHomeomorph.toContinuousMap x := by
     ext q
     rw [MulEquiv.coe_toMonoidHom, homeomorphMulEquiv_apply, mapOfEq_rfl]
+    -- The two sides differ only in the instance path to the topology of the remodelled space.
     rfl
   have hk : ∀ k, (graphTorus I L (hf k)).toContinuousMap =
       (diffeomorph I L (M := M) (p := p)).toHomeomorph.toContinuousMap.comp
@@ -544,6 +545,7 @@ theorem map_normalClosure_basepointChangeSubgroup_graphTorus {κ : Type*}
   refine (Subgroup.normalClosure_iUnion_congr fun k ↦
     normalClosure_basepointChangeSubgroup_range_eq_of_eq_comp _ _ (hk k) _ (ψ k)).trans ?_
   simp only [Subgroup.coe_map, image_iUnion, hD]
+  -- The two sides differ only by the eta-expansion of the coercion of `map`.
   rfl
 
 end ProdTorusOnModel

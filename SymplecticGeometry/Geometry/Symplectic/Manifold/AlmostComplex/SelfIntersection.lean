@@ -506,7 +506,7 @@ theorem selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq
       (by rw [Complex.finrank_real_complex]),
     dualClass_cap_fundamentalClass f hn hdim hf (m := 1) (d := 3) finrank_euclideanSpace_fin hE
       oX oM, hb]
-  rfl
+  rw [ContinuousMap.ofClass]
 
 end DualClass
 
