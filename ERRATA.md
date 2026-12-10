@@ -294,46 +294,6 @@ Each entry has this form:
 **Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
 Sternberg1977, Thurston1976, Weinstein1978.
 
-### The flux group is the set of fluxes of smooth loops
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-fibrations.md`, the flux group $\Gamma_\sigma$
-  and its countability, used by *Coupling form of a symplectic connection*,
-  *Curvature identity for symplectic connections* and *Characterization of
-  Hamiltonian fibrations*; McDuff–Salamon [McDuffSalamon2017], Definition
-  10.2.9 and the countability of $\Gamma_\sigma$ stated after it.
-- **Difference:** the book defines $\Gamma_\sigma$ as the image under the
-  flux of the fundamental group of $\mathrm{Symp}_0$, the identity
-  component of the symplectomorphism group with its topology, so it uses
-  continuous loops in that group. It proves that $\Gamma_\sigma$ is
-  countable through the local contractibility of $\mathrm{Symp}_0$. The
-  library's flux group is instead Tau Ceti's `TauCeti.fluxGroup σ`, which is
-  not defined through a fundamental group: its elements are the fluxes of
-  diffeotopies, smooth in time and space, that preserve `σ` at every time
-  and end at the identity. A $C^\infty$ topology on diffeomorphism groups
-  is available (Tau Ceti's `Diffeomorph.weakWhitneyTopology`), but neither
-  the library nor Tau Ceti compares continuous loops in it with smooth ones,
-  and the library's proof of countability does not use it.
-  `TauCeti.countable_fluxGroup`
-  (`SymplecticGeometry/Geometry/Symplectic/Flux/Countable.lean`) proves
-  that this set is countable, for any closed `σ` on a closed manifold,
-  connected or not. Every smooth loop is a continuous loop in
-  $\mathrm{Symp}_0$ (`TauCeti.Diffeotopy.continuous_timeSlice`), so this
-  set lies in the book's $\Gamma_\sigma$. But neither the library nor its
-  design shows the reverse inclusion, which would need every continuous
-  loop in $\mathrm{Symp}_0$ to be homotopic to a smooth one. So the
-  library's countability is about a group that may be smaller than the
-  book's. Proposition 10.2.12 is not affected:
-  `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`
-  (`SymplecticGeometry/Geometry/Symplectic/Flux/Family.lean`) is about
-  smooth paths, as the book's is, and its proof needs only the
-  countability of the smaller group.
-- **Compared with:** the plan's account of the book
-  (`atlas/symplectic-fibrations.md`, its notes on the flux group and its
-  conventions) and `design/flux-homomorphism.md`, Decisions 1 and 4; the
-  book itself was not read.
-- **Issue:** #16177.
-
 ### Real first Chern classes are Chern–Weil de Rham classes
 
 - **Kind:** `difference`.
@@ -402,6 +362,46 @@ Sternberg1977, Thurston1976, Weinstein1978.
   represents it.
 - **Compared with:** the plan alone.
 - **Issue:** #16167.
+
+### The flux group is the set of fluxes of smooth loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, the flux group $\Gamma_\sigma$
+  and its countability, used by *Coupling form of a symplectic connection*,
+  *Curvature identity for symplectic connections* and *Characterization of
+  Hamiltonian fibrations*; McDuff–Salamon [McDuffSalamon2017], Definition
+  10.2.9 and the countability of $\Gamma_\sigma$ stated after it.
+- **Difference:** the book defines $\Gamma_\sigma$ as the image under the
+  flux of the fundamental group of $\mathrm{Symp}_0$, the identity
+  component of the symplectomorphism group with its topology, so it uses
+  continuous loops in that group. It proves that $\Gamma_\sigma$ is
+  countable through the local contractibility of $\mathrm{Symp}_0$. The
+  library's flux group is instead Tau Ceti's `TauCeti.fluxGroup σ`, which is
+  not defined through a fundamental group: its elements are the fluxes of
+  diffeotopies, smooth in time and space, that preserve `σ` at every time
+  and end at the identity. A $C^\infty$ topology on diffeomorphism groups
+  is available (Tau Ceti's `Diffeomorph.weakWhitneyTopology`), but neither
+  the library nor Tau Ceti compares continuous loops in it with smooth ones,
+  and the library's proof of countability does not use it.
+  `TauCeti.countable_fluxGroup`
+  (`SymplecticGeometry/Geometry/Symplectic/Flux/Countable.lean`) proves
+  that this set is countable, for any closed `σ` on a closed manifold,
+  connected or not. Every smooth loop is a continuous loop in
+  $\mathrm{Symp}_0$ (`TauCeti.Diffeotopy.continuous_timeSlice`), so this
+  set lies in the book's $\Gamma_\sigma$. But neither the library nor its
+  design shows the reverse inclusion, which would need every continuous
+  loop in $\mathrm{Symp}_0$ to be homotopic to a smooth one. So the
+  library's countability is about a group that may be smaller than the
+  book's. Proposition 10.2.12 is not affected:
+  `TauCeti.Diffeotopy.isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup`
+  (`SymplecticGeometry/Geometry/Symplectic/Flux/Family.lean`) is about
+  smooth paths, as the book's is, and its proof needs only the
+  countability of the smaller group.
+- **Compared with:** the plan's account of the book
+  (`atlas/symplectic-fibrations.md`, its notes on the flux group and its
+  conventions) and `design/flux-homomorphism.md`, Decisions 1 and 4; the
+  book itself was not read.
+- **Issue:** #16177.
 
 ## atlas/constructing-symplectic-manifolds.md
 
