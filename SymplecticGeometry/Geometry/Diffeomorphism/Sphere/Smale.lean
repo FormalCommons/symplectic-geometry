@@ -415,6 +415,10 @@ preserve its orientation, `Diff⁺(S²) = roundDiffPlus`, the weak Whitney `C^�
 `r : Diff⁺(S²) → Diff⁺(S²)` with values in `SO(3)` and a homotopy from the identity to `r` that
 fixes every element of `SO(3)` at all times.
 
+This is less than Smale's theorem [Smale1959], which also covers the `C^k` topologies for
+`1 < k ≤ ∞`, and whose deformation is smooth in the time and the point for each fixed
+diffeomorphism.
+
 Milestone: *Smale's theorem on the diffeomorphism group of the 2-sphere*. -/
 theorem exists_homotopyRel_specialOrthogonal_roundDiffPlus :
     ∃ r : C(roundDiffPlus, roundDiffPlus),
