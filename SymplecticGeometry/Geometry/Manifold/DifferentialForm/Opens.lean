@@ -671,7 +671,7 @@ theorem SmoothForm.eval₂_mfderiv_eq_of_mpullback_subtypeVal_eq {U : Opens M} {
   rw [← Manifold.mfderiv_subtype_val_comp_apply, ← Manifold.mfderiv_subtype_val_comp_apply]
   refine SmoothForm.eval₂_mfderiv_eq_of_mpullback_eq_mpullback_subtypeVal
     (contMDiff_subtypeVal.comp hψ) ?_ x a b
-  rw [SmoothForm.mpullback_comp ψ Subtype.val hψ contMDiff_subtypeVal, LinearMap.comp_apply, h]
+  rw [← SmoothForm.mpullback_mpullback ψ Subtype.val hψ contMDiff_subtypeVal, h]
 
 end TwoForm
 
