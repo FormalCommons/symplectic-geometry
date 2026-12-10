@@ -17,7 +17,7 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Projectivization
 import TauCeti.Geometry.Sphere.Connected
 import SymplecticGeometry.Topology.VectorBundle.Pullback
-import TauCeti.LinearAlgebra.ExtendByZero
+import TauCeti.Geometry.Manifold.Projectivization.CoordLine
 
 /-!
 # Chern–Weil in degree two
@@ -55,7 +55,7 @@ whose forward map is smooth: pull `V` back to the surface, give the pull-back a 
 `SymplecticGeometry.sphereToProjectiveLine` from the unit sphere of `ℝ³`.
 
 Over `ℂPᴺ = ℙ ℂ (Fin (N + 1) → ℂ)` with `N ≥ 1`, the map induced by the coordinate inclusion
-`ℂ² → ℂᴺ⁺¹` (`Function.ExtendByZero.linearMap` of `Fin.castLE`) is injective on `H²(-; ℝ)`
+`ℂ² → ℂᴺ⁺¹` (`Projectivization.coordLineEmbedding`) is injective on `H²(-; ℝ)`
 (`Projectivization.injective_singularCohomologyMap_map_real`), so the identity for every smooth
 complex line bundle over `ℂPᴺ` descends from the projective line; for `N = 0` the base is a point
 and both sides vanish (`Projectivization.isZero_singularCohomology_of_finrank_eq_one`). Applied
@@ -318,10 +318,8 @@ theorem deRhamHom_realFirstChernClass_eq_neg_projectiveSpace :
         (ModuleCat.of ℝ ℝ) (K := ℂ) (E := Fin (0 + 1) → ℂ) (by simp) two_ne_zero)).elim _ _
   · -- Restrict to a projective line, where the identity holds and `H²(-; ℝ)` injects.
     have : ∀ b, ContinuousSMul ℂ (V b) := VectorBundle.continuousSMul ℂ F V
-    let ι := Function.ExtendByZero.linearMap ℂ ℂ
-      (Fin.castLE (by omega) : Fin 2 → Fin (n + 1 + 1))
-    have hι : Function.Injective ι :=
-      Function.ExtendByZero.linearMap_injective ℂ (Fin.castLE_injective _)
+    let ι := Projectivization.coordLineEmbedding (𝕜 := ℂ) n
+    have hι := Projectivization.coordLineEmbedding_injective (𝕜 := ℂ) n
     let f : C(ℙ ℂ (Fin 2 → ℂ), ℙ ℂ (Fin (n + 1 + 1) → ℂ)) :=
       Projectivization.mapContinuousMap ι hι
     have hf : ContMDiff 𝓘(ℝ, Fin 1 → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ f :=
