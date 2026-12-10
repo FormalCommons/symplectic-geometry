@@ -414,12 +414,11 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   -- `ι` on the ball of radius `r'`, as a smooth embedding into `U`.
   have hιB (z : B) : ι z ∈ U := hιU (mem_image_of_mem ι z.property)
   let g : SmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) B U :=
-    ((SmoothEmbedding.ofIsSmoothEmbedding ι hι).compLocalDiffeomorph Subtype.val
-      isLocalDiffeomorph_subtype_val Topology.IsEmbedding.subtypeVal).codRestrict U fun z ↦ by
-        rw [SmoothEmbedding.compLocalDiffeomorph_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
-        exact hιB z
+    ((SmoothEmbedding.ofIsSmoothEmbedding ι hι).restrictOpens B).codRestrict U fun z ↦ by
+      rw [SmoothEmbedding.restrictOpens_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
+      exact hιB z
   have hg : ⇑g = fun z : B ↦ (⟨ι z, hιB z⟩ : U) := funext fun z ↦ Subtype.ext <| by
-    rw [SmoothEmbedding.val_codRestrict_apply, SmoothEmbedding.compLocalDiffeomorph_apply,
+    rw [SmoothEmbedding.val_codRestrict_apply, SmoothEmbedding.restrictOpens_apply,
       SmoothEmbedding.ofIsSmoothEmbedding_apply]
   have hgω : SmoothForm.mpullback g g.contMDiff ω' = SmoothForm.mpullback g g.contMDiff
       (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω) := by
