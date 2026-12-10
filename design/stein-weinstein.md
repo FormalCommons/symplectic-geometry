@@ -12457,10 +12457,12 @@ containing `ι '' closedBall 0 1`:
     (point 1 of the cautions on #13164): `b ^ 2 / (1 - b ^ 2)` should
     read `b ^ 2 / (1 + b ^ 2)`, as `r → 0` for small `b > 0` and
     `c > 1` shows. Both are of order `b ^ 2`, so the route is not
-    affected. The building issue of the margin below records it in
-    `ERRATA.md` with that counterexample, after checking it against
-    the book. That issue is the one that does the quantitative
-    Proposition 4.33 for this leaf.
+    affected. `ERRATA.md` records it, with that counterexample, as
+    *The lower bound on the quadratic part in Lemma 4.32 (b)*; the
+    statement, the last step of its proof and the form quoted in the
+    proof of Proposition 4.33 were checked against the authors' version
+    of the book. The building issue of the margin below does the
+    quantitative Proposition 4.33 for this leaf.
   - *Why each join is smoothed with its own bound.* Every join above is
     a `smoothedMax` over `r` or a `smoothedMin` over `R` of explicit
     width. Each one keeps the smaller margin of its two sides, over `R`
@@ -13900,9 +13902,12 @@ containing `ι '' closedBall 0 1`:
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
 parameter space, which is the route of issue 19 (#13643, item 2), and
-what rows 14f–14h add. The book's text was not at hand for this
-section. Its account of Theorem 8.5 as that proof uses it is taken from
-#13643. Nothing below rests on the wording of Theorem 8.5: the needs are
+what rows 14f–14h add. For #16360 this section was compared with the
+authors' version of the book: items 1–6 below are the properties that
+Step 3 of the proof of Theorem 13.6 (and Step 4 of that of
+Proposition 13.12) asks of the function that Theorem 8.5 gives, with
+its agreement with the given function split into items 3, 4 and 6.
+Nothing below rests on the wording of Theorem 8.5: the needs are
 those of the steps after the surrounding, as this design states them
 (row 18f, and the identification of the new sublevel with the
 cobordism).
@@ -15083,8 +15088,13 @@ row 18f and the Stein structure `S = (ω_ψ', dCLiouvilleField ψ', ψ')`
 of `ψ'` for `J'` near `Ω = {ψ' ≤ c₀}`. This part settles the two gaps
 that kept `E` and `S` apart along the stable set of `p = ι 0`, shows
 that the two agree near every stable set of a critical point in `Ω`,
-and designs the homotopy that follows. The book's text was not at hand
-here either; nothing below rests on its wording.
+and designs the homotopy that follows. For #16360 it was compared with
+the authors' version of the book: where Step 3 of the proof of
+Theorem 13.6 pulls the Stein structure back by Lemma 9.29 and joins it
+to the given one by Theorem 6.23 and Corollary 12.3, and Step 4 of the
+proof of Proposition 13.12 extends it by Lemma 12.1, this part compares
+the two structures directly. That is a choice of route; nothing below
+rests on the book's wording.
 
 *The route of #13989 and where it stops.* The route asked for pushes
 `E` forward along the isotopy of row 16d and then changes the function
@@ -15562,10 +15572,21 @@ are set on compact manifolds. Three pieces are missing:
   of issue 15c again, for `k ≥ 1`.
 
 Sources: Cieliebak–Eliashberg [CieliebakEliashberg2012], Chapter 11, for
-the stable discs and their isotropy; this design could not check the
-numbers of their statements against the book, so each building issue
-looks them up and cites them. The stable manifold theorem is the one that
-Tau Ceti proves after Chicone and Coppel.
+the stable discs and their isotropy, read in the authors' version at the
+`url` of `references.bib`: Proposition 11.9 (a) and (b) (the center-stable
+space and the local stable manifold of a zero of a Liouville field are
+isotropic; at a hyperbolic zero the center is `0`) and Lemma 11.13 (a)
+(`ι_X ω` vanishes on the stable manifold of a critical point of a
+Weinstein manifold, so its trace on a regular level is isotropic for the
+contact structure). These are the numbers that
+`Linearization.lean`, `StableDisc.lean`, `StableManifold.lean` and
+`AttachingSphere.lean` cite. The book's Weinstein structures have Morse
+functions there (its Definition 11.10 and Remark 11.11 (ii)), so the
+nondegeneracy assumed above is the book's case, and the pointwise form of
+isotropy, for every `C¹` map into the stable set, gives the contact
+isotropy at every regular level. No difference was found. The stable
+manifold theorem is the one that Tau Ceti proves after Chicone and
+Coppel.
 
 #### Handles and attachment
 
@@ -15749,10 +15770,15 @@ in `{g < 0}`, and a new component of the sublevel is a ball around it.
 No separate statement is needed.
 
 Sources: Cieliebak–Eliashberg [CieliebakEliashberg2012], Chapters 11 and
-12, for the standard handle and for Weinstein cobordisms. As in *Stable
-discs*, this design could not check the numbers of their statements
-against the book, so each building issue looks them up and cites them,
-and records in `ERRATA.md` any error it finds. The attachment theorem is
+12, for the standard handle and for Weinstein cobordisms, read in the
+authors' version at the `url` of `references.bib`. The numbers that the
+files of this subsection cite were checked there: Section 11.1 (Liouville
+cobordisms) for `Cobordism.lean`; §12.3, the extension `Ŷ` of a field
+on an isotropic submanifold, with Lemma 12.8 (i), for `Model.lean`, where
+`L = ℝᵏ` and `Y = -q` give `modelHandleField k m`; and Proposition 9.19
+with the discussion after Lemma 11.13 for `Attachment.lean`, whose
+theorem the book does not state as a numbered result. No difference was
+found. The attachment theorem is
 the Weinstein form of the handle-attachment theorem of Morse theory
 (Milnor, *Morse Theory*, §3).
 
@@ -16955,18 +16981,17 @@ handle*).
 
 *What row 20 needs of one step, and the route of #14128 (#14209).*
 For #16225, item 1 below was compared with the authors' version of the
-book (`stein105.pdf`); the rest of this paragraph was not compared with
-the book. The numbers
+book (`stein105.pdf`); for #16360, the comment's account of
+Corollary 12.3 (iii) and Lemma 9.29 was compared there too. The numbers
 Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
 #14209. That comment credits the scaled top of Proposition 13.12 (i)
 to Corollary 12.3 (iii), which the book's proof does not cite (item 1):
-the misattribution is the comment's, not an error of the book. The book
-was not at hand for #14128 either. The route that
-#14128 takes rests on none of these four (*Lemma 12.7 (i)* below). No
-difference between the book and the comment's account of the other
-results has been shown, so
+the misattribution is the comment's, not an error of the book. The route that
+#14128 takes rests on none of these four (*Lemma 12.7 (i)* below). The
+comment's account of Corollary 12.3 (iii), of Lemma 9.29 and of their
+use in the proof of Theorem 13.6 agrees with the book, so
 `ERRATA.md` has no entry for them. Lemma 12.7 (i), read with one
 constant on both ends, is false: see the entry *Cieliebak–Eliashberg's
 Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`.
@@ -18670,9 +18695,13 @@ the lower part, in the region where the given structure is already
 integrable. So the new structure equals the old one on an open set
 around the whole lower part, and not only on a smaller collar, and the
 `J`-orthogonal attachment and the strict plurisubharmonicity of `φ`
-there, which only see the structure near `{φ ≤ 0}`, are unchanged. The
-book's text was not at hand. The account of its proof is that of
-#13643 and #13649, and nothing below rests on its wording.
+there, which only see the structure near `{φ ≤ 0}`, are unchanged. For
+#16360 this was compared with the proof of Proposition 8.12 in the
+authors' version of the book, whose final diffeomorphism is the
+identity near the boundary and outside a neighbourhood of the disc;
+nothing below rests on its wording.
+How the statement differs from the proposition is in `ERRATA.md`
+(*Cieliebak–Eliashberg's Proposition 8.12 without C⁰-smallness*).
 
 *Setting.* `V` is a real manifold modelled on `𝓘(ℝ, E)`, with `E` a
 finite-dimensional complex normed space, `[T2Space V]`,
@@ -19132,9 +19161,16 @@ difference of the pull-backs of $\lambda_s$ and $\lambda_0$ to
 slice `r = 0`, so Tau Ceti's relative Poincaré lemma
 `TauCeti.SmoothEmbedding.exists_isSmoothForm_relative_primitive` for
 the slice gives it a primitive near the slice, which descends to the
-punctured tube through `sphereScale` and is cut off. This is Lemma 7 in
-the case that Proposition 5 uses; issue 22e compares it with Giroux's
-statement and records any difference in `ERRATA.md`.
+punctured tube through `sphereScale` and is cut off. Compared with
+[Giroux2017, Section A], read in arXiv:1803.05929v1 and in the published
+version at the `url` of `references.bib`, this is not Giroux's Lemma 7
+but a step that takes its place in the proof of Proposition 5. His Lemma 7
+starts from a domain whose one-form is contact on the boundary and has a
+differential that may degenerate there, and gives a unique smooth
+homeomorphism from the collar of outgoing orbits onto the part `s ≤ 1`
+of the symplectization of the boundary; it makes no exact correction.
+The two statements are not comparable; `ERRATA.md` records this as
+*Giroux's Lemma 7 replaced by a correction near the zero set*.
 
 **Proposition 5, in Lean.** A sketch in the same sense. In the setting
 above, with `S` the circle bundle of 22a for `Q = ι *ᵖ P` (the
@@ -19458,13 +19494,22 @@ the only local input, as the review of #3345 asks.
 23a and 23b build on merged files only; 23c builds on 23a and 23b, 23d on
 23c, and 23e on 23d.
 
-**Compared with Giroux's statement.** Corollary 8 cuts `M` into a
-Liouville domain and a disc-bundle neighbourhood of `Z` that share their
-boundary; here the Liouville domain is that of Proposition 5, whose
-boundary `q` collapses onto `Z`, and the gluing is recorded by `Θ` and
-the skeleton, the form that Corollary 4 uses. 23e checks the statement
-against [Giroux2017, Section A, Corollary 8] and records any difference
-in `ERRATA.md`.
+**Compared with Giroux's statement.** Read in arXiv:1803.05929v1 and in
+the published version at the `url` of `references.bib`, Corollary 8
+[Giroux2017, Section A] takes any Liouville compactification `(F, λ)`
+of the complement of a symplectic hypersurface of degree `k`, and says
+that the complement of its skeleton has full measure and is a standard
+symplectic disc bundle of area $1/k$. The theorem above has the second
+claim, through `Θ`, for the one compactification that Proposition 5
+builds here, and does not state the first; `ERRATA.md` records this as
+*Giroux's Corollary 8 for one compactification, without full measure*.
+The published version also describes the smooth
+structure of the standard disc bundle by a radial coordinate `r` with
+`1 - r` the symplectization coordinate, under which the form does not
+extend smoothly over the zero section. The model form here is smooth in
+the linear coordinate of the fibre, with `1 - π k r ^ 2` in that role;
+`ERRATA.md` records this as *Giroux's standard disc bundle in a radial
+coordinate*.
 
 #### The local step of Giroux's Lemma 14
 

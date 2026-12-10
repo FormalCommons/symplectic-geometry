@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Lie.Functor
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import TauCeti.Geometry.Lie.MaurerCartan
 import SymplecticGeometry.Analysis.RCLike.Basic
-import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 import TauCeti.LinearAlgebra.Projection
 
 /-!
@@ -23,7 +22,8 @@ A complexification of a real Lie group `G` (over `I`) is recorded here as data w
 hypotheses, `SymplecticGeometry.LieComplexification I G IC Gc`: a real Lie group `Gc` (over
 `IC`) containing `G` through an injective smooth homomorphism `toHom`, a complex structure
 `cplx` on the Lie algebra of `Gc` (a `TauCeti.AlmostComplexStructure`) that commutes with every
-`ad`, for which the image `𝔤` of the Lie algebra of `G` is maximal totally real
+`ad` and with `Ad (toHom u)` for every `u : G`, for which the image `𝔤` of the Lie algebra of
+`G` is maximal totally real
 (`TauCeti.IsMaximalTotallyReal`: the Lie algebra of `Gc` is the direct sum of `𝔤` and `cplx 𝔤`),
 and a polar decomposition: a diffeomorphism `𝔤 × G ≃ Gc`, `(ξ, u) ↦ exp (cplx ξ) * u`.
 
@@ -92,8 +92,8 @@ directions, the polar decomposition with its Gauss lemma, and the example `Circl
 * `SymplecticGeometry.LieComplexification.connectedSpace`: `Gc` is connected if `G` is.
 * `SymplecticGeometry.LieComplexification.tangentAd_toHom_apply`,
   `SymplecticGeometry.LieComplexification.re_tangentAd_toHom`,
-  `SymplecticGeometry.LieComplexification.im_tangentAd_toHom`: for connected `G`, `Ad (toHom u)`
-  acts componentwise, so `re (Ad (toHom u) x) = Ad u (re x)`, and the same for `im`.
+  `SymplecticGeometry.LieComplexification.im_tangentAd_toHom`: `Ad (toHom u)` acts
+  componentwise, so `re (Ad (toHom u) x) = Ad u (re x)`, and the same for `im`.
 
 ## References
 
@@ -128,11 +128,17 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 /-- A complexification of the real Lie group `G`: a real Lie group `Gc` with an injective smooth
 homomorphism `toHom : G → Gc`, a complex structure `cplx` on the Lie algebra of `Gc` (a real-linear
 map with `cplx ∘ cplx = -1`) that commutes with every `ad` (so that the Lie algebra of `Gc` is a
-complex Lie algebra), for which the image of the Lie algebra `𝔤` of `G` is maximal totally real
+complex Lie algebra) and with the adjoint action of every `toHom u`, for which the image of the
+Lie algebra `𝔤` of `G` is maximal totally real
 (the Lie algebra of `Gc` is the direct sum of the image of `𝔤` and of its image under `cplx`), and
 a diffeomorphism `polar : 𝔤 × G ≃ Gc`, `(ξ, u) ↦ exp (cplx ξ) * toHom u`. The source of `polar`
 is written `E × G`: the Lie algebra `GroupLieAlgebra I G` is the model space `E` by definition,
 but carries no charted-space instance of its own.
+
+When `Gc` is connected, `cplx_tangentAd_toHom` follows from `cplx_lie`. For disconnected `G` the
+other fields do not imply it: take `G = O(2)` in `Gc = ℂˣ ⋊ ℤ/2`, the reflection acting by
+complex conjugation, with `cplx` multiplication by `i` on `ℂ`; `Ad` of the reflection is
+conjugation, which anticommutes with `cplx`.
 
 The laws of the structure do not determine `cplx`. For `Circle` in `ℂˣ`, with Lie algebras `i ℝ`
 and `ℂ`, every real-linear `J` on `ℂ` with `J ∘ J = -1` and `J i = a + b i`, `a ≠ 0`, satisfies
@@ -148,6 +154,10 @@ structure LieComplexification where
   cplx_lie (x y : GroupLieAlgebra IC Gc) : cplx ⁅x, y⁆ = ⁅x, cplx y⁆
   isMaximalTotallyReal_range : IsMaximalTotallyReal cplx.toLinearMap
     (LinearMap.range toHom.groupLieAlgebraLieHom.toLinearMap)
+  /-- The adjoint action of every element of `G` is complex linear. For connected `Gc` this
+  follows from `cplx_lie` (`TauCeti.Lie.map_tangentAd_apply_of_map_lie`). -/
+  cplx_tangentAd_toHom (u : G) (x : GroupLieAlgebra IC Gc) :
+    cplx (Lie.tangentAd (I := IC) (toHom u) x) = Lie.tangentAd (I := IC) (toHom u) (cplx x)
   /-- The polar decomposition of the complexification. -/
   polar : (E × G) ≃ₘ⟮𝓘(ℝ, E).prod I, IC⟯ Gc
   polar_apply' (ξ : E) (u : G) :
@@ -440,8 +450,8 @@ end FiniteDimensional
 @[ext]
 theorem ext {C C' : LieComplexification I G IC Gc} (htoHom : C.toHom = C'.toHom)
     (hcplx : C.cplx = C'.cplx) : C = C' := by
-  obtain ⟨toHom, hinj, cplx, h₁, h₂, polar, hpolar⟩ := C
-  obtain ⟨toHom', hinj', cplx', h₁', h₂', polar', hpolar'⟩ := C'
+  obtain ⟨toHom, hinj, cplx, h₁, h₂, h₃, polar, hpolar⟩ := C
+  obtain ⟨toHom', hinj', cplx', h₁', h₂', h₃', polar', hpolar'⟩ := C'
   obtain rfl : toHom = toHom' := htoHom
   obtain rfl : cplx = cplx' := hcplx
   obtain rfl : polar = polar' := Diffeomorph.ext fun ⟨ξ, u⟩ ↦ by rw [hpolar, hpolar']
@@ -452,36 +462,27 @@ theorem connectedSpace (C : LieComplexification I G IC Gc) [ConnectedSpace G] : 
   Function.Surjective.connectedSpace C.polar.toHomeomorph.surjective
     C.polar.toHomeomorph.continuous
 
-/-- For connected `G`, the adjoint action of `toHom u` acts on the decomposition
+/-- The adjoint action of `toHom u` acts on the decomposition
 `x = lieMap (re x) + cplx (lieMap (im x))` componentwise, through the adjoint action of `u`:
 `Ad (toHom u) x = lieMap (Ad u (re x)) + cplx (lieMap (Ad u (im x)))`. -/
-theorem tangentAd_toHom_apply [FiniteDimensional ℝ E] [ConnectedSpace G]
-    (u : G) (x : GroupLieAlgebra IC Gc) :
+theorem tangentAd_toHom_apply [FiniteDimensional ℝ E] (u : G) (x : GroupLieAlgebra IC Gc) :
     Lie.tangentAd (I := IC) (C.toHom u) x =
       C.lieMap (Lie.tangentAd (I := I) u (C.re x)) +
         C.cplx (C.lieMap (Lie.tangentAd (I := I) u (C.im x))) := by
-  have := C.connectedSpace
-  have := C.finiteDimensional
   conv_lhs => rw [← C.lieMap_re_add_cplx_lieMap_im x]
-  rw [map_add, lieMap_def, ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd,
-    ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd, ← lieMap_def]
-  congr 1
-  exact (Lie.map_tangentAd_apply_of_map_lie C.cplx.toLinearMap C.cplx_lie _ _).symm
+  rw [map_add, ← C.cplx_tangentAd_toHom, lieMap_def,
+    ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd,
+    ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd]
 
-/-- For connected `G`, the component `re` commutes with the adjoint actions:
-`re (Ad (toHom u) x) = Ad u (re x)`. -/
-theorem re_tangentAd_toHom [FiniteDimensional ℝ E] [ConnectedSpace G]
-    (u : G) (x : GroupLieAlgebra IC Gc) :
+/-- The component `re` commutes with the adjoint actions: `re (Ad (toHom u) x) = Ad u (re x)`. -/
+theorem re_tangentAd_toHom [FiniteDimensional ℝ E] (u : G) (x : GroupLieAlgebra IC Gc) :
     C.re (Lie.tangentAd (I := IC) (C.toHom u) x) = Lie.tangentAd (I := I) u (C.re x) := by
   rw [tangentAd_toHom_apply, map_add, re_lieMap, re_cplx_lieMap, add_zero]
 
-/-- For connected `G`, the component `im` commutes with the adjoint actions:
-`im (Ad (toHom u) x) = Ad u (im x)`. -/
-theorem im_tangentAd_toHom [FiniteDimensional ℝ E] [ConnectedSpace G]
-    (u : G) (x : GroupLieAlgebra IC Gc) :
+/-- The component `im` commutes with the adjoint actions: `im (Ad (toHom u) x) = Ad u (im x)`. -/
+theorem im_tangentAd_toHom [FiniteDimensional ℝ E] (u : G) (x : GroupLieAlgebra IC Gc) :
     C.im (Lie.tangentAd (I := IC) (C.toHom u) x) = Lie.tangentAd (I := I) u (C.im x) := by
   rw [tangentAd_toHom_apply, map_add, im_lieMap, im_cplx_lieMap, zero_add]
-
 
 end LieComplexification
 

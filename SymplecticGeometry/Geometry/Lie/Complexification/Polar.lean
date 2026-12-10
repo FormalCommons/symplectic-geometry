@@ -14,7 +14,6 @@ public import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Basic
 public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
-import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 import TauCeti.Geometry.Lie.Adjoint.InvariantForm
 import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import SymplecticGeometry.Geometry.Lie.Exponential.Units
@@ -58,22 +57,22 @@ a curve. It ends with the example `Circle` in `ℂˣ`.
   commute when `⁅η, ξ⁆ = 0`.
 * `SymplecticGeometry.LieComplexification.isClosedEmbedding_toHom`: `toHom` is a closed
   embedding.
-* `SymplecticGeometry.LieComplexification.toHom_mul_expI_mul_inv`: for connected `G`, conjugation
-  by `toHom u` sends `expI ξ` to `expI (Ad u ξ)`.
-* `SymplecticGeometry.LieComplexification.polar_symm_inv`: for connected `G`, if
+* `SymplecticGeometry.LieComplexification.toHom_mul_expI_mul_inv`: conjugation by
+  `toHom u` sends `expI ξ` to `expI (Ad u ξ)`.
+* `SymplecticGeometry.LieComplexification.polar_symm_inv`: if
   `polar.symm a = (η, u)` then `polar.symm a⁻¹ = (-Ad u⁻¹ η, u⁻¹)`.
 * `SymplecticGeometry.LieComplexification.contMDiff_polar_symm_fst_apply`,
   `SymplecticGeometry.LieComplexification.apply_polar_symm_inv_fst`: the polar radius
-  `a ↦ B η η` is smooth, and for connected `G` and an `Ad`-invariant `B` it takes the same value
+  `a ↦ B η η` is smooth, and for an `Ad`-invariant `B` it takes the same value
   at `a` and at `a⁻¹`.
-* `SymplecticGeometry.LieComplexification.mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom`: for
-  connected `G`, the left-trivialized velocity of `τ ↦ expI (τ • ξ) * toHom u` is
+* `SymplecticGeometry.LieComplexification.mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom`: the
+  left-trivialized velocity of `τ ↦ expI (τ • ξ) * toHom u` is
   `cplx (lieMap (Ad u⁻¹ ξ))` at every time.
 * `SymplecticGeometry.LieComplexification.apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom`: for
-  connected `G`, an `Ad`-invariant form `B` and `g = expI ξ * toHom v` with `ξ`, `v` differentiable,
+  an `Ad`-invariant form `B` and `g = expI ξ * toHom v` with `ξ`, `v` differentiable,
   `B (Ad v⁻¹ ξ) (im (g⁻¹ dg w)) = B ξ (dξ w)`.
 * `SymplecticGeometry.LieComplexification.hasDerivAt_polar_symm_fst_comp`: the Gauss lemma for the
-  polar decomposition. For connected `G` and a symmetric `Ad`-invariant form `B`, the polar radius
+  polar decomposition. For a symmetric `Ad`-invariant form `B`, the polar radius
   `B η η` of a differentiable curve `a = expI η * toHom u` has derivative
   `2 B (Ad u⁻¹ η) (im (a⁻¹ ȧ))`.
 * `SymplecticGeometry.LieComplexification.sqrt_polar_symm_fst_le_add_mul`: for such a `B` that is
@@ -91,8 +90,7 @@ a curve. It ends with the example `Circle` in `ℂˣ`.
   takes its argument in the Lie algebra, so that `rw` and `simp` chain them.
 
 The conjugation formula combines Tau Ceti's `TauCeti.Lie.conj_mulInvariantExp`, the naturality of
-`Ad` along `toHom`, and the fact that `cplx`, which commutes with every `ad`, commutes with every
-`Ad` of the connected group `Gc` (`TauCeti.Lie.map_tangentAd_apply_of_map_lie`).
+`Ad` along `toHom`, and the field `cplx_tangentAd_toHom`: `cplx` commutes with `Ad (toHom u)`.
 
 The Gauss lemma differentiates `a = exp (cplx (lieMap η)) * toHom u` by the left-trivialized
 product rule (`Lie.mfderiv_inv_mul_mfderiv_mul`) and the derivative of the exponential through the
@@ -264,19 +262,18 @@ theorem isClosedEmbedding_toHom : Topology.IsClosedEmbedding C.toHom := by
     simp [eq_comm]
   exact hr ▸ isClosed_singleton.prod isClosed_univ
 
-/-- For connected `G`, conjugation by the inclusion of `u` acts on `expI` through the adjoint
+/-- Conjugation by the inclusion of `u` acts on `expI` through the adjoint
 action of `G`: `toHom u * expI ξ * (toHom u)⁻¹ = expI (Ad u ξ)`. -/
-theorem toHom_mul_expI_mul_inv [FiniteDimensional ℝ EC] [ConnectedSpace G] (u : G)
+theorem toHom_mul_expI_mul_inv (u : G)
     (ξ : GroupLieAlgebra I G) :
     C.toHom u * C.expI ξ * (C.toHom u)⁻¹ = C.expI (Lie.tangentAd (I := I) u ξ) := by
-  have := C.connectedSpace
   rw [expI_def, expI_def, Lie.conj_mulInvariantExp, lieMap_def,
     ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd, ← lieMap_def,
-    Lie.map_tangentAd_apply_of_map_lie C.cplx.toLinearMap C.cplx_lie]
+    C.cplx_tangentAd_toHom]
 
-/-- For connected `G`, the polar decomposition of an inverse: if it reads `a` as `(η, u)`, then
+/-- The polar decomposition of an inverse: if it reads `a` as `(η, u)`, then
 it reads `a⁻¹` as `(-Ad u⁻¹ η, u⁻¹)`, that is, `a⁻¹ = expI (-Ad u⁻¹ η) * toHom u⁻¹`. -/
-theorem polar_symm_inv [FiniteDimensional ℝ EC] [ConnectedSpace G] {a : Gc}
+theorem polar_symm_inv {a : Gc}
     {η : GroupLieAlgebra I G} {u : G} (h : C.polar.symm a = (η, u)) :
     C.polar.symm a⁻¹ = (-Lie.tangentAd (I := I) u⁻¹ η, u⁻¹) := by
   have ha : a⁻¹ = C.expI (-Lie.tangentAd (I := I) u⁻¹ η) * C.toHom u⁻¹ := by
@@ -294,10 +291,10 @@ theorem contMDiff_polar_symm_fst_apply [FiniteDimensional ℝ E]
     (contDiff_id.prodMk contDiff_id)
   exact hq.contMDiff.comp (contMDiff_fst.comp C.polar.symm.contMDiff)
 
-/-- For connected `G` and an `Ad`-invariant form `B` on its Lie algebra, `a` and `a⁻¹` have the
+/-- For an `Ad`-invariant form `B` on the Lie algebra of `G`, `a` and `a⁻¹` have the
 same polar radius: `B η' η' = B η η`, for the first components `η` of `C.polar.symm a` and `η'`
 of `C.polar.symm a⁻¹`. -/
-theorem apply_polar_symm_inv_fst [FiniteDimensional ℝ EC] [ConnectedSpace G]
+theorem apply_polar_symm_inv_fst
     {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
     (hB : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) (a : Gc) :
     B (C.polar.symm a⁻¹).1 (C.polar.symm a⁻¹).1 = B (C.polar.symm a).1 (C.polar.symm a).1 := by
@@ -307,10 +304,10 @@ theorem apply_polar_symm_inv_fst [FiniteDimensional ℝ EC] [ConnectedSpace G]
   simp only [map_neg, LinearMap.neg_apply, neg_neg]
   exact hB.apply_tangentAd _ _ _
 
-/-- For connected `G`, the radial curve `τ ↦ expI (τ • ξ) * toHom u` of the polar decomposition
+/-- The radial curve `τ ↦ expI (τ • ξ) * toHom u` of the polar decomposition
 has, at every time, the left-trivialized velocity `cplx (lieMap (Ad u⁻¹ ξ))`. -/
-theorem mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom [FiniteDimensional ℝ EC]
-    [ConnectedSpace G] (ξ : GroupLieAlgebra I G) (u : G) (t : ℝ) :
+theorem mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom
+    (ξ : GroupLieAlgebra I G) (u : G) (t : ℝ) :
     mfderiv IC IC ((C.expI (t • ξ) * C.toHom u)⁻¹ * ·) (C.expI (t • ξ) * C.toHom u)
         (Manifold.curveVelocity IC (fun τ : ℝ ↦ C.expI (τ • ξ) * C.toHom u) t) =
       C.cplx (C.lieMap (Lie.tangentAd (I := I) u⁻¹ ξ)) := by
@@ -322,13 +319,13 @@ theorem mfderiv_inv_mul_curveVelocity_expI_smul_mul_toHom [FiniteDimensional ℝ
   rw [funext h, h t]
   exact mfderiv_inv_mul_curveVelocity_mul_mulInvariantExp_smul _ _ t
 
-/-- For connected `G` and an `Ad`-invariant form `B` on its Lie algebra, a map
+/-- For an `Ad`-invariant form `B` on the Lie algebra of `G`, a map
 `g z = expI (ξ z) * toHom (v z)` from a manifold into `Gc`, with `ξ` and `v` differentiable at `z`,
 has a left-trivialized derivative `(g z)⁻¹ dg_z w` whose component `im` pairs with
 `Ad (v z)⁻¹ (ξ z)` under `B` as `dξ_z w` pairs with `ξ z`:
 `B (Ad (v z)⁻¹ (ξ z)) (im ((g z)⁻¹ dg_z w)) = B (ξ z) (dξ_z w)`. -/
 theorem apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom [FiniteDimensional ℝ E]
-    [ConnectedSpace G] {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
+    {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
     (hB : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B)
     {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
     {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
@@ -338,7 +335,6 @@ theorem apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom [FiniteDimensional ℝ E
         (C.im (mfderiv IC IC ((C.expI (ξ z) * C.toHom (v z))⁻¹ * ·) (C.expI (ξ z) * C.toHom (v z))
           (mfderiv IM IC (fun z ↦ C.expI (ξ z) * C.toHom (v z)) z w))) =
       B (ξ z) (mfderiv IM 𝓘(ℝ, E) ξ z w) := by
-  have := C.connectedSpace
   have := C.finiteDimensional
   -- The imaginary direction `z ↦ cplx (lieMap (ξ z))`, read in the model space `EC`.
   let L : E →L[ℝ] EC :=
@@ -397,13 +393,13 @@ theorem apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom [FiniteDimensional ℝ E
     congrArg (· w) (L.hasMFDerivAt.comp z hξ.hasMFDerivAt).mfderiv
   exact (congrArg (fun y ↦ B (ξ z) (C.im y)) hd).trans (congrArg (B (ξ z)) (C.im_cplx_lieMap _))
 
-/-- **The Gauss lemma for the polar decomposition.** For connected `G`, a symmetric
-`Ad`-invariant form `B` on its Lie algebra, and a curve `a` in `Gc` differentiable at `t`, with
+/-- **The Gauss lemma for the polar decomposition.** For a symmetric `Ad`-invariant form `B` on
+the Lie algebra of `G`, and a curve `a` in `Gc` differentiable at `t`, with
 `C.polar.symm (a t) = (η, u)`: the polar radius `s ↦ B (η s) (η s)`, where `η s` is the first
 component of `C.polar.symm (a s)`, has at `t` the derivative `2 * B (Ad u⁻¹ η) (im (a⁻¹ ȧ))`,
 where `a⁻¹ ȧ` is the velocity of `a` at `t` translated back to the identity. -/
 theorem hasDerivAt_polar_symm_fst_comp [FiniteDimensional ℝ E]
-    [ConnectedSpace G] {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hBs : B.IsSymm)
+    {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hBs : B.IsSymm)
     (hB : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B)
     {a : ℝ → Gc} {t : ℝ} (ha : MDifferentiableAt 𝓘(ℝ) IC a t) {η : GroupLieAlgebra I G} {u : G}
     (h : C.polar.symm (a t) = (η, u)) :
@@ -434,13 +430,13 @@ theorem hasDerivAt_polar_symm_fst_comp [FiniteDimensional ℝ E]
   rw [zero_apply, zero_apply, zero_add, hkey, ← hd, hη, nsmul_eq_mul, Nat.cast_ofNat]
   exact congrArg (2 * ·) (LinearMap.toContinuousBilinearMap_apply B η _)
 
-/-- **Linear growth of the polar radius.** For connected `G` and a symmetric, nonnegative,
-`Ad`-invariant form `B` on its Lie algebra, let `a` be a curve in `Gc` with left-trivialized
+/-- **Linear growth of the polar radius.** For a symmetric, nonnegative, `Ad`-invariant form `B`
+on the Lie algebra of `G`, let `a` be a curve in `Gc` with left-trivialized
 derivative `v` at every time, and let `√(B (im (v s)) (im (v s))) ≤ K` for every `s`. Then for
 `t ≥ 0` the polar radius `√(B η η)` of `a t`, where `η` is the first component of
 `C.polar.symm (a t)`, is at most that of `a 0` plus `K * t`. -/
 theorem sqrt_polar_symm_fst_le_add_mul [FiniteDimensional ℝ E]
-    [ConnectedSpace G] {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hBs : B.IsSymm)
+    {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hBs : B.IsSymm)
     (hpos : B.IsNonneg) (hB : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B)
     {a : ℝ → Gc} {v : ℝ → GroupLieAlgebra IC Gc} (ha : HasLeftTrivializedDerivOn a v Set.univ)
     {K : ℝ} (hK : ∀ s, √(B (C.im (v s)) (C.im (v s))) ≤ K) {t : ℝ} (ht : 0 ≤ t) :
@@ -559,6 +555,9 @@ def circle : LieComplexification (𝓡 1) Circle 𝓘(ℝ, ℂ) ℂˣ where
   cplx_lie x y := by
     rw [trivial_lie_zero, trivial_lie_zero, AlmostComplexStructure.apply_zero]
   isMaximalTotallyReal_range := isMaximalTotallyReal_range_lieHom
+  cplx_tangentAd_toHom u x := by
+    rw [Lie.tangentAd_apply, Lie.tangentAd_apply, Lie.adjointContinuousLinearMap_eq_id,
+      ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]
   polar :=
     ((circleLieGeneratorEquiv.symm.trans (ContinuousLinearEquiv.neg ℝ)).toDiffeomorph.prodCongr
         (Diffeomorph.refl (𝓡 1) Circle ∞)).trans
