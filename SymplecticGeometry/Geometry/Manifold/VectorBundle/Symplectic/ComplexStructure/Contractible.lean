@@ -222,13 +222,15 @@ variable (h₀ : ω.Compatible J₀) (h : ω.Tames J)
 
 /-- The underlying continuous complex structure of the Cayley path is Tau Ceti's Cayley path
 between the underlying continuous complex structures. -/
+@[simp]
 theorem Compatible.toContinuousComplexStructure_cayleyPath (t : ℝ) :
     (h₀.cayleyPath h t).toContinuousComplexStructure =
       ContinuousComplexStructure.cayleyPath h₀.compatibleAt_toContinuousComplexStructure
         (h₀.isNondegenerate.tamesAt_toContinuousComplexStructure h) t :=
   ContinuousComplexStructure.ext fun x v ↦ by
     rw [ContMDiffComplexStructure.toContinuousComplexStructure_apply]
-    -- The value of the section built in `Compatible.cayleyPath` is Tau Ceti's path.
+    -- The value of the section built in `Compatible.cayleyPath` is Tau Ceti's path; the
+    -- structures cannot be compared by `rfl`, since `toContinuousComplexStructure` is not exposed.
     rfl
 
 /-- The value of the Cayley path at `x` is `cayleyPathFormula (smoothTransition t) (J₀ x) (J x)`.
@@ -236,10 +238,7 @@ theorem Compatible.toContinuousComplexStructure_cayleyPath (t : ℝ) :
 @[simp]
 theorem Compatible.cayleyPath_apply (t : ℝ) (x : M) :
     h₀.cayleyPath h t x = cayleyPathFormula (Real.smoothTransition t) (J₀ x) (J x) := by
-  rw [← ContMDiffComplexStructure.toContinuousComplexStructure_apply,
-    h₀.toContinuousComplexStructure_cayleyPath, ContinuousComplexStructure.cayleyPath_apply,
-    ContMDiffComplexStructure.toContinuousComplexStructure_apply,
-    ContMDiffComplexStructure.toContinuousComplexStructure_apply]
+  simp [← ContMDiffComplexStructure.toContinuousComplexStructure_apply]
 
 /-- Every structure on the Cayley path from an `ω`-compatible to an `ω`-tame structure is
 `ω`-tame. -/
@@ -262,23 +261,17 @@ theorem Compatible.compatible_cayleyPath (h : ω.Compatible J) (t : ℝ) :
 /-- The Cayley path is at `J₀` for `t ≤ 0`. -/
 @[simp]
 theorem Compatible.cayleyPath_of_nonpos {t : ℝ} (ht : t ≤ 0) : h₀.cayleyPath h t = J₀ :=
-  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
-    rw [h₀.toContinuousComplexStructure_cayleyPath,
-      ContinuousComplexStructure.cayleyPath_of_nonpos _ _ ht]
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by simp [ht]
 
 /-- The Cayley path is at `J` for `1 ≤ t`. -/
 @[simp]
 theorem Compatible.cayleyPath_of_one_le {t : ℝ} (ht : 1 ≤ t) : h₀.cayleyPath h t = J :=
-  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
-    rw [h₀.toContinuousComplexStructure_cayleyPath,
-      ContinuousComplexStructure.cayleyPath_of_one_le _ _ ht]
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by simp [ht]
 
 /-- The Cayley path from `J₀` to itself is constant at `J₀`. -/
 @[simp]
 theorem Compatible.cayleyPath_self (t : ℝ) : h₀.cayleyPath h₀.tames t = J₀ :=
-  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
-    rw [h₀.toContinuousComplexStructure_cayleyPath]
-    exact ContinuousComplexStructure.cayleyPath_self _ t
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by simp
 
 variable [IsManifold I n M] [ContMDiffVectorBundle n F V I] [LocallyCompactSpace EB] {ι : Type*}
   (e : ι → Trivialization (F →L[ℝ] F) (π (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x)))

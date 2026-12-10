@@ -1009,8 +1009,9 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   `tames_cayleyPath`, `compatible_cayleyPath`, `cayleyPath_of_nonpos`,
   `cayleyPath_of_one_le` and `continuous_cayleyPath` (joint continuity in the
   time and the tame structure, from `continuous_fiberwiseMap`); the
-  contraction is the path at time `1 - t`. The endpoints use part 9's
-  `cayleyPathFormula_zero` and `cayleyPathFormula_one`.
+  contraction is the path at time `1 - t`. The endpoints are Tau Ceti's
+  `ContinuousComplexStructure.cayleyPath_of_nonpos`, `cayleyPath_of_one_le`
+  and `cayleyPath_self`.
   Results: `ContMDiffTwoForm.IsNondegenerate.contractibleSpace_tames`
   and `contractibleSpace_compatible` (`ContractibleSpace {J // ω.Tames J}`,
   resp. `Compatible`, for every covering frame system).
@@ -1253,8 +1254,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   continuity for a reference `A` that is `Cⁿ` on an open set `W` are
   `contMDiffOn_cayleyPathFormula_of_contMDiffOn` and
   `continuous_fiberwiseMap_cayleyPathFormula`, which give, with `W = univ`,
-  `contMDiffOn_cayleyPathFormula` and `Compatible.continuous_cayleyPath`
-  too. Then come `mk_mem_polarEndDomain_inter_cayleyPathDomain`,
+  `Compatible.continuous_cayleyPath` too. Then come `mk_mem_polarEndDomain_inter_cayleyPathDomain`,
   `continuous_cayleyPath_polarComplexStructure` and the homotopy
   `homotopic_polarComplexStructure_compatibleForm` from
   $J\mapsto J_{g_1,\omega_{g_0,J}}$ to the identity.
