@@ -66,6 +66,7 @@ Each entry has this form:
 
 ### Complex structures on the zero space form one component
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*.
 - **Error:** the milestone says, with no bound on $n$, that the space of
@@ -81,7 +82,9 @@ Each entry has this form:
   `nat_card_connectedComponents_almostComplexStructure_stdSpace_of_isEmpty`:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
-- **Issue:** #16.
+- **Compared with:** the plan alone; McDuffSalamon2017, Propositions 2.5.1
+  and 2.5.2, was read in no copy.
+- **Issue:** #16, #16158.
 
 ### Hörmander index: only its independence of the path
 
@@ -200,6 +203,35 @@ Each entry has this form:
   read either way.
 - **Compared with:** the plan alone.
 - **Issue:** #16162.
+
+### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
+  structures are standard*, the description of the component of $J_0$.
+- **Difference:** the plan describes the component of $J_0$ as the complex
+  structures compatible with an orientation of $\mathbb{R}^{2n}$ that it calls
+  standard. It fixes neither that orientation nor what compatibility means,
+  that is, the order in which a basis adapted to $J$ lists its vectors.
+  The library takes the interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$ together
+  with the symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`), which is the orientation of the
+  interleaved Darboux bases $(x_1,y_1,\dots,x_n,y_n)$; this is the fourth
+  conjunct of `complexStructures_classification`, from
+  `isPositivelyOriented_iff_orientation` and
+  `connectedComponent_stdComplexStructure`. It is also the complex orientation
+  that the identification $(x,y)\mapsto x+iy$ of the plan's conventions
+  gives. The other natural pairing, the block order
+  $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the orientation of the coordinate
+  basis $(x_1,\dots,x_n,y_1,\dots,y_n)$, describes the same component, since
+  $J_0x_j=y_j$. The two orientations, and the two orders, differ by the sign
+  $(-1)^{n(n-1)/2}$, so a statement in one convention translates into the
+  other by changing both together; for $n=1$ they agree. Only a mix of the
+  two conventions would leave out $J_0$, when $n\equiv2,3$ modulo $4$.
+- **Compared with:** the plan alone, and decision 6 of
+  `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16158.
 
 ## atlas/almost-complex-structures.md
 
