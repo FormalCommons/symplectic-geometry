@@ -39,7 +39,10 @@ for every character `χ`:
 
 For `G = Circle` and the character `z ↦ zᵏ` (`ContinuousMonoidHom.id Circle ^ k`), the file also
 rewrites the action of `g` as multiplication by `g ^ k`
-(`TauCeti.CharacterLine.smul_def_id_zpow`, `TauCeti.CharacterLine.toComplex_smul_id_zpow`).
+(`TauCeti.CharacterLine.smul_def_id_zpow`, `TauCeti.CharacterLine.toComplex_smul_id_zpow`), and
+declares the notation `𝕃 k` for this line, scoped to the namespace `SymplecticGeometry`. The
+weight `k` is read as an integer, so that `𝕃 k` for `k : ℕ` is the line of `zᵏ` with `k` cast to
+`ℤ`.
 
 The inner products built from those of `ℂ` and the linear isometry `toComplexLIE` follow Tau
 Ceti's model of the determinant line of a `Spinᶜ` structure,
@@ -214,5 +217,14 @@ end IdZPow
 end CharacterLine
 
 end TauCeti
+
+namespace SymplecticGeometry
+
+/-- `𝕃 k` is Tau Ceti's line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the
+character `z ↦ zᵏ` of the circle, the weight `k` being cast to `ℤ`. -/
+scoped notation:max "𝕃 " k:max =>
+  TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
+end SymplecticGeometry
 
 end

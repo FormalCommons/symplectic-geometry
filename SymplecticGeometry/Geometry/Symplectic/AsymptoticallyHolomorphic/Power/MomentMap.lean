@@ -85,10 +85,6 @@ noncomputable section
 open Manifold TauCeti SymplecticGeometry Real Complex
 open scoped Manifold ContDiff InnerProductSpace
 
-/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
-`z ↦ zᵏ` of the circle. -/
-local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace TauCeti.CharacterLine
 
 section AreaForm

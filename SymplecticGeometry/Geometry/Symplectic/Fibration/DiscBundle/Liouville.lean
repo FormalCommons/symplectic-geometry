@@ -64,10 +64,6 @@ attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circle
 
 open Real
 
-/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
-circle. -/
-local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace SymplecticGeometry
 
 namespace PowerBundle
