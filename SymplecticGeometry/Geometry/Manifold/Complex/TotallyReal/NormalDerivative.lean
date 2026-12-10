@@ -11,9 +11,9 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.NormalDerivative
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
@@ -96,7 +96,7 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
   have hU : IsOpen U := φ.open_source.preimage hι.isEmbedding.continuous
   have hx₀ : x₀ ∈ U := mem_chart_source E (ι x₀)
   have hγ : ContDiffOn ℝ ∞ (φ ∘ ι) U := by
-    simpa [U, φ] using (hιc.contMDiffOn (s := univ)).contDiffOn_extChartAt_comp_inter (ι x₀)
+    simpa [U, φ] using hιc.contDiffOn_extChartAt_comp (ι x₀)
   have hk : ContDiffOn ℝ ∞ (h ∘ φ.symm) φ.target := contDiffOn_comp_chartAt_symm hh (ι x₀)
   set jE : E →L[ℝ] E := Complex.I • ContinuousLinearMap.id ℝ E
   set N : F → F →L[ℝ] E := fun s ↦ jE ∘L fderiv ℝ (φ ∘ ι) s with hN_def
