@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Graph
 public import TauCeti.Analysis.Calculus.ContDiff.Star
+public import TauCeti.Geometry.Manifold.Instances.Unitary
 import SymplecticGeometry.LinearAlgebra.Matrix.SelfAdjoint
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 
@@ -40,6 +41,11 @@ operator norm as a model space follows Tau Ceti's
   `unitaryChart (chartUnitary Λ)` for a unitary `chartUnitary Λ` with
   `chartUnitary Λ • {x = 0} = Λ` (`chartAt_symm_apply`, `chartAt_self`), and the
   `IsManifold 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) ∞ (ℒ ι)` instance.
+* `SymplecticGeometry.LagrangianGrassmannian.contMDiff_unitaryFrame`: the map
+  `U ↦ U • {y = 0}` is smooth on the unitary group, with the Lie group structure of Tau Ceti's
+  `TauCeti/Geometry/Manifold/Instances/Unitary.lean`. That structure needs the matrices to be a
+  real normed algebra: the statement uses `Matrix.l2OpNormedAlgebraReal`, which callers make a
+  local instance.
 * `SymplecticGeometry.lagrangianGrassmannian_properties`: the frame criterion, the graph
   criterion, the action of `Sp(2n)` and the transitivity of `U(n)`, `ℒ ι ≃ U(n)/O(n)`, the
   manifold structure, its dimension `n (n + 1) / 2`, and the graph charts.
@@ -207,6 +213,66 @@ instance : IsManifold 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) ∞ (ℒ ι) := 
   rw [unitaryChart_symm_trans_source]
   exact (contDiffOn_graphYChart_smul_graphY _).congr fun S _ ↦
     unitaryChart_symm_trans_apply U U' S
+
+
+/-! ### Smoothness of the unitary frame map -/
+
+section UnitaryFrame
+
+/- Tau Ceti's manifold structure on `unitary (Matrix ι ι ℂ)` needs a real normed algebra
+structure on the matrices; this one extends the ℓ² operator norm opened above. -/
+attribute [local instance] Matrix.l2OpNormedAlgebraReal
+
+/-- The unitary frame map `U ↦ U • {y = 0}` is smooth, from the unitary group with Tau Ceti's Lie
+group structure to the Lagrangian Grassmannian with its graph charts. -/
+theorem contMDiff_unitaryFrame :
+    ContMDiff (Unitary.model (Matrix ι ι ℂ)) 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) ∞
+      (unitaryFrame : unitaryGroup ι ℂ → ℒ ι) := by
+  intro U₀
+  rw [contMDiffAt_iff_target]
+  refine ⟨continuous_unitaryFrame.continuousAt, ?_⟩
+  set V := chartUnitary (unitaryFrame U₀)
+  -- Near `U₀`, the map in the chart at `unitaryFrame U₀` is `U ↦ X Y⁻¹`, for `X + i Y = V⁻¹ U`.
+  have hs (U : unitaryGroup ι ℂ) :
+      unitaryFrame U ∈ (chartAt (selfAdjoint (Matrix ι ι ℝ)) (unitaryFrame U₀)).source ↔
+        IsUnit (((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ).map Complex.im) := by
+    rw [chartAt_eq, mem_unitaryChart_source_iff, ← unitaryFrame_mul,
+      unitaryFrame_mem_graphYChart_source_iff]
+  have hval (U : unitaryGroup ι ℂ)
+      (hU : IsUnit (((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ).map Complex.im)) :
+      extChartAt 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) (unitaryFrame U₀) (unitaryFrame U) =
+        selfAdjointPartL ℝ (Matrix ι ι ℝ)
+          (((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ).map Complex.re *
+            Ring.inverse (((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ).map Complex.im)) := by
+    rw [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp, chartAt_eq,
+      unitaryChart_apply, ← unitaryFrame_mul]
+    apply Subtype.ext
+    rw [selfAdjointPartL_apply_coe, ← nonsing_inv_eq_ringInverse,
+      ← coe_graphYChart_unitaryFrame hU, (graphYChart _).property.star_eq, ← smul_add,
+      ← two_smul ℝ, smul_smul, invOf_mul_self, one_smul]
+  -- That formula is a smooth function of the matrix `V⁻¹ U`, which depends smoothly on `U`.
+  have h₀ := (hs U₀).1 (mem_chart_source _ _)
+  have hre : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.re :=
+    (LinearMap.toContinuousLinearMap
+      (Complex.reLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
+  have him : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.im :=
+    (LinearMap.toContinuousLinearMap
+      (Complex.imLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
+  have hg : ContDiffAt ℝ ∞ (fun W : Matrix ι ι ℂ ↦ selfAdjointPartL ℝ (Matrix ι ι ℝ)
+      (W.map Complex.re * Ring.inverse (W.map Complex.im)))
+      ((V⁻¹ * U₀ : unitaryGroup ι ℂ) : Matrix ι ι ℂ) :=
+    (selfAdjointPartL ℝ (Matrix ι ι ℝ)).contDiff.contDiffAt.comp _
+      (hre.contDiffAt.mul (him.contDiffAt.inverse h₀))
+  have hW : ContMDiff (Unitary.model (Matrix ι ι ℂ)) 𝓘(ℝ, Matrix ι ι ℂ) ∞
+      fun U : unitaryGroup ι ℂ ↦ ((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ) :=
+    Unitary.contMDiff_val.comp (contMDiff_const.mul contMDiff_id)
+  refine (hg.contMDiffAt.comp U₀ hW.contMDiffAt).congr_of_eventuallyEq ?_
+  filter_upwards [(continuous_unitaryFrame (ι := ι)).continuousAt.preimage_mem_nhds
+    ((chartAt (selfAdjoint (Matrix ι ι ℝ)) (unitaryFrame U₀)).open_source.mem_nhds
+      (mem_chart_source _ _))] with U hU
+  exact hval U ((hs U).1 hU)
+
+end UnitaryFrame
 
 end LagrangianGrassmannian
 
