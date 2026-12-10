@@ -24,7 +24,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 
 /-!
-# Integrating the symplectic volume form
+# Liouville volume and Liouville integrals in symplectic charts
 
 Let `σ` be a fiberwise nondegenerate two-form on a manifold `M` modelled on a space of dimension
 `2 * n`, with its symplectic orientation
@@ -38,12 +38,12 @@ compactly supported function `f`:
 
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`). With `f = 1`, on a
 compact manifold it says that the integral of `σⁿ / n!` is the Liouville measure of the whole
-manifold (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`). So on a compact
-surface, two nondegenerate closed two-forms with the same de Rham class and the same symplectic
-orientation have the same total Liouville measure
-(`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`).
-With Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, the
-case `f = 1` shows that the
+manifold (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`).
+
+This file draws consequences of that case. On a compact surface, two nondegenerate closed
+two-forms with the same de Rham class and the same symplectic orientation have the same total
+Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`). With Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, it shows that the
 symplectic volume of a nonempty compact manifold is positive
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). In dimension `4`,
 where `σ ∧ σ` is twice the volume form, the integral of `σ ∧ σ` against the orientation
@@ -54,7 +54,7 @@ nondegenerate two-form on a nonempty closed manifold of positive dimension is no
 (`TauCeti.SmoothTwoForm.IsNondegenerate.notMem_exactForms`): otherwise its volume form, a wedge
 power of it, would be exact too.
 
-It also computes Liouville integrals in symplectic coordinates. A partial diffeomorphism
+This file also computes Liouville integrals in symplectic coordinates. A partial diffeomorphism
 `Φ : N → M` that pulls `σ` back to a two-form `τ` on its source carries the Liouville measure of
 `τ` on the source to that of `σ` on the target
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.map_restrict_liouvilleMeasure`). So it sends each
