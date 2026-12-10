@@ -2754,20 +2754,24 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $\widetilde M_\psi$ has normal bundle $L$, the tautological line bundle.
   The milestone `WeightBlowup.isSymplectic_form_and_divisor`
   (`Geometry/Symplectic/Blowup/Weight/Collapse.lean`) gives, at each line
-  $\ell$, an $\mathbb R$-linear isomorphism from the normal space of $Z$
-  (Tau Ceti's `NormalSpace` of the immersion, a real vector space) onto
-  $\ell$, such that these maps form a continuous map of total spaces and
-  send the normal class of each tangent vector of the model at the zero
-  section to its image under the differential of the blowdown. That last
-  property determines the maps, but the statement says neither that they
-  are smooth nor that they are complex linear for a complex structure on
-  the normal bundle, so it gives an isomorphism of continuous real vector
-  bundles of rank two, not of complex line bundles. Nor does it say that
-  they preserve the orientations given by the symplectic normal forms. The
-  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
-  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
-  smooth fibrewise isomorphism that preserves them, so the milestone does
-  not show that the library's blowup meets the hypothesis of its blowdown.
+  $\ell$, an $\mathbb R$-linear isomorphism $e_\ell$ from the normal space
+  of $Z$ (Tau Ceti's `NormalSpace` of the immersion, a real vector space)
+  onto $\ell$. These maps form a continuous map of total spaces, and send
+  the normal class of each tangent vector of the model at the zero section
+  to its image under the differential of the blowdown, which determines
+  them. Each $e_\ell$ factors as an isomorphism $\Phi_\ell$ onto the normal
+  space of the zero section of the model, followed by the model's
+  identification `BlowupModel.normalSpaceZeroSectionRealEquiv` of that
+  space with $\ell$. The milestone states that the $\Phi_\ell$ are smooth
+  on total spaces and carry the normal symplectic form of the blowup to
+  that of the model, so that they give the hypothesis of `exists_blowdown`
+  (`Geometry/Symplectic/Blowup/Blowdown.lean`), as
+  `WeightBlowup.exists_normalSpaceEquiv_divisor` also shows. The statement
+  does not say that the $e_\ell$ are complex linear for a complex structure
+  on the normal bundle of $Z$, nor that they are smooth into a smooth
+  structure on $L$: it gives an isomorphism of real vector bundles of rank
+  two, smooth and preserving the symplectic orientations up to the model's
+  fixed identification, not an isomorphism of complex line bundles.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
   `references.bib` gives no free one.

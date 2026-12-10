@@ -6,8 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
+public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
+public import SymplecticGeometry.Geometry.Symplectic.Blowup.ZeroSection
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
+public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Volume
 import SymplecticGeometry.Analysis.Real.Sqrt
+import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.NormalBundle
 import TauCeti.Analysis.Normed.MulAction
 
 /-!
@@ -55,7 +60,9 @@ milestone that collects the properties of the blowup.
 * `SymplecticGeometry.WeightBlowup.isSymplectic_form_and_divisor`: the blowup along a ball,
   collecting for symplectic `σ` the symplectic form of `Blowup/Weight/Basic.lean`, the divisor
   with its form `l² ω_FS` and its normal bundle, the tautological line
-  (`continuous_normalSpaceDivisorEquiv`), the description of the blowup as a quotient above, and
+  (`continuous_normalSpaceDivisorEquiv`), through the smooth symplectic identification with the
+  normal bundle of the model's zero section of `Blowup/Weight/NormalBundle.lean`
+  (`normalSpaceDivisorEquiv_eq_trans`), the description of the blowup as a quotient above, and
   the volume identity `liouvilleMeasure_form_add` of `Blowup/Weight/Volume.lean`.
 
 ## References
@@ -70,6 +77,8 @@ noncomputable section
 
 open Set Metric Topology TopologicalSpace TauCeti Projectivization
 open scoped Manifold ContDiff LinearAlgebra.Projectivization
+
+universe u v
 
 namespace SymplecticGeometry
 
@@ -359,6 +368,7 @@ theorem collapseHomeomorph_mk (x : ((ψ '' ball 0 l)ᶜ : Set M)) :
 
 /-! ### The blowup along a ball -/
 
+open scoped TauCeti.ComplexManifold in
 open MeasureTheory Module _root_.Bundle in
 /-- **The symplectic blowup along a ball.** Let `σ` be a symplectic form on a boundaryless
 manifold `M` modelled on `ℂⁿ⁺¹`, Hausdorff and second countable, and let `ψ` be a symplectic
@@ -369,12 +379,18 @@ embedding of the closed ball of radius `√(l² + ε²)`, for `0 < l` and `0 < �
 2. it pulls back along the divisor `ℙ(ℂⁿ⁺¹) → M̃_ψ` to `l² ω_FS`, and the divisor is a
    symplectic submanifold;
 3. the normal bundle of the divisor is isomorphic to the tautological line bundle: there are
-   isomorphisms from the normal space of the divisor at each line `ℓ` onto `ℓ` that form a
+   isomorphisms `e ℓ` from the normal space of the divisor at each line `ℓ` onto `ℓ` that form a
    continuous map of total spaces, the normal bundle with Tau Ceti's topology, and that send the
    normal class of the image under `inr` of a tangent vector `w` of the model at
-   `zeroSection ℓ` to the differential of the blowdown applied to `w`. Unlike McDuff–Salamon's
-   (7.1.14), these isomorphisms are only continuous and `ℝ`-linear: the statement does not say
-   that they are smooth or complex linear (see `ERRATA.md`);
+   `zeroSection ℓ` to the differential of the blowdown applied to `w`. Each `e ℓ` is an
+   isomorphism `Φ ℓ` onto the normal space of the zero section of the model at `ℓ`, followed by
+   the model's identification `normalSpaceZeroSectionRealEquiv` of that normal space with `ℓ`;
+   the maps `Φ ℓ` form a smooth map of total spaces, in the charts of Tau Ceti's
+   `normalSpaceFiberBundle` for any model fibres of the right rank, and carry the normal
+   symplectic form of `ω̃_ψ` to that of `blowupForm n l`, so that they preserve the symplectic
+   normal orientations. So they give the hypotheses `Φ`, `hΦ` and `hΦσ` of `exists_blowdown`.
+   Unlike McDuff–Salamon's (7.1.14), the statement does not say that `e ℓ` is complex linear
+   (see `ERRATA.md`);
 4. the collapse map induces a homeomorphism onto `M̃_ψ` from the quotient of `M ∖ ψ(B°(l))` by
    its fibres, and these fibres are the points off the sphere `ψ(∂B(l))` and the images under `ψ`
    of the Hopf circles of that sphere;
@@ -391,14 +407,17 @@ theorem isSymplectic_form_and_divisor [SecondCountableTopology M] [MeasurableSpa
           (form hψ hl.le hε) = l ^ 2 • fubiniStudyForm n ∧
       hω.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, Fin n → ℂ)
         (divisor hψ hl.le hε) ∧
-      (∀ hn : (∞ : ℕ∞ω) ≠ 0, ∃ e : ∀ ℓ : ℙ ℂ (Fin (n + 1) → ℂ),
+      (∀ hn : (∞ : ℕ∞ω) ≠ 0, ∃ (e : ∀ ℓ : ℙ ℂ (Fin (n + 1) → ℂ),
           (divisor hψ hl.le hε).isImmersion.NormalSpace ℓ hn ≃L[ℝ]
-            Projectivization.Tautological ℂ (Fin (n + 1) → ℂ) ℓ,
+            Projectivization.Tautological ℂ (Fin (n + 1) → ℂ) ℓ)
+          (Φ : ∀ ℓ : ℙ ℂ (Fin (n + 1) → ℂ),
+            (divisor hψ hl.le hε).isImmersion.NormalSpace ℓ hn ≃L[ℝ]
+              (zeroSectionRealEmbedding n).isImmersion.NormalSpace ℓ hn),
         (Continuous fun p : TotalSpace ℂ
             (fun ℓ ↦ (divisor hψ hl.le hε).isImmersion.NormalSpace ℓ hn) ↦
           (⟨p.proj, e p.proj p.snd⟩ :
             TotalSpace ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ)))) ∧
-        ∀ (ℓ : ℙ ℂ (Fin (n + 1) → ℂ))
+        (∀ (ℓ : ℙ ℂ (Fin (n + 1) → ℂ))
           (w : TangentSpace 𝓘(ℝ, Fin (n + 1) → ℂ) (zeroSection ℓ : BlowupModel n)),
           e ℓ ((divisor hψ hl.le hε).isImmersion.normalClass ℓ hn
               (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
@@ -406,6 +425,26 @@ theorem isSymplectic_form_and_divisor [SecondCountableTopology M] [MeasurableSpa
                 ⟨zeroSection ℓ, mem_openNbhdOpens_iff.2 (zeroSection_mem_openNbhd hε ℓ)⟩ w)) =
             ⟨mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) blowdown (zeroSection ℓ) w,
               mfderiv_blowdown_zeroSection_mem ℓ w⟩) ∧
+        (∀ ℓ, e ℓ = (Φ ℓ).trans (normalSpaceZeroSectionRealEquiv n hn ℓ)) ∧
+        (∀ {P₀ : Type u} {P₁ : Type v} [NormedAddCommGroup P₀] [NormedSpace ℝ P₀]
+            [FiniteDimensional ℝ P₀] [NormedAddCommGroup P₁] [NormedSpace ℝ P₁]
+            [FiniteDimensional ℝ P₁]
+            (hP₀ : finrank ℝ P₀ = finrank ℝ (Fin (n + 1) → ℂ) - finrank ℝ (Fin n → ℂ))
+            (hP₁ : finrank ℝ P₁ = finrank ℝ (Fin (n + 1) → ℂ) - finrank ℝ (Fin n → ℂ)),
+          letI := (divisor hψ hl.le hε).normalSpaceFiberBundle hn hP₀
+          letI := (zeroSectionRealEmbedding n).normalSpaceFiberBundle hn hP₁
+          ContMDiff (𝓘(ℝ, Fin n → ℂ).prod 𝓘(ℝ, P₀)) (𝓘(ℝ, Fin n → ℂ).prod 𝓘(ℝ, P₁)) ∞
+            (fun p : TotalSpace P₀
+                (fun ℓ ↦ (divisor hψ hl.le hε).isImmersion.NormalSpace ℓ hn) ↦
+              (⟨p.proj, Φ p.proj p.snd⟩ : TotalSpace P₁
+                (fun ℓ ↦ (zeroSectionRealEmbedding n).isImmersion.NormalSpace ℓ hn)))) ∧
+        ∀ ℓ v w,
+          (zeroSectionRealEmbedding n).symplecticNormalForm
+              (hasSymplecticTangentImages_zeroSectionRealEmbedding hl.ne') ℓ hn (Φ ℓ v) (Φ ℓ w) =
+            (divisor hψ hl.le hε).symplecticNormalForm
+              (hasSymplecticTangentImages_of_mpullback_eq_smul_fubiniStudyForm
+                hω.isNondegenerate (divisor hψ hl.le hε).contMDiff (pow_ne_zero 2 hl.ne')
+                (mpullback_divisor_form hψ hl.le hε)) ℓ hn v w) ∧
       (∃ h : Quotient (Setoid.ker (collapseMap hψ hl hε)) ≃ₜ WeightBlowup hψ hl.le hε,
         ∀ x, h (Quotient.mk _ x) = collapseMap hψ hl hε x) ∧
       (∀ x y : ((ψ '' ball 0 l)ᶜ : Set M),
@@ -419,9 +458,12 @@ theorem isSymplectic_form_and_divisor [SecondCountableTopology M] [MeasurableSpa
   have hω := isSymplectic_form hψ hl.le hε hσ hl.ne'
   ⟨hω, mpullback_divisor_form hψ hl.le hε,
     isSymplecticSubmanifoldEmbedding_divisor hψ hl.le hε hω.isNondegenerate hl.ne',
-    fun hn ↦ ⟨normalSpaceDivisorEquiv hψ hl.le hε hn,
+    fun hn ↦ ⟨normalSpaceDivisorEquiv hψ hl.le hε hn, normalSpaceModelChartEquiv hψ hl.le hε hn,
       continuous_normalSpaceDivisorEquiv hψ hl.le hε,
-      normalSpaceDivisorEquiv_normalClass hψ hl.le hε hn⟩,
+      normalSpaceDivisorEquiv_normalClass hψ hl.le hε hn,
+      normalSpaceDivisorEquiv_eq_trans hψ hl.le hε hn,
+      fun hP₀ hP₁ ↦ contMDiff_normalSpaceModelChartEquiv hψ hl.le hε hn hP₀ hP₁,
+      symplecticNormalForm_normalSpaceModelChartEquiv hψ hl.le hε hn _ _⟩,
     ⟨collapseHomeomorph hψ hl hε, collapseHomeomorph_mk hψ hl hε⟩,
     fun _ _ ↦ collapseMap_eq_collapseMap_iff hψ hl hε,
     liouvilleMeasure_form_add hψ hl.le hε⟩
