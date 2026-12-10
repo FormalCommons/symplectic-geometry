@@ -83,8 +83,6 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
         h ((complexEuclideanEquivRealProd ι').symm
           ((complexEuclideanEquivRealProd ι' z).1, 0)) := by
   set e := complexEuclideanEquivRealProd ι'
-  have hre : ∀ z, (e z).2 = 0 → e.symm ((e z).1, 0) = z := fun _ ↦
-    complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero
   have hhS : ∀ z ∈ S, ContDiffAt ℝ ∞ h z := fun z hz ↦ hh.contDiffAt (hS.mem_nhds hz)
   -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
   obtain ⟨A, hA⟩ := hinv
@@ -94,7 +92,8 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
     hPc.contDiffAt (P.open_target.mem_nhds ha)
   -- `f`: a smooth map on `ℝⁿ` that agrees with `y ↦ h (y + i 0)` on `ball (e z₀).1 δ`.
   have hR : ∀ z, (e z).2 = 0 → EuclideanSpace.ofRealCLM (e z).1 = z := fun z hz ↦
-    (EuclideanSpace.ofRealCLM_apply _).trans (hre z hz)
+    (EuclideanSpace.ofRealCLM_apply _).trans
+      (complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz)
   obtain ⟨f, δ, C, hδ, hf, hfh, hC⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N)
       (g := fun y ↦ h (EuclideanSpace.ofRealCLM y))

@@ -275,13 +275,10 @@ theorem conjWirtingerDeriv_taylorExtension_apply {N : ℕ} {f : EuclideanSpace �
             (Fin.cons (EuclideanSpace.reCLM v) fun _ ↦ EuclideanSpace.imCLM z) -
           Complex.I • iteratedFDeriv ℝ (N + 1) f (EuclideanSpace.reCLM z)
             (Fin.cons (EuclideanSpace.imCLM v) fun _ ↦ EuclideanSpace.imCLM z)) := by
-  set e := complexEuclideanEquivRealProd ι'
-  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
-  have hv : v = e.symm ((e v).1, 0) + Complex.I • e.symm ((e v).2, 0) := by
-    rw [I_smul_complexEuclideanEquivRealProd_symm, neg_zero, ← map_add, Prod.mk_add_mk, add_zero,
-      zero_add, ContinuousLinearEquiv.symm_apply_apply]
-  have hz : z = e.symm ((e z).1, (e z).2) := by simp
-  conv_lhs => rw [hv, map_add, map_smulₛₗ, hz, conjWirtingerDeriv_taylorExtension_apply_real hf,
+  conv_lhs => rw [← EuclideanSpace.ofRealCLM_reCLM_add_I_smul v,
+    ← EuclideanSpace.ofRealCLM_reCLM_add_I_smul z, EuclideanSpace.ofRealCLM_add_I_smul,
+    map_add, map_smulₛₗ, EuclideanSpace.ofRealCLM_apply, EuclideanSpace.ofRealCLM_apply,
+    conjWirtingerDeriv_taylorExtension_apply_real hf,
     conjWirtingerDeriv_taylorExtension_apply_real hf]
   rw [Complex.conj_I, neg_smul, smul_comm Complex.I, ← sub_eq_add_neg, smul_sub]
 
