@@ -94,15 +94,15 @@ theorem ContMDiff.exists_bundleEquiv_of_isUnit {P : ∀ x, V₁ x →L[𝕜] V�
     (hP : ContMDiff I (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₁)) n
       (fun x ↦ TotalSpace.mk' (F₁ →L[𝕜] F₁) (E := fun x ↦ V₁ x →L[𝕜] V₁ x) x (P x)))
     (hu : ∀ x, IsUnit (P x)) :
-    ∃ Ψ : ∀ x, V₁ x ≃L[𝕜] V₁ x, (∀ x, (Ψ x : V₁ x →L[𝕜] V₁ x) = P x) ∧
+    ∃ Ψ : ∀ x, V₁ x ≃L[𝕜] V₁ x, (∀ x v, Ψ x v = P x v) ∧
       ContMDiff (I.prod 𝓘(𝕜, F₁)) (I.prod 𝓘(𝕜, F₁)) n
         (fun p : TotalSpace F₁ V₁ ↦ TotalSpace.mk' F₁ p.proj (Ψ p.proj p.snd)) := by
   let Ψ x := ContinuousLinearEquiv.unitsEquiv 𝕜 (V₁ x) (hu x).unit
-  have hΨ (x : M) : (Ψ x : V₁ x →L[𝕜] V₁ x) = P x := by
-    ext v
+  have hΨ (x : M) (v : V₁ x) : Ψ x v = P x v := by
     simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
+  have hΨ' (x : M) : (Ψ x : V₁ x →L[𝕜] V₁ x) = P x := ContinuousLinearMap.ext (hΨ x)
   exact ⟨Ψ, hΨ, (TauCeti.contMDiff_hom_bundle_iff fun x ↦ (Ψ x : V₁ x →L[𝕜] V₁ x)).1 <| by
-    simpa only [hΨ] using hP⟩
+    simpa only [hΨ'] using hP⟩
 
 section Trivial
 

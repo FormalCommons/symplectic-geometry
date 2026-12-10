@@ -107,7 +107,7 @@ theorem Tames.exists_complex_bundleEquiv [ContMDiffVectorBundle m F V I] (h : ω
         (by simpa using hn.tames_iff.1 h x)
   obtain ⟨Ψ, hΨ, hsm⟩ := (J.contMDiff_intertwiner J').exists_bundleEquiv_of_isUnit hu
   refine ⟨Ψ, hsm, fun x v ↦ ?_⟩
-  simpa [← ContinuousLinearEquiv.coe_coe, hΨ] using
+  simpa [hΨ] using
     (TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner J.toContinuousComplexStructure
       J'.toContinuousComplexStructure x v).symm
 
@@ -167,7 +167,7 @@ theorem exists_symplectic_bundleEquiv_of_forall_isNondegenerate
   have key := apply_segmentMoserFlow (mem_invertibleSegments h x e) (hskew ω) (hskew ω')
     (e v) (e w)
   simp only [ContinuousLinearEquiv.bilinearCongr_apply] at key
-  rw [← ContinuousLinearEquiv.coe_coe, hΨ]
+  rw [hΨ, hΨ]
   simpa [P, mapBilinPairAt_def, e, bilinFormAt_apply, flat_apply] using key
 
 end Moser
