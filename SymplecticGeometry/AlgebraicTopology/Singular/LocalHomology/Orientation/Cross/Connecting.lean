@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
+public import SymplecticGeometry.Data.Set.Prod
 public import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
@@ -57,17 +58,6 @@ noncomputable section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Topology unitInterval
 open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl)
-
-namespace Set
-
-variable {α β : Type*}
-
-/-- The points whose first coordinate differs from `x` differ from `(x, y)`. -/
-theorem preimage_fst_compl_singleton_subset_compl_singleton (x : α) (y : β) :
-    Prod.fst ⁻¹' ({x}ᶜ : Set α) ⊆ ({(x, y)}ᶜ : Set (α × β)) :=
-  fun _ hp h ↦ hp (congrArg Prod.fst h)
-
-end Set
 
 namespace SymplecticGeometry
 
