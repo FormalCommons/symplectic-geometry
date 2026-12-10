@@ -31,9 +31,11 @@ the direct sum `⨁ k, H^{2k}(X; ℤ)` is a commutative ring. This file builds i
   `evenIntegralCohomologyOf_mul_apply_of_add_eq` give the components of a product with a
   homogeneous class.
 * `TopCat.EvenIntegralCohomology.gAlgebra`: the graded `ℤ`-algebra structure, with structure map
-  `r ↦ r • 1` (`gAlgebra_toFun_apply`), from `mk_zsmul_one_mul` and `mk_mul_mk_zsmul_one`. Through
-  Mathlib's `DirectSum.instAlgebra` it gives the `ℤ`-algebra structure of the ring, so that Tau
-  Ceti's lemmas on graded algebras, such as `DirectSum.aeval_of_one_apply`, apply to it.
+  `r ↦ r • 1` (`gAlgebra_toFun_apply`), from `mk_zsmul_one_mul` and `mk_mul_mk_zsmul_one`. It is
+  not an instance: the `Algebra ℤ` structure it induces through Mathlib's `DirectSum.instAlgebra`
+  acts through the `ℤ`-modules of the summands, so it equals the ring's `Ring.toIntAlgebra` only
+  propositionally. Proofs install it locally to apply Tau Ceti's lemmas on graded algebras,
+  such as `DirectSum.aeval_of_one_apply`, and carry the results back to the default instance.
 * `TopCat.evenIntegralCohomologyOf_pow_succ_apply`: by Tau Ceti's
   `DirectSum.of_one_pow_eq_of_apply`, the power `a ^ (k + 1)` of a class of degree two is
   `a ^ k ⌣ a` in degree `2(k + 1)`.
@@ -148,8 +150,15 @@ theorem mk_mul_mk_zsmul_one (r : ℤ) {i : ℕ} (a : X.integralCohomology (2 * i
     (n := 2 * (i + 0)) (by ring) (add_zero _) a _).trans (heq_of_eq h)
 
 /-- The even-degree classes form a graded `ℤ`-algebra, with structure map `r ↦ r • 1` into
-degree zero. -/
-instance gAlgebra : DirectSum.GAlgebra ℤ fun k : ℕ ↦ ↥(X.integralCohomology (2 * k)) where
+degree zero.
+
+This is a definition, not an instance. Mathlib's `DirectSum.instAlgebra` would turn it into an
+`Algebra ℤ` structure on the ring whose action is that of the `ℤ`-modules of the summands. That
+action is not definitionally the ring's `zsmul`, so the structure would be a second `Algebra ℤ`
+instance, equal to `Ring.toIntAlgebra` (`Algebra ℤ R` is a subsingleton) but not definitionally.
+Proofs install it locally to apply lemmas on graded algebras, and carry what they get back to
+the default instance. -/
+abbrev gAlgebra : DirectSum.GAlgebra ℤ fun k : ℕ ↦ ↥(X.integralCohomology (2 * k)) where
   toFun := zmultiplesHom _ X.integralCohomologyOne
   map_one := one_zsmul _
   map_mul r s := by
@@ -162,8 +171,7 @@ instance gAlgebra : DirectSum.GAlgebra ℤ fun k : ℕ ↦ ↥(X.integralCohomol
 
 /-- The structure map of the graded `ℤ`-algebra sends `r` to `r • 1`. -/
 theorem gAlgebra_toFun_apply (r : ℤ) :
-    DirectSum.GAlgebra.toFun (R := ℤ) (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) r =
-      r • X.integralCohomologyOne :=
+    (gAlgebra X).toFun r = r • X.integralCohomologyOne :=
   (rfl)
 
 end EvenIntegralCohomology
@@ -245,6 +253,7 @@ coefficient `n.choose k` times the component of degree `2k` of `a ^ k`. -/
 theorem one_add_evenIntegralCohomologyOf_pow_apply (a : X.integralCohomology 2) (n k : ℕ) :
     ((1 + X.evenIntegralCohomologyOf 1 a) ^ n) k =
       (n.choose k : ℤ) • (X.evenIntegralCohomologyOf 1 a ^ k) k := by
+  let := EvenIntegralCohomology.gAlgebra X
   have h := DirectSum.aeval_of_one_apply (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) a
     ((1 + Polynomial.X : Polynomial ℤ) ^ n) k
   simp only [map_pow, map_add, map_one, Polynomial.aeval_X] at h

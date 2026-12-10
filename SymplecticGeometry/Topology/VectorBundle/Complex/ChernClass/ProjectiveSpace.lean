@@ -229,6 +229,10 @@ class, for `finrank ℂ V = n + 1`. -/
 theorem surjective_aeval_hyperplaneClass (hV : finrank ℂ V = n + 1) :
     Function.Surjective
       (aeval (R := ℤ) ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V))) := by
+  let := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  -- Tau Ceti's lemma uses the `ℤ`-algebra structure that `gAlgebra` induces, which is the
+  -- default one since `Algebra ℤ` is a subsingleton.
+  rw [Subsingleton.elim (Ring.toIntAlgebra _) (DirectSum.instAlgebra ℤ _)]
   refine DirectSum.surjective_aeval_of_one fun d ↦ ?_
   rcases le_or_gt d n with hd | hd
   · refine eq_top_iff.2 fun y _ ↦ Submodule.mem_span_singleton.2 ?_
@@ -243,7 +247,12 @@ theorem surjective_aeval_hyperplaneClass (hV : finrank ℂ V = n + 1) :
 cohomology ring of `ℙ ℂ V` is `ℤ[X] ⧸ (X ^ (n + 1))`, with `X` sent to the hyperplane class. -/
 def evenIntegralCohomologyEquiv (hV : finrank ℂ V = n + 1) :
     ℤ[X] ⧸ Ideal.span {(X ^ (n + 1) : ℤ[X])} ≃+* (TopCat.of (ℙ ℂ V)).EvenIntegralCohomology :=
-  RingEquiv.ofClass <| DirectSum.truncatedPolynomialAlgEquiv (surjective_aeval_hyperplaneClass hV)
+  letI := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  RingEquiv.ofClass <| DirectSum.truncatedPolynomialAlgEquiv (by
+      -- Tau Ceti's hypothesis uses the `ℤ`-algebra structure that `gAlgebra` induces, which is
+      -- the default one since `Algebra ℤ` is a subsingleton.
+      rw [Subsingleton.elim (DirectSum.instAlgebra ℤ _) (Ring.toIntAlgebra _)]
+      exact surjective_aeval_hyperplaneClass hV)
     (hyperplaneClass_pow_eq_zero hV) (by
       intro d hd m₁ m₂ h
       -- Tau Ceti's hypothesis uses the `ℤ`-action of the module structure, the bijection that of
@@ -257,7 +266,11 @@ evaluated at the hyperplane class. -/
 theorem evenIntegralCohomologyEquiv_mk (hV : finrank ℂ V = n + 1) (p : ℤ[X]) :
     evenIntegralCohomologyEquiv hV (Ideal.Quotient.mk (Ideal.span {(X ^ (n + 1) : ℤ[X])}) p) =
       aeval ((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V)) p := by
-  rw [evenIntegralCohomologyEquiv, RingEquiv.coe_ofClass]
+  let := TopCat.EvenIntegralCohomology.gAlgebra (TopCat.of (ℙ ℂ V))
+  -- Tau Ceti's lemma uses the `ℤ`-algebra structure that `gAlgebra` induces, which is the
+  -- default one since `Algebra ℤ` is a subsingleton.
+  rw [evenIntegralCohomologyEquiv, RingEquiv.coe_ofClass,
+    Subsingleton.elim (Ring.toIntAlgebra _) (DirectSum.instAlgebra ℤ _)]
   exact DirectSum.truncatedPolynomialAlgEquiv_mk _ _ _ p
 
 /-- `Projectivization.evenIntegralCohomologyEquiv` sends `X` to the hyperplane class. -/
