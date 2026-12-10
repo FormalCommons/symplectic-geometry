@@ -514,7 +514,7 @@ Named like Tau Ceti's file; used by `L2.lean`.
 The Hodge theorem on a closed oriented Riemannian manifold, in Tau
 Ceti's namespace, beside its `Harmonic.lean`:
 
-- `TauCeti.finiteDimensional_harmonicForms` (an instance): from
+- `TauCeti.harmonicForms.finiteDimensional` (an instance): from
   `finiteDimensional_ker_of_garding`, since `H1Form.ofSmooth` embeds the
   harmonic forms into the kernel of `friedrichsForm`.
 - `TauCeti.exists_mem_harmonicForms_add_hodgeLaplacian`: every smooth form
@@ -527,7 +527,7 @@ Ceti's namespace, beside its `Harmonic.lean`:
   `harmonicForms o hkl ⊔ exactForms I M k ⊔ coexactForms o hkl = ⊤`.
 - `TauCeti.mem_exactForms_of_hodgeLaplacian_mem_closedForms`: if
   $\Delta\beta$ is closed, it is exact.
-- `TauCeti.harmonicForms.toDeRhamCohomology_bijective`, in every degree
+- `TauCeti.harmonicForms.bijective_toDeRhamCohomology`, in every degree
   (Tau Ceti has degree zero and top), and the equivalence
   `TauCeti.harmonicForms.deRhamCohomologyEquiv`.
 - Finite dimensionality of de Rham cohomology is not proved here: the

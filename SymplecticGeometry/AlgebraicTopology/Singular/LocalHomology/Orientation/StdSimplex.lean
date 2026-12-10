@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.P
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.Geometry.Convex.FullSimplex
 import TauCeti.Analysis.Complex.SlitPlane
@@ -134,7 +135,8 @@ private abbrev direction (p : EuclideanSpace ℝ (Fin 2)) :
 `2`-simplex. -/
 private def stdTri : (TopCat.toSSet.obj (TopCat.of (EuclideanSpace ℝ (Fin 2)))) _⦋2⦌ :=
   ((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
-    ((ContinuousMap.subtypeVal (fullSimplex 2)).comp (fullSimplexEquivStdSimplex 2).symm)
+    ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
+      (fullSimplexEquivStdSimplex 2).symm.toContinuousMap)
 
 /-- A face of the standard simplex is the segment between the vertices it keeps. -/
 private lemma δ_stdTri (i : Fin 3) (a b : EuclideanSpace ℝ (Fin 2))
@@ -426,7 +428,7 @@ theorem range_toSSetObjEquiv_δ_fullSimplex_subset {p : EuclideanSpace ℝ (Fin 
       ((TopCat.toSSet.obj (TopCat.of (EuclideanSpace ℝ (Fin 2)))).δ i
         (((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
           ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
-            (fullSimplexEquivStdSimplex 2).symm)))) ⊆
+            (fullSimplexEquivStdSimplex 2).symm.toContinuousMap)))) ⊆
       Set.range (ofSubset ({p}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 2))))).map := by
   have hs := δ_stdTri_eq_stdTriEdges hp i
   rw [stdTri] at hs
@@ -446,12 +448,13 @@ theorem relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart
       ((TopCat.toSSet.obj (TopCat.of (EuclideanSpace ℝ (Fin 2)))).δ i
         (((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
           ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
-            (fullSimplexEquivStdSimplex 2).symm)))) ⊆
+            (fullSimplexEquivStdSimplex 2).symm.toContinuousMap)))) ⊆
       Set.range (ofSubset ({p}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 2))))).map) :
     (ofSubset ({p}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 2))))).relClass
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (n := 1)
         (((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
-          ((ContinuousMap.subtypeVal (fullSimplex 2)).comp (fullSimplexEquivStdSimplex 2).symm))
+          ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
+            (fullSimplexEquivStdSimplex 2).symm.toContinuousMap))
         hσ 1 =
       -((OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin 2))).localOrientationOfOrientedChart
         (x := p) (by simp) (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.orientation
@@ -486,12 +489,13 @@ theorem relClass_fullSimplex_eq_neg_toHomologicalOrientation
       ((TopCat.toSSet.obj (TopCat.of (EuclideanSpace ℝ (Fin 2)))).δ i
         (((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
           ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
-            (fullSimplexEquivStdSimplex 2).symm)))) ⊆
+            (fullSimplexEquivStdSimplex 2).symm.toContinuousMap)))) ⊆
       Set.range (ofSubset ({p}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 2))))).map) :
     (ofSubset ({p}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 2))))).relClass
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (n := 1)
         (((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _).symm
-          ((ContinuousMap.subtypeVal (fullSimplex 2)).comp (fullSimplexEquivStdSimplex 2).symm))
+          ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
+            (fullSimplexEquivStdSimplex 2).symm.toContinuousMap))
         hσ 1 =
       -((Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation
         finrank_euclideanSpace_fin p).val := by

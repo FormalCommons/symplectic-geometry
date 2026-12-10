@@ -9,7 +9,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # Complex-linear functionals on the standard space and the vectors `e_i`

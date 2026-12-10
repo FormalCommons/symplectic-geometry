@@ -478,7 +478,9 @@ the identity of the fibre read as a map to `V x`.
 It has priority `high`, so that `simp` uses it before `bilinFormAt_apply`: that lemma would
 evaluate the form on `![v, w]` formed in the pull-back fibre, which a value of `ω x` on vectors
 of `V x` does not match. -/
-@[simp high]
+-- `simp` rewrites `⇑ContMDiffMap.id` to `id` only inside the type of the pull-back bundle, an
+-- argument that the left-hand side fixes; the lemma still fires on the terms it is meant for.
+@[simp high, nolint simpNF]
 theorem bilinFormAt_pullback_id_apply (ω : ContMDiffTwoForm I n F V) (x : M)
     (v w : (((ContMDiffMap.id : C^n⟮I, M; I, M⟯) : M → M) *ᵖ V) x) :
     (ω.pullback ContMDiffMap.id ContMDiffMap.id.contMDiff).bilinFormAt x v w =

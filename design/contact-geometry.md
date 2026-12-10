@@ -722,7 +722,7 @@ Expected size: 650 lines, in two issues (L1 and L2).
 - `LegendrianNeighborhood.lean` uses
   `Geometry/Manifold/VectorBundle/ZeroSection.lean`, for the zero section as
   a smooth embedding, and `Geometry/Manifold/Diffeomorph/Basic.lean` and
-  `Topology/Sets/Opens/Basic.lean`, for an empty `L`.
+  Tau Ceti's `TauCeti/Topology/Sets/Opens.lean`, for an empty `L`.
 - *Moser isotopy*: `SmoothForm.mpullback_prodMk_mpullback_prodMap'` and its variants of
   `Geometry/Manifold/DifferentialForm/Pullback/Family.lean`, already merged
   (for `Flow/Family.lean`, `Family.lean` and `Gray.lean`), and

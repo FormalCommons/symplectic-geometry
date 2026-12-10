@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.WeinsteinC
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import SymplecticGeometry.Topology.Sets.Opens.Basic
+import TauCeti.Topology.Sets.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Chern

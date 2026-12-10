@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Topology.MetricSpace.Contracting
 import TauCeti.Analysis.Calculus.QuadraticCorrection

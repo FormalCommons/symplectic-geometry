@@ -59,12 +59,11 @@ theorem exists_finite_cwComplex_homotopyEquiv_of_isManifold :
     infer_instance
   · have := FiniteDimensional.of_locallyCompact_manifold M I
     obtain ⟨φ, hφ⟩ := exists_isMorse (I := I) (M := M)
-    obtain ⟨W, _, _, _, hfin, e, hcell⟩ := hφ.exists_finite_cwComplex_homotopyEquiv
+    obtain ⟨W, _, _, _, hfin, e, σ, -⟩ := hφ.exists_finite_cwComplex_homotopyEquiv
     -- The `m`-cells of `W` are critical points of index `m ≤ dim E`.
-    refine ⟨W, _, ‹_›, ‹_›, hfin, e, fun m hm ↦ ⟨fun c ↦ ?_⟩⟩
-    obtain ⟨σ⟩ := hcell m
-    have h := (σ c).property.2
-    have := manifoldMorseIndex_le_finrank (I := I) (f := φ) (x := (σ c : M))
+    refine ⟨W, _, ‹_›, ‹_›, hfin, ⟨e⟩, fun m hm ↦ ⟨fun c ↦ ?_⟩⟩
+    have h := (σ m c).property.2
+    have := manifoldMorseIndex_le_finrank (I := I) (f := φ) (x := (σ m c : M))
     omega
 
 end SymplecticGeometry

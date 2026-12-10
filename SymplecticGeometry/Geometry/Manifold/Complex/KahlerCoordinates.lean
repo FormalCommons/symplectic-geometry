@@ -203,7 +203,7 @@ private theorem fderiv_gramInChart_symmetries {form : SmoothTwoForm I M} (hform 
     have h0 := congrArg (fun T ↦ T ![h, u, v]) hcl
     simp only [TauCeti.extDeriv_apply_triple,
       ← fderiv_continuousAlternatingMap_apply_const_apply hΩd, hΩe,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply] at h0
+      FunLike.coe_zero, Pi.zero_apply] at h0
     linarith
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in

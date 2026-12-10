@@ -1717,7 +1717,7 @@ where needed.
   (same file) with `c = -1`, so no separate `volumeForm_neg` is added, and
   `Manifold.Orientation.orientation_eq_orientationAt_ofTopForm_iff` turns
   the sign of the form into the sign of the orientation at each point.
-  *First Chern number* plans `volumeOrientation_eq_ofTopForm` for the same
+  *First Chern number* plans `volumeOrientation_eq_ofTopForm_of_finrank_eq_two` for the same
   file; the two issues do not depend on each other.
 
 ### Hermitian bundles

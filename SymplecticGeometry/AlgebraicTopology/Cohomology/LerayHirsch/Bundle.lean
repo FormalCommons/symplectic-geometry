@@ -349,7 +349,7 @@ theorem integralLerayHirsch_integralCohomologyEquiv_symm
   | add x y hx hy => simp only [map_add, hx, hy]
   | of j a =>
     obtain ⟨⟨⟨d, q⟩, h⟩, i⟩ := j
-    rw [DirectSum.map_of, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+    rw [DirectSum.map_of, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
       integralLerayHirsch_of, ← DirectSum.lof_eq_of ℤ, lerayHirsch_lof,
       LinearEquiv.eq_symm_apply, integralCohomologyEquiv_integralCup,
       integralCohomologyEquiv_naturality, LinearEquiv.apply_symm_apply,

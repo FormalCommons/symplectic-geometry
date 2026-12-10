@@ -317,13 +317,13 @@ theorem exists_isClosed_restricts_of_classRestrictsTo [IsManifold IB ∞ B]
     have hterm : ∀ (b : B) (hx : x ∈ W b), mextDeriv (η b).val ⟨x, hx⟩ u = θ b x u - τ₀.val x u :=
       fun b hx ↦ by
         rw [← mextDerivₗ_apply, hη b, Submodule.coe_sub, Pi.sub_apply]
-        refine (ContinuousAlternatingMap.sub_apply _ _ _).trans ?_
+        refine (sub_apply _ _ _).trans ?_
         rw [SmoothForm.coe_mpullback_subtype_val_apply]
         congr 1
         -- The fibre coordinate on `W b` is `(fun y ↦ (A.trivAt b y).2) ∘ Subtype.val`.
         exact DFunLike.congr_fun (SmoothForm.coe_mpullback_comp_subtypeVal_apply
           (f := fun y ↦ (A.trivAt b y).2) _ σ _) u
-    rw [hτ, Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply, mextDerivₗ_apply,
+    rw [hτ, Submodule.coe_add, Pi.add_apply, add_apply, mextDerivₗ_apply,
       ρ.mextDeriv_glueForms_apply_of_mem_ker (hproj.of_le (by simp)) hW
         (fun b ↦ (η b).isSmoothForm.of_le (by simp)) x hu]
     simp only [hterm]

@@ -547,7 +547,7 @@ theorem exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex {V : Type*}
     rw [SmoothForm.coe_mpullback]
     ext w
     rw [mpullback_apply, hθt y (ht.segment_subset hz hy)]
-    simp only [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    simp only [FunLike.coe_zero, Pi.zero_apply]
   -- Its extension near the image of `f`, by the relative Poincaré lemma.
   obtain ⟨U, hU, hfU, γ, hγs, hdγ, hγf⟩ := f.exists_mextDeriv_eq_and_mpullback_eq hθ (hdβ 0)
   rw [RoughForm.eq_ofFunction γ] at hγs hdγ hγf
@@ -555,7 +555,7 @@ theorem exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex {V : Type*}
     fun z hz ↦ ?_⟩
   have h := congrArg (fun φ ↦ φ z 0) hγf
   simp only [mpullback_apply, RoughForm.ofFunction_apply] at h
-  exact h.trans (by rw [hβt z hz, ContinuousAlternatingMap.coe_zero, Pi.zero_apply])
+  exact h.trans (by rw [hβt z hz, FunLike.coe_zero, Pi.zero_apply])
 
 open TopologicalSpace in
 /-- **Primitives near the slice `t = 0` of `Q × ℝ`.** Let `Q` be compact, `W` an open subset of

@@ -79,12 +79,12 @@ theorem IsContactForm.contactMoserVectorField_apply_of_eventuallyEq_smul
   refine hα'.eq_contactMoserVectorField_iff.2 ⟨by simp [h₀, hY], fun w hw ↦ ?_⟩
   have hwα : α.val x ![w] = 0 := by
     have := mem_kerDistribution.1 hw
-    rw [h₀, ContinuousAlternatingMap.smul_apply, smul_eq_mul] at this
+    rw [h₀, smul_apply, smul_eq_mul] at this
     exact (mul_eq_zero.1 this).resolve_left hfx
   have hd := (hα.eq_contactMoserVectorField_iff (β := β) (x := x)).1 rfl
   rw [mextDeriv_congr_of_eventuallyEq h, TauCeti.mextDeriv_fun_smul_apply hf
     (α.mdifferentiableAt x), hY, hwα, hβ]
-  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [add_apply, smul_apply,
     smul_eq_mul, hwα, mul_zero, sub_zero, zero_add, add_zero]
   rw [← mul_add, hd.2 w (mem_kerDistribution.2 hwα), mul_zero]
 

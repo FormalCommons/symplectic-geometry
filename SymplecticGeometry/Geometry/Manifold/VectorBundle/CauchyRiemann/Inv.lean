@@ -67,7 +67,7 @@ theorem delFunction_fun_inv_eq_zero_iff (hx : g x ≠ 0) :
     j.delFunction (fun y ↦ (g y)⁻¹) x = 0 ↔ j.delFunction g x = 0 := by
   rw [j.delFunction_fun_inv hx, smul_eq_zero, or_iff_right (by simpa using hx)]
 
-open Bundle in
+open _root_.Bundle in
 /-- For a Riemannian metric on the tangent spaces and a point `x` with `g x ≠ 0`, `∂̄` of `g⁻¹`
 has smaller norm than `∂` of `g⁻¹` at `x` exactly where `∂̄ g` has smaller norm than `∂ g`. -/
 theorem norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff

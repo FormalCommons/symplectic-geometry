@@ -142,8 +142,8 @@ theorem smul_hodgeStarInChart_alternatizeUncurryFin_hodgeStarInChart (hkl : k + 
       a.curryLeft u := by
     rw [← curryLeft_compContinuousLinearMap, hcomp]
   ext w
-  rw [← hcurry, ContinuousAlternatingMap.smul_apply, compContinuousLinearMap_apply,
-    ContinuousAlternatingMap.neg_apply, compContinuousLinearMap_apply]
+  rw [← hcurry, smul_apply, compContinuousLinearMap_apply,
+    neg_apply, compContinuousLinearMap_apply]
   exact congrArg (· (A ∘ w)) key
 
 /-- **The codifferential in a chart is a first-order operator.** For a chart `ψ` and a basis `b`
@@ -361,7 +361,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_eq
   · -- On a zero-dimensional manifold both sides vanish.
     subst hkl
     refine ⟨0, 0, fun _ ↦ contDiffOn_const, contDiffOn_const, fun α y _ ↦ ?_⟩
-    simp [SmoothForm.hodgeLaplacian_zero_zero, mpullback_zero]
+    simp [SmoothForm.hodgeLaplacian_zero_zero, _root_.map_zero]
     -- What is left is `0 = C y (a y)` for the zero map `C`.
     rfl
   · -- In degree `0`, `Δ = d^* d`.
@@ -404,7 +404,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_eq
       (k := k) (l := l + 1) hkl (by omega) b
     refine ⟨fun i z ↦ B₁ i z + B₂ i z, C, fun i ↦ (hB₁ i).add (hB₂ i), hC, fun α y hy ↦ ?_⟩
     rw [SmoothForm.hodgeLaplacian_add_one_add_one o hkl (by omega), Submodule.coe_add,
-      mpullback_add, Pi.add_apply, h₁ α y hy, h₂ α y hy]
+      _root_.map_add, Pi.add_apply, h₁ α y hy, h₂ α y hy]
     have hP := principal_add b (Matrix.of fun i j ↦ ψ.gramInChart y (b i) (b j))⁻¹
       (fun i j ↦ fderiv ℝ (F := E [⋀^Fin (k + 1)]→L[ℝ] ℝ) (fun z ↦ fderiv ℝ
         (mpullback 𝓘(ℝ, E) I ψ.symm α.val : E → E [⋀^Fin (k + 1)]→L[ℝ] ℝ) z (b i)) y (b j))

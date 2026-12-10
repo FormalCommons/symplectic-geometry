@@ -699,12 +699,12 @@ table may fall behind.
   `complexToRealEuclideanIsometry`, `StdSpace.swap`,
   `StdSpace.finSumIsometry`),
   `LinearAlgebra/Symplectic/Standard/Matrix.lean` (the matrix dictionary).
-- **Builds on:** Mathlib, Tau Ceti. `Matrix.lean` also imports two general
-  matrix files that *Siegel upper half space* lists:
+- **Builds on:** Mathlib, Tau Ceti. `Matrix.lean` also imports a general
+  matrix file that *Siegel upper half space* lists,
   `LinearAlgebra/Matrix/Block.lean` (the block identities of a matrix with
-  square $-1$) and `LinearAlgebra/Matrix/Symmetric.lean` (for
-  `Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`). Both import only
-  Mathlib and Tau Ceti and are merged, so the part still sits at level 0.
+  square $-1$), and Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean` (for
+  `Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`). The first imports only
+  Mathlib and Tau Ceti and is merged, so the part still sits at level 0.
   It imports, too, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of
   *Symplectic group*, for `Matrix.neg_J_mul_eq_fromBlocks`; that file also
   imports only Mathlib and Tau Ceti and is merged, so the level stays 0.
@@ -1388,18 +1388,16 @@ it into issues; the overview fixes its folders and its dependencies.
   the compatible complex structures on `StdSpace ι` and its explicit formula).
   For $n=1$ it is compared with Mathlib's `UpperHalfPlane` action and with Tau
   Ceti's `stdComplexSymplecticForm_tames_iff_im_pos`.
-  Six general files about matrices, outside the part's folder, serve it:
+  General files about matrices, outside the part's folder, serve it:
   `LinearAlgebra/Matrix/PosDef/Basic.lean` (`Matrix.posDef_iff_of_unique`:
   over an index type with one element, a matrix is positive definite exactly
   when its entry is positive), `LinearAlgebra/Matrix/PosDef/Block.lean`
-  (`Matrix.posDef_fromBlocks_zero_zero_iff` and its semidefinite analogue:
-  `fromBlocks A 0 0 D` is positive (semi)definite exactly when $A$ and $D$
-  are; `Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the
+  (`Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the
   diagonal blocks of a positive definite matrix are positive definite), `LinearAlgebra/Matrix/PosDef/OfReal.lean`
   (`Matrix.posDef_map_algebraMap_iff` and `Matrix.posDef_map_ofReal_iff`: a
   real matrix is positive definite exactly when its image over an `RCLike`
   field is, through Tau Ceti's realification),
-  `LinearAlgebra/Matrix/Symmetric.lean`
+  Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean`
   (`Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`: $AB^{-1}$ is symmetric
   when $A^{T}B=B^{T}A$),
   `LinearAlgebra/Matrix/Block.lean` (the two identities between the blocks

@@ -140,7 +140,7 @@ theorem tangentAd_mem_nonzeroPeriods_iff {ξ : GroupLieAlgebra I G} (u : G) :
     Lie.tangentAd (I := I) u ξ ∈ nonzeroPeriods I G ↔ ξ ∈ nonzeroPeriods I G := by
   refine ⟨fun h ↦ ?_, fun h ↦ tangentAd_mem_nonzeroPeriods h u⟩
   have h' := tangentAd_mem_nonzeroPeriods h u⁻¹
-  rwa [Lie.tangentAd_inv, LieEquiv.symm_apply_apply] at h'
+  rwa [map_inv, LieEquiv.inv_eq_symm, LieEquiv.symm_apply_apply] at h'
 
 /-- `nonzeroPeriods I G` is invariant under multiplication by positive integers. -/
 theorem nsmul_mem_nonzeroPeriods {ξ : GroupLieAlgebra I G} (hξ : ξ ∈ nonzeroPeriods I G)

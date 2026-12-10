@@ -124,8 +124,8 @@ theorem interiorProduct_wedge (X : Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯)
         (-1 : ℝ) ^ (k + 1) • wedge φ (interiorProduct X ψ) := by
   refine SmoothBundleForm.ext fun x v ↦ ?_
   rw [coe_interiorProduct, coe_wedge, RoughForm.interior_wedge_apply,
-    SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply, cast_apply,
-    SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply, coe_wedge, coe_wedge,
+    SmoothBundleForm.add_apply, add_apply, cast_apply,
+    SmoothBundleForm.smul_apply, smul_apply, coe_wedge, coe_wedge,
     coe_interiorProduct, coe_interiorProduct]
 
 end TauCeti.SmoothForm

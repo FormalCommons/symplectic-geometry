@@ -67,7 +67,7 @@ instance (priority := 50) vectorBundleOfNormedAlgebra :
   simp only [Trivialization.continuousAlternatingMap_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply,
-    ContinuousAlternatingMap.smul_apply]
+    smul_apply]
   simpa only [Trivialization.continuousLinearMapAt_apply_of_mem 𝕜 e₂ hb.2] using
     (e₂.linear 𝕜' hb.2).map_smul c (v (e₁.symmL 𝕜 b ∘ u))
 

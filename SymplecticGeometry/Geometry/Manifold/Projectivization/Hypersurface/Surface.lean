@@ -27,7 +27,7 @@ hyperplane class. This file specializes the general results on hypersurfaces to 
   (`SmoothProjectiveHypersurface.bettiNumber_middle`; the Lefschetz theorem makes `b₀ = b₄ = 1`
   and `b₁ = b₃ = 0`).
 * The intersection form of `X` is the cup pairing `(α, β) ↦ ⟨α ⌣ β, [X]⟩` on `H²(X; ℚ)`
-  (`TauCeti.HomologicalOrientation.intersectionForm`, for the complex orientation), `b⁺`, `b⁻`
+  (`TauCeti.HomologicalOrientation.cupIntersectionForm`, for the complex orientation), `b⁺`, `b⁻`
   are the indices of inertia `sigPos` and `sigNeg` of its quadratic form, and the signature is
   `σ = b⁺ - b⁻` (`TauCeti.HomologicalOrientation.signature`). The library does not prove
   Hirzebruch's signature theorem `3σ = ⟨c₁² - 2c₂, [X]⟩`; `signature_surface` takes it as a

@@ -567,7 +567,7 @@ through `0`: for `i = 0` the loop `t ↦ ([t], 0)`, for `i = 1` the loop `t ↦ 
 def circleLoop (i : Fin 2) :
     Path (⟨0, zero_mem_puncture⟩ : ConnectedSum.puncture ball) ⟨0, zero_mem_puncture⟩ :=
   ((torusCircleLoop i).map
-    (circlesInclusion.comp (circlesHomeomorph.symm : C(torusCircles, circles))).continuous).cast
+    (circlesInclusion.comp circlesHomeomorph.symm.toContinuousMap).continuous).cast
     (Subtype.ext (by simp)) (Subtype.ext (by simp))
 
 /-- The loop in the coordinates of `Fin 2 → AddCircle 1`. -/
@@ -575,7 +575,8 @@ def circleLoop (i : Fin 2) :
 theorem diffeomorph_circleLoop_apply (i : Fin 2) (t : I) :
     diffeomorph (circleLoop i t : EuclideanTorus) =
       Pi.single i ((t : ℝ) : AddCircle (1 : ℝ)) := by
-  simp [circleLoop]
+  rw [circleLoop, Path.cast_coe, Path.map_coe]
+  simp
 
 /-- The generators `0` and `1` of the free group on `Fin 2`, matched with the generators `a 0` and
 `b 0` of Tau Ceti's `TauCeti.SurfaceGroup.Orientable.equivFreeGroup 1 0`. -/
@@ -920,24 +921,24 @@ private theorem segment_neckPoint_squareLoop_mem (s t : I) :
 /-- The straight-line homotopy, in the punctured square, from the neck loop to the product of the
 four sides, read in the punctured torus. -/
 private def neckHomotopy :
-    ContinuousMap.Homotopy (neckLoop : C(I, ConnectedSum.puncture ball))
+    ContinuousMap.Homotopy neckLoop.toContinuousMap
       (((circleLoop 0).symm.trans (circleLoop 1).symm).trans
-        ((circleLoop 0).trans (circleLoop 1)) : C(I, ConnectedSum.puncture ball)) where
+        ((circleLoop 0).trans (circleLoop 1))).toContinuousMap where
   toFun p := puncturedSquareMap
     ⟨Path.segment (neckPoint p.2) (squareLoop p.2) p.1, segment_neckPoint_squareLoop_mem p.1 p.2⟩
   continuous_toFun := puncturedSquareMap.continuous.comp
-    ((ContinuousMap.Homotopy.affine ⟨neckPoint, continuous_neckPoint⟩ squareLoop).continuous
-      |>.subtype_mk _)
+    ((ContinuousMap.Homotopy.affine ⟨neckPoint, continuous_neckPoint⟩
+      squareLoop.toContinuousMap).continuous |>.subtype_mk _)
   map_zero_left t := by
     refine Subtype.ext (EquivLike.injective diffeomorph ?_)
-    rw [coe_puncturedSquareMap, diffeomorph_squareMap, ContinuousMap.coe_ofClass,
+    rw [coe_puncturedSquareMap, diffeomorph_squareMap, Path.coe_toContinuousMap,
       diffeomorph_neckLoop_apply]
     rw [Subtype.coe_mk, Path.source]
     simp [neckPoint]
   map_one_left t := by
     refine Subtype.ext (EquivLike.injective diffeomorph ?_)
     rw [coe_puncturedSquareMap, diffeomorph_squareMap, Subtype.coe_mk, Path.target]
-    simp only [squareLoop, Path.trans_apply, ContinuousMap.coe_ofClass]
+    simp only [squareLoop, Path.trans_apply, Path.coe_toContinuousMap]
     split_ifs
     all_goals
       funext i

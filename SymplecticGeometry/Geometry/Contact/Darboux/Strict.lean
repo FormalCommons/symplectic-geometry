@@ -104,7 +104,7 @@ theorem SmoothForm.IsContactForm.exists_strictDarbouxChart_reebVectorField_of_fi
     have hσ := (TauCeti.mpullback_apply_one σ (innerProductContactForm V).val (φ x)
       (mvfderiv I φ x v)).symm.trans <| DFunLike.congr_fun (congrFun hσpb (φ x)) _
     rw [σ.mfderiv_eq] at hσ
-    rw [hd, hcoe, ← hpb x hx, SmoothBundleForm.neg_apply, ContinuousAlternatingMap.neg_apply]
+    rw [hd, hcoe, ← hpb x hx, SmoothBundleForm.neg_apply, neg_apply]
     exact (congrArg Neg.neg hσ).trans (neg_neg _)
   refine ⟨chart, hsrc ▸ hx₀, by rw [hcoe, hφ₀, map_zero], hform, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · -- `φ` carries the Reeb field of `α` to `∂_z`, which `σ` sends to `-∂_z`.

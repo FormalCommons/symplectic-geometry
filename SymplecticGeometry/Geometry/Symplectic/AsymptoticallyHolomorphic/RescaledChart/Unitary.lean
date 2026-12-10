@@ -204,7 +204,7 @@ theorem IsCircleConnectionForm.exists_mpullback_symm_mpullback_eq_stdConnectionF
       mpullback I (I.prod (𝓡 1)) t₀ α.val)
       (hα.mpullback_apply_op_circleExp_smul_eq_mextDeriv_add (x := χ.symm.toPartialEquiv z)
         hU hτ₀ ⟨z, hz, rfl⟩ (hθχz.of_le (by simp))),
-    mpullback_add, Pi.add_apply, mpullback_mextDeriv_ofFunction_apply
+    map_add, Pi.add_apply, mpullback_mextDeriv_ofFunction_apply
       ((hχs hz').mdifferentiableAt (by simp)) (hθχz.mdifferentiableAt (by simp)),
     add_comm, ← hθβ z hz]
   congr 1
@@ -374,7 +374,7 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
           (by rwa [← hball hk])), mpullback_apply_congr (hτα x _ (hmem hk hz)),
         stdConnectionForm_def, SetLike.val_smul, mpullback_smul,
         mpullback_const_smul_radialPrimitive, smul_smul, Pi.smul_apply,
-        ContinuousAlternatingMap.smul_apply, smul_eq_mul, inv_pow, hsq hk]
+        smul_apply, smul_eq_mul, inv_pow, hsq hk]
       field_simp
     jStruct_sub_le {k} hk x z hz := by
       have h := D.norm_chartPushforward_rescaledChart_sub_le (u k) x (z := z) (by rwa [← hball hk])

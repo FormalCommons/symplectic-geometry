@@ -109,21 +109,22 @@ theorem localHomologyMap_homeomorph_fundamentalClassRel_comap {d : ℕ}
     (hιf : range ι = (range f)ᶜ)
     (hf : IsCollared f) (hι' : IsOpenEmbedding ι') (hιf' : range ι' = (range f')ᶜ)
     (hf' : IsCollared f') (h : X ≃ₜ X') (φ : M ≃ₜ M') (hφ : h ∘ ι = ι' ∘ φ) :
-    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (h : C(X, X'))
-        (by rw [ContinuousMap.coe_ofClass, ← φ.surjective.range_comp, ← hφ,
+    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) h.toContinuousMap
+        (by rw [Homeomorph.coe_toContinuousMap, ← φ.surjective.range_comp, ← hφ,
           h.injective.preimage_range_comp]) d
         ((o'.comap φ.isOpenEmbedding).fundamentalClassRel hd hι hιf hf) =
       o'.fundamentalClassRel hd hι' hιf' hf' := by
   refine o'.eq_fundamentalClassRel hd hι' hιf' hf' fun x' ↦ ?_
   obtain ⟨x, rfl⟩ := φ.surjective x'
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
-  have hx : (h : C(X, X')) ⁻¹' {ι' (φ x)} ⊆ {ι x} := fun y hy ↦
+  have hx : h.toContinuousMap ⁻¹' {ι' (φ x)} ⊆ {ι x} := fun y hy ↦
     h.injective (hy.trans (congrFun hφ x).symm)
   rw [← ConcreteCategory.comp_apply, localHomologyMap_comp_localHomologyRestriction,
     ← localHomologyRestriction_comp_localHomologyMap R _ (singleton_subset_iff.2 (mem_range_self x))
       hx, ConcreteCategory.comp_apply, localHomologyRestriction_fundamentalClassRel, comap_apply,
     IsOpenEmbedding.coe_localOrientationEquiv_symm, ← ConcreteCategory.comp_apply,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap R hι hι' φ.isOpenEmbedding _ hφ,
+    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom R hι hι'
+      φ.isOpenEmbedding _ hφ,
     ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
 /-- **The boundary class under a homeomorphism.** Let `h : X ≃ₜ X'` and `φ : M ≃ₜ M'` be
@@ -137,10 +138,11 @@ theorem map_boundaryClass_comap (o' : HomologicalOrientation M' E (n + 1))
     (((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
       (TopCat.ofHom g)).hom ((o'.comap φ.isOpenEmbedding).boundaryClass hn hι hιf hf) =
         o'.boundaryClass hn hι' hιf' hf' := by
-  have hpre : (h : C(X, X')) ⁻¹' range ι' ⊆ range ι := by
-    rw [ContinuousMap.coe_ofClass, ← φ.surjective.range_comp, ← hφ, h.injective.preimage_range_comp]
+  have hpre : h.toContinuousMap ⁻¹' range ι' ⊆ range ι := by
+    rw [Homeomorph.coe_toContinuousMap, ← φ.surjective.range_comp, ← hφ,
+      h.injective.preimage_range_comp]
   set F := TopPair.ofSubsetMap (X := TopCat.of X) (Y := TopCat.of X') (B := (range ι)ᶜ)
-    (B' := (range ι')ᶜ) (TopCat.ofHom (h : C(X, X')))
+    (B' := (range ι')ᶜ) (TopCat.ofHom h.toContinuousMap)
     ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hpre))
   -- The restriction of `h` to the subspaces of the pairs is `g`.
   have hsnd : TopPair.Hom.snd F = TopCat.ofHom g := by

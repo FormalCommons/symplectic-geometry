@@ -144,9 +144,9 @@ theorem apply_mfderiv_mfderiv_of_mpullback_eq_smul {k : ℕ}
     (congrArg (fun c ↦ c (fun i ↦ mfderiv I I f x (v i))) hβ')
   have h₂ := congrArg (fun c ↦ c v) hβ
   have h₃ := congrArg (fun c ↦ (b • c) (fun i ↦ mfderiv I I f x (v i))) hββ'
-  rw [mpullback_apply, ContinuousAlternatingMap.smul_apply] at h₂
+  rw [mpullback_apply, smul_apply] at h₂
   have h₄ : (b • β (f x)) (fun i ↦ mfderiv I I f x (v i)) = β x v := by
-    rw [ContinuousAlternatingMap.smul_apply, h₂, smul_smul, hab, one_smul]
+    rw [smul_apply, h₂, smul_smul, hab, one_smul]
   exact (h₁.trans h₃).trans h₄
 
 section Forms

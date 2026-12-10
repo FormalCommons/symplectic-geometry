@@ -391,7 +391,7 @@ $\mathbb CP^1$ with $S^2$, and that $y_1\cdots y_m$ has infinite order.
   with its Whitney sums, pullbacks and tensor products, and
   `TauCeti.SplitK0` with its ring structure.
 - The library's `Topology/VectorBundle/FiniteRank/` (`isoFiberEquiv`,
-  `tensorFiberEquiv`, `ofBundleOfFinrankEqIso`).
+  `ofBundleOfFinrankEqIso`), and Tau Ceti's `tensorFiberEquiv`.
 - Mathlib: `VectorBundleCore`,
   `circleIntegral`, `MvPolynomial.psum_eq_mul_esymm_sub_sum`.
 

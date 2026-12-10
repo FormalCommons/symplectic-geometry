@@ -156,7 +156,7 @@ end TauCeti
 
 namespace TauCeti.SmoothAlmostComplexStructure
 
-open Bundle SymplecticGeometry Set
+open _root_.Bundle SymplecticGeometry Set
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]

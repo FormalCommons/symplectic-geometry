@@ -69,7 +69,7 @@ theorem codRestrict_mem_chartJetSet_iff [IsManifold I n M] [IsManifold J n N]
   have hcomp : extChartAt J y ∘ f.codRestrict W h = extChartAt J (y : N) ∘ f := by
     funext z
     exact W.extChartAt_apply y _
-  simp only [mem_chartJetSet, W.extChartAt_source_eq, coe_codRestrict_apply]
+  simp only [mem_chartJetSet, W.mem_extChartAt_source_iff, coe_codRestrict_apply]
   rw [← Function.comp_assoc, hcomp, Function.comp_assoc]
 
 attribute [local instance] manifoldWeakWhitneyTopology

@@ -391,7 +391,7 @@ $g_k$).
   the zero set is finite, each zero is positive by `orientation_map_add_of_norm_lt`, and its cardinality is
   $\langle e(L^{\otimes k}\otimes\mathbb C^2),[M]\rangle=k^2m$, by Tau Ceti's
   `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign`,
-  the library's `eulerClass_prod` (`Topology/VectorBundle/Orientation/Whitney.lean`)
+  Tau Ceti's `TauCeti.VectorBundleOrientation.eulerClass_reindex_prod`
   and $c_1(L^{\otimes k})=ka$.
 
 ### `Geometry/Symplectic/Lefschetz/Transversality/Derivative/`
@@ -1249,7 +1249,7 @@ a fibre.
   (`exists_infDist_iUnion_image_ge`), for issue 6.
 - Merged: *Adjunction* (`adjunction_formula`), *First Chern number*
   (`chernNumber`, on Tau Ceti's `TauCeti.firstChernClass`), *First Chern
-  class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), the library's
+  class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), Tau Ceti's
   `Topology/VectorBundle/Orientation/Whitney.lean`.
 
 Mathlib, Tau Ceti and this library were searched at the pinned versions for

@@ -123,7 +123,7 @@ has the name of a Tau Ceti file at the same place.
 | `Analysis/InnerProductSpace/Ellipsoid.lean` | sublevel sets of positive definite forms are the linear images of balls | 3 |
 | `Analysis/InnerProductSpace/Symplectic/Ellipsoid/Basic.lean` | `stdEllipsoidForm`, `stdEllipsoid` | 3 |
 | `Analysis/InnerProductSpace/Symplectic/Ellipsoid/NormalForm.lean` | normal form of ellipsoids | 3 |
-| `Geometry/Symplectic/Hamiltonian/Quadratic.lean` | Hamiltonian endomorphisms under symplectomorphisms | 4 |
+| Tau Ceti's `TauCeti/Geometry/Symplectic/Hamiltonian/Quadratic/Symplectomorphism.lean` | Hamiltonian endomorphisms under symplectomorphisms | 4 |
 | `Geometry/Symplectic/Hamiltonian/Williamson.lean` | orthogonal Darboux bases, uniqueness of Williamson's frequencies | 4 |
 | `Analysis/InnerProductSpace/Symplectic/Ellipsoid/Spectrum.lean` | `symplecticSpectrum`, its uniqueness, the volume, the milestone | 5 |
 | `Analysis/InnerProductSpace/Symplectic/LinearWidth/Basic.lean` | `linearSymplecticWidth` and its axioms | 6 |
@@ -332,21 +332,14 @@ size of issue 3, its four files together: 350 lines.
 
 ### `Geometry/Symplectic/Hamiltonian/Quadratic.lean`
 
-In Tau Ceti's namespace `TauCeti.SymplecticForm`, so that it can join Tau
-Ceti's file of the same name:
+Tau Ceti now has this lemma, in
+`TauCeti/Geometry/Symplectic/Hamiltonian/Quadratic/Symplectomorphism.lean`,
+and the library has no file for it:
 
-- `IsSymplectomorphism.hamiltonianEnd_comp`, beside Tau Ceti's
-  `IsSymplectomorphism.hamiltonianVectorField_comp`: for
+- `IsSymplectomorphism.hamiltonianEnd_comp`: for
   `he : IsSymplectomorphism ω₁ ω₂ e` (explicit, so that
   `he.hamiltonianEnd_comp Q` works),
-  `ω₁.hamiltonianEnd (Q.comp e) = e.symm ∘ₗ ω₂.hamiltonianEnd Q ∘ₗ e`, from
-  Tau Ceti's `eq_hamiltonianEnd_iff` (the defining identity
-  `ω (A_Q v) w = polar Q v w`) or from
-  `IsSymplectomorphism.hamiltonianVectorField_comp` (`Transport.lean`).
-  Nothing in the library uses it since `exists_perm_eq_of_image_stdEllipsoid_eq`
-  took another route (see `Ellipsoid/Spectrum.lean`); it stays as API, the
-  counterpart for Hamiltonian endomorphisms of Tau Ceti's lemma for vector
-  fields.
+  `ω₁.hamiltonianEnd (Q.comp e) = e.symm ∘ₗ ω₂.hamiltonianEnd Q ∘ₗ e`.
 
 ### `Geometry/Symplectic/Hamiltonian/Williamson.lean`
 

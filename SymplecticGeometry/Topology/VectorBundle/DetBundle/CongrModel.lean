@@ -20,9 +20,11 @@ This file computes the transport on frames and in charts, and compares the two h
 * `TauCeti.DetBundle.congrModelEquiv_ofFrame`: the transport sends the determinant of a frame
   `φ : F ≃ E x` to the determinant of the frame `e x ∘ φ ∘ L` of `E' x`, where `L : F' ≃ F`
   sends the basis `Module.finBasis 𝕜 F'` to `Module.finBasis 𝕜 F`;
-* `TauCeti.DetBundle.chartCoord_congrModelEquiv`: in charts induced by linear trivializations
+* `TauCeti.DetBundle.chartCoord_congrModelEquiv_eq_det`: in charts induced by linear trivializations
   `t` of `E` and `t'` of `E'`, the transport is multiplication by the determinant of the
-  endomorphism `t' ∘ e ∘ t⁻¹ ∘ L` of `F'`;
+  endomorphism `t' ∘ e ∘ t⁻¹ ∘ L` of `F'`, where Tau Ceti's
+  `TauCeti.DetBundle.chartCoord_congrModelEquiv` writes the factor with
+  `ContinuousLinearMap.coordDet`;
 * `TauCeti.DetBundle.congrModelHomeomorph_eq_congrHomeomorph`: for one model, Tau Ceti's
   `TauCeti.DetBundle.congrModelHomeomorph` is `TauCeti.DetBundle.congrHomeomorph`.
 
@@ -69,7 +71,7 @@ theorem congrModelEquiv_ofFrame (e : ∀ x, E x ≃L[𝕜] E' x) (x : B)
 `t` of `E` and `t'` of `E'`, the transport `congrModelEquiv e x` is multiplication by the
 determinant of the endomorphism `t' ∘ e x ∘ t⁻¹ ∘ L` of `F'`, where `L : F' ≃ F` sends
 `Module.finBasis 𝕜 F'` to `Module.finBasis 𝕜 F` along `finCongr h`. -/
-theorem chartCoord_congrModelEquiv (e : ∀ x, E x ≃L[𝕜] E' x) (h : finrank 𝕜 F' = finrank 𝕜 F)
+theorem chartCoord_congrModelEquiv_eq_det (e : ∀ x, E x ≃L[𝕜] E' x) (h : finrank 𝕜 F' = finrank 𝕜 F)
     (t : Trivialization F (π F E)) [t.IsLinear 𝕜] (t' : Trivialization F' (π F' E'))
     [t'.IsLinear 𝕜] {x : B} (hx : x ∈ t.baseSet) (hx' : x ∈ t'.baseSet)
     (v : DetBundle 𝕜 F E x) :

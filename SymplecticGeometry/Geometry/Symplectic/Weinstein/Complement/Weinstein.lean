@@ -443,7 +443,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
         Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
       rw [hd, ← SmoothForm.eval₂_mpullback_subtypeVal σ (Ψ x) _ v]
       refine (hYη x v).trans ?_
-      rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
+      rw [AddSubgroupClass.coe_sub, Pi.sub_apply, sub_apply]
       congr 1
       refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
       rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]

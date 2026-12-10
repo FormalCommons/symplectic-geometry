@@ -177,8 +177,8 @@ theorem covectorComplexStructure_val_eq_smul_of_val_eq_smul {a b : SmoothForm I 
     {c : ℝ} (h : a.val x = c • b.val x) :
     (J.covectorComplexStructure a).val x = c • (J.covectorComplexStructure b).val x := by
   ext v
-  rw [ContinuousAlternatingMap.smul_apply, covectorComplexStructure_apply_vec,
-    covectorComplexStructure_apply_vec, h, ContinuousAlternatingMap.smul_apply, smul_neg]
+  rw [smul_apply, covectorComplexStructure_apply_vec,
+    covectorComplexStructure_apply_vec, h, smul_apply, smul_neg]
 
 /-- **The primitive `-df ∘ J` at a point depends only on `df` there.** If `dψ = c dφ` at `x`,
 then `-dψ ∘ J = c (-dφ ∘ J)` at `x`. -/
@@ -188,7 +188,7 @@ theorem covectorComplexStructure_mextDerivₗ_ofFunction_val_eq_smul
       c • (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction φ))).val x := by
   refine covectorComplexStructure_val_eq_smul_of_val_eq_smul ?_
   ext v
-  rw [ContinuousAlternatingMap.smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply,
+  rw [smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply,
     SmoothForm.mextDerivₗ_ofFunction_apply, h, smul_apply]
 
 /-- **The primitive `-df ∘ J` of an affine combination.** The one-form `-df ∘ J` depends linearly
@@ -328,7 +328,7 @@ theorem coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm {u : N �
     x v w
   rw [dC_mapCoeff_ofReal, SmoothForm.mextDerivₗ_mapCoeff, SmoothForm.coe_mapCoeff,
     RoughForm.mapCoeff_apply] at key
-  rw [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, Complex.ofReal_mul, key]
+  rw [Pi.smul_apply, smul_apply, smul_eq_mul, Complex.ofReal_mul, key]
   simp
 
 /-- On a complex manifold, the form of a real potential `u`, given by the smooth `0`-form `f`,

@@ -514,11 +514,12 @@ Named like Tau Ceti's file; in `TauCeti`.
 
 ### `Geometry/Manifold/ContMDiff/LineMap.lean`
 
-- `ContMDiff.lineMap`: for `C^n` maps `f₁ f₂ : M → V` into a normed space
-  over a nontrivially normed field `𝕜` and a `C^n` map `g : M → 𝕜`,
-  `x ↦ AffineMap.lineMap (f₁ x) (f₂ x) (g x)` is `C^n`; the manifold form
-  of Mathlib's `ContDiff.lineMap`. `DeRham/GoodCover/Basic.lean` imports it
-  for its straight-line contractions.
+- `ContMDiff.lineMap` is Tau Ceti's, in its file of the same path:
+  for `C^n` maps `f₁ f₂ : M → V` into a normed space over a nontrivially
+  normed field `𝕜` and a `C^n` map `c : M → 𝕜`,
+  `x ↦ AffineMap.lineMap (f₁ x) (f₂ x) (c x)` is `C^n`.
+  `DeRham/GoodCover/Basic.lean` imports it for its straight-line
+  contractions.
 
 ### `Geometry/Manifold/DeRham/GoodCover/Basic.lean`
 

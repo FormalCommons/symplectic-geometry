@@ -23,6 +23,7 @@ import TauCeti.Analysis.Calculus.Deriv.BoundedReparametrization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
+import TauCeti.Geometry.Contact.StableHamiltonian.Flow
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
@@ -45,8 +46,8 @@ Tau Ceti's `TauCeti.Geometry.Contact.StableHamiltonian` with the following.
   an invertible map to the cotangent space, and `R` is the preimage of `α`.
 * **Invariance.** `L_R σ = 0` and `L_R α = 0`, by Cartan's formula, and so the maximal flow of `R`
   pulls `σ` and `α` back to themselves wherever it is defined. On a compact boundaryless
-  manifold `R` is complete
-  (`TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`), and
+  manifold `R` is complete (Tau Ceti's
+  `TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`), and
   when `R` is complete each time-`t` map of its flow, as Tau Ceti's diffeomorphism
   `TauCeti.globalFlowDiffeomorph`, pulls `σ` and `α` back to themselves.
 * **The contact case, in the book's signs.** For a contact form `α`, the pair `(α, -dα)` is a
@@ -108,7 +109,6 @@ along `(r, x) ↦ (c r, x)`, where `c` is a smooth map of `ℝ` into `[-ε / 2, 
   `TauCeti.SmoothForm.IsStableHamiltonian.mlieDerivForm_characteristicVectorField_oneForm`
 * `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_twoForm`,
   `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_oneForm`
-* `TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`
 * in the namespace `TauCeti.SmoothForm.IsStableHamiltonian`:
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_twoForm`,
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_oneForm`
@@ -293,7 +293,7 @@ two-form: `L_R σ = 0`. -/
 theorem mlieDerivForm_characteristicVectorField_twoForm :
     mlieDerivForm (α.characteristicVectorField σ) σ.val = 0 := by
   rw [mlieDerivForm_eq_mextDeriv_interior
-    ((contMDiff_characteristicVectorField h.isContact).mdifferentiable (by simp)) h.isClosed,
+    ((contMDiff_characteristicVectorField h).mdifferentiable (by simp)) h.isClosed,
     interior_characteristicVectorField h.isContact]
   simp
 
@@ -301,7 +301,7 @@ theorem mlieDerivForm_characteristicVectorField_twoForm :
 one-form: `L_R α = 0`. -/
 theorem mlieDerivForm_characteristicVectorField_oneForm :
     mlieDerivForm (α.characteristicVectorField σ) α.val = 0 := by
-  have hR := (contMDiff_characteristicVectorField h.isContact).mdifferentiable (by simp)
+  have hR := (contMDiff_characteristicVectorField h).mdifferentiable (by simp)
   funext y
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   rw [mlieDerivForm_apply_eq_mextDeriv_add (f := fun _ ↦ (1 : ℝ))
@@ -318,7 +318,7 @@ theorem mpullback_flowOf_characteristicVectorField_twoForm {t : ℝ} {x : M}
     (hx : (t, x) ∈ flowDomain (α.characteristicVectorField σ)) :
     TauCeti.mpullback I I (flowOf (α.characteristicVectorField σ) t) σ.val x = σ.val x :=
   mpullback_flowOf_apply_of_mextDeriv_interior_eq_zero
-    ((contMDiff_characteristicVectorField h.isContact).of_le (by simp)) h.isClosed
+    ((contMDiff_characteristicVectorField h).of_le (by simp)) h.isClosed
     (by rw [interior_characteristicVectorField h.isContact]; simp) hx
 
 /-- **The flow of the characteristic vector field preserves the one-form.** Wherever the maximal
@@ -328,25 +328,18 @@ theorem mpullback_flowOf_characteristicVectorField_oneForm {t : ℝ} {x : M}
     (hx : (t, x) ∈ flowDomain (α.characteristicVectorField σ)) :
     TauCeti.mpullback I I (flowOf (α.characteristicVectorField σ) t) α.val x = α.val x :=
   mpullback_flowOf_apply_of_interior_mextDeriv_eq_zero
-    ((contMDiff_characteristicVectorField h.isContact).of_le (by simp))
+    ((contMDiff_characteristicVectorField h).of_le (by simp))
     (fun y ↦ apply_characteristicVectorField (h.isContact y))
     h.interior_mextDeriv_characteristicVectorField hx
-
-/-- On a compact boundaryless manifold, the characteristic vector field of a stable Hamiltonian
-structure is complete. -/
-theorem isCompleteVectorField_characteristicVectorField [CompactSpace M] :
-    IsCompleteVectorField (α.characteristicVectorField σ) :=
-  isCompleteVectorField_of_compactSpace
-    ((contMDiff_characteristicVectorField h.isContact).of_le (by simp))
 
 /-- **The global flow of the characteristic vector field preserves the two-form.** If the
 characteristic vector field of a stable Hamiltonian structure `(α, σ)` is complete, the
 diffeomorphism `φₜ` given by its flow at any time `t` satisfies `φₜ^* σ = σ`. -/
 theorem mpullback_globalFlowDiffeomorph_characteristicVectorField_twoForm
     (hc : IsCompleteVectorField (α.characteristicVectorField σ)) (t : ℝ) :
-    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h.isContact) t)
+    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h) t)
       (globalFlowDiffeomorph hc le_top
-        (contMDiff_characteristicVectorField h.isContact) t).contMDiff σ = σ := by
+        (contMDiff_characteristicVectorField h) t).contMDiff σ = σ := by
   refine (mpullback_eq_iff _).2 (funext fun x ↦ ?_)
   rw [coe_globalFlowDiffeomorph, ← flowOf_eq_globalFlow]
   exact h.mpullback_flowOf_characteristicVectorField_twoForm (hc.mem_flowDomain t x)
@@ -356,9 +349,9 @@ characteristic vector field of a stable Hamiltonian structure `(α, σ)` is comp
 diffeomorphism `φₜ` given by its flow at any time `t` satisfies `φₜ^* α = α`. -/
 theorem mpullback_globalFlowDiffeomorph_characteristicVectorField_oneForm
     (hc : IsCompleteVectorField (α.characteristicVectorField σ)) (t : ℝ) :
-    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h.isContact) t)
+    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h) t)
       (globalFlowDiffeomorph hc le_top
-        (contMDiff_characteristicVectorField h.isContact) t).contMDiff α = α := by
+        (contMDiff_characteristicVectorField h) t).contMDiff α = α := by
   refine (mpullback_eq_iff _).2 (funext fun x ↦ ?_)
   rw [coe_globalFlowDiffeomorph, ← flowOf_eq_globalFlow]
   exact h.mpullback_flowOf_characteristicVectorField_oneForm (hc.mem_flowDomain t x)
@@ -426,7 +419,7 @@ theorem stableHamiltonianModel_apply (α : SmoothForm I M ℝ 1) (σ : SmoothFor
       ← smul_eq_mul]
     exact (hasDerivAt_id p.1).mvfderiv_comp_fst_apply u
   rw [stableHamiltonianModel_def, SmoothBundleForm.eval₂_apply, SmoothBundleForm.sub_apply,
-    ContinuousAlternatingMap.sub_apply, ← SmoothBundleForm.eval₂_apply, eval₂_mpullback_snd,
+    sub_apply, ← SmoothBundleForm.eval₂_apply, eval₂_mpullback_snd,
     mextDerivₗ_apply, coe_funSMulₗ g β,
     mextDeriv_fun_smul_apply ((g.contMDiff p).mdifferentiableAt (by simp))
       (β.mdifferentiableAt p), hg, hg, hβ, hβ, hdβ]
@@ -478,7 +471,7 @@ private theorem bilinFormAt_stableHamiltonianModel (α : SmoothForm I M ℝ 1)
     ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_symm,
     ContinuousLinearEquiv.coe_refl', id_eq, LinearMap.neg_apply, degreeOneEquiv_coe_apply,
     SmoothBundleForm.eval₂_apply, SmoothBundleForm.sub_apply, SmoothBundleForm.smul_apply,
-    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply,
+    sub_apply, smul_apply,
     bilinFormAt_apply, smul_eq_mul]
   ring
 
@@ -696,7 +689,7 @@ theorem zeroSliceOneForm_apply (hε : 0 < ε) (σ : SmoothTwoForm (𝓘(ℝ).pro
     (x : M) (w : TangentSpace I x) :
     (zeroSliceOneForm hε σ).val x ![w] =
       -σ.bilinFormAt (symmStripMk (abs_zero.trans_lt hε) x) ((1 : ℝ), (0 : E)) ((0 : ℝ), w) := by
-  rw [zeroSliceOneForm, SmoothBundleForm.neg_apply, ContinuousAlternatingMap.neg_apply,
+  rw [zeroSliceOneForm, SmoothBundleForm.neg_apply, neg_apply,
     mpullback_prodMk_zero_timeInterior_apply]
 
 /-- `λ₀` is `-ι₀^*(ι_{∂_r} σ)`, with `ι₀ : x ↦ (0, x)` and `∂_r = (1, 0)`. -/
@@ -706,7 +699,7 @@ theorem coe_zeroSliceOneForm (hε : 0 < ε) (σ : SmoothTwoForm (𝓘(ℝ).prod 
         (RoughForm.interior (fun _ ↦ ((1 : ℝ), (0 : E))) σ.val) := by
   funext x
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
-  rw [zeroSliceOneForm_apply, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
+  rw [zeroSliceOneForm_apply, Pi.neg_apply, neg_apply,
     TauCeti.mpullback_apply_one]
   refine congrArg Neg.neg (((σ.bilinFormAt_apply _ _ _).trans
     (SmoothBundleForm.eval₂_apply _ _ _ _)).trans
@@ -964,7 +957,7 @@ theorem IsStableHamiltonian.characteristicVectorField_and_stableHamiltonianModel
               (mpullback (symmStripMk (abs_zero.trans_lt hε)) (contMDiff_symmStripMk _) σ')) := by
   have : FiniteDimensional ℝ E := Module.finite_of_finrank_eq_succ hm
   have hcomplete := h.isCompleteVectorField_characteristicVectorField
-  have hR := contMDiff_characteristicVectorField h.isContact
+  have hR := contMDiff_characteristicVectorField h
   -- The time-`t` map of the maximal flow is the diffeomorphism given by the global flow.
   have hflow (t : ℝ) : flowOf (α.characteristicVectorField σ) t =
       globalFlowDiffeomorph hcomplete le_top hR t := by

@@ -6,12 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Topology
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Injective
+import TauCeti.Geometry.Diffeomorphism.Open
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.LocalDiffeomorph
-import SymplecticGeometry.Topology.Connected.LocallyConnected
 
 /-!
 # The weak Whitney topology on diffeomorphisms: openness and smooth families
@@ -22,22 +18,11 @@ forgetful map to `C^n` maps is an embedding (`Diffeomorph.isEmbedding_toContMDif
 
 ## Main results
 
-`Diffeomorph.isOpen_range_toContMDiffMap`: let `1 ≤ n`, `M` a compact boundaryless manifold
-modelled on a finite-dimensional real space and `N` a Hausdorff manifold. Then the `C^n` maps
-`M → N` that come from diffeomorphisms form an open subset of `C^n⟮I, M; J, N⟯` for the weak
-Whitney topology. Equivalently (`Diffeomorph.isOpenEmbedding_toContMDiffMap`), the
+`Diffeomorph.isOpenEmbedding_toContMDiffMap`: let `1 ≤ n`, `M` a compact boundaryless manifold
+modelled on a finite-dimensional real space and `N` a Hausdorff manifold. Then the
 diffeomorphisms, with `Diffeomorph.weakWhitneyTopology`, are an open subspace of
-`C^n⟮I, M; J, N⟯`.
-
-The proof: a map `f` near a diffeomorphism `Φ` is a local diffeomorphism
-(`ContMDiffMap.isOpen_setOfPred_isLocalDiffeomorph`) and is injective
-(`ContMDiffMap.eventually_injective`), so its image is open, and compact hence closed.
-Evaluation is jointly continuous (Tau Ceti's `ContMDiffMap.continuous_eval_manifoldWeakWhitney`),
-the connected components of the manifold `N` are open, and `M` is compact; so, for `f` near
-enough to `Φ`, each `f x` lies in the component of `Φ x`
-(`ContinuousEval.eventually_forall_mem_connectedComponent`). The clopen image of `f` then meets,
-and so contains, every component of `N`. Mathlib's `IsLocalDiffeomorph.diffeomorphOfBijective`
-turns the bijective local diffeomorphism `f` into a diffeomorphism.
+`C^n⟮I, M; J, N⟯`. The openness of their image is Tau Ceti's
+`Diffeomorph.isOpen_range_toContMDiffMap`.
 
 `ContMDiffOn.continuousOn_diffeomorphWeakWhitney`: a family of diffeomorphisms that is jointly
 `C^n` over an open set of parameters is continuous there for the weak Whitney topology. It is
@@ -65,43 +50,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
   {N : Type*} [TopologicalSpace N] [ChartedSpace G N] [T2Space N]
   {n : WithTop ℕ∞} [IsManifold I n M] [IsManifold J n N]
-
-/-- Let `1 ≤ n`, `M` a compact boundaryless manifold modelled on a finite-dimensional real space
-and `N` a Hausdorff manifold. The `C^n` maps `M → N` that are `C^n` diffeomorphisms form an open
-subset of `C^n⟮I, M; J, N⟯` for the weak Whitney topology: a `C^n` map close enough to a
-diffeomorphism in the weak Whitney `C^n` topology is a diffeomorphism. -/
-theorem isOpen_range_toContMDiffMap (hn : 1 ≤ n) :
-    IsOpen (range (toContMDiffMap : (M ≃ₘ^n⟮I, J⟯ N) → C^n⟮I, M; J, N⟯)) := by
-  refine isOpen_iff_mem_nhds.2 ?_
-  rintro _ ⟨Φ, rfl⟩
-  have hn0 : n ≠ 0 := by rintro rfl; exact absurd hn (by simp)
-  have : LocallyConnectedSpace H := I.toHomeomorph.locallyConnectedSpace
-  have : LocallyConnectedSpace M := ChartedSpace.locallyConnectedSpace H M
-  have : LocallyConnectedSpace N := Φ.toHomeomorph.symm.locallyConnectedSpace
-  -- Near `Φ`, every map sends each `x` into the connected component of `Φ x`.
-  have hcomp : ∀ᶠ f : C^n⟮I, M; J, N⟯ in 𝓝 Φ.toContMDiffMap,
-      ∀ x, f x ∈ connectedComponent (Φ x) := by
-    simpa only [coe_toContMDiffMap] using
-      ContinuousEval.eventually_forall_mem_connectedComponent Φ.toContMDiffMap
-  have hΦinj : Function.Injective Φ.toContMDiffMap := by
-    rw [coe_toContMDiffMap]
-    exact Function.LeftInverse.injective Φ.symm_apply_apply
-  have hΦinj' (x : M) : Function.Injective (mfderiv I J Φ.toContMDiffMap x) := by
-    rw [coe_toContMDiffMap]
-    exact (Φ.isInvertible_mfderiv hn0).injective
-  filter_upwards [(ContMDiffMap.isOpen_setOfPred_isLocalDiffeomorph hn).mem_nhds
-      (by simpa only [mem_ofPred_eq, coe_toContMDiffMap] using Φ.isLocalDiffeomorph),
-    ContMDiffMap.eventually_injective hn hΦinj hΦinj', hcomp] with f hloc hinj hcomp
-  -- The image of `f` is open and closed, and meets every connected component of `N`.
-  have hclopen : IsClopen (range f) :=
-    ⟨(isCompact_range f.contMDiff.continuous).isClosed, hloc.isOpen_range⟩
-  have hsurj : Function.Surjective f := fun y ↦ by
-    have h := hclopen.connectedComponent_subset (mem_range_self (Φ.symm y))
-    rw [← connectedComponent_eq (hcomp (Φ.symm y)), apply_symm_apply] at h
-    exact h mem_connectedComponent
-  have hbij : Function.Bijective f := ⟨hinj, hsurj⟩
-  exact ⟨hloc.diffeomorphOfBijective hbij, ContMDiffMap.ext fun x ↦ by
-    rw [coe_toContMDiffMap, IsLocalDiffeomorph.coe_diffeomorphOfBijective]⟩
 
 /-- Let `1 ≤ n`, `M` a compact boundaryless manifold modelled on a finite-dimensional real space
 and `N` a Hausdorff manifold. The forgetful map from the `C^n` diffeomorphisms `M ≃ₘ^n⟮I, J⟯ N`,

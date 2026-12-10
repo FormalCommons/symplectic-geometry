@@ -54,7 +54,7 @@ theorem wedge_timeForm_apply_ne_zero (x : AddCircle p × AddCircle q) :
     (SmoothForm.wedge (SmoothForm.mpullback Prod.fst contMDiff_fst (timeForm p))
       (SmoothForm.mpullback Prod.snd contMDiff_snd (timeForm q))).val x ≠ 0 := fun h ↦
   one_ne_zero <| (wedge_timeForm_apply_finTwoProd p q x).symm.trans
-    ((congrFun (congrArg DFunLike.coe h) _).trans (congrFun ContinuousAlternatingMap.coe_zero _))
+    ((congrFun (congrArg DFunLike.coe h) _).trans (congrFun FunLike.coe_zero _))
 
 /-- The product of the positive orientations of the circles `AddCircle p` and `AddCircle q` is the
 orientation of the area form `ds_p ∧ dt_q`, on which that form is positive. -/

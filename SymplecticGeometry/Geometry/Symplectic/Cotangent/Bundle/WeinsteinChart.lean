@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Liouville
 public import TauCeti.Geometry.Manifold.Diffeomorph.Cotangent
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Manifold.VectorBundle.FiberScaling
+public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.VectorBundlePoincare
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Isotropic

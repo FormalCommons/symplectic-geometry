@@ -330,7 +330,7 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
   have hB (t : unitInterval) := (hψ t).exists_eq_on_ballLift_and_mextDeriv_eq
     (τ := ((hψ t).normalizedBlowupForm - Θ).val) (hψ t).weight_add_width_lt (α t) (hα0 t)
     (fun y hy ↦ by
-      rw [hdα t, Submodule.coe_sub, Submodule.coe_sub, mpullback_sub, Pi.sub_apply, Pi.sub_apply,
+      rw [hdα t, Submodule.coe_sub, Submodule.coe_sub, map_sub, Pi.sub_apply, Pi.sub_apply,
         (hψ t).normalizedBlowupForm_eq_on_ballLift
           (isBlowupProfile_blowupProfile hl (hψ t).width_pos) y hy, hΘ t y hy])
     fun x hx ↦ by

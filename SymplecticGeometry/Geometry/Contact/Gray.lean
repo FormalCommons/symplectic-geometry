@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Contact.Family
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Transports
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Contact.Hamiltonian
 import SymplecticGeometry.Geometry.Contact.Moser
@@ -17,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Opens
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
 
 /-!
@@ -537,7 +539,7 @@ private theorem eventually_comap_mfderiv_timeDependentFlowOf (hξ : IsContactFam
           y₀' := by
     have hk := congrArg (fun A ↦ A ![v]) key
     simp only [TauCeti.mpullback_apply_one (f := timeDependentFlowOf XU t₀ t),
-      ContinuousAlternatingMap.smul_apply, smul_eq_mul] at hk
+      smul_apply, smul_eq_mul] at hk
     rw [mem_kerDistribution, mem_kerDistribution, coe_mpullback, coe_mpullback, hk,
       mul_eq_zero_iff_left (Real.exp_pos _).ne']
   -- Read in `M`, through the flow of `Y`.
@@ -689,7 +691,7 @@ private theorem eulerianField_smoothTransitionFamily_eq (hξ : IsContactFamily �
         (contMDiff_const.prodMk contMDiff_id) β.timeDeriv).val y' ![w] +
         mlieDerivForm (ZU u) (mpullback (Prod.mk (Real.smoothTransition u))
           (contMDiff_const.prodMk contMDiff_id) β).val y' ![w] = 0 := h
-    simpa only [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
+    simpa only [SmoothBundleForm.smul_apply, smul_apply,
       smul_eq_mul] using h
   rw [← hgray (Real.smoothTransition u)
     (unitInterval.coe_smoothTransition u ▸ (unitInterval.smoothTransition u).property) a b hab U y

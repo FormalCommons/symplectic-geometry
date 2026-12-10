@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import SymplecticGeometry.Topology.Sets.Opens.Basic
+import TauCeti.Topology.Sets.Opens
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Topology.VectorBundle.Pullback

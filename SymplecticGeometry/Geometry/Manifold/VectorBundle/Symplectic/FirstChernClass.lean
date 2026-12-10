@@ -66,7 +66,7 @@ theorem firstChernClass_pullback {EN HN : Type*} {N : Type} [NormedAddCommGroup 
     [ChartedSpace HN N] {K : Type*} [FunLike K N M] [ContinuousMapClass K N M]
     (J : ContMDiffComplexStructure I n F V) (f : K) (hf : ContMDiff I' I n f) :
     firstChernClass G (J.pullback f hf).toContinuousComplexStructure.Fiber =
-      TopCat.singularCohomologyMap (TopCat.ofHom (f : C(N, M))) 2
+      TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
         (firstChernClass G J.toContinuousComplexStructure.Fiber) := by
   rw [← SymplecticGeometry.Bundle.firstChernClass_pullback_coe]
   exact TauCeti.firstChernClass_eq_of_fiberwise (φ := J.pullbackFiberEquiv f hf)

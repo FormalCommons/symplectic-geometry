@@ -246,8 +246,8 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
   simp only [TotalSpace.mk_inj]
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ContinuousLinearMap.comp_apply,
-    innerSL_apply_apply, Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
+    innerSL_apply_apply, Pi.add_apply, Pi.smul_apply, add_apply,
+    smul_apply, Matrix.cons_val_zero, smul_eq_mul,
     phaseForm_powerConnection_apply_eq_frame α k hα hU hτ hy (hfy.mdifferentiableAt one_ne_zero)
       hsf hfn, hAdef]
 
@@ -385,7 +385,7 @@ theorem mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul [CompleteSp
   have hw : w = ![X x, Y x] := by
     ext i
     fin_cases i <;> simp [X, Y]
-  rw [hw, ContinuousAlternatingMap.smul_apply, smul_eq_mul, ← Complex.ofReal_inj,
+  rw [hw, smul_apply, smul_eq_mul, ← Complex.ofReal_inj,
     ← mul_right_inj' Complex.I_ne_zero, (h.resolve_right h0)]
   push_cast
   ring

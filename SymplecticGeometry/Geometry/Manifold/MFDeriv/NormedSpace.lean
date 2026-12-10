@@ -34,11 +34,6 @@ The file also states the chain rule for a map on a normed space precomposed with
 linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector,
 `mfderiv_comp_continuousLinearMap_apply`.
 
-`mvfderiv_sub_const` says that subtracting a constant does not change `mvfderiv`, with no
-hypothesis on the function. It is the form for subtraction of Tau Ceti's
-`TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
-`fderiv_sub_const`.
-
 `mvfderiv_eq_mfderiv` says that for a map into a normed space, `mvfderiv` is `mfderiv` into
 the self model of the target, as continuous linear maps. It is Tau Ceti's pointwise
 `mvfderiv_apply_eq_mfderiv_apply`, stated for the whole map.
@@ -122,25 +117,6 @@ theorem MDifferentiable.smul_algebra (ha : MDifferentiable I 𝓘(𝕜, 𝕜') a
   fun y ↦ (ha y).smul_algebra (hg y)
 
 end SMulAlgebra
-
-section SubConst
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-/-- Subtracting a constant does not change the derivative of a vector-valued function, read in
-the target space. No differentiability is needed. This is the manifold version of
-`fderiv_sub_const`. -/
-@[simp]
-theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
-    mvfderiv I (fun y ↦ g y - c) x = mvfderiv I g x := by
-  simp_rw [sub_eq_add_neg]
-  exact TauCeti.mvfderiv_add_const g (-c) x
-
-end SubConst
 
 section ToMFDeriv
 

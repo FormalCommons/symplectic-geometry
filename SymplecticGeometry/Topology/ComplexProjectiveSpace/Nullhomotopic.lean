@@ -118,7 +118,7 @@ theorem nullhomotopic_of_three_le_of_le (hV : finrank ℂ W = n + 1) {E : Type*}
     sphereHomeomorphOfFinrankEq (by rw [finrank_euclideanSpace_fin, hE])
   let c := complexProjectiveSpaceHomeomorph hV
   let g' : C(sphere (0 : EuclideanSpace ℝ (Fin (j + 1 + 1))) 1, ComplexProjectiveSpace n) :=
-    (c.symm : C(ℙ ℂ W, ComplexProjectiveSpace n)).comp (g.comp e)
+    c.symm.toContinuousMap.comp (g.comp e.toContinuousMap)
   have hg' : g'.Nullhomotopic := by
     refine ContinuousMap.nullhomotopic_of_subsingleton_homotopyGroup g' ?_
     obtain ⟨v, hv⟩ := ComplexProjectiveSpace.mk_surjective n (g' (sphereNorthPole (j + 1)))
@@ -126,8 +126,7 @@ theorem nullhomotopic_of_three_le_of_le (hV : finrank ℂ W = n + 1) {E : Type*}
     have := ComplexProjectiveSpace.subsingleton_homotopyGroup (N := Fin j) v (by simp; omega)
     rw [← hv]
     exact (HomotopyGroup.congrEquiv (finSuccEquiv j)).subsingleton
-  have h := (hg'.comp_right (c : C(ComplexProjectiveSpace n, ℙ ℂ W))).comp_left
-    (e.symm : C(sphere (0 : E) 1, sphere (0 : EuclideanSpace ℝ (Fin (j + 1 + 1))) 1))
+  have h := (hg'.comp_right c.toContinuousMap).comp_left e.symm.toContinuousMap
   convert h using 1
   ext y
   simp [g']

@@ -37,10 +37,11 @@ A fibrewise isomorphism `e x : E x ≃ E' x` of vector bundles over `𝕜'`, who
 may differ, induces the map `TauCeti.DetBundle.congrModelHomeomorph` of the total spaces of the
 determinant lines. In the charts at a point it multiplies the coordinate by the determinant of
 the coordinate expression of `e`, composed with a fixed identification of the models
-(`TauCeti.DetBundle.chartCoord_congrModelEquiv`). If `e` is `C^n` over `𝕜` on total spaces, that
-expression is `C^n` over `𝕜` (`contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars`),
-so the factor is `C^n` and vanishes nowhere, and its inverse is `C^n` too. A fibrewise map that
-is a `C^n` family of linear maps in the trivializations at each point is `C^n`
+(`TauCeti.DetBundle.chartCoord_congrModelEquiv_eq_det`). If `e` is `C^n` over `𝕜` on total
+spaces, that expression is `C^n` over `𝕜`
+(`contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars`), so the factor is `C^n` and
+vanishes nowhere, and its inverse is `C^n` too. A fibrewise map that is a `C^n` family of linear
+maps in the trivializations at each point is `C^n`
 (`Bundle.contMDiff_bundleMap_of_coordinates`, which generalizes Tau Ceti's
 `TauCeti.contMDiff_bundleMap_of_constant_coordinates`), so the transport and its inverse are `C^n`.
 Neither bundle needs a `C^n` structure for this.
@@ -142,9 +143,9 @@ private theorem exists_contMDiffAt_chartCoord_congrModelEquiv (e : ∀ x, E x �
     (ContinuousLinearMap.contDiff_det.comp
       ((ContinuousLinearMap.compL 𝕜' G' G G').flip L).contDiff).restrict_scalars 𝕜
   refine ⟨_, hdet.contMDiff.contMDiffAt.comp a hT, fun x hx hx' ↦
-    ⟨fun h0 ↦ ?_, fun v ↦ chartCoord_congrModelEquiv e h t t' hx hx' v⟩⟩
+    ⟨fun h0 ↦ ?_, fun v ↦ chartCoord_congrModelEquiv_eq_det e h t t' hx hx' v⟩⟩
   -- A zero factor would send the nonzero vector of chart coordinate `1` to zero.
-  have h1 := chartCoord_congrModelEquiv e h t t' hx hx' ((chartCoord t hx).symm 1)
+  have h1 := chartCoord_congrModelEquiv_eq_det e h t t' hx hx' ((chartCoord t hx).symm 1)
   rw [LinearEquiv.apply_symm_apply, mul_one] at h1
   have h2 := h1.trans h0
   rw [LinearEquiv.map_eq_zero_iff, ContinuousLinearEquiv.map_eq_zero_iff,

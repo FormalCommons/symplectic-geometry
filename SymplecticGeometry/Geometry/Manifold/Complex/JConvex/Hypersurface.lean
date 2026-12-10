@@ -14,12 +14,12 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Topology.MetricSpace.HausdorffDistance
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # J-convex hypersurfaces and their contact structure

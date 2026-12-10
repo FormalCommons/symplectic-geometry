@@ -261,7 +261,7 @@ theorem eval₂_torusSymplecticForm_mfderiv_latticeTorusCover_pos
   erw [SmoothBundleForm.eval₂_apply] at hc
   rw [h]
   erw [SmoothBundleForm.eval₂_apply]
-  simp only [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply, hc,
+  simp only [SmoothBundleForm.smul_apply, smul_apply, hc,
     stdComplexSymplecticForm_apply, one_re, I_im, mul_one, one_im, I_re, mul_zero, sub_zero,
     smul_eq_mul]
   exact det_latticeTorusEquiv_pos p _ hb

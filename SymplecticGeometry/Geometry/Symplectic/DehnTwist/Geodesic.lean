@@ -803,7 +803,7 @@ theorem eval₂_symplecticForm_eq_stdSymplecticForm (z : CotangentBundle (𝓡 n
     mextDeriv_eq_extDeriv _ _
   rw [SmoothBundleForm.eval₂_apply, CotangentBundle.symplecticForm_eq_neg_mextDeriv,
     ← mpullback_cotangentCoord, ← mpullback_mextDeriv (hΦ.of_le (by simp)) hL, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply, mpullback_apply, Function.comp_apply, h1]
+    neg_apply, mpullback_apply, Function.comp_apply, h1]
   refine (neg_extDeriv_cotangentLiouvilleForm_apply _ _).trans ?_
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [mfderiv_cotangentInnerEquiv_comp_cotangentCoord_apply,

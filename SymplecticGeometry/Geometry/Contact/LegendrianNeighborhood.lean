@@ -13,7 +13,7 @@ import TauCeti.Geometry.Contact.OneJet.Connection
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-import SymplecticGeometry.Topology.Sets.Opens.Basic
+import TauCeti.Topology.Sets.Opens
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 

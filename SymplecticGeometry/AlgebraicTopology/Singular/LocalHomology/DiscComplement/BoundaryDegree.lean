@@ -400,7 +400,7 @@ theorem boundaryDegree_prodFiberRetraction_comp_discComplementBoundaryHomeomorph
       (range_inclusion_discComplementInterior φ hφ) (isCollared_discComplementBoundary φ hφ)
       ((TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 i).hom.comp
         ((discComplementBoundaryHomeomorph φ hφ).symm.trans
-          (TopCat.prodHomeomorphTensorObj ι Circle) : C(_, _))) = -1 := by
+          (TopCat.prodHomeomorphTensorObj ι Circle)).toContinuousMap) = -1 := by
   classical
   obtain ⟨ε, hε, hd⟩ := exists_pairwise_disjoint_image_ball φ hφ
   have hc : (1 + ε i / 4)⁻¹ ∈ Ioo (0 : ℝ) 1 :=
@@ -425,14 +425,14 @@ theorem boundaryDegree_prodFiberRetraction_comp_discComplementBoundaryHomeomorph
   have hr (p : ι × Circle) :
       (TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 i).hom.comp
         ((discComplementBoundaryHomeomorph φ hφ).symm.trans
-          (TopCat.prodHomeomorphTensorObj ι Circle) : C(_, _))
+          (TopCat.prodHomeomorphTensorObj ι Circle)).toContinuousMap
         (discComplementBoundaryHomeomorph φ hφ p) = if p.1 = i then p.2 else 1 := by
-    rw [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass, Homeomorph.trans_apply,
+    rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, Homeomorph.trans_apply,
       Homeomorph.symm_apply_apply, TopCat.prodFiberRetraction_prodHomeomorphTensorObj]
   let F : ContinuousMap.Homotopy
       ((TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 i).hom.comp
         ((discComplementBoundaryHomeomorph φ hφ).symm.trans
-          (TopCat.prodHomeomorphTensorObj ι Circle) : C(_, _)))⁻¹ u :=
+          (TopCat.prodHomeomorphTensorObj ι Circle)).toContinuousMap)⁻¹ u :=
     { toContinuousMap := K
       map_zero_left x := by
         obtain ⟨p, rfl⟩ := (discComplementBoundaryHomeomorph φ hφ).surjective x

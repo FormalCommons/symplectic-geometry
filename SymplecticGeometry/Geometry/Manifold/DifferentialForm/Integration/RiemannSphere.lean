@@ -60,7 +60,7 @@ theorem integralTopForm_smul_fubiniStudyForm {f : OnePoint ℂ → ℝ} (hf : Co
     Complex.I).symm.trans (eval₂_fubiniStudyForm_coe z 1 Complex.I)
   simp only [map_one, one_mul, Complex.I_im, mul_one] at h
   beta_reduce
-  rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
+  rw [smul_apply, smul_eq_mul, h]
 
 end OnePoint
 

@@ -66,7 +66,7 @@ theorem Complex.det_pos_iff_forall_im_conj_mul_symm_I_mul_pos (L : ℂ ≃ₗ[�
     have h := Complex.orientation.areaForm_comp_eq Complex.orientation
       (L.symm : ℂ →ₗ[ℝ] ℂ) u (Complex.I * u)
     rw [Complex.areaForm, Complex.areaForm, Orientation.orientedJacobian_self,
-      LinearEquiv.coe_coe] at h
+      LinearEquiv.coe_toLinearMap] at h
     rw [h, ← LinearEquiv.coe_det, ← LinearEquiv.coe_det, LinearEquiv.det_symm, map_inv,
       Units.val_inv_eq_inv_val]
     simp [Complex.normSq_apply]

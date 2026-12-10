@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
@@ -151,6 +151,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
 
+/-- `toEndomorphism_ofComplexManifold_apply` for a vector typed as a tangent vector. -/
+private theorem toEndomorphism_ofComplexManifold_apply_tangentSpace (x : M)
+    (v : TangentSpace 𝓘(ℝ, E) x) :
+    (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
+  toEndomorphism_ofComplexManifold_apply (E := E) x v
+
 /-- **`ω_q(v, J ·)` for a function with a normal Hessian.** Let `n` be a real linear map from the
 tangent space at `x` to a real inner product space, and `v` a tangent vector at `x` with `n v = 0`
 and `n (J v) ≠ 0`. If the smooth function `q` has Hessian `normalHessian (n (J v)) γ R (n a) (n b)`
@@ -171,14 +177,14 @@ theorem mextDerivₗ_covectorComplexStructure_apply_toEndomorphism_eq_normalHess
   rw [hv, map_zero, zero_apply] at h₁
   have h₂ := hq ((ofComplexManifold E M).toEndomorphism x v)
     ((ofComplexManifold E M).toEndomorphism x w)
-  rw [normalHessian_apply_left hJv, toEndomorphism_ofComplexManifold_apply,
-    toEndomorphism_ofComplexManifold_apply] at h₂
+  rw [normalHessian_apply_left hJv, toEndomorphism_ofComplexManifold_apply_tangentSpace,
+    toEndomorphism_ofComplexManifold_apply_tangentSpace] at h₂
   have h₃ (a b : E) : 4 * (manifoldLeviForm E q x a b).re = criticalHessian 𝓘(ℝ, E) q x a b +
       criticalHessian 𝓘(ℝ, E) q x (Complex.I • a) (Complex.I • b) := by
     rw [re_manifoldLeviForm_apply]
     ring
   rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, h₃ v w,
-    toEndomorphism_ofComplexManifold_apply]
+    toEndomorphism_ofComplexManifold_apply_tangentSpace]
   linarith
 
 /-- **Correcting `ω(v, J ·)` by a function with a normal Hessian.** Let `n` be a real linear map
@@ -534,7 +540,7 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
     intro h0
     have h3 := hιJ.apply_eq_zero_of_mem_of_apply_mem (LinearMap.mem_range.2 ⟨Y x₀, rfl⟩)
       ((h.normalMap_eq_zero_iff (by simp) hx₀ _).1 h0)
-    rw [ContinuousLinearMap.coe_coe, toEndomorphism_ofComplexManifold_apply] at h3
+    rw [ContinuousLinearMap.coe_coe, toEndomorphism_ofComplexManifold_apply_tangentSpace] at h3
     exact (smul_eq_zero (M := E).1 h3).elim Complex.I_ne_zero hv₀
   have hx₀U : e x₀ ∈ U := ⟨e.map_source hx₀, hV₀⟩
   refine ⟨U, hUo, by rwa [h.tangentialCoord_eq_domChart_extend hx₀, heE], Γ, V,
@@ -607,7 +613,7 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.isTotallyReal_ker_normalMap_co
   refine hT.map (Function.LeftInverse.injective (g := T) hTS) (LinearMap.ext fun v ↦ ?_)
   -- `v` is a tangent vector at `ι y`, read as a vector of `E` to multiply it by `i`, as in
   -- `toEndomorphism_ofComplexManifold_apply`.
-  exact (congrArg S (toEndomorphism_ofComplexManifold_apply (ι y) v)).trans
+  exact (congrArg S (toEndomorphism_ofComplexManifold_apply_tangentSpace (ι y) v)).trans
     (map_smul S Complex.I (show E from v))
 
 end NormalCovector
@@ -727,7 +733,7 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
         h.normalMap (ι y) (Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))) := by
     have h1 : tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y) (Complex.I • vF y) =
         Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)) := by
-      rw [map_smul, hvy hz, toEndomorphism_ofComplexManifold_apply]
+      rw [map_smul, hvy hz, toEndomorphism_ofComplexManifold_apply_tangentSpace]
     simp only [N]
     refine (ContinuousLinearMap.comp_apply _ _ _).trans ?_
     exact congrArg (h.normalMap (ι y)) ((hTr y _).trans h1)

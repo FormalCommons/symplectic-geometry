@@ -54,6 +54,7 @@ theorem map_toLinearEquiv_projectivization {n K : Type*} [Fintype n] [DecidableE
   | h v hv =>
     simp [Projectivization.map_mk, Projectivization.smul_mk, toLinearEquiv, Submonoid.smul_def,
       smul_eq_mulVec]
+    congr 1
 
 end Matrix.UnitaryGroup
 

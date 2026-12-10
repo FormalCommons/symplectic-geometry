@@ -168,8 +168,8 @@ theorem prod_eq_prod_of_map_mul_I {k k' : ι → ℝ} (Φ : (ι → ℂ) ≃L[�
     have hdet (k : ι → ℝ) : LinearMap.det
         ((Matrix.diagonal fun j ↦ (k j * Complex.I : ℂ)).toLin'.restrictScalars ℝ) =
           ∏ j, k j ^ 2 := by
-      rw [LinearMap.det_restrictScalars_eq_normSq, LinearMap.det_toLin', Matrix.det_diagonal,
-        map_prod]
+      rw [LinearMap.det_restrictScalars_eq_normSq, Matrix.toLin'_apply', Matrix.det_mulVecLin,
+        Matrix.det_diagonal, map_prod]
       simp [Complex.normSq_mul, _root_.sq]
     have hconj : (Φ.toLinearEquiv : (ι → ℂ) →ₗ[ℝ] (ι → ℂ)) ∘ₗ
         (Matrix.diagonal fun j ↦ (k j * Complex.I : ℂ)).toLin'.restrictScalars ℝ ∘ₗ

@@ -326,7 +326,7 @@ end FiniteDimensional
 
 section Normed
 
-open Bundle
+open _root_.Bundle
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {W : M → Type*} [∀ x, NormedAddCommGroup (W x)] [∀ x, NormedSpace ℝ (W x)]
@@ -447,7 +447,7 @@ end Normed
 
 section Smooth
 
-open Bundle
+open _root_.Bundle
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]

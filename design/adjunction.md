@@ -139,7 +139,7 @@ pull-back bundle `f *ᵖ TangentSpace I` over the compact surface, and with a
 symplectic form instead of a metric, so that *First Chern number*'s
 additivity, which is stated for symplectic bundles, applies to it directly:
 
-1. Let `Jf` be `J.pullbackComplexStructure f f.contMDiff`, the pull-back of $J$ to
+1. Let `Jf` be `J.pullbackContMDiffComplexStructure f f.contMDiff`, the pull-back of $J$ to
    `f *ᵖ TangentSpace I`, and `ω` a two-form compatible with `Jf`, given by
    the library's `ContMDiffComplexStructure.exists_compatible`
    (`Symplectic/ComplexStructure/Basic.lean`).
@@ -244,16 +244,16 @@ Namespace `TauCeti.SmoothEmbedding`, for an embedding of any regularity.
 ### `Geometry/Symplectic/Manifold/AlmostComplex/NormalSplitting.lean`
 
 Namespace `TauCeti.SmoothEmbedding`, for `f`, `J`, `hJ` as above, with
-`Jf = J.pullbackComplexStructure f f.contMDiff`, the pull-back of $J$ to
+`Jf = J.pullbackContMDiffComplexStructure f f.contMDiff`, the pull-back of $J$ to
 `f *ᵖ TangentSpace I`, defined for any smooth map as
-`TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure` in
+`TauCeti.SmoothAlmostComplexStructure.pullbackContMDiffComplexStructure` in
 `Geometry/Manifold/VectorBundle/ComplexStructure.lean`, the specialization
 of `ContMDiffComplexStructure.pullback` to the tangent bundle, with
-`pullbackComplexStructure_toEndomorphism`, `coe_pullbackComplexStructure`,
-`pullbackComplexStructure_neg`, `apply_eq_pullbackComplexStructure_apply`
+`pullbackContMDiffComplexStructure_toEndomorphism`, `coe_pullbackContMDiffComplexStructure`,
+`pullbackContMDiffComplexStructure_neg`, `apply_eq_pullbackContMDiffComplexStructure_apply`
 (on `(f *ᵖ TangentSpace I) y`, passed to `simp` with `hf`) and the `simp` lemmas
-`pullbackComplexStructure_apply` (on `TangentSpace I (f y)`) and
-`pullbackComplexStructure_neg_apply` (on `(f *ᵖ TangentSpace I) y`). No hypothesis on
+`pullbackContMDiffComplexStructure_apply` (on `TangentSpace I (f y)`) and
+`pullbackContMDiffComplexStructure_neg_apply` (on `(f *ᵖ TangentSpace I) y`). No hypothesis on
 `M` is needed: a form compatible with `Jf` comes from the library's
 `ContMDiffComplexStructure.exists_compatible` where it is used. The
 statements take a form `ω : ContMDiffTwoForm I' ⊤ E (f *ᵖ TangentSpace I)`
@@ -265,7 +265,7 @@ with `hω : ω.Tames Jf`, and `hω : ω.Compatible Jf` where invariance is used.
 - `isCompl_tangentRange_orthogonal` and `isTopCompl_tangentRange_orthogonal`:
   at each point the tangent image and its `ω`-orthogonal are complements, by Tau Ceti's
   `SymplecticForm.Tames.isSymplectic_of_mem_invtSubmodule`; and
-  `pullbackComplexStructure_mem_orthogonal`: for `ω` invariant under `Jf`,
+  `pullbackContMDiffComplexStructure_mem_orthogonal`: for `ω` invariant under `Jf`,
   the orthogonal is `Jf`-invariant.
 - The form $\sigma(u,v)=\omega(df\,u,df\,v)$ on `TangentSpace I'` is
   `ω.compMFDeriv f f.contMDiff`, defined for any smooth map as
@@ -374,7 +374,7 @@ Namespace `TauCeti.AlmostComplexStructure`, for an almost complex structure
   second form, $K\cdot\Sigma+\Sigma\cdot\Sigma=2g-2$ with $K=-c_1(TX,J)$, is
   the same equation, and is not stated again. Proof: choose `ω` by
   `ContMDiffComplexStructure.exists_compatible` for
-  `J.pullbackComplexStructure f f.contMDiff`. Then
+  `J.pullbackContMDiffComplexStructure f f.contMDiff`. Then
 
   - $\langle c_1(TX,J),[\Sigma]\rangle$ is `chernNumber` of `Jf` by
     `chernNumber_pullback_complexStructure`, which is

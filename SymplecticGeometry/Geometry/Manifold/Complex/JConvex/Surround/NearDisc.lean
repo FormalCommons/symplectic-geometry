@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
@@ -38,7 +39,7 @@ so `finrank ℂ E = k + m`, and the disc is reparametrized by the linear isometr
 onto `F` given by the standard orthonormal basis
 (`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`); then
 `exists_modelSurround_implant` applies to `ι ∘ L`, whose tangent image at `0` is that of `ι`
-(`Diffeomorph.range_mfderiv_comp_diffeomorph`). On the image `Φ '' H γ` of a handle,
+(`IsLocalDiffeomorphAt.range_mfderiv_comp`). On the image `Φ '' H γ` of a handle,
 `f = (1 + Ψ) ∘ Φ.symm`, and `Ψ = e ∘ Ψst` close to the core where `s ≤ 4`; the core points of the
 closed disc lie in the open part of the handle on which both hold, so `ψ = k₁ ∘ Ψst ∘ Φ.symm` there
 with `k₁ y = h (1 + e y)`. Since `h' > 0`, a critical point of `ψ` in `{ψ ≤ 0}` is one of `f`
@@ -293,7 +294,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       (ι ∘ L) 0) = range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) := by
     have h := (L.toContinuousLinearEquiv.toDiffeomorph : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))
       ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))), 𝓘(ℝ, F)⟯ F)
-      |>.range_mfderiv_comp_diffeomorph (K := 𝓘(ℝ, E)) (by simp) ι 0
+      |>.isLocalDiffeomorph 0 |>.range_mfderiv_comp (I' := 𝓘(ℝ, E)) (g := ι) (by simp)
     rw [ContinuousLinearEquiv.coe_toDiffeomorph, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       L.map_zero] at h
     exact congrArg SetLike.coe h

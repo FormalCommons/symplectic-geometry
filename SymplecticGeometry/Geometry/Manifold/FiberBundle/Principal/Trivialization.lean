@@ -67,7 +67,8 @@ theorem manifoldSnd_op_smul {x : ManifoldTotalSpace G P}
 base set. At a point `x` over the base set, the action of `g` pulls back `θ^* η` to
 `θ^* (R_g^* η)`, for every form `η` on `G`, where `R_g` is right multiplication by `g`. -/
 theorem mpullback_op_smul_mpullback_snd {F : Type*} [AddCommGroup F] [Module ℝ F]
-    [TopologicalSpace F] {k : ℕ} {x : ManifoldTotalSpace G P}
+    [TopologicalSpace F] [ContinuousAdd F] [ContinuousConstSMul ℝ F]
+    {k : ℕ} {x : ManifoldTotalSpace G P}
     (hθ : ∀ x : ManifoldTotalSpace G P,
       ManifoldTotalSpace.proj G P x ∈ e.baseSet →
         MDifferentiableAt (IB.prod IG) IG e.manifoldSnd x)

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.Topology.Homotopy.Product
-public import TauCeti.Topology.Homotopy.PuncturedStarConvex
+public import TauCeti.Topology.Homotopy.Punctured.StarConvex
 
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex

@@ -376,7 +376,7 @@ theorem IsCircleConnectionForm.mpullback_op_smul_apply (hα : IsCircleConnection
   rw [SmoothForm.coe_mapCoeff, ← mapCoeff_toSpanSingleton_circleAngularForm, mpullback_mapCoeff,
     mpullback_mapCoeff, mpullback_mapCoeff, RoughForm.mapCoeff_apply, RoughForm.mapCoeff_apply,
     RoughForm.mapCoeff_apply] at h
-  rw [ContinuousAlternatingMap.add_apply, map_add, h]
+  rw [add_apply, map_add, h]
 
 /-- **The local form of a connection form.** Let `σ` be a section of `P` that is smooth on an open
 set `U` of the base, and let `θ` be the fibre coordinate of the trivialization that `σ` determines

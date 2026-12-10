@@ -88,17 +88,19 @@ def discComplementBoundaryLoop [Finite ι] (i : ι) :
       (@DFunLike.coe (ι × Circle ≃ₜ ↥(@range _ (discComplementInterior φ)
         (inclusion (discComplementInterior_subset φ)))ᶜ) _ _ _
         (discComplementBoundaryHomeomorph φ hφ) (i, 1)) :=
-  ((discComplementBoundaryHomeomorph φ hφ :
-      C(ι × Circle, ↥(range (inclusion (discComplementInterior_subset φ)))ᶜ)).comp
+  ((discComplementBoundaryHomeomorph φ hφ).toContinuousMap.comp
     ⟨fun z ↦ (i, z), by fun_prop⟩).toBasedLoop.symm
 
 @[simp]
 theorem discComplementBoundaryLoop_apply [Finite ι] (i : ι) (t : unitInterval) :
     discComplementBoundaryLoop φ hφ i t =
       discComplementBoundaryHomeomorph φ hφ (i, unitToCircle (unitInterval.symm t)) := by
-  rw [discComplementBoundaryLoop, Path.symm_apply, Function.comp_apply,
-    ContinuousMap.toBasedLoop_apply, ContinuousMap.comp_apply]
-  simp
+  rw [discComplementBoundaryLoop]
+  -- `erw`: the path type of the loop is written with `↥(discComplementInterior φ)` (see the comment
+  -- before `discComplementBoundaryLoop`), so `Path.symm_apply` and the evaluation lemmas after it
+  -- match the goal only up to unfolding that coercion, which `rw` does not do.
+  erw [Path.symm_apply, Function.comp_apply, ContinuousMap.toBasedLoop_apply,
+    ContinuousMap.comp_apply]
 
 theorem coe_coe_discComplementBoundaryLoop_apply [Finite ι] (i : ι) (t : unitInterval) :
     ((discComplementBoundaryLoop φ hφ i t : discComplement φ) : M) =
@@ -114,7 +116,7 @@ private lemma singularHomologyOneIso_hom_map_map_discComplementBoundaryLoop [Fin
           (TopCat.ofHom
             ((TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 j).hom.comp
              ((discComplementBoundaryHomeomorph φ hφ).symm.trans
-               (TopCat.prodHomeomorphTensorObj ι Circle) : C(_, _))))).hom
+               (TopCat.prodHomeomorphTensorObj ι Circle)).toContinuousMap))).hom
           ((((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
             (ModuleCat.of ℤ (ULift.{0} ℤ))).map
               (TopCat.ofHom (discComplementBoundaryLoop φ hφ i).toCircle)).hom
@@ -124,7 +126,7 @@ private lemma singularHomologyOneIso_hom_map_map_discComplementBoundaryLoop [Fin
   set u : C(↥(range (inclusion (discComplementInterior_subset φ)))ᶜ, Circle) :=
     (TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 j).hom.comp
       ((discComplementBoundaryHomeomorph φ hφ).symm.trans
-        (TopCat.prodHomeomorphTensorObj ι Circle) : C(_, _))
+        (TopCat.prodHomeomorphTensorObj ι Circle)).toContinuousMap
   rw [ContinuousMap.singularHomologyOneIso_hom_map_map_inv_one,
     (u.comp (discComplementBoundaryLoop φ hφ i).toCircle).circleDegree_eq_degree
       ((discComplementBoundaryLoop φ hφ i).map u.continuous) fun t ↦ by simp]
@@ -161,7 +163,7 @@ theorem sum_map_toCircle_discComplementBoundaryLoop_eq_boundaryClass [CompactSpa
   set h := (discComplementBoundaryHomeomorph φ hφ).symm.trans
     (TopCat.prodHomeomorphTensorObj ι Circle)
   set g : C(↥(range (inclusion (discComplementInterior_subset φ)))ᶜ,
-    ↑(TopCat.of ι ⊗ TopCat.of Circle)) := ↑h
+    ↑(TopCat.of ι ⊗ TopCat.of Circle)) := h.toContinuousMap
   -- push both classes to `ι ⊗ S¹`, where `Circle.singularHomologyOne_prod_ext` applies
   have hinj : Injective (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
       (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom g)).hom :=

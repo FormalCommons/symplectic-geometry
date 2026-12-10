@@ -264,7 +264,7 @@ theorem HasHamiltonian.exists_sub_eq (hF : Φ.HasHamiltonian σ F) (hG : Φ.HasH
   obtain ⟨c, hc, hFG⟩ := hF.isGeneratedBy.exists_sub_eq hG.isGeneratedBy
   refine ⟨c, hc, fun p ↦ ?_⟩
   simpa only [symm_apply_mk_apply,
-    ConnectedComponents.coe_eq_coe.2 (Φ.connectedComponent_apply (p.2, p.1))] using
+    ConnectedComponents.coe_eq_coe.2 (Φ.connectedComponent_apply p.2 p.1)] using
     hFG (Φ (p.2, p.1), p.2)
 
 

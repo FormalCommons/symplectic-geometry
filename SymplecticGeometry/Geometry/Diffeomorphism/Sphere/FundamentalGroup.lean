@@ -128,7 +128,7 @@ theorem not_homotopic_rotationLoopPath_one_refl :
   -- Read in `SO(3)` through the retraction, the loop lifts through `SU(2) → SO(3)` to the path
   -- `t ↦ diag(e^{-iπt}, e^{iπt})`, from `1` to `-1`.
   let g : C(diffPlus, specialOrthogonalGroup (Fin 3) ℝ) :=
-    roundDiffPlusToSpecialOrthogonal.comp (diffPlusEquivRoundDiffPlus : C(diffPlus, roundDiffPlus))
+    roundDiffPlusToSpecialOrthogonal.comp (ContinuousMap.ofClass diffPlusEquivRoundDiffPlus)
   let Γ : Path (1 : SU2) (SU2.torusExp (-π)) :=
     { toFun t := SU2.torusExp (-(π * t))
       continuous_toFun := SU2.continuous_torusExp.comp (by fun_prop)

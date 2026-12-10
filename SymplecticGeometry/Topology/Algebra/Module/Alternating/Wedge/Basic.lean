@@ -162,7 +162,8 @@ theorem pairedWedge_apply_snoc_of_forall [ContinuousAdd F₁] [ContinuousConstSM
       ext z
       simpa [curryLeftTopological_apply_apply] using hφ (Matrix.vecCons u z) 0 rfl
     rw [← Fin.insertNth_last', map_insertNth', ← curryLeftTopological_apply_apply,
-      curryLeftTopological_pairedWedge, hφu, pairedWedge_zero_left, coe_zero, Pi.zero_apply,
+      curryLeftTopological_pairedWedge, hφu, pairedWedge_zero_left,
+      FunLike.coe_zero, Pi.zero_apply,
       zero_add, Fin.val_last, ← Int.cast_smul_eq_zsmul ℝ, smul_smul]
     congr 1
     push_cast

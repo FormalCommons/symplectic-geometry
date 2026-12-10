@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
+import TauCeti.Geometry.Symplectic.Cayley.Bundle.Smooth
 
 /-!
 # Cutting off towards a tame structure in the Cayley chart

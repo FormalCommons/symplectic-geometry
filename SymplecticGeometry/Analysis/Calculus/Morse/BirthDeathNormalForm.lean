@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.Morse.CubicNormalForm
 import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Analysis.Calculus.Morse.Cerf.Splitting
+import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -113,8 +114,10 @@ private theorem exists_splitting_chart_and_cubic {F : E → ℝ} {u e : E} {W : 
   obtain ⟨φ, hφ0, -, hφ00, hφ, hφsymm, hφg⟩ :=
     ContDiffOn.exists_openPartialHomeomorph_eq_pow_three_div_three (n := ⊤)
       (g := fun a ↦ g 0 a - g 0 0) (by rw [WithTop.coe_add, ← hinf]; exact hgS.sub contDiffOn_const)
-      (hSo.mem_nhds hS0) (by simp) (sub_self _) (by rw [hD, hg1]) (by rw [hD, hg2])
-      (by rw [hD, hg3]; exact h3)
+      (hSo.mem_nhds hS0) (by simp) (sub_self _)
+      (by rw [hD]; ext; rw [fderiv_apply_one_eq_deriv, hg1]; simp)
+      (by rw [hD]; ext; rw [TauCeti.fderiv_fderiv_apply_one_one, hg2]; simp)
+      (by rw [hD, TauCeti.fderiv_fderiv_fderiv_apply_one_one_one, hg3]; exact h3)
   refine ⟨ψ, φ, hψ0, hψ00, hψ1, hψ1', hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, fun a w hz ha ↦ ?_⟩
   rw [hψF _ hz, ← sub_add_cancel (g 0 a) (g 0 0), hφg a ha, hg00]
   ring

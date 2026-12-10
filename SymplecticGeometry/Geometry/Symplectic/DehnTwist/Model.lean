@@ -858,7 +858,7 @@ theorem mpullback_modelTwist_liouvilleForm {R : ℝ → ℝ} {r₀ : ℝ} (hR : 
     congrFun hτ z
   rw [SmoothForm.coe_mpullback, mpullback_liouvilleForm_apply_eq_inner_cotangentCoord
     ((modelTwist hR).contMDiff.mdifferentiableAt (by simp)), SmoothBundleForm.add_apply,
-    ContinuousAlternatingMap.add_apply, liouvilleForm_apply_eq_inner_cotangentCoord, hdK, hK,
+    add_apply, liouvilleForm_apply_eq_inner_cotangentCoord, hdK, hK,
     mvfderiv_comp_cotangentNorm_sq (hkd.of_le (by simp)), Matrix.cons_val_zero, hdq, hτz,
     cotangentNorm_def]
   generalize (mfderiv ((𝓡 n).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) 𝓘(ℝ, (𝔼 n) × 𝔼 n)
@@ -930,7 +930,7 @@ theorem apply_modelTwist_eq_modelTwist_lineMap {R₀ R₁ : ℝ → ℝ} {r₀ :
       funext s
       exact modelTwist_of_cotangentNorm_eq_zero _ hz
     rw [hc]
-    refine Φ.apply_eq_self_of_velocity_eq_zero (fun s ↦ ?_) t
+    refine Φ.apply_eq_self_of_forall_velocity_eq_zero (fun s ↦ ?_) t
     rw [hX s]
     exact hσ.isNondegenerate.hamiltonianVectorField_eq_zero_iff.2
       (hge.mvfderiv_comp_cotangentNorm_eq_zero (hgd 0).differentiableAt

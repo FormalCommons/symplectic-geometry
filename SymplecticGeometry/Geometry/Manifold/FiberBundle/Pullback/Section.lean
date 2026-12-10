@@ -96,6 +96,7 @@ variable {B B' F W : Type*} {E : B → Type*}
   {IF : ModelWithCorners ℝ EF HF} [TopologicalSpace F] [ChartedSpace HF F]
   [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
   [∀ b, Nonempty (E b)] [AddCommGroup W] [Module ℝ W] [TopologicalSpace W]
+  [ContinuousAdd W] [ContinuousConstSMul ℝ W]
   {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K) {s : ∀ x, E x}
 
 /-- Let `f` be `C^1` at `b` and `s` a section of `E` that is `C^1` at `f b`. Pulling a form `β`
@@ -121,9 +122,7 @@ theorem mpullback_mpullback_pullbackLift {k : ℕ} {b : B'} (hf : ContMDiffAt IB
       ((contMDiffAt_pullback_comp f hf hs).mdifferentiableAt one_ne_zero)
       (hlift.mdifferentiableAt one_ne_zero),
     ← mpullback_comp_at (hf.mdifferentiableAt one_ne_zero) (hs.mdifferentiableAt one_ne_zero)]
-  congr 1
-  funext y
-  simp
+  exact congrArg (fun g ↦ mpullback IB' (IB.prod IF) g β b) (funext fun y ↦ by simp)
 
 end Forms
 

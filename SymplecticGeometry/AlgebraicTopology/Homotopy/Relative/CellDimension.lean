@@ -79,7 +79,7 @@ theorem of_relCWComplex_homotopyEquiv [T2Space X] {j : C(Z, X)}
   set e := hj.toHomeomorph
   set g := (Homeomorph.Set.univ X).toHomotopyEquiv.trans h
   have hsq : g.toFun.comp (ContinuousMap.inclusion (subset_univ _)) =
-      f.comp (e.symm : C(range j, Z)) := by
+      f.comp e.symm.toContinuousMap := by
     ext x
     obtain ⟨z, rfl⟩ := e.surjective x
     simpa [e, g] using hh z

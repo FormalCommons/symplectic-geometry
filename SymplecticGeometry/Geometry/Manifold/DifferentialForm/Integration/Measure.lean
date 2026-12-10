@@ -39,20 +39,17 @@ the pinned commit Tau Ceti proves that theorem through densities, and the same c
 proof of `TauCeti.integral_riemannianVolume_eq_integralDensity`
 (`TauCeti/Geometry/Manifold/Riemannian/VolumeDensity/Density.lean`). Tau Ceti has no
 comparison of `|φ|` with the integral of a density, so the chart sum stays here. The integral
-against `|φ|` over a piece is computed in coordinates by
-`TauCeti.RoughForm.setIntegral_measure_of_subset`, whose proof is that of
-`TauCeti.setIntegral_chartRiemannianVolume`. The chart coefficient of `φ`, with the signs of an
-orientation lift, is the chart coefficient of the density `φ.toDensity o`
+against `|φ|` over a piece is computed in coordinates by Tau Ceti's
+`TauCeti.RoughForm.setIntegral_measure_of_subset`. The chart coefficient of `φ`, with the
+signs of an orientation lift, is the chart coefficient of the density `φ.toDensity o`
 (`TauCeti.RoughDensity.inChartAt_toDensity`), and under the sign condition that density is `|φ|`
-(`TauCeti.RoughForm.toDensity_apply_eq_abs`, the pointwise form of
-`AlternatingMap.toDensity_apply_eq_abs`).
+(`TauCeti.RoughForm.toDensity_apply_eq_abs_of_forall_basis`, the pointwise form of
+`AlternatingMap.toDensity_apply_eq_abs_of_forall_basis`).
 
 ## Main results
 
-* `TauCeti.RoughForm.setIntegral_measure_of_subset`: the integral against `|φ|` over a
-  measurable subset of a chart source, in coordinates.
-* `TauCeti.RoughForm.toDensity_apply_eq_abs`: at a point where a form is nonnegative for the
-  orientation, its density there is its absolute value.
+* `TauCeti.RoughForm.toDensity_apply_eq_abs_of_forall_basis`: at a point where a form is
+  nonnegative for the orientation, its density there is its absolute value.
 * `TauCeti.signBasis_mul_signedInChartAt_eq_abs`: for a form nonnegative for the orientation,
   the signed chart coefficient is the absolute value of the chart coefficient.
 * `TauCeti.signBasis_orientationAt_mul_nonneg_of_iff`: the sign condition on `φ`, for an
@@ -82,7 +79,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 at the point `x`, is nonnegative on the positively oriented bases of the tangent space and
 nonpositive on the negatively oriented ones. Then its density `φ.toDensity o` at `x` is `|φ x|`:
 on every tuple `v` of tangent vectors at `x` it takes the value `|φ x v|`. -/
-theorem RoughForm.toDensity_apply_eq_abs (o : Manifold.Orientation I M (Fin k))
+theorem RoughForm.toDensity_apply_eq_abs_of_forall_basis (o : Manifold.Orientation I M (Fin k))
     {φ : RoughForm I M ℝ k} {x : M}
     (hφ : ∀ c : Basis (Fin k) ℝ (TangentSpace I x),
       0 ≤ (Orientation.signBasis (o.orientationAt x) c : ℝ) * φ x c)
@@ -93,7 +90,7 @@ theorem RoughForm.toDensity_apply_eq_abs (o : Manifold.Orientation I M (Fin k))
   rw [(φ.toDensity o x).apply_eq_abs_det_mul c, φ.toDensity_apply_basis,
     ← ContinuousAlternatingMap.coe_toAlternatingMap,
     ← AlternatingMap.toDensity_apply_basis, ← Density.apply_eq_abs_det_mul,
-    AlternatingMap.toDensity_apply_eq_abs hφ]
+    AlternatingMap.toDensity_apply_eq_abs_of_forall_basis hφ]
 
 /-- **The signed chart coefficient of a nonnegative top form.** Let `φ` be a top form which, at
 every point, is nonnegative on the positively oriented bases of the orientation of the lift `l`
@@ -110,78 +107,8 @@ theorem signBasis_mul_signedInChartAt_eq_abs (l : Manifold.OrientationLift I M (
       |φ.inChartAt α (extChartAt I α x) b| := by
   rw [← RoughDensity.inChartAt_toDensity,
     RoughDensity.inChartAt_of_mem_target _ _ _ ((extChartAt I α).map_source hx),
-    RoughForm.toDensity_apply_eq_abs _ (fun c ↦ by simpa using hφ _ c),
+    RoughForm.toDensity_apply_eq_abs_of_forall_basis _ (fun c ↦ by simpa using hφ _ c),
     RoughForm.inChartAt_apply]
-
-namespace RoughForm
-
-variable [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [hk : Fact (finrank ℝ E = k)]
-
-attribute [local instance] extChartAtMeasurableSpaceE extChartAtBorelSpaceE
-
-/-- **Integration against the measure of a top form in coordinates.** For a continuous top form
-`φ` and a measurable subset `s` of a chart source, the integral of `g` over `s` against `|φ|` is
-the integral, over the coordinate image of `s`, of `g` read in the chart, weighted by the
-absolute value of the coefficient of `φ` in the chart. No measurability or integrability of `g`
-is needed. -/
-theorem setIntegral_measure_of_subset {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {φ : RoughForm I M ℝ k} (hφ : IsSmoothForm I 0 φ) {α : M} {s : Set M}
-    (hs : MeasurableSet s) (hsub : s ⊆ (extChartAt I α).source) (g : M → F) :
-    ∫ x in s, g x ∂φ.measure =
-      ∫ y in (extChartAt I α) '' s,
-        |φ.inChartAt α y (finBasisOfFinrankEq ℝ E hk.out)| • g ((extChartAt I α).symm y)
-          ∂(finBasisOfFinrankEq ℝ E hk.out).addHaar := by
-  classical
-  set e := extChartAt I α
-  set b := finBasisOfFinrankEq ℝ E hk.out
-  have hR : MeasurableEmbedding (e.source.domRestrict e) :=
-    measurableEmbedding_extChartAt_restrict α
-  have hval : MeasurableEmbedding (Subtype.val : e.source → M) :=
-    MeasurableEmbedding.subtypeVal (isOpen_extChartAt_source α).measurableSet
-  have htargetm : MeasurableSet e.target := by
-    simpa only [Set.range_domRestrict, PartialEquiv.image_source_eq_target] using
-      hR.measurableSet_range
-  -- A measurable density on `E` that is `|φ(b)|` on the chart target.
-  set ρ : E → ℝ≥0∞ := e.target.piecewise (fun y ↦ ENNReal.ofReal |φ.inChartAt α y b|) 0
-    with hρ_def
-  have hρ : Measurable ρ :=
-    (ENNReal.continuous_ofReal.comp_continuousOn (continuous_abs.comp_continuousOn
-      ((continuous_eval_const (b : Fin k → E)).comp_continuousOn
-        (hφ.continuousOn_inChartAt α)))).measurable_piecewise continuousOn_const htargetm
-  have himage : e.source.domRestrict e '' (Subtype.val ⁻¹' s) = e '' s := by
-    rw [Set.image_domRestrict, inter_eq_left.2 hsub]
-  have hA : MeasurableSet (e '' s) := hs.image_extChartAt α hsub
-  have htarget : e '' s ⊆ e.target :=
-    e.image_source_eq_target.subset.trans' (Set.image_mono hsub)
-  -- On the chart source, `|φ|` is the coordinate measure with density `ρ`, carried to `M`.
-  have hν : φ.measure.restrict e.source =
-      ((b.addHaar.withDensity ρ).comap (e.source.domRestrict e)).map Subtype.val := by
-    ext t ht
-    have hts : MeasurableSet (t ∩ e.source) := ht.inter (isOpen_extChartAt_source α).measurableSet
-    rw [Measure.restrict_apply ht, φ.measure_apply_of_subset hts inter_subset_right,
-      Measure.map_apply measurable_subtypeVal ht, hR.comap_apply, Set.image_domRestrict,
-      withDensity_apply _ (hts.image_extChartAt α inter_subset_right)]
-    refine setLIntegral_congr_fun (hts.image_extChartAt α inter_subset_right) fun y hy ↦ ?_
-    rw [hρ_def, Set.piecewise_eq_of_mem _ _ _
-      (e.image_source_eq_target.subset (Set.image_mono inter_subset_right hy))]
-  -- Read `g` on the chart source through the coordinate map `e`.
-  have hg (μ : Measure e.source) : ∫ z, g z ∂μ =
-      ∫ z, (fun y ↦ g (e.symm y)) (e.source.domRestrict e z) ∂μ :=
-    integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by
-      simp only [Set.domRestrict_apply, e.left_inv z.property])
-  rw [← Measure.restrict_restrict_of_subset hsub, hν, hval.restrict_map, hval.integral_map,
-    hR.restrict_comap, himage, hg]
-  refine (hR.integral_map (fun y ↦ g (e.symm y))).symm.trans ?_
-  rw [hR.map_comap, Measure.restrict_restrict hR.measurableSet_range,
-    Set.inter_eq_right.2 (himage ▸ Set.image_subset_range _ _),
-    setIntegral_withDensity_eq_setIntegral_toReal_smul hρ
-      ((ae_restrict_iff' hA).2 (Filter.Eventually.of_forall fun y hy ↦ ?_)) _ hA]
-  · refine setIntegral_congr_fun hA fun y hy ↦ ?_
-    rw [hρ_def, Set.piecewise_eq_of_mem _ _ _ (htarget hy), ENNReal.toReal_ofReal (abs_nonneg _)]
-  · rw [hρ_def, Set.piecewise_eq_of_mem _ _ _ (htarget hy)]
-    exact ENNReal.ofReal_lt_top
-
-end RoughForm
 
 /-- **The sign condition from a description of the orientation.** If a top form `φ` is positive
 on a tangent basis exactly when the basis is positively oriented for `o`, then at every point

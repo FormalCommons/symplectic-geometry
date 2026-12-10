@@ -382,7 +382,7 @@ private theorem smoothExtendAlong_eq_extendFormula
     simp only [SmoothTwoForm.flat_apply, backMap, projRange, ContinuousLinearMap.comp_apply,
       LinearMap.coe_toContinuousLinearMap'] at h
     simp only [map_sub, LinearMap.sub_apply, LinearMap.BilinForm.apply_toDual_symm_apply,
-      LinearMap.dualMap_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearMap.dualMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Submodule.subtype_apply, hb', Submodule.coe_projectionOnto_apply,
       SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt, SmoothForm.bilinFormAt_apply]
     rw [pairMap, sub_eq_zero]
@@ -396,7 +396,7 @@ private theorem smoothExtendAlong_eq_extendFormula
   -- unfolding instances, which `erw` allows and `rw` and `simp` do not.
   erw [LinearMap.add_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.sub_apply,
     LinearMap.smul_apply] at h
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply,
     Submodule.coe_inclusion, hb, hb', Submodule.coe_projectionOnto_apply] at h
   rw [ContinuousLinearEquiv.coe_coe, smoothExtendAlong_def,
     LinearEquiv.coe_toContinuousLinearEquiv',

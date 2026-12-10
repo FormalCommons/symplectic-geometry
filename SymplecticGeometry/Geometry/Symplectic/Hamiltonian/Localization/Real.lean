@@ -435,7 +435,7 @@ theorem formCalculus_apply_weightChart [FiniteDimensional ℝ E] {σ : SmoothTwo
     Pi.smul_apply, interiorProduct_apply_weightChart (hθ _ (mem_image_of_mem _ hz)) hzs (hXΦ z hz),
     smul_eq_mul]
   ext v
-  simp only [ContinuousAlternatingMap.smul_apply,
+  simp only [smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, smul_eq_mul]
   rw [show -ħ * (2 * π * ∑ j, k j ^ 2 * (z.x j ^ 2 + z.y j ^ 2)) =
     -(2 * π * ħ) * ∑ j, k j ^ 2 * (z.x j ^ 2 + z.y j ^ 2) by ring]

@@ -103,11 +103,11 @@ theorem contMDiffAt_continuousDet_compContinuousLinearMap_mfderiv {f : M → E} 
     inTangentCoordinates, ContinuousLinearMap.inCoordinates,
     TangentBundle.continuousLinearMapAt_model_space]
   ext v
-  rw [Pi.smul_apply', ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  rw [Pi.smul_apply', smul_apply, smul_eq_mul]
   set L := ((1 : E →L[𝕜] E) ∘SL mfderiv I 𝓘(𝕜, E) f y ∘SL
     (trivializationAt E (TangentSpace I) (id x)).symmL 𝕜 (id y))
   have h := congrArg (fun ω ↦ ω v) (b.continuousDet.compContinuousLinearMap_eq_det_smul b L)
-  rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul] at h
+  rw [smul_apply, smul_eq_mul] at h
   -- The left side of the goal is that of `h` by the definition of `compContinuousLinearMap`;
   -- its rewriting lemmas do not unify here, where the tangent spaces are `E` only by
   -- definition, so the goal is closed by `exact`.

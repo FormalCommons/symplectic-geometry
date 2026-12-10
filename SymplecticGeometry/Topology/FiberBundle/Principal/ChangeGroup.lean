@@ -59,7 +59,7 @@ when `H` acts on the fibres through `e.symm`. -/
 theorem isEquivariant_transModelFiber (t : Trivialization G (π G P)) [t.IsEquivariant]
     (e : G ≃ₜ* H) (h : IsInducing fun p : TotalSpace H P ↦ TotalSpace.mk' G p.proj p.snd)
     (hact : ∀ b (p : P b) (g : H), op g • p = op (e.symm g) • p) :
-    (t.transModelFiber (e : G ≃ₜ H) h).IsEquivariant :=
+    (t.transModelFiber e.toHomeomorph h).IsEquivariant :=
   ⟨fun b hb p g ↦ by
     rw [transModelFiber_baseSet] at hb
     simp [hact, t.snd_apply_smul hb]⟩
@@ -77,16 +77,16 @@ variable {B G H : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G] [Gr
 isomorphism of topological groups `e : G ≃ₜ* H`, when `H` acts on the fibres through `e.symm` and
 the total space with model fibre `H` carries the topology induced from the one with model
 fibre `G`. Its fibre-bundle structure is
-`FiberBundle.ofModelFiberHomeomorph G (e : G ≃ₜ H) h`. -/
+`FiberBundle.ofModelFiberHomeomorph G e.toHomeomorph h`. -/
 theorem changeGroup [PrincipalBundle G P] (e : G ≃ₜ* H)
     (h : IsInducing fun p : TotalSpace H P ↦ TotalSpace.mk' G p.proj p.snd)
     (hact : ∀ b (p : P b) (g : H), op g • p = op (e.symm g) • p) :
-    letI := FiberBundle.ofModelFiberHomeomorph G (e : G ≃ₜ H) h
+    letI := FiberBundle.ofModelFiberHomeomorph G e.toHomeomorph h
     PrincipalBundle H P :=
-  letI := FiberBundle.ofModelFiberHomeomorph G (e : G ≃ₜ H) h
+  letI := FiberBundle.ofModelFiberHomeomorph G e.toHomeomorph h
   ⟨fun t' ht' ↦ by
     obtain ⟨t, ht, rfl⟩ :=
-      (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph G (e : G ≃ₜ H) h).subset ht'.out
+      (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph G e.toHomeomorph h).subset ht'.out
     have : MemTrivializationAtlas t := ⟨ht⟩
     exact t.isEquivariant_transModelFiber e h hact⟩
 
@@ -95,10 +95,10 @@ is the image under `e` of the division map of `P`. -/
 theorem division_changeGroup [PrincipalBundle G P] (e : G ≃ₜ* H)
     (h : IsInducing fun p : TotalSpace H P ↦ TotalSpace.mk' G p.proj p.snd)
     (hact : ∀ b (p : P b) (g : H), op g • p = op (e.symm g) • p) {b : B} (p q : P b) :
-    letI := FiberBundle.ofModelFiberHomeomorph G (e : G ≃ₜ H) h
+    letI := FiberBundle.ofModelFiberHomeomorph G e.toHomeomorph h
     haveI := changeGroup e h hact
     division H p q = e (division G p q) :=
-  letI := FiberBundle.ofModelFiberHomeomorph G (e : G ≃ₜ H) h
+  letI := FiberBundle.ofModelFiberHomeomorph G e.toHomeomorph h
   haveI := changeGroup e h hact
   division_eq_iff.2 (by rw [hact, ContinuousMulEquiv.symm_apply_apply, smul_division])
 
@@ -120,7 +120,7 @@ example (e : G ≃ₜ* H) :
       TauCeti.totalSpaceModelFiberInduced G H P
     letI (b : B) : MulAction Hᵐᵒᵖ (P b) :=
       MulAction.compHom _ (MulEquiv.op e.symm.toMulEquiv).toMonoidHom
-    letI := FiberBundle.ofModelFiberHomeomorph (E := P) G (e : G ≃ₜ H)
+    letI := FiberBundle.ofModelFiberHomeomorph (E := P) G e.toHomeomorph
       (TauCeti.isInducing_totalSpaceModelFiberInduced G H P)
     TauCeti.PrincipalBundle H P :=
   letI : TopologicalSpace (TotalSpace H P) :=

@@ -22,8 +22,8 @@ forms, one on each `U i`, and closedness and exactness can be tested on the memb
 ## Main declarations
 
 * `ConnectedComponents.isConnected_opens`: in a locally connected space, each connected
-  component, as an open set, is connected; `ConnectedComponents.connectedSpace_opens` is the
-  corresponding instance on the open submanifold.
+  component, as an open set, is connected. Tau Ceti's `ConnectedComponents.connectedSpace_opens`
+  is the corresponding instance on the open submanifold.
 * `TauCeti.SmoothForm.ofDisjointCover`: the smooth form on `M` glued from a family of smooth
   forms on the `U i`, pointwise by Mathlib's `Set.liftCover`. Its restriction to `U i` is the
   `i`-th form (`TauCeti.SmoothForm.mpullback_subtypeVal_ofDisjointCover`).
@@ -60,11 +60,6 @@ theorem isConnected_opens (C : ConnectedComponents X) : IsConnected (C.opens : S
   obtain ⟨x, rfl⟩ := surjective_coe C
   rw [coe_opens_mk]
   exact isConnected_connectedComponent
-
-/-- In a locally connected space, each connected component, as an open subspace, is a connected
-space. -/
-instance connectedSpace_opens (C : ConnectedComponents X) : ConnectedSpace C.opens :=
-  isConnected_iff_connectedSpace.mp C.isConnected_opens
 
 end ConnectedComponents
 

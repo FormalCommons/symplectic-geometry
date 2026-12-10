@@ -21,8 +21,10 @@ differential.
 These lemmas state this directly for `e` and the pulled-back atlas, without naming the
 diffeomorphism, in the way Tau Ceti's `Homeomorph.contMDiffAt_comp_pullbackChartedSpace_iff`
 does for smoothness. They are Tau Ceti's `TauCeti.isImmersionAt_comp_diffeomorph_iff`,
-`TauCeti.isImmersion_comp_diffeomorph_iff`, `TauCeti.isSmoothEmbedding_comp_diffeomorph_iff` and
-`Diffeomorph.range_mfderiv_comp_diffeomorph` applied to `e.pullbackDiffeomorph`. Tau Ceti repeats
+`TauCeti.isImmersion_comp_diffeomorph_iff` and `TauCeti.isSmoothEmbedding_comp_diffeomorph_iff`
+applied to `e.pullbackDiffeomorph`. The range of the differential follows the proof of
+`Diffeomorph.range_mfderiv_comp_diffeomorph`, which Tau Ceti had at commit `1ecb9b509a56`, with a
+case split on the differentiability of `f` in place of its chain rule. Tau Ceti repeats
 the same steps inline, for instance in the private diffeomorphisms of its
 `Geometry/Symplectic/Hamiltonian/Reduction/ReducedSpace.lean`.
 
@@ -99,8 +101,22 @@ theorem range_mfderiv_comp_pullbackChartedSpace (e : M' ≃ₜ M) (f : M → N) 
     LinearMap.range (mfderiv I J (f ∘ e) x).toLinearMap =
       LinearMap.range (mfderiv I J f (e x)).toLinearMap := by
   let := e.pullbackChartedSpace (H := H)
-  have h := (e.pullbackDiffeomorph I 1).range_mfderiv_comp_diffeomorph (K := J) one_ne_zero f x
-  rwa [coe_pullbackDiffeomorph] at h
+  set Φ := e.pullbackDiffeomorph I 1
+  have hΦ : ⇑Φ = e := coe_pullbackDiffeomorph I 1 e
+  rw [← hΦ]
+  by_cases hf : MDifferentiableAt I J f (Φ x)
+  · rw [mfderiv_comp x hf (Φ.mdifferentiable one_ne_zero x), ContinuousLinearMap.toLinearMap_comp,
+      LinearMap.range_comp_of_range_eq_top]
+    rw [← Φ.mfderivToContinuousLinearEquiv_toLinearMap one_ne_zero, LinearEquiv.range]
+  · have hfΦ : ¬MDifferentiableAt I J (f ∘ Φ) x := fun h ↦ hf <| by
+      have := MDifferentiableAt.comp_of_eq (hg := h)
+        (hf := Φ.symm.mdifferentiable one_ne_zero (Φ x)) (hy := Φ.symm_apply_apply x)
+      have hid : f ∘ Φ ∘ Φ.symm = f := funext fun y ↦ congrArg f (Φ.apply_symm_apply y)
+      rwa [Function.comp_assoc, hid] at this
+    rw [mfderiv_zero_of_not_mdifferentiableAt hf, mfderiv_zero_of_not_mdifferentiableAt hfΦ,
+      ContinuousLinearMap.toLinearMap_zero, ContinuousLinearMap.toLinearMap_zero,
+      LinearMap.range_zero,
+      LinearMap.range_zero]
 
 end Homeomorph
 

@@ -22,7 +22,7 @@ after `A`, and its weights those of `φ`, both reindexed along `finrank E' = fin
 
 ## Main declarations
 
-* `TauCeti.MorseBottChart.congr`: a Morse–Bott chart for `f` is one for any function that agrees
+* `TauCeti.MorseBottChart.congr_quadratic`: the Morse–Bott chart `φ.congr h` of Tau Ceti, for a
   with `f` on its source, with the same chart, coordinates, weights and quadratic normal form.
 * `TauCeti.MorseBottChart.pullback`: the pull-back of a Morse–Bott chart along a local
   diffeomorphism at a point, with `TauCeti.MorseBottChart.mem_pullback_source`,
@@ -56,40 +56,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 section Congr
 
-variable {x : M} (φ : MorseBottChart E f x) {g : M → ℝ} (h : EqOn g f φ.toChart.source)
-
-/-- A Morse–Bott chart `φ` for `f` at `x` is a Morse–Bott chart for any `g` that agrees with `f`
-on the source of `φ`, with the chart, the coordinates and the weights of `φ`. -/
-noncomputable def congr : MorseBottChart E g x where
-  toChart := φ.toChart
-  mem_maximalAtlas := φ.mem_maximalAtlas
-  mem_source := φ.mem_source
-  apply_self := φ.apply_self
-  coord := φ.coord
-  weight := φ.weight
-  weight_eq_neg_one_or_eq_zero_or_eq_one := φ.weight_eq_neg_one_or_eq_zero_or_eq_one
-  eq_quadratic y hy := by rw [h hy, h φ.mem_source]; exact φ.eq_quadratic y hy
-
-/-- The chart of `φ.congr h` is that of `φ`. -/
-@[simp]
-theorem congr_toChart : (φ.congr h).toChart = φ.toChart :=
-  (rfl)
-
-/-- The coordinates of `φ.congr h` are those of `φ`. -/
-@[simp]
-theorem congr_coord : (φ.congr h).coord = φ.coord :=
-  (rfl)
-
-/-- The weights of `φ.congr h` are those of `φ`. -/
-@[simp]
-theorem congr_weight : (φ.congr h).weight = φ.weight :=
-  (rfl)
+variable {x : M} (φ : MorseBottChart E f x) {g : M → ℝ} (h : EqOn f g φ.toChart.source)
 
 /-- The quadratic normal form of `φ.congr h` is that of `φ`. -/
 @[simp]
 theorem congr_quadratic : (φ.congr h).quadratic = φ.quadratic := by
   funext z
-  simp [quadratic_apply, h φ.mem_source]
+  simp [quadratic_apply, ← h φ.mem_source]
 
 end Congr
 

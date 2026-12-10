@@ -840,13 +840,13 @@ private theorem isClosed_completionForm : h.completionForm.IsClosed := by
   · exact ((h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mextDeriv_apply_eq_iff (by simp)
       ((h.completionForm.contMDiff _).of_le (by simp)) (ψ := 0)).2 (by
         rw [mextDeriv_congr_of_eventuallyEq
-          (h.eventually_mpullback_completionEnd_completionForm hq), mpullback_zero]
+          (h.eventually_mpullback_completionEnd_completionForm hq), map_zero]
         exact congrFun ((SmoothForm.isClosed_def _).1 (SmoothForm.isClosed_mextDerivₗ _)) q)
   · exact ((h.isLocalDiffeomorphAt_toCompletion hp).mextDeriv_apply_eq_iff (by simp)
       ((h.completionForm.contMDiff _).of_le (by simp)) (ψ := 0)).2 (by
         rw [mextDeriv_congr_of_eventuallyEq
           (Filter.Eventually.of_forall h.mpullback_toCompletion_completionForm_apply),
-          mpullback_zero]
+          map_zero]
         exact congrFun ((SmoothForm.isClosed_def _).1 h.isSymplectic.isClosed) p)
 
 private theorem isNondegenerate_completionForm : h.completionForm.IsNondegenerate := by
@@ -913,7 +913,7 @@ theorem interior_completionField_completionForm :
       (-fillingContactForm σ h.fieldSection)) q
     ext v
     rw [RoughForm.interior_apply, h.mpullback_completionEnd_completionForm q hq,
-      mextDerivₗ_apply, ← RoughForm.interior_apply, hι, NegMemClass.coe_neg, mpullback_neg,
+      mextDerivₗ_apply, ← RoughForm.interior_apply, hι, NegMemClass.coe_neg, map_neg,
       Pi.neg_apply, h.mpullback_completionEnd_completionPrimitive q hq,
       SmoothForm.symplectization_neg]
     simp
@@ -921,7 +921,7 @@ theorem interior_completionField_completionForm :
       (h.mfderiv_toCompletion_apply p)]
     ext v
     rw [RoughForm.interior_apply, h.mpullback_toCompletion_completionForm_apply,
-      NegMemClass.coe_neg, mpullback_neg, Pi.neg_apply,
+      NegMemClass.coe_neg, map_neg, Pi.neg_apply,
       h.mpullback_toCompletion_completionPrimitive_apply]
     simp [RoughForm.interior_apply]
 
@@ -935,7 +935,7 @@ theorem mextDerivₗ_completionPrimitive (h : IsStrongFilling σ univ Y) :
   rcases h.exists_completionEnd_or_toCompletion z with ⟨q, hq, rfl⟩ | ⟨p, hp, rfl⟩
   · rw [(h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).mextDeriv_apply_eq_iff (by simp)
       ((h.completionPrimitive.contMDiff _).of_le (by simp)),
-      mpullback_neg, Pi.neg_apply,
+      map_neg, Pi.neg_apply,
       mextDeriv_congr_of_eventuallyEq (h.eventually_mpullback_completionEnd_completionPrimitive hq),
       h.mpullback_completionEnd_completionForm q hq, mextDerivₗ_apply,
       SmoothForm.symplectization_neg, NegMemClass.coe_neg, mextDeriv_neg, Pi.neg_apply, neg_neg]
@@ -944,7 +944,7 @@ theorem mextDerivₗ_completionPrimitive (h : IsStrongFilling σ univ Y) :
       funext h.mpullback_toCompletion_completionPrimitive_apply
     rw [(h.isLocalDiffeomorphAt_toCompletion hp).mextDeriv_apply_eq_iff (by simp)
       ((h.completionPrimitive.contMDiff _).of_le (by simp)),
-      mpullback_neg, Pi.neg_apply, hprim, mextDeriv_neg,
+      map_neg, Pi.neg_apply, hprim, mextDeriv_neg,
       Pi.neg_apply, h.mpullback_toCompletion_completionForm_apply,
       ← mlieDerivForm_eq_mextDeriv_interior_apply (σ.mdifferentiableAt p)
         ((h.isOutwardPointingField.contMDiff p).mdifferentiableAt (by simp))

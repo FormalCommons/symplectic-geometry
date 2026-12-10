@@ -213,7 +213,7 @@ theorem isClosed_compatibleSpaceForm : ω.compatibleSpaceForm.IsClosed := by
     hW ▸ mvfderiv_compatibleCLM_mem_tangentSpace J (v i)
   rw [mpullback_apply]
   simp only [← mvfderiv_apply_eq_mfderiv_apply]
-  rw [hv, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [hv, Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply]
   refine (ContinuousLinearMap.mextDeriv_traceTwoForm_apply _ X Y Z).trans ?_
   rw [ContinuousLinearMap.toLinearMap_mul,
     ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_mul,

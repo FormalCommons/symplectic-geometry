@@ -126,7 +126,7 @@ private theorem exists_clm_symplecticSlice (hσ : σ.IsNondegenerate)
     LinearMap.toContinuousLinearMap (W.subtype ∘ₗ s ∘ₗ eV.toLinearMap), fun u hu ↦ ?_,
     fun v ↦ ⟨(s (eV v)).property, ?_⟩⟩
   · simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     exact congrArg (fun w ↦ eV.symm (Submodule.Quotient.mk w))
       (Submodule.projectionOnto_apply_left hC ⟨u, hu⟩)
   · exact LinearMap.congr_fun hs (eV v)

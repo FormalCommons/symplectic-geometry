@@ -346,7 +346,7 @@ theorem weinsteinForm_apply [CompleteSpace EF] [MulAction G F] [ContMDiffSMul IG
     (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₁).1])
     (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₂).1])
   simp only [LinearMap.neg_apply] at hc
-  rw [weinsteinForm_def, SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
+  rw [weinsteinForm_def, SmoothBundleForm.add_apply, add_apply,
     mextDerivₗ_momentPairing_apply,
     gaugeCurvature_val _ (fun a b ↦ GroupLieAlgebra.bracketL_swap b a)]
   -- `μ p.2` is linear on `𝔤`, not on the model space `EG` where the values of `A` lie: split the
@@ -881,7 +881,7 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
   simp only [ManifoldTotalSpace.coe_projContMDiffMap, SmoothForm.coe_mapCoeff,
     SmoothForm.coe_mpullback, RoughForm.mapCoeff_mapCoeff, RoughForm.mapCoeff_apply,
     mpullback_apply, ContinuousLinearMap.comp_apply, momentMapCLM_apply,
-    SmoothBundleForm.smul_apply, ContinuousAlternatingMap.coe_smul, Pi.smul_apply, smul_eq_mul]
+    SmoothBundleForm.smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   -- `toSpanSingleton ℝ ξ₀ c` is `c • ξ₀` for the scalar action of the model space
   -- `EuclideanSpace ℝ (Fin 1)`, seen through the synonym `GroupLieAlgebra`, so `simp` does not
   -- apply `map_smul` to it.
@@ -918,7 +918,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
               hα.curvature)).val p := by
   refine ContinuousAlternatingMap.ext_fin_two fun w₁ w₂ ↦ ?_
   rw [SymplecticGeometry.weinsteinForm_apply hμ, hα.gaugeCurvature_mapCoeff]
-  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [add_apply, smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
     SmoothForm.mpullback_fst_apply]
   congr 1
@@ -976,7 +976,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
   have hs :=
     mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hy
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
-  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+  simp only [add_apply, smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
     SmoothForm.mpullback_fst_apply, smul_eq_mul]
   congr 1

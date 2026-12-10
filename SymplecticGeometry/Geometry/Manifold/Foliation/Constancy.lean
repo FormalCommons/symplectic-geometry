@@ -77,7 +77,8 @@ theorem SameLeaf.apply_eq_of_le_ker [IsManifold J 1 N] {k : ℕ} {𝓕 : Foliati
     (h : 𝓕.SameLeaf x y) : f x = f y := by
   refine sameLeaf_le (r := fun x y ↦ f x = f y) ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩
     (fun x y hxy ↦ ?_) x y h
-  obtain ⟨γ, hγ, htan, rfl, rfl⟩ := joinedByTangentCurve_iff.mp hxy
+  obtain ⟨γ, hγ', rfl, rfl⟩ := joinedByTangentCurve_iff.mp hxy
+  obtain ⟨hγ, htan⟩ := isLeafwisePath_iff.1 hγ'
   exact apply_eq_of_contMDiffOn_of_tangent (U := univ) (fun x _ ↦ hf x) (fun x _ ↦ hD x) hγ
     (convex_Icc 0 1) subset_rfl (mapsTo_univ _ _) htan (left_mem_Icc.2 zero_le_one)
     (right_mem_Icc.2 zero_le_one)

@@ -140,7 +140,7 @@ theorem exists_isCompactlySupportedHamiltonian_param_apply_eq [FiniteDimensional
     (((k t).contMDiff.comp (contMDiff_id.prodMk contMDiff_const)).mdifferentiable (by simp))
     (fun u ↦ (SmoothIsotopy.apply_eq_mfderiv_of_interior_eq hσ.isNondegenerate (k t) hd
       (β := 0) (h := fun p ↦ h ((t, p.1), p.2))
-      (by rw [hdh t u, map_zero, ZeroMemClass.coe_zero, mpullback_zero, zero_add])
+      (by rw [hdh t u, map_zero, ZeroMemClass.coe_zero, map_zero, zero_add])
       (hgen t).contMDiff (by simpa only [hk] using hFk t u x hz)
       (by rw [map_zero, ZeroMemClass.coe_zero, zero_add]
           exact SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq.1

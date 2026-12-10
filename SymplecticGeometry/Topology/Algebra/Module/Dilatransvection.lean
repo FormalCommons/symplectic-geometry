@@ -75,7 +75,7 @@ noncomputable def dilatransvection {f : V →L[R] R} {v : V} (h : IsUnit (1 + f 
       ← coe_one_add_smulRight, ContinuousLinearMap.coe_coe]
     exact (1 + f.smulRight v).continuous
   continuous_invFun := by
-    rw [LinearEquiv.invFun_eq_symm, ← LinearEquiv.coe_coe,
+    rw [LinearEquiv.invFun_eq_symm, ← LinearEquiv.coe_toLinearMap,
       LinearEquiv.dilatransvection.symm_toLinearMap, ← coe_one_add_smulRight,
       ContinuousLinearMap.coe_coe]
     exact (1 + f.smulRight (-h.unit⁻¹ • v)).continuous

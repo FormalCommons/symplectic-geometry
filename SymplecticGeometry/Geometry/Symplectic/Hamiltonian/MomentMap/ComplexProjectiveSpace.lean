@@ -282,7 +282,7 @@ theorem unitaryProjectivizationMoment_mk_apply (ξ : 𝔤[n]) {v : Fin (n + 1) �
     ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
     ComplexProjectiveSpace.homeomorphProjectivization_symm_mk_eq_mk_inv_norm_smul,
     ComplexProjectiveSpace.unitaryMomentMap_mk_apply]
-  simp only [LinearEquiv.coe_coe, LieEquiv.coe_toLinearEquiv, map_smul, toEuclideanCLM_toLp,
+  simp only [LinearEquiv.coe_toLinearMap, LieEquiv.coe_toLinearEquiv, map_smul, toEuclideanCLM_toLp,
     inner_smul_left, inner_smul_right, smul_eq_mul]
   rw [← Complex.ofReal_inv, Complex.conj_ofReal, ← mul_assoc, ← Complex.ofReal_mul,
     Complex.im_ofReal_mul]

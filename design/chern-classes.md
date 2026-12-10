@@ -122,7 +122,7 @@ prerequisites (#806–#810), which `DESIGN.md` listed.
 ### The cohomology ring of $\mathbb CP^n$ by the Thom isomorphism
 
 Tau Ceti has the additive cohomology of $\mathbb CP^n$ only
-(`AlgebraicTopology/Cellular/ComplexProjective/Cohomology.lean`). For a
+(`AlgebraicTopology/Cellular/ComplexProjective/Cohomology/Basic.lean`). For a
 complex vector space $V$ of dimension $n+1$ let $T\to\mathbb P(V)$ be the
 tautological line. The complement of its zero section is $V\setminus\{0\}$,
 which is a sphere of dimension $2n+1$ up to homotopy. In the long exact
@@ -426,14 +426,13 @@ In the namespace `TopCat`, for `X : TopCat.{0}`, with
 ### `AlgebraicTopology/Cohomology/ChangeOfValues.lean`
 
 The change of cochain values in singular cohomology, in the namespace
-`TopCat`, for any abelian `C`, the counterpart of Tau Ceti's
-`singularCohomologyChainCoefficientIso`:
+`TopCat`, for any abelian `C`, is Tau Ceti's: `singularCohomologyValueMap X k g n`
+for `g : M ⟶ M'`, the map on cohomology of
+`ChainComplex.linearYonedaObjMap k g`, with `_id`, `_comp` and `_naturality`,
+and `singularCohomologyValueIso X k e n` for `e : M ≅ M'`
+(`TauCeti/AlgebraicTopology/Cohomology/Basic.lean`). This file adds:
 
-- `singularCohomologyValueMap X R k g n` for `g : M ⟶ M'`, the map on
-  cohomology of `ChainComplex.linearYonedaObjMap k g`, with its value on a
-  cocycle class, `_id`, `_comp` and `_naturality` (it commutes with
-  `singularCohomologyMap f`).
-- `singularCohomologyValueIso X R k e n` for `e : M ≅ M'`.
+- `singularCohomologyValueMap_homologyπ`: its value on a cocycle class.
 - `singularCup_singularCohomologyValueMap`: if `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`, the
   change of values carries the cup product along `μ` to the cup product
   along `μ'`.
@@ -565,17 +564,19 @@ in `TauCeti/Topology/FiberBundle/Proper.lean`, which this file imports.
 
 ### `LinearAlgebra/Projectivization/Basic.lean`
 
-`Projectivization.normalizedRep φ x`, the representative of a point `x` of
-`ℙ K V` on which a linear form `φ` is `1`, with its algebraic lemmas (that a
+Algebraic lemmas on Tau Ceti's `Projectivization.normalizedRep φ x`, the
+representative of a point `x` of `ℙ K V` on which a linear form `φ` is `1`,
+which Tau Ceti's file of the same path defines with its API (that a
 nonzero vector of a line spans it is Tau Ceti's
 `Projectivization.mem_submodule_iff`). The path is that of Tau Ceti's file
 with `linearProjectionDomain`, which it imports.
 
 ### `Topology/Algebra/Projectivization.lean`
 
-`Projectivization.continuousOn_normalizedRep`: for a continuous `φ`, the
-normalized representative is continuous on `linearProjectionDomain φ`. The
-path is that of Tau Ceti's file with `isOpen_linearProjectionDomain`.
+`Projectivization.continuousOn_normalizedRep`, that for a continuous `φ` the
+normalized representative is continuous on `linearProjectionDomain φ`, is
+Tau Ceti's, in its file of the same path, with
+`isOpen_linearProjectionDomain`.
 
 ### `Topology/Algebra/Module/Equiv/Submodule.lean`
 
@@ -643,7 +644,9 @@ had them; the move to `c9d170eed5a8` (#2025) deleted the copies.
 
 The changes of coefficients of `ChangeOfValues.lean`, `LinearCongr.lean` and
 Tau Ceti's `singularCohomologyChainCoefficientMap`, for the cohomology of a
-pair, in the namespace `TopPair`: `singularCohomologyChainCoefficientMap`,
+pair, in the namespace `TopPair`: Tau Ceti's
+`TopPair.singularCohomologyChainCoefficientMap`
+(`TauCeti/AlgebraicTopology/Cohomology/Relative.lean`), and the library's
 `singularCohomologyValueMap` and `singularCohomologyLinearCongr`, with
 `_naturality` (they commute with `TopPair.singularCohomologyMap f`; for
 `singularCohomologyValueMap` this is Tau Ceti's
@@ -929,27 +932,16 @@ coefficients. The file imports Tau Ceti's `Singular/Sphere.lean` and
 
 ### `Topology/VectorBundle/Orientation/Complex/Whitney.lean`
 
-The integral Whitney formula for Euler classes of complex bundles, in Tau
-Ceti's terms and namespace, which Tau Ceti's `Orientation/Whitney.lean`
-proves only when the Thom classes are fixed by any chosen classes of the
-model fibres:
+Tau Ceti now proves the integral Whitney formula for Euler classes of
+complex bundles in its file of the same path, and the library has no file
+for it:
 
-- that `TauCeti.complZeroPairCross` sends the local generators selected by
-  orientations `ω₁` and `ω₂` of the model fibres, of dimensions `m + 1` and
-  `n + 1`, to `(-1) ^ ((m + 1) * (n + 1))` times the generator selected by
-  `ω₁.prod ω₂` (`Orientation.complZeroPairCross_localCohomologyClass`, in
-  `AlgebraicTopology/Cohomology/Local/CrossOrientation.lean`); with the
-  fibrewise steps of `TauCeti.VectorBundleOrientation.thomClassOfModel_prod`
-  it gives `TauCeti.VectorBundleOrientation.eulerClass_prod`, with no sign
-  (an Euler class of odd rank is `2`-torsion), for
-  `TauCeti.VectorBundleOrientation.eulerClass` (in
-  `Topology/VectorBundle/Orientation/Whitney.lean`);
-- that the complex orientation of `E₁ ×ᵇ E₂` is the product of the complex
-  orientations, reindexed;
 - `TauCeti.complexEulerClass_prod`: `complexEulerClass (G₁ × G₂) (E₁ ×ᵇ E₂) =
   complexEulerClass G₁ E₁ ⌣ complexEulerClass G₂ E₂`, the cup product being
-  `singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom` on
-  classes with values in `ULift ℤ`, as in `eulerClass_thomClassOfModel_prod`.
+  `singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv
+  (ModuleCat.uliftTensorSelfIso ℤ).hom` on classes with values in `ULift ℤ`;
+  the library's `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`
+  gives it with `integralCoeffComul`.
 
 ### `Topology/VectorBundle/Orientation/Complex/Tensor.lean`
 
@@ -976,7 +968,8 @@ model fibres:
 
 ### `Topology/VectorBundle/FiniteRank/Tensor.lean`
 
-Beside Tau Ceti's `FiniteRank/Tensor.lean`, in Tau Ceti's terms only.
+Beside Tau Ceti's `FiniteRank/Tensor.lean`, in Tau Ceti's terms only. Tau
+Ceti's file has:
 
 - `TauCeti.FiniteRankBundleCore.tensorFiberEquiv` and
   `continuous_tensorFiberEquiv`: the fibres of `FiniteRankBundleCore.tensor A D`

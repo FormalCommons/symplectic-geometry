@@ -699,6 +699,50 @@ theorem exists_isOpen_band_strips_subset_of_mem_nhdsSet {ℓ₀ ℓ₁ r₁ r₂
   · rw [abs_le]
     constructor <;> linarith [hx.1.1, hx.1.2]
 
+/-- The bound in value of `SymplecticGeometry.exists_shapeFoliation_bounded_below`: the glued
+family `ψ'` lies above the chain `C` at `ℓ` or at `b`, which lies above the members of `χ` of
+labels in `[a, ℓ - εc]`; and a member of label below `a` is within `ε / 4` of `χ a`. Next to
+`ℓ₀` there is nothing to show, as `s < ε`. -/
+private theorem shapeFoliation_val_le {χ C T₀ T₁ ψ' : ℝ → ℝ → ℝ} {q : ℝ → ℝ}
+    {ℓ₀ ℓ₁ r₁ r₂ a b s εc ε w₂ : ℝ} (ha : a = ℓ₀ + s) (hb : b = ℓ₁ - s) (hab : a < b)
+    (hs0 : 0 < s) (hsε : s ≤ ε / 4) (hεc0 : 0 < εc) (hεc : εc ≤ ε / 4)
+    (hsw₂ : s ≤ w₂) (hq0 : ∀ ℓ, 0 ≤ q ℓ)
+    (hu₂ : ∀ k ≤ 2, ∀ r ∈ Icc r₁ r₂, ∀ ℓ ∈ Icc ℓ₀ ℓ₁, ∀ ℓ' ∈ Icc ℓ₀ ℓ₁, |ℓ' - ℓ| ≤ w₂ →
+      |iteratedDeriv k (χ ℓ') r - iteratedDeriv k (χ ℓ) r| < ε / 4)
+    (hCval : ∀ ℓ ∈ Icc a b, ∀ ℓ' ∈ Icc a (ℓ - εc), ∀ r ∈ Icc r₁ r₂, χ ℓ' r - εc ≤ C ℓ r)
+    (hloc' : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂,
+      (x.1 ∈ Icc ℓ₀ a ∧ Function.uncurry ψ' =ᶠ[𝓝 x] Function.uncurry T₀) ∨
+      (x.1 ∈ Icc a b ∧
+        Function.uncurry ψ' =ᶠ[𝓝 x] Function.uncurry fun ℓ r ↦ C ℓ r + q ℓ) ∨
+      (x.1 ∈ Icc b ℓ₁ ∧ Function.uncurry ψ' =ᶠ[𝓝 x] Function.uncurry T₁))
+    (hT₁m : ∀ x ∈ Icc b ℓ₁ ×ˢ Icc r₁ r₂, ∃ ℓ'',
+      max (C b x.2 + q x.1) (χ ℓ'' x.2) ≤ T₁ x.1 x.2) :
+    ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂, ∀ ℓ' ∈ Icc ℓ₀ (x.1 - ε), χ ℓ' x.2 - ε / 2 ≤ ψ' x.1 x.2 := by
+  have hMQ : Icc a b ⊆ Icc ℓ₀ ℓ₁ := Icc_subset_Icc (by linarith) (by linarith)
+  intro x hx ℓ' hℓ'
+  have hr' : x.2 ∈ Icc r₁ r₂ := hx.2
+  obtain ⟨ℓc, hℓc, hℓcx, hCle⟩ : ∃ ℓc ∈ Icc a b, x.1 - s ≤ ℓc ∧ C ℓc x.2 ≤ ψ' x.1 x.2 := by
+    rcases hloc' x hx with ⟨h1, -⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · linarith [hℓ'.1, hℓ'.2, h1.2]
+    · refine ⟨x.1, h1, by linarith, ?_⟩
+      rw [h2.uncurry_left.eq_of_nhds]
+      linarith [hq0 x.1]
+    · obtain ⟨ℓ'', hv₁⟩ := hT₁m x ⟨h1, hr'⟩
+      refine ⟨b, ⟨hab.le, le_rfl⟩, by linarith [hx.1.2], ?_⟩
+      rw [h2.uncurry_left.eq_of_nhds]
+      linarith [le_max_left (C b x.2 + q x.1) (χ ℓ'' x.2), hq0 x.1]
+  have hℓ'' : max a ℓ' ∈ Icc a (ℓc - εc) :=
+    ⟨le_max_left _ _, max_le (by linarith [hℓ'.1, hℓ'.2]) (by linarith [hℓ'.2])⟩
+  have hdist : |ℓ' - max a ℓ'| ≤ w₂ := by
+    refine (abs_le.2 ⟨?_, by linarith [le_max_right a ℓ']⟩).trans hsw₂
+    linarith [max_le (show a ≤ ℓ' + s by linarith [hℓ'.1]) (show ℓ' ≤ ℓ' + s by linarith)]
+  have h₁ := hCval ℓc hℓc (max a ℓ') hℓ'' x.2 hr'
+  have h₂ := (abs_lt.1 (hu₂ 0 (by norm_num) x.2 hr' (max a ℓ')
+    (hMQ ⟨hℓ''.1, hℓ''.2.trans (by linarith [hℓc.2])⟩) ℓ'
+    ⟨hℓ'.1, by linarith [hℓ'.2, hx.1.2]⟩ hdist)).2
+  simp only [iteratedDeriv_zero] at h₂
+  linarith
+
 /-- **A strictly increasing smooth family of `i`-convex shapes with prescribed ends.** Let
 `Q = [ℓ₀, ℓ₁] × [r₁, r₂]` with `0 < r₁`, `ℓ₀ < ℓ₁` and `r₁ < r₂`, and let `E` be the part
 `{ℓ₀, ℓ₁} × [r₁, r₂] ∪ [ℓ₀, ℓ₁] × {r₂}` of its boundary. Let `χ : ℝ → ℝ → ℝ` be a family of
@@ -753,7 +797,6 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
   -- lie in `U'`, with `s` at most `w`, `w₂` and `ε / 4`.
   obtain ⟨s, ⟨hs0, hsw'⟩, hs3, hLU, hRU⟩ := hstrip (min w (min w₂ (ε / 4))) (by positivity)
   have hsw : s ≤ w := hsw'.trans (min_le_left _ _)
-  have hsw₂ : s ≤ w₂ := hsw'.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hsε : s ≤ ε / 4 := hsw'.trans ((min_le_right _ _).trans (min_le_right _ _))
   set a := ℓ₀ + s
   set b := ℓ₁ - s
@@ -795,11 +838,10 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
   have hεq : εc < q b := ((min_le_left _ _).trans (min_le_left _ _)).trans_lt (by linarith)
   have hεg : εc ≤ g / 4 := (min_le_left _ _).trans (min_le_right _ _)
   have hεc : εc ≤ ε / 4 := min_le_right _ _
-  have hab' : ∀ x ∈ Icc a b ×ˢ Icc r₁ r₂, x ∈ Q := fun x hx ↦ ⟨hMQ hx.1, hx.2⟩
   obtain ⟨C, hCs, hCc, hCℓ, ⟨hCa, hCaχ⟩, hCb, hCbup, hCblow, hCclose, hCval, hCslope⟩ :=
-    exists_monotone_shapeChain (τ := τ / 4) hr₁ hab hr₁₃ (fun x hx ↦ hC2 x (hab' x hx))
-      (fun x hx ↦ hc x (hab' x hx))
-      (fun k hk ↦ (hcont k hk).mono fun x hx ↦ hab' x hx) hU'o
+    exists_monotone_shapeChain (τ := τ / 4) hr₁ hab hr₁₃
+      (fun x hx ↦ hC2 x ⟨hMQ hx.1, hx.2⟩) (fun x hx ↦ hc x ⟨hMQ hx.1, hx.2⟩)
+      (fun k hk ↦ (hcont k hk).mono fun x hx ↦ ⟨hMQ hx.1, hx.2⟩) hU'o
       (union_subset (fun x hx ↦ hLU ⟨by rw [hx.1]; exact right_mem_Icc.2 hℓa.le, hx.2⟩)
         fun x hx ↦ hBU ⟨hMQ hx.1, hx.2⟩) hsm'
       (fun x hx ↦ hmono' x (hBU ⟨hMQ hx.1, hx.2⟩)) (by positivity) hε0
@@ -893,33 +935,9 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
         exact (abs_sub_le _ (iteratedDeriv k (χ b) x.2) _).trans_lt (by linarith)
       · exact (hstep ℓ' (hRQ hℓ'm) ⟨by linarith [h1.2, hℓ'm.1], by linarith [h1.1, hℓ'm.2]⟩
           k hk).trans (by linarith)
-  -- The bound in value: `ψ' ℓ` lies above the chain at `ℓ` or at `b`, which lies above the
-  -- members of `χ` of labels in `[a, ℓ - εc]`; and a member of label below `a` is within `ε / 4`
-  -- of `χ a`. Next to `ℓ₀` there is nothing to show, as `s < ε`.
-  have hval : ∀ x ∈ Q, ∀ ℓ' ∈ Icc ℓ₀ (x.1 - ε), χ ℓ' x.2 - ε / 2 ≤ ψ' x.1 x.2 := by
-    intro x hx ℓ' hℓ'
-    have hr' : x.2 ∈ Icc r₁ r₂ := hx.2
-    obtain ⟨ℓc, hℓc, hℓcx, hCle⟩ : ∃ ℓc ∈ Icc a b, x.1 - s ≤ ℓc ∧ C ℓc x.2 ≤ ψ' x.1 x.2 := by
-      rcases hloc' x hx with ⟨h1, -⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · linarith [hℓ'.1, hℓ'.2, h1.2]
-      · refine ⟨x.1, h1, by linarith, ?_⟩
-        rw [h2.uncurry_left.eq_of_nhds]
-        linarith [hq0 x.1]
-      · obtain ⟨ℓ'', -, -, hv₁, -⟩ := hT₁m x ⟨h1, hr'⟩
-        refine ⟨b, ⟨hab.le, le_rfl⟩, by linarith [hx.1.2], ?_⟩
-        rw [h2.uncurry_left.eq_of_nhds]
-        linarith [le_max_left (C b x.2 + q x.1) (χ ℓ'' x.2), hq0 x.1]
-    have hℓ'' : max a ℓ' ∈ Icc a (ℓc - εc) :=
-      ⟨le_max_left _ _, max_le (by linarith [hℓ'.1, hℓ'.2]) (by linarith [hℓ'.2])⟩
-    have hdist : |ℓ' - max a ℓ'| ≤ w₂ := by
-      refine (abs_le.2 ⟨?_, by linarith [le_max_right a ℓ']⟩).trans hsw₂
-      linarith [max_le (show a ≤ ℓ' + s by linarith [hℓ'.1]) (show ℓ' ≤ ℓ' + s by linarith)]
-    have h₁ := hCval ℓc hℓc (max a ℓ') hℓ'' x.2 hr'
-    have h₂ := (abs_lt.1 (hu₂ 0 (by norm_num) x.2 hr' (max a ℓ')
-      (hMQ ⟨hℓ''.1, hℓ''.2.trans (by linarith [hℓc.2])⟩) ℓ'
-      ⟨hℓ'.1, by linarith [hℓ'.2, hx.1.2]⟩ hdist)).2
-    simp only [iteratedDeriv_zero] at h₂
-    linarith
+  have hval := shapeFoliation_val_le rfl rfl hab hs0 hsε hε0 hεc
+    (hsw'.trans ((min_le_right _ _).trans (min_le_left _ _))) hq0 hu₂ hCval hloc'
+    fun x hx ↦ let ⟨ℓ'', _, _, hv₁, _⟩ := hT₁m x hx; ⟨ℓ'', hv₁⟩
   -- The bound in slope: at each point `ψ' ℓ` has the slope of a member of `χ` of label in
   -- `[ℓ₀, a]`, or that of the chain, or at least the smaller of the slopes of `C b` and of a
   -- member of label in `[b, ℓ₁]`; the chain has slope above that of a member up to `εc`.
@@ -953,9 +971,7 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
   refine ⟨fun ℓ r ↦ ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r, hψs.mono fun x hx ↦ ?_, hψc, hψℓ,
     blend_eventuallyEq_nhdsSet_union hψ'E hρ0, fun ℓ hℓ ℓ' hℓ' r hr' ↦ ?_,
     fun ℓ hℓ r hr' μ hμ ↦ ?_⟩
-  · rcases lt_or_ge x.2 r₃ with h | h
-    · exact Or.inl ⟨mem_univ _, h⟩
-    · exact Or.inr (hBU ⟨hx.1, h, hx.2.2⟩)
+  · exact (lt_or_ge x.2 r₃).imp (fun h ↦ ⟨mem_univ _, h⟩) fun h ↦ hBU ⟨hx.1, h, hx.2.2⟩
   · have h₁ := hval (ℓ, r) ⟨hℓ, hr'⟩ ℓ' hℓ'
     have h₂ := (abs_lt.1 (hψv (ℓ, r) ⟨hℓ, hr'⟩)).1
     simp only at h₁ h₂ ⊢

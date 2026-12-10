@@ -284,7 +284,7 @@ theorem spectralSubspace_toLin'_toMatrix {ι : Type*} [Fintype ι] [DecidableEq 
   rw [← spectralSubspace_conj]
   congr 1
   ext v i
-  simp [Matrix.toLin'_apply, LinearEquiv.conj_apply, LinearMap.toMatrix_apply]
+  simp [LinearEquiv.conj_apply, LinearMap.toMatrix_apply]
 
 /-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
 under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
@@ -295,7 +295,7 @@ theorem spectralSubspace_toEuclideanLin {ι : Type*} [Fintype ι] [DecidableEq �
         ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
   rw [← spectralSubspace_conj]
   refine congrArg (spectralSubspace · S) (LinearMap.ext fun v => ?_)
-  simp [LinearEquiv.conj_apply_apply, Matrix.toLin'_apply, Matrix.toLpLin_apply]
+  simp [LinearEquiv.conj_apply_apply, Matrix.toLpLin_apply]
 
 /-- The matrix of `A` in a basis `b` has spectral subspace `⊤` for `S` if and only if `A` has. -/
 theorem spectralSubspace_toLin'_toMatrix_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -559,7 +559,8 @@ theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top {C : Matrix ι 
   have h := spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hC (sub_nonneg.2 hs.2)
     hs.1 (sub_add_cancel 1 s)
   convert h using 2
-  rw [map_sub, map_smul, map_smul, toLin'_one, Module.End.one_eq_id]
+  rw [map_sub, map_smul, map_smul, toLin'_apply' (1 : Matrix ι ι ℝ), mulVecLin_one,
+    Module.End.one_eq_id]
   match_scalars <;> ring
 
 /-- If all complex eigenvalues of a real square matrix `B` have real part in `(a, b)`, where

@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 import SymplecticGeometry.Analysis.Complex.RealFunctional
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.QuadraticForm.AlgClosed
+import Mathlib.LinearAlgebra.Matrix.Dual
 import TauCeti.Analysis.Analytic.Inverse
 import TauCeti.Analysis.Complex.BranchLogRoot
 

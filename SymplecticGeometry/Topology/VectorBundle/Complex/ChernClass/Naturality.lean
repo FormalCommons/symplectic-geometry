@@ -118,7 +118,7 @@ theorem singularCohomologyMap_map_projectiveBundleClass [FiniteDimensional ℂ G
     {φ : ∀ b, E b ≃L[ℂ] E' b}
     (hφ : Continuous fun v : TotalSpace G E ↦ TotalSpace.mk' G' v.proj (φ v.proj v.snd)) :
     TopCat.singularCohomologyMap
-        (TopCat.ofHom ((ProjectiveBundle.map φ hφ : _ ≃ₜ _) : C(_, ProjectiveBundle ℂ G' E')))
+        (TopCat.ofHom (ProjectiveBundle.map φ hφ).toContinuousMap)
         2 (projectiveBundleClass G' E') = projectiveBundleClass G E :=
   singularCohomologyMap_projectiveBundleClass_of_fiberwise
     (φ := ProjectiveBundle.tautologicalMapEquiv hφ)

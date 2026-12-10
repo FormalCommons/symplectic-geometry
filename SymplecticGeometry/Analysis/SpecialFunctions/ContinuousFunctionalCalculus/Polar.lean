@@ -36,7 +36,7 @@ open Ring
 
 variable {A : Type*} [PartialOrder A] [Ring A] [StarRing A] [StarOrderedRing A]
   [TopologicalSpace A] [Algebra ℝ A] [ContinuousFunctionalCalculus ℝ A IsSelfAdjoint]
-  [NonnegSpectrumClass ℝ A] [IsSemitopologicalRing A] [T2Space A]
+  [IsSemitopologicalRing A] [T2Space A]
 
 namespace Units
 

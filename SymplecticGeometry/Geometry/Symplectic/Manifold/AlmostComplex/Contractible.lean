@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
-public import TauCeti.Topology.Homotopy.HomotopyEquiv
+public import TauCeti.Topology.Homotopy.HomotopyEquiv.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Contractible
-import SymplecticGeometry.Topology.Homotopy.Subtype
+import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
 # Contractible spaces of tame and compatible almost complex structures on a manifold
@@ -190,8 +190,8 @@ noncomputable def compatibleCayleyContraction (h₀ : σ.Compatible J₀)
     (ContinuousMap.id {J : SmoothAlmostComplexStructure I M // σ.Compatible J}).HomotopyRel
       (ContinuousMap.const _ ⟨J₀, h₀⟩) {⟨J₀, h₀⟩} :=
   letI := SmoothAlmostComplexStructure.frameTopology e U hU
-  (h₀.cayleyContraction e U hU hcover).restrictSubtype (fun _ hJ ↦ hJ.tames) h₀
-    fun t J hJ ↦ by
+  ContinuousMap.HomotopyRel.restrictSubtype (fun _ hJ ↦ hJ.tames) h₀
+    (h₀.cayleyContraction e U hU hcover) fun t J hJ ↦ by
       rw [h₀.cayleyContraction_apply e U hU hcover]
       exact h₀.compatible_cayleyPath hJ _
 

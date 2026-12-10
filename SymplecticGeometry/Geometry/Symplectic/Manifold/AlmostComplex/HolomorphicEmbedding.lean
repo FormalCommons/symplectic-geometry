@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 /-!
 # Real forms of holomorphic embeddings and almost complex structures

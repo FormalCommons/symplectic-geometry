@@ -76,7 +76,7 @@ theorem pairedWedge_curryLeftTopological_wedgePow_eq_zero [Module.Finite ℝ E] 
         (curryLeftTopological (n := 2 * n + 1) (wedgePow ω (n + 1)) v) w = 0 := by
     have key := curryLeftTopological_pairedWedge_add_pairedWedge_curryLeftTopological γ
       (wedgePow ω (n + 1)) v w
-    rwa [h0, curryLeftTopological_apply_apply, coe_zero, Pi.zero_apply, zero_add, hγ,
+    rwa [h0, curryLeftTopological_apply_apply, FunLike.coe_zero, Pi.zero_apply, zero_add, hγ,
       zero_mul] at key
   -- The power rule `ι_v (ω ^ (n + 1)) = (n + 1) ι_v ω ∧ ω ^ n`.
   ext w

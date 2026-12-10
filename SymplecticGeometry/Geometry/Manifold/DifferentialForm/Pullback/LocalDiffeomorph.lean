@@ -572,7 +572,7 @@ theorem exists_mpullback_sub_eq_mextDerivₗ_of_partialDiffeomorph [IsManifold I
     refine (((e.isLocalDiffeomorphAt I I' ∞ (hWe hz)).mextDeriv_apply_eq_iff (by simp)
       (φ := RoughForm.ofFunction I' K₀) (ψ := TauCeti.mpullback I' I' Φ θ.val - θ.val)
       (contMDiffAt_ofFunction_iff.2 ((hK₀s _).of_le (by simp)))).2 ?_).symm
-    rw [mpullback_ofFunction, mpullback_sub, Pi.sub_apply,
+    rw [mpullback_ofFunction, map_sub, Pi.sub_apply,
       ← mpullback_comp_at (e.mdifferentiableAt (by simp) (hWe hz))
         (Φ.contMDiff.mdifferentiable (by simp) _), hθk z hz]
     -- Near `z`, `K₀ ∘ e` is `k`.

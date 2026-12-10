@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Lie.Complexification.Polar
 public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant

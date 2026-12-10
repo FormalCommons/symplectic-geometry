@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 public import TauCeti.Analysis.Matrix.Normed
 public import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
-public import TauCeti.Geometry.Manifold.Riemannian.Codifferential
+public import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartialDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
@@ -72,7 +72,7 @@ need a smooth manifold and `n = ∞`.
   from its inner products with the basis (`eq_sum_inv_mulVec_formInnerInChart`).
 
 The proof of `hodgeStarInChart_apply_eq_sum` follows that of Tau Ceti's private lemma
-`TauCeti.hodgeStar_symmL_apply` (`Geometry/Manifold/Riemannian/HodgeStar.lean`), with the
+`TauCeti.hodgeStar_symmL_apply` (`Geometry/Manifold/Riemannian/HodgeStar/Basic.lean`), with the
 differential of `ψ.symm` in place of the inverse of a tangent trivialization. The proofs of
 `exists_hodgeStarInChart_apply_eq` and `contDiffOn_hodgeStarInChart` adapt that of Tau Ceti's
 `TauCeti.RoughForm.contMDiffAt_hodgeStar`, with the chart in place of the trivialization: the star

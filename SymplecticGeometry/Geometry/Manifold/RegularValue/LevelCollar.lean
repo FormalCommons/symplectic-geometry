@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Deformation
 public import SymplecticGeometry.Topology.Order.Sublevel
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 
 /-!
 # The collar of a regular level set

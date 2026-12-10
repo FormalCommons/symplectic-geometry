@@ -342,7 +342,7 @@ theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (
         localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set Z) r) ≫
       localHomologyCross (x, y) z pq r n hn ≫
         localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-          ((Homeomorph.prodAssoc X Y Z : (X × Y) × Z ≃ₜ X × Y × Z) : C((X × Y) × Z, X × Y × Z))
+          (Homeomorph.prodAssoc X Y Z).toContinuousMap
           (by rintro ⟨⟨a, b⟩, c⟩ h; simpa [and_assoc] using h) n =
       (α_ _ _ _).hom ≫
         (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ◁
@@ -351,8 +351,7 @@ theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (
   -- The two ambient maps from `(X ⊗ Y) ⊗ Z` to `X × (Y × Z)` agree.
   have hK₁ : ((TopCat.tensorObjIsoProd X Y).hom ⊗ₘ 𝟙 (TopCat.of Z)) ≫
       (TopCat.tensorObjIsoProd (X × Y) Z).hom ≫
-        TopCat.ofHom ((Homeomorph.prodAssoc X Y Z : (X × Y) × Z ≃ₜ X × Y × Z) :
-          C((X × Y) × Z, X × Y × Z)) =
+        TopCat.ofHom (Homeomorph.prodAssoc X Y Z).toContinuousMap =
       (α_ (TopCat.of X) (TopCat.of Y) (TopCat.of Z)).hom ≫
         (𝟙 (TopCat.of X) ⊗ₘ (TopCat.tensorObjIsoProd Y Z).hom) ≫
           (TopCat.tensorObjIsoProd X (Y × Z)).hom := by
@@ -426,7 +425,7 @@ theorem ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom {E E' : T
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E'] [NormedSpace ℝ E']
     (f : E ≃L[ℝ] E') (k : ℕ) :
     TopPair.singularHomologyMap f.complZeroPairIso.hom (ModuleCat.of ℤ (ULift.{0} ℤ)) k =
-      TauCeti.localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ((f : E →L[ℝ] E') : C(E, E'))
+      TauCeti.localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (f : E →L[ℝ] E').toContinuousMap
         (fun a ha ↦ by simpa using ha) k := by
   rw [complZeroPairIso_hom]
   exact (TauCeti.localHomologyMap_def _ _ _ _).symm
@@ -491,7 +490,7 @@ theorem cross_map_complZeroPairIso (hE : finrank ℝ E = m + 1) (hF : finrank �
     ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom,
     ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom]
   have hn := localHomologyMap_tensorHom_localHomologyMap_localHomologyCross_apply
-    ((f : E →L[ℝ] E') : C(E, E')) ((g : F →L[ℝ] F') : C(F, F'))
+    (f : E →L[ℝ] E').toContinuousMap (g : F →L[ℝ] F').toContinuousMap
     (x := 0) (x' := 0) (y := 0) (y' := 0)
     (fun a ha ↦ by simpa using ha) (fun a ha ↦ by simpa using ha) (m + 1) (n + 1) (d + 1) hd
     (z.val ⊗ₜ z'.val)
@@ -526,9 +525,9 @@ theorem map_prodAssoc_cross {e f : ℕ} (hE : finrank ℝ E = m + 1) (hF : finra
   specialize h (z.val ⊗ₜ z'.val)
   simp only [ModuleCat.MonoidalCategory.whiskerRight_apply,
     ModuleCat.MonoidalCategory.associator_hom_apply] at h
-  rw [localHomologyMap_congr _ (j₁ := ((Homeomorph.prodAssoc E F G : (E × F) × G ≃ₜ E × F × G) :
-    C((E × F) × G, E × F × G))) (j₂ := ((ContinuousLinearEquiv.prodAssoc ℝ E F G :
-    (E × F) × G →L[ℝ] E × F × G) : C((E × F) × G, E × F × G))) (ContinuousMap.ext fun _ ↦ rfl),
+  rw [localHomologyMap_congr _ (j₁ := (Homeomorph.prodAssoc E F G).toContinuousMap)
+    (j₂ := (ContinuousLinearEquiv.prodAssoc ℝ E F G :
+      (E × F) × G →L[ℝ] E × F × G).toContinuousMap) (ContinuousMap.ext fun _ ↦ rfl),
     ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
   simp only [Prod.mk_zero_zero] at h
   exact h

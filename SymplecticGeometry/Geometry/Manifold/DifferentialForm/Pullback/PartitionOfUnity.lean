@@ -100,18 +100,18 @@ theorem mextDeriv_sum_finsupport_smul_mpullback_apply [IsManifold IX 2 X] [IsMan
           (v ∘ Fin.cast (show 0 + 1 + k = k + 1 by omega)) := by
   rw [SmoothPartitionOfUnity.mextDeriv_sum_finsupport_smul hb.continuous.continuousAt fun i _ ↦
       (hρ.isSmoothForm_fun_smul_mpullback (hU i) hb (hg i) le_rfl (by simp) hφs).of_le (by simp),
-    ContinuousAlternatingMap.sum_apply]
+    sum_apply]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hxU : b x ∈ U i := hρ i ((ρ.mem_fintsupport_iff (b x) i).mp hi)
   have hpull := (hφs.contMDiff (g i x)).mpullback_form (hg i x hxU) (by simp)
   have hclosed : mextDeriv (mpullback IX IZ (g i) φ) x = 0 := by
     rw [← mpullback_mextDeriv_at ((hg i x hxU).of_le (by simp))
-      ((hφs.contMDiff (g i x)).of_le (by simp)), hφ, mpullback_zero, Pi.zero_apply]
+      ((hφs.contMDiff (g i x)).of_le (by simp)), hφ, map_zero, Pi.zero_apply]
   -- The term is the pointwise product `(ρ i ∘ b) • (g i)^* φ` of the Leibniz rule.
   have hleib : mextDeriv (fun y ↦ ρ i (b y) • mpullback IX IZ (g i) φ y) x v = _ :=
     mextDeriv_fun_smul (f := ρ i ∘ b)
       (((ρ i).contMDiff.comp hb).mdifferentiableAt (by simp)) (hpull.mdifferentiableAt (by simp)) v
-  rw [hleib, hclosed, ContinuousAlternatingMap.coe_zero, Pi.zero_apply, mul_zero, add_zero]
+  rw [hleib, hclosed, FunLike.coe_zero, Pi.zero_apply, mul_zero, add_zero]
 
 end TauCeti
 

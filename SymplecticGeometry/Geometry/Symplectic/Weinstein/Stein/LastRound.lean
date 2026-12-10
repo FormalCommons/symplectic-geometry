@@ -54,6 +54,164 @@ variable [T2Space M] {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M} {X₀ : (x : M) → 
   {f₀ : M → ℝ} {b : ℕ → ℝ} {x₀ : Σ β, SteinInductionState ω₀ X₀ f₀ b β} {p : ℕ → M}
   {u β' : ℕ → ℝ}
 
+variable (x₀ p u β') in
+/-- The forms of the record with finitely many rounds. -/
+private noncomputable def lastω (N : ℕ) : ℕ → unitInterval → SmoothTwoForm 𝓘(ℝ, E) M :=
+  fun n t ↦ if n < 2 * N then pieceω x₀ p u β' n t else (iterate x₀ p u β' N).2.S.σ
+
+variable (x₀ p u β') in
+/-- The fields of the record with finitely many rounds. -/
+private noncomputable def lastX (N : ℕ) :
+    ℕ → unitInterval → Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
+  fun n t ↦ if n < 2 * N then pieceX x₀ p u β' n t
+    else (iterate x₀ p u β' N).2.S.isWeinsteinStructure.fieldSection
+
+variable (x₀ p u β') in
+/-- The functions of the record with finitely many rounds, with end step `ft`. -/
+private noncomputable def lastf (N : ℕ) (ft : unitInterval → M → ℝ) :
+    ℕ → unitInterval → M → ℝ :=
+  fun n t ↦ if n < 2 * N then piecef x₀ p u β' n t else if n = 2 * N then ft t else ft 1
+
+variable (x₀ p u β') in
+/-- The barriers of the record with finitely many rounds, with end barrier `cE`. -/
+private noncomputable def lastc (N : ℕ) (cE : ℕ → unitInterval → ℝ) :
+    ℕ → ℕ → unitInterval → ℝ :=
+  fun n j t ↦ if n < 2 * N then piecec x₀ p u β' n j t else if n = 2 * N then cE j t else cE j 1
+
+variable (x₀ p u β') in
+/-- The almost complex structures of the record with finitely many rounds. -/
+private noncomputable def lastJ (N : ℕ) (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) :
+    ℕ → SmoothAlmostComplexStructure 𝓘(ℝ, E) M :=
+  fun n ↦ if n < 2 * N then pieceJ x₀ p u β' n else J'
+
+variable (x₀ p u β') in
+/-- The open sets of the record with finitely many rounds. -/
+private noncomputable def lastG (N : ℕ) : ℕ → Opens M :=
+  fun n ↦ if n < 2 * N then pieceOpens x₀ p u β' n else ⊤
+
+/-- The levels of the record with finitely many rounds. -/
+private noncomputable def laste {N : ℕ}
+    (hcan : ∀ k < N, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) : ℕ → ℝ :=
+  fun n ↦ if h : n < 2 * N then ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2) (by omega))).ρ 1
+    else n
+
+private theorem lastω_of_lt {N : ℕ} (n) (h : n < 2 * N) :
+    lastω x₀ p u β' N n = pieceω x₀ p u β' n := by
+  funext t; simp only [lastω, h, ↓reduceIte]
+
+private theorem lastω_of_ge {N : ℕ} (n) (h : 2 * N ≤ n) :
+    lastω x₀ p u β' N n = fun _ ↦ (iterate x₀ p u β' N).2.S.σ := by
+  funext t; simp only [lastω, not_lt.2 h, ↓reduceIte]
+
+private theorem lastX_of_lt {N : ℕ} (n t) (h : n < 2 * N) :
+    lastX x₀ p u β' N n t = pieceX x₀ p u β' n t := by
+  simp only [lastX, h, ↓reduceIte]
+
+private theorem coe_lastX_of_ge {N : ℕ} (n t) (h : 2 * N ≤ n) :
+    ⇑(lastX x₀ p u β' N n t) = (iterate x₀ p u β' N).2.S.X := by
+  simp only [lastX, not_lt.2 h, ↓reduceIte, IsWeinsteinStructure.coe_fieldSection]
+
+private theorem lastf_of_lt {N : ℕ} {ft : unitInterval → M → ℝ} (n) (h : n < 2 * N) :
+    lastf x₀ p u β' N ft n = piecef x₀ p u β' n := by
+  funext t; simp only [lastf, h, ↓reduceIte]
+
+private theorem lastf_two_mul {N : ℕ} {ft : unitInterval → M → ℝ} :
+    lastf x₀ p u β' N ft (2 * N) = ft := by
+  funext t; simp [lastf]
+
+private theorem lastf_of_gt {N : ℕ} {ft : unitInterval → M → ℝ} (n) (h : 2 * N < n) :
+    lastf x₀ p u β' N ft n = fun _ ↦ ft 1 := by
+  funext t; simp [lastf, not_lt.2 h.le, h.ne']
+
+private theorem lastf_one_of_ge {N : ℕ} {ft : unitInterval → M → ℝ} (n) (h : 2 * N ≤ n) :
+    lastf x₀ p u β' N ft n 1 = ft 1 := by
+  rcases h.eq_or_lt with rfl | h
+  · rw [lastf_two_mul]
+  · rw [lastf_of_gt n h]
+
+variable (x₀ p u β') in
+private theorem exists_lastf_eq {N : ℕ} {ft : unitInterval → M → ℝ} (n t) (h : 2 * N ≤ n) :
+    ∃ s, lastf x₀ p u β' N ft n t = ft s := by
+  rcases h.eq_or_lt with rfl | h
+  · exact ⟨t, by rw [lastf_two_mul]⟩
+  · exact ⟨1, by rw [lastf_of_gt n h]⟩
+
+private theorem lastc_of_lt {N : ℕ} {cE : ℕ → unitInterval → ℝ} (n) (h : n < 2 * N) :
+    lastc x₀ p u β' N cE n = piecec x₀ p u β' n := by
+  funext j t; simp only [lastc, h, ↓reduceIte]
+
+private theorem lastc_two_mul {N : ℕ} {cE : ℕ → unitInterval → ℝ} :
+    lastc x₀ p u β' N cE (2 * N) = cE := by
+  funext j t; simp [lastc]
+
+private theorem lastc_of_gt {N : ℕ} {cE : ℕ → unitInterval → ℝ} (n) (h : 2 * N < n) :
+    lastc x₀ p u β' N cE n = fun j _ ↦ cE j 1 := by
+  funext j t; simp [lastc, not_lt.2 h.le, h.ne']
+
+private theorem lastc_one_of_ge {N : ℕ} {cE : ℕ → unitInterval → ℝ} (n j) (h : 2 * N ≤ n) :
+    lastc x₀ p u β' N cE n j 1 = cE j 1 := by
+  rcases h.eq_or_lt with rfl | h
+  · rw [lastc_two_mul]
+  · rw [lastc_of_gt n h]
+
+private theorem lastJ_of_lt {N : ℕ} {J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} (n)
+    (h : n < 2 * N) : lastJ x₀ p u β' N J' n = pieceJ x₀ p u β' n := by
+  simp only [lastJ, h, ↓reduceIte]
+
+private theorem lastJ_of_ge {N : ℕ} {J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} (n)
+    (h : 2 * N ≤ n) : lastJ x₀ p u β' N J' n = J' := by
+  simp only [lastJ, not_lt.2 h, ↓reduceIte]
+
+private theorem lastG_of_lt {N : ℕ} (n) (h : n < 2 * N) :
+    lastG x₀ p u β' N n = pieceOpens x₀ p u β' n := by
+  simp only [lastG, h, ↓reduceIte]
+
+private theorem lastG_of_ge {N : ℕ} (n) (h : 2 * N ≤ n) : lastG x₀ p u β' N n = ⊤ := by
+  simp only [lastG, not_lt.2 h, ↓reduceIte]
+
+private theorem laste_of_lt {N : ℕ}
+    {hcan : ∀ k < N, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)} (n) (h : n < 2 * N) :
+    laste hcan n = ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2) (by omega))).ρ 1 := by
+  simp only [laste, h, ↓reduceDIte]
+
+private theorem laste_of_ge {N : ℕ}
+    {hcan : ∀ k < N, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)} (n : ℕ)
+    (h : 2 * N ≤ n) : laste hcan n = n := by
+  simp only [laste, not_lt.2 h, ↓reduceDIte]
+
+/-- On the open set of a piece `n < 2 N`, the end step is the function of the end of that
+piece. -/
+private theorem ft_eq_piecef_one {N n : ℕ} {ft : unitInterval → M → ℝ} {U : Set M}
+    (hU : U ∈ 𝓝ˢ ((iterate x₀ p u β' N).2.S.f ⁻¹' Iic (iterate x₀ p u β' N).2.S.a))
+    (hUf : ∀ t, ∀ x ∈ U, ft t x = (iterate x₀ p u β' N).2.S.f x) (s) (h : n < 2 * N) {x : M}
+    (hx : x ∈ pieceOpens x₀ p u β' n) : ft s x = piecef x₀ p u β' n 1 x := by
+  rw [mem_pieceOpens] at hx
+  rw [hUf s x (subset_of_mem_nhdsSet hU (iterate_S_f_apply_lt_of_le (n := N) (by omega) hx).le),
+    piecef_one]
+  exact iterate_S_f_apply_of_le (by omega) hx
+
+/-- Off the open set of a piece `k < 2 N`, the end step lies above the level of that piece. -/
+private theorem iterate_step_ρ_lt_ft {N k : ℕ} {ft : unitInterval → M → ℝ} {U : Set M}
+    (hcan : ∀ k < N, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) (hk : k < 2 * N)
+    (hU : U ∈ 𝓝ˢ ((iterate x₀ p u β' N).2.S.f ⁻¹' Iic (iterate x₀ p u β' N).2.S.a))
+    (hUf : ∀ t, ∀ x ∈ U, ft t x = (iterate x₀ p u β' N).2.S.f x)
+    (hmaps : ∀ t, MapsTo (ft t) ((iterate x₀ p u β' N).2.S.f ⁻¹' Ioi (iterate x₀ p u β' N).2.S.a)
+      (Ioi (iterate x₀ p u β' N).2.S.a))
+    (s) {x : M} (hx : x ∉ pieceOpens x₀ p u β' k) :
+    ((iterate x₀ p u β' (k / 2)).2.step (hcan (k / 2) (by omega))).ρ 1 < ft s x := by
+  rw [mem_pieceOpens, not_lt] at hx
+  have hρ := iterate_step_ρ_lt_iterate_succ_S_a (hcan (k / 2) (by omega))
+  have ha := iterate_S_a_le_apply (n := N) (by omega) hx
+  have ha' := monotone_iterate_S_a (x₀ := x₀) (p := p) (u := u) (β' := β')
+    (show k / 2 + 1 ≤ N by omega)
+  dsimp only at ha'
+  rcases le_or_gt ((iterate x₀ p u β' N).2.S.f x) (iterate x₀ p u β' N).2.S.a with hxa | hxa
+  · rw [hUf s x (subset_of_mem_nhdsSet hU hxa)]
+    linarith
+  · have := hmaps s hxa
+    simp only [mem_Ioi] at this
+    linarith
+
 /-- **The record of the induction with finitely many rounds.** On a Hausdorff manifold, let `x₀`
 be a state whose stage is `(ω₀, X₀, f₀)` and whose positions are the levels `b`, and `p`, `u`,
 `β'` the points, bounds and next levels of the rounds. If the rounds `k < N` can be taken, and
@@ -71,69 +229,10 @@ theorem nonempty_steinInduction_of_canStep {N : ℕ} (hσ : x₀.2.S.σ = ω₀)
   classical
   obtain ⟨ft, hH, hft0, ⟨U, hU, hUf⟩, hmaps, ⟨cE, hcE, hcE0, -, -⟩, J', hJ', G', hG', hGJ⟩ :=
     (iterate x₀ p u β' N).2.exists_isWeinsteinHomotopy_isSteinStructureOn_top hcrit hv
-  have hUsub := subset_of_mem_nhdsSet hU
-  -- The pieces, the barriers, the almost complex structures, the open sets and the levels.
-  let ω : ℕ → unitInterval → SmoothTwoForm 𝓘(ℝ, E) M := fun n t ↦
-    if n < 2 * N then pieceω x₀ p u β' n t else (iterate x₀ p u β' N).2.S.σ
-  let X : ℕ → unitInterval → Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯ :=
-    fun n t ↦ if n < 2 * N then pieceX x₀ p u β' n t else hH.fieldSection 1
-  let f : ℕ → unitInterval → M → ℝ := fun n t ↦
-    if n < 2 * N then piecef x₀ p u β' n t else if n = 2 * N then ft t else ft 1
-  let c : ℕ → ℕ → unitInterval → ℝ := fun n j t ↦
-    if n < 2 * N then piecec x₀ p u β' n j t else if n = 2 * N then cE j t else cE j 1
-  let J : ℕ → SmoothAlmostComplexStructure 𝓘(ℝ, E) M := fun n ↦
-    if n < 2 * N then pieceJ x₀ p u β' n else J'
-  let G : ℕ → Opens M := fun n ↦ if n < 2 * N then pieceOpens x₀ p u β' n else ⊤
-  let e : ℕ → ℝ := fun n ↦
-    if h : n < 2 * N then ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2) (by omega))).ρ 1
-    else n
-  have hω₁ (n) (h : n < 2 * N) : ω n = pieceω x₀ p u β' n := by
-    funext t; simp only [ω, h, ↓reduceIte]
-  have hω₂ (n) (h : 2 * N ≤ n) : ω n = fun _ ↦ (iterate x₀ p u β' N).2.S.σ := by
-    funext t; simp only [ω, not_lt.2 h, ↓reduceIte]
-  have hX₁ (n t) (h : n < 2 * N) : X n t = pieceX x₀ p u β' n t := by simp only [X, h, ↓reduceIte]
-  have hX₂ (n t) (h : 2 * N ≤ n) : ⇑(X n t) = (iterate x₀ p u β' N).2.S.X := by
-    simp only [X, not_lt.2 h, ↓reduceIte, IsWeinsteinHomotopy.coe_fieldSection]
-  have hf₁ (n) (h : n < 2 * N) : f n = piecef x₀ p u β' n := by
-    funext t; simp only [f, h, ↓reduceIte]
-  have hf₂ : f (2 * N) = ft := by funext t; simp [f]
-  have hf₃ (n) (h : 2 * N < n) : f n = fun _ ↦ ft 1 := by
-    funext t; simp [f, not_lt.2 h.le, h.ne']
-  have hf₄ (n) (h : 2 * N ≤ n) : f n 1 = ft 1 := by
-    rcases h.eq_or_lt with rfl | h
-    · rw [hf₂]
-    · rw [hf₃ n h]
-  have hf₅ (n t) (h : 2 * N ≤ n) : ∃ s, f n t = ft s := by
-    rcases h.eq_or_lt with rfl | h
-    · exact ⟨t, by rw [hf₂]⟩
-    · exact ⟨1, by rw [hf₃ n h]⟩
-  have hc₁ (n) (h : n < 2 * N) : c n = piecec x₀ p u β' n := by
-    funext j t; simp only [c, h, ↓reduceIte]
-  have hc₂ : c (2 * N) = cE := by funext j t; simp [c]
-  have hc₃ (n) (h : 2 * N < n) : c n = fun j _ ↦ cE j 1 := by
-    funext j t; simp [c, not_lt.2 h.le, h.ne']
-  have hc₄ (n j) (h : 2 * N ≤ n) : c n j 1 = cE j 1 := by
-    rcases h.eq_or_lt with rfl | h
-    · rw [hc₂]
-    · rw [hc₃ n h]
-  have hJ₁ (n) (h : n < 2 * N) : J n = pieceJ x₀ p u β' n := by simp only [J, h, ↓reduceIte]
-  have hJ₂ (n) (h : 2 * N ≤ n) : J n = J' := by simp only [J, not_lt.2 h, ↓reduceIte]
-  have hG₁ (n) (h : n < 2 * N) : G n = pieceOpens x₀ p u β' n := by simp only [G, h, ↓reduceIte]
-  have hG₂ (n) (h : 2 * N ≤ n) : G n = ⊤ := by simp only [G, not_lt.2 h, ↓reduceIte]
-  have he₁ (n) (h : n < 2 * N) :
-      e n = ((iterate x₀ p u β' (n / 2)).2.step (hcan (n / 2) (by omega))).ρ 1 := by
-    simp only [e, h, ↓reduceDIte]
-  have he₂ (n : ℕ) (h : 2 * N ≤ n) : e n = n := by simp only [e, not_lt.2 h, ↓reduceDIte]
-  -- On the open set of a piece `n < 2 N`, the end step is the function of the end of that piece.
-  have hft (n s) (h : n < 2 * N) {x : M} (hx : x ∈ pieceOpens x₀ p u β' n) :
-      ft s x = piecef x₀ p u β' n 1 x := by
-    rw [mem_pieceOpens] at hx
-    rw [hUf s x (hUsub (iterate_S_f_apply_lt_of_le (n := N) (by omega) hx).le), piecef_one]
-    exact iterate_S_f_apply_of_le (by omega) hx
   refine ⟨{
-    ω := ω
-    X := X
-    f := f
+    ω := lastω x₀ p u β' N
+    X := lastX x₀ p u β' N
+    f := lastf x₀ p u β' N ft
     isWeinsteinHomotopy := fun n ↦ ?_
     ω_zero_zero := ?_
     X_zero_zero := ?_
@@ -141,183 +240,177 @@ theorem nonempty_steinInduction_of_canStep {N : ℕ} (hσ : x₀.2.S.σ = ω₀)
     ω_succ_zero := fun n ↦ ?_
     X_succ_zero := fun n ↦ ?_
     f_succ_zero := fun n ↦ ?_
-    c := c
+    c := lastc x₀ p u β' N cE
     isRegularBarrier_c := fun n ↦ ?_
     c_zero_zero := fun j ↦ ?_
     c_succ_zero := fun n j ↦ ?_
     c' := fun j ↦ cE j 1
-    eventually_c_eq := fun j ↦ ⟨2 * N + 1, fun n hn t ↦ by rw [hc₃ n (by omega)]⟩
+    eventually_c_eq := fun j ↦ ⟨2 * N + 1, fun n hn t ↦ by rw [lastc_of_gt n (by omega)]⟩
     eventually_le_c := fun C ↦ ?_
-    J := J
-    G := G
+    J := lastJ x₀ p u β' N J'
+    G := lastG x₀ p u β' N
     monotone_G := fun k n hkn ↦ ?_
-    iSup_G := top_unique (hG₂ _ le_rfl ▸ le_iSup G (2 * N))
+    iSup_G := top_unique
+      (lastG_of_ge (x₀ := x₀) (p := p) (u := u) (β' := β') _ le_rfl ▸ le_iSup _ (2 * N))
     isSteinStructureOn := fun n ↦ ?_
     ω_apply_of_lt := fun {k n} hkn t x hx ↦ ?_
     X_apply_of_lt := fun {k n} hkn t x hx ↦ ?_
     f_apply_of_lt := fun {k n} hkn t x hx ↦ ?_
     J_apply_of_lt := fun {k n} hkn x hx ↦ ?_
-    e := e
+    e := laste hcan
     tendsto_e := tendsto_natCast_atTop_atTop.congr'
-      ((eventually_ge_atTop (2 * N)).mono fun n hn ↦ (he₂ n hn).symm)
+      ((eventually_ge_atTop (2 * N)).mono fun n hn ↦ (laste_of_ge n hn).symm)
     preimage_Iic_e_subset := fun n ↦ ?_
     e_lt_apply := fun {k n} hkn t x hx ↦ ?_ }⟩
   · -- `isWeinsteinHomotopy`
     rcases lt_trichotomy n (2 * N) with h | rfl | h
-    · simpa only [hω₁ _ h, hX₁ _ _ h, hf₁ _ h] using isWeinsteinHomotopy_piece x₀ p u β' n
-    · simpa only [hω₂ _ le_rfl, hX₂ _ _ le_rfl, hf₂] using hH
-    · simpa only [hω₂ _ h.le, hX₂ _ _ h.le, hf₃ _ h] using
+    · simpa only [lastω_of_lt _ h, lastX_of_lt _ _ h, lastf_of_lt _ h] using
+        isWeinsteinHomotopy_piece x₀ p u β' n
+    · simpa only [lastω_of_ge _ le_rfl, coe_lastX_of_ge _ _ le_rfl, lastf_two_mul] using hH
+    · simpa only [lastω_of_ge _ h.le, coe_lastX_of_ge _ _ h.le, lastf_of_gt _ h] using
         IsWeinsteinHomotopy.refl (hH.isWeinsteinStructure 1)
   · -- `ω_zero_zero`
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · rw [hω₂ 0 le_rfl, iterate_zero, hσ]
-    · rw [hω₁ 0 (by omega), pieceω_zero_zero, hσ]
+    · rw [lastω_of_ge 0 le_rfl, iterate_zero, hσ]
+    · rw [lastω_of_lt 0 (by omega), pieceω_zero_zero, hσ]
   · -- `X_zero_zero`
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · rw [hX₂ 0 0 le_rfl, iterate_zero, hX]
-    · rw [hX₁ 0 0 (by omega), coe_pieceX_zero_zero, hX]
+    · rw [coe_lastX_of_ge 0 0 le_rfl, iterate_zero, hX]
+    · rw [lastX_of_lt 0 0 (by omega), coe_pieceX_zero_zero, hX]
   · -- `f_zero_zero`
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · rw [show 0 = 2 * 0 from rfl, hf₂, hft0, iterate_zero, hf]
-    · rw [hf₁ 0 (by omega), piecef_zero_zero, hf]
+    · rw [show 0 = 2 * 0 from rfl, lastf_two_mul, hft0, iterate_zero, hf]
+    · rw [lastf_of_lt 0 (by omega), piecef_zero_zero, hf]
   · -- `ω_succ_zero`
     rcases lt_or_ge (n + 1) (2 * N) with h | h
-    · rw [hω₁ _ h, hω₁ _ (by omega), pieceω_succ_zero]
+    · rw [lastω_of_lt _ h, lastω_of_lt _ (by omega), pieceω_succ_zero]
     · rcases h.eq_or_lt with h | h
-      · rw [hω₂ _ h.le, hω₁ _ (by omega), pieceω_one, show n / 2 + 1 = N by omega]
-      · rw [hω₂ _ h.le, hω₂ _ (by omega)]
+      · rw [lastω_of_ge _ h.le, lastω_of_lt _ (by omega), pieceω_one, show n / 2 + 1 = N by omega]
+      · rw [lastω_of_ge _ h.le, lastω_of_ge _ (by omega)]
   · -- `X_succ_zero`
     rcases lt_or_ge (n + 1) (2 * N) with h | h
-    · rw [hX₁ _ _ h, hX₁ _ _ (by omega), pieceX_succ_zero]
+    · rw [lastX_of_lt _ _ h, lastX_of_lt _ _ (by omega), pieceX_succ_zero]
     · refine DFunLike.coe_injective ?_
       rcases h.eq_or_lt with h | h
-      · rw [hX₂ _ _ h.le, hX₁ _ _ (by omega), coe_pieceX_one, show n / 2 + 1 = N by omega]
-      · rw [hX₂ _ _ h.le, hX₂ _ _ (by omega)]
+      · rw [coe_lastX_of_ge _ _ h.le, lastX_of_lt _ _ (by omega), coe_pieceX_one,
+          show n / 2 + 1 = N by omega]
+      · rw [coe_lastX_of_ge _ _ h.le, coe_lastX_of_ge _ _ (by omega)]
   · -- `f_succ_zero`
     rcases lt_or_ge (n + 1) (2 * N) with h | h
-    · rw [hf₁ _ h, hf₁ _ (by omega), piecef_succ_zero]
+    · rw [lastf_of_lt _ h, lastf_of_lt _ (by omega), piecef_succ_zero]
     · rcases h.eq_or_lt with h | h
-      · rw [← h, hf₂, hft0, hf₁ _ (by omega), piecef_one, show n / 2 + 1 = N by omega]
-      · rw [hf₃ _ h, hf₄ _ (by omega)]
+      · rw [← h, lastf_two_mul, hft0, lastf_of_lt _ (by omega), piecef_one,
+          show n / 2 + 1 = N by omega]
+      · rw [lastf_of_gt _ h, lastf_one_of_ge _ (by omega)]
   · -- `isRegularBarrier_c`
     rcases lt_trichotomy n (2 * N) with h | rfl | h
-    · rw [hf₁ _ h, hc₁ _ h]
+    · rw [lastf_of_lt _ h, lastc_of_lt _ h]
       exact isRegularBarrier_piecec x₀ p u β' n
-    · rw [hf₂, hc₂]
+    · rw [lastf_two_mul, lastc_two_mul]
       exact hcE
-    · rw [hf₃ _ h, hc₃ _ h]
+    · rw [lastf_of_gt _ h, lastc_of_gt _ h]
       exact hcE.comp (fun _ ↦ 1) contMDiff_const
   · -- `c_zero_zero`
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · rw [show 0 = 2 * 0 from rfl, hc₂, hcE0, iterate_zero, hv₀]
-    · rw [hc₁ 0 (by omega), piecec_zero_zero, hv₀]
+    · rw [show 0 = 2 * 0 from rfl, lastc_two_mul, hcE0, iterate_zero, hv₀]
+    · rw [lastc_of_lt 0 (by omega), piecec_zero_zero, hv₀]
   · -- `c_succ_zero`
     rcases lt_or_ge (n + 1) (2 * N) with h | h
-    · rw [hc₁ _ h, hc₁ _ (by omega), piecec_succ_zero]
+    · rw [lastc_of_lt _ h, lastc_of_lt _ (by omega), piecec_succ_zero]
     · rcases h.eq_or_lt with h | h
       · obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨N - 1, by omega⟩
         obtain rfl : N = k + 1 := by omega
-        rw [← h, hc₂, hcE0, hc₁ _ (by omega), piecec_two_mul_add_one]
+        rw [← h, lastc_two_mul, hcE0, lastc_of_lt _ (by omega), piecec_two_mul_add_one]
         simp
-      · rw [hc₃ _ h, hc₄ _ _ (by omega)]
+      · rw [lastc_of_gt _ h, lastc_one_of_ge _ _ (by omega)]
   · -- `eventually_le_c`
     filter_upwards [hcE.eventually_le C] with j hj n t
     rcases lt_trichotomy n (2 * N) with h | rfl | h
-    · rw [hc₁ _ h]
+    · rw [lastc_of_lt _ h]
       exact le_piecec_of_lt x₀ p u β'
         (fun k hk ↦ ((hcE0 j) ▸ hj 0).trans (antitone_iterate_v j hk)) h t
-    · rw [hc₂]
+    · rw [lastc_two_mul]
       exact hj t
-    · rw [hc₃ _ h]
+    · rw [lastc_of_gt _ h]
       exact hj 1
   · -- `monotone_G`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hG₁ _ h, hG₁ _ (by omega)]
+    · rw [lastG_of_lt _ h, lastG_of_lt _ (by omega)]
       exact monotone_pieceOpens x₀ p u β' hkn
-    · rw [hG₂ _ h]
+    · rw [lastG_of_ge _ h]
       exact le_top
   · -- `isSteinStructureOn`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hJ₁ _ h, hω₁ _ h, hX₁ _ _ h, hf₁ _ h, hG₁ _ h]
+    · rw [lastJ_of_lt _ h, lastω_of_lt _ h, lastX_of_lt _ _ h, lastf_of_lt _ h, lastG_of_lt _ h]
       exact isSteinStructureOn_piece x₀ p u β' n
-    · rw [hJ₂ _ h, hω₂ _ h, hX₂ _ _ h, hf₄ _ h, hG₂ _ h]
+    · rw [lastJ_of_ge _ h, lastω_of_ge _ h, coe_lastX_of_ge _ _ h, lastf_one_of_ge _ h,
+        lastG_of_ge _ h]
       exact hJ'
   · -- `ω_apply_of_lt`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hG₁ _ (by omega)] at hx
-      rw [hω₁ _ h, hω₁ _ (by omega)]
+    · rw [lastG_of_lt _ (by omega)] at hx
+      rw [lastω_of_lt _ h, lastω_of_lt _ (by omega)]
       exact pieceω_apply_of_lt hkn t hx
-    · rw [hω₂ _ h]
+    · rw [lastω_of_ge _ h]
       rcases lt_or_ge k (2 * N) with hk | hk
-      · rw [hG₁ _ hk, mem_pieceOpens] at hx
-        rw [hω₁ _ hk, pieceω_one]
+      · rw [lastG_of_lt _ hk, mem_pieceOpens] at hx
+        rw [lastω_of_lt _ hk, pieceω_one]
         exact iterate_S_σ_apply_of_le (by omega) hx
-      · rw [hω₂ _ hk]
+      · rw [lastω_of_ge _ hk]
   · -- `X_apply_of_lt`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hG₁ _ (by omega)] at hx
-      rw [hX₁ _ _ h, hX₁ _ _ (by omega)]
+    · rw [lastG_of_lt _ (by omega)] at hx
+      rw [lastX_of_lt _ _ h, lastX_of_lt _ _ (by omega)]
       exact pieceX_apply_of_lt hkn t hx
-    · rw [hX₂ _ _ h]
+    · rw [coe_lastX_of_ge _ _ h]
       rcases lt_or_ge k (2 * N) with hk | hk
-      · rw [hG₁ _ hk, mem_pieceOpens] at hx
-        rw [hX₁ _ _ hk, coe_pieceX_one]
+      · rw [lastG_of_lt _ hk, mem_pieceOpens] at hx
+        rw [lastX_of_lt _ _ hk, coe_pieceX_one]
         exact iterate_S_X_apply_of_le (by omega) hx
-      · rw [hX₂ _ _ hk]
+      · rw [coe_lastX_of_ge _ _ hk]
   · -- `f_apply_of_lt`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hG₁ _ (by omega)] at hx
-      rw [hf₁ _ h, hf₁ _ (by omega)]
+    · rw [lastG_of_lt _ (by omega)] at hx
+      rw [lastf_of_lt _ h, lastf_of_lt _ (by omega)]
       exact piecef_apply_of_lt hkn t hx
-    · obtain ⟨s, hs⟩ := hf₅ n t h
+    · obtain ⟨s, hs⟩ := exists_lastf_eq x₀ p u β' (ft := ft) n t h
       rw [hs]
       rcases lt_or_ge k (2 * N) with hk | hk
-      · rw [hG₁ _ hk] at hx
-        rw [hf₁ _ hk]
-        exact hft k s hk hx
-      · rw [hf₃ _ (by omega)] at hs
-        rw [hf₄ _ hk, ← hs]
+      · rw [lastG_of_lt _ hk] at hx
+        rw [lastf_of_lt _ hk]
+        exact ft_eq_piecef_one hU hUf s hk hx
+      · rw [lastf_of_gt _ (by omega)] at hs
+        rw [lastf_one_of_ge _ hk, ← hs]
   · -- `J_apply_of_lt`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hG₁ _ (by omega)] at hx
-      rw [hJ₁ _ h, hJ₁ _ (by omega)]
+    · rw [lastG_of_lt _ (by omega)] at hx
+      rw [lastJ_of_lt _ h, lastJ_of_lt _ (by omega)]
       exact pieceJ_apply_of_lt hkn hx
-    · rw [hJ₂ _ h]
+    · rw [lastJ_of_ge _ h]
       rcases lt_or_ge k (2 * N) with hk | hk
-      · rw [hG₁ _ hk, mem_pieceOpens] at hx
-        rw [hJ₁ _ hk, pieceJ_def,
+      · rw [lastG_of_lt _ hk, mem_pieceOpens] at hx
+        rw [lastJ_of_lt _ hk, pieceJ_def,
           hGJ x (hG' (iterate_S_f_apply_lt_of_le (n := N) (by omega) hx).le)]
         exact iterate_S_J_apply_of_le (by omega) hx
-      · rw [hJ₂ _ hk]
+      · rw [lastJ_of_ge _ hk]
   · -- `preimage_Iic_e_subset`
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [he₁ _ h, hf₁ _ h, hG₁ _ h]
+    · rw [laste_of_lt _ h, lastf_of_lt _ h, lastG_of_lt _ h]
       exact preimage_piecef_one_Iic_subset _
-    · rw [hG₂ _ h]
+    · rw [lastG_of_ge _ h]
       exact fun _ _ ↦ trivial
   · -- `e_lt_apply`
     have hk : k < 2 * N := by
       by_contra hk
-      exact hx (by rw [hG₂ _ (not_lt.1 hk)]; trivial)
-    rw [hG₁ _ hk] at hx
-    rw [he₁ _ hk]
+      exact hx (by rw [lastG_of_ge _ (not_lt.1 hk)]; trivial)
+    rw [lastG_of_lt _ hk] at hx
+    rw [laste_of_lt _ hk]
     rcases lt_or_ge n (2 * N) with h | h
-    · rw [hf₁ _ h]
+    · rw [lastf_of_lt _ h]
       exact iterate_step_ρ_lt_piecef_apply _ hkn t hx
-    · obtain ⟨s, hs⟩ := hf₅ n t h
+    · obtain ⟨s, hs⟩ := exists_lastf_eq x₀ p u β' (ft := ft) n t h
       rw [hs]
-      rw [mem_pieceOpens, not_lt] at hx
-      have hρ := iterate_step_ρ_lt_iterate_succ_S_a (hcan (k / 2) (by omega))
-      have ha := iterate_S_a_le_apply (n := N) (by omega) hx
-      have ha' := monotone_iterate_S_a (x₀ := x₀) (p := p) (u := u) (β' := β')
-        (show k / 2 + 1 ≤ N by omega)
-      dsimp only at ha'
-      rcases le_or_gt ((iterate x₀ p u β' N).2.S.f x) (iterate x₀ p u β' N).2.S.a with hxa | hxa
-      · rw [hUf s x (hUsub hxa)]
-        linarith
-      · have := hmaps s hxa
-        simp only [mem_Ioi] at this
-        linarith
+      exact iterate_step_ρ_lt_ft hcan hk hU hUf hmaps s hx
 
 end SteinInductionState
 

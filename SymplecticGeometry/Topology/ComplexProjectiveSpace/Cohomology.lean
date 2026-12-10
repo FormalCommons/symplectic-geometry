@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cellular.ComplexProjective.Cohomology
+public import TauCeti.AlgebraicTopology.Cellular.ComplexProjective.Cohomology.Basic
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 

@@ -108,7 +108,8 @@ theorem hasSymplecticTangentImages_comp_iff_of_isLocalDiffeomorph
       (by simp) (f x)).toLinearEquiv)]
   congr!
   ext v
-  rw [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearMap.coe_coe,
+  rw [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv,
+    ContinuousLinearMap.coe_coe,
     ← ContinuousLinearEquiv.coe_coe, IsLocalDiffeomorph.mfderivToContinuousLinearEquiv_coe]
 
 /-- An embedding whose image lies in an open subset `U` has symplectic tangent images, as an

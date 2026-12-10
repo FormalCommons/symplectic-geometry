@@ -26,7 +26,7 @@ it selects. Tau Ceti's product `TauCeti.complZeroPairCross` of classes of the pa
 integral classes with values in `ULift ℤ` (`TopCat.uliftIntegralCohomologyIso_singularCup`), sends
 the two generators to `(-1) ^ ((m + 1) * (n + 1))` times the generator selected by the product
 orientation `ω₁.prod ω₂`, reindexed to `Fin (d + 1)`
-(`Orientation.complZeroPairCross_localCohomologyClass`).
+(`Orientation.complZeroPairCross_localCohomologyClass_reindex`).
 
 The product of the generators pairs with the cross product of the two local orientations to one
 (`TauCeti.singularKronecker_complZeroPairCross_int`, in `Cohomology/Cup/RelativeKronecker.lean`,
@@ -44,8 +44,9 @@ preadditive category, as Tau Ceti's integral cup product does
 
 ## Main results
 
-* `Orientation.complZeroPairCross_localCohomologyClass`: the product of the generators selected
-  by `ω₁` and `ω₂` is `(-1) ^ ((m + 1) * (n + 1))` times the generator selected by `ω₁.prod ω₂`.
+* `Orientation.complZeroPairCross_localCohomologyClass_reindex`: the product of the generators
+  selected by `ω₁` and `ω₂` is `(-1) ^ ((m + 1) * (n + 1))` times the generator selected by
+  `ω₁.prod ω₂`.
 
 ## References
 
@@ -76,9 +77,9 @@ orientations `ω₁` of `F₁` and `ω₂` of `F₂`, of dimensions `m + 1` and 
 `Hⁿ⁺¹(F₂, F₂ ∖ {0}; ℤ)` that they select, with the diagonal and the multiplication of `ULift ℤ`, is
 `(-1) ^ ((m + 1) * (n + 1))` times the generator of `Hᵈ⁺¹(F₁ × F₂, (F₁ × F₂) ∖ {0}; ℤ)` selected by
 the product orientation `ω₁.prod ω₂`, reindexed by `Fin (m + 1 + (n + 1)) ≃ Fin (d + 1)`. -/
-theorem complZeroPairCross_localCohomologyClass (hF₁ : finrank ℝ F₁ = m + 1)
-    (hF₂ : finrank ℝ F₂ = n + 1) (h : m + 1 + (n + 1) = d + 1) (ω₁ : Orientation ℝ F₁ (Fin (m + 1)))
-    (ω₂ : Orientation ℝ F₂ (Fin (n + 1))) :
+theorem complZeroPairCross_localCohomologyClass_reindex
+    (hF₁ : finrank ℝ F₁ = m + 1) (hF₂ : finrank ℝ F₂ = n + 1) (h : m + 1 + (n + 1) = d + 1)
+    (ω₁ : Orientation ℝ F₁ (Fin (m + 1))) (ω₂ : Orientation ℝ F₂ (Fin (n + 1))) :
     complZeroPairCross ℤ F₁ F₂ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
         (m + 1) (n + 1) (d + 1) h (ω₁.localCohomologyClass hF₁) (ω₂.localCohomologyClass hF₂) =
       haveI := FiniteDimensional.of_finrank_eq_succ hF₁

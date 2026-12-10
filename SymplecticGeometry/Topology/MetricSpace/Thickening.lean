@@ -29,9 +29,9 @@ direction needs no nonemptiness hypothesis, since `infDist x ∅ = 0`.
 In a proper pseudometric space, a point close to a subset `K` of a set `Z` has a nearest point
 in `closure Z`, and that point is itself close to `K`.
 
-In `ℝ`, for `a ≤ b`, the closed `δ`-thickening of `Icc a b` is `Icc (a - δ) (b + δ)` when
-`0 ≤ δ`, and its open `δ`-thickening is `Ioo (a - δ) (b + δ)` when `0 < δ`: write `Icc a b` as
-a closed ball and use Mathlib's `cthickening_closedBall` and `thickening_closedBall`.
+In `ℝ`, for `a ≤ b` and `0 ≤ δ`, the closed `δ`-thickening of `Icc a b` is
+`Icc (a - δ) (b + δ)`: write `Icc a b` as a closed ball and use Mathlib's
+`cthickening_closedBall`. Tau Ceti's `Real.thickening_Icc` gives the open thickening.
 
 A `1`-Lipschitz map into a seminormed group whose norm is at most `B` on a set has norm less than
 `B + r` on the open `r`-thickening of that set.
@@ -49,7 +49,6 @@ A `1`-Lipschitz map into a seminormed group whose norm is at most `B` on a set h
   has a nearest point `z` of `closure Z` with `dist x z = infDist x Z < δ`, and `z` lies within
   `2 * δ` of `K`.
 * `Real.cthickening_Icc`: `cthickening δ (Icc a b) = Icc (a - δ) (b + δ)` for `a ≤ b`, `0 ≤ δ`.
-* `Real.thickening_Icc`: `thickening δ (Icc a b) = Ioo (a - δ) (b + δ)` for `a ≤ b`, `0 < δ`.
 * `LipschitzWith.norm_lt_of_mem_thickening`: `‖f x‖ < B + r` on `thickening r s` for a
   `1`-Lipschitz `f` with `‖f y‖ ≤ B` on `s`.
 -/
@@ -127,13 +126,6 @@ interval `Icc (a - δ) (b + δ)`. -/
 theorem cthickening_Icc {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 ≤ δ) :
     cthickening δ (Icc a b) = Icc (a - δ) (b + δ) := by
   rw [Real.Icc_eq_closedBall, cthickening_closedBall hδ (by linarith), Real.closedBall_eq_Icc]
-  congr 1 <;> ring
-
-/-- In `ℝ`, the open `δ`-thickening of the interval `Icc a b`, for `a ≤ b` and `0 < δ`, is the
-interval `Ioo (a - δ) (b + δ)`. -/
-theorem thickening_Icc {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) :
-    thickening δ (Icc a b) = Ioo (a - δ) (b + δ) := by
-  rw [Real.Icc_eq_closedBall, thickening_closedBall hδ (by linarith), Real.ball_eq_Ioo]
   congr 1 <;> ring
 
 end Real

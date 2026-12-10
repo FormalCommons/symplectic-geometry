@@ -152,7 +152,7 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
   -- Reindex the matrices by `Fin (card n)`, and make the map smooth.
   let e := Fintype.equivFin n
   let r : C(GLSymplectic n ℝ, GLSymplectic (Fin (Fintype.card n)) ℝ) :=
-    reindexContinuousMulEquiv ℝ e
+    (reindexContinuousMulEquiv ℝ e).toContinuousMap
   obtain ⟨Ψ', ⟨F⟩, hΨ'⟩ := (r.comp Ψ).exists_homotopic_contMDiff_symplecticGroup (I := 𝓡 1)
   have h' : o.boundaryMaslovIndex Ψ' = 0 := by
     rw [← o.boundaryMaslovIndex_eq_of_homotopy F, boundaryMaslovIndex_reindex, h]
@@ -166,11 +166,11 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
   obtain ⟨Φ'', G, hG⟩ := hHEP.exists_homotopy_of_restrict
     ((𝓡∂ 2).isClosed_boundary_of_finiteDimensional S) Φ'
     (F.symm.cast (ContinuousMap.ext hΦ').symm rfl)
-  refine ⟨((reindexContinuousMulEquiv ℝ e).symm : C(_, _)).comp Φ'', fun z ↦ ?_⟩
+  refine ⟨(reindexContinuousMulEquiv ℝ e).symm.toContinuousMap.comp Φ'', fun z ↦ ?_⟩
   have h₁ : Φ'' z = r (Ψ z) := by
     rw [← G.apply_one, hG 1 z]
     simp
-  rw [ContinuousMap.comp_apply, h₁, ContinuousMap.coe_ofClass, ContinuousMap.coe_ofClass]
+  rw [ContinuousMap.comp_apply, h₁]
   exact (reindexContinuousMulEquiv ℝ e).symm_apply_apply _
 
 end TauCeti.Manifold.Orientation

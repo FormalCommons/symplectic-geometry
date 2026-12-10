@@ -179,6 +179,28 @@ private theorem neg_le_glueShapeLevel_and_lt_neg_one_iff_of_mem_collar
     · push Not at h
       linarith [h.2 ht.le]
 
+/-- The set of the `(s, t)` with `t < t₀` and `r √s ² < t`, or with `θ < t` and `s < G t + u`,
+is open, and its closure lies in the set given by the same inequalities, made weak. -/
+private theorem isOpen_collarSet_and_mem_closure {r G : ℝ → ℝ} (hr : ContinuousOn r (Ici 0))
+    (hG : Continuous G) (t₀ θ u : ℝ) :
+    IsOpen ({q : ℝ × ℝ | q.2 < t₀ ∧ r √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u}) ∧
+      ∀ q ∈ closure ({q : ℝ × ℝ | q.2 < t₀ ∧ r √q.1 ^ 2 < q.2} ∪
+        {q | θ < q.2 ∧ q.1 < G q.2 + u}),
+        q.2 ≤ t₀ ∧ r √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u := by
+  have hc : Continuous fun q : ℝ × ℝ ↦ r √q.1 ^ 2 :=
+    ((hr.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x).comp
+      continuous_fst).pow 2
+  have hG' : Continuous fun q : ℝ × ℝ ↦ G q.2 + u := (hG.comp continuous_snd).add continuous_const
+  refine ⟨((isOpen_lt continuous_snd continuous_const).inter (isOpen_lt hc continuous_snd)).union
+      ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_fst hG')),
+    fun q hq ↦ closure_minimal
+      (s := {q : ℝ × ℝ | q.2 < t₀ ∧ r √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u})
+      (t := {q : ℝ × ℝ | q.2 ≤ t₀ ∧ r √q.1 ^ 2 ≤ q.2} ∪ {q | θ ≤ q.2 ∧ q.1 ≤ G q.2 + u})
+      (union_subset_union (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩) (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩))
+      (((isClosed_le continuous_snd continuous_const).inter (isClosed_le hc continuous_snd)).union
+        ((isClosed_le continuous_const continuous_snd).inter (isClosed_le continuous_fst hG')))
+      hq⟩
+
 /-- **The level function of the model handle on an open set around `Ωext`**, the function of
 Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), and the function part of their Corollary 4.3. For
 `1 < a`, `0 < γ`, `0 < σ` and every small `δ > 0`, there are `γ' > δ` and a height `t₁` with
@@ -291,26 +313,9 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
   have hρ3 : ContinuousOn (ρ u₃) (Ici 0) :=
     continuousOn_cylinderLeaf hσ₀ hρs.continuousOn hTs.continuousOn hρT h3
       (hρ₀ u₃ hu₃₁.le hu₃₂.le)
+  obtain ⟨hΩ₀, hcl⟩ := isOpen_collarSet_and_mem_closure hρ3 hG.continuous t₀ θ u₃
   set Ω₀ : Set (ℝ × ℝ) :=
     {q | q.2 < t₀ ∧ ρ u₃ √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u₃}
-  have hc : Continuous fun q : ℝ × ℝ ↦ ρ u₃ √q.1 :=
-    (hρ3.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x).comp continuous_fst
-  have hΩ₀ : IsOpen Ω₀ :=
-    ((isOpen_lt continuous_snd continuous_const).inter
-      (isOpen_lt (hc.pow 2) continuous_snd)).union
-      ((isOpen_lt continuous_const continuous_snd).inter
-        (isOpen_lt continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const)))
-  -- The closure of `Ω₀` lies in the closed set given by the same inequalities, made weak.
-  have hcl : ∀ q ∈ closure Ω₀,
-      q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃ := fun q hq ↦
-    closure_minimal (s := Ω₀)
-      (t := {q | q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2} ∪ {q | θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃})
-      (union_subset_union (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩) (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩))
-      (((isClosed_le continuous_snd continuous_const).inter
-        (isClosed_le (hc.pow 2) continuous_snd)).union
-        ((isClosed_le continuous_const continuous_snd).inter
-          (isClosed_le continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const))))
-      hq
   have hA0 := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu le_rfl h1 h3 hu₃₁
   simp only [Real.sqrt_zero] at hA0
   have hρδ : ρ 1 0 ^ 2 < δ ^ 2 := pow_lt_pow_left₀ hρ1 hρ1pos.le two_ne_zero
@@ -339,10 +344,8 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
     have hle : (shape p).2 ≤ t₀ → ρ u₃ √(shape p).1 ^ 2 ≤ (shape p).2 :=
       cylinderLeaf_sq_le_of_mem_collar hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hG₆₄
         (by linarith) hq₁ (hp.imp (fun h ↦ ⟨h.1.le, h.2.le⟩) fun h ↦ ⟨h.1.le, h.2.le⟩)
-    have hq : ρ u₃ √(shape p).1 ^ 2 ≤ (shape p).2 ∨ θ < (shape p).2 := by
-      rcases hp with ⟨-, h⟩ | ⟨hθp, -⟩
-      · exact Or.inl h.le
-      · exact Or.inr hθp
+    have hq : ρ u₃ √(shape p).1 ^ 2 ≤ (shape p).2 ∨ θ < (shape p).2 :=
+      hp.imp (fun h ↦ h.2.le) fun h ↦ h.1
     obtain ⟨hc, hd₁, hd₂, hl⟩ := contDiffAt_glueShapeLevel hδ hδγ hu₃₂ hpos hρu hρT₀ hTu hstd₀
       hstd hφ₀ hφ hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) hθ
       hθt₀ hq₁ hq₂ hq

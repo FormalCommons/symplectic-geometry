@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import SymplecticGeometry.Algebra.GradedMonoid
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Assoc
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
@@ -91,13 +92,6 @@ theorem gradedMonoid_mk_eq_mk {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   ext x v
   rw [cast_apply, hφψ]
 
-/-- The wedge with the `0`-form of a smooth function on the right multiplies by the function. -/
-@[simp]
-theorem wedge_ofFunction (φ : SmoothForm I M ℝ k) (f : C^∞⟮I, M; ℝ⟯) :
-    wedge φ (ofFunction f) = funSMulₗ f φ :=
-  Subtype.ext <| by
-    rw [coe_wedge, coe_ofFunction, RoughForm.wedge_ofFunction, coe_funSMulₗ]
-
 /-- The wedge with the `0`-form of a smooth function on the left multiplies by the function,
 read in degree `0 + l`. -/
 theorem ofFunction_wedge (f : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M ℝ l) :
@@ -106,7 +100,7 @@ theorem ofFunction_wedge (f : C^∞⟮I, M; ℝ⟯) (φ : SmoothForm I M ℝ l) 
         (funSMulₗ f φ) := by
   ext x v
   rw [cast_apply, coe_wedge, coe_ofFunction, RoughForm.ofFunction_wedge_apply, coe_funSMulₗ]
-  simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul, Function.comp_def]
+  simp only [smul_apply, smul_eq_mul, Function.comp_def]
 
 /-- A real multiple `r` of the `0`-form `1` is the `0`-form of the constant function `r`. -/
 theorem smul_ofFunction_one (r : ℝ) :

@@ -248,7 +248,7 @@ theorem volume_setOfPred_le_one {Q : QuadraticForm ℝ (StdSpace ι)} (hQ : Q.Po
         ((symplecticSpectrum Q).map (· ^ 2)).prod) := by
   obtain ⟨r, e, hr, he, h⟩ := exists_isSymplectomorphism_image_eq_stdEllipsoid hQ
   have hvol : MeasureTheory.volume (e '' {z | Q z ≤ 1}) = MeasureTheory.volume {z | Q z ≤ 1} := by
-    rw [← LinearEquiv.coe_coe, MeasureTheory.Measure.addHaar_image_linearMap, he.det_eq_one]
+    rw [← LinearEquiv.coe_toLinearMap, MeasureTheory.Measure.addHaar_image_linearMap, he.det_eq_one]
     simp
   rw [← hvol, h, volume_stdEllipsoid hr, symplecticSpectrum_eq hQ hr he h, Multiset.map_map,
     Finset.prod_map_val]

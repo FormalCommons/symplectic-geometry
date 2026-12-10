@@ -16,6 +16,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StdSimplex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The class of a positively oriented simplex in local homology
@@ -113,7 +114,8 @@ private lemma toSSet_map_app_simplexOn_subtypeVal :
     (TopCat.toSSet.map (TopCat.ofHom ⟨((↑) : U → EuclideanSpace ℝ (Fin 2)),
       continuous_subtypeVal⟩)).app _ (simplexOn hU) =
       ((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv (Opposite.op ⦋2⦌)).symm
-        ((ContinuousMap.subtypeVal (fullSimplex 2)).comp (fullSimplexEquivStdSimplex 2).symm) :=
+        ((ContinuousMap.subtypeVal (fullSimplex 2)).comp
+          (fullSimplexEquivStdSimplex 2).symm.toContinuousMap) :=
   (rfl)
 
 include hU hgσ hg in

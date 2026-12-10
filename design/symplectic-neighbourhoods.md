@@ -248,8 +248,8 @@ and two rows of its milestone table.
   - `Neighborhood/Extension.lean`.
   - `Neighborhood/Frames.lean`: the smooth frames of the pieces of the
     splitting along `Q`, a step of `Neighborhood/Extension.lean`.
-  - `Topology/Sets/Opens/Basic.lean`: the `IsEmpty` instance of
-    `⊥ : Opens X`, beside Tau Ceti's `Topology/Sets/Opens.lean`.
+  - The `IsEmpty` instance of `⊥ : Opens X` is Tau Ceti's
+    `TopologicalSpace.Opens.isEmpty_bot`, in `TauCeti/Topology/Sets/Opens.lean`.
 - `Lagrangian.lean` no longer uses *Cotangent bundles* or
   `normalBundleDiffeomorphOfIsLagrangianMap`, since the comparison theorem
   needs only that the zero section is Lagrangian. The part therefore no
@@ -486,7 +486,8 @@ symplectic, so it sits with the manifold topic, beside Tau Ceti's
 
 The case of an empty `Q` in `MFDeriv.lean`. Namespace
 `Diffeomorph`; the `IsEmpty` instance of `⊥ : Opens M`
-(`TopologicalSpace.Opens.isEmpty_bot`) is in `Topology/Sets/Opens/Basic.lean`.
+(`TopologicalSpace.Opens.isEmpty_bot`) is Tau Ceti's, in
+`TauCeti/Topology/Sets/Opens.lean`.
 The neighbourhood theorems use
 both for an empty `Q`, with `Subsingleton.elim` for the restricted forms.
 

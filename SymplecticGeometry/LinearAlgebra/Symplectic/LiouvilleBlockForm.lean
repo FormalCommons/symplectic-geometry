@@ -127,7 +127,7 @@ theorem exists_isSymplectomorphism_stdForm_sum_apply {N W P : Submodule ℝ V} (
     Ψ₁.coprod Ψ₂ ∘ₗ (StdSpace.sumEquiv κ ι).toLinearEquiv.toLinearMap
   have hΨ (z : StdSpace (κ ⊕ ι)) :
       Ψ z = Ψ₁ (StdSpace.sumEquiv _ _ z).fst + Ψ₂ (StdSpace.sumEquiv _ _ z).snd := by
-    simp only [Ψ, LinearMap.comp_apply, LinearMap.coprod_apply, LinearEquiv.coe_coe,
+    simp only [Ψ, LinearMap.comp_apply, LinearMap.coprod_apply, LinearEquiv.coe_toLinearMap,
       ContinuousLinearEquiv.coe_toLinearEquiv]
   have hΨ₁₁ (a a' : StdSpace κ) : ω (Ψ₁ a) (Ψ₁ a') = stdForm κ a a' := by
     rw [hΨ₁, hΨ₁]
@@ -193,7 +193,7 @@ private theorem sub_mem_sp_and_spectralSubspace_eq_top
     rw [SymplecticForm.sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff] at hA ⊢
     exact fun u v => hA u v
   · have h₁ : toLin' (D - (1 / 2 : ℝ) • 1) = (1 : ℝ) • toLin' D + (-1 / 2 : ℝ) • 1 := by
-      rw [map_sub, map_smul, toLin'_one, one_smul, Module.End.one_eq_id]
+      rw [map_sub, map_smul, toLin'_apply' 1, mulVecLin_one, one_smul, Module.End.one_eq_id]
       module
     have h₂ : (fun z : ℂ => ((1 : ℝ) : ℂ) * z + ((-1 / 2 : ℝ) : ℂ)) ⁻¹'
         {z | z.re ∈ Set.Ioo (-1 / 2) (1 / 2)} = {z | z.re ∈ Set.Ioo 0 1} := by
@@ -281,7 +281,8 @@ theorem exists_isSymplectomorphism_conj_eq_symplecticSum
   rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm, LinearEquiv.symm_apply_eq]
   have h₁ := LinearMap.congr_fun (LinearMap.equivFun_symm_comp_toLin'_toMatrix e e A₁)
   have h₃ := LinearMap.congr_fun (LinearMap.equivFun_symm_comp_toLin'_toMatrix f f A₃)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, toLin'_apply] at h₁ h₃
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, toLin'_apply', mulVecLin_apply]
+    at h₁ h₃
   simp only [hΦapply, StdSpace.sumEquiv_toEuclideanLin_symplecticSum, add_sub_cancel, hD,
     StdSpace.x_toEuclideanLin_fromBlocks, StdSpace.y_toEuclideanLin_fromBlocks, ← hC₃, map_add]
   -- `C` is a local definition, unfolded to match `h₁`.
@@ -357,7 +358,7 @@ theorem spectralSubspace_toEuclideanLin_fromBlocks_zero_zero (C D : Matrix ι ι
   have h : toEuclideanLin (fromBlocks C 0 0 D) =
       (StdSpace.equivProd ι).symm.conj ((toLin' C).prodMap (toLin' D)) := by
     refine LinearMap.ext fun z => (StdSpace.equivProd ι).injective ?_
-    simp [LinearEquiv.conj_apply_apply, StdSpace.equivProd_apply, toLin'_apply]
+    simp [LinearEquiv.conj_apply_apply, StdSpace.equivProd_apply]
   rw [h, Module.End.spectralSubspace_conj, Module.End.spectralSubspace_prodMap]
 
 /-- The spectral subspace of the symplectic direct sum `symplecticSum A B`, acting on
@@ -394,7 +395,7 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
   have h₁ (T : Set ℂ) (hT : ∀ z ∈ T, z.re ≤ 0) :
       Module.End.spectralSubspace (toLin' (1 - Cᵀ)) T = ⊥ := by
     rw [show toLin' (1 - Cᵀ) = (1 : ℝ) • 1 - toLin' Cᵀ by
-        rw [map_sub, toLin'_one, one_smul, Module.End.one_eq_id],
+        rw [map_sub, toLin'_apply' 1, mulVecLin_one, one_smul, Module.End.one_eq_id],
       Module.End.spectralSubspace_smul_one_sub]
     refine Module.End.spectralSubspace_eq_bot_of_eq_top
       ((Module.End.spectralSubspace_toLin'_transpose_eq_top_iff C _).2 hC)
@@ -405,7 +406,8 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
   have h₂ (T : Set ℂ) (hT : ∀ z ∈ T, z.re ≤ 0) :
       Module.End.spectralSubspace (toLin' ((1 / 2 : ℝ) • 1 + B)) T = ⊥ := by
     rw [show toLin' ((1 / 2 : ℝ) • 1 + B) = (1 : ℝ) • toLin' B + (1 / 2 : ℝ) • 1 by
-        rw [map_add, map_smul, toLin'_one, one_smul, Module.End.one_eq_id, add_comm],
+        rw [map_add, map_smul, toLin'_apply' 1, mulVecLin_one, one_smul, Module.End.one_eq_id,
+          add_comm],
       Module.End.spectralSubspace_smul_add_smul_one _ one_ne_zero]
     refine Module.End.spectralSubspace_eq_bot_of_eq_top hBspec
       (Set.disjoint_left.2 fun z hz hz' => ?_)

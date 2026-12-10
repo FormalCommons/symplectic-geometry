@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOneForm
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CovariantDerivative
+public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CovariantDerivative.HigherOrder
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.SmoothHomMul
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
@@ -43,7 +43,7 @@ once, and `Λ^{0,1}` is taken for the standard complex structure `i` of the sphe
 
 The operator is the composite `π^{0,1}_i ∘ Φ_J ∘ ∇` of three bounded operators:
 
-* the Sobolev realization `IsCovariantDerivativeOn.sobolevL` of the connection, from
+* Tau Ceti's Sobolev realization `IsCovariantDerivativeOn.sobolevSuccL` of the connection, from
   `W^{k+1,2}(L)` to `W^{k,2}` of `L`-valued one-forms;
 * the action `TauCeti.SobolevSection.bundleMapL` of the smooth field
   `Φ_J = TauCeti.SmoothAlmostComplexStructure.zeroOnePartL J` of `(0,1)`-projections for `J`,
@@ -200,16 +200,16 @@ def twistOneDelBarSobolev :
     ((SobolevSection.bundleMapL (twistCoreAtlas 1).tangentHom
         (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet
         (J.contMDiff_zeroOnePartL le_rfl) volume 2 k).comp
-      (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k))
+      (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k))
 
 theorem twistOneDelBarSobolev_def :
     twistOneDelBarSobolev J k = (zeroOnePartSobolevL (twistCoreAtlas 1) volume 2 k).comp
       ((SobolevSection.bundleMapL (twistCoreAtlas 1).tangentHom
           (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet
           (J.contMDiff_zeroOnePartL le_rfl) volume 2 k).comp
-        (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-          (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k)) :=
+        (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+          (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k)) :=
   (rfl)
 
 /-- The operator applied to a Sobolev section, as the three operators applied in turn. -/
@@ -218,8 +218,8 @@ theorem twistOneDelBarSobolev_apply (w : SobolevSection (twistCoreAtlas 1) volum
       (SobolevSection.bundleMapL (twistCoreAtlas 1).tangentHom
         (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet
         (J.contMDiff_zeroOnePartL le_rfl) volume 2 k
-        (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-          (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k w)) :=
+        (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+          (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k w)) :=
   (rfl)
 
 /-- **Agreement on smooth sections.** On the Sobolev section of a `C^{k+1}` section `s` of `𝒪(1)`,
@@ -236,16 +236,16 @@ theorem chartValueL_twistOneDelBarSobolev_ofContMDiffSection_ae_coord
         (twistCoreAtlas 1).tangentHom.coord i fun x ↦ 𝒊.zeroOnePart (twistOneDelBar J s x) := by
   have hcov (i : Fin (twistCoreAtlas 1).n) :
       (twistCoreAtlas 1).tangentHom.sectionChartData.chartValueL volume 2 k i
-          ((isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-            (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k
+          ((isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+            (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k
               (SobolevSection.ofContMDiffSection (twistCoreAtlas 1) volume 2 (k + 1) s) :
               SobolevSection (twistCoreAtlas 1).tangentHom volume 2 k) :
             (twistCoreAtlas 1).tangentHom.sectionChartData.SobolevData volume 2 k)
         =ᵐ[volume.restrict ((twistCoreAtlas 1).tangentHom.image i)]
           (twistCoreAtlas 1).tangentHom.coord i (twistOneConnection s) := by
     rw [FiniteBundleAtlas.image_tangentHom]
-    exact isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevL_ofContMDiffSection_ae
-      (twistCoreAtlas 1) (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k s i
+    exact isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevSuccL_ofContMDiffSection_ae
+      (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k s i
   -- The chart data of `Φ_J ∇s` are the readings of the section `x ↦ Φ_J x (∇s x)`.
   -- The atlas `(twistCoreAtlas 1).tangentHom.ofBaseSet _` of the image is the atlas itself by the
   -- eta rule for structures, so Tau Ceti's lemma has this type.
@@ -253,8 +253,8 @@ theorem chartValueL_twistOneDelBarSobolev_ofContMDiffSection_ae_coord
         (SobolevSection.bundleMapL (twistCoreAtlas 1).tangentHom
           (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet
           (J.contMDiff_zeroOnePartL le_rfl) volume 2 k
-          (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-            (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k
+          (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+            (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k
               (SobolevSection.ofContMDiffSection (twistCoreAtlas 1) volume 2 (k + 1) s)) :
           ((twistCoreAtlas 1).tangentHom.ofBaseSet
             (twistCoreAtlas 1).tangentHom.closure_dom_subset_baseSet).sectionChartData.SobolevData
@@ -337,7 +337,7 @@ theorem contDiffOn_chartZeroOrder_twistOneConnection_apply_one
     (A : FiniteBundleAtlas ℂ (OnePoint ℂ) ℂ (twistCore (𝕜 := ℂ) 1).Fiber) (i : Fin A.n) :
     ContDiffOn ℝ ∞ (fun z ↦ A.chartZeroOrder twistOneConnection i z 1)
       ((A.chart i).target ∩ (A.chart i).symm ⁻¹' (A.triv i).baseSet) := by
-  have := isCovariantDerivativeOn_twistOneConnection.contDiffOn_chartZeroOrder A
+  have := isCovariantDerivativeOn_twistOneConnection.contDiffOn_chartZeroOrder_of_isOpen A
     (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) isOpen_univ i
   rw [inter_univ] at this
   exact this.clm_apply contDiffOn_const
@@ -424,7 +424,7 @@ theorem exists_coord_zeroOnePart_twistOneDelBar_apply
     rw [A.coord_tangentHom_zeroOnePart_zeroOnePart J hz,
       ContinuousLinearMap.complexAntilinearPartL_half_smul_add_I_smul_comp_apply (hKK z hzU)
         (hK1 z hzU),
-      hcov.coord_tangentHom_eq_fderiv_add_chartZeroOrder A hz hs, hΓ]
+      hcov.coord_tangentHom_eq_fderiv_add_chartZeroOrder hz hs, hΓ]
     simp only [ContinuousLinearMap.complexLinearPart_add,
       ContinuousLinearMap.complexAntilinearPart_add, add_apply,
       ContinuousLinearMap.complexLinearPart_complex_smul,

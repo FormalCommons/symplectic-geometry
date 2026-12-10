@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
@@ -83,7 +84,7 @@ theorem isImmersion_comp_diffeomorph_of_boundaryless (e : M' ≃ₘ^n⟮I', I⟯
     (h : IsImmersion I J n f) : IsImmersion I' J n (f ∘ e) := by
   have hn0 : n ≠ 0 := by rintro rfl; simp at hn
   exact (h.contMDiff.comp e.contMDiff).isImmersion_of_injective_mfderiv hn fun x ↦
-    (e.mfderiv_comp_diffeomorph_injective_iff hn0).2 (h.mfderiv_injective hn0 (e x))
+    ((e.isLocalDiffeomorph x).injective_mfderiv_comp_iff hn0).2 (h.mfderiv_injective hn0 (e x))
 
 /-- Reparametrising a `C^n` smooth embedding `f : M → N`, `1 ≤ n`, by a diffeomorphism
 `e : M' ≃ M` gives a smooth embedding `f ∘ e`, also when `M'` has a different model from `M`,
@@ -137,7 +138,7 @@ theorem mfderiv_compDiffeomorphOfBoundaryless (f : SmoothEmbedding I J n M N)
     mfderiv I' J (f.compDiffeomorphOfBoundaryless e hn) x =
       (mfderiv I J f (e x)).comp (mfderiv I' I e x) := by
   rw [coe_compDiffeomorphOfBoundaryless]
-  exact e.mfderiv_comp_diffeomorph (by rintro rfl; simp at hn) f x
+  exact (e.isLocalDiffeomorph x).mfderiv_comp (by rintro rfl; simp at hn) f
 
 /-- Reparametrisation across two models does not move the tangent image: the range of the
 differential of `f.compDiffeomorphOfBoundaryless e hn` at `x` is that of the differential of `f`
@@ -147,7 +148,7 @@ theorem range_mfderiv_compDiffeomorphOfBoundaryless (f : SmoothEmbedding I J n M
     (mfderiv I' J (f.compDiffeomorphOfBoundaryless e hn) x).range =
       (mfderiv I J f (e x)).range := by
   rw [coe_compDiffeomorphOfBoundaryless]
-  exact e.range_mfderiv_comp_diffeomorph (by rintro rfl; simp at hn) f x
+  exact (e.isLocalDiffeomorph x).range_mfderiv_comp (by rintro rfl; simp at hn)
 
 /-- On a single boundaryless model, reparametrisation across two models is Tau Ceti's
 `SmoothEmbedding.compDiffeomorph`. -/

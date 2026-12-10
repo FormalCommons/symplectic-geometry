@@ -56,15 +56,15 @@ variable {M N E F : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
 map `Hₙ(M, M ∖ {x}; ℤ) ⟶ Hₙ(N, N ∖ {e x}; ℤ)` induced by `e` carries the local orientation `o x`
 to `o' (e x)`. Then `e` carries the fundamental class of `o` to the fundamental class of `o'`. -/
 theorem mapFundamentalClass_homeomorph_of_localHomologyMap (e : M ≃ₜ N)
-    (h : ∀ x (hx : (e : C(M, N)) ⁻¹' {e x} ⊆ {x}),
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (e : C(M, N)) hx n (o x).val =
+    (h : ∀ x (hx : e.toContinuousMap ⁻¹' {e x} ⊆ {x}),
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) e.toContinuousMap hx n (o x).val =
         (o' (e x)).val) :
-    o.mapFundamentalClass hE (e : C(M, N)) = o'.fundamentalClass hF := by
+    o.mapFundamentalClass hE e.toContinuousMap = o'.fundamentalClass hF := by
   -- `e_*[M]` lies in the singular homology of `TopCat.of N`, read as `SSet.homology` here.
   refine o'.eq_fundamentalClass hF
-    (γ := o.mapFundamentalClass hE (e : C(M, N))) fun y ↦ ?_
-  obtain ⟨x, rfl⟩ : ∃ x, (e : C(M, N)) x = y := e.surjective y
-  have hx : (e : C(M, N)) ⁻¹' {(e : C(M, N)) x} ⊆ {x} := fun _ hz ↦ e.injective hz
+    (γ := o.mapFundamentalClass hE e.toContinuousMap) fun y ↦ ?_
+  obtain ⟨x, rfl⟩ : ∃ x, e.toContinuousMap x = y := e.surjective y
+  have hx : e.toContinuousMap ⁻¹' {e.toContinuousMap x} ⊆ {x} := fun _ hz ↦ e.injective hz
   rw [mapFundamentalClass_def, singularHomologyFunctor_obj_map_hom_apply,
     singularHomologyToLocalHomology_singularHomologyMap _ _ hx,
     singularHomologyToLocalHomology_fundamentalClass]
@@ -74,10 +74,11 @@ theorem mapFundamentalClass_homeomorph_of_localHomologyMap (e : M ≃ₜ N)
 `e : M ≃ₜ N` of compact manifolds of dimension `n` whose local index from `o` to `o'` is `1` at
 every point carries the fundamental class of `o` to the fundamental class of `o'`. -/
 theorem mapFundamentalClass_homeomorph_of_localIndex_eq_one (e : M ≃ₜ N)
-    (h : ∀ x, o.localIndex o' (e : C(M, N)) x = 1) :
-    o.mapFundamentalClass hE (e : C(M, N)) = o'.fundamentalClass hF :=
-  o.mapFundamentalClass_homeomorph_of_localHomologyMap hE hF o' e fun x hx ↦ by
-    simpa using (o.localIndex_eq_iff_of_preimage_subset o' hF (e : C(M, N)) rfl hx).1 (h x)
+    (h : ∀ x, o.localIndex o' e.toContinuousMap x = 1) :
+    o.mapFundamentalClass hE e.toContinuousMap = o'.fundamentalClass hF :=
+  o.mapFundamentalClass_homeomorph_of_localHomologyMap hE hF o' e fun x hx ↦
+    ((o.localIndex_eq_iff_of_preimage_subset o' hF e.toContinuousMap rfl hx).1 (h x)).trans
+      (one_smul _ _)
 
 end TauCeti.HomologicalOrientation
 

@@ -44,7 +44,7 @@ theorem mpullback_const_smul_radialPrimitive (a : ℝ) :
   have hm : @Eq V (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (a • ·) x w) (a • w) :=
     congrArg (· w) ((hasFDerivAt_id x).const_smul a).hasMFDerivAt.mfderiv
   rw [mpullback_apply_one, radialPrimitive_apply, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply, radialPrimitive_apply, hm]
+    smul_apply, radialPrimitive_apply, hm]
   simp only [map_smul, smul_eq_mul]
   have key (u : V) : 2⁻¹ * (a • B.toBilinForm x) (a • u) = a ^ 2 * (2⁻¹ * B.toBilinForm x u) := by
     simp only [LinearMap.smul_apply, map_smul, smul_eq_mul]

@@ -177,7 +177,7 @@ theorem zeroSetPrimitive_apply (hα : IsCircleConnectionForm α)
           (fun z ↦ NormedSpace.normalize (s z)) x v := by
   rw [coe_zeroSetPrimitive, mpullback_subtype_val_apply]
   -- The values of the form lie in `Trivial B ℝ x`, whose scalar action is that of `ℝ`.
-  exact ContinuousAlternatingMap.smul_apply _ _ _
+  exact smul_apply (M := ℝ) _ _ _
 
 section Pullback
 

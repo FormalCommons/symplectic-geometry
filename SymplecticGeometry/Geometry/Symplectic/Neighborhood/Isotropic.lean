@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import TauCeti.Geometry.Symplectic.LinearReduction
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import SymplecticGeometry.Topology.Sets.Opens.Basic
+import TauCeti.Topology.Sets.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!

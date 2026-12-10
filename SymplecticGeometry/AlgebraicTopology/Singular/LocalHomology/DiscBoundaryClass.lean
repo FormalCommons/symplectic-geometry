@@ -77,7 +77,7 @@ private lemma isOpenEmbedding_ι : IsOpenEmbedding ι :=
 def closedBallComplToCircle :
     C(↥((range (inclusion (ball_subset_closedBall : ball (0 : ℂ) 1 ⊆ closedBall 0 1)))ᶜ),
       Circle) :=
-  (Circle.homeomorphSphere.symm : C(sphere (0 : ℂ) 1, Circle)).comp
+  Circle.homeomorphSphere.symm.toContinuousMap.comp
     ⟨fun w ↦ ⟨w.val, by
       have h : w.val ∈ range (inclusion (sphere_subset_closedBall : sphere (0 : ℂ) 1 ⊆ _)) := by
         rw [← compl_compl (range _), ← range_inclusion_ball_eq_compl]

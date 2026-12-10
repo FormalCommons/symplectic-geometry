@@ -21,10 +21,9 @@ Small facts about Tau Ceti's de Rham cohomology with real coefficients,
   of a closed form are closed, and so is a closed form read in an equal degree.
 * `TauCeti.SmoothForm.wedgePow_succ_mem_exactForms`: the positive wedge powers of an exact form
   are exact.
-* `TauCeti.deRhamCohomology.mk_eq_mk_iff`: two closed forms have the same de Rham class exactly
-  when their difference is exact. This is the analogue of Tau Ceti's
-  `TauCeti.compactlySupportedDeRhamCohomology.mk_eq_mk_iff`, with the same proof.
-* `TauCeti.complexDeRhamCohomology.mk_eq_mk_iff`: the same with complex coefficients.
+* `TauCeti.complexDeRhamCohomology.mk_eq_mk_iff`: two closed complex-valued forms have the same
+  complex de Rham class exactly when their difference is exact, as Tau Ceti's
+  `TauCeti.deRhamCohomology.mk_eq_mk_iff` says for real forms, with the same proof.
 
 ## References
 
@@ -74,16 +73,6 @@ theorem wedgePow_succ_mem_exactForms {k : ℕ} {φ : SmoothForm I M ℝ k}
     (wedgePow_mem_closedForms (exactForms_le_closedForms I k hφ) m) hφ
 
 end SmoothForm
-
-namespace deRhamCohomology
-
-variable (I) in
-/-- Two closed real forms have the same de Rham class exactly when their difference is exact. -/
-theorem mk_eq_mk_iff (k : ℕ) (φ ψ : closedForms I M k) :
-    mk I k φ = mk I k ψ ↔ φ.val - ψ.val ∈ exactForms I M k := by
-  rw [← sub_eq_zero, ← map_sub, mk_eq_zero_iff, Submodule.coe_sub]
-
-end deRhamCohomology
 
 namespace complexDeRhamCohomology
 

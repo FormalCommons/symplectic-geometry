@@ -577,7 +577,7 @@ theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
             (contMDiff_hadamardQuotient_tubePolarMap hs h0))).val
           ⟨p, mem_nonzeroOpens_hadamardQuotient_tubePolarMap hs h0 p⟩ ![v] -
         (spherePrimitive k hαQ).val p ![v] := by
-  rw [polarPrimitiveDifference_def, SmoothBundleForm.sub_apply, ContinuousAlternatingMap.sub_apply,
+  rw [polarPrimitiveDifference_def, SmoothBundleForm.sub_apply, sub_apply,
     SmoothForm.mpullback_apply_one, SmoothForm.coe_mpullback_subtype_val_apply,
     mfderiv_toNonzeroOpensHadamardQuotient_apply]
   rfl
@@ -727,7 +727,7 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
   refine SmoothBundleForm.ext_eval₁ fun φ w ↦ ?_
   rw [SmoothForm.mpullback_apply_one, SmoothForm.mpullback_apply_one,
     mfderiv_toNonzeroOpensHadamardQuotient_apply, SmoothBundleForm.smul_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
   -- The point `toNonzeroOpensHadamardQuotient hs h0 (j φ)` is `j φ` with its membership proof.
   exact zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (tubePolarMap Ψ hs h0) f hf hα
     (contMDiff_hadamardQuotient_tubePolarMap hs h0) hc hj
@@ -914,7 +914,7 @@ theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val x
         ![u] =
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
-  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
+  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, sub_apply]
   congr 1
   exact ((SmoothForm.mextDerivₗ_ofFunction_apply _ x u).trans
     (mvfderiv_apply_eq_mfderiv_apply ..)).trans (Manifold.mfderiv_comp_subtype_val_apply u)

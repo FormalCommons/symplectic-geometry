@@ -176,16 +176,16 @@ theorem formLefschetz_curryLeft_sub {k : ℕ} (u : V) (α : V [⋀^Fin (k + 1)]�
   have hθ : (ofSubsingleton ℝ V ℝ (0 : Fin 1) (innerSL ℝ u)).fderivCompContinuousLinearMap
       (.id ℝ V) A = -θJ := by
     ext w
-    simp only [fderivCompContinuousLinearMap_ofSubsingleton, θJ, ContinuousAlternatingMap.neg_apply,
+    simp only [fderivCompContinuousLinearMap_ofSubsingleton, θJ, _root_.neg_apply,
       ofSubsingleton_apply_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply]
     rw [← neg_eq_iff_eq_neg, ← hA]
     simp [A]
   rw [curryLeft_alternatingFormEquiv_kahlerForm hJ u] at hL
-  rw [ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.sub_apply, hL,
+  rw [sub_apply, sub_apply, hL,
     fderivCompContinuousLinearMap_apply_comp_equiv (finCongr hc) (hR α), hR,
     fderivCompContinuousLinearMap_wedge, hθ, wedge_comm α θJ,
-    ContinuousAlternatingMap.add_apply, ← neg_one_smul ℝ θJ, wedge_smul_left]
-  simp only [ContinuousAlternatingMap.smul_apply, Function.comp_def, finCongr_apply, smul_eq_mul]
+    add_apply, ← neg_one_smul ℝ θJ, wedge_smul_left]
+  simp only [smul_apply, Function.comp_def, finCongr_apply, smul_eq_mul]
   have hs : (-1 : ℝ) ^ (k + 1) * (-1) ^ ((k + 1) * 1) = 1 := by
     rw [mul_one, ← pow_add, Even.neg_one_pow ⟨k + 1, rfl⟩]
   linear_combination (-(θJ.wedge α) fun x ↦ v (Fin.cast hc x)) * hs
@@ -201,7 +201,7 @@ theorem curryLeft_formLefschetz_fin_zero (u : V) (β : V [⋀^Fin 0]→L[ℝ] �
   rw [formLefschetz_fin_zero, curryLeft_smul, _root_.smul_apply,
     curryLeft_alternatingFormEquiv_kahlerForm hJ u]
   ext w
-  rw [ContinuousAlternatingMap.neg_apply, fderivCompContinuousLinearMap_apply_vecCons_fin_one]
+  rw [_root_.neg_apply, fderivCompContinuousLinearMap_apply_vecCons_fin_one]
   simp [alternatizeUncurryFin_apply, hA, mul_comm]
 
 section Symbol

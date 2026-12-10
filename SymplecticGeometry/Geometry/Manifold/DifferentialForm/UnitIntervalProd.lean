@@ -50,7 +50,7 @@ theorem eq_zero_of_forall_mpullback_prodMk_eq_zero
   set W : TangentSpace ((𝓡∂ 1).prod J) (t, x) := ((0 : TangentSpace (𝓡∂ 1) t), v)
   have hW : α.val (t, x) ![W] = 0 := by
     have h := mpullback_prodMk_apply_one t α x v
-    rw [hs t, SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero,
+    rw [hs t, SmoothBundleForm.zero_apply, FunLike.coe_zero,
       Pi.zero_apply] at h
     -- `W` is `(0, v)` with its zero typed as a tangent vector of `[0, 1]` rather than as a vector
     -- of the model space; the two agree by definition.
@@ -69,7 +69,7 @@ theorem eq_zero_of_forall_mpullback_prodMk_eq_zero
       rw [smul_zero, zero_add]
   refine (congrArg (fun w ↦ α.val (t, x) ![w]) hw).trans ?_
   rw [ContinuousAlternatingMap.vecCons_add, ContinuousAlternatingMap.vecCons_smul, ht (t, x), hW,
-    smul_zero, add_zero, SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero,
+    smul_zero, add_zero, SmoothBundleForm.zero_apply, FunLike.coe_zero,
     Pi.zero_apply]
 
 end TauCeti.SmoothForm

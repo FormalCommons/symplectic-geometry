@@ -23,7 +23,7 @@ total spaces. A map `u : S¹ → ℂ` extends radially to the plane by Tau Ceti'
 that is continuous wherever the frame is
 (`SymplecticGeometry.CoordinateDisc.continuousOn_sphereCone_smul`), equals `u ζ • σ ζ` on the unit
 circle (`TauCeti.sphereCone_comp_homeomorphSphere_symm_coe`), and, if `u` vanishes nowhere,
-vanishes only at the centre (`TauCeti.sphereCone_eq_zero_iff`).
+vanishes only at the centre (`TauCeti.sphereCone_eq_zero_iff_of_ne_zero`).
 
 The main result computes the local index of such a section at the centre
 (`SymplecticGeometry.CoordinateDisc.sectionIndex_eq_degree_sphereCone`): if a continuous section
@@ -141,7 +141,8 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
     (continuous_sphereCone_comp_homeomorphSphere_symm u.continuous).comp (by fun_prop)⟩
   have hF : ∀ z, F z = c (((1 / 2 : ℝ) : ℂ) * z) := fun _ ↦ rfl
   have hF0 : ∀ z, F z = 0 ↔ z = 0 := fun z ↦ by
-    rw [hF, hc_def, sphereCone_eq_zero_iff (f := u ∘ Circle.homeomorphSphere.symm) fun _ ↦ hu _,
+    rw [hF, hc_def,
+      sphereCone_eq_zero_iff_of_ne_zero (f := u ∘ Circle.homeomorphSphere.symm) fun _ ↦ hu _,
       mul_eq_zero, or_iff_right]
     exact Complex.ofReal_ne_zero.2 hr.ne'
   let g : C(ball, ℂ) := F.comp ⟨Subtype.val, continuous_subtypeVal⟩

@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LocalForm
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
 import TauCeti.Geometry.Manifold.Distribution.Kernel
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.DifferentialForm.MixedPartial
@@ -605,7 +606,7 @@ theorem isHamiltonianVectorField_curvatureIn_of_isClosed
   refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun y w ↦ ?_
   have h := hD.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv hn hA hτσ hb hv₁ hv₂ y w
   rw [(SmoothForm.isClosed_def τ).1 hτ] at h
-  simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero, sub_zero] at h
+  simp only [Pi.zero_apply, FunLike.coe_zero, sub_zero] at h
   rw [SmoothBundleForm.eval₂_apply, h]
 
 /-- **Closed forms have Hamiltonian curvature.** Let `A` be a smooth atlas of `proj` with fibre

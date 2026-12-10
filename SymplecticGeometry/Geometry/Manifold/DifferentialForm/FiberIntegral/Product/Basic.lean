@@ -252,7 +252,7 @@ theorem prodFiberIntegrandAlternatingMap_apply (α : RoughForm (I.prod J) (B × 
     LinearMap.compAlternatingMap_apply, AlternatingMap.compLinearMap_apply,
     ContinuousAlternatingMap.compContinuousLinearMapₗ_apply,
     ContinuousAlternatingMap.appendLeftAlternatingMap_apply,
-    ContinuousLinearEquiv.toLinearEquiv_symm, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    ContinuousLinearEquiv.toLinearEquiv_symm, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
     ContinuousLinearEquiv.coe_symm_toLinearEquiv, LinearMap.coe_inl, comp_apply]
 
 /-- The integrand is additive in each base vector `v i`. -/
@@ -506,7 +506,7 @@ private theorem isSmoothForm_prodFiberIntegralRoughForm [T2Space F]
   let e := trivializationAt E (TangentSpace I) x
   have hX (i : Fin r) : ContMDiffOn I I.tangent ∞
       (fun y ↦ (⟨y, e.symmL ℝ y (v i)⟩ : TangentBundle I B)) e.baseSet :=
-    (e.contMDiffOn_section_symm e.open_baseSet subset_rfl contMDiffOn_const).congr
+    (e.contMDiffOn_section_symm subset_rfl contMDiffOn_const).congr
       fun y hy ↦ by rw [e.symmL_apply hy]
   simpa only [prodFiberIntegralRoughForm_apply, comp_def] using
     (contMDiffOn_integralTopForm_prodFiberIntegrand (n := ⊤) o α.isSmoothForm e.open_baseSet
@@ -525,13 +525,13 @@ def prodFiberIntegral (o : Manifold.Orientation J F (Fin m)) :
     (isSmoothForm_prodFiberIntegralRoughForm o α).mem_smoothBundleForms⟩
   map_add' α β := SmoothBundleForm.ext fun b v ↦ by
     -- `Submodule.coe_add` splits the rough form `↑(α + β)` that the integrand takes.
-    rw [SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply]
+    rw [SmoothBundleForm.add_apply, add_apply]
     simp only [prodFiberIntegralRoughForm_apply, Submodule.coe_add, prodFiberIntegrand_add]
     exact integralTopForm_add_of_compactSpace o
       ((isSmoothForm_prodFiberIntegrand α.isSmoothForm b v).of_le bot_le)
       ((isSmoothForm_prodFiberIntegrand β.isSmoothForm b v).of_le bot_le)
   map_smul' c α := SmoothBundleForm.ext fun b v ↦ by
-    rw [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply]
+    rw [SmoothBundleForm.smul_apply, smul_apply]
     simp only [prodFiberIntegralRoughForm_apply, Submodule.coe_smul, prodFiberIntegrand_smul,
       integralTopForm_smul, RingHom.id_apply, smul_eq_mul]
 

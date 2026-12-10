@@ -201,25 +201,25 @@ theorem fiberComponent_apply (x : EB) (y : F) (w₁ w₂ : TangentSpace IF y) :
 @[simp]
 theorem fiberComponent_add (σ : RoughForm (𝓘(ℝ, EB).prod IF) (EB × F) ℝ 2) (x : EB) :
     (τ + σ).fiberComponent x = τ.fiberComponent x + σ.fiberComponent x := by
-  simp only [fiberComponent_def, mpullback_add]
+  simp only [fiberComponent_def, map_add]
 
 /-- The fibre component of a difference of two-forms is the difference of their fibre
 components. -/
 @[simp]
 theorem fiberComponent_sub (σ : RoughForm (𝓘(ℝ, EB).prod IF) (EB × F) ℝ 2) (x : EB) :
     (τ - σ).fiberComponent x = τ.fiberComponent x - σ.fiberComponent x := by
-  simp only [fiberComponent_def, mpullback_sub]
+  simp only [fiberComponent_def, map_sub]
 
 /-- The fibre components of the zero two-form vanish. -/
 @[simp]
 theorem fiberComponent_zero (x : EB) :
     (0 : RoughForm (𝓘(ℝ, EB).prod IF) (EB × F) ℝ 2).fiberComponent x = 0 := by
-  simp only [fiberComponent_def, mpullback_zero]
+  simp only [fiberComponent_def, map_zero]
 
 /-- The fibre component of `-τ` is minus that of `τ`. -/
 @[simp]
 theorem fiberComponent_neg (x : EB) : (-τ).fiberComponent x = -τ.fiberComponent x := by
-  simp only [fiberComponent_def, mpullback_neg]
+  simp only [fiberComponent_def, map_neg]
 
 /-- The fibre component of `c • τ`, for a constant `c`, is `c` times that of `τ`. -/
 @[simp]
@@ -275,7 +275,7 @@ field `(bs i, 0)`. -/
 @[simp]
 theorem mixedComponent_apply (i : ι) (x : EB) (y : F) (w : TangentSpace IF y) :
     τ.mixedComponent bs i x y ![w] = τ (x, y) ![((0 : EB), w), (bs i, 0)] := by
-  rw [mixedComponent_def, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
+  rw [mixedComponent_def, Pi.neg_apply, neg_apply,
     mpullback_prodMk_apply_one, interior_apply, neg_eq_iff_eq_neg]
   refine (congrArg (fun v : EB × EF ↦ τ (x, y) ![v, ((0 : EB), w)])
     (Manifold.prodVectorField_apply _ _ (x, y))).trans ?_
@@ -367,8 +367,8 @@ theorem eq_verticalForm_add_sum [IsManifold IF ∞ F] [FiniteDimensional ℝ EB]
   have h₁ : ∀ v : TangentSpace (𝓘(ℝ, EB).prod IF) z,
       (fun k ↦ (![v] k).2) = (![v.2] : Fin 1 → TangentSpace IF z.2) := fun _ ↦
     (FinVec.etaExpand_eq _).symm
-  simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply, Finset.sum_apply,
-    ContinuousAlternatingMap.sum_apply, Pi.smul_apply', ContinuousAlternatingMap.smul_apply,
+  simp only [Pi.add_apply, add_apply, Finset.sum_apply,
+    sum_apply, Pi.smul_apply', smul_apply,
     wedge_apply_one_one, verticalForm_apply, h₁, h₂,
     Module.Basis.mpullback_fst_coordOneForm_apply,
     Module.Basis.mpullback_fst_wedge_coordOneForm_apply, baseComponent_def, smul_eq_mul,
@@ -403,8 +403,8 @@ theorem add_sum_smul_mpullback_fst_wedge_apply (z : EB × F)
       RoughForm (𝓘(ℝ, EB).prod IF) (EB × F) ℝ 2) z ![v, w] =
       τ z ![v, w] + ∑ i, ∑ j with i < j,
         g i j z * (bs.coord i v.1 * bs.coord j w.1 - bs.coord i w.1 * bs.coord j v.1) := by
-  simp only [Pi.add_apply, ContinuousAlternatingMap.add_apply, Finset.sum_apply,
-    ContinuousAlternatingMap.sum_apply, Pi.smul_apply', ContinuousAlternatingMap.smul_apply,
+  simp only [Pi.add_apply, add_apply, Finset.sum_apply,
+    sum_apply, Pi.smul_apply', smul_apply,
     smul_eq_mul, Module.Basis.mpullback_fst_wedge_coordOneForm_apply]
 
 /-- The two-form `τ + ∑_{i<j} g_{ij} pr₁^*(dxᵢ ∧ dxⱼ)` agrees with `τ` on every pair whose second
@@ -459,7 +459,7 @@ end AddBase
 
 section FiberDeriv
 
-open Bundle VectorField
+open _root_.Bundle VectorField
 
 variable [IsManifold IF 1 F]
 
@@ -543,7 +543,7 @@ theorem contMDiffAt_mixedComponent [IsManifold IF 1 F] {n : WithTop ℕ∞} (i :
 
 section Frame
 
-open Bundle VectorField
+open _root_.Bundle VectorField
 
 variable [CompleteSpace EB] [CompleteSpace EF] [IsManifold IF 2 F]
 
@@ -737,7 +737,7 @@ theorem isVerticallyClosedOn_singleton_iff_local {x : EB} {y : F}
     rw [hu, τ.mextDeriv_fiberComponent_apply hτ]
     exact h (x, y) rfl _ (mem_ker_mfderiv_fst_iff.2 rfl) _ (mem_ker_mfderiv_fst_iff.2 rfl) _
   · refine ContinuousAlternatingMap.ext_fin_two fun w₁ w₂ ↦ ?_
-    rw [ContinuousAlternatingMap.add_apply,
+    rw [add_apply,
       ← τ.mextDeriv_apply_eq_fderivFiberComponent_add_mextDeriv_mixedComponent bs i hτ]
     exact h (x, y) rfl _ (mem_ker_mfderiv_fst_iff.2 rfl) _ (mem_ker_mfderiv_fst_iff.2 rfl) _
   · obtain ⟨h₀, h⟩ := hh
@@ -747,7 +747,7 @@ theorem isVerticallyClosedOn_singleton_iff_local {x : EB} {y : F}
     have hη₂' : η₂ = ((0 : EB), η₂.2) := Prod.ext hη₂ rfl
     rw [hη₁', hη₂']
     refine (τ.mextDeriv_apply_eq_mextDeriv_fiberComponent_add_sum bs hτ η₁.2 η₂.2 v).trans ?_
-    simp only [h₀, ← ContinuousAlternatingMap.add_apply, h]
+    simp only [h₀, ← add_apply, h]
     simp
 
 /-- **Vertical closedness in a chart.** Let `U` be open in `EB` and `τ` a two-form on `EB × F`

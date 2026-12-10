@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
 public import TauCeti.Topology.Instances.Matrix
-import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
+import TauCeti.LinearAlgebra.Matrix.Symmetric
 import SymplecticGeometry.Topology.Instances.Matrix
 
 /-!
@@ -96,7 +96,7 @@ private theorem isLagrangian_range_fromRows_re_im (U : unitaryGroup ι ℂ) :
 private noncomputable def chartValue (U : unitaryGroup ι ℂ) : selfAdjoint (Matrix ι ι ℝ) :=
   ⟨(U : Matrix ι ι ℂ).map Complex.re * ((U : Matrix ι ι ℂ).map Complex.im)⁻¹,
     isHermitian_iff_isSymm.2 (isSymm_mul_nonsing_inv_of_transpose_mul_eq
-      ((isLagrangian_range_fromRows_iff _ _).1 (isLagrangian_range_fromRows_re_im U)).2)⟩
+      ((isLagrangian_range_fromRows_iff _ _).1 (isLagrangian_range_fromRows_re_im U)).2.symm)⟩
 
 /-- The Lagrangian framed by a unitary matrix `U` is the chart point `{(S y, y)}` exactly when
 `Im U` is invertible and `S = Re U (Im U)⁻¹`. -/

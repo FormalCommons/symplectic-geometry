@@ -24,13 +24,13 @@ file draws consequences of these two theorems.
 * `TauCeti.HomologicalOrientation.bettiNumber_eq_bettiNumber`: over a field `k`, the Betti numbers
   satisfy `b_q = b_p` for `p + q = n`, by Tau Ceti's
   `TopCat.finrank_singularHomology_eq_of_bijective_singularCapLinearMap`.
-* `TauCeti.HomologicalOrientation.intersectionForm`: for `p + p = n`, the cup pairing
+* `TauCeti.HomologicalOrientation.cupIntersectionForm`: for `p + p = n`, the cup pairing
   `(α, β) ↦ ⟨α ⌣ β, [M]_k⟩` on `Hᵖ(M; k)`;
   `TauCeti.HomologicalOrientation.intersectionQuadraticForm` is its quadratic form, and, for `k`
   linearly ordered, `TauCeti.HomologicalOrientation.signature` is the signature
   `QuadraticForm.signature`, the difference `sigPos - sigNeg` of the indices of inertia, of that
   quadratic form.
-* `TauCeti.HomologicalOrientation.nondegenerate_intersectionForm`: over a field the intersection
+* `TauCeti.HomologicalOrientation.nondegenerate_cupIntersectionForm`: over a field the intersection
   form is nondegenerate. For `p` even it is symmetric, so its quadratic form is nondegenerate
   too where `2` is invertible
   (`TauCeti.HomologicalOrientation.nondegenerate_intersectionQuadraticForm`), and over an ordered
@@ -83,46 +83,47 @@ Tau Ceti's `TauCeti.HomologicalOrientation.cupPairing` is a different pairing: i
 `integralCohomology` of a space `X`, and it evaluates on the pushforward along a map
 `f : C(N, X)` of the fundamental class of an oriented manifold `N`, while this form is on
 `singularCohomology (𝟙_ (ModuleCat k))` of `M` itself and evaluates on
-`fundamentalClassOver hn k`. -/
-def intersectionForm :
+`fundamentalClassOver hn k`. Tau Ceti's `TauCeti.HomologicalOrientation.intersectionForm` is the
+integral intersection form on `H₂(M; ℤ)` of a closed oriented four-manifold. -/
+def cupIntersectionForm :
     LinearMap.BilinForm k ((TopCat.of M).singularCohomology (𝟙_ (ModuleCat.{0} k)) k (𝟙_ _) p) :=
   (TopCat.of M).singularCupPairing k h (o.fundamentalClassOver hn k)
 
-theorem intersectionForm_def :
-    o.intersectionForm hn k h =
+theorem cupIntersectionForm_def :
+    o.cupIntersectionForm hn k h =
       (TopCat.of M).singularCupPairing k h (o.fundamentalClassOver hn k) :=
   (rfl)
 
 /-- The intersection form of `α` and `β` is the cup pairing of `α` and `β` on the fundamental
 class over `k`, which `TopCat.singularCupPairing_apply` evaluates to `⟨α ⌣ β, [M]_k⟩`. -/
 @[simp]
-theorem intersectionForm_apply
+theorem cupIntersectionForm_apply
     (α β : (TopCat.of M).singularCohomology (𝟙_ (ModuleCat.{0} k)) k (𝟙_ _) p) :
-    o.intersectionForm hn k h α β =
+    o.cupIntersectionForm hn k h α β =
       (TopCat.of M).singularCupPairing k h (o.fundamentalClassOver hn k) α β :=
   (rfl)
 
 /-- For `p` even, the intersection form is symmetric. -/
-theorem isSymm_intersectionForm (hp : Even p) :
-    LinearMap.IsSymm (o.intersectionForm hn k h) := by
-  rw [intersectionForm_def]
+theorem isSymm_cupIntersectionForm (hp : Even p) :
+    LinearMap.IsSymm (o.cupIntersectionForm hn k h) := by
+  rw [cupIntersectionForm_def]
   exact (TopCat.of M).isSymm_singularCupPairing k hp h _
 
 /-- The quadratic form `α ↦ ⟨α ⌣ α, [M]_k⟩` on `Hᵖ(M; k)` of the intersection form
-`TauCeti.HomologicalOrientation.intersectionForm`. -/
+`TauCeti.HomologicalOrientation.cupIntersectionForm`. -/
 def intersectionQuadraticForm :
     QuadraticForm k ((TopCat.of M).singularCohomology (𝟙_ (ModuleCat.{0} k)) k (𝟙_ _) p) :=
-  LinearMap.BilinMap.toQuadraticMap (o.intersectionForm hn k h)
+  LinearMap.BilinMap.toQuadraticMap (o.cupIntersectionForm hn k h)
 
 theorem intersectionQuadraticForm_def :
     o.intersectionQuadraticForm hn k h =
-      LinearMap.BilinMap.toQuadraticMap (o.intersectionForm hn k h) :=
+      LinearMap.BilinMap.toQuadraticMap (o.cupIntersectionForm hn k h) :=
   (rfl)
 
 @[simp]
 theorem intersectionQuadraticForm_apply
     (α : (TopCat.of M).singularCohomology (𝟙_ (ModuleCat.{0} k)) k (𝟙_ _) p) :
-    o.intersectionQuadraticForm hn k h α = o.intersectionForm hn k h α α :=
+    o.intersectionQuadraticForm hn k h α = o.cupIntersectionForm hn k h α α :=
   (rfl)
 
 /-- The **signature** over a commutative ring `k` with a linear order of a compact homologically
@@ -145,7 +146,7 @@ variable [Field k]
 /-- **Poincaré duality for the cup pairing.** For a compact homologically oriented `n`-manifold
 `M`, a field `k` and `p` with `p + p = n`, the intersection form on `Hᵖ(M; k)` is
 nondegenerate. -/
-theorem nondegenerate_intersectionForm : (o.intersectionForm hn k h).Nondegenerate :=
+theorem nondegenerate_cupIntersectionForm : (o.cupIntersectionForm hn k h).Nondegenerate :=
   o.nondegenerate_singularCupPairing_fundamentalClassOver hn h
 
 /-- **The intersection form of a compact manifold is nondegenerate.** For a compact homologically
@@ -155,8 +156,9 @@ nondegenerate. -/
 theorem nondegenerate_intersectionQuadraticForm [Invertible (2 : k)] (hp : Even p) :
     (o.intersectionQuadraticForm hn k h).Nondegenerate := by
   rw [intersectionQuadraticForm_def]
-  exact LinearMap.BilinForm.Nondegenerate.toQuadraticMap (o.nondegenerate_intersectionForm hn k h)
-    (LinearMap.isSymm_iff_eq_flip.1 (o.isSymm_intersectionForm hn k h hp)).symm
+  exact LinearMap.BilinForm.Nondegenerate.toQuadraticMap
+    (o.nondegenerate_cupIntersectionForm hn k h)
+    (LinearMap.isSymm_iff_eq_flip.1 (o.isSymm_cupIntersectionForm hn k h hp)).symm
 
 /-- **The indices of inertia of the intersection form add up to the middle Betti number.** For a
 compact homologically oriented `n`-manifold `M`, an ordered field `k` and an even `p` with

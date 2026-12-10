@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp

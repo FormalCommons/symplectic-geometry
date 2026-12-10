@@ -203,8 +203,8 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
       exact hηv _ _ _
     have hτ'p := (hτ'τ (proj p) (hSb hpS) hpS.2.1 (e p).2).self_of_nhds
     rw [e.symm_apply_mk_proj hpe] at hτ'p
-    rw [SmoothForm.blend_apply, ContinuousAlternatingMap.add_apply,
-      ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, hμτ', hτ'p,
+    rw [SmoothForm.blend_apply, add_apply,
+      smul_apply, smul_apply, hμτ', hτ'p,
       ← add_smul, add_sub_cancel, one_smul]
 
 /-- **A normalized two-form closed near a fibre.** Let `A` be a smooth symplectic atlas of

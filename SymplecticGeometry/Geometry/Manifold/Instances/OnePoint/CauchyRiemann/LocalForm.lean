@@ -14,11 +14,11 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Isothermal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroOnePart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Basic
 import TauCeti.Analysis.Complex.Wirtinger.Similarity.Basic
 import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Holomorphic
 import TauCeti.Topology.DiscreteSubset
 import TauCeti.Geometry.Manifold.VectorBundle.MaximalAtlas
+import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Smooth
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Similarity.Weak
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -49,7 +49,7 @@ an almost complex structure `J` on the sphere and the Cauchy–Riemann operator
 In chart `i`, let `u` be the chart data of `w`, `Du` a weak derivative of `u` on the chart image,
 `Γ` the zeroth-order term `chartZeroOrder` of the connection `twistOneConnection`, and
 `K = J.inChart (twistCoreAtlas 1).center i` the reading of `J`. The chart data of `∇w` are the
-one-forms `L y = Du y + Γ y (u y)` (`IsCovariantDerivativeOn.chartValueL_sobolevL_ae`). When a
+one-forms `L y = Du y + Γ y (u y)` (`IsCovariantDerivativeOn.chartValueL_sobolevSuccL_ae`). When a
 two-form tames both `J` and the standard structure `i` of the sphere, `D_J w = 0` holds exactly
 when, in every chart, `L y` is complex linear for `K y` at almost every point of the chart image:
 `L y (K y v) = i L y v` (`SymplecticGeometry.twistOneDelBarSobolev_eq_zero_iff`).
@@ -91,7 +91,7 @@ scalar and its continuity, adapts Tau Ceti's `TauCeti.expReGauge` and
 `TauCeti.expReTrivialization`. Multiplication by a nonzero complex number is complex linear, so
 this trivialization still reads the canonical orientation of the fibres
 (`TauCeti.VectorBundleOrientation.complex`) as that of `ℂ`
-(`TauCeti.VectorBundleOrientation.mapOrientation_complex_of_isLinear`). These are the local
+(`TauCeti.VectorBundleOrientation.mapOrientation_complex`). These are the local
 hypotheses of
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_analyticOrderNatAt`
 at a zero of the section, apart from the orientation of the chart. That the chart also carries
@@ -235,14 +235,14 @@ theorem twistOneDelBarSobolev_eq_zero_iff {σ : SmoothTwoForm 𝓘(ℝ, ℂ) (On
   have hΦ (i : Fin (twistCoreAtlas 1).n) := by
     have := SobolevSection.chartValueL_bundleMapL_ae_self
       (A := (twistCoreAtlas 1).tangentHom) (J.contMDiff_zeroOnePartL le_rfl)
-      (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 0 w) i
+      (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 0 w) i
     rwa [FiniteBundleAtlas.image_tangentHom] at this
   have hcov (i : Fin (twistCoreAtlas 1).n) {Du : ℂ → ℂ →L[ℝ] ℂ}
       (hDu : HasWeakFDerivOn volume ((twistCoreAtlas 1).image i)
         ((twistCoreAtlas 1).sectionChartData.chartValueL volume 2 1 i w) Du) :=
-    isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevL_ae (twistCoreAtlas 1)
-      (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 0 w hDu
+    isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevSuccL_ae
+      (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 0 w hDu
   rw [twistOneDelBarSobolev_apply]
   refine zeroOnePartSobolevL_eq_zero_iff.trans ⟨fun h i Du hDu ↦ ?_, fun h i ↦ ?_⟩
   · filter_upwards [(FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i).1 (h i),
@@ -457,7 +457,7 @@ theorem exists_trivialization_analyticAt_of_mem_twistOneKernel {s : OnePoint ℂ
     have hr : ψ.toPartialEquiv (ψ.symm.toPartialEquiv w) = w := ψ.right_inv hw
     rw [hr, mul_comm]
   · rw [VectorBundleOrientation.reindex_apply, Trivialization.mapOrientation_reindex,
-      VectorBundleOrientation.mapOrientation_complex_of_isLinear e hx]
+      VectorBundleOrientation.mapOrientation_complex _ _ e hx]
   · rw [Trivialization.transFiberwiseLinear_apply]
     simp [e₁, e₀, m, mul_comm]
 
@@ -680,18 +680,18 @@ theorem twistOneDelBarSobolev_eq_zero_iff_of_chartValueL_ae_eq {k k' : ℕ}
       (i : Fin (twistCoreAtlas 1).n) := by
     have := SobolevSection.chartValueL_bundleMapL_ae_self
       (A := (twistCoreAtlas 1).tangentHom) (J.contMDiff_zeroOnePartL le_rfl)
-      (isCovariantDerivativeOn_twistOneConnection.sobolevL (twistCoreAtlas 1)
-        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 l v) i
+      (isCovariantDerivativeOn_twistOneConnection.sobolevSuccL
+        (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 l v) i
     rwa [FiniteBundleAtlas.image_tangentHom] at this
   rw [twistOneDelBarSobolev_apply, twistOneDelBarSobolev_apply]
   refine zeroOnePartSobolevL_eq_zero_iff.trans
     (Iff.trans (forall_congr' fun i ↦ ?_) zeroOnePartSobolevL_eq_zero_iff.symm)
   have hDu := (twistCoreAtlas 1).sectionChartData.hasWeakFDerivOn_chartValueL_chartDerivDataL
     volume 2 k i w
-  have hcov := isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevL_ae
-    (twistCoreAtlas 1) (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k w hDu
-  have hcov' := isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevL_ae
-    (twistCoreAtlas 1) (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) volume 2 k' w'
+  have hcov := isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevSuccL_ae
+    (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k w hDu
+  have hcov' := isCovariantDerivativeOn_twistOneConnection.chartValueL_sobolevSuccL_ae
+    (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) (twistCoreAtlas 1) volume 2 k' w'
     (hDu.congr_ae (h i))
   have hA {P : ℂ → Prop} :=
     FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i (P := P)

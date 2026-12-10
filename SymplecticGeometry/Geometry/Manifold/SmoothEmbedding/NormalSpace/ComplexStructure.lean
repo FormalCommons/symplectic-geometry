@@ -17,7 +17,7 @@ whose tangent images `df_x (T_x M)` are `J`-invariant. Tau Ceti's
 normal space `ν_x = T_{f x} X ⧸ df_x (T_x M)`, and `TauCeti.SmoothEmbedding.normalComplexStructure`
 bundles these endomorphisms as a continuous complex structure on the normal bundle, using that
 they form a smooth section of its endomorphism bundle
-(`TauCeti.SmoothEmbedding.contMDiff_normalComplexStructureAt_hom_bundle`).
+(`TauCeti.SmoothEmbedding.contMDiff_normalComplexStructure`).
 
 This file adds the two bundled forms of the same structure that the library uses: at each point,
 an almost complex structure on the normal space, which is Tau Ceti's quotient structure
@@ -194,8 +194,8 @@ def contMDiffNormalComplexStructure (f : SmoothEmbedding I' I ∞ M X)
   haveI : IsManifold I' (∞ + 1) M := .of_le (n := ∞) (by simp)
   { toEndomorphism :=
       ⟨fun x ↦ f.normalComplexStructureAt hn J x (hJ x),
-        f.contMDiff_normalComplexStructureAt_hom_bundle (m := ∞) hn J (by simp) hdim
-          hJ⟩
+        (contMDiff_hom_bundle_iff _).2
+          (f.contMDiff_normalComplexStructureAt (m := ∞) hn J (by simp) hdim hJ)⟩
     square_neg := fun x ↦ normalComplexStructureAt_comp_self _ }
 
 /-- The complex structure on the normal bundle acts at `x` as Tau Ceti's

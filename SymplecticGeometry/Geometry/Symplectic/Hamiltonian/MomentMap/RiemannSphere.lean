@@ -105,11 +105,9 @@ theorem mpullback_circle_smul_fubiniStudyForm (u : Circle) :
   simp only [circle_smul_def]
   refine (mpullback_smul_fubiniStudyForm_eq_self_iff_exists_star_mul_self_eq_scalar
     (circleToGL u)).2 ⟨1, ?_⟩
-  have hu : (starRingEnd ℂ (u : ℂ))⁻¹ * (u : ℂ)⁻¹ = 1 := by
-    rw [← Circle.coe_inv_eq_conj, Circle.coe_inv, inv_inv, mul_inv_cancel₀ (Circle.coe_ne_zero u)]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_circleToGL, Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two, hu]
+    simp [coe_circleToGL, Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-! ### The fundamental vector field -/
 

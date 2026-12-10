@@ -44,8 +44,8 @@ Let `g : M → M'` be `C^n` on an open set `u`, and `f : M → ℝ` a `C^m` func
 (`TauCeti.isSmoothForm_fun_smul_mpullback`, a step of the proof of Tau Ceti's
 `TauCeti.isSmoothForm_sum_finsupport_smul_mpullback` stated on its own, at any order).
 
-Since pulling a form back commutes with negation (`TauCeti.mpullback_neg` of
-`Pullback/Basic.lean`), a diffeomorphism preserves `-σ` exactly when it preserves `σ`
+Since pulling a form back commutes with negation (`map_neg`, since
+`mpullback` is linear), a diffeomorphism preserves `-σ` exactly when it preserves `σ`
 (`TauCeti.SmoothForm.diffeomorphStabilizer_neg`).
 
 By Tau Ceti's naturality `TauCeti.mpullback_mextDeriv_ofFunction_apply`, and
@@ -207,7 +207,7 @@ theorem mpullback_apply_sub_eq_of_eq_add_mextDeriv {f : M → M} {g : M → F} {
     mpullback I I f α x - α x =
       mpullback I I f β x - β x + mextDeriv (RoughForm.ofFunction I (g ∘ f - g)) x := by
   rw [mpullback_apply_congr (η := β + mextDeriv (RoughForm.ofFunction I g)) hfx, hx,
-    mpullback_add, Pi.add_apply, mpullback_mextDeriv_ofFunction_apply hf hgfx,
+    map_add, Pi.add_apply, mpullback_mextDeriv_ofFunction_apply hf hgfx,
     mextDeriv_ofFunction_sub_apply (hgfx.comp x hf) hgx]
   abel
 
@@ -336,7 +336,7 @@ theorem mpullback_prodMk_add_mpullback_fst (b : M) (τ : SmoothForm (I.prod I') 
       TauCeti.mpullback I' (I.prod I') (Prod.mk b) τ.val := by
   have h := congrArg Subtype.val (mpullback_prodMk_mpullback_fst (I' := I') (M' := M') b γ)
   rw [coe_mpullback, ZeroMemClass.coe_zero] at h
-  rw [Submodule.coe_add, TauCeti.mpullback_add, h, add_zero]
+  rw [Submodule.coe_add, map_add, h, add_zero]
 
 /-- The slice `y ↦ (b, y)` of a smooth form `φ` on `M × M'` takes at `y`, on vectors `v i`, the
 value of `φ` at `(b, y)` on the vectors `(0, v i)`. -/

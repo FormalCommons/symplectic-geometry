@@ -386,7 +386,7 @@ private noncomputable def lagrangianCrossingFormIsometryEquivProjForm
       exact Submodule.projection_apply_mem _ _
   refine ⟨LinearEquiv.ofSubmodules _ _ _ hker, fun u ↦ ?_⟩
   have hu : toEuclideanLin Z (u : EuclideanSpace ℝ ι) ∈ V := u.property
-  simp only [LinearMap.toFun_eq_coe, LinearEquiv.coe_coe, LinearEquiv.ofSubmodules_apply,
+  simp only [LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.ofSubmodules_apply,
     ContinuousLinearMap.crossingForm_apply,
     toContinuousLinearMap₂'_apply, add_mulVec, dotProduct_add, dotProduct_projForm_mulVec,
     WithLp.coe_linearEquiv, WithLp.toLp_ofLp, lagrangianCrossingForm_apply]

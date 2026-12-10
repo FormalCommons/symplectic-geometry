@@ -78,21 +78,21 @@ theorem isConnectionForm_sum_smul {ι : Type*} (s : Finset ι)
     (hA : ∀ i ∈ s, IsConnectionForm (A i)) {c : ι → ℝ} (hc : ∑ i ∈ s, c i = 1) :
     IsConnectionForm (∑ i ∈ s, c i • A i) where
   apply_rightFundamentalVectorField x ξ := by
-    rw [SmoothBundleForm.sum_apply, ContinuousAlternatingMap.sum_apply,
+    rw [SmoothBundleForm.sum_apply, sum_apply,
       Finset.sum_congr rfl fun i hi ↦ by
-        rw [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
+        rw [SmoothBundleForm.smul_apply, smul_apply,
           (hA i hi).apply_rightFundamentalVectorField]]
     -- The weights act on `ξ` as an element of the model space `EG`.
     have key (y : EG) : ∑ i ∈ s, c i • y = y := by rw [← Finset.sum_smul, hc, one_smul]
     exact key ξ
   apply_mfderiv_op_smul g x v := by
-    rw [SmoothBundleForm.sum_apply, ContinuousAlternatingMap.sum_apply,
-      SmoothBundleForm.sum_apply, ContinuousAlternatingMap.sum_apply]
+    rw [SmoothBundleForm.sum_apply, sum_apply,
+      SmoothBundleForm.sum_apply, sum_apply]
     -- The adjoint action is read as a linear map of the model space, where the sum lives.
     refine (Finset.sum_congr rfl fun i hi ↦ ?_).trans
       (map_sum (adjointContinuousLinearMap (I := IG) g⁻¹ : EG →L[ℝ] EG) _ _).symm
-    rw [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
-      SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
+    rw [SmoothBundleForm.smul_apply, smul_apply,
+      SmoothBundleForm.smul_apply, smul_apply,
       (hA i hi).apply_mfderiv_op_smul]
     exact ((adjointContinuousLinearMap (I := IG) g⁻¹ : EG →L[ℝ] EG).map_smul _ _).symm
 

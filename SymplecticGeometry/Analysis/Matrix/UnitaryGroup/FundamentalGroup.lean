@@ -121,14 +121,14 @@ theorem bijective_homotopyGroupMap_detCircle (U : unitaryGroup ι ℂ) :
   have hcomp := HomotopyGroup.map_comp_map_of_comp_eq (N := Fin 1) (x := U)
     (g := (⟨detCircle, continuous_detCircle⟩ :
       C(unitaryGroup (Fin (Fintype.card ι)) ℂ, Circle)))
-    (f := (R.toHomeomorph : C(unitaryGroup ι ℂ, unitaryGroup (Fin (Fintype.card ι)) ℂ)))
+    (f := (R.toHomeomorph.toContinuousMap :
+      C(unitaryGroup ι ℂ, unitaryGroup (Fin (Fintype.card ι)) ℂ)))
     (h := ⟨detCircle, continuous_detCircle⟩)
     (ContinuousMap.ext fun V ↦ detCircle_unitaryReindexContinuousMulEquiv _ V) rfl rfl
     (detCircle_unitaryReindexContinuousMulEquiv _ U).symm
   have h := (bijective_homotopyGroupMap_detCircle_fin _ Fintype.card_pos (R U)).comp
     (R.toHomeomorph.isWeakHomotopyEquivalence.map_bijective (Fin 1) U)
-  rw [hcomp] at h
-  exact (HomotopyGroup.bijective_map_congr rfl _ _).1 h
+  exact (HomotopyGroup.bijective_map_congr rfl _ _).1 (by convert h using 1; exact hcomp.symm)
 
 /-- For a nonempty index type, `detCircle : U(ι) → S¹` induces a bijection of fundamental groups
 `π₁(U(ι), U) → π₁(S¹, det U)` at every base point. -/

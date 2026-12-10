@@ -512,7 +512,7 @@ theorem fst_prodMulEquiv_mapOfEq_graphTorus (hh : ContMDiff 𝓘(ℝ) I ∞ h)
   have hc : (⟨h, hh.continuous⟩ : C(AddCircle (p i), M)).comp (ContinuousMap.eval i) =
       ContinuousMap.fst.comp (graphTorus hh).toContinuousMap :=
     ContinuousMap.ext fun x ↦ by simp
-  rw [FundamentalGroup.prodMulEquiv_mapOfEq]
+  rw [FundamentalGroup.prodMulEquiv_mapOfEq _ (graphTorus_zero hh)]
   exact (FundamentalGroup.mapOfEq_mapOfEq_eq_mapOfEq hc rfl rfl _ γ).symm
 
 /-- On fundamental groups based at `0`, the torus component of the image of a loop class under the
@@ -523,7 +523,7 @@ theorem snd_prodMulEquiv_mapOfEq_graphTorus (hh : ContMDiff 𝓘(ℝ) I ∞ h)
       (FundamentalGroup.mapOfEq (graphTorus hh).toContinuousMap (graphTorus_zero hh) γ)).2 = γ := by
   have hc : ContinuousMap.snd.comp (graphTorus hh).toContinuousMap = ContinuousMap.id _ :=
     ContinuousMap.ext fun x ↦ by simp
-  rw [FundamentalGroup.prodMulEquiv_mapOfEq]
+  rw [FundamentalGroup.prodMulEquiv_mapOfEq _ (graphTorus_zero hh)]
   exact (FundamentalGroup.mapOfEq_congr hc _ rfl γ).trans (FundamentalGroup.mapOfEq_id rfl γ)
 
 /-- The graph torus of `h : AddCircle (p i) → M` sends the class of the straight loop

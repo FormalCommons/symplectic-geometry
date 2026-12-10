@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.TangentEndomorphism
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Nijenhuis
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
@@ -379,20 +380,20 @@ include hJ
 structure. In particular the pull-back is nondegenerate (`SmoothTwoForm.Tames.isNondegenerate`). -/
 theorem Tames.restrict (hσ : σ.Tames J) :
     SmoothTwoForm.Tames (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ) :=
-  hσ.mpullback (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ) f.contMDiff
+  hσ.mpullback f.contMDiff (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ)
     (f.isImmersion.mfderiv_injective (by simp))
 
 /-- If `σ` is invariant under `J`, then the pull-back of `σ` to a complex submanifold is invariant
 under the restricted structure. -/
 theorem Invariant.restrict (hσ : σ.Invariant J) :
     SmoothTwoForm.Invariant (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ) :=
-  hσ.mpullback (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ) f.contMDiff
+  hσ.mpullback f.contMDiff (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ)
 
 /-- If `σ` is compatible with `J`, then the pull-back of `σ` to a complex submanifold is
 compatible with the restricted structure. -/
 theorem Compatible.restrict (hσ : σ.Compatible J) :
     SmoothTwoForm.Compatible (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ) :=
-  hσ.mpullback (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ) f.contMDiff
+  hσ.mpullback f.contMDiff (SmoothAlmostComplexStructure.isPseudoholomorphic_restrict hJ)
     (f.isImmersion.mfderiv_injective (by simp))
 
 /-- If `σ` tames `J`, then a smooth embedding with `J`-invariant tangent images is a symplectic
@@ -511,14 +512,14 @@ theorem Tames.nondegenerate_restrict_ker_mfderiv (hσ : σ.Tames J)
 theorem Tames.restrictOpen (hσ : σ.Tames J) (U : TopologicalSpace.Opens X) :
     SmoothTwoForm.Tames (SmoothForm.mpullback (Subtype.val : U → X) contMDiff_subtypeVal σ)
       (J.restrictOpen U) :=
-  hσ.mpullback (J.isPseudoholomorphic_subtype_val U) _ Manifold.mfderiv_subtype_val_injective
+  hσ.mpullback _ (J.isPseudoholomorphic_subtype_val U) Manifold.mfderiv_subtype_val_injective
 
 /-- A two-form compatible with `J` restricts, on an open subset `U`, to a two-form compatible
 with the restriction `J.restrictOpen U` of `J` to `U`. -/
 theorem Compatible.restrictOpen (hσ : σ.Compatible J) (U : TopologicalSpace.Opens X) :
     SmoothTwoForm.Compatible (SmoothForm.mpullback (Subtype.val : U → X) contMDiff_subtypeVal σ)
       (J.restrictOpen U) :=
-  hσ.mpullback (J.isPseudoholomorphic_subtype_val U) _ Manifold.mfderiv_subtype_val_injective
+  hσ.mpullback _ (J.isPseudoholomorphic_subtype_val U) Manifold.mfderiv_subtype_val_injective
 
 /-- Compatibility is local: a two-form whose restrictions to the sets `U i` of an open cover are
 compatible with the restrictions `J.restrictOpen (U i)` of `J` is compatible with `J`. -/

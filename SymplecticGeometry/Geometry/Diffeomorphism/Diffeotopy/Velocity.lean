@@ -50,8 +50,8 @@ the diffeotopy, in the sense of McDuff–Salamon, §3.1, and the time derivative
   `d/ds φ_s (c s) = dφ_s (c' s) + X_s (φ_s (c s))`.
 * `TauCeti.Diffeotopy.apply_eq_of_mfderiv_eq_velocity`: a differentiable curve `γ` on `[0, 1]` with
   `γ' t = X_t (γ t)` is the trajectory `t ↦ φ_t (γ 0)`.
-* `TauCeti.Diffeotopy.apply_eq_self_of_velocity_eq_zero`: a point at which the velocity vanishes
-  at all times is fixed by every `φ_t`.
+* `TauCeti.Diffeotopy.apply_eq_self_of_forall_velocity_eq_zero`: a point at which the velocity
+  vanishes at all times is fixed by every `φ_t`.
 * `TauCeti.Diffeotopy.smoothVelocity_refl`: the constant diffeotopy has velocity zero.
 
 ## Implementation notes
@@ -266,13 +266,13 @@ theorem apply_eq_of_mfderiv_eq_velocity {γ : unitInterval → M}
       add_eq_right.1 key.symm
     rw [← (Φ.timeSlice s).mfderivToContinuousLinearEquiv_coe (by simp),
       ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.map_eq_zero_iff] at hslice
-    exact ContinuousLinearMap.ext_tangentSpace_Icc (hslice.trans (zero_apply _).symm)
+    exact ContinuousLinearMap.ext_tangentSpace_Icc (by simpa using hslice)
   have h0 : c 0 = γ 0 := by rw [hc, Φ.symm.apply_zero]
   rw [← h0, MDifferentiable.apply_eq_of_mfderiv_eq_zero hcd hzero 0 t, ← hγc t,
     cylinderMap_apply]
 
 /-- A diffeotopy fixes each point at which its velocity vanishes at all times. -/
-theorem apply_eq_self_of_velocity_eq_zero {x : M} (hx : ∀ s, Φ.velocity s x = 0)
+theorem apply_eq_self_of_forall_velocity_eq_zero {x : M} (hx : ∀ s, Φ.velocity s x = 0)
     (t : unitInterval) : Φ (t, x) = x :=
   Φ.apply_eq_of_mfderiv_eq_velocity (γ := fun _ ↦ x) mdifferentiable_const
     (fun s ↦ by rw [mfderiv_const, hx s, zero_apply]) t

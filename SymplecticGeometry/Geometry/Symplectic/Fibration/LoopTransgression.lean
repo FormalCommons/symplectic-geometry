@@ -217,7 +217,7 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
     rw [SmoothForm.coe_mpullback] at hβ
     rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
     refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans ?_
-    simp only [ZeroMemClass.coe_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero]
+    simp only [ZeroMemClass.coe_zero, Pi.zero_apply, FunLike.coe_zero]
     refine (intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s _ ↦ ?_).trans
       intervalIntegral.integral_zero
     set t := projIcc 0 1 zero_le_one s
@@ -433,7 +433,7 @@ theorem transgressionForm_wedge_mpullback_mem_closedForms [IsManifold IB 2 B]
     exact h.symm
   rw [SmoothForm.coe_wedge, SmoothForm.mextDeriv_wedge_apply, hdb]
   simp only [RoughForm.wedge_def, RoughForm.wedgeWith_apply', Pi.zero_apply,
-    ContinuousAlternatingMap.pairedWedge_zero_left, ContinuousAlternatingMap.coe_zero, zero_add,
+    ContinuousAlternatingMap.pairedWedge_zero_left, FunLike.coe_zero, zero_add,
     Fin.cast_refl, Function.comp_id]
   refine smul_eq_zero_of_right _ ((ContinuousAlternatingMap.map_vecCons_rotate _ _ _ _).trans ?_)
   exact ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem _ _ hbS hdα
@@ -514,7 +514,7 @@ theorem coe_transgressionForm_eq_neg_eulerianFluxForm (hτ : A.RestrictsTo σ τ
     Diffeotopy.eulerianFluxForm_apply]
   refine (intervalIntegral.integral_congr fun t _ ↦ ContinuousAlternatingMap.ext fun w ↦ ?_).trans
     intervalIntegral.integral_neg
-  refine Eq.trans ?_ (ContinuousAlternatingMap.neg_apply _ w).symm
+  refine Eq.trans ?_ (neg_apply (F := EF [⋀^Fin 1]→L[ℝ] ℝ) _ w).symm
   refine Eq.trans ?_ (congrArg Neg.neg
     (hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hτ _ v w).symm)
   refine Eq.trans ?_ (neg_neg _).symm
@@ -637,7 +637,7 @@ theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [BoundarylessMa
     simp only [A, u, β, f, Submodule.coe_smul, SmoothForm.coe_mpullback, Pi.smul_apply]
     -- `ContinuousAlternatingMap.apply` evaluates by definition; its evaluation lemma does not
     -- rewrite, since the covector lives in a tangent-space type synonym.
-    exact (ContinuousAlternatingMap.smul_apply (M := EF) (N := ℝ) (R' := ℝ) (A := ℝ) _ _ w).symm
+    exact (smul_apply (M := ℝ) (F := EF [⋀^Fin 1]→L[ℝ] ℝ) _ _ w).symm
   have hηs := (hΦ.transgressionForm
     (SmoothForm.wedge (SmoothForm.mpullback proj hproj b) α)).isSmoothForm
   refine deRhamCohomology.homologyPeriod_injective ?_

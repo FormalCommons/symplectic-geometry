@@ -135,7 +135,7 @@ theorem chernNumber_pullback_complexStructure (K : ContMDiffComplexStructure I n
     {Φ : Type*} [FunLike Φ M B] [ContinuousMapClass Φ M B] (φ : Φ)
     (hφ : ContMDiff 𝓘(ℝ, EM) I n φ) :
     chernNumber o hn G (K.pullback φ hφ).toContinuousComplexStructure.Fiber =
-      (o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift ℤ)) (φ : C(M, B))
+      (o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.ofClass φ)
         (firstChernClass G K.toContinuousComplexStructure.Fiber)).down := by
   rw [chernNumber_def, K.firstChernClass_pullback G φ hφ,
     HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap]
@@ -354,7 +354,7 @@ theorem symplecticChernNumber_pullback [PreconnectedSpace M]
     {K : Type*} [FunLike K M' M] [ContinuousMapClass K M' M] (f : K)
     (hf : ContMDiff 𝓘(ℝ, EM') 𝓘(ℝ, EM) n f) :
     symplecticChernNumber o' hn' G (ω.pullback f hf) =
-      o'.degree o hn' (f : C(M', M)) * symplecticChernNumber o hn G ω := by
+      o'.degree o hn' (ContinuousMap.ofClass f) * symplecticChernNumber o hn G ω := by
   obtain ⟨J, hJ⟩ := hω.exists_compatible
   rw [symplecticChernNumber_eq_chernNumber o' hn' G (hJ.tames.pullback f hf),
     symplecticChernNumber_eq_chernNumber o hn G hJ.tames,

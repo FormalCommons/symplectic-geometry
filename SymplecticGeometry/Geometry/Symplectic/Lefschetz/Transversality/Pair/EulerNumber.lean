@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Whitney
+public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
+import TauCeti.Topology.VectorBundle.Orientation.Complex.Whitney
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
 /-!
@@ -89,7 +92,8 @@ theorem complexEulerClass_prod_self (k : ℤ) :
           (PowerModel.finrank_eq_one _))
         (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
           (PowerModel.finrank_eq_one _)) := by
-  rw [complexEulerClass_prod (PowerModel.finrank_eq_one k) (PowerModel.finrank_eq_one k) rfl,
+  rw [integralCoeffComul_eq_uliftTensorSelfIso_inv,
+    complexEulerClass_prod (PowerModel.finrank_eq_one k) (PowerModel.finrank_eq_one k),
     complexEulerClass_eq_zsmul, map_zsmul, map_zsmul, ← LinearMap.evalAddMonoidHom_apply,
     map_zsmul, LinearMap.evalAddMonoidHom_apply, smul_smul, ← sq]
 

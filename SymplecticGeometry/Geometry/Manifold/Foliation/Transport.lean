@@ -312,7 +312,8 @@ private theorem eventually_transportable_curve (h₁ : finrank ℝ F₁ = k)
 private theorem JoinedByTangentCurve.transportable (h₁ : finrank ℝ F₁ = k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) {x y : M} (h : 𝓕.JoinedByTangentCurve x y) :
     Transportable 𝓕 x y ∧ Transportable 𝓕 y x := by
-  obtain ⟨γ, hγ, htan, rfl, rfl⟩ := joinedByTangentCurve_iff.mp h
+  obtain ⟨γ, hγ', rfl, rfl⟩ := joinedByTangentCurve_iff.mp h
+  obtain ⟨hγ, htan⟩ := isLeafwisePath_iff.mp hγ'
   have key {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1) :
       Transportable 𝓕 (γ s) (γ t) :=
     isPreconnected_Icc.induction₂' (fun s t ↦ Transportable 𝓕 (γ s) (γ t))

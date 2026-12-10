@@ -77,9 +77,9 @@ private theorem map_inlContinuousMap_eq (x : M₁) :
       (FundamentalGroup.map (ContinuousMap.subtypeVal (range (inl φ)))
         ⟨inl φ x, mem_range_self _⟩).comp
       (FundamentalGroup.map
-        ((isOpenEmbedding_inl φ).isEmbedding.toHomeomorph : C(M₁, range (inl φ))) x) :=
+        (isOpenEmbedding_inl φ).isEmbedding.toHomeomorph.toContinuousMap x) :=
   FundamentalGroup.map_comp (ContinuousMap.subtypeVal (range (inl φ)))
-    ((isOpenEmbedding_inl φ).isEmbedding.toHomeomorph : C(M₁, range (inl φ))) x
+    (isOpenEmbedding_inl φ).isEmbedding.toHomeomorph.toContinuousMap x
 
 variable [PathConnectedSpace M₁] [SimplyConnectedSpace M₂]
 
@@ -133,25 +133,25 @@ theorem ker_map_inl (hU : IsPathConnected (U₁ : Set M₁)) (x : U₁) :
   let e' : U₁ ≃ₜ ↥(range (inl φ) ∩ range (inr φ)) :=
     ((isOpenEmbedding_inl φ).isEmbedding.homeomorphImage (U₁ : Set M₁)).trans
       (Homeomorph.setCongr (range_inl_inter_range_inr φ).symm)
-  have hsq : (FundamentalGroup.map (e : C(M₁, range (inl φ))) (x : M₁)).comp
+  have hsq : (FundamentalGroup.map e.toContinuousMap (x : M₁)).comp
       (FundamentalGroup.map (X := U₁) (ContinuousMap.subtypeVal (U₁ : Set M₁)) x) =
       (FundamentalGroup.map (ContinuousMap.inclusion inter_subset_left)
         (⟨inl φ x, mem_range_self _, inl_mem_range_inr_iff φ |>.2 x.property⟩ :
           ↥(range (inl φ) ∩ range (inr φ)))).comp
-      (FundamentalGroup.map (e' : C(U₁, ↥(range (inl φ) ∩ range (inr φ)))) x) :=
+      (FundamentalGroup.map e'.toContinuousMap x) :=
     (FundamentalGroup.map_comp _ _ _).symm.trans
       (FundamentalGroup.map_comp (ContinuousMap.inclusion inter_subset_left)
-        (e' : C(U₁, ↥(range (inl φ) ∩ range (inr φ)))) x)
+        e'.toContinuousMap x)
   have hf := e.toHomotopyEquiv.fundamentalGroup_map_bijective (x : M₁)
   -- The steps below are stated as terms: their base points agree only up to unfolding `e`.
   have hrange : range (FundamentalGroup.map (ContinuousMap.inclusion inter_subset_left)
       (⟨inl φ x, mem_range_self _, inl_mem_range_inr_iff φ |>.2 x.property⟩ :
         ↥(range (inl φ) ∩ range (inr φ)))) =
-      FundamentalGroup.map (e : C(M₁, range (inl φ))) (x : M₁) ''
+      FundamentalGroup.map e.toContinuousMap (x : M₁) ''
         range (FundamentalGroup.map (X := U₁) (ContinuousMap.subtypeVal (U₁ : Set M₁)) x) :=
     ((e'.toHomotopyEquiv.fundamentalGroup_map_bijective x).surjective.range_comp _).symm.trans
       ((congrArg (fun h : FundamentalGroup U₁ x →* _ ↦ range ⇑h) hsq.symm).trans
-        (range_comp (FundamentalGroup.map (e : C(M₁, range (inl φ))) (x : M₁))
+        (range_comp (FundamentalGroup.map e.toContinuousMap (x : M₁))
           (FundamentalGroup.map (X := U₁) (ContinuousMap.subtypeVal (U₁ : Set M₁)) x)))
   exact (congrArg MonoidHom.ker (map_inlContinuousMap_eq φ x)).trans <|
     (MonoidHom.comap_ker _ _).symm.trans <|

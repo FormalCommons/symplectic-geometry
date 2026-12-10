@@ -84,7 +84,7 @@ theorem exists_relCWComplex_homotopyEquiv_of_isPushout
       Nonempty (∀ m, cell (univ : Set X') m ≃ cell (univ : Set X) m) := by
   -- The attaching map `range j → T`, which undoes `j` and includes `A` in `T`.
   let a₁ : C(range j, T) :=
-    (ContinuousMap.inclusion hAT).comp (hj.toHomeomorph.symm : C(range j, A))
+    (ContinuousMap.inclusion hAT).comp hj.toHomeomorph.symm.toContinuousMap
   -- `T ∪_A X`, read as a pushout of `T ← A → X`.
   have hP : IsPushout (TopCat.ofHom j) (TopCat.ofHom (ContinuousMap.inclusion hAT))
       ((TopCat.isoOfHomeo (Homeomorph.Set.univ X)).inv ≫

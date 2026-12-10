@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Polynomial.MahlerMeasure
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.MeasureTheory.Integral.CircleAverage
 import TauCeti.Analysis.Complex.JensenFormula

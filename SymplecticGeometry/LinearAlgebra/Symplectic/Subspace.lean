@@ -41,7 +41,6 @@ subspace `W`, this file adds to Tau Ceti's theory of the symplectic complement `
 * `TauCeti.SymplecticForm.isLagrangian_map_iff_of_apply_eq_mul`: a linear equivalence
   `e : V ≃ W` with `ω'(e v, e w) = c · ω(v, w)` for some constant `c ≠ 0` maps the Lagrangian
   subspaces of `ω` onto those of `ω'` (for `c = -1`: an anti-symplectic map);
-* `TauCeti.SymplecticForm.orthogonal_sup`: `(L ⊔ L')^ω = L^ω ⊓ L'^ω`;
 * `TauCeti.SymplecticForm.isIsotropic_inf_orthogonal`: the radical `W ∩ W^ω` of a subspace is
   isotropic;
 * `TauCeti.SymplecticForm.isSymplectic_left_of_isCompl`,
@@ -177,11 +176,6 @@ theorem isLagrangian_map_iff_of_apply_eq_mul {W : Type*} [AddCommGroup W] [Modul
   have h : IsSymplectomorphism (ω.rescale c hc) ω' e := isSymplectomorphism_iff.2 fun v w ↦ by
     rw [rescale_apply, he]
   rw [h.isLagrangian_map_iff, isLagrangian_rescale_iff]
-
-/-- The symplectic complement of a sum is the intersection of the symplectic complements. -/
-theorem orthogonal_sup (ω : SymplecticForm V) (L L' : Submodule ℝ V) :
-    ω.orthogonal (L ⊔ L') = ω.orthogonal L ⊓ ω.orthogonal L' :=
-  Submodule.orthogonalBilin_sup (B := ω.toBilinForm) L L'
 
 /-- The radical `W ∩ W^ω` of a subspace is isotropic. -/
 theorem isIsotropic_inf_orthogonal (W : Submodule ℝ V) :

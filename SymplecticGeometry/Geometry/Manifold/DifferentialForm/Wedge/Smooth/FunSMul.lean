@@ -66,7 +66,7 @@ theorem extDerivWedgeₗ_eq_funSMulₗ_of_hasDerivAt [IsManifold I 2 M] {g : ℝ
   rw [extDerivWedgeₗ_def, extDerivWedgeₗ_def, mextDerivₗ_ofFunction_comp_of_hasDerivAt hh hg,
     wedge_funSMulₗ_left]
   ext x v
-  simp only [cast_apply, coe_funSMulₗ, ContinuousAlternatingMap.smul_apply]
+  simp only [cast_apply, coe_funSMulₗ, smul_apply]
 
 end TauCeti.SmoothForm
 

@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import SymplecticGeometry.Geometry.Symplectic.Blowup.SimplyConnected
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
+import TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 public import SymplecticGeometry.Data.ENat.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -311,7 +312,7 @@ theorem isWeightedHomogeneous_hessePencil {w : Fin 3 ⊕ Fin 2 → ℕ} {m n : �
     (hc : ∀ i, (hesseCubics R i).IsWeightedHomogeneous (w ∘ Sum.inl) m)
     (hw : ∀ i, w (.inr i) = n) : (hessePencil R).IsWeightedHomogeneous w (n + m) := by
   have h (i : Fin 2) : (X (Sum.inr i) * rename Sum.inl (hesseCubics R i)).IsWeightedHomogeneous
-      w (n + m) := hw i ▸ (isWeightedHomogeneous_X R w (.inr i)).mul (hc i).rename
+      w (n + m) := hw i ▸ (isWeightedHomogeneous_X R w (.inr i)).mul ((hc i).rename _ fun _ ↦ rfl)
   exact hessePencil_def R ▸ (h 0).add (h 1)
 
 /-- The Hesse pencil is homogeneous of degree `3` in the coordinates `x, y, z` of the plane. -/

@@ -103,9 +103,9 @@ private theorem sum_mfderivIntegrand {m : ℕ} (o : Manifold.Orientation J F (Fi
       ∑ i : Fin (r + 1), (-1 : ℤ) ^ (i : ℕ) • mfderiv 𝓘(ℝ, E) 𝓘(ℝ)
         (fun b' : U ↦ (prodFiberIntegral o α).val b' (Fin.removeNth i v)) b (v i) := by
   refine ⟨fun y w ↦ ?_, ?_⟩
-  · rw [SmoothBundleForm.sum_apply, ContinuousAlternatingMap.sum_apply]
+  · rw [SmoothBundleForm.sum_apply, sum_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
+    rw [SmoothBundleForm.smul_apply, smul_apply,
       mfderivIntegrand_apply]
     -- The sides differ only in reading `w` in `TangentSpace J y` or in `E'`, which agree.
     rfl
@@ -151,9 +151,9 @@ theorem prodFiberIntegral_mextDeriv_opens {m : ℕ} (o : Manifold.Orientation J 
       funext y
       refine ContinuousAlternatingMap.ext fun (w : Fin (n + 1) → TangentSpace J y) ↦ ?_
       refine (prodFiberIntegrand_cast_mextDerivₗ_apply_succ α b v y w).trans ?_
-      simp only [SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
+      simp only [SmoothBundleForm.add_apply, add_apply,
         (sum_mfderivIntegrand o α b v).1 y w, SmoothBundleForm.smul_apply,
-        ContinuousAlternatingMap.smul_apply, mextDerivₗ_apply]
+        smul_apply, mextDerivₗ_apply]
       -- `β` is, by its definition, the integrand `prodFiberIntegrand (cast α) b v`.
       rfl
     rw [h, ← SmoothForm.integralTopFormₗ_apply, ← SmoothForm.integralTopFormₗ_apply, map_add,

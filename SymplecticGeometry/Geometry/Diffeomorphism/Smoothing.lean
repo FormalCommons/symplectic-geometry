@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
+import TauCeti.Geometry.Diffeomorphism.Open
+import TauCeti.Geometry.Diffeomorphism.OrientationPreserving
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
@@ -44,8 +46,8 @@ form an open set, since `F` is compact (Tau Ceti's `TauCeti.isOpen_forall_prodMk
 `h ↦ r ∘ h` is continuous for the weak Whitney topologies
 (`ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney` and Tau Ceti's
 `ContMDiffMap.continuous_postcomp_manifoldWeakWhitney`). The maps `h` for which `r ∘ h` is a
-diffeomorphism are therefore open (`Diffeomorph.isOpen_range_toContMDiffMap`). The family
-`k ↦ e ∘ γ k` lies in that open set, and the parameter smoothing
+diffeomorphism are therefore open (Tau Ceti's `Diffeomorph.isOpen_range_toContMDiffMap`). The
+family `k ↦ e ∘ γ k` lies in that open set, and the parameter smoothing
 `ContinuousMap.exists_contMDiff_uncurry_approx_manifoldWeakWhitney` gives a jointly smooth
 family `g`, equal to `e ∘ γ` near `C`, such that every segment from `e ∘ γ k` to `g k` stays in
 it. The homotopy is `(t, k) ↦ r ∘ (e ∘ γ k + t • (g k - e ∘ γ k))`, read as a family of
@@ -61,7 +63,7 @@ that each stage stays a diffeomorphism.
 
 `SymplecticGeometry.isClopen_diffPlus`: `Diff⁺(S²)`, `SymplecticGeometry.diffPlus`, is open and
 closed in the diffeomorphisms of the Riemann sphere. It is the case of the sphere of
-`Diffeomorph.isClopen_orientationPreservingSubgroup`.
+Tau Ceti's `Diffeomorph.isClopen_orientationPreservingSubgroup`.
 
 A clopen set contains the path component of each of its points (Tau Ceti's
 `IsClopen.pathComponent_subset`), so a homotopy of maps into the diffeomorphisms that starts in

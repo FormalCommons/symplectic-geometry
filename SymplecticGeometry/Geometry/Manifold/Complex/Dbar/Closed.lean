@@ -203,8 +203,8 @@ theorem convex_setOfPred_hasWeakDbarOn {ψ : M → ℝ}
     rw [h₁, Pi.add_apply, h₂, h₃]
     simp [Complex.real_smul]
   · ext v
-    simp only [Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
-      ContinuousAlternatingMap.smul_apply, smul_eq_mul, ← add_mul, ← Complex.ofReal_add, hab,
+    simp only [Pi.add_apply, Pi.smul_apply, add_apply,
+      smul_apply, smul_eq_mul, ← add_mul, ← Complex.ofReal_add, hab,
       Complex.ofReal_one, one_mul]
 
 /-- **Solutions on increasing open sets with a common bound.** Let `Ω` be open, `ψ` continuous

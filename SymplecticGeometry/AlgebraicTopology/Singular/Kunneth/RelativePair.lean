@@ -57,9 +57,8 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
   `TopCat.singularChainComplexπOfSubset_tensorHom_id_shuffleRel` restates Tau Ceti's lemma for
   `TopCat.shuffleRel` in the same way.
 * `TopCat.singularHomologyCrossRelPair_naturality`: naturality in maps of pairs on both sides.
-* `TopCat.shufflePair_coefficient_naturality` and
-  `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
-  objects.
+* `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
+  objects, from Tau Ceti's `TopCat.shufflePair_coefficient_naturality`.
 
 The proofs adapt that of `TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
 `TauCeti/AlgebraicTopology/Singular/Kunneth/Relative.lean`) from the relative shuffle map
@@ -274,25 +273,6 @@ theorem singularHomologyCrossRelPair_naturality {X' Y' : TopCat.{w}} {A' : Set X
 section Coefficients
 
 variable {X Y A B R S} {R' S' : C} (φ : R ⟶ R') (ψ : S ⟶ S')
-
-/-- **Naturality of the shuffle map of a product of pairs** in the two coefficient objects. -/
-@[reassoc]
-theorem shufflePair_coefficient_naturality :
-    (((SSetPair.chainComplexFunctor C).map φ).app (TopPair.toSSetPair.obj (TopPair.ofSubset A)) ⊗ₘ
-        ((SSetPair.chainComplexFunctor C).map ψ).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset B))) ≫ shufflePair X Y A B R' S' =
-      shufflePair X Y A B R S ≫ ((SSetPair.chainComplexFunctor C).map (φ ⊗ₘ ψ)).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))) := by
-  refine (cancel_epi (TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-      TopPair.singularChainComplexπOfSubset S B)).1 ?_
-  rw [tensorHom_comp_tensorHom_assoc,
-    ← TopPair.singularChainComplexπOfSubset_coefficient_naturality,
-    ← TopPair.singularChainComplexπOfSubset_coefficient_naturality,
-    ← tensorHom_comp_tensorHom_assoc,
-    singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair,
-    shuffle_coefficient_naturality_assoc,
-    singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair_assoc,
-    TopPair.singularChainComplexπOfSubset_coefficient_naturality]
 
 /-- **Naturality of the cross product of two pairs** in the two coefficient objects:
 `φ_* a × ψ_* b = (φ ⊗ ψ)_* (a × b)`. -/

@@ -84,7 +84,7 @@ theorem HasDefiniteSplit.compl₁₂ {V' : Type*} [AddCommGroup V'] [Module ℝ 
     rintro _ ⟨v, hv, rfl⟩
     exact Submodule.mem_sup_left ⟨L v, Submodule.mem_map_of_mem hv, hj v⟩
   refine ⟨C.comap L.toLinearMap, fun v hv ↦ ?_, ?_, ?_, ?_, fun v hv w hw ↦ ?_⟩
-  · rw [Submodule.mem_comap, LinearEquiv.coe_coe] at hv ⊢
+  · rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hv ⊢
     exact hj v ▸ hCj _ hv
   · rw [← Submodule.map_comp, hjL, Submodule.map_comp, ← Submodule.map_sup] at hC
     rw [← Submodule.comap_map_eq_of_injective L.injective (T' ⊔ T'.map j'),

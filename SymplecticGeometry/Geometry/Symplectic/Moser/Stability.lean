@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
 import TauCeti.Geometry.Symplectic.Manifold.Moser
+import TauCeti.Geometry.Symplectic.Manifold.Moser.Isotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
@@ -142,8 +143,8 @@ private theorem mpullback_prodMk_timeInterior_apply_eq_zero (σ : SmoothTwoForm 
     ext v
     rw [SmoothForm.mpullback_apply, SmoothForm.timeExtend_def, SmoothForm.ofSlices_apply]
     simp only [Prod.map_snd, id_eq]
-    rw [hΩK _ _ hp, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
-      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    rw [hΩK _ _ hp, FunLike.coe_zero, Pi.zero_apply,
+      FunLike.coe_zero, Pi.zero_apply]
   have hdCK : (mextDerivₗ (𝓘(ℝ, ℝ).prod I) 1 C).val (s, x) = 0 := by
     rw [mextDerivₗ_apply, mextDeriv_apply_eq_zero_of_eventuallyEq_zero
       (Filter.eventually_of_mem ((hK.isOpen_compl.preimage continuous_snd).mem_nhds hx)
@@ -152,8 +153,8 @@ private theorem mpullback_prodMk_timeInterior_apply_eq_zero (σ : SmoothTwoForm 
   rw [SmoothForm.mpullback_apply, SmoothForm.timeInterior_add,
     SmoothForm.timeInterior_mpullback_snd, zero_add, SmoothForm.timeInterior_def,
     SmoothForm.coe_interiorProduct, RoughForm.interior_apply, hdCK,
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
-    ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply,
+    FunLike.coe_zero, Pi.zero_apply]
 
 /-- **Moser's theorem along a family with compactly supported primitives.** Let `τ_t`,
 `t ∈ [0, 1]`, be symplectic forms on a boundaryless manifold `M`, and let `β_t` be a smooth family

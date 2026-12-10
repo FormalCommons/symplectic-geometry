@@ -15,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Rank
 import SymplecticGeometry.Analysis.Complex.Euclidean.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 import TauCeti.LinearAlgebra.Matrix.Range
+import TauCeti.LinearAlgebra.Prod.Graph
 import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
@@ -181,7 +182,7 @@ theorem exists_eq_graph_of_isCompl_ker_x {L : Submodule ℝ (StdSpace ι)}
     exact ⟨hinj, hsurj⟩
   obtain ⟨f, hf⟩ := Submodule.exists_eq_graph hbij
   refine ⟨LinearMap.toMatrix' f, ?_⟩
-  rw [graph_def, ← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']
+  rw [graph_def, LinearMap.mulVecLin_toMatrix']
   exact ((Submodule.map_symm_eq_iff (equivProd ι).symm).1 hf).symm
 
 /-- A subspace complementary to the horizontal subspace `{y = 0}` is a graph `{(A y, y)}`. -/

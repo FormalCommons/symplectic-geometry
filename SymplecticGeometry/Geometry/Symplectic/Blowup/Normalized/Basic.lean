@@ -1082,8 +1082,8 @@ theorem normalizedBlowupForm_one_sub_smul_add_smul {h₀ h₁ : ℝ → ℝ}
       (1 - t) • hψ.normalizedBlowupForm h₀ + t • hψ.normalizedBlowupForm h₁ := by
   refine (hψ.eq_normalizedBlowupForm (hh₀.one_sub_smul_add_smul hh₁ ht₀ ht₁)
     (fun y hy ↦ ?_) fun x hx ↦ ?_).symm
-  · simp [profileForm_one_sub_smul_add_smul n hh₀ hh₁ ht₀ ht₁, TauCeti.mpullback_add,
-      TauCeti.mpullback_smul, hψ.normalizedBlowupForm_eq_on_ballLift hh₀ y hy,
+  · simp [profileForm_one_sub_smul_add_smul n hh₀ hh₁ ht₀ ht₁, map_add,
+      hψ.normalizedBlowupForm_eq_on_ballLift hh₀ y hy,
       hψ.normalizedBlowupForm_eq_on_ballLift hh₁ y hy]
   · simp [hψ.normalizedBlowupForm_eq_on_compl x hx, ← add_smul]
 
@@ -1163,7 +1163,7 @@ theorem exists_mextDeriv_eq_normalizedBlowupForm_sub {h₀ h₁ : ℝ → ℝ}
     (τ := (hψ.normalizedBlowupForm h₁ - hψ.normalizedBlowupForm h₀).val)
     hψ.weight_add_width_lt α hα0
     (fun y hy ↦ by
-      rw [hα, Submodule.coe_sub, Submodule.coe_sub, mpullback_sub, Pi.sub_apply, Pi.sub_apply,
+      rw [hα, Submodule.coe_sub, Submodule.coe_sub, map_sub, Pi.sub_apply, Pi.sub_apply,
         hψ.normalizedBlowupForm_eq_on_ballLift hh₁ y hy,
         hψ.normalizedBlowupForm_eq_on_ballLift hh₀ y hy])
     fun x hx ↦ by

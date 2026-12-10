@@ -185,7 +185,7 @@ representation of `K` on `𝔪` to the coadjoint representation. Here `𝔪*` is
 theorem ι𝔪_symm_adjoint𝔪_dual (k : K) (f : Module.Dual ℝ D.𝔪) :
     D.ι𝔪 (D.equivDual𝔪.symm (D.adjoint𝔪.dual k f)) =
       coadjointRepresentation ℝ I G k (D.ι𝔪 (D.equivDual𝔪.symm f)) := by
-  rw [ι𝔪_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [ι𝔪_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, adjoint𝔪_def]
   -- The lemma is stated with `D.sub𝔪.toSubmodule` and `(D.sub𝔥 ⊔ D.sub𝔮).toSubmodule`, which
   -- are `D.𝔪` and `D.𝔥 ⊔ D.𝔮` by definition.

@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ExtChartAt
+public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
@@ -30,7 +31,7 @@ source (`contMDiffOn_centeredExtChartAt`, a case of Tau Ceti's
 (`contMDiffAt_centeredExtChartAt'`, a case of Tau Ceti's
 `OpenPartialHomeomorph.contMDiffAt_extendTrans`, and `mdifferentiableAt_centeredExtChartAt`),
 its derivative is
-that of the extended chart (`mvfderiv_centeredExtChartAt`, from `mvfderiv_sub_const`), the
+that of the extended chart (`mvfderiv_centeredExtChartAt`, from `TauCeti.mvfderiv_sub_const`), the
 chart balls `chartBall I x r` are the points of its source that it sends into the ball of radius
 `r` about the origin (`mem_chartBall_iff_norm_centeredExtChartAt_lt`), and, restricted to
 its source, it vanishes at `x` only (`sourceRestrict_centeredExtChartAt_preimage_zero`, from
@@ -98,7 +99,7 @@ derivatives, read in the model space, agree at every point. -/
 theorem mvfderiv_centeredExtChartAt (y : M) :
     mvfderiv I (centeredExtChartAt I x) y = mvfderiv I (extChartAt I x) y := by
   rw [show ⇑(centeredExtChartAt I x) = fun z ↦ extChartAt I x z - extChartAt I x x from
-    funext (centeredExtChartAt_apply I x), mvfderiv_sub_const]
+    funext (centeredExtChartAt_apply I x), TauCeti.mvfderiv_sub_const]
 
 /-- A point `y` lies in the chart ball of radius `r` at `x` if and only if it lies in the source
 of the centred chart at `x`, which sends it into the open ball of radius `r` about the origin. -/
@@ -143,7 +144,7 @@ theorem contMDiffOn_centeredExtChartAt {n : WithTop ℕ∞} [IsManifold I n M] :
     ContMDiffOn I 𝓘(𝕜, E) n (centeredExtChartAt I x) (centeredExtChartAt I x).source := by
   rw [centeredExtChartAt_def]
   exact (chartAt H x).contMDiffOn_extendTrans (IsManifold.chart_mem_maximalAtlas x)
-    (contDiff_id.sub contDiff_const)
+    (contDiff_id.sub contDiff_const).contDiffOn
 
 variable {I x} in
 /-- The centred chart at `x` is `C^n` at each point of its source, on a `C^n` manifold: a case
@@ -152,7 +153,7 @@ theorem contMDiffAt_centeredExtChartAt' {n : WithTop ℕ∞} [IsManifold I n M] 
     (hy : y ∈ (centeredExtChartAt I x).source) :
     ContMDiffAt I 𝓘(𝕜, E) n (centeredExtChartAt I x) y :=
   (chartAt H x).contMDiffAt_extendTrans (IsManifold.chart_mem_maximalAtlas x)
-    (contDiff_id.sub contDiff_const) (by simpa using hy)
+    (contDiff_id.sub contDiff_const).contDiffAt (by simpa using hy)
 
 variable {I x} in
 /-- The centred chart at `x` is differentiable at each point of its source, on a `C^1`

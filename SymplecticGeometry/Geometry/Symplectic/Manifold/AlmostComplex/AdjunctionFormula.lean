@@ -100,7 +100,7 @@ theorem adjunction_formula [T2Space M] [CompactSpace M] [ConnectedSpace M]
     2 * (surfaceGenus M : ℤ) - 2 =
       f.selfIntersectionNumber hE J hJ o -
         ((o.toHomologicalOrientation finrank_euclideanSpace_fin).evalFundamentalClass
-          finrank_euclideanSpace_fin (ModuleCat.of ℤ (ULift ℤ)) (f : C(M, X))
+          finrank_euclideanSpace_fin (ModuleCat.of ℤ (ULift ℤ)) f.toContinuousMap
           (TauCeti.firstChernClass G
             (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)).down := by
   have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
@@ -116,14 +116,14 @@ theorem adjunction_formula [T2Space M] [CompactSpace M] [ConnectedSpace M]
       ← Fact.out (p := finrank ℝ E = 2 * finrank ℂ G), hE]⟩
   have := Complex.fact_finrank_eq_two_mul_finrank_self (finrank_euclideanSpace_fin (𝕜 := ℝ))
   set oₕ := o.toHomologicalOrientation finrank_euclideanSpace_fin
-  obtain ⟨ω, hω⟩ := (J.pullbackComplexStructure f f.contMDiff).exists_compatible
+  obtain ⟨ω, hω⟩ := (J.pullbackContMDiffComplexStructure f f.contMDiff).exists_compatible
   -- `⟨c₁(TX, J), f_*[M]⟩` is the first Chern number of `(f *ᵖ TX, ω)`.
   have h₁ : (oₕ.evalFundamentalClass finrank_euclideanSpace_fin (ModuleCat.of ℤ (ULift ℤ))
-      (f : C(M, X)) (TauCeti.firstChernClass G
+      f.toContinuousMap (TauCeti.firstChernClass G
         (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)).down
       = symplecticChernNumber oₕ finrank_euclideanSpace_fin G ω := by
     rw [symplecticChernNumber_eq_chernNumber _ _ _ hω.tames,
-      SmoothAlmostComplexStructure.pullbackComplexStructure_def,
+      SmoothAlmostComplexStructure.pullbackContMDiffComplexStructure_def,
       chernNumber_pullback_complexStructure,
       ContMDiffComplexStructure.toContinuousComplexStructure_tangentEquiv_symm]
   -- The splitting `f *ᵖ TX ≃ TM ×ᵇ ν` carries `ω` to the sum of the two forms.

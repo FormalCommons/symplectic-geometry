@@ -66,14 +66,14 @@ def singularCohomologyRealImage :
     X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) n ⟶
       (ModuleCat.restrictScalars.{0} (algebraMap ℤ ℝ)).obj
         (X.singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) n) :=
-  X.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n ≫
+  X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n ≫
     (X.singularCohomologyIntChainsIso ℝ n).inv
 
 /-- The real image is the change of values along `ℤ → ℝ` followed by the inverse comparison of
 cohomology computed from integral chains with real cohomology. -/
 theorem singularCohomologyRealImage_def :
     X.singularCohomologyRealImage n =
-      X.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n ≫
+      X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n ≫
         (X.singularCohomologyIntChainsIso ℝ n).inv :=
   (rfl)
 
@@ -82,7 +82,7 @@ theorem singularCohomologyRealImage_def :
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem singularCohomologyRealImage_comp_singularCohomologyIntChainsIso_hom :
     X.singularCohomologyRealImage n ≫ (X.singularCohomologyIntChainsIso ℝ n).hom =
-      X.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n := by
+      X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ intToRealCoeff n := by
   rw [singularCohomologyRealImage_def, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 variable {X} in

@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # Complex-linear parts and composition with complex-linear maps

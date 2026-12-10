@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import TauCeti.Geometry.Symplectic.Manifold.Rescale
 
 /-!
 # A compatible structure that is standard in the rescaled charts on disjoint balls
@@ -90,7 +91,7 @@ theorem exists_compatible_chartPushforward_eq [T2Space M] [SigmaCompactSpace M]
     rw [closedBall_eq_empty.2 (by simpa using hrr'.trans_le hr')]
     exact notMem_empty z
   have hπ : 0 < 2 * Real.pi * k := by positivity
-  have h₀ := hJ.smul (2 * Real.pi * k) hπ
+  have h₀ := hJ.smul hπ
   have hb (x : M) : ball (0 : StdSpace ι) r' ⊆ (D.chart k x).target :=
     D.ball_subset_target_of_le hk x hr'
   -- The inverses of the charts pull `2π k σ` back to `stdForm ι`, compatible with `J₀`.

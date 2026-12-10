@@ -510,7 +510,7 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
   refine ⟨g, hg0, hξg ▸ hgξ, heq, fun t ↦ ?_⟩
   refine (hgξ.hasDerivAt_kempfNessFunction C μ p h hμ hg Filter.univ_mem).congr_deriv ?_
   rw [map_smul, C.im_cplx_lieMap, map_smul, smul_eq_mul, heq, momentNormSq_apply,
-    LinearEquiv.coe_coe, momentSharp_def]
+    LinearEquiv.coe_toLinearMap, momentSharp_def]
 
 /-- **Linear descent of the Kempf–Ness function along the flow of `‖μ‖²`.** In the setting of
 `exists_mem_orbit_maximalIntegralCurve`, let `B` be moreover nonnegative and `Ad`-invariant, let
@@ -610,7 +610,7 @@ theorem hasDerivAt_polar_symm_fst_inv_mul (hBs : B.IsSymm)
     convert hd using 1
     · funext r
       rw [← C.apply_polar_symm_inv_fst hBG, mul_inv_rev, inv_inv]
-    · rw [map_smul, C.im_cplx_lieMap, inv_inv, map_neg, Lie.tangentAd_inv,
+    · rw [map_smul, C.im_cplx_lieMap, inv_inv, map_neg, map_inv, LieEquiv.coe_inv,
         LieEquiv.apply_symm_apply, map_smul, hBs.eq (-η), apply_momentSharp,
         map_neg, smul_eq_mul]
       ring

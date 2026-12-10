@@ -95,7 +95,7 @@ theorem lie_eq_zero_of_eventually_commute_mulInvariantExp_smul {X Y : GroupLieAl
   have hcont : ContinuousAt (fun s : ℝ ↦ tangentAd (I := I) (mulInvariantExp (s • X)) Y) 0 :=
     (hasDerivAt_tangentAd_mulInvariantExp_smul_apply_zero (I := I) X Y).continuousAt
   have h0 : tangentAd (I := I) (mulInvariantExp ((0 : ℝ) • X)) Y = Y := by
-    rw [zero_smul, mulInvariantExp_zero, tangentAd_one, LieEquiv.refl_apply]
+    rw [zero_smul, mulInvariantExp_zero, map_one, one_apply_eq_self]
   replace hcont : Tendsto (fun s : ℝ ↦ tangentAd (I := I) (mulInvariantExp (s • X)) Y) (𝓝 0)
       (𝓝 Y) := by
     simpa only [h0] using hcont.tendsto

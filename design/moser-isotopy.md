@@ -627,7 +627,7 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
   (`mdifferentiableAt_subtypeVal`), in `DifferentialForm/Opens.lean` and
   `RelativePoincare.lean`.
 - *Symplectic neighbourhoods*, merged: `Geometry/Manifold/Diffeomorph/Basic.lean`
-  and `Topology/Sets/Opens/Basic.lean`, in `DifferentialForm/Opens.lean`; and
+  and Tau Ceti's `TauCeti/Topology/Sets/Opens.lean`, in `DifferentialForm/Opens.lean`; and
   `Geometry/Manifold/DifferentialForm/Pullback/LocalDiffeomorph.lean`, in
   `DifferentialForm/Opens.lean`, for `PartialDiffeomorph.mpullback_symm_mpullback_apply`.
 - *Standard model*, merged, only for the plan's case `F = StdSpace (Fin n)`

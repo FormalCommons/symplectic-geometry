@@ -10,7 +10,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Topology.Algebra.Module.BilinearForm
-import SymplecticGeometry.LinearAlgebra.Complex.Module
+import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # Positivity of a normal Hessian over a totally real kernel

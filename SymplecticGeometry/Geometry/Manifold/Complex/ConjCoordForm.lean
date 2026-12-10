@@ -208,7 +208,7 @@ theorem eq_sum_smul_conjCoordFormAt [Fintype ι] {x : M} (hx : x ∈ (chartAt E 
     (DFunLike.congr_fun (mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' (I := 𝓘(ℝ, E))
       (x := p) (by rwa [extChartAt_source])) (v 0)).symm
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply,
-    ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply, conjCoordFormAt_apply]
+    sum_apply, smul_apply, conjCoordFormAt_apply]
   set z : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p) x (v 0)
   -- Expand `z` in the basis `b` and use the linearity of `d` and the conjugate linearity of `L`.
   have hz : L' (d z) = ∑ k, L' (d (b k)) • conj (b.coord k z) := by

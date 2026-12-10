@@ -304,7 +304,7 @@ theorem uliftIntegralCohomologyIso_singularCohomologyπ_modelThomGenerator_zero
     ext ⟨r⟩
     rw [show (⟨r⟩ : ULift ℤ) = r • (1 : ULift ℤ) by ext; simp, map_zsmul, map_zsmul]
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, h, ModuleCat.hom_ofHom,
-      LinearEquiv.coe_coe, ULift.moduleEquiv_apply, ULift.one_down]
+      LinearEquiv.coe_toLinearMap, ULift.moduleEquiv_apply, ULift.one_down]
     rw [uliftIntIso_hom_apply, ULift.one_down]
   rcases eq_or_eq_neg_of_isEmpty ω with rfl | rfl
   · rw [ite_eq_left rfl, one_smul, hpos]

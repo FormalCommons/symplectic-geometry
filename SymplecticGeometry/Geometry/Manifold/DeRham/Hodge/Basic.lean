@@ -37,14 +37,18 @@ representative.
 
 ## Main results
 
-* `TauCeti.finiteDimensional_harmonicForms`: the harmonic forms are finite dimensional.
+* `TauCeti.harmonicForms.finiteDimensional`: the harmonic forms are finite dimensional (Tau
+  Ceti's `TauCeti.finiteDimensional_harmonicForms` is the case of models
+  `TauCeti.CoordinateSpace n`).
 * `TauCeti.exists_mem_harmonicForms_add_hodgeLaplacian`: every smooth form is `h + Δγ` with `h`
   harmonic and `γ` smooth.
 * `TauCeti.harmonicForms_sup_exactForms_sup_coexactForms`: `ℋ ⊔ B ⊔ B* = ⊤`.
 * `TauCeti.mem_exactForms_of_hodgeLaplacian_mem_closedForms`: a closed form `Δβ` is exact.
-* `TauCeti.harmonicForms.toDeRhamCohomology_bijective`: the Hodge theorem, every de Rham class
+* `TauCeti.harmonicForms.bijective_toDeRhamCohomology`: the Hodge theorem, every de Rham class
   has exactly one harmonic representative, and the equivalence
-  `TauCeti.harmonicForms.deRhamCohomologyEquiv`.
+  `TauCeti.harmonicForms.deRhamCohomologyEquiv`. Tau Ceti's
+  `TauCeti.harmonicForms.toDeRhamCohomology_bijective` is the same theorem for manifolds modelled
+  on `TauCeti.CoordinateSpace n`.
 
 The proof of `TauCeti.closedForms_inf_exactForms_sup_coexactForms` follows that of Tau Ceti's
 `TauCeti.closedForms_inf_sup_coexactForms`, with the exact forms in place of `ℋ ⊔ B`.
@@ -132,7 +136,7 @@ open _root_.LinearPMap in
 embed into the kernel of the Dirichlet form, which is finite dimensional by the Fredholm
 alternative, since the Dirichlet form satisfies Gårding's inequality relative to the compact
 inclusion of `H¹` into `L²`. -/
-instance finiteDimensional_harmonicForms (o : Manifold.Orientation I M (Fin m))
+instance harmonicForms.finiteDimensional (o : Manifold.Orientation I M (Fin m))
     (hkl : k + l = m) : FiniteDimensional ℝ (harmonicForms o hkl) := by
   have := (H1Form.isCompactOperator_friedrichsInclusion (o := o)
     (hkl := hkl)).finiteDimensional_ker_of_garding
@@ -236,7 +240,7 @@ theorem exists_mem_harmonicForms_sub_mem_exactForms (o : Manifold.Orientation I 
 
 /-- **The Hodge theorem**: on a closed oriented Riemannian manifold, every de Rham class has
 exactly one harmonic representative. -/
-theorem harmonicForms.toDeRhamCohomology_bijective (o : Manifold.Orientation I M (Fin m))
+theorem harmonicForms.bijective_toDeRhamCohomology (o : Manifold.Orientation I M (Fin m))
     (hkl : k + l = m) : Function.Bijective (harmonicForms.toDeRhamCohomology o hkl) := by
   refine ⟨harmonicForms.toDeRhamCohomology_injective o hkl, fun c ↦ ?_⟩
   obtain ⟨α, rfl⟩ := deRhamCohomology.mk_surjective I k c
@@ -250,7 +254,7 @@ to its de Rham class is a linear isomorphism onto de Rham cohomology. -/
 def harmonicForms.deRhamCohomologyEquiv (o : Manifold.Orientation I M (Fin m))
     (hkl : k + l = m) : harmonicForms o hkl ≃ₗ[ℝ] deRhamCohomology I M k :=
   LinearEquiv.ofBijective (harmonicForms.toDeRhamCohomology o hkl)
-    (harmonicForms.toDeRhamCohomology_bijective o hkl)
+    (harmonicForms.bijective_toDeRhamCohomology o hkl)
 
 /-- The Hodge isomorphism sends a harmonic form to its de Rham class. -/
 @[simp]

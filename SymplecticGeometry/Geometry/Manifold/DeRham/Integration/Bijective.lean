@@ -23,9 +23,9 @@ cohomology is injective (`TauCeti.deRhamCohomology.injective_integral`): on a co
 de Rham cohomology is compactly supported de Rham cohomology, where Tau Ceti's
 `TauCeti.compactlySupportedDeRhamCohomology.injective_integral` applies. Hence a top-degree class
 with nonzero integral spans the top de Rham cohomology
-(`TauCeti.deRhamCohomology.span_singleton_eq_top_of_integral_ne_zero`). On a connected such
-manifold, Tau Ceti's `TauCeti.finrank_compactlySupportedDeRhamCohomology_top` then makes the top
-de Rham cohomology a line (`TauCeti.finrank_deRhamCohomology_top`).
+(`TauCeti.deRhamCohomology.span_singleton_eq_top_of_integral_ne_zero`).
+On a connected such manifold the top de Rham cohomology is a line, by Tau Ceti's
+`TauCeti.finrank_deRhamCohomology_top`.
 
 ## References
 
@@ -67,15 +67,6 @@ theorem deRhamCohomology.injective_integral (o : Manifold.Orientation I M (Fin k
   rw [deRhamCohomology.integral_toDeRhamCohomology,
     deRhamCohomology.integral_toDeRhamCohomology] at hab
   rw [compactlySupportedDeRhamCohomology.injective_integral o hab]
-
-omit [PreconnectedSpace M] in
-/-- On a compact, connected, boundaryless, Hausdorff manifold of dimension `k` with an
-orientation `o`, the top de Rham cohomology `H^k_dR(M)` has dimension `1`. -/
-theorem finrank_deRhamCohomology_top [ConnectedSpace M] (o : Manifold.Orientation I M (Fin k)) :
-    Module.finrank ℝ (deRhamCohomology I M k) = 1 := by
-  rw [← (LinearEquiv.ofBijective _
-    (compactlySupportedDeRhamCohomology.toDeRhamCohomology_bijective I k)).finrank_eq,
-    finrank_compactlySupportedDeRhamCohomology_top o]
 
 /-- On a compact, preconnected, boundaryless, Hausdorff manifold of dimension `k` with an
 orientation `o`, a top-degree de Rham class with nonzero integral spans `H^k_dR(M)`. -/

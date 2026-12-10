@@ -184,7 +184,7 @@ end TauCeti.SmoothAlmostComplexStructure
 
 namespace TauCeti.SmoothTwoForm
 
-open Bundle Filter Set
+open _root_.Bundle Filter Set
 open scoped Topology
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

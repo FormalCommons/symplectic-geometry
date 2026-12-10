@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Whitney
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Whitney
+import TauCeti.Topology.VectorBundle.Orientation.Complex.Whitney
+import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Splitting
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
@@ -108,7 +109,8 @@ theorem chernClass_finrank_eq_complexEulerClass {r : ℕ} (hG : finrank ℂ G = 
       chernClass_prod_of_finrank_eq_one (finrank_self ℂ) hQ, ih hQ,
       chernClass_one_eq_complexEulerClass _ _ (finrank_self ℂ),
       ← TopCat.uliftIntegralCohomologyIso_singularCup,
-      ← complexEulerClass_prod (finrank_self ℂ) hQ (by omega),
+      integralCoeffComul_eq_uliftTensorSelfIso_inv,
+      ← complexEulerClass_prod (finrank_self ℂ) hQ (by rw [finrank_prod, finrank_self, hQ]; omega),
       ← complexEulerClass_eq_of_fiberwise (E' := ⇑(ProjectiveBundle.projection ℂ G E) *ᵖ E) _ _
         ProjectiveBundle.continuous_pullbackEquivTautologicalProdComplement,
       complexEulerClass_pullback]

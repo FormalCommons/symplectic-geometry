@@ -39,7 +39,7 @@ theorem exists_linearEquiv_comp_eq_of_injective {i : F →ₗ[K] V} {j : F →�
     hi (by simpa using E.symm.injective.comp hj)
   refine ⟨e.trans E, LinearMap.ext fun s ↦ ?_⟩
   have hs := LinearMap.congr_fun he s
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply] at hs
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply] at hs
   simp [hs]
 
 end LinearMap

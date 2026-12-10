@@ -222,7 +222,8 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
       (Metric.ball 0 ε ×ˢ univ) := by
   -- Smooth fields `V₁ V₂` on `B` whose values near `b` are the images of `w₁ w₂` under the
   -- derivative of the inverse chart at `b`.
-  obtain ⟨ρ, hρ, -⟩ := exists_contDiffBump_extChartAt_subset (I := IB) isOpen_univ (mem_univ b)
+  obtain ⟨ρ, hρ, -⟩ := exists_contDiffBump_extChartAt_subset (I := IB)
+    (BoundarylessManifold.isInteriorPoint (x := b)) Filter.univ_mem
   set V₁ := bumpChartField b ρ w₁
   set V₂ := bumpChartField b ρ w₂
   have hV₁ : CMDiff ∞ (T% V₁) := contMDiff_bumpChartField (n := ∞) (m := ⊤) w₁ (by simp) hρ

@@ -349,7 +349,7 @@ theorem mextDeriv_collarForm_apply_of_mul_deriv_eq_zero {x : M} (hτ : t * deriv
         (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
   ext u
   rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hτ]
-  simp only [zero_mul, mul_zero, sub_zero, add_zero, ContinuousAlternatingMap.smul_apply,
+  simp only [zero_mul, mul_zero, sub_zero, add_zero, smul_apply,
     smul_eq_mul]
 
 /-- Where `t χ' (f x) = 0` and the flat map of `Ω ρ` at `x` is invertible, for `ρ = t χ (f x)`,
@@ -613,7 +613,7 @@ theorem collarField_eq [FiniteDimensional ℝ E] {x : M}
         (collarField Λ f χ C t x) v = l v := by
     have h := hX v
     rw [← SmoothBundleForm.eval₂_apply, ← SmoothForm.bilinFormAt_apply,
-      bilinFormAt_mextDeriv_collarForm, collarForm_apply, ContinuousAlternatingMap.smul_apply,
+      bilinFormAt_mextDeriv_collarForm, collarForm_apply, smul_apply,
       smul_eq_mul] at h
     rw [mul_left_cancel₀ (Real.exp_pos _).ne' h]
     simp [l, ls, s]
@@ -664,7 +664,7 @@ theorem collarField_eq_moserField_of_mul_deriv_eq_zero {x : M}
   have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ Λ hΩ w
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h
   rw [mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t hτ, collarForm_apply,
-    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, h, smul_eq_mul]
+    smul_apply, smul_apply, h, smul_eq_mul]
 
 /-- Where `χ (f x) = 1`, `χ' (f x) = 0` and the flat map of `Ω t = d (λ t)` at `x` is
 invertible, `SymplecticGeometry.collarField Λ f χ C t x` is `Y t x`, for `Y s` the Moser field
@@ -694,8 +694,8 @@ theorem collarField_apply_of_eq_zero {η : SmoothForm I M ℝ 2}
     (by rwa [hx, mul_zero]) (by rw [hx', mul_zero])
   refine (collarField_eq_iff Λ f χ C t hinv).2 fun w ↦ ?_
   rw [mextDeriv_collarForm_apply_of_eq_zero Λ f χ C t hx hx',
-    collarForm_apply_of_eq_zero Λ f χ C t hx, ContinuousAlternatingMap.smul_apply,
-    ContinuousAlternatingMap.smul_apply, hη, hΛ,
+    collarForm_apply_of_eq_zero Λ f χ C t hx, smul_apply,
+    smul_apply, hη, hΛ,
     SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat]
   simp
 

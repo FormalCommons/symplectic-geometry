@@ -48,27 +48,27 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{v} C] [Abelian C] (R : C)
 direction, it assumes neither space Hausdorff. -/
 def compactSupportCohomologyMapIsoOfHomeomorph {X Y : TopCat.{v}} (e : X ≃ₜ Y) (m : ℕ) :
     Y.compactSupportCohomology R k N m ≅ X.compactSupportCohomology R k N m where
-  hom := compactSupportCohomologyMap (ofHom (e : C(X, Y))) e.isProperMap m
-  inv := compactSupportCohomologyMap (ofHom (e.symm : C(Y, X))) e.symm.isProperMap m
+  hom := compactSupportCohomologyMap (ofHom e.toContinuousMap) (by simp) m
+  inv := compactSupportCohomologyMap (ofHom e.symm.toContinuousMap) (by simp) m
   hom_inv_id := by
-    have h : ofHom (e.symm : C(Y, X)) ≫ ofHom (e : C(X, Y)) = 𝟙 Y := by ext; simp
+    have h : ofHom e.symm.toContinuousMap ≫ ofHom e.toContinuousMap = 𝟙 Y := by ext; simp
     rw [← compactSupportCohomologyMap_comp]
     simp only [h, compactSupportCohomologyMap_id]
   inv_hom_id := by
-    have h : ofHom (e : C(X, Y)) ≫ ofHom (e.symm : C(Y, X)) = 𝟙 X := by ext; simp
+    have h : ofHom e.toContinuousMap ≫ ofHom e.symm.toContinuousMap = 𝟙 X := by ext; simp
     rw [← compactSupportCohomologyMap_comp]
     simp only [h, compactSupportCohomologyMap_id]
 
 @[simp]
 lemma compactSupportCohomologyMapIsoOfHomeomorph_hom {X Y : TopCat.{v}} (e : X ≃ₜ Y) (m : ℕ) :
     (compactSupportCohomologyMapIsoOfHomeomorph R k N e m).hom =
-      compactSupportCohomologyMap (ofHom (e : C(X, Y))) e.isProperMap m :=
+      compactSupportCohomologyMap (ofHom e.toContinuousMap) (by simp) m :=
   (rfl)
 
 @[simp]
 lemma compactSupportCohomologyMapIsoOfHomeomorph_inv {X Y : TopCat.{v}} (e : X ≃ₜ Y) (m : ℕ) :
     (compactSupportCohomologyMapIsoOfHomeomorph R k N e m).inv =
-      compactSupportCohomologyMap (ofHom (e.symm : C(Y, X))) e.symm.isProperMap m :=
+      compactSupportCohomologyMap (ofHom e.symm.toContinuousMap) (by simp) m :=
   (rfl)
 
 /-- Cohomology with compact supports vanishes on a space exactly when it vanishes on a homeomorphic

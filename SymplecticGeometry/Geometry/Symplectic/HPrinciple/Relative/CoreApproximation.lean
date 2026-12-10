@@ -347,7 +347,7 @@ theorem exists_oneForm_of_cubes (c : BandCore I g a₀ a b) {S : Type*}
       rw [hval, Pi.add_apply, Finset.sum_eq_single i (fun j _ hji ↦ hext0 j q fun ⟨w, hw, hwz⟩ ↦
         (hW hji).ne_of_mem ⟨w, hCW j hw, rfl⟩ ⟨z, hz, rfl⟩ hwz)
         (fun h ↦ (h (Finset.mem_univ i)).elim)]
-    rw [mpullback_apply_congr hx, mpullback_add, Pi.add_apply, add_sub_cancel_left, hext,
+    rw [mpullback_apply_congr hx, map_add, Pi.add_apply, add_sub_cancel_left, hext,
       ← chartPartialDiffeomorph_symm_apply,
       TauCeti.mpullback_symm_extendByZeroAlong _ _ (by simp) (htgt i (mem_univ z))]
   · have h0 (i : c.ι) : ext i q = 0 := by
@@ -473,8 +473,8 @@ theorem exists_isOpen_nondegenerate_of_cubes (c : BandCore I g a₀ a b) {Λ S :
         θ (τ l + r • (α l + mextDerivₗ I 1 (B (s l)) - τ l)) +
           r • extDeriv (fun w ↦ corr i (s l, w)) z := by
       rw [hform]
-      simp only [θ, Submodule.coe_add, Submodule.coe_smul, Submodule.coe_sub, mpullback_add,
-        mpullback_smul, mpullback_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply]
+      simp only [θ, Submodule.coe_add, Submodule.coe_smul, Submodule.coe_sub, map_add,
+        map_smul, map_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply]
       rw [hd, hd, hev.extDeriv_eq, extDeriv_add hdiff hdiffc]
       exact congrArg (_ + r • ·) (add_sub_cancel_left _ _)
     -- Along the chart, nondegeneracy at `c.chart i z` is that of the reading at `z`.

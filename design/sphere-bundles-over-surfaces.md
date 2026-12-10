@@ -395,8 +395,8 @@ Decision 7 settles.
   neighbourhood of `C` (its uncurried map), there is `γ'` with smooth
   uncurried map and `γ.HomotopyRel γ' C`.
 - The openness of diffeomorphisms among $C^1$ maps of a compact
-  manifold, `Diffeomorph.isOpen_range_toContMDiffMap`, lives in
-  `Geometry/Diffeomorphism/Topology.lean`, which `Smoothing.lean` imports.
+  manifold, `Diffeomorph.isOpen_range_toContMDiffMap`, is Tau Ceti's, in
+  `TauCeti/Geometry/Diffeomorphism/Open.lean`, which `Smoothing.lean` imports.
 - Corollaries for `diffPlus`-valued maps: a subgroup that is open and
   closed in `TauCeti.Diff` is preserved by small homotopies, and
   `diffPlus` is (orientation is locally constant).

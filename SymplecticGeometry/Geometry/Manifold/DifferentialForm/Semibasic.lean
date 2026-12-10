@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-public import TauCeti.LinearAlgebra.Alternating.Conormal
+public import TauCeti.LinearAlgebra.Alternating.Conormal.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
 import SymplecticGeometry.LinearAlgebra.Alternating.Conormal
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -298,7 +298,7 @@ variable {E' H' M' EB' HB' B' : Type*}
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
   [NormedAddCommGroup EB'] [NormedSpace ℝ EB'] [TopologicalSpace HB']
   [TopologicalSpace B'] [ChartedSpace HB' B'] {IB' : ModelWithCorners ℝ EB' HB'}
-  {g : M' → M} {f' : M' → B'}
+  {g : M' → M} {f' : M' → B'} [ContinuousAdd F] [ContinuousConstSMul ℝ F]
 
 /-- **Pullback of semibasic forms.** Let `g : M' → M` and `f' : M' → B'` be maps such that the
 differential of `g` at `x'` sends the kernel of the differential of `f'` at `x'` into the kernel
@@ -390,8 +390,8 @@ theorem IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq {φ : RoughForm I M ℝ 
     (v : TangentSpace I x) : φ.wedge ψ₁ x ![η₁, η₂, v] = φ.wedge ψ₂ x ![η₁, η₂, v] := by
   have hsub : ∀ u w : TangentSpace I x, mfderiv I IB f x u = 0 → mfderiv I IB f x w = 0 →
       (ψ₁ - ψ₂) x ![u, w] = 0 := fun u w hu hw ↦ by
-    rw [Pi.sub_apply, ContinuousAlternatingMap.sub_apply, hψ u w hu hw, sub_self]
-  rw [← sub_add_cancel ψ₁ ψ₂, wedge_add_right, Pi.add_apply, ContinuousAlternatingMap.add_apply,
+    rw [Pi.sub_apply, sub_apply, hψ u w hu hw, sub_self]
+  rw [← sub_add_cancel ψ₁ ψ₂, wedge_add_right, Pi.add_apply, add_apply,
     hφ.wedge_apply_eq_zero hsub h₁ h₂ v, zero_add]
 
 /-- **Wedge of a semibasic two-form with a one-form.** Let `φ` be a two-form semibasic for `f` at
@@ -420,7 +420,7 @@ theorem IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq_of_finrank_le [FiniteDim
   rw [← sub_add_cancel η₁ η₂, wedge_add_left, Pi.add_apply, add_eq_right, wedge_def,
     wedgeWith_apply']
   exact ContinuousAlternatingMap.pairedWedge_eq_zero_of_finrank_le hq _ _ _
-    (fun v hv ↦ by rw [Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h v hv, sub_self])
+    (fun v hv ↦ by rw [Pi.sub_apply, sub_apply, h v hv, sub_self])
     hψ.apply_eq_zero
 
 end Wedge
@@ -496,7 +496,7 @@ theorem IsSemibasic.mpullback_prodMap {E' H' M' EN' HN' N' : Type*} [NormedAddCo
     [NormedSpace ℝ E'] [TopologicalSpace H'] [TopologicalSpace M'] [ChartedSpace H' M']
     {I' : ModelWithCorners ℝ E' H'} [NormedAddCommGroup EN']
     [NormedSpace ℝ EN'] [TopologicalSpace HN'] [TopologicalSpace N'] [ChartedSpace HN' N']
-    {J' : ModelWithCorners ℝ EN' HN'}
+    {J' : ModelWithCorners ℝ EN' HN'} [ContinuousAdd F] [ContinuousConstSMul ℝ F]
     {α : RoughForm (I.prod J) (M × N) F k} (hα : IsSemibasic I Prod.fst α) {g : M' → M}
     (hg : MDifferentiable I' I g) {h : N' → N} (hh : MDifferentiable J' J h) :
     IsSemibasic I' Prod.fst (mpullback (I'.prod J') (I.prod J) (Prod.map g h) α) :=
@@ -563,7 +563,7 @@ theorem isSemibasic_sub_of_apply_eq {α β : SmoothForm I M F 2}
       α.val x ![u, v] = β.val x ![u, v]) :
     RoughForm.IsSemibasic (F := F) IB f (α - β).val :=
   RoughForm.isSemibasic_iff_of_degree_two.2 fun x u v hv ↦ by
-    rw [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h x u v hv, sub_self]
+    rw [Submodule.coe_sub, Pi.sub_apply, sub_apply, h x u v hv, sub_self]
 
 end Linear
 

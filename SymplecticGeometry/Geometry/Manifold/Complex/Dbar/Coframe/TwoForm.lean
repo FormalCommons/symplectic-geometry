@@ -210,8 +210,8 @@ theorem eq_sum_wedgeMul_unitaryCoframeCutoffForm {z : E}
   have hv : (fun a ↦ bX (s.orderEmbOfFin hs a)) = ![X l, X m] := by
     ext a : 1
     fin_cases a <;> exact congrFun (coe_basisOfLinearIndependentOfCardEqFinrank' _ _ _) _
-  rw [hv, ContinuousAlternatingMap.sub_apply, sub_eq_zero, ContinuousAlternatingMap.sum_apply]
-  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply]
+  rw [hv, sub_apply, sub_eq_zero, sum_apply]
+  simp only [sum_apply, smul_apply]
   rw [Finset.sum_eq_single l, Finset.sum_eq_single m]
   · simp [hWv hlm hlm]
   · intro k hk hkm

@@ -459,7 +459,7 @@ variable [TopologicalSpace B] [NormedAddCommGroup F] [NormedSpace ℂ F] [FiberB
 frame bundle with its model fibre `unitary (ℂ →L[ℂ] ℂ)` replaced by `Circle` along
 `Unitary.continuousLinearMapCircleEquiv` (`FiberBundle.ofModelFiberHomeomorph`). -/
 instance instFiberBundleCircleFiber : FiberBundle Circle (Fiber ℂ F E ℂ) :=
-  FiberBundle.ofModelFiberHomeomorph _ (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+  FiberBundle.ofModelFiberHomeomorph _ Unitary.continuousLinearMapCircleEquiv.toHomeomorph
       isInducing_totalSpaceMk'_circleFiber
 
 /-- **The unitary frames of a complex line bundle form a principal `Circle`-bundle**, `Circle`
@@ -586,7 +586,7 @@ the unitary frame bundle over `e` reads a frame `φ` over the base set of `e` as
 theorem coe_snd_transModelFiber_orthonormalFrameBundleFiber
     (p : TotalSpace Circle (Fiber ℂ F E ℂ)) (hp : p.proj ∈ e.baseSet) :
     (((e.orthonormalFrameBundle c b).orthonormalFrameBundleFiber.transModelFiber
-      (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+      Unitary.continuousLinearMapCircleEquiv.toHomeomorph
       isInducing_totalSpaceMk'_circleFiber p).2 : ℂ) =
       ⟪e.orthonormalFrameAt c b p.proj 1, p.snd.frame 1⟫_ℂ := by
   rw [transModelFiber_apply, orthonormalFrameBundleFiber_apply, totalSpaceEquiv_apply,
@@ -601,7 +601,7 @@ for the local frame `σ = e.orthonormalFrameAt c b` at `y`. -/
 theorem frame_transModelFiber_orthonormalFrameBundleFiber_symm_one {y : B} (hy : y ∈ e.baseSet)
     (z : Circle) :
     (⟨_, (((e.orthonormalFrameBundle c b).orthonormalFrameBundleFiber.transModelFiber
-      (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+      Unitary.continuousLinearMapCircleEquiv.toHomeomorph
       isInducing_totalSpaceMk'_circleFiber).toOpenPartialHomeomorph.symm
         (y, z)).snd.frame 1⟩ : TotalSpace F E) = ⟨y, (z : ℂ) • e.orthonormalFrameAt c b y 1⟩ := by
   rw [transModelFiber_symm_apply, orthonormalFrameBundleFiber_symm_apply,
@@ -618,10 +618,10 @@ theorem coe_coordChange_transModelFiber_orthonormalFrameBundleFiber
     (e' : Trivialization F (π F E)) [e'.IsLinear ℂ] (c' : Basis ι ℂ F)
     (b' : OrthonormalBasis ι ℂ ℂ) {y : B} (hy : y ∈ e.baseSet) (hy' : y ∈ e'.baseSet) :
     (((e.orthonormalFrameBundle c b).orthonormalFrameBundleFiber.transModelFiber
-      (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+      Unitary.continuousLinearMapCircleEquiv.toHomeomorph
       isInducing_totalSpaceMk'_circleFiber).coordChange
         ((e'.orthonormalFrameBundle c' b').orthonormalFrameBundleFiber.transModelFiber
-          (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+          Unitary.continuousLinearMapCircleEquiv.toHomeomorph
           isInducing_totalSpaceMk'_circleFiber) y 1 : ℂ) =
       ⟪e'.orthonormalFrameAt c' b' y 1, e.orthonormalFrameAt c b y 1⟫_ℂ := by
   have key (q : TotalSpace F E) (hq : q = ⟨y, ((1 : Circle) : ℂ) • e.orthonormalFrameAt c b y 1⟩) :
@@ -685,11 +685,11 @@ theorem contMDiffFiberBundle_circleFiber [IsManifold I n B] :
   refine (PrincipalBundle.contMDiffFiberBundle_iff (n := n) (G := Circle)
     (P := Fiber ℂ F V ℂ) (IB := I) (IG := 𝓡 1)).2 fun t₁ t₂ h₁ h₂ ↦ ?_
   obtain ⟨s₁, hs₁, rfl⟩ := (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph
-    (unitary (ℂ →L[ℂ] ℂ)) (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+    (unitary (ℂ →L[ℂ] ℂ)) Unitary.continuousLinearMapCircleEquiv.toHomeomorph
     isInducing_totalSpaceMk'_circleFiber).subset
         h₁.out
   obtain ⟨s₂, hs₂, rfl⟩ := (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph
-    (unitary (ℂ →L[ℂ] ℂ)) (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+    (unitary (ℂ →L[ℂ] ℂ)) Unitary.continuousLinearMapCircleEquiv.toHomeomorph
     isInducing_totalSpaceMk'_circleFiber).subset
         h₂.out
   obtain ⟨e₁, he₁, c₁, b₁, rfl⟩ :=
@@ -721,7 +721,7 @@ theorem contMDiff_circleFiber_frame_one :
   set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)
   have ht := trivialization_mem_atlas Circle (Fiber ℂ F V ℂ) (h.symm x₀).proj
   obtain ⟨s, hs, hst⟩ := (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph
-    (unitary (ℂ →L[ℂ] ℂ)) (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+    (unitary (ℂ →L[ℂ] ℂ)) Unitary.continuousLinearMapCircleEquiv.toHomeomorph
     isInducing_totalSpaceMk'_circleFiber).subset ht
   replace hst := hst.symm
   beta_reduce at hst
@@ -779,7 +779,7 @@ theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U)
     ⟨hb.contMDiffAt (hU.mem_nhds hm₀), ?_⟩).contMDiffWithinAt
   have ht := trivialization_mem_atlas Circle (Fiber ℂ F V ℂ) (b m₀)
   obtain ⟨s, hs, hst⟩ := (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph
-    (unitary (ℂ →L[ℂ] ℂ)) (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
+    (unitary (ℂ →L[ℂ] ℂ)) Unitary.continuousLinearMapCircleEquiv.toHomeomorph
     isInducing_totalSpaceMk'_circleFiber).subset ht
   replace hst := hst.symm
   beta_reduce at hst

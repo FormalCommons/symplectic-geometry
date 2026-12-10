@@ -29,7 +29,8 @@ homologically oriented surface `M`, the integer `⟨c₁(E), [M]⟩`.
 * `TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_model`: the class of the
   complex bundle of a continuous complex structure does not depend on the complex model;
 * `firstChernClass_pullback_coe`: naturality along a map of any type `K` with
-  `[ContinuousMapClass K X B]`, from `TauCeti.firstChernClass_pullback` along `(f : C(X, B))`;
+  `[ContinuousMapClass K X B]`, from `TauCeti.firstChernClass_pullback` along
+  `ContinuousMap.ofClass f`;
 * `firstChernClass_eq_complexEulerClass`: for a line bundle it is the Euler class of the bundle
   (from `TauCeti.firstChernClass_eq_lineFirstChernClass`);
 * `firstChernClass_conj`: the conjugate bundle has the opposite class
@@ -72,15 +73,16 @@ variable {B : Type} [TopologicalSpace B]
 
 /-- **Naturality of the first Chern class along a map of any `ContinuousMapClass`**:
 `c₁(f* E) = f* c₁(E)` for `f : K` with `[ContinuousMapClass K X B]`. The pull-back `(⇑f) *ᵖ E`
-carries the instances found through `K`, not those of `⇑(f : C(X, B)) *ᵖ E` in
+carries the instances found through `K`, not those of `⇑(ContinuousMap.ofClass f) *ᵖ E` in
 `TauCeti.firstChernClass_pullback`.
 
 Milestone: *First Chern class of a complex vector bundle*. -/
 theorem firstChernClass_pullback_coe {X : Type} [TopologicalSpace X] {K : Type*} [FunLike K X B]
     [ContinuousMapClass K X B] (f : K) :
     firstChernClass G ((⇑f) *ᵖ E) =
-      TopCat.singularCohomologyMap (TopCat.ofHom (f : C(X, B))) 2 (firstChernClass G E) := by
-  -- Pass to `(f : C(X, B))` through the identity of each fibre.
+      TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
+        (firstChernClass G E) := by
+  -- Pass to `(ContinuousMap.ofClass f)` through the identity of each fibre.
   rw [← firstChernClass_pullback]
   exact firstChernClass_eq_of_fiberwise (φ := fun _ ↦ ContinuousLinearEquiv.refl ℂ _)
     (continuous_id.congr fun _ ↦ rfl)
@@ -200,10 +202,11 @@ theorem chernNumber_pullback [PreconnectedSpace M]
     {EM' : Type} [NormedAddCommGroup EM'] [NormedSpace ℝ EM'] [FiniteDimensional ℝ EM']
     [ChartedSpace EM' M'] (o' : HomologicalOrientation M' EM' 2) (hn' : finrank ℝ EM' = 2)
     {K : Type*} [FunLike K M' M] [ContinuousMapClass K M' M] (f : K) :
-    chernNumber o' hn' G ((⇑f) *ᵖ E) = o'.degree o hn' (f : C(M', M)) * chernNumber o hn G E := by
+    chernNumber o' hn' G ((⇑f) *ᵖ E) =
+      o'.degree o hn' (ContinuousMap.ofClass f) * chernNumber o hn G E := by
   rw [chernNumber_def, chernNumber_def, firstChernClass_pullback_coe,
     HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap_eq_degree_smul o' hn' _
-      o hn (f : C(M', M)), ULift.smul_down, smul_eq_mul]
+      o hn (ContinuousMap.ofClass f), ULift.smul_down, smul_eq_mul]
 
 end Number
 

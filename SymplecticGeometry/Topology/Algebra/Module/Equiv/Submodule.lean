@@ -10,9 +10,9 @@ public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 /-!
 # Continuous linear equivalences between submodules
 
-The equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules leaves every vector
-unchanged (`ContinuousLinearEquiv.coe_ofEq_apply`), and its inverse is `ofEq q p h.symm`
-(`ContinuousLinearEquiv.ofEq_symm`), as Mathlib states for `LinearEquiv.ofEq`.
+The inverse of the equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules is
+`ofEq q p h.symm` (`ContinuousLinearEquiv.ofEq_symm`), as Mathlib states for `LinearEquiv.ofEq`.
+Tau Ceti's `ContinuousLinearEquiv.coe_ofEq_apply` says that it leaves every vector unchanged.
 
 A continuous linear map `f : M →L[R] M₂` with a continuous left inverse `g` restricts, on every
 submodule `p` of `M`, to a continuous linear equivalence of `p` onto its image
@@ -31,12 +31,6 @@ namespace ContinuousLinearEquiv
 
 variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [TopologicalSpace M]
   {p q : Submodule R M}
-
-/-- The equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules leaves every
-vector of `M` unchanged. -/
-@[simp]
-theorem coe_ofEq_apply (h : p = q) (x : p) : (ofEq p q h x : M) = x :=
-  (rfl)
 
 /-- The inverse of `ContinuousLinearEquiv.ofEq p q h` is
 `ContinuousLinearEquiv.ofEq q p h.symm`. -/

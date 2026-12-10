@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Level
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph

@@ -537,7 +537,7 @@ theorem isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl
     refine (e.isMaximalTotallyReal_map_iff ?_).2
       Submodule.isMaximalTotallyReal_prod_top_bot_skewSwap
     refine LinearMap.ext fun u ↦ ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, e, LinearEquiv.ofBijective_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e, LinearEquiv.ofBijective_apply,
       ContinuousLinearMap.coe_coe]
     -- `erw`: the tangent space at `⟨G p, hyS⟩` is `W` only up to unfolding `TangentSpace`.
     erw [pushforwardProductPiecewise_apply_of_mem (G.map_source hp),

@@ -57,7 +57,7 @@ theorem LinearEquiv.exists_posDef_image_closedBall_eq (e : E ≃ₗ[ℝ] F) {r :
       div_eq_inv_mul]
   refine ⟨Q₀.comp (e.symm : F →ₗ[ℝ] E), fun v hv ↦ ?_, ?_⟩
   · have : e.symm v ≠ 0 := by simpa using hv
-    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, hQ₀]
+    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, hQ₀]
     positivity
   · rw [← QuadraticMap.image_setOfPred_le_one]
     congr 1

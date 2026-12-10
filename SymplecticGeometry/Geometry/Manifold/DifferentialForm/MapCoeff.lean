@@ -20,8 +20,6 @@ map is the image of a form under a coefficient map, pointwise.
 
 * `TauCeti.RoughForm.mapCoeff_injective`, `TauCeti.SmoothForm.mapCoeff_injective`: the coefficient
   map along an injective continuous linear map is injective, on rough and on smooth forms.
-* `TauCeti.SmoothForm.mapCoeff_mapCoeff`: coefficient maps of smooth forms compose as the maps of
-  coefficients do, as Tau Ceti's `TauCeti.RoughForm.mapCoeff_mapCoeff` says for rough forms.
 * `TauCeti.SmoothForm.mapCoeff_funSMulₗ`: the coefficient map of smooth forms commutes with
   `TauCeti.SmoothForm.funSMulₗ g`, multiplication by a smooth real function `g`.
 * `TauCeti.SmoothForm.mpullback_eq_mapCoeff_iff`: `f^* φ = L ∘ ψ` holds as forms exactly when it
@@ -55,21 +53,6 @@ theorem mapCoeff_injective {L : F →L[ℝ] G} (hL : Function.Injective L) :
     Function.Injective (mapCoeff (I := I) (M := M) (k := k) L) := fun _ _ h ↦
   Subtype.ext <| RoughForm.mapCoeff_injective hL <| by
     simpa only [coe_mapCoeff] using congrArg Subtype.val h
-
-/-- Applying the coefficient map along `L` and then the one along `L'` to a smooth form is
-applying the coefficient map along `L' ∘ L`.
-
-This is not a simp lemma, unlike `TauCeti.RoughForm.mapCoeff_mapCoeff`: simp keeps the
-inclusion `mapCoeff Complex.ofRealCLM` of the real and imaginary parts `mapCoeff Complex.reCLM ω`
-and `mapCoeff Complex.imCLM ω` of a complex form `ω` as it is, which Tau Ceti's simp lemma
-`TauCeti.SmoothForm.ofReal_realPart_add_I_smul_ofReal_imaginaryPart` needs. Tau Ceti's
-`TauCeti/Geometry/Manifold/DifferentialForm/MapCoeff.lean`, at main commit `69633b80f497`, makes
-the same choice for the same reason for its own `TauCeti.SmoothForm.mapCoeff_mapCoeff`; this
-docstring follows its explanation. -/
-theorem mapCoeff_mapCoeff {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
-    (L' : G →L[ℝ] G') (L : F →L[ℝ] G) (φ : SmoothForm I M F k) :
-    mapCoeff L' (mapCoeff L φ) = mapCoeff (L'.comp L) φ :=
-  (LinearMap.congr_fun (mapCoeff_comp L' L) φ).symm
 
 /-- The coefficient map of smooth forms along a continuous linear map `L` commutes with
 multiplication by a smooth real function `g`: `L (g φ) = g (L φ)`. -/

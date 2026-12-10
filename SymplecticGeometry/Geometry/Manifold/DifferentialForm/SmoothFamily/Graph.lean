@@ -225,8 +225,8 @@ theorem sliceAlong_eq_mpullback_sub_funSMulₗ {α : ℝ → SmoothForm I M ℝ 
         SmoothForm.funSMulₗ h (mextDerivₗ I 0 (SmoothForm.ofFunction ⟨σ, hσ⟩)) := by
   refine SmoothBundleForm.ext_eval₁ fun y u ↦ ?_
   rw [sliceAlong_val, hΛ, SmoothForm.mpullback_prodMk_apply, Submodule.coe_sub, Pi.sub_apply,
-    ContinuousAlternatingMap.sub_apply, SmoothForm.coe_funSMulₗ,
-    ContinuousAlternatingMap.smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply ⟨σ, hσ⟩,
+    sub_apply, SmoothForm.coe_funSMulₗ,
+    smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply ⟨σ, hσ⟩,
     ContMDiffMap.coeFn_mk, hh, smul_eq_mul, SmoothForm.mpullback_apply_one,
     Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
     ← mvfderiv_apply_eq_mfderiv_apply, eq_sub_iff_add_eq]
@@ -282,7 +282,7 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
       (SmoothForm.mpullback g hg (mextDerivₗ _ 1 Λ)).val x ![v, w] -
         (mvfderiv I h x v * mvfderiv I σ x w - mvfderiv I h x w * mvfderiv I σ x v) := by
     rw [sliceAlong_eq_mpullback_sub_funSMulₗ hα hΛ hσ h hh, ← mextDerivₗ_apply, map_sub,
-      Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
+      Submodule.coe_sub, Pi.sub_apply, sub_apply,
       SmoothForm.mextDerivₗ_mpullback,
       SmoothForm.mextDerivₗ_funSMulₗ_mextDerivₗ_ofFunction_apply h ⟨σ, hσ⟩,
       ContMDiffMap.coeFn_mk σ hσ]

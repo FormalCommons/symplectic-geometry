@@ -13,7 +13,7 @@ public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
-import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive
+import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive.Basic
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
@@ -582,7 +582,7 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
     rw [hθv,
       SmoothForm.eval₂_mpullback_subtypeVal,
       SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
-    exact (congrFun ContinuousAlternatingMap.coe_zero _).symm
+    simp
   -- A ball `B` of radius `ρ₀ > 1` that `ι` maps into `U`, and the restriction of `ι` to `B`, as a
   -- smooth embedding into `U`.
   obtain ⟨ρ₀, hρ₀, hρ₀U⟩ := (U.isOpen.preimage hι.contMDiff.continuous).exists_gt_closedBall_subset

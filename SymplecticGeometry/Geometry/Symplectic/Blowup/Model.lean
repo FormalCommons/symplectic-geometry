@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
@@ -149,8 +150,8 @@ theorem isKahler_blowupForm {l : ℝ} (hl : l ≠ 0) :
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2 ⟨isClosed_blowupForm l, ⟨?_, ?_⟩⟩
   · refine SmoothTwoForm.invariant_iff.2 fun x v w ↦ ?_
     rw [blowupForm_def, SmoothBundleForm.eval₂_add, SmoothBundleForm.eval₂_add,
-      SmoothForm.eval₂_smul, SmoothForm.eval₂_smul, (hω.invariant.mpullback hb _).apply,
-      (hFS.invariant.mpullback hp _).apply]
+      SmoothForm.eval₂_smul, SmoothForm.eval₂_smul, (hω.invariant.mpullback _ hb).apply,
+      (hFS.invariant.mpullback _ hp).apply]
   · -- Both terms are nonnegative on `(v, i v)`, and one of them is positive, since the real
     -- differentials of `pr` and of the blowdown do not both vanish on `v ≠ 0`.
     refine SmoothTwoForm.tames_iff.2 fun x v hv ↦ ?_

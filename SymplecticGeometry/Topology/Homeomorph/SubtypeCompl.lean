@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
+import TauCeti.Topology.Homeomorph.IsEmbedding
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!

@@ -65,7 +65,8 @@ definition, which is why the file imports all of
 * `TopCat.singularKronecker_uliftIntegralCohomologyIso_hom` and
   `TopCat.singularKronecker_integralCohomologyOne`: Kronecker pairings after
   `TopCat.uliftIntegralCohomologyIso`, and that of the unit class with zeroth homology.
-* `TopCat.integralCohomologyEquiv_apply` and `TopCat.integralCohomologyEquiv_symm_apply`: the
+* `TopCat.integralCohomologyEquiv_apply_eq_linearCongr` and
+  `TopCat.integralCohomologyEquiv_symm_apply`: the
   values of Tau Ceti's `TopCat.integralCohomologyEquiv` and of its inverse.
 * `TopCat.integralCohomologyEquiv_symm_naturality`: the inverse of
   `TopCat.integralCohomologyEquiv` commutes with pull-backs;
@@ -146,15 +147,15 @@ cohomology `TopCat.integralCohomology`: the change of cochain values along
 def uliftIntegralCohomologyIso (n : ℕ) :
     X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) n ≅
       X.integralCohomology n :=
-  X.singularCohomologyValueIso _ ℤ uliftIntIso n
+  X.singularCohomologyValueIso ℤ uliftIntIso n
 
 theorem uliftIntegralCohomologyIso_hom (n : ℕ) :
-    (X.uliftIntegralCohomologyIso n).hom = X.singularCohomologyValueMap _ ℤ uliftIntIso.hom n :=
-  X.singularCohomologyValueIso_hom _ ℤ uliftIntIso n
+    (X.uliftIntegralCohomologyIso n).hom = X.singularCohomologyValueMap ℤ uliftIntIso.hom n :=
+  X.singularCohomologyValueIso_hom ℤ uliftIntIso n
 
 theorem uliftIntegralCohomologyIso_inv (n : ℕ) :
-    (X.uliftIntegralCohomologyIso n).inv = X.singularCohomologyValueMap _ ℤ uliftIntIso.inv n :=
-  X.singularCohomologyValueIso_inv _ ℤ uliftIntIso n
+    (X.uliftIntegralCohomologyIso n).inv = X.singularCohomologyValueMap ℤ uliftIntIso.inv n :=
+  X.singularCohomologyValueIso_inv ℤ uliftIntIso n
 
 /-- `TopCat.uliftIntegralCohomologyIso` sends the class of a cocycle `a` with values in `ULift ℤ`
 to the class of the integral cocycle `a ≫ uliftIntIso.hom`, that is, `σ ↦ (a σ).down`
@@ -179,7 +180,7 @@ theorem uliftIntegralCohomologyIso_naturality {X Y : TopCat.{0}} (f : X ⟶ Y) (
     TopCat.singularCohomologyMap f n ≫ (X.uliftIntegralCohomologyIso n).hom =
       (Y.uliftIntegralCohomologyIso n).hom ≫ TopCat.singularCohomologyMap f n := by
   rw [uliftIntegralCohomologyIso_hom, uliftIntegralCohomologyIso_hom]
-  exact singularCohomologyValueMap_naturality f _ ℤ _ n
+  exact singularCohomologyValueMap_naturality f ℤ _ n
 
 /-- **`TopCat.uliftIntegralCohomologyIso` carries cup products to cup products**: the cup product
 with values in `ULift ℤ`, along the diagonal `TauCeti.integralCoeffComul` and the multiplication
@@ -263,7 +264,8 @@ coefficients and values `ℤ`: the change of chain coefficients
 `TopCat.singularCohomologyChainCoefficientMap` along the inverse of `TauCeti.integralCoeffIso`,
 followed by the change of linear structure `TopCat.singularCohomologyLinearCongr`, from
 `CategoryTheory.Linear.preadditiveIntLinear` to `ModuleCat.instLinear`. -/
-theorem integralCohomologyEquiv_apply (X : TopCat.{0}) (n : ℕ) (y : X.integralCohomology n) :
+theorem integralCohomologyEquiv_apply_eq_linearCongr (X : TopCat.{0}) (n : ℕ)
+    (y : X.integralCohomology n) :
     X.integralCohomologyEquiv n y =
       singularCohomologyLinearCongr (Subsingleton.elim _ ModuleCat.instLinear) X (𝟙_ _) (𝟙_ _) n
         (@TopCat.singularCohomologyChainCoefficientMap _ _ _ _ _ _ X ℤ _

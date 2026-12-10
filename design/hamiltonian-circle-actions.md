@@ -66,14 +66,14 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
   exact when its integrals along smooth loops at one point vanish.
 - **Hodge theory.** The library's `Geometry/Manifold/DeRham/Hodge/Basic.lean`
   (merged) has the Hodge theorem
-  `TauCeti.harmonicForms.toDeRhamCohomology_bijective` on a compact
+  `TauCeti.harmonicForms.bijective_toDeRhamCohomology` on a compact
   oriented boundaryless Riemannian manifold. Tau Ceti has
   `hodgeStar_mem_harmonicForms` and `harmonicForms_le_closedForms`
   (`DeRham/Harmonic.lean`), the wedge characterization
   `SmoothForm.inner_smul_riemannianVolumeForm_eq_wedge_hodgeStar`
-  (`Riemannian/HodgeStar.lean`), definiteness
+  (`Riemannian/HodgeStar/Basic.lean`), definiteness
   `integralTopForm_inner_self_smul_riemannianVolumeForm_eq_zero_iff`
-  (`Riemannian/Codifferential.lean`), graded commutativity
+  (`Riemannian/HodgeStar/Pairing.lean`), graded commutativity
   `SmoothForm.wedge_comm`, and a smooth metric on every σ-compact manifold,
   `nonempty_contMDiffRiemannianMetric`
   (`Geometry/Manifold/VectorBundle/Riemannian/Existence.lean`).

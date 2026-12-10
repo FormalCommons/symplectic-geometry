@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 /-!
 # The Fubini–Study form of `ℂPⁿ`
@@ -172,7 +172,7 @@ theorem fubiniStudyPrimitive_eq :
         (mextDerivₗ 𝓘(ℝ, Fin (n + 1) → ℂ) 0 (fubiniStudyPotential n)) := by
   refine SmoothBundleForm.ext_eval₁ fun z v ↦ ?_
   rw [SmoothBundleForm.smul_apply,
-    ContinuousAlternatingMap.smul_apply,
+    _root_.smul_apply,
     SmoothAlmostComplexStructure.covectorComplexStructure_apply_vec,
     mextDerivₗ_fubiniStudyPotential_apply, fubiniStudyPrimitive_apply]
   have hI := inner_complexToRealEuclidean_I_smul (z : Fin (n + 1) → ℂ) v

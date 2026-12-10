@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Symplectic.Hamiltonian.CanonicalTransformation
 public import TauCeti.Geometry.Symplectic.Hamiltonian.CommutingFlow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.ExtendedPhaseSpace.Manifold
 public import TauCeti.Geometry.Symplectic.Hamiltonian.LieAlgebra
@@ -223,10 +224,9 @@ theorem hamiltonianFlow_and_poissonAlgebra [I.Boundaryless] [T2Space M] (hσ : �
   · exact poissonBracket_mul_left (hmd hf x) (hmd hg x)
   · exact hnd.hamiltonianVectorField_poissonBracket hσ.isClosed (hf.of_le (by simp))
       (hg.of_le (by simp))
-  · exact hnd.mfderiv_hamiltonianVectorField_comp hnd χ.contMDiff
-      (SmoothForm.mem_diffeomorphStabilizer.1 hχ)
-      (hnd.surjective_of_eval₂_map (SmoothForm.eval₂_mfderiv_of_mem_diffeomorphStabilizer hχ _))
-      (hmd hf _)
+  · exact ((isSymplecticMap_iff_mpullback_eq χ.contMDiff).2
+      (SmoothForm.mem_diffeomorphStabilizer.1 hχ)).mfderiv_hamiltonianVectorField_comp
+      (χ.mdifferentiable (by simp) q) (χ.isInvertible_mfderiv (by simp)) (hmd hf _)
 
 end IsSymplectic
 

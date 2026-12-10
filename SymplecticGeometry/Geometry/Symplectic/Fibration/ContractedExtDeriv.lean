@@ -159,7 +159,7 @@ theorem mextDeriv_interior_horizontalLiftField_apply_eq_zero
     hτ.mextDeriv_apply_eq_zero₀₂ (hbr hv₂ hW₁ hW₁v) (hW₂v x),
     hτ.mextDeriv_apply_eq_zero₀₂ (hbr hv₂ hW₂ hW₂v) (hW₁v x),
     ContinuousAlternatingMap.map_vecCons_rotate (mextDeriv τ.val x) (mlieBracket IM W₁ W₂ x)] at h
-  simp only [Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_apply,
+  simp only [Pi.zero_apply, zero_apply,
     sub_zero, add_zero] at h
   linarith
 
@@ -212,7 +212,7 @@ theorem mextDeriv_mpullback_interior_horizontalLiftField_eq_zero
       mfderiv IF IM ((A.trivAt b').fiberInclusionMap hb) y u ∈
         (mfderiv IM IB proj ((A.trivAt b').fiberInclusionMap hb y)).ker :=
     (A.trivAt b').mfderiv_proj_mfderiv_fiberInclusionMap_apply (IM := IM) (IB := IB) hb y u
-  rw [TauCeti.mpullback_apply, hw, Pi.zero_apply, ContinuousAlternatingMap.coe_zero,
+  rw [TauCeti.mpullback_apply, hw, Pi.zero_apply, FunLike.coe_zero,
     Pi.zero_apply]
   exact hD.mextDeriv_interior_horizontalLiftField_apply_eq_zero hn hproj hτ (by rwa [hpy])
     (by rwa [hpy]) (hker _) (hker _)
@@ -259,7 +259,7 @@ theorem mextDeriv_interior_curvatureIn_eq_zero {τ : SmoothTwoForm IM M}
       mextDeriv (RoughForm.ofFunction IF g) - β := by
     funext y
     ext w
-    rw [RoughForm.interior_apply, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
+    rw [RoughForm.interior_apply, Pi.sub_apply, sub_apply,
       mextDeriv_ofFunction_apply, hβ_def, mpullback_interior_interior_apply,
       ← mvfderiv_apply_eq_mfderiv_apply]
     exact hD.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv hn₁ hA hτσ hb

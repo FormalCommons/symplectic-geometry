@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
 import SymplecticGeometry.Geometry.Manifold.Morse.SuperlevelDisc
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Order.Filter.Cofinite.Basic
 

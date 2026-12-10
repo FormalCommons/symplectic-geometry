@@ -68,7 +68,7 @@ fundamental class of an orientation `o` of `M` to the fundamental class of the o
 `o.map e` of `N`. -/
 theorem mapFundamentalClass_toHomologicalOrientation_map (o : Orientation I M (Fin (n + 1)))
     (e : M ≃ₘ^k⟮I, J⟯ N) (hk : k ≠ 0) :
-    (o.toHomologicalOrientation hE).mapFundamentalClass hE (e.toHomeomorph : C(M, N)) =
+    (o.toHomologicalOrientation hE).mapFundamentalClass hE e.toHomeomorph.toContinuousMap =
       ((o.map e hk ((Fintype.card_fin _).trans hF.symm)).toHomologicalOrientation hF
         ).fundamentalClass hF :=
   HomologicalOrientation.mapFundamentalClass_homeomorph_of_localHomologyMap hE hF _ _
@@ -83,7 +83,7 @@ theorem mapFundamentalClass_toHomologicalOrientation_map_comp {X : Type} [Topolo
     ((o.map e hk ((Fintype.card_fin _).trans hF.symm)).toHomologicalOrientation hF
         ).mapFundamentalClass hF g =
       (o.toHomologicalOrientation hE).mapFundamentalClass hE
-        (g.comp (e.toHomeomorph : C(M, N))) := by
+        (g.comp e.toHomeomorph.toContinuousMap) := by
   rw [HomologicalOrientation.mapFundamentalClass_def,
     ← mapFundamentalClass_toHomologicalOrientation_map hE hF o e hk,
     ← HomologicalOrientation.mapFundamentalClass_comp]
@@ -98,7 +98,7 @@ theorem evalFundamentalClass_toHomologicalOrientation_map (o : Orientation I M (
     ((o.map e hk ((Fintype.card_fin _).trans hF.symm)).toHomologicalOrientation hF
         ).evalFundamentalClass hF R (ContinuousMap.id N) w =
       (o.toHomologicalOrientation hE).evalFundamentalClass hE R (ContinuousMap.id M)
-        (TopCat.singularCohomologyMap (TopCat.ofHom (e.toHomeomorph : C(M, N))) _ w) := by
+        (TopCat.singularCohomologyMap (TopCat.ofHom e.toHomeomorph.toContinuousMap) _ w) := by
   rw [HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
     HomologicalOrientation.evalFundamentalClass_apply,
     HomologicalOrientation.evalFundamentalClass_apply,

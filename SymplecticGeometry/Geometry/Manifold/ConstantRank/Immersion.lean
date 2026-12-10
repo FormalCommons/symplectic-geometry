@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.ConstantRank.Factorization
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
-import SymplecticGeometry.Topology.Sets.Opens.Basic
+import TauCeti.Topology.Sets.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.Compactness.Lindelof
 import TauCeti.Geometry.Manifold.MFDeriv.Basic

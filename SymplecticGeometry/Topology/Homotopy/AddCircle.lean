@@ -66,10 +66,11 @@ variable (p) in
 /-- A loop `γ` at `x`, read as a map from the circle `AddCircle p`: the point `t * p`, for
 `t ∈ [0, 1]`, goes to `γ t`. -/
 def toAddCircle (γ : Path x x) : C(AddCircle p, X) :=
-  γ.toCircle.comp (AddCircle.homeomorphCircle (Fact.out : 0 < p).ne')
+  γ.toCircle.comp (AddCircle.homeomorphCircle (Fact.out : 0 < p).ne').toContinuousMap
 
 theorem toAddCircle_def (γ : Path x x) :
-    γ.toAddCircle p = γ.toCircle.comp (AddCircle.homeomorphCircle (Fact.out : 0 < p).ne') :=
+    γ.toAddCircle p =
+      γ.toCircle.comp (AddCircle.homeomorphCircle (Fact.out : 0 < p).ne').toContinuousMap :=
   (rfl)
 
 /-- The point `t * p` of the circle goes to `γ t`. -/
@@ -77,7 +78,7 @@ theorem toAddCircle_def (γ : Path x x) :
 theorem toAddCircle_apply_mul (γ : Path x x) (t : I) :
     γ.toAddCircle p ((t * p : ℝ) : AddCircle p) = γ t := by
   have hp : (p : ℝ) ≠ 0 := (Fact.out : 0 < p).ne'
-  rw [toAddCircle_def, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
+  rw [toAddCircle_def, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
     AddCircle.homeomorphCircle_apply, AddCircle.toCircle_apply_mk,
     show 2 * Real.pi / p * (t * p) = 2 * Real.pi * t by field_simp, γ.toCircle_exp]
 

@@ -152,7 +152,7 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
       SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) τ =
         SmoothForm.mpullback (e.timeSlice t) (e.timeSlice t).contMDiff σ := by
     rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_eq_mpullback_iff]
-    congr 1
+    congr 2
     funext q
     simp [A, hAe, SmoothIsotopy.timeSlice_apply]
   obtain ⟨Ψ, -, -, U, -, hU, hX, hΨ⟩ := τ.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv
@@ -177,7 +177,7 @@ theorem exists_diffeotopy_velocityForm_precompDiffeotopy_eq_zero [SigmaCompactSp
     have h₀ : SmoothForm.mpullback (e.timeSlice 0) (e.timeSlice 0).contMDiff σ =
         SmoothForm.mpullback i i.contMDiff σ := by
       rw [SmoothForm.mpullback_eq_mpullback_iff]
-      congr 1
+      congr 2
       funext q
       simp [SmoothIsotopy.timeSlice_apply, SmoothIsotopy.apply_zero]
     have h : SmoothForm.mpullback (Ψ.timeSlice t) (Ψ.timeSlice t).contMDiff

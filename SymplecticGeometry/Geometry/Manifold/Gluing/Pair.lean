@@ -1071,8 +1071,8 @@ theorem isClosed_iff_isClosed_mpullback {α : SmoothForm I (GluedAlong φ.toHome
     SmoothForm.coe_mpullback] at h₁ h₂
   rw [SmoothForm.isClosed_def, ← mextDerivₗ_apply]
   refine roughForm_ext φ ?_ ?_
-  · rw [h₁, mpullback_zero]
-  · rw [h₂, mpullback_zero]
+  · rw [h₁, map_zero]
+  · rw [h₂, map_zero]
 
 /-- The glued form is closed exactly when the forms on `M₁` and `M₂` are. -/
 @[simp]

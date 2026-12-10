@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.RealAlgebraic.Nash.Implicit
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import SymplecticGeometry.Algebra.MvPolynomial.Polynomial
 
 /-!

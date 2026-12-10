@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Equivariant.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Support
 import TauCeti.Analysis.Calculus.IteratedDeriv.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
