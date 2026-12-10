@@ -76,6 +76,9 @@ public section
 open Bundle TauCeti Metric
 open scoped Manifold ContDiff Topology
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+
 namespace SymplecticGeometry
 
 namespace RescaledUnitaryCharts
@@ -110,8 +113,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
     {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
     (ht₁ : IsUniformlyTransverse J α η₀ s₁) (htd : D.IsUniformlyTransverseDel η s₁) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, ∀ᶠ k : ℕ in Filter.atTop,
-      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)),
+      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+          (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s k y)),
         IsQuasiholomorphic J α k κ (s k) ∧
         (∀ᶠ y in 𝓝ˢ {y | s₁ k y = 0}, s k y = s₁ k y) ∧
         {y | s k y = 0} = {y | s₁ k y = 0} ∧
@@ -173,8 +176,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional �
     refine lt_of_lt_of_le ?_ (hsep (hmem.1 ha) (hmem.1 hb) hab)
     exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by linarith)
   have hs1 : ∀ y, ContDiffAt ℝ 1 (D.reading k y (s₁ k)) 0 := fun y ↦ (hsk y).1.of_le (by simp)
-  have hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :=
+  have hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) :=
     D.contMDiff_sub_smul_sum_criticalPointCorrection_peakPair (m := ⊤) hρ₀ hk hk0 hr hr1 hrk
       fun y ↦ (hsk y).1
   -- Outside the balls, `∂̄ s₁ k` is strictly smaller than `κ` times `∂ s₁ k`.

@@ -51,6 +51,9 @@ noncomputable section
 open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real
 open scoped Manifold ContDiff Topology
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+
 namespace SymplecticGeometry
 
 /-! ### The radial time -/
@@ -148,12 +151,12 @@ variable (IB Q) in
 `1/k` whose vector is nonzero. Its inverse sends `v` to its normalized frame and the radial time
 of `‖v‖`. -/
 def discBundleRadialPartialDiffeomorph (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) :
-    PartialDiffeomorph ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+    PartialDiffeomorph ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃[k]))
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ)
       (discBundleOpens Q k) ∞ :=
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   let D := discBundlePolarPartialDiffeomorph IB Q k
-  let s : Set (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :=
+  let s : Set (ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ) :=
     {p | p.2 < -log (1 - π * k * ε ^ 2)}
   have hD (p) (hp : p ∈ s) : (p.1, radialRadius k ε p.2) ∈ D.source := by
     rw [discBundlePolarPartialDiffeomorph_source]
@@ -185,7 +188,7 @@ def discBundleRadialPartialDiffeomorph (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) 
     open_target := D.open_target
     contMDiffOn_toFun := by
       have hρ : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞
-          (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+          (fun p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
             radialRadius k ε p.2) s :=
         (contDiffOn_radialRadius hk' hε).contMDiffOn.comp contMDiff_snd.contMDiffOn
           fun _ hp ↦ hp
@@ -193,7 +196,7 @@ def discBundleRadialPartialDiffeomorph (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) 
       exact D.contMDiffOn.comp (contMDiff_fst.contMDiffOn.prodMk hρ) hD
     contMDiffOn_invFun := by
       have hu : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
-          (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+          (fun q : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
             (q.1, radialTime k ε q.2)) D.source :=
         contMDiff_fst.contMDiffOn.prodMk ((contDiffOn_radialTime hε).contMDiffOn.comp
           contMDiff_snd.contMDiffOn fun q hq ↦ by
@@ -233,13 +236,13 @@ theorem discBundleRadialPartialDiffeomorph_target :
 its vector has positive norm. -/
 theorem mem_discBundleRadialPartialDiffeomorph_target_iff {y : discBundleOpens Q k} :
     y ∈ (discBundleRadialPartialDiffeomorph IB Q hk hε).target ↔
-      0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ := by
+      0 < ‖((ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle Q k)).symm y).snd‖ := by
   rw [discBundleRadialPartialDiffeomorph_target, mem_discBundlePolarPartialDiffeomorph_target_iff]
 
 /-- At a point of the disc bundle whose vector is nonzero, the second coordinate of the inverse of
 the radial partial diffeomorphism, the radial time, is less than `-log (1 - π k ε²)`. -/
 theorem discBundleRadialPartialDiffeomorph_symm_apply_snd_lt {y : discBundleOpens Q k}
-    (hy : 0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖) :
+    (hy : 0 < ‖((ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle Q k)).symm y).snd‖) :
     ((discBundleRadialPartialDiffeomorph IB Q hk hε).toPartialEquiv.symm y).2 <
       -log (1 - π * k * ε ^ 2) := by
   have h := (discBundleRadialPartialDiffeomorph IB Q hk hε).map_target
@@ -258,7 +261,7 @@ theorem discBundleRadialPartialDiffeomorph_symm_apply (y : discBundleOpens Q k) 
 
 /-- At time `0` the radial partial diffeomorphism is the polar map on the slice `r = ε`. -/
 theorem discBundleRadialPartialDiffeomorph_apply_zero (hε₀ : 0 ≤ ε)
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ)) :
     discBundleRadialPartialDiffeomorph IB Q hk hε (φ, 0) = discBundlePolar Q k (φ, ε) := by
   simp only [coe_discBundleRadialPartialDiffeomorph, radialRadius_zero (Int.cast_pos.2 hk) hε₀]
 
@@ -277,7 +280,7 @@ pull-back to the slice `r = ε`, evaluated on the `S`-component of the tangent v
 `ρ(u)² / 2 - c = (ε² / 2 - c) e^u` for `c = (2 π k)⁻¹`. -/
 theorem spherePrimitive_apply_mfderiv_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (hα : IsCircleConnectionForm α)
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ}
     (hp : p.2 < -log (1 - π * k * ε ^ 2))
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (spherePrimitive k hα).val (Prod.map id (radialRadius k ε) p)

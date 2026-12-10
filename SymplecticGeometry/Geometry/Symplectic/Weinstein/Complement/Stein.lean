@@ -57,6 +57,9 @@ public section
 open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Module TauCeti TauCeti.SmoothAlmostComplexStructure Bundle
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+
 namespace SymplecticGeometry
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
@@ -89,8 +92,8 @@ manifold `N` modelled on `F`, a smooth function `ψ` on `N` and a diffeomorphism
 theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -99,7 +102,7 @@ theorem exists_isSteinFunction_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x)

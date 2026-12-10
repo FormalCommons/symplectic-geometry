@@ -78,6 +78,9 @@ public section
 open Bundle TauCeti Metric
 open scoped Manifold ContDiff Topology
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+
 namespace SymplecticGeometry
 
 namespace RescaledUnitaryCharts
@@ -172,7 +175,7 @@ section changed at every centre of `T` is `C^m` as a map into the total space of
 theorem contMDiff_sub_smul_sum_criticalPointCorrection_peakPair (hρ₀ : 0 < ρ₀) {m : ℕ∞}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) (hr : 0 < r) (hr1 : r ≤ 1) (hrk : r < ρ₀ * √k)
     (hs : ∀ y, ContDiffAt ℝ m (D.reading k y s) 0) :
-    ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) m fun y ↦ TotalSpace.mk' (PowerModel k) y
+    ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) m fun y ↦ TotalSpace.mk' (𝕃[k]) y
       ((s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y) :=
   fun y ↦ D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0
     (D.contDiffAt_reading_sub_smul_sum_criticalPointCorrection_peakPair hk hk0 hr hr1 hrk hs y)
