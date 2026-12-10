@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Green
 import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Pairing
+import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Chart
 public import Mathlib.MeasureTheory.Function.Holder
@@ -220,11 +221,6 @@ end Def
 variable [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
-/-- The pointwise inner product of two smooth forms is a continuous function. -/
-theorem continuous_alternatingFormInner (α β : SmoothForm I M ℝ k) :
-    Continuous fun x ↦ alternatingFormInner (TangentSpace I x) k (α.val x) (β.val x) :=
-  (α.isSmoothForm.contMDiff_alternatingFormInner β.isSmoothForm).continuous
-
 omit [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
 /-- The `L²` inner product is homogeneous in its first argument. -/
 theorem l2Inner_smul_left (o : Manifold.Orientation I M (Fin m)) (c : ℝ)
@@ -240,7 +236,8 @@ theorem l2Inner_eq_integral [MeasurableSpace M] [BorelSpace M]
     (o : Manifold.Orientation I M (Fin m)) (α β : SmoothForm I M ℝ k) :
     l2Inner o α β =
       ∫ x, alternatingFormInner (TangentSpace I x) k (α.val x) (β.val x) ∂riemannianVolume I M :=
-  integralTopForm_smul_riemannianVolumeForm o (continuous_alternatingFormInner α β)
+  integralTopForm_smul_riemannianVolumeForm o
+    ((α.isSmoothForm.of_le bot_le).continuous_alternatingFormInner (β.isSmoothForm.of_le bot_le))
     (HasCompactSupport.of_compactSpace _)
 
 /-- On a compact manifold, the `L²` inner product of two smooth `0`-forms is the integral of the
@@ -769,7 +766,8 @@ private theorem lintegral_enorm_localize_sq_le_addHaar
     _ = ENNReal.ofReal (B * ‖(ofSmooth α : L2Form I M k)‖ ^ 2) := by
         rw [← ofReal_integral_eq_lintegral_ofReal, integral_const_mul,
           norm_ofSmooth_sq_eq_integral]
-        · exact ((continuous_alternatingFormInner α α).integrable_of_compactSpace).const_mul B
+        · exact (((α.isSmoothForm.of_le bot_le).continuous_alternatingFormInner
+            (α.isSmoothForm.of_le bot_le)).integrable_of_compactSpace).const_mul B
         · exact Filter.Eventually.of_forall fun x ↦
             mul_nonneg hB (alternatingFormInner_self_nonneg _)
 
@@ -975,7 +973,8 @@ private theorem exists_ofReal_norm_ofSmooth_extendByZeroAlong_sq_le
   calc ENNReal.ofReal (‖(ofSmooth γ : L2Form I M k)‖ ^ 2)
       = ∫⁻ x, ENNReal.ofReal (g x) ∂riemannianVolume I M := by
         rw [norm_ofSmooth_sq_eq_integral, ofReal_integral_eq_lintegral_ofReal]
-        · exact (continuous_alternatingFormInner γ γ).integrable_of_compactSpace
+        · exact ((γ.isSmoothForm.of_le bot_le).continuous_alternatingFormInner
+            (γ.isSmoothForm.of_le bot_le)).integrable_of_compactSpace
         · exact Filter.Eventually.of_forall fun x ↦ alternatingFormInner_self_nonneg _
     _ = ∫⁻ x in ψ.source, ENNReal.ofReal (g x) ∂riemannianVolume I M := by
         refine (setLIntegral_eq_of_support_subset fun x hx ↦ ?_).symm
