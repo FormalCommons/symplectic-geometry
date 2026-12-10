@@ -417,16 +417,15 @@ theorem IsCircleConnectionForm.apply_eq_mpullback_add_mpullback (hα : IsCircleC
   rw [hid, mpullback_id, mpullback_comp_at hpd hsd] at h
   rw [h, add_comm]
 
-/-- **Change of local section.** Let `σ` be a section of `P` that is smooth on an open set `U` of
-the base, and `τ` a section differentiable at `x ∈ U`, both read as maps into the charted total
-space. At `x`, the pull-back of a connection form `α` along `τ` is its pull-back along `σ` plus the
-pull-back of the angular form `dθ` of the circle along the transition `g = σ⁻¹ τ`, the map with
-`τ = σ • g` (`TauCeti.PrincipalBundle.division`): `τ^* α = σ^* α + g^* dθ`. -/
+/-- **Change of local section.** Let `σ` and `τ` be sections of `P`, both read as maps into the
+charted total space and differentiable at `x`. At `x`, the pull-back of a connection form `α` along
+`τ` is its pull-back along `σ` plus the pull-back of the angular form `dθ` of the circle along the
+transition `g = σ⁻¹ τ`, the map with `τ = σ • g` (`TauCeti.PrincipalBundle.division`):
+`τ^* α = σ^* α + g^* dθ`. -/
 theorem IsCircleConnectionForm.mpullback_apply_eq_mpullback_division_add
-    (hα : IsCircleConnectionForm α) {σ τ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
-    (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
-      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
-    {x : B} (hx : x ∈ U)
+    (hα : IsCircleConnectionForm α) {σ τ : ∀ b, P b} {x : B}
+    (hσ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) x)
     (hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩) x) :
     TauCeti.mpullback IB (IB.prod (𝓡 1))
@@ -435,27 +434,13 @@ theorem IsCircleConnectionForm.mpullback_apply_eq_mpullback_division_add
           circleAngularForm x +
         TauCeti.mpullback IB (IB.prod (𝓡 1))
           (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) α.val x := by
-  have hσc : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U :=
-    ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph hσ
-  set t := fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩
-  set θ := (PrincipalBundle.trivializationOfSection σ hU hσc).manifoldSnd with hθdef
-  -- Along `τ`, the fibre coordinate of the trivialization of `σ` is the transition `σ⁻¹ τ`.
-  have hθt : θ ∘ t = fun b ↦ PrincipalBundle.division Circle (σ b) (τ b) :=
-    funext fun b ↦ by
-      simp only [hθdef, t, Function.comp_apply, Trivialization.manifoldSnd_homeomorph,
-        PrincipalBundle.trivializationOfSection_apply]
-  have hxt : ((ManifoldTotalSpace.homeomorph Circle P).symm (t x)).proj ∈ U := by
-    simpa [t] using hx
-  have hg : MDifferentiableAt IB (𝓡 1) (fun b ↦ PrincipalBundle.division Circle (σ b) (τ b)) x :=
-    hθt ▸ ((PrincipalBundle.contMDiffAt_snd_trivializationOfSection hσ hxt).mdifferentiableAt
-      (by simp)).comp x hτ
   -- `τ` is `σ` acted on by the transition `σ⁻¹ τ`.
-  have hts : t = fun b ↦ op (PrincipalBundle.division Circle (σ b) (τ b)) •
-      ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩ :=
+  have hts : (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩) =
+      fun b ↦ op (PrincipalBundle.division Circle (σ b) (τ b)) •
+        ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩ :=
     funext fun b ↦ by
-      simp only [t, ManifoldTotalSpace.smul_homeomorph, PrincipalBundle.smul_division]
-  rw [hts, hα.mpullback_op_smul_apply
-    ((hσ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) hg, add_comm]
+      simp only [ManifoldTotalSpace.smul_homeomorph, PrincipalBundle.smul_division]
+  rw [hts, hα.mpullback_op_smul_apply hσ (hσ.division hτ), add_comm]
 
 /-- **Change of local section by a real phase.** Let `σ` be a section of `P` that is smooth on an
 open set `U` of the base, read as a map into the charted total space, and `f : B → ℝ` a function
@@ -482,7 +467,9 @@ theorem IsCircleConnectionForm.mpullback_apply_op_circleExp_smul_eq_mextDeriv_ad
   have hdiv : (fun b ↦ PrincipalBundle.division Circle (σ b) (op (Circle.exp (f b)) • σ b)) =
       fun b ↦ Circle.exp (f b) :=
     funext fun _ ↦ PrincipalBundle.division_eq_iff.mpr rfl
-  rw [hα.mpullback_apply_eq_mpullback_division_add hU hσ hx (hτ.mdifferentiableAt one_ne_zero),
+  rw [hα.mpullback_apply_eq_mpullback_division_add
+      ((hσ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp))
+      (hτ.mdifferentiableAt one_ne_zero),
     hdiv, mpullback_circleExp_comp_circleAngularForm_apply (hf.mdifferentiableAt one_ne_zero)]
 
 /-- **The curvature in a local section.** At a point `x` near which a section `σ` of `P` is
