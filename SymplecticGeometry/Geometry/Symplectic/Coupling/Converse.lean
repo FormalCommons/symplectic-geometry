@@ -65,7 +65,10 @@ instances. The band map then identifies `P × [a, b]` with the band,
 equivariantly, with `H` as the coordinate of the interval, and it sends
 `SymplecticGeometry.couplingField` to the fundamental vector field of
 `SymplecticGeometry.circlePeriodOneGenerator` on `M`
-(`SymplecticGeometry.mfderiv_bandMap_couplingField`).
+(`SymplecticGeometry.mfderiv_bandMap_couplingField`). The theorem differs from the proposition,
+whose compact manifold has the end levels as boundary: here the band lies in a boundaryless
+manifold and has no smooth structure of its own, so `ψ` below is a smooth injective map onto it
+rather than a diffeomorphism.
 
 The last section turns these properties into those of a coupling form. Let the circle action
 preserve a closed two-form `σ` on `M`, with moment map `-μ` (`ι_{X_M} σ = -dH` for

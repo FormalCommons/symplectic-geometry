@@ -29,7 +29,9 @@ Two coupling forms `ω₀` and `ω₁` on `P × [a, b]` for the same family `τ`
 on the base are related by an equivariant diffeomorphism of `P × [a, b]` that preserves the
 coordinate `t` of the interval (McDuff–Salamon, Proposition 5.1.9). The proof is Moser's
 argument along the segment `ω₀ + s • (ω₁ - ω₀)`, with a primitive of `ω₁ - ω₀` that is invariant
-under the circle action and makes the Moser field tangent to the levels `t = const`.
+under the circle action and makes the Moser field tangent to the levels `t = const`. Unlike the
+proposition, the statement keeps the bundle `P` fixed along with `τ`: the classes `[τ t]` see
+only the image of `c₁(P)` in real cohomology, not its torsion, so they do not determine `P`.
 
 The primitive and its properties, and the invariance of the extensions to `P × ℝ`, are in
 `Coupling/Primitive.lean`; this file builds the extended Moser flow on them.
