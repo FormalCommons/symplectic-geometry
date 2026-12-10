@@ -654,11 +654,10 @@ Chart points and transverse pairs, as algebra: G7–G9.
   (h : IsCompl (Λ : Submodule ℝ _) Λ') :
   ∃ g : GLSymplectic ι ℝ, g • horizontal ι = Λ ∧ g • vertical ι = Λ'`.
   Move `Λ` to the horizontal subspace by a unitary matrix. Then `Λ'` is
-  `graphY S`, and the shear `fromBlocks 1 S 0 1`, symplectic by
-  Tau Ceti's `SymplecticGroup.fromBlocks_upper_mem` since `S` is symmetric
-  and lifted to `TauCeti.GLSymplectic ι ℝ` by
-  `(TauCeti.GLSymplectic.mulEquivSymplecticGroup ι ℝ).symm`, fixes the
-  horizontal subspace and carries the vertical one to `Λ'`.
+  `graphY S` with `S` symmetric, and the shear `fromBlocks 1 S 0 1`, which
+  is Tau Ceti's `TauCeti.GLSymplectic.upperUnipotent S hS` (its matrix by
+  `coe_upperUnipotent`), fixes the horizontal subspace and carries the
+  vertical one to `Λ'`.
 - Supporting statements: `ℒ.isCompl_smul_iff` (an element of
   `TauCeti.GLSymplectic ι ℝ` preserves complementarity of Lagrangians, through
   `Submodule.orderIsoMapComap` after `coe_smul_eq_map_toEuclideanCLE`), which

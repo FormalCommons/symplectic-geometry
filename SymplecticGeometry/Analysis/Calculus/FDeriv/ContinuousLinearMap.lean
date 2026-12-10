@@ -13,12 +13,12 @@ import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 # Derivatives of a field of linear maps applied to vectors
 
 For a field `c : E → F →L[𝕜] G` of continuous linear maps, differentiable at `x`, and a fixed
-vector `v`, the derivative at `x` of `y ↦ c y v` is the derivative of `c` at `x` flipped and
-applied to `v` (Mathlib's `fderiv_clm_apply`). Since flipping preserves the operator norm, its norm
-is at most `‖fderiv 𝕜 c x‖ * ‖v‖`. Tau Ceti's `TauCeti.fderiv_clm_apply_const_apply` gives the
-pointwise form of the identity behind this bound. When `c` takes values in `𝕜`-linear maps and
-is differentiated over a subfield `𝕜'`, such as complex-linear maps differentiated over `ℝ`,
-`DifferentiableAt.fderiv_clm_apply_const_apply` gives that identity.
+vector `v`, Tau Ceti's `TauCeti.fderiv_clm_apply_const_apply` says that the derivative at `x` of
+`y ↦ c y v` in the direction `w` is `fderiv 𝕜 c x w v`, and
+`TauCeti.norm_fderiv_clm_apply_const_le` bounds its norm by `‖fderiv 𝕜 c x‖ * ‖v‖`. When `c`
+takes values in `𝕜`-linear maps and is differentiated over a subfield `𝕜'`, such as complex-linear
+maps differentiated over `ℝ`, `DifferentiableAt.fderiv_clm_apply_const_apply` gives the same
+identity.
 
 For a field `c` of continuous bilinear maps and maps `A`, `B`, all `C²` at `x`, with
 `A x = 0` and `B x = 0`, the second derivative of `y ↦ c y (A y) (B y)` at `x` sees only the
@@ -29,8 +29,6 @@ and `A` are continuous and `B` is differentiable at `x`.
 
 ## Main results
 
-* `SymplecticGeometry.norm_fderiv_clm_apply_const_le`: the bound
-  `‖fderiv 𝕜 (fun y ↦ c y v) x‖ ≤ ‖fderiv 𝕜 c x‖ * ‖v‖`.
 * `DifferentiableAt.fderiv_clm_apply_const_apply`: for `c` into `𝕜`-linear maps, differentiable
   over `𝕜'`, the `𝕜'`-derivative of `y ↦ c y v` in the direction `a` is `Dc(x) a v`.
 * `SymplecticGeometry.hasFDerivAt_bilin_zero_of_eq_zero` and
@@ -48,15 +46,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
-
-/-- If a field `c` of continuous linear maps is differentiable at `x`, then for each fixed vector
-`v` the derivative at `x` of `y ↦ c y v` has norm at most `‖fderiv 𝕜 c x‖ * ‖v‖`. -/
-theorem norm_fderiv_clm_apply_const_le {c : E → F →L[𝕜] G} {x : E}
-    (hc : DifferentiableAt 𝕜 c x) (v : F) :
-    ‖fderiv 𝕜 (fun y ↦ c y v) x‖ ≤ ‖fderiv 𝕜 c x‖ * ‖v‖ := by
-  rw [fderiv_clm_apply hc (differentiableAt_const v), fderiv_const_apply,
-    ContinuousLinearMap.comp_zero, zero_add, ← ContinuousLinearMap.opNorm_flip (fderiv 𝕜 c x)]
-  exact (fderiv 𝕜 c x).flip.le_opNorm v
 
 section Bilin
 
