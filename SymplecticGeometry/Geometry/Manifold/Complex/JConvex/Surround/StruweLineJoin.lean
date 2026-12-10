@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BendLeaf
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.LineSqrtJoin
 
+import Mathlib.Tactic.NormNum.RealSqrt
+
 /-!
 # The Struwe piece of `bendLeaf` glued to `lineSqrtJoin`
 
@@ -248,7 +250,7 @@ theorem deriv_struweLineJoin_struweLineJoinThirdHeight (hγ : γ' ∈ Ioc 0 (1 /
   have h := deriv_bendLeaf_add_mul_struweShape hδ hd hd₂ ℓ'
     (exp_one_div_nine_mul_mem_Ico hδ hd hd₂)
   rw [mul_div_cancel_right₀ _ hδ.ne', ← struweLineJoinThirdHeight_def, log_exp,
-    (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
+    show √(1 / 9 : ℝ) = 1 / 3 by norm_num] at h
   rw [(struweLineJoin_eventuallyEq_of_lt (struweLineJoinThirdHeight_lt hγ hℓ' hδ hδ')).deriv_eq,
     h]
 
