@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import TauCeti.Topology.Algebra.ProperAction.Orbit
 
 /-!
 # The local model at a point of a Hamiltonian `G`-manifold, and its tangent space at `[1, 0]`
@@ -88,16 +87,16 @@ composite sends it to `ξ_M(x)`.
   `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`. The
   isomorphism is that of `exists_linearEquiv_linearModel_ofPoint`.
-* `SymplecticGeometry.LocalModelData.exists_ofPoint_linearNormalForm`: for a proper action, at
-  every point `x` the data of the local model can be chosen so that the previous result applies.
-  The stabilizer is compact (`ProperSMul.isCompact_stabilizer`) and carries the closed-subgroup
-  structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, the complements come from
+* `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer`:
+  at every point `x` with compact stabilizer, the data of the local model can be chosen so that
+  the previous result applies. The stabilizer carries the closed-subgroup structure
+  `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, the complements come from
   `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`, and `V`, `A` are
   Euclidean spaces identified with the slice and with `𝔪*` by `LinearEquiv.ofFinrankEq`. With
   the fibre lemmas of `MomentMap/LocalModel/Action.lean`, its output is everything that
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_apply_eq_balancedProductInducedMomentMap`
-  and the other theorems of Tau Ceti's `Induced/NormalForm.lean` take at `x`. A compact group
-  acts properly (`TauCeti.properSMul_of_compactSpace`).
+  and the other theorems of Tau Ceti's `Induced/NormalForm.lean` take at `x`. For a proper
+  action every stabilizer is compact (`ProperSMul.isCompact_stabilizer`).
 
 ## References
 
@@ -632,9 +631,9 @@ theorem exists_linearNormalForm_ofPoint :
     exact this
 
 /-- **The linear normal form at every point, in the form of the hypotheses of Tau Ceti's local
-normal form.** Let `G` act properly and smoothly on `M`, let `σ` be nondegenerate and preserved by
-the stabilizer `G_x` of a point `x`, and let `μ` be a coadjoint-equivariant moment map of `σ`.
-Give `G_x`, which is compact, the closed-subgroup Lie structure
+normal form.** Let `G` act smoothly on `M`, let the stabilizer `G_x` of a point `x` be compact,
+let `σ` be nondegenerate and preserved by `G_x`, and let `μ` be a coadjoint-equivariant moment
+map of `σ`. Give `G_x` the closed-subgroup Lie structure
 `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, and let `V` and `A` be the Euclidean spaces of
 the dimensions of the symplectic slice at `x` and of `𝔤_{μ x} ⧸ 𝔤_x`. Then there are
 `G_x`-invariant complements `𝔪` of `𝔤_x` in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤`, and linear
@@ -648,16 +647,17 @@ isomorphisms `eV` of `V` with the slice and `eA : A ≃ 𝔪*`, for which the da
 `D.repDistribMulAction`.
 
 The other inputs of Tau Ceti's local normal form hold for every `LocalModelData`: the
-smoothness of the action on the fibre is `D.contMDiffSMul_strongDual𝔪_prod`, and `hfK`, `hσK`,
-`hμ` are `D.localModelMap_smul`, `D.mpullback_smul_localModelForm` and
-`D.isMomentMap_localModelForm`. -/
-theorem exists_ofPoint_linearNormalForm [ProperSMul G M] (hσ : σ.IsNondegenerate)
-    (hμ : σ.IsEquivariantMomentMap μ) (x : M)
+smoothness of the action on the fibre is `D.contMDiffSMul_strongDual𝔪_prod`, `hf` is
+`(TauCeti.CotangentBundle.contDiff_localModelMap ..).contMDiff`, and `hfK`, `hσK`, `hμ` are
+`D.localModelMap_smul`, `D.mpullback_smul_localModelForm` and `D.isMomentMap_localModelForm`.
+For a proper action, `ProperSMul.isCompact_stabilizer` gives the compactness of `G_x`. -/
+theorem exists_linearNormalForm_ofPoint_of_isCompact_stabilizer {x : M}
+    (hc : IsCompact (stabilizer G x : Set G)) (hσ : σ.IsNondegenerate)
     (hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
-      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) :
-    haveI hx : IsClosed (stabilizer G x : Set G) := (ProperSMul.isCompact_stabilizer x).isClosed
-    haveI : CompactSpace (stabilizer G x) :=
-      isCompact_iff_compactSpace.1 (ProperSMul.isCompact_stabilizer x)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
+    (hμ : σ.IsEquivariantMomentMap μ) :
+    haveI hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
+    haveI : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
     let d := EmbeddedLieSubgroupData.ofIsClosed (I := I) hx
     let _ := d.chartedSpace
     let _ := d.lieGroup
@@ -702,12 +702,11 @@ theorem exists_ofPoint_linearNormalForm [ProperSMul G M] (hσ : σ.IsNondegenera
           e ((0, ((k • a : StrongDual ℝ D.𝔪E) : D.𝔪E →ₗ[ℝ] ℝ)), (0, k • v)) =
             mfderiv I' I' (fun y : M ↦ (k : G) • y) x
               (e ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, v))) := by
-  have hx : IsClosed (stabilizer G x : Set G) := (ProperSMul.isCompact_stabilizer x).isClosed
-  have : CompactSpace (stabilizer G x) :=
-    isCompact_iff_compactSpace.1 (ProperSMul.isCompact_stabilizer x)
+  have hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
+  have : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
   intro d _ _ _ V A
   obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮⟩ := hσ.exists_subrepresentation_complements hσG
-    (hμ.momentCocycle_eq_zero x) (ProperSMul.isCompact_stabilizer x)
+    (hμ.momentCocycle_eq_zero x) hc
   -- `dim 𝔪 = dim 𝔤_{μ x} - dim 𝔤_x`, since `𝔤_x ⊕ 𝔪 = 𝔤_{μ x}`.
   have hA := Submodule.finrank_sup_add_finrank_inf_eq
     ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule 𝔪.toSubmodule
