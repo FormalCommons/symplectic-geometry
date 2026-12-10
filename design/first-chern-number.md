@@ -1166,7 +1166,11 @@ issues, in an order where each issue's blockers come before it.
      `TauCeti.HomologicalOrientation.boundaryClass`, the image of
      `fundamentalClassRel` in `Hₙ(∂X; ℤ)` under the connecting morphism, with
      `boundaryClass_neg` and `map_subtypeVal_boundaryClass` (it vanishes in
-     `Hₙ(X; ℤ)`).
+     `Hₙ(X; ℤ)`). It is kept beside Tau Ceti's
+     `TauCeti.HomologicalOrientation.fundamentalClass_boundary`, which needs
+     a manifold structure on `∂X`, since `boundaryDegree` and
+     `boundaryMaslovIndex` are defined without one; where `∂X` has one, the
+     two agree (`boundaryClass_eq_fundamentalClass_boundary`).
    - `AlgebraicTopology/Singular/LocalHomology/Orientation/Plane.lean`, used
      by `Complex.lean` and by `Orientation/StdSimplex.lean` of part
      *Energy of pseudoholomorphic curves*: on a plane `E` oriented by `o`,
