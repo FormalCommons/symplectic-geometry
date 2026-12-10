@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Topology
 public import TauCeti.LinearAlgebra.BilinearForm.Basic
+public import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
 public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 public import TauCeti.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
@@ -43,7 +44,8 @@ For continuous bilinear forms `β₀` on `V₀` and `β₁` on `V₁` and a cont
 `T : V₁ →L V₀`, the adjoint `ContinuousLinearMap.bilinAdjoint β₀ β₁ T : V₀ →L V₁` is
 `u ↦ β₁⁻¹ (β₀ u ∘ T)`. When `β₁` is invertible it is the unique map `A` with
 `β₁ (A u) y = β₀ u (T y)`, so `A` and `T` form an adjoint pair. In finite dimensions, for `β₁`
-nondegenerate, it is the linear map `(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`.
+nondegenerate, it is the linear map `(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`, Tau Ceti's
+`LinearMap.BilinForm.leftAdjoint` of `T`.
 
 A continuous alternating map `A` of two vectors gives the bilinear form
 `(v, w) ↦ A ![v, w]`. On a finite-dimensional normed space, the maps whose form is
@@ -387,15 +389,13 @@ theorem isAdjointPair_bilinAdjoint (hβ₁ : β₁.IsInvertible) (T : V₁ →L[
 variable [CompleteSpace 𝕜] [IsTopologicalAddGroup V₁] [ContinuousSMul 𝕜 V₁] [T2Space V₁]
   [FiniteDimensional 𝕜 V₁]
 
-/-- In finite dimensions, for nondegenerate `β₁`, the adjoint is the linear map
-`(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`. -/
+/-- In finite dimensions, for nondegenerate `β₁`, the adjoint is Tau Ceti's left adjoint
+`LinearMap.BilinForm.leftAdjoint` of `T`, the linear map `(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`. -/
 theorem toLinearMap_bilinAdjoint (hβ₁ : β₁.toBilinForm.Nondegenerate) (T : V₁ →L[𝕜] V₀) :
     (bilinAdjoint β₀ β₁ T : V₀ →ₗ[𝕜] V₁) =
-      (β₁.toBilinForm.toDual hβ₁).symm.toLinearMap ∘ₗ (T : V₁ →ₗ[𝕜] V₀).dualMap ∘ₗ
-        β₀.toBilinForm := by
-  refine LinearMap.ext fun u ↦ (β₁.toBilinForm.toDual hβ₁).injective (LinearMap.ext fun y ↦ ?_)
-  simp [LinearMap.BilinForm.toDual_def,
-    apply_bilinAdjoint_apply (isInvertible_iff_nondegenerate_toBilinForm.2 hβ₁)]
+      β₀.toBilinForm.leftAdjoint (T : V₁ →ₗ[𝕜] V₀) hβ₁ :=
+  LinearMap.ext fun u ↦ (LinearMap.BilinForm.eq_leftAdjoint_iff hβ₁ u _).2 fun y ↦ by
+    simp [apply_bilinAdjoint_apply (isInvertible_iff_nondegenerate_toBilinForm.2 hβ₁)]
 
 end BilinAdjoint
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.AlmostComplex
+public import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
 
 /-!
 # General facts about symplectic forms
@@ -16,6 +17,9 @@ unchanged.
 
 * `TauCeti.SymplecticForm.toBilinForm_apply`: evaluating the underlying bilinear form
   `ω.toBilinForm` at `v, w` is `ω v w`, the value of `ω` through its coercion to a function.
+* `TauCeti.SymplecticForm.apply_leftAdjoint`: Tau Ceti's
+  `LinearMap.BilinForm.apply_leftAdjoint` for a symplectic form `ω` on the source of `t`,
+  stated through the coercion of `ω`: `ω (B.leftAdjoint t ω.nondegenerate v) w = B v (t w)`.
 
 The coercion of `ω` to a function is the anonymous function `fun v w => ω.toBilinForm v w`, not
 a `@[coe]` function, so `ω v w` and `ω.toBilinForm v w` agree only up to beta-reduction. `simp`
@@ -39,6 +43,15 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 the value of `ω` through its coercion to a function. -/
 theorem toBilinForm_apply (ω : SymplecticForm V) (v w : V) :
     ω.toBilinForm v w = ω v w := (rfl)
+
+/-- The left adjoint `B.leftAdjoint t ω.nondegenerate : V → W` of a linear map `t : W → V`, taken
+with respect to a bilinear form `B` on `V` and a symplectic form `ω` on the finite-dimensional
+space `W`, satisfies `ω (B.leftAdjoint t ω.nondegenerate v) w = B v (t w)`. -/
+theorem apply_leftAdjoint {W : Type*} [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W]
+    (ω : SymplecticForm W) (B : LinearMap.BilinForm ℝ V) (t : W →ₗ[ℝ] V) (v : V) (w : W) :
+    ω (B.leftAdjoint t ω.nondegenerate v) w = B v (t w) := by
+  rw [← toBilinForm_apply]
+  exact LinearMap.BilinForm.apply_leftAdjoint ω.nondegenerate v w
 
 end TauCeti.SymplecticForm
 
