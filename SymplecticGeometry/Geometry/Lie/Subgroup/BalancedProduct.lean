@@ -399,8 +399,8 @@ theorem isLocalDiffeomorphAt_mk_mulInvariantExp [T2Space G] (hj : Injective j)
   set φ : C × Z → G × Z :=
     fun p ↦ (mulInvariantExp (I := I) (G := G) (j p.1 : GroupLieAlgebra I G), p.2)
   have hφ : ContMDiff (𝓘(ℝ, C).prod IZ) (I.prod IZ) ∞ φ :=
-    (((contMDiff_mulInvariantExp (I := I) (G := G)).comp j.contDiff.contMDiff).comp
-      contMDiff_fst).prodMk contMDiff_snd
+    ((j.contDiff.contMDiff.mulInvariantExp (I := I) (G := G)).comp contMDiff_fst).prodMk
+      contMDiff_snd
   have hφ0 : φ (0, z) = (1, z) := by
     simp only [φ, map_zero]
     exact congrArg (·, z) (mulInvariantExp_zero (I := I) (G := G))
