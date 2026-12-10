@@ -32,12 +32,16 @@ the image of the de Rham class `[ω_FS / π]` under Tau Ceti's de Rham homomorph
 (`TopCat.singularCohomologyRealImageAddMonoidHom`, after reading `h` with values in `ULift ℤ`
 through `TopCat.uliftIntegralCohomologyIso`).
 
-Geometrically `[ω_FS / π]` is `h`. The sign is that of the library's comparison of de Rham
-integration with singular cohomology: for a closed surface oriented by `o`, the class
-`deRhamHom [φ]` takes the value `∫_o φ` on the fundamental class of the homological orientation
-of `-o`, not of `o`
+The form, its normalization and `TauCeti.deRhamHom` are the classical ones, and classically
+`[ω_FS / π]` is the hyperplane class. The sign is that of Tau Ceti's integral classes: Tau Ceti's
+fundamental class of an oriented surface and its Euler class of a complex line bundle are minus
+the classical ones, so `h`, minus Tau Ceti's Euler class of the tautological line, is minus the
+classical hyperplane class. Likewise, for a closed surface oriented by `o`, the class
+`deRhamHom [φ]` takes the value `∫_o φ` on Tau Ceti's fundamental class of `-o`, which is the
+classical fundamental class of `o`
 (`Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`, in
-the namespace `TauCeti`).
+the namespace `TauCeti`). `ERRATA.md` gives this account, in the entry on real first Chern classes
+as Chern–Weil de Rham classes.
 It is the sign of `SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`
 and of the exceptional class in
 `SymplecticGeometry.IsNormalizedBallEmbedding.deRhamHom_normalizedBlowupForm`.
@@ -88,8 +92,10 @@ namespace SymplecticGeometry
 /-- **A closed two-form of integral one on `ℂP¹` represents minus the hyperplane class.** Let `φ`
 be a closed two-form on `ℂP¹ = ℙ ℂ (Fin 2 → ℂ)` whose integral over `ℂP¹`, for its orientation
 as a complex curve, is `1`. Then the de Rham homomorphism sends the class of `φ` to minus the real
-image of the hyperplane class. The sign comes from the library's convention for comparing de Rham
-integration with singular cohomology; geometrically `[φ]` is the hyperplane class. -/
+image of the hyperplane class. Classically `[φ]` is the hyperplane class; the sign is that of
+`Projectivization.hyperplaneClass`, which is minus the classical hyperplane class, since Tau
+Ceti's fundamental class of an oriented surface and its Euler class of a complex line bundle are
+minus the classical ones. -/
 theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
     (φ : closedForms 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2)
     (hφ : integralTopForm (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) φ.val.val = 1) :
@@ -109,9 +115,10 @@ theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
 
 /-- **The de Rham class of the Fubini–Study form.** On `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`, the de Rham
 homomorphism sends the class of `ω_FS / π`, for the Fubini–Study form `ω_FS = fubiniStudyForm n`,
-to minus the real image of the hyperplane class. The sign comes from the library's convention for
-comparing de Rham integration with singular cohomology; geometrically `[ω_FS / π]` is the
-hyperplane class. For `n = 0` both sides vanish. -/
+to minus the real image of the hyperplane class. Classically `[ω_FS / π]` is the hyperplane class;
+the sign is that of `Projectivization.hyperplaneClass`, which is minus the classical hyperplane
+class, as in `deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one`. For `n = 0` both
+sides vanish. -/
 theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
     deRhamHom 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) 2
         (deRhamCohomology.mk _ 2 ⟨(Real.pi)⁻¹ • fubiniStudyForm n,
