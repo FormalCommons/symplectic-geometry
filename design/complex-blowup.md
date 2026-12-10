@@ -17,9 +17,10 @@ Lemma 23.5 (the canonical bundle of a blowup by the Jacobian of the blowdown
 in a chart).
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, Tau Ceti `0651fdbae946` and the Mathlib it pins. Tau Ceti
-paths are relative to `.lake/packages/TauCeti/TauCeti/`, and paths of new
-files are under `SymplecticGeometry/`.
+versions pinned when this file was written, Tau Ceti `0651fdbae946` and the
+Mathlib it pins. Tau Ceti paths are relative to
+`.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
+`SymplecticGeometry/`.
 
 ## Setting and conventions
 

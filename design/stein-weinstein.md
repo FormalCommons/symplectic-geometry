@@ -21,7 +21,7 @@ A, B and C.
 
 Paths of Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`,
 and every Tau Ceti name below was checked at commit `0651fdb`, the version
-that `lakefile.toml` pins now. Paths of new files are under
+pinned when this file was written. Paths of new files are under
 `SymplecticGeometry/`. A new name without a namespace is in
 `SymplecticGeometry`.
 

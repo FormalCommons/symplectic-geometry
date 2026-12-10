@@ -822,7 +822,7 @@ issues, in an order where each issue's blockers come before it.
    Tau Ceti prepares in `AlgebraicTopology/Cohomology/CompactSupport/`
    (`HomologicalOrientation.dualityMap` and its criterion
    `bijective_dualityMap_of_cofinal`, in `Duality/Basic.lean`) but does not
-   finish. The pinned `c9d170eed5a8` has, besides these, duality for
+   finish. The then pinned `c9d170eed5a8` had, besides these, duality for
    disjoint and directed unions of open sets (`Duality/Basic.lean`,
    `Duality/DirectedUnion.lean`), the Mayer–Vietoris squares
    (`Duality/MayerVietoris.lean` and
