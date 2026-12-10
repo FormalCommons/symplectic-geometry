@@ -103,15 +103,19 @@ The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` th
 `SymplecticGeometry.jetNormAt_coord_smul_le` and
 `SymplecticGeometry.jetNormAt_modelDbar_coord_smul_le`, which add one coordinate factor.
 
-The peak sections and their Gaussian bounds follow [Donaldson1996]. The quadratic peak sections
-are the corrections used in the local step of Giroux's Lemma 14 [Giroux2017, Section B]. This
-file proves no transversality estimate: the real quantitative estimate of that step is applied
-in `Weinstein/Complement/Transversality/LocalCorrection.lean`.
+The peak sections and their Gaussian bounds follow [Donaldson1996]. The library subtracts
+quadratic peak sections as its corrections in two places: in the local step of Giroux's Lemma 14
+[Giroux2017, Section B], in `Weinstein/Complement/Transversality/LocalCorrection.lean`, and in the
+derivative step of the Lefschetz pencils [Donaldson1999], in
+`Lefschetz/Transversality/Derivative/LocalCorrection.lean`. Giroux's own correction is a
+combination of the linear peak sections only; the degree-two terms are the library's addition.
+This file proves no transversality estimate: the estimates are applied in those two files.
 
 ## References
 
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999].
 -/
 
 public section
