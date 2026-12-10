@@ -88,11 +88,13 @@ fit Tau Ceti's without a change of sign.
 `DESIGN.md` leaves these questions to this file.
 
 - **Gradient-like fields.** The book's quantitative condition
-  (Definition 7.4.5), which is also Cieliebak–Eliashberg's: `X`
+  (Definition 7.4.5): `X`
   is gradient-like for `f` if, for some smooth Riemannian metric and some
   continuous positive function `δ`,
-  $df(X)\ge\delta\,(|X|^2+|df|^2)$. Tau Ceti's
-  `TauCeti.IsAdaptedPseudoGradient` is not used for it: it asks the field
+  $df(X)\ge\delta\,(|X|^2+|df|^2)$. Cieliebak–Eliashberg's (9.9)
+  asks for a constant `δ > 0` instead (`ERRATA.md`,
+  *Cieliebak–Eliashberg's gradient-like condition with a constant*).
+  Tau Ceti's `TauCeti.IsAdaptedPseudoGradient` is not used for it: it asks the field
   to be linear in a Morse chart at each critical point, which a Liouville
   field near a critical point is not, and it is written for decreasing
   functions. The metric is `g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E
@@ -153,7 +155,9 @@ fit Tau Ceti's without a change of sign.
   relation of their Definition 11.19, where a homotopy may compose finitely
   many families with a barrier each, so that their relation is transitive
   (`ERRATA.md`, *Cieliebak–Eliashberg's Weinstein homotopies with a single
-  regular barrier*). A proof that builds a homotopy in finitely many steps
+  regular barrier*). Their members also satisfy (9.9) with a constant
+  `δ`, which the library's need not, so neither notion of homotopy
+  contains the other. A proof that builds a homotopy in finitely many steps
   glues them by `.trans` with matching barriers; the infinitely many
   steps of the induction over sublevels are glued by row 20d
   (*The induction over sublevels*).
