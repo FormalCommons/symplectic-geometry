@@ -403,6 +403,96 @@ Each entry has this form:
   links to (the version of June 21, 2012), pp. 311–313.
 - **Issue:** #16209.
 
+### Classes of pseudoholomorphic curves are taken for the opposite homological orientation
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Energy identity for
+  J-holomorphic curves*, the statements for closed $\omega$ about a curve
+  $u$ that represents $A\in H_2(M;\mathbb Z)$; the milestone
+  `TauCeti.SmoothTwoForm.Compatible.energy_identity_and_homology`, and
+  `energy_eq_closedFormHomologyPeriod`, `Compatible.energy_le_energy` and
+  `Tames.closedFormHomologyPeriod_pos`, all in
+  `Geometry/Symplectic/JHolomorphic/Energy/Homology.lean`.
+- **Difference:** a sign convention of a definition taken from Tau Ceti.
+  The plan's $u_*[\Sigma]$ is the push-forward of the fundamental class of
+  $\Sigma$ with the orientation of its complex structure, whose local
+  orientations are the classes of positively oriented simplices, as in
+  Hatcher. Tau Ceti's homological orientation of a smooth orientation $o$,
+  `TauCeti.Manifold.Orientation.toHomologicalOrientation`, has the other
+  sign in dimension two: the class of the standard simplex is minus its
+  local orientation
+  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, in
+  `AlgebraicTopology/Singular/LocalHomology/Orientation/StdSimplex.lean`).
+  The library's own convention for fundamental classes, in *Conventions* of
+  `DESIGN.md`, is Tau Ceti's. So the statements above say that $u$
+  represents $A$ when $A$ is the image of the fundamental class of
+  `(-o).toHomologicalOrientation hE'`, with $o$ the orientation for which
+  the frames $(e,je)$ are positive; that is the plan's $u_*[\Sigma]$, and
+  with it the statements are the plan's. Read with Tau Ceti's fundamental
+  class of $o$ itself, the class $B$ that $u$ represents is $-A$, and the
+  energy of a pseudoholomorphic $u$ is $-\langle[\omega],B\rangle$.
+- **Compared with:** the plan alone, and Decision 6 of
+  `design/pseudoholomorphic-energy.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16210.
+
+### Energy of pseudoholomorphic curves: another energy and no area on noncompact surfaces
+
+- **Kind:** `difference`.
+- **Where:** Wendl2010 (arXiv version 2), equation (2.6), Definition 2.18
+  and Proposition 2.19, which `atlas/almost-complex-structures.md` cites
+  for the pseudoholomorphic case of *Energy identity for J-holomorphic
+  curves*.
+- **Difference:** Wendl takes $\omega$ symplectic and $J$ tame, and a
+  $J$-holomorphic map $u$ from a Riemann surface that need not be compact.
+  Equation (2.6) says that the area of $u$ for the symmetrized metric
+  $g_J$ is $\int_\Sigma u^*\omega$; Definition 2.18 calls that integral the
+  energy; Proposition 2.19 says that it is nonnegative, and zero exactly
+  when $u$ is locally constant. For any oriented surface and any $J$, the
+  library has the identity: the energy of a pseudoholomorphic map, Tau
+  Ceti's `TauCeti.SmoothTwoForm.energy`, is $\int_\Sigma u^*\omega$
+  (`TauCeti.SmoothTwoForm.energy_eq_integralTopForm_mpullback`). Under
+  tameness it has the nonnegativity when the orientation makes the frames
+  $(e,je)$ positive (`TauCeti.SmoothTwoForm.Tames.energy_nonneg`); under
+  the opposite orientation the energy changes sign. These integrals are
+  Tau Ceti's `TauCeti.integralTopForm`, which is $0$ unless the form has
+  compact support and is integrable (`TauCeti.IntegrableTopForm`,
+  `TauCeti.integralTopForm_eq_zero_of_not_isCompact`). So the library's
+  energy is never infinite, and on a noncompact surface it is Wendl's
+  energy only when $du$ has compact support. Under tameness the energy
+  form vanishes exactly where $du$ does, so a map whose differential does
+  not have compact support has library energy $0$. There Proposition 2.19
+  fails for the library's energy: the inclusion of the open unit disc in
+  $\mathbb C$ is holomorphic and not constant, its energy in Wendl's sense
+  is $\pi$, and its library energy is $0$. On a surface $\Sigma$, that the
+  energy is zero exactly when the map is locally constant is proved for a
+  compact surface and a $C^1$ map
+  (`TauCeti.SmoothTwoForm.Tames.energy_eq_zero_iff_isLocallyConstant`, in
+  `Geometry/Symplectic/JHolomorphic/Energy/Surface.lean`). For maps from
+  open subsets of $\mathbb R^2$, with no compactness, Tau Ceti has more,
+  for an energy `TauCeti.SymplecticForm.stdComplexLineEnergy` in
+  $[0,\infty]$, a lower integral.
+  For a tame pair on a vector space, a $C^1$ map on a connected open
+  domain has zero energy exactly when it is constant
+  (`TauCeti.SymplecticForm.stdComplexLineEnergy_eq_zero_iff_exists_eqOn_const`);
+  for a tame manifold target, the energy is zero exactly when the
+  differential vanishes almost everywhere
+  (`TauCeti.SmoothTwoForm.Tames.stdComplexLineEnergy_eq_zero_iff`). It
+  also has the metric area of a map to a vector space,
+  `TauCeti.SymplecticForm.stdComplexLineArea`, which for a compatible
+  pair equals the energy of a holomorphic map
+  (`TauCeti.SymplecticForm.stdComplexLineArea_eq_stdComplexLineEnergy`).
+  What neither the library, Tau Ceti nor the design has is an energy of
+  Wendl's kind for a map from a noncompact surface $\Sigma$ to a manifold,
+  with its zero-energy case, and the geometric area of a map from such a
+  surface: there the left side of (2.6) appears only as the energy
+  $\tfrac12\int_\Sigma\lvert du\rvert^2\mathrm{dvol}_\Sigma$, which for
+  a pseudoholomorphic map is that area, but the library does not say so.
+  The milestone, whose surface is closed, needs neither.
+- **Compared with:** Wendl2010 itself, in the free copy of arXiv:1011.1690,
+  version 2.
+- **Issue:** #16210.
+
 ### Hypersurfaces of degree zero are empty
 
 - **Where:** `atlas/almost-complex-structures.md`, *Chern classes of

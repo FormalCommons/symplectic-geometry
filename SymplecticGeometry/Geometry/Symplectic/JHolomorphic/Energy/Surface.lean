@@ -51,7 +51,10 @@ orientation every integral here changes sign, and the identities still hold.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   §2.2.
 * [C. Wendl, *Lectures on Holomorphic Curves in Symplectic and Contact Geometry*][Wendl2010],
-  equation (2.6), Definition 2.18 and Proposition 2.19.
+  equation (2.6), Definition 2.18 and Proposition 2.19. Wendl allows a noncompact surface; here
+  the energy is `0` unless the energy form has compact support, so Wendl's zero-energy case fails
+  on a noncompact surface, and it is proved only for a `C¹` map from a compact surface. The area
+  of a map for the metric `g_J` is not defined: it appears only as the energy `½ ∫_C |du|² dvol`.
 -/
 
 public section
