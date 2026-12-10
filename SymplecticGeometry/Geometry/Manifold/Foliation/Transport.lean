@@ -122,15 +122,8 @@ theorem exists_isFoliationChart_of_boundarylessManifold (𝓕 : Foliation I ∞ 
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) (x : M) :
     ∃ (φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞) (r : ℝ),
       𝓕.IsFoliationChart φ ∧ x ∈ φ.source ∧ 0 < r ∧ φ.target = Metric.ball (φ x) r := by
-  obtain ⟨Φ, hx, -, -, hflat⟩ :=
+  obtain ⟨Φ, hx, -, -, hΦ⟩ :=
     𝓕.isInvolutiveDistribution.exists_flatPartialDiffeomorph 𝓕.isContMDiffDistribution h₁ h₂ x
-  have hΦ (y : M) (hy : y ∈ Φ.source) :
-      (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap =
-        LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
-    rw [show 𝓕.distribution y = (LinearMap.ker (LinearMap.snd ℝ F₁ F₂)).comap
-        (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap from
-      Submodule.ext fun v ↦ (hflat y hy v).symm]
-    exact Submodule.map_comap_eq_of_surjective (Φ.isInvertible_mfderiv (by simp) hy).surjective _
   obtain ⟨φ, r, hφ, hxφ, hr, ht, -, -⟩ :=
     𝓕.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd Φ hΦ hx
   exact ⟨φ, r, hφ, hxφ, hr, ht⟩

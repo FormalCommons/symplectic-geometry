@@ -177,8 +177,8 @@ characteristic submersion of `σ` on `U`. -/
 private theorem exists_isCharacteristicSubmersion_of_partialDiffeomorph
     (σ : SmoothForm I M ℝ 2) (Φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞) {x : M}
     (hx : x ∈ Φ.source) (h0 : Φ x = 0) (hball : Metric.ball 0 1 ⊆ Φ.target)
-    (hker : ∀ y ∈ Φ.source, ∀ v : TangentSpace I y,
-      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y v).2 = 0 ↔ v ∈ LinearMap.ker (σ.bilinFormAt y)) :
+    (hker : ∀ y ∈ Φ.source, (LinearMap.ker (σ.bilinFormAt y)).map
+      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap = LinearMap.ker (LinearMap.snd ℝ F₁ F₂)) :
     ∃ (U : Opens M) (hxU : x ∈ U) (Ψ : U ≃ₘ^∞⟮I, 𝓘(ℝ, F₁ × F₂)⟯
         (⟨Metric.ball 0 1 ×ˢ Metric.ball 0 1, Metric.isOpen_ball.prod Metric.isOpen_ball⟩ :
           Opens (F₁ × F₂))),
@@ -225,10 +225,17 @@ private theorem exists_isCharacteristicSubmersion_of_partialDiffeomorph
     rw [← Topology.IsInducing.subtypeVal.isPreconnected_image]
     convert (convex_ball (0 : F₁) 1).isPreconnected.prod
       (isPreconnected_singleton (x := (b : F₂)))
-  · ext v
+  · -- `dΦ_u` is injective, so the kernel of `σ` is the preimage of `ker snd` under it.
+    have h := (Submodule.comap_map_eq_of_injective
+      (Φ.isInvertible_mfderiv (by simp) (huΦ u)).injective
+      (LinearMap.ker (σ.bilinFormAt u))).symm.trans
+      (congrArg (Submodule.comap _) (hker u (huΦ u)))
+    ext v
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hderiv,
       SmoothTwoForm.bilinFormAt_mpullback_subtype_val]
-    exact hker u (huΦ u) v
+    -- Membership in `comap _ (ker snd)` is `(dΦ_u v).2 = 0`, read in `F₁ × F₂`, which is
+    -- `TangentSpace 𝓘(ℝ, F₁ × F₂) _` by definition; `simp` cannot see through that.
+    exact (SetLike.ext_iff.1 h v).symm
 
 /-- **Characteristic charts.** Let `σ` be a closed two-form on a boundaryless manifold of dimension
 `k + 2r` whose kernels all have dimension `k`. Every point `x` has an open neighbourhood `U` with a
