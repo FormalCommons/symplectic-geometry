@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.GroupTheory.QuotientGroup.LiftPeriodic
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # The Kempf–Ness function
@@ -243,12 +244,11 @@ theorem abs_kempfNessFunction_expI_mul_toHom_le [FiniteDimensional ℝ E]
     (hpos : B.IsNonneg) {L : ℝ} (hL : ∀ y, √(TauCeti.momentNormSq μ (B.toDual hB).symm y) ≤ L)
     (η : GroupLieAlgebra I G) (u : G) :
     |kempfNessFunction C μ p (C.expI η * C.toHom u)| ≤ L * √(B η η) := by
-  rw [kempfNessFunction_expI_mul_toHom, ← Real.norm_eq_abs]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1)
+  rw [kempfNessFunction_expI_mul_toHom]
+  simpa using TauCeti.intervalIntegral.abs_integral_le_of_abs_le_const (a := 0) (b := 1)
     (f := fun t : ℝ ↦ μ (C.expI (-(t • η)) • p) η) fun t _ ↦
       (abs_apply_le_sqrt_momentNormSq_mul_sqrt (hB := hB) hBs hpos η).trans
         (mul_le_mul_of_nonneg_right (hL (C.expI (-(t • η)) • p)) (Real.sqrt_nonneg _))
-  simpa using this
 
 /-- The function that the Kempf–Ness function induces on the space `Gc ⧸ C.toHom.range` of cosets
 `g G`, well defined by `kempfNessFunction_mul_toHom`. -/
