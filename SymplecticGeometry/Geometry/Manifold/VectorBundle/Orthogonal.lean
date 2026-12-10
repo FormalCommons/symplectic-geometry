@@ -28,9 +28,10 @@ the fibres with `C^n` local frames of size `r`. Write `V^β x` for the `β x`-or
 the vectors `w` with `β x v w = 0` for every `v ∈ V x`. If every `V x` meets the kernel of
 `v ↦ β x v` only in `0`, this file shows that `V^β` has `C^n` local frames of size
 `finrank 𝕜 F - r`, so it is a `C^n` subbundle of `E` too. This holds when `β` is a symplectic
-form, even where `V x` meets `V^β x`, and it holds when `V x` and `V^β x` are complementary, by
-the dimension count `LinearMap.BilinForm.finrank_add_finrank_orthogonal'`
-(`LinearMap.BilinForm.inf_ker_eq_bot_of_isCompl_orthogonal`). By Mathlib's
+form, even where `V x` meets `V^β x`, and it holds when `V x` and `V^β x` meet only in `0`, in
+particular when they are complementary, by the dimension count
+`LinearMap.BilinForm.finrank_add_finrank_orthogonal'`
+(`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`). By Mathlib's
 `LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`, they are complementary when
 every `β x` is reflexive (for instance symmetric or alternating) and nondegenerate on `V x`.
 
@@ -278,7 +279,7 @@ theorem orthogonal_of_isCompl [FiniteDimensional 𝕜 F]
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
   hV.orthogonal_of_disjoint_ker hβ fun x ↦
     have := VectorBundle.finiteDimensional 𝕜 F E x
-    LinearMap.BilinForm.inf_ker_eq_bot_of_isCompl_orthogonal (hc x)
+    LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal (hc x).disjoint
 
 /-- **Smooth frames of the orthogonal of a smooth subbundle for a reflexive form.** Let `β` be a
 `C^n` field of reflexive bilinear forms (for instance symmetric or alternating ones) on a `C^n`

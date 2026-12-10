@@ -24,8 +24,8 @@ form to another maps orthogonals onto orthogonals
 (`LinearMap.BilinForm.map_orthogonal_of_surjective`). In finite dimension, a form whose
 quadratic form is anisotropic, such as a positive definite symmetric form, makes every subspace
 complementary to its orthogonal (`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`), and
-a subspace complementary to its orthogonal meets the kernel of the form only in `0`
-(`LinearMap.BilinForm.inf_ker_eq_bot_of_isCompl_orthogonal`).
+a subspace that meets its orthogonal only in `0` meets the kernel of the form only in `0`
+(`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`).
 -/
 
 public section
@@ -106,12 +106,14 @@ theorem isCompl_orthogonal_of_anisotropic {B : LinearMap.BilinForm K V}
       rw [LinearMap.BilinMap.toQuadraticMap_apply]
       exact mem_orthogonal_iff.1 hv' v hv
 
-/-- In finite dimension, a subspace `W` that is complementary to its `B`-orthogonal meets the
+/-- In finite dimension, a subspace `W` that meets its `B`-orthogonal only in `0` meets the
 kernel of `B`, the vectors `v` with `B v = 0`, only in `0`. -/
-theorem inf_ker_eq_bot_of_isCompl_orthogonal {B : LinearMap.BilinForm K V} {W : Submodule K V}
-    (h : IsCompl W (B.orthogonal W)) : W ⊓ LinearMap.ker B = ⊥ := by
+theorem inf_ker_eq_bot_of_disjoint_orthogonal {B : LinearMap.BilinForm K V} {W : Submodule K V}
+    (h : Disjoint W (B.orthogonal W)) : W ⊓ LinearMap.ker B = ⊥ := by
   have hk := finrank_add_finrank_orthogonal' (B := B) W
-  rw [Submodule.finrank_add_eq_of_isCompl h] at hk
+  have hs := Submodule.finrank_sup_add_finrank_inf_eq W (B.orthogonal W)
+  rw [h.eq_bot, finrank_bot] at hs
+  have hle := Submodule.finrank_le (W ⊔ B.orthogonal W)
   exact Submodule.finrank_eq_zero.mp (by omega)
 
 end Field
