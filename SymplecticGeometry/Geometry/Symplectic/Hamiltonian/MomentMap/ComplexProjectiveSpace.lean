@@ -32,8 +32,6 @@ is a moment map for `fubiniStudyForm n`, where `μ x = ½ unitaryGroupMomentMap 
 
 ## Main results
 
-* `Projectivization.instContMDiffSMulUnitary`: the unitary group acts smoothly on
-  `ℙ ℂ (Fin (n + 1) → ℂ)`.
 * `Projectivization.fundamentalVectorField_mk_unitary`: the generator of `ξ` at `[y]` for
   the linear action of `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)` is the image of
   `L ξ *ᵥ y` under the differential of `mkNonzero ℂ n` at `y`, where
@@ -75,16 +73,6 @@ namespace Projectivization
 
 variable {n : ℕ}
 
-/-- The unitary group `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)` acts smoothly on
-`ℙ ℂ (Fin (n + 1) → ℂ)`, as a group acting smoothly and linearly on `ℂⁿ⁺¹`
-(`Projectivization.instContMDiffSMul`). Instance search finds this case when asked for it
-directly, but not while elaborating the statement of
-`SymplecticGeometry.isEquivariantMomentMap_neg_unitaryProjectivizationMoment`, which needs it. -/
-instance instContMDiffSMulUnitary :
-    ContMDiffSMul (Unitary.model (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 𝓘(ℝ, Fin n → ℂ) ∞
-      (unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) (ℙ ℂ (Fin (n + 1) → ℂ)) :=
-  instContMDiffSMul
-
 /-- **Generators of the unitary action on `ℙ ℂ (Fin (n + 1) → ℂ)`.** The fundamental vector field
 of `ξ` at the line `[y]` is the image of `X *ᵥ y` under the differential of `mkNonzero ℂ n` at `y`,
 where `X` is the skew-Hermitian matrix `unitaryLieAlgebraEquiv (Fin (n + 1)) ξ`. -/
@@ -116,6 +104,7 @@ theorem unitaryProjectivizationMoment_def (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
       (2⁻¹ : ℝ) • ComplexProjectiveSpace.unitaryGroupMomentMap n
         ((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm x) :=
   (rfl)
+
 variable {n}
 
 /-- **The unitary moment map in homogeneous coordinates.** For a nonzero vector `v` of `ℂⁿ⁺¹`,
