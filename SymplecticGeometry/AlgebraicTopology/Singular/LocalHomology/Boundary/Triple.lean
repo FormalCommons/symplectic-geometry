@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
+import all SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -24,7 +25,9 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
   category with coproducts;
 * when `D = X ∖ S` is the complement of a subset, the connecting morphism `Hₖ₊₁(X, D) ⟶ Hₖ(D)`
   followed by the passage to `Hₖ(D, D ∖ {z})` and by `ψ` is the restriction to the local homology
-  `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the triple.
+  `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the triple;
+* the slice `m ↦ c (m, t)` of the collar, as a map of pairs into the inner pair of the triple,
+  induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`.
 
 Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` is built from this triple,
 but its construction is not visible from outside Tau Ceti's file, so computations of it in
@@ -36,6 +39,10 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.collarSegmentTriple`: the triple `(X, X ∖ {c (z, 1 / 2)}, X ∖ σ)`.
 * `TauCeti.IsCollar.collarSegmentTripleInnerMap`: the inclusion of `(D, D ∖ {z})` into the inner
   pair of that triple.
+* `TauCeti.CollarModel.toLowerAt`: the inclusion `m ↦ (m, t)` of `(B, B ∖ {b})` into the model
+  pair `TauCeti.CollarModel.lowerPair b`, at a depth `t < 1 / 2`.
+* `TauCeti.IsCollar.collarSlicePairHom`: the slice `m ↦ c (m, t)` at a depth `t ≠ 1 / 2`, as a
+  map of pairs into the inner pair of the triple.
 
 ## Main results
 
@@ -48,6 +55,11 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ_comp_collarSegmentTripleInnerMap`:
   the connecting morphism of `(X, D)`, read at `z` through the inclusion, is the connecting
   morphism of the triple on the local homology at `c (z, 1 / 2)`.
+* `TauCeti.CollarModel.singularHomologyMap_toLowerAt`: on homology, `TauCeti.CollarModel.toLowerAt`
+  does not depend on the depth.
+* `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_gt` and
+  `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_lt`: the slice at a depth above
+  `1 / 2` induces zero, and below `1 / 2` the same map as `ψ`.
 
 ## Implementation notes
 
@@ -67,7 +79,16 @@ of them:
   `isZero_localHomology_image_segment` and `isIso_singularHomologyδ_spaceTriple`;
 * the isomorphism of the inclusion follows the square of connecting morphisms in Tau Ceti's
   private `singularHomologyδ_boundaryTriple`;
-* the naturality argument adapts `TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ`.
+* the naturality argument adapts `TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ`;
+* `TauCeti.CollarModel.toLowerAt` generalizes `TauCeti.CollarModel.toLower` to any depth below
+  `1 / 2`, and `TauCeti.CollarModel.isIso_singularHomologyMap_fromLower` and
+  `TauCeti.CollarModel.singularHomologyMap_toLowerAt` follow from
+  `TauCeti.CollarModel.toLower_comp_fromLower` and the instance
+  `TauCeti.CollarModel.isIso_singularHomologyMap_toLower`.
+
+The file imports the bodies of the definitions of the copied
+`Boundary/FundamentalClass.lean` (`import all`), so that a slice of the collar can be compared with
+the composite of `TauCeti.CollarModel.toLowerAt` and `TauCeti.CollarModel.collarTripleMap`.
 
 ## References
 
@@ -84,6 +105,55 @@ open CategoryTheory Limits Set Topology
 universe w v u
 
 namespace TauCeti
+
+namespace CollarModel
+
+variable {B : Type w} [TopologicalSpace B] (b : B)
+
+/-- The inclusion `m ↦ (m, t)` of `(B, B ∖ {b})` into `TauCeti.CollarModel.lowerPair b`, at a
+depth `t < 1 / 2`. -/
+def toLowerAt (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
+    TopPair.ofSubset ({b}ᶜ : Set (TopCat.of B)) ⟶ lowerPair b :=
+  TopPair.ofHom
+    (TopCat.ofHom ⟨fun m ↦ ⟨(m, t), ht⟩, (continuous_id.prodMk continuous_const).subtype_mk _⟩)
+    (TopCat.ofHom ⟨fun m ↦ ⟨(m.val, t), ht, fun h ↦ m.property h.1⟩,
+      (continuous_subtypeVal.prodMk continuous_const).subtype_mk _⟩) rfl
+
+/-- The first component of `TauCeti.CollarModel.toLowerAt b t ht` is `m ↦ (m, t)`. -/
+lemma toLowerAt_fst (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
+    TopPair.Hom.fst (toLowerAt b t ht) =
+      TopCat.ofHom ⟨fun m ↦ ⟨(m, t), ht⟩, (continuous_id.prodMk continuous_const).subtype_mk _⟩ :=
+  (rfl)
+
+/-- The inclusion at depth `t` followed by the projection is the identity of `(B, B ∖ {b})`. -/
+lemma toLowerAt_comp_fromLower (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
+    toLowerAt b t ht ≫ fromLower b = 𝟙 _ :=
+  TopPair.hom_ext_of_fst _ rfl
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- The projection `(m, t) ↦ m` of `TauCeti.CollarModel.lowerPair b` onto `(B, B ∖ {b})` induces
+isomorphisms on singular homology: it has the section `TauCeti.CollarModel.toLower`, which
+induces isomorphisms. -/
+instance isIso_singularHomologyMap_fromLower (k : ℕ) :
+    IsIso (TopPair.singularHomologyMap (fromLower b) R k) := by
+  have : IsIso (TopPair.singularHomologyMap (toLower b) R k ≫
+      TopPair.singularHomologyMap (fromLower b) R k) := by
+    rw [← TopPair.singularHomologyMap_comp, toLower_comp_fromLower,
+      TopPair.singularHomologyMap_id]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (TopPair.singularHomologyMap (toLower b) R k) _
+
+/-- The inclusions `m ↦ (m, t)` and `m ↦ (m, 0)` of `(B, B ∖ {b})` into
+`TauCeti.CollarModel.lowerPair b` induce the same map on singular homology. -/
+lemma singularHomologyMap_toLowerAt (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) (k : ℕ) :
+    TopPair.singularHomologyMap (toLowerAt b t ht) R k =
+      TopPair.singularHomologyMap (toLower b) R k := by
+  rw [← cancel_mono (TopPair.singularHomologyMap (fromLower b) R k),
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    toLowerAt_comp_fromLower, toLower_comp_fromLower]
+
+end CollarModel
 
 namespace IsCollar
 
@@ -248,6 +318,76 @@ instance isIso_singularHomologyMap_collarSegmentTripleInnerMap (k : ℕ) :
     (isIso_singularHomologyMap_innerPair_collarTripleMap hc z R k)
 
 end Collar
+
+/-! ### The slices of the collar -/
+
+section CollarSlice
+
+variable {X : Type w} [TopologicalSpace X] {D : Set X} {c : D × Ico (0 : ℝ) 1 → X}
+  (hc : IsCollar (Subtype.val : D → X) c) (z : D)
+include hc
+
+/-- The slice `m ↦ c (m, t)` of a collar at a depth `t ≠ 1 / 2`, as a map of pairs
+`(D, D ∖ {z}) ⟶ (X ∖ {c (z, 1 / 2)}, X ∖ c ({z} × [0, 1 / 2]))` into the inner pair of
+`TauCeti.IsCollar.collarSegmentTriple`. -/
+def collarSlicePairHom (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) :
+    TopPair.ofSubset ({z}ᶜ : Set (TopCat.of D)) ⟶
+      TopTriple.innerPair.obj (collarSegmentTriple c z) :=
+  TopPair.ofHom
+    (TopCat.ofHom ⟨fun m : D ↦ (⟨c (m, t), hc.apply_ne_apply_half z ht⟩ :
+      ↥({c (z, CollarModel.half)}ᶜ : Set X)), by
+        have := hc.isOpenEmbedding.continuous; fun_prop⟩)
+    (TopCat.ofHom ⟨fun m : ↥({z}ᶜ : Set D) ↦ (⟨c (m.val, t), fun h ↦
+      m.property ((apply_mem_collarSegment_iff hc z).1 h).1⟩ : ↥(collarSegment c z)ᶜ), by
+        have := hc.isOpenEmbedding.continuous; fun_prop⟩) rfl
+
+/-- The slice `TauCeti.IsCollar.collarSlicePairHom` at `t` sends `m` to `c (m, t)`. -/
+@[simp]
+lemma collarSlicePairHom_fst_apply (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) (m : D) :
+    (TopPair.Hom.fst (collarSlicePairHom hc z t ht) m).val = c (m, t) :=
+  (rfl)
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- The slice `m ↦ c (m, t)` at a depth `t > 1 / 2` lies in `X ∖ c ({z} × [0, 1 / 2])`, so as a
+map of pairs `(D, D ∖ {z}) ⟶ (X ∖ {c (z, 1 / 2)}, X ∖ c ({z} × [0, 1 / 2]))` it induces zero on
+singular homology. -/
+lemma singularHomologyMap_collarSlicePairHom_of_gt (t : Ico (0 : ℝ) 1) (ht : 1 / 2 < (t : ℝ))
+    (k : ℕ) :
+    TopPair.singularHomologyMap (collarSlicePairHom hc z t ht.ne') R k = 0 :=
+  TopPair.singularHomologyMap_eq_zero_of_fac _ R
+    (TopCat.ofHom ⟨fun m : D ↦ (⟨c (m, t), fun h ↦
+      ht.not_ge ((apply_mem_collarSegment_iff hc z).1 h).2⟩ : ↥(collarSegment c z)ᶜ), by
+        have := hc.isOpenEmbedding.continuous; fun_prop⟩)
+    rfl k
+
+/-- The slice `m ↦ c (m, t)` at a depth `t < 1 / 2` induces the same map on singular homology as
+the inclusion `TauCeti.IsCollar.collarSegmentTripleInnerMap`. -/
+lemma singularHomologyMap_collarSlicePairHom_of_lt (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2)
+    (k : ℕ) :
+    TopPair.singularHomologyMap (collarSlicePairHom hc z t ht.ne) R k =
+      TopPair.singularHomologyMap (collarSegmentTripleInnerMap hc z) R k := by
+  -- The target is named, as in `collarSegmentTripleInnerMap_eq`, so that both composites are maps
+  -- into the inner pair of `collarSegmentTriple c z`.
+  have e₁ : collarSlicePairHom hc z t ht.ne =
+      CategoryStruct.comp (Z := TopTriple.innerPair.obj (collarSegmentTriple c z))
+        (CollarModel.toLowerAt z t ht)
+        (CollarModel.lowerPairMap z ≫ TopTriple.innerPair.map (CollarModel.collarTripleMap hc z)) :=
+    -- The first components agree pointwise by definition, once `lowerPairMap_fst` exposes the
+    -- inclusion that `TopPair.ofInclusionMap` hides.
+    TopPair.hom_ext_of_fst _ (by
+      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst]; rfl)
+  have e₀ : collarSegmentTripleInnerMap hc z =
+      CategoryStruct.comp (Z := TopTriple.innerPair.obj (collarSegmentTriple c z))
+        (CollarModel.toLower z)
+        (CollarModel.lowerPairMap z ≫ TopTriple.innerPair.map (CollarModel.collarTripleMap hc z)) :=
+    (collarSegmentTripleInnerMap_eq hc z).trans (Category.assoc _ _ _)
+  rw [e₁, e₀, TopPair.singularHomologyMap_comp,
+    TopPair.singularHomologyMap_comp (CollarModel.toLower z),
+    CollarModel.singularHomologyMap_toLowerAt]
+
+end CollarSlice
+
 section Complement
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
