@@ -11,7 +11,6 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
@@ -46,10 +45,6 @@ pullback is the restriction of a vector field to `U`.
   `IsLocalDiffeomorph.contMDiff_mpullback` is the case of the whole of `N`. At a single point,
   `IsLocalDiffeomorphAt.contMDiffAt_mpullback`: if `f` is a local diffeomorphism at `x` and `V`
   is `C^m` at `f x`, then the pullback is `C^m` at `x`.
-* `IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq`: conversely, a vector field
-  that is, near `x`, the image under the differential of a local diffeomorphism `f` of a field
-  that is `C^m` at `x`, is `C^m` at `f x`; near `f x` it is the pullback of that field along a
-  local inverse of `f`.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -208,21 +203,6 @@ theorem IsLocalDiffeomorphAt.contMDiffAt_mpullback [CompleteSpace E] [IsManifold
     ContMDiffAt I I.tangent m (T% (VectorField.mpullback I J f V)) x :=
   hV.mpullback_vectorField_preimage hf.contMDiffAt
     (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn
-
-/-- **Smoothness of a vector field through a local diffeomorphism.** Let `f` be a `C^n` local
-diffeomorphism at `x` and `m + 1 ≤ n`. If a vector field `V` on `N` is, near `x`, the image under
-the differential of `f` of a vector field `X` on `M` that is `C^m` at `x`, then `V` is `C^m` at
-`f x`: near `f x` it is the pullback of `X` along a local inverse of `f`. -/
-theorem IsLocalDiffeomorphAt.contMDiffAt_of_eventually_mfderiv_apply_eq
-    [IsManifold I 1 M] [IsManifold J 1 N] {x : M} (hf : IsLocalDiffeomorphAt I J n f x)
-    (hmn : m + 1 ≤ n) {X : Π y : M, TangentSpace I y} {V : Π y : N, TangentSpace J y}
-    (hX : ContMDiffAt I I.tangent m (T% X) x)
-    (hXV : ∀ᶠ y in 𝓝 x, mfderiv I J f y (X y) = V (f y)) :
-    ContMDiffAt J J.tangent m (T% V) (f x) := by
-  refine (hf.contMDiffAt_comp_iff (le_trans le_self_add hmn)).1 ?_
-  refine (hf.contMDiffAt.mfderiv_apply_sectionAlong (b := id) hX hmn).congr_of_eventuallyEq ?_
-  filter_upwards [hXV] with y hy
-  simp [hy]
 
 namespace VectorField
 
