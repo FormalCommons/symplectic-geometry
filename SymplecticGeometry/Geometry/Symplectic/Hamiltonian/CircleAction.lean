@@ -54,12 +54,12 @@ that `ι_X σ` is closed, and let `M` have dimension `2 n + 2`.
   (`TauCeti.SmoothTwoForm.interiorClass_eq_zero_iff`), and the Hamiltonians of all the `X_ξ`
   assemble into a moment map (`TauCeti.SmoothTwoForm.exists_isMomentMap_iff`).
 
-The first two steps hold for any compact path-connected Lie group, and are stated so.
+The first two steps hold for any compact connected Lie group, and are stated so.
 
 ## Main results
 
 * `SymplecticGeometry.integralTopForm_wedge_interior_wedge_wedgePow_eq_zero`: for a symplectic
-  action of a compact path-connected Lie group with a fixed point, `∫_M γ ∧ ι_X σ ∧ σ ^ n = 0`
+  action of a compact connected Lie group with a fixed point, `∫_M γ ∧ ι_X σ ∧ σ ^ n = 0`
   for every closed one-form `γ`.
 * `SymplecticGeometry.exists_isMomentMap_of_mem_fixedPoints`: under the cohomological condition,
   such an action with a fixed point has a moment map.
@@ -91,13 +91,13 @@ section Integral
 variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [J.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H' G] [Group G] [LieGroup J ∞ G] [T2Space G]
-  [CompactSpace G] [PathConnectedSpace G] [MulAction G M] [ContMDiffSMul J I ∞ G M]
+  [CompactSpace G] [PreconnectedSpace G] [MulAction G M] [ContMDiffSMul J I ∞ G M]
 
-/-- **The vanishing integral.** Let a compact path-connected Lie group `G` act on a compact
-connected boundaryless manifold `M` of dimension `2 n + 2`, preserving a closed two-form `σ`, and
-let the action have a fixed point. Then for every closed one-form `γ` and every `ξ` in the Lie
-algebra of `G`, with fundamental vector field `X_ξ`, the integral of `γ ∧ ι_{X_ξ} σ ∧ σ ^ n` over
-`M` vanishes, for any orientation of `M`. -/
+/-- **The vanishing integral.** Suppose that `G`, a compact connected Lie group, acts on a
+compact connected boundaryless manifold `M` of dimension `2 n + 2`, preserving a closed two-form
+`σ`, and let the action have a fixed point. Then for every closed one-form `γ` and every `ξ` in the
+Lie algebra of `G`, with fundamental vector field `X_ξ`, the integral of `γ ∧ ι_{X_ξ} σ ∧ σ ^ n`
+over `M` vanishes, for any orientation of `M`. -/
 theorem integralTopForm_wedge_interior_wedge_wedgePow_eq_zero [BoundarylessManifold I M]
     [T2Space M] [CompactSpace M] [ConnectedSpace M] {n : ℕ}
     (o : Manifold.Orientation I M (Fin (1 + (1 + 2 * n))))
@@ -145,10 +145,10 @@ theorem integralTopForm_wedge_interior_wedge_wedgePow_eq_zero [BoundarylessManif
     funext fun x ↦ SmoothForm.wedge_interior_wedge_wedgePow_apply_eq_zero hE _ σ _ (hγ'X x)
   rw [h0, integralTopForm_zero]
 
-/-- **A symplectic action with a fixed point is Hamiltonian.** Let a compact path-connected Lie
-group `G` act on a compact connected boundaryless symplectic manifold `(M, σ)` of dimension `2 n`,
-`n ≥ 1`, preserving `σ`, and suppose that the wedge product with `[σ ^ (n - 1)]` is injective on
-`H¹(M)`. If the action has a fixed point, then it has a moment map. -/
+/-- **A symplectic action with a fixed point is Hamiltonian.** Suppose that `G`, a
+compact connected Lie group, acts on a compact connected boundaryless symplectic manifold `(M, σ)`
+of dimension `2 n`, `n ≥ 1`, preserving `σ`, and that the wedge product with `[σ ^ (n - 1)]` is
+injective on `H¹(M)`. If the action has a fixed point, then it has a moment map. -/
 theorem exists_isMomentMap_of_mem_fixedPoints [BoundarylessManifold I M] [T2Space M]
     [CompactSpace M] [ConnectedSpace M] {n : ℕ} (hn : 1 ≤ n) (hE : Module.finrank ℝ E = 2 * n)
     {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
