@@ -24,7 +24,8 @@ classes `c_k(E) ∈ H^{2k}(B; ℤ)` are the coefficients for which `c₀(E) = 1`
 definition, in the normalization of Bott–Tu, §20: for a line bundle `c₁` is the Euler class.
 Hatcher (Theorem 3.2) has the classes and their properties over every paracompact base, and
 shows that the properties determine them; here the results that rest on the Leray–Hirsch
-theorem assume a compact base, and that uniqueness is not stated.
+theorem assume a compact base, and the library does not state that these properties determine the
+classes.
 
 ## Main definitions
 

@@ -205,32 +205,45 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017.
 
-### Chern classes and the Leray–Hirsch theorem over compact bases only
+### Chern classes over compact bases, Leray–Hirsch over a finite cover
 
 - **Kind:** `difference`.
 - **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, and A. Hatcher,
   *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the module
   docstrings of part 33 *Chern classes* credit
-  (`Topology/VectorBundle/Complex/ChernClass/Basic.lean`, `Naturality.lean`
-  and `Whitney.lean` in that folder, and
-  `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`); *The bases* in
-  `design/chern-classes.md`.
+  (`Topology/VectorBundle/Complex/ChernClass/Basic.lean`, `Naturality.lean`,
+  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` in that
+  folder, and `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`);
+  Milnor–Stasheff, *Characteristic Classes*, §14, which `EulerClass.lean`
+  and `FirstChernClass.lean` credit for the top class and for $c_1$;
+  *The bases* in `design/chern-classes.md`.
 - **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
   bundle over a paracompact base (the standing convention of his Chapter 3),
   classes $c_i(E)\in H^{2i}(B;\mathbb Z)$ that are natural, satisfy the
   Whitney sum formula, vanish above the rank and are normalized on the
   tautological line over $\mathbb CP^\infty$; and it says that these
   properties determine them. His Theorem 4D.1, the Leray–Hirsch theorem,
-  holds for a fibre bundle over any base. The library proves these only
-  over compact bases. Its Leray–Hirsch theorem,
-  `TopCat.lerayHirsch_bijective` and `TopCat.integralLerayHirsch_bijective`,
+  holds for a fibre bundle over any base whose fibre has cohomology free
+  and finitely generated in each degree.
+
+  The library's Leray–Hirsch theorem, `TopCat.lerayHirsch_bijective` and
+  `TopCat.integralLerayHirsch_bijective`, differs in two hypotheses. It
   assumes that finitely many of the trivializations `trivializationAt`
-  cover the base. Its Chern classes
-  `SymplecticGeometry.Bundle.chernClass` are defined over every base, but
-  where the Leray–Hirsch map of the projective bundle in the top degree is
-  not known to be bijective their classes of positive degree are `0`, and
-  every theorem about them assumes `[CompactSpace B]`: the Leray–Hirsch
-  theorem for the projective bundle
+  cover the base. And in place of Hatcher's condition on the cohomology of
+  the fibre it asks that the homology $H_d(F;k)$ be `Projective` in every
+  degree (an instance argument) and `Module.Finite` in the degrees
+  $d\le n$. Over $\mathbb Z$ neither condition is shown here to imply the
+  other; for the fibre $\mathbb CP^{n-1}$, the only one part 33 uses, both
+  hold.
+
+  Its Chern classes `SymplecticGeometry.Bundle.chernClass` are defined over
+  every base, and over every base $c_0=1$ and the classes above the rank
+  vanish (`chernClass_zero`, `chernClass_eq_zero_of_finrank_lt`, and the
+  lemmas on `totalChernClass` that follow from them). Where the
+  Leray–Hirsch map of the projective bundle in the top degree is not known
+  to be bijective, the classes of positive degree are `0`. The results that
+  rest on the Leray–Hirsch theorem assume `[CompactSpace B]`: the
+  Leray–Hirsch theorem for the projective bundle
   (`bijective_integralLerayHirsch_projectiveBundle`), the defining relation
   and its uniqueness (`sum_chernClass_mul_projectiveBundleClass_pow`,
   `chernClass_eq_of_sum_mul_pow_eq_zero`), naturality along maps between
@@ -239,9 +252,8 @@ Each entry has this form:
   `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
   Euler class and $c_1$ as `TauCeti.firstChernClass`
   (`chernClass_finrank_eq_complexEulerClass`,
-  `chernClass_one_eq_firstChernClass`). So over a paracompact base that is
-  not compact the library says nothing of its classes. The uniqueness part
-  of Theorem 3.2 is neither in the library nor in
+  `chernClass_one_eq_firstChernClass`). That the properties of Theorem 3.2
+  determine the classes is neither in the library nor in
   `design/chern-classes.md`. The design takes compact bases because every
   base of *Projective hypersurfaces* is compact, and the plan asks for
   nothing more.
@@ -249,9 +261,10 @@ Each entry has this form:
   `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
   convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
   Theorem 4D.1, in the free copy on its author's web page, which has no key
-  in `references.bib`. [BottTu1982], §20, and Milnor–Stasheff,
-  *Characteristic Classes*, §14, which the same docstrings cite and which
-  have no free copy, were not read.
+  in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
+  which `EulerClass.lean` and `FirstChernClass.lean` cite, and
+  [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
+  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` cite.
 - **Issue:** #16213.
 
 ### Euler number of the tangent bundle in positive dimension only

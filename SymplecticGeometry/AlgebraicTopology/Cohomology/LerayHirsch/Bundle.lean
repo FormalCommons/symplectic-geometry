@@ -26,14 +26,14 @@ generated in degrees `d ≤ n`, and that classes `c d i ∈ Hᵈ(Z; k)` restrict
 `⨁_{d + q = n} ⨁_{i : ι d} H^q(Y; k) ⟶ Hⁿ(Z; k)`, `(a_{d,i}) ↦ ∑ π^* a_{d,i} ⌣ c d i`,
 
 is bijective (`TopCat.lerayHirsch_bijective`, and `TopCat.lerayHirschEquiv` for the linear
-equivalence). Hatcher (Theorem 4D.1) allows any base; here finitely many trivializations cover
-it. For a map `p : E ⟶ B` with finitely many trivializations covering the base, this is
-Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`; the file adds the form over a finite
-union of open sets, each inside the base set of some trivialization, for the restriction of `p`
-there (`TopCat.lerayHirschRestrict_biUnion_bijective`), with the classes read through Tau Ceti's
-fibre inclusions `Bundle.Trivialization.fiberInclusion`. That the pull-back `p^*` is injective when
-one of the classes of degree zero is the unit is Tau Ceti's
-`TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`.
+equivalence). Hatcher (Theorem 4D.1) allows any base, and in place of the condition on homology
+asks that the cohomology of `F` be free and finitely generated in each degree. For a
+map `p : E ⟶ B` as above, this is Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`;
+the file adds the form over a finite union of open sets, each inside the base set of some
+trivialization, for the restriction of `p` there (`TopCat.lerayHirschRestrict_biUnion_bijective`),
+with the classes read through Tau Ceti's fibre inclusions `Bundle.Trivialization.fiberInclusion`.
+That the pull-back `p^*` is injective when one of the classes of degree zero is the unit is Tau
+Ceti's `TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`.
 
 The integral form, for `TopCat.integralCohomology` and the integral cup product
 `TopCat.integralCup`, is `TopCat.integralLerayHirsch_bijective`, with
