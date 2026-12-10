@@ -259,7 +259,7 @@ instance {n : ℕ∞ω} :
   (isQuotientCoveringMap_npowTorus 2).isContMDiffRiemannianBundle_associatedCore _
     norm_kleinFourRep_apply
 
--- Not a tangent bundle, so not `isContinuousRiemannianBundle_tangentSpace`.
+-- Not a tangent bundle, so not `toIsContinuousRiemannianBundleTangentOfOne`.
 /-- The fibre metric of the flat rank-three bundle over the torus is continuous. -/
 instance : IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 2) (n := ∞)

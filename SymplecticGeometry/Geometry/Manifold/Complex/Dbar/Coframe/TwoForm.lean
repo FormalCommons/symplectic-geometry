@@ -10,7 +10,6 @@ import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Forms of type `(0,2)` in the unitary coframe of a holomorphic chart
@@ -80,7 +79,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+attribute [local instance] IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 variable [T2Space M] [Fintype ι]
 

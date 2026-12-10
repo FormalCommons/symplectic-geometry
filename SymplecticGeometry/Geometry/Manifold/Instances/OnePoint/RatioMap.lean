@@ -13,7 +13,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
+import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Restriction
 import TauCeti.Geometry.Manifold.Instances.Cylinder
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -70,7 +70,7 @@ continuously on the sections (Tau Ceti's
 `ContMDiffSection.continuous_frameCoordinates_of_cover`), and pairing, corestriction to an open
 set and composition with a fixed map are continuous for the weak Whitney topologies
 (`ContMDiffMap.continuous_prodMk_manifoldWeakWhitney`,
-`ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney`,
+`ContMDiffMap.continuous_codRestrictOpens_manifoldWeakWhitney`,
 `ContMDiffMap.continuous_postcomp_manifoldWeakWhitney`).
 
 ## References
@@ -282,12 +282,14 @@ theorem continuous_ratioMap {ι : Type*}
     refine vec_trivialization_ne_zero_twistCore (e' x) (hU' x y.property) (p.property y) ?_
     ext i
     fin_cases i <;> simp [h₁, h₂]
-  convert (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney projMk).comp
-    (hpair.codRestrict_manifoldWeakWhitney (puncturedSpace (ℂ × ℂ)) hmem) using 1
+  convert (ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney _ _
+      (puncturedSpace (ℂ × ℂ)) projMk).comp
+    (hpair.subtype_mk hmem) using 1
   funext p
   ext y
   simp only [Function.comp_apply, ContMDiffMap.restrict_apply, ContMDiffMap.comp_apply,
-    ratioMap_apply, projMk_apply, ContMDiffMap.coe_codRestrict_apply, ContMDiffMap.prodMk_apply,
+    ratioMap_apply, projMk_apply, ContMDiffMap.coe_codRestrictOpens_apply,
+    ContMDiffMap.prodMk_apply,
     c,
     Bundle.Trivialization.frameCoordinates_apply]
   congr 1

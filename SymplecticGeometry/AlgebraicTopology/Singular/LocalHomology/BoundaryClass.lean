@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Data.Set.Image
 
 /-!
@@ -119,13 +118,18 @@ theorem localHomologyMap_homeomorph_fundamentalClassRel_comap {d : ℕ}
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
   have hx : h.toContinuousMap ⁻¹' {ι' (φ x)} ⊆ {ι x} := fun y hy ↦
     h.injective (hy.trans (congrFun hφ x).symm)
+  have hφx : (⟨φ, φ.isOpenEmbedding.continuous⟩ : C(M, M')) ⁻¹' {φ x} ⊆ {x} := fun _ hy ↦
+    φ.injective hy
   rw [← ConcreteCategory.comp_apply, localHomologyMap_comp_localHomologyRestriction,
     ← localHomologyRestriction_comp_localHomologyMap R _ (singleton_subset_iff.2 (mem_range_self x))
       hx, ConcreteCategory.comp_apply, localHomologyRestriction_fundamentalClassRel, comap_apply,
     IsOpenEmbedding.coe_localOrientationEquiv_symm, ← ConcreteCategory.comp_apply,
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom R hι hι'
-      φ.isOpenEmbedding _ hφ,
-    ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap R hι hι' x (φ x)
+      (f := ⟨φ, φ.isOpenEmbedding.continuous⟩) (fun z ↦ congrFun hφ z) hφx,
+    ConcreteCategory.comp_apply]
+  exact congrArg _
+    (localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_apply R φ.isOpenEmbedding x hφx
+      d _)
 
 /-- **The boundary class under a homeomorphism.** Let `h : X ≃ₜ X'` and `φ : M ≃ₜ M'` be
 homeomorphisms with `h ∘ ι = ι' ∘ φ`, for two instances of the setting of the boundary class, and

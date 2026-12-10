@@ -99,7 +99,7 @@ variable [T2Space M] [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace
 -- An instance rather than `attribute [local instance]`, as in `Dbar/WeakFormalAdjoint.lean`: with
 -- the attribute, elaborating the statements below runs out of heartbeats.
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 variable {Ω : Set M} {ψ₁ ψ₂ : M → ℝ}
 
