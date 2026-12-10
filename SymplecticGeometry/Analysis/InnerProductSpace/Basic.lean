@@ -10,6 +10,8 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 import TauCeti.LinearAlgebra.Complex.Module
 import TauCeti.Analysis.InnerProductSpace.Complex
 import TauCeti.Analysis.InnerProductSpace.LinearMap
+import TauCeti.Analysis.InnerProductSpace.SkewSymmetric.Basic
+import TauCeti.Analysis.InnerProductSpace.TwoDim
 import TauCeti.Analysis.Normed.Module.Dual.Basic
 import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 
@@ -44,7 +46,9 @@ Facts about inner product spaces that complement Mathlib's
   vector `w` orthogonal to a unit vector `u` is `(i ⟪i • u, w⟫) • u`.
 * `eq_real_inner_smul_add_real_inner_I_smul_smul`: on such a space of complex dimension one,
   `u` and `i • u` form a real orthonormal basis for a unit vector `u`, so every vector is
-  `w = ⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`.
+  `w = ⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`. It is Tau Ceti's
+  `Orthonormal.eq_inner_smul_add_inner_smul` for the orthonormal pair `u`, `i • u` of
+  `TauCeti.orthonormal_self_apply_of_skew_of_sq_neg_id`, in real dimension two.
 * `real_inner_I_smul_smul_add_smul`: for a vector `u` and real numbers `a`, `b`, `c`, `d`,
   `⟪i • (a • u + b • i • u), c • u + d • i • u⟫ = (a * d - b * c) * ‖u‖ ^ 2`; for a unit vector
   `u`, this is the area form in the real orthonormal pair `u`, `i • u`.
@@ -262,16 +266,11 @@ Every `w` is `⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`: the vectors `u` 
 orthonormal basis of `L`. -/
 theorem eq_real_inner_smul_add_real_inner_I_smul_smul (hL : Module.finrank ℂ L = 1)
     {u : L} (hu : ‖u‖ = 1) (w : L) :
-    w = ⟪u, w⟫ • u + ⟪Complex.I • u, w⟫ • Complex.I • u := by
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    simp at hu
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu0).1 hL w
-  have h₁ : ⟪u, c • u⟫ = c.re := by
-    rw [real_inner_comm, real_inner_complex_smul_self, hu, one_pow, mul_one]
-  have h₂ : ⟪Complex.I • u, c • u⟫ = c.im := by
-    rw [real_inner_I_smul_complex_smul, hu, one_pow, mul_one]
-  rw [h₁, h₂, Complex.re_smul_add_im_smul]
+    w = ⟪u, w⟫ • u + ⟪Complex.I • u, w⟫ • Complex.I • u :=
+  (TauCeti.orthonormal_self_apply_of_skew_of_sq_neg_id (f := (Complex.I • ·))
+    (fun x y ↦ by simp [real_inner_complex_smul_right])
+    (fun x ↦ by simp [smul_smul]) hu).eq_inner_smul_add_inner_smul
+    (by rw [← Module.finrank_mul_finrank ℝ ℂ L, Complex.finrank_real_complex, hL]) w
 
 /-- In a complex normed space whose norm comes from a real inner product, let `u` be a vector.
 For real numbers `a`, `b`, `c`, `d`,
