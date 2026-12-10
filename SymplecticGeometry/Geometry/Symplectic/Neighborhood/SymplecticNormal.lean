@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.LinearReduction
 public import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Frames
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
+import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
 
 /-!
@@ -20,7 +21,8 @@ Fix a smooth isotropic map `f : Q → M` with injective derivatives, for a nonde
 two-form `σ` on `M`. At `q : Q` write `ω = σ_{f q}` and `W_q = df_q(T_q Q)` for the tangent
 image, so that `W_q ⊆ W_q^ω`. The symplectic normal space of `f` at `q` is the reduced space
 `W_q^ω ⧸ W_q` of `W_q^ω` (`TauCeti.SymplecticForm.ReducedSpace`), whose radical is `W_q`. This
-file shows that these spaces form a smooth vector bundle over `Q`, of rank `dim M - 2 dim Q`.
+file shows that these spaces form a smooth vector bundle over `Q`, of rank `dim M - 2 dim Q`,
+and that the reduced form on its fibres is smooth.
 
 * The symplectic complements `W_q^ω` have smooth local frames in `f *ᵖ TM`
   (`hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`, in the same namespace), so they
@@ -33,6 +35,12 @@ file shows that these spaces form a smooth vector bundle over `Q`, of rank `dim 
   (`IsIsotropicMap.symplecticNormalPrebundle`), a smooth vector bundle by
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiffVectorBundle_quotientPrebundle`
   (`IsIsotropicMap.contMDiffVectorBundle_symplecticNormalPrebundle`).
+* The fibrewise reduced form `ω.reduction (W_q^ω)` of two smooth sections is a smooth function
+  (`IsIsotropicMap.contMDiffOn_reduction_symplecticNormal`): near each point the sections lift
+  to smooth sections of the bundle of the `W_q^ω`
+  (`TauCeti.HasLocalContMDiffSubbundleFrames.exists_contMDiffOn_mk_eq`), on which the reduced
+  form is `σ` itself (`TauCeti.SymplecticForm.reduction_mk`), and `σ` evaluated on smooth
+  vector fields along `f` is smooth (`TauCeti.SmoothBundleForm.contMDiffAt_eval₂`).
 
 The radicals are taken as the kernels of the restrictions of `ω` to the `W_q^ω`, so the fibres
 of the quotient are the reduced spaces `ω.ReducedSpace (ω.orthogonal W_q)` themselves, with no
@@ -55,7 +63,11 @@ immersion (`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Bundle.lean`):
 `TauCeti.hasLocalContMDiffSubbundleFrames_comap_range`, and the definition and the smoothness
 theorem adapt `TauCeti.conformalSymplecticNormalPrebundle`,
 `TauCeti.conformalSymplecticNormalPrebundle_eq` and
-`TauCeti.contMDiffVectorBundle_conformalSymplecticNormalPrebundle`.
+`TauCeti.contMDiffVectorBundle_conformalSymplecticNormalPrebundle`. The proof of
+`IsIsotropicMap.contMDiffOn_reduction_symplecticNormal` adapts that of
+`TauCeti.contMDiffOn_conformalSymplecticNormalForm`
+(`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Smooth.lean`), with the real-valued form
+`σ` in place of the line-valued Levi form, and with no nonemptiness hypothesis on `Q`.
 
 ## Main definitions
 
@@ -78,6 +90,8 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
   prebundle of the bundle of the `W_q^ω` by the tangent images.
 * `IsIsotropicMap.contMDiffVectorBundle_symplecticNormalPrebundle`: it is a smooth vector bundle
   of rank `dim M - 2 dim Q`.
+* `IsIsotropicMap.contMDiffOn_reduction_symplecticNormal`: the reduced form of two smooth
+  sections of the symplectic normal bundle is a smooth function.
 
 ## References
 
@@ -93,7 +107,7 @@ public section
 noncomputable section
 
 open Bundle Module
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace TauCeti.SmoothTwoForm.IsNondegenerate
 
@@ -273,6 +287,67 @@ theorem IsIsotropicMap.contMDiffVectorBundle_symplecticNormalPrebundle
   rw [h.symplecticNormalPrebundle_eq hf hinj hdim]
   exact (h.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal hf hinj
     ).contMDiffVectorBundle_quotientPrebundle _
+
+/-- **The reduced form on the symplectic normal bundle is smooth.** Let `f : Q → M` be a smooth
+isotropic map with injective derivatives into a manifold with a nondegenerate two-form `σ`, with
+`2 dim Q ≤ dim M`, and let `s`, `t` be sections of its symplectic normal bundle
+(`IsIsotropicMap.symplecticNormalPrebundle`) that are smooth on an open set `U`, as maps into its
+total space. Then `q ↦ ω_q.reduction (W_q^ω) (s q) (t q)`, for `ω_q = σ_{f q}` and the tangent
+image `W_q`, is a smooth real function on `U`. -/
+theorem IsIsotropicMap.contMDiffOn_reduction_symplecticNormal {hσ : σ.IsNondegenerate} {f : K}
+    (h : hσ.IsIsotropicMap J f) (hf : ContMDiff J I ∞ f)
+    (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hdim : 2 * finrank ℝ EQ ≤ finrank ℝ E) {U : Set Q} (hU : IsOpen U)
+    {s t : Π q, (hσ.symplecticFormAt (f q)).ReducedSpace
+      ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)}
+    (hs : letI := (h.symplecticNormalPrebundle hf hinj hdim).totalSpaceTopology
+      letI := (h.symplecticNormalPrebundle hf hinj hdim).toFiberBundle
+      ContMDiffOn J (J.prod 𝓘(ℝ, Fin (finrank ℝ E - 2 * finrank ℝ EQ) → ℝ)) ∞
+        (fun q ↦ TotalSpace.mk' (Fin (finrank ℝ E - 2 * finrank ℝ EQ) → ℝ)
+          (E := fun q ↦ (hσ.symplecticFormAt (f q)).ReducedSpace
+            ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) q (s q)) U)
+    (ht : letI := (h.symplecticNormalPrebundle hf hinj hdim).totalSpaceTopology
+      letI := (h.symplecticNormalPrebundle hf hinj hdim).toFiberBundle
+      ContMDiffOn J (J.prod 𝓘(ℝ, Fin (finrank ℝ E - 2 * finrank ℝ EQ) → ℝ)) ∞
+        (fun q ↦ TotalSpace.mk' (Fin (finrank ℝ E - 2 * finrank ℝ EQ) → ℝ)
+          (E := fun q ↦ (hσ.symplecticFormAt (f q)).ReducedSpace
+            ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) q (t q)) U) :
+    ContMDiffOn J 𝓘(ℝ) ∞ (fun q ↦ ((hσ.symplecticFormAt (f q)).reduction
+      ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) (s q) (t q)) U := by
+  let := subbundleTopology E (E := (f : Q → M) *ᵖ (TangentSpace I))
+    (F' := Fin (finrank ℝ E - finrank ℝ EQ) → ℝ)
+    (orthogonalRangeMFDeriv J hσ f)
+  have hW := hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj
+  let := hW.fiberBundle
+  let := hW.vectorBundle
+  have := contMDiffVectorBundle_orthogonalRangeMFDeriv hσ hf hinj
+  have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E) (E := TangentSpace I)
+    (IB := I) (IB' := J) hf
+  have hV := h.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal hf hinj
+  rw [h.symplecticNormalPrebundle_eq hf hinj hdim] at hs ht
+  -- A point of the bundle of the `W_q^ω` is a tangent vector of `M` at `f q`.
+  have hlift := (Bundle.Pullback.contMDiff_lift f hf).comp hW.contMDiff_totalSpace_inclusion
+  intro q₀ hq₀
+  -- Near `q₀`, `s` and `t` are classes of smooth sections `a` and `b` of the bundle of the `W^ω`.
+  obtain ⟨U₁, hU₁, hq₁, -, a, ha, has⟩ := hV.exists_contMDiffOn_mk_eq _ hU hs hq₀
+  obtain ⟨U₂, hU₂, hq₂, -, b, hb, hbt⟩ := hV.exists_contMDiffOn_mk_eq _ hU ht hq₀
+  have hnhds : U₁ ∩ U₂ ∈ 𝓝 q₀ := (hU₁.inter hU₂).mem_nhds ⟨hq₁, hq₂⟩
+  -- The form `σ` evaluated on the lifts is smooth at `q₀`.
+  have hab := σ.contMDiffAt_eval₂ (b := fun q ↦ f q)
+    (U := fun q ↦ ((a q : (f *ᵖ (TangentSpace I)) q) : TangentSpace I (f q)))
+    (W := fun q ↦ ((b q : (f *ᵖ (TangentSpace I)) q) : TangentSpace I (f q)))
+    (hlift.contMDiffAt.comp q₀ (ha.contMDiffAt (hU₁.mem_nhds hq₁)))
+    (hlift.contMDiffAt.comp q₀ (hb.contMDiffAt (hU₂.mem_nhds hq₂)))
+  -- On `U₁ ∩ U₂` the reduced form of `s` and `t` is `σ` of the lifts.
+  have hval {q : Q} (hq : q ∈ U₁ ∩ U₂) :
+      (hσ.symplecticFormAt (f q)).reduction
+          ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) (s q) (t q) =
+        σ.eval₂ (f q) (a q : (f *ᵖ (TangentSpace I)) q) (b q : (f *ᵖ (TangentSpace I)) q) := by
+    rw [← has q hq.1, ← hbt q hq.2]
+    exact (SymplecticForm.reduction_mk _ _ _ _).trans (hσ.symplecticFormAt_apply _ _ _)
+  refine ((Trivial.contMDiffAt_mk_iff.1 hab).2.congr_of_eventuallyEq ?_).contMDiffWithinAt
+  filter_upwards [hnhds] with q hq
+  exact hval hq
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 

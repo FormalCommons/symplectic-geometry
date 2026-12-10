@@ -40,6 +40,9 @@ The last point is the barrier condition: a regular barrier of the constant famil
 stays away from `(f p - ε, f p + ε)` is one of the homotopy, so that it can be glued to others by
 `SymplecticGeometry.IsWeinsteinHomotopy.trans`.
 
+This is Proposition 9.23 (a) of [CieliebakEliashberg2012] for the field of a Weinstein structure,
+with functions for which the field is gradient-like in place of the book's weak Lyapunov functions.
+
 The same holds at any point `p` with `f + δ` in place of `f'`, for every `δ` small enough and
 one `K` for all of them: near `p` the function is shifted by a constant, which moves a critical
 value.
