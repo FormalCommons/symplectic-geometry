@@ -471,6 +471,89 @@ Each entry has this form:
   `Geometry/Symplectic/Sum/Pointwise.lean`).
 - **Issue:** #3447.
 
+### The Weinstein-to-Stein homotopy does not keep the function
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 13.9, which is Theorem
+  1.1 (a) of its introduction, cited for the Weinstein-to-Stein half of
+  *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`; and its versions for
+  cobordisms, Theorems 13.4–13.6.
+- **Difference:** the book starts from a Weinstein manifold
+  $(V,\omega,X,\phi)$, with $\phi$ an exhausting Morse function
+  (Definition 11.10), and finds a complex structure $J$ on $V$ for which
+  $\phi$ itself is $J$-convex, with a Weinstein homotopy from
+  $(\omega,X,\phi)$ to the Weinstein structure of $(J,\phi)$ whose
+  function is $\phi$ at every time. This holds after replacing $\phi$ by
+  $g\circ\phi$ for an increasing diffeomorphism $g$ of $\mathbb{R}$: the
+  introduction allows this change throughout Theorem 1.1 and leaves it
+  out of the notation. Theorems 13.4, 13.5 and 13.6 keep the function in
+  the same way, within an ambient complex structure, relative to the
+  lower boundary, and for families. The library's
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), which is also the
+  second conjunct of the milestone
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`,
+  gives a complex manifold $N$, a diffeomorphism $e\colon N\to M$ and a
+  Stein function $\psi$ on $N$ such that $(e^*\sigma,e^*X,f\circ e)$ is
+  Weinstein homotopic to $(\omega_\psi,X_\psi,\psi)$. The function may
+  vary along the homotopy, and the statement does not relate $\psi$ to
+  $f\circ e$: it does not say that $\psi=g\circ f\circ e$ for an
+  increasing $g$. The milestone asks only for a homotopy through
+  Weinstein structures to one coming from a Stein structure, so it is
+  met; what the library lacks is the book's fixed function.
+
+  The homotopy is that of
+  `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`
+  (`Geometry/Symplectic/Weinstein/Stein/Exhaustion.lean`), made of five
+  pieces, and four of them may change the function:
+  1. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` perturbs
+     the function near each birth–death point to make it Morse. The
+     library's Weinstein structures allow such points and the book's
+     Definition 11.10 does not, so this piece serves a case outside
+     Theorem 13.9.
+  2. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
+     moves the critical values apart, so that each step of the induction
+     crosses a single critical point.
+  3. The rescaling of the Liouville form,
+     `IsWeinsteinStructure.isWeinsteinHomotopy_rescale`, holds the
+     function fixed.
+  4. The induction over sublevels,
+     `IsWeinsteinStructure.nonempty_steinInduction`, crosses each critical level by the route of #14240
+     (`design/stein-weinstein.md`, *The route: a marked regular level and
+     a scaled top*): a regular sublevel $\{f\le m\}$ is moved by a
+     diffeotopy onto sublevels of the path built inside the handle, and
+     the path is pulled back. The step keeps that sublevel as a set, but
+     its end function there need not be a reparametrization of the
+     function it started from.
+  5. `IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto` replaces
+     the limit function by its composite with $\exp$. This is a change of
+     target, but the limit function need not be target equivalent to $f$.
+
+  Why: across one critical level the book pulls the Stein structure back
+  by a diffeomorphism that takes the sublevels of the given function to
+  those of the $J$-convex one (Lemma 9.29), and then joins the result to
+  the given structure with the function fixed (Theorem 6.23 and
+  Corollary 12.3). The design calls this route (i)
+  (`design/stein-weinstein.md`, *The comparison inside the handle: the
+  marked regular level (#14240)*) and names three ingredients for it
+  that neither the library nor Tau Ceti has: Lemma 9.29, which compares
+  two functions across the critical level; a Morse lemma with
+  parameters, since near the critical point the function is the point
+  model of row 18d and not a reparametrization of the given one; and a
+  homotopy with fixed function across the critical level, where the
+  level is singular, built from the isotopies of contact structures that
+  the Gray theorems (`Geometry/Contact/Gray.lean` and Tau Ceti's) give
+  on the regular levels only. The marked regular level reuses the rows
+  already built inside the handle and gives all that the induction
+  needs, so it was taken instead.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the authors'
+  version that `references.bib` links: Theorem 1.1 (a) with the
+  convention on target equivalence just before it (p. 4), Definition
+  11.10, and Theorems 13.4–13.6 and 13.9 (pp. 273–274); and, for the
+  three ingredients of route (i), `design/stein-weinstein.md`.
+- **Issue:** #16143.
+
 ## Other sources
 
 ### Constants of the quadratic shape need a small γ
