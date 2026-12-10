@@ -313,7 +313,67 @@ correction. An error outside your issue gets an issue of its own, labelled
    issue when the pull request merges.
 
 Never weaken a milestone, change what it says, or propose closing its issue
-because the plan is wrong, without an entry in `ERRATA.md`.
+because the plan is wrong, without an entry of kind `error` in `ERRATA.md`.
+
+## Differences from the plan and its sources
+
+The experts who wrote the plan read `ERRATA.md`. They do not read the design
+or the pull requests, so what is only there does not reach them. `ERRATA.md`
+therefore also records where the library knowingly differs from the plan or
+from a source it cites, although nobody has shown an error. Add an entry, in
+the same pull request, when your work, a design included, does one of these:
+
+- It states a milestone, or a result that its docstring credits to a source,
+  and says less than the source's result: a hypothesis that the source does
+  not have, a weaker conclusion, a statement that is not comparable with the
+  source's, or a part of the result where neither the library nor its design
+  has the rest. Say what the source's result has that the library's does
+  not. A milestone can agree with the plan and still say less than the
+  source that the plan cites. If the plan's statement can also be read as
+  the source's, prove that reading if you can; if you prove the weaker one,
+  the entry says so, and the experts decide which was meant.
+- It gives up a step, a lemma or a route of a source, or of the plan,
+  because you doubt a step or could not see why it holds, and cannot show an
+  error; not because another proof was easier in Lean. Say which, and where
+  it failed.
+- It does not use a convention of the plan, such as a sign, an orientation
+  or a normalization, in the library's definitions or in those that it
+  takes from Tau Ceti or Mathlib. Say how the library's statements
+  translate into the plan's.
+- It avoids a result of the plan or of a source because an issue, a comment
+  or a design says that the result is wrong, and you have not shown the
+  error yourself. Record it as reported, with where that was said. When
+  someone shows the error, the entry becomes an `error`.
+
+These entries have the kind `difference` or `reported error`; `ERRATA.md`
+gives the form. They claim no error. No entry is due where `ERRATA.md` has
+one already, or where the plan itself notes the difference; nor for a change
+of wording or notation, for a proof other than the source's that was chosen
+because it is easier in Lean, for a result more general than the source's,
+or for a standing assumption of the library, such as finite dimension. A
+difference outside your issue gets an issue of its own, labelled `proposed`.
+
+Every entry says what the statement was compared with: the source itself; an
+account of it in the plan, the design or a comment; or the plan alone. Name
+a source by its key in the plan's `references.bib`, and do not paste the
+bibliography's text.
+
+When you add a milestone's theorem, change its statement, or state it in a
+design, first read each result that the plan cites for it, wherever
+`references.bib` gives a `url` or an `eprint` (an arXiv number) that leads to
+a free copy of the source, and compare the statements. Say in the pull
+request's description in which copy you read it. If no free copy can be
+read, add the source's key to the line that begins the page's section of
+`ERRATA.md`, `**Sources not read:** Key1, Key2.`, unless it is there. Never
+write, in a design or a pull request, that a later issue will compare a
+statement with a source: compare it, or say that it was not compared.
+
+If a theorem differs from the result of a source that its docstring credits,
+the docstring says how, in a sentence.
+
+None of this lets a milestone be weaker than the plan's statement, or differ
+from it other than by being more general or by a convention that `ERRATA.md`
+records. That needs an entry of kind `error`, as the section above says.
 
 ## Reviewing
 
@@ -336,7 +396,8 @@ code, by the rules above:
 - It fits the design (`DESIGN.md`, and the part's file under `design/`): the
   files, the definitions and the names it gives.
 - A milestone's statement matches the plan, or is more general. If it is
-  weaker or different, the pull request adds an entry to `ERRATA.md`. Check
+  weaker or different, the pull request adds an entry of kind `error` to
+  `ERRATA.md`. Check
   that the error is real, and that each change to the statement has a
   counterexample that shows it is needed.
 - A change to `lakefile.toml`, `lake-manifest.json` or `lean-toolchain`
@@ -347,6 +408,17 @@ code, by the rules above:
 - A pull request that only adds an unresolved entry to `ERRATA.md`, and is
   `Part of` its issue, need not do the issue. Check the entry's evidence and
   the routes it lists, and that the file has no entry for that error yet.
+- `ERRATA.md` has each entry that *Differences from the plan and its
+  sources* asks for: look for such differences in the pull request, in its
+  description and, in a design, in the routes it chooses. An entry of kind
+  `difference` or `reported error` says what differs and what it was
+  compared with; what it says of the library and of the source is true; and
+  it claims no error. Neither kind stands in for the entry of kind `error`
+  that a weaker milestone needs. Where a pull request adds a milestone's
+  theorem or changes its statement, or a design states one, its description
+  says in which copy each cited result was read: read it there yourself and
+  compare. A source is under **Sources not read** only if its `url` or
+  `eprint` gives no free copy.
 
 A pull request that adds or changes the design is reviewed like code. Check
 it against what the plan says about building the library and against the
@@ -354,8 +426,9 @@ rest of the design. For `DESIGN.md`, check that every milestone has a part
 and that the parts can be built in the order given from what exists. For a
 part's design, check that it fits the overview, defines nothing that
 Mathlib, Tau Ceti or the library already has, states its milestones as the
-plan, or `ERRATA.md`, does, and is clear enough to become issues of a few
-hundred lines each.
+plan does, up to a convention that `ERRATA.md` records, or as an entry of
+kind `error` there corrects them, and is clear enough to become issues of a
+few hundred lines each.
 
 ## Triage
 
