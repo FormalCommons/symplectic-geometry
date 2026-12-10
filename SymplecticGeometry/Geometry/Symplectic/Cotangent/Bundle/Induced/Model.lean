@@ -10,17 +10,28 @@ public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
 public import SymplecticGeometry.LinearAlgebra.Dual.PolynomialFunctions
 
 /-!
-# The fibre moment map of the local model is polynomial
+# The fibre form and the fibre moment map of the local model
 
-Tau Ceti's local model `G ×_K (𝔪* × V)` has the fibre moment map
-`f (a, v) = ν + a ∘ P + μ_V(v) ∘ R` (`TauCeti.CotangentBundle.localModelMap`), where
-`μ_V(v)(κ) = ½ ω(κ_V v, v)` is quadratic in `v`. This file records that `f` is polynomial: its
-composite with any linear functional on `𝔤*` is a polynomial function on `𝔪* × V`
-(`Module.polynomialFunctions`), and so is `z ↦ B^∨ (f z) (f z)` for a nondegenerate bilinear form
-`B` on `𝔤` and the form `B^∨ = B.dualForm hB` it induces on `𝔤*`.
+This file adds two facts about Tau Ceti's local model `G ×_K (𝔪* × V)`.
+
+Tau Ceti's `TauCeti.CotangentBundle.localModelForm 𝔪 ω` is the pullback `pr_V^* ω` of a symplectic
+form `ω` on `V` to the fibre `𝔪* × V`. Its body is not exposed outside Tau Ceti's file, and Tau
+Ceti states no lemma for it. This file adds that lemma,
+`TauCeti.CotangentBundle.localModelForm_def`, so that pullbacks of the fibre form along maps whose
+second component is that of their argument can be computed by
+`TauCeti.SmoothForm.mpullback_mpullback_of_comp_eq`. It is proved from the values
+`TauCeti.CotangentBundle.eval₂_localModelForm` of the form.
+
+The fibre moment map is `f (a, v) = ν + a ∘ P + μ_V(v) ∘ R`
+(`TauCeti.CotangentBundle.localModelMap`), where `μ_V(v)(κ) = ½ ω(κ_V v, v)` is quadratic in `v`.
+This file records that `f` is polynomial: its composite with any linear functional on `𝔤*` is a
+polynomial function on `𝔪* × V` (`Module.polynomialFunctions`), and so is `z ↦ B^∨ (f z) (f z)`
+for a nondegenerate bilinear form `B` on `𝔤` and the form `B^∨ = B.dualForm hB` it induces on
+`𝔤*`.
 
 ## Main results
 
+* `TauCeti.CotangentBundle.localModelForm_def`: `localModelForm 𝔪 ω = pr_V^* ω`.
 * `TauCeti.CotangentBundle.apply_localModelMap_mem_polynomialFunctions`: `z ↦ ℓ (f z)` is a
   polynomial function for every `ℓ : (𝔤*)*`.
 * `TauCeti.CotangentBundle.dualForm_localModelMap_mem_polynomialFunctions`:
@@ -87,6 +98,24 @@ theorem dualForm_localModelMap_mem_polynomialFunctions
   Module.bilin_apply_mem_polynomialFunctions _
     (apply_localModelMap_mem_polynomialFunctions ωV ν P R)
     (apply_localModelMap_mem_polynomialFunctions ωV ν P R)
+
+section localModelForm
+
+variable (𝔪 : Type*) [NormedAddCommGroup 𝔪] [NormedSpace ℝ 𝔪]
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  (ωV : SymplecticForm V)
+
+/-- The fibre form `localModelForm 𝔪 ω` of the local model is the pullback of the constant form
+`ω` on `V` along the second projection `𝔪* × V → V`. -/
+theorem localModelForm_def :
+    localModelForm 𝔪 ωV = SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff ωV.constSmooth := by
+  refine SmoothBundleForm.ext_eval₂ fun p u w ↦ ?_
+  rw [eval₂_localModelForm, SmoothForm.eval₂_mpullback]
+  -- `Prod.snd` is the continuous linear map `ContinuousLinearMap.snd`, by definition.
+  exact (ωV.eval₂_constSmooth_mfderiv_continuousLinearMap
+    (ContinuousLinearMap.snd ℝ (StrongDual ℝ 𝔪) V) p u w).symm
+
+end localModelForm
 
 end TauCeti.CotangentBundle
 

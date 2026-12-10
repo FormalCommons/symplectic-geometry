@@ -120,7 +120,7 @@ theorem isMomentMap_mpullback_snd_constSmooth :
   rw [mpullback_fiberEquivStrongDual𝔪_localModelForm] at h
   convert h using 1
   funext p
-  rw [Function.comp_apply, covectorCLM_eq_localModelMap, fiberEquivStrongDual𝔪_apply]
+  rw [Function.comp_apply, covectorCLM_eq_localModelMap]
 
 /-- **The vertical space at `(1, 0, 0)`.** A tangent vector at `(1, 0, 0)` lies in the kernel of
 the differential of the projection `(g, p) ↦ [g, p]` onto `G ×_K (A × V)` exactly when it is

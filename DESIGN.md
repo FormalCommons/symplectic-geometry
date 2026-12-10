@@ -1092,7 +1092,7 @@ it into issues; the overview fixes its folders and its dependencies.
   the unitary matrix `unitaryOfFrame` (`Action.lean`) of the Lagrangian
   frame `fromRows S 1`, $S$ being the coordinate of the graph chart of
   `Graph.lean` on the Lagrangians transverse to $V_0$: it frames
-  $\{x=Sy\}$ by `graphY_eq_unitaryFrame` and is continuous by
+  $\{x=Sy\}$ by `unitaryFrame_graphYUnitary` and is continuous by
   `continuous_unitaryOfFrame`, so no unitary frame is built by hand; left
   translation by $\mathrm{U}(n)$ gives sections near every point. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers`
@@ -2720,11 +2720,13 @@ complete target and a function on the whole half-space.
   (only `Geometry/Manifold/LocalDiffeomorph/MFDeriv.lean`, merged, which
   `AlmostComplex/Chart.lean` imports for `PartialDiffeomorph.mfderivSymmEquiv`).
 - **Milestones:** *Nijenhuis tensor*. Existing parts: part 1 is
-  `nijenhuis` (a tensor by construction), `nijenhuis_apply` and
+  `nijenhuis` (a bilinear map on each tangent space by construction),
+  `nijenhuis_apply` and
   `nijenhuis_antisymm`; part 2 is `nijenhuis_self`, `nijenhuis_apply_left`,
   `nijenhuis_apply_right` and `nijenhuis_eq_zero_of_finrank_eq_two`; part 4
   on the model is `nijenhuis_const`; part 6 is
-  `isInvolutiveComplexDistribution_eigenspace_I_iff`. The part adds parts 3
+  `isInvolutiveComplexDistribution_eigenspace_I_iff`. The part adds the
+  smoothness of the section `x ↦ N_J(x)` in part 1 (`contMDiff_nijenhuis`), parts 3
   and 5, the integrable case of part 4, and the theorem that states all six.
   No design file is needed.
 
