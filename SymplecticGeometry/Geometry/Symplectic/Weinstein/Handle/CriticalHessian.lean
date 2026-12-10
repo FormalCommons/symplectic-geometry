@@ -44,7 +44,7 @@ intertwines `j` with multiplication by `i`, so the split pulls back along `D`
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §12.5 (the Weinstein structure made Stein near a critical point).
+  §12.4, Corollary 12.13 (the Weinstein structure made Stein near a critical point).
 -/
 
 public section
