@@ -604,8 +604,9 @@ matrix in `Matrix.symplecticGroup` as invariance of `stdForm` under
   `complexToRealEuclideanIsometry ι`, a complex matrix acts as its realification). In
   `Frame.lean`: `StdSpace.map_realImage`
   (`A.realImage.map ε = (LinearMap.ker y).map (toEuclideanLin A.realify)`),
-  `StdSpace.graph_zero` and `StdSpace.graphY_zero`. In `Matrix/UnitaryGroup/Real.lean`:
-  `Matrix.UnitaryGroup.map_re_conjTranspose_mul_self` (`Re (Uᴴ U) = 1`).
+  `StdSpace.graph_zero` and `StdSpace.graphY_zero`. From Tau Ceti's
+  `LinearAlgebra/TotallyReal/Euclidean.lean`:
+  `Matrix.map_re_conjTranspose_mul_self_of_mem_unitaryGroup` (`Re (Uᴴ U) = 1`).
 
 ### `LinearAlgebra/Symplectic/Lagrangian/Transverse.lean`
 
