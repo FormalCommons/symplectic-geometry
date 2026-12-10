@@ -2968,25 +2968,28 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Error:** a misprint. The proof gives the quadratic function as
   `Q r = a + b r + c r²/2`, with the same `a > 1` as in `√(1 + a r²)`. The
   shape of Proposition 4.21 comes from Lemma 4.19, whose proof takes
-  `Q r = 1 + b r + c r²/2`, the function `Q_λ = λ + b r + c r²/2` of §4.5
-  at `λ = 1`, and uses that `Q` meets `L r = 1 + d r` at
+  `Q r = 1 + b r + c r²/2`, the function `Q_λ = λ + b r + c r²/(2λ)` of
+  §4.5 at `λ = 1`, and uses that `Q` meets `L r = 1 + d r` at
   `r_QL = 2 (d - b)/c` (Lemma 4.18 (a)). With constant term `a` this fails:
   at `r_QL`, `Q - L = a - 1 > 0`. With the choice `c = (a + 1)/2` of
   Remark 4.20 and `0 < b < d < 1`, the difference
   `Q - L = (a - 1) + (b - d) r + c r²/2` has discriminant
   `(d - b)² - (a² - 1) < 2 - a²`, so for `a ≥ √2` the two graphs do not
   meet at all. For instance, for `a = 2`, `Q - L > 0` for every `r`.
-- **Fix:** read the constant term as `1`, as in the proof of Lemma 4.19 and
-  in Remark 4.20. Lemma 4.32 (b), which the proof applies to the `Q`-part,
-  is stated for `Q_λ`, so the rest of the proof is unchanged (its bound
-  for that part has its own entry, *The lower bound on the quadratic part
-  in Lemma 4.32 (b)*). The library's quadratic piece,
-  `isShapeLevelMarginAt_quadratic`
+- **Fix:** read the constant term as `1`, as in the proof of Lemma 4.19,
+  whose constants `b` and `c` Remark 4.20 fixes. Lemma 4.32 (b), which
+  the proof applies to the `Q`-part, is stated for `Q_λ`, so the rest of
+  the proof is unchanged (its bound for that part has its own entry, *The
+  lower bound on the quadratic part in Lemma 4.32 (b)*). The library's
+  quadratic piece, `isShapeLevelMarginAt_quadratic`
   (`Geometry/Manifold/Complex/JConvex/Surround/ConvexShape/SpecialMargin.lean`),
-  is `ℓ + b r + c r²/(2 ℓ)`, with constant term the scale `ℓ`; the
-  profile `lineSqrtLeaf`
+  is `ℓ + b r + c r²/(2 ℓ)`, which is the source's `Q_λ` at `λ = ℓ`, with
+  constant term the scale `ℓ`. The profile `lineSqrtLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/LineSqrtLeaf.lean`), from
-  the line `1 + D r` to the standard shape, uses it at `ℓ = 1`.
+  the line `1 + D r` to the standard shape, uses it at `ℓ = 1`. The
+  library's form of Lemma 4.18 (a) is `quadratic_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`), for
+  the line `ℓ + d r`.
 - **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
   authors' version that `references.bib` links (page 73 for `Q_λ`, 76–77
   for Lemma 4.19 and Remark 4.20, 89 for the proof of Proposition 4.33),
