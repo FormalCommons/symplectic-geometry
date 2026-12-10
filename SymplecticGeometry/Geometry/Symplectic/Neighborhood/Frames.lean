@@ -55,7 +55,7 @@ total spaces. These are the smoothness facts that the extension along a submanif
   (`TauCeti.SmoothTwoForm.IsNondegenerate.ker_toLinearMap₁₂_flat_eq_bot`), so
   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` gives frames of `E`
   with no complement needed; `K` and `K^{⊥g}` are complementary, so
-  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl` gives frames of `K^{⊥g}`.
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint` gives frames of `K^{⊥g}`.
   The orthogonal for
   `σ` is the symplectic complement, and that for `σ(J ·, ·)` is the `g`-orthogonal, by
   `TauCeti.SmoothTwoForm.IsNondegenerate.orthogonal_flat` and
@@ -231,15 +231,16 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_radical (hc : σ.Compatible 
           (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
     Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  have h := (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk).orthogonal_of_isCompl
-    (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flatComp Jc.toEndomorphism (f q))
-    (SmoothTwoForm.contMDiff_flatComp_pullback σ Jc.toEndomorphism f
-      f.contMDiff) fun q ↦ by
-      have h := (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm
-        ((mfderiv J I f q).range ⊓
-          (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)
-      rw [← hc.orthogonal_flatComp] at h
-      exact h
+  have h := (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk)
+    |>.orthogonal_of_disjoint
+      (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flatComp Jc.toEndomorphism (f q))
+      (SmoothTwoForm.contMDiff_flatComp_pullback σ Jc.toEndomorphism f
+        f.contMDiff) fun q ↦ by
+        have h := (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm
+          ((mfderiv J I f q).range ⊓
+            (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)
+        rw [← hc.orthogonal_flatComp] at h
+        exact h.disjoint
   -- As for `hasLocalContMDiffSubbundleFrames_normalComplement`, the family is rewritten as that
   -- of `h`.
   have hfun : (fun q ↦ ((hc.isNondegenerate.symplecticFormAt (f q)).associatedBilinForm
