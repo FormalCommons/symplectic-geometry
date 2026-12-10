@@ -62,7 +62,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -117,6 +117,50 @@ Each entry has this form:
   and 2.5.2, was read in no copy.
 - **Issue:** #16, #16158.
 
+### Crossing form: the frame expression, not the Lagrangian complement
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the quadratic form $Q_t$; [RobbinSalamon1993],
+  Theorem 1.1.
+- **Difference:** Theorem 1.1 of Robbin–Salamon describes the form $Q$ that
+  a curve $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ in
+  three parts. Part (1) builds it from a Lagrangian complement $W$ of
+  $\Lambda$: for $v\in\Lambda$ and small $t$ let $w(t)\in W$ satisfy
+  $v+w(t)\in\Lambda(t)$, and set
+  $Q(v)=\frac{d}{dt}\big|_{t=0}\,\omega(v,w(t))$; the claim is that $Q$ does
+  not depend on $W$. Part (2) gives, for a frame $(X(t),Y(t))$ and
+  $v=(X(0)u,Y(0)u)$, the value
+  $Q(v)=\langle X(0)u,\dot Y(0)u\rangle-\langle Y(0)u,\dot X(0)u\rangle$.
+  Part (3) is the naturality $Q(\Psi\Lambda,\Psi\hat\Lambda)\circ\Psi
+  =Q(\Lambda,\hat\Lambda)$ for symplectic $\Psi$. The library takes the
+  expression of part (2) as its definition:
+  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+  $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`), and for
+  $V$ the whole space it is $Q$ on all of $\Lambda$ in the coordinates of
+  the frame. It proves that this does not depend on the frame
+  (`SymplecticGeometry.lagrangianCrossingForm_mul_apply`, a conjunct of the
+  milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`, and
+  `lagrangianCrossingForm_mul_equivalent`), and part (3) up to isometry
+  (`lagrangianCrossingForm_symplectic_mul_equivalent`). Part (1) is not
+  proved: neither the library nor `design/maslov-index.md` defines $Q$
+  through a complement $W$ or shows that this agrees with the frame
+  expression. The module docstring of Tau Ceti's
+  `TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` remarks that the
+  complement description is the frame that sends $v\in\Lambda$ to
+  $v+w(s)$, so that part (1) would follow from the independence of the
+  frame, but no declaration there states it either. Nor does the library
+  set up the identification of the tangent space $T_\Lambda\mathcal{L}(n)$
+  with the quadratic forms on $\Lambda$ that the paper states before the
+  theorem. The milestone's statement, which
+  asks for the frame expression and its independence of the frame, is met.
+- **Compared with:** the source itself: Theorem 1.1 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
+  the plan links under the milestone.
+- **Issue:** #16379.
+
 ### Hörmander index: only its independence of the path
 
 - **Kind:** `difference`.
@@ -145,6 +189,42 @@ Each entry has this form:
   the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
   the plan links under the milestone.
 - **Issue:** #16155, #16278.
+
+### Maslov index for paths: no classification up to stratum homotopy
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the homotopy and values properties;
+  [RobbinSalamon1993], Theorem 2.4.
+- **Difference:** Robbin–Salamon call a homotopy of Lagrangian paths
+  $\Lambda_s:[a,b]\to\mathcal{L}(n)$ a stratum homotopy relative to $V$ when
+  $\dim(\Lambda_s(a)\cap V)=k_a$ and $\dim(\Lambda_s(b)\cap V)=k_b$ do not
+  depend on $s$. Their Theorem 2.4 says that two Lagrangian paths, whose ends
+  need not agree, are stratum homotopic relative to $V$ exactly when their
+  invariants $\mu$, $k_a$ and $k_b$ agree, and that
+  $\mu+\tfrac12(k_a-k_b)\in\mathbb{Z}$, so that loops have integral index.
+  The library proves the relation
+  (`SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_add_half_sub_mem`,
+  a conjunct of the milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`) and
+  one direction of the equivalence: a stratum homotopy does not change the
+  index (`LagrangianGrassmannian.pathMaslovIndex_eq_of_homotopy`, in
+  `LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), and it
+  does not change $k_a$ and $k_b$ by definition. It does not prove the
+  converse, that two paths with the same $\mu$, $k_a$ and $k_b$ are stratum
+  homotopic. The paper's proof moves the ends of one path within their
+  strata onto those of the other, by the connectedness of each stratum
+  $\Sigma_k(V)$ (its Corollary 4.4), and then applies the homotopy property
+  for fixed ends. The library has that property
+  (`LagrangianGrassmannian.pathMaslovIndex_eq_iff_homotopic`, a conjunct of
+  the milestone theorem), but neither the library nor
+  `design/maslov-index.md` proves that the strata are connected or states
+  the converse. The milestone's statement, which asks for the relation and
+  for the equivalence with homotopy with fixed ends, is met.
+- **Compared with:** the source itself: Theorem 2.4 and its proof (in §4,
+  after Theorem 4.9), read in the preprint of [RobbinSalamon1993]
+  dated August 1992, the free copy that the plan links under the milestone.
+- **Issue:** #16379.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
