@@ -179,6 +179,10 @@ open scoped Manifold ContDiff
 open TauCeti Bundle Metric
 open scoped Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 /-! ### The transversality quantity -/
@@ -276,10 +280,10 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 `x ↦ ∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is a smooth section of the bundle of
 `PowerBundle P k`-valued one-forms. -/
 theorem contMDiff_oneZeroPart_powerConnection (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :
-    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (E →L[ℝ] PowerModel k)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] 𝕃 k)) ∞
+      fun x ↦ TotalSpace.mk' (E →L[ℝ] 𝕃 k)
         (E := fun y ↦ TangentSpace I y →L[ℝ] PowerBundle P k y) x
         (J.oneZeroPart (powerConnection α k s x)) := by
   have hD := (contMDiffCovariantDerivative_powerConnection α k hα).contMDiff.contMDiff
@@ -549,8 +553,8 @@ asymptotically holomorphic, then for `k` large each `s k` is smooth, as a map in
 of `PowerBundle P k`. -/
 theorem IsAsymptoticallyHolomorphic.eventually_contMDiff (hρ₀ : 0 < ρ₀)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
-    ∀ᶠ k : ℕ in Filter.atTop, ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) := by
+    ∀ᶠ k : ℕ in Filter.atTop, ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) := by
   filter_upwards [hs.1, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
     with k hks hk hk0 x
   exact D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hks x).1
@@ -559,8 +563,8 @@ theorem IsAsymptoticallyHolomorphic.eventually_contMDiff (hρ₀ : 0 < ρ₀)
 differentiable, as maps into the total space of `PowerBundle P k`. -/
 theorem IsAsymptoticallyHolomorphic.eventually_mdifferentiable (hρ₀ : 0 < ρ₀)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
-    ∀ᶠ k : ℕ in Filter.atTop, MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) :=
+    ∀ᶠ k : ℕ in Filter.atTop, MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)) :=
   (hs.eventually_contMDiff D hρ₀).mono fun _ hk ↦ hk.mdifferentiable (by simp)
 
 /-! ### The `(0,1)`-part of the connection at the centre of a chart -/

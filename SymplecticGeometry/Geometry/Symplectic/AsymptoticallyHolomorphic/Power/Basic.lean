@@ -18,11 +18,11 @@ import TauCeti.Topology.VectorBundle.Associated.EulerClass
 
 For an integer `k`, the circle acts on `ℂ` with weight `k`, by `g • z = g ^ k * z`. This is Tau
 Ceti's line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
-`z ↦ zᵏ`, which `SymplecticGeometry.PowerModel k` abbreviates; its inner products and isometric
-action come from `SymplecticGeometry/Topology/VectorBundle/Associated/Circle/Character.lean`. For
-a principal `Circle`-bundle `P → B` this file defines the complex line bundle
-`SymplecticGeometry.PowerBundle P k`, Tau Ceti's associated bundle
-`TauCeti.AssociatedBundle Circle P (PowerModel k)`. Its point `[p, z]` satisfies
+`z ↦ zᵏ`; its inner products and isometric action come from
+`SymplecticGeometry/Topology/VectorBundle/Associated/Circle/Character.lean`. For a principal
+`Circle`-bundle `P → B` this file defines the complex line bundle
+`SymplecticGeometry.PowerBundle P k`, Tau Ceti's associated bundle `TauCeti.AssociatedBundle`
+of `P` with this fibre. Its point `[p, z]` satisfies
 `[p · g, z] = [p, g ^ k z]` (`SymplecticGeometry.PowerBundle.mk_op_smul`). A point `p` of a fibre
 of `P` gives the unitary frame `[p, 1]` of the fibre of `PowerBundle P k`, and the coordinate in
 that frame is the linear isometry `SymplecticGeometry.PowerBundle.frameEquiv p` onto `ℂ`. The
@@ -89,7 +89,6 @@ The file checks the structures of the bundle by `example`s.
 
 ## Main definitions
 
-* `SymplecticGeometry.PowerModel k`: Tau Ceti's line of the character `z ↦ zᵏ` of the circle.
 * `SymplecticGeometry.PowerBundle P k`: the complex line bundle `P ×_{Circle} ℂ` of weight `k`.
 * `SymplecticGeometry.PowerBundle.powerOneEquiv`: for the unitary frames of a Hermitian line bundle
   `V`, the fibrewise identification of the bundle of weight one with `V`.
@@ -133,6 +132,10 @@ noncomputable section
 open Bundle MulOpposite Module TauCeti
 open scoped Manifold ContDiff InnerProductSpace
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 /-! ### The model fibre -/
@@ -150,14 +153,14 @@ variable {B : Type*} [TopologicalSpace B] (P : B → Type*) [TopologicalSpace (T
 /-- The **complex line bundle of weight `k`** of a principal `Circle`-bundle `P`: the associated
 bundle `P ×_{Circle} ℂ` for the action `g • z = g ^ k * z`. -/
 abbrev PowerBundle (k : ℤ) : B → Type _ :=
-  AssociatedBundle Circle P (PowerModel k)
+  AssociatedBundle Circle P (𝕃 k)
 
 namespace PowerBundle
 
 variable {P} {k : ℤ}
 
 /-- **The circle acts with weight `k`**: `[p · g, z] = g ^ k • [p, z]`. -/
-theorem mk_op_smul {b : B} (p : P b) (g : Circle) (z : PowerModel k) :
+theorem mk_op_smul {b : B} (p : P b) (g : Circle) (z : 𝕃 k) :
     AssociatedBundle.mk Circle (op g • p) z =
       ((g : ℂ) ^ k) • (AssociatedBundle.mk Circle p z : PowerBundle P k b) := by
   rw [AssociatedBundle.mk_smul, CharacterLine.smul_def_id_zpow, AssociatedBundle.mk_smul_scalar]
@@ -191,7 +194,7 @@ theorem frameEquiv_def {b : B} (p : P b) :
 
 /-- The coordinate of a class `[q, w]` in the frame `[p, 1]` is `g ^ k * w`, where `g` is the
 division of `q` by `p`, so that `q = p · g`. -/
-theorem frameEquiv_apply_mk {b : B} (p q : P b) (w : PowerModel k) :
+theorem frameEquiv_apply_mk {b : B} (p q : P b) (w : 𝕃 k) :
     frameEquiv p (AssociatedBundle.mk Circle q w : PowerBundle P k b) =
       (PrincipalBundle.division Circle p q : ℂ) ^ k * CharacterLine.toComplex _ w := by
   rw [frameEquiv_def, LinearIsometryEquiv.trans_apply,
@@ -200,13 +203,13 @@ theorem frameEquiv_apply_mk {b : B} (p q : P b) (w : PowerModel k) :
 
 /-- The coordinate of the class `[p, w]` in the frame `[p, 1]` is `w`, as a complex number. -/
 @[simp]
-theorem frameEquiv_mk {b : B} (p : P b) (w : PowerModel k) :
+theorem frameEquiv_mk {b : B} (p : P b) (w : 𝕃 k) :
     frameEquiv p (AssociatedBundle.mk Circle p w : PowerBundle P k b) =
       CharacterLine.toComplex _ w := by
   rw [frameEquiv_apply_mk, PrincipalBundle.division_self, Circle.coe_one, one_zpow, one_mul]
 
 /-- The vector of coordinate `w` in the frame `[p, 1]` is the class `[p, w]`, with `w` seen in
-the model fibre `PowerModel k`. -/
+the model fibre `CharacterLine (ContinuousMonoidHom.id Circle ^ k)`. -/
 @[simp]
 theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
     (frameEquiv (k := k) p).symm w =
@@ -241,7 +244,7 @@ theorem pairFrameEquiv_symm_apply {b : B} (p : P b) (w : ℂ × ℂ) :
 /-- Every point `[p, x]` of a fibre of `PowerBundle P k` is a multiple of `[p₀, 1]`, for any point
 `p₀` of the same fibre of `P`: the factor is `g ^ k * x`, where `g` is the division of `p`
 by `p₀`, so that `p = p₀ · g`. -/
-theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
+theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : 𝕃 k) :
     AssociatedBundle.mk Circle p x =
       (((PrincipalBundle.division Circle p₀ p : ℂ) ^ k * CharacterLine.toComplex _ x) •
         AssociatedBundle.mk Circle p₀ ((CharacterLine.toComplex _).symm 1) :
@@ -250,9 +253,9 @@ theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
 
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 
-example : VectorBundle ℂ (PowerModel k) (PowerBundle P k) := inferInstance
+example : VectorBundle ℂ (𝕃 k) (PowerBundle P k) := inferInstance
 
-example : VectorBundle ℝ (PowerModel k) (PowerBundle P k) := inferInstance
+example : VectorBundle ℝ (𝕃 k) (PowerBundle P k) := inferInstance
 
 example (b : B) : InnerProductSpace ℂ (PowerBundle P k b) := inferInstance
 
@@ -260,14 +263,14 @@ example (b : B) : InnerProductSpace ℝ (PowerBundle P k b) := inferInstance
 
 example (b : B) : IsScalarTower ℝ ℂ (PowerBundle P k b) := inferInstance
 
-example : ContinuousFiberNorm (PowerModel k) (PowerBundle P k) := inferInstance
+example : ContinuousFiberNorm (𝕃 k) (PowerBundle P k) := inferInstance
 
-example {b : B} (p : P b) (z w : PowerModel k) :
+example {b : B} (p : P b) (z w : 𝕃 k) :
     ⟪(AssociatedBundle.mk Circle p z : PowerBundle P k b), AssociatedBundle.mk Circle p w⟫_ℂ =
       ⟪z, w⟫_ℂ :=
   AssociatedBundle.inner_mk p z w
 
-example {b : B} (p : P b) (z : PowerModel k) :
+example {b : B} (p : P b) (z : 𝕃 k) :
     ‖(AssociatedBundle.mk Circle p z : PowerBundle P k b)‖ = ‖z‖ :=
   AssociatedBundle.norm_mk p z
 
@@ -283,20 +286,20 @@ variable {n : ℕ∞ω} {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ
 
 /-- For a smooth principal `Circle`-bundle, `PowerBundle P k` is a smooth real vector bundle. -/
 instance contMDiffVectorBundle :
-    ContMDiffVectorBundle n (PowerModel k) (PowerBundle P k) IB :=
+    ContMDiffVectorBundle n (𝕃 k) (PowerBundle P k) IB :=
   AssociatedBundle.contMDiffVectorBundle (𝓡 1)
 
-example : IsContMDiffRiemannianBundle IB n (PowerModel k) (PowerBundle P k) := inferInstance
+example : IsContMDiffRiemannianBundle IB n (𝕃 k) (PowerBundle P k) := inferInstance
 
 /- The smooth circle bundle of `Hermitian/CircleBundle.lean` applies to `PowerBundle P k` with its
 own fibre instances, those of Tau Ceti's associated-bundle metric. -/
 example [IsManifold IB n B] :
     ContMDiffFiberBundle n Circle
-      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle P k) ℂ) IB (𝓡 1) :=
+      (OrthonormalFrameBundle.Fiber ℂ (𝕃 k) (PowerBundle P k) ℂ) IB (𝓡 1) :=
   Bundle.contMDiffFiberBundle_circleFiber
 
 example [IsManifold IB n B] [IB.Boundaryless] [FiniteDimensional ℝ EB] (hn : 1 ≤ n) (z : Circle)
-    {b : B} (φ : OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle P k) ℂ b) :
+    {b : B} (φ : OrthonormalFrameBundle.Fiber ℂ (𝕃 k) (PowerBundle P k) ℂ b) :
     Bundle.circleBundleDiffeomorph IB hn (ManifoldTotalSpace.homeomorph _ _ ⟨b, op z • φ⟩) =
       z • Bundle.circleBundleDiffeomorph IB hn (ManifoldTotalSpace.homeomorph _ _ ⟨b, φ⟩) :=
   Bundle.circleBundleDiffeomorph_op_smul hn z φ
@@ -325,7 +328,7 @@ def powerOneEquiv (b : B) : PowerBundle (Fiber ℂ F V ℂ) 1 b ≃ₗᵢ[ℂ] V
 
 /-- `powerOneEquiv` sends the class `[φ, z]` to `φ z`. -/
 @[simp]
-theorem powerOneEquiv_mk {b : B} (φ : Fiber ℂ F V ℂ b) (z : PowerModel 1) :
+theorem powerOneEquiv_mk {b : B} (φ : Fiber ℂ F V ℂ b) (z : 𝕃 1) :
     powerOneEquiv F V b (AssociatedBundle.mk Circle φ z) =
       φ.frame (CharacterLine.toComplex _ z) := by
   rw [powerOneEquiv, LinearIsometryEquiv.trans_apply, frameEquiv_apply_mk, zpow_one,
@@ -339,10 +342,10 @@ theorem powerOneEquiv_symm_apply {b : B} (φ : Fiber ℂ F V ℂ b) (w : V b) :
 
 /-- The map of total spaces induced by `powerOneEquiv` is continuous. -/
 theorem continuous_powerOneEquiv :
-    Continuous fun v : TotalSpace (PowerModel 1) (PowerBundle (Fiber ℂ F V ℂ) 1) ↦
+    Continuous fun v : TotalSpace (𝕃 1) (PowerBundle (Fiber ℂ F V ℂ) 1) ↦
       TotalSpace.mk' F v.proj (powerOneEquiv F V v.proj v.snd) := by
   rw [(AssociatedBundle.isOpenQuotientMap_totalSpaceMk_mk Circle (Fiber ℂ F V ℂ)
-    (PowerModel 1)).isQuotientMap.continuous_iff]
+    (𝕃 1)).isQuotientMap.continuous_iff]
   refine (continuous_totalSpace_frame_apply.comp
     (Bundle.isInducing_totalSpaceMk'_circleFiber.continuous.prodMap
       (CharacterLine.toComplex _).continuous)).congr fun ⟨⟨b, φ⟩, z⟩ ↦ ?_
@@ -352,7 +355,7 @@ theorem continuous_powerOneEquiv :
 /-- The map of total spaces induced by the inverse of `powerOneEquiv` is continuous. -/
 theorem continuous_powerOneEquiv_symm :
     Continuous fun v : TotalSpace F V ↦
-      TotalSpace.mk' (PowerModel 1) (E := PowerBundle (Fiber ℂ F V ℂ) 1) v.proj
+      TotalSpace.mk' (𝕃 1) (E := PowerBundle (Fiber ℂ F V ℂ) 1) v.proj
         ((powerOneEquiv F V v.proj).symm v.snd) :=
   continuous_bundle_symm (fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv)
     continuous_powerOneEquiv
@@ -373,8 +376,8 @@ variable {B : Type} [TopologicalSpace B]
 
 /-- The Euler class of `PowerBundle P k` is `k` times that of `PowerBundle P 1`. -/
 theorem complexEulerClass_eq_zsmul (k : ℤ) :
-    complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (CharacterLine.finrank_eq_one _) =
-      k • complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+    complexEulerClass (r := 0) (𝕃 k) (PowerBundle P k) (CharacterLine.finrank_eq_one _) =
+      k • complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
         (CharacterLine.finrank_eq_one _) := by
   rw [PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
     PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
@@ -396,7 +399,7 @@ variable {B F : Type} [TopologicalSpace B]
 frames of a Hermitian line bundle `V`, the Euler class of the bundle of weight one is that of `V`.
 -/
 theorem complexEulerClass_one :
-    complexEulerClass (r := 0) (PowerModel 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
+    complexEulerClass (r := 0) (𝕃 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
         (CharacterLine.finrank_eq_one _) =
       complexEulerClass (r := 0) F V Fact.out :=
   complexEulerClass_eq_of_fiberwise _ _
@@ -406,7 +409,7 @@ theorem complexEulerClass_one :
 the principal `Circle`-bundle of unitary frames of a Hermitian line bundle `V`, the Euler class of
 the bundle of weight `k` is `k` times that of `V`. -/
 theorem complexEulerClass_power (k : ℤ) :
-    complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
+    complexEulerClass (r := 0) (𝕃 k) (PowerBundle (Fiber ℂ F V ℂ) k)
         (CharacterLine.finrank_eq_one _) =
       k • complexEulerClass (r := 0) F V Fact.out := by
   rw [complexEulerClass_eq_zsmul, complexEulerClass_one]
@@ -444,7 +447,7 @@ theorem complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I ∞ F V)
       letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
       letI : IsContinuousRiemannianBundle F V :=
         instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-      complexEulerClass (r := 0) (PowerModel 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
+      complexEulerClass (r := 0) (𝕃 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
         (CharacterLine.finrank_eq_one _) := by
   let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
   let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
@@ -471,7 +474,7 @@ theorem zsmul_complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I �
       letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
       letI : IsContinuousRiemannianBundle F V :=
         instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-      complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
+      complexEulerClass (r := 0) (𝕃 k) (PowerBundle (Fiber ℂ F V ℂ) k)
         (CharacterLine.finrank_eq_one _) := by
   rw [complexEulerClass_eq_of_metric g hI]
   let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
