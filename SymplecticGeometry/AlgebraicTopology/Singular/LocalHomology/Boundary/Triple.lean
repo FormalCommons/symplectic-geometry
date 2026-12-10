@@ -101,6 +101,7 @@ lemma collarSegment_def :
     collarSegment c z = c '' {q | q.1 = z ∧ (q.2 : ℝ) ≤ 1 / 2} :=
   (rfl)
 
+@[simp]
 lemma mem_collarSegment_iff {x : X} :
     x ∈ collarSegment c z ↔ ∃ t : Ico (0 : ℝ) 1, (t : ℝ) ≤ 1 / 2 ∧ c (z, t) = x := by
   rw [collarSegment_def]

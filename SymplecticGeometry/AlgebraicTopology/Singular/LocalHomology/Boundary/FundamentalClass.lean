@@ -351,11 +351,6 @@ abbrev boundaryTriple : TopTriple.{w} :=
     TopTriple.innerPair.obj (boundaryTriple z) ⟶ TopTriple.innerPair.obj (triple z) :=
   boundaryMap z
 
-instance isIso_singularHomologyMap_boundaryTripleInnerMap {A : Type u} [Category.{v} A]
-    [HasCoproducts.{w} A] [Abelian A] (R : A) [T1Space X] (k : ℕ) :
-    IsIso (TopPair.singularHomologyMap (boundaryTripleInnerMap z) R k) :=
-  isIso_singularHomologyMap_boundaryMap R z k
-
 end CollarTriples
 
 section CollarMaps
