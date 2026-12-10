@@ -285,7 +285,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
       (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)).IsNConnected (n + 1) ∧
       ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * n + 1 + 1) (2 * n + 3 + 1)
           (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
-            (PowerModel.finrank_eq_one k))).hom
+            (CharacterLine.finrank_eq_one _))).hom
         (((hσ.volumeOrientation (n := n + 2) hn).toHomologicalOrientation (n := 2 * n + 3)
           (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
         ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
@@ -301,11 +301,11 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
     hρ₀ hη hs ht hn] with k ⟨hsm, hdom, _, _, hconn⟩
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-    rw [PowerModel.finrank_real_eq_two, hn, hE']
+    rw [CharacterLine.finrank_real_eq_two, hn, hE']
     ring
   obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=
     exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-      (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
+      (CharacterLine.finrank_eq_one _) (powerConnection α k) hsm hdom hE hE'
   -- `i` identifies `Z` with the zero set, which carries the connectivity statements.
   let e : Z ≃ₜ {x | s k x = 0} :=
     hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
