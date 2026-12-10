@@ -8,7 +8,13 @@ module
 public import Mathlib.LinearAlgebra.Prod
 
 /-!
-# Injectivity of a linear map with one column added
+# Injectivity of sum maps out of a product
+
+Two submodules `p` and `q` of `M` give the sum map `p.subtype.coprod q.subtype : p × q →ₗ[R] M`,
+`(x, y) ↦ x + y`. It is injective when `p` and `q` are disjoint
+(`Submodule.injective_coprod_subtype_of_disjoint`), by Mathlib's
+`LinearMap.ker_coprod_of_disjoint_range`. Tau Ceti's `Submodule.prodEquivSupOfDisjoint` packages
+the same map as an equivalence onto `p ⊔ q`.
 
 Over a division ring `K`, a linear map `A : V →ₗ[K] W` and a vector `z : W` give the linear map
 `A.coprod (toSpanSingleton K W z) : V × K →ₗ[K] W`, `(v, t) ↦ A v + t • z`. It is injective
@@ -19,6 +25,13 @@ exactly when `A` is injective and `z` is not in the range of `A`
 public section
 
 open Function
+
+/-- The sum map `p × q → M`, `(x, y) ↦ x + y`, of disjoint submodules is injective. -/
+theorem Submodule.injective_coprod_subtype_of_disjoint {R M : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] {p q : Submodule R M} (h : Disjoint p q) :
+    Injective (p.subtype.coprod q.subtype) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range _ _
+    (by rwa [range_subtype, range_subtype]), ker_subtype, ker_subtype, prod_bot]
 
 /-- Over a division ring, the map `(v, t) ↦ A v + t • z` is injective exactly when `A` is
 injective and `z` is not in the range of `A`. -/

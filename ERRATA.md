@@ -236,7 +236,7 @@ Each entry has this form:
 
 ## atlas/almost-complex-structures.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** Chern1955, McDuffSalamon2017.
 
 ### Hypersurfaces of degree zero are empty
 
