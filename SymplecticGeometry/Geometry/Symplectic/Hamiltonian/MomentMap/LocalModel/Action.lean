@@ -364,6 +364,7 @@ theorem contMDiffSMul_strongDual𝔪_prod :
   refine ⟨((D.equivStrongDual𝔪.contDiff.contMDiff.comp (D.contMDiff_repA.comp hA)).prodMk_space
     (D.contMDiff_rep.comp hV)).congr fun p ↦ ?_⟩
   rw [Prod.smul_def, strongDual𝔪DistribMulAction_smul_def, repDistribMulAction_smul]
+  -- The right side is the same pair, written with `Function.comp`.
   rfl
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
