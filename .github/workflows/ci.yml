@@ -228,6 +228,28 @@ jobs:
         uses: ./.github/actions/setup-lean
         with:
           bucket: true
+      # A declaration of the library with the full name of one of Tau Ceti's
+      # stops every file that imports both modules from loading, unless both
+      # are theorems with the same statement, and then the library repeats
+      # Tau Ceti. The build sees that only where a library file imports
+      # both, and it compiles only the Tau Ceti modules that the library
+      # imports, a small part of Tau Ceti. The script reads the names from
+      # the text of the two source trees, Tau Ceti's as Lake has put it in
+      # .lake/packages, in some seconds; it builds and runs nothing of them,
+      # and does not see the names that Lean generates. So main never has a
+      # name that the script reads in both trees, and a move of Tau Ceti
+      # that brings one fails until the library's declaration is removed or
+      # renamed, as the move's issue says. The script is for Node, which the
+      # runner and the agents' jobs both have. A shared name does not stop
+      # the run here: the build goes on, so that a move sees what else
+      # breaks and keeps its build for its next run, and the run's last step
+      # fails it.
+      - name: check that the library shares no name with Tau Ceti
+        id: names
+        continue-on-error: true
+        run: |
+          node .github/name-clashes.mjs --self-test
+          node .github/name-clashes.mjs
       # main's latest build of the library: the latest save of the workflow
       # cache-library, which follows main (`-inc-`) and is a few commits
       # behind, or without one the latest save of any kind. Lake takes a
@@ -580,3 +602,12 @@ jobs:
           compression-level: 0
           # A second attempt of a run replaces the first one's artifact.
           overwrite: true
+      # The check of the names failed above, and the run went on to build.
+      # It fails here, after the steps that keep the build, and says again
+      # which names are shared.
+      - name: fail on a name that the library shares with Tau Ceti
+        if: ${{ !cancelled() && steps.names.outcome == 'failure' }}
+        run: |
+          node .github/name-clashes.mjs --self-test || true
+          node .github/name-clashes.mjs || true
+          exit 1

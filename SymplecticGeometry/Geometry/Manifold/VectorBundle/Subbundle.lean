@@ -10,10 +10,10 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 
 /-!
-# Images, sums and reindexing of smooth subbundles
+# Images, sums, reindexing and restriction of smooth subbundles
 
 Let `V` be a family of subspaces of the fibres of a vector bundle `E` with `C^n` local frames
-(Tau Ceti's `TauCeti.HasLocalContMDiffSubbundleFrames`). This file shows that three operations
+(Tau Ceti's `TauCeti.HasLocalContMDiffSubbundleFrames`). This file shows that four operations
 keep such frames:
 
 * reindexing the frames along an equivalence of index types
@@ -26,7 +26,12 @@ keep such frames:
 * the sum `V ⊔ W` of two such families that meet only in `0` in every fibre
   (`TauCeti.HasLocalContMDiffSubbundleFrames.sup` and, with frames indexed by `Fin (r + s)`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.sup_fin`): a frame of `V` followed by one of `W` is a
-  frame of the sum.
+  frame of the sum;
+* reading `V` inside a family `W ≥ V` with `C^n` local frames, as a family of subspaces of the
+  fibres of the bundle `W` (`TauCeti.HasLocalContMDiffSubbundleFrames.comap_subtype`): a frame of
+  `V` is a frame of it. Its proof adapts that of Tau Ceti's
+  `TauCeti.hasLocalContMDiffSubbundleFrames_comap_range`, where `V` is the bundle of tangent
+  images of an isotropic immersion and `W` that of their Levi orthogonals.
 
 It also shows that, at a zero `x` of a section `σ` of `V` along a map `b`, the linearization of
 `σ` read as a section of `E` (Tau Ceti's `TauCeti.sectionLinearization`) is the linearization of
@@ -170,6 +175,58 @@ theorem contMDiff_totalSpace_projection_of_isCompl
     (hV.contMDiff_totalSpace_projectionOnto_of_isCompl hW hVW)
 
 end IsCompl
+
+section ComapSubtype
+
+variable {𝕜 𝕜' : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕜']
+  [IsRCLikeNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜']
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] {n : ℕ∞ω}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜 𝕜' F]
+  {E : B → Type*} [∀ x, AddCommMonoid (E x)] [∀ x, Module 𝕜 (E x)] [∀ x, Module 𝕜' (E x)]
+  [∀ x, IsScalarTower 𝕜 𝕜' (E x)]
+  [TopologicalSpace (TotalSpace F E)] [∀ x, TopologicalSpace (E x)]
+  [FiberBundle F E] [VectorBundle 𝕜 F E] [VectorBundle 𝕜' F E] [ContMDiffVectorBundle n F E IB]
+  {ι ι' : Type*} [Fintype ι] {V W : Π x, Submodule 𝕜' (E x)}
+
+open Classical in
+/-- **A smooth subbundle read inside a larger smooth subbundle.** Let `W` and `V` be families of
+`𝕜'`-subspaces of the fibres of a `C^n` vector bundle `E` with `C^n` local frames, indexed by `ι`
+(finite) and `ι'`, with `V x ≤ W x` for every `x`. Then the subspaces `V x`, read in `W x`, have
+`C^n` local frames indexed by `ι'` in the bundle `W`, with its structures `hW.fiberBundle`: a
+local frame of `V` is a local frame of them. -/
+theorem comap_subtype (hW : HasLocalContMDiffSubbundleFrames IB n F ι W)
+    (hV : HasLocalContMDiffSubbundleFrames IB n F ι' V) (hVW : ∀ x, V x ≤ W x) :
+    letI := subbundleTopology F (F' := ι → 𝕜') W
+    letI := hW.fiberBundle
+    HasLocalContMDiffSubbundleFrames IB n (ι → 𝕜') ι' (E := fun x ↦ W x)
+      fun x ↦ (V x).comap (W x).subtype := by
+  let := subbundleTopology F (F' := ι → 𝕜') W
+  let := hW.fiberBundle
+  refine hasLocalContMDiffSubbundleFrames_iff.2 fun x ↦ ?_
+  obtain ⟨U, hU, hx, Y, hY, hYs⟩ := hasLocalContMDiffSubbundleFrames_iff.1 hV x
+  -- The frame of `V`, read in `W`; it is zero where it leaves `V`.
+  let Z (i) (y : B) : W y := if hy : Y i y ∈ V y then ⟨Y i y, hVW y hy⟩ else 0
+  have hZ {y : B} (hy : y ∈ U) (i) : (Z i y : E y) = Y i y :=
+    congrArg Subtype.val (dite_eq_left (hY.apply_mem i hy))
+  have hsmooth (i) : ContMDiffOn IB (IB.prod 𝓘(𝕜, ι → 𝕜')) n
+      (fun y ↦ TotalSpace.mk' (ι → 𝕜') (E := fun x ↦ W x) y (Z i y)) U :=
+    hW.contMDiffOn_totalSpace_mk (b := id) (w := fun y ↦ (Z i y : E y)) le_rfl
+      ((hYs i).congr fun y hy ↦ by simp only [hZ hy i, id]) fun y ↦ (Z i y).property
+  have hbasis {y : B} (hy : y ∈ U) : LinearIndependent 𝕜' (Z · y) ∧
+      Submodule.span 𝕜' (range (Z · y)) = (V y).comap (W y).subtype := by
+    -- Both sides are compared through the injective inclusion of `W y` into `E y`.
+    let := Module.addCommMonoidToAddCommGroup 𝕜' (M := E y)
+    have hLz : (W y).subtype ∘ (Z · y) = (Y · y) := funext (hZ hy)
+    refine ⟨LinearIndependent.of_comp (W y).subtype (hLz ▸ hY.linearIndependent hy),
+      Submodule.map_injective_of_injective (Submodule.injective_subtype _) ?_⟩
+    rw [Submodule.map_span, ← range_comp, hLz, hY.span_eq hy, Submodule.map_comap_subtype,
+      inf_eq_right.2 (hVW y)]
+  exact ⟨U, hU, hx, Z, ⟨fun i ↦ (hsmooth i).continuousOn, fun hy ↦ (hbasis hy).1,
+    fun hy ↦ (hbasis hy).2⟩, hsmooth⟩
+
+end ComapSubtype
 
 section Linearization
 

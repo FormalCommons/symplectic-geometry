@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Complementary.Subbundle
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
-import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
+public import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 import TauCeti.Geometry.Manifold.VectorBundle.ConstantRank
@@ -60,13 +60,15 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
 * `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker`: `V^β` has `C^n` local
   frames of size `finrank 𝕜 F - r` when every `V x` meets the kernel of `v ↦ β x v` only in `0`,
   whether or not `V x` and `V^β x` are complementary.
-* `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`,
+* `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`: the same frames when `V x` and `V^β x`
-  are complementary, for instance for a reflexive form nondegenerate on `V x`.
+  meet only in `0`, for instance for a reflexive form nondegenerate on `V x`.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_orthogonal`,
-  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: the
-  projections onto `V` along `V^β` and onto `V^β` along `V` are `C^n` maps from the total space of
-  `E` to those of the subbundles.
+  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: when
+  `V x` and `V^β x` meet only in `0`, so that they are complementary
+  (`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`), the projections onto `V` along `V^β`
+  and onto `V^β` along `V` are `C^n` maps from the total space of `E` to those of the
+  subbundles.
 * `Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton`: in a real `C^n` Riemannian
   bundle, the orthogonal complements `(ℝ ∙ s x)ᗮ` of a nowhere-zero `C^n` section `s` have `C^n`
   local frames. This is the case where `β` is the metric and `V` is spanned by `s`.
@@ -207,7 +209,7 @@ bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre 
 family of subspaces of the fibres with `C^n` local frames of size `r`, such that in every fibre
 `V x` meets the kernel of `v ↦ β x v` only in `0`. Then the `β`-orthogonal of `V` has `C^n`
 local frames of size `finrank 𝕜 F - r`. Unlike
-`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`, `V` may meet its orthogonal, as
+`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`, `V` may meet its orthogonal, as
 an isotropic subspace does for a nondegenerate form. -/
 theorem orthogonal_of_disjoint_ker [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
@@ -268,18 +270,19 @@ theorem orthogonal_of_disjoint_ker [FiniteDimensional 𝕜 F]
 /-- **Smooth frames of the `β`-orthogonal of a smooth subbundle.** Let `β` be a `C^n` field of
 bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre `F`, and `V` a
 family of subspaces of the fibres with `C^n` local frames of size `r`, such that `V x` and its
-`β x`-orthogonal are complementary in every fibre. Then the `β`-orthogonal of `V` has `C^n`
-local frames of size `finrank 𝕜 F - r`. -/
-theorem orthogonal_of_isCompl [FiniteDimensional 𝕜 F]
+`β x`-orthogonal meet only in `0` in every fibre. Then the `β`-orthogonal of `V` has `C^n`
+local frames of size `finrank 𝕜 F - r`, and it is complementary to `V` in every fibre
+(`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`). -/
+theorem orthogonal_of_disjoint [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
     (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hc : ∀ x, IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
+    (hc : ∀ x, Disjoint (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
     HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
   hV.orthogonal_of_disjoint_ker hβ fun x ↦
     have := VectorBundle.finiteDimensional 𝕜 F E x
-    LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal (hc x).disjoint
+    LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal (hc x)
 
 /-- **Smooth frames of the orthogonal of a smooth subbundle for a reflexive form.** Let `β` be a
 `C^n` field of reflexive bilinear forms (for instance symmetric or alternating ones) on a `C^n`
@@ -295,48 +298,60 @@ theorem orthogonal [FiniteDimensional 𝕜 F]
     (hnd : ∀ x, (LinearMap.BilinForm.restrict (β x).toLinearMap₁₂ (V x)).Nondegenerate) :
     HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
-  hV.orthogonal_of_isCompl hβ fun x ↦
+  hV.orthogonal_of_disjoint hβ fun x ↦
     have := VectorBundle.finiteDimensional 𝕜 F E x
-    LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)
+    (LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)).disjoint
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 
 /-- **The `β`-orthogonal projection onto a smooth subbundle is smooth.** Under the hypotheses of
-`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`, the projection of `E` onto `V`
-along its `β`-orthogonal is a `C^n` map from the total space of `E` to that of the subbundle
-`V`. -/
+`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`, `V x` and its `β x`-orthogonal
+are complementary (`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`), and the projection of
+`E` onto `V` along its `β`-orthogonal is a `C^n` map from the total space of `E` to that of the
+subbundle `V`. -/
 theorem contMDiff_totalSpace_projectionOnto_orthogonal [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
     (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hc : ∀ x, IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
+    (hc : ∀ x, Disjoint (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
     letI := subbundleTopology F (F' := Fin r → 𝕜) V
     letI := hV.fiberBundle
+    let hc' (x : B) :
+        IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x)) :=
+      have := VectorBundle.finiteDimensional 𝕜 F E x
+      LinearMap.BilinForm.isCompl_orthogonal_of_disjoint (hc x)
     ContMDiff (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, Fin r → 𝕜)) n
-      (fun w : TotalSpace F E ↦ (⟨w.proj, (V w.proj).projectionOnto _ (hc w.proj) w.snd⟩ :
-        TotalSpace (Fin r → 𝕜) fun x ↦ V x)) :=
-  hV.contMDiff_totalSpace_projectionOnto_of_isCompl (hV.orthogonal_of_isCompl hβ hc) hc
+      (fun w : TotalSpace F E ↦ (⟨w.proj, (V w.proj).projectionOnto _ (hc' w.proj) w.snd⟩ :
+        TotalSpace (Fin r → 𝕜) fun x ↦ V x)) := by
+  intro hc'
+  exact hV.contMDiff_totalSpace_projectionOnto_of_isCompl (hV.orthogonal_of_disjoint hβ hc) hc'
 
 /-- **The projection onto the `β`-orthogonal of a smooth subbundle is smooth.** Under the
-hypotheses of `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`, the projection of
-`E` onto the `β`-orthogonal of `V` along `V` is a `C^n` map from the total space of `E` to
-that of the subbundle given by the frames of
-`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`. -/
+hypotheses of `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`, `V x` and its
+`β x`-orthogonal are complementary (`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`), and
+the projection of `E` onto the `β`-orthogonal of `V` along `V` is a `C^n` map from the total
+space of `E` to that of the subbundle given by the frames of
+`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`. -/
 theorem contMDiff_totalSpace_orthogonal_projectionOnto [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
     (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hc : ∀ x, IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
+    (hc : ∀ x, Disjoint (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
     letI := subbundleTopology F (F' := Fin (finrank 𝕜 F - r) → 𝕜)
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x)
-    letI := (hV.orthogonal_of_isCompl hβ hc).fiberBundle
+    letI := (hV.orthogonal_of_disjoint hβ hc).fiberBundle
+    let hc' (x : B) :
+        IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x)) :=
+      have := VectorBundle.finiteDimensional 𝕜 F E x
+      LinearMap.BilinForm.isCompl_orthogonal_of_disjoint (hc x)
     ContMDiff (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, Fin (finrank 𝕜 F - r) → 𝕜)) n
       (fun w : TotalSpace F E ↦ (⟨w.proj, Submodule.projectionOnto _ (V w.proj)
-          (hc w.proj).symm w.snd⟩ :
+          (hc' w.proj).symm w.snd⟩ :
         TotalSpace (Fin (finrank 𝕜 F - r) → 𝕜)
-          fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :=
-  (hV.orthogonal_of_isCompl hβ hc).contMDiff_totalSpace_projectionOnto_of_isCompl hV
-    fun x ↦ (hc x).symm
+          fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) := by
+  intro hc'
+  exact (hV.orthogonal_of_disjoint hβ hc).contMDiff_totalSpace_projectionOnto_of_isCompl hV
+    fun x ↦ (hc' x).symm
 
 end TauCeti.HasLocalContMDiffSubbundleFrames
 
@@ -376,9 +391,9 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton [FiniteDimens
       forall_exists_index, forall_apply_eq_imp_iff, real_inner_smul_left, mul_eq_zero,
       Submodule.mem_orthogonal_singleton_iff_inner_right]
     exact ⟨fun h ↦ (h 1).resolve_left one_ne_zero, fun h _ ↦ Or.inr h⟩
-  have h := hV.orthogonal_of_isCompl hg fun x ↦ by
+  have h := hV.orthogonal_of_disjoint hg fun x ↦ by
     rw [hβ]
-    exact Submodule.isCompl_orthogonal _
+    exact (Submodule.isCompl_orthogonal _).disjoint
   simp only [hβ, hk, Nat.add_sub_cancel] at h
   exact h
 

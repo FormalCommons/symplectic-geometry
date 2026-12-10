@@ -196,9 +196,6 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
   let := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree' hn
   have := h.isManifold_zeroLevel hσ.isNondegenerate hfree' hn
   have := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree' hn
-  have hπ := h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn
-  obtain ⟨η, hη, -⟩ :=
-    h.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback hσ hG hfree' hn
   refine ⟨fun x hx ↦ h.forall_differential_surjective_of_stabilizer_eq_bot hσ.isNondegenerate
       hfree' x (neg_eq_zero.2 hx),
     ⟨h.isManifold_zeroLevel hσ.isNondegenerate hfree' hn,
@@ -207,8 +204,8 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
     h.isCoisotropicMap_coe_zeroLevel hσ.isNondegenerate hfree' hn,
     h.leaf_characteristicFoliation_zeroLevel hfree' hn hσ,
     ⟨h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree' hn,
-      ⟨η, hη.1, hη.2, fun _ hη' ↦ SmoothForm.mpullback_injective_of_surjective hπ.contMDiff
-        Quotient.mk_surjective (fun z ↦ hπ.surjective_mfderiv (by simp) z) (hη'.trans hη.2.symm)⟩⟩,
+      h.exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique hσ hG hfree'
+        hn⟩,
     fun ⟨z⟩ ↦ h.finrank_quotientModelSpace_zeroLevel hσ.isNondegenerate hfree' hn z,
     fun z ↦ ⟨h.map_subtype_ker_restrict_zeroLevel hσ.isNondegenerate z,
       fun _ hη hpull ↦ hσ.isNondegenerate.isSymplectomorphism_reducedSpaceEquivTangentSpace _
