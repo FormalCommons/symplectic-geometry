@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Descent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
 public import TauCeti.LinearAlgebra.LinearMap.Comp
+import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 
 /-!
 # The tangent space of `G ×_K (A × V)` at `[1, 0]` and the linear normal form
@@ -28,9 +29,10 @@ under `dπ` as `D.form` at `(1, 0, 0)`, which on the range of `linearModelMap` i
 Finally, `k ∈ K` fixes `[1, 0]`, so `K` acts on the tangent space there by the differentials
 of `y ↦ k • y`: Tau Ceti's `TauCeti.tangentRepresentationOfMemFixedPoints`, for the action of
 `K` at its fixed point `[1, 0]`. Since `(k • ·) ∘ π = π ∘ c_k` with
-`c_k (g, p) = (k g k⁻¹, k • p)`, it sends `dπ_(1, 0, 0) (ξ, p)` to `dπ_(1, 0, 0) (Ad_k ξ, k • p)`,
-and `linearModelMap` intertwines `dc_k` at `(1, 0, 0)` with the representation of `K` on the
-model.
+`c_k (g, p) = (k g k⁻¹, k • p)`, it sends `dπ_(1, 0, 0) (ξ, p)` to `dπ_(1, 0, 0) (Ad_k ξ, k • p)`
+(Tau Ceti's `TauCeti.BalancedProduct.mfderiv_smul_mfderiv_quotientMk_rightTranslation_one`, at
+the fixed point `0`, on which `k` acts linearly), and `linearModelMap` intertwines `dc_k` at
+`(1, 0, 0)` with the representation of `K` on the model.
 
 The file also splits the tangent space at `[1, 0]` into the directions `dπ_(1, 0, 0) (ξ, 0)`,
 `ξ ∈ 𝔤`, tangent to the orbit of `[1, 0]`, and the fibre directions `dπ_(1, 0, 0) (0, p)`,
@@ -269,49 +271,17 @@ theorem tangentRepresentationOneZero_mkTangentMap (k : K) (y : GroupLieAlgebra I
   let := D.fiberDistribMulAction
   have := D.contMDiffSMul_fiberDistribMulAction
   let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
-  have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := A × V) (I := I)
-    (IZ := 𝓘(ℝ, A × V)) (F := F)
-  have := BalancedProduct.contMDiffSMul_rightTranslation (K := K) (Z := A × V) (I := I)
-    (IZ := 𝓘(ℝ, A × V)) (F := F)
-  have hπ := (BalancedProduct.isSubmersion_mk_toRightTranslation (K := K) (Z := A × V) (I := I)
-    (IZ := 𝓘(ℝ, A × V)) (F := F)).contMDiff.mdifferentiable (by simp)
-  have hk : MDifferentiable 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V)))
-      𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V)))
-      fun y : BalancedProduct K K.RightTranslation (A × V) ↦ (k : G) • y :=
-    (ContMDiffSMul.contMDiff_const_smul (I := I) (n := ∞) (k : G)).mdifferentiable (by simp)
-  have hc : MDifferentiable (I.prod 𝓘(ℝ, A × V)) (I.prod 𝓘(ℝ, A × V))
-      fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2) :=
-    ((contMDiff_mul_left.mul contMDiff_const).prodMap
-      (ContMDiffSMul.contMDiff_const_smul (I := 𝓘(ℝ, F)) (n := ∞) k)).mdifferentiable (by simp)
-  -- `k • [g, p] = [k g k⁻¹, k • p]`, and the map `(g, p) ↦ (k g k⁻¹, k • p)` fixes `(1, 0, 0)`.
-  have hcomp : (fun y : BalancedProduct K K.RightTranslation (A × V) ↦ (k : G) • y) ∘
-      (fun p : G × (A × V) ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2) =
-      (fun p : G × (A × V) ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2) ∘
-        fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2) := by
-    funext p
-    exact BalancedProduct.val_smul_mk_toRightTranslation k p.1 p.2
-  have hfix : (fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2))
-      ((1 : G), ((0 : A), (0 : V))) = ((1 : G), ((0 : A), (0 : V))) :=
-    Prod.ext (by simp) (smul_zero (A := A × V) k)
-  -- The differential of `(g, p) ↦ (k g k⁻¹, k • p)` at `(1, 0, 0)` sends `y` to
-  -- `(Ad_k y.1, k • y.2)`.
-  have hy : (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, A × V)) ((1 : G), ((0 : A), (0 : V)))).symm
-        (adjointRepresentation ℝ I G k y.1, k • y.2) =
-      mfderiv (I.prod 𝓘(ℝ, A × V)) (I.prod 𝓘(ℝ, A × V))
-        (fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2))
-        ((1 : G), ((0 : A), (0 : V)))
-        ((tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V)))).symm y) := by
-    rw [D.fiberDistribMulAction_smul]
-    exact (tangentSpaceProdEquiv_symm_apply _ _).trans
-      ((D.tangentSpaceProdEquiv_mfderiv_conj_smul_one_zero k
-        ((tangentSpaceProdEquiv _).apply_symm_apply y)).symm.trans
-        (tangentSpaceProdEquiv_apply _ _))
-  rw [tangentRepresentationOneZero_apply, mkTangentMap_apply, mkTangentMap_apply,
-    ← mfderiv_comp_apply_of_eq (x := ((1 : G), ((0 : A), (0 : V))))
-      (y := BalancedProduct.mk K (K.toRightTranslation (1 : G)) ((0 : A), (0 : V))) (hk _) (hπ _)
-      rfl, hcomp,
-    mfderiv_comp_apply_of_eq _ (hπ _) (hc _) hfix]
-  exact congrArg _ hy.symm
+  -- This is Tau Ceti's isotropy action at `[1, z₀]`, for `z₀ = 0`, on which `k` acts linearly.
+  rw [tangentRepresentationOneZero_apply, mkTangentMap_apply, mkTangentMap_apply]
+  refine (BalancedProduct.mfderiv_smul_mfderiv_quotientMk_rightTranslation_one (I := I)
+    (IZ := 𝓘(ℝ, A × V)) (F := F) k (smul_zero (A := A × V) k) _).trans ?_
+  rw [D.mfderiv_fiberDistribMulAction_const_smul, adjointRepresentation_apply]
+  have hy := tangentSpaceProdEquiv_symm_apply (I := I) (J := 𝓘(ℝ, A × V))
+    ((1 : G), ((0 : A), (0 : V))) y
+  rw [hy]
+  exact congrArg _ (tangentSpaceProdEquiv_symm_apply (I := I) (J := 𝓘(ℝ, A × V))
+    ((1 : G), ((0 : A), (0 : V))) _).symm
+
 
 /-- **`linearModelEquiv` is equivariant.** `linearModelEquiv` takes the action of `k ∈ K` on the
 linear normal form model to the tangent representation of `K` at `[1, 0]`, the differential at

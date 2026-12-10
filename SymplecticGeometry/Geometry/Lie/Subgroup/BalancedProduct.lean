@@ -6,14 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.Subgroup.BalancedProduct
+import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 public import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Lie.Exponential.Derivative
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
-import TauCeti.LinearAlgebra.LinearMap.Comp
-import TauCeti.LinearAlgebra.Submodule.Compl
 
 /-!
 # The vertical directions of the projection `G × Z → G ×_K Z`
@@ -61,10 +60,9 @@ an injective linear map `j : C → Lie(G)` whose image is a complement of the Li
 the map `(w, p) ↦ [exp (j w), p]` from `C × Z` is a local diffeomorphism at `(0, z)`. It is `π`
 after `(w, p) ↦ (exp (j w), p)`, whose differential at `(0, z)` is `(w, q) ↦ (j w, q)`, since
 `w ↦ exp (j w)` has differential `j` at `0` (`hasMFDerivAt_mulInvariantExp_comp_zero`).
-At such a `z`, the kernel of `dπ` at `(1, z)` is `𝔨 × 0`, where `𝔨` is the image of `Lie(K)` in
-`Lie(G)`, and the image `j C × T_z Z` of that differential is a complement of it. Since `dπ` is
-onto, their composite is bijective by Tau Ceti's `LinearMap.bijective_comp_iff`, and the inverse
-function theorem applies again.
+Followed by `dπ` at `(1, z)`, that differential is bijective: this is Tau Ceti's
+`TauCeti.BalancedProduct.tangentEquivOfIsCompl`, the coordinates `(w, q) ↦ dπ (j w, q)` on the
+tangent space at `[1, z]`. So the inverse function theorem applies again.
 
 ## Main results
 
@@ -81,9 +79,6 @@ function theorem applies again.
   the lift at `[1, z]`, composed with `dπ`, is `(ξ, v) ↦ ξ_M(ι z) + dι v`.
 * `TauCeti.BalancedProduct.mfderiv_quotientMk_apply_eq_zero_of_forall_mem`: at a `K`-fixed point,
   `dπ` kills the directions of `Lie(G)` whose one-parameter subgroups lie in `K`.
-* `TauCeti.BalancedProduct.ker_mfderiv_mk_toRightTranslation_one_of_forall_smul_eq`: at a
-  `K`-fixed point `z`, the kernel of `dπ` at `(1, z)` on `G × Z` is `𝔨 × 0`, with `𝔨` the image of
-  `Lie(K)`.
 * `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one`: the inverse
   function theorem for the lift at `[1, z]`, in terms of its differential composed with `dπ`.
 * `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`,
@@ -264,26 +259,6 @@ theorem mfderiv_quotientMk_apply_eq_zero_of_forall_mem [T2Space G] (hz : ∀ k :
   exact congrArg _ (Prod.ext (one_smul ℝ ξ).symm rfl)
 
 variable (F) in
-/-- **The vertical space at a fixed point.** If `z` is fixed by `K`, the kernel of the
-differential at `(1, z)` of the projection `G × Z → G ×_K Z` is `𝔨 × 0`, where `𝔨` is the image
-of the Lie algebra of `K` in `Lie(G)`: the fundamental vector fields of `K` on `Z` vanish at `z`. -/
-theorem ker_mfderiv_mk_toRightTranslation_one_of_forall_smul_eq (hz : ∀ k : K, k • z = z) :
-    letI := rightTranslationChartedSpace K Z I IZ F
-    (mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
-      (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) ((1 : G), z)).ker =
-      (LinearMap.range (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap).prod ⊥ := by
-  let _ := rightTranslationChartedSpace K Z I IZ F
-  ext u
-  rw [mem_ker_mfderiv_mk_toRightTranslation_iff]
-  simp only [mulInvariantVectorField_one, fundamentalVectorField_eq_zero_of_forall_smul_eq hz]
-  constructor
-  · rintro ⟨ξ, rfl⟩
-    exact ⟨neg_mem ⟨ξ, rfl⟩, (Submodule.mem_bot ℝ).2 rfl⟩
-  · rintro ⟨⟨ξ, hξ⟩, hb⟩
-    refine ⟨-ξ, Prod.ext ?_ ((Submodule.mem_bot ℝ).1 hb)⟩
-    rw [map_neg, neg_neg, ← hξ, ContinuousLinearMap.coe_coe]
-
-variable (F) in
 /-- **The inverse function theorem for the lift at `[1, z]`.** Let `z` be fixed by `K`, and let the
 `K`-equivariant map `ι` be smooth on an open neighbourhood of `z`. If the differential of the lift
 `[g, z] ↦ g • ι z` at `[1, z]`, composed with that of the projection `π : G × Z → G ×_K Z` at
@@ -415,18 +390,11 @@ theorem isLocalDiffeomorphAt_mk_mulInvariantExp [T2Space G] (hj : Injective j)
       (φ (0, z)) P := by
     rw [hφ0]
     exact (hπ.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
-  -- The derivative `(w, q) ↦ (j w, q)` of `φ` has image `j C × T_z Z`, a complement of the kernel
-  -- `𝔨 × 0` of the surjective map `P`.
-  have hbij : Bijective (P.comp (j.prodMap (ContinuousLinearMap.id ℝ EZ))) := by
-    -- As a linear map, `P.comp (j.prodMap id)` is `P ∘ₗ (j.prodMap id)`
-    -- (`ContinuousLinearMap.coe_comp`). The domain of `P` is the tangent space, a type synonym of
-    -- `E × EZ`, so `rw` cannot rewrite the range of `j.prodMap id` or the kernel of `P` inside
-    -- `IsCompl`; `erw` can.
-    refine LinearMap.bijective_comp_iff.2 ⟨hj.prodMap injective_id, ?_,
-      hπ.surjective_mfderiv (by simp) ((1 : G), z)⟩
-    erw [ContinuousLinearMap.coe_prodMap, ContinuousLinearMap.coe_id, LinearMap.range_prodMap,
-      LinearMap.range_id, ker_mfderiv_mk_toRightTranslation_one_of_forall_smul_eq F hz]
-    exact hcompl.symm.prod isCompl_top_bot
+  -- The derivative `(w, q) ↦ (j w, q)` of `φ`, followed by `P`, is bijective: it is Tau Ceti's
+  -- tangent coordinates `tangentEquivOfIsCompl` at the fixed point `z`.
+  have hbij : Bijective (P.comp (j.prodMap (ContinuousLinearMap.id ℝ EZ))) :=
+    (congrArg Bijective (funext (tangentEquivOfIsCompl_apply (F := F) (IZ := IZ) hz hj hcompl))).mp
+      (tangentEquivOfIsCompl F (IZ := IZ) hz (φ := j.toLinearMap) hj hcompl).bijective
   -- `hbij` is about `P` on the tangent space at `(1, z)`, the chain rule about the tangent space
   -- at `φ (0, z)`; both are `E × EZ` by definition, so `exact` closes the goal.
   exact isLocalDiffeomorphAt_of_bijective_mfderiv (f := π ∘ φ)

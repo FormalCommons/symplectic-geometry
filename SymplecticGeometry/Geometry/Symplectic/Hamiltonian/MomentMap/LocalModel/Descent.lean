@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
-
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
+import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 
 /-!
 # The descent of the local model's form to `G ×_K (A × V)`
@@ -45,7 +45,8 @@ algebra of `K` the projection `proj𝔪` vanishes and `proj𝔨` is a left inver
 * `SymplecticGeometry.LocalModelData.isMomentMap_mpullback_snd_constSmooth`: the restriction of
   the covectors to the Lie algebra of `K` is a moment map of the action of `K` on `A × V`.
 * `SymplecticGeometry.LocalModelData.mem_ker_mfderiv_mk_one_zero_iff`: at `(1, 0, 0)`, the
-  vertical directions are the vectors `(ξ, 0, 0)` with `ξ ∈ 𝔥`.
+  vertical directions are the vectors `(ξ, 0, 0)` with `ξ ∈ 𝔥`, by Tau Ceti's
+  `TauCeti.BalancedProduct.mfderiv_quotientMk_rightTranslation_one_eq_zero_iff`.
 * `SymplecticGeometry.LocalModelData.mpullback_mk_balancedProductInducedForm`,
   `SymplecticGeometry.LocalModelData.eval₂_balancedProductInducedForm_mfderiv_mk`: the descended
   form pulls back to `D.form` along `G × (A × V) → G ×_K (A × V)`, and its values on images of
@@ -147,11 +148,11 @@ theorem mem_ker_mfderiv_mk_one_zero_iff [I.Boundaryless]
   have := D.contMDiffSMul_fiberDistribMulAction
   let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
   -- `K` fixes `0 ∈ A × V`, and the image of its Lie algebra in `𝔤` is `𝔥`.
-  rw [BalancedProduct.ker_mfderiv_mk_toRightTranslation_one_of_forall_smul_eq F
-    (fun k ↦ smul_zero k), D.range_groupLieAlgebraMap_subtype, tangentSpaceProdEquiv_apply]
-  -- The two memberships differ only in reading `u` as a vector of `TangentSpace` or of
-  -- `E × (A × V)`, which agree by definition.
-  exact Iff.rfl
+  refine LinearMap.mem_ker.trans
+    ((BalancedProduct.mfderiv_quotientMk_rightTranslation_one_eq_zero_iff (I := I)
+      (IZ := 𝓘(ℝ, A × V)) (F := F) (fun k ↦ smul_zero k) u).trans ?_)
+  rw [tangentSpaceProdEquiv_apply, ← D.range_groupLieAlgebraMap_subtype]
+  exact and_comm.trans (and_congr Iff.rfl (Submodule.mem_bot ℝ).symm)
 
 
 /-! ### The descended form, read on `G × (A × V)` -/
