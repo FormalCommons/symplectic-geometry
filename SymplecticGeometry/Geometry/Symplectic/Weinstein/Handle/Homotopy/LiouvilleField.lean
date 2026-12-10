@@ -28,12 +28,12 @@ import TauCeti.Geometry.Manifold.Morse.Lemma
 Let `(ω, X, f)` be a Weinstein structure on `M`, `p` a point of `M`, and `X'` a smooth Liouville
 field of `ω` on an open set `U ∋ p`, gradient-like for `f` near `p`. This file proves, with `ω`
 and `f` fixed, that `X` can be deformed through a Weinstein homotopy `t ↦ (ω, Y t, f)` that
-starts at `X`, stays equal to `X` off a compact subset of `U`, and ends equal to `X'` near `p`,
+starts at `X`, stays equal to `X` off a compact subset of `U`, and is the segment
+`(1 - t) X + t X'` near `p` at every time `t`, so that it ends equal to `X'` there,
 provided that `f` has a good normal form at `p`: a Morse–Bott chart (in particular a Morse chart)
 or a birth–death chart. These are steps 1 and 2 of the proof of Lemma 12.9 of
-[CieliebakEliashberg2012], for an isotropic submanifold that is a point. The book's lemma, for an
-isotropic submanifold of positive dimension on which the fields differ, and with the field equal
-to `(1 - t) X + t X'` near a given compact subset at every time `t`, is not proved here.
+[CieliebakEliashberg2012], for an isotropic submanifold that is a point. The book's lemma for an
+isotropic submanifold of positive dimension on which the fields differ is not proved here.
 
 The proof follows the book. In a chart `e` at `p`, the difference `X' - X` is the Hamiltonian
 field of a function `H` with `H p = 0` and `|H| ≤ A ‖z‖ ‖Df̃‖`
@@ -53,7 +53,8 @@ logarithmic cut-off `β` of
   constant independent of `t`, by the choice of `β`; with `Y t = X` off the compact set, this
   makes `Y t` gradient-like (`IsGradientLike.of_eqOn_compl_of_mul_le_fderiv_comp_symm`);
 * near `p`, where `β = 1`, `Y 1` and `X + X_H = X'` have the same reading in the chart, so they
-  agree (`OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`).
+  agree (`OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`); so `X_G = X' - X`
+  there, and `Y t = (1 - t) X + t X'`.
 
 The function stays `f`. The homotopy is assembled by
 `IsWeinsteinStructure.isWeinsteinHomotopy_add_smul_hamiltonianVectorField`, the case `a = 1`,
@@ -73,7 +74,8 @@ complex structure compatible with `ω` (`TauCeti.SmoothTwoForm.IsNondegenerate.e
 in which `‖X_β‖ = ‖dβ‖` (`TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`),
 so the cut-off of `IsCompact.exists_cutoff_of_forall_eq_zero`, with `|H| ‖dβ‖` small, makes it
 small. Then `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add`
-keeps the fields gradient-like near `Δ`; away from the support of `β` they equal `X`.
+keeps the fields gradient-like near `Δ`; away from the support of `β` they equal `X`, and
+where `β = 1` they are `(1 - t) X + t X'`.
 
 ## Main results
 
@@ -190,8 +192,8 @@ of `ω` to `U`, and `Y'` a field on `M` equal to `X'` on `U` and gradient-like f
 Let `e` be a chart of the maximal atlas with `e p = 0` in which `f` agrees on the target with a
 function `F : E → ℝ` with `‖DF(s z)‖ ≤ K ‖DF(z)‖` for `s ∈ [0, 1]`. Then there is a family
 `Y t`, `t ∈ [0, 1]`, of fields such that `t ↦ (ω, Y t, f)` is a Weinstein homotopy, `Y 0 = X`,
-every `Y t` equals `X` off one compact subset of `U`, and `Y 1` equals `Y'` (that is, `X'`)
-near `p`. -/
+every `Y t` equals `X` off one compact subset of `U`, and near `p` every `Y t` is
+`(1 - t) X + t Y'` (so `Y 1` equals `Y'`, that is, `X'`, there). -/
 theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     (hW : IsWeinsteinStructure ω X f) {p : M} {U : Opens M} (hp : p ∈ U)
     {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
@@ -206,7 +208,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   classical
   have := hW.isProperMap.sigmaCompactSpace
   have hωc := hW.isSymplectic.isClosed
@@ -259,17 +261,25 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
       hCc.isClosed (image_mono hCb) (fun _ _ ↦ rfl) (fun x hx ↦ hYC t x hx) fun z hz ↦ by
         rw [hYe t z hz]
         exact hβY t t.property z hz
+  -- Near `p`, the cut-off is `1`, so `Y 1` and `Y'` have the same reading in the chart.
+  have hY1 : ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+    refine e.eventuallyEq_of_eventually_mfderiv_apply_eq he₁ hpe ?_
+    rw [hep]
+    filter_upwards [ball_mem_nhds (0 : E) hr₀, hβ1.eventually_nhds] with z hz hβz
+    have hD : fderiv ℝ (β * (H ∘ e.symm)) z = fderiv ℝ (H ∘ e.symm) z :=
+      Filter.EventuallyEq.fderiv_eq (by filter_upwards [hβz] with w hw; simp [hw])
+    rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply, hY, hYe _ z hz,
+      Set.Icc.coe_one, one_smul, hD, ← (h z hz).2.2.1, add_sub_cancel]
   refine ⟨Y, hW.isWeinsteinHomotopy_add_smul_hamiltonianVectorField hGs
       (hCc.of_isClosed_subset (isClosed_tsupport G) hGC) hgl,
-      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, ?_⟩
-  -- Near `p`, the cut-off is `1`, so `Y 1` and `Y'` have the same reading in the chart.
-  refine e.eventuallyEq_of_eventually_mfderiv_apply_eq he₁ hpe ?_
-  rw [hep]
-  filter_upwards [ball_mem_nhds (0 : E) hr₀, hβ1.eventually_nhds] with z hz hβz
-  have hD : fderiv ℝ (β * (H ∘ e.symm)) z = fderiv ℝ (H ∘ e.symm) z :=
-    Filter.EventuallyEq.fderiv_eq (by filter_upwards [hβz] with w hw; simp [hw])
-  rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply, hY, hYe _ z hz,
-    Set.Icc.coe_one, one_smul, hD, ← (h z hz).2.2.1, add_sub_cancel]
+      by simp [hY], ⟨C, hCc, (image_mono hCb).trans hsU, fun t x hx ↦ hYC t x hx⟩, fun t ↦ ?_⟩
+  -- So `Z = Y' - X` near `p`, and `Y t = X + t Z` is the segment there.
+  filter_upwards [hY1] with x hx
+  have hZx : Z x = Y' x - X x := by
+    rw [← hx]
+    simp [hY]
+  simp only [hY, Pi.add_apply, Pi.smul_apply, hZx]
+  module
 
 /-- **One cut-off step of interpolating Liouville fields, at a Morse–Bott critical point.** Let
 `(ω, X, f)` be a Weinstein structure on `M` and `φ` a Morse–Bott chart of `f` at `p` (for
@@ -277,7 +287,7 @@ instance a Morse chart, through `TauCeti.MorseChart.toMorseBottChart`). Let `X'`
 Liouville field, on an open `U ∋ p`, of the restriction of `ω` to `U`, and `Y'` a field on `M`
 equal to `X'` on `U` and gradient-like for `f` near `p`. Then there is a Weinstein homotopy
 `t ↦ (ω, Y t, f)` with `Y 0 = X`, every `Y t` equal to `X` off one compact subset of `U`, and
-`Y 1` equal to `Y'` near `p`. -/
+equal to `(1 - t) X + t Y'` near `p`. -/
 theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart
     (hW : IsWeinsteinStructure ω X f) {p : M} (φ : MorseBottChart E f p) {U : Opens M}
     (hp : p ∈ U) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
@@ -289,7 +299,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
     φ.mem_maximalAtlas φ.mem_source φ.apply_self (F := φ.quadratic) (K := 1)
     (fun z hz ↦ φ.eqOn_comp_symm_quadratic hz)
@@ -300,7 +310,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_morseBottChart
 be a smooth Liouville field, on an open `U ∋ p`, of the restriction of `ω` to `U`, and `Y'` a
 field on `M` equal to `X'` on `U` and gradient-like for `f` near `p`. Then there is a Weinstein
 homotopy `t ↦ (ω, Y t, f)` with `Y 0 = X`, every `Y t` equal to `X` off one compact subset of
-`U`, and `Y 1` equal to `Y'` near `p`. -/
+`U`, and equal to `(1 - t) X + t Y'` near `p`. -/
 theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart
     (hW : IsWeinsteinStructure ω X f) {p : M} (φ : BirthDeathChart E f p) {U : Opens M}
     (hp : p ∈ U) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
@@ -312,7 +322,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_birthDeathChart
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   obtain ⟨K, -, hK⟩ := φ.exists_norm_fderiv_normalForm_smul_le
   refine hW.exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas hp hX' hX'ω hY'X' hY'f
     φ.toMorseBottChart.mem_maximalAtlas φ.toMorseBottChart.mem_source
@@ -323,7 +333,8 @@ structure on `M` and `p` a nondegenerate critical point of `f` or the centre of 
 chart of `f`. Let `X'` be a smooth Liouville field, on an open `U ∋ p`, of the restriction of `ω`
 to `U`, and `Y'` a field on `M` equal to `X'` on `U` and gradient-like for `f` near `p`. Then
 there is a Weinstein homotopy `t ↦ (ω, Y t, f)` with `Y 0 = X`, every `Y t` equal to `X` off one
-compact subset of `U`, and `Y 1` equal to `Y'` (that is, `X'`) near `p`. -/
+compact subset of `U`, and equal to `(1 - t) X + t Y'` near `p` (so `Y 1` equals `Y'`, that is,
+`X'`, there). -/
 theorem exists_isWeinsteinHomotopy_field_eq_nhds (hW : IsWeinsteinStructure ω X f) {p : M}
     (hpf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∨ Nonempty (BirthDeathChart E f p))
     {U : Opens M} (hp : p ∈ U) {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
@@ -335,7 +346,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds (hW : IsWeinsteinStructure ω X
     ∃ Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x,
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
-      ∀ᶠ x in 𝓝 p, Y 1 x = Y' x := by
+      ∀ t : unitInterval, ∀ᶠ x in 𝓝 p, Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   rcases hpf with hnd | hbd
   · obtain ⟨φ⟩ := hnd.nonempty_morseChart
       (Eventually.of_forall fun y ↦ hW.isGeneralizedMorse.contMDiff y)
@@ -352,7 +363,8 @@ open set, such that `Y' = X` at the points of `Δ` and of `U ∩ O`, `Y'` is gra
 near each point of `Δ`, and `f` has no critical point in `Δ \ O`. Then for every compact `L ⊆ O`
 there is a family `Y t`, `t ∈ [0, 1]`, of fields such that `t ↦ (ω, Y t, f)` is a Weinstein
 homotopy, `Y 0 = X`, every `Y t` equals `X` off one compact subset of `U` and on one open set
-containing `L`, and `Y 1` equals `Y'` (that is, `X'`) near `Δ`. -/
+containing `L`, and near `Δ` every `Y t` is `(1 - t) X + t Y'` (so `Y 1` equals `Y'`, that is,
+`X'`, there). -/
 theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     (hW : IsWeinsteinStructure ω X f) {U : Opens M} {X' : (x : U) → TangentSpace 𝓘(ℝ, E) x}
     (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X'))
@@ -370,7 +382,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
       IsWeinsteinHomotopy (fun _ ↦ ω) Y (fun _ ↦ f) ∧ Y 0 = X ∧
       (∃ C : Set M, IsCompact C ∧ C ⊆ U ∧ ∀ t, EqOn (Y t) X Cᶜ) ∧
       (∃ O' : Set M, IsOpen O' ∧ L ⊆ O' ∧ ∀ t, EqOn (Y t) X O') ∧
-      ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1), Y 1 x = Y' x := by
+      ∀ t : unitInterval, ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1),
+        Y t x = (1 - (t : ℝ)) • X x + (t : ℝ) • Y' x := by
   classical
   have := hW.isProperMap.sigmaCompactSpace
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
@@ -484,11 +497,14 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     · beta_reduce
       rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hY'O x ⟨hVU hxV, hxO⟩, hHO₁ x hxO₁, sub_self,
         smul_zero, zero_smul, add_zero, smul_zero, add_zero]
-  · -- Near `Δ`, `β = 1`, so `Z = Y' - X` there.
+  · -- Near `Δ`, `β = 1`, so `Z = Y' - X` there, and `X + t Z` is the segment.
+    intro t
     filter_upwards [hβ1.eventually_nhdsSet, V.isOpen.mem_nhdsSet.2 hΔV] with x hx hxV
     have hXβ : ω.hamiltonianVectorField β x = 0 :=
       SmoothTwoForm.hamiltonianVectorField_eq_zero_of_eventuallyEq hx
-    simp [hZV x hxV, hXβ, hx.self_of_nhds]
+    rw [Pi.add_apply, Pi.smul_apply, hZV x hxV, hXβ, hx.self_of_nhds, smul_zero, add_zero,
+      one_smul]
+    module
 
 end IsWeinsteinStructure
 

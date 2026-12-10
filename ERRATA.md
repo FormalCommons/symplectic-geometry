@@ -3173,10 +3173,10 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   a point `p` that is a nondegenerate critical point or the centre of a
   birth–death chart, and
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall`,
-  for a disc on whose points the two fields already agree. Both end at
-  `X_loc` near `K` only at time `1`; they do not say that the fields
-  between are the segment from `X` to `X_loc` near `K`, nor that they stay
-  tangent to a submanifold. The lemma for an isotropic submanifold of
+  for a disc on whose points the two fields already agree. Both give the
+  segment `(1 - t) X + t X_loc` near `K` at every time, stated with a field
+  `Y'` on `M` that equals `X_loc` on its domain; they do not say that the
+  fields stay tangent to a submanifold. The lemma for an isotropic submanifold of
   positive dimension on which the fields differ is neither in the library
   nor in `design/stein-weinstein.md`: the steps that the book takes with it
   (in Propositions 12.12 and 12.14) are taken there by other routes. That
