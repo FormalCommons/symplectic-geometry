@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
-import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # Local cohomology only depends on a neighbourhood of the point
@@ -16,9 +15,9 @@ Let `Y` be a `T1` space, `B ⊆ Y` and `y ∈ B`. The relative singular cohomolo
 with `y ∈ O ⊆ B`, the inclusion `(O, O ∖ {y}) ⟶ (B, B ∖ {y})` is an isomorphism on cohomology, in
 every degree and for all coefficients
 (`TopPair.isIso_singularCohomologyMap_ofSubsetMap_inclusion`), and so injective there
-(`TopPair.injective_singularCohomologyMap_ofSubsetMap_inclusion`). As `{y}` is closed, this is
-excision of `B ∖ O` from `(B, B ∖ {y})`, composed with the homeomorphism between `O` and the
-preimage of `O` in `B`.
+(`TopPair.injective_singularCohomologyMap_ofSubsetMap_inclusion`). As `{y}` is closed in `B`, this
+is Tau Ceti's excision along the open embedding `O ↪ B`
+(`TopPair.isIso_singularCohomologyMap_ofSubsetMap_of_isOpenEmbedding`).
 
 For the neighbourhood `univ` of `y` in `Y` itself, the inclusion `(univ, univ ∖ {y}) ⟶ (Y, Y ∖ {y})`
 is the isomorphism of pairs of the homeomorphism `univ ≃ₜ Y`, so it stays injective on cohomology
@@ -66,32 +65,17 @@ theorem isIso_singularCohomologyMap_ofSubsetMap_inclusion {Y : Type w} [Topologi
         (TopCat.ofHom ⟨Set.inclusion hOB, continuous_inclusion hOB⟩)
         (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
         fun _ hw h ↦ hw (Set.inclusion_injective hOB h)) n) := by
-  set S : Set (TopCat.of B) := {⟨y, hOB hy⟩}
-  set A : Set (TopCat.of B) := Subtype.val ⁻¹' O
-  -- `O`, as the subspace `A` of `B`, is homeomorphic to `O`.
-  let σ : O ≃ₜ A :=
-    { toFun w := ⟨Set.inclusion hOB w, w.property⟩
-      invFun a := ⟨a.val, a.property⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  let τ := ofSubsetIso (X := TopCat.of O) (Y := TopCat.of A) (B := {⟨y, hy⟩}ᶜ)
-    (B' := Subtype.val ⁻¹' Sᶜ) σ fun w ↦ by simp [σ, S, Subtype.ext_iff]
-  have hfac : τ.hom ≫ excisionMap A Sᶜ = ofSubsetMap (X := TopCat.of O) (Y := TopCat.of B)
-      (TopCat.ofHom ⟨Set.inclusion hOB, continuous_inclusion hOB⟩)
-      (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
-      fun _ hw h ↦ hw (Set.inclusion_injective hOB h) := by
-    rw [ofSubsetIso_hom, ← interPairMapOfSubset_eq_excisionMap,
-      interPairMapOfSubset_eq_ofSubsetMap]
-    exact ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ rfl
-  have : IsIso (TopPair.singularCohomologyMap (R := R) (k := k) (M := M) τ.hom n) :=
-    singularCohomologyMapIso_hom (R := R) (k := k) (M := M) τ n ▸
-      (singularCohomologyMapIso R k M τ n).isIso_hom
-  have := isIso_singularCohomologyMap_excisionMap_of_isClosed_subset R k M (U := A) (K := S)
-    (hO.preimage continuous_subtypeVal) isClosed_singleton (singleton_subset_iff.2 hy) n
-  rw [← hfac, singularCohomologyMap_comp]
-  infer_instance
+  -- `(B, B ∖ {y})` is excised to `(O, O ∖ {y})` along the open embedding `O ↪ B`. The instance is
+  -- built first and then matched with the goal: elaborating it against the goal times out.
+  have hf : Topology.IsOpenEmbedding (TopCat.ofHom (X := O) (Y := B)
+      ⟨Set.inclusion hOB, continuous_inclusion hOB⟩) :=
+    Topology.IsOpenEmbedding.inclusion hOB (hO.preimage continuous_subtypeVal)
+  have h := isIso_singularCohomologyMap_ofSubsetMap_of_isOpenEmbedding (R := R) (k := k) (M := M)
+    hf (S := {⟨y, hy⟩}ᶜ) (T := {⟨y, hOB hy⟩}ᶜ)
+    (fun _ hw h ↦ hw (Set.inclusion_injective hOB h))
+    (fun _ hw h ↦ hw (congrArg (Set.inclusion hOB) h)) isClosed_singleton.isOpen_compl
+    (fun _ hw ↦ ⟨⟨y, hy⟩, (of_not_not hw).symm⟩) n
+  exact h
 
 /-- **Restriction to a smaller open neighbourhood is injective on local cohomology.** In a `T1`
 space `Y`, let `O ⊆ B` with `O` open and `y ∈ O`. The inclusion of pairs

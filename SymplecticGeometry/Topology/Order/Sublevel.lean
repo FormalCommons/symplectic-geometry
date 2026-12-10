@@ -11,7 +11,7 @@ public import Mathlib.Topology.Separation.Regular
 public import Mathlib.Topology.Sets.Opens
 import Mathlib.Tactic.Linarith
 /-!
-# Neighbourhoods of a sublevel above a compact band
+# Sublevel sets of continuous functions
 
 Let `𝕜` be a linearly ordered field with the order topology, such as `ℝ`, let `f : X → 𝕜` be
 continuous, and let the band `f⁻¹[a, b]`, `a < b`, be compact. A neighbourhood of the sublevel
@@ -41,6 +41,13 @@ The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSp
 `Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`), and a
 neighbourhood of each point and each set where `f < c` (`Continuous.sublevelOpens_mem_nhds`,
 `Continuous.sublevelOpens_mem_nhdsSet`).
+
+For a continuous `g : M → α` to a linear order with the order-closed topology, such as `ℝ`,
+`Continuous.sublevelBoundary` is the set of points of `{g ≤ c}` outside the image of `{g < c}`,
+that is, those with `g x = c` (`Continuous.mem_sublevelBoundary_iff_eq`); they lie in `{g ≥ c}`
+(`Continuous.mem_preimage_Ici_of_mem_sublevelBoundary`). The inclusion of `{g < c}` into
+`{g ≤ c}` is an open embedding (`Continuous.isOpenEmbedding_inclusion_preimage_Iio`), and
+`{g ≤ c}` is compact when `M` is (`Continuous.compactSpace_setOf_le`).
 -/
 
 public section
@@ -161,5 +168,48 @@ theorem Continuous.sublevelOpens_mem_nhdsSet {X α : Type*} [TopologicalSpace X]
     [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
     {s : Set X} (hs : ∀ x ∈ s, f x < c) : (hf.sublevelOpens c : Set X) ∈ 𝓝ˢ s :=
   (hf.sublevelOpens c).isOpen.mem_nhdsSet.2 fun x hx ↦ hf.mem_sublevelOpens.2 (hs x hx)
+
+namespace Continuous
+
+variable {M α : Type*} [TopologicalSpace M] [LinearOrder α] [TopologicalSpace α]
+  [OrderClosedTopology α] {g : M → α}
+
+/-- For a continuous `g : M → α`, the set of points of the sublevel set `{g ≤ c}` outside the
+image of the open sublevel `{g < c}`; these are the points with `g x = c`
+(`Continuous.mem_sublevelBoundary_iff_eq`). For `α = ℝ`, when `c` is a regular value of a smooth
+`g`, this is the boundary of `{g ≤ c}`. For other `g` it need not be the frontier of `{g ≤ c}`:
+for `g` constant at `c` it is all of `M`. -/
+noncomputable abbrev sublevelBoundary (hg : Continuous g) (c : α) : Set {x | g x ≤ c} :=
+  (range (inclusion (s := (hg.sublevelOpens c : Set M)) (t := {x | g x ≤ c})
+    fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le))ᶜ
+
+/-- A point `x` of `{g ≤ c}` lies on the boundary `hg.sublevelBoundary c` if and only if
+`c ≤ g x`. -/
+theorem mem_sublevelBoundary_iff (hg : Continuous g) {c : α} {x : {x | g x ≤ c}} :
+    x ∈ hg.sublevelBoundary c ↔ c ≤ g x := by
+  simp [Subtype.ext_iff]
+
+/-- A point `x` of `{g ≤ c}` lies in `hg.sublevelBoundary c` if and only if `g x = c`. -/
+theorem mem_sublevelBoundary_iff_eq (hg : Continuous g) {c : α} {x : {x | g x ≤ c}} :
+    x ∈ hg.sublevelBoundary c ↔ g x = c :=
+  hg.mem_sublevelBoundary_iff.trans ⟨x.property.out.antisymm, ge_of_eq⟩
+
+/-- The inclusion of the open set `{g < c}` into `{g ≤ c}` is an open embedding. -/
+theorem isOpenEmbedding_inclusion_preimage_Iio (hg : Continuous g) (c : α) :
+    IsOpenEmbedding (inclusion (s := (hg.sublevelOpens c : Set M)) (t := {x | g x ≤ c})
+      fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le) :=
+  IsOpenEmbedding.inclusion _ ((hg.sublevelOpens c).isOpen.preimage continuous_subtypeVal)
+
+/-- On a compact space, the sublevel set `{g ≤ c}` of a continuous `g` is compact. -/
+theorem compactSpace_setOf_le [CompactSpace M] (hg : Continuous g) (c : α) :
+    CompactSpace {x | g x ≤ c} :=
+  isCompact_iff_compactSpace.1 (isClosed_le hg continuous_const).isCompact
+
+/-- A point of `hg.sublevelBoundary c` lies in `{g ≥ c}`. -/
+theorem mem_preimage_Ici_of_mem_sublevelBoundary (hg : Continuous g) {c : α}
+    {x : {x | g x ≤ c}} (hx : x ∈ hg.sublevelBoundary c) : (x : M) ∈ g ⁻¹' Ici c :=
+  mem_preimage.2 (mem_Ici.2 (hg.mem_sublevelBoundary_iff.1 hx))
+
+end Continuous
 
 end

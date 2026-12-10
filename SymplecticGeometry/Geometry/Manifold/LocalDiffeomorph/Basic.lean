@@ -39,7 +39,7 @@ target of `Λ`, not only at `x`.
   `IsLocalDiffeomorphAt.comp`.
 * `MDifferentiableAt.of_comp_isLocalDiffeomorph`: a map continuous at a point is differentiable
   there when its composite with a local diffeomorphism at the image point is. It is the
-  differentiable counterpart of Tau Ceti's `ContMDiffWithinAt.of_comp_isLocalDiffeomorph`.
+  differentiable counterpart of Tau Ceti's `IsLocalDiffeomorphAt.comp_contMDiffWithinAt_iff`.
 * `IsLocalDiffeomorphAt.exists_tendsto_eventually_eq_comp`: a map that tends to `f x` along a
   filter and is eventually differentiable, such as a curve, lifts through a local diffeomorphism
   `f` at `x` to a map that tends to `x` and is eventually differentiable.
