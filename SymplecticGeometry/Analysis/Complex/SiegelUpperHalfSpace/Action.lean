@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.SlashActions
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.RankOne
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence

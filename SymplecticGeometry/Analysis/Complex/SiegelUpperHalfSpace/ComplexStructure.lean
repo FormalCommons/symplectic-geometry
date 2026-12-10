@@ -84,10 +84,10 @@ McDuff–Salamon prove Lemma 2.5.12 with the transitivity of Exercise 2.5.11, wh
 `TauCeti.SiegelUpperHalfSpace.exists_smul_basePoint_eq`. The formula for `J(Z)` is checked
 directly: for `G` invertible with `G Gᵀ = Y`, the symplectic matrix
 `Φ = !![1, X; 0, 1] !![G, 0; 0, G⁻ᵀ] = !![G, X G⁻ᵀ; 0, G⁻ᵀ]` sends `i𝟙` to `Z`, as in the proof of
-`exists_smul_basePoint_eq`, and `J(Z) = Φ Φᵀ J₀ = Φ J₀ Φ⁻¹`. Since the stabilizer of `i𝟙` consists
-of the symplectic matrices `!![A, B; -B, A]`, which commute with `J₀`
-(`TauCeti.SiegelUpperHalfSpace.mem_stabilizer_basePoint_iff`), this gives `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹`
-for every symplectic `Ψ`, from which equivariance, compatibility and uniqueness follow. The inverse
+`exists_smul_basePoint_eq`, and `J(Z) = Φ Φᵀ J₀ = Φ J₀ Φ⁻¹`. Since an element of the stabilizer
+of `i𝟙` is a realification (`TauCeti.SiegelUpperHalfSpace.realify_siegelFactor_basePoint`), it
+commutes with `J₀` (`Matrix.commute_J_realify`), and this gives `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every
+symplectic `Ψ`, from which equivariance, compatibility and uniqueness follow. The inverse
 is read off the blocks `M₁₁` and `M₂₁` of a compatible structure.
 
 Smoothness is stated in coordinates: `complexStructureMatrix` is smooth on the open set of complex
@@ -143,14 +143,7 @@ theorem complexStructureMatrix_def (Z : Matrix ι ι ℂ) :
 @[simp]
 theorem complexStructureMatrix_I_smul_one :
     complexStructureMatrix (Complex.I • 1 : Matrix ι ι ℂ) = J ι ℝ := by
-  have hre : (Complex.I • 1 : Matrix ι ι ℂ).map Complex.re = 0 := by
-    ext i j
-    by_cases h : i = j <;> simp [h]
-  have him : (Complex.I • 1 : Matrix ι ι ℂ).map Complex.im = 1 := by
-    ext i j
-    by_cases h : i = j <;> simp [h, Matrix.one_apply]
-  rw [complexStructureMatrix_def, hre, him]
-  simp [J]
+  simp [complexStructureMatrix_def, J]
 
 /-- `J(Z)² = -1` for every complex matrix `Z` with invertible imaginary part. -/
 theorem complexStructureMatrix_mul_self {Z : Matrix ι ι ℂ} (hZ : IsUnit (Z.map Complex.im).det) :
@@ -233,24 +226,6 @@ private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHa
   simp only [← Matrix.mul_assoc]
   abel
 
-/-- A symplectic matrix that fixes `i𝟙` commutes with `J₀`. -/
-private theorem commute_J_of_mem_stabilizer {K : GLSymplectic (Fin g) ℝ}
-    (hK : K ∈ MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g)) :
-    Commute (J (Fin g) ℝ) ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
-  obtain ⟨hD, hC⟩ := mem_stabilizer_basePoint_iff.1 hK
-  set M := ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
-  rw [← fromBlocks_toBlocks M, hD, hC]
-  simp only [Commute, SemiconjBy, J, fromBlocks_multiply]
-  simp
-
-/-- The inverse of a symplectic matrix `Φ` is `-J₀ Φᵀ J₀`. -/
-private theorem coe_inv_eq_neg_J_mul_transpose_mul_J (Φ : GLSymplectic (Fin g) ℝ) :
-    ((Φ⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val =
-      -J (Fin g) ℝ * ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ)ᵀ * J (Fin g) ℝ := by
-  have h := SymplecticGroup.coe_inv (GLSymplectic.mulEquivSymplecticGroup (Fin g) ℝ Φ)
-  rwa [← map_inv, GLSymplectic.coe_mulEquivSymplecticGroup,
-    GLSymplectic.coe_mulEquivSymplecticGroup] at h
-
 /-- `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every symplectic matrix `Ψ`. -/
 theorem complexStructureMatrix_smul_basePoint (Ψ : GLSymplectic (Fin g) ℝ) :
     complexStructureMatrix ((Ψ • basePoint : SiegelUpperHalfSpace g) :
@@ -262,9 +237,17 @@ theorem complexStructureMatrix_smul_basePoint (Ψ : GLSymplectic (Fin g) ℝ) :
   set Φ := translationLevi Z G
   have hΦ : Φ • basePoint = Z := translationLevi_smul_basePoint Z hG
   set K := Φ⁻¹ * Ψ
+  -- `K` fixes `i𝟙`, so it is a realification, which commutes with `J₀`.
   have hK : Commute (J (Fin g) ℝ) ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
-    refine commute_J_of_mem_stabilizer (MulAction.mem_stabilizer_iff.2 ?_)
-    rw [mul_smul, ← hZ, ← hΦ, inv_smul_smul]
+    have hKs : K ∈ MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
+        (basePoint : SiegelUpperHalfSpace g) :=
+      MulAction.mem_stabilizer_iff.2 (by rw [mul_smul, ← hZ, ← hΦ, inv_smul_smul])
+    rw [← realify_siegelFactor_basePoint hKs]
+    exact commute_J_realify _
+  -- Mathlib's formula `Φ⁻¹ = -J₀ Φᵀ J₀` for the inverse of a symplectic matrix.
+  have hΦinv := SymplecticGroup.coe_inv (GLSymplectic.mulEquivSymplecticGroup (Fin g) ℝ Φ)
+  rw [← map_inv, GLSymplectic.coe_mulEquivSymplecticGroup,
+    GLSymplectic.coe_mulEquivSymplecticGroup] at hΦinv
   have hΨ : ((Ψ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) =
       ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) *
         ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) := by
@@ -283,7 +266,7 @@ theorem complexStructureMatrix_smul_basePoint (Ψ : GLSymplectic (Fin g) ℝ) :
         complexStructureMatrix_eq_mul_transpose_mul_J Z hG
     _ = ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) * J (Fin g) ℝ *
           ((Φ⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val := by
-        rw [coe_inv_eq_neg_J_mul_transpose_mul_J]
+        rw [hΦinv]
         simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
         rw [← Matrix.mul_assoc (J (Fin g) ℝ) (J (Fin g) ℝ), J_squared, Matrix.neg_mul,
           Matrix.one_mul, Matrix.mul_neg, neg_neg]

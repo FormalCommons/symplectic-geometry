@@ -46,6 +46,7 @@ namespace TauCeti.SiegelUpperHalfSpace
 
 variable {g : ℕ}
 
+/-- The Siegel upper half space is inhabited by its base point `i𝟙`. -/
 instance : Inhabited (SiegelUpperHalfSpace g) := ⟨basePoint⟩
 
 /-! ### The Siegel upper half space in the symmetric matrices -/
