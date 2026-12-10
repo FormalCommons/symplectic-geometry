@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
+import TauCeti.Geometry.Manifold.Projectivization.LineBundle.Tensor
 import SymplecticGeometry.Geometry.Manifold.Complex.HolomorphicTangent
 import SymplecticGeometry.Geometry.Manifold.Projectivization.EulerSequence
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
@@ -29,7 +30,7 @@ class, this file computes the Chern classes of the line bundles `𝒪(k)` (Tau C
 ## Main results
 
 * `Projectivization.chernClass_one_twistCore_add`: `c₁(𝒪(k + l)) = c₁(𝒪(k)) + c₁(𝒪(l))`, from
-  the isomorphism `𝒪(k + l) ≅ 𝒪(k) ⊗ 𝒪(l)` and
+  Tau Ceti's isomorphism `Projectivization.twistTensorEquiv : 𝒪(k) ⊗ 𝒪(l) ≃ 𝒪(k + l)` and
   `SymplecticGeometry.Bundle.chernClass_one_tensorProduct`.
 * `Projectivization.chernClass_one_twistCore`: `c₁(𝒪(k)) = k h` for every `k : ℤ`, and
   `Projectivization.totalChernClass_twistCore`: `c(𝒪(k)) = 1 + k h`.
@@ -69,7 +70,9 @@ theorem chernClass_one_twistCore_add (k l : ℤ) :
       chernClass ℂ (twistCore (𝕜 := ℂ) (n := m) k).Fiber 1 +
         chernClass ℂ (twistCore (𝕜 := ℂ) (n := m) l).Fiber 1 := by
   rw [← chernClass_one_tensorProduct (finrank_self ℂ) (finrank_self ℂ)]
-  exact chernClass_congr _ (continuous_twistCoreTensorEquiv (𝕜 := ℂ) (n := m) k l) 1
+  exact chernClass_congr (fun x ↦ (twistTensorEquiv k l x).symm)
+    ((twistTensorDiffeomorph (𝕜 := ℂ) (n := m) k l).symm.continuous.congr
+      (twistTensorDiffeomorph_symm_apply k l)) 1
 
 /-- **The first Chern class of `𝒪(k)`.** On `ℂℙᵐ`, `c₁(𝒪(k)) = k h`, where `h` is the hyperplane
 class. -/

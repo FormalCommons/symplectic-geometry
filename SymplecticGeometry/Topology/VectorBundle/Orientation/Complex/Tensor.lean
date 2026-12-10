@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
+import TauCeti.Geometry.Manifold.Projectivization.LineBundle.Tensor
 import SymplecticGeometry.AlgebraicTopology.Singular.Nullhomotopic
 
 /-!
@@ -76,8 +77,8 @@ as Euler classes, then gives
 
 For `𝒪(1)`: the Euler class of Tau Ceti's `twistCore 0` is zero
 (`Projectivization.complexEulerClass_twistCore_zero`). Through
-`Projectivization.twistCoreTensorEquiv 1 (-1)`, `twistCore 1 ⊗ twistCore (-1)` is isomorphic to it,
-so `e(𝒪(1)) = -e(𝒪(-1))`, which is the hyperplane class by
+Tau Ceti's `Projectivization.twistTensorEquiv 1 (-1)`, `twistCore 1 ⊗ twistCore (-1)` is isomorphic
+to it, so `e(𝒪(1)) = -e(𝒪(-1))`, which is the hyperplane class by
 `Projectivization.complexEulerClass_twistCore_neg_one`.
 
 ## References
@@ -281,8 +282,9 @@ theorem complexEulerClass_twistCore_one :
     rw [show (1 : ℤ) + -1 = 0 by norm_num]
     exact complexEulerClass_twistCore_zero
   have h := complexEulerClass_eq_of_fiberwise (by simp) (finrank_self ℂ)
-    (φ := twistCoreTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1))
-    (continuous_twistCoreTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1))
+    (φ := fun x ↦ (twistTensorEquiv (𝕜 := ℂ) (n := n) 1 (-1) x).symm)
+    ((twistTensorDiffeomorph (𝕜 := ℂ) (n := n) 1 (-1)).symm.continuous.congr
+      (twistTensorDiffeomorph_symm_apply 1 (-1)))
   rw [h₀, complexEulerClass_tensorProduct (finrank_self ℂ) (finrank_self ℂ)
       .of_compactSpace .of_compactSpace, eq_comm,
     add_eq_zero_iff_eq_neg] at h

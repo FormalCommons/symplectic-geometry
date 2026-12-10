@@ -10,16 +10,16 @@ public import TauCeti.Topology.Algebra.Module.Equiv.Pi
 public import TauCeti.Topology.VectorBundle.Core.Trivial
 public import TauCeti.Geometry.Manifold.VectorBundle.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import SymplecticGeometry.Topology.VectorBundle.Core.ScalarCocycle
 
 import Mathlib.Analysis.Analytic.Polynomial
+import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.Section
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
-# Sums and tensor products of the line bundles `𝒪(k)`
+# Sums of the line bundles `𝒪(k)`
 
 On projective space `ℙ 𝕜 (Fin (n + 1) → 𝕜)`, Tau Ceti's `Projectivization.twistCore k` is the
 line bundle `𝒪(k)`, glued from trivial lines over the standard affine opens along the transition
@@ -53,15 +53,6 @@ polynomials that express sections of `𝒪(d)` in the standard charts.
 * `Projectivization.twistSumCoreCongr k e x`: the isomorphism
   `⨁_{a : κ} 𝒪(k (e a)) ≅ ⨁_{b : κ'} 𝒪(k b)` that reindexes the coordinates along `e : κ ≃ κ'`,
   continuous on total spaces, so that `Option (Fin r)` above can be read as `Fin (r + 1)`.
-* `Projectivization.twistScalarCocycle`: the scalar cocycle of the line bundles `𝒪(k)`, with
-  `twistCore k` equal to its line bundle `lineBundleCore k`
-  (`Projectivization.twistCore_eq_lineBundleCore`).
-* `Projectivization.twistCoreTensorEquiv k l x`: the isomorphism `𝒪(k + l) ≅ 𝒪(k) ⊗ 𝒪(l)` onto
-  Tau Ceti's tensor product bundle, `a ↦ a ⊗ 1` in every standard chart
-  (`Projectivization.tensorProduct_localTriv_twistCoreTensorEquiv`), continuous on total spaces
-  in both directions. It is `SymplecticGeometry.ScalarCocycle.lineBundleCoreTensorEquiv` for
-  `twistScalarCocycle`, and its lemmas are those of `lineBundleCoreTensorEquiv`, transported
-  along `twistCore_eq_lineBundleCore`.
 * `Projectivization.twistCoreZeroTrivialization`: `𝒪(0)` is trivial, by
   `Projectivization.twistTransition_zero` and Tau Ceti's
   `VectorBundleCore.globalTrivializationOfCoordChangeEqId`.
@@ -89,13 +80,13 @@ Mathlib's `Continuous.clm_bundle_apply`. The continuity of the inverse of
 ## References
 
 * [P. Griffiths, J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978], Chapter 1,
-  §1 (the line bundles `𝒪(k)` on projective space and their tensor products).
+  §1 (the line bundles `𝒪(k)` on projective space).
 -/
 
 public noncomputable section
 
 open Bundle Set Topology
-open scoped Manifold ContDiff LinearAlgebra.Projectivization TensorProduct TauCeti.ModuleTopology
+open scoped Manifold ContDiff LinearAlgebra.Projectivization
 
 namespace Projectivization
 
@@ -445,121 +436,6 @@ theorem twistCoreZeroTrivialization_apply
 /-- The trivialization `twistCoreZeroTrivialization` is linear on fibres. -/
 instance : (twistCoreZeroTrivialization (𝕜 := 𝕜) (n := n)).IsLinear 𝕜 :=
   VectorBundleCore.globalTrivializationOfCoordChangeEqId_isLinear _ _
-
-/-! ### Tensor products -/
-
-section Tensor
-
-/-- The scalar cocycle of the line bundles `𝒪(k)`: the standard affine opens, with the preferred
-charts of `twistCore`, and the cocycle `g i j = twistTransition 1 j i`, whose `k`-th powers are
-the transition functions of `𝒪(k)` (`twistCore_eq_lineBundleCore`). -/
-def twistScalarCocycle :
-    SymplecticGeometry.ScalarCocycle 𝕜 (ℙ 𝕜 (Fin (n + 1) → 𝕜)) (Fin (n + 1)) where
-  U := affineOpen
-  isOpen_U := isOpen_affineOpen
-  indexAt := (twistCore 0).indexAt
-  mem_U_indexAt := mem_affineOpen_twistCore_indexAt 0
-  g i j := twistTransition 1 j i
-  continuousOn_g i j :=
-    (contMDiffOn_twistTransition 1 j i 0).continuousOn.mono (inter_comm _ _).subset
-  g_ne_zero hi hj := twistTransition_ne_zero 1 hj hi
-  g_mul_g _ hj _ := twistTransition_mul_twistTransition 1 _ _ hj
-
-@[simp]
-theorem twistScalarCocycle_U :
-    (twistScalarCocycle (𝕜 := 𝕜) (n := n)).U = affineOpen :=
-  (rfl)
-
-@[simp]
-theorem twistScalarCocycle_indexAt (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) :
-    (twistScalarCocycle (𝕜 := 𝕜) (n := n)).indexAt x = (twistCore 0).indexAt x :=
-  (rfl)
-
-@[simp]
-theorem twistScalarCocycle_g (i j : Fin (n + 1)) :
-    (twistScalarCocycle (𝕜 := 𝕜) (n := n)).g i j = twistTransition 1 j i :=
-  (rfl)
-
-/-- The line bundle `𝒪(k)` is the line bundle of `twistScalarCocycle` and `k`. -/
-theorem twistCore_eq_lineBundleCore (k : ℤ) :
-    twistCore k = (twistScalarCocycle (𝕜 := 𝕜) (n := n)).lineBundleCore k := by
-  refine VectorBundleCore.ext (funext fun i ↦ ?_) (funext fun x ↦ ?_)
-    (funext fun i ↦ funext fun j ↦ funext fun x ↦ ?_)
-  · rw [twistCore_baseSet, SymplecticGeometry.ScalarCocycle.lineBundleCore_baseSet,
-      twistScalarCocycle_U]
-  · rw [SymplecticGeometry.ScalarCocycle.lineBundleCore_indexAt, twistScalarCocycle_indexAt,
-      twistCore_indexAt, twistCore_indexAt]
-  · ext
-    rw [twistCore_coordChange_apply,
-      SymplecticGeometry.ScalarCocycle.lineBundleCore_coordChange_apply,
-      twistScalarCocycle_g, twistTransition_def, twistTransition_def, zpow_one]
-
-variable (k l : ℤ)
-
-/-- The fibrewise isomorphism `𝒪(k + l) ≅ 𝒪(k) ⊗ 𝒪(l)`, `a ↦ a ⊗ 1` in every standard chart
-(`tensorProduct_localTriv_twistCoreTensorEquiv`): the isomorphism
-`ScalarCocycle.lineBundleCoreTensorEquiv` of `twistScalarCocycle`. It is continuous on total
-spaces in both directions (`continuous_twistCoreTensorEquiv` and
-`continuous_twistCoreTensorEquiv_symm`). -/
-def twistCoreTensorEquiv (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) :
-    (twistCore (k + l)).Fiber x ≃L[𝕜] (twistCore k).Fiber x ⊗[𝕜] (twistCore l).Fiber x :=
-  -- The fibres of both cores are `𝕜`, so the types agree up to unfolding `Fiber`.
-  twistScalarCocycle.lineBundleCoreTensorEquiv k l x
-
-theorem twistCoreTensorEquiv_def (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) :
-    twistCoreTensorEquiv k l x = twistScalarCocycle.lineBundleCoreTensorEquiv k l x :=
-  (rfl)
-
-/-- `twistCoreTensorEquiv` sends `v` to `v ⊗ 1`. -/
-theorem twistCoreTensorEquiv_apply (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) (v : 𝕜) :
-    twistCoreTensorEquiv k l x v =
-      TensorProduct.tmul 𝕜 (M := (twistCore k).Fiber x) (N := (twistCore l).Fiber x) v (1 : 𝕜) := by
-  rw [twistCoreTensorEquiv_def, twistCore_eq_lineBundleCore k, twistCore_eq_lineBundleCore l]
-  exact twistScalarCocycle.lineBundleCoreTensorEquiv_apply k l x v
-
-/-- The inverse of `twistCoreTensorEquiv` sends `a ⊗ b` to `a * b`. -/
-theorem twistCoreTensorEquiv_symm_apply (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) (a b : 𝕜) :
-    (twistCoreTensorEquiv k l x).symm
-        (TensorProduct.tmul 𝕜 (M := (twistCore k).Fiber x) (N := (twistCore l).Fiber x) a b) =
-      a * b := by
-  rw [twistCoreTensorEquiv_def, twistCore_eq_lineBundleCore k, twistCore_eq_lineBundleCore l]
-  exact twistScalarCocycle.lineBundleCoreTensorEquiv_symm_apply k l x a b
-
-/-- **`twistCoreTensorEquiv` in a standard chart.** Over the standard affine open `U_i`, read
-through the charts `i` of `𝒪(k + l)`, `𝒪(k)` and `𝒪(l)`, `twistCoreTensorEquiv` is
-`a ↦ a ⊗ 1`. -/
-theorem tensorProduct_localTriv_twistCoreTensorEquiv (i : Fin (n + 1))
-    {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)} (hx : x ∈ affineOpen i) (v : 𝕜) :
-    (Pretrivialization.tensorProduct 𝕜 ((twistCore k).localTriv i) ((twistCore l).localTriv i)
-        ⟨x, twistCoreTensorEquiv k l x v⟩).2 =
-      TauCeti.ProjectiveTensor.tmulL 𝕜 𝕜 𝕜 ((twistCore (k + l)).localTriv i ⟨x, v⟩).2 1 := by
-  simp only [twistCoreTensorEquiv_def]
-  rw [twistCore_eq_lineBundleCore k, twistCore_eq_lineBundleCore l,
-    twistCore_eq_lineBundleCore (k + l)]
-  exact twistScalarCocycle.tensorProduct_localTriv_lineBundleCoreTensorEquiv k l hx v
-
-variable [CompleteSpace 𝕜]
-
-/-- `twistCoreTensorEquiv` is continuous on total spaces. -/
-theorem continuous_twistCoreTensorEquiv :
-    Continuous fun p : TotalSpace 𝕜 (twistCore (𝕜 := 𝕜) (n := n) (k + l)).Fiber ↦
-      TotalSpace.mk' (TauCeti.ProjectiveTensor 𝕜 𝕜 𝕜)
-        (E := fun x ↦ (twistCore (𝕜 := 𝕜) (n := n) k).Fiber x ⊗[𝕜] (twistCore l).Fiber x)
-        p.proj (twistCoreTensorEquiv k l p.proj p.snd) := by
-  simp only [twistCoreTensorEquiv_def]
-  rw [twistCore_eq_lineBundleCore k, twistCore_eq_lineBundleCore l,
-    twistCore_eq_lineBundleCore (k + l)]
-  exact twistScalarCocycle.continuous_lineBundleCoreTensorEquiv k l
-
-/-- The inverse of `twistCoreTensorEquiv` is continuous on total spaces. -/
-theorem continuous_twistCoreTensorEquiv_symm :
-    Continuous fun q : TotalSpace (TauCeti.ProjectiveTensor 𝕜 𝕜 𝕜)
-        (fun x ↦ (twistCore (𝕜 := 𝕜) (n := n) k).Fiber x ⊗[𝕜] (twistCore l).Fiber x) ↦
-      TotalSpace.mk' 𝕜 (E := (twistCore (k + l)).Fiber) q.proj
-        ((twistCoreTensorEquiv k l q.proj).symm q.snd) :=
-  TauCeti.continuous_bundle_symm _ (continuous_twistCoreTensorEquiv k l)
-
-end Tensor
 
 end Projectivization
 
