@@ -47,7 +47,9 @@ diffeotopies (`TauCeti.Diffeotopy`), not continuous paths in the diffeomorphism 
 ## References
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], for framed
-  Lagrangian spheres.
+  Lagrangian spheres. Seidel asks that `f₂⁻¹ ∘ f₁` can be deformed in `Diff(Sⁿ)` to an element
+  of `O(n + 1)`, which can also be read with continuous paths; `FramingRel` asks for a smooth
+  isotopy.
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, for smooth isotopies.
 -/
 

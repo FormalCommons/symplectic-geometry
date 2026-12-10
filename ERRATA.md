@@ -167,6 +167,140 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+**Sources not read:** Arnold1995, McDuffSalamon2017, Seidel1997Thesis.
+
+### Dehn twists are built in manifolds without boundary
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the twist along a sphere; [Seidel2003], §1.1 and the
+  paragraph before Proposition 1.11.
+- **Difference:** the page lets $M$ have a boundary, with the sphere $L$ in
+  its interior, and Seidel's manifolds are compact with convex boundary. The
+  milestone `SymplecticGeometry.dehnTwist_isSymplectic_and_framing_invariant`
+  (`DehnTwist/Sphere.lean`) assumes `[I.Boundaryless]`, and so do the
+  theorems on the independence of the choices, such as
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`. For a manifold with
+  boundary they apply to its interior, where the twist and the isotopies
+  have compact support, but the library does not state the passage back to
+  $M$. `design/dehn-twists.md` (*Decisions*) makes this choice.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### Dehn twists are compared by symplectic, not exact, isotopies
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], the paragraph before Proposition 1.11, for
+  *Dehn twist along a framed Lagrangian sphere* in
+  `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel works with an exact Lagrangian sphere in an exact
+  symplectic manifold, and says that the class of the twist in
+  $\pi_0(\mathrm{Symp}^e(M))$, the group of exact symplectic automorphisms
+  that are the identity near the boundary, does not depend on the choices,
+  and that the analogue of his equation (1.8) for the action of an exact
+  Lagrangian holds for the twist. The library's
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and the milestone,
+  join two twists by a compactly supported diffeotopy whose time slices
+  preserve the symplectic form; they do not say that the slices are exact.
+  Each twist is exact on its own
+  (`SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`), but the library
+  has no analogue of (1.8). On the page, too, the class is taken among
+  symplectomorphisms with compact support, with no exactness.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### Framings of a Lagrangian sphere are read with smooth isotopies
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the definition of a framing; [Seidel2003], the
+  paragraph before Proposition 1.11.
+- **Difference:** the page and Seidel call two parametrizations
+  $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
+  inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
+  with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
+  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
+  takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
+  diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
+  (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
+  union of classes of `FramingRel`, and the invariance of the twist under
+  `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
+  the milestone, is weaker than invariance under the path reading. The two
+  agree once a continuous path in the diffeomorphism group can be replaced by
+  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
+  can be read both ways; the experts may say which was meant.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
+  [Seidel1997Thesis] was not read.
+- **Issue:** #16182.
+
+### Model Dehn twists are built for one turn only
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], Lemma 1.8 and equation (1.7), for *Dehn twist
+  along a framed Lagrangian sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel's lemma takes a smooth $R$ that vanishes for large
+  $t$ and satisfies $R(-t)=R(t)-kt$ for small $|t|$, for any integer $k$,
+  and shows that the time-$2\pi$ map of $R(\mu)$ extends to a compactly
+  supported symplectic automorphism $\phi$ of $T^*S^n$ with
+  $\phi^*\theta-\theta=dK$. The library's
+  `SymplecticGeometry.IsTwistProfile` (`DehnTwist/Model.lean`) asks for
+  $k=1$, with the relation for every $t$; `SymplecticGeometry.modelTwist`,
+  `SymplecticGeometry.mpullback_modelTwist_liouvilleForm` and the rest of
+  the file treat that case only, and $k=-1$ only as the inverse
+  (`SymplecticGeometry.coe_modelTwist_symm`). The relation for every $t$
+  loses nothing, since the twist depends only on $R$ restricted to
+  $[0,\infty)$. The
+  page's milestone takes $k=1$, as the library does.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### The canonical form of the cotangent bundle of the sphere has the opposite sign
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*.
+- **Difference:** the page takes $\omega_{\mathrm{can}}=d\lambda_{\mathrm{can}}$
+  on $T^*S^n$ and Hamiltonian vector fields with
+  $\iota(X_H)\omega=-dH$. The library's statements use Tau Ceti's
+  `TauCeti.CotangentBundle.symplecticForm`, which is $-d\lambda$
+  (`symplecticForm_eq_neg_mextDeriv`), and Tau Ceti's
+  `hamiltonianVectorField`, with $\iota(X_H)\sigma=dH$. The two sign changes
+  cancel: the page's $X_H$ for $\omega_{\mathrm{can}}$ is Tau Ceti's for
+  `symplecticForm`, so `SymplecticGeometry.isMIntegralCurve_geodesicFlow` and
+  `SymplecticGeometry.isMIntegralCurve_geodesicFlow_twistProfile` are the
+  page's statements, and the twist moves along the forward geodesic flow, as
+  on the page. A map preserves $\omega_{\mathrm{can}}$ exactly when it
+  preserves `symplecticForm`, so `mpullback_modelTwist_symplecticForm` is the
+  page's symplecticity. Only the chart near the zero section sees the
+  sign: `SymplecticGeometry.CotangentBundle.IsWeinsteinChart`
+  asks that it pull the form of $M$ back to `-symplecticForm`, which is the
+  page's $\omega_{\mathrm{can}}$. The sign of Hamiltonian vector fields on
+  the whole page is the subject of #16167.
+- **Compared with:** the plan.
+- **Issue:** #16182.
+
+### The one framing of a Lagrangian 2-sphere is not proved
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2008], §1a, for *Dehn twist along a framed Lagrangian
+  sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** for a Lagrangian 2-sphere in a closed symplectic
+  4-manifold, Seidel explains that the twist does not depend on the
+  identification of $S^2$ with $L$, since the model twist commutes with
+  $O(3)$ and $\mathrm{Diff}(S^2)$ is homotopy equivalent to $O(3)$ by Smale's theorem.
+  The library proves only that the twist depends on the class of the
+  parametrization under `SymplecticGeometry.FramingRel`, for every $n$; it
+  does not prove that any two parametrizations of a 2-sphere, or of a
+  circle, are related. `DESIGN.md` (part 55) and `design/dehn-twists.md`
+  (*Milestones*) leave this out of the milestone, so that the part does not
+  wait for *Diffeomorphisms of the 2-sphere*. The page mentions the fact
+  among its remarks, not in the statement of the milestone.
+- **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
+  [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
+- **Issue:** #16182.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification

@@ -203,13 +203,18 @@ above, and a closed one-form on the simply connected sphere
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], the paragraph
   before Proposition 1.11 (arXiv version 2): the Dehn twist along a framed Lagrangian sphere.
+  Seidel works with exact Lagrangian spheres in compact exact symplectic manifolds with boundary
+  and compares twists up to isotopy through exact symplectomorphisms; here `M` has no boundary,
+  and the isotopies are through symplectomorphisms that need not be exact.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], 3rd ed.,
   p. 270 (the compactly supported twist).
 * [P. Seidel, *Floer homology and the symplectic isotopy problem*][Seidel1997Thesis], Lemma 2.2:
   the twist does not depend on the profile, up to symplectic isotopy; Proposition 2.3 (for
   `n = 2`): it does not depend on the choices, one of which is a parametrization of the sphere
   up to `O(n + 1)`.
-* [P. Seidel, *Lectures on four-dimensional Dehn twists*][Seidel2008], §1a.
+* [P. Seidel, *Lectures on four-dimensional Dehn twists*][Seidel2008], §1a. For `n = 2` Seidel
+  also explains, by Smale's theorem, why the twist does not depend on the parametrization of the
+  sphere; this file does not prove that.
 -/
 
 public section
