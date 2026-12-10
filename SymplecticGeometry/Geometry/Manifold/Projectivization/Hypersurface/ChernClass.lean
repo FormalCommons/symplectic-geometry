@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Splitting
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Whitney
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
+import TauCeti.Algebra.DirectSum.Pow
 
 /-!
 # Chern classes of a smooth projective hypersurface
@@ -172,7 +173,9 @@ theorem chernClass_tangentSpace (k : ℕ) :
       (∑ j ∈ Finset.range (k + 1), ((n + 2).choose (k - j) : ℤ) * (-(d : ℤ)) ^ j) •
         ((TopCat.of X).evenIntegralCohomologyOf 1 X.hyperplaneClass ^ k) k := by
   rw [← totalChernClass_apply, X.totalChernClass_eq_aeval (N := n + 2 + k + 1) (by omega),
-    TopCat.aeval_evenIntegralCohomologyOf_apply, coeff_tangentPoly (by omega)]
+    DirectSum.aeval_of_one_apply, coeff_tangentPoly (by omega)]
+  -- The two sides use the `ℤ`-action of the module structure and that of the group structure.
+  exact int_smul_eq_zsmul _ _ _
 
 /-- **The first Chern class of a hypersurface.** For a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` of degree
 `d`, `c₁(TX) = (n + 2 - d) ι^* h`.
