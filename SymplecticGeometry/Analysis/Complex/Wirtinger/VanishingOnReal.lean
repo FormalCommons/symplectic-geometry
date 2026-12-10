@@ -89,12 +89,13 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     have hO : (fun z ↦ conjWirtingerDeriv D z) =O[𝓝 x] fun z ↦ ‖z - x‖ ^ N := by
       refine Asymptotics.IsBigO.of_bound (max C 0) ?_
       filter_upwards [hU.mem_nhds hxU] with z hz
-      have him : (e z).2 = (e (z - x)).2 := by rw [map_sub, Prod.snd_sub, hx, sub_zero]
+      have him : (e z).2 = EuclideanSpace.imCLM (z - x) := by
+        rw [EuclideanSpace.imCLM_apply, map_sub, Prod.snd_sub, hx, sub_zero]
       calc _ ≤ max C 0 * ‖(e z).2‖ ^ N := (hC z hz).trans (by gcongr; exact le_max_left _ _)
         _ ≤ max C 0 * ‖‖z - x‖ ^ N‖ := by
             rw [norm_pow, norm_norm, him]
             gcongr
-            exact EuclideanSpace.imCLM_apply (z - x) ▸ EuclideanSpace.norm_imCLM_le (z - x)
+            exact EuclideanSpace.norm_imCLM_le (z - x)
     -- So the derivative of order `k` of `fderiv ℝ D` at `x` takes complex-linear values.
     have hQ := ContDiffAt.iteratedFDeriv_fderiv_apply_I_smul_of_isBigO_conjWirtingerDeriv
       (hDx.of_le (by exact_mod_cast hj)) hO (by omega)

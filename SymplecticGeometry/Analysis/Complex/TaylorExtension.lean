@@ -19,8 +19,8 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 # Truncated Taylor extensions
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
-`y` in `EuclideanSpace ℝ ι'` the two components of Tau Ceti's
-`TauCeti.complexEuclideanEquivRealProd ι' z`. For a map `f : EuclideanSpace ℝ ι' → W` into a
+`y` in `EuclideanSpace ℝ ι'` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z`
+and `EuclideanSpace.imCLM z`; the real point `x + i 0` is `EuclideanSpace.ofRealCLM x`. For a map `f : EuclideanSpace ℝ ι' → W` into a
 complex normed space, the truncated Taylor extension of order `N` is
 `taylorExtension N f (x + i y) = ∑_{j ≤ N} (i ^ j / j!) • D^j f(x) (y, …, y)`,
 the Taylor polynomial of `f` at `x`, of order `N`, evaluated at the imaginary increment `i y`.
@@ -93,45 +93,39 @@ evaluated at the increment `i y`. -/
 noncomputable def taylorExtension (N : ℕ) (f : EuclideanSpace ℝ ι' → W)
     (z : EuclideanSpace ℂ ι') : W :=
   ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
-    iteratedFDeriv ℝ j f (complexEuclideanEquivRealProd ι' z).1
-      (fun _ ↦ (complexEuclideanEquivRealProd ι' z).2)
+    iteratedFDeriv ℝ j f (EuclideanSpace.reCLM z) (fun _ ↦ EuclideanSpace.imCLM z)
 
 theorem taylorExtension_def (N : ℕ) (f : EuclideanSpace ℝ ι' → W) (z : EuclideanSpace ℂ ι') :
     taylorExtension N f z = ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
-      iteratedFDeriv ℝ j f (complexEuclideanEquivRealProd ι' z).1
-        (fun _ ↦ (complexEuclideanEquivRealProd ι' z).2) :=
+      iteratedFDeriv ℝ j f (EuclideanSpace.reCLM z) (fun _ ↦ EuclideanSpace.imCLM z) :=
   (rfl)
 
 /-- On a real point `x + i 0`, the truncated Taylor extension of `f` is `f x`. -/
 @[simp]
 theorem taylorExtension_ofReal (N : ℕ) (f : EuclideanSpace ℝ ι' → W)
     (x : EuclideanSpace ℝ ι') :
-    taylorExtension N f ((complexEuclideanEquivRealProd ι').symm (x, 0)) = f x := by
-  rw [taylorExtension_def, ContinuousLinearEquiv.apply_symm_apply,
-    Finset.sum_eq_single_of_mem 0 (by simp)]
+    taylorExtension N f (EuclideanSpace.ofRealCLM x) = f x := by
+  rw [taylorExtension_def, Finset.sum_eq_single_of_mem 0 (by simp)]
   · simp
   · intro j _ hj
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
-    rw [← Pi.zero_def, ContinuousMultilinearMap.map_zero, smul_zero]
+    rw [EuclideanSpace.imCLM_ofRealCLM, ← Pi.zero_def, ContinuousMultilinearMap.map_zero, smul_zero]
 
 /-- The truncated Taylor extension of order zero is `f` applied to the real part. -/
 @[simp]
 theorem taylorExtension_zero (f : EuclideanSpace ℝ ι' → W) (z : EuclideanSpace ℂ ι') :
-    taylorExtension 0 f z = f (complexEuclideanEquivRealProd ι' z).1 := by
+    taylorExtension 0 f z = f (EuclideanSpace.reCLM z) := by
   simp [taylorExtension_def]
 
 /-- If `f` is `C^(r + N)`, then its truncated Taylor extension of order `N` is `C^r` over `ℝ`. -/
 theorem contDiff_taylorExtension {N : ℕ} {r : WithTop ℕ∞} {f : EuclideanSpace ℝ ι' → W}
     (hf : ContDiff ℝ (r + N) f) : ContDiff ℝ r (taylorExtension N f) := by
-  have hre : ContDiff ℝ r fun z : EuclideanSpace ℂ ι' ↦ (complexEuclideanEquivRealProd ι' z).1 :=
-    (complexEuclideanEquivRealProd ι').contDiff.fst
-  have him : ContDiff ℝ r fun z : EuclideanSpace ℂ ι' ↦ (complexEuclideanEquivRealProd ι' z).2 :=
-    (complexEuclideanEquivRealProd ι').contDiff.snd
   refine ContDiff.sum fun j hj ↦ ContDiff.const_smul _ ?_
   have hD : ContDiff ℝ r (iteratedFDeriv ℝ j f) :=
     hf.iteratedFDeriv_right (add_le_add_right (by exact_mod_cast Finset.mem_range_succ_iff.1 hj) _)
   exact ContinuousMultilinearMap.analyticOnNhd_apply.contDiff.comp
-    ((hD.comp hre).prodMk (contDiff_pi.2 fun _ ↦ him))
+    ((hD.comp EuclideanSpace.reCLM.contDiff).prodMk
+      (contDiff_pi.2 fun _ ↦ EuclideanSpace.imCLM.contDiff))
 
 /-- If `f` is smooth, then so is its truncated Taylor extension of each order, over `ℝ`. -/
 theorem contDiff_infty_taylorExtension {N : ℕ} {f : EuclideanSpace ℝ ι' → W}
@@ -153,7 +147,7 @@ theorem fderiv_taylorExtension_apply_real {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x' (fun _ ↦ y) := by
     funext x'
-    simp [taylorExtension_def, e]
+    simp [taylorExtension_def, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j hj ↦
     (((hf.differentiable_iteratedFDeriv (m := j) (by norm_cast; simp at hj; omega)) x).hasFDerivAt
       |>.continuousMultilinear_apply_const (fun _ ↦ y)).const_smul
@@ -183,7 +177,7 @@ theorem fderiv_taylorExtension_apply_imag {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x (fun _ ↦ y') := by
     funext y'
-    simp [taylorExtension_def, e]
+    simp [taylorExtension_def, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j _ ↦
     (HasFDerivAt.multilinear_comp (f := iteratedFDeriv ℝ j f x) (g := fun _ ↦ id)
       (fun _ ↦ hasFDerivAt_id y)).const_smul (Complex.I ^ j / (j.factorial : ℂ))
@@ -209,7 +203,7 @@ theorem fderiv_taylorExtension_apply_imag {N : ℕ} {f : EuclideanSpace ℝ ι' 
 For `N = 0` this fails: the extension is then constant in the imaginary directions. -/
 theorem fderiv_taylorExtension_ofReal {N : ℕ} (hN : 1 ≤ N) {f : EuclideanSpace ℝ ι' → W}
     (hf : ContDiff ℝ (N + 1) f) (x : EuclideanSpace ℝ ι') :
-    fderiv ℝ (taylorExtension N f) ((complexEuclideanEquivRealProd ι').symm (x, 0)) =
+    fderiv ℝ (taylorExtension N f) (EuclideanSpace.ofRealCLM x) =
       ContinuousLinearMap.complexExtension ι' W (fderiv ℝ f x) := by
   set e := complexEuclideanEquivRealProd ι'
   -- At `y = 0`, only the first-order term of each sum survives.
@@ -223,7 +217,7 @@ theorem fderiv_taylorExtension_ofReal {N : ℕ} (hN : 1 ≤ N) {f : EuclideanSpa
       rw [(iteratedFDeriv ℝ (k + 2) f x).map_coord_zero (1 : Fin (k + 2)) (by simp), smul_zero]
   ext z
   obtain ⟨⟨u, v⟩, rfl⟩ := e.symm.surjective z
-  rw [ContinuousLinearMap.complexExtension_apply_symm,
+  rw [ContinuousLinearMap.complexExtension_apply_symm, EuclideanSpace.ofRealCLM_apply,
     show e.symm (u, v) = e.symm (u, 0) + e.symm (0, v) by rw [← map_add]; simp, map_add,
     fderiv_taylorExtension_apply_real hf, fderiv_taylorExtension_apply_imag hf,
     hsum _ _ (Nat.succ_pos N), hsum _ _ hN]
@@ -237,19 +231,18 @@ Then the truncated Taylor extension of order `N` of `f` has the same real deriva
 extension is then constant in the imaginary directions. -/
 theorem fderiv_taylorExtension_comp_ofReal {N : ℕ} (hN : 1 ≤ N) {h : EuclideanSpace ℂ ι' → W}
     {f : EuclideanSpace ℝ ι' → W} (hf : ContDiff ℝ (N + 1) f) {x : EuclideanSpace ℝ ι'}
-    (hfh : f =ᶠ[𝓝 x] fun y ↦ h ((complexEuclideanEquivRealProd ι').symm (y, 0)))
-    (hx : DifferentiableAt ℝ h ((complexEuclideanEquivRealProd ι').symm (x, 0)))
-    (hI : ∀ v, fderiv ℝ h ((complexEuclideanEquivRealProd ι').symm (x, 0)) (Complex.I • v) =
-      Complex.I • fderiv ℝ h ((complexEuclideanEquivRealProd ι').symm (x, 0)) v) :
-    fderiv ℝ (taylorExtension N f) ((complexEuclideanEquivRealProd ι').symm (x, 0)) =
-      fderiv ℝ h ((complexEuclideanEquivRealProd ι').symm (x, 0)) := by
-  set e := complexEuclideanEquivRealProd ι'
-  rw [fderiv_taylorExtension_ofReal hN hf, hfh.fderiv_eq]
-  refine (ContinuousLinearMap.complexExtension_unique _ hI fun u ↦ ?_).symm
+    (hfh : f =ᶠ[𝓝 x] fun y ↦ h (EuclideanSpace.ofRealCLM y))
+    (hx : DifferentiableAt ℝ h (EuclideanSpace.ofRealCLM x))
+    (hI : ∀ v, fderiv ℝ h (EuclideanSpace.ofRealCLM x) (Complex.I • v) =
+      Complex.I • fderiv ℝ h (EuclideanSpace.ofRealCLM x) v) :
+    fderiv ℝ (taylorExtension N f) (EuclideanSpace.ofRealCLM x) =
+      fderiv ℝ h (EuclideanSpace.ofRealCLM x) := by
+  rw [fderiv_taylorExtension_ofReal hN hf, hfh.fderiv_eq,
+    fderiv_fun_comp x hx EuclideanSpace.ofRealCLM.differentiableAt,
+    EuclideanSpace.ofRealCLM.fderiv]
   -- The derivative of `h ∘ ofReal` is that of `h` in the real directions.
-  rw [show (fun y ↦ h (e.symm (y, 0))) = fun y ↦ (h ∘ e.symm) (y, 0) from rfl,
-    fderiv_slice_left (hx.comp _ e.symm.differentiableAt), e.symm.comp_right_fderiv]
-  simp [e]
+  exact (ContinuousLinearMap.complexExtension_unique _ hI fun u ↦ by
+    rw [ContinuousLinearMap.comp_apply, EuclideanSpace.ofRealCLM_apply u]).symm
 
 /-- The conjugate Wirtinger derivative of the truncated Taylor extension of a `C^(N + 1)` map
 at `x + i y`, in a real direction `u`: only the term of order `N + 1` survives, and it is
@@ -277,13 +270,12 @@ theorem conjWirtingerDeriv_taylorExtension_apply {N : ℕ} {f : EuclideanSpace �
     (hf : ContDiff ℝ (N + 1) f) (z v : EuclideanSpace ℂ ι') :
     conjWirtingerDeriv (taylorExtension N f) z v =
       ((2 : ℂ)⁻¹ * Complex.I ^ N / N.factorial) •
-        (iteratedFDeriv ℝ (N + 1) f (complexEuclideanEquivRealProd ι' z).1
-            (Fin.cons (complexEuclideanEquivRealProd ι' v).1
-              fun _ ↦ (complexEuclideanEquivRealProd ι' z).2) -
-          Complex.I • iteratedFDeriv ℝ (N + 1) f (complexEuclideanEquivRealProd ι' z).1
-            (Fin.cons (complexEuclideanEquivRealProd ι' v).2
-              fun _ ↦ (complexEuclideanEquivRealProd ι' z).2)) := by
+        (iteratedFDeriv ℝ (N + 1) f (EuclideanSpace.reCLM z)
+            (Fin.cons (EuclideanSpace.reCLM v) fun _ ↦ EuclideanSpace.imCLM z) -
+          Complex.I • iteratedFDeriv ℝ (N + 1) f (EuclideanSpace.reCLM z)
+            (Fin.cons (EuclideanSpace.imCLM v) fun _ ↦ EuclideanSpace.imCLM z)) := by
   set e := complexEuclideanEquivRealProd ι'
+  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
   have hv : v = e.symm ((e v).1, 0) + Complex.I • e.symm ((e v).2, 0) := by
     rw [I_smul_complexEuclideanEquivRealProd_symm, neg_zero, ← map_add, Prod.mk_add_mk, add_zero,
       zero_add, ContinuousLinearEquiv.symm_apply_apply]
@@ -298,32 +290,32 @@ parts: for `K` compact there is `C` with `‖∂̄ (taylorExtension N f) (x + i 
 whenever `x ∈ K`. -/
 theorem norm_conjWirtingerDeriv_taylorExtension_le {N : ℕ} {f : EuclideanSpace ℝ ι' → W}
     (hf : ContDiff ℝ (N + 1) f) {K : Set (EuclideanSpace ℝ ι')} (hK : IsCompact K) :
-    ∃ C, ∀ z, (complexEuclideanEquivRealProd ι' z).1 ∈ K →
-      ‖conjWirtingerDeriv (taylorExtension N f) z‖ ≤
-        C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
-  set e := complexEuclideanEquivRealProd ι'
+    ∃ C, ∀ z, EuclideanSpace.reCLM z ∈ K →
+      ‖conjWirtingerDeriv (taylorExtension N f) z‖ ≤ C * ‖EuclideanSpace.imCLM z‖ ^ N := by
+  set re : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.reCLM
+  set im : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.imCLM
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn
     (hf.continuous_iteratedFDeriv le_rfl).continuousOn
   set c : ℂ := (2 : ℂ)⁻¹ * Complex.I ^ N / N.factorial
   refine ⟨‖c‖ * (2 * max M 0), fun z hz ↦ ?_⟩
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  have hD : ∀ a, ‖iteratedFDeriv ℝ (N + 1) f (e z).1 (Fin.cons a fun _ ↦ (e z).2)‖ ≤
-      max M 0 * (‖a‖ * ‖(e z).2‖ ^ N) := fun a ↦ by
-    refine ((iteratedFDeriv ℝ (N + 1) f (e z).1).norm_map_cons_le _ _).trans ?_
+  have hD : ∀ a, ‖iteratedFDeriv ℝ (N + 1) f (re z) (Fin.cons a fun _ ↦ im z)‖ ≤
+      max M 0 * (‖a‖ * ‖im z‖ ^ N) := fun a ↦ by
+    refine ((iteratedFDeriv ℝ (N + 1) f (re z)).norm_map_cons_le _ _).trans ?_
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_assoc]
     gcongr
     exact (hM _ hz).trans (le_max_left _ _)
   rw [conjWirtingerDeriv_taylorExtension_apply hf, norm_smul]
-  calc ‖c‖ * ‖_ - _‖ ≤ ‖c‖ * (max M 0 * (‖(e v).1‖ * ‖(e z).2‖ ^ N) +
-        max M 0 * (‖(e v).2‖ * ‖(e z).2‖ ^ N)) := by
+  calc ‖c‖ * ‖_ - _‖ ≤ ‖c‖ * (max M 0 * (‖re v‖ * ‖im z‖ ^ N) +
+        max M 0 * (‖im v‖ * ‖im z‖ ^ N)) := by
         gcongr
         refine (norm_sub_le _ _).trans (add_le_add (hD _) ?_)
         rw [norm_smul, Complex.norm_I, one_mul]
         exact hD _
-    _ ≤ ‖c‖ * (max M 0 * (‖v‖ * ‖(e z).2‖ ^ N) + max M 0 * (‖v‖ * ‖(e z).2‖ ^ N)) := by
+    _ ≤ ‖c‖ * (max M 0 * (‖v‖ * ‖im z‖ ^ N) + max M 0 * (‖v‖ * ‖im z‖ ^ N)) := by
         gcongr
-        · exact EuclideanSpace.reCLM_apply v ▸ EuclideanSpace.norm_reCLM_le v
-        · exact EuclideanSpace.imCLM_apply v ▸ EuclideanSpace.norm_imCLM_le v
+        · exact EuclideanSpace.norm_reCLM_le v
+        · exact EuclideanSpace.norm_imCLM_le v
     _ = _ := by ring
 
 /-- The bundled conjugate Wirtinger derivative of the truncated Taylor extension of a
@@ -341,7 +333,7 @@ theorem complexAntilinearPartL_fderiv_taylorExtension {N : ℕ} {f : EuclideanSp
   ext v
   rw [← conjWirtingerDeriv_apply_eq_complexAntilinearPartL,
     conjWirtingerDeriv_taylorExtension_apply hf]
-  simp [smul_sub, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
+  simp [smul_sub]
 
 /-- The derivative of the conjugate Wirtinger derivative of the truncated Taylor extension of
 order `N` of a `C^(N + 2)` map, taken in the bundled real-linear form
@@ -352,12 +344,9 @@ real points, the term of order `‖y‖ ^ N`, which comes from `D^(N+2) f`, domi
 theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
     {f : EuclideanSpace ℝ ι' → W} (hf : ContDiff ℝ (N + 2) f) {K : Set (EuclideanSpace ℝ ι')}
     (hK : IsCompact K) :
-    ∃ C, ∀ z, (complexEuclideanEquivRealProd ι' z).1 ∈ K →
-      ‖(complexEuclideanEquivRealProd ι' z).2‖ ≤ 1 →
+    ∃ C, ∀ z, EuclideanSpace.reCLM z ∈ K → ‖EuclideanSpace.imCLM z‖ ≤ 1 →
       ‖fderiv ℝ (fun z ↦ ContinuousLinearMap.complexAntilinearPartL
-          (fderiv ℝ (taylorExtension N f) z)) z‖ ≤
-        C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1) := by
-  set e := complexEuclideanEquivRealProd ι'
+          (fderiv ℝ (taylorExtension N f) z)) z‖ ≤ C * ‖EuclideanSpace.imCLM z‖ ^ (N - 1) := by
   have hf1 : ContDiff ℝ (N + 1) f := hf.of_le (by norm_cast; omega)
   set re : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.reCLM
   set im : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.imCLM
@@ -385,9 +374,6 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
   obtain ⟨M₂, hM₂⟩ := hK.exists_bound_of_continuousOn ((hf.iteratedFDeriv_right (i := N + 1)
     (m := 1) (le_of_eq (by push_cast; ring))).continuous_fderiv one_ne_zero).continuousOn
   refine ⟨‖A‖ * (max M₂ 0 * ‖re‖ + N * (max M₁ 0 * ‖im‖)), fun z hz hy ↦ ?_⟩
-  have him : im z = (e z).2 := EuclideanSpace.imCLM_apply z
-  rw [← EuclideanSpace.reCLM_apply] at hz
-  rw [← him] at hy
   have hR : HasFDerivAt (fun z ↦ Φ (D (re z))) (Φ ∘L (fderiv ℝ D (re z) ∘L re)) z :=
     Φ.hasFDerivAt.comp z ((hD (re z)).hasFDerivAt.comp z re.hasFDerivAt)
   have hQd : DifferentiableAt ℝ (fun z ↦ Φ (D (re z)) fun _ ↦ im z) z :=
@@ -399,7 +385,7 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
   have hb := hR.norm_fderiv_continuousMultilinearMap_apply_le im.hasFDerivAt
   have h2 : ‖Φ (D (re z))‖ ≤ max M₁ 0 := (hΦ _).trans ((hM₁ _ hz).trans (le_max_left _ _))
   have h3 : ‖im z‖ ^ N ≤ ‖im z‖ ^ (N - 1) := pow_le_pow_of_le_one (norm_nonneg _) hy (by omega)
-  rw [← him, mul_assoc]
+  rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left (hb.trans ?_) (norm_nonneg A)
   refine le_of_le_of_eq (b := max M₂ 0 * ‖re‖ * ‖im z‖ ^ (N - 1) +
     N * (max M₁ 0 * ‖im z‖ ^ (N - 1) * ‖im‖)) ?_ (by ring)
@@ -419,13 +405,11 @@ theorem exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le {N 
     {g : EuclideanSpace ℝ ι' → W} {U : Set (EuclideanSpace ℝ ι')} (hU : IsOpen U)
     (hg : ContDiffOn ℝ ∞ g U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U) :
     ∃ (f : EuclideanSpace ℝ ι' → W) (δ C : ℝ), 0 < δ ∧ ContDiff ℝ ∞ f ∧ EqOn f g (ball x₀ δ) ∧
-      ∀ z, (complexEuclideanEquivRealProd ι' z).1 ∈ ball x₀ δ →
-        ‖conjWirtingerDeriv (taylorExtension N f) z‖ ≤
-          C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
-        (‖(complexEuclideanEquivRealProd ι' z).2‖ ≤ 1 →
+      ∀ z, EuclideanSpace.reCLM z ∈ ball x₀ δ →
+        ‖conjWirtingerDeriv (taylorExtension N f) z‖ ≤ C * ‖EuclideanSpace.imCLM z‖ ^ N ∧
+        (‖EuclideanSpace.imCLM z‖ ≤ 1 →
           ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL
-            (fderiv ℝ (taylorExtension N f) w)) z‖ ≤
-            C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1)) := by
+            (fderiv ℝ (taylorExtension N f) w)) z‖ ≤ C * ‖EuclideanSpace.imCLM z‖ ^ (N - 1)) := by
   obtain ⟨f, hf, -, hfg⟩ :=
     ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional (n := ⊤) hg (hU.mem_nhds hx₀)
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hfg

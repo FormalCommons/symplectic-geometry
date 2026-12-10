@@ -615,22 +615,23 @@ theorem norm_fderiv_isotropicLiftFunction_le {ψ : EuclideanSpace ℝ (Fin k) �
         2 * ‖P‖ * ‖(complexEuclideanEquivRealProd (Fin k) p.1).2‖ + 2 * ‖p.2‖ := by
   set e := complexEuclideanEquivRealProd (Fin k)
   set y := (e p.1).2
+  set re : EuclideanSpace ℂ (Fin k) →L[ℝ] EuclideanSpace ℝ (Fin k) := EuclideanSpace.reCLM
+  set im : EuclideanSpace ℂ (Fin k) →L[ℝ] EuclideanSpace ℝ (Fin k) := EuclideanSpace.imCLM
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
-  rw [fderiv_isotropicLiftFunction_apply P hψ]
-  have hx : ‖(e u.1).1‖ ≤ ‖u‖ :=
-    (EuclideanSpace.reCLM_apply u.1 ▸ EuclideanSpace.norm_reCLM_le u.1).trans (norm_fst_le u)
-  have hy : ‖(e u.1).2‖ ≤ ‖u‖ :=
-    (EuclideanSpace.imCLM_apply u.1 ▸ EuclideanSpace.norm_imCLM_le u.1).trans (norm_fst_le u)
-  have h₁ : ‖fderiv ℝ ψ (e p.1).1 (e u.1).1‖ ≤ ‖fderiv ℝ ψ (e p.1).1‖ * ‖u‖ :=
+  rw [fderiv_isotropicLiftFunction_apply P hψ, ← EuclideanSpace.reCLM_apply u.1,
+    ← EuclideanSpace.imCLM_apply u.1]
+  have hx : ‖re u.1‖ ≤ ‖u‖ := (EuclideanSpace.norm_reCLM_le u.1).trans (norm_fst_le u)
+  have hy : ‖im u.1‖ ≤ ‖u‖ := (EuclideanSpace.norm_imCLM_le u.1).trans (norm_fst_le u)
+  have h₁ : ‖fderiv ℝ ψ (e p.1).1 (re u.1)‖ ≤ ‖fderiv ℝ ψ (e p.1).1‖ * ‖u‖ :=
     (fderiv ℝ ψ (e p.1).1).le_opNorm_of_le hx
-  have h₂ : ‖P (e u.1).2 y‖ ≤ ‖P‖ * ‖u‖ * ‖y‖ := P.le_of_opNorm₂_le_of_le le_rfl hy le_rfl
-  have h₃ : ‖P y (e u.1).2‖ ≤ ‖P‖ * ‖y‖ * ‖u‖ := P.le_of_opNorm₂_le_of_le le_rfl le_rfl hy
+  have h₂ : ‖P (im u.1) y‖ ≤ ‖P‖ * ‖u‖ * ‖y‖ := P.le_of_opNorm₂_le_of_le le_rfl hy le_rfl
+  have h₃ : ‖P y (im u.1)‖ ≤ ‖P‖ * ‖y‖ * ‖u‖ := P.le_of_opNorm₂_le_of_le le_rfl le_rfl hy
   have h₄ : ‖2 * ⟪p.2, u.2⟫_ℝ‖ ≤ 2 * ‖p.2‖ * ‖u‖ := by
     rw [norm_mul, Real.norm_two, Real.norm_eq_abs, mul_assoc]
     gcongr
     exact (abs_real_inner_le_norm _ _).trans (by gcongr; exact norm_snd_le u)
-  linarith [norm_add₄_le (a := fderiv ℝ ψ (e p.1).1 (e u.1).1) (b := P (e u.1).2 y)
-    (c := P y (e u.1).2) (d := 2 * ⟪p.2, u.2⟫_ℝ)]
+  linarith [norm_add₄_le (a := fderiv ℝ ψ (e p.1).1 (re u.1)) (b := P (im u.1) y)
+    (c := P y (im u.1)) (d := 2 * ⟪p.2, u.2⟫_ℝ)]
 
 /-- The final estimate of `isGradientLikeAt_isotropicLiftField_modelDisc_of_eq_zero`: if
 `A ≤ M (a + r + s)`, `B ≤ M (b + r + s)` and `κ (a² + b² + r² + s²) ≤ L`, then
