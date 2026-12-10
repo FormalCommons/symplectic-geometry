@@ -25,18 +25,18 @@ its map of pairs `TauCeti.tubePairMap` is an isomorphism
 Through the normalized tube with image in `X` that `exists_isNormalizedTube_subset` gives, a
 relative class `u ∈ Hⁿ(ν, ν ∖ 0)` therefore defines a class
 `TauCeti.SmoothEmbedding.relDualClassOf f hn hdim hf u ∈ Hⁿ(X, X ∖ f(Z))`, and its image
-`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`, its tubular extension. They are linear in `u`. For an orientation `o` of `ν` and
-the canonical Thom class `o.canonicalThomClass hr` of
+`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`, its tubular extension. They are linear in `u`. For an
+orientation `o` of `ν` and the canonical Thom class `o.canonicalThomClass hr` of
 `SymplecticGeometry/Topology/VectorBundle/Orientation/ThomClass.lean`, with coefficients
 `ULift ℤ`, these are `relDualClass f hn hdim hf o hr` and the *dual class*
 `dualClass f hn hdim hf o hr ∈ Hʳ(X; ℤ)` of the oriented submanifold, `r` its codimension.
 
 The dual class vanishes on `X ∖ f(Z)` (`dualClassOf_restrict_compl`), and its pull-back along `f`
 is the Euler class of `u` (`dualClassOf_restrict`): these are Tau Ceti's
-`TauCeti.singularCohomologyMap_map_tubeExtension` and `TauCeti.singularCohomologyMap_tubeExtension`. For the canonical Thom class in positive rank this
-is the Euler class `o.eulerClass` of the oriented normal bundle
-(`dualClass_restrict_eq_eulerClass`). Reversing the orientation negates the dual class
-(`dualClass_neg`).
+`TauCeti.singularCohomologyMap_map_tubeExtension` and `TauCeti.singularCohomologyMap_tubeExtension`.
+For the canonical Thom class in positive rank this is the Euler class `o.eulerClass` of the
+oriented normal bundle (`dualClass_restrict_eq_eulerClass`). Reversing the orientation negates the
+dual class (`dualClass_neg`).
 
 The class is defined through one chosen normalized tube, which
 `exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf` records. For `u` in the
