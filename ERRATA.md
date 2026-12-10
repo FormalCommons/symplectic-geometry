@@ -268,7 +268,8 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** McDuffSalamon2017, Thurston1976.
+**Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
+Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The flux group is the set of fluxes of smooth loops
 
