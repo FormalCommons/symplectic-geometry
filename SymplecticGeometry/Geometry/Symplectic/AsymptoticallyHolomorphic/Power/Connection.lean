@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivat
 import all TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Smooth
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Curvature
@@ -88,9 +87,10 @@ The curvature of `D_k`, with Tau Ceti's `CovariantDerivative.curvatureOperator`
 (`R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`), is read in a local section `σ` of `P` by Tau Ceti's
 `TauCeti.AssociatedBundle.curvatureOperator_covariantDerivative_of_eventuallyEq_mk`: it is the
 infinitesimal action of the pulled back curvature of `α ξ₀`. That curvature is `(d α) ξ₀`
-(`TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`), since the Lie algebra of `Circle` is a line,
-and pull-back commutes with `d` (`TauCeti.mpullback_mextDeriv_at`), so the curvature of `D_k` is
-`i k d A` with `A = σ^* α`. Near any point, `d A` is the curvature `F_α` of `α`
+(`TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`, of this library), since the Lie algebra of
+`Circle` is a line, and pull-back commutes with `d` (Tau Ceti's
+`TauCeti.mpullback_mextDeriv_at`), so the curvature of `D_k` is `i k d A` with `A = σ^* α`. Near
+any point, `d A` is the curvature `F_α` of `α`
 (`SymplecticGeometry.IsCircleConnectionForm.curvature_apply_eq_mextDeriv_mpullback`), so the
 curvature of `D_k` is multiplication by `i k F_α`.
 

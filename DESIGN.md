@@ -1726,8 +1726,9 @@ it into issues; the overview fixes its folders and its dependencies.
   endomorphism bundle, `polarEndAt` on the open set `polarEndDomain`; it
   mentions no symplectic form on the bundle, so it sits apart from the
   symplectic files),
-  `.../Symplectic/Trivialization.lean` (local Darboux frames, by a
-  symplectic Gram–Schmidt on sections, local symplectic trivializations and
+  `.../Symplectic/Trivialization.lean` (local Darboux frames, by Tau Ceti's
+  `exists_contMDiffOn_bilinear_symm_apply_eq`, local symplectic
+  trivializations and
   the reduction of the structure group to $\mathrm{Sp}(F,\sigma)$),
   `.../Symplectic/Classification.lean` (two symplectic bundles
   with tame complex structures are isomorphic as symplectic bundles if and

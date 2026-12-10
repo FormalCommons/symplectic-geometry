@@ -18,7 +18,6 @@ import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
-import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
 import Mathlib.Analysis.Complex.OperatorNorm
 
 /-!
