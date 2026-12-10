@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
@@ -21,7 +22,9 @@ projection `EuclideanSpace.proj 0`, which sends the standard basis vector of `�
 
 It also orients the open initial segment `[0, ε)` of the half-line, Tau Ceti's
 `TauCeti.EuclideanHalfSpace.normalIioOpens ε`, by restricting this orientation, and shows that
-the coordinate preserves orientation there too.
+the coordinate preserves orientation there too, and on the interior of `[0, ε)`, oriented by the
+restriction of this orientation carried to Tau Ceti's charted interior
+(`TauCeti.Manifold.Orientation.toInterior`).
 
 ## Main definitions
 
@@ -37,6 +40,8 @@ the coordinate preserves orientation there too.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_normalIioOpens_val_zero`: the
   coordinate `t ↦ t 0` of `[0, ε)` preserves orientation, to the standard orientation of `ℝ`, by
   restricting `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_val_zero`.
+* `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_interior_normalIioOpens_val_zero`
+  : the same on the interior of `[0, ε)`.
 
 ## References
 
@@ -126,6 +131,25 @@ theorem isOrientationPreservingAt_normalIioOpens_val_zero {ε : ℝ} (t : normal
       t :=
   (isOrientationPreservingAt_val_zero t).comp
     (Manifold.Orientation.isOrientationPreservingAt_restrict _ _ t)
+
+/-- The coordinate `s ↦ s 0` of the interior of `[0, ε)` preserves orientation at every point, from
+the restriction of the standard orientation of `[0, ε)`, carried to Tau Ceti's charted interior,
+to the standard orientation of `ℝ`. -/
+theorem isOrientationPreservingAt_interior_normalIioOpens_val_zero {ε : ℝ}
+    (x : (𝓡∂ 1).interior (normalIioOpens ε)) :
+    Manifold.Orientation.IsOrientationPreservingAt
+      ((normalIioOpensOrientation ε).restrict
+        ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior
+      Manifold.Orientation.real
+      (fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
+        ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0) x := by
+  have h := ((isOrientationPreservingAt_normalIioOpens_val_zero _).comp
+    (Manifold.Orientation.isOrientationPreservingAt_restrict _ _ _)).comp
+    (Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph_symm
+      ((normalIioOpensOrientation ε).restrict ((𝓡∂ 1).interiorOpens (normalIioOpens ε))) 1 x)
+  convert h using 1
+  funext s
+  simp
 
 end SymplecticGeometry.EuclideanHalfSpace
 
