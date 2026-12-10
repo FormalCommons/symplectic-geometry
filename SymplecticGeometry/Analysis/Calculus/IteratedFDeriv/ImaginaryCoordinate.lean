@@ -19,11 +19,12 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 # Vanishing order in the imaginary coordinate
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
-`y` in `EuclideanSpace ℝ ι'` the two components of Tau Ceti's
-`TauCeti.complexEuclideanEquivRealProd ι' z`, and call `z` real when `y = 0`. This file bounds a
-map whose derivatives of low order vanish at the real points by a power of `‖y‖`, the distance
-of `z` to the real points, and bounds from below by a multiple of `‖y‖ ^ 2` a function whose
-second derivative is positive in the imaginary directions.
+`y` in `EuclideanSpace ℝ ι'` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z`
+and `EuclideanSpace.imCLM z`, and call `z` real when `y = 0`. An imaginary vector is
+`Complex.I • EuclideanSpace.ofRealCLM v`. The results are stated with these maps. This file
+bounds a map whose derivatives of low order vanish at the real points by a power of `‖y‖`, the
+distance of `z` to the real points, and bounds from below by a multiple of `‖y‖ ^ 2` a function
+whose second derivative is positive in the imaginary directions.
 
 ## Main results
 
@@ -42,11 +43,11 @@ second derivative is positive in the imaginary directions.
   the real subspace, whose distance to `x + i y` is `‖y‖` (`TauCeti.infDist_realSubspace`).
 * `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`: the matching lower bound
   `c * ‖y‖ ^ 2 ≤ r (x + i y)`, with `c > 0`, near a real point `z₀` of `S` at which the second
-  derivative of `r` is positive on the nonzero imaginary vectors. In the coordinates `(x, y)`
-  the real points of `S` are local minima of `r`, so `r` is critical along the slice `y = 0`,
-  and the bound is the slice lemma
-  `ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub`, with the second derivative moved
-  across the change of coordinates by Tau Ceti's
+  derivative of `r` is positive on the nonzero imaginary vectors. In the coordinates `(x, y)` of
+  `TauCeti.complexEuclideanEquivRealProd`, in which the proof works, the real points of `S` are
+  local minima of `r`, so `r` is critical along the slice `y = 0`, and the bound is the slice
+  lemma `ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub`, with the second derivative
+  moved across the change of coordinates by Tau Ceti's
   `ContinuousLinearEquiv.fderiv_fderiv_comp_right_apply_apply`.
 
 ## References
@@ -59,7 +60,7 @@ public section
 
 namespace SymplecticGeometry
 
-open TauCeti Topology
+open EuclideanSpace TauCeti Topology
 
 variable {ι' : Type*} [Fintype ι']
 
@@ -70,11 +71,13 @@ real points: there are a neighbourhood `U'` of `K` and a constant `C` with
 theorem exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {N : ℕ} {D : EuclideanSpace ℂ ι' → F}
     {U K : Set (EuclideanSpace ℂ ι')} (hU : IsOpen U) (hD : ContDiffOn ℝ (N + 1) D U)
-    (hK : IsCompact K) (hKU : K ⊆ U) (hKre : ∀ z ∈ K, (complexEuclideanEquivRealProd ι' z).2 = 0)
-    (h0 : ∀ x ∈ U, (complexEuclideanEquivRealProd ι' x).2 = 0 →
-      ∀ j ≤ N, iteratedFDeriv ℝ j D x = 0) :
+    (hK : IsCompact K) (hKU : K ⊆ U) (hKre : ∀ z ∈ K, imCLM z = 0)
+    (h0 : ∀ x ∈ U, imCLM x = 0 → ∀ j ≤ N, iteratedFDeriv ℝ j D x = 0) :
     ∃ U' ∈ 𝓝ˢ K, ∃ C, ∀ z ∈ U', ∀ j ≤ N + 1,
-      ‖iteratedFDeriv ℝ j D z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N + 1 - j) := by
+      ‖iteratedFDeriv ℝ j D z‖ ≤ C * ‖imCLM z‖ ^ (N + 1 - j) := by
+  -- `TauCeti.infDist_realSubspace` and the membership in `TauCeti.realSubspace` are stated with
+  -- `TauCeti.complexEuclideanEquivRealProd`.
+  simp only [EuclideanSpace.imCLM_apply] at hKre h0 ⊢
   obtain ⟨C, hC⟩ := hK.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow
     (Z := (realSubspace ι' : Set (EuclideanSpace ℂ ι')))
     (fun z hz ↦ complexEuclideanEquivRealProd_snd_eq_zero_iff.1 (hKre z hz)) hU hKU hD
@@ -89,10 +92,10 @@ set `L` of real points contained in `S`, there are a neighbourhood `U` of `L` an
 with `r (x + i y) ≤ C * ‖y‖ ^ 2` for `x + i y ∈ U`. -/
 theorem exists_le_mul_norm_sq_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' → ℝ}
     {S L : Set (EuclideanSpace ℂ ι')} (hS : IsOpen S) (hr : ContDiffOn ℝ 2 r S)
-    (hr0 : ∀ z ∈ S, 0 ≤ r z)
-    (hre : ∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 → r z = 0)
-    (hL : IsCompact L) (hLS : L ⊆ S) (hLre : ∀ z ∈ L, (complexEuclideanEquivRealProd ι' z).2 = 0) :
-    ∃ U ∈ 𝓝ˢ L, ∃ C, ∀ z ∈ U, r z ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 := by
+    (hr0 : ∀ z ∈ S, 0 ≤ r z) (hre : ∀ z ∈ S, imCLM z = 0 → r z = 0)
+    (hL : IsCompact L) (hLS : L ⊆ S) (hLre : ∀ z ∈ L, imCLM z = 0) :
+    ∃ U ∈ 𝓝ˢ L, ∃ C, ∀ z ∈ U, r z ≤ C * ‖imCLM z‖ ^ 2 := by
+  simp only [EuclideanSpace.imCLM_apply] at hre hLre ⊢
   have hre' : ∀ z ∈ (realSubspace ι' : Set (EuclideanSpace ℂ ι')) ∩ S, r z = 0 := fun z hz ↦
     hre z hz.2 (complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hz.1)
   -- The real points of `S` are local minima of `r`, so `r` vanishes there to first order.
@@ -113,13 +116,16 @@ there are a neighbourhood `U` of `z₀` and a constant `c > 0` with `c * ‖y‖
 theorem exists_mul_norm_sq_le_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' → ℝ}
     {S : Set (EuclideanSpace ℂ ι')} {z₀ : EuclideanSpace ℂ ι'} (hS : IsOpen S)
     (hr : ContDiffOn ℝ 2 r S) (hr0 : ∀ z ∈ S, 0 ≤ r z)
-    (hre : ∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 → r z = 0) (hz₀ : z₀ ∈ S)
-    (hz₀re : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
+    (hre : ∀ z ∈ S, imCLM z = 0 → r z = 0) (hz₀ : z₀ ∈ S) (hz₀re : imCLM z₀ = 0)
     (hpos : ∀ v, v ≠ 0 → 0 < fderiv ℝ (fderiv ℝ r) z₀
-      ((complexEuclideanEquivRealProd ι').symm (0, v))
-      ((complexEuclideanEquivRealProd ι').symm (0, v))) :
-    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 ≤ r z := by
+      (Complex.I • ofRealCLM v) (Complex.I • ofRealCLM v)) :
+    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖imCLM z‖ ^ 2 ≤ r z := by
+  -- The proof works in the coordinates of `TauCeti.complexEuclideanEquivRealProd`.
+  simp only [EuclideanSpace.imCLM_apply] at hre hz₀re ⊢
   set e := complexEuclideanEquivRealProd ι'
+  have hI (v : EuclideanSpace ℝ ι') : Complex.I • ofRealCLM v = e.symm (0, v) := by
+    simpa using ofRealCLM_add_I_smul 0 v
+  simp only [hI] at hpos
   -- Work with `f = r ∘ e.symm` on `ℝⁿ × ℝⁿ`, near the point `(a₀, 0) = e z₀`.
   set a₀ := (e z₀).1
   have he₀ : e.symm (a₀, 0) = z₀ := by rw [← hz₀re]; exact e.symm_apply_apply z₀

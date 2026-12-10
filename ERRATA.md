@@ -108,6 +108,7 @@ Each entry has this form:
 
 ### The fundamental group of U(n) in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Fundamental group of the
   unitary group*.
 - **Error:** the milestone asserts, with no bound on $n$, that the complex
@@ -117,10 +118,11 @@ Each entry has this form:
   `Matrix.symplecticGroup (Fin 0) ℝ` each have one element (the empty matrix),
   so their fundamental groups are trivial, while $\pi_1(S^1)\cong\mathbb{Z}$.
 - **Fix:** the *Unitary group topology* part of `DESIGN.md` states both
-  isomorphisms for $n\ge1$, the generality in which the book's argument
-  works; for $n=0$, next to them, the library proves that the fundamental
-  groups are trivial, which is the counterexample. For the unitary group
-  this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
+  isomorphisms for $n\ge1$, where the plan's proof route, through the
+  fibrations of $\mathrm{U}(n)$ over $S^1$ and of $\mathrm{SU}(n)$ over
+  $S^{2n-1}$, works; for $n=0$, next to them, the library proves that the
+  fundamental groups are trivial, which is the counterexample. For the
+  unitary group this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
   stated for a nonempty index type, with the counterexample
   `Matrix.UnitaryGroup.not_bijective_fundamentalGroupMap_detCircle_of_isEmpty`
   (`Analysis/Matrix/UnitaryGroup/FundamentalGroup.lean`); that the fundamental
@@ -135,6 +137,8 @@ Each entry has this form:
   search shows that the fundamental group is trivial for an empty index type.
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
+- **Compared with:** the plan alone; the counterexample is checked in Lean.
+  McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
 ### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
@@ -157,6 +161,8 @@ Each entry has this form:
 - **Issue:** #16162.
 
 ## atlas/almost-complex-structures.md
+
+**Sources not read:** McDuffSalamon2017.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -491,15 +497,16 @@ Each entry has this form:
 
 ### Sign of the canonical class term in the genus of the regular fibres
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the genus of the regular
   fibre closures and the number of singular fibres; and, in
   `design/lefschetz-pencils.md`, `two_mul_genus_sub_two` in the section on
   `Lefschetz/FiberClosure.lean`, and `card_criticalPoints` and
   `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil.lean`.
-- **Error:** a sign convention that follows from the one in the entry
-  below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$ for an
-  integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
+- **Difference:** a sign convention, which follows from the one in the
+  entry below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$
+  for an integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
   regular fibre closures $\Sigma$ satisfy $i_*[\Sigma]=(-k\,a)\frown[M]$, so
   $\langle c_1,i_*[\Sigma]\rangle=-k\langle c_1\smile a,[M]\rangle
   =k\langle K\smile a,[M]\rangle$; adjunction, in the form
@@ -511,8 +518,8 @@ Each entry has this form:
   with a line as minus the area), $K=-3h$, $m=1$ and
   $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
   $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not.
-- **Fix:** `two_mul_genus_sub_two` (in
+  the page's does not. The library takes its own sign:
+  `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
@@ -525,22 +532,30 @@ Each entry has this form:
   (`card_criticalPoints`), since $\chi(\widetilde M)=\chi(M)+mk^2$ equals
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
-  the library's lift, the page's signs give $12$ and $27$.
+  the library's lift, the page's signs give $12$ and $27$. The reason is
+  that the library pairs de Rham classes with surfaces the opposite way,
+  so that the page's integral lift is the library's $-a$; with that
+  translation the page's formulas and the library's say the same thing.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12513, #12643.
 
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the class of the regular
   fibre closures; and the item *Fibres in real homology* of
-  `design/lefschetz-pencils.md`, which reads that class as the equation
-  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
+  `design/lefschetz-pencils.md`, which reads that class through an
+  equation in $H_2(M;\mathbb R)$ and, under the library's signs, states it
+  as $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, where
+  $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
   the milestone `exists_isLefschetzPencil` in the section on
   `Lefschetz/Pencil.lean` of that file.
-- **Error:** not a mathematical error but a sign convention. The page gives
-  the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
-  the library's conventions, with the fundamental classes of
+- **Difference:** a sign convention. The page gives the class of each
+  regular fibre closure as $\mathrm{PD}(k[\omega])$; under the library's
+  conventions, with the fundamental classes of
   `toHomologicalOrientation` for the symplectic orientations, that
   equation is false. The fibre closure $\bar F$ is the zero set of a
   section of the $k$-th power of the prequantum bundle of an integral lift
@@ -552,17 +567,21 @@ Each entry has this form:
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
   real homology. If both equations held, $i_*[\bar F]$ would equal its own
-  negative there, which is impossible.
-- **Fix:** `eventually_exists_isLefschetzPencil_of_integral` (in
+  negative there, which is impossible. The library takes the opposite
+  sign: `eventually_exists_isLefschetzPencil_of_integral` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces. The
+  statement for the opposite pairing of de Rham classes with surfaces,
+  under which the page's integral lift is the library's $-a$. The
   sign is the one `exists_symplecticHypersurface` already has for
   Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12512, #12647.
 
 ### Sign of the exceptional class in the class of the blowup form
@@ -708,6 +727,100 @@ Each entry has this form:
   application of `exists_convexShapeFamily_surround`) are both the line
   `s = 64 t + 1` where `γ² ≤ t`.
 - **Issue:** #9005.
+
+### The fibre metric in Lemma 12.8 (i) and (iii)
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §12.3, Lemma 12.8 (i) and (iii) and their proof (p. 259 and 260),
+  for the lift `Ŷ = p ∂_p + z ∂_z / 2 + X_H`, `H = ⟨p, Y(q)⟩`, and
+  `ρ = |p|² + |z|²`, the norm of `p` coming from a Riemannian metric on `L`
+  that the book introduces before the lemma without tying it to `Y`.
+- **Error:** the lemma assumes only that the eigenvalues of `DY` at the
+  zeros of `Y` have real part `< 1`, and claims in (i) that
+  `Ŷ · ρ ≥ ε ρ` near `K` for some `ε > 0`, and in (iii) that `Ŷ` is
+  gradient-like for `ψ̂ = ψ + ρ` near `K` when `Y` is gradient-like for `ψ`.
+  In coordinates the `p`-component of `Ŷ` is `(I - DY(q)ᵀ) p`. The proof
+  passes from the eigenvalues of `I - DY(q)` having real part at least `ε`
+  near `K` to `⟨p, (I - DY(q)) p⟩ ≥ ε |p|²` in normal coordinates at `q`.
+  That step fails in two ways.
+  1. *At a zero, for a metric not adapted to `Y`.* A lower bound on the real
+     parts of the eigenvalues does not bound the quadratic form, which
+     depends on the symmetric part. Take `L = ℝ²` with the Euclidean metric,
+     `ℓ = 0` and `Y q = M q` with `M = [[1/2, 3], [0, 1/2]]`, whose only
+     eigenvalue is `1/2`. At `q = 0` and `p = (1, 1)`,
+     `⟨p, (I - Mᵀ) p⟩ = -2`, so `Ŷ · ρ = -4 s² = -2 ρ` at `(0, s p)` for
+     every `s ≠ 0`, and (i) fails near `K = {0}`. With `ψ q = ⟨q, S q⟩`, `S`
+     positive definite with `Mᵀ S + S M` positive definite, `Y` is
+     gradient-like for `ψ`, while `Ŷ · ψ̂ = -4 s² < 0` at `(0, s p)`, where
+     `Ŷ ≠ 0`, so (iii) fails too. This is the example of row 18e in
+     `design/stein-weinstein.md`. It rules out reading the lemma for every
+     Riemannian metric, the Euclidean one included, or for a metric fixed
+     before `Y`.
+  2. *Away from the zeros, for every metric.* The hypothesis concerns only
+     the zeros of `Y`, but the proof uses the eigenvalue bound on all of a
+     neighbourhood of `K`. Take `L = ℝ²`, `ℓ = 0`, `J` the rotation by a
+     right angle and `Y q = (|q|² - 1) q + J q`. Its only zero is `0`, where
+     `DY = J - I` has eigenvalues `-1 ± i`, so the hypothesis holds. The
+     unit circle `K` is a periodic orbit of period `T = 2π`, and its
+     multipliers are `1` and `exp ∫₀ᵀ div Y = e^{4π}`, since `div Y = 2` on
+     the circle. For any metric, with `G(q)` its matrix on covectors, along
+     the cotangent lift `p' = -DYᵀ p` of an orbit one has
+     `Ŷ · ρ = 2 ρ + (d/dt) ρ`. If `Ŷ · ρ ≥ ε ρ` held near `K`, then
+     `ρ(T) ≥ e^{(ε - 2) T} ρ(0)` along the lift of the circle. But the lift
+     of the return map is `Φ(T)^{-T}`, which has the real eigenvalue
+     `e^{-4π} = e^{-2T}`, and along its eigenvector
+     `ρ(T) = e^{-4T} ρ(0)`. So no Riemannian metric on `L` gives (i) near
+     this `K`. Here `Y` is gradient-like for no function, so (iii) is not
+     affected.
+
+  What the proof does justify is a metric adapted to `Y` at its zeros. At a
+  zero `q₀` the eigenvalues of `I - DY(q₀)` have positive real part, so
+  there is a scalar product `P` with `P(p, (I - DY(q₀)ᵀ) p) > 0` for
+  `p ≠ 0`, a Lyapunov form of `I - DY(q₀)ᵀ`. For a metric equal to such a
+  `P` at `q₀`, the book's computation gives the inequality of (i) on a
+  neighbourhood of `q₀`. If `Y` is gradient-like for `ψ` and has finitely
+  many zeros in `K`, (i) holds near all of `K` for the conformal metric
+  `e^{C ψ} G₀`, where `G₀` is constant and Lyapunov as above near each
+  zero, and `C` is large. Writing `S_G = 2 G + (d/dt) G` along the lift,
+  one has `S_{e^{Cψ} G₀} = e^{C ψ} (C (Y · ψ) G₀ + S_{G₀})`. Here `Y · ψ ≥ 0`
+  everywhere and `S_{G₀} > 0` near the zeros, while `Y · ψ` has a positive
+  lower bound on the rest of `K`. This metric is not in the book. For (iii)
+  the inequality of (i) is needed only near the zeros, since at a point of
+  `L` where `Y ≠ 0` one has `Ŷ · ψ̂ = Y · ψ > 0` and that is an open
+  condition. So (iii) holds for every metric that is Lyapunov in this sense
+  at each zero of `Y` in `K`.
+- **Fix:** on `ℝᵏ`, the library proves (iii), and the nullity and the
+  stable dimension of (ii), but not (i). In place of the metric it uses a
+  constant bilinear form `P`, under hypotheses that differ from result to
+  result (`Geometry/Symplectic/Weinstein/Handle/Homotopy/IsotropicLift.lean`,
+  row 18e of `design/stein-weinstein.md`).
+  - For (iii), `exists_nhds_isGradientLike_isotropicLiftField` takes one
+    symmetric `P` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero
+    `x₀` of `Y` in `K`, and puts `P(y, y)` in place of `|p|²` in `ψ̂`.
+    Without such a hypothesis the conclusion fails, as example 1 shows.
+  - For (ii), the results concern one point `x` of the core, which need
+    not be a zero of `Y`, with no `K`.
+    `finrank_ker_fderiv_isotropicLiftField_modelDisc` takes any bilinear
+    `P` with the positivity above at `x`, and
+    `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
+    symmetric positive definite one.
+
+  A positive definite `P` with that positivity at `x₀` exists exactly when
+  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
+  there. So at a single zero the hypotheses of both results for (ii) can be
+  met wherever the book's hypothesis holds. The result for (iii) is not
+  comparable with the corrected lemma. It says less, since a single `P`
+  must serve at every zero in `K`, while a metric adapted to `Y` may change
+  from zero to zero. It also says more, since it does not ask `P` to be
+  positive: for `k = 1`, `DY(x₀) = 2` and `P = -1`, one has
+  `P(y, y - 2 y) = y² > 0`, so it applies at a zero where the book's
+  hypothesis fails. No result of the library uses the lift: row 18f does
+  without it.
+- **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
+  free version linked from `references.bib` and the open-access copy of the
+  published book (https://d-nb.info/1245792601/34), which agree here.
+- **Issue:** #16147.
 
 ### The local normal form needs forms of the same orientation
 
