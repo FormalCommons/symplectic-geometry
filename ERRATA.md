@@ -257,8 +257,8 @@ Each entry has this form:
   Chern–Weil theory as $-(2\pi)^{-1}[F_\alpha]$ for the curvature of any
   connection form `α` (`IsCircleConnectionForm.realFirstChernClass_eq`).
   With this class the page's condition is the curvature condition that the
-  page's construction needs, and for the bundle of unitary frames of a
-  Hermitian line bundle over a closed oriented surface the integral of
+  page's construction needs, and when $P$ is the unitary frame bundle of a
+  Hermitian line bundle on a closed oriented surface, the integral of
   $-(2\pi)^{-1}F_\alpha$ is the first Chern number of the line bundle
   (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). That
   the class is, over a general base, the image in real cohomology of the
