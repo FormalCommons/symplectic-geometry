@@ -221,18 +221,16 @@ that `D u v w` is $(\nabla_u\sigma)(v,w)$:
       σ.eval₂ x (covT.torsion x u v) w + σ.eval₂ x (covT.torsion x v w) u +
       σ.eval₂ x (covT.torsion x w u) v
   ```
-  The two-form case of `mextDeriv_ofSubsingleton`. Proof: extend `u`, `v`,
-  `w` to smooth fields, expand `D` by `hom_hom_apply`, `hom_apply` and
-  `trivial_apply` (as Tau Ceti's private `hom_twoFormTensor_apply` does),
-  the torsion by `torsion_apply`, and compare with
-  `SmoothForm.mextDeriv_apply_two`.
+  Tau Ceti's `mextDeriv_apply_two`, with `D` in place of the connection
+  `covT.continuousAlternatingMap (Fin 2) (trivial ℝ)` on alternating maps.
+  Proof: rewrite `D` into that connection, then rearrange by alternation
+  and the antisymmetry of the torsion.
 - `CovariantDerivative.mextDeriv_smoothTwoForm_of_torsion_eq_zero`
   (`ht : covT.torsion x = 0`): `TauCeti.mextDeriv σ.val x ![u, v, w] =
   D u v w + D v w u + D w u v`.
 
 About 150 lines. The module docstring credits Tau Ceti's
-`exteriorCovariantDerivativeTwo_apply` and `hom_twoFormTensor_apply`,
-whose steps the proof follows for scalar forms.
+`mextDeriv_apply_two`, from which the formula follows.
 
 ### `LinearAlgebra/ComplexStructure/Trilinear.lean`
 

@@ -2620,9 +2620,9 @@ complete target and a function on the whole half-space.
 
 - **Files:** `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean`
   (for a covariant derivative without torsion, the exterior derivative of
-  a two-form as the cyclic sum of $\nabla\omega$; the analogue for two-forms of Tau Ceti's
+  a two-form as the cyclic sum of $\nabla\omega$; Tau Ceti's two-form formula in
   `Geometry/Manifold/VectorBundle/CovariantDerivative/ExteriorDerivative.lean`,
-  which treats one-forms, in Mathlib's namespace `CovariantDerivative`),
+  restated through the connection on bilinear maps, in Mathlib's namespace `CovariantDerivative`),
   `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` (for
   $J\in\mathcal J(M,\omega)$ and the Levi-Civita connection of $g_J$: the
   four identities, the fourth for closed $\omega$),
