@@ -22,7 +22,7 @@ smooth embedding of a boundaryless manifold with closed range, whose tangent ima
 `J` compatible with `σ` preserves every `W_z`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`).
 It is a converse of `TauCeti.SmoothTwoForm.Tames.isSymplecticSubmanifoldEmbedding`
-(`AlmostComplex/Submanifold.lean`): a taming structure that preserves the tangent images makes
+(`AlmostComplex/Submanifold.lean`): a tame structure that preserves the tangent images makes
 them symplectic.
 
 The structure is a polar normalization of `σ`, for a metric adapted to `f`. Its linear core is

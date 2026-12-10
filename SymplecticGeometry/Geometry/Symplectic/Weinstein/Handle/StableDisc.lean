@@ -1019,7 +1019,7 @@ theorem mpullback_eq_zero_of_range_subset_stableSet [IsManifold I' 1 N] {p : M}
       (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγy hs)]
     simp
 
-/-- **Stable sets are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
+/-- **Stable sets are totally real for a tame structure.** Let `(ω, X, f)` be a Weinstein
 structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with
 range in the stable set of `p`. If `ω` tames an almost complex structure `J` at `γ y`, that is
 `ω (v, J v) > 0` for every nonzero tangent vector `v` there, then the image of the differential of
@@ -1042,7 +1042,7 @@ theorem isTotallyReal_range_mfderiv_of_range_subset_stableSet {p : M}
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
   exact hW.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet hp hγ hs v w
 
-/-- **Stable discs are totally real for a taming structure.** Let `(ω, X, f)` be a Weinstein
+/-- **Stable discs are totally real for a tame structure.** Let `(ω, X, f)` be a Weinstein
 structure, `p` a nondegenerate critical point of `f`, and `γ : N → M` differentiable at `y`, with
 `γ '' V` in the stable set of `p` for some neighbourhood `V` of `y`. If `ω` tames an almost
 complex structure `J` at `γ y`, then the image of the differential of `γ` at `y` is totally real
