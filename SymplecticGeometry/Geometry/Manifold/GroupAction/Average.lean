@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import TauCeti.RepresentationTheory.Compact.Haar
-public import TauCeti.MeasureTheory.Integral.ContinuousMap
+import TauCeti.MeasureTheory.Integral.ContinuousMap
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Basic
 
 /-!
@@ -121,10 +121,8 @@ theorem orbitAverage_mem_Icc {f : M → ℝ} (hf : ∀ x, f x ∈ Icc 0 1) (x : 
 continuous. -/
 theorem _root_.Continuous.orbitAverage [TopologicalSpace M] [ContinuousSMul G M] {f : M → F}
     (hf : Continuous f) : Continuous (orbitAverage G f) := by
-  -- `x ↦ (a ↦ f (a • x))` is continuous into `C(G, F)` with the uniform norm, and integration
-  -- over the compact group is continuous for that norm.
-  let φ : C(M × G, F) := ⟨fun p ↦ f (p.2 • p.1), hf.comp (continuous_smul.comp continuous_swap)⟩
-  exact continuous_integral_continuousMap.comp φ.curry.continuous
+  simpa only [← orbitAverage_def] using TauCeti.continuous_parametric_integral_of_compactSpace
+    (haarProb G) (f := fun x a ↦ f (a • x)) (hf.comp (continuous_smul.comp continuous_swap))
 
 end SymplecticGeometry
 
