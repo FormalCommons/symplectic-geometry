@@ -136,8 +136,8 @@ periods has positive weight (`exists_momentWeight_pos_of_not_isSemistable`). Wit
 `IsSemistable.momentWeight_nonpos`, this is the semistable numerical criterion
 (`isSemistable_iff_momentWeight_nonpos`) of [GeorgoulasRobbinSalamon2021] (arXiv v2,
 Theorem 12.2) and [McDuffSalamon2017], Theorem 5.7.2. Unlike Theorem 12.2 of
-[GeorgoulasRobbinSalamon2021], which holds for every compact `G` and also tests all nonzero `ξ`
-and directions conjugate under `Gc`, it assumes `G` connected and tests nonzero periods only.
+[GeorgoulasRobbinSalamon2021], which also tests all nonzero `ξ` and directions conjugate under
+`Gc`, it tests nonzero periods only.
 
 ## Main definitions
 
@@ -735,6 +735,7 @@ theorem exists_eventually_abs_kempfNessFunction_le
   exact (abs_kempfNessFunction_expI_mul_toHom_le C μ p hBs
     (LinearMap.BilinForm.isNonneg_of_posDef hBp) hL' _ _).trans hs
 
+omit [ConnectedSpace G] in
 /-- **Moment weights under the parabolic subgroup.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, `w_μ(q x, ξ) = w_μ(x, ξ)` for every `q` in the
 parabolic subgroup `C.parabolic ξ`. -/
@@ -808,6 +809,7 @@ theorem IsPolystable.exists_mem_parabolic_smul_eq [CompactSpace G] (h : IsComple
   · rw [h.moment_toHom_smul hμ, hg0, map_zero]
   · rw [smul_smul, ← hgu, inv_smul_smul]
 
+omit [ConnectedSpace G] in
 /-- **A polystable point of weight zero.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, with `G` compact, if `p` is polystable and
 `w_μ(p, ξ) = 0`, then `p = q • x` for some `q` in the parabolic subgroup `C.parabolic ξ` and
@@ -822,6 +824,7 @@ theorem IsPolystable.exists_mem_parabolic_smul_eq_of_momentWeight_eq_zero [Compa
   rw [hx0, LinearMap.zero_apply, ← hw,
     momentWeight_smul_of_mem_parabolic h hμ hg (⟨q, hq⟩ : C.parabolic ξ)]
 
+omit [ConnectedSpace G] in
 /-- **Polystable points have nonpositive weights.** Under the hypotheses of
 `tendsto_deriv_kempfNessFunction`, with `G` compact, if `p` is polystable then `w_μ(p, ξ) ≤ 0`
 for every `ξ` in the Lie algebra of `G`. -/
@@ -880,6 +883,7 @@ theorem momentWeight_le_mul_norm (h : IsComplexifiedAction C J)
     fun _ _ ↦ le_rfl
   linarith
 
+omit [ConnectedSpace G] in
 /-- **Stable points have negative weights.** For a complexified action on a compact Hausdorff
 manifold without boundary, with `G` compact, `-μ` an equivariant moment map for `σ` and the
 metric `g(u, w) = σ(u, J w)`, if `p` is stable then `w_μ(p, ξ) < 0` for every nonzero `ξ` in
@@ -899,6 +903,7 @@ theorem IsStable.momentWeight_neg [CompactSpace G] [T2Space M] [BoundarylessMani
   exact (h.discreteTopology_stabilizer_iff_of_moment_eq_zero hμ hg hx0).1 hd ξ
     ((h.expI_smul_smul_eq_self_iff).1 hx)
 
+omit [ConnectedSpace G] in
 /-- **Limit points of polystable points.** For a complexified action on a compact Hausdorff
 manifold, with `G` compact, `-μ` an equivariant moment map for `σ` and the metric
 `g(u, w) = σ(u, J w)`, if `p` is polystable and `w_μ(p, ξ) = 0`, then the limit point `p⁺_ξ`
@@ -947,6 +952,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 open scoped RealInnerProductSpace
 
+omit [ConnectedSpace G] in
 /-- **Semistable points have nonpositive weights.** In the Kähler setting of
 `isSemistable_iff_bddBelow_kempfNessFunction`, if `p` is semistable then `w_μ(p, ξ) ≤ 0` for
 every `ξ` in the Lie algebra of `G`, in particular for every `ξ ∈ nonzeroPeriods I G`. -/
@@ -1204,8 +1210,9 @@ theorem exists_momentWeight_pos_of_not_isSemistable [BoundarylessManifold I G]
   rw [momentWeight_smul_of_nonneg h hμ.toIsMomentMap hg p l hc.le] at hw
   exact ⟨l, hl, pos_of_mul_pos_right hw hc.le⟩
 
+omit [ConnectedSpace G] in
 /-- **The semistable Hilbert–Mumford criterion.** Under the hypotheses of `tendsto_limitPoint`,
-with `σ` closed and `G`-invariant, `-μ` equivariant, `G` connected, the model of `G` without
+with `σ` closed and `G`-invariant, `-μ` equivariant, the model of `G` without
 boundary, and `B` a positive definite `Ad`-invariant symmetric form on the Lie algebra, a point
 `p` is semistable exactly when `w_μ(p, λ) ≤ 0` for every `λ ∈ nonzeroPeriods I G`. -/
 theorem isSemistable_iff_momentWeight_nonpos [I.Boundaryless] (h : IsComplexifiedAction C J)

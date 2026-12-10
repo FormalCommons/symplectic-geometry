@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 /-!
 # Stability and the Kempf–Ness function
 
-In the Kähler setting of `KempfNess/NormSquare.lean` (a compact connected group `G` with
+In the Kähler setting of `KempfNess/NormSquare.lean` (a compact group `G` with
 complexification `C`, a compact manifold `M` with a closed nondegenerate `G`-invariant form `σ`,
 a complexified action, an equivariant moment map `-μ`, the metric `σ(·, J ·)`, and a symmetric,
 positive definite, `Ad`-invariant form `B` on the Lie algebra), this file characterizes the
@@ -185,6 +185,7 @@ theorem isSemistable_iff_iInf_momentNormSq_smul_eq_zero (hBp : B.toQuadraticMap.
   ⟨fun hp ↦ hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp) hf,
     isSemistable_of_iInf_momentNormSq_smul_eq_zero hBp hf⟩
 
+omit [ConnectedSpace G] in
 /-- At a semistable point `p`, the limit of the negative gradient flow of `‖μ‖²` from `p` is a
 zero of `μ`: if the flow tends to `x`, then `μ x = 0`. This holds in the Kähler setting of
 `momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `-μ` an
@@ -246,6 +247,7 @@ theorem moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClos
   exact (momentNormSq_eq_zero_iff (hB := hB) hBp.anisotropic).1
     (le_antisymm hc0 (momentNormSq_nonneg hpos))
 
+omit [ConnectedSpace G] in
 /-- If the negative gradient flow `t ↦ (g t)⁻¹ • p` of `‖μ‖²` from `p`, for a curve `g` in `Gc`
 with left-trivialized derivative `-2 i μ♯((g t)⁻¹ • p)`, converges to a zero of `μ`, then every
 lower bound of the Kempf–Ness function of `p` along `g` on `[0, ∞)` is a lower bound of it on
@@ -319,9 +321,10 @@ theorem mem_lowerBounds_range_kempfNessFunction (h : IsComplexifiedAction C J)
     simpa using this.const_sub L
   exact le_of_tendsto hlim ((eventually_ge_atTop 0).mono hlow)
 
+omit [ConnectedSpace G] in
 /-- **Semistability is boundedness below of the Kempf–Ness function.** In the Kähler setting of
-`momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `G` compact and
-connected, `-μ` an equivariant moment map for a complexified action, the metric `σ(·, J ·)`, and
+`momentNormSq_limit_eq_iInf`, with `σ` closed, nondegenerate and `G`-invariant, `G` compact,
+`-μ` an equivariant moment map for a complexified action, the metric `σ(·, J ·)`, and
 `B` symmetric, positive definite and `Ad`-invariant: a point `p` is semistable exactly when its
 Kempf–Ness function `Φ_p : Gc → ℝ` is bounded below.
 
@@ -382,7 +385,8 @@ theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedActio
   rw [mem_closedBall_zero_iff]
   linarith
 
-omit [I.Boundaryless] [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G] [CompactSpace M]
+omit [ConnectedSpace G] [I.Boundaryless] [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G]
+  [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- For a complexified action, with `-μ` an equivariant moment map for `σ` and the metric
 `σ(·, J ·)`, the Kempf–Ness function of `g • p` is proper exactly when that of `p` is. -/
@@ -406,7 +410,7 @@ theorem isProperMap_kempfNessFunction_smul_iff (h : IsComplexifiedAction C J)
   · simpa only [inv_smul_smul] using key g (g • p) hg
   · simpa only [inv_inv] using key g⁻¹ p hp
 
-omit [I.Boundaryless] [T2Space G] [CompactSpace M]
+omit [ConnectedSpace G] [I.Boundaryless] [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- **The Kempf–Ness function of a stable point is proper.** For a complexified action, with `-μ`
 an equivariant moment map for `σ` and the metric `σ(·, J ·)`, the Kempf–Ness function
@@ -422,7 +426,7 @@ theorem IsStable.isProperMap_kempfNessFunction (h : IsComplexifiedAction C J)
   exact (isProperMap_kempfNessFunction_smul_iff h hμ hgm g).1
     (isProperMap_kempfNessFunction_of_moment_eq_zero h hμ hgm hg0)
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [CompactSpace M]
+omit [ConnectedSpace G] [I.Boundaryless] [CompactSpace G] [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- A point whose Kempf–Ness function is bounded below and proper is stable, for a complexified
 action, with `-μ` an equivariant moment map for `σ` and the metric `σ(·, J ·)`. -/
@@ -459,6 +463,7 @@ theorem isStable_of_bddBelow_of_isProperMap_kempfNessFunction (h : IsComplexifie
       hr ⟨_, ⟨_, hzero s, rfl⟩, C.polar_symm_expI_fst (s • ξ)⟩
   exact (isStable_smul_iff g⁻¹).1 (isStable_of_moment_eq_zero hq)
 
+omit [ConnectedSpace G] in
 /-- **Stability is boundedness below and properness of the Kempf–Ness function.** In the Kähler
 setting of `isSemistable_iff_bddBelow_kempfNessFunction`, a point `p` is stable exactly when its
 Kempf–Ness function `Φ_p : Gc → ℝ` is bounded below and proper.
@@ -480,9 +485,9 @@ theorem isStable_iff_bddBelow_and_isProperMap_kempfNessFunction (h : IsComplexif
 
 end Proper
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
+omit [ConnectedSpace G] [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
-/-- **The Kempf–Ness correspondence.** Let `G` be a compact connected Lie group with
+/-- **The Kempf–Ness correspondence.** Let `G` be a compact Lie group with
 complexification `C : LieComplexification I G IC Gc`, acting on a compact manifold `M` without
 boundary that carries a Kähler pair `(σ, J)`, with each `g • ·` preserving `σ`, and let the action
 of `Gc` be a complexified action. Let `-μ` be an equivariant moment map for `σ` (the library's
@@ -510,9 +515,9 @@ This is [GeorgoulasRobbinSalamon2021], Lemma 2.1 and Theorems 4.1, 4.3 and 7.3; 
 It states only part of the first three results there: not the gradient correspondence of
 Theorem 4.1 (ii); not the Morse–Bott property, the critical-set and Hessian statements, the flow
 statements, the cocycle identity or the compactness statement of Theorem 4.3; and not the second
-claim of Lemma 2.1. Unlike those results, which hold for every compact `G`, it assumes `G`
-connected; convexity is along the curves `g * C.expI (t • ξ)` rather than along geodesics of a
-metric on `Gc ⧸ G`, and `Gc` is any `LieComplexification` of `G`.
+claim of Lemma 2.1. Like those results, it holds for every compact `G`, connected or not.
+Convexity is along the curves `g * C.expI (t • ξ)` rather than along geodesics of a metric on
+`Gc ⧸ G`, and `Gc` is any `LieComplexification` of `G`.
 
 Milestone: *Kempf–Ness correspondence*. -/
 theorem kempfNess (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)

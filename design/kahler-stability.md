@@ -409,7 +409,8 @@ so no statement takes it.
   `mfderiv IC 𝓘(ℝ) (Φ_p) g ĝ = μ (g⁻¹ • p) (C.im (mfderiv IC IC (g⁻¹ * ·) g ĝ))`;
   `kempfNessFunction_toHom : Φ_p (C.toHom u) = 0`.
 - `existsUnique_kempfNessFunction`: the unique smooth function with these
-  two properties is $\Phi_p$ (uniqueness from connectedness of `Gc`).
+  two properties is $\Phi_p$ (uniqueness since, by the polar decomposition,
+  every component of `Gc` meets `G`).
 - `kempfNessFunction_mul_toHom : Φ_p (g * C.toHom u) = Φ_p g`, and the
   induced function on `Gc ⧸ C.toHom.range`.
 - `hasDerivAt_deriv_kempfNessFunction_geodesic`: the second derivative of

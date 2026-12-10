@@ -39,9 +39,10 @@ where `exp(iξ)` is `C.expI ξ`. This file defines `Φ_p`, shows that it vanishe
 is invariant under right multiplication by `G`, so that it descends to the space `Gc ⧸ G` of
 cosets `gG`, shows that it is smooth when the action and the components of `μ` are, and computes
 its differential: for a complexified action and an equivariant moment map `-μ`, the differential
-of `Φ_p` at `g` is the one-form `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))`. Since `Gc` is connected, these two
-properties determine `Φ_p`; its critical points are the `g` with `μ (g⁻¹ • p) = 0`, so `Φ_p` has a
-critical point exactly when `p` is polystable. Along the curves `t ↦ g * C.expI (t • ξ)` its second
+of `Φ_p` at `g` is the one-form `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))`. These two properties
+determine `Φ_p`, since by the polar decomposition every component of `Gc` meets `G`; its
+critical points are the `g` with `μ (g⁻¹ • p) = 0`, so `Φ_p` has a critical point exactly when
+`p` is polystable. Along the curves `t ↦ g * C.expI (t • ξ)` its second
 derivative is a squared norm, so `Φ_p` is convex along them. Finally, the zeros of `μ` in one
 `Gc`-orbit form a single `G`-orbit, so the `G`-orbits of the zero level correspond bijectively to
 the polystable `Gc`-orbits.
@@ -101,8 +102,8 @@ the polystable `Gc`-orbits.
   `Φ_p (C.expI η * C.toHom u) ≥ c (‖η‖ - 1)`.
 * `SymplecticGeometry.eq_kempfNessFunction_of_mfderiv_eq`,
   `SymplecticGeometry.existsUnique_kempfNessFunction`: `Φ_p` is the only smooth function with this
-  differential that vanishes on `G`; a differentiable one with this differential that vanishes at
-  `1` is already `Φ_p`.
+  differential that vanishes on `G`; a differentiable one with this differential that vanishes on
+  `G` is already `Φ_p`, even for a disconnected `G`.
 * `SymplecticGeometry.kempfNessFunction_mul`: the cocycle identity
   `Φ_p (a * g) = Φ_p a + Φ_{a⁻¹ • p} g`; by `SymplecticGeometry.kempfNessFunction_mul_of_smul_eq`,
   `Φ_p` is additive on the stabilizer of `p`.
@@ -143,7 +144,7 @@ Mathlib's `ConvexOn.le_slope_of_hasDerivAt` bounds it by the slope of the secant
 the Cauchy–Schwarz inequality `abs_apply_le_sqrt_momentNormSq_mul_sqrt` gives the form with
 norms.
 
-For the cocycle identity, `g ↦ Φ_p (a * g) - Φ_p a` vanishes at `1`, and since left translation
+For the cocycle identity, `g ↦ Φ_p (a * g) - Φ_p a` vanishes on `G`, and since left translation
 commutes with the left-trivialized derivative (`TauCeti.Lie.mfderiv_inv_mul_mfderiv_mul_left`) it
 has the differential of `Φ_{a⁻¹ • p}`, so `eq_kempfNessFunction_of_mfderiv_eq` identifies the
 two.
@@ -675,26 +676,38 @@ theorem mul_norm_sub_one_le_kempfNessFunction [FiniteDimensional ℝ E']
 /-- **Uniqueness of the Kempf–Ness function.** Let the action of `Gc` be a complexified action,
 let `-μ` be an equivariant moment map for `σ`, and let the metric be `g(u, w) = σ(u, J w)`. A
 differentiable function on `Gc` whose differential at every `g` is the one-form
-`ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` and which vanishes at `1` is `Φ_p`. -/
-theorem eq_kempfNessFunction_of_mfderiv_eq [ConnectedSpace G] (h : IsComplexifiedAction C J)
+`ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` and which vanishes on the image of `G` is `Φ_p`. The group `G`
+need not be connected: every `g = C.expI η * C.toHom u` is joined to `C.toHom u` by the connected
+set of the `C.expI ξ * C.toHom u`. -/
+theorem eq_kempfNessFunction_of_mfderiv_eq (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w))
     {f : Gc → ℝ} (hf : MDifferentiable IC 𝓘(ℝ) f)
     (hdf : ∀ (g : Gc) (ĝ : TangentSpace IC g),
       mfderiv IC 𝓘(ℝ) f g ĝ = μ (g⁻¹ • p) (C.im (mfderiv IC IC (g⁻¹ * ·) g ĝ)))
-    (hf1 : f 1 = 0) : f = kempfNessFunction C μ p := by
-  have := C.connectedSpace
-  refine hf.eq_of_mfderiv_eq
-    ((contMDiff_kempfNessFunction C μ p hμ.toIsMomentMap.contMDiff_of_neg).mdifferentiable
-      (by simp)) (fun x ↦ ?_) 1 (by rw [hf1, kempfNessFunction_one])
-  ext ĝ
-  exact (hdf x ĝ).trans (mfderiv_kempfNessFunction C μ p h hμ hg x ĝ).symm
+    (hf0 : ∀ u : G, f (C.toHom u) = 0) : f = kempfNessFunction C μ p := by
+  have hΦ := (contMDiff_kempfNessFunction C μ p hμ.toIsMomentMap.contMDiff_of_neg).mdifferentiable
+    (by simp)
+  -- `f - Φ_p` has zero differential, so it is locally constant.
+  have hc : IsLocallyConstant fun g ↦ f g - kempfNessFunction C μ p g :=
+    (hf.sub hΦ).isLocallyConstant_of_mfderiv_eq_zero fun x ↦
+      (mfderiv_sub (hf x) (hΦ x)).trans <| sub_eq_zero.2 <| ContinuousLinearMap.ext fun ĝ ↦
+        (hdf x ĝ).trans (mfderiv_kempfNessFunction C μ p h hμ hg x ĝ).symm
+  funext g
+  obtain ⟨η, u, rfl⟩ : ∃ (η : GroupLieAlgebra I G) (u : G), C.expI η * C.toHom u = g :=
+    ⟨_, _, C.expI_mul_toHom_polar_symm g⟩
+  -- `C.expI η * C.toHom u` and `C.toHom u` lie on the connected image of `ξ ↦ C.polar (ξ, u)`.
+  have hs : IsPreconnected (Set.range fun ξ : E ↦ C.polar (ξ, u)) :=
+    isPreconnected_range (C.polar.continuous.comp (continuous_id.prodMk continuous_const))
+  have := hc.apply_eq_of_isPreconnected hs ⟨η, C.polar_apply η u⟩
+    ⟨0, (C.polar_apply 0 u).trans (by rw [C.expI_zero, one_mul])⟩
+  rwa [hf0, kempfNessFunction_toHom, sub_self, sub_eq_zero] at this
 
 /-- **Existence and uniqueness of the Kempf–Ness function.** Let the action of `Gc` be a
 complexified action, let `-μ` be an equivariant moment map for `σ`, and let the metric be
 `g(u, w) = σ(u, J w)`. Then `Φ_p` is the only smooth function on `Gc` whose differential at
 every `g` is the one-form `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` and which vanishes on `G`. -/
-theorem existsUnique_kempfNessFunction [ConnectedSpace G] (h : IsComplexifiedAction C J)
+theorem existsUnique_kempfNessFunction (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) :
     ∃! f : Gc → ℝ, ContMDiff IC 𝓘(ℝ) ∞ f ∧
@@ -705,22 +718,23 @@ theorem existsUnique_kempfNessFunction [ConnectedSpace G] (h : IsComplexifiedAct
     ⟨contMDiff_kempfNessFunction C μ p hμ.toIsMomentMap.contMDiff_of_neg,
       mfderiv_kempfNessFunction C μ p h hμ hg, kempfNessFunction_toHom C μ p⟩,
     fun _ ⟨hf, hdf, hf0⟩ ↦ eq_kempfNessFunction_of_mfderiv_eq C μ p h hμ hg
-      (hf.mdifferentiable (by simp)) hdf (by simpa using hf0 1)⟩
+      (hf.mdifferentiable (by simp)) hdf hf0⟩
 
 /-- **The cocycle identity for the Kempf–Ness function.** Let the action of `Gc` be a
 complexified action, let `-μ` be an equivariant moment map for `σ`, and let the metric be
 `g(u, w) = σ(u, J w)`. Then `Φ_p (a * g) = Φ_p a + Φ_{a⁻¹ • p} g` for all `a g : Gc`. -/
-theorem kempfNessFunction_mul [ConnectedSpace G] (h : IsComplexifiedAction C J)
+theorem kempfNessFunction_mul (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (a g : Gc) :
     kempfNessFunction C μ p (a * g) =
       kempfNessFunction C μ p a + kempfNessFunction C μ (a⁻¹ • p) g := by
-  -- `g ↦ Φ_p (a * g) - Φ_p a` vanishes at `1` and has the differential of `Φ_{a⁻¹ • p}`.
+  -- `g ↦ Φ_p (a * g) - Φ_p a` vanishes on `G` and has the differential of `Φ_{a⁻¹ • p}`.
   have hΦ := contMDiff_kempfNessFunction C μ p hμ.toIsMomentMap.contMDiff_of_neg
   have hmul : ContMDiff IC IC ∞ (a * · : Gc → Gc) := contMDiff_const.mul contMDiff_id
   have hf := eq_kempfNessFunction_of_mfderiv_eq C μ (a⁻¹ • p) h hμ hg
     (f := fun g ↦ kempfNessFunction C μ p (a * g) - kempfNessFunction C μ p a)
-    (((hΦ.comp hmul).sub contMDiff_const).mdifferentiable (by simp)) (fun x ĝ ↦ ?_) (by simp)
+    (((hΦ.comp hmul).sub contMDiff_const).mdifferentiable (by simp)) (fun x ĝ ↦ ?_)
+    (fun u ↦ by simp)
   · rw [← congrFun hf g]
     ring
   rw [mfderiv_sub_const]
@@ -731,7 +745,7 @@ theorem kempfNessFunction_mul [ConnectedSpace G] (h : IsComplexifiedAction C J)
 
 /-- The Kempf–Ness function is additive on the stabilizer of `p` in `Gc`, in the setting of
 `kempfNessFunction_mul`: `Φ_p (a * g) = Φ_p a + Φ_p g` when `a • p = p`. -/
-theorem kempfNessFunction_mul_of_smul_eq [ConnectedSpace G] (h : IsComplexifiedAction C J)
+theorem kempfNessFunction_mul_of_smul_eq (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {a : Gc}
     (ha : a • p = p) (g : Gc) :

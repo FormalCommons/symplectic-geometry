@@ -124,7 +124,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   `SymplecticGeometry.kempfNessFunction_projectivization_mk` its value at `g⁻¹` is
   `(log ‖g • v‖² - log ‖v‖²) / 4`, which is as negative as we like for `g • v` near `0`.
 * `SymplecticGeometry.exists_mem_nonzeroPeriods_tendsto_smul_zero`: for `G` compact and
-  connected and `Gc` acting through `ρ`, if `0` lies in the closure of the `Gc`-orbit of `v ≠ 0`,
+  `Gc` acting through `ρ`, if `0` lies in the closure of the `Gc`-orbit of `v ≠ 0`,
   then along some nonzero period `λ` the vectors `ρ (C.expI (t • λ)) v` decrease in norm to `0`.
   By the previous item `[v]` is not semistable, so
   `SymplecticGeometry.exists_momentWeight_pos_of_not_isSemistable` gives a period of positive
@@ -563,7 +563,7 @@ section KempfNessFunction
 open TauCeti.Lie
 open scoped Matrix.Norms.L2Operator InnerProductSpace
 
-variable [FiniteDimensional ℝ E] [ConnectedSpace G]
+variable [FiniteDimensional ℝ E]
 
 /-- **The Kempf–Ness function on `ℂPⁿ`.** In the setting of
 `isComplexifiedAction_projectivization`, let `G` act on `ℂⁿ⁺¹` through a homomorphism
@@ -586,12 +586,17 @@ theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc
       (Fin (n + 1) → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin (n + 1)))
   have hT (w : Fin (n + 1) → ℂ) : T w = WithLp.toLp 2 w := rfl
   have hTi : Function.Injective T := (PiLp.continuousLinearEquiv 2 ℝ _).symm.injective
+  -- `G` acts on `v` through the unitary matrices `φ u`, which preserve the Hermitian norm.
+  have hu (u : G) : ‖T ((C.toHom u)⁻¹ • v)‖ = ‖T v‖ := by
+    rw [← map_inv, h.toHom_smul, hsmul, hT, hT, Submonoid.smul_def, Matrix.smul_eq_mulVec,
+      ← WithLp.ofLp_toLp 2 v, ← Matrix.UnitaryGroup.toLinearIsometryEquiv_apply]
+    exact LinearIsometryEquiv.norm_map _ _
   have hf := eq_kempfNessFunction_of_mfderiv_eq C (projectivizationMoment I φ) (mk ℂ v hv)
     (isComplexifiedAction_projectivization h)
     (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)
     compatible_fubiniStudyForm.inner_eq_eval₂
     (f := fun g ↦ 1 / 4 * (Real.log (‖T (g⁻¹ • v)‖ ^ 2) - Real.log (‖T v‖ ^ 2)))
-    ?_ ?_ (by simp)
+    ?_ ?_ fun u ↦ by simp only [hu, sub_self, mul_zero]
   · simpa [hT] using (congrFun hf g).symm
   · exact (contMDiff_const.mul ((contMDiff_log_norm_sq_inv_smul (n := ∞) ℂ hTi hv).sub
       contMDiff_const)).mdifferentiable (by simp)
@@ -677,7 +682,7 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
 
 open Filter in
 open scoped Topology _root_.Bundle in
-/-- **Destabilizing periods in the linear case.** Let `G` be compact and connected, and let `Gc`
+/-- **Destabilizing periods in the linear case.** Let `G` be compact, and let `Gc`
 act on `ℂⁿ⁺¹` through a smooth representation `ρ : Gc → GL(n + 1, ℂ)` whose derivative at `1` is
 complex and which restricts along `C.toHom` to `φ : G →* U(n + 1)`, the action being a
 complexified action of that of `G` for multiplication by `i`. If `v ≠ 0` and `0` lies in the
