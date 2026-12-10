@@ -24,6 +24,7 @@ import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # The norm square of a moment map
@@ -534,8 +535,7 @@ theorem exists_sqrt_le_kempfNessFunction_expI_le (h : IsComplexifiedAction C J)
         (momentSharp B hB μ ((g s)⁻¹ • p)))))) ≤ 2 * L := by
       rw [map_smul, C.im_cplx_lieMap, LinearMap.map_smul₂, map_smul, smul_eq_mul, smul_eq_mul,
         ← mul_assoc, ← momentNormSq_toDual_symm_eq_apply_momentSharp,
-        Real.sqrt_mul (by norm_num), show (-2 : ℝ) * -2 = 2 ^ 2 by norm_num,
-        Real.sqrt_sq (by norm_num)]
+        Real.sqrt_mul (by norm_num), show √((-2 : ℝ) * -2) = 2 by norm_num]
       exact mul_le_mul_of_nonneg_left (hL _) (by norm_num)
     have hR := C.sqrt_polar_symm_fst_le_add_mul hBs hpos hBG hgd hK ht
     rwa [hg0, ← C.expI_zero, C.polar_symm_expI_fst, map_zero,
