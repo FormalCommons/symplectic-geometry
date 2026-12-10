@@ -127,8 +127,9 @@ that onto map, so the derivative of `s / t` at `x` is onto, hence injective.
 
 For the index, give the structures tamed by `σ` the `C^∞` topology in the preferred frames of the
 endomorphism bundle of the tangent bundle. There they form a contractible space
-(`TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames`), on which `J ↦ D_J` is
-continuous into the operator norm (`SymplecticGeometry.continuous_twistOneDelBarSobolev_tames`).
+(`TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology`),
+on which `J ↦ D_J` is continuous into the operator norm
+(`SymplecticGeometry.continuous_twistOneDelBarSobolev_tames`).
 Every `D_J` has closed range and finite-dimensional kernel
 (`SymplecticGeometry.isClosed_range_twistOneDelBarSobolev`,
 `SymplecticGeometry.finiteDimensional_ker_twistOneDelBarSobolev`), and `D_i` is Fredholm of index

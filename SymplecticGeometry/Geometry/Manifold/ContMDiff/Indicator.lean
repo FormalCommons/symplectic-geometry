@@ -10,8 +10,8 @@ import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
+import TauCeti.Topology.OpenPartialHomeomorph.Support
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Topology.Algebra.Support
 
 /-!
 # Extending a function by zero along a chart
@@ -42,6 +42,11 @@ other way:
   Hausdorff manifold `N`, transported to `χ ∘ ψ.symm` and extended by zero off `ψ.target`, is
   supported in `ψ '' tsupport χ`, so has compact support, and is continuous, or `C^n`, when `χ`
   is. When `N` is a normed space, the last gives `PartialDiffeomorph.contDiff_indicator_comp_symm`.
+  The closed-support, compact-support and continuity statements are Tau Ceti's
+  `OpenPartialHomeomorph.tsupport_indicator_comp_subset_image`,
+  `OpenPartialHomeomorph.hasCompactSupport_indicator_comp` and
+  `OpenPartialHomeomorph.continuous_indicator_comp` for `ψ.symm`, in the form that the uses of
+  the library take.
 * `PartialDiffeomorph.contMDiff_indicator_image_comp_symm`: the same for a function that is only
   `C^n` on an open `W ⊆ ψ.source` and vanishes on `W` outside a subset `C` whose image `ψ '' C`
   is closed, transported to `ψ '' W` and extended by zero off it. Here `N` need not be
@@ -194,27 +199,22 @@ extended by `0` off `ψ.target`, is supported in the image under `ψ` of the sup
 theorem tsupport_indicator_comp_symm_subset
     (hK : IsCompact (tsupport χ)) (hχ : tsupport χ ⊆ ψ.source) :
     tsupport (ψ.target.indicator fun y ↦ χ (ψ.symm y)) ⊆ ψ '' tsupport χ :=
-  SymplecticGeometry.tsupport_indicator_subset_of_eqOn
-    (ψ.isCompact_image_of_subset_source hK hχ).isClosed
-    fun _ hy ↦ image_eq_zero_of_notMem_tsupport fun h ↦ hy.2 ⟨_, h, ψ.right_inv hy.1⟩
+  ψ.symm.toOpenPartialHomeomorph.tsupport_indicator_comp_subset_image hK hχ
 
 /-- If the support of `χ` is compact and lies in the source of `ψ`, the function `χ ∘ ψ.symm`,
 extended by `0` off `ψ.target`, has compact support. -/
 theorem hasCompactSupport_indicator_comp_symm
     (hK : IsCompact (tsupport χ)) (hχ : tsupport χ ⊆ ψ.source) :
     HasCompactSupport (ψ.target.indicator fun y ↦ χ (ψ.symm y)) :=
-  (ψ.isCompact_image_of_subset_source hK hχ).of_isClosed_subset (isClosed_tsupport _)
-    (tsupport_indicator_comp_symm_subset hK hχ)
+  ψ.symm.toOpenPartialHomeomorph.hasCompactSupport_indicator_comp hK hχ
+    ((tsupport_indicator_comp_symm_subset hK hχ).trans (ψ.mapsTo.mono_left hχ).image_subset)
 
 /-- If `χ` is continuous and its support is compact and lies in the source of `ψ`, the function
 `χ ∘ ψ.symm`, extended by `0` off `ψ.target`, is continuous. -/
 theorem continuous_indicator_comp_symm [TopologicalSpace F] (hχc : Continuous χ)
     (hK : IsCompact (tsupport χ)) (hχ : tsupport χ ⊆ ψ.source) :
     Continuous (ψ.target.indicator fun y ↦ χ (ψ.symm y)) :=
-  ContinuousOn.continuous_of_tsupport_subset
-    ((hχc.comp_continuousOn ψ.symm.contMDiffOn.continuousOn).congr
-      fun _ hy ↦ indicator_of_mem hy _) ψ.open_target
-    ((tsupport_indicator_comp_symm_subset hK hχ).trans (ψ.mapsTo.mono_left hχ).image_subset)
+  ψ.symm.toOpenPartialHomeomorph.continuous_indicator_comp hχc hK hχ
 
 end Zero
 
