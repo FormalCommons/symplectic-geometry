@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Complex.Circle.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Lagrangian
 public import TauCeti.Topology.Algebra.Matrix.Realify
 public import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Projective
+public import TauCeti.Analysis.Matrix.SymplecticGroup.UnitaryFrame
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
@@ -48,6 +49,8 @@ Write `ℒ ι` for the Lagrangian Grassmannian of the standard model `(StdSpace 
   `g • Λ` is the image of `Λ` under the linear equivalence of the matrix `g`.
 * `SymplecticGeometry.LagrangianGrassmannian.coe_smul_of_coe_eq`: if `Λ` is spanned by the
   columns of a frame `Z`, then `g • Λ` is spanned by those of `g * Z`.
+* `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_imageUnitaryFrame`: Tau Ceti's
+  `TauCeti.GLSymplectic.imageUnitaryFrame Ψ U` frames `Ψ • unitaryFrame U`.
 * `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_surjective`: every Lagrangian subspace
   has a unitary frame, so `U(n)` and `Sp(2n)` act transitively on `ℒ ι` (the two
   `MulAction.IsPretransitive` instances).
@@ -218,6 +221,27 @@ theorem coe_unitaryFrame_eq_map (U : unitaryGroup ι ℂ) :
       (U : Matrix ι ι ℂ).realImage.map
         (complexToRealEuclideanIsometry ι).toLinearEquiv.toLinearMap := by
   rw [unitaryFrame_def, coe_unitary_smul, coe_horizontal, map_realImage]
+
+/-- Read in `StdSpace ι` through `complexToRealEuclideanIsometry ι`, Tau Ceti's real-linear map
+`Matrix.realCoordLin P` of `EuclideanSpace ℂ ι` is the matrix `P`. -/
+theorem _root_.TauCeti.complexToRealEuclideanIsometry_realCoordLin
+    (P : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (v : EuclideanSpace ℂ ι) :
+    complexToRealEuclideanIsometry ι (realCoordLin P v) =
+      toEuclideanLin P (complexToRealEuclideanIsometry ι v) := by
+  apply WithLp.ofLp_injective
+  rw [complexToRealEuclideanIsometry_apply, complexToRealEuclideanIsometry_apply,
+    ofLp_complexToRealEuclidean, complexToRealPi_realCoordLin, ofLp_toLpLin,
+    ofLp_complexToRealEuclidean]
+
+/-- Tau Ceti's frame `GLSymplectic.imageUnitaryFrame Ψ U` of the image of `U ℝⁿ` under a
+symplectic matrix `Ψ` frames the Lagrangian `Ψ • unitaryFrame U`. -/
+theorem unitaryFrame_imageUnitaryFrame (Ψ : GLSymplectic ι ℝ) (U : unitaryGroup ι ℂ) :
+    unitaryFrame (GLSymplectic.imageUnitaryFrame Ψ U) = Ψ • unitaryFrame U := by
+  refine toSubmodule_injective ?_
+  rw [coe_unitaryFrame_eq_map, GLSymplectic.realImage_imageUnitaryFrame, coe_smul,
+    coe_unitaryFrame_eq_map, ← Submodule.map_comp, ← Submodule.map_comp]
+  congr 1
+  exact LinearMap.ext fun v ↦ complexToRealEuclideanIsometry_realCoordLin _ v
 
 /-- The intersection of the Lagrangian framed by `U` with `{y = 0}` has the dimension of the
 intersection of Tau Ceti's real image `U ℝⁿ` with `ℝⁿ`. -/

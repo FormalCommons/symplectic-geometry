@@ -80,7 +80,7 @@ theorem continuous_detSection (i₀ : ι) : Continuous (detSection ι i₀) :=
 /-- `detSection` is a section of the determinant. -/
 @[simp]
 theorem detCircle_detSection (i₀ : ι) (z : Circle) : detCircle (detSection ι i₀ z) = z := by
-  rw [detSection_apply, Pi.mulSingle.eq_1, detCircle_unitaryTorusHom_update_one]
+  simp [detSection_apply]
 
 end Matrix.UnitaryGroup
 
