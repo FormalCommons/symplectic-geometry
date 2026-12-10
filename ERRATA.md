@@ -62,6 +62,8 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
