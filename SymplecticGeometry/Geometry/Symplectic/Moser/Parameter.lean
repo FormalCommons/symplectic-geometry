@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 
@@ -155,14 +154,11 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
     -- primitives `c'(s) β_p`.
     have hYp' : Y p = moserVectorField (SmoothForm.lineMapFamily ω₀ (σ' p) hc)
         (SmoothForm.lineMapFamily 0 (β' p) (contDiff_infty_iff_deriv.mp hc).2) := by
-      funext s x
-      have h : Y p s = moserField (SmoothForm.lineMapFamily ω₀ (σ' p) hc)
-          (SmoothForm.lineMapFamily 0 (β' p) (contDiff_infty_iff_deriv.mp hc).2)
-            (fun _ ↦ 1) s :=
-        moserField_congr (by rw [hΩ, SmoothForm.mpullback_prodMk_lineMapFamily])
-          (by rw [hB, SmoothForm.mpullback_prodMk_lineMapFamily, sub_zero, zero_add])
-          fun _ ↦ rfl
-      rw [h, moserField_def, moserVectorField_def, one_smul]
+      rw [← moserField_one]
+      funext s
+      exact moserField_congr (by rw [hΩ, SmoothForm.mpullback_prodMk_lineMapFamily])
+        (by rw [hB, SmoothForm.mpullback_prodMk_lineMapFamily, sub_zero, zero_add])
+        fun _ ↦ rfl
     ext x
     rw [hχ, segmentMoserDiffeomorph_eq _ _ _ _ hσ', moserDiffeomorph_apply, hYp']
   refine ⟨Φ, χ, fun q ↦ Diffeomorph.prodCongrRight_apply _ _ _ .., fun p ↦ ?_,
