@@ -101,14 +101,9 @@ theorem singularCohomologyMap_ofSubsetMap_eq_affine_of_hasFDerivAt {f : E → F}
   rw [← cancel_mono (TopPair.singularCohomologyMap (excisionMap A Sᶜ) n),
     ← singularCohomologyMap_comp, ← singularCohomologyMap_comp]
   -- After the excision map, both maps of pairs come from maps of ambient spaces on the ball.
-  have hcomp (g : TopCat.of U ⟶ TopCat.of F) (hg : MapsTo g Sᶜ {f x}ᶜ) :
-      excisionMap A Sᶜ ≫ ofSubsetMap g hg =
-        ofSubsetMap (X := TopCat.of A) (B := Subtype.val ⁻¹' Sᶜ)
-          (TopCat.ofHom (ContinuousMap.subtypeVal A) ≫ g) fun y hy ↦ hg hy := by
-    rw [← interPairMapOfSubset_eq_excisionMap, interPairMapOfSubset_eq_ofSubsetMap]
-    exact ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ rfl
-  refine (congrArg (TopPair.singularCohomologyMap · n) (hcomp _ _)).trans
-    (Eq.trans ?_ (congrArg (TopPair.singularCohomologyMap · n) (hcomp _ _)).symm)
+  refine (congrArg (TopPair.singularCohomologyMap · n) (excisionMap_comp_ofSubsetMap _ _)).trans
+    (Eq.trans ?_ (congrArg (TopPair.singularCohomologyMap · n)
+      (excisionMap_comp_ofSubsetMap _ _)).symm)
   -- On the ball, the straight-line homotopy from `f` to its linearization avoids `f x` off `x`.
   refine (ofSubsetHomotopy (ContinuousMap.Homotopy.affine _ _)
     (fun t y hy ↦ ?_)).congr_singularCohomologyMap R k M n

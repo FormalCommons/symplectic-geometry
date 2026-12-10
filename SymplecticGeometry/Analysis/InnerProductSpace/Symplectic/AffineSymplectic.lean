@@ -11,6 +11,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Adjoint
 import SymplecticGeometry.Geometry.Symplectic.SymplecticTransport
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import TauCeti.Analysis.Matrix.EuclideanLin.Transpose
 import TauCeti.LinearAlgebra.BilinearForm.Similitude
 import TauCeti.LinearAlgebra.SesquilinearForm.Separating
 
@@ -312,9 +313,8 @@ theorem adjoint {e : StdSpace ι ≃ₗ[ℝ] StdSpace ι}
   have hadj : ∀ v, ContinuousLinearEquiv.adjointEquiv e.toContinuousLinearEquiv v =
       Matrix.toEuclideanLin A.transpose v := by
     intro v
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
-      Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_eq_toCLM_adjoint,
-      ContinuousLinearEquiv.adjointEquiv_apply]
+    rw [← Matrix.adjoint_toEuclideanLin_eq_toEuclideanLin_transpose,
+      LinearMap.adjoint_eq_toCLM_adjoint, ContinuousLinearEquiv.adjointEquiv_apply]
     simp only [A, LinearEquiv.apply_symm_apply]
     rfl
   rw [SymplecticForm.isSymplectomorphism_iff]

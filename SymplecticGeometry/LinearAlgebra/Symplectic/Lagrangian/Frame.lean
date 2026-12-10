@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.Rank
 import SymplecticGeometry.Analysis.Complex.Euclidean.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.LinearAlgebra.Matrix.Range
 import TauCeti.LinearAlgebra.Prod.Graph
 import Mathlib.RingTheory.Flat.TorsionFree
@@ -320,11 +321,9 @@ theorem LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq
 theorem LagrangianGrassmannian.isUnit_of_range_mul_eq {Λ : LagrangianGrassmannian (stdForm ι)}
     {Z : Matrix (ι ⊕ ι) ι ℝ} {g : Matrix ι ι ℝ}
     (h : LinearMap.range (toEuclideanLin (Z * g)) = Λ) : IsUnit g := by
-  have hinj := injective_toEuclideanLin_of_range_eq h
-  rw [toLpLin_mul_same, LinearMap.coe_comp] at hinj
-  refine mulVec_injective_iff_isUnit.1 fun u v huv ↦ ?_
-  simpa using hinj.of_comp (a₁ := WithLp.toLp 2 u) (a₂ := WithLp.toLp 2 v)
-    (by simp [toLpLin_apply, huv])
+  have hinj := (injective_toEuclideanLin_iff _).1 (injective_toEuclideanLin_of_range_eq h)
+  refine mulVec_injective_iff_isUnit.1 fun u v huv ↦ hinj ?_
+  simp only [← mulVec_mulVec, huv]
 
 /-- Two real frames of one Lagrangian subspace differ by an invertible change of frame: if the
 columns of `Z₁` and of `Z₂` both span `Λ`, then `Z₂ * g = Z₁` for some `g : GL ι ℝ`. The converse
