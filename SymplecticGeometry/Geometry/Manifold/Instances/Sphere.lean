@@ -11,10 +11,8 @@ public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
-import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Instances.Sphere
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
@@ -34,11 +32,8 @@ embedding, and an immersion by Tau Ceti's `ContMDiff.isImmersion_of_injective_mf
 derivative being injective by Mathlib's `injective_mvfderiv_subtypeVal_sphere` and Tau Ceti's
 `TauCeti.injective_mvfderiv_iff`.
 
-Next, since `Circle.exp : ℝ → S¹` is a local diffeomorphism of every order (Tau Ceti's
-`TauCeti.isLocalDiffeomorphAt_circleExp`), for `n ≠ 0` so is the power map `z ↦ z ^ n` of the
-circle (`Circle.isLocalDiffeomorph_npow`), since `exp t ^ n = exp (n t)` and `t ↦ n t` is a
-diffeomorphism of `ℝ`. It also shows that the
-direction `z ↦ z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}` to the circle
+Next, it shows that the direction `z ↦ z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}`
+to the circle
 (`Circle.contMDiffOn_exp_arg`), by Tau Ceti's `Complex.contDiffOn_div_norm_pow`.
 
 Last, it makes the inclusion `Circle → ℂˣ` a smooth group homomorphism
@@ -110,20 +105,6 @@ theorem isSmoothEmbedding_coe_sphere {n : ℕ} [Fact (finrank ℝ E = n + 1)] :
       Topology.IsEmbedding.subtypeVal⟩ le_top
 
 attribute [local instance] finrank_real_complex_fact'
-
-/-- The power map `z ↦ z ^ n` of the circle, for `n ≠ 0`, is a `C^m` local diffeomorphism, for
-every `m`, analytic ones included. -/
-theorem Circle.isLocalDiffeomorph_npow {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
-    IsLocalDiffeomorph (𝓡 1) (𝓡 1) m (· ^ n : Circle → Circle) := by
-  let A := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (n : ℝ) (by exact_mod_cast hn))
-  have hmul := (A.toContDiffDiffeomorph m).isLocalDiffeomorph
-  have hcomp : (· ^ n : Circle → Circle) ∘ Circle.exp = Circle.exp ∘ A.toContDiffDiffeomorph m :=
-    funext fun t ↦ by simpa [A, mul_comm] using (Circle.exp_natCast_mul t n).symm
-  have hexp : IsLocalDiffeomorph 𝓘(ℝ) (𝓡 1) m Circle.exp :=
-    TauCeti.isLocalDiffeomorphAt_circleExp
-  intro z
-  obtain ⟨t, rfl⟩ := Circle.exp_surjective z
-  exact IsLocalDiffeomorphAt.of_comp_right (hcomp ▸ (hmul t).comp (hg := hexp _)) (hexp t)
 
 /-- The direction `z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}` to the circle. -/
 theorem Circle.contMDiffOn_exp_arg {n : ℕ∞ω} :

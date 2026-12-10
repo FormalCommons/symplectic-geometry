@@ -50,8 +50,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
   flattened and concatenated as above are the concatenation of paths that agree with them,
   reparametrized by Tau Ceti's `Path.transReparam id id`, so as a path it is homotopic to that
-  concatenation. The case analysis follows the private lemma `trans_reparam_apply` of Tau Ceti's
-  `TauCeti/Geometry/Symplectic/Floer/Cap/Area.lean` and `Path.collaredTrans_apply_of_lt`.
+  concatenation. The first is Tau Ceti's `TauCeti.rectangleTrans_apply_eq_ite` for the maps
+  `γ₁ ∘ Prod.fst` and `γ₂ ∘ Prod.fst` of the plane.
 * `SymplecticGeometry.loopConcat`: the `1`-periodic concatenation of two curves that form a loop,
   with `loopConcat_periodic`, `loopConcat_zero`, `loopConcat_one`, `eqOn_loopConcat` (on
   `[0, 1]` it is a concatenation of reparametrizations of `γ₁` and `γ₂`),
@@ -117,37 +117,22 @@ theorem curveConcat_comp_smoothTransition_apply_eq_trans_reparam [TopologicalSpa
       (p₁.trans p₂).reparam (Path.transReparam id id)
         (Path.continuous_transReparam continuous_id continuous_id (fun _ h ↦ h) fun _ h ↦ h)
         (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl) t := by
-  have hext₁ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₁ r = p₁.extend r := by
-    rw [Path.extend_apply _ hr, hp₁]
-  have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
-    rw [Path.extend_apply _ hr, hp₂]
-  have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
-    unitInterval.coe_smoothTransition r ▸ (unitInterval.smoothTransition r).property
-  have hs := (Path.transReparam id id t).property
-  rw [Path.coe_reparam, comp_apply, Path.trans_apply]
-  rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
-  · have hc : (Path.transReparam id id t : ℝ) ≤ 1 / 2 := by
-      rw [Path.coe_transReparam_of_le ht, id]
-      linarith [(hβ (3 * (t : ℝ))).2]
-    rw [dite_eq_left hc, curveConcat_of_le (by linarith), comp_apply, hext₁ _ (hβ _),
-      ← Path.extend_apply _ ⟨by linarith [hs.1], by linarith⟩]
-    congr 1
-    rw [Path.coe_transReparam_of_le ht, id]
-    ring
-  · rw [curveConcat_of_lt (by linarith), comp_apply, hext₂ _ (hβ _)]
-    split_ifs with hc
-    · rw [Path.coe_transReparam_of_lt ht, id] at hc
-      have hz : Real.smoothTransition (3 * (t : ℝ) - 2) = 0 := by
-        linarith [(hβ (3 * (t : ℝ) - 2)).1]
-      have h1 : (⟨2 * (Path.transReparam id id t : ℝ), by linarith [hs.1], by linarith⟩ :
-          unitInterval) = 1 :=
-        Subtype.ext <| by
-          simp only [Icc.coe_one, Path.coe_transReparam_of_lt ht, id, hz]; norm_num
-      rw [hz, Path.extend_zero, h1, Path.target]
-    · rw [← Path.extend_apply _ ⟨by linarith, by linarith [hs.2]⟩]
-      congr 1
-      rw [Path.coe_transReparam_of_lt ht, id]
-      ring
+  have h1 : γ₁ 1 = γ₂ 0 := by
+    have a := hp₁ 1; have b := hp₂ 0
+    simp only [Path.target, Path.source, Set.Icc.coe_one, Set.Icc.coe_zero] at a b
+    exact a.symm.trans b
+  -- `rectangleTrans` is not exposed, so its value is read off through its public lemmas.
+  have hrect : curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t =
+      rectangleTrans (γ₁ ∘ Prod.fst) (γ₂ ∘ Prod.fst) ((t : ℝ), 0) := by
+    rcases le_or_gt (t : ℝ) 2⁻¹ with ht | ht
+    · rw [curveConcat_of_le ht, rectangleTrans_eq_left (fun _ ↦ h1) (by simp only; linarith)]
+      simp only [comp_apply, Prod.map_apply, id_eq]
+    · rw [curveConcat_of_lt ht, rectangleTrans_eq_right (fun _ ↦ h1) (by simp only; linarith)]
+      simp only [comp_apply, Prod.map_apply, id_eq]
+  refine hrect.trans <| (rectangleTrans_apply_eq_ite (u₁ := γ₁ ∘ Prod.fst)
+    (u₂ := γ₂ ∘ Prod.fst) (fun _ ↦ h1) t 0).trans ?_
+  simp only [Path.coe_reparam, comp_apply, Path.trans_apply]
+  split_ifs <;> simp [hp₁, hp₂]
 
 /-- A path `r` that agrees on `[0, 1]` with the concatenation of two curves `γ₁` and `γ₂`
 flattened at their ends by `Real.smoothTransition` is homotopic, relative to its endpoints, to
