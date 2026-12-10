@@ -467,8 +467,10 @@ theorem normalForm_apply (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
       (f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x)) := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  simp only [normalForm_def, ContMDiffSection.compContinuousLinearMap_apply,
-    ContMDiffSection.coeFn_mk]
+  rw [normalForm_def]
+  -- The bundle map applied at `x` is the representative map only after unfolding the fibre of
+  -- the pull-back bundle, in which it lands, so `coeFn_mk` cannot rewrite it; hence `exact`.
+  exact ContMDiffSection.compContinuousLinearMap_apply ω _ x
 
 /-- The form on the normal bundle takes on `a`, `b` the value of `ω` on their representatives in
 the `ω`-orthogonal of the tangent image. -/
@@ -484,8 +486,11 @@ theorem bilinFormAt_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank �
       (f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x) b) := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [normalForm_def, ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap]
-  simp only [ContMDiffSection.coeFn_mk]
+  rw [normalForm_def]
+  -- As in `normalForm_apply`, the bundle map applied at `x` is the representative map only after
+  -- unfolding the fibre of the pull-back bundle; hence `exact`.
+  exact ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap
+    (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn) ω _ x a b
 
 /-- On the normal classes of two vectors of the `ω`-orthogonal of the tangent image, the form on
 the normal bundle is `ω`. -/

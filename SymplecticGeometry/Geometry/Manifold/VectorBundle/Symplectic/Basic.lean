@@ -57,9 +57,9 @@ rank to be even (for finite rank, a nondegenerate form forces it), and rank zero
   of vector bundles, as a linear equivalence that preserves nondegeneracy. It is Tau Ceti's
   `ContMDiffSection.mapEquiv`, with smoothness on total spaces from
   `contMDiff_compContinuousLinearMap_totalSpace` and `contMDiff_hom_bundle_symm`.
-* `ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap`: the bilinear forms of the pull-back
-  `ω ↦ ω(φ ·, φ ·)` along a `C^n` bundle map `φ`, which need not be invertible, that is Tau
-  Ceti's `ContMDiffSection.compContinuousLinearMap`.
+* `ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap`: the pull-back of `ω` along a `C^n`
+  bundle map `φ`, which need not be invertible, by Tau Ceti's
+  `ContMDiffSection.compContinuousLinearMap`, is `ω(φ ·, φ ·)` on each fibre.
 * `ContMDiffTwoForm.tangentEquiv`: on the tangent bundle, smooth two-forms are Tau Ceti's
   `TauCeti.SmoothTwoForm`, with the same bilinear forms on each tangent space
   (`bilinFormAt_tangentEquiv`), the same nondegenerate ones, and the same products with a smooth
