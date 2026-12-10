@@ -47,14 +47,13 @@ property for every normalized tube.
 
 ## Main definitions
 
-* `TauCeti.SmoothEmbedding.tubePairIso`: the isomorphism of pairs given by a tube.
 * `TauCeti.SmoothEmbedding.relDualClassOf`, `TauCeti.SmoothEmbedding.dualClassOf`: the relative
   and absolute classes of `X` given by a relative class of the Thom pair of the normal bundle.
 * `TauCeti.SmoothEmbedding.relDualClass`, `TauCeti.SmoothEmbedding.dualClass`: the same for the
   canonical Thom class of a normal orientation.
 * `TauCeti.SmoothEmbedding.tubeFundamentalClass`: the class `μ_Φ ∈ Hₙ(ν, ν ∖ 0; ℤ)` of a tube,
-  which its pair isomorphism carries to the fundamental class of `W` along `f(Z)` for a
-  homological orientation of `X`.
+  which its map of pairs `TauCeti.tubePairMap` carries to the fundamental class of `X` along
+  `f(Z)` for a homological orientation of `X`.
 
 ## Main results
 
@@ -65,8 +64,8 @@ property for every normalized tube.
 * `TauCeti.SmoothEmbedding.dualClassOf_restrict`, `dualClass_restrict`,
   `dualClass_restrict_eq_eulerClass`: their restriction to the submanifold is the Euler class.
 * `TauCeti.SmoothEmbedding.dualClass_neg`: reversing the normal orientation negates the class.
-* `TauCeti.SmoothEmbedding.singularHomologyMap_tubePairIso_hom_tubeFundamentalClass`: the pair
-  isomorphism of the tube carries `μ_Φ` to the fundamental class of `W` along `f(Z)`.
+* `TauCeti.SmoothEmbedding.singularHomologyMap_tubePairMap_tubeFundamentalClass`: the map of
+  pairs of the tube carries `μ_Φ` to the fundamental class of `X` along `f(Z)`.
 
 ## References
 
@@ -98,58 +97,6 @@ variable {E H G : Type*} {V P Z X : Type w} [NormedAddCommGroup E] [NormedSpace 
   [TopologicalSpace H] [TopologicalSpace G] {I : ModelWithCorners ℝ E H}
   {J : ModelWithCorners ℝ V G} [TopologicalSpace Z] [ChartedSpace H Z] [IsManifold I ∞ Z]
   [TopologicalSpace X] [ChartedSpace G X] [IsManifold J ∞ X]
-
-section TubePair
-
-/-- **The pair isomorphism of a tube.** A diffeomorphism `Φ` of the total space of the normal
-bundle `ν` of `f` onto an open set `W` of `X`, equal to `f` on the zero section, is an isomorphism
-of pairs `(ν, ν ∖ 0) ≅ (W, W ∖ f(Z))`: a vector is nonzero exactly when its image is off the range
-of `f`. -/
-def tubePairIso (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
-    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
-    (Φ : letI := f.normalSpaceFiberBundle hn hdim
-      TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-    (hΦ : letI := f.normalSpaceFiberBundle hn hdim
-      ∀ x, (Φ (zeroSection P _ x) : X) = f x) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn) ≅
-      TopPair.interPair (X := TopCat.of X) (W : Set X) (range f)ᶜ :=
-  letI := f.normalSpaceFiberBundle hn hdim
-  TopPair.ofSubsetIso Φ.toHomeomorph fun v ↦ by
-    rw [zeroSectionCompl_eq_compl_range]
-    exact not_congr (apply_mem_range_iff_of_apply_zeroSection f hn hdim Φ hΦ v).symm
-
-/-- On total spaces, the pair isomorphism of a tube is the tube. -/
-@[simp]
-theorem tubePairIso_hom_fst_apply (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
-    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
-    (Φ : letI := f.normalSpaceFiberBundle hn hdim
-      TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-    (hΦ : letI := f.normalSpaceFiberBundle hn hdim
-      ∀ x, (Φ (zeroSection P _ x) : X) = f x)
-          (v : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    TopPair.Hom.fst (f.tubePairIso hn hdim Φ hΦ).hom v = Φ v := by
-  rw [tubePairIso, TopPair.ofSubsetIso_hom]
-  exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of
-      (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn))
-    (B := zeroSectionCompl P (fun x ↦ f.isImmersion.NormalSpace x hn)) _ _ v
-
-/-- On ambient spaces, the inverse of the pair isomorphism of a tube is the inverse of the tube. -/
-@[simp]
-theorem tubePairIso_inv_fst_apply (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
-    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
-    (Φ : letI := f.normalSpaceFiberBundle hn hdim
-      TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-    (hΦ : letI := f.normalSpaceFiberBundle hn hdim
-      ∀ x, (Φ (zeroSection P _ x) : X) = f x) (y : W) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    TopPair.Hom.fst (f.tubePairIso hn hdim Φ hΦ).inv y = Φ.symm y := by
-  rw [tubePairIso, TopPair.ofSubsetIso_inv]
-  exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of W)
-    (B := Subtype.val ⁻¹' (range f)ᶜ) _ _ y
-
-end TubePair
 
 section DualClassOf
 
@@ -616,10 +563,12 @@ variable {E H G : Type*} {F : Type} {V P Z X : Type} [NormedAddCommGroup E] [Nor
   [TopologicalSpace X] [ChartedSpace G X] [IsManifold J ∞ X] [T2Space X] {n : ℕ}
 
 /-- **The fundamental class of a tube.** For a tube `Φ` of `f`, a diffeomorphism of the total
-space of the normal bundle `ν` onto an open set `W` of `X` that is `f` on the zero section, and a
-homological orientation `oX` of `X` of dimension `n`, the class `μ_Φ ∈ Hₙ(ν, ν ∖ 0; ℤ)` that `Φ`
-carries to the fundamental class of `W` along `f(Z)`, for the orientation `oX` restricted to `W`.
-This is the class of `exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass`. -/
+space of the normal bundle `ν` onto an open set `W` of `X` that is `f` on the zero section, with
+`f(Z)` compact, and a homological orientation `oX` of `X` of dimension `n`, the class
+`μ_Φ ∈ Hₙ(ν, ν ∖ 0; ℤ)` that the map of pairs `TauCeti.tubePairMap` of `Φ`, read as a map into
+`X` by `tubeMap`, carries to the fundamental class of `X` along `f(Z)`. That map is an
+isomorphism on homology by excision (`TauCeti.isIso_singularHomologyMap_tubePairMap`). This is
+the class of `exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass`. -/
 def tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -627,20 +576,21 @@ def tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω
     (hΦ : letI := f.normalSpaceFiberBundle hn hdim
       ∀ x, (Φ (zeroSection P _ x) : X) = f x)
     [ChartedSpace F X] (oX : HomologicalOrientation X F n) (hnX : finrank ℝ F = n)
-    (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) :
+    (hK : IsCompact (range f)) :
     letI := f.normalSpaceFiberBundle hn hdim
     (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularHomology (C := ModuleCat.{0} ℤ)
       (ModuleCat.of ℤ (ULift.{0} ℤ)) n :=
   letI := f.normalSpaceFiberBundle hn hdim
-  (TopPair.singularHomologyMap
-    (TopPair.ofSubsetMap (X := TopCat.of W) (Y := TopCat.of W)
-      (B := (Subtype.val ⁻¹' range f)ᶜ) (B' := Subtype.val ⁻¹' (range f)ᶜ) (𝟙 _)
-      (fun _ hx ↦ hx) ≫ (f.tubePairIso hn hdim Φ hΦ).inv)
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) n).hom
-    ((oX.comap W.isOpenEmbedding').fundamentalClassOn hnX hK)
+  haveI := isIso_singularHomologyMap_tubePairMap (ModuleCat.of ℤ (ULift.{0} ℤ)) P _
+    (f.isOpenEmbedding_tubeMap hn hdim Φ) (f := ⟨f, f.isEmbedding.continuous⟩)
+    (f.tubeMap_zeroSection hn hdim Φ hΦ) hK.isClosed n
+  (inv (TopPair.singularHomologyMap
+    (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+      (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ))
+    (ModuleCat.of ℤ (ULift.{0} ℤ)) n)).hom (oX.fundamentalClassOn hnX hK)
 
-/-- The class `tubeFundamentalClass` is the image of the fundamental class of `W` along `f(Z)`
-under the identity of `W` followed by the inverse of the pair isomorphism of the tube. -/
+/-- The class `tubeFundamentalClass` is the image of the fundamental class of `X` along `f(Z)`
+under the inverse of the map that the map of pairs of the tube induces on homology. -/
 theorem tubeFundamentalClass_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -648,22 +598,22 @@ theorem tubeFundamentalClass_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : 
     (hΦ : letI := f.normalSpaceFiberBundle hn hdim
       ∀ x, (Φ (zeroSection P _ x) : X) = f x)
     [ChartedSpace F X] (oX : HomologicalOrientation X F n) (hnX : finrank ℝ F = n)
-    (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) :
+    (hK : IsCompact (range f)) :
     letI := f.normalSpaceFiberBundle hn hdim
+    haveI := isIso_singularHomologyMap_tubePairMap (ModuleCat.of ℤ (ULift.{0} ℤ)) P _
+      (f.isOpenEmbedding_tubeMap hn hdim Φ) (f := ⟨f, f.isEmbedding.continuous⟩)
+      (f.tubeMap_zeroSection hn hdim Φ hΦ) hK.isClosed n
     f.tubeFundamentalClass hn hdim Φ hΦ oX hnX hK =
-      (TopPair.singularHomologyMap
-        (TopPair.ofSubsetMap (X := TopCat.of W) (Y := TopCat.of W)
-          (B := (Subtype.val ⁻¹' range f)ᶜ) (B' := Subtype.val ⁻¹' (range f)ᶜ) (𝟙 _)
-          (fun _ hx ↦ hx) ≫ (f.tubePairIso hn hdim Φ hΦ).inv)
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) n).hom
-        ((oX.comap W.isOpenEmbedding').fundamentalClassOn hnX hK) :=
+      (inv (TopPair.singularHomologyMap
+        (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) n)).hom (oX.fundamentalClassOn hnX hK) :=
   (rfl)
 
-/-- **The tube carries its fundamental class back to the fundamental class of its image.** The
-pair isomorphism `tubePairIso` of the tube sends `tubeFundamentalClass f hn hdim Φ hΦ oX hnX hK`
-to the fundamental class of `W` along `f(Z)`, for `oX` restricted to `W`, read in the pair
-`(W, W ∖ f(Z))` through the identity of `W`. -/
-theorem singularHomologyMap_tubePairIso_hom_tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X)
+/-- **The tube carries its fundamental class to the fundamental class along `f(Z)`.** The map
+of pairs `TauCeti.tubePairMap` of the tube, read as a map into `X`, sends
+`tubeFundamentalClass f hn hdim Φ hΦ oX hnX hK` to the fundamental class of `X` along `f(Z)`. -/
+theorem singularHomologyMap_tubePairMap_tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -671,16 +621,16 @@ theorem singularHomologyMap_tubePairIso_hom_tubeFundamentalClass (f : SmoothEmbe
     (hΦ : letI := f.normalSpaceFiberBundle hn hdim
       ∀ x, (Φ (zeroSection P _ x) : X) = f x)
     [ChartedSpace F X] (oX : HomologicalOrientation X F n) (hnX : finrank ℝ F = n)
-    (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) :
+    (hK : IsCompact (range f)) :
     letI := f.normalSpaceFiberBundle hn hdim
-    (TopPair.singularHomologyMap (f.tubePairIso hn hdim Φ hΦ).hom
+    (TopPair.singularHomologyMap
+        (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) n).hom (f.tubeFundamentalClass hn hdim Φ hΦ oX hnX hK) =
-      (TopPair.singularHomologyMap (TopPair.ofSubsetMap (X := TopCat.of W) (Y := TopCat.of W)
-          (B := (Subtype.val ⁻¹' range f)ᶜ) (B' := Subtype.val ⁻¹' (range f)ᶜ) (𝟙 _)
-          (fun _ hx ↦ hx)) (ModuleCat.of ℤ (ULift.{0} ℤ)) n).hom
-        ((oX.comap W.isOpenEmbedding').fundamentalClassOn hnX hK) := by
-  rw [tubeFundamentalClass_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-    ← TopPair.singularHomologyMap_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      oX.fundamentalClassOn hnX hK := by
+  let := f.normalSpaceFiberBundle hn hdim
+  rw [tubeFundamentalClass_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, IsIso.inv_hom_id,
+    ModuleCat.hom_id, LinearMap.id_apply]
 
 end TubeFundamentalClass
 

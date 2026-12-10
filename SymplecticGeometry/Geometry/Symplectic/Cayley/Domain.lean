@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
-import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
+import TauCeti.Geometry.Symplectic.SymplecticTransport
 import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
