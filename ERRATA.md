@@ -1998,9 +1998,11 @@ Sternberg1977, Thurston1976, Weinstein1978.
     $s<0$, $h'=-1/s>0$ and $h''=1/s^2>0$, so $u=h\circ\psi$ is strictly
     plurisubharmonic, $du=h'(\psi)\,d\psi$ vanishes where $d\psi$ does,
     $u$ is bounded below, and $\{u\le a\}=\{\psi\le-e^{-a}\}$ is compact.
-  - *No counterexample in Lean.* The entry fixes the sense of a word that
-    the source leaves open, in the sense its proof gives; no statement is
-    false.
+  - *No counterexample in Lean.* The entry fixes the sense of the word in
+    the plan's milestone, which admits both readings. Section C of the
+    source gives a function only in the first sense, while its
+    introduction uses the usual one. No statement is false, so there is
+    nothing to refute.
   - *Record.* The routes tried towards a potential of $\omega$ that is
     exhausting in the usual sense, for another complex structure on
     $V\setminus W$, are recorded in the comments of #14637 and #14631,
