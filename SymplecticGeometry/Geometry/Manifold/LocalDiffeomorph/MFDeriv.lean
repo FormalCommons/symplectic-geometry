@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
@@ -133,6 +134,9 @@ image point as the image of a tangent vector at the source point.
 * `PartialDiffeomorph.apply_fderiv_symm_trans_eq_of_mvfderiv`: the derivative of the transition
   between two partial diffeomorphisms, at a point `w`, preserves a form that both pull back to the
   same form at `Φ⁻¹ w`.
+* `PartialDiffeomorph.mpullback_apply_symm` and `PartialDiffeomorph.eqOn_mpullback`: the pullback
+  of a vector field along `Φ` is its image under `d(Φ⁻¹)` at the points of the target, and a field
+  whose image under `dΦ` is `Y` on a set is the pullback of `Y` at the points sent into that set.
 -/
 
 public section
@@ -665,5 +669,43 @@ theorem apply_fderiv_symm_trans_eq_of_mvfderiv {R : Type*}
   rw [hT, hT, hB, hinv, hinv]
 
 end SymmTrans
+
+section Pullback
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] (ψ : PartialDiffeomorph I J M N n)
+
+open VectorField
+
+/-- At a point of the target of a partial diffeomorphism `ψ`, `n ≠ 0`, the pullback of a vector
+field `V` along `ψ` takes the value `dψ⁻¹ (V y)` at `ψ⁻¹ y`. -/
+theorem mpullback_apply_symm (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) {y : N}
+    (hy : y ∈ ψ.target) : mpullback I J ψ V (ψ.symm y) = mfderiv J I ψ.symm y (V y) := by
+  set L := mfderiv I J ψ (ψ.symm y)
+  -- The tangent spaces at `y` and at `ψ (ψ⁻¹ y)` are both the model space `F`.
+  have key : ∀ y' : N, y = y' → L.inverse (V y') = mfderiv J I ψ.symm y (V y) := by
+    rintro _ rfl
+    exact (congrArg L.inverse (ψ.mfderiv_apply_mfderiv_symm_apply hn hy (V y)).symm).trans
+      ((ψ.isInvertible_mfderiv hn (ψ.map_target hy)).inverse_apply_self _)
+  rw [mpullback_apply]
+  exact key _ (ψ.right_inv hy).symm
+
+/-- If a vector field `Y` on `N` is the image of the vector field `W` on `M` under a partial
+diffeomorphism `ψ`, `n ≠ 0`, at the points of a set `U`, then `W` is the pullback of `Y` along `ψ`
+at the points of the source of `ψ` that `ψ` sends into `U`. -/
+theorem eqOn_mpullback (hn : n ≠ 0) {W : Π x : M, TangentSpace I x} {Y : Π y : N, TangentSpace J y}
+    {U : Set N} (hY : ∀ y ∈ U, Y y = mfderiv I J ψ (ψ.symm y) (W (ψ.symm y))) :
+    Set.EqOn W (mpullback I J ψ Y) (ψ.source ∩ ψ ⁻¹' U) := by
+  intro x hx
+  -- The tangent spaces at `x` and at `ψ⁻¹ (ψ x)` are both the model space `E`.
+  have key : ∀ x' : M, x' = x →
+      W x = (mfderiv I J ψ x).inverse (mfderiv I J ψ x' (W x')) := by
+    rintro _ rfl
+    exact ((ψ.isInvertible_mfderiv hn hx.1).inverse_apply_self _).symm
+  rw [mpullback_apply, hY _ hx.2]
+  exact key _ (ψ.left_inv hx.1)
+
+end Pullback
 
 end PartialDiffeomorph
