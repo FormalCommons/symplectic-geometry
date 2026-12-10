@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Density.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Measure
-import SymplecticGeometry.LinearAlgebra.Alternating.Sign
 import TauCeti.Geometry.Manifold.Density.TopForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 
@@ -43,8 +42,8 @@ against `|φ|` over a piece is computed in coordinates by Tau Ceti's
 `TauCeti.RoughForm.setIntegral_measure_of_subset`. The chart coefficient of `φ`, with the
 signs of an orientation lift, is the chart coefficient of the density `φ.toDensity o`
 (`TauCeti.RoughDensity.inChartAt_toDensity`), and under the sign condition that density is `|φ|`
-(`TauCeti.RoughForm.toDensity_apply_eq_abs_of_forall_basis`, the pointwise form of
-`AlternatingMap.toDensity_apply_eq_abs_of_forall_basis`).
+(`TauCeti.RoughForm.toDensity_apply_eq_abs_of_forall_basis`, from Tau Ceti's
+`TauCeti.RoughForm.toDensity_apply_eq_abs` on one basis).
 
 ## Main results
 
@@ -85,12 +84,8 @@ theorem RoughForm.toDensity_apply_eq_abs_of_forall_basis (o : Manifold.Orientati
       0 ≤ (Orientation.signBasis (o.orientationAt x) c : ℝ) * φ x c)
     (v : Fin k → TangentSpace I x) : φ.toDensity o x v = |φ x v| := by
   have := o.fact_finrank_tangentSpace x
-  -- `RoughForm.toDensity` is not exposed, so pass to the linear-algebra density through a basis.
   let c := finBasisOfFinrankEq ℝ (TangentSpace I x) (Fact.out : finrank ℝ (TangentSpace I x) = k)
-  rw [(φ.toDensity o x).apply_eq_abs_det_mul c, φ.toDensity_apply_basis,
-    ← ContinuousAlternatingMap.coe_toAlternatingMap,
-    ← AlternatingMap.toDensity_apply_basis, ← Density.apply_eq_abs_det_mul,
-    AlternatingMap.toDensity_apply_eq_abs_of_forall_basis hφ]
+  exact φ.toDensity_apply_eq_abs (b := c) ((φ.toDensity_apply_basis o x c).symm ▸ hφ c) v
 
 /-- **The signed chart coefficient of a nonnegative top form.** Let `φ` be a top form which, at
 every point, is nonnegative on the positively oriented bases of the orientation of the lift `l`
