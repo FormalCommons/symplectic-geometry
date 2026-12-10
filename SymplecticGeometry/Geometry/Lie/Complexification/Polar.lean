@@ -28,7 +28,6 @@ import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Lie.FundamentalVectorField.Circle
-import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 
 /-!
 # The polar decomposition of a complexification
@@ -110,8 +109,8 @@ dimensions, by Tau Ceti's `TauCeti.IsTotallyReal.isMaximalTotallyReal`. The Lie 
 `Circle` is read in `ℂ` through the derivative at `1` of the inclusion `Circle → ℂ`, which Tau Ceti
 studies in `TauCeti/Geometry/Lie/FundamentalVectorField/Circle.lean`: its image is purely
 imaginary (`TauCeti.re_mvfderiv_coe_circle`), equal to `TauCeti.imCircleLieAlgebra ξ • i`
-(`TauCeti.mvfderiv_coe_circle_eq_smul_I`), and `i` for the generator
-(`TauCeti.mvfderiv_coe_mfderiv_circleExp`).
+(`TauCeti.mvfderiv_coe_circle_eq_smul_I`). That it sends the generator to `i` is Tau Ceti's
+`TauCeti.mvfderiv_coe_mfderiv_circleExp`, in `TauCeti/Geometry/Manifold/Instances/Sphere.lean`.
 
 ## References
 
@@ -490,21 +489,12 @@ private def lieHomC : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℂ :=
 inclusion `Circle → ℂ`. -/
 private theorem lieHomC_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) :
     lieHomC ξ = mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 ξ := by
-  -- The inclusion `Circle → ℂ` is `Units.val ∘ Circle.contMDiffToUnits`, and `Units.val` has the
-  -- identity as derivative.
-  have h₁ : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) Circle.contMDiffToUnits.toMonoidHom 1 :=
-    Circle.contMDiffToUnits.contMDiff_toFun.mdifferentiableAt (by simp)
-  have h := (Units.hasMFDerivAt_val (𝕜 := ℝ) (Circle.contMDiffToUnits 1)).comp 1 h₁.hasMFDerivAt
-  rw [show Units.val ∘ Circle.contMDiffToUnits = fun z : Circle ↦ (z : ℂ) from
-    funext Circle.coe_contMDiffToUnits_apply] at h
-  rw [mvfderiv_apply_eq_mfderiv_apply, h.mfderiv]
-  -- Chained as terms: `rw` does not identify the Lie algebras with their model spaces.
-  refine (congrArg (fun f ↦ f ξ)
-    (ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom Circle.contMDiffToUnits)).trans ?_
-  refine (MonoidHom.groupLieAlgebraMap_apply _ _ ξ).trans ?_
-  -- `(id ∘L L) ξ` is `L ξ`. `ContinuousLinearMap.id_comp` does not match, since the identity is
-  -- that of `ℂ` and `L` lands in the tangent space of `ℂˣ`.
-  rfl
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  have h := Circle.contMDiffToUnits.mfderiv_val_apply_one ξ
+  rw [show (fun g ↦ (Circle.contMDiffToUnits g : ℂ)) = fun z : Circle ↦ (z : ℂ) from
+    funext Circle.coe_contMDiffToUnits_apply, groupLieAlgebraEquivModelVectorSpace_apply] at h
+  -- `exact` unfolds `lieHomC`, as in the comment on its definition.
+  exact h.symm
 
 /-- The Lie algebra map of the inclusion of `Circle` is purely imaginary. -/
 private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re = 0 :=
