@@ -164,7 +164,7 @@ Each entry has this form:
   this claim with Tau Ceti's `TauCeti.SmoothTwoForm.IsKahler`, which asks
   for $N_J=0$ instead of integrability, following the conventions of
   `DESIGN.md` for the whole page: if $(\sigma,J)$ is closed, compatible and
-  has $N_J=0$, then so is the pull-back of $\sigma$ with the restricted
+  has $N_J=0$, then so is the pair of the pull-back of $\sigma$ and the restricted
   structure (`TauCeti.SmoothTwoForm.IsKahler.restrict`). The library does
   not have the integrability theorem, so it does not know that the two
   notions agree, and this conclusion is not the plan's. The plan's
