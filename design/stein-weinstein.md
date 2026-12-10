@@ -15769,8 +15769,11 @@ Corollary 12.13 (from Proposition 12.12: near a critical point, a
 Weinstein structure can be made equal to any local one with the same
 critical value and index), Proposition 12.14 (the same near a stable
 disc, for a local structure that agrees with the given one on the disc),
-and Lemma 12.1 (i) with Corollary 12.3 (i) (rescaling the Liouville form
-by a positive function, with fixed function). Their proofs rest on
+and Lemma 12.1 (rescaling the Liouville form by a positive function,
+with fixed function; the proof cites the lemma without a part, and uses
+it as in part (i)). It does not cite Corollary 12.3: issue 18a adds
+Corollary 12.3 (i) for the library's own homotopy from a structure to
+its rescaling. Their proofs rest on
 Lemmas 12.8 and 12.9 and on Proposition 9.23 (a). The other statements
 of the chapter are not planned, since no milestone of this part needs
 them:
@@ -16951,25 +16954,44 @@ does not apply to it (*Volume*, under *The comparison inside the
 handle*).
 
 *What row 20 needs of one step, and the route of #14128 (#14209).*
-The book was not at hand for this paragraph either. The numbers
+For #16225, item 1 below was compared with the authors' version of the
+book (`stein105.pdf`); the rest of this paragraph was not compared with
+the book. The numbers
 Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
-#14209. The book was not at hand for #14128 either. The route that
+#14209. That comment credits the scaled top of Proposition 13.12 (i)
+to Corollary 12.3 (iii), which the book's proof does not cite (item 1):
+the misattribution is the comment's, not an error of the book. The book
+was not at hand for #14128 either. The route that
 #14128 takes rests on none of these four (*Lemma 12.7 (i)* below). No
-difference between the book and the other three has been shown, so
+difference between the book and the comment's account of the other
+results has been shown, so
 `ERRATA.md` has no entry for them. Lemma 12.7 (i), read with one
 constant on both ends, is false: see the entry *Cieliebak–Eliashberg's
 Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`.
 
-1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
+1. *The deduction of Theorem 13.9.* The book deduces Theorem 13.9 from
+   the cobordism versions only by a pointer to the induction over
+   sublevels in the proof of Theorem 8.16, so the steps below are a
+   reconstruction. Over an exhaustion by regular
    sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
    lower boundary and keeps the function, but it does not keep the top:
-   there the Liouville form ends at a constant multiple `r λ`, `r > 0`
-   (Proposition 13.12 (i), through Lemma 12.1 and Corollary 12.3 (iii)).
+   there the Liouville form ends at a constant multiple `r λ`, `r > 0`.
+   No result of the book gives both. Proposition 13.12 (i) gives the
+   scaled top: in Step 4 of its proof, Lemma 12.1 extends the structure
+   by the form `g_t' ∘ φ · λ`, which is `c_t λ` near `∂₊W`; the proof
+   cites neither Corollary 12.3 nor Lemma 12.7. But its function moves,
+   `φ_t = φ ∘ f_t` for a diffeotopy `f_t` (Proposition 13.12 (iv)).
+   Theorem 13.4 keeps the function, after an isotopy and a target
+   reparametrization, and says nothing of the top.
    Each step is then extended over the rest of the manifold with the
-   same function and the same constant above `W_k` (Lemma 12.7 (i), in
-   that comment; the design does this with row 19l3 instead).
+   same function and the same constant above `W_k`. The maintainer's
+   comment on #14209 does this by Lemma 12.7 (i), which the book invokes
+   in the proof of Theorem 13.6, for families that are not elementary,
+   but not in those of Proposition 13.12 and Theorem 13.4, and which
+   holds only with a constant for each end (the `ERRATA.md` entry named
+   above). The design does it with row 19l3 instead.
    So the deduction is the second alternative: it needs only that every
    compact set is fixed by all steps after some index, which holds
    since step `k + 1` is fixed near `W_k`. With the function fixed, the
