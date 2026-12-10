@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Orientation
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.TwoForm
 import TauCeti.Geometry.Symplectic.Manifold.Surface
 
 /-!
@@ -45,7 +44,8 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.isPositive_volumeForm`: the volume form `σⁿ / n!` is
   positive for the symplectic orientation of `σ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_neg`: for odd `n`, the symplectic
-  orientation of `-σ` is the negative of that of `σ`.
+  orientation of `-σ` is the negative of that of `σ`, from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_smul_of_neg_of_odd` with `c = -1`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_orientation`: in every dimension,
   the orientation `volumeOrientation` of `σ` is Tau Ceti's other symplectic orientation
   `IsNondegenerate.orientation`.
@@ -110,28 +110,26 @@ theorem IsNondegenerate.isPositive_volumeForm [NeZero (2 * n)] (h : σ.IsNondege
   Manifold.Orientation.isPositive_iff_forall_apply_pos.2 fun _ c hc ↦
     (h.orientation_eq_orientationAt_volumeOrientation_iff hn c).1 hc
 
-/-- **The symplectic orientation of a negated two-form.** On a manifold modelled on a space of
-dimension `2 * n` with `n` odd, the symplectic orientation of `-σ` is the opposite of the
-symplectic orientation of a fiberwise nondegenerate two-form `σ`. -/
-theorem IsNondegenerate.volumeOrientation_neg (h : σ.IsNondegenerate) (hodd : Odd n)
-    (hn : finrank ℝ E = 2 * n) :
-    h.neg.volumeOrientation hn = -h.volumeOrientation hn := by
-  have : NeZero (2 * n) := ⟨by have := hodd.pos; omega⟩
-  -- The volume form of `-σ` is `(-1)ⁿ = -1` times that of `σ`, so it is positive for both
-  -- orientations.
-  have hvol : ((-σ).volumeForm n).val = -(σ.volumeForm n).val := by
-    rw [← neg_one_smul ℝ σ, volumeForm_smul, hodd.neg_one_pow, Submodule.coe_smul,
-      neg_one_smul]
-  refine (h.neg.isPositive_volumeForm hn).eq ?_
-  rw [hvol]
-  exact (h.isPositive_volumeForm hn).neg
-
 /-- Tau Ceti's two symplectic orientations of a fiberwise nondegenerate two-form `σ` agree:
 `IsNondegenerate.volumeOrientation`, on which the volume form `σⁿ / n!` is positive, is
 `IsNondegenerate.orientation`, the linear symplectic orientation of each tangent space. -/
 theorem IsNondegenerate.volumeOrientation_eq_orientation (h : σ.IsNondegenerate)
     (hn : finrank ℝ E = 2 * n) : h.volumeOrientation hn = h.orientation hn :=
   Manifold.Orientation.ext fun x ↦ by simp
+
+/-- **The symplectic orientation of a negated two-form.** On a manifold modelled on a space of
+dimension `2 * n` with `n` odd, the symplectic orientation of `-σ` is the opposite of the
+symplectic orientation of a fiberwise nondegenerate two-form `σ`. This is Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.orientation_smul_of_neg_of_odd` for `c = -1`, stated for
+`-σ` and `volumeOrientation`. -/
+theorem IsNondegenerate.volumeOrientation_neg (h : σ.IsNondegenerate) (hodd : Odd n)
+    (hn : finrank ℝ E = 2 * n) :
+    h.neg.volumeOrientation hn = -h.volumeOrientation hn := by
+  rw [h.neg.volumeOrientation_eq_orientation hn, h.volumeOrientation_eq_orientation hn]
+  -- `-σ` is `(-1) • σ` only up to `neg_one_smul`, so `convert` matches the two forms.
+  convert h.orientation_smul_of_neg_of_odd hn (c := -1) (by norm_num)
+    (by rwa [Nat.mul_div_cancel_left n two_pos]) using 3
+  exact (neg_one_smul ℝ σ).symm
 
 /-- **The symplectic orientation of a surface.** On a manifold modelled on a plane, the symplectic
 orientation of a fiberwise nondegenerate two-form `σ` is the orientation on which `σ`, as a

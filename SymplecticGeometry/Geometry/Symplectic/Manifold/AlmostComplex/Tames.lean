@@ -114,7 +114,7 @@ theorem injOn_zeroOnePart_of_tames [FiniteDimensional ℝ E] (hJ : σ.Tames J) (
     have h' := K.zeroOnePart_add (η - η') η'
     rw [sub_add_cancel, h] at h'
     exact add_eq_right.1 h'.symm
-  rw [← sub_eq_zero, ← ContinuousLinearMap.coe_inj, ContinuousLinearMap.toLinearMap_zero]
+  rw [← sub_eq_zero, ← ContinuousLinearMap.toLinearMap_eq_zero]
   refine (hJ.isNondegenerate.tames_iff.1 hJ x).eq_zero_of_isComplexAntilinear_of_isComplexLinear
     (hJ.isNondegenerate.tames_iff.1 hK x)
     (J' := DistribSMul.toLinearMap ℝ (V x) Complex.I) (isComplexAntilinear_of_apply fun v ↦ ?_)

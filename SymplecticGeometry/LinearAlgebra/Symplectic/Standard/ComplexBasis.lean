@@ -9,6 +9,7 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
@@ -212,21 +213,19 @@ theorem mul_norm_le_norm_stdFrameCoords {F : Type*}
   set a : ι → F := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   -- The vector of imaginary parts of the coordinates of `w`.
   set imPart : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι :=
-    fun w ↦ WithLp.toLp 2 fun i ↦ ((w i).im : ℂ)
+    fun w ↦ EuclideanSpace.ofRealCLM (EuclideanSpace.imCLM w)
   have hkey (w : EuclideanSpace ℂ ι) : ℓ (complexToRealEuclideanIsometry ι w) =
       ∑ i, w i • a i + ℓ (T (complexToRealEuclideanIsometry ι (imPart w))) := by
     rw [complexToRealEuclideanIsometry_eq_sum, complexToRealEuclideanIsometry_eq_sum]
     simp only [map_sum, map_add, map_smul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [imPart, Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
+    simp only [imPart, EuclideanSpace.ofLp_ofRealCLM, EuclideanSpace.ofLp_imCLM,
+      Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
       hT, sub_apply, map_sub, hℓJ, stdComplexStructureCLM_apply, a]
     rw [← Complex.re_smul_add_im_smul (w i) (a i), smul_sub]
     abel
-  have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ := by
-    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-    refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
-    simp only [imPart, Complex.norm_real, Real.norm_eq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) 2
+  have himPart (w : EuclideanSpace ℂ ι) : ‖imPart w‖ ≤ ‖w‖ :=
+    (EuclideanSpace.norm_ofRealCLM _).trans_le (EuclideanSpace.norm_imCLM_le w)
   rw [stdFrameCoords_apply]
   have hle : ‖ℓ‖ ≤ ‖(WithLp.toLp 2 a : PiLp 2 fun _ : ι ↦ F)‖ + ‖ℓ‖ * ‖T‖ := by
     refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
