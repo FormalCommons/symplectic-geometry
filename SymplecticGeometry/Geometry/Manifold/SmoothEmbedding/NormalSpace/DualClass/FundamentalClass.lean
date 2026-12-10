@@ -94,7 +94,7 @@ variable {H G : Type*} {E V P Z X : Type} [NormedAddCommGroup E] [NormedSpace �
   {hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E} {W : TopologicalSpace.Opens X}
   (Φ : letI := f.normalSpaceFiberBundle hn hdim
     TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-  (hK : IsCompact (Subtype.val ⁻¹' range f : Set W))
+  (hK : IsCompact (range f))
 
 /-- **The projection carries the cap product of the Thom class with the tube's class to the
 fundamental class of the submanifold.** Let `f : Z → X` be a smooth embedding of a compact
