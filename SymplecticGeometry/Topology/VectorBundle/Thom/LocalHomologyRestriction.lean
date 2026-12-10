@@ -36,6 +36,8 @@ space is `zeroSectionCompl`, not the complement of a set), so this map is define
   `S` factors through its local class at `0_b`. With `S = E ∖ 0 ∪ E ∖ E_b`
   (`TauCeti.zeroSectionCompl_union_compl_preimage_singleton`), this reads a class of the Thom pair
   near the fibre over `b`.
+* `TauCeti.zeroSectionCompl_union_preimage_thomPairProj_compl_singleton`: the same union, with
+  the fibre over `b` cut out by the projection `TauCeti.thomPairProj` of the Thom pair.
 
 ## References
 
@@ -86,5 +88,23 @@ theorem thomPairLocalHomologyRestriction_comp_singularHomologyMap_ofSubsetMap (b
     (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
 
 end SymplecticGeometry
+
+namespace TauCeti
+
+variable {B : Type w} [TopologicalSpace B] {F : Type*} [TopologicalSpace F] {E : B → Type w}
+  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
+  [∀ b, Zero (E b)]
+
+/-- The nonzero vectors, together with the points that the projection `thomPairProj` of the Thom
+pair carries off `b`, are the points other than `0_b`. This is
+`zeroSectionCompl_union_compl_preimage_singleton` with the projection written as a morphism of
+`TopCat`, the form in which the excisive couple `(E ∖ 0, E ∖ E_b)` is stated. -/
+theorem zeroSectionCompl_union_preimage_thomPairProj_compl_singleton (b : B) :
+    zeroSectionCompl F E ∪ thomPairProj F E ⁻¹' {b}ᶜ = {zeroSection F E b}ᶜ := by
+  rw [← zeroSectionCompl_union_compl_preimage_singleton b]
+  ext v
+  exact or_congr_right (not_congr (congrArg (· = b) (thomPairProj_apply F E v)).to_iff)
+
+end TauCeti
 
 end
