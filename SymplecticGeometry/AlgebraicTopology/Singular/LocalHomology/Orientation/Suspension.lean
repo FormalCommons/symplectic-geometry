@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.LinearAlgebra.Basis.Fin
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
 
@@ -82,14 +83,14 @@ selected by the orientation of `b.orthogonalLast`. -/
 theorem _root_.TauCeti.reducedSingularHomologySphereIsoOfOrientation_hom_eq_reducedMayerVietorisδ :
     let p : sphere (0 : E) 1 := ⟨b (Fin.last _), by simp⟩
     (reducedSingularHomologySphereIsoOfOrientation R b.toBasis.orientation
-        ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).hom =
+        b.toBasis.finrank_eq_of_fin).hom =
       (reducedSingularHomologyι R (m + 1)).app (TopCat.of (sphere (0 : E) 1)) ≫
         TopCat.reducedMayerVietorisδ R (X := TopCat.of (sphere (0 : E) 1))
           isOpen_compl_singleton isOpen_compl_singleton
           (compl_singleton_union_compl_singleton_neg one_ne_zero p) m ≫
         (reducedSingularHomologyFunctor R m).map (TopCat.ofHom (equatorHomotopyEquiv p).toFun) ≫
         (reducedSingularHomologySphereIsoOfOrientation R b.orthogonalLast.toBasis.orientation
-          ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).hom := by
+          b.orthogonalLast.toBasis.finrank_eq_of_fin).hom := by
   intro p
   rw [reducedSingularHomologySphereIsoOfOrientation_eq R _ _ b rfl,
     reducedSingularHomologySphereIso_succ, Iso.trans_hom, reducedSingularHomologySphereSuccIso_hom,
@@ -110,10 +111,10 @@ theorem singularHomologyδ_reducedMayerVietorisδ_complRayInterHomotopyEquiv :
       (reducedSingularHomologyFunctor R m).map
         (TopCat.ofHom (complRayInterHomotopyEquiv p).toFun) ≫
       (reducedSingularHomologySphereIsoOfOrientation R b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).hom =
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).hom =
     (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl E) (x := 0)
       (OpenPartialHomeomorph.mem_refl_source _) b.toBasis.orientation
-      ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).hom := by
+      b.toBasis.finrank_eq_of_fin).hom := by
   intro p
   refine Eq.trans ?_ (singularHomologyComplSingletonIsoOfOrientation_refl_hom R _ _ _).symm
   rw [reducedSingularHomologySphereIsoOfOrientation_hom_eq_reducedMayerVietorisδ,
@@ -140,11 +141,11 @@ theorem reducedSingularHomologyδ_complZeroOrthogonalInclusion_complRayInterHomo
       (reducedSingularHomologyFunctor R m).map
         (TopCat.ofHom (complRayInterHomotopyEquiv p).toFun) ≫
       (reducedSingularHomologySphereIsoOfOrientation R b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).hom =
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).hom =
     (singularHomologyComplSingletonIsoOfOrientation R
       (OpenPartialHomeomorph.refl (ℝ ∙ (p : E))ᗮ) (x := 0)
       (OpenPartialHomeomorph.mem_refl_source _) b.orthogonalLast.toBasis.orientation
-      ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).hom := by
+      b.orthogonalLast.toBasis.finrank_eq_of_fin).hom := by
   intro p
   refine Eq.trans ?_ (singularHomologyComplSingletonIsoOfOrientation_refl_hom R _ _ _).symm
   -- The subspace of the pair is `TopCat.of {0}ᶜ` only after unfolding `TopPair.ofSubset`.
@@ -163,14 +164,14 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_ma
     let p : sphere (0 : E) 1 := ⟨b (Fin.last _), by simp⟩
     (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl E) (x := 0)
         (OpenPartialHomeomorph.mem_refl_source _) b.toBasis.orientation
-        ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ R (m + 2) (m + 1) ≫
       TopCat.mayerVietorisδ R (X := TopCat.of ({0}ᶜ : Set E)) (isOpen_complRay p)
         (isOpen_complRay (-p)) (complRay_union_complRay_neg p) (m + 1) m =
     (singularHomologyComplSingletonIsoOfOrientation R
         (OpenPartialHomeomorph.refl (ℝ ∙ (p : E))ᗮ) (x := 0)
         (OpenPartialHomeomorph.mem_refl_source _) b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ℝ ∙ (p : E))ᗮ))).singularHomologyδ R (m + 1) m ≫
       ((singularHomologyFunctor C m).obj R).map
         (TopCat.ofHom (complZeroOrthogonalInclusion p)) := by
@@ -179,19 +180,19 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_ma
   -- given by `complRayInterHomotopyEquiv p` and the generator of the equator.
   have hred : (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl E)
         (x := 0) (OpenPartialHomeomorph.mem_refl_source _) b.toBasis.orientation
-        ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ R (m + 2) (m + 1) ≫
       TopCat.reducedMayerVietorisδ R (X := TopCat.of ({0}ᶜ : Set E)) (isOpen_complRay p)
         (isOpen_complRay (-p)) (complRay_union_complRay_neg p) m =
     (singularHomologyComplSingletonIsoOfOrientation R
         (OpenPartialHomeomorph.refl (ℝ ∙ (p : E))ᗮ) (x := 0)
         (OpenPartialHomeomorph.mem_refl_source _) b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ℝ ∙ (p : E))ᗮ))).reducedSingularHomologyδ R m ≫
       (reducedSingularHomologyFunctor R m).map (TopCat.ofHom (complZeroOrthogonalInclusion p)) := by
     rw [← cancel_mono (((complRayInterHomotopyEquiv p).reducedSingularHomologyIso R m) ≪≫
       reducedSingularHomologySphereIsoOfOrientation R b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).hom,
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).hom,
       Iso.trans_hom, ContinuousMap.HomotopyEquiv.reducedSingularHomologyIso_hom, Category.assoc]
     conv_rhs => rw [Category.assoc, Category.assoc,
       reducedSingularHomologyδ_complZeroOrthogonalInclusion_complRayInterHomotopyEquiv,
@@ -223,14 +224,13 @@ theorem mayerVietorisδ_singularHomologyδ_localOrientation :
         ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{w} ℤ)) (m + 2) (m + 1) rfl
           (b.toBasis.orientation.localOrientation
-            ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).val) =
+            b.toBasis.finrank_eq_of_fin).val) =
       ((singularHomologyFunctor (ModuleCat.{w} ℤ) m).obj (ModuleCat.of ℤ (ULift.{w} ℤ))).map
         (TopCat.ofHom (complZeroOrthogonalInclusion p))
         ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ℝ ∙ (p : E))ᗮ))).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{w} ℤ)) (m + 1) m rfl
           (b.orthogonalLast.toBasis.orientation.localOrientation
-            ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans
-              (Fintype.card_fin _))).val) := by
+            b.orthogonalLast.toBasis.finrank_eq_of_fin).val) := by
   intro p
   rw [Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
     Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,

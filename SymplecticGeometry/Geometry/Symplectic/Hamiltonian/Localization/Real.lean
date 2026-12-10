@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.We
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Equivariant.Localization
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.LocalizingForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
+import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure.Integral
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Support
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
@@ -111,7 +112,7 @@ then the integral of `φ` against the symplectic orientation is `F(0) / (ħⁿ �
 (`SymplecticGeometry.integralTopForm_formCalculus_weightChart`). By the computation above
 `φ = f σⁿ / n!` for a continuous compactly supported `f`; the integral of `φ` is the integral of
 `f` against the Liouville measure
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`), which the chart turns
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`), which the chart turns
 into a Lebesgue integral on `StdSpace (Fin n)`
 (`SymplecticGeometry.integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm`), equal to
 `2ⁿ ∏ⱼ kⱼ · F(0) πⁿ / ∏ⱼ (2πħ kⱼ²)` by
@@ -516,7 +517,7 @@ theorem integralTopForm_formCalculus_weightChart [FiniteDimensional ℝ E] [T2Sp
     (hF.of_le (by simp)) hFc hw
   rw [Fintype.card_fin] at hint
   rw [hφf,
-    hσn.integralTopForm_smul_volumeForm hf (Φ.hasCompactSupport_indicator_comp_symm hGK hGs),
+    hσn.integralTopForm_fun_smul_volumeForm hf (Φ.hasCompactSupport_indicator_comp_symm hGK hGs),
     integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm hσ fun x hx ↦ hf0 hx,
     setIntegral_congr_fun Φ.open_source.measurableSet fun z hz ↦ hfΦ hz,
     setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by

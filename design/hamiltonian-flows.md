@@ -436,7 +436,7 @@ In `TauCeti.Diffeotopy`, for any two-form `σ` unless said:
 - Uniqueness: `HasHamiltonian.exists_sub_eq` (for `F`, `G` Hamiltonians of
   the same `Φ`, there is `c : ConnectedComponents M → I → ℝ`, each `c i`
   smooth, with `F p - G p = c (ConnectedComponents.mk p.1) p.2`), from
-  `MDifferentiable.isLocallyConstant_of_mfderiv_eq_zero`; and
+  Tau Ceti's `HasHamiltonian.isLocallyConstant_sub`; and
   `IsGeneratedBy.exists_sub_eq`, the same for two functions that generate
   `Φ` in the page's form, using that `Φ (t, x)` lies in the component of
   `x`.

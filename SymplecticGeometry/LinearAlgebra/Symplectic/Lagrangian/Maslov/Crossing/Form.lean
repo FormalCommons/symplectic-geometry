@@ -110,8 +110,8 @@ theorem lagrangianCrossingForm_apply (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (V : Sub
 theorem lagrangianCrossingForm_smul (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (c : ℝ)
     (V : Submodule ℝ (StdSpace ι)) :
     lagrangianCrossingForm Z (c • Z') V = c • lagrangianCrossingForm Z Z' V := by
-  ext u
-  simp
+  rw [lagrangianCrossingForm_def, lagrangianCrossingForm_def, map_smul,
+    SymplecticForm.lagrangianCrossingForm_smul]
 
 /-- Scaling the derivative by a nonzero constant does not change whether the crossing form is
 nondegenerate. -/

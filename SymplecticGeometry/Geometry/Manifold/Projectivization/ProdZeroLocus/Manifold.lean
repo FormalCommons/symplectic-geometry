@@ -113,8 +113,8 @@ theorem mem_complexProjectiveProdZeroLocus_iff_prodChartEquations
     x ∈ complexProjectiveProdZeroLocus p ↔
       ∀ k, prodChartEquations i j p (affineChart i x.1, affineChart j x.2) k = 0 := by
   obtain ⟨x₁, x₂⟩ := x
-  conv_lhs => rw [← mk_insertNth_one_affineChart (x := x₁) hi,
-    ← mk_insertNth_one_affineChart (x := x₂) hj, mk_mem_complexProjectiveProdZeroLocus_iff hp₁ hp₂]
+  conv_lhs => rw [← mk_insertNth_affineChart (x := x₁) hi,
+    ← mk_insertNth_affineChart (x := x₂) hj, mk_mem_complexProjectiveProdZeroLocus_iff hp₁ hp₂]
   simp only [prodChartEquations_apply]
 
 /-- At a point of the zero set of a bihomogeneous family in the product of the affine opens

@@ -67,8 +67,7 @@ theorem isNondegenerate_mpullback_subtypeVal_iff {σ : SmoothTwoForm I M} {U : O
       ∀ x ∈ U, (σ.bilinFormAt x).Nondegenerate :=
   ⟨fun h x hx ↦ (nondegenerate_bilinFormAt_mpullback_subtype_val_iff ⟨x, hx⟩).1
       (h.nondegenerate_bilinFormAt _),
-    fun h ↦ isNondegenerate_def.2 fun x ↦
-      (nondegenerate_bilinFormAt_mpullback_subtype_val_iff (σ := σ) x).2 (h x x.property)⟩
+    fun h ↦ isNondegenerate_mpullback_subtype_val_of_forall fun x ↦ h x x.property⟩
 
 /-- A closed two-form `σ` that is nondegenerate at every point of an open set `U` restricts to a
 symplectic form on `U`. -/

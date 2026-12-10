@@ -25,7 +25,8 @@ orientation `J.orientation`, and so orients `M`
   tangent orientations are those of `J.orientation`;
 * `TauCeti.SmoothAlmostComplexStructure.orientation_eq_tangentOrientation`: for a smooth almost
   complex structure, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.orientation` is this
-  orientation of the underlying continuous structure.
+  orientation of the underlying continuous structure; on tangent bundle orientations this is
+  Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.toVectorBundleOrientation_orientation`.
 * `TauCeti.SmoothAlmostComplexStructure.orientation_ofComplexManifold_eq`: on a complex manifold
   of complex dimension `r + 1`, the complex orientation of its almost complex structure is the
   canonical orientation `SymplecticGeometry.complexManifoldOrientationOfFinrank`.
@@ -89,12 +90,9 @@ tangent bundle. -/
 theorem orientation_eq_tangentOrientation (J : SmoothAlmostComplexStructure I M) {k : ℕ}
     (hk : finrank ℝ E = k) :
     J.orientation hk = (J.toContMDiff 0).toContinuousComplexStructure.tangentOrientation hk := by
-  ext x
-  rw [orientationAt_orientation, ← Manifold.Orientation.toVectorBundleOrientation_apply,
-    Bundle.ContinuousComplexStructure.toVectorBundleOrientation_tangentOrientation,
-    Bundle.ContinuousComplexStructure.orientation_apply,
-    ContMDiffAlmostComplexStructure.toContinuousComplexStructure_almostComplexStructureAt,
-    toContMDiff_almostComplexStructureAt]
+  rw [Bundle.ContinuousComplexStructure.tangentOrientation_def,
+    ← toVectorBundleOrientation_orientation J hk 0,
+    Manifold.Orientation.ofVectorBundleOrientation_toVectorBundleOrientation]
 
 section ComplexManifold
 
