@@ -49,7 +49,7 @@ theorem coe_map_ofReal_ofSymplecticGroup {Ψ : Matrix (l ⊕ l) (l ⊕ l) ℝ}
   ext
   simp [GeneralLinearGroup.map_apply]
 
-/-- A real symplectic matrix, read over `ℂ`, lies in the unitary group `U(l, l)` of the
+/-- A real symplectic matrix, read over `ℂ`, lies in the unitary group `U(n, n)` of the
 skew-hermitian form with Gram matrix `Matrix.J l ℂ`. -/
 theorem map_ofReal_mem_unitaryGroupOf_J {Ψ : Matrix (l ⊕ l) (l ⊕ l) ℝ}
     (hΨ : Ψ ∈ symplecticGroup l ℝ) :

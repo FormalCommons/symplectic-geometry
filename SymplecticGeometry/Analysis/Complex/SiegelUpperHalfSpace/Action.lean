@@ -74,10 +74,9 @@ The algebra comes from Tau Ceti's `Matrix.conjTranspose_blockDenom_mul_blockNum_
 `Ψ.map ofReal` through `Matrix.SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J`. At `z = Zᵀᴴ` and
 `w = Z` it is the symmetric identity `transpose_num_mul_denom_sub`, since `Ψ` is real; at `z = w`
 it is the hermitian one, `(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ`, whose consequences
-used here are
-Tau Ceti's `Matrix.dotProduct_sub_conjTranspose_mulVec_eq_zero`, which gives the invertibility of
-`CZ + D`, and `Matrix.conjTranspose_blockFractionalLinear_sub`, which gives the imaginary part of
-`Ψ • Z`. Transitivity is checked by the explicit matrix above, whose membership is
+used here are Tau Ceti's `Matrix.dotProduct_sub_conjTranspose_mulVec_eq_zero`, which gives the
+invertibility of `CZ + D`, and `Matrix.conjTranspose_blockFractionalLinear_sub`, which gives the
+imaginary part of `Ψ • Z`. Transitivity is checked by the explicit matrix above, whose membership is
 Mathlib's `SymplecticGroup.fromBlocks_mem_iff` applied directly, with
 `G` from Tau Ceti's `Matrix.PosDef.exists_generalLinearGroup_mul_transpose_eq`, so that this file
 does not need the complex structures of `ComplexStructure.lean`. Holomorphy is stated with the
