@@ -368,12 +368,11 @@ private theorem smoothExtendAlong_eq_extendFormula
     exact mfderivRangeEquiv_apply_of_leftInverse q (hS₁ q) w
   -- The adjoint step of the formula is `pairMap`.
   have hpair (x : TangentSpace I₀ (f₀ q)) :
-      ((hc₁.isNondegenerate.symplecticFormAt (f₁ q)).toBilinForm.toDual
-        (hc₁.isNondegenerate.symplecticFormAt (f₁ q)).nondegenerate).symm
-        (((mfderiv J I₀ f₀ q).range.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
+      (hc₀.isNondegenerate.symplecticFormAt (f₀ q)).toBilinForm.leftAdjoint
+        ((mfderiv J I₀ f₀ q).range.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
           (mfderiv J I₁ f₁ q).range.projectionOnto _
-            (hc₁.compatibleAt (f₁ q)).isCompl_map_sup_normalComplement).dualMap
-          ((hc₀.isNondegenerate.symplecticFormAt (f₀ q)).toBilinForm x)) =
+            (hc₁.compatibleAt (f₁ q)).isCompl_map_sup_normalComplement)
+        (hc₁.isNondegenerate.symplecticFormAt (f₁ q)).nondegenerate x =
         pairMap σ₀ hc₁ S₁ q x := by
     rw [← sub_eq_zero]
     refine (hc₁.isNondegenerate.symplecticFormAt (f₁ q)).separatingLeft _ fun y ↦ ?_
@@ -381,8 +380,8 @@ private theorem smoothExtendAlong_eq_extendFormula
       (hc₁.isNondegenerate.isInvertible_flat (f₁ q)) (backMap hc₁ S₁ q) x y
     simp only [SmoothTwoForm.flat_apply, backMap, projRange, ContinuousLinearMap.comp_apply,
       LinearMap.coe_toContinuousLinearMap'] at h
-    simp only [map_sub, LinearMap.sub_apply, LinearMap.BilinForm.apply_toDual_symm_apply,
-      LinearMap.dualMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    simp only [map_sub, LinearMap.sub_apply, LinearMap.BilinForm.apply_leftAdjoint,
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Submodule.subtype_apply, hb', Submodule.coe_projectionOnto_apply,
       SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt, SmoothForm.bilinFormAt_apply]
     rw [pairMap, sub_eq_zero]
