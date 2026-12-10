@@ -5,32 +5,26 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
+public import Mathlib.LinearAlgebra.Complex.Orientation
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import TauCeti.AlgebraicTopology.Singular.Circle
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Plane
 
 /-!
 # The local homology of `ℂ` at the origin
 
-Two facts about the local orientation of `ℂ` at `0`, a generator of `H₂(ℂ, ℂ ∖ {0}; ℤ)`.
-
-As a complex manifold, `ℂ` carries the orientation `TauCeti.complexHomologicalOrientation`. The
-identity chart lies in the maximal atlas, so the local orientation at `0` is the one of that
-chart (`TauCeti.complexHomologicalOrientation_apply_of_mem_maximalAtlas`), which is the local
-orientation that `Complex.orientation` selects
-(`Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl`).
-
 The connecting morphism of the pair `(ℂ, ℂ ∖ {0})` followed by radial projection
-(`Circle.radialProjection`) sends the local orientation of the identity chart to the generator of
-`Circle.singularHomologyOneIso`. This is the case `p = 0`, `φ = id` of the description of the
-oriented local homology isomorphism of a plane through `Circle`
-(`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection`).
+(`Circle.radialProjection`) sends the local orientation of `ℂ` at `0` that `Complex.orientation`
+selects, a generator of `H₂(ℂ, ℂ ∖ {0}; ℤ)`, to the generator of `Circle.singularHomologyOneIso`.
+This is the case `p = 0`, `φ = id` of the description of the oriented local homology isomorphism
+of a plane through `Circle`
+(`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection`). Tau
+Ceti's `TauCeti.complexHomologicalOrientation_complex_zero` identifies this local orientation with
+the one of `ℂ` as a complex manifold, `TauCeti.complexHomologicalOrientation ℂ 0`.
 
 ## Main results
 
-* `TauCeti.complexHomologicalOrientation_apply_zero`: the local orientation of `ℂ` at the origin is
-  the one selected by `Complex.orientation`.
 * `SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`:
   the connecting morphism of `(ℂ, ℂ ∖ {0})`, followed by radial projection onto `Circle`, sends the
   local orientation selected by `Complex.orientation` to `1` in `H₁(Circle; ℤ) ≅ ℤ`.
@@ -46,19 +40,6 @@ public section
 noncomputable section
 
 open CategoryTheory Metric TauCeti AlgebraicTopology
-
-/-- The local orientation of `ℂ`, as a complex manifold, at the origin is the one selected by
-`Complex.orientation`. -/
-theorem TauCeti.complexHomologicalOrientation_apply_zero :
-    complexHomologicalOrientation ℂ 0 =
-      Complex.orientation.localOrientation Complex.finrank_real_complex := by
-  -- The preferred chart of `ℂ` is the identity.
-  have hrefl :
-      OpenPartialHomeomorph.refl ℂ ∈ IsManifold.maximalAtlas (modelWithCornersSelf ℂ ℂ) 1 ℂ := by
-    simpa using IsManifold.chart_mem_maximalAtlas (I := modelWithCornersSelf ℂ ℂ) (n := 1) (0 : ℂ)
-  rw [complexHomologicalOrientation_apply_of_mem_maximalAtlas hrefl
-    (OpenPartialHomeomorph.mem_refl_source 0),
-    Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl]
 
 namespace SymplecticGeometry
 
