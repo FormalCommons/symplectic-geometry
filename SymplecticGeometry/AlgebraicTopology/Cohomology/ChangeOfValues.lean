@@ -11,10 +11,11 @@ public import TauCeti.AlgebraicTopology.Cohomology.Cup.Basic
 # Change of cochain values in singular cohomology and cup products
 
 Tau Ceti's `TopCat.singularCohomologyValueMap` is the map on singular cohomology induced by a
-morphism `g : M ⟶ M'` of cochain values, composition of cochains with `g`. This file computes it
-on the class of a cocycle (`TopCat.singularCohomologyValueMap_homologyπ`), and shows that it
-carries cup products along a pairing `μ` to cup products along a pairing `μ'` whenever the
-morphisms of values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`. The proof combines Tau Ceti's
+morphism `g : M ⟶ M'` of cochain values, composition of cochains with `g`; its value on the
+class of a cocycle is Tau Ceti's
+`ChainComplex.homologyMap_linearYonedaObjMap_homologyπ_apply`. This file shows that it carries cup
+products along a pairing `μ` to cup products along a pairing `μ'` whenever the morphisms of
+values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`. The proof combines Tau Ceti's
 `TopCat.singularCup_homologyMap_linearYonedaObjMap_left`,
 `TopCat.singularCup_homologyMap_linearYonedaObjMap_right` and
 `TopCat.homologyMap_linearYonedaObjMap_singularCup`.
@@ -41,15 +42,6 @@ universe w v u
 namespace TopCat
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] {M M' : C}
-
-/-- The change of cochain values sends the class of a cocycle to the class of the cocycle composed
-with the morphism of values (see `ChainComplex.iCycles_cyclesMap_linearYonedaObjMap_apply`). -/
-theorem singularCohomologyValueMap_homologyπ (X : TopCat.{w}) (R : C) (k : Type*) [Ring k]
-    [Linear k C] (g : M ⟶ M') (n : ℕ) (a : (X.singularCochainComplex R k M).cycles n) :
-    X.singularCohomologyValueMap (R := R) k g n ((X.singularCochainComplex R k M).homologyπ n a) =
-      (X.singularCochainComplex R k M').homologyπ n
-        (cyclesMap (((toSSet.obj X).chainComplex R).linearYonedaObjMap k g) n a) :=
-  ChainComplex.homologyMap_linearYonedaObjMap_homologyπ_apply (k := k) _ g n a
 
 variable [MonoidalCategory C] [MonoidalPreadditive C] {R S T N N' P P' : C}
 

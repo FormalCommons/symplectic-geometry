@@ -160,7 +160,7 @@ theorem uliftIntegralCohomologyIso_hom_homologyπ (n : ℕ)
         (cyclesMap (((toSSet.obj X).chainComplex
           (ModuleCat.of ℤ (ULift.{0} ℤ))).linearYonedaObjMap ℤ uliftIntIso.hom) n a) := by
   rw [uliftIntegralCohomologyIso_hom]
-  exact singularCohomologyValueMap_homologyπ X _ ℤ _ n a
+  exact ChainComplex.homologyMap_linearYonedaObjMap_homologyπ_apply (k := ℤ) _ _ n a
 
 /-- **Naturality of `TopCat.uliftIntegralCohomologyIso`**: it commutes with the maps induced by a
 continuous map `f : X ⟶ Y`. Its form applied to a class is
