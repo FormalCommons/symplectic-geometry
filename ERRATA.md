@@ -167,6 +167,95 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+**Sources not read:** McDuffSalamon2017.
+
+### Hamiltonian fibrations: independence of the lifting condition from τ
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*, as the page attributes to
+  [McDuffSalamon2017], Remark 6.5.4; and [LalondeMcDuff2005], Appendix B
+  of arXiv:math/0010275v3, the paragraph before Theorem B.2.
+- **Difference:** both sources add to the theorem that whether the flux
+  homomorphism $f_\tau$ lifts to $H^1(F;\mathbb R)$ does not depend on the
+  closed connection form $\tau$ that restricts to the fibre forms (the
+  erratum says it for the class $a=[\tau]$). The library proves the
+  characterization with "some $\tau$" in statement 3, as the milestone
+  has it (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` and
+  `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`),
+  but not that a lift for one such $\tau$ gives a lift for every other.
+  `design/hamiltonian-fibrations.md` leaves it out
+  (`Characterization.lean`), as not part of the milestone. What the
+  library has for every closed $\tau$ is that $f_\tau$ lifts exactly when
+  it vanishes on torsion classes, and exactly when the loop transgressions
+  of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
+  (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
+  with `AddMonoidHom.exists_lift_of_torsion_le_ker`).
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275; for [McDuffSalamon2017], the plan's account and the
+  design, not the book.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: the characterization assumes trivial loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*; [LalondeMcDuff2005], Theorem B.2 (the corrected
+  Theorem 1.1 of [LalondeMcDuff2003]), Appendix B of
+  arXiv:math/0010275v3.
+- **Difference:** Theorem B.2 says, for a symplectic bundle over a
+  connected CW complex with closed symplectic fibre, that the bundle is
+  Hamiltonian if and only if (i) its restriction to the 1-skeleton has a
+  symplectic trivialization whose flux vanishes on loops with torsion
+  class in $H_1(B;\mathbb Z)$, and (ii) the fibre class extends to a class
+  of $H^2$ of the total space. It assumes no triviality along loops:
+  triviality over the 1-skeleton is part of condition (i). The library's
+  theorem, like the milestone, takes as a hypothesis that every smooth
+  1-periodic loop of $B$ has a symplectic trivialization along it
+  (`TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops`), and
+  its base is a compact manifold, the image of the compact total space.
+  The library proves neither that a Hamiltonian fibration has
+  trivializations along all loops nor that a symplectic trivialization
+  near the 1-skeleton gives them; so it does not yield Theorem B.2 where
+  that hypothesis is not known. Under the hypothesis, its statement 4 for
+  some trivialization (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`)
+  corresponds to conditions (i) and (ii) of Theorem B.2, and statement 2
+  to its conclusion.
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: trivializations near the 1-skeleton
+
+- **Kind:** `difference`.
+- **Where:** [McDuffSalamon2017], Exercise 6.5.1, as
+  `atlas/symplectic-fibrations.md` describes it in its section on
+  Hamiltonian fibrations; `design/hamiltonian-fibrations.md`, Decision 9.
+- **Difference:** the page gives the exercise as two equivalences: a
+  symplectic trivialization over the 1-skeleton exists exactly when the
+  holonomy of every symplectic connection around every loop is
+  symplectically isotopic to the identity; and a symplectic fibration over
+  the circle with fibre $(F,\sigma)$ that is not trivial exists exactly
+  when the symplectomorphism group of $(F,\sigma)$ is not connected. The
+  design calls its Decision 9 this exercise. The library proves one
+  implication, from another hypothesis: if every smooth 1-periodic loop
+  has a symplectic trivialization along it, then a symplectic
+  trivialization exists over a path-connected open neighbourhood of the
+  image of the 1-skeleton of any triangulation
+  (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`). Under the
+  same hypothesis it shows that holonomies are symplectically isotopic to
+  the identity
+  (`TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`).
+  It does not prove that a trivialization near the 1-skeleton gives the
+  holonomy condition for loops that leave its base set, nor that the
+  holonomy condition gives a trivialization, nor the statement about
+  fibrations over the circle.
+- **Compared with:** the plan's account of the exercise, and the design;
+  not [McDuffSalamon2017].
+- **Issue:** #16180.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification
