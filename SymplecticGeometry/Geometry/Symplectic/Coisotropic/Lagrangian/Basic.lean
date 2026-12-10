@@ -167,8 +167,7 @@ theorem mfderivRank_leafSpaceMk_comp_eq (hc : IsCleanIntersection I J K L f g c)
       finrank ℝ G - (finrank ℝ E - finrank ℝ F) := by
   have h₁ := hc.two_mul_mfderivRank_leafSpaceMk_comp_add hR hg.isLagrangianMap x
   have h₂ := hg.two_mul_finrank
-  have : Nonempty N := ⟨c x⟩
-  have h₃ := hi.finrank_le (by simp)
+  have h₃ := (hi.isImmersionAt (c x)).finrank_le
   omega
 
 /-- **The reduced Lagrangian is Lagrangian.** Let `τ` be a nondegenerate two-form on the leaf space
