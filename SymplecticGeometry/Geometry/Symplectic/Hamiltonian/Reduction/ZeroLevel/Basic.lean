@@ -13,6 +13,7 @@ import TauCeti.Algebra.Lie.Submodule.Finrank
 import TauCeti.Geometry.Lie.Subgroup.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 
 /-!
 # The zero level of an equivariant moment map and its quotient by the group
@@ -42,9 +43,9 @@ on all of `M` is assumed.
   that the inclusion `i` sends into the orbit tangent space `𝔤 · z` of `M`, and
   `ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator` says the same in the form of Tau
   Ceti's level-data theorems.
-* `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback`: the
-  **Marsden–Weinstein–Meyer theorem** at `0`: a unique symplectic form `ω_red` on `Z / G` with
-  `π^* ω_red = i^* σ`.
+* `exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique`: the
+  **Marsden–Weinstein–Meyer theorem** at `0`: a symplectic form `ω_red` on `Z / G` with
+  `π^* ω_red = i^* σ`, and the only two-form on `Z / G` with this pullback.
 * `finrank_quotientModelSpace_zeroLevel`: `dim (Z / G) + 2 dim 𝔤 = dim M` once `Z` has a point.
 
 All declarations are in the namespace `TauCeti.SmoothTwoForm.IsEquivariantMomentMap`, beside
@@ -56,7 +57,7 @@ pulled back along `zeroLevelHomeomorph`. The proofs of `isManifold_zeroLevel`,
 `range_mfderiv_coe_levelSubMulAction`, which pull the same atlas back to the
 `G_c`-space `levelSubMulAction c`; `zeroLevelHomeomorph` and `zeroLevelDiffeomorph` follow Tau
 Ceti's `levelSubMulActionHomeomorph` and `levelSubMulActionDiffeomorph`. The proofs of
-`existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback` and
+`exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique` and
 `finrank_quotientModelSpace_zeroLevel` adapt those of Tau Ceti's
 `existsUnique_isSymplectic_mpullback_quotientMk_eq_mpullback` and
 `finrank_quotientModelSpace_add_finrank_add_finrank_lieAnnihilator`
@@ -371,9 +372,10 @@ theorem ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator (z : h.zero
 /-- **The Marsden–Weinstein–Meyer theorem at the zero level.** Let `G` act smoothly by
 symplectomorphisms on a symplectic manifold `(M, σ)`, with coadjoint-equivariant moment map `μ`,
 freely at every point of `μ⁻¹(0)` and properly on `μ⁻¹(0)`. Then the reduced space `μ⁻¹(0) / G`
-carries a unique symplectic form `ω_red` with `π^* ω_red = i^* σ`, for the orbit projection
-`π : μ⁻¹(0) → μ⁻¹(0) / G` and the inclusion `i : μ⁻¹(0) → M`. -/
-theorem existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
+carries a symplectic form `ω_red` with `π^* ω_red = i^* σ`, for the orbit projection
+`π : μ⁻¹(0) → μ⁻¹(0) / G` and the inclusion `i : μ⁻¹(0) → M`, and every two-form on the reduced
+space with this pullback is `ω_red`. -/
+theorem exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique
     (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
@@ -383,28 +385,39 @@ theorem existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
     letI := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree hn
-    ∃! η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
+    ∃ η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
         (MulAction.orbitRel.Quotient G h.zeroLevel),
       η.IsSymplectic ∧
         SmoothForm.mpullback _
             (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn).contMDiff η =
           SmoothForm.mpullback Subtype.val
-            (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff σ := by
+            (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff σ ∧
+        ∀ η' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
+            (MulAction.orbitRel.Quotient G h.zeroLevel),
+          SmoothForm.mpullback _
+              (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn).contMDiff η' =
+            SmoothForm.mpullback Subtype.val
+              (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff σ →
+          η' = η := by
   let := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
   have := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
   have := h.contMDiffSMul_zeroLevel hσ.isNondegenerate hfree hn
   let := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree hn
   have := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree hn
-  exact h.existsUnique_isSymplectic_mpullback_eq_mpullback hσ hG
+  have hπ := h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn
+  obtain ⟨η, hη, -⟩ := h.existsUnique_isSymplectic_mpullback_eq_mpullback hσ hG
     (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff
     (fun z ↦ z.property) (h.range_mfderiv_coe_zeroLevel hσ.isNondegenerate hfree hn)
-    (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn) Quotient.mk_surjective
+    hπ Quotient.mk_surjective
     (h.ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator hσ.isNondegenerate hfree hn)
     (fun g ↦ ContMDiffSMul.contMDiff_const_smul (I := I) g)
     (fun g z ↦ Quotient.sound (MulAction.orbitRel_apply.2 (MulAction.mem_orbit z g)))
     (fun z z' hzz' ↦
       MulAction.mem_orbit_iff.1 (MulAction.orbitRel_apply.1 (Quotient.exact hzz'.symm)))
     id fun g z ↦ SubMulAction.val_smul g z
+  -- Uniqueness among all two-forms: `π` is a surjective submersion.
+  exact ⟨η, hη.1, hη.2, fun _ hη' ↦
+    hπ.mpullback_injective Quotient.mk_surjective (hη'.trans hη.2.symm)⟩
 
 include hσ hfree hn in
 /-- **The dimension of the reduced space at zero.** If the zero level has a point `z`, the
