@@ -103,7 +103,7 @@ The proof that the horizontal spaces form a smooth distribution has the shape of
 `Manifold.IsSubmersion.isContMDiffDistribution_orthogonal_ker_mfderiv`, with the flat map of `τ`
 in place of a Riemannian metric: the vertical spaces form a smooth distribution (Tau Ceti's
 `Manifold.IsSubmersion.isContMDiffDistribution_ker_mfderiv`), and the orthogonals of a smooth
-distribution for a smooth field of nondegenerate reflexive forms form one too
+distribution for a smooth field of forms nondegenerate on it form one too
 (`TauCeti.IsContMDiffDistribution.bilinFormOrthogonal`).
 
 The two-form with a given connection `D` is built pointwise: at `x`, it is the pull-back of the
@@ -627,9 +627,7 @@ theorem IsVerticallyNondegenerate.isContMDiffDistribution_horizontalDistribution
   have hflat (y : M) : (τ.flat y).toLinearMap₁₂ = τ.bilinFormAt y := τ.toBilinForm_flat y
   -- The vertical spaces form a smooth distribution, and so do their `τ`-orthogonals.
   have hH := (hproj.isContMDiffDistribution_ker_mfderiv (m := ∞) (by simp)).bilinFormOrthogonal
-    (β := τ.flat) τ.contMDiff_flat
-    (fun y ↦ hflat y ▸ (SmoothForm.isAlt_bilinFormAt τ y).isRefl)
-    fun y ↦ hflat y ▸ isVerticallyNondegenerate_iff.1 hτ y
+    (β := τ.flat) τ.contMDiff_flat fun y ↦ hflat y ▸ isVerticallyNondegenerate_iff.1 hτ y
   rw [Nat.sub_sub_self (hproj.finrank_le (by simp))] at hH
   simpa only [hflat, ← horizontalDistribution_def] using hH
 
