@@ -333,7 +333,7 @@ theorem fiberMean_coordChange {A : MapFiber.Atlas F proj}
   congr 1
   funext y
   ext v
-  rw [mpullback_apply, ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply,
+  rw [mpullback_apply, smul_apply, smul_apply,
     ← mpullback_apply, Diffeomorph.coe_toHomeomorph, hvol, hval (hpt y)]
 
 /-- **`fiberMean` is additive in the two-form**, for a compact model fibre and a `C^1` map
@@ -422,7 +422,7 @@ theorem fiberIntegral_wedgePow_apply {A : MapFiber.Atlas F proj} (hA : A.IsContM
     fin_cases i <;> simp
   rw [Function.comp_def, ← hσk, hu, ← SmoothForm.wedgePow_apply,
     SmoothTwoForm.wedgePow_eq_factorial_smul_volumeForm]
-  simp only [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, Submodule.coe_smul, smul_eq_mul]
+  simp only [Pi.smul_apply, smul_apply, Submodule.coe_smul, smul_eq_mul]
   ring
 
 omit [IsManifold IB 1 B] in
@@ -446,7 +446,7 @@ theorem fiberIntegral_wedgePow_eq_zero_iff {A : MapFiber.Atlas F proj}
     exact (mul_eq_zero.1 hb.symm).resolve_left hc
   · rw [show v = ![v 0, v 1] from (FinVec.etaExpand_eq v).symm,
       hD.fiberIntegral_wedgePow_apply hA hσ hk ho hτ hτD, h, mul_zero,
-      SmoothBundleForm.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+      SmoothBundleForm.zero_apply, FunLike.coe_zero, Pi.zero_apply]
 
 end TauCeti.IsEhresmannConnection
 
@@ -483,7 +483,7 @@ theorem isSemibasic_sub_of_horizontalDistribution_eq (hA : A.IsContMDiff ∞ IB 
   have h := hmix x η hη v
   simp only [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h
   simp only [SmoothForm.bilinFormAt_apply, LinearMap.zero_apply, SmoothBundleForm.eval₂_apply,
-    Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h, sub_self]
+    Submodule.coe_sub, Pi.sub_apply, sub_apply, h, sub_self]
 
 /-- **Forms closed along a fibre, with the same fibres and connection.** Let `A` be a smooth
 atlas of `proj : M → B` with preconnected model fibre `F`, and let `τ` and `τ'` be two-forms on
@@ -511,7 +511,7 @@ theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
       τ.bilinFormAt x η v = τ'.bilinFormAt x η v := fun x η hη v ↦ by
     have h := LinearMap.congr_fun (SmoothForm.isSemibasic_iff_ker_mfderiv_le.1 hsemi x hη) v
     simp only [SmoothForm.bilinFormAt_apply, LinearMap.zero_apply, SmoothBundleForm.eval₂_apply,
-      Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h ⊢
+      Submodule.coe_sub, Pi.sub_apply, sub_apply, sub_eq_zero] at h ⊢
     exact h.symm
   -- Extend the images of the arguments to fields on `B`, smooth at `proj x`.
   let U₁ := FiberBundle.extend EB (mfderiv IM IB proj x (v 0))
@@ -527,7 +527,7 @@ theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
     refine ((RoughForm.isSemibasic_def.1 hsemi z).apply_eq_of_mfderiv_eq
       (w := ![hE.horizontalLiftField U₁ z, hE.horizontalLiftField U₂ z]) fun i ↦ ?_).trans ?_
     swap
-    · simp only [g, G, Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
+    · simp only [g, G, Submodule.coe_sub, Pi.sub_apply, sub_apply]
     rw [hu i]
     -- The fields `U₁` and `U₂` take the prescribed values over `proj z = proj x`.
     fin_cases i <;>
@@ -719,7 +719,7 @@ theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
       (hD.horizontalLift p (mfderiv IM IB proj p (u 1))).val]
     fun i ↦ by fin_cases i <;> simp [hD.mfderiv_horizontalLift]
   rw [hc] at h
-  simp only [Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply, sub_eq_zero] at h
+  simp only [Submodule.coe_sub, Pi.sub_apply, sub_apply, sub_eq_zero] at h
   exact h.symm
 
 /-- **Uniqueness of coupling two-forms.** For a smooth atlas `A` with connected model fibre `F`
@@ -793,7 +793,7 @@ theorem normalizeTwoForm_apply_of_mfderiv_eq_zero (τ : SmoothTwoForm IM M) {x :
     (u : TangentSpace IM x) {v : TangentSpace IM x} (hv : mfderiv IM IB proj x v = 0) :
     (normalizeTwoForm hA hσ hk ho τ).val x ![u, v] = τ.val x ![u, v] := by
   rw [normalizeTwoForm_def, Submodule.coe_sub, Submodule.coe_smul, Pi.sub_apply, Pi.smul_apply,
-    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply,
+    sub_apply, smul_apply,
     (SmoothForm.isSemibasic_mpullback hA.contMDiff_proj _).apply_eq_zero x _ 1 hv, smul_zero,
     sub_zero]
 
@@ -819,7 +819,7 @@ theorem mextDeriv_normalizeTwoForm_apply_eq_zero [BoundarylessManifold IB B]
     Submodule.coe_smul, Pi.sub_apply, Pi.smul_apply, mextDerivₗ_apply, hτ x rfl,
     SmoothForm.coe_mpullback]
   ext v
-  rw [ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply, mpullback_apply,
+  rw [sub_apply, smul_apply, mpullback_apply,
     hβ]
   simp
 
@@ -881,8 +881,8 @@ theorem fiberMean_normalizeTwoForm [Nonempty F] (hD : IsEhresmannConnection IM I
   have hV := hσ.integralTopForm_volumeForm_pos (M := F) hk
   rw [MapFiber.Atlas.normalizeTwoForm_eq_add_mpullback,
     fiberMean_add_mpullback hD hA.contMDiff_proj, SmoothBundleForm.neg_apply,
-    SmoothBundleForm.smul_apply, ContinuousAlternatingMap.neg_apply,
-    ContinuousAlternatingMap.smul_apply, hD.fiberIntegral_wedgePow_apply hA hσ hk ho hτ hτD,
+    SmoothBundleForm.smul_apply, neg_apply,
+    smul_apply, hD.fiberIntegral_wedgePow_apply hA hσ hk ho hτ hτD,
     smul_eq_mul]
   field_simp
   ring

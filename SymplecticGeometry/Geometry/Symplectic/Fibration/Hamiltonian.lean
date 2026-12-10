@@ -502,8 +502,8 @@ theorem interiorₗ_smoothVelocity_transportDiffeotopy_glueForm
     hΦ.interior_velocity_transportDiffeotopy_apply hD hfp hA hγ hR, ← hpb, hτ,
     mpullback_glueForm_apply hA (by simp) hρ _ hcyl]
   simp only [hp, Submodule.coe_neg, Submodule.coe_sum, Submodule.coe_smul, Pi.neg_apply,
-    Finset.sum_apply, Pi.smul_apply, ContinuousAlternatingMap.neg_apply,
-    ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply]
+    Finset.sum_apply, Pi.smul_apply, neg_apply,
+    sum_apply, smul_apply]
   refine congrArg Neg.neg (Finset.sum_congr rfl fun i hi ↦ congrArg (ρ i (γ t) • ·) ?_)
   have hi' : γ t ∈ (A.trivAt i).baseSet := hρ.mem_of_mem_finsupport hi
   have hGt : MDifferentiableAt (𝓘(ℝ, ℝ).prod IF) IF (G i) ((t : ℝ), v) :=
