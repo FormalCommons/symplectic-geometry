@@ -44,6 +44,8 @@ Then:
 * `TauCeti.FiniteRankBundleCore.isInvertible_fiberMap_hom` and
   `TauCeti.FiniteRankBundleCore.inverse_fiberMap_hom`: the fibre map of `e.hom` is invertible, and
   its inverse is the fibre map of `e.inv`;
+* `TauCeti.FiniteRankBundleCore.isUnit_fiberMap_hom`: when `e` is an automorphism, the fibre
+  maps of `e.hom` are units of the endomorphism rings of the fibres;
 * `TauCeti.FiniteRankBundleCore.continuous_isoFiberEquiv`: this family is continuous on total
   spaces, in the form that `isoOfContinuousEquiv` takes;
 * `TauCeti.FiniteRankBundleCore.isoFiberEquiv_isoOfContinuousEquiv` and
@@ -180,6 +182,11 @@ finite-rank cores is the fibre map over `x` of its backward half. -/
     (e.hom.fiberMap x).inverse = e.inv.fiberMap x :=
   ContinuousLinearMap.inverse_eq (fiberMap_inv_hom_id e x) (fiberMap_hom_inv_id e x)
 
+/-- The fibre map of an automorphism of a finite-rank core is, at every point, a unit of the ring
+of endomorphisms of the fibre. -/
+@[simp] theorem isUnit_fiberMap_hom (e : A ≅ A) (x : B) : IsUnit (e.hom.fiberMap x) :=
+  ⟨(isoFiberEquiv e x).toUnit, toContinuousLinearMap_isoFiberEquiv e x⟩
+
 @[simp] theorem isoFiberEquiv_refl (A : FiniteRankBundleCore 𝕜 B) (x : B) :
     isoFiberEquiv (Iso.refl A) x = ContinuousLinearEquiv.refl 𝕜 (Fin A.rank → 𝕜) := by
   apply ContinuousLinearEquiv.coe_injective
@@ -288,7 +295,7 @@ theorem isIso_of_injective_fiberMap [CompleteSpace 𝕜] (f : A ⟶ A)
 its fibre map at every point is a unit of the ring of endomorphisms of the fibre. -/
 theorem isIso_iff_isUnit_fiberMap [CompleteSpace 𝕜] (f : A ⟶ A) :
     IsIso f ↔ ∀ x, IsUnit (f.fiberMap x) :=
-  ⟨fun _ x ↦ ⟨(isoFiberEquiv (asIso f) x).toUnit, toContinuousLinearMap_isoFiberEquiv _ x⟩,
+  ⟨fun _ ↦ isUnit_fiberMap_hom (asIso f),
     fun h ↦ (isIso_iff_bijective f).2 fun x ↦
       (ContinuousLinearEquiv.unitsEquiv 𝕜 _ (h x).unit).bijective⟩
 
