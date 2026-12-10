@@ -29,9 +29,7 @@ submersions, so that it can move to Tau Ceti unchanged.
 
 public section
 
-noncomputable section
-
-open scoped Manifold ContDiff
+open scoped ContDiff
 
 variable {E H M E' H' M' F : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
