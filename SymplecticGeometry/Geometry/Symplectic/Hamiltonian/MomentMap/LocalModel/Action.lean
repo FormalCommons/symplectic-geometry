@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Lie.Adjoint.Splitting
+import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 
 /-!
 # The action of `K` on the splitting and on the fibre `𝔪* × V` of the local model
@@ -303,15 +304,20 @@ is a smooth manifold when the model `I` of `G` is boundaryless
 theorem contMDiffSMul_fiberDistribMulAction :
     letI := D.fiberDistribMulAction
     ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, A × V) ∞ K (A × V) := by
+  -- The factorwise action of `repA` on `A` and of `rep` on `V` is `D.fiberDistribMulAction`.
+  have h : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) 𝓘(ℝ, A × V) ∞
+      fun p : K × (A × V) ↦ (D.repA p.1 p.2.1, D.rep p.1 p.2.2) := by
+    let : MulAction K A := MulAction.compHom A D.repA
+    let := D.repDistribMulAction
+    have : ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, A) ∞ K A :=
+      ⟨by simpa only [MulAction.compHom_smul_def, Module.End.smul_def] using D.contMDiff_repA⟩
+    have := D.contMDiffSMul_repDistribMulAction
+    simpa only [Prod.smul_def, D.repDistribMulAction_smul, MulAction.compHom_smul_def,
+      Module.End.smul_def] using
+      (ContMDiffSMul.prod_modelWithCornersSelf (I := 𝓘(ℝ, F)) (n := ∞) (G := K) (M := A)
+        (N := V)).contMDiff_smul
   let := D.fiberDistribMulAction
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, A)) ∞
-      fun p : K × (A × V) ↦ (p.1, p.2.1) :=
-    contMDiff_fst.prodMk (contDiff_fst.contMDiff.comp contMDiff_snd)
-  have hV : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, V)) ∞
-      fun p : K × (A × V) ↦ (p.1, p.2.2) :=
-    contMDiff_fst.prodMk (contDiff_snd.contMDiff.comp contMDiff_snd)
-  exact ⟨((D.contMDiff_repA.comp hA).prodMk_space (D.contMDiff_rep.comp hV)).congr
-    fun p ↦ D.fiberDistribMulAction_smul p.1 p.2⟩
+  exact ⟨h.congr fun p ↦ D.fiberDistribMulAction_smul p.1 p.2⟩
 
 /-- The action of `k` on the fibre `A × V` is the continuous linear map
 `(η, v) ↦ (repA k η, rep k v)`. -/
@@ -382,15 +388,7 @@ theorem contMDiffSMul_strongDual𝔪_prod :
   let := D.repDistribMulAction
   have := D.contMDiffSMul_strongDual𝔪DistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V))
-      (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E)) ∞
-      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.1) :=
-    contMDiff_fst.prodMk (contDiff_fst.contMDiff.comp contMDiff_snd)
-  have hV : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, V)) ∞
-      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.2) :=
-    contMDiff_fst.prodMk (contDiff_snd.contMDiff.comp contMDiff_snd)
-  exact ⟨(ContMDiffSMul.contMDiff_smul.comp hA).prodMk_space
-    (ContMDiffSMul.contMDiff_smul.comp hV)⟩
+  infer_instance
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
