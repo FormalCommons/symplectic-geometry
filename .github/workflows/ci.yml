@@ -234,10 +234,12 @@ jobs:
       # Ceti modules that the library imports, a small part of Tau Ceti. The
       # script reads the names from the text of the two source trees, Tau
       # Ceti's as Lake has put it in .lake/packages, in some seconds; it
-      # builds and runs nothing of them. So main never has such a name, and
-      # a move of Tau Ceti that brings one fails here until the library's
-      # declaration is removed or renamed, as the move's issue says. The
-      # script is for Node, which the runner and the agents' jobs both have.
+      # builds and runs nothing of them, and does not see the names that
+      # Lean generates. So main never has a name that the script reads in
+      # both trees, and a move of Tau Ceti that brings one fails here until
+      # the library's declaration is removed or renamed, as the move's
+      # issue says. The script is for Node, which the runner and the
+      # agents' jobs both have.
       - name: check that the library shares no name with Tau Ceti
         run: |
           node .github/name-clashes.mjs --self-test

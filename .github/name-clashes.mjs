@@ -77,8 +77,10 @@ function strip(text) {
       if (end < 0) break;
       keep = pos = end;
     } else if (tok === '«') {
+      // A quoted name ends on its line; a lone « is not one.
       const end = text.indexOf('»', pos);
-      pos = end < 0 ? n : end + 1;
+      const line = text.indexOf('\n', pos);
+      if (end >= 0 && (line < 0 || end < line)) pos = end + 1;
     } else {
       // The characters '"' and '\"' are not strings.
       const before = text[at - 1];
@@ -129,15 +131,15 @@ const LEADING_NAME = new RegExp(`^${NAME}`, 'u');
 // the start of a line. A name may stand on the line after its keyword; the
 // name of an `end` only if that line is indented, since a command is not.
 const ATTR = String.raw`(?:@\[[^\]\n]*\][ \t]*)*`;
-const MODS = String.raw`(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|scoped|local)\s+)*`;
+const MODS = String.raw`(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|scoped|local|meta)\s+)*`;
 const KEYS = String.raw`theorem|lemma|def|abbrev|instance|structure|inductive|opaque|class[ \t]+inductive|class[ \t]+abbrev|class|alias`;
 const EVENT = new RegExp(
   String.raw`^[ \t]*(?:` +
     String.raw`namespace\s+(?<namespace>${NAME})` +
-    String.raw`|${ATTR}(?:(?:public|private|noncomputable)\s+)*(?<section>section)${STOP}(?:[ \t]+(?<sectionName>${NAME}))?` +
+    String.raw`|${ATTR}(?:(?:public|noncomputable|meta)\s+)*(?<section>section)${STOP}(?:[ \t]+(?<sectionName>${NAME}))?` +
     String.raw`|(?<mutual>mutual)${STOP}` +
     String.raw`|(?<end>end)${STOP}(?:[ \t]+(?<endName>${NAME})|[ \t]*\n[ \t]+(?<endNameBelow>${NAME})[ \t]*$)?` +
-    String.raw`|${ATTR}(?<mods>${MODS})(?<key>${KEYS})\s+(?:\(\s*priority${STOP}[^)]*\)\s*)?(?<rest>[^\n]*)` +
+    String.raw`|${ATTR}(?<mods>${MODS})(?<key>${KEYS})\s+(?:\(\s*priority${STOP}[^)\n]*\)\s*)?(?<rest>[^\n]*)` +
   ')', 'gmu');
 
 const parts = (name) => name.match(PARTS) ?? [];
@@ -163,7 +165,7 @@ function declared(key, rest) {
 function names(text) {
   const scopes = [];    // a namespace's part, or null for a section or `mutual`
   const found = [];
-  for (const m of strip(text).matchAll(EVENT)) {
+  for (const m of strip(text.replaceAll('\r\n', '\n')).matchAll(EVENT)) {
     const g = m.groups;
     if (g.namespace) {
       scopes.push(...parts(g.namespace));
@@ -197,7 +199,14 @@ function tree(root, top, skip) {
   const skipped = skip && path.join(root, skip);
   const walk = (folder) => {
     if (folder === skipped) return;
-    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+    let entries;
+    try {
+      entries = fs.readdirSync(folder, { withFileTypes: true });
+    } catch (e) {
+      console.error(`name-clashes: cannot read ${folder}: ${e.message}`);
+      process.exit(2);
+    }
+    for (const entry of entries) {
       const file = path.join(folder, entry.name);
       if (entry.isDirectory()) walk(file);
       else if (entry.isFile() && entry.name.endsWith('.lean')) {
@@ -241,6 +250,10 @@ instance (priority := 100) named : Inhabited Nat := ⟨0⟩
 instance (priority := 100)
     namedBelow : Inhabited Nat := ⟨0⟩
 deriving instance Repr for Thing
+deriving
+instance Hashable for Thing
+def guillemet : Char := '«'
+/-- theorem inDocAfterGuillemet : True -/
 section S
 noncomputable def baz.{u} := 0
 end S
@@ -269,12 +282,17 @@ end
 @[expose] public section
 class inductive K
 end
+namespace M
+public meta section
+end
+theorem inM : True := trivial
+end M
 theorem last : True := trivial
 `;
 const EXPECTED = [
   'A.B.foo', 'A.B.C.bar', 'A.B.withString', 'A.B.withRaw', 'A.B.quote', 'A.B.«odd -- name»',
-  'A.B.usesEnd', 'A.B.named', 'A.B.namedBelow', 'A.B.baz', 'A.B.left', 'A.B.other', 'Top.level', 'A.B.below', 'A.B.Foo.℘_add',
-  'A.B.Even', 'A.B.Odd', 'A.inA', 'C.D.inCD', 'E.inE', 'K', 'last',
+  'A.B.usesEnd', 'A.B.named', 'A.B.namedBelow', 'A.B.guillemet', 'A.B.baz', 'A.B.left', 'A.B.other', 'Top.level', 'A.B.below', 'A.B.Foo.℘_add',
+  'A.B.Even', 'A.B.Odd', 'A.inA', 'C.D.inCD', 'E.inE', 'K', 'M.inM', 'last',
 ];
 
 function selfTest() {
@@ -289,6 +307,10 @@ function selfTest() {
 
 function main(argv) {
   if (argv.length === 1 && argv[0] === '--self-test') return selfTest();
+  if (argv.length > 2 || argv.some((a) => a.startsWith('--'))) {
+    console.error('usage: name-clashes.mjs [LIBRARY_ROOT [TAUCETI_ROOT]] | --self-test');
+    return 2;
+  }
   const libraryRoot = argv[0] ?? '.';
   const tauCetiRoot = argv[1] ?? path.join(libraryRoot, '.lake', 'packages', 'TauCeti');
   for (const [root, top] of [[libraryRoot, 'SymplecticGeometry'], [tauCetiRoot, 'TauCeti']]) {
