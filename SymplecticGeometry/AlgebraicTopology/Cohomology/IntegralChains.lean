@@ -27,14 +27,16 @@ its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/Restri
 * `TopCat.singularCochainComplexRestrictScalarsUnitIso`: integral cochains with values in `F k`,
   for Mathlib's `ℤ`-linear structure `ModuleCat.instLinear` in which Tau Ceti's comparisons over a
   general ring land, are integral cochains with values in the abelian group `k`, through the
-  change of linear structure `TopCat.singularCochainComplexLinearCongr`.
+  change of linear structure `TopCat.singularCochainComplexLinearCongr`. It commutes with the maps
+  induced by continuous maps (`TopCat.singularCochainComplexRestrictScalarsUnitIso_hom_naturality`).
 * `TopCat.singularCochainComplexIntChainsIso`: the comparison of cochains, Tau Ceti's
   `TopCat.restrictScalarsCochainMap` along the cast of integers into `k`, an isomorphism by
   `TopCat.bijective_restrictScalarsCochainMap_f`, followed by the previous identification. It
   takes a cochain `φ` to the integral cochain `a σ ↦ a φ(σ)`
   (`TopCat.singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex`), and commutes with the
-  maps induced by continuous maps (`TopCat.singularCochainComplexIntChainsIso_hom_naturality`),
-  which Tau Ceti does not state.
+  maps induced by continuous maps (`TopCat.singularCochainComplexIntChainsIso_hom_naturality`), by
+  Tau Ceti's `TopCat.restrictScalarsCochainMap_naturality` and the naturality of the
+  identification.
 * `TopCat.singularCochainComplexIntChainsIso_hom_f_apply`: read through integral chains, a
   cochain `ψ` is `ψ` precomposed with the chain map that casts coefficients to `k`; on the
   integral chains of a simplicial set over the singular one, this is
@@ -43,7 +45,8 @@ its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/Restri
   cohomology, Tau Ceti's `TopCat.restrictScalarsCohomologyMap` followed by the identification of
   the values; it is the map induced by the comparison of cochains
   (`TopCat.singularCohomologyIntChainsIso_hom`), natural under continuous maps
-  (`TopCat.singularCohomologyIntChainsIso_hom_naturality`), and its value on the class of a
+  (`TopCat.singularCohomologyIntChainsIso_hom_naturality`, from Tau Ceti's
+  `TopCat.restrictScalarsCohomologyMap_naturality`), and its value on the class of a
   cocycle (`TopCat.map_homologyπ_singularCohomologyIntChainsIso_hom`).
 * `TopCat.injective_singularCohomologyMap_of_surjective`: when the abelian group `k` is
   injective, as for `ℚ` and `ℝ`, a map that is onto integral homology in degree `p` is injective
@@ -121,6 +124,29 @@ theorem singularCochainComplexRestrictScalarsUnitIso_hom_f_apply (p : ℕ)
     (congrArg _ (singularCochainComplexLinearCongr_hom_f_apply _ X _ _ p φ)).trans <|
       ChainComplex.linearYonedaObjMap_f_hom_apply ℤ _ _ p φ
 
+variable {X} in
+/-- The identification of the values of integral cochains commutes with the maps induced by a
+continuous map. -/
+@[reassoc]
+theorem singularCochainComplexRestrictScalarsUnitIso_hom_naturality {Y : TopCat.{0}}
+    (f : X ⟶ Y) :
+    -- The cochain map on the left is the one for `ModuleCat.instLinear`, the structure of the
+    -- source of `TopCat.singularCochainComplexRestrictScalarsUnitIso`.
+    @singularCochainComplexMap (ModuleCat.{0} ℤ) _ _ _ (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ _
+        ModuleCat.instLinear
+        ((ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).obj (𝟙_ (ModuleCat.{0} k))) X Y f ≫
+      (X.singularCochainComplexRestrictScalarsUnitIso k).hom =
+    (Y.singularCochainComplexRestrictScalarsUnitIso k).hom ≫
+      singularCochainComplexMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ)
+        (M := ModuleCat.of ℤ k) f := by
+  -- The identification postcomposes cochains, and the maps induced by `f` precompose them.
+  ext p φ : 3
+  exact (congrArg ((X.singularCochainComplexRestrictScalarsUnitIso k).hom.f p)
+      (@singularCochainComplexMap_f_apply _ _ _ _ _ _ _ ModuleCat.instLinear _ _ _ f p φ)).trans <|
+    (X.singularCochainComplexRestrictScalarsUnitIso_hom_f_apply k p _).trans <|
+      (Category.assoc _ _ _).trans <|
+        (congrArg (_ ≫ ·) (Y.singularCochainComplexRestrictScalarsUnitIso_hom_f_apply k p φ).symm)
+
 /-- **Cochains over `k` as integral cochains**: the `k`-linear cochains `Hom_k(C(X; k), k)`,
 read as abelian groups, are the integral cochains `Hom_ℤ(C(X; ℤ), k)`. This is Tau Ceti's
 comparison `TopCat.restrictScalarsCochainMap` along the cast of integers into `k`, an
@@ -189,17 +215,12 @@ theorem singularCochainComplexIntChainsIso_hom_naturality {Y : TopCat.{0}} (f : 
     (Y.singularCochainComplexIntChainsIso k).hom ≫
       singularCochainComplexMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ)
         (M := ModuleCat.of ℤ k) f := by
-  ext p φ : 3
-  refine SSet.chainComplex_hom_ext fun σ ↦ ?_
-  ext a
-  refine (X.singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex k σ _ a).trans ?_
-  -- Both sides evaluate `φ` on the image `f ∘ σ` of the simplex; the maps induced by `f` act
-  -- by precomposition with the chain map, and restriction of scalars keeps morphisms.
-  refine congrArg (_ * ·) (ConcreteCategory.congr_hom
-    (SSet.ι_chainComplexMap_f_assoc (f := toSSet.map f) (x := σ) (h := φ)) 1) |>.trans ?_
-  exact ((ConcreteCategory.congr_hom (SSet.ι_chainComplexMap_f_assoc (f := toSSet.map f) (x := σ)
-    (h := (Y.singularCochainComplexIntChainsIso k).hom.f p φ)) a).trans
-    (Y.singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex k _ φ a)).symm
+  rw [singularCochainComplexIntChainsIso_def, singularCochainComplexIntChainsIso_def, Iso.trans_hom,
+    Iso.trans_hom, asIso_hom, asIso_hom,
+    restrictScalarsCochainMap_naturality_assoc, Category.assoc]
+  refine whisker_eq (Y.restrictScalarsCochainMap _ _) ?_
+  exact singularCochainComplexRestrictScalarsUnitIso_hom_naturality k f
+
 variable {X} in
 /-- **Restricting a cochain to integral chains of a simplicial set over `X`.** For a map
 `j : S ⟶ toSSet X` of simplicial sets and a `k`-linear cochain `ψ` of `X`, the cochain `ψ` read
@@ -292,13 +313,15 @@ theorem singularCohomologyIntChainsIso_hom_naturality {Y : TopCat.{0}} (f : X �
     (Y.singularCohomologyIntChainsIso k p).hom ≫
       TopCat.singularCohomologyMap (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ)
         (M := ModuleCat.of ℤ k) f p := by
-  rw [singularCohomologyIntChainsIso_hom, singularCohomologyIntChainsIso_hom, Category.assoc,
-    TopCat.singularCohomologyMap, TopCat.singularCohomologyMap,
-    ← HomologicalComplex.homologyMap_comp, ← singularCochainComplexIntChainsIso_hom_naturality,
-    HomologicalComplex.homologyMap_comp]
-  exact (Functor.mapHomologicalComplexCompHomologyFunctorIso
-    (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)) _ p).inv.naturality_assoc
-      (singularCochainComplexMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k k) f) _
+  rw [singularCohomologyIntChainsIso_def, singularCohomologyIntChainsIso_def, Iso.trans_hom,
+    Iso.trans_hom, asIso_hom, asIso_hom, restrictScalarsCohomologyMap_naturality_assoc,
+    Category.assoc]
+  refine whisker_eq (Y.restrictScalarsCohomologyMap _ _ p) ?_
+  rw [HomologicalComplex.homologyMapIso_hom, HomologicalComplex.homologyMapIso_hom]
+  exact (HomologicalComplex.homologyMap_comp _ _ p).symm.trans <|
+    (congrArg (HomologicalComplex.homologyMap · p)
+      (singularCochainComplexRestrictScalarsUnitIso_hom_naturality k f)).trans
+        (HomologicalComplex.homologyMap_comp _ _ p)
 
 variable {X} in
 open AlgebraicTopology in
