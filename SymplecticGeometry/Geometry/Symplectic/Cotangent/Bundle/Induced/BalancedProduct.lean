@@ -94,17 +94,22 @@ theorem mpullback_mk_balancedProductInducedForm :
   let := BalancedProduct.rightTranslationChartedSpace K N I IN F
   have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := N) (I := I) (IZ := IN)
     (F := F)
+  rw [BalancedProduct.mk_toRightTranslation_eq_quotientMk_comp]
   intro _
   have hq := (BalancedProduct.isSubmersion_quotientMk_rightTranslation (K := K) (Z := N)
     (I := I) (IZ := IN) (F := F)).contMDiff
-  have hT : ContMDiff (I.prod IN) (I.prod IN) ∞ (Prod.map K.toRightTranslation (id : N → N)) :=
-    (Subgroup.RightTranslation.contMDiff_toRightTranslation ∞).prodMap contMDiff_id
-  -- The projection from `G × N` is Tau Ceti's quotient map after `K.toRightTranslation`.
+  let T := (Subgroup.RightTranslation.toRightTranslationDiffeomorph I K ∞).prodCongr
+    (Diffeomorph.refl IN N ∞)
+  have hT := T.contMDiff
+  have hT' := T.symm.contMDiff
+  simp only [T, Diffeomorph.prodCongr_symm, Diffeomorph.coe_prodCongr, Diffeomorph.symm_refl,
+    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph,
+    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph_symm, Diffeomorph.coe_refl]
+    at hT hT'
   refine (SmoothForm.mpullback_mpullback _ _ hT hq _).symm.trans ?_
   rw [mpullback_quotientMk_balancedProductInducedForm,
-    SmoothForm.mpullback_mpullback_of_comp_eq hT
-      ((Subgroup.RightTranslation.contMDiff_toRightTranslation_symm ∞).prodMap contMDiff_id)
-      contMDiff_id contMDiff_id (funext fun p ↦ Prod.ext (Equiv.symm_apply_apply _ _) rfl),
+    SmoothForm.mpullback_mpullback_of_comp_eq hT hT' contMDiff_id contMDiff_id
+      (funext fun p ↦ Prod.ext (Equiv.symm_apply_apply _ _) rfl),
     SmoothForm.mpullback_id, LinearMap.id_apply, LinearMap.id_apply]
 
 /-- **The induced form on `G ×_K N` on images of tangent vectors of `G × N`.** For the projection
