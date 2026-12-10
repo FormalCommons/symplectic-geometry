@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Graded
+public import TauCeti.Algebra.DirectSum.Shift
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Algebra.GradedMonoid
 
@@ -16,7 +17,8 @@ import SymplecticGeometry.Algebra.GradedMonoid
 Smooth forms of mixed degree are the direct sum `⨁ k, SmoothForm I M ℝ k`, a ring under the
 wedge by `TauCeti.SmoothForm.gRing`. This file extends the exterior derivative `mextDerivₗ` and
 the interior product `SmoothForm.interiorProduct` with a smooth vector field to them, degree by
-degree, and proves the identities of the Cartan calculus for these extensions.
+degree, the first as Tau Ceti's shift `DirectSum.shiftLinearMap`, and proves the identities
+of the Cartan calculus for these extensions.
 
 ## Main definitions
 
@@ -65,17 +67,20 @@ variable [IsManifold I 2 M]
 
 variable (I M) in
 /-- The exterior derivative on smooth forms of mixed degree: on a form of degree `k` it is
-`mextDerivₗ I k`, with values in degree `k + 1`. -/
+`mextDerivₗ I k`, with values in degree `k + 1`. It is Tau Ceti's shift
+`DirectSum.shiftLinearMap` by `1` along the maps `mextDerivₗ I k`. -/
 def mixedExtDeriv : (⨁ k, SmoothForm I M ℝ k) →ₗ[ℝ] ⨁ k, SmoothForm I M ℝ k :=
-  DirectSum.toModule ℝ ℕ _ fun k ↦
-    (DirectSum.lof ℝ ℕ (fun k ↦ SmoothForm I M ℝ k) (k + 1)).comp (mextDerivₗ I k)
+  DirectSum.shiftLinearMap 1 fun k ↦ mextDerivₗ I k
+
+theorem mixedExtDeriv_def :
+    mixedExtDeriv I M = DirectSum.shiftLinearMap 1 fun k ↦ mextDerivₗ I k := (rfl)
 
 /-- The exterior derivative of a homogeneous form of mixed degree. -/
 @[simp]
 theorem mixedExtDeriv_of (φ : SmoothForm I M ℝ k) :
     mixedExtDeriv I M (DirectSum.of (fun k ↦ SmoothForm I M ℝ k) k φ) =
       DirectSum.of _ (k + 1) (mextDerivₗ I k φ) := by
-  rw [← DirectSum.lof_eq_of ℝ, mixedExtDeriv, DirectSum.toModule_lof, LinearMap.comp_apply,
+  rw [← DirectSum.lof_eq_of ℝ, mixedExtDeriv_def, DirectSum.shiftLinearMap_lof,
     DirectSum.lof_eq_of]
 
 /-- The interior product with a smooth vector field on smooth forms of mixed degree: it is `0` on
