@@ -1201,9 +1201,13 @@ Sternberg1977, Thurston1976, Weinstein1978.
     `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
     symmetric positive definite one.
 
-  A positive definite `P` with that positivity at `x₀` exists exactly when
-  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
-  there. So at a single zero the hypotheses of both results for (ii) can be
+  A symmetric positive definite `P` with that positivity at `x₀` exists
+  exactly when every eigenvalue of `DY(x₀)` has real part `< 1`, the book's
+  hypothesis there (Lyapunov's theorem). The "only if" needs the symmetry:
+  for `k = 2`, `J` the rotation by a right angle, `DY(x₀) = I + J` and
+  `P(u, v) = uᵀ(I - J)v`, one has `J y = y - DY(x₀)ᵀ y` and
+  `P(y, y) = P(y, J y) = |y|²`, while the eigenvalues `1 ± i` of `DY(x₀)`
+  have real part `1`. So at a single zero the hypotheses of both results for (ii) can be
   met wherever the book's hypothesis holds. The result for (iii) is not
   comparable with the corrected lemma. It says less, since a single `P`
   must serve at every zero in `K`, while a metric adapted to `Y` may change
