@@ -176,6 +176,30 @@ Each entry has this form:
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
+### Reduced forms are unique among symplectic forms
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Marsden–Weinstein
+  reduction* and *Reduction at a coadjoint orbit and the shifting
+  construction*.
+- **Difference:** both milestones say that the pullback equation
+  $\pi^*\omega_{\mathrm{red}}=i^*\omega$ (at a coadjoint orbit,
+  $i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$) determines the reduced form.
+  This can be read as uniqueness among all two-forms on the quotient, or
+  only among symplectic ones. The library proves the second reading:
+  conjunct 5 of `SymplecticGeometry.symplecticReduction_zeroLevel` and
+  conjunct 3 of `SymplecticGeometry.symplecticReduction_coadjointOrbit`
+  are `∃! ω, ω.IsSymplectic ∧ …`, which excludes only a second symplectic
+  form with the equation. Conjunct 5 of the second milestone holds for every
+  two-form with the equation, but only once the product's zero level has a
+  reduced form, which that theorem does not state. The first reading holds
+  as well, since $\pi$ is a surjective submersion and pullback along it is
+  injective (Tau Ceti's
+  `TauCeti.SmoothForm.mpullback_injective_of_surjective`); #16286 proposes
+  adding it to both milestones.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #16163.
+
 ### The centre of the equivariant Darboux chart is a fixed point
 
 - **Where:** `atlas/symplectic-group-actions.md`, *Equivariant Darboux
