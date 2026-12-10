@@ -539,12 +539,12 @@ Each entry has this form:
   choice of the constant saves the three statements. The counterexample was
   proposed in #16139, after point 6 of the comment of 2 December on
   #13164; each step above was checked here against the source's
-  statements. Nothing is claimed for bounded
-  sets.
+  statements. Nothing is claimed for bounded sets.
 - **Fix:** the library claims `J`-convexity only on a bounded handle, for
   one `γ`. `exists_isLeviPosLevelMarginAt_bentHandleLevel`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`) gives
-  the margin `c γ⁶` of the leaf where `t ≤ γ²` and `s ≤ (1 + γ)²`, and
+  the margin `c γ⁶` of the leaf where `t ≤ γ²` and `s ≤ (1 + γ)²`, with
+  `(s, t) = shape p` the library's squared radii, and
   `exists_modelSurround_comp_modelChart_symm`
   (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) carries
   it through a chart that is holomorphic to some order along the core, and
@@ -705,7 +705,7 @@ Each entry has this form:
   `exists_modelSurround_comp_modelChart_symm`
   (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) gives the
   function inside the bent hypersurface, with the margin
-  `c γ⁶` of `exists_isLeviPosLevelMarginAt_bentHandleLevel` on the whole
+  `c γ⁶` of `exists_isLeviPosLevelMarginAt_bentHandleLevel` on the
   handle and no family indexed by a scale. Near the core, where Corollary
   4.3 (iii) asks for a target reparametrization of `r`, its own conclusion
   gives `Ψ = e ∘ Ψst` with `e' > 0`; and the convex function of the level
