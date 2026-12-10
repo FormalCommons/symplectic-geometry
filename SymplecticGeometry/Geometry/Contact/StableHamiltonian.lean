@@ -15,10 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
-import TauCeti.Geometry.Manifold.VectorBundle.Translate
-import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Deriv.BoundedReparametrization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
@@ -41,11 +37,12 @@ Tau Ceti's `TauCeti.Geometry.Contact.StableHamiltonian` with the following.
   `(α, σ)` says that `α ∧ σ ^ m` vanishes nowhere
   (`TauCeti.SmoothForm.isStableHamiltonian_iff_wedge_wedgePow_apply_ne_zero`); in the book's
   dimension `2 n - 1` this is `λ ∧ Ω ^ (n - 1) ≠ 0`.
-* **Smoothness of the characteristic vector field** `R`
-  (`TauCeti.SmoothForm.contMDiff_characteristicVectorField`). Pointwise, `v ↦ ι_v σ + α(v) α` is
-  an invertible map to the cotangent space, and `R` is the preimage of `α`.
-* **Invariance.** `L_R σ = 0` and `L_R α = 0`, by Cartan's formula, and so the maximal flow of `R`
-  pulls `σ` and `α` back to themselves wherever it is defined. On a compact boundaryless
+* **Invariance.** The characteristic vector field `R` is smooth (Tau Ceti's
+  `TauCeti.SmoothForm.IsStableHamiltonian.contMDiff_characteristicVectorField`), and
+  `L_R σ = 0` and `L_R α = 0`, by Cartan's formula. Tau Ceti shows that the maximal flow of `R`
+  pulls `σ` and `α` back to themselves wherever it is defined
+  (`TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_apply` and
+  its `_twoForm` companion). On a compact boundaryless
   manifold `R` is complete (Tau Ceti's
   `TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`), and
   when `R` is complete each time-`t` map of its flow, as Tau Ceti's diffeomorphism
@@ -85,12 +82,10 @@ Tau Ceti's `TauCeti.Geometry.Contact.StableHamiltonian` with the following.
   dimension `2 m + 1`, together with Tau Ceti's characterization of the characteristic field
   (`TauCeti.SmoothForm.eq_characteristicVectorField_iff`).
 
-The proof of `contMDiff_characteristicVectorField` adapts Tau Ceti's proof of
-`TauCeti.SmoothForm.IsContactForm.contMDiff_reebVectorField`, through the inverse of the contact
-flat map (`TauCeti.SmoothForm.IsContactForm.contactFlatEquiv`), with `σ` in place of `dα`. The
-pointwise step of the wedge criterion,
+The pointwise step of the wedge criterion,
 `TauCeti.SmoothForm.isContact_iff_wedge_wedgePow_apply_ne_zero`, adapts Tau Ceti's
-`TauCeti.SmoothForm.isContactFormAt_iff_wedge_wedgePow_apply_ne_zero` in the same way. The
+`TauCeti.SmoothForm.isContactFormAt_iff_wedge_wedgePow_apply_ne_zero`, with `σ` in place of
+`dα`. The
 computation of the model, `TauCeti.SmoothForm.stableHamiltonianModel_apply`, and its reading as a
 symplectization form of linear algebra, which gives
 `TauCeti.SmoothForm.nondegenerate_bilinFormAt_stableHamiltonianModel_iff`, adapt Tau Ceti's
@@ -104,11 +99,8 @@ along `(r, x) ↦ (c r, x)`, where `c` is a smooth map of `ℝ` into `[-ε / 2, 
 ## Main results
 
 * `TauCeti.SmoothForm.isStableHamiltonian_iff_wedge_wedgePow_apply_ne_zero`
-* `TauCeti.SmoothForm.contMDiff_characteristicVectorField`
 * `TauCeti.SmoothForm.IsStableHamiltonian.mlieDerivForm_characteristicVectorField_twoForm`,
   `TauCeti.SmoothForm.IsStableHamiltonian.mlieDerivForm_characteristicVectorField_oneForm`
-* `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_twoForm`,
-  `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_oneForm`
 * in the namespace `TauCeti.SmoothForm.IsStableHamiltonian`:
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_twoForm`,
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_oneForm`
@@ -239,50 +231,6 @@ section Smooth
 variable [IsManifold I ∞ M] [FiniteDimensional ℝ E] {α : SmoothForm I M ℝ 1}
   {σ : SmoothForm I M ℝ 2}
 
-/-- **The characteristic vector field is smooth** when `α_x` is contact for `σ_x` at every point
-of a finite-dimensional manifold. -/
-theorem contMDiff_characteristicVectorField
-    (hc : ∀ x, Module.Dual.IsContact (degreeOneEquiv α x : TangentSpace I x →ₗ[ℝ] ℝ)
-      (σ.bilinFormAt x)) :
-    ContMDiff I I.tangent ∞ (T% (α.characteristicVectorField σ)) := by
-  -- The bundle map `v ↦ ι_v σ + α(v) α`.
-  set Φ : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ := fun x ↦
-    SmoothTwoForm.flat σ x + (degreeOneEquiv α x).smulRight (degreeOneEquiv α x)
-  have hΦapp (x : M) (v w : TangentSpace I x) : Φ x v w =
-      (σ.bilinFormAt x + (degreeOneEquiv α x : TangentSpace I x →ₗ[ℝ] ℝ).smulRight
-        (degreeOneEquiv α x : TangentSpace I x →ₗ[ℝ] ℝ)) v w := by
-    simp [Φ]
-  have hΦ : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
-      (fun x ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
-        (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x (Φ x)) :=
-    fun x₀ ↦ by
-      have hα₁ : ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
-          (fun x ↦ TotalSpace.mk' (E →L[ℝ] ℝ) (E := fun x : M ↦ TangentSpace I x →L[ℝ] ℝ) x
-            (degreeOneEquiv α x)) x₀ :=
-        (degreeOneEquiv α).contMDiff x₀
-      -- The fibrewise additive structure, given directly: searching for it times out once the
-      -- relative Moser theorem is imported.
-      let : ∀ x : M, AddCommMonoid (TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
-        fun _ ↦ ContinuousLinearMap.addCommMonoid
-      exact ContMDiffAt.add_sectionAlong (SmoothTwoForm.contMDiff_flat σ x₀)
-        (hα₁.clm_bundle_smulRight hα₁)
-  have hinv (x : M) : (Φ x).IsInvertible :=
-    ContinuousLinearMap.isInvertible_of_separatingLeft fun (v : TangentSpace I x) hv ↦
-      (hc x).separatingLeft_add_smulRight (isAlt_bilinFormAt _ x) v
-        fun w ↦ (hΦapp x v w).symm.trans (hv w)
-  -- The characteristic vector is the preimage of `α` under `Φ`.
-  have hR (x : M) : α.characteristicVectorField σ x = (Φ x).inverse (degreeOneEquiv α x) := by
-    have h := ((hc x).add_smulRight_apply_eq_self_iff (isAlt_bilinFormAt _ x)).2
-      ⟨(hc x).apply_reebVector, LinearMap.mem_ker.1 ((hc x).reebVector_mem_ker
-        (isAlt_bilinFormAt _ x))⟩
-    rw [← characteristicVectorField_def] at h
-    have hΦR : Φ x (α.characteristicVectorField σ x) = degreeOneEquiv α x :=
-      ContinuousLinearMap.ext fun w ↦ (hΦapp x _ w).trans (LinearMap.congr_fun h w)
-    rw [← hΦR, (hinv x).inverse_apply_self]
-  have h := (hΦ.clm_bundle_inverse hinv).clm_bundle_apply (degreeOneEquiv α).contMDiff
-  convert h using 2 with x
-  rw [hR]
-
 namespace IsStableHamiltonian
 
 variable (h : α.IsStableHamiltonian σ)
@@ -293,7 +241,7 @@ two-form: `L_R σ = 0`. -/
 theorem mlieDerivForm_characteristicVectorField_twoForm :
     mlieDerivForm (α.characteristicVectorField σ) σ.val = 0 := by
   rw [mlieDerivForm_eq_mextDeriv_interior
-    ((contMDiff_characteristicVectorField h).mdifferentiable (by simp)) h.isClosed,
+    (h.contMDiff_characteristicVectorField.mdifferentiable (by simp)) h.isClosed,
     interior_characteristicVectorField h.isContact]
   simp
 
@@ -301,7 +249,7 @@ theorem mlieDerivForm_characteristicVectorField_twoForm :
 one-form: `L_R α = 0`. -/
 theorem mlieDerivForm_characteristicVectorField_oneForm :
     mlieDerivForm (α.characteristicVectorField σ) α.val = 0 := by
-  have hR := (contMDiff_characteristicVectorField h).mdifferentiable (by simp)
+  have hR := h.contMDiff_characteristicVectorField.mdifferentiable (by simp)
   funext y
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   rw [mlieDerivForm_apply_eq_mextDeriv_add (f := fun _ ↦ (1 : ℝ))
@@ -311,50 +259,29 @@ theorem mlieDerivForm_characteristicVectorField_oneForm :
 
 variable [I.Boundaryless] [T2Space M]
 
-/-- **The flow of the characteristic vector field preserves the two-form.** Wherever the maximal
-flow `φ` of the characteristic vector field of a stable Hamiltonian structure `(α, σ)` through
-`x` is defined at time `t`, `(φₜ^* σ)ₓ = σₓ`. -/
-theorem mpullback_flowOf_characteristicVectorField_twoForm {t : ℝ} {x : M}
-    (hx : (t, x) ∈ flowDomain (α.characteristicVectorField σ)) :
-    TauCeti.mpullback I I (flowOf (α.characteristicVectorField σ) t) σ.val x = σ.val x :=
-  mpullback_flowOf_apply_of_mextDeriv_interior_eq_zero
-    ((contMDiff_characteristicVectorField h).of_le (by simp)) h.isClosed
-    (by rw [interior_characteristicVectorField h.isContact]; simp) hx
-
-/-- **The flow of the characteristic vector field preserves the one-form.** Wherever the maximal
-flow `φ` of the characteristic vector field of a stable Hamiltonian structure `(α, σ)` through
-`x` is defined at time `t`, `(φₜ^* α)ₓ = αₓ`. -/
-theorem mpullback_flowOf_characteristicVectorField_oneForm {t : ℝ} {x : M}
-    (hx : (t, x) ∈ flowDomain (α.characteristicVectorField σ)) :
-    TauCeti.mpullback I I (flowOf (α.characteristicVectorField σ) t) α.val x = α.val x :=
-  mpullback_flowOf_apply_of_interior_mextDeriv_eq_zero
-    ((contMDiff_characteristicVectorField h).of_le (by simp))
-    (fun y ↦ apply_characteristicVectorField (h.isContact y))
-    h.interior_mextDeriv_characteristicVectorField hx
-
 /-- **The global flow of the characteristic vector field preserves the two-form.** If the
 characteristic vector field of a stable Hamiltonian structure `(α, σ)` is complete, the
 diffeomorphism `φₜ` given by its flow at any time `t` satisfies `φₜ^* σ = σ`. -/
 theorem mpullback_globalFlowDiffeomorph_characteristicVectorField_twoForm
     (hc : IsCompleteVectorField (α.characteristicVectorField σ)) (t : ℝ) :
-    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h) t)
+    mpullback (globalFlowDiffeomorph hc le_top h.contMDiff_characteristicVectorField t)
       (globalFlowDiffeomorph hc le_top
-        (contMDiff_characteristicVectorField h) t).contMDiff σ = σ := by
+        h.contMDiff_characteristicVectorField t).contMDiff σ = σ := by
   refine (mpullback_eq_iff _).2 (funext fun x ↦ ?_)
   rw [coe_globalFlowDiffeomorph, ← flowOf_eq_globalFlow]
-  exact h.mpullback_flowOf_characteristicVectorField_twoForm (hc.mem_flowDomain t x)
+  exact h.mpullback_flowOf_characteristicVectorField_apply_twoForm (hc.mem_flowDomain t x)
 
 /-- **The global flow of the characteristic vector field preserves the one-form.** If the
 characteristic vector field of a stable Hamiltonian structure `(α, σ)` is complete, the
 diffeomorphism `φₜ` given by its flow at any time `t` satisfies `φₜ^* α = α`. -/
 theorem mpullback_globalFlowDiffeomorph_characteristicVectorField_oneForm
     (hc : IsCompleteVectorField (α.characteristicVectorField σ)) (t : ℝ) :
-    mpullback (globalFlowDiffeomorph hc le_top (contMDiff_characteristicVectorField h) t)
+    mpullback (globalFlowDiffeomorph hc le_top h.contMDiff_characteristicVectorField t)
       (globalFlowDiffeomorph hc le_top
-        (contMDiff_characteristicVectorField h) t).contMDiff α = α := by
+        h.contMDiff_characteristicVectorField t).contMDiff α = α := by
   refine (mpullback_eq_iff _).2 (funext fun x ↦ ?_)
   rw [coe_globalFlowDiffeomorph, ← flowOf_eq_globalFlow]
-  exact h.mpullback_flowOf_characteristicVectorField_oneForm (hc.mem_flowDomain t x)
+  exact h.mpullback_flowOf_characteristicVectorField_apply (hc.mem_flowDomain t x)
 
 end IsStableHamiltonian
 
@@ -957,7 +884,7 @@ theorem IsStableHamiltonian.characteristicVectorField_and_stableHamiltonianModel
               (mpullback (symmStripMk (abs_zero.trans_lt hε)) (contMDiff_symmStripMk _) σ')) := by
   have : FiniteDimensional ℝ E := Module.finite_of_finrank_eq_succ hm
   have hcomplete := h.isCompleteVectorField_characteristicVectorField
-  have hR := contMDiff_characteristicVectorField h
+  have hR := h.contMDiff_characteristicVectorField
   -- The time-`t` map of the maximal flow is the diffeomorphism given by the global flow.
   have hflow (t : ℝ) : flowOf (α.characteristicVectorField σ) t =
       globalFlowDiffeomorph hcomplete le_top hR t := by

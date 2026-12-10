@@ -324,24 +324,18 @@ for `SmoothForm.timeInterior` and `SmoothForm.mextDerivₗ_timeInterior`. Issue 
   $2n-1$. From `ContinuousAlternatingMap.pairedWedge_wedgePow_ne_zero_iff`
   (`Geometry/Contact/Volume.lean`), which is stated for any two-form; the
   pointwise step is that of `isContactFormAt_iff_wedge_wedgePow_apply_ne_zero`.
-- `contMDiff_characteristicVectorField`: if `α_x` is contact for `ω_x` at
-  every `x`, the characteristic field is smooth. Adapts the proof of
-  `IsContactForm.contMDiff_reebVectorField` (`Geometry/Contact/Flat.lean`,
-  through `contactFlatEquiv`) with `ω` in place of `dα`: the bundle map
-  $v\mapsto\iota_v\omega+\alpha(v)\alpha$ is invertible by
-  `Module.Dual.isContact_iff_separatingLeft_add_smulRight`, and $R$ is the
-  preimage of $\alpha$. The module docstring credits the adapted proof.
+- The characteristic field is smooth: Tau Ceti's
+  `IsStableHamiltonian.contMDiff_characteristicVectorField`
+  (`Geometry/Contact/StableHamiltonian/Flat.lean`).
 - `IsStableHamiltonian.mlieDerivForm_characteristicVectorField_twoForm` and
   `..._oneForm`: $\mathcal L_R\omega=0$ and $\mathcal L_R\alpha=0$, by
   Cartan's formula with `interior_characteristicVectorField`,
   `apply_characteristicVectorField` and
   `IsStableHamiltonian.interior_mextDeriv_characteristicVectorField`.
-- `IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_twoForm`
-  and `..._oneForm`: the flow of `R` pulls `ω` and `α` back to themselves
-  where it is defined, from Tau Ceti's
-  `mpullback_flowOf_apply_of_mextDeriv_interior_eq_zero` and
-  `mpullback_flowOf_apply_of_interior_mextDeriv_eq_zero`
-  (`Geometry/Manifold/DifferentialForm/Flow.lean`); on a compact
+- The flow of `R` pulls `ω` and `α` back to themselves where it is
+  defined: Tau Ceti's
+  `IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_apply_twoForm`
+  and `..._apply` (`Geometry/Contact/StableHamiltonian/Flow.lean`); on a compact
   boundaryless `M` the field is complete and the global flow is meant.
 - `IsContactForm.isStableHamiltonian_neg`: for a contact form `α`,
   `IsStableHamiltonian α (-mextDerivₗ I 1 α)`, and
