@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Topology.Sets.Annulus
 import TauCeti.Topology.Separation.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
-import SymplecticGeometry.Order.Basic
+import TauCeti.Order.Monotone.Basic
 
 /-!
 # A connection built from clutching frames, and its curvature
@@ -219,7 +219,7 @@ theorem exists_isCircleConnectionForm_of_collar_eq_zpow_smul {ι : Type*} [Finit
           (mextDeriv (radialAngularForm β)) := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
-  have hab : a ≤ b := (lt_of_forall_le_eq_of_forall_ge_eq zero_ne_one hβa hβb).le
+  have hab : a ≤ b := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hβa hβb zero_ne_one
   obtain ⟨α₀, hα₀⟩ := exists_isCircleConnectionForm (P := P) (IB := 𝓡 2)
   -- notation: sections as maps into the total space, their pull-backs of `α₀`, and the
   -- forms `β(‖z‖) dθ` read in the discs
