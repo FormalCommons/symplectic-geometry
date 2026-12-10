@@ -236,7 +236,7 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
       hFs.mdifferentiableAt (by simp)
     have hdFΨ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (F ∘ Ψ) (e y) :=
       (hFs.comp Ψ.contMDiff).mdifferentiableAt (by simp)
-    rw [hρc, mvfderiv_sub_const, ← hXN]
+    rw [hρc, TauCeti.mvfderiv_sub_const, ← hXN]
     rw [VectorField.mvfderiv_comp_apply_mpullback hdFΨ (e.isInvertible_mfderiv (by simp)),
       hX' _ hc, VectorField.mvfderiv_comp_apply_mpullback hdF (Ψ.isInvertible_mfderiv (by simp))]
     exact hFpos _ hmem
