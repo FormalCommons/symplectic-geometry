@@ -18,7 +18,8 @@ import TauCeti.Analysis.Calculus.Deriv.Matrix
 A function `A : 𝕜 → Matrix m n F` has derivative `A'` exactly when each entry `A · i j` has
 derivative `A' i j` (`hasDerivWithinAt_matrix`, and `hasDerivAt_matrix` for `HasDerivAt`).
 Through the entries, the two notions agree as they do for normed spaces
-(`hasDerivWithinAt_matrix_univ`, `HasDerivAt.matrix_hasDerivWithinAt`). From this we get the
+(`hasDerivWithinAt_matrix_univ`, `HasDerivAt.matrix_hasDerivWithinAt`), and a differentiable
+function is continuous (`HasDerivWithinAt.matrix_continuousWithinAt`). From this we get the
 derivatives of a constant (`hasDerivWithinAt_matrix_const`) and of a transpose
 (`HasDerivWithinAt.matrix_transpose`), and the product rule for products of possibly
 rectangular matrices with entries in a normed `𝕜`-algebra (`HasDerivWithinAt.matrix_mul`, from
@@ -89,6 +90,13 @@ theorem HasDerivWithinAt.matrix_elem {A : 𝕜 → Matrix m n F} {A' : Matrix m 
     (hA : HasDerivWithinAt A A' s t) (i : m) (j : n) :
     HasDerivWithinAt (fun r ↦ A r i j) (A' i j) s t :=
   hasDerivWithinAt_matrix.1 hA i j
+
+/-- A matrix-valued function with a derivative within `s` at `t` is continuous within `s` at `t`.
+-/
+theorem HasDerivWithinAt.matrix_continuousWithinAt {A : 𝕜 → Matrix m n F} {A' : Matrix m n F}
+    (hA : HasDerivWithinAt A A' s t) : ContinuousWithinAt A s t :=
+  continuousWithinAt_pi.2 fun i ↦ continuousWithinAt_pi.2 fun j ↦
+    (hA.matrix_elem i j).continuousWithinAt
 
 namespace SymplecticGeometry
 

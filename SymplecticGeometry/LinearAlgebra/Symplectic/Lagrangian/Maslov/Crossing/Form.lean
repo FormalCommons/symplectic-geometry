@@ -9,11 +9,13 @@ public import TauCeti.Analysis.Matrix.Hermitian.Signature.Matrix
 public import TauCeti.Geometry.Symplectic.Lagrangian.Crossing
 public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
+import TauCeti.LinearAlgebra.Projection
 import SymplecticGeometry.Analysis.Calculus.Deriv.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import SymplecticGeometry.Topology.Instances.Matrix
 
 /-!
 # Crossing forms of Lagrangian frames
@@ -26,8 +28,9 @@ the frame. This file defines it for single matrices and proves the facts about i
 crossing-form formula for the Maslov index needs.
 
 The definition is the frame expression of [RobbinSalamon1993], Theorem 1.1 (2). Part (1) of that
-theorem, which obtains the form from a Lagrangian complement of `Λ t` and shows that the result
-does not depend on the complement, is not proved here (see `ERRATA.md`).
+theorem obtains the form from a complement `W` of `Λ t`: a vector `v ∈ Λ t` moves to `v + w s` in
+`Λ s` with `w s ∈ W`, and the form is the derivative of `s ↦ ω₀(v, w s)` at `t`. This file
+defines that form too and proves that it is the frame expression, for every complement `W`.
 
 ## Main definitions
 
@@ -37,6 +40,9 @@ does not depend on the complement, is not proved here (see `ERRATA.md`).
   `toEuclideanLin Z'`; it is homogeneous in `Z'`
   (`lagrangianCrossingForm_smul`) and vanishes where the image of `Z` meets `V` only in `0`
   (`lagrangianCrossingForm_eq_zero_of_inf_eq_bot`).
+* `SymplecticGeometry.complementCrossingForm Λ W S t v`: the derivative within `S` at `t` of
+  `s ↦ ω₀(v, w s)`, where `w s ∈ W` and `v + w s ∈ Λ s`; any such path `w` computes it
+  (`complementCrossingForm_eq_derivWithin`).
 
 ## Main results
 
@@ -54,6 +60,10 @@ does not depend on the complement, is not proved here (see `ERRATA.md`).
 * `SymplecticGeometry.lagrangianCrossingForm_symplectic_mul_equivalent`: naturality under
   symplectic matrices, from Tau Ceti's
   `TauCeti.SymplecticForm.lagrangianCrossingFormMapIsometryEquiv`.
+* `SymplecticGeometry.exists_hasDerivWithinAt_stdForm_of_isCompl`,
+  `complementCrossingForm_eq_lagrangianCrossingForm`: for a differentiable frame `Z` and any
+  complement `W` of `Λ t`, the form through `W` is the frame form; so it does not depend on `W`.
+  The derivative of `s ↦ ω₀(v, M s u)` is `hasDerivWithinAt_stdForm_toEuclideanLin`.
 * `SymplecticGeometry.LagrangianGrassmannian.eventually_not_crossing_of_regular`: a crossing with
   nondegenerate crossing form is isolated, for a family on `[0, 1]`;
   `eventually_nhdsNE_not_crossing_of_regular` is the same for a family on `ℝ`, and
@@ -67,6 +77,12 @@ bilinear forms. Given a Lagrangian `W` transverse to `V` and to `Λ t₀`, with 
 onto `V` along `W`, the bilinear forms `(u, v) ↦ ω₀(P (Z t u), Z t v)` are symmetric, are
 nondegenerate only where `Λ t ∩ V = 0`, and at `t₀` have the crossing form of the frame as
 their crossing form.
+
+For the form through a complement `W`, let `K` be the left inverse of the frame `Z t` whose kernel
+is `W`. Near `t` the matrices `Z s (K Z s)⁻¹` are frames of `Λ s` that take `u` to `v + w s`, with
+`v = Z t u`; this is the frame by graphs over `Λ t` that the module docstring of Tau Ceti's
+`TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` points out. Differentiating it leaves the
+frame form plus a term that vanishes because `Λ t` is isotropic.
 
 ## References
 
@@ -266,6 +282,138 @@ theorem lagrangianCrossingForm_symplectic_mul_equivalent {Ψ : Matrix (ι ⊕ ι
   rw [Submodule.comap_map_eq_of_injective hinj] at e
   rw [lagrangianCrossingForm_def, lagrangianCrossingForm_def, toLpLin_mul_same, toLpLin_mul_same]
   exact ⟨e.symm⟩
+
+/-! ### The crossing form through a complement -/
+
+section Complement
+
+variable {W : Submodule ℝ (StdSpace ι)}
+
+omit [DecidableEq ι] in
+/-- If a path of matrices `M` has derivative `M'` within `S` at `t`, then for vectors `v` and `u`
+the function `s ↦ ω₀(v, M s u)` has derivative `ω₀(v, M' u)` within `S` at `t`. -/
+theorem hasDerivWithinAt_stdForm_toEuclideanLin {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (v : StdSpace ι) {M : ℝ → Matrix (ι ⊕ ι) κ ℝ} {M' : Matrix (ι ⊕ ι) κ ℝ} {S : Set ℝ}
+    {t : ℝ} (hM : HasDerivWithinAt M M' S t) (u : EuclideanSpace ℝ κ) :
+    HasDerivWithinAt (fun s ↦ stdForm ι v (toEuclideanLin (M s) u))
+      (stdForm ι v (toEuclideanLin M' u)) S t := by
+  -- `Matrix (ι ⊕ ι) κ ℝ` has no norm of its own, so we read `M` on the function type
+  -- `ι ⊕ ι → κ → ℝ` that it unfolds to, where the linear map `A ↦ ω₀(v, A u)` is continuous.
+  -- The composite is the function of the goal by definition.
+  let L : (ι ⊕ ι → κ → ℝ) →ₗ[ℝ] ℝ := ((stdForm ι).toBilinForm v).comp
+    ((LinearMap.applyₗ u).comp (toEuclideanLin (𝕜 := ℝ) (m := ι ⊕ ι) (n := κ)).toLinearMap)
+  exact (LinearMap.toContinuousLinearMap L).hasFDerivAt.comp_hasDerivWithinAt (x := t)
+    (hM : HasDerivWithinAt (F := ι ⊕ ι → κ → ℝ) M M' S t)
+
+/-- **The crossing form through a complement is the frame form**, in derivative form. Let `Z`
+be a path of frames, differentiable within `S` at `t` with derivative `Z'`, with `Z t` a frame of
+a Lagrangian `Λ`, let `W` be any complement of `Λ`, and let `v = Z t u ∈ Λ`. There is a path
+`w` with `w s ∈ W` and `v + w s ∈ range (Z s)` for `s` near `t` in `S`, such that
+`s ↦ ω₀(v, w s)` has derivative `ω₀(Z t u, Z' u)` within `S` at `t`: the value of
+`lagrangianCrossingForm (Z t) Z' V` at `u`, for every `V` containing `v`. -/
+theorem exists_hasDerivWithinAt_stdForm_of_isCompl {Z : ℝ → Matrix (ι ⊕ ι) ι ℝ}
+    {Z' : Matrix (ι ⊕ ι) ι ℝ} {S : Set ℝ} {t : ℝ} (hd : HasDerivWithinAt Z Z' S t) {Λ : ℒ ι}
+    (hΛ : LinearMap.range (toEuclideanLin (Z t)) = Λ)
+    (hW : IsCompl (Λ : Submodule ℝ (StdSpace ι)) W) (u : EuclideanSpace ℝ ι) :
+    ∃ w : ℝ → StdSpace ι, (∀ᶠ s in 𝓝[S] t,
+        w s ∈ W ∧ toEuclideanLin (Z t) u + w s ∈ LinearMap.range (toEuclideanLin (Z s))) ∧
+      HasDerivWithinAt (fun s ↦ stdForm ι (toEuclideanLin (Z t) u) (w s))
+        (stdForm ι (toEuclideanLin (Z t) u) (toEuclideanLin Z' u)) S t := by
+  obtain ⟨K, hKZ, hK⟩ := exists_mul_eq_one_and_ker_toEuclideanLin_eq
+    (LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq hΛ) (hΛ ▸ hW)
+  have hB := (hasDerivWithinAt_matrix_const K S t).matrix_mul hd
+  have hB₀ : IsUnit (K * Z t) := by rw [hKZ]; exact isUnit_one
+  have hBinv := hB.matrix_inv hB₀
+  simp only [Matrix.zero_mul, zero_add] at hBinv
+  have hKv : toEuclideanLin K (toEuclideanLin (Z t) u) = u := by
+    rw [← LinearMap.comp_apply, ← toLpLin_mul_same, hKZ, toLpLin_one, LinearMap.id_apply]
+  set v := toEuclideanLin (Z t) u
+  -- The frames `Z s (K Z s)⁻¹` of `range (Z s)` take `u` to `v + w s`, with `w s ∈ W`.
+  refine ⟨fun s ↦ toEuclideanLin (Z s * (K * Z s)⁻¹) u - v, ?_, ?_⟩
+  · filter_upwards [ContinuousWithinAt.eventually_isUnit_matrix hB.matrix_continuousWithinAt hB₀]
+    with s hs
+    refine ⟨?_, add_sub_cancel v _ ▸ ⟨toEuclideanLin (K * Z s)⁻¹ u, ?_⟩⟩
+    · rw [← hK, LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply, ← toLpLin_mul_same,
+        ← Matrix.mul_assoc, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hs), hKv,
+        toLpLin_one, LinearMap.id_apply, sub_self]
+    · rw [← LinearMap.comp_apply, ← toLpLin_mul_same]
+  · -- The term from the derivative of `(K Z s)⁻¹` is tangent to `Λ`, which is isotropic.
+    have hiso : (stdForm ι).IsIsotropic (LinearMap.range (toEuclideanLin (Z t))) :=
+      hΛ ▸ Λ.isLagrangian.isIsotropic
+    have h0 (x : EuclideanSpace ℝ ι) : stdForm ι v (toEuclideanLin (Z t) x) = 0 :=
+      SymplecticForm.isIsotropic_iff.1 hiso v ⟨u, rfl⟩ _ ⟨x, rfl⟩
+    have h := hasDerivWithinAt_stdForm_toEuclideanLin v (hd.matrix_mul hBinv) u
+    rw [hKZ, inv_one, Matrix.mul_one, map_add, LinearMap.add_apply, toLpLin_mul_same,
+      LinearMap.comp_apply] at h
+    simpa only [map_add, map_sub, h0, add_zero, SymplecticForm.self_eq_zero, sub_zero] using h
+
+open scoped Classical in
+/-- **Robbin and Salamon's crossing form through a complement.** For a family `Λ` of Lagrangians,
+a subspace `W` and a vector `v`, the derivative within `S` at `t` of `s ↦ ω₀(v, w s)`, where
+`w s` is the vector of `W` with `v + w s ∈ Λ s`, that is, `P_s v - v` for the projection `P_s`
+onto `Λ s` along `W`. Where `Λ s` and `W` are not complementary, `w s` is taken to be `0`. Any
+path `w` with these properties near `t` gives the same derivative
+(`complementCrossingForm_eq_derivWithin`). For a differentiable frame `Z` of `Λ` and a complement
+`W` of `Λ t`, it is the frame form `lagrangianCrossingForm (Z t) Z'`
+(`complementCrossingForm_eq_lagrangianCrossingForm`), so it does not depend on `W`. -/
+noncomputable def complementCrossingForm (Λ : ℝ → ℒ ι) (W : Submodule ℝ (StdSpace ι))
+    (S : Set ℝ) (t : ℝ) (v : StdSpace ι) : ℝ :=
+  derivWithin (fun s ↦ stdForm ι v
+    (if h : IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W then
+      (Λ s : Submodule ℝ (StdSpace ι)).projection W h v - v else 0)) S t
+
+omit [DecidableEq ι] in
+open scoped Classical in
+theorem complementCrossingForm_def (Λ : ℝ → ℒ ι) (W : Submodule ℝ (StdSpace ι)) (S : Set ℝ)
+    (t : ℝ) (v : StdSpace ι) :
+    complementCrossingForm Λ W S t v =
+      derivWithin (fun s ↦ stdForm ι v
+        (if h : IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W then
+          (Λ s : Submodule ℝ (StdSpace ι)).projection W h v - v else 0)) S t :=
+  (rfl)
+
+omit [DecidableEq ι] in
+/-- The crossing form through a complement `W` is computed by any path `w` with `w s ∈ W` and
+`v + w s ∈ Λ s` for `s` near `t` in `S`, where `Λ s` and `W` are complementary: it is the
+derivative within `S` at `t ∈ S` of `s ↦ ω₀(v, w s)`. -/
+theorem complementCrossingForm_eq_derivWithin {Λ : ℝ → ℒ ι} {S : Set ℝ} {t : ℝ}
+    {v : StdSpace ι} {w : ℝ → StdSpace ι}
+    (hw : ∀ᶠ s in 𝓝[S] t, IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W ∧ w s ∈ W ∧
+      v + w s ∈ (Λ s : Submodule ℝ (StdSpace ι)))
+    (ht : t ∈ S) :
+    complementCrossingForm Λ W S t v = derivWithin (fun s ↦ stdForm ι v (w s)) S t := by
+  rw [complementCrossingForm_def]
+  refine Filter.EventuallyEq.derivWithin_eq_of_mem ?_ ht
+  filter_upwards [hw] with s ⟨hc, hwW, hwΛ⟩
+  simp only [hc, ↓reduceDIte, Submodule.projection_apply_eq_of_mem_of_sub_mem (v := v) hc hwΛ
+    (by simpa using neg_mem hwW), add_sub_cancel_left]
+
+/-- **The crossing form through a complement is the frame form** ([RobbinSalamon1993],
+Theorem 1.1 (1) and (2)). Let `Z` be a frame of a family `Λ` of Lagrangians near `t` in `S`,
+differentiable within `S` at `t ∈ S` with derivative `Z'`, where `S` has unique derivatives at
+`t`. For every complement `W` of `Λ t`, Lagrangian or not, the crossing form through `W` at a
+vector `Z t u` of `Λ t ∩ V` is the value at `u` of the frame form
+`lagrangianCrossingForm (Z t) Z' V`; in particular it does not depend on `W`. Robbin and Salamon
+take `W` Lagrangian. -/
+theorem complementCrossingForm_eq_lagrangianCrossingForm {Λ : ℝ → ℒ ι}
+    {Z : ℝ → Matrix (ι ⊕ ι) ι ℝ} {Z' : Matrix (ι ⊕ ι) ι ℝ} {S : Set ℝ} {t : ℝ}
+    (hZ : ∀ᶠ s in 𝓝[S] t, LinearMap.range (toEuclideanLin (Z s)) = Λ s) (ht : t ∈ S)
+    (hS : UniqueDiffWithinAt ℝ S t) (hd : HasDerivWithinAt Z Z' S t)
+    (hW : IsCompl (Λ t : Submodule ℝ (StdSpace ι)) W) (V : Submodule ℝ (StdSpace ι))
+    (u : V.comap (toEuclideanLin (Z t))) :
+    complementCrossingForm Λ W S t (toEuclideanLin (Z t) u) =
+      lagrangianCrossingForm (Z t) Z' V u := by
+  have hZt : LinearMap.range (toEuclideanLin (Z t)) = Λ t := hZ.self_of_nhdsWithin ht
+  obtain ⟨w, hw, hder⟩ := exists_hasDerivWithinAt_stdForm_of_isCompl hd hZt hW u
+  rw [lagrangianCrossingForm_apply, ← hder.derivWithin hS]
+  refine complementCrossingForm_eq_derivWithin ?_ ht
+  have hinj := LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq hZt
+  filter_upwards [hZ, hw, ContinuousWithinAt.eventually_isCompl_range_toEuclideanLin
+    hd.matrix_continuousWithinAt hinj (hZt ▸ hW)]
+    with s hs ⟨hwW, hwΛ⟩ hc
+  exact ⟨hs ▸ hc, hwW, hs ▸ hwΛ⟩
+
+end Complement
 
 /-! ### Regular crossings are isolated -/
 
