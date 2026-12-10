@@ -776,8 +776,9 @@ complex structures*, and `Orthogonal.lean` imports `Deformation.lean` of
 *Symplectic group*, as listed above, this part and each of those two uses a
 merged file of the other.
 
-`Geometry/Symplectic/Orientation.lean` is imported by *Lefschetz pencils*
-into `LinearAlgebra/Complex/DominantLinearPart/Symplectic.lean`, for
+`Geometry/Symplectic/Orientation.lean` is imported by *Asymptotically
+holomorphic sections* into
+`LinearAlgebra/Complex/DominantLinearPart/Symplectic.lean`, for
 `orientation_eq_map_prod_of_isCompl`; by *Symplectic fibrations* into
 `Geometry/Symplectic/Fibration/Basic.lean`, for
 `map_orientation_of_apply_symm_eq_prod_shear`; by *Compatible symplectic
