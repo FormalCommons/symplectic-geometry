@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Analytic.Constructions
+import SymplecticGeometry.Analysis.Analytic.Linear
 import TauCeti.Analysis.Matrix.Normed
 
 /-!
@@ -23,7 +24,9 @@ The topology of the `L∞` operator norm is the entrywise topology, so Tau Ceti'
 to a continuous linear equivalence. Composing with it and applying `contDiffWithinAt_pi` twice
 gives the `C^k` criteria; this follows `Matrix.contDiffWithinAt_l2Op_iff`, which does the same
 for the ℓ² operator norm, and Mathlib's `contDiffWithinAt_piLp`. The analytic criteria go the
-same way, with Mathlib's `analyticWithinAt_pi_iff` in place of `contDiffWithinAt_pi`.
+same way, with `ContinuousLinearEquiv.comp_analyticWithinAt_iff` in place of
+`ContinuousLinearEquiv.comp_contDiffWithinAt_iff` and Mathlib's `analyticWithinAt_pi_iff` in place
+of `contDiffWithinAt_pi`.
 
 ## Main results
 
@@ -76,16 +79,9 @@ theorem contDiff_linftyOp_iff :
 each of its entries is. -/
 theorem analyticWithinAt_linftyOp_iff :
     AnalyticWithinAt 𝕜 f s x ↔ ∀ i j, AnalyticWithinAt 𝕜 (fun y ↦ f y i j) s x := by
-  have hf : f = ofContinuousLinearEquiv 𝕜 ∘ fun y i j ↦ f y i j := by
-    ext y i j
-    simp
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have h' := ((ofContinuousLinearEquiv 𝕜).symm.analyticAt (f x)).comp_analyticWithinAt h
-    rw [hf, ← Function.comp_assoc, ContinuousLinearEquiv.symm_comp_self, Function.id_comp] at h'
-    exact fun i ↦ analyticWithinAt_pi_iff.1 (analyticWithinAt_pi_iff.1 h' i)
-  · rw [hf]
-    exact ((ofContinuousLinearEquiv 𝕜).analyticAt _).comp_analyticWithinAt
-      (.pi fun i ↦ .pi (h i))
+  rw [← (ofContinuousLinearEquiv 𝕜).symm.comp_analyticWithinAt_iff, analyticWithinAt_pi_iff]
+  simp only [analyticWithinAt_pi_iff, Function.comp_def, coe_ofContinuousLinearEquiv_symm,
+    of_symm_apply]
 
 /-- Under the `L∞` operator norm, a matrix-valued map is analytic at `x` if and only if each of its
 entries is. -/

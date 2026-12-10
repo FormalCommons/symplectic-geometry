@@ -122,7 +122,7 @@ fundamental vector field of `ξ` is Tau Ceti's `fundamentalVectorField I ξ`
    $\gamma\wedge\iota_X\omega\wedge\omega^{n-1}=\tfrac1n\gamma(X)\,\omega^n$
    holds pointwise, the integral is zero.
 
-   This works for any compact path-connected Lie group, and so does the
+   This works for any compact connected Lie group, and so does the
    implication "fixed point ⇒ Hamiltonian", with #2258 assembling the
    Hamiltonians into a moment map. The file states it in that generality;
    only the converse uses the circle.
@@ -212,7 +212,7 @@ Names in Tau Ceti's style:
 In `SymplecticGeometry`, with `attribute [local instance]
 LieGroup.minSmoothness_of_isRCLikeNormedField` where the group's Lie
 algebra is used, and for `G` a Lie group on a boundaryless model `J`,
-`[T2Space G] [CompactSpace G] [PathConnectedSpace G] [MulAction G M]
+`[T2Space G] [CompactSpace G] [PreconnectedSpace G] [MulAction G M]
 [ContMDiffSMul J I ∞ G M]`:
 
 1. **A Hamiltonian circle action has a fixed point.** On a compact
