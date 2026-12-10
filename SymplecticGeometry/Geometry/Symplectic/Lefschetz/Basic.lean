@@ -21,6 +21,7 @@ import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # Lefschetz fibrations and Lefschetz pencils

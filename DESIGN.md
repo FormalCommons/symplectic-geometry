@@ -1123,10 +1123,8 @@ it into issues; the overview fixes its folders and its dependencies.
   $g\cdot(V_0,V_1)$: a unitary matrix takes $V$ to $V_0$; the moved $W$ is
   $\{x=Sy\}$ with $S$ symmetric, by the graph statement above; and the shear
   $\begin{pmatrix}1&S\\0&1\end{pmatrix}$ fixes $V_0$ and takes $V_1$ to
-  $\{x=Sy\}$. The shear is symplectic for symmetric $S$ by Tau Ceti's
-  `SymplecticGroup.fromBlocks_upper_mem`, for any index type, lifted to
-  `TauCeti.GLSymplectic ι ℝ` by
-  `(TauCeti.GLSymplectic.mulEquivSymplecticGroup ι ℝ).symm`. For $n=0$ these
+  $\{x=Sy\}$. For symmetric $S$ the shear is Tau Ceti's
+  `TauCeti.GLSymplectic.upperUnipotent S hS`, for any index type. For $n=0$ these
   statements hold trivially, $\mathcal{L}(0)$ being a point.
 - **Milestones:** *Lagrangian frames and the Lagrangian Grassmannian*.
 - **The topology**, as the design file decides it: for $V$ a real inner
@@ -2489,8 +2487,9 @@ complete target and a function on the whole half-space.
 - **Files:** `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`
   (the subtypes of taming and of compatible structures of
   `TauCeti.SmoothAlmostComplexStructure I M` for a nondegenerate `ω` are
-  contractible in Tau Ceti's `frameTopology`, by the contraction along Tau
-  Ceti's Cayley path and its restriction to the compatible structures; the
+  contractible in Tau Ceti's `frameTopology`, by Tau Ceti's
+  `contractibleSpace_tames_frameTopology` and
+  `contractibleSpace_compatible_frameTopology`; the
   spaces of compatible and of taming forms for a fixed structure, and the
   homotopy equivalence $\omega\mapsto J_{g,\omega}$, are stated on part 12's
   `Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpace I)` with its frame topology,

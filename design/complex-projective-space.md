@@ -117,8 +117,8 @@ This part adds them.
   sphere of `EuclideanSpace ℂ (Fin (n + 1))`, the model of Tau Ceti's sphere
   quotient, enters only to carry Tau Ceti's form over: the inverse of
   `complexToRealEuclideanIsometry`, restricted by `unitSphereEquiv`,
-  identifies the two spheres, and Tau Ceti's biholomorphism, as
-  `(ComplexProjectiveSpace.diffeomorphProjectivization n ω).restrictScalars' ℝ`, identifies the
+  identifies the two spheres, and Tau Ceti's biholomorphism
+  `ComplexProjectiveSpace.homeomorphProjectivization n` identifies the
   quotient with `ℙ ℂ (Fin (n + 1) → ℂ)`.
 
 ### The route
@@ -144,12 +144,13 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
    the restriction of $\operatorname{Im}\langle\cdot,\cdot\rangle_{\mathbb C}$
    that Tau Ceti's `ComplexProjectiveSpace.fubiniStudyForm n` pulls back to,
    up to the factor $\pi^{-1}$. So `fubiniStudyForm n` is defined as
-   `Real.pi •` the pull-back of Tau Ceti's form along the inverse of
-   `(ComplexProjectiveSpace.diffeomorphProjectivization n ω).restrictScalars' ℝ`, and the Hopf map
+   `Real.pi •` Tau Ceti's `ComplexProjectiveSpace.projectivizationFubiniStudyForm n`, the
+   pull-back of Tau Ceti's form along the inverse of
+   `ComplexProjectiveSpace.homeomorphProjectivization n`, and the Hopf map
    is Tau Ceti's Hopf projection read through these identifications. Its
    pull-back along the sphere Hopf map is $\sigma$, by Tau Ceti's
    `mpullback_mk_fubiniStudyForm`, and it is symplectic by Tau Ceti's
-   `isSymplectic_fubiniStudyForm`.
+   `isKahler_projectivizationFubiniStudyForm`.
 3. The projection from $\mathbb C^{n+1}\setminus0$ is the sphere Hopf map
    after $\varphi$, so its pull-back of `fubiniStudyForm` is
    $\varphi^*\sigma=\rho_{\mathrm{FS}}$; uniqueness holds because pull-back
@@ -165,7 +166,7 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
 ### Unitary invariance
 
 Invariance under $\mathrm U(n+1)$ is read off Tau Ceti's form. The
-inverse of Tau Ceti's biholomorphism, as in `fubiniStudyForm_def`,
+inverse of Tau Ceti's biholomorphism, as in `projectivizationFubiniStudyForm_def`,
 carries the action `U • ·` of $U$, which is
 `Projectivization.mapDiffeomorph` of $U$, to Tau Ceti's action `U • ·` on its model
 (`ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul`, with
@@ -444,10 +445,8 @@ $\omega_0=$ `stdComplexPiSymplecticForm (Fin (n + 1))`:
   `stdForm_stdRotation`, is placed with `stdForm` in
   `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*.
 - `fubiniStudyForm n : TauCeti.SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))`,
-  `Real.pi •` the pull-back of Tau Ceti's
-  `TauCeti.ComplexProjectiveSpace.fubiniStudyForm n` along the inverse of the
-  diffeomorphism
-  `(TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω).restrictScalars' ℝ`, with
+  `Real.pi •` Tau Ceti's
+  `TauCeti.ComplexProjectiveSpace.projectivizationFubiniStudyForm n`, with
   `mpullback_sphereHopf_fubiniStudyForm`, `isSymplectic_fubiniStudyForm`,
   `mpullback_mkNonzero_fubiniStudyForm : mpullback (mkNonzero ℂ n) _
   (fubiniStudyForm n) = fubiniStudyLift n`,
@@ -470,9 +469,8 @@ inserted by `Fin.insertNth` splits off the dot product), which
   `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` (part 4, first
   sentence).
 - `compatible_fubiniStudyForm : (fubiniStudyForm n).Compatible J_P`, from
-  Tau Ceti's `ComplexProjectiveSpace.compatible_fubiniStudyForm`, pulled back
-  along the holomorphic
-  `(diffeomorphProjectivization n ω).symm.restrictScalars' ℝ`.
+  Tau Ceti's `ComplexProjectiveSpace.isKahler_projectivizationFubiniStudyForm`
+  and `Compatible.smul`.
 - `isKahler_fubiniStudyForm : (fubiniStudyForm n).IsKahler J_P`, with
   `nijenhuis_ofComplexManifold` (part 3, first two sentences).
 - `mpullback_affineChart_symm_fubiniStudyForm (j : Fin (n + 1))`: along the

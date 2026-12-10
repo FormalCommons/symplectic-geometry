@@ -561,8 +561,8 @@ second countable.
   vanishes exactly on the support; whether it vanishes to first order does
   not depend on the chart (`mfderiv_f_eq_zero_iff`).
 - `D.lineBundleCoreTensorEquiv k l`: $\mathcal O((k+l)D)\cong
-  \mathcal O(kD)\otimes\mathcal O(lD)$, as for the library's
-  `twistCoreTensorEquiv`.
+  \mathcal O(kD)\otimes\mathcal O(lD)$, as Tau Ceti's `twistTensorEquiv`
+  gives for `𝒪(k)`, in the other direction.
 
 ### `Blowup/CanonicalBundle.lean`
 
