@@ -65,10 +65,7 @@ instances. The band map then identifies `P × [a, b]` with the band,
 equivariantly, with `H` as the coordinate of the interval, and it sends
 `SymplecticGeometry.couplingField` to the fundamental vector field of
 `SymplecticGeometry.circlePeriodOneGenerator` on `M`
-(`SymplecticGeometry.mfderiv_bandMap_couplingField`). The theorem differs from the proposition,
-whose compact manifold has the end levels as boundary: here the band lies in a boundaryless
-manifold and has no smooth structure of its own, so `ψ` below is a smooth injective map onto it
-rather than a diffeomorphism.
+(`SymplecticGeometry.mfderiv_bandMap_couplingField`).
 
 The last section turns these properties into those of a coupling form. Let the circle action
 preserve a closed two-form `σ` on `M`, with moment map `-μ` (`ι_{X_M} σ = -dH` for
@@ -106,6 +103,11 @@ regular level (`SymplecticGeometry.isFreeRegularLevel_of_stabilizer_eq_bot`). Th
 of `v` and of the circle bundle of `H⁻¹(a)` is the map `ψ`, the reduced forms of its slices are
 the family `τ`, and `ψ^* σ` is a coupling form for `τ`, whose classes then move as
 `SymplecticGeometry.IsCouplingForm.mk_sub_mk_eq_neg_smul_realFirstChernClass` says.
+The theorem differs from the proposition, whose compact manifold has the end levels as boundary:
+here the band lies in a boundaryless manifold and the statement uses no smooth structure on it, so
+`ψ` is a smooth injective map onto the band rather than a diffeomorphism; and its `c₁(P)` is the
+Chern–Weil class `SymplecticGeometry.realFirstChernClass`, which is not shown to be the real image
+of the integral first Chern class of `P` over a general base.
 
 ## Main definitions
 

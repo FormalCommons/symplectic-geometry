@@ -395,12 +395,13 @@ Each entry has this form:
   statement, so the inverse of $\psi$ is not shown to be smooth; since
   $\psi^*\omega$ is nondegenerate, $\psi$ is an immersion. `DESIGN.md`
   (part 39) and `design/minimal-coupling.md` (*Decisions*) chose this form:
-  a statement on Tau Ceti's atlas of the band would need the smooth
-  structure of $P\times[a,b]$ at its corners, which Tau Ceti's product
-  theorem for bands (`TauCeti.exists_bandHomeomorph_diffeomorph`) leaves
-  out. That a compact manifold with
-  boundary as on the page embeds in such a boundaryless manifold, which
-  would give the page's hypotheses, is not proved.
+  a statement on Tau Ceti's atlas of the band would need to compare, along
+  the two end levels, the charts of $P\times[a,b]$, products of charts of
+  the boundaryless $P$ with those of the interval, with the half-space
+  charts of the band, and Tau Ceti's product theorem for bands
+  (`TauCeti.exists_bandHomeomorph_diffeomorph`) leaves that out. That a
+  compact manifold with boundary as on the page embeds in such a
+  boundaryless manifold, which would give the page's hypotheses, is not proved.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
 - **Issue:** #16159.
 
@@ -415,15 +416,25 @@ Each entry has this form:
   Chern–Weil theory as $-(2\pi)^{-1}[F_\alpha]$ for the curvature of any
   connection form `α` (`IsCircleConnectionForm.realFirstChernClass_eq`).
   With this class the page's condition is the curvature condition that the
-  page's construction needs, and when $P$ is the unitary frame bundle of a
-  Hermitian line bundle on a closed oriented surface, the integral of
-  $-(2\pi)^{-1}F_\alpha$ is the first Chern number of the line bundle
-  (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). That
-  the class is, over a general base, the image in real cohomology of the
-  integral first Chern class of $P$ is not proved here:
-  `design/minimal-coupling.md` (*Decisions*, *The Chern class*) leaves it
-  out, since it needs de Rham's theorem with products and no milestone
-  uses it.
+  page's construction needs. The library compares it with the integral
+  class when $P$ is the unitary frame bundle of a Hermitian line bundle
+  $V$ over a closed connected orientable surface
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`),
+  over $\mathbb CP^N$
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`),
+  and when $V$ is the pull-back of $\mathcal O(1)$ along a smooth map
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). In
+  each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
+  real image of the Euler class of $V$, which is its first Chern class
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
+  the class of a two-form on a surface oriented by $o$ with the fundamental
+  class of $-o$ (see the entry on the Fubini–Study form under
+  `atlas/almost-complex-structures.md`); with the opposite pairing, the
+  real image of $c_1(P)$ is the library's class. For a principal circle
+  bundle over a general base that is not given as such a frame bundle, the
+  comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
+  *The Chern class*) leaves it out, and no milestone uses it.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
 - **Issue:** #16159.
 
