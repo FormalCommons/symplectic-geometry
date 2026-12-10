@@ -93,6 +93,10 @@ open scoped Manifold ContDiff
 open TauCeti Bundle Metric
 open scoped Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 /-! ### The transversality quantity of a pair -/
@@ -146,14 +150,14 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- The `(1,0)`-part of a pair is additive on pairs whose components are differentiable at `x`,
 as maps into the total space. -/
 theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBundle P k y} {x : M}
-    (hs₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
-    (hs₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) x)
-    (ht₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (t y).1) x)
-    (ht₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (t y).2) x) :
+    (hs₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) x)
+    (hs₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) x)
+    (ht₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (t y).1) x)
+    (ht₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (t y).2) x) :
     pairOneZeroPart J α k (s + t) x = pairOneZeroPart J α k s x + pairOneZeroPart J α k t x := by
   have h₁ : (fun y ↦ ((s + t) y).1) = (fun y ↦ (s y).1) + fun y ↦ (t y).1 := by
     funext y
@@ -279,14 +283,14 @@ theorem abs_pairTransversalityQuantity_add_sub_le_jetNorm [FiniteDimensional ℝ
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {y : M}
     {s t : Π y, PowerBundle P k y × PowerBundle P k y}
-    (hs₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) y)
-    (hs₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) y)
-    (ht₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (t y).1) y)
-    (ht₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (t y).2) y)
+    (hs₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) y)
+    (hs₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) y)
+    (ht₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (t y).1) y)
+    (ht₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (t y).2) y)
     (htd₁ : DifferentiableAt ℝ (D.reading k y fun y ↦ (t y).1) 0)
     (htd₂ : DifferentiableAt ℝ (D.reading k y fun y ↦ (t y).2) 0) :
     |pairTransversalityQuantity J α k (s + t) y - pairTransversalityQuantity J α k s y| ≤
@@ -511,15 +515,15 @@ theorem IsUniformlyTransversePair.add_of_jetNorm_le [FiniteDimensional ℝ E]
     {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs : IsUniformlyTransversePair J α η s)
     (hsd : ∀ᶠ k : ℕ in Filter.atTop,
-      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).1) ∧
-        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).2))
+      MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y).2))
     (htd : ∀ᶠ k : ℕ in Filter.atTop,
-      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).1) ∧
-        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).2))
+      MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (t k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (t k y).2))
     (htr : ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
       DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).1) 0 ∧
         DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).2) 0)
@@ -544,15 +548,15 @@ theorem IsUniformlyTransversePair.sub_of_jetNorm_le [FiniteDimensional ℝ E]
     {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs : IsUniformlyTransversePair J α η s)
     (hsd : ∀ᶠ k : ℕ in Filter.atTop,
-      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).1) ∧
-        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).2))
+      MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y).2))
     (htd : ∀ᶠ k : ℕ in Filter.atTop,
-      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).1) ∧
-        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).2))
+      MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (t k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, 𝕃 k))
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (t k y).2))
     (htr : ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
       DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).1) 0 ∧
         DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).2) 0)

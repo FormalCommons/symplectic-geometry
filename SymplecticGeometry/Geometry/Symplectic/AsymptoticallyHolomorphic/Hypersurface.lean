@@ -104,6 +104,10 @@ noncomputable section
 open Bundle Module TauCeti TauCeti.PrincipalBundle TauCeti.OrthonormalFrameBundle
 open scoped Manifold ContDiff
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -127,8 +131,8 @@ theorem zeroSet_nonempty [CompactSpace M] [Nonempty M] [T2Space M] {n : ℕ}
     {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * Real.pi) • σ)
     {k : ℤ} (hk : k ≠ 0) {s : Π x, PowerBundle P k x}
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))) :
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun x ↦ TotalSpace.mk' (𝕃 k) x (s x))) :
     {x | s x = 0}.Nonempty := by
   by_contra h
   have h0 : ∀ x, s x ≠ 0 := fun x hx ↦ h ⟨x, hx⟩
@@ -170,8 +174,8 @@ theorem IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le {
     fun k ⟨hk, hk₁⟩ s N hN hsr h₁ h₂ ↦ ?_⟩
   have hk₀ : k₀ ≤ k := le_of_max_le_left hk₁
   have hk0 : k ≠ 0 := by have := le_of_max_le_right hk₁; omega
-  have hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)) := fun x ↦
+  have hsm : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun x ↦ TotalSpace.mk' (𝕃 k) x (s x)) := fun x ↦
     D.contMDiffAt_of_contDiffAt_reading hρ₀ hk₀ hk0 (hsr x)
   have hne : {x | s x = 0}.Nonempty :=
     zeroSet_nonempty hn (by omega) hσ hα hασ (by exact_mod_cast hk0) hsm
@@ -217,8 +221,8 @@ theorem IsUniformlyTransverse.eventually_zeroSet
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : IsUniformlyTransverse J α η s) {j : ℕ} (hn : finrank ℝ E = 2 * (j + 2)) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ∃ (_ : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)))
+      ∃ (_ : ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+          (fun y ↦ TotalSpace.mk' (𝕃 k) y (s k y)))
         (_ : ∀ x, s k x = 0 →
           letI := hc.riemannianBundle
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -284,7 +288,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
       (i : Z → M) (hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
       (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)).IsNConnected (n + 1) ∧
       ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * n + 1 + 1) (2 * n + 3 + 1)
-          (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
+          (by omega) (complexEulerClass (𝕃 k) (PowerBundle P k) (r := 0)
             (CharacterLine.finrank_eq_one _))).hom
         (((hσ.volumeOrientation (n := n + 2) hn).toHomologicalOrientation (n := 2 * n + 3)
           (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
@@ -300,7 +304,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
     hρ₀ hη hs ht hn] with k ⟨hsm, hdom, _, _, hconn⟩
-  have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+  have hE : finrank ℝ E' + finrank ℝ (𝕃 k) = finrank ℝ E := by
     rw [CharacterLine.finrank_real_eq_two, hn, hE']
     ring
   obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=

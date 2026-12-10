@@ -57,7 +57,8 @@ variable {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
 of unitary frames, the bundle `PowerBundle P k` of weight `k` has first Chern number `k` times
 that of `V`. -/
 theorem PowerBundle.chernNumber_power (k : ℤ) :
-    chernNumber o hn (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k) =
+    chernNumber o hn (CharacterLine (ContinuousMonoidHom.id Circle ^ k))
+        (PowerBundle (Fiber ℂ F V ℂ) k) =
       k * chernNumber o hn F V := by
   rw [chernNumber_def, chernNumber_def,
     firstChernClass_eq_complexEulerClass _ (CharacterLine.finrank_eq_one _),

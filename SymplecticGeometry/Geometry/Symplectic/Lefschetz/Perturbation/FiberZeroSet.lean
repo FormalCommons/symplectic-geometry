@@ -58,6 +58,10 @@ public section
 open Bundle Projectivization TauCeti
 open scoped Manifold ContDiff
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 section FiberClosure
@@ -105,10 +109,10 @@ differentiable, the `(0,1)`-parts of their derivatives for `powerConnection α k
 `(0,1)`-part of the derivative of `b • s⁰ - a • s¹` at `x` has smaller norm than its
 `(1,0)`-part. -/
 theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_injective {x : M}
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) x)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) x)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) x)
     (hz₀ : J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) x) = 0)
     (hz₁ : J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) x) = 0)
     (hinj : Function.Injective (pairOneZeroPart J α k s x)) (hE : 2 < Module.finrank ℝ E)
@@ -166,10 +170,10 @@ section for `powerConnection α k` has smaller norm than its `(1,0)`-part. -/
 theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue
     [T1Space M] {B : Finset M}
     (hB : (B : Set M) = {y | s y = 0})
-    (hd : ∀ y, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) y ∧
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) y)
+    (hd : ∀ y, MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) y ∧
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) y)
     (hlt₁ : ∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
       IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
       ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖)
@@ -227,8 +231,8 @@ theorem contMDiff_smul_sub_smul_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : 
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {s : Π y, PowerBundle P k y × PowerBundle P k y}
     (hs : ∀ y, ContDiffAt ℝ n (D.reading k y fun y ↦ (s y).1) 0 ∧
       ContDiffAt ℝ n (D.reading k y fun y ↦ (s y).2) 0) (a b : ℂ) :
-    ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) n
-      fun y ↦ TotalSpace.mk' (PowerModel k) y (b • (s y).1 - a • (s y).2) := by
+    ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) n
+      fun y ↦ TotalSpace.mk' (𝕃 k) y (b • (s y).1 - a • (s y).2) := by
   intro x
   have h : (fun y ↦ b • (s y).1 - a • (s y).2) =
       b • (fun y ↦ (s y).1) - a • fun y ↦ (s y).2 :=
@@ -275,10 +279,10 @@ theorem norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_is
       ‖complexLinearPartContinuousLinearMap (J.toEndomorphism y)
         (Complex.smulIEquiv (PowerBundle P k y) : PowerBundle P k y →L[ℝ] PowerBundle P k y)
         (powerConnection α k (fun y ↦ b • (s y).1 - a • (s y).2) y)‖ := by
-  have hd : ∀ y, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) y ∧
-      MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) y := fun y ↦
+  have hd : ∀ y, MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) y ∧
+      MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+        (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) y := fun y ↦
     ⟨(D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hs y).1).mdifferentiableAt (by simp),
       (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hs y).2).mdifferentiableAt (by simp)⟩
   have hlt := norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue
@@ -352,7 +356,7 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
       Set.range i = fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
         (Projectivization.mk ℂ ![a, b] hab) ∧
       ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
-          (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
+          (by omega) (complexEulerClass (𝕃 k) (PowerBundle P k) (r := 0)
             (CharacterLine.finrank_eq_one _))).hom
         (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2) hn).toHomologicalOrientation
           (n := 2 * j + 3) (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
@@ -363,7 +367,7 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
   have hdom :=
     D.norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
       hρ₀ hk hk0 hc hg hB hs hlt₁ hlt₂ hbase (by omega) hab hreg
-  have hE : Module.finrank ℝ E' + Module.finrank ℝ (PowerModel k) = Module.finrank ℝ E := by
+  have hE : Module.finrank ℝ E' + Module.finrank ℝ (𝕃 k) = Module.finrank ℝ E := by
     rw [CharacterLine.finrank_real_eq_two, hn, hE']
     ring
   obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=

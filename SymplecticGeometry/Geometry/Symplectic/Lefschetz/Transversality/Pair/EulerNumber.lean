@@ -67,6 +67,10 @@ noncomputable section
 open Bundle CategoryTheory Module TauCeti
 open scoped ContDiff
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
 namespace SymplecticGeometry
@@ -83,14 +87,14 @@ variable {B : Type} [TopologicalSpace B]
 rank-two complex bundle `PowerBundle P k ×ᵇ PowerBundle P k` is `k ^ 2` times the cup square of
 the Euler class of `PowerBundle P 1`. -/
 theorem complexEulerClass_prod_self (k : ℤ) :
-    complexEulerClass (r := 1) (PowerModel k × PowerModel k)
+    complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
         (PowerBundle P k ×ᵇ PowerBundle P k)
         (by rw [finrank_prod, CharacterLine.finrank_eq_one]) =
       k ^ 2 • (TopCat.of B).singularCup ℤ integralCoeffComul
         (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
-        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _))
-        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _)) := by
   rw [integralCoeffComul_eq_uliftTensorSelfIso_inv,
     complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
@@ -113,13 +117,13 @@ evaluation on the fundamental class of the Euler class of
 square of the Euler class of `PowerBundle P 1`. -/
 theorem evalFundamentalClass_complexEulerClass_prod_self (k : ℤ) :
     (o.evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id B)
-        (complexEulerClass (r := 1) (PowerModel k × PowerModel k)
+        (complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
           (PowerBundle P k ×ᵇ PowerBundle P k)
           (by rw [finrank_prod, CharacterLine.finrank_eq_one]))).down =
       k ^ 2 * o.uliftCupPairing hE (p := 2) (q := 2) rfl
-        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _))
-        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _)) := by
   rw [complexEulerClass_prod_self, map_zsmul, ULift.smul_down, smul_eq_mul,
     HomologicalOrientation.uliftCupPairing_apply]
@@ -153,7 +157,7 @@ theorem complexEulerClass_prod_self_of_metric (g : ContMDiffRiemannianMetric I �
     letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
     letI : IsContinuousRiemannianBundle F V :=
       instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    complexEulerClass (r := 1) (PowerModel k × PowerModel k)
+    complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
         (PowerBundle (Fiber ℂ F V ℂ) k ×ᵇ PowerBundle (Fiber ℂ F V ℂ) k)
         (by rw [finrank_prod, CharacterLine.finrank_eq_one]) =
       k ^ 2 • (TopCat.of B).singularCup ℤ integralCoeffComul

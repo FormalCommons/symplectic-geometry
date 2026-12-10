@@ -48,6 +48,10 @@ public section
 open scoped Manifold ContDiff
 open TauCeti Bundle
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 universe u
@@ -87,11 +91,11 @@ theorem eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_com
     (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
       η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2
+      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+        (fun q : unitInterval × M ↦ TotalSpace.mk' (𝕃 k) q.2
           (s₀ k q.2 + ((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2))) ∧
       ∀ t ∈ Set.Icc (0 : ℝ) 1,
-        ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ (fun y ↦ TotalSpace.mk' (PowerModel k) y
+        ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k)) ∞ (fun y ↦ TotalSpace.mk' (𝕃 k) y
           ((s₀ k + (t : ℂ) • (s₁ k - s₀ k)) y)) ∧
         ∀ x, (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x = 0 →
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -136,14 +140,14 @@ theorem eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_com
   -- The joint smoothness in `(t, y)`.
   have hc : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ, ℂ) ∞ fun q : unitInterval × M ↦ ((q.1 : ℝ) : ℂ) :=
     Complex.ofRealCLM.contMDiff.comp (contMDiff_subtypeVal_Icc.comp contMDiff_fst)
-  have h₀ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2 (s₀ k q.2) :=
+  have h₀ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      fun q : unitInterval × M ↦ TotalSpace.mk' (𝕃 k) q.2 (s₀ k q.2) :=
     hk₀.comp contMDiff_snd
-  have h₁ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2 (s₁ k q.2) :=
+  have h₁ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      fun q : unitInterval × M ↦ TotalSpace.mk' (𝕃 k) q.2 (s₁ k q.2) :=
     hk₁.comp contMDiff_snd
-  have h₂ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2
+  have h₂ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, 𝕃 k)) ∞
+      fun q : unitInterval × M ↦ TotalSpace.mk' (𝕃 k) q.2
         (((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2)) :=
     hc.smul_totalSpace (h₁.sub_sectionAlong h₀)
   have hjoint := h₀.add_sectionAlong h₂
