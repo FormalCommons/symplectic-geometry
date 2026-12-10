@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.BilinearTensor.Connection
 import TauCeti.Geometry.Symplectic.Manifold.Kahler.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Trilinear
@@ -36,7 +36,7 @@ In the namespace `TauCeti.SmoothAlmostComplexStructure`, for a metric with
 `⟪u, v⟫ = σ(u, J v)`:
 
 * `inner_hom_apply_apply_eq`: `⟪(∇_u J) (J v), w⟫ = ⟪(∇_u J) v, J w⟫`.
-* `hom_hom_flat_apply_eq_inner`: `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`, for a metric connection.
+* `bilinear_flat_apply_eq_inner`: `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`, for a metric connection.
 * `hom_apply_eq_neg_comp`: `∇_{J v} J = -J ∘ ∇_v J` for a Levi-Civita connection of a smooth
   metric and a closed `σ`.
 
@@ -103,12 +103,12 @@ theorem inner_hom_apply_apply_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J
 
 /-- If `⟪u, v⟫ = σ(u, J v)` and `∇` is a metric connection, then the covariant derivative of `σ`
 is `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`. -/
-theorem hom_hom_flat_apply_eq_inner
+theorem bilinear_flat_apply_eq_inner
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
     (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
     (hcov : cov.IsMetricCompatible (M := M) (V := TangentSpace I))
     (x : M) (u v w : TangentSpace I x) :
-    cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w =
+    cov.bilinear σ.flat x u v w =
       ⟪cov.hom cov J.toEndomorphism x u v, w⟫ := by
   have hV := mdifferentiableAt_extend I E v
   have hW := mdifferentiableAt_extend I E w
@@ -120,7 +120,7 @@ theorem hom_hom_flat_apply_eq_inner
   have h₂ := cov.hom_apply cov hJx hV u
   have h₃ := hcov.mvfderiv_inner_eq (fun _ ↦ u) (hJx.clm_bundle_apply hV) hW
   simp only [extend_apply_self] at h₁ h₂ h₃
-  rw [h₁, h₂, CovariantDerivative.trivial_apply]
+  rw [CovariantDerivative.bilinear_def, h₁, h₂, CovariantDerivative.trivial_apply]
   simp only [hflat]
   rw [h₃, inner_sub_left]
   abel
