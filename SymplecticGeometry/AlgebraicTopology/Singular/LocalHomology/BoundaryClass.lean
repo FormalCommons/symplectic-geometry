@@ -5,12 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 public import TauCeti.Topology.Circle.Loop
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
 import TauCeti.Data.Set.Image
 
 /-!
