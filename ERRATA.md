@@ -194,6 +194,111 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+### The complexification of the group is a hypothesis given as data
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Chapter 2 and Appendix B.
+- **Difference:** the plan and the source start from the complexification
+  $G^{\mathbb C}$ of $G$, which the source realizes as a closed subgroup of
+  $\mathrm{GL}(n,\mathbb C)$ for $G\subset\mathrm U(n)$, and whose polar
+  decomposition $G^{\mathbb C}=\exp(i\mathfrak g)G$ it proves. Neither
+  Mathlib nor Tau Ceti constructs it, and the library does not either: the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) take a `LieComplexification I G IC Gc`
+  (`Geometry/Lie/Complexification/Basic.lean`), that is a Lie group `Gc`
+  with an injective morphism from `G`, a complex structure on its Lie
+  algebra in which that of `G` is maximal totally real, and the polar map
+  as a diffeomorphism, and they hold for every such `Gc`. The holomorphic
+  extension of the action is the predicate `IsComplexifiedAction`, which
+  asks only that the action of `Gc` extend that of `G` and that
+  $X_{i\xi}=JX_\xi$. So the milestones apply to the plan's
+  setting once its $G^{\mathbb C}$ is shown to carry this structure, which
+  the source does in Appendix B and the library does not.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Hilbert–Mumford criteria test only nonzero periods
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
+  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorems
+  12.2, 12.5 and 12.6.
+- **Difference:** each of the three theorems of the source states that its
+  stability condition is equivalent to a weight condition over each of four
+  sets of directions: the nonzero periods $\Lambda$, all nonzero
+  $\xi\in\mathfrak g$, and the $G^{\mathbb C}$-conjugates $\Lambda^c$ and
+  $\mathcal T^c$ of these, with weights along such conjugates. The plan
+  asks for the conditions over $\Lambda$, and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) states those. The conditions over
+  all nonzero $\xi$ follow from library lemmas that are not part of the
+  milestone: `IsSemistable.momentWeight_nonpos`,
+  `IsPolystable.limitPoint_mem_orbit` and `IsStable.momentWeight_neg`
+  (`MomentMap/HilbertMumford.lean`) hold for every $\xi$, and the converse
+  directions follow from those over $\Lambda$. The library defines no weight
+  along a direction outside $\mathfrak g$ (`design/kahler-stability.md`,
+  decision 8), so the conditions over $\Lambda^c$ and $\mathcal T^c$ are
+  not stated.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness function is convex along the curves $g\exp(it\xi)$
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorem 4.3 (i).
+- **Difference:** the plan and the source state that $\Phi_p$ is convex
+  along the geodesics of $G^{\mathbb C}/G$, for the Riemannian metric of
+  nonpositive curvature that the source puts on it, whose geodesics it
+  describes as the curves $\pi(g\exp(it\xi))$. The library puts no metric
+  on `Gc ⧸ C.toHom.range`. The milestone `kempfNess`
+  (`KempfNess/Stability.lean`) states instead that
+  `t ↦ kempfNessFunction C μ p (g * C.expI (t • ξ))` is convex for all `g`
+  and `ξ` (`convexOn_kempfNessFunction_geodesic`), and that $\Phi_p$ is
+  invariant under right multiplication by `G`, so that it induces
+  `kempfNessFunctionQuotient`. Through the source's description of the
+  geodesics this is the plan's statement; the library does not prove that
+  description.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), Chapter 4, and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness milestone states part of the source's Theorems 4.1 and 4.3
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and
+  Theorems 4.1 and 4.3.
+- **Difference:** the plan cites these results for the existence,
+  uniqueness, convexity and critical points of $\Phi_p$ and for the
+  uniqueness of the $G$-orbit of zeros, and `kempfNess`
+  (`KempfNess/Stability.lean`) states those parts. It does not state the
+  rest of the cited results: Theorem 4.1 (ii), that $g\mapsto g^{-1}p$
+  carries the gradient of $\Phi_p$ for the left-invariant metric on
+  $G^{\mathbb C}$ to that of $\tfrac12\|\mu\|^2$; Theorem 4.3, that
+  $\Phi_p$ is Morse–Bott on $G^{\mathbb C}/G$, that its critical set is a
+  closed connected submanifold made of its absolute minima, that its
+  negative gradient flow lines converge exponentially when that set is
+  nonempty and always approach the infimum, and the formula for its
+  covariant Hessian; and the second claim of Lemma 2.1, that from
+  $\exp(i\eta)u\,x_0=x_1$ with $\mu(x_0)=\mu(x_1)=0$ follow $ux_0=x_1$ and
+  $X_\eta(x_1)=0$. The library defines no metric on `Gc` or on
+  `Gc ⧸ C.toHom.range`, so the gradient and Morse–Bott statements are not
+  there. Some neighbours are: the second derivative of $\Phi_p$ along
+  $g\exp(it\xi)$ (`hasDerivAt_deriv_kempfNessFunction_geodesic`), that
+  $\Phi_p\ge0$ when $\mu(p)=0$ (`kempfNessFunction_nonneg_of_moment_eq_zero`,
+  both in `KempfNess/Function.lean`), the flow of $\|\mu\|^2$ written in
+  `Gc` (`exists_mem_orbit_maximalIntegralCurve`, `KempfNess/NormSquare.lean`)
+  and the stabilizer of a zero of $\mu$
+  (`IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`,
+  `KempfNess/Stabilizer.lean`).
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
 ## atlas/symplectic-fibrations.md
 
 **Sources not read:** McDuffSalamon2017, Thurston1976.

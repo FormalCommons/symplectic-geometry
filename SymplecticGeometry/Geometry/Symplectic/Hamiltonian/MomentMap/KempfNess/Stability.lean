@@ -506,6 +506,10 @@ of `M`.
 
 This is [GeorgoulasRobbinSalamon2021], Lemma 2.1 and Theorems 4.1, 4.3 and 7.3; see also
 [McDuffSalamon2017], §5.7.
+It states only part of the first three results there: not the gradient correspondence of
+Theorem 4.1 (ii), the Morse–Bott and flow statements of Theorem 4.3, or the second claim of
+Lemma 2.1; convexity is along the curves `g * C.expI (t • ξ)` rather than along geodesics of a
+metric on `Gc ⧸ G`, and `Gc` is any `LieComplexification` of `G`.
 
 Milestone: *Kempf–Ness correspondence*. -/
 theorem kempfNess (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)
