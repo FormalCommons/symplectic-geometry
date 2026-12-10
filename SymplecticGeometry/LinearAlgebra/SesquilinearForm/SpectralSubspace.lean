@@ -19,7 +19,10 @@ Let `f` and `g` be endomorphisms of a real vector space `V` that are adjoint for
 ## Main results
 
 * `LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace`: `B` vanishes between the
-  spectral subspace of `f` for `S` and that of `g` for `T` when `S` and `T` are disjoint.
+  spectral subspace of `f` for `S` and that of `g` for `T` when `S` and `T` are disjoint;
+  `LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace_of_one_sub`: for the pair `f`,
+  `1 - f`, `B` vanishes between the spectral subspaces of `f` for `S` and for `T` when no
+  `λ ∈ S` and `μ ∈ T` have `λ + μ = 1`.
 * `LinearMap.IsAdjointPair.eq_zero_of_mem_spectralSubspace`: for `B` separating on the left, a
   finite-dimensional space and a set `S` stable under complex conjugation, a vector of the
   spectral subspace of `f` for `S` that `B` pairs to zero with that of `g` for `S` is zero.
@@ -56,6 +59,17 @@ theorem apply_eq_zero_of_mem_spectralSubspace (h : IsAdjointPair B B f g) (hST :
   obtain ⟨q, -, hqT, hqw⟩ := Module.End.mem_spectralSubspace_iff.1 hw
   exact h.apply_eq_zero_of_isCoprime (isCoprime_of_forall_aeval_eq_zero_mem hpS
     fun z hz hzS => Set.disjoint_left.1 hST hzS (hqT z hz)) hpv hqw
+
+/-- For a bilinear map `B` for which `f` and `1 - f` are an adjoint pair, `B` vanishes between
+the spectral subspace of `f` for `S` and that of `f` for `T` when no `λ ∈ S` and `μ ∈ T` have
+`λ + μ = 1`. -/
+theorem apply_eq_zero_of_mem_spectralSubspace_of_one_sub (h : IsAdjointPair B B f ⇑(1 - f))
+    (hST : ∀ z ∈ S, 1 - z ∉ T) {v w : V} (hv : v ∈ f.spectralSubspace S)
+    (hw : w ∈ f.spectralSubspace T) : B v w = 0 := by
+  have hw' : w ∈ (1 - f).spectralSubspace ((fun z => 1 - z) ⁻¹' T) := by
+    rw [← one_smul ℝ (1 : Module.End ℝ V), Module.End.spectralSubspace_smul_one_sub]
+    simpa [Set.preimage_preimage] using hw
+  exact h.apply_eq_zero_of_mem_spectralSubspace (Set.disjoint_left.2 hST) hv hw'
 
 /-- For a bilinear map `B` separating on the left on a finite-dimensional real vector space, an
 adjoint pair `f`, `g` and a set `S` stable under complex conjugation, a vector of the spectral
