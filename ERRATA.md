@@ -114,6 +114,8 @@ Each entry has this form:
 
 ## atlas/almost-complex-structures.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Hypersurfaces of degree zero are empty
 
 - **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
@@ -146,6 +148,38 @@ Each entry has this form:
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
+
+### Kähler submanifolds are stated with a vanishing Nijenhuis tensor
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Complex submanifolds of
+  Kähler manifolds*, the claim that the Kähler property passes to
+  complex submanifolds.
+- **Difference:** in the plan, a Kähler manifold has an integrable $J$, one
+  that is constant in the charts of some atlas. The milestone's theorem,
+  `TauCeti.SmoothTwoForm.Tames.complex_submanifold`
+  (`Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`), states
+  this claim with Tau Ceti's `TauCeti.SmoothTwoForm.IsKahler`, which asks
+  for $N_J=0$ instead of integrability, following the conventions of
+  `DESIGN.md` for the whole page: if $(\sigma,J)$ is closed, compatible and
+  has $N_J=0$, then so is the pull-back of $\sigma$ with the restricted
+  structure (`TauCeti.SmoothTwoForm.IsKahler.restrict`). The library does
+  not have the integrability theorem, so it does not know that the two
+  notions agree, and this conclusion is not the plan's. The plan's
+  version follows from three theorems of the library: an integrable $J$
+  has $N_J=0$
+  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`),
+  so a Kähler triple of the plan is an `IsKahler` pair and restricts as
+  above; and on a submanifold without boundary whose tangent spaces are
+  $J$-invariant, the restriction of an integrable $J$ is integrable
+  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`). The
+  milestone's docstring does not name the last of these. The rest of the
+  milestone in this part (nondegeneracy, taming, compatibility, and the
+  symplectic submanifold when the form is closed) is as the plan states it.
+- **Compared with:** the plan alone, and the bullet *Integrable and
+  Kähler* of the conventions of `DESIGN.md`; McDuffSalamon2017, Exercise
+  4.3.5 (ii), was read in no copy.
+- **Issue:** #16204.
 
 ## atlas/symplectic-group-actions.md
 
