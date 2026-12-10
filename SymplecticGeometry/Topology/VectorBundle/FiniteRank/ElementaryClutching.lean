@@ -85,11 +85,14 @@ theorem nonempty_iso_clutching_idAddIso_trans [ParacompactSpace X] [R1Space X]
       (isIso_iff_isUnit_fiberMap _).2 fun b ↦ by
     -- At time `s`, the fibre map is `f⁻¹ ∘ ((1 - s) f + s f ∘ (1 + n)) = 1 + s n`.
     rw [fiberMap_comp, pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime,
-      fiberMap_segmentHom, Iso.trans_hom, fiberMap_comp, idAddIso_hom, fiberMap_add, fiberMap_id,
-      ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_smul,
-      fiberMap_hom_inv_id, ← ContinuousLinearMap.comp_assoc, fiberMap_hom_inv_id,
-      ContinuousLinearMap.id_comp, ← ContinuousLinearMap.one_def, smul_add, ← add_assoc,
-      ← add_smul, sub_add_cancel, one_smul]
+      fiberMap_segmentHom, ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul,
+      ContinuousLinearMap.comp_smul, fiberMap_hom_inv_id]
+    have he : (f.inv.fiberMap (b.1.1, b.2)).comp
+        ((idAddIso n hn ≪≫ f).hom.fiberMap (b.1.1, b.2)) = 1 + n.fiberMap (b.1.1, b.2) := by
+      ext v : 1
+      simp [fiberMap_comp, fiberMap_add]
+    rw [he, ← ContinuousLinearMap.one_def, smul_add, ← add_assoc, ← add_smul, sub_add_cancel,
+      one_smul]
     exact isUnit_one_add_smul_fiberMap n hn _ _
   have := IsIso.of_isIso_comp_right (segmentHom f.hom (idAddIso n hn ≪≫ f).hom)
     (pullbackForgetTimeIso f).inv
