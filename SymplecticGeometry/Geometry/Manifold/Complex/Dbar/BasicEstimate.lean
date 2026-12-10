@@ -91,7 +91,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+attribute [local instance] IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 variable [T2Space M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 

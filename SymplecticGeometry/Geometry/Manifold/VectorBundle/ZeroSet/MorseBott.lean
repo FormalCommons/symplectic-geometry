@@ -107,7 +107,7 @@ theorem ker_criticalHessian_norm_sq_le_ker_sectionLinearization (hm2 : 2 ≤ m) 
     (criticalHessian J (fun y ↦ ‖s y‖ ^ 2) z).ker ≤
       (sectionLinearization (F := F') J _root_.id s z).ker := by
   intro u hu
-  -- For the bundle `E'`, not a tangent bundle, so not `isContinuousRiemannianBundle_tangentSpace`.
+  -- For the bundle `E'`, not a tangent bundle, so not `toIsContinuousRiemannianBundleTangentOfOne`.
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := J) (n := m)
     (F := F') (V := E')
   set e := trivializationAt F' E' z

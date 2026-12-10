@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.H
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Global
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.NormalBundle
 
@@ -160,7 +160,7 @@ theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨s₁, hs₁, ⟨η, hη, htd⟩, hhom⟩ :=
     ht₀.exists_isUniformlyTransverseDel D hg hc hα hρ₀ hη₀ hs₀
   -- At `t = 1` the homotopy of Lemma 14 is `s₁`, so `s₁` is uniformly transverse.
@@ -273,7 +273,7 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
     ⟨hα.isClosed_of_curvature_eq_smul (by simp [Real.pi_ne_zero]) hασ, hc.tames.isNondegenerate⟩
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 1)) (by simpa using hn) hc hα hασ
   obtain ⟨s₀, hs₀, η₀, hη₀, ht₀⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
