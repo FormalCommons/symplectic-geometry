@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.ZeroSection
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
@@ -18,14 +17,11 @@ import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
 # The normal bundle of the divisor of the blowup of weight `l`, through the model chart
 
 Let `WeightBlowup hψ hl hε` be the blowup of weight `l` of `Blowup/Weight/Basic.lean`, with its
-divisor `divisor hψ hl hε : ℙ ℂ E → M̃_ψ` and its model chart `modelChart hψ hl hε`, the
-inverse of `inr`, a partial diffeomorphism onto the neighbourhood `openNbhd n ε` of the
-exceptional divisor of the model blowup `BlowupModel n`. The model chart carries the divisor to
-the zero section of the model (`modelChart_comp_divisor`), and its differential is invertible
-along the divisor. So, for each line `q`, it induces an isomorphism
-`normalSpaceModelChartEquiv hψ hl hε hn q` from the normal space of the divisor at `q` onto the
-normal space of the zero section `zeroSectionRealEmbedding n` at `q`: Tau Ceti's
-`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp` for this square.
+divisor `divisor hψ hl hε : ℙ ℂ E → M̃_ψ` and its model chart `modelChart hψ hl hε`. That file
+defines, for each line `q`, the isomorphism `normalSpaceModelChartEquiv hψ hl hε hn q` from the
+normal space of the divisor at `q` onto the normal space of the zero section
+`zeroSectionRealEmbedding n` at `q`, induced by the model chart, which carries the divisor to the
+zero section (`modelChart_comp_divisor`).
 
 These isomorphisms are what the blowdown of a divisor (`Blowup/Blowdown.lean`) asks for:
 
@@ -43,25 +39,8 @@ These isomorphisms are what the blowdown of a divisor (`Blowup/Blowdown.lean`) a
 `hΦσ` of `SymplecticGeometry.exists_blowdown`, for symplectic `σ`, `0 < l` and `0 < ε`; the
 hypothesis `hf` there is `mpullback_divisor_form`.
 
-The isomorphism `normalSpaceDivisorEquiv` of `Blowup/Weight/Basic.lean`, onto the tautological
-line, is `normalSpaceModelChartEquiv` followed by the model's
-`BlowupModel.normalSpaceZeroSectionRealEquiv` (`normalSpaceDivisorEquiv_eq_trans`).
-
-## Main definitions
-
-* `SymplecticGeometry.WeightBlowup.normalSpaceModelChartEquiv hψ hl hε hn q`: the isomorphism of
-  normal spaces at `q` induced by the model chart.
-
 ## Main results
 
-* `SymplecticGeometry.WeightBlowup.modelChart_comp_divisor`: the model chart composed with the
-  divisor is the zero section of the model.
-* `SymplecticGeometry.WeightBlowup.normalSpaceModelChartEquiv_normalClass`: the isomorphism sends
-  the normal class of a tangent vector `w` to the normal class of the image of `w` under the
-  differential of the model chart.
-* `SymplecticGeometry.WeightBlowup.mfderiv_modelChart_mfderiv_inr`: the differential of the
-  model chart undoes that of `inr`.
-* `SymplecticGeometry.WeightBlowup.normalSpaceDivisorEquiv_eq_trans`.
 * `SymplecticGeometry.WeightBlowup.contMDiff_normalSpaceModelChartEquiv`.
 * `SymplecticGeometry.WeightBlowup.symplecticNormalForm_normalSpaceModelChartEquiv`.
 * `SymplecticGeometry.WeightBlowup.exists_normalSpaceEquiv_divisor`.
@@ -90,95 +69,7 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) �
   {σ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) M} {ψ : StdSpace (Fin (n + 1)) → M} {l ε : ℝ}
   (hψ : IsSymplecticBallEmbedding σ (√(l ^ 2 + ε ^ 2)) ψ) (hl : 0 ≤ l) (hε : 0 < ε)
 
-/-- The model chart carries the divisor to the zero section of the model. -/
-theorem modelChart_comp_divisor :
-    modelChart hψ hl hε ∘ divisor hψ hl hε = zeroSectionRealEmbedding n := by
-  funext q
-  rw [Function.comp_apply, (divisor_mem_modelChart_source hψ hl hε q).2,
-    coe_zeroSectionRealEmbedding]
-
 variable (hn : (∞ : ℕ∞ω) ≠ 0)
-
-/-- **The normal bundle of the divisor is that of the model's zero section.** The real-linear
-isomorphism from the normal space of the divisor at `q` onto the normal space of the zero section
-of the model at `q`, induced by the differential of the model chart, which carries the divisor to
-the zero section (`modelChart_comp_divisor`). -/
-def normalSpaceModelChartEquiv (q : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    (divisor hψ hl hε).isImmersion.NormalSpace q hn ≃L[ℝ]
-      (zeroSectionRealEmbedding n).isImmersion.NormalSpace q hn :=
-  (divisor hψ hl hε).normalSpaceEquivOfComp (zeroSectionRealEmbedding n) hn hn
-    (modelChart_comp_divisor hψ hl hε) q
-    ((modelChart hψ hl hε).isInvertible_mfderiv hn (divisor_mem_modelChart_source hψ hl hε q).1)
-
-/-- `normalSpaceModelChartEquiv` is the normal map of the square
-`modelChart ∘ divisor = zeroSectionRealEmbedding n`. -/
-theorem normalSpaceModelChartEquiv_apply (q : ℙ ℂ (Fin (n + 1) → ℂ))
-    (x : (divisor hψ hl hε).isImmersion.NormalSpace q hn) :
-    normalSpaceModelChartEquiv hψ hl hε hn q x =
-      (divisor hψ hl hε).normalMap (zeroSectionRealEmbedding n) (u := fun x ↦ x) hn hn
-        (.of_eq (modelChart_comp_divisor hψ hl hε)) x :=
-  SmoothEmbedding.normalSpaceEquivOfComp_apply _ _ _ _ _ _ x
-
-/-- `normalSpaceModelChartEquiv` sends the normal class of a tangent vector `w` of the blowup at
-the point `divisor q` to the normal class of the image of `w` under the differential of the model
-chart. -/
-@[simp]
-theorem normalSpaceModelChartEquiv_normalClass (q : ℙ ℂ (Fin (n + 1) → ℂ))
-    (w : TangentSpace 𝓘(ℝ, Fin (n + 1) → ℂ) (divisor hψ hl hε q)) :
-    normalSpaceModelChartEquiv hψ hl hε hn q ((divisor hψ hl hε).isImmersion.normalClass q hn w) =
-      (zeroSectionRealEmbedding n).isImmersion.normalClass q hn
-        (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (modelChart hψ hl hε)
-          (divisor hψ hl hε q) w) := by
-  rw [normalSpaceModelChartEquiv_apply, SmoothEmbedding.normalMap_normalClass,
-    tangentSpaceCast_apply]
-
-
-/-- The differential of the model chart at `inr p` undoes that of `inr` at `p`: the model chart
-is the inverse of `inr` on its range. -/
-theorem mfderiv_modelChart_mfderiv_inr (p : openNbhdOpens n ε)
-    (w : TangentSpace 𝓘(ℝ, Fin (n + 1) → ℂ) p) :
-    mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (modelChart hψ hl hε)
-        (GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph p)
-        (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
-          (GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph) p w) = w := by
-  have hvr : modelChart hψ hl hε ∘ GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph =
-      Subtype.val :=
-    funext (modelChart_inr hψ hl hε)
-  have hsrc : GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph p ∈
-      (modelChart hψ hl hε).source := by
-    rw [modelChart_source]
-    exact mem_range_self p
-  rw [← mfderiv_comp_apply p (((modelChart hψ hl hε).contMDiffAt hsrc).mdifferentiableAt
-      (by simp)) ((GluedAlong.isLocalDiffeomorph_inr _ (n := ∞)).mdifferentiable (by simp) p), hvr,
-    Manifold.mfderiv_subtype_val_apply]
-
-/-- The isomorphism `normalSpaceDivisorEquiv` of the normal space of the divisor with the line
-`q` is `normalSpaceModelChartEquiv` followed by the isomorphism
-`normalSpaceZeroSectionRealEquiv` of the model. -/
-theorem normalSpaceDivisorEquiv_eq_trans (q : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    normalSpaceDivisorEquiv hψ hl hε hn q =
-      (normalSpaceModelChartEquiv hψ hl hε hn q).trans
-        (normalSpaceZeroSectionRealEquiv n hn q) := by
-  refine ContinuousLinearEquiv.ext (funext fun x ↦ ?_)
-  let x₀ : openNbhdOpens n ε :=
-    ⟨zeroSection q, mem_openNbhdOpens_iff.2 (zeroSection_mem_openNbhd hε q)⟩
-  obtain ⟨w, rfl⟩ := (divisor hψ hl hε).isImmersion.normalClass_surjective q hn x
-  obtain ⟨w, rfl⟩ := ((GluedAlong.isLocalDiffeomorph_inr (gluingDiffeomorphSymm hψ hl hε)
-    (n := ∞)).isInvertible_mfderiv hn x₀).bijective.2 w
-  rw [ContinuousLinearEquiv.trans_apply]
-  refine (normalSpaceDivisorEquiv_normalClass hψ hl hε hn q w).trans (Eq.trans ?_
-    ((congrArg (normalSpaceZeroSectionRealEquiv n hn q)
-      (normalSpaceModelChartEquiv_normalClass hψ hl hε hn q _)).trans
-        (normalSpaceZeroSectionRealEquiv_normalClass q _)).symm)
-  -- The divisor at `q` is `inr x₀`, where the model chart undoes the differential of `inr`.
-  have key : ∀ z, z = GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph x₀ →
-      mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (modelChart hψ hl hε) z
-          (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
-            (GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph) x₀ w) = w := by
-    rintro _ rfl
-    exact mfderiv_modelChart_mfderiv_inr hψ hl hε x₀ w
-  exact Subtype.ext (congrArg (mfderiv 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) blowdown
-    (zeroSection q)) (key _ (divisor_apply hψ hl hε q)).symm)
 
 /-- **The isomorphisms induced by the model chart are smooth.** The isomorphisms
 `normalSpaceModelChartEquiv hψ hl hε hn q` form a smooth map from the total space of the normal
@@ -216,8 +107,9 @@ theorem symplecticNormalForm_normalSpaceModelChartEquiv {hω : (form hψ hl hε)
     (zeroSectionRealEmbedding n).symplecticNormalForm hg q hn
         (normalSpaceModelChartEquiv hψ hl hε hn q v)
         (normalSpaceModelChartEquiv hψ hl hε hn q w) =
-      (divisor hψ hl hε).symplecticNormalForm hf q hn v w :=
-  SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp _ _ hf hg hn hn _ q _
+      (divisor hψ hl hε).symplecticNormalForm hf q hn v w := by
+  rw [normalSpaceModelChartEquiv_def]
+  exact SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp _ _ hf hg hn hn _ q _
     (SmoothTwoForm.isSymplecticMapOn_iff.1 (isSymplecticMapOn_modelChart hψ hl hε) _
       (divisor_mem_modelChart_source hψ hl hε q).1) v w
 
