@@ -16,10 +16,10 @@ import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 This file writes `gaussianDel c f` and its real derivative in terms of the jet
 `(f, ∂_i f, ∂_j ∂_i f)` of `f : ℂⁿ → ℂ`, and replaces that jet by holomorphic polynomials on small
 polydiscs. This is the polynomial model of the local step of Giroux's Lemma 14
-[Giroux2017, Section B], in the form of the real quantitative Sard argument of
-[Donaldson1999, Section 5]: the maps `U` and `L` built from the polynomials are polynomials in
-`z`, `z̄` (and in `v`, `v̄` for `L`), so their real and imaginary parts are real polynomials in the
-real coordinates.
+[Giroux2017, Section B], in the form of the quantitative Sard argument of
+[Donaldson1999, Section 5] in the real form due to Mohsen (arXiv:1307.0837, §6): the maps `U` and
+`L` built from the polynomials are polynomials in `z`, `z̄` (and in `v`, `v̄` for `L`), so their
+real and imaginary parts are real polynomials in the real coordinates.
 
 ## Main results
 
@@ -46,6 +46,8 @@ from `L`.
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999], Section 5.
+* J.-P. Mohsen, *Transversalité quantitative en géométrie symplectique : sous-variétés et
+  hypersurfaces*, arXiv:1307.0837, Section 6.
 -/
 
 public section
