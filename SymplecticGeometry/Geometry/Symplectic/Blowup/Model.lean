@@ -19,6 +19,7 @@ import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # The forms `ω̃_λ` on the model blowup

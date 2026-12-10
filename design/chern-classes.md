@@ -783,8 +783,7 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, for the value of
-`TauCeti.LocalOrientation.crossSign m 0`:
+in the second factor, which no file of the library uses any more (#15896):
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of
@@ -871,8 +870,8 @@ map induced by the coefficient associator and by the associator
 `(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign;
 and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
 with coefficients in `ULift ℤ` multiplied by
-`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for the value of
-`TauCeti.LocalOrientation.crossSign` in the file below. The
+`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for
+`SymplecticGeometry.localHomologyCross_assoc` in the file below. The
 chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 `SSet.shuffleAssocHomotopy` on singular chains, and
 `TopCat.shufflePairAssocHomotopy`, its descent to the relative chains.
@@ -886,15 +885,17 @@ The cross product of local orientations, for the Whitney file below:
 `SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
 orientations of vector spaces to a local orientation; and
 `TauCeti.LocalOrientation.cross`, with `cross_neg_left`, `cross_neg_right`,
-the naturality `cross_map_complZeroPairIso`, and the sign
-`TauCeti.LocalOrientation.crossSign m n` comparing it with
-`TauCeti.LocalOrientation.prod` (`coe_cross_eq_crossSign_smul`), whose value
-is not computed there.
+and the naturality `cross_map_complZeroPairIso`. The sign
+`(-1) ^ ((m + 1) * (n + 1))` comparing it with
+`TauCeti.LocalOrientation.prod` (`coe_cross_eq_neg_one_pow_smul`) is in
+`Cross/Sign.lean`, from Tau Ceti's
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`.
 
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 
 Tau Ceti's Mayer–Vietoris connecting morphism read through the pair of
-one piece, for computing `crossSign m 0` through the sphere generator:
+one piece, for reading the ordered product with the line on the sheets
+(`Orientation/Sheets.lean`) through the sphere generator:
 `TopCat.mayerVietorisδ_eq_singularHomologyδ_left`, the composite of
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
@@ -913,8 +914,8 @@ each followed by the inclusion of its pair into `(X, U ∩ V)`.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Suspension.lean`
 
-The sphere suspension read in the pair `(E, E ∖ {0})`, for computing
-`crossSign m 0`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
+The sphere suspension read in the pair `(E, E ∖ {0})`, for the sheets of
+`Orientation/Sheets.lean`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
 `p` its last vector, `E ∖ {0}` is covered by `SymplecticGeometry.complRay p` and
 `SymplecticGeometry.complRay (-p)`, the points off the open rays through `p` and
 `-p`. `SymplecticGeometry.mayerVietorisδ_singularHomologyδ_localOrientation`: the

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
+import TauCeti.Analysis.Calculus.ContDiff.Even.Smooth
 import TauCeti.Analysis.Calculus.ContDiff.Even
 import TauCeti.Analysis.Calculus.Deriv.Parity
 
@@ -17,18 +17,13 @@ Whitney's theorem: a smooth even function `f : ℝ → ℝ` is `g (t ^ 2)` for a
 smooth odd one is `t * g (t ^ 2)`. Hence `v ↦ f ‖v‖` is smooth on a real inner product space
 for every smooth even `f`.
 
-Tau Ceti proves Whitney's theorem in finite order: an even `f` of class `C^{2k}` is
-`E (x ^ 2)` with `E` of class `C^k` (`Function.Even.exists_contDiff_apply_sq_eq`), and an odd
-function of class `C^{k + 1}` is `x • D x` with `D` even of class `C^k`
-(`Function.Odd.exists_contDiff_eq_smul`). On `[0, ∞)` the function `E` is `s ↦ f (√s)` for
-every `k`, so for a smooth even `f` the function `s ↦ f (√s)` is smooth on `[0, ∞)`, and Seeley's
-extension (`SymplecticGeometry.contDiff_seeleyExtend`) gives a smooth function on `ℝ` that
-agrees with it there.
+The even case is Tau Ceti's `ContDiff.exists_contDiff_apply_sq_eq`, Whitney's theorem with a
+smooth parameter, read with the parameter held fixed. The odd case follows from it and Tau Ceti's
+`Function.Odd.exists_contDiff_eq_smul`, which writes an odd function of class `C^{k + 1}` as
+`x • D x` with `D` even of class `C^k`.
 
 ## Main results
 
-* `Function.Even.contDiffOn_comp_sqrt`: for a smooth even `f`, `s ↦ f (√s)` is smooth on
-  `[0, ∞)`.
 * `Function.Even.exists_contDiff_comp_sq`: a smooth even `f` is `g (t ^ 2)` with `g` smooth.
 * `Function.Odd.exists_contDiff_mul_comp_sq`: a smooth odd `f` is `t * g (t ^ 2)` with `g`
   smooth.
@@ -48,22 +43,13 @@ open scoped ContDiff Topology
 
 namespace Function
 
-/-- For a smooth even `f : ℝ → ℝ`, the function `s ↦ f (√s)` is smooth on `[0, ∞)`. -/
-theorem Even.contDiffOn_comp_sqrt {f : ℝ → ℝ} (hf : f.Even) (hc : ContDiff ℝ ∞ f) :
-    ContDiffOn ℝ ∞ (fun s ↦ f √s) (Ici 0) := by
-  refine contDiffOn_infty.2 fun n ↦ ?_
-  obtain ⟨E, hE, hEf⟩ :=
-    hf.exists_contDiff_apply_sq_eq (k := n) (hc.of_le (WithTop.coe_le_coe.2 le_top))
-  exact hE.contDiffOn.congr fun s hs ↦ by rw [← hEf, Real.sq_sqrt hs]
-
 /-- **Whitney's theorem.** A smooth even function `f : ℝ → ℝ` is `g (t ^ 2)` for a smooth
 function `g : ℝ → ℝ`. -/
 theorem Even.exists_contDiff_comp_sq {f : ℝ → ℝ} (hf : f.Even)
     (hc : ContDiff ℝ ∞ f) : ∃ g : ℝ → ℝ, ContDiff ℝ ∞ g ∧ ∀ t, f t = g (t ^ 2) := by
-  refine ⟨_, SymplecticGeometry.contDiff_seeleyExtend (hf.contDiffOn_comp_sqrt hc),
-    fun t ↦ ?_⟩
-  rw [SymplecticGeometry.seeleyExtend_of_nonneg _ (sq_nonneg t), Real.sqrt_sq_eq_abs]
-  rcases abs_choice t with h | h <;> simp [h, hf t]
+  obtain ⟨g, hg, hgf⟩ := ContDiff.exists_contDiff_apply_sq_eq (P := ℝ) (f := f ∘ Prod.snd)
+    (hc.comp contDiff_snd) fun _ x ↦ hf x
+  exact ⟨fun s ↦ g (0, s), hg.comp (by fun_prop), fun t ↦ (hgf 0 t).symm⟩
 
 /-- **Whitney's theorem**, odd case. A smooth odd function `f : ℝ → ℝ` is `t * g (t ^ 2)` for
 a smooth function `g : ℝ → ℝ`. -/
