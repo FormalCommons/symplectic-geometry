@@ -16,6 +16,7 @@ public import TauCeti.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import TauCeti.Geometry.Manifold.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.ContinuousAlternatingMap
 
 /-!
@@ -288,12 +289,9 @@ theorem contMDiffAt_sectionAlong_continuousAlternatingMap_of_bilinear [CompleteS
   let e := trivializationAt F₁ V₁ (b y₀)
   -- The sections `x ↦ e.symm x (v i)` of `V₁` near `b y₀`, composed with `b`.
   have hs (i : Fin 2) : ContMDiffAt IN (I.prod 𝓘(𝕜, F₁)) n
-      (fun y ↦ TotalSpace.mk' F₁ (b y) (e.symm (b y) (v i))) y₀ := by
-    refine ContMDiffAt.comp (g := fun x ↦ TotalSpace.mk' F₁ x (e.symm x (v i))) y₀ ?_ hb
-    rw [contMDiffAt_section_iff]
-    refine (contMDiffAt_const (c := v i)).congr_of_eventuallyEq ?_
-    filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F₁ V₁ (b y₀)] with x hx
-    exact congr(Prod.snd $(e.apply_mk_symm hx (v i)))
+      (fun y ↦ TotalSpace.mk' F₁ (b y) (e.symm (b y) (v i))) y₀ :=
+    ContMDiffAt.comp (g := fun x ↦ TotalSpace.mk' F₁ x (e.symm x (v i))) y₀
+      (TauCeti.contMDiffAt_totalSpaceMk_trivializationAt_symm (b y₀) (v i)) hb
   have hc := (contMDiffAt_totalSpace_iff.1 (hβ.clm_bundle_apply₂ (hs 0) (hs 1))).2
   refine hc.congr_of_eventuallyEq ?_
   let e' := trivializationAt G W (b y₀)

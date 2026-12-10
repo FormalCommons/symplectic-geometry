@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Action
+public import Mathlib.Analysis.Matrix.Normed
+public import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Homogeneous
+public import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Topology
 public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 public import TauCeti.Analysis.Matrix.Normed
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
@@ -14,12 +16,11 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Analysis.Calculus.FDeriv.Inv
 import TauCeti.Analysis.Matrix.Sqrt
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
-import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic
 import SymplecticGeometry.Topology.Instances.Matrix
-import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Basic
 import Mathlib.RingTheory.PicardGroup
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.RingTheory.Valuation.ValuationRing
@@ -28,12 +29,14 @@ import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 /-!
 # The Siegel upper half space and the compatible complex structures
 
-To a point `Z = X + iY` of the Siegel upper half space this file attaches the real matrix
+To a complex matrix `Z = X + iY` this file attaches the real matrix
 `J(Z) = !![X Y⁻¹, -Y - X Y⁻¹ X; Y⁻¹, -Y⁻¹ X]`, written in the blocks of `ι ⊕ ι`, as in
-`Matrix.J ι ℝ = !![0, -1; 1, 0]`. Its map on `StdSpace ι` is a complex structure compatible with
-`ω₀ = stdForm ι`, and `Z ↦ J(Z)` is the unique bijection from the Siegel upper half space onto the
-`ω₀`-compatible complex structures that sends `i𝟙` to `J₀` and intertwines the action
-`Z ↦ (AZ + B)(CZ + D)⁻¹` of the symplectic group with conjugation `J ↦ Ψ J Ψ⁻¹`.
+`Matrix.J ι ℝ = !![0, -1; 1, 0]`. On a point `Z` of Tau Ceti's Siegel upper half space
+`TauCeti.SiegelUpperHalfSpace g`, its map on `StdSpace (Fin g)` is a complex structure compatible
+with `ω₀ = stdForm (Fin g)`, and `Z ↦ J(Z)` is the unique bijection from the Siegel upper half
+space onto the `ω₀`-compatible complex structures that sends `i𝟙` to `J₀` and intertwines Tau
+Ceti's action `Z ↦ (AZ + B)(CZ + D)⁻¹` of `TauCeti.GLSymplectic (Fin g) ℝ` with conjugation
+`J ↦ Ψ J Ψ⁻¹`.
 
 ## Main definitions
 
@@ -41,7 +44,7 @@ To a point `Z = X + iY` of the Siegel upper half space this file attaches the re
   `Z`, with `X` and `Y` its real and imaginary parts.
 * `SiegelUpperHalfSpace.ofComplexStructureMatrix`: the formula of the inverse,
   `M ↦ M₁₁ M₂₁⁻¹ + i M₂₁⁻¹`, for every real matrix `M` indexed by `ι ⊕ ι`.
-* `SiegelUpperHalfSpace.complexStructure`: the complex structure of `J(Z)` on `StdSpace ι`.
+* `SiegelUpperHalfSpace.complexStructure`: the complex structure of `J(Z)` on `StdSpace (Fin g)`.
 * `SiegelUpperHalfSpace.compatibleEquiv`: the bijection `Z ↦ J(Z)` onto the `ω₀`-compatible
   complex structures, with inverse given by `ofComplexStructureMatrix`.
 * `SiegelUpperHalfSpace.complexStructureMatrixDeriv Z`: the derivative `Ẑ ↦ K J(Z) - J(Z) K` of
@@ -49,7 +52,7 @@ To a point `Z = X + iY` of the Siegel upper half space this file attaches the re
 
 ## Main results
 
-* `SiegelUpperHalfSpace.complexStructureMatrix_smul_I`: `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹`, and
+* `SiegelUpperHalfSpace.complexStructureMatrix_smul_basePoint`: `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹`, and
   `SiegelUpperHalfSpace.complexStructureMatrix_smul`: `J(Ψ • Z) = Ψ J(Z) Ψ⁻¹`.
 * `SiegelUpperHalfSpace.compatible_complexStructure`: `J(Z)` is compatible with `ω₀`.
 * `SiegelUpperHalfSpace.complexStructureMatrix_mul_self`: `J(Z)² = -1` whenever `Y` is invertible.
@@ -67,24 +70,25 @@ To a point `Z = X + iY` of the Siegel upper half space this file attaches the re
   `SiegelUpperHalfSpace.complexStructureMatrixDeriv_I_smul` and
   `SiegelUpperHalfSpace.trace_complexStructureMatrixDeriv_mul_self`: it is complex linear, and
   half the trace of its square is Siegel's metric.
-* `SiegelUpperHalfSpace.complexStructure_single_inl`: for one index, `J(x + iy)` sends `(1, 0)` to
+* `SiegelUpperHalfSpace.complexStructure_single_inl`: in genus one, `J(x + iy)` sends `(1, 0)` to
   `(x + i) / y`; and
   `SiegelUpperHalfSpace.stdComplexSymplecticForm_tames_transport_complexStructure`: moved to `ℂ`,
   `J(Z)` is tamed by the standard area form, by Tau Ceti's
   `TauCeti.stdComplexSymplecticForm_tames_iff_im_pos`.
-* `SiegelUpperHalfSpace.mulAction_symplecticGroup_and_compatibleEquiv`: the statement of
+* `SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`: the statement of
   McDuff–Salamon's Exercise 2.5.11 and Lemma 2.5.12 as one theorem.
 
 ## Implementation notes
 
-McDuff–Salamon prove Lemma 2.5.12 with the transitivity of Exercise 2.5.11. Here transitivity
-needs no complex structures: it comes from the explicit symplectic matrix
-`Φ = !![G, X G⁻ᵀ; 0, G⁻ᵀ]` of `SiegelUpperHalfSpace.fromBlocks_re_smul_I`, with `G Gᵀ = Y`, and the
-formula for `J(Z)` is checked directly: `J(Z) = Φ Φᵀ J₀ = Φ J₀ Φ⁻¹`. Since the stabilizer of
-`i𝟙` consists of the symplectic matrices commuting with `J₀`
-(`SiegelUpperHalfSpace.smul_I_eq_I_iff_commute`), this gives `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every
-symplectic `Ψ`, from which equivariance, compatibility and uniqueness follow. The inverse is read
-off the blocks `M₁₁` and `M₂₁` of a compatible structure.
+McDuff–Salamon prove Lemma 2.5.12 with the transitivity of Exercise 2.5.11, which is Tau Ceti's
+`TauCeti.SiegelUpperHalfSpace.exists_smul_basePoint_eq`. The formula for `J(Z)` is checked
+directly: for `G` invertible with `G Gᵀ = Y`, the symplectic matrix
+`Φ = !![1, X; 0, 1] !![G, 0; 0, G⁻ᵀ] = !![G, X G⁻ᵀ; 0, G⁻ᵀ]` sends `i𝟙` to `Z`, as in the proof of
+`exists_smul_basePoint_eq`, and `J(Z) = Φ Φᵀ J₀ = Φ J₀ Φ⁻¹`. Since an element of the stabilizer
+of `i𝟙` is a realification (`TauCeti.SiegelUpperHalfSpace.realify_siegelFactor_basePoint`), it
+commutes with `J₀` (`Matrix.commute_J_realify`), and this gives `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every
+symplectic `Ψ`, from which equivariance, compatibility and uniqueness follow. The inverse
+is read off the blocks `M₁₁` and `M₂₁` of a compatible structure.
 
 Smoothness is stated in coordinates: `complexStructureMatrix` is smooth on the open set of complex
 matrices with invertible imaginary part, which contains the Siegel upper half space, and
@@ -112,7 +116,7 @@ public section
 
 noncomputable section
 
-open Complex Matrix TauCeti
+open Complex Matrix TauCeti TauCeti.SiegelUpperHalfSpace
 
 namespace SymplecticGeometry
 
@@ -135,92 +139,11 @@ theorem complexStructureMatrix_def (Z : Matrix ι ι ℂ) :
         (Z.map Complex.im)⁻¹ (-((Z.map Complex.im)⁻¹ * Z.map Complex.re)) :=
   (rfl)
 
-/-- On the Siegel upper half space, `J(Z)` in terms of `X = Z.re` and `Y = Z.im`. -/
-theorem complexStructureMatrix_coe (Z : SiegelUpperHalfSpace ι) :
-    complexStructureMatrix (Z : Matrix ι ι ℂ) =
-      fromBlocks (Z.re * Z.im⁻¹) (-Z.im - Z.re * Z.im⁻¹ * Z.re) Z.im⁻¹ (-(Z.im⁻¹ * Z.re)) := by
-  rw [complexStructureMatrix_def, re_def, im_def]
-
 /-- `J(i𝟙) = J₀`. -/
 @[simp]
 theorem complexStructureMatrix_I_smul_one :
     complexStructureMatrix (Complex.I • 1 : Matrix ι ι ℂ) = J ι ℝ := by
-  rw [← coe_I, complexStructureMatrix_coe]
-  simp [J]
-
-/-- For `G` invertible with `G Gᵀ = Y`, and `Φ = !![G, X G⁻ᵀ; 0, G⁻ᵀ]`, `J(Z) = Φ Φᵀ J₀`. -/
-private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHalfSpace ι)
-    {G : GL ι ℝ} (hG : (G : Matrix ι ι ℝ) * (G : Matrix ι ι ℝ)ᵀ = Z.im) :
-    complexStructureMatrix (Z : Matrix ι ι ℂ) =
-      fromBlocks (G : Matrix ι ι ℝ) (Z.re * (↑G⁻¹ : Matrix ι ι ℝ)ᵀ) 0 (↑G⁻¹ : Matrix ι ι ℝ)ᵀ *
-        (fromBlocks (G : Matrix ι ι ℝ) (Z.re * (↑G⁻¹ : Matrix ι ι ℝ)ᵀ) 0
-          (↑G⁻¹ : Matrix ι ι ℝ)ᵀ)ᵀ * J ι ℝ := by
-  set g : Matrix ι ι ℝ := ↑G
-  set h : Matrix ι ι ℝ := ↑G⁻¹
-  have hhg : h * g = 1 := by rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hYinv : Z.im⁻¹ = hᵀ * h := by
-    rw [← hG]
-    refine inv_eq_left_inv ?_
-    calc hᵀ * h * (g * gᵀ) = hᵀ * (h * g) * gᵀ := by simp only [Matrix.mul_assoc]
-      _ = 1 := by
-        rw [hhg, Matrix.mul_one]
-        exact mul_eq_one_comm.mp (GeneralLinearGroup.coe_transpose_mul_coe_inv_transpose G)
-  have hX : Z.reᵀ = Z.re := Z.isSymm_re.eq
-  rw [complexStructureMatrix_coe, hYinv, ← hG]
-  simp only [fromBlocks_transpose, transpose_zero, transpose_transpose, transpose_mul, hX, J,
-    fromBlocks_multiply]
-  congr 1 <;> simp only [Matrix.mul_assoc, Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_neg,
-    Matrix.mul_one, add_zero, zero_add, neg_add_rev]
-  simp only [← Matrix.mul_assoc]
-  abel
-
-/-- `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every symplectic matrix `Ψ`. -/
-theorem complexStructureMatrix_smul_I (Ψ : symplecticGroup ι ℝ) :
-    complexStructureMatrix ((Ψ • (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι) :
-        SiegelUpperHalfSpace ι) : Matrix ι ι ℂ) =
-      (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) * J ι ℝ * (↑Ψ⁻¹ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) := by
-  set Z := Ψ • (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι) with hZ
-  obtain ⟨G, hG⟩ := Z.posDef_im.exists_generalLinearGroup_mul_transpose_eq
-  set Φ : symplecticGroup ι ℝ := ⟨_, fromBlocks_re_mem_symplecticGroup Z G⟩
-  have hΦ : Φ • (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι) = Z := fromBlocks_re_smul_I Z hG
-  set K := Φ⁻¹ * Ψ
-  have hK : Commute (J ι ℝ) (K : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) := by
-    rw [← smul_I_eq_I_iff_commute, mul_smul, ← hZ, ← hΦ, inv_smul_smul]
-  have hΨ : (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) = Φ * K := by
-    rw [← Submonoid.coe_mul, mul_inv_cancel_left]
-  have hΨinv : (↑Ψ⁻¹ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) =
-      ((K⁻¹ : symplecticGroup ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) * (Φ⁻¹).val := by
-    rw [← Submonoid.coe_mul, ← _root_.mul_inv_rev, mul_inv_cancel_left]
-  have hKK : (K : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) *
-      ((K⁻¹ : symplecticGroup ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) = 1 := by
-    rw [← Submonoid.coe_mul, mul_inv_cancel, OneMemClass.coe_one]
-  have hΦinv : (↑Φ⁻¹ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) = -J ι ℝ * (Φ : Matrix _ _ ℝ)ᵀ * J ι ℝ :=
-    SymplecticGroup.coe_inv Φ
-  calc complexStructureMatrix (Z : Matrix ι ι ℂ)
-      = (Φ : Matrix _ _ ℝ) * (Φ : Matrix _ _ ℝ)ᵀ * J ι ℝ :=
-        complexStructureMatrix_eq_mul_transpose_mul_J Z hG
-    _ = (Φ : Matrix _ _ ℝ) * J ι ℝ * (Φ⁻¹).val := by
-        rw [hΦinv]
-        simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc (J ι ℝ) (J ι ℝ), J_squared, Matrix.neg_mul, Matrix.one_mul,
-          Matrix.mul_neg, neg_neg]
-    _ = (Φ : Matrix _ _ ℝ) * J ι ℝ * ((K : Matrix _ _ ℝ) * (K⁻¹).val) * (Φ⁻¹).val := by
-        rw [hKK, Matrix.mul_one]
-    _ = (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) * J ι ℝ * (Ψ⁻¹).val := by
-        rw [hΨ, hΨinv]
-        simp only [Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc (J ι ℝ), hK.eq, Matrix.mul_assoc]
-
-/-- The formula `J(Z)` intertwines the action of the symplectic group on the Siegel upper half
-space with conjugation: `J(Ψ • Z) = Ψ J(Z) Ψ⁻¹`. -/
-theorem complexStructureMatrix_smul (Ψ : symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    complexStructureMatrix ((Ψ • Z : SiegelUpperHalfSpace ι) : Matrix ι ι ℂ) =
-      (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) * complexStructureMatrix (Z : Matrix ι ι ℂ) *
-        (↑Ψ⁻¹ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) := by
-  obtain ⟨Φ, rfl⟩ := exists_smul_I_eq Z
-  rw [smul_smul, complexStructureMatrix_smul_I, complexStructureMatrix_smul_I,
-    _root_.mul_inv_rev, Submonoid.coe_mul, Submonoid.coe_mul]
-  simp only [Matrix.mul_assoc]
+  simp [complexStructureMatrix_def, J]
 
 /-- `J(Z)² = -1` for every complex matrix `Z` with invertible imaginary part. -/
 theorem complexStructureMatrix_mul_self {Z : Matrix ι ι ℂ} (hZ : IsUnit (Z.map Complex.im).det) :
@@ -233,59 +156,191 @@ theorem complexStructureMatrix_mul_self {Z : Matrix ι ι ℂ} (hZ : IsUnit (Z.m
     ← Matrix.mul_assoc (Z.map Complex.im) (Z.map Complex.im)⁻¹, Matrix.one_mul,
     Matrix.mul_one, neg_neg, neg_zero] <;> abel
 
-/-! ### The complex structure `J(Z)` on `StdSpace ι` -/
+/-! ### Equivariance on the Siegel upper half space -/
 
-/-- The complex structure on `StdSpace ι` whose matrix is `J(Z)`. -/
-def complexStructure (Z : SiegelUpperHalfSpace ι) : AlmostComplexStructure (StdSpace ι) where
-  toLinearMap := toEuclideanLin (complexStructureMatrix (Z : Matrix ι ι ℂ))
+section Equivariance
+
+variable {g : ℕ}
+
+/-- For `Z = X + iY` in the Siegel upper half space and `G` invertible with `G Gᵀ = Y`, the
+product of the translation by `X` and the Levi element of `G`, the symplectic matrix
+`!![G, X G⁻ᵀ; 0, G⁻ᵀ]`. -/
+private def translationLevi (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
+    GLSymplectic (Fin g) ℝ :=
+  GLSymplectic.upperUnipotent ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re)
+      (by rw [IsSymm, ← transpose_map, transpose_eq Z.property]) *
+    GLSymplectic.leviHom G
+
+private theorem coe_translationLevi (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
+    (((translationLevi Z G : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ) :
+        Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) =
+      fromBlocks (G : Matrix (Fin g) (Fin g) ℝ)
+        ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re * (↑G⁻¹ : Matrix (Fin g) (Fin g) ℝ)ᵀ) 0
+        (↑G⁻¹ : Matrix (Fin g) (Fin g) ℝ)ᵀ := by
+  simp [translationLevi, fromBlocks_multiply]
+
+/-- The symplectic matrix `translationLevi Z G` sends `i𝟙` to `Z`; this is the computation in the
+proof of Tau Ceti's `TauCeti.SiegelUpperHalfSpace.exists_smul_basePoint_eq`. -/
+private theorem translationLevi_smul_basePoint (Z : SiegelUpperHalfSpace g) {G : GL (Fin g) ℝ}
+    (hG : (G : Matrix (Fin g) (Fin g) ℝ) * (G : Matrix (Fin g) (Fin g) ℝ)ᵀ =
+      (Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im) :
+    translationLevi Z G • basePoint = Z := by
+  have hm : ((GLSymplectic.leviHom G • basePoint : SiegelUpperHalfSpace g) :
+      Matrix (Fin g) (Fin g) ℂ) =
+        I • ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im).map ((↑) : ℝ → ℂ) := by
+    rw [← inclusion_smul, coe_leviHom_smul, coe_basePoint, ← hG]
+    simp [transpose_map]
+  refine Subtype.ext ?_
+  rw [translationLevi, mul_smul, coe_GLSymplectic_smul, hm, GLSymplectic.coe_upperUnipotent,
+    siegelAction_translation]
+  ext i j
+  apply Complex.ext <;> simp
+
+/-- For `G` invertible with `G Gᵀ = Y`, and `Φ = !![G, X G⁻ᵀ; 0, G⁻ᵀ]`, `J(Z) = Φ Φᵀ J₀`. -/
+private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHalfSpace g)
+    {G : GL (Fin g) ℝ}
+    (hG : (G : Matrix (Fin g) (Fin g) ℝ) * (G : Matrix (Fin g) (Fin g) ℝ)ᵀ =
+      (Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im) :
+    complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ) =
+      ((translationLevi Z G : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) *
+        ((translationLevi Z G : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ)ᵀ * J (Fin g) ℝ := by
+  rw [coe_translationLevi]
+  set k : Matrix (Fin g) (Fin g) ℝ := ↑G
+  set h : Matrix (Fin g) (Fin g) ℝ := ↑G⁻¹
+  have hYinv : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ = hᵀ * h := by
+    rw [← hG, Matrix.mul_inv_rev, ← transpose_nonsing_inv, ← coe_units_inv]
+  have hX : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re)ᵀ = (Z : Matrix (Fin g) (Fin g) ℂ).map
+      Complex.re := by
+    rw [← transpose_map, transpose_eq Z.property]
+  rw [complexStructureMatrix_def, hYinv, ← hG]
+  simp only [fromBlocks_transpose, transpose_zero, transpose_transpose, transpose_mul, hX, J,
+    fromBlocks_multiply]
+  congr 1 <;> simp only [Matrix.mul_assoc, Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_neg,
+    Matrix.mul_one, add_zero, zero_add, neg_add_rev]
+  simp only [← Matrix.mul_assoc]
+  abel
+
+/-- `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every symplectic matrix `Ψ`. -/
+theorem complexStructureMatrix_smul_basePoint (Ψ : GLSymplectic (Fin g) ℝ) :
+    complexStructureMatrix ((Ψ • basePoint : SiegelUpperHalfSpace g) :
+        Matrix (Fin g) (Fin g) ℂ) =
+      ((Ψ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) * J (Fin g) ℝ *
+        (((Ψ : GL (Fin g ⊕ Fin g) ℝ)⁻¹ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
+  set Z := Ψ • (basePoint : SiegelUpperHalfSpace g) with hZ
+  obtain ⟨G, hG⟩ := (posDef_im Z.property).exists_generalLinearGroup_mul_transpose_eq
+  set Φ := translationLevi Z G
+  have hΦ : Φ • basePoint = Z := translationLevi_smul_basePoint Z hG
+  set K := Φ⁻¹ * Ψ
+  -- `K` fixes `i𝟙`, so it is a realification, which commutes with `J₀`.
+  have hK : Commute (J (Fin g) ℝ) ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
+    have hKs : K ∈ MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
+        (basePoint : SiegelUpperHalfSpace g) :=
+      MulAction.mem_stabilizer_iff.2 (by rw [mul_smul, ← hZ, ← hΦ, inv_smul_smul])
+    rw [← realify_siegelFactor_basePoint hKs]
+    exact commute_J_realify _
+  -- Mathlib's formula `Φ⁻¹ = -J₀ Φᵀ J₀` for the inverse of a symplectic matrix.
+  have hΦinv := SymplecticGroup.coe_inv (GLSymplectic.mulEquivSymplecticGroup (Fin g) ℝ Φ)
+  rw [← map_inv, GLSymplectic.coe_mulEquivSymplecticGroup,
+    GLSymplectic.coe_mulEquivSymplecticGroup] at hΦinv
+  have hΨ : ((Ψ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) =
+      ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) *
+        ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) := by
+    rw [← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel_left]
+  have hΨinv : (((Ψ : GL (Fin g ⊕ Fin g) ℝ)⁻¹ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) =
+      ((K⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val *
+        ((Φ⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val := by
+    rw [← Units.val_mul, ← Subgroup.coe_mul, ← _root_.mul_inv_rev, mul_inv_cancel_left,
+      Subgroup.coe_inv]
+  have hKK : ((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) *
+      ((K⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val = 1 := by
+    rw [← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel, OneMemClass.coe_one, Units.val_one]
+  calc complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ)
+      = ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) *
+          ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ)ᵀ * J (Fin g) ℝ :=
+        complexStructureMatrix_eq_mul_transpose_mul_J Z hG
+    _ = ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) * J (Fin g) ℝ *
+          ((Φ⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val := by
+        rw [hΦinv]
+        simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
+        rw [← Matrix.mul_assoc (J (Fin g) ℝ) (J (Fin g) ℝ), J_squared, Matrix.neg_mul,
+          Matrix.one_mul, Matrix.mul_neg, neg_neg]
+    _ = ((Φ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) * J (Fin g) ℝ *
+          (((K : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) *
+            ((K⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val) *
+          ((Φ⁻¹ : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ).val := by
+        rw [hKK, Matrix.mul_one]
+    _ = ((Ψ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) * J (Fin g) ℝ *
+          (((Ψ : GL (Fin g ⊕ Fin g) ℝ)⁻¹ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
+        rw [hΨ, hΨinv]
+        simp only [Matrix.mul_assoc]
+        rw [← Matrix.mul_assoc (J (Fin g) ℝ), hK.eq, Matrix.mul_assoc]
+
+/-- The formula `J(Z)` intertwines the action of the symplectic group on the Siegel upper half
+space with conjugation: `J(Ψ • Z) = Ψ J(Z) Ψ⁻¹`. -/
+theorem complexStructureMatrix_smul (Ψ : GLSymplectic (Fin g) ℝ) (Z : SiegelUpperHalfSpace g) :
+    complexStructureMatrix ((Ψ • Z : SiegelUpperHalfSpace g) : Matrix (Fin g) (Fin g) ℂ) =
+      ((Ψ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) *
+        complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ) *
+        (((Ψ : GL (Fin g ⊕ Fin g) ℝ)⁻¹ : GL (Fin g ⊕ Fin g) ℝ) : Matrix _ _ ℝ) := by
+  obtain ⟨Φ, rfl⟩ := exists_smul_basePoint_eq Z
+  rw [smul_smul, complexStructureMatrix_smul_basePoint, complexStructureMatrix_smul_basePoint,
+    Subgroup.coe_mul, _root_.mul_inv_rev, Units.val_mul, Units.val_mul]
+  simp only [Matrix.mul_assoc]
+
+/-! ### The complex structure `J(Z)` on `StdSpace (Fin g)` -/
+
+/-- The complex structure on `StdSpace (Fin g)` whose matrix is `J(Z)`. -/
+def complexStructure (Z : SiegelUpperHalfSpace g) : AlmostComplexStructure (StdSpace (Fin g)) where
+  toLinearMap := toEuclideanLin (complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ))
   square_neg := by
-    rw [← toLpLin_mul, complexStructureMatrix_mul_self (isUnit_det_map_im Z), map_neg,
-      toLpLin_one]
+    rw [← toLpLin_mul, complexStructureMatrix_mul_self
+      (isUnit_iff_ne_zero.2 (det_im_ne_zero Z.property)), map_neg, toLpLin_one]
 
 @[simp]
-theorem complexStructure_toLinearMap (Z : SiegelUpperHalfSpace ι) :
-    (complexStructure Z).toLinearMap = toEuclideanLin (complexStructureMatrix (Z : Matrix ι ι ℂ)) :=
+theorem complexStructure_toLinearMap (Z : SiegelUpperHalfSpace g) :
+    (complexStructure Z).toLinearMap =
+      toEuclideanLin (complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ)) :=
   (rfl)
 
 /-- The complex structure of `i𝟙` is `J₀`. -/
 @[simp]
-theorem complexStructure_I :
-    complexStructure (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι) = stdComplexStructure ι :=
+theorem complexStructure_basePoint :
+    complexStructure (basePoint : SiegelUpperHalfSpace g) = stdComplexStructure (Fin g) :=
   AlmostComplexStructure.toLinearMap_injective <| by
-    rw [complexStructure_toLinearMap, coe_I, complexStructureMatrix_I_smul_one,
+    rw [complexStructure_toLinearMap, coe_basePoint, complexStructureMatrix_I_smul_one,
       stdComplexStructure_eq_toEuclideanLin_J]
 
 /-- The complex structure of `Ψ • Z` is `Ψ`, read in `GL`, acting on that of `Z`, that is, its
 conjugate `Ψ J(Z) Ψ⁻¹`. -/
-theorem complexStructure_smul (Ψ : symplecticGroup ι ℝ) (Z : SiegelUpperHalfSpace ι) :
-    complexStructure (Ψ • Z) = GLSymplectic.ofSymplecticGroup ι ℝ Ψ • complexStructure Z := by
+theorem complexStructure_smul (Ψ : GLSymplectic (Fin g) ℝ) (Z : SiegelUpperHalfSpace g) :
+    complexStructure (Ψ • Z) = (Ψ : GL (Fin g ⊕ Fin g) ℝ) • complexStructure Z := by
   rw [AlmostComplexStructure.generalLinearGroup_smul_def]
   refine AlmostComplexStructure.toLinearMap_injective (LinearMap.ext fun v ↦ ?_)
-  simp only [complexStructure_toLinearMap, complexStructureMatrix_smul, SymplecticGroup.coe_inv',
+  simp only [complexStructure_toLinearMap, complexStructureMatrix_smul,
     AlmostComplexStructure.transport_toLinearMap, LinearEquiv.conj_apply, LinearMap.comp_apply,
     toLpLin_mul_same]
   simp
 
 /-- The complex structure `J(Z)` is compatible with `ω₀`. -/
-theorem compatible_complexStructure (Z : SiegelUpperHalfSpace ι) :
-    (stdForm ι).Compatible (complexStructure Z) := by
-  obtain ⟨Φ, rfl⟩ := exists_smul_I_eq Z
-  rw [complexStructure_smul, complexStructure_I]
-  exact (compatible_generalLinearGroup_smul_iff (GLSymplectic.ofSymplecticGroup_mem ι ℝ Φ) _).2
-    stdForm_compatible
+theorem compatible_complexStructure (Z : SiegelUpperHalfSpace g) :
+    (stdForm (Fin g)).Compatible (complexStructure Z) := by
+  obtain ⟨Φ, rfl⟩ := exists_smul_basePoint_eq Z
+  rw [complexStructure_smul, complexStructure_basePoint]
+  exact (compatible_generalLinearGroup_smul_iff Φ.property _).2 stdForm_compatible
 
 /-- **Uniqueness.** A map from the Siegel upper half space to the complex structures on
-`StdSpace ι` that sends `i𝟙` to `J₀` and intertwines the action of the symplectic group with
+`StdSpace (Fin g)` that sends `i𝟙` to `J₀` and intertwines the action of the symplectic group with
 conjugation is `Z ↦ J(Z)`. -/
 theorem eq_complexStructure_of_smul
-    {F : SiegelUpperHalfSpace ι → AlmostComplexStructure (StdSpace ι)}
-    (hI : F SiegelUpperHalfSpace.I = stdComplexStructure ι)
-    (hF : ∀ (Ψ : symplecticGroup ι ℝ) Z, F (Ψ • Z) =
-      GLSymplectic.ofSymplecticGroup ι ℝ Ψ • F Z) :
+    {F : SiegelUpperHalfSpace g → AlmostComplexStructure (StdSpace (Fin g))}
+    (hI : F basePoint = stdComplexStructure (Fin g))
+    (hF : ∀ (Ψ : GLSymplectic (Fin g) ℝ) Z, F (Ψ • Z) = (Ψ : GL (Fin g ⊕ Fin g) ℝ) • F Z) :
     F = complexStructure := by
   funext Z
-  obtain ⟨Ψ, rfl⟩ := exists_smul_I_eq Z
-  rw [hF, complexStructure_smul, hI, complexStructure_I]
+  obtain ⟨Ψ, rfl⟩ := exists_smul_basePoint_eq Z
+  rw [hF, complexStructure_smul, hI, complexStructure_basePoint]
+
+end Equivariance
 
 /-! ### The inverse -/
 
@@ -314,13 +369,14 @@ theorem map_im_ofComplexStructureMatrix (M : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
 /-- `ofComplexStructureMatrix` is a left inverse of `complexStructureMatrix` on the Siegel upper
 half space. -/
 @[simp]
-theorem ofComplexStructureMatrix_complexStructureMatrix (Z : SiegelUpperHalfSpace ι) :
-    ofComplexStructureMatrix (complexStructureMatrix (Z : Matrix ι ι ℂ)) = Z := by
-  have hY : IsUnit Z.im.det := im_def Z ▸ isUnit_det_map_im Z
-  rw [ofComplexStructureMatrix_def, complexStructureMatrix_coe, toBlocks_fromBlocks₁₁,
+theorem ofComplexStructureMatrix_complexStructureMatrix {g : ℕ} (Z : SiegelUpperHalfSpace g) :
+    ofComplexStructureMatrix (complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ)) = Z := by
+  have hY : IsUnit ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im).det :=
+    isUnit_iff_ne_zero.2 (det_im_ne_zero Z.property)
+  rw [ofComplexStructureMatrix_def, complexStructureMatrix_def, toBlocks_fromBlocks₁₁,
     toBlocks_fromBlocks₂₁, nonsing_inv_nonsing_inv _ hY, Matrix.mul_assoc,
     nonsing_inv_mul _ hY, Matrix.mul_one]
-  exact (coe_eq_re_add_I_smul_im Z).symm
+  exact map_re_add_I_smul_map_im _
 
 /-- `ofComplexStructureMatrix` is a right inverse of `complexStructureMatrix` on the real
 matrices `M` with `M² = -1` whose lower left block is invertible. -/
@@ -345,32 +401,34 @@ theorem complexStructureMatrix_ofComplexStructureMatrix {M : Matrix (ι ⊕ ι) 
   · rw [← Matrix.mul_assoc, eq_neg_of_add_eq_zero_left h₂₁, Matrix.neg_mul, neg_neg,
       Matrix.mul_assoc, hCB, Matrix.mul_one]
 
+section Compatible
+
+variable {g : ℕ}
+
 /-- The point `M₁₁ M₂₁⁻¹ + i M₂₁⁻¹` of the Siegel upper half space attached to an
 `ω₀`-compatible complex structure with matrix `M`. -/
-private def ofCompatible {J : AlmostComplexStructure (StdSpace ι)}
-    (hJ : (stdForm ι).Compatible J) : SiegelUpperHalfSpace ι where
-  coe := ofComplexStructureMatrix (toEuclideanLin.symm J.toLinearMap)
-  isSymm := by
+private def ofCompatible {J : AlmostComplexStructure (StdSpace (Fin g))}
+    (hJ : (stdForm (Fin g)).Compatible J) : SiegelUpperHalfSpace g :=
+  ⟨ofComplexStructureMatrix (toEuclideanLin.symm J.toLinearMap), by
+    rw [mem_siegelUpperHalfSpace_iff, map_im_ofComplexStructureMatrix]
+    refine ⟨?_, (posDef_toBlocks₂₁_of_compatible hJ).inv⟩
     rw [ofComplexStructureMatrix_def]
-    exact ((isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible hJ).map _).add
+    exact (((isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible hJ).map _).add
       (((isHermitian_iff_isSymm.1 (posDef_toBlocks₂₁_of_compatible hJ).inv.isHermitian).map
-        _).smul _)
-  posDef_map_im := by
-    rw [map_im_ofComplexStructureMatrix]
-    exact (posDef_toBlocks₂₁_of_compatible hJ).inv
+        _).smul _)).eq⟩
 
-private theorem coe_ofCompatible {J : AlmostComplexStructure (StdSpace ι)}
-    (hJ : (stdForm ι).Compatible J) :
-    (ofCompatible hJ : Matrix ι ι ℂ) =
+private theorem coe_ofCompatible {J : AlmostComplexStructure (StdSpace (Fin g))}
+    (hJ : (stdForm (Fin g)).Compatible J) :
+    (ofCompatible hJ : Matrix (Fin g) (Fin g) ℂ) =
       ofComplexStructureMatrix (toEuclideanLin.symm J.toLinearMap) :=
   (rfl)
 
 /-- **The Siegel upper half space and the compatible complex structures.** `Z ↦ J(Z)` is a
 bijection from the Siegel upper half space onto the `ω₀`-compatible complex structures on
-`StdSpace ι`, with inverse `J ↦ M₁₁ M₂₁⁻¹ + i M₂₁⁻¹` for `M` the matrix of `J`. -/
+`StdSpace (Fin g)`, with inverse `J ↦ M₁₁ M₂₁⁻¹ + i M₂₁⁻¹` for `M` the matrix of `J`. -/
 def compatibleEquiv :
-    SiegelUpperHalfSpace ι ≃ {J : AlmostComplexStructure (StdSpace ι) // (stdForm ι).Compatible J}
-    where
+    SiegelUpperHalfSpace g ≃
+      {J : AlmostComplexStructure (StdSpace (Fin g)) // (stdForm (Fin g)).Compatible J} where
   toFun Z := ⟨complexStructure Z, compatible_complexStructure Z⟩
   invFun J := ofCompatible J.property
   left_inv Z := by
@@ -386,35 +444,38 @@ def compatibleEquiv :
       LinearEquiv.apply_symm_apply]
 
 @[simp]
-theorem coe_compatibleEquiv_apply (Z : SiegelUpperHalfSpace ι) :
-    (compatibleEquiv Z : AlmostComplexStructure (StdSpace ι)) = complexStructure Z :=
+theorem coe_compatibleEquiv_apply (Z : SiegelUpperHalfSpace g) :
+    (compatibleEquiv Z : AlmostComplexStructure (StdSpace (Fin g))) = complexStructure Z :=
   (rfl)
 
 @[simp]
 theorem coe_compatibleEquiv_symm_apply
-    (J : {J : AlmostComplexStructure (StdSpace ι) // (stdForm ι).Compatible J}) :
-    (compatibleEquiv.symm J : Matrix ι ι ℂ) =
+    (J : {J : AlmostComplexStructure (StdSpace (Fin g)) // (stdForm (Fin g)).Compatible J}) :
+    (compatibleEquiv.symm J : Matrix (Fin g) (Fin g) ℂ) =
       ofComplexStructureMatrix (toEuclideanLin.symm (J : AlmostComplexStructure _).toLinearMap) :=
   (rfl)
+
 /-- `compatibleEquiv` is the only bijection from the Siegel upper half space onto the
 `ω₀`-compatible complex structures that sends `i𝟙` to `J₀` and intertwines the action of the
 symplectic group with conjugation. In fact neither bijectivity nor compatibility is needed for
 uniqueness, see `eq_complexStructure_of_smul`. -/
 theorem eq_compatibleEquiv_iff
-    (F : SiegelUpperHalfSpace ι → {J : AlmostComplexStructure (StdSpace ι) //
-      (stdForm ι).Compatible J}) :
+    (F : SiegelUpperHalfSpace g → {J : AlmostComplexStructure (StdSpace (Fin g)) //
+      (stdForm (Fin g)).Compatible J}) :
     (Function.Bijective F ∧
-      (F SiegelUpperHalfSpace.I : AlmostComplexStructure (StdSpace ι)) = stdComplexStructure ι ∧
-      ∀ (Ψ : symplecticGroup ι ℝ) Z,
-        (F (Ψ • Z) : AlmostComplexStructure (StdSpace ι)) =
-          GLSymplectic.ofSymplecticGroup ι ℝ Ψ • (F Z : AlmostComplexStructure (StdSpace ι))) ↔
+      (F basePoint : AlmostComplexStructure (StdSpace (Fin g))) = stdComplexStructure (Fin g) ∧
+      ∀ (Ψ : GLSymplectic (Fin g) ℝ) Z,
+        (F (Ψ • Z) : AlmostComplexStructure (StdSpace (Fin g))) =
+          (Ψ : GL (Fin g ⊕ Fin g) ℝ) • (F Z : AlmostComplexStructure (StdSpace (Fin g)))) ↔
       F = compatibleEquiv := by
   constructor
   · rintro ⟨-, hI, hF⟩
     funext Z
     exact Subtype.ext (congrFun (eq_complexStructure_of_smul (F := fun Z ↦ (F Z).val) hI hF) Z)
   · rintro rfl
-    exact ⟨compatibleEquiv.bijective, complexStructure_I, complexStructure_smul⟩
+    exact ⟨compatibleEquiv.bijective, complexStructure_basePoint, complexStructure_smul⟩
+
+end Compatible
 
 /-! ### Smoothness in coordinates -/
 
@@ -460,7 +521,8 @@ continuous linear maps between normed spaces. -/
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
 /-- The formula `J(Z)` is smooth on the open set of complex matrices with invertible imaginary
-part, which contains the Siegel upper half space (`isUnit_det_map_im`). -/
+part, which contains the Siegel upper half space
+(`TauCeti.SiegelUpperHalfSpace.det_im_ne_zero`). -/
 theorem contDiffOn_complexStructureMatrix :
     ContDiffOn ℝ ∞ (complexStructureMatrix : Matrix ι ι ℂ → Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
       {Z : Matrix ι ι ℂ | IsUnit (Z.map Complex.im).det} := by
@@ -642,108 +704,112 @@ theorem trace_complexStructureMatrixDeriv_mul_self {Z : Matrix ι ι ℂ}
 end LinftyOp
 
 /-- **The Siegel upper half space.** The symplectic group acts on the Siegel upper half space by
-`Ψ • Z = (AZ + B)(CZ + D)⁻¹`, transitively, and holomorphically on an open set containing the
-Siegel upper half space. The stabilizer of `i𝟙` is the realified unitary group, and the orbit map
-of `i𝟙` is a bijection from the quotient by it. There is exactly one bijection onto the
-`ω₀`-compatible complex structures on `StdSpace ι` that sends `i𝟙` to `J₀` and intertwines the
-action with the action of `Ψ` in `GL`, that is, with conjugation `J ↦ Ψ J Ψ⁻¹`; its matrix is
+`Ψ • Z = (AZ + B)(CZ + D)⁻¹`, transitively, and holomorphically near every point of the Siegel
+upper half space. The stabilizer of `i𝟙` is the realified unitary group, and the orbit map of `i𝟙`
+is a bijection from the quotient by it. There is exactly one bijection onto the `ω₀`-compatible
+complex structures on `StdSpace (Fin n)` that sends `i𝟙` to `J₀` and intertwines the action with
+the action of `Ψ` in `GL`, that is, with conjugation `J ↦ Ψ J Ψ⁻¹`; its matrix is
 `J(Z) = !![X Y⁻¹, -Y - X Y⁻¹ X; Y⁻¹, -Y⁻¹ X]`, and it is a diffeomorphism in coordinates: `J(Z)`
 and the formula of the inverse are smooth on open sets of matrices containing the Siegel upper
 half space and the compatible complex structures.
 
 Milestone: *Siegel upper half space*. -/
-theorem mulAction_symplecticGroup_and_compatibleEquiv :
-    MulAction.IsPretransitive (symplecticGroup ι ℝ) (SiegelUpperHalfSpace ι) ∧
-    (∀ Ψ : symplecticGroup ι ℝ,
-      IsOpen {Z : Matrix ι ι ℂ | IsUnit
-          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det} ∧
-      Set.range ((↑) : SiegelUpperHalfSpace ι → Matrix ι ι ℂ) ⊆
-        {Z : Matrix ι ι ℂ | IsUnit
-          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det} ∧
-      DifferentiableOn ℂ
-        (fun Z ↦ blockFractionalLinear ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z)
-        {Z : Matrix ι ι ℂ | IsUnit
-          (blockDenom ((Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).map ofReal) Z).det}) ∧
-    (MulAction.stabilizer (symplecticGroup ι ℝ)
-        (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι)).toSubmonoid.map
-        (symplecticGroup ι ℝ).subtype =
-      (unitaryGroup ι ℂ).map (realifyAlgHom ι ℂ) ∧
-    Function.Bijective (MulAction.ofQuotientStabilizer (symplecticGroup ι ℝ)
-      (SiegelUpperHalfSpace.I : SiegelUpperHalfSpace ι)) ∧
-    (∀ F : SiegelUpperHalfSpace ι → {J : AlmostComplexStructure (StdSpace ι) //
-        (stdForm ι).Compatible J},
+theorem mulAction_GLSymplectic_and_compatibleEquiv (n : ℕ) :
+    MulAction.IsPretransitive (GLSymplectic (Fin n) ℝ) (SiegelUpperHalfSpace n) ∧
+    (∀ (Ψ : GLSymplectic (Fin n) ℝ) (Z : SiegelUpperHalfSpace n),
+      ((Ψ • Z : SiegelUpperHalfSpace n) : Matrix (Fin n) (Fin n) ℂ) =
+        siegelAction ((Ψ : GL (Fin n ⊕ Fin n) ℝ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) Z) ∧
+    (∀ Ψ : GLSymplectic (Fin n) ℝ,
+      letI : SeminormedAddCommGroup (Matrix (Fin n) (Fin n) ℂ) := Matrix.seminormedAddCommGroup
+      letI : NormedAddCommGroup (Matrix (Fin n) (Fin n) ℂ) := Matrix.normedAddCommGroup
+      letI : NormedSpace ℂ (Matrix (Fin n) (Fin n) ℂ) := Matrix.normedSpace
+      AnalyticOnNhd ℂ
+        (siegelAction ((Ψ : GL (Fin n ⊕ Fin n) ℝ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ))
+        (SiegelUpperHalfSpace n)) ∧
+    (MulAction.stabilizer (GLSymplectic (Fin n) ℝ) (basePoint : SiegelUpperHalfSpace n)).map
+        (GLSymplectic (Fin n) ℝ).subtype =
+      ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
+    Function.Bijective (MulAction.ofQuotientStabilizer (GLSymplectic (Fin n) ℝ)
+      (basePoint : SiegelUpperHalfSpace n)) ∧
+    (∀ F : SiegelUpperHalfSpace n → {J : AlmostComplexStructure (StdSpace (Fin n)) //
+        (stdForm (Fin n)).Compatible J},
       (Function.Bijective F ∧
-        (F SiegelUpperHalfSpace.I : AlmostComplexStructure (StdSpace ι)) = stdComplexStructure ι ∧
-        ∀ (Ψ : symplecticGroup ι ℝ) Z,
-          (F (Ψ • Z) : AlmostComplexStructure (StdSpace ι)) =
-            GLSymplectic.ofSymplecticGroup ι ℝ Ψ • (F Z : AlmostComplexStructure (StdSpace ι))) ↔
+        (F basePoint : AlmostComplexStructure (StdSpace (Fin n))) = stdComplexStructure (Fin n) ∧
+        ∀ (Ψ : GLSymplectic (Fin n) ℝ) Z,
+          (F (Ψ • Z) : AlmostComplexStructure (StdSpace (Fin n))) =
+            (Ψ : GL (Fin n ⊕ Fin n) ℝ) • (F Z : AlmostComplexStructure (StdSpace (Fin n)))) ↔
         F = compatibleEquiv) ∧
-    (∀ Z : SiegelUpperHalfSpace ι,
-      toEuclideanLin.symm (compatibleEquiv Z : AlmostComplexStructure (StdSpace ι)).toLinearMap =
-        complexStructureMatrix (Z : Matrix ι ι ℂ)) ∧
-    (∀ J : {J : AlmostComplexStructure (StdSpace ι) // (stdForm ι).Compatible J},
-      (compatibleEquiv.symm J : Matrix ι ι ℂ) =
+    (∀ Z : SiegelUpperHalfSpace n,
+      toEuclideanLin.symm
+          (compatibleEquiv Z : AlmostComplexStructure (StdSpace (Fin n))).toLinearMap =
+        complexStructureMatrix (Z : Matrix (Fin n) (Fin n) ℂ)) ∧
+    (∀ J : {J : AlmostComplexStructure (StdSpace (Fin n)) // (stdForm (Fin n)).Compatible J},
+      (compatibleEquiv.symm J : Matrix (Fin n) (Fin n) ℂ) =
         ofComplexStructureMatrix
-          (toEuclideanLin.symm (J : AlmostComplexStructure (StdSpace ι)).toLinearMap)) ∧
-    IsOpen {Z : Matrix ι ι ℂ | IsUnit (Z.map Complex.im).det} ∧
-    (∀ Z : SiegelUpperHalfSpace ι, IsUnit ((Z : Matrix ι ι ℂ).map Complex.im).det) ∧
-    ContDiffOn ℝ ∞ (complexStructureMatrix : Matrix ι ι ℂ → Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-      {Z : Matrix ι ι ℂ | IsUnit (Z.map Complex.im).det} ∧
-    IsOpen {M : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ | IsUnit M.toBlocks₂₁.det} ∧
-    (∀ J : {J : AlmostComplexStructure (StdSpace ι) // (stdForm ι).Compatible J},
+          (toEuclideanLin.symm (J : AlmostComplexStructure (StdSpace (Fin n))).toLinearMap)) ∧
+    IsOpen {Z : Matrix (Fin n) (Fin n) ℂ | IsUnit (Z.map Complex.im).det} ∧
+    (∀ Z : SiegelUpperHalfSpace n, IsUnit ((Z : Matrix (Fin n) (Fin n) ℂ).map Complex.im).det) ∧
+    ContDiffOn ℝ ∞ (complexStructureMatrix :
+        Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ)
+      {Z : Matrix (Fin n) (Fin n) ℂ | IsUnit (Z.map Complex.im).det} ∧
+    IsOpen {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ | IsUnit M.toBlocks₂₁.det} ∧
+    (∀ J : {J : AlmostComplexStructure (StdSpace (Fin n)) // (stdForm (Fin n)).Compatible J},
       IsUnit (toEuclideanLin.symm
-        (J : AlmostComplexStructure (StdSpace ι)).toLinearMap).toBlocks₂₁.det) ∧
-    ContDiffOn ℝ ∞ (ofComplexStructureMatrix : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ → Matrix ι ι ℂ)
-      {M : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ | IsUnit M.toBlocks₂₁.det} :=
+        (J : AlmostComplexStructure (StdSpace (Fin n))).toLinearMap).toBlocks₂₁.det) ∧
+    ContDiffOn ℝ ∞ (ofComplexStructureMatrix :
+        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ → Matrix (Fin n) (Fin n) ℂ)
+      {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ | IsUnit M.toBlocks₂₁.det} :=
   ⟨inferInstance,
-    fun Ψ ↦ ⟨isOpen_setOfPred_isUnit_det_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ),
-      range_coe_subset_setOfPred_isUnit_det_blockDenom Ψ.property,
-      differentiableOn_blockFractionalLinear (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)⟩,
-    map_stabilizer_I,
+    coe_GLSymplectic_smul,
+    fun Ψ ↦ analyticOnNhd_siegelAction
+      ((GLSymplectic.mem_iff'.1 Ψ.property).trans (one_smul ℝ _).symm) one_ne_zero,
+    map_subtype_stabilizer_basePoint.trans GeneralLinearGroup.range_realify_comp_toUnits.symm,
     ⟨MulAction.injective_ofQuotientStabilizer _ _, fun Z ↦
-      (exists_smul_I_eq Z).imp' QuotientGroup.mk fun Ψ hΨ ↦
+      (exists_smul_basePoint_eq Z).imp' QuotientGroup.mk fun Ψ hΨ ↦
         (MulAction.ofQuotientStabilizer_mk _ _ Ψ).trans hΨ⟩,
     eq_compatibleEquiv_iff,
     fun _ ↦ LinearEquiv.symm_apply_apply _ _,
     fun _ ↦ rfl,
     isOpen_setOfPred_isUnit_det_map_im,
-    isUnit_det_map_im,
+    fun Z ↦ isUnit_iff_ne_zero.2 (det_im_ne_zero Z.property),
     contDiffOn_complexStructureMatrix,
     isOpen_setOfPred_isUnit_det_toBlocks₂₁,
     fun J ↦ isUnit_det_toBlocks₂₁_of_compatible J.property,
     contDiffOn_ofComplexStructureMatrix⟩
+
 end Smooth
 
-/-! ### Index one -/
+/-! ### Genus one -/
 
-/-- For a type `ι` with one element and `Z = x + iy`, the complex structure `J(Z)` sends the
-first basis vector `(1, 0)` to `(x / y, 1 / y)`, that is, to `(x + i) / y` in the coordinates of
+/-- In genus one and for `Z = x + iy`, the complex structure `J(Z)` sends the first basis vector
+`(1, 0)` to `(x / y, 1 / y)`, that is, to `(x + i) / y` in the coordinates of
 `complexToRealEuclidean`. -/
-theorem complexStructure_single_inl [Unique ι] (Z : SiegelUpperHalfSpace ι) :
-    complexStructure Z (EuclideanSpace.single (Sum.inl default) 1) =
-      complexToRealEuclidean ι fun _ ↦
-        ((Z.re default default : ℂ) + Complex.I) / (Z.im default default : ℂ) := by
-  have hy : ((Z : Matrix ι ι ℂ) default default).im ≠ 0 :=
-    (posDef_iff_of_unique.1 Z.posDef_map_im).ne'
-  have h : ((Z : Matrix ι ι ℂ) default default).im⁻¹ = ((Z : Matrix ι ι ℂ) default default).im *
-      (((Z : Matrix ι ι ℂ) default default).im⁻¹ * ((Z : Matrix ι ι ℂ) default default).im⁻¹) := by
+theorem complexStructure_single_inl (Z : SiegelUpperHalfSpace 1) :
+    complexStructure Z (EuclideanSpace.single (Sum.inl 0) 1) =
+      complexToRealEuclidean (Fin 1) fun _ ↦
+        ((((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).re : ℂ) + Complex.I) /
+          (((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im : ℂ) := by
+  have hy : ((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im ≠ 0 :=
+    (mem_siegelUpperHalfSpace_one_iff.1 Z.property).ne'
+  have h : ((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im⁻¹ = ((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im *
+      (((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im⁻¹ * ((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im⁻¹) := by
     field_simp
   refine StdSpace.ext ?_ ?_ <;> ext i <;>
-    simp [Subsingleton.elim i default, StdSpace.x_apply, StdSpace.y_apply, toLpLin_apply,
-      complexStructureMatrix_coe, div_eq_mul_inv, h.symm]
+    simp [Subsingleton.elim i 0, StdSpace.x_apply, StdSpace.y_apply, toLpLin_apply,
+      complexStructureMatrix_def, div_eq_mul_inv, h.symm]
 
-/-- For a type `ι` with one element, the complex structure `J(Z)`, moved to `ℂ` along
-`(x, y) ↦ x + iy` (`StdSpace.equivComplex`), is tamed by the standard area form of `ℂ`: by Tau
-Ceti's `TauCeti.stdComplexSymplecticForm_tames_iff_im_pos`, this says that it sends `1` to
-`(x + i) / y`, whose imaginary part `1 / y` is positive. -/
-theorem stdComplexSymplecticForm_tames_transport_complexStructure [Unique ι]
-    (Z : SiegelUpperHalfSpace ι) :
+/-- In genus one, the complex structure `J(Z)`, moved to `ℂ` along `(x, y) ↦ x + iy`
+(`StdSpace.equivComplex`), is tamed by the standard area form of `ℂ`: by Tau Ceti's
+`TauCeti.stdComplexSymplecticForm_tames_iff_im_pos`, this says that it sends `1` to `(x + i) / y`,
+whose imaginary part `1 / y` is positive. -/
+theorem stdComplexSymplecticForm_tames_transport_complexStructure (Z : SiegelUpperHalfSpace 1) :
     stdComplexSymplecticForm.Tames
-      ((complexStructure Z).transport (StdSpace.equivComplex ι).toLinearEquiv) := by
-  have hy : 0 < Z.im default default := posDef_iff_of_unique.1 Z.posDef_im
+      ((complexStructure Z).transport (StdSpace.equivComplex (Fin 1)).toLinearEquiv) := by
+  have hy : 0 < ((Z : Matrix (Fin 1) (Fin 1) ℂ) 0 0).im :=
+    mem_siegelUpperHalfSpace_one_iff.1 Z.property
   rw [stdComplexSymplecticForm_tames_iff_im_pos, AlmostComplexStructure.transport_apply,
     LinearIsometryEquiv.coe_symm_toLinearEquiv, LinearIsometryEquiv.coe_toLinearEquiv,
-    StdSpace.equivComplex_symm_one, complexStructure_single_inl]
+    StdSpace.equivComplex_symm_one, Fin.default_eq_zero, complexStructure_single_inl]
   simpa [Complex.div_im] using hy
 
 end SiegelUpperHalfSpace

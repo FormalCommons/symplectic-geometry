@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold
@@ -120,9 +121,10 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
   have hK₁ : IsCompact K₁ := hK.inter_right isClosed_closedBall
   have hK₁U' : K₁ ⊆ U' := inter_subset_right.trans hrU'
   set g := e ∘ γ
-  have hg : ContDiffOn ℝ 1 g U' := hγ.contDiffOn_extChartAt_comp_inter (γ x₀)
   have hsrc {x : X} (hx : x ∈ U') : γ x ∈ e.source := by
     rw [extChartAt_source]; exact hx.2
+  have hg : ContDiffOn ℝ 1 g U' :=
+    (hγ.mono inter_subset_left).contDiffOn_extChartAt_comp fun _ ↦ hsrc
   have hgsymm {x : X} (hx : x ∈ U') : e.symm (g x) = γ x := e.left_inv (hsrc hx)
   -- The image `Q` of the piece in the chart, and an open `s ⊇ Q` with compact closure in `D`.
   set Q := g '' K₁

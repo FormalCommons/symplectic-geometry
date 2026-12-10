@@ -61,7 +61,7 @@ of continuous top forms over the compact `F` is additive and homogeneous
 `v` because the tangent spaces of `B` are finite-dimensional. It is smooth in `b`: by
 `TauCeti.isSmoothForm_iff_forall_contMDiffAt_trivializationAt_apply` it is enough to evaluate it
 on the frame of the tangent trivialization at each point, a family of vector fields that are smooth
-on its base set (`Bundle.Trivialization.contMDiffOn_section_symm`), and the integrals along them
+on its base set (`Bundle.Trivialization.contMDiffOn_section_symmL`), and the integrals along them
 are smooth there by the previous result.
 
 ## Main definitions
@@ -506,8 +506,7 @@ private theorem isSmoothForm_prodFiberIntegralRoughForm [T2Space F]
   let e := trivializationAt E (TangentSpace I) x
   have hX (i : Fin r) : ContMDiffOn I I.tangent ∞
       (fun y ↦ (⟨y, e.symmL ℝ y (v i)⟩ : TangentBundle I B)) e.baseSet :=
-    (e.contMDiffOn_section_symm subset_rfl contMDiffOn_const).congr
-      fun y hy ↦ by rw [e.symmL_apply hy]
+    e.contMDiffOn_section_symmL subset_rfl contMDiffOn_const
   simpa only [prodFiberIntegralRoughForm_apply, comp_def] using
     (contMDiffOn_integralTopForm_prodFiberIntegrand (n := ⊤) o α.isSmoothForm e.open_baseSet
       hX).contMDiffAt (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x)

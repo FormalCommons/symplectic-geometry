@@ -9,15 +9,15 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Geometry.Symplectic.Manifold.DuistermaatHeckman.Variation
+import TauCeti.Geometry.Symplectic.Manifold.DuistermaatHeckman.BasicForm
 
 /-!
 # Coupling forms
@@ -97,16 +97,18 @@ is `π^* (τ t)`, whose radical is the vertical line spanned by `X`
 `σ((X, 0), ∂_t) = -1`. Since the tangent spaces of `Set.Icc a b` are the whole model space at the
 endpoints too, the argument is the same on the boundary.
 
-The cohomological condition is proved with the homotopy operator
-`TauCeti.SmoothForm.homotopyOperator`. Pull `σ` back along `Φ (p, u) = (p, (1 - u) s + u t)`,
-from `P × [0, 1]`; the homotopy formula makes `β = h (Φ^* σ)` a primitive of
-`π^* (τ t - τ s)`, the difference of the end slices
-(`TauCeti.SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator`). The form `β` is invariant,
-since `Φ` intertwines the actions
-(`TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq`). The field `(X, 0)` is the
-Hamiltonian vector field of `-t` in Tau Ceti's sign `ι_X σ = d f`, and `-t` moves linearly
-along `Φ` with slope `-(t - s)`, so `β` takes the value `t - s` on `X`
-(`TauCeti.SmoothTwoForm.IsHamiltonianVectorField.homotopyOperator_mpullback_apply_eq_neg`), and
+The cohomological condition is Tau Ceti's
+`TauCeti.SmoothTwoForm.IsMomentMap.exists_mpullback_eq_add_mextDerivₗ`, the variation one-form of
+an equivariant homotopy along which a moment map moves linearly. That theorem is stated for left
+actions, so the proof lets the circle act on the left on the total space and on `P × [a, b]` by
+the maps of its right action, `z • x = x • z`, as local instances; on `P × [a, b]` the circle acts
+on the first factor only. The field `(X, 0)` is then the fundamental vector field of the
+period-one generator `ξ₁`, and it is the Hamiltonian vector field of `-t` in Tau Ceti's sign
+`ι_X σ = d f`, so `x ↦ -t ξ₁*` is a moment map, `ξ₁*` being the coordinate along `ξ₁`
+(`TauCeti.SmoothTwoForm.IsHamiltonianVectorField.isMomentMap_smul_circlePeriodOneCoord`). Along
+the equivariant map `Φ (p, u) = (p, (1 - u) s + u t)`, from `P × [0, 1]`, it moves linearly from
+`-s ξ₁*` to `-t ξ₁*`. Tau Ceti's theorem then gives an invariant one-form `β` on the total space
+with `d β = π^* (τ t - τ s)`, the difference of the end slices of `Φ^* σ`, that takes the value
 `(2π)⁻¹ (t - s)` on the fundamental field of `circleLieGenerator`. So for a connection form `α`,
 the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B`
 (`SymplecticGeometry.IsCircleConnectionForm.existsUnique_eq_add_mpullback`), and
@@ -117,8 +119,6 @@ the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Proposition 5.1.9 (coupling forms and their cohomological condition) and §2.7 (connection forms
   of circle bundles).
-* [R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §4 (the
-  homotopy operator).
 * J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form
   of the reduced phase space*, Invent. Math. 69 (1982), 259–268 (the variation of the classes of
   reduced forms, here `[τ t] - [τ s] = -(t - s) c₁(P)`).
@@ -391,86 +391,87 @@ private theorem contMDiff_segmentMap (s t : Set.Icc a b) :
       (segmentMap P s t) :=
   contMDiff_id.prodMap (contMDiff_const.convexComb contMDiff_const contMDiff_id)
 
-/-- The primitive `h (Φ^* σ)` of `π^* (τ t - τ s)`, for `Φ` the map
-`(p, u) ↦ (p, (1 - u) s + u t)` and `h` the homotopy operator. -/
-private def primitive
-    (σ : SmoothTwoForm ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) (ManifoldTotalSpace Circle P × Set.Icc a b))
-    (s t : Set.Icc a b) : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1 :=
-  SmoothForm.homotopyOperator
-    (SmoothForm.mpullback (segmentMap P s t) (contMDiff_segmentMap P s t) σ)
+/-! Tau Ceti's moment maps are stated for left actions. The circle acts on the left on the total
+space and on `P × [a, b]` by the maps of its right actions, `z • x = x • z`, which is possible as
+`Circle` is commutative; on `P × [a, b]` the right action is that of the first factor, the
+circle acting trivially on the interval. These actions are local instances of this section. -/
 
-/-- The homotopy formula along the segment: `d (h (Φ^* σ)) = π^* (τ t - τ s)`, since the slices
-of `σ` at the two ends are `π^* (τ t)` and `π^* (τ s)`. -/
-private theorem mextDerivₗ_primitive (h : IsCouplingForm σ τ) (s t : Set.Icc a b) :
-    mextDerivₗ (IB.prod (𝓡 1)) 1 (primitive σ s t) =
-      SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
-        (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff (τ t - τ s) := by
-  -- the end slices of `Φ^* σ` are the slices of `σ` at `s` and `t`
-  have hslice (u : Set.Icc (0 : ℝ) 1) (r : Set.Icc a b) (hu : Set.Icc.convexComb s t u = r) :
-      SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
-          (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff (τ r) =
-        SmoothForm.mpullback (fun p ↦ segmentMap P s t (p, u))
-          ((contMDiff_segmentMap P s t).comp (contMDiff_id.prodMk contMDiff_const)) σ := by
-    have hf : (fun p ↦ segmentMap P s t (p, u)) = fun p ↦ (p, r) :=
-      funext fun p ↦ by simp [segmentMap, hu]
-    rw [← h.mpullback_slice]
-    simp only [hf]
-  refine SmoothForm.mextDerivₗ_eq_iff.2
-    ((SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator h.isClosed (contMDiff_segmentMap P s t)
-      _ (hslice 0 s (by simp)) (hslice 1 t (by simp))).trans ?_).symm
-  rw [primitive, SmoothForm.coe_homotopyOperator]
+/-- The trivial right action of `Circle` on the interval. -/
+private abbrev intervalRightAction : MulAction Circleᵐᵒᵖ (Set.Icc a b) where
+  smul _ t := t
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
 
-/-- The primitive is invariant under the circle action, since `σ` is and `Φ` commutes with the
-action. -/
-private theorem mpullback_smul_primitive (h : IsCouplingForm σ τ) (s t : Set.Icc a b)
-    (z : Circle) :
-    SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
-      (contMDiff_const_smul (op z)) (primitive σ s t) = primitive σ s t := by
-  rw [SmoothForm.mpullback_eq_iff, primitive, SmoothForm.coe_homotopyOperator,
-    SmoothForm.coe_mpullback]
-  -- `Φ` intertwines `op z • ·` on the total space with the action on the first factor.
-  exact TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq
-    ((contMDiff_segmentMap P s t).mdifferentiable (by simp))
-    (SmoothForm.coe_mpullback _ (contMDiff_segmentMap P s t) σ ▸
-      (SmoothForm.mpullback _ (contMDiff_segmentMap P s t) σ).isSmoothForm.of_le (by simp))
-    ((contMDiff_const_smul (op z)).mdifferentiable (n := ∞) (by simp))
-    ((((contMDiff_const_smul (op z)).comp contMDiff_fst).prodMk contMDiff_snd).mdifferentiable
-      (n := ∞) (by simp))
-    ((SmoothForm.mpullback_eq_iff _).1 (h.mpullback_smul z)) fun _ _ ↦ rfl
+attribute [local instance] intervalRightAction
 
-/-- The primitive takes the value `(2π)⁻¹ (t - s)` on the fundamental vector field of `1`. -/
-private theorem primitive_apply_rightFundamentalVectorField (h : IsCouplingForm σ τ)
-    (s t : Set.Icc a b) (p : ManifoldTotalSpace Circle P) :
-    (primitive σ s t).val p ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p] =
-      (2 * Real.pi)⁻¹ * ((t : ℝ) - s) := by
-  -- `(X, 0)` is the Hamiltonian vector field of `-t`, in Tau Ceti's sign `ι_X σ = d f`
+/-- The left action of `Circle` on the total space, `z • x = x • z`. -/
+private abbrev totalSpaceLeftAction : MulAction Circle (ManifoldTotalSpace Circle P) :=
+  MulAction.compHom _ (opMulEquiv : Circle ≃* Circleᵐᵒᵖ).toMonoidHom
+
+/-- The left action of `Circle` on `P × [a, b]`, `z • (x, t) = (x • z, t)`. -/
+private abbrev prodLeftAction : MulAction Circle (ManifoldTotalSpace Circle P × Set.Icc a b) :=
+  MulAction.compHom _ (opMulEquiv : Circle ≃* Circleᵐᵒᵖ).toMonoidHom
+
+attribute [local instance] totalSpaceLeftAction prodLeftAction
+
+omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P]
+  [IsManifold IB ∞ B] [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left action on the total space is by the maps of the right one. -/
+private theorem isCentralScalar_totalSpace :
+    IsCentralScalar Circle (ManifoldTotalSpace Circle P) :=
+  ⟨fun _ _ ↦ rfl⟩
+
+omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P] [Fact (a < b)]
+  [IsManifold IB ∞ B] [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left action on `P × [a, b]` is by the maps of the right one. -/
+private theorem isCentralScalar_prod :
+    IsCentralScalar Circle (ManifoldTotalSpace Circle P × Set.Icc a b) :=
+  ⟨fun _ _ ↦ rfl⟩
+
+attribute [local instance] isCentralScalar_totalSpace isCentralScalar_prod
+
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left circle action on the total space is smooth. -/
+private theorem contMDiffSMul_totalSpace :
+    ContMDiffSMul (𝓡 1) (IB.prod (𝓡 1)) ∞ Circle (ManifoldTotalSpace Circle P) :=
+  ⟨PrincipalBundle.contMDiff_op_smul.comp (contMDiff_snd.prodMk contMDiff_fst)⟩
+
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left circle action on `P × [a, b]` is smooth. -/
+private theorem contMDiffSMul_prod :
+    ContMDiffSMul (𝓡 1) ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) ∞ Circle
+      (ManifoldTotalSpace Circle P × Set.Icc a b) :=
+  ⟨(PrincipalBundle.contMDiff_op_smul.comp
+    ((contMDiff_fst.comp contMDiff_snd).prodMk contMDiff_fst)).prodMk
+    (contMDiff_snd.comp contMDiff_snd)⟩
+
+attribute [local instance] contMDiffSMul_totalSpace contMDiffSMul_prod
+
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The field `(X, 0)` is the right fundamental vector field of the period-one generator for the
+right action of the circle on `P × [a, b]`. -/
+private theorem couplingField_eq_rightFundamentalVectorField :
+    couplingField IB P a b =
+      rightFundamentalVectorField ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) circlePeriodOneGenerator := by
+  funext x
+  have hM : MDifferentiableAt (𝓡 1) (IB.prod (𝓡 1)) (fun g : Circle ↦ op g • x.1) 1 :=
+    (PrincipalBundle.contMDiff_op_smul.comp (contMDiff_const.prodMk contMDiff_id)).mdifferentiableAt
+      (n := ∞) (by simp)
+  rw [rightFundamentalVectorField_prod_apply hM mdifferentiableAt_const, couplingField_def]
+  refine Prod.ext ?_ ?_
+  · rw [Manifold.prodVectorField_fst]
+  · rw [Manifold.prodVectorField_snd,
+      rightFundamentalVectorField_eq_zero_of_forall_op_smul_eq (x := x.2) (fun _ ↦ rfl)]; rfl
+
+/-- A coupling form has the moment map `x ↦ -t ξ₁*` for the left circle action on `P × [a, b]`,
+where `ξ₁*` is the coordinate along the period-one generator. -/
+private theorem isMomentMap [CompleteSpace EB] (h : IsCouplingForm σ τ) :
+    σ.IsMomentMap (InfinitesimalAction.fundamental (𝓡 1) Circle ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
+      (ManifoldTotalSpace Circle P × Set.Icc a b)) fun x ↦ (-(x.2 : ℝ)) • circlePeriodOneCoord := by
   have hH := h.isHamiltonianVectorField_couplingField
-  have hX : rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p = (2 * Real.pi)⁻¹ •
-      rightFundamentalVectorField (IB.prod (𝓡 1)) circlePeriodOneGenerator p := by
-    rw [rightFundamentalVectorField_circlePeriodOneGenerator, Pi.smul_apply, smul_smul,
-      inv_mul_cancel₀ (by positivity), one_smul]
-  -- along `Φ`, the function `-t` moves linearly with slope `-(t - s)`
-  have hv := hH.homotopyOperator_mpullback_apply_eq_neg (contMDiff_segmentMap P s t)
-    (a := -s) (b := -((t : ℝ) - s)) (p := p)
-    (v := rightFundamentalVectorField (IB.prod (𝓡 1)) circlePeriodOneGenerator p)
-    (fun q u ↦ ?_) (fun u ↦ ?_) (fun u ↦ ?_)
-  · rw [primitive, SmoothForm.coe_homotopyOperator, hX, ContinuousAlternatingMap.vecCons_smul,
-      hv, neg_neg, smul_eq_mul]
-  · simp only [segmentMap, Prod.map_snd, Set.Icc.coe_convexComb]
-    ring
-  · exact ((contMDiff_subtypeVal_Icc (n := 1)).comp contMDiff_snd).neg.mdifferentiableAt
-      one_ne_zero
-  · have hD : mfderiv ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
-        (segmentMap P s t) (p, u) =
-        (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) id p).prodMap
-          (mfderiv (𝓡∂ 1) (𝓡∂ 1) (Set.Icc.convexComb s t) u) :=
-      mfderiv_prodMap mdifferentiableAt_id
-        ((contMDiff_const.convexComb (n := 1) contMDiff_const contMDiff_id).mdifferentiable
-          one_ne_zero u)
-    rw [hD, couplingField_def]
-    -- the components of `prodMap` are the two maps, by definition
-    exact Prod.ext (by simp only [mfderiv_id]; rfl)
-      (map_zero (mfderiv (𝓡∂ 1) (𝓡∂ 1) (Set.Icc.convexComb s t) u))
+  rw [couplingField_eq_rightFundamentalVectorField] at hH
+  exact hH.isMomentMap_smul_circlePeriodOneCoord
+    ((contMDiff_subtypeVal_Icc.comp contMDiff_snd).neg)
 
 variable [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B]
 
@@ -483,24 +484,54 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
       -((t : ℝ) - s) • realFirstChernClass IB P := by
   obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := IB) (P := P)
   set c : ℝ := (2 * Real.pi)⁻¹ * ((t : ℝ) - s)
-  set β := primitive σ s t
+  -- along `Φ (p, u) = (p, (1 - u) s + u t)` the moment map `-t ξ₁*` moves linearly from `-s ξ₁*`
+  -- to `-t ξ₁*`, so Tau Ceti gives an invariant `β` with `Φ₁^* σ = Φ₀^* σ + d β`
+  -- the left action on `P × [a, b]` is `(x, t) ↦ (x • z, t)` by definition, so the invariance of
+  -- `σ` and the equivariance of `Φ` are those of the definition of a coupling form and of `Φ`
+  obtain ⟨β, hβinv, hβX, hdβ⟩ := h.isMomentMap.exists_mpullback_eq_add_mextDerivₗ h.isClosed
+    h.mpullback_smul (contMDiff_segmentMap P s t)
+    (c₀ := (-(s : ℝ)) • circlePeriodOneCoord) (c₁ := (-(t : ℝ)) • circlePeriodOneCoord)
+    (fun p u ↦ by
+      simp only [segmentMap, Prod.map_snd, Set.Icc.coe_convexComb]
+      module)
+    fun _ _ _ ↦ rfl
+  -- `β` takes the value `c` on the fundamental vector field of `circleLieGenerator`
+  have hβc (x : ManifoldTotalSpace Circle P) :
+      β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x] = c := by
+    rw [← fundamentalVectorField_eq_rightFundamentalVectorField, hβX]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply,
+      circlePeriodOneCoord_circleLieGenerator, smul_eq_mul, c]
+    ring
   -- `α + (β - c α)` is a connection form, so `β - c α` is the pull-back of a form `γ` on `B`
   have hα' : IsCircleConnectionForm (α + (β - c • α)) := by
     refine ⟨fun z ↦ ?_, fun x ↦ ?_⟩
-    · rw [map_add, map_sub, map_smul, hα.mpullback_op_smul, mpullback_smul_primitive h]
+    · rw [map_add, map_sub, map_smul, hα.mpullback_op_smul]
+      -- `z • x` is `op z • x` by the definition of the local left action
+      rw [show SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
+        (contMDiff_const_smul (op z)) β = β from hβinv z]
     · simp only [SmoothBundleForm.add_apply, SmoothBundleForm.sub_apply,
         SmoothBundleForm.smul_apply, add_apply,
         sub_apply, smul_apply,
         hα.apply_rightFundamentalVectorField]
-      simp [β, c, primitive_apply_rightFundamentalVectorField h]
+      simp [hβc]
   obtain ⟨γ, hγ, -⟩ := hα.existsUnique_eq_add_mpullback hα'
   have hβ := add_left_cancel hγ
+  -- the end slices of `Φ^* σ` are `π^* (τ s)` and `π^* (τ t)`
+  have hslice (u : Set.Icc (0 : ℝ) 1) (r : Set.Icc a b) (hu : Set.Icc.convexComb s t u = r) :
+      SmoothForm.mpullback (fun p ↦ segmentMap P s t (p, u))
+          ((contMDiff_segmentMap P s t).comp (contMDiff_id.prodMk contMDiff_const)) σ =
+        SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
+          (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff (τ r) := by
+    have hf : (fun p ↦ segmentMap P s t (p, u)) = fun p ↦ (p, r) :=
+      funext fun p ↦ by simp [segmentMap, hu]
+    rw [← h.mpullback_slice]
+    simp only [hf]
   -- so `τ t - τ s = c F + d γ`, by injectivity of the pull-back along `π`
   have hτ : τ t - τ s = c • hα.curvature + mextDerivₗ IB 1 γ := by
     refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_
-    rw [← mextDerivₗ_primitive h, map_add, map_smul, hα.mpullback_curvature,
-      ← SmoothForm.mextDerivₗ_mpullback, ← hβ]
-    simp [β, map_sub, map_smul]
+    rw [map_sub, ← hslice 1 t (by simp), ← hslice 0 s (by simp), hdβ, add_sub_cancel_left,
+      map_add, map_smul, hα.mpullback_curvature, ← SmoothForm.mextDerivₗ_mpullback, ← hβ]
+    simp [map_sub, map_smul]
   refine (hα.mk_sub_mk_eq_smul_realFirstChernClass_iff _ _ _).2 ?_
   rw [hτ, exactForms_succ]
   convert LinearMap.mem_range_self _ γ using 1

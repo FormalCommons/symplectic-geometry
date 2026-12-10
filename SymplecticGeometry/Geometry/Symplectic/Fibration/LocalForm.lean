@@ -810,13 +810,11 @@ component `σ(x)`: its value at `y` is the inverse of the flat map of `σ(x)` at
 (`TauCeti.SmoothTwoForm.eval₂_mixedVectorField`). -/
 def mixedVectorField (i : ι) (x : EB) (y : F) : TangentSpace IF y :=
   ((τ.smoothFiberComponent x).flat y).inverse
-    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IF y) ℝ (0 : Fin 1)).symm
-      (RoughForm.mixedComponent τ.val bs i x y))
+    ((RoughForm.mixedComponent τ.val bs i x).evalL y)
 
 theorem mixedVectorField_def (i : ι) (x : EB) (y : F) :
     τ.mixedVectorField bs i x y = ((τ.smoothFiberComponent x).flat y).inverse
-      ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IF y) ℝ (0 : Fin 1)).symm
-        (RoughForm.mixedComponent τ.val bs i x y)) :=
+      ((RoughForm.mixedComponent τ.val bs i x).evalL y) :=
   (rfl)
 
 /-- Where the fibre component `σ(x)` is nondegenerate, `Xᵢ(x)(y)` is the unique tangent vector
@@ -827,7 +825,7 @@ theorem mixedVectorField_eq_iff [FiniteDimensional ℝ EF] {x : EB}
       ∀ w, SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y v w =
         RoughForm.mixedComponent τ.val bs i x y ![w] := by
   rw [mixedVectorField_def, flat_inverse_apply_eq_iff (hσ.isInvertible_flat y)]
-  simp only [ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply, Matrix.vec_single_eq_const]
+  simp only [RoughForm.evalL_apply]
 
 /-- Where the fibre component `σ(x)` is nondegenerate, the contraction of `σ(x)` with the vector
 field `Xᵢ(x)` is the mixed component `αᵢ(x)`: `σ(x)(Xᵢ(x), w) = αᵢ(x)(w)`. -/

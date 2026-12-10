@@ -37,9 +37,11 @@ target of `Λ`, not only at `x`.
   is. It is the left-hand partner of Tau Ceti's `IsLocalDiffeomorphAt.comp_iff_right`, and
   combines Tau Ceti's `IsLocalDiffeomorphAt.of_comp_left` with Mathlib's
   `IsLocalDiffeomorphAt.comp`.
-* `MDifferentiableAt.of_comp_isLocalDiffeomorph`: a map continuous at a point is differentiable
-  there when its composite with a local diffeomorphism at the image point is. It is the
-  differentiable counterpart of Tau Ceti's `IsLocalDiffeomorphAt.comp_contMDiffWithinAt_iff`.
+* `IsLocalDiffeomorphAt.comp_mdifferentiableAt_iff`: composing on the left with a local
+  diffeomorphism at the image point, a map continuous at a point is differentiable there exactly
+  when the composite is. It is the differentiable counterpart of Tau Ceti's
+  `IsLocalDiffeomorphAt.comp_contMDiffAt_iff`, and follows the proof of Tau Ceti's
+  `IsLocalDiffeomorphAt.comp_contMDiffWithinAt_iff`.
 * `IsLocalDiffeomorphAt.exists_tendsto_eventually_eq_comp`: a map that tends to `f x` along a
   filter and is eventually differentiable, such as a curve, lifts through a local diffeomorphism
   `f` at `x` to a map that tends to `x` and is eventually differentiable.
@@ -134,16 +136,17 @@ theorem comp_iff_left {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
   ⟨fun h ↦ h.of_comp_left hg hf, fun h ↦ h.comp (hg := hg)⟩
 
 /-- Let `f` be a `C^n` local diffeomorphism at `g y`, with `n ≠ 0`, and let `g` be continuous at
-`y`. If `f ∘ g` is differentiable at `y`, so is `g`: near `y` it is the local inverse of `f`
-composed with `f ∘ g`. -/
-theorem _root_.MDifferentiableAt.of_comp_isLocalDiffeomorph {F' : Type*}
+`y`. Then `f ∘ g` is differentiable at `y` exactly when `g` is: near `y`, `g` is the local
+inverse of `f` composed with `f ∘ g`. -/
+theorem comp_mdifferentiableAt_iff {F' : Type*}
     [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] {G' : Type*} [TopologicalSpace G']
     {K : ModelWithCorners 𝕜 F' G'} {P : Type*} [TopologicalSpace P] [ChartedSpace G' P]
     {g : P → M} {y : P} (hf : IsLocalDiffeomorphAt I J n f (g y)) (hn : n ≠ 0)
-    (hg : ContinuousAt g y) (hfg : MDifferentiableAt K J (f ∘ g) y) :
-    MDifferentiableAt K I g y :=
-  ((hf.mdifferentiableAt_localInverse hn).comp y hfg).congr_of_eventuallyEq
-    (hf.localInverse_eventuallyEq_left.comp_tendsto hg).symm
+    (hg : ContinuousAt g y) :
+    MDifferentiableAt K J (f ∘ g) y ↔ MDifferentiableAt K I g y :=
+  ⟨fun hfg ↦ ((hf.mdifferentiableAt_localInverse hn).comp y hfg).congr_of_eventuallyEq
+    (hf.localInverse_eventuallyEq_left.comp_tendsto hg).symm,
+    fun h ↦ (hf.mdifferentiableAt hn).comp y h⟩
 
 open Filter Topology in
 /-- **Lifting through a local diffeomorphism.** Let `f` be a `C^n` local diffeomorphism at `x`,

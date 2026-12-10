@@ -11,7 +11,7 @@ import TauCeti.Topology.VectorBundle.Riemannian.Comparison
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Topology.Compactness.Compact
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Small perturbations of gradient-like vector fields along a compact set
@@ -245,7 +245,7 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
       g.toContinuousRiemannianMetric hKc
   simp only [ContMDiffRiemannianMetric.toContinuousRiemannianMetric_inner] at hgC
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g'.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
     (I := 𝓘(ℝ, E)) (M := M)
   -- The squared norm of the gradient for `g'` is positive at `y`, and continuous there.
   have hGy : 0 < ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2 := by

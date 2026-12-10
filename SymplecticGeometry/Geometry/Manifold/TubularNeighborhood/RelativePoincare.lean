@@ -252,12 +252,11 @@ theorem exists_smoothForm_relative_primitive_of_isOpen (f : SmoothEmbedding J I 
   let V : Opens M := ⟨U, hU⟩
   let P : Opens Q := ⟨f ⁻¹' U, hU.preimage f.contMDiff.continuous⟩
   let g : SmoothEmbedding J I ∞ P V :=
-    (f.compLocalDiffeomorph Subtype.val isLocalDiffeomorph_subtype_val
-      Topology.IsEmbedding.subtypeVal).codRestrict V fun p ↦ by
-        rw [compLocalDiffeomorph_apply]
-        exact p.property
+    (f.restrictOpens P).codRestrict V fun p ↦ by
+      rw [restrictOpens_apply]
+      exact p.property
   have hg (p : P) : (g p : M) = f p := by
-    rw [val_codRestrict_apply, compLocalDiffeomorph_apply]
+    rw [val_codRestrict_apply, restrictOpens_apply]
   let η := SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal θ
   have hηx (x : V) : η.val x = θ.val x := by
     rw [SmoothForm.coe_mpullback]

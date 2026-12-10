@@ -18757,15 +18757,13 @@ from `J'` on `O` by issue 19f1.
    the structure whose Cayley coordinate relative to `J₁` is
    `κ p • cayley (J₁ p) (J_G p)` on `T`, and `J₁` elsewhere: Tau
    Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.cutoffInterp` and
-   `contMDiff_cutoffInterp`, which ask the target structure to be
-   compatible, but whose construction and smoothness use only that it
-   is tame (`Compatible.cayleyInterp` takes a tame structure). The
-   library adapts them to a tame target in
+   `contMDiff_cutoffInterp`, which take a tame target structure. The
+   library bundles them into a smooth structure in
    `Geometry/Symplectic/Manifold/AlmostComplex/CayleyCutoff.lean`, as
    `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff`, with the lemmas that
    it is `J₀` where the weight is `0` or where the target is `J₀`
-   (`Compatible.cayleyInterp_self`), and the target where the weight
-   is `1`. Put
+   (`IsNondegenerate.cutoffInterp_of_eq`), and the target where the
+   weight is `1`. Put
    `Z₁ = tsupport κ ∩ G '' {(x, y) ∈ N | x ∈ closure P₃}`. It is
    compact, being a relatively closed subset of `G '' N` inside the
    compact `tsupport κ ⊆ G '' N`, and `J₁' = J₁` off `Z₁`: off

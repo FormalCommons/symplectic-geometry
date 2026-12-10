@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Homotopy
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
@@ -104,7 +104,7 @@ theorem eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   filter_upwards
     [eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc
       hα hρ₀ hη hs₀ hs₁ ht] with k ⟨hjoint, hslice⟩

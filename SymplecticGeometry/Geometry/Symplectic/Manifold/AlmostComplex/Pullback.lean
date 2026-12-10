@@ -14,8 +14,7 @@ import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 
 For a smooth diffeomorphism `φ : M → N`, an almost complex structure `J` on `N` and one `K` on
 `M`, the inverse `φ⁻¹` pulls `K` back to `J` exactly when `φ` pulls `J` back to `K`
-(`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`). This complements Tau Ceti's
-`pullback_refl` and `pullback_trans`, from which it follows, and Tau Ceti's special cases
+(`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`). It follows from Tau Ceti's
 `pullback_symm_pullback` and `pullback_pullback_symm`, which say that the two pull-backs undo each
 other.
 
@@ -83,8 +82,8 @@ to `K`. -/
 theorem pullback_symm_eq_iff (φ : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostComplexStructure I' N}
     {K : SmoothAlmostComplexStructure I M} : K.pullback φ.symm = J ↔ J.pullback φ = K := by
   constructor <;> rintro rfl
-  · rw [← pullback_trans, Diffeomorph.self_trans_symm, pullback_refl]
-  · rw [← pullback_trans, Diffeomorph.symm_trans_self, pullback_refl]
+  · exact pullback_pullback_symm φ K
+  · exact pullback_symm_pullback φ J
 
 /-- The inverse of a diffeomorphism `φ` is pseudoholomorphic from `J` to the pull-back `φ^* J`. -/
 theorem isPseudoholomorphic_symm_pullback (φ : M ≃ₘ⟮I, I'⟯ N)

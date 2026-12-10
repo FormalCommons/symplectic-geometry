@@ -76,8 +76,8 @@ fourth.
     they are families over $\lambda$ of fields on the closed manifold $P$.
     The Moser problem is moved to the boundaryless `P × ℝ`. A closed form
     $\omega$ on $P\times[a,b]$ is $\mathrm{pr}^*\iota_a^*\omega+d(K\omega)$,
-    where $K$ is the library's homotopy operator
-    (`TauCeti.SmoothForm.homotopyOperator`, which allows a source with
+    where $K$ is the homotopy operator
+    (`TauCeti.homotopyOperatorₗ`, which allows a source with
     boundary) composed with the pull-back by the contraction
     $((p,\lambda),s)\mapsto(p,a+s(\lambda-a))$. The one-form $K\omega$ has
     no $d\lambda$ component, so it is determined by its slices, and the
@@ -210,7 +210,10 @@ and `τ : Set.Icc a b → SmoothTwoForm IB B`:
 - `IsCouplingForm.mk_sub_mk_eq_neg_smul_realFirstChernClass (h)`: the page's condition,
   `mk (τ λ) - mk (τ ν) = -((λ : ℝ) - ν) • realFirstChernClass IB P` for all
   $\lambda,\nu$. Proof: along the segment $s\mapsto(p,\nu+s(\lambda-\nu))$
-  Tau Ceti's `SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator` writes
+  Tau Ceti's `SmoothTwoForm.IsMomentMap.exists_mpullback_eq_add_mextDerivₗ`,
+  applied with the moment map $-\lambda\xi_1^*$ of the left circle action by
+  the maps of the right one
+  (`IsHamiltonianVectorField.isMomentMap_smul_circlePeriodOneCoord`), writes
   $\pi^*(\tau_\lambda-\tau_\nu)$, the difference of the two slices, as
   $d\beta$ for an invariant one-form $\beta$ on $P$ with
   $\beta(X)=\lambda-\nu$. By the affine structure of connection forms
@@ -288,7 +291,7 @@ Proof:
 1. $\delta=\omega_1-\omega_0$ is closed, invariant, has zero slices and
    $\iota_X\delta=0$. With the contraction $c$ above,
    $\sigma=K\delta$ (the homotopy operator of $c^*\delta$) has
-   $d\sigma=\delta$ (`mextDerivₗ_homotopyOperator`, as the slice at $a$
+   $d\sigma=\delta$ (`mextDerivₗ_homotopyOperatorₗ`, as the slice at $a$
    vanishes), is invariant because $c$ is equivariant, has no
    $d\lambda$ component, and $\sigma(X)=0$.
 2. $\omega_s=\omega_0+s\delta$ is a coupling form for every $s$

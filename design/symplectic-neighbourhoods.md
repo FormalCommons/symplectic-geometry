@@ -456,7 +456,8 @@ nothing symplectic, so it sits with the manifold topic, beside Tau Ceti's
   IsContMDiffDistribution I ∞ k D) (h₁ : finrank ℝ F₁ = k) (h₂ : finrank ℝ
   E = k + finrank ℝ F₂) (x : M)`, with `[BoundarylessManifold I M]`: a
   `PartialDiffeomorph` `Φ` into `F₁ × F₂` with `x` in its source,
-  `Φ x = 0`, the unit ball in its target, and `(dΦ_y v).2 = 0 ↔ v ∈ D y`
+  `Φ x = 0`, the unit ball in its target, and
+  `(D y).map (mfderiv … Φ y).toLinearMap = LinearMap.ker (LinearMap.snd ℝ F₁ F₂)`
   on its source. Route: Tau Ceti's `exists_flatChart`, a splitting of the
   model space along the flat subspace, and `Diffeomorph.smulAdd`.
 
@@ -552,14 +553,11 @@ $K=0$, the comparison theorem's conclusion is the equality. Milestone:
 
 ### `Geometry/Manifold/VectorBundle/ZeroSection.lean`
 
-At Tau Ceti's path, which has `zeroSectionTangentEquiv`. The embedding is the
-library's own definition, so it is in `SymplecticGeometry.Bundle`:
-`SymplecticGeometry.Bundle.zeroSectionEmbedding F V hn :
-TauCeti.SmoothEmbedding IB (IB.prod 𝓘(ℝ, F)) n B (TotalSpace F V)` for a
-`C^n` vector bundle (`hn : 1 ≤ n`) with finite-dimensional fibre over a boundaryless base.
-It bundles Tau Ceti's `Bundle.isSmoothEmbedding_zeroSection`.
-API: `coe_zeroSectionEmbedding` (it is `zeroSection F V`),
-and `TauCeti.Bundle.isClosed_range_zeroSection`, about Mathlib's zero section.
+At Tau Ceti's path, which has `zeroSectionTangentEquiv`. The zero section as a
+smooth embedding is Tau Ceti's `Bundle.zeroSectionSmoothEmbedding V hn`, with
+`Bundle.coe_zeroSectionSmoothEmbedding` (it is `zeroSection F V`), in
+`TauCeti/Geometry/Manifold/SmoothEmbedding/LeftInverse.lean`. This file has
+`TauCeti.Bundle.isClosed_range_zeroSection`, about Mathlib's zero section.
 
 ### `Geometry/Symplectic/Neighborhood/Lagrangian.lean`
 
@@ -570,7 +568,7 @@ the milestone. For a Lagrangian `f : SmoothEmbedding J I ∞ L M`:
 restriction of `ω` back to the restriction of
 `TauCeti.CotangentBundle.symplecticForm J L`, which is
 $-d\lambda_{\mathrm{can}}$, the page's sign. Route: the comparison theorem
-for `f₀ = zeroSectionEmbedding` (Lagrangian by Tau Ceti's
+for `f₀ = Bundle.zeroSectionSmoothEmbedding` (Lagrangian by Tau Ceti's
 `TauCeti.CotangentBundle.isLagrangianMap_zeroSection`) and `f₁ = f`, with `L = 0`. Both restricted
 forms are `0`. The dimensions agree by Tau Ceti's
 `IsLagrangianMap.two_mul_finrank`. Milestone:

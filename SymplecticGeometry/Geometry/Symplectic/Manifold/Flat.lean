@@ -24,7 +24,7 @@ fields smooth only near a set, and to families of two-forms along a map.
 * `TauCeti.SmoothTwoForm.flat_smul`: the flat map of `c • σ` is `c` times that of `σ`.
 * `TauCeti.SmoothTwoForm.interior_flat_inverse_apply`: `ι_{(σ♭)⁻¹ c} σ = c` at a point where
   `σ♭` is invertible, and
-  `TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`, the identity of
+  `TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_evalL`, the identity of
   rough one-forms for a nondegenerate `σ`.
 * `TauCeti.SmoothTwoForm.eq_zero_of_forall_val_apply_eq_zero`: at a point where `σ♭` is
   injective, the only vector `v` with `σ_x(v, ·) = 0` is `0`.
@@ -116,14 +116,13 @@ theorem flat_inverse_apply_eq_iff {x : M} (hx : (σ.flat x).IsInvertible)
   simp only [flat_apply, eq_comm]
 
 /-- For a nondegenerate two-form `σ` on a finite-dimensional manifold and a rough one-form `β`,
-the vector field `x ↦ (σ♭_x)⁻¹ β_x`, with `β_x` read as a covector, contracts with `σ` to `β`. -/
-theorem IsNondegenerate.interior_flat_inverse_ofSubsingleton [FiniteDimensional ℝ E]
+the vector field `x ↦ (σ♭_x)⁻¹ β_x`, with `β_x` the covector `β.evalL x`, contracts with `σ`
+to `β`. -/
+theorem IsNondegenerate.interior_flat_inverse_evalL [FiniteDimensional ℝ E]
     (h : σ.IsNondegenerate) (β : RoughForm I M ℝ 1) :
-    RoughForm.interior (fun x ↦ (σ.flat x).inverse
-      ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0).symm (β x)))
-        σ.val = β :=
+    RoughForm.interior (fun x ↦ (σ.flat x).inverse (β.evalL x)) σ.val = β :=
   funext fun x ↦ (interior_flat_inverse_apply σ _ (h.isInvertible_flat x)).trans
-    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0).apply_symm_apply _)
+    (RoughForm.ofSubsingleton_evalL β x)
 
 /-- On a finite-dimensional manifold, let `σ` be a two-form that is nondegenerate at `x`: the
 only vector `v` with `σ_x(v, w) = 0` for all `w` is `0`. Then every covector `c` at `x` is

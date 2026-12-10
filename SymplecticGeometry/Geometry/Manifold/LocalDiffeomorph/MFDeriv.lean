@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -509,7 +508,8 @@ theorem differentiableAt_chartAt_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) �
     (hn : 1 ≤ n) {p : F} (hp : p ∈ Φ.source) {x : M'} (hx : Φ p ∈ (chartAt E x).source) :
     DifferentiableAt 𝕜 (chartAt E x ∘ Φ) p :=
   have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
-    simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp_inter x
+    simpa using ((Φ.contMDiffOn.of_le hn).mono Set.inter_subset_left).contDiffOn_extChartAt_comp
+      (α := x) fun _ hy ↦ by simpa using hy.2
   (h.contDiffAt ((Φ.isOpen_inter_preimage
     (chartAt E x).open_source).mem_nhds ⟨hp, hx⟩)).differentiableAt one_ne_zero
 
@@ -584,7 +584,8 @@ theorem continuousAt_fderiv_chartAt_comp_symm (Φ : PartialDiffeomorph 𝓘(𝕜
     ⟨Φ.map_target hy, by
       rwa [Set.mem_preimage, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.right_inv hy]⟩
   have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
-    simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp_inter x
+    simpa using ((Φ.contMDiffOn.of_le hn).mono Set.inter_subset_left).contDiffOn_extChartAt_comp
+      (α := x) fun _ hy ↦ by simpa using hy.2
   exact ((h.continuousOn_fderiv_of_isOpen ho le_rfl).continuousAt (ho.mem_nhds hmem)).comp
     (Φ.toOpenPartialHomeomorph.continuousAt_symm hy)
 

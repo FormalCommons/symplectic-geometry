@@ -62,7 +62,8 @@ No statement of this part is one that the authors' errata
   and `homotopyOperator_mpullback_prodMap_id_of_isSmoothForm` (naturality
   along `g × id` for any differentiable `g`, slice inclusions included). All
   hold on manifolds with boundary or corners, which the cylinder over
-  `unitInterval × W` is. Tau Ceti has no linear map on smooth forms for it.
+  `unitInterval × W` is. On smooth forms it is the linear map
+  `TauCeti.homotopyOperatorₗ`, with `homotopyOperatorₗ_apply`.
 - **Extension across a boundary.** `TauCeti.HalfSpaceExtension`
   (`Analysis/Sobolev/Trace/Reflection/HalfSpace.lean`) has Hestenes' reflection
   with `K` terms, `exists_contDiff_extension_halfSpace`, which is `C^n` only
@@ -458,43 +459,42 @@ Named like Tau Ceti's file; in `TauCeti`.
 
 Named like Tau Ceti's file; in `TauCeti`.
 
-- `TauCeti.SmoothForm.homotopyOperator : SmoothForm (I.prod (𝓡∂ 1))
-  (M × Icc (0 : ℝ) 1) F (k + 1) →ₗ[ℝ] SmoothForm I M F k`,
-  the operator `TauCeti.homotopyOperator` with `IsSmoothForm.homotopyOperator`
-  and `homotopyOperator_add`, with `coe_homotopyOperator` and
-  `mextDerivₗ_homotopyOperator` (for a closed form, and a complete `F`).
+- Tau Ceti's `TauCeti.homotopyOperatorₗ : SmoothForm (I.prod (𝓡∂ 1))
+  (M × Icc (0 : ℝ) 1) F (k + 1) →ₗ[ℝ] SmoothForm I M F k`, with
+  `homotopyOperatorₗ_apply`; this file has
+  `mextDerivₗ_homotopyOperatorₗ` (for a closed form, and a complete `F`).
 
 ### `Geometry/Manifold/DifferentialForm/SmoothFamily/HomotopyOperator.lean`
 
-- `SymplecticGeometry.IsSmoothFamily.homotopyOperator`: for a smooth family
+- `SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ`: for a smooth family
   $\alpha_t$ of `(k + 1)`-forms on `M' × Icc 0 1` over any parameter manifold
   `N`, with a complete coefficient space, the family $t\mapsto h\alpha_t$ of
   `k`-forms on `M'` is smooth. A form $\Omega$ on `N × (M' × Icc 0 1)` with
   slices $\alpha_t$ is pulled back along $((t,x),s)\mapsto(t,(x,s))$ on
   $(N\times M')\times[0,1]$, and the homotopy operator of that cylinder has
   the slices $h\alpha_t$ by
-  `SmoothForm.mpullback_homotopyOperator` applied to the slice inclusions.
-- `SymplecticGeometry.preservesSmoothFamilies_homotopyOperator_mpullback`:
+  `SmoothForm.mpullback_homotopyOperatorₗ` applied to the slice inclusions.
+- `SymplecticGeometry.preservesSmoothFamilies_homotopyOperatorₗ_mpullback`:
   for a smooth `F : M' × Icc 0 1 → M`, a complete coefficient space and a
   submodule `D` of the forms on `M`, the map
   $\omega\mapsto h(F^*\omega)$ on `D` takes smooth families to smooth
-  families, as a corollary of `IsSmoothFamily.homotopyOperator` through
+  families, as a corollary of `IsSmoothFamily.homotopyOperatorₗ` through
   `IsSmoothFamily.mpullback`. The
   file imports `SmoothFamily/Map.lean` and `DifferentialForm/HomotopyOperator.lean`.
 
 ### `Geometry/Manifold/DifferentialForm/SmoothFamily/Poincare.lean`
 
-- `SymplecticGeometry.isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq`:
+- `SymplecticGeometry.isSmoothFamily_homotopyOperatorₗ_mpullback_and_mextDerivₗ_eq`:
   for a smooth contraction `Φ : M × unitInterval → M` of `M` to `c` and a
   smooth family $\alpha_t$ of closed `(k + 1)`-forms with a complete
   coefficient space, over any parameter manifold, $t\mapsto h(\Phi^*\alpha_t)$
   is a smooth family and $d\,h(\Phi^*\alpha_t)=\alpha_t$, by
-  `IsSmoothFamily.homotopyOperator` and
-  `SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`; with the
+  `IsSmoothFamily.homotopyOperatorₗ` and
+  `SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction`; with the
   corollary `IsSmoothlyContractible.exists_isSmoothFamily_mextDerivₗ_eq`.
 - `SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex`, the
-  parametric radial primitives, through `StarConvex.lineContraction` of
-  `DeRham/GoodCover/Basic.lean`: they also vanish at each point where the
+  parametric radial primitives, through Tau Ceti's `StarConvex.opensContraction`:
+  they also vanish at each point where the
   form vanishes along the segment from the centre, and are `0` where the form
   is. *Isotopy extension* uses them for the ball extension. The file imports
   `SmoothFamily/HomotopyOperator.lean` and `DeRham/GoodCover/Basic.lean`.
@@ -678,7 +678,7 @@ For `[IsManifold I ∞ M]`:
   constant along the contraction, by `mem_closedForms_zero_iff`), a space of
   dimension one; in positive degree `space = ⊥`, `proj = 0` and `primitive`
   is $z\mapsto h(F^*z)$, which takes smooth families to smooth families by
-  `preservesSmoothFamilies_homotopyOperator_mpullback`.
+  `preservesSmoothFamilies_homotopyOperatorₗ_mpullback`.
 
 ### `Geometry/Manifold/DeRham/MayerVietoris.lean`
 

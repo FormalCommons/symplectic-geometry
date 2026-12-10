@@ -73,6 +73,9 @@ first statement: a map `f : M → N` with `f (x • g) = g • f x`, from a righ
 sends the right fundamental vector field of `ξ` at `x` to the fundamental vector field of `ξ` at
 `f x`. Its proof is that of Tau Ceti's
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`, the case of two right actions.
+When a left action on `M` is given by the maps of a right one, `g • x = op g • x`, as a commutative
+group can act, the two have the same fundamental vector fields
+(`TauCeti.fundamentalVectorField_eq_rightFundamentalVectorField`).
 
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` treats the power maps of any
 Lie group `G`, commutative or not: a map with `f (x • g) = f x • g ^ k` multiplies the right
@@ -92,11 +95,6 @@ with the varying `ξ` in place of the constant one. It pushes the field
 `(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_mk_zero`. Composing with a
 `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
 `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
-
-`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero` is the velocity at time zero of the orbit
-curve `t ↦ exp (t ξ) • x` of a `C¹` left action: it is `ξ_M(x)`. It is Tau Ceti's
-`TauCeti.isMIntegralCurve_mulInvariantExp_smul_smul` at `t = 0`, and the counterpart for left
-actions of Tau Ceti's `TauCeti.tangentMap_op_mulInvariantExp_smul_zero`.
 -/
 
 public section
@@ -339,6 +337,20 @@ theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul {f : M → N}
   rw [fundamentalVectorField_apply, rightFundamentalVectorField_apply, ← hcomp]
   exact (mfderiv_comp_apply_of_eq (1 : G) hf horbit (by simp) ξ).symm
 
+/-- **A left action by the maps of a right action has its fundamental vector fields.** If `G`
+acts on `M` on the left and on the right by the same maps, `op g • x = g • x` for every `g`
+(`IsCentralScalar G M`), then the fundamental vector field of `ξ` for the left action is the
+right fundamental vector field of `ξ`. -/
+theorem fundamentalVectorField_eq_rightFundamentalVectorField [MulAction G M]
+    [IsCentralScalar G M] (ξ : GroupLieAlgebra I G) :
+    fundamentalVectorField I' ξ =
+      (rightFundamentalVectorField I' ξ : ∀ x : M, TangentSpace I' x) := by
+  funext x
+  have h : (fun g : G ↦ g • x) = fun g ↦ op g • x := funext fun g ↦ (op_smul_eq_smul g x).symm
+  rw [fundamentalVectorField_apply, rightFundamentalVectorField_apply, h]
+  -- the two sides differ only in the point `1 • x` or `x` whose tangent space, `E'`, holds them
+  rfl
+
 end TauCeti
 
 end RightToLeft
@@ -485,35 +497,5 @@ theorem _root_.ContMDiff.contMDiff_prod_fundamentalVectorField [ContMDiffSMul I 
 end TauCeti
 
 end Smoothness
-
-section OrbitVelocity
-
-namespace TauCeti
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I (minSmoothness ℝ 3) G]
-  [T2Space G] [BoundarylessManifold I G]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction G M] [ContMDiffSMul I I' 1 G M]
-
-/-- **Velocity of an orbit at time zero.** For a `C¹` left action, the curve
-`t ↦ exp (t ξ) • x` has derivative `ξ_M(x)` at `t = 0`. -/
-theorem hasMFDerivAt_mulInvariantExp_smul_smul_zero (ξ : GroupLieAlgebra I G) (x : M) :
-    HasMFDerivAt 𝓘(ℝ) I' (fun t : ℝ ↦ mulInvariantExp (t • ξ) • x) 0
-      ((1 : ℝ →L[ℝ] ℝ).smulRight (fundamentalVectorField I' ξ x)) := by
-  have h := isMIntegralCurve_mulInvariantExp_smul_smul (I' := I') ξ x 0
-  beta_reduce at h
-  -- The point `exp (0 • ξ) • x` is `x`; it is generalized first, since the derivative lies in the
-  -- tangent space at that point.
-  generalize hy : mulInvariantExp ((0 : ℝ) • ξ) • x = y at h
-  rw [zero_smul, mulInvariantExp_zero, one_smul] at hy
-  subst hy
-  exact h
-
-end TauCeti
-
-end OrbitVelocity
 
 end

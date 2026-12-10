@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.GroupAction.InvariantCutoff
 import TauCeti.Topology.Algebra.Support
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
@@ -92,7 +93,7 @@ theorem exists_smul_invariant_cutoff (Φ : PartialDiffeomorph 𝓘(ℝ, V) I V M
       isClosed_closedBall).2 (fun z hz ↦ h0 _ (by simpa [abs_norm] using hz))
   have hcK : IsCompact (tsupport fun z : V ↦ h ‖z‖) :=
     (isCompact_closedBall 0 b).of_isClosed_subset (isClosed_tsupport _) hcb
-  refine ⟨ρ, Φ.contMDiff_indicator_comp_symm hc.contMDiff hcK (hcb.trans hb), fun x ↦ ?_,
+  refine ⟨ρ, Φ.symm.contMDiff_indicator_comp hc.contMDiff hcK (hcb.trans hb), fun x ↦ ?_,
     fun g x ↦ ?_, ?_,
     (Φ.tsupport_indicator_comp_symm_subset hcK (hcb.trans hb)).trans (image_mono hcb)⟩
   · by_cases hxt : x ∈ Φ.target

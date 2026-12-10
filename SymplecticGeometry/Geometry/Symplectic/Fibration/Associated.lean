@@ -348,7 +348,9 @@ theorem weinsteinForm_apply [CompleteSpace EF] [MulAction G F] [ContMDiffSMul IG
   simp only [LinearMap.neg_apply] at hc
   rw [weinsteinForm_def, SmoothBundleForm.add_apply, add_apply,
     mextDerivₗ_momentPairing_apply,
-    gaugeCurvature_val _ (fun a b ↦ GroupLieAlgebra.bracketL_swap b a)]
+    gaugeCurvature_val _
+      (fun a b : EG ↦
+        Lie.skew_of_eq_lie (I := IG) (G := G) GroupLieAlgebra.bracketL_apply_eq_lie a b)]
   -- `μ p.2` is linear on `𝔤`, not on the model space `EG` where the values of `A` lie: split the
   -- sum through `momentMapCLM`, which is linear on `EG`.
   simp only [← momentMapCLM_apply μ hμs]
@@ -907,7 +909,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
                 p).toContinuousLinearMap +
             (ContinuousLinearMap.toSpanSingleton ℝ
               (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
-              (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm (α.val p.1)).comp
+              ((RoughForm.evalL α.val p.1).comp
                 ((ContinuousLinearMap.fst ℝ _ _).comp
                   (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                     p).toContinuousLinearMap))) +
@@ -925,7 +927,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
   · -- The two arguments of `σ_v`.
     congr 1
     ext i
-    fin_cases i <;> simp [Matrix.vec_single_eq_const, smul_circleLieGeneratorModel,
+    fin_cases i <;> simp [smul_circleLieGeneratorModel,
       fundamentalVectorField_smul]
   · -- The curvature term.
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,

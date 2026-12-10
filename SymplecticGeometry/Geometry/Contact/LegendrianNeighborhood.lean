@@ -385,9 +385,8 @@ theorem exists_diffeomorph_opens_mpullback_eq_neg_contactization [I.Boundaryless
   -- The frame change by `-1`, `(q, p, z) ↦ (q, -p, -z)`, pulls `dz - λ` back to `λ - dz`.
   let σ := CotangentBundle.connectionFrameChange J (M := L) (contMDiff_const (c := (-1 : ℝ)))
     fun _ ↦ by norm_num
-  have hd : mextDeriv (RoughForm.ofFunction J (fun _ : L ↦ (-1 : ℝ))) = 0 := by
-    funext x
-    exact mextDeriv_ofFunction_apply_eq_zero_iff.2 (mfderiv_const ..)
+  have hd : mextDeriv (RoughForm.ofFunction J (fun _ : L ↦ (-1 : ℝ))) = 0 :=
+    funext fun _ ↦ mextDeriv_ofFunction_eq_zero_of_eventuallyEq_const (r := -1) .rfl
   obtain ⟨U, V, Ψ, hΨ, hΨα⟩ := PartialDiffeomorph.exists_diffeomorph_opens_mpullback_eq
     σ.isLocalDiffeomorph σ.injective φ
     (τ := -(CotangentBundle.liouvilleForm J L).contactization) fun x hx ↦ by

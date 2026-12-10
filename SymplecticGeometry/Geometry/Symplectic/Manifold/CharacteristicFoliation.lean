@@ -177,8 +177,8 @@ characteristic submersion of `σ` on `U`. -/
 private theorem exists_isCharacteristicSubmersion_of_partialDiffeomorph
     (σ : SmoothForm I M ℝ 2) (Φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞) {x : M}
     (hx : x ∈ Φ.source) (h0 : Φ x = 0) (hball : Metric.ball 0 1 ⊆ Φ.target)
-    (hker : ∀ y ∈ Φ.source, ∀ v : TangentSpace I y,
-      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y v).2 = 0 ↔ v ∈ LinearMap.ker (σ.bilinFormAt y)) :
+    (hker : ∀ y ∈ Φ.source, (LinearMap.ker (σ.bilinFormAt y)).map
+      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap = LinearMap.ker (LinearMap.snd ℝ F₁ F₂)) :
     ∃ (U : Opens M) (hxU : x ∈ U) (Ψ : U ≃ₘ^∞⟮I, 𝓘(ℝ, F₁ × F₂)⟯
         (⟨Metric.ball 0 1 ×ˢ Metric.ball 0 1, Metric.isOpen_ball.prod Metric.isOpen_ball⟩ :
           Opens (F₁ × F₂))),
@@ -228,7 +228,7 @@ private theorem exists_isCharacteristicSubmersion_of_partialDiffeomorph
   · ext v
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hderiv,
       SmoothTwoForm.bilinFormAt_mpullback_subtype_val]
-    exact hker u (huΦ u) v
+    exact Φ.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd (by simp) (huΦ u) (hker u (huΦ u)) v
 
 /-- **Characteristic charts.** Let `σ` be a closed two-form on a boundaryless manifold of dimension
 `k + 2r` whose kernels all have dimension `k`. Every point `x` has an open neighbourhood `U` with a

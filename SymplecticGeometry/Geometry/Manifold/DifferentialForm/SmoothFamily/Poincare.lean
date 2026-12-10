@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.HomotopyOperator
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.OpensModelSpace
 
 /-!
 # The Poincaré lemma for smooth families of forms
@@ -19,17 +20,17 @@ values in a Banach space, over any parameter manifold `N`
 (`SymplecticGeometry.IsSmoothFamily`). Then the forms `β_t = h (Φ^* α_t)`, the homotopy
 operator after pullback along `Φ`, form a smooth family
 (`SymplecticGeometry.IsSmoothFamily.mpullback` and
-`SymplecticGeometry.IsSmoothFamily.homotopyOperator`), and they are primitives of the `α_t`
-(`TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`).
+`SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ`), and they are primitives of the `α_t`
+(`TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction`).
 
 On an open set `U` of a real normed space, star-convex about `c`, the contraction is the
-straight-line contraction `(x, s) ↦ c + s • (x - c)` (`StarConvex.lineContraction`). The value
-of `β_t` at `x` then only involves `α_t` at the points of the segment from `c` to `x`, so `β_t`
-vanishes at `x` when `α_t` vanishes along that segment.
+straight-line contraction `(x, s) ↦ c + s • (x - c)` (Tau Ceti's `StarConvex.opensContraction`).
+The value of `β_t` at `x` then only involves `α_t` at the points of the segment from `c` to `x`,
+so `β_t` vanishes at `x` when `α_t` vanishes along that segment.
 
 ## Main results
 
-* `SymplecticGeometry.isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq`: for a smooth
+* `SymplecticGeometry.isSmoothFamily_homotopyOperatorₗ_mpullback_and_mextDerivₗ_eq`: for a smooth
   contraction `Φ` and a smooth family `α_t` of closed forms, `t ↦ h (Φ^* α_t)` is a smooth family
   of primitives of the `α_t`.
 * `SymplecticGeometry.IsSmoothlyContractible.exists_isSmoothFamily_mextDerivₗ_eq`: on a smoothly
@@ -66,15 +67,15 @@ smooth contraction of `M` to `c`, with `Φ (x, 0) = c` and `Φ (x, 1) = x`, and 
 be a smooth family of closed `(k + 1)`-forms on `M` with values in a Banach space, over a
 parameter manifold `N`. Then `t ↦ h (Φ^* α_t)`, the homotopy operator after pullback along `Φ`,
 is a smooth family of `k`-forms, and `d (h (Φ^* α_t)) = α_t` for every `t`. -/
-theorem isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq {c : M}
+theorem isSmoothFamily_homotopyOperatorₗ_mpullback_and_mextDerivₗ_eq {c : M}
     {Φ : M × unitInterval → M} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I ∞ Φ) (h₀ : ∀ x, Φ (x, 0) = c)
     (h₁ : ∀ x, Φ (x, 1) = x) {α : N → SmoothForm I M F (k + 1)} (hα : IsSmoothFamily J α)
     (hcl : ∀ t, mextDerivₗ I (k + 1) (α t) = 0) :
-    IsSmoothFamily J (fun t ↦ SmoothForm.homotopyOperator (SmoothForm.mpullback Φ hΦ (α t))) ∧
-      ∀ t, mextDerivₗ I k (SmoothForm.homotopyOperator (SmoothForm.mpullback Φ hΦ (α t))) =
+    IsSmoothFamily J (fun t ↦ homotopyOperatorₗ (SmoothForm.mpullback Φ hΦ (α t))) ∧
+      ∀ t, mextDerivₗ I k (homotopyOperatorₗ (SmoothForm.mpullback Φ hΦ (α t))) =
         α t :=
-  ⟨(hα.mpullback Φ hΦ).homotopyOperator, fun t ↦
-    SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction hΦ h₀ h₁ (hcl t)⟩
+  ⟨(hα.mpullback Φ hΦ).homotopyOperatorₗ, fun t ↦
+    SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction hΦ h₀ h₁ (hcl t)⟩
 
 /-- **The parametric Poincaré lemma.** On a smoothly contractible manifold `M`, a smooth family
 `α_t`, `t ∈ N`, of closed `(k + 1)`-forms with values in a Banach space, over a parameter
@@ -84,7 +85,7 @@ theorem IsSmoothlyContractible.exists_isSmoothFamily_mextDerivₗ_eq
     (hα : IsSmoothFamily J α) (hcl : ∀ t, mextDerivₗ I (k + 1) (α t) = 0) :
     ∃ β : N → SmoothForm I M F k, IsSmoothFamily J β ∧ ∀ t, mextDerivₗ I k (β t) = α t := by
   obtain ⟨c, Φ, hΦ, h₀, h₁⟩ := isSmoothlyContractible_def.1 hM
-  exact ⟨_, isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq hΦ h₀ h₁ hα hcl⟩
+  exact ⟨_, isSmoothFamily_homotopyOperatorₗ_mpullback_and_mextDerivₗ_eq hΦ h₀ h₁ hα hcl⟩
 
 section StarConvex
 
@@ -109,13 +110,14 @@ theorem exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex {U : Opens V} {c : V
       Subtype.ext (funext fun x ↦ isEmptyElim x)
     exact ⟨fun _ ↦ 0, isSmoothFamily_const 0, fun t ↦ (h0 _).trans (h0 _).symm,
       fun _ x ↦ isEmptyElim x, fun _ _ ↦ rfl⟩
-  obtain ⟨hβ, hdβ⟩ := isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq
-    hU.contMDiff_lineContraction (hU.lineContraction_zero (hU.mem ⟨x₀, x₀.property⟩))
-    hU.lineContraction_one hα hcl
+  obtain ⟨hβ, hdβ⟩ := isSmoothFamily_homotopyOperatorₗ_mpullback_and_mextDerivₗ_eq
+    hU.contMDiff_opensContraction (hU.opensContraction_zero (hU.mem ⟨x₀, x₀.property⟩))
+    hU.opensContraction_one hα hcl
   refine ⟨_, hβ, hdβ, fun t x hx ↦ ?_, fun t ht ↦ by simp only [ht, map_zero]⟩
-  rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+  rw [homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
   exact homotopyOperator_mpullback_apply_eq_zero_of_forall fun s ↦
-    hx (hU.lineContraction (x, s)) (by simpa using lineMap_mem_segment ℝ c (x : V) s.property)
+    hx (hU.opensContraction (x, s)) (by
+      rw [hU.coe_opensContraction_eq_lineMap]; exact lineMap_mem_segment ℝ c (x : V) s.property)
 
 end StarConvex
 

@@ -9,7 +9,7 @@ public import Mathlib.Topology.Compactness.Paracompact
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 public import TauCeti.Topology.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.Immersion.Differential
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
 import SymplecticGeometry.Algebra.Exact.Basic
 import TauCeti.Topology.VectorBundle.Splitting
 import TauCeti.Topology.FiberBundle.Prod
@@ -53,9 +53,11 @@ over `𝕜`, and `ν` its normal bundle, with fibres `ν_x = T_{f x} N ⧸ df_x 
 
 ## Implementation notes
 
-Continuity of a section of the Hom bundle is turned into continuity of its map of total spaces,
-and back, by Tau Ceti's `TauCeti.continuous_hom_bundle_iff`; the normal class map is a quotient
-map from the total space of `f^* TN` onto that of `ν`
+The normal class map is a continuous section of the Hom bundle from `f^* TN` to `ν`: this is
+the case `m = 0` of Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalClassL`. Continuity of a
+section of the Hom bundle is turned into continuity of its map of total spaces by Tau Ceti's
+`TauCeti.continuous_hom_bundle_iff`; the normal class map is a quotient map from the total space
+of `f^* TN` onto that of `ν`
 (`TauCeti.SmoothEmbedding.isQuotientMap_normalQuotientMap`). The finite dimension of the model
 space of `M`, which the vector bundle structure on `ν` needs, comes from the injectivity of the
 differential at a point (Tau Ceti's `Manifold.IsImmersion.finiteDimensional_tangentSpace`); over
@@ -201,14 +203,10 @@ theorem exists_rightInverse_normalClass :
   have hquot := (f.isQuotientMap_normalQuotientMap (K := P) hn).continuous
   -- The normal class map is a continuous section of the Hom bundle from `f^* TN` to `ν`, and
   -- it is fibrewise surjective, so it has a continuous right inverse.
-  have hq : Continuous fun x ↦ TotalSpace.mk' (V →L[𝕜] P)
-      (E := fun x ↦ ((f : M → N) *ᵖ (TangentSpace J)) x →L[𝕜] f.isImmersion.NormalSpace x hn) x
-      (f.isImmersion.normalClassL x hn) :=
-    (continuous_hom_bundle_iff (E₁ := (f : M → N) *ᵖ (TangentSpace J)) _).2 <|
-      hquot.congr fun v ↦ by
-        rw [normalQuotientMap_apply]
-        exact congrArg (TotalSpace.mk v.proj)
-            (f.isImmersion.normalClassL_apply v.proj hn v.snd).symm
+  have : IsManifold I (0 + 1) M := by simpa
+  have : IsManifold J (0 + 1) N := by simpa
+  have hq := (f.contMDiff_normalClassL hn (m := 0)
+    (by simpa using ENat.one_le_iff_ne_zero_withTop.2 hn) hdim).continuous
   obtain ⟨r, hr, hqr⟩ := Continuous.exists_continuous_clm_bundle_rightInverse
     (E₁ := (f : M → N) *ᵖ (TangentSpace J)) (E₂ := fun x ↦ f.isImmersion.NormalSpace x hn) hq fun
         x ↦

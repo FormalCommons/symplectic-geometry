@@ -83,8 +83,6 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
         h ((complexEuclideanEquivRealProd ι').symm
           ((complexEuclideanEquivRealProd ι' z).1, 0)) := by
   set e := complexEuclideanEquivRealProd ι'
-  have hre : ∀ z, (e z).2 = 0 → e.symm ((e z).1, 0) = z := fun _ ↦
-    complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero
   have hhS : ∀ z ∈ S, ContDiffAt ℝ ∞ h z := fun z hz ↦ hh.contDiffAt (hS.mem_nhds hz)
   -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
   obtain ⟨A, hA⟩ := hinv
@@ -93,17 +91,21 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
   have hPsymm : ∀ a ∈ P.target, ContDiffAt ℝ ∞ P.symm a := fun a ha ↦
     hPc.contDiffAt (P.open_target.mem_nhds ha)
   -- `f`: a smooth map on `ℝⁿ` that agrees with `y ↦ h (y + i 0)` on `ball (e z₀).1 δ`.
-  have hofR : Continuous fun y : EuclideanSpace ℝ ι' ↦ e.symm (y, 0) := by fun_prop
+  have hR : ∀ z, (e z).2 = 0 → EuclideanSpace.ofRealCLM (e z).1 = z := fun z hz ↦
+    (EuclideanSpace.ofRealCLM_apply _).trans
+      (complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz)
   obtain ⟨f, δ, C, hδ, hf, hfh, hC⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N)
-      (g := fun y ↦ h (e.symm (y, 0)))
-      (hS.preimage hofR) (hh.comp (e.symm.contDiff.comp (contDiff_prodMk_left _)).contDiffOn
-        fun _ hy ↦ hy) (show e.symm ((e z₀).1, 0) ∈ S by rwa [hre _ hz₀])
+      (g := fun y ↦ h (EuclideanSpace.ofRealCLM y))
+      (hS.preimage EuclideanSpace.ofRealCLM.continuous)
+      (hh.comp (EuclideanSpace.ofRealCLM (ι := ι')).contDiff.contDiffOn fun _ hy ↦ hy)
+      (show EuclideanSpace.ofRealCLM (e z₀).1 ∈ S by rwa [hR _ hz₀])
+  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply] at hC
   set T := taylorExtension N f
   have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf
   -- At the real points of `U`, `T` agrees with `h`.
   have hreal : ∀ z, (e z).1 ∈ ball (e z₀).1 δ → (e z).2 = 0 → T z = h z := fun z hz hz0 ↦ by
-    rw [← hre _ hz0]
+    rw [← hR _ hz0]
     simp only [T]
     rw [taylorExtension_ofReal, hfh hz]
   set U := {z | (e z).1 ∈ ball (e z₀).1 δ} ∩ {z | ‖(e z).2‖ < 1} ∩ P.source ∩ T ⁻¹' P.target
@@ -120,7 +122,7 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
     filter_upwards [hU.mem_nhds hz] with w hw using hGT w hw
   refine ⟨U, hU, hz₀U, fun z hz ↦ hPS hz.1.2, G, f, C,
     fun z hz ↦ ((hPsymm _ hz.2).comp z hT.contDiffAt).contDiffWithinAt, ?_, ?_, ?_, ?_, ?_, hf,
-    hGT, fun z hz ↦ hfh hz.1.1.1⟩
+    hGT, fun z hz ↦ (hfh hz.1.1.1).trans (congrArg h (EuclideanSpace.ofRealCLM_apply _))⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact hPS (P.map_target hz.2)
   · intro z hz hz0
@@ -130,7 +132,7 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
     intro z hz hz0 hI
     have hhz : DifferentiableAt ℝ h z := (hhS z (hPS hz.1.2)).differentiableAt (by simp)
     have hTz : fderiv ℝ T z = fderiv ℝ h z := by
-      rw [← hre _ hz0] at hhz hI ⊢
+      rw [← hR _ hz0] at hhz hI ⊢
       refine fderiv_taylorExtension_comp_ofReal hN (hf.of_le (mod_cast le_top)) ?_ hhz hI
       filter_upwards [isOpen_ball.mem_nhds hz.1.1.1] with y hy using hfh hy
     have hPd : DifferentiableAt ℝ P.symm (h z) :=

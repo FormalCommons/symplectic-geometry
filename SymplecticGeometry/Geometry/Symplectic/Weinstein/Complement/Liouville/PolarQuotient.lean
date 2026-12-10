@@ -436,7 +436,7 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     refine hΨ ?_
     have h := congrFun (homeomorph_symm_comp_discBundleZeroSection (IB := 𝓘(ℝ, E'))
       (Q := (ι : _ → M) *ᵖ P) (k := k)) z
-    simp only [Function.comp_apply, Bundle.coe_zeroSectionEmbedding] at h
+    simp only [Function.comp_apply, Bundle.coe_zeroSectionSmoothEmbedding] at h
     rw [mem_ofPred_eq, h]
     -- `simp` does not see this fibre's `0` as the `0` of `norm_zero`, but unification does.
     exact norm_zero.trans_lt hr₀

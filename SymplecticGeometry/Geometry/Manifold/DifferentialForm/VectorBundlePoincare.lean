@@ -35,7 +35,7 @@ of `η` along the zero section vanishes. This localizes Tau Ceti's
 
 Applied slice by slice to a family of one-forms `η_t`, the functions `P η_t` form a smooth
 function of `(t, v)`, since the homotopy operator preserves smooth families
-(`SymplecticGeometry.IsSmoothFamily.homotopyOperator`). This is
+(`SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ`). This is
 `TauCeti.exists_contMDiff_mextDeriv_ofFunction_eq_of_mpullback_zeroSection`.
 
 A closed one-form `η` given only on an open set `U` of the total space has a primitive on any set
@@ -182,12 +182,12 @@ theorem exists_contMDiff_mextDeriv_ofFunction_eq_of_mpullback_zeroSection
       (vectorBundleFiberScaling FV V) :=
     contMDiff_vectorBundleFiberScaling
   have hη : IsSmoothFamily 𝓘(ℝ, ℝ) ηt := isSmoothFamily_mpullback_prodMk η
-  obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp (hη.mpullback _ hH).homotopyOperator
+  obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp (hη.mpullback _ hH).homotopyOperatorₗ
   -- The slice of `Ω` at `t`, as a function, is the relative Poincaré operator of `η_t`.
   have hG (t : ℝ) : RoughForm.ofFunction (IB.prod 𝓘(ℝ, FV)) (fun v ↦ Ω.val (t, v) 0) =
       vectorBundlePoincareHomotopy (ηt t).val := by
     have h := (SmoothForm.mpullback_eq_iff _).1 (hΩ t)
-    rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback] at h
+    rw [homotopyOperatorₗ_apply, SmoothForm.coe_mpullback] at h
     rw [vectorBundlePoincareHomotopy_def, ← h]
     funext v
     ext w

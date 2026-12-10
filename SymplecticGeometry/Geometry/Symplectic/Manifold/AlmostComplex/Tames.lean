@@ -142,15 +142,15 @@ theorem im_inChart_apply_one_pos_of_tames {σ : SmoothTwoForm 𝓘(ℝ, ℂ) N}
   set D : ℂ →L[ℝ] ℂ :=
     mfderivWithin 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (extChartAt 𝓘(ℝ, ℂ) y).symm (range 𝓘(ℝ, ℂ)) z
   set x := (extChartAt 𝓘(ℝ, ℂ) y).symm z
-  set k := J.inChart y z 1 with hkdef
+  set k := J.inChart y z 1
   have hd : D 1 ≠ 0 := by
     obtain ⟨e, he⟩ := isInvertible_mfderivWithin_extChartAt_symm hz
     exact fun h0 ↦ one_ne_zero (α := ℂ)
       (e.injective ((congrArg (· (1 : ℂ)) he).trans (h0.trans e.map_zero.symm)))
   -- `D` carries the value at `1` of `J` read in the chart to `J (D 1)`.
   have hk : D k = J x (D 1) := by
-    rw [hkdef, J.inChart_apply_eq_mfderiv y hz]
-    exact congr($(mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt hz) _)
+    simp only [D, k, x, 𝓘(ℝ, ℂ).range_eq_univ, mfderivWithin_univ]
+    exact J.mfderiv_extChartAt_symm_inChart_apply y hz 1
   -- The complex structure of `N` sends `D 1` to `D i`, since the charts are holomorphic.
   have hI : D Complex.I = ofComplexManifold ℂ N x (D 1) :=
     (ofComplexManifold_apply_mfderivWithin_extChartAt_symm_one hz).symm

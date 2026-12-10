@@ -291,7 +291,7 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
   · set γ := hex.choose
     have h₀ : γ 0 = b := hex.choose_spec.2.1
     simp only [h.fiberClass_def, hex, ↓reduceDIte]
-    rw [← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
+    rw [deRhamCohomology.map_map]
     refine LinearMap.congr_fun (deRhamCohomology.map_congr _ _ (funext fun v ↦ ?_) k) c
     rw [comp_apply, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
       Bundle.Trivialization.coe_coordChangeDiffeomorph,
@@ -486,7 +486,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
       SmoothForm.mpullback g g.contMDiff (SmoothForm.mpullback j hj α) := by
     rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) _
       (hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb),
-      SmoothForm.mpullback_comp _ _ g.contMDiff hj, LinearMap.comp_apply]
+      ← SmoothForm.mpullback_mpullback _ _ g.contMDiff hj]
   refine ⟨hpb ▸ SmoothForm.mpullback_mem_closedForms g g.contMDiff hαb, ?_⟩
   rw [← deRhamCohomology.map_mk_eq_mk_of_mpullback_eq g.contMDiff (α := ⟨_, hαb⟩) hpb.symm, hcb]
   -- The fibre class at `γ t` is computed along the curve `u ↦ γ (t - t u)` back to `γ 0`.
@@ -494,7 +494,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
   have hφ : ContDiff ℝ ∞ φ := by fun_prop
   have hγφ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ (γ ∘ φ) := hγ.comp hφ.contMDiff
   rw [h.fiberClass_eq hfp hA hL c hb hγφ (by simp [φ]) (by simp [φ]),
-    ← LinearMap.comp_apply, ← deRhamCohomology.map_comp]
+    deRhamCohomology.map_map]
   -- Transport back along `γ ∘ φ`, after `g`, is transport back from `t` to `0` read in `Φ`.
   have hψc := hΦ.contMDiff_transportBack hD hfp hA hγ
   have hψ₀ := hΦ.transportBack_zero hD hfp hA hγ

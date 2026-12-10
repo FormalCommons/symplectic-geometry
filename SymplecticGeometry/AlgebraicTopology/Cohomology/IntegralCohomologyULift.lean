@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.LinearCongr
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
@@ -51,14 +52,12 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 ## Main results
 
-* `TauCeti.uliftTensorSelfIso_hom_comp_uliftIntIso_hom`: `TauCeti.uliftIntIso` carries the
-  multiplication of `ULift ℤ` to that of `ℤ`.
 * `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`: the diagonal of `ULift ℤ` is the
   inverse of its multiplication.
 * `TauCeti.integralCoeffIso_inv_eq_uliftIntIso_inv`: Tau Ceti's isomorphisms
   `TauCeti.integralCoeffIso` and `TauCeti.uliftIntIso` have the same inverse.
-* `TauCeti.integralCoeffIso_inv_eq_ofHom`: the inverse of `TauCeti.integralCoeffIso` is the
-  inverse of `ULift.moduleEquiv`.
+* `TauCeti.integralCoeffIso_inv_eq_one_ulift`: the inverse of `TauCeti.integralCoeffIso` is the
+  unit of the monoid object `ULift ℤ` (`ModuleCat.one_ulift`).
 * `TopCat.uliftIntegralCohomologyIso_naturality`: `TopCat.uliftIntegralCohomologyIso` commutes
   with the maps induced by continuous maps; `TopCat.uliftIntegralCohomologyIso_naturality_apply`
   states it on a class.
@@ -92,19 +91,9 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits MonoidalCategory HomologicalComplex
+open CategoryTheory Limits MonoidalCategory MonObj HomologicalComplex
 
 namespace TauCeti
-
-/-- The isomorphism `ULift ℤ ≅ ℤ` carries the multiplication `a ⊗ b ↦ ⟨a.down * b.down⟩` of
-`ULift ℤ` to the multiplication `TauCeti.integralCoeffMul` of `ℤ`. -/
-theorem uliftTensorSelfIso_hom_comp_uliftIntIso_hom :
-    (ModuleCat.uliftTensorSelfIso ℤ).hom ≫ uliftIntIso.hom =
-      (uliftIntIso.hom ⊗ₘ uliftIntIso.hom) ≫ integralCoeffMul := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
-  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.uliftTensorSelfIso_hom_tmul,
-    integralCoeffMul_apply, uliftIntIso_hom_apply, uliftIntIso_hom_apply, uliftIntIso_hom_apply]
 
 /-- The diagonal `n ↦ n (1 ⊗ 1)` of the integral chain coefficients `ULift ℤ` is the inverse of
 their multiplication `ModuleCat.uliftTensorSelfIso ℤ`. -/
@@ -123,12 +112,12 @@ theorem integralCoeffIso_inv_eq_uliftIntIso_inv : integralCoeffIso.inv = uliftIn
   ModuleCat.hom_ext (LinearMap.ext fun x ↦
     (integralCoeffIso_inv_apply x).trans (uliftIntIso_inv_apply x).symm)
 
-/-- The inverse of `TauCeti.integralCoeffIso` is the linear map `n ↦ ⟨n⟩` given by the inverse of
-`ULift.moduleEquiv`. -/
-theorem integralCoeffIso_inv_eq_ofHom :
-    integralCoeffIso.inv =
-      ModuleCat.ofHom (ULift.moduleEquiv.symm : ℤ ≃ₗ[ℤ] ULift.{0} ℤ).toLinearMap :=
-  ModuleCat.hom_ext (LinearMap.ext fun x ↦ integralCoeffIso_inv_apply x)
+/-- The inverse of `TauCeti.integralCoeffIso` is the unit `η` of the monoid object `ULift ℤ` of
+`ModuleCat ℤ`, the map `n ↦ ⟨n⟩`. -/
+theorem integralCoeffIso_inv_eq_one_ulift :
+    integralCoeffIso.inv = η[ModuleCat.of ℤ (ULift.{0} ℤ)] := by
+  rw [ModuleCat.one_ulift]
+  exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ integralCoeffIso_inv_apply x)
 
 end TauCeti
 
@@ -199,7 +188,10 @@ theorem uliftIntegralCohomologyIso_singularCup (p q n : ℕ) (h : p + q = n)
   rw [uliftIntegralCohomologyIso_hom, uliftIntegralCohomologyIso_hom,
     uliftIntegralCohomologyIso_hom, integralCup_def]
   exact (X.singularCup_singularCohomologyValueMap ℤ integralCoeffComul
-    uliftTensorSelfIso_hom_comp_uliftIntIso_hom.symm p q n h a b).symm
+    (by
+      rw [integralCoeffMul_eq_leftUnitor_hom]
+      exact tensorHom_uliftIntIso_hom_comp_leftUnitor_hom)
+    p q n h a b).symm
 
 /-- The Kronecker pairing of the image of a class `a` under `TopCat.uliftIntegralCohomologyIso` is
 the Kronecker pairing of `a` followed by `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`. -/

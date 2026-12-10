@@ -163,13 +163,15 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
   -- `C₁ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `Ψ` over it.
   obtain ⟨ψ', δ, C₁, hδ, hψ', hψψ', hC₁⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hψ hx₀
+  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply] at hC₁
   set Ψ := taylorExtension N ψ'
   have hΨ : ContDiff ℝ ∞ Ψ := contDiff_infty_taylorExtension hψ'
   have hψN : ContDiff ℝ (N + 1) ψ' := hψ'.of_le (mod_cast le_top)
   have hψψ'x₀ : ψ' =ᶠ[𝓝 x₀] ψ :=
     Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self hδ)) hψψ'
   have hdΨ : fderiv ℝ Ψ z₀ = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) := by
-    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
+    rw [show z₀ = EuclideanSpace.ofRealCLM x₀ from (EuclideanSpace.ofRealCLM_apply x₀).symm,
+      fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
   -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
   obtain ⟨A, hA⟩ := hinv
   obtain ⟨P, hP, hz₀P, -, hPc⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
@@ -193,8 +195,9 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
     fun z hz ↦ (hSs hz).1, hPc, max K C₁, fun z hz ↦ ⟨(hSs hz).2.2.le.trans (le_max_left _ _),
       (hC₁ z (hSs hz).2.1).1.trans (by gcongr; exact le_max_right _ _)⟩⟩
   -- At the real points, `Ψ` is `ψ' = ψ`.
-  calc Ψ z = Ψ (e.symm ((e z).1, 0)) := by
-        rw [complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
+  calc Ψ z = Ψ (EuclideanSpace.ofRealCLM (e z).1) := by
+        rw [EuclideanSpace.ofRealCLM_apply,
+          complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
     _ = ψ (e z).1 := (taylorExtension_ofReal N ψ' _).trans (hψψ' (hSs hz).2.1)
 
 open Metric Set in
@@ -226,6 +229,7 @@ theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
   -- `C₂ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `T` over it, and `Q = T ∘ P.symm`.
   obtain ⟨f', δ, C₂, hδ, hf', hff', hC₂⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hf hx₀
+  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply] at hC₂
   set T := taylorExtension N f'
   have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf'
   set Q := T ∘ P.symm
@@ -253,6 +257,7 @@ theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
     filter_upwards [hofR.eventually (P.open_source.eventually_mem hz₀P),
       isOpen_ball.mem_nhds (mem_ball_self hδ)] with x hxP hxb
     simp only [Q, Function.comp_apply, P.left_inv hxP]
+    rw [← EuclideanSpace.ofRealCLM_apply]
     exact (taylorExtension_ofReal N f' x).trans (hff' hxb)
   -- `∂̄ Q (P z)` through `∂̄ T z`, `∂̄ P z` and `dP.symm (P z)`.
   obtain ⟨hzS, hzb, hzB⟩ := hS's hz

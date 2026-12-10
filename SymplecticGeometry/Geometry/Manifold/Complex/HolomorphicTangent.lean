@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.RestrictScalars
+public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
@@ -20,9 +20,10 @@ On a complex manifold `M` modelled on a complex normed space `E`, Tau Ceti's alm
 structure `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M` is multiplication by `i` on
 the tangent spaces. It makes the real tangent bundle a complex vector bundle, and this file
 identifies that bundle with the holomorphic tangent bundle `TangentSpace 𝓘(ℂ, E)`: on each fibre
-the identification is the identity of `E`, it is complex linear because the structure is
-multiplication by `i`, and on total spaces it is the identity of the real tangent bundle followed
-by `TangentBundle.restrictScalarsHomeomorph`. So the two bundles have the same first Chern class.
+the identification is the inverse of Tau Ceti's `TangentSpace.complexToRealEquiv`, it is complex
+linear because the structure is multiplication by `i`, and on total spaces it is the identity of
+the real tangent bundle followed by the inverse of `TangentBundle.restrictScalarsHomeomorph`. So
+the two bundles have the same first Chern class.
 
 ## Main definitions and results
 
@@ -34,7 +35,7 @@ by `TangentBundle.restrictScalarsHomeomorph`. So the two bundles have the same f
   of `(TM, i)`, for any complex model fibre, is that of the holomorphic tangent bundle.
 
 The equivalence is `TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI` applied to
-the identity of `E`, and its continuity comes from
+the inverses of `TangentSpace.complexToRealEquiv`, and its continuity comes from
 `TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteI`. They follow the
 private `holomorphicTangentEquiv` of Tau Ceti's
 `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Chern.lean` and the continuity step in the
@@ -61,32 +62,38 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- On a complex manifold `M` modelled on `E`, the fibre at `x` of the real tangent bundle made
-complex by multiplication by `i` is the holomorphic tangent space at `x`; the equivalence is the
-identity of `E`. -/
+complex by multiplication by `i` is the holomorphic tangent space at `x`; as a real-linear map, the
+equivalence is the inverse of `TangentSpace.complexToRealEquiv x`. -/
 def ofComplexManifoldTangentEquiv (n : ℕ∞) (x : M) :
     ((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.Fiber x ≃L[ℂ]
       TangentSpace 𝓘(ℂ, E) x :=
-  -- The real equivalence onto the holomorphic tangent space is the identity of `E`; it carries
-  -- the structure, multiplication by `i`, to multiplication by `I`.
+  -- The real equivalence onto the holomorphic tangent space is
+  -- `(TangentSpace.complexToRealEquiv x).symm`; it carries the structure, multiplication by `i`,
+  -- to multiplication by `I`.
   ((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.fiberEquivOfCommuteI
-    (W := TangentSpace 𝓘(ℂ, E)) (fun _ ↦ ContinuousLinearEquiv.refl ℝ E)
+    (W := TangentSpace 𝓘(ℂ, E)) (fun x ↦ (TangentSpace.complexToRealEquiv x).symm)
     (fun x v ↦ by
-      rw [ContMDiffAlmostComplexStructure.toContinuousComplexStructure_apply, toContMDiff_apply]
-      exact ofComplexManifold_apply_tangentSpace x v)
+      rw [ContMDiffAlmostComplexStructure.toContinuousComplexStructure_apply, toContMDiff_apply,
+        TangentSpace.complexToRealEquiv_symm_apply, TangentSpace.complexToRealEquiv_symm_apply,
+        ofComplexManifold_apply_tangentSpace, ← map_smul]
+      -- The structure gives `I • v` with `v` read in `E`, so the real cast of `v` on the right
+      -- is that vector only by definition.
+      exact congrArg _ (tangentSpaceCastModel_apply (I := 𝓘(ℝ, E)) x _))
     x
 
 @[simp]
 theorem ofComplexManifoldTangentEquiv_apply (n : ℕ∞) (x : M)
     (v : ((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.Fiber x) :
     ofComplexManifoldTangentEquiv n x v =
-      (((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.fiberEquiv x v : E) :=
+      (TangentSpace.complexToRealEquiv x).symm
+        (((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.fiberEquiv x v) :=
   Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI_apply _ _ _ x v
 
 @[simp]
 theorem ofComplexManifoldTangentEquiv_symm_apply (n : ℕ∞) (x : M) (v : TangentSpace 𝓘(ℂ, E) x) :
     (ofComplexManifoldTangentEquiv n x).symm v =
       (((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.fiberEquiv x).symm
-        (v : E) :=
+        (TangentSpace.complexToRealEquiv x v) :=
   Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI_symm_apply _ _ _ x v
 
 variable [FiniteDimensional ℂ E]
@@ -100,18 +107,12 @@ theorem continuous_ofComplexManifoldTangentEquiv (n : ℕ∞) :
         ((ofComplexManifold E M).toContMDiff n).toContinuousComplexStructure.Fiber ↦
       TotalSpace.mk' E (E := TangentSpace 𝓘(ℂ, E)) p.proj
         (ofComplexManifoldTangentEquiv n p.proj p.snd) := by
-  -- On total spaces the identity from the real onto the holomorphic tangent bundle is the inverse
-  -- of `TangentBundle.restrictScalarsHomeomorph`.
+  -- On total spaces `TangentSpace.complexToRealEquiv` is `TangentBundle.restrictScalarsHomeomorph`.
   unfold ofComplexManifoldTangentEquiv
   refine Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteI _ _ _ G
     ((TangentBundle.restrictScalarsHomeomorph ℝ (𝕜' := ℂ) M).symm.continuous.congr fun p ↦ ?_)
-  rw [TangentBundle.restrictScalarsHomeomorph_symm_apply, tangentSpaceCastModel_symm_apply,
-    tangentSpaceCastModel_apply]
-  -- `rw` and `simp` cannot work on this goal: on its left side, `⟨p.proj, p.snd⟩` puts
-  -- `p.snd : TangentSpace 𝓘(ℝ, E) p.proj` where `TangentSpace 𝓘(ℂ, E) p.proj` is expected. That
-  -- type-checks only because both tangent spaces are `E` by definition, and no lemma identifies
-  -- them, so the goal is closed by a term that relies on this definitional identification.
-  exact congrArg _ (ContinuousLinearEquiv.refl_apply ℝ E p.snd).symm
+  rw [TangentBundle.restrictScalarsHomeomorph_symm_apply,
+    TangentSpace.complexToRealEquiv_symm_apply]
 
 end TauCeti.SmoothAlmostComplexStructure
 

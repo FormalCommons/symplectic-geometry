@@ -58,7 +58,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+attribute [local instance] IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 /-- **The metric against the dual unitary frame on a compact set.** On a compact subset `K` of the
 target of the chart `φ` at `p`, there are constants `0 < c ≤ c'` such that, for every `z ∈ K` and
