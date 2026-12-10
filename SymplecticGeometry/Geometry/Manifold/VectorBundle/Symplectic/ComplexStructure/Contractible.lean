@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Cayley
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.ComplexStructure.Cayley
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
 import SymplecticGeometry.Topology.Homotopy.Affine
 import TauCeti.Geometry.Symplectic.Cayley.Bundle.Smooth
@@ -29,15 +30,24 @@ For the forms, the two sets are convex and nonempty in a topological vector spac
 
 For the structures, fix a complex structure `J₀` compatible with `ω`. At each point `x` the
 Cayley path `TauCeti.cayleyPathFormula (smoothTransition t) (J₀ x) (J x)` joins `J₀ x` to an
-`ω`-tame `J x` through `ω`-tame structures, compatible ones when `J x` is compatible. The path is
-a fibrewise formula in `J`, jointly smooth in `t` and the fibre value on an open set
+`ω`-tame `J x` through `ω`-tame structures, compatible ones when `J x` is compatible. Tau Ceti
+gives this path as a continuous complex structure
+(`TauCeti.Bundle.ContinuousComplexStructure.cayleyPath`), with its tameness and its endpoints,
+and shows that it is `Cⁿ` when `J₀` and `J` are
+(`TauCeti.Bundle.ContinuousComplexStructure.contMDiff_cayleyPath_apply`); this gives the complex
+structures `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.cayleyPath`. The path is a
+fibrewise formula in `J`, jointly smooth in `t` and the fibre value on an open set
 `Bundle.cayleyPathDomain` of the endomorphism bundle that contains the values of every `ω`-tame
-structure; so it gives complex structures
-`SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.cayleyPath`, jointly continuous in `t` and
-`J` by `ContMDiffSection.continuous_fiberwiseMap`. Run backwards, it contracts the space of
-`ω`-tame structures, and the space of `ω`-compatible structures, to `J₀`, keeping `J₀` fixed
+structure; so it is jointly continuous in `t` and `J` by
+`ContMDiffSection.continuous_fiberwiseMap`. Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.continuous_cayleyPath_family_frameTopology`
+states this continuity for a smooth bundle; here the bundle and the forms are only `Cⁿ`. Run
+backwards, the path contracts the space of `ω`-tame structures, and the space of `ω`-compatible
+structures, to `J₀`, keeping `J₀` fixed
 (`Compatible.cayleyContraction` and `Compatible.compatibleCayleyContraction`); the second is
-the restriction of the first by `ContinuousMap.HomotopyRel.restrictSubtype`.
+the restriction of the first by `ContinuousMap.HomotopyRel.restrictSubtype`. They are
+the counterparts, for this regularity and on subtypes of `ContMDiffComplexStructure`, of Tau
+Ceti's `TauCeti.Bundle.tameCayleyContraction` and `TauCeti.Bundle.compatibleCayleyContraction`.
 
 For the homotopy equivalence, `ω` and `ω_{g,J_{g,ω}}` both tame `J_{g,ω}`, so the segment between
 them stays among the nondegenerate forms. For metrics `g₀` and `g₁`, the structures `J` and
@@ -82,9 +92,9 @@ segment and the path are the two homotopies of the equivalence; with two metrics
 * `SymplecticGeometry.Bundle.contractibleSpace_compatible_tames`: the conjunction of the
   contractibility statements and of the homotopy equivalence.
 
-The construction of `Compatible.cayleyPath` adapts Tau Ceti's
-`TauCeti.SmoothTwoForm.Compatible.cayleyPath`, for the tangent bundle and smooth structures, to
-any vector bundle and any regularity; the two contractions follow Tau Ceti's linear
+The construction of `Compatible.cayleyPath` puts Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.cayleyPath` on `ContMDiffComplexStructure`; the two
+contractions follow Tau Ceti's linear
 `TauCeti.SymplecticForm.Compatible.cayleyContraction` and
 `TauCeti.SymplecticForm.Compatible.compatibleCayleyContraction`, whose names they take.
 The homotopy equivalence follows this library's linear `SymplecticGeometry.polarHomotopyEquiv`,
@@ -172,26 +182,11 @@ theorem continuous_fiberwiseMap_cayleyPathFormula (hcover : ∀ x, ∃ i, x ∈ 
 end Continuity
 
 
-namespace ContMDiffComplexStructure
-
-/-- For a complex structure `J₀`, the Cayley path `cayleyPathFormula (smoothTransition t) (J₀ x) B`
-from `J₀ x` to an endomorphism `B` of the fibre over `x` is jointly `Cⁿ` in `t` and the point
-`⟨x, B⟩` of the endomorphism bundle, on the domain of the Cayley path from `J₀`. -/
-theorem contMDiffOn_cayleyPathFormula
-    (J₀ : ContMDiffComplexStructure I n F V) :
-    ContMDiffOn (𝓘(ℝ).prod (I.prod 𝓘(ℝ, F →L[ℝ] F))) (I.prod 𝓘(ℝ, F →L[ℝ] F)) n
-      (fun q : ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) ↦
-        TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) q.2.proj
-          (cayleyPathFormula (Real.smoothTransition q.1) (J₀ q.2.proj) q.2.snd))
-      (univ ×ˢ cayleyPathDomain F V fun q ↦ J₀ q.proj) := by
-  simpa using contMDiffOn_cayleyPathFormula_of_contMDiffOn isOpen_univ
-    (A := fun q ↦ J₀ q.proj) (J₀.toEndomorphism.contMDiff.comp (contMDiff_proj _)).contMDiffOn
-
-end ContMDiffComplexStructure
-
 namespace ContMDiffTwoForm
 
 section CayleyPath
+
+open TauCeti.Bundle (ContinuousComplexStructure)
 
 variable {ω : ContMDiffTwoForm I n F V} {J₀ J : ContMDiffComplexStructure I n F V}
 
@@ -204,94 +199,86 @@ theorem Compatible.mem_cayleyPathDomain (h₀ : ω.Compatible J₀) (h : ω.Tame
     (J₀.almostComplexStructureAt_toLinearMap x).symm
     (J.almostComplexStructureAt_toLinearMap x).symm
 
-
 /-- The Cayley path from an `ω`-compatible complex structure `J₀` to an `ω`-tame complex
 structure `J`, at time `t`: the complex structure whose value at `x` is
-`cayleyPathFormula (smoothTransition t) (J₀ x) (J x)`. It is `J₀` for `t ≤ 0` and `J` for
+`cayleyPathFormula (smoothTransition t) (J₀ x) (J x)`. Its underlying continuous structure is Tau
+Ceti's `TauCeti.Bundle.ContinuousComplexStructure.cayleyPath`
+(`Compatible.toContinuousComplexStructure_cayleyPath`). It is `J₀` for `t ≤ 0` and `J` for
 `1 ≤ t`, and every structure on it is `ω`-tame. -/
 def Compatible.cayleyPath (h₀ : ω.Compatible J₀) (h : ω.Tames J) (t : ℝ) :
     ContMDiffComplexStructure I n F V where
-  toEndomorphism := ContMDiffSection.fiberwiseMap
-    (fun t x B ↦ cayleyPathFormula (Real.smoothTransition t) (J₀ x) B)
-    J₀.contMDiffOn_cayleyPathFormula t ⟨J.toEndomorphism, h₀.mem_cayleyPathDomain h⟩
-  square_neg x := by
-    obtain ⟨K, hK, -⟩ := (h₀.compatibleAt x).exists_toLinearMap_eq_cayleyPathFormula
-      (h₀.isNondegenerate.tames_iff.1 h x)
-      (VectorBundle.continuousLinearEquivAt ℝ F V x)
-      (J₀.almostComplexStructureAt_toLinearMap x).symm
-      (J.almostComplexStructureAt_toLinearMap x).symm t
-    ext v
-    have hv (w : V x) : cayleyPathFormula (Real.smoothTransition t) (J₀ x) (J x) w = K w :=
-      (LinearMap.congr_fun hK w).symm
-    simp only [ContMDiffSection.fiberwiseMap_apply, ContinuousLinearMap.comp_apply, hv,
-      AlmostComplexStructure.apply_apply, neg_apply,
-      ContinuousLinearMap.id_apply]
+  toEndomorphism :=
+    { toFun := ContinuousComplexStructure.cayleyPath
+        h₀.compatibleAt_toContinuousComplexStructure
+        (h₀.isNondegenerate.tamesAt_toContinuousComplexStructure h) t
+      contMDiff_toFun := ContinuousComplexStructure.contMDiff_cayleyPath_apply _ _
+        (by simpa using J₀.toEndomorphism.contMDiff)
+        (by simpa using J.toEndomorphism.contMDiff) t }
+  square_neg := (ContinuousComplexStructure.cayleyPath
+    h₀.compatibleAt_toContinuousComplexStructure
+    (h₀.isNondegenerate.tamesAt_toContinuousComplexStructure h) t).comp_self
 
 variable (h₀ : ω.Compatible J₀) (h : ω.Tames J)
+
+/-- The underlying continuous complex structure of the Cayley path is Tau Ceti's Cayley path
+between the underlying continuous complex structures. -/
+theorem Compatible.toContinuousComplexStructure_cayleyPath (t : ℝ) :
+    (h₀.cayleyPath h t).toContinuousComplexStructure =
+      ContinuousComplexStructure.cayleyPath h₀.compatibleAt_toContinuousComplexStructure
+        (h₀.isNondegenerate.tamesAt_toContinuousComplexStructure h) t :=
+  ContinuousComplexStructure.ext fun x v ↦ by
+    rw [ContMDiffComplexStructure.toContinuousComplexStructure_apply]
+    -- The value of the section built in `Compatible.cayleyPath` is Tau Ceti's path.
+    rfl
 
 /-- The value of the Cayley path at `x` is `cayleyPathFormula (smoothTransition t) (J₀ x) (J x)`.
 -/
 @[simp]
 theorem Compatible.cayleyPath_apply (t : ℝ) (x : M) :
-    h₀.cayleyPath h t x = cayleyPathFormula (Real.smoothTransition t) (J₀ x) (J x) :=
-  ContMDiffSection.fiberwiseMap_apply _ _ t _ x
-
-/-- At each point `x`, the value of the Cayley path is an almost complex structure `K` on the fibre
-that the linear symplectic form of `ω` at `x` tames, and with which it is compatible when `ω` is
-compatible with `J`. -/
-theorem Compatible.exists_almostComplexStructureAt_cayleyPath (t : ℝ) (x : M) :
-    ∃ K : AlmostComplexStructure (V x),
-      (h₀.cayleyPath h t).almostComplexStructureAt x = K ∧
-        (h₀.isNondegenerate.symplecticFormAt x).Tames K ∧
-        (ω.Compatible J → (h₀.isNondegenerate.symplecticFormAt x).Compatible K) := by
-  obtain ⟨K, hK, hT, hC⟩ := (h₀.compatibleAt x).exists_toLinearMap_eq_cayleyPathFormula
-    (h₀.isNondegenerate.tames_iff.1 h x)
-    (VectorBundle.continuousLinearEquivAt ℝ F V x)
-    (J₀.almostComplexStructureAt_toLinearMap x).symm
-    (J.almostComplexStructureAt_toLinearMap x).symm t
-  refine ⟨K, AlmostComplexStructure.toLinearMap_injective ?_, hT, fun hJ ↦ hC ?_⟩
-  · rw [ContMDiffComplexStructure.almostComplexStructureAt_toLinearMap, hK,
-      h₀.cayleyPath_apply]
-  · exact hJ.compatibleAt x
+    h₀.cayleyPath h t x = cayleyPathFormula (Real.smoothTransition t) (J₀ x) (J x) := by
+  rw [← ContMDiffComplexStructure.toContinuousComplexStructure_apply,
+    h₀.toContinuousComplexStructure_cayleyPath, ContinuousComplexStructure.cayleyPath_apply,
+    ContMDiffComplexStructure.toContinuousComplexStructure_apply,
+    ContMDiffComplexStructure.toContinuousComplexStructure_apply]
 
 /-- Every structure on the Cayley path from an `ω`-compatible to an `ω`-tame structure is
 `ω`-tame. -/
 theorem Compatible.tames_cayleyPath (t : ℝ) : ω.Tames (h₀.cayleyPath h t) :=
   h₀.isNondegenerate.tames_iff.2 fun x ↦ by
-    obtain ⟨K, hK, hT, -⟩ := h₀.exists_almostComplexStructureAt_cayleyPath h t x
-    rwa [hK]
+    rw [← ContMDiffComplexStructure.toContinuousComplexStructure_almostComplexStructureAt,
+      h₀.toContinuousComplexStructure_cayleyPath]
+    exact ContinuousComplexStructure.tames_cayleyPath _ _ t x
 
 /-- Every structure on the Cayley path between two `ω`-compatible structures is
 `ω`-compatible. -/
 theorem Compatible.compatible_cayleyPath (h : ω.Compatible J) (t : ℝ) :
     ω.Compatible (h₀.cayleyPath h.tames t) :=
   h₀.isNondegenerate.compatible_iff.2 fun x ↦ by
-    obtain ⟨K, hK, -, hC⟩ := h₀.exists_almostComplexStructureAt_cayleyPath h.tames t x
-    rw [hK]
-    exact hC h
+    rw [← ContMDiffComplexStructure.toContinuousComplexStructure_almostComplexStructureAt,
+      h₀.toContinuousComplexStructure_cayleyPath]
+    exact ContinuousComplexStructure.compatible_cayleyPath _
+      h.compatibleAt_toContinuousComplexStructure t x
 
 /-- The Cayley path is at `J₀` for `t ≤ 0`. -/
 @[simp]
-theorem Compatible.cayleyPath_of_nonpos {t : ℝ} (ht : t ≤ 0) : h₀.cayleyPath h t = J₀ := by
-  ext x v
-  rw [h₀.cayleyPath_apply, Real.smoothTransition.zero_of_nonpos ht, cayleyPathFormula_zero]
+theorem Compatible.cayleyPath_of_nonpos {t : ℝ} (ht : t ≤ 0) : h₀.cayleyPath h t = J₀ :=
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
+    rw [h₀.toContinuousComplexStructure_cayleyPath,
+      ContinuousComplexStructure.cayleyPath_of_nonpos _ _ ht]
 
 /-- The Cayley path is at `J` for `1 ≤ t`. -/
 @[simp]
-theorem Compatible.cayleyPath_of_one_le {t : ℝ} (ht : 1 ≤ t) : h₀.cayleyPath h t = J := by
-  ext x v
-  have hJ₀ : J₀ x * J₀ x = -1 :=
-    ContinuousLinearMap.mul_self_eq_neg_one_iff_comp_eq_neg_id.2 (J₀.square_neg x)
-  rw [h₀.cayleyPath_apply, Real.smoothTransition.one_of_one_le ht, cayleyPathFormula_one hJ₀
-    (isUnit_of_mem_cayleyPathDomain (h₀.mem_cayleyPathDomain h x) ⟨zero_le_one, le_rfl⟩).1]
+theorem Compatible.cayleyPath_of_one_le {t : ℝ} (ht : 1 ≤ t) : h₀.cayleyPath h t = J :=
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
+    rw [h₀.toContinuousComplexStructure_cayleyPath,
+      ContinuousComplexStructure.cayleyPath_of_one_le _ _ ht]
 
 /-- The Cayley path from `J₀` to itself is constant at `J₀`. -/
 @[simp]
-theorem Compatible.cayleyPath_self (t : ℝ) : h₀.cayleyPath h₀.tames t = J₀ := by
-  ext x v
-  have hJ₀ : J₀ x * J₀ x = -1 :=
-    ContinuousLinearMap.mul_self_eq_neg_one_iff_comp_eq_neg_id.2 (J₀.square_neg x)
-  rw [h₀.cayleyPath_apply, cayleyPathFormula_self hJ₀]
+theorem Compatible.cayleyPath_self (t : ℝ) : h₀.cayleyPath h₀.tames t = J₀ :=
+  ContMDiffComplexStructure.toContinuousComplexStructure_injective <| by
+    rw [h₀.toContinuousComplexStructure_cayleyPath]
+    exact ContinuousComplexStructure.cayleyPath_self _ t
 
 variable [IsManifold I n M] [ContMDiffVectorBundle n F V I] [LocallyCompactSpace EB] {ι : Type*}
   (e : ι → Trivialization (F →L[ℝ] F) (π (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x)))

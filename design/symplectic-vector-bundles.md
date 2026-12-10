@@ -996,15 +996,16 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   `WithTop ℕ∞` of the design's regularity `n : ℕ∞`, never at the analytic
   order, since `smoothTransition` is smooth but not analytic. That the path
   stays tame, and compatible when `J` is, are Tau
-  Ceti's linear lemmas behind `SmoothTwoForm.Compatible.tames_cayleyPath` and
-  `compatible_cayleyPath` (`.../AlmostComplex/CayleyPath.lean`), which this
-  generalizes. In `Contractible.lean` the smoothness on `univ ×ˢ O` is
-  `ContMDiffComplexStructure.contMDiffOn_cayleyPathFormula` (with the time
-  through `smoothTransition`), the membership of the values of a tame `J` is
+  Ceti's `Bundle.ContinuousComplexStructure.tames_cayleyPath` and
+  `compatible_cayleyPath` (`TauCeti/Topology/VectorBundle/Complex/Cayley.lean`).
+  In `Contractible.lean` the smoothness on `univ ×ˢ O` is
+  `contMDiffOn_cayleyPathFormula_of_contMDiffOn` with reference `J₀` (and the
+  time through `smoothTransition`), the membership of the values of a tame `J` is
   `ContMDiffTwoForm.Compatible.mem_cayleyPathDomain`, and the structures on
-  the path are `ContMDiffTwoForm.Compatible.cayleyPath h₀ h t`, the bundle
-  form of Tau Ceti's `SmoothTwoForm.Compatible.cayleyPath`, with
-  `cayleyPath_apply`, `exists_almostComplexStructureAt_cayleyPath`,
+  the path are `ContMDiffTwoForm.Compatible.cayleyPath h₀ h t`, Tau Ceti's
+  `Bundle.ContinuousComplexStructure.cayleyPath`, `Cⁿ` by its
+  `contMDiff_cayleyPath_apply`, with
+  `cayleyPath_apply`,
   `tames_cayleyPath`, `compatible_cayleyPath`, `cayleyPath_of_nonpos`,
   `cayleyPath_of_one_le` and `continuous_cayleyPath` (joint continuity in the
   time and the tame structure, from `continuous_fiberwiseMap`); the
