@@ -12,8 +12,11 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
+import TauCeti.Geometry.Manifold.VectorBundle.ConstantRank
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 
 /-!
 # Orthogonal complements of smooth subbundles for a smooth field of bilinear forms
@@ -41,6 +44,17 @@ This follows the proof of Tau Ceti's
 `Bundle.ContMDiffRiemannianMetric.hasLocalContMDiffSubbundleFrames_orthogonalSpanFamily`, where
 the family is orthonormal for a Hermitian metric and the Gram operator is the identity.
 
+Without the complement hypothesis, `V^β` still has such frames when every `V x` meets the kernel
+of `v ↦ β x v` only in `0`, as when `β` is a symplectic form, even where `V x` meets `V^β x`.
+Near a point, with a `C^n` frame `D₁, …, D_r` of `V`, the subspace `V^β y` is the kernel of the
+pairings `w ↦ (β y (D j y) w)_j`, a `C^n` bundle map to the trivial bundle with fibre
+`Fin r → 𝕜`. By that hypothesis, Mathlib's
+`LinearMap.BilinForm.finrank_add_finrank_orthogonal'` gives that kernel dimension
+`finrank 𝕜 F - r`, so the map is onto, and Tau Ceti's
+`TauCeti.exists_isSubbundleFrameOn_ker_of_surjective` gives the frames. This follows the proof of
+Tau Ceti's `TauCeti.hasLocalContMDiffSubbundleFrames_leviOrthogonal`, where the bundle map is
+built from a contact form and its exterior derivative.
+
 ## Main results
 
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_orthogonal`: the
@@ -48,6 +62,9 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
 * `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`: `V^β` has `C^n` local frames of size
   `finrank 𝕜 F - r`.
+* `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker`: the same frames when
+  every `V x` meets the kernel of `v ↦ β x v` only in `0`, whether or not `V x` and `V^β x` are
+  complementary.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_orthogonal`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: the
   projections onto `V` along `V^β` and onto `V^β` along `V` are `C^n` maps from the total space of
@@ -232,6 +249,69 @@ theorem orthogonal [FiniteDimensional 𝕜 F]
   hV.orthogonal_of_isCompl hβ fun x ↦
     have := VectorBundle.finiteDimensional 𝕜 F E x
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)
+
+/-- **Smooth frames of the `β`-orthogonal of a smooth subbundle.** Let `β` be a `C^n` field of
+bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre `F`, and `V` a
+family of subspaces of the fibres with `C^n` local frames of size `r`, such that in every fibre
+`V x` meets the kernel of `v ↦ β x v` only in `0`. Then the `β`-orthogonal of `V` has `C^n`
+local frames of size `finrank 𝕜 F - r`. Unlike
+`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`, `V` may meet its orthogonal, as
+an isotropic subspace does for a nondegenerate form. -/
+theorem orthogonal_of_disjoint_ker [FiniteDimensional 𝕜 F]
+    (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
+    (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
+      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
+    (hdisj : ∀ x, V x ⊓ LinearMap.ker (β x).toLinearMap₁₂ = ⊥) :
+    HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
+      fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) := by
+  refine hasLocalContMDiffSubbundleFrames_iff.mpr fun x₀ ↦ ?_
+  obtain ⟨U, hU, hx₀, D, hD, hDs⟩ := hasLocalContMDiffSubbundleFrames_iff.mp hV x₀
+  -- Near `x₀`, the orthogonal is the kernel of the pairings `w ↦ (β y (D j y) w)_j` with the
+  -- frame, a bundle map to the trivial bundle with fibre `Fin r → 𝕜`.
+  let φ (y : B) : E y →L[𝕜] Bundle.Trivial B (Fin r → 𝕜) y :=
+    ContinuousLinearMap.pi fun j ↦ β y (D j y)
+  have hker {y : B} (hy : y ∈ U) :
+      (φ y).ker = LinearMap.BilinForm.orthogonal (β y).toLinearMap₁₂ (V y) := by
+    ext w
+    simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, φ, ContinuousLinearMap.pi_apply,
+      funext_iff, Pi.zero_apply, LinearMap.BilinForm.mem_orthogonal_iff,
+      ContinuousLinearMap.toLinearMap₁₂_apply]
+    refine ⟨fun h u hu ↦ ?_, fun h j ↦ h _ (hD.apply_mem j hy)⟩
+    simpa using apply_eq_of_forall_apply_eq (β := β) hD hy (v := 0) (w := w) (by simpa using h)
+      u hu
+  -- The pairings are onto: their kernel has dimension `finrank 𝕜 F - r`, as `V y` meets the
+  -- kernel of `β y` only in `0`.
+  have hsurj {y : B} (hy : y ∈ U) : Function.Surjective (φ y) := by
+    have := VectorBundle.finiteDimensional 𝕜 F E y
+    have hE := VectorBundle.finrank_eq 𝕜 F E y
+    have hVr : finrank 𝕜 (V y) = r := by simpa using hD.finrank_eq hy
+    have hk := LinearMap.BilinForm.finrank_add_finrank_orthogonal' (B := (β y).toLinearMap₁₂)
+      (V y)
+    rw [hdisj y, finrank_bot, ← hker hy] at hk
+    have hr := LinearMap.finrank_range_add_finrank_ker (φ y).toLinearMap
+    have hF : finrank 𝕜 (Bundle.Trivial B (Fin r → 𝕜) y) = r := Module.finrank_fin_fun 𝕜
+    refine LinearMap.range_eq_top.1 (Submodule.eq_top_of_finrank_eq ?_)
+    omega
+  -- The pairings are a `C^n` bundle map on `U`.
+  have hφ : ContMDiffOn IB (IB.prod 𝓘(𝕜, F →L[𝕜] (Fin r → 𝕜))) n
+      (fun y ↦ TotalSpace.mk' (F →L[𝕜] (Fin r → 𝕜))
+        (E := fun y ↦ E y →L[𝕜] Bundle.Trivial B (Fin r → 𝕜) y) y (φ y)) U := fun y hy ↦ by
+    refine ((contMDiffAt_hom_bundle_iff φ y).2 fun v ↦ ?_).contMDiffWithinAt
+    have hpr := contMDiffAt_proj E (IB := IB) (n := n) (F := F) (p := ⟨y, v⟩)
+    refine (Bundle.Trivial.contMDiffAt_mk_iff (b := fun p : TotalSpace F E ↦ p.proj)
+      (f := fun p ↦ φ p.proj p.snd)).2 ⟨hpr, contMDiffAt_pi_module_iff.mpr fun j ↦ ?_⟩
+    have hβp := (hβ y).comp _ hpr
+    have hDp : ContMDiffAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F)) n
+        (fun p : TotalSpace F E ↦ TotalSpace.mk' F p.proj (D j p.proj)) ⟨y, v⟩ :=
+      ((hDs j).contMDiffAt (hU.mem_nhds hy)).comp _ hpr
+    exact hβp.clm_bundle_apply₂_trivial hDp contMDiffAt_id
+  obtain ⟨U', hU'U, hU', hx₀', X, hX, hXs⟩ :=
+    exists_isSubbundleFrameOn_ker_of_surjective hU hφ (fun y hy ↦ hsurj hy) hx₀
+  have hr : finrank 𝕜 F - finrank 𝕜 (Fin r → 𝕜) = finrank 𝕜 F - r := by
+    rw [Module.finrank_fin_fun]
+  have hX' := hX.comp_equiv (finCongr hr).symm
+  exact ⟨U', hU', hx₀', _, ⟨hX'.continuousOn, hX'.linearIndependent,
+    fun hy ↦ (hX'.span_eq hy).trans (hker (hU'U hy))⟩, fun i ↦ hXs _⟩
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 
