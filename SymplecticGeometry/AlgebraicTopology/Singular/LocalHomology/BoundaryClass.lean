@@ -73,13 +73,14 @@ variable {X M : Type} {N : Type*} [TopologicalSpace X] [TopologicalSpace N] [Top
 variable {n : ℕ} (o : HomologicalOrientation M E (n + 1)) (hn : finrank ℝ E = n + 1)
   (hι : IsOpenEmbedding ι) (hιf : range ι = (range f)ᶜ) (hf : IsCollared f)
 
-/-- **The boundary class** `∂[X, ∂X] ∈ Hₙ(∂X; ℤ)` of a compact `(n + 1)`-manifold `X` with
-collared boundary `∂X`, the complement of `ι(M)`: the image of the relative fundamental class
-`[X, ∂X]` under the connecting morphism of the pair `(X, ∂X)`.
+/-- **The boundary class** `∂[X, ∂X] ∈ Hₙ(∂X; ℤ)`, for a compact Hausdorff space `X` containing
+an oriented `(n + 1)`-manifold `M` as the open subset `ι(M)`, whose complement `∂X` is collared:
+the image of the relative fundamental class `[X, ∂X]` under the connecting morphism of the pair
+`(X, ∂X)`.
 
 This is the right-hand side of Tau Ceti's
 `TauCeti.HomologicalOrientation.fundamentalClass_boundary`, but it needs no manifold structure and
-no compactness instance on `∂X`. When `∂X` is a compact `n`-manifold, it is the fundamental class
+no compactness instance on `∂X`. When `∂X` is an `n`-manifold, it is the fundamental class
 of `∂X` for the boundary orientation `TauCeti.HomologicalOrientation.boundary`
 (`TauCeti.HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary`). -/
 def boundaryClass :
@@ -120,9 +121,11 @@ variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensiona
 
 /-- **The boundary class is the fundamental class of the boundary.** When the boundary `∂X` is a
 manifold of dimension `n`, the boundary class is the fundamental class of `∂X` for the boundary
-orientation `TauCeti.HomologicalOrientation.boundary`. -/
-theorem boundaryClass_eq_fundamentalClass_boundary [CompactSpace ↥((range ι)ᶜ : Set X)]
-    (hF : finrank ℝ F = n) :
+orientation `TauCeti.HomologicalOrientation.boundary`. The compactness of `∂X`, which the
+fundamental class needs, holds since `∂X` is closed in the compact space `X`. -/
+theorem boundaryClass_eq_fundamentalClass_boundary (hF : finrank ℝ F = n) :
+    haveI : CompactSpace ↥((range ι)ᶜ : Set X) :=
+      isCompact_iff_compactSpace.1 hι.isOpen_range.isClosed_compl.isCompact
     o.boundaryClass hn hι hιf hf = (o.boundary (F := F) hn hι hιf hf rfl).fundamentalClass hF := by
   rw [fundamentalClass_boundary, boundaryClass_def]
 
@@ -139,6 +142,7 @@ theorem boundaryClass_eq_sum_mapFundamentalClass_comap (hF : finrank ℝ F = n) 
     (hcover : ∀ z, ∃ i, z ∈ range (j i)) :
     o.boundaryClass hn hι hιf hf =
       ∑ i, ((o.boundary (F := F) hn hι hιf hf rfl).comap (hj i)).mapFundamentalClass hF (j i) := by
+  -- Tau Ceti's lemma takes the compactness of `∂X` as an instance.
   have : CompactSpace ↥((range ι)ᶜ : Set X) :=
     isCompact_iff_compactSpace.1 hι.isOpen_range.isClosed_compl.isCompact
   rw [o.boundaryClass_eq_fundamentalClass_boundary hn hι hιf hf hF]

@@ -5,9 +5,10 @@ It proves two milestones of `atlas/symplectic-group-actions.md`, the
 *Kempf–Ness correspondence* and the *Hilbert–Mumford numerical criteria*,
 following McDuff–Salamon [McDuffSalamon2017], §5.7 (equations
 (5.7.2)–(5.7.4) and Theorem 5.7.2), and Georgoulas–Robbin–Salamon
-[GeorgoulasRobbinSalamon2021] (arXiv v2: Lemmas 2.1, 2.3, 7.5 and 8.4,
-Theorems 4.1, 4.3 and 5.3, Definition 7.1, Theorems 7.2, 7.3, 7.4 and 8.5,
-Theorems 12.2, 12.4, 12.5 and 12.6). The convergence
+[GeorgoulasRobbinSalamon2021] (arXiv v2: Lemmas 2.1, 2.3, 7.5, 8.4,
+10.5 and A.2, Theorems 4.1, 4.3, 5.3, 6.3 and 6.4, Definition 7.1,
+Theorems 7.2, 7.3, 7.4, 8.5, 10.4, 11.1, 12.2, 12.4, 12.5, 12.6, D.3 and
+D.4, and Appendices D and E). The convergence
 of the gradient flow of $\tfrac12\|\mu\|^2$ follows Lerman (E. Lerman,
 *Gradient flow of the norm squared of a moment map*, Enseign. Math. 51
 (2005), 117–127), whose proof needs a Łojasiewicz inequality and a local
@@ -1249,8 +1250,9 @@ Issues 1, 5, 7 and 8 can start at once; the Kempf–Ness milestone
   §5.7, equations (5.7.2)–(5.7.4) and Theorem 5.7.2.
 * [V. Georgoulas, J. W. Robbin and D. A. Salamon, *The Moment-Weight
   Inequality and the Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021],
-  arXiv v2, Lemmas 2.1, 2.3, 7.5 and 8.4, Theorems 4.1, 4.3, 5.3, 7.2,
-  7.3, 7.4, 8.5, 12.2, 12.4, 12.5 and 12.6, Definition 7.1, and Appendices D and E.
+  arXiv v2, Lemmas 2.1, 2.3, 7.5, 8.4, 10.5 and A.2, Theorems 4.1, 4.3,
+  5.3, 6.3, 6.4, 7.2, 7.3, 7.4, 8.5, 10.4, 11.1, 12.2, 12.4, 12.5, 12.6, D.3
+  and D.4, Definition 7.1, and Appendices D and E.
 * [V. Guillemin and S. Sternberg][GuilleminSternberg1990], for the local
   normal form.
 * E. Lerman, *Gradient flow of the norm squared of a moment map*, Enseign.

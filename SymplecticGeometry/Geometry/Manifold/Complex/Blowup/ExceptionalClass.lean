@@ -340,8 +340,9 @@ holomorphic chart `c` through `Blowup.instFactMemMaximalAtlasReal`. With
 `exceptionalClass_pairing_compl` it is the third statement of the milestone below; the second is
 `Blowup.nonempty_orientationPreserving_diffeomorph_connectedSum`, the blowup as an oriented
 connected sum with the reversed projective space, and the first is
-`TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`, the independence of the
-oriented connected sum from its balls.
+`ConnectedSum.AnnulusSum.exists_diffeomorph_extendBall_isOrientationPreservingAt`, the
+independence of the oriented connected sum of McDuff–Salamon from its choices, for balls given
+near the closed unit ball.
 
 Milestone: *Blowup as a connected sum with the reversed projective space*. -/
 theorem exceptionalClass_restrict_divisor :

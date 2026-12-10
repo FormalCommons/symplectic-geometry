@@ -6,11 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # Smooth embeddings of a vector space from injective immersions of a ball
@@ -34,10 +38,19 @@ gives a smooth embedding of all of `F`. Precomposing with Mathlib's `univBall` i
 (`Manifold.IsSmoothEmbedding.comp_univBall`) also gives a smooth embedding of `F`, but not one
 that agrees with `h` on a smaller ball.
 
+When `M` has the dimension of `F`, a map `h : F → M` that is injective on `closedBall 0 R` and a
+smooth local diffeomorphism at each of its points therefore agrees on a larger ball with an open
+embedding of `F` that is a smooth local diffeomorphism everywhere: `h ∘ σ` for a `σ` as above,
+after enlarging the ball inside an open set on which `h` is injective and a local diffeomorphism
+(`Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn`, `IsOpen.exists_gt_closedBall_subset`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`: a radial smooth embedding
   `σ` of `F` onto `ball 0 R`, the identity on `ball 0 r`, with `h ∘ σ` a smooth embedding.
+* `SymplecticGeometry.exists_isOpenEmbedding_isLocalDiffeomorph_eqOn_ball_of_injOn`: in equal
+  dimension, an open embedding and smooth local diffeomorphism of `F` that agrees with `h` on a
+  ball of radius greater than `R`.
 
 ## References
 
@@ -47,7 +60,7 @@ that agrees with `h` on a smaller ball.
 
 public section
 
-open Function Metric Set
+open Function Metric Set Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -78,6 +91,29 @@ theorem exists_isSmoothEmbedding_eqOn_ball_of_injOn {h : F → M} {O : Set F} (h
     exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := F) hR hrR
   have hσV (x : F) : σ x ∈ V := hKV (ball_subset_closedBall (hσR ▸ mem_range_self x))
   exact ⟨σ, hσ, hσR, hσr, hV.comp_of_boundaryless (hσ.codRestrict V hσV) (by simp), hσg⟩
+
+/-- **A local diffeomorphism of all of `F` that agrees with `h` near a closed ball.** Let
+`M` be a manifold modelled on `F`, and `h : F → M` injective on `closedBall 0 R`, with `0 ≤ R`,
+and a smooth local diffeomorphism at each point of that ball. Then some open embedding
+`κ : F → M` that is a smooth local diffeomorphism agrees with `h` on a ball of radius `r > R`. -/
+theorem exists_isOpenEmbedding_isLocalDiffeomorph_eqOn_ball_of_injOn {M : Type*}
+    [TopologicalSpace M] [T2Space M] [ChartedSpace F M] [IsManifold 𝓘(ℝ, F) ∞ M] {h : F → M}
+    {R : ℝ} (hR : 0 ≤ R) (hinj : InjOn h (closedBall 0 R))
+    (hh : IsLocalDiffeomorphOn 𝓘(ℝ, F) 𝓘(ℝ, F) ∞ h (closedBall 0 R)) :
+    ∃ κ : F → M, IsOpenEmbedding κ ∧ IsLocalDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, F) ∞ κ ∧
+      ∃ r, R < r ∧ EqOn κ h (ball 0 r) := by
+  -- `h` is injective and a local diffeomorphism on an open set `U` around the closed ball, and
+  -- `U` contains a larger closed ball.
+  obtain ⟨U, hU, hKU, hinjU, hhU⟩ := hinj.exists_isOpen_superset_isLocalDiffeomorphOn
+    (isCompact_closedBall 0 R) fun x hx ↦ hh ⟨x, hx⟩
+  obtain ⟨R', hR', hR'U⟩ := hU.exists_gt_closedBall_subset hKU
+  obtain ⟨σ, -, -, hσ, hemb, -⟩ := exists_isSmoothEmbedding_eqOn_ball_of_injOn
+    hU hhU.contMDiffOn (r := (R + R') / 2) (by linarith) (by linarith) hR'U (hinjU.mono hR'U)
+    fun x hx ↦ ((hhU ⟨x, hR'U hx⟩).isInvertible_mfderiv (by simp)).injective
+  have hd : IsLocalDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, F) ∞ (h ∘ σ) :=
+    hemb.isImmersion.isLocalDiffeomorph rfl (by simp)
+  exact ⟨h ∘ σ, hd.isLocalHomeomorph.isOpenEmbedding_of_injective hemb.isEmbedding.injective, hd,
+    (R + R') / 2, by linarith, fun x hx ↦ by simp [hσ hx]⟩
 
 end SymplecticGeometry
 
