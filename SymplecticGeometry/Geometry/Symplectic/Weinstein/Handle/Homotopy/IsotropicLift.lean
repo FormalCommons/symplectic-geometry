@@ -109,11 +109,14 @@ it is gradient-like near the core for a function extending a given one.
 The book assumes that every eigenvalue of `DY` at a zero of `Y` in `K` has real part `< 1`, and
 measures `p` with a Riemannian metric on the core. The results above use instead a constant
 bilinear form `P` on `ℝᵏ` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0`, and the hypotheses on `P`
-differ from result to result. At a single zero `x₀`, a positive definite `P` with this property
-exists exactly when the eigenvalues of `DY(x₀)` have real part `< 1`, so the results on the
-nullity and the stable dimension apply wherever the book's hypothesis holds. A symmetric `P`
-that is not positive can exist where that hypothesis fails: for `k = 1`, `DY(x₀) = 2` and
-`P = -1`, one has `P(y, y - 2 y) = y² > 0`. On the other hand,
+differ from result to result. At a single zero `x₀`, a positive definite symmetric `P` with this
+property exists exactly when the eigenvalues of `DY(x₀)` have real part `< 1` (Lyapunov's
+theorem), so the results on the nullity and the stable dimension apply wherever the book's
+hypothesis holds. Symmetry is needed here: for `k = 2`, `J` the rotation by a right angle,
+`DY(x₀) = I + J` and `P(u, v) = uᵀ (I - J) v`, one has `P(y, y) = ‖y‖²` and
+`P(y, y - DY(x₀)ᵀ y) = P(y, J y) = ‖y‖²`, though the eigenvalues `1 ± i` have real part 1. A
+symmetric `P` that is not positive can exist where that hypothesis fails: for `k = 1`,
+`DY(x₀) = 2` and `P = -1`, one has `P(y, y - 2 y) = y² > 0`. On the other hand,
 `SymplecticGeometry.exists_nhds_isGradientLike_isotropicLiftField` asks one `P` to serve at every
 zero of `Y` in `K`, while a metric may be adapted to `Y` differently at each zero, so that result
 and part (iii) of the lemma are not comparable. Part (i) of the lemma, the lower bound on the
