@@ -73,9 +73,10 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`), and the sign is needed.
-The real image of `a` is `deRhamHom [σ]`, which pairs with the fundamental class of a closed
-oriented surface as minus the integral of `σ` over it
-(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`). On a symplectic
+The real image of `a` is `deRhamHom [σ]`, which pairs with Tau Ceti's fundamental class of a
+closed oriented surface as minus the integral of `σ` over it
+(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`): `deRhamHom` is the
+classical map, and the sign is that of Tau Ceti's fundamental class. On a symplectic
 fibre closure that integral is positive, so the class of the fibre closure is not zero in real
 homology, and it cannot equal both `(-k a) ⌢ [M]` and `(k a) ⌢ [M]` there. So, in real homology,
 the fibre closures represent `(-k [σ]) ⌢ [M]` and not `(k [σ]) ⌢ [M]`; `ERRATA.md` records this
@@ -475,7 +476,9 @@ This applies to the fibre closures over regular values of the pencils of
 `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_integral`, where `a` is an integral
 lift of `[σ]` and the fibre closures represent `(-k a) ⌢ [M]`. With that class, the last term
 has the sign opposite to that of the usual `2 g - 2 = k² m + k ⟨K ⌣ a, [M]⟩`; `ERRATA.md`
-records this. -/
+records this. There `a` is the classical lift, while `K`, minus Tau Ceti's first Chern class of
+`TM`, is minus the classical canonical class: it carries the sign of Tau Ceti's integral classes.
+-/
 theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2)
     {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
     {Z : Type} [TopologicalSpace Z] [ChartedSpace E' Z] [IsManifold 𝓘(ℝ, E') ∞ Z]
