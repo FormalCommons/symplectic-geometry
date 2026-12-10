@@ -33,9 +33,6 @@ vector (`ContinuousAlternatingMap.map_eq_zero_of_eq_smul`), as an alternating ma
 cyclic rotation of the arguments (`ContinuousAlternatingMap.map_vecCons_rotate`), as the
 underlying alternating map does (`AlternatingMap.map_vecCons_rotate`).
 
-The continuous alternating map of one vector attached to the zero linear map by Mathlib's
-`ContinuousAlternatingMap.ofSubsingleton` is zero (`ContinuousAlternatingMap.ofSubsingleton_zero`).
-
 Fixing the first `r` arguments of a continuous alternating map `f` of `r + m` arguments to `u`
 gives the continuous alternating map `f.appendLeft u : w ↦ f (Fin.append u w)` of `m` arguments.
 Its algebraic part is Tau Ceti's `AlternatingMap.currySum`, reindexed from `Fin r ⊕ Fin m` to
@@ -90,14 +87,6 @@ theorem ext_fin_one {f g : M [⋀^Fin 1]→L[R] N} (h : ∀ w, f ![w] = g ![w]) 
 @[ext]
 theorem ext_fin_two {f g : M [⋀^Fin 2]→L[R] N} (h : ∀ v w, f ![v, w] = g ![v, w]) : f = g :=
   toAlternatingMap_injective <| AlternatingMap.ext_fin_two h
-
-variable (R M N) in
-/-- The continuous alternating map of one vector attached to the zero linear map is zero. -/
-@[simp]
-theorem ofSubsingleton_zero {ι : Type*} [Subsingleton ι] (i : ι) :
-    ofSubsingleton R M N i 0 = 0 := by
-  ext v
-  simp
 
 /-- A continuous alternating map vanishes on a family `v` whose members `v i` and `v j`, for
 `i ≠ j`, are multiples `a • x` and `b • x` of the same vector `x`. -/

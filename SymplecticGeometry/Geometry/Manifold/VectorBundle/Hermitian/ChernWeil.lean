@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Projectivization
 import TauCeti.Geometry.Sphere.Connected
 import SymplecticGeometry.Topology.VectorBundle.Pullback
+import TauCeti.LinearAlgebra.ExtendByZero
 
 /-!
 # Chern–Weil in degree two
@@ -319,7 +320,8 @@ theorem deRhamHom_realFirstChernClass_eq_neg_projectiveSpace :
     have : ∀ b, ContinuousSMul ℂ (V b) := VectorBundle.continuousSMul ℂ F V
     let ι := Function.ExtendByZero.linearMap ℂ ℂ
       (Fin.castLE (by omega) : Fin 2 → Fin (n + 1 + 1))
-    have hι : Function.Injective ι := Function.extend_injective (Fin.castLE_injective _) 0
+    have hι : Function.Injective ι :=
+      Function.ExtendByZero.linearMap_injective ℂ (Fin.castLE_injective _)
     let f : C(ℙ ℂ (Fin 2 → ℂ), ℙ ℂ (Fin (n + 1 + 1) → ℂ)) :=
       Projectivization.mapContinuousMap ι hι
     have hf : ContMDiff 𝓘(ℝ, Fin 1 → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ f :=
