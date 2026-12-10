@@ -179,9 +179,10 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I' ∞
   [FiniteDimensional ℝ P] {hn : (∞ : ℕ∞ω) ≠ 0}
 
 /-- The complex structure on the normal bundle of a smooth embedding `f` induced by a smooth
-almost complex structure `J` for which the tangent images of `f` are invariant: at each point it
-is Tau Ceti's `f.normalComplexStructureAt`. The normal bundle carries Tau Ceti's bundle structure
-with model fibre `P`, of dimension `hdim`. -/
+almost complex structure `J` for which the tangent images of `f` are invariant: the endomorphisms
+of Tau Ceti's `f.normalComplexStructure`, which are `f.normalComplexStructureAt` at each point,
+with their smoothness `TauCeti.SmoothEmbedding.contMDiff_normalComplexStructure`. The normal
+bundle carries Tau Ceti's bundle structure with model fibre `P`, of dimension `hdim`. -/
 def contMDiffNormalComplexStructure (f : SmoothEmbedding I' I ∞ M X)
     (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E') (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
@@ -191,12 +192,10 @@ def contMDiffNormalComplexStructure (f : SmoothEmbedding I' I ∞ M X)
     ContMDiffComplexStructure I' ⊤ P (fun x ↦ f.isImmersion.NormalSpace x hn) :=
   letI := f.normalSpaceFiberBundle hn hdim
   letI := f.normalSpaceVectorBundle hn hdim
-  haveI : IsManifold I' (∞ + 1) M := .of_le (n := ∞) (by simp)
   { toEndomorphism :=
-      ⟨fun x ↦ f.normalComplexStructureAt hn J x (hJ x),
-        (contMDiff_hom_bundle_iff _).2
-          (f.contMDiff_normalComplexStructureAt (m := ∞) hn J (by simp) hdim hJ)⟩
-    square_neg := fun x ↦ normalComplexStructureAt_comp_self _ }
+      ⟨fun x ↦ f.normalComplexStructure hn J hdim hJ x,
+        f.contMDiff_normalComplexStructure (m := ∞) hn J (by simp) hdim hJ⟩
+    square_neg := (f.normalComplexStructure hn J hdim hJ).comp_self }
 
 /-- The complex structure on the normal bundle acts at `x` as Tau Ceti's
 `f.normalComplexStructureAt`. -/
@@ -210,7 +209,7 @@ theorem contMDiffNormalComplexStructure_apply (f : SmoothEmbedding I' I ∞ M X)
     letI := f.normalSpaceVectorBundle hn hdim
     f.contMDiffNormalComplexStructure hdim J hJ x v =
       f.normalComplexStructureAt hn J x (hJ x) v :=
-  (rfl)
+  normalComplexStructure_apply f hn J hdim hJ x v
 
 /-- The underlying continuous complex structure of the complex structure on the normal bundle is
 Tau Ceti's `f.normalComplexStructure`. -/

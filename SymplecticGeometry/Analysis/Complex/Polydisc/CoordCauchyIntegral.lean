@@ -50,7 +50,7 @@ formula on a polydisc, approximates a `C¹` function with small `∂̄` by a hol
 
 Differentiation under the integral sign uses Tau Ceti's
 `TauCeti.contDiffOn_integral_smul_of_contDiffOn`, for the integrand as a function of `z` and of the
-angle, rescaled to the unit interval, and `TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn` for
+angle, rescaled to the unit interval, and `TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt` for
 derivatives along real lines. Holomorphy in the `i`-th coordinate is Mathlib's
 `Complex.hasDerivAt_circleIntegral_sub_inv_smul`.
 
@@ -257,38 +257,17 @@ theorem fderiv_coordCauchyIntegral_apply (hzi : z i ∈ ball (c i) ρ)
   refine h₁.unique ?_
   -- Differentiate under the integral sign along the real line `t ↦ z + t • v`.
   let G : ℝ × ℝ → F := fun q ↦ integrand i c ρ f (z + q.1 • v, q.2)
-  let U : Set (ℝ × ℝ) := {q | (z + q.1 • v, q.2) ∈ goodSet i c ρ f}
-  have hmap : Continuous fun q : ℝ × ℝ ↦ (z + q.1 • v, q.2) :=
-    (continuous_const.add (continuous_fst.smul continuous_const)).prodMk continuous_snd
-  have hU : IsOpen U := isOpen_goodSet.preimage hmap
-  have hG : ContDiffOn ℝ 1 G U :=
-    contDiffOn_integrand.comp
-      ((contDiff_const.add (contDiff_fst.smul contDiff_const)).prodMk contDiff_snd).contDiffOn
-      fun q hq ↦ hq
-  have hU₀ (θ : ℝ) : ((0 : ℝ), θ) ∈ U := by
-    simpa [U] using mem_goodSet hzi hf θ
-  have hsub : {(0 : ℝ)} ×ˢ uIcc 0 (2 * π) ⊆ U := by
-    rintro ⟨s, θ⟩ ⟨hs, -⟩
-    rw [mem_singleton_iff] at hs
-    subst hs
-    exact hU₀ θ
-  obtain ⟨-, hderiv⟩ := TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn hU hG hsub
-  -- The partial derivative of the integrand in `t`.
-  have hpart (θ : ℝ) : fderiv ℝ G (0, θ) (1, 0) =
-      integrand i c ρ (fun y ↦ fderiv ℝ f y v) (z, θ) := by
-    have hq : ((0 : ℝ), θ) ∈ U := hU₀ θ
-    have hGd : HasDerivAt (fun s : ℝ ↦ G (s, θ)) (fderiv ℝ G (0, θ) (1, 0)) 0 :=
-      ((hG.differentiableOn one_ne_zero _ hq).differentiableAt (hU.mem_nhds hq)).hasFDerivAt
-        |>.comp_hasDerivAt_of_eq (0 : ℝ)
-          ((hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) θ) :
-            HasDerivAt (fun s : ℝ ↦ (s, θ)) ((1 : ℝ), (0 : ℝ)) 0) rfl
-    exact hGd.unique (hasDerivAt_integrand_line hv
-      ((mem_goodSet hzi hf θ).2.differentiableAt one_ne_zero))
-  have h₂ : HasDerivAt (fun t : ℝ ↦ coordCauchyIntegral i c ρ f (z + t • v))
-      ((2 * π * I : ℂ)⁻¹ • ∫ θ in 0..2 * π, fderiv ℝ G (0, θ) (1, 0)) 0 := by
-    simp only [coordCauchyIntegral_eq_integral]
-    exact hderiv.const_smul _
-  simpa only [hpart, coordCauchyIntegral_eq_integral] using h₂
+  have hG (θ : ℝ) : ContDiffAt ℝ 1 G (0, θ) := by
+    have hq := mem_goodSet hzi hf θ
+    have hm : ContDiffAt ℝ 1 (fun q : ℝ × ℝ ↦ (z + q.1 • v, q.2)) (0, θ) := by fun_prop
+    exact (contDiffOn_integrand.contDiffAt (isOpen_goodSet.mem_nhds (by simpa using hq))).comp
+      (0, θ) hm
+  have hderiv := TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt (G := G) (t := 0)
+      (a := 0) (b := 2 * π) (fun θ _ ↦ hG θ)
+      fun θ _ ↦ hasDerivAt_integrand_line hv
+        ((mem_goodSet hzi hf θ).2.differentiableAt one_ne_zero)
+  simp only [coordCauchyIntegral_eq_integral]
+  exact hderiv.const_smul _
 
 /-- **The coordinate Cauchy integral commutes with `∂̄` in the other directions.** Under the
 hypotheses of `contDiffAt_coordCauchyIntegral`, for every direction `e` with `e i = 0`, the

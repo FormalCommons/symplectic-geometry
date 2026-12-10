@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Topology.Algebra.Module.Determinant
 
 /-!
@@ -76,11 +77,9 @@ theorem isLocalDiffeomorph_univBall (hn : n ≤ ∞) :
         simp [univBall, hρ]
       rw [this]
       exact (contDiff_id.sub contDiff_const).contDiffOn
-  let Φ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) E E n :=
-    PartialDiffeomorph.ofOpenPartialHomeomorph (univBall c ρ)
-      ((contDiff_univBall (n := ⊤)).of_le hn).contDiffOn hsymm
-  exact fun x ↦
-    isLocalDiffeomorphAt_of_eqOn (Φ := Φ) (by simp [Φ, univBall_source]) fun _ _ ↦ by simp [Φ]
+  exact fun x ↦ (univBall c ρ).isLocalDiffeomorphAt_of_contMDiffOn
+    (contMDiffOn_iff_contDiffOn.2 ((contDiff_univBall (n := ⊤)).of_le hn).contDiffOn)
+    (contMDiffOn_iff_contDiffOn.2 hsymm) (by simp [univBall_source])
 
 section Chart
 

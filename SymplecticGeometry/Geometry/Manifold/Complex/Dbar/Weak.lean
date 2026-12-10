@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Function.LpSection.LpSMul
+import TauCeti.LinearAlgebra.LinearPMap.Basic
 import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
 
 /-!
@@ -967,8 +968,7 @@ theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
       ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₃)] with x hx
     rw [Submodule.coe_zero, hx, map_zero]
     rfl
-  obtain ⟨y, hy₁, hy₂⟩ := (LinearPMap.mem_graph_iff _).1 h0
-  exact Submodule.mem_map.2 ⟨y, hy₂, hy₁⟩
+  exact (LinearPMap.mem_ker_iff_mem_graph _).2 h0
 
 /-- For `Ω` open and weights `ψ₁`, `ψ₂` almost everywhere measurable on `Ω`, let `g` be a smooth
 function with compact support whose support has finite measure for the weighted measure of
