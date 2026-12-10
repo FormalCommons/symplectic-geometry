@@ -589,10 +589,9 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
     (image_subset_iff.1 hΔ)
   set B : Opens F := ⟨ball 0 ρ₀, isOpen_ball⟩
   let ι' : SmoothEmbedding 𝓘(ℝ, F) I ∞ B N :=
-    (SmoothEmbedding.ofIsSmoothEmbedding ι hι).compLocalDiffeomorph (Subtype.val : B → F)
-      isLocalDiffeomorph_subtype_val Topology.IsEmbedding.subtypeVal
+    (SmoothEmbedding.ofIsSmoothEmbedding ι hι).restrictOpens B
   have hι' (z : B) : ι' z = ι z := by
-    rw [SmoothEmbedding.compLocalDiffeomorph_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
+    rw [SmoothEmbedding.restrictOpens_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
   have hBU (z : B) : ι' z ∈ U := hι' z ▸ hρ₀U (ball_subset_closedBall z.property)
   let j := ι'.codRestrict U hBU
   have hj (z : F) (hz : z ∈ closedBall (0 : F) 1) :

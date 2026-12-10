@@ -2441,8 +2441,8 @@ complete target and a function on the whole half-space.
   `Basic.lean` (the comparison theorem for submanifolds whose restricted
   form has constant rank, from the two files before it, of which the four
   theorems are corollaries), `Symplectic.lean`, `Lagrangian.lean` (the
-  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, along the zero section of
-  `Geometry/Manifold/VectorBundle/ZeroSection.lean`, a smooth embedding),
+  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, along the zero section, Tau Ceti's smooth
+  embedding `Bundle.zeroSectionSmoothEmbedding`),
   `Isotropic.lean` (with the
   symplectic normal bundle $(TQ)^\omega/TQ$, read fibrewise by
   *Symplectic vector spaces*' linear reduction), `Coisotropic.lean` and

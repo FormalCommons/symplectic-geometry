@@ -720,8 +720,8 @@ Expected size: 650 lines, in two issues (L1 and L2).
   `Diffeotopy.velocity_timeDependentFlowDiffeotopy` and
   `Diffeotopy.apply_mk_symm_apply` are used there too.
 - `LegendrianNeighborhood.lean` uses
-  `Geometry/Manifold/VectorBundle/ZeroSection.lean`, for the zero section as
-  a smooth embedding, and `Geometry/Manifold/Diffeomorph/Basic.lean` and
+  `Geometry/Manifold/VectorBundle/ZeroSection.lean`, for the differentials
+  along the zero section, and `Geometry/Manifold/Diffeomorph/Basic.lean` and
   Tau Ceti's `TauCeti/Topology/Sets/Opens.lean`, for an empty `L`.
 - *Moser isotopy*: `SmoothForm.mpullback_prodMk_mpullback_prodMap'` and its variants of
   `Geometry/Manifold/DifferentialForm/Pullback/Family.lean`, already merged

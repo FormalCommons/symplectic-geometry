@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Topology.Sets.Opens
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Chern
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Graph
@@ -35,7 +35,7 @@ back to `-CotangentBundle.symplecticForm = dλ`, the form that the sources of th
 ## Proof
 
 The zero section of `T^*L` is a smooth embedding
-(`SymplecticGeometry.Bundle.zeroSectionEmbedding`), and it is Lagrangian (Tau Ceti's
+(`Bundle.zeroSectionSmoothEmbedding`), and it is Lagrangian (Tau Ceti's
 `TauCeti.CotangentBundle.isLagrangianMap_zeroSection`). Both embeddings pull their symplectic
 forms back to `0`, and `T^*L` and `M` have the same dimension, twice that of `L`. The
 symplectic complement of a Lagrangian tangent space is the tangent space itself, so the
@@ -109,9 +109,9 @@ theorem IsLagrangianMap.exists_symplectomorphism_cotangent {σ : SmoothTwoForm I
   rcases isEmpty_or_nonempty L with hL | ⟨⟨q₀⟩⟩
   · exact ⟨⊥, ⊥, Diffeomorph.ofIsEmpty, fun q ↦ (hL.false q).elim, Subsingleton.elim _ _⟩
   have hn : (1 : WithTop ℕ∞) ≤ ∞ := by simp
-  have hcoe := SymplecticGeometry.Bundle.coe_zeroSectionEmbedding J (EL →L[ℝ] ℝ)
+  have hcoe := _root_.Bundle.coe_zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
     (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn
-  generalize SymplecticGeometry.Bundle.zeroSectionEmbedding J (EL →L[ℝ] ℝ)
+  generalize _root_.Bundle.zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
     (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn = f₀ at hcoe
   have hω₀ := CotangentBundle.isSymplectic_symplecticForm (I := J) (M := L)
   have hf₀ : hω₀.isNondegenerate.IsLagrangianMap J f₀ := by

@@ -5,11 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
+import TauCeti.Geometry.Manifold.ContMDiff.OnSubset
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
@@ -19,25 +18,20 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
-# The zero section of a vector bundle as a smooth embedding
+# The zero section of a vector bundle
 
-For a `C^n` vector bundle `V`, with `1 ≤ n` (`n = ω` included), with finite-dimensional model
-fibre `F` over a manifold `B` without boundary, with finite-dimensional model, the zero section
-`B → TotalSpace F V` is a `C^n` embedding: the bundle projection is a smooth left inverse of it
-(Tau Ceti's `Bundle.isSmoothEmbedding_zeroSection`). This file bundles it as
-`SymplecticGeometry.Bundle.zeroSectionEmbedding`, so that results about submanifolds, such as the
-neighbourhood theorems, apply to it, and shows that its image is closed. It also reads the zero
-section in the preferred charts of the total space, and computes the differential of a map along
-the zero section on horizontal and on vertical vectors, defines the vertical part of a tangent
-vector at a zero vector, and notes that Tau Ceti's fibrewise
+This file shows that the image of the zero section `B → TotalSpace F V` of a vector bundle is
+closed. It also reads the zero section in the preferred charts of the total space, and computes
+the differential of a map along the zero section on horizontal and on vertical vectors, defines
+the vertical part of a tangent vector at a zero vector, and notes that Tau Ceti's fibrewise
 linear diffeomorphisms `TauCeti.bundleDiffeomorph` of total spaces, and their inverses, fix the
 zero section. Finally, for a map on the total space that is smooth along the zero section, the
 velocities at `0` of the images of the rays `t ↦ t • v` in the fibres form a smooth map on the
-total space.
+total space. The zero section as a bundled smooth embedding is Tau Ceti's
+`Bundle.zeroSectionSmoothEmbedding`.
 
 The file has the path of Tau Ceti's `Geometry/Manifold/VectorBundle/ZeroSection.lean`, which
-splits the tangent spaces along the zero section. The zero section as an embedding is the
-library's own definition, in `SymplecticGeometry.Bundle`. Of the other lemmas,
+splits the tangent spaces along the zero section. Of its lemmas,
 `isClosed_range_zeroSection`, about Mathlib's notions alone, and
 `zeroSectionTangentEquiv_symm_inl`, `mfderiv_zeroSectionTangentEquiv_symm_inl`,
 `mfderiv_zeroSectionTangentEquiv_symm_inr`, and `zeroSectionVerticalPart` with its lemmas, about
@@ -55,14 +49,11 @@ that factor through it, and
 
 ## Main definitions
 
-* `SymplecticGeometry.Bundle.zeroSectionEmbedding`: the zero section, as a `C^n` embedding for
-  every `n` with `1 ≤ n`, `n = ω` included.
 * `TauCeti.Bundle.zeroSectionVerticalPart b`: the fibre component `T_(0_b) V →L V b` of Tau
   Ceti's splitting of the tangent space at the zero vector over `b`.
 
 ## Main results
 
-* `SymplecticGeometry.Bundle.coe_zeroSectionEmbedding`: its underlying map is `zeroSection F V`.
 * `TauCeti.Bundle.isClosed_range_zeroSection`: the image of the zero section is closed when the
   total space is Hausdorff.
 * `TauCeti.bundleDiffeomorph_zeroSection`, `TauCeti.bundleDiffeomorph_symm_zeroSection`: the
@@ -115,37 +106,6 @@ theorem isClosed_range_zeroSection (𝕜 : Type*) [NontriviallyNormedField 𝕜]
     (Trivialization.continuous_zeroSection 𝕜)
 
 end TauCeti.Bundle
-
-namespace SymplecticGeometry.Bundle
-
-open TauCeti
-
-variable {𝕜 EB HB : Type*} [RCLike 𝕜]
-  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [FiniteDimensional 𝕜 EB]
-  [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB} [IB.Boundaryless]
-  {n : WithTop ℕ∞} [ChartedSpace HB B] [IsManifold IB n B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
-  {V : B → Type*} [∀ b, AddCommMonoid (V b)] [∀ b, Module 𝕜 (V b)]
-  [∀ b, TopologicalSpace (V b)] [TopologicalSpace (TotalSpace F V)]
-  [FiberBundle F V] [VectorBundle 𝕜 F V] [ContMDiffVectorBundle n F V IB]
-
-variable (IB F V) in
-/-- The zero section of a `C^n` vector bundle, `1 ≤ n`, with finite-dimensional model fibre over
-a manifold without boundary with finite-dimensional model, as a `C^n` embedding of the base into
-the total space. For `n = ω` it is an analytic embedding. -/
-def zeroSectionEmbedding (hn : 1 ≤ n) :
-    SmoothEmbedding IB (IB.prod 𝓘(𝕜, F)) n B (TotalSpace F V) :=
-  SmoothEmbedding.ofIsSmoothEmbedding (zeroSection F V)
-    (_root_.Bundle.isSmoothEmbedding_zeroSection V hn)
-
-variable (IB F V) in
-/-- The underlying map of `zeroSectionEmbedding` is the zero section. -/
-@[simp]
-theorem coe_zeroSectionEmbedding (hn : 1 ≤ n) :
-    ⇑(zeroSectionEmbedding IB F V hn) = zeroSection F V :=
-  SmoothEmbedding.coe_ofIsSmoothEmbedding _ _
-
-end SymplecticGeometry.Bundle
 
 namespace TauCeti
 
