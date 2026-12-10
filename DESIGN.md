@@ -1459,7 +1459,7 @@ it into issues; the overview fixes its folders and its dependencies.
     `Matrix.IsSymm.map`, and `Matrix.map_re_add_I_smul_map_im`); the
     topology with `isEmbedding_coe`, `continuous_coe`, `continuous_re`,
     `continuous_im`, `Continuous.siegelUpperHalfSpaceMk` and the `T3Space`
-    and `Inhabited` instances (the subspace topology, its instances and
+    instance (the subspace topology, its instances and
     `Continuous.subtype_mk`); `I`, `coe_I`, `re_I`, `im_I`, `posDef_im`,
     `isUnit_det_map_im` (`basePoint`, `coe_basePoint`, `posDef_im`,
     `det_im_ne_zero`); the `SMul` and `MulAction` instances of
@@ -1497,16 +1497,20 @@ it into issues; the overview fixes its folders and its dependencies.
     (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
     `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
     and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
-    becomes a step of its proof; and `homeomorphUpperHalfPlane :
+    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`,
+    which the single chart of the manifold structure needs; and
+    `homeomorphUpperHalfPlane :
     SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
     is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
     (`toEquiv_homeomorphUpperHalfPlane`), with `homeomorphUpperHalfPlane_basePoint`;
     its two coercion lemmas give way to Tau Ceti's
     `coe_siegelUpperHalfSpaceOneEquiv_apply` and `…_symm_apply`.
   - restated, in `Action.lean` and the same namespace, for
-    `Ψ : GLSymplectic (Fin 1) ℝ`: `exists_specialLinearGroup_coe_eq` and
-    `homeomorphUpperHalfPlane_smul` (Tau Ceti does not compare the genus-one
-    action with Mathlib's).
+    `Ψ : GLSymplectic (Fin 1) ℝ`: `homeomorphUpperHalfPlane_smul`, with the
+    element of `SL(2, ℝ)` that Tau Ceti's
+    `GLSymplecticFin.mulEquivSpecialLinearGroup` and `mulEquivGLSymplectic`
+    attach to `Ψ` in place of `exists_specialLinearGroup_coe_eq` (Tau Ceti
+    does not compare the genus-one action with Mathlib's).
   - restated in `ComplexStructure.lean`, in `SymplecticGeometry.SiegelUpperHalfSpace`,
     for `Z : TauCeti.SiegelUpperHalfSpace g` and `Ψ : GLSymplectic (Fin g) ℝ`
     acting on complex structures through its coercion to
