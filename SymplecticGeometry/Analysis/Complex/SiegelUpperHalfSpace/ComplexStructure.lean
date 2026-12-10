@@ -29,6 +29,7 @@ import Mathlib.Topology.Baire.LocallyCompactRegular
 import SymplecticGeometry.Topology.Algebra.SymplecticGroup
 import SymplecticGeometry.Topology.Algebra.GroupAction.Transitive
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
+import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Orbit
 import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 
 /-!
@@ -88,7 +89,8 @@ Ceti's action `Z ↦ (AZ + B)(CZ + D)⁻¹` of `TauCeti.GLSymplectic (Fin g) ℝ
 McDuff–Salamon prove Lemma 2.5.12 with the transitivity of Exercise 2.5.11, which is Tau Ceti's
 `TauCeti.SiegelUpperHalfSpace.exists_smul_basePoint_eq`. The formula for `J(Z)` is checked
 directly: for `G` invertible with `G Gᵀ = Y`, the symplectic matrix
-`Φ = !![1, X; 0, 1] !![G, 0; 0, G⁻ᵀ] = !![G, X G⁻ᵀ; 0, G⁻ᵀ]` sends `i𝟙` to `Z`, as in the proof of
+`Φ = !![1, X; 0, 1] !![G, 0; 0, G⁻ᵀ] = !![G, X G⁻ᵀ; 0, G⁻ᵀ]`, which is
+`TauCeti.SiegelUpperHalfSpace.translationLevi Z G`, sends `i𝟙` to `Z`, as in the proof of
 `exists_smul_basePoint_eq`, and `J(Z) = Φ Φᵀ J₀ = Φ J₀ Φ⁻¹`. Since an element of the stabilizer
 of `i𝟙` is a realification (`TauCeti.SiegelUpperHalfSpace.realify_siegelFactor_basePoint`), it
 commutes with `J₀` (`Matrix.commute_J_realify`), and this gives `J(Ψ • i𝟙) = Ψ J₀ Ψ⁻¹` for every
@@ -167,40 +169,6 @@ section Equivariance
 
 variable {g : ℕ}
 
-/-- For `Z = X + iY` in the Siegel upper half space and `G` invertible with `G Gᵀ = Y`, the
-product of the translation by `X` and the Levi element of `G`, the symplectic matrix
-`!![G, X G⁻ᵀ; 0, G⁻ᵀ]`. -/
-private def translationLevi (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
-    GLSymplectic (Fin g) ℝ :=
-  GLSymplectic.upperUnipotent ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re)
-      (by rw [IsSymm, ← transpose_map, transpose_eq Z.property]) *
-    GLSymplectic.leviHom G
-
-private theorem coe_translationLevi (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
-    (((translationLevi Z G : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ) :
-        Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) =
-      fromBlocks (G : Matrix (Fin g) (Fin g) ℝ)
-        ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re * (↑G⁻¹ : Matrix (Fin g) (Fin g) ℝ)ᵀ) 0
-        (↑G⁻¹ : Matrix (Fin g) (Fin g) ℝ)ᵀ := by
-  simp [translationLevi, fromBlocks_multiply]
-
-/-- The symplectic matrix `translationLevi Z G` sends `i𝟙` to `Z`; this is the computation in the
-proof of Tau Ceti's `TauCeti.SiegelUpperHalfSpace.exists_smul_basePoint_eq`. -/
-private theorem translationLevi_smul_basePoint (Z : SiegelUpperHalfSpace g) {G : GL (Fin g) ℝ}
-    (hG : (G : Matrix (Fin g) (Fin g) ℝ) * (G : Matrix (Fin g) (Fin g) ℝ)ᵀ =
-      (Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im) :
-    translationLevi Z G • basePoint = Z := by
-  have hm : ((GLSymplectic.leviHom G • basePoint : SiegelUpperHalfSpace g) :
-      Matrix (Fin g) (Fin g) ℂ) =
-        I • ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im).map ((↑) : ℝ → ℂ) := by
-    rw [← inclusion_smul, coe_leviHom_smul, coe_basePoint, ← hG]
-    simp [transpose_map]
-  refine Subtype.ext ?_
-  rw [translationLevi, mul_smul, coe_GLSymplectic_smul, hm, GLSymplectic.coe_upperUnipotent,
-    siegelAction_translation]
-  ext i j
-  apply Complex.ext <;> simp
-
 /-- For `G` invertible with `G Gᵀ = Y`, and `Φ = !![G, X G⁻ᵀ; 0, G⁻ᵀ]`, `J(Z) = Φ Φᵀ J₀`. -/
 private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHalfSpace g)
     {G : GL (Fin g) ℝ}
@@ -214,9 +182,7 @@ private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHa
   set h : Matrix (Fin g) (Fin g) ℝ := ↑G⁻¹
   have hYinv : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ = hᵀ * h := by
     rw [← hG, Matrix.mul_inv_rev, ← transpose_nonsing_inv, ← coe_units_inv]
-  have hX : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re)ᵀ = (Z : Matrix (Fin g) (Fin g) ℂ).map
-      Complex.re := by
-    rw [← transpose_map, transpose_eq Z.property]
+  have hX := (isSymm_map_re Z).eq
   rw [complexStructureMatrix_def, hYinv, ← hG]
   simp only [fromBlocks_transpose, transpose_zero, transpose_transpose, transpose_mul, hX, J,
     fromBlocks_multiply]
