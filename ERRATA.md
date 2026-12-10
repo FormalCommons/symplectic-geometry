@@ -602,8 +602,37 @@ Each entry has this form:
   copy and were not read.
 - **Issue:** #16213.
 
+### Hirzebruch's signature theorem is a hypothesis for surfaces in ℂP³
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
+  projective hypersurfaces*: the signature $\sigma$ and the numbers $b^\pm$
+  of a smooth surface of degree $d$ in $\mathbb CP^3$.
+- **Difference:** the plan obtains $\sigma=\tfrac13(4-d^2)d$ and the
+  formulas for $b^\pm$ from the Chern numbers and Hirzebruch's signature
+  theorem $3\sigma=\langle c_1^2-2c_2,[X]\rangle$, a result it quotes from
+  McDuffSalamon2017 (Remark 4.1.10 and Example 4.4.3) without making it a
+  milestone. The plan can be read in two ways: as stating the three
+  formulas outright, or as deriving them from the signature theorem,
+  which it quotes rather than proves. The library proves the second
+  reading. It does not prove the signature theorem.
+  `signature_surface` (`Hypersurface/Surface.lean`, namespace
+  `SymplecticGeometry.SmoothProjectiveHypersurface`) assumes that identity
+  for the given surface (hypothesis `hsignature`), derives the formula for
+  $\sigma$ from it, and those for $b^\pm$ with the relation $b^++b^-=b_2$,
+  which it proves. It also assumes `d ≠ 0` for all three conclusions,
+  though only those for $b^\pm$ need it (see *Hypersurfaces of degree zero
+  are empty*); #16332 proposes dropping it from the formula for $\sigma$.
+  The Chern classes, $\chi$ and $b_2$ are proved without the
+  hypothesis. A proof of the signature theorem would need cobordism or
+  index theory; `DESIGN.md` records the choice under *Departures from the
+  plan's advice*, *The signature theorem*.
+- **Compared with:** the plan alone.
+- **Issue:** #16214.
+
 ### Hypersurfaces of degree zero are empty
 
+- **Kind:** `error`.
 - **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
   projective hypersurfaces* (the Betti numbers and $b^\pm$ of
   surfaces in $\mathbb CP^3$, the Betti numbers of threefolds in
@@ -617,15 +646,16 @@ Each entry has this form:
   empty plane curve, $g=\tfrac12(d-1)(d-2)=1$. The Chern classes,
   $\chi=d^3-4d^2+6d$ and $\sigma=\tfrac13(4-d^2)d$ do hold for $d=0$, all
   being zero.
-- **Fix:** the library assumes `d ≠ 0` exactly where the formulas need
-  it: `bettiNumber_two_surface`, `signature_surface`
-  (`Hypersurface/Surface.lean`),
+- **Fix:** the library assumes `d ≠ 0` in `bettiNumber_two_surface`,
+  `signature_surface` (`Hypersurface/Surface.lean`),
   `bettiNumber_two_threefold`, `bettiNumber_four_threefold`,
   `bettiNumber_three_threefold` (`Hypersurface/Threefold.lean`) and
   `two_mul_surfaceGenus` (`Hypersurface/PlaneCurve.lean`), all in the
   namespace `SymplecticGeometry.SmoothProjectiveHypersurface`. The Chern
-  classes and `eulerChar_surface` are stated for every `d`; in
-  `signature_surface` only the equations for $b^\pm$ use `d ≠ 0`. The
+  classes and `eulerChar_surface` are stated for every `d`.
+  `signature_surface` takes `d ≠ 0` for all three of its equations,
+  although only those for $b^\pm$ need it; #16332 proposes dropping it
+  from the equation for $\sigma$. The
   counterexamples are the Fermat hypersurfaces of degree zero, which are
   empty (`instIsEmpty` in `Hypersurface/Basic.lean`): the surface has
   $b_2=0\neq-2$ (`bettiNumber_two_fermat_zero`) and $b^+=0\neq-1$
@@ -633,6 +663,7 @@ Each entry has this form:
   (`bettiNumber_two_fermat_zero_threefold`) and $b_3=0\neq4$
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
+- **Compared with:** the plan alone.
 - **Issue:** #1148.
 
 ### Lie brackets in the Nijenhuis tensor are Mathlib's
@@ -710,6 +741,37 @@ Each entry has this form:
   `atlas/constructing-symplectic-manifolds.md`.
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #8883, #16207.
+
+### Zero-dimensional hypersurfaces are counted, not paired with $[M]$
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
+  projective hypersurfaces*, parts 2 and 4, for $n=0$: the zero set $M$ of
+  a binary form of degree $d$ in $\mathbb CP^1$.
+- **Difference:** the plan gives $\langle\iota^*h^n,[M]\rangle=d$ and
+  $\chi(M)=\langle c_n(TM),[M]\rangle$ for every $n$. Tau Ceti's
+  `TauCeti.HomologicalOrientation.fundamentalClass` and
+  `TauCeti.HomologicalOrientation.evalFundamentalClass` allow dimension
+  zero, and Tau Ceti orients zero-dimensional manifolds
+  (`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim`). But
+  the library's complex orientation,
+  `SymplecticGeometry.complexManifoldHomologicalOrientation`, and its
+  pairing `SymplecticGeometry.complexManifoldEvalFundamentalClass` are
+  defined only for a model space of positive complex dimension, and the
+  part does not use Tau Ceti's zero-dimensional orientations, so it does
+  not state these pairings for $n=0$. It proves what they amount to for a finite set of points, each of sign
+  $+1$ for the complex orientation: `card_eq` says that $M$ has exactly
+  $d$ points, and `eulerChar_eq_of_dim_zero` that $\chi(M)=d$
+  (`Hypersurface/Line.lean`, namespace
+  `SymplecticGeometry.SmoothProjectiveHypersurface`). The pairings
+  themselves, `evalFundamentalClass_hyperplaneClass_pow`
+  (`Hypersurface/Degree.lean`) and
+  `eulerChar_eq_evalFundamentalClass_chernClass`
+  (`Hypersurface/EulerCharacteristic.lean`), are stated only for
+  hypersurfaces of positive dimension. #16332 proposes stating them for
+  $n=0$ too.
+- **Compared with:** the plan alone.
+- **Issue:** #16214.
 
 ## atlas/symplectic-group-actions.md
 
