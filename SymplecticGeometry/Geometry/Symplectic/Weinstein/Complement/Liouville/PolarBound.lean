@@ -56,6 +56,9 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -71,7 +74,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {V : M → Type*} [∀ x, NormedAddCommGroup (V x)] [∀ x, NormedSpace ℝ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle ∞ F V I]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I (discBundleOpens Q k) M ∞}
   {s : Π x, V x}
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
@@ -82,7 +85,7 @@ compact. -/
 theorem isCompact_setOf_abs_le_polarQuotientOpens [CompactSpace B]
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
-    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0) :
     IsCompact {p : polarQuotientOpens Ψ hs h0 | |p.val.2| ≤ r₃} :=
   (Topology.IsEmbedding.subtypeVal.isCompact_preimage_iff fun p hp ↦
@@ -95,7 +98,7 @@ theorem isCompact_setOf_abs_le_polarQuotientOpens [CompactSpace B]
 theorem exists_norm_apply_tubePolarMap_le [CompactSpace B] [ContinuousFiberNorm F V]
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
-    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0) :
     ∃ C, 0 ≤ C ∧ ∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| ≤ r₃ →
       ‖s (tubePolarMap Ψ hs h0 p)‖ ≤ C * |p.val.2| := by
@@ -127,10 +130,10 @@ tangent bundles of `S × ℝ` and of `M`. If the closed band `|r| ≤ r₃` lies
 theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace B]
     [IsManifold I ∞ M] [FiniteDimensional ℝ E]
     [RiemannianBundle fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p]
     [IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
-      fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      fun p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p]
     [RiemannianBundle fun x : M ↦ TangentSpace I x]
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x]
@@ -143,16 +146,16 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
-    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0) :
-    ∃ C > 0, ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+    ∃ C > 0, ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ,
       |p.2| ≤ r₃ → p.2 ≠ 0 → ∀ ℓ : StrongDual ℝ (TangentSpace I (Ψ (discBundlePolar Q k p))),
         ‖ℓ‖ ≤ C * (‖ℓ.comp (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
             (fun p ↦ Ψ (discBundlePolar Q k p)) p)‖ +
           |p.2|⁻¹ * |ℓ (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
             (fun p ↦ Ψ (discBundlePolar Q k p)) p
             (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))|) := by
-  have hKW : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+  have hKW : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := fun p hp ↦
     ⟨(mem_polarQuotientOpens.1 (hband hp)).1, (mem_polarQuotientOpens.1 (hband hp)).2.1⟩
   -- The bound on the duals of `(v, t) ↦ dg_p v + t • q p`, onto at every point of the band.

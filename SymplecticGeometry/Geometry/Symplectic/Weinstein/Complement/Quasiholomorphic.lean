@@ -172,6 +172,9 @@ public section
 open scoped Manifold ContDiff Topology InnerProductSpace
 open TauCeti Bundle
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -223,8 +226,8 @@ theorem isQuasiholomorphic_zero : IsQuasiholomorphic J α k κ (0 : Π y, PowerB
 `κ`-quasiholomorphic, since `D_k`, the `(1,0)`-part and the `(0,1)`-part commute with complex
 constants. -/
 theorem IsQuasiholomorphic.const_smul (hs : IsQuasiholomorphic J α k κ s)
-    (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (c : ℂ) :
+    (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) (c : ℂ) :
     IsQuasiholomorphic J α k κ (c • s) := by
   intro x
   rw [powerConnection_const_smul α k c (hd x), J.zeroOnePart_complex_smul,
@@ -234,8 +237,8 @@ theorem IsQuasiholomorphic.const_smul (hs : IsQuasiholomorphic J α k κ s)
 /-- For a section that is differentiable at every point and a nonzero complex constant `c`, the
 section `c • s` is `κ`-quasiholomorphic exactly when `s` is. -/
 theorem isQuasiholomorphic_const_smul_iff
-    (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) {c : ℂ} (hc : c ≠ 0) :
+    (hd : ∀ x, MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) {c : ℂ} (hc : c ≠ 0) :
     IsQuasiholomorphic J α k κ (c • s) ↔ IsQuasiholomorphic J α k κ s := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.const_smul hd c⟩
   simpa only [inv_smul_smul₀ hc] using
@@ -249,8 +252,8 @@ of `PowerBundle P k`, both differentiable at `x`, the section `y ↦ exp (i θ y
 covariant derivative `exp (i θ x) • (D_k s x + i • dθ_x ⊗ s x)` at `x`. This is
 `IsCovariantDerivativeOn.exp_mul_I_smul` for the complex linear connection `D_k`. -/
 theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) :
     powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x =
       Complex.exp (θ x * Complex.I) •
         (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) :=
@@ -264,8 +267,8 @@ theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferen
 theorem abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le {x : M}
     (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
     (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) :
     |‖J.oneZeroPart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ -
         ‖J.oneZeroPart (powerConnection α k s x)‖| ≤ ‖s x‖ * ‖mvfderiv I θ x‖ := by
   rw [powerConnection_exp_mul_I_smul hθ hs, J.oneZeroPart_complex_smul, norm_smul,
@@ -282,8 +285,8 @@ theorem abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le {x : M}
 theorem abs_norm_zeroOnePart_powerConnection_exp_mul_I_smul_sub_le {x : M}
     (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
     (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) :
     |‖J.zeroOnePart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ -
         ‖J.zeroOnePart (powerConnection α k s x)‖| ≤ ‖s x‖ * ‖mvfderiv I θ x‖ := by
   rw [powerConnection_exp_mul_I_smul hθ hs, J.zeroOnePart_complex_smul, norm_smul,
@@ -300,8 +303,8 @@ the section `s' = exp (i θ) • s` satisfies `‖∂̄ s'(x)‖ ≤ (κ + ε) /
 theorem norm_zeroOnePart_powerConnection_exp_mul_I_smul_le {x : M}
     (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
     (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) {ε : ℝ}
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x) {ε : ℝ}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
     (hε : ‖s x‖ * ‖mvfderiv I θ x‖ ≤ ε * ‖J.oneZeroPart (powerConnection α k s x)‖)
@@ -348,8 +351,8 @@ and `J x` preserves the norm of the Riemannian metric. By the local form, `D_k s
 rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, so its parts have half the norms of the real covectors
 `dρ_x ± ρ(x) β_x ∘ J x`. -/
 private theorem norm_parts_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖J.oneZeroPart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x +
@@ -387,8 +390,8 @@ nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s�
 `u = normalize s` and `β_x` the phase form of `u` at `x`, it is half the norm of the real covector
 `dρ_x + ρ(x) β_x ∘ J x`. -/
 theorem norm_oneZeroPart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖J.oneZeroPart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x +
@@ -401,8 +404,8 @@ nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s�
 `u = normalize s` and `β_x` the phase form of `u` at `x`, it is half the norm of the real covector
 `dρ_x - ρ(x) β_x ∘ J x`. -/
 theorem norm_zeroOnePart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖J.zeroOnePart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x -
@@ -424,8 +427,8 @@ theorem norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le {x : M
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
     (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
@@ -442,8 +445,8 @@ theorem norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le {x : M
 `‖dρ_x - ρ(x) β_x ∘ J x‖ ≤ κ ‖dρ_x + ρ(x) β_x ∘ J x‖`. -/
 theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
     (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
@@ -470,8 +473,8 @@ theorem one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
     (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
     (hX : ∀ v, ⟪X, v⟫_ℝ =
       -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
@@ -514,8 +517,8 @@ theorem one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le
 `-β_x ∘ J x`, `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`. -/
 theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [CompleteSpace E]
     (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
     (hX : ∀ v, ⟪X, v⟫_ℝ =
       -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
@@ -531,8 +534,8 @@ critical point of `φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` o
 theorem mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {x : M}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
   have hρ : ‖s x‖ ≠ 0 := norm_ne_zero_iff.2 hx
@@ -562,8 +565,8 @@ critical point of `φ = -log ‖s‖` exactly when `D_k s x` vanishes. -/
 theorem mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOnePart_le {x : M}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ powerConnection α k s x = 0 := by
   rw [mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ hκ₁ hd hx,
@@ -574,8 +577,8 @@ theorem mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOn
 vanishes. -/
 theorem IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero
     (hs : IsQuasiholomorphic J α k κ s) (hκ₁ : κ < 1) {x : M}
-    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 :=
   mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le (hs x) hκ₁ hd hx
@@ -593,8 +596,8 @@ there are a neighbourhood `U` of `K` and `m > 0` with `m ≤ ‖∂ s(x)‖` for
 theorem exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y))
     {K : Set M} (hK : IsCompact K) (h0 : ∀ x ∈ K, J.oneZeroPart (powerConnection α k s x) ≠ 0) :
     ∃ U ∈ 𝓝ˢ K, ∃ m > 0, ∀ x ∈ U, m ≤ ‖J.oneZeroPart (powerConnection α k s x)‖ :=
   hK.exists_mem_nhdsSet_forall_le_norm_bundle (b := id)
@@ -616,8 +619,8 @@ of `PowerBundle P k`, the smooth vector field `Z` on the open set `W = Bundle.no
 where `s` does not vanish that contracts with the restriction of `σ` to `W` to the primitive
 `λ_s = zeroSetPrimitive α k hα hs`: `ι_Z σ = λ_s`, that is, `σ(Z, ·) = λ_s`. -/
 noncomputable def zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y))) :
     Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯ :=
   (hσ.isNondegenerate_mpullback_of_isLocalDiffeomorph
     (isLocalDiffeomorph_subtype_val (I := I) (n := ∞))).interiorEquiv.symm
@@ -628,8 +631,8 @@ variable (α k) in
 `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` of the restriction of `σ`, applied to
 `λ_s`. -/
 theorem zeroSetLiouvilleField_def (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y))) :
     zeroSetLiouvilleField α k hα hσ hs =
       (hσ.isNondegenerate_mpullback_of_isLocalDiffeomorph
         (isLocalDiffeomorph_subtype_val (I := I) (n := ∞))).interiorEquiv.symm
@@ -641,8 +644,8 @@ variable (α k) in
 `zeroSetLiouvilleField` if and only if it contracts with the restriction of `σ` to the
 primitive `λ_s`: `ι_Y σ = λ_s`. -/
 theorem eq_zeroSetLiouvilleField_iff (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     {Y : Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯} :
     Y = zeroSetLiouvilleField α k hα hσ hs ↔
       RoughForm.interior Y (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val =
@@ -655,8 +658,8 @@ variable (α k) in
 /-- The field `zeroSetLiouvilleField` contracts with the restriction of `σ` to the primitive
 `λ_s`: `ι_Z σ = λ_s`. -/
 theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y))) :
     RoughForm.interior (zeroSetLiouvilleField α k hα hσ hs)
         (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val =
       (zeroSetPrimitive α k hα hs).val :=
@@ -669,8 +672,8 @@ field `Z = zeroSetLiouvilleField α k hα hσ hs`, so
 `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x` of the unit section
 `u = normalize s`. -/
 theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     (x : nonzeroOpens hs) (v : TangentSpace I (x : M)) :
     σ.eval₂ x (zeroSetLiouvilleField α k hα hσ hs x) v =
       -(2 * Real.pi * k)⁻¹ *
@@ -691,8 +694,8 @@ variable (α) in
 restriction of `σ`, since `dλ_s` is that restriction (`mextDeriv_zeroSetPrimitive`). -/
 theorem isLiouvilleVectorField_zeroSetLiouvilleField (hα : IsCircleConnectionForm α)
     (hσ : σ.IsNondegenerate) (hασ : hα.curvature = -(2 * Real.pi) • σ) (hk : k ≠ 0)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y))) :
     IsLiouvilleVectorField (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val
       (zeroSetLiouvilleField α k hα hσ hs) := by
   have hd := mextDeriv_zeroSetPrimitive α hα hασ hk hs
@@ -723,8 +726,8 @@ phase form `β_x + dθ_x` (`CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm
 `one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le` for `s'`. -/
 theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
     (hα : IsCircleConnectionForm α) (hk : k ≠ 0)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     {x : nonzeroOpens hs} {h : M → ℝ} (hh : MDifferentiableAt I 𝓘(ℝ) h x) {ε : ℝ}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
@@ -737,8 +740,8 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
     (1 - ((κ + ε) / (1 - ε)) ^ 2) / (2 * (1 + ((κ + ε) / (1 - ε)) ^ 2)) *
         (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
-  have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x :=
+  have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)) x :=
     (hs x).mdifferentiableAt (by simp)
   have hx : s x ≠ 0 := mem_nonzeroOpens.1 x.property
   have hk' : (2 * Real.pi * k : ℝ) ≠ 0 := by
@@ -752,8 +755,8 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
   set s' : Π y, PowerBundle P k y := fun y ↦ Complex.exp (θ y * Complex.I) • s y
   have hnorm (y : M) : ‖s' y‖ = ‖s y‖ := by
     simp only [s', norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
-  have hd' : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' y)) x :=
+  have hd' : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃[k]))
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s' y)) x :=
     hd.complex_smul_section
       (((Complex.ofRealCLM.differentiableAt.mul_const Complex.I).cexp).comp_mdifferentiableAt hθ)
   have hx' : s' x ≠ 0 := smul_ne_zero (Complex.exp_ne_zero _) hx
@@ -808,8 +811,8 @@ This is the case `h = 0`, `ε = 0`, `X = Z x` of
 `mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`. -/
 theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le
     (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate) (hk : k ≠ 0)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     {x : nonzeroOpens hs}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
@@ -842,8 +845,8 @@ one point, for this metric and the constant `(1 - κ²) / (2 (1 + κ²))`, which
 theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
     (hq : IsQuasiholomorphic J α k κ s) (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
     (hk : k ≠ 0)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     {x : nonzeroOpens hs}
     (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
     (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
@@ -872,8 +875,8 @@ by `√c` (`Bundle.ContMDiffRiemannianMetric.opNorm_rescale`), so the hypotheses
 `‖X‖²` gains the factor `c` and `‖dφ_x‖²` the factor `c⁻¹`. -/
 theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub_of_compatible
     (hα : IsCircleConnectionForm α) (hc : σ.Compatible J) (hk : 0 < k)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃[k]) y (s y)))
     {x : nonzeroOpens hs} {h : M → ℝ} (hh : MDifferentiableAt I 𝓘(ℝ) h x) {ε : ℝ}
     (hκ : letI := hc.riemannianBundle
       ‖J.zeroOnePart (powerConnection α k s x)‖ ≤ κ * ‖J.oneZeroPart (powerConnection α k s x)‖)

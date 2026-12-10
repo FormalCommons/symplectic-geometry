@@ -90,6 +90,9 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -129,20 +132,20 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
     (hN₀ : finrank ℝ N₀ = finrank ℝ E - finrank ℝ EB)
     (N : ∀ b, f.isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ] PowerBundle Q k b)
     (hN : letI := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
-      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, 𝕃[k])) ∞
         (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
-          TotalSpace.mk' (PowerModel k) (E := PowerBundle Q k) p.proj (N p.proj p.snd)))
+          TotalSpace.mk' (𝕃[k]) (E := PowerBundle Q k) p.proj (N p.proj p.snd)))
     (hNpos : ∀ b (ℓ : PowerBundle Q k b), ℓ ≠ 0 →
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((N b).symm ℓ)
         ((N b).symm (Complex.I • ℓ))) :
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
-      ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞,
+      ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I (discBundleOpens Q k) M ∞,
         (∃ r₀ > 0, Φ.source = {x : discBundleOpens Q k |
-          ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀}) ∧
+          ‖((ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle Q k)).symm x).snd‖ < r₀}) ∧
         (∀ b, discBundleZeroSection IB Q k b ∈ Φ.source ∧
           Φ (discBundleZeroSection IB Q k b) = f b ∧
           ∀ ℓ : PowerBundle Q k b,
-            mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundleZeroSection IB Q k b)
+            mfderiv (IB.prod 𝓘(ℝ, 𝕃[k])) I Φ (discBundleZeroSection IB Q k b)
               ((discBundleZeroSection IB Q k).symplecticNormalRepresentative
                 (hasSymplecticTangentImages_discBundleZeroSection hk hα
                   (hfτ ▸ hf.isSymplectic_mpullback hσ f.contMDiff
@@ -158,8 +161,8 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
     hfτ ▸ hf.isSymplectic_mpullback hσ f.contMDiff (f.isImmersion.mfderiv_injective (by simp))
   have h₁ := hasSymplecticTangentImages_discBundleZeroSection (IB := IB) (Q := Q) hk hα hτ hcurv
   have hσ₁ := isSymplectic_mpullback_subtypeVal_modelForm (Q := Q) hk hα hτ hcurv
-  have hP₁ : finrank ℝ (PowerModel k) =
-      finrank ℝ (EB × PowerModel k) - finrank ℝ EB := by
+  have hP₁ : finrank ℝ (𝕃[k]) =
+      finrank ℝ (EB × 𝕃[k]) - finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
   have h2 : finrank ℝ N₀ = 2 := by
     obtain ⟨b⟩ := ‹Nonempty B›
@@ -174,9 +177,9 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
     rw [hΨ, ContinuousLinearEquiv.apply_symm_apply]
   have hΨs : letI := f.normalSpaceFiberBundle hn hN₀
       letI := (discBundleZeroSection IB Q k).normalSpaceFiberBundle hn hP₁
-      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, 𝕃[k])) ∞
         (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b hn) ↦
-          (⟨(Diffeomorph.refl IB B ∞) p.proj, Ψ p.proj p.snd⟩ : TotalSpace (PowerModel k)
+          (⟨(Diffeomorph.refl IB B ∞) p.proj, Ψ p.proj p.snd⟩ : TotalSpace (𝕃[k])
             (fun b ↦ (discBundleZeroSection IB Q k).isImmersion.NormalSpace b hn))) := by
     let := f.normalSpaceFiberBundle hn hN₀
     let := (discBundleZeroSection IB Q k).normalSpaceFiberBundle hn hP₁
@@ -263,23 +266,23 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
     (hN₀ : finrank ℝ N₀ = finrank ℝ E - finrank ℝ EB)
     (L : ∀ b, f.isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ] PowerBundle P k (f b))
     (hL : letI := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
-      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, 𝕃[k])) ∞
         (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
-          TotalSpace.mk' (PowerModel k)
+          TotalSpace.mk' (𝕃[k])
             (E := (f : B → M) *ᵖ (PowerBundle P k)) p.proj (L p.proj p.snd)))
     (hLpos : ∀ b (ℓ : PowerBundle P k (f b)), ℓ ≠ 0 →
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((L b).symm ℓ)
         ((L b).symm (Complex.I • ℓ))) :
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
-      ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+      ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
           (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞,
         (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((f : B → M) *ᵖ P) k |
-          ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+          ‖((ManifoldTotalSpace.homeomorph (𝕃[k])
             (PowerBundle ((f : B → M) *ᵖ P) k)).symm x).snd‖ < r₀}) ∧
         (∀ b, discBundleZeroSection IB _ k b ∈ Φ.source ∧
           Φ (discBundleZeroSection IB _ k b) = f b ∧
           ∀ ℓ : PowerBundle P k (f b),
-            mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundleZeroSection IB _ k b)
+            mfderiv (IB.prod 𝓘(ℝ, 𝕃[k])) I Φ (discBundleZeroSection IB _ k b)
               ((discBundleZeroSection IB _ k).symplecticNormalRepresentative
                 (hasSymplecticTangentImages_discBundleZeroSection hk
                   (hβ.mpullback_pullbackLift f f.contMDiff)
@@ -289,7 +292,7 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
                 ENat.coe_top_ne_zero
                 ((√(c b))⁻¹ • (discBundleZeroSectionNormalEquiv IB _ k b).symm
                   ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-                    (F := PowerModel k) ℂ f b).symm ℓ))) =
+                    (F := 𝕃[k]) ℂ f b).symm ℓ))) =
               f.symplecticNormalRepresentative hf b ENat.coe_top_ne_zero ((L b).symm ℓ)) ∧
         SmoothTwoForm.IsSymplecticMapOn
           (SmoothForm.mpullback (Subtype.val : discBundleOpens _ k → _) contMDiff_subtypeVal
@@ -298,20 +301,20 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
           σ Φ Φ.source := by
   -- The comparison of `PowerBundle Q k` with the pull-back of `PowerBundle P k`.
   let e (b : B) := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-    (F := PowerModel k) ℂ f b
+    (F := 𝕃[k]) ℂ f b
   let N (b : B) : f.isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
       PowerBundle ((f : B → M) *ᵖ P) k b :=
     (L b).trans ((e b).symm.restrictScalars ℝ)
   -- `(N b).symm` is `(L b).symm` after the comparison.
   have hNs (b : B) (x) : (N b).symm x = (L b).symm (e b x) := rfl
   have hN : letI := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
-      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      ContMDiff (IB.prod 𝓘(ℝ, N₀)) (IB.prod 𝓘(ℝ, 𝕃[k])) ∞
         (fun p : TotalSpace N₀ (fun b ↦ f.isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
-          TotalSpace.mk' (PowerModel k) (E := PowerBundle ((f : B → M) *ᵖ P) k) p.proj
+          TotalSpace.mk' (𝕃[k]) (E := PowerBundle ((f : B → M) *ᵖ P) k) p.proj
             (N p.proj p.snd)) := by
     let := f.normalSpaceFiberBundle ENat.coe_top_ne_zero hN₀
     exact (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm (n := ∞)
-      (IB' := IB) (𝕜' := ℂ) (f := f) (G := Circle) (P := P) (F := PowerModel k)).comp hL
+      (IB' := IB) (𝕜' := ℂ) (f := f) (G := Circle) (P := P) (F := 𝕃[k])).comp hL
   have hNpos : ∀ b (ℓ : PowerBundle ((f : B → M) *ᵖ P) k b), ℓ ≠ 0 →
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((N b).symm ℓ)
         ((N b).symm (Complex.I • ℓ)) := by
@@ -366,8 +369,8 @@ symplectic representative of `L⁻¹ ℓ`, for every `ℓ` in the fibre of `Powe
 theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k ≠ 0)
     (hβ : IsCircleConnectionForm β) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hcurv : hβ.curvature = -(2 * Real.pi) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -376,7 +379,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     [Nonempty M] :
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
@@ -384,22 +387,22 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
     let hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
       (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
     let L := normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
-        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) ∞
+        (ManifoldTotalSpace (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
       inferInstance
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
         (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     ∃ c : ↥{x : M | s x = 0} → ℝ, ContMDiff 𝓘(ℝ, E') 𝓘(ℝ) ∞ c ∧ (∀ z, 0 < c z) ∧
-      ∃ Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
+      ∃ Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) I
           (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞,
         (∃ r₀ > 0, Φ.source = {x : discBundleOpens ((ι : _ → M) *ᵖ P) k |
-          ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+          ‖((ManifoldTotalSpace.homeomorph (𝕃[k])
             (PowerBundle ((ι : _ → M) *ᵖ P) k)).symm x).snd‖ < r₀}) ∧
         (∀ z, discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z ∈ Φ.source ∧
           Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = ι z ∧
           ∀ ℓ : PowerBundle P k (ι z),
-            mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I Φ
+            mfderiv (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) I Φ
               (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)
               (SmoothEmbedding.symplecticNormalRepresentative
                 (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k)
@@ -412,7 +415,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
                 ((discBundleZeroSectionNormalEquiv 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k
                     z).symm
                   ((√(c z))⁻¹ • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle)
-                    (P := P) (F := PowerModel k) ℂ ι z).symm ℓ))) =
+                    (P := P) (F := 𝕃[k]) ℂ ι z).symm ℓ))) =
               ι.symplecticNormalRepresentative hι z ENat.coe_top_ne_zero ((L z).symm ℓ)) ∧
         SmoothTwoForm.IsSymplecticMapOn
           (SmoothForm.mpullback
@@ -425,7 +428,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
   have : Nonempty ↥{x : M | s x = 0} := by
     obtain ⟨x⟩ := ‹Nonempty M›
     obtain ⟨m, hm⟩ := J.even_finrank x
-    have : Module.finrank ℝ (PowerModel k) = 2 := CharacterLine.finrank_real_eq_two _
+    have : Module.finrank ℝ (𝕃[k]) = 2 := CharacterLine.finrank_real_eq_two _
     exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hβ hcurv hk
       hs).to_subtype
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE

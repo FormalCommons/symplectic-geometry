@@ -96,6 +96,9 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -118,7 +121,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 /-- **The height function outside a thin tube.** Over a compact base and for a Hausdorff `M`,
@@ -146,14 +149,14 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
     (hband : {p : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+            (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0)
     (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
@@ -288,8 +291,8 @@ For the function `F` of `exists_isRegularValue_mvfderiv_correctedLiouvilleField_
 theorem isStrongFilling_correctedLiouvilleField_scalarRegularSublevel [I.Boundaryless] {n : ℕ}
     (hn : Module.finrank ℝ E = n + 1) (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * π) • σ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs))
@@ -312,8 +315,8 @@ theorem isStrongFilling_correctedLiouvilleField_scalarRegularSublevel [I.Boundar
 section SliceBoundary
 
 variable [I.Boundaryless] {n : ℕ} (hn : Module.finrank ℝ E = n + 1)
-  (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+  (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+    fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
   (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
   {F : nonzeroOpens hs → ℝ} (hF : ContMDiff I 𝓘(ℝ) ∞ F) {c : ℝ}
   (hc : IsRegularValue I 𝓘(ℝ) F c) {ε : ℝ} (hε : 0 < ε)
@@ -330,7 +333,7 @@ boundary of the sublevel `{F ≤ c}`, with Tau Ceti's atlas
 map sending `φ` to `Ψ (discBundlePolar (φ, ε))`. -/
 def tubeSliceDiffeomorph :
     letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
-    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+    ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary {x | F x ≤ c} :=
   let D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
   -- The polar coordinates followed by `Ψ`.
@@ -367,7 +370,7 @@ def tubeSliceDiffeomorph :
 @[simp]
 theorem coe_tubeSliceDiffeomorph_apply
     (φ :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
+      ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
     letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
     (((tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel φ : {x | F x ≤ c}) :
       nonzeroOpens hs) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) := by
@@ -385,8 +388,8 @@ points of the open disc bundle of radius `ε`. -/
 
 section Region
 
-variable (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+variable (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+    fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
   {F : nonzeroOpens hs → ℝ} {c ε : ℝ}
   (hsub : ∀ x, F x ≤ c ↔
       ¬ ∃ φ r, 0 < r ∧ r < ε ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = x)
@@ -433,7 +436,7 @@ theorem compactSpace_sublevel [CompactSpace M]
     (hsrc :
       ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source) :
     CompactSpace {x | F x ≤ c} := by
-  set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k)
+  set e := ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k)
   -- The open disc bundle of radius `ε`.
   set D : Set (discBundleOpens ((f : B → M) *ᵖ P) k) := {v | ‖(e.symm v).snd‖ < ε}
   have hDo : IsOpen D := isOpen_lt (continuous_norm_snd_discBundleOpens _ k) continuous_const

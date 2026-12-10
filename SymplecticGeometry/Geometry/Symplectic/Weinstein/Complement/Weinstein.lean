@@ -94,6 +94,9 @@ public section
 open scoped Manifold ContDiff Topology
 open TauCeti Bundle
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -120,8 +123,8 @@ vanish and `h` is differentiable, and every tangent vector `X` at `x` with
 `c (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X` for `φ = -log ‖s‖`, all norms for `g`. -/
 theorem exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
     [CompactSpace M] (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -185,7 +188,7 @@ omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [Finite
 `nonzeroOpens hs` where the smooth section `s` does not vanish is nondegenerate, then `φ` is a
 Morse function there: it is smooth since `s` does not vanish. -/
 theorem isMorse_neg_log_norm [I.Boundaryless]
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
     IsMorse I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) := by
@@ -206,8 +209,8 @@ every `x`, `λ_s` being `zeroSetPrimitive α k hα hs`. Then `Y` is gradient-lik
 `φ ∘ Ψ`, `φ = -log ‖s‖`. -/
 theorem exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub
     [CompactSpace M] (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -322,8 +325,8 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -332,7 +335,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
@@ -353,7 +356,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
         (f : W → ℝ) (c : ℝ) (q : C(W, M))
         (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
           ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
+            (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
         (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
         IsWeinsteinCompactification σ σW Y f c q Ψ
           (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
@@ -374,7 +377,7 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     let := ChartedSpace.empty (EuclideanHalfSpace (n + 1)) PEmpty.{u + 1}
     have : IsEmpty (nonzeroOpens hs) := ⟨fun x ↦ isEmptyElim (x : M)⟩
     have : IsEmpty (ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ)) :=
+        (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ)) :=
       ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
     have : IsEmpty (PowerBundle.discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       ⟨fun p ↦ isEmptyElim (p.val.proj : M)⟩
@@ -482,8 +485,8 @@ of the filling near `∂W`. -/
 theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -492,7 +495,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
@@ -505,7 +508,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (f : W → ℝ) (c : ℝ) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
         ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
       IsWeinsteinCompactification σ σW Y f c q Ψ
         fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x)) := by

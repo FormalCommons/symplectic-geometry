@@ -77,6 +77,9 @@ public section
 open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Function Module TauCeti TauCeti.OrthonormalFrameBundle Bundle Manifold
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
@@ -129,7 +132,7 @@ def HasSkeletonDiscBundleDecomposition {K : Type*} [FunLike K B M] [ContinuousMa
     (∀ p j, d p j 0 = p) ∧ (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff σ = 0) ∧
     ∃ (V : TopologicalSpace.Opens M)
       (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
-        ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
+        ≃ₘ⟮IB.prod 𝓘(ℝ, 𝕃[k]), I⟯ V),
       PowerBundle.IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ f ∧
       (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
       (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j)
@@ -149,7 +152,7 @@ theorem hasSkeletonDiscBundleDecomposition_def :
         (∀ p j, d p j 0 = p) ∧ (∀ p j, SmoothForm.mpullback (d p j) (hd p j).contMDiff σ = 0) ∧
         ∃ (V : TopologicalSpace.Opens M)
           (Θ : PowerBundle.discBundleOpens ((f : B → M) *ᵖ P) k
-            ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
+            ≃ₘ⟮IB.prod 𝓘(ℝ, 𝕃[k]), I⟯ V),
           PowerBundle.IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ f ∧
           (V : Set M)ᶜ = (fun x ↦ (Ψ x : M)) '' skeleton (𝓡∂ (n + 1)) Y ∧
           (V : Set M)ᶜ = ⋃ p, ⋃ j, range (d p j) :=
@@ -201,8 +204,8 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
     {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -211,7 +214,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
     (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
       IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
@@ -224,7 +227,7 @@ theorem exists_isWeinsteinDomain_skeleton_compl_zeroSet {k : ℤ} {s : Π x, Pow
       (f : W → ℝ) (c : ℝ) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
         ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
       (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
       IsWeinsteinCompactification σ σW Y f c q Ψ
         (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
@@ -325,11 +328,11 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
     (hF : finrank ℝ F = 2 * (n + 1)) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+      have hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E := by
         rw [CharacterLine.finrank_real_eq_two, hn, hE']; ring
       ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+          fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
         (hdom : ∀ x, s x = 0 →
           letI := hc.riemannianBundle
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -365,7 +368,7 @@ theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinD
           (f : W → ℝ) (c : ℝ) (q : C(W, M))
           (e : (𝓡∂ (2 * n + 1 + 1)).boundary W ≃ₘ⟮𝓡 (2 * n + 1), (𝓘(ℝ, E').prod (𝓡 1))⟯
             ManifoldTotalSpace Circle
-              (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
+              (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
           IsWeinsteinCompactification σ σW Y f c q Ψ
             (fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x))) ∧
