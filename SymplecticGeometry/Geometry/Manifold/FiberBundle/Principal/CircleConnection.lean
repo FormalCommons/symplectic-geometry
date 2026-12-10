@@ -218,6 +218,9 @@ theorem circleLieGeneratorEquiv_symm_adjointContinuousLinearMap (z : Circle)
     (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
         (adjointContinuousLinearMap (I := 𝓡 1) z X) =
       (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) X :=
+  -- Tau Ceti states the triviality of `Ad` as the identity of `GroupLieAlgebra (𝓡 1) Circle`,
+  -- which is the model space `EuclideanSpace ℝ (Fin 1)` by definition; the identity map applied to
+  -- `X` is `X` by definition.
   congrArg _ (DFunLike.congr_fun (adjointContinuousLinearMap_eq_id z) X)
 
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
