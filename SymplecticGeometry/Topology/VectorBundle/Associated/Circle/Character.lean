@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.MetricSpace.IsometricSMul
 import all TauCeti.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic
 
 /-!
 # Inner products on the line of a character
@@ -33,18 +34,23 @@ for every character `χ`:
   isometry equivalence, `TauCeti.CharacterLine.toComplexLIE`, and with its scalars restricted to
   `ℝ`, `TauCeti.CharacterLine.toComplexReal`; the norm and the Hermitian inner product through
   `TauCeti.CharacterLine.toComplex` (`TauCeti.CharacterLine.norm_toComplex`,
+  `TauCeti.CharacterLine.norm_toComplex_symm`,
   `TauCeti.CharacterLine.inner_toComplex`, `TauCeti.CharacterLine.inner_apply`).
 
-The declarations follow those of the library's `SymplecticGeometry.PowerModel`, the line of the
-character `z ↦ zᵏ` of `Circle`, which they generalize to every character.
+For `G = Circle` and the character `z ↦ zᵏ` (`ContinuousMonoidHom.id Circle ^ k`), the file also
+rewrites the action of `g` as multiplication by `g ^ k`
+(`TauCeti.CharacterLine.smul_def_id_zpow`, `TauCeti.CharacterLine.toComplex_smul_id_zpow`).
+
+The inner products built from those of `ℂ` and the linear isometry `toComplexLIE` follow Tau
+Ceti's model of the determinant line of a `Spinᶜ` structure,
+`TauCeti.SpinCStructure.DeterminantModel`, with its `instInnerProductSpace` and its `toComplex`.
 
 When `G = Circle`, the type `CharacterLine χ` also has, through its `ℂ`-module structure,
 Mathlib's action of weight one of `Circle` on complex modules (`Circle.instSMul`,
 `Circle.instMulAction`, `Circle.instDistribMulAction`), and `g • w` would elaborate to it. The
 file gives Tau Ceti's action through `χ`, `TauCeti.CharacterLine.instDistribMulAction`, high
 priority, and adds `SMul` and `MulAction` instances of high priority built from it
-(`TauCeti.CharacterLine.instSMul`, `TauCeti.CharacterLine.instMulAction`), as the library's
-`PowerModel` does. The definition of
+(`TauCeti.CharacterLine.instSMul`, `TauCeti.CharacterLine.instMulAction`). The definition of
 `CharacterLine χ` as `ℂ` is not exposed by Tau Ceti's module, which this file imports with
 `import all` to build its instances from those of `ℂ`.
 -/
@@ -145,6 +151,13 @@ theorem norm_toComplex (w : CharacterLine χ) : ‖toComplex χ w‖ = ‖w‖ :
   (toComplexLIE χ).norm_map w
 
 variable {χ} in
+/-- The inverse of Tau Ceti's identification of the line of a character with `ℂ` preserves the
+norm. -/
+@[simp]
+theorem norm_toComplex_symm (w : ℂ) : ‖(toComplex χ).symm w‖ = ‖w‖ :=
+  (toComplexLIE χ).symm.norm_map w
+
+variable {χ} in
 /-- Tau Ceti's identification of the line of a character with `ℂ` preserves the Hermitian inner
 product. -/
 theorem inner_toComplex (u w : CharacterLine χ) :
@@ -176,6 +189,27 @@ theorem toComplexReal_apply (w : CharacterLine χ) : toComplexReal χ w = toComp
 @[simp]
 theorem toComplexReal_symm_apply (w : ℂ) : (toComplexReal χ).symm w = (toComplex χ).symm w :=
   (rfl)
+
+/-! ### The line of the character `z ↦ zᵏ` of the circle -/
+
+section IdZPow
+
+variable {k : ℤ}
+
+/-- On the line of the character `z ↦ zᵏ` of the circle, `g` acts as the complex scalar
+`g ^ k`. -/
+theorem smul_def_id_zpow (g : Circle) (w : CharacterLine (ContinuousMonoidHom.id Circle ^ k)) :
+    g • w = ((g : ℂ) ^ k) • w := by
+  rw [smul_def, ContinuousMonoidHom.zpow_apply, ContinuousMonoidHom.coe_id, id, Circle.coe_zpow]
+
+/-- Through `TauCeti.CharacterLine.toComplex`, `g` acts on the line of the character `z ↦ zᵏ`
+of the circle by multiplication by `g ^ k`. -/
+theorem toComplex_smul_id_zpow (g : Circle)
+    (w : CharacterLine (ContinuousMonoidHom.id Circle ^ k)) :
+    toComplex _ (g • w) = (g : ℂ) ^ k * toComplex _ w := by
+  rw [smul_def_id_zpow, map_smul, smul_eq_mul]
+
+end IdZPow
 
 end CharacterLine
 

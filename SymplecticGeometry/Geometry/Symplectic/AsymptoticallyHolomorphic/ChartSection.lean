@@ -147,21 +147,24 @@ reading in the chart at `x` is `f` on that ball
 noncomputable def sectionOfReading (k : ℕ) (x : M) (f : StdSpace ι → ℂ) :
     Π y, PowerBundle P k y := fun y ↦
   if y ∈ (D.chart k x).source ∧ D.chart k x y ∈ ball (0 : StdSpace ι) (ρ₀ * √k) then
-    AssociatedBundle.mk Circle (D.frame k x y) (PowerModel.toComplex.symm (f (D.chart k x y)))
+    AssociatedBundle.mk Circle (D.frame k x y)
+      ((CharacterLine.toComplex _).symm (f (D.chart k x y)))
   else 0
 
 open Classical in
 theorem sectionOfReading_def (k : ℕ) (x : M) (f : StdSpace ι → ℂ) (y : M) :
     D.sectionOfReading k x f y =
       if y ∈ (D.chart k x).source ∧ D.chart k x y ∈ ball (0 : StdSpace ι) (ρ₀ * √k) then
-        AssociatedBundle.mk Circle (D.frame k x y) (PowerModel.toComplex.symm (f (D.chart k x y)))
+        AssociatedBundle.mk Circle (D.frame k x y)
+          ((CharacterLine.toComplex _).symm (f (D.chart k x y)))
       else 0 :=
   (rfl)
 
 theorem sectionOfReading_apply_of_mem {k : ℕ} {x : M} (f : StdSpace ι → ℂ) {y : M}
     (hy : y ∈ (D.chart k x).source) (hyb : D.chart k x y ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     D.sectionOfReading k x f y =
-      AssociatedBundle.mk Circle (D.frame k x y) (PowerModel.toComplex.symm (f (D.chart k x y))) :=
+      AssociatedBundle.mk Circle (D.frame k x y)
+        ((CharacterLine.toComplex _).symm (f (D.chart k x y))) :=
   by rw [sectionOfReading_def, ite_eq_left ⟨hy, hyb⟩]
 
 theorem sectionOfReading_apply_of_notMem {k : ℕ} {x : M} (f : StdSpace ι → ℂ) {y : M}
@@ -175,7 +178,7 @@ theorem sectionOfReading_chart_symm {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : Std
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) :
     D.sectionOfReading k x f ((D.chart k x).symm z) =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm (f z)) := by
+        ((CharacterLine.toComplex _).symm (f z)) := by
   have hzt := D.ball_subset_target hk x hz
   have hz' : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
   rw [D.sectionOfReading_apply_of_mem (y := (D.chart k x).symm z) f ((D.chart k x).map_target hzt)
@@ -186,7 +189,7 @@ theorem sectionOfReading_chart_symm {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : Std
 theorem reading_sectionOfReading {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : StdSpace ι → ℂ) :
     Set.EqOn (D.reading k x (D.sectionOfReading k x f)) f (ball 0 (ρ₀ * √k)) := fun z hz ↦ by
   rw [reading_def, D.sectionOfReading_chart_symm hk x f hz,
-    fibreEquiv_mk, LinearIsometryEquiv.apply_symm_apply]
+    fibreEquiv_mk, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- For `k₀ ≤ k`, if `f` has modulus at most `b` everywhere, the section extended by zero from `f`
 has norm at most `b` everywhere: the frame is unitary. -/
