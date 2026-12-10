@@ -211,11 +211,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
     RoughForm.mapCoeff_apply, ContinuousLinearMap.toSpanSingleton_apply,
     smul_circleLieGeneratorModel,
     PowerModel.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
-  -- At `x`, `e` reads `[σ_x x, z]` as `z`, so it commutes with complex scalars.
-  rw [Trivialization.symmL_apply _ hxe, Trivialization.continuousLinearMapAt_apply,
-    Trivialization.coe_linearMapAt_of_mem _ hxe, AssociatedBundle.trivializationAt_symm_eq_mk hx,
-    AssociatedBundle.mk_smul_scalar, ← AssociatedBundle.trivializationAt_symm_eq_mk hx,
-    e.symm_apply_apply_mk hxe]
+  rw [AssociatedBundle.trivializationAt_symmL_smul, e.symmL_continuousLinearMapAt hxe]
 
 /-- `D_k` commutes with negation, on every section: the flat derivative of the preferred frame
 negates the derivatives of the coefficients, which needs no differentiability. -/
