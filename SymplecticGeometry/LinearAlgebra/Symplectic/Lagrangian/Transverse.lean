@@ -316,16 +316,6 @@ theorem exists_isCompl_isCompl (Λ Λ' : ℒ ι) :
 The shear `(x, y) ↦ (x + S y, y)` of a symmetric matrix `S` is Tau Ceti's symplectic matrix
 `GLSymplectic.upperUnipotent S hS`, whose underlying matrix is `fromBlocks 1 S 0 1`. -/
 
-private theorem toEuclideanLin_upperUnipotent {S : Matrix ι ι ℝ} (hS : S.IsSymm)
-    (z : StdSpace ι) :
-    StdSpace.x (toEuclideanLin
-        ((GLSymplectic.upperUnipotent S hS : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) z) =
-        z.x + S *ᵥ z.y ∧
-      StdSpace.y (toEuclideanLin
-        ((GLSymplectic.upperUnipotent S hS : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) z) =
-        z.y := by
-  simp [GLSymplectic.coe_upperUnipotent]
-
 private theorem upperUnipotent_smul_horizontal {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
     GLSymplectic.upperUnipotent S hS • horizontal ι = horizontal ι := by
   refine ext fun z ↦ ?_
@@ -334,27 +324,17 @@ private theorem upperUnipotent_smul_horizontal {S : Matrix ι ι ℝ} (hS : S.Is
   simp only [LinearMap.mem_ker]
   constructor
   · rintro ⟨w, hw, rfl⟩
-    rw [(toEuclideanLin_upperUnipotent hS w).2]
-    exact hw
+    simpa using hw
   · intro hz
-    refine ⟨z, hz, StdSpace.ext ?_ (toEuclideanLin_upperUnipotent hS z).2⟩
-    rw [(toEuclideanLin_upperUnipotent hS z).1, hz, mulVec_zero, add_zero]
+    refine ⟨z, hz, StdSpace.ext ?_ (by simp)⟩
+    simp [hz]
 
 private theorem upperUnipotent_smul_vertical {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
     GLSymplectic.upperUnipotent S hS • vertical ι =
       graphY ⟨S, isHermitian_iff_isSymm.2 hS⟩ := by
-  refine ext fun z ↦ ?_
-  rw [← mem_toSubmodule, coe_smul, coe_vertical, Submodule.mem_map, mem_graphY_iff]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [(toEuclideanLin_upperUnipotent hS w).1, (toEuclideanLin_upperUnipotent hS w).2,
-      LinearMap.mem_ker.1 hw, zero_add]
-  · intro hz
-    refine ⟨(StdSpace.equivProd ι).symm (0, z.y), by simp, StdSpace.ext ?_ ?_⟩
-    · rw [(toEuclideanLin_upperUnipotent hS _).1, hz]
-      simp
-    · rw [(toEuclideanLin_upperUnipotent hS _).2]
-      simp
+  rw [← graphY_zero, ← toSubmodule_injective.eq_iff, coe_smul_graphY, graphY_eq_ofFrame,
+    coe_ofFrame]
+  simp
 
 /-- **Transverse pairs form one orbit.** For complementary Lagrangians `Λ`, `Λ'`, some symplectic
 matrix maps `{y = 0}` to `Λ` and `{x = 0}` to `Λ'`. -/
