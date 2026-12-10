@@ -185,11 +185,7 @@ the group that the stabilizer and the fibration need.
 Facts about real matrices read over `ℂ` through `map ofReal`, in the namespace
 `Matrix`, next in spirit to Tau Ceti's
 `Matrix.map_im_conjTranspose_mul_self_mul_map_ofReal`
-(`LinearAlgebra/Matrix/OfReal.lean`), whose `Matrix.map_ofReal_mul` they use.
-General lemma:
-
-- `Matrix.transpose_map_ofReal_mul_map_ofReal`:
-  `(P.map ofReal)ᵀ * Q.map ofReal = (Pᵀ * Q).map ofReal`.
+(`LinearAlgebra/Matrix/OfReal.lean`).
 
 Facts about complex frames:
 

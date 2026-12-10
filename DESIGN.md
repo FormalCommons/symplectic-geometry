@@ -1421,7 +1421,9 @@ it into issues; the overview fixes its folders and its dependencies.
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
   structures* (not Tau Ceti's file of the same path),
   `Symplectic/Standard/Basic.lean` of *Standard model* and
-  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. All these files
+  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. `Action.lean` imports
+  `LinearAlgebra/Matrix/SymplecticGroup/UnitaryGroupOf.lean` from
+  *Symplectic group*, which imports only Mathlib and Tau Ceti. All these files
   are merged. So the part needs only level-0 parts
   and merged files of other parts, and still sits at level 1.
 - **Tau Ceti's Siegel space.** Since the move to Tau Ceti `2843bb3f0450`, the
@@ -1792,9 +1794,9 @@ it into issues; the overview fixes its folders and its dependencies.
   (the interior of a manifold with boundary as a boundaryless manifold,
   connected when the manifold is connected; its topological step goes in
   `Topology/Connected/Clopen.lean`),
-  `Geometry/Manifold/Boundary/Collar/Push.lean`
+  `Geometry/Manifold/Boundary/Push.lean`
   (a homotopy pushing a compact manifold with boundary into a compact subset
-  of its interior along a collar),
+  of its interior),
   `Geometry/Diffeomorphism/Diffeotopy/Discrete.lean` (a diffeotopy of a
   connected boundaryless manifold whose final map sends a compact set off a
   closed discrete set), `.../VectorBundle/Section/Generic.lean`

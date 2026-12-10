@@ -33,7 +33,7 @@ to forms exact on all of `D`; parameters for which `τ` is already exact near `Q
 
 Write `Φ ((u, v), s) = (u, s • v)` for the fibrewise contraction onto the core and `h` for the
 homotopy operator. Since the core is one-dimensional, `τ' := d (h (Φ^* τ))` equals
-`τ - h (Φ^* dτ)` (`SymplecticGeometry.mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction`),
+`τ - h (Φ^* dτ)` (`SymplecticGeometry.mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction`),
 so `τ'` is exact on `D`, and differs from `τ` by a term that
 
 * vanishes at the points whose fibre segment to the core stays in `W`, where `τ` is closed, which
@@ -124,12 +124,12 @@ theorem exists_homotopy_exact_of_closed_near_attaching_fin_one {K : Set L} (hK :
   -- `τ' l = d (β' l)`, with `β' l = h (Φ^* τ l)`, is exact, and equals `τ l - η l` with
   -- `η l = h (Φ^* d (τ l))`.
   set β' : L → SmoothForm 𝓘(ℝ, (Fin 1 → ℝ) × F) ((Fin 1 → ℝ) × F) ℝ 1 := fun l ↦
-    SmoothForm.homotopyOperator (SmoothForm.mpullback _ hΦ (τ l))
+    homotopyOperatorₗ (SmoothForm.mpullback _ hΦ (τ l))
   set η : L → SmoothTwoForm 𝓘(ℝ, (Fin 1 → ℝ) × F) ((Fin 1 → ℝ) × F) := fun l ↦
-    SmoothForm.homotopyOperator (SmoothForm.mpullback _ hΦ (mextDerivₗ _ 2 (τ l))) with hηdef
+    homotopyOperatorₗ (SmoothForm.mpullback _ hΦ (mextDerivₗ _ 2 (τ l))) with hηdef
   have hτη (l : L) : mextDerivₗ _ 1 (β' l) = τ l - η l :=
-    mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction (k := 1) (by simp) (τ l)
-  have hβ' : IsSmoothFamily 𝓘(ℝ, L) β' := (hτ.mpullback _ hΦ).homotopyOperator
+    mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction (k := 1) (by simp) (τ l)
+  have hβ' : IsSmoothFamily 𝓘(ℝ, L) β' := (hτ.mpullback _ hΦ).homotopyOperatorₗ
   -- The points whose fibre segment to the core stays in `W` form an open neighbourhood of `A`.
   set T : Set ((Fin 1 → ℝ) × F) := {x | ∀ s : unitInterval, (x.1, (s : ℝ) • x.2) ∈ W} with hTdef
   have hT : IsOpen T := by
@@ -145,7 +145,7 @@ theorem exists_homotopy_exact_of_closed_near_attaching_fin_one {K : Set L} (hK :
   -- On `T`, the error term `η` vanishes, since `τ` is closed on `W`.
   have hηT : ∀ l ∈ K, ∀ x ∈ T, (η l).val x = 0 := by
     intro l hl x hx
-    simp only [hηdef, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+    simp only [hηdef, homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
     exact homotopyOperator_mpullback_prodFiberContraction_apply_eq_zero fun s ↦ hτW l hl _ (hx s)
   -- By compactness of the cube, `T` contains the part of it where `‖u‖ > 1 - ε`.
   obtain ⟨ε, hε, hε₁, hεT⟩ : ∃ ε, 0 < ε ∧ ε < 1 ∧
@@ -170,7 +170,7 @@ theorem exists_homotopy_exact_of_closed_near_attaching_fin_one {K : Set L} (hK :
   have hηQ : ∀ l ∈ K, ∀ y ∈ closedBall (0 : (Fin 1 → ℝ) × F) 1,
       @norm (((Fin 1 → ℝ) × F) [⋀^Fin 2]→L[ℝ] ℝ) _ ((η l).val y) ≤ ‖y.2‖ * C := by
     intro l hl y hy
-    simp only [hηdef, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+    simp only [hηdef, homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
     refine norm_homotopyOperator_mpullback_prodFiberContraction_apply_le _ y fun s ↦ hC l hl _ ?_
     rw [← prodFiberScaling_snd (fun _ ↦ (s : ℝ)), ← prodFiberScaling_fst (fun _ ↦ (s : ℝ)) y]
     exact mapsTo_prodFiberScaling_closedBall (fun _ ↦ unitInterval.abs_coe_le_one s) 1 hy
