@@ -111,9 +111,7 @@ kernel of `B`, the vectors `v` with `B v = 0`, only in `0`. -/
 theorem inf_ker_eq_bot_of_disjoint_orthogonal {B : LinearMap.BilinForm K V} {W : Submodule K V}
     (h : Disjoint W (B.orthogonal W)) : W ⊓ LinearMap.ker B = ⊥ := by
   have hk := finrank_add_finrank_orthogonal' (B := B) W
-  have hs := Submodule.finrank_sup_add_finrank_inf_eq W (B.orthogonal W)
-  rw [h.eq_bot, finrank_bot] at hs
-  have hle := Submodule.finrank_le (W ⊔ B.orthogonal W)
+  have hle := Submodule.finrank_add_finrank_le_of_disjoint h
   exact Submodule.finrank_eq_zero.mp (by omega)
 
 end Field
