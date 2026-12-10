@@ -33,15 +33,14 @@ for the fundamental classes of Tau Ceti's homological orientations of `X` and `Z
 determines `d_Z`: it is the statement that `d_Z` is the Poincaré dual of `f_* [Z]`.
 
 The proof composes two earlier steps. The cap product `d_Z ⌢ [X]` is the push-forward along
-`f ∘ π` of the cap product `u ⌢ μ_Φ` of the canonical Thom class `u` of the normal orientation
-with the class of a normalized tube `Φ`
+`π` and then along `f` of the cap product `u ⌢ μ_Φ` of the canonical Thom class `u` of the
+normal orientation with the class of a normalized tube `Φ`
 (`TauCeti.SmoothEmbedding.exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass`,
 `DualClass/Cap.lean`), and the projection `π` carries `u ⌢ μ_Φ` to `[Z]`
 (`TauCeti.SmoothEmbedding.map_proj_singularCap_tubeFundamentalClass` and its variants,
-`DualClass/FundamentalClass.lean`); the push-forward along `f ∘ π` is that along `π` followed by
-that along `f`, which
+`DualClass/FundamentalClass.lean`); the two are combined, for the three cases at once, in
 `TauCeti.SmoothEmbedding.dualClass_cap_fundamentalClass_of_forall_isNormalizedTube`
-(`DualClass/Cap.lean`) records for the three cases at once. The order of the factors in local
+(`DualClass/Cap.lean`). The order of the factors in local
 homology, normal directions first, enters only in the second step: the local orientation of `X`
 read through the tube is the exchanged product of those of `Z` and of the normal fibre, and
 `TauCeti.LocalOrientation.cross_localOrientation_eq_map_prodComm` turns it into the cross
