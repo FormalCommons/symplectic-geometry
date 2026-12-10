@@ -10,8 +10,6 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Topology.Order.NhdsSet
-import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 
 /-!
@@ -26,11 +24,10 @@ times on `[0, 1]`, and is first extended a little past both ends.
 
 1. A smooth map on `unitInterval × X`, for a manifold `X` possibly with boundary, extends near a
    compact subset of `X` to a map smooth on `(-δ, 1 + δ) ×ˢ U`
-   (`ContMDiff.exists_contMDiffOn_extend_unitInterval`). The target is embedded near the compact
-   track into a Euclidean space (Tau Ceti's
-   `IsCompact.exists_opens_nonempty_smoothEmbedding_euclidean`), the composite is extended in
-   time by Seeley's extension (`SymplecticGeometry.timeExtend`), and a smooth retraction onto the
-   image (Tau Ceti's `TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction`) brings it back.
+   (`ContMDiff.exists_contMDiffOn_extend_unitInterval`). A smooth map of the target into a
+   Euclidean space has a smooth left inverse near the compact track (Tau Ceti's
+   `IsCompact.exists_euclidean_retraction`); the composite is extended in time by Seeley's
+   extension (`SymplecticGeometry.timeExtend`), and the left inverse brings it back.
    `SmoothIsotopy/Family.lean` extends a family of isotopies this way; the graph of the extension
    keeps the parameter fixed, and its slices stay embeddings near the compact set for times near
    `[0, 1]` (`TauCeti.exists_pos_forall_isSmoothEmbedding_of_eventuallyEq`).
@@ -120,32 +117,26 @@ theorem _root_.ContMDiff.exists_contMDiffOn_extend_unitInterval {EX HX X : Type*
   rcases L.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
   · exact ⟨1, one_pos, ∅, isOpen_empty, subset_rfl, fun p ↦ f (0, p.2),
       (hf.comp (contMDiff_const.prodMk contMDiff_snd)).contMDiffOn, fun _ _ hx ↦ hx.elim⟩
-  -- A neighbourhood `W` of the compact track `T` of `L` embeds into a Euclidean space by `e`,
-  -- and `r` retracts a neighbourhood `O` of the image of `e`.
+  -- On a neighbourhood `W` of the compact track of `L`, a smooth map `Φ` into a Euclidean space
+  -- has a left inverse `R`, smooth on an open neighbourhood `O` of `Φ '' W`.
   have hT : IsCompact (f '' (univ ×ˢ L)) := (isCompact_univ.prod hL).image hf.continuous
-  obtain ⟨W, hTW, -, n, ⟨e⟩⟩ := hT.exists_opens_nonempty_smoothEmbedding_euclidean (I := I)
-  have : Nonempty W := ⟨⟨f (0, x₀), hTW ⟨(0, x₀), ⟨mem_univ _, hx₀⟩, rfl⟩⟩⟩
-  obtain ⟨O, hO, heO, -, r, hr, hre⟩ := e.exists_contMDiffOn_retraction isOpen_univ (subset_univ _)
-  -- `g` is `e` on `W`, extended by `0`.
-  let g : N → EuclideanSpace ℝ (Fin n) := extend Subtype.val e 0
-  have hgW (y : W) : g y = e y := Subtype.val_injective.extend_apply _ _ y
-  have hg : ContMDiffOn I 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ g W :=
-    ContMDiffMap.contMDiffOn_extend W ⟨e, e.contMDiff⟩ 0
+  obtain ⟨W, hW, hTW, n, Φ, hΦ, O, hO, hΦO, R, hR, -, hRΦ⟩ :=
+    hT.exists_euclidean_retraction (I := I) ⟨f (0, x₀), (0, x₀), ⟨mem_univ _, hx₀⟩, rfl⟩
   -- The tube lemma gives an open `U ⊇ L` whose image stays in `W` at all times.
   obtain ⟨u, U, -, hU, hu, hLU, hUW⟩ := generalized_tube_lemma isCompact_univ hL
-    (W.isOpen.preimage hf.continuous) (fun p hp ↦ hTW ⟨p, hp, rfl⟩)
+    (hW.preimage hf.continuous) (fun p hp ↦ hTW ⟨p, hp, rfl⟩)
   have hUW' : univ ×ˢ U ⊆ f ⁻¹' W := (prod_mono hu subset_rfl).trans hUW
-  -- Seeley's extension in time of `g ∘ f`, smooth although `X` may have boundary.
-  let k : ℝ × X → EuclideanSpace ℝ (Fin n) := SymplecticGeometry.timeExtend fun p ↦ g (f p)
+  -- Seeley's extension in time of `Φ ∘ f`, smooth although `X` may have boundary.
+  let k : ℝ × X → EuclideanSpace ℝ (Fin n) := SymplecticGeometry.timeExtend fun p ↦ Φ (f p)
   have hk : ContMDiffOn (𝓘(ℝ, ℝ).prod IX) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ k (univ ×ˢ U) :=
-    (hg.comp hf.contMDiffOn hUW').timeExtend hU
-  have hkf (t : unitInterval) (x : X) (hx : x ∈ U) : k (t, x) = e ⟨f (t, x), hUW' ⟨trivial, hx⟩⟩ :=
-    (SymplecticGeometry.timeExtend_apply_coe _ t x).trans (hgW ⟨_, hUW' ⟨trivial, hx⟩⟩)
-  -- `r ∘ k` is smooth on the open set `S` where `k` lands in `O`, which contains `[0, 1] ×ˢ U`.
+    (hΦ.comp hf).contMDiffOn.timeExtend hU
+  have hkf (t : unitInterval) (x : X) : k (t, x) = Φ (f (t, x)) :=
+    SymplecticGeometry.timeExtend_apply_coe _ t x
+  -- `R ∘ k` is smooth on the open set `S` where `k` lands in `O`, which contains `[0, 1] ×ˢ U`.
   let S : Set (ℝ × X) := univ ×ˢ U ∩ k ⁻¹' O
   have hS : IsOpen S := hk.continuousOn.isOpen_inter_preimage (isOpen_univ.prod hU) hO
   have hkO (t : unitInterval) (x : X) (hx : x ∈ U) : ((t : ℝ), x) ∈ S :=
-    ⟨⟨trivial, hx⟩, by rw [mem_preimage, hkf t x hx]; exact heO (mem_range_self _)⟩
+    ⟨⟨trivial, hx⟩, by rw [mem_preimage, hkf]; exact hΦO ⟨_, hUW' ⟨trivial, hx⟩, rfl⟩⟩
   -- A neighbourhood `(-δ, 1 + δ) ×ˢ V` of `[0, 1] ×ˢ L` inside `S`.
   obtain ⟨u', V, hu', hV, hIu', hLV, hVS⟩ := generalized_tube_lemma isCompact_Icc hL hS
     (fun p hp ↦ hkO ⟨p.1, hp.1⟩ p.2 (hLU hp.2))
@@ -153,10 +144,9 @@ theorem _root_.ContMDiff.exists_contMDiffOn_extend_unitInterval {EX HX X : Type*
   rw [zero_sub] at hIoo
   have hVU (x : X) (hx : x ∈ V) : x ∈ U :=
     (hVS (mk_mem_prod (a := (0 : ℝ)) (hIoo ⟨by linarith, by linarith⟩) hx)).1.2
-  refine ⟨δ, hδ, V, hV, hLV, fun p ↦ r (k p), ?_,
-    fun t x hx ↦ by simp only [hkf t x (hVU x hx), hre]⟩
-  exact (contMDiff_subtypeVal.comp_contMDiffOn
-    (hr.comp (hk.mono inter_subset_left) fun _ hp ↦ hp.2)).mono
+  refine ⟨δ, hδ, V, hV, hLV, fun p ↦ R (k p), ?_,
+    fun t x hx ↦ by beta_reduce; rw [hkf, hRΦ _ (hUW' ⟨mem_univ t, hVU x hx⟩)]⟩
+  exact (hR.comp (hk.mono inter_subset_left) fun _ hp ↦ hp.2).mono
     ((prod_mono hIoo subset_rfl).trans hVS)
 
 end TauCeti

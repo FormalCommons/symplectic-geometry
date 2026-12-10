@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
 public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Manifold.VectorField.Derivation
-import SymplecticGeometry.Geometry.Manifold.VectorField.ComplexDerivation
+import TauCeti.Geometry.Manifold.VectorField.ComplexDerivation
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
@@ -103,7 +103,7 @@ theorem integrable_mvfderiv_complex_mul_of_hasCompactSupport_field
     Integrable (fun x ↦ mvfderiv I u x (X x) * g x) (riemannianVolume I M) := by
   refine Continuous.integrable_of_hasCompactSupport ?_
     (hXc.mono' fun x hx ↦ by_contra fun h ↦ hx ?_)
-  · simp_rw [← complexify_vectorFieldDerivation_apply]
+  · simp_rw [← ContMDiffSection.complexify_vectorFieldDerivation_apply_apply]
     exact (Derivation.complexify (vectorFieldDerivation X) u).contMDiff.continuous.mul
       (continuous_ofReal.comp g.contMDiff.continuous)
   · dsimp only

@@ -222,15 +222,17 @@ theorem norm_fderiv_modelHandle_le (a b : ℝ)
       simp [e, PiLp.inner_apply, mul_comm]
     rw [hi]
     exact (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul (norm_complexEuclideanEquivRealProd_fst_le _)
-        (norm_complexEuclideanEquivRealProd_fst_le _) (norm_nonneg _) (norm_nonneg _))
+      (mul_le_mul (EuclideanSpace.reCLM_apply p.1 ▸ EuclideanSpace.norm_reCLM_le p.1)
+        (EuclideanSpace.reCLM_apply v.1 ▸ EuclideanSpace.norm_reCLM_le v.1)
+        (norm_nonneg _) (norm_nonneg _))
   have h₂ : |∑ j, (p.1 j).im * (v.1 j).im| ≤ ‖p.1‖ * ‖v.1‖ := by
     have hi : ∑ j, (p.1 j).im * (v.1 j).im = ⟪(e p.1).2, (e v.1).2⟫_ℝ := by
       simp [e, PiLp.inner_apply, mul_comm]
     rw [hi]
     exact (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul (norm_complexEuclideanEquivRealProd_snd_le _)
-        (norm_complexEuclideanEquivRealProd_snd_le _) (norm_nonneg _) (norm_nonneg _))
+      (mul_le_mul (EuclideanSpace.imCLM_apply p.1 ▸ EuclideanSpace.norm_imCLM_le p.1)
+        (EuclideanSpace.imCLM_apply v.1 ▸ EuclideanSpace.norm_imCLM_le v.1)
+        (norm_nonneg _) (norm_nonneg _))
   have h₃ : |(⟪p.2, v.2⟫_ℂ).re| ≤ ‖p.2‖ * ‖v.2‖ :=
     (Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _)
   have hp₁ : ‖p.1‖ ≤ ‖p‖ := norm_fst_le p

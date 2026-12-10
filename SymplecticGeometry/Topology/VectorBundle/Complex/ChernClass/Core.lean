@@ -25,7 +25,7 @@ cores of rank one, over a compact base.
   Chern classes of `E`;
 * `TauCeti.FiniteRankBundleCore.chernClass_trivial`: the Chern classes of a trivial core vanish in
   positive degree;
-* `TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`: over a compact normal base,
+* `TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`: over a compact base,
   `c₁(A ⊗ D) = c₁(A) + c₁(D)` for cores of rank one, from
   `SymplecticGeometry.Bundle.chernClass_one_tensorProduct` through the fibrewise identification
   `TauCeti.FiniteRankBundleCore.tensorFiberEquiv`.
@@ -69,10 +69,10 @@ theorem chernClass_trivial (n : ℕ) {k : ℕ} (hk : k ≠ 0) :
     ((Bundle.Trivial.isInducing_toProd B (Fin n → ℂ)).continuous_iff.2
       ((trivial ℂ B n).core.continuous_proj.prodMk continuous_trivial_snd)) k
 
-/-- **The first Chern class of a tensor product of line cores.** Over a compact normal base, the
+/-- **The first Chern class of a tensor product of line cores.** Over a compact base, the
 first Chern class of the tensor product `A ⊗ D` of two complex cores of rank one is
 `c₁(A) + c₁(D)`. -/
-theorem chernClass_one_tensorObj [NormalSpace B] {A D : FiniteRankBundleCore ℂ B}
+theorem chernClass_one_tensorObj {A D : FiniteRankBundleCore ℂ B}
     (hA : A.rank = 1) (hD : D.rank = 1) :
     chernClass (Fin (A ⊗ D).rank → ℂ) (A ⊗ D).core.Fiber 1 =
       chernClass (Fin A.rank → ℂ) A.core.Fiber 1 +
