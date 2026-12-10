@@ -109,9 +109,7 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_re
       cubeRelClass_pathPairHom_singularHomologyComplSingletonIsoOfOrientation_hom R γ h₀ h₁,
       neg_neg]
   rw [hinv, Preadditive.neg_comp, Category.assoc]
-  -- The boundary lands in the homology of the subspace of the pair, which `rw` does not identify
-  -- with the singular homology of `TopCat.of ({0}ᶜ : Set ℝ)`.
-  erw [cubeRelClass_singularHomologyMap_pathPairHom_singularHomologyδ]
+  rw [cubeRelClass_singularHomologyMap_pathPairHom_singularHomologyδ]
   have hγ₀ : (⟨γ 0, Set.mem_compl_singleton_iff.2 h₀.ne⟩ : ({0}ᶜ : Set ℝ)) = ⟨-1, by norm_num⟩ :=
     Subtype.ext (by norm_num [γ])
   have hγ₁ : (⟨γ 1, Set.mem_compl_singleton_iff.2 h₁.ne'⟩ : ({0}ᶜ : Set ℝ)) = ⟨1, by norm_num⟩ :=
