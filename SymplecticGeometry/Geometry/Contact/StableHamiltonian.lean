@@ -85,9 +85,8 @@ Tau Ceti's `TauCeti.Geometry.Contact.StableHamiltonian` with the following.
 The pointwise step of the wedge criterion,
 `TauCeti.SmoothForm.isContact_iff_wedge_wedgePow_apply_ne_zero`, adapts Tau Ceti's
 `TauCeti.SmoothForm.isContactFormAt_iff_wedge_wedgePow_apply_ne_zero`, with `σ` in place of
-`dα`. The
-computation of the model, `TauCeti.SmoothForm.stableHamiltonianModel_apply`, and its reading as a
-symplectization form of linear algebra, which gives
+`dα`. The computation of the model, `TauCeti.SmoothForm.stableHamiltonianModel_apply`, and its
+reading as a symplectization form of linear algebra, which gives
 `TauCeti.SmoothForm.nondegenerate_bilinFormAt_stableHamiltonianModel_iff`, adapt Tau Ceti's
 `TauCeti.SmoothForm.mextDeriv_symplectization_apply` and
 `TauCeti.SmoothForm.isNondegenerate_mextDerivₗ_symplectization_iff`, with the factor `r` in place
