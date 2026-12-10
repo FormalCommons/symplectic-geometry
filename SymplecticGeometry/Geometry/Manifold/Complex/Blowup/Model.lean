@@ -1097,7 +1097,7 @@ theorem isRegularPoint_pr (p : BlowupModel n) :
         _ ((contMDiffOn_affineChart i 1).contMDiffAt hU))
   have hps : pr ∘ s =ᶠ[𝓝 p.pr] id := Filter.mem_of_superset hU fun ℓ hℓ => by
     simp only [Set.mem_ofPred_eq, Function.comp_apply, s, pr_blowupModelChart_symm_apply,
-      Fin.update_insertNth, mk_insertNth_one_affineChart hℓ, id]
+      Fin.update_insertNth, mk_insertNth_affineChart hℓ, id]
   rw [← hsp]
   exact TauCeti.isRegularPoint_of_comp_eventuallyEq_id
     ((contMDiff_pr 1).mdifferentiable one_ne_zero _) (hs.mdifferentiableAt one_ne_zero) hps
