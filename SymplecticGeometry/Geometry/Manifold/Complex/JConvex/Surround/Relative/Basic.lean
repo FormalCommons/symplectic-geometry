@@ -23,6 +23,7 @@ import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
@@ -572,11 +573,9 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     filter_upwards [S.surround_eventuallyEq x hx] with y hy
     exact hhmono.injective (by simpa [S.surround_eq] using hy)
   have hfδ₀ : IsCompact (S.join ⁻¹' Iic δ₀) :=
-    (hUc.union hK).of_isClosed_subset (isClosed_Iic.preimage S.contMDiff_join.continuous)
-      fun x hx ↦ by
-        by_cases hxU : x ∈ U
-        · exact .inl (subset_closure hxU)
-        · exact .inr (show φ x ≤ δ₀ from (hfφ x hxU).eq_of_nhds ▸ hx)
+    hK.setOf_le_of_eqOn_compl hUc
+      (fun x hx ↦ ((hfφ x fun h ↦ hx (subset_closure h)).eq_of_nhds).symm)
+      (isClosed_Iic.preimage S.contMDiff_join.continuous)
   have hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) S.join 0 :=
     IsRegularValue.of_scalar_comp (hf1.mdifferentiable one_ne_zero)
       (S.deriv_convexReparam_pos 0).ne'
