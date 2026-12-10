@@ -13,13 +13,13 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 # Partial derivatives of a map on a product manifold
 
 For a map `Ψ : M × M' → M''` differentiable at `(x, y)`, the derivative of `Ψ` at `(x, y)` on a
-horizontal tangent vector `(v, 0)` is the derivative at `x` of the slice `z ↦ Ψ (z, y)` on `v`
-(`MDifferentiableAt.mfderiv_apply_mk_zero`), and on a vertical vector `(0, v)` it is that of the
-slice `u ↦ Ψ (x, u)` at `y` on `v` (`MDifferentiableAt.mfderiv_apply_zero_mk`). They are stated
-for a map on the product itself, rather than for an uncurried family, so that their uses need not
-read `Ψ` as `Function.uncurry (Function.curry Ψ)`. Their proofs are that of Tau Ceti's
-`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`, which treats an uncurried family on `(0, w)`,
-with the two summands of Mathlib's `mfderiv_prod_eq_add_apply` exchanged for the first one.
+vertical tangent vector `(0, v)` is the derivative at `y` of the slice `u ↦ Ψ (x, u)` on `v`
+(`MDifferentiableAt.mfderiv_apply_zero_mk`). It is stated for a map on the product itself, rather
+than for an uncurried family, so that its uses need not read `Ψ` as
+`Function.uncurry (Function.curry Ψ)`. Its proof is that of Tau Ceti's
+`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`. On a horizontal vector `(v, 0)`, the slice
+`z ↦ Ψ (z, y)` is given by Tau Ceti's `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`
+with `Filter.EventuallyEq.rfl`.
 
 The differentiability hypothesis cannot be dropped: if `Ψ` is not differentiable at `(x, y)`, its
 `mfderiv` is `0`, while a slice can still be differentiable with a nonzero derivative.
@@ -102,13 +102,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 namespace MDifferentiableAt
 
 variable {x : M} {y : M'}
-
-/-- The differential of a map `Ψ : M × M' → M''`, differentiable at `(x, y)`, on a horizontal
-tangent vector `(v, 0)` is the differential of the slice `z ↦ Ψ (z, y)` at `x` on `v`. -/
-theorem mfderiv_apply_mk_zero {Ψ : M × M' → M''}
-    (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) (v : TangentSpace I x) :
-    mfderiv (I.prod I') I'' Ψ (x, y) (v, 0) = mfderiv I I'' (fun z ↦ Ψ (z, y)) x v :=
-  (mfderiv_prod_eq_add_apply hΨ).trans <| (congrArg (_ + ·) (map_zero _)).trans (add_zero _)
 
 /-- The differential of a map `Ψ : M × M' → M''`, differentiable at `(x, y)`, on a vertical
 tangent vector `(0, v)` is the differential of the slice `u ↦ Ψ (x, u)` at `y` on `v`. -/

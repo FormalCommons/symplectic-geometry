@@ -293,16 +293,11 @@ theorem alongCurve_leviCivitaConnection_compatibleSpace {γ : ℝ → 𝒥}
   have hc : HasDerivAt (ω.compatibleCLM ∘ γ)
       (dι[ω] (γ t) (curveVelocity 𝓘(ℝ, ω.compatibleModel) γ t)) t :=
     hasDerivAt_comp_curve (hf.mdifferentiableAt two_ne_zero) (hasMFDerivAt_curveVelocity hγ)
-  -- On curves, `mvfderiv` at the unit vector is `deriv`. The unit tangent vector `1` lives in
-  -- `TangentSpace 𝓘(ℝ) t`, a type synonym of `ℝ` that the rewrite lemmas do not see through,
-  -- so the last step is closed by `exact`.
-  have hD : mvfderiv 𝓘(ℝ) g t 1 = deriv g t := by
-    rw [mvfderiv_eq_fderiv_apply]
-    exact fderiv_apply_one_eq_deriv
+  -- On curves, `mvfderiv` at the unit vector is `deriv`.
+  have hD : mvfderiv 𝓘(ℝ) g t 1 = deriv g t := TauCeti.mvfderiv_apply_one_eq_deriv g t
   have hX : mvfderiv 𝓘(ℝ) (ω.compatibleCLM ∘ γ) t 1 =
-      dι[ω] (γ t) (curveVelocity 𝓘(ℝ, ω.compatibleModel) γ t) := by
-    rw [mvfderiv_eq_fderiv_apply, ← hc.deriv]
-    exact fderiv_apply_one_eq_deriv
+      dι[ω] (γ t) (curveVelocity 𝓘(ℝ, ω.compatibleModel) γ t) :=
+    (TauCeti.mvfderiv_apply_one_eq_deriv _ t).trans hc.deriv
   rw [hc.deriv]
   refine mvfderiv_compatibleCLM_eq_of_inner_eq_trace
     (a := curveVelocity 𝓘(ℝ, ω.compatibleModel) γ t) (b := W t) (fun u v => ?_) ?_ fun w => ?_

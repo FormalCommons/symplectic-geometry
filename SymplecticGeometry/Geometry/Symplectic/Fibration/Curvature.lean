@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
@@ -735,14 +736,11 @@ theorem curvatureIn_eq_snd_sum_curvature
   have hsnd : hD.curvatureIn IF e b v₁ v₂ y =
       (mfderiv IM (𝓘(ℝ, EB).prod IF) Φ x (hD.curvature v₁ v₂ x)).2 := by
     rw [curvatureIn_def, hΦdef, show e.patchChart IB b₀ = _ from funext (e.patchChart_def b₀),
-      mfderiv_prodMk (f := fun p ↦ extChartAt IB b₀ (proj p))
+      MDifferentiableAt.mfderiv_prodMk_apply (f := fun p ↦ extChartAt IB b₀ (proj p))
       (g := fun p ↦ (e p).2)
       ((contMDiffAt_extChartAt' (n := 2) (by rw [hpx]; exact hb₀)).comp x
         ((hproj x).of_le (by simp)) |>.mdifferentiableAt two_ne_zero)
       ((hA.contMDiffAt_snd_trivAt (e.mem_source.1 hxe)).mdifferentiableAt (by simp))]
-    -- `ContinuousLinearMap.prod_apply` does not match here, the tangent spaces of `EB × F` being
-    -- products only by definition.
-    rfl
   have h₁ := (hrel v₁).self_of_nhds
   have h₂ := (hrel v₂).self_of_nhds
   rw [hpx] at h₁ h₂
