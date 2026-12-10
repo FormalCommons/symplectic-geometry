@@ -111,8 +111,9 @@ Ceti's `TauCeti.CotangentBundle.localModelMap_smul`,
   `SymplecticGeometry.LocalModelData.equivStrongDual𝔪_repA_comp_proj𝔪`,
   `SymplecticGeometry.LocalModelData.strongDual𝔪DistribMulAction_smul_comp_proj𝔪`: the maps `R`
   and `a ↦ a ∘ P` of Tau Ceti's local model are equivariant.
-* `SymplecticGeometry.LocalModelData.contMDiffSMul_strongDual𝔪_prod`: the action of `K` on
-  `StrongDual ℝ 𝔪 × V` is smooth.
+* `SymplecticGeometry.LocalModelData.contMDiffSMul_strongDual𝔪DistribMulAction`,
+  `SymplecticGeometry.LocalModelData.contMDiffSMul_strongDual𝔪_prod`: the actions of `K` on
+  `StrongDual ℝ 𝔪` and on `StrongDual ℝ 𝔪 × V` are smooth.
 * `SymplecticGeometry.LocalModelData.localModelMap_smul`,
   `SymplecticGeometry.LocalModelData.mpullback_smul_localModelForm`,
   `SymplecticGeometry.LocalModelData.isMomentMap_localModelForm`: the hypotheses `hfK`, `hσK`
@@ -340,6 +341,23 @@ theorem strongDual𝔪DistribMulAction_smul (k : K) (η : A) :
     k • D.equivStrongDual𝔪 η = D.equivStrongDual𝔪 (D.repA k η) := by
   rw [strongDual𝔪DistribMulAction_smul_def, ContinuousLinearEquiv.symm_apply_apply]
 
+/-- The action of `K` on `𝔪*` carried over from `repA` is smooth. -/
+theorem contMDiffSMul_strongDual𝔪DistribMulAction :
+    letI := D.strongDual𝔪DistribMulAction
+    ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, StrongDual ℝ D.𝔪E) ∞ K (StrongDual ℝ D.𝔪E) := by
+  let := D.strongDual𝔪DistribMulAction
+  have he : ContDiff ℝ ∞ fun a : StrongDual ℝ D.𝔪E ↦ D.equivStrongDual𝔪.symm a :=
+    -- Without the explicit spaces, elaboration fails to unify the normed topology of
+    -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that `symm` carries.
+    ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := StrongDual ℝ D.𝔪E) (F := A)
+      D.equivStrongDual𝔪.symm
+  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E)) (𝓘(ℝ, F).prod 𝓘(ℝ, A)) ∞
+      fun p : K × StrongDual ℝ D.𝔪E ↦ (p.1, D.equivStrongDual𝔪.symm p.2) :=
+    contMDiff_fst.prodMk (he.contMDiff.comp contMDiff_snd)
+  refine ⟨(D.equivStrongDual𝔪.contDiff.contMDiff.comp (D.contMDiff_repA.comp hA)).congr
+    fun p ↦ ?_⟩
+  exact strongDual𝔪DistribMulAction_smul_def D p.1 p.2
+
 /-- The action of `K` on Tau Ceti's fibre `𝔪* × V`, the product of the actions
 `D.strongDual𝔪DistribMulAction` on `𝔪*` and `D.repDistribMulAction` on `V`, is smooth. This is the
 instance on `StrongDual ℝ 𝔪 × V` that Tau Ceti's
@@ -350,22 +368,17 @@ theorem contMDiffSMul_strongDual𝔪_prod :
     ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) ∞ K (StrongDual ℝ D.𝔪E × V) := by
   let := D.strongDual𝔪DistribMulAction
   let := D.repDistribMulAction
-  have he : ContDiff ℝ ∞ fun z : StrongDual ℝ D.𝔪E × V ↦ D.equivStrongDual𝔪.symm z.1 :=
-    -- Without the explicit spaces, elaboration fails to unify the normed topology of
-    -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that `symm` carries.
-    (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := StrongDual ℝ D.𝔪E) (F := A)
-      D.equivStrongDual𝔪.symm).comp contDiff_fst
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, A)) ∞
-      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, D.equivStrongDual𝔪.symm p.2.1) :=
-    contMDiff_fst.prodMk (he.contMDiff.comp contMDiff_snd)
+  have := D.contMDiffSMul_strongDual𝔪DistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V))
+      (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E)) ∞
+      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.1) :=
+    contMDiff_fst.prodMk (contDiff_fst.contMDiff.comp contMDiff_snd)
   have hV : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, V)) ∞
       fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.2) :=
     contMDiff_fst.prodMk (contDiff_snd.contMDiff.comp contMDiff_snd)
-  refine ⟨((D.equivStrongDual𝔪.contDiff.contMDiff.comp (D.contMDiff_repA.comp hA)).prodMk_space
-    (D.contMDiff_rep.comp hV)).congr fun p ↦ ?_⟩
-  rw [Prod.smul_def, strongDual𝔪DistribMulAction_smul_def, repDistribMulAction_smul]
-  -- The right side is the same pair, written with `Function.comp`.
-  rfl
+  exact ⟨(ContMDiffSMul.contMDiff_smul.comp hA).prodMk_space
+    (ContMDiffSMul.contMDiff_smul.comp hV)⟩
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
