@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Eigenbundle.Involutive
 public import TauCeti.Geometry.Symplectic.Manifold.Surface
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis.CovariantDerivative
@@ -24,10 +25,9 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
 * `N_J(v, Jv) = 0`;
 * smoothness: `x ↦ N_J(x)` is a smooth section of the bundle of bilinear maps `TM × TM → TM`.
   On smooth vector fields `N_J` is the bracket expression above, which is smooth by Mathlib's
-  `ContMDiffAt.mlieBracket_vectorField`; testing on the local frame of a trivialization of `TM`,
-  twice, through Tau Ceti's `TauCeti.Manifold.contMDiffOn_hom_of_localFrame`, then gives the
-  smoothness of the section, as Tau Ceti's `TauCeti.Manifold.contMDiffOn_bilinear_of_localFrame`
-  does for bilinear forms;
+  `ContMDiffAt.mlieBracket_vectorField`; testing on pairs of vectors of the local frame of a
+  trivialization of `TM`, through `TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame`,
+  then gives the smoothness of the section;
 * naturality for related vector fields: if a `C²` map `f : M → N` intertwines `J` with `K` near
   `x`, `df ∘ J = K ∘ df`, and the fields `X, Y` on `M` are `f`-related near `x` to fields `V, W`
   on `N`, then `df_x (N_J(X, Y) x) = N_K(V, W) (f x)`. The differential of `f` need not be
@@ -120,16 +120,10 @@ theorem contMDiff_nijenhuis :
   have he : e.baseSet ∈ 𝓝 x₀ := e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt E _ x₀)
   let b := Module.finBasis ℝ E
   refine ContMDiffOn.contMDiffAt ?_ he
-  -- Test the outer and then the inner linear maps on the local frame of `e`, on which `N_J` is
-  -- smooth by `contMDiffAt_nijenhuis_apply_of_smooth`.
-  apply TauCeti.Manifold.contMDiffOn_hom_of_localFrame
-    (V' := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
-    (e' := e.continuousLinearMap (RingHom.id ℝ) e) b (f := id) contMDiffOn_id
-    (fun y hy ↦ ⟨hy, hy, hy⟩)
-  intro i
-  apply TauCeti.Manifold.contMDiffOn_hom_of_localFrame (V' := TangentSpace I) (e' := e) b
-    (f := id) contMDiffOn_id (fun y hy ↦ ⟨hy, hy⟩)
-  intro j y hy
+  -- Test `N_J` on pairs of vectors of the local frame of `e`, on which it is smooth by
+  -- `contMDiffAt_nijenhuis_apply_of_smooth`.
+  refine TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame b (fun y hy ↦ hy)
+    fun i j y hy ↦ ?_
   have hF (k : Fin (Module.finrank ℝ E)) : CMDiffAt ∞ (T% (e.localFrame b k)) y :=
     (e.contMDiffOn_localFrame_baseSet_of_basis b k).contMDiffAt (e.open_baseSet.mem_nhds hy)
   exact (J.contMDiffAt_nijenhuis_apply_of_smooth (hF i) (hF j)).contMDiffWithinAt
