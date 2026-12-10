@@ -51,8 +51,6 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 ## Main results
 
-* `TauCeti.uliftTensorSelfIso_hom_comp_uliftIntIso_hom`: `TauCeti.uliftIntIso` carries the
-  multiplication of `ULift ℤ` to that of `ℤ`.
 * `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`: the diagonal of `ULift ℤ` is the
   inverse of its multiplication.
 * `TauCeti.integralCoeffIso_inv_eq_uliftIntIso_inv`: Tau Ceti's isomorphisms
@@ -95,16 +93,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory HomologicalComplex
 
 namespace TauCeti
-
-/-- The isomorphism `ULift ℤ ≅ ℤ` carries the multiplication `a ⊗ b ↦ ⟨a.down * b.down⟩` of
-`ULift ℤ` to the multiplication `TauCeti.integralCoeffMul` of `ℤ`. -/
-theorem uliftTensorSelfIso_hom_comp_uliftIntIso_hom :
-    (ModuleCat.uliftTensorSelfIso ℤ).hom ≫ uliftIntIso.hom =
-      (uliftIntIso.hom ⊗ₘ uliftIntIso.hom) ≫ integralCoeffMul := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
-  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.uliftTensorSelfIso_hom_tmul,
-    integralCoeffMul_apply, uliftIntIso_hom_apply, uliftIntIso_hom_apply, uliftIntIso_hom_apply]
 
 /-- The diagonal `n ↦ n (1 ⊗ 1)` of the integral chain coefficients `ULift ℤ` is the inverse of
 their multiplication `ModuleCat.uliftTensorSelfIso ℤ`. -/
@@ -199,7 +187,10 @@ theorem uliftIntegralCohomologyIso_singularCup (p q n : ℕ) (h : p + q = n)
   rw [uliftIntegralCohomologyIso_hom, uliftIntegralCohomologyIso_hom,
     uliftIntegralCohomologyIso_hom, integralCup_def]
   exact (X.singularCup_singularCohomologyValueMap ℤ integralCoeffComul
-    uliftTensorSelfIso_hom_comp_uliftIntIso_hom.symm p q n h a b).symm
+    (by
+      rw [integralCoeffMul_eq_leftUnitor_hom]
+      exact tensorHom_uliftIntIso_hom_comp_leftUnitor_hom)
+    p q n h a b).symm
 
 /-- The Kronecker pairing of the image of a class `a` under `TopCat.uliftIntegralCohomologyIso` is
 the Kronecker pairing of `a` followed by `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`. -/
