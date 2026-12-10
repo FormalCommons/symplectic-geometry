@@ -74,8 +74,6 @@ theorem mextDeriv_smoothTwoForm (σ : TauCeti.SmoothTwoForm I M) (x : M)
         covT.hom (covT.hom (trivial ℝ)) σ.flat x w u v +
         σ.eval₂ x (covT.torsion x u v) w + σ.eval₂ x (covT.torsion x v w) u +
         σ.eval₂ x (covT.torsion x w u) v := by
-  have hs (y : M) (a b : TangentSpace I y) : σ.flat y a b = -σ.flat y b a := by
-    simpa only [TauCeti.SmoothTwoForm.flat_apply] using σ.eval₂_swap y a b
   -- Extend the vectors to fields, and expand both sides through them.
   have hU := mdifferentiableAt_extend I E u
   have hV := mdifferentiableAt_extend I E v
@@ -92,9 +90,11 @@ theorem mextDeriv_smoothTwoForm (σ : TauCeti.SmoothTwoForm I M) (x : M)
   rw [hd, h₁, h₂, h₃, hT₁, hT₂, hT₃]
   -- Write every term through `σ.flat`, with the fields and brackets in the same order.
   have hWU : (fun y ↦ σ.flat y (extend E w y) (extend E u y)) =
-      -fun y ↦ σ.flat y (extend E u y) (extend E w y) := funext fun y ↦ hs y _ _
-  rw [hWU, VectorField.mlieBracket_swap_apply (V := extend E w), hs x v (covT (extend E w) x u),
-    hs x w (covT (extend E u) x v), hs x u (covT (extend E v) x w)]
+      -fun y ↦ σ.flat y (extend E u y) (extend E w y) :=
+    funext fun y ↦ σ.flat_apply_swap y _ _
+  rw [hWU, VectorField.mlieBracket_swap_apply (V := extend E w),
+    σ.flat_apply_swap x v (covT (extend E w) x u), σ.flat_apply_swap x w (covT (extend E u) x v),
+    σ.flat_apply_swap x u (covT (extend E v) x w)]
   simp only [trivial_apply, mvfderiv_neg, ← TauCeti.SmoothBundleForm.eval₂_apply,
     ← TauCeti.SmoothTwoForm.flat_apply, map_sub, map_neg, sub_apply, neg_apply]
   abel

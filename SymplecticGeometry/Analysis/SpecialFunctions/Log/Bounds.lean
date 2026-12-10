@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import TauCeti.Analysis.SpecialFunctions.Log.Bounds
 
 /-!
 # Bounds on the logarithm for Struwe's shapes
@@ -94,8 +95,7 @@ theorem one_div_sqrt_log_div_le_three_div_two {δ r : ℝ} (hδ : 0 < δ) (hr : 
 /-- For `0 < δ` and `0 < r ≤ 2 δ`, `√(log (r / δ)) ≤ 1`, since `log 2 < 1`. -/
 theorem sqrt_log_div_le_one {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hr₂ : r ≤ 2 * δ) :
     √(log (r / δ)) ≤ 1 :=
-  sqrt_le_one.2 ((log_le_log (div_pos hr hδ) ((div_le_iff₀ hδ).2 hr₂)).trans
-    (by linarith [log_two_lt_d9]))
+  sqrt_le_one.2 ((log_le_log (div_pos hr hδ) ((div_le_iff₀ hδ).2 hr₂)).trans log_two_le_one)
 
 /-- For `0 < δ` and `0 < r ≤ 9 δ / 2`, `√(log (r / δ)) ≤ 13 / 10`, since
 `log (r / δ) ≤ 169 / 100`. -/

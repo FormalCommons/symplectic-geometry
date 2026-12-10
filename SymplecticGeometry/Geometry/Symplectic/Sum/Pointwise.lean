@@ -427,12 +427,11 @@ theorem exists_isSymplectic_connectedSum_of_eq_zero (hn : n = 0)
     ⟨fun x y ↦ by ext i; exact Fin.elim0 i⟩
   have hT₁ (x : V₁) : Subsingleton (TangentSpace I x) := hE
   have hT₂ (x : V₂) : Subsingleton (TangentSpace I x) := hE
-  have hT (x : ConnectedSum e₁ e₂) : Subsingleton (TangentSpace I x) := hE
   refine ⟨0, ⟨SmoothForm.isClosed_zero, ?_⟩,
     ⟨_, isSmoothFamily_const _, fun _ ↦ ?_, ?_, rfl⟩,
     _, isSmoothFamily_const _, fun _ ↦ ?_, ?_, rfl⟩
   all_goals first
-    | exact SmoothTwoForm.isNondegenerate_iff_separatingLeft.2 fun _ v _ ↦ Subsingleton.elim v 0
+    | exact SmoothTwoForm.isNondegenerate_of_subsingleton _
     | ext x v
       rw [Subsingleton.elim v 0, ContinuousAlternatingMap.map_zero,
         ContinuousAlternatingMap.map_zero]
