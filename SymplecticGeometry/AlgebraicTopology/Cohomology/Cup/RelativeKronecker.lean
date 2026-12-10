@@ -167,15 +167,10 @@ theorem singularKronecker_singularRelativeCupPullback_fst_snd (u : T ⟶ R ⊗ S
         (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap u n ≫
           (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularKronecker k n
             (TauCeti.singularRelativeCross k X Y hA hB μ p q n h a b) := by
-  rw [TopPair.singularHomologyCoefficientMap_def, singularRelativeCupPullback_apply,
-    TopPair.singularKronecker_naturality,
+  rw [singularRelativeCupPullback_apply, TopPair.singularKronecker_naturality,
     singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup,
     TauCeti.singularRelativeCross_apply,
-    TopPair.singularKronecker_def, TopPair.singularKronecker_def]
-  exact congrArg (_ ≫ ·) (TauCeti.ChainComplex.kronecker_naturality (k := k) (Y := L)
-    (X := (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularChainComplex (R ⊗ S))
-    (((SSetPair.chainComplexFunctor C).map u).app
-      (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) n _)
+    TopPair.singularKronecker_singularCohomologyChainCoefficientMap]
 
 end Coefficients
 
