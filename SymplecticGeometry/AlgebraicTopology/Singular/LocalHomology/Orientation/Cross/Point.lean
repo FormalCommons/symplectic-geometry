@@ -28,9 +28,10 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
 * For a real normed space `P` of dimension zero and a local orientation `z` of a space `Q` of
   dimension `m + 1` at the origin, the class of the origin of `P` times `z` is the image of `z`
   under the inclusion `y ↦ (0, y)`
-  (`SymplecticGeometry.localHomologyCross_localHomologyPointClass_tmul`). No cross product with
-  a point on the left is computed on chains here. Instead, both sides are crossed on the left with
-  a local orientation `r` of the line: the first case, the associativity of the cross product
+  (`SymplecticGeometry.localHomologyCross_localHomologyPointClass_tmul_eq_localHomologyMap`).
+  No cross product with a point on the left is computed on chains here. Instead, both sides are
+  crossed on the left with a local orientation `r` of the line: the first case, the associativity
+  of the cross product
   (`SymplecticGeometry.localHomologyCross_assoc`) and its naturality show that the two products
   agree, and the cross product with `r` of a multiple `c • v` of a local orientation `v` is
   `c` times a local orientation, which has infinite order, so `c = 1`
@@ -61,8 +62,9 @@ product orientation with the positive one is the image under the inclusion of th
 
 * `SymplecticGeometry.localHomologyCross_tmul_localHomologyPointClass`: the cross product with
   the class of a point on the right.
-* `SymplecticGeometry.localHomologyCross_localHomologyPointClass_tmul`: the cross product of a
-  local orientation with the class of the origin of a zero-dimensional space on the left.
+* `SymplecticGeometry.localHomologyCross_localHomologyPointClass_tmul_eq_localHomologyMap`: the
+  cross product of a local orientation with the class of the origin of a zero-dimensional space on
+  the left.
 * `SymplecticGeometry.eq_one_of_localHomologyCross_tmul_zsmul_eq`: crossing with a local
   orientation tells apart the multiples of a local orientation.
 * `Orientation.localHomologyCross_localOrientationOfZeroDim_tmul_localOrientation`,
@@ -277,8 +279,9 @@ For a finite-dimensional real normed space `P` of dimension zero and a local ori
 `Q` at the origin, of dimension `m + 1`, the cross product of the class of the origin in
 `H₀(P, P ∖ {0}; ℤ)` with `z` is the image of `z` under the inclusion `Q → P × Q`,
 `y ↦ (0, y)`. -/
-theorem localHomologyCross_localHomologyPointClass_tmul [FiniteDimensional ℝ P]
-    (hP : finrank ℝ P = 0) (hQ : finrank ℝ Q = m + 1) (z : LocalOrientation Q 0 (m + 1)) :
+theorem localHomologyCross_localHomologyPointClass_tmul_eq_localHomologyMap
+    [FiniteDimensional ℝ P] (hP : finrank ℝ P = 0) (hQ : finrank ℝ Q = m + 1)
+    (z : LocalOrientation Q 0 (m + 1)) :
     (localHomologyCross (0 : P) (0 : Q) 0 (m + 1) (m + 1) (zero_add _)).hom
         (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set P) 0 1 ⊗ₜ z.val) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -336,7 +339,8 @@ theorem localHomologyCross_localOrientationOfZeroDim_tmul_localOrientation
         (ω'.localOrientation hQ).val) =
       ((ω'.map (Fin (m + 1)) J.toLinearEquiv).localOrientation hPQ).val := by
     rw [localOrientationOfZeroDim_positiveOrientation, localOrientationOfZeroDimChart_coe,
-      localHomologyCross_localHomologyPointClass_tmul hP hQ, localOrientation_map J ω' hQ hPQ]
+      localHomologyCross_localHomologyPointClass_tmul_eq_localHomologyMap hP hQ,
+      localOrientation_map J ω' hQ hPQ]
     exact (LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso _).symm
   -- Linear algebra: `J` is the inclusion `Q → Q × P` followed by the exchange of factors.
   have hlin : (ω'.prod positiveOrientation hQ hP).map (Fin (m + 1)) (LinearEquiv.prodComm ℝ Q P) =
