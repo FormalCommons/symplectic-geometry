@@ -156,7 +156,6 @@ theorem smul_def_id_zpow (g : Circle) (w : CharacterLine (ContinuousMonoidHom.id
   rw [smul_def, ContinuousMonoidHom.zpow_apply, ContinuousMonoidHom.coe_id, id, Circle.coe_zpow]
 
 /-- On the line of the character `z ↦ zᵏ`, `g` acts by multiplication by `g ^ k`. -/
-@[simp]
 theorem toComplex_smul_id_zpow (g : Circle)
     (w : CharacterLine (ContinuousMonoidHom.id Circle ^ k)) :
     toComplex _ (g • w) = (g : ℂ) ^ k * toComplex _ w := by
