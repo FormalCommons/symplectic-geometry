@@ -55,10 +55,10 @@ theorem continuous_graphYOn (s : Finset ι) :
     Continuous (graphYOn s : selfAdjoint (Matrix ι ι ℝ) → ℒ ι) := by
   classical
   rw [show (graphYOn s : selfAdjoint (Matrix ι ι ℝ) → ℒ ι) = _ from funext (graphYOn_eq_ofFrame s)]
-  exact continuous_ofFrame
-    (continuous_const.add ((continuous_const.matrix_mul continuous_subtypeVal).matrix_mul
-      continuous_const))
-    continuous_const _
+  refine continuous_ofFrame ?_ continuous_const _
+  simp only [graphYOnFrameX_def]
+  exact continuous_const.add ((continuous_const.matrix_mul continuous_subtypeVal).matrix_mul
+    continuous_const)
 
 /-- **Lagrangians with a fixed intersection with `{y = 0}`.** For every finite set `s` of indices,
 the Lagrangian subspaces `Λ` with `Λ ∩ {y = 0} = span {eᵢ | i ∈ s}` form a nonempty

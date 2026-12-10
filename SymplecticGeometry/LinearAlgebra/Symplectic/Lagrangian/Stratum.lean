@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Frame
+import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 
 /-!
 # Lagrangians meeting `{y = 0}` in a coordinate subspace
@@ -32,11 +33,16 @@ The Lagrangians with `Λ ∩ {y = 0} = E s` and `s` of size `k` all lie in the s
   `{z | z.y = 0 ∧ ∀ i ∉ s, z.x i = 0}`.
 * `SymplecticGeometry.StdSpace.graphYOn s A`: the subspace
   `{z | (∀ i ∈ s, z.y i = 0) ∧ ∀ i ∉ s, z.x i = (A *ᵥ z.y) i}`.
+* `SymplecticGeometry.StdSpace.graphYOnFrameX s A`, `SymplecticGeometry.StdSpace.graphYOnFrameY s`:
+  the blocks `P + Q A Q` and `Q` of the frame of `graphYOn s A`.
 * `SymplecticGeometry.LagrangianGrassmannian.graphYOn s S`: the Lagrangian `graphYOn s S` of a
   symmetric matrix `S`.
 
 ## Main results
 
+* `SymplecticGeometry.StdSpace.horizontalOn_eq_span` and
+  `SymplecticGeometry.StdSpace.finrank_horizontalOn`: `horizontalOn s` is spanned by the `eᵢ`,
+  `i ∈ s`, and has dimension `s.card`.
 * `SymplecticGeometry.StdSpace.range_toEuclideanLin_fromRows_eq_graphYOn`: `graphYOn s A` is
   spanned by the frame `fromRows (P + Q A Q) Q`.
 * `SymplecticGeometry.isLagrangian_graphYOn`: `graphYOn s A` is Lagrangian for symmetric `A`.
@@ -48,8 +54,9 @@ The Lagrangians with `Λ ∩ {y = 0} = E s` and `s` of size `k` all lie in the s
   equality of sets.
 
 The converse is proved by applying the linear map that rotates the coordinate planes
-`(xᵢ, yᵢ)`, `i ∈ s`, by a quarter turn: it makes `Λ` transverse to `{y = 0}`, so that the image
-is a graph `{(A y, y)}` (`StdSpace.exists_eq_graphY_of_isCompl_ker_y`).
+`(xᵢ, yᵢ)`, `i ∈ s`, by a quarter turn. This map preserves `ω₀` and makes `Λ` transverse to
+`{y = 0}`, so the image is the graph `{(A y, y)}` of a symmetric `A`
+(`exists_eq_graphY_of_isCompl`), and `Λ = graphYOn s A`.
 
 ## References
 
@@ -100,6 +107,46 @@ theorem horizontalOn_empty : horizontalOn (∅ : Finset ι) = ⊥ := by
   · rw [hx i, map_zero, Pi.zero_apply]
   · rintro rfl
     exact ⟨map_zero _, fun i ↦ by rw [map_zero, Pi.zero_apply]⟩
+
+section Basis
+
+variable [DecidableEq ι]
+
+/-- The basis vector `eᵢ` lies in `horizontalOn s` iff `i ∈ s`. -/
+theorem ofX_single_mem_horizontalOn_iff {s : Finset ι} {i : ι} :
+    ofX ι (Pi.single i 1) ∈ horizontalOn s ↔ i ∈ s := by
+  simp only [mem_horizontalOn_iff, y_ofX, x_ofX, true_and]
+  refine ⟨fun h ↦ by_contra fun hi ↦ by simpa using h i hi, fun hi j hj ↦ ?_⟩
+  rw [Pi.single_eq_of_ne (by rintro rfl; exact hj hi)]
+
+/-- `horizontalOn s` is spanned by the basis vectors `eᵢ`, `i ∈ s`. -/
+theorem horizontalOn_eq_span (s : Finset ι) :
+    horizontalOn s = Submodule.span ℝ ((fun i ↦ ofX ι (Pi.single i 1)) '' s) := by
+  refine le_antisymm (fun z hz ↦ ?_) (Submodule.span_le.2 ?_)
+  · have hzx : x z = ∑ i ∈ s, x z i • Pi.single i 1 := by
+      ext j
+      by_cases hj : j ∈ s
+      · simp [Finset.sum_apply, Pi.single_apply, hj, -x_apply]
+      · simp [Finset.sum_apply, Pi.single_apply, hj, hz.2 j hj, -x_apply]
+    have hz' : z = ofX ι (x z) := StdSpace.ext (x_ofX _).symm (by rw [y_ofX, hz.1])
+    rw [hz', hzx, map_sum]
+    exact Submodule.sum_mem _ fun i hi ↦ by
+      rw [map_smul]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
+  · rintro _ ⟨i, hi, rfl⟩
+    exact ofX_single_mem_horizontalOn_iff.2 hi
+
+end Basis
+
+/-- `horizontalOn s` has dimension `s.card`. -/
+theorem finrank_horizontalOn (s : Finset ι) :
+    Module.finrank ℝ (horizontalOn s) = s.card := by
+  classical
+  have hli : LinearIndependent ℝ fun i : (s : Set ι) ↦ ofX ι (Pi.single (i : ι) 1) :=
+    ((Pi.linearIndependent_single_one ι ℝ).map' (ofX ι)
+      (LinearMap.ker_eq_bot.2 injective_ofX)).comp _ Subtype.val_injective
+  rw [horizontalOn_eq_span, Set.image_eq_range, finrank_span_eq_card hli]
+  simp
 
 variable [Fintype ι]
 
@@ -168,19 +215,41 @@ theorem graphYOn_congr {s : Finset ι} {A B : Matrix ι ι ℝ}
   · simp [hv j hj]
   · rw [h i hi j hj]
 
+
 section Frame
 
 variable [DecidableEq ι]
 
+/-- The `x`-block `P + Q A Q` of the frame of `graphYOn s A`, where `P` and `Q` are the diagonal
+`0/1` matrices of `s` and of its complement. -/
+def graphYOnFrameX (s : Finset ι) (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+  diagonal (fun i ↦ if i ∈ s then 1 else 0) +
+    diagonal (fun i ↦ if i ∈ s then 0 else 1) * A * diagonal (fun i ↦ if i ∈ s then 0 else 1)
+
+theorem graphYOnFrameX_def (s : Finset ι) (A : Matrix ι ι ℝ) :
+    graphYOnFrameX s A = diagonal (fun i ↦ if i ∈ s then 1 else 0) +
+      diagonal (fun i ↦ if i ∈ s then 0 else 1) * A *
+        diagonal (fun i ↦ if i ∈ s then 0 else 1) :=
+  (rfl)
+
+omit [Fintype ι] in
+/-- The `y`-block `Q` of the frame of `graphYOn s A`: the diagonal `0/1` matrix of the complement
+of `s`. -/
+def graphYOnFrameY (s : Finset ι) : Matrix ι ι ℝ :=
+  diagonal fun i ↦ if i ∈ s then 0 else 1
+
+omit [Fintype ι] in
+theorem graphYOnFrameY_def (s : Finset ι) :
+    graphYOnFrameY s = diagonal fun i ↦ if i ∈ s then 0 else 1 :=
+  (rfl)
+
 /-- The partial graph `graphYOn s A` is spanned by the frame `fromRows (P + Q A Q) Q`, where `P`
 and `Q` are the diagonal `0/1` matrices of `s` and of its complement. -/
 theorem range_toEuclideanLin_fromRows_eq_graphYOn (s : Finset ι) (A : Matrix ι ι ℝ) :
-    LinearMap.range (toEuclideanLin (fromRows
-      (diagonal (fun i ↦ if i ∈ s then 1 else 0) +
-        diagonal (fun i ↦ if i ∈ s then 0 else 1) * A * diagonal (fun i ↦ if i ∈ s then 0 else 1))
-      (diagonal fun i ↦ if i ∈ s then 0 else 1))) = graphYOn s A := by
+    LinearMap.range (toEuclideanLin (fromRows (graphYOnFrameX s A) (graphYOnFrameY s))) =
+      graphYOn s A := by
   ext z
-  simp only [LinearMap.mem_range, mem_graphYOn_iff]
+  simp only [LinearMap.mem_range, mem_graphYOn_iff, graphYOnFrameX_def, graphYOnFrameY_def]
   constructor
   · rintro ⟨u, rfl⟩
     simp only [x_toEuclideanLin_fromRows, y_toEuclideanLin_fromRows, add_mulVec,
@@ -195,7 +264,7 @@ theorem range_toEuclideanLin_fromRows_eq_graphYOn (s : Finset ι) (A : Matrix ι
     · rw [x_toEuclideanLin_fromRows, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
       ext i
       simp only [Pi.add_apply, mulVec_diagonal]
-      erw [hQ]
+      simp only [hQ]
       by_cases hi : i ∈ s <;> simp [hi, hx]
     · rw [y_toEuclideanLin_fromRows]
       exact hQ
@@ -216,16 +285,15 @@ theorem isLagrangian_graphYOn (s : Finset ι) {A : Matrix ι ι ℝ} (hA : A.IsS
     rank_eq_card_iff_mulVec_injective]
   refine ⟨fun u v huv ↦ sub_eq_zero.1 ?_, ?_⟩
   · have hu := congrFun (by rw [mulVec_sub, huv, sub_self] :
-      (fromRows (diagonal (fun i ↦ if i ∈ s then (1 : ℝ) else 0) +
-        diagonal (fun i ↦ if i ∈ s then 0 else 1) * A * diagonal (fun i ↦ if i ∈ s then 0 else 1))
-      (diagonal fun i ↦ if i ∈ s then 0 else 1)) *ᵥ (u - v) = 0)
-    rw [fromRows_mulVec] at hu
+      fromRows (graphYOnFrameX s A) (graphYOnFrameY s) *ᵥ (u - v) = 0)
+    rw [fromRows_mulVec, graphYOnFrameX_def, graphYOnFrameY_def] at hu
     ext i
     by_cases hi : i ∈ s
     · simpa [add_mulVec, ← mulVec_mulVec, mulVec_diagonal, hi] using hu (Sum.inl i)
     · simpa [mulVec_diagonal, hi] using hu (Sum.inr i)
   · ext i j
-    simp only [transpose_add, transpose_mul, diagonal_transpose, hA.eq, mul_diagonal, diagonal_mul]
+    simp only [graphYOnFrameX_def, graphYOnFrameY_def, transpose_add, transpose_mul,
+      diagonal_transpose, hA.eq, mul_diagonal, diagonal_mul]
     by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;> by_cases hij : i = j <;>
       simp [hi, hj, hij]
 
@@ -271,6 +339,20 @@ private theorem rotateOn_injective [DecidableEq ι] (s : Finset ι) :
     by_cases hi : i ∈ s <;> simp only [hi, ↓reduceIte] at hx hy <;>
       simp only [map_zero, Pi.zero_apply] <;> linarith
 
+private theorem stdForm_rotateOn [DecidableEq ι] (s : Finset ι) (z w : StdSpace ι) :
+    stdForm ι (rotateOn s z) (rotateOn s w) = stdForm ι z w := by
+  simp only [stdForm_apply, x_rotateOn, y_rotateOn]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  split_ifs <;> ring
+
+omit [Fintype ι] in
+/-- A Lagrangian meeting `{y = 0}` in `horizontalOn s` contains the basis vectors `eᵢ`,
+`i ∈ s`. -/
+private theorem ofX_single_mem_of_inf_eq [DecidableEq ι] {L : Submodule ℝ (StdSpace ι)}
+    {s : Finset ι} (h : L ⊓ LinearMap.ker y = horizontalOn s) {i : ι} (hi : i ∈ s) :
+    ofX ι (Pi.single i 1) ∈ L :=
+  (h.symm ▸ ofX_single_mem_horizontalOn_iff.2 hi : _ ∈ L ⊓ LinearMap.ker y).1
+
 /-- A Lagrangian meeting `{y = 0}` in `horizontalOn s` lies in `{yᵢ = 0 for i ∈ s}`: the vectors
 `eᵢ`, `i ∈ s`, lie in it, and `ω₀ (eᵢ, z) = yᵢ`. -/
 private theorem y_eq_zero_of_inf_eq {L : Submodule ℝ (StdSpace ι)}
@@ -278,15 +360,9 @@ private theorem y_eq_zero_of_inf_eq {L : Submodule ℝ (StdSpace ι)}
     (h : L ⊓ LinearMap.ker y = horizontalOn s) {z : StdSpace ι} (hz : z ∈ L) {i : ι}
     (hi : i ∈ s) : y z i = 0 := by
   classical
-  have he : (equivProd ι).symm (Pi.single i 1, 0) ∈ L := by
-    have hmem : (equivProd ι).symm (Pi.single i 1, 0) ∈ horizontalOn s :=
-      ⟨y_equivProd_symm _ _, fun j hj ↦ by
-        rw [x_equivProd_symm, Pi.single_eq_of_ne (by rintro rfl; exact hj hi)]⟩
-    rw [← h] at hmem
-    exact hmem.1
-  have := hL.symplecticForm_apply_eq_zero he hz
+  have := hL.symplecticForm_apply_eq_zero (ofX_single_mem_of_inf_eq h hi) hz
   rw [stdForm_apply] at this
-  simpa [x_equivProd_symm, y_equivProd_symm, Pi.single_apply] using this
+  simpa [Pi.single_apply] using this
 
 /-- **Lagrangians with a given intersection with `{y = 0}`.** A Lagrangian subspace that meets
 `{y = 0}` in the coordinate subspace `horizontalOn s` is the partial graph `graphYOn s S` of a
@@ -297,7 +373,13 @@ theorem exists_isSymm_eq_graphYOn {L : Submodule ℝ (StdSpace ι)}
     ∃ S : Matrix ι ι ℝ, S.IsSymm ∧ L = graphYOn s S := by
   classical
   have hy := fun z (hz : z ∈ L) i (hi : i ∈ s) ↦ y_eq_zero_of_inf_eq hL h hz hi
-  -- the quarter turn on the planes in `s` makes `L` transverse to `{y = 0}`
+  -- the quarter turn on the planes in `s` is symplectic, and makes `L` transverse to `{y = 0}`
+  set e := LinearEquiv.ofInjectiveEndo (rotateOn s) (rotateOn_injective s)
+  have hcoe : (e : StdSpace ι →ₗ[ℝ] StdSpace ι) = rotateOn s := LinearMap.ext fun _ ↦ rfl
+  have hL' : (stdForm ι).IsLagrangian (L.map (rotateOn s)) := by
+    rw [← hcoe, SymplecticForm.isLagrangian_map_iff_of_apply_eq_mul e one_ne_zero
+      fun z w ↦ by rw [one_mul]; exact stdForm_rotateOn s z w]
+    exact hL
   have hdisj : Disjoint (L.map (rotateOn s)) (LinearMap.ker y) := by
     rw [Submodule.disjoint_def]
     rintro _ ⟨z, hz, rfl⟩ hz'
@@ -317,38 +399,29 @@ theorem exists_isSymm_eq_graphYOn {L : Submodule ℝ (StdSpace ι)}
   rw [finrank_stdSpace] at hrank
   have hcompl : IsCompl (L.map (rotateOn s)) (LinearMap.ker y) := by
     refine (Submodule.isCompl_iff_disjoint _ _ ?_).2 hdisj
-    have h₁ := (Submodule.equivMapOfInjective _ (rotateOn_injective s) L).finrank_eq
+    have h₁ := hL'.two_mul_finrank
     have h₂ := (LagrangianGrassmannian.horizontal ι).isLagrangian.two_mul_finrank
-    rw [LagrangianGrassmannian.coe_horizontal, finrank_stdSpace] at h₂
-    rw [finrank_stdSpace]
+    rw [LagrangianGrassmannian.coe_horizontal] at h₂
     omega
-  obtain ⟨A, hA⟩ := exists_eq_graphY_of_isCompl_ker_y hcompl
+  obtain ⟨A, hA, hLA⟩ := exists_eq_graphY_of_isCompl hL' hcompl
   have hmem : ∀ z ∈ L, x (rotateOn s z) = A *ᵥ y (rotateOn s z) := fun z hz ↦
-    mem_graphY_iff.1 (hA ▸ Submodule.mem_map_of_mem hz)
+    mem_graphY_iff.1 (hLA ▸ Submodule.mem_map_of_mem hz)
   -- the columns of `A` with index in `s` vanish, since `L` contains `eⱼ`, `j ∈ s`
   have hA0 : ∀ i, ∀ j ∈ s, A i j = 0 := fun i j hj ↦ by
-    have he : (equivProd ι).symm (Pi.single j 1, 0) ∈ L := by
-      have hmem : (equivProd ι).symm (Pi.single j 1, 0) ∈ horizontalOn s :=
-        ⟨y_equivProd_symm _ _, fun k hk ↦ by
-          rw [x_equivProd_symm, Pi.single_eq_of_ne (by rintro rfl; exact hk hj)]⟩
-      rw [← h] at hmem
-      exact hmem.1
-    have hye : y (rotateOn s ((equivProd ι).symm (Pi.single j 1, 0))) = Pi.single j 1 := by
+    have hye : y (rotateOn s (ofX ι (Pi.single j 1))) = Pi.single j 1 := by
       ext k
-      rw [y_rotateOn, x_equivProd_symm, y_equivProd_symm]
+      rw [y_rotateOn, x_ofX, y_ofX]
       by_cases hk : k ∈ s
-      · rw [ite_eq_left_of_eq_true _ _ (eq_true hk)]
+      · simp [hk]
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hk),
-          Pi.single_eq_of_ne (by rintro rfl; exact hk hj),
-          Pi.zero_apply]
-    have := congrFun (hmem _ he) i
-    rw [hye, x_rotateOn, x_equivProd_symm, y_equivProd_symm, mulVec_single_one] at this
+          Pi.single_eq_of_ne (by rintro rfl; exact hk hj), Pi.zero_apply]
+    have := congrFun (hmem _ (ofX_single_mem_of_inf_eq h hj)) i
+    rw [hye, x_rotateOn, x_ofX, y_ofX, mulVec_single_one] at this
     by_cases hi : i ∈ s
     · simpa [hi] using this.symm
     · simpa [hi, Pi.single_apply, show i ≠ j by rintro rfl; exact hi hj] using this.symm
-  have hle : L ≤ graphYOn s A := fun z hz ↦ by
-    refine ⟨hy z hz, fun i hi ↦ ?_⟩
-    have := congrFun (hmem z hz) i
+  refine ⟨A, hA, Submodule.eq_of_le_of_finrank_le (fun z hz ↦ ⟨hy z hz, fun i hi ↦ ?_⟩) ?_⟩
+  · have := congrFun (hmem z hz) i
     rw [x_rotateOn, ite_eq_right_of_eq_false _ _ (eq_false hi)] at this
     rw [this]
     simp only [mulVec, dotProduct]
@@ -356,28 +429,10 @@ theorem exists_isSymm_eq_graphYOn {L : Submodule ℝ (StdSpace ι)}
     by_cases hj : j ∈ s
     · simp [hA0 i j hj]
     · rw [y_rotateOn, ite_eq_right_of_eq_false _ _ (eq_false hj)]
-  have hLA : L = graphYOn s A := by
-    refine Submodule.eq_of_le_of_finrank_le hle ?_
-    rw [← range_toEuclideanLin_fromRows_eq_graphYOn]
+  · rw [← range_toEuclideanLin_fromRows_eq_graphYOn]
     refine (LinearMap.finrank_range_le _).trans ?_
     rw [finrank_euclideanSpace]
     omega
-  -- keep only the block of `A` on the complement of `s`; the Lagrangian condition makes it
-  -- symmetric
-  set S : Matrix ι ι ℝ := of fun i j ↦ if i ∈ s ∨ j ∈ s then 0 else A i j with hS
-  have hAS : graphYOn s A = graphYOn s S :=
-    graphYOn_congr fun i hi j hj ↦ by simp [hS, hi, hj]
-  refine ⟨S, IsSymm.ext fun i j ↦ ?_, hLA.trans hAS⟩
-  by_cases hi : i ∈ s
-  · simp [hS, hi]
-  by_cases hj : j ∈ s
-  · simp [hS, hj]
-  have hlag : (stdForm ι).IsLagrangian (graphYOn s S) := by rw [← hAS, ← hLA]; exact hL
-  rw [← range_toEuclideanLin_fromRows_eq_graphYOn, isLagrangian_range_fromRows_iff] at hlag
-  have := congrFun₂ hlag.2 i j
-  simp only [transpose_add, transpose_mul, diagonal_transpose, mul_diagonal,
-    diagonal_mul] at this
-  simpa [hi, hj, eq_comm] using this
 
 namespace LagrangianGrassmannian
 
@@ -393,11 +448,7 @@ theorem coe_graphYOn (s : Finset ι) (S : selfAdjoint (Matrix ι ι ℝ)) :
 
 /-- The Lagrangian `graphYOn s S` is spanned by the frame `fromRows (P + Q S Q) Q`. -/
 theorem graphYOn_eq_ofFrame [DecidableEq ι] (s : Finset ι) (S : selfAdjoint (Matrix ι ι ℝ)) :
-    graphYOn s S = ofFrame
-      (diagonal (fun i ↦ if i ∈ s then (1 : ℝ) else 0) +
-        diagonal (fun i ↦ if i ∈ s then 0 else 1) * (S : Matrix ι ι ℝ) *
-          diagonal (fun i ↦ if i ∈ s then 0 else 1))
-      (diagonal fun i ↦ if i ∈ s then 0 else 1)
+    graphYOn s S = ofFrame (graphYOnFrameX s S) (graphYOnFrameY s)
       (by rw [range_toEuclideanLin_fromRows_eq_graphYOn]; exact (graphYOn s S).isLagrangian) :=
   toSubmodule_injective <| by
     rw [coe_graphYOn, coe_ofFrame, range_toEuclideanLin_fromRows_eq_graphYOn]
