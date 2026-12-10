@@ -1406,11 +1406,11 @@ it into issues; the overview fixes its folders and its dependencies.
   with invertible imaginary part, and the block matrices over such a field
   whose square lower left block is invertible, are open). They import only Mathlib, Tau Ceti and each other.
 - **Builds on:** *Standard model*; compatibility is Tau Ceti's `Compatible`.
-  It also depends on five files of three other parts. `Basic.lean` (for
-  `Matrix.map_re_add_I_smul_map_im`, $Z = X + iY$) and `Action.lean` import
-  `LinearAlgebra/Matrix/OfReal.lean`, the general matrix file of
+  It also depends on files of three other parts. `Basic.lean` (for
+  `Matrix.map_re_add_I_smul_map_im`, $Z = X + iY$) and `ComplexStructure.lean`
+  import `LinearAlgebra/Matrix/OfReal.lean`, the general matrix file of
   *Lagrangian Grassmannian* on reading real matrices as complex ones.
-  `ComplexStructure.lean` imports
+  `ComplexStructure.lean` also imports
   `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` from *Symplectic group*
   and two files of *Linear complex structures*:
   `LinearAlgebra/ComplexStructure/Action.lean` and
@@ -1429,7 +1429,9 @@ it into issues; the overview fixes its folders and its dependencies.
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
   structures* (not Tau Ceti's file of the same path),
   `Symplectic/Standard/Basic.lean` of *Standard model* and
-  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. All these files
+  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. `Action.lean` imports
+  `LinearAlgebra/Matrix/SymplecticGroup/UnitaryGroupOf.lean` from
+  *Symplectic group*, which imports only Mathlib and Tau Ceti. All these files
   are merged. So the part needs only level-0 parts
   and merged files of other parts, and still sits at level 1.
 - **Tau Ceti's Siegel space.** Since the move to Tau Ceti `2843bb3f0450`, the
