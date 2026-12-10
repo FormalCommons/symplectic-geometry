@@ -138,7 +138,7 @@ estimate, the regularity of the kernel and everything about $J\ne i$.
   (`AlgebraicTopology/Singular/LocalHomology/OrientedChart.lean`).
 
 Missing, and built here: the fixed connection on $L$ and the operators $D_J$;
-the realization of a covariant derivative and of a smooth zeroth-order term
+the realization of a smooth zeroth-order term
 on Sobolev sections at every order; a Hilbert norm on $W^{k,2}$; the
 $L^2$ estimate for $\bar\partial+\mu\partial$ with $|\mu|<1$ in the plane and
 the a priori estimate for $D_J$; the local form of solutions in an
