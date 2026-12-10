@@ -213,7 +213,7 @@ theorem fiberMap_segmentHom_comp_pullbackForgetTimeIso_inv
     (segmentHom f₀.hom f₁ ≫ (pullbackForgetTimeIso f₀).inv).fiberMap b =
       (1 - algebraMap ℝ 𝕜 b.1.2) •
         (1 : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) +
-        algebraMap ℝ 𝕜 b.1.2 • (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2)) := by
+      algebraMap ℝ 𝕜 b.1.2 • (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2)) := by
   rw [fiberMap_comp, pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime,
     fiberMap_segmentHom, ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul,
     ContinuousLinearMap.comp_smul, fiberMap_hom_inv_id, ← ContinuousLinearMap.one_def]
