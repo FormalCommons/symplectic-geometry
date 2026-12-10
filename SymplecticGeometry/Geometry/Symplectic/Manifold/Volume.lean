@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-import SymplecticGeometry.Geometry.Manifold.Orientation.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import TauCeti.Geometry.Symplectic.Manifold.Surface
 
@@ -322,7 +321,7 @@ theorem volumeOrientation_sphereVolumeForm {E : Type*} [NormedAddCommGroup E]
     (h : TauCeti.SmoothTwoForm.IsNondegenerate o.sphereVolumeForm) :
     h.volumeOrientation (n := 1) finrank_euclideanSpace_fin = o.sphereOrientation := by
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm_of_finrank_eq_two
-    h, o.sphereOrientation_eq_ofTopForm]
+    h, o.sphereOrientation_def]
 
 end Orientation
 

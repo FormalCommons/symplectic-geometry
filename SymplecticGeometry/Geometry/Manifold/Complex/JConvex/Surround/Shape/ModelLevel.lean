@@ -11,7 +11,6 @@ public import SymplecticGeometry.LinearAlgebra.BilinearForm.DefiniteSplit
 
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
-import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
@@ -215,24 +214,21 @@ theorem norm_fderiv_modelHandle_le (a b : ℝ)
     ‖fderiv ℝ (modelHandle k m a b) p‖ ≤ (2 * |a| + 4 * |b|) * ‖p‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   rw [fderiv_modelHandle_apply, Real.norm_eq_abs]
-  set e := complexEuclideanEquivRealProd (Fin k)
   -- The two coordinate sums are real inner products of the real and imaginary parts.
   have h₁ : |∑ j, (p.1 j).re * (v.1 j).re| ≤ ‖p.1‖ * ‖v.1‖ := by
-    have hi : ∑ j, (p.1 j).re * (v.1 j).re = ⟪(e p.1).1, (e v.1).1⟫_ℝ := by
-      simp [e, PiLp.inner_apply, mul_comm]
+    have hi : ∑ j, (p.1 j).re * (v.1 j).re =
+        ⟪EuclideanSpace.reCLM p.1, EuclideanSpace.reCLM v.1⟫_ℝ := by
+      simp [PiLp.inner_apply, mul_comm]
     rw [hi]
-    exact (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul (EuclideanSpace.reCLM_apply p.1 ▸ EuclideanSpace.norm_reCLM_le p.1)
-        (EuclideanSpace.reCLM_apply v.1 ▸ EuclideanSpace.norm_reCLM_le v.1)
-        (norm_nonneg _) (norm_nonneg _))
+    exact (abs_real_inner_le_norm _ _).trans (mul_le_mul (EuclideanSpace.norm_reCLM_le p.1)
+      (EuclideanSpace.norm_reCLM_le v.1) (norm_nonneg _) (norm_nonneg _))
   have h₂ : |∑ j, (p.1 j).im * (v.1 j).im| ≤ ‖p.1‖ * ‖v.1‖ := by
-    have hi : ∑ j, (p.1 j).im * (v.1 j).im = ⟪(e p.1).2, (e v.1).2⟫_ℝ := by
-      simp [e, PiLp.inner_apply, mul_comm]
+    have hi : ∑ j, (p.1 j).im * (v.1 j).im =
+        ⟪EuclideanSpace.imCLM p.1, EuclideanSpace.imCLM v.1⟫_ℝ := by
+      simp [PiLp.inner_apply, mul_comm]
     rw [hi]
-    exact (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul (EuclideanSpace.imCLM_apply p.1 ▸ EuclideanSpace.norm_imCLM_le p.1)
-        (EuclideanSpace.imCLM_apply v.1 ▸ EuclideanSpace.norm_imCLM_le v.1)
-        (norm_nonneg _) (norm_nonneg _))
+    exact (abs_real_inner_le_norm _ _).trans (mul_le_mul (EuclideanSpace.norm_imCLM_le p.1)
+      (EuclideanSpace.norm_imCLM_le v.1) (norm_nonneg _) (norm_nonneg _))
   have h₃ : |(⟪p.2, v.2⟫_ℂ).re| ≤ ‖p.2‖ * ‖v.2‖ :=
     (Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _)
   have hp₁ : ‖p.1‖ ≤ ‖p‖ := norm_fst_le p

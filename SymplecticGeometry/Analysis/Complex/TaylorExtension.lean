@@ -334,16 +334,14 @@ theorem complexAntilinearPartL_fderiv_taylorExtension {N : ℕ} {f : EuclideanSp
     (hf : ContDiff ℝ (N + 1) f) (z : EuclideanSpace ℂ ι') :
     ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ (taylorExtension N f) z) =
       ((2 : ℂ)⁻¹ * Complex.I ^ N / N.factorial) •
-        (((iteratedFDeriv ℝ (N + 1) f (complexEuclideanEquivRealProd ι' z).1).curryLeft
-            |>.flipMultilinear fun _ ↦ (complexEuclideanEquivRealProd ι' z).2) ∘L
-            (.fst ℝ _ _ ∘L (complexEuclideanEquivRealProd ι').toContinuousLinearMap) -
-          Complex.I • ((iteratedFDeriv ℝ (N + 1) f (complexEuclideanEquivRealProd ι' z).1).curryLeft
-            |>.flipMultilinear fun _ ↦ (complexEuclideanEquivRealProd ι' z).2) ∘L
-            (.snd ℝ _ _ ∘L (complexEuclideanEquivRealProd ι').toContinuousLinearMap)) := by
+        (((iteratedFDeriv ℝ (N + 1) f (EuclideanSpace.reCLM z)).curryLeft
+            |>.flipMultilinear fun _ ↦ EuclideanSpace.imCLM z) ∘L EuclideanSpace.reCLM -
+          Complex.I • ((iteratedFDeriv ℝ (N + 1) f (EuclideanSpace.reCLM z)).curryLeft
+            |>.flipMultilinear fun _ ↦ EuclideanSpace.imCLM z) ∘L EuclideanSpace.imCLM) := by
   ext v
   rw [← conjWirtingerDeriv_apply_eq_complexAntilinearPartL,
     conjWirtingerDeriv_taylorExtension_apply hf]
-  simp [smul_sub]
+  simp [smul_sub, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
 
 /-- The derivative of the conjugate Wirtinger derivative of the truncated Taylor extension of
 order `N` of a `C^(N + 2)` map, taken in the bundled real-linear form
@@ -361,8 +359,8 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
         C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1) := by
   set e := complexEuclideanEquivRealProd ι'
   have hf1 : ContDiff ℝ (N + 1) f := hf.of_le (by norm_cast; omega)
-  set re : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := .fst ℝ _ _ ∘L e.toContinuousLinearMap
-  set im : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := .snd ℝ _ _ ∘L e.toContinuousLinearMap
+  set re : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.reCLM
+  set im : EuclideanSpace ℂ ι' →L[ℝ] EuclideanSpace ℝ ι' := EuclideanSpace.imCLM
   -- `A L` is the map `v ↦ c • (L (re v) - i • L (im v))`.
   set A : (EuclideanSpace ℝ ι' →L[ℝ] W) →L[ℝ] EuclideanSpace ℂ ι' →L[ℝ] W :=
     ((2 : ℂ)⁻¹ * Complex.I ^ N / N.factorial) • ((ContinuousLinearMap.compL ℝ _ _ W).flip re -
@@ -381,12 +379,15 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
     funext z
     rw [complexAntilinearPartL_fderiv_taylorExtension hf1]
     ext1 v
-    simp [A, Φ, re, im, D, e]
+    simp [A, Φ, re, im, D]
   obtain ⟨M₁, hM₁⟩ := hK.exists_bound_of_continuousOn
     (hf1.continuous_iteratedFDeriv le_rfl).continuousOn
   obtain ⟨M₂, hM₂⟩ := hK.exists_bound_of_continuousOn ((hf.iteratedFDeriv_right (i := N + 1)
     (m := 1) (le_of_eq (by push_cast; ring))).continuous_fderiv one_ne_zero).continuousOn
   refine ⟨‖A‖ * (max M₂ 0 * ‖re‖ + N * (max M₁ 0 * ‖im‖)), fun z hz hy ↦ ?_⟩
+  have him : im z = (e z).2 := EuclideanSpace.imCLM_apply z
+  rw [← EuclideanSpace.reCLM_apply] at hz
+  rw [← him] at hy
   have hR : HasFDerivAt (fun z ↦ Φ (D (re z))) (Φ ∘L (fderiv ℝ D (re z) ∘L re)) z :=
     Φ.hasFDerivAt.comp z ((hD (re z)).hasFDerivAt.comp z re.hasFDerivAt)
   have hQd : DifferentiableAt ℝ (fun z ↦ Φ (D (re z)) fun _ ↦ im z) z :=
@@ -397,7 +398,6 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
   refine (A.opNorm_comp_le _).trans ?_
   have hb := hR.norm_fderiv_continuousMultilinearMap_apply_le im.hasFDerivAt
   have h2 : ‖Φ (D (re z))‖ ≤ max M₁ 0 := (hΦ _).trans ((hM₁ _ hz).trans (le_max_left _ _))
-  have him : im z = (e z).2 := by simp [im]
   have h3 : ‖im z‖ ^ N ≤ ‖im z‖ ^ (N - 1) := pow_le_pow_of_le_one (norm_nonneg _) hy (by omega)
   rw [← him, mul_assoc]
   refine mul_le_mul_of_nonneg_left (hb.trans ?_) (norm_nonneg A)
