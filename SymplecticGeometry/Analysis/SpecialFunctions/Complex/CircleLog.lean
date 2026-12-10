@@ -23,7 +23,7 @@ A continuous real function `θ` whose exponential `Circle.exp ∘ θ` is `C^n` i
 (`Circle.contDiffAt_of_contDiffAt_exp`), since `Circle.exp` is a local diffeomorphism
 (Tau Ceti's `TauCeti.isLocalDiffeomorphAt_circleExp`) and a continuous map whose composite
 with a local diffeomorphism is `C^n` is `C^n` (Tau Ceti's
-`ContMDiffWithinAt.of_comp_isLocalDiffeomorph`).
+`IsLocalDiffeomorphAt.comp_contMDiffAt_iff`).
 
 On the open annulus `A = {z : ℂ | a < ‖z‖ < b}`, `0 ≤ a`, a `C^n` map `u : ℂ → S¹` whose loop
 `ζ ↦ u (r ζ)` on one circle of radius `r ∈ (a, b)` has degree `0` is `exp (i h)` for a real
