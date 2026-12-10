@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Geometry.Manifold.Algebra.SMul
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 
 /-!
 # Smooth group actions as diffeomorphisms
@@ -196,9 +197,8 @@ equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N
 theorem of_continuousLinearEquiv (e : M ≃L[𝕜] N) {f : G → N → N}
     (hf : ContMDiff (I.prod 𝓘(𝕜, N)) 𝓘(𝕜, N) n fun p : G × N ↦ f p.1 p.2)
     (he : ∀ (g : G) (x : M), e (g • x) = f g (e x)) : ContMDiffSMul I 𝓘(𝕜, M) n G M :=
-  -- Mathlib's `ContinuousLinearEquiv.toDiffeomorph` is only for `n = ∞`, so `e` is made a `Cⁿ`
-  -- diffeomorphism here.
-  of_diffeomorph ⟨e.toEquiv, e.contDiff.contMDiff, e.symm.contDiff.contMDiff⟩ hf he
+  of_diffeomorph (e.toContDiffDiffeomorph n) hf <| by
+    simpa only [ContinuousLinearEquiv.coe_toContDiffDiffeomorph] using he
 
 end ContMDiffSMul
 
