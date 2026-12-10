@@ -488,6 +488,31 @@ Each entry has this form:
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
+### Bjorndahl–Karshon's Theorem 30 only for a compact manifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Convexity and
+  connectedness of moment-map fibers*; [BjorndahlKarshon2010], Theorem 30,
+  which the plan cites for the proof.
+- **Difference:** Theorem 30 of Bjorndahl and Karshon does not ask the
+  manifold to be compact: it asks only that the moment map be proper as a
+  map to some convex subset of $\mathfrak t^*$ (the manifold being
+  connected, as their Theorem 10 needs). Besides convexity of the image and
+  connectedness of the levels, it also concludes that the moment map is open
+  as a map onto its image. The library's
+  `SymplecticGeometry.atiyah_guillemin_sternberg` assumes `M` compact, as
+  the plan's milestone does, and does not state openness onto the image.
+  Tau Ceti has the non-compact case for a moment map proper into a convex
+  open set, for the convexity of the image and the connectedness of the
+  fibres
+  (`TauCeti.SmoothTwoForm.IsMomentMap.convex_range_toContinuousLinearMap_of_codRestrict`,
+  `isPreconnected_preimage_singleton_toContinuousLinearMap_of_codRestrict`),
+  but neither library proves the openness, nor the case of a convex set
+  that is not open.
+- **Compared with:** [BjorndahlKarshon2010], Theorems 10 and 30, in the
+  arXiv copy math/0701745v4.
+- **Issue:** #16166.
+
 ### Clean reduction of Lagrangian submanifolds asks for a nonempty coisotropic submanifold
 
 - **Kind:** `difference`.
