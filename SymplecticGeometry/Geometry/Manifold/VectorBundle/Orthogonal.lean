@@ -25,46 +25,43 @@ Let `E` be a `C^n` vector bundle with finite-dimensional model fibre `F` over a 
 nontrivially normed field `𝕜`, let `β` be a `C^n` field of bilinear forms on `E`, that is a `C^n`
 section of the bundle with fibres `E x →L[𝕜] E x →L[𝕜] 𝕜`, and let `V` be a family of subspaces of
 the fibres with `C^n` local frames of size `r`. Write `V^β x` for the `β x`-orthogonal of `V x`,
-the vectors `w` with `β x v w = 0` for every `v ∈ V x`. If `V x` and `V^β x` are complementary in
-every fibre, this file shows that `V^β` has `C^n` local frames of size `finrank 𝕜 F - r`, so it
-is a `C^n` subbundle of `E` too. By Mathlib's
-`LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`, this is the case when every
-`β x` is reflexive (for instance symmetric or alternating) and nondegenerate on `V x`.
+the vectors `w` with `β x v w = 0` for every `v ∈ V x`. If every `V x` meets the kernel of
+`v ↦ β x v` only in `0`, this file shows that `V^β` has `C^n` local frames of size
+`finrank 𝕜 F - r`, so it is a `C^n` subbundle of `E` too. This holds when `β` is a symplectic
+form, even where `V x` meets `V^β x`, and it holds when `V x` and `V^β x` are complementary, by
+the dimension count `LinearMap.BilinForm.finrank_add_finrank_orthogonal'`
+(`LinearMap.BilinForm.inf_ker_eq_bot_of_isCompl_orthogonal`). By Mathlib's
+`LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`, they are complementary when
+every `β x` is reflexive (for instance symmetric or alternating) and nondegenerate on `V x`.
 
-Near a point, take a `C^n` frame `D₁, …, D_r` of `V` on an open set `U`, and let `G y` be the
-Gram operator `c ↦ (β y (D j y) (∑ i, c i • D i y))_j` on `Fin r → 𝕜`. It is a `C^n` family of
-invertible operators on `U`, and the projection of `v ∈ E y` onto `V y` along `V^β y` is
-`∑ i, c i • D i y` with `c = (G y)⁻¹ (β y (D j y) v)_j`
-(`LinearMap.BilinForm.projection_orthogonal_eq_iff`). So this projection `P` is a `C^n` map of
-total spaces, and so is the projection `1 - P` onto `V^β` along `V`, whose ranges are the fibres
-of `V^β`.
-Tau Ceti's constant-rank criterion
-`TauCeti.hasLocalContMDiffSubbundleFrames_of_contMDiff_totalSpace_range` then gives the frames.
-This follows the proof of Tau Ceti's
-`Bundle.ContMDiffRiemannianMetric.hasLocalContMDiffSubbundleFrames_orthogonalSpanFamily`, where
-the family is orthonormal for a Hermitian metric and the Gram operator is the identity.
-
-Without the complement hypothesis, `V^β` still has such frames when every `V x` meets the kernel
-of `v ↦ β x v` only in `0`, as when `β` is a symplectic form, even where `V x` meets `V^β x`.
 Near a point, with a `C^n` frame `D₁, …, D_r` of `V`, the subspace `V^β y` is the kernel of the
 pairings `w ↦ (β y (D j y) w)_j`, a `C^n` bundle map to the trivial bundle with fibre
-`Fin r → 𝕜`. By that hypothesis, Mathlib's
+`Fin r → 𝕜`. By the hypothesis on the kernels, Mathlib's
 `LinearMap.BilinForm.finrank_add_finrank_orthogonal'` gives that kernel dimension
 `finrank 𝕜 F - r`, so the map is onto, and Tau Ceti's
 `TauCeti.exists_isSubbundleFrameOn_ker_of_surjective` gives the frames. This follows the proof of
 Tau Ceti's `TauCeti.hasLocalContMDiffSubbundleFrames_leviOrthogonal`, where the bundle map is
 built from a contact form and its exterior derivative.
 
+When `V x` and `V^β x` are complementary, the projection of `E` onto `V` along `V^β` is a `C^n`
+map of total spaces. Near a point, take a `C^n` frame `D₁, …, D_r` of `V` on an open set `U`, and
+let `G y` be the Gram operator `c ↦ (β y (D j y) (∑ i, c i • D i y))_j` on `Fin r → 𝕜`. It is a
+`C^n` family of invertible operators on `U`, and the projection of `v ∈ E y` onto `V y` along
+`V^β y` is `∑ i, c i • D i y` with `c = (G y)⁻¹ (β y (D j y) v)_j`
+(`LinearMap.BilinForm.projection_orthogonal_eq_iff`). This follows the proof of Tau Ceti's
+`Bundle.ContMDiffRiemannianMetric.hasLocalContMDiffSubbundleFrames_orthogonalSpanFamily`, where
+the family is orthonormal for a Hermitian metric and the Gram operator is the identity.
+
 ## Main results
 
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_orthogonal`: the
   projection of `E` onto `V` along `V^β` is a `C^n` map from the total space of `E` to itself.
+* `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker`: `V^β` has `C^n` local
+  frames of size `finrank 𝕜 F - r` when every `V x` meets the kernel of `v ↦ β x v` only in `0`,
+  whether or not `V x` and `V^β x` are complementary.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl`,
-  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`: `V^β` has `C^n` local frames of size
-  `finrank 𝕜 F - r`.
-* `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker`: the same frames when
-  every `V x` meets the kernel of `v ↦ β x v` only in `0`, whether or not `V x` and `V^β x` are
-  complementary.
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`: the same frames when `V x` and `V^β x`
+  are complementary, for instance for a reflexive form nondegenerate on `V x`.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_orthogonal`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: the
   projections onto `V` along `V^β` and onto `V^β` along `V` are `C^n` maps from the total space of
@@ -206,52 +203,6 @@ variable [ContMDiffVectorBundle n F E IB]
 
 /-- **Smooth frames of the `β`-orthogonal of a smooth subbundle.** Let `β` be a `C^n` field of
 bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre `F`, and `V` a
-family of subspaces of the fibres with `C^n` local frames of size `r`, such that `V x` and its
-`β x`-orthogonal are complementary in every fibre. Then the `β`-orthogonal of `V` has `C^n`
-local frames of size `finrank 𝕜 F - r`. -/
-theorem orthogonal_of_isCompl [FiniteDimensional 𝕜 F]
-    (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
-    (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
-      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hc : ∀ x, IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
-    HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
-      fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) := by
-  refine hasLocalContMDiffSubbundleFrames_of_contMDiff_totalSpace_range (F₁ := F)
-    (fun x ↦ Submodule.projection _ (V x) (hc x).symm) ?_
-    (fun x ↦ Submodule.range_projection _) fun x ↦ ?_
-  · -- The projection onto the orthogonal is the identity minus the projection onto `V`.
-    refine (ContMDiff.sub_sectionAlong (b := TotalSpace.proj)
-      (s := fun p : TotalSpace F E ↦ p.snd) contMDiff_id
-      (hV.contMDiff_totalSpace_projection_orthogonal hβ hc)).congr fun p ↦ ?_
-    refine congrArg (TotalSpace.mk p.proj) ?_
-    rw [Submodule.projection_eq_self_sub_projection]
-  · obtain ⟨U, -, hx, D, hD, -⟩ := hasLocalContMDiffSubbundleFrames_iff.mp hV x
-    have := VectorBundle.finiteDimensional 𝕜 F E x
-    have hE := VectorBundle.finrank_eq 𝕜 F E x
-    have hVr : finrank 𝕜 (V x) = r := by simpa using hD.finrank_eq hx
-    have := Submodule.finrank_add_eq_of_isCompl (hc x)
-    omega
-
-/-- **Smooth frames of the orthogonal of a smooth subbundle for a reflexive form.** Let `β` be a
-`C^n` field of reflexive bilinear forms (for instance symmetric or alternating ones) on a `C^n`
-vector bundle `E` with finite-dimensional model fibre `F`, and `V` a family of subspaces of the
-fibres with `C^n` local frames of size `r`, on which every `β x` is nondegenerate. Then the
-`β`-orthogonal of `V` has `C^n` local frames of size `finrank 𝕜 F - r`. It is complementary to
-`V` in every fibre, by `LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`. -/
-theorem orthogonal [FiniteDimensional 𝕜 F]
-    (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
-    (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
-      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hrefl : ∀ x, LinearMap.BilinForm.IsRefl (β x).toLinearMap₁₂)
-    (hnd : ∀ x, (LinearMap.BilinForm.restrict (β x).toLinearMap₁₂ (V x)).Nondegenerate) :
-    HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
-      fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
-  hV.orthogonal_of_isCompl hβ fun x ↦
-    have := VectorBundle.finiteDimensional 𝕜 F E x
-    LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)
-
-/-- **Smooth frames of the `β`-orthogonal of a smooth subbundle.** Let `β` be a `C^n` field of
-bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre `F`, and `V` a
 family of subspaces of the fibres with `C^n` local frames of size `r`, such that in every fibre
 `V x` meets the kernel of `v ↦ β x v` only in `0`. Then the `β`-orthogonal of `V` has `C^n`
 local frames of size `finrank 𝕜 F - r`. Unlike
@@ -312,6 +263,40 @@ theorem orthogonal_of_disjoint_ker [FiniteDimensional 𝕜 F]
   have hX' := hX.comp_equiv (finCongr hr).symm
   exact ⟨U', hU', hx₀', _, ⟨hX'.continuousOn, hX'.linearIndependent,
     fun hy ↦ (hX'.span_eq hy).trans (hker (hU'U hy))⟩, fun i ↦ hXs _⟩
+
+/-- **Smooth frames of the `β`-orthogonal of a smooth subbundle.** Let `β` be a `C^n` field of
+bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model fibre `F`, and `V` a
+family of subspaces of the fibres with `C^n` local frames of size `r`, such that `V x` and its
+`β x`-orthogonal are complementary in every fibre. Then the `β`-orthogonal of `V` has `C^n`
+local frames of size `finrank 𝕜 F - r`. -/
+theorem orthogonal_of_isCompl [FiniteDimensional 𝕜 F]
+    (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
+    (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
+      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
+    (hc : ∀ x, IsCompl (V x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x))) :
+    HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
+      fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
+  hV.orthogonal_of_disjoint_ker hβ fun x ↦
+    have := VectorBundle.finiteDimensional 𝕜 F E x
+    LinearMap.BilinForm.inf_ker_eq_bot_of_isCompl_orthogonal (hc x)
+
+/-- **Smooth frames of the orthogonal of a smooth subbundle for a reflexive form.** Let `β` be a
+`C^n` field of reflexive bilinear forms (for instance symmetric or alternating ones) on a `C^n`
+vector bundle `E` with finite-dimensional model fibre `F`, and `V` a family of subspaces of the
+fibres with `C^n` local frames of size `r`, on which every `β x` is nondegenerate. Then the
+`β`-orthogonal of `V` has `C^n` local frames of size `finrank 𝕜 F - r`. It is complementary to
+`V` in every fibre, by `LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`. -/
+theorem orthogonal [FiniteDimensional 𝕜 F]
+    (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
+    (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
+      (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
+    (hrefl : ∀ x, LinearMap.BilinForm.IsRefl (β x).toLinearMap₁₂)
+    (hnd : ∀ x, (LinearMap.BilinForm.restrict (β x).toLinearMap₁₂ (V x)).Nondegenerate) :
+    HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
+      fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
+  hV.orthogonal_of_isCompl hβ fun x ↦
+    have := VectorBundle.finiteDimensional 𝕜 F E x
+    LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 
