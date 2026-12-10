@@ -49,8 +49,6 @@ which Tau Ceti's `PiLp.norm_sum_smul_le` compares with the combination, and the 
 
 ## Main results
 
-* `IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace`: a `C¹` metric on the
-  tangent bundle is continuous, to be installed as a local instance.
 * `norm_mfderiv_apply_eq_norm_mvfderiv_apply`: the norm of the differential of a function with
   values in a real inner product space is the norm of its derivative read in that space.
 * `IsCompact.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with values in
@@ -87,30 +85,6 @@ public section
 
 open Bundle Set
 open scoped ContDiff Manifold RealInnerProductSpace
-
-section Continuous
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-
-/-- A `C¹` Riemannian metric on the tangent bundle of `M` is continuous. Mathlib's instances
-give the `C¹` hypothesis from a `C²`, `C^∞` or analytic metric.
-
-This is Tau Ceti's `IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle` for the tangent
-bundle, with `n := 1`. It adapts Tau Ceti's private `isContinuousRiemannianBundle` in
-`TauCeti/Geometry/Manifold/Morse/Lojasiewicz/Retraction.lean`, made public. Files install it with
-`attribute [local instance]` rather than as a global instance: installed as an instance in
-`Complex/Dbar/WeakFormalAdjoint.lean`, it makes elaborating the proof of `adjoint_weakDbar_apply`
-run out of heartbeats, and a global instance would install it there and in every other file that
-imports this one. -/
-theorem IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
-    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := 1)
-
-end Continuous
 
 section Norm
 
@@ -309,7 +283,7 @@ theorem IsCompact.exists_pos_bound_norm_mvfderiv {f : M → F} {K : Set M} (hK :
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ, F) 1 f x) :
     ∃ C > 0, ∀ x ∈ K, ‖mvfderiv I f x‖ ≤ C := by
   -- The standard metric on the tangent spaces of `F` is continuous.
-  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace (I := 𝓘(ℝ, F))
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne (I := 𝓘(ℝ, F))
     (M := F)
   obtain ⟨C, hC, hfC⟩ := hK.exists_pos_bound_norm_mfderiv hf
   refine ⟨C, hC, fun x hx ↦ ContinuousLinearMap.opNorm_le_bound _ hC.le fun v ↦ ?_⟩

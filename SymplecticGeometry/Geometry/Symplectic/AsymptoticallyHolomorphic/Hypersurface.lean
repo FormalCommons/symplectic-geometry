@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBund
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 import TauCeti.Geometry.Manifold.Topology
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections
@@ -234,7 +234,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   filter_upwards [RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs,
     ht.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc hα hρ₀ hη hs,
     ht.isNConnected_zeroSet_inclusion D hc hα hρ₀ hη hs, Filter.eventually_ne_atTop 0]
@@ -294,7 +294,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   obtain ⟨J, hc⟩ := hσ.exists_compatible
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀

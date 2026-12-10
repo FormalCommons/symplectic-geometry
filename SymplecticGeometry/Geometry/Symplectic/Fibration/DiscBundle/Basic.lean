@@ -747,7 +747,7 @@ theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
       {x : discBundleOpens Q k |
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r} := by
   -- For `PowerBundle Q k`, not a tangent bundle, so not
-  -- `isContinuousRiemannianBundle_tangentSpace`.
+  -- `toIsContinuousRiemannianBundleTangentOfOne`.
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
     (F := PowerModel k) (V := PowerBundle Q k)
   -- The disc bundle sits in the total space of `PowerBundle Q k` as an open subset, and its zero

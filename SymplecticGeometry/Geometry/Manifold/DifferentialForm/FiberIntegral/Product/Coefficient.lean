@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Deriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Smooth families of top forms and their integrals
@@ -124,7 +124,7 @@ theorem contMDiff_integralTopForm [IsManifold J ∞ F] [T2Space F] [CompactSpace
     (E := fun y : F ↦ TangentSpace J y)
   let : RiemannianBundle (fun y : F ↦ TangentSpace J y) := ⟨g.toRiemannianMetric⟩
   have : IsContinuousRiemannianBundle E (fun y : F ↦ TangentSpace J y) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨c, hc, hβc⟩ := RoughForm.exists_contMDiff_eq_smul_riemannianVolumeForm o hβ
   have heq (p : P) : integralTopForm o (β p) = ∫ y, c (p, y) ∂riemannianVolume J F := by
     rw [show β p = fun y ↦ c (p, y) • riemannianVolumeForm o y from funext (hβc p)]
@@ -206,7 +206,7 @@ theorem mfderiv_integralTopForm_apply {n : WithTop ℕ∞} (hn : 1 ≤ n)
     (E := fun y : F ↦ TangentSpace J y)
   let : RiemannianBundle (fun y : F ↦ TangentSpace J y) := ⟨g.toRiemannianMetric⟩
   have : IsContinuousRiemannianBundle E (fun y : F ↦ TangentSpace J y) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨c, hc, hβc⟩ :=
     RoughForm.exists_contMDiffOn_opens_eq_smul_riemannianVolumeForm o (hβ.of_le hn)
   -- The integral of `β b'` for `b' ∈ U` is that of the coefficient against the volume.
