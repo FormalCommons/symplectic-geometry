@@ -15,7 +15,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimFundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.FundamentalClass
 
 /-!
 # The homological orientation and fundamental class of a complex manifold
@@ -181,7 +181,7 @@ sign `+1`: it is `HomologicalOrientation.ofUnits` of the constant sign `1`. -/
 theorem complexManifoldHomologicalOrientationOfFinrankZero_eq_ofUnits (hE : finrank ℂ E = 0) :
     complexManifoldHomologicalOrientationOfFinrankZero E M hE =
       HomologicalOrientation.ofUnits
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (1 : M → ℤˣ) := by
+        (finrank_real_of_finrank_complex_eq_zero hE) (1 : M → ℤˣ) := by
   rw [complexManifoldHomologicalOrientationOfFinrankZero_def,
     Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits]
   congr 1
@@ -197,13 +197,13 @@ noncomputable def complexManifoldEvalFundamentalClassOfFinrankZero [CompactSpace
     (hE : finrank ℂ E = 0) :
     (TopCat.of M).integralCohomology 0 →ₗ[ℤ] ℤ :=
   (complexManifoldHomologicalOrientationOfFinrankZero E M hE).evalFundamentalClass
-    (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (ModuleCat.of ℤ ℤ) (ContinuousMap.id M)
+    (finrank_real_of_finrank_complex_eq_zero hE) (ModuleCat.of ℤ ℤ) (ContinuousMap.id M)
 
 theorem complexManifoldEvalFundamentalClassOfFinrankZero_def [CompactSpace M]
     (hE : finrank ℂ E = 0) :
     complexManifoldEvalFundamentalClassOfFinrankZero E M hE =
       (complexManifoldHomologicalOrientationOfFinrankZero E M hE).evalFundamentalClass
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (ModuleCat.of ℤ ℤ)
+        (finrank_real_of_finrank_complex_eq_zero hE) (ModuleCat.of ℤ ℤ)
         (ContinuousMap.id M) :=
   (rfl)
 

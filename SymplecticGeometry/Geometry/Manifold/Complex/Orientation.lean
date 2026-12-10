@@ -108,11 +108,9 @@ theorem orientationAt_reindex_complexManifoldOrientation {ι : Type*} [Fintype �
 index type is the positive orientation at every point. -/
 theorem orientationAt_reindex_complexManifoldOrientation_of_isEmpty {ι : Type*} [Fintype ι]
     [IsEmpty ι] (e : Fin (2 * finrank ℂ E) ≃ ι) (x : M) :
-    ((complexManifoldOrientation E M).reindex e).orientationAt x = positiveOrientation := by
-  have h : Orientation.reindex ℝ E e (complexOrientation E) = positiveOrientation := by
-    rw [Basis.complexOrientation_eq (finBasis ℂ E), ← Basis.orientation_reindex,
-      ← Basis.orientation_reindex, Basis.orientation_isEmpty]
-  exact (orientationAt_reindex_complexManifoldOrientation e x).trans h
+    ((complexManifoldOrientation E M).reindex e).orientationAt x = positiveOrientation :=
+  (orientationAt_reindex_complexManifoldOrientation e x).trans
+    (reindex_complexOrientation_of_isEmpty e)
 
 /-- A complex-linear isomorphism `A : E ≃L[ℂ] G` carries the tangent orientation at any point of
 the complex orientation of `M`, reindexed to `Fin m`, to the complex orientation of `G`,
