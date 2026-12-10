@@ -45,7 +45,7 @@ this.
   components have zero Lie derivative along `X`.
 * `SymplecticGeometry.integralTopForm_cartanDiff_eq_zero`: on a compact boundaryless manifold the
   top component of `d_ħ γ` is exact, so its integral vanishes, by Tau Ceti's Stokes theorem
-  `TauCeti.integralTopForm_mextDeriv_eq_zero`.
+  `TauCeti.SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero`.
 
 ## References
 
@@ -225,9 +225,8 @@ theorem integralTopForm_cartanDiff_eq_zero [FiniteDimensional ℝ E] [IsManifold
   rcases m with _ | m
   · rw [cartanDiff_apply_zero, hι, smul_zero, neg_zero, Submodule.coe_zero,
       integralTopForm_zero]
-  · rw [cartanDiff_apply_succ, hι, smul_zero, sub_zero, mextDerivₗ_apply]
-    exact integralTopForm_mextDeriv_eq_zero _ ((γ m).isSmoothForm.of_le (by simp))
-      (isClosed_tsupport _).isCompact
+  · rw [cartanDiff_apply_succ, hι, smul_zero, sub_zero, ← SmoothForm.integralTopFormₗ_apply]
+    exact SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero _ (γ m)
 
 end SymplecticGeometry
 

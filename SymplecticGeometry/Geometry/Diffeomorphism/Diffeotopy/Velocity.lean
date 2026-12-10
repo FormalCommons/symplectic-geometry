@@ -162,7 +162,7 @@ theorem velocity_reparam_eq_zero (hn : 1 ≤ n) {ρ : C^n⟮𝓡∂ 1, unitInter
 /-- **Flat reparametrizations.** If `ρ` is constant near `t₀`, the reparametrization of a `C^n`
 diffeotopy, `1 ≤ n`, along `ρ` has velocity zero at all times near `t₀`. With Tau Ceti's
 `TauCeti.collaredFirstHalf`, constant near both ends of the unit interval
-(`TauCeti.eventually_collaredFirstHalf_eq_zero`, `TauCeti.eventually_collaredFirstHalf_eq_one`),
+(`TauCeti.collaredFirstHalf_eventually_eq_zero`, `TauCeti.collaredFirstHalf_eventually_eq_one`),
 this gives a reparametrization whose velocity vanishes near both ends. -/
 theorem eventually_velocity_reparam_eq_zero (hn : 1 ≤ n)
     {ρ : C^n⟮𝓡∂ 1, unitInterval; 𝓡∂ 1, unitInterval⟯} {t₀ c : unitInterval}
