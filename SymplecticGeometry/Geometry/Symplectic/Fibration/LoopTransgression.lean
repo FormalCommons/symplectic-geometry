@@ -24,7 +24,7 @@ Let `Φ : ℝ × F → M` be a symplectic trivialization along a loop `γ` of th
 the map `(v, t) ↦ Φ (t, v)`, a homotopy from the slice `Φ (0, ·)` to the slice `Φ (1, ·)`, and these
 two slices agree because `Φ` is `1`-periodic in time. For a two-form `τ` on `M`, the
 *transgression form* of `Φ` is the one-form on `F` obtained by pulling `τ` back to the cylinder and
-applying the homotopy operator `h` (`TauCeti.SmoothForm.homotopyOperator`), which integrates over
+applying the homotopy operator `h` (`TauCeti.homotopyOperatorₗ`), which integrates over
 the time interval:
 `(T τ)_v (w) = ∫₀¹ τ_{Φ (t, v)} (∂ₜ Φ (t, v), ∂_v Φ (t, v) w) dt`.
 
@@ -154,15 +154,15 @@ theorem contMDiff_cylinder :
   hΦ.contMDiff.comp ((contMDiff_subtypeVal_Icc.comp contMDiff_snd).prodMk contMDiff_fst)
 
 /-- The **transgression form** along a symplectic trivialization `Φ` of a loop: the linear map
-taking a two-form `τ` on `M` to the homotopy operator (`TauCeti.SmoothForm.homotopyOperator`)
+taking a two-form `τ` on `M` to the homotopy operator (`TauCeti.homotopyOperatorₗ`)
 of the pull-back of `τ` along `(v, t) ↦ Φ (t, v)` on the cylinder `F × [0, 1]`. At `v` the
 one-form `hΦ.transgressionForm τ` sends `w` to `∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) w) dt`. -/
 def transgressionForm : SmoothForm IM M ℝ 2 →ₗ[ℝ] SmoothForm IF F ℝ 1 :=
-  SmoothForm.homotopyOperator ∘ₗ SmoothForm.mpullback _ hΦ.contMDiff_cylinder
+  homotopyOperatorₗ ∘ₗ SmoothForm.mpullback _ hΦ.contMDiff_cylinder
 
 theorem transgressionForm_def (τ : SmoothForm IM M ℝ 2) :
     hΦ.transgressionForm τ =
-      SmoothForm.homotopyOperator (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ) :=
+      homotopyOperatorₗ (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ) :=
   (rfl)
 
 /-- The underlying rough form of the transgression form is Tau Ceti's homotopy operator of the
@@ -170,7 +170,7 @@ rough pull-back of `τ` along `(v, t) ↦ Φ (t, v)`. -/
 theorem coe_transgressionForm (τ : SmoothForm IM M ℝ 2) :
     (hΦ.transgressionForm τ).val = homotopyOperator
       (mpullback (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) τ.val) := by
-  rw [transgressionForm_def, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+  rw [transgressionForm_def, homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
 
 /-- The transgression form along `Φ` at `v`, evaluated on a tangent vector `w 0` of `F`, is
 `∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0)) dt`, where `∂ₜ Φ (t, v)` is the derivative of `Φ` at
@@ -210,12 +210,12 @@ theorem transgressionForm_mem_closedForms_of_mextDeriv_apply_eq_zero {τ : Smoot
     hΦ.transgressionForm τ ∈ closedForms IF F 1 := by
   -- The homotopy operator of the pull-back of `dτ` vanishes: its integrand is `dτ` on the time
   -- derivative of `Φ` followed by two derivatives of a slice.
-  have hd : SmoothForm.homotopyOperator
+  have hd : homotopyOperatorₗ
       (SmoothForm.mpullback _ hΦ.contMDiff_cylinder (mextDerivₗ IM 2 τ)) = 0 := by
     refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
     have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder (mextDerivₗ IM 2 τ)).isSmoothForm
     rw [SmoothForm.coe_mpullback] at hβ
-    rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+    rw [homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
     refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans ?_
     simp only [ZeroMemClass.coe_zero, Pi.zero_apply, FunLike.coe_zero]
     refine (intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s _ ↦ ?_).trans
@@ -267,7 +267,7 @@ form of `dβ` is `-d (h (Ψ^* β))`, where `Ψ (v, t) = Φ (t, v)` and `h (Ψ^* 
 theorem transgressionForm_mextDerivₗ (β : SmoothForm IM M ℝ 1) :
     hΦ.transgressionForm (mextDerivₗ IM 1 β) =
       -mextDerivₗ IF 0
-        (SmoothForm.homotopyOperator (SmoothForm.mpullback _ hΦ.contMDiff_cylinder β)) := by
+        (homotopyOperatorₗ (SmoothForm.mpullback _ hΦ.contMDiff_cylinder β)) := by
   rw [transgressionForm_def, eq_neg_iff_add_eq_zero, add_comm]
   open SmoothForm in
   exact

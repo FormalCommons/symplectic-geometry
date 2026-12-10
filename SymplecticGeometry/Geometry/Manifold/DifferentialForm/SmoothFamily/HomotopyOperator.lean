@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 /-!
 # The homotopy operator on smooth families of forms
 
-The homotopy operator `TauCeti.SmoothForm.homotopyOperator`, integration in the last variable of
+The homotopy operator `TauCeti.homotopyOperatorₗ`, integration in the last variable of
 the cylinder `M' × [0, 1]`, takes smooth families of forms on the cylinder, over any parameter
 manifold `N`, to smooth families of forms on `M'`
 (`SymplecticGeometry.IsSmoothFamily.homotopyOperator`). With
@@ -68,7 +68,7 @@ theorem IsSmoothFamily.homotopyOperator {EN HN N : Type*} [NormedAddCommGroup EN
     {K : ModelWithCorners ℝ EN HN} [IsManifold K ∞ N]
     {α : N → SmoothForm (I'.prod (𝓡∂ 1)) (M' × Icc (0 : ℝ) 1) F (k + 1)}
     (hα : IsSmoothFamily K α) :
-    IsSmoothFamily K fun t ↦ SmoothForm.homotopyOperator (α t) := by
+    IsSmoothFamily K fun t ↦ homotopyOperatorₗ (α t) := by
   obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp hα
   -- The family is read on the cylinder `(N × M') × [0, 1]`, through `((t, x), s) ↦ (t, (x, s))`.
   let G : (N × M') × Icc (0 : ℝ) 1 → N × (M' × Icc (0 : ℝ) 1) := fun p ↦ (p.1.1, (p.1.2, p.2))
@@ -76,7 +76,7 @@ theorem IsSmoothFamily.homotopyOperator {EN HN N : Type*} [NormedAddCommGroup EN
     (contMDiff_fst.comp contMDiff_fst).prodMk
       ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)
   refine isSmoothFamily_def.mpr
-    ⟨SmoothForm.homotopyOperator (SmoothForm.mpullback G hG Ω), fun t ↦ ?_⟩
+    ⟨homotopyOperatorₗ (SmoothForm.mpullback G hG Ω), fun t ↦ ?_⟩
   -- The slice inclusion at `t`, and the inclusion of the cylinder over it.
   have hι : ContMDiff I' (K.prod I') ∞ (Prod.mk t : M' → N × M') :=
     contMDiff_const.prodMk contMDiff_id
@@ -96,7 +96,7 @@ of forms over any smooth parameter manifold to smooth families. -/
 theorem preservesSmoothFamilies_homotopyOperator_mpullback {Φ : M' × Icc (0 : ℝ) 1 → M}
     (hΦ : ContMDiff (I'.prod (𝓡∂ 1)) I ∞ Φ) (D : Submodule ℝ (SmoothForm I M F (k + 1))) :
     PreservesSmoothFamilies
-      (SmoothForm.homotopyOperator ∘ₗ SmoothForm.mpullback Φ hΦ ∘ₗ D.subtype) :=
+      (homotopyOperatorₗ ∘ₗ SmoothForm.mpullback Φ hΦ ∘ₗ D.subtype) :=
   preservesSmoothFamilies_def.mpr fun _ hα ↦ (hα.mpullback Φ hΦ).homotopyOperator
 
 end SymplecticGeometry

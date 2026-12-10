@@ -187,7 +187,7 @@ theorem exists_contMDiff_mextDeriv_ofFunction_eq_of_mpullback_zeroSection
   have hG (t : ℝ) : RoughForm.ofFunction (IB.prod 𝓘(ℝ, FV)) (fun v ↦ Ω.val (t, v) 0) =
       vectorBundlePoincareHomotopy (ηt t).val := by
     have h := (SmoothForm.mpullback_eq_iff _).1 (hΩ t)
-    rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback] at h
+    rw [homotopyOperatorₗ_apply, SmoothForm.coe_mpullback] at h
     rw [vectorBundlePoincareHomotopy_def, ← h]
     funext v
     ext w

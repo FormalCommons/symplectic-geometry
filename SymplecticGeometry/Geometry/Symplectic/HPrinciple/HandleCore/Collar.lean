@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.HPrinciple.CubeClipping
 
 Let `Φ : D × [0, 1] → D` be a smooth homotopy to the identity on the handle core
 `D = (ι → ℝ) × (κ → ℝ)`, with sup norms, and let `h` be the homotopy operator
-`TauCeti.SmoothForm.homotopyOperator`. For a smooth `(k + 1)`-form `τ` on `D`, the
+`TauCeti.homotopyOperatorₗ`. For a smooth `(k + 1)`-form `τ` on `D`, the
 *collar correction* is the form `η = h (Φ^* dτ)`. Its use in the handle-core lemma
 (McDuff–Salamon, Lemma 7.3.2) is to replace a form that is exact only on some neighbourhood of
 the attaching faces by one that is exact on a fixed collar of them.
@@ -95,7 +95,7 @@ theorem eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero_sphere_prod
     (hW : W ∈ 𝓝ˢ (sphere 0 1 ×ˢ closedBall 0 1))
     (hβ : ∀ x ∈ W, (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) k β).val x = τ.val x) :
     ∀ᶠ x in 𝓝ˢ (sphere 0 1 ×ˢ closedBall 0 1),
-      (homotopyOperator (mpullback Φ hΦ
+      (homotopyOperatorₗ (mpullback Φ hΦ
         (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) (k + 1) τ))).val x = 0 :=
   eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero hΦ isOpen_interior
     (fun y hy ↦ hβ y (interior_subset hy))
@@ -116,7 +116,7 @@ theorem exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_sphere_prod
     (hβ : ∀ x ∈ W, (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) k β).val x = τ.val x) :
     ∃ γ : SmoothForm 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) ((ι → ℝ) × (κ → ℝ)) F k, ∀ x ∈ W₀,
       (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) k γ).val x =
-        (τ - homotopyOperator (mpullback Φ hΦ
+        (τ - homotopyOperatorₗ (mpullback Φ hΦ
           (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) (k + 1) τ))).val x :=
   exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_on hΦ h₁ hβ fun _ hx ↦ hW (hW₀ hx)
 
@@ -131,7 +131,7 @@ theorem eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero_closedBall
     {V : Set ((ι → ℝ) × (κ → ℝ))} (hV : V ∈ 𝓝ˢ (closedBall 0 1))
     (hγ' : ∀ x ∈ V, (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) k γ').val x = τ.val x) :
     ∀ᶠ x in 𝓝ˢ (closedBall (0 : (ι → ℝ) × (κ → ℝ)) 1),
-      (homotopyOperator (mpullback Φ hΦ
+      (homotopyOperatorₗ (mpullback Φ hΦ
         (mextDerivₗ 𝓘(ℝ, (ι → ℝ) × (κ → ℝ)) (k + 1) τ))).val x = 0 :=
   eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero hΦ isOpen_interior
     (fun y hy ↦ hγ' y (interior_subset hy)) (isCompact_closedBall _ _)
@@ -195,7 +195,7 @@ theorem exists_isSmoothFamily_collarCorrection
   obtain ⟨Φ, hΦ, haff, h₁, -, hA, hQ, -, hcol, hd, hL⟩ :=
     exists_contMDiff_cubeClipping (ι := ι) (κ := κ) hδ hδ₂
   refine ⟨δ, hδ, by linarith,
-    fun l ↦ homotopyOperator (mpullback Φ hΦ (mextDerivₗ _ 2 (τ l))),
+    fun l ↦ homotopyOperatorₗ (mpullback Φ hΦ (mextDerivₗ _ 2 (τ l))),
     (hτ.mextDeriv.mpullback Φ hΦ).homotopyOperator, fun l hl ↦ ?_⟩
   obtain ⟨W, hW, β, hβ⟩ := hex l hl
   refine ⟨eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero_sphere_prod hΦ hA hW hβ,
@@ -203,14 +203,14 @@ theorem exists_isSmoothFamily_collarCorrection
     exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_sphere_prod hΦ h₁ (hcol δ le_rfl)
       (subset_of_mem_nhdsSet hW) hβ, ?_⟩
   · -- On `Q` the correction has norm at most `2 δ 5² C' < r`.
-    rw [coe_homotopyOperator, coe_mpullback]
+    rw [homotopyOperatorₗ_apply, coe_mpullback]
     exact (norm_homotopyOperator_mpullback_apply_le_of_affine (hΦ.of_le (by simp)) haff hQ
       (fun x hx ↦ hd 0 x hx) (fun t x _ ↦ hL t x) _
       (fun y hy ↦ (hC l hl y hy).trans (le_max_left _ _)) hx).trans_lt hδr
   · -- Near `Q` the correction vanishes, so there each `τ l - s • η l` is `τ l`.
     rintro ⟨V, hV, γ', hγ'⟩ s -
     have h0 := eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero_closedBall hΦ hQ hV hγ'
-    refine ⟨V ∩ {x | (homotopyOperator (mpullback Φ hΦ (mextDerivₗ _ 2 (τ l)))).val x = 0},
+    refine ⟨V ∩ {x | (homotopyOperatorₗ (mpullback Φ hΦ (mextDerivₗ _ 2 (τ l)))).val x = 0},
       Filter.inter_mem hV h0, γ', fun x hx ↦ ?_⟩
     simp only [SmoothBundleForm.sub_apply, SmoothBundleForm.smul_apply]
     rw [hx.2, smul_zero, sub_zero, hγ' x hx.1]

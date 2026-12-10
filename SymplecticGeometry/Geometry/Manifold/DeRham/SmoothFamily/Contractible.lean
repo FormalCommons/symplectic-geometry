@@ -97,7 +97,7 @@ noncomputable def SmoothCohomologySplitting.ofIsSmoothlyContractible
       | _ + 1, _ => Submodule.zero_mem _
     proj_zero := fun _ ↦ rfl
     primitive := fun k ↦
-      SmoothForm.homotopyOperator ∘ₗ SmoothForm.mpullback _ hΦ.1 ∘ₗ
+      homotopyOperatorₗ ∘ₗ SmoothForm.mpullback _ hΦ.1 ∘ₗ
         (closedForms I N (k + 1)).subtype
     mextDerivₗ_primitive := fun k z ↦ by
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
@@ -139,7 +139,7 @@ theorem proj_ofIsSmoothlyContractible_succ (k : ℕ) :
 after pullback along the contraction `Φ` chosen from `h`. -/
 theorem primitive_ofIsSmoothlyContractible (k : ℕ) :
     (ofIsSmoothlyContractible I h).primitive k =
-      SmoothForm.homotopyOperator ∘ₗ
+      homotopyOperatorₗ ∘ₗ
         SmoothForm.mpullback _ (isSmoothlyContractible_def.mp h).choose_spec.choose_spec.1 ∘ₗ
         (closedForms I N (k + 1)).subtype :=
   (rfl)

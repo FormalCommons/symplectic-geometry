@@ -23,7 +23,7 @@ The map is Tau Ceti's flat fibre scaling `TauCeti.fiberScaling` on `(E × F) × 
 to times in `[0, 1]`, and its smoothness and derivative come from `TauCeti.contDiff_fiberScaling`
 and `TauCeti.fderiv_fiberScaling_apply` by the chain rule.
 
-Let `h` be the homotopy operator `TauCeti.SmoothForm.homotopyOperator`, and `τ` a smooth
+Let `h` be the homotopy operator `TauCeti.homotopyOperatorₗ`, and `τ` a smooth
 `(k + 1)`-form on `E × F`. The cochain-homotopy identity
 `d (h (Φ^* τ)) + h (Φ^* (d τ)) = τ - g^* τ` holds for every form, closed or not. When
 `dim E ≤ k`, the map `g` factors through `E`, which carries no nonzero `(k + 1)`-forms, so
@@ -43,7 +43,7 @@ Since `Φ` is smooth, `ω ↦ h (Φ^* ω)` takes smooth families of forms to smo
 
 This file carries Tau Ceti's flat relative Poincaré construction
 (`TauCeti/Analysis/Calculus/DifferentialForm/Relative/Basic.lean`) over to the manifold homotopy
-operator `TauCeti.SmoothForm.homotopyOperator` on the cylinder `(E × F) × [0, 1]`. The bound
+operator `TauCeti.homotopyOperatorₗ` on the cylinder `(E × F) × [0, 1]`. The bound
 `norm_mfderiv_prodFiberContraction_comp_inl_le` and the bound on `h (Φ^* σ)` adapt the steps of
 `TauCeti.norm_fiberwisePoincareHomotopy_le`, and the identity for `d (h (Φ^* τ))` follows the
 plan of `TauCeti.mextDeriv_vectorBundlePoincareHomotopy_add_vectorBundlePoincareHomotopy_mextDeriv`.
@@ -200,9 +200,9 @@ contraction and `h` the homotopy operator. -/
 theorem mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction [FiniteDimensional ℝ E]
     [CompleteSpace G] {k : ℕ} (hE : Module.finrank ℝ E ≤ k)
     (τ : SmoothForm 𝓘(ℝ, E × F) (E × F) G (k + 1)) :
-    mextDerivₗ 𝓘(ℝ, E × F) k (SmoothForm.homotopyOperator
+    mextDerivₗ 𝓘(ℝ, E × F) k (homotopyOperatorₗ
         (SmoothForm.mpullback _ (contMDiff_prodFiberContraction E F) τ)) =
-      τ - SmoothForm.homotopyOperator (SmoothForm.mpullback _
+      τ - homotopyOperatorₗ (SmoothForm.mpullback _
         (contMDiff_prodFiberContraction E F) (mextDerivₗ 𝓘(ℝ, E × F) (k + 1) τ)) := by
   -- The projection onto the core factors through `E`.
   have hfst : ContMDiff 𝓘(ℝ, E × F) 𝓘(ℝ, E) ∞ (Prod.fst : E × F → E) := contDiff_fst.contMDiff

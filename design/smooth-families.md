@@ -458,10 +458,9 @@ Named like Tau Ceti's file; in `TauCeti`.
 
 Named like Tau Ceti's file; in `TauCeti`.
 
-- `TauCeti.SmoothForm.homotopyOperator : SmoothForm (I.prod (𝓡∂ 1))
-  (M × Icc (0 : ℝ) 1) F (k + 1) →ₗ[ℝ] SmoothForm I M F k`,
-  the operator `TauCeti.homotopyOperator` with `IsSmoothForm.homotopyOperator`
-  and `homotopyOperator_add`, with `coe_homotopyOperator` and
+- Tau Ceti's `TauCeti.homotopyOperatorₗ : SmoothForm (I.prod (𝓡∂ 1))
+  (M × Icc (0 : ℝ) 1) F (k + 1) →ₗ[ℝ] SmoothForm I M F k`, with
+  `homotopyOperatorₗ_apply`; this file has
   `mextDerivₗ_homotopyOperator` (for a closed form, and a complete `F`).
 
 ### `Geometry/Manifold/DifferentialForm/SmoothFamily/HomotopyOperator.lean`

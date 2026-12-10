@@ -22,7 +22,7 @@ smooth homotopy `Φ : D × [0, 1] → D`, affine in time, from a map that sends 
 into `A` to the identity, which preserves `A`, `Q` and the collar at every time, moves no point
 of `Q` by more than `2δ`, and whose stages have derivative of norm at most `5`, whatever `δ` is
 (`SymplecticGeometry.exists_contMDiff_cubeClipping`). It is the homotopy that the homotopy
-operator `TauCeti.SmoothForm.homotopyOperator` is applied to, through
+operator `TauCeti.homotopyOperatorₗ` is applied to, through
 `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback`, in the handle-core lemma of
 McDuff–Salamon, Lemma 7.3.2.
 

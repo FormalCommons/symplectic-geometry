@@ -76,8 +76,8 @@ fourth.
     they are families over $\lambda$ of fields on the closed manifold $P$.
     The Moser problem is moved to the boundaryless `P × ℝ`. A closed form
     $\omega$ on $P\times[a,b]$ is $\mathrm{pr}^*\iota_a^*\omega+d(K\omega)$,
-    where $K$ is the library's homotopy operator
-    (`TauCeti.SmoothForm.homotopyOperator`, which allows a source with
+    where $K$ is the homotopy operator
+    (`TauCeti.homotopyOperatorₗ`, which allows a source with
     boundary) composed with the pull-back by the contraction
     $((p,\lambda),s)\mapsto(p,a+s(\lambda-a))$. The one-form $K\omega$ has
     no $d\lambda$ component, so it is determined by its slices, and the

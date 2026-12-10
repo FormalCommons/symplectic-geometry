@@ -70,8 +70,8 @@ theorem isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq {c : M}
     {Φ : M × unitInterval → M} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I ∞ Φ) (h₀ : ∀ x, Φ (x, 0) = c)
     (h₁ : ∀ x, Φ (x, 1) = x) {α : N → SmoothForm I M F (k + 1)} (hα : IsSmoothFamily J α)
     (hcl : ∀ t, mextDerivₗ I (k + 1) (α t) = 0) :
-    IsSmoothFamily J (fun t ↦ SmoothForm.homotopyOperator (SmoothForm.mpullback Φ hΦ (α t))) ∧
-      ∀ t, mextDerivₗ I k (SmoothForm.homotopyOperator (SmoothForm.mpullback Φ hΦ (α t))) =
+    IsSmoothFamily J (fun t ↦ homotopyOperatorₗ (SmoothForm.mpullback Φ hΦ (α t))) ∧
+      ∀ t, mextDerivₗ I k (homotopyOperatorₗ (SmoothForm.mpullback Φ hΦ (α t))) =
         α t :=
   ⟨(hα.mpullback Φ hΦ).homotopyOperator, fun t ↦
     SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction hΦ h₀ h₁ (hcl t)⟩
@@ -113,7 +113,7 @@ theorem exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex {U : Opens V} {c : V
     hU.contMDiff_lineContraction (hU.lineContraction_zero (hU.mem ⟨x₀, x₀.property⟩))
     hU.lineContraction_one hα hcl
   refine ⟨_, hβ, hdβ, fun t x hx ↦ ?_, fun t ht ↦ by simp only [ht, map_zero]⟩
-  rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
+  rw [homotopyOperatorₗ_apply, SmoothForm.coe_mpullback]
   exact homotopyOperator_mpullback_apply_eq_zero_of_forall fun s ↦
     hx (hU.lineContraction (x, s)) (by simpa using lineMap_mem_segment ℝ c (x : V) s.property)
 
