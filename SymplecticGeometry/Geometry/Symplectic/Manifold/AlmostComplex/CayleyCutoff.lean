@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
 import TauCeti.Geometry.Symplectic.Cayley.Bundle.Smooth
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Cutting off towards a tame structure in the Cayley chart
@@ -221,7 +222,7 @@ theorem almostComplexStructureAt_cayleyCutoff_of_eq {x : M}
 @[simp]
 theorem almostComplexStructureAt_cayleyCutoff_of_eq_one {x : M} (h : κ x = 1) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x = J x := by
-  have hxW : x ∈ W := hsupp (subset_tsupport κ (by simp [Function.mem_support, h]))
+  have hxW : x ∈ W := hsupp (TauCeti.preimage_one_subset_tsupport κ h)
   rw [almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp hxW]
   simp only [h]
   exact (h₀.compatibleAt x).cayleyInterp_one (V := E) (hJ x hxW)

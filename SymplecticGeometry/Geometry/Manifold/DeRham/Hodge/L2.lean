@@ -596,7 +596,7 @@ theorem integral_alternatingFormInner_eq_integral_formInnerInChart [MeasurableSp
   have hβ0 (x : M) (hx : θ x ≠ 1) : β.val x = 0 :=
     image_eq_zero_of_notMem_tsupport fun h ↦ hx (hβ x h)
   have hgs (x : M) (hx : x ∉ ψ.source) : g x = 0 := by
-    have : θ x ≠ 1 := fun h ↦ hx (hθ (subset_tsupport _ (by simp [Function.mem_support, h])))
+    have : θ x ≠ 1 := fun h ↦ hx (hθ (TauCeti.preimage_one_subset_tsupport θ h))
     simp [g, hβ0 x this]
   have hθg (x : M) : θ x * θ x * g x = g x := by
     by_cases h : θ x = 1
