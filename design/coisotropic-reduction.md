@@ -204,18 +204,11 @@ of the library.
 Transport along the leaves of a foliation `𝓕 : TauCeti.Foliation I ∞ M k`
 of a boundaryless manifold.
 
-- `TauCeti.Foliation.exists_foliatedChart`: around every point `x`, an open
-  `U ∋ x` and a diffeomorphism of `U` onto the product of the unit balls of
-  `F₁` and `F₂`, finite-dimensional with `finrank ℝ F₁ = k` and
-  `finrank ℝ E = k + finrank ℝ F₂` (such as `EuclideanSpace ℝ (Fin k)` and
-  `EuclideanSpace ℝ (Fin (finrank ℝ E - k))`),
-  sending `x` to `0`, whose derivative carries the distribution onto the
-  first factor, and such that two points of `U` with the same second
-  coordinate lie on the same leaf. From `exists_flatPartialDiffeomorph`,
-  restricted to the preimage of the product of balls, as in the merged
-  `TauCeti.SmoothForm.exists_isCharacteristicSubmersion`; the segment
-  between two points of a plaque is a curve tangent to `𝓕`, so
-  `sameLeaf_of_contMDiffOn_of_tangent` applies.
+- Foliated charts are Tau Ceti's `TauCeti.Foliation.IsFoliationChart`
+  (Tau Ceti's `Geometry/Manifold/Foliation/Chart.lean`), whose plaques lie
+  in leaves; the file takes them from `exists_flatPartialDiffeomorph`
+  through Tau Ceti's
+  `TauCeti.Foliation.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd`.
 - `TauCeti.Foliation.SameLeaf.exists_transport`: if `𝓕.SameLeaf x y`,
   there are a neighbourhood `V` of `x` and a map `φ : M → M`, smooth on
   `V`, with `φ x = y` and `𝓕.SameLeaf z (φ z)` for `z ∈ V`. Within one

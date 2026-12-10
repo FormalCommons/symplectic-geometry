@@ -8,28 +8,20 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
 
 /-!
-# The determinant transport between different models, on frames and in charts
+# The determinant transport between different models, on frames
 
 Tau Ceti's `TauCeti.DetBundle.congrModelEquiv e x` transports the fibre over `x` of the
 determinant line `TauCeti.DetBundle 𝕜 F E` to that of `TauCeti.DetBundle 𝕜 F' E'`, for a family
 of continuous linear equivalences `e x : E x ≃L[𝕜] E' x` between vector bundles whose models `F`
 and `F'` may differ. Tau Ceti has the isomorphisms of total spaces for one model
 (`TauCeti.DetBundle.congrHomeomorph`) and for two (`TauCeti.DetBundle.congrModelHomeomorph`).
-This file computes the transport on frames and in charts, and compares the two homeomorphisms:
+This file computes the transport on frames, and compares the two homeomorphisms:
 
 * `TauCeti.DetBundle.congrModelEquiv_ofFrame`: the transport sends the determinant of a frame
   `φ : F ≃ E x` to the determinant of the frame `e x ∘ φ ∘ L` of `E' x`, where `L : F' ≃ F`
   sends the basis `Module.finBasis 𝕜 F'` to `Module.finBasis 𝕜 F`;
-* `TauCeti.DetBundle.chartCoord_congrModelEquiv_eq_det`: in charts induced by linear trivializations
-  `t` of `E` and `t'` of `E'`, the transport is multiplication by the determinant of the
-  endomorphism `t' ∘ e ∘ t⁻¹ ∘ L` of `F'`, where Tau Ceti's
-  `TauCeti.DetBundle.chartCoord_congrModelEquiv` writes the factor with
-  `ContinuousLinearMap.coordDet`;
 * `TauCeti.DetBundle.congrModelHomeomorph_eq_congrHomeomorph`: for one model, Tau Ceti's
   `TauCeti.DetBundle.congrModelHomeomorph` is `TauCeti.DetBundle.congrHomeomorph`.
-
-The chart coordinate of the transport is computed through the determinant sections of frames of
-`SymplecticGeometry/Topology/VectorBundle/DetBundle/Frame.lean`.
 
 ## References
 
@@ -66,34 +58,6 @@ theorem congrModelEquiv_ofFrame (e : ∀ x, E x ≃L[𝕜] E' x) (x : B)
   congr 2
   ext i
   simp [Module.Basis.equiv_apply]
-
-/-- **The transport in charts.** Read in the chart coordinates induced by linear trivializations
-`t` of `E` and `t'` of `E'`, the transport `congrModelEquiv e x` is multiplication by the
-determinant of the endomorphism `t' ∘ e x ∘ t⁻¹ ∘ L` of `F'`, where `L : F' ≃ F` sends
-`Module.finBasis 𝕜 F'` to `Module.finBasis 𝕜 F` along `finCongr h`. -/
-theorem chartCoord_congrModelEquiv_eq_det (e : ∀ x, E x ≃L[𝕜] E' x) (h : finrank 𝕜 F' = finrank 𝕜 F)
-    (t : Trivialization F (π F E)) [t.IsLinear 𝕜] (t' : Trivialization F' (π F' E'))
-    [t'.IsLinear 𝕜] {x : B} (hx : x ∈ t.baseSet) (hx' : x ∈ t'.baseSet)
-    (v : DetBundle 𝕜 F E x) :
-    chartCoord t' hx' (congrModelEquiv (F₁ := F) (F' := F') e x v) =
-      LinearMap.det ((t'.continuousLinearMapAt 𝕜 x).comp
-          (((e x : E x →L[𝕜] E' x)).comp (t.symmL 𝕜 x)) ∘ₗ
-        (((finBasis 𝕜 F').equiv (finBasis 𝕜 F) (finCongr h) : F' ≃ₗ[𝕜] F) : F' →ₗ[𝕜] F)) *
-        chartCoord t hx v := by
-  -- The inverse of the chart is a frame whose determinant has chart coordinate `1`.
-  set φ : F ≃ₗ[𝕜] E x := (t.linearEquivAt 𝕜 x hx).symm
-  have hφ : chartCoord t hx (ofFrame φ) = 1 := by
-    have hid : t.linearMapAt 𝕜 x ∘ₗ (φ : F →ₗ[𝕜] E x) = LinearMap.id := by
-      ext v
-      simp [φ, Trivialization.coe_linearMapAt_of_mem t hx, t.apply_mk_symm hx]
-    rw [chartCoord_ofFrame, hid, LinearMap.det_id]
-  have hv : v = chartCoord t hx v • ofFrame φ :=
-    (chartCoord t hx).injective (by rw [map_smul, hφ, smul_eq_mul, mul_one])
-  rw [hv, map_smul, map_smul, congrModelEquiv_ofFrame e x h, chartCoord_ofFrame, smul_eq_mul,
-    map_smul, hφ, smul_eq_mul, mul_one, mul_comm]
-  congr 2
-  ext w
-  simp [φ, Trivialization.symmL_apply t hx, Trivialization.coe_linearMapAt_of_mem t' hx']
 
 variable [CompleteSpace 𝕜]
 

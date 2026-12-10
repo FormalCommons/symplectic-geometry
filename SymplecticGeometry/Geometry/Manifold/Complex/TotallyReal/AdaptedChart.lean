@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
-import TauCeti.Geometry.Manifold.MFDeriv.Slice
 
 /-!
 # Adapted charts along a totally real embedding: first-order facts
@@ -20,7 +19,7 @@ this file gives:
   totally real embedding `ι`, at a point `ι y` of the source, a tangent vector `v` satisfies
   `(dψ v).2 = 0` exactly when it lies in the tangent image of `ι`. The tangent image lies in
   this kernel since `ψ ∘ ι` stays in `F × {0}` (Tau Ceti's
-  `TauCeti.mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const`), and the two have the same
+  `TauCeti.IsAdaptedChart.snd_mfderiv_mfderiv_eq_zero`), and the two have the same
   dimension since `dι` is injective, `dψ` is onto and `2 · dim F = dim M` (Tau Ceti's
   `TauCeti.IsTotallyRealEmbedding.two_mul_finrank`).
 -/
@@ -55,25 +54,18 @@ theorem snd_mfderiv_eq_zero_iff (h : IsTotallyRealEmbedding I' I k A ι)
     (v : TangentSpace I (ι y)) :
     (mfderiv I 𝓘(ℝ, F × F) ψ (ι y) v).2 = 0 ↔
       v ∈ LinearMap.range (mfderiv I' I ι y).toLinearMap := by
-  have hℓ0 : (ℓ : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hℓ).ne'
-  have hψd : ψ.MDifferentiable I 𝓘(ℝ, F × F) :=
-    ⟨hψ.contMDiffOn.mdifferentiableOn hℓ0, hψ.contMDiffOn_symm.mdifferentiableOn hℓ0⟩
-  have hψy := hψd.mdifferentiableAt hy
+  have hψd := hψ.mdifferentiable hℓ
   set D := mfderiv I 𝓘(ℝ, F × F) ψ (ι y)
   set K := LinearMap.ker ((LinearMap.snd ℝ F F).comp D.toLinearMap)
   -- Membership in `K` is by definition the vanishing of `(dψ v).2`.
   change v ∈ K ↔ _
   -- `ψ ∘ ι` stays in the zero section near `y`, so `dψ ∘ dι` takes values in `F × {0}`.
   have hle : LinearMap.range (mfderiv I' I ι y).toLinearMap ≤ K := by
-    have hzero : Prod.snd ∘ ψ ∘ ι =ᶠ[𝓝 y] fun _ ↦ (0 : F) :=
-      eventually_of_mem (h.isSmoothEmbedding.contMDiff.continuous.continuousAt.preimage_mem_nhds
-        (ψ.open_source.mem_nhds hy)) fun z hz ↦ (hψ.isImage hz).2 (mem_range_self z)
-    have hD : mfderiv I 𝓘(ℝ, F) (Prod.snd ∘ ψ) (ι y) = (ContinuousLinearMap.snd ℝ F F).comp D :=
-      (hasFDerivAt_snd.hasMFDerivAt.comp (ι y) hψy.hasMFDerivAt).mfderiv
-    rintro _ ⟨t, rfl⟩
-    have := mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const (I := I) (K := 𝓘(ℝ, F))
-      (h := Prod.snd ∘ ψ) hzero t
-    rwa [hD] at this
+    by_cases hι : MDifferentiableAt I' I ι y
+    · rintro _ ⟨t, rfl⟩
+      exact LinearMap.mem_ker.2
+        (hψ.snd_mfderiv_mfderiv_eq_zero hℓ hι (Eventually.of_forall mem_range_self) hy t)
+    · simp [mfderiv_zero_of_not_mdifferentiableAt hι]
   -- Both have the dimension of `F`: `dι` is injective and `dψ` is onto.
   suffices hK : LinearMap.range (mfderiv I' I ι y).toLinearMap = K by rw [hK]
   refine Submodule.eq_of_le_of_finrank_eq hle ?_

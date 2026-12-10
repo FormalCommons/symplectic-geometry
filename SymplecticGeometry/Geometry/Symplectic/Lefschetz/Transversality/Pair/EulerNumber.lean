@@ -30,7 +30,7 @@ cup product of `TauCeti.complexEulerClass_prod`). By the Whitney formula
 
   `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e ⌣ e)`
 
-over every compact normal base (`SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`).
+over every base (`SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`).
 Evaluated on the fundamental class of a compact oriented four-manifold, this is
 `⟨e(L^{⊗k} ⊗ ℂ²), [M]⟩ = k ^ 2 * m` with `m = ⟨e ⌣ e, [M]⟩`
 (`SymplecticGeometry.PowerBundle.evalFundamentalClass_complexEulerClass_prod_self`), for every
@@ -75,11 +75,11 @@ namespace PowerBundle
 
 section EulerClass
 
-variable {B : Type} [TopologicalSpace B] [NormalSpace B] [CompactSpace B]
+variable {B : Type} [TopologicalSpace B]
   (P : B → Type) [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
 
-/-- **The Euler class of the bundle of pairs.** Over a compact normal base, the Euler class of the
+/-- **The Euler class of the bundle of pairs.** The Euler class of the
 rank-two complex bundle `PowerBundle P k ×ᵇ PowerBundle P k` is `k ^ 2` times the cup square of
 the Euler class of `PowerBundle P 1`. -/
 theorem complexEulerClass_prod_self (k : ℤ) :
@@ -134,8 +134,7 @@ open scoped VectorBundle.ComplexToReal
 attribute [local instance] finrank_real_complex_fact'
 
 variable {E H B : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] [CompactSpace B]
-  [NormalSpace B]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B]
   {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
   {V : B → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
@@ -144,7 +143,7 @@ variable {E H B : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalS
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
 
 /-- **The Euler class of the bundle of pairs of a smooth Hermitian line bundle.** Let `g` be a
-smooth metric on a complex line bundle `V` over a compact normal manifold, invariant under
+smooth metric on a complex line bundle `V` over a manifold, invariant under
 multiplication by `i`, and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`. Then
 the Euler class of `PowerBundle P k ×ᵇ PowerBundle P k` is `k ^ 2` times the cup square of the
 Euler class of `V`, taken for `V`'s own vector bundle structure. -/
