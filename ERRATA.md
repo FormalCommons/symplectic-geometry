@@ -859,6 +859,7 @@ Each entry has this form:
 
 ### The pointwise connected-sum obstruction in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Pointwise
   connected-sum obstruction for symplectic forms*.
 - **Error:** the milestone excludes only the dimensions $2n=2$ and $2n=6$,
@@ -874,7 +875,47 @@ Each entry has this form:
   `exists_isSymplectic_connectedSum_of_eq_zero` proves that for $n=0$ the
   symplectic form and both homotopies always exist (both in
   `Geometry/Symplectic/Sum/Pointwise.lean`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Lemma 7.2.2, was
+  read in no copy.
 - **Issue:** #3447.
+
+### The rational elliptic surface is the total space of the Hesse pencil
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Fundamental
+  group after summing with the rational elliptic surface*.
+- **Difference:** the plan builds $E(1)$ by blowing up $\mathbb CP^2$ in the
+  nine base points of a cubic pencil. Its statement takes a smooth fibre
+  $T$ and asks that $T$ and $T'$ be identified symplectically once the areas
+  agree. This can be read in two ways: for some smooth fibre and some such
+  identification, or for every fibre, identification and framing. The
+  library proves the first reading only, for its own model of $E(1)$, and
+  the experts may decide which reading the plan means. Its $E(1)$ is the
+  hypersurface $s(x^3+y^3+z^3)+t\,xyz=0$ of
+  $\mathbb CP^2\times\mathbb CP^1$, the total space of the Hesse pencil
+  (`SymplecticGeometry.rationalEllipticSurface`, in
+  `Geometry/Symplectic/Sum/RationalEllipticSurface/Basic.lean`), with the
+  pull-back of $\omega_{\mathrm{FS}}\oplus\omega_{\mathrm{FS}}$ as its
+  form. Its torus is the one fibre over $[1:0]$, the Fermat cubic
+  (`rationalEllipticSurface.fibreEmbedding`), identified with the standard
+  torus by one chosen diffeomorphism
+  (`rationalEllipticSurface.torusDiffeomorph`, from Moser's theorem), and
+  framed by one chosen framing, built from the affine coordinate of the
+  base (`rationalEllipticSurface.OnModel.torusFraming`). The milestone
+  `SymplecticGeometry.fibreSum_fundamentalGroupMulEquiv` is stated for the
+  sum with this framed torus only. It holds for any framing of the torus
+  in $X$, any radii $0\le\delta<\varepsilon$, and any product
+  neighbourhoods on both sides. That the total space of a
+  pencil with nine distinct base points is the blowup of $\mathbb CP^2$ at
+  them is classical, but the library proves neither this nor a
+  diffeomorphism with the surface of another pencil, nor the statement for
+  another fibre, identification or framing. The total space was taken so
+  that the part waits for no part on blowups (*The rational elliptic
+  surface* in *Departures from the plan's advice* of `DESIGN.md`, and
+  Decisions 4 and 6 of `design/symplectic-sums.md`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Exercise 7.2.6 and
+  Example 7.1.7, was read in no copy.
+- **Issue:** #16185.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
