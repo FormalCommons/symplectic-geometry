@@ -24,8 +24,9 @@ both in the centred chart of `B` at `b`.
 It is the general criterion
 `TauCeti.HomologicalOrientation.map_singularCap_eq_fundamentalClass`
 (`Cohomology/Cap/FundamentalClass.lean`), with the excisive couple `(V ∖ 0, V ∖ V_b)`, whose
-union is the complement of `0_b` (`TauCeti.zeroSectionCompl_union_compl_preimage_singleton`), so
-that the local class of `γ` at `0_b` factors through the restriction of the Thom pair
+union is the complement of `0_b`
+(`TauCeti.zeroSectionCompl_union_preimage_thomPairProj_compl_singleton`), so that the local class
+of `γ` at `0_b` factors through the restriction of the Thom pair
 (`SymplecticGeometry.thomPairLocalHomologyRestriction_comp_singularHomologyMap_ofSubsetMap`),
 and with the
 comparison made after the centred chart, which detects classes of local homology at `b`
@@ -86,17 +87,16 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P V)) (thomPairProj P V)
-              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+            (TopPair.ofSubsetMap (thomPairProj P V)
+              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B))))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
-              (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩ ⁻¹'
-                ({b}ᶜ : Set (TopCat.of B)))
+              (thomPairProj P V ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
               ((isOpen_zeroSectionCompl P V).preimage continuous_subtypeVal)
-              ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P V)).preimage
+              ((isOpen_compl_singleton.preimage (thomPairProj P V).hom.continuous).preimage
                 continuous_subtypeVal) r q n h u
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-                (zeroSectionCompl_union_compl_preimage_singleton b).superset hv)
+                (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv)
                 (ModuleCat.of ℤ (ULift.{0} ℤ)) n
                 ((thomPairLocalHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) P V b n).hom
                   γ))))) =
@@ -110,12 +110,11 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
         (thomPairProj P V)
       (((thomPair P V).singularCap ℤ (ρ_ _).inv (ρ_ _).hom r q n h u).hom γ) =
       o.fundamentalClass hq := by
-  simp only [thomPairProj_def] at hγ ⊢
   exact o.map_singularCap_eq_fundamentalClass ℤ hq _ _ _ (isOpen_zeroSectionCompl P V) r n h u γ
     fun b ↦ (centeredExtChartAt I b).injective_localHomologyMap_sourceRestrict _
       (mem_centeredExtChartAt_source I b) (centeredExtChartAt_self I b) q (by
       rw [← thomPairLocalHomologyRestriction_comp_singularHomologyMap_ofSubsetMap _ _ _ b n
-        fun _ hv ↦ (zeroSectionCompl_union_compl_preimage_singleton b).superset hv,
+        fun _ hv ↦ (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv,
         ConcreteCategory.comp_apply]
       exact hγ b)
 
@@ -140,17 +139,16 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_nhds {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P V)) (thomPairProj P V)
-              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+            (TopPair.ofSubsetMap (thomPairProj P V)
+              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B))))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
-              (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩ ⁻¹'
-                ({b}ᶜ : Set (TopCat.of B)))
+              (thomPairProj P V ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
               ((isOpen_zeroSectionCompl P V).preimage continuous_subtypeVal)
-              ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P V)).preimage
+              ((isOpen_compl_singleton.preimage (thomPairProj P V).hom.continuous).preimage
                 continuous_subtypeVal) r q n h u
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
-                (zeroSectionCompl_union_compl_preimage_singleton b).superset hv)
+                (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv)
                 (ModuleCat.of ℤ (ULift.{0} ℤ)) n
                 ((thomPairLocalHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) P V b n).hom
                   γ))))) =
