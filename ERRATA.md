@@ -1667,6 +1667,48 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Cieliebak–Eliashberg's Weinstein homotopies with a single regular barrier
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.6, Definition 11.19 and the
+  definition of simple and composed Morse homotopies after it (author
+  version, p. 246), with Definition 11.5; the notion of homotopy in
+  Theorem 1.1 (a) and in *Passage between Stein and Weinstein structures*
+  in `atlas/constructing-symplectic-manifolds.md`, whose notes for
+  formalizers point to these places.
+- **Difference:** on a manifold, the book calls a family of functions
+  $\varphi_t$ a simple Morse homotopy when smooth functions
+  $c_1 < c_2 < \cdots$ on $[0,1]$ exist with $c_k(t)$ a regular value of
+  $\varphi_t$ and $\bigcup_k\{\varphi_t \le c_k(t)\} = V$, and a Morse
+  homotopy when it is a composition of finitely many simple ones; a
+  Weinstein homotopy is a smooth family of Weinstein structures whose
+  functions form a Morse homotopy, and Liouville homotopies (Definition
+  11.5) are composed of simple ones in the same way. Figure 11.1 shows a
+  composition of two simple homotopies that is not simple. So the book's
+  relation of being Weinstein homotopic is transitive. The library's
+  `IsWeinsteinHomotopy` (`Geometry/Symplectic/Weinstein/Homotopy.lean`)
+  asks for one sequence of levels on all of $[0,1]$
+  (`IsRegularBarrier`, with $c_k \to \infty$ uniformly, which for
+  exhausting functions is the book's union condition): it is the book's
+  simple case. `AreWeinsteinHomotopic` means joined by one such homotopy.
+  It is reflexive and symmetric, and two homotopies concatenate by
+  `IsWeinsteinHomotopy.trans` and
+  `IsWeinsteinHomotopy.areWeinsteinHomotopic_trans` only when their
+  barriers agree at the seam; the library does not claim that the
+  relation is transitive. In the book's terms, a library homotopy is a
+  Weinstein homotopy, and a Weinstein homotopy of the book is a chain of
+  finitely many library homotopies, each starting where the one before
+  ends. The milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
+  homotopy exists, so with the library's notion it says no less than with
+  the book's; a statement that took a homotopy as a hypothesis would say
+  less.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Theorem 1.1, Definition 11.5, §11.6 with
+  Definition 11.19, the paragraph after it and Figure 11.1.
+- **Issue:** #16361.
+
 ### Giroux's Corollary 18 without the Morse property
 
 - **Kind:** `difference`.
@@ -2661,6 +2703,34 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.1, Lemma 12.1 (i), Remark
+  12.2 (a) and Corollary 12.3 (i); the library uses the rescaling in its
+  route to *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`, which no milestone states.
+- **Difference:** for a Weinstein cobordism with Liouville form
+  $\lambda$ and field $X$, Lemma 12.1 (i) says that $f\lambda$ defines a
+  Weinstein structure with the same function exactly when $f > 0$ and
+  $f + df(X) > 0$, with Liouville field $(f/(f + df(X)))X$; by Remark
+  12.2 (a) the same holds on a Weinstein manifold when the new field is
+  also complete, which is automatic when $df(X) \ge 0$. Corollary 12.3
+  (i) joins $\lambda$ to $f\lambda$ by the forms $(1 - t + tf)\lambda$
+  under the same condition. In `Geometry/Symplectic/Weinstein/Rescale.lean`,
+  `IsWeinsteinStructure.rescale`,
+  `isWeinsteinStructure_rescale_of_isCompleteVectorField` and the
+  homotopy `IsWeinsteinStructure.isWeinsteinHomotopy_rescale` ask
+  $dh(X) \ge 0$ of the factor $h > 0$ in place of $h + dh(X) > 0$, and
+  give only the implication from the condition to a Weinstein structure;
+  the converse is not stated. The library's route rescales only by
+  factors that grow along the field, such as $\exp\circ f$, so it needs
+  no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
+  12.3 with their proofs.
+- **Issue:** #16361.
 
 ### The corner of the hypersurface in Theorem 4.2
 

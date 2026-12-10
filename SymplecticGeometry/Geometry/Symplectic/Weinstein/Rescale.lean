@@ -117,6 +117,9 @@ The plan of this rescaling follows the same addendum.
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i), Remark 12.2 (a) and Corollary 12.3 (i): rescaling the Liouville form of a
   Weinstein structure by a positive function that does not decrease along the Liouville field.
+  The book asks only `h + dh(X) > 0` of the factor `h > 0` (with a complete new field on a
+  manifold), and Lemma 12.1 (i) is an equivalence; the results here ask `dh(X) ≥ 0` and give
+  only that the rescaled triple is a Weinstein structure.
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Remark 11.16: the exponential reparametrization of a Stein function, which also makes the
   Liouville field complete.

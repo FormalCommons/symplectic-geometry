@@ -33,7 +33,10 @@ concatenation can fail to have any regular barrier: a pair of critical points bo
 homotopy, or dying in the second, blocks the values between its critical values at the seam, and
 such pairs can block every regular value there. Two Weinstein structures are *Weinstein
 homotopic* when one Weinstein homotopy joins them, as in Cieliebak–Eliashberg's Theorem 1.1; this
-relation is reflexive and symmetric, and it is not claimed here to be transitive.
+relation is reflexive and symmetric, and it is not claimed here to be transitive. Their
+Definition 11.19 differs: there, a Weinstein homotopy on a manifold may be a composition of
+finitely many families of this kind, each with its own barrier, so their relation is transitive,
+and a homotopy in the sense of this file is the case of a single family.
 
 ## Main declarations
 
