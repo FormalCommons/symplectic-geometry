@@ -439,7 +439,7 @@ private theorem mpullback_prodMap_realLine_momentPairing :
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
   rw [mpullback_prodMap_id_momentPairing (realLine k).contMDiff]
   refine SmoothBundleForm.ext_eval₁ fun p w ↦ ?_
-  rw [momentPairing_apply, SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply,
+  rw [momentPairing_apply, SmoothForm.coe_funSMulₗ, smul_apply,
     SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
   simp [smul_circleLieGeneratorModel, realLine_apply]
   field_simp
@@ -882,7 +882,7 @@ theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (spherePrimitive k hα).val p ![v] =
       (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) * (sphereConnectionForm hα k).val p.1 ![v.1] := by
-  rw [spherePrimitive_def, SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply,
+  rw [spherePrimitive_def, SmoothForm.coe_funSMulₗ, smul_apply,
     SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
   simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
     ContMDiffMap.const_apply, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, ContMDiffMap.snd_apply,
@@ -1003,8 +1003,8 @@ theorem eval₂_mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConne
             w.1) := by
   rw [mextDerivₗ_spherePrimitive hk hα hcurv]
   simp only [SmoothBundleForm.eval₂_apply, Submodule.coe_add, Pi.add_apply,
-    ContinuousAlternatingMap.add_apply, SmoothForm.coe_funSMulₗ,
-    ContinuousAlternatingMap.smul_apply, SmoothForm.extDerivWedgeₗ_apply, smul_eq_mul]
+    add_apply, SmoothForm.coe_funSMulₗ,
+    smul_apply, SmoothForm.extDerivWedgeₗ_apply, smul_eq_mul]
   rw [← SmoothBundleForm.eval₂_apply, SmoothForm.eval₂_mpullback, SmoothForm.eval₂_mpullback,
     mfderiv_fst_apply, mfderiv_fst_apply]
   simp only [Function.comp_id, Fin.cast_refl]
