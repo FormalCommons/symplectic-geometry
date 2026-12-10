@@ -175,8 +175,8 @@ Tau Ceti has it, in the same file as `wedge_mem_closedForms`.
 
 ### `Geometry/Manifold/DifferentialForm/Average.lean`
 
-For `J : ModelWithCorners ℝ E' H'` with `[FiniteDimensional ℝ E'] [J.Boundaryless]`, a group `G`
-with `[T2Space G] [CompactSpace G] [PathConnectedSpace G]
+For `J : ModelWithCorners ℝ E' H'`, a group `G`
+with `[T2Space G] [CompactSpace G] [PreconnectedSpace G]
 [IsManifold J ∞ G] [ContMDiffSMul J I ∞ G M]`, `[MeasurableSpace G]
 [OpensMeasurableSpace G]`, and `[I.Boundaryless]` (Tau Ceti's averaging needs it):
 
