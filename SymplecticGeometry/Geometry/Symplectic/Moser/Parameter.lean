@@ -8,8 +8,8 @@ module
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
+import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 
@@ -29,16 +29,19 @@ these families need no cutoff. They are those of one family of two-forms over th
 of `P × ℝ` (`SymplecticGeometry.moserField`), hence jointly smooth in `(p, s, x)`. Their flows
 are complete because `N` is compact, and `χ_p` is the time-one map, jointly smooth in `(p, x)`
 by `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`; `Diffeomorph.prodCongrRight` turns
-the family `χ` into a diffeomorphism of `P × N`. Moser's equation along the trajectories is
-`TauCeti.SmoothTwoForm.mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply_of_contDiff`
-(`Moser/Field.lean`).
+the family `χ` into a diffeomorphism of `P × N`. For a fixed `p`, the field `X_{p,·}` is Tau
+Ceti's Moser vector field of the segment from `ω₀` to `σ_p` with the primitive `β_p`, so `χ_p`
+is the time-one map of Tau Ceti's Moser isotopy of that segment
+(`TauCeti.SmoothTwoForm.segmentMoserDiffeomorph`). That it pulls `σ_p` back to `ω₀` and fixes
+the zeros of `β_p` is then `TauCeti.SmoothTwoForm.mpullback_segmentMoserDiffeomorph_one` and
+`TauCeti.SmoothTwoForm.segmentMoserDiffeomorph_apply_eq_self_of_eq_zero`.
 
 For each `p`, the construction follows Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_eventually_mpullback_eq_of_cutoff`
 (`TauCeti/Geometry/Symplectic/Manifold/RelativeMoser.lean`): the `Real.smoothTransition` clock,
-the time-one map of the flow, and the points where the primitive vanishes fixed through
-`TauCeti.timeDependentFlowOf_eq_self_of_forall_eq_zero`. Here it is run with a parameter in `P`,
-and with no cutoff, since `N` is compact. The argument also adapts that of
+the time-one map of the flow, and the fixed points where the primitive vanishes. Here it is
+run with a parameter in `P`, and with no cutoff, since `N` is compact. The argument also
+adapts that of
 `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 (`Moser/Family.lean`), with a parameter in a manifold instead of `[0, 1]` and no cutoff in space,
 and that of `TauCeti.SmoothForm.IsClosed.exists_isotopy_mpullback_eq` (`Moser/Stability.lean`),
@@ -137,31 +140,33 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
   let Φ : (P × N) ≃ₘ⟮IP.prod I, IP.prod I⟯ (P × N) :=
     Diffeomorph.prodCongrRight χ ((contMDiff_timeDependentFlowDiffeomorph_param le_top hY hcY
       0).comp (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd))) (by simp)
-  refine ⟨Φ, χ, fun q ↦ Diffeomorph.prodCongrRight_apply _ _ _ .., fun p ↦ ?_,
-    fun p x hx ↦ ?_⟩
-  · -- For this `p`, `Y p` is the Moser field of the family `ω₀ + c(s) (σ_p - ω₀)`, with the
+  -- For each `p`, `χ_p` is the time-one map of Tau Ceti's Moser isotopy of the segment from
+  -- `ω₀` to `σ_p` with the primitive `β_p`.
+  have hndp (p : P) : ∀ s ∈ Icc (0 : ℝ) 1, IsNondegenerate (ω₀ + s • (σ' p - ω₀)) :=
+    fun s hs ↦ isNondegenerate_iff_isInvertible_flat.mpr fun x ↦
+      isInvertible_flat_iff.mpr (hnd p x s hs)
+  have hχseg (p : P) : χ p = segmentMoserDiffeomorph ω₀ (σ' p) (β' p) (hndp p) 1 := by
+    have hσ' (t : ℝ) : IsNondegenerate (SmoothForm.mpullback (Prod.mk t)
+        (contMDiff_const.prodMk contMDiff_id) (SmoothForm.lineMapFamily ω₀ (σ' p) hc)) := by
+      rw [SmoothForm.mpullback_prodMk_lineMapFamily]
+      exact hndp p _ ⟨Real.smoothTransition.nonneg t, Real.smoothTransition.le_one t⟩
+    -- `Y p` is the Moser vector field of the family `ω₀ + c(s) (σ_p - ω₀)`, with the
     -- primitives `c'(s) β_p`.
-    have hYp' : Y p = moserField (SmoothForm.lineMapFamily ω₀ (σ' p) hc)
-        (SmoothForm.lineMapFamily 0 (β' p) (contDiff_infty_iff_deriv.mp hc).2) fun _ ↦ 1 := by
+    have hYp' : Y p = moserVectorField (SmoothForm.lineMapFamily ω₀ (σ' p) hc)
+        (SmoothForm.lineMapFamily 0 (β' p) (contDiff_infty_iff_deriv.mp hc).2) := by
+      rw [← moserField_one]
       funext s
       exact moserField_congr (by rw [hΩ, SmoothForm.mpullback_prodMk_lineMapFamily])
         (by rw [hB, SmoothForm.mpullback_prodMk_lineMapFamily, sub_zero, zero_add])
         fun _ ↦ rfl
-    have hX := hYp p
-    have hcp := hcY p
-    rw [hYp'] at hX hcp
-    refine Subtype.ext (funext fun x ↦ ?_)
-    rw [SmoothForm.coe_mpullback, funext (hχ p), hYp']
-    refine mpullback_timeDependentFlowOf_moserField_lineMapFamily_apply_of_contDiff hω₀
-      (SmoothForm.mextDerivₗ_eq_iff.2 (hβ p)).symm hc Real.smoothTransition.zero
-      Real.smoothTransition.one (hX.of_le (by simp)) hcp fun s _ ↦
-        Filter.Eventually.of_forall fun z ↦ ⟨rfl, ?_⟩
-    have h := hinv (p, s) z
-    rwa [hΩ] at h
-  · rw [hχ]
-    exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYp p).of_le (by simp))
-      (fun s ↦ moserField_eq_zero_of_apply_eq_zero (by rw [hB, SmoothBundleForm.smul_apply, hx,
-        smul_zero])) 0 1
+    ext x
+    rw [hχ, segmentMoserDiffeomorph_eq _ _ _ _ hσ', moserDiffeomorph_apply, hYp']
+  refine ⟨Φ, χ, fun q ↦ Diffeomorph.prodCongrRight_apply _ _ _ .., fun p ↦ ?_,
+    fun p x hx ↦ ?_⟩
+  · rw [hχseg]
+    exact mpullback_segmentMoserDiffeomorph_one (hndp p) hω₀ (hβ p).symm
+  · rw [hχseg]
+    exact segmentMoserDiffeomorph_apply_eq_self_of_eq_zero _ _ _ _ hx 1
 
 end TauCeti.SmoothTwoForm
 
