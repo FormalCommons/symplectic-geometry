@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
 import SymplecticGeometry.Topology.Constructions.SumProd
@@ -53,7 +54,7 @@ The exchange of factors `X × Y → Y × X` carries `a × b` to `(-1)^(p * q) b 
 (`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), by Tau Ceti's graded
 commutativity of the cross product of pairs,
 `TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding`, and the commutativity of the
-multiplication of `ULift ℤ`.
+multiplication of `ULift ℤ` (`ModuleCat.instIsCommMonObjULift`).
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
@@ -326,12 +327,9 @@ theorem localHomologyCrossAt_comp_localHomologyMap_prodSwap (x : X) (y : Y) (p q
   simp only [Category.assoc, ← TopPair.singularHomologyCoefficientMap_def] at key
   -- The multiplication of `ULift ℤ` is commutative.
   have hμ : (β_ (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ))).hom ≫
-      (ModuleCat.uliftTensorSelfIso ℤ).hom = (ModuleCat.uliftTensorSelfIso ℤ).hom :=
-    ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ by
-      rw [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply a b]
-      exact (ModuleCat.uliftTensorSelfIso_hom_tmul ℤ b a).trans
-        ((congrArg ULift.up (mul_comm _ _)).trans
-          (ModuleCat.uliftTensorSelfIso_hom_tmul ℤ a b).symm)
+      (ModuleCat.uliftTensorSelfIso ℤ).hom = (ModuleCat.uliftTensorSelfIso ℤ).hom := by
+    rw [← ModuleCat.mul_ulift]
+    exact IsCommMonObj.mul_comm _
   rw [localHomologyCrossAt_eq, localHomologyCrossAt_eq]
   -- `erw`: the map of pairs of `localHomologyMap` is typed on `TopCat.of (X × Y)`, and the cross
   -- product lands in the pair of that space written as `TopCat.of X ⊗ TopCat.of Y`.
