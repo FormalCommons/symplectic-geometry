@@ -474,14 +474,18 @@ Each entry has this form:
 ### The Weinstein-to-Stein homotopy does not keep the function
 
 - **Kind:** `difference`.
-- **Where:** [CieliebakEliashberg2012], Theorem 13.9, which is Theorem
-  1.1 (a) of its introduction, cited for the Weinstein-to-Stein half of
+- **Where:** [CieliebakEliashberg2012], Theorem 1.1 (a) of its
+  introduction and Theorem 13.9, cited for the Weinstein-to-Stein half of
   *Passage between Stein and Weinstein structures* in
-  `atlas/constructing-symplectic-manifolds.md`; and its versions for
+  `atlas/constructing-symplectic-manifolds.md`; and the versions for
   cobordisms, Theorems 13.4–13.6.
 - **Difference:** the book starts from a Weinstein manifold
-  $(V,\omega,X,\phi)$, with $\phi$ an exhausting Morse function
-  (Definition 11.10), and finds a complex structure $J$ on $V$ for which
+  $(V,\omega,X,\phi)$. In Theorem 13.9, $\phi$ is an exhausting Morse
+  function (Definition 11.10). In Theorem 1.1 (a), $\phi$ is an
+  exhausting generalized Morse function, since the introduction defines
+  Weinstein structures that way (p. 4); the remark after Corollary 13.7
+  (p. 274) also extends the results to generalized Morse functions. In
+  both cases the book finds a complex structure $J$ on $V$ for which
   $\phi$ itself is $J$-convex, with a Weinstein homotopy from
   $(\omega,X,\phi)$ to the Weinstein structure of $(J,\phi)$ whose
   function is $\phi$ at every time. This holds after replacing $\phi$ by
@@ -509,9 +513,10 @@ Each entry has this form:
   pieces, and four of them may change the function:
   1. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` perturbs
      the function near each birth–death point to make it Morse. The
-     library's Weinstein structures allow such points and the book's
-     Definition 11.10 does not, so this piece serves a case outside
-     Theorem 13.9.
+     library's Weinstein structures allow such points. Definition 11.10,
+     and so Theorem 13.9, excludes them, but Theorem 1.1 (a) and the
+     remark on p. 274 admit them and keep the function there, so this
+     piece changes the function in a case that Theorem 1.1 (a) covers.
   2. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
      moves the critical values apart, so that each step of the induction
      crosses a single critical point.
@@ -519,7 +524,8 @@ Each entry has this form:
      `IsWeinsteinStructure.isWeinsteinHomotopy_rescale`, holds the
      function fixed.
   4. The induction over sublevels,
-     `IsWeinsteinStructure.nonempty_steinInduction`, crosses each critical level by the route of #14240
+     `IsWeinsteinStructure.nonempty_steinInduction`, crosses each
+     critical level by the route of #14240
      (`design/stein-weinstein.md`, *The route: a marked regular level and
      a scaled top*): a regular sublevel $\{f\le m\}$ is moved by a
      diffeotopy onto sublevels of the path built inside the handle, and
@@ -549,8 +555,9 @@ Each entry has this form:
   needs, so it was taken instead.
 - **Compared with:** [CieliebakEliashberg2012] itself, in the authors'
   version that `references.bib` links: Theorem 1.1 (a) with the
-  convention on target equivalence just before it (p. 4), Definition
-  11.10, and Theorems 13.4–13.6 and 13.9 (pp. 273–274); and, for the
+  convention on target equivalence just before it and the definition of
+  a Weinstein structure (p. 4), Definition 11.10, Theorems 13.4–13.6 and
+  13.9 and the remark after Corollary 13.7 (pp. 273–274); and, for the
   three ingredients of route (i), `design/stein-weinstein.md`.
 - **Issue:** #16143.
 
