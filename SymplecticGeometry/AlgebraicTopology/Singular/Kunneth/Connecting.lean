@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
+public import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 
 /-!
 # The connecting morphism on the cross product of two pairs
@@ -41,6 +42,9 @@ the pair followed by the map to relative homology
   first maps of these two sequences.
 * `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`: the
   connecting morphism on the cross product of two pairs, in the second factor.
+* `TopCat.singularHomologyδOfSubset_singularHomologyCrossRelPair_pathPairHom`: over a commutative
+  ring, the case where the second class is the class of a path `γ` in `H₁(Y, B)`, which gives
+  `(-1) ^ p` times the difference of the cross products with the classes of `γ 1` and `γ 0`.
 
 The proof adapts that of `TopCat.singularHomologyCrossRel_comp_singularHomologyδ` (Tau Ceti's main
 branch, `TauCeti/AlgebraicTopology/Singular/Kunneth/Relative.lean`, commit `96e3aa29d7`), where the
@@ -251,5 +255,61 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomolo
   -- `(toSSetPair.obj (TopPair.ofSubset B)).shortExact_chainComplexShortComplex`, only by the
   -- definitions of `TopPair.singularChainComplexShortComplex` and its exactness lemma
   rfl
+
+end TopCat
+
+namespace TopCat
+
+open unitInterval
+
+variable {k : Type w} [CommRing k] (X Y : TopCat.{w}) (A : Set X) (B : Set Y)
+  (R S : ModuleCat.{w} k)
+
+/-- **The connecting morphism on the cross product with a path class.** Over a commutative ring
+`k`, let `γ` be a path of `Y` with endpoints in `B` and `[γ] ∈ H₁(Y, B; S)` the image of `s ∈ S`
+under the class of the interval (`TauCeti.cubeRelClass`) and `TauCeti.pathPairHom γ`. For
+`a ∈ Hₚ(X, A; R)`, the connecting morphism of the triple `(X × Y, A × Y ∪ X × B, A × Y)` sends
+the cross product `a × [γ]` of the pairs to `(-1) ^ p` times the image of
+`a × [γ 1] - a × [γ 0] ∈ Hₚ(X × B, A × B)` under the inclusion of pairs
+`(X × B, A × B) ⟶ (A × Y ∪ X × B, A × Y)` (`TopPair.prodExcisionFst`), where `[γ t] ∈ H₀(B; S)`
+is the class of the point `γ t` with coefficient `s`. -/
+theorem singularHomologyδOfSubset_singularHomologyCrossRelPair_pathPairHom (p : ℕ)
+    (γ : C(I, Y)) (h₀ : γ 0 ∈ B) (h₁ : γ 1 ∈ B)
+    (a : ((TopPair.ofSubset A).singularHomology R p : ModuleCat.{w} k)) (s : S) :
+    TauCeti.TopTriple.singularHomologyδOfSubset (R ⊗ S)
+        (Set.subset_union_left : fst X Y ⁻¹' A ⊆ fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) (p + 1) p rfl
+      (singularHomologyCrossRelPair X Y A B R S p 1 (p + 1) rfl
+        (a ⊗ₜ TopPair.singularHomologyMap (TauCeti.pathPairHom γ h₀ h₁) S 1
+          (TauCeti.cubeRelClass S s))) =
+      (-1 : ℤ) ^ p •
+        (TopPair.singularHomologyMap (TopPair.prodExcisionFst A B) (R ⊗ S) p
+            (singularHomologyCrossRel X (TopPair.ofSubset B).snd A R S p 0 p (add_zero p)
+              (a ⊗ₜ TauCeti.singularHomology₀Section S (X := TopCat.of B) ⟨γ 1, h₁⟩ s)) -
+          TopPair.singularHomologyMap (TopPair.prodExcisionFst A B) (R ⊗ S) p
+            (singularHomologyCrossRel X (TopPair.ofSubset B).snd A R S p 0 p (add_zero p)
+              (a ⊗ₜ TauCeti.singularHomology₀Section S (X := TopCat.of B) ⟨γ 0, h₀⟩ s))) := by
+  have := Functor.preservesEpimorphisms_of_isLeftAdjoint
+    (tensorLeft (((TopPair.ofSubset A).singularChainComplex R).cycles p))
+  -- Morphisms of `ModuleCat k` act on elements additively in the morphism. The sum and the
+  -- multiple below come from the preadditive structure of a general category, so `simp` does not
+  -- rewrite them with these lemmas.
+  have hsmul {M M' : ModuleCat.{w} k} (F : M ⟶ M') (n : ℤ) (v : M) : (n • F) v = n • F v :=
+    LinearMap.congr_fun (ModuleCat.hom_zsmul n F) v
+  have hsub {M M' : ModuleCat.{w} k} (F G : M ⟶ M') (v : M) : (F - G) v = F v - G v :=
+    LinearMap.congr_fun (ModuleCat.hom_sub F G) v
+  -- `δ [γ] = [γ 1] - [γ 0]`
+  have hb := ConcreteCategory.congr_hom
+    (TauCeti.cubeRelClass_singularHomologyMap_pathPairHom_singularHomologyδ S γ h₀ h₁) s
+  simp only [ConcreteCategory.comp_apply] at hb
+  replace hb := hb.trans (hsub _ _ s)
+  have hδ := ConcreteCategory.congr_hom
+    (singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ X Y A B R S p 1
+      (p + 1) rfl (q' := 0) (n' := p) rfl rfl)
+    (a ⊗ₜ TopPair.singularHomologyMap (TauCeti.pathPairHom γ h₀ h₁) S 1
+      (TauCeti.cubeRelClass S s))
+  rw [← TauCeti.TopTriple.singularHomologyδOfSubset_eq_comp_singularHomologyπ, hsmul] at hδ
+  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply, hb,
+    TensorProduct.tmul_sub, map_sub] at hδ
+  exact hδ
 
 end TopCat
