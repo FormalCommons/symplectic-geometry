@@ -98,7 +98,7 @@ is `π^* (τ t)`, whose radical is the vertical line spanned by `X`
 endpoints too, the argument is the same on the boundary.
 
 The cohomological condition is proved with the homotopy operator
-`TauCeti.SmoothForm.homotopyOperator`. Pull `σ` back along `Φ (p, u) = (p, (1 - u) s + u t)`,
+`TauCeti.homotopyOperatorₗ`. Pull `σ` back along `Φ (p, u) = (p, (1 - u) s + u t)`,
 from `P × [0, 1]`; the homotopy formula makes `β = h (Φ^* σ)` a primitive of
 `π^* (τ t - τ s)`, the difference of the end slices
 (`TauCeti.SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator`). The form `β` is invariant,
@@ -396,7 +396,7 @@ private theorem contMDiff_segmentMap (s t : Set.Icc a b) :
 private def primitive
     (σ : SmoothTwoForm ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) (ManifoldTotalSpace Circle P × Set.Icc a b))
     (s t : Set.Icc a b) : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1 :=
-  SmoothForm.homotopyOperator
+  homotopyOperatorₗ
     (SmoothForm.mpullback (segmentMap P s t) (contMDiff_segmentMap P s t) σ)
 
 /-- The homotopy formula along the segment: `d (h (Φ^* σ)) = π^* (τ t - τ s)`, since the slices
@@ -418,7 +418,7 @@ private theorem mextDerivₗ_primitive (h : IsCouplingForm σ τ) (s t : Set.Icc
   refine SmoothForm.mextDerivₗ_eq_iff.2
     ((SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator h.isClosed (contMDiff_segmentMap P s t)
       _ (hslice 0 s (by simp)) (hslice 1 t (by simp))).trans ?_).symm
-  rw [primitive, SmoothForm.coe_homotopyOperator]
+  rw [primitive, homotopyOperatorₗ_apply]
 
 /-- The primitive is invariant under the circle action, since `σ` is and `Φ` commutes with the
 action. -/
@@ -426,7 +426,7 @@ private theorem mpullback_smul_primitive (h : IsCouplingForm σ τ) (s t : Set.I
     (z : Circle) :
     SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
       (contMDiff_const_smul (op z)) (primitive σ s t) = primitive σ s t := by
-  rw [SmoothForm.mpullback_eq_iff, primitive, SmoothForm.coe_homotopyOperator,
+  rw [SmoothForm.mpullback_eq_iff, primitive, homotopyOperatorₗ_apply,
     SmoothForm.coe_mpullback]
   -- `Φ` intertwines `op z • ·` on the total space with the action on the first factor.
   exact TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq
@@ -454,7 +454,7 @@ private theorem primitive_apply_rightFundamentalVectorField (h : IsCouplingForm 
     (a := -s) (b := -((t : ℝ) - s)) (p := p)
     (v := rightFundamentalVectorField (IB.prod (𝓡 1)) circlePeriodOneGenerator p)
     (fun q u ↦ ?_) (fun u ↦ ?_) (fun u ↦ ?_)
-  · rw [primitive, SmoothForm.coe_homotopyOperator, hX, ContinuousAlternatingMap.vecCons_smul,
+  · rw [primitive, homotopyOperatorₗ_apply, hX, ContinuousAlternatingMap.vecCons_smul,
       hv, neg_neg, smul_eq_mul]
   · simp only [segmentMap, Prod.map_snd, Set.Icc.coe_convexComb]
     ring
