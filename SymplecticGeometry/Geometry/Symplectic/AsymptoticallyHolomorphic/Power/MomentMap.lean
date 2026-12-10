@@ -45,29 +45,29 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 
 ## Main definitions
 
-* `SymplecticGeometry.PowerModel.areaForm k`: the area form of `PowerModel k`.
-* `SymplecticGeometry.PowerModel.momentMap k`: the map `z ↦ π k ‖z‖² · ξ₁*`.
+* `TauCeti.CharacterLine.areaForm k`: the area form of `PowerModel k`.
+* `TauCeti.CharacterLine.momentMap k`: the map `z ↦ π k ‖z‖² · ξ₁*`.
 
 ## Main results
 
-* `SymplecticGeometry.PowerModel.areaForm_apply`: `σ_z(u, v) = Im (conj u * v)`.
-* `SymplecticGeometry.PowerModel.isSymplectic_areaForm`: the area form is closed and
+* `TauCeti.CharacterLine.areaForm_apply`: `σ_z(u, v) = Im (conj u * v)`.
+* `TauCeti.CharacterLine.isSymplectic_areaForm`: the area form is closed and
   nondegenerate.
-* `SymplecticGeometry.PowerModel.mpullback_smul_areaForm`: the area form is invariant under the
+* `TauCeti.CharacterLine.mpullback_smul_areaForm`: the area form is invariant under the
   action of weight `k`.
-* `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`,
-  `SymplecticGeometry.PowerModel.fundamentalVectorField_apply`: the fundamental
+* `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
+  `TauCeti.CharacterLine.fundamentalVectorField_apply`: the fundamental
   vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
-* `SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
+* `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
   action of `r • ξ₀`, for `ξ₀ = circleLieGenerator`, is multiplication by `i k r`.
-* `SymplecticGeometry.PowerModel.fundamentalVectorField_zero`: the fundamental vector fields
+* `TauCeti.CharacterLine.fundamentalVectorField_zero`: the fundamental vector fields
   vanish at the origin.
-* `SymplecticGeometry.PowerModel.mvfderiv_momentMap_apply_zero`: the moment map vanishes to second
+* `TauCeti.CharacterLine.mvfderiv_momentMap_apply_zero`: the moment map vanishes to second
   order at the origin.
-* `SymplecticGeometry.PowerModel.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
+* `TauCeti.CharacterLine.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
   quadratic moment map of the action.
-* `SymplecticGeometry.PowerModel.isMomentMap_neg_momentMap`,
-  `SymplecticGeometry.PowerModel.isEquivariantMomentMap_neg_momentMap`: `-μ` is a moment map of
+* `TauCeti.CharacterLine.isMomentMap_neg_momentMap`,
+  `TauCeti.CharacterLine.isEquivariantMomentMap_neg_momentMap`: `-μ` is a moment map of
   the action for the area form, and is coadjoint-equivariant.
 
 ## References
@@ -80,12 +80,10 @@ public section
 
 noncomputable section
 
-open Manifold TauCeti Real Complex
+open Manifold TauCeti SymplecticGeometry Real Complex
 open scoped Manifold ContDiff InnerProductSpace
 
-namespace SymplecticGeometry
-
-namespace PowerModel
+namespace TauCeti.CharacterLine
 
 variable (k : ℤ)
 
@@ -102,12 +100,12 @@ variable {k}
 /-- The area form of the model fibre of weight `k` is `(u, v) ↦ Im (conj u * v)`. -/
 theorem areaForm_apply (z : PowerModel k) (u v : TangentSpace 𝓘(ℝ, PowerModel k) z) :
     (areaForm k).eval₂ z u v =
-      (starRingEnd ℂ (toComplex (NormedSpace.fromTangentSpace z u)) *
-        toComplex (NormedSpace.fromTangentSpace z v)).im := by
+      (starRingEnd ℂ (toComplex _ (NormedSpace.fromTangentSpace z u)) *
+        toComplex _ (NormedSpace.fromTangentSpace z v)).im := by
   rw [areaForm_def, SymplecticForm.fromTangentSpace_constSmooth_apply,
     imInnerSymplecticForm_apply]
   -- The Hermitian product of the model fibre is that of `ℂ`, through `toComplex`.
-  rw [← toComplex.inner_map_map, RCLike.inner_apply']
+  rw [← inner_toComplex, RCLike.inner_apply']
 
 variable (k) in
 /-- The area form of the model fibre is symplectic: closed and nondegenerate. -/
@@ -132,7 +130,7 @@ attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_
 private theorem mulInvariantExp_smul_circlePeriodOneGenerator_smul (z : PowerModel k) (t : ℝ) :
     mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circlePeriodOneGenerator) • z =
       Complex.exp ((t : ℂ) * (2 * π * k * I)) • z := by
-  rw [mulInvariantExp_smul_circlePeriodOneGenerator, smul_def, Circle.coe_exp,
+  rw [mulInvariantExp_smul_circlePeriodOneGenerator, smul_def_id_zpow, Circle.coe_exp,
     ← Complex.exp_intCast_mul]
   congr 2
   push_cast
@@ -275,8 +273,6 @@ theorem isEquivariantMomentMap_neg_momentMap :
     (imInnerSymplecticForm (PowerModel k)).isEquivariantMomentMap_linearActionMomentMap
       (I := 𝓡 1) imInnerSymplecticForm_smul_smul
 
-end PowerModel
-
-end SymplecticGeometry
+end TauCeti.CharacterLine
 
 end

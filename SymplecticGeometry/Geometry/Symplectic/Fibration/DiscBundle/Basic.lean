@@ -233,8 +233,8 @@ def modelForm (τ : SmoothForm IB B ℝ 2)
       ℝ 2 :=
   SmoothForm.mpullback _
       (projContMDiffMap ∞ (PowerModel k) (PowerBundle Q k) IB 𝓘(ℝ, PowerModel k)).contMDiff τ +
-    associatedForm (PowerModel.areaForm k) (PowerModel.isEquivariantMomentMap_neg_momentMap k)
-      (PowerModel.mpullback_smul_areaForm k) hA
+    associatedForm (CharacterLine.areaForm k) (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
+      (CharacterLine.mpullback_smul_areaForm k) hA
 
 theorem modelForm_def (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
@@ -243,8 +243,9 @@ theorem modelForm_def (τ : SmoothForm IB B ℝ 2)
       SmoothForm.mpullback _
           (projContMDiffMap ∞ (PowerModel k) (PowerBundle Q k) IB 𝓘(ℝ, PowerModel k)).contMDiff
           τ +
-        associatedForm (PowerModel.areaForm k) (PowerModel.isEquivariantMomentMap_neg_momentMap k)
-          (PowerModel.mpullback_smul_areaForm k) hA :=
+        associatedForm (CharacterLine.areaForm k)
+          (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
+          (CharacterLine.mpullback_smul_areaForm k) hA :=
   (rfl)
 
 /-- The model form is **closed** when `τ` is. -/
@@ -255,7 +256,7 @@ theorem isClosed_modelForm {τ : SmoothForm IB B ℝ 2} (hτ : τ.IsClosed)
   rw [modelForm_def]
   exact
     (hτ.mpullback _ _).add
-      (isClosed_associatedForm (PowerModel.isSymplectic_areaForm k).isClosed _ _ hA)
+      (isClosed_associatedForm (CharacterLine.isSymplectic_areaForm k).isClosed _ _ hA)
 
 /-- The **model form restricts to `τ` on the zero section**: its pull-back along the zero section
 of `PowerBundle Q k` is `τ`. -/
@@ -269,15 +270,16 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
   -- The pull-back of the descended form is checked on `Q`, through `q ↦ (q, 0)`.
   have hω : SmoothForm.mpullback (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k))
       (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB)
-      (associatedForm (PowerModel.areaForm k) (PowerModel.isEquivariantMomentMap_neg_momentMap k)
-        (PowerModel.mpullback_smul_areaForm k) hA) = 0 := by
+      (associatedForm (CharacterLine.areaForm k)
+        (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
+        (CharacterLine.mpullback_smul_areaForm k) hA) = 0 := by
     refine mpullback_projContMDiffMap_injective Circle Q IB (𝓡 1) ?_
     rw [map_zero, SmoothForm.mpullback_mpullback_of_comp_eq _ _
       (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _)
       (by
         rw [ManifoldTotalSpace.coe_projContMDiffMap]; exact AssociatedBundle.zeroSection_comp_proj),
       mpullback_chartedMk_associatedForm]
-    exact mpullback_prodMk_weinsteinForm_eq_zero A (PowerModel.momentMap_zero k)
+    exact mpullback_prodMk_weinsteinForm_eq_zero A (CharacterLine.momentMap_zero k)
   rw [modelForm_def, map_add, hω, add_zero, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_eq_self_of_eq_id _
       (by rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.proj_comp_zeroSection])]
@@ -290,7 +292,7 @@ theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q) :
     SmoothForm.mpullback (fun z : PowerModel k ↦ AssociatedBundle.chartedMk Circle _ Q (q, z))
         (AssociatedBundle.contMDiff_chartedMk_right ∞ IB (𝓡 1) _ q) (modelForm k τ hA) =
-      PowerModel.areaForm k := by
+      CharacterLine.areaForm k := by
   rw [modelForm_def, map_add, mpullback_associatedForm_fiber, add_eq_right,
     SmoothForm.mpullback_mpullback]
   -- The fibre inclusion followed by the projection is constant.
@@ -309,8 +311,9 @@ theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
         (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) (modelForm k τ hA) =
       SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback _ (projContMDiffMap ∞ Circle Q IB (𝓡 1)).contMDiff τ) +
-        weinsteinForm (PowerModel.areaForm k) (PowerModel.momentMap k)
-          (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A := by
+        weinsteinForm (CharacterLine.areaForm k) (CharacterLine.momentMap k)
+          (CharacterLine.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
+            A := by
   rw [modelForm_def, map_add, mpullback_chartedMk_associatedForm, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_mpullback]
   congr 1
@@ -329,11 +332,11 @@ theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ
       τ.bilinFormAt (projContMDiffMap ∞ Circle Q IB (𝓡 1) q)
           (mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q u.1)
           (mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q v.1) +
-        (PowerModel.areaForm k).bilinFormAt 0 u.2 v.2 := by
-  have hβ := mextDerivₗ_momentPairing_apply_eq_zero (PowerModel.momentMap k)
-    (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A
-    (p := (q, (0 : PowerModel k))) (PowerModel.momentMap_zero k)
-    PowerModel.mvfderiv_momentMap_apply_zero u v
+        (CharacterLine.areaForm k).bilinFormAt 0 u.2 v.2 := by
+  have hβ := mextDerivₗ_momentPairing_apply_eq_zero (CharacterLine.momentMap k)
+    (CharacterLine.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A
+    (p := (q, (0 : PowerModel k))) (CharacterLine.momentMap_zero k)
+    CharacterLine.mvfderiv_momentMap_apply_zero u v
   rw [mpullback_chartedMk_modelForm, weinsteinForm_def, SmoothForm.bilinFormAt_add,
     SmoothForm.bilinFormAt_add, LinearMap.add_apply, LinearMap.add_apply, LinearMap.add_apply,
     LinearMap.add_apply, SmoothForm.bilinFormAt_mpullback, SmoothForm.bilinFormAt_mpullback,
@@ -384,7 +387,7 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
     ((LinearMap.congr_fun (LinearMap.mem_ker.1 hu) v).trans (LinearMap.zero_apply v))
   -- The fibre component of `u` vanishes, since the area form is nondegenerate.
   have hu₂ : u.2 = 0 :=
-    ((PowerModel.isSymplectic_areaForm k).isNondegenerate.nondegenerate_bilinFormAt 0).1 u.2
+    ((CharacterLine.isSymplectic_areaForm k).isNondegenerate.nondegenerate_bilinFormAt 0).1 u.2
       fun w ↦ by
         have h := hval ((0 : TangentSpace (IB.prod (𝓡 1)) q), w)
         dsimp only at h
@@ -418,9 +421,10 @@ open Real
 
 /-- The real line `r ↦ r` of the model fibre `PowerModel k`. -/
 private def realLine (k : ℤ) : ℝ →L[ℝ] PowerModel k :=
-  (PowerModel.toComplexReal (k := k)).symm.toContinuousLinearMap.comp Complex.ofRealCLM
+  (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ k)).symm.toContinuousLinearMap.comp
+    Complex.ofRealCLM
 
-private theorem realLine_apply (r : ℝ) : realLine k r = PowerModel.toComplex.symm r := by
+private theorem realLine_apply (r : ℝ) : realLine k r = (CharacterLine.toComplex _).symm r := by
   simp [realLine]
 
 variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
@@ -432,8 +436,8 @@ with the `𝔤`-valued form `α · circleLieGenerator` is `(k r² / 2) α`. -/
 private theorem mpullback_prodMap_realLine_momentPairing :
     SmoothForm.mpullback (Prod.map id (realLine k))
         (contMDiff_id.prodMap (realLine k).contMDiff)
-        (momentPairing (PowerModel.momentMap k)
-          (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
+        (momentPairing (CharacterLine.momentMap k)
+          (CharacterLine.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
           (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)) =
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
@@ -832,7 +836,8 @@ theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnection
       (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) hcomp,
     modelForm_def, map_add, map_add, mpullback_chartedMk_associatedForm, weinsteinForm_def,
     map_add, SmoothForm.mpullback_prodMap_mpullback_snd contMDiff_id (realLine k).contMDiff,
-    SmoothForm.eq_zero_of_finrank_lt (by simp) (SmoothForm.mpullback _ _ (PowerModel.areaForm k)),
+    SmoothForm.eq_zero_of_finrank_lt (by simp)
+      (SmoothForm.mpullback _ _ (CharacterLine.areaForm k)),
     map_zero, zero_add, ← SmoothForm.mextDerivₗ_mpullback,
     mpullback_prodMap_realLine_momentPairing, map_add,
     SmoothForm.mpullback_prodMap_mpullback_fst (contMDiff_unitFrame k) contMDiff_id,
@@ -1389,7 +1394,7 @@ private theorem eval₂_mpullback_modelForm_vertical_vertical (τ : SmoothForm I
       (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
         (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
           (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')) 0 z') =
-      (PowerModel.areaForm k).eval₂ 0 z z' := by
+      (CharacterLine.areaForm k).eval₂ 0 z z' := by
   set q := ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩
   refine (SmoothForm.eval₂_mpullback _ _ _ _ _ _).trans ?_
   refine (congrArg₂ (SmoothBundleForm.eval₂ (modelForm k τ hA) _)
@@ -1420,7 +1425,7 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_mk (hk : k ≠ 0)
         (hasSymplecticTangentImages_discBundleZeroSection hk hα hτ hcurv) b ENat.coe_top_ne_zero
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (AssociatedBundle.mk Circle p z))
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (AssociatedBundle.mk Circle p z')) =
-      (PowerModel.areaForm k).eval₂ 0 z z' := by
+      (CharacterLine.areaForm k).eval₂ 0 z z' := by
   rw [discBundleZeroSectionNormalEquiv_symm_mk, discBundleZeroSectionNormalEquiv_symm_mk]
   refine ((discBundleZeroSection IB Q k).symplecticNormalForm_normalClass_normalClass _ b _ _
     (SmoothEmbedding.mem_symplecticNormalSpace_iff.2 fun u₀ ↦
@@ -1441,13 +1446,13 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (Complex.I • ℓ)) := by
   obtain ⟨p⟩ : Nonempty (Q b) := inferInstance
   obtain ⟨w, rfl⟩ := (frameEquiv (k := k) p).symm.surjective ℓ
-  have hz : (PowerModel.toComplex.symm w : PowerModel k) ≠ 0 := by
+  have hz : ((CharacterLine.toComplex _).symm w : PowerModel k) ≠ 0 := by
     simpa using fun hw : w = 0 ↦ hℓ (by rw [hw, map_zero])
   rw [frameEquiv_symm_apply]
-  generalize PowerModel.toComplex.symm w = z at hz ⊢
+  generalize (CharacterLine.toComplex (ContinuousMonoidHom.id Circle ^ k)).symm w = z at hz ⊢
   rw [← AssociatedBundle.mk_smul_scalar,
     symplecticNormalForm_discBundleZeroSection_symm_mk hk hα hτ hcurv]
-  rw [PowerModel.areaForm_def]
+  rw [CharacterLine.areaForm_def]
   erw [SymplecticForm.fromTangentSpace_constSmooth_apply, NormedSpace.fromTangentSpace_apply,
     NormedSpace.fromTangentSpace_apply, ← AlmostComplexStructure.ofComplexModule_apply]
   exact ((SymplecticForm.compatible_iff _ _).1 imInnerSymplecticForm_compatible).2 z hz

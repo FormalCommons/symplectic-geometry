@@ -322,7 +322,7 @@ theorem reading_eq_frameChange_mul {k : ℕ} {x y : M} {w : StdSpace ι}
   have h := D.apply_chart_symm_eq_mk k x s (D.chartTransition k x y w)
   rw [D.chart_symm_chartTransition hw] at h
   rw [reading_def, h, fibreEquiv_def, PowerBundle.frameEquiv_apply_mk, frameChange_def,
-    Circle.coe_pow, zpow_natCast, LinearIsometryEquiv.apply_symm_apply]
+    Circle.coe_pow, zpow_natCast, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- Near a point `w` of the source of the transition `τ` from the chart centred at `y` to the
 chart centred at `x`, the reading of a section `s` of `PowerBundle P k` in the chart at `y` is the

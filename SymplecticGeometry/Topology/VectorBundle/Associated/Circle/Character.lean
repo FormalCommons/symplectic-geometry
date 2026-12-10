@@ -33,6 +33,7 @@ for every character `χ`:
   isometry equivalence, `TauCeti.CharacterLine.toComplexLIE`, and with its scalars restricted to
   `ℝ`, `TauCeti.CharacterLine.toComplexReal`; the norm and the Hermitian inner product through
   `TauCeti.CharacterLine.toComplex` (`TauCeti.CharacterLine.norm_toComplex`,
+  `TauCeti.CharacterLine.norm_toComplex_symm`,
   `TauCeti.CharacterLine.inner_toComplex`, `TauCeti.CharacterLine.inner_apply`).
 
 The declarations follow those of the library's `SymplecticGeometry.PowerModel`, the line of the
@@ -143,6 +144,13 @@ variable {χ} in
 @[simp]
 theorem norm_toComplex (w : CharacterLine χ) : ‖toComplex χ w‖ = ‖w‖ :=
   (toComplexLIE χ).norm_map w
+
+variable {χ} in
+/-- The inverse of Tau Ceti's identification of the line of a character with `ℂ` preserves the
+norm. -/
+@[simp]
+theorem norm_toComplex_symm (w : ℂ) : ‖(toComplex χ).symm w‖ = ‖w‖ :=
+  (toComplexLIE χ).symm.norm_map w
 
 variable {χ} in
 /-- Tau Ceti's identification of the line of a character with `ℂ` preserves the Hermitian inner
