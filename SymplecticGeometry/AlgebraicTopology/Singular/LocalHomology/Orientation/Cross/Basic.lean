@@ -17,17 +17,33 @@ import SymplecticGeometry.Topology.Constructions.SumProd
 /-!
 # The cross product of local orientations
 
-For points `x` of a space `X` and `y` of a space `Y`, the homology cross product of the pairs
-`(X, X ∖ {x})` and `(Y, Y ∖ {y})` (`TopCat.singularHomologyCrossRelPair`), with integral
-coefficients `ULift ℤ`, lands in the homology of `X × Y` relative to
-`(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, which is the complement of `(x, y)`. With the coefficients
-`ULift ℤ ⊗ ULift ℤ` multiplied back to `ULift ℤ` (`ModuleCat.uliftTensorSelfIso`), this is the
-**cross product of local homology classes**
+For points `x` of a space `X` and `y` of a space `Y`, the **cross product of local homology
+classes**
 
 `Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; ℤ)`, for `p + q = n`
 
-(`SymplecticGeometry.localHomologyCross`). It is natural in maps of pairs
-(`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyCross`), and on
+(`SymplecticGeometry.localHomologyCross`) is Tau Ceti's local cross product
+`TauCeti.localHomologyCross` along the sets `{x}` and `{y}`, followed by the restriction from
+`{x} × {y}` to the point `(x, y)`, with the degree `p + q` read as `n`, so that statements such
+as the associativity below need no casts of degrees. In degree `p + q` it is Tau Ceti's cross
+product, restricted to the point
+(`SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`).
+
+With the coefficients `ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, it is
+Tau Ceti's Künneth map of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`,
+`TauCeti.singularHomologyKunnethPair`, on the summand of bidegree `(p, q)`
+(`SymplecticGeometry.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`, from Tau Ceti's
+`TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`). By the comparison of the
+cubical and the simplicial cross products of pairs,
+`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair`, together with the
+naturality of the cross product of pairs in the coefficients, it is also the homology cross
+product of the pairs (`TopCat.singularHomologyCrossRelPair`) with coefficients `ULift ℤ`, which
+lands in the homology of `X × Y` relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, followed by the
+multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` back to `ULift ℤ`
+(`ModuleCat.uliftTensorSelfIso`) and by the map to the complement of `(x, y)`
+(`SymplecticGeometry.localHomologyCross_eq`). It is natural in maps of pairs
+(`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyCross`, from Tau
+Ceti's `TauCeti.localHomologyRestriction_localHomologyCross_localHomologyMap_tmul`), and on
 classes coming from absolute homology it is the absolute cross product
 (`SymplecticGeometry.singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross`). Read back
 relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split again by the inverse of
@@ -36,19 +52,8 @@ relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
-(`SymplecticGeometry.isLocalOrientation_localHomologyCross`). With the coefficients `ULift ℤ` read
-as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, the cross product of local homology classes
-is Tau Ceti's Künneth map of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`,
-`TauCeti.singularHomologyKunnethPair`, on the summand of bidegree `(p, q)`
-(`SymplecticGeometry.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`). This is the
-comparison of the cubical and the simplicial cross products of pairs,
-`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair`, together with the
-naturality of the cross product of pairs in the coefficients. In degree `p + q` it follows that the
-cross product at `x` and `y` is Tau Ceti's local cross product `TauCeti.localHomologyCross` along
-`{x}` and `{y}`, restricted from `{x} × {y}` to the point `(x, y)`
-(`SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`).
-Tau Ceti's `TauCeti.IsLocalOrientation.localHomologyCross` then shows that the cross product of
-local orientations of vector spaces is a local orientation.
+(`SymplecticGeometry.isLocalOrientation_localHomologyCross`), by Tau Ceti's
+`TauCeti.IsLocalOrientation.localHomologyCross`.
 
 This gives the cross product of local orientations of vector spaces
 (`TauCeti.LocalOrientation.cross`). It reverses when either factor reverses
@@ -69,6 +74,8 @@ natural under continuous linear equivalences
   of local homology classes is the Künneth map of the pairs.
 * `SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`: it
   is Tau Ceti's local cross product, restricted to the point.
+* `SymplecticGeometry.localHomologyCross_eq`: it is the cross product of the pairs, with the
+  coefficients multiplied.
 * `SymplecticGeometry.isLocalOrientation_localHomologyCross`: the cross product of local
   orientations of vector spaces is a local orientation.
 * `TauCeti.LocalOrientation.cross_map_complZeroPairIso`: naturality.
