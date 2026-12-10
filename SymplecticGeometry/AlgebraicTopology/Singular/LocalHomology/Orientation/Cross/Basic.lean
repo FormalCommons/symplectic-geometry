@@ -102,32 +102,84 @@ variable {X Y X' Y' : Type} [TopologicalSpace X] [TopologicalSpace Y] [Topologic
   [TopologicalSpace Y']
 
 /-- **The cross product of local homology classes**
-`Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; ℤ)` for `p + q = n`: the
-cross product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`, read in the homology of `X × Y`
-relative to the complement of `(x, y)`, with the coefficients `ℤ ⊗ ℤ` multiplied to `ℤ`. -/
+`Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; ℤ)` for `p + q = n`: Tau
+Ceti's local cross product `TauCeti.localHomologyCross` along the sets `{x}` and `{y}`, followed
+by the restriction from `{x} × {y}` to the point `(x, y)`, with the degree `p + q` read as `n`. -/
 def localHomologyCross (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ⊗
       localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({y} : Set Y) q ⟶
       localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
         ({(x, y)} : Set (X × Y)) n :=
-  TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
-  TopPair.singularHomologyMap
-    (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) _ n ≫
-  TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n
+  TauCeti.localHomologyCross {x} {y} p q ≫
+    localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge (p + q) ≫
+    eqToHom (congrArg (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
+      ({(x, y)} : Set (X × Y))) h)
 
 theorem localHomologyCross_def (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomologyCross x y p q n h =
-      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
-      TopPair.singularHomologyMap
-        (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) _ n ≫
-      TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n :=
+      TauCeti.localHomologyCross {x} {y} p q ≫
+        localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge
+          (p + q) ≫
+        eqToHom (congrArg (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
+          ({(x, y)} : Set (X × Y))) h) :=
   (rfl)
 
-/-- The local homology cross product is the cross product of pairs, then the multiplication of
-coefficients, then the map of pairs given by the identity of `X × Y`: the two maps after the cross
-product of pairs in `SymplecticGeometry.localHomologyCross_def` commute. -/
+/-- In degree `p + q`, the cross product at the points `x` and `y` is Tau Ceti's local cross
+product `TauCeti.localHomologyCross` along `{x}` and `{y}`, followed by the restriction from
+`{x} × {y}` to `{(x, y)}`. -/
+@[elementwise]
+theorem localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction (x : X) (y : Y)
+    (p q : ℕ) :
+    localHomologyCross x y p q (p + q) rfl =
+      TauCeti.localHomologyCross {x} {y} p q ≫
+        localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge
+          (p + q) := by
+  rw [localHomologyCross_def, eqToHom_refl, Category.comp_id]
+
+/-- **The cross product of local homology classes is the Künneth map.** With the coefficients
+`ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, the cross product of local
+homology classes at `x` and `y` is the inclusion of the summand
+`Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ)` followed by Tau Ceti's Künneth map of the pairs,
+`TauCeti.singularHomologyKunnethPair`, and by the map of pairs given by the identity of `X × Y`. -/
+@[reassoc, elementwise]
+theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) (p q n : ℕ)
+    (h : p + q = n) :
+    localHomologyCross x y p q n h ≫ (TopPair.uliftIntSingularHomologyIso _ n).hom =
+      ((TopPair.uliftIntSingularHomologyIso _ p).hom ⊗ₘ
+          (TopPair.uliftIntSingularHomologyIso _ q).hom) ≫
+        GradedObject.Monoidal.ιTensorObj
+          (fun i ↦ (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomology
+            (ModuleCat.of ℤ ℤ) i)
+          (fun i ↦ (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of Y))).singularHomology
+            (ModuleCat.of ℤ ℤ) i) p q n h ≫
+          singularHomologyKunnethPair ℤ ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) n ≫
+            TopPair.singularHomologyMap (TopPair.ofSubsetMap _
+              (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (ModuleCat.of ℤ ℤ) n := by
+  subst h
+  -- Tau Ceti's identification `prodPairIso` of the product pair, followed by the restriction to
+  -- `(x, y)`, is the map of pairs given by the identity of `X × Y`.
+  have hfst : (prodPairIso {x} {y}).hom = TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+      ((mapsTo_preimage_fst_compl_union_preimage_snd_compl x y).mono_right
+        (compl_subset_compl.2 singleton_prod_singleton.le)) := by
+    refine TopPair.hom_ext_of_fst _ ?_
+    rw [prodPairIso_hom_fst, TopPair.ofSubsetMap_fst, TopCat.tensorObjIsoProd_hom_eq_id]
+    exact (congrArg TopCat.ofHom (ContinuousMap.ext fun _ ↦ rfl)).trans TopCat.ofHom_id
+  have hpair : (prodPairIso {x} {y}).hom ≫ TopPair.ofSubsetMap (𝟙 (TopCat.of (X × Y)))
+      (compl_subset_compl.2 singleton_prod_singleton.ge) =
+      TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
+    rw [hfst]
+    exact TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)
+  rw [localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction, Category.assoc,
+    localHomologyRestriction_def, TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
+    TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom_assoc,
+    ← TopPair.singularHomologyMap_comp, hpair]
+
+/-- **The cross product of local homology classes as a cross product of pairs.** It is the cross
+product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})` (`TopCat.singularHomologyCrossRelPair`),
+then the multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` to `ULift ℤ`, then the map of
+pairs given by the identity of `X × Y`. This is Tau Ceti's comparison
+`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair` of the cubical and the
+simplicial cross products of pairs, with the naturality of the latter in the coefficients. -/
 theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomologyCross x y p q n h =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
@@ -135,7 +187,23 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n ≫
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) _ n := by
-  rw [localHomologyCross_def, TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`. It is stated with
+  -- `𝟙_ (ModuleCat ℤ)`, the form of `ℤ` in the goal; Tau Ceti's lemma writes `ModuleCat.of ℤ ℤ`,
+  -- which is the same module by definition.
+  have e₀ : (ModuleCat.uliftTensorSelfIso ℤ).hom ≫ uliftIntIso.hom =
+      (uliftIntIso.hom ⊗ₘ uliftIntIso.hom) ≫ (λ_ (𝟙_ (ModuleCat.{0} ℤ))).hom :=
+    tensorHom_uliftIntIso_hom_comp_leftUnitor_hom.symm
+  have e := congrArg (fun φ ↦ TopPair.singularHomologyCoefficientMap φ (TopPair.ofSubset
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n) e₀
+  simp only [TopPair.singularHomologyCoefficientMap_comp] at e
+  rw [← cancel_mono (TopPair.uliftIntSingularHomologyIso _ n).hom,
+    localHomologyCross_comp_uliftIntSingularHomologyIso_hom]
+  simp only [TopPair.uliftIntSingularHomologyIso_hom, Category.assoc]
+  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap, reassoc_of% e,
+    reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
+      ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
+    TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
 
 /-- The local homology cross product, read back in the homology of `X × Y` relative to
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` with the coefficients split again by the inverse of
@@ -202,75 +270,10 @@ theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : 
       ((congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
         (SSet.homologyMap_id _ _ n))
   replace hπ := hπ.symm.trans ((congrArg (· ≫ _) hid).trans (Category.id_comp _))
-  rw [localHomologyCross, TopCat.singularHomologyCrossRelPair_def, ← Category.assoc,
+  rw [localHomologyCross_eq, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopCat.singularHomologyCrossRelPair_def, ← Category.assoc,
     ← TopCat.singularHomologyCross_comp_singularHomologyπ_union]
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((reassoc_of% hπ) _))
-
-/-- **The cross product of local homology classes is the Künneth map.** With the coefficients
-`ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, the cross product of local
-homology classes at `x` and `y` is the inclusion of the summand
-`Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ)` followed by Tau Ceti's Künneth map of the pairs,
-`TauCeti.singularHomologyKunnethPair`, and by the map of pairs given by the identity of `X × Y`. -/
-@[reassoc, elementwise]
-theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) (p q n : ℕ)
-    (h : p + q = n) :
-    localHomologyCross x y p q n h ≫ (TopPair.uliftIntSingularHomologyIso _ n).hom =
-      ((TopPair.uliftIntSingularHomologyIso _ p).hom ⊗ₘ
-          (TopPair.uliftIntSingularHomologyIso _ q).hom) ≫
-        GradedObject.Monoidal.ιTensorObj
-          (fun i ↦ (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomology
-            (ModuleCat.of ℤ ℤ) i)
-          (fun i ↦ (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of Y))).singularHomology
-            (ModuleCat.of ℤ ℤ) i) p q n h ≫
-          singularHomologyKunnethPair ℤ ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) n ≫
-            TopPair.singularHomologyMap (TopPair.ofSubsetMap _
-              (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (ModuleCat.of ℤ ℤ) n := by
-  -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`. It is stated with
-  -- `𝟙_ (ModuleCat ℤ)`, the form of `ℤ` in the goal; Tau Ceti's lemma writes `ModuleCat.of ℤ ℤ`,
-  -- which is the same module by definition.
-  have e₀ : (ModuleCat.uliftTensorSelfIso ℤ).hom ≫ uliftIntIso.hom =
-      (uliftIntIso.hom ⊗ₘ uliftIntIso.hom) ≫ (λ_ (𝟙_ (ModuleCat.{0} ℤ))).hom :=
-    tensorHom_uliftIntIso_hom_comp_leftUnitor_hom.symm
-  have e := congrArg (fun φ ↦ TopPair.singularHomologyCoefficientMap φ (TopPair.ofSubset
-      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n) e₀
-  simp only [TopPair.singularHomologyCoefficientMap_comp] at e
-  simp only [TopPair.uliftIntSingularHomologyIso_hom]
-  rw [localHomologyCross_eq, Category.assoc, Category.assoc,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
-  rw [reassoc_of% e,
-    reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
-      ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
-    TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
-
-/-- **The cross product of local homology classes is Tau Ceti's local cross product.** In degree
-`p + q`, the cross product at the points `x` and `y` is Tau Ceti's local cross product
-`TauCeti.localHomologyCross` along the sets `{x}` and `{y}`, followed by the restriction from
-`{x} × {y}` to `{(x, y)}`. -/
-@[elementwise]
-theorem localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction (x : X) (y : Y)
-    (p q : ℕ) :
-    localHomologyCross x y p q (p + q) rfl =
-      TauCeti.localHomologyCross {x} {y} p q ≫
-        localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge
-          (p + q) := by
-  -- Both maps of pairs are the identity of `X × Y` on ambient spaces.
-  have hfst : (prodPairIso {x} {y}).hom = TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
-      ((mapsTo_preimage_fst_compl_union_preimage_snd_compl x y).mono_right
-        (compl_subset_compl.2 singleton_prod_singleton.le)) := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    rw [prodPairIso_hom_fst, TopPair.ofSubsetMap_fst, TopCat.tensorObjIsoProd_hom_eq_id]
-    exact (congrArg TopCat.ofHom (ContinuousMap.ext fun _ ↦ rfl)).trans TopCat.ofHom_id
-  have hpair : (prodPairIso {x} {y}).hom ≫ TopPair.ofSubsetMap (𝟙 (TopCat.of (X × Y)))
-      (compl_subset_compl.2 singleton_prod_singleton.ge) =
-      TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
-    rw [hfst]
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)
-  rw [← cancel_mono (TopPair.uliftIntSingularHomologyIso _ (p + q)).hom,
-    localHomologyCross_comp_uliftIntSingularHomologyIso_hom, Category.assoc,
-    localHomologyRestriction_def, TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
-    TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom_assoc,
-    ← TopPair.singularHomologyMap_comp, hpair]
 
 /-- **Naturality of the cross product of local homology classes.** For maps `f : X → X'` and
 `g : Y → Y'` with `f⁻¹(x') ⊆ {x}` and `g⁻¹(y') ⊆ {y}`, `f_* a × g_* b = (f × g)_* (a × b)`. -/

@@ -149,7 +149,8 @@ theorem localHomologyCross_tmul_localHomologyPointClass (x : X) (y : Y) (p : ℕ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 0
         (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) (X := TopCat.of Y) y 1) :=
     localHomologyPointClass_def_apply _ _ _ _
-  rw [hpc, localHomologyCross_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, h1,
+  rw [hpc, localHomologyCross_eq, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, h1,
     ← ConcreteCategory.comp_apply (TopPair.singularHomologyMap G _ p),
     ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap, ConcreteCategory.comp_apply,
