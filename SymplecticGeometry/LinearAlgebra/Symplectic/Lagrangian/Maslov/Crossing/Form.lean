@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import SymplecticGeometry.Topology.Instances.Matrix
 
 /-!
 # Crossing forms of Lagrangian frames
@@ -39,7 +40,8 @@ defines that form too and proves that it is the frame expression, for every comp
   (`lagrangianCrossingForm_smul`) and vanishes where the image of `Z` meets `V` only in `0`
   (`lagrangianCrossingForm_eq_zero_of_inf_eq_bot`).
 * `SymplecticGeometry.complementCrossingForm Λ W S t v`: the derivative within `S` at `t` of
-  `s ↦ ω₀(v, w s)`, where `w s ∈ W` and `v + w s ∈ Λ s`.
+  `s ↦ ω₀(v, w s)`, where `w s ∈ W` and `v + w s ∈ Λ s`; any such path `w` computes it
+  (`complementCrossingForm_eq_derivWithin`).
 
 ## Main results
 
@@ -57,9 +59,10 @@ defines that form too and proves that it is the frame expression, for every comp
 * `SymplecticGeometry.lagrangianCrossingForm_symplectic_mul_equivalent`: naturality under
   symplectic matrices, from Tau Ceti's
   `TauCeti.SymplecticForm.lagrangianCrossingFormMapIsometryEquiv`.
-* `SymplecticGeometry.hasDerivWithinAt_stdForm_of_add_mem_range`,
+* `SymplecticGeometry.exists_hasDerivWithinAt_stdForm_of_isCompl`,
   `complementCrossingForm_eq_lagrangianCrossingForm`: for a differentiable frame `Z` and any
   complement `W` of `Λ t`, the form through `W` is the frame form; so it does not depend on `W`.
+  The derivative of `s ↦ ω₀(v, M s u)` is `hasDerivWithinAt_stdForm_toEuclideanLin`.
 * `SymplecticGeometry.LagrangianGrassmannian.eventually_not_crossing_of_regular`: a crossing with
   nondegenerate crossing form is isolated, for a family on `[0, 1]`;
   `eventually_nhdsNE_not_crossing_of_regular` is the same for a family on `ℝ`, and
@@ -285,21 +288,36 @@ section Complement
 
 variable {W : Submodule ℝ (StdSpace ι)}
 
+omit [DecidableEq ι] in
+/-- If a path of matrices `M` has derivative `M'` within `S` at `t`, then for vectors `v` and `u`
+the function `s ↦ ω₀(v, M s u)` has derivative `ω₀(v, M' u)` within `S` at `t`. -/
+theorem hasDerivWithinAt_stdForm_toEuclideanLin {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (v : StdSpace ι) {M : ℝ → Matrix (ι ⊕ ι) κ ℝ} {M' : Matrix (ι ⊕ ι) κ ℝ} {S : Set ℝ}
+    {t : ℝ} (hM : HasDerivWithinAt M M' S t) (u : EuclideanSpace ℝ κ) :
+    HasDerivWithinAt (fun s ↦ stdForm ι v (toEuclideanLin (M s) u))
+      (stdForm ι v (toEuclideanLin M' u)) S t := by
+  -- `Matrix (ι ⊕ ι) κ ℝ` has no norm of its own, so we read `M` on the function type
+  -- `ι ⊕ ι → κ → ℝ` that it unfolds to, where the linear map `A ↦ ω₀(v, A u)` is continuous.
+  -- The composite is the function of the goal by definition.
+  let L : (ι ⊕ ι → κ → ℝ) →ₗ[ℝ] ℝ := ((stdForm ι).toBilinForm v).comp
+    ((LinearMap.applyₗ u).comp (toEuclideanLin (𝕜 := ℝ) (m := ι ⊕ ι) (n := κ)).toLinearMap)
+  exact (LinearMap.toContinuousLinearMap L).hasFDerivAt.comp_hasDerivWithinAt (x := t)
+    (hM : HasDerivWithinAt (F := ι ⊕ ι → κ → ℝ) M M' S t)
+
 /-- **The crossing form through a complement is the frame form**, in derivative form. Let `Z`
 be a path of frames, differentiable within `S` at `t` with derivative `Z'`, with `Z t` a frame of
-a Lagrangian `Λ`, and let `W` be any complement of `Λ`. Let `v = Z t u ∈ Λ`, and let `w s ∈ W`
-satisfy `v + w s ∈ range (Z s)` for `s` near `t` in `S`, with `w t = 0`. Then
+a Lagrangian `Λ`, let `W` be any complement of `Λ`, and let `v = Z t u ∈ Λ`. There is a path
+`w` with `w s ∈ W` and `v + w s ∈ range (Z s)` for `s` near `t` in `S`, such that
 `s ↦ ω₀(v, w s)` has derivative `ω₀(Z t u, Z' u)` within `S` at `t`: the value of
 `lagrangianCrossingForm (Z t) Z' V` at `u`, for every `V` containing `v`. -/
-theorem hasDerivWithinAt_stdForm_of_add_mem_range {Z : ℝ → Matrix (ι ⊕ ι) ι ℝ}
+theorem exists_hasDerivWithinAt_stdForm_of_isCompl {Z : ℝ → Matrix (ι ⊕ ι) ι ℝ}
     {Z' : Matrix (ι ⊕ ι) ι ℝ} {S : Set ℝ} {t : ℝ} (hd : HasDerivWithinAt Z Z' S t) {Λ : ℒ ι}
     (hΛ : LinearMap.range (toEuclideanLin (Z t)) = Λ)
-    (hW : IsCompl (Λ : Submodule ℝ (StdSpace ι)) W) (u : EuclideanSpace ℝ ι)
-    {w : ℝ → StdSpace ι} (hw : ∀ᶠ s in 𝓝[S] t,
-      w s ∈ W ∧ toEuclideanLin (Z t) u + w s ∈ LinearMap.range (toEuclideanLin (Z s)))
-    (hw₀ : w t = 0) :
-    HasDerivWithinAt (fun s ↦ stdForm ι (toEuclideanLin (Z t) u) (w s))
-      (stdForm ι (toEuclideanLin (Z t) u) (toEuclideanLin Z' u)) S t := by
+    (hW : IsCompl (Λ : Submodule ℝ (StdSpace ι)) W) (u : EuclideanSpace ℝ ι) :
+    ∃ w : ℝ → StdSpace ι, (∀ᶠ s in 𝓝[S] t,
+        w s ∈ W ∧ toEuclideanLin (Z t) u + w s ∈ LinearMap.range (toEuclideanLin (Z s))) ∧
+      HasDerivWithinAt (fun s ↦ stdForm ι (toEuclideanLin (Z t) u) (w s))
+        (stdForm ι (toEuclideanLin (Z t) u) (toEuclideanLin Z' u)) S t := by
   obtain ⟨K, hKZ, hK⟩ := exists_mul_eq_one_and_ker_toEuclideanLin_eq
     (LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq hΛ) (hΛ ▸ hW)
   have hB := (hasDerivWithinAt_matrix_const K S t).matrix_mul hd
@@ -309,58 +327,34 @@ theorem hasDerivWithinAt_stdForm_of_add_mem_range {Z : ℝ → Matrix (ι ⊕ ι
   have hKv : toEuclideanLin K (toEuclideanLin (Z t) u) = u := by
     rw [← LinearMap.comp_apply, ← toLpLin_mul_same, hKZ, toLpLin_one, LinearMap.id_apply]
   set v := toEuclideanLin (Z t) u
-  -- Near `t`, `w s` is `Z s (K Z s)⁻¹ u - v`: both lie in `W` and move `v` into `range (Z s)`.
-  have heq : (fun s ↦ stdForm ι v (w s)) =ᶠ[𝓝[S] t]
-      fun s ↦ stdForm ι v (toEuclideanLin (Z s * (K * Z s)⁻¹) u - v) := by
-    filter_upwards [hw, hB.eventually_isUnit_matrix hB₀] with s ⟨hwW, hwΛ⟩ hs
-    congr 1
-    set y := toEuclideanLin (Z s * (K * Z s)⁻¹) u
-    have hyΛ : y ∈ LinearMap.range (toEuclideanLin (Z s)) :=
-      ⟨toEuclideanLin (K * Z s)⁻¹ u, by rw [← LinearMap.comp_apply, ← toLpLin_mul_same]⟩
-    have hyW : y - v ∈ W := by
-      rw [← hK, LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply, ← toLpLin_mul_same,
-        ← Matrix.mul_assoc,
-        mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hs), hKv, toLpLin_one, LinearMap.id_apply,
-        sub_self]
-    have h0 := Submodule.disjoint_def.1
-      (isCompl_range_toEuclideanLin_of_isUnit_mul hK hs).disjoint _
-      (sub_mem hwΛ hyΛ) (by convert sub_mem hwW hyW using 1; abel)
-    rw [sub_eq_zero] at h0
-    rw [← h0, add_sub_cancel_left]
-  have h0 : stdForm ι v (w t) = stdForm ι v (toEuclideanLin (Z t * (K * Z t)⁻¹) u - v) := by
-    rw [hw₀, hKZ, inv_one, Matrix.mul_one, sub_self]
-  refine HasDerivWithinAt.congr_of_eventuallyEq ?_ heq h0
-  -- Read `ω₀(v, ·)` on the frames as a sum over entries, and differentiate it.
-  have hH := (hasDerivWithinAt_matrix_const ((Z t)ᵀ * -J ι ℝ) S t).matrix_mul
-    (hd.matrix_mul hBinv)
-  have hf := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ ↦
-    (HasDerivWithinAt.fun_sum (u := Finset.univ) fun j _ ↦
-      (hH.matrix_elem i j).mul_const (u.ofLp j)).const_mul (u.ofLp i)
-  convert hf using 1
-  · funext s
-    simp only [v, map_sub, SymplecticForm.self_eq_zero, sub_zero,
-      stdForm_toEuclideanLin_toEuclideanLin]
-    simp [dotProduct, mulVec]
+  -- The frames `Z s (K Z s)⁻¹` of `range (Z s)` take `u` to `v + w s`, with `w s ∈ W`.
+  refine ⟨fun s ↦ toEuclideanLin (Z s * (K * Z s)⁻¹) u - v, ?_, ?_⟩
+  · filter_upwards [ContinuousWithinAt.eventually_isUnit_matrix hB.matrix_continuousWithinAt hB₀]
+    with s hs
+    refine ⟨?_, add_sub_cancel v _ ▸ ⟨toEuclideanLin (K * Z s)⁻¹ u, ?_⟩⟩
+    · rw [← hK, LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply, ← toLpLin_mul_same,
+        ← Matrix.mul_assoc, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hs), hKv,
+        toLpLin_one, LinearMap.id_apply, sub_self]
+    · rw [← LinearMap.comp_apply, ← toLpLin_mul_same]
   · -- The term from the derivative of `(K Z s)⁻¹` is tangent to `Λ`, which is isotropic.
     have hiso : (stdForm ι).IsIsotropic (LinearMap.range (toEuclideanLin (Z t))) :=
       hΛ ▸ Λ.isLagrangian.isIsotropic
-    set D := -((K * Z t)⁻¹ * (K * Z') * (K * Z t)⁻¹)
-    have h0 := SymplecticForm.isIsotropic_iff.1 hiso v ⟨u, rfl⟩ _ ⟨toEuclideanLin D u, rfl⟩
-    trans u.ofLp ⬝ᵥ (((Z t)ᵀ * -J ι ℝ * (Z' * (K * Z t)⁻¹ + Z t * D)) *ᵥ u.ofLp)
-    · rw [← stdForm_toEuclideanLin_toEuclideanLin, hKZ, inv_one, Matrix.mul_one, map_add,
-        LinearMap.add_apply, toLpLin_mul_same, LinearMap.comp_apply]
-      simp only [v] at h0 ⊢
-      rw [map_add, h0, add_zero]
-    · simp [dotProduct, mulVec]
+    have h0 (x : EuclideanSpace ℝ ι) : stdForm ι v (toEuclideanLin (Z t) x) = 0 :=
+      SymplecticForm.isIsotropic_iff.1 hiso v ⟨u, rfl⟩ _ ⟨x, rfl⟩
+    have h := hasDerivWithinAt_stdForm_toEuclideanLin v (hd.matrix_mul hBinv) u
+    rw [hKZ, inv_one, Matrix.mul_one, map_add, LinearMap.add_apply, toLpLin_mul_same,
+      LinearMap.comp_apply] at h
+    simpa only [map_add, map_sub, h0, add_zero, SymplecticForm.self_eq_zero, sub_zero] using h
 
 open scoped Classical in
 /-- **Robbin and Salamon's crossing form through a complement.** For a family `Λ` of Lagrangians,
 a subspace `W` and a vector `v`, the derivative within `S` at `t` of `s ↦ ω₀(v, w s)`, where
 `w s` is the vector of `W` with `v + w s ∈ Λ s`, that is, `P_s v - v` for the projection `P_s`
-onto `Λ s` along `W`. Where `Λ s` and `W` are not complementary, `w s` is taken to be `0`. For a
-differentiable frame `Z` of `Λ` and a complement `W` of `Λ t`, it is the frame form
-`lagrangianCrossingForm (Z t) Z'` (`complementCrossingForm_eq_lagrangianCrossingForm`), so it
-does not depend on `W`. -/
+onto `Λ s` along `W`. Where `Λ s` and `W` are not complementary, `w s` is taken to be `0`. Any
+path `w` with these properties near `t` gives the same derivative
+(`complementCrossingForm_eq_derivWithin`). For a differentiable frame `Z` of `Λ` and a complement
+`W` of `Λ t`, it is the frame form `lagrangianCrossingForm (Z t) Z'`
+(`complementCrossingForm_eq_lagrangianCrossingForm`), so it does not depend on `W`. -/
 noncomputable def complementCrossingForm (Λ : ℝ → ℒ ι) (W : Submodule ℝ (StdSpace ι))
     (S : Set ℝ) (t : ℝ) (v : StdSpace ι) : ℝ :=
   derivWithin (fun s ↦ stdForm ι v
@@ -376,6 +370,26 @@ theorem complementCrossingForm_def (Λ : ℝ → ℒ ι) (W : Submodule ℝ (Std
         (if h : IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W then
           (Λ s : Submodule ℝ (StdSpace ι)).projection W h v - v else 0)) S t :=
   (rfl)
+
+omit [DecidableEq ι] in
+/-- The crossing form through a complement `W` is computed by any path `w` with `w s ∈ W` and
+`v + w s ∈ Λ s` for `s` near `t` in `S`, where `Λ s` and `W` are complementary: it is the
+derivative within `S` at `t ∈ S` of `s ↦ ω₀(v, w s)`. -/
+theorem complementCrossingForm_eq_derivWithin {Λ : ℝ → ℒ ι} {S : Set ℝ} {t : ℝ}
+    {v : StdSpace ι} {w : ℝ → StdSpace ι}
+    (hw : ∀ᶠ s in 𝓝[S] t, IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W ∧ w s ∈ W ∧
+      v + w s ∈ (Λ s : Submodule ℝ (StdSpace ι)))
+    (ht : t ∈ S) :
+    complementCrossingForm Λ W S t v = derivWithin (fun s ↦ stdForm ι v (w s)) S t := by
+  rw [complementCrossingForm_def]
+  refine Filter.EventuallyEq.derivWithin_eq_of_mem ?_ ht
+  filter_upwards [hw] with s ⟨hc, hwW, hwΛ⟩
+  -- The projection of `v = (v + w s) + (-w s)` onto `Λ s` along `W` is `v + w s`.
+  have hP : (Λ s : Submodule ℝ (StdSpace ι)).projection W hc v = v + w s := by
+    conv_lhs => rw [← add_neg_cancel_right v (w s)]
+    rw [map_add, Submodule.projection_apply_of_mem_left hc hwΛ,
+      (Submodule.projection_apply_eq_zero_iff hc).2 (neg_mem hwW), add_zero]
+  simp only [hc, ↓reduceDIte, hP, add_sub_cancel_left]
 
 /-- **The crossing form through a complement is the frame form** ([RobbinSalamon1993],
 Theorem 1.1 (1) and (2)). Let `Z` be a frame of a family `Λ` of Lagrangians near `t` in `S`,
@@ -393,25 +407,14 @@ theorem complementCrossingForm_eq_lagrangianCrossingForm {Λ : ℝ → ℒ ι}
     complementCrossingForm Λ W S t (toEuclideanLin (Z t) u) =
       lagrangianCrossingForm (Z t) Z' V u := by
   have hZt : LinearMap.range (toEuclideanLin (Z t)) = Λ t := hZ.self_of_nhdsWithin ht
-  obtain ⟨K, hKZ, hK⟩ := exists_mul_eq_one_and_ker_toEuclideanLin_eq
-    (LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq hZt) (hZt ▸ hW)
-  have hB₀ : IsUnit (K * Z t) := by rw [hKZ]; exact isUnit_one
-  rw [complementCrossingForm_def, lagrangianCrossingForm_apply]
-  refine (hasDerivWithinAt_stdForm_of_add_mem_range hd hZt hW u ?_ ?_).derivWithin hS
-  · filter_upwards [hZ,
-      ((hasDerivWithinAt_matrix_const K S t).matrix_mul hd).eventually_isUnit_matrix hB₀]
-      with s hs hu
-    have hc : IsCompl (Λ s : Submodule ℝ (StdSpace ι)) W :=
-      hs ▸ isCompl_range_toEuclideanLin_of_isUnit_mul hK hu
-    simp only [hc, ↓reduceDIte]
-    rw [hs]
-    refine ⟨?_, ?_⟩
-    · rw [← neg_mem_iff, neg_sub, ← Submodule.projection_eq_self_sub_projection]
-      exact Submodule.projection_apply_mem _ _
-    · rw [add_sub_cancel]
-      exact Submodule.projection_apply_mem _ _
-  · simp only [hW, ↓reduceDIte]
-    rw [Submodule.projection_apply_of_mem_left hW (hZt ▸ ⟨u, rfl⟩), sub_self]
+  obtain ⟨w, hw, hder⟩ := exists_hasDerivWithinAt_stdForm_of_isCompl hd hZt hW u
+  rw [lagrangianCrossingForm_apply, ← hder.derivWithin hS]
+  refine complementCrossingForm_eq_derivWithin ?_ ht
+  have hinj := LagrangianGrassmannian.injective_toEuclideanLin_of_range_eq hZt
+  filter_upwards [hZ, hw, ContinuousWithinAt.eventually_isCompl_range_toEuclideanLin
+    hd.matrix_continuousWithinAt hinj (hZt ▸ hW)]
+    with s hs ⟨hwW, hwΛ⟩ hc
+  exact ⟨hs ▸ hc, hwW, hs ▸ hwΛ⟩
 
 end Complement
 

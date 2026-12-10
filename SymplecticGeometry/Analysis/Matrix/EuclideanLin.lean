@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Matrix.EuclideanLin
+import TauCeti.LinearAlgebra.LinearMap.Comp
+import SymplecticGeometry.Topology.Instances.Matrix
 
 /-!
 # Linear maps of matrices on Euclidean space
@@ -16,7 +18,7 @@ identifies its underlying continuous linear map. This file gives the same identi
 underlying linear equivalence, read as a linear map. It also identifies the continuous linear
 maps of Tau Ceti's `Matrix.UnitaryGroup.toLinearIsometryEquiv A`, for a unitary matrix `A`, and
 of its inverse. Finally, it relates left inverses of a rectangular matrix to complements of its
-image.
+image, and shows that such a complement stays one when the matrix moves continuously.
 
 ## Main results
 
@@ -30,6 +32,9 @@ image.
   complement `W` of its image, a left inverse with kernel `W`;
   `Matrix.isCompl_range_toEuclideanLin_of_isUnit_mul`: conversely, if `K` has kernel `W` and
   `K * Z` is invertible, the image of `Z` is a complement of `W`.
+* `ContinuousWithinAt.eventually_isCompl_range_toEuclideanLin`: for a continuous family `Z` of
+  matrices with `Z t` injective, a complement of the image of `Z t` stays a complement of the
+  image of `Z x` for `x` near `t`.
 -/
 
 public section
@@ -90,25 +95,33 @@ theorem exists_mul_eq_one_and_ker_toEuclideanLin_eq {Z : Matrix m n 𝕜}
 theorem isCompl_range_toEuclideanLin_of_isUnit_mul {K : Matrix n m 𝕜} {Z : Matrix m n 𝕜}
     (hK : LinearMap.ker (toEuclideanLin K) = W) (hu : IsUnit (K * Z)) :
     IsCompl (LinearMap.range (toEuclideanLin Z)) W := by
-  have hu' := (isUnit_iff_isUnit_det _).1 hu
-  have hinv (x : EuclideanSpace 𝕜 n) :
-      toEuclideanLin (K * Z)⁻¹ (toEuclideanLin (K * Z) x) = x := by
-    rw [← LinearMap.comp_apply, ← toLpLin_mul_same, nonsing_inv_mul _ hu', toLpLin_one,
-      LinearMap.id_apply]
-  refine ⟨Submodule.disjoint_def.2 ?_, Submodule.codisjoint_iff_exists_add_eq.2 fun z ↦ ?_⟩
-  · rintro _ ⟨a, rfl⟩ ha
-    have hKa : toEuclideanLin (K * Z) a = 0 := by
-      rw [toLpLin_mul_same, LinearMap.comp_apply, ← LinearMap.mem_ker, hK]
-      exact ha
-    rw [← hinv a, hKa, map_zero, map_zero]
-  · refine ⟨toEuclideanLin (Z * (K * Z)⁻¹ * K) z, z - toEuclideanLin (Z * (K * Z)⁻¹ * K) z,
-      ⟨toEuclideanLin ((K * Z)⁻¹ * K) z, ?_⟩, hK ▸ ?_, add_sub_cancel _ _⟩
-    · simp only [toLpLin_mul_same, LinearMap.comp_apply]
-    · rw [LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply, ← toLpLin_mul_same,
-        ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu', Matrix.one_mul, sub_self]
+  have hb : Function.Bijective (toEuclideanLin (K * Z)) := by
+    rw [← toLinearMap_toLinearEquiv_toEuclideanCLE _ ((isUnit_iff_isUnit_det _).1 hu).ne_zero]
+    exact LinearEquiv.bijective _
+  rw [toLpLin_mul_same] at hb
+  exact hK ▸ (LinearMap.bijective_comp_iff.1 hb).2.1
 
 end LeftInverse
 
 end Matrix
+
+open Matrix in
+open scoped Topology in
+/-- Let `Z` be a family of matrices, continuous within `s` at `t`, such that `Z t` acts
+injectively on `EuclideanSpace`. A complement `W` of the image of `Z t` is a complement of the
+image of `Z x` for the points `x` of `s` near `t`. -/
+theorem ContinuousWithinAt.eventually_isCompl_range_toEuclideanLin {α 𝕜 m n : Type*} [RCLike 𝕜]
+    [TopologicalSpace α] [Finite m] [Fintype n] [DecidableEq n]
+    {W : Submodule 𝕜 (EuclideanSpace 𝕜 m)} {Z : α → Matrix m n 𝕜} {s : Set α} {t : α}
+    (hZ : ContinuousWithinAt Z s t) (hinj : Function.Injective (toEuclideanLin (Z t)))
+    (hW : IsCompl (LinearMap.range (toEuclideanLin (Z t))) W) :
+    ∀ᶠ x in 𝓝[s] t, IsCompl (LinearMap.range (toEuclideanLin (Z x))) W := by
+  classical
+  have := Fintype.ofFinite m
+  obtain ⟨K, hKZ, hK⟩ := exists_mul_eq_one_and_ker_toEuclideanLin_eq hinj hW
+  have hc : ContinuousWithinAt (fun x ↦ K * Z x) s t :=
+    ((continuous_const.matrix_mul continuous_id).tendsto _).comp hZ
+  filter_upwards [hc.eventually_isUnit_matrix (by rw [hKZ]; exact isUnit_one)] with x hx
+  exact isCompl_range_toEuclideanLin_of_isUnit_mul hK hx
 
 end
