@@ -20,11 +20,10 @@ For `w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)`, `quadraticPerturbation w` is the 
 `z ↦ ∑ i, w (.inl i) * z i + ∑ e, w (.inr e) * zᵢ zⱼ` on `EuclideanSpace ℂ σ`, with `e = s(i, j)`
 running over the unordered pairs. It is the family of perturbations, of degree at most two and
 with no constant term, that the library uses to make the derivative of a function transverse to
-zero: in the local step of Giroux's Lemma 14 [Giroux2017, Section B], whose real estimate is the
-real form, due to J.-P. Mohsen (arXiv:1307.0837, Section 6), of the quantitative Sard theorem of
-[Donaldson1999, Section 5], and in the derivative step of Donaldson's construction of Lefschetz
-pencils [Donaldson1999]. Giroux's proof of Lemma 14 perturbs by the linear terms
-`∑ⱼ wⱼ zⱼ` only; the quadratic terms are the library's addition.
+zero: in the local step of Giroux's Lemma 14 [Giroux2017, Section B], and in the derivative
+step of Donaldson's construction of Lefschetz pencils [Donaldson1999]. Giroux's proof of
+Lemma 14 perturbs by the linear terms `∑ⱼ wⱼ zⱼ` only; the quadratic terms are the library's
+addition.
 
 The quadratic part is `½ ∑ᵢⱼ Aᵢⱼ zᵢ zⱼ` for the symmetric matrix `A = quadraticPerturbationMatrix w`
 with `A i i = 2 * w (.inr s(i, i))` and `A i j = w (.inr s(i, j))` for `i ≠ j`: `A` is the
@@ -74,8 +73,6 @@ isometry, and the file compares the two sizes in both directions.
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999].
-* J.-P. Mohsen, *Transversalité quantitative en géométrie symplectique : sous-variétés et
-  hypersurfaces*, arXiv:1307.0837, Section 6.
 -/
 
 public section

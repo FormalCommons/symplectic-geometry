@@ -38,11 +38,13 @@ open ball of radius `δ` would lie in the `t`-thickening of the zero set of `Q`,
 
 This is the real counterpart of the algebraic part of the proof of
 `SymplecticGeometry.exists_infDist_iUnion_image_ge`, Auroux's avoidance estimate [Auroux2000],
-where the measure bound for complex tubes is replaced by the real bound above. The library uses
-it for the local step of Giroux's Lemma 14 [Giroux2017, Section B], where Giroux appeals to the
-quantitative Sard theorem of [Donaldson1999, Section 5] in its real form, due to J.-P. Mohsen
-(arXiv:1307.0837, Section 6); this file gives the real estimate that step needs by the algebraic
-route above instead of by Mohsen's argument.
+where the measure bound for complex tubes is replaced by the real bound above. In the library it
+is the avoidance step of the real transversality estimate in the local step of Giroux's Lemma 14
+[Giroux2017, Section B]. Giroux obtains that estimate from the quantitative Sard theorem of
+[Donaldson1999, Section 5] in its real form, due to J.-P. Mohsen (arXiv:1307.0837, Section 6).
+`GaussianDel/Transverse.lean` proves it instead by an algebraic route: the bad parameters lie
+near the images of real rational maps, and this file gives a small parameter that stays away
+from all of those images.
 
 ## References
 
