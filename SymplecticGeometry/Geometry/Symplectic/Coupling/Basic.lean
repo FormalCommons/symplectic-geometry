@@ -390,6 +390,7 @@ private theorem contMDiff_segmentMap (s t : Set.Icc a b) :
     ContMDiff ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) ∞
       (segmentMap P s t) :=
   contMDiff_id.prodMap (contMDiff_const.convexComb contMDiff_const contMDiff_id)
+
 /-! Tau Ceti's moment maps are stated for left actions. The circle acts on the left on the total
 space and on `P × [a, b]` by the maps of its right actions, `z • x = x • z`, which is possible as
 `Circle` is commutative; on `P × [a, b]` the right action is that of the first factor, the
