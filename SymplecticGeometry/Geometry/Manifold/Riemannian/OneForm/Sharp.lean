@@ -15,7 +15,7 @@ On a finite-dimensional manifold `M` whose tangent bundle carries a smooth Riema
 `g`, a smooth real one-form `a` defines the smooth vector field `a♯` characterised by
 `g(a♯, v) = a(v)`, the musical "sharp" of `a` (`TauCeti.SmoothForm.sharp`). Its value at each
 point is Tau Ceti's pointwise metric dual `TauCeti.RoughForm.metricDual`, and its smoothness is
-Tau Ceti's `TauCeti.IsSmoothForm.contMDiff_metricDual`; this file bundles the two into a smooth
+Tau Ceti's `TauCeti.SmoothForm.contMDiff_metricDual`; this file bundles the two into a smooth
 section of the tangent bundle, the type that Tau Ceti's `TauCeti.vectorFieldDerivation` takes.
 
 The file `OneForm/Flat.lean` goes the other way, from vector fields to one-forms, and the two
@@ -61,9 +61,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The smooth vector field `a♯` metrically dual to a smooth real one-form `a`: at each point
 `x` it is the tangent vector `w` with `g_x(w, v) = a_x(v)` for every tangent vector `v`. -/
 def sharp (a : SmoothForm I M ℝ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
-  ⟨RoughForm.metricDual a.val, by
-    have : IsManifold I ((∞ : ℕ∞ω) + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
-    exact a.isSmoothForm.contMDiff_metricDual⟩
+  ⟨RoughForm.metricDual a.val, a.contMDiff_metricDual⟩
 
 /-- The value of the sharp of `a` at `x` is the metric dual of `a` at `x`. -/
 @[simp]
