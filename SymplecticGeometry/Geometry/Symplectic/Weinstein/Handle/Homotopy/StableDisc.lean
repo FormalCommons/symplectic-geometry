@@ -534,6 +534,26 @@ structure StableDiscHomotopy (ω : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) �
 
 namespace IsWeinsteinStructure
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+/-- If a diffeotopy `χ` fixes every point outside `C₀`, and every function of a family `ft` maps
+`C₀ ∪ C₁` into `T`, then so does every function of the family continued by `ft 1 ∘ χ_t⁻¹`. -/
+private theorem image_collaredConcat_symm_timeSlice_subset {χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M}
+    {C₀ C₁ : Set M} {T : Set ℝ} {ft : unitInterval → M → ℝ}
+    (hχC₀ : ∀ t, ∀ x ∉ C₀, χ (t, x) = x) (hHC : ∀ s, ∀ w ∈ C₀ ∪ C₁, ft s w ∈ T)
+    (t : unitInterval) :
+    collaredConcat ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t '' (C₀ ∪ C₁) ⊆ T := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
+  · rw [hs]
+    exact hHC s x hx
+  · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
+    refine hHC 1 _ ?_
+    by_cases hx₀ : x ∈ C₀
+    · rw [← Diffeotopy.symm_timeSlice_apply]
+      exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem (hχC₀ s) hx₀)
+    · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
+      exact hx
+
 /-- **The normal form of a Weinstein structure near a disc in a stable set.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
 embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
@@ -763,18 +783,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
         rwa [← hx] at h
       · rwa [χ.symm_apply_eq_self_iff.2 (hχZ s x h)]
   · -- The barrier on `C₀ ∪ C₁`.
-    dsimp only -- the projections of the homotopy built above
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
-    · rw [hs]
-      exact hHC s x hx
-    · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
-      refine hHC 1 _ ?_
-      by_cases hx₀ : x ∈ C₀
-      · rw [← Diffeotopy.symm_timeSlice_apply]
-        exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem (hχC₀ s) hx₀)
-      · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
-        exact hx
+    exact image_collaredConcat_symm_timeSlice_subset hχC₀ hHC t
 
 end IsWeinsteinStructure
 
