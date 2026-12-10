@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.Basic
 
-import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import TauCeti.Analysis.SpecialFunctions.SmoothLowerTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -157,8 +157,9 @@ theorem bridgeWidth_pos (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) : 0 < bridgeWidt
 of the second stage of the bridge family lie in `(0, δ / 200]`. -/
 theorem sub_sub_bridgeWidth_mul_mem_Ioc (hδ : 0 < δ) {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :
     δ / 200 - (δ / 200 - bridgeWidth δ M) * smoothTransition x ∈ Ioc 0 (δ / 200) :=
-  have h := smoothTransition.sub_mul_mem_Icc (bridgeWidth_le δ M) x
-  ⟨(bridgeWidth_pos hδ hM).trans_le h.1, h.2⟩
+  have h := (uIcc_of_ge (bridgeWidth_le δ M)).le
+    (TauCeti.add_sub_mul_smoothTransition_mem_uIcc (δ / 200) (bridgeWidth δ M) x)
+  ⟨by linarith [bridgeWidth_pos hδ hM, h.1], by linarith [h.2]⟩
 
 /-- **The glued bridge family** over the cylinder of radius `δ`, for `ℓ` from `7 δ` to
 `ℓ₁ = 2 ℓ₀`, made of bridge leaves (`SymplecticGeometry.bridgeLeaf`). With
@@ -317,8 +318,9 @@ theorem isConvexShapeAt_bridgeFamily {L ℓ₀ M ℓ r : ℝ}
   · -- The first stage, raised at least to `t₀`.
     rw [bridgeFamily_of_le h15]
     refine isConvexShapeAt_bridgeLeaf_sqrtAddLeaf hL hδ ⟨hℓ₇, h15⟩ ?_ hr
-    exact (smoothTransition.add_mul_mem_Icc (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
-      (by linarith) hδ.le (by linarith)) _).1
+    exact ((uIcc_of_le (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
+      (by linarith) hδ.le (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ _)).1
   -- Beyond the first stage, the leaf is that of its stage on `(δ, ∞)`, a neighbourhood of `r`.
   have hev {f g : ℝ → ℝ} (h : EqOn f g (Ioi δ)) : f =ᶠ[𝓝 r] g :=
     Filter.eventuallyEq_of_mem (Ioi_mem_nhds hr) h
@@ -407,8 +409,9 @@ theorem exists_eqOn_bridgeFamily_struweShape {L ℓ₀ M ℓ : ℝ} (hL : 0 ≤ 
   rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
   · -- At `δ` the leaf `sqrtAddLeaf L δ ℓ` is `δ / 8 + ℓ`, below the raised shape `≥ 65 δ / 8`.
     rw [bridgeFamily_of_le h15]
-    have ht := (smoothTransition.add_mul_mem_Icc (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL hδ.le (by linarith)) ((ℓ - 7 * δ) / (δ / 2))).1
+    have ht := ((uIcc_of_le (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL hδ.le (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - 7 * δ) / (δ / 2)))).1
     have hA : sqrtAddLeaf L δ ℓ δ = δ / 8 + ℓ := by
       rw [sqrtAddLeaf_of_le hL hδ.le (by linarith)]
       simp
@@ -489,8 +492,9 @@ theorem bridgeFamily_eq_sqrt_of_le {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
   rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
   · -- The cutoff region of `sqrtAddLeaf` ends at `(2 + L) δ ≤ r`, and `t ≤ t₁`.
     rw [bridgeFamily_of_le h15]
-    have ht := (smoothTransition.add_mul_mem_Icc (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL.le hδ.le (by linarith)) ((ℓ - 7 * δ) / (δ / 2))).2
+    have ht := ((uIcc_of_le (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL.le hδ.le (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - 7 * δ) / (δ / 2)))).2
     exact bridgeLeaf_eq_sqrt hδ ⟨by positivity, by linarith⟩ hrδ (by linarith)
       (sqrtAddLeaf_of_ge hL hδ (by linarith))
   · rw [bridgeFamily_of_lt_of_le h15 hℓ]
@@ -517,8 +521,9 @@ theorem bridgeFamily_eq_sqrt {L ℓ₀ M R ℓ r : ℝ} (hL : 0 < L) (hδ : 0 < 
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
   · exact bridgeFamily_eq_sqrt_of_le hL hδ hℓ₀ hM F h0 ((le_max_right _ _).trans hr)
   · rw [bridgeFamily_of_lt (by linarith) h0]
-    have ht := (smoothTransition.sub_mul_mem_Icc (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL.le hδ (by linarith)) ((ℓ - ℓ₀) / ℓ₀)).2
+    have ht := ((uIcc_of_ge (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL.le hδ (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - ℓ₀) / ℓ₀))).2
     exact bridgeLeaf_eq_sqrt hδ ⟨hη₀, by linarith⟩ hrδ (by linarith)
       (hFs ℓ ⟨h0.le, hℓ⟩ r hR)
 
@@ -547,8 +552,9 @@ theorem bridgeFamily_le_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 <
   have hr₀' : 0 ≤ r := by linarith
   rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
   · rw [bridgeFamily_of_le h15]
-    have ht := (smoothTransition.add_mul_mem_Icc (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL hδ.le (by linarith)) ((ℓ - 7 * δ) / (δ / 2))).2
+    have ht := ((uIcc_of_le (sub_struweShape_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL hδ.le (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - 7 * δ) / (δ / 2)))).2
     exact Or.inl (key ⟨by positivity, le_rfl⟩ ht
       (by linarith [sqrtAddLeaf_le L hδ.le hℓ₁ hr₀']))
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
@@ -558,8 +564,9 @@ theorem bridgeFamily_le_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 <
   · -- In the last stage the leaf is `F ℓ` where `F ℓ` lies `η₁` above the raised shape, and
     -- otherwise within `3 η₁ / 2` of the raised shape.
     rw [bridgeFamily_of_lt (by linarith) h0]
-    have ht := (smoothTransition.sub_mul_mem_Icc (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL hδ (by linarith)) ((ℓ - ℓ₀) / ℓ₀)).2
+    have ht := ((uIcc_of_ge (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL hδ (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - ℓ₀) / ℓ₀))).2
     refine (bridgeLeaf_le_add_or_eq hη₀ (F ℓ) _ r).imp (fun h ↦ ?_) (⟨h0, ·⟩)
     linarith [struweLineShape_le_two_mul_add hδ hr₀]
 
@@ -582,8 +589,9 @@ theorem bridgeFamily_le_sqrt_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 < L) (hδ : 
   rcases le_or_gt ℓ ℓ₀ with h0 | h0
   · exact Or.inl (bridgeFamily_eq_sqrt_of_le hL hδ hℓ₀ hM F h0 hr).le
   · rw [bridgeFamily_of_lt (by linarith) h0]
-    have ht := (smoothTransition.sub_mul_mem_Icc (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
-      hL.le hδ (by linarith)) ((ℓ - ℓ₀) / ℓ₀)).2
+    have ht := ((uIcc_of_ge (eight_mul_le_bridgeHeight (ℓ₀ := ℓ₀)
+      hL.le hδ (by linarith))).le
+      (TauCeti.add_sub_mul_smoothTransition_mem_uIcc _ _ ((ℓ - ℓ₀) / ℓ₀))).2
     refine (bridgeLeaf_le_add_or_eq hη₀ (F ℓ) _ r).imp (fun h ↦ ?_) (⟨h0, ·⟩)
     linarith [struweLineShape_le_two_mul_add hδ hrδ, eight_mul_le_sqrt_sixtyFour_mul_sq_add ℓ r]
 
