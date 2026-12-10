@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
+import TauCeti.AlgebraicTopology.Singular.Coefficients.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.FundamentalClass
 
 /-!
@@ -27,9 +28,9 @@ are `μ` and `ν` again; then the image of `μ` is `deg f • ν`
 * `TauCeti.IsFundamentalClass.map_eq_or_eq_neg_of_isLocalHomeomorphOn`: the image of `μ` is `ν`
   or `-ν`.
 * `TauCeti.IsFundamentalClass.map_eq_or_eq_neg_of_isLocalHomeomorphOn_unit`: the same for classes
-  with the coefficients `𝟙_ (ModuleCat ℤ)`, by the change of coefficients to `ULift ℤ`
-  (`TauCeti.isFundamentalClass_singularHomologyFunctor_map_app_iff`), which is injective and
-  natural in the space.
+  with the coefficients `𝟙_ (ModuleCat ℤ)`, by the change of coefficients to `ULift ℤ` along
+  `TauCeti.uliftIntIso` (`TauCeti.isFundamentalClass_singularHomologyFunctor_map_app_iff`), which
+  is injective and natural in the space.
 
 ## References
 
@@ -90,8 +91,7 @@ theorem map_eq_or_eq_neg_of_isLocalHomeomorphOn_unit (hE : finrank ℝ E = n)
         (TopCat.ofHom f)).hom μ = ν ∨
       (((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj (𝟙_ (ModuleCat.{0} ℤ))).map
         (TopCat.ofHom f)).hom μ = -ν := by
-  set c : 𝟙_ (ModuleCat.{0} ℤ) ≅ ModuleCat.of ℤ (ULift.{0} ℤ) :=
-    (ULift.moduleEquiv (R := ℤ) (M := ℤ)).symm.toModuleIso
+  set c : 𝟙_ (ModuleCat.{0} ℤ) ≅ ModuleCat.of ℤ (ULift.{0} ℤ) := uliftIntIso.symm
   have hf := map_eq_or_eq_neg_of_isLocalHomeomorphOn hE hF
     ((isFundamentalClass_singularHomologyFunctor_map_app_iff c μ).2 hμ)
     ((isFundamentalClass_singularHomologyFunctor_map_app_iff c ν).2 hν) hfib hs hx
