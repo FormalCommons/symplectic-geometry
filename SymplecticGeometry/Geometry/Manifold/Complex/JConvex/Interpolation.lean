@@ -588,9 +588,9 @@ a boundaryless manifold into a Hausdorff complex manifold modelled on a finite-d
 of `W`, `θ` lies between `φ` and `ψ` everywhere, and, if `φ` has no critical point on `ι '' K`,
 then `θ` has none in `W`. Unlike Proposition 3.26 of Cieliebak–Eliashberg, it does
 not state that `θ` and `φ` have the same 1-jet along `ι`, a lower bound on the modulus of
-convexity of `θ`, a vector field gradient-like for both functions, that a gradient of `θ`
-proportional to that of `φ` along `ι` stays so, or a lower bound on the radial derivative of
-`θ`. -/
+convexity of `θ`, a vector field gradient-like for both functions, that, if the gradient of `ψ`
+is a positive multiple of that of `φ` along `ι` near `K`, then so is that of `θ`, or a lower bound
+on the radial derivative of `θ`. -/
 theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.Boundaryless]
     (h : IsSmoothEmbedding I' 𝓘(ℝ, E) ∞ ι) (hK : IsCompact K)
     (hι : ∀ y ∈ K, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap

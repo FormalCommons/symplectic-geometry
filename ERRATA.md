@@ -1816,8 +1816,8 @@ Weinstein1978.
   or `(1 + γ)² ≤ s`, equal to $-1$ on the cylinder `t = δ²`, `s ≤ 1`, and
   below it inside, with $-1$ a regular value and a target
   reparametrization of the model function near the core. It gives no
-  path from $ar^2 - R^2$. Why no homotopy is planned is in the entry
-  *The surrounding has no homotopy from the given function (Theorem 8.5)*.
+  path from $ar^2 - R^2$. That no homotopy is planned is recorded in the
+  entry *The surrounding has no homotopy from the given function (Theorem 8.5)*.
   The bound (4.1) and clause (iv) have
   their own entry, *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2
   fail far out*.
@@ -1846,6 +1846,30 @@ Weinstein1978.
   the `url` of `references.bib`: the statement of Lemma 2.7.
 - **Issue:** #16188.
 
+### Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the crossings without the factor λ
+
+- **Kind:** `error`.
+- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (c).
+- **Error:** the lemma says that, for every $\lambda > 0$, the crossings
+  $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
+  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, and its proof reduces to
+  $\lambda = 1$ by rescaling. Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$
+  and $S_\lambda(r) = \lambda S_1(r/\lambda)$, the crossings for $\lambda$
+  are $\lambda$ times those for $\lambda = 1$, so the bound fails for
+  $\lambda \ne 1$. For $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the
+  numerical condition holds ($0.5 < 27$), but the crossings are about
+  $0.67$ and $32.3$, both above $4b/(a-c) \approx 0.13$. What the
+  rescaling gives is $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$.
+- **Fix:** the library states no bound on the crossings, so no statement
+  changes. `exists_crossings_quadratic_sqrt`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) places
+  them on either side of a point `r₀` where the quadratic shape is below
+  the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c) from a
+  point below instead of its numerical condition*.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Lemma 4.18 and its proof.
+- **Issue:** #16188.
+
 ### Cieliebak–Eliashberg's Lemma 4.18 (c) from a point below instead of its numerical condition
 
 - **Kind:** `difference`.
@@ -1853,15 +1877,18 @@ Weinstein1978.
 - **Difference:** for $\lambda, b > 0$, $a > c \ge 0$ and
   $2b^2(a+c)^2 < (a-c)^3$, the lemma says that the square-root shape
   $S_\lambda$ and the quadratic shape $Q_\lambda$ meet at exactly two
-  points $\lambda r_{SQ} < \lambda r'_{SQ}$ with
-  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, depending smoothly on $a$, $b$, $c$.
+  points $r_{SQ} < r'_{SQ}$ with $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$,
+  depending smoothly on $a$, $b$, $c$. That bound holds only for
+  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the
+  crossings without the factor λ*.
   `exists_crossings_quadratic_sqrt`
   (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) takes,
   for `c > 0`, a point `r₀ > 0` where the quadratic shape is below the
   square-root one in place of the numerical condition, and gives exactly
   two crossings, one on each side of `r₀`, with the order of the two
   shapes between and outside them. It does not derive such an `r₀` from
-  the numerical condition, does not bound the crossings by `4 ℓ b / (a - c)`,
+  the numerical condition, does not bound the crossings (for the shapes of
+  parameter `ℓ`, the bound that holds is `4 ℓ b / (a - c)`),
   and says nothing on their dependence on `a`, `b`, `c`. Its callers
   supply `r₀` themselves (`quadratic_lt_sqrt_of_mul_sq_le` for the
   constants of Remark 4.20).
