@@ -226,14 +226,12 @@ theorem Function.Even.contDiff_comp_norm {V : Type*} [NormedAddCommGroup V]
     ContDiff ℝ ∞ fun v : V ↦ f ‖v‖
 ```
 
-Both cases rest on Tau Ceti's finite-order Whitney theorem
-(`TauCeti/Analysis/Calculus/ContDiff/Even.lean`): the odd case is
+The even case is Tau Ceti's Whitney theorem with a smooth parameter,
+`ContDiff.exists_contDiff_apply_sq_eq`
+(`TauCeti/Analysis/Calculus/ContDiff/Even/Smooth.lean`), with the parameter
+held fixed. The odd case is Tau Ceti's
 `Function.Odd.exists_contDiff_eq_smul` with $k=\infty$, followed by the even
-case. For the even case, `Function.Even.exists_contDiff_apply_sq_eq` makes
-$g(s)=f(\sqrt s)$ of class $C^k$ on $[0,\infty)$ for every $k$. Hence $g$
-is smooth on $[0,\infty)$, and the library's
-Seeley extension (`Analysis/Calculus/ContDiff/Seeley/Extension.lean`)
-extends it to $\mathbb R$. The third theorem is the first composed with
+case. The third theorem is the first composed with
 `contDiff_norm_sq`. Expected size: 250 lines.
 
 ### `Geometry/Symplectic/Cotangent/Bundle/Rescaling.lean`

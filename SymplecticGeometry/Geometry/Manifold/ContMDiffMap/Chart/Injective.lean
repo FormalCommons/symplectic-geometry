@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import TauCeti.Geometry.Manifold.Diffeomorph.Family
 
 /-!
 # Maps close to an injective immersion are injective
@@ -27,9 +28,11 @@ The proof has a local and a global step.
   (`AntilipschitzWith.add_sub_lipschitzWith`). Chart derivatives are
   jointly continuous in the map and the point, so one ball serves all maps near `g`
   (`ContMDiffMap.exists_mem_nhds_eventually_injOn`).
-* Off the diagonal, `g x ≠ g y`, and evaluation is jointly continuous, so nearby maps still
-  separate nearby pairs. Compactness of `M × M`
-  (`IsCompact.eventually_forall_of_forall_eventually`) glues the two estimates.
+* So the map `(f, x) ↦ (f, f x)` is injective near every point `(g, x)`. Evaluation is jointly
+  continuous in the map and the point (Tau Ceti's
+  `ContMDiffMap.continuous_eval_manifoldWeakWhitney`), and Tau Ceti's
+  `TauCeti.eventually_injective_of_injOn_fst_prodMk`, for families out of the compact space `M`,
+  turns this local injectivity and the injectivity of `g` into injectivity of every map near `g`.
 
 This is the openness of injective immersions of a compact manifold in the `C^1` topology, as in
 M. Hirsch, *Differential Topology*, Chapter 2, §1.
@@ -120,23 +123,15 @@ Hausdorff. -/
 theorem eventually_injective [CompactSpace M] [T2Space N] (hn : 1 ≤ n) {g : C^n⟮I, M; J, N⟯}
     (hg : Injective g) (hg' : ∀ x, Injective (mfderiv I J g x)) :
     ∀ᶠ f : C^n⟮I, M; J, N⟯ in 𝓝 g, Injective f := by
-  have key : ∀ q ∈ (univ : Set (M × M)), ∀ᶠ z : C^n⟮I, M; J, N⟯ × (M × M) in 𝓝 (g, q),
-      z.1 z.2.1 = z.1 z.2.2 → z.2.1 = z.2.2 := by
-    rintro ⟨x, y⟩ -
-    rcases eq_or_ne x y with rfl | hxy
-    · obtain ⟨U, hU, hfU⟩ := exists_mem_nhds_eventually_injOn hn (hg' x)
-      rw [nhds_prod_eq]
-      filter_upwards [prod_mem_prod hfU (prod_mem_nhds hU hU)] with z hz
-      exact fun h ↦ hz.1 hz.2.1 hz.2.2 h
-    · have he (i : M × M → M) (hi : Continuous i) :
-          Continuous fun z : C^n⟮I, M; J, N⟯ × (M × M) ↦ z.1 (i z.2) :=
-        continuous_eval_manifoldWeakWhitney.comp (continuous_fst.prodMk (hi.comp continuous_snd))
-      filter_upwards [((he _ continuous_fst).continuousAt.ne_iff_eventually_ne
-        (he _ continuous_snd).continuousAt).mp (hg.ne hxy)] with z hz h
-      exact absurd h hz
-  filter_upwards [isCompact_univ.eventually_forall_of_forall_eventually
-    (P := fun (f : C^n⟮I, M; J, N⟯) (q : M × M) ↦ f q.1 = f q.2 → q.1 = q.2) key] with f hf a b hab
-  exact hf (a, b) trivial hab
+  refine TauCeti.eventually_injective_of_injOn_fst_prodMk
+    (φ := fun z : C^n⟮I, M; J, N⟯ × M ↦ z.1 z.2)
+    (fun _ ↦ continuous_eval_manifoldWeakWhitney.continuousAt) (fun x ↦ ?_) hg
+  -- The maps near `g` are injective on one neighbourhood `U` of `x`, so the map
+  -- `(f, y) ↦ (f, f y)` is injective on a neighbourhood of `(g, x)`.
+  obtain ⟨U, hU, hfU⟩ := exists_mem_nhds_eventually_injOn hn (hg' x)
+  refine ⟨_, prod_mem_nhds hfU hU, fun a ha b hb hab ↦ ?_⟩
+  obtain ⟨hf, hx⟩ := Prod.mk.inj hab
+  exact Prod.ext hf (ha.1 ha.2 hb.2 (hx.trans (by rw [hf])))
 
 end ContMDiffMap
 
