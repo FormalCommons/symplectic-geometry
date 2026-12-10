@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Norm
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.FirstChernClass
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Additive
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
 
 /-!
@@ -55,7 +55,7 @@ these have the same class
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.firstChernClass_pushforward`). The
 complex bundle of a direct sum of structures is the direct sum of their complex bundles
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.prodFiberEquiv`), and the Whitney formula
-`SymplecticGeometry.Bundle.firstChernClass_prod_of_chartedSpace` ends the proof. This is the
+`TauCeti.firstChernClass_prod_eq_add` ends the proof. This is the
 splitting used, at the level of Chern numbers of a surface, in
 `TauCeti.SmoothEmbedding.adjunction_formula`.
 
@@ -132,7 +132,7 @@ theorem firstChernClass_pullback_eq_add [T2Space M] [SigmaCompactSpace M]
     pushforward_pullbackContMDiffComplexStructure_normalSplitting hdim hJ hf hω,
     TauCeti.firstChernClass_eq_of_fiberwise (φ := ContMDiffComplexStructure.prodFiberEquiv _ _)
       (ContMDiffComplexStructure.continuous_prodFiberEquiv _ G' Gν _ _),
-    firstChernClass_prod_of_chartedSpace I',
+    TauCeti.firstChernClass_prod_eq_add,
     ContMDiffComplexStructure.toContinuousComplexStructure_tangentEquiv_symm,
     toContinuousComplexStructure_contMDiffNormalComplexStructure]
 
