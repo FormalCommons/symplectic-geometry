@@ -12,7 +12,6 @@ import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.Complex.Chart
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!
 # Lifts of holomorphic curves to the blowup, and the complex blowup at a point
@@ -179,7 +178,7 @@ private theorem setOfPred_ne_mem_codiscrete [PreconnectedSpace S]
     (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) u) (hne : ∃ x₁ x₂, u x₁ ≠ u x₂) (p : M) :
     {y | u y ≠ p} ∈ codiscrete S :=
   setOf_ne_mem_codiscrete_of_isPseudoholomorphic (J := ofComplexManifold (Fin (n + 1) → ℂ) M)
-    ((hu.contMDiff (n := 1)).restrictScalars' ℝ) (isPseudoholomorphic_ofComplexManifold_iff.2 hu)
+    hu.contMDiff_real (isPseudoholomorphic_ofComplexManifold_iff.2 hu)
     hne p
 
 /-- Near a point `x` of the fibre over `p₀`, the points of `S` other than `x` are off the fibre,
