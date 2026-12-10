@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.GroupAction
 
 /-!
 # The fibre coordinate of an equivariant trivialization
@@ -16,16 +17,13 @@ Let `P` be a smooth principal `G`-bundle with charted total space
 total space, is `Bundle.Trivialization.manifoldSnd e`, defined for any fibre bundle in
 `FiberBundle/Basic.lean`. It satisfies `θ (x • g) = θ x * g` over the base set of `e`
 (`Bundle.Trivialization.manifoldSnd_op_smul`). This file records a consequence of this identity,
-stated for an arbitrary form, first for any map to `G` that satisfies it near a point:
+stated for an arbitrary form:
 
-* `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_of_eventually_apply_op_smul`: if
-  `f (y • g) = f y * g` for `y` near `x`, and `f` is differentiable at `x` and `x • g`, then at
-  `x` the action of `g` pulls back `f^* η` to `f^* (R_g^* η)`, for every form `η` on `G`, `R_g`
-  being right multiplication by `g`. It is the statement for forms of Tau Ceti's
-  `TauCeti.PrincipalBundle.mfderiv_mfderiv_op_smul_of_eventually_apply_op_smul`, which has the
-  same hypotheses.
-* `Bundle.Trivialization.mpullback_op_smul_mpullback_snd`: the case `f = θ`, at a point over the
-  base set, for `θ` differentiable over the base set of `e`.
+* `Bundle.Trivialization.mpullback_op_smul_mpullback_snd`: if `θ` is differentiable over the base
+  set of `e`, then at a point `x` over it the action of `g` pulls back `θ^* η` to `θ^* (R_g^* η)`,
+  for every form `η` on `G`, `R_g` being right multiplication by `g`. It is the case `f = θ` of
+  `TauCeti.mpullback_op_smul_mpullback_of_eventually_apply_op_smul`, which holds for any map `f`
+  to `G`, on any manifold with a right action of `G`, with `f (y • g) = f y * g` near `x`.
 
 Applied to `θ` through `Bundle.Trivialization.manifoldSnd_op_smul`, Tau Ceti's
 `TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul` gives the
@@ -53,31 +51,6 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [Group G] [ContMDiffMul IG 1 G]
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
-
-namespace TauCeti.PrincipalBundle
-
-/-- Let `f` be a map from the total space to the group, differentiable at `x` and at `x • g`, which
-turns the right action by `g` into right multiplication by `g` near `x`: `f (y • g) = f y * g`.
-At `x`, the action of `g` pulls back `f^* η` to `f^* (R_g^* η)`, for every form `η` on `G`, where
-`R_g` is right multiplication by `g`. -/
-theorem mpullback_op_smul_mpullback_of_eventually_apply_op_smul {F : Type*} [AddCommGroup F]
-    [Module ℝ F] [TopologicalSpace F] [ContinuousAdd F] [ContinuousConstSMul ℝ F] {k : ℕ}
-    {f : ManifoldTotalSpace G P → G} {x : ManifoldTotalSpace G P} (g : G)
-    (hf : MDifferentiableAt (IB.prod IG) IG f x)
-    (hf' : MDifferentiableAt (IB.prod IG) IG f (op g • x))
-    (hfg : ∀ᶠ y in 𝓝 x, f (op g • y) = f y * g) (η : RoughForm IG G F k) :
-    mpullback (IB.prod IG) (IB.prod IG) (fun y : ManifoldTotalSpace G P ↦ op g • y)
-      (mpullback (IB.prod IG) IG f η) x =
-      mpullback (IB.prod IG) IG f (mpullback IG IG (fun w : G ↦ w * g) η) x := by
-  have hsmul : MDifferentiableAt (IB.prod IG) (IB.prod IG)
-      (fun y : ManifoldTotalSpace G P ↦ op g • y) x :=
-    (contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero
-  have hmul : MDifferentiableAt IG IG (fun w : G ↦ w * g) (f x) :=
-    (contMDiff_mul_right (I := IG) (n := 1) (a := g) _).mdifferentiableAt one_ne_zero
-  have heq : f ∘ (fun y ↦ op g • y) =ᶠ[𝓝 x] (fun w : G ↦ w * g) ∘ f := hfg
-  rw [← mpullback_comp_at hsmul hf', heq.mpullback_eq, mpullback_comp_at hf hmul]
-
-end TauCeti.PrincipalBundle
 
 namespace Bundle.Trivialization
 
@@ -109,10 +82,7 @@ theorem mpullback_op_smul_mpullback_snd {F : Type*} [AddCommGroup F] [Module ℝ
         (TauCeti.mpullback IG IG (fun w : G ↦ w * g) η) x := by
   have hS := e.open_baseSet.preimage
     ((FiberBundle.continuous_proj G P).comp (ManifoldTotalSpace.homeomorph G P).symm.continuous)
-  have hgx : ((ManifoldTotalSpace.homeomorph G P).symm (op g • x)).proj ∈ e.baseSet := by
-    simpa [ManifoldTotalSpace.homeomorph_symm_smul] using hx
-  refine PrincipalBundle.mpullback_op_smul_mpullback_of_eventually_apply_op_smul g (hθ _ hx)
-    (hθ _ hgx) ?_ η
+  refine TauCeti.mpullback_op_smul_mpullback_of_eventually_apply_op_smul g (hθ _ hx) ?_ η
   filter_upwards [hS.mem_nhds hx] with y hy
   exact e.manifoldSnd_op_smul hy g
 
