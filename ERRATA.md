@@ -626,11 +626,11 @@ Each entry has this form:
   reading. It does not prove the signature theorem.
   `signature_surface` (`Hypersurface/Surface.lean`, namespace
   `SymplecticGeometry.SmoothProjectiveHypersurface`) assumes that identity
-  for the given surface (hypothesis `hsignature`), derives the formula for
-  $\sigma$ from it, and those for $b^\pm$ with the relation $b^++b^-=b_2$,
-  which it proves. It also assumes `d ≠ 0` for all three conclusions,
-  though only those for $b^\pm$ need it (see *Hypersurfaces of degree zero
-  are empty*); #16332 proposes dropping it from the formula for $\sigma$.
+  for the given surface (hypothesis `hsignature`) and derives the formula
+  for $\sigma$ from it, in every degree. `sigPos_sigNeg_surface` (same
+  file) assumes it too, and derives those for $b^\pm$ with the relation
+  $b^++b^-=b_2$, which it proves, for `d ≠ 0` (see *Hypersurfaces of
+  degree zero are empty*).
   The Chern classes, $\chi$ and $b_2$ are proved without the
   hypothesis. A proof of the signature theorem would need cobordism or
   index theory; `DESIGN.md` records the choice under *Departures from the
@@ -655,15 +655,13 @@ Each entry has this form:
   $\chi=d^3-4d^2+6d$ and $\sigma=\tfrac13(4-d^2)d$ do hold for $d=0$, all
   being zero.
 - **Fix:** the library assumes `d ≠ 0` in `bettiNumber_two_surface`,
-  `signature_surface` (`Hypersurface/Surface.lean`),
+  `sigPos_sigNeg_surface` (`Hypersurface/Surface.lean`),
   `bettiNumber_two_threefold`, `bettiNumber_four_threefold`,
   `bettiNumber_three_threefold` (`Hypersurface/Threefold.lean`) and
   `two_mul_surfaceGenus` (`Hypersurface/PlaneCurve.lean`), all in the
   namespace `SymplecticGeometry.SmoothProjectiveHypersurface`. The Chern
-  classes and `eulerChar_surface` are stated for every `d`.
-  `signature_surface` takes `d ≠ 0` for all three of its equations,
-  although only those for $b^\pm$ need it; #16332 proposes dropping it
-  from the equation for $\sigma$. The
+  classes, `eulerChar_surface` and the formula for $\sigma$
+  (`signature_surface`) are stated for every `d`. The
   counterexamples are the Fermat hypersurfaces of degree zero, which are
   empty (`instIsEmpty` in `Hypersurface/Basic.lean`): the surface has
   $b_2=0\neq-2$ (`bettiNumber_two_fermat_zero`) and $b^+=0\neq-1$

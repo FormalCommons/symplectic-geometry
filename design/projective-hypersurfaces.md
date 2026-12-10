@@ -607,11 +607,12 @@ hypersurfaces*.
   $c_1=(4-d)\,\iota^*h$, $c_2=(d^2-4d+6)\,(\iota^*h)^2$;
   `eulerChar_surface`: $\chi=d^3-4d^2+6d$.
 - `bettiNumber_two_surface`: $b_2=d^3-4d^2+6d-2$, from `bettiNumber_middle`.
-- `signature_surface`: with `σ` the signature above and `q` the quadratic
-  form of the intersection form, and the hypothesis
-  `3 * σ = ⟨c₁ ⌣ c₁, [X]⟩ - 2 * ⟨c₂, [X]⟩`, the three equations
-  $3\sigma=(4-d^2)d$, $3b^+=d^3-6d^2+11d-3$ and $3b^-=2d^3-6d^2+7d-3$ in
-  `ℤ`, the page's formulas with the denominators cleared.
+- `signature_surface`: with `σ` the signature above and the hypothesis
+  `3 * σ = ⟨c₁ ⌣ c₁, [X]⟩ - 2 * ⟨c₂, [X]⟩`, the equation $3\sigma=(4-d^2)d$
+  in `ℤ`, for every `d`; `sigPos_sigNeg_surface`: with the same hypothesis,
+  `q` the quadratic form of the intersection form and `d ≠ 0`, the equations
+  $3b^+=d^3-6d^2+11d-3$ and $3b^-=2d^3-6d^2+7d-3$ in `ℤ`. These are the
+  page's formulas with the denominators cleared.
 
 ### `Geometry/Manifold/Projectivization/Hypersurface/Threefold.lean`
 
