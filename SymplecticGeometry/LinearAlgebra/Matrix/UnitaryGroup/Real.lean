@@ -39,7 +39,6 @@ Tau Ceti's unitary part `Subgroup.unitaryPart` of the complex orthogonal group
 * `Matrix.UnitaryGroup.orthogonalComplexMatrix_mem_realSubgroup`: the image of a real
   orthogonal matrix under `TauCeti.orthogonalComplexMatrix` lies in it.
 * `Matrix.UnitaryGroup.isClosed_realSubgroup`: it is closed.
-* `Matrix.UnitaryGroup.map_re_conjTranspose_mul_self`: `Re (Uᴴ U) = 1` for a unitary `U`.
 
 ## References
 
@@ -127,12 +126,6 @@ variable (ι) in
 theorem isClosed_realSubgroup : IsClosed (realSubgroup ι : Set (unitaryGroup ι ℂ)) := by
   rw [realSubgroup_def]
   exact Subgroup.isClosed_unitaryPart TauCeti.GLOrthogonal.isClosed
-
-/-- The real part `Re (Uᴴ U)` of the Gram matrix of a unitary matrix is the identity. -/
-theorem map_re_conjTranspose_mul_self (U : unitaryGroup ι ℂ) :
-    ((U : Matrix ι ι ℂ)ᴴ * U).map Complex.re = 1 := by
-  rw [← star_eq_conjTranspose, Unitary.star_mul_self_of_mem U.property,
-    Matrix.map_one _ Complex.zero_re Complex.one_re]
 
 end Matrix.UnitaryGroup
 

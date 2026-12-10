@@ -227,13 +227,11 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
     (orientationAt_normalIioOpensOrientation _).symm
   simp only [he, iff_true] at hprod
   -- Moving the last vector to the front has sign `(-1) ^ n`, and negating it one more sign.
-  have hsign : B'.orientation = -(Units.map (Int.castRingHom ℝ).toMonoidHom
-      (Equiv.Perm.sign (finRotate (n + 1))) • B.orientation) := by
-    rw [Module.Basis.orientation_neg_single, Module.Basis.orientation_reindex,
-      Orientation.reindex_perm]
-  rw [sign_finRotate, Nat.add_sub_cancel] at hsign
+  have hsign : B'.orientation = -((-1 : ℝˣ) ^ n • B.orientation) := by
+    rw [Module.Basis.orientation_neg_single, ← Fin.cycleRange_last,
+      Module.Basis.orientation_reindex_cycleRange, Fin.val_last]
   rcases Nat.even_or_odd n with hn | hn
-  · rw [hn.neg_one_pow, map_one, one_smul] at hsign
+  · rw [hn.neg_one_pow, one_smul] at hsign
     rw [Manifold.Orientation.orientationSign_of_isOrientationReversingAt, hn.add_one.neg_one_pow]
     rw [Manifold.Orientation.isOrientationReversingAt_iff_of_basis B₀ B hB, ho]
     have h : B.orientation = -B'.orientation := by
@@ -241,8 +239,7 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
     rw [h]
     exact hprod.trans (hspec.trans
       (neg_inj (G := Orientation ℝ (TangentSpace (𝓡∂ (n + 1)) (c p)) (Fin (n + 1)))).symm)
-  · have hu : Units.map (Int.castRingHom ℝ).toMonoidHom (-1 : ℤˣ) = -1 := by ext; simp
-    rw [hn.neg_one_pow, hu, Module.Ray.neg_units_smul, one_smul,
+  · rw [hn.neg_one_pow, Module.Ray.neg_units_smul, one_smul,
       neg_neg (G := Orientation ℝ (TangentSpace (𝓡∂ (n + 1)) (c p)) (Fin (n + 1)))] at hsign
     rw [Manifold.Orientation.orientationSign_of_isOrientationPreservingAt, hn.add_one.neg_one_pow]
     rw [Manifold.Orientation.isOrientationPreservingAt_iff_of_basis B₀ B hB, ho, ← hsign]
