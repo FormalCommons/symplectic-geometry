@@ -2489,8 +2489,9 @@ complete target and a function on the whole half-space.
 - **Files:** `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`
   (the subtypes of taming and of compatible structures of
   `TauCeti.SmoothAlmostComplexStructure I M` for a nondegenerate `ω` are
-  contractible in Tau Ceti's `frameTopology`, by the contraction along Tau
-  Ceti's Cayley path and its restriction to the compatible structures; the
+  contractible in Tau Ceti's `frameTopology`, by Tau Ceti's
+  `contractibleSpace_tames_frameTopology` and
+  `contractibleSpace_compatible_frameTopology`; the
   spaces of compatible and of taming forms for a fixed structure, and the
   homotopy equivalence $\omega\mapsto J_{g,\omega}$, are stated on part 12's
   `Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpace I)` with its frame topology,
