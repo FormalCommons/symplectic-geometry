@@ -50,8 +50,8 @@ proof.
 
 This is the argument of Bott–Tu, §6, that integration along the fibre commutes with `d`, and their
 reduction of the projection formula to a product. Bott–Tu state both results for forms with
-compact vertical support and a fibre that need not be compact; here the fibre is closed and every
-smooth form is integrated.
+compact vertical support and a fibre that need not be compact; here the fibre is compact, and
+boundaryless for the commutation with `d`, and every smooth form is integrated.
 
 ## Main results
 

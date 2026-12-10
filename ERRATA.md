@@ -169,7 +169,7 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-### Fibre integrals over closed fibres only
+### Fibre integrals over compact fibres only
 
 - **Kind:** `difference`.
 - **Where:** [BottTu1982], §6, integration along the fibre, its
@@ -180,15 +180,18 @@ Each entry has this form:
   and prove that it commutes with $d$ and satisfies the projection formula
   for oriented bundles and forms whose support is compact in the vertical
   direction, so that the fibre need not be compact. The library treats only
-  a closed fibre, compact and boundaryless, and integrates every smooth
-  form: `TauCeti.MapFiber.Atlas.fiberIntegral`,
+  a compact fibre, and integrates every smooth form: `TauCeti.MapFiber.Atlas.fiberIntegral`,
   `TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv` and
   `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`, and on a product
   `SymplecticGeometry.prodFiberIntegral`,
   `SymplecticGeometry.prodFiberIntegral_mextDeriv` and
   `SymplecticGeometry.prodFiberIntegral_wedge_mpullback_fst`, all with
-  `[CompactSpace F]`. Stokes's theorem on the closed fibre takes the place
-  of the support condition. The case of a non-compact fibre is in neither
+  `[CompactSpace F]`. Only the two results on $d$,
+  `fiberIntegral_mextDeriv` and `prodFiberIntegral_mextDeriv`, also take
+  the fibre to be boundaryless (`[BoundarylessManifold J F]`): there
+  Stokes's theorem on the closed fibre takes the place of the support
+  condition. The other four allow a fibre with boundary, which goes beyond
+  the source and needs no entry. The case of a non-compact fibre is in neither
   the library nor its design (`design/fiber-integration.md`, *Closed
   fibre*); the page needs only compact fibres, since its total spaces are
   compact. The sign convention, base vectors first, is the one the design
