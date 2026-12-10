@@ -272,7 +272,8 @@ theorem tangentRepresentationOneZero_mkTangentMap (k : K) (y : GroupLieAlgebra I
   have := D.contMDiffSMul_fiberDistribMulAction
   let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
   -- This is Tau Ceti's isotropy action at `[1, z₀]`, for `z₀ = 0`, on which `k` acts linearly.
-  rw [tangentRepresentationOneZero_apply, mkTangentMap_apply, mkTangentMap_apply]
+  rw [tangentRepresentationOneZero_apply, mkTangentMap_apply, mkTangentMap_apply,
+    BalancedProduct.mfderiv_mk_toRightTranslation]
   refine (BalancedProduct.mfderiv_smul_mfderiv_quotientMk_rightTranslation_one (I := I)
     (IZ := 𝓘(ℝ, A × V)) (F := F) k (smul_zero (A := A × V) k) _).trans ?_
   rw [D.mfderiv_fiberDistribMulAction_const_smul, adjointRepresentation_apply]

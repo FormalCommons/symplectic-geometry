@@ -148,11 +148,12 @@ theorem mem_ker_mfderiv_mk_one_zero_iff [I.Boundaryless]
   have := D.contMDiffSMul_fiberDistribMulAction
   let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
   -- `K` fixes `0 ∈ A × V`, and the image of its Lie algebra in `𝔤` is `𝔥`.
+  rw [BalancedProduct.mfderiv_mk_toRightTranslation]
   refine LinearMap.mem_ker.trans
     ((BalancedProduct.mfderiv_quotientMk_rightTranslation_one_eq_zero_iff (I := I)
       (IZ := 𝓘(ℝ, A × V)) (F := F) (fun k ↦ smul_zero k) u).trans ?_)
   rw [tangentSpaceProdEquiv_apply, ← D.range_groupLieAlgebraMap_subtype]
-  exact and_comm.trans (and_congr Iff.rfl (Submodule.mem_bot ℝ).symm)
+  exact and_comm.trans (and_congr LinearMap.mem_range.symm (Submodule.mem_bot ℝ).symm)
 
 
 /-! ### The descended form, read on `G × (A × V)` -/

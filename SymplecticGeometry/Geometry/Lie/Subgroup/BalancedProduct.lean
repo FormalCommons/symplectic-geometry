@@ -15,27 +15,20 @@ import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 
 /-!
-# The vertical directions of the projection `G × Z → G ×_K Z`
+# The projection `G × Z → G ×_K Z`
 
 Let `G` be a finite-dimensional real Lie group, `K` a closed subgroup with a Lie group structure
 for which it acts smoothly on `G` by left multiplication, and `Z` a manifold on which `K` acts
 smoothly. Tau Ceti's `TauCeti.Geometry.Lie.Subgroup.BalancedProduct` makes the balanced product
 `G ×_K Z`, the quotient of `G × Z` by `h • (g, z) = (g h⁻¹, h • z)`, a smooth manifold
 (`TauCeti.BalancedProduct.rightTranslationChartedSpace`) for which the projection
-`π : (g, z) ↦ [g, z]` is a submersion. This file describes the kernel of `dπ`.
+`π : (g, z) ↦ [g, z]` is a submersion. This file states that on `G × Z`, studies the lifts of
+equivariant maps to `G ×_K Z`, and gives exponential coordinates near `[1, z]`.
 
 The balanced product is Hausdorff when `K` is closed and acts continuously on a Hausdorff `Z`
 (Tau Ceti's `TauCeti.BalancedProduct.instT2SpaceRightTranslation`), and second countable when
 `G` and `Z` are and `K` acts on `Z` by homeomorphisms
 (`TauCeti.BalancedProduct.instSecondCountableTopologyRightTranslation`).
-
-The kernel of `dπ` at a point is the tangent space of its `K`-orbit, spanned by the fundamental
-vector fields of the diagonal action (Tau Ceti's
-`TauCeti.BalancedProduct.ker_mfderiv_quotientMk_rightTranslation`). By Tau Ceti's
-`Subgroup.RightTranslation.fundamentalVectorField_prod_apply`, the fundamental vector field of
-`ξ ∈ Lie(K)` at `(g, z)` is `((-ξ')^L(g), ξ_Z(z))`, where `ξ'` is the image of `ξ` in `Lie(G)` and
-`(-ξ')^L` the left-invariant vector field of `-ξ'`. So the kernel of `dπ` at `(g, z)` consists of
-these vectors.
 
 For a `K`-equivariant map `ι : Z → M` to a `G`-manifold, the lift `[g, z] ↦ g • ι z`
 (`TauCeti.BalancedProduct.liftRightTranslation`) is smooth at `[g, z]` when `ι` is smooth at `z`:
@@ -66,11 +59,11 @@ tangent space at `[1, z]`. So the inverse function theorem applies again.
 
 ## Main results
 
-* `TauCeti.BalancedProduct.mem_ker_mfderiv_mk_toRightTranslation_iff`: on `G × Z`, a tangent
-  vector at `(g, z)` is vertical exactly when it is `((-ξ')^L(g), ξ_Z(z))` for some `ξ ∈ Lie(K)`.
 * `TauCeti.BalancedProduct.surjective_mk_toRightTranslation`,
   `TauCeti.BalancedProduct.isSubmersion_mk_toRightTranslation`: on `G × Z`, the projection is a
   surjective smooth submersion.
+* `TauCeti.BalancedProduct.mfderiv_mk_toRightTranslation`: its differential is that of Tau Ceti's
+  quotient map.
 * `TauCeti.BalancedProduct.contMDiffAt_liftRightTranslation`: the lift of an equivariant map is
   smooth at `[g, z]` when the map is smooth at `z`.
 * `TauCeti.BalancedProduct.mdifferentiableAt_liftRightTranslation`: the lift is differentiable
@@ -128,29 +121,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K] [ContMDiffSMul 𝓘(ℝ, F) I ∞ K G]
   [ContMDiffSMul 𝓘(ℝ, F) IZ ∞ K Z]
 
-/-- **The vertical directions of `G × Z → G ×_K Z`.** A tangent vector at `(g, z)` lies in the
-kernel of the differential of `(g, z) ↦ [g, z]` exactly when it is `((-ξ')^L(g), ξ_Z(z))` for
-some `ξ` in the Lie algebra of `K`, where `ξ'` is the image of `ξ` in `Lie(G)`, `(-ξ')^L` is the
-left-invariant vector field of `-ξ'`, and `ξ_Z` is the fundamental vector field of `ξ` on `Z`. -/
-theorem mem_ker_mfderiv_mk_toRightTranslation_iff (g : G) (z : Z)
-    (v : TangentSpace (I.prod IZ) (g, z)) :
-    letI := rightTranslationChartedSpace K Z I IZ F
-    v ∈ (mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
-      (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) (g, z)).ker ↔
-      ∃ ξ : GroupLieAlgebra 𝓘(ℝ, F) K,
-        v = (mulInvariantVectorField (-K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ξ) g,
-          fundamentalVectorField IZ ξ z) := by
-  let _ := rightTranslationChartedSpace K Z I IZ F
-  -- `K.RightTranslation` is `G` with the same charts and `K.toRightTranslation` is the identity,
-  -- so the map is the projection of `K.RightTranslation × Z` onto the balanced product, and its
-  -- kernel is the orbit tangent space at `(g, z)`.
-  refine (SetLike.ext_iff.1
-    (ker_mfderiv_quotientMk_rightTranslation (K.toRightTranslation g, z)) v).trans
-    ((InfinitesimalAction.mem_orbitTangent_iff _ _).trans (exists_congr fun ξ ↦ ?_))
-  rw [InfinitesimalAction.fundamental_apply]
-  exact Subgroup.RightTranslation.fundamentalVectorField_prod_apply (I := I) (IZ := IZ) ξ
-    (K.toRightTranslation g, z) ▸ eq_comm
-
 /-- The projection `(g, z) ↦ [g, z]` from `G × Z` onto the balanced product `G ×_K Z` is a smooth
 submersion. -/
 theorem isSubmersion_mk_toRightTranslation :
@@ -160,6 +130,19 @@ theorem isSubmersion_mk_toRightTranslation :
   -- `K.RightTranslation` is `G` with the same charts and `K.toRightTranslation` is the identity,
   -- so the map is Tau Ceti's quotient map of `K.RightTranslation × Z`.
   isSubmersion_quotientMk_rightTranslation
+
+/-- The differential of the projection `(g, z) ↦ [g, z]` from `G × Z` at `(g, z)` is that of
+Tau Ceti's quotient map of `K.RightTranslation × Z` at `(g, z)`. -/
+theorem mfderiv_mk_toRightTranslation (g : G) (z : Z) :
+    letI := rightTranslationChartedSpace K Z I IZ F
+    mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
+        (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) (g, z) =
+      mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
+        (Quotient.mk (MulAction.orbitRel K (K.RightTranslation × Z)))
+        (K.toRightTranslation g, z) :=
+  -- `K.RightTranslation` is `G` with the same charts and `K.toRightTranslation` is the identity,
+  -- so the two maps and the two points are the same.
+  rfl
 
 section Lift
 
@@ -392,9 +375,14 @@ theorem isLocalDiffeomorphAt_mk_mulInvariantExp [T2Space G] (hj : Injective j)
     exact (hπ.contMDiff.mdifferentiableAt (by simp)).hasMFDerivAt
   -- The derivative `(w, q) ↦ (j w, q)` of `φ`, followed by `P`, is bijective: it is Tau Ceti's
   -- tangent coordinates `tangentEquivOfIsCompl` at the fixed point `z`.
-  have hbij : Bijective (P.comp (j.prodMap (ContinuousLinearMap.id ℝ EZ))) :=
-    (congrArg Bijective (funext (tangentEquivOfIsCompl_apply (F := F) (IZ := IZ) hz hj hcompl))).mp
-      (tangentEquivOfIsCompl F (IZ := IZ) hz (φ := j.toLinearMap) hj hcompl).bijective
+  have hbij : Bijective (P.comp (j.prodMap (ContinuousLinearMap.id ℝ EZ))) := by
+    have hP : P = mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
+        (Quotient.mk (MulAction.orbitRel K (K.RightTranslation × Z)))
+        (K.toRightTranslation 1, z) := mfderiv_mk_toRightTranslation 1 z
+    rw [hP]
+    -- `tangentEquivOfIsCompl_apply` gives `dq (j w, q)`, the value of the composite at `(w, q)`.
+    exact (congrArg Bijective (funext (tangentEquivOfIsCompl_apply (F := F) (IZ := IZ) hz hj
+      hcompl))).mp (tangentEquivOfIsCompl F (IZ := IZ) hz (φ := j.toLinearMap) hj hcompl).bijective
   -- `hbij` is about `P` on the tangent space at `(1, z)`, the chain rule about the tangent space
   -- at `φ (0, z)`; both are `E × EZ` by definition, so `exact` closes the goal.
   exact isLocalDiffeomorphAt_of_bijective_mfderiv (f := π ∘ φ)
