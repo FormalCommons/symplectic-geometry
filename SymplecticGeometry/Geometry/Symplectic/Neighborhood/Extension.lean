@@ -374,18 +374,16 @@ private theorem smoothExtendAlong_eq_extendFormula
             (hc₁.compatibleAt (f₁ q)).isCompl_map_sup_normalComplement)
         (hc₁.isNondegenerate.symplecticFormAt (f₁ q)).nondegenerate x =
         pairMap σ₀ hc₁ S₁ q x := by
-    rw [← sub_eq_zero]
-    refine (hc₁.isNondegenerate.symplecticFormAt (f₁ q)).separatingLeft _ fun y ↦ ?_
+    refine ((LinearMap.BilinForm.eq_leftAdjoint_iff _ x _).2 fun y ↦ ?_).symm
     have h := ContinuousLinearMap.apply_bilinAdjoint_apply (β₀ := σ₀.flat (f₀ q))
       (hc₁.isNondegenerate.isInvertible_flat (f₁ q)) (backMap hc₁ S₁ q) x y
     simp only [SmoothTwoForm.flat_apply, backMap, projRange, ContinuousLinearMap.comp_apply,
       LinearMap.coe_toContinuousLinearMap'] at h
-    simp only [map_sub, LinearMap.sub_apply, LinearMap.BilinForm.apply_leftAdjoint,
-      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Submodule.subtype_apply, hb', Submodule.coe_projectionOnto_apply,
       SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt, SmoothForm.bilinFormAt_apply]
-    rw [pairMap, sub_eq_zero]
-    exact h.symm
+    rw [pairMap]
+    exact h
   refine ContinuousLinearMap.ext fun v ↦ ?_
   have h := LinearMap.congr_fun ((hc₀.compatibleAt (f₀ q)).extendAlong_def
     (hc₁.compatibleAt (f₁ q)) b

@@ -379,8 +379,8 @@ private theorem apply_corr {x y : V₀} (hy : y ∈ (W₀ ⊓ ω₀.orthogonal W
     ω₀ y (corr hJ₀ hJ₁ b x) =
       ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate y)
         (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x) := by
-  rw [← ω₁.toBilinForm_apply, LinearMap.BilinForm.apply_leftAdjoint, toBilinForm_apply, corr,
-    Submodule.coe_inclusion, apply_projectionOnto_inf hJ₀ hy]
+  rw [ω₁.apply_leftAdjoint, toBilinForm_apply, corr, Submodule.coe_inclusion,
+    apply_projectionOnto_inf hJ₀ hy]
 
 variable {b} (hb : ∀ x y : W₀, ω₁ (b x) (b y) = ω₀ x y)
 include hb
@@ -398,8 +398,7 @@ private theorem apply_coe_mapJ (w : W₀) (x : V₀) :
     ω₁ (b w) (mapJ hJ₀ hJ₁ b x) = ω₀ w x := by
   have h₁ :
       ω₁ (b w) (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x) = ω₀ w x := by
-    rw [← ω₁.neg_eq, ← ω₁.toBilinForm_apply, LinearMap.BilinForm.apply_leftAdjoint,
-      toBilinForm_apply, backMap_apply_coe, ω₀.neg_eq]
+    rw [← ω₁.neg_eq, ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe, ω₀.neg_eq]
   have h₂ : ω₁ (b w) (b (corr hJ₀ hJ₁ b x)) = 0 := by
     rw [hb]
     exact mem_orthogonal_iff.1 (corr_mem hJ₀ hJ₁ b x) w w.property
@@ -414,14 +413,13 @@ private theorem mapJ_apply_mapJ {x x' : V₀}
         (b (corr hJ₀ hJ₁ b x')) =
       ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)
         (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') := by
-    rw [← ω₁.toBilinForm_apply, LinearMap.BilinForm.apply_leftAdjoint, toBilinForm_apply,
-      backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx]
+    rw [ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx]
   have f₂ : ω₁ (b (corr hJ₀ hJ₁ b x))
         (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') =
       ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)
         (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') := by
-    rw [← ω₁.neg_eq, ← ω₁.toBilinForm_apply, LinearMap.BilinForm.apply_leftAdjoint,
-      toBilinForm_apply, backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx', ω₁.neg_eq]
+    rw [← ω₁.neg_eq, ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe,
+      apply_corr hJ₀ hJ₁ b hx', ω₁.neg_eq]
   have f₃ : ω₁ (b (corr hJ₀ hJ₁ b x)) (b (corr hJ₀ hJ₁ b x')) = 0 := by
     rw [hb]
     exact mem_orthogonal_iff.1 (corr_mem hJ₀ hJ₁ b x') _ (corr hJ₀ hJ₁ b x).property
