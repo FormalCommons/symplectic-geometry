@@ -188,8 +188,8 @@ Each entry has this form:
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
   space*.
 - **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
-  that $\mathrm{Sp}(2n)/\mathrm{U}(n)\cong\mathcal{S}_n$, and does not name
-  the category; the identification can be read as a bijection, a
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are isomorphic, and
+  does not name the category; the identification can be read as a bijection, a
   homeomorphism or a diffeomorphism. The milestone
   `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
   states that the stabilizer of `basePoint` in
