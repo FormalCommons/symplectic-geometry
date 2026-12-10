@@ -17379,10 +17379,11 @@ above stands as it is.
 *Lemma 12.7 (i) (note of the review of #14234).* The route uses row
 19l3 at the top, not Lemma 12.7, so the design does not rest on item 1
 of *What row 20 needs of one step*, nor on the remark of *Normal forms
-of homotopies* that Lemmas 12.5–12.7 serve only Chapter 14. The book was
-not at hand here either, and no difference between it and either account
-has been shown, so `ERRATA.md` gets no entry; item 1 stays marked as
-coming from the maintainer's comment.
+of homotopies* that Lemmas 12.5–12.7 serve only Chapter 14. Read with
+one constant on both ends, Lemma 12.7 (i) is false: see the entry
+*Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends*
+in `ERRATA.md`. Item 1 stays marked as coming from the maintainer's
+comment.
 
 - **Row 19i4** (refactor; `Handle/Homotopy/Function.lean` and
   `Analysis/SpecialFunctions/SmoothTransition/Basic.lean`). Two

@@ -177,7 +177,7 @@ Each entry has this form:
   structures that agree up to scaling on a subset; the book invokes the
   lemma in the proof of Theorem 13.6, for *Passage between Stein and
   Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`,
-  and in Chapter 14.
+  in Chapter 14, and in the proof of Theorem 15.1 (§15.2).
 - **Error:** on a product cobordism $W = [a,d]\times\Sigma$ with
   $\varphi(r,x) = r$ and $W' = ([a,b]\cup[c,d])\times\Sigma$, the lemma
   lifts a path $W'_t$ of Weinstein structures on $W'$ with function
@@ -214,8 +214,8 @@ Each entry has this form:
   which keeps the given homotopy as it is below a regular collar and is
   the starting structure scaled by $e^{Ct}$ above it: the reading with a
   constant for each end, equal to $1$ at the lower one. Whether the uses
-  of Lemma 12.7 in the proof of Theorem 13.6 and in Chapter 14 need only
-  that reading was not checked.
+  of Lemma 12.7 in the proof of Theorem 13.6, in Chapter 14 and in the
+  proof of Theorem 15.1 (§15.2) need only that reading was not checked.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: §12.2, the definition before Lemma 12.5,
   Lemma 12.7 and its proof.
