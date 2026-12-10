@@ -315,6 +315,39 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017.
 
+### The isotropic neighbourhood theorem reads the normal isomorphism through a lift
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-manifolds.md`, *Isotropic neighbourhood
+  theorem*.
+- **Difference:** the plan takes, over the diffeomorphism $\varphi$, a
+  symplectic isomorphism $\Phi:E_0\to E_1$ of the vector bundles
+  $E_j=(TQ_j)^{\omega_j}/TQ_j$, smooth as a map of bundles. The library
+  builds no bundle structure on these quotients.
+  `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`
+  takes $\Phi$ as a family of linear symplectomorphisms of the fibres,
+  Tau Ceti's `SymplecticForm.ReducedSpace` with its form
+  `SymplecticForm.reduction`, together with a family of linear maps
+  $L_q:T_{f_0(q)}M_0\to T_{f_1(\varphi(q))}M_1$ that is smooth as a section
+  of the bundle of linear maps between the pull-backs of the tangent
+  bundles, carries $(TQ_0)^{\omega_0}$ into $(TQ_1)^{\omega_1}$, and
+  induces $\Phi$: $\Phi_q[v]=[L_qv]$. The smoothness of $\Phi$ is only
+  read through $L$. Choosing smooth complements of $TQ_j$ in
+  $(TQ_j)^{\omega_j}$ and of $(TQ_0)^{\omega_0}$ in $TM_0|_{Q_0}$ would
+  lift every smooth bundle isomorphism to such an $L$, so the two
+  hypotheses should agree (`design/symplectic-neighbourhoods.md`,
+  *Reduced normal bundles are given by smooth lifts*); the library proves
+  neither this lifting nor the converse. The conclusion is the plan's:
+  $d\psi$ maps $(TQ_0)^{\omega_0}$ into $(TQ_1)^{\omega_1}$ and induces
+  $\Phi$ on the quotients.
+- **Compared with:** the plan; and Cieliebak2010, Theorem 6.10 and
+  Corollary 6.13, read in the copy that `references.bib` links, which
+  ask only that the two quotient bundles be isomorphic as symplectic
+  vector bundles, for a compact submanifold of one manifold with two
+  forms, and conclude with no condition on $d\psi$. McDuffSalamon2017,
+  Exercise 3.4.18, was not read.
+- **Issue:** #16201.
+
 ### The page and the plan's sign page use opposite signs
 
 - **Kind:** `difference`.
