@@ -39,10 +39,10 @@ is the Euler class `o.eulerClass` of the oriented normal bundle
 (`dualClass_neg`).
 
 The class is defined through one chosen normalized tube, which
-`exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf` records. For `u` in the
+`exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf` records. For `u` in the
 degree `r = finrank ℝ P` of the rank, with coefficients `R, M : ModuleCat k` and `R` projective
 over `k`, it does not depend on the choice of tube: `relDualClassOf_eq_of_isNormalizedTube`, in
-`DualClass/Slice.lean`, where `singularCohomologyMap_excisionMap_relDualClassOf` states that
+`DualClass/Slice.lean`, where `singularCohomologyMap_tubePairMap_relDualClassOf` states that
 property for every normalized tube.
 
 ## Main definitions

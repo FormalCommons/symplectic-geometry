@@ -143,12 +143,11 @@ theorem relDualClassOf_singularCohomologyRealImage (f : SmoothEmbedding I J ∞ 
           ).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) (finrank ℝ P)) := by
   let := f.normalSpaceFiberBundle hn hdim
   obtain ⟨W, Φ, hΦ, h⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf
       (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ) (M := ModuleCat.of ℤ (ULift.{0} ℤ)) f hn hdim
       hf
   refine relDualClassOf_eq_of_isNormalizedTube f hn hdim hf hΦ ?_
-  rw [← TopPair.singularCohomologyRealImage_naturality_apply]
-  exact (congrArg _ (h _ u)).trans (TopPair.singularCohomologyRealImage_naturality_apply _ _ _)
+  rw [← TopPair.singularCohomologyRealImage_naturality_apply, h]
 
 /-- **The real relative dual class of a normally oriented submanifold.** For a smooth embedding
 `f : Z → X` with closed range and an orientation `o` of its normal bundle, of rank `r`, the class
@@ -362,7 +361,7 @@ theorem singularKronecker_realRelDualClass_relClass_of_hasFDerivAt
           (hτ ▸ SmoothSimplex.range_toSSetObjEquiv_δ_subset_compl σ hU hφσ hφ
             (singleton_subset_iff.2 h0))) 1) = -1 := by
   obtain ⟨W, Φ, hΦ, -⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf
       (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ) (M := ModuleCat.of ℤ (ULift.{0} ℤ)) f hn hdim
       hf
   -- The inclusion `(B, B ∖ {0}) ⟶ (ℝ², ℝ² ∖ {0})`.
