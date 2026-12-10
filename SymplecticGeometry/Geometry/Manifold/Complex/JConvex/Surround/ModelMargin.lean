@@ -130,7 +130,10 @@ from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core. Near t
   inside; Step 5 of the proof of Theorem 8.5: the smoothed maximum of the standard function and
   a convex function of the level; Proposition 3.38: a convex function of a function with
   `J`-convex levels, here on a compact set of `M`; Theorem 4.2 (iv): the `J`-convexity of the
-  bent hypersurface for a complex structure close to the standard one.
+  bent hypersurface for a complex structure close to the standard one. That idea is used here
+  only on the bounded part `Ψ ≤ -1` of the handle: as the book states it, on a set that is not
+  bounded, Theorem 4.2 (iv) fails (`ERRATA.md`, the entry on Corollary 4.4 and clause (iv) of
+  Theorems 4.1 and 4.2).
 -/
 
 public section

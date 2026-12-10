@@ -81,7 +81,12 @@ At a point `p₀` of the core `t = 0`, so for `N ≥ 2` both bounds give `∂̄e
   the bound (8.1) and Theorem 4.2 (iv): a function that is `J`-convex with a margin stays
   `J`-convex for an almost complex structure close enough to the standard one; Corollary 4.3,
   for the `J`-convex levels of such a function; and §4.7, on the margin of a level rather than
-  of a function, for the transfer of `IsLeviPosLevelMarginAt` at one point.
+  of a function, for the transfer of `IsLeviPosLevelMarginAt` at one point. Only the idea
+  of Theorem 4.2 (iv) and Corollary 4.3 is used: the results here hold at one point at a time,
+  and claim nothing uniform on a set that is not bounded. As the book states them, with one
+  tolerance on such sets, Theorem 4.2 (iv) fails and the proof of Corollary 4.3 does not follow
+  (`ERRATA.md`, the entries on Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2, and on the
+  proof of Corollary 4.3).
 -/
 
 public section

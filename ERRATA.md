@@ -1093,10 +1093,11 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 - **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
-  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, where
-  `J` is any complex structure on `ℂⁿ` with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`,
-  the bound (4.1), and the sets on which `J`-convexity is claimed are not
-  bounded.
+  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, and
+  §4.7: Propositions 4.33 and 4.34, from which the book proves clause (iv)
+  of both theorems. In each, `J` is any complex structure on `ℂⁿ` with
+  `‖J - i‖_{C²} ≤ c(a, n) γ¹²`, the bound (4.1), and the sets on which
+  `J`-convexity is claimed are not bounded.
 - **Error:** in Theorem 4.1, `Σ` agrees with the level `{a r² - R² = -1}`
   wherever `r ≥ γ`; in Theorem 4.2, `Ψ = a r² - R²` on `Ω_ext ∩ {r ≥ γ}`;
   in Corollary 4.4, `Ψ₀ = a r² - R²` on all of `ℂⁿ`. Each is claimed
@@ -1132,9 +1133,22 @@ Sternberg1977, Thurston1976, Weinstein1978.
     `p` is inside `Ω_ext` and `Ψ = Q` near `p`, and for `T` large the Levi
     form above is negative, so `Ψ` is not `J`-convex at `p`.
   - Corollary 4.4: the same point shows that `Ψ₀ = Q` is not `J`-convex.
+  - Proposition 4.33: its shape is `S r = √(1 + a r²)` for `r ≥ γ`, so its
+    hypersurface `{R = φ(r)}` is the level `{Q = -1}` there, as `Σ` in
+    Theorem 4.1, and the point chosen for Theorem 4.1 (iv) shows that it is
+    not `J`-convex.
+  - Proposition 4.34: here `a = 64`, and each shape `φ_τ` of the family of
+    Proposition 4.27 is `S_τ r = √(64 r² + τ²)` for `τ ≥ 0` and
+    `√(64 r² - τ²)` for `τ < 0` where `r ≥ γ` (Proposition 4.27 (b), with
+    Lemma 4.26 (c)). So each hypersurface `{R = φ_τ(r)}` is a level
+    `{64 r² - R² = v}` there, with `v = ∓τ²`. At `p = (T + i Y, 0)` with
+    `Y = √(64 T² - v)` and `T > γ`, the Levi form above is
+    `63/2 - 2 η Y` in the coorientation by `∇Q`, in which the level is
+    `i`-convex for `J = i`, and it is negative for `T` large. So no level
+    of the family is `J`-convex for all `J` with (4.1).
 
   For every `γ` and every positive `c(a, n)` some `η` gives (4.1), so no
-  choice of the constant saves the three statements. The counterexample was
+  choice of the constant saves the five statements. The counterexample was
   proposed in #16139, after point 6 of the comment of 2 December on
   #13164; each step above was checked here against the source's
   statements. Nothing is claimed for bounded sets.
@@ -1150,10 +1164,13 @@ Sternberg1977, Thurston1976, Weinstein1978.
   it, `IsJOrthogonallyAttached.exists_surround` and
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
-  three statements, nor the bound (4.1).
+  five statements, nor the bound (4.1).
 - **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
-- **Issue:** #16145.
+  copy of the published book at https://d-nb.info/1245792601/34; the
+  bullets on Propositions 4.33 and 4.34 with the authors' version that
+  `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
+  89–90 for Propositions 4.33 and 4.34).
+- **Issue:** #16145, #16262.
 
 ### The corner of the hypersurface in Theorem 4.2
 
@@ -1443,11 +1460,13 @@ Sternberg1977, Thurston1976, Weinstein1978.
   from Proposition 4.30 (iv) with `σ = d/2`, the lower bound for `φ′` that
   concavity gives up to `K δ`. As `d < 1`, this is `d²/32`, and so
   `μ̄ > γ² (a - 1)²/2¹³` there. It is still of order `γ²` for fixed `a`,
-  so the common lower bound `c_a γ⁶` of the four parts, and the tolerance
-  `c (a, n) γ¹²`, stand with a smaller `c_a`. The library uses neither the
-  bound `φ′ > d` nor the book's constant (`design/stein-weinstein.md`,
-  *One bent hypersurface with a margin (#13191)*). Its Struwe piece is that
-  of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
+  so the common lower bound `c_a γ⁶` of the four parts stands with a smaller
+  `c_a`, and so does the tolerance `c (a, n) γ¹²` on a bounded part of the
+  hypersurface. On all of it no tolerance of this form holds (the entry
+  *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out*).
+  The library uses neither the bound `φ′ > d` nor the book's constant
+  (`design/stein-weinstein.md`, *One bent hypersurface with a margin
+  (#13191)*). Its Struwe piece is that of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
   with `K = exp (4 / d ^ 2)`, whose slope at `K δ` is `d / 2`
   (`deriv_struweShape`), as in Lemma 4.31. `isShapeLevelMarginAt_bendLeaf`
   gives it the margin `d ^ 2 / 50` in the scale-free sense of
