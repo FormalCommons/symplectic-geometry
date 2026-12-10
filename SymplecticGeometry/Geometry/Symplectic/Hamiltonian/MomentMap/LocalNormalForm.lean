@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.WeaklyHamiltonian
+import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Nondegenerate
 import SymplecticGeometry.Geometry.Symplectic.Moser.Equivariant
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
@@ -59,12 +59,13 @@ differential at `[1, 0]` is `T`, is such a `Ψ₀`.
 If moreover `μ : M → 𝔤*` is a coadjoint-equivariant moment map of `σ` with `μ x = D.τ`, then `N`
 can be shrunk so that also `μ ∘ Ψ` is the moment map `μ_Y` of the local model
 (`TauCeti.CotangentBundle.balancedProductInducedMomentMap`). Give `N` the restricted action of `G`
-(`TopologicalSpace.Opens.mulActionOfForallSMulMem`). Both `μ ∘ Ψ` and `μ_Y` restricted to `N` are
-equivariant moment maps of `Ψ^* σ = ω|_N`
-(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.mpullback`, from Tau Ceti), so the set where they
-agree is open (`TauCeti.SmoothTwoForm.IsMomentMap.isClopen_setOfPred_eq`). It is `G`-invariant since
-both maps are equivariant, and contains the zero section, where both maps are
-`[g, 0] ↦ Ad*_g (μ x)`; restrict `Ψ` to it (`TopologicalSpace.Opens.imageVal`).
+(`TopologicalSpace.Opens.mulActionOfForallSMulMem`). Then `μ_Y` restricted to `N` is an
+equivariant moment map of `ω|_N = Ψ^* σ`
+(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.mpullback`, from Tau Ceti), and `μ ∘ Ψ` agrees
+with it at `[1, 0]`, where both are `μ x`. Tau Ceti's
+`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.exists_isOpen_forall_apply_eq_of_apply_eq` gives a
+`G`-invariant open set around `[1, 0]` on which they agree; it contains the zero section
+`[g, 0] = g • [1, 0]`. Restrict `Ψ` to it (`TopologicalSpace.Opens.imageVal`).
 
 Finally, at any point `x` of a Hamiltonian `G`-manifold with closed nondegenerate invariant `σ`,
 all the data are found. The stabilizer `G_x` is closed (`TauCeti.isClosed_stabilizer`), hence
@@ -379,34 +380,36 @@ theorem exists_isLocalDiffeomorph_apply_eq_balancedProductInducedMomentMap :
     (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
   obtain ⟨N, Ψ, hΨ, hN0, hNG, hΨG, hΨ0, hΨd, hΨσ⟩ :=
     D.exists_isLocalDiffeomorph_mpullback_eq_balancedProductInducedForm hσc hσ T hTσ hTk hTξ
-  -- On `N`, with the restricted action, `μ ∘ Ψ` and `μ_Y ∘ val` are moment maps of one form.
+  -- On `N`, with the restricted action, `μ_Y ∘ val` is a moment map of `ω|_N = Ψ^* σ`.
   let : MulAction G N := Opens.mulActionOfForallSMulMem hNG
   have hcN := Opens.coe_smul_mulActionOfForallSMulMem hNG
   have : ContMDiffSMul I 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V))) ∞ G N :=
     Opens.contMDiffSMul_of_coe_smul hcN
   have hΨG' (g : G) (y : N) : Ψ (g • y) = g • Ψ y :=
     (congrArg Ψ (Subtype.ext (hcN g y))).trans (hΨG g y (hNG g y y.property))
-  have h₁ := hμ.mpullback hΨ hΨG'
-  rw [hΨσ] at h₁
   have h₂ := (isEquivariantMomentMap_balancedProductInducedForm (hf := D.contMDiff_covectorCLM)
     (hfK := D.covectorCLM_smul) (hσK := D.mpullback_smul_mpullback_snd_constSmooth)
     (hμ := D.isMomentMap_mpullback_snd_constSmooth)).mpullback contMDiff_subtypeVal hcN
-  -- The set where the two agree is open and `G`-invariant; restrict `Ψ` to it.
-  let V : Opens N := ⟨{y | μ (Ψ y) = balancedProductInducedMomentMap G D.covectorCLM_smul y},
-    (h₁.toIsMomentMap.isClopen_setOfPred_eq h₂.toIsMomentMap).isOpen⟩
-  have hVG (g : G) (y : N) (hy : y ∈ V) : g • y ∈ V := by
-    simp only [V, Opens.mem_mk, Set.mem_ofPred_eq] at hy ⊢
-    rw [hΨG', hμ.apply_smul, hcN, balancedProductInducedMomentMap_smul D.covectorCLM_smul, hy]
+  -- At `[1, 0]` both `μ ∘ Ψ` and `μ_Y` are `τ`.
+  let y₀ : N := ⟨_, hN0 1⟩
+  have hzero : μ (Ψ y₀) = balancedProductInducedMomentMap G D.covectorCLM_smul y₀ := by
+    rw [hΨ0, hμ.apply_smul, D.balancedProductInducedMomentMap_mk_zero, hτ]
+  -- So they agree on a `G`-invariant open set around `[1, 0]`; restrict `Ψ` to it.
+  obtain ⟨W, hWo, hW₀, hWG, hW⟩ := hμ.exists_isOpen_forall_apply_eq_of_apply_eq h₂ isOpen_univ
+    (fun y _ ↦ (hΨ y).mdifferentiableAt (by simp)) (fun g y _ ↦ hΨG' g y)
+    (fun y _ v w ↦ by rw [← SmoothForm.eval₂_mpullback _ hΨ, hΨσ]) (Set.mem_univ _) hzero
+  let V : Opens N := ⟨W, hWo⟩
   let N' := Opens.imageVal V
   have hN'N : N' ≤ N := Opens.imageVal_le V
   refine ⟨N', Ψ ∘ Opens.inclusion hN'N, hΨ.comp (contMDiff_inclusion hN'N),
-    fun g ↦ Opens.mem_imageVal.2 ⟨hN0 g, ?_⟩, fun g y ↦ Opens.smul_mem_imageVal hcN hVG g,
+    fun g ↦ Opens.mem_imageVal.2 ⟨hN0 g, ?_⟩, fun g y ↦ Opens.smul_mem_imageVal hcN hWG g,
     fun g y h ↦ hΨG g (Opens.inclusion hN'N y) (hN'N h), fun g h ↦ hΨ0 g (hN'N h),
     fun y ↦ (TauCeti.isLocalDiffeomorph_inclusion hN'N y).comp (hg := hΨd _), ?_,
-    fun ⟨y, hy⟩ ↦ (Opens.mem_imageVal.1 hy).2⟩
-  · -- The zero section: there both maps are `Ad*_g τ`.
-    simp only [V, Opens.mem_mk, Set.mem_ofPred_eq]
-    rw [hΨ0, hμ.apply_smul, D.balancedProductInducedMomentMap_mk_zero, hτ]
+    fun ⟨y, hy⟩ ↦ hW _ (Opens.mem_imageVal.1 hy).2⟩
+  · -- `[g, 0] = g • [1, 0]`.
+    have hg : (⟨_, hN0 g⟩ : N) = g • y₀ := Subtype.ext <| by
+      rw [hcN, BalancedProduct.smul_mk_toRightTranslation, mul_one]
+    simpa only [V, Opens.mem_mk, hg] using hWG g _ hW₀
   · rw [← SmoothForm.mpullback_mpullback _ _ (contMDiff_inclusion hN'N) hΨ, hΨσ,
       SmoothForm.mpullback_inclusion_mpullback_subtypeVal]
 
