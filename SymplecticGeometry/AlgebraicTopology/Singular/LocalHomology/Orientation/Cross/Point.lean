@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 
 /-!
 # The cross product of local homology classes with the class of a point
@@ -173,8 +174,7 @@ theorem eq_one_of_localHomologyCross_tmul_zsmul_eq {E F : Type} [NormedAddCommGr
   apply (hw.linearEquiv (singularHomologyComplZeroIso (finrank_prod_eq_succ hE hF h))).injective
   rw [hw.linearEquiv_apply, hw.linearEquiv_apply, one_smul]
   refine Eq.trans ?_ hc
-  rw [    show r.val ⊗ₜ (c • v.val) = c • (r.val ⊗ₜ[ℤ] v.val) from
-      map_zsmul (TensorProduct.mk ℤ _ _ r.val) c v.val, map_zsmul]
+  rw [TensorProduct.tmul_zsmul, map_zsmul]
 
 end SymplecticGeometry
 
