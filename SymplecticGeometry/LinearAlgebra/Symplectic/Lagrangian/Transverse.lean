@@ -33,9 +33,9 @@ Write `ℒ ι` for the Lagrangian Grassmannian of the standard model `(StdSpace 
   `fromRows X Y` is `graphY S` iff `Y` is invertible and `S = X Y⁻¹`.
 * `SymplecticGeometry.LagrangianGrassmannian.coe_smul_graphY`: a symplectic matrix with blocks
   `A, B, C, D` maps `graphY S` to the span of the frame `fromRows (A S + B) (C S + D)`.
-* `SymplecticGeometry.LagrangianGrassmannian.graphY_eq_unitaryFrame`: a unitary frame of
-  `graphY S`, the unitary frame `unitaryOfFrame` of the Lagrangian frame `fromRows S 1`
-  (`SymplecticGeometry.isLagrangian_range_fromRows_one`), that is, the real
+* `SymplecticGeometry.LagrangianGrassmannian.graphYUnitary`, `unitaryFrame_graphYUnitary`: a
+  unitary frame of `graphY S`, the unitary frame `unitaryOfFrame` of the Lagrangian frame
+  `fromRows S 1` (`SymplecticGeometry.isLagrangian_range_fromRows_one`), that is, the real
   orthonormalization of `S + i`.
 * `SymplecticGeometry.LagrangianGrassmannian.exists_isCompl_isCompl`: any two Lagrangians have a
   common transverse Lagrangian.
@@ -153,12 +153,23 @@ theorem eq_graphY_iff_of_coe_eq [DecidableEq ι] {Λ : ℒ ι} {X Y : Matrix ι 
   · rintro ⟨hY, hS⟩
     rw [StdSpace.range_toEuclideanLin_fromRows_eq_graphY hY, hS]
 
-/-- A unitary frame of `graphY S`: the real orthonormalization of the complex frame `S + i` of
-the Lagrangian frame `fromRows S 1`. -/
-theorem graphY_eq_unitaryFrame [DecidableEq ι] (S : selfAdjoint (Matrix ι ι ℝ)) :
-    graphY S = unitaryFrame (unitaryOfFrame
-      (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property))) := by
-  rw [unitaryFrame_unitaryOfFrame, graphY_eq_ofFrame]
+/-- The unitary frame of the chart point `graphY S = {(S y, y)}`: the unitary matrix
+`unitaryOfFrame` of the Lagrangian frame `fromRows S 1`, that is, the real orthonormalization of
+the complex frame `S + i`. -/
+noncomputable def graphYUnitary [DecidableEq ι] (S : selfAdjoint (Matrix ι ι ℝ)) :
+    unitaryGroup ι ℂ :=
+  unitaryOfFrame (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property))
+
+theorem graphYUnitary_def [DecidableEq ι] (S : selfAdjoint (Matrix ι ι ℝ)) :
+    graphYUnitary S =
+      unitaryOfFrame (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property)) :=
+  (rfl)
+
+/-- The unitary matrix `graphYUnitary S` frames the chart point `graphY S`. -/
+@[simp]
+theorem unitaryFrame_graphYUnitary [DecidableEq ι] (S : selfAdjoint (Matrix ι ι ℝ)) :
+    unitaryFrame (graphYUnitary S) = graphY S := by
+  rw [graphYUnitary_def, unitaryFrame_unitaryOfFrame, graphY_eq_ofFrame]
 
 section Blocks
 
