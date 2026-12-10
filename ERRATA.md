@@ -167,6 +167,10 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+**Sources not read:** McDuffSalamon2017, Thurston1976.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification
