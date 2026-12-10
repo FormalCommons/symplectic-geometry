@@ -25,9 +25,10 @@ smoothly. Tau Ceti's `TauCeti.Geometry.Lie.Subgroup.BalancedProduct` makes the b
 (`TauCeti.BalancedProduct.rightTranslationChartedSpace`) for which the projection
 `π : (g, z) ↦ [g, z]` is a submersion. This file describes the kernel of `dπ`.
 
-Tau Ceti's `TauCeti.BalancedProduct.instT2SpaceRightTranslation` and
-`TauCeti.BalancedProduct.instSecondCountableTopologyRightTranslation` make the balanced product
-Hausdorff and second countable.
+The balanced product is Hausdorff when `K` is closed and acts continuously on a Hausdorff `Z`
+(Tau Ceti's `TauCeti.BalancedProduct.instT2SpaceRightTranslation`), and second countable when
+`G` and `Z` are and `K` acts on `Z` by homeomorphisms
+(`TauCeti.BalancedProduct.instSecondCountableTopologyRightTranslation`).
 
 The kernel of `dπ` at a point is the tangent space of its `K`-orbit, spanned by the fundamental
 vector fields of the diagonal action (Tau Ceti's
