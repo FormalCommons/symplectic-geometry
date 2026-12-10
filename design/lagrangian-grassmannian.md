@@ -728,12 +728,12 @@ The topology of `ℒ ι` in terms of unitary frames.
 - `ℒ.quotientHomeomorph : unitaryGroup ι ℂ ⧸ realSubgroup ι ≃ₜ ℒ ι`, Tau
   Ceti's `TauCeti.quotientStabilizerHomeomorph (unitaryGroup ι ℂ)
   (horizontal ι) continuous_unitaryFrame`, composed with the homeomorphism of
-  quotients that `stabilizer_horizontal` gives, Mathlib's
-  `Homeomorph.Quotient.congrRight`. Tau Ceti builds
+  quotients that `stabilizer_horizontal` gives, Tau Ceti's
+  `Subgroup.quotientHomeomorphOfEq`. Tau Ceti builds
   `TauCeti.quaternionUnitarySphereQuotientHomeomorph` the same way
   (`Topology/Algebra/Quaternion/Symplectic/FirstColumn.lean`).
   `quotientHomeomorph_mk` (`@[simp]`, the value at `U` is `unitaryFrame U`)
-  follows from Tau Ceti's `Homeomorph.Quotient.congrRight_mk` and
+  follows from Tau Ceti's `Subgroup.quotientHomeomorphOfEq_mk` and
   `TauCeti.quotientStabilizerHomeomorph_mk`.
   This is the book's $\mathcal{L}(n)\cong\mathrm{U}(n)/\mathrm{O}(n)$.
 - `instance : ContinuousSMul (GLSymplectic ι ℝ) (ℒ ι)` and
@@ -1047,7 +1047,7 @@ The manifold structure and the milestone.
   - Topology: `TauCeti.finiteGrassmannian`,
     `TauCeti.finiteGrassmannian.continuous_starProjection_toEuclidean`,
     `TauCeti.quotientStabilizerHomeomorph`, `TauCeti.quotientStabilizerHomeomorph_mk`,
-    `Homeomorph.Quotient.congrRight_mk`,
+    `Subgroup.quotientHomeomorphOfEq`, `Subgroup.quotientHomeomorphOfEq_mk`,
     `Subgroup.localSectionTrivializationOfCosetFibers`,
     `TauCeti.hasHomotopyLiftingProperty_of_exists_trivialization`,
     `TauCeti.HasHomotopyLiftingProperty.exists_path_lift_fiber`,
@@ -1064,7 +1064,7 @@ The manifold structure and the milestone.
   `LinearMap.BilinForm.toMatrix'`,
   `LinearMap.BilinForm.isSymm_toMatrix'_iff_isSymm`,
   `Matrix.isHermitian_iff_isSymm`, `LinearEquiv.finrank_eq`,
-  `Module.finrank_fintype_fun_eq_card`, `Homeomorph.Quotient.congrRight`,
+  `Module.finrank_fintype_fun_eq_card`,
   `MulAction.compHom`, `MulAction.exists_smul_eq`, `MulAction.stabilizer`,
   `IsQuotientMap.continuous_iff`,
   `IsOpenQuotientMap.prodMap`, `Topology.IsInducing.of_comp`,
