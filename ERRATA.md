@@ -223,8 +223,8 @@ Each entry has this form:
   $\Lambda_s:[a,b]\to\mathcal{L}(n)$ a stratum homotopy relative to $V$ when
   $\dim(\Lambda_s(a)\cap V)=k_a$ and $\dim(\Lambda_s(b)\cap V)=k_b$ do not
   depend on $s$. Their Theorem 2.4 says that two Lagrangian paths, whose ends
-  need not agree, are stratum homotopic relative to $V$ if and only if they
-  have the same $\mu$, $k_a$ and $k_b$, and that
+  need not agree, are stratum homotopic relative to $V$ exactly when their
+  invariants $\mu$, $k_a$ and $k_b$ agree, and that
   $\mu+\tfrac12(k_a-k_b)\in\mathbb{Z}$, so that loops have integral index.
   The library proves the relation
   (`SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_add_half_sub_mem`,
