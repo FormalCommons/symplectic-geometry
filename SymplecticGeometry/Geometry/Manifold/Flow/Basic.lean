@@ -550,10 +550,10 @@ theorem isIntegralCurve_maximalIntegralCurve_of_isCompact {v : E → E} {K : Set
       (fun y ↦ (⟨y, v y⟩ : TangentBundle 𝓘(ℝ, E) E)))
     (hK : IsCompact K) (hzero : ∀ y ∉ K, v y = 0) (x : E) :
     IsIntegralCurve (maximalIntegralCurve (I := 𝓘(ℝ, E)) v x) (fun _ ↦ v) :=
-  isIntegralCurveOn_univ.1 <| isMIntegralCurveOn_iff_isIntegralCurveOn.1 <|
-    (isMIntegralCurve_maximalIntegralCurve_of_eq_univ hv
+  isMIntegralCurve_iff_isIntegralCurve.1 <|
+    isMIntegralCurve_maximalIntegralCurve_of_eq_univ hv
       ((isCompleteVectorField_of_isCompact_of_eq_zero_off hv hK hzero)
-        |>.maximalIntegralCurveInterval_eq_univ x)).isMIntegralCurveOn univ
+        |>.maximalIntegralCurveInterval_eq_univ x)
 
 end CompactSupport
 
