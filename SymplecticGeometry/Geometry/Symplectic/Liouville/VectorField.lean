@@ -68,8 +68,9 @@ holds as soon as `(L_Z σ)_p = σ_p`
 `ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace`). More generally, `σ_p` vanishes
 on the spectral subspace of `A` for real part `≤ 0`, the sum of its stable and centre spaces
 (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`): `A` and
-`1 - A` are adjoint for `σ_p`, and no two eigenvalues of real part `≤ 0` add up to `1`
-(`LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace_of_one_sub`).
+`1 - A` are adjoint for `σ_p` (`LinearMap.isAdjointPair_one_sub_iff`), and no two eigenvalues
+of real part `≤ 0` add up to `1`
+(`LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`).
 
 On a finite-dimensional real normed space `V`, with a linear symplectic form `σ` seen as a
 constant form, a vector field `Z` is Liouville as soon as its derivative satisfies
@@ -371,11 +372,12 @@ theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos
   have hB (u v : E) : B u v = σ p ![u, v] := by
     rw [ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply]
     exact ContinuousAlternatingMap.flatL_apply_apply σ₀ u v
+  have hAB : LinearMap.IsAdjointPair B B (A : E →ₗ[ℝ] E) ⇑(1 - (A : E →ₗ[ℝ] E)) :=
+    LinearMap.isAdjointPair_one_sub_iff.2 fun u v ↦ by
+      rw [hB, hB, hB, ContinuousLinearMap.coe_coe]
+      exact hA' u v
   rw [← hB]
-  refine LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace_of_one_sub
-    (fun u v ↦ ?_) (fun z (hz : z.re ≤ 0) (h : (1 - z).re ≤ 0) ↦ by simp at h; linarith) hu hv
-  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hB, hB, hB, ContinuousLinearMap.coe_coe]
-  linarith [hA' u v]
+  exact hAB.apply_eq_zero_of_mem_spectralSubspace_re_nonpos hu hv
 
 end Linearization
 

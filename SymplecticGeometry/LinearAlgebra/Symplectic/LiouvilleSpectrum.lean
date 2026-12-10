@@ -109,11 +109,8 @@ theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `A` and `1 - A` are adjoint
 for `ω`. -/
 theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
-    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) := by
-  intro x y
-  have h := sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA x y
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
-  linarith
+    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) :=
+  LinearMap.isAdjointPair_one_sub_iff.2 (sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA)
 
 variable {ω}
 
@@ -189,8 +186,8 @@ part `< 0` and `= 0`, the stable and centre spaces of `A`. -/
 theorem isIsotropic_spectralSubspace_re_nonpos
     (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
     ω.IsIsotropic (A.spectralSubspace {z | z.re ≤ 0}) :=
-  isIsotropic_iff.2 fun _ hv _ hw => apply_eq_zero_of_mem_spectralSubspace hA
-    (fun z (hz : z.re ≤ 0) (h : (1 - z).re ≤ 0) => by simp at h; linarith) hv hw
+  isIsotropic_iff.2 fun _ hv _ hw =>
+    (isAdjointPair_one_sub ω hA).apply_eq_zero_of_mem_spectralSubspace_re_nonpos hv hw
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then the spectral subspace of `A`
 for the half-plane of real part `> 1` is isotropic. -/
