@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import TauCeti.Analysis.Calculus.FDeriv.Equiv
-import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Prod
 import TauCeti.Analysis.InnerProductSpace.RangeProjection
@@ -36,8 +35,9 @@ with their inverses are bounded independently of `w'`.
 The inverse function theorem is applied once, to the map `(w', w) ↦ (w', S (Q w' (g w - g w')))`
 of `E × E`, where `Q` depends smoothly on `w'` (`ContDiffAt.starProjection_range`) and `S` is a
 fixed left inverse of `fderiv ℝ g w₀`, after shrinking `U` to the open set where the derivative
-of `g` is injective. Tau Ceti's `DifferentiableAt.hasFDerivAt_fst_prodMk_of_slices` gives the
-derivative of this map at `(w₀, w₀)` as a shear, hence an isomorphism. Its inverse gives the
+of `g` is injective. The map preserves the first coordinate, and at `(w₀, w₀)` its derivative in
+`w` is the identity, so Tau Ceti's inverse function theorem for such maps
+(`ContDiffOn.exists_openPartialHomeomorph_prodMk`) applies. Its inverse gives the
 inverses for all `w'` at once, and the bounds come from compactness of a closed ball. For a
 single `w'` this is the argument of Tau Ceti's
 `ContDiffOn.exists_openPartialHomeomorph_starProjection`, which builds the same graph chart: the
@@ -83,11 +83,11 @@ private theorem exists_openPartialHomeomorph_prod_starProjection (hU : IsOpen U)
   -- The map `G (w', w) = (w', Ψ (w', w))` and its derivatives.
   set Ψ : E × E → E := fun p ↦ S (Q p.1 (g p.2 - g p.1))
   set G : E × E → E × E := fun p ↦ (p.1, Ψ p)
-  have hG : ContDiffOn ℝ ∞ G (U ×ˢ U) := by
-    refine contDiffOn_fst.prodMk (S.contDiff.comp_contDiffOn ?_)
-    exact (hQ.comp contDiffOn_fst fun p (hp : p ∈ U ×ˢ U) ↦ hp.1).clm_apply
+  have hΨ : ContDiffOn ℝ ∞ Ψ (U ×ˢ U) :=
+    S.contDiff.comp_contDiffOn <| (hQ.comp contDiffOn_fst fun p (hp : p ∈ U ×ˢ U) ↦ hp.1).clm_apply
       ((hg.comp contDiffOn_snd fun p (hp : p ∈ U ×ˢ U) ↦ hp.2).sub
         (hg.comp contDiffOn_fst fun p (hp : p ∈ U ×ˢ U) ↦ hp.1))
+  have hG : ContDiffOn ℝ ∞ G (U ×ˢ U) := contDiffOn_fst.prodMk hΨ
   have hGd : ∀ p ∈ U ×ˢ U, HasFDerivAt G (fderiv ℝ G p) p := fun p hp ↦
     ((hG.contDiffAt ((hU.prod hU).mem_nhds hp)).differentiableAt (by simp)).hasFDerivAt
   -- In the second variable, `G` has derivative `inr ∘ S ∘ Q w' ∘ fderiv ℝ g w`.
@@ -104,11 +104,7 @@ private theorem exists_openPartialHomeomorph_prod_starProjection (hU : IsOpen U)
       all_goals ext a <;> simp [G, Ψ]
     exact h₁.unique h₂
   -- At `(w₀, w₀)`, the slice of `Ψ` in `w` has derivative the identity, since `Q w₀` fixes the
-  -- range of `fderiv ℝ g w₀` and `S` is a left inverse of it; so `fderiv ℝ G (w₀, w₀)` is a shear.
-  have hΨd : DifferentiableAt ℝ Ψ (w₀, w₀) :=
-    ((hG.contDiffAt ((hU.prod hU).mem_nhds ⟨hw₀, hw₀⟩)).differentiableAt (by simp)).snd
-  have hx : HasFDerivAt (fun w ↦ Ψ (w, w₀)) _ w₀ :=
-    hΨd.hasFDerivAt.comp (f := fun w ↦ (w, w₀)) w₀ (hasFDerivAt_prodMk_left w₀ w₀)
+  -- range of `fderiv ℝ g w₀` and `S` is a left inverse of it.
   have hy : HasFDerivAt (fun w ↦ Ψ (w₀, w)) (ContinuousLinearMap.id ℝ E) w₀ := by
     have := ((S ∘L Q w₀).hasFDerivAt).comp w₀ ((hgd w₀ hw₀).sub_const (g w₀))
     convert this using 1
@@ -116,10 +112,11 @@ private theorem exists_openPartialHomeomorph_prod_starProjection (hU : IsOpen U)
       simp [Ψ, Q]
     · ext a
       simp [Q, ContinuousLinearMap.starProjection_range_apply, hSD a]
-  obtain ⟨Θ, hΘ, hp₀Θ, hΘU, hΘsymm⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph hG
-    (hU.prod hU) (a := (w₀, w₀)) ⟨hw₀, hw₀⟩ (by simp)
-    (hΨd.hasFDerivAt_fst_prodMk_of_slices hx hy).fderiv.symm
-  refine ⟨S, Θ, fun p ↦ congrFun hΘ p, hp₀Θ, hΘU, hΘsymm, fun q hq a b hab ↦ ?_⟩
+  obtain ⟨Θ, hΘp, hp₀Θ, hΘU, -, hΘsymm⟩ :=
+    ContDiffOn.exists_openPartialHomeomorph_prodMk (φ := fun w' w ↦ Ψ (w', w)) hΨ (hU.prod hU)
+      ⟨hw₀, hw₀⟩ (by simp) (e := .refl ℝ E) hy.fderiv.symm
+  have hΘ : ⇑Θ = G := funext hΘp
+  refine ⟨S, Θ, hΘp, hp₀Θ, hΘU, hΘsymm, fun q hq a b hab ↦ ?_⟩
   -- On the source of `Θ` the derivative of `G` is invertible, and so is its slice.
   have hq' := hΘU hq
   have hΘd : DifferentiableAt ℝ Θ q := hΘ ▸ (hGd q hq').differentiableAt

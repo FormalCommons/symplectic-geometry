@@ -37,7 +37,6 @@ compact, preconnected, boundaryless, Hausdorff oriented manifold.
 
 * `TauCeti.rank_deRhamCohomology_onePoint`: `H^k(OnePoint ℂ)` has rank one for `k = 0` and
   `k = 2`, and rank zero otherwise.
-* `TauCeti.finrank_deRhamCohomology_onePoint_two`: `H²(OnePoint ℂ)` is a line.
 * `TauCeti.span_singleton_eq_top_of_integral_ne_zero_onePoint`,
   `TauCeti.span_singleton_mk_eq_top_of_integralTopForm_ne_zero_onePoint`: a class, or the class
   of a closed `2`-form, with nonzero integral spans `H²(OnePoint ℂ)`.
@@ -51,7 +50,6 @@ compact, preconnected, boundaryless, Hausdorff oriented manifold.
 
 public section
 
-open Module
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace TauCeti
@@ -65,11 +63,6 @@ theorem rank_deRhamCohomology_onePoint (k : ℕ) :
       if k = 0 ∨ k = 2 then 1 else 0 := by
   rw [← (deRhamCohomology.equivOfDiffeomorph SymplecticGeometry.roundSphereDiffeomorph k).rank_eq]
   exact rank_deRhamCohomology_sphere two_pos k
-
-/-- `H²(OnePoint ℂ)` is one-dimensional. -/
-theorem finrank_deRhamCohomology_onePoint_two :
-    finrank ℝ (deRhamCohomology 𝓘(ℝ, ℂ) (OnePoint ℂ) 2) = 1 :=
-  finrank_eq_of_rank_eq <| by simp [rank_deRhamCohomology_onePoint]
 
 /-- On the Riemann sphere `OnePoint ℂ`, oriented by its complex structure, a degree-`2` de Rham
 class with nonzero integral spans `H²(OnePoint ℂ)`. -/
