@@ -75,13 +75,13 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   rank of $H_k(X;\mathbb Z)$ as `DESIGN.md` asks.
 - **The intersection form and the signature.** For a
   closed oriented four-manifold, the intersection form over `ℚ`,
-  `TauCeti.HomologicalOrientation.intersectionForm` with `k = ℚ`, is Tau Ceti's
+  `TauCeti.HomologicalOrientation.cupIntersectionForm` with `k = ℚ`, is Tau Ceti's
   cup pairing `TopCat.singularCupPairing ℚ (h : 2 + 2 = 4) μ` on
   $H^2(X;\mathbb Q)$ (`AlgebraicTopology/Cohomology/Cap/Kronecker.lean`),
   with `μ` the rational fundamental class, Tau Ceti's
   `oₕ.fundamentalClassOver _ ℚ`
   (`AlgebraicTopology/Singular/LocalHomology/FundamentalClass.lean`); the
-  library defines `intersectionForm`, over a commutative ring `k`, in
+  library defines `cupIntersectionForm`, over a commutative ring `k`, in
   `AlgebraicTopology/Cohomology/Cap/PoincareDuality.lean`. The numbers
   $b^\pm$ are the indices of inertia `sigPos` and `sigNeg` of its quadratic
   form `TauCeti.HomologicalOrientation.intersectionQuadraticForm` (Mathlib's

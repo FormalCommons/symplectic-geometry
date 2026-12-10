@@ -510,6 +510,9 @@ theorem basepointChangeSubgroup_radialPath (p : prodBall Q ε) :
   replace key := (FundamentalGroup.basepointChangeSubgroup_eq_map (f.radialPath p) _).symm.trans key
   rw [FundamentalGroup.basepointChangeSubgroup_eq_map, Subgroup.map_normalClosure _ _
     (FundamentalGroup.fundamentalGroupMulEquivOfPath _).surjective, tubeSubgroup_def]
+  -- `erw`: the base point of `FundamentalGroup.map ι.toContinuousMap` left by
+  -- `basepointChangeSubgroup_eq_map` is that of the lemma only up to unfolding the coercion
+  -- of `p`, so `rw` does not find the range.
   erw [← f.range_map_subtypeVal_eq_range_map_embedding _ h]
   exact congrArg _ (((Subgroup.coe_map _ _).symm.trans (congrArg SetLike.coe key)).trans
     (MonoidHom.coe_range _))

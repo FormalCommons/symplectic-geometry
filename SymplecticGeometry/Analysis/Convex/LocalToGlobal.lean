@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Convex.LocalToGlobal
+import TauCeti.Analysis.Convex.LocalToGlobal.Operations
 
 /-!
 # Transporting convexity charts
@@ -18,7 +19,6 @@ a chart, on the source.
 
 ## Main results
 
-* `TauCeti.IsConvexChart.congr`: a convexity chart only depends on the map on the chart.
 * `TauCeti.IsConvexChart.continuousAffineEquiv_comp`: composing with a continuous affine
   equivalence `e` of the target turns a convexity chart of `f` into one of `e ∘ f`; in particular
   `TauCeti.IsConvexChart.add_const` and `TauCeti.IsConvexChart.const_add` translate the target.
@@ -29,7 +29,9 @@ a chart, on the source.
   for a homeomorphism.
 
 Both directions of `TauCeti.IsConvexChart.image_iff` are instances of Tau Ceti's
-`TauCeti.IsConvexChart.source_inter_preimage`, applied to `e` and to `e.symm`.
+`TauCeti.IsConvexChart.source_inter_preimage`, applied to `e` and to `e.symm`. The
+lemma `TauCeti.IsConvexChart.comp_symm_image_iff` follows from it by Tau Ceti's
+`TauCeti.IsConvexChart.congr`.
 
 The proof of `TauCeti.IsConvexChart.continuousAffineEquiv_comp` follows that of Tau Ceti's
 `TauCeti.IsConvexChart.continuousLinearEquiv_comp`, with an affine equivalence in place of a linear
@@ -50,17 +52,6 @@ namespace TauCeti.IsConvexChart
 variable {X Y E F : Type*} [TopologicalSpace X] [TopologicalSpace Y]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
   {f g : X → E} {U : Set X}
-
-/-- Being a convexity chart `U` of `f` only depends on the values of `f` on `U`. -/
-theorem congr (hU : IsConvexChart f U) (h : EqOn f g U) : IsConvexChart g U where
-  isOpen := hU.isOpen
-  convex_image := h.image_eq ▸ hU.convex_image
-  image_mem_nhdsWithin W hW hWo x hx := by
-    rw [← h.image_eq, ← (h.mono hW).image_eq, ← h (hW hx)]
-    exact hU.image_mem_nhdsWithin W hW hWo x hx
-  isPreconnected_inter_preimage_singleton v := by
-    rw [← h.inter_preimage_eq]
-    exact hU.isPreconnected_inter_preimage_singleton v
 
 /-- Composing with a continuous affine equivalence `e` of the target preserves convexity charts:
 a convexity chart of `f` is one of `e ∘ f`. -/

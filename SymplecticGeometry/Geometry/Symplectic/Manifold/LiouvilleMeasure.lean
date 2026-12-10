@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.MeasureTheory.Measure.Haar.InnerProductSpace
 import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.HalfSqRadius
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
+import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure.Integral
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.MeasureTheory.Measure.Subtype
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
@@ -39,9 +40,9 @@ compactly supported function `f`:
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`). It is the case of the
 symplectic volume form of `TauCeti.integralTopForm_smul_eq_integral_measure`, and holds in every
 dimension, including dimension `0`. With `f = 1`, on a compact manifold it says that the integral
-of `σⁿ / n!` is the Liouville measure of the whole manifold
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`). So on a compact surface,
-two nondegenerate closed two-forms with the same de Rham class and the same symplectic orientation
+of `σⁿ / n!` is the Liouville measure of the whole manifold (Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`). So on a compact surface, two
+nondegenerate closed two-forms with the same de Rham class and the same symplectic orientation
 have the same total Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`).
 With Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, the
 case `f = 1` shows that the
@@ -127,17 +128,6 @@ theorem IsNondegenerate.integralTopForm_smul_volumeForm (h : σ.IsNondegenerate)
   exact integralTopForm_smul_eq_integral_measure _ ((σ.volumeForm n).isSmoothForm.of_le bot_le)
     (signBasis_orientationAt_mul_nonneg_of_iff _
       fun _ c ↦ h.orientation_eq_orientationAt_volumeOrientation_iff hn.out c) hf hc
-
-/-- **The symplectic volume is the total Liouville measure.** On a compact manifold modelled on a
-space of dimension `2 * n`, the integral of the volume form `σⁿ / n!` of a fiberwise
-nondegenerate two-form `σ` against its symplectic orientation is the Liouville measure of the
-whole manifold. -/
-theorem IsNondegenerate.integralTopForm_volumeForm [CompactSpace M] (h : σ.IsNondegenerate) :
-    integralTopForm (h.volumeOrientation hn.out) (σ.volumeForm n).val =
-      (σ.liouvilleMeasure n).real Set.univ := by
-  simpa only [one_smul, integral_const, smul_eq_mul, mul_one] using
-    h.integralTopForm_smul_volumeForm (n := n) (f := fun _ ↦ (1 : ℝ)) continuous_const
-      (HasCompactSupport.of_compactSpace _)
 
 /-- **Cohomologous nondegenerate forms on a surface have the same area.** On a compact
 boundaryless Hausdorff manifold of dimension `2`, two fiberwise nondegenerate closed two-forms

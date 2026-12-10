@@ -30,9 +30,11 @@ unit vector `x` to the class of `A *ᵥ x`, which is again a unit vector.
 ## Main declarations
 
 * `Projectivization.complexProjectiveSpaceHomeomorph`: the homeomorphism `CPⁿ ≃ₜ ℙ ℂ V`.
-* `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul` and
+* `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul'` and
   `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`: the homeomorphism and its
-  inverse commute with the actions of `Matrix.unitaryGroup (Fin (n + 1)) ℂ`.
+  inverse commute with the actions of `Matrix.unitaryGroup (Fin (n + 1)) ℂ`. Tau Ceti's
+  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul` states the first with the
+  matrix acting on lines through `Matrix.UnitaryGroup.toGL`.
 
 ## References
 
@@ -74,7 +76,7 @@ variable (n : ℕ)
 intertwines the action `A • [x] = [A x]` on unit representatives with the linear action
 `A • [v] = [A v]` on lines. -/
 @[simp]
-theorem homeomorphProjectivization_smul (A : unitaryGroup (Fin (n + 1)) ℂ)
+theorem homeomorphProjectivization_smul' (A : unitaryGroup (Fin (n + 1)) ℂ)
     (p : ComplexProjectiveSpace n) :
     homeomorphProjectivization n (A • p) = A • homeomorphProjectivization n p := by
   induction p using ComplexProjectiveSpace.inductionOn with
@@ -90,7 +92,7 @@ unitary group. -/
 theorem homeomorphProjectivization_symm_smul (A : unitaryGroup (Fin (n + 1)) ℂ)
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
     (homeomorphProjectivization n).symm (A • x) = A • (homeomorphProjectivization n).symm x := by
-  rw [Homeomorph.symm_apply_eq, homeomorphProjectivization_smul, Homeomorph.apply_symm_apply]
+  rw [Homeomorph.symm_apply_eq, homeomorphProjectivization_smul', Homeomorph.apply_symm_apply]
 
 end TauCeti.ComplexProjectiveSpace
 

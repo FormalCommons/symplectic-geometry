@@ -1249,7 +1249,7 @@ a fibre.
   (`exists_infDist_iUnion_image_ge`), for issue 6.
 - Merged: *Adjunction* (`adjunction_formula`), *First Chern number*
   (`chernNumber`, on Tau Ceti's `TauCeti.firstChernClass`), *First Chern
-  class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), the library's
+  class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), Tau Ceti's
   `Topology/VectorBundle/Orientation/Whitney.lean`.
 
 Mathlib, Tau Ceti and this library were searched at the pinned versions for

@@ -19,8 +19,7 @@ diffeomorphic even when their models differ.
 Two empty manifolds are diffeomorphic, whatever their models: the empty map is smooth in both
 directions. Mathlib's `Diffeomorph.empty` gives this only when both manifolds have the same model
 with corners; this file allows two models. The empty open set `⊥ : Opens M` of a manifold is
-such an empty manifold, by the instance `TopologicalSpace.Opens.isEmpty_bot` of
-`Topology/Sets/Opens/Basic.lean`.
+such an empty manifold, by Tau Ceti's instance `TopologicalSpace.Opens.isEmpty_bot`.
 
 ## Main results
 

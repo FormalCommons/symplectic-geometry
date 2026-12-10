@@ -9,7 +9,7 @@ public import TauCeti.Analysis.InnerProductSpace.RangeProjection
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 public import SymplecticGeometry.Topology.VectorBundle.TrivialEmbedding
 public import TauCeti.Topology.VectorBundle.IdempotentRange
-import SymplecticGeometry.Analysis.InnerProductSpace.Projection.Basic
+import TauCeti.Analysis.InnerProductSpace.Projection.Nested
 import SymplecticGeometry.Topology.VectorBundle.Complement
 
 /-!
@@ -31,11 +31,11 @@ some `𝕜ᴺ`, continuous on the total space; `SymplecticGeometry.Bundle.trivia
 for the orthogonal projections onto the images of `E b` and of `p`. Their difference
 `ProjectiveBundle.tautologicalComplementProjection` is the orthogonal projection onto the
 orthogonal complement of the image of `p` in that of `E b`
-(`Submodule.starProjection_sub_starProjection_of_le`). It depends continuously on `p`, since both
-projections do by Tau Ceti's `TauCeti.continuous_bundle_range_starProjection`, applied to `π^* E`
-and to `S`. So its ranges form a vector bundle `ProjectiveBundle.tautologicalComplement`, a
-subbundle of the trivial bundle, by Tau Ceti's `TauCeti.rangeVectorBundle`; its rank is one less
-than that of `E`.
+(Tau Ceti's `Submodule.starProjection_sub_starProjection_of_le`). It depends continuously on
+`p`, since both projections do by Tau Ceti's `TauCeti.continuous_bundle_range_starProjection`,
+applied to `π^* E` and to `S`. So its ranges form a vector bundle
+`ProjectiveBundle.tautologicalComplement`, a subbundle of the trivial bundle, by Tau Ceti's
+`TauCeti.rangeVectorBundle`; its rank is one less than that of `E`.
 
 The splitting `ProjectiveBundle.pullbackEquivTautologicalProdComplement` sends a vector `v ∈ E b`
 to its component in `p`, the vector of `p` whose image is `P_{j(S)} (j v)`, and to the projection

@@ -131,7 +131,7 @@ Tau Ceti's `TauCeti.HomologicalOrientation.cupPairing` is the analogous pairing 
 `TopCat.integralCohomology`, whose cochain values are `ℤ` rather than `ULift ℤ`; the two agree
 through `TopCat.uliftIntegralCohomologyIso`
 (`TauCeti.HomologicalOrientation.uliftCupPairing_eq_cupPairing`). The library's
-`TauCeti.HomologicalOrientation.intersectionForm` is the pairing over a ring `k` with
+`TauCeti.HomologicalOrientation.cupIntersectionForm` is the pairing over a ring `k` with
 coefficients `𝟙_ (ModuleCat k)`. -/
 noncomputable def uliftCupPairing {p q : ℕ} (h : p + q = n) :
     (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ

@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.CrossProduct
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
-import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
+import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 
 /-!

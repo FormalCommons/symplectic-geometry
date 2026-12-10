@@ -96,6 +96,9 @@ theorem discComplementBoundaryLoop_apply [Finite ι] (i : ι) (t : unitInterval)
     discComplementBoundaryLoop φ hφ i t =
       discComplementBoundaryHomeomorph φ hφ (i, unitToCircle (unitInterval.symm t)) := by
   rw [discComplementBoundaryLoop]
+  -- `erw`: the path type of the loop is written with `↥(discComplementInterior φ)` (see the comment
+  -- before `discComplementBoundaryLoop`), so `Path.symm_apply` and the evaluation lemmas after it
+  -- match the goal only up to unfolding that coercion, which `rw` does not do.
   erw [Path.symm_apply, Function.comp_apply, ContinuousMap.toBasedLoop_apply,
     ContinuousMap.comp_apply]
 

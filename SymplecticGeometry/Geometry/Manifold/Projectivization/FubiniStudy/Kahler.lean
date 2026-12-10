@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import TauCeti.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
 
@@ -119,7 +119,7 @@ theorem compatible_fubiniStudyForm :
   exact (ComplexProjectiveSpace.compatible_fubiniStudyForm.mpullback _ hhol fun x ↦
     (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
       ℝ).isInvertible_mfderiv
-      (by simp) (x := x)).injective).smul _ Real.pi_pos
+      (by simp) (x := x)).injective).smul Real.pi_pos
 
 /-- The Fubini–Study form is Kähler for the complex structure of `ℂPⁿ`: it is closed, compatible
 with the complex structure, and the complex structure is integrable. -/

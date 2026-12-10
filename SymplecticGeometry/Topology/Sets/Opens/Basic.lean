@@ -6,15 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sets.Opens
+import TauCeti.Topology.Sets.Opens
 
 /-!
 # The empty open set and complements of finite sets
 
-The bottom element `⊥ : Opens X` of the open sets of a topological space has no points
-(`TopologicalSpace.Opens.isEmpty_bot`), and neither has a supremum of open sets over an empty
-finset (`TopologicalSpace.Opens.isEmpty_biSup_of_not_nonempty`). As an instance, the first lets
-the empty open set serve as an empty space, for instance as an empty open submanifold, without
-an inline proof each time.
+A supremum of open sets over an empty finset has no points
+(`TopologicalSpace.Opens.isEmpty_biSup_of_not_nonempty`), as the bottom element `⊥ : Opens X`
+has none by Tau Ceti's instance `TopologicalSpace.Opens.isEmpty_bot`.
 
 In a T1 space a finite set is closed, so the complement of a finite set `B` is an open set,
 `B.complOpens` (`Finset.complOpens`), with `Finset.coe_complOpens`, `Finset.mem_complOpens` and
@@ -30,10 +29,6 @@ away from finitely many points.
 public section
 
 namespace TopologicalSpace.Opens
-
-/-- The empty open set of a topological space has no points. -/
-instance isEmpty_bot {X : Type*} [TopologicalSpace X] : IsEmpty (⊥ : Opens X) :=
-  ⟨fun x ↦ x.property⟩
 
 /-- A supremum of open sets over an empty finset has no points. -/
 theorem isEmpty_biSup_of_not_nonempty {X α : Type*} [TopologicalSpace X] {s : Finset α}

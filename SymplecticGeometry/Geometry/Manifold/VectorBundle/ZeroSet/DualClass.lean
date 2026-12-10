@@ -264,6 +264,9 @@ theorem relDualClassOf_ofTransverseSection {k : Type*} [CommRing k] {R M : Modul
   rw [← TopPair.singularCohomologyMap_comp_apply,
     singularCohomologyMap_normalSlice_thomPairMapOfNeZero hm hsm hs hE hΦ x,
     ← TopPair.singularCohomologyMap_comp_apply]
+  -- `erw`: in the goal the composite is over the normal bundle of the zero set, whose fibre map
+  -- matches the lemma's `fiberThomPairMap _ _ _ ≫ thomPairMapOfFiberwise _` only up to unfolding
+  -- the bundle, so `rw` does not find it.
   erw [fiberThomPairMap_comp_thomPairMapOfFiberwise]
   -- The fibre is over `f.toContinuousMap x`, which is `f x` by definition.
   rfl

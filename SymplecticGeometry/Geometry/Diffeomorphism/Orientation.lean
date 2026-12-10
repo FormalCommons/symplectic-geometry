@@ -52,8 +52,8 @@ On a compact manifold, with Tau Ceti's weak Whitney topology on diffeomorphisms:
 * `Diffeomorph.isOpen_orientationPreservingSubgroup`: the subgroup is open, by the tube lemma
   `IsCompact.eventually_forall_of_forall_eventually`;
 * `Diffeomorph.isClosed_orientationPreservingSubgroup`: it is closed, as every open subgroup of a
-  group with separately continuous multiplication is (`Subgroup.isClosed_of_isOpen`);
-* `Diffeomorph.isClopen_orientationPreservingSubgroup`: both together.
+  group with separately continuous multiplication is (`Subgroup.isClosed_of_isOpen`). Tau Ceti's
+  `Diffeomorph.isClopen_orientationPreservingSubgroup` gives both together.
 
 ## References
 
@@ -231,12 +231,6 @@ theorem isOpen_orientationPreservingSubgroup (hn : n ≠ 0) (o : Orientation I M
 theorem isClosed_orientationPreservingSubgroup (hn : n ≠ 0) (o : Orientation I M ι) :
     IsClosed (orientationPreservingSubgroup hn o : Set (TauCeti.Diff I M n)) :=
   Subgroup.isClosed_of_isOpen _ (isOpen_orientationPreservingSubgroup hn o)
-
-/-- On a compact manifold, the `C^n` diffeomorphisms preserving an orientation `o` at every point,
-`n ≠ 0`, form an open and closed subgroup for the weak Whitney topology. -/
-theorem isClopen_orientationPreservingSubgroup (hn : n ≠ 0) (o : Orientation I M ι) :
-    IsClopen (orientationPreservingSubgroup hn o : Set (TauCeti.Diff I M n)) :=
-  ⟨isClosed_orientationPreservingSubgroup hn o, isOpen_orientationPreservingSubgroup hn o⟩
 
 end WeakWhitney
 end Diffeomorph

@@ -318,7 +318,7 @@ among the parts this one builds on.
 |---|---|---|
 | `Geometry/Manifold/VectorBundle/Sobolev/Hilbert.lean` | $W^{k,2}$ and its $(0,1)$-forms are isomorphic to Hilbert spaces | 1 |
 | `Geometry/Manifold/VectorBundle/Sobolev/SmoothHomMul.lean` | a smooth section of a hom bundle acting on $W^{k,p}$, with a bound by its $C^k$ norm | 2 |
-| `Geometry/Manifold/VectorBundle/Sobolev/CovariantDerivative.lean` | a smooth covariant derivative realized from $W^{k+1,p}$ to $W^{k,p}$ of one-forms | 3 |
+| Tau Ceti's `TauCeti/Geometry/Manifold/VectorBundle/Sobolev/CovariantDerivative/HigherOrder.lean` | a smooth covariant derivative realized from $W^{k+1,p}$ to $W^{k,p}$ of one-forms | 3 |
 | `Analysis/Complex/Wirtinger/Beurling/Estimate.lean` | $\|\partial v\|_2\le\|\bar\partial v\|_2$ and the estimate for $\bar\partial+\mu\partial$ | 4 |
 | `Geometry/Manifold/Instances/OnePoint/CauchyRiemann/Basic.lean` | the connection, $D_J$, the projection | 5 |
 | `Geometry/Manifold/Instances/OnePoint/CauchyRiemann/Sobolev.lean` | $\mathcal D_J$, continuity in $J$ (issue 6); the a priori estimate, closed range, finite kernel (issue 7) | 6, 7 |
@@ -326,7 +326,7 @@ among the parts this one builds on.
 | `Geometry/Manifold/Instances/OnePoint/CauchyRiemann/Standard.lean` | $D_i$: kernel $H^0(\mathcal O(1))$, onto on smooth forms, Fredholm of index $4$ at every order | 9 |
 | `Geometry/Manifold/Instances/OnePoint/CauchyRiemann/Kernel.lean` | the zero count (issue 10); index, $\dim_{\mathbb C}E_J=2$, surjectivity (issue 11); the continuous family (issue 12) | 10, 11, 12 |
 
-The first three files are about Tau Ceti's Sobolev sections and nothing of
+The first two files are about Tau Ceti's Sobolev sections and nothing of
 this part: they sit at Tau Ceti's paths, in Tau Ceti's namespaces, with names
 that no Tau Ceti file has, so that they can move upstream as they are. Their
 statements are for a manifold modelled on any finite-dimensional real inner
@@ -372,21 +372,19 @@ lines.
 
 ### `VectorBundle/Sobolev/CovariantDerivative.lean`
 
-- `IsCovariantDerivativeOn.sobolevL`: for a smooth covariant derivative `cov`
+The realization is Tau Ceti's, in
+`TauCeti/Geometry/Manifold/VectorBundle/Sobolev/CovariantDerivative/HigherOrder.lean`,
+and the library has no file for it.
+
+- `IsCovariantDerivativeOn.sobolevSuccL`: for a smooth covariant derivative `cov`
   on `V` (`ContMDiffCovariantDerivativeOn F ∞ cov univ`), a continuous linear
   map `SobolevSection A μ p (k + 1) →L[ℝ] SobolevSection A.tangentHom μ p k`,
   whose chart data are $du_i+\Gamma_iu_i$, with $du_i$ from the weak
   derivative (`SectionChartData.chartDerivDataL`) and $\Gamma_i$ the chart
-  reading of `cov` on the frame of chart `i`. It adapts the proof of
-  `TauCeti.IsRealCauchyRiemannOperator.sobolevL`
-  (`Sobolev/CauchyRiemann.lean`) from the antilinear part of the derivative
-  to the whole derivative and from order one to every order, and its module
-  docstring says so.
-- `IsCovariantDerivativeOn.chartValueL_sobolevL_ae`, and
-  `IsCovariantDerivativeOn.chartValueL_sobolevL_ofContMDiffSection_ae`: on smooth sections
-  it is `cov`.
-
-About 350 lines.
+  reading of `cov` on the frame of chart `i`.
+- `IsCovariantDerivativeOn.chartValueL_sobolevSuccL_ae`, and
+  `IsCovariantDerivativeOn.chartValueL_sobolevSuccL_ofContMDiffSection_ae`: on
+  smooth sections it is `cov`.
 
 ### `Analysis/Complex/Wirtinger/Beurling/Estimate.lean`
 

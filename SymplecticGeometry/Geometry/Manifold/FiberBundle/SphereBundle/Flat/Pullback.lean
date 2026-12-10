@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullback
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
-import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
+import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 /-!

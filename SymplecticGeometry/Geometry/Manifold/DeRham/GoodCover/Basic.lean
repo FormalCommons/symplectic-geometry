@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.LineMap
+import TauCeti.Geometry.Manifold.ContMDiff.LineMap
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import SymplecticGeometry.Topology.Sets.Opens.Comap
 
@@ -35,8 +35,8 @@ has one.
 * `StarConvex.lineContraction`: the straight-line contraction `(x, s) ↦ c + s • (x - c)` of an
   open set of a normed space, star-convex about `c`, with `StarConvex.contMDiff_lineContraction`
   and its ends `StarConvex.lineContraction_zero` and `StarConvex.lineContraction_one`. Its
-  smoothness, and that of the lines in `of_starConvex_image`, comes from `ContMDiff.lineMap`
-  (`Geometry/Manifold/ContMDiff/LineMap.lean`).
+  smoothness, and that of the lines in `of_starConvex_image`, comes from Tau Ceti's
+  `ContMDiff.lineMap` (`TauCeti/Geometry/Manifold/ContMDiff/LineMap.lean`).
 * `SymplecticGeometry.exists_mem_subset_isSmoothlyContractible`: every neighbourhood of a point
   contains a smoothly contractible open neighbourhood of it;
   `SymplecticGeometry.exists_mem_isSmoothlyContractible`: every point has a smoothly contractible

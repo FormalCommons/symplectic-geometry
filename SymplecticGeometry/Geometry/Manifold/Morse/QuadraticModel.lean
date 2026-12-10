@@ -18,10 +18,10 @@ On a product `E × F` of real inner product spaces, with its self-model, the fun
 normed space, from `TauCeti.Analysis.Calculus.Morse.NormSq`, as facts about a function on a
 manifold.
 
-* `TauCeti.criticalPoints_neg_norm_sq_add_norm_sq`: the origin is the only critical point of `q`,
-  from Tau Ceti's `TauCeti.fderiv_neg_norm_sq_add_norm_sq_eq_zero_iff`.
-* `TauCeti.isMorse_neg_norm_sq_add_norm_sq`: for `E` and `F` finite-dimensional, `q` is a Morse
-  function, since its only critical point is nondegenerate
+* `SymplecticGeometry.criticalPoints_neg_norm_sq_add_norm_sq`: the origin is the only critical
+  point of `q`, from Tau Ceti's `TauCeti.fderiv_neg_norm_sq_add_norm_sq_eq_zero_iff`.
+* `SymplecticGeometry.isMorse_neg_norm_sq_add_norm_sq`: for `E` and `F` finite-dimensional, `q`
+  is a Morse function, since its only critical point is nondegenerate
   (`TauCeti.isNondegenerateCriticalPoint_neg_norm_sq_add_norm_sq`).
 
 The Morse index of `q` at the origin is Tau Ceti's `TauCeti.morseIndex_neg_norm_sq_add_norm_sq`,
@@ -29,9 +29,10 @@ read on the manifold by `TauCeti.manifoldMorseIndex_modelSpace`.
 
 ## Implementation notes
 
-Tau Ceti proves both facts, under the same names and with the same proofs, in its example module
+Tau Ceti proves both facts, with the same proofs, in its example module
 `TauCeti.Geometry.Manifold.Morse.Examples.Saddle`, which illustrates its API and which library
-files do not import. The proofs here follow those of that module.
+files do not import. The proofs here follow those of that module. They are in the namespace
+`SymplecticGeometry`, since that module declares them in `TauCeti` under the same names.
 
 ## References
 
@@ -44,7 +45,9 @@ public section
 open Set
 open scoped ContDiff Manifold
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
   [InnerProductSpace ℝ F]
@@ -69,6 +72,6 @@ theorem isMorse_neg_norm_sq_add_norm_sq [FiniteDimensional ℝ E] [FiniteDimensi
   rw [fderiv_neg_norm_sq_add_norm_sq_eq_zero_iff.1 hp]
   exact isNondegenerateCriticalPoint_neg_norm_sq_add_norm_sq
 
-end TauCeti
+end SymplecticGeometry
 
 end

@@ -50,7 +50,7 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   critical data of that model in `SymplecticGeometry.Geometry.Manifold.Morse.QuadraticModel`
   and Tau Ceti's `TauCeti.Analysis.Calculus.Morse.NormSq` then give: its only critical point is `0`
   (`SymplecticGeometry.criticalPoints_modelHandle`, from
-  `TauCeti.criticalPoints_neg_norm_sq_add_norm_sq` through Tau Ceti's
+  `SymplecticGeometry.criticalPoints_neg_norm_sq_add_norm_sq` through Tau Ceti's
   `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), it is nondegenerate
   (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`), and its Morse index there
   is `k` (`SymplecticGeometry.manifoldMorseIndex_modelHandle`). Both survive composing on the
@@ -64,7 +64,7 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
   `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` for `ψ`. The nondegeneracy and index facts at `0`
   follow the proof of
-  `TauCeti.isMorse_neg_norm_sq_add_norm_sq`, through the change of coordinates
+  `SymplecticGeometry.isMorse_neg_norm_sq_add_norm_sq`, through the change of coordinates
   `TauCeti.IsNondegenerateCriticalPoint.comp` and `TauCeti.morseIndex_comp`. It is a Morse
   function (`SymplecticGeometry.isMorse_modelHandle`), since Tau Ceti's
   `TauCeti.IsMorse.comp_isLocalDiffeomorph` carries the Morse property of the quadratic model

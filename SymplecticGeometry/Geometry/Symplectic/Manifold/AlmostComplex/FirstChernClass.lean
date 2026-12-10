@@ -50,8 +50,8 @@ two-form `ω` compatible with `Jf`
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.exists_compatible`).
 The splitting along the `ω`-orthogonal of the tangent images is smooth, and transports `Jf` to
 the direct sum of `j` and of the normal structure
-(`TauCeti.SmoothEmbedding.pushforward_pullbackComplexStructure_normalSplitting`), so these have
-the same class
+(`TauCeti.SmoothEmbedding.pushforward_pullbackContMDiffComplexStructure_normalSplitting`), so
+these have the same class
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.firstChernClass_pushforward`). The
 complex bundle of a direct sum of structures is the direct sum of their complex bundles
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.prodFiberEquiv`), and the Whitney formula
@@ -123,13 +123,13 @@ theorem firstChernClass_pullback_eq_add [T2Space M] [SigmaCompactSpace M]
     ⟨by rw [finrank_prod, finrank_prod, Fact.out (p := finrank ℝ E' = 2 * finrank ℂ G'),
       Fact.out (p := finrank ℝ P = 2 * finrank ℂ Gν), mul_add]⟩
   have hJ x := mapsTo_tangentRange_of_isPseudoholomorphicAt hn (hf.isPseudoholomorphicAt x)
-  obtain ⟨ω, hω⟩ := (J.pullbackComplexStructure f f.contMDiff).exists_compatible
+  obtain ⟨ω, hω⟩ := (J.pullbackContMDiffComplexStructure f f.contMDiff).exists_compatible
   have hΦ := contMDiff_normalSplitting hdim hJ hω.tames
   rw [← ContMDiffComplexStructure.toContinuousComplexStructure_tangentEquiv_symm,
     ← ContMDiffComplexStructure.firstChernClass_pullback G _ f f.contMDiff,
-    ← SmoothAlmostComplexStructure.pullbackComplexStructure_def,
+    ← SmoothAlmostComplexStructure.pullbackContMDiffComplexStructure_def,
     ← ContMDiffComplexStructure.firstChernClass_pushforward G (G' × Gν) _ hΦ,
-    pushforward_pullbackComplexStructure_normalSplitting hdim hJ hf hω,
+    pushforward_pullbackContMDiffComplexStructure_normalSplitting hdim hJ hf hω,
     TauCeti.firstChernClass_eq_of_fiberwise (φ := ContMDiffComplexStructure.prodFiberEquiv _ _)
       (ContMDiffComplexStructure.continuous_prodFiberEquiv _ G' Gν _ _),
     firstChernClass_prod_of_chartedSpace I',

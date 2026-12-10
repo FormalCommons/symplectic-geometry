@@ -14,7 +14,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Koszul
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import TauCeti.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Symplectic.SymplecticTransport
 
 /-!
@@ -517,7 +517,7 @@ theorem stdForm_compatible_pushforwardAt (hJ : σ.Compatible J) {k : ℕ} (hk : 
       exact (LinearMap.map_zero₂ _ _).symm
     exact .of_tames ((SymplecticForm.invariant_iff _ _).2 fun a b ↦ by rw [h0 a, h0 b]; simp)
       fun a ha ↦ absurd (h0 a) ha
-  · refine (hJ.smul (2 * Real.pi * k) (by positivity)).compatible_pushforwardAt
+  · refine (hJ.smul (c := 2 * Real.pi * k) (by positivity)).compatible_pushforwardAt
       (D.chart k x) (fun y hy u v ↦ ?_) hw
     rw [SmoothForm.eval₂_smul, smul_eq_mul]
     exact D.eval₂_eq hk x y hy u v

@@ -60,8 +60,10 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
 * `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology`: Tau Ceti's `C^∞` topology
   `TauCeti.SmoothAlmostComplexStructure.frameTopology` on smooth almost complex structures, for
   the preferred trivializations of the endomorphism bundle of `TM`.
-* `TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure`: the pull-back of a smooth
-  almost complex structure along a smooth map `f`, a smooth complex structure on `f *ᵖ TM`.
+* `TauCeti.SmoothAlmostComplexStructure.pullbackContMDiffComplexStructure`: the pull-back of a
+  smooth almost complex structure along a smooth map `f`, a smooth complex structure on `f *ᵖ TM`.
+  Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure` is the continuous
+  complex structure of the pull-back along a continuous map.
 
 ## Main results
 
@@ -1111,105 +1113,107 @@ at `y` is `J (f y)`: the pull-back `ContMDiffComplexStructure.pullback` of the b
 structure of `J` on the tangent bundle. The map `f` is an element of any type of continuous
 maps, such as a bundled smooth map or a smooth embedding, and the pull-back bundle carries that
 type's structure. -/
-def pullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
+def pullbackContMDiffComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
     ContMDiffComplexStructure I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I)) :=
   (ContMDiffComplexStructure.tangentEquiv.symm (J.toContMDiff ⊤)).pullback f hf
 
-theorem pullbackComplexStructure_def (J : SmoothAlmostComplexStructure I M) (f : K)
+theorem pullbackContMDiffComplexStructure_def (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
-    J.pullbackComplexStructure f hf =
+    J.pullbackContMDiffComplexStructure f hf =
       (ContMDiffComplexStructure.tangentEquiv.symm (J.toContMDiff ⊤)).pullback f hf :=
   (rfl)
 
 /-- The endomorphism section of the pull-back of `J` along `f` is `J` at `f y`. -/
-theorem pullbackComplexStructure_toEndomorphism (J : SmoothAlmostComplexStructure I M) (f : K)
-    (hf : ContMDiff I' I ∞ f) (y : N) :
-    (J.pullbackComplexStructure f hf).toEndomorphism y = J.toEndomorphism (f y) := by
-  rw [pullbackComplexStructure_def, ContMDiffComplexStructure.pullback_toEndomorphism,
+theorem pullbackContMDiffComplexStructure_toEndomorphism (J : SmoothAlmostComplexStructure I M)
+    (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
+    (J.pullbackContMDiffComplexStructure f hf).toEndomorphism y = J.toEndomorphism (f y) := by
+  rw [pullbackContMDiffComplexStructure_def, ContMDiffComplexStructure.pullback_toEndomorphism,
     ContMDiffComplexStructure.tangentEquiv_symm_toEndomorphism,
     toContMDiff_toEndomorphism_apply]
 
 /-- The pull-back of `J` along `f` acts at `y` as `J (f y)`. This is not a `simp` lemma: on
 vectors of type `(f *ᵖ TM) y` it would replace the pull-back by `J (f y)`, whose `simp` lemmas
 are stated for vectors of type `TangentSpace I (f y)` and do not apply to them, while
-`pullbackComplexStructure_apply` covers vectors of type `TangentSpace I (f y)`. -/
-theorem coe_pullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
+`pullbackContMDiffComplexStructure_apply` covers vectors of type `TangentSpace I (f y)`. -/
+theorem coe_pullbackContMDiffComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑(J.pullbackComplexStructure f hf y) = J (f y) := by
-  rw [pullbackComplexStructure_def, ContMDiffComplexStructure.coe_pullback]
+    ⇑(J.pullbackContMDiffComplexStructure f hf y) = J (f y) := by
+  rw [pullbackContMDiffComplexStructure_def, ContMDiffComplexStructure.coe_pullback]
   ext v
   rw [ContMDiffComplexStructure.tangentEquiv_symm_apply, toContMDiff_apply]
 
 /-- The pull-back of `J` along `f` sends a vector `v` of `TangentSpace I (f y)` to `J (f y) v`.
 As a `simp` lemma it applies only to vectors of that type; for vectors of the pull-back bundle
-`(f *ᵖ TM) y` see `apply_eq_pullbackComplexStructure_apply`. -/
+`(f *ᵖ TM) y` see `apply_eq_pullbackContMDiffComplexStructure_apply`. -/
 @[simp]
-theorem pullbackComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
+theorem pullbackContMDiffComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) (v : TangentSpace I (f y)) :
-    J.pullbackComplexStructure f hf y v = J (f y) v :=
-  congrFun (J.coe_pullbackComplexStructure f hf y) v
+    J.pullbackContMDiffComplexStructure f hf y v = J (f y) v :=
+  congrFun (J.coe_pullbackContMDiffComplexStructure f hf y) v
 
 /-- `J (f y)` applied to a vector `v` of the pull-back bundle `(f *ᵖ TM) y` is the pull-back of
 `J` along `f` at `y` applied to `v`. This is not a `simp` lemma, since `hf` does not occur in its
-left-hand side; `simp [J.apply_eq_pullbackComplexStructure_apply f hf]` brings `J (f y)` on
+left-hand side; `simp [J.apply_eq_pullbackContMDiffComplexStructure_apply f hf]` brings `J (f y)` on
 vectors of type `(f *ᵖ TM) y` to the pull-back, the counterpart of
-`pullbackComplexStructure_apply` for them. -/
-theorem apply_eq_pullbackComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
-    (hf : ContMDiff I' I ∞ f) (y : N) (v : ((f : N → M) *ᵖ (TangentSpace I)) y) :
-    J (f y) v = J.pullbackComplexStructure f hf y v :=
-  (congrFun (J.coe_pullbackComplexStructure f hf y) v).symm
+`pullbackContMDiffComplexStructure_apply` for them. -/
+theorem apply_eq_pullbackContMDiffComplexStructure_apply (J : SmoothAlmostComplexStructure I M)
+    (f : K) (hf : ContMDiff I' I ∞ f) (y : N) (v : ((f : N → M) *ᵖ (TangentSpace I)) y) :
+    J (f y) v = J.pullbackContMDiffComplexStructure f hf y v :=
+  (congrFun (J.coe_pullbackContMDiffComplexStructure f hf y) v).symm
 
-/-- With `apply_eq_pullbackComplexStructure_apply`, `simp` applies `J (f y)` twice to a vector of
-the pull-back bundle. -/
+/-- With `apply_eq_pullbackContMDiffComplexStructure_apply`, `simp` applies `J (f y)` twice to a
+vector of the pull-back bundle. -/
 example (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N)
     (v : ((f : N → M) *ᵖ (TangentSpace I)) y) : J (f y) (J (f y) v) = -v := by
-  simp [J.apply_eq_pullbackComplexStructure_apply f hf]
+  simp [J.apply_eq_pullbackContMDiffComplexStructure_apply f hf]
 
 /-- The almost complex structure of the pull-back of `J` along `f` at `y` is that of `J` at
 `f y`. -/
-theorem almostComplexStructureAt_pullbackComplexStructure (J : SmoothAlmostComplexStructure I M)
-    (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    (J.pullbackComplexStructure f hf).almostComplexStructureAt y =
+theorem almostComplexStructureAt_pullbackContMDiffComplexStructure
+    (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
+    (J.pullbackContMDiffComplexStructure f hf).almostComplexStructureAt y =
       J.almostComplexStructureAt (f y) := by
-  rw [pullbackComplexStructure_def, ContMDiffComplexStructure.almostComplexStructureAt_pullback]
+  rw [pullbackContMDiffComplexStructure_def,
+    ContMDiffComplexStructure.almostComplexStructureAt_pullback]
   refine AlmostComplexStructure.toLinearMap_injective ?_
   rw [ContMDiffComplexStructure.almostComplexStructureAt_toLinearMap,
     almostComplexStructureAt_toLinearMap,
     ContMDiffComplexStructure.tangentEquiv_symm_toEndomorphism, toContMDiff_toEndomorphism_apply]
 
 /-- The almost complex structure of the pull-back of `J` along `f` at `y` acts as `J (f y)`; see
-`coe_pullbackComplexStructure`. -/
+`coe_pullbackContMDiffComplexStructure`. -/
 @[simp]
-theorem coe_almostComplexStructureAt_pullbackComplexStructure
+theorem coe_almostComplexStructureAt_pullbackContMDiffComplexStructure
     (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑((J.pullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
-  rw [pullbackComplexStructure_def,
+    ⇑((J.pullbackContMDiffComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
+  rw [pullbackContMDiffComplexStructure_def,
     ContMDiffComplexStructure.coe_almostComplexStructureAt_pullback]
   ext v
   rw [ContMDiffComplexStructure.tangentEquiv_symm_apply, toContMDiff_apply]
 
 /-- With `Bundle.Pullback.fun_eq_iff`, `simp` closes the equation of
-`coe_almostComplexStructureAt_pullbackComplexStructure`. -/
+`coe_almostComplexStructureAt_pullbackContMDiffComplexStructure`. -/
 example (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑((J.pullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
+    ⇑((J.pullbackContMDiffComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
   simp
 
 /-- The pull-back of `-J` is minus the pull-back of `J`. This is not a `simp` lemma: it would
-rewrite the left-hand side of `pullbackComplexStructure_neg_apply`. -/
-theorem pullbackComplexStructure_neg (J : SmoothAlmostComplexStructure I M) (f : K)
+rewrite the left-hand side of `pullbackContMDiffComplexStructure_neg_apply`. -/
+theorem pullbackContMDiffComplexStructure_neg (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
-    (-J).pullbackComplexStructure f hf = -(J.pullbackComplexStructure f hf) := by
-  rw [pullbackComplexStructure_def, pullbackComplexStructure_def, toContMDiff_neg,
+    (-J).pullbackContMDiffComplexStructure f hf = -(J.pullbackContMDiffComplexStructure f hf) := by
+  rw [pullbackContMDiffComplexStructure_def, pullbackContMDiffComplexStructure_def, toContMDiff_neg,
     ContMDiffComplexStructure.tangentEquiv_symm_neg, ContMDiffComplexStructure.pullback_neg]
 
 /-- The pull-back of `-J` at `y` sends a vector `v` of `(f *ᵖ TM) y` to minus the pull-back of
 `J` at `y` applied to `v`, the negation taken in the pull-back bundle. -/
 @[simp]
-theorem pullbackComplexStructure_neg_apply (J : SmoothAlmostComplexStructure I M) (f : K)
+theorem pullbackContMDiffComplexStructure_neg_apply (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) (v : ((f : N → M) *ᵖ (TangentSpace I)) y) :
-    (-J).pullbackComplexStructure f hf y v = -J.pullbackComplexStructure f hf y v := by
-  rw [pullbackComplexStructure_neg, ContMDiffComplexStructure.neg_apply, _root_.neg_apply]
+    (-J).pullbackContMDiffComplexStructure f hf y v =
+      -J.pullbackContMDiffComplexStructure f hf y v := by
+  rw [pullbackContMDiffComplexStructure_neg, ContMDiffComplexStructure.neg_apply, _root_.neg_apply]
 
 /-- A nonempty manifold with an almost complex structure has even dimension: given a point `x`,
 the model space `EB` of the tangent spaces has even real dimension, since `J x` is a complex

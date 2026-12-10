@@ -486,7 +486,8 @@ symplectic, so it sits with the manifold topic, beside Tau Ceti's
 
 The case of an empty `Q` in `MFDeriv.lean`. Namespace
 `Diffeomorph`; the `IsEmpty` instance of `⊥ : Opens M`
-(`TopologicalSpace.Opens.isEmpty_bot`) is in `Topology/Sets/Opens/Basic.lean`.
+(`TopologicalSpace.Opens.isEmpty_bot`) is Tau Ceti's, in
+`TauCeti/Topology/Sets/Opens.lean`.
 The neighbourhood theorems use
 both for an empty `Q`, with `Subsingleton.elim` for the restricted forms.
 
