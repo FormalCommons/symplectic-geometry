@@ -34,8 +34,9 @@ add parts beside them.
 
 All statements about Tau Ceti and Mathlib below were checked, when they
 were written, against the versions then pinned: at first Tau Ceti
-`v4.37.0-rc1` (commit `e0e414c`) and the Mathlib it pins. Since the move
-to `c9d170eed5a8` (#2025), `lakefile.toml` pins Tau Ceti `c9d170eed5a8`.
+`v4.37.0-rc1` (commit `e0e414c`) and the Mathlib it pins. The move
+to `c9d170eed5a8` (#2025) was the first of several; since the latest,
+to `2843bb3f0450` (#15508), `lakefile.toml` pins Tau Ceti `2843bb3f0450`.
 Parts 57–66 were checked against Tau Ceti `0651fdbae946` and the
 Mathlib it pins.
 Paths of Tau Ceti files are given

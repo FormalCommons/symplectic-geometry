@@ -570,7 +570,7 @@ theorem norm_ne_one_of_mem_spectrum_fiberMap
   let u : Circle := { val := -z, property := mem_sphere_zero_iff_norm.2 (by rwa [norm_neg]) }
   have hu : IsUnit ((-z) • ContinuousLinearMap.id ℂ (Fin E.rank → ℂ) + T.fiberMap x) := by
     rw [← hg (x, u)]
-    exact ⟨(isoFiberEquiv g (x, u)).toUnit, toContinuousLinearMap_isoFiberEquiv g (x, u)⟩
+    exact isUnit_fiberMap_hom g (x, u)
   rw [Algebra.algebraMap_eq_smul_one, ContinuousLinearMap.one_def, sub_eq_add_neg,
     ← neg_neg (z • _), ← neg_smul, ← neg_add]
   exact hu.neg

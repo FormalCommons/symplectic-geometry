@@ -11,8 +11,8 @@ Exercise 3.1.14 and Remark 3.1.15, with the correction to p. 100 in
 
 All declarations of Tau Ceti and Mathlib named below were checked against
 Tau Ceti `v4.37.0-rc1` and its Mathlib, the versions pinned when this file
-was written; `lakefile.toml` pins Tau Ceti `c9d170eed5a8` now. Paths of Tau
-Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`.
+was written. Paths of Tau Ceti files are relative to
+`.lake/packages/TauCeti/TauCeti/`.
 
 ## What there is, and what is missing
 
