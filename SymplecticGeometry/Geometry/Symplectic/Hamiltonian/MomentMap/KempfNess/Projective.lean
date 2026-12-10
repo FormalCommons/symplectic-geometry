@@ -21,7 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.GroupAction.LogNorm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
-import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
+import TauCeti.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Restrict
 
 /-!
@@ -119,7 +119,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   closure of the `Gc`-orbit of `v ≠ 0` in `ℂⁿ⁺¹`, then `[v]` is not semistable. By
   `SymplecticGeometry.isSemistable_iff_bddBelow_kempfNessFunction`, for the Fubini–Study form,
   the metric of the compatible pair and an `Ad`-invariant inner product on the Lie algebra of `G`
-  (`TauCeti.Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation`), it is
+  (`TauCeti.Lie.exists_bilinForm_isInvariantForm_adjointRepresentation`), it is
   enough that the Kempf–Ness function is unbounded below, and by
   `SymplecticGeometry.kempfNessFunction_projectivization_mk` its value at `g⁻¹` is
   `(log ‖g • v‖² - log ‖v‖²) / 4`, which is as negative as we like for `g • v` near `0`.
@@ -651,8 +651,9 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
   have := h.contMDiffSMul
   have : T2Space G := I.t2Space_of_lieGroup ∞
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  obtain ⟨B, hBs, hBp, hBG⟩ :=
-    Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
+  obtain ⟨B, hBG, hBs, hBpos, -⟩ :=
+    Lie.exists_bilinForm_isInvariantForm_adjointRepresentation (I := I) (G := G)
+  have hBp : B.toQuadraticMap.PosDef := fun x hx ↦ by simpa using hBpos x hx
   rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
     (isSymplectic_fubiniStudyForm n).isClosed (isSymplectic_fubiniStudyForm n).isNondegenerate
     (fun g ↦ ?_) (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)
@@ -711,8 +712,9 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
     rw [← h.toHom_smul, hsmul, ← hφ, Unitary.val_toUnits_apply, Submonoid.smul_def,
       Matrix.smul_eq_mulVec]
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  obtain ⟨B, hBs, hBp, hBG⟩ :=
-    Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
+  obtain ⟨B, hBG, hBs, hBpos, -⟩ :=
+    Lie.exists_bilinForm_isInvariantForm_adjointRepresentation (I := I) (G := G)
+  have hBp : B.toQuadraticMap.PosDef := fun x hx ↦ by simpa using hBpos x hx
   obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable
     (isComplexifiedAction_projectivization h)
     (isEquivariantMomentMap_neg_projectivizationMoment φ hφd hsmulG)

@@ -57,9 +57,6 @@ Mathlib's affine homeomorphism `iccHomeoI x y h : [x, y] ≃ₜ [0, 1]` and its 
 up to both ends (`contMDiff_iccHomeoI`, `contMDiff_iccHomeoI_symm`), since their composites with
 the inclusions into `ℝ` are affine.
 
-On the unit interval, the derivative of left multiplication `s ↦ T s` sends the unit vector at
-`t` to `T` times the unit vector at `T t` (`unitInterval.mfderiv_mul_left_one`).
-
 For `C^n` functions `u v : M → ℝ`, the straight line `(s, p) ↦ (1 - s) u p + s v p` between them
 is `C^n` on `[0, 1] × M`, ends included (`contMDiff_one_sub_mul_add_mul`).
 
@@ -374,23 +371,6 @@ theorem mfderiv_convexComb_one (s t : Icc x y) (u : unitInterval) :
     hd.mvfderiv_comp_subtypeVal_Icc_one
 
 end Set.Icc
-
-namespace unitInterval
-
-/-- The derivative of `s ↦ T s` on the unit interval sends the unit tangent vector at `t` to `T`
-times the unit tangent vector at `T t`. -/
-theorem mfderiv_mul_left_one (T t : unitInterval) :
-    mfderiv (𝓡∂ 1) (𝓡∂ 1) (T * ·) t 1 = (T : ℝ) • (1 : TangentSpace (𝓡∂ 1) (T * t)) := by
-  refine mfderiv_apply_eq_smul_one_Icc mdifferentiableAt_mul_left ?_
-  have hval : (Subtype.val : unitInterval → ℝ) ∘ (T * ·) = (T : ℝ) • Subtype.val :=
-    funext fun s ↦ Set.Icc.coe_mul T s
-  rw [hval, const_smul_mfderiv (mdifferentiableAt_subtypeVal_Icc t)]
-  -- The tangent spaces of `ℝ` at `t` and at `(T • Subtype.val) t` are equal only up to
-  -- unfolding, so `smul_apply` does not rewrite the left side.
-  exact (map_smul _ (T : ℝ) 1).symm.trans
-    (mfderiv_subtypeVal_Icc_smul_one t T)
-
-end unitInterval
 
 section StraightLine
 

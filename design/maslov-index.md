@@ -806,9 +806,9 @@ forms relative to `V₀`.
   one-dimensional form $\pi$, and its index is `1`
   (`ℒ.pathMaslovIndex_coordinateHalfTurn`). The file imports
   `Data/Matrix/Basis.lean` for the matrix `1 + Eᵢᵢ a` of its frame, and
-  `Analysis/Matrix/UnitaryGroup/Basic.lean` (*Unitary group topology*) for
-  the diagonal unitary `Matrix.UnitaryGroup.detSection ι i (Circle.exp θ)` that
-  turns the `i`-th coordinate plane.
+  Tau Ceti's `Geometry/Lie/Subgroup/Unitary/Determinant.lean` for the
+  diagonal unitary `Matrix.UnitaryGroup.diagonalCircleSmoothHom i (Circle.exp θ)`
+  that turns the `i`-th coordinate plane.
 
 ### `LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Regular.lean`
 
