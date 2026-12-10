@@ -306,6 +306,58 @@ Each entry has this form:
 
 ## atlas/constructing-symplectic-manifolds.md
 
+### Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends
+
+- **Kind:** `error`.
+- **Where:** [CieliebakEliashberg2012], §12.2, Lemma 12.7 (i), read with
+  the book's definition, just before Lemma 12.5, of two Weinstein
+  structures that agree up to scaling on a subset; the book invokes the
+  lemma in the proof of Theorem 13.6, for *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`,
+  in Chapter 14, and in the proof of Theorem 15.1 (§15.2).
+- **Error:** on a product cobordism $W = [a,d]\times\Sigma$ with
+  $\varphi(r,x) = r$ and $W' = ([a,b]\cup[c,d])\times\Sigma$, the lemma
+  lifts a path $W'_t$ of Weinstein structures on $W'$ with function
+  $\varphi$, starting at the restriction of a structure $W$, to a path
+  $W_t$ on $W$ with function $\varphi$, starting at $W$, whose
+  restriction to $W'$ is $W'_t$ up to scaling. By the book's definition,
+  agreeing up to scaling on a subset means that one structure is
+  $(C\omega, X, \varphi)$ for the other's $(\omega, X, \varphi)$ and a
+  single constant $C > 0$. Read so on $W'$, which has two components, (i)
+  is false. Take a closed manifold $\Sigma$ of dimension $2n - 1$ with a
+  contact form $\alpha$, $\lambda = e^r\alpha$ on $[0,3]\times\Sigma$,
+  $b = 1$, $c = 2$, and let $W'_t$ have the Liouville form
+  $e^{4t}\lambda$ on $[0,1]\times\Sigma$ and $\lambda$ on
+  $[2,3]\times\Sigma$; both have the Liouville field $\partial_r$, which
+  is gradient-like for $r$. If $W_t$ had the form $C_t e^{4t}\lambda$
+  near $\{1\}\times\Sigma$ and $C_t\lambda$ near $\{2\}\times\Sigma$,
+  Stokes' theorem on $[1,2]\times\Sigma$ would give
+  $\int (d\lambda_t)^n = C_t^n\,(e^{2n} - e^{n(1+4t)})
+  \int_\Sigma \alpha\wedge(d\alpha)^{n-1}$, which is not positive for
+  $t \ge 1/4$. But $(d\lambda_t)^n$ is a volume form for every $t$,
+  continuous in $t$ and positive at $t = 0$ for the orientation in which
+  that integral over $\Sigma$ is positive, so its integral is positive.
+  For $n = 1$, $\Sigma = S^1$ and $\alpha = d\theta$ this is the test of
+  #16139. With a constant for each end the path lifts: $e^{4t}\lambda$ on
+  all of $W$ is $W'_t$ on the lower end and $e^{4t}$ times it on the
+  upper one. The proof does not say which reading it gives: it first
+  multiplies the path on $W'$ by $e^{\sigma\circ\varphi}$ for an
+  increasing $\sigma$, and does not say how that factor is removed again
+  on $W'$.
+- **Fix:** the library does not use Lemma 12.7. At the top of each step
+  of row 19 of `design/stein-weinstein.md` it uses
+  `IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above`
+  (`Geometry/Symplectic/Weinstein/Handle/Homotopy/Collar/Top.lean`),
+  which keeps the given homotopy as it is below a regular collar and is
+  the starting structure scaled by $e^{Ct}$ above it: the reading with a
+  constant for each end, equal to $1$ at the lower one. Whether the uses
+  of Lemma 12.7 in the proof of Theorem 13.6, in Chapter 14 and in the
+  proof of Theorem 15.1 (§15.2) need only that reading was not checked.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §12.2, the definition before Lemma 12.5,
+  Lemma 12.7 and its proof.
+- **Issue:** #16148.
+
 ### Cieliebak–Eliashberg's Lemma 5.40 only at the real points of ℂⁿ
 
 - **Kind:** `difference`.
