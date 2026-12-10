@@ -44,12 +44,14 @@ volume measure (`TauCeti.SmoothForm.l2Inner_eq_integral`).
 
 The Hilbert space `SymplecticGeometry.L2Form I M k` is Tau Ceti's space `TauCeti.L2Form I M k`
 of square-integrable `k`-forms, taken for the Borel structure of `M`; for any Borel structure on
-`M` the two are identified by the linear isometric equivalence `L2Form.toTauCeti`. Tau Ceti's
-`compactlySupportedForms.inner_toL2Form` says that its inner product on smooth forms is the
-integral of `⟨α, β⟩` against the Riemannian volume (`L2Form.inner_ofSmooth_eq_integral`), with no
-orientation; by `TauCeti.SmoothForm.l2Inner_eq_integral` this is `l2Inner o` for every
-orientation `o` (`L2Form.inner_ofSmooth`). So `l2Inner o` is a positive definite symmetric bilinear
-form in every dimension, including dimension zero
+`M` the two are identified by the linear isometric equivalence `L2Form.toTauCeti`, which sends
+`L2Form.ofSmooth α` to Tau Ceti's class of `compactlySupportedForms.ofCompactSpace α`. Tau Ceti's
+`compactlySupportedForms.inner_toL2Form_ofCompactSpace` says that its inner product on smooth
+forms is the integral of `⟨α, β⟩` against the Riemannian volume
+(`L2Form.inner_ofSmooth_eq_integral`), with no orientation; by
+`TauCeti.SmoothForm.l2Inner_eq_integral` this is `l2Inner o` for every orientation `o`
+(`L2Form.inner_ofSmooth`). So `l2Inner o` is a positive definite symmetric bilinear form in
+every dimension, including dimension zero
 (`TauCeti.SmoothForm.l2Inner_self_eq_zero_iff`, from Tau Ceti's
 `compactlySupportedForms.toL2Form_injective`). The smooth forms embed in `L2Form I M k` injectively
 (`SymplecticGeometry.L2Form.ofSmooth`), and densely when `M` is Hausdorff, by Tau Ceti's
@@ -289,11 +291,12 @@ instance : CompleteSpace (L2Form I M k) :=
   inferInstanceAs (CompleteSpace (TauCeti.L2Form I M k))
 
 /-- The inclusion of the smooth forms into `L2Form I M k`: the class in `TauCeti.L2Form I M k` of
-a smooth form, which is compactly supported since `M` is compact. -/
+a smooth form, viewed as a compactly supported form by
+`TauCeti.compactlySupportedForms.ofCompactSpace` since `M` is compact. -/
 def ofSmooth : SmoothForm I M ℝ k →ₗ[ℝ] L2Form I M k :=
   haveI := I.secondCountableTopology_of_sigmaCompact M
-  (compactlySupportedForms.toL2Form I M k).comp
-    (LinearEquiv.ofTop _ (compactlySupportedForms_eq_top I k)).symm.toLinearMap
+  compactlySupportedForms.toL2Form I M k ∘ₗ
+    (compactlySupportedForms.ofCompactSpace I M k).toLinearMap
 
 /-- The identification of `L2Form I M k` with Tau Ceti's space `TauCeti.L2Form I M k`, for any
 Borel measurable structure on `M`, as a linear isometric equivalence. -/
@@ -307,8 +310,8 @@ supported form. -/
 @[simp]
 theorem toTauCeti_ofSmooth [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
     (α : SmoothForm I M ℝ k) :
-    toTauCeti (ofSmooth α : L2Form I M k) = compactlySupportedForms.toL2Form I M k
-      ((LinearEquiv.ofTop _ (compactlySupportedForms_eq_top I k)).symm α) := by
+    toTauCeti (ofSmooth α : L2Form I M k) =
+      compactlySupportedForms.toL2Form I M k (compactlySupportedForms.ofCompactSpace I M k α) := by
   obtain rfl := BorelSpace.measurable_eq (α := M)
   rfl
 
@@ -320,8 +323,7 @@ theorem inner_ofSmooth_eq_integral [MeasurableSpace M] [BorelSpace M]
       ∫ x, alternatingFormInner (TangentSpace I x) k (α.val x) (β.val x) ∂riemannianVolume I M := by
   have := I.secondCountableTopology_of_sigmaCompact M
   rw [← toTauCeti.inner_map_map, toTauCeti_ofSmooth, toTauCeti_ofSmooth,
-    compactlySupportedForms.inner_toL2Form]
-  simp only [LinearEquiv.coe_ofTop_symm_apply]
+    compactlySupportedForms.inner_toL2Form_ofCompactSpace]
 
 /-- The inner product of two smooth forms in `L2Form I M k` is their `L²` inner product
 `l2Inner o`, for any orientation `o` of `M`. -/
@@ -357,7 +359,7 @@ theorem denseRange_ofSmooth [T2Space M] :
   have h : DenseRange (toTauCeti ∘ (ofSmooth : SmoothForm I M ℝ k → L2Form I M k)) := by
     have h := compactlySupportedForms.denseRange_toL2Form (I := I) (M := M) (k := k)
     rw [DenseRange,
-      ← (LinearEquiv.ofTop _ (compactlySupportedForms_eq_top I k)).symm.surjective.range_comp] at h
+      ← (compactlySupportedForms.ofCompactSpace I M k).surjective.range_comp] at h
     rwa [DenseRange, show toTauCeti ∘ (ofSmooth : SmoothForm I M ℝ k → L2Form I M k) = _ from
       funext toTauCeti_ofSmooth]
   simpa only [Function.comp_def, LinearIsometryEquiv.symm_apply_apply] using

@@ -7,8 +7,10 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.Algebra.DirectSum.Ring
+public import Mathlib.Algebra.DirectSum.Algebra
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import SymplecticGeometry.Algebra.Module.IntSMul
 import TauCeti.Algebra.DirectSum.Pow
 
 /-!
@@ -28,15 +30,18 @@ the direct sum `⨁ k, H^{2k}(X; ℤ)` is a commutative ring. This file builds i
   target degree) and `evenIntegralCohomologyOf_one`; `evenIntegralCohomologyOf_mul_apply` and
   `evenIntegralCohomologyOf_mul_apply_of_add_eq` give the components of a product with a
   homogeneous class.
-* `TopCat.evenIntegralCohomologyOf_pow_apply_of_ne` and
-  `TopCat.evenIntegralCohomologyOf_pow_succ_apply`: the powers of a class of degree two are
-  homogeneous, by Tau Ceti's `DirectSum.of_one_pow_eq_of_apply`, `a ^ (k + 1)` being `a ^ k ⌣ a`
-  in degree `2(k + 1)`.
-* `TopCat.aeval_evenIntegralCohomologyOf_apply`: for a class `a` of degree two and `p ∈ ℤ[X]`,
-  the component of degree `2i` of `p(a)` is `pᵢ • a ^ i`.
+* `TopCat.EvenIntegralCohomology.gAlgebra`: the graded `ℤ`-algebra structure, with structure map
+  `r ↦ r • 1` (`gAlgebra_toFun_apply`), from `mk_zsmul_one_mul` and `mk_mul_mk_zsmul_one`. It is
+  not an instance: the `Algebra ℤ` structure it induces through Mathlib's `DirectSum.instAlgebra`
+  acts through the `ℤ`-modules of the summands, so it equals the ring's `Ring.toIntAlgebra` only
+  propositionally. Proofs install it locally to apply Tau Ceti's lemmas on graded algebras,
+  such as `DirectSum.aeval_of_one_apply`, and carry the results back to the default instance.
+* `TopCat.evenIntegralCohomologyOf_pow_succ_apply`: by Tau Ceti's
+  `DirectSum.of_one_pow_eq_of_apply`, the power `a ^ (k + 1)` of a class of degree two is
+  `a ^ k ⌣ a` in degree `2(k + 1)`.
 * `TopCat.one_add_evenIntegralCohomologyOf_pow_apply`: the component of degree `2k` of
-  `(1 + a) ^ n` is `n.choose k • a ^ k`; `TopCat.one_add_evenIntegralCohomologyOf_pow_apply_one`
-  is its case `k = 1`, `n • a`.
+  `(1 + a) ^ n` is `n.choose k • a ^ k`, by `DirectSum.aeval_of_one_apply`;
+  `TopCat.one_add_evenIntegralCohomologyOf_pow_apply_one` is its case `k = 1`, `n • a`.
 * `TopCat.evenIntegralCohomologyMap f`: the ring map induced by a continuous map `f : X ⟶ Y`,
   the pull-back in each degree, with `evenIntegralCohomologyMap_of`,
   `evenIntegralCohomologyMap_toAddMonoidHom` (as an additive map, the direct sum of the
@@ -53,7 +58,9 @@ pull-back of the unit class, which Tau Ceti does not state; its proof reads the 
 The graded ring is Tau Ceti's `TauCeti.DirectSum.gRingOfMul` of the cup product and the unit
 class, with graded commutativity added. The proofs of its laws and the lemmas on the inclusions
 follow Tau Ceti's `TauCeti.NormalizedCubicalChain.gRing` and `TauCeti.cubicalChainLof_mul`,
-`TauCeti.cubicalChainLof_one`.
+`TauCeti.cubicalChainLof_one`. The graded `ℤ`-algebra structure follows Tau Ceti's
+`LinearMap.cohomologyGAlgebra`, with `mk_zsmul_one_mul` and `mk_mul_mk_zsmul_one` in the roles
+of `LinearMap.cohomologyGRing_smul_one_mul` and `LinearMap.cohomologyGRing_mul_smul_one`.
 
 ## References
 
@@ -118,6 +125,53 @@ theorem gOne_one :
 theorem gMul_mul {i j : ℕ} (a : X.integralCohomology (2 * i)) (b : X.integralCohomology (2 * j)) :
     GradedMonoid.GMul.mul (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) a b =
       X.integralCup (2 * i) (2 * j) (2 * (i + j)) (by ring) a b :=
+  (rfl)
+
+/-- Multiplying a class on the left by an integer multiple `r • 1` of the unit class is
+multiplication by `r`, in the graded monoid of even-degree classes. -/
+theorem mk_zsmul_one_mul (r : ℤ) {i : ℕ} (a : X.integralCohomology (2 * i)) :
+    GradedMonoid.mk (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) 0
+        (r • X.integralCohomologyOne) * GradedMonoid.mk i a = GradedMonoid.mk i (r • a) := by
+  have h : X.integralCup 0 (2 * i) (2 * i) (zero_add _) (r • X.integralCohomologyOne) a =
+      r • a := by
+    rw [map_zsmul, LinearMap.zsmul_apply, X.integralCup_integralCohomologyOne]
+  exact Sigma.ext (Nat.zero_add i) <| (X.integralCup_heq (p := 0) (q := 2 * i)
+    (n := 2 * (0 + i)) (by ring) (zero_add _) _ a).trans (heq_of_eq h)
+
+/-- Multiplying a class on the right by an integer multiple `r • 1` of the unit class is
+multiplication by `r`, in the graded monoid of even-degree classes. -/
+theorem mk_mul_mk_zsmul_one (r : ℤ) {i : ℕ} (a : X.integralCohomology (2 * i)) :
+    GradedMonoid.mk i a * GradedMonoid.mk (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) 0
+        (r • X.integralCohomologyOne) = GradedMonoid.mk i (r • a) := by
+  have h : X.integralCup (2 * i) 0 (2 * i) (add_zero _) a (r • X.integralCohomologyOne) =
+      r • a := by
+    rw [map_zsmul, X.integralCup_integralCohomologyOne_right]
+  exact Sigma.ext (Nat.add_zero i) <| (X.integralCup_heq (p := 2 * i) (q := 0)
+    (n := 2 * (i + 0)) (by ring) (add_zero _) a _).trans (heq_of_eq h)
+
+/-- The even-degree classes form a graded `ℤ`-algebra, with structure map `r ↦ r • 1` into
+degree zero.
+
+This is a definition, not an instance. Mathlib's `DirectSum.instAlgebra` would turn it into an
+`Algebra ℤ` structure on the ring whose action is that of the `ℤ`-modules of the summands. That
+action is not definitionally the ring's `zsmul`, so the structure would be a second `Algebra ℤ`
+instance, equal to `Ring.toIntAlgebra` (`Algebra ℤ R` is a subsingleton) but not definitionally.
+Proofs install it locally to apply lemmas on graded algebras, and carry what they get back to
+the default instance. -/
+abbrev gAlgebra : DirectSum.GAlgebra ℤ fun k : ℕ ↦ ↥(X.integralCohomology (2 * k)) where
+  toFun := zmultiplesHom _ X.integralCohomologyOne
+  map_one := one_zsmul _
+  map_mul r s := by
+    simp only [zmultiplesHom_apply]
+    rw [← GradedMonoid.mk_mul_mk, mk_zsmul_one_mul, mul_comm r s, mul_zsmul']
+  commutes r x := (mk_zsmul_one_mul X r x.2).trans (mk_mul_mk_zsmul_one X r x.2).symm
+  -- The action on the graded monoid is that of the module structures, `zsmul` that of the group.
+  smul_def r x := (congrArg (GradedMonoid.mk x.1) (int_smul_eq_zsmul _ r x.2)).trans
+    (mk_zsmul_one_mul X r x.2).symm
+
+/-- The structure map of the graded `ℤ`-algebra sends `r` to `r • 1`. -/
+theorem gAlgebra_toFun_apply (r : ℤ) :
+    (gAlgebra X).toFun r = r • X.integralCohomologyOne :=
   (rfl)
 
 end EvenIntegralCohomology
@@ -185,12 +239,6 @@ theorem evenIntegralCohomologyOf_mul_apply_of_add_eq {i j k : ℕ} (h : i + j = 
   subst h
   exact X.evenIntegralCohomologyOf_mul_apply a y j
 
-/-- The power `a ^ k` of a class `a` of degree two has no component outside degree `2k`. -/
-theorem evenIntegralCohomologyOf_pow_apply_of_ne (a : X.integralCohomology 2) {j k : ℕ}
-    (h : j ≠ k) : (X.evenIntegralCohomologyOf 1 a ^ k) j = 0 := by
-  conv_lhs => rw [DirectSum.of_one_pow_eq_of_apply]
-  exact DirectSum.of_eq_of_ne _ _ _ h
-
 /-- For a class `a` of degree two, the component of degree `2(k + 1)` of `a ^ (k + 1)` is the cup
 product of the component of degree `2k` of `a ^ k` with `a`. -/
 theorem evenIntegralCohomologyOf_pow_succ_apply (a : X.integralCohomology 2) (k : ℕ) :
@@ -200,30 +248,18 @@ theorem evenIntegralCohomologyOf_pow_succ_apply (a : X.integralCohomology 2) (k 
   conv_lhs => rw [pow_succ, DirectSum.of_one_pow_eq_of_apply, evenIntegralCohomologyOf_mul]
   exact DirectSum.of_eq_same _ _
 
-/-- For a class `a` of degree two and a polynomial `p ∈ ℤ[X]`, the component of degree `2i` of
-`p(a)` is the `i`-th coefficient of `p` times the component of degree `2i` of `a ^ i`. -/
-theorem aeval_evenIntegralCohomologyOf_apply (a : X.integralCohomology 2) (p : Polynomial ℤ)
-    (i : ℕ) : (Polynomial.aeval (X.evenIntegralCohomologyOf 1 a) p) i =
-      p.coeff i • (X.evenIntegralCohomologyOf 1 a ^ i) i := by
-  rw [Polynomial.aeval_def, algebraMap_int_eq, Polynomial.eval₂_eq_sum_range]
-  simp only [eq_intCast, ← zsmul_eq_mul, DirectSum.sum_apply]
-  rw [Finset.sum_eq_single i]
-  · rw [DFinsupp.zsmul_apply]
-  · intro j _ hj
-    rw [DFinsupp.zsmul_apply, evenIntegralCohomologyOf_pow_apply_of_ne _ _ (Ne.symm hj),
-      zsmul_zero]
-  · intro h
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by simpa using h), zero_smul,
-      DirectSum.zero_apply]
-
 /-- For a class `a` of degree two, the component of degree `2k` of `(1 + a) ^ n` is the binomial
 coefficient `n.choose k` times the component of degree `2k` of `a ^ k`. -/
 theorem one_add_evenIntegralCohomologyOf_pow_apply (a : X.integralCohomology 2) (n k : ℕ) :
     ((1 + X.evenIntegralCohomologyOf 1 a) ^ n) k =
       (n.choose k : ℤ) • (X.evenIntegralCohomologyOf 1 a ^ k) k := by
-  have h := X.aeval_evenIntegralCohomologyOf_apply a ((1 + Polynomial.X) ^ n) k
+  let := EvenIntegralCohomology.gAlgebra X
+  have h := DirectSum.aeval_of_one_apply (A := fun k : ℕ ↦ ↥(X.integralCohomology (2 * k))) a
+    ((1 + Polynomial.X : Polynomial ℤ) ^ n) k
   simp only [map_pow, map_add, map_one, Polynomial.aeval_X] at h
   rw [h, Polynomial.coeff_one_add_X_pow]
+  -- The two sides use the `ℤ`-action of the module structure and that of the group structure.
+  exact int_smul_eq_zsmul _ _ _
 
 /-- For a class `a` of degree two, the component of degree two of `(1 + a) ^ n` is `n • a`. -/
 theorem one_add_evenIntegralCohomologyOf_pow_apply_one (a : X.integralCohomology 2) (n : ℕ) :

@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
-import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Analysis.Real.Sqrt
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Koszul
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel

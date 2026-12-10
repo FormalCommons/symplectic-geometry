@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Gluing.Boundary.Basic
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import TauCeti.Topology.Constructions.DoubleAlong.Separation
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
-import Mathlib.Algebra.Order.Interval.Set.Group
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 
@@ -59,7 +58,6 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `pushout.inl` and `pushout.inr`; `contMDiff_inl`, `contMDiff_inr`: both are smooth.
 * `TauCeti.SmoothCollar.Double.isOpenEmbedding_inlInterior`, `isOpenEmbedding_inrInterior`,
   `isLocalDiffeomorph_inlInterior`, `isLocalDiffeomorph_inrInterior`.
-* `TauCeti.BoundaryPushout.neg_mem_signedDepth_iff`: the signed depths are symmetric about `0`.
 * `TauCeti.SmoothCollar.Double.seamCollar_eq_inl`, `seamCollar_eq_inr`, `seamCollar_zero`:
   Tau Ceti's seam collar in terms of the two copies of `W`; `inl_apply_eq_seamCollar`,
   `inr_apply_eq_seamCollar`: collar points of the two copies on the seam collar;
@@ -96,15 +94,12 @@ universe u
 
 namespace TauCeti.BoundaryPushout
 
-/-- The signed depths `(-1, 1)` are symmetric about `0`. -/
-theorem neg_mem_signedDepth_iff {t : ℝ} : -t ∈ signedDepth ↔ t ∈ signedDepth := by
-  rw [mem_signedDepth, mem_signedDepth, Set.neg_mem_Ioo_iff, neg_neg]
-
 /-- The reflection `t ↦ -t` of the signed depths `(-1, 1)`, as a smooth diffeomorphism. -/
 def negDepth : signedDepth ≃ₘ^∞⟮𝓘(ℝ), 𝓘(ℝ)⟯ signedDepth :=
-  (ContinuousLinearEquiv.neg ℝ : ℝ ≃L[ℝ] ℝ).toDiffeomorph.subtype fun _ ↦ by
-    rw [ContinuousLinearEquiv.coe_toDiffeomorph, ContinuousLinearEquiv.neg_apply,
-      neg_mem_signedDepth_iff]
+  (ContinuousLinearEquiv.neg ℝ : ℝ ≃L[ℝ] ℝ).toDiffeomorph.subtype fun t ↦ by
+    rw [ContinuousLinearEquiv.coe_toDiffeomorph, ContinuousLinearEquiv.neg_apply]
+    exact ⟨fun ht ↦ neg_mem_signedDepth ⟨t, ht⟩,
+      fun ht ↦ neg_neg t ▸ neg_mem_signedDepth ⟨-t, ht⟩⟩
 
 /-- The reflection `negDepth` sends the signed depth `t` to `-t`. -/
 @[simp]
@@ -215,16 +210,12 @@ theorem inl_coe_eq_inr (x : (𝓡∂ (n + 1)).boundary W) : inl c x = inr c x :=
   exact DoubleAlong.inl_coe_eq_inr _ x
 
 /-- The first copy of `W` is injective. -/
-theorem inl_injective : Injective (inl c) := fun _ _ h ↦ by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
-    homeomorphDoubleAlong_inl] at h
-  exact (DoubleAlong.inl_eq_inl_iff _).1 h
+theorem inl_injective : Injective (inl c) :=
+  inl_def c ▸ (BoundaryPushout.isClosedEmbedding_inl _).injective
 
 /-- The second copy of `W` is injective. -/
-theorem inr_injective : Injective (inr c) := fun _ _ h ↦ by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inr,
-    homeomorphDoubleAlong_inr] at h
-  exact (DoubleAlong.inr_eq_inr_iff _).1 h
+theorem inr_injective : Injective (inr c) :=
+  inr_def c ▸ (BoundaryPushout.isClosedEmbedding_inr _).injective
 
 /-- Two points of the first copy are equal exactly when the points of `W` are. -/
 @[simp]
