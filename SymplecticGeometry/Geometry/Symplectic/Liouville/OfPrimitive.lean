@@ -140,8 +140,7 @@ theorem contMDiffAt_liouvilleField [CompleteSpace E] {x : M}
     ContMDiffAt I I.tangent ∞ (T% α.liouvilleField) x :=
   SmoothTwoForm.contMDiffAt_sectionAlong_flat_inverse_apply (b := id)
     (σ := fun _ : M ↦ mextDerivₗ I 1 α) (SmoothForm.contMDiff _).contMDiffAt hx
-    ((contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := id) (α := fun _ : M ↦ α)).2
-      α.contMDiff.contMDiffAt)
+    (contMDiff_degreeOneEquiv_comp α contMDiff_id x)
 
 section Pullback
 

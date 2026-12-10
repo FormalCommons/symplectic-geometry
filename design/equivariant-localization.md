@@ -68,9 +68,9 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   a boundaryless manifold, `TauCeti.integralTopForm_mextDeriv_eq_zero`, for
   compactly supported `C¹` forms. The comparison of `integralTopForm` with
   the measure `|φ|` of a top form (`TauCeti.RoughForm.measure`,
-  `Integration/Measure.lean`) exists only for the Riemannian volume form,
-  `TauCeti.integralTopForm_smul_riemannianVolumeForm`
-  (`Riemannian/VolumeForm/Measure.lean`).
+  `Integration/Measure.lean`) is
+  `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure`
+  (`Integration/Measure/Integral.lean`).
 - **Symplectic volume** (`Geometry/Symplectic/Manifold/`): `σ.volumeForm n`
   $=\sigma^n/n!$, the symplectic orientation
   `IsNondegenerate.volumeOrientation`, the Liouville measure
@@ -227,7 +227,6 @@ integral with the Liouville measure, and the formula.
 | `Geometry/Manifold/DifferentialForm/Equivariant/Basic.lean` | the Cartan differential |
 | `Geometry/Manifold/DifferentialForm/Equivariant/Calculus.lean` | the functional calculus $F(f+\tau)$ |
 | `Geometry/Manifold/DifferentialForm/Equivariant/Localization.lean` | the localization lemma |
-| `Geometry/Manifold/DifferentialForm/Integration/Measure.lean` | integrating a top form against its measure |
 | `Geometry/Symplectic/Manifold/LiouvilleMeasure.lean` | Liouville integrals in symplectic charts |
 | `MeasureTheory/Measure/Lebesgue/HalfSqRadius.lean` | the model integral |
 | `Geometry/Symplectic/Hamiltonian/Localization/Weights.lean` | weights at isolated fixed points |
@@ -235,7 +234,7 @@ integral with the Liouville measure, and the formula.
 | `Geometry/Symplectic/Hamiltonian/Localization/Real.lean` | the formula for real $\hbar>0$ |
 | `Geometry/Symplectic/Hamiltonian/Localization/DuistermaatHeckman.lean` | the milestone |
 
-The library's `Integration/Measure.lean`, `LiouvilleMeasure.lean`,
+The library's `LiouvilleMeasure.lean`,
 `Interior.lean` and `HalfSqRadius.lean` have the names of Tau Ceti files,
 whose declarations they extend; upstream they merge.
 
@@ -311,16 +310,14 @@ lemma `integralTopForm_formCalculus_mul`: on a compact boundaryless
 manifold of dimension `m`, for `F 0 = 1` and `cartanDiff X hX ħ β = 0`,
 `integralTopForm o ((formCalculus F hF (-ħ • s) (dθ) * β) m) = integralTopForm o (β m)`.
 
-### `Integration/Measure.lean` and `LiouvilleMeasure.lean`
+### `LiouvilleMeasure.lean`
 
-`TauCeti.integralTopForm_smul_eq_integral_measure`: for a continuous top
-form `φ` that is nonnegative on every positively oriented basis of `o`
-and nonpositive on every negatively oriented one (stated with
-`Orientation.signBasis`, so that it holds in dimension `0`),
+Integrating a top form against its measure is Tau Ceti's
+`TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure`, in
+`TauCeti/Geometry/Manifold/DifferentialForm/Integration/Measure/Integral.lean`:
+for a continuous top form `φ` whose density `φ.toDensity o` is nonnegative
 and a continuous compactly supported `f`,
-`integralTopForm o (fun x ↦ f x • φ x) = ∫ x, f x ∂φ.measure`. The proof is
-that of `TauCeti.integralTopForm_smul_riemannianVolumeForm` at Tau Ceti `75c8aed5fea6`, credited by
-name and commit. Its symplectic case is Tau Ceti's
+`integralTopForm o (fun x ↦ f x • φ x) = ∫ x, f x ∂φ.measure`. Its symplectic case is Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`, in
 `TauCeti/Geometry/Symplectic/Manifold/LiouvilleMeasure/Integral.lean`:
 `integralTopForm (h.volumeOrientation hn) (fun x ↦ f x • σ.volumeForm n x) = ∫ x, f x ∂σ.liouvilleMeasure n`.
@@ -359,7 +356,7 @@ existence theorem, not a definition.
 | Result | Lean name | File |
 |---|---|---|
 | localization lemma | `SymplecticGeometry.integralTopForm_formCalculus_mul` | `Equivariant/Localization.lean` |
-| top forms and their measure | `TauCeti.integralTopForm_smul_eq_integral_measure` | `Integration/Measure.lean` |
+| top forms and their measure | `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure` | Tau Ceti's `Integration/Measure/Integral.lean` |
 | the model integral | `MeasureTheory.integral_iteratedDeriv_neg_sum_mul_sq` | `HalfSqRadius.lean` |
 | the formula for real $\hbar>0$ | `SymplecticGeometry.integralTopForm_exp_neg_mul_eq_finsum_of_pos` | `Localization/Real.lean` |
 | the milestone | `SymplecticGeometry.integral_cexp_neg_mul_eq_finsum_fixedPoints` | `Localization/DuistermaatHeckman.lean` |
@@ -419,8 +416,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    About 350 lines. Blocked by 3.
 5. **The localization lemma.** `Equivariant/Localization.lean`. About 250
    lines. Blocked by 4.
-6. **Top forms and their measure.** `Integration/Measure.lean` and
-   `LiouvilleMeasure.lean`. About 250 lines. No blockers.
+6. **Top forms and their measure.** `LiouvilleMeasure.lean`. No blockers.
 7. **The model integral.** `HalfSqRadius.lean`. About 200 lines. No
    blockers.
 8. **Weights at isolated fixed points.** `Localization/Weights.lean`. About
