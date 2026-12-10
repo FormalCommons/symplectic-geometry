@@ -46,9 +46,19 @@ keep real transversality up to a constant, and
 lower bound on the transversality quantity. The constants are absorbed into one more power of
 `log (1 / δ)` by `SymplecticGeometry.exists_pos_forall_mul_div_log_pow_le`.
 
+This is the local step of Giroux's Lemma 14 [Giroux2017, Section B], carried to the manifold. For
+its real estimate Giroux appeals to the quantitative Sard theorem of [Donaldson1999, Section 5] in
+its real form, due to J.-P. Mohsen (arXiv:1307.0837, Section 6). The library proves that estimate
+by its own algebraic route instead of by Mohsen's argument, in `GaussianDel/Transverse.lean`, which
+rests on the real bound of `Analysis/InnerProductSpace/Avoidance.lean`. The peak sections that
+carry the correction to the manifold follow [Donaldson1996].
+
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999], Section 5
+* J.-P. Mohsen, *Transversalité quantitative en géométrie symplectique : sous-variétés et
+  hypersurfaces*, arXiv:1307.0837, Section 6
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
 -/
 
