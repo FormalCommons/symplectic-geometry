@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Symplectic.LinearMoser
 import TauCeti.Topology.VectorBundle.Complex.Cayley
+import TauCeti.Topology.VectorBundle.Complex.Intertwiner
 
 /-!
 # Symplectic and complex isomorphisms of vector bundles
@@ -22,7 +23,7 @@ needed beyond being a manifold.
 ## Main results
 
 * `ContMDiffTwoForm.Tames.exists_complex_bundleEquiv`: two complex structures tamed by the same
-  form are isomorphic through the automorphism `1 - J' J` of the bundle.
+  form are isomorphic through Tau Ceti's intertwiner `(1 - J' J) / 2` of the two structures.
 * `ContMDiffTwoForm.exists_symplectic_bundleEquiv_of_forall_isNondegenerate`: two forms on one
   bundle, all of whose convex combinations are nondegenerate, are isomorphic through the fibrewise
   linear Moser flow from one to the other.
@@ -35,8 +36,11 @@ needed beyond being a manifold.
 Both directions follow McDuff–Salamon, Theorem 2.6.3. From symplectic to complex: transport `J₁`
 along a symplectic isomorphism `Φ`; then `ω₂` tames both `J₂` and the transported `J₁'`, and
 `1 - J₂ J₁'` is invertible (Tau Ceti's
-`TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`)
-and intertwines `J₁'` with `J₂`. From complex to symplectic: transport `ω₁` along a complex
+`TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`), so the intertwiner
+`(1 - J₂ J₁') / 2` (`TauCeti.Bundle.ContinuousComplexStructure.intertwiner`), which carries `J₁'`
+to `J₂` (`TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner`), is invertible too
+(`TauCeti.Bundle.ContinuousComplexStructure.isUnit_intertwiner_iff`). It is `Cⁿ` since `J₁'` and
+`J₂` are. From complex to symplectic: transport `ω₁` along a complex
 isomorphism; then `ω₁'` and `ω₂` both tame `J₂`, so all their convex combinations are
 nondegenerate, and the linear Moser flow of the segment from `ω₁'` to `ω₂` along
 `Real.smoothTransition` (`SymplecticGeometry.segmentMoserFlow`), applied in each fibre, pulls
@@ -91,27 +95,30 @@ theorem Tames.exists_complex_bundleEquiv [ContMDiffVectorBundle m F V I] (h : ω
         (fun v : TotalSpace F V ↦ TotalSpace.mk' F v.proj (Ψ v.proj v.snd)) ∧
       ∀ x v, Ψ x (J x v) = J' x (Ψ x v) := by
   have hn := h.isNondegenerate
-  have hu (x : M) : IsUnit (1 - J' x * J x) := by
-    simpa using TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames
-      (σ := hn.symplecticFormAt) (J₀ := J'.toContinuousComplexStructure)
-      (J₁ := J.toContinuousComplexStructure) (by simpa using hn.tames_iff.1 h' x)
-      (by simpa using hn.tames_iff.1 h x)
+  let T := J.toContinuousComplexStructure.intertwiner J'.toContinuousComplexStructure
+  have hu (x : M) : IsUnit (T x) :=
+    (TauCeti.Bundle.ContinuousComplexStructure.isUnit_intertwiner_iff _ _ x).2 <|
+      TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames
+        (σ := hn.symplecticFormAt) (by simpa using hn.tames_iff.1 h' x)
+        (by simpa using hn.tames_iff.1 h x)
   let Ψ x := ContinuousLinearEquiv.unitsEquiv ℝ (V x) (hu x).unit
-  have hΨ (x : M) (v : V x) : Ψ x v = v - J' x (J x v) := by
+  have hΨ (x : M) (v : V x) : Ψ x v = T x v := by
     simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
   refine ⟨Ψ, ?_, fun x v ↦ ?_⟩
-  · have hsec : ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) m fun x ↦
+  · -- `T x` is `2⁻¹ • (1 - J' x ∘ J x)`, built from `Cᵐ` sections of the endomorphism bundle.
+    have hsec : ContMDiff I (I.prod 𝓘(ℝ, F →L[ℝ] F)) m fun x ↦
         TotalSpace.mk' (F →L[ℝ] F) (E := fun x ↦ V x →L[ℝ] V x) x
-          (ContinuousLinearMap.id ℝ (V x) - (J' x).comp (J x)) :=
-      TauCeti.contMDiff_id_endomorphism.sub_section
-        (J'.toEndomorphism.contMDiff.clm_bundle_comp J.toEndomorphism.contMDiff)
+          ((2⁻¹ : ℝ) • (ContinuousLinearMap.id ℝ (V x) - (J' x).comp (J x))) :=
+      (TauCeti.contMDiff_id_endomorphism.sub_section
+        (J'.toEndomorphism.contMDiff.clm_bundle_comp
+          J.toEndomorphism.contMDiff)).const_smul_section
     refine ((TauCeti.contMDiff_hom_bundle_iff fun x ↦ (Ψ x : V x →L[ℝ] V x)).1 ?_)
     convert hsec using 3 with x
     ext v
-    simp [hΨ]
-  · rw [hΨ, hΨ]
-    simp only [map_sub, map_neg, ContMDiffComplexStructure.apply_apply, sub_neg_eq_add]
-    abel
+    simp [hΨ, T, TauCeti.Bundle.ContinuousComplexStructure.intertwiner_apply]
+  · simpa [hΨ] using
+      (TauCeti.Bundle.ContinuousComplexStructure.apply_intertwiner J.toContinuousComplexStructure
+        J'.toContinuousComplexStructure x v).symm
 
 end Complex
 
