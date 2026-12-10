@@ -755,14 +755,15 @@ the pull-back `f *ᵖ TM` induces along a `C^∞` map `f : N → M`. -/
 def compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) :
     ContMDiffTwoForm I' ⊤ EN (TangentSpace I' (M := N)) :=
-  compContinuousLinearMap (V := (f : N → M) *ᵖ (TangentSpace I)) (V₂ := TangentSpace I')
-    (fun y ↦ mfderiv I' I f y) (Pullback.contMDiff_mfderiv_hom f hf) ω
+  ContMDiffSection.compContinuousLinearMap (V₁ := TangentSpace I' (M := N))
+    (V₂ := (f : N → M) *ᵖ (TangentSpace I)) ω
+    ⟨fun y ↦ mfderiv I' I f y, Pullback.contMDiff_mfderiv_hom f hf⟩
 
 theorem compMFDeriv_def (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) :
-    ω.compMFDeriv f hf = compContinuousLinearMap (V := (f : N → M) *ᵖ (TangentSpace I))
-      (V₂ := TangentSpace I') (fun y ↦ mfderiv I' I f y) (Pullback.contMDiff_mfderiv_hom f hf)
-      ω :=
+    ω.compMFDeriv f hf = ContMDiffSection.compContinuousLinearMap
+      (V₁ := TangentSpace I' (M := N)) (V₂ := (f : N → M) *ᵖ (TangentSpace I)) ω
+      ⟨fun y ↦ mfderiv I' I f y, Pullback.contMDiff_mfderiv_hom f hf⟩ :=
   (rfl)
 
 /-- The induced form at `y` is `ω_y(df ·, df ·)`.
@@ -774,8 +775,8 @@ instead. -/
 theorem compMFDeriv_apply (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) (y : N) :
     ω.compMFDeriv f hf y = (ω y).compContinuousLinearMap (mfderiv I' I f y) := by
-  rw [compMFDeriv_def]
-  exact compContinuousLinearMap_apply _ _ ω y
+  simp only [compMFDeriv_def, ContMDiffSection.compContinuousLinearMap_apply,
+    ContMDiffSection.coeFn_mk]
 
 /-- The induced form takes on `u`, `v` the value of `ω` on `df u`, `df v`. -/
 theorem bilinFormAt_compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
@@ -783,8 +784,8 @@ theorem bilinFormAt_compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : W
     (u v : TangentSpace I' y) :
     (ω.compMFDeriv f hf).bilinFormAt y u v =
       ω.bilinFormAt y (mfderiv I' I f y u) (mfderiv I' I f y v) := by
-  rw [compMFDeriv_def]
-  exact bilinFormAt_compContinuousLinearMap _ _ ω y u v
+  rw [compMFDeriv_def, bilinFormAt_compContinuousLinearMap]
+  simp only [ContMDiffSection.coeFn_mk]
 
 /-- The induced form at `y` takes on `u`, `v` the value of `ω y` on `df u`, `df v`. -/
 @[simp]

@@ -430,12 +430,12 @@ def normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     ContMDiffTwoForm I' ⊤ P (fun x ↦ f.isImmersion.NormalSpace x hn) :=
   letI := f.normalSpaceFiberBundle hn hdim
   letI := f.normalSpaceVectorBundle hn hdim
-  ContMDiffTwoForm.compContinuousLinearMap (V := (f : M → X) *ᵖ (TangentSpace I))
-    (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-    (fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x))
-    ((TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
-      (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
-        (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)) ω
+  ContMDiffSection.compContinuousLinearMap (V₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+    (V₂ := (f : M → X) *ᵖ (TangentSpace I)) ω
+    ⟨fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x),
+      (TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+        (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
+          (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)⟩
 
 variable (f) in
 theorem normalForm_def (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
@@ -446,13 +446,12 @@ theorem normalForm_def (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     f.normalForm hdim hJ ω hω =
-      ContMDiffTwoForm.compContinuousLinearMap (V := (f : M → X) *ᵖ (TangentSpace I))
-        (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-        (fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x))
-        ((TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
-      (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
-        (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω))
-        ω :=
+      ContMDiffSection.compContinuousLinearMap (V₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+        (V₂ := (f : M → X) *ᵖ (TangentSpace I)) ω
+        ⟨fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x),
+          (TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+            (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
+              (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)⟩ :=
   (rfl)
 
 /-- The form on the normal bundle at `x` is `ω_x(r ·, r ·)`, with `r` the representative map into
@@ -468,9 +467,8 @@ theorem normalForm_apply (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
       (f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x)) := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [normalForm_def]
-  exact ContMDiffTwoForm.compContinuousLinearMap_apply
-      (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn) _ _ ω x
+  simp only [normalForm_def, ContMDiffSection.compContinuousLinearMap_apply,
+    ContMDiffSection.coeFn_mk]
 
 /-- The form on the normal bundle takes on `a`, `b` the value of `ω` on their representatives in
 the `ω`-orthogonal of the tangent image. -/
@@ -486,10 +484,8 @@ theorem bilinFormAt_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank �
       (f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x) b) := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [normalForm_def]
-  exact ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap
-      (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-    _ _ ω x a b
+  rw [normalForm_def, ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap]
+  simp only [ContMDiffSection.coeFn_mk]
 
 /-- On the normal classes of two vectors of the `ω`-orthogonal of the tangent image, the form on
 the normal bundle is `ω`. -/

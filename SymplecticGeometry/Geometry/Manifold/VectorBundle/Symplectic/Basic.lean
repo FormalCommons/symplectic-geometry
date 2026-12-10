@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAltern
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
@@ -56,8 +57,9 @@ rank to be even (for finite rank, a nondegenerate form forces it), and rank zero
   of vector bundles, as a linear equivalence that preserves nondegeneracy. It is Tau Ceti's
   `ContMDiffSection.mapEquiv`, with smoothness on total spaces from
   `contMDiff_compContinuousLinearMap_totalSpace` and `contMDiff_hom_bundle_symm`.
-* `ContMDiffTwoForm.compContinuousLinearMap`: the pull-back `ω ↦ ω(L ·, L ·)` along a `C^n`
-  family of linear maps `L` between bundles, which need not be invertible.
+* `ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap`: the bilinear forms of the pull-back
+  `ω ↦ ω(φ ·, φ ·)` along a `C^n` bundle map `φ`, which need not be invertible, that is Tau
+  Ceti's `ContMDiffSection.compContinuousLinearMap`.
 * `ContMDiffTwoForm.tangentEquiv`: on the tangent bundle, smooth two-forms are Tau Ceti's
   `TauCeti.SmoothTwoForm`, with the same bilinear forms on each tangent space
   (`bilinFormAt_tangentEquiv`), the same nondegenerate ones, and the same products with a smooth
@@ -478,29 +480,14 @@ variable {F₂ : Type*} [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] {V₂ :
   [∀ x, TopologicalSpace (V₂ x)] [∀ x, IsTopologicalAddGroup (V₂ x)]
   [∀ x, ContinuousSMul ℝ (V₂ x)] [TopologicalSpace (TotalSpace F₂ V₂)]
   [FiberBundle F₂ V₂] [VectorBundle ℝ F₂ V₂]
-  (L : ∀ x, V₂ x →L[ℝ] V x)
-  (hL : ContMDiff I (I.prod 𝓘(ℝ, F₂ →L[ℝ] F)) n
-    (fun x ↦ TotalSpace.mk' (F₂ →L[ℝ] F) (E := fun x ↦ V₂ x →L[ℝ] V x) x (L x)))
 
-/-- The pull-back `ω ↦ ω(L ·, L ·)` of two-forms along a `C^n` family of linear maps
-`L x : V₂ x → V x` between the fibres of two bundles over the same base. Unlike `pushforward`,
-it does not need the maps `L x` to be invertible. -/
-def compContinuousLinearMap : ContMDiffTwoForm I n F V →ₗ[ℝ] ContMDiffTwoForm I n F₂ V₂ :=
-  ContMDiffSection.mapLinearMap
-    (fun x ↦ ContinuousAlternatingMap.compContinuousLinearMapₗ (L x))
-    (contMDiff_compContinuousLinearMap_totalSpace _ hL)
-
-/-- The pulled-back form at `x` is `ω_x(L_x ·, L_x ·)`. -/
-@[simp]
-theorem compContinuousLinearMap_apply (ω : ContMDiffTwoForm I n F V) (x : M) :
-    compContinuousLinearMap L hL ω x = (ω x).compContinuousLinearMap (L x) :=
-  ContMDiffSection.mapLinearMap_apply _ _ ω x
-
-/-- The pulled-back form takes on `u`, `v` the value of `ω` on `L_x u`, `L_x v`. -/
-theorem bilinFormAt_compContinuousLinearMap (ω : ContMDiffTwoForm I n F V) (x : M)
-    (u v : V₂ x) :
-    (compContinuousLinearMap L hL ω).bilinFormAt x u v = ω.bilinFormAt x (L x u) (L x v) := by
-  simp only [bilinFormAt_apply, compContinuousLinearMap_apply,
+/-- The pull-back `ω ↦ ω(φ ·, φ ·)` of a two-form along a `C^n` bundle map `φ : V₂ → V`, which
+need not be invertible (Tau Ceti's `ContMDiffSection.compContinuousLinearMap`), takes on `u`, `v`
+the value of `ω` on `φ_x u`, `φ_x v`. -/
+theorem bilinFormAt_compContinuousLinearMap (ω : ContMDiffTwoForm I n F V)
+    (φ : Cₛ^n⟮I; F₂ →L[ℝ] F, fun x ↦ V₂ x →L[ℝ] V x⟯) (x : M) (u v : V₂ x) :
+    bilinFormAt (ω.compContinuousLinearMap φ) x u v = ω.bilinFormAt x (φ x u) (φ x v) := by
+  simp only [bilinFormAt_apply, ContMDiffSection.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply]
   congr 1
   exact (FinVec.etaExpand_eq _).symm
@@ -559,9 +546,11 @@ theorem pushforward_symm_apply (ω : ContMDiffTwoForm I n F₂ V₂) (x : M) :
 
 /-- The transport along `Φ` is the pull-back along the inverses `Φ_x⁻¹`. -/
 theorem pushforward_eq_compContinuousLinearMap (ω : ContMDiffTwoForm I n F₁ V₁) :
-    pushforward Φ hΦ ω = compContinuousLinearMap (fun x ↦ ((Φ x).symm : V₂ x →L[ℝ] V₁ x))
-      (contMDiff_hom_bundle_symm Φ hΦ) ω :=
-  ContMDiffSection.ext fun x ↦ by rw [pushforward_apply, compContinuousLinearMap_apply]
+    pushforward Φ hΦ ω = ω.compContinuousLinearMap
+      ⟨fun x ↦ ((Φ x).symm : V₂ x →L[ℝ] V₁ x), contMDiff_hom_bundle_symm Φ hΦ⟩ :=
+  ContMDiffSection.ext fun x ↦ by
+    simp only [pushforward_apply, ContMDiffSection.compContinuousLinearMap_apply,
+      ContMDiffSection.coeFn_mk]
 
 /-- The bilinear form of the transported form at `x` is the bilinear form of `ω` moved along `Φ
 x`. -/
