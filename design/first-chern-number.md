@@ -1483,10 +1483,7 @@ proved again. Its smooth structure is Tau Ceti's
     `bandProj (seamCollar c c e (x, t)) = x` (`bandProj_seamCollar`). Can start
     at once.
 18e. **The double is a closed manifold.** The topology of `c.Double` is
-    Tau Ceti's. `TauCeti.DoubleAlong.connectedSpace` in
-    `Topology/Constructions/DoubleAlong/Connected.lean`: the double of a
-    connected space along a nonempty subset is connected (both copies are
-    connected and meet along the subset). In
+    Tau Ceti's. In
     `Geometry/Manifold/Boundary/Collar/Double/Topology.lean`, the instance
     `T2Space c.Double` for Hausdorff `W`; it, compactness and
     connectedness are Tau Ceti's instances on `BoundaryPushout`. So

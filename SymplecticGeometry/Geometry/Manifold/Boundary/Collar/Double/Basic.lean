@@ -215,16 +215,12 @@ theorem inl_coe_eq_inr (x : (𝓡∂ (n + 1)).boundary W) : inl c x = inr c x :=
   exact DoubleAlong.inl_coe_eq_inr _ x
 
 /-- The first copy of `W` is injective. -/
-theorem inl_injective : Injective (inl c) := fun _ _ h ↦ by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
-    homeomorphDoubleAlong_inl] at h
-  exact (DoubleAlong.inl_eq_inl_iff _).1 h
+theorem inl_injective : Injective (inl c) :=
+  inl_def c ▸ (BoundaryPushout.isClosedEmbedding_inl _).injective
 
 /-- The second copy of `W` is injective. -/
-theorem inr_injective : Injective (inr c) := fun _ _ h ↦ by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inr,
-    homeomorphDoubleAlong_inr] at h
-  exact (DoubleAlong.inr_eq_inr_iff _).1 h
+theorem inr_injective : Injective (inr c) :=
+  inr_def c ▸ (BoundaryPushout.isClosedEmbedding_inr _).injective
 
 /-- Two points of the first copy are equal exactly when the points of `W` are. -/
 @[simp]

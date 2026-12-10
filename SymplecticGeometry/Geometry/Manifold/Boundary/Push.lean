@@ -41,6 +41,7 @@ open Set
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace M] [ChartedSpace H M]
 
+variable (M) in
 /-- **Pushing a compact manifold with boundary into its interior.** Let `M` be a compact Hausdorff
 charted space over a finite-dimensional real model `I`. There are a compact subset `K` of the
 interior of `M`, an open subset `U` of the interior, disjoint from `K` and nonempty when the

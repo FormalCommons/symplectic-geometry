@@ -137,7 +137,7 @@ theorem exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
     (by simpa using hF)
   -- Push `M` into a compact subset `K` of its interior, missing a nonempty open set `O`.
   obtain ⟨K, O, g, hK, hKi, -, hOi, hOK, hO, hgK, hg⟩ :=
-    (𝓡∂ (n + 2)).exists_homotopy_push (M := M)
+    (𝓡∂ (n + 2)).exists_homotopy_push M
   -- Move the zeros of `σ` off `K`, inside the interior.
   let U := (𝓡∂ (n + 2)).interior M
   have hKU : IsCompact ((↑) ⁻¹' K : Set U) :=
