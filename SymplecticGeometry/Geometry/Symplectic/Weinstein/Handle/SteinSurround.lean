@@ -523,7 +523,8 @@ private theorem SteinGerm.isJOrthogonallyAttached_lift_disc [T2Space M]
     hval.2 hrad hker
 
 open Metric in
-/-- `ft 1 = f₁` on the disc of radius `R < r` of a Stein germ: on the closed unit disc and on
+/-- `ft 1 = f₁` at the image under `ι` of each point of the closed disc of radius `R < r` of a
+Stein germ, on which `f₁` is the quadratic `f p * (1 - ‖x‖ ^ 2)`: inside the unit disc, and on
 `N' ⊇ Δ⁻`. -/
 private theorem SteinGerm.ft_one_ι_eq_f₁_ι [T2Space M]
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
@@ -534,16 +535,16 @@ private theorem SteinGerm.ft_one_ι_eq_f₁_ι [T2Space M]
       G.f₁ (G.ι x) = f p * (1 - ‖x‖ ^ 2))
     {x : EuclideanSpace ℝ (Fin G.k)} (hxR : x ∈ closedBall 0 R) :
     G.ft 1 (G.ι x) = G.f₁ (G.ι x) := by
-    rcases le_or_gt ‖x‖ 1 with h1 | h1
-    · exact (G.eq₁_of_mem_image_closedBall _ ⟨x, mem_closedBall_zero_iff.2 h1, rfl⟩).2
-    refine (G.eq₁_of_mem_N' _ (G.stableSet_inter_Icc_subset_N'
-      ⟨G.image_ball_subset ⟨x, closedBall_subset_ball hRr hxR, rfl⟩, ?_, ?_⟩)).2.2 <;>
-      simp only [hf₁ι x hxR]
-    · have : ‖x‖ ^ 2 ≤ R ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hxR) 2
-      linarith [mul_le_mul_of_nonneg_left this hp.le]
-    · have : 1 ≤ ‖x‖ ^ 2 := one_le_pow₀ h1.le
-      linarith [mul_le_mul_of_nonneg_left this hp.le]
+  rcases le_or_gt ‖x‖ 1 with h1 | h1
+  · exact (G.eq₁_of_mem_image_closedBall _ ⟨x, mem_closedBall_zero_iff.2 h1, rfl⟩).2
+  refine (G.eq₁_of_mem_N' _ (G.stableSet_inter_Icc_subset_N'
+    ⟨G.image_ball_subset ⟨x, closedBall_subset_ball hRr hxR, rfl⟩, ?_, ?_⟩)).2.2 <;>
+    simp only [hf₁ι x hxR]
+  · have : ‖x‖ ^ 2 ≤ R ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hxR) 2
+    linarith [mul_le_mul_of_nonneg_left this hp.le]
+  · have : 1 ≤ ‖x‖ ^ 2 := one_le_pow₀ h1.le
+    linarith [mul_le_mul_of_nonneg_left this hp.le]
 
 /-- The tangent images of a disc in the stable set of `p` for the end structure of a Stein germ,
 inside `U'`, are totally real for `J'`. -/
