@@ -19173,7 +19173,7 @@ The two statements are not comparable; `ERRATA.md` records this as
 above, with `S` the circle bundle of 22a for `Q = ι *ᵖ P` (the
 pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
 `Circle`-bundle of unitary frames
-`ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`:
+`ManifoldTotalSpace Circle (Fiber ℂ (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) (PowerBundle Q k) ℂ)`:
 
 ```lean
 theorem exists_isStrongFilling_compl_zeroSet … :
@@ -19244,7 +19244,7 @@ sign of *Liouville structures*.
   `Circle`-bundle `Q → B` with connection form `α` and `k : ℤ`, the
   unit circle bundle `S` of `PowerBundle Q k`, which is the library's
   smooth principal `Circle`-bundle of unitary frames
-  `ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)`
+  `ManifoldTotalSpace Circle (Fiber ℂ (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) (PowerBundle Q k) ℂ)`
   (`instPrincipalBundleCircleFiber`, `contMDiffFiberBundle_circleFiber`,
   `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`); no new
   circle bundle is defined, and the unit vectors are reached only through
@@ -19269,7 +19269,7 @@ sign of *Liouville structures*.
 - 22b, `Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`: the model form on the total space of
   `PowerBundle Q k`: the pull-back of a closed form `τ` on `B` plus the
   descended Weinstein form `associatedForm` for the weight-`k` action on
-  `PowerModel k`, with the area form of `ℂ` and its moment map
+  `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)`, with the area form of `ℂ` and its moment map
   (`weinsteinForm_apply`). Its pull-back to the zero section is `τ`, its
   normal form there is the area form, its pull-back along `sphereScale`
   is $\pi^*\tau+d(r^2/2\cdot A)$, and for $\tau=\iota^*\sigma$ with
@@ -19376,7 +19376,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
 `HasDiscBundleEmbedding f hf k σ hα τ O η X g`, for `f` in any
 `ContinuousMapClass K B M` with `hf : ContMDiff IB I ∞ f`, says: there are
 `V : TopologicalSpace.Opens M` and
-`Θ : discBundleOpens (f *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V` with
+`Θ : discBundleOpens (f *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)), I⟯ V` with
 
 ```lean
         IsSymplecticDiscBundleDiffeomorph f hf k σ hα τ Θ g ∧
@@ -20006,11 +20006,11 @@ theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_compl
     (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
       η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun q : unitInterval × M ↦ TotalSpace.mk' (PowerModel k) q.2
+      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+        (fun q : unitInterval × M ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) q.2
           (s₀ k q.2 + ((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2))) ∧
       ∀ t ∈ Set.Icc (0 : ℝ) 1,
-        ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ (fun y ↦ TotalSpace.mk' (PowerModel k) y
+        ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞ (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) y
           ((s₀ k + (t : ℂ) • (s₁ k - s₀ k)) y)) ∧
         ∀ x, (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x = 0 →
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -20371,8 +20371,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic
     {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
     (ht₁ : IsUniformlyTransverse J α η₀ s₁) (htd : D.IsUniformlyTransverseDel η s₁) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, ∀ᶠ k in Filter.atTop,
-      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)),
+      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+          (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) y (s k y)),
         IsQuasiholomorphic J α k κ (s k) ∧
         (∀ᶠ y in 𝓝ˢ {y | s₁ k y = 0}, s k y = s₁ k y) ∧
         {y | s k y = 0} = {y | s₁ k y = 0} ∧
@@ -21589,7 +21589,7 @@ filter of 29a and with the metric fixed by
    `unitInterval × M`, and at every `t` the smoothness and the
    domination at the zeros; `isTransverse_of_norm_dbar_lt` turns the
    domination into the transversality `hs` of 29z4.
-2. Row 29z4, with `X = M`, `F' = PowerModel k` and the model above,
+2. Row 29z4, with `X = M`, `F' = TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))` and the model above,
    gives a smooth isotopy `e`, starting at the inclusion `i` of
    `{x | s 0 x = 0}` (`SmoothEmbedding.ofTransverseSection`), with
    `range (e.timeSlice t) = {x | s t x = 0}` for every `t`.
@@ -21708,8 +21708,8 @@ final row 29.
   theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
       … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
       ∀ᶠ k : ℕ in Filter.atTop, ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)),
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+          fun x ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) x (s x)),
         (∀ x, s x = 0 → ‖(0, 1)-part of powerConnection α k s x‖ <
           ‖(1, 0)-part of powerConnection α k s x‖) ∧
         IsQuasiholomorphic J α k (1 / 2) s ∧
