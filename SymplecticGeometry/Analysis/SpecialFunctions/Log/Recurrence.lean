@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.SpecialFunctions.Log.Bounds
+import TauCeti.Analysis.SpecialFunctions.Log.GrowthScale
 
 /-!
 # Growth of sequences with a logarithmic increment
@@ -67,10 +68,7 @@ theorem le_mul_mul_log_of_le_add_log {u : ℕ → ℝ} {C p a K : ℝ} (hu : ∀
     have haA : a ≤ A := le_max_left a 1
     have hlog2 : 0 ≤ log ((j : ℝ) + 2) := log_nonneg (by linarith)
     have hg : 0 ≤ g := mul_nonneg (by linarith) hlog2
-    -- `log (j + 3) ≥ log 3 ≥ 1`, since `exp 1 < 3`.
-    have hL : 1 ≤ L := by
-      rw [le_log_iff_exp_le (by positivity)]
-      linarith [exp_one_lt_d9]
+    have hL : 1 ≤ L := by simpa only [one_mul] using one_le_log_mul_add_three le_rfl this
     -- `(j + 1) * log (j + 2)` grows by at least `log (j + 3)`.
     have hstep : g + L ≤ ((j : ℝ) + 2) * L := by
       have : log ((j : ℝ) + 2) ≤ L := log_le_log (by linarith) (by linarith)
