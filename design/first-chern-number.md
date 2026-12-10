@@ -708,7 +708,7 @@ collar of `∂S` (one exists: the instance `Nonempty (SmoothCollar n ∞ W)` of
     parametrizes each component by `Circle`, preserving orientation, so
     such loops exist; but capping would still need one loop chosen for
     each of the finitely many components and turned into a loop on
-    `AddCircle 1` that reverses orientation to `TauCeti.boundaryOrientation o`,
+    `AddCircle 1` that reverses orientation to `TauCeti.boundaryOrientation`,
     as `capDiscs.orientation` asks; a bundle clutched by `Ψ` over all the
     discs at once; and a comparison of the classes of the cap circles with
     the boundary class of `S`, through a relation between
