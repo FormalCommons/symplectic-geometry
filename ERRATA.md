@@ -318,9 +318,9 @@ Each entry has this form:
   `design/lefschetz-pencils.md`, `two_mul_genus_sub_two` in the section on
   `Lefschetz/FiberClosure.lean`, and `card_criticalPoints` and
   `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil.lean`.
-- **Error:** a sign convention that follows from the one in the entry
-  below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$ for an
-  integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
+- **Difference:** a sign convention, which follows from the one in the
+  entry below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$
+  for an integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
   regular fibre closures $\Sigma$ satisfy $i_*[\Sigma]=(-k\,a)\frown[M]$, so
   $\langle c_1,i_*[\Sigma]\rangle=-k\langle c_1\smile a,[M]\rangle
   =k\langle K\smile a,[M]\rangle$; adjunction, in the form
@@ -332,8 +332,8 @@ Each entry has this form:
   with a line as minus the area), $K=-3h$, $m=1$ and
   $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
   $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not.
-- **Fix:** `two_mul_genus_sub_two` (in
+  the page's does not. The library takes its own sign:
+  `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
@@ -346,7 +346,10 @@ Each entry has this form:
   (`card_criticalPoints`), since $\chi(\widetilde M)=\chi(M)+mk^2$ equals
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
-  the library's lift, the page's signs give $12$ and $27$.
+  the library's lift, the page's signs give $12$ and $27$. The reason is
+  that the library pairs de Rham classes with surfaces the opposite way,
+  so that the page's integral lift is the library's $-a$; with that
+  translation the page's formulas and the library's say the same thing.
 - **Compared with:** the plan alone, and its reading in
   `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
   Donaldson1999 were read in no copy.
@@ -358,14 +361,15 @@ Each entry has this form:
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the class of the regular
   fibre closures; and the item *Fibres in real homology* of
-  `design/lefschetz-pencils.md`, which reads that class as the equation
-  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
+  `design/lefschetz-pencils.md`, which reads that class through an
+  equation in $H_2(M;\mathbb R)$ and, under the library's signs, states it
+  as $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, where
+  $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
   the milestone `exists_isLefschetzPencil` in the section on
   `Lefschetz/Pencil.lean` of that file.
-- **Error:** not a mathematical error but a sign convention. The page gives
-  the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
-  the library's conventions, with the fundamental classes of
+- **Difference:** a sign convention. The page gives the class of each
+  regular fibre closure as $\mathrm{PD}(k[\omega])$; under the library's
+  conventions, with the fundamental classes of
   `toHomologicalOrientation` for the symplectic orientations, that
   equation is false. The fibre closure $\bar F$ is the zero set of a
   section of the $k$-th power of the prequantum bundle of an integral lift
@@ -377,12 +381,13 @@ Each entry has this form:
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
   real homology. If both equations held, $i_*[\bar F]$ would equal its own
-  negative there, which is impossible.
-- **Fix:** `eventually_exists_isLefschetzPencil_of_integral` (in
+  negative there, which is impossible. The library takes the opposite
+  sign: `eventually_exists_isLefschetzPencil_of_integral` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces. The
+  statement for the opposite pairing of de Rham classes with surfaces,
+  under which the page's integral lift is the library's $-a$. The
   sign is the one `exists_symplecticHypersurface` already has for
   Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
