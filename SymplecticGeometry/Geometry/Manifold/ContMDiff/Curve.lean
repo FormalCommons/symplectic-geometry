@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.PathSpace.CollaredTrans
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
@@ -46,6 +47,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   symmetry of being joined by a `C^n` curve.
 * `TauCeti.exists_contMDiff_curve_of_isOpen`: two points of a preconnected open set are joined
   by a `C^n` curve inside it, constant near its ends.
+* `TauCeti.exists_contMDiff_unitInterval`: two points of a preconnected manifold are joined by a
+  `C^n` path on `[0, 1]`.
 * `TauCeti.curveConcat_comp_smoothTransition_apply_eq_trans_reparam`,
   `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
   flattened and concatenated as above are the concatenation of paths that agree with them,
@@ -195,6 +198,14 @@ theorem exists_contMDiff_curve_of_isOpen [IsManifold I n M] {U : Set M} (hU : Is
   obtain ⟨γ, hγ, h₀, h₁⟩ := exists_contMDiff_curve (I := I) (n := n) (⟨x, hx⟩ : V) ⟨y, hy⟩
   exact ⟨Subtype.val ∘ γ, contMDiff_subtypeVal.comp hγ, fun t ht ↦ by simp [h₀ t ht],
     fun t ht ↦ by simp [h₁ t ht], fun t ↦ (γ t).property⟩
+
+/-- **Smooth paths in a preconnected manifold.** Two points `x` and `y` of a preconnected `C^n`
+manifold are joined by a `C^n` path `c : [0, 1] → M`, with `c 0 = x` and `c 1 = y`: the
+restriction to `[0, 1]` of the curve of Tau Ceti's `TauCeti.exists_contMDiff_curve`. -/
+theorem exists_contMDiff_unitInterval [IsManifold I n M] [PreconnectedSpace M] (x y : M) :
+    ∃ c : unitInterval → M, ContMDiff (𝓡∂ 1) I n c ∧ c 0 = x ∧ c 1 = y := by
+  obtain ⟨γ, hγ, h₀, h₁⟩ := exists_contMDiff_curve (I := I) (n := n) x y
+  exact ⟨γ ∘ Subtype.val, hγ.comp contMDiff_subtypeVal_Icc, h₀ 0 le_rfl, h₁ 1 le_rfl⟩
 
 section Family
 

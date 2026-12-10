@@ -338,7 +338,10 @@ There are constants `c > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀`
 `η = c δ / (log (1 / δ)) ^ p₀` and `p₀ = 2 * card σ * card ι`, the following holds. If each
 `G k : ℂ^σ → ℂ^ι` is `C¹` on `thickening r (S k)`, with `‖G k‖ ≤ 1` and conjugate Wirtinger
 derivatives in the coordinate directions bounded by `η` there, then some `w` with `‖w‖ ≤ δ` lies
-at distance at least `η` from the union of the images `G k '' S k`. -/
+at distance at least `η` from the union of the images `G k '' S k`.
+Unlike Auroux's Proposition 2 [Auroux2000], which allows any `card ι > card σ`, every
+`δ < 1 / 2` and one-parameter families of maps, this takes `card ι = card σ + 1` and `δ` below
+an unspecified `δ₀`. -/
 theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ + 1)
     {κ : Type*} [Finite κ] {S : κ → Set (EuclideanSpace ℂ σ)} (hS : ∀ k, IsCompact (S k))
     (hS₀ : (⋃ k, S k).Nonempty) {r : ℝ} (hr : 0 < r) :
@@ -438,7 +441,10 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
 `p₀ = 2 * card σ * card ι`, the following holds. If `G : ℂ^σ → ℂ^ι` is `C¹` on `ball 0 R`, with
 `‖G‖ ≤ 1` and conjugate Wirtinger derivatives in the coordinate directions bounded by `η` there,
 then some `w` with `‖w‖ ≤ δ` lies at distance at least `η` from the image of the closed unit
-ball under `G`. -/
+ball under `G`.
+Unlike Auroux's Proposition 2 [Auroux2000], which allows any `card ι > card σ`, every
+`δ < 1 / 2` and one-parameter families of maps, this takes `card ι = card σ + 1` and `δ` below
+an unspecified `δ₀`. -/
 theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R : ℝ}
     (hR : 1 < R) :
     ∃ c > 0, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
@@ -503,7 +509,10 @@ empty, and let `r > 0` and `C` be real. There are an exponent `p > 0` and `δ₀
 `0 < log (1 / δ)` and the following holds. If each
 `G k : ℂ^σ → ℂ^ι` is `C¹` on `thickening r (S k)`, with `‖G k‖ ≤ C` and conjugate Wirtinger
 derivatives in the coordinate directions bounded by `C ε` there, then some `w` with `‖w‖ ≤ δ` lies
-at distance more than `C ε` from the union of the images `G k '' S k`. -/
+at distance more than `C ε` from the union of the images `G k '' S k`.
+Unlike Auroux's Proposition 2 [Auroux2000], which allows any `card ι > card σ`, every
+`δ < 1 / 2` and one-parameter families of maps, this takes `card ι = card σ + 1` and `δ` below
+an unspecified `δ₀`. -/
 theorem exists_norm_le_lt_infDist_iUnion_image_of_norm_le
     (hι : Fintype.card ι = Fintype.card σ + 1) {κ : Type*} [Finite κ]
     {S : κ → Set (EuclideanSpace ℂ σ)} (hS : ∀ k, IsCompact (S k))
@@ -565,7 +574,10 @@ for every `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`, we have `0 < lo
 following holds. If `G : ℂ^σ → ℂ^ι` is `C¹`
 on `ball 0 R`, with `‖G‖ ≤ C` and conjugate Wirtinger derivatives in the coordinate directions
 bounded by `C ε` there, then some `w` with `‖w‖ ≤ δ` lies at distance more than `C ε` from the
-image of the closed unit ball under `G`. -/
+image of the closed unit ball under `G`.
+Unlike Auroux's Proposition 2 [Auroux2000], which allows any `card ι > card σ`, every
+`δ < 1 / 2` and one-parameter families of maps, this takes `card ι = card σ + 1` and `δ` below
+an unspecified `δ₀`. -/
 theorem exists_norm_le_lt_infDist_image_of_norm_le (hι : Fintype.card ι = Fintype.card σ + 1)
     {R : ℝ} (hR : 1 < R) (C : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, δ₀ ≤ 1 ∧ ∀ δ, 0 < δ → δ < δ₀ → 0 < Real.log (1 / δ) ∧

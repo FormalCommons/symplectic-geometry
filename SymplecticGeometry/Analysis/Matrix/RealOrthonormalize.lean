@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.TotallyReal.Lagrangian
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 import TauCeti.Analysis.Matrix.Exponential.Log
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 
 /-!
 # Smoothness of the real orthonormalization of a frame
@@ -44,14 +45,14 @@ viewed as a matrix, is a smooth function of `M`. -/
 theorem contMDiff_coe_realOrthonormalize {k : ℕ∞ω} :
     ContMDiff 𝓘(ℝ, Matrix n n ℂ) 𝓘(ℝ, Matrix n n ℂ) k
       (fun M : GL n ℂ ↦ (realOrthonormalize M : Matrix n n ℂ)) := by
-  let re : Matrix n n ℂ →L[ℝ] Matrix n n ℝ :=
-    LinearMap.toContinuousLinearMap Complex.reLm.mapMatrix
   let ofReal : Matrix n n ℝ →L[ℝ] Matrix n n ℂ :=
     LinearMap.toContinuousLinearMap Complex.ofRealAm.toLinearMap.mapMatrix
   have hstar := (starL' ℝ : Matrix n n ℂ ≃L[ℝ] Matrix n n ℂ).contDiff (n := k)
+  have hre : ContDiff ℝ k fun W : Matrix n n ℂ ↦ W.map Complex.re := by
+    simpa only [coe_reCLM] using (reCLM : Matrix n n ℂ →L[ℝ] Matrix n n ℝ).contDiff
   have hgram : ContMDiff 𝓘(ℝ, Matrix n n ℂ) 𝓘(ℝ, Matrix n n ℝ) k
       (fun M : GL n ℂ ↦ ((M : Matrix n n ℂ)ᴴ * M).map Complex.re) :=
-    re.contDiff.comp_contMDiff (contDiff_mul.comp_contMDiff
+    hre.comp_contMDiff (contDiff_mul.comp_contMDiff
       ((hstar.comp_contMDiff Units.contMDiff_val).prodMk_space Units.contMDiff_val))
   have hpow := (Matrix.contDiffOn_rpow (n := n) (𝕜 := ℝ) (-(1 / 2)) (k := k)).contMDiffOn
     |>.comp_contMDiff hgram fun M ↦
