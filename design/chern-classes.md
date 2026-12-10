@@ -789,7 +789,8 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, which no file of the library uses any more (#15896):
+in the second factor, kept as a general result that no file of the library
+uses:
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of
@@ -900,8 +901,7 @@ and the naturality `cross_map_complZeroPairIso`. The sign
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 
 Tau Ceti's Mayer–Vietoris connecting morphism read through the pair of
-one piece, for reading the ordered product with the line on the sheets
-(`Orientation/Sheets.lean`) through the sphere generator:
+one piece, kept as a general result that no file of the library uses:
 `TopCat.mayerVietorisδ_eq_singularHomologyδ_left`, the composite of
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
@@ -920,8 +920,9 @@ each followed by the inclusion of its pair into `(X, U ∩ V)`.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Suspension.lean`
 
-The sphere suspension read in the pair `(E, E ∖ {0})`, for the sheets of
-`Orientation/Sheets.lean`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
+The sphere suspension read in the pair `(E, E ∖ {0})`, kept as a general
+result that no file of the library uses. For an orthonormal basis `b` of `E`
+of dimension `m + 2`,
 `p` its last vector, `E ∖ {0}` is covered by `SymplecticGeometry.complRay p` and
 `SymplecticGeometry.complRay (-p)`, the points off the open rays through `p` and
 `-p`. `SymplecticGeometry.mayerVietorisδ_singularHomologyδ_localOrientation`: the
