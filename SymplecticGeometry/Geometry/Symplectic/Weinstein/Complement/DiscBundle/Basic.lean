@@ -53,6 +53,9 @@ open scoped Manifold ContDiff Topology
 
 universe u
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -104,12 +107,16 @@ recovered for each `0 < δ < 1/k`: `Θ` of the closed disc bundle of area `δ`, 
 `M ∖ Θ(D_δ)`, with `D_δ` the open disc bundle of area `δ`, a compact subset of `M ∖ Z` that
 contains the skeleton and that the backward flow of `X'` takes into every neighbourhood of it;
 the two pieces meet along `Θ` of the circle bundle of area `δ`. Since `Θ` pulls `λ'` back to
-`spherePrimitive`, it carries the model Liouville field to `X'` on the punctured disc bundle. -/
+`spherePrimitive`, it carries the model Liouville field to `X'` on the punctured disc bundle.
+Giroux's Corollary 8 holds for every symplectic hypersurface of degree `k` and every Liouville
+compactification of its complement, and says that the complement of the skeleton has full
+measure, while this theorem is only for the zero set of `s` and the filling `W` built here, and
+says nothing of measure. -/
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1)
     (hk : 0 < k) (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -118,7 +125,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
@@ -132,7 +139,7 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (𝓘(ℝ, E').prod (𝓡 1))
         (fun φ : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
+            (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ)) ∧
       HasDiscBundleEmbedding ι ι.contMDiff k σ hα
         (SmoothForm.mpullback ι ι.contMDiff σ)
