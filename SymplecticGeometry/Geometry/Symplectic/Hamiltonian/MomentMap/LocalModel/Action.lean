@@ -376,7 +376,7 @@ theorem contMDiffSMul_strongDual𝔪_prod :
   let := D.repDistribMulAction
   have := D.contMDiffSMul_strongDual𝔪DistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
-  exact ContMDiffSMul.prod_modelWithCornersSelf
+  infer_instance
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 

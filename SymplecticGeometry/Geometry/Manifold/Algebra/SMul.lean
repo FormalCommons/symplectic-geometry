@@ -46,7 +46,8 @@ and both compositions keep differentiability, by Tau Ceti's
   and on `N` are jointly `Cⁿ` for `𝓘(𝕜, M)` and `𝓘(𝕜, N)`. Mathlib's `Prod.contMDiffSMul` gives
   the same for the product model `𝓘(𝕜, M).prod 𝓘(𝕜, N)` and the product charted space on
   `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
-  an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances.
+  an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances. Like
+  `Prod.contMDiffSMul`, it is an instance.
 -/
 
 public section
@@ -117,7 +118,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 /-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the
 factorwise additive action `g +ᵥ (x, y) = (g +ᵥ x, g +ᵥ y)` is jointly `Cⁿ` if the additive
 actions on `M` and on `N` are. -/]
-theorem prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
+instance prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
     [ContMDiffSMul I 𝓘(𝕜, N) n G N] : ContMDiffSMul I 𝓘(𝕜, M × N) n G (M × N) :=
   ⟨(contMDiff_fst.smul (contDiff_fst.contMDiff.comp contMDiff_snd)).prodMk_space
     (contMDiff_fst.smul (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
