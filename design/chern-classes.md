@@ -220,13 +220,10 @@ the page's statement.
   complex vector bundle over any `B : Type`.
 - Naturality: `firstChernClass_pullback_coe` (merged), for every continuous map,
   so for smooth maps in particular.
-- The Whitney formula: `firstChernClass_prod_of_chartedSpace`, for `B`
-  Hausdorff and σ-compact with `[ChartedSpace H B]` and a model
-  `I : ModelWithCorners ℝ E H` with `[FiniteDimensional ℝ E]`:
+- The Whitney formula: Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`,
+  over any base:
   `firstChernClass (G₁ × G₂) (E₁ ×ᵇ E₂) = firstChernClass G₁ E₁ +
-  firstChernClass G₂ E₂`. No smoothness and no compactness is assumed, and a
-  boundary is allowed, so every smooth manifold of the page is covered. The
-  merged `firstChernClass_prod`, over a compact normal base, stays.
+  firstChernClass G₂ E₂`.
 - Lines: `firstChernClass_eq_complexEulerClass` (merged), over any base.
 - The tautological line:
   `Projectivization.firstChernClass_tautological`, for a finite-dimensional
@@ -945,19 +942,10 @@ for it:
 
 ### `Topology/VectorBundle/Orientation/Complex/Tensor.lean`
 
-- `TauCeti.complexEulerClass_tensorProduct`: for complex line bundles `L`,
-  `L'` over a normal base, each with a finite trivializing cover, the
-  Euler class of `L ⊗ L'` (Tau Ceti's
-  `Topology/VectorBundle/TensorProduct/Basic.lean`) is
-  the sum of
-  their Euler classes. Proof: a fibrewise injection into a trivial bundle
-  (`TauCeti.weightedTrivializationMap`) gives classifying maps to
-  projective spaces, under which `L ⊗ L'` is pulled back from the external
-  tensor product of the tautological lines on $\mathbb P^N\times\mathbb P^M$.
-  There $H^2$ is free on the two pulled-back hyperplane classes (Tau Ceti's
-  `TopCat.lerayHirsch_fst_bijective`, with the ring of
-  `ChernClass/ProjectiveSpace.lean`), and restricting to the two axes
-  gives the coefficients.
+- The Euler class of a tensor product of complex lines is the sum of their
+  Euler classes over any base: Tau Ceti's
+  `TauCeti.firstChernClass_tensorProduct_eq_add`, read through
+  `firstChernClass_eq_complexEulerClass`.
 - `Projectivization.complexEulerClass_twistCore_one`: on
   `ℙ ℂ (Fin (n + 1) → ℂ)`, the Euler class of Tau Ceti's
   `Projectivization.twistCore 1`, read through `uliftIntegralCohomologyIso`,
@@ -994,9 +982,8 @@ Ceti's file has:
   `chernClass G E 1 = (uliftIntegralCohomologyIso _ 2).hom
   (firstChernClass G E)`. By induction on the rank with
   the splitting principle: both sides are additive on `L ×ᵇ Q`, the first
-  by `chernClass_prod`, the second by Tau Ceti's `TauCeti.DetBundle.prodEquiv`,
-  `TauCeti.complexEulerClass_tensorProduct` and
-  `TauCeti.firstChernClass_eq_of_fiberwise`; on
+  by `chernClass_prod`, the second by Tau Ceti's
+  `TauCeti.firstChernClass_prod_eq_add`; on
   lines both are `complexEulerClass` (`firstChernClass_eq_complexEulerClass`).
   Rank zero: both vanish (`chernClass_eq_zero_of_finrank_lt`, and Tau Ceti's
   `TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`).
@@ -1112,24 +1099,7 @@ map are generalized to a normal base and `HasFiniteTrivializingCover`
 hypotheses, and every use is updated:
 `SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` and
 `exists_complexEulerClass_eq_singularCohomologyMap_tautological`
-(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`), and
-`TauCeti.complexEulerClass_tensorProduct`
-(`Topology/VectorBundle/Orientation/Complex/Tensor.lean`), for lines
-`L` and `L'` each with a finite trivializing cover over `ℂ`. The callers
-over compact bases (`firstChernClass_prod`, `chernClass_one_tensorProduct`)
-pass `HasFiniteTrivializingCover.of_compactSpace`.
-
-#### `Geometry/Manifold/VectorBundle/FirstChernClass.lean`
-
-`SymplecticGeometry.Bundle.firstChernClass_prod_of_chartedSpace`, the
-Whitney formula of the milestone, as stated above: the determinant lines of
-`E₁` and `E₂` have finite trivializing covers by
-`HasFiniteTrivializingCover.of_chartedSpace` and
-`HasFiniteTrivializingCover.detBundle`, so the proof of
-`firstChernClass_prod` (`TauCeti.DetBundle.prodEquiv` and the tensor formula)
-applies. The issue of this file also adds the milestone line to the
-docstrings of `firstChernClass_pullback_coe` and
-`firstChernClass_eq_complexEulerClass`.
+(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`).
 
 #### `Geometry/Manifold/Projectivization/HyperplaneClass.lean`
 
@@ -1194,7 +1164,7 @@ orientation `TauCeti.complexManifoldOrientation` belongs to that part's
 design.
 
 *Complex blowup* computes $c_1$ of a blowup with
-`firstChernClass_prod_of_chartedSpace`, `firstChernClass_pullback_coe`,
+`TauCeti.firstChernClass_prod_eq_add`, `firstChernClass_pullback_coe`,
 `firstChernClass_tautological` and `firstChernClass_tangentSpace`.
 
 ## Issues

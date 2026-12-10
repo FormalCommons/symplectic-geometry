@@ -92,9 +92,8 @@ connection on `L k` is a Mathlib `CovariantDerivative` on the real bundle
 underlying `L k`. In a local unitary frame $\sigma$ of $P$ it is
 $d+ik\,\sigma^*\alpha$, and it is complex linear and metric
 (`CovariantDerivative.IsMetricCompatible`). Two facts tie `L k` to $L$:
-`L 1` is isomorphic to `L`, and `L (k + l)` is isomorphic to Tau Ceti's
-tensor product of `L k` and `L l`. With the library's
-`TauCeti.complexEulerClass_tensorProduct` (over a compact base) this gives
+`L 1` is isomorphic to `L`, and `L k` is Tau Ceti's line of the character
+$z\mapsto z^k$. With Tau Ceti's `characterFirstChernClass_zpow` this gives
 $c_1(L^{\otimes k})=k\,c_1(L)$.
 
 For a section $s$ of `L k` and a point $x$, $\partial s(x)$ and
@@ -947,7 +946,7 @@ only for issues that are done, and issue 10 waits only for #3391.
   `integralTopForm_eq_closedFormHomologyPeriod`, the circle bundle of a
   Hermitian line bundle (`Hermitian/CircleBundle.lean`,
   `Hermitian/UnitFrame.lean`).
-- Merged files of *Chern classes*: `TauCeti.complexEulerClass_tensorProduct`,
+- Merged files of *Chern classes*:
   `Projectivization.complexEulerClass_twistCore_one`,
   `TopCat.uliftIntegralCohomologyIso`.
 - Merged files of *Smooth families*: `hasFiniteGoodCover_of_compactSpace`.

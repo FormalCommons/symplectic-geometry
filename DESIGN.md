@@ -2851,14 +2851,12 @@ complete target and a function on the whole half-space.
   the merged files give its naturality along any `ContinuousMapClass`
   (`firstChernClass_pullback_coe`), its equality with the Euler
   class for a line (`firstChernClass_eq_complexEulerClass`), the Whitney
-  formula `firstChernClass_prod` over a compact normal base,
+  formula (Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`, over any base),
   $c_1(L)=-h$ (`complexEulerClass_twistCore_neg_one`) and
   $c(T\mathbb CP^m)=(1+h)^{m+1}$ (`totalChernClass_tangentSpace`). The
-  extension adds the Whitney formula, through the tensor formula
-  `TauCeti.complexEulerClass_tensorProduct` for lines, over every base on
-  which each line bundle is pulled back from a finite projective space, in
-  particular over every finite-dimensional manifold, with a finite
-  trivializing cover; and $c_1(T\mathbb CP^{n-1})=nh$, read off
+  extension adds the Whitney formula over every finite-dimensional
+  manifold, which Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now
+  gives over any base; and $c_1(T\mathbb CP^{n-1})=nh$, read off
   `totalChernClass_tangentSpace` in degree two through
   `chernClass_one_eq_firstChernClass`. The design update decides how the
   finite trivializing cover is obtained (Tau Ceti's
@@ -4337,7 +4335,7 @@ Both milestones, proved in full. Their parts wait for no part of
 
 | Milestone | Where |
 |---|---|
-| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass` and `TauCeti.firstChernClass_pullback`; merged, `firstChernClass_pullback_coe`, `firstChernClass_prod` (compact normal base), `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
+| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass` and `TauCeti.firstChernClass_pullback`; `TauCeti.firstChernClass_prod_eq_add`; merged, `firstChernClass_pullback_coe`, `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
 | *Thom class and Poincaré dual of a submanifold* | *Poincaré duals of submanifolds*. Existing inputs: `TauCeti.VectorBundleOrientation.thomClassOfModel`, `TauCeti.VectorBundleOrientation.eulerClass`, `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`. |
 
 ### `auxiliary/connected-sums-and-blowups.md`
@@ -4520,7 +4518,7 @@ Both milestones, proved in full. Their parts wait for no part of
 - **Whitney formula over non-compact bases.** The page proposes integral
   cocycles of transition functions on a good cover. The library has the
   formula over compact bases, through the tautological lines of projective
-  spaces (`TauCeti.complexEulerClass_tensorProduct`), and extends it to manifolds by a finite trivializing cover, which gives
+  spaces, and extends it to manifolds by a finite trivializing cover, which gives
   a classifying map from the manifold itself, rather than building a
   second, Čech, description of the class.
 - **The rational elliptic surface.** The page reaches $E(1)$ by blowing

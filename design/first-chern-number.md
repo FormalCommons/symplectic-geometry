@@ -86,7 +86,7 @@ classification of closed surfaces is used anywhere in the part.
 
 What the Euler class does not give for free is additivity, the hard direction
 of naturality, and the existence of bundles with every Chern number.
-Additivity comes from `firstChernClass_prod`, applied to the complex bundle
+Additivity comes from Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`, applied to the complex bundle
 of `J₁.prod J₂`. The other two come from the disc clutching formula: the
 Chern number is the degree of the determinant (for symplectic frames, the
 Maslov index) of the transition loop between a frame over a disc and a frame
@@ -226,8 +226,8 @@ fibrewise isomorphisms, also between different models),
   `evalFundamentalClass_id_singularCohomologyMap_eq_degree_smul`, which needs
   the target compact and preconnected.
 
-Additivity on direct sums, over a compact normal base, is `firstChernClass_prod`
-(`Topology/VectorBundle/Complex/ChernClass/FirstChernClass.lean`).
+Additivity on direct sums, over any base, is Tau Ceti's
+`TauCeti.firstChernClass_prod_eq_add`.
 
 ### `Topology/ContinuousMap/Defs.lean`
 
@@ -302,7 +302,7 @@ complex ones that `chernNumber_congr` takes.
 - `symplecticChernNumber_whitneySum`: for nondegenerate `ω₁`, `ω₂`, the number
   of `ω₁.prod ω₂` is the sum of their numbers. Compatible `J₁`, `J₂` give the
   compatible `J₁.prod J₂`, whose complex bundle is the direct sum of theirs;
-  then `firstChernClass_prod`.
+  then `TauCeti.firstChernClass_prod_eq_add`.
 - The file imports `Geometry/Manifold/VectorBundle/Symplectic/FirstChernClass.lean`
   of *First Chern class of nondegenerate forms*; `Tames.chernNumber_eq`,
   `symplecticChernNumber_neg`,

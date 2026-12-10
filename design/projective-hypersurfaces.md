@@ -394,7 +394,7 @@ Namespace `Projectivization`, on `ℙ ℂ (Fin (m + 1) → ℂ)`.
 Namespace `Projectivization`, with `h := hyperplaneClass (Fin (m + 1) → ℂ)`.
 
 - `chernClass_one_twistCore (k : ℤ)`: $c_1(\mathcal O(k))=k\,h$, by induction
-  with `twistCoreTensorEquiv`, `TauCeti.complexEulerClass_tensorProduct`
+  with `twistCoreTensorEquiv`, `TauCeti.firstChernClass_tensorProduct_eq_add`
   and `complexEulerClass_twistCore_one` (#1040), read through
   `chernClass_one_eq_complexEulerClass`; `totalChernClass_twistCore`:
   $c(\mathcal O(k))=1+k\,h$.
@@ -645,7 +645,7 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
   `EvenIntegralCohomology`, `evenIntegralCohomologyMap`, `hyperplaneClass`
   (#1028, #1034, #1035); `chernClass_pullback`, `chernClass_congr`,
   `chernClass_trivial` (#1037); `totalChernClass_prod` (#1038);
-  `complexEulerClass_tensorProduct`, `complexEulerClass_twistCore_one`
+  `complexEulerClass_twistCore_one`
   (#1040); `chernClass_finrank_eq_complexEulerClass` (#1043);
   `evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType` and the alternating sum
   (#1045).
