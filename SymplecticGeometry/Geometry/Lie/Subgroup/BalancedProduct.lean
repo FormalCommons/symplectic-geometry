@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
 import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
+import TauCeti.Geometry.Manifold.Submersion.LocalDiffeomorph
 
 /-!
 # The projection `G × Z → G ×_K Z`
@@ -24,6 +25,14 @@ smoothly. Tau Ceti's `TauCeti.Geometry.Lie.Subgroup.BalancedProduct` makes the b
 (`TauCeti.BalancedProduct.rightTranslationChartedSpace`) for which the projection
 `π : (g, z) ↦ [g, z]` is a submersion. This file states that on `G × Z`, studies the lifts of
 equivariant maps to `G ×_K Z`, and gives exponential coordinates near `[1, z]`.
+
+Tau Ceti states its results for the quotient map of `K.RightTranslation × Z`, while the library
+states them for `(g, z) ↦ [g, z]` on `G × Z`. The two are related by one equation: the projection
+on `G × Z` is the quotient map after `Prod.map K.toRightTranslation id`. The submersion property
+and the differential of the projection follow from Tau Ceti's through that equation, the chain rule
+and Tau Ceti's lemmas `Subgroup.RightTranslation.contMDiff_toRightTranslation` and
+`Subgroup.RightTranslation.mfderiv_toRightTranslation`, without unfolding the type synonym
+`K.RightTranslation`.
 
 The balanced product is Hausdorff when `K` is closed and acts continuously on a Hausdorff `Z`
 (Tau Ceti's `TauCeti.BalancedProduct.instT2SpaceRightTranslation`), and second countable when
@@ -59,6 +68,8 @@ tangent space at `[1, z]`. So the inverse function theorem applies again.
 
 ## Main results
 
+* `TauCeti.BalancedProduct.mk_toRightTranslation_eq_quotientMk_comp`: the projection on `G × Z`
+  is Tau Ceti's quotient map of `K.RightTranslation × Z` after `K.toRightTranslation`.
 * `TauCeti.BalancedProduct.surjective_mk_toRightTranslation`,
   `TauCeti.BalancedProduct.isSubmersion_mk_toRightTranslation`: on `G × Z`, the projection is a
   surjective smooth submersion.
@@ -109,6 +120,14 @@ theorem smul_mk_toRightTranslation_one {z : Z} (hz : ∀ k : K, k • z = z) (k 
     (k : G) • mk K (K.toRightTranslation 1) z = mk K (K.toRightTranslation 1) z := by
   rw [← mk_toRightTranslation_one_smul, hz]
 
+/-- The projection `(g, z) ↦ [g, z]` from `G × Z` onto `G ×_K Z` is Tau Ceti's quotient map of
+`K.RightTranslation × Z` after `K.toRightTranslation` on the first factor. -/
+theorem mk_toRightTranslation_eq_quotientMk_comp :
+    (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) =
+      Quotient.mk (MulAction.orbitRel K (K.RightTranslation × Z)) ∘
+        Prod.map K.toRightTranslation id :=
+  rfl
+
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -126,10 +145,17 @@ submersion. -/
 theorem isSubmersion_mk_toRightTranslation :
     letI := rightTranslationChartedSpace K Z I IZ F
     IsSubmersion (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) ∞
-      (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) :=
-  -- `K.RightTranslation` is `G` with the same charts and `K.toRightTranslation` is the identity,
-  -- so the map is Tau Ceti's quotient map of `K.RightTranslation × Z`.
-  isSubmersion_quotientMk_rightTranslation
+      (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) := by
+  let _ := rightTranslationChartedSpace K Z I IZ F
+  -- `Prod.map K.toRightTranslation id` is a diffeomorphism `G × Z ≃ K.RightTranslation × Z`.
+  let T : (G × Z) ≃ₘ^∞⟮I.prod IZ, I.prod IZ⟯ (K.RightTranslation × Z) :=
+    { toEquiv := K.toRightTranslation.prodCongr (Equiv.refl Z)
+      contMDiff_toFun := (Subgroup.RightTranslation.contMDiff_toRightTranslation ∞).prodMap
+        contMDiff_id
+      contMDiff_invFun := Subgroup.RightTranslation.contMDiff_prodMap_toRightTranslation_symm ∞ }
+  rw [mk_toRightTranslation_eq_quotientMk_comp]
+  exact IsLocalDiffeomorph.isSubmersion_comp T.isLocalDiffeomorph
+    isSubmersion_quotientMk_rightTranslation
 
 /-- The differential of the projection `(g, z) ↦ [g, z]` from `G × Z` at `(g, z)` is that of
 Tau Ceti's quotient map of `K.RightTranslation × Z` at `(g, z)`. -/
@@ -139,10 +165,20 @@ theorem mfderiv_mk_toRightTranslation (g : G) (z : Z) :
         (fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2) (g, z) =
       mfderiv (I.prod IZ) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))
         (Quotient.mk (MulAction.orbitRel K (K.RightTranslation × Z)))
-        (K.toRightTranslation g, z) :=
-  -- `K.RightTranslation` is `G` with the same charts and `K.toRightTranslation` is the identity,
-  -- so the two maps and the two points are the same.
-  rfl
+        (K.toRightTranslation g, z) := by
+  let _ := rightTranslationChartedSpace K Z I IZ F
+  have hq := (isSubmersion_quotientMk_rightTranslation (K := K) (Z := Z) (I := I) (IZ := IZ)
+    (F := F)).contMDiff.mdifferentiableAt (x := (K.toRightTranslation g, z)) (by simp)
+  have hT : MDifferentiableAt I I K.toRightTranslation g :=
+    (Subgroup.RightTranslation.contMDiff_toRightTranslation 1).mdifferentiableAt one_ne_zero
+  ext v
+  rw [mk_toRightTranslation_eq_quotientMk_comp,
+    mfderiv_comp_apply (g, z) hq (hT.prodMap mdifferentiableAt_id), mfderiv_prodMap hT
+      mdifferentiableAt_id]
+  -- The differential of `Prod.map K.toRightTranslation id` acts on each factor, where both
+  -- differentials are the identity.
+  exact congrArg _ (Prod.ext (Subgroup.RightTranslation.mfderiv_toRightTranslation g v.1)
+    (DFunLike.congr_fun (mfderiv_id (I := IZ) (x := z)) v.2))
 
 section Lift
 
