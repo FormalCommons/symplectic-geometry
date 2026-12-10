@@ -358,7 +358,7 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
             (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)) -
         modelDel (D.reading k x r) z u‖ ≤ 2⁻¹ * t * ‖D.connectionReading k x r z‖ * ‖u‖ := by
     rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hr u, PowerBundle.frameEquiv_mk,
-      LinearIsometryEquiv.apply_symm_apply]
+      ContinuousLinearEquiv.apply_symm_apply]
     exact D.norm_complexLinearPart_sub_modelDel_apply_le hk x r hz u
   have hd : ‖Tz - T‖ ≤ 2⁻¹ * t * max ‖D.connectionReading k x (fun y ↦ (s y).1) z‖
       ‖D.connectionReading k x (fun y ↦ (s y).2) z‖ := by
