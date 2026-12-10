@@ -12,7 +12,6 @@ import TauCeti.Topology.Path.Map
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.GroupTheory.SurfaceGroup.LowGenus
 import TauCeti.GroupTheory.FreeGroup.Primitive
-import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # The punctured sphere as the plane minus real points
@@ -405,9 +404,7 @@ private theorem range_chartApproach_subset :
 
 private theorem circlePath_mem (t : unitInterval) :
     circlePath (c k : ℂ) (√2 / 4) (Real.pi / 4) t ∈ fan c 1 k \ {(c k : ℂ)} := by
-  have h2 : √2 < 2 := by
-    rw [show (2 : ℝ) = √4 by norm_num]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have h2 : √2 < 2 := by norm_num
   have h0 : 0 < √2 := by positivity
   refine ⟨PlaneMinusRealPoints.ball_subset_fan k ?_, fun h ↦ ?_⟩
   · rw [circlePath_apply, mem_ball, dist_eq_norm, circleMap_sub_center, norm_circleMap_zero,
