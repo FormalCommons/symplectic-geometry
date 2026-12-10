@@ -1021,9 +1021,9 @@ from an orientation `oE` of `E`, a linear isometry `Φ` of `E` of negative deter
 `oE'` of `E`. Then the two connected sums `AnnulusSum`, with their orientations
 `AnnulusSum.orientation`, are diffeomorphic by an orientation-preserving diffeomorphism. Each is
 also orientation-preservingly diffeomorphic to Tau Ceti's oriented connected sum
-(`AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`).
-
-Milestone: *Disc theorem*. -/
+(`AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`). For balls given
+only near the closed unit ball, see
+`AnnulusSum.exists_diffeomorph_extendBall_isOrientationPreservingAt`. -/
 theorem AnnulusSum.exists_diffeomorph_isOrientationPreservingAt {ι₁' : E → M₁} {ι₂' : E → M₂}
     (hι₁' : IsOpenEmbedding ι₁') (hdι₁' : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₁')
     (hι₂' : IsOpenEmbedding ι₂') (hdι₂' : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ι₂')
