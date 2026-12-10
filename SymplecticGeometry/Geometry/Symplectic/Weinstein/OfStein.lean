@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
@@ -1227,7 +1228,7 @@ theorem IsSteinStructureOn.contMDiffAt_tangent (h : IsSteinStructureOn J σ X f 
   have hnd :=
     (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
   exact (IntegrableModel.isLocalDiffeomorph_val h.isIntegrable
-    p).contMDiffAt_of_eventually_mfderiv_apply_eq
+    p).contMDiffAt_of_related
     (by simp) (contMDiff_dCLiouvilleField _ hnd).contMDiffAt
     (Filter.Eventually.of_forall h.mfderiv_dCLiouvilleField)
 

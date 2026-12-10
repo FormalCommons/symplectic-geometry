@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Truncate
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Path
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
+import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Reparam
 import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Velocity
 
 /-!
@@ -47,6 +47,8 @@ also shows that a diffeotopy has a Hamiltonian as soon as every `ι_{X_t} σ` is
 * `TauCeti.Diffeotopy.HasHamiltonian.exists_sub_eq`,
   `TauCeti.Diffeotopy.IsGeneratedBy.exists_sub_eq`: two Hamiltonians of the same diffeotopy, in
   either reading, differ on every connected component of `M` by a smooth function of `t` alone.
+  At each time the difference is locally constant on `M` by Tau Ceti's
+  `TauCeti.Diffeotopy.HasHamiltonian.isLocallyConstant_sub`.
 * `TauCeti.Diffeotopy.exists_hasHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms`: a
   diffeotopy has a Hamiltonian, read along the motion, exactly when every `ι_{X_t} σ` is exact.
   This is Tau Ceti's `TauCeti.Diffeotopy.exists_hasHamiltonian_iff` with exactness in place of a
@@ -59,10 +61,9 @@ also shows that a diffeotopy has a Hamiltonian as soon as every `ι_{X_t} σ` is
 * `TauCeti.Diffeotopy.IsHamiltonian.interiorₗ_velocity_mem_exactForms`,
   `TauCeti.Diffeotopy.IsHamiltonian.pathIntegral_interiorₗ_velocity_eq_zero`: for a Hamiltonian
   diffeotopy every `ι_{X_t} σ` is exact, so its line integral along a closed `C¹` curve vanishes.
-* `TauCeti.Diffeotopy.IsHamiltonian.truncate`,
-  `TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`: the truncations
-  `t ↦ φ_{T t}` of a Hamiltonian diffeotopy are Hamiltonian, so each of its maps `φ_T` is a
-  Hamiltonian diffeomorphism.
+* `TauCeti.Diffeotopy.IsHamiltonian.timeSlice_mem_hamiltonianGroup`: each map `φ_T` of a
+  Hamiltonian diffeotopy is a Hamiltonian diffeomorphism, as the final map of the truncation
+  `t ↦ φ_{T t}`, which is Hamiltonian by Tau Ceti's `TauCeti.Diffeotopy.IsHamiltonian.reparam`.
 * `TauCeti.SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer`: Hamiltonian diffeomorphisms
   preserve the two-form. It composes Tau Ceti's
   `TauCeti.SmoothForm.hamiltonianGroup_le_isotopyStabilizer` and
@@ -230,42 +231,35 @@ theorem IsGeneratedBy.transDiffeomorph {χ : M ≃ₘ⟮J, J⟯ M}
     using 2 with p
   simp
 
-/-- **Uniqueness of generating functions.** Two functions that generate the same diffeotopy differ
-on every connected component of `M` by a smooth function of `t` alone. -/
-theorem IsGeneratedBy.exists_sub_eq (hF : Φ.IsGeneratedBy σ F) (hG : Φ.IsGeneratedBy σ G) :
-    ∃ c : ConnectedComponents M → unitInterval → ℝ,
-      (∀ i, ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (c i)) ∧
-        ∀ p, F p - G p = c (ConnectedComponents.mk p.1) p.2 := by
-  have hloc (t : unitInterval) : IsLocallyConstant fun y ↦ F (y, t) - G (y, t) := by
-    have hf : ContMDiff J 𝓘(ℝ) ∞ fun y ↦ F (y, t) :=
-      hF.contMDiff.comp (contMDiff_id.prodMk contMDiff_const)
-    have hg : ContMDiff J 𝓘(ℝ) ∞ fun y ↦ G (y, t) :=
-      hG.contMDiff.comp (contMDiff_id.prodMk contMDiff_const)
-    have h := (hF.isHamiltonianVectorField t).sub (hG.isHamiltonianVectorField t)
-      (hf.mdifferentiable (by simp)) (hg.mdifferentiable (by simp))
-    rw [sub_self] at h
-    exact ((hf.sub hg).mdifferentiable (by simp)).isLocallyConstant_of_mfderiv_eq_zero
-      fun y ↦ mvfderiv_eq_zero_iff.1 (SmoothTwoForm.isHamiltonianVectorField_zero_iff.1 h y)
-  let r := Function.surjInv (ConnectedComponents.surjective_coe (α := M))
-  refine ⟨fun i t ↦ F (r i, t) - G (r i, t), fun i ↦ ?_, fun p ↦ ?_⟩
-  · exact (hF.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)).sub
-      (hG.contMDiff.comp (contMDiff_const.prodMk contMDiff_id))
-  · have hr : r (ConnectedComponents.mk p.1) ∈ connectedComponent p.1 :=
-      ConnectedComponents.coe_eq_coe'.1 (Function.surjInv_eq _ _)
-    exact (hloc p.2).apply_eq_of_isPreconnected isPreconnected_connectedComponent
-      mem_connectedComponent hr
-
 /-- **Uniqueness of Hamiltonians.** Two Hamiltonians of the same diffeotopy, read along the
 motion, differ on every connected component of `M` by a smooth function of `t` alone. -/
 theorem HasHamiltonian.exists_sub_eq (hF : Φ.HasHamiltonian σ F) (hG : Φ.HasHamiltonian σ G) :
     ∃ c : ConnectedComponents M → unitInterval → ℝ,
       (∀ i, ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (c i)) ∧
         ∀ p, F p - G p = c (ConnectedComponents.mk p.1) p.2 := by
-  obtain ⟨c, hc, hFG⟩ := hF.isGeneratedBy.exists_sub_eq hG.isGeneratedBy
+  let r := Function.surjInv (ConnectedComponents.surjective_coe (α := M))
+  refine ⟨fun i t ↦ F (r i, t) - G (r i, t), fun i ↦ ?_, fun p ↦ ?_⟩
+  · exact (hF.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)).sub
+      (hG.contMDiff.comp (contMDiff_const.prodMk contMDiff_id))
+  · have hr : r (ConnectedComponents.mk p.1) ∈ connectedComponent p.1 :=
+      ConnectedComponents.coe_eq_coe'.1 (Function.surjInv_eq _ _)
+    exact (hF.isLocallyConstant_sub hG p.2).apply_eq_of_isPreconnected
+      isPreconnected_connectedComponent mem_connectedComponent hr
+
+/-- **Uniqueness of generating functions.** Two functions that generate the same diffeotopy differ
+on every connected component of `M` by a smooth function of `t` alone. -/
+theorem IsGeneratedBy.exists_sub_eq (hF : Φ.IsGeneratedBy σ F) (hG : Φ.IsGeneratedBy σ G) :
+    ∃ c : ConnectedComponents M → unitInterval → ℝ,
+      (∀ i, ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (c i)) ∧
+        ∀ p, F p - G p = c (ConnectedComponents.mk p.1) p.2 := by
+  obtain ⟨c, hc, hFG⟩ :=
+    (hasHamiltonian_comp_iff.2 hF).exists_sub_eq (hasHamiltonian_comp_iff.2 hG)
   refine ⟨c, hc, fun p ↦ ?_⟩
-  simpa only [symm_apply_mk_apply,
-    ConnectedComponents.coe_eq_coe.2 (Φ.connectedComponent_apply p.2 p.1)] using
-    hFG (Φ (p.2, p.1), p.2)
+  -- `φ_t⁻¹ x` lies in the connected component of `x`.
+  simpa only [cylinderMap_apply, apply_mk_symm_apply,
+    ConnectedComponents.coe_eq_coe.2 (Φ.symm.connectedComponent_apply p.2 p.1)] using
+    hFG (Φ.symm (p.2, p.1), p.2)
+
 
 
 /-! ### Hamiltonians from exactness -/
@@ -313,22 +307,12 @@ theorem IsHamiltonian.interiorₗ_velocity_mem_exactForms (hΦ : Φ.IsHamiltonia
   (isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
     hΦ.timeSlice_mem_diffeomorphStabilizer).1 hΦ t
 
-/-- **Truncations of a Hamiltonian diffeotopy are Hamiltonian.** If `φ_t` is a Hamiltonian
-diffeotopy of `σ` and `T ∈ [0, 1]`, so is its truncation `t ↦ φ_{T t}`. -/
-theorem IsHamiltonian.truncate (hΦ : Φ.IsHamiltonian σ) (T : unitInterval) :
-    (Φ.truncate T).IsHamiltonian σ := by
-  refine (isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms
-    (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer
-      hΦ.timeSlice_mem_diffeomorphStabilizer T)).2 fun t ↦ ?_
-  rw [smoothVelocity_truncate, map_smul]
-  exact Submodule.smul_mem _ _ (hΦ.interiorₗ_velocity_mem_exactForms _)
-
 /-- Every map `φ_t` of a Hamiltonian diffeotopy of `σ` lies in the Hamiltonian group of `σ`: it is
 the final map of the truncation `s ↦ φ_{t s}`. -/
 theorem IsHamiltonian.timeSlice_mem_hamiltonianGroup (hΦ : Φ.IsHamiltonian σ)
     (t : unitInterval) : Φ.timeSlice t ∈ SmoothForm.hamiltonianGroup σ := by
   rw [← final_truncate]
-  exact SmoothForm.final_mem_hamiltonianGroup (hΦ.truncate t)
+  exact SmoothForm.final_mem_hamiltonianGroup (truncate_def Φ t ▸ hΦ.reparam _)
 
 /-- For a Hamiltonian diffeotopy `φ_t` of `σ` and every time `t`, the line integral from `0` to
 `1` of `ι_{X_t} σ` along a `C¹` curve `c` with `c 0 = c 1` vanishes. -/
