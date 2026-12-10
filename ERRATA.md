@@ -311,6 +311,66 @@ Each entry has this form:
   copy.
 - **Issue:** #16158.
 
+## atlas/symplectic-manifolds.md
+
+**Sources not read:** McDuffSalamon2017.
+
+### The page and the plan's sign page use opposite signs
+
+- **Kind:** `difference`.
+- **Where:** the signs in which `atlas/symplectic-manifolds.md` states its
+  milestones, among them *Symplectic vector fields and isotopy
+  generators*, *Hamiltonian flows and the Poisson algebra*, *Hamiltonian
+  isotopies and their composition*, *Canonical cotangent structure and
+  cotangent lifts* and the milestones on symplectizations and on
+  hypersurfaces of contact type; against `auxiliary/02-signs.md`.
+- **Difference:** `auxiliary/02-signs.md` fixes, for every page, the
+  usual bracket of vector fields, $\iota(X_H)\omega=-dH$,
+  $\omega_{\mathrm{can}}=d\lambda_{\mathrm{can}}$ on $T^*L$, the
+  symplectization $(\mathbb{R}\times M,d(e^t\alpha))$ and the contact form
+  $\iota(Z)\omega|_M$ of a hypersurface of contact type, and asks a page
+  whose source has other signs to restate it in these. The page instead
+  states its milestones in McDuff–Salamon's signs: the bracket
+  $[X,Y]_{\mathrm b}$, which is minus the usual one,
+  $\iota(X_H)\omega=dH$, $\omega_{\mathrm{can}}=-d\lambda_{\mathrm{can}}$,
+  $-d(e^s\alpha)$ for symplectizations, and $-i^*(\iota_Y\omega)$ for
+  contact forms of hypersurfaces.
+  The page does not say that it departs from the sign page, and the sign
+  page names no page as an exception, so the plan is not consistent here.
+  The library follows the milestones, which fix their own signs
+  (`DESIGN.md`, *Manifolds, families and signs* and *Signs on
+  `atlas/symplectic-manifolds.md`*): it writes them with Tau Ceti's and
+  Mathlib's objects as they are, and makes no definition for a sign
+  change. A statement of the page reads in the signs of
+  `auxiliary/02-signs.md` as follows.
+  - On a given symplectic manifold $(M,\omega)$, the page's $X_H$ and the
+    page's bracket are minus those of the sign page: the sign page's
+    $X_H$ is `TauCeti.SmoothTwoForm.hamiltonianVectorField` of $-H$, and
+    the page's bracket is `-VectorField.mlieBracket`. Both pages define
+    $\{F,G\}$ as $\omega(X_F,X_G)$, where the two signs cancel, so the
+    Poisson brackets agree; and with each page's own bracket of vector
+    fields, $F\mapsto X_F$ takes Poisson brackets to brackets on both.
+    The contact form that the page gives a hypersurface transverse to a
+    Liouville field $Z$ of $\omega$ is minus the sign page's; with Tau
+    Ceti's `TauCeti.IsContactType`, whose primitive $\lambda$ satisfies
+    $\iota_Z\omega=\lambda$, it is $-i^*\lambda$.
+  - On cotangent bundles and symplectizations the page's symplectic form
+    is minus the sign page's: Tau Ceti's
+    `TauCeti.CotangentBundle.symplecticForm` is $-d\lambda_{\mathrm{can}}$
+    (`TauCeti.CotangentBundle.symplecticForm_eq_neg_mextDeriv`), as on the
+    page, and the page's $-d(e^s\alpha)$ is $-d$ of
+    `TauCeti.SmoothForm.symplectization α`, which the sign page uses
+    without the sign. On these, the Hamiltonian field of a function, the
+    Liouville fields, the induced contact forms and the Reeb fields are
+    the same under both, the orientation given by $\omega^n$ in dimension
+    $2n$ changes by $(-1)^n$, and $(q,p)\mapsto(q,-p)$ carries one
+    cotangent form to the other.
+- **Compared with:** the plan alone, `atlas/symplectic-manifolds.md`
+  and `auxiliary/02-signs.md`; McDuffSalamon2017, whose signs the page
+  takes, was not read. The approving review of #420 first noted that the
+  two pages disagree.
+- **Issue:** #16190.
+
 ## atlas/almost-complex-structures.md
 
 **Sources not read:** Chern1955, McDuffSalamon2017.
@@ -675,6 +735,92 @@ Weinstein1978.
   represents it.
 - **Compared with:** the plan alone.
 - **Issue:** #16167.
+
+### Hamiltonian fibrations: independence of the lifting condition from τ
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*, as the page attributes to
+  [McDuffSalamon2017], Remark 6.5.4; and [LalondeMcDuff2005], Appendix B
+  of arXiv:math/0010275v3, the paragraph before Theorem B.2.
+- **Difference:** both sources add to the theorem that whether the flux
+  homomorphism $f_\tau$ lifts to $H^1(F;\mathbb R)$ does not depend on the
+  closed connection form $\tau$ that restricts to the fibre forms (the
+  erratum says it for the class $a=[\tau]$). The library proves the
+  characterization with "some $\tau$" in statement 3, as the milestone
+  has it (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` and
+  `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`),
+  but not that a lift for one such $\tau$ gives a lift for every other.
+  `design/hamiltonian-fibrations.md` leaves it out
+  (`Characterization.lean`), as not part of the milestone. What the
+  library has for every closed $\tau$ is that $f_\tau$ lifts exactly when
+  it vanishes on torsion classes, and exactly when the loop transgressions
+  of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
+  (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
+  with `AddMonoidHom.exists_lift_of_torsion_le_ker` and its converse
+  `AddMonoidHom.torsion_le_ker_of_lift`).
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275; for [McDuffSalamon2017], the plan's account and the
+  design, not the book.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: the characterization assumes trivial loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*; [LalondeMcDuff2005], Theorem B.2 (the corrected
+  Theorem 1.1 of [LalondeMcDuff2003]), Appendix B of
+  arXiv:math/0010275v3.
+- **Difference:** Theorem B.2 says, for a symplectic bundle over a
+  connected CW complex with closed symplectic fibre, that the bundle is
+  Hamiltonian if and only if (i) its restriction to the 1-skeleton has a
+  symplectic trivialization whose flux vanishes on loops with torsion
+  class in $H_1(B;\mathbb Z)$, and (ii) the fibre class extends to a class
+  of $H^2$ of the total space. It assumes no triviality along loops:
+  triviality over the 1-skeleton is part of condition (i). The library's
+  theorem, like the milestone, takes as a hypothesis that every smooth
+  1-periodic loop of $B$ has a symplectic trivialization along it
+  (`TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops`), and
+  its base is a compact manifold, the image of the compact total space.
+  The library proves neither that a Hamiltonian fibration has
+  trivializations along all loops nor that a symplectic trivialization
+  near the 1-skeleton gives them; so it does not yield Theorem B.2 where
+  that hypothesis is not known. Under the hypothesis, its statement 4 for
+  some trivialization (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`)
+  corresponds to conditions (i) and (ii) of Theorem B.2, and statement 2
+  to its conclusion.
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: trivializations near the 1-skeleton
+
+- **Kind:** `difference`.
+- **Where:** [McDuffSalamon2017], Exercise 6.5.1, as
+  `atlas/symplectic-fibrations.md` describes it in its section on
+  Hamiltonian fibrations; `design/hamiltonian-fibrations.md`, Decision 9.
+- **Difference:** the page gives the exercise as two equivalences: a
+  symplectic trivialization over the 1-skeleton exists exactly when the
+  holonomy of every symplectic connection around every loop is
+  symplectically isotopic to the identity; and a symplectic fibration over
+  the circle with fibre $(F,\sigma)$ that is not trivial exists exactly
+  when the symplectomorphism group of $(F,\sigma)$ is not connected. The
+  design calls its Decision 9 this exercise. The library proves one
+  implication, from another hypothesis: if every smooth 1-periodic loop
+  has a symplectic trivialization along it, then a symplectic
+  trivialization exists over a path-connected open neighbourhood of the
+  image of the 1-skeleton of any triangulation
+  (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`). Under the
+  same hypothesis it shows that holonomies are symplectically isotopic to
+  the identity
+  (`TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`).
+  It does not prove that a trivialization near the 1-skeleton gives the
+  holonomy condition for loops that leave its base set, nor that the
+  holonomy condition gives a trivialization, nor the statement about
+  fibrations over the circle.
+- **Compared with:** the plan's account of the exercise, and the design;
+  not [McDuffSalamon2017].
+- **Issue:** #16180.
 
 ### The flux group is the set of fluxes of smooth loops
 
@@ -1481,11 +1627,132 @@ Weinstein1978.
   Example 7.1.7, was read in no copy.
 - **Issue:** #16185.
 
+## auxiliary/connected-sums-and-blowups.md
+
+### Balls of the connected sum defined on the whole model space
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/connected-sums-and-blowups.md`, *Disc theorem*, its
+  second statement; and the first statement of *Blowup as a connected sum
+  with the reversed projective space* in
+  `atlas/constructing-symplectic-manifolds.md`, which `DESIGN.md` gives to
+  part 57 too. One entry covers both, by the rule of one entry per
+  difference: the library proves that first statement with
+  `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt` (the
+  docstring of `exceptionalClass_restrict_divisor` names it), the theorem
+  from which it also gets the disc theorem's second statement, so the
+  difference is the same at both places.
+- **Difference:** the page forms the oriented connected sum from
+  orientation-preserving embeddings $\iota_i$ of the closed unit ball $B$,
+  which extend to smooth embeddings of some open set containing $B$. The
+  library states the independence of the sum from these choices only for
+  balls defined on the whole model space $E$, in two forms.
+  - `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`
+    (`Geometry/Manifold/ConnectedSum/OrientationPreserving.lean`) proves
+    the first statement of the blowup milestone and, through
+    `TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`,
+    the disc theorem's second statement. It is about Tau Ceti's
+    `TauCeti.ConnectedSum`, which has no isometry $\Phi$, no
+    $\varepsilon$ and no annulus: it removes only the centres $e_i(0)$ and
+    glues $e_1(v)$ to $e_2(v/\lvert v\rvert^2)$ for every $v\ne0$, so it
+    uses each ball $e_i\colon E\to M_i$ on all of $E$. Its balls are open
+    embeddings and smooth local diffeomorphisms of all of $E$, and the
+    theorem asks $e_1$ to preserve and $e_2$ to reverse orientation at
+    every point of $E$, not only on the unit ball.
+  - `SymplecticGeometry.ConnectedSum.AnnulusSum` and its theorem
+    `AnnulusSum.exists_diffeomorph_isOrientationPreservingAt` (both in
+    `Geometry/Manifold/ConnectedSum/Annulus.lean`) give the page's own
+    construction, for $\iota_i\colon E\to M_i$ that are open embeddings and
+    smooth local diffeomorphisms of all of $E$, orientation-preserving on
+    the open unit ball. This construction reads $\iota_i$ only on the open
+    unit ball: it removes the image of the closed ball of radius
+    $\varepsilon^2$ and glues along the image of the annulus
+    $\varepsilon^2<\lvert\xi\rvert<1$.
+    `AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`
+    (same file) identifies each `AnnulusSum` with Tau Ceti's oriented
+    connected sum by an orientation-preserving diffeomorphism.
+
+  An embedding given on a neighbourhood of $B$ agrees near $B$ with one
+  defined on all of $E$: compose it with a radial diffeomorphism of $E$ onto
+  a ball of radius $\rho>1$ inside that neighbourhood, equal to the
+  identity on a ball slightly larger than $B$. The result preserves
+  orientation at every point of $E$, since the ball of radius $\rho$ is
+  connected and contains $B$. So every connected sum of the page is an
+  `AnnulusSum`, and its balls so extended satisfy the hypotheses of the
+  Tau Ceti form, the second one composed with $\Phi$ as `AnnulusSum` does;
+  but the library states neither this reduction nor the
+  independence for balls given on a neighbourhood of $B$. #16268 proposes
+  to remove the difference.
+- **Compared with:** the plan alone; [McDuffSalamon2017], Exercise 7.1.4,
+  which the page follows for the construction, was not read.
+- **Issue:** #16179, #16268.
+
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
 **Sources not read:** EarleEells1967, Smale1959.
 
+## auxiliary/first-chern-class.md
+
+### Order of the normal and tangent orientations of a submanifold
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/first-chern-class.md`, *Thom class and Poincaré
+  dual of a submanifold*, the normal orientation induced by orientations of
+  $X$ and $Z$; and *The order of the orientations* under *Decisions* in
+  `design/poincare-duals.md`.
+- **Difference:** the page orients $X|_Z$ with the normal directions first and
+  those of $Z$ second, and states $d_Z=\mathrm{PD}(i_*[Z])$ for the
+  normal orientation that this order induces. The library's
+  `TauCeti.SmoothEmbedding.normalOrientation f hn hdim oX oZ`, which the
+  fifth part of the milestone
+  `TauCeti.SmoothEmbedding.bijective_thomMap_and_dualClass_cap_fundamentalClass`
+  (`Geometry/Manifold/Orientation/DualClass.lean`) uses, is Tau Ceti's
+  `Orientation.cokerOfExact` of $0\to T_zZ\to T_{f(z)}X\to\nu_z\to0$: as an
+  orientation of vector spaces it puts the tangent directions first, so a
+  positive basis of $T_zZ$ followed by lifts of a positive basis of $\nu_z$
+  is a positive basis of $T_{f(z)}X$. As a linear orientation of $\nu_z$ it
+  is $(-1)^{r\dim Z}$ times the one that the page's order gives, $r$ being
+  the codimension. The library takes it because, in local homology, the
+  cross product of the classes selected by orientations
+  $\omega$ and $\omega'$ is $(-1)^{\dim\cdot\dim'}$ times the class
+  selected by the product orientation
+  (the library's
+  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`):
+  the tangent-first linear orientation is the normal-first cross product
+  there, and with it $d_Z\frown[X]=f_*[Z]$ holds with no sign for Tau Ceti's
+  fundamental classes. So the library's statement is the page's with
+  "followed by" read as the homology cross product, normal factor first.
+  Read with linear orientations instead, the two normal orientations agree
+  when $r\dim Z$ is even and are opposite otherwise; since reversing the
+  normal orientation negates $d_Z$ (`TauCeti.SmoothEmbedding.dualClass_neg`),
+  the page's normal orientation then has
+  $d_Z\frown[X]=(-1)^{r\dim Z}f_*[Z]$ for Tau Ceti's fundamental classes.
+- **Compared with:** the plan alone, and `design/poincare-duals.md`.
+- **Issue:** #16179.
+
 ## Other sources
+
+### Bott's integrality on spheres without its converse
+
+- **Kind:** `difference`.
+- **Where:** [Hatcher2017], Section 4.1, Corollary 4.4 (version 2.2), which
+  part 60 *Almost complex spheres* uses for the input on spheres of
+  *Pointwise connected-sum obstruction for symplectic forms* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Hatcher proves that a class of $H^{2n}(S^{2n};\mathbb Z)$
+  is $c_n(E)$ for some complex vector bundle $E\to S^{2n}$ if and only if it
+  is divisible by $(n-1)!$. The library's
+  `SymplecticGeometry.Bundle.factorial_dvd_evalFundamentalClass_chernClass_sphere`
+  (`Topology/VectorBundle/Complex/ChernClass/Sphere/Integrality.lean`),
+  whose docstring calls it Bott's integrality theorem, proves one direction:
+  for a complex vector bundle $V$ over $S^{2(r+1)}$ and an orientation of
+  the sphere, $r!$ divides $\langle c_{r+1}(V),[S^{2(r+1)}]\rangle$. That
+  every multiple of $r!$ arises from some bundle is neither in the library
+  nor in `design/almost-complex-spheres.md`; the theorem on almost complex
+  spheres needs only the divisibility.
+- **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
+  `references.bib` (version 2.2, November 2017).
+- **Issue:** #16179.
 
 ### Cieliebak–Eliashberg's Corollary 4.4 without its homotopy
 
@@ -1920,9 +2187,13 @@ Weinstein1978.
     `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
     symmetric positive definite one.
 
-  A positive definite `P` with that positivity at `x₀` exists exactly when
-  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
-  there. So at a single zero the hypotheses of both results for (ii) can be
+  A symmetric positive definite `P` with that positivity at `x₀` exists
+  exactly when every eigenvalue of `DY(x₀)` has real part `< 1`, the book's
+  hypothesis there (Lyapunov's theorem). The "only if" needs the symmetry:
+  for `k = 2`, `J` the rotation by a right angle, `DY(x₀) = I + J` and
+  `P(u, v) = uᵀ(I - J)v`, one has `J y = y - DY(x₀)ᵀ y` and
+  `P(y, y) = P(y, J y) = |y|²`, while the eigenvalues `1 ± i` of `DY(x₀)`
+  have real part `1`. So at a single zero the hypotheses of both results for (ii) can be
   met wherever the book's hypothesis holds. The result for (iii) is not
   comparable with the corrected lemma. It says less, since a single `P`
   must serve at every zero in `K`, while a metric adapted to `Y` may change
