@@ -264,7 +264,12 @@ and Tau Ceti's
 any normal base from finitely many linear trivializations whose base sets
 cover it. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now gives the
 Whitney formula over every base, so the milestone no longer rests on a
-finite trivializing cover. It is recorded as a predicate on bundles,
+finite trivializing cover. The covers, the covering dimension below and
+the classifying maps they give stay in the library as general results on
+bundles and on dimension, and no milestone uses them; the steps that only
+the old proof used (the restriction to the two axes of an external tensor
+product, and degree two of the cohomology of $X\times\mathbb CP^n$) are
+removed. A finite trivializing cover is recorded as a predicate on bundles,
 `SymplecticGeometry.Bundle.HasFiniteTrivializingCover 𝕜 F E`, that some
 `s : Finset (Trivialization F (π F E))` consists of `𝕜`-linear
 trivializations whose base sets cover `B`. Its sources are compactness and
@@ -348,7 +353,8 @@ gets a Thom isomorphism from it. That part proves the Thom isomorphism
 over Hausdorff, locally compact, second-countable bases by Tau Ceti's
 Mayer–Vietoris induction (`design/poincare-duals.md`, *Decisions*), and so
 waits for no issue of this extension. Issues 17–23 served the Whitney
-formula for $c_1$ alone, which Tau Ceti now proves over every base.
+formula for $c_1$ alone, which Tau Ceti now proves over every base, so they
+serve no milestone.
 
 ## Conventions
 
@@ -1017,7 +1023,9 @@ dimensions are included (both sides vanish).
 
 ### Files of the extension
 
-These serve *The extension for `auxiliary/first-chern-class.md`* above.
+The last three serve *The extension for `auxiliary/first-chern-class.md`*
+above. The others are general results on covering dimension and on vector
+bundles that serve no milestone (*Finite trivializing covers*, above).
 Neither Mathlib nor Tau Ceti has a file or folder at these paths.
 
 #### `Topology/CoveringDimension/Basic.lean`
@@ -1096,14 +1104,11 @@ finite trivializing cover, from `exists_isSubordinate_card_finsupport_le`
 and `IsCompact.hasCoveringDimensionLE_finrank_of_chartedSpace`. Mathlib's instances
 make such a space locally compact, paracompact and normal.
 
-#### The tensor formula over a finite trivializing cover
+#### `Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`
 
-The merged statements that assume a compact normal base for a classifying
-map are generalized to a normal base and `HasFiniteTrivializingCover`
-hypotheses, and every use is updated:
-`SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` and
-`exists_complexEulerClass_eq_singularCohomologyMap_tautological`
-(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`).
+`SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin`: over a
+normal base, a line bundle with a finite trivializing cover is the
+pull-back of the tautological line of some `ℙ 𝕜 (Fin N → 𝕜)`.
 
 #### `Geometry/Manifold/Projectivization/HyperplaneClass.lean`
 
@@ -1144,7 +1149,8 @@ then imports `ChernClass/FirstChernClass.lean`.
   indices, the additive cohomology of $\mathbb CP^n$ and its comparison with
   `ℙ ℂ (Fin (n + 1) → ℂ)`, trivial embeddings and complements of bundles,
   tensor products of bundles, `Projectivization.twistCore`, Morse functions
-  and Poincaré–Hopf for their gradients; for the extension, its gap
+  and Poincaré–Hopf for their gradients; for the finite trivializing
+  covers, its gap
   trivializations of a partition of unity
   (`Topology/FiberBundle/GapTrivialization.lean`,
   `Topology/VectorBundle/Countable.lean`) and its embedding of a bundle with
@@ -1231,14 +1237,17 @@ at once.
 24. **The tensor formula over a finite trivializing cover.** The
     generalization of `ClassifyingMap.lean` and of
     `complexEulerClass_tensorProduct`, with their uses. Waits for 22.
+    Tau Ceti's `TauCeti.firstChernClass_tensorProduct_eq_add` has since
+    replaced the tensor formula.
 25. **The Whitney formula for $c_1$ over manifolds.**
     `Geometry/Manifold/VectorBundle/FirstChernClass.lean`. Waits for 23 and
-    24.
+    24. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` has since replaced
+    it, and the file is removed.
 26. **$c_1$ on projective space and the normalization of $h$.**
     `Geometry/Manifold/Projectivization/HyperplaneClass.lean` and the
     additions to `ChernClass/FirstChernClass.lean` and
     `Geometry/Manifold/Projectivization/ChernClass.lean`.
 
-With 25 and 26 merged the milestone *First Chern class of a complex vector
-bundle* is proved. *Complex blowup*'s `ChernClass.lean` waits for 25 and 26,
-not for the part as a whole.
+Issues 17–25 serve no milestone now. With 26 merged the milestone *First
+Chern class of a complex vector bundle* is proved. *Complex blowup*'s
+`ChernClass.lean` waits for 26, not for the part as a whole.
