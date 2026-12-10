@@ -69,10 +69,10 @@ variable {E : FiniteRankBundleCore ℂ X}
 /-- The Möbius substitution: if `u • a + b` is invertible on every fibre over `X × Circle`, then so
 is `(u + s) a + (s u + 1) b`, for every real `s ∈ [0, 1)`, as `(1 + s u)` times its value at the
 point `(u + s) / (1 + s u)` of the circle. -/
-private theorem bijective_moebius {a b : E ⟶ E} {g : E.circlePullback ≅ E.circlePullback}
+private theorem isUnit_moebius {a b : E ⟶ E} {g : E.circlePullback ≅ E.circlePullback}
     (hg : ∀ w : X × Circle, g.hom.fiberMap w = (w.2 : ℂ) • a.fiberMap w.1 + b.fiberMap w.1)
     {s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s < 1) (x : X) (u : Circle) :
-    Function.Bijective (((u : ℂ) + s) • a.fiberMap x + ((s : ℂ) * u + 1) • b.fiberMap x) := by
+    IsUnit (((u : ℂ) + s) • a.fiberMap x + ((s : ℂ) * u + 1) • b.fiberMap x) := by
   have hd : 1 + (s : ℂ) * u ≠ 0 := by
     intro h
     have h' : ‖(s : ℂ) * u‖ = ‖(-1 : ℂ)‖ := by rw [eq_neg_of_add_eq_zero_right h]
@@ -91,9 +91,8 @@ private theorem bijective_moebius {a b : E ⟶ E} {g : E.circlePullback ≅ E.ci
     rw [hg, smul_add, smul_smul, add_comm ((s : ℂ) * u) 1]
     congr 2
     exact (mul_div_cancel₀ _ hd).symm
-  rw [he, FunLike.coe_smul, ← toContinuousLinearMap_isoFiberEquiv,
-    ContinuousLinearEquiv.coe_coe]
-  exact (MulAction.bijective₀ hd).comp (isoFiberEquiv g _).bijective
+  rw [he, ← smul_one_mul, ← Algebra.algebraMap_eq_smul_one]
+  exact (hd.isUnit.map _).mul (isUnit_fiberMap_hom g _)
 
 /-- **Linear clutching functions with an invertible leading coefficient.** Let `X` be compact
 Hausdorff, `E` a finite-rank complex core over `X`, `a b : E ⟶ E`, and `g` an automorphism of the
@@ -112,10 +111,9 @@ theorem exists_isIso_nonempty_iso_clutching_linear [CompactSpace X] [T2Space X] 
         Nonempty (E.clutching g ≅ E.clutching g') := by
   -- At `u = 1` the fibre map of `g` is `a + b`, so `a + b` is an isomorphism, and so is
   -- `a + t b = (a + b) - (1 - t) b` for `t` close to `1`.
-  have hab : IsIso (a + b) := (isIso_iff_bijective _).2 fun x ↦ by
-    have h := (isoFiberEquiv g (x, 1)).bijective
-    rwa [← ContinuousLinearEquiv.coe_coe, toContinuousLinearMap_isoFiberEquiv, hg, Circle.coe_one,
-      one_smul, ← fiberMap_add] at h
+  have hab : IsIso (a + b) := (isIso_iff_isUnit_fiberMap _).2 fun x ↦ by
+    have h := isUnit_fiberMap_hom g (x, 1)
+    rwa [hg, Circle.coe_one, one_smul, ← fiberMap_add] at h
   obtain ⟨ε, hε, hiso⟩ := exists_isIso_add_smul (a + b) b
   obtain ⟨δ, hδ, hδε, hδ₁⟩ : ∃ δ : ℝ, 0 < δ ∧ δ < ε ∧ δ ≤ 1 :=
     ⟨min (ε / 2) 1, lt_min (half_pos hε) one_pos,
@@ -146,9 +144,9 @@ theorem exists_isIso_nonempty_iso_clutching_linear [CompactSpace X] [T2Space X] 
     rw [hG]
     simp only [fiberMap_add, fiberMap_smul, ContinuousMap.const_apply]
     module
-  have : IsIso G := (isIso_iff_bijective _).2 fun w ↦ by
+  have : IsIso G := (isIso_iff_isUnit_fiberMap _).2 fun w ↦ by
     rw [hGm]
-    exact bijective_moebius hg ht₀ ht₁ w.1 w.2
+    exact isUnit_moebius hg ht₀ ht₁ w.1 w.2
   refine ⟨asIso G, hG, ?_⟩
   -- The homotopy `s ↦ p_{s t}`, with fibre map `(u + s t) a + (s t u + 1) b` at `((x, s), u)`.
   let H := (⟨fun w ↦ (w.2 : ℂ) + (t * w.1.2 : ℝ), by fun_prop⟩ :
@@ -159,9 +157,9 @@ theorem exists_isIso_nonempty_iso_clutching_linear [CompactSpace X] [T2Space X] 
       a.fiberMap w.1.1 + (((t * w.1.2 : ℝ) : ℂ) * w.2 + 1) • b.fiberMap w.1.1 := by
     simp only [H, fiberMap_add, fiberMap_smul, fiberMap_pullbackForgetTime, fiberMap_pullbackMap,
       ContinuousMap.coe_mk, ContinuousMap.fst_apply]
-  have : IsIso H := (isIso_iff_bijective _).2 fun w ↦ by
+  have : IsIso H := (isIso_iff_isUnit_fiberMap _).2 fun w ↦ by
     rw [hH]
-    exact bijective_moebius hg (mul_nonneg ht₀ w.1.2.property.1)
+    exact isUnit_moebius hg (mul_nonneg ht₀ w.1.2.property.1)
       ((mul_le_of_le_one_right ht₀ w.1.2.property.2).trans_lt ht₁) w.1.1 w.2
   refine E.nonempty_iso_clutching_of_homotopic (asIso H) (fun w ↦ ?_) fun w ↦ ?_
   · rw [asIso_hom, hH, hg]
