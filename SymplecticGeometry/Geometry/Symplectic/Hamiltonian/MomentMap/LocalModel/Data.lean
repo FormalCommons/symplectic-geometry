@@ -76,6 +76,8 @@ The values of the form come from
 * `SymplecticGeometry.LocalModelData.proj𝔪`, `SymplecticGeometry.LocalModelData.proj𝔨`,
   `SymplecticGeometry.LocalModelData.equivStrongDual𝔪`: the maps `P`, `R` and `A ≃ 𝔪*` of Tau
   Ceti's local model.
+* `SymplecticGeometry.LocalModelData.fiberEquivStrongDual𝔪`: the identification of `A × V` with
+  Tau Ceti's fibre `StrongDual ℝ 𝔪 × V`.
 * `SymplecticGeometry.LocalModelData.repDistribMulAction`: the action of `K` on `V` by `rep`.
 * `SymplecticGeometry.LocalModelData.ofBot`: the data for the trivial subgroup, with `𝔪 = 𝔤_τ`
   and the trivial representation.
@@ -98,7 +100,8 @@ The values of the form come from
 * `SymplecticGeometry.LocalModelData.linearActionMomentMap_proj𝔨`: Tau Ceti's quadratic moment map
   of `V` composed with `R` is `ι𝔥 ∘ μ_V`.
 * `SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`: the covectors, as continuous
-  linear forms, are Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through `A ≃ 𝔪*`.
+  linear forms, are Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through
+  `A × V ≃ 𝔪* × V`.
 * `SymplecticGeometry.LocalModelData.contMDiff_covector_apply`: the components of `ν` are smooth.
 * `SymplecticGeometry.LocalModelData.fderiv_covector_apply`: the derivative of `p ↦ ν p ξ` at
   `(η, v)` sends `(a, b)` to `(ι𝔪 a + ι𝔥 (dμ_V(v) b)) ξ`, with `dμ_V(v) b` the covector
@@ -549,6 +552,24 @@ theorem equivStrongDual𝔪_apply_proj𝔪 (η : A) (ξ : GroupLieAlgebra I G) :
     D.equivStrongDual𝔪 η (D.proj𝔪 ξ) = D.ι𝔪 η ξ := by
   rw [proj𝔪_apply, equivStrongDual𝔪_apply, ι𝔪_apply]
 
+/-- The identification `(η, v) ↦ (equivStrongDual𝔪 η, v)` of the fibre `A × V` of the local model
+with Tau Ceti's fibre `StrongDual ℝ 𝔪 × V`. -/
+def fiberEquivStrongDual𝔪 : (A × V) ≃L[ℝ] (StrongDual ℝ D.𝔪E × V) :=
+  D.equivStrongDual𝔪.prodCongr (ContinuousLinearEquiv.refl ℝ V)
+
+@[simp]
+theorem fiberEquivStrongDual𝔪_apply (p : A × V) :
+    D.fiberEquivStrongDual𝔪 p = (D.equivStrongDual𝔪 p.1, p.2) :=
+  (rfl)
+
+/-- The identification `A × V ≃ 𝔪* × V` is smooth. -/
+theorem contMDiff_fiberEquivStrongDual𝔪 :
+    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) ∞ D.fiberEquivStrongDual𝔪 :=
+  -- Without the explicit spaces, elaboration fails to unify the normed topology of
+  -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that the equivalence carries.
+  (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
+    D.fiberEquivStrongDual𝔪).contMDiff
+
 /-- The linear action of `K` on `V` given by `rep`. It depends on `D`, so it is not a global
 instance: use it with `letI := D.repDistribMulAction`. -/
 @[instance_reducible]
@@ -606,18 +627,19 @@ theorem linearActionMomentMap_proj𝔨 (v : V) (ξ : GroupLieAlgebra I G) :
 
 /-- The covectors of the local model, read as continuous linear forms, are Tau Ceti's
 `TauCeti.CotangentBundle.localModelMap` of `σ`, `τ`, `proj𝔪` and `proj𝔨`, read on `A × V`
-through `equivStrongDual𝔪`. -/
+through `fiberEquivStrongDual𝔪`. -/
 theorem covectorCLM_eq_localModelMap (p : A × V) :
     letI := D.repDistribMulAction
     haveI := D.smulCommClass_repDistribMulAction
     haveI := D.contMDiffSMul_repDistribMulAction
     D.covectorCLM p = localModelMap D.σ
       ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨
-      (D.equivStrongDual𝔪 p.1, p.2) := by
+      (D.fiberEquivStrongDual𝔪 p) := by
   let := D.repDistribMulAction
   have := D.smulCommClass_repDistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
   obtain ⟨η, v⟩ := p
+  rw [fiberEquivStrongDual𝔪_apply]
   refine ContinuousLinearMap.ext fun ξ ↦
     (D.covectorCLM_apply _ ξ).trans ((D.covector_apply η v ξ).trans
     (.trans ?_ (localModelMap_apply _ _ _ _ _ ξ).symm))
@@ -633,7 +655,8 @@ theorem contMDiff_covectorCLM : ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, E →L[ℝ
   have := D.contMDiffSMul_repDistribMulAction
   refine ((contDiff_localModelMap D.σ
     ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨).comp
-    (D.equivStrongDual𝔪.contDiff.prodMap contDiff_id)).contMDiff.congr
+    (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
+      D.fiberEquivStrongDual𝔪)).contMDiff.congr
     fun p ↦ ?_
   exact D.covectorCLM_eq_localModelMap p
 
