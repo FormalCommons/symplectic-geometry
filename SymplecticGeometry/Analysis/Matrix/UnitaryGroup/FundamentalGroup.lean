@@ -218,6 +218,8 @@ private theorem simplyConnectedSpace_specialUnitaryGroup_of_nonempty [Nonempty �
     Subtype.ext (toSpecialUnitaryAt_of_det_eq_one i₀ (mem_specialUnitaryGroup_iff.1 A.property).2)
   have hrs : r.comp s = ContinuousMap.id _ :=
     ContinuousMap.ext hret
+  have hd (A : specialUnitaryGroup ι ℂ) : detCircle (s A) = 1 :=
+    MonoidHom.mem_ker.1 (mem_ker_detCircle_iff_mem_specialUnitaryGroup.2 A.property)
   -- A loop in `SU(ι)` becomes, in `U(ι)`, a loop with constant determinant, so it is trivial in
   -- `π_1(U(ι))`; the retraction brings it back.
   have : Subsingleton (HomotopyGroup (Fin 1) (specialUnitaryGroup ι ℂ) 1) := by
@@ -227,8 +229,7 @@ private theorem simplyConnectedSpace_specialUnitaryGroup_of_nonempty [Nonempty �
       apply (bijective_homotopyGroupMap_detCircle (s 1)).1
       rw [HomotopyGroup.map_comp_apply, HomotopyGroup.map_one]
       have hds : d.comp s = ContinuousMap.const _ (detCircle (s 1)) :=
-        ContinuousMap.ext fun A ↦ (detCircle_inclusion_specialUnitaryGroup A).trans
-          (detCircle_inclusion_specialUnitaryGroup 1).symm
+        ContinuousMap.ext fun A ↦ (hd A).trans (hd 1).symm
       exact (HomotopyGroup.map_congr hds _ rfl c).trans
         (HomotopyGroup.map_continuousMap_const_apply_eq_one _ _ _)
     have hr1 : r (s 1) = 1 := hret 1
