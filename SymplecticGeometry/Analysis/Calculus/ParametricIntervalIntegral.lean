@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Calculus.ParametricFDeriv
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 /-!
@@ -26,8 +26,8 @@ its integral `∫ t in a..b, A (s, t)` along the segment from `(s, a)` to `(s, b
 `B (s, b) - B (s, a)` in `s`.
 
 For an iterated integral `s ↦ ∫ t in a..b, ∫ θ in c..d, G (s, t, θ)` of a `C¹` function `G`,
-differentiating twice under the integral sign (Mathlib's
-`intervalIntegral.hasFDerivAt_integral_of_contDiffOn`) gives the iterated integral of `∂_s G`.
+differentiating twice under the integral sign (Tau Ceti's
+`TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt`) gives the iterated integral of `∂_s G`.
 
 ## Main results
 
@@ -54,35 +54,19 @@ theorem hasDerivAt_integral_integral_of_contDiff {G : ℝ × ℝ × ℝ → F}
     HasDerivAt (fun s ↦ ∫ t in a..b, ∫ θ in c..d, G (s, t, θ))
       (∫ t in a..b, ∫ θ in c..d, fderiv ℝ G (s₀, t, θ) (1, 0, 0)) s₀ := by
   have hGd := hG.differentiable one_ne_zero
-  have hGc := hG.continuous_fderiv one_ne_zero
-  have hin (t : ℝ) : HasFDerivAt (fun s ↦ ∫ θ in c..d, G (s, t, θ))
-      (∫ θ in c..d, fderiv ℝ (fun s ↦ G (s, t, θ)) s₀) s₀ := by
-    refine intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := MeasureTheory.volume)
-      (f := fun s θ ↦ G (s, t, θ)) Filter.univ_mem ?_
-    exact (hG.comp (by fun_prop)).contDiffOn
+  -- the derivative at `s₀` of the slice `s ↦ G (s, t, θ)`
+  have hd (t θ : ℝ) :
+      HasDerivAt (fun s ↦ G (s, t, θ)) (fderiv ℝ G (s₀, t, θ) (1, 0, 0)) s₀ := by
+    simpa [Prod.mk_zero_zero] using hasDerivAt_parameterCurve (hGd (s₀, t, θ))
+  have hin (t : ℝ) : HasDerivAt (fun s ↦ ∫ θ in c..d, G (s, t, θ))
+      (∫ θ in c..d, fderiv ℝ G (s₀, t, θ) (1, 0, 0)) s₀ :=
+    TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt (G := fun q ↦ G (q.1, t, q.2))
+      (fun _ _ ↦ (hG.comp (by fun_prop)).contDiffAt) fun θ _ ↦ hd t θ
   have hcd : ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ ∫ θ in c..d, G (p.1, p.2, θ)) :=
-    contDiffOn_univ.mp <| ContDiffOn.parametric_intervalIntegral (μ := MeasureTheory.volume)
-      (f := fun (p : ℝ × ℝ) θ ↦ G (p.1, p.2, θ)) isOpen_univ (hG.comp (by fun_prop)).contDiffOn
-  have hout := intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := MeasureTheory.volume)
-      (f := fun s t ↦ ∫ θ in c..d, G (s, t, θ)) (x₀ := s₀) (a := a) (b := b) Filter.univ_mem
-      (by simpa [Function.uncurry_def] using hcd.contDiffOn)
-  -- The inner partial derivatives, written through the full derivative of `G`.
-  have hpart (t θ : ℝ) : fderiv ℝ (fun s ↦ G (s, t, θ)) s₀ =
-      (fderiv ℝ G (s₀, t, θ)).comp (ContinuousLinearMap.inl ℝ ℝ (ℝ × ℝ)) :=
-    TauCeti.fderiv_slice_left (f := G) (b := (t, θ)) (hGd _)
-  have hcont (t : ℝ) : Continuous fun θ ↦ fderiv ℝ (fun s ↦ G (s, t, θ)) s₀ := by
-    simp only [hpart]
-    exact (hGc.comp (by fun_prop)).clm_comp continuous_const
-  have hcont' : Continuous fun t ↦ fderiv ℝ (fun s ↦ ∫ θ in c..d, G (s, t, θ)) s₀ := by
-    simp only [fun t ↦ (hin t).fderiv]
-    refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ c d
-    simp only [Function.uncurry_def, hpart]
-    exact (hGc.comp (by fun_prop)).clm_comp continuous_const
-  convert hout.hasDerivAt using 1
-  rw [ContinuousLinearMap.intervalIntegral_apply (hcont'.intervalIntegrable _ _)]
-  refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  rw [(hin t).fderiv, ContinuousLinearMap.intervalIntegral_apply ((hcont t).intervalIntegrable _ _)]
-  simp [hpart, Prod.mk_zero_zero]
+    ContDiff.parametric_intervalIntegral (f := fun q : (ℝ × ℝ) × ℝ ↦ G (q.1.1, q.1.2, q.2))
+      (hG.comp (by fun_prop))
+  exact TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt
+    (G := fun p ↦ ∫ θ in c..d, G (p.1, p.2, θ)) (fun _ _ ↦ hcd.contDiffAt) fun t _ ↦ hin t
 
 variable [CompleteSpace F]
 

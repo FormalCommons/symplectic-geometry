@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
@@ -20,7 +21,8 @@ file shows that the time change `Ψ x = φ (τ x) x`, which moves each point alo
 the time `τ x`, is a diffeomorphism.
 
 Along the orbit of `x`, `Ψ (φ t x) = φ (t + τ (φ t x)) x`, and the reparametrization
-`t ↦ t + τ (φ t x)` has derivative `1 + dτ(v)` at `φ t x`. So it is strictly increasing, and it
+`t ↦ t + τ (φ t x)` has derivative `1 + dτ(v)` at `φ t x`. So it is strictly increasing (by
+Tau Ceti's `TauCeti.strictMonoOn_of_hasDerivAt_pos`), and it
 is onto `ℝ` because `τ` is bounded. This makes `Ψ` bijective: if `Ψ a = Ψ b`, then
 `b = φ s a` with `s = τ a - τ b`, and the reparametrization along the orbit of `a` takes the same
 value `τ a` at `s` and at `0`. The differential of `Ψ` is `dφ_{τ x} ∘ (id + dτ ⊗ v)`, since the
@@ -296,13 +298,9 @@ theorem strictMonoOn_add_apply_globalFlow {U : Set M}
     {x : M} (hx : {s | globalFlow v hv hcomplete s x ∈ U}.OrdConnected) :
     StrictMonoOn (fun s ↦ s + τ (globalFlow v hv hcomplete s x))
       {s | globalFlow v hv hcomplete s x ∈ U} :=
-  strictMonoOn_of_deriv_pos hx.convex
-    (fun t ht ↦ (hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _ ht)).continuousAt
-      |>.continuousWithinAt)
-    fun t ht ↦ by
-      have ht : t ∈ {s | globalFlow v hv hcomplete s x ∈ U} := interior_subset ht
-      rw [(hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _ ht)).deriv]
-      exact hpos _ ht
+  TauCeti.strictMonoOn_of_hasDerivAt_pos hx.convex
+    (fun _ ht ↦ hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _ ht))
+    fun _ ht ↦ hpos _ (interior_subset (s := {s | globalFlow v hv hcomplete s x ∈ U}) ht)
 
 /-- **The time change by a time defined on a set is bijective onto `M`.** If `τ` is
 differentiable on `U` with `1 + dτ(v) > 0` there, and along each orbit the times `s` with

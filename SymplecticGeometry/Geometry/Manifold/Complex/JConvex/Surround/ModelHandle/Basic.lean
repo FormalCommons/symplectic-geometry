@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Switch
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.SecondDeriv
 import SymplecticGeometry.Order.Monotone.Basic
+import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 
 /-!
 # The `i`-convex model handle
@@ -94,16 +95,6 @@ private theorem deriv_mul_const_add_const_mul {f : ℝ → ℝ} (hf : Differenti
   refine ((hasDerivAt_id' t).mul (((hf t).hasDerivAt.const_mul c).const_add b)).deriv.trans ?_
   ring
 
-/-- The second derivative of `t ↦ t (b + c f t)`. -/
-private theorem iteratedDeriv_two_mul_const_add_const_mul {f : ℝ → ℝ} (hf : Differentiable ℝ f)
-    (hf' : Differentiable ℝ (deriv f)) (b c t : ℝ) :
-    iteratedDeriv 2 (fun t ↦ t * (b + c * f t)) t =
-      2 * c * deriv f t + c * (t * deriv (deriv f) t) := by
-  rw [iteratedDeriv_succ, iteratedDeriv_one, deriv_mul_const_add_const_mul hf]
-  refine ((((hf t).hasDerivAt.const_mul c).const_add b).add
-    (((hasDerivAt_id' t).mul (hf' t).hasDerivAt).const_mul c)).deriv.trans ?_
-  ring
-
 /-- The closing estimate: if the main term `m` is at least `μ`, and `P = t ψ'` and
 `Q = t² ψ''` are bounded by `c₀ / Λ` and `c₁ / Λ` with `Λ` large, then the error terms
 `c P + 2 min (c (2 P + Q)) 0` do not bring `m` down to `1`. -/
@@ -162,8 +153,6 @@ theorem eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici {a b L : ℝ} (ha :
     linarith
   have hψ : ContDiff ℝ ∞ ψ := contDiff_logCutoffProfile hL.ne'
   have hψ₁ : Differentiable ℝ ψ := hψ.differentiable (by simp)
-  have hψ₂ : Differentiable ℝ (deriv ψ) := by
-    simpa using hψ.differentiable_iteratedDeriv 1 (by simp)
   -- The main term `b + c ψ` lies between `a` and `b`.
   have hmain : ∀ t, μ ≤ b + c * ψ t ∧ b + c * ψ t ≤ max a b := fun t ↦ by
     have := logCutoffProfile_nonneg ht₀₀ h2 t
@@ -184,7 +173,17 @@ theorem eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici {a b L : ℝ} (ha :
   · -- So `g t = t (b + c ψ t)` lies between `μ t` and `max a b * t`.
     obtain ⟨h₁, h₂⟩ := hmain t
     constructor <;> nlinarith
-  rw [deriv_mul_const_add_const_mul hψ₁, iteratedDeriv_two_mul_const_add_const_mul hψ₁ hψ₂,
+  -- The second derivative, by Leibniz's rule for multiplication by the variable.
+  have hD2 : iteratedDeriv 2 (fun t ↦ t * (b + c * ψ t)) t =
+      2 * c * deriv ψ t + c * (t * deriv (deriv ψ) t) := by
+    have h := iteratedDeriv_succ_id_smul 1 (h := fun t ↦ b + c * ψ t) (x := t)
+      ((contDiff_const.add (contDiff_const.mul hψ)).contDiffAt.of_le (by norm_cast))
+    simp only [smul_eq_mul] at h
+    rw [h, iteratedDeriv_const_add (by norm_num), iteratedDeriv_const_mul_field,
+      iteratedDeriv_one, deriv_const_add, deriv_const_mul_field', iteratedDeriv_succ,
+      iteratedDeriv_one]
+    ring
+  rw [deriv_mul_const_add_const_mul hψ₁, hD2,
     mul_assoc, min_mul_of_nonneg _ _ ht, zero_mul]
   -- `t ψ'` and `t² ψ''` are `O(1 / Λ)`.
   have H := one_lt_add_add_two_mul_min hΛ₀ (hmain t).1
