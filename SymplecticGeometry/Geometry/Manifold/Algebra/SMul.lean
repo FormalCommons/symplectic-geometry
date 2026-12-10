@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Geometry.Manifold.Algebra.SMul
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 /-!
 # Smooth group actions as diffeomorphisms
@@ -18,15 +17,6 @@ and `Diffeomorph.constSmul_mul` say that `g ↦ Diffeomorph.constSmul I n g` res
 This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from `G` to the group
 `TauCeti.Diff I M n` of `Cⁿ` self-diffeomorphisms of `M`.
 
-It also shows that differentiability of an equivariant map spreads along orbits. Let `G` act on
-manifolds `M` and `M'` by `C¹` maps. If `f : M → M'` commutes with `z ↦ g • z` and is
-differentiable at `y`, then it is differentiable at `g • y`
-(`MDifferentiableAt.at_smul_of_map_smul`). Indeed `f` composed with Tau Ceti's diffeomorphism
-`Diffeomorph.constSmul g` on the right is `Diffeomorph.constSmul g` composed with `f` on the left,
-and both compositions keep differentiability, by Tau Ceti's
-`IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff` and
-`Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`.
-
 ## Main definitions
 
 * `Diffeomorph.constSmulHom`: the homomorphism `g ↦ (x ↦ g • x)` from `G` to the group of `Cⁿ`
@@ -36,8 +26,6 @@ and both compositions keep differentiability, by Tau Ceti's
 
 * `Diffeomorph.constSmulHom_injective`: for a faithful action, `Diffeomorph.constSmulHom` is
   injective.
-* `MDifferentiableAt.at_smul_of_map_smul`: differentiability of a `G`-equivariant map at `y`
-  gives it at `g • y`.
 * `ContMDiffSMul.restrictScalars`: an action that is jointly `Cⁿ` over `𝕜'` is jointly `Cⁿ`
   over a smaller field `𝕜`. It is the counterpart for joint smoothness of Tau Ceti's
   `ContMDiffConstSMul.restrictScalars`, and its proof follows that one.
@@ -124,27 +112,5 @@ instance prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
     (contMDiff_fst.smul (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
 
 end ContMDiffSMul
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
-  {I' : ModelWithCorners ℝ E' H'} {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
-  {G : Type*} [Group G] [MulAction G M] [ContMDiffConstSMul I 1 G M] [MulAction G M']
-  [ContMDiffConstSMul I' 1 G M'] {f : M → M'}
-
-/-- Let a group `G` act on `M` and on `M'` by `C¹` maps, and let `f : M → M'` commute with
-`z ↦ g • z`. If `f` is differentiable at `y`, then it is differentiable at `g • y`. -/
-theorem MDifferentiableAt.at_smul_of_map_smul (g : G) (hfg : ∀ z, f (g • z) = g • f z) {y : M}
-    (hf : MDifferentiableAt I I' f y) : MDifferentiableAt I I' f (g • y) := by
-  have heq : (Diffeomorph.constSmul I' 1 g ∘ f) ∘ Diffeomorph.constSmul I 1 g⁻¹ = f := by
-    funext z
-    rw [Function.comp_apply, Function.comp_apply, Diffeomorph.constSmul_apply,
-      Diffeomorph.constSmul_apply, ← hfg, smul_inv_smul]
-  have hy : Diffeomorph.constSmul I 1 g⁻¹ (g • y) = y := by
-    rw [Diffeomorph.constSmul_apply, inv_smul_smul]
-  rw [← heq]
-  exact MDifferentiableAt.comp_of_eq
-    (hg := ((Diffeomorph.constSmul I' 1 g).mdifferentiable one_ne_zero (f y)).comp y hf)
-    (hf := (Diffeomorph.constSmul I 1 g⁻¹).mdifferentiable one_ne_zero (g • y)) (hy := hy)
 
 end
