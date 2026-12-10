@@ -190,7 +190,7 @@ Each entry has this form:
   $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
   Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
   bilinear maps $TM\times TM\to TM$, and the part's design does not plan
-  it.
+  it. Issue #16283 asks for that proof; once it is done, this entry goes.
 - **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
 - **Issue:** #16200.
 

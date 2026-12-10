@@ -154,7 +154,8 @@ end Pullback
 Mathlib's `mlieBracket`, and `N_J(X, Y) = [JX, JY] - [X, Y] - J[JX, Y] - J[X, JY]`.
 
 1. `N_J` is a tensor, a continuous bilinear map on each tangent space, whose value on vector fields
-   differentiable at a point is the expression above, and it is skew-symmetric.
+   differentiable at a point is the expression above, and it is skew-symmetric. Smoothness of
+   `x ↦ N_J(x)` as a section of the bundle of bilinear maps `TM × TM → TM` is not proved.
 2. `N_J(v, Jv) = 0`, `N_J(Jv, w) = N_J(v, Jw) = -J N_J(v, w)`, and `N_J = 0` in dimension two.
 3. For a diffeomorphism `φ : M' → M` and vector fields `X`, `Y` on `M`,
    `N_{φ^* J}(φ^* X, φ^* Y) = φ^* N_J(X, Y)`.
