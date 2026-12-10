@@ -292,6 +292,28 @@ Each entry has this form:
   that `references.bib` links), and the plan.
 - **Issue:** #16170.
 
+### The group is connected in the Kähler stability milestones
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and Theorems 4.1,
+  4.3, 7.3, 12.2, 12.5 and 12.6.
+- **Difference:** the plan takes $G$ compact and connected, and so do the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`), through `[ConnectedSpace G]`, as
+  do the library lemmas they rest on, such as
+  `isSemistable_iff_momentWeight_nonpos` (`MomentMap/HilbertMumford.lean`).
+  The source's results cited for them hold for any compact subgroup $G$ of
+  $\mathrm U(n)$: it asks for connectedness only in its chapter on
+  rationality, and remarks in Chapter 4 that for connected $G$ the
+  normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
+  that is not connected the milestones say nothing, while the source's
+  theorems apply.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
 ### The Hilbert–Mumford criteria test only nonzero periods
 
 - **Kind:** `difference`.
@@ -331,7 +353,8 @@ Each entry has this form:
   `t ↦ kempfNessFunction C μ p (g * C.expI (t • ξ))` is convex for all `g`
   and `ξ` (`convexOn_kempfNessFunction_geodesic`), and that $\Phi_p$ is
   invariant under right multiplication by `G`, so that it induces
-  `kempfNessFunctionQuotient`. Through the source's description of the
+  `kempfNessFunctionQuotient` (both declarations in
+  `KempfNess/Function.lean`). Through the source's description of the
   geodesics this is the plan's statement; the library does not prove that
   description.
 - **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
@@ -354,15 +377,25 @@ Each entry has this form:
   $\Phi_p$ is Morse–Bott on $G^{\mathbb C}/G$, that its critical set is a
   closed connected submanifold made of its absolute minima, that its
   negative gradient flow lines converge exponentially when that set is
-  nonempty and always approach the infimum, and the formula for its
-  covariant Hessian; and the second claim of Lemma 2.1, that from
+  nonempty and always approach the infimum, the formula for its
+  covariant Hessian, that (vi) a curve $g$ in $G^{\mathbb C}$ projects to
+  a negative gradient flow line exactly when
+  $\mathrm{Im}(g^{-1}\dot g)=\mu(g^{-1}p)$, that (vii)
+  $\Phi_{h^{-1}p}(h^{-1}g)=\Phi_p(g)-\Phi_p(h)$, and that (viii) when the
+  critical set is nonempty, a sequence on which $\Phi_p$ is bounded above
+  has a convergent subsequence after left multiplication by elements of
+  the identity component of the stabilizer of $p$ in $G^{\mathbb C}$; and
+  the second claim of Lemma 2.1, that from
   $\exp(i\eta)u\,x_0=x_1$ with $\mu(x_0)=\mu(x_1)=0$ follow $ux_0=x_1$ and
   $X_\eta(x_1)=0$. The library defines no metric on `Gc` or on
   `Gc ⧸ C.toHom.range`, so the gradient and Morse–Bott statements are not
   there. Some neighbours are: the second derivative of $\Phi_p$ along
   $g\exp(it\xi)$ (`hasDerivAt_deriv_kempfNessFunction_geodesic`), that
-  $\Phi_p\ge0$ when $\mu(p)=0$ (`kempfNessFunction_nonneg_of_moment_eq_zero`,
-  both in `KempfNess/Function.lean`), the flow of $\|\mu\|^2$ written in
+  $\Phi_p\ge0$ when $\mu(p)=0$ (`kempfNessFunction_nonneg_of_moment_eq_zero`),
+  the cocycle identity in the form
+  $\Phi_p(ag)=\Phi_p(a)+\Phi_{a^{-1}p}(g)$, which is (vii) and which the
+  milestone does not restate (`kempfNessFunction_mul`, all three in
+  `KempfNess/Function.lean`), the flow of $\|\mu\|^2$ written in
   `Gc` (`exists_mem_orbit_maximalIntegralCurve`, `KempfNess/NormSquare.lean`)
   and the stabilizer of a zero of $\mu$
   (`IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`,
