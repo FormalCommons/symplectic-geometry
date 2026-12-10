@@ -588,9 +588,9 @@ theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc
   have hTi : Function.Injective T := (PiLp.continuousLinearEquiv 2 ℝ _).symm.injective
   -- `G` acts on `v` through the unitary matrices `φ u`, which preserve the Hermitian norm.
   have hu (u : G) : ‖T ((C.toHom u)⁻¹ • v)‖ = ‖T v‖ := by
-    rw [← map_inv, h.toHom_smul, hsmul, hT, hT, Submonoid.smul_def, Matrix.smul_eq_mulVec,
-      ← WithLp.ofLp_toLp 2 v, ← Matrix.UnitaryGroup.toLinearIsometryEquiv_apply]
-    exact LinearIsometryEquiv.norm_map _ _
+    rw [← map_inv, h.toHom_smul, hsmul, hT, hT, Submonoid.smul_def, Matrix.smul_eq_mulVec]
+    exact Matrix.norm_toLp_mulVec_of_conjTranspose_mul_self
+      (Matrix.mem_unitaryGroup_iff'.1 (φ _).property) v
   have hf := eq_kempfNessFunction_of_mfderiv_eq C (projectivizationMoment I φ) (mk ℂ v hv)
     (isComplexifiedAction_projectivization h)
     (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)

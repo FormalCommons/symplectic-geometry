@@ -699,8 +699,7 @@ theorem eq_kempfNessFunction_of_mfderiv_eq (h : IsComplexifiedAction C J)
   -- `C.expI η * C.toHom u` and `C.toHom u` lie on the connected image of `ξ ↦ C.polar (ξ, u)`.
   have hs : IsPreconnected (Set.range fun ξ : E ↦ C.polar (ξ, u)) :=
     isPreconnected_range (C.polar.continuous.comp (continuous_id.prodMk continuous_const))
-  have := hc.apply_eq_of_isPreconnected hs ⟨η, C.polar_apply η u⟩
-    ⟨0, (C.polar_apply 0 u).trans (by rw [C.expI_zero, one_mul])⟩
+  have := hc.apply_eq_of_isPreconnected hs ⟨η, C.polar_apply η u⟩ ⟨0, C.polar_zero_apply u⟩
   rwa [hf0, kempfNessFunction_toHom, sub_self, sub_eq_zero] at this
 
 /-- **Existence and uniqueness of the Kempf–Ness function.** Let the action of `Gc` be a
