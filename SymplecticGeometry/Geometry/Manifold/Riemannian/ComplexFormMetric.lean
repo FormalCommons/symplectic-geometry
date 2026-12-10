@@ -67,8 +67,8 @@ is `C^n`, this real inner product is `C^n`
 (`SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`): on two `C^n` sections
 it is a sum of real Gram products of `C^n` sections of real forms, which Tau Ceti's
 `ContMDiffAt.alternatingFormInner_bundle` makes `C^n`, and Tau Ceti's
-`TauCeti.Manifold.contMDiffAt_bilinearField_of_apply₂` concludes. The proof follows that of Tau Ceti's
-`TauCeti.alternatingFormRiemannianMetric`. The lemmas of
+`TauCeti.Manifold.contMDiffAt_bilinearField_of_apply₂` concludes. The proof follows that of Tau
+Ceti's `TauCeti.alternatingFormRiemannianMetric`. The lemmas of
 `SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian` and
 `SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame`, such as Gram–Schmidt for
 the Hermitian products, then apply to the copy; in particular the Hermitian Gram product of two
