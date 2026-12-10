@@ -19,21 +19,17 @@ space `F`, and let `f : B' → B` be continuous. Tau Ceti compares the fibres of
 `TauCeti.AssociatedBundle.pullbackEquiv f b`, which sends `[p, v]` to `[p, v]`. Both fibres carry
 the norm of `F` in every frame (`TauCeti.AssociatedBundle.norm_mk`), so the comparison preserves
 norms, and its continuous linear form `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv`
-is a linear isometry equivalence onto the fibre of `f *ᵖ AssociatedBundle G P F` at `b`. This file
-packages it as such, in the way Tau Ceti packages a frame as
-`TauCeti.AssociatedBundle.mkLinearIsometryEquiv`. Norms and inner products of its images, and of
-those of its inverse, then follow by `simp`. The fibre of `f *ᵖ AssociatedBundle G P F` at `b` is
-that of `AssociatedBundle G P F` at `f b` only after unfolding `Bundle.Pullback`; for goals stated
-in the latter fibre the norm is also given there, where `rw` can use it.
-
-## Main definitions
-
-* `TauCeti.AssociatedBundle.pullbackLinearIsometryEquiv 𝕜 f b`: the pull-back comparison as a
-  linear isometry equivalence, whose underlying continuous linear equivalence is
-  `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv 𝕜 f b`.
+is a linear isometry equivalence, which Tau Ceti packages as
+`TauCeti.AssociatedBundle.pullbackLinearIsometryEquiv`. This file states, as `simp` lemmas, that
+the comparison and its inverse preserve norms and inner products. The fibre of
+`f *ᵖ AssociatedBundle G P F` at `b` is that of `AssociatedBundle G P F` at `f b` only after
+unfolding `Bundle.Pullback`; for goals stated in the latter fibre the norm is also given there,
+where `rw` can use it.
 
 ## Main results
 
+* `TauCeti.AssociatedBundle.toContinuousLinearEquiv_pullbackLinearIsometryEquiv`: the isometric
+  comparison of Tau Ceti has the continuous linear comparison as its underlying equivalence.
 * `TauCeti.AssociatedBundle.norm_pullbackEquiv`, `TauCeti.AssociatedBundle.inner_pullbackEquiv`,
   and `TauCeti.AssociatedBundle.norm_pullbackEquiv_symm`,
   `TauCeti.AssociatedBundle.inner_pullbackEquiv_symm`: the comparison and its inverse preserve
@@ -94,31 +90,6 @@ section NormedSpace
 
 variable [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass G 𝕜 F]
 
-variable (𝕜) in
-/-- The pull-back comparison as a linear isometry equivalence, from the fibre of
-`AssociatedBundle G (f *ᵖ P) F` at `b` to that of `f *ᵖ AssociatedBundle G P F` at `b`. It sends
-`[p, v]` to `[p, v]`; its underlying continuous linear equivalence is
-`pullbackContinuousLinearEquiv 𝕜 f b`. -/
-def pullbackLinearIsometryEquiv (b : B') :
-    AssociatedBundle G ((f : B' → B) *ᵖ P) F b ≃ₗᵢ[𝕜]
-      Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b where
-  toLinearEquiv := (pullbackContinuousLinearEquiv 𝕜 f b).toLinearEquiv
-  norm_map' x := by simp
-
-/-- The isometric pull-back comparison is `pullbackEquiv`. -/
-@[simp]
-theorem pullbackLinearIsometryEquiv_apply (b : B')
-    (x : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
-    pullbackLinearIsometryEquiv 𝕜 f b x = pullbackEquiv f b x :=
-  pullbackContinuousLinearEquiv_apply f b x
-
-/-- The inverse of the isometric pull-back comparison is the inverse of `pullbackEquiv`. -/
-@[simp]
-theorem pullbackLinearIsometryEquiv_symm_apply (b : B')
-    (v : Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b) :
-    (pullbackLinearIsometryEquiv 𝕜 f b).symm v = (pullbackEquiv f b).symm v :=
-  pullbackContinuousLinearEquiv_symm_apply f b v
-
 /-- Forgetting the metric of the isometric pull-back comparison gives Tau Ceti's continuous
 linear comparison `pullbackContinuousLinearEquiv 𝕜 f b`. -/
 @[simp]
@@ -136,9 +107,9 @@ only after unfolding `Bundle.Pullback`, so in goals stated with it `rw` can use 
 `LinearIsometryEquiv.norm_map` does not match. -/
 theorem norm_pullbackContinuousLinearEquiv (b : B')
     (x : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
-    @Norm.norm (AssociatedBundle G P F (f b)) _ (pullbackContinuousLinearEquiv 𝕜 f b x) = ‖x‖ :=
-  -- The two norms agree once `Bundle.Pullback` is unfolded.
-  (pullbackLinearIsometryEquiv 𝕜 f b).norm_map x
+    @Norm.norm (AssociatedBundle G P F (f b)) _ (pullbackContinuousLinearEquiv 𝕜 f b x) = ‖x‖ := by
+  rw [pullbackContinuousLinearEquiv_apply, ← pullbackLinearIsometryEquiv_apply (𝕜 := 𝕜)]
+  exact (pullbackLinearIsometryEquiv 𝕜 f b).norm_map x
 
 /-- The inverse of the continuous linear form `pullbackContinuousLinearEquiv 𝕜 f b` of the
 pull-back comparison preserves the norm of the fibres, for `v` in the fibre of
@@ -146,8 +117,9 @@ pull-back comparison preserves the norm of the fibres, for `v` in the fibre of
 form that `rw` can use in goals stated with that fibre. -/
 theorem norm_pullbackContinuousLinearEquiv_symm (b : B') (v : AssociatedBundle G P F (f b)) :
     ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖ = ‖v‖ :=
-  -- The two norms of `v` agree once `Bundle.Pullback` is unfolded.
-  (pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v
+  (congrArg norm ((pullbackContinuousLinearEquiv_symm_apply (𝕜 := 𝕜) f b v).trans
+    (pullbackLinearIsometryEquiv_symm_apply (𝕜 := 𝕜) f b v).symm)).trans
+    ((pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v)
 
 variable [NormedSpace ℝ F] [SMulCommClass G ℝ F]
 
@@ -173,10 +145,10 @@ preserves the inner product of the fibres. -/
 @[simp]
 theorem inner_pullbackEquiv (b : B') (x y : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
     ⟪pullbackEquiv f b x, pullbackEquiv f b y⟫_𝕜 = ⟪x, y⟫_𝕜 := by
-  simpa using LinearIsometryEquiv.inner_map_map
-    (E := AssociatedBundle G ((f : B' → B) *ᵖ P) F b)
-    (E' := Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b)
-    (pullbackLinearIsometryEquiv 𝕜 f b) x y
+  have h := (pullbackLinearIsometryEquiv (G := G) (P := P) (F := F) 𝕜 f b).inner_map_map x y
+  rw [pullbackLinearIsometryEquiv_apply, pullbackLinearIsometryEquiv_apply] at h
+  -- `h` takes the inner product in `AssociatedBundle G P F (f b)`, the unfolded fibre.
+  exact h
 
 /-- The inverse of the pull-back comparison `pullbackEquiv f b`, from the fibre of
 `f *ᵖ AssociatedBundle G P F` at `b` to that of `AssociatedBundle G (f *ᵖ P) F` at `b`,
@@ -185,9 +157,9 @@ preserves the inner product of the fibres. -/
 theorem inner_pullbackEquiv_symm (b : B')
     (v w : Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b) :
     ⟪(pullbackEquiv f b).symm v, (pullbackEquiv f b).symm w⟫_𝕜 = ⟪v, w⟫_𝕜 := by
-  simpa using LinearIsometryEquiv.inner_map_map
-    (E := Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b)
-    (E' := AssociatedBundle G ((f : B' → B) *ᵖ P) F b) (pullbackLinearIsometryEquiv 𝕜 f b).symm v w
+  conv_rhs =>
+    rw [← (pullbackEquiv f b).apply_symm_apply v, ← (pullbackEquiv f b).apply_symm_apply w]
+  exact (inner_pullbackEquiv f b _ _).symm
 
 /-- The continuous linear form `e = pullbackContinuousLinearEquiv 𝕜' f b` of the pull-back
 comparison, for a second field of scalars `𝕜'` of `F`, preserves the inner products
