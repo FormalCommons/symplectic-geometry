@@ -68,7 +68,7 @@ theorem range_mfderiv_coe_sphereBundle {r : B → ℝ} (hr : ContMDiff I 𝓘(�
   have hreg := (isRegularValue_sphereBundleEquation (F := F) (V := V) (hr.of_le hn)
     (fun b ↦ (hrpos b).ne')).isRegularPoint
     ((sphereBundleEquation_eq_zero_iff r p.val (hrpos _).le).2 p.property)
-  have hdim := hreg.finrank_ker_mfderiv_add_finrank
+  have hle := hreg.finrank_le
   refine hreg.range_mfderiv_eq_ker_mfderiv (y := 0)
     (.of_forall fun q ↦ (sphereBundleEquation_eq_zero_iff r q.val (hrpos _).le).2 q.property)
     ((isSmoothEmbedding_coe_sphereBundle (F := F) (V := V) hr hn hrpos)
