@@ -134,13 +134,18 @@ These settle the questions that `DESIGN.md` leaves to this file.
    (`polarDeformation_toUnits`) and ends at the orthogonal factor $U$.
 6. **The orientation condition.** A complex structure on `StdSpace ι` is
    *positively oriented* if it lies in the orbit of $J_0$ under the matrices
-   of positive determinant (Mathlib's `Matrix.GLPos`). A theorem shows that
-   this is the book's condition: the adapted bases of $J$ induce the standard
-   orientation, which is the symplectic orientation of $\omega_0$ (Tau Ceti's
-   `(stdForm ι).orientation`, the orientation of the bases
-   $(x_1,y_1,\dots,x_n,y_n)$; the coordinate order
-   $(x_1,\dots,x_n,y_1,\dots,y_n)$ differs from it by the sign
-   $(-1)^{n(n-1)/2}$, so it would not contain $J_0$ for $n=2$).
+   of positive determinant (Mathlib's `Matrix.GLPos`). The library reads the
+   standard orientation as the symplectic orientation of $\omega_0$ (Tau
+   Ceti's `(stdForm ι).orientation`, the orientation of the bases
+   $(x_1,y_1,\dots,x_n,y_n)$), with the adapted bases of $J$ in the
+   interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$; a theorem shows that the
+   positively oriented structures are those whose adapted bases induce it.
+   This reading was not compared with McDuffSalamon2017; the entry of
+   `ERRATA.md` on the standard orientation records it. The block order
+   $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the coordinate orientation
+   $(x_1,\dots,x_n,y_1,\dots,y_n)$ describes the same structures: both differ
+   from the interleaved pair by the sign $(-1)^{n(n-1)/2}$, and only a mix of
+   the two conventions would leave out $J_0$, for $n\equiv2,3$ modulo $4$.
 7. **The model of $S^2$** is `Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`.
    The explicit map for $n=2$ uses quaternions: identify `StdSpace (Fin 2)`
    with Mathlib's `ℍ[ℝ]` by the linear isometry sending $z$ to
@@ -426,7 +431,9 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
 
 - `Matrix.toEuclideanCLM_symm_toContinuousLinearMap :
   toEuclideanCLM.symm (LinearMap.toContinuousLinearMap f) = toEuclideanLin.symm f`,
-  for any `RCLike 𝕜`; it imports only Mathlib. `Topology/ComplexStructure/Basic.lean`
+  for any `RCLike 𝕜`; besides Mathlib it imports only the library's
+  `Analysis/Normed/Lp/PiLp.lean`, which imports only Tau Ceti.
+  `Topology/ComplexStructure/Basic.lean`
   uses it.
 
 ### `Algebra/Star/Basic.lean`
@@ -720,7 +727,9 @@ into `Topology/ComplexStructure/Compatible/SymplecticForms.lean`, for
 `metricComplexStructures_innerSL`; it states its own equivariance
 with Tau Ceti's `transport` directly. *Siegel upper half
 space* imports `Action.lean` and `Standard.lean`. `DESIGN.md` records these
-two in its build-order table. *Complex submanifolds* imports `Hom.lean` into
+two in its build-order table. *Standard model* imports `Action.lean` into
+`LinearAlgebra/Symplectic/Standard/Matrix.lean`, for
+`AlmostComplexStructure.toEuclideanLin_symm_mul_self`. *Complex submanifolds* imports `Hom.lean` into
 `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`, for
 `IsComplexLinearMap.exists_leftInverse_of_injective`, and *Adjunction*
 imports it into `LinearAlgebra/ComplexStructure/Orientation.lean`, for
