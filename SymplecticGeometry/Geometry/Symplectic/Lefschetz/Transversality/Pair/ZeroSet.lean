@@ -102,9 +102,11 @@ theorem IsUniformlyTransversePair.zeroSet_card_eq [T2Space M]
       (k : ℤ) ^ 2 *
         ((hc.tames.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
             (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl
-          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+          (complexEulerClass (r := 0) (CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : ℤ)))
+            (PowerBundle P 1)
             (CharacterLine.finrank_eq_one _))
-          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+          (complexEulerClass (r := 0) (CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : ℤ)))
+            (PowerBundle P 1)
             (CharacterLine.finrank_eq_one _)) := by
   filter_upwards [ht.eventually_exists_rightInverse_complexLinearPart D hc hα hρ₀ hη hs₁ hs₂]
     with k ⟨hsm, hdom⟩
