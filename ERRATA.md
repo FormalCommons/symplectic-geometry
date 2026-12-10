@@ -66,6 +66,7 @@ Each entry has this form:
 
 ### Complex structures on the zero space form one component
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*.
 - **Error:** the milestone says, with no bound on $n$, that the space of
@@ -81,7 +82,9 @@ Each entry has this form:
   `nat_card_connectedComponents_almostComplexStructure_stdSpace_of_isEmpty`:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
-- **Issue:** #16.
+- **Compared with:** the plan alone; McDuffSalamon2017, Propositions 2.5.1
+  and 2.5.2, was read in no copy.
+- **Issue:** #16, #16158.
 
 ### Hörmander index: only its independence of the path
 
@@ -201,6 +204,35 @@ Each entry has this form:
 - **Compared with:** the plan alone.
 - **Issue:** #16162.
 
+### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
+  structures are standard*, the description of the component of $J_0$.
+- **Difference:** the plan describes the component of $J_0$ as the complex
+  structures compatible with an orientation of $\mathbb{R}^{2n}$ that it calls
+  standard. It fixes neither that orientation nor what compatibility means,
+  that is, the order in which a basis adapted to $J$ lists its vectors.
+  The library takes the interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$ together
+  with the symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`), which is the orientation of the
+  interleaved Darboux bases $(x_1,y_1,\dots,x_n,y_n)$; this is the fourth
+  conjunct of `complexStructures_classification`, from
+  `isPositivelyOriented_iff_orientation` and
+  `connectedComponent_stdComplexStructure`. It is also the complex orientation
+  that the identification $(x,y)\mapsto x+iy$ of the plan's conventions
+  gives. The other natural pairing, the block order
+  $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the orientation of the coordinate
+  basis $(x_1,\dots,x_n,y_1,\dots,y_n)$, describes the same component, since
+  $J_0x_j=y_j$. The two orientations, and the two orders, differ by the sign
+  $(-1)^{n(n-1)/2}$, so a statement in one convention translates into the
+  other by changing both together; for $n=1$ they agree. Only a mix of the
+  two conventions would leave out $J_0$, when $n\equiv2,3$ modulo $4$.
+- **Compared with:** the plan alone, and decision 6 of
+  `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16158.
+
 ## atlas/almost-complex-structures.md
 
 **Sources not read:** McDuffSalamon2017.
@@ -238,9 +270,63 @@ Each entry has this form:
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
 
+### Sign of the de Rham class of the Fubini–Study form
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Fubini–Study form on
+  complex projective space*, the remark after the milestone that relates
+  the normalization to the hyperplane class $h$.
+- **Difference:** the plan concludes $[\omega_{\mathrm{FS}}]=\pi h$ from the
+  area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
+  has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
+  (`integralTopForm_mpullback_map_fubiniStudyForm` and
+  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
+  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
+  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
+  $-o$, not of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
+  $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
+  `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
+  $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
+  of the tangent bundle. The plan's equation is the library's for the
+  opposite pairing of de Rham classes with surfaces: where the plan has
+  $h$, read $-h$ in these two theorems. The form, its normalization and the
+  area of a line are the plan's; only the comparison of classes carries the
+  sign, as in the entries on the blowup form and on Lefschetz pencils under
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #8883, #16207.
+
 ## atlas/symplectic-group-actions.md
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
+
+### Clean reduction of Lagrangian submanifolds asks for a nonempty coisotropic submanifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Clean reduction of
+  Lagrangian submanifolds*.
+- **Difference:** the plan does not assume that $Q$ or $L\cap Q$ is
+  nonempty. If either is empty, its conclusions hold trivially, because
+  the image $\bar L$ is empty. The library's theorem
+  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`
+  assumes `[Nonempty N]` for the parametrization `f : N → M` of $Q$. Its
+  transverse clause, from
+  `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, also assumes
+  that the intersection `C` is nonempty. Both come from reading dimensions
+  off model spaces. When `N` is empty, nothing ties the dimension of its
+  model to those of `M` and of the Lagrangian, so the dimension $n-k$ of
+  the source does not follow from them. An empty `C` can be modelled on a
+  space of any dimension, so the source of `leafSpaceMk ∘ c` need not have
+  dimension $n-k$. The general and injective clauses allow an empty `C`.
+  The milestone *Regular coisotropic reduction* needs neither assumption.
+- **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
+  5.4.7, was not read.
+- **Issue:** #16161.
 
 ### The centre of the equivariant Darboux chart is a fixed point
 
@@ -268,7 +354,8 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** McDuffSalamon2017, Thurston1976.
+**Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
+Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The flux group is the set of fluxes of smooth loops
 
@@ -418,27 +505,88 @@ Each entry has this form:
 - **Kind:** `difference`.
 - **Where:** [CieliebakEliashberg2012], Theorem 13.9 and Theorem 1.1
   (a), for *Passage between Stein and Weinstein structures* in
-  `atlas/constructing-symplectic-manifolds.md`.
+  `atlas/constructing-symplectic-manifolds.md`; and the versions for
+  cobordisms, Theorems 13.4–13.6.
 - **Difference:** the book gives, on a Weinstein manifold
   $(V,\omega,X,\varphi)$, a Stein structure $(J,\varphi)$ with the same
   function, up to a target reparametrization that Theorem 1.1 leaves
   out of its notation, and a Weinstein homotopy to $W(J,\varphi)$ with
-  the function fixed. The theorem
-  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic` in
-  `design/stein-weinstein.md` (rows 20 and 21) gives a Stein function
-  `ψ` and a homotopy that need not fix the function, and `ψ` need not
-  be a reparametrization of the given one: rows 18g and 20b first make
-  the function Morse with distinct critical values, the one-level steps
-  of row 19 do not end at `κ 1 ∘ f` (*The comparison inside the handle*
-  there), and the end function is `exp ∘ f ∞`. The plan's milestone asks
-  only for a homotopy through Weinstein structures, so it can be read in
-  this weaker form or in the book's. Neither the book nor the design
-  assumes anything on the dimension.
+  the function fixed. In Theorem 13.9, $\varphi$ is an exhausting Morse
+  function (Definition 11.10). In Theorem 1.1 (a), $\varphi$ is an
+  exhausting generalized Morse function, since the introduction defines
+  Weinstein structures that way (p. 4); the remark after Corollary 13.7
+  (p. 274) extends that corollary to generalized Morse functions.
+  Theorems 13.4, 13.5 and 13.6 keep the function in the same way, within
+  an ambient complex structure, relative to the lower boundary, and for
+  families. The theorem
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`; rows 20 and 21 of
+  `design/stein-weinstein.md`), which is also the second conjunct of the
+  milestone
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`,
+  gives a Stein function `ψ` and a homotopy that need not fix the
+  function, and `ψ` need not be a reparametrization of the given one.
+  The plan's milestone asks only for a homotopy through Weinstein
+  structures, so it can be read in this weaker form or in the book's.
+  Neither the book nor the design assumes anything on the dimension.
+
+  The homotopy is that of
+  `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`
+  (`Geometry/Symplectic/Weinstein/Stein/Exhaustion.lean`), made of five
+  pieces, and four of them may change the function:
+  1. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` (row 18g)
+     perturbs the function near each birth–death point to make it Morse.
+     The library's Weinstein structures allow such points. Definition
+     11.10, and so Theorem 13.9, excludes them, but Theorem 1.1 (a)
+     admits them and keeps the function there, so this piece changes the
+     function in a case that Theorem 1.1 (a) covers.
+  2. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
+     (row 20b) moves the critical values apart, so that each step of the
+     induction crosses a single critical point.
+  3. The rescaling of the Liouville form,
+     `IsWeinsteinStructure.isWeinsteinHomotopy_rescale`, holds the
+     function fixed.
+  4. The induction over sublevels,
+     `IsWeinsteinStructure.nonempty_steinInduction` (row 19), crosses each
+     critical level by the route of #14240 (`design/stein-weinstein.md`,
+     *The route: a marked regular level and a scaled top*). A step starts
+     from the function $g$ of the current stage, which the earlier pieces
+     and steps may already have changed, and has its own marked regular
+     level $m$. It keeps the sublevel $\{g\le m\}$ as a set
+     (`SteinSublevelStep.preimage_Iic_ρ`), but its end function there
+     need not be a reparametrization of $g$; in particular it need not
+     be `κ 1 ∘ g` (*The comparison inside the handle* in the design).
+  5. `IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto` replaces
+     the limit function `f ∞` by `exp ∘ f ∞`. This is a change of
+     target, but `f ∞` need not be target equivalent to the given
+     function.
+
+  Why: across one critical level the book pulls the Stein structure back
+  by a diffeomorphism that takes the sublevels of the given function to
+  those of the $J$-convex one (Lemma 9.29), and then joins the result to
+  the given structure with the function fixed (Theorem 6.23 and
+  Corollary 12.3). The design calls this route (i)
+  (`design/stein-weinstein.md`, *The comparison inside the handle: the
+  marked regular level (#14240)*) and names three ingredients for it
+  that neither the library nor Tau Ceti has: Lemma 9.29, which compares
+  two functions across the critical level; a Morse lemma with
+  parameters, since near the critical point the function is the point
+  model of row 18d and not a reparametrization of the given one; and a
+  homotopy with fixed function across the critical level, where the
+  level is singular, built from the isotopies of contact structures that
+  the Gray theorems (`Geometry/Contact/Gray.lean` and Tau Ceti's) give
+  on the regular levels only. The marked regular level reuses the rows
+  already built inside the handle and gives all that the induction
+  needs, so it was taken instead.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
-  `references.bib`: Theorem 1.1, Section 13.2, the proofs of
-  Theorems 13.4 and 13.5 and of Proposition 13.12, and the proof of
-  Theorem 8.16, along which the book derives Theorem 13.9.
-- **Issue:** #16106.
+  `references.bib`: Theorem 1.1 (a) with the convention on target
+  equivalence just before it and the definition of a Weinstein structure
+  (p. 4), Definition 11.10, Section 13.2 with Theorems 13.4–13.6 and
+  13.9, the proofs of Theorems 13.4 and 13.5 and of Proposition 13.12,
+  the remark after Corollary 13.7 (pp. 273–274), and the proof of
+  Theorem 8.16, along which the book derives Theorem 13.9; and, for the
+  three ingredients of route (i), `design/stein-weinstein.md`.
+- **Issue:** #16106, #16143.
 
 ### Cieliebak–Eliashberg's Theorem 5.53 only on compact sets
 
@@ -859,6 +1007,7 @@ Each entry has this form:
 
 ### The pointwise connected-sum obstruction in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Pointwise
   connected-sum obstruction for symplectic forms*.
 - **Error:** the milestone excludes only the dimensions $2n=2$ and $2n=6$,
@@ -874,7 +1023,47 @@ Each entry has this form:
   `exists_isSymplectic_connectedSum_of_eq_zero` proves that for $n=0$ the
   symplectic form and both homotopies always exist (both in
   `Geometry/Symplectic/Sum/Pointwise.lean`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Lemma 7.2.2, was
+  read in no copy.
 - **Issue:** #3447.
+
+### The rational elliptic surface is the total space of the Hesse pencil
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Fundamental
+  group after summing with the rational elliptic surface*.
+- **Difference:** the plan builds $E(1)$ by blowing up $\mathbb CP^2$ in the
+  nine base points of a cubic pencil. Its statement takes a smooth fibre
+  $T$ and asks that $T$ and $T'$ be identified symplectically once the areas
+  agree. This can be read in two ways: for some smooth fibre and some such
+  identification, or for every fibre, identification and framing. The
+  library proves the first reading only, for its own model of $E(1)$, and
+  the experts may decide which reading the plan means. Its $E(1)$ is the
+  hypersurface $s(x^3+y^3+z^3)+t\,xyz=0$ of
+  $\mathbb CP^2\times\mathbb CP^1$, the total space of the Hesse pencil
+  (`SymplecticGeometry.rationalEllipticSurface`, in
+  `Geometry/Symplectic/Sum/RationalEllipticSurface/Basic.lean`), with the
+  pull-back of $\omega_{\mathrm{FS}}\oplus\omega_{\mathrm{FS}}$ as its
+  form. Its torus is the one fibre over $[1:0]$, the Fermat cubic
+  (`rationalEllipticSurface.fibreEmbedding`), identified with the standard
+  torus by one chosen diffeomorphism
+  (`rationalEllipticSurface.torusDiffeomorph`, from Moser's theorem), and
+  framed by one chosen framing, built from the affine coordinate of the
+  base (`rationalEllipticSurface.OnModel.torusFraming`). The milestone
+  `SymplecticGeometry.fibreSum_fundamentalGroupMulEquiv` is stated for the
+  sum with this framed torus only. It holds for any framing of the torus
+  in $X$, any radii $0\le\delta<\varepsilon$, and any product
+  neighbourhoods on both sides. That the total space of a
+  pencil with nine distinct base points is the blowup of $\mathbb CP^2$ at
+  them is classical, but the library proves neither this nor a
+  diffeomorphism with the surface of another pencil, nor the statement for
+  another fibre, identification or framing. The total space was taken so
+  that the part waits for no part on blowups (*The rational elliptic
+  surface* in *Departures from the plan's advice* of `DESIGN.md`, and
+  Decisions 4 and 6 of `design/symplectic-sums.md`).
+- **Compared with:** the plan alone; McDuffSalamon2017, Exercise 7.2.6 and
+  Example 7.1.7, was read in no copy.
+- **Issue:** #16185.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
