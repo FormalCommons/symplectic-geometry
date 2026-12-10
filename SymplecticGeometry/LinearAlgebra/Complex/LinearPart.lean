@@ -21,7 +21,8 @@ is complex linear for `J''` and `J`, both parts commute with composing on the ri
 When the target `W` is a complex module whose real structure is compatible with the complex one,
 and `J'` is multiplication by `i` (`TauCeti.AlmostComplexStructure.ofComplexModule W`), both
 parts of a real-linear map `F : V → W` also commute with complex scalars, for any endomorphism
-`J` of `V`. Tau Ceti's `TauCeti.complexLinearPart_smul` covers only real scalars.
+`J` of `V`. Tau Ceti's `TauCeti.complexLinearPart J J'` is itself linear over the scalars of
+`J` and `J'` (`map_smul`); this file adds complex scalars.
 
 If moreover `V` and `W` carry real inner products and `F` preserves the forms
 `ω(v, w) = ⟪i v, w⟫_ℝ`, the complex-linear part of `F` for multiplication by `i` on both sides
