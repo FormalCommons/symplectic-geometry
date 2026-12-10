@@ -14,8 +14,9 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 /-!
 # Giroux's Lemma 7 with a small correction
 
-This file proves Lemma 7 of Giroux's Section A in a strengthened form: the correcting function `h`
-on `M` can be chosen with its topological support in any given neighbourhood `U` of the image of
+This file proves the correction near the zero set that takes the place of Lemma 7 of Giroux's
+Section A in the library's proof of his Proposition 5: the correcting function `h` on `M` can be
+chosen with its topological support in any given neighbourhood `U` of the image of
 the zero section, and with `‖s‖ ‖dh‖ ≤ ε` for any given `ε > 0`, for a continuous Riemannian
 metric on `M`. The first step bounds `‖dh‖` near the slice by a constant that does not depend on
 the radius of the cut-off.
@@ -54,12 +55,12 @@ primitive `λ₀` there. At a point `g p` of the support with `s (g p) ≠ 0` we
 `‖s (g p)‖ ≤ C' r` (`PowerBundle.exists_norm_apply_tubePolarMap_le`) and `‖dh‖ ≤ C`, so
 `‖s‖ ‖dh‖ ≤ C' C δ`, which is at most `ε` for a small `δ`.
 
-Giroux states Lemma 7 for a primitive of the symplectic form on the complement of a symplectic
-hypersurface and a tubular neighbourhood of it. Here it is stated for the primitive
-`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`, which is the case his
-Proposition 5 uses; the exact form `dh` is written through the differential `mfderiv` of `h`,
-evaluated along `tubePolarMap`, and its size through `mvfderiv`, with the norm dual to the
-Riemannian one.
+Giroux's Lemma 7 is about a one-form whose differential may degenerate along the boundary of a
+domain, and his proof of Proposition 5 applies it on a real blow-up of `M` along the hypersurface,
+with no exact correction. The correction here is the library's own step, stated for the primitive
+`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`; the exact form `dh` is written
+through the differential `mfderiv` of `h`, evaluated along `tubePolarMap`, and its size through
+`mvfderiv`, with the norm dual to the Riemannian one.
 
 ## Main results
 
@@ -346,8 +347,8 @@ private lemma norm_mul_norm_mvfderiv_le_of_tsupport_subset
 
 
 variable [I.Boundaryless] in
-/-- **Giroux's Lemma 7, near the zero set, with a small correction.** Over a compact Hausdorff
-base `B`, for a Hausdorff `M` with a continuous Riemannian metric, under the hypotheses of
+/-- **A small correction near the zero set, in place of Giroux's Lemma 7.** Over a compact
+Hausdorff base `B`, for a Hausdorff `M` with a continuous Riemannian metric, under the hypotheses of
 `exists_pos_mfderiv_eq_polarPrimitiveDifference` and for a nondegenerate `τ`, let `U` be a
 neighbourhood of the image under `Ψ` of the zero section and `ε > 0`. Then there are a function
 `h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target of `Ψ`
@@ -359,7 +360,11 @@ that
   value of `zeroSetPrimitive α k hα hs` at `g p` on `dg_p v`, minus `dh_{g p} (dg_p v)`, is that
   of `spherePrimitive` at `p` on `v`;
 * at each `x` with `s x ≠ 0`, `‖s x‖ * ‖dh_x‖ ≤ ε`, for the norm of `mvfderiv I h x` dual to the
-  Riemannian norm on `T_x M`. -/
+  Riemannian norm on `T_x M`.
+
+Giroux's Lemma 7 is another statement, about one-forms whose differential may degenerate along
+the boundary of a domain, and this theorem is the step that takes its place in the library's
+proof of Proposition 5. -/
 theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] [T2Space B]
     [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I x]
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x] (hk : k ≠ 0)

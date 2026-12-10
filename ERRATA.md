@@ -1198,8 +1198,75 @@ Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Giroux's Corollary 18 without the Morse property
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 18, used for the Stein conclusion of
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Corollary 18 gives, on a Weinstein domain $(F,\lambda)$,
+  a complex structure $J$ on $F$ and a $J$-convex Morse function
+  $\phi\colon F\to\mathbb{R}_{\le 0}$ with $\partial F=\{\phi=0\}$ a regular
+  level and $d\lambda=dd^J\phi$. `Weinstein/Stein/Domain.lean` embeds $F$
+  in a complex manifold with a Stein function that is only generalized
+  Morse (`IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`), and
+  `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
+  gives a function with $\partial F$ as its regular zero level that is
+  only said to have finitely many critical points in $F$, not to be Morse.
+  Theorem 1, and the milestone, ask for no more.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Corollary 4 with countably many discs at each of finitely many points
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 4 and the sentence after it, for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux takes for $\Delta$ the skeleton of a Weinstein
+  domain of Theorem 2, which his introduction describes as the union of the
+  stable manifolds of the critical points of a Lyapunov function, each an
+  isotropic submanifold; $V\setminus\Delta$ then carries the structure of
+  Biran's standard disc bundle over $W$, of area $1/k$.
+  `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
+  (`Complement/Skeleton.lean`), through `HasSkeletonDiscBundleDecomposition`,
+  gives the disc bundle, and writes the image of the skeleton as a union,
+  over finitely many points `p`, of the ranges of countably many smooth
+  embeddings `d p j` of $\mathbb{R}^m$, each through `p` and pulling the
+  symplectic form back to zero, with $2m$ at most the dimension. It does
+  not say that the embeddings at one point together make up one
+  injectively immersed disc, the stable manifold of `p`: the library has
+  no global stable manifold theorem for these fields
+  (`design/stein-weinstein.md`, *Giroux's Remark 3 and Corollary 4*).
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Corollary 8 for one compactification, without full measure
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 8, used through Corollary 4 for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Corollary 8 takes any symplectic hypersurface $W$ of
+  degree $k$ and any Liouville compactification $(F,\lambda)$ of
+  $V\setminus W$ in the sense of Proposition 5, and says that the
+  complement in $V$ of the skeleton of $(F,\lambda)$ has full measure and
+  is a standard symplectic disc bundle of area $1/k$.
+  `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
+  (`Complement/DiscBundle/Basic.lean`) takes the hypersurfaces of the
+  entry *Giroux's Proposition 5 only for zero sets of sections*, and the
+  one compactification that it builds, with the corrected primitive
+  $\lambda'$: a symplectic diffeomorphism `Θ` of the whole open disc bundle
+  of area $1/k$ onto the set of points of $M$ that are on $Z$ or whose
+  forward orbit under the Liouville field of $\lambda'$ does not exist for
+  all times. It does not say that this set has full measure. Corollary 4
+  uses neither.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
 ### Giroux's Lemma 12 does not reach the compactification
 
+- **Kind:** `error`.
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
   its use after Proposition 13, for *Stein and Weinstein complements of
   Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
@@ -1220,7 +1287,34 @@ Weinstein1978.
   (issues 26a–26c), and near the boundary the function is interpolated
   with the height of the completion (issue 26f), in
   `exists_isWeinsteinDomain_compl_zeroSet`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1: Lemma 12, the
+  paragraph after it, and Proposition 5 with its proof.
 - **Issue:** #12634.
+
+### Giroux's Lemma 14 by its proof, not by the cheaper route of his remark
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section B, the remark after the proof of
+  Lemma 14, used through Proposition 13 for *Stein and Weinstein
+  complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux proves Lemma 14 with the real form, due to
+  Mohsen, of the quantitative Sard theorem of Section 5 of
+  [Donaldson1999], and remarks that the argument could be changed to use
+  a trick of Auroux instead, which would be technically simpler. The
+  library does not take that route. `design/stein-weinstein.md` (*The local step of Giroux's
+  Lemma 14*) found that the estimates of that kind which it has need the
+  bad parameters to lie in a set of complex codimension one, while the
+  parameters at which $\nabla's$ has a degenerate zero form a set of real
+  codimension one; it did not find how to change the argument, and it
+  shows no error in the remark.
+  `IsUniformlyTransverse.exists_isUniformlyTransverseDel`
+  (`Complement/Transversality/Global.lean`) follows Giroux's proof, with a
+  real quantitative Sard estimate proved through thin tubes around real
+  algebraic hypersurfaces.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; Auroux's trick
+  only through the account in `design/stein-weinstein.md`.
+- **Issue:** #16192.
 
 ### Giroux's Lemma 19 smooths the wrong maximum
 
@@ -1255,8 +1349,94 @@ Weinstein1978.
   which have the same text in all three places.
 - **Issue:** #14761, #16106.
 
+### Giroux's Lemma 7 replaced by a correction near the zero set
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Lemma 7 and the proof of Proposition 5, for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Lemma 7 takes a domain $F$ with a one-form $\lambda$
+  that is a positive contact form on $\partial F$ and whose differential is
+  symplectic inside $F$ but may degenerate along $\partial F$. It extends
+  the foliation of the Liouville field to a foliation of $F$ transverse to
+  $\partial F$, and gives a unique smooth homeomorphism from the collar of
+  orbits that leave through $\partial F$ onto the part $s\le 1$ of the
+  symplectization of $\partial F$, carrying $\lambda$ to the canonical
+  form, whose singular points are those where $d\lambda$ degenerates, with
+  folds where $(d\lambda)^n$ vanishes transversely. Giroux applies it to a
+  real blow-up of $V$ along $W$. The library proves no such lemma. The
+  theorem that it calls Lemma 7,
+  `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
+  (`Complement/Liouville/SmallCorrection.lean`), says that near the zero
+  set the primitive $\lambda_s$ minus $dh$, for a small `h` supported near
+  the zero set, is the model primitive $\lambda_0$ of a disc bundle; the
+  compactification of Proposition 5 is then a truncated completion of a
+  sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
+  statements are not comparable.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192; #16349 for the other places that still call the
+  library's correction Giroux's Lemma 7.
+
+### Giroux's Proposition 5 only for zero sets of sections
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Proposition 5, used for the Weinstein
+  conclusion of *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Proposition 5 takes any symplectic hypersurface $W$
+  Poincaré dual to $k[\omega]$. Besides the properties that Theorem 2
+  repeats, it says that $-2k\pi i\lambda$ restricts to $\partial F$ as a
+  unitary connection form with curvature $-2k\pi i\,\omega|_W$.
+  `PowerBundle.exists_isStrongFilling_compl_zeroSet`
+  (`Complement/Liouville/ZeroSet.lean`) takes $k>0$ and only the zero set
+  of a smooth section of `PowerBundle P k` whose derivative at each zero
+  has a smaller complex-antilinear than complex-linear part, for a
+  compatible `J`; and it says nothing of the form $\iota_Y\sigma_W$ on
+  $\partial W$: the diffeomorphism `e` of $\partial W$ onto the circle
+  bundle `S` is not shown to carry it to a multiple of the connection form
+  of `S`. The milestone needs neither: its hypersurface is such a zero set,
+  and Theorem 2 has no clause on the boundary form. The rest agrees with
+  Giroux's normalization, as the approving review of #3345 asked to check:
+  Giroux's $\partial F$ is the unit circle bundle of $L$ over $W$, and the
+  library's is the bundle of unitary frames of the restriction of
+  `PowerBundle P k` to `Z`, which
+  `exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace` embeds
+  onto the unit normal vectors of `Z`; Giroux's $c_1(L)$ lifts $k[\omega]$,
+  and `Z` is dual to the Euler class of `PowerBundle P k`
+  (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`), whose real
+  image is $k[\sigma]$ since `α` has curvature $-2\pi\sigma$.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Remark 3 only for the sequence the construction starts from
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Remark 3, and the first paragraph of the proof
+  of Proposition 13, for *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Remark 3 deduces from the uniqueness theorem of
+  [Auroux1997], Theorem 2, that for large $k$ the hypersurfaces of
+  Theorems 1 and 2 are Hamiltonian isotopic to the zero sets of any
+  asymptotically holomorphic, uniformly transverse sequence, Donaldson's
+  among them. The library gives the isotopy only to the sequence $s_0$
+  that the section is built from:
+  `IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl`
+  (`Complement/Skeleton.lean`) gives, for a given $s_0$ and each large
+  $k$, a section `s`, depending on $s_0$, whose zero set is the image of
+  that of $s_0\,k$ under the time-one map of a compactly supported
+  Hamiltonian diffeotopy, as the proof of Proposition 13 says. For
+  another sequence $s_0'$ the library's isotopy,
+  `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet`,
+  needs the linear homotopy from $s_0$ to $s_0'$ to stay uniformly
+  transverse; Auroux's theorem does without that hypothesis, and neither
+  the library nor its design (row 29d) has it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; [Auroux1997]
+  only through Giroux's citation of it.
+- **Issue:** #16192.
+
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
+- **Kind:** `difference`.
 - **Where:** [Giroux2017], Section C (Theorem 17, Corollary 18, Lemma 19)
   and the sentence after Theorem 2 that derives Theorem 1 from it and
   [CieliebakEliashberg2012], for *Stein and Weinstein complements of
@@ -1340,6 +1520,9 @@ Weinstein1978.
     $V\setminus W$, are recorded in the comments of #14637 and #14631,
     and #14655 chose the route of this entry.
     They are a record, not work left for this milestone.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1: the
+  introduction with Theorems 1 and 2, the sentence after Theorem 2, and
+  Section C; and the milestone in the plan.
 - **Issue:** #14637, #14655, #15090.
 
 ### Lemma 7.1.25 is stated for smooth families of ball embeddings

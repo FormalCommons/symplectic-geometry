@@ -42,8 +42,9 @@ a symplectic diffeomorphism that is the inclusion of `Z` on the zero section.
 
 ## Main results
 
-* `SymplecticGeometry.exists_isWeinsteinDomain_skeleton_compl_zeroSet`: Giroux's Corollary 4. The
-  proof takes from
+* `SymplecticGeometry.exists_isWeinsteinDomain_skeleton_compl_zeroSet`: Giroux's Corollary 4,
+  where his stable manifolds of the critical points are replaced by countably many isotropic
+  embedded discs at each of finitely many points. The proof takes from
   `SymplecticGeometry.exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet` a
   correction `h` that gives both the Weinstein domain and the disc bundle embedding of
   Corollary 8, with `dΨ` carrying `Y` to the Liouville field `X'` of the corrected primitive. So
@@ -119,7 +120,9 @@ of the ranges of all the `d p j`.
 
 For the complement `O` of the zero set `Z` of a section, with `f` the inclusion of `Z` and
 `τ = f^* σ`, this is the conclusion of Giroux's Corollary 4
-(`exists_isWeinsteinDomain_skeleton_compl_zeroSet`). -/
+(`exists_isWeinsteinDomain_skeleton_compl_zeroSet`), except that Giroux has the stable manifolds
+of the critical points where this has countably many isotropic embedded discs at each of finitely
+many points. -/
 def HasSkeletonDiscBundleDecomposition {K : Type*} [FunLike K B M] [ContinuousMapClass K B M]
     (f : K) (hf : ContMDiff IB I ∞ f) [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
     (k : ℤ) (σ : SmoothTwoForm I M)
@@ -314,7 +317,12 @@ complex-antilinear part smaller than its complex-linear part, such that
   bundle of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
   (`HasSkeletonDiscBundleDecomposition`);
 * the time-one map of a compactly supported Hamiltonian diffeotopy of `(M, σ)` carries the zero
-  set of `s₀ k` onto `Z`. -/
+  set of `s₀ k` onto `Z`.
+
+Giroux's Remark 3 compares his hypersurfaces with the zero sets of every such sequence, through
+Auroux's uniqueness theorem, while this theorem compares them only with those of `s₀`; and his
+Corollary 4 has the stable manifolds of the critical points, while here the skeleton is a union
+of countably many isotropic embedded discs through each of finitely many points. -/
 theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {ι : Type*} [Fintype ι] [Nonempty ι] {k₀ : ℕ} {ρ₀ : ℝ} {n : ℕ}

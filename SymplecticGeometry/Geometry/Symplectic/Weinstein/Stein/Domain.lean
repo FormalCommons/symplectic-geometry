@@ -31,7 +31,9 @@ point of `W`. This is the first half of Giroux's Corollary 18 [Giroux2017]. The 
 smooth function `ψ`, strictly plurisubharmonic there, with `∂W` the regular level `{ψ = 0}` and
 with the form of `ψ` restricting to `σ`. Restricted to the open sublevel `{ψ < 0}`, this makes
 the interior of `W` diffeomorphic to a complex manifold with a negative strictly plurisubharmonic
-function whose form is `σ` and whose sublevels `{ψ ≤ -ε}` are compact.
+function whose form is `σ` and whose sublevels `{ψ ≤ -ε}` are compact. Giroux's function is
+Morse, while `φ` here is only generalized Morse and `ψ` is only said to have finitely many
+critical points in `W`.
 
 ## Main results
 

@@ -231,19 +231,22 @@ that
 The conditions on `h` and the height `H` go beyond Giroux's statement; they are what the
 Weinstein domain built on the complement needs.
 
-Compared with Giroux's statement: he takes `M ∖ Z` with a Liouville form that differs from the
-primitive `λ_s = -(2πk)⁻¹ β` of `σ` by an exact form `dh` supported near `Z`, `β` being the
-connection one-form of the unit section `s / ‖s‖`, and makes it the interior of a compact
-Liouville domain. Here the Liouville domain is `W`, a strong filling on all of itself, its
-Liouville form on the interior is `λ'`, and the compactification is made explicit by `q` and
-`e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`,
-for the fibre metric carried from `PowerBundle P k`, through
+Compared with Giroux's statement: he makes `M ∖ Z`, with the primitive `λ_s = -(2πk)⁻¹ β` of
+`σ`, `β` being the connection one-form of the unit section `s / ‖s‖`, the interior of a compact
+Liouville domain, through the form that the connection induces on the real blow-up of `M` along
+`Z`, with no exact correction. Here the Liouville domain is `W`, a strong filling on all of
+itself, its Liouville form on the interior is `λ' = λ_s - dh`, and the compactification is made
+explicit by `q` and `e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the
+normal bundle of `Z`, for the fibre metric carried from `PowerBundle P k`, through
 `SymplecticGeometry.unitFrameToNormalSpace`; `q` then collapses each circle onto its base point.
 The normalization is Giroux's: `Z` is dual to
 the Euler class of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`),
 whose real image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The zero set `Z`
 is not empty, since otherwise `λ_s` would be a primitive of `σ` on all of the closed manifold
-`M` (`zeroSet_nonempty`). -/
+`M` (`zeroSet_nonempty`). Giroux's Proposition 5 takes any symplectic hypersurface dual to
+`k [σ]`, not only such a zero set, and also says that `-2πk i` times the Liouville form on the
+boundary is a connection form of curvature `-2πk i σ` over `Z`, which this theorem does not
+state. -/
 theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
