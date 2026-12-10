@@ -11,35 +11,30 @@ import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 
 /-!
-# The sign of the cross product of local orientations with the real line
+# The cross product of local orientations with the real line, read on the sheets
 
 Let `F` be a real normed space of dimension `m + 1`, `z` a local orientation of `F` at the
-origin, and `ι` the local orientation of `ℝ` selected by its standard orientation. The cross
-product `z × ι` (`TauCeti.LocalOrientation.cross`) and Tau Ceti's ordered product
-`TauCeti.LocalOrientation.prod z ι` differ by the sign `TauCeti.LocalOrientation.crossSign m 0`.
-This file shows that this sign is `(-1) ^ (m + 1)`
-(`TauCeti.LocalOrientation.crossSign_zero_right`).
+origin, and `ι` the local orientation of `ℝ` selected by its standard orientation. This file reads
+the cross product `z × ι` (`TauCeti.LocalOrientation.cross`) through the connecting morphism of
+`(F × ℝ, (F × ℝ) ∖ {0})` followed by the map to the homology of `(F × ℝ) ∖ {0}` relative to
+`(F ∖ {0}) × ℝ`. For `t ≠ 0` let `jₜ` be the sheet `x ↦ (x, t)`
+(`SymplecticGeometry.prodSheetPairMap`). Then `z × ι` goes to `(-1) ^ (m + 1) • (j₋₁ z - j₁ z)`
+(`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_cross`).
 
-Both classes are read through the connecting morphism of `(F × ℝ, (F × ℝ) ∖ {0})` followed by the
-map to the homology of `(F × ℝ) ∖ {0}` relative to `(F ∖ {0}) × ℝ`, which is injective
-(`TauCeti.injective_singularHomologyπ_singularHomologyδ_prod`, in `Orientation/Sheets.lean`). For
-`t ≠ 0` let `jₜ` be the sheet `x ↦ (x, t)` (`SymplecticGeometry.prodSheetPairMap`).
+The connecting morphism of the product of the pairs `(F, F ∖ {0})` and `(ℝ, ℝ ∖ {0})` in the
+second factor (`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`)
+sends `z × ι` to `(-1) ^ (m + 1)` times the image of the relative cross product `z × δι`. The
+boundary `δι` is `[-1] - [1]` in `H₀(ℝ ∖ {0})` (`TauCeti.singularHomologyδ_localOrientation_real`,
+from Tau Ceti's generator `[-b 0] - [b 0]` of the reduced homology of the zero-sphere), and the
+relative cross product with the class of a point `t` is the map induced by `jₜ`
+(`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
 
-* The ordered product goes to `j₋₁ z - j₁ z`
-  (`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_prod`, from the suspension that
-  builds Tau Ceti's sphere generators).
-* The cross product goes to `(-1) ^ (m + 1) • (j₋₁ z - j₁ z)`
-  (`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_cross`). The connecting morphism
-  of the product of the pairs `(F, F ∖ {0})` and `(ℝ, ℝ ∖ {0})` in the second factor
-  (`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`) sends
-  `z × ι` to `(-1) ^ (m + 1)` times the image of the relative cross product `z × δι`. The
-  boundary `δι` is `[-1] - [1]` in `H₀(ℝ ∖ {0})` (`TauCeti.singularHomologyδ_localOrientation_real`,
-  from Tau Ceti's generator `[-b 0] - [b 0]` of the reduced homology of the zero-sphere), and the
-  relative cross product with the class of a point `t` is the map induced by `jₜ`
-  (`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
-
-A local orientation of `F × ℝ` has infinite order
-(`TauCeti.IsLocalOrientation.linearEquiv`), so the sign is `(-1) ^ (m + 1)`.
+The ordered product `TauCeti.LocalOrientation.prod z ι` goes to `j₋₁ z - j₁ z` under the same map
+(`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_prod`, in
+`Orientation/Sheets.lean`). The sign `(-1) ^ ((m + 1) * (n + 1))` comparing the two products in
+all dimensions is Tau Ceti's
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`
+(`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`, in `Orientation/Cross/Sign.lean`).
 
 ## Main results
 
@@ -47,7 +42,6 @@ A local orientation of `F × ℝ` has infinite order
   `TauCeti.singularHomologyδ_localOrientation_real`: the boundary of the local orientation of `ℝ`.
 * `TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_cross`: the cross product read on
   the sheets.
-* `TauCeti.LocalOrientation.crossSign_zero_right`: `crossSign m 0 = (-1) ^ (m + 1)`.
 
 ## References
 
@@ -376,34 +370,6 @@ theorem LocalOrientation.singularHomologyπ_singularHomologyδ_cross {m : ℕ}
     map_sub,
     singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section,
     singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section]
-
-/-- **The sign of the cross product with the line.** The sign `crossSign m 0`, by which the cross
-product of a local orientation of a real vector space of dimension `m + 1` with a local
-orientation of `ℝ` differs from their ordered product `TauCeti.LocalOrientation.prod`
-(`TauCeti.LocalOrientation.coe_cross_eq_crossSign_smul`), is `(-1) ^ (m + 1)`. -/
-theorem LocalOrientation.crossSign_zero_right (m : ℕ) :
-    LocalOrientation.crossSign m 0 = (-1) ^ (m + 1) := by
-  have hF : finrank ℝ (Fin (m + 1) → ℝ) = m + 1 := Module.finrank_fin_fun ℝ
-  let z := (Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation hF
-  let ι := (Basis.singleton (Fin 1) ℝ).orientation.localOrientation (finrank_self ℝ)
-  let w := LocalOrientation.prod (n := 0) (d := m + 1) hF (finrank_self ℝ) rfl z ι
-  have hc := LocalOrientation.coe_cross_eq_crossSign_smul (n := 0) (d := m + 1) hF
-    (finrank_self ℝ) rfl z ι
-  have h₁ := LocalOrientation.singularHomologyπ_singularHomologyδ_cross hF z
-  have h₂ := LocalOrientation.singularHomologyπ_singularHomologyδ_prod hF z
-  have key : (LocalOrientation.crossSign m 0 : ℤ) • w.val = ((-1 : ℤ) ^ (m + 1)) • w.val := by
-    let Φ := ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ((Fin (m + 1) → ℝ) × ℝ)))).singularHomologyδ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl ≫
-      (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set ((Fin (m + 1) → ℝ) × ℝ)))
-        {x | (x : (Fin (m + 1) → ℝ) × ℝ).1 ≠ 0}).singularHomologyπ
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)).hom
-    refine injective_singularHomologyπ_singularHomologyδ_prod m ?_
-    exact (congrArg Φ hc.symm).trans ((h₁.trans (congrArg _ h₂.symm)).trans (map_zsmul Φ _ _).symm)
-  -- A local orientation of `F × ℝ` has infinite order, so the two signs agree.
-  have hFR : finrank ℝ ((Fin (m + 1) → ℝ) × ℝ) = m + 1 + 1 := by simp
-  exact Units.ext (by
-    simpa using (w.property.linearEquiv (singularHomologyComplZeroIso hFR)).injective
-      (by simpa using key))
 
 end Prod
 
