@@ -62,6 +62,39 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
+### Circle connection forms are real one-forms
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Chern–Weil formula for
+  circle bundles over surfaces*.
+- **Difference:** the plan takes a connection on the unit circle bundle $P$
+  to be a form $A\in\Omega^1(P,i\mathbb{R})$, so that its curvature $F_A$ and
+  the forms $\tau$ of the converse are $i\mathbb{R}$-valued 2-forms on
+  $\Sigma$. The library uses real forms only, since Tau Ceti integrates real
+  forms: a connection form is a real 1-form $\alpha$ on $P$, with $A=i\alpha$
+  (`SymplecticGeometry.IsCircleConnectionForm`), normalized to be $1$ on the
+  fundamental vector field of `SymplecticGeometry.circleLieGenerator`, the
+  velocity at $0$ of `Circle.exp`, $t\mapsto e^{it}$; its curvature
+  `IsCircleConnectionForm.curvature` is the real 2-form $f$ with $F_A=if$.
+  The milestone
+  `SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature_and_exists`
+  therefore states $c_1=-(2\pi)^{-1}\int_\Sigma f$, and its converse for a
+  real 2-form $\sigma$ with $\int_\Sigma\sigma=-2\pi c_1$. To translate, put
+  $A=i\alpha$, $F_A=if$ and $\tau=i\sigma$: then
+  $\frac{i}{2\pi}\int F_A=-\frac{1}{2\pi}\int f$, and
+  $\int\tau=-2\pi i\,c_1$ becomes $\int\sigma=-2\pi c_1$. The Chern number
+  there is taken for the homological orientation given by the smooth
+  orientation of $\Sigma$
+  (`TauCeti.Manifold.Orientation.toHomologicalOrientation`); for $TS^2$, with
+  the orientation of the complex structure of $S^2$, both sides are $2$
+  (*Conventions* and `ChernWeil.lean` in `design/first-chern-number.md`).
+- **Compared with:** the plan alone, and the *Conventions* of
+  `design/first-chern-number.md`; McDuffSalamon2017, Theorem 2.7.4, was read
+  in no copy.
+- **Issue:** #16165.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
@@ -80,6 +113,46 @@ Each entry has this form:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
 - **Issue:** #16.
+
+### Maslov indices along a splitting are paired with the boundary class
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *First Chern number of
+  symplectic vector bundles over surfaces*: its formula for $c_1$ through the
+  splitting $\Sigma=\Sigma_1\cup_C\Sigma_2$; also the extension lemma for maps
+  $\partial\Sigma\to\mathrm{Sp}(2n)$.
+- **Difference:** the plan adds up the Maslov indices of the transition
+  loops $\Psi=\Phi_1^{-1}\Phi_2$ along the components of $C$, each run
+  through in the direction that $\Sigma_1$ induces on its boundary, and its
+  extension lemma asks for $\deg(\rho\circ\Psi)=0$ along $\partial\Sigma$ run
+  through in the same way. The library has no boundary orientation of
+  curves, and does not parametrize the components of a compact 1-manifold by
+  loops, which would need their classification. In place of the sum it uses
+  the boundary Maslov index
+  (`TauCeti.HomologicalOrientation.boundaryMaslovIndex`, with its forms
+  `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex` and
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex`): the degree of
+  $\rho\circ\Psi$ paired with the boundary class of the relative fundamental
+  class of $(\Sigma_1,C)$. A splitting is given by a smooth
+  $g:\Sigma\to\mathbb{R}$ with regular value $0$, with $\Sigma_1=\{g\le0\}$
+  and $\Sigma_2=\{g\ge0\}$
+  (`SymplecticGeometry.Bundle.symplecticChernNumber_eq_boundaryMaslovIndex`),
+  and the extension lemma
+  (`TauCeti.Manifold.Orientation.exists_extension_iff_boundaryMaslovIndex_eq_zero`)
+  is stated for a compact connected surface over `𝓡∂ 2` with an orientation
+  of its interior. `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum`
+  turns the boundary Maslov index into a sum of Maslov indices of loops, but
+  only for loops whose classes add up to the boundary class. The library
+  proves neither that the loops running through the components of $C$ in
+  the boundary direction have this property, nor that every splitting along
+  a smooth separating curve comes from such a $g$. So the two theorems are
+  not directly comparable with the plan's statements, although they agree
+  with them once these two facts are known. The extension lemma does not
+  ask for a nonempty boundary, which only makes it more general.
+- **Compared with:** the plan alone, and `Splitting.lean` and
+  `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
+  Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
+- **Issue:** #16165.
 
 ### The fundamental group of U(n) in dimension zero
 
