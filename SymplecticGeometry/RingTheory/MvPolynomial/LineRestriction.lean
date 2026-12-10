@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import TauCeti.Algebra.Polynomial.Coeff.Basic
 import TauCeti.RingTheory.MvPolynomial.LineRestriction
 
 /-!
@@ -37,7 +38,7 @@ theorem encard_setOfPred_eval_add_smul_eq_zero_le {σ R : Type*} [CommRing R] [I
   have hcoeff : p.coeff P.totalDegree = eval v (homogeneousComponent P.totalDegree P) := by
     simpa [p, aeval_def, Polynomial.algebraMap_eq] using
       coeff_eval₂_C_add_C_mul_X_of_totalDegree_le P (RingHom.id R) a v le_rfl
-  have hp : p ≠ 0 := fun h ↦ hv (by rw [← hcoeff, h, Polynomial.coeff_zero])
+  have hp : p ≠ 0 := Polynomial.ne_zero_of_coeff_ne_zero (hcoeff ▸ hv)
   have hdeg : p.natDegree ≤ P.totalDegree := by
     simpa [p, aeval_def, Polynomial.algebraMap_eq] using
       natDegree_eval₂_C_add_C_mul_X_le P (RingHom.id R) a v

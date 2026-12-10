@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.Algebra.DirectSum.Ring
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import TauCeti.Algebra.DirectSum.Pow
 
 /-!
 # The ring of even-degree integral cohomology classes
@@ -27,9 +28,10 @@ the direct sum `⨁ k, H^{2k}(X; ℤ)` is a commutative ring. This file builds i
   target degree) and `evenIntegralCohomologyOf_one`; `evenIntegralCohomologyOf_mul_apply` and
   `evenIntegralCohomologyOf_mul_apply_of_add_eq` give the components of a product with a
   homogeneous class.
-* `TopCat.evenIntegralCohomologyOf_pow_eq_of`, `TopCat.evenIntegralCohomologyOf_pow_apply_of_ne`
-  and `TopCat.evenIntegralCohomologyOf_pow_succ_apply`: the powers of a class of degree two are
-  homogeneous, `a ^ (k + 1)` being `a ^ k ⌣ a` in degree `2(k + 1)`.
+* `TopCat.evenIntegralCohomologyOf_pow_apply_of_ne` and
+  `TopCat.evenIntegralCohomologyOf_pow_succ_apply`: the powers of a class of degree two are
+  homogeneous, by Tau Ceti's `DirectSum.of_one_pow_eq_of_apply`, `a ^ (k + 1)` being `a ^ k ⌣ a`
+  in degree `2(k + 1)`.
 * `TopCat.aeval_evenIntegralCohomologyOf_apply`: for a class `a` of degree two and `p ∈ ℤ[X]`,
   the component of degree `2i` of `p(a)` is `pᵢ • a ^ i`.
 * `TopCat.one_add_evenIntegralCohomologyOf_pow_apply`: the component of degree `2k` of
@@ -183,19 +185,10 @@ theorem evenIntegralCohomologyOf_mul_apply_of_add_eq {i j k : ℕ} (h : i + j = 
   subst h
   exact X.evenIntegralCohomologyOf_mul_apply a y j
 
-/-- A power of a class `a` of degree two is homogeneous: in the even integral cohomology ring,
-`a ^ k` is the image of its component of degree `2k`. -/
-theorem evenIntegralCohomologyOf_pow_eq_of (a : X.integralCohomology 2) (k : ℕ) :
-    X.evenIntegralCohomologyOf 1 a ^ k =
-      X.evenIntegralCohomologyOf k ((X.evenIntegralCohomologyOf 1 a ^ k) k) := by
-  induction k with
-  | zero => rw [pow_zero, ← evenIntegralCohomologyOf_one, DirectSum.of_eq_same]
-  | succ k ih => rw [pow_succ, ih, evenIntegralCohomologyOf_mul, DirectSum.of_eq_same]
-
 /-- The power `a ^ k` of a class `a` of degree two has no component outside degree `2k`. -/
 theorem evenIntegralCohomologyOf_pow_apply_of_ne (a : X.integralCohomology 2) {j k : ℕ}
     (h : j ≠ k) : (X.evenIntegralCohomologyOf 1 a ^ k) j = 0 := by
-  conv_lhs => rw [evenIntegralCohomologyOf_pow_eq_of]
+  conv_lhs => rw [DirectSum.of_one_pow_eq_of_apply]
   exact DirectSum.of_eq_of_ne _ _ _ h
 
 /-- For a class `a` of degree two, the component of degree `2(k + 1)` of `a ^ (k + 1)` is the cup
@@ -204,7 +197,7 @@ theorem evenIntegralCohomologyOf_pow_succ_apply (a : X.integralCohomology 2) (k 
     (X.evenIntegralCohomologyOf 1 a ^ (k + 1)) (k + 1) =
       X.integralCup (2 * k) (2 * 1) (2 * (k + 1)) (by ring)
         ((X.evenIntegralCohomologyOf 1 a ^ k) k) a := by
-  conv_lhs => rw [pow_succ, evenIntegralCohomologyOf_pow_eq_of, evenIntegralCohomologyOf_mul]
+  conv_lhs => rw [pow_succ, DirectSum.of_one_pow_eq_of_apply, evenIntegralCohomologyOf_mul]
   exact DirectSum.of_eq_same _ _
 
 /-- For a class `a` of degree two and a polynomial `p ∈ ℤ[X]`, the component of degree `2i` of
