@@ -122,8 +122,8 @@ theorem contMDiff_nijenhuis :
   refine ContMDiffOn.contMDiffAt ?_ he
   -- Test `N_J` on pairs of vectors of the local frame of `e`, on which it is smooth by
   -- `contMDiffAt_nijenhuis_apply_of_smooth`.
-  refine TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame b (e' := e)
-    (fun y hy ↦ ⟨hy, hy⟩) fun i j y hy ↦ ?_
+  refine TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame b (fun y hy ↦ hy)
+    fun i j y hy ↦ ?_
   have hF (k : Fin (Module.finrank ℝ E)) : CMDiffAt ∞ (T% (e.localFrame b k)) y :=
     (e.contMDiffOn_localFrame_baseSet_of_basis b k).contMDiffAt (e.open_baseSet.mem_nhds hy)
   exact (J.contMDiffAt_nijenhuis_apply_of_smooth (hF i) (hF j)).contMDiffWithinAt
