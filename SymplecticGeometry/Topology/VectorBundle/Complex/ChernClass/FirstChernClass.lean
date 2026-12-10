@@ -20,7 +20,8 @@ class `chernClass G E 1`, from the projective bundle of `E`, and
 `TauCeti.firstChernClass G E`, the Euler class of the determinant line of `E`,
 with values in `ULift ℤ`. This file shows that over a compact Hausdorff base they agree, through
 `TopCat.uliftIntegralCohomologyIso` (`chernClass_one_eq_firstChernClass`), so that they are one
-notion.
+notion. The comparison is credited below to Milnor–Stasheff (§14), who assume no compactness of the
+base; here it is stated over a compact Hausdorff base only.
 
 Both are additive on direct sums. For the Chern class this is the Whitney sum formula in degree
 two (`chernClass_one_prod`, in `ChernClass/Whitney.lean`). For `firstChernClass` it is Tau
