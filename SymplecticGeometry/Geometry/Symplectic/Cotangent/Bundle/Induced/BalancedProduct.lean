@@ -96,21 +96,16 @@ theorem mpullback_mk_balancedProductInducedForm :
     (F := F)
   rw [BalancedProduct.mk_toRightTranslation_eq_quotientMk_comp]
   intro _
-  have hq := (BalancedProduct.isSubmersion_quotientMk_rightTranslation (K := K) (Z := N)
-    (I := I) (IZ := IN) (F := F)).contMDiff
   let T := (Subgroup.RightTranslation.toRightTranslationDiffeomorph I K ∞).prodCongr
     (Diffeomorph.refl IN N ∞)
-  have hT := T.contMDiff
-  have hT' := T.symm.contMDiff
+  have h := SmoothForm.mpullback_mpullback_symm T (inducedForm I G σ hf)
   simp only [T, Diffeomorph.prodCongr_symm, Diffeomorph.coe_prodCongr, Diffeomorph.symm_refl,
     Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph,
-    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph_symm, Diffeomorph.coe_refl]
-    at hT hT'
-  refine (SmoothForm.mpullback_mpullback _ _ hT hq _).symm.trans ?_
-  rw [mpullback_quotientMk_balancedProductInducedForm,
-    SmoothForm.mpullback_mpullback_of_comp_eq hT hT' contMDiff_id contMDiff_id
-      (funext fun p ↦ Prod.ext (Equiv.symm_apply_apply _ _) rfl),
-    SmoothForm.mpullback_id, LinearMap.id_apply, LinearMap.id_apply]
+    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph_symm, Diffeomorph.coe_refl] at h
+  rw [← SmoothForm.mpullback_mpullback _ _ _
+    (BalancedProduct.isSubmersion_quotientMk_rightTranslation (K := K) (Z := N) (I := I)
+      (IZ := IN) (F := F)).contMDiff, mpullback_quotientMk_balancedProductInducedForm]
+  exact h
 
 /-- **The induced form on `G ×_K N` on images of tangent vectors of `G × N`.** For the projection
 `π : G × N → G ×_K N`, `(g, n) ↦ [g, n]`, it takes the values of the induced form on `G × N`:
