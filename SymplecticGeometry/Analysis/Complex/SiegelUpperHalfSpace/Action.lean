@@ -15,6 +15,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Inv
 import TauCeti.Analysis.Matrix.BlockFractionalLinear
 import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Data.Matrix.Block
+import TauCeti.LinearAlgebra.Matrix.DotProduct
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
@@ -189,9 +190,8 @@ theorem isUnit_blockDenom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ �
   rw [← smul_inv_smul₀ h2I ((Z : Matrix ι ι ℂ) - (Z : Matrix ι ι ℂ)ᴴ),
     ← map_im_map_ofReal_of_transpose_eq Z.isSymm.eq] at heq
   have key := congrArg (fun P ↦ star (v - w) ⬝ᵥ (P *ᵥ (v - w))) heq
-  simp only [sub_mulVec, ← mulVec_mulVec, hN, mulVec_zero, sub_zero] at key
-  rw [dotProduct_mulVec, ← star_mulVec, hN, star_zero, zero_dotProduct, smul_mulVec,
-    dotProduct_smul, smul_eq_mul] at key
+  simp only [sub_mulVec, dotProduct_sub, star_dotProduct_conjTranspose_mul_mulVec, hN, star_zero,
+    zero_dotProduct, dotProduct_zero, sub_zero, smul_mulVec, dotProduct_smul, smul_eq_mul] at key
   exact (hY.dotProduct_mulVec_pos hu).ne' ((mul_eq_zero.1 key.symm).resolve_left h2I)
 
 /-- The determinant of `CZ + D` is a unit, for symplectic `Ψ` and `Z` in the Siegel upper half
@@ -298,18 +298,14 @@ omit [DecidableEq ι] in
 theorem differentiable_blockNum (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
     Differentiable ℂ (blockNum (Ψ.map ofReal)) := by
   classical
-  rw [show blockNum (Ψ.map ofReal) =
-      fun Z ↦ (Ψ.map ofReal).toBlocks₁₁ * Z + (Ψ.map ofReal).toBlocks₁₂ from
-    funext (blockNum_def _)]
+  simp only [funext (blockNum_def _)]
   exact (differentiable_id.const_mul _).add_const _
 
 omit [DecidableEq ι] in
 theorem differentiable_blockDenom (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
     Differentiable ℂ (blockDenom (Ψ.map ofReal)) := by
   classical
-  rw [show blockDenom (Ψ.map ofReal) =
-      fun Z ↦ (Ψ.map ofReal).toBlocks₂₁ * Z + (Ψ.map ofReal).toBlocks₂₂ from
-    funext (blockDenom_def _)]
+  simp only [funext (blockDenom_def _)]
   exact (differentiable_id.const_mul _).add_const _
 
 /-- The map `Z ↦ (AZ + B)(CZ + D)⁻¹` is holomorphic on the open set where `CZ + D` is invertible,
@@ -350,10 +346,8 @@ theorem fromBlocks_re_smul_I (Z : SiegelUpperHalfSpace ι) {G : GL ι ℝ}
   have hinv : (D.map ofReal)⁻¹ = (G : Matrix ι ι ℝ)ᵀ.map ofReal :=
     inv_eq_left_inv (by rw [← map_ofReal_mul, hDG]; simp)
   ext1
-  rw [coe_smul, blockFractionalLinear_def, coe_eq_re_add_I_smul_im Z, blockNum_def, toBlocks₁₁_map,
-    toBlocks₁₂_map, blockDenom_def, toBlocks₂₁_map, toBlocks₂₂_map]
-  simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
-    toBlocks_fromBlocks₂₂, coe_I]
+  rw [coe_smul, blockFractionalLinear_def, coe_eq_re_add_I_smul_im Z, fromBlocks_map,
+    blockNum_fromBlocks, blockDenom_fromBlocks, coe_I]
   rw [Matrix.map_zero _ (by simp), Matrix.zero_mul, zero_add, hinv, Matrix.add_mul,
     Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, ← map_ofReal_mul, ← map_ofReal_mul, hG,
     Matrix.mul_assoc, hGD, Matrix.mul_one, add_comm]
