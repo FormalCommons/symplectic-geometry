@@ -56,8 +56,10 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 ## Main results
 
 * `TopPair.chainComplexMap_comp_singularChainComplexπFst`,
-  `TopPair.singularChainComplexπFst_naturality`, `TopPair.singularChainComplexπOfSubset_naturality`:
-  the chains of the subspace vanish in the relative chains, and the quotient maps are natural.
+  `TopPair.singularChainComplexπOfSubset_naturality`: the chains of the subspace vanish in the
+  relative chains, and the quotient map from the chains of the ambient space is natural; for
+  `TopPair.singularChainComplexπFst` this is Tau Ceti's
+  `TopPair.singularChainComplexπ_pair_naturality` and its `_assoc` form.
 * `TopPair.singularChainComplexπFst_coefficient_naturality`,
   `TopPair.singularChainComplexπOfSubset_coefficient_naturality`: the quotient maps from the
   chains of the ambient space are natural in the coefficient object.
@@ -208,15 +210,6 @@ instance epi_singularChainComplexπFst : Epi (P.singularChainComplexπFst R) :=
 lemma chainComplexMap_comp_singularChainComplexπFst :
     SSet.chainComplexMap (TopCat.toSSet.map P.map) R ≫ P.singularChainComplexπFst R = 0 :=
   chainComplexMap_comp_singularChainComplexπ P R
-
-variable {P} in
-/-- The quotient map from the singular chains of the ambient space to the relative singular chains
-is natural in maps of pairs. -/
-@[reassoc]
-lemma singularChainComplexπFst_naturality {Q : TopPair.{w}} (f : P ⟶ Q) :
-    SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) R ≫ Q.singularChainComplexπFst R =
-      P.singularChainComplexπFst R ≫ singularChainComplexMap f R :=
-  singularChainComplexπ_pair_naturality f R
 
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in the coefficient object. -/
