@@ -13,6 +13,10 @@ import all TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Smooth
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
+import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
+import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Curvature
+import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
 import TauCeti.Geometry.Manifold.MFDeriv.Inner
 public import SymplecticGeometry.Topology.FiberBundle.Circle
@@ -379,86 +383,34 @@ theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricComp
 
 /-! ### The curvature of `D_k` -/
 
-/-- **The curvature in a local section.** Let `α` be a connection form and `σ` a section of `P`
-that is smooth on an open set `U`, with `A = σ^* α`. If a section `s` of `PowerBundle P k` reads
-`[σ, f]` on `U`, with `f` of class `C²` at `x ∈ U`, then at `x` the curvature of `D_k` on vector
-fields `X`, `Y` differentiable at `x` is `R(X, Y) s = (i k (d A)_x (X x, Y x)) • s x`. -/
+/-- **The curvature in a local section.** Let `α` be a connection form and `σ` a local section of
+`P`, of class `C²` at `x`, with `A = σ^* α`. If a section `s` of `PowerBundle P k` reads `[σ, f]`
+near `x`, with `f` of class `C²` at `x`, then at `x` the curvature of `D_k` on vector fields `X`,
+`Y` differentiable at `x` is `R(X, Y) s = (i k (d A)_x (X x, Y x)) • s x`. This is Tau Ceti's
+`TauCeti.AssociatedBundle.curvatureOperator_covariantDerivative_of_eventuallyEq_mk` for the
+connection form `α ξ₀`, whose curvature is `(d α) ξ₀`. -/
 theorem curvatureOperator_powerConnection_of_frame [CompleteSpace EB]
-    (hα : IsCircleConnectionForm α) {σ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
-    (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
-      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
-    {s : Π x, PowerBundle P k x} {f : B → PowerModel k} {x : B} (hx : x ∈ U)
+    (hα : IsCircleConnectionForm α) {σ : ∀ b, P b} {s : Π x, PowerBundle P k x}
+    {f : B → PowerModel k} {x : B}
+    (hσ : ContMDiffAt IB (IB.prod (𝓡 1)) 2
+      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) x)
     (hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) 2 f x)
-    (hs : ∀ y ∈ U, s y = AssociatedBundle.mk Circle (σ y) (f y))
+    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (σ y) (f y))
     {X Y : Π x : B, TangentSpace IB x} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
     (powerConnection α k).curvatureOperator X Y s x =
       (Complex.I * k * (TauCeti.mextDeriv (TauCeti.mpullback IB (IB.prod (𝓡 1))
         (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) α.val) x ![X x, Y x] : ℂ)) •
         s x := by
-  -- Shrink `U` to an open neighbourhood `U'` of `x` on which `f` is `C²`.
-  obtain ⟨U', hU'sub, hU', hxU'⟩ := mem_nhds_iff.1
-    (((contMDiffAt_iff_contMDiffAt_nhds (n := 2) (by simp)).1 hf).and (hU.mem_nhds hx))
-  replace hσ := hσ.mono fun y hy ↦ (hU'sub hy).2
-  replace hs : ∀ y ∈ U', s y = AssociatedBundle.mk Circle (σ y) (f y) :=
-    fun y hy ↦ hs y (hU'sub hy).2
-  have hf' : ∀ y ∈ U', ContMDiffAt IB 𝓘(ℝ, PowerModel k) 2 f y := fun y hy ↦ (hU'sub hy).1
-  set A := TauCeti.mpullback IB (IB.prod (𝓡 1))
-    (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) α.val with hAdef
-  have hfx : ContMDiffAt IB 𝓘(ℝ, PowerModel k) 2 f x := hf
-  have hfd : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x := hfx.mdifferentiableAt (by norm_num)
-  have hkf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) (fun y ↦ (Complex.I * k) • f y) x :=
-    (((Complex.I * k) • ContinuousLinearMap.id ℝ (PowerModel k)).mdifferentiableAt).comp x hfd
-  -- `A` is differentiable at `x`, and so are its values on vector fields differentiable there.
-  have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) 1
-      (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (A y)) x :=
-    ContMDiffAt.mpullback_form ((α.contMDiff _).of_le (by simp))
-      (hσ.contMDiffAt (hU'.mem_nhds hxU')) (by simp)
-  have hAZ {Z : Π y : B, TangentSpace IB y} (hZ : MDiffAt (T% Z) x) :
-      MDifferentiableAt IB 𝓘(ℝ, ℝ) (fun y ↦ A y ![Z y]) x :=
-    RoughForm.mdifferentiableAt_apply_one (hA.mdifferentiableAt one_ne_zero) hZ
-  -- On `U'`, `D_k s` along a field `Z` reads `[σ, g Z]`, with `g Z = df(Z) + A(Z) • (i k f)`.
-  set g : (Π y : B, TangentSpace IB y) → B → PowerModel k := fun Z ↦
-    (fun y ↦ mvfderiv IB f y (Z y)) +
-      (fun y ↦ A y ![Z y]) • fun y ↦ (Complex.I * k) • f y with hgdef
-  have hconv (r : ℝ) (w : PowerModel k) :
-      (Complex.I * k * (r : ℂ)) • w = r • ((Complex.I * k) • w) := by
-    rw [mul_comm, mul_smul, Complex.coe_smul]
-  have hσd {y : B} (hy : y ∈ U') : MDifferentiableAt IB (IB.prod (𝓡 1))
-      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) y :=
-    (hσ.contMDiffAt (hU'.mem_nhds hy)).mdifferentiableAt (by simp)
-  have hD (Z : Π y : B, TangentSpace IB y) {y : B} (hy : y ∈ U') :
-      powerConnection α k s y (Z y) = AssociatedBundle.mk Circle (σ y) (g Z y) := by
-    rw [powerConnection_apply_frame α k hα (hσd hy)
-      ((hf' y hy).mdifferentiableAt (by norm_num)) (Filter.eventually_of_mem (hU'.mem_nhds hy) hs),
-      hconv]
-    simp only [hgdef, hAdef, Pi.add_apply, Pi.smul_apply']
-  have hg1 {Z : Π y : B, TangentSpace IB y} (hZ : MDiffAt (T% Z) x) :
-      MDifferentiableAt IB 𝓘(ℝ, PowerModel k) (fun y ↦ mvfderiv IB f y (Z y)) x :=
-    mdifferentiableAt_mvfderiv_apply hfx (by norm_num) hZ
-  -- The outer derivatives, by the local formula applied to `[σ, g W]`.
-  have hout {Z W : Π y : B, TangentSpace IB y} (hW : MDiffAt (T% W) x) :
-      powerConnection α k (fun y ↦ powerConnection α k s y (W y)) x (Z x) =
-        AssociatedBundle.mk Circle (σ x) (mvfderiv IB (g W) x (Z x) +
-          A x ![Z x] • ((Complex.I * k) • g W x)) := by
-    rw [powerConnection_apply_frame α k hα (hσd hxU') ((hg1 hW).add ((hAZ hW).smul hkf))
-      (Filter.eventually_of_mem (hU'.mem_nhds hxU') fun y hy ↦ hD W hy), hconv]
-  have hd {Z W : Π y : B, TangentSpace IB y} (hW : MDiffAt (T% W) x) :
-      mvfderiv IB (g W) x (Z x) = mvfderiv IB (fun y ↦ mvfderiv IB f y (W y)) x (Z x) +
-        A x ![W x] • ((Complex.I * k) • mvfderiv IB f x (Z x)) +
-        mvfderiv IB (fun y ↦ A y ![W y]) x (Z x) • ((Complex.I * k) • f x) := by
-    rw [hgdef, mvfderiv_add (hg1 hW) ((hAZ hW).smul hkf), mvfderiv_smul (hAZ hW) hkf,
-      mvfderiv_const_smul hfd (Complex.I * k)]
-    simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, add_assoc]
-  -- The second derivatives of `f` cancel against `df [X, Y]`, and `d A (X, Y)` remains.
-  have : IsManifold IB (minSmoothness ℝ 2) B := IsManifold.of_le (n := ∞) (by simp)
-  have h2 := mvfderiv_mlieBracket hfx (by simp) hX hY
-  rw [CovariantDerivative.curvatureOperator_apply, hout hY, hout hX, hD _ hxU', hd hY, hd hX,
-    hs x hxU', TauCeti.mextDeriv_apply_one (hA.mdifferentiableAt one_ne_zero) hX hY,
-    ← AssociatedBundle.mk_sub, ← AssociatedBundle.mk_sub, ← AssociatedBundle.mk_smul_scalar,
-    hconv]
-  congr 1
-  simp only [hgdef, Pi.add_apply, Pi.smul_apply', h2]
-  module
+  rw [powerConnection_def,
+    AssociatedBundle.curvatureOperator_covariantDerivative_of_eventuallyEq_mk
+      (GroupLieAlgebra.bracketL (𝓡 1) Circle) GroupLieAlgebra.bracketL_apply_eq_lie
+      (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hX hY hs,
+    gaugeCurvature_mapCoeff_toSpanSingleton _ (GroupLieAlgebra.bracketL_self _),
+    SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
+    ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
+    PowerModel.fundamentalLinearMap_smul_circleLieGenerator, mextDerivₗ_apply,
+    TauCeti.mpullback_mextDeriv_at hσ ((α.contMDiff _).of_le (by simp)), hs.self_of_nhds,
+    AssociatedBundle.mk_smul_scalar]
 
 /-- **The curvature of `D_k`.** For a connection form `α` with curvature `F_α`
 (`IsCircleConnectionForm.curvature`), the curvature of `D_k` acts on each fibre of
@@ -485,10 +437,10 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
     simpa only [τ, preferredSection_eq_homeomorph_mk_localSection] using
       contMDiffOn_preferredSection (P := P) (n := ∞) (IB := IB) (IG := 𝓡 1) x
   have hU := (trivializationAt Circle P x).open_baseSet
-  rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
-      ((contMDiffAt_section_iff x).1 hs) hsf hX hY,
-    hα.curvature_apply_eq_mextDeriv_mpullback
-      (hτ.contMDiffAt (FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x))]
+  have hτx := hτ.contMDiffAt (hU.mem_nhds hxU)
+  rw [curvatureOperator_powerConnection_of_frame α k hα (hτx.of_le (by simp))
+      ((contMDiffAt_section_iff x).1 hs) (Filter.eventually_of_mem (hU.mem_nhds hxU) hsf) hX hY,
+    hα.curvature_apply_eq_mextDeriv_mpullback hτx]
 
 end SymplecticGeometry
 
