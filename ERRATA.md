@@ -1582,6 +1582,132 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Cieliebak–Eliashberg's Proposition 13.12 with a new almost complex structure and without its diffeotopy
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §13.3, Proposition 13.12 and its
+  proof, from which the book proves Theorem 13.4 and, through it,
+  Theorem 13.5; for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the proposition assumes what Theorem 13.4 does: a
+  Weinstein cobordism $(W,\omega,X,\varphi)$ with an integrable complex
+  structure $J$ on all of $W$, such that near $\partial_-W$ the function
+  $\varphi$ is $J$-convex and the structure is $W(J,\varphi)$, and such
+  that $J$ is homotopic rel $\partial_-W$ to an almost complex structure
+  compatible with $\omega$. It gives a Weinstein homotopy
+  $(\omega_t, X_t, \varphi_t)$ and a regular value $c$ of $\varphi_1$
+  with (i) the homotopy starts at the given structure and agrees with it
+  near $\partial_-W$ and up to scaling near $\partial_+W$; (ii)
+  $\varphi_1$ is $J$-convex on $\{\varphi_1 \le c\}$, where the end
+  structure is $W(J,\varphi_1)$ for the given $J$; (iii) $\varphi_1$ has
+  no critical point in $\{\varphi_1 \ge c\}$; (iv)
+  $\varphi_t = \varphi\circ f_t$ for a diffeotopy $f_t$ fixed near
+  $\partial W$ with $f_0 = \mathrm{id}$. The module docstring of
+  `Geometry/Symplectic/Weinstein/Stein/Handle.lean` presents
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`
+  as the outcome of the library's proof of Proposition 13.12, which
+  follows the proof of Theorem 13.6 for a point instead. It crosses one
+  nondegenerate critical point `p` on a manifold without boundary,
+  starting from a structure that is Stein for an almost complex `J` only
+  on an open set around `{f ≤ l}`, and its end (`SteinSublevelStep`) is
+  the Stein structure of its function on an open set around `{f ≤ m}`
+  for a new almost complex structure `J'`, equal to `J` near `{f ≤ a}`.
+  So (ii) holds for `J'` and not for a given integrable structure on the
+  whole manifold: the setting is that of Theorems 13.5 and 13.6, where
+  the complex structure is built along the way, and the two statements
+  are not comparable. Conclusion (i) holds in the form of the fields
+  `ωt_apply_of_mem`, `Xt_apply_of_mem`, `ft_apply_of_mem` (fixed near
+  `{f ≤ a}`) and `ωt_apply_of_le`, `Xt_apply_of_le`, `ft_apply_of_le`
+  (above the level `c''` the function and the field are fixed and the
+  form is `exp (μ t) • σ`), and (iii) in the form of
+  `SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`: at
+  and above a level just above `ρ 1`, the critical points of `ft 1` are
+  those of `f` above `b`.
+  Conclusion (iv) is neither stated nor planned by the design: a step
+  gives instead that no function `ft t` has a critical point that `f`
+  does not have, that each maps the band `{a < f ≤ c''}` into
+  `Ioc a c''`, and that `{ft t ≤ ρ t} = {f ≤ m}` along a smooth path `ρ`
+  of regular values. In §13.3 the book uses (iv) to derive Theorem 13.4,
+  which the library does not state; how the end function differs from
+  the book's fixed one is in *Cieliebak–Eliashberg's Theorem 13.9
+  without its fixed function*.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §13.2, Theorems 13.4–13.6 and the proof
+  of Theorem 13.5; §13.3, Proposition 13.12 and its proof, and the proofs
+  of Theorems 13.4 and 13.6.
+- **Issue:** #16360.
+
+### Cieliebak–Eliashberg's Proposition 8.12 without C⁰-smallness
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §8.3, Proposition 8.12 and
+  Remark 8.13, used in a parametric form in Step 1 of the proof of
+  Theorem 13.6, for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the proposition takes an almost complex manifold
+  $(W,J)$ of dimension $2n$ with compact boundary $\partial_-W$, near
+  which $J$ is integrable, and an embedded totally real $k$-disc
+  $\Delta$, $k \le n$, attached transversely to $\partial_-W$ along
+  $\partial\Delta$. It gives a $C^0$-small perturbation $\tilde J$ of $J$
+  that is integrable near $\partial_-W \cup \Delta$, equals $J$ near
+  $\partial_-W$ and outside a neighbourhood of $\Delta$, and for which
+  $\Delta$ is totally real; Remark 8.13 adds a parametric version.
+  `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc`
+  and `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`
+  (`Geometry/Manifold/Complex/TotallyReal/DiscNeighborhood.lean`; *The
+  integrable structure across one handle* in `design/stein-weinstein.md`)
+  work on a manifold without boundary, with a closed set `W` inside an
+  open set where `J` is integrable in place of the collar of
+  $\partial_-W$, and with a smooth injective immersion `ι` of a ball of
+  radius greater than `1` whose tangent images are totally real, with no
+  condition of attachment. They give `J'` equal to `J` off a compact set
+  `Z` disjoint from `W`, integrable on an open set around `W` and the
+  image of the closed unit ball, along which `ι` stays totally real; the
+  second also gives that a two-form that tames `J` along that image
+  tames `J'` near it, which is the form that the library's proof of
+  Proposition 13.12 uses. Neither says that `J'` is $C^0$-close to `J`,
+  nor puts `Z` inside a prescribed neighbourhood of the disc, and there
+  is no parametric version (see *Cieliebak–Eliashberg's Theorem 13.6
+  only for a point*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §8.3, Proposition 8.12, its proof and
+  Remark 8.13; §13.3, Step 1 of the proof of Theorem 13.6.
+- **Issue:** #16360.
+
+### Cieliebak–Eliashberg's Theorem 13.6 only for a point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §13.2, Theorem 13.6, for
+  *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem takes a family of Weinstein cobordism
+  structures $(W,\omega_u,X_u,\varphi)$, $u \in D^k$, $k \ge 0$, with one
+  Morse function $\varphi$, Stein near $\partial_-W$ for every $u$ and on
+  all of $W$ for $u \in \partial D^k$. After a target reparametrization
+  of $\varphi$ it gives Stein structures $(J_u,\varphi)$ extending the
+  given ones near $\partial_-W$ and for $u \in \partial D^k$, and a
+  homotopy with fixed function from $W(J_u,\varphi)$ to the given family,
+  fixed near $\partial_-W$ and for $u \in \partial D^k$; Corollary 13.7,
+  a weak homotopy equivalence, follows from it, and is equivalent to it
+  without the condition near $\partial_-W$. The library proves no case
+  of Theorem 13.6, nor of Theorem 13.5, as the book states them. It
+  proves a step across one critical level, on a manifold without
+  boundary, that follows the book's proof with a point as parameter
+  space but ends Stein for a new almost complex structure and moves the
+  function
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`,
+  `Geometry/Symplectic/Weinstein/Stein/Handle.lean`, whose module
+  docstring credits Theorem 13.6), and from it the result for a whole
+  manifold that *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function* describes. `design/stein-weinstein.md` plans no family
+  version, nor the parametric forms of Proposition 8.12, Lemma 8.7,
+  Proposition 12.14 and Theorem 8.5 that the book's proof uses. The
+  milestone needs only a point.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §13.2, Theorems 13.5 and 13.6 and
+  Corollary 13.7; §13.3, the proof of Theorem 13.6.
+- **Issue:** #16360.
+
 ### Cieliebak–Eliashberg's Theorem 13.9 without its fixed function
 
 - **Kind:** `difference`.
