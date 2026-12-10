@@ -21,7 +21,6 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.Topology.Instances.Matrix
-import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 import Mathlib.RingTheory.PicardGroup
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.RingTheory.Valuation.ValuationRing
