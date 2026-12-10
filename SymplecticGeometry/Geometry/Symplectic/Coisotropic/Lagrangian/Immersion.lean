@@ -74,8 +74,9 @@ leaf space whose pullback to `N` is `f^* σ`. Then the image of `range c` in the
 range of a Lagrangian immersion for `τ` from a Hausdorff, second countable manifold in the
 universe `u`, modelled on `EuclideanSpace ℝ (Fin (dim P - (dim M - dim N)))`
 (`IsLagrangianImmersionRange`). The empty `C` and the empty `N` are allowed. For a nonempty `N`,
-the hypothesis `dim N ≤ dim M` holds since `f` is an immersion; for an empty `N`, nothing ties the
-dimension of its model to that of `M`, and without the hypothesis the conclusion can fail. -/
+the hypothesis `dim N ≤ dim M` holds since `f` is an immersion (`Manifold.IsImmersion.finrank_le`);
+for an empty `N`, nothing ties the dimension of its model to that of `M`, and without the
+hypothesis the conclusion can fail. -/
 theorem isLagrangianImmersionRange_leafSpaceMk_image [L.Boundaryless]
     [SecondCountableTopology N] (hc : IsCleanIntersection I J K L f g c)
     (hR : (h.characteristicFoliation hi hf hσc hn).IsRegular)

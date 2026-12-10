@@ -240,9 +240,10 @@ theorem isPreconnected_preimage_leafSpaceMk_comp (hc : IsCleanIntersection I J K
 
 omit [FiniteDimensional ℝ E₀] in
 /-- **The injective case of the reduced Lagrangian.** Let `f` be a coisotropic immersion of a
-second countable manifold `N`, with `dim N ≤ dim M`, whose characteristic foliation is regular
-with Hausdorff leaf space, `g` a Lagrangian immersion, and `c` a clean intersection of `f` and `g`
-from a boundaryless manifold `C`, such that every fibre of `leafSpaceMk ∘ c` is
+second countable manifold `N`, with `dim N ≤ dim M` (which `Manifold.IsImmersion.finrank_le`
+gives for a nonempty `N`), whose characteristic foliation is regular with Hausdorff leaf space,
+`g` a Lagrangian immersion, and `c` a clean intersection of `f` and `g` from a boundaryless
+manifold `C`, such that every fibre of `leafSpaceMk ∘ c` is
 preconnected. Let `τ` be a nondegenerate two-form on the leaf space whose pullback to `N` is
 `f^* σ`. Then the image of `range c` in the leaf space is the range of an injective Lagrangian
 immersion for `τ` from a Hausdorff, second countable manifold in the universe of `C`, modelled on
@@ -294,8 +295,9 @@ theorem isInjectiveLagrangianImmersionRange_leafSpaceMk_image
 omit [FiniteDimensional ℝ E₀] in
 /-- **Clean reduction of a Lagrangian immersion by a coisotropic one.** Let `f` be a coisotropic
 immersion, with regular characteristic foliation, of a second countable manifold `N` whose model
-has dimension at most that of `M` (so that `N` has a codimension, as for a submanifold), `g` a
-Lagrangian immersion, and `c` a clean intersection of `f` and `g` from a boundaryless manifold `C`.
+has dimension at most that of `M` (so that `N` has a codimension, as for a submanifold; for a
+nonempty `N` this follows from `Manifold.IsImmersion.finrank_le`), `g` a Lagrangian immersion,
+and `c` a clean intersection of `f` and `g` from a boundaryless manifold `C`.
 Let `τ` be a nondegenerate two-form on the leaf space whose pullback to `N` is `f^* σ`, and write
 `r = dim P - (dim M - dim N)`. Then:
 
@@ -341,8 +343,9 @@ theorem isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injectiv
 
 omit [FiniteDimensional ℝ E₀] in
 /-- **The injective case for an embedded coisotropic submanifold.** Let `f` be a coisotropic
-embedding of a second countable manifold `N`, with `dim N ≤ dim M`, whose characteristic
-foliation is regular with Hausdorff leaf space, `g` a Lagrangian immersion, and `c` a
+embedding of a second countable manifold `N`, with `dim N ≤ dim M` (which
+`Manifold.IsImmersion.finrank_le` gives for a nonempty `N`), whose characteristic foliation is
+regular with Hausdorff leaf space, `g` a Lagrangian immersion, and `c` a
 clean intersection of `f` and `g` from a boundaryless manifold `C`. Suppose that for every leaf
 `b` the set `range g ∩ f '' (leafSpaceMk ⁻¹' {b})`, the part of the image of `g` on the image of
 that leaf, is preconnected in `M`. Let `τ` be a nondegenerate two-form on the leaf space whose
