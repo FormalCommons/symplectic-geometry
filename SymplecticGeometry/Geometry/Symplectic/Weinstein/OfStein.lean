@@ -702,7 +702,7 @@ theorem mfderiv_dCLiouvilleField_of_eq_comp (hhol : MDifferentiable 𝓘(ℂ, E)
     (hbij : Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E') h x)) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x (dCLiouvilleField φ x) = dCLiouvilleField ψ (h x) := by
   have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E') ∞ h := hhol.contMDiff
-  have hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h := by simpa using hc.restrictScalars ℝ
+  have hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h := hhol.contMDiff_real
   -- `φ = ψ ∘ h` is strictly plurisubharmonic at `x`, so the flat map of `ω_φ` is invertible.
   have hφx : IsManifoldStrictlyPlurisubharmonicAt E φ x := by
     rw [hφ]
