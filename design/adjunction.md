@@ -93,10 +93,10 @@ Smoothness is Tau Ceti's too. With the bundle structure that Tau Ceti installs
 locally (`normalSpaceFiberBundle`, `normalSpaceVectorBundle`,
 `normalSpaceContMDiffVectorBundle`, with model `P` and
 `hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E'`), Tau Ceti's
-`TauCeti.SmoothEmbedding.normalComplexStructureAt`
+`TauCeti.SmoothEmbedding.normalComplexStructure`
 (`Geometry/Symplectic/Manifold/AlmostComplex/NormalBundle.lean`), the same
 endomorphism of each normal space, is a smooth section of the endomorphism
-bundle (`contMDiff_normalComplexStructureAt_hom_bundle`). The library bundles
+bundle (`contMDiff_normalComplexStructure`). The library bundles
 it as a
 `SymplecticGeometry.Bundle.ContMDiffComplexStructure` on the normal bundle,
 so all of *Symplectic vector bundles*' API applies to it; its

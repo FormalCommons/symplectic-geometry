@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.DimensionOne
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Multiple
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.FirstChernClass
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
@@ -56,8 +57,9 @@ exceptional divisor with the complex structure induced by `J̃`, with complex mo
 * `SymplecticGeometry.Blowup.firstChernClass_restrict_divisor`: on the exceptional divisor,
   `c₁(T Blowup c, J̃)` restricts to `n • h`. The divisor is a pseudoholomorphic embedding of
   `ℙ ℂ (Fin (n + 1) → ℂ)`, so the restriction is `c₁(Tℙ) + c₁(ν)`
-  (`TauCeti.SmoothEmbedding.firstChernClass_pullback_eq_add`), with `c₁(Tℙ) = (n + 1) h`
-  (`Projectivization.firstChernClass_ofComplexManifold`) and `c₁(ν) = -h` by the result above.
+  (`TauCeti.SmoothEmbedding.firstChernClass_add_firstChernClass_normal_eq_singularCohomologyMap`),
+  with `c₁(Tℙ) = (n + 1) h` (`Projectivization.firstChernClass_ofComplexManifold`) and
+  `c₁(ν) = -h` by the result above.
 * `SymplecticGeometry.Blowup.firstChernClass_tangent`: the formula
   `c₁(T Blowup c, J̃) = π^* c₁(TM, J) - n e`, where `e` is
   `SymplecticGeometry.Blowup.exceptionalClass` and Lean's `n` is the complex dimension of `M`
@@ -201,12 +203,12 @@ theorem firstChernClass_normalComplexStructure_divisorRealEmbedding {hn : (∞ :
 
 /-! ### The tangent bundle of the blowup along the exceptional divisor -/
 
-/-- **The first Chern class of the blowup on the exceptional divisor.** The pull-back along the
-exceptional divisor `divisorRealEmbedding c` of the first Chern class of the complex tangent
-bundle of the blowup, with the almost complex structure `J̃ = almostComplexStructure c J hJ` and
-the complex model `G`, is `n • h` in integral cohomology, with `h` the hyperplane class of
-`ℙ ℂ (Fin (n + 1) → ℂ)`. -/
-theorem firstChernClass_restrict_divisor :
+/-- **The first Chern class of the blowup on the exceptional divisor.** For `M` Hausdorff and
+σ-compact, the pull-back along the exceptional divisor `divisorRealEmbedding c` of the first
+Chern class of the complex tangent bundle of the blowup, with the almost complex structure
+`J̃ = almostComplexStructure c J hJ` and the complex model `G`, is `n • h` in integral
+cohomology, with `h` the hyperplane class of `ℙ ℂ (Fin (n + 1) → ℂ)`. -/
+theorem firstChernClass_restrict_divisor [T2Space M] [SigmaCompactSpace M] :
     ((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).hom
         (TopCat.singularCohomologyMap
           (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩)
@@ -215,13 +217,10 @@ theorem firstChernClass_restrict_divisor :
       (n : ℤ) • Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
   have := Complex.fact_finrank_real_eq_two_mul_finrank (Fin n → ℂ)
   have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
-  have hι : ContinuousMap.ofClass (divisorRealEmbedding c) =
-      ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩ := by
-    ext; simp
   -- `ι^* c₁(T Blowup c) = c₁(Tℙ) + c₁(ν) = (n + 1) h - h`.
-  rw [← hι, (divisorRealEmbedding c).firstChernClass_pullback_eq_add (hn := by simp)
-      (Complex.finrank_real_eq_finrank_pi_succ_sub n)
-      (isPseudoholomorphic_divisorRealEmbedding c J hJ) G (Fin n → ℂ) ℂ,
+  rw [← SmoothEmbedding.firstChernClass_add_firstChernClass_normal_eq_singularCohomologyMap
+      (hn := by simp) (Complex.finrank_real_eq_finrank_pi_succ_sub n)
+      (isPseudoholomorphic_divisorRealEmbedding c J hJ) (Fin n → ℂ) ℂ G (k := ⊤),
     map_add, Projectivization.firstChernClass_ofComplexManifold,
     firstChernClass_normalComplexStructure_divisorRealEmbedding, Nat.cast_succ, add_zsmul,
     one_zsmul, add_neg_cancel_right]
@@ -270,6 +269,7 @@ private theorem firstChernClass_tangent_of_pos (hn0 : 0 < n) :
     (by rw [range_divisorRealEmbedding, TopPair.ofSubset_map]; exact hcompl)
   rw [← exceptionalClass_def] at hm
   -- Step 3: on the divisor, `a` restricts to `n h - n h - 0 = 0` and `m e` to `-m h`.
+  have := ChartedSpace.locallyCompactSpace (Fin (n + 1) → ℂ) M
   have h := congrArg (fun x ↦ ((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).hom
     (TopCat.singularCohomologyMap
       (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩) 2
