@@ -17,7 +17,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
-import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
+import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 import Mathlib.Analysis.Complex.OperatorNorm
 
 /-!
@@ -62,10 +62,11 @@ real Gram product of the real parts plus that of the imaginary parts
 `C^n` vector bundle with no metric needed
 (`SymplecticGeometry.WithHermitianGram.instContMDiffVectorBundle`), and if the Riemannian metric
 is `C^n`, this real inner product is `C^n`
-(`SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`): read in a
-trivialization, it is a sum of real Gram products of `C^n` sections of real forms, which Tau Ceti's
-`ContMDiffAt.alternatingFormInner_bundle` makes `C^n`. The proof follows that of Tau Ceti's
-`TauCeti.alternatingFormRiemannianMetric`. The lemmas of
+(`SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`): on two `C^n` sections
+it is a sum of real Gram products of `C^n` sections of real forms, which Tau Ceti's
+`ContMDiffAt.alternatingFormInner_bundle` makes `C^n`, and Tau Ceti's
+`TauCeti.Manifold.contMDiffAt_bilinearField_of_apply₂` concludes. The proof follows that of Tau
+Ceti's `TauCeti.alternatingFormRiemannianMetric`. The lemmas of
 `SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian` and
 `SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame`, such as Gram–Schmidt for
 the Hermitian products, then apply to the copy; in particular the Hermitian Gram product of two
@@ -646,30 +647,24 @@ instance instIsContMDiffRiemannianBundle :
     TangentBundle.contMDiffVectorBundle
   refine ⟨⟨fun x ↦ innerSL ℝ (E := WithHermitianGram I M k x), fun x ↦ ?_,
     fun _ v w ↦ (innerSL_apply_apply ℝ v w).symm⟩⟩
-  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
-  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt _ _ x
-  -- The real or imaginary part of the form that reads as a constant `c` in `e` is a `C^n`
-  -- section of the bundle of real forms near `x`.
-  have hsec (c : E [⋀^Fin k]→L[ℝ] ℂ) (L : ℂ →L[ℝ] ℝ) :
+  -- The real or imaginary part of a `C^n` section of the copy is a `C^n` section of the bundle
+  -- of real forms, and the real inner product of the copy is the sum of their Gram products.
+  have hpart (L : ℂ →L[ℝ] ℝ) {U : ∀ y, WithHermitianGram I M k y}
+      (hU : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (U y)) x) :
       ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℝ)) n
         (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℝ)
           (E := fun z : M ↦ TangentSpace I z [⋀^Fin k]→L[ℝ] ℝ) y
-          (L.compContinuousAlternatingMap (e.symm y c))) x := by
-    have h := (TauCeti.Manifold.contMDiffOn_symm_baseSet (I := I) (e := e) (n := n) c).contMDiffAt
-      (e.open_baseSet.mem_nhds hx)
-    exact (Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial
-      (F₁ := E) (V := TangentSpace I) (ι := Fin k) L).contMDiffAt.comp x h
-  rw [contMDiffAt_hom_bundle]
-  refine ⟨contMDiffAt_id, TauCeti.contMDiffAt_clm_apply.2 fun u ↦
-    TauCeti.contMDiffAt_clm_apply.2 fun w ↦ ?_⟩
-  refine (((hsec u reCLM).alternatingFormInner_bundle (hsec w reCLM)).add
-    ((hsec u imCLM).alternatingFormInner_bundle (hsec w imCLM))).congr_of_eventuallyEq ?_
-  filter_upwards [e.open_baseSet.mem_nhds hx] with y hy
-  rw [inCoordinates_apply_eq₂ (F₃ := ℝ) (E₃ := fun _ : M ↦ ℝ) hy hy (by simp)]
-  simp only [e, Trivialization.linearMapAt_apply, Pi.add_apply, Trivial.trivialization_apply,
-    Trivial.fiberBundle_trivializationAt', Trivial.trivialization_baseSet, Set.mem_univ,
-    ↓reduceIte]
-  exact real_inner_eq (I := I) y _ _
+          (L.compContinuousAlternatingMap (U y))) x :=
+    (Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial
+      (F₁ := E) (V := TangentSpace I) (ι := Fin k) L).contMDiffAt.comp x hU
+  exact TauCeti.Manifold.contMDiffAt_bilinearField_of_apply₂ fun U W hU hW ↦
+    (((hpart reCLM hU).alternatingFormInner_bundle (hpart reCLM hW)).add
+      ((hpart imCLM hU).alternatingFormInner_bundle (hpart imCLM hW))).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y ↦ by
+        beta_reduce
+        rw [Pi.add_apply, innerSL_apply_apply]
+        exact real_inner_eq (I := I) y _ _)
 
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` within `s` at `x` is `C^n` within `s` at `x`. -/

@@ -1252,12 +1252,13 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   sections `s : Fin k × Fin 2 → ∀ y, V y` forming a $C^n$ local frame on `W`
   (Mathlib's `IsLocalFrameOn`) that is a Darboux basis of
   `hω.symplecticFormAt y` (Tau Ceti's `TauCeti.SymplecticForm.IsDarbouxBasis`,
-  in the book's normalization) at every `y ∈ W`. Route: extend a Darboux
-  basis of $V_x$ to local sections $a_i,b_i$, constant in a trivialization,
-  and run a symplectic Gram–Schmidt on them: where $c=\omega(a_1,b_1)\ne0$,
-  keep $a_1$ and $c^{-1}b_1$, and project the other sections by
-  $v\mapsto v-\omega(v,c^{-1}b_1)a_1+\omega(v,a_1)c^{-1}b_1$, which fixes them
-  at $x$. No metric, complex structure or ODE is needed.
+  in the book's normalization) at every `y ∈ W`. Route: Tau Ceti's
+  `Bundle.Trivialization.exists_contMDiffOn_bilinear_symm_apply_eq`, for
+  `ε = -1` and the flat map `ContMDiffTwoForm.flat`, gives a $C^n$ family `P`
+  of operators of `F` in which `ω`, read in the trivialization `e` at `x`, has
+  constant coefficients; a Darboux basis $b_0$ of $V_x$ then gives the
+  sections `y ↦ e.symm y (P y (e b₀ₚ))`, Darboux on a neighbourhood of `x`.
+  No metric, complex structure or ODE is needed.
 - `IsNondegenerate.exists_trivialization_isSymplectomorphism`: for a symplectic
   form `σ` on the model fibre `F`, every point lies in the base set of a
   trivialization in the $C^n$ maximal atlas whose fibre maps carry

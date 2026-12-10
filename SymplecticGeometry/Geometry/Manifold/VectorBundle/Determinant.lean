@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Determinant
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
@@ -40,8 +39,8 @@ determinant lines. In the charts at a point it multiplies the coordinate by the 
 (`contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars`), so the factor is `C^n` and
 vanishes nowhere, and its inverse is `C^n` too. A fibrewise map that is a `C^n` family of linear
 maps in the trivializations at each point is `C^n`
-(`Bundle.contMDiff_bundleMap_of_coordinates`, which generalizes Tau Ceti's
-`TauCeti.contMDiff_bundleMap_of_constant_coordinates`), so the transport and its inverse are `C^n`.
+(Tau Ceti's `TauCeti.contMDiff_bundleMap_of_contMDiffAt_coordinates`), so the transport and its
+inverse are `C^n`.
 Neither bundle needs a `C^n` structure for this.
 
 For a line bundle, Tau Ceti identifies the determinant line with the bundle itself
@@ -157,7 +156,7 @@ theorem contMDiff_congrModelHomeomorph (e : ∀ x, E x ≃L[𝕜'] E' x)
     (he : ContMDiff (I.prod 𝓘(𝕜, G)) (I.prod 𝓘(𝕜, G')) n
       (fun p : TotalSpace G E ↦ TotalSpace.mk' G' p.proj (e p.proj p.snd))) :
     ContMDiff (I.prod 𝓘(𝕜, 𝕜')) (I.prod 𝓘(𝕜, 𝕜')) n (congrModelHomeomorph e he.continuous) := by
-  refine (Bundle.contMDiff_bundleMap_of_coordinates (IB := I) (n := n)
+  refine (TauCeti.contMDiff_bundleMap_of_contMDiffAt_coordinates (IB := I) (n := n)
     (fun x ↦ congrModelEquiv (F₁ := G) (F' := G') e x) fun a ↦ ?_).congr
       (congrModelHomeomorph_apply e he.continuous)
   obtain ⟨s, hs, hs'⟩ := exists_contMDiffAt_chartCoord_congrModelEquiv e he a
@@ -177,7 +176,7 @@ theorem contMDiff_congrModelHomeomorph_symm (e : ∀ x, E x ≃L[𝕜'] E' x)
       (fun p : TotalSpace G E ↦ TotalSpace.mk' G' p.proj (e p.proj p.snd))) :
     ContMDiff (I.prod 𝓘(𝕜, 𝕜')) (I.prod 𝓘(𝕜, 𝕜')) n
       (congrModelHomeomorph e he.continuous).symm := by
-  refine (Bundle.contMDiff_bundleMap_of_coordinates (IB := I) (n := n)
+  refine (TauCeti.contMDiff_bundleMap_of_contMDiffAt_coordinates (IB := I) (n := n)
     (fun x ↦ (congrModelEquiv (F₁ := G) (F' := G') e x).symm) fun a ↦ ?_).congr
       (congrModelHomeomorph_symm_apply e he.continuous)
   obtain ⟨s, hs, hs'⟩ := exists_contMDiffAt_chartCoord_congrModelEquiv e he a

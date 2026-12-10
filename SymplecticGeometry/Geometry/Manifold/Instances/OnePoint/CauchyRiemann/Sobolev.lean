@@ -337,10 +337,9 @@ theorem contDiffOn_chartZeroOrder_twistOneConnection_apply_one
     (A : FiniteBundleAtlas ℂ (OnePoint ℂ) ℂ (twistCore (𝕜 := ℂ) 1).Fiber) (i : Fin A.n) :
     ContDiffOn ℝ ∞ (fun z ↦ A.chartZeroOrder twistOneConnection i z 1)
       ((A.chart i).target ∩ (A.chart i).symm ⁻¹' (A.triv i).baseSet) := by
-  have := isCovariantDerivativeOn_twistOneConnection.contDiffOn_chartZeroOrder_of_isOpen A
-    (contMDiffCovariantDerivativeOn_twistOneConnection ⊤) isOpen_univ i
-  rw [inter_univ] at this
-  exact this.clm_apply contDiffOn_const
+  exact ((isCovariantDerivativeOn_twistOneConnection.mono (subset_univ _)).contDiffOn_chartZeroOrder
+    (A := A) (i := i) (contMDiffCovariantDerivativeOn_twistOneConnection ⊤)).clm_apply
+    contDiffOn_const
 
 /-- In a chart `i` of a finite bundle atlas `A` of `𝒪(1)`, the zeroth-order term of
 `twistOneConnection` at a point of the chart image is complex linear in the fibre value:

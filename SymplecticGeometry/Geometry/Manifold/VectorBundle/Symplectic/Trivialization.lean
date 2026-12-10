@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
 import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
+import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Frame
+import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
 /-!
 # Local Darboux frames of a symplectic vector bundle
@@ -35,24 +37,21 @@ structure group of `(V, ω)` reduces to the linear symplectic group.
 
 ## Implementation notes
 
-The local Darboux frames come from a symplectic Gram–Schmidt process run on sections, as in the
-inductive proof of McDuff–Salamon, Theorem 2.1.3. A Darboux basis of the fibre at the given point
-is extended to sections `aᵢ`, `bᵢ` that are constant in a trivialization. Where
-`c = ω(a₁, b₁)` does not vanish, `a₁` and `c⁻¹ b₁` satisfy the Darboux relations, and the other
-sections are projected to their `ω`-orthogonal complement by
-`v ↦ v - ω(v, c⁻¹ b₁) a₁ + ω(v, a₁) c⁻¹ b₁` (Tau Ceti's
-`LinearMap.BilinForm.IsAlt.sub_smul_add_smul_mem_orthogonal_span_pair`). This changes nothing
-at the given point, and the process goes on with the projected sections. Each step uses only
-sums, products with smooth functions and the inverse of a nonvanishing smooth function, so it
-needs neither a bundle metric nor a partition of unity, and works over any base. The
-trivializations are Tau Ceti's frame trivializations `IsLocalFrameOn.trivialization`. The
+The local Darboux sections come from Tau Ceti's
+`Bundle.Trivialization.exists_contMDiffOn_bilinear_symm_apply_eq`, applied with `ε = -1` to the
+flat map `ContMDiffTwoForm.flat` of `ω`, a `Cⁿ` section of the bundle of continuous bilinear forms.
+In the trivialization `e` at the given point `x₀`, it gives a `Cⁿ` family `P` of operators of the
+model fibre in which `ω` has the coefficients it has at `x₀`. A Darboux basis `b₀` of the fibre at
+`x₀` then gives the sections `y ↦ e.symm y (P y (e b₀ₚ))`, which satisfy the Darboux relations
+near `x₀`. This needs neither a bundle metric nor a partition of unity, and works over any base.
+The trivializations are Tau Ceti's frame trivializations `IsLocalFrameOn.trivialization`. The
 symplectic frames do not go through them: they come from the Darboux sections through
 `ContMDiffTwoForm.exists_isSymplecticFrameOn_of_darboux`.
 
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
-  Theorem 2.1.3, Exercise 2.6.2 and Theorem 2.6.3
+  Exercise 2.6.2 and Theorem 2.6.3
 -/
 
 public section
@@ -91,109 +90,6 @@ theorem IsNondegenerate.isSymplectomorphism_coordChangeL (hω : ω.IsNondegenera
   rw [Trivialization.coe_coordChangeL' e e' hy]
   exact he.symm.trans he'
 
-/-! ### Symplectic Gram–Schmidt near a point -/
-
-/-- **Symplectic Gram–Schmidt near a point.** Let `a i`, `b i` (`i : Fin k`) be sections that are
-`Cⁿ` on an open set `W ∋ x₀` and satisfy the Darboux relations of `ω` at `x₀`. Then there is an
-open `U ⊆ W` containing `x₀` with sections `a' i`, `b' i` that are `Cⁿ` on `U`, satisfy the Darboux
-relations of `ω_y` at every `y ∈ U`, and are `ω_y`-orthogonal to every vector that is
-`ω_y`-orthogonal to all `a i y` and `b i y`. -/
-private theorem exists_darboux_sections (ω : ContMDiffTwoForm I n F V) {k : ℕ} {W : Set M}
-    (hW : IsOpen W) {x₀ : M} (hx₀ : x₀ ∈ W) {a b : Fin k → ∀ y, V y}
-    (ha : ∀ i, CMDiff[W] n (T% (a i))) (hb : ∀ i, CMDiff[W] n (T% (b i)))
-    (haa : ∀ i j, ω.bilinFormAt x₀ (a i x₀) (a j x₀) = 0)
-    (hbb : ∀ i j, ω.bilinFormAt x₀ (b i x₀) (b j x₀) = 0)
-    (hab : ∀ i j, ω.bilinFormAt x₀ (a i x₀) (b j x₀) = if i = j then 1 else 0) :
-    ∃ U ⊆ W, IsOpen U ∧ x₀ ∈ U ∧ ∃ a' b' : Fin k → ∀ y, V y,
-      (∀ i, CMDiff[U] n (T% (a' i))) ∧ (∀ i, CMDiff[U] n (T% (b' i))) ∧ ∀ y ∈ U,
-        (∀ i j, ω.bilinFormAt y (a' i y) (a' j y) = 0) ∧
-        (∀ i j, ω.bilinFormAt y (b' i y) (b' j y) = 0) ∧
-        (∀ i j, ω.bilinFormAt y (a' i y) (b' j y) = if i = j then 1 else 0) ∧
-        ∀ w : V y, (∀ i, ω.bilinFormAt y w (a i y) = 0 ∧ ω.bilinFormAt y w (b i y) = 0) →
-          ∀ i, ω.bilinFormAt y w (a' i y) = 0 ∧ ω.bilinFormAt y w (b' i y) = 0 := by
-  induction k generalizing W with
-  | zero =>
-    exact ⟨W, subset_rfl, hW, hx₀, a, b, ha, hb, fun _ _ ↦
-      ⟨finZeroElim, finZeroElim, finZeroElim, fun _ _ ↦ finZeroElim⟩⟩
-  | succ k ih =>
-    have hskew (y : M) (u v : V y) : ω.bilinFormAt y u v = -ω.bilinFormAt y v u :=
-      (LinearMap.IsAlt.neg (ω.isAlt_bilinFormAt y) v u).symm
-    have hself (y : M) (u : V y) : ω.bilinFormAt y u u = 0 := (ω.isAlt_bilinFormAt y).self_eq_zero u
-    -- Normalize `b 0` against `a 0` where `c = ω(a 0, b 0)` does not vanish.
-    set c : M → ℝ := fun y ↦ ω.bilinFormAt y (a 0 y) (b 0 y)
-    have hc : CMDiff[W] n c := ω.contMDiffOn_bilinFormAt (ha 0) (hb 0)
-    have hc₀ : c x₀ = 1 := by simpa only [↓reduceIte] using hab 0 0
-    set W₀ := W ∩ c ⁻¹' {0}ᶜ
-    have hW₀ : IsOpen W₀ := hc.continuousOn.isOpen_inter_preimage hW isOpen_compl_singleton
-    have hx₀W₀ : x₀ ∈ W₀ := ⟨hx₀, by simp [hc₀]⟩
-    have hW₀W : W₀ ⊆ W := inter_subset_left
-    set β : ∀ y, V y := (fun y ↦ (c y)⁻¹) • b 0 with hβ_def
-    have hβ : CMDiff[W₀] n (T% β) :=
-      ((hc.mono hW₀W).inv₀ fun y hy ↦ hy.2).smul_section ((hb 0).mono hW₀W)
-    have haβ (y : M) (hy : y ∈ W₀) : ω.bilinFormAt y (a 0 y) (β y) = 1 := by
-      simp only [hβ_def, Pi.smul_apply', map_smul, smul_eq_mul]
-      exact inv_mul_cancel₀ hy.2
-    -- Project the other sections to the `ω`-orthogonal complement of `a 0`, `β`, by Tau Ceti's
-    -- projection for the pair `β`, `a 0`.
-    set P : (∀ y, V y) → ∀ y, V y := fun v y ↦
-      v y - ω.bilinFormAt y (a 0 y) (v y) • β y + ω.bilinFormAt y (β y) (v y) • a 0 y with hP_def
-    have hP (v : ∀ y, V y) (hv : CMDiff[W] n (T% v)) : CMDiff[W₀] n (T% (P v)) :=
-      ((hv.mono hW₀W).sub_section ((ω.contMDiffOn_bilinFormAt ((ha 0).mono hW₀W)
-        (hv.mono hW₀W)).smul_section hβ)).add_section
-        ((ω.contMDiffOn_bilinFormAt hβ (hv.mono hW₀W)).smul_section ((ha 0).mono hW₀W))
-    have hPmem (v : ∀ y, V y) (y : M) (hy : y ∈ W₀) :
-        ω.bilinFormAt y (β y) (P v y) = 0 ∧ ω.bilinFormAt y (a 0 y) (P v y) = 0 :=
-      LinearMap.BilinForm.mem_orthogonal_span_pair_iff.1
-        ((ω.isAlt_bilinFormAt y).sub_smul_add_smul_mem_orthogonal_span_pair (haβ y hy) (v y))
-    have hPa (v : ∀ y, V y) (y : M) (hy : y ∈ W₀) : ω.bilinFormAt y (P v y) (a 0 y) = 0 :=
-      (ω.isAlt_bilinFormAt y).eq_iff.1 (hPmem v y hy).2
-    have hPβ (v : ∀ y, V y) (y : M) (hy : y ∈ W₀) : ω.bilinFormAt y (P v y) (β y) = 0 :=
-      (ω.isAlt_bilinFormAt y).eq_iff.1 (hPmem v y hy).1
-    have hPorth (v : ∀ y, V y) (y : M) (w : V y) (hwa : ω.bilinFormAt y w (a 0 y) = 0)
-        (hwb : ω.bilinFormAt y w (b 0 y) = 0) (hwv : ω.bilinFormAt y w (v y) = 0) :
-        ω.bilinFormAt y w (P v y) = 0 := by
-      simp [-bilinFormAt_apply, hP_def, hβ_def, hwa, hwb, hwv]
-    have hPx₀ (v : ∀ y, V y) (hav : ω.bilinFormAt x₀ (a 0 x₀) (v x₀) = 0)
-        (hbv : ω.bilinFormAt x₀ (b 0 x₀) (v x₀) = 0) : P v x₀ = v x₀ := by
-      simp [-bilinFormAt_apply, hP_def, hβ_def, hav, hbv]
-    -- At `x₀` the projection changes none of the remaining sections.
-    have hPa₀ (i : Fin k) : P (a i.succ) x₀ = a i.succ x₀ := by
-      refine hPx₀ _ (haa _ _) ?_
-      rw [hskew, hab i.succ 0]
-      simp [Fin.succ_ne_zero]
-    have hPb₀ (i : Fin k) : P (b i.succ) x₀ = b i.succ x₀ :=
-      hPx₀ _ (by simpa [(Fin.succ_ne_zero i).symm] using hab 0 i.succ) (hbb _ _)
-    obtain ⟨U, hUW₀, hU, hx₀U, a'', b'', ha'', hb'', hrel⟩ :=
-      ih hW₀ hx₀W₀ (a := fun i ↦ P (a i.succ)) (b := fun i ↦ P (b i.succ))
-        (fun i ↦ hP _ (ha _)) (fun i ↦ hP _ (hb _))
-        (fun i j ↦ by simpa [hPa₀] using haa i.succ j.succ)
-        (fun i j ↦ by simpa [hPb₀] using hbb i.succ j.succ)
-        (fun i j ↦ by simpa [hPa₀, hPb₀] using hab i.succ j.succ)
-    refine ⟨U, hUW₀.trans hW₀W, hU, hx₀U, Fin.cons (a 0) a'', Fin.cons β b'', ?_, ?_,
-      fun y hy ↦ ?_⟩
-    · exact Fin.cases (by simpa using (ha 0).mono (hUW₀.trans hW₀W)) (by simpa using ha'')
-    · exact Fin.cases (by simpa using hβ.mono hUW₀) (by simpa using hb'')
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := hrel y hy
-    have hyW₀ := hUW₀ hy
-    -- `a 0` and `β` are orthogonal to the new sections.
-    have hao := h₄ (a 0 y) fun i ↦ ⟨by rw [hskew, hPa _ _ hyW₀, neg_zero],
-      by rw [hskew, hPa _ _ hyW₀, neg_zero]⟩
-    have hβo := h₄ (β y) fun i ↦ ⟨by rw [hskew, hPβ _ _ hyW₀, neg_zero],
-      by rw [hskew, hPβ _ _ hyW₀, neg_zero]⟩
-    refine ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_, fun w hw i ↦ ?_⟩
-    · cases i using Fin.cases <;> cases j using Fin.cases <;>
-        simp [hself, h₁, (hao _).1, hskew y (a'' _ y) (a 0 y)]
-    · cases i using Fin.cases <;> cases j using Fin.cases <;>
-        simp [hself, h₂, (hβo _).2, hskew y (b'' _ y) (β y)]
-    · cases i using Fin.cases <;> cases j using Fin.cases <;>
-        simp [haβ y hyW₀, h₃, (hao _).2, hskew y (a'' _ y) (β y), (hβo _).1, Fin.succ_ne_zero,
-          (Fin.succ_ne_zero _).symm]
-    · cases i using Fin.cases with
-      | zero => simp [hβ_def, (hw 0).1, (hw 0).2]
-      | succ i =>
-        simpa using h₄ w (fun j ↦ ⟨hPorth _ y w (hw 0).1 (hw 0).2 (hw j.succ).1,
-          hPorth _ y w (hw 0).1 (hw 0).2 (hw j.succ).2⟩) i
-
 /-! ### Local Darboux frames -/
 
 variable [FiniteDimensional ℝ F] [ContMDiffVectorBundle n F V I]
@@ -208,32 +104,40 @@ theorem IsNondegenerate.exists_local_darboux_sections (hω : ω.IsNondegenerate)
         ∀ y ∈ U, (∀ i j, ω.bilinFormAt y (a i y) (a j y) = 0) ∧
           (∀ i j, ω.bilinFormAt y (b i y) (b j y) = 0) ∧
           ∀ i j, ω.bilinFormAt y (a i y) (b j y) = if i = j then 1 else 0 := by
-  classical
-  have hB (y : M) (u v : V y) : hω.symplecticFormAt y u v = ω.bilinFormAt y u v := by
-    rw [symplecticFormAt_apply, bilinFormAt_apply]
   have := VectorBundle.finiteDimensional ℝ F V
-  -- A Darboux basis `b₀` of the fibre at `x₀`, extended to sections `L` that are constant in a
-  -- trivialization `e` at `x₀`.
+  -- A Darboux basis `b₀` of the fibre at `x₀`.
   obtain ⟨k, b₀, hb₀⟩ := (hω.symplecticFormAt x₀).exists_isDarbouxBasis
   have hk : finrank ℝ F = 2 * k := by
     rw [← VectorBundle.finrank_eq ℝ F V x₀, finrank_eq_card_basis b₀]
     simp [mul_comm]
+  -- In the trivialization `e` at `x₀`, Tau Ceti's frames with constant coefficients give a `Cⁿ`
+  -- family `P` of operators of `F` in which `ω` reads as it does at `x₀`.
   set e := trivializationAt F V x₀
   have hx₀ : x₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
-  set L := e.localFrame (b₀.map (e.linearEquivAt ℝ x₀ hx₀))
-  have hL := e.isLocalFrameOn_localFrame_baseSet I n (b₀.map (e.linearEquivAt ℝ x₀ hx₀))
-  have hLx₀ (p : Fin k × Fin 2) : L p x₀ = b₀ p := by
-    simp [L, e.localFrame_apply_of_mem_baseSet _ hx₀, Trivialization.basisAt,
-      e.symm_apply_apply_mk hx₀]
-  -- Symplectic Gram–Schmidt turns `L` into sections with the Darboux relations near `x₀`.
-  obtain ⟨U, -, hU, hx₀U, a, b, ha, hb, hrel⟩ :=
-    exists_darboux_sections ω e.open_baseSet hx₀ (a := fun i ↦ L (i, 0)) (b := fun i ↦ L (i, 1))
-      (fun _ ↦ hL.contMDiffOn _) (fun _ ↦ hL.contMDiffOn _)
-      (fun i j ↦ by simpa only [hLx₀, hB] using hb₀.apply_fst_fst i j)
-      (fun i j ↦ by simpa only [hLx₀, hB] using hb₀.apply_snd_snd i j)
-      (fun i j ↦ by simpa only [hLx₀, hB] using hb₀.apply_fst_snd i j)
-  exact ⟨U, hU, hx₀U, k, hk, a, b, ha, hb, fun y hy ↦
-    (hrel y hy).imp_right fun h ↦ h.imp_right And.left⟩
+  have hflat (y : M) (u v : V y) : ω.flat y u v = ω.bilinFormAt y u v := by
+    rw [flat_apply, bilinFormAt_apply]
+  have hinj : Function.Injective (ω.flat x₀) := by
+    refine (injective_iff_map_eq_zero (ω.flat x₀)).2 fun u hu ↦
+      isNondegenerate_iff_separatingLeft.1 hω x₀ u fun w ↦ ?_
+    rw [← flat_apply, hu, zero_apply]
+  obtain ⟨U, hU, hx₀U, hUe, P, -, hP, -, -, hPω⟩ :=
+    e.exists_contMDiffOn_bilinear_symm_apply_eq ω.contMDiff_flat.contMDiffOn (-1)
+      (fun y _ u v ↦ by
+        rw [hflat, hflat, neg_one_mul, ← LinearMap.IsAlt.neg (ω.isAlt_bilinFormAt y)]) hx₀ hinj
+  -- The sections `y ↦ e.symm y (P y (e b₀ₚ))` satisfy at every point of `U` the relations of
+  -- `b₀` at `x₀`.
+  set s : Fin k × Fin 2 → ∀ y, V y := fun p y ↦ e.symm y (P y (e ⟨x₀, b₀ p⟩).2)
+  have hs (p : Fin k × Fin 2) : CMDiff[U] n (T% (s p)) :=
+    e.contMDiffOn_section_symm hUe (hP.clm_apply contMDiffOn_const)
+  have hrel (y : M) (hy : y ∈ U) (p q : Fin k × Fin 2) :
+      ω.bilinFormAt y (s p y) (s q y) = hω.symplecticFormAt x₀ (b₀ p) (b₀ q) := by
+    rw [← hflat, hPω y hy, e.symm_apply_apply_mk hx₀, e.symm_apply_apply_mk hx₀, hflat,
+      symplecticFormAt_apply, bilinFormAt_apply]
+  refine ⟨U, hU, hx₀U, k, hk, fun i ↦ s (i, 0), fun i ↦ s (i, 1), fun _ ↦ hs _, fun _ ↦ hs _,
+    fun y hy ↦ ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩⟩
+  · rw [hrel y hy, hb₀.apply_fst_fst]
+  · rw [hrel y hy, hb₀.apply_snd_snd]
+  · rw [hrel y hy, hb₀.apply_fst_snd]
 
 /-- **Local Darboux frames.** For a nondegenerate `Cⁿ` two-form `ω` on a bundle of finite rank,
 every point `x₀` has an open neighbourhood `U` with a `Cⁿ` local frame
