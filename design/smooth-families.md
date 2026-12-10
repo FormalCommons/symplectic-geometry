@@ -493,8 +493,8 @@ Named like Tau Ceti's file; in `TauCeti`.
   `SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction`; with the
   corollary `IsSmoothlyContractible.exists_isSmoothFamily_mextDerivₗ_eq`.
 - `SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex`, the
-  parametric radial primitives, through `StarConvex.lineContraction` of
-  `DeRham/GoodCover/Basic.lean`: they also vanish at each point where the
+  parametric radial primitives, through Tau Ceti's `StarConvex.opensContraction`:
+  they also vanish at each point where the
   form vanishes along the segment from the centre, and are `0` where the form
   is. *Isotopy extension* uses them for the ball extension. The file imports
   `SmoothFamily/HomotopyOperator.lean` and `DeRham/GoodCover/Basic.lean`.

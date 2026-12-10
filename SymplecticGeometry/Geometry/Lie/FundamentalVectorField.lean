@@ -73,6 +73,9 @@ first statement: a map `f : M → N` with `f (x • g) = g • f x`, from a righ
 sends the right fundamental vector field of `ξ` at `x` to the fundamental vector field of `ξ` at
 `f x`. Its proof is that of Tau Ceti's
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`, the case of two right actions.
+When a left action on `M` is given by the maps of a right one, `g • x = op g • x`, as a commutative
+group can act, the two have the same fundamental vector fields
+(`TauCeti.fundamentalVectorField_eq_rightFundamentalVectorField`).
 
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` treats the power maps of any
 Lie group `G`, commutative or not: a map with `f (x • g) = f x • g ^ k` multiplies the right
@@ -333,6 +336,20 @@ theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul {f : M → N}
   have hcomp : (f ∘ fun g : G ↦ op g • x) = fun g : G ↦ g • f x := funext hfx
   rw [fundamentalVectorField_apply, rightFundamentalVectorField_apply, ← hcomp]
   exact (mfderiv_comp_apply_of_eq (1 : G) hf horbit (by simp) ξ).symm
+
+/-- **A left action by the maps of a right action has its fundamental vector fields.** If `G`
+acts on `M` on the left and on the right by the same maps, `op g • x = g • x` for every `g`
+(`IsCentralScalar G M`), then the fundamental vector field of `ξ` for the left action is the
+right fundamental vector field of `ξ`. -/
+theorem fundamentalVectorField_eq_rightFundamentalVectorField [MulAction G M]
+    [IsCentralScalar G M] (ξ : GroupLieAlgebra I G) :
+    fundamentalVectorField I' ξ =
+      (rightFundamentalVectorField I' ξ : ∀ x : M, TangentSpace I' x) := by
+  funext x
+  have h : (fun g : G ↦ g • x) = fun g ↦ op g • x := funext fun g ↦ (op_smul_eq_smul g x).symm
+  rw [fundamentalVectorField_apply, rightFundamentalVectorField_apply, h]
+  -- the two sides differ only in the point `1 • x` or `x` whose tangent space, `E'`, holds them
+  rfl
 
 end TauCeti
 

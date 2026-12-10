@@ -458,6 +458,27 @@ theorem proj𝔪_groupLieAlgebraMap_subtype (κ : GroupLieAlgebra 𝓘(ℝ, F) K
   -- The zeros of `𝔪` and of `𝔪E` agree by definition.
   rfl
 
+/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` is the identity on `𝔪`. -/
+@[simp]
+theorem proj𝔪_coe (m : D.𝔪) : D.proj𝔪 (m : GroupLieAlgebra I G) = m := by
+  rw [proj𝔪_apply]
+  exact Submodule.projectionOnto_apply_left _ m
+
+/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` vanishes on `𝔥 ⊕ 𝔮`. -/
+theorem proj𝔪_apply_of_mem_sup {ξ} (hξ : ξ ∈ D.𝔥 ⊔ D.𝔮) : D.proj𝔪 ξ = 0 := by
+  rw [proj𝔪_apply, Submodule.projectionOnto_apply_of_mem_right _ hξ]
+  -- The zeros of `𝔪` and of `𝔪E` agree by definition.
+  rfl
+
+/-- `𝔤` is the direct sum of the image of the Lie algebra of `K` and of the image of `𝔪 × 𝔮`
+under `(m, q) ↦ m + q`. -/
+theorem isCompl_range_groupLieAlgebraMap_subtype_range_coprod :
+    IsCompl (LinearMap.range (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap)
+      (LinearMap.range (D.𝔪.subtype.coprod D.𝔮.subtype)) := by
+  rw [D.range_groupLieAlgebraMap_subtype, LinearMap.range_coprod, Submodule.range_subtype,
+    Submodule.range_subtype]
+  exact D.isCompl_𝔥_sup
+
 /-- The differential at `1` of the inclusion `K → G`, as a linear isomorphism of the Lie algebra
 of `K` onto `𝔥`. -/
 def equiv𝔥 : GroupLieAlgebra 𝓘(ℝ, F) K ≃ₗ[ℝ] D.𝔥 :=
@@ -504,6 +525,13 @@ def equivStrongDual𝔪 : A ≃L[ℝ] StrongDual ℝ D.𝔪E :=
 @[simp]
 theorem equivStrongDual𝔪_apply (η : A) (m : D.𝔪) : D.equivStrongDual𝔪 η m = D.equivDual𝔪 η m :=
   (rfl)
+
+/-- `η ∈ A`, read as a continuous linear form on `𝔪` and then as a linear form, is
+`D.equivDual𝔪 η`. -/
+@[simp]
+theorem toLinearMap_equivStrongDual𝔪 (η : A) :
+    (D.equivStrongDual𝔪 η : D.𝔪E →ₗ[ℝ] ℝ) = D.equivDual𝔪 η :=
+  LinearMap.ext (D.equivStrongDual𝔪_apply η)
 
 /-- `η ∈ A ≃ 𝔪*` composed with the projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` is `ι𝔪 η`. -/
 theorem equivStrongDual𝔪_apply_proj𝔪 (η : A) (ξ : GroupLieAlgebra I G) :

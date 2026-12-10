@@ -49,7 +49,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory CartesianMonoidalCategory HomologicalComplex Limits
+open CategoryTheory MonoidalCategory MonObj CartesianMonoidalCategory HomologicalComplex Limits
   AlgebraicTopology
 
 universe w v u
@@ -224,7 +224,7 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
         (ModuleCat.of ℤ (ULift.{0} ℤ)) p a := by
   have hpt := singularHomology₀Section_singularHomologyCrossRel_apply X Y B
     (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p y
-    (ModuleCat.ofHom (ULift.moduleEquiv.symm : ℤ ≃ₗ[ℤ] ULift.{0} ℤ).toLinearMap) a
+    η[ModuleCat.of ℤ (ULift.{0} ℤ)] a
   -- `ρ⁻¹` and the whiskering act on `a ⊗ 1` by definition, and `ULift.up 1 = 1`.
   have hpt' : singularHomologyCrossRel X Y B (ModuleCat.of ℤ (ULift.{0} ℤ))
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p (add_zero p)
@@ -234,7 +234,7 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
     TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h)
   have key : (TopPair.ofSubset B).singularHomologyCoefficientMap
         ((ρ_ (ModuleCat.of ℤ (ULift.{0} ℤ))).inv ≫ (ModuleCat.of ℤ (ULift.{0} ℤ) ◁
-          ModuleCat.ofHom (ULift.moduleEquiv.symm : ℤ ≃ₗ[ℤ] ULift.{0} ℤ).toLinearMap)) p ≫
+          η[ModuleCat.of ℤ (ULift.{0} ℤ)])) p ≫
       TopPair.singularHomologyMap f
         (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p ≫
       (TopPair.ofSubset (fst X Y ⁻¹' B)).singularHomologyCoefficientMap
@@ -244,7 +244,7 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
       TopPair.singularHomologyMap_singularHomologyCoefficientMap, Category.assoc,
       ← TopPair.singularHomologyCoefficientMap_comp_assoc,
       ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc,
-      ← ModuleCat.one_ulift, ← ModuleCat.mul_ulift, MonObj.mul_one, Iso.inv_hom_id,
+      ← ModuleCat.mul_ulift, MonObj.mul_one, Iso.inv_hom_id,
       TopPair.singularHomologyCoefficientMap_id, Category.id_comp]
   rw [hpt']
   exact ConcreteCategory.congr_hom key a

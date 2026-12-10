@@ -437,13 +437,10 @@ theorem exists_grayField [T2Space M] [SigmaCompactSpace M] (hξ : IsContactFamil
       refine ⟨Ioo a b ×ˢ U, prod_mem_nhds (isOpen_Ioo.mem_nhds hab) (U.isOpen.mem_nhds hxU),
         fun p ↦ (Manifold.tangentSpaceProdEquiv p).symm (0, w p), ?_, fun p hp ↦ ?_⟩
       · -- The section is `(0, w)` under the identification `T (ℝ × M) ≃ T ℝ × T M`.
-        -- After `tangentSpaceProdEquiv_symm_apply`, both sides are `⟨p, (0, w p)⟩`, since
-        -- `equivTangentBundleProd` leaves the components of a tangent vector unchanged.
         refine ContMDiffOn.congr (f := fun p ↦ (equivTangentBundleProd 𝓘(ℝ, ℝ) ℝ I M).symm
-          (Bundle.zeroSection ℝ (TangentSpace 𝓘(ℝ, ℝ)) p.1, ⟨p.2, w p⟩)) ?_
-          fun _ _ ↦ by simp only [Manifold.tangentSpaceProdEquiv_symm_apply]; rfl
+          (⟨p.1, 0⟩, ⟨p.2, w p⟩)) ?_ fun p _ ↦ Manifold.mk_tangentSpaceProdEquiv_symm p 0 (w p)
         exact contMDiff_equivTangentBundleProd_symm.comp_contMDiffOn
-          (((Bundle.contMDiff_zeroSection ℝ _).comp contMDiff_fst).contMDiffOn.prodMk
+          ((contMDiff_tangentBundle_mk_zero contMDiff_fst).contMDiffOn.prodMk
             (hw.mono fun p hp ↦ (mem_prod.1 hp).2))
       · obtain ⟨hp₁, hp₂⟩ := mem_prod.1 hp
         have hw' : w p = Manifold.tangentSpaceOpenEquiv ⟨p.2, hp₂⟩
