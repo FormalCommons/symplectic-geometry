@@ -288,10 +288,8 @@ theorem integral_map_fiberInclusionMap_smul_mk_add_map {x b : B}
   -- The fibre inclusion followed by `proj` is constant, so `proj^* y` restricts to zero.
   have hcomp : proj ∘ (A.trivAt x).fiberInclusionMap hb = fun _ ↦ b :=
     funext ((A.trivAt x).proj_fiberInclusionMap hb)
-  rw [map_add, map_smul,
-    ← LinearMap.comp_apply (deRhamCohomology.map ((A.trivAt x).fiberInclusionMap hb) _ 2)
-      (deRhamCohomology.map proj hA.contMDiff_proj 2),
-    ← deRhamCohomology.map_comp, deRhamCohomology.map_congr _ contMDiff_const hcomp,
+  rw [map_add, map_smul, deRhamCohomology.map_map,
+    deRhamCohomology.map_congr _ contMDiff_const hcomp,
     deRhamCohomology.map_const_eq_zero two_ne_zero, LinearMap.zero_apply, add_zero, map_smul,
     hA.integral_map_fiberInclusionMap_mk _ hb, smul_eq_mul, hΘ, mul_one]
 
@@ -506,10 +504,9 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
     contMDiff_const.prodMk contMDiff_id
   set θ := SmoothForm.mpullback (fun y : OnePoint ℂ ↦ (u₀, y)) hι (SmoothForm.mpullback Φ hΦ Θ.val)
   -- `β` pulls back to a form of compact support on `U`, and then on `U × F`.
-  have hγc : IsCompact (tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) γ.val) := by
-    rw [SmoothForm.coe_mpullback]
-    exact RoughForm.isCompact_tsupport_mpullback_of_isInducing (f := (Subtype.val : U → B))
-      Topology.IsInducing.subtypeVal hβc (hβU.trans Subtype.range_coe.ge)
+  have hγc : IsCompact (tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) γ.val) :=
+    (mem_compactlySupportedForms _).1
+      (SmoothForm.mpullback_subtypeVal_mem_compactlySupportedForms hβc hβU)
   have hαc : α ∈ compactlySupportedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 := by
     rw [mem_compactlySupportedForms, SmoothForm.coe_mpullback]
     exact RoughForm.isCompact_tsupport_mpullback isProperMap_fst_of_compactSpace hγc
