@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian
 public import TauCeti.Geometry.Manifold.Instances.Unitary
 import SymplecticGeometry.Analysis.Matrix.RealOrthonormalize
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 
 /-!
 # Smooth local sections of the unitary frame map
@@ -66,12 +67,11 @@ theorem contMDiff_unitaryOfFrame {E H M : Type*} [NormedAddCommGroup E] [NormedS
     (h : ∀ t, (stdForm ι).IsLagrangian
       (LinearMap.range (toEuclideanLin (fromRows (X t) (Y t))))) :
     ContMDiff I (Unitary.model (Matrix ι ι ℂ)) n fun t ↦ unitaryOfFrame (h t) := by
-  let ofReal : Matrix ι ι ℝ →L[ℝ] Matrix ι ι ℂ :=
-    LinearMap.toContinuousLinearMap Complex.ofRealAm.toLinearMap.mapMatrix
   have hF : ContMDiff I 𝓘(ℝ, Matrix ι ι ℂ) n fun t ↦
       (X t).map Complex.ofReal + Complex.I • (Y t).map Complex.ofReal :=
-    (ofReal.contDiff.comp_contMDiff hX).add
-      (((ContinuousLinearMap.lsmul ℝ ℂ Complex.I).comp ofReal).contDiff.comp_contMDiff hY)
+    ((ofRealCLM.contDiff.comp_contMDiff hX).add
+      (((ContinuousLinearMap.lsmul ℝ ℂ Complex.I).comp ofRealCLM).contDiff.comp_contMDiff
+        hY)).congr fun t ↦ by simp
   have hG : ContMDiff I 𝓘(ℝ, Matrix ι ι ℂ) n fun t ↦ GeneralLinearGroup.mkOfDetNeZero _
       (det_ne_zero_of_isLagrangian_range_fromRows (h t)) :=
     ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val <|

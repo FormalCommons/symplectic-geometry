@@ -28,7 +28,8 @@ The function `h` is `χ(r) g₀(φ, r)` at the image under `Ψ` of the point of 
 with polar coordinates `(φ, r)` (`PowerBundle.discBundlePolarPartialDiffeomorph`), for the
 cut-off `χ = TauCeti.linearCutoff (.id ℝ ℝ) (-(r₂ / 4)⁻¹) (r₂ / 2)`, equal to `1` up to `r₂ / 4`
 and to `0` from `r₂ / 2` on, and `0` elsewhere. Its support lies in the compact image of the band
-`0 ≤ r ≤ r₂ / 2`. This is the descent step in the proof of Lemma 7 of Giroux's Section A.
+`0 ≤ r ≤ r₂ / 2`. This is the descent step of the correction near the zero set that takes
+the place of Lemma 7 of Giroux's Section A in the library's proof of his Proposition 5.
 
 When the zero section lies in the source of `Ψ`, compactness of the base gives, for every
 neighbourhood `U` of its image under `Ψ`, a band `|r| < δ` that satisfies the hypothesis on the
@@ -46,7 +47,7 @@ where `h` does not vanish then lies in `U`.
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
-  of Lemma 7.
+  of Proposition 5, where the library replaces Lemma 7 by a correction near the zero set.
 -/
 
 public section

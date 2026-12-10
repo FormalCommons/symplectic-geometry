@@ -45,8 +45,6 @@ viewed as a matrix, is a smooth function of `M`. -/
 theorem contMDiff_coe_realOrthonormalize {k : ℕ∞ω} :
     ContMDiff 𝓘(ℝ, Matrix n n ℂ) 𝓘(ℝ, Matrix n n ℂ) k
       (fun M : GL n ℂ ↦ (realOrthonormalize M : Matrix n n ℂ)) := by
-  let ofReal : Matrix n n ℝ →L[ℝ] Matrix n n ℂ :=
-    LinearMap.toContinuousLinearMap Complex.ofRealAm.toLinearMap.mapMatrix
   have hstar := (starL' ℝ : Matrix n n ℂ ≃L[ℝ] Matrix n n ℂ).contDiff (n := k)
   have hre : ContDiff ℝ k fun W : Matrix n n ℂ ↦ W.map Complex.re := by
     simpa only [coe_reCLM] using (reCLM : Matrix n n ℂ →L[ℝ] Matrix n n ℝ).contDiff
@@ -58,8 +56,8 @@ theorem contMDiff_coe_realOrthonormalize {k : ℕ∞ω} :
     |>.comp_contMDiff hgram fun M ↦
       PosDef.map_re_conjTranspose_mul_self _ (mulVec_injective_of_isUnit M.isUnit)
   refine (contDiff_mul.comp_contMDiff (Units.contMDiff_val.prodMk_space
-    (ofReal.contDiff.comp_contMDiff hpow))).congr fun M ↦ ?_
-  simp [ofReal, coe_realOrthonormalize]
+    (ofRealCLM.contDiff.comp_contMDiff hpow))).congr fun M ↦ ?_
+  simp [coe_realOrthonormalize]
 
 end Matrix.GeneralLinearGroup
 
