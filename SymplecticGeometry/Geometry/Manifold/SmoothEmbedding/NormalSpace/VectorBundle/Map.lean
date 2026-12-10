@@ -62,7 +62,8 @@ variable {𝕜 E V P E' V' P' H G H' G' M N M' N' : Type*}
 
 /-- A commuting square `v ∘ f = g ∘ u` between smooth embeddings induces a `C^r` map of their
 intrinsic normal bundles as soon as the ambient map `v` is `C^(r + 1)` at each point `f x` of the
-image of `f`; nothing is asked of `v` away from that image. -/
+image of `f`, that is, on some neighbourhood of that image: only the germ of `v` at each `f x`
+matters. -/
 theorem contMDiff_normalBundleMap_of_contMDiffAt
     [IsManifold I (r + 1) M] [IsManifold J (r + 1) N]
     [IsManifold I' (r + 1) M'] [IsManifold J' (r + 1) N']
