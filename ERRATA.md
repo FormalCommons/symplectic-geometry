@@ -596,9 +596,10 @@ Each entry has this form:
     symmetric `P` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero
     `x₀` of `Y` in `K`, and puts `P(y, y)` in place of `|p|²` in `ψ̂`.
     Without such a hypothesis the conclusion fails, as example 1 shows.
-  - For (ii), the results concern one zero `x₀`, with no `K`.
+  - For (ii), the results concern one point `x` of the core, which need
+    not be a zero of `Y`, with no `K`.
     `finrank_ker_fderiv_isotropicLiftField_modelDisc` takes any bilinear
-    `P` with the positivity above at `x₀`, and
+    `P` with the positivity above at `x`, and
     `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
     symmetric positive definite one.
 
