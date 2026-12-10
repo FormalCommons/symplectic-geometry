@@ -14,13 +14,11 @@ import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 Tau Ceti's `TauCeti.FiniteRankBundleCore.tensor A D` is the tensor product of two finite-rank
 cores, with coordinates `Fin (A.rank * D.rank) → 𝕜` and with the Kronecker products of the
 transitions as transitions. Tau Ceti identifies its fibres with the tensor products of the fibres
-(`TauCeti.FiniteRankBundleCore.tensorFiberEquiv`). This file adds the action of the trivializations
-on fibres and the tensor products of morphisms between pullbacks.
+(`TauCeti.FiniteRankBundleCore.tensorFiberEquiv`). This file adds the tensor products of morphisms
+between pullbacks.
 
 ## Main definitions and results
 
-* `TauCeti.FiniteRankBundleCore.toLinearMap_linearEquivAt_trivializationAt`: in the chart at
-  `x₀`, the trivialization acts on the fibre over `x` by the transition `coordChange x x₀ x`;
 * `TauCeti.FiniteRankBundleCore.tensorIsoPullback e₁ e₂`: the tensor product of isomorphisms
   between two pullbacks, read through Tau Ceti's `pullback_tensorObj` as an isomorphism between
   the pullbacks of the tensor products;
@@ -47,23 +45,6 @@ namespace TauCeti
 namespace FiniteRankBundleCore
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {B : Type*} [TopologicalSpace B]
-
-section Trivialization
-
-/-- In the chart of a finite-rank core at `x₀`, the linear equivalence that the trivialization
-gives on the fibre over a point `x` of its domain is the transition `A.core.coordChange x x₀ x`. -/
-theorem toLinearMap_linearEquivAt_trivializationAt (A : FiniteRankBundleCore 𝕜 B) {x₀ x : B}
-    (hx : x ∈ (trivializationAt (Fin A.rank → 𝕜) A.core.Fiber x₀).baseSet) :
-    (Trivialization.linearEquivAt 𝕜 (trivializationAt (Fin A.rank → 𝕜) A.core.Fiber x₀) x
-      hx).toLinearMap = (A.core.coordChange x x₀ x).toLinearMap := by
-  have h := A.core.trivializationAt_continuousLinearMapAt (R := 𝕜) hx
-  rw [A.indexAt_eq, A.indexAt_eq] at h
-  rw [← h]
-  ext v
-  simp [Trivialization.continuousLinearMapAt_apply, Trivialization.linearMapAt_def_of_mem _ hx,
-    Trivialization.linearEquivAt_apply]
-
-end Trivialization
 
 section Pullback
 

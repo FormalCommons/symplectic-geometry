@@ -2113,12 +2113,11 @@ Smooth forms of any degree on a manifold `M` and on its components, in
 Tau Ceti's namespace like `DifferentialForm/Opens.lean`, whose restriction
 along `Subtype.val` it uses:
 
-- `ConnectedComponents.isConnected_opens`: each `c.opens` is connected,
-  from Tau Ceti's `coe_opens_mk` and `isConnected_connectedComponent`. The
-  rest of the API of the components as open sets is Tau Ceti's, in
+- The API of the components as open sets is Tau Ceti's, in
   `TauCeti/Topology/ConnectedComponents.lean`: `mem_opens`, `coe_opens`,
-  `coe_opens_mk`, `isClopen_opens`, `pairwise_disjoint_opens` and
-  `iSup_opens`.
+  `coe_opens_mk`, `isClopen_opens`, `pairwise_disjoint_opens`,
+  `iSup_opens`, and the instance `connectedSpace_opens` saying that each
+  `c.opens` is connected.
 - `TauCeti.SmoothForm.ofDisjointCover`: for pairwise disjoint open sets
   `U i` with `IsOpenCover U` (for the components,
   `pairwise_disjoint_opens` and `IsOpenCover.mk iSup_opens`), a family of

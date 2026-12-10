@@ -755,14 +755,16 @@ the pull-back `f *ᵖ TM` induces along a `C^∞` map `f : N → M`. -/
 def compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) :
     ContMDiffTwoForm I' ⊤ EN (TangentSpace I' (M := N)) :=
-  compContinuousLinearMap (V := (f : N → M) *ᵖ (TangentSpace I)) (V₂ := TangentSpace I')
-    (fun y ↦ mfderiv I' I f y) (Pullback.contMDiff_mfderiv_hom f hf) ω
+  (ContMDiffSection.compContinuousLinearMapLinearMap (V₁ := TangentSpace I' (M := N))
+    (V₂ := (f : N → M) *ᵖ (TangentSpace I)) (F₃ := ℝ) (V₃ := Trivial N ℝ) (Fin 2)
+    ⟨fun y ↦ mfderiv I' I f y, Pullback.contMDiff_mfderiv_hom f hf⟩).restrictScalars ℝ ω
 
 theorem compMFDeriv_def (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) :
-    ω.compMFDeriv f hf = compContinuousLinearMap (V := (f : N → M) *ᵖ (TangentSpace I))
-      (V₂ := TangentSpace I') (fun y ↦ mfderiv I' I f y) (Pullback.contMDiff_mfderiv_hom f hf)
-      ω :=
+    ω.compMFDeriv f hf =
+      (ContMDiffSection.compContinuousLinearMapLinearMap (V₁ := TangentSpace I' (M := N))
+        (V₂ := (f : N → M) *ᵖ (TangentSpace I)) (F₃ := ℝ) (V₃ := Trivial N ℝ) (Fin 2)
+        ⟨fun y ↦ mfderiv I' I f y, Pullback.contMDiff_mfderiv_hom f hf⟩).restrictScalars ℝ ω :=
   (rfl)
 
 /-- The induced form at `y` is `ω_y(df ·, df ·)`.
@@ -774,8 +776,12 @@ instead. -/
 theorem compMFDeriv_apply (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
     (ω : ContMDiffTwoForm I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I))) (y : N) :
     ω.compMFDeriv f hf y = (ω y).compContinuousLinearMap (mfderiv I' I f y) := by
-  rw [compMFDeriv_def]
-  exact compContinuousLinearMap_apply _ _ ω y
+  rw [compMFDeriv_def, LinearMap.coe_restrictScalars,
+    ContMDiffSection.compContinuousLinearMapLinearMap_apply]
+  -- The bundle map is applied at `y` as `⟨fun y ↦ mfderiv I' I f y, _⟩ y`. `coeFn_mk` cannot
+  -- rewrite it, since `mfderiv I' I f y` lands in `TangentSpace I (f y)`, which is the fibre
+  -- `(f *ᵖ TangentSpace I) y` only after unfolding, so the application is closed by `exact`.
+  exact ContMDiffSection.compContinuousLinearMap_apply ω _ y
 
 /-- The induced form takes on `u`, `v` the value of `ω` on `df u`, `df v`. -/
 theorem bilinFormAt_compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : WithTop ℕ∞) f)
@@ -783,8 +789,11 @@ theorem bilinFormAt_compMFDeriv (f : K) (hf : ContMDiff I' I ((⊤ : ℕ∞) : W
     (u v : TangentSpace I' y) :
     (ω.compMFDeriv f hf).bilinFormAt y u v =
       ω.bilinFormAt y (mfderiv I' I f y u) (mfderiv I' I f y v) := by
-  rw [compMFDeriv_def]
-  exact bilinFormAt_compContinuousLinearMap _ _ ω y u v
+  rw [compMFDeriv_def, LinearMap.coe_restrictScalars,
+    ContMDiffSection.compContinuousLinearMapLinearMap_apply]
+  -- As in `compMFDeriv_apply`, the bundle map applied at `y` is `mfderiv I' I f y` only after
+  -- unfolding the fibre of the pull-back bundle, so the lemma is applied by `exact`.
+  exact bilinFormAt_compContinuousLinearMap ω _ y u v
 
 /-- The induced form at `y` takes on `u`, `v` the value of `ω y` on `df u`, `df v`. -/
 @[simp]

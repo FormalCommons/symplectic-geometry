@@ -2619,10 +2619,10 @@ complete target and a function on the whole half-space.
 ### 26. Almost Kähler geometry (needs `design/almost-kahler-geometry.md`)
 
 - **Files:** `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean`
-  (for a covariant derivative without torsion, the exterior derivative of
-  a two-form as the cyclic sum of $\nabla\omega$; the analogue for two-forms of Tau Ceti's
-  `Geometry/Manifold/VectorBundle/CovariantDerivative/ExteriorDerivative.lean`,
-  which treats one-forms, in Mathlib's namespace `CovariantDerivative`),
+  (the covariant derivative of a two-form read on bilinear maps equals
+  its reading on alternating maps, through which Tau Ceti's
+  `Geometry/Manifold/VectorBundle/CovariantDerivative/ExteriorDerivative.lean`
+  gives $d\omega$, in Mathlib's namespace `CovariantDerivative`),
   `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` (for
   $J\in\mathcal J(M,\omega)$ and the Levi-Civita connection of $g_J$: the
   four identities, the fourth for closed $\omega$),
@@ -2845,20 +2845,15 @@ complete target and a function on the whole half-space.
   the merged files give its naturality along any `ContinuousMapClass`
   (`firstChernClass_pullback_coe`), its equality with the Euler
   class for a line (`firstChernClass_eq_complexEulerClass`), the Whitney
-  formula `firstChernClass_prod` over a compact normal base,
+  formula (Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`, over any base),
   $c_1(L)=-h$ (`complexEulerClass_twistCore_neg_one`) and
   $c(T\mathbb CP^m)=(1+h)^{m+1}$ (`totalChernClass_tangentSpace`). The
-  extension adds the Whitney formula, through the tensor formula
-  `TauCeti.complexEulerClass_tensorProduct` for lines, over every base on
-  which each line bundle is pulled back from a finite projective space, in
-  particular over every finite-dimensional manifold, with a finite
-  trivializing cover; and $c_1(T\mathbb CP^{n-1})=nh$, read off
+  extension adds $c_1(T\mathbb CP^{n-1})=nh$, read off
   `totalChernClass_tangentSpace` in degree two through
-  `chernClass_one_eq_firstChernClass`. The design update decides how the
-  finite trivializing cover is obtained (Tau Ceti's
-  `TauCeti.FiniteBundleAtlas.nonempty` covers only compact bases) and
-  states *First Chern class of a complex vector bundle*, which this part
-  then proves in full. These issues wait for no part.
+  `chernClass_one_eq_firstChernClass`. The milestone no longer rests on a
+  finite trivializing cover. The design update states *First Chern class
+  of a complex vector bundle*, which this part then proves in full. These
+  issues wait for no part.
 
 ### 34. Projective hypersurfaces (needs `design/projective-hypersurfaces.md`)
 
@@ -4331,7 +4326,7 @@ Both milestones, proved in full. Their parts wait for no part of
 
 | Milestone | Where |
 |---|---|
-| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass` and `TauCeti.firstChernClass_pullback`; merged, `firstChernClass_pullback_coe`, `firstChernClass_prod` (compact normal base), `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
+| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass`, `TauCeti.firstChernClass_pullback` and `TauCeti.firstChernClass_prod_eq_add`; merged, `firstChernClass_pullback_coe`, `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
 | *Thom class and Poincaré dual of a submanifold* | *Poincaré duals of submanifolds*. Existing inputs: `TauCeti.VectorBundleOrientation.thomClassOfModel`, `TauCeti.VectorBundleOrientation.eulerClass`, `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`. |
 
 ### `auxiliary/connected-sums-and-blowups.md`
@@ -4512,10 +4507,8 @@ Both milestones, proved in full. Their parts wait for no part of
   $Z$ is stated as $d_Z\frown[X]=i_*[Z]$, so no inverse of the duality map
   is needed, and the blowup's class $e$ needs no compactness.
 - **Whitney formula over non-compact bases.** The page proposes integral
-  cocycles of transition functions on a good cover. The library has the
-  formula over compact bases, through the tautological lines of projective
-  spaces (`TauCeti.complexEulerClass_tensorProduct`), and extends it to manifolds by a finite trivializing cover, which gives
-  a classifying map from the manifold itself, rather than building a
+  cocycles of transition functions on a good cover. Tau Ceti has the formula
+  over every base (`TauCeti.firstChernClass_prod_eq_add`), so the library builds no
   second, Čech, description of the class.
 - **The rational elliptic surface.** The page reaches $E(1)$ by blowing
   up $\mathbb CP^2$ in the nine points where two cubics of a pencil meet. The library

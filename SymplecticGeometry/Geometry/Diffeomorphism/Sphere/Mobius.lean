@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Pullback
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Automorphism
+import TauCeti.Geometry.Manifold.Instances.OnePoint.BiholomorphismGroup
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Diffeomorphism.LieGroup
@@ -65,7 +65,8 @@ as a topological group, and deformation retracts it onto the rotations.
 A diffeomorphism with `φ^* i = i` and its inverse are holomorphic
 (`TauCeti.SmoothAlmostComplexStructure.pullback_ofComplexManifold_eq_iff`), so `φ` is a
 biholomorphism of the Riemann sphere, and so `x ↦ g • x` for some `g` in `PSL(2, ℂ)`
-(`Diffeomorph.exists_coe_eq_psl_smul`, from Tau Ceti's `Diffeomorph.exists_coe_eq_smul`).
+(the inverse of Tau Ceti's `OnePoint.pslContinuousMulEquivDiffeomorph`, by
+`OnePoint.pslContinuousMulEquivDiffeomorph_symm_smul`).
 
 The map `mobiusHom` is continuous because the action of `PSL(2, ℂ)` on the sphere is jointly
 analytic (Tau Ceti's `OnePoint.instContMDiffSMulPSL`), hence jointly smooth over `ℝ`, so it is
@@ -159,9 +160,10 @@ theorem pullback_ofComplexManifold_onePoint_eq_self_iff
       { toEquiv := φ.toEquiv
         contMDiff_toFun := ((pullback_ofComplexManifold_eq_iff φ).1 h).contMDiff
         contMDiff_invFun := (mdifferentiable_symm_of_pullback_eq φ h).contMDiff }
-    obtain ⟨g, hg⟩ := f.exists_coe_eq_psl_smul one_ne_zero
     have hf : ⇑f = ⇑φ := by rw [← f.coe_toEquiv, ← φ.coe_toEquiv]
-    exact ⟨g, Diffeomorph.ext fun x ↦ by rw [mobiusHom_apply, ← congrFun hg x, hf]⟩
+    refine ⟨(OnePoint.pslContinuousMulEquivDiffeomorph one_ne_zero).symm f,
+      Diffeomorph.ext fun x ↦ ?_⟩
+    rw [mobiusHom_apply, OnePoint.pslContinuousMulEquivDiffeomorph_symm_smul, hf]
   · -- A Möbius transformation is holomorphic.
     rintro ⟨g, rfl⟩
     rw [pullback_ofComplexManifold_eq_iff, coe_mobiusHom]

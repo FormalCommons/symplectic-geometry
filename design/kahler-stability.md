@@ -843,9 +843,9 @@ its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
   action whose action on `V` is a complexified action for multiplication by
   `Complex.I`, which for `ρ` is the condition on `dρ`. The fundamental vector field of
   `ξ` at `[y]` is the image of `dρ ξ • y` under the differential of the
-  projection, which identifies it with the generator of Tau Ceti's
-  `TauCeti.ComplexProjectiveSpace.unitaryAction` at `dρ ξ`, an
-  identification Tau Ceti leaves open.
+  projection. On its model `CPⁿ`, Tau Ceti identifies the generators with
+  those of `TauCeti.ComplexProjectiveSpace.unitaryAction`
+  (`fundamentalVectorField_eq_unitaryAction`).
 - `projectivizationMoment I φ : ℙ ℂ V → Module.Dual ℝ 𝔤`, for any
   `φ : G →* unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)`, Tau Ceti's Lie group
   for the `ℓ²` operator norm (here `ρ ∘ C.toHom` with values in the unitary
@@ -853,8 +853,10 @@ its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
   of Tau Ceti's `TauCeti.ComplexProjectiveSpace.unitaryMomentMap` composed
   with `dφ` and `(diffeomorphProjectivization n ω).restrictScalars' ℝ`, and
   `isEquivariantMomentMap_neg_projectivizationMoment` for the *Sign*
-  convention. It is transported from `isMomentMap_unitaryMomentMap` and
-  `unitaryMomentMap_smul`, not derived again; the constant comes from
+  convention. It is pulled back from
+  `isEquivariantMomentMap_unitaryGroupMomentMap` along the equivariant
+  `(diffeomorphProjectivization n ω).symm`, not derived again; the constant
+  comes from
   `fubiniStudyForm n` being `π` times the pull-back of Tau Ceti's form, for
   which `unitaryMomentMap` is a moment map of `-2π` times it.
 - `kempfNessFunction_projectivization_mk`: for `v ≠ 0`,
