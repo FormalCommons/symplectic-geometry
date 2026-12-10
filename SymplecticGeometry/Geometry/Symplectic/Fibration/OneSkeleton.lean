@@ -48,7 +48,7 @@ null-homotopic smooth loop in `U` bounds one
 loop transgression is additive. So it is a homomorphism on
 the fundamental group of `U`, and over a path-connected `U` Tau Ceti's
 `TauCeti.HurewiczOne.homologyLift` makes it a homomorphism `H₁(U; ℤ) → H¹_dR(F)`, the
-homomorphism of [McDuffSalamon2017], Theorem 6.5.3, given by the pull-back of a class on `M`
+homomorphism of [McDuffSalamon2017], Remark 6.5.4, given by the pull-back of a class on `M`
 along `Φ`.
 
 For a closed form `τ` restricting to `σ`, this homomorphism sends a class of `H₁(U; ℤ)` into
@@ -57,8 +57,9 @@ on its image in `H₁(B; ℤ)`. Given a triangulation `f : Realization K ≃ₜ 
 the image `B₁` of the `1`-skeleton, every class of `H₁(B; ℤ)` comes from `B₁`, so the condition
 of statement 4 of `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` can be read on
 `H₁(B₁; ℤ)` through `Φ`: this is the form of the characterization of Hamiltonian fibrations in
-[McDuffSalamon2017], Theorem 6.5.3, with the trivialization over the `1`-skeleton read as one
-over an open neighbourhood of it. The triangulation need not be smooth.
+[McDuffSalamon2017], Remark 6.5.4, which adds it to the equivalent conditions of Theorem 6.5.3,
+with the trivialization over the `1`-skeleton read as one over an open neighbourhood of it. The
+triangulation need not be smooth.
 
 ## Main definitions
 
