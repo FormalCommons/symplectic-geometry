@@ -8,10 +8,10 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Restriction
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
+import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 
@@ -42,9 +42,10 @@ subset `O` of the total space of `V`. For each `p` they send a section `s` with 
 `O` to the section `x ↦ Φ p x (s x)` of `W` (`ContMDiffSection.fiberwiseMap`), and this is jointly
 continuous in `p` and `s` for the frame topologies (`ContMDiffSection.continuous_fiberwiseMap`).
 In a frame of `W`, the coordinates of `x ↦ Φ p x (s x)` are the composite of the section,
-viewed as a map into the points of `O` over the frame domain (`ContMDiffMap.codRestrict`), with
-the fibre maps read in the frame; Tau Ceti's continuity of composition and of jointly `C^n`
-families in the weak Whitney topology conclude.
+viewed as a map into the points of `O` over the frame domain (Tau Ceti's
+`ContMDiffMap.codRestrictOpens`), with the fibre maps read in the frame; Tau Ceti's continuity
+of corestriction, of composition and of jointly `C^n` families in the weak Whitney topology
+conclude.
 
 The last result pulls sections back along a `C^n` family of maps `f (p, ·) : M → M'`: for fibre
 maps `Φ p x : V' (f (p, x)) → W x` that are jointly `C^n` on the total space of Mathlib's pull-back
@@ -372,9 +373,10 @@ theorem continuous_fiberwiseMap [IsManifold IP n P] [LocallyCompactSpace F] (hO 
   have hr := ((ContMDiffMap.continuous_restrict (U' j)).comp
     (continuous_toContMDiffMap (n := n) e U hU hcover)).comp
       (continuous_subtypeVal (p := fun s : Cₛ^n⟮I; F, V⟯ ↦ ∀ x, ⟨x, s x⟩ ∈ O))
-  have hσ := hr.codRestrict_manifoldWeakWhitney N fun s (x : U' j) ↦
+  have hσ := (ContMDiffMap.continuous_codRestrictOpens_manifoldWeakWhitney _ _ N).comp
+    (hr.subtype_mk fun s (x : U' j) ↦
       by simp only [Function.comp_apply, ContMDiffMap.restrict_apply, toContMDiffMap_apply]
-         exact ⟨s.property x, hU' j x.property⟩
+         exact ⟨s.property x, hU' j x.property⟩)
   -- The fibre maps read in the frame `e' j`.
   have hG₀ := contMDiff_fiberwiseMap_coord Φ hΦ (e' j) N fun _ hv ↦ hv
   let G : P → C^n⟮I.prod 𝓘(𝕜, F), N; 𝓘(𝕜, F'), F'⟯ := fun p ↦
@@ -539,7 +541,7 @@ private theorem continuous_pullbackMapCoord (hcover : ∀ y, ∃ i, y ∈ U i)
   set t := trivializationAt F' V' y
   let Ut : Opens M' := t.baseSetOpens
   -- On `A y`, the family `f`, with values in the base set of `t`.
-  let gy : C^n⟮IP.prod I, A y; I', Ut⟯ := (g.restrict (A y)).codRestrict Ut fun a ↦ by
+  let gy : C^n⟮IP.prod I, A y; I', Ut⟯ := (g.restrict (A y)).codRestrictOpens Ut fun a ↦ by
     rw [ContMDiffMap.restrict_apply]; exact Bundle.Trivialization.mem_baseSetOpens_iff.2 a.property
   have hA (a : A y) : f ((a : P × U').1, (a : P × U').2) ∈ t.baseSet := a.property
   convert (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney
@@ -555,7 +557,7 @@ private theorem continuous_pullbackMapCoord (hcover : ∀ y, ∃ i, y ∈ U i)
     ContMDiffMap.prodMk_apply, ContMDiffMap.id_apply, Bundle.Trivialization.frameCoordinates_apply,
     pullbackMapCoord_apply, ContMDiffMap.restrict_apply]
   have hgy : ((gy a : Ut) : M') = f ((a : P × U').1, (a : P × U').2) := by
-    simp only [gy, ContMDiffMap.coe_codRestrict_apply, ContMDiffMap.restrict_apply, hg]
+    simp only [gy, ContMDiffMap.coe_codRestrictOpens_apply, ContMDiffMap.restrict_apply, hg]
   rw [congrArg (fun b ↦ (t ⟨b, s b⟩).2) hgy,
     t.symm_apply_apply_mk (b := f ((a : P × U').1, (a : P × U').2)) a.property]
 
