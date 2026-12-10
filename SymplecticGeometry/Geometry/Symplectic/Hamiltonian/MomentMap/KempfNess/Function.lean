@@ -267,7 +267,7 @@ open TauCeti
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-variable [FiniteDimensional ℝ E] [ConnectedSpace G]
+variable [FiniteDimensional ℝ E]
 
 /-- Along the radial curve `τ ↦ C.polar (τ • ξ, u)` of the polar decomposition, the one-form
 `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` on `Gc` takes on the velocity at `t` the value
@@ -332,7 +332,7 @@ open scoped RealInnerProductSpace GroupLieAlgebra
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-variable [FiniteDimensional ℝ E] [ConnectedSpace G]
+variable [FiniteDimensional ℝ E]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [CompleteSpace E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I' ∞ M] [MulAction G M]
@@ -618,7 +618,6 @@ theorem kempfNessFunction_nonneg_of_moment_eq_zero [FiniteDimensional ℝ E']
     exact LinearMap.zero_apply _
   rwa [one_mul, C.expI_mul_toHom_polar_symm, kempfNessFunction_one, h0, add_zero] at hle
 
-omit [ConnectedSpace G] in
 /-- **A uniform positive slope at a zero of the moment map.** For a complexified action, with `-μ`
 a moment map for `σ` and the metric `g(u, w) = σ(u, J w)`, let `μ p = 0` and let `0` be the only
 `ξ` whose fundamental vector field vanishes at `p`. Then there is `c > 0` with
@@ -677,7 +676,7 @@ theorem mul_norm_sub_one_le_kempfNessFunction [FiniteDimensional ℝ E']
 let `-μ` be an equivariant moment map for `σ`, and let the metric be `g(u, w) = σ(u, J w)`. A
 differentiable function on `Gc` whose differential at every `g` is the one-form
 `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` and which vanishes at `1` is `Φ_p`. -/
-theorem eq_kempfNessFunction_of_mfderiv_eq (h : IsComplexifiedAction C J)
+theorem eq_kempfNessFunction_of_mfderiv_eq [ConnectedSpace G] (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w))
     {f : Gc → ℝ} (hf : MDifferentiable IC 𝓘(ℝ) f)
@@ -695,7 +694,7 @@ theorem eq_kempfNessFunction_of_mfderiv_eq (h : IsComplexifiedAction C J)
 complexified action, let `-μ` be an equivariant moment map for `σ`, and let the metric be
 `g(u, w) = σ(u, J w)`. Then `Φ_p` is the only smooth function on `Gc` whose differential at
 every `g` is the one-form `ĝ ↦ μ (g⁻¹ • p) (C.im (g⁻¹ ĝ))` and which vanishes on `G`. -/
-theorem existsUnique_kempfNessFunction (h : IsComplexifiedAction C J)
+theorem existsUnique_kempfNessFunction [ConnectedSpace G] (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) :
     ∃! f : Gc → ℝ, ContMDiff IC 𝓘(ℝ) ∞ f ∧
@@ -711,7 +710,7 @@ theorem existsUnique_kempfNessFunction (h : IsComplexifiedAction C J)
 /-- **The cocycle identity for the Kempf–Ness function.** Let the action of `Gc` be a
 complexified action, let `-μ` be an equivariant moment map for `σ`, and let the metric be
 `g(u, w) = σ(u, J w)`. Then `Φ_p (a * g) = Φ_p a + Φ_{a⁻¹ • p} g` for all `a g : Gc`. -/
-theorem kempfNessFunction_mul (h : IsComplexifiedAction C J)
+theorem kempfNessFunction_mul [ConnectedSpace G] (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (a g : Gc) :
     kempfNessFunction C μ p (a * g) =
@@ -732,7 +731,7 @@ theorem kempfNessFunction_mul (h : IsComplexifiedAction C J)
 
 /-- The Kempf–Ness function is additive on the stabilizer of `p` in `Gc`, in the setting of
 `kempfNessFunction_mul`: `Φ_p (a * g) = Φ_p a + Φ_p g` when `a • p = p`. -/
-theorem kempfNessFunction_mul_of_smul_eq (h : IsComplexifiedAction C J)
+theorem kempfNessFunction_mul_of_smul_eq [ConnectedSpace G] (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {a : Gc}
     (ha : a • p = p) (g : Gc) :

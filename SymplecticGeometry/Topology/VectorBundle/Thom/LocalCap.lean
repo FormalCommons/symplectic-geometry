@@ -185,8 +185,8 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_canonicalThomCla
           ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
             continuous_subtypeVal) r q n hn (o.canonicalThomClass hr) ≫
         TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩)
-            (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) N q ≫
+          (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
+            (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def]) N q ≫
         ((localHomologyIsoOfIsOpenEmbedding N
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv :
             localHomology N {b} q ⟶ _) ≫
@@ -249,8 +249,9 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
         ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩)
-              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) (ModuleCat.of ℤ (ULift.{0} ℤ)) q
+            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
+              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹'
                 ({b}ᶜ : Set (TopCat.of B)))
@@ -301,8 +302,9 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
         ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
           c.open_source.isOpenEmbedding_subtypeVal ⟨b, hb⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩)
-              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) (ModuleCat.of ℤ (ULift.{0} ℤ)) q
+            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
+              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩ ⁻¹'
                 ({b}ᶜ : Set (TopCat.of B)))
