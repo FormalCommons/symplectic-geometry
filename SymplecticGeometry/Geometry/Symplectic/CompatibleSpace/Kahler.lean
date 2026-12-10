@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 public import SymplecticGeometry.Topology.Algebra.Module.Trace
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The Kähler form and the metric of the space of compatible complex structures
@@ -292,7 +292,7 @@ noncomputable instance : Bundle.RiemannianBundle
 /-- The metric of the manifold of compatible complex structures is continuous. -/
 instance : IsContinuousRiemannianBundle ω.compatibleModel
     (fun J : 𝒥 ↦ TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :=
-  IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 /-- The inner product of the manifold of compatible complex structures is the metric of the
 Kähler form: `⟪a, b⟫ = Ω(a, j b)`. -/

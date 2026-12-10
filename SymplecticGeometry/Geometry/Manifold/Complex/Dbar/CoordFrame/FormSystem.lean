@@ -90,7 +90,7 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 -- An instance rather than `attribute [local instance]`, as in `Dbar/AdjointDomain.lean`.
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 variable [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M] [MeasurableSpace E]
   [BorelSpace E] {ψ₁ ψ₂ ψ₃ : M → ℝ}

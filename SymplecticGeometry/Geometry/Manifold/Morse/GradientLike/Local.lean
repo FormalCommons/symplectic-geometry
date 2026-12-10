@@ -17,7 +17,7 @@ import SymplecticGeometry.Analysis.Convex.Mul
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Gradient-like vector fields near a point
@@ -486,7 +486,7 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
       ∀ y ∈ U, c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) ≤
         mvfderiv 𝓘(ℝ, E) f y (X y) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
     (I := 𝓘(ℝ, E)) (M := M)
   have hX' := hX.continuousAt
   have hXX : ContinuousAt (fun y ↦ g.inner y (X y) (X y)) x :=
