@@ -447,8 +447,8 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
   have hp₀S : Lr (modelDisc k m x₀) ∈ Lr.symm ⁻¹' S₀ := by
     rw [mem_preimage, Lr.symm_apply_apply]
     exact ⟨hp₀Φ, mem_chart_source E (Φ₀ (modelDisc k m x₀))⟩
-  have hreal : ∀ x, (complexEuclideanEquivRealProd _ (Lr (modelDisc k m x))).2 = 0 := fun x ↦ by
-    rw [hLr]
+  have hreal : ∀ x, EuclideanSpace.imCLM (Lr (modelDisc k m x)) = 0 := fun x ↦ by
+    rw [EuclideanSpace.imCLM_apply, hLr]
     exact complexEuclideanEquivRealProd_sumEquivProd_symm_modelDisc_snd x
   have hinv : (fderiv ℝ h (Lr (modelDisc k m x₀))).IsInvertible := by
     simpa only [Lr.symm_symm] using Φ₀.isInvertible_fderiv_extChartAt_comp_comp (by simp) Lr.symm
@@ -466,7 +466,7 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     exact hG'S ⟨_, hp, rfl⟩
   · intro p hp hp0
     dsimp only
-    rw [hG'fix _ hp hp0, Lr.symm_apply_apply]
+    rw [hG'fix _ hp ((EuclideanSpace.imCLM_apply _).trans hp0), Lr.symm_apply_apply]
   · rintro p hp ⟨x, rfl⟩
     -- At a core point, the derivative of `h` commutes with `i`, since that of `Φ₀` does.
     have hx := hU'S hp
@@ -483,11 +483,11 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     simp
   · intro p hp
     dsimp only
-    rw [he]
+    rw [he, ← EuclideanSpace.imCLM_apply]
     exact hC₁ _ hp
   · intro p hp
     dsimp only
-    rw [he]
+    rw [he, ← EuclideanSpace.imCLM_apply]
     exact hC₂ _ hp
 
 end LocalMap
