@@ -35,13 +35,13 @@ other way:
 
 * `PartialDiffeomorph.support_indicator_comp_symm_subset`,
   `PartialDiffeomorph.tsupport_indicator_comp_symm_subset`,
-  `PartialDiffeomorph.hasCompactSupport_indicator_comp_symm`,
-  `PartialDiffeomorph.continuous_indicator_comp_symm` and
-  `PartialDiffeomorph.contMDiff_indicator_comp_symm`: a function `χ` on `M` whose support is
+  `PartialDiffeomorph.hasCompactSupport_indicator_comp_symm` and
+  `PartialDiffeomorph.continuous_indicator_comp_symm`: a function `χ` on `M` whose support is
   compact and lies in the source of a partial diffeomorphism `ψ` onto an open subset of a
   Hausdorff manifold `N`, transported to `χ ∘ ψ.symm` and extended by zero off `ψ.target`, is
-  supported in `ψ '' tsupport χ`, so has compact support, and is continuous, or `C^n`, when `χ`
-  is. When `N` is a normed space, the last gives `PartialDiffeomorph.contDiff_indicator_comp_symm`.
+  supported in `ψ '' tsupport χ`, so has compact support, and is continuous when `χ` is. That it
+  is `C^n` when `χ` is, is Tau Ceti's `PartialDiffeomorph.contMDiff_indicator_comp` for `ψ.symm`;
+  when `N` is a normed space, this gives `PartialDiffeomorph.contDiff_indicator_comp_symm`.
   The closed-support, compact-support and continuity statements are Tau Ceti's
   `OpenPartialHomeomorph.tsupport_indicator_comp_subset_image`,
   `OpenPartialHomeomorph.hasCompactSupport_indicator_comp` and
@@ -240,17 +240,6 @@ theorem contMDiff_indicator_image_comp_symm {F : Type*} [NormedAddCommGroup F]
       ψ.left_inv (hWs hz)] at hx
     exact mem_image_of_mem _ (hχ0 ⟨hz, hx⟩)
 
-/-- If `χ` is `C^n` and its support is compact and lies in the source of `ψ`, the function
-`χ ∘ ψ.symm`, extended by `0` off `ψ.target`, is `C^n`. -/
-theorem contMDiff_indicator_comp_symm [T2Space N] {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace 𝕜 F] {χ : M → F} (hχc : ContMDiff I 𝓘(𝕜, F) n χ)
-    (hK : IsCompact (tsupport χ)) (hχ : tsupport χ ⊆ ψ.source) :
-    ContMDiff I' 𝓘(𝕜, F) n (ψ.target.indicator fun y ↦ χ (ψ.symm y)) := by
-  have h := contMDiff_indicator_image_comp_symm hχc.contMDiffOn
-    (ψ.isCompact_image_of_subset_source hK hχ).isClosed ψ.open_source hχ subset_rfl
-    (inter_subset_right.trans (subset_tsupport χ))
-  rwa [ψ.toPartialEquiv.image_source_eq_target] at h
-
 /-- If `χ` is `C^n` and its support is compact and lies in the source of a partial
 diffeomorphism `ψ` onto an open subset of a normed space, the function `χ ∘ ψ.symm`, extended
 by `0` off `ψ.target`, is `C^n`. -/
@@ -258,7 +247,7 @@ theorem contDiff_indicator_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedS
     {ψ : PartialDiffeomorph I 𝓘(𝕜, E') M E' n} {χ : M → F} (hχc : ContMDiff I 𝓘(𝕜, F) n χ)
     (hK : IsCompact (tsupport χ)) (hχ : tsupport χ ⊆ ψ.source) :
     ContDiff 𝕜 n (ψ.target.indicator fun y ↦ χ (ψ.symm y)) :=
-  contMDiff_iff_contDiff.1 (contMDiff_indicator_comp_symm hχc hK hχ)
+  contMDiff_iff_contDiff.1 (ψ.symm.contMDiff_indicator_comp hχc hK hχ)
 
 section Join
 

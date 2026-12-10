@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Tactic.NormNum.RealSqrt
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
@@ -549,8 +550,7 @@ theorem deriv_lineSqrtLeaf_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) (r : ℝ) :
     exact hm (min_le_left r 0)
   · refine (hm (le_max_left r (3 * γ / 8))).trans ?_
     rw [deriv_lineSqrtLeaf_of_ge hγ (le_max_right r (3 * γ / 8))]
-    have h8 : √(64 : ℝ) = 8 := by
-      rw [show (64 : ℝ) = 8 ^ 2 by norm_num]; exact sqrt_sq (by norm_num)
+    have h8 : √(64 : ℝ) = 8 := by norm_num
     have h := deriv_sqrt_mul_sq_add_le (a := 64) (c := 1) (r := max r (3 * γ / 8)) (by norm_num)
       zero_le_one
     rwa [deriv_sqrt_mul_sq_add, add_comm, h8] at h

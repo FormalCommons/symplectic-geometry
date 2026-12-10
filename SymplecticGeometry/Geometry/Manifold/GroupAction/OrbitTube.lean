@@ -311,18 +311,26 @@ theorem fundamentalVectorField_symm
     rw [mfderiv_mulInvariantExp_zero_smul_smul]
     -- `ContinuousLinearMap.one_apply` does not match once the differential is read on `E'`.
     rfl
-  have hsd : MDifferentiableAt 𝓘(ℝ, E') I' e.chart.symm ((mfderiv I' I'
+  have hsd : HasMFDerivAt 𝓘(ℝ, E') I' e.chart.symm ((mfderiv I' I'
       (fun y : M ↦ mulInvariantExp ((0 : ℝ) • (ξ : GroupLieAlgebra I G)) • y) x : E' →L[ℝ] E')
-        v) := by
+        v) (mfderiv 𝓘(ℝ, E') I' e.chart.symm v) := by
     rw [h0]
-    exact e.mdifferentiableAt_chart_symm hv
-  have h₁ := Manifold.curveVelocityWithin_eq_of_hasMFDerivWithinAt
-    (hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := I') (ξ : GroupLieAlgebra I G)
-      (e.chart.symm v)).hasMFDerivWithinAt uniqueDiffWithinAt_univ
-  have h₂ := hsd.curveVelocity_comp_mfderiv
-    (hasDerivAt_mfderiv_mulInvariantExp_smul_smul_apply (I' := I') ξ v)
-  rw [Manifold.curveVelocityWithin_univ, hcurve] at h₁
-  exact h₁.symm.trans (h₂.trans (by rw [h0]))
+    exact (e.mdifferentiableAt_chart_symm hv).hasMFDerivAt
+  -- The orbit curve, written as `t ↦ e.symm (d(exp (t ξ))_x v)`, has velocity
+  -- `d(e.symm)_v (A_ξ v)` at `0`; Tau Ceti reads `ξ_M(e.symm v)` off that velocity.
+  have hd : HasMFDerivAt 𝓘(ℝ) I'
+      (fun t : ℝ ↦ mulInvariantExp (t • (ξ : GroupLieAlgebra I G)) • e.chart.symm v) 0
+      ((1 : ℝ →L[ℝ] ℝ).smulRight
+        (mfderiv 𝓘(ℝ, E') I' e.chart.symm v (isotropyLinearization I' x ξ v))) := by
+    rw [hcurve]
+    refine (hsd.comp (0 : ℝ) (hasDerivAt_mfderiv_mulInvariantExp_smul_smul_apply (I' := I') ξ
+      v).hasFDerivAt.hasMFDerivAt).congr_mfderiv ?_
+    ext
+    -- Both sides are `d(e.symm)_v (A_ξ v)`, read through `TangentSpace` on either side; `simp`
+    -- does not see through it, so the equation is closed as a term.
+    exact (congrArg (mfderiv 𝓘(ℝ, E') I' e.chart.symm v) (one_smul ℝ _)).trans (one_smul ℝ _).symm
+  have h := mfderiv_fundamentalVectorField_eq_of_hasMFDerivAt (f := id) mdifferentiableAt_id hd
+  rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
 
 end FundamentalVectorField
 

@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Tactic.NormNum.RealSqrt
 import TauCeti.Analysis.Calculus.Deriv.Second
 import TauCeti.Analysis.Real.Sqrt
 
@@ -162,7 +163,7 @@ theorem eight_mul_le_sqrt_sixtyFour_mul_sq_add (ℓ r : ℝ) : 8 * r ≤ √(64 
 theorem deriv_sqrt_sixtyFour_mul_sq_add_le (ℓ r : ℝ) :
     deriv (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) r ≤ 8 :=
   (deriv_sqrt_mul_sq_add_le (by norm_num) (sq_nonneg ℓ)).trans_eq
-    (by rw [show (64 : ℝ) = 8 ^ 2 by norm_num]; exact sqrt_sq (by norm_num))
+    (by norm_num)
 
 /-- For `ℓ, r ≥ 0`, `√(64 r² + ℓ²)` is at most `8 r + ℓ`. -/
 theorem sqrt_sixtyFour_mul_sq_add_le {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :

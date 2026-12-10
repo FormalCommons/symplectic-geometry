@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedMin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
+import Mathlib.Tactic.NormNum.RealSqrt
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
@@ -122,8 +123,8 @@ theorem hasDerivAt_sqrt_sq_sub_div_eight {u R : ℝ} (h : R ^ 2 - u ≠ 0) :
 theorem isConvexShapeOverRAt_sqrt_sq_sub_div_eight {u R : ℝ} (hu : u < 0) (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ √(R ^ 2 - u) / 8) R := by
   have e (R : ℝ) : √(R ^ 2 - u) / 8 = √((R ^ 2 - u) / 64) := by
-    rw [sqrt_div' _ (by norm_num), show (64 : ℝ) = 8 ^ 2 by norm_num,
-      sqrt_sq (by norm_num : (0 : ℝ) ≤ 8)]
+    rw [sqrt_div' _ (by norm_num)]
+    norm_num
   have hd : deriv (fun s : ℝ ↦ (s - u) / 64) = fun _ ↦ 1 / 64 := by
     ext s
     exact (((hasDerivAt_id s).sub_const u).div_const 64).deriv

@@ -28,11 +28,12 @@ does on one model.
 
 The proof of `TauCeti.isImmersion_comp_diffeomorph_of_boundaryless` follows that of Tau Ceti's
 `Diffeomorph.isImmersion_comp`, which composes on the other side, with Tau Ceti's
-`Diffeomorph.mfderiv_comp_diffeomorph_injective_iff` in place of the chain rule. The
-bundled `TauCeti.SmoothEmbedding.compDiffeomorphOfBoundaryless` and its lemmas follow Tau Ceti's
+`IsLocalDiffeomorphAt.injective_mfderiv_comp_iff`, applied to `e` as a local diffeomorphism at
+each point, in place of the chain rule. The bundled
+`TauCeti.SmoothEmbedding.compDiffeomorphOfBoundaryless` and its lemmas follow Tau Ceti's
 `TauCeti.SmoothEmbedding.compDiffeomorph` and its lemmas; its differential and the range of that
-differential come from Tau Ceti's `Diffeomorph.mfderiv_comp_diffeomorph` and
-`Diffeomorph.range_mfderiv_comp_diffeomorph`.
+differential come from Tau Ceti's `IsLocalDiffeomorphAt.mfderiv_comp` and
+`IsLocalDiffeomorphAt.range_mfderiv_comp`, applied in the same way.
 
 ## Main results
 

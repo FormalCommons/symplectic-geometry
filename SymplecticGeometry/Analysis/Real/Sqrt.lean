@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 
+import Mathlib.Tactic.NormNum.RealSqrt
 import TauCeti.Analysis.Real.Sqrt
 
 /-!
@@ -18,7 +19,7 @@ Inequalities and identities for `Real.sqrt` that involve no derivatives.
   `√(x ^ 2 + y ^ 2)`, and strictly less for `y ≠ 0`. The radius `√(l ^ 2 + ε ^ 2)` of the ball
   removed in the blowup of weight `l` is of this form.
 * `Real.sqrt_sixtyFour_mul_sub_sixtyFour_mul`: `√(64 x - 64 y) = 8 √(x - y)` for all real `x`
-  and `y`, from Tau Ceti's `Real.sqrt_sq_mul`.
+  and `y`, by `Real.sqrt_mul` and the `norm_num` extension that evaluates `√64`.
 * `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
   `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
   `Real.lipschitzOnWith_sqrt_Ici`.
@@ -41,7 +42,8 @@ theorem lt_sqrt_sq_add_sq (x : ℝ) {y : ℝ} (hy : y ≠ 0) : x < √(x ^ 2 + y
 /-- `√(64 x - 64 y) = 8 √(x - y)` for all real `x` and `y`. -/
 theorem sqrt_sixtyFour_mul_sub_sixtyFour_mul (x y : ℝ) :
     √(64 * x - 64 * y) = 8 * √(x - y) := by
-  rw [← mul_sub, show (64 : ℝ) = 8 ^ 2 by norm_num, sqrt_sq_mul, abs_of_pos (by norm_num)]
+  rw [← mul_sub, sqrt_mul (by norm_num)]
+  norm_num
 
 /-- If `a` and `b` are at least `c > 0`, then `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`. -/
 theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b) :

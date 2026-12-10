@@ -102,8 +102,8 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   `AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq`.
 
 Missing: everything about forms of mixed degree, the Cartan differential,
-the localization argument, the comparison of the symplectic top-form
-integral with the Liouville measure, and the formula.
+the localization argument, Liouville integrals in symplectic charts, and the
+formula.
 
 ## Decisions
 
@@ -124,7 +124,8 @@ integral with the Liouville measure, and the formula.
    `∫ x, Complex.exp (-ħ * H x) ∂σ.liouvilleMeasure n`, which needs no
    orientation and makes sense for complex $\hbar$. It equals the integral
    of the top form $e^{-\hbar H}\sigma^n/n!$ over $M$ with its symplectic
-   orientation, by a lemma of its own (issue 6). At $\hbar=0$ it is the
+   orientation, by Tau Ceti's
+   `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`. At $\hbar=0$ it is the
    total Liouville measure, `duistermaatHeckmanMeasure_univ` of the
    Duistermaat–Heckman measure, as the review of #2250 suggested.
 3. **Mixed forms are the direct sum** `⨁ k, TauCeti.SmoothForm I M ℝ k`,
@@ -322,6 +323,23 @@ and a continuous compactly supported `f`,
 `TauCeti/Geometry/Symplectic/Manifold/LiouvilleMeasure/Integral.lean`:
 `integralTopForm (h.volumeOrientation hn) (fun x ↦ f x • σ.volumeForm n x) = ∫ x, f x ∂σ.liouvilleMeasure n`.
 
+The library's file computes Liouville integrals in symplectic charts. For a
+partial diffeomorphism `Φ` with `τ.IsSymplecticMapOn σ Φ Φ.source`,
+`TauCeti.SmoothTwoForm.IsSymplecticMapOn.map_restrict_liouvilleMeasure`
+carries the Liouville measure of `τ` on the source to that of `σ` on the
+target, and `TauCeti.SmoothTwoForm.IsSymplecticMapOn.integral_liouvilleMeasure`
+gives `∫ f dλ_σ = ∫_{Φ.source} f ∘ Φ dλ_τ` for `f` vanishing off the target.
+On `StdSpace ι` the Liouville measure of the constant `stdForm ι` is
+Lebesgue measure, `SymplecticGeometry.liouvilleMeasure_constSmooth_stdForm`,
+so `SymplecticGeometry.integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm`
+turns a Liouville integral over the target of a symplectic chart from
+`StdSpace (Fin n)` into a Lebesgue integral over its source, and
+`SymplecticGeometry.integral_stdSpace_iteratedDeriv_neg_sum_mul_sq` reads the
+model integral of `HalfSqRadius.lean` on `StdSpace ι`. Issue 10 uses these
+two at each fixed point. The file also proves that the symplectic volume of
+a nonempty compact manifold is positive,
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`.
+
 ### `HalfSqRadius.lean`
 
 `MeasureTheory.setIntegral_iteratedDeriv_neg_sum`: for `F` of class `C^(card ι)` with compact
@@ -416,7 +434,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
    About 350 lines. Blocked by 3.
 5. **The localization lemma.** `Equivariant/Localization.lean`. About 250
    lines. Blocked by 4.
-6. **Top forms and their measure.** `LiouvilleMeasure.lean`. No blockers.
+6. **Liouville integrals in symplectic charts.** `LiouvilleMeasure.lean`.
+   About 350 lines. Blocked by 7.
 7. **The model integral.** `HalfSqRadius.lean`. About 200 lines. No
    blockers.
 8. **Weights at isolated fixed points.** `Localization/Weights.lean`. About
@@ -428,7 +447,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 11. **The milestone.** `Localization/DuistermaatHeckman.lean`, by Decisions
     1 and 2. About 150 lines. Blocked by 10.
 
-Issues 1, 2, 6 and 7 can start at once.
+Issues 1, 2 and 7 can start at once.
 
 ## References
 

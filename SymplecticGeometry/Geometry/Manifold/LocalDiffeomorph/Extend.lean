@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Extension
@@ -61,8 +62,7 @@ theorem exists_localDiffeomorph_extend {u : F → M} {ι : F →L[ℝ] V} (hι :
   -- `u` read in the chart `φ` is smooth near `0`.
   have hu₁ : ∀ᶠ s in 𝓝 0, ContDiffAt ℝ ∞ (φ ∘ u) s := by
     filter_upwards [hu, hsrc] with s hs hs'
-    exact contMDiffAt_iff_contDiffAt.1
-      ((contMDiffAt_extChartAt' (by rwa [← extChartAt_source (I := I)])).comp s hs)
+    exact hs.contDiffAt_extChartAt_comp hs'
   -- Its derivative `D` at `0` is injective, since the chart is a local diffeomorphism.
   set D := fderiv ℝ (φ ∘ u) 0
   have hφ : IsLocalDiffeomorphAt I 𝓘(ℝ, E) ∞ φ (u 0) :=
