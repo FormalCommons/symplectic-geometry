@@ -23,6 +23,9 @@ of a path `γ` in `ℒ ι` relative to a Lagrangian `V`.
 
 * `pathMaslovIndex_eq_of_homotopy`: a homotopy of paths whose ends move inside the sets where the
   dimension of the intersection with `V` is constant does not change `μ(·, V)`.
+  This is one direction of [RobbinSalamon1993], Theorem 2.4; the converse, that two paths with
+  the same index and the same dimensions of intersection with `V` at their ends are joined by
+  such a homotopy, is not proved (see `ERRATA.md`).
 * `pathMaslovIndex_smul`: **naturality**, `μ(Ψ γ, Ψ V) = μ(γ, V)` for every symplectic matrix
   `Ψ`.
 * `pathMaslovIndex_add_half_sub_mem`: **the values property**, `μ(γ, V)` is congruent modulo `ℤ`
