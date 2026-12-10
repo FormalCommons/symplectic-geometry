@@ -327,17 +327,21 @@ Each entry has this form:
   one with the same ends that is centred at $p_0$ at all times; two based
   embeddings joined only by a continuous path of embeddings are not
   covered. The consequence for the blowup is
-  `exists_diffeotopy_of_simplyConnected`
-  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity is not
-  stated as a theorem; it follows from `exists_hamiltonian_comp_eqOn`
-  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`), whose
-  diffeotopy, composed with a ball embedding, joins it to one centred at a
-  given point. `design/symplectic-blowup.md` leaves that corollary to a
-  later proof that needs it.
+  `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
+  every ball embedding is joined by a smooth family to one centred at
+  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
+  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
+  give it as it stands: it needs a second embedding of the same radius,
+  and agrees with it only on a small ball. The route is the one inside its
+  proof, a compactly supported Hamiltonian diffeotopy that moves the
+  centre to $p_0$, composed with the embedding.
+  `design/symplectic-blowup.md` leaves that corollary to a later proof that
+  needs it.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
   `references.bib` gives no free one.
-- **Issue:** #16183.
+- **Issue:** #16183, #16280.
 
 ### Sign of the canonical class term in the genus of the regular fibres
 
@@ -476,11 +480,16 @@ Each entry has this form:
   property determines the maps, but the statement says neither that they
   are smooth nor that they are complex linear for a complex structure on
   the normal bundle, so it gives an isomorphism of continuous real vector
-  bundles of rank two, not of complex line bundles.
+  bundles of rank two, not of complex line bundles. Nor does it say that
+  they preserve the orientations given by the symplectic normal forms. The
+  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
+  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
+  smooth fibrewise isomorphism that preserves them, so the milestone does
+  not show that the library's blowup meets the hypothesis of its blowdown.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
   `references.bib` gives no free one.
-- **Issue:** #16183.
+- **Issue:** #16183, #16281.
 
 ### The parametric h-principle on open manifolds is a weak equivalence
 
