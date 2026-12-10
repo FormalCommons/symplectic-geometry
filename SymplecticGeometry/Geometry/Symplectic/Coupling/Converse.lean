@@ -290,8 +290,8 @@ theorem range_mfderiv_bandMap_slice [FiniteDimensional ℝ E]
   -- `df (v y) = 1`, so `y` is a regular point of `f`.
   have hreg : IsRegularPoint I 𝓘(ℝ) f y := isRegularPoint_iff.mpr fun (r : ℝ) ↦
     ⟨r • v y, by rw [ContinuousLinearMap.map_smul, hfv y hy]; exact mul_one r⟩
-  have hker := hreg.finrank_ker_mfderiv_add_finrank
-  rw [Module.finrank_self] at hker
+  have hle := hreg.finrank_le
+  rw [Module.finrank_self] at hle
   exact hreg.range_mfderiv_eq_ker_mfderiv
     (Filter.Eventually.of_forall (p := fun q ↦ f (bandMap v e a b (q, t)) = t)
       fun q ↦ apply_bandMap hv hcomplete hf hW hfv hband he (q, t))
