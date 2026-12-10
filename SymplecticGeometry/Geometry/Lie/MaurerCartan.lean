@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Lie.MaurerCartan
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Lie.MaurerCartan.Equation
 
 /-!
