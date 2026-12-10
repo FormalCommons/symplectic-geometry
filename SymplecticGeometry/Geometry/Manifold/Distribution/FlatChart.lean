@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.Distribution.FlatChart
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import TauCeti.LinearAlgebra.Projection.ProdEquiv
-import TauCeti.LinearAlgebra.Projection.ProdEquiv
 
 /-!
 # Flat charts of a distribution into a product
@@ -79,8 +78,7 @@ theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
     (by omega)
   let A : E ≃L[ℝ] F₁ × F₂ := L.toContinuousLinearEquiv
   have hA (z : E) : (A z).2 = 0 ↔ z ∈ W := by
-    rw [← LinearMap.snd_apply (R := ℝ), ← LinearMap.mem_ker, ← hL, Submodule.mem_map_equiv,
-      LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.symm_apply_apply]
+    simpa [A] using SetLike.ext_iff.1 hL.symm (A z)
   -- `I ∘ e` as a partial diffeomorphism into `E`. Its target is open because `M` has no boundary
   -- (Tau Ceti's `toPartialDiffeomorphOfMemMaximalAtlas` asks the model `I` to be boundaryless).
   let κ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ :=
