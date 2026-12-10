@@ -289,7 +289,7 @@ theorem spherePrimitive_apply_mfderiv_radialRadius (hk : 0 < k) (hε : π * k * 
   rw [spherePrimitive_apply, mfderiv_prodMap_apply_fst (mdifferentiableAt_radialRadius hk' hε hp),
     mfderiv_id, mpullback_prodMk_spherePrimitive]
   simp only [Prod.map_fst, Prod.map_snd, id_eq, SetLike.val_smul, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id']
+    smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id']
   have hsq := mul_sq_radialRadius hk' hε hp.le
   rw [← mul_assoc]
   congr 1
