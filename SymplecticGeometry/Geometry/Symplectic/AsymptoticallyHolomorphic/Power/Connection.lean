@@ -85,11 +85,12 @@ is skew-Hermitian. The proof follows Tau Ceti's
 `TauCeti.AssociatedBundle.mvfderiv_inner_eq`.
 
 The curvature of `D_k`, with Tau Ceti's `CovariantDerivative.curvatureOperator`
-(`R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`), is computed in a local section `σ` of `P`: by the
-local formula, `D_k` on sections `[σ, f]` is `d + i k A` with `A = σ^* α`, so the second
-derivatives of `f` cancel against `df [X, Y]` (`TauCeti.mvfderiv_mlieBracket`), the terms in
-`A ∧ A` cancel since `A` is scalar, and `i k d A` remains (`TauCeti.mextDeriv_apply_one`). Near any
-point, `d A` is the curvature `F_α` of `α`
+(`R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`), is read in a local section `σ` of `P` by Tau Ceti's
+`TauCeti.AssociatedBundle.curvatureOperator_covariantDerivative_of_eventuallyEq_mk`: it is the
+infinitesimal action of the pulled back curvature of `α ξ₀`. That curvature is `(d α) ξ₀`
+(`TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`), since the Lie algebra of `Circle` is a line,
+and pull-back commutes with `d` (`TauCeti.mpullback_mextDeriv_at`), so the curvature of `D_k` is
+`i k d A` with `A = σ^* α`. Near any point, `d A` is the curvature `F_α` of `α`
 (`SymplecticGeometry.IsCircleConnectionForm.curvature_apply_eq_mextDeriv_mpullback`), so the
 curvature of `D_k` is multiplication by `i k F_α`.
 
@@ -127,7 +128,7 @@ No statement here takes `[∀ b, Nonempty (P b)]` as a hypothesis: the fibres of
 * `SymplecticGeometry.isMetricCompatible_powerConnection`: `D_k` is compatible with the metric of
   `PowerBundle P k` (Mathlib's `CovariantDerivative.IsMetricCompatible`).
 * `SymplecticGeometry.curvatureOperator_powerConnection_of_frame`: in a local section `σ` of `P`,
-  smooth on an open set, the curvature of `D_k` is multiplication by `i k d (σ^* α)`.
+  of class `C²` at the point, the curvature of `D_k` is multiplication by `i k d (σ^* α)`.
 * `SymplecticGeometry.curvatureOperator_powerConnection`: the curvature of `D_k` is
   multiplication by `i k F_α`, where `F_α = hα.curvature`.
 
