@@ -14,8 +14,9 @@ import TauCeti.LinearAlgebra.LinearEquiv.Basic
 Relative singular cohomology `Hⁿ(X, A; R, M)` of a topological pair `P = (X, A)` depends on the
 chain coefficients `R`, the cochain values `M` and a structure `Linear k C` of the category of
 coefficients. Tau Ceti's `TopPair.singularCohomologyChainCoefficientMap P k M f n` changes the
-chain coefficients along `f : R' ⟶ R`. This file adds to it, as this library's
-`TopCat.singularCohomologyValueMap` and `TopCat.singularCohomologyLinearCongr` do for spaces:
+chain coefficients along `f : R' ⟶ R`. This file adds to it, as Tau Ceti's
+`TopCat.singularCohomologyValueMap` and this library's `TopCat.singularCohomologyLinearCongr` do
+for spaces:
 
 * `TopPair.singularCohomologyValueMap P R k g n` for `g : M ⟶ M'`, the map
   `Hⁿ(X, A; R, M) ⟶ Hⁿ(X, A; R, M')` composing cochains with `g`;
@@ -27,7 +28,9 @@ values this is Tau Ceti's `TopPair.singularCohomologyMap_comp_homologyMap_linear
 stated for the composite `homologyMap` that `TopPair.singularCohomologyValueMap` abbreviates),
 and with the map
 `TopPair.singularCohomologyπ` from relative to absolute cohomology, followed on the absolute side
-by the change for spaces (the `_singularCohomologyπ` lemmas). An isomorphism of chain
+by the change for spaces (the `_singularCohomologyπ` lemmas; for the change of chain
+coefficients this is Tau Ceti's
+`TopPair.singularCohomologyπ_comp_singularCohomologyChainCoefficientMap`). An isomorphism of chain
 coefficients or of values gives an isomorphism of cohomology
 (`TopPair.singularCohomologyChainCoefficientIso`, `TopPair.singularCohomologyValueIso`). The
 change of values commutes with Tau Ceti's Kronecker map `TopPair.singularKronecker`
@@ -73,21 +76,6 @@ section ChainCoefficients
 variable {R R' R'' : C}
 
 attribute [elementwise] singularCohomologyChainCoefficientMap_naturality
-
-/-- The change of chain coefficients commutes with the map from relative to absolute
-cohomology. -/
-@[reassoc]
-theorem singularCohomologyπ_singularCohomologyChainCoefficientMap (P : TopPair.{w})
-    (k : Type*) [Ring k] [Linear k C] (M : C) (f : R' ⟶ R) (n : ℕ) :
-    P.singularCohomologyπ R k M n ≫ P.fst.singularCohomologyChainCoefficientMap k M f n =
-      P.singularCohomologyChainCoefficientMap k M f n ≫ P.singularCohomologyπ R' k M n := by
-  have h := congrArg (fun φ ↦ (TauCeti.ChainComplex.linearYonedaFunctor k M).map φ.op)
-    (P.singularChainComplexπ_coefficient_naturality f)
-  -- `(a ≫ b).op` is `b.op ≫ a.op` by definition, and the ambient chains of `P` appear both as
-  -- those of `P.fst` and of `(toSSetPair.obj P).right`, so the steps are stated as terms.
-  exact (homologyMap_comp _ _ _).symm.trans ((congrArg (homologyMap · n)
-    ((Functor.map_comp _ _ _).symm.trans (h.trans (Functor.map_comp _ _ _)))).trans
-      (homologyMap_comp _ _ _))
 
 /-- The isomorphism `Hⁿ(X, A; R, M) ≅ Hⁿ(X, A; R', M)` induced by an isomorphism `e : R' ≅ R` of
 chain coefficients, with underlying map `TopPair.singularCohomologyChainCoefficientMap`. -/
@@ -308,7 +296,7 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n :
       P.fst.integralCohomologyEquiv n
         ((P.fst.uliftIntegralCohomologyIso n).hom (P.singularCohomologyπ _ ℤ _ n u)) := by
   rw [uliftIntegralCohomologyEquiv_apply, ← singularCohomologyLinearCongr_singularCohomologyπ,
-    ← ConcreteCategory.comp_apply, ← singularCohomologyπ_singularCohomologyChainCoefficientMap,
+    ← ConcreteCategory.comp_apply, ← singularCohomologyπ_comp_singularCohomologyChainCoefficientMap,
     ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
     ← singularCohomologyπ_singularCohomologyValueMap, ConcreteCategory.comp_apply,
     TopCat.integralCohomologyEquiv_apply_eq_linearCongr, TopCat.uliftIntegralCohomologyIso_hom,
