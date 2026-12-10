@@ -62,6 +62,8 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
@@ -148,6 +150,8 @@ Each entry has this form:
 - **Issue:** #1148.
 
 ## atlas/symplectic-group-actions.md
+
+**Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
 ### The centre of the equivariant Darboux chart is a fixed point
 
