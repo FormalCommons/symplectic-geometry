@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Sl
 /-!
 # The local criterion at a zero of the moment map
 
-Let a compact connected Lie group `G` with complexification `Gc` act on a compact manifold `M`,
+Let a compact Lie group `G` with complexification `Gc` act on a compact manifold `M`,
 the action of `Gc` being a complexified action for an integrable `G`-invariant almost complex
 structure `J`, and let `-μ` be an equivariant moment map. Suppose that the negative gradient flow
 of `‖μ‖²` from `p` tends to a zero `x` of `μ` that is not in the `Gc`-orbit of `p`. This file
@@ -72,7 +72,7 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [FiniteDimensional ℝ EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -91,7 +91,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 attribute [local instance] ContMDiffMul.boundarylessManifold
 
-omit [I.Boundaryless] [CompactSpace G] [ConnectedSpace G] [IC.Boundaryless] [I'.Boundaryless]
+omit [I.Boundaryless] [CompactSpace G] [IC.Boundaryless] [I'.Boundaryless]
   [CompactSpace M] [T2Space M] [BoundarylessManifold I' M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- **The flow towards a zero of the moment map in slice coordinates.** Let the action of `Gc` be
@@ -138,8 +138,7 @@ theorem exists_tendsto_eventually_inv_smul_eq_smul_chart_symm (h : IsComplexifie
       ((C.toHom.contMDiff_toFun.mdifferentiableAt (by simp)).comp t
         ((contMDiff_mulInvariantExp.mdifferentiableAt (by simp)).comp t hβ')))
 
-omit [ConnectedSpace G] in
-/-- **The local criterion at a zero of the moment map.** Let a compact connected Lie group `G`
+/-- **The local criterion at a zero of the moment map.** Let a compact Lie group `G`
 with complexification `C : LieComplexification I G IC Gc` act on a compact manifold `M` without
 boundary, let the action of `Gc` be a complexified action for an integrable almost complex
 structure `J` preserved by every `g • ·`, let `-μ` be an equivariant moment map for `σ`, let the

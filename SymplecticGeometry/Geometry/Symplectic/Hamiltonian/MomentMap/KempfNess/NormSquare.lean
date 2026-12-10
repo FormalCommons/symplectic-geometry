@@ -421,7 +421,6 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [ConnectedSpace G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -438,7 +437,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} {hB : B.Nondegenerate}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-omit [ConnectedSpace G] in
 /-- **The negative gradient flow of `‖μ‖²` stays in the complex orbit.** Let the action of `Gc`
 on the compact manifold `M` without boundary be a complexified action, let `-μ` be an equivariant
 moment map for `σ`, let the `C¹` metric be `⟪u, w⟫ = σ(u, J w)`, and let `B` be a nondegenerate
@@ -514,7 +512,6 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
   rw [map_smul, C.im_cplx_lieMap, map_smul, smul_eq_mul, heq, momentNormSq_apply,
     LinearEquiv.coe_toLinearMap, momentSharp_def]
 
-omit [ConnectedSpace G] in
 /-- **Linear descent of the Kempf–Ness function along the flow of `‖μ‖²`.** In the setting of
 `exists_mem_orbit_maximalIntegralCurve`, let `B` be moreover nonnegative and `Ad`-invariant, let
 `m²` be the infimum of `‖μ‖²` over the `Gc`-orbit of `p`, and let `L` bound `√(‖μ‖²)` on `M`,
@@ -565,7 +562,6 @@ open Topology
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [ConnectedSpace G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC}
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -576,7 +572,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
 /-- **The derivative of the polar radius between two flow curves.** Let `B` be a symmetric
-`Ad`-invariant form on the Lie algebra of the connected group `G`, nondegenerate so that `μ♯`
+`Ad`-invariant form on the Lie algebra of `G`, nondegenerate so that `μ♯`
 is defined, and let `μ` be equivariant along `C.toHom`. Let `g` and `g'` be curves in `Gc` with
 left-trivialized derivatives `-2 i μ♯((g t)⁻¹ • p)` and `-2 i μ♯((g' t)⁻¹ • p)` on `s`, where
 `i = C.cplx`, as the flow of `‖μ‖²` from `p` gives them. At a time `t` of which `s` is a
@@ -596,7 +592,6 @@ theorem hasDerivAt_polar_symm_fst_inv_mul (hBs : B.IsSymm)
     HasDerivAt (fun r ↦ B (C.polar.symm ((g r)⁻¹ * g' r)).1 (C.polar.symm ((g r)⁻¹ * g' r)).1)
       (4 * (μ ((g t)⁻¹ • p) η - μ (C.expI (-η) • (g t)⁻¹ • p) η)) t := by
   have := C.finiteDimensional
-  have := C.connectedSpace
   have hgt := hg.mdifferentiableAt hs
   have hgt' := hg'.mdifferentiableAt hs
   -- The left factor: the polar radius of `a` is that of `a⁻¹`, and `(g' t)⁻¹ * g r` has the
@@ -648,7 +643,6 @@ section PolarRadiusAntitone
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [ConnectedSpace G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC}
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -745,7 +739,7 @@ theorem expI_smul_smul_eq_self_of_mgradient_momentNormSq_eq_zero (h : IsComplexi
 /-- **Ness's uniqueness theorem.** Let the action of `Gc` on the Hausdorff manifold `M` without
 boundary be a complexified action, let `-μ` be an equivariant moment map for `σ`, let the metric
 be `⟪u, w⟫ = σ(u, J w)`, and let `B` be a symmetric, positive definite, `Ad`-invariant form on
-the Lie algebra of the compact connected group `G`. If the gradient of `‖μ‖²` vanishes at `x`
+the Lie algebra of the compact group `G`. If the gradient of `‖μ‖²` vanishes at `x`
 and at `g₀⁻¹ • x` for some `g₀ : Gc`, then `g₀⁻¹ • x = u • x` for some `u : G`: two critical
 points of `‖μ‖²` in one `Gc`-orbit lie in one `G`-orbit.
 
@@ -753,7 +747,7 @@ This is [GeorgoulasRobbinSalamon2021], Theorem 6.3, by the proof of Calabi and C
 through the monotonicity of the distance between two flow lines (Lemma A.2 there), here
 `antitoneOn_polar_symm_fst_inv_mul`. It extends `exists_smul_eq_of_moment_eq_zero` from zeros
 of `μ` to critical points of `‖μ‖²`. -/
-theorem exists_smul_eq_of_mgradient_momentNormSq_eq_zero [CompactSpace G] [ConnectedSpace G]
+theorem exists_smul_eq_of_mgradient_momentNormSq_eq_zero [CompactSpace G]
     (h : IsComplexifiedAction C J)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hgm : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
@@ -860,7 +854,7 @@ open Filter Set Topology TauCeti.Manifold
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -879,7 +873,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The limit of the flow of `‖μ‖²` depends only on the complex orbit, up to `G`.** In the
 Kähler setting of `exists_mem_orbit_maximalIntegralCurve`, with `σ` closed, nondegenerate and
-`G`-invariant, `G` compact and connected, and `B` symmetric, positive definite and
+`G`-invariant, `G` compact, and `B` symmetric, positive definite and
 `Ad`-invariant: if the negative gradient flow of `‖μ‖²` from `p` converges to `x` and the one from
 `g₀ • p` converges to `y`, then `y = u • x` for some `u : G`.
 
@@ -955,7 +949,7 @@ theorem exists_smul_limit_eq_of_mem_orbit (h : IsComplexifiedAction C J) (hσc :
   exact ⟨u, hu.trans hyx.symm⟩
 
 /-- **The moment limit theorem.** In the Kähler setting of `exists_mem_orbit_maximalIntegralCurve`,
-with `σ` closed, nondegenerate and `G`-invariant, `G` compact and connected, and `B` symmetric,
+with `σ` closed, nondegenerate and `G`-invariant, `G` compact, and `B` symmetric,
 positive definite and `Ad`-invariant: if the negative gradient flow of `‖μ‖²` from `p` converges
 to `x`, then `‖μ x‖²` is the infimum of `‖μ‖²` over the `Gc`-orbit of `p`. Both norms are
 those of `B`.
@@ -999,7 +993,7 @@ theorem momentNormSq_limit_eq_iInf (h : IsComplexifiedAction C J) (hσc : σ.IsC
     simp only [Function.comp_apply, hgx]
     exact ciInf_le hbdd _
 
-omit [ConnectedSpace G] [ContMDiffSMul IC I' ∞ Gc M] in
+omit [ContMDiffSMul IC I' ∞ Gc M] in
 /-- **The Kempf–Ness function is bounded below along a flow converging to a zero of `μ`.** Let
 `σ` be closed, nondegenerate and `G`-invariant, `-μ` an equivariant moment map for it, and `B`
 nondegenerate and `Ad`-invariant. Let the negative gradient flow of `‖μ‖²` from `p` converge to a
