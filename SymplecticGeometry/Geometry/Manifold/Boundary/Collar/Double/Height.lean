@@ -219,7 +219,7 @@ theorem preimage_height_zero :
 
 /-- The manifold `W` is homeomorphic to the sublevel set `{height ≤ 0}` of the double, by its
 first copy `inl`. -/
-def homeomorphSublevel : W ≃ₜ height c ⁻¹' Iic 0 :=
+def homeomorphSublevel : W ≃ₜ {x | height c x ≤ 0} :=
   (isEmbedding_inl c).toHomeomorph.trans (Homeomorph.setCongr (preimage_height_Iic c).symm)
 
 /-- The homeomorphism of `W` with `{height ≤ 0}` is the first copy `inl`. -/

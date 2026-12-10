@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Integral
 import TauCeti.Analysis.Sobolev.WeakDeriv.Laplacian
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
+import TauCeti.Analysis.SpecialFunctions.Log.NormSq
 import SymplecticGeometry.Topology.Algebra.Support
 
 /-!
@@ -84,12 +85,6 @@ theorem log_norm_sub_sq_eq_planarNewtonianKernel (t a : ℂ) :
   push_cast
   ring
 
-/-- Away from `a`, the function `log ‖· - a‖²` is `C^n` for every `n`. -/
-theorem contDiffAt_log_norm_sub_sq {n : WithTop ℕ∞} {z a : ℂ} (hz : z ≠ a) :
-    ContDiffAt ℝ n (fun t : ℂ ↦ Real.log (‖t - a‖ ^ 2)) z :=
-  ((contDiffAt_id.sub contDiffAt_const).norm_sq ℝ).log
-    (pow_ne_zero 2 (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hz)))
-
 /-- The function `log ‖· - a‖²` solves the Laplace equation pointwise on all of `ℂ`: away from
 `a` it is harmonic, and at the pole the value `0` is the junk value of the Laplacian of a function
 not differentiable there. -/
@@ -115,7 +110,8 @@ theorem contDiff_one_sub_mul_log_norm_sub_sq {n : WithTop ℕ∞} {a : ℂ} {χ 
   · refine (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
     filter_upwards [hχa] with t ht
     simp [ht]
-  · exact (contDiffAt_const.sub hχ.contDiffAt).mul (contDiffAt_log_norm_sub_sq hz)
+  · exact (contDiffAt_const.sub hχ.contDiffAt).mul
+      ((contDiffAt_id.sub contDiffAt_const).log_norm_sq ℝ (sub_ne_zero.mpr hz))
 
 /-- If `χ` is equal to `1` near `a` and `C²` at `z`, then at `z` the Laplacian of
 `χ log ‖· - a‖²` is minus that of `(1 - χ) log ‖· - a‖²`; `z` may be the pole `a`. -/
@@ -134,7 +130,7 @@ theorem laplacian_fun_mul_log_norm_sub_sq {a z : ℂ} {χ : ℂ → ℝ} (hχ : 
     rw [(laplacian_congr_nhds h₁).self_of_nhds, (laplacian_congr_nhds h₂).self_of_nhds,
       laplacian_log_norm_sub_sq, laplacian_const, Pi.zero_apply, neg_zero]
   · have hL : ContDiffAt ℝ 2 (fun t : ℂ ↦ Real.log (‖t - a‖ ^ 2)) z :=
-      contDiffAt_log_norm_sub_sq hz
+      (contDiffAt_id.sub contDiffAt_const).log_norm_sq ℝ (sub_ne_zero.mpr hz)
     have hsum := (hχ.mul hL).laplacian_add
       (((contDiffAt_const (c := (1 : ℝ))).sub hχ).mul hL)
     have hfun : ((fun t ↦ χ t * Real.log (‖t - a‖ ^ 2)) +
@@ -237,7 +233,8 @@ private theorem contDiffAt_sub_sum_mul_log_of_log_poles {z : ℂ} {χ : ℂ → 
       (fun t ↦ h t - ∑ s ∈ S, c s * (χ s t * Real.log (‖t - s‖ ^ 2))) z := by
   have hψ {s : ℂ} (hs : s ∈ S) (hz : z ≠ s) :
       ContDiffAt ℝ 2 (fun t ↦ c s * (χ s t * Real.log (‖t - s‖ ^ 2))) z :=
-    contDiffAt_const.mul ((hχ s hs).contDiffAt.mul (contDiffAt_log_norm_sub_sq hz))
+    contDiffAt_const.mul ((hχ s hs).contDiffAt.mul
+      ((contDiffAt_id.sub contDiffAt_const).log_norm_sq ℝ (sub_ne_zero.mpr hz)))
   by_cases hzS : z ∈ S
   · obtain ⟨k, hk, hkh⟩ := hpole z hzS
     have hsplit : (fun t ↦ h t - ∑ s ∈ S, c s * (χ s t * Real.log (‖t - s‖ ^ 2))) =
@@ -298,7 +295,8 @@ private theorem exists_laplacian_ae_eq_add_sum_of_log_poles_nhds (hΩ : IsOpen �
   choose φ hφΩ using hφ
   set ψ : ℂ → ℂ → ℝ := fun s t ↦ φ s t * Real.log (‖t - s‖ ^ 2) with hψ
   have hψcd {s z : ℂ} (hz : z ≠ s) : ContDiffAt ℝ 2 (ψ s) z :=
-    (φ s).contDiffAt.mul (contDiffAt_log_norm_sub_sq hz)
+    (φ s).contDiffAt.mul
+      ((contDiffAt_id.sub contDiffAt_const).log_norm_sq ℝ (sub_ne_zero.mpr hz))
   have hψ0 {s t : ℂ} (ht : t ∉ closedBall s (φ s).rOut) : ψ s t = 0 := by
     simp only [hψ]
     rw [(φ s).zero_of_le_dist (not_le.mp ht).le, zero_mul]

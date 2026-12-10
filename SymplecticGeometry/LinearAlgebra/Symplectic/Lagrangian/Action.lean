@@ -393,7 +393,7 @@ theorem unitaryFrame_eq_horizontal_iff {U : unitaryGroup ι ℂ} :
     rw [← realImage_map_ofReal (isUnit_one (M := Matrix ι ι ℝ)), map_ofReal_one] at h
     obtain ⟨O, hO, hUO⟩ := exists_mem_orthogonalGroup_eq_mul_map_ofReal
       (M := 1) (M' := Unitary.toUnits U) h.symm (by simp)
-      (UnitaryGroup.map_re_conjTranspose_mul_self U)
+      (map_re_conjTranspose_mul_self_of_mem_unitaryGroup U.property)
     exact ⟨O, hO, by simpa using hUO.symm⟩
   · rintro ⟨O, hO, hUO⟩
     rw [← hUO]

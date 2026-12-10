@@ -182,9 +182,8 @@ theorem map_stabilizer_specialOrthogonalGroup_stdComplexStructure :
   · obtain ⟨hJ, hO⟩ := mem_map_realifyAlgHom_unitaryGroup_iff.1 hM
     obtain ⟨A, hA, rfl⟩ := hM
     have hpos : 0 < (realifyAlgHom ι ℂ A).det := by
-      rw [realifyAlgHom_apply, det_realify]
-      exact RCLike.normSq_pos.2 fun h ↦ by
-        simpa [h] using Unitary.star_mul_self_of_mem (det_of_mem_unitary hA)
+      simpa [Matrix.mem_glpos] using
+        Matrix.GeneralLinearGroup.range_realify_le_GLPos ⟨Unitary.toUnits ⟨A, hA⟩, rfl⟩
     have hdet := (det_eq_one_or_neg_one_of_mem_orthogonalGroup hO).resolve_right (by linarith)
     exact ⟨⟨_, mem_specialOrthogonalGroup_iff.2 ⟨hO, hdet⟩⟩,
       mem_stabilizer_specialOrthogonalGroup_stdComplexStructure_iff.2 hJ, rfl⟩

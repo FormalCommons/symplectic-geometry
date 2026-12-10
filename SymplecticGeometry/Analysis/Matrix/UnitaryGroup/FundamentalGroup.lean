@@ -12,6 +12,7 @@ public import TauCeti.Topology.Homotopy.HomotopyGroup.BasepointChange
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Circle
 import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
 import SymplecticGeometry.Topology.Grassmannian.StiefelFibration.Stability
+import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.SimplyConnected
 
 /-!
 # The fundamental group of the unitary group
@@ -19,9 +20,9 @@ import SymplecticGeometry.Topology.Grassmannian.StiefelFibration.Stability
 For a nonempty finite index type `ι`, the determinant `Matrix.UnitaryGroup.detCircle` from the
 complex unitary group `U(ι) = Matrix.unitaryGroup ι ℂ` to the unit circle induces an isomorphism
 `π₁(U(ι), U) ≅ π₁(S¹, det U)`, at every base point `U`. Since `π₁(S¹) ≅ ℤ`
-(`Circle.fundamentalGroupMulEquiv`), the fundamental group of `U(ι)` is infinite cyclic. As a
-consequence the special unitary group `SU(ι) = Matrix.specialUnitaryGroup ι ℂ` is simply connected,
-for every finite `ι`.
+(`Circle.fundamentalGroupMulEquiv`), the fundamental group of `U(ι)` is infinite cyclic. The
+milestone theorem adds that the special unitary group `SU(ι) = Matrix.specialUnitaryGroup ι ℂ` is
+simply connected, which is Tau Ceti's `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupComplex`.
 
 The proof goes by induction on `n = card ι`, for `ι = Fin n`. For `n = 1` the determinant is a
 homeomorphism `U(1) ≃ S¹` (`Matrix.UnitaryGroup.detCircleEquivOfUnique`). The block embedding
@@ -29,12 +30,6 @@ homeomorphism `U(1) ≃ S¹` (`Matrix.UnitaryGroup.detCircleEquivOfUnique`). The
 (`Matrix.UnitaryGroup.isNConnected_fromBlocksOne`), so it is bijective on `π₁` once `m ≥ 1`, and it
 preserves the determinant; this carries the statement from `m` to `1 + m`. Path-connectedness of
 `U(n)` moves the base point, and reindexing passes from `Fin (card ι)` to `ι`.
-
-For `SU(ι)`, the map `A ↦ A · diag(1, …, star (det A), …, 1)` is a retraction of `U(ι)` onto
-`SU(ι)` (Tau Ceti's `Matrix.UnitaryGroup.toSpecialUnitaryAt`).
-A loop in `SU(ι)` has constant determinant, so it is null-homotopic in `U(ι)` by injectivity on
-`π₁`, and the retraction carries this null-homotopy back into `SU(ι)`. That `SU(ι)` is path
-connected is Tau Ceti's `Matrix.specialUnitaryGroup.instPathConnectedSpace`.
 
 For an empty index type both groups are a point, so the fundamental group of `U(ι)` is trivial and
 the determinant is not surjective on `π₁`: the hypothesis `Nonempty ι` cannot be dropped.
@@ -52,10 +47,9 @@ the determinant is not surjective on `π₁`: the hypothesis `Nonempty ι` canno
   with the same ends are homotopic iff the determinant has the same angle change
   (`Circle.angleChange`) along them, from injectivity on `π₁` and
   `Circle.homotopic_iff_angleChange_map_eq`.
-* `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroup`: `SU(ι)` is simply connected.
 * `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`: for
   nonempty `ι`, three statements together: the determinant is bijective on `π₁` at every base
-  point, `π₁(U(ι), U) ≃* ℤ`, and `SU(ι)` is simply connected.
+  point, `π₁(U(ι), U) ≃* ℤ`, and `SU(ι)` is simply connected (from Tau Ceti).
 
 ## References
 
@@ -196,69 +190,14 @@ theorem homotopic_iff_angleChange_eq {U V : unitaryGroup ι ℂ} {δ δ' : Path 
   · exact Function.injective_of_subsingleton _
   · exact (bijective_fundamentalGroupMap_detCircle U).injective
 
-end Matrix.UnitaryGroup
-
-namespace Matrix
-
-open UnitaryGroup
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-private theorem simplyConnectedSpace_specialUnitaryGroup_of_nonempty [Nonempty ι] :
-    SimplyConnectedSpace (specialUnitaryGroup ι ℂ) := by
-  let i₀ : ι := Classical.arbitrary ι
-  let r : C(unitaryGroup ι ℂ, specialUnitaryGroup ι ℂ) :=
-    ⟨toSpecialUnitaryAt i₀, continuous_toSpecialUnitaryAt i₀⟩
-  let s : C(specialUnitaryGroup ι ℂ, unitaryGroup ι ℂ) :=
-    ⟨Submonoid.inclusion specialUnitaryGroup_le_unitaryGroup,
-      continuous_inclusion specialUnitaryGroup_le_unitaryGroup⟩
-  let d : C(unitaryGroup ι ℂ, Circle) := ⟨detCircle, continuous_detCircle⟩
-  -- A special unitary matrix is its own correction.
-  have hret (A : specialUnitaryGroup ι ℂ) : r (s A) = A :=
-    Subtype.ext (toSpecialUnitaryAt_of_det_eq_one i₀ (mem_specialUnitaryGroup_iff.1 A.property).2)
-  have hrs : r.comp s = ContinuousMap.id _ :=
-    ContinuousMap.ext hret
-  have hd (A : specialUnitaryGroup ι ℂ) : detCircle (s A) = 1 :=
-    MonoidHom.mem_ker.1 (mem_ker_detCircle_iff_mem_specialUnitaryGroup.2 A.property)
-  -- A loop in `SU(ι)` becomes, in `U(ι)`, a loop with constant determinant, so it is trivial in
-  -- `π_1(U(ι))`; the retraction brings it back.
-  have : Subsingleton (HomotopyGroup (Fin 1) (specialUnitaryGroup ι ℂ) 1) := by
-    refine ⟨fun a b ↦ ?_⟩
-    have key (c : HomotopyGroup (Fin 1) (specialUnitaryGroup ι ℂ) 1) :
-        HomotopyGroup.map s (rfl : s 1 = s 1) c = 1 := by
-      apply (bijective_homotopyGroupMap_detCircle (s 1)).1
-      rw [HomotopyGroup.map_comp_apply, HomotopyGroup.map_one]
-      have hds : d.comp s = ContinuousMap.const _ (detCircle (s 1)) :=
-        ContinuousMap.ext fun A ↦ (hd A).trans (hd 1).symm
-      exact (HomotopyGroup.map_congr hds _ rfl c).trans
-        (HomotopyGroup.map_continuousMap_const_apply_eq_one _ _ _)
-    have hr1 : r (s 1) = 1 := hret 1
-    rw [← HomotopyGroup.map_map_of_comp_eq_id r s rfl hr1 hrs a,
-      ← HomotopyGroup.map_map_of_comp_eq_id r s rfl hr1 hrs b, key, key]
-  have : Subsingleton (FundamentalGroup (specialUnitaryGroup ι ℂ) 1) :=
-    HomotopyGroup.pi1EquivFundamentalGroup.subsingleton_congr.1 this
-  exact TauCeti.simplyConnectedSpace_of_subsingleton_fundamentalGroup 1
-
-/-- The complex special unitary group `SU(ι)` is simply connected, for every finite index type
-`ι`. For empty `ι` it is a point. -/
-instance instSimplyConnectedSpaceSpecialUnitaryGroup :
-    SimplyConnectedSpace (specialUnitaryGroup ι ℂ) := by
-  cases isEmpty_or_nonempty ι
-  · infer_instance
-  · exact simplyConnectedSpace_specialUnitaryGroup_of_nonempty
-
-end Matrix
-
-namespace Matrix.UnitaryGroup
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+variable [Nonempty ι]
 
 /-- **The fundamental group of the unitary group.** For a nonempty finite index type `ι` (that is,
 `U(n)` with `n ≥ 1`), the determinant `detCircle : U(ι) → S¹` induces an isomorphism
 `π₁(U(ι), U) ≅ π₁(S¹, det U)` at every base point, so `π₁(U(ι), U) ≅ ℤ`, and the special unitary
 group `SU(ι)` is simply connected. For empty `ι` the first two claims fail
 (`not_bijective_fundamentalGroupMap_detCircle_of_isEmpty`), while `SU(ι)` is still simply
-connected (`Matrix.instSimplyConnectedSpaceSpecialUnitaryGroup`).
+connected (Tau Ceti's `Matrix.instSimplyConnectedSpaceSpecialUnitaryGroupComplex`).
 
 Milestone: *Fundamental group of the unitary group*. -/
 theorem bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace :

@@ -10,6 +10,7 @@ public import TauCeti.Analysis.ODE.Linear
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
+import TauCeti.Algebra.Polynomial.AlgebraMap
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Intertwining
@@ -88,10 +89,9 @@ theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
   set s : ℝ[X] := X - c
   have hdvd : p * q ∣ (p * (X + 1)).comp s := by
     have h1 : p ∣ p.comp s := by
-      have h := sub_dvd_eval_sub s X (p.map C)
-      rw [eval_map, eval_map, eval₂_C_X] at h
+      have h := (Commute.all s X).sub_dvd_aeval_sub_aeval p
       have hc : p ∣ s - X := ⟨-((X + 1) * u), by simp only [s, c]; ring⟩
-      rw [comp_eq_aeval, aeval_def, algebraMap_eq]
+      rw [aeval_X_left_apply, ← comp_eq_aeval] at h
       exact dvd_sub_self_right.1 (hc.trans h)
     have h2 : q ∣ s + 1 :=
       ⟨(X + 1) * v, by simp only [s, c]; linear_combination (-(X + 1)) * huv⟩

@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # The integrable structure across one handle
@@ -136,7 +137,7 @@ private theorem exists_analytic_near_piOfRealCLM_of_tsupport
         ∀ x ∈ A, Complex.piOfRealCLM (Fin n) x ∈ Ω₁ ∧
           Φ₁ (Complex.piOfRealCLM (Fin n) x) = φ x := by
   set re := Complex.piOfRealCLM (Fin n)
-  have hAc : A ⊆ tsupport c := fun x hx ↦ subset_tsupport _ (by simp [hcA x hx])
+  have hAc : A ⊆ tsupport c := fun x hx ↦ TauCeti.preimage_one_subset_tsupport c (hcA x hx)
   rcases (U₀ : Set V).eq_empty_or_nonempty with h₀ | h₀
   · -- Without an integrable region, `A` is empty and nothing is approximated.
     refine ⟨re, univ, 0, isOpen_univ, subset_univ _, re.contDiff.contDiffOn, le_rfl, hε,
