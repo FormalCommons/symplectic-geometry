@@ -144,11 +144,9 @@ theorem powerConnection_eq_I_mul_phaseForm_smul {u : Π y, PowerBundle P k y} {y
   rw [CovariantDerivative.phaseForm_smul_id_apply]
   refine eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k y)
     hnorm.self_of_nhds ?_
-  -- `D_k` is metric and `⟪u, u⟫ = 1` near `y`, so `D_k u y v` is orthogonal to `u y`.
-  refine (isMetricCompatible_powerConnection α k
-    ).inner_apply_self_eq_zero_of_eventuallyEq_const (c := 1) hu ?_ v
-  filter_upwards [hnorm] with z hz
-  rw [real_inner_self_eq_norm_sq, hz, one_pow]
+  -- `D_k` is metric and `‖u‖ = 1` near `y`, so `D_k u y v` is orthogonal to `u y`.
+  exact (isMetricCompatible_powerConnection α k
+    ).inner_apply_self_eq_zero_of_eventually_norm_eq_one hu hnorm v
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, `D_k u y v = (i β_y(v)) • u y` for the phase form `β_y = ⟪i u y, D_k u y ·⟫`
