@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.HomotopyOperator
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.OpensModelSpace
 
 /-!
 # The Poincaré lemma for smooth families of forms
@@ -23,9 +24,9 @@ operator after pullback along `Φ`, form a smooth family
 (`TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`).
 
 On an open set `U` of a real normed space, star-convex about `c`, the contraction is the
-straight-line contraction `(x, s) ↦ c + s • (x - c)` (`StarConvex.lineContraction`). The value
-of `β_t` at `x` then only involves `α_t` at the points of the segment from `c` to `x`, so `β_t`
-vanishes at `x` when `α_t` vanishes along that segment.
+straight-line contraction `(x, s) ↦ c + s • (x - c)` (Tau Ceti's `StarConvex.opensContraction`).
+The value of `β_t` at `x` then only involves `α_t` at the points of the segment from `c` to `x`,
+so `β_t` vanishes at `x` when `α_t` vanishes along that segment.
 
 ## Main results
 
@@ -110,12 +111,13 @@ theorem exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex {U : Opens V} {c : V
     exact ⟨fun _ ↦ 0, isSmoothFamily_const 0, fun t ↦ (h0 _).trans (h0 _).symm,
       fun _ x ↦ isEmptyElim x, fun _ _ ↦ rfl⟩
   obtain ⟨hβ, hdβ⟩ := isSmoothFamily_homotopyOperator_mpullback_and_mextDerivₗ_eq
-    hU.contMDiff_lineContraction (hU.lineContraction_zero (hU.mem ⟨x₀, x₀.property⟩))
-    hU.lineContraction_one hα hcl
+    hU.contMDiff_opensContraction (hU.opensContraction_zero (hU.mem ⟨x₀, x₀.property⟩))
+    hU.opensContraction_one hα hcl
   refine ⟨_, hβ, hdβ, fun t x hx ↦ ?_, fun t ht ↦ by simp only [ht, map_zero]⟩
   rw [SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
   exact homotopyOperator_mpullback_apply_eq_zero_of_forall fun s ↦
-    hx (hU.lineContraction (x, s)) (by simpa using lineMap_mem_segment ℝ c (x : V) s.property)
+    hx (hU.opensContraction (x, s)) (by
+      rw [hU.coe_opensContraction_eq_lineMap]; exact lineMap_mem_segment ℝ c (x : V) s.property)
 
 end StarConvex
 
