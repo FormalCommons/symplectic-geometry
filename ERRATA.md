@@ -62,7 +62,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -117,6 +117,50 @@ Each entry has this form:
   and 2.5.2, was read in no copy.
 - **Issue:** #16, #16158.
 
+### Crossing form: the frame expression, not the Lagrangian complement
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the quadratic form $Q_t$; [RobbinSalamon1993],
+  Theorem 1.1.
+- **Difference:** Theorem 1.1 of Robbin–Salamon describes the form $Q$ that
+  a curve $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ in
+  three parts. Part (1) builds it from a Lagrangian complement $W$ of
+  $\Lambda$: for $v\in\Lambda$ and small $t$ let $w(t)\in W$ satisfy
+  $v+w(t)\in\Lambda(t)$, and set
+  $Q(v)=\frac{d}{dt}\big|_{t=0}\,\omega(v,w(t))$; the claim is that $Q$ does
+  not depend on $W$. Part (2) gives, for a frame $(X(t),Y(t))$ and
+  $v=(X(0)u,Y(0)u)$, the value
+  $Q(v)=\langle X(0)u,\dot Y(0)u\rangle-\langle Y(0)u,\dot X(0)u\rangle$.
+  Part (3) is the naturality $Q(\Psi\Lambda,\Psi\hat\Lambda)\circ\Psi
+  =Q(\Lambda,\hat\Lambda)$ for symplectic $\Psi$. The library takes the
+  expression of part (2) as its definition:
+  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+  $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`), and for
+  $V$ the whole space it is $Q$ on all of $\Lambda$ in the coordinates of
+  the frame. It proves that this does not depend on the frame
+  (`SymplecticGeometry.lagrangianCrossingForm_mul_apply`, a conjunct of the
+  milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`, and
+  `lagrangianCrossingForm_mul_equivalent`), and part (3) up to isometry
+  (`lagrangianCrossingForm_symplectic_mul_equivalent`). Part (1) is not
+  proved: neither the library nor `design/maslov-index.md` defines $Q$
+  through a complement $W$ or shows that this agrees with the frame
+  expression. The module docstring of Tau Ceti's
+  `TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` remarks that the
+  complement description is the frame that sends $v\in\Lambda$ to
+  $v+w(s)$, so that part (1) would follow from the independence of the
+  frame, but no declaration there states it either. Nor does the library
+  set up the identification of the tangent space $T_\Lambda\mathcal{L}(n)$
+  with the quadratic forms on $\Lambda$ that the paper states before the
+  theorem. The milestone's statement, which
+  asks for the frame expression and its independence of the frame, is met.
+- **Compared with:** the source itself: Theorem 1.1 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
+  the plan links under the milestone.
+- **Issue:** #16379.
+
 ### Hörmander index: only its independence of the path
 
 - **Kind:** `difference`.
@@ -145,6 +189,42 @@ Each entry has this form:
   the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
   the plan links under the milestone.
 - **Issue:** #16155, #16278.
+
+### Maslov index for paths: no classification up to stratum homotopy
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the homotopy and values properties;
+  [RobbinSalamon1993], Theorem 2.4.
+- **Difference:** Robbin–Salamon call a homotopy of Lagrangian paths
+  $\Lambda_s:[a,b]\to\mathcal{L}(n)$ a stratum homotopy relative to $V$ when
+  $\dim(\Lambda_s(a)\cap V)=k_a$ and $\dim(\Lambda_s(b)\cap V)=k_b$ do not
+  depend on $s$. Their Theorem 2.4 says that two Lagrangian paths, whose ends
+  need not agree, are stratum homotopic relative to $V$ exactly when their
+  invariants $\mu$, $k_a$ and $k_b$ agree, and that
+  $\mu+\tfrac12(k_a-k_b)\in\mathbb{Z}$, so that loops have integral index.
+  The library proves the relation
+  (`SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_add_half_sub_mem`,
+  a conjunct of the milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`) and
+  one direction of the equivalence: a stratum homotopy does not change the
+  index (`LagrangianGrassmannian.pathMaslovIndex_eq_of_homotopy`, in
+  `LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), and it
+  does not change $k_a$ and $k_b$ by definition. It does not prove the
+  converse, that two paths with the same $\mu$, $k_a$ and $k_b$ are stratum
+  homotopic. The paper's proof moves the ends of one path within their
+  strata onto those of the other, by the connectedness of each stratum
+  $\Sigma_k(V)$ (its Corollary 4.4), and then applies the homotopy property
+  for fixed ends. The library has that property
+  (`LagrangianGrassmannian.pathMaslovIndex_eq_iff_homotopic`, a conjunct of
+  the milestone theorem), but neither the library nor
+  `design/maslov-index.md` proves that the strata are connected or states
+  the converse. The milestone's statement, which asks for the relation and
+  for the equivalence with homotopy with fixed ends, is met.
+- **Compared with:** the source itself: Theorem 2.4 and its proof (in §4,
+  after Theorem 4.9), read in the preprint of [RobbinSalamon1993]
+  dated August 1992, the free copy that the plan links under the milestone.
+- **Issue:** #16379.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
@@ -708,23 +788,22 @@ Each entry has this form:
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
   `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
-  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
-  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
-  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
-  $-o$, not of $o$
-  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
-  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
+  on which the second fact is stated, is minus the classical one, as the
+  entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So
   `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
   `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
   $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
-  of the tangent bundle. The plan's equation is the library's for the
-  opposite pairing of de Rham classes with surfaces: where the plan has
-  $h$, read $-h$ in these two theorems. The form, its normalization and the
-  area of a line are the plan's; only the comparison of classes carries the
-  sign, as in the entries on the blowup form and on Lefschetz pencils under
-  `atlas/constructing-symplectic-manifolds.md`.
+  of the tangent bundle. The form, its normalization, the area of a line and
+  the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
+  Tau Ceti's integral classes. The library's
+  `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
+  tautological line, is minus the classical hyperplane class. So the plan's
+  equation, for the classical $h$, is what the first theorem says: where
+  the plan has $h$, read $-h$ for the library's class, in both theorems.
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #8883, #16207.
 
@@ -1046,11 +1125,12 @@ Each entry has this form:
   each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
   real image of the Euler class of $V$, which is its first Chern class
   (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
-  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
-  the class of a two-form on a surface oriented by $o$ with the fundamental
-  class of $-o$ (see the entry on the Fubini–Study form under
-  `atlas/almost-complex-structures.md`); with the opposite pairing, the
-  real image of $c_1(P)$ is the library's class. For a principal circle
+  minus sign is that of Tau Ceti's integral classes: `TauCeti.deRhamHom` is
+  the classical map, and Tau Ceti's Euler class of a complex line bundle is
+  minus the classical first Chern class, as the entry *Real first Chern
+  classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So the real image of the
+  classical $c_1(P)$ is the library's class. For a principal circle
   bundle over a general base that is not given as such a frame bundle, the
   comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
   *The Chern class*) leaves it out, and no milestone uses it.
@@ -1059,9 +1139,119 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** GotayLashofSniatyckiWeinstein1983,
+**Sources not read:** Arnold1995, GotayLashofSniatyckiWeinstein1983,
 GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
 Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
+
+### Dehn twists are compared by symplectic, not exact, isotopies
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], the paragraph before Proposition 1.11, for
+  *Dehn twist along a framed Lagrangian sphere* in
+  `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel makes two separate claims. Each twist he builds is
+  exact and satisfies the analogue of his equation (1.8) for the action of
+  an exact Lagrangian. And its class in $\pi_0(\mathrm{Symp}^e(M))$, the
+  group of exact symplectic automorphisms that are the identity near the
+  boundary, does not depend on the choices. The library's
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and the milestone,
+  join two twists by a compactly supported diffeotopy whose time slices
+  preserve the symplectic form; they do not say that the slices are exact.
+  Each twist is exact on its own
+  (`SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`), but the library
+  has no analogue of (1.8). On the page, too, the class is taken among
+  symplectomorphisms with compact support, with no exactness.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### Framings of a Lagrangian sphere are read with smooth isotopies
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the definition of a framing; [Seidel2003], the
+  paragraph before Proposition 1.11.
+- **Difference:** the page and Seidel call two parametrizations
+  $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
+  inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
+  with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
+  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
+  takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
+  diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
+  (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
+  union of classes of `FramingRel`, and the invariance of the twist under
+  `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
+  the milestone, is weaker than invariance under the path reading. The two
+  agree once a continuous path in the diffeomorphism group can be replaced by
+  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
+  can be read both ways; the experts may say which was meant.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
+  [Seidel1997Thesis] was not read.
+- **Issue:** #16182.
+
+### Model Dehn twists are built for one turn only
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], Lemma 1.8 and equation (1.7), for *Dehn twist
+  along a framed Lagrangian sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel's lemma takes a smooth $R$ that vanishes for large
+  $t$ and satisfies $R(-t)=R(t)-kt$ for small $|t|$, for any integer $k$,
+  and shows that the time-$2\pi$ map of $R(\mu)$ extends to a compactly
+  supported symplectic automorphism $\phi$ of $T^*S^n$ with
+  $\phi^*\theta-\theta=dK$. The library's
+  `SymplecticGeometry.IsTwistProfile` (`DehnTwist/Model.lean`) asks for
+  $k=1$, with the relation for every $t$; `SymplecticGeometry.modelTwist`,
+  `SymplecticGeometry.mpullback_modelTwist_liouvilleForm` and the rest of
+  the file treat that case only, and $k=-1$ only as the inverse
+  (`SymplecticGeometry.coe_modelTwist_symm`). The relation for every $t$
+  loses nothing, since the twist depends only on $R$ restricted to
+  $[0,\infty)$. The
+  page's milestone takes $k=1$, as the library does.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### The chart and framing of a Dehn twist are compared only without boundary
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the twist along a sphere; [Seidel2003], §1.1 and the
+  paragraph before Proposition 1.11.
+- **Difference:** the page lets $M$ have a boundary, with the sphere $L$ in
+  its interior. In Seidel's §1.1 a symplectic manifold is compact, with a
+  boundary along which a Liouville field points outward. The library's
+  twist `SymplecticGeometry.dehnTwist` (`DehnTwist/Sphere.lean`), its
+  symplecticity and exactness (`SymplecticGeometry.mpullback_dehnTwist`,
+  `SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`) and its
+  independence of the profile
+  (`SymplecticGeometry.exists_diffeotopy_dehnTwist_eq_of_isTwistProfile`)
+  allow a boundary. Its independence of the chart and of the framing, such as
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and hence the
+  milestone `SymplecticGeometry.dehnTwist_isSymplectic_and_framing_invariant`,
+  assume `[I.Boundaryless]`. For a manifold with boundary they apply to its
+  interior, where the twist and the isotopies have compact support, but the
+  library does not state the passage back to $M$. `design/dehn-twists.md`
+  (*Decisions*) makes this choice.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### The one framing of a Lagrangian 2-sphere is not proved
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2008], §1a, for *Dehn twist along a framed Lagrangian
+  sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** for a Lagrangian 2-sphere in a closed symplectic
+  4-manifold, Seidel explains that the twist does not depend on the
+  identification of $S^2$ with $L$, since the model twist commutes with
+  $O(3)$ and $\mathrm{Diff}(S^2)$ is homotopy equivalent to $O(3)$ by Smale's theorem.
+  The library proves only that the twist depends on the class of the
+  parametrization under `SymplecticGeometry.FramingRel`, for every $n$; it
+  does not prove that any two parametrizations of a 2-sphere, or of a
+  circle, are related. `DESIGN.md` (part 55) and `design/dehn-twists.md`
+  (*Milestones*) leave this out of the milestone, so that the part does not
+  wait for *Diffeomorphisms of the 2-sphere*. The page mentions the fact
+  among its remarks, not in the statement of the milestone.
+- **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
+  [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
+- **Issue:** #16182.
 
 ### Fibre integrals over compact fibres only
 
@@ -1251,7 +1441,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   are the negatives of the classical ones; a Chern number, which pairs two
   such classes, is the classical one. The sign in other dimensions was not
   compared, and this entry claims nothing about it. The de Rham homomorphism
-  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `TauCeti.deRhamHom` is the classical map: it integrates forms over smooth
+  simplices, and so, on a closed surface oriented by $o$, the class of a
+  two-form takes the value $\int_o$ on Tau Ceti's fundamental class of $-o$,
+  which is the classical fundamental class of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Put the other way,
+  on Tau Ceti's fundamental class of $o$ it takes the value $-\int_o$; this
+  is a sign of Tau Ceti's fundamental class, not of the comparison map.
+  This paragraph is the account of the sign that the other entries of this
+  file which meet it refer to. The image under `TauCeti.deRhamHom` of
   `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
   minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
   `TauCeti.complexEulerClass`
@@ -1351,6 +1550,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Issue:** #16177.
 
 ## atlas/constructing-symplectic-manifolds.md
+
+**Sources not read:** McDuffSalamon2017.
 
 ### Asymptotic holomorphy is measured by jets in rescaled charts
 
@@ -2450,17 +2651,21 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2g-2=mk^2-k\langle K\smile a,[M]\rangle$. The two formulas differ by
   $2k\langle K\smile a,[M]\rangle$, which is not zero in general: for
   $\mathbb CP^2$ with the Fubini–Study form normalized so that a line has
-  area one, the library's lift is minus the hyperplane class $h$ (it pairs
-  with a line as minus the area), $K=-3h$, $m=1$ and
-  $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
-  $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not. The library takes its own sign:
+  area one, the library's lift is minus the library's hyperplane class $h$
+  (it pairs with Tau Ceti's fundamental class of a line as minus the area),
+  $m=1$, and $K$, minus Tau Ceti's first Chern class of $TM$, is $-3h$
+  (`firstChernClass_tangentSpace`, in
+  `Geometry/Manifold/Projectivization/ChernClass.lean`), so that
+  $\langle K\smile a,[M]\rangle=3$. Since the library's $h$ is minus the
+  classical hyperplane class, this $K$ is minus the classical canonical
+  class. The fibres of degree $k$ have genus $(k-1)(k-2)/2$, so
+  $2g-2=k^2-3k$, which the library's formula gives and the page's, read
+  with this $K$, does not. The library takes its own sign:
   `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
-  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the opposite
-  pairing of de Rham classes with surfaces, under which the lift is $-a$.
+  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the lift $-a$.
   The design's milestone `exists_isLefschetzPencil` takes this sign: its
   fibre closures have $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, and its
   Lefschetz fibration on the blowup $\widetilde M$ has
@@ -2469,8 +2674,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
   the library's lift, the page's signs give $12$ and $27$. The reason is
-  that the library pairs de Rham classes with surfaces the opposite way,
-  so that the page's integral lift is the library's $-a$; with that
+  the sign of Tau Ceti's integral classes, which the entry *Real first
+  Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains: `TauCeti.deRhamHom` is the
+  classical map, so $a$ is an integral lift of $[\omega]$ in the classical
+  sense. The other classes in the formula are Tau Ceti's: $K$ is minus
+  Tau Ceti's first Chern class of $TM$, which on $\mathbb CP^2$ is minus
+  the classical canonical class, as above, and the pairing is with Tau
+  Ceti's fundamental class $[M]$, whose sign against the classical one in
+  dimension four this file does not compare. Read with Tau Ceti's classes,
+  the library's statement is the page's for the lift $-a$; with that
   translation the page's formulas and the library's say the same thing.
 - **Compared with:** the plan alone, and its reading in
   `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
@@ -2497,8 +2710,9 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   section of the $k$-th power of the prequantum bundle of an integral lift
   $a$, whose Euler class is $-k\,a$, so $i_*[\bar F]=(-k\,a)\frown[M]$. The
   pairing of $[\omega]_{\mathbb R}$ with $i_*[\bar F]$ is the pairing of
-  $i^*[\omega]_{\mathbb R}$ with $[\bar F]$, which on a closed oriented
-  surface is minus the integral of $\omega$ over it
+  $i^*[\omega]_{\mathbb R}$ with Tau Ceti's fundamental class $[\bar F]$,
+  which on a closed oriented surface is minus the integral of $\omega$ over
+  it
   (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
@@ -2508,10 +2722,12 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces,
-  under which the page's integral lift is the library's $-a$. The
-  sign is the one `exists_symplecticHypersurface` already has for
-  Donaldson's hypersurfaces. The base-point count
+  statement for the lift $-a$. The minus sign of the pairing is that of Tau
+  Ceti's fundamental class of a surface, not of `TauCeti.deRhamHom`, as
+  the entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains; the entry above gives the
+  translation. The sign is the one `exists_symplecticHypersurface` already
+  has for Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
@@ -2578,21 +2794,22 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `complexEulerClass L = -a`, and `exists_symplecticHypersurface`
   (`Hypersurface.lean`) states $i_*[Z]=(-k\,a)\frown[M]$, for the
   fundamental classes of `toHomologicalOrientation` of the symplectic
-  orientations. The reason is how de Rham classes pair with
-  homology: an integral lift is taken through `TauCeti.deRhamHom`, which
-  pairs with the fundamental class of a closed oriented surface as minus
-  the integral
-  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`),
-  so that $-a$ is the lift of $[\omega]$ for the usual pairing, and the
-  Euler class of $L$, which is its usual first Chern class, is $-a$
-  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
-  library's statement is the page's for the lift $-a$. How the
+  orientations. The reason is the sign of Tau Ceti's integral classes,
+  which the entry *Real first Chern classes are Chern–Weil de Rham
+  classes* under `atlas/symplectic-fibrations.md` explains: the lift $a$ is
+  taken through `TauCeti.deRhamHom`, which is the classical map, so $a$ is
+  the page's lift; but Tau Ceti's Euler class of a line bundle is minus its
+  classical first Chern class, so the bundle with classical $c_1(L)=a$ has
+  `complexEulerClass L = -a`
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). Read
+  with Tau Ceti's classes, the library's statement is the page's for the
+  lift $-a$, as in the entries above on Lefschetz pencils. How the
   fundamental classes of `toHomologicalOrientation` compare with
   integration in higher dimensions is not fixed in the library, as the
   docstring of `exists_symplecticHypersurface` says. The zero-set
   criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`
-  involves no lift and has the page's class, with $c_1(L)$ read as the
-  Euler class. The entries above on Lefschetz pencils use the same sign.
+  involves no lift and has the page's form, with $c_1(L)$ read as Tau
+  Ceti's Euler class and the Poincaré dual as Tau Ceti's dual class.
 - **Compared with:** the plan alone; [McDuffSalamon2017] and
   [Donaldson1996] were not read.
 - **Issue:** #16187.
@@ -2782,63 +2999,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ## auxiliary/connected-sums-and-blowups.md
 
-### Balls of the connected sum defined on the whole model space
-
-- **Kind:** `difference`.
-- **Where:** `auxiliary/connected-sums-and-blowups.md`, *Disc theorem*, its
-  second statement; and the first statement of *Blowup as a connected sum
-  with the reversed projective space* in
-  `atlas/constructing-symplectic-manifolds.md`, which `DESIGN.md` gives to
-  part 57 too. One entry covers both, by the rule of one entry per
-  difference: the library proves that first statement with
-  `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt` (the
-  docstring of `exceptionalClass_restrict_divisor` names it), the theorem
-  from which it also gets the disc theorem's second statement, so the
-  difference is the same at both places.
-- **Difference:** the page forms the oriented connected sum from
-  orientation-preserving embeddings $\iota_i$ of the closed unit ball $B$,
-  which extend to smooth embeddings of some open set containing $B$. The
-  library states the independence of the sum from these choices only for
-  balls defined on the whole model space $E$, in two forms.
-  - `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`
-    (`Geometry/Manifold/ConnectedSum/OrientationPreserving.lean`) proves
-    the first statement of the blowup milestone and, through
-    `TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`,
-    the disc theorem's second statement. It is about Tau Ceti's
-    `TauCeti.ConnectedSum`, which has no isometry $\Phi$, no
-    $\varepsilon$ and no annulus: it removes only the centres $e_i(0)$ and
-    glues $e_1(v)$ to $e_2(v/\lvert v\rvert^2)$ for every $v\ne0$, so it
-    uses each ball $e_i\colon E\to M_i$ on all of $E$. Its balls are open
-    embeddings and smooth local diffeomorphisms of all of $E$, and the
-    theorem asks $e_1$ to preserve and $e_2$ to reverse orientation at
-    every point of $E$, not only on the unit ball.
-  - `SymplecticGeometry.ConnectedSum.AnnulusSum` and its theorem
-    `AnnulusSum.exists_diffeomorph_isOrientationPreservingAt` (both in
-    `Geometry/Manifold/ConnectedSum/Annulus.lean`) give the page's own
-    construction, for $\iota_i\colon E\to M_i$ that are open embeddings and
-    smooth local diffeomorphisms of all of $E$, orientation-preserving on
-    the open unit ball. This construction reads $\iota_i$ only on the open
-    unit ball: it removes the image of the closed ball of radius
-    $\varepsilon^2$ and glues along the image of the annulus
-    $\varepsilon^2<\lvert\xi\rvert<1$.
-    `AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`
-    (same file) identifies each `AnnulusSum` with Tau Ceti's oriented
-    connected sum by an orientation-preserving diffeomorphism.
-
-  An embedding given on a neighbourhood of $B$ agrees near $B$ with one
-  defined on all of $E$: compose it with a radial diffeomorphism of $E$ onto
-  a ball of radius $\rho>1$ inside that neighbourhood, equal to the
-  identity on a ball slightly larger than $B$. The result preserves
-  orientation at every point of $E$, since the ball of radius $\rho$ is
-  connected and contains $B$. So every connected sum of the page is an
-  `AnnulusSum`, and its balls so extended satisfy the hypotheses of the
-  Tau Ceti form, the second one composed with $\Phi$ as `AnnulusSum` does;
-  but the library states neither this reduction nor the
-  independence for balls given on a neighbourhood of $B$. #16268 proposes
-  to remove the difference.
-- **Compared with:** the plan alone; [McDuffSalamon2017], Exercise 7.1.4,
-  which the page follows for the construction, was not read.
-- **Issue:** #16179, #16268.
+**Sources not read:** McDuffSalamon2017.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
@@ -3335,6 +3496,45 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
   12.3 with their proofs.
 - **Issue:** #16361.
+
+### The constant term of Q in the proof of Proposition 4.33
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.7, the first lines of the proof of Proposition 4.33, which list
+  the four functions whose smoothed maximum is the shape of Proposition 4.21.
+- **Error:** a misprint. The proof gives the quadratic function as
+  `Q r = a + b r + c r²/2`, with the same `a > 1` as in `√(1 + a r²)`. The
+  shape of Proposition 4.21 comes from Lemma 4.19, whose proof takes
+  `Q r = 1 + b r + c r²/2`, the function `Q_λ = λ + b r + c r²/(2λ)` of
+  §4.5 at `λ = 1`, and uses that `Q` meets `L r = 1 + d r` at
+  `r_QL = 2 (d - b)/c` (Lemma 4.18 (a)). With constant term `a` this fails:
+  at `r_QL`, `Q - L = a - 1 > 0`. With the choice `c = (a + 1)/2` of
+  Remark 4.20 and `0 < b < d < 1`, the difference
+  `Q - L = (a - 1) + (b - d) r + c r²/2` has discriminant
+  `(d - b)² - (a² - 1) < 2 - a²`, so for `a ≥ √2` the two graphs do not
+  meet at all. For instance, for `a = 2`, `Q - L > 0` for every `r`.
+- **Fix:** read the constant term as `1`, as in the proof of Lemma 4.19,
+  whose constants `b` and `c` Remark 4.20 fixes. Lemma 4.32 (b), which
+  the proof applies to the `Q`-part, is stated for `Q_λ`, so the rest of
+  the proof is unchanged (its bound for that part has its own entry, *The
+  lower bound on the quadratic part in Lemma 4.32 (b)*). The library's
+  quadratic piece, `isShapeLevelMarginAt_quadratic`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ConvexShape/SpecialMargin.lean`),
+  is `ℓ + b r + c r²/(2 ℓ)`, which is the source's `Q_λ` at `λ = ℓ`, with
+  constant term the scale `ℓ`. The profile `lineSqrtLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/LineSqrtLeaf.lean`), from
+  the line `1 + D r` to the standard shape, uses it at `ℓ = 1`. The
+  library's form of Lemma 4.18 (a) is `quadratic_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`), for
+  the line `ℓ + d r`.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links (page 73 for `Q_λ`, 76–77
+  for Lemma 4.19 and Remark 4.20, 89 for the proof of Proposition 4.33),
+  and in the open-access copy of the published book at
+  https://d-nb.info/1245792601/34, which has the same text on those pages;
+  noticed while working on #16146.
+- **Issue:** #16231.
 
 ### The corner of the hypersurface in Theorem 4.2
 

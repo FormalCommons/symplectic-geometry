@@ -124,7 +124,8 @@ zero section it is constant, where `dG = 0` because `R₁ - R₀` is even. Hence
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], Lemma 1.8
   and equation (1.7) (arXiv version 2): the model twist on `T*Sⁿ` built from the normalized
-  geodesic flow.
+  geodesic flow. Seidel's lemma allows `R (-t) = R t - k t` near `0` for every integer `k`;
+  this file treats `k = 1`, the model Dehn twist.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], 3rd ed.,
   p. 270: the model twist as the time-`2π` map of a function of the norm, and its primitive.
 * [P. Seidel, *Lectures on four-dimensional Dehn twists*][Seidel2008], §1a.

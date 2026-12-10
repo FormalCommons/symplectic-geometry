@@ -25,6 +25,10 @@ relative to a subspace `V`, is the quadratic form `u ↦ ω₀(Z t u, Z' u)` for
 the frame. This file defines it for single matrices and proves the facts about it that the
 crossing-form formula for the Maslov index needs.
 
+The definition is the frame expression of [RobbinSalamon1993], Theorem 1.1 (2). Part (1) of that
+theorem, which obtains the form from a Lagrangian complement of `Λ t` and shows that the result
+does not depend on the complement, is not proved here (see `ERRATA.md`).
+
 ## Main definitions
 
 * `SymplecticGeometry.lagrangianCrossingForm Z Z' V`: the quadratic form
@@ -66,7 +70,8 @@ their crossing form.
 
 ## References
 
-* [J. Robbin and D. Salamon, *The Maslov index for paths*][RobbinSalamon1993], §2.
+* [J. Robbin and D. Salamon, *The Maslov index for paths*][RobbinSalamon1993], Theorem 1.1
+  and §2.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.3.
 -/
 
