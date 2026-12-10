@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
@@ -702,7 +703,7 @@ theorem mfderiv_dCLiouvilleField_of_eq_comp (hhol : MDifferentiable 𝓘(ℂ, E)
     (hbij : Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E') h x)) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x (dCLiouvilleField φ x) = dCLiouvilleField ψ (h x) := by
   have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E') ∞ h := hhol.contMDiff
-  have hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h := by simpa using hc.restrictScalars ℝ
+  have hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h := hhol.contMDiff_real
   -- `φ = ψ ∘ h` is strictly plurisubharmonic at `x`, so the flat map of `ω_φ` is invertible.
   have hφx : IsManifoldStrictlyPlurisubharmonicAt E φ x := by
     rw [hφ]
@@ -1227,7 +1228,7 @@ theorem IsSteinStructureOn.contMDiffAt_tangent (h : IsSteinStructureOn J σ X f 
   have hnd :=
     (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).isNondegenerate
   exact (IntegrableModel.isLocalDiffeomorph_val h.isIntegrable
-    p).contMDiffAt_of_eventually_mfderiv_apply_eq
+    p).contMDiffAt_of_related
     (by simp) (contMDiff_dCLiouvilleField _ hnd).contMDiffAt
     (Filter.Eventually.of_forall h.mfderiv_dCLiouvilleField)
 

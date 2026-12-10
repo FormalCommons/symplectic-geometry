@@ -6,12 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-public import TauCeti.Topology.VectorBundle.Determinant.Prod
-public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Whitney
-import SymplecticGeometry.Topology.VectorBundle.DetBundle.Trivialization
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Additive
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Splitting
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
@@ -26,13 +23,8 @@ with values in `ULift ℤ`. This file shows that over a compact Hausdorff base t
 notion.
 
 Both are additive on direct sums. For the Chern class this is the Whitney sum formula in degree
-two (`chernClass_one_prod`, in `ChernClass/Whitney.lean`). For `firstChernClass` it is
-`firstChernClass_prod_of_hasFiniteTrivializingCover`: the determinant line of `E₁ ⊕ E₂` is the
-tensor product of the determinant lines (Tau Ceti's `TauCeti.DetBundle.prodEquiv`), which
-have finite trivializing covers when `E₁` and `E₂` do
-(`SymplecticGeometry.Bundle.HasFiniteTrivializingCover.detBundle`), and the Euler class of a tensor
-product of complex lines with finite trivializing covers over a normal base is the sum of their
-Euler classes (`TauCeti.complexEulerClass_tensorProduct`). On lines both are the Euler class
+two (`chernClass_one_prod`, in `ChernClass/Whitney.lean`). For `firstChernClass` it is Tau
+Ceti's `TauCeti.firstChernClass_prod_eq_add`, over every base. On lines both are the Euler class
 of the bundle (`chernClass_one_eq_complexEulerClass`, `firstChernClass_eq_complexEulerClass`),
 and in rank zero both vanish (`chernClass_eq_zero_of_finrank_lt`,
 `TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`).
@@ -43,11 +35,7 @@ again compact Hausdorff, and `π^*` is injective on cohomology (`injective_proje
 
 ## Main results
 
-* `firstChernClass_prod_of_hasFiniteTrivializingCover`: `firstChernClass` is additive on direct
-  sums of bundles with finite trivializing covers over a normal base;
-* `firstChernClass_prod`: its case over a compact normal base;
-  hence `chernNumber_prod`, the additivity of the first Chern number over a compact oriented
-  surface.
+* `chernNumber_prod`: the additivity of the first Chern number over a compact oriented surface.
 * `chernClass_one_eq_firstChernClass`: `c₁(E)` is `firstChernClass G E`, read in integral
   cohomology, over a compact Hausdorff base.
 * `Projectivization.firstChernClass_tautological`: `firstChernClass` of the tautological line of
@@ -71,42 +59,6 @@ namespace SymplecticGeometry.Bundle
 
 variable {B : Type} [TopologicalSpace B]
 
-/-! ### Additivity on direct sums -/
-
-section FirstChernClass
-
-variable [NormalSpace B]
-  {G₁ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
-  {E₁ : B → Type} [∀ b, AddCommGroup (E₁ b)] [∀ b, Module ℂ (E₁ b)]
-  [∀ b, TopologicalSpace (E₁ b)] [TopologicalSpace (TotalSpace G₁ E₁)]
-  [FiberBundle G₁ E₁] [VectorBundle ℂ G₁ E₁]
-  {G₂ : Type*} [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
-  {E₂ : B → Type} [∀ b, AddCommGroup (E₂ b)] [∀ b, Module ℂ (E₂ b)]
-  [∀ b, TopologicalSpace (E₂ b)] [TopologicalSpace (TotalSpace G₂ E₂)]
-  [FiberBundle G₂ E₂] [VectorBundle ℂ G₂ E₂]
-
-/-- **The first Chern class is additive on direct sums.** Over a normal base, if `E₁` and `E₂`
-each have a finite trivializing cover, `firstChernClass` of `E₁ ⊕ E₂` is the sum of those of `E₁`
-and `E₂`: the determinant line of the sum is the tensor product of the determinant lines, which
-have finite trivializing covers too, and whose Euler class is the sum of their Euler classes. -/
-theorem firstChernClass_prod_of_hasFiniteTrivializingCover
-    (h₁ : HasFiniteTrivializingCover ℂ G₁ E₁) (h₂ : HasFiniteTrivializingCover ℂ G₂ E₂) :
-    firstChernClass (G₁ × G₂) (E₁ ×ᵇ E₂) = firstChernClass G₁ E₁ + firstChernClass G₂ E₂ := by
-  simp only [firstChernClass_def, lineFirstChernClass_def]
-  rw [← complexEulerClass_eq_of_fiberwise _ _ (φ := DetBundle.prodEquiv ℂ G₁ E₁ G₂ E₂)
-      DetBundle.continuous_prodEquiv]
-  exact complexEulerClass_tensorProduct (finrank_self ℂ) (finrank_self ℂ) h₁.detBundle
-    h₂.detBundle
-
-/-- **The first Chern class is additive on direct sums over a compact base.** Over a compact
-normal base, such as a compact Hausdorff one, `firstChernClass` of `E₁ ⊕ E₂` is the sum of those
-of `E₁` and `E₂`. -/
-theorem firstChernClass_prod [CompactSpace B] :
-    firstChernClass (G₁ × G₂) (E₁ ×ᵇ E₂) = firstChernClass G₁ E₁ + firstChernClass G₂ E₂ :=
-  firstChernClass_prod_of_hasFiniteTrivializingCover .of_compactSpace .of_compactSpace
-
-end FirstChernClass
-
 section ChernNumber
 
 variable {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
@@ -125,7 +77,7 @@ variable {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
 orientation, the first Chern number of `E₁ ⊕ E₂` is the sum of those of `E₁` and `E₂`. -/
 theorem chernNumber_prod :
     chernNumber o hn (G₁ × G₂) (E₁ ×ᵇ E₂) = chernNumber o hn G₁ E₁ + chernNumber o hn G₂ E₂ := by
-  rw [chernNumber_def, chernNumber_def, chernNumber_def, firstChernClass_prod, map_add,
+  rw [chernNumber_def, chernNumber_def, chernNumber_def, firstChernClass_prod_eq_add, map_add,
     ULift.add_down]
 
 end ChernNumber
@@ -162,7 +114,7 @@ theorem chernClass_one_eq_firstChernClass :
       chernClass_one_prod,
       ih (E := ProjectiveBundle.tautologicalComplement ℂ G E) (by simp [hn]),
       chernClass_one_eq_complexEulerClass _ _ hS,
-      ← firstChernClass_eq_complexEulerClass _ hS, ← map_add, ← firstChernClass_prod,
+      ← firstChernClass_eq_complexEulerClass _ hS, ← map_add, ← firstChernClass_prod_eq_add,
       ← TauCeti.firstChernClass_eq_of_fiberwise (E' := ⇑(ProjectiveBundle.projection ℂ G E) *ᵖ E)
         ProjectiveBundle.continuous_pullbackEquivTautologicalProdComplement,
       firstChernClass_pullback]

@@ -7,9 +7,9 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Basic
-public import TauCeti.Analysis.Matrix.SymplecticGroup.Connected
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Loop
 import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Fibration
+import TauCeti.Analysis.Matrix.SymplecticGroup.Maslov.Pair
 import TauCeti.Topology.Homotopy.Path
 
 /-!
@@ -35,19 +35,16 @@ of a path `γ` in `ℒ ι` relative to a Lagrangian `V`.
 
 ## Implementation notes
 
-Naturality is proved by moving the reference Lagrangian. Join `1` to `Ψ` by a path `s ↦ P s` in
-`Sp(2n)`, which is path connected, and lift the path `s ↦ P s V` to a path `s ↦ U s` of unitary
-frames. The square `(s, t) ↦ (U s)⁻¹ P s γ(t)` compares `U₀⁻¹ γ` with `U₁⁻¹ Ψ γ` relative to the
-fixed Lagrangian `{y = 0}`, and along its two sides the dimension of the intersection with
-`{y = 0}` is that of `γ 0 ∩ V`, respectively `γ 1 ∩ V`, so the zero axiom and homotopy invariance
-give the equality (`pathMaslovIndex_eq_of_homotopy`, through Mathlib's
-`Path.Homotopic.map_trans_evalAt`).
+Naturality is Tau Ceti's symplectic invariance of the index of a pair of paths of unitary
+frames, `Matrix.UnitaryGroup.pairMaslovIndex_eq_of_realImage_eq_map_realCoordLin`. Frame `V` by a
+unitary matrix `W` and lift `γ` to a path `δ` of unitary frames. Then `μ(γ, V)` is the pair index
+of `δ` and the constant path at `W` (`pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex`), and Tau
+Ceti's `TauCeti.GLSymplectic.imageUnitaryFrame Ψ` carries both paths to frames of their images
+under `Ψ` (`unitaryFrame_imageUnitaryFrame`), whose pair index is `μ(Ψ γ, Ψ V)`.
 
-The proofs of `pathMaslovIndex_eq_of_homotopy` and `pathMaslovIndex_smul` adapt Tau Ceti's proof
-of `TauCeti.GLSymplectic.conleyZehnderIndex_map_conj`: a path from `1` in the symplectic group, a
-square built from it and packaged as a homotopy, the square lemma, catenation, and the zero axiom
-on both edges through the invariance of a dimension under the group. The lift to unitary frames
-is the new step.
+The proof of `pathMaslovIndex_eq_of_homotopy` adapts Tau Ceti's proof of
+`TauCeti.GLSymplectic.conleyZehnderIndex_map_conj`: a square packaged as a homotopy, the square
+lemma, catenation, and the zero axiom on both edges.
 
 The values property compares the formula of `μ` with Tau Ceti's
 `Matrix.det_eq_neg_one_pow_mul_exp_spectralAngleSum`, in which the multiplicity of the eigenvalue
@@ -106,29 +103,16 @@ theorem pathMaslovIndex_eq_of_homotopy {Λ₀ Λ₁ Λ₀' Λ₁' : ℒ ι} (γ�
 and the reference Lagrangian: `μ(Ψ γ, Ψ V) = μ(γ, V)`. -/
 theorem pathMaslovIndex_smul (Ψ : GLSymplectic ι ℝ) {Λ Λ' : ℒ ι} (γ : Path Λ Λ') (V : ℒ ι) :
     pathMaslovIndex (γ.map (continuous_const_smul Ψ)) (Ψ • V) = pathMaslovIndex γ V := by
-  obtain ⟨U, rfl⟩ := unitaryFrame_surjective V
-  -- A path `P` from `1` to `Ψ`, and a path `δ` of unitary frames of `s ↦ P s • V`.
-  let P : Path (1 : GLSymplectic ι ℝ) Ψ := PathConnectedSpace.somePath 1 Ψ
-  obtain ⟨U', δ, hδ⟩ := exists_path_lift_unitaryFrame
-    (P.map (f := fun g : GLSymplectic ι ℝ ↦ g • unitaryFrame U)
-      (continuous_id.smul continuous_const)) (one_smul _ (unitaryFrame U)).symm
-  have hδ' (s : I) : unitaryFrame (δ s) = P s • unitaryFrame U := by simpa using hδ s
-  have hU' : unitaryFrame U' = Ψ • unitaryFrame U := by simpa using hδ' 1
-  let F : C(I × I, ℒ ι) :=
-    ⟨fun p ↦ (δ p.1)⁻¹ • (P p.1 • γ p.2),
-      ((δ.continuous.comp continuous_fst).inv).smul
-        ((P.continuous.comp continuous_fst).smul (γ.continuous.comp continuous_snd))⟩
-  -- Along the sides of the square, the intersections with `{y = 0}` keep their dimension.
-  have hside (s t : I) : Module.finrank ℝ
-      ↥((F (s, t) : Submodule ℝ (StdSpace ι)) ⊓ (horizontal ι : Submodule ℝ (StdSpace ι))) =
-      Module.finrank ℝ
-        ↥((γ t : Submodule ℝ (StdSpace ι)) ⊓ (unitaryFrame U : Submodule ℝ (StdSpace ι))) := by
-    rw [ContinuousMap.coe_mk, ← finrank_inf_unitaryFrame, hδ', finrank_smul_inf_smul]
-  rw [← hU', pathMaslovIndex_unitaryFrame, pathMaslovIndex_unitaryFrame]
-  refine (pathMaslovIndex_eq_of_homotopy _ _ (horizontal ι) F (fun t ↦ ?_) (fun t ↦ ?_)
-    (fun s ↦ by rw [hside, γ.source]) (fun s ↦ by rw [hside, γ.target])).symm
-  · simp [F]
-  · simp [F]
+  obtain ⟨W, rfl⟩ := unitaryFrame_surjective V
+  obtain ⟨U, hU⟩ := unitaryFrame_surjective Λ
+  obtain ⟨U', δ, hδ⟩ := exists_path_lift_unitaryFrame γ hU
+  let δ' := ((Path.refl Ψ).prod δ).map GLSymplectic.continuous_imageUnitaryFrame
+  rw [← unitaryFrame_imageUnitaryFrame,
+    pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex _ δ' (fun t ↦ by
+      simp [δ', hδ]),
+    pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex γ δ hδ]
+  exact UnitaryGroup.pairMaslovIndex_eq_of_realImage_eq_map_realCoordLin (Path.refl Ψ) δ
+    (Path.refl W) δ' (Path.refl _) (fun t ↦ by simp [δ']) (fun t ↦ by simp)
 
 /-! ### The values property -/
 

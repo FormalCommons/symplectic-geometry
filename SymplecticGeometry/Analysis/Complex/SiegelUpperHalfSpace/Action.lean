@@ -15,11 +15,12 @@ import TauCeti.Analysis.Calculus.FDeriv.Inv
 import TauCeti.Analysis.Matrix.BlockFractionalLinear
 import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Data.Matrix.Block
-import TauCeti.LinearAlgebra.Matrix.DotProduct
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
+import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.QuasiSplit
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
-import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import TauCeti.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.OfReal
+import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.UnitaryGroupOf
 import TauCeti.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Symmetric
 import TauCeti.LinearAlgebra.Matrix.SymplecticMultiplier
@@ -47,11 +48,8 @@ plane by Möbius transformations.
 
 ## Main results
 
-* `SiegelUpperHalfSpace.transpose_blockNum_mul_blockDenom_sub` and
-  `SiegelUpperHalfSpace.conjTranspose_blockDenom_mul_blockNum_sub`: the identities
-  `(AZ + B)ᵀ(CZ + D) - (CZ + D)ᵀ(AZ + B) = Zᵀ - Z` and
-  `(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ` for symplectic `Ψ`, from which everything else
-  follows.
+* `SiegelUpperHalfSpace.transpose_blockNum_mul_blockDenom_sub`: the identity
+  `(AZ + B)ᵀ(CZ + D) - (CZ + D)ᵀ(AZ + B) = Zᵀ - Z` for symplectic `Ψ`.
 * `SiegelUpperHalfSpace.isUnit_blockDenom`: `CZ + D` is invertible.
 * `SiegelUpperHalfSpace.map_ofReal_im_smul`: the imaginary part of `Ψ • Z` is
   `(CZ + D)⁻ᴴ (Im Z) (CZ + D)⁻¹`.
@@ -73,14 +71,18 @@ plane by Möbius transformations.
 ## Implementation notes
 
 The action is (2.5.19) of McDuff–Salamon, and its properties are those of their Exercise 2.5.11.
-All the algebra comes from the two identities above, which use the block relations of a
-symplectic matrix as Tau Ceti's `SymplecticGroup.mem_iff_toBlocks` states them for the blocks of
-an arbitrary matrix. Transitivity is checked by the explicit matrix above, whose membership is
-Mathlib's `SymplecticGroup.fromBlocks_mem_iff` applied directly, with
-`G` from Tau Ceti's `Matrix.PosDef.exists_generalLinearGroup_mul_transpose_eq`, so that this file
-does not need the complex structures of `ComplexStructure.lean`. Holomorphy is stated with the
-operator norm on matrices (`Matrix.Norms.Operator`); all norms on matrices give the same
-differentiable maps.
+The algebra comes from Tau Ceti's `Matrix.conjTranspose_blockDenom_mul_blockNum_sub`, the identity
+`(Cz + D)ᴴ(Aw + B) - (Az + B)ᴴ(Cw + D) = w - zᴴ` for `U(n, n)` at two points `z`, `w`, applied to
+`Ψ.map ofReal` through `Matrix.SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J`. At `z = Zᵀᴴ` and
+`w = Z` it is the symmetric identity `transpose_blockNum_mul_blockDenom_sub`, since `Ψ` is real; at
+`z = w` it is the hermitian one, `(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ`, whose
+consequences used here are Tau Ceti's `Matrix.dotProduct_sub_conjTranspose_mulVec_eq_zero`, which
+gives the invertibility of `CZ + D`, and `Matrix.conjTranspose_blockFractionalLinear_sub`, which
+gives the imaginary part of `Ψ • Z`. Transitivity is checked by the explicit matrix above, whose
+membership is Mathlib's `SymplecticGroup.fromBlocks_mem_iff` applied directly, with `G` from Tau
+Ceti's `Matrix.PosDef.exists_generalLinearGroup_mul_transpose_eq`, so that this file does not need
+the complex structures of `ComplexStructure.lean`. Holomorphy is stated with the operator norm on
+matrices (`Matrix.Norms.Operator`); all norms on matrices give the same differentiable maps.
 
 Since the action is transitive, Tau Ceti's
 `TauCeti.quotientStabilizerEquiv (symplecticGroup ι ℝ) SiegelUpperHalfSpace.I` is the bijection
@@ -114,68 +116,26 @@ the action are Tau Ceti's `Matrix.blockNum` and `Matrix.blockDenom` of the compl
 
 variable [DecidableEq ι]
 
-/-- The relations between the blocks of a symplectic matrix, read over `ℂ`. -/
-private theorem blocks_relations {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ ∈ symplecticGroup ι ℝ) :
-    (Ψ.toBlocks₁₁.map ofReal)ᵀ * Ψ.toBlocks₂₁.map ofReal =
-        (Ψ.toBlocks₂₁.map ofReal)ᵀ * Ψ.toBlocks₁₁.map ofReal ∧
-      (Ψ.toBlocks₁₂.map ofReal)ᵀ * Ψ.toBlocks₂₂.map ofReal =
-        (Ψ.toBlocks₂₂.map ofReal)ᵀ * Ψ.toBlocks₁₂.map ofReal ∧
-      (Ψ.toBlocks₁₁.map ofReal)ᵀ * Ψ.toBlocks₂₂.map ofReal -
-        (Ψ.toBlocks₂₁.map ofReal)ᵀ * Ψ.toBlocks₁₂.map ofReal = 1 ∧
-      (Ψ.toBlocks₂₂.map ofReal)ᵀ * Ψ.toBlocks₁₁.map ofReal -
-        (Ψ.toBlocks₁₂.map ofReal)ᵀ * Ψ.toBlocks₂₁.map ofReal = 1 := by
-  rw [SymplecticGroup.mem_iff_toBlocks] at hΨ
-  obtain ⟨h₁, h₂, h₃⟩ := hΨ
-  have h₄ : Ψ.toBlocks₂₂ᵀ * Ψ.toBlocks₁₁ - Ψ.toBlocks₁₂ᵀ * Ψ.toBlocks₂₁ = 1 := by
-    simpa [transpose_sub, transpose_mul] using congrArg transpose h₃
-  simp only [transpose_map_ofReal_mul_map_ofReal, h₁, h₂, true_and]
-  constructor <;>
-  · rw [← Matrix.map_sub _ (by simp)]
-    simp [h₃, h₄]
-
 /-- For a symplectic `Ψ = !![A, B; C, D]` and any complex matrix `Z`,
 `(AZ + B)ᵀ(CZ + D) - (CZ + D)ᵀ(AZ + B) = Zᵀ - Z`. -/
 theorem transpose_blockNum_mul_blockDenom_sub {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
     (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z : Matrix ι ι ℂ) :
     (blockNum (Ψ.map ofReal) Z)ᵀ * blockDenom (Ψ.map ofReal) Z -
       (blockDenom (Ψ.map ofReal) Z)ᵀ * blockNum (Ψ.map ofReal) Z = Zᵀ - Z := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := blocks_relations hΨ
-  set A := Ψ.toBlocks₁₁.map ofReal
-  set B := Ψ.toBlocks₁₂.map ofReal
-  set C := Ψ.toBlocks₂₁.map ofReal
-  set D := Ψ.toBlocks₂₂.map ofReal
-  have : (blockNum (Ψ.map ofReal) Z)ᵀ * blockDenom (Ψ.map ofReal) Z -
-      (blockDenom (Ψ.map ofReal) Z)ᵀ * blockNum (Ψ.map ofReal) Z =
-      Zᵀ * (Aᵀ * C - Cᵀ * A) * Z + Zᵀ * (Aᵀ * D - Cᵀ * B) - (Dᵀ * A - Bᵀ * C) * Z +
-        (Bᵀ * D - Dᵀ * B) := by
-    simp only [blockNum_def, blockDenom_def, toBlocks₁₁_map, toBlocks₁₂_map, toBlocks₂₁_map,
-      toBlocks₂₂_map, transpose_add, transpose_mul]
-    noncomm_ring
-  rw [this, h₁, h₂, h₃, h₄]
-  simp
-
-/-- For a symplectic `Ψ = !![A, B; C, D]` and any complex matrix `Z`,
-`(CZ + D)ᴴ(AZ + B) - (AZ + B)ᴴ(CZ + D) = Z - Zᴴ`. -/
-theorem conjTranspose_blockDenom_mul_blockNum_sub {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
-    (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z : Matrix ι ι ℂ) :
-    (blockDenom (Ψ.map ofReal) Z)ᴴ * blockNum (Ψ.map ofReal) Z -
-      (blockNum (Ψ.map ofReal) Z)ᴴ * blockDenom (Ψ.map ofReal) Z = Z - Zᴴ := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := blocks_relations hΨ
-  set A := Ψ.toBlocks₁₁.map ofReal
-  set B := Ψ.toBlocks₁₂.map ofReal
-  set C := Ψ.toBlocks₂₁.map ofReal
-  set D := Ψ.toBlocks₂₂.map ofReal
-  have : (blockDenom (Ψ.map ofReal) Z)ᴴ * blockNum (Ψ.map ofReal) Z -
-      (blockNum (Ψ.map ofReal) Z)ᴴ * blockDenom (Ψ.map ofReal) Z =
-      Zᴴ * (Cᵀ * A - Aᵀ * C) * Z + Zᴴ * (Cᵀ * B - Aᵀ * D) + (Dᵀ * A - Bᵀ * C) * Z +
-        (Dᵀ * B - Bᵀ * D) := by
-    simp only [blockNum_def, blockDenom_def, toBlocks₁₁_map, toBlocks₁₂_map, toBlocks₂₁_map,
-      toBlocks₂₂_map, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal, A, B,
-      C, D]
-    noncomm_ring
-  have h₃' : Cᵀ * B - Aᵀ * D = -1 := by rw [← h₃]; abel
-  rw [this, h₁, h₂, h₃', h₄]
-  simp [sub_eq_neg_add]
+  -- Tau Ceti's hermitian identity at the two points `Zᵀᴴ` and `Z`; since `Ψ` is real,
+  -- `(CZᵀᴴ + D)ᴴ = (CZ + D)ᵀ` and likewise for `AZ + B`.
+  have h := conjTranspose_blockDenom_mul_blockNum_sub
+    (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) Zᵀᴴ Z
+  simp only [SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ,
+    conjTranspose_conjTranspose] at h
+  have e₁ : (blockDenom (Ψ.map ofReal) Zᵀᴴ)ᴴ = (blockDenom (Ψ.map ofReal) Z)ᵀ := by
+    simp [blockDenom_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
+      transpose_add, transpose_mul, toBlocks₂₁_map, toBlocks₂₂_map]
+  have e₂ : (blockNum (Ψ.map ofReal) Zᵀᴴ)ᴴ = (blockNum (Ψ.map ofReal) Z)ᵀ := by
+    simp [blockNum_def, conjTranspose_add, conjTranspose_mul, conjTranspose_map_ofReal,
+      transpose_add, transpose_mul, toBlocks₁₁_map, toBlocks₁₂_map]
+  rw [e₁, e₂] at h
+  rw [← neg_sub, h, neg_sub]
 
 /-- The denominator `CZ + D` of a symplectic matrix is invertible at every point `Z` of the Siegel
 upper half space. -/
@@ -187,14 +147,14 @@ theorem isUnit_blockDenom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ : Ψ �
   by_contra hne
   have hu : v - w ≠ 0 := sub_ne_zero.2 hne
   have hN : blockDenom (Ψ.map ofReal) Z *ᵥ (v - w) = 0 := by rw [mulVec_sub, hvw, sub_self]
+  rw [← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hN
+  have key := dotProduct_sub_conjTranspose_mulVec_eq_zero
+    (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) hN
   have h2I : (2 * I : ℂ) ≠ 0 := by simp
-  have heq := conjTranspose_blockDenom_mul_blockNum_sub hΨ Z
   rw [← smul_inv_smul₀ h2I ((Z : Matrix ι ι ℂ) - (Z : Matrix ι ι ℂ)ᴴ),
-    ← map_im_map_ofReal_of_transpose_eq Z.isSymm.eq] at heq
-  have key := congrArg (fun P ↦ star (v - w) ⬝ᵥ (P *ᵥ (v - w))) heq
-  simp only [sub_mulVec, dotProduct_sub, star_dotProduct_conjTranspose_mul_mulVec, hN, star_zero,
-    zero_dotProduct, dotProduct_zero, sub_zero, smul_mulVec, dotProduct_smul, smul_eq_mul] at key
-  exact (hY.dotProduct_mulVec_pos hu).ne' ((mul_eq_zero.1 key.symm).resolve_left h2I)
+    ← map_im_map_ofReal_of_transpose_eq Z.isSymm.eq, smul_mulVec, dotProduct_smul,
+    smul_eq_mul] at key
+  exact (hY.dotProduct_mulVec_pos hu).ne' ((mul_eq_zero.1 key).resolve_left h2I)
 
 /-- The determinant of `CZ + D` is a unit, for symplectic `Ψ` and `Z` in the Siegel upper half
 space. -/
@@ -220,18 +180,16 @@ theorem map_im_blockFractionalLinear {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
       ((blockDenom (Ψ.map ofReal) Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ).map Complex.im).map ofReal *
         (blockDenom (Ψ.map ofReal) Z)⁻¹ := by
   have hd := isUnit_det_blockDenom hΨ Z
-  have hsymm := isSymm_blockFractionalLinear hΨ Z
-  rw [blockFractionalLinear_def] at hsymm ⊢
-  set M := blockNum (Ψ.map ofReal) Z
-  set N := blockDenom (Ψ.map ofReal) Z
-  have h2 : M * N⁻¹ - (M * N⁻¹)ᴴ = (N⁻¹)ᴴ * (Nᴴ * M - Mᴴ * N) * N⁻¹ := by
-    have hNN : (N⁻¹)ᴴ * Nᴴ = 1 := by
-      rw [← conjTranspose_mul, mul_nonsing_inv _ hd, conjTranspose_one]
-    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, mul_nonsing_inv _ hd,
-      Matrix.mul_one, conjTranspose_mul]
-    rw [← Matrix.mul_assoc (N⁻¹)ᴴ, hNN, Matrix.one_mul]
-  rw [map_im_map_ofReal_of_transpose_eq hsymm.eq, map_im_map_ofReal_of_transpose_eq Z.isSymm.eq,
-    h2, conjTranspose_blockDenom_mul_blockNum_sub hΨ, Matrix.mul_smul, Matrix.smul_mul]
+  rw [← SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at hd
+  have h := conjTranspose_blockFractionalLinear_sub
+    (SymplecticGroup.map_ofReal_mem_unitaryGroupOf_J hΨ) hd
+  rw [SymplecticGroup.coe_map_ofReal_ofSymplecticGroup hΨ] at h
+  have h2 : blockFractionalLinear (Ψ.map ofReal) Z - (blockFractionalLinear (Ψ.map ofReal) Z)ᴴ =
+      ((blockDenom (Ψ.map ofReal) Z)⁻¹)ᴴ * ((Z : Matrix ι ι ℂ) - (Z : Matrix ι ι ℂ)ᴴ) *
+        (blockDenom (Ψ.map ofReal) Z)⁻¹ := by
+    rw [← neg_sub, h, ← neg_sub (Z : Matrix ι ι ℂ), Matrix.mul_neg, Matrix.neg_mul, neg_neg]
+  rw [map_im_map_ofReal_of_transpose_eq (isSymm_blockFractionalLinear hΨ Z).eq,
+    map_im_map_ofReal_of_transpose_eq Z.isSymm.eq, h2, Matrix.mul_smul, Matrix.smul_mul]
 
 /-- For symplectic `Ψ` and `Z` in the Siegel upper half space, the imaginary part of
 `(AZ + B)(CZ + D)⁻¹` is positive definite. -/
