@@ -783,8 +783,7 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, for the cross product with the line read on the sheets
-(`Orientation/Cross/Line.lean`):
+in the second factor, which no file of the library uses any more (#15896):
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of

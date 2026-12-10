@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Sheets
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Sign
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
 
 /-!
@@ -22,20 +21,15 @@ the cross product `z × ι` (`TauCeti.LocalOrientation.cross`) through the conne
 (`SymplecticGeometry.prodSheetPairMap`). Then `z × ι` goes to `(-1) ^ (m + 1) • (j₋₁ z - j₁ z)`
 (`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_cross`).
 
-The connecting morphism of the product of the pairs `(F, F ∖ {0})` and `(ℝ, ℝ ∖ {0})` in the
-second factor (`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`)
-sends `z × ι` to `(-1) ^ (m + 1)` times the image of the relative cross product `z × δι`. The
-boundary `δι` is `[-1] - [1]` in `H₀(ℝ ∖ {0})`
-(`TauCeti.singularHomologyδ_localOrientation_real`), and the relative cross product with the class
-of a point `t` is the map induced by `jₜ`
-(`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
-
 The ordered product `TauCeti.LocalOrientation.prod z ι` goes to `j₋₁ z - j₁ z` under the same map
 (`TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_prod`, in
-`Orientation/Sheets.lean`). The sign `(-1) ^ ((m + 1) * (n + 1))` comparing the two products in
-all dimensions is Tau Ceti's
-`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`
-(`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`, in `Orientation/Cross/Sign.lean`).
+`Orientation/Sheets.lean`), and `z × ι` is `(-1) ^ (m + 1)` times it: this is the case `n = 0` of
+`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul` (in `Orientation/Cross/Sign.lean`), which
+comes from Tau Ceti's
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`.
+
+The file also computes the boundary of the local orientation of `ℝ`: it is `[-1] - [1]` in
+`H₀(ℝ ∖ {0})` (`TauCeti.singularHomologyδ_localOrientation_real`).
 
 ## Implementation notes
 
@@ -56,7 +50,7 @@ isomorphism sends its class to `-1`, and
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   Section 2.2 (the homology of spheres), Section 3.3 (local orientations) and Section 3.B (the
-  relative cross product and its boundary formula).
+  cross product).
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton University Press, 1974, Section 9.
 -/
@@ -67,7 +61,6 @@ noncomputable section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits AlgebraicTopology Metric
   Module Set
-open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl)
 
 universe v u
 
@@ -130,177 +123,6 @@ theorem singularHomologyδ_localOrientation_real :
 
 end Real
 
-end TauCeti
-
-namespace SymplecticGeometry
-
-open TauCeti
-
-section Prod
-
-variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- The identity of `F × ℝ`, as a map from the inner pair `(A × ℝ ∪ F × B, A × ℝ)` of the triple of
-`(F, A)` and `(ℝ, B)`, for `A = F ∖ {0}` and `B = ℝ ∖ {0}`, to the pair
-`((F × ℝ) ∖ {0}, (F ∖ {0}) × ℝ)`. -/
-private def prodComplZeroInnerPairMap :
-    TopTriple.innerPair.obj (TopPair.prodUnionTripleFst ({0}ᶜ : Set (TopCat.of F))
-      ({0}ᶜ : Set (TopCat.of ℝ))) ⟶
-      TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0} :=
-  TopPair.ofHom
-    (TopCat.ofHom ⟨fun p ↦ ⟨(TopCat.tensorObjIsoProd F ℝ).hom p.val,
-      mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ) p.property⟩, by fun_prop⟩)
-    (TopCat.ofHom ⟨fun p ↦ ⟨⟨(TopCat.tensorObjIsoProd F ℝ).hom p.val,
-      mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ) (Or.inl p.property)⟩,
-      -- the first coordinate of the image, read in `F × ℝ`
-      show ((TopCat.tensorObjIsoProd F ℝ).hom p.val).1 ≠ 0 by
-        rw [TopCat.tensorObjIsoProd_hom_apply]; exact p.property⟩, by fun_prop⟩)
-    (by ext; rfl)
-
-omit [NormedSpace ℝ F] in
-private theorem coe_prodComplZeroInnerPairMap_fst_apply (p) :
-    Subtype.val (p := fun x : F × ℝ ↦ x ∈ ({0}ᶜ : Set (F × ℝ)))
-        (TopPair.Hom.fst (prodComplZeroInnerPairMap (F := F)) p) =
-      (TopCat.tensorObjIsoProd F ℝ).hom p.val :=
-  (rfl)
-
-omit [NormedSpace ℝ F] in
-/-- The sheet `x ↦ (x, t)` of `F × ℝ` is the inclusion of `F` at the point `t` of `ℝ ∖ {0}`,
-followed by the excision map of the product of the pairs and `prodComplZeroInnerPairMap`. -/
-private theorem ofSubsetMap_lift_comp_prodExcisionFst_comp_prodComplZeroInnerPairMap {t : ℝ}
-    (ht : t ≠ 0) :
-    TopPair.ofSubsetMap (lift (𝟙 (TopCat.of F))
-        (TopCat.ofHom (ContinuousMap.const F (⟨t, ht⟩ : ({0}ᶜ : Set ℝ)))))
-        (B := ({0}ᶜ : Set (TopCat.of F)))
-        (B' := fst (TopCat.of F) (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ⁻¹'
-          ({0}ᶜ : Set (TopCat.of F))) (fun _ h ↦ h) ≫
-      TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ)) ≫
-        prodComplZeroInnerPairMap = prodSheetPairMap ht := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  -- The middle space is the subspace of the pair `(ℝ, ℝ ∖ {0})` and also `TopCat.of (ℝ ∖ {0})`,
-  -- which agree only up to unfolding, so these steps use `erw`.
-  rw [TopPair.Hom.fst_comp]
-  erw [TopPair.Hom.fst_comp]
-  rw [prodSheetPairMap_fst]
-  ext x
-  refine Subtype.ext ?_
-  erw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    coe_prodComplZeroInnerPairMap_fst_apply, TopCat.tensorObjIsoProd_hom_apply]
-  erw [TopPair.prodExcisionFst_fst, TopPair.ofSubsetMap_fst]
-  -- both sides are `(x, t)`; the left side is a pair of projections of it by definition
-  exact Eq.trans rfl (coe_prodSheet_apply (F := F) ht (x : F)).symm
-
-omit [NormedSpace ℝ F] in
-/-- The relative cross product of a class `a` of `(F, F ∖ {0})` with the class of the point `t` of
-`ℝ ∖ {0}`, carried to `((F × ℝ) ∖ {0}, (F ∖ {0}) × ℝ)` and to the coefficients `ULift ℤ`, is the
-image of `a` under the sheet `x ↦ (x, t)`. -/
-private theorem singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section
-    {p : ℕ} {t : ℝ} (ht : t ≠ 0)
-    (a : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) p : ModuleCat.{0} ℤ)) :
-    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ)))
-        {x | (x : F × ℝ).1 ≠ 0}).singularHomologyCoefficientMap
-        (ModuleCat.uliftTensorSelfIso ℤ).hom p
-      (TopPair.singularHomologyMap prodComplZeroInnerPairMap
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p
-        (TopPair.singularHomologyMap
-          (TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ)))
-          (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p
-          (TopCat.singularHomologyCrossRel (TopCat.of F)
-            (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ({0}ᶜ : Set (TopCat.of F))
-            (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p rfl
-            (a ⊗ₜ singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
-              (X := TopCat.of ({0}ᶜ : Set ℝ)) ⟨t, ht⟩ 1)))) =
-      TopPair.singularHomologyMap (prodSheetPairMap (F := F) ht)
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) p a := by
-  rw [← ConcreteCategory.comp_apply (TopPair.singularHomologyMap
-      (TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ))) _ p),
-    ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap, ConcreteCategory.comp_apply]
-  have h := TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso
-    (TopCat.of F) (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ({0}ᶜ : Set (TopCat.of F)) p
-    (⟨t, ht⟩ : ({0}ᶜ : Set ℝ)) a
-  -- The point `t` lives in `TopCat.of (ℝ ∖ {0})` and in the subspace of the pair
-  -- `(ℝ, ℝ ∖ {0})`, which agree only up to unfolding: hence `erw`.
-  erw [h]
-  rw [← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
-  exact congrArg (fun φ ↦ TopPair.singularHomologyMap φ (ModuleCat.of ℤ (ULift.{0} ℤ)) p a)
-    ((Category.assoc _ _ _).trans
-      (ofSubsetMap_lift_comp_prodExcisionFst_comp_prodComplZeroInnerPairMap ht))
-
-omit [NormedSpace ℝ F] in
-/-- The first steps of `TauCeti.LocalOrientation.singularHomologyπ_singularHomologyδ_cross`: the
-coefficient change `ULift ℤ ⊗ ULift ℤ ⟶ ULift ℤ` and the identification of `F × ℝ` with the
-product of the pairs commute with the connecting morphisms and with the maps to relative
-homology. -/
-private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : ℕ}
-    (y : ((TopPair.ofSubset (fst (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of F)) ∪
-      snd (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomology
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) :
-          ModuleCat.{0} ℤ)) :
-    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ)))
-        {x | (x : F × ℝ).1 ≠ 0}).singularHomologyπ (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))).singularHomologyδ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
-        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))).singularHomologyCoefficientMap
-          (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 2)
-          (TopPair.singularHomologyMap (TopPair.ofSubsetMap _
-            (mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ)))
-            (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) y))) =
-    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ)))
-        {x | (x : F × ℝ).1 ≠ 0}).singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom
-      (m + 1)
-      (TopPair.singularHomologyMap prodComplZeroInnerPairMap
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
-        ((TopTriple.innerPair.obj (TopPair.prodUnionTripleFst ({0}ᶜ : Set (TopCat.of F))
-          ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomologyπ
-          (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
-          ((TopPair.ofSubset (fst (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of F)) ∪
-            snd (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomologyδ
-            (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
-            y))) := by
-  have h₀ := TopPair.singularHomologyδ_coefficient_naturality (ModuleCat.uliftTensorSelfIso ℤ).hom
-    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))) (m + 2) (m + 1) rfl
-  rw [singularHomologyFunctor_map_app] at h₀
-  have h₁ := fun x ↦ (ConcreteCategory.comp_apply _ _ x).symm.trans
-    ((ConcreteCategory.congr_hom h₀ x).trans (ConcreteCategory.comp_apply _ _ x))
-  -- `h₁` comes from Tau Ceti's statement through the singular homology functor, and its terms
-  -- match those of the goal only up to unfolding: hence `erw`.
-  erw [← h₁]
-  have h₂ := TopPair.singularHomologyπFst_coefficient_naturality_apply
-    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0})
-    (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 1)
-  -- The homology of `(F × ℝ) ∖ {0}` is that of the subspace of `(F × ℝ, (F × ℝ) ∖ {0})` and that
-  -- of the ambient space of the next pair, which agree only up to unfolding: hence `erw`.
-  erw [h₂]
-  have h₃ := ConcreteCategory.congr_hom (TopPair.singularHomologyδ_naturality
-    (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ))
-    (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ)))
-    (m + 2) (m + 1) rfl)
-  erw [← h₃]
-  have hg : TopPair.Hom.fst (prodComplZeroInnerPairMap (F := F)) = TopPair.Hom.snd
-      (TopPair.ofSubsetMap _
-        (mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ))) := by
-    ext p
-    refine Subtype.ext ?_
-    rw [coe_prodComplZeroInnerPairMap_fst_apply]
-    -- `p` is a point of `TopTriple.innerPair.obj …`, so the right side matches the left side of
-    -- `TopPair.ofSubsetMap_snd_apply` only up to unfolding, and `rw` with it does not apply.
-    exact (TopPair.ofSubsetMap_snd_apply _ _ p).symm
-  have h₄ := ConcreteCategory.congr_hom
-    (TopPair.singularHomologyπ_naturality (f := prodComplZeroInnerPairMap (F := F))
-      (R := ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (n := m + 1))
-  rw [hg] at h₄
-  erw [h₄]
-  -- the composite applied to an element is the composition of the applications
-  rfl
-
-end Prod
-
-end SymplecticGeometry
-
-namespace TauCeti
-
 open SymplecticGeometry
 
 section Prod
@@ -327,43 +149,9 @@ theorem LocalOrientation.singularHomologyπ_singularHomologyδ_cross {m : ℕ}
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) z.val -
         TopPair.singularHomologyMap (prodSheetPairMap (F := F) one_ne_zero)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) z.val) := by
-  rw [LocalOrientation.coe_cross, localHomologyCross_def]
-  simp only [ConcreteCategory.comp_apply]
-  erw [singularHomologyπ_singularHomologyδ_localHomologyCross]
-  have h₅ := ConcreteCategory.congr_hom
-    (TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ
-      (TopCat.of F) (TopCat.of ℝ) ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ))
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) 1 (m + 2) rfl
-      (q' := 0) (n' := m + 1) rfl rfl)
-    (z.val ⊗ₜ ((Basis.singleton (Fin 1) ℝ).orientation.localOrientation (finrank_self ℝ)).val)
-  have h₅' : (TopTriple.innerPair.obj (TopPair.prodUnionTripleFst ({0}ᶜ : Set (TopCat.of F))
-        ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomologyπ
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
-      ((TopPair.ofSubset (fst (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of F)) ∪
-          snd (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomologyδ
-          (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
-        (TopCat.singularHomologyCrossRelPair (TopCat.of F) (TopCat.of ℝ) ({0}ᶜ : Set (TopCat.of F))
-          ({0}ᶜ : Set (TopCat.of ℝ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (m + 1) 1 (m + 2) rfl
-          (z.val ⊗ₜ ((Basis.singleton (Fin 1) ℝ).orientation.localOrientation
-            (finrank_self ℝ)).val))) =
-      ((-1 : ℤ) ^ (m + 1)) • TopPair.singularHomologyMap
-        (TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ)))
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
-        (TopCat.singularHomologyCrossRel (TopCat.of F)
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ({0}ᶜ : Set (TopCat.of F))
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) 0 (m + 1) rfl
-          (z.val ⊗ₜ (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).singularHomologyδ
-            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 0 rfl
-            ((Basis.singleton (Fin 1) ℝ).orientation.localOrientation (finrank_self ℝ)).val)) :=
-    -- the whiskering and the scalar act on `z ⊗ ι` by definition
-    h₅.trans rfl
-  erw [ConcreteCategory.comp_apply, h₅', map_zsmul, map_zsmul]
-  congr 1
-  erw [singularHomologyδ_localOrientation_real, TensorProduct.tmul_sub, map_sub, map_sub, map_sub,
-    map_sub,
-    singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section,
-    singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section]
+  rw [LocalOrientation.coe_cross_eq_neg_one_pow_smul, map_zsmul]
+  erw [map_zsmul, LocalOrientation.singularHomologyπ_singularHomologyδ_prod]
+  rw [zero_add, mul_one]
 
 end Prod
 
