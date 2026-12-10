@@ -27,7 +27,8 @@ import SymplecticGeometry.Analysis.Normed.Algebra.OneSubExpNegDivSelf
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Topology.Algebra.Module.FiniteDimension
-import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
+import TauCeti.Geometry.Lie.FundamentalVectorField.Circle
+import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 
 /-!
 # The polar decomposition of a complexification
@@ -105,7 +106,12 @@ it sees only the constant term of the series
 (`ContinuousLinearMap.apply_oneSubExpNegDivSelf_apply_of_comp_eq_zero`).
 
 The proof that the image of the Lie algebra of `Circle` is maximal totally real counts
-dimensions, by Tau Ceti's `TauCeti.IsTotallyReal.isMaximalTotallyReal`.
+dimensions, by Tau Ceti's `TauCeti.IsTotallyReal.isMaximalTotallyReal`. The Lie algebra of
+`Circle` is read in `ℂ` through the derivative at `1` of the inclusion `Circle → ℂ`, which Tau Ceti
+studies in `TauCeti/Geometry/Lie/FundamentalVectorField/Circle.lean`: its image is purely
+imaginary (`TauCeti.re_mvfderiv_coe_circle`), equal to `TauCeti.imCircleLieAlgebra ξ • i`
+(`TauCeti.mvfderiv_coe_circle_eq_smul_I`), and `i` for the generator
+(`TauCeti.mvfderiv_coe_mfderiv_circleExp`).
 
 ## References
 
@@ -480,46 +486,59 @@ namespace SymplecticGeometry.LieComplexification
 private def lieHomC : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℂ :=
   Circle.contMDiffToUnits.groupLieAlgebraLieHom.toLinearMap
 
+/-- Read in `ℂ`, the Lie algebra map of the inclusion of `Circle` is the derivative at `1` of the
+inclusion `Circle → ℂ`. -/
+private theorem lieHomC_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    lieHomC ξ = mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 ξ := by
+  -- The inclusion `Circle → ℂ` is `Units.val ∘ Circle.contMDiffToUnits`, and `Units.val` has the
+  -- identity as derivative.
+  have h₁ : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) Circle.contMDiffToUnits.toMonoidHom 1 :=
+    Circle.contMDiffToUnits.contMDiff_toFun.mdifferentiableAt (by simp)
+  have h := (Units.hasMFDerivAt_val (𝕜 := ℝ) (Circle.contMDiffToUnits 1)).comp 1 h₁.hasMFDerivAt
+  rw [show Units.val ∘ Circle.contMDiffToUnits = fun z : Circle ↦ (z : ℂ) from
+    funext Circle.coe_contMDiffToUnits_apply] at h
+  rw [mvfderiv_apply_eq_mfderiv_apply, h.mfderiv]
+  -- Chained as terms: `rw` does not identify the Lie algebras with their model spaces.
+  refine (congrArg (fun f ↦ f ξ)
+    (ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom Circle.contMDiffToUnits)).trans ?_
+  refine (MonoidHom.groupLieAlgebraMap_apply _ _ ξ).trans ?_
+  -- `(id ∘L L) ξ` is `L ξ`. `ContinuousLinearMap.id_comp` does not match, since the identity is
+  -- that of `ℂ` and `L` lands in the tangent space of `ℂˣ`.
+  rfl
+
 /-- The Lie algebra map of the inclusion of `Circle` is purely imaginary. -/
-private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re = 0 := by
-  have h := congrArg (fun z : ℂˣ ↦ ‖(z : ℂ)‖)
-    (Circle.contMDiffToUnits.map_mulInvariantExp ξ)
-  simp only [← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, Circle.coe_contMDiffToUnits_apply,
-    Circle.norm_coe, coe_mulInvariantExp_eq_exp_complex] at h
-  exact Real.exp_eq_one_iff _ |>.1 ((Complex.norm_exp (lieHomC ξ)).symm.trans h.symm)
+private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re = 0 :=
+  (congrArg Complex.re (lieHomC_apply ξ)).trans (re_mvfderiv_coe_circle ξ)
 
 /-- The Lie algebra map of the inclusion of `Circle` sends the generator to `i`. -/
-private theorem lieHomC_circleLieGenerator : lieHomC circleLieGenerator = I := by
-  have h (t : ℝ) : Complex.exp (t * lieHomC circleLieGenerator) = Complex.exp (t * I) := by
-    have h := congrArg Units.val
-      (Circle.contMDiffToUnits.map_mulInvariantExp (t • circleLieGenerator))
-    simp only [← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
-      mulInvariantExp_smul_circleLieGenerator, Circle.coe_contMDiffToUnits_apply,
-      Circle.coe_exp, coe_mulInvariantExp_eq_exp_complex, map_smul] at h
-    exact (congrArg Complex.exp (Complex.real_smul (x := t))).symm.trans h.symm
-  have hd (c : ℂ) : HasDerivAt (fun t : ℝ ↦ Complex.exp (t * c)) c 0 := by
-    simpa [mul_comm] using Complex.hasDerivAt_exp_mul_ofReal c 0
-  exact (funext h ▸ hd (lieHomC circleLieGenerator)).unique (hd I)
+private theorem lieHomC_circleLieGenerator : lieHomC circleLieGenerator = I :=
+  (lieHomC_apply _).trans <|
+    (congrArg (mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1) circleLieGenerator_def).trans
+      mvfderiv_coe_mfderiv_circleExp
 
 private theorem lieHomC_injective : Injective lieHomC :=
   Circle.contMDiffToUnits.groupLieAlgebraLieHom_injective
     Circle.injective_contMDiffToUnits
 
-/-- The imaginary part of `lieHomC`, a linear isomorphism from the Lie algebra of `Circle` to
-`ℝ`. -/
+/-- Tau Ceti's `TauCeti.imCircleLieAlgebra`, `ξ ↦ im (lieHomC ξ)`, as a linear isomorphism from
+the Lie algebra of `Circle` to `ℝ`. -/
 private def imLieHom : EuclideanSpace ℝ (Fin 1) ≃ₗ[ℝ] ℝ :=
-  (imLm ∘ₗ lieHomC).linearEquivOfInjective
-    (fun ξ η h ↦ lieHomC_injective (Complex.ext (by rw [re_lieHomC, re_lieHomC]) h)) (by simp)
+  imCircleLieAlgebra.linearEquivOfInjective
+    (fun ξ η h ↦ lieHomC_injective <| (lieHomC_apply ξ).trans <|
+      (mvfderiv_coe_circle_eq_smul_I ξ).trans <|
+        (congrArg (· • I) h).trans <| (mvfderiv_coe_circle_eq_smul_I η).symm.trans
+          (lieHomC_apply η).symm)
+    (finrank_groupLieAlgebra_circle.trans (Module.finrank_self ℝ).symm)
 
-private theorem imLieHom_apply (ξ : EuclideanSpace ℝ (Fin 1)) :
-    imLieHom ξ = (lieHomC ξ).im :=
+private theorem imLieHom_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    imLieHom ξ = imCircleLieAlgebra ξ :=
   LinearMap.linearEquivOfInjective_apply _ _ ξ
 
 private theorem lieHomC_eq (ξ : EuclideanSpace ℝ (Fin 1)) :
     lieHomC ξ = (imLieHom ξ : ℂ) * I := by
-  apply Complex.ext
-  · simp [re_lieHomC]
-  · simp [imLieHom_apply]
+  refine (lieHomC_apply ξ).trans ((mvfderiv_coe_circle_eq_smul_I ξ).trans ?_)
+  rw [Complex.real_smul]
+  exact congrArg (fun r : ℝ ↦ (r : ℂ) * I) (imLieHom_apply ξ).symm
 
 /-- The complex structure of the complex manifold `ℂˣ` at `1`, multiplication by `i`. -/
 private def cplxUnits : AlmostComplexStructure (GroupLieAlgebra 𝓘(ℝ, ℂ) ℂˣ) :=
