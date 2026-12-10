@@ -21,7 +21,9 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import TauCeti.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.UnitaryGroupOf
+import TauCeti.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Symmetric
+import TauCeti.LinearAlgebra.Matrix.SymplecticMultiplier
 import SymplecticGeometry.Topology.Instances.Matrix
 
 /-!
@@ -420,12 +422,9 @@ theorem exists_specialLinearGroup_coe_eq (Ψ : symplecticGroup ι ℝ) :
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Sum.inl default) (Sum.inr default);
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Sum.inr default) (Sum.inl default),
         (Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (Sum.inr default) (Sum.inr default)] := by
-  have h := Ψ.property
-  rw [SymplecticGroup.mem_iff_toBlocks] at h
-  have h₃ := congrFun (congrFun h.2.2 default) default
-  simp only [Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_unique, transpose_apply,
-    Matrix.one_apply_eq, toBlocks₁₁, toBlocks₁₂, toBlocks₂₁, toBlocks₂₂, of_apply] at h₃
-  exact ⟨⟨_, by rw [det_fin_two_of]; linarith⟩, rfl⟩
+  have h := mem_symplecticGroup_iff_det_eq_one.1 Ψ.property
+  rw [det_sum_unique] at h
+  exact ⟨⟨_, by rw [det_fin_two_of, h]⟩, rfl⟩
 
 /-- For a type `ι` with one element, the action of a symplectic matrix `Ψ` on the Siegel upper
 half space is, through `homeomorphUpperHalfPlane`, the Möbius action on the upper half plane of the
