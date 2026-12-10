@@ -1137,7 +1137,7 @@ Each entry has this form:
 
 **Sources not read:** GotayLashofSniatyckiWeinstein1983,
 GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
-Sternberg1977, Thurston1976, Weinstein1978.
+Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
