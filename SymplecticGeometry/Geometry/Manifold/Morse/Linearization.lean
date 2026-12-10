@@ -294,8 +294,9 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     have hA : HasFDerivAt Y A (φ p) := hXd.hasFDerivAt_mpullback_extChartAt_symm
     rw [hA.fderiv]
     exact (ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc₂ h₂).le he
-  exact ⟨κ, hκ, (hf.fderiv_right (m := 3) (by norm_num))
-    |>.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero hD₀ he hY hY₀ hYe hev⟩
+  exact ⟨κ, hκ, (hf.fderiv_right (m := 2) (by norm_num))
+    |>.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero hD₀ he
+      (hY.of_le (by norm_num)) hY₀ hYe hev⟩
 
 /-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
 `f` near a nondegenerate critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart

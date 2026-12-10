@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Mul
+import TauCeti.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.Comp
 import TauCeti.Analysis.Calculus.SecondDerivative
 
@@ -25,7 +26,7 @@ behaves like a squared distance at `p`, `‖Dρ(p)‖ ≤ A √(ρ p)` and `‖D
   `[0, 1]`;
 * `TauCeti.norm_fderiv_mul_one_sub_logCutoffProfile_comp_le` and
   `TauCeti.norm_fderiv_fderiv_mul_one_sub_logCutoffProfile_comp_le`: the first and second
-  derivatives of `β`, by the product rules `SymplecticGeometry.norm_fderiv_mul_le` and
+  derivatives of `β`, by the product rules `TauCeti.norm_fderiv_mul_le` and
   `SymplecticGeometry.norm_fderiv_fderiv_mul_le`;
 * `TauCeti.norm_fderiv_add_logCutoff_mul_sub_sub_le`: the differential of `θ` at `p` is
   `(1 - β p) Df(p) + β p Dg(p)` up to `(g p - f p) • Dβ(p)`, of norm at most
@@ -102,14 +103,15 @@ theorem norm_fderiv_mul_one_sub_logCutoffProfile_comp_le (hε : 0 < ε) (hεδ :
   have hD : fderiv ℝ (1 - logCutoffProfile ε δ ∘ ρ) p = -fderiv ℝ (logCutoffProfile ε δ ∘ ρ) p :=
     fderiv_const_sub (1 : ℝ)
   have hu : DifferentiableAt ℝ (1 - logCutoffProfile ε δ ∘ ρ) p := (differentiableAt_const _).sub hh
-  refine (SymplecticGeometry.norm_fderiv_mul_le hχ hu).trans ?_
+  rw [Pi.mul_def]
+  refine (TauCeti.norm_fderiv_mul_le hχ hu).trans ?_
   rw [hD, norm_neg, Real.norm_eq_abs, Real.norm_eq_abs]
   have := norm_nonneg (fderiv ℝ (logCutoffProfile ε δ ∘ ρ) p)
   have := norm_nonneg (fderiv ℝ χ p)
   have : |(1 - logCutoffProfile ε δ ∘ ρ) p| ≤ 1 := by
     simpa only [Pi.sub_apply, Pi.one_apply, Function.comp_apply] using
       abs_one_sub_logCutoffProfile_le (δ := δ) hε (by linarith) (ρ p)
-  calc _ ≤ 1 * ‖fderiv ℝ (logCutoffProfile ε δ ∘ ρ) p‖ + 1 * ‖fderiv ℝ χ p‖ := by
+  calc _ ≤ 1 * ‖fderiv ℝ (logCutoffProfile ε δ ∘ ρ) p‖ + ‖fderiv ℝ χ p‖ * 1 := by
         gcongr
     _ ≤ _ := by linarith
 

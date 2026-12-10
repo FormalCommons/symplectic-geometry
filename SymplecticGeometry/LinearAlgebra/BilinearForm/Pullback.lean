@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import TauCeti.LinearAlgebra.BilinearForm.Basic
+import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 
@@ -221,7 +222,7 @@ theorem nondegenerate_pullbackProd_zero_iff [FiniteDimensional 𝕜 U] (hτ : τ
         rw [LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply L g, hg, LinearMap.id_apply,
           sub_self]
       rw [← sub_eq_zero, ← map_sub, hτu _ hv]
-    refine congrArg Prod.fst (h (u, (β.toDual hβn).symm (-(τ u ∘ₗ g))) fun y ↦ ?_)
+    refine congrArg Prod.fst (h (u, -τ.leftAdjoint g hβn u) fun y ↦ ?_)
     simp [LinearMap.mem_ker.1 hu, hg']
   · rintro h ⟨u, a⟩ hx
     have hLu : L u = 0 := hβn.1 _ fun b ↦ by simpa using hx (0, b)
