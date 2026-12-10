@@ -56,12 +56,11 @@ origin is a local orientation of their product
 `TauCeti.IsLocalOrientation.localHomologyCross`.
 
 This gives the cross product of local orientations of vector spaces
-(`TauCeti.LocalOrientation.cross`). It reverses when either factor reverses
-(`TauCeti.LocalOrientation.cross_neg_left`, `TauCeti.LocalOrientation.cross_neg_right`) and it is
-natural under continuous linear equivalences
-(`TauCeti.LocalOrientation.cross_map_complZeroPairIso`), as Tau Ceti's ordered product
-`TauCeti.LocalOrientation.prod` is. The two differ by the sign `(-1) ^ ((m + 1) * (n + 1))`
-(`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`, in `Orientation/Cross/Sign.lean`).
+(`TauCeti.LocalOrientation.cross`). It differs from Tau Ceti's ordered product
+`TauCeti.LocalOrientation.prod` by the sign `(-1) ^ ((m + 1) * (n + 1))`
+(`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`, in `Orientation/Cross/Sign.lean`),
+and its behaviour under reversal of a factor, under continuous linear equivalences and under
+reassociation is derived there from that of the ordered product.
 
 ## Main definitions
 
@@ -78,11 +77,8 @@ natural under continuous linear equivalences
   coefficients multiplied.
 * `SymplecticGeometry.isLocalOrientation_localHomologyCross`: the cross product of local
   orientations of vector spaces is a local orientation.
-* `TauCeti.LocalOrientation.cross_map_complZeroPairIso`: naturality.
-* `SymplecticGeometry.localHomologyCross_assoc`, `TauCeti.LocalOrientation.map_prodAssoc_cross`:
-  associativity of the cross product of local homology classes and of local orientations, the
-  latter stated as Tau Ceti's `TauCeti.LocalOrientation.map_prodAssoc_prod` is for the ordered
-  product.
+* `SymplecticGeometry.localHomologyCross_assoc`: associativity of the cross product of local
+  homology classes.
 
 ## References
 
@@ -399,9 +395,8 @@ namespace TauCeti.LocalOrientation
 
 open SymplecticGeometry
 
-variable {E F E' F' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup E'] [NormedSpace ℝ E']
-  [NormedAddCommGroup F'] [NormedSpace ℝ F'] {m n d : ℕ}
+variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] {m n d : ℕ}
 
 /-- **The cross product of local orientations.** For local orientations `z` of `E` and `z'` of
 `F` at the origin, their cross product `z × z'` is a local orientation of `E × F` at the origin
@@ -424,79 +419,5 @@ theorem coe_cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
       (SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
         (z.val ⊗ₜ z'.val) :=
   (rfl)
-
-/-- Reversing the first factor reverses the cross product. -/
-@[simp]
-theorem cross_neg_left (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
-    (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
-    (z' : LocalOrientation F 0 (n + 1)) : cross hE hF hd (-z) z' = -cross hE hF hd z z' :=
-  Subtype.ext (by
-    rw [coe_cross, coe_neg, coe_neg, coe_cross, TensorProduct.neg_tmul, _root_.map_neg])
-
-/-- Reversing the second factor reverses the cross product. -/
-@[simp]
-theorem cross_neg_right (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
-    (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
-    (z' : LocalOrientation F 0 (n + 1)) : cross hE hF hd z (-z') = -cross hE hF hd z z' :=
-  Subtype.ext (by
-    rw [coe_cross, coe_neg, coe_neg, coe_cross, TensorProduct.tmul_neg, _root_.map_neg])
-
-/-- **Naturality of the cross product.** Transporting the factors along continuous linear
-equivalences `f` and `g` transports the cross product along `f × g`. -/
-theorem cross_map_complZeroPairIso (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
-    (hE' : finrank ℝ E' = m + 1) (hF' : finrank ℝ F' = n + 1) (hd : m + 1 + (n + 1) = d + 1)
-    (f : E ≃L[ℝ] E') (g : F ≃L[ℝ] F') (z : LocalOrientation E 0 (m + 1))
-    (z' : LocalOrientation F 0 (n + 1)) :
-    cross hE' hF' hd (z.map f.complZeroPairIso) (z'.map g.complZeroPairIso) =
-      (cross hE hF hd z z').map (f.prodCongr g).complZeroPairIso := by
-  refine Subtype.ext ?_
-  rw [coe_cross, coe_map, coe_map, coe_map, coe_cross,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
-  have hn := localHomologyMap_tensorHom_localHomologyMap_localHomologyCross_apply
-    (f : E →L[ℝ] E').toContinuousMap (g : F →L[ℝ] F').toContinuousMap
-    (x := 0) (x' := 0) (y := 0) (y' := 0)
-    (fun a ha ↦ by simpa using ha) (fun a ha ↦ by simpa using ha) (m + 1) (n + 1) (d + 1) hd
-    (z.val ⊗ₜ z'.val)
-  simp only [ModuleCat.MonoidalCategory.tensorHom_tmul] at hn
-  refine hn.trans ?_
-  -- The product map `f × g` appears as `ContinuousMap.prodMap` and as `f.prodCongr g`.
-  congr 3
-
-section Assoc
-
-variable {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℕ}
-
-/-- **Associativity of the cross product of local orientations.** Transport along
-`(E × F) × G ≃ E × (F × G)` carries `(z × z') × z''` to `z × (z' × z'')`. -/
-theorem map_prodAssoc_cross {e f : ℕ} (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
-    (hG : finrank ℝ G = p + 1) (he : m + 1 + (n + 1) = e + 1) (hf : n + 1 + (p + 1) = f + 1)
-    (hd : e + 1 + (p + 1) = d + 1) (he' : m + 1 + (f + 1) = d + 1)
-    (z : LocalOrientation E 0 (m + 1)) (z' : LocalOrientation F 0 (n + 1))
-    (z'' : LocalOrientation G 0 (p + 1)) :
-    (cross (finrank_prod_eq_succ hE hF he) hG hd (cross hE hF he z z') z'').map
-        (ContinuousLinearEquiv.prodAssoc ℝ E F G).complZeroPairIso =
-      cross hE (finrank_prod_eq_succ hF hG hf) he' z (cross hF hG hf z' z'') := by
-  refine Subtype.ext ?_
-  rw [coe_map, coe_cross, coe_cross, coe_cross, coe_cross,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
-  -- Apply associativity to `(z ⊗ z') ⊗ z''`, with `z ⊗ z'` typed as an element of the tensor
-  -- product in `ModuleCat`, whose module structure the outer tensor product uses.
-  have h (w : ↑(localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set E)
-      (m + 1) ⊗ localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set F)
-        (n + 1))) := localHomologyCross_assoc_apply (0 : E) (0 : F) (0 : G)
-    (m + 1) (n + 1) (p + 1) (e + 1) (f + 1) (d + 1) he hf hd he' (w ⊗ₜ z''.val)
-  specialize h (z.val ⊗ₜ z'.val)
-  simp only [ModuleCat.MonoidalCategory.whiskerRight_apply,
-    ModuleCat.MonoidalCategory.associator_hom_apply] at h
-  rw [localHomologyMap_congr _ (j₁ := (Homeomorph.prodAssoc E F G).toContinuousMap)
-    (j₂ := (ContinuousLinearEquiv.prodAssoc ℝ E F G :
-      (E × F) × G →L[ℝ] E × F × G).toContinuousMap) (ContinuousMap.ext fun _ ↦ rfl),
-    ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
-  simp only [Prod.mk_zero_zero] at h
-  exact h
-
-end Assoc
 
 end TauCeti.LocalOrientation
