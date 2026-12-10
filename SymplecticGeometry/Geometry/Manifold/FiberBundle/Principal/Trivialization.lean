@@ -43,16 +43,14 @@ facts (`TauCeti.PrincipalBundle.fiberCoord_op_smul`,
 
 public section
 
-public section
-
 open Bundle Manifold MulOpposite TauCeti
-open scoped Manifold ContDiff Topology
+open scoped Manifold Topology
 
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B]
   {EG HG G : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG} [TopologicalSpace G] [ChartedSpace HG G]
-  [Group G] [LieGroup IG ∞ G]
+  [Group G] [ContMDiffMul IG 1 G]
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
 
