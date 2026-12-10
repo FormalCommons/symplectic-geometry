@@ -61,10 +61,12 @@ Tau Ceti has the space and its linear algebra, but no manifold:
   isometries `TauCeti.RiemannianIsometry`, and smooth embeddings
   `Manifold.IsSmoothEmbedding` with `ContMDiff.isImmersion_of_injective_mfderiv`.
 
-The *Siegel upper half space* part (merged) has `SiegelUpperHalfSpace ι` with
-its topology, the open embedding `toSymm` into the complex symmetric
+The *Siegel upper half space* part (merged) works on Tau Ceti's
+`TauCeti.SiegelUpperHalfSpace g`, a set of matrices with the subspace
+topology (`DESIGN.md`, §11), and has the open embedding
+`TauCeti.SiegelUpperHalfSpace.toSymm` into the complex symmetric
 matrices, the bijection `SiegelUpperHalfSpace.compatibleEquiv` onto
-`𝒥 (stdForm ι)`, and smoothness of both formulas in matrix coordinates
+`𝒥 (stdForm (Fin g))`, and smoothness of both formulas in matrix coordinates
 (`contDiffOn_complexStructureMatrix`, `contDiffOn_ofComplexStructureMatrix`).
 It has no manifold structure.
 
@@ -228,14 +230,16 @@ diffeomorphism. No Mathlib or Tau Ceti notion is redefined.
    `EMetricSpace.ofRiemannianMetric`, is Tau Ceti's
    `completeSpace_ofRiemannianMetric_of_isPretransitive_isom`, with
    transitivity of the isometries of decision 10.
-9. **$\mathcal S_n$ as a complex manifold.** `SiegelUpperHalfSpace ι` gets the
+9. **$\mathcal S_n$ as a complex manifold.** Tau Ceti's
+   `TauCeti.SiegelUpperHalfSpace g`, as a subtype, gets the
    complex manifold structure of an open subset of the complex symmetric
    matrices, through `IsOpenEmbedding.singletonChartedSpace`. The model is
    Mathlib's submodule of symmetric matrices,
-   `selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)`, whose membership
-   lemma `mem_selfAdjointMatricesSubmodule` reduces to `IsSymm` by `simp`.
-   The chart is the merged open embedding `toSymm`, composed with the
-   homeomorphism of `{Z // Z.IsSymm}` onto that submodule given by Mathlib's
+   `selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)`, whose
+   membership lemma `mem_selfAdjointMatricesSubmodule` reduces to `IsSymm`
+   by `simp`. The chart is the merged open embedding
+   `TauCeti.SiegelUpperHalfSpace.toSymm`, composed with the homeomorphism
+   of `{Z // Z.IsSymm}` onto that submodule given by Mathlib's
    `Homeomorph.subtype` of the identity; no second inclusion is added.
    Matrices carry the $L^\infty$ operator norm
    `Matrix.Norms.Operator`, which the Siegel part's smoothness lemmas use, so
@@ -453,12 +457,12 @@ In `Submodule.ClosedComplemented`:
 
 With `open scoped Matrix.Norms.Operator` and Tau Ceti's
 `Matrix.linftyOpTopologicalSpace` as a local instance, in
-`SymplecticGeometry.SiegelUpperHalfSpace`:
+`TauCeti.SiegelUpperHalfSpace`:
 
 writing `𝒮ι` for `selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)` (a local
-notation of the file):
+notation of the file), with `ι = Fin g`:
 
-- `instance : ChartedSpace 𝒮ι (SiegelUpperHalfSpace ι)`, from
+- `instance : ChartedSpace 𝒮ι (TauCeti.SiegelUpperHalfSpace g)`, from
   `isOpenEmbedding_toSymm` composed with the homeomorphism of decision 9,
   `instance : IsManifold 𝓘(𝕜, 𝒮ι) n _` for every `n` and every
   `[NormedAlgebra 𝕜 ℂ]`, which gives the complex and the real structure;
@@ -583,14 +587,14 @@ continuous bilinear form `B`, which need not be positive.
 
 ### `Geometry/Symplectic/CompatibleSpace/Siegel.lean`
 
-For `ι` finite with decidable equality, `V = StdSpace ι`, `ω = stdForm ι`:
+For `g : ℕ`, `ι = Fin g`, `V = StdSpace ι`, `ω = stdForm ι`:
 
 - from the Siegel part's
   `Analysis/Complex/SiegelUpperHalfSpace/ComplexStructure.lean`, it uses
   `SiegelUpperHalfSpace.hasFDerivAt_complexStructureMatrix`: the derivative of
   the block formula `complexStructureMatrix` at a matrix with invertible
   imaginary part;
-- `SiegelUpperHalfSpace.compatibleDiffeomorph ι : SiegelUpperHalfSpace ι ≃ₘ⟮𝓘(ℝ,
+- `SiegelUpperHalfSpace.compatibleDiffeomorph g : TauCeti.SiegelUpperHalfSpace g ≃ₘ⟮𝓘(ℝ,
   selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)),
   𝓘(ℝ, (stdForm ι).compatibleModel)⟯
   𝒥 (stdForm ι)`, with underlying map `compatibleEquiv`
@@ -600,8 +604,9 @@ For `ι` finite with decidable equality, `V = StdSpace ι`, `ω = stdForm ι`:
 - `isPseudoholomorphic_compatibleDiffeomorph`, with Tau Ceti's
   `ofComplexManifold` on the source;
 - `inner_mfderiv_compatibleDiffeomorph`: the pulled-back metric is
-  `trace ((Z.im⁻¹ * (Subtype.val Ẑ).map Complex.re) ^ 2 +
-  (Z.im⁻¹ * (Subtype.val Ẑ).map Complex.im) ^ 2)`, as the inner product of
+  `trace ((Y⁻¹ * (Subtype.val Ẑ).map Complex.re) ^ 2 +
+  (Y⁻¹ * (Subtype.val Ẑ).map Complex.im) ^ 2)` for
+  `Y = (Z : Matrix ι ι ℂ).map Complex.im`, as the inner product of
   the image of `Ẑ` with itself for the global instance, with the real and imaginary parts
   taken entrywise;
 - the milestone,
@@ -648,16 +653,19 @@ theorem isKahler_compatibleSpaceForm_and_compatibleDiffeomorph (ω : SymplecticF
     (letI := EMetricSpace.ofRiemannianMetric 𝓘 (𝒥 ω); CompleteSpace (𝒥 ω)) ∧
     (∀ J a b c, D J (∇.curvatureTensor J a b c) = -(4⁻¹ : ℝ) • ⁅⁅D J a, D J b⁆, D J c⁆) ∧
     (∀ hcov J u v, ∇.sectionalCurvature hcov J u v ≤ 0) ∧
-    ∀ (ι : Type) [Fintype ι] [DecidableEq ι],
-      (∀ Z, SiegelUpperHalfSpace.compatibleDiffeomorph ι Z =
+    ∀ g : ℕ,
+      (∀ Z, SiegelUpperHalfSpace.compatibleDiffeomorph g Z =
         SiegelUpperHalfSpace.compatibleEquiv Z) ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold _ _)
-        (stdForm ι).compatibleSpaceComplexStructure
-        (SiegelUpperHalfSpace.compatibleDiffeomorph ι) ∧
-      ∀ Z Ẑ, ⟪mfderiv _ _ (SiegelUpperHalfSpace.compatibleDiffeomorph ι) Z Ẑ,
-          mfderiv _ _ (SiegelUpperHalfSpace.compatibleDiffeomorph ι) Z Ẑ⟫ =
-        Matrix.trace ((Z.im⁻¹ * (Subtype.val Ẑ).map Complex.re) ^ 2 +
-          (Z.im⁻¹ * (Subtype.val Ẑ).map Complex.im) ^ 2)
+        (stdForm (Fin g)).compatibleSpaceComplexStructure
+        (SiegelUpperHalfSpace.compatibleDiffeomorph g) ∧
+      ∀ Z Ẑ, ⟪mfderiv _ _ (SiegelUpperHalfSpace.compatibleDiffeomorph g) Z Ẑ,
+          mfderiv _ _ (SiegelUpperHalfSpace.compatibleDiffeomorph g) Z Ẑ⟫ =
+        Matrix.trace
+          ((((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
+              (Subtype.val Ẑ).map Complex.re) ^ 2 +
+            (((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
+              (Subtype.val Ẑ).map Complex.im) ^ 2)
 ```
 
 The `…` in the connection conjunct is the differentiability of `W` at `t` as
@@ -667,8 +675,9 @@ instance of `Kahler.lean`. The docstring ends with "Milestone: *Kähler
 structure on the space of compatible linear complex structures*."
 
 The statement has the page's hypotheses (a symplectic vector space of
-dimension $2n$; for the last item $\mathbb R^{2n}$ with $\omega_0$, for any
-finite index type) and its conclusions, in the library's conventions: the
+dimension $2n$; for the last item $\mathbb R^{2n}$ with $\omega_0$, as
+`StdSpace (Fin g)` for every `g`, the plan's $n$) and its conclusions, in the
+library's conventions: the
 manifold is `𝒥 ω` with the Cayley structure, the submanifold statement is
 the smooth embedding with the stated tangent spaces, the dimension is that of
 the model, "the metric is complete" is both geodesic completeness and
@@ -683,8 +692,8 @@ is the conjunct on `compatibleTransport`. No entry in `ERRATA.md` is needed.
 - *Compatible complex structures* (merged):
   `compatible_iff_exists_isSymplectomorphism_stdForm`
   (`LinearAlgebra/Symplectic/Compatible.lean`).
-- *Siegel upper half space* (merged): `SiegelUpperHalfSpace`, `toSymm`,
-  `isOpenEmbedding_toSymm`, `complexStructureMatrix`,
+- *Siegel upper half space* (merged): Tau Ceti's `TauCeti.SiegelUpperHalfSpace`
+  with the part's `toSymm` and `isOpenEmbedding_toSymm`, `complexStructureMatrix`,
   `ofComplexStructureMatrix`, `compatibleEquiv` and its two coercion lemmas,
   `contDiffOn_complexStructureMatrix`, `contDiffOn_ofComplexStructureMatrix`,
   `Matrix.isSelfAdjoint_one_iff_isSymm` (`LinearAlgebra/Matrix/Symmetric.lean`);
@@ -735,8 +744,8 @@ its blockers are merged.
    About 450 lines. Blocked by 2 and 3.
 5. **The Siegel upper half space as a complex manifold.**
    `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, modelled on
-   Mathlib's `selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)` through
-   `toSymm` (decision 9). About 200 lines.
+   Mathlib's `selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)`
+   through `toSymm` (decision 9). About 200 lines.
    No blockers.
 6. **The complex structure and its integrability.**
    `Geometry/Symplectic/CompatibleSpace/ComplexStructure.lean`. About 350

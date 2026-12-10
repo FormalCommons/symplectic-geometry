@@ -516,7 +516,7 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
   have hαcc : α ∈ compactlySupportedClosedForms (IB.prod 𝓘(ℝ, ℂ)) (U × OnePoint ℂ) 2 :=
     (mem_compactlySupportedClosedForms _).2 ⟨hαc, SmoothForm.mpullback_mem_closedForms _ _
       (SmoothForm.mpullback_mem_closedForms _ _
-        (mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) β))⟩
+        (mem_closedForms_top oB le_rfl β))⟩
   -- Step 1: compute the integral through `Φ`.
   have hΘβ := (RoughForm.tsupport_wedge_mpullback_subset_preimage A.continuous_proj Θ.val.val
     β.val).trans (Set.preimage_mono hβU)
@@ -576,7 +576,7 @@ theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B]
   have : CompactSpace M := A.isProperMap_proj.compactSpace
   -- Every `2`-form on the surface `B` is closed.
   have hcl (φ : SmoothForm IB B ℝ 2) : φ ∈ closedForms IB B 2 :=
-    mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) φ
+    mem_closedForms_top oB le_rfl φ
   -- A form `β₀` of integral `1` supported in a contractible open set over which `A` is trivial.
   obtain ⟨U, hxU, hUe, hUc⟩ := exists_mem_subset_isSmoothlyContractible (I := IB)
     ((A.trivAt x).open_baseSet.mem_nhds (A.mem_baseSet_trivAt x))
