@@ -168,7 +168,8 @@ Invariance under $\mathrm U(n+1)$ is read off Tau Ceti's form. The
 inverse of Tau Ceti's biholomorphism, as in `fubiniStudyForm_def`,
 carries the action `U • ·` of $U$, which is
 `Projectivization.mapDiffeomorph` of $U$, to Tau Ceti's action `U • ·` on its model
-(`ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), and Tau
+(`ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul`, with
+`Matrix.UnitaryGroup.toGL_smul_projectivization`), and Tau
 Ceti's `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` says that
 this action preserves its form. The area of a line does not use this
 invariance (see below).
