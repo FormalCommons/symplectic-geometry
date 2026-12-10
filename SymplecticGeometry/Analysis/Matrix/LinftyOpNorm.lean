@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Analytic.Constructions
 import TauCeti.Analysis.Matrix.Normed
 
 /-!
