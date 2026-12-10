@@ -194,7 +194,7 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
       (Ψ b).toLinearMap (Ψ b).toLinearMap
     have hBf (u u' : f.isImmersion.NormalSpace b hn) :
         Bf u u' = (discBundleZeroSection IB Q k).symplecticNormalForm h₁ b hn (Ψ b u) (Ψ b u') := by
-      simp only [Bf, LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+      simp only [Bf, LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
         ContinuousLinearEquiv.coe_toLinearEquiv]
     have hBalt : Bf.IsAlt := fun u ↦ by
       rw [hBf]
