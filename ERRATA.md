@@ -62,6 +62,8 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
@@ -80,6 +82,32 @@ Each entry has this form:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
 - **Issue:** #16.
+
+### Smoothness of the Siegel correspondence is stated in coordinates
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
+  space*.
+- **Difference:** the plan calls the map $Z\mapsto J(Z)$ from
+  $\mathcal{S}_n$ onto $\mathcal{J}(\mathbb{R}^{2n},\omega_0)$ a
+  diffeomorphism, without saying which smooth structure the space of
+  compatible complex structures carries. The milestone
+  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
+  gives neither space a manifold structure. It proves that `compatibleEquiv`
+  is a bijection, that its matrix is `complexStructureMatrix` and that the
+  matrix of its inverse is `ofComplexStructureMatrix`, and that these two
+  formulas are `ContDiffOn` of every order on open sets of matrices: the
+  complex matrices with invertible imaginary part, which contain
+  $\mathcal{S}_n$, and the real matrices with invertible lower left block,
+  which contain the matrices of the compatible structures
+  (`contDiffOn_complexStructureMatrix`,
+  `contDiffOn_ofComplexStructureMatrix`). This is the usual sense of a
+  diffeomorphism between subsets of vector spaces; a diffeomorphism of
+  manifolds would need a manifold structure on the compatible complex
+  structures, which the milestone does not use. The plan can be read either
+  way.
+- **Compared with:** the plan alone.
+- **Issue:** #16162.
 
 ### The fundamental group of U(n) in dimension zero
 
@@ -111,6 +139,25 @@ Each entry has this form:
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
 - **Issue:** #4.
+
+### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
+  space*.
+- **Difference:** from the stabilizer of $i\mathbb{1}$ the plan concludes
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are
+  isomorphic, without saying in which category. The milestone
+  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
+  proves that the stabilizer of `basePoint` in
+  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
+  the orbit map of `basePoint` induces a bijection
+  (`MulAction.ofQuotientStabilizer`) from the quotient by the stabilizer
+  onto the Siegel upper half space. It does not state that this bijection is
+  a homeomorphism or a diffeomorphism of homogeneous spaces. The plan can be
+  read either way.
+- **Compared with:** the plan alone.
+- **Issue:** #16162.
 
 ## atlas/almost-complex-structures.md
 
