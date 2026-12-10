@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import SymplecticGeometry.Analysis.Normed.Module.Multilinear.InsertSum
 
 /-!
 # Iterated derivatives for a connection on the model space
@@ -36,7 +37,11 @@ only defined on a ball, so the regularity results below are local.
 The connection and the Christoffel terms of the recursion are continuous bilinear maps of the
 field and of the previous derivative (`iteratedConnectionFDeriv.connectionTerm`, of norm at most
 `1`, and `iteratedConnectionFDeriv.christoffelTerm`, of norm at most `j` at order `j`), so that
-the Leibniz rule for bilinear maps bounds their derivatives.
+the Leibniz rule for bilinear maps bounds their derivatives. The Christoffel term is built from
+`ContinuousMultilinearMap.insertSum`. The norm bounds are stated with Tau Ceti's shortcuts
+`TauCeti.instNormedAddCommGroupBilinOp` and `TauCeti.instNormedSpaceBilinOp`, which instance
+search needs on these spaces of bilinear maps; files that use the bounds switch them on with
+`attribute [local instance]`.
 
 ## Main definitions
 
@@ -67,6 +72,8 @@ replaced by smoothness at a point or on an open set.
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176,
   Springer (2018), Chapter 4: connections on tensor bundles and total covariant derivatives.
+  Lee puts the new direction of differentiation in the last slot; here, as in Mathlib's
+  `iteratedFDeriv`, it is the first. Operator norms do not see the order of the slots.
 -/
 
 public section
@@ -74,6 +81,7 @@ public section
 noncomputable section
 
 open ContinuousLinearMap
+open ContinuousMultilinearMap (insertSum insertSum_apply norm_insertSum_le)
 
 namespace SymplecticGeometry
 
@@ -84,13 +92,14 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- The operator norm group structure on `(E [×j]→L[𝕜] F) →L[𝕜] (E [×k]→L[𝕜] F)`, the
 codomain of the bilinear maps below. Instance synthesis does not find it at the default depth
 when it occurs as the codomain of a further continuous linear map, as in Tau Ceti's file on
-`TauCeti.SeibergWitten.iteratedCovariantDeriv`, so it is provided as a local instance. -/
-local instance normedAddCommGroupCodomain (j k : ℕ) :
+`TauCeti.SeibergWitten.iteratedCovariantDeriv`, so it is provided as a private local instance
+for the proofs of this file. -/
+private local instance normedAddCommGroupCodomain (j k : ℕ) :
     NormedAddCommGroup ((E [×j]→L[𝕜] F) →L[𝕜] (E [×k]→L[𝕜] F)) :=
   ContinuousLinearMap.toNormedAddCommGroup
 
 /-- The normed space structure on the same space, provided locally for the same reason. -/
-local instance normedSpaceCodomain (j k : ℕ) :
+private local instance normedSpaceCodomain (j k : ℕ) :
     NormedSpace 𝕜 ((E [×j]→L[𝕜] F) →L[𝕜] (E [×k]→L[𝕜] F)) :=
   ContinuousLinearMap.toNormedSpace
 
@@ -113,6 +122,40 @@ theorem connectionTerm_apply (j : ℕ) (a : E →L[𝕜] F →L[𝕜] F) (T : E 
     connectionTerm 𝕜 E F j a T u = a (u 0) (T (Fin.tail u)) :=
   (rfl)
 
+variable (𝕜 E F) in
+/-- The Christoffel term `(γ, T) ↦ ((u₀, u) ↦ ∑ᵢ T(u₁, …, γ(u₀)(uᵢ), …, uⱼ))` of the recursion,
+as a continuous bilinear map. -/
+def christoffelTerm (j : ℕ) :
+    (E →L[𝕜] E →L[𝕜] E) →L[𝕜] (E [×j]→L[𝕜] F) →L[𝕜] (E [×(j + 1)]→L[𝕜] F) :=
+  compL 𝕜 (E [×j]→L[𝕜] F) _ _
+      (continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E)
+        F).symm.toLinearIsometry.toContinuousLinearMap
+    ∘L ((compL 𝕜 E (E →L[𝕜] E) (E [×j]→L[𝕜] F)) ∘L (insertSum 𝕜 E F (Fin j)).flip).flip
+
+@[simp]
+theorem christoffelTerm_apply (j : ℕ) (γ : E →L[𝕜] E →L[𝕜] E) (T : E [×j]→L[𝕜] F)
+    (u : Fin (j + 1) → E) :
+    christoffelTerm 𝕜 E F j γ T u =
+      ∑ i, T (Function.update (Fin.tail u) i (γ (u 0) (Fin.tail u i))) :=
+  insertSum_apply _ T _
+
+/-- The Christoffel term is `insertSum` of `γ(u₀)`, evaluated on the tail. -/
+theorem christoffelTerm_apply_eq_insertSum (j : ℕ) (γ : E →L[𝕜] E →L[𝕜] E)
+    (T : E [×j]→L[𝕜] F) (u : Fin (j + 1) → E) :
+    christoffelTerm 𝕜 E F j γ T u = insertSum 𝕜 E F (Fin j) (γ (u 0)) T (Fin.tail u) :=
+  (rfl)
+
+/-! ### Norm bounds
+
+The norms of the two terms live on spaces of continuous bilinear maps, where instance search
+needs Tau Ceti's shortcuts. Files that use these bounds switch the shortcuts on with
+`attribute [local instance]`, as this section does.
+-/
+
+section NormBounds
+
+attribute [local instance] TauCeti.instNormedAddCommGroupBilinOp TauCeti.instNormedSpaceBilinOp
+
 /-- The connection term has norm at most `1`. -/
 theorem norm_connectionTerm_le (j : ℕ) : ‖connectionTerm 𝕜 E F j‖ ≤ 1 := by
   refine opNorm_le_bound₂ _ zero_le_one fun a T ↦ ?_
@@ -126,93 +169,25 @@ theorem norm_connectionTerm_le (j : ℕ) : ‖connectionTerm 𝕜 E F j‖ ≤ 1
       simp only [Fin.tail]
       ring
 
-variable (𝕜 E F) in
-/-- The continuous linear map `g ↦ (T ↦ ∑ᵢ T(u₁, …, g(uᵢ), …, uⱼ))`, which inserts an
-endomorphism of `E` in each slot of a multilinear map in turn and sums. -/
-def insertSum (j : ℕ) : (E →L[𝕜] E) →L[𝕜] (E [×j]→L[𝕜] F) →L[𝕜] (E [×j]→L[𝕜] F) :=
-  ∑ i : Fin j, (ContinuousMultilinearMap.compContinuousLinearMapContinuousMultilinear 𝕜
-    (fun _ : Fin j ↦ E) (fun _ : Fin j ↦ E) F).toContinuousLinearMap (fun _ ↦ .id 𝕜 E) i
-
-/-- `insertSum` inserts `g` in each slot in turn and sums. -/
-@[simp]
-theorem insertSum_apply (j : ℕ) (g : E →L[𝕜] E) (T : E [×j]→L[𝕜] F) (u : Fin j → E) :
-    insertSum 𝕜 E F j g T u = ∑ i, T (Function.update u i (g (u i))) := by
-  simp only [insertSum, _root_.sum_apply]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [ContinuousMultilinearMap.toContinuousLinearMap_apply,
-    ContinuousMultilinearMap.compContinuousLinearMapContinuousMultilinear_apply_apply,
-    ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  congr 1
-  funext k
-  rcases eq_or_ne k i with rfl | hk
-  · simp
-  · simp [hk]
-
-/-- `insertSum` at order `j` has norm at most `j`. -/
-theorem norm_insertSum_le (j : ℕ) : ‖insertSum 𝕜 E F j‖ ≤ j := by
-  refine opNorm_le_bound₂ _ (Nat.cast_nonneg j) fun g T ↦ ?_
-  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun u ↦ ?_
-  rw [insertSum_apply]
-  refine (norm_sum_le _ _).trans ?_
-  calc ∑ i, ‖T (Function.update u i (g (u i)))‖
-      ≤ ∑ _i : Fin j, ‖T‖ * (‖g‖ * ∏ k, ‖u k‖) := by
-        refine Finset.sum_le_sum fun i _ ↦ (T.le_opNorm _).trans ?_
-        have hu : ∏ k, ‖Function.update u i (g (u i)) k‖ =
-            ‖g (u i)‖ * ∏ k ∈ Finset.univ.erase i, ‖u k‖ := by
-          rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self]
-          congr 1
-          refine Finset.prod_congr rfl fun k hk ↦ ?_
-          rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
-        rw [hu, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-        calc ‖T‖ * (‖g (u i)‖ * ∏ k ∈ Finset.univ.erase i, ‖u k‖)
-            ≤ ‖T‖ * ((‖g‖ * ‖u i‖) * ∏ k ∈ Finset.univ.erase i, ‖u k‖) := by
-              gcongr
-              exact g.le_opNorm (u i)
-          _ = _ := by ring
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      ring
-
-variable (𝕜 E F) in
-/-- The Christoffel term `(γ, T) ↦ ((u₀, u) ↦ ∑ᵢ T(u₁, …, γ(u₀)(uᵢ), …, uⱼ))` of the recursion,
-as a continuous bilinear map. -/
-def christoffelTerm (j : ℕ) :
-    (E →L[𝕜] E →L[𝕜] E) →L[𝕜] (E [×j]→L[𝕜] F) →L[𝕜] (E [×(j + 1)]→L[𝕜] F) :=
-  compL 𝕜 (E [×j]→L[𝕜] F) _ _
-      (continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E)
-        F).symm.toLinearIsometry.toContinuousLinearMap
-    ∘L ((compL 𝕜 E (E →L[𝕜] E) (E [×j]→L[𝕜] F)) ∘L (insertSum 𝕜 E F j).flip).flip
-
-@[simp]
-theorem christoffelTerm_apply (j : ℕ) (γ : E →L[𝕜] E →L[𝕜] E) (T : E [×j]→L[𝕜] F)
-    (u : Fin (j + 1) → E) :
-    christoffelTerm 𝕜 E F j γ T u =
-      ∑ i, T (Function.update (Fin.tail u) i (γ (u 0) (Fin.tail u i))) :=
-  insertSum_apply j _ T _
-
-/-- The Christoffel term is `insertSum` of `γ(u₀)`, evaluated on the tail. -/
-theorem christoffelTerm_apply_eq_insertSum (j : ℕ) (γ : E →L[𝕜] E →L[𝕜] E)
-    (T : E [×j]→L[𝕜] F) (u : Fin (j + 1) → E) :
-    christoffelTerm 𝕜 E F j γ T u = insertSum 𝕜 E F j (γ (u 0)) T (Fin.tail u) :=
-  (rfl)
-
 /-- The Christoffel term at order `j` has norm at most `j`. -/
 theorem norm_christoffelTerm_le (j : ℕ) : ‖christoffelTerm 𝕜 E F j‖ ≤ j := by
   refine opNorm_le_bound₂ _ (Nat.cast_nonneg j) fun γ T ↦ ?_
   refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun u ↦ ?_
   rw [christoffelTerm_apply_eq_insertSum]
-  calc ‖insertSum 𝕜 E F j (γ (u 0)) T (Fin.tail u)‖
-      ≤ ‖insertSum 𝕜 E F j (γ (u 0)) T‖ * ∏ i, ‖Fin.tail u i‖ :=
+  calc ‖insertSum 𝕜 E F (Fin j) (γ (u 0)) T (Fin.tail u)‖
+      ≤ ‖insertSum 𝕜 E F (Fin j) (γ (u 0)) T‖ * ∏ i, ‖Fin.tail u i‖ :=
         ContinuousMultilinearMap.le_opNorm _ _
     _ ≤ (j * (‖γ‖ * ‖u 0‖) * ‖T‖) * ∏ i, ‖Fin.tail u i‖ := by
       gcongr
       refine (le_opNorm₂ _ _ _).trans ?_
       gcongr
-      exacts [norm_insertSum_le j, le_opNorm _ _]
+      exacts [norm_insertSum_le.trans_eq (by simp), le_opNorm _ _]
     _ = j * ‖γ‖ * ‖T‖ * ∏ i, ‖u i‖ := by
       rw [Fin.prod_univ_succ]
       simp only [Fin.tail]
       ring
+
+end NormBounds
 
 end iteratedConnectionFDeriv
 
