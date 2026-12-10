@@ -6,34 +6,22 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.MomentMap
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
 public import SymplecticGeometry.LinearAlgebra.Dual.PolynomialFunctions
-
-import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
+public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
 
 /-!
-# The norm square of the local model's moment map
+# The norm square of the local model's covectors
 
 Let `D : SymplecticGeometry.LocalModelData K V A` be the data of the Marle–Guillemin–Sternberg
-local model `Y = G ×_K (A × V)`, with moment map `μ_Y [g, p] = Ad*_g (ν p)`
-(`TauCeti.CotangentBundle.balancedProductInducedMomentMap`), where
-`ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` are the covectors `SymplecticGeometry.LocalModelData.covector`.
-Fix a nondegenerate bilinear form `B` on `𝔤` and write `B^∨ = B.dualForm hB` for the form it
-induces on `𝔤*`.
-
-For an `Ad`-invariant `B`, the norm square `B^∨ (μ_Y [g, p]) (μ_Y [g, p])` does not depend on
-`g`: it is `B^∨ (ν p) (ν p)`, by the `G`-invariance of the norm square of an equivariant map
-(`TauCeti.momentNormSq_smul`). And for any `B`, the function
+local model, with covectors `ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` on `A × V`
+(`SymplecticGeometry.LocalModelData.covector`). Fix a nondegenerate bilinear form `B` on `𝔤` and
+write `B^∨ = B.dualForm hB` for the form it induces on `𝔤*`. The function
 `p ↦ B^∨ (ν p) (ν p)` on `A × V` is a polynomial function (`Module.polynomialFunctions`), and
 so a real polynomial in the coordinates of any finite basis of `A × V`: `ν` is the sum of a
 constant, a linear map of `η` and the quadratic map `μ_V` of `v`, and `B^∨` is bilinear.
-Together, the norm square of the moment map of the local model is a polynomial in the fibre
-coordinates `(η, v)`.
 
 ## Main results
 
-* `SymplecticGeometry.LocalModelData.dualForm_balancedProductInducedMomentMap_mk`: for
-  `Ad`-invariant `B`, `B^∨ (μ_Y [g, p]) (μ_Y [g, p]) = B^∨ (ν p) (ν p)`.
 * `SymplecticGeometry.LocalModelData.dualForm_covector_mem_polynomialFunctions`: the function
   `p ↦ B^∨ (ν p) (ν p)` lies in `Module.polynomialFunctions ℝ (A × V)`.
 * `SymplecticGeometry.LocalModelData.exists_mvPolynomial_eval_eq_dualForm_covector`:
@@ -72,29 +60,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   (D : LocalModelData (I := I) K (F := F) V A)
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hB : B.Nondegenerate)
 
-/-- For an `Ad`-invariant nondegenerate form `B` on `𝔤`, the norm square of the moment map of
-the local model at `[g, p]` is that of the covector `D.covector p`:
-`B^∨ (μ_Y [g, p]) (μ_Y [g, p]) = B^∨ (ν p) (ν p)`, with `B^∨ = B.dualForm hB`. -/
-theorem dualForm_balancedProductInducedMomentMap_mk
-    (hBG : Representation.IsInvariantForm (adjointRepresentation ℝ I G) B) (g : G) (p : A × V) :
-    letI := D.fiberDistribMulAction
-    B.dualForm hB
-        (balancedProductInducedMomentMap G D.covectorCLM_smul
-          (BalancedProduct.mk K (K.toRightTranslation g) p))
-        (balancedProductInducedMomentMap G D.covectorCLM_smul
-          (BalancedProduct.mk K (K.toRightTranslation g) p)) =
-      B.dualForm hB (D.covector p) (D.covector p) := by
-  let := D.fiberDistribMulAction
-  have h := momentNormSq_smul (ρ := adjointRepresentation ℝ I G)
-    (by simpa only [coadjointRepresentation_def] using
-      balancedProductInducedMomentMap_smul D.covectorCLM_smul)
-    (hBG.toDual_symm_dual_apply hB) g (BalancedProduct.mk K (K.toRightTranslation 1) p)
-  rw [BalancedProduct.smul_mk_toRightTranslation, mul_one,
-    momentNormSq_toDual_symm_eq_dualForm, momentNormSq_toDual_symm_eq_dualForm,
-    balancedProductInducedMomentMap_mk (g := 1), toLinearMap_covectorCLM, map_one,
-    one_apply_eq_self] at h
-  exact h
-
 /-- The composite of the covectors `ν = D.covector` of the local model with any linear functional
 on `𝔤*` is a polynomial function on `A × V`: it is the sum of a constant, a linear functional
 and a quadratic form. -/
@@ -131,7 +96,7 @@ theorem dualForm_covector_mem_polynomialFunctions :
 /-- For a nondegenerate form `B` on `𝔤` and any finite basis `b` of `A × V`, there is a real
 polynomial `P` in the coordinates of `b` with `P (b.equivFun p) = B^∨ (ν p) (ν p)` for every
 `p`, where `ν = D.covector` and `B^∨ = B.dualForm hB`. With
-`SymplecticGeometry.LocalModelData.dualForm_balancedProductInducedMomentMap_mk`, the norm square
+`TauCeti.CotangentBundle.dualForm_balancedProductInducedMomentMap_mk`, the norm square
 of the moment map of the local model is this polynomial in the fibre coordinates. -/
 theorem exists_mvPolynomial_eval_eq_dualForm_covector {ι : Type*} [Finite ι]
     (b : Module.Basis ι ℝ (A × V)) :

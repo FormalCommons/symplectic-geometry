@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.No
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
 import TauCeti.Analysis.Calculus.Deriv.Growth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
