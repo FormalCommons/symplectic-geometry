@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 This file puts together the pieces of Giroux's Proposition 5 in the abstract setting of
 `Complement/Liouville/Pullback.lean`: a tube `Ψ` over a compact base `B`, a section `s` of the
 power bundle vanishing exactly on the image of the zero section, and the function `h` and radius
-`r₁` of Giroux's Lemma 7
+`r₁` of the correction near the zero set that takes the place of Giroux's Lemma 7
 (`SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`), taken
 as hypotheses. On a compact manifold `M` it gives a compact strong filling `W` with a continuous
 map `q : W → M`, a diffeomorphism `Ψ'` of the charted interior of `W` onto the complement
@@ -186,7 +186,8 @@ The two theorems below share the following hypotheses, section variables that bo
 * `hh`: the function `h` is smooth on `nonzeroOpens hs`;
 * `hr₁`, `hbandr`, `hprim`: `0 < r₁`, the pairs `(φ, r)` with `|r| < r₁` lie in
   `polarQuotientOpens`, and at those with `0 < r < r₁` the map `tubePolarMap` pulls
-  `λ' = zeroSetPrimitive α k hα hs - dh` back to `spherePrimitive`, as in Giroux's Lemma 7
+  `λ' = zeroSetPrimitive α k hα hs - dh` back to `spherePrimitive`, as the correction that
+  takes the place of Giroux's Lemma 7 gives
   (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
 
 variable {n : ℕ}
@@ -310,7 +311,8 @@ on a compact, Hausdorff, boundaryless `M` of dimension `n + 1`, with `0 < k`, `�
 form of curvature `-(2π) σ` and `Ψ` a tube around `f` pulling `σ` back to the model form, let
 `s` be a smooth section of `PowerBundle P k` vanishing exactly at the images under `Ψ` of the
 zero section, with `σ` nondegenerate on `nonzeroOpens hs`, and let `h` and `r₁ > 0` be as in
-Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`): the band
+the correction near the zero set that takes the place of Giroux's Lemma 7
+(`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`): the band
 `|r| < r₁` lies in `polarQuotientOpens`, and on its part `0 < r < r₁` the corrected primitive
 `λ' = zeroSetPrimitive α k hα hs - dh` pulls back along `tubePolarMap` to the model primitive.
 Then `nonzeroOpens hs`, with `λ'`, has a compact filling (`HasCollapsingFilling`) whose

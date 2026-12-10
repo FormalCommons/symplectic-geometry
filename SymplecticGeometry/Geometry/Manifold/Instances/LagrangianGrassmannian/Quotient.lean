@@ -9,8 +9,10 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmann
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
 public import TauCeti.Geometry.Lie.Subgroup.Quotient
 public import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Real
-import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.UnitarySection
-import TauCeti.Geometry.Manifold.Submersion.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.Action
+import TauCeti.LinearAlgebra.FiniteDimensional.SelfAdjoint
+import TauCeti.Geometry.Manifold.GroupAction.HomogeneousOrbit
+import TauCeti.Geometry.Manifold.Immersion.Diffeomorph
 
 /-!
 # The Lagrangian Grassmannian is diffeomorphic to `U(n)/O(n)`
@@ -25,11 +27,12 @@ that the homeomorphism `quotientHomeomorph ι : U(n) ⧸ O(n) ≃ₜ ℒ ι`, in
 map `U ↦ U • {y = 0}`, is a diffeomorphism for these two smooth structures, although they are
 modelled on different vector spaces.
 
-The map is smooth because its composite with the projection `U(n) → U(n) ⧸ O(n)`, a surjective
-smooth submersion (`Subgroup.isSubmersion_quotientMk`), is the smooth unitary frame map
-(`contMDiff_unitaryFrame`). Its inverse is smooth because, on the domain of the chart of `ℒ ι`
-at `Λ`, it is the chart followed by the smooth local section
-`S ↦ chartUnitary Λ * graphYUnitary S` of the unitary frame map and by the projection.
+The diffeomorphism comes from general theory. The unitary group acts smoothly on `ℒ ι`
+(`Geometry/Manifold/Instances/LagrangianGrassmannian/Action.lean`), and `O(n)` is the stabilizer
+of `{y = 0}` (`stabilizer_horizontal`), so Tau Ceti's theorem on orbit maps of smooth actions
+(`TauCeti.isImmersion_ofQuotientStabilizer`) makes `quotientHomeomorph ι` an immersion. Comparing it
+with the identity of `ℒ ι`, also an immersion, makes this homeomorphism a diffeomorphism
+(`Homeomorph.diffeomorphOfImmersions`).
 
 As elsewhere, the matrices carry the `ℓ²` operator norm, made a normed `ℝ`-algebra by
 `Matrix.l2OpNormedAlgebraReal`, which callers make a local instance.
@@ -70,42 +73,43 @@ noncomputable def quotientDiffeomorph :
       (isClosed_realSubgroup ι)
     Diffeomorph 𝓘(ℝ, Subgroup.QuotientModelSpace (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι))
       𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) (unitaryGroup ι ℂ ⧸ realSubgroup ι) (ℒ ι) ∞ :=
+  -- The map `[U] ↦ U • {y = 0}` out of the quotient by the stabilizer `O(n)` of `{y = 0}` is an
+  -- immersion, by Tau Ceti's theorem on orbit maps of smooth actions.
+  have key (K : Subgroup (unitaryGroup ι ℂ)) (hK : IsClosed (K : Set (unitaryGroup ι ℂ)))
+      (hKx : MulAction.stabilizer (unitaryGroup ι ℂ) (horizontal ι) = K)
+      (f : unitaryGroup ι ℂ ⧸ K → ℒ ι) (hf : ∀ U, f (QuotientGroup.mk U) = unitaryFrame U) :
+      letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ)) hK
+      Manifold.IsImmersion 𝓘(ℝ, Subgroup.QuotientModelSpace (Unitary.model (Matrix ι ι ℂ)) K)
+        𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) ∞ f := by
+    subst hKx
+    have hf' : f = MulAction.ofQuotientStabilizer (unitaryGroup ι ℂ) (horizontal ι) := by
+      ext q
+      induction q using QuotientGroup.induction_on with
+      | H U => rw [hf, MulAction.ofQuotientStabilizer_mk, unitaryFrame_def]
+    exact hf' ▸ isImmersion_ofQuotientStabilizer hK
   letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
     (isClosed_realSubgroup ι)
-  have hq := Subgroup.isSubmersion_quotientMk (I := Unitary.model (Matrix ι ι ℂ))
-    (isClosed_realSubgroup ι)
-  { toEquiv := (quotientHomeomorph ι).toEquiv
-    contMDiff_toFun := (hq.contMDiff_comp_iff QuotientGroup.mk_surjective le_rfl).1 <|
-      contMDiff_unitaryFrame.congr fun U ↦ quotientHomeomorph_mk U
-    contMDiff_invFun := fun Λ ↦ by
-      -- On the chart at `Λ`, the inverse is the chart followed by a smooth local section of the
-      -- unitary frame map and by the projection.
-      let c := chartAt (selfAdjoint (Matrix ι ι ℝ)) Λ
-      have hs : ContMDiffOn 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ))
-          𝓘(ℝ, Subgroup.QuotientModelSpace (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι)) ∞
-          (fun Λ' ↦ (QuotientGroup.mk (chartUnitary Λ * graphYUnitary (c Λ')) :
-            unitaryGroup ι ℂ ⧸ realSubgroup ι)) c.source :=
-        (hq.contMDiff.comp (contMDiff_chartUnitary_mul_graphYUnitary Λ)).comp_contMDiffOn
-          contMDiffOn_chart
-      have hΛ := c.open_source.mem_nhds (mem_chart_source _ Λ)
-      refine (hs.contMDiffAt hΛ).congr_of_eventuallyEq ?_
-      filter_upwards [hΛ] with Λ' hΛ'
-      rw [Equiv.symm_apply_eq, Homeomorph.coe_toEquiv, quotientHomeomorph_mk,
-        unitaryFrame_chartUnitary_mul_graphYUnitary, c.left_inv hΛ'] }
+  (quotientHomeomorph ι).diffeomorphOfImmersions
+    (key _ _ stabilizer_horizontal _ quotientHomeomorph_mk) Manifold.IsImmersion.id
+    (Function.id_comp _)
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` has `quotientHomeomorph ι` as its homeomorphism. -/
 theorem toHomeomorph_quotientDiffeomorph :
     letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
       (isClosed_realSubgroup ι)
     (quotientDiffeomorph ι).toHomeomorph = quotientHomeomorph ι :=
-  (rfl)
+  letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
+    (isClosed_realSubgroup ι)
+  Homeomorph.diffeomorphOfImmersions_toHomeomorph _ _ _ _
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` sends the coset of `U` to `unitaryFrame U`. -/
 theorem quotientDiffeomorph_mk (U : unitaryGroup ι ℂ) :
     letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
       (isClosed_realSubgroup ι)
     quotientDiffeomorph ι (QuotientGroup.mk U) = unitaryFrame U :=
-  quotientHomeomorph_mk U
+  letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
+    (isClosed_realSubgroup ι)
+  (Homeomorph.diffeomorphOfImmersions_apply _ _ _ _ _).trans (quotientHomeomorph_mk U)
 
 end LagrangianGrassmannian
 

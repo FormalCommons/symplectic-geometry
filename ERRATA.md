@@ -788,23 +788,22 @@ Each entry has this form:
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
   `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
-  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
-  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
-  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
-  $-o$, not of $o$
-  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
-  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
+  on which the second fact is stated, is minus the classical one, as the
+  entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So
   `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
   `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
   $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
-  of the tangent bundle. The plan's equation is the library's for the
-  opposite pairing of de Rham classes with surfaces: where the plan has
-  $h$, read $-h$ in these two theorems. The form, its normalization and the
-  area of a line are the plan's; only the comparison of classes carries the
-  sign, as in the entries on the blowup form and on Lefschetz pencils under
-  `atlas/constructing-symplectic-manifolds.md`.
+  of the tangent bundle. The form, its normalization, the area of a line and
+  the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
+  Tau Ceti's integral classes. The library's
+  `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
+  tautological line, is minus the classical hyperplane class. So the plan's
+  equation, for the classical $h$, is what the first theorem says: where
+  the plan has $h$, read $-h$ for the library's class, in both theorems.
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #8883, #16207.
 
@@ -1126,11 +1125,12 @@ Each entry has this form:
   each case `TauCeti.deRhamHom` sends `realFirstChernClass` to minus the
   real image of the Euler class of $V$, which is its first Chern class
   (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
-  minus sign comes from the convention of `TauCeti.deRhamHom`, which pairs
-  the class of a two-form on a surface oriented by $o$ with the fundamental
-  class of $-o$ (see the entry on the Fubini–Study form under
-  `atlas/almost-complex-structures.md`); with the opposite pairing, the
-  real image of $c_1(P)$ is the library's class. For a principal circle
+  minus sign is that of Tau Ceti's integral classes: `TauCeti.deRhamHom` is
+  the classical map, and Tau Ceti's Euler class of a complex line bundle is
+  minus the classical first Chern class, as the entry *Real first Chern
+  classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains. So the real image of the
+  classical $c_1(P)$ is the library's class. For a principal circle
   bundle over a general base that is not given as such a frame bundle, the
   comparison is not proved: `design/minimal-coupling.md` (*Decisions*,
   *The Chern class*) leaves it out, and no milestone uses it.
@@ -1441,7 +1441,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   are the negatives of the classical ones; a Chern number, which pairs two
   such classes, is the classical one. The sign in other dimensions was not
   compared, and this entry claims nothing about it. The de Rham homomorphism
-  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `TauCeti.deRhamHom` is the classical map: it integrates forms over smooth
+  simplices, and so, on a closed surface oriented by $o$, the class of a
+  two-form takes the value $\int_o$ on Tau Ceti's fundamental class of $-o$,
+  which is the classical fundamental class of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Put the other way,
+  on Tau Ceti's fundamental class of $o$ it takes the value $-\int_o$; this
+  is a sign of Tau Ceti's fundamental class, not of the comparison map.
+  This paragraph is the account of the sign that the other entries of this
+  file which meet it refer to. The image under `TauCeti.deRhamHom` of
   `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
   minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
   `TauCeti.complexEulerClass`
@@ -2095,21 +2104,28 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Giroux's Lemma 12 does not reach the compactification
 
-- **Kind:** `error`.
+- **Kind:** `difference`.
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
   its use after Proposition 13, for *Stein and Weinstein complements of
   Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
-- **Error:** Giroux deduces from Lemma 12 that, when a quasiholomorphic
+- **Difference:** Giroux deduces from Lemma 12 that, when a quasiholomorphic
   section vanishes transversely and $\varphi=-\log|s|$ is Morse, the
-  Liouville compactification of Proposition 5 is a Weinstein domain. The
-  deduction does not follow as written. Lemma 12 is about the Liouville
-  field of the primitive $\lambda_s$, while the compactification carries
-  the field of $\lambda_s-dh$, with the `h` of Lemma 7 nonzero near the
-  hypersurface; and $\varphi$ is infinite on the boundary of the
-  compactification, while $-|s|^2$, which is finite there, is not smooth
-  on it, since the compactification map is a square root in the radial
-  coordinate.
-- **Fix:** the route of *Giroux's Proposition 13* in
+  Liouville compactification of Proposition 5 is a Weinstein domain. In
+  his proof of Proposition 5 the form on the interior of the
+  compactification is the one that the connection induces, which is the
+  primitive $\lambda_s$ of Lemma 12 itself, so on the interior Lemma 12
+  gives the Lyapunov function that the deduction needs. The deduction
+  leaves the boundary to the reader: $\varphi$ is infinite on the boundary
+  of the compactification, while $-|s|^2$, which is finite there, is not
+  smooth on it, since the compactification map is a square root in the
+  radial coordinate; so a function on the whole domain, with the boundary
+  as a regular level, has to be made near the boundary. This is a step
+  that the source does not write, not one that is shown to fail. The
+  library's compactification is not Giroux's: on the interior it carries
+  the field of $\lambda_s-dh$, where `h` comes from the correction near
+  the zero set of the entry *Giroux's Lemma 7 replaced by a correction near
+  the zero set*, so Lemma 12 does not apply to it as stated. The library
+  takes the route of *Giroux's Proposition 13* in
   `design/stein-weinstein.md`. The field of $\lambda_s-dh$ is the field of
   Lemma 12 for the section $e^{2\pi i k h}s$, which stays quasiholomorphic
   when `h` is supported near the hypersurface with `‖s‖ ‖dh‖` small
@@ -2118,7 +2134,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `exists_isWeinsteinDomain_compl_zeroSet`.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1: Lemma 12, the
   paragraph after it, and Proposition 5 with its proof.
-- **Issue:** #12634.
+- **Issue:** #12634, #16349.
 
 ### Giroux's Lemma 14 by its proof, not by the cheaper route of his remark
 
@@ -2194,7 +2210,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   form, whose singular points are those where $d\lambda$ degenerates, with
   folds where $(d\lambda)^n$ vanishes transversely. Giroux applies it to a
   real blow-up of $V$ along $W$. The library proves no such lemma. The
-  theorem that it calls Lemma 7,
+  theorem that takes its place,
   `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
   (`Complement/Liouville/SmallCorrection.lean`), says that near the zero
   set the primitive $\lambda_s$ minus $dh$, for a small `h` supported near
@@ -2204,8 +2220,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   statements are not comparable.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
   published version at the `url` of `references.bib`.
-- **Issue:** #16192, #16242; #16349 for the other places that still call
-  the library's correction Giroux's Lemma 7.
+- **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
 
@@ -2308,7 +2323,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   also concerns the Stein conclusion that `design/stein-weinstein.md` gives
   `Complement/Stein.lean` (row 27) and
   `exists_isSteinFunction_and_isWeinsteinDomain_compl` (row 28).
-- **Error:** Section C announces that it derives Theorem 1 from Theorem 2,
+- **Difference:** Section C announces that it derives Theorem 1 from Theorem 2,
   and ends with the proof of Lemma 19. What it proves is Corollary 18: on
   the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex
   structure $J$ and a $J$-convex Morse function
@@ -2327,6 +2342,14 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     interval contains its image. The function $u=-\log(-\psi)$ is, and it
     makes $(V\setminus W,J)$ a Stein manifold of finite type in the usual
     sense.
+
+  Giroux's introduction, in the Kähler model that comes before
+  Theorem 1, uses the word in the usual sense: there the function is
+  $-\frac1{2k\pi}\log|s|$ on $V\setminus W$, for a holomorphic section
+  $s$ cutting out a hyperplane section, which is bounded below and proper
+  as a map to $\mathbb{R}$. The milestone in the plan also calls its
+  function exhausting without saying in which sense, so it can be read
+  both ways; the library proves the reading in the first sense.
 
   Two arguments show why a potential of the prescribed form cannot be
   exhausting in the usual sense for the complex structure of Corollary 18
@@ -2348,7 +2371,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     structure admitting a bounded-below proper real-valued exhaustion with
     that form cannot be biholomorphic to the interior of a compact Stein
     domain.
-- **Fix:** the library states the Stein conclusion with $\psi$ as the
+
+  The library states the Stein conclusion with $\psi$ as the
   function of Theorem 1, exhausting in the first sense, and $u$ as the
   exhaustion in the usual sense: on $V\setminus W$ there are an integrable
   complex structure $J$ and a smooth function $\psi<0$, strictly
@@ -2373,9 +2397,11 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     $s<0$, $h'=-1/s>0$ and $h''=1/s^2>0$, so $u=h\circ\psi$ is strictly
     plurisubharmonic, $du=h'(\psi)\,d\psi$ vanishes where $d\psi$ does,
     $u$ is bounded below, and $\{u\le a\}=\{\psi\le-e^{-a}\}$ is compact.
-  - *No counterexample in Lean.* The entry fixes the sense of a word that
-    the source leaves open, in the sense its proof gives; no statement is
-    false.
+  - *No counterexample in Lean.* The entry fixes the sense of the word in
+    the plan's milestone, which admits both readings. Section C of the
+    source gives a function only in the first sense, while its
+    introduction uses the usual one. No statement is false, so there is
+    nothing to refute.
   - *Record.* The routes tried towards a potential of $\omega$ that is
     exhausting in the usual sense, for another complex structure on
     $V\setminus W$, are recorded in the comments of #14637 and #14631,
@@ -2522,17 +2548,21 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2g-2=mk^2-k\langle K\smile a,[M]\rangle$. The two formulas differ by
   $2k\langle K\smile a,[M]\rangle$, which is not zero in general: for
   $\mathbb CP^2$ with the Fubini–Study form normalized so that a line has
-  area one, the library's lift is minus the hyperplane class $h$ (it pairs
-  with a line as minus the area), $K=-3h$, $m=1$ and
-  $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
-  $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
-  the page's does not. The library takes its own sign:
+  area one, the library's lift is minus the library's hyperplane class $h$
+  (it pairs with Tau Ceti's fundamental class of a line as minus the area),
+  $m=1$, and $K$, minus Tau Ceti's first Chern class of $TM$, is $-3h$
+  (`firstChernClass_tangentSpace`, in
+  `Geometry/Manifold/Projectivization/ChernClass.lean`), so that
+  $\langle K\smile a,[M]\rangle=3$. Since the library's $h$ is minus the
+  classical hyperplane class, this $K$ is minus the classical canonical
+  class. The fibres of degree $k$ have genus $(k-1)(k-2)/2$, so
+  $2g-2=k^2-3k$, which the library's formula gives and the page's, read
+  with this $K$, does not. The library takes its own sign:
   `two_mul_genus_sub_two` (in
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
   $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
   a closed connected symplectic surface with
-  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the opposite
-  pairing of de Rham classes with surfaces, under which the lift is $-a$.
+  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the lift $-a$.
   The design's milestone `exists_isLefschetzPencil` takes this sign: its
   fibre closures have $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, and its
   Lefschetz fibration on the blowup $\widetilde M$ has
@@ -2541,8 +2571,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
   the library's lift, the page's signs give $12$ and $27$. The reason is
-  that the library pairs de Rham classes with surfaces the opposite way,
-  so that the page's integral lift is the library's $-a$; with that
+  the sign of Tau Ceti's integral classes, which the entry *Real first
+  Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains: `TauCeti.deRhamHom` is the
+  classical map, so $a$ is an integral lift of $[\omega]$ in the classical
+  sense. The other classes in the formula are Tau Ceti's: $K$ is minus
+  Tau Ceti's first Chern class of $TM$, which on $\mathbb CP^2$ is minus
+  the classical canonical class, as above, and the pairing is with Tau
+  Ceti's fundamental class $[M]$, whose sign against the classical one in
+  dimension four this file does not compare. Read with Tau Ceti's classes,
+  the library's statement is the page's for the lift $-a$; with that
   translation the page's formulas and the library's say the same thing.
 - **Compared with:** the plan alone, and its reading in
   `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
@@ -2569,8 +2607,9 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   section of the $k$-th power of the prequantum bundle of an integral lift
   $a$, whose Euler class is $-k\,a$, so $i_*[\bar F]=(-k\,a)\frown[M]$. The
   pairing of $[\omega]_{\mathbb R}$ with $i_*[\bar F]$ is the pairing of
-  $i^*[\omega]_{\mathbb R}$ with $[\bar F]$, which on a closed oriented
-  surface is minus the integral of $\omega$ over it
+  $i^*[\omega]_{\mathbb R}$ with Tau Ceti's fundamental class $[\bar F]$,
+  which on a closed oriented surface is minus the integral of $\omega$ over
+  it
   (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
   in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
   symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
@@ -2580,10 +2619,12 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
   the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
   image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
-  statement for the opposite pairing of de Rham classes with surfaces,
-  under which the page's integral lift is the library's $-a$. The
-  sign is the one `exists_symplecticHypersurface` already has for
-  Donaldson's hypersurfaces. The base-point count
+  statement for the lift $-a$. The minus sign of the pairing is that of Tau
+  Ceti's fundamental class of a surface, not of `TauCeti.deRhamHom`, as
+  the entry *Real first Chern classes are Chern–Weil de Rham classes* under
+  `atlas/symplectic-fibrations.md` explains; the entry above gives the
+  translation. The sign is the one `exists_symplecticHypersurface` already
+  has for Donaldson's hypersurfaces. The base-point count
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
@@ -2650,21 +2691,22 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `complexEulerClass L = -a`, and `exists_symplecticHypersurface`
   (`Hypersurface.lean`) states $i_*[Z]=(-k\,a)\frown[M]$, for the
   fundamental classes of `toHomologicalOrientation` of the symplectic
-  orientations. The reason is how de Rham classes pair with
-  homology: an integral lift is taken through `TauCeti.deRhamHom`, which
-  pairs with the fundamental class of a closed oriented surface as minus
-  the integral
-  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`),
-  so that $-a$ is the lift of $[\omega]$ for the usual pairing, and the
-  Euler class of $L$, which is its usual first Chern class, is $-a$
-  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
-  library's statement is the page's for the lift $-a$. How the
+  orientations. The reason is the sign of Tau Ceti's integral classes,
+  which the entry *Real first Chern classes are Chern–Weil de Rham
+  classes* under `atlas/symplectic-fibrations.md` explains: the lift $a$ is
+  taken through `TauCeti.deRhamHom`, which is the classical map, so $a$ is
+  the page's lift; but Tau Ceti's Euler class of a line bundle is minus its
+  classical first Chern class, so the bundle with classical $c_1(L)=a$ has
+  `complexEulerClass L = -a`
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). Read
+  with Tau Ceti's classes, the library's statement is the page's for the
+  lift $-a$, as in the entries above on Lefschetz pencils. How the
   fundamental classes of `toHomologicalOrientation` compare with
   integration in higher dimensions is not fixed in the library, as the
   docstring of `exists_symplecticHypersurface` says. The zero-set
   criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`
-  involves no lift and has the page's class, with $c_1(L)$ read as the
-  Euler class. The entries above on Lefschetz pencils use the same sign.
+  involves no lift and has the page's form, with $c_1(L)$ read as Tau
+  Ceti's Euler class and the Poincaré dual as Tau Ceti's dual class.
 - **Compared with:** the plan alone; [McDuffSalamon2017] and
   [Donaldson1996] were not read.
 - **Issue:** #16187.
@@ -2712,20 +2754,24 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $\widetilde M_\psi$ has normal bundle $L$, the tautological line bundle.
   The milestone `WeightBlowup.isSymplectic_form_and_divisor`
   (`Geometry/Symplectic/Blowup/Weight/Collapse.lean`) gives, at each line
-  $\ell$, an $\mathbb R$-linear isomorphism from the normal space of $Z$
-  (Tau Ceti's `NormalSpace` of the immersion, a real vector space) onto
-  $\ell$, such that these maps form a continuous map of total spaces and
-  send the normal class of each tangent vector of the model at the zero
-  section to its image under the differential of the blowdown. That last
-  property determines the maps, but the statement says neither that they
-  are smooth nor that they are complex linear for a complex structure on
-  the normal bundle, so it gives an isomorphism of continuous real vector
-  bundles of rank two, not of complex line bundles. Nor does it say that
-  they preserve the orientations given by the symplectic normal forms. The
-  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
-  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
-  smooth fibrewise isomorphism that preserves them, so the milestone does
-  not show that the library's blowup meets the hypothesis of its blowdown.
+  $\ell$, an $\mathbb R$-linear isomorphism $e_\ell$ from the normal space
+  of $Z$ (Tau Ceti's `NormalSpace` of the immersion, a real vector space)
+  onto $\ell$. These maps form a continuous map of total spaces, and send
+  the normal class of each tangent vector of the model at the zero section
+  to its image under the differential of the blowdown, which determines
+  them. Each $e_\ell$ factors as an isomorphism $\Phi_\ell$ onto the normal
+  space of the zero section of the model, followed by the model's
+  identification `BlowupModel.normalSpaceZeroSectionRealEquiv` of that
+  space with $\ell$. The milestone states that the $\Phi_\ell$ are smooth
+  on total spaces and carry the normal symplectic form of the blowup to
+  that of the model, so that they give the hypothesis of `exists_blowdown`
+  (`Geometry/Symplectic/Blowup/Blowdown.lean`), as
+  `WeightBlowup.exists_normalSpaceEquiv_divisor` also shows. The statement
+  does not say that the $e_\ell$ are complex linear for a complex structure
+  on the normal bundle of $Z$, nor that they are smooth into a smooth
+  structure on $L$: it gives an isomorphism of real vector bundles of rank
+  two, smooth and preserving the symplectic orientations up to the model's
+  fixed identification, not an isomorphism of complex line bundles.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
   `references.bib` gives no free one.
@@ -3323,6 +3369,45 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### The constant term of Q in the proof of Proposition 4.33
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.7, the first lines of the proof of Proposition 4.33, which list
+  the four functions whose smoothed maximum is the shape of Proposition 4.21.
+- **Error:** a misprint. The proof gives the quadratic function as
+  `Q r = a + b r + c r²/2`, with the same `a > 1` as in `√(1 + a r²)`. The
+  shape of Proposition 4.21 comes from Lemma 4.19, whose proof takes
+  `Q r = 1 + b r + c r²/2`, the function `Q_λ = λ + b r + c r²/(2λ)` of
+  §4.5 at `λ = 1`, and uses that `Q` meets `L r = 1 + d r` at
+  `r_QL = 2 (d - b)/c` (Lemma 4.18 (a)). With constant term `a` this fails:
+  at `r_QL`, `Q - L = a - 1 > 0`. With the choice `c = (a + 1)/2` of
+  Remark 4.20 and `0 < b < d < 1`, the difference
+  `Q - L = (a - 1) + (b - d) r + c r²/2` has discriminant
+  `(d - b)² - (a² - 1) < 2 - a²`, so for `a ≥ √2` the two graphs do not
+  meet at all. For instance, for `a = 2`, `Q - L > 0` for every `r`.
+- **Fix:** read the constant term as `1`, as in the proof of Lemma 4.19,
+  whose constants `b` and `c` Remark 4.20 fixes. Lemma 4.32 (b), which
+  the proof applies to the `Q`-part, is stated for `Q_λ`, so the rest of
+  the proof is unchanged (its bound for that part has its own entry, *The
+  lower bound on the quadratic part in Lemma 4.32 (b)*). The library's
+  quadratic piece, `isShapeLevelMarginAt_quadratic`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ConvexShape/SpecialMargin.lean`),
+  is `ℓ + b r + c r²/(2 ℓ)`, which is the source's `Q_λ` at `λ = ℓ`, with
+  constant term the scale `ℓ`. The profile `lineSqrtLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/LineSqrtLeaf.lean`), from
+  the line `1 + D r` to the standard shape, uses it at `ℓ = 1`. The
+  library's form of Lemma 4.18 (a) is `quadratic_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`), for
+  the line `ℓ + d r`.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links (page 73 for `Q_λ`, 76–77
+  for Lemma 4.19 and Remark 4.20, 89 for the proof of Proposition 4.33),
+  and in the open-access copy of the published book at
+  https://d-nb.info/1245792601/34, which has the same text on those pages;
+  noticed while working on #16146.
+- **Issue:** #16231.
 
 ### The corner of the hypersurface in Theorem 4.2
 
