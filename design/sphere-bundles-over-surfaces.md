@@ -224,7 +224,7 @@ notes of the reviews of #2280 and #2445.
    `OnePoint.diffeomorphSphere`), so that the restriction of
    $[\Theta]$, whose integral is $1$, spans degree two. The pull-back
    $\pi^*$ is injective by
-   `TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`, and
+   `TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`, and
    on `S` a top form with integral zero is exact by Tau Ceti's
    `mem_exactCompactlySupportedForms_iff_integralTopForm_eq_zero`. This is
    shorter than a Mayer–Vietoris induction over a finite good cover of
