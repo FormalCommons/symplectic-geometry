@@ -153,8 +153,8 @@ the only `dualClass` is a private helper of local orientations.
   $d_Z\frown[X]=i_*[Z]$ with no sign. Under Tau Ceti's identification of
   linear orientations with local homology generators the cross product is
   not the product orientation: by the library's
-  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`
-  (and `crossSign_eq`), the cross product of the local orientations of `ω`
+  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`,
+  the cross product of the local orientations of `ω`
   and `ω'` is $(-1)^{\dim\cdot\dim'}$ times the local orientation of
   `ω.prod ω'`. Exchanging the two blocks of a basis costs the same sign, so
   the cross product normal first is the local orientation of the linear

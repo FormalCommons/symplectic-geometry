@@ -56,16 +56,13 @@ This gives the cross product of local orientations of vector spaces
 (`TauCeti.LocalOrientation.cross_neg_left`, `TauCeti.LocalOrientation.cross_neg_right`) and it is
 natural under continuous linear equivalences
 (`TauCeti.LocalOrientation.cross_map_complZeroPairIso`), as Tau Ceti's ordered product
-`TauCeti.LocalOrientation.prod` is. Hence the two differ by a sign `crossSign m n` that depends
-only on the dimensions `m + 1` and `n + 1` (`TauCeti.LocalOrientation.coe_cross_eq_crossSign_smul`),
-defined by comparing them on `(Fin (m + 1) → ℝ) × (Fin (n + 1) → ℝ)`. Its value is not computed
-here.
+`TauCeti.LocalOrientation.prod` is. The two differ by the sign `(-1) ^ ((m + 1) * (n + 1))`
+(`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`, in `Orientation/Cross/Sign.lean`).
 
 ## Main definitions
 
 * `SymplecticGeometry.localHomologyCross`: the cross product of local homology classes.
 * `TauCeti.LocalOrientation.cross`: the cross product of local orientations of vector spaces.
-* `TauCeti.LocalOrientation.crossSign`: the sign comparing it with `TauCeti.LocalOrientation.prod`.
 
 ## Main results
 
@@ -76,8 +73,6 @@ here.
 * `SymplecticGeometry.isLocalOrientation_localHomologyCross`: the cross product of local
   orientations of vector spaces is a local orientation.
 * `TauCeti.LocalOrientation.cross_map_complZeroPairIso`: naturality.
-* `TauCeti.LocalOrientation.coe_cross_eq_crossSign_smul`: the cross product is `crossSign m n`
-  times the ordered product, for all spaces of dimensions `m + 1` and `n + 1`.
 * `SymplecticGeometry.localHomologyCross_assoc`, `TauCeti.LocalOrientation.map_prodAssoc_cross`:
   associativity of the cross product of local homology classes and of local orientations, the
   latter stated as Tau Ceti's `TauCeti.LocalOrientation.map_prodAssoc_prod` is for the ordered
@@ -533,96 +528,5 @@ theorem map_prodAssoc_cross {e f : ℕ} (hE : finrank ℝ E = m + 1) (hF : finra
   exact h
 
 end Assoc
-
-open Classical in
-/-- **The sign of the cross product of local orientations**, `±1`: the sign comparing the cross
-product of the local orientations of `ℝᵐ⁺¹ = Fin (m + 1) → ℝ` and `ℝⁿ⁺¹` selected by their
-standard bases with their ordered product `TauCeti.LocalOrientation.prod`. The same sign compares
-the two products on all spaces of these dimensions
-(`TauCeti.LocalOrientation.coe_cross_eq_crossSign_smul`). -/
-def crossSign (m n : ℕ) : ℤˣ :=
-  if cross (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ)
-      (by omega : m + 1 + (n + 1) = m + n + 1 + 1)
-      ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-      ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ)) =
-    prod (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ)
-      (by omega : m + 1 + (n + 1) = m + n + 1 + 1)
-      ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-      ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-    then 1 else -1
-
-open Classical in
-theorem crossSign_def (m n : ℕ) :
-    crossSign m n =
-      if cross (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ)
-          (by omega : m + 1 + (n + 1) = m + n + 1 + 1)
-          ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation
-            (Module.finrank_fin_fun ℝ))
-          ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation
-            (Module.finrank_fin_fun ℝ)) =
-        prod (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ)
-          (by omega : m + 1 + (n + 1) = m + n + 1 + 1)
-          ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation
-            (Module.finrank_fin_fun ℝ))
-          ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation
-            (Module.finrank_fin_fun ℝ))
-        then 1 else -1 :=
-  (rfl)
-
-/-- The defining comparison of `crossSign` on the standard spaces. -/
-private theorem coe_cross_pi_basisFun (m n : ℕ) (hd : m + 1 + (n + 1) = d + 1) :
-    (cross (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ) hd
-      ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-      ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation
-        (Module.finrank_fin_fun ℝ))).val =
-      (crossSign m n : ℤ) • (prod (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ) hd
-        ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-        ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation
-          (Module.finrank_fin_fun ℝ))).val := by
-  obtain rfl : d = m + n + 1 := by omega
-  have hX : finrank ℝ ((Fin (m + 1) → ℝ) × (Fin (n + 1) → ℝ)) = m + n + 1 + 1 :=
-    finrank_prod_eq_succ (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ) hd
-  have hor := eq_or_eq_neg (singularHomologyComplZeroIso hX)
-    (cross (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ) hd
-      ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-      ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ)))
-    (prod (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ) hd
-      ((Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ))
-      ((Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ)))
-  rw [crossSign_def]
-  split_ifs with h
-  · rw [Units.val_one, one_smul]
-    exact congrArg Subtype.val h
-  · rw [Units.val_neg, Units.val_one, neg_one_zsmul]
-    exact congrArg Subtype.val (hor.resolve_left h)
-
-/-- **The cross product and the ordered product differ by a sign depending only on the
-dimensions.** For local orientations `z` of `E` and `z'` of `F` at the origin, of dimensions
-`m + 1` and `n + 1`, the cross product `z × z'` is `crossSign m n` times the ordered product
-`TauCeti.LocalOrientation.prod`, as local homology classes. -/
-theorem coe_cross_eq_crossSign_smul (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
-    (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
-    (z' : LocalOrientation F 0 (n + 1)) :
-    (cross hE hF hd z z').val = (crossSign m n : ℤ) • (prod hE hF hd z z').val := by
-  have := FiniteDimensional.of_finrank_eq_succ hE
-  have := FiniteDimensional.of_finrank_eq_succ hF
-  -- Up to sign, `z` and `z'` are transported from the standard spaces, where both products are
-  -- compared by definition; both products are natural and reverse with either factor.
-  let f := ContinuousLinearEquiv.ofFinrankEq ((Module.finrank_fin_fun ℝ (n := m + 1)).trans hE.symm)
-  let g := ContinuousLinearEquiv.ofFinrankEq ((Module.finrank_fin_fun ℝ (n := n + 1)).trans hF.symm)
-  let s := (Pi.basisFun ℝ (Fin (m + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ)
-  let s' := (Pi.basisFun ℝ (Fin (n + 1))).orientation.localOrientation (Module.finrank_fin_fun ℝ)
-  have key : (cross hE hF hd (s.map f.complZeroPairIso) (s'.map g.complZeroPairIso)).val =
-      (crossSign m n : ℤ) •
-        (prod hE hF hd (s.map f.complZeroPairIso) (s'.map g.complZeroPairIso)).val := by
-    rw [cross_map_complZeroPairIso (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ),
-      prod_map_complZeroPairIso (Module.finrank_fin_fun ℝ) (Module.finrank_fin_fun ℝ), coe_map,
-      coe_map, coe_cross_pi_basisFun, map_zsmul]
-  rcases eq_or_eq_neg (singularHomologyComplZeroIso hE) z (s.map f.complZeroPairIso) with
-    rfl | rfl <;>
-  rcases eq_or_eq_neg (singularHomologyComplZeroIso hF) z' (s'.map g.complZeroPairIso) with
-    rfl | rfl <;>
-  simp only [cross_neg_left, cross_neg_right, prod_neg_left, prod_neg_right, coe_neg, zsmul_neg,
-    key]
 
 end TauCeti.LocalOrientation
