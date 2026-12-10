@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
 public import TauCeti.Topology.Algebra.GroupAction.Transitive
 public import TauCeti.Topology.Homeomorph.Quotient
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
+import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # The Lagrangian Grassmannian as the homogeneous space `U(n)/O(n)`
@@ -134,9 +135,8 @@ theorem continuous_unitaryOfFrame {T : Type*} [TopologicalSpace T] {X Y : T → 
   have hM : Continuous fun t ↦ (X t).map Complex.ofReal + Complex.I • (Y t).map Complex.ofReal :=
     (hX.matrix_map Complex.continuous_ofReal).add
       ((hY.matrix_map Complex.continuous_ofReal).const_smul Complex.I)
-  have hGL : Continuous fun t ↦ GeneralLinearGroup.mkOfDetNeZero _
-      (det_ne_zero_of_isLagrangian_range_fromRows (h t)) :=
-    Units.isOpenEmbedding_val.continuous_iff.2 hM
+  have hGL := hM.generalLinearGroup_mkOfDetNeZero
+    fun t ↦ det_ne_zero_of_isLagrangian_range_fromRows (h t)
   simp_rw [continuous_induced_rng, Function.comp_def, coe_unitaryOfFrame]
   exact Units.continuous_val.comp (GeneralLinearGroup.continuous_realOrthonormalize hGL)
 
