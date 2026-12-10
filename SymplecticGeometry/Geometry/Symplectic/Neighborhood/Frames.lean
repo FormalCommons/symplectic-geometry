@@ -62,9 +62,9 @@ total spaces. These are the smoothness facts that the extension along a submanif
   fibrewise map of constant rank: that projection is smooth by
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_of_isCompl`, applied
   to the frames of `K^{⊥g}` and `K` above.
-* `W^ω` is the orthogonal of `W` for the smooth field of forms `σ`, which is injective in
-  each fibre, so `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_injective` applies with
-  no complement; for this piece the map need only have injective derivatives.
+* `W^ω` is the orthogonal of `W` for the smooth field of forms `σ`, whose kernel is `0` in
+  each fibre, so `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` applies
+  with no complement; for this piece the map need only have injective derivatives.
 * The projections onto the pieces along complementary pieces are smooth by Tau Ceti's
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`.
 
@@ -450,9 +450,11 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNo
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
     Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
   have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
-    |>.orthogonal_of_injective (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flat (f q))
-      (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
-      fun q ↦ (isNondegenerate_iff_injective_flat.mp hσ) (f q)
+    |>.orthogonal_of_disjoint_ker (E := (f : Q → M) *ᵖ (TangentSpace I))
+      (β := fun q ↦ σ.flat (f q)) (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
+      fun q ↦ (disjoint_bot_right.mono_right (LinearMap.ker_eq_bot.mpr fun _ _ h ↦
+        isNondegenerate_iff_injective_flat.mp hσ (f q)
+          (ContinuousLinearMap.coe_injective h)).le).eq_bot
   -- As in `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_normalComplement`, the
   -- family is rewritten as that of `h`.
   have hfun : (fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) =
