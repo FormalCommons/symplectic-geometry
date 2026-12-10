@@ -113,7 +113,8 @@ theorem fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero
       (mpullback 𝓘(ℝ, E) I φ.symm form.val) z :=
     ((form.contDiffOn_mpullback φ.open_target φ.symm.contMDiffOn).contDiffAt hT).differentiableAt
       (by simp)
-  have hG := ((φ.contDiffOn_gramInChart.contDiffAt hT).differentiableAt (by simp)).hasFDerivAt
+  have hG := (((φ.contDiffOn_gramInChart (m := ∞) (by simp)).contDiffAt hT).differentiableAt
+    (by simp)).hasFDerivAt
   rw [h] at hG
   ext v w₀ w₁
   -- On the target, `ω(u, u') = g(u, -J₀ u')` in the chart, which has derivative zero at `z`.
@@ -385,7 +386,7 @@ theorem IsIntegrable.exists_partialDiffeomorph_fderiv_gramInChart_eq_zero
         fderiv ℝ ψ.gramInChart (ψ x₀) = 0 := by
   obtain ⟨φ, J₀, hx₀, hφJ⟩ := J.isIntegrable_def.1 hJ x₀
   exact exists_partialDiffeomorph_fderiv_gramInChart_eq_zero_aux
-    (fun ψ ↦ ψ.contDiffOn_gramInChart) hform φ hφJ hx₀
+    (fun ψ ↦ ψ.contDiffOn_gramInChart (by simp)) hform φ hφJ hx₀
     fun z hz u v ↦ φ.gramInChart_apply_eq_mpullback_symm_apply hg hφJ hz u v
 
 end TauCeti.SmoothAlmostComplexStructure

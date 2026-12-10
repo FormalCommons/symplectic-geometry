@@ -341,7 +341,7 @@ theorem contDiffOn_hodgeStarInChart
       fun i j ↦ gramInChart ψ y (b i) (b j))) ψ.target :=
     (contDiffOn_mpullback_riemannianVolumeForm o ψ b).prodMk (contDiffOn_pi.2 fun i ↦
       contDiffOn_pi.2 fun j ↦ contDiffOn_clm_apply.1 (contDiffOn_clm_apply.1
-        (contDiffOn_gramInChart ψ) (b i)) (b j))
+        (ψ.contDiffOn_gramInChart (by simp)) (b i)) (b j))
   refine contDiffOn_clm_apply.2 fun a y hy ↦ ?_
   rw [← contMDiffWithinAt_iff_contDiffWithinAt]
   refine contMDiffWithinAt_continuousAlternatingMap_apply.2 fun w ↦ ?_
@@ -364,7 +364,7 @@ theorem fderiv_hodgeStarInChart_eq_zero
   have hpos := (ψ.posDef_gramInChart (by simp) b hy).det_pos
   -- The entries of the Gram matrix of `b` have derivative zero at `y`.
   have hG : HasFDerivAt (𝕜 := ℝ) (fun z i j ↦ gramInChart ψ z (b i) (b j)) 0 y := by
-    have hg := (((contDiffOn_gramInChart ψ).contDiffAt hT).differentiableAt
+    have hg := (((ψ.contDiffOn_gramInChart (m := ∞) (by simp)).contDiffAt hT).differentiableAt
       (by simp)).hasFDerivAt
     rw [h] at hg
     refine hasFDerivAt_pi'.2 fun i ↦ ?_
