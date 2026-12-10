@@ -7,11 +7,12 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 public import TauCeti.Analysis.ODE.Linear
-import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
+import TauCeti.Analysis.ODE.ExponentialDichotomy.StableSubspace
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Charpoly
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Intertwining
 
 /-!
@@ -36,8 +37,9 @@ If `A` is hyperbolic, in the real form of Tau Ceti's
 `A v = -ω • w` and `A w = ω • v`), then the two half-plane spectral subspaces are complementary
 (`Module.End.isCompl_spectralSubspace_re_neg_re_pos`, in
 `SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic`). So are the stable and unstable subspaces,
-by the exponential dichotomy (`ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace`, in
-`SymplecticGeometry.Analysis.ODE.ExponentialDichotomy`). Hence the two inclusions are equalities.
+by Tau Ceti's `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero`
+applied to the characteristic polynomial, whose complex roots are off the imaginary axis
+(`Module.End.re_ne_zero_of_aeval_charpoly_eq_zero`). Hence the two inclusions are equalities.
 
 The operator `B` follows the one in the proof of Tau Ceti's
 `ContinuousLinearMap.exists_projection_exponential_bounds_of_aeval_eq_zero`, written here as a
@@ -143,7 +145,9 @@ subspace of `A` is its spectral subspace for the open left half-plane. -/
 theorem stableSubspace_eq_spectralSubspace_re_neg
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
     A.stableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} := by
-  have h1 := Submodule.finrank_add_eq_of_isCompl (isCompl_stableSubspace_unstableSubspace hA)
+  have h1 := Submodule.finrank_add_eq_of_isCompl
+    (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
+      fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
   have h2 := Submodule.finrank_add_eq_of_isCompl 
     (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
@@ -156,7 +160,9 @@ subspace of `A` is its spectral subspace for the open right half-plane. -/
 theorem unstableSubspace_eq_spectralSubspace_re_pos
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
     A.unstableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} := by
-  have h1 := Submodule.finrank_add_eq_of_isCompl (isCompl_stableSubspace_unstableSubspace hA)
+  have h1 := Submodule.finrank_add_eq_of_isCompl
+    (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
+      fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
   have h2 := Submodule.finrank_add_eq_of_isCompl 
     (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
