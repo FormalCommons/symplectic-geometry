@@ -699,7 +699,11 @@ table may fall behind.
   of *Lagrangian Grassmannian*: the coordinates of
   `complexToRealEuclideanIsometry`, `StdSpace.swap`,
   `StdSpace.finSumIsometry`),
-  `LinearAlgebra/Symplectic/Standard/Matrix.lean` (the matrix dictionary).
+  `LinearAlgebra/Symplectic/Standard/Matrix.lean` (the matrix dictionary),
+  and the general matrix file `LinearAlgebra/Matrix/PosDef/Block.lean`
+  (`Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the diagonal
+  blocks of a positive definite matrix are positive definite), which
+  `Matrix.lean` imports and which imports only Mathlib and Tau Ceti.
 - **Builds on:** Mathlib, Tau Ceti. `Matrix.lean` also imports a general
   matrix file that *Siegel upper half space* lists,
   `LinearAlgebra/Matrix/Block.lean` (the block identities of a matrix with
@@ -709,9 +713,6 @@ table may fall behind.
   It imports, too, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of
   *Symplectic group*, for `Matrix.neg_J_mul_eq_fromBlocks`; that file also
   imports only Mathlib and Tau Ceti and is merged, so the level stays 0.
-  Likewise it imports `LinearAlgebra/Matrix/PosDef/Block.lean` of *Siegel
-  upper half space*, for `Matrix.PosDef.toBlocks₁₁`; that file imports only
-  Mathlib and Tau Ceti and is merged, so the level stays 0.
   `Matrix.lean` also imports `LinearAlgebra/Symplectic/Compatible.lean` of
   *Compatible complex structures*, for the matrix form of compatibility on
   `StdSpace ι` (`compatible_stdForm_iff_posDef` and its companions). That
@@ -1386,9 +1387,6 @@ it into issues; the overview fixes its folders and its dependencies.
   Mathlib's `UpperHalfPlane` action and with Tau Ceti's
   `stdComplexSymplecticForm_tames_iff_im_pos`.
   General files about matrices, outside the part's folder, serve it:
-  `LinearAlgebra/Matrix/PosDef/Block.lean`
-  (`Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the
-  diagonal blocks of a positive definite matrix are positive definite),
   Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean`
   (`Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`: $AB^{-1}$ is symmetric
   when $A^{T}B=B^{T}A$),
@@ -1409,11 +1407,20 @@ it into issues; the overview fixes its folders and its dependencies.
   `LinearAlgebra/ComplexStructure/Action.lean` and
   `LinearAlgebra/ComplexStructure/Standard.lean` (from which it uses that an
   invertible symplectic matrix preserves and reflects compatibility with
-  $\omega_0$, `compatible_generalLinearGroup_smul_iff`). `OfReal.lean` and
-  `ComplexStructure/Action.lean` import only Mathlib and Tau Ceti. `Standard.lean` imports
-  `ComplexStructure/Action.lean`, the *Standard model* file
+  $\omega_0$, `compatible_generalLinearGroup_smul_iff`).
+  `ComplexStructure/Action.lean` imports only Mathlib and Tau Ceti.
+  `OfReal.lean` imports, besides Mathlib and Tau Ceti, only
+  `Analysis/Complex/Euclidean/Space.lean`, which besides Tau Ceti imports
+  only `Analysis/InnerProductSpace/PiL2.lean`; that file imports, besides
+  Mathlib and Tau Ceti, only `Analysis/Calculus/FDeriv/ContinuousLinearMap.lean`,
+  `Analysis/Calculus/FDeriv/Prod/Norm.lean` and
+  `Analysis/Normed/Lp/PiLp.lean`, which import only Mathlib and Tau Ceti.
+  `Standard.lean` imports `ComplexStructure/Action.lean`,
+  `LinearAlgebra/ComplexStructure/Hom.lean` of *Linear complex structures*
+  (which imports only Tau Ceti), the *Standard model* files
+  `LinearAlgebra/Symplectic/Standard/Basic.lean` and
   `LinearAlgebra/Symplectic/Standard/Matrix.lean`
-  and a third file of *Linear complex structures*, the library's
+  and a fourth file of *Linear complex structures*, the library's
   `Geometry/Symplectic/Orientation.lean` (not Tau Ceti's file of the same
   path), which imports only Tau Ceti; it also imports
   `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex
@@ -4143,7 +4150,7 @@ behind.
 
 | Level | Part | Builds on |
 |---|---|---|
-| 0 | *Standard model* | — (it imports `LinearAlgebra/Matrix/Block.lean` and `LinearAlgebra/Matrix/Symmetric.lean` of *Siegel upper half space*, which import only Mathlib and Tau Ceti and are merged, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of *Symplectic group*, which imports only Mathlib and Tau Ceti and is merged, `LinearAlgebra/Matrix/PosDef/Block.lean` of *Siegel upper half space*, which imports only Mathlib and Tau Ceti and is merged, and the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`) |
+| 0 | *Standard model* | — (it imports `LinearAlgebra/Matrix/Block.lean` and `LinearAlgebra/Matrix/Symmetric.lean` of *Siegel upper half space*, which import only Mathlib and Tau Ceti and are merged, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of *Symplectic group*, which imports only Mathlib and Tau Ceti and is merged, and the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`) |
 | 0 | *Symplectic group* | — |
 | 0 | *Linear Moser* | — (it imports `Topology/Algebra/Module/BilinearForm.lean` of *Compatible complex structures*, which imports only Mathlib and Tau Ceti and is merged) |
 | 0 | *Smooth families* | — (`Diffeotopy/Real.lean` imports `Geometry/Diffeomorphism/Diffeotopy/Velocity.lean` of *Hamiltonian flows*, which is merged and imports no file of *Smooth families*) |
