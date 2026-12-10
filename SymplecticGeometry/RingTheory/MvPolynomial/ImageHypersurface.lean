@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import TauCeti.Algebra.MvPolynomial.Degrees
+import TauCeti.Algebra.MvPolynomial.Equiv
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 import TauCeti.RingTheory.MvPolynomial.Finrank
@@ -143,9 +144,7 @@ theorem exists_mvPolynomial_ne_zero_eval_div_eq_zero
         aeval (fun j ↦ Polynomial.C (y j) * Polynomial.X) Q := by
       rw [← AlgEquiv.coe_toAlgHom, comp_aeval_apply]
       congr 1; ext j : 1
-      have h : (optionEquivLeft K σ).toAlgHom.comp (rename some) = Polynomial.CAlgHom := by
-        ext i : 1; simp [optionEquivLeft_X_some]
-      simpa [optionEquivLeft_X_none] using congrArg (· (y j)) h
+      simp [optionEquivLeft_rename_some, optionEquivLeft_X_none]
     have h0 : aeval (fun j ↦ Polynomial.C (y j) * Polynomial.X) Q = 0 := by
       rw [← hT, hQ, map_zero]
     simp only [Polynomial.C_mul_X_eq_monomial, ← Polynomial.single_eq_monomial] at h0

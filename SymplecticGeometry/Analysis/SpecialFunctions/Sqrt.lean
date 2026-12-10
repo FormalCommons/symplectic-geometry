@@ -55,7 +55,7 @@ import TauCeti.Analysis.Real.Sqrt
   and `y`, from Tau Ceti's `Real.sqrt_sq_mul`.
 * `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
   `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
-  `Real.abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt`.
+  `Real.lipschitzOnWith_sqrt_Ici`.
 * `Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`: for `0 < a`, a function equal to `√(a r² + c)` at
   every `r ≥ γ` tends to `+∞` at `+∞`.
 * `Real.inv_sqrt_natCast_le_one`: `(√k)⁻¹ ≤ 1` for every natural number `k`, the case `k = 0`
@@ -296,19 +296,18 @@ theorem tendsto_deriv_sqrt_sub {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
 /-- If `a` and `b` are at least `c > 0`, then `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`. -/
 theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b) :
     |√a - √b| / (√a * √b) ≤ |a - b| / (2 * c * √c) := by
-  have hca : √c ≤ √a := sqrt_le_sqrt ha
-  have hcb : √c ≤ √b := sqrt_le_sqrt hb
   have hc0 : 0 < √c := sqrt_pos.2 hc
+  have hca : √c ≤ √a := sqrt_le_sqrt ha
+  -- `√` is `(2 √c)⁻¹`-Lipschitz on `[c, ∞)`, and `√a √b ≥ c`.
+  have hlip : |√a - √b| ≤ |a - b| / (2 * √c) := by
+    have h := (lipschitzOnWith_sqrt_Ici hc).dist_le_mul a ha b hb
+    rwa [dist_eq, dist_eq, coe_toNNReal _ (by positivity), inv_mul_eq_div] at h
   have hab : c ≤ √a * √b := by
     rw [← mul_self_sqrt hc.le]
-    exact mul_le_mul hca hcb hc0.le (hc0.le.trans hca)
-  rw [← abs_sqrt_sub_sqrt_mul_sqrt_add_sqrt a b (hc.le.trans ha) (hc.le.trans hb),
-    div_le_div_iff₀ (mul_pos (hc0.trans_le hca) (hc0.trans_le hcb)) (by positivity)]
-  have : 2 * c * √c ≤ (√a + √b) * (√a * √b) := by
-    rw [show 2 * c * √c = 2 * √c * c by ring]
-    exact mul_le_mul (by linarith) hab (by positivity) (by positivity)
-  calc |√a - √b| * (2 * c * √c) ≤ |√a - √b| * ((√a + √b) * (√a * √b)) := by gcongr
-    _ = |√a - √b| * (√a + √b) * (√a * √b) := by ring
+    exact mul_le_mul hca (sqrt_le_sqrt hb) hc0.le (hc0.le.trans hca)
+  calc |√a - √b| / (√a * √b) ≤ |a - b| / (2 * √c) / c :=
+        div_le_div₀ (by positivity) hlip hc hab
+    _ = |a - b| / (2 * c * √c) := by rw [div_div, mul_right_comm]
 
 /-- For every natural number `k`, `(√k)⁻¹ ≤ 1`, also at `k = 0`, where `(√0)⁻¹ = 0`. -/
 theorem inv_sqrt_natCast_le_one (k : ℕ) : (√(k : ℝ))⁻¹ ≤ 1 := by

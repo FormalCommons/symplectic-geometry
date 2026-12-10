@@ -17,12 +17,12 @@ import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 
 A smooth curve `X ⊆ ℂℙ²` of degree `d ≠ 0` has genus `(d - 1)(d - 2) / 2`. Its Euler
 characteristic is `χ(X) = d (3 - d)` (`SmoothProjectiveHypersurface.eulerChar_planeCurve`, from
-`SmoothProjectiveHypersurface.eulerChar_eq`), which is even
-and at most `2`, so `χ(X) = 2 - 2g` for the genus `g = TauCeti.RiemannSurface.genus X` read off
-the Euler characteristic (`TauCeti.RiemannSurface.eulerChar_eq_two_sub_two_mul_genus_iff`). The
-curve is connected (`SmoothProjectiveHypersurface.connectedSpace`, from the Lefschetz theorem) and
-oriented by its complex structure, so that genus is `TauCeti.surfaceGenus X`, half the first
-rational Betti number (`TauCeti.HomologicalOrientation.genus_eq_surfaceGenus`).
+`SmoothProjectiveHypersurface.eulerChar_eq`). The curve is connected
+(`SmoothProjectiveHypersurface.connectedSpace`, from the Lefschetz theorem) and oriented by its
+complex structure, so Tau Ceti gives `χ(X) = 2 - 2g` for its genus `g`
+(`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus`), and that genus is
+`TauCeti.surfaceGenus X`, half the first rational Betti number
+(`TauCeti.HomologicalOrientation.genus_eq_surfaceGenus`).
 
 For `d = 0` the curve is empty and has genus `0`, while `(d - 1)(d - 2) / 2 = 1`.
 
@@ -64,19 +64,12 @@ Milestone: *Adjunction formula*. -/
 theorem two_mul_surfaceGenus (X : SmoothProjectiveHypersurface 1 d) (hd : d ≠ 0) :
     2 * (surfaceGenus X : ℤ) = ((d : ℤ) - 1) * (d - 2) := by
   have := X.connectedSpace hd one_ne_zero
+  have hn : finrank ℝ (Fin 1 → ℂ) = 2 :=
+    finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)
+  let o := complexManifoldHomologicalOrientation (Fin 1 → ℂ) X (Module.finrank_fin_fun ℂ)
   have hχ := X.eulerChar_planeCurve
-  have hle : eulerChar X ≤ 2 := by
-    rw [hχ]
-    rcases le_or_gt (d : ℤ) 1 with h | h <;> nlinarith
-  have hev : Even (eulerChar X) := by
-    rw [hχ, show (d : ℤ) * (3 - d) = d * (d + 1) + 2 * (d * (1 - d)) by ring]
-    exact (Int.even_mul_succ_self _).add (even_two_mul _)
-  have hg := RiemannSurface.eulerChar_eq_two_sub_two_mul_genus_iff.2 ⟨hle, hev⟩
-  rw [(complexManifoldHomologicalOrientation (Fin 1 → ℂ) X
-    (Module.finrank_fin_fun ℂ)).genus_eq_surfaceGenus
-      (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)),
-    hχ] at hg
-  linarith
+  rw [o.eulerChar_eq_two_sub_two_mul_genus hn, o.genus_eq_surfaceGenus hn] at hχ
+  linear_combination -hχ
 
 /-- `two_mul_surfaceGenus` needs `d ≠ 0`: the Fermat curve of degree `0` is empty, so its genus
 is `0`, while `(d - 1)(d - 2) = 2` for `d = 0`. -/
