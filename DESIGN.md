@@ -1093,7 +1093,7 @@ it into issues; the overview fixes its folders and its dependencies.
   frame `fromRows S 1`, $S$ being the coordinate of the graph chart of
   `Graph.lean` on the Lagrangians transverse to $V_0$: it frames
   $\{x=Sy\}$ by `unitaryFrame_graphYUnitary` and is continuous by
-  `continuous_unitaryOfFrame`, so no unitary frame is built by hand; left
+  `continuous_graphYUnitary`, so no unitary frame is built by hand; left
   translation by $\mathrm{U}(n)$ gives sections near every point. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers`
   (`Topology/Algebra/Group/Quotient/LocalSection.lean`) turns these sections
