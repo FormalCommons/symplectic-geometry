@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.NormalQuadratic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.NormalDerivative
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # A Stein germ along a totally real disc with a prescribed Liouville field
@@ -121,8 +122,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
   set A : Set M := interior {y | χ y = 1}
   have hAo : IsOpen A := isOpen_interior
   have hBA : B ⊆ A := fun y hy ↦ mem_interior_iff_mem_nhds.2 (hχ1.filter_mono (nhds_le_nhdsSet hy))
-  have hAO : A ⊆ O := fun y hy ↦ hχO (subset_tsupport _ (mem_support.2 (by
-    rw [(interior_subset hy : χ y = 1)]; exact one_ne_zero)))
+  have hAO : A ⊆ O := interior_subset.trans ((TauCeti.preimage_one_subset_tsupport χ).trans hχO)
   let h : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := ⟨fun y ↦ χ y * φ₀ y + (1 - χ y) * f y,
     (hχ.mul φ₀.contMDiff).add ((contMDiff_const.sub hχ).mul hf)⟩
   have hh' : (h : M → ℝ) = fun y ↦ χ y * φ₀ y + (1 - χ y) * f y := ContMDiffMap.coeFn_mk _ _
