@@ -85,18 +85,12 @@ theorem card_inter_line {ι : (Fin 2 → ℂ) →ₗ[ℂ] (Fin (n + 2) → ℂ)}
     obtain ⟨w, hw⟩ := htr p ((hmem p).2 hp)
     by_contra! h
     refine hw ?_
-    have hj (j : Fin 2) :
-        ∑ i, ι (Pi.single j 1) i * eval (ι p.rep) (pderiv i X.poly) = 0 := by
-      have e := congr_fun₂ (jacobiMatrixAt_aeval_toMvPolynomial (fun _ : Unit ↦ X.poly)
-        (LinearMap.toMatrix' ι) p.rep) () j
-      simp only [jacobiMatrixAt_apply, Matrix.mul_apply, LinearMap.toMatrix'_mulVec,
-        LinearMap.toMatrix'_apply] at e
-      rw [← h j, hFdef, e]
-      exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-    conv_lhs => rw [pi_eq_sum_univ' w]
-    simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    simp [mul_assoc, ← Finset.mul_sum, hj]
+    -- The chain rule applied to `w`: `J_F(p) w = J_f(ι p) (ι w)`.
+    have e := congr_fun (congr_arg (fun A ↦ Matrix.mulVec A w) (jacobiMatrixAt_aeval_toMvPolynomial
+      (fun _ : Unit ↦ X.poly) (LinearMap.toMatrix' ι) p.rep)) ()
+    simp only [← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec] at e
+    rw [← hFdef] at e
+    simpa [Matrix.mulVec, dotProduct, jacobiMatrixAt_apply, h, mul_comm] using e.symm
   have hset : X.carrier ∩ range (Projectivization.map ι hι) =
       Projectivization.map ι hι '' {p | eval p.rep F = 0} := by
     rw [← image_preimage_eq_inter_range]
