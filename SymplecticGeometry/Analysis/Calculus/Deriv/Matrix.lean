@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import TauCeti.Analysis.Calculus.Deriv.Matrix
+import TauCeti.Topology.Instances.Matrix
 
 /-!
 # Derivatives of matrix-valued functions
@@ -31,7 +32,8 @@ square matrices with entries in a nontrivially normed field `𝕜'` that is a no
 the derivative of the inverse at an invertible value is `-X⁻¹ X' X⁻¹`
 (`HasDerivWithinAt.matrix_inv`), from Tau Ceti's entrywise
 `Matrix.hasDerivWithinAt_inv_of_entries`. Tau Ceti's `HasDerivAt.matrix_inv` states this for
-`HasDerivAt`, with matrices in the operator norm.
+`HasDerivAt`, with matrices in the operator norm. Such a function stays invertible near `t`
+(`HasDerivWithinAt.eventually_isUnit_matrix`).
 
 Matrices carry their default topology, that of functions `m → n → F`; no matrix norm is needed.
 The names follow `Continuous.matrix_elem`, `Continuous.matrix_transpose` and
@@ -151,5 +153,20 @@ theorem HasDerivWithinAt.matrix_inv [Fintype n] [DecidableEq n] {𝕜' : Type*}
     HasDerivWithinAt (fun r ↦ (X r)⁻¹) (-((X t)⁻¹ * X' * (X t)⁻¹)) s t :=
   hasDerivWithinAt_matrix.2 <| hasDerivWithinAt_inv_of_entries (fun i j ↦ hX.matrix_elem i j)
     ((Matrix.isUnit_iff_isUnit_det _).1 ht)
+
+open scoped Topology in
+omit [Finite n] in
+/-- A matrix-valued function with a derivative within `s` at `t` and an invertible value at `t`
+has invertible values at the points of `s` near `t`. -/
+theorem HasDerivWithinAt.eventually_isUnit_matrix [Fintype n] [DecidableEq n] {𝕜' : Type*}
+    [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜'] {X : 𝕜 → Matrix n n 𝕜'}
+    {X' : Matrix n n 𝕜'} (hX : HasDerivWithinAt X X' s t) (ht : IsUnit (X t)) :
+    ∀ᶠ r in 𝓝[s] t, IsUnit (X r) := by
+  have hc : ContinuousWithinAt X s t :=
+    continuousWithinAt_pi.2 fun i ↦ continuousWithinAt_pi.2 fun j ↦
+      (hX.matrix_elem i j).continuousWithinAt
+  filter_upwards [Filter.Tendsto.eventually_matrix_det_ne_zero hc
+    ((isUnit_iff_isUnit_det _).1 ht).ne_zero] with r hr
+  exact (isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hr)
 
 end
