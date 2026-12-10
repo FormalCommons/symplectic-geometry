@@ -10,12 +10,21 @@ public import TauCeti.Geometry.Manifold.RegularValue
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
-# Immersions from an empty manifold, and between manifolds of equal dimension
+# Immersions: empty source, dimension bound, and equal dimensions
 
 Every map out of an empty manifold is a `C^n` immersion, for any `n`, since the condition at each
 point of the source holds vacuously. The complement in the definition of
 `Manifold.IsImmersion` may be taken to be the model space of the target, as in the empty case of
 Tau Ceti's `TauCeti.isImmersion_iff_forall_isImmersionAt`.
+
+A map that is an immersion at a single point, into a manifold with finite-dimensional model, does
+not lower dimension: the source's model has dimension at most the target's. This holds for every
+`n`, `n = 0` included, since `Manifold.IsImmersionAt` comes with a continuous linear equivalence
+from the product of the source's model and a complement onto the target's model. An immersion
+out of a nonempty manifold therefore satisfies the same bound, the immersion counterpart of Tau
+Ceti's `Manifold.IsSubmersion.finrank_le`. Without a point of the source the bound fails: by
+`Manifold.IsImmersion.of_isEmpty`, a map from an empty manifold modelled on a space of any
+dimension is an immersion.
 
 A `C^n` immersion at a point, `n ≠ 0`, into a manifold whose model has finite dimension equal to
 that of the source's model has onto differential there, so the point is regular: an injective
@@ -27,6 +36,9 @@ finite-dimensional.
 ## Main results
 
 * `Manifold.IsImmersion.of_isEmpty`: a map from an empty manifold is an immersion.
+* `Manifold.IsImmersionAt.finrank_le`: an immersion at a point does not lower dimension.
+* `Manifold.IsImmersion.finrank_le`: an immersion from a nonempty manifold does not lower
+  dimension.
 * `Manifold.IsImmersionAt.isRegularPoint_of_finrank_eq`: an immersion at a point between
   manifolds of equal finite dimension is regular there.
 
@@ -50,6 +62,23 @@ variable (I J) in
 /-- Every map from an empty manifold `M` is a `C^n` immersion, for every `n`. -/
 theorem of_isEmpty [IsEmpty M] (n : WithTop ℕ∞) (f : M → N) : IsImmersion I J n f :=
   IsImmersionOfComplement.isImmersion (F := E') isEmptyElim
+
+/-- **An immersion at a point does not lower dimension**: if `f : M → N` is a `C^n` immersion at
+some point `x`, for any `n`, and the model of `N` is finite-dimensional, then the model of `M` has
+dimension at most that of the model of `N`. -/
+theorem _root_.Manifold.IsImmersionAt.finrank_le [FiniteDimensional 𝕜 E'] {n : WithTop ℕ∞}
+    {f : M → N} {x : M} (h : IsImmersionAt I J n f x) :
+    Module.finrank 𝕜 E ≤ Module.finrank 𝕜 E' :=
+  LinearMap.finrank_le_finrank_of_injective
+    (f := (h.equiv : E × h.complement →L[𝕜] E').toLinearMap.comp (LinearMap.inl 𝕜 E h.complement))
+    (h.equiv.injective.comp LinearMap.inl_injective)
+
+/-- **An immersion does not lower dimension**: a `C^n` immersion `f`, for any `n`, from a nonempty
+manifold `M` into a manifold `N` with finite-dimensional model has source model of dimension at
+most that of the target model. -/
+theorem finrank_le [FiniteDimensional 𝕜 E'] [Nonempty M] {n : WithTop ℕ∞} {f : M → N}
+    (h : IsImmersion I J n f) : Module.finrank 𝕜 E ≤ Module.finrank 𝕜 E' :=
+  (h.isImmersionAt (Classical.arbitrary M)).finrank_le
 
 end Manifold.IsImmersion
 
