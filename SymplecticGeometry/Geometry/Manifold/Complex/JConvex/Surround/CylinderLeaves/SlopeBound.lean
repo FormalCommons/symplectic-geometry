@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
+import Mathlib.Tactic.NormNum.RealSqrt
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 
@@ -57,8 +58,7 @@ private theorem four_le_deriv_of_eq_sqrt
     filter_upwards [Ioi_mem_nhds hγ] with r' hr'
     exact hstd u hu r' hr'.out.le
   rw [hev.deriv_eq]
-  have h4 : √(64 : ℝ) / 2 = 4 := by
-    rw [show (64 : ℝ) = 8 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+  have h4 : √(64 : ℝ) / 2 = 4 := by norm_num
   rw [← h4]
   exact Real.sqrt_div_two_le_deriv_sqrt_mul_sq_add (by norm_num) (by linarith [abs_nonneg u₀])
     (by nlinarith [abs_nonneg u₀, abs_nonneg u₂]) (by nlinarith [abs_nonneg u₀, abs_nonneg u₂])
