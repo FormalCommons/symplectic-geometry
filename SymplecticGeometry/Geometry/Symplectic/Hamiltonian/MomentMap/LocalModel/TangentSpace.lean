@@ -44,8 +44,8 @@ The file also splits the tangent space at `[1, 0]` into the directions `dπ_(1, 
 `ξ ∈ 𝔤`, tangent to the orbit of `[1, 0]`, and the fibre directions `dπ_(1, 0, 0) (0, p)`,
 `p ∈ A × V`. The two kinds of direction span complementary subspaces, and `p ↦ dπ_(1, 0, 0) (0, p)`
 is injective; both facts again come from the kernel and the surjectivity of `mkTangentMap`, composed
-with `LinearMap.inl` and `LinearMap.inr`. The fibre map is `K`-equivariant because `dc_k` sends
-`(0, p)` to `(0, k • p)`.
+with `LinearMap.inl` and `LinearMap.inr`. The fibre map is `K`-equivariant because `d(k • ·)_[1, 0]`
+sends `dπ_(1, 0, 0) (0, p)` to `dπ_(1, 0, 0) (0, k • p)`, as `Ad_k 0 = 0`.
 
 ## Main definitions
 
