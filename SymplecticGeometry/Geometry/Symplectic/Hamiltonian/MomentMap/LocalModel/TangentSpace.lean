@@ -21,10 +21,11 @@ normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` of Tau Ceti's `MomentMap/Line
 The identification `SymplecticGeometry.LocalModelData.linearModelEquiv` is Tau Ceti's
 `TauCeti.BalancedProduct.tangentEquivOfIsCompl` at the fixed point `0` of `A × V`, for the sum map
 `𝔪 × 𝔮 → 𝔤`, `(m, q) ↦ m + q`, which is injective and whose image is a complement of `𝔥`
-(`SymplecticGeometry.LocalModelData.injective_coprod_subtype_𝔪_𝔮`), after the coordinates of the
-model are reordered as `(𝔪 × 𝔮) × (A × V)`. It sends `x` to `dπ_(1, 0, 0) (linearModelMap x)`,
-with the tangent space of `G × (A × V)` at `(1, 0, 0)` read as `𝔤 × A × V`; the file defines this
-reading of `dπ_(1, 0, 0)` once, as the linear map
+(`SymplecticGeometry.LocalModelData.injective_coprod_subtype_𝔪_𝔮` and
+`SymplecticGeometry.LocalModelData.isCompl_range_groupLieAlgebraMap_subtype_range_coprod`),
+after the coordinates of the model are reordered as `(𝔪 × 𝔮) × (A × V)`. It sends `x` to
+`dπ_(1, 0, 0) (linearModelMap x)`, with the tangent space of `G × (A × V)` at `(1, 0, 0)` read as
+`𝔤 × A × V`; the file defines this reading of `dπ_(1, 0, 0)` once, as the linear map
 `SymplecticGeometry.LocalModelData.mkTangentMap`. Its kernel is `𝔥 × 0`
 (`SymplecticGeometry.LocalModelData.mem_ker_mfderiv_mk_one_zero_iff`) and it is onto, since `π`
 is a submersion. The form `ω` at `[1, 0]` evaluates on images under `dπ` as `D.form` at
@@ -190,7 +191,7 @@ def linearModelEquiv :
         (D.equivDual𝔪.symm.prodCongr (LinearEquiv.refl ℝ V))) ≪≫ₗ
     BalancedProduct.tangentEquivOfIsCompl F (IZ := 𝓘(ℝ, A × V)) (z₀ := (0 : A × V))
       (fun k ↦ smul_zero k) D.injective_coprod_subtype_𝔪_𝔮
-      D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod_subtype
+      D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod
 
 /-- `linearModelEquiv` sends `((m, f), (q, b))` to the image of `((m, q), (f, b))`, with `f` read
 in `A`, under Tau Ceti's `TauCeti.BalancedProduct.tangentEquivOfIsCompl` for the sum map
@@ -203,7 +204,7 @@ theorem linearModelEquiv_eq_tangentEquivOfIsCompl (m : D.𝔪) (f : Module.Dual 
     D.linearModelEquiv ((m, f), (q, b)) =
       BalancedProduct.tangentEquivOfIsCompl F (IZ := 𝓘(ℝ, A × V)) (z₀ := (0 : A × V))
         (fun k ↦ smul_zero k) D.injective_coprod_subtype_𝔪_𝔮
-        D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod_subtype
+        D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod
         ((m, q), (D.equivDual𝔪.symm f, b)) :=
   (rfl)
 
