@@ -277,11 +277,11 @@ Thurston1976.
 - **Where:** [Seidel2003], the paragraph before Proposition 1.11, for
   *Dehn twist along a framed Lagrangian sphere* in
   `atlas/symplectic-fibrations.md`.
-- **Difference:** for Seidel, the choices made in building the twist change
-  neither its class in $\pi_0(\mathrm{Symp}^e(M))$, the group of exact
-  symplectic automorphisms that are the identity near the boundary, nor the
-  analogue for the twist of his equation (1.8) for the action of an exact
-  Lagrangian. The library's
+- **Difference:** Seidel makes two separate claims. Each twist he builds is
+  exact and satisfies the analogue of his equation (1.8) for the action of
+  an exact Lagrangian. And its class in $\pi_0(\mathrm{Symp}^e(M))$, the
+  group of exact symplectic automorphisms that are the identity near the
+  boundary, does not depend on the choices. The library's
   `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and the milestone,
   join two twists by a compactly supported diffeotopy whose time slices
   preserve the symplectic form; they do not say that the slices are exact.
