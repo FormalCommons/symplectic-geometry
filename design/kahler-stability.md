@@ -19,9 +19,9 @@ Bochnak–Coste–Roy (*Real Algebraic Geometry*, Springer, 1998, §2.5–2.6).
 
 Paths of new files are under `SymplecticGeometry/`, Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`, and the Tau Ceti declarations
-named below were checked against the pinned version `c9d170eed5a8`. The
-statements below fix the mathematics and the names; the building issues
-may adjust implicit arguments and instance arguments to what elaborates.
+named below were checked against the then pinned version `c9d170eed5a8`. The
+statements below fix the mathematics and the names; the building issues may
+adjust implicit arguments and instance arguments to what elaborates.
 
 ## Setting and conventions
 
@@ -1091,7 +1091,7 @@ proof that needs it as a `Submodule` builds it there.
   `commute_lieExp_of_lie_eq_zero` and `lieExp_add_of_lie_eq_zero`
   (`Geometry/Lie/Adjoint/Exponential/Formula.lean`), `conj_lieExp` and
   `hasDerivAt_Ad_lieExp_smul_apply_zero`; for the criteria, checked at the
-  pinned version `0aaa80fd07b7`, `isTorus_closedOneParameterSubgroup`,
+  then pinned version `0aaa80fd07b7`, `isTorus_closedOneParameterSubgroup`,
   `closedOneParameterSubgroup_le`, `forall_mulInvariantExp_smul_eq_one_iff`
   and `mulInvariantExp_nsmul` (`Geometry/Lie/Subgroup/OneParameter.lean`,
   `Geometry/Lie/Exponential/`), `IsTorus.exists_sq_eq_one_ne_one` and

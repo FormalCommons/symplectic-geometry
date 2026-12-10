@@ -10,9 +10,9 @@ transversality of sections of rank greater than one, and Gompf–Stipsicz,
 characteristic of a Lefschetz fibration.
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned Tau Ceti `0651fdbae946` and the Mathlib it pins. Tau Ceti paths are
-relative to `.lake/packages/TauCeti/TauCeti/`, and paths of new files are
-under `SymplecticGeometry/`.
+Tau Ceti `0651fdbae946` pinned when this file was written, and the Mathlib
+it pins. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`,
+and paths of new files are under `SymplecticGeometry/`.
 
 ## Setting and conventions
 
