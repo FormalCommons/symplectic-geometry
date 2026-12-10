@@ -270,7 +270,7 @@ Each entry has this form:
   copy.
 - **Issue:** #16210.
 
-### Energy of pseudoholomorphic curves: no zero-energy case and no area on noncompact surfaces
+### Energy of pseudoholomorphic curves: another energy and no area on noncompact surfaces
 
 - **Kind:** `difference`.
 - **Where:** Wendl2010 (arXiv version 2), equation (2.6), Definition 2.18
@@ -289,12 +289,23 @@ Each entry has this form:
   tameness it has the nonnegativity when the orientation makes the frames
   $(e,je)$ positive (`TauCeti.SmoothTwoForm.Tames.energy_nonneg`); under
   the opposite orientation the energy changes sign. These integrals are
-  Lean's, which are $0$ where the form is not integrable. On a surface
-  $\Sigma$, that the energy is zero exactly when the map is locally
-  constant is proved for a compact surface and a $C^1$ map only
+  Tau Ceti's `TauCeti.integralTopForm`, which is $0$ unless the form has
+  compact support and is integrable (`TauCeti.IntegrableTopForm`,
+  `TauCeti.integralTopForm_eq_zero_of_not_isCompact`). So the library's
+  energy is never infinite, and on a noncompact surface it is Wendl's
+  energy only when $du$ has compact support. Under tameness the energy
+  form vanishes exactly where $du$ does, so a map whose differential does
+  not have compact support has library energy $0$. There Proposition 2.19
+  fails for the library's energy: the inclusion of the open unit disc in
+  $\mathbb C$ is holomorphic and not constant, its energy in Wendl's sense
+  is $\pi$, and its library energy is $0$. On a surface $\Sigma$, that the
+  energy is zero exactly when the map is locally constant is proved for a
+  compact surface and a $C^1$ map
   (`TauCeti.SmoothTwoForm.Tames.energy_eq_zero_iff_isLocallyConstant`, in
   `Geometry/Symplectic/JHolomorphic/Energy/Surface.lean`). For maps from
-  open subsets of $\mathbb R^2$, with no compactness, Tau Ceti has more.
+  open subsets of $\mathbb R^2$, with no compactness, Tau Ceti has more,
+  for an energy `TauCeti.SymplecticForm.stdComplexLineEnergy` in
+  $[0,\infty]$, a lower integral.
   For a tame pair on a vector space, a $C^1$ map on a connected open
   domain has zero energy exactly when it is constant
   (`TauCeti.SymplecticForm.stdComplexLineEnergy_eq_zero_iff_exists_eqOn_const`);
@@ -305,9 +316,9 @@ Each entry has this form:
   `TauCeti.SymplecticForm.stdComplexLineArea`, which for a compatible
   pair equals the energy of a holomorphic map
   (`TauCeti.SymplecticForm.stdComplexLineArea_eq_stdComplexLineEnergy`).
-  What neither the library, Tau Ceti nor the design has is the equality
-  case on a noncompact surface $\Sigma$ with a manifold target, where the
-  energy may be infinite, and the geometric area of a map from such a
+  What neither the library, Tau Ceti nor the design has is an energy of
+  Wendl's kind for a map from a noncompact surface $\Sigma$ to a manifold,
+  with its zero-energy case, and the geometric area of a map from such a
   surface: there the left side of (2.6) appears only as the energy
   $\tfrac12\int_\Sigma\lvert du\rvert^2\mathrm{dvol}_\Sigma$, which for
   a pseudoholomorphic map is that area, but the library does not say so.
