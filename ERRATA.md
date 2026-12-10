@@ -2084,21 +2084,28 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Giroux's Lemma 12 does not reach the compactification
 
-- **Kind:** `error`.
+- **Kind:** `difference`.
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
   its use after Proposition 13, for *Stein and Weinstein complements of
   Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
-- **Error:** Giroux deduces from Lemma 12 that, when a quasiholomorphic
+- **Difference:** Giroux deduces from Lemma 12 that, when a quasiholomorphic
   section vanishes transversely and $\varphi=-\log|s|$ is Morse, the
-  Liouville compactification of Proposition 5 is a Weinstein domain. The
-  deduction does not follow as written. Lemma 12 is about the Liouville
-  field of the primitive $\lambda_s$, while the compactification carries
-  the field of $\lambda_s-dh$, with the `h` of Lemma 7 nonzero near the
-  hypersurface; and $\varphi$ is infinite on the boundary of the
-  compactification, while $-|s|^2$, which is finite there, is not smooth
-  on it, since the compactification map is a square root in the radial
-  coordinate.
-- **Fix:** the route of *Giroux's Proposition 13* in
+  Liouville compactification of Proposition 5 is a Weinstein domain. In
+  his proof of Proposition 5 the form on the interior of the
+  compactification is the one that the connection induces, which is the
+  primitive $\lambda_s$ of Lemma 12 itself, so on the interior Lemma 12
+  gives the Lyapunov function that the deduction needs. The deduction
+  leaves the boundary to the reader: $\varphi$ is infinite on the boundary
+  of the compactification, while $-|s|^2$, which is finite there, is not
+  smooth on it, since the compactification map is a square root in the
+  radial coordinate; so a function on the whole domain, with the boundary
+  as a regular level, has to be made near the boundary. This is a step
+  that the source does not write, not one that is shown to fail. The
+  library's compactification is not Giroux's: on the interior it carries
+  the field of $\lambda_s-dh$, where `h` comes from the correction near
+  the zero set of the entry *Giroux's Lemma 7 replaced by a correction near
+  the zero set*, so Lemma 12 does not apply to it as stated. The library
+  takes the route of *Giroux's Proposition 13* in
   `design/stein-weinstein.md`. The field of $\lambda_s-dh$ is the field of
   Lemma 12 for the section $e^{2\pi i k h}s$, which stays quasiholomorphic
   when `h` is supported near the hypersurface with `‖s‖ ‖dh‖` small
@@ -2107,7 +2114,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `exists_isWeinsteinDomain_compl_zeroSet`.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1: Lemma 12, the
   paragraph after it, and Proposition 5 with its proof.
-- **Issue:** #12634.
+- **Issue:** #12634, #16349.
 
 ### Giroux's Lemma 14 by its proof, not by the cheaper route of his remark
 
@@ -2183,7 +2190,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   form, whose singular points are those where $d\lambda$ degenerates, with
   folds where $(d\lambda)^n$ vanishes transversely. Giroux applies it to a
   real blow-up of $V$ along $W$. The library proves no such lemma. The
-  theorem that it calls Lemma 7,
+  theorem that takes its place,
   `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
   (`Complement/Liouville/SmallCorrection.lean`), says that near the zero
   set the primitive $\lambda_s$ minus $dh$, for a small `h` supported near
@@ -2193,8 +2200,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   statements are not comparable.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
   published version at the `url` of `references.bib`.
-- **Issue:** #16192, #16242; #16349 for the other places that still call
-  the library's correction Giroux's Lemma 7.
+- **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
 
@@ -2297,7 +2303,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   also concerns the Stein conclusion that `design/stein-weinstein.md` gives
   `Complement/Stein.lean` (row 27) and
   `exists_isSteinFunction_and_isWeinsteinDomain_compl` (row 28).
-- **Error:** Section C announces that it derives Theorem 1 from Theorem 2,
+- **Difference:** Section C announces that it derives Theorem 1 from Theorem 2,
   and ends with the proof of Lemma 19. What it proves is Corollary 18: on
   the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex
   structure $J$ and a $J$-convex Morse function
@@ -2316,6 +2322,14 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     interval contains its image. The function $u=-\log(-\psi)$ is, and it
     makes $(V\setminus W,J)$ a Stein manifold of finite type in the usual
     sense.
+
+  Giroux's introduction, in the Kähler model that comes before
+  Theorem 1, uses the word in the usual sense: there the function is
+  $-\frac1{2k\pi}\log|s|$ on $V\setminus W$, for a holomorphic section
+  $s$ cutting out a hyperplane section, which is bounded below and proper
+  as a map to $\mathbb{R}$. The milestone in the plan also calls its
+  function exhausting without saying in which sense, so it can be read
+  both ways; the library proves the reading in the first sense.
 
   Two arguments show why a potential of the prescribed form cannot be
   exhausting in the usual sense for the complex structure of Corollary 18
@@ -2337,7 +2351,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     structure admitting a bounded-below proper real-valued exhaustion with
     that form cannot be biholomorphic to the interior of a compact Stein
     domain.
-- **Fix:** the library states the Stein conclusion with $\psi$ as the
+
+  The library states the Stein conclusion with $\psi$ as the
   function of Theorem 1, exhausting in the first sense, and $u$ as the
   exhaustion in the usual sense: on $V\setminus W$ there are an integrable
   complex structure $J$ and a smooth function $\psi<0$, strictly
@@ -2362,9 +2377,11 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
     $s<0$, $h'=-1/s>0$ and $h''=1/s^2>0$, so $u=h\circ\psi$ is strictly
     plurisubharmonic, $du=h'(\psi)\,d\psi$ vanishes where $d\psi$ does,
     $u$ is bounded below, and $\{u\le a\}=\{\psi\le-e^{-a}\}$ is compact.
-  - *No counterexample in Lean.* The entry fixes the sense of a word that
-    the source leaves open, in the sense its proof gives; no statement is
-    false.
+  - *No counterexample in Lean.* The entry fixes the sense of the word in
+    the plan's milestone, which admits both readings. Section C of the
+    source gives a function only in the first sense, while its
+    introduction uses the usual one. No statement is false, so there is
+    nothing to refute.
   - *Record.* The routes tried towards a potential of $\omega$ that is
     exhausting in the usual sense, for another complex structure on
     $V\setminus W$, are recorded in the comments of #14637 and #14631,
@@ -2717,20 +2734,24 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $\widetilde M_\psi$ has normal bundle $L$, the tautological line bundle.
   The milestone `WeightBlowup.isSymplectic_form_and_divisor`
   (`Geometry/Symplectic/Blowup/Weight/Collapse.lean`) gives, at each line
-  $\ell$, an $\mathbb R$-linear isomorphism from the normal space of $Z$
-  (Tau Ceti's `NormalSpace` of the immersion, a real vector space) onto
-  $\ell$, such that these maps form a continuous map of total spaces and
-  send the normal class of each tangent vector of the model at the zero
-  section to its image under the differential of the blowdown. That last
-  property determines the maps, but the statement says neither that they
-  are smooth nor that they are complex linear for a complex structure on
-  the normal bundle, so it gives an isomorphism of continuous real vector
-  bundles of rank two, not of complex line bundles. Nor does it say that
-  they preserve the orientations given by the symplectic normal forms. The
-  hypothesis of `exists_blowdown` (`Geometry/Symplectic/Blowup/Blowdown.lean`;
-  `design/symplectic-blowup.md`, *The blowdown's hypothesis*) asks for a
-  smooth fibrewise isomorphism that preserves them, so the milestone does
-  not show that the library's blowup meets the hypothesis of its blowdown.
+  $\ell$, an $\mathbb R$-linear isomorphism $e_\ell$ from the normal space
+  of $Z$ (Tau Ceti's `NormalSpace` of the immersion, a real vector space)
+  onto $\ell$. These maps form a continuous map of total spaces, and send
+  the normal class of each tangent vector of the model at the zero section
+  to its image under the differential of the blowdown, which determines
+  them. Each $e_\ell$ factors as an isomorphism $\Phi_\ell$ onto the normal
+  space of the zero section of the model, followed by the model's
+  identification `BlowupModel.normalSpaceZeroSectionRealEquiv` of that
+  space with $\ell$. The milestone states that the $\Phi_\ell$ are smooth
+  on total spaces and carry the normal symplectic form of the blowup to
+  that of the model, so that they give the hypothesis of `exists_blowdown`
+  (`Geometry/Symplectic/Blowup/Blowdown.lean`), as
+  `WeightBlowup.exists_normalSpaceEquiv_divisor` also shows. The statement
+  does not say that the $e_\ell$ are complex linear for a complex structure
+  on the normal bundle of $Z$, nor that they are smooth into a smooth
+  structure on $L$: it gives an isomorphism of real vector bundles of rank
+  two, smooth and preserving the symplectic orientations up to the model's
+  fixed identification, not an isomorphism of complex line bundles.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], (7.1.14); the book was read in no copy, since
   `references.bib` gives no free one.

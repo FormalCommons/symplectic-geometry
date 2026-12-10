@@ -14,7 +14,7 @@ import SymplecticGeometry.Topology.VectorBundle.Basic
 /-!
 # The region outside a thin tube around the zero set
 
-In the setting of Giroux's Lemma 7
+In the setting of the correction near the zero set that takes the place of Giroux's Lemma 7
 (`SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`), let
 `h` be the function and `r₁` the radius that it gives, with the band `|r| < r₁` of `S × ℝ` inside
 `polarQuotientOpens`, and `X' = correctedLiouvilleField` the Liouville field of the corrected
@@ -125,7 +125,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 /-- **The height function outside a thin tube.** Over a compact base and for a Hausdorff `M`,
-with `0 < k`, let `h` and `r₁ > 0` be as Giroux's Lemma 7
+with `0 < k`, let `h` and `r₁ > 0` be as the correction that takes the place of Giroux's Lemma 7
 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`) gives them: the band `|r| < r₁` lies
 in `polarQuotientOpens`, and on its part `0 < r < r₁` the pull-back of
 `λ' = zeroSetPrimitive α k hα hs - dh` along `g = tubePolarMap` is the model primitive. Let `X'`
