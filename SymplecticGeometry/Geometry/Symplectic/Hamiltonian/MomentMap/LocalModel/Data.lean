@@ -85,6 +85,9 @@ The values of the form come from
   representation.
 * `SymplecticGeometry.LocalModelData.isCompl_𝔥_sup`,
   `SymplecticGeometry.LocalModelData.isCompl_𝔪_sup`: `𝔤 = 𝔥 ⊕ (𝔪 ⊕ 𝔮)` and `𝔤 = 𝔪 ⊕ (𝔥 ⊕ 𝔮)`.
+* `SymplecticGeometry.LocalModelData.injective_coprod_subtype_𝔪_𝔮`,
+  `SymplecticGeometry.LocalModelData.isCompl_range_groupLieAlgebraMap_subtype_range_coprod`:
+  `(m, q) ↦ m + q` is injective on `𝔪 × 𝔮`, and its image is a complement of `𝔥`.
 * `SymplecticGeometry.LocalModelData.map_projectionOnto_lieAnnihilator_eq_top`,
   `SymplecticGeometry.LocalModelData.lieAnnihilator_inf_ker_projectionOnto`: the projection
   `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` maps `𝔤_τ` onto `𝔪`, and its kernel meets `𝔤_τ` in `𝔥`.
@@ -213,6 +216,15 @@ theorem isCompl_𝔥_sup : IsCompl D.𝔥 (D.𝔪 ⊔ D.𝔮) :=
 theorem isCompl_𝔪_sup : IsCompl D.𝔪 (D.𝔥 ⊔ D.𝔮) :=
   D.disjoint_𝔥_𝔪.symm.isCompl_sup_right_of_isCompl_sup_left
     (sup_comm D.𝔥 D.𝔪 ▸ D.𝔥_sup_𝔪 ▸ D.isCompl_𝔮)
+
+/-- The sum map `𝔪 × 𝔮 → 𝔤`, `(m, q) ↦ m + q`, is injective, since `𝔪` and `𝔮` are
+independent. -/
+theorem injective_coprod_subtype_𝔪_𝔮 :
+    Function.Injective (D.𝔪.subtype.coprod D.𝔮.subtype) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range, Submodule.ker_subtype,
+    Submodule.ker_subtype, Submodule.prod_bot]
+  rw [Submodule.range_subtype, Submodule.range_subtype]
+  exact D.isCompl_𝔪_sup.disjoint.mono_right le_sup_right
 
 /-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` maps the coadjoint stabilizer `𝔤_τ` onto `𝔪`. -/
 theorem map_projectionOnto_lieAnnihilator_eq_top :

@@ -51,9 +51,10 @@ whole manifold by `SymplecticGeometry.SteinInduction.isSteinStructureOn_top`.
 This differs from Theorem 13.9 of [CieliebakEliashberg2012], whose homotopy keeps the given
 function, up to an increasing reparametrization of its values. Here only piece 3, the rescaling,
 is sure to hold the function fixed: pieces 1, 2 and 4 may change it, and the function `f ∞` that
-piece 5 composes with `exp` need not be a reparametrization of `f`. A step of the induction keeps
-the marked sublevel `{f ≤ m}` as a set (`SymplecticGeometry.SteinSublevelStep.preimage_Iic_ρ`), but
-there the function at the end of the step need not be a reparametrization of the one at its start.
+piece 5 composes with `exp` need not be a reparametrization of `f`. A step of the induction keeps,
+as a set, the sublevel `{g ≤ m}` of the function `g` it starts from at its own marked level `m`
+(`SymplecticGeometry.SteinSublevelStep.preimage_Iic_ρ`), but there its end function need not be a
+reparametrization of `g`.
 
 The plan of the induction, by stages that are glued and whose limit is made complete by a
 rescaling, follows the maintainer's addendum to the proposal on issue #14209 of this repository,
