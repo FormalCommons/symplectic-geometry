@@ -161,12 +161,12 @@ theorem dualClass_cap_fundamentalClass [ChartedSpace E Z] (f : SmoothEmbedding I
   have hX := oX.card_eq
   simp only [Fintype.card_fin] at hX
   refine dualClass_cap_fundamentalClass_of_forall_isNormalizedTube f hn hdim hf _ hV _ rfl _ _
-    fun W Φ hΦ hK ↦ ?_
+    fun W Φ hΦ ↦ ?_
   rcases Nat.eq_zero_or_eq_succ_pred (finrank ℝ P) with hP | hP
   · obtain rfl : d = m := by omega
-    exact map_proj_singularCap_tubeFundamentalClass_of_finrank_fiber_eq_zero Φ hK hΦ hE hP hV oX
-      oZ
-  · exact map_proj_singularCap_tubeFundamentalClass Φ hK hΦ hE hP hV oX oZ
+    exact map_proj_singularCap_tubeFundamentalClass_of_finrank_fiber_eq_zero Φ hf.isCompact hΦ hE hP
+      hV oX oZ
+  · exact map_proj_singularCap_tubeFundamentalClass Φ hf.isCompact hΦ hE hP hV oX oZ
 
 /-- **Pairing a cup product with the dual class on the fundamental class.** Let `f : Z → X`,
 `oX` and `oZ` be as in `dualClass_cap_fundamentalClass`, and let `d_Z ∈ Hʳ(X; ℤ)` be the dual
@@ -226,7 +226,7 @@ theorem dualClass_cap_fundamentalClass_of_finrank_eq_zero [ChartedSpace E Z]
   have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
   rw [HomologicalOrientation.mapFundamentalClass_def]
   exact dualClass_cap_fundamentalClass_of_forall_isNormalizedTube f hn hdim hf _ hV _ rfl _ _
-    fun W Φ hΦ hK ↦ map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero Φ hK hΦ hE
+    fun W Φ hΦ ↦ map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero Φ hf.isCompact hΦ hE
       (by omega) hV oX oZ
 
 /-- **The dual class capped with the fundamental class, in dimension zero.** Let `f : Z → X` be a
@@ -254,9 +254,9 @@ theorem dualClass_cap_fundamentalClass_of_finrank_eq_zero_of_finrank_fiber_eq_ze
   have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
   rw [HomologicalOrientation.mapFundamentalClass_def]
   exact dualClass_cap_fundamentalClass_of_forall_isNormalizedTube f hn hdim hf _ _ _ rfl _ _
-    fun W Φ hΦ hK ↦
-      map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero_of_finrank_fiber_eq_zero Φ hK
-        hΦ hE hP oX oZ
+    fun W Φ hΦ ↦
+      map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero_of_finrank_fiber_eq_zero Φ
+        hf.isCompact hΦ hE hP oX oZ
 
 end Cap
 

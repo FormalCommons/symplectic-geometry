@@ -82,7 +82,7 @@ theorem IsUniformlyTransversePair.finite_zeroSet
   filter_upwards [ht.eventually_exists_rightInverse_complexLinearPart D hc hα hρ₀ hη hs₁ hs₂]
     with k ⟨hsm, hdom⟩
   exact hc.tames.finite_setOf_eq_zero (r := 1) hE
-    (by rw [finrank_prod, PowerModel.finrank_eq_one]) (hsm.of_le (by simp)) hdom
+    (by rw [finrank_prod, CharacterLine.finrank_eq_one]) (hsm.of_le (by simp)) hdom
 
 /-- **The number of zeros of a uniformly transverse pair.** Let `M` be a compact Hausdorff
 boundaryless four-manifold with a continuous Riemannian metric, `σ` compatible with `J`, `α` a
@@ -103,13 +103,13 @@ theorem IsUniformlyTransversePair.zeroSet_card_eq [T2Space M]
         ((hc.tames.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
             (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl
           (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-            (PowerModel.finrank_eq_one _))
+            (CharacterLine.finrank_eq_one _))
           (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-            (PowerModel.finrank_eq_one _)) := by
+            (CharacterLine.finrank_eq_one _)) := by
   filter_upwards [ht.eventually_exists_rightInverse_complexLinearPart D hc hα hρ₀ hη hs₁ hs₂]
     with k ⟨hsm, hdom⟩
   rw [← hc.tames.evalFundamentalClass_complexEulerClass_eq_ncard (r := 1) hE
-      (by rw [finrank_prod, PowerModel.finrank_eq_one]) (hsm.of_le (by simp)) hdom]
+      (by rw [finrank_prod, CharacterLine.finrank_eq_one]) (hsm.of_le (by simp)) hdom]
   exact PowerBundle.evalFundamentalClass_complexEulerClass_prod_self _ hE P k
 
 end SymplecticGeometry

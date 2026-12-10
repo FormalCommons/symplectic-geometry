@@ -23,11 +23,11 @@ import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 # Almost holomorphic extensions along a totally real map
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
-`y` the two components of Tau Ceti's `TauCeti.complexEuclideanEquivRealProd ι' z`, that is its
-real and imaginary parts `EuclideanSpace.reCLM z` and `EuclideanSpace.imCLM z`, and call `z`
-real when `y = 0`. The three results on `EuclideanSpace ℂ ι'` built from truncated Taylor
-extensions are stated with `EuclideanSpace.reCLM`, `imCLM` and `ofRealCLM`, the rest with
-`TauCeti.complexEuclideanEquivRealProd`. This file compares a nonnegative function on a
+`y` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z` and
+`EuclideanSpace.imCLM z`, and call `z` real when `y = 0`, that is when `z` is
+`EuclideanSpace.ofRealCLM x`. The results are stated with these maps; the Euclidean bounds they
+use, stated with `TauCeti.complexEuclideanEquivRealProd`, are applied through
+`EuclideanSpace.imCLM_apply`. This file compares a nonnegative function on a
 manifold, pulled back to `EuclideanSpace ℂ ι'`, with the square of the imaginary
 coordinate near the real points where it vanishes, and builds an almost holomorphic
 complexification of a map `ψ : ℝⁿ → ℂⁿ` whose derivative at a point has a maximal totally
@@ -325,14 +325,12 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
     {Ψ : EuclideanSpace ℂ ι' → M} {z₀ : EuclideanSpace ℂ ι'} {x : M} (hΨx : Ψ z₀ = x)
     (hρ : ContMDiffAt I 𝓘(ℝ) 2 ρ₀ x) (hΨ : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℂ ι') I 2 Ψ z₀)
     (hρ0 : ∀ᶠ x' in 𝓝 x, 0 ≤ ρ₀ x')
-    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι' z).2 = 0 → ρ₀ (Ψ z) = 0)
-    (hz₀re : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
+    (hre : ∀ᶠ z in 𝓝 z₀, imCLM z = 0 → ρ₀ (Ψ z) = 0) (hz₀re : imCLM z₀ = 0)
     (hinj : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι') I Ψ z₀))
     {L : Submodule ℝ (TangentSpace I x)}
-    (hL : ∀ w ∈ L, ∃ u, mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι') I Ψ z₀
-      ((complexEuclideanEquivRealProd ι').symm (u, 0)) = w)
+    (hL : ∀ w ∈ L, ∃ u, mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι') I Ψ z₀ (ofRealCLM u) = w)
     (hpos : ∀ w ∉ L, 0 < criticalHessian I ρ₀ x w w) :
-    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 ≤ ρ₀ (Ψ z) := by
+    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖imCLM z‖ ^ 2 ≤ ρ₀ (Ψ z) := by
   subst hΨx
   set e := complexEuclideanEquivRealProd ι'
   -- `Ψ z₀` is a minimum of `ρ₀`, hence a critical point.
@@ -344,6 +342,8 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   obtain ⟨S, hSs, hSo, hz₀S⟩ := mem_nhds_iff.1
     (((contMDiffAt_iff_contDiffAt.1 (hρ.comp z₀ hΨ)).eventually (by simp)).and
       ((hΨ.continuousAt.eventually hρ0).and hre))
+  -- The Euclidean bound is stated with `TauCeti.complexEuclideanEquivRealProd`.
+  simp only [EuclideanSpace.imCLM_apply] at hSs hz₀re ⊢
   refine exists_mul_norm_sq_le_of_nonneg_of_eq_zero hSo
     (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
     (fun z hz ↦ (hSs hz).2.2) hz₀S hz₀re fun v hv ↦ ?_
@@ -353,7 +353,9 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   rw [criticalHessian_modelSpace] at hchain
   refine (hpos _ fun hmem ↦ hv ?_).trans_eq hchain.symm
   obtain ⟨u, hu⟩ := hL _ hmem
-  simpa using (congrArg Prod.snd (e.symm.injective (hinj hu))).symm
+  have h := hinj hu
+  rw [EuclideanSpace.ofRealCLM_apply] at h
+  simpa using (congrArg Prod.snd (e.symm.injective h)).symm
 
 end Manifold
 
@@ -383,14 +385,11 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
       ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v)
     {Ψ : EuclideanSpace ℂ ι' → E} {z₀ : EuclideanSpace ℂ ι'}
     (hΨz₀ : Ψ z₀ = extChartAt 𝓘(ℝ, E) p p) (hΨ : ContDiffAt ℝ 2 Ψ z₀)
-    (hz₀ : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
-    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι' z).2 = 0 →
-      ρ₀ ((extChartAt 𝓘(ℝ, E) p).symm (Ψ z)) = 0)
-    (hΨbar : ∀ᶠ z in 𝓝 z₀,
-      ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N) :
+    (hz₀ : imCLM z₀ = 0)
+    (hre : ∀ᶠ z in 𝓝 z₀, imCLM z = 0 → ρ₀ ((extChartAt 𝓘(ℝ, E) p).symm (Ψ z)) = 0)
+    (hΨbar : ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖imCLM z‖ ^ N) :
     ∃ C', ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv (D ∘ (extChartAt 𝓘(ℝ, E) p).symm ∘ Ψ) z‖ ≤
-      C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ k := by
-  set e := complexEuclideanEquivRealProd ι'
+      C' * ‖imCLM z‖ ^ k := by
   set χ := extChartAt 𝓘(ℝ, E) p
   set u₀ := χ p
   have hχs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ χ.symm u₀ :=
@@ -414,21 +413,22 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
     ((hρ'.eventually (by simp)).and (hρ0'.and hre))
   obtain ⟨U, hU, A, hA⟩ := exists_le_mul_norm_sq_of_nonneg_of_eq_zero (r := ρ₀ ∘ χ.symm ∘ Ψ) hSo
     (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
-    (fun z hz ↦ (hSs hz).2.2) (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
-    (by simpa using hz₀)
+    (fun z hz hz0 ↦ (hSs hz).2.2 ((EuclideanSpace.imCLM_apply z).trans hz0))
+    (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
+    (by simpa [EuclideanSpace.imCLM_apply] using hz₀)
   rw [nhdsSet_singleton] at hU
   -- So `‖∂̄ (D ∘ χ.symm) (Ψ z)‖ ≤ √(K A ^ k) ‖y‖ ^ k`, and the weighted bound concludes.
   set A' := max A 0
   set K' := Real.sqrt (max K 0 * A' ^ k)
   rw [← Function.comp_assoc]
   refine exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le (a := K') hkN
-    (hΨz₀ ▸ hD') (hΨ.of_le (by norm_num)) (e.continuous.snd.norm).continuousAt
+    (hΨz₀ ▸ hD') (hΨ.of_le (by norm_num)) imCLM.continuous.norm.continuousAt
     (.of_forall fun _ ↦ norm_nonneg _) ?_ hΨbar
   filter_upwards [hU, hρ0', hΨt.eventually hK] with z hzU hρu hzK
-  set t := ‖(e z).2‖
+  set t := ‖imCLM z‖
   have : 0 ≤ ρ₀ (χ.symm (Ψ z)) ^ k := pow_nonneg hρu k
   have hρA : ρ₀ (χ.symm (Ψ z)) ≤ A' * t ^ 2 :=
-    (hA z hzU).trans (by gcongr; exact le_max_left _ _)
+    (hA z hzU).trans (by rw [← EuclideanSpace.imCLM_apply]; gcongr; exact le_max_left _ _)
   rw [show K' * t ^ k = Real.sqrt (max K 0 * (A' * t ^ 2) ^ k) by
     rw [mul_pow, ← pow_mul, mul_comm 2 k, pow_mul, ← mul_assoc, Real.sqrt_mul (by positivity),
       Real.sqrt_sq (by positivity)]]
@@ -457,18 +457,15 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
     {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) (hpe : φ x₀ ∈ e.source)
     (L : E ≃L[ℂ] EuclideanSpace ℂ ι) {Ψ : EuclideanSpace ℂ ι → EuclideanSpace ℂ ι}
     (hΨ : ContDiff ℝ ∞ Ψ) {S : Set (EuclideanSpace ℂ ι)} (hSo : IsOpen S)
-    (hz₀S : (complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0) ∈ S)
-    (hΨinv : (fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι).symm
-      ((EuclideanSpace.equiv ι ℝ).symm x₀, 0))).IsInvertible)
-    (hΨre : ∀ z ∈ S, (complexEuclideanEquivRealProd ι z).2 = 0 →
-      Ψ z = L (e (φ (EuclideanSpace.equiv ι ℝ (complexEuclideanEquivRealProd ι z).1))))
+    (hz₀S : ofRealCLM ((EuclideanSpace.equiv ι ℝ).symm x₀) ∈ S)
+    (hΨinv : (fderiv ℝ Ψ (ofRealCLM ((EuclideanSpace.equiv ι ℝ).symm x₀))).IsInvertible)
+    (hΨre : ∀ z ∈ S, imCLM z = 0 → Ψ z = L (e (φ (EuclideanSpace.equiv ι ℝ (reCLM z)))))
     {ρ₀ : M → ℝ} (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ₀ (φ x₀))
     (hρ0 : ∀ᶠ y in 𝓝 (φ x₀), 0 ≤ ρ₀ y) (hρφ : ∀ᶠ x in 𝓝 x₀, ρ₀ (φ x) = 0)
     (hpos : ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap,
       0 < criticalHessian 𝓘(ℝ, E) ρ₀ (φ x₀) w w) :
-    ∃ U₂ ∈ 𝓝 ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0)),
-      ∃ c > 0, ∀ z ∈ U₂,
-        c * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ 2 ≤ ρ₀ (e.symm (L.symm (Ψ z))) := by
+    ∃ U₂ ∈ 𝓝 (ofRealCLM ((EuclideanSpace.equiv ι ℝ).symm x₀)), ∃ c > 0, ∀ z ∈ U₂,
+      c * ‖imCLM z‖ ^ 2 ≤ ρ₀ (e.symm (L.symm (Ψ z))) := by
   set p := φ x₀
   set q := EuclideanSpace.equiv ι ℝ
   set x₀' := q.symm x₀
@@ -476,12 +473,11 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
   have hW : IsOpen W := hφ.continuousOn.isOpen_inter_preimage hU e.open_source
   have hx₀W : x₀ ∈ W := ⟨hx₀, hpe⟩
   have hx₀' : x₀' ∈ q ⁻¹' W := by simpa [x₀'] using hx₀W
-  set c₀ := complexEuclideanEquivRealProd ι
-  set z₀ := c₀.symm (x₀', 0)
-  have hz₀re : (c₀ z₀).2 = 0 := by simp [z₀]
+  set z₀ := ofRealCLM x₀'
+  have hz₀re : imCLM z₀ = 0 := imCLM_ofRealCLM x₀'
   have hΨz₀ : Ψ z₀ = L (e p) := by
-    rw [hΨre z₀ hz₀S hz₀re]
-    simp [x₀', z₀, c₀, p]
+    rw [hΨre z₀ hz₀S hz₀re, reCLM_ofRealCLM]
+    simp [x₀', p]
   -- `Ψ'`: the complexification read back in `M`.
   set Ψ' : EuclideanSpace ℂ ι → M := fun z ↦ e.symm (L.symm (Ψ z))
   have hΨ'z₀ : Ψ' z₀ = p := by simp [Ψ', hΨz₀, e.left_inv hpe]
@@ -494,32 +490,26 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
   have hΨ'md : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ :=
     hΨ'd.mdifferentiableAt (by simp)
   -- At the real points near `z₀`, `Ψ'` is `φ ∘ q`.
-  have hfst : Tendsto (fun z ↦ (c₀ z).1) (𝓝 z₀) (𝓝 x₀') := by
-    have h : (c₀ z₀).1 = x₀' := by simp [z₀]
-    exact h ▸ c₀.continuous.fst.continuousAt
-  have hreal : ∀ᶠ u in 𝓝 x₀', c₀.symm (u, 0) ∈ S ∧ Ψ' (c₀.symm (u, 0)) = φ (q u) ∧
+  have hfst : Tendsto reCLM (𝓝 z₀) (𝓝 x₀') :=
+    reCLM.continuous.tendsto' z₀ x₀' (reCLM_ofRealCLM x₀')
+  have hreal : ∀ᶠ u in 𝓝 x₀', ofRealCLM u ∈ S ∧ Ψ' (ofRealCLM u) = φ (q u) ∧
       ρ₀ (φ (q u)) = 0 := by
-    have hR : Tendsto (fun u ↦ c₀.symm (u, 0)) (𝓝 x₀') (𝓝 z₀) :=
-      (c₀.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀'
-    filter_upwards [hR.eventually (hSo.mem_nhds hz₀S),
+    filter_upwards [(ofRealCLM.continuous.tendsto x₀').eventually (hSo.mem_nhds hz₀S),
       (hW.preimage q.continuous).mem_nhds hx₀',
       (q.continuous.tendsto' x₀' x₀ (by simp [x₀'])).eventually hρφ] with u hu huW hu0
     refine ⟨hu, ?_, hu0⟩
     simp only [Ψ']
-    rw [hΨre _ hu (by simp)]
-    simp [c₀, e.left_inv huW.2]
+    rw [hΨre _ hu (imCLM_ofRealCLM u), reCLM_ofRealCLM]
+    simp [e.left_inv huW.2]
   -- The derivative of `Ψ'` on real vectors is that of `φ`.
-  set R : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℂ ι := EuclideanSpace.ofRealCLM
-  have hRx : R x₀' = z₀ := EuclideanSpace.ofRealCLM_apply x₀'
   have hmf (u : EuclideanSpace ℝ ι) :
-      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (c₀.symm (u, 0)) =
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (ofRealCLM u) =
         mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ (q u) := by
-    have hΨ'R : HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' (R x₀')
-        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀) := by
-      rw [hRx]; exact hΨ'md.hasMFDerivAt
+    -- A local name for `ofRealCLM`, so that unification does not unfold it.
+    set R : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℂ ι := ofRealCLM
     have h1 : HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℝ ι) 𝓘(ℝ, E) (Ψ' ∘ R) x₀'
         ((mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀).comp R) :=
-      hΨ'R.comp x₀' R.hasMFDerivAt
+      hΨ'md.hasMFDerivAt.comp x₀' R.hasMFDerivAt
     have hφx₀ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ (q x₀') := by
       simpa [x₀'] using (hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt
         (hU.mem_nhds hx₀)
@@ -528,12 +518,10 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
       hasMFDerivAt_iff_hasFDerivAt.2 q.hasFDerivAt
     have h2' := hφx₀.hasMFDerivAt.comp x₀' hq'
     have h2 := h2'.congr_of_eventuallyEq (f₁ := Ψ' ∘ R)
-      (hreal.mono fun u hu ↦ by simpa [R, EuclideanSpace.ofRealCLM_apply] using hu.2.1)
+      (hreal.mono fun u hu ↦ by simpa using hu.2.1)
     have h := congrArg (fun T ↦ T u) (h1.mfderiv.symm.trans h2.mfderiv)
-    have hRu : R u = c₀.symm (u, 0) := EuclideanSpace.ofRealCLM_apply u
     have hqx : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ (q x₀') = mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ := by
       rw [ContinuousLinearEquiv.apply_symm_apply]
-    rw [← hRu]
     exact h.trans (congrArg (fun T ↦ T (q u)) hqx)
   obtain ⟨A, hA⟩ := hΨinv
   -- `dΨ'` is injective: `Ψ' = e.symm ∘ L.symm ∘ Ψ`, and the three derivatives are invertible.
@@ -555,13 +543,12 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
       exact L.symm.injective.comp (hA ▸ A.injective)
     convert h1.comp h2 using 1
     exact congrArg DFunLike.coe hcomp
-  have hre : ∀ᶠ z in 𝓝 z₀, (c₀ z).2 = 0 → ρ₀ (Ψ' z) = 0 := by
+  have hre : ∀ᶠ z in 𝓝 z₀, imCLM z = 0 → ρ₀ (Ψ' z) = 0 := by
     filter_upwards [hfst.eventually hreal] with z hz hz0
-    rw [← complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
-    rw [hz.2.1]
+    rw [← ofRealCLM_reCLM_of_imCLM_eq_zero hz0, hz.2.1]
     exact hz.2.2
   have hL : ∀ w ∈ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap, ∃ u,
-      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (c₀.symm (u, 0)) = w := by
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (ofRealCLM u) = w := by
     rintro _ ⟨a, rfl⟩
     exact ⟨q.symm a, (hmf _).trans
       (congrArg (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀) (q.apply_symm_apply a))⟩
@@ -599,19 +586,17 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
       0 < criticalHessian 𝓘(ℝ, E) ρ₀ (φ x₀) w w) :
     ∃ L : E ≃L[ℂ] EuclideanSpace ℂ ι,
       ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι) (EuclideanSpace ℂ ι), ContDiff ℝ ∞ P ∧
-      ∃ S, IsOpen S ∧
-        (complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0) ∈ S ∧
-      (∀ z ∈ S, (complexEuclideanEquivRealProd ι z).2 = 0 →
-        P z = L (chartAt E (φ x₀)
-          (φ (EuclideanSpace.equiv ι ℝ (complexEuclideanEquivRealProd ι z).1)))) ∧
+      ∃ S, IsOpen S ∧ ofRealCLM ((EuclideanSpace.equiv ι ℝ).symm x₀) ∈ S ∧
+      (∀ z ∈ S, imCLM z = 0 →
+        P z = L (chartAt E (φ x₀) (φ (EuclideanSpace.equiv ι ℝ (reCLM z))))) ∧
       S ⊆ P.source ∧ ContDiffOn ℝ ∞ P.symm P.target ∧
       ∃ C, (∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ C ∧
-        ‖conjWirtingerDeriv P z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ N) ∧
-      ∃ G : M → EuclideanSpace ℂ ι, Tendsto G (𝓝 (φ x₀))
-        (𝓝 ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0))) ∧
+        ‖conjWirtingerDeriv P z‖ ≤ C * ‖imCLM z‖ ^ N) ∧
+      ∃ G : M → EuclideanSpace ℂ ι,
+        Tendsto G (𝓝 (φ x₀)) (𝓝 (ofRealCLM ((EuclideanSpace.equiv ι ℝ).symm x₀))) ∧
       ∃ c > 0, ∃ K ≥ 0, ∀ᶠ x in 𝓝 (φ x₀), x ∈ (chartAt E (φ x₀)).source ∧
         P (G x) = L (chartAt E (φ x₀) x) ∧ (chartAt E (φ x₀)).symm (L.symm (P (G x))) = x ∧
-        G x ∈ S ∧ ‖(complexEuclideanEquivRealProd ι (G x)).2‖ ^ 2 ≤ c * ρ₀ x ∧
+        G x ∈ S ∧ ‖imCLM (G x)‖ ^ 2 ≤ c * ρ₀ x ∧
         MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ ι) G x ∧
         ∀ v, ‖mvfderiv 𝓘(ℝ, E) G x v‖ ^ 2 ≤ K * g.inner x v v := by
   set p := φ x₀
@@ -639,14 +624,10 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
   obtain ⟨S, hSo, hz₀S, P, hΨ, -, hΨinv, hΨre, hSP, hPs, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification_openPartialHomeomorph hN (hW.preimage q.continuous)
       hψ hx₀' hinv
-  -- Read the complexification in `TauCeti.complexEuclideanEquivRealProd`, as the statement is.
-  rw [EuclideanSpace.ofRealCLM_apply] at hz₀S hΨinv
-  simp only [EuclideanSpace.imCLM_apply, EuclideanSpace.reCLM_apply] at hΨre hC₁
-  set c₀ := complexEuclideanEquivRealProd ι
-  set z₀ := c₀.symm (x₀', 0)
+  set z₀ := ofRealCLM x₀'
   have hΨz₀ : P z₀ = L (e p) := by
-    rw [hΨre z₀ hz₀S (by simp [z₀])]
-    simp [ψ, x₀', z₀, c₀, p]
+    rw [hΨre z₀ hz₀S (imCLM_ofRealCLM x₀'), reCLM_ofRealCLM]
+    simp [ψ, x₀', p]
   obtain ⟨U₂, hU₂, c, hc, hcρ⟩ := exists_mul_norm_sq_le_comp_chart_symm hU hφ hx₀ he hpe L hΨ
     hSo hz₀S hΨinv hΨre hρ hρ0 hρφ hpos
   set S₀ := S ∩ interior U₂
@@ -727,12 +708,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   set e := chartAt E p
   have he : e ∈ atlas E M := chart_mem_atlas E p
   set q := EuclideanSpace.equiv ι ℝ
-  set z₀ := EuclideanSpace.ofRealCLM (q.symm x₀)
-  -- Read the data of `exists_almostHolomorphic_complexification_chartAt` with
-  -- `EuclideanSpace.ofRealCLM`, `reCLM` and `imCLM`, in which
-  -- `exists_almostHolomorphic_extension_comp_symm` is stated.
-  rw [← EuclideanSpace.ofRealCLM_apply] at hz₀S hG
-  simp only [← EuclideanSpace.imCLM_apply, ← EuclideanSpace.reCLM_apply] at hΨre hC₁ hGe
+  set z₀ := ofRealCLM (q.symm x₀)
   -- The extension `Q` of `f` through the local inverse `P.symm` of `P`.
   obtain ⟨S', -, hS'o, hz₀S', Q, hQ, hQf', C₂, hC₂⟩ :=
     exists_almostHolomorphic_extension_comp_symm P hPs hSo hSP
@@ -741,11 +717,11 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
       (hf.comp (s := q ⁻¹' U) q.contDiff.contDiffOn fun _ h ↦ h) (x₀ := q.symm x₀)
       (by simpa using hx₀) hz₀S
   have hQf : ∀ᶠ x in 𝓝 x₀, Q (L (e (φ x))) = f x := by
-    have hR : Tendsto (fun x ↦ EuclideanSpace.ofRealCLM (q.symm x)) (𝓝 x₀) (𝓝 z₀) :=
-      (EuclideanSpace.ofRealCLM.continuous.comp q.symm.continuous).tendsto x₀
+    have hR : Tendsto (fun x ↦ ofRealCLM (q.symm x)) (𝓝 x₀) (𝓝 z₀) :=
+      (ofRealCLM.continuous.comp q.symm.continuous).tendsto x₀
     filter_upwards [(q.symm.continuous.tendsto x₀).eventually hQf',
       hR.eventually (hSo.mem_nhds hz₀S)] with x hx hxS
-    rw [hΨre _ hxS (EuclideanSpace.imCLM_ofRealCLM _), EuclideanSpace.reCLM_ofRealCLM] at hx
+    rw [hΨre _ hxS (imCLM_ofRealCLM _), reCLM_ofRealCLM] at hx
     simpa using hx
   -- Near `p`, `g` bounds the derivative of the chart; the open set `V`.
   obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
@@ -766,7 +742,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     (max C₂ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * c ^ k * B, fun x hx v ↦ ?_⟩
   obtain ⟨hTB, ⟨hxe, hzx, -, -, hcz, -⟩, hzb, hzS'⟩ := hVs hx
   set z := G x
-  set t := ‖EuclideanSpace.imCLM z‖
+  set t := ‖imCLM z‖
   -- `∂̄ F` at `x` is `∂̄ Q` at `P z = L (e x)`, after `L ∘ de`.
   have hQd : DifferentiableAt ℝ (fun w ↦ Q (L w)) (e x) :=
     ((hQ.differentiableOn (by simp)).differentiableAt (P.open_target.mem_nhds (hV₁ x hx))).comp _
@@ -783,7 +759,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   -- The bounds: `∂̄ Q` at `P z`, `ρ₀ x` from below, and `g` from below.
   have ht1 : t ≤ 1 := by
     have h := EuclideanSpace.norm_imCLM_le (z - z₀)
-    rw [map_sub, EuclideanSpace.imCLM_ofRealCLM, sub_zero] at h
+    rw [map_sub, imCLM_ofRealCLM, sub_zero] at h
     exact h.trans (by simpa [dist_eq_norm] using (Metric.mem_ball.1 hzb).le)
   have hQz : ‖conjWirtingerDeriv Q (P z)‖ ≤ max C₂ 0 * t ^ k :=
     (hC₂ z hzS').trans (mul_le_mul (le_max_left _ _)
@@ -820,15 +796,13 @@ private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
     (hDbar : ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
       ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v)
     {Ψ : EuclideanSpace ℂ ι → E} (hΨ : ContDiff ℝ ∞ Ψ) {z₀ : EuclideanSpace ℂ ι}
-    (hΨz₀ : Ψ z₀ = chartAt E p p) (hz₀ : (complexEuclideanEquivRealProd ι z₀).2 = 0)
-    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι z).2 = 0 →
+    (hΨz₀ : Ψ z₀ = chartAt E p p) (hz₀ : imCLM z₀ = 0)
+    (hre : ∀ᶠ z in 𝓝 z₀, imCLM z = 0 →
       ρ₀ ((chartAt E p).symm (Ψ z)) = 0 ∧ D ((chartAt E p).symm (Ψ z)) = 0)
-    (hΨbar : ∀ᶠ z in 𝓝 z₀,
-      ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ (k + 1)) :
+    (hΨbar : ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖imCLM z‖ ^ (k + 1)) :
     ∃ U ∈ 𝓝 z₀, ∃ C', ∀ z ∈ U, DifferentiableAt ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z ∧
-      ‖D ((chartAt E p).symm (Ψ z))‖ ≤ C' * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ (k + 1) ∧
-      ‖fderiv ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z‖ ≤
-        C' * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ k := by
+      ‖D ((chartAt E p).symm (Ψ z))‖ ≤ C' * ‖imCLM z‖ ^ (k + 1) ∧
+      ‖fderiv ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z‖ ≤ C' * ‖imCLM z‖ ^ k := by
   set e := chartAt E p
   have hpe : p ∈ e.source := mem_chart_source E p
   -- The `∂̄` bound on `D` read through `Ψ` in the chart.
@@ -845,6 +819,8 @@ private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
     simpa only [D', Function.comp_assoc] using hDe.comp z₀ (hΨ.contDiffAt.of_le (by simp))
   obtain ⟨U₃, hU₃s, hU₃o, hz₀U₃⟩ := _root_.mem_nhds_iff.1
     ((hD'.eventually (by simp)).and (hre.and hC₂))
+  -- The Euclidean bound is stated with `TauCeti.complexEuclideanEquivRealProd`.
+  simp only [EuclideanSpace.imCLM_apply] at hU₃s hz₀ ⊢
   obtain ⟨U', hU', C', hC'⟩ := exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le hU₃o
     (fun z hz ↦ (hU₃s hz).1.contDiffWithinAt) (fun z hz hz0 ↦ ((hU₃s hz).2.1 hz0).2)
     (fun z hz ↦ (hU₃s hz).2.2) (isCompact_singleton (x := z₀))
@@ -890,16 +866,14 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
       (N := k + 1) (by omega) hρ hρ0 hρφ hpos
   set e := chartAt E (φ x₀)
   set q := EuclideanSpace.equiv ι ℝ
-  set c₀ := complexEuclideanEquivRealProd ι
-  set z₀ := c₀.symm (q.symm x₀, 0)
+  set z₀ := ofRealCLM (q.symm x₀)
   -- At the real points `z` near `z₀`, `e⁻¹ (L⁻¹ (P z))` is a point of `φ` near `φ x₀`.
   have hΨz₀ : L.symm (P z₀) = e (φ x₀) := by
-    rw [hΨre z₀ hz₀S (by simp [z₀]), ContinuousLinearEquiv.symm_apply_apply]
-    simp [z₀, c₀]
-  have hfst : Tendsto (fun z ↦ q (c₀ z).1) (𝓝 z₀) (𝓝 x₀) := by
-    have hq : q (c₀ z₀).1 = x₀ := by simp [z₀, c₀]
-    exact hq ▸ (q.continuous.comp c₀.continuous.fst).continuousAt
-  have hre : ∀ᶠ z in 𝓝 z₀, (c₀ z).2 = 0 →
+    rw [hΨre z₀ hz₀S (imCLM_ofRealCLM _), ContinuousLinearEquiv.symm_apply_apply,
+      reCLM_ofRealCLM, ContinuousLinearEquiv.apply_symm_apply]
+  have hfst : Tendsto (fun z ↦ q (reCLM z)) (𝓝 z₀) (𝓝 x₀) :=
+    (q.continuous.comp reCLM.continuous).tendsto' z₀ x₀ (by simp [z₀])
+  have hre : ∀ᶠ z in 𝓝 z₀, imCLM z = 0 →
       ρ₀ (e.symm (L.symm (P z))) = 0 ∧ D (e.symm (L.symm (P z))) = 0 := by
     have hφe : ∀ᶠ x in 𝓝 x₀, φ x ∈ e.source :=
       (hφ.continuousOn.continuousAt (hU.mem_nhds hx₀)).eventually
@@ -909,7 +883,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     rwa [hΨre z hzS hz0, ContinuousLinearEquiv.symm_apply_apply, e.left_inv hze]
   -- `∂̄ (L⁻¹ ∘ P) = L⁻¹ ∘ ∂̄ P` is `O(‖y‖ ^ (k + 1))` on `S`.
   have hLΨ : ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv (fun z ↦ L.symm (P z)) z‖ ≤
-      ‖(L.symm : EuclideanSpace ℂ ι →L[ℂ] E)‖ * C₁ * ‖(c₀ z).2‖ ^ (k + 1) := by
+      ‖(L.symm : EuclideanSpace ℂ ι →L[ℂ] E)‖ * C₁ * ‖imCLM z‖ ^ (k + 1) := by
     filter_upwards [hSo.mem_nhds hz₀S] with z hz
     have hL := (L.symm : EuclideanSpace ℂ ι →L[ℂ] E).conjWirtingerDeriv_comp_left
       (hΨ.differentiable (by simp) z)
@@ -920,7 +894,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
   set D' := D ∘ e.symm ∘ fun z ↦ L.symm (P z)
   obtain ⟨U₃, hU₃, C', hC'⟩ := exists_norm_comp_chartAt_symm_le_of_dbarFunction_le g hD hρ hρ0
     hDbar (Ψ := fun z ↦ L.symm (P z)) ((L.symm.contDiff.restrict_scalars ℝ).comp hΨ) hΨz₀
-    (by simp [z₀, c₀]) hre hLΨ
+    (imCLM_ofRealCLM _) hre hLΨ
   -- On an open `V ∋ φ x₀`, `D = D' ∘ G`, with `G x ∈ U₃`.
   obtain ⟨V, hVs, hVo, hpV⟩ := _root_.mem_nhds_iff.1 (hGe.and (hρ0.and (hG.eventually_mem hU₃)))
   have hDG (x : M) (hx : x ∈ V) : D =ᶠ[𝓝 x] D' ∘ G :=
@@ -929,7 +903,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
   refine ⟨V, hVo, hpV, C' ^ 2 * c ^ (k + 1) + C' ^ 2 * c ^ k * K, fun x hx ↦ ?_⟩
   obtain ⟨⟨-, -, hΨ'z, -, hcz, hGd, hGK⟩, hρx, hzU₃⟩ := hVs hx
   set z := G x
-  set t := ‖(c₀ z).2‖
+  set t := ‖imCLM z‖
   obtain ⟨hD'd, hC'0, hC'1⟩ := hC' z hzU₃
   have htk (j : ℕ) : (t ^ 2) ^ j ≤ c ^ j * ρ₀ x ^ j :=
     mul_pow c (ρ₀ x) j ▸ pow_le_pow_left₀ (sq_nonneg t) hcz j
