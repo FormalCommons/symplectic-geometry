@@ -14,8 +14,6 @@ public import Mathlib.Topology.GDelta.MetrizableSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Plane
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
-import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.Geometry.Convex.FullSimplex
 import TauCeti.Analysis.Complex.SlitPlane
@@ -500,12 +498,7 @@ theorem relClass_fullSimplex_eq_neg_toHomologicalOrientation
       -((Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation
         finrank_euclideanSpace_fin p).val := by
   rw [relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart hp hσ,
-    Manifold.Orientation.toHomologicalOrientation_apply_eq_localOrientationOfOrientedChart
-      finrank_euclideanSpace_fin _ finrank_euclideanSpace_fin
-      (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin 2))) (by simp)
-      (ContinuousLinearEquiv.refl ℝ _) ?_ ?_]
-  · simpa using hasFDerivAt_id (𝕜 := ℝ) p
-  · rw [ContinuousLinearEquiv.toLinearEquiv_refl, Orientation.map_refl]
-    exact Manifold.Orientation.orientationAt_euclideanSpace 2 p
+    Manifold.Orientation.euclideanSpace_eq_model,
+    Manifold.Orientation.toHomologicalOrientation_model_apply]
 
 end TopPair
