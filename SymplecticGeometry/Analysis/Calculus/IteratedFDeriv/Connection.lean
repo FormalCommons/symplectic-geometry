@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Analysis.Normed.Module.Multilinear.InsertSum
 
 /-!
@@ -62,11 +63,31 @@ search needs on these spaces of bilinear maps; files that use the bounds switch 
 * `SymplecticGeometry.contDiffAt_iteratedConnectionFDeriv` and
   `SymplecticGeometry.contDiffOn_iteratedConnectionFDeriv`: if `f` is `C^(j + m)` and `Γ`, `A`
   are `C^(j + m - 1)` near a point (on an open set), then `∇̂ʲ f` is `Cᵐ` near it (on it).
+* `SymplecticGeometry.iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_eventuallyEq` and
+  `SymplecticGeometry.jetNormAt_iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_le`: the
+  recursion for `∇̂ʲ f - Dʲ f`, and the bound of the jet norms it gives.
+* `SymplecticGeometry.exists_jetNormAt_iteratedConnectionFDeriv_sub_iteratedFDeriv_le`: if `f` is
+  `C^r` and `Γ`, `A` are `C^(r-1)` at `z` with `(r-1)`-jet norms at most `B`, the `m`-jet norm of
+  `∇̂ʲ f - Dʲ f` at `z` is at most a constant times the `(j + m - 1)`-jet norm of `f`, for
+  `j + m ≤ r`, and its case `m = 0`,
+  `SymplecticGeometry.norm_iteratedConnectionFDeriv_sub_iteratedFDeriv_le`.
+* `SymplecticGeometry.exists_sum_norm_iteratedConnectionFDeriv_le_jetNormAt` and
+  `SymplecticGeometry.exists_jetNormAt_le_sum_norm_iteratedConnectionFDeriv`: under the same
+  hypotheses, `∑_{j ≤ r} ‖∇̂ʲ f (z)‖` and the `r`-jet norm of `f` at `z` bound each other.
+  The constants depend only on `r` and `B`.
 
 The definition and the regularity proofs follow Tau Ceti's `iteratedCovariantDeriv`,
 `iteratedCovariantDeriv_succ_eq`, `fderiv_iteratedCovariantDeriv` and
 `contDiff_iteratedCovariantDeriv`, with the Christoffel term added and the global smoothness
 replaced by smoothness at a point or on an open set.
+
+The comparison with the jet norm adapts the proof of Tau Ceti's
+`TauCeti.SeibergWitten.exists_norm_iteratedFDeriv_le_of_norm_iteratedCovariantDeriv_le`, which
+is one direction of it in the case `Γ = 0`, `F = ℂ`, `A = i b`: by induction on the order, the
+recursion is differentiated and the derivatives of the two bilinear terms are bounded by the
+Leibniz rule, here through the library's `jetNormAt_bilinear_le`. Here the induction bounds the
+jet norms of the difference `∇̂ʲ f - Dʲ f` rather than those of `Dʲ f`, which gives both
+directions at once, since the system is triangular with identity diagonal.
 
 ## References
 
@@ -81,6 +102,7 @@ public section
 noncomputable section
 
 open ContinuousLinearMap
+open scoped Topology
 open ContinuousMultilinearMap (insertSum insertSum_apply norm_insertSum_le)
 
 namespace SymplecticGeometry
@@ -316,5 +338,246 @@ theorem contDiffOn_iteratedConnectionFDeriv {s : Set E} (hs : IsOpen s) {j m : �
     ContDiffOn 𝕜 m (iteratedConnectionFDeriv Γ A j f) s := fun _ hy ↦
   (contDiffAt_iteratedConnectionFDeriv (hf.contDiffAt (hs.mem_nhds hy))
     (hΓ.contDiffAt (hs.mem_nhds hy)) (hA.contDiffAt (hs.mem_nhds hy))).contDiffWithinAt
+
+
+/-! ### Comparison with the ordinary iterated derivatives
+
+The difference `∇̂ʲ f - Dʲ f` involves only derivatives of `f` of order less than `j`. Its `m`-jet
+norm at `z` is bounded by a constant times the `(j + m - 1)`-jet norm of `f`, by induction on `j`:
+the recursion writes `∇̂ʲ⁺¹ f - Dʲ⁺¹ f` as the derivative of `∇̂ʲ f - Dʲ f` plus the two bilinear
+terms, whose jet norms the Leibniz rule bounds. Since the system is triangular with identity
+diagonal, the iterated derivatives and the jet norm then bound each other.
+-/
+
+section Comparison
+
+attribute [local instance] TauCeti.instNormedAddCommGroupBilinOp TauCeti.instNormedSpaceBilinOp
+
+/-- Near `z`, the recursion for the difference `∇̂ʲ⁺¹ f - Dʲ⁺¹ f`: it is the derivative of
+`∇̂ʲ f - Dʲ f`, uncurried, plus the connection term, minus the Christoffel term, as soon as
+`∇̂ʲ f` and `Dʲ f` are differentiable near `z`. -/
+theorem iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_eventuallyEq {j : ℕ}
+    (hN : ∀ᶠ y in 𝓝 z, DifferentiableAt 𝕜 (iteratedConnectionFDeriv Γ A j f) y)
+    (hP : ∀ᶠ y in 𝓝 z, DifferentiableAt 𝕜 (iteratedFDeriv 𝕜 j f) y) :
+    iteratedConnectionFDeriv Γ A (j + 1) f - iteratedFDeriv 𝕜 (j + 1) f =ᶠ[𝓝 z]
+      (continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E) F).symm ∘
+          fderiv 𝕜 (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f) +
+        (fun y ↦ connectionTerm 𝕜 E F j (A y) (iteratedConnectionFDeriv Γ A j f y)) -
+        fun y ↦ christoffelTerm 𝕜 E F j (Γ y) (iteratedConnectionFDeriv Γ A j f y) := by
+  filter_upwards [hN, hP] with y hNy hPy
+  rw [iteratedConnectionFDeriv_succ_eq, iteratedFDeriv_succ_eq_comp_left]
+  simp only [Pi.sub_apply, Pi.add_apply, Function.comp_apply, fderiv_sub hNy hPy,
+    LinearIsometryEquiv.map_sub]
+  abel
+
+/-- One step of the comparison: if `f` is `C^(j + m + 1)` and `Γ`, `A` are `C^(j + m)` at `z`,
+the `m`-jet norm of `∇̂ʲ⁺¹ f - Dʲ⁺¹ f` at `z` is at most the `(m + 1)`-jet norm of
+`∇̂ʲ f - Dʲ f` plus `2 ^ m (‖A‖ + j ‖Γ‖) ‖∇̂ʲ f‖`, in `m`-jet norms at `z`. -/
+theorem jetNormAt_iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_le {j m : ℕ}
+    (hf : ContDiffAt 𝕜 (j + m + 1 : ℕ) f z) (hΓ : ContDiffAt 𝕜 (j + m : ℕ) Γ z)
+    (hA : ContDiffAt 𝕜 (j + m : ℕ) A z) :
+    jetNormAt 𝕜 m (iteratedConnectionFDeriv Γ A (j + 1) f - iteratedFDeriv 𝕜 (j + 1) f) z ≤
+      jetNormAt 𝕜 (m + 1) (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f) z +
+        2 ^ m * (jetNormAt 𝕜 m A z + j * jetNormAt 𝕜 m Γ z) *
+          jetNormAt 𝕜 m (iteratedConnectionFDeriv Γ A j f) z := by
+  have hN : ContDiffAt 𝕜 (m + 1 : ℕ) (iteratedConnectionFDeriv Γ A j f) z :=
+    contDiffAt_iteratedConnectionFDeriv (by rwa [← add_assoc])
+      (by rwa [show j + (m + 1) - 1 = j + m by omega])
+      (by rwa [show j + (m + 1) - 1 = j + m by omega])
+  have hP : ContDiffAt 𝕜 (m + 1 : ℕ) (iteratedFDeriv 𝕜 j f) z :=
+    hf.iteratedFDeriv_right (by push_cast; exact le_of_eq (by ring))
+  have hNm : ContDiffAt 𝕜 m (iteratedConnectionFDeriv Γ A j f) z := hN.of_le (by simp)
+  have hΓm : ContDiffAt 𝕜 m Γ z := hΓ.of_le (by simp)
+  have hAm : ContDiffAt 𝕜 m A z := hA.of_le (by simp)
+  have hX : ContDiffAt 𝕜 m ((continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E)
+      F).symm ∘ fderiv 𝕜 (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f)) z :=
+    (continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E)
+      F).symm.contDiff.contDiffAt.comp z ((hN.sub hP).fderiv_right (by simp))
+  have hY : ContDiffAt 𝕜 m
+      (fun y ↦ connectionTerm 𝕜 E F j (A y) (iteratedConnectionFDeriv Γ A j f y)) z :=
+    ((connectionTerm 𝕜 E F j).contDiff.contDiffAt.comp z hAm).clm_apply hNm
+  have hZ : ContDiffAt 𝕜 m
+      (fun y ↦ christoffelTerm 𝕜 E F j (Γ y) (iteratedConnectionFDeriv Γ A j f y)) z :=
+    ((christoffelTerm 𝕜 E F j).contDiff.contDiffAt.comp z hΓm).clm_apply hNm
+  have hXb : jetNormAt 𝕜 m ((continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (j + 1) ↦ E)
+      F).symm ∘ fderiv 𝕜 (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f)) z ≤
+      jetNormAt 𝕜 (m + 1) (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f) z :=
+    (jetNormAt_linearIsometryEquiv_comp _ m _ z).trans_le (jetNormAt_fderiv_le m _ z)
+  have hYb := (jetNormAt_bilinear_le _ hAm hNm).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by positivity)
+      (norm_connectionTerm_le j)) (jetNormAt_nonneg _ _ _)) (jetNormAt_nonneg _ _ _))
+  have hZb := (jetNormAt_bilinear_le _ hΓm hNm).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (norm_christoffelTerm_le j) (by positivity)) (jetNormAt_nonneg _ _ _))
+      (jetNormAt_nonneg _ _ _))
+  rw [jetNormAt_congr_of_eventuallyEq m
+    (iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_eventuallyEq
+      ((hN.eventually (by simp)).mono fun _ h ↦ h.differentiableAt (by simp))
+      ((hP.eventually (by simp)).mono fun _ h ↦ h.differentiableAt (by simp)))]
+  have := (jetNormAt_sub_le (f := _ + _) (hX.add hY) hZ).trans
+    (add_le_add_left (jetNormAt_add_le hX hY) _)
+  linarith
+
+/-- If `f` is `C^r` at `z` and `Γ`, `A` are `C^(r-1)` at `z` with `(r-1)`-jet norms at most `B`,
+then for `j + m ≤ r` the `m`-jet norm of `∇̂ʲ f - Dʲ f` at `z` is at most `C` times the
+`(j + m - 1)`-jet norm of `f` at `z`, for a constant `C ≥ 0` depending only on `r`, `B` and
+`j`. -/
+theorem exists_jetNormAt_iteratedConnectionFDeriv_sub_iteratedFDeriv_le (r : ℕ) (B : ℝ)
+    (j : ℕ) :
+    ∃ C, 0 ≤ C ∧ ∀ (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F) (f : E → F)
+      (z : E) (m : ℕ), j + m ≤ r → ContDiffAt 𝕜 r f z → ContDiffAt 𝕜 (r - 1 : ℕ) Γ z →
+      ContDiffAt 𝕜 (r - 1 : ℕ) A z → jetNormAt 𝕜 (r - 1) Γ z ≤ B →
+      jetNormAt 𝕜 (r - 1) A z ≤ B →
+      jetNormAt 𝕜 m (iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f) z ≤
+        C * jetNormAt 𝕜 (j + m - 1) f z := by
+  induction j with
+  | zero =>
+    refine ⟨0, le_rfl, fun Γ A f z m _ _ _ _ _ _ ↦ ?_⟩
+    rw [iteratedConnectionFDeriv_zero, ← iteratedFDeriv_zero_eq_comp, sub_self,
+      jetNormAt_zero_fun, zero_mul]
+  | succ j ih =>
+    obtain ⟨C, hC0, hC⟩ := ih
+    refine ⟨C + 2 ^ r * (1 + j) * max B 0 * (C + 1), by positivity,
+      fun Γ A f z m hjm hf hΓ hA hΓB hAB ↦ ?_⟩
+    have hf' : ContDiffAt 𝕜 (j + m + 1 : ℕ) f z := hf.of_le (by exact_mod_cast (by omega))
+    have hΓ' : ContDiffAt 𝕜 (j + m : ℕ) Γ z := hΓ.of_le (by exact_mod_cast (by omega))
+    have hA' : ContDiffAt 𝕜 (j + m : ℕ) A z := hA.of_le (by exact_mod_cast (by omega))
+    have hstep := jetNormAt_iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_le hf' hΓ' hA'
+    have h1 := hC Γ A f z (m + 1) (by omega) hf hΓ hA hΓB hAB
+    have h2 := hC Γ A f z m (by omega) hf hΓ hA hΓB hAB
+    rw [show j + (m + 1) - 1 = j + m by omega] at h1
+    rw [show j + 1 + m - 1 = j + m by omega]
+    set J := jetNormAt 𝕜 (j + m) f z
+    -- the `m`-jet norm of `∇̂ʲ f`
+    have hNb : jetNormAt 𝕜 m (iteratedConnectionFDeriv Γ A j f) z ≤ (C + 1) * J := by
+      have hPm : ContDiffAt 𝕜 m (iteratedFDeriv 𝕜 j f) z :=
+        hf'.iteratedFDeriv_right (by push_cast; exact le_of_eq_of_le (by ring) le_self_add)
+      have hNm : ContDiffAt 𝕜 m (iteratedConnectionFDeriv Γ A j f) z :=
+        contDiffAt_iteratedConnectionFDeriv (hf'.of_le (by simp))
+          (hΓ'.of_le (by exact_mod_cast (by omega))) (hA'.of_le (by exact_mod_cast (by omega)))
+      have h3 := jetNormAt_add_le (f := iteratedConnectionFDeriv Γ A j f - iteratedFDeriv 𝕜 j f)
+        (hNm.sub hPm) hPm
+      rw [sub_add_cancel] at h3
+      have h4 : jetNormAt 𝕜 (j + m - 1) f z ≤ J := jetNormAt_mono f z (by omega)
+      have h5 := jetNormAt_iteratedFDeriv_le (𝕜 := 𝕜) j m f z
+      nlinarith
+    have hAb : jetNormAt 𝕜 m A z ≤ max B 0 :=
+      ((jetNormAt_mono A z (by omega)).trans hAB).trans (le_max_left _ _)
+    have hΓb : jetNormAt 𝕜 m Γ z ≤ max B 0 :=
+      ((jetNormAt_mono Γ z (by omega)).trans hΓB).trans (le_max_left _ _)
+    have h2r : (2 : ℝ) ^ m ≤ 2 ^ r := pow_le_pow_right₀ (by norm_num) (by omega)
+    have h6 : 2 ^ m * (jetNormAt 𝕜 m A z + j * jetNormAt 𝕜 m Γ z) ≤
+        2 ^ r * (1 + j) * max B 0 := by
+      have : jetNormAt 𝕜 m A z + j * jetNormAt 𝕜 m Γ z ≤ (1 + j) * max B 0 := by
+        nlinarith [jetNormAt_nonneg (𝕜 := 𝕜) m Γ z, (Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
+      calc _ ≤ 2 ^ r * ((1 + j) * max B 0) :=
+            mul_le_mul h2r this (add_nonneg (jetNormAt_nonneg _ _ _)
+              (mul_nonneg (Nat.cast_nonneg j) (jetNormAt_nonneg _ _ _))) (by positivity)
+        _ = _ := by ring
+    have h7 := mul_le_mul h6 hNb (jetNormAt_nonneg _ _ _) (by positivity)
+    nlinarith
+
+/-- **Iterated derivatives for a connection differ from the ordinary ones by lower order
+terms.** There is a constant `C`, depending only on `r` and `B`, such that for every `j ≤ r`, if
+`f` is `C^r` at `z` and `Γ`, `A` are `C^(r-1)` at `z` with `(r-1)`-jet norms at most `B`, then
+`‖∇̂ʲ f (z) - Dʲ f (z)‖` is at most `C` times the `(j - 1)`-jet norm of `f` at `z`. (For `j = 0`
+the left side vanishes.) -/
+theorem norm_iteratedConnectionFDeriv_sub_iteratedFDeriv_le (r : ℕ) (B : ℝ) :
+    ∃ C, ∀ j ≤ r, ∀ (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F) (f : E → F)
+      (z : E), ContDiffAt 𝕜 r f z → ContDiffAt 𝕜 (r - 1 : ℕ) Γ z →
+      ContDiffAt 𝕜 (r - 1 : ℕ) A z → jetNormAt 𝕜 (r - 1) Γ z ≤ B →
+      jetNormAt 𝕜 (r - 1) A z ≤ B →
+      ‖iteratedConnectionFDeriv Γ A j f z - iteratedFDeriv 𝕜 j f z‖ ≤
+        C * jetNormAt 𝕜 (j - 1) f z := by
+  choose C hC0 hC using exists_jetNormAt_iteratedConnectionFDeriv_sub_iteratedFDeriv_le
+    (𝕜 := 𝕜) (E := E) (F := F) r B
+  refine ⟨∑ j ∈ Finset.range (r + 1), C j, fun j hj Γ A f z hf hΓ hA hΓB hAB ↦ ?_⟩
+  have h := hC j Γ A f z 0 (by omega) hf hΓ hA hΓB hAB
+  rw [jetNormAt_zero, Pi.sub_apply, add_zero] at h
+  exact h.trans (mul_le_mul_of_nonneg_right
+    (Finset.single_le_sum (fun i _ ↦ hC0 i) (Finset.mem_range_succ_iff.2 hj))
+    (jetNormAt_nonneg _ _ _))
+
+/-- **The iterated derivatives for a connection are bounded by the jet norm.** There is a
+constant `C`, depending only on `r` and `B`, such that if `f` is `C^r` at `z` and `Γ`, `A` are
+`C^(r-1)` at `z` with `(r-1)`-jet norms at most `B`, then `∑_{j ≤ r} ‖∇̂ʲ f (z)‖` is at most
+`C` times the `r`-jet norm of `f` at `z`. -/
+theorem exists_sum_norm_iteratedConnectionFDeriv_le_jetNormAt (r : ℕ) (B : ℝ) :
+    ∃ C, ∀ (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F) (f : E → F) (z : E),
+      ContDiffAt 𝕜 r f z → ContDiffAt 𝕜 (r - 1 : ℕ) Γ z → ContDiffAt 𝕜 (r - 1 : ℕ) A z →
+      jetNormAt 𝕜 (r - 1) Γ z ≤ B → jetNormAt 𝕜 (r - 1) A z ≤ B →
+      ∑ j ∈ Finset.range (r + 1), ‖iteratedConnectionFDeriv Γ A j f z‖ ≤
+        C * jetNormAt 𝕜 r f z := by
+  obtain ⟨C, hC⟩ := norm_iteratedConnectionFDeriv_sub_iteratedFDeriv_le (𝕜 := 𝕜) (E := E)
+    (F := F) r B
+  refine ⟨(r + 1) * (1 + max C 0), fun Γ A f z hf hΓ hA hΓB hAB ↦ ?_⟩
+  calc ∑ j ∈ Finset.range (r + 1), ‖iteratedConnectionFDeriv Γ A j f z‖
+      ≤ ∑ _j ∈ Finset.range (r + 1), (1 + max C 0) * jetNormAt 𝕜 r f z := by
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        have hjr : j ≤ r := Finset.mem_range_succ_iff.1 hj
+        have h1 := hC j hjr Γ A f z hf hΓ hA hΓB hAB
+        have h2 : jetNormAt 𝕜 (j - 1) f z ≤ jetNormAt 𝕜 r f z := jetNormAt_mono f z (by omega)
+        have h3 := norm_iteratedFDeriv_le_jetNormAt (𝕜 := 𝕜) hjr f z
+        have h4 := norm_le_norm_add_norm_sub' (iteratedConnectionFDeriv Γ A j f z)
+          (iteratedFDeriv 𝕜 j f z)
+        have h5 : C * jetNormAt 𝕜 (j - 1) f z ≤ max C 0 * jetNormAt 𝕜 r f z :=
+          mul_le_mul (le_max_left _ _) h2 (jetNormAt_nonneg _ _ _) (le_max_right _ _)
+        linarith
+    _ = (r + 1) * (1 + max C 0) * jetNormAt 𝕜 r f z := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        push_cast
+        ring
+
+/-- **The jet norm is bounded by the iterated derivatives for a connection.** There is a
+constant `C`, depending only on `r` and `B`, such that if `f` is `C^r` at `z` and `Γ`, `A` are
+`C^(r-1)` at `z` with `(r-1)`-jet norms at most `B`, then the `r`-jet norm of `f` at `z` is at
+most `C` times `∑_{j ≤ r} ‖∇̂ʲ f (z)‖`. -/
+theorem exists_jetNormAt_le_sum_norm_iteratedConnectionFDeriv (r : ℕ) (B : ℝ) :
+    ∃ C, ∀ (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F) (f : E → F) (z : E),
+      ContDiffAt 𝕜 r f z → ContDiffAt 𝕜 (r - 1 : ℕ) Γ z → ContDiffAt 𝕜 (r - 1 : ℕ) A z →
+      jetNormAt 𝕜 (r - 1) Γ z ≤ B → jetNormAt 𝕜 (r - 1) A z ≤ B →
+      jetNormAt 𝕜 r f z ≤
+        C * ∑ j ∈ Finset.range (r + 1), ‖iteratedConnectionFDeriv Γ A j f z‖ := by
+  obtain ⟨C, hC⟩ := norm_iteratedConnectionFDeriv_sub_iteratedFDeriv_le (𝕜 := 𝕜) (E := E)
+    (F := F) r B
+  set C₁ := max C 0
+  have hC₁ : 0 ≤ C₁ := le_max_right _ _
+  refine ⟨(2 + C₁) ^ r, fun Γ A f z hf hΓ hA hΓB hAB ↦ ?_⟩
+  set S : ℕ → ℝ := fun k ↦ ∑ j ∈ Finset.range (k + 1), ‖iteratedConnectionFDeriv Γ A j f z‖
+  -- the triangular system, solved order by order
+  suffices h : ∀ k ≤ r, jetNormAt 𝕜 k f z ≤ (2 + C₁) ^ k * S k from h r le_rfl
+  intro k
+  induction k with
+  | zero =>
+    intro _
+    simp [S, jetNormAt_zero]
+  | succ k ih =>
+    intro hk
+    have hJk := ih (by omega)
+    have hK : 1 ≤ (2 + C₁) ^ k := one_le_pow₀ (by linarith)
+    set n := ‖iteratedConnectionFDeriv Γ A (k + 1) f z‖
+    have hn : 0 ≤ n := norm_nonneg _
+    have hD : ‖iteratedFDeriv 𝕜 (k + 1) f z‖ ≤ n + C₁ * jetNormAt 𝕜 k f z := by
+      have h1 := hC (k + 1) hk Γ A f z hf hΓ hA hΓB hAB
+      rw [Nat.add_sub_cancel] at h1
+      have h2 := norm_le_norm_add_norm_sub' (iteratedFDeriv 𝕜 (k + 1) f z)
+        (iteratedConnectionFDeriv Γ A (k + 1) f z)
+      rw [norm_sub_rev] at h2
+      have h3 : C * jetNormAt 𝕜 k f z ≤ C₁ * jetNormAt 𝕜 k f z :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (jetNormAt_nonneg _ _ _)
+      linarith
+    have hJ : jetNormAt 𝕜 (k + 1) f z =
+        jetNormAt 𝕜 k f z + ‖iteratedFDeriv 𝕜 (k + 1) f z‖ := by
+      simp only [jetNormAt_def, Finset.sum_range_succ _ (k + 1)]
+    have hSk : S (k + 1) = S k + n := Finset.sum_range_succ _ (k + 1)
+    have h1 : (1 + C₁) * jetNormAt 𝕜 k f z ≤ (1 + C₁) * ((2 + C₁) ^ k * S k) :=
+      mul_le_mul_of_nonneg_left hJk (by linarith)
+    have h2 : n ≤ (2 + C₁) ^ k * n := le_mul_of_one_le_left hn hK
+    have h3 : 0 ≤ (2 + C₁) ^ k * S k := by positivity
+    have h4 : 0 ≤ (1 + C₁) * ((2 + C₁) ^ k * n) := by positivity
+    rw [hJ, hSk, pow_succ]
+    nlinarith
+
+end Comparison
 
 end SymplecticGeometry
