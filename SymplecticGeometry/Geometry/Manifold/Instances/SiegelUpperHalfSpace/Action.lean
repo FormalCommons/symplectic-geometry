@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
-import TauCeti.Analysis.Matrix.BlockFractionalLinear
-import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
+import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Analytic
 
 /-!
 # The action of the real symplectic group on the Siegel upper half space is smooth
@@ -28,20 +27,15 @@ Siegel manifold says.
 
 ## Main results
 
-* `TauCeti.contDiffAt_uncurry_siegelAction`: the map `(M, Ω) ↦ (A Ω + B) (C Ω + D)⁻¹`, from real
-  block matrices and complex matrices to complex matrices, is smooth over `ℝ` at every pair where
-  `C Ω + D` is invertible.
-* `TauCeti.SiegelUpperHalfSpace.contMDiffSMul_GLSymplectic`: the action of `GLSymplectic (Fin g) ℝ`
-  on `SiegelUpperHalfSpace g` is smooth.
-* `TauCeti.SiegelUpperHalfSpace.contMDiff_GLSymplectic_smul`: for every point `Z`, the orbit map
-  `Ψ ↦ Ψ • Z` is smooth, in particular the orbit map of `basePoint = i·1`.
+* `TauCeti.SiegelUpperHalfSpace.instContMDiffSMulGLSymplectic`: the action of
+  `GLSymplectic (Fin g) ℝ` on `SiegelUpperHalfSpace g` is smooth. In particular, for every point
+  `Z`, the orbit map `Ψ ↦ Ψ • Z` is smooth by `ContMDiffSMul.contMDiff_smul_const Z`; for
+  `Z = basePoint = i·1` this is the smoothness of the orbit map of the base point.
 
-The entrywise analyticity of the fractional linear map is Tau Ceti's
-`AnalyticAt.matrix_blockFractionalLinear_apply`, applied here over `ℝ` with the block matrix as a
-variable, where Tau Ceti's `TauCeti.analyticAt_siegelAction` applies it over `ℂ` with the block
-matrix fixed. The smoothness of the action then follows the proof of Tau Ceti's
-`TauCeti.Lie.instContMDiffSMulSymplecticGroup`: compose a smooth map of matrices with the smooth
-inclusion of the group into the matrices.
+The proof follows Tau Ceti's `TauCeti.Lie.instContMDiffSMulSymplecticGroup`: compose a smooth map
+of matrices, here the real analytic map `TauCeti.analyticAt_uncurry_siegelAction`
+(`Analysis/Complex/SiegelUpperHalfSpace/Analytic.lean`), with the smooth inclusion of the group
+into the matrices.
 
 ## References
 
@@ -61,26 +55,6 @@ namespace TauCeti
 
 variable {g : ℕ}
 
-/-- The fractional linear map `(M, Ω) ↦ (A Ω + B) (C Ω + D)⁻¹` of a real block matrix
-`M = [[A, B], [C, D]]` and a complex matrix `Ω` is smooth over `ℝ`, of every order, as a function
-of the pair, at every pair where `C Ω + D` is invertible. -/
-theorem contDiffAt_uncurry_siegelAction {M : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ}
-    {Ω : Matrix (Fin g) (Fin g) ℂ} (h : IsUnit (siegelFactor M Ω).det) {k : WithTop ℕ∞} :
-    ContDiffAt ℝ k (Function.uncurry siegelAction) (M, Ω) := by
-  rw [siegelFactor_eq_blockDenom] at h
-  refine Matrix.contDiffAt_linftyOp_iff.2 fun i j ↦ ?_
-  simp_rw [Function.uncurry_def, siegelAction_eq_blockFractionalLinear]
-  refine (AnalyticAt.matrix_blockFractionalLinear_apply (𝕜 := ℝ)
-    (G := fun p : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ ↦
-      p.1.map ((↑) : ℝ → ℂ)) (fun a b ↦ ?_) (fun a b ↦ ?_) h.ne_zero i j).contDiffAt
-  · have hfst := (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℝ a b).comp
-      (LinearMap.fst ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
-        (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
-    exact (Complex.ofRealCLM.analyticAt _).comp hfst
-  · exact (LinearMap.toContinuousLinearMap ((entryLinearMap ℝ ℂ a b).comp
-      (LinearMap.snd ℝ (Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ)
-        (Matrix (Fin g) (Fin g) ℂ)))).analyticAt (M, Ω)
-
 namespace SiegelUpperHalfSpace
 
 /-- The model space of the Siegel upper half space: the complex symmetric matrices. -/
@@ -94,7 +68,7 @@ local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplect
 /-- **The action of the real symplectic group on the Siegel upper half space is smooth**, for
 Tau Ceti's closed-subgroup charts on `GLSymplectic (Fin g) ℝ` and the real manifold structure of
 the Siegel upper half space. -/
-theorem contMDiffSMul_GLSymplectic :
+instance instContMDiffSMulGLSymplectic :
     ContMDiffSMul 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, 𝒮 g) ∞
       (GLSymplectic (Fin g) ℝ) (SiegelUpperHalfSpace g) where
   contMDiff_smul := by
@@ -110,18 +84,9 @@ theorem contMDiffSMul_GLSymplectic :
       exact ((Units.contMDiff_val.comp
         (Lie.symplecticEmbeddedData (Fin g) ℝ).contMDiff_subtypeVal).comp contMDiff_fst).prodMk
         (contMDiff_coe.comp contMDiff_snd)
-    exact (contDiffAt_uncurry_siegelAction
-      (SiegelUpperHalfSpace.isUnit_det_siegelFactor
-        (Subgroup.inclusion (GSpPos.GLSymplectic_le_GSpPos (Fin g) ℝ) p.1) p.2)).contMDiffAt.comp
-      p (hpair p)
-
-/-- For every point `Z` of the Siegel upper half space, the orbit map `Ψ ↦ Ψ • Z` of the real
-symplectic group is smooth, for Tau Ceti's closed-subgroup charts on `GLSymplectic (Fin g) ℝ`. -/
-theorem contMDiff_GLSymplectic_smul (Z : SiegelUpperHalfSpace g) :
-    ContMDiff 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, 𝒮 g) ∞
-      fun Ψ : GLSymplectic (Fin g) ℝ ↦ Ψ • Z :=
-  haveI := contMDiffSMul_GLSymplectic (g := g)
-  contMDiff_id.smul contMDiff_const
+    exact (analyticAt_uncurry_siegelAction (SiegelUpperHalfSpace.isUnit_det_siegelFactor
+      (Subgroup.inclusion (GSpPos.GLSymplectic_le_GSpPos (Fin g) ℝ) p.1) p.2)).contDiffAt
+      |>.contMDiffAt.comp p (hpair p)
 
 end SiegelUpperHalfSpace
 
