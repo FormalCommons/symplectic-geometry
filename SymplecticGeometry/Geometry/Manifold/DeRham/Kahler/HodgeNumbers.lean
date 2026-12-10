@@ -39,6 +39,9 @@ structure only on a compact Kähler manifold: conjugation maps `H^{p,q}` onto `H
 (`TauCeti.complexDeRhamCohomology.map_conj_hodgePiece`), and Mathlib's `rank_eq_of_equiv_equiv`
 compares the dimensions of spaces related by a semilinear bijection.
 
+The Hodge numbers here are dimensions of subspaces of de Rham cohomology, not of the Dolbeault
+groups of [Demailly2012], Theorem (8.5) and (8.12); the two are not compared.
+
 ## Main results
 
 * `TauCeti.complexDeRhamCohomology.finrank_hodgePiece_symm`: `h^{p,q} = h^{q,p}`.
