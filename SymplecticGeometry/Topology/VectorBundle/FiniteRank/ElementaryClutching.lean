@@ -81,22 +81,18 @@ theorem nonempty_iso_clutching_idAddIso_trans [ParacompactSpace X] [R1Space X]
     (f : E.circlePullback ≅ E.circlePullback) (n : E.circlePullback ⟶ E.circlePullback)
     (hn : n ≫ n = 0) :
     Nonempty (E.clutching (idAddIso n hn ≪≫ f) ≅ E.clutching f) := by
-  have : IsIso (segmentHom f.hom (idAddIso n hn ≪≫ f).hom) := by
-    refine (isIso_iff_bijective _).2 fun b ↦ ?_
-    -- At time `s`, the fibre map is `f ∘ (1 + s n)`.
-    have he : (segmentHom f.hom (idAddIso n hn ≪≫ f).hom).fiberMap b =
-        (f.hom.fiberMap (b.1.1, b.2)).comp
-          (.id 𝕜 _ + algebraMap ℝ 𝕜 b.1.2 • n.fiberMap (b.1.1, b.2)) := by
-      rw [fiberMap_segmentHom, Iso.trans_hom, fiberMap_comp, idAddIso_hom, fiberMap_add,
-        fiberMap_id]
-      ext v : 1
-      simp only [add_apply, smul_apply,
-        ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, map_add, map_smul]
-      module
-    rw [he, ContinuousLinearMap.coe_comp, ← toContinuousLinearMap_isoFiberEquiv,
-      ← ContinuousLinearMap.one_def]
-    exact (isoFiberEquiv f _).bijective.comp (ContinuousLinearEquiv.unitsEquiv 𝕜 _
-      (isUnit_one_add_smul_fiberMap n hn _ _).unit).bijective
+  have : IsIso (segmentHom f.hom (idAddIso n hn ≪≫ f).hom ≫ (pullbackForgetTimeIso f).inv) :=
+      (isIso_iff_isUnit_fiberMap _).2 fun b ↦ by
+    -- At time `s`, the fibre map is `f⁻¹ ∘ ((1 - s) f + s f ∘ (1 + n)) = 1 + s n`.
+    rw [fiberMap_comp, pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime,
+      fiberMap_segmentHom, Iso.trans_hom, fiberMap_comp, idAddIso_hom, fiberMap_add, fiberMap_id,
+      ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_smul,
+      fiberMap_hom_inv_id, ← ContinuousLinearMap.comp_assoc, fiberMap_hom_inv_id,
+      ContinuousLinearMap.id_comp, ← ContinuousLinearMap.one_def, smul_add, ← add_assoc,
+      ← add_smul, sub_add_cancel, one_smul]
+    exact isUnit_one_add_smul_fiberMap n hn _ _
+  have := IsIso.of_isIso_comp_right (segmentHom f.hom (idAddIso n hn ≪≫ f).hom)
+    (pullbackForgetTimeIso f).inv
   exact (E.nonempty_iso_clutching_of_homotopic (asIso (segmentHom f.hom (idAddIso n hn ≪≫ f).hom))
     (fiberMap_segmentHom_zero _ _) (fiberMap_segmentHom_one _ _)).map Iso.symm
 
