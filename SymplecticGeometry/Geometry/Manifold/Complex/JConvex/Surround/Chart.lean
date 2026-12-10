@@ -997,7 +997,11 @@ isomorphisms, smooth in tangent coordinates along the model disc `ι₀ = modelD
 `A x ∘ dι₀ x = dι x`. Then for every open neighbourhood `O` of the image of `ι` and every `N`
 there is a smooth partial diffeomorphism `Φ` from `ℂᵏ × ℂᵐ` to `M` whose source contains the core
 `ι₀ (ℝᵏ)`, with target in `O`, `Φ (ι₀ x) = ι x` and `dΦ (ι₀ x) = A x` for all `x`, which is
-holomorphic to order `N` along the core, `SymplecticGeometry.IsHolomorphicToOrderAlongCore`. -/
+holomorphic to order `N` along the core, `SymplecticGeometry.IsHolomorphicToOrderAlongCore`.
+Cieliebak–Eliashberg's Proposition 5.55 extends any map of a totally real submanifold of half
+dimension into a Stein manifold. This theorem takes instead the core `ℝᵏ` of `ℂᵏ × ℂᵐ`, of any
+dimension `k`, mapped into any complex manifold, with a prescribed complex-linear differential
+along it, and gives a diffeomorphism near it; the two statements are not comparable. -/
 theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
     (hι : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
     (hιi : Topology.IsInducing ι)
