@@ -469,6 +469,75 @@ Weinstein1978.
   itself was not read.
 - **Issue:** #16176.
 
+### Real first Chern classes are Chern–Weil de Rham classes
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, its convention that real
+  cohomology is de Rham cohomology, and *Chern class criterion for
+  compatible symplectic forms*, which uses the first Chern classes of $TF$
+  and of the vertical bundle only through their images in real cohomology.
+- **Difference:** the page takes the image of the integral first Chern class
+  in real cohomology and reads it as a de Rham class. The library does not
+  define its real first Chern class as the image of the integral one: it
+  defines it directly as a de Rham class by Chern–Weil. For a principal
+  circle bundle it is $-(2\pi)^{-1}$ times the class of the curvature
+  of any connection form (`SymplecticGeometry.realFirstChernClass`); for a
+  complex line bundle with a Hermitian metric it is that class of the
+  bundle of unitary frames
+  (`Bundle.ContMDiffRiemannianMetric.realFirstChernClass`); and for a
+  symplectic vector bundle it is the class of the complex bundle given by a
+  tamed complex structure
+  (`SymplecticGeometry.Bundle.ContMDiffTwoForm.IsNondegenerate.realFirstChernClass`,
+  and `TauCeti.SmoothTwoForm.IsNondegenerate.realFirstChernClass` for a
+  tangent bundle such as $TF$). The vertical class of the milestone is
+  `TauCeti.MapFiber.Atlas.realFirstChernClass_vertical`.
+  The page's real $c_1$ is this Chern–Weil class, so the milestone, which
+  is stated in de Rham cohomology, needs no translation. Over a closed
+  oriented surface the integral of the class is the first Chern number
+  (`Bundle.ContMDiffRiemannianMetric.integral_realFirstChernClass`, and
+  `SymplecticGeometry.Bundle.ContMDiffComplexStructure.integral_realFirstChernClass`
+  for the class of a complex vector bundle, which is behind the vertical
+  class and that of $TF$).
+  A sign enters only when the class is compared with Tau Ceti's integral
+  classes. In the plane, Tau Ceti's local orientation is minus the class of
+  the positively oriented standard 2-simplex
+  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, which is
+  about `fullSimplex 2` in `EuclideanSpace ℝ (Fin 2)` only). Hence Tau
+  Ceti's fundamental class of an oriented surface, and its Thom and Euler
+  classes of a complex line bundle, among them `TauCeti.firstChernClass`,
+  are the negatives of the classical ones; a Chern number, which pairs two
+  such classes, is the classical one. The sign in other dimensions was not
+  compared, and this entry claims nothing about it. The de Rham homomorphism
+  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
+  minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
+  `TauCeti.complexEulerClass`
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  main results of
+  `Geometry/Manifold/VectorBundle/Hermitian/ChernWeil.lean`, all in the
+  namespace `SymplecticGeometry.Bundle`, prove this identity in the
+  following cases, not yet for every line bundle: for every line bundle
+  over a closed connected oriented surface
+  (`deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`, whose
+  numerical form is the integral identity above), for pull-backs and
+  descent along them (`deRhamHom_realFirstChernClass_pullback_eq_neg`,
+  `deRhamHom_realFirstChernClass_eq_neg_of_pullback`), over a base that a
+  surface maps to by a homotopy equivalence
+  (`deRhamHom_realFirstChernClass_eq_neg_of_homotopyEquiv`), for every line
+  bundle over $\mathbb{CP}^N$
+  (`deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`), and for
+  pull-backs of `Projectivization.twistCore 1`
+  (`deRhamHom_realFirstChernClass_eq_neg`). The same sign, from the plane,
+  enters the comparison with Tau Ceti's dual class of a codimension-two
+  submanifold, as in the entry *Sign of the exceptional class in the class
+  of the blowup form* below.
+  `DESIGN.md` gives the reason for the choice (*Departures from the plan's
+  advice*, *Real Chern classes*): the Chern–Weil class is defined over every
+  Hausdorff $\sigma$-compact base and comes with a curvature form that
+  represents it.
+- **Compared with:** the plan alone.
+- **Issue:** #16167.
+
 ### The flux group is the set of fluxes of smooth loops
 
 - **Kind:** `difference`.
