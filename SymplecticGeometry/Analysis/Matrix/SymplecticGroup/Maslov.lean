@@ -9,11 +9,11 @@ public import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.FundamentalGrou
 public import SymplecticGeometry.Topology.Algebra.SymplecticGroup
 public import TauCeti.Analysis.Complex.NormalizedDeterminant
 public import TauCeti.Topology.Homotopy.Path
-public import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
 public import TauCeti.Geometry.Lie.Subgroup.Unitary.Determinant
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Topology.Algebra.Group.Basic
 import SymplecticGeometry.Analysis.Matrix.Polar.GLSymplectic
+import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Realify
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.Topology.Algebra.Matrix.Realify
