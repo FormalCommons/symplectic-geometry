@@ -343,15 +343,15 @@ theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul {f : M → N}
   exact (mfderiv_comp_apply_of_eq (1 : G) hf horbit (by simp) ξ).symm
 
 /-- **A left action by the maps of a right action has its fundamental vector fields.** If `G`
-acts on `M` on the left and on the right by the same maps, `g • x = op g • x` for every `g`,
-then the fundamental vector field of `ξ` for the left action is the right fundamental vector
-field of `ξ`. -/
+acts on `M` on the left and on the right by the same maps, `op g • x = g • x` for every `g`
+(`IsCentralScalar G M`), then the fundamental vector field of `ξ` for the left action is the
+right fundamental vector field of `ξ`. -/
 theorem fundamentalVectorField_eq_rightFundamentalVectorField [MulAction G M]
-    (hop : ∀ (g : G) (x : M), g • x = op g • x) (ξ : GroupLieAlgebra I G) :
+    [IsCentralScalar G M] (ξ : GroupLieAlgebra I G) :
     fundamentalVectorField I' ξ =
       (rightFundamentalVectorField I' ξ : ∀ x : M, TangentSpace I' x) := by
   funext x
-  have h : (fun g : G ↦ g • x) = fun g ↦ op g • x := funext fun g ↦ hop g x
+  have h : (fun g : G ↦ g • x) = fun g ↦ op g • x := funext fun g ↦ (op_smul_eq_smul g x).symm
   rw [fundamentalVectorField_apply, rightFundamentalVectorField_apply, h]
   -- the two sides differ only in the point `1 • x` or `x` whose tangent space, `E'`, holds them
   rfl

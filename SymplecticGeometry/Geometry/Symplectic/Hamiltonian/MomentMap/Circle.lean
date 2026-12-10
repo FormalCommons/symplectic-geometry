@@ -42,7 +42,7 @@ Separately, for the same reason the cocycle of any map `μ` to the dual of the L
 `TauCeti.SmoothTwoForm.IsMomentMap.existsUnique_isSymplectic_mpullback_eq_mpullback`.
 
 Moment maps are stated for left actions, while principal circle bundles carry a right action. A
-left action of `Circle` by the same maps, `z • x = op z • x`, has the right fundamental vector
+left action of `Circle` by the same maps, `op z • x = z • x`, has the right fundamental vector
 fields (`TauCeti.fundamentalVectorField_eq_rightFundamentalVectorField`). So if the right
 fundamental vector field of `ξ₁` is a Hamiltonian vector field of a smooth `f`, then
 `x ↦ f x • ξ₁*` is a moment map of that left action, where `ξ₁* = circlePeriodOneCoord` is the
@@ -211,21 +211,19 @@ end TauCeti.SmoothTwoForm.IsMomentMap
 
 namespace TauCeti.SmoothTwoForm.IsHamiltonianVectorField
 
-open MulOpposite
-
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] [MulAction Circle M] [ContMDiffSMul (𝓡 1) I ∞ Circle M]
-  [MulAction Circleᵐᵒᵖ M] {σ : SmoothTwoForm I M} {f : M → ℝ}
+  [MulAction Circleᵐᵒᵖ M] [IsCentralScalar Circle M] {σ : SmoothTwoForm I M} {f : M → ℝ}
 
 /-- **A Hamiltonian right circle action has a moment map.** Let `Circle` act on `M` on the right,
-and on the left by the same maps, `z • x = op z • x`. If the right fundamental vector field of the
-period-one generator `ξ₁` is a Hamiltonian vector field of a smooth function `f` for `σ`, in Tau
-Ceti's sign `ι_X σ = d f`, then `x ↦ f x • ξ₁*` is a moment map of the left action, where `ξ₁*` is
-the coordinate `circlePeriodOneCoord` along `ξ₁`. -/
+and on the left by the same maps, `op z • x = z • x` (`IsCentralScalar Circle M`). If the right
+fundamental vector field of the period-one generator `ξ₁` is a Hamiltonian vector field of a
+smooth function `f` for `σ`, in Tau Ceti's sign `ι_X σ = d f`, then `x ↦ f x • ξ₁*` is a moment
+map of the left action, where `ξ₁*` is the coordinate `circlePeriodOneCoord` along `ξ₁`. -/
 theorem isMomentMap_smul_circlePeriodOneCoord
     (hH : σ.IsHamiltonianVectorField f (rightFundamentalVectorField I circlePeriodOneGenerator))
-    (hop : ∀ (z : Circle) (x : M), z • x = op z • x) (hf : ContMDiff I 𝓘(ℝ) ∞ f) :
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) :
     σ.IsMomentMap (InfinitesimalAction.fundamental (𝓡 1) Circle I M)
       fun x ↦ f x • circlePeriodOneCoord := by
   have hμ (ξ : GroupLieAlgebra (𝓡 1) Circle) :
@@ -237,7 +235,7 @@ theorem isMomentMap_smul_circlePeriodOneCoord
     exact hf.const_smul _
   · rw [hμ, InfinitesimalAction.fundamental_apply,
       fundamentalVectorField_eq_circlePeriodOneCoord_smul,
-      fundamentalVectorField_eq_rightFundamentalVectorField hop]
+      fundamentalVectorField_eq_rightFundamentalVectorField]
     exact hH.const_smul _
 
 end TauCeti.SmoothTwoForm.IsHamiltonianVectorField

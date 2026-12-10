@@ -413,6 +413,22 @@ private abbrev prodLeftAction : MulAction Circle (ManifoldTotalSpace Circle P ×
 
 attribute [local instance] totalSpaceLeftAction prodLeftAction
 
+omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P]
+  [IsManifold IB ∞ B] [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left action on the total space is by the maps of the right one. -/
+private theorem isCentralScalar_totalSpace :
+    IsCentralScalar Circle (ManifoldTotalSpace Circle P) :=
+  ⟨fun _ _ ↦ rfl⟩
+
+omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P] [Fact (a < b)]
+  [IsManifold IB ∞ B] [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
+/-- The left action on `P × [a, b]` is by the maps of the right one. -/
+private theorem isCentralScalar_prod :
+    IsCentralScalar Circle (ManifoldTotalSpace Circle P × Set.Icc a b) :=
+  ⟨fun _ _ ↦ rfl⟩
+
+attribute [local instance] isCentralScalar_totalSpace isCentralScalar_prod
+
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
 /-- The left circle action on the total space is smooth. -/
 private theorem contMDiffSMul_totalSpace :
@@ -444,9 +460,7 @@ private theorem couplingField_eq_rightFundamentalVectorField :
   refine Prod.ext ?_ ?_
   · rw [Manifold.prodVectorField_fst]
   · rw [Manifold.prodVectorField_snd,
-      rightFundamentalVectorField_apply circlePeriodOneGenerator x.2]
-    -- the orbit maps of the trivial action on the interval are constant
-    exact (DFunLike.congr_fun (mfderiv_const (I := 𝓡 1) (I' := 𝓡∂ 1) (c := x.2)) _).symm
+      rightFundamentalVectorField_eq_zero_of_forall_op_smul_eq (x := x.2) (fun _ ↦ rfl)]; rfl
 
 /-- A coupling form has the moment map `x ↦ -t ξ₁*` for the left circle action on `P × [a, b]`,
 where `ξ₁*` is the coordinate along the period-one generator. -/
@@ -455,8 +469,7 @@ private theorem isMomentMap [CompleteSpace EB] (h : IsCouplingForm σ τ) :
       (ManifoldTotalSpace Circle P × Set.Icc a b)) fun x ↦ (-(x.2 : ℝ)) • circlePeriodOneCoord := by
   have hH := h.isHamiltonianVectorField_couplingField
   rw [couplingField_eq_rightFundamentalVectorField] at hH
-  -- `z • x` is `op z • x` by the definition of the local left action
-  exact hH.isMomentMap_smul_circlePeriodOneCoord (fun _ _ ↦ rfl)
+  exact hH.isMomentMap_smul_circlePeriodOneCoord
     ((contMDiff_subtypeVal_Icc.comp contMDiff_snd).neg)
 
 variable [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B]
@@ -484,8 +497,7 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
   -- `β` takes the value `c` on the fundamental vector field of `circleLieGenerator`
   have hβc (x : ManifoldTotalSpace Circle P) :
       β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x] = c := by
-    -- `z • x` is `op z • x` by the definition of the local left action
-    rw [← fundamentalVectorField_eq_rightFundamentalVectorField (fun _ _ ↦ rfl), hβX]
+    rw [← fundamentalVectorField_eq_rightFundamentalVectorField, hβX]
     simp only [LinearMap.sub_apply, LinearMap.smul_apply,
       circlePeriodOneCoord_circleLieGenerator, smul_eq_mul, c]
     ring
