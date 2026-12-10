@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import TauCeti.Data.Nat.Cast.Order.Field
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Inertia
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
@@ -343,9 +344,8 @@ theorem exists_forall_mul_norm_sq_le_apply_of_continuous {A : unitInterval → X
     (c := fun s ↦ {t | ∀ v, c s / 2 * ‖v‖ ^ 2 ≤ B s v (A t v)}) fun s _ ↦
       ⟨s, hA.continuousAt.eventually (eventually_nhds_half_mul_norm_sq_le_apply (hc s) (hcB s))⟩
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ
-  have hN : (0 : ℝ) < (n + 1 : ℕ) := by positivity
   have hx (j : ℕ) (hj : j ≤ n + 1) : (j : ℝ) / (n + 1 : ℕ) ∈ unitInterval :=
-    ⟨by positivity, div_le_one_of_le₀ (by exact_mod_cast hj) hN.le⟩
+    Nat.cast_div_mem_Icc hj
   choose s hs using fun i : Fin (n + 1) ↦ hδU ⟨_, hx i i.isLt.le⟩ trivial
   have hserve (i : Fin (n + 1)) (t : unitInterval) (h₁ : ((i : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t)
       (h₂ : (t : ℝ) ≤ ((i : ℕ) + 1) / (n + 1 : ℕ)) (v : X) :

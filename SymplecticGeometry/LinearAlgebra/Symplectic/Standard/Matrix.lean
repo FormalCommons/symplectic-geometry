@@ -13,7 +13,9 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic
+import TauCeti.Algebra.Lie.SkewAdjoint
 import TauCeti.LinearAlgebra.Matrix.Symmetric
+import TauCeti.Data.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import TauCeti.LinearAlgebra.Matrix.SesquilinearForm
 
@@ -109,10 +111,8 @@ theorem stdForm_toEuclideanLin_toEuclideanLin {κ μ : Type*} [Fintype κ] [Deci
       u.ofLp ⬝ᵥ ((Aᵀ * -J ι ℝ * B) *ᵥ v.ofLp) := by
   have h := stdForm_apply_toEuclideanLin 1 (toEuclideanLin A u) (toEuclideanLin B v)
   rw [toLpLin_one, LinearMap.id_apply, Matrix.mul_one] at h
-  rw [h]
+  rw [h, dotProduct_transpose_mul_mul_mulVec]
   simp only [toLpLin_apply]
-  rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec u.ofLp,
-    vecMul_transpose]
 
 /-- A real matrix `A` indexed by `ι ⊕ ι` is symplectic, `Aᵀ J A = J`, if and only if its map
 `Matrix.toEuclideanLin A` preserves the standard symplectic form:
@@ -143,6 +143,7 @@ theorem mem_sp_iff_forall_stdForm {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
   simp only [h, LinearMap.IsAdjointPair, toLpLin_apply, neg_inj, LinearMap.neg_apply, map_neg]
   exact ⟨fun h v w ↦ h v.ofLp w.ofLp, fun h v w ↦ h (WithLp.toLp 2 v) (WithLp.toLp 2 w)⟩
 
+attribute [local instance 100] LieRing.ofAssociativeRing in
 /-- The map `Matrix.toEuclideanLin B` of a real matrix `B` indexed by `ι ⊕ ι` lies in the
 symplectic Lie algebra of the standard symplectic form `ω₀`, as an endomorphism of
 `StdSpace ι`, if and only if `B` lies in the matrix symplectic Lie algebra
@@ -150,10 +151,8 @@ symplectic Lie algebra of the standard symplectic form `ω₀`, as an endomorphi
 theorem toEuclideanLin_mem_skewAdjointLieSubalgebra_iff {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
     toEuclideanLin B ∈ skewAdjointLieSubalgebra (stdForm ι).toBilinForm ↔
       B ∈ LieAlgebra.Symplectic.sp ι ℝ := by
-  -- Membership in `skewAdjointLieSubalgebra` is by definition membership in
-  -- `skewAdjointSubmodule`; Mathlib states no lemma for it.
-  refine (LinearMap.mem_skewAdjointSubmodule _).trans ?_
-  rw [mem_sp_iff_forall_stdForm]
+  rw [← LieSubalgebra.mem_toSubmodule, skewAdjointLieSubalgebra_toSubmodule,
+    LinearMap.mem_skewAdjointSubmodule, mem_sp_iff_forall_stdForm]
   simp only [LinearMap.IsSkewAdjoint, LinearMap.IsAdjointPair, Pi.neg_apply, map_neg]
 
 /-- A real matrix `A` indexed by `ι ⊕ ι` is symplectic if and only if its continuous linear map
