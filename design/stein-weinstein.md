@@ -19961,11 +19961,11 @@ theorem IsAsymptoticallyHolomorphic.eventually_homotopy_contMDiff_and_norm_compl
     (ht : ∀ᶠ k in Filter.atTop, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
       η ≤ transversalityQuantity J α k (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k))) ∞
-        (fun q : unitInterval × M ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) q.2
+      ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+        (fun q : unitInterval × M ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) q.2
           (s₀ k q.2 + ((q.1 : ℝ) : ℂ) • (s₁ k q.2 - s₀ k q.2))) ∧
       ∀ t ∈ Set.Icc (0 : ℝ) 1,
-        ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k))) ∞ (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) y
+        ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞ (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) y
           ((s₀ k + (t : ℂ) • (s₁ k - s₀ k)) y)) ∧
         ∀ x, (s₀ k + (t : ℂ) • (s₁ k - s₀ k)) x = 0 →
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -20326,8 +20326,8 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic
     {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
     (ht₁ : IsUniformlyTransverse J α η₀ s₁) (htd : D.IsUniformlyTransverseDel η s₁) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, ∀ᶠ k in Filter.atTop,
-      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k))) ∞
-          (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) y (s k y)),
+      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+          (fun y ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) y (s k y)),
         IsQuasiholomorphic J α k κ (s k) ∧
         (∀ᶠ y in 𝓝ˢ {y | s₁ k y = 0}, s k y = s₁ k y) ∧
         {y | s k y = 0} = {y | s₁ k y = 0} ∧
@@ -21544,7 +21544,7 @@ filter of 29a and with the metric fixed by
    `unitInterval × M`, and at every `t` the smoothness and the
    domination at the zeros; `isTransverse_of_norm_dbar_lt` turns the
    domination into the transversality `hs` of 29z4.
-2. Row 29z4, with `X = M`, `F' = TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` and the model above,
+2. Row 29z4, with `X = M`, `F' = TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))` and the model above,
    gives a smooth isotopy `e`, starting at the inclusion `i` of
    `{x | s 0 x = 0}` (`SmoothEmbedding.ofTransverseSection`), with
    `range (e.timeSlice t) = {x | s t x = 0}` for every `t`.
@@ -21663,8 +21663,8 @@ final row 29.
   theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
       … (hs₀ : D.IsAsymptoticallyHolomorphic s₀) (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
       ∀ᶠ k : ℕ in Filter.atTop, ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k))) ∞
-          fun x ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)) x (s x)),
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ)))) ∞
+          fun x ↦ TotalSpace.mk' (TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) x (s x)),
         (∀ x, s x = 0 → ‖(0, 1)-part of powerConnection α k s x‖ <
           ‖(1, 0)-part of powerConnection α k s x‖) ∧
         IsQuasiholomorphic J α k (1 / 2) s ∧
