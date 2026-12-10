@@ -22,17 +22,17 @@ classes**
 
 `Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; ℤ)`, for `p + q = n`
 
-(`SymplecticGeometry.localHomologyCross`) is Tau Ceti's local cross product
+(`SymplecticGeometry.localHomologyCrossAt`) is Tau Ceti's local cross product
 `TauCeti.localHomologyCross` along the sets `{x}` and `{y}`, followed by the restriction from
 `{x} × {y}` to the point `(x, y)`, with the degree `p + q` read as `n`, so that statements such
 as the associativity below need no casts of degrees. In degree `p + q` it is Tau Ceti's cross
 product, restricted to the point
-(`SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`).
+(`SymplecticGeometry.localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction`).
 
 With the coefficients `ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, it is
 Tau Ceti's Künneth map of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`,
 `TauCeti.singularHomologyKunnethPair`, on the summand of bidegree `(p, q)`
-(`SymplecticGeometry.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`, from Tau Ceti's
+(`SymplecticGeometry.localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom`, from Tau Ceti's
 `TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`). By the comparison of the
 cubical and the simplicial cross products of pairs,
 `TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair`, together with the
@@ -41,18 +41,18 @@ product of the pairs (`TopCat.singularHomologyCrossRelPair`) with coefficients `
 lands in the homology of `X × Y` relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, followed by the
 multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` back to `ULift ℤ`
 (`ModuleCat.uliftTensorSelfIso`) and by the map to the complement of `(x, y)`
-(`SymplecticGeometry.localHomologyCross_eq`). It is natural in maps of pairs
-(`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyCross`, from Tau
+(`SymplecticGeometry.localHomologyCrossAt_eq`). It is natural in maps of pairs
+(`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt`, from Tau
 Ceti's `TauCeti.localHomologyRestriction_localHomologyCross_localHomologyMap_tmul`), and on
 classes coming from absolute homology it is the absolute cross product
-(`SymplecticGeometry.singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross`). Read back
+(`SymplecticGeometry.singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCrossAt`). Read back
 relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split again by the inverse of
 `ModuleCat.uliftTensorSelfIso`, it is the cross product of pairs
-(`localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
+(`localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
-(`SymplecticGeometry.isLocalOrientation_localHomologyCross`), by Tau Ceti's
+(`SymplecticGeometry.isLocalOrientation_localHomologyCrossAt`), by Tau Ceti's
 `TauCeti.IsLocalOrientation.localHomologyCross`.
 
 This gives the cross product of local orientations of vector spaces
@@ -64,20 +64,20 @@ reassociation is derived there from that of the ordered product.
 
 ## Main definitions
 
-* `SymplecticGeometry.localHomologyCross`: the cross product of local homology classes.
+* `SymplecticGeometry.localHomologyCrossAt`: the cross product of local homology classes.
 * `TauCeti.LocalOrientation.cross`: the cross product of local orientations of vector spaces.
 
 ## Main results
 
-* `SymplecticGeometry.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`: the cross product
+* `SymplecticGeometry.localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom`: the cross product
   of local homology classes is the Künneth map of the pairs.
-* `SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`: it
+* `SymplecticGeometry.localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction`: it
   is Tau Ceti's local cross product, restricted to the point.
-* `SymplecticGeometry.localHomologyCross_eq`: it is the cross product of the pairs, with the
+* `SymplecticGeometry.localHomologyCrossAt_eq`: it is the cross product of the pairs, with the
   coefficients multiplied.
-* `SymplecticGeometry.isLocalOrientation_localHomologyCross`: the cross product of local
+* `SymplecticGeometry.isLocalOrientation_localHomologyCrossAt`: the cross product of local
   orientations of vector spaces is a local orientation.
-* `SymplecticGeometry.localHomologyCross_assoc`: associativity of the cross product of local
+* `SymplecticGeometry.localHomologyCrossAt_assoc`: associativity of the cross product of local
   homology classes.
 
 ## References
@@ -108,7 +108,7 @@ variable {X Y X' Y' : Type} [TopologicalSpace X] [TopologicalSpace Y] [Topologic
 `Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; ℤ)` for `p + q = n`: Tau
 Ceti's local cross product `TauCeti.localHomologyCross` along the sets `{x}` and `{y}`, followed
 by the restriction from `{x} × {y}` to the point `(x, y)`, with the degree `p + q` read as `n`. -/
-def localHomologyCross (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
+def localHomologyCrossAt (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ⊗
       localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({y} : Set Y) q ⟶
       localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -118,8 +118,8 @@ def localHomologyCross (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     eqToHom (congrArg (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
       ({(x, y)} : Set (X × Y))) h)
 
-theorem localHomologyCross_def (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
-    localHomologyCross x y p q n h =
+theorem localHomologyCrossAt_def (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
+    localHomologyCrossAt x y p q n h =
       TauCeti.localHomologyCross {x} {y} p q ≫
         localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge
           (p + q) ≫
@@ -131,13 +131,13 @@ theorem localHomologyCross_def (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
 product `TauCeti.localHomologyCross` along `{x}` and `{y}`, followed by the restriction from
 `{x} × {y}` to `{(x, y)}`. -/
 @[elementwise]
-theorem localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction (x : X) (y : Y)
+theorem localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction (x : X) (y : Y)
     (p q : ℕ) :
-    localHomologyCross x y p q (p + q) rfl =
+    localHomologyCrossAt x y p q (p + q) rfl =
       TauCeti.localHomologyCross {x} {y} p q ≫
         localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) singleton_prod_singleton.ge
           (p + q) := by
-  rw [localHomologyCross_def, eqToHom_refl, Category.comp_id]
+  rw [localHomologyCrossAt_def, eqToHom_refl, Category.comp_id]
 
 /-- **The cross product of local homology classes is the Künneth map.** With the coefficients
 `ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, the cross product of local
@@ -145,9 +145,9 @@ homology classes at `x` and `y` is the inclusion of the summand
 `Hₚ(X, X ∖ {x}; ℤ) ⊗ H_q(Y, Y ∖ {y}; ℤ)` followed by Tau Ceti's Künneth map of the pairs,
 `TauCeti.singularHomologyKunnethPair`, and by the map of pairs given by the identity of `X × Y`. -/
 @[reassoc, elementwise]
-theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) (p q n : ℕ)
+theorem localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) (p q n : ℕ)
     (h : p + q = n) :
-    localHomologyCross x y p q n h ≫ (TopPair.uliftIntSingularHomologyIso _ n).hom =
+    localHomologyCrossAt x y p q n h ≫ (TopPair.uliftIntSingularHomologyIso _ n).hom =
       ((TopPair.uliftIntSingularHomologyIso _ p).hom ⊗ₘ
           (TopPair.uliftIntSingularHomologyIso _ q).hom) ≫
         GradedObject.Monoidal.ιTensorObj
@@ -172,7 +172,7 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
       TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
     rw [hfst]
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)
-  rw [localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction, Category.assoc,
+  rw [localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction, Category.assoc,
     localHomologyRestriction_def, TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
     TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom_assoc,
     ← TopPair.singularHomologyMap_comp, hpair]
@@ -183,8 +183,8 @@ then the multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` to `ULift 
 pairs given by the identity of `X × Y`. This is Tau Ceti's comparison
 `TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair` of the cubical and the
 simplicial cross products of pairs, with the naturality of the latter in the coefficients. -/
-theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
-    localHomologyCross x y p q n h =
+theorem localHomologyCrossAt_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
+    localHomologyCrossAt x y p q n h =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n ≫
@@ -201,7 +201,7 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
         snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n) e₀
   simp only [TopPair.singularHomologyCoefficientMap_comp] at e
   rw [← cancel_mono (TopPair.uliftIntSingularHomologyIso _ n).hom,
-    localHomologyCross_comp_uliftIntSingularHomologyIso_hom]
+    localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom]
   simp only [TopPair.uliftIntSingularHomologyIso_hom, Category.assoc]
   rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap, reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
@@ -213,9 +213,9 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
 `ModuleCat.uliftTensorSelfIso ℤ`, is the cross product of the pairs `(X, X ∖ {x})` and
 `(Y, Y ∖ {y})`. -/
 @[elementwise]
-theorem localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv
+theorem localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv
     (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
-    localHomologyCross x y p q n h ≫
+    localHomologyCrossAt x y p q n h ≫
       TopPair.singularHomologyMap (TopPair.ofSubsetMap _
         (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y)) _ n ≫
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).inv _ n =
@@ -240,7 +240,7 @@ theorem localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIs
       TopPair.singularHomologyCoefficientMap_hom_inv_id, Category.comp_id]
   rw [TopPair.singularHomologyMap_comp
     (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
-  rw [localHomologyCross_eq, Category.assoc, Category.assoc]
+  rw [localHomologyCrossAt_eq, Category.assoc, Category.assoc]
   -- `localHomology` is an abbreviation for the homology of the pair, so `key` is the goal.
   exact key
 
@@ -249,12 +249,12 @@ theorem localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIs
 image of the absolute cross product `a × b ∈ Hₙ(X × Y; ℤ ⊗ ℤ)` in the local homology at `(x, y)`,
 with the coefficients multiplied to `ℤ`. -/
 @[elementwise]
-theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : X) (y : Y)
+theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCrossAt (x : X) (y : Y)
     (p q n : ℕ) (h : p + q = n) :
     ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomologyπ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) p ⊗ₘ
       (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of Y))).singularHomologyπ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) q) ≫ localHomologyCross x y p q n h =
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) q) ≫ localHomologyCrossAt x y p q n h =
       TopCat.singularHomologyCross (TopCat.of X) (TopCat.of Y) (ModuleCat.of ℤ (ULift.{0} ℤ))
           (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
         (TopPair.ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y)))).singularHomologyπ
@@ -273,7 +273,7 @@ theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : 
       ((congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
         (SSet.homologyMap_id _ _ n))
   replace hπ := hπ.symm.trans ((congrArg (· ≫ _) hid).trans (Category.id_comp _))
-  rw [localHomologyCross_eq, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+  rw [localHomologyCrossAt_eq, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
     TopCat.singularHomologyCrossRelPair_def, ← Category.assoc,
     ← TopCat.singularHomologyCross_comp_singularHomologyπ_union]
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((reassoc_of% hπ) _))
@@ -281,21 +281,21 @@ theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : 
 /-- **Naturality of the cross product of local homology classes.** For maps `f : X → X'` and
 `g : Y → Y'` with `f⁻¹(x') ⊆ {x}` and `g⁻¹(y') ⊆ {y}`, `f_* a × g_* b = (f × g)_* (a × b)`. -/
 @[elementwise]
-theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCross (f : C(X, X'))
+theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt (f : C(X, X'))
     (g : C(Y, Y')) {x : X} {x' : X'} {y : Y} {y' : Y'} (hf : f ⁻¹' {x'} ⊆ {x})
     (hg : g ⁻¹' {y'} ⊆ {y}) (p q n : ℕ) (h : p + q = n) :
     (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) f hf p ⊗ₘ
         localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g hg q) ≫
-        localHomologyCross x' y' p q n h =
-      localHomologyCross x y p q n h ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+        localHomologyCrossAt x' y' p q n h =
+      localHomologyCrossAt x y p q n h ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (f.prodMap g) (by
           rintro ⟨a, b⟩ hab
           simp only [mem_preimage, ContinuousMap.prodMap_apply, Prod.map, mem_singleton_iff,
             Prod.mk.injEq] at hab
           exact Prod.ext (hf hab.1) (hg hab.2)) n := by
   subst h
-  rw [localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction,
-    localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction]
+  rw [localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction,
+    localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction]
   exact ModuleCat.MonoidalCategory.tensor_ext fun a b ↦
     localHomologyRestriction_localHomologyCross_localHomologyMap_tmul f g hf hg _ _ a b
 
@@ -308,18 +308,18 @@ variable {X Y Z : Type} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSp
 /-- **Associativity of the cross product of local homology classes.** The map of local homology
 induced by the associator `(X × Y) × Z ≃ₜ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`. -/
 @[elementwise]
-theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (hpq : p + q = pq)
+theorem localHomologyCrossAt_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (hpq : p + q = pq)
     (hqr : q + r = qr) (hn : pq + r = n) (hn' : p + qr = n) :
-    (localHomologyCross x y p q pq hpq ▷
+    (localHomologyCrossAt x y p q pq hpq ▷
         localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set Z) r) ≫
-      localHomologyCross (x, y) z pq r n hn ≫
+      localHomologyCrossAt (x, y) z pq r n hn ≫
         localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
           (Homeomorph.prodAssoc X Y Z).toContinuousMap
           (by rintro ⟨⟨a, b⟩, c⟩ h; simpa [and_assoc] using h) n =
       (α_ _ _ _).hom ≫
         (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ◁
-          localHomologyCross y z q r qr hqr) ≫
-        localHomologyCross x (y, z) p qr n hn' := by
+          localHomologyCrossAt y z q r qr hqr) ≫
+        localHomologyCrossAt x (y, z) p qr n hn' := by
   -- The two ambient maps from `(X ⊗ Y) ⊗ Z` to `X × (Y × Z)` agree.
   have hK₁ : ((TopCat.tensorObjIsoProd X Y).hom ⊗ₘ 𝟙 (TopCat.of Z)) ≫
       (TopCat.tensorObjIsoProd (X × Y) Z).hom ≫
@@ -351,7 +351,8 @@ theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (
   simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc] at hA
   -- Write each local cross product as a cross product of pairs, then the coefficient map, then the
   -- map of pairs, and move the maps of pairs to the end of both sides.
-  rw [localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq]
+  rw [localHomologyCrossAt_eq, localHomologyCrossAt_eq, localHomologyCrossAt_eq,
+    localHomologyCrossAt_eq]
   simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
   rw [reassoc_of% hnatL, reassoc_of% hnatR]
   rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
@@ -374,17 +375,17 @@ and `z₂` at their origins, the cross product `z₁ × z₂` generates the inte
 `H_{d+1}(F₁ × F₂, F₁ × F₂ ∖ {0}; ℤ)`, where `(m + 1) + (n + 1) = d + 1`. Only the dimension of
 `F₁` is needed; that of `F₂` is part of the statement so that it matches
 `TauCeti.LocalOrientation.cross`. -/
-theorem isLocalOrientation_localHomologyCross {F₁ F₂ : Type} [NormedAddCommGroup F₁]
+theorem isLocalOrientation_localHomologyCrossAt {F₁ F₂ : Type} [NormedAddCommGroup F₁]
     [NormedSpace ℝ F₁] [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] {m n d : ℕ}
     (hF₁ : finrank ℝ F₁ = m + 1) (_hF₂ : finrank ℝ F₂ = n + 1) (h : m + 1 + (n + 1) = d + 1)
     (z₁ : LocalOrientation F₁ 0 (m + 1)) (z₂ : LocalOrientation F₂ 0 (n + 1)) :
     IsLocalOrientation (0 : F₁ × F₂) (d + 1)
-      ((localHomologyCross (0 : F₁) (0 : F₂) (m + 1) (n + 1) (d + 1) h).hom
+      ((localHomologyCrossAt (0 : F₁) (0 : F₂) (m + 1) (n + 1) (d + 1) h).hom
         (z₁.val ⊗ₜ z₂.val)) := by
   have := FiniteDimensional.of_finrank_eq_succ hF₁
   -- `F₁` is charted on itself, by the identity chart.
   have key := z₁.property.localHomologyCross hF₁ z₂.property
-  rw [← localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction_apply] at key
+  rw [← localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction_apply] at key
   obtain rfl : d = m + 1 + n := by omega
   -- The degrees `m + 1 + (n + 1)` and `m + 1 + n + 1` agree by definition.
   exact key
@@ -400,14 +401,14 @@ variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The cross product of local orientations.** For local orientations `z` of `E` and `z'` of
 `F` at the origin, their cross product `z × z'` is a local orientation of `E × F` at the origin
-(`SymplecticGeometry.isLocalOrientation_localHomologyCross`). Its degree is written `d + 1` with
+(`SymplecticGeometry.isLocalOrientation_localHomologyCrossAt`). Its degree is written `d + 1` with
 `(m + 1) + (n + 1) = d + 1`, as for `TauCeti.LocalOrientation.prod`. -/
 def cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1) (hd : m + 1 + (n + 1) = d + 1)
     (z : LocalOrientation E 0 (m + 1)) (z' : LocalOrientation F 0 (n + 1)) :
     LocalOrientation (E × F) 0 (d + 1) :=
-  ⟨(SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+  ⟨(SymplecticGeometry.localHomologyCrossAt (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
       (z.val ⊗ₜ z'.val),
-    isLocalOrientation_localHomologyCross hE hF hd z z'⟩
+    isLocalOrientation_localHomologyCrossAt hE hF hd z z'⟩
 
 /-- The class of the cross product of local orientations is their cross product as local
 homology classes. -/
@@ -416,7 +417,7 @@ theorem coe_cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
     (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
     (z' : LocalOrientation F 0 (n + 1)) :
     (cross hE hF hd z z').val =
-      (SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+      (SymplecticGeometry.localHomologyCrossAt (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
         (z.val ⊗ₜ z'.val) :=
   (rfl)
 

@@ -40,6 +40,10 @@ periods on finitely many integral classes (`TauCeti.deRhamCohomology.periodHomol
 `Γ_σ` injects into a finite power of a countable set. This replaces the argument of
 McDuff–Salamon through the local contractibility of the symplectomorphism group.
 
+The group here differs from the book's: it consists of the fluxes of smooth loops of
+diffeomorphisms preserving `σ`, which lie in the book's `Γ_σ`, defined through continuous loops in
+the identity component of the symplectomorphism group, and is not known to equal it.
+
 ## Main results
 
 * `TauCeti.Diffeotopy.period_flux_mem_range_closedFormHomologyPeriod`: the period of the flux of a
