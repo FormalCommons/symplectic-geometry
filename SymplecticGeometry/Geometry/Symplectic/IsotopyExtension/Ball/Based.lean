@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.NullHomotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointParametric
@@ -36,11 +35,10 @@ in the namespace `SymplecticGeometry`).
 The family `e' (t, z) = Φ_t (1, e (t, z))` has centre `H (t, 1) = p₀`, the ends of `e`, and
 symplectic slices (`SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`).
 
-For the surjectivity, take a smooth path `c` from `ψ 0` to `p₀`, which exists since `M` is
-connected (`TauCeti.exists_contMDiff_unitInterval`). The same result on Hamiltonian
-diffeotopies, for the map `(t, s) ↦ c s`, which does not depend on `t`, gives a compactly
-supported Hamiltonian diffeotopy `Φ` with `Φ (1, ψ 0) = p₀`, and `(s, z) ↦ Φ (s, ψ z)` is the
-family
+For the surjectivity, which needs only that `M` be connected, a compactly supported Hamiltonian
+diffeotopy `Φ` with `Φ.final (ψ 0) = p₀`
+(`SymplecticGeometry.exists_isCompactlySupportedHamiltonian_final_apply_eq`) gives the family
+`(s, z) ↦ Φ (s, ψ z)`
 (`SymplecticGeometry.IsSymplecticBallEmbedding.isSymplecticBallFamily_diffeotopy_comp`).
 
 ## Main results
@@ -102,31 +100,23 @@ theorem exists_based_family_of_family [FiniteDimensional ℝ E] [I.Boundaryless]
   · exact (congrArg (fun y ↦ Φ t (1, y)) (hG₀ t).symm).trans ((hΦG t 1).trans (hG₁ t))
 
 /-- **Moving a symplectic ball to a given centre.** Let `σ` be a symplectic form on a
-preconnected, Hausdorff, σ-compact, boundaryless manifold `M` of dimension `2n`, let `ψ` be a
-symplectic embedding of the closed ball `B(r)` of `StdSpace (Fin n)`, `0 < r`, and let `p₀ ∈ M`.
+preconnected, Hausdorff, σ-compact, boundaryless manifold `M`, let `ψ` be a symplectic
+embedding of the closed ball `B(r)` of `StdSpace (Fin n)`, and let `p₀ ∈ M`.
 Then there is a smooth family `e` of symplectic embeddings of `B(r)` with `e (0, ·) = ψ` and
 `e (1, 0) = p₀`. This is the surjectivity in Lemma 7.1.25 of [McDuffSalamon2017], which is
 stated there on path components of spaces of embeddings, for simply connected `M`; here the paths
 are smooth families and `M` need only be connected. -/
 theorem IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq [FiniteDimensional ℝ E]
     [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [PreconnectedSpace M]
-    (hσ : σ.IsSymplectic) (hdim : Module.finrank ℝ E = 2 * n) {r : ℝ} (hr : 0 < r)
+    (hσ : σ.IsSymplectic) {r : ℝ}
     {ψ : StdSpace (Fin n) → M} (hψ : IsSymplecticBallEmbedding σ r ψ) (p₀ : M) :
     ∃ e : unitInterval × StdSpace (Fin n) → M, IsSymplecticBallFamily σ r e ∧
       (∀ z, e (0, z) = ψ z) ∧ e (1, 0) = p₀ := by
-  -- A smooth path `c` from `ψ 0` to `p₀`.
-  obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := I) (n := ⊤) (ψ 0) p₀
-  -- A compactly supported Hamiltonian diffeotopy `Φ 0` that moves `ψ 0` along `c`, from the
-  -- constant family `ψ`.
-  obtain ⟨Φ, hΦ, -, hΦc, -⟩ :=
-    (isSymplecticBallFamily_const hψ).exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq
-      hσ hdim hr (hc.comp (contMDiff_snd (M := unitInterval) (I := 𝓡∂ 1)))
-      fun _ ↦ by exact hc₀.symm
-  refine ⟨fun p ↦ Φ 0 (p.1, ψ p.2), hψ.isSymplecticBallFamily_diffeotopy_comp
-    (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 (hΦ 0)).1, fun z ↦ (Φ 0).apply_zero _, ?_⟩
-  -- `hΦc 0 1`, with the composite `(t, s) ↦ c s` evaluated.
-  have h : Φ 0 (1, c 0) = c 1 := hΦc 0 1
-  rwa [hc₀, hc₁] at h
+  -- A compactly supported Hamiltonian diffeotopy `Φ` that moves `ψ 0` to `p₀`.
+  obtain ⟨Φ, hΦ, hΦp⟩ := exists_isCompactlySupportedHamiltonian_final_apply_eq hσ (ψ 0) p₀
+  exact ⟨fun p ↦ Φ (p.1, ψ p.2), hψ.isSymplecticBallFamily_diffeotopy_comp
+    (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1, fun z ↦ Φ.apply_zero _,
+    (Φ.final_apply _).symm.trans hΦp⟩
 
 end SymplecticGeometry
 
