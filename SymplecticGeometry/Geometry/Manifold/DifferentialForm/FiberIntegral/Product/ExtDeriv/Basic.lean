@@ -30,7 +30,9 @@ it is enough to compare their pull-backs to the target of the extended chart at 
 subset of the model space, along the inverse of the chart
 (`TauCeti.SmoothForm.apply_eq_of_mpullback_symm_mpullback_subtypeVal_apply_eq`).
 
-This is the argument of Bott–Tu, §6, that integration along the fibre commutes with `d`.
+This is the argument of Bott–Tu, §6, that integration along the fibre commutes with `d`. Bott–Tu
+state it for forms with compact vertical support and a fibre that need not be compact; here the
+fibre is closed and every smooth form is integrated.
 
 ## References
 

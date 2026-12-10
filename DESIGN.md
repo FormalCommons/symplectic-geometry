@@ -1199,14 +1199,18 @@ it into issues; the overview fixes its folders and its dependencies.
 - **Builds on:** *Standard model*; `Standard.lean` also imports the merged
   file `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex
   structures*. Besides Mathlib and Tau Ceti, that file imports only
-  `ComplexStructure/Action.lean` of this part, the
-  `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
-  structures* (which imports only Tau Ceti), `Symplectic/Standard/Basic.lean` of *Standard model* and
-  `Symplectic/Subspace.lean` of *Symplectic vector spaces*, all merged. In
+  `ComplexStructure/Action.lean` and `ComplexStructure/Hom.lean` of this part,
+  the `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
+  structures* (which imports only Tau Ceti), `Symplectic/Standard/Basic.lean` of *Standard model*,
+  `Symplectic/Subspace.lean` of *Symplectic vector spaces*, and
+  `LinearAlgebra/BilinearForm/Orthogonal.lean` and
+  `LinearAlgebra/BilinearForm/Positive.lean`, all merged. In
   turn, *Compatible complex structures* uses the merged `Action.lean`,
   `Topology/ComplexStructure/Basic.lean`, `Standard.lean` and
   `Topology/ComplexStructure/Orthogonal.lean` of this part, so
-  each of the two parts uses merged files of the other.
+  each of the two parts uses merged files of the other. *Standard model* also
+  uses the merged `Action.lean`, in `LinearAlgebra/Symplectic/Standard/Matrix.lean`;
+  `Action.lean` imports only Tau Ceti, so this makes no cycle.
 - **Milestones:** *Linear complex structures are standard*.
 - **The design file decides:** how the quotient homeomorphism is obtained (an
   open orbit map, from a local section or from the inverse function theorem on

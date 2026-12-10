@@ -310,9 +310,7 @@ The part uses the following from other parts:
   only Tau Ceti, for `IsComplexLinearMap.symm_linearEquiv`.
   `Topology/ComplexStructure/Compatible/Matrix.lean` imports
   `Topology/ComplexStructure/Basic.lean`, which besides `Action.lean` imports
-  only Tau Ceti and the merged `LinearAlgebra/Matrix/NonsingularInverse.lean`
-  and `Analysis/CStarAlgebra/Matrix.lean` (which import only Mathlib and
-  merged files that do), for `AlmostComplexStructure.homeomorphMatrix` and
+  only Tau Ceti and merged files that import no file of this part, for `AlmostComplexStructure.homeomorphMatrix` and
   `coe_homeomorphMatrix` in `compatibleEquivPosDefSymplectic`.
   `Topology/Algebra/Matrix/SymplecticGroup/CompactSubgroup.lean` imports
   `LinearAlgebra/ComplexStructure/Standard.lean`, for
@@ -515,7 +513,7 @@ complex structure, in a section with only `[AddCommGroup V] [Module ℝ V]`.
 - `TauCeti.SymplecticForm.Tames.lineMap (h₀ : ω₀.Tames J) (h₁ : ω₁.Tames J)
   (ht : t ∈ Set.Icc (0 : ℝ) 1) : SymplecticForm V`, with `t` implicit: the
   form $(1-t)\,\omega_0+t\,\omega_1$. A combination of alternating forms is
-  alternating, and $J$ tames it, since
+  alternating, and it tames $J$, since
   $(1-t)\,\omega_0(v,Jv)+t\,\omega_1(v,Jv)>0$ for $v\ne0$ when the two weights
   are nonnegative and add up to one; so it is built with Tau Ceti's
   `SymplecticForm.ofTames`. The name follows Mathlib's `AffineMap.lineMap`,
@@ -1009,7 +1007,7 @@ This is Proposition 2.5.6, for a fixed `g : innerProducts V`, in
     (SymplecticForm V)`: the straight line
     $(t,\omega)\mapsto(1-t)\,\omega_{g,J_{g,\omega}}+t\,\omega$, from
     $\omega_{g,J_{g,\omega}}$ at `t = 0` to $\omega$ at `t = 1`.
-    Both forms are tamed by $J_{g,\omega}$, by
+    Both forms tame $J_{g,\omega}$, by
     `tames_metricSymplecticForm` and
     `(compatible_metricPolarComplexStructure g ω).tames`, so its value at
     `(t, ω)` is `Tames.lineMap` of `LinearAlgebra/Symplectic/Compatible.lean`,

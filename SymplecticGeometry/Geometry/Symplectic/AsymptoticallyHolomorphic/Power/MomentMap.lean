@@ -16,11 +16,12 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 /-!
 # The invariant area form and the moment map of the model fibre of weight `k`
 
-The model fibre `SymplecticGeometry.PowerModel k` is `ℂ`, on which the circle acts by
-`g • z = g ^ k * z`. This file shows that its area form is invariant under this action, and gives
-the moment map of the action, in the form that Weinstein's construction
-`SymplecticGeometry.associatedForm` (`Geometry/Symplectic/Fibration/Associated.lean`)
-takes for the bundle `SymplecticGeometry.PowerBundle P k`.
+The model fibre, Tau Ceti's line
+`TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)`, is `ℂ`, on which the circle acts
+by `g • z = g ^ k * z`. This file shows that its area form is invariant under this action, and
+gives the moment map of the action, in the form that Weinstein's construction
+`SymplecticGeometry.associatedForm` (`Geometry/Symplectic/Fibration/Associated.lean`) takes for
+the bundle `SymplecticGeometry.PowerBundle P k`.
 
 * The area form `σ = dx ∧ dy` is the constant two-form `(u, v) ↦ Im (conj u * v)` of the line of
   every character, `TauCeti.CharacterLine.areaForm`
@@ -81,6 +82,10 @@ noncomputable section
 open Manifold TauCeti SymplecticGeometry Real Complex
 open scoped Manifold ContDiff InnerProductSpace
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace TauCeti.CharacterLine
 
 variable {k : ℤ}
@@ -89,12 +94,12 @@ variable (k) in
 /-- **The area form is invariant under the action of weight `k`**: its pull-back along
 `v ↦ g • v` is itself, for every `g` in the circle. -/
 theorem mpullback_smul_areaForm (g : Circle) :
-    SmoothForm.mpullback (fun v : PowerModel k ↦ g • v)
+    SmoothForm.mpullback (fun v : 𝕃 k ↦ g • v)
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g)
         (areaForm (ContinuousMonoidHom.id Circle ^ k)) =
         areaForm (ContinuousMonoidHom.id Circle ^ k) := by
   rw [areaForm_def]
-  exact (imInnerSymplecticForm (PowerModel k)).mpullback_smul_constSmooth (𝓡 1)
+  exact (imInnerSymplecticForm (𝕃 k)).mpullback_smul_constSmooth (𝓡 1)
     (imInnerSymplecticForm_smul_smul g)
 
 /-! ### The fundamental vector field -/
@@ -103,7 +108,7 @@ attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_
 
 /-- The orbit of `z` under the one-parameter subgroup of `circlePeriodOneGenerator` is
 `t ↦ exp (2πi k t) z`. -/
-private theorem mulInvariantExp_smul_circlePeriodOneGenerator_smul (z : PowerModel k) (t : ℝ) :
+private theorem mulInvariantExp_smul_circlePeriodOneGenerator_smul (z : 𝕃 k) (t : ℝ) :
     mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circlePeriodOneGenerator) • z =
       Complex.exp ((t : ℂ) * (2 * π * k * I)) • z := by
   rw [mulInvariantExp_smul_circlePeriodOneGenerator, smul_def_id_zpow, Circle.coe_exp,
@@ -115,9 +120,9 @@ private theorem mulInvariantExp_smul_circlePeriodOneGenerator_smul (z : PowerMod
 variable (k) in
 /-- **The fundamental vector field of the action of weight `k`**: for the period-one generator
 `ξ₁ = circlePeriodOneGenerator`, its value at `z` is `2πi k z`. -/
-theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
+theorem fundamentalVectorField_circlePeriodOneGenerator (z : 𝕃 k) :
     NormedSpace.fromTangentSpace z
-        (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator z) =
+        (fundamentalVectorField 𝓘(ℝ, 𝕃 k) circlePeriodOneGenerator z) =
       (2 * π * k * I : ℂ) • z := by
   -- The orbit `t ↦ exp (t ξ₁) • z` is `t ↦ exp (2πi k t) z`, whose velocity at time zero is
   -- `2πi k z`; Tau Ceti's lemma identifies that velocity with the fundamental vector field.
@@ -133,8 +138,8 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
 variable (k) in
 /-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
 `2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
-theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : PowerModel k) :
-    NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, PowerModel k) ξ z) =
+theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
+    NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, 𝕃 k) ξ z) =
       (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
   rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply, map_smul,
     fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
@@ -145,8 +150,8 @@ variable (k) in
 /-- **The infinitesimal action of weight `k`**: the element `r • circleLieGenerator` of the Lie
 algebra of `Circle` acts on the model fibre of weight `k` by multiplication by `i k r`, in the form
 of Tau Ceti's `TauCeti.fundamentalLinearMap`. -/
-theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : PowerModel k) :
-    fundamentalLinearMap (𝓡 1) Circle (PowerModel k) (r • circleLieGenerator) z =
+theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
+    fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • circleLieGenerator) z =
       (I * k * r : ℂ) • z := by
   rw [fundamentalLinearMap_apply_eq_fundamentalVectorField, fundamentalVectorField_apply, map_smul,
     circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
@@ -159,7 +164,7 @@ variable (k) in
 of the action. -/
 @[simp]
 theorem fundamentalVectorField_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-    fundamentalVectorField (I := 𝓡 1) (G := Circle) 𝓘(ℝ, PowerModel k) ξ (0 : PowerModel k) =
+    fundamentalVectorField (I := 𝓡 1) (G := Circle) 𝓘(ℝ, 𝕃 k) ξ (0 : 𝕃 k) =
       0 :=
   fundamentalVectorField_eq_zero_of_forall_smul_eq (fun g ↦ smul_zero g) ξ
 
@@ -170,26 +175,26 @@ variable (k) in
 `ξ₁*` is the coordinate along the period-one generator `ξ₁` of the Lie algebra of `Circle`. Its
 negative is a moment map for the area form (`isMomentMap_neg_momentMap`), the sign convention of
 `SymplecticGeometry.associatedForm`. -/
-def momentMap (z : PowerModel k) : Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle) :=
+def momentMap (z : 𝕃 k) : Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle) :=
   (π * k * ‖z‖ ^ 2) • circlePeriodOneCoord
 
-theorem momentMap_def (z : PowerModel k) :
+theorem momentMap_def (z : 𝕃 k) :
     momentMap k z = (π * k * ‖z‖ ^ 2) • circlePeriodOneCoord :=
   (rfl)
 
-theorem momentMap_apply (z : PowerModel k) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+theorem momentMap_apply (z : 𝕃 k) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
     momentMap k z ξ = π * k * ‖z‖ ^ 2 * circlePeriodOneCoord ξ := by
   rw [momentMap_def, LinearMap.smul_apply, smul_eq_mul]
 
 /-- The moment map pairs with the period-one generator to `π k ‖z‖²`. -/
 @[simp]
-theorem momentMap_apply_circlePeriodOneGenerator (z : PowerModel k) :
+theorem momentMap_apply_circlePeriodOneGenerator (z : 𝕃 k) :
     momentMap k z circlePeriodOneGenerator = π * k * ‖z‖ ^ 2 := by
   rw [momentMap_apply, circlePeriodOneCoord_circlePeriodOneGenerator, mul_one]
 
 /-- The moment map pairs with `circleLieGenerator` to `k ‖z‖² / 2`. -/
 @[simp]
-theorem momentMap_apply_circleLieGenerator (z : PowerModel k) :
+theorem momentMap_apply_circleLieGenerator (z : 𝕃 k) :
     momentMap k z circleLieGenerator = k * ‖z‖ ^ 2 / 2 := by
   rw [momentMap_apply, circlePeriodOneCoord_circleLieGenerator]
   field_simp
@@ -203,19 +208,20 @@ theorem momentMap_zero : momentMap k 0 = 0 := by
 /-- The moment map vanishes to second order at the origin: the derivative there of each of its
 components `z ↦ μ(z)(ξ)` is zero. -/
 theorem mvfderiv_momentMap_apply_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-    mvfderiv 𝓘(ℝ, PowerModel k) (fun z ↦ momentMap k z ξ) 0 = 0 := by
-  have h : HasFDerivAt (fun z : PowerModel k ↦ momentMap k z ξ) (0 : PowerModel k →L[ℝ] ℝ) 0 := by
+    mvfderiv 𝓘(ℝ, 𝕃 k) (fun z ↦ momentMap k z ξ) 0 = 0 := by
+  have h : HasFDerivAt (fun z : 𝕃 k ↦ momentMap k z ξ) (0 : 𝕃 k →L[ℝ] ℝ) 0 := by
     simpa [momentMap_apply] using
-      ((hasStrictFDerivAt_norm_sq (0 : PowerModel k)).hasFDerivAt.const_mul (π * k)).mul_const
+      ((hasStrictFDerivAt_norm_sq (0 : 𝕃 k)).hasFDerivAt.const_mul (π * k)).mul_const
         (circlePeriodOneCoord ξ)
   rw [mvfderiv_eq_fderiv, h.fderiv, ContinuousLinearMap.zero_comp]
 
 variable (k) in
 /-- The moment map of weight `k` is the negative of Tau Ceti's quadratic moment map
-`v ↦ (ξ ↦ ½ Im ⟪ξ_V v, v⟫)` of the linear action of the circle on `PowerModel k`
+`v ↦ (ξ ↦ ½ Im ⟪ξ_V v, v⟫)` of the linear action of the circle on
+`CharacterLine (ContinuousMonoidHom.id Circle ^ k)`
 (`TauCeti.SymplecticForm.linearActionMomentMap`). -/
-theorem linearActionMomentMap_eq_neg_momentMap (z : PowerModel k) :
-    SymplecticForm.linearActionMomentMap (𝓡 1) Circle (imInnerSymplecticForm (PowerModel k)) z =
+theorem linearActionMomentMap_eq_neg_momentMap (z : 𝕃 k) :
+    SymplecticForm.linearActionMomentMap (𝓡 1) Circle (imInnerSymplecticForm (𝕃 k)) z =
       -momentMap k z := by
   refine LinearMap.ext_of_finrank_eq_one finrank_groupLieAlgebra_circle
     circlePeriodOneGenerator_ne_zero ?_
@@ -231,11 +237,11 @@ variable (k) in
 the action of weight `k` for the area form, that is, `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. -/
 theorem isMomentMap_neg_momentMap :
     (areaForm (ContinuousMonoidHom.id Circle ^ k)).IsMomentMap
-      (InfinitesimalAction.fundamental (𝓡 1) Circle 𝓘(ℝ, PowerModel k) (PowerModel k))
+      (InfinitesimalAction.fundamental (𝓡 1) Circle 𝓘(ℝ, 𝕃 k) (𝕃 k))
       fun z ↦ -momentMap k z := by
   rw [areaForm_def, ← funext (linearActionMomentMap_eq_neg_momentMap k)]
   exact
-    (imInnerSymplecticForm (PowerModel k)).isMomentMap_linearActionMomentMap (I := 𝓡 1)
+    (imInnerSymplecticForm (𝕃 k)).isMomentMap_linearActionMomentMap (I := 𝓡 1)
       imInnerSymplecticForm_smul_smul
 
 variable (k) in
@@ -247,7 +253,7 @@ theorem isEquivariantMomentMap_neg_momentMap :
       fun z ↦ -momentMap k z := by
   rw [areaForm_def, ← funext (linearActionMomentMap_eq_neg_momentMap k)]
   exact
-    (imInnerSymplecticForm (PowerModel k)).isEquivariantMomentMap_linearActionMomentMap
+    (imInnerSymplecticForm (𝕃 k)).isEquivariantMomentMap_linearActionMomentMap
       (I := 𝓡 1) imInnerSymplecticForm_smul_smul
 
 end TauCeti.CharacterLine

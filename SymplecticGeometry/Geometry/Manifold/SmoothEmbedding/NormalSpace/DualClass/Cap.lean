@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
+public import SymplecticGeometry.Topology.VectorBundle.Thom.TubeCap
 
 /-!
 # The cap product of a dual class with the fundamental class
@@ -25,25 +25,16 @@ the tube: the class that the map of pairs `TauCeti.tubePairMap` of `Φ`, read as
 carries to the fundamental class of `X` along `f(Z)` (Tau Ceti's
 `HomologicalOrientation.fundamentalClassOn`).
 
-The proof has three steps.
-
-* The cap product with `[X]` of the image of a relative class `α ∈ Hᵖ(X, X ∖ f(Z))` is the
-  relative cap product of `α` with the image of `[X]` in `Hₙ(X, X ∖ f(Z))`
-  (Tau Ceti's `TopPair.singularCap_singularCohomologyπ`), and that image is the fundamental class
-  of `X` along the compact set `f(Z)` (`HomologicalOrientation.singularHomologyπ_fundamentalClass`).
-* That fundamental class is the image of `μ_Φ` under the map of pairs of the tube, which pulls
-  the relative class of `u` back to `u`, so naturality of the relative cap product
-  (`TopPair.singularCap_naturality`) along that map carries the cap product to the normal bundle.
-* The tube, read as a map into `X`, pushes forward as `f_* π_*` on homology (Tau Ceti's
-  `TauCeti.singularHomologyFunctor_map_tubeHom`).
-
-Tau Ceti's cap formula of a tube, `TauCeti.singularCap_tubeExtension`, runs through the same three
-steps, and so does `TauCeti.IsFramedTube.singularCap_pontryaginThomCollapse` for a framed tube and
-its collapse map. Tau Ceti's formula caps homology with coefficients `A` with cohomology with
-coefficients `K` and values in `K`, paired by the left unitor. Here the homology has coefficients
-`ULift ℤ`, as the fundamental class of `X` does, and the cohomology is that of chains with these
-coefficients with values in any `L`, paired by the right unitor; so the theorem is not an instance
-of Tau Ceti's, and is proved along the same steps.
+The dual class of `u` is the tubular extension of `u` along that tube, so the theorem is the cap
+formula of a tube for the pairing by the right unitor
+(`TauCeti.singularCap_tubeExtension_apply_of_singularHomologyπ_eq`, in
+`Topology/VectorBundle/Thom/TubeCap.lean`), applied to `[X]` and `μ_Φ`: the image of `[X]` in
+`Hₙ(X, X ∖ f(Z))` is the fundamental class of `X` along the compact set `f(Z)`
+(`HomologicalOrientation.singularHomologyπ_fundamentalClass`), which the map of pairs of the tube
+carries `μ_Φ` to. Tau Ceti's own cap formula of a tube, `TauCeti.singularCap_tubeExtension`, is
+stated only for the pairing by the left unitor with cohomology of `K` with values in `K`, while
+here the homology has coefficients `ULift ℤ`, as the fundamental class of `X` does, and the
+cohomology takes values in any `L`.
 
 The statement holds for every class `u`, every degree and every coefficient group `L`, so that it
 covers the canonical Thom class of a normal orientation and the case of codimension zero.
@@ -112,7 +103,7 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
           (((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj L).map
             (TopCat.ofHom ⟨f, f.isEmbedding.continuous⟩)).hom
             ((((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj L).map
-              (TopCat.ofHom ⟨π P _, FiberBundle.continuous_proj P _⟩)).hom
+              (thomPairProj P _)).hom
               (((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCap ℤ (ρ_ _).inv
                   (ρ_ L).hom p q n h u).hom
                 (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hf.isCompact))) := by
@@ -123,32 +114,18 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
   refine ⟨W, Φ, hΦ, fun {p q} h u ↦ ?_⟩
   let := f.normalSpaceVectorBundle hn hdim
   have hΦf := f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection
-  set t := tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
-    (f := ⟨f, f.isEmbedding.continuous⟩) hΦf
-  -- The map of pairs of the tube carries `μ_Φ` to the fundamental class of `X` along `f(Z)`.
-  have hμ := (f.singularHomologyMap_tubePairMap_tubeFundamentalClass hn hdim Φ
-    hΦ.apply_zeroSection oX hnX hf.isCompact).symm
-  -- Naturality of the relative cap product along the map of pairs of the tube.
-  have hnat := TopPair.singularCap_naturality t ℤ (ρ_ _).inv (ρ_ L).hom
-    p q n h (f.relDualClassOf hn hdim hf u)
-  rw [hrel p u, tubePairMap_fst] at hnat
-  -- The cap product with `[X]` is the relative cap product with the image of `[X]` in
-  -- `Hₙ(X, X ∖ f(Z))`.
-  rw [dualClassOf_def]
-  refine (ConcreteCategory.congr_hom (TopPair.singularCap_singularCohomologyπ
-    (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ) ℤ (ρ_ _).inv (ρ_ L).hom p q n h
-      (f.relDualClassOf hn hdim hf u)) _).trans ?_
-  refine (ConcreteCategory.comp_apply _ _ _).trans ?_
-  -- `erw`: the lemmas apply linear maps through `ModuleCat.Hom.hom`, the goal through
-  -- `ConcreteCategory.hom`.
-  erw [oX.singularHomologyπ_fundamentalClass hnX hf.isCompact, hμ, ← ConcreteCategory.comp_apply,
-    ← hnat]
-  -- The tube pushes forward as `f_* π_*` on homology. Term mode: the target of `tubeHom` is the
-  -- ambient space of `(X, X ∖ f(Z))` only after unfolding, so `rw` cannot match it.
-  have hΦ_ := singularHomologyFunctor_map_tubeHom L P _ (f := ⟨f, f.isEmbedding.continuous⟩) hΦf q
-  rw [thomPairProj_def] at hΦ_
-  exact (ConcreteCategory.congr_hom (whisker_eq _ hΦ_) _).trans
-    ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _))
+  -- The dual class is the tubular extension of `u` along `Φ`.
+  have hd : f.dualClassOf hn hdim hf u = tubeExtension _ ℤ L P _
+      (f.isOpenEmbedding_tubeMap hn hdim Φ) (f := ⟨f, f.isEmbedding.continuous⟩) hΦf hf p u := by
+    rw [dualClassOf_def]
+    conv_rhs => rw [← hrel p u]
+    rw [tubeExtension_singularCohomologyMap_tubePairMap]
+  rw [hd]
+  -- The map of pairs of the tube carries `μ_Φ` to the image of `[X]` in `Hₙ(X, X ∖ f(Z))`.
+  exact singularCap_tubeExtension_apply_of_singularHomologyπ_eq P _ ℤ _ hΦf hf _ _ h u
+    ((oX.singularHomologyπ_fundamentalClass hnX hf.isCompact).trans
+      (f.singularHomologyMap_tubePairMap_tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX
+        hnX hf.isCompact).symm)
 
 /-- **The cap product of a dual class with the fundamental class, through any tube.** Let
 `f : Z → X` be a smooth embedding with closed range into a compact manifold `X` with a homological
@@ -173,7 +150,7 @@ theorem dualClass_cap_fundamentalClass_of_forall_isNormalizedTube (f : SmoothEmb
         (Φ : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
         (hΦ : f.IsNormalizedTube hn hdim Φ),
         ((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
-            (TopCat.ofHom ⟨π P _, FiberBundle.continuous_proj P _⟩)
+            (thomPairProj P _)
           (((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCap ℤ (ρ_ _).inv
               (ρ_ _).hom r q n h (o.canonicalThomClass hr)).hom
             (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hf.isCompact)) = c) :
