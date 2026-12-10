@@ -311,7 +311,12 @@ complex-antilinear part smaller than its complex-linear part, such that
   bundle of `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
   (`HasSkeletonDiscBundleDecomposition`);
 * the time-one map of a compactly supported Hamiltonian diffeotopy of `(M, σ)` carries the zero
-  set of `s₀ k` onto `Z`. -/
+  set of `s₀ k` onto `Z`.
+
+Giroux's Remark 3 compares his hypersurfaces with the zero sets of every such sequence, through
+Auroux's uniqueness theorem, while this theorem compares them only with those of `s₀`; and his
+Corollary 4 has the stable manifolds of the critical points, while here the skeleton is a union
+of countably many isotropic embedded discs through each critical point. -/
 theorem IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {ι : Type*} [Fintype ι] [Nonempty ι] {k₀ : ℕ} {ρ₀ : ℝ} {n : ℕ}

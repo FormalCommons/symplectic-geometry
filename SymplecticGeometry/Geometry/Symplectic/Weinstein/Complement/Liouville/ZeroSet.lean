@@ -240,7 +240,10 @@ The normalization is Giroux's: `Z` is dual to
 the Euler class of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`),
 whose real image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The zero set `Z`
 is not empty, since otherwise `λ_s` would be a primitive of `σ` on all of the closed manifold
-`M` (`zeroSet_nonempty`). -/
+`M` (`zeroSet_nonempty`). Giroux's Proposition 5 takes any symplectic hypersurface dual to
+`k [σ]`, not only such a zero set, and also says that `-2πk i` times the Liouville form on the
+boundary is a connection form of curvature `-2πk i σ` over `Z`, which this theorem does not
+state. -/
 theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)

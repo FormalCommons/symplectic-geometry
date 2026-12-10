@@ -356,7 +356,11 @@ that
   value of `zeroSetPrimitive α k hα hs` at `g p` on `dg_p v`, minus `dh_{g p} (dg_p v)`, is that
   of `spherePrimitive` at `p` on `v`;
 * at each `x` with `s x ≠ 0`, `‖s x‖ * ‖dh_x‖ ≤ ε`, for the norm of `mvfderiv I h x` dual to the
-  Riemannian norm on `T_x M`. -/
+  Riemannian norm on `T_x M`.
+
+Giroux's Lemma 7 is another statement, about one-forms whose differential may degenerate along
+the boundary of a domain, and this theorem is the step that takes its place in the library's
+proof of Proposition 5. -/
 theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] [T2Space B]
     [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I x]
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x] (hk : k ≠ 0)
