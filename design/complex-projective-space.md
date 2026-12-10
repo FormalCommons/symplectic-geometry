@@ -155,7 +155,7 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
    after $\varphi$, so its pull-back of `fubiniStudyForm` is
    $\varphi^*\sigma=\rho_{\mathrm{FS}}$; uniqueness holds because pull-back
    along a surjective submersion is injective
-   (`mpullback_injective_of_surjective`).
+   (`IsSubmersion.mpullback_injective`).
 4. The affine formula of the normalization, the Darboux charts and the
    Lagrangian examples are checked upstairs, on $\rho_{\mathrm{FS}}$, and
    read downstairs through the pull-back of `fubiniStudyForm` along the
