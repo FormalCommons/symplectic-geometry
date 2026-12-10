@@ -41,8 +41,8 @@ of the line `x` is its coordinate `w i`, and these coordinates change from chart
 ## Implementation notes
 
 The continuity on total spaces is checked in the trivializations of `twistCore (-1)` and in the
-subspace topology of the tautological line, as for `Projectivization.twistCoreTensorEquiv`. The
-forward direction is proved directly; the continuity of the inverse is the case `r = 0` of
+subspace topology of the tautological line. The forward direction is proved directly; the
+continuity of the inverse is the case `r = 0` of
 `Projectivization.contMDiff_coe_tautologicalTwistCoreEquiv_symm`. Neither needs completeness or a
 `SeparatingDual` instance, so the scalars are any nontrivially normed field.
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.FormSpaces
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Components
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Topology
+public import TauCeti.Topology.ConnectedComponents
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Topology.Homeomorph.Pi

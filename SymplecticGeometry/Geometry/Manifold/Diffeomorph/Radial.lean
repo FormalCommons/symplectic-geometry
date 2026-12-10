@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Topology.Order.IntermediateValue
 
 /-!
 # Radial rescalings `x ↦ τ x • x` as diffeomorphisms
@@ -116,11 +117,9 @@ theorem strictMono_mul_apply_smul_of_injective (hτ : Continuous τ)
     smul_left_injective ℝ hu (hinj (by
       simp only at hst ⊢
       rw [smul_smul, mul_comm, hst, mul_comm, ← smul_smul]))
-  refine ((by fun_prop : Continuous fun s : ℝ ↦ s * τ (s • u)).strictMono_of_inj hi).resolve_right
-    fun h ↦ ?_
-  have := h zero_lt_one
-  simp only [zero_smul, zero_mul, one_smul, one_mul] at this
-  exact this.not_gt hpos
+  refine (by fun_prop : Continuous fun s : ℝ ↦ s * τ (s • u)).strictMono_of_inj_of_lt hi
+    zero_lt_one ?_
+  simpa using hpos
 
 /-- If `τ` is continuous and `τ = 1` outside a ball, then `x ↦ τ x • x` is onto. -/
 theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ ‖x‖ → τ x = 1) :
