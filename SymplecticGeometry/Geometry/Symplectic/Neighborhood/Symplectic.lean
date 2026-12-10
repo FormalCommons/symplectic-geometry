@@ -300,7 +300,7 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens (hσ₀ : σ�
     rw [f₁.mfderiv_compDiffeomorphOfBoundaryless φ (by simp) q]
     exact ContinuousLinearMap.comp_apply (M₃ := TangentSpace I₁ (f₁ (φ q))) _ _ _
   have hσ : SmoothForm.mpullback g g.contMDiff σ₁ = SmoothForm.mpullback f₀ f₀.contMDiff σ₀ := by
-    rw [← hφ, ← LinearMap.comp_apply, ← SmoothForm.mpullback_comp]
+    rw [← hφ, SmoothForm.mpullback_mpullback]
     congr 2
   -- The restricted form is nondegenerate, so of constant rank `0`.
   have hk (q : Q₀) : finrank ℝ (LinearMap.ker
