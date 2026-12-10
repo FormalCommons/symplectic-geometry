@@ -47,7 +47,8 @@ differentiating the distance.
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §9.3, the inequality (9.9) by which gradient-like fields are defined. The barrier keeps an
+  §9.3, the inequality (9.9) by which gradient-like fields are defined, with a constant `δ`
+  where `IsGradientLike` allows a positive continuous function. The barrier keeps an
   orbit that tends to a critical point near it, as needed to compare the stable set of a
   critical point of a Weinstein structure with its local stable manifold (§9.2), on the way from
   Proposition 11.9 (b) to Lemma 11.13 (a)
