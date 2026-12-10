@@ -26,16 +26,16 @@ along the second projection. The result is the local orientation of `ω'`
 The computation holds for any classes and any points: for points `x ∈ X` and `y ∈ Y` of `T₁`
 spaces, a class `u ∈ Hᵖ(X, X ∖ x; ℤ)` and local homology classes `o` at `x` and `z` at `y`,
 the same construction applied to the local homology cross product
-`SymplecticGeometry.localHomologyCross` of `o` and `z` gives `⟨u, o⟩ • z`
-(`SymplecticGeometry.singularRelativeCap_localHomologyCross`). This is
+`SymplecticGeometry.localHomologyCrossAt` of `o` and `z` gives `⟨u, o⟩ • z`
+(`SymplecticGeometry.singularRelativeCap_localHomologyCrossAt`). This is
 `TopCat.singularRelativeCap_singularHomologyCrossRelPair_ulift`, once the local cross product is
 read back as the cross product of the pairs
-(`localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
+(`localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
 
 Take for `o` the local orientation of `ω` and for `u` the generator, so that `⟨u, o⟩ = 1`
 (`Orientation.kronecker_localCohomologyClass`). Then the construction gives back any local class
 `z` of `Q`, in any degree and with no hypothesis on `Q`
-(`Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientation`). The
+(`Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation`). The
 local cap computation is the case where `z` is the local orientation of `ω'`, and the case
 `m = 0` is the case where `Q` is a point and `z` any class of `H₀(Q, Q ∖ 0; ℤ)`.
 
@@ -47,20 +47,20 @@ first: `ω'.prod ω` of `Q × P`, carried to `P × Q` by the exchange of factors
 When `r = 0`, `Orientation.localOrientation` does not apply and the point class of `P` takes its
 place. The general formula then shows that the generator pairs with the point class of `P` to
 `±1`, the sign of `ω`
-(`Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_of_zero`).
+(`Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_of_zero`).
 
 ## Main results
 
-* `SymplecticGeometry.singularRelativeCap_localHomologyCross`:
+* `SymplecticGeometry.singularRelativeCap_localHomologyCrossAt`:
   `pr₂_*((o × z) ⌢ pr₁^* u) = ⟨u, o⟩ • z` for the cross product of local homology classes.
-* `Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientation`: the
+* `Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation`: the
   cross product of the local orientation of `ω` with any local class `z` of `Q` gives back `z`;
   for `Q` a point, this is the case `m = 0`.
 * `Orientation.singularRelativeCap_modelThomGenerator_cross_localOrientation`: the local cap
   computation, for `r = k + 1` and `m = l + 1`, normal factor first.
 * `Orientation.singularRelativeCap_modelThomGenerator_localOrientation_map_prodComm`: the same, with
   the cross product read as the local orientation of the orientation that puts `ω'` first.
-* `Orientation.singularRelativeCap_modelThomGenerator_localHomologyCross_of_zero`: the case
+* `Orientation.singularRelativeCap_modelThomGenerator_localHomologyCrossAt_of_zero`: the case
   `r = 0`.
 
 ## References
@@ -87,12 +87,12 @@ variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] [T1Space X] [T1S
 `pr₂_*((o × z) ⌢ pr₁^* u) = ⟨u, o⟩ • z`: for points `x ∈ X` and `y ∈ Y` of `T₁` spaces, a class
 `u ∈ Hᵖ(X, X ∖ x; ℤ)` with chain coefficients and values `ULift ℤ`, and local homology classes
 `o ∈ Hₚ(X, X ∖ x; ℤ)` and `z ∈ H_q(Y, Y ∖ y; ℤ)`, read the cross product
-`localHomologyCross x y p q n h (o ⊗ z)` relative to `(X ∖ x) × Y ∪ X × (Y ∖ y)`, cap it with the
+`localHomologyCrossAt x y p q n h (o ⊗ z)` relative to `(X ∖ x) × Y ∪ X × (Y ∖ y)`, cap it with the
 pull-back of `u` along the first projection, with the cap product of the excisive couple
 `((X ∖ x) × Y, X × (Y ∖ y))` along the right unitor of `ULift ℤ`, and push forward along the
 second projection to `H_q(Y, Y ∖ y; ℤ)`. The result is `z` scaled by the Kronecker pairing
 `⟨u, o⟩`. -/
-theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h : p + q = n)
+theorem singularRelativeCap_localHomologyCrossAt (x : X) (y : Y) {p q n : ℕ} (h : p + q = n)
     (u : (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularCohomology
       (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) p)
     (o : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p)
@@ -110,7 +110,7 @@ theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h 
           (TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y))
             (ModuleCat.of ℤ (ULift.{0} ℤ)) n
-            ((localHomologyCross x y p q n h).hom (o ⊗ₜ z)))) =
+            ((localHomologyCrossAt x y p q n h).hom (o ⊗ₜ z)))) =
       ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularKronecker ℤ p u o).down • z := by
   subst h
   -- The local cross product, read back relative to `(X ∖ x) × Y ∪ X × (Y ∖ y)`, is the cross
@@ -118,12 +118,12 @@ theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h 
   have hback : TopPair.singularHomologyMap (TopPair.ofSubsetMap _
         (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (p + q)
-        ((localHomologyCross x y p q (p + q) rfl).hom (o ⊗ₜ z)) =
+        ((localHomologyCrossAt x y p q (p + q) rfl).hom (o ⊗ₜ z)) =
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ (p + q)
         (TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q (p + q) rfl
           (o ⊗ₜ z)) := by
-    rw [← localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv_apply
+    rw [← localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv_apply
       x y p q (p + q) rfl]
     exact (TopPair.singularHomologyCoefficientMap_inv_hom_id_apply _ _ _ _).symm
   rw [hback]
@@ -149,7 +149,7 @@ projection: the result is `z`. Taking for `z` the local orientation selected by 
 `Q` gives the local cap computation
 (`singularRelativeCap_modelThomGenerator_cross_localOrientation`); taking `Q` of dimension zero
 and `q = 0` gives its case `m = 0`, which no cross product of local orientations covers. -/
-theorem singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientation
+theorem singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation
     {q n : ℕ} (hP : finrank ℝ P = k + 1) (h : k + 1 + q = n) (ω : Orientation ℝ P (Fin (k + 1)))
     (z : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set Q) q) :
     haveI := FiniteDimensional.of_finrank_eq_succ hP
@@ -168,10 +168,10 @@ theorem singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientati
           (TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl
                 (0 : P) (0 : Q))) (ModuleCat.of ℤ (ULift.{0} ℤ)) n
-            ((localHomologyCross (0 : P) (0 : Q) (k + 1) q n h).hom
+            ((localHomologyCrossAt (0 : P) (0 : Q) (k + 1) q n h).hom
               ((ω.localOrientation hP).val ⊗ₜ z)))) = z := by
   have := FiniteDimensional.of_finrank_eq_succ hP
-  rw [modelThomGenerator_eq_localCohomologyClass, singularRelativeCap_localHomologyCross,
+  rw [modelThomGenerator_eq_localCohomologyClass, singularRelativeCap_localHomologyCrossAt,
     kronecker_localCohomologyClass]
   exact one_smul ℤ _
 
@@ -204,7 +204,7 @@ theorem singularRelativeCap_modelThomGenerator_cross_localOrientation
               (ω'.localOrientation hQ)).val)) =
       (ω'.localOrientation hQ).val := by
   rw [LocalOrientation.coe_cross]
-  exact singularRelativeCap_modelThomGenerator_localHomologyCross_localOrientation hP hd ω _
+  exact singularRelativeCap_modelThomGenerator_localHomologyCrossAt_localOrientation hP hd ω _
 
 /-- **The local cap computation, with the orientation that puts `ω'` first.** For orientations
 `ω` of `P` and `ω'` of `Q`, of dimensions `k + 1` and `l + 1`, take the local orientation of
@@ -248,7 +248,7 @@ the local cross product of the local orientation `ω.localOrientationOfZeroDim h
 relative to `(P ∖ 0) × Q ∪ P × (Q ∖ 0)`, cap it with the pull-back of `ω.modelThomGenerator hP`
 along the first projection, and push forward along the second projection: the result is `z`.
 This is the case `r = 0` of the local cap computation. -/
-theorem singularRelativeCap_modelThomGenerator_localHomologyCross_of_zero
+theorem singularRelativeCap_modelThomGenerator_localHomologyCrossAt_of_zero
     [FiniteDimensional ℝ P] {q : ℕ} (hP : finrank ℝ P = 0) (ω : Orientation ℝ P (Fin 0))
     (z : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set Q) q) :
     TopPair.singularHomologyMap
@@ -266,9 +266,9 @@ theorem singularRelativeCap_modelThomGenerator_localHomologyCross_of_zero
           (TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl
                 (0 : P) (0 : Q))) (ModuleCat.of ℤ (ULift.{0} ℤ)) q
-            ((localHomologyCross (0 : P) (0 : Q) 0 q q (zero_add q)).hom
+            ((localHomologyCrossAt (0 : P) (0 : Q) 0 q q (zero_add q)).hom
               ((ω.localOrientationOfZeroDim hP).val ⊗ₜ z)))) = z := by
-  rw [singularRelativeCap_localHomologyCross, kronecker_modelThomGenerator_zero]
+  rw [singularRelativeCap_localHomologyCrossAt, kronecker_modelThomGenerator_zero]
   simp
 
 end Orientation
