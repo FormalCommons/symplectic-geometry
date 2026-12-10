@@ -92,9 +92,8 @@ connection on `L k` is a Mathlib `CovariantDerivative` on the real bundle
 underlying `L k`. In a local unitary frame $\sigma$ of $P$ it is
 $d+ik\,\sigma^*\alpha$, and it is complex linear and metric
 (`CovariantDerivative.IsMetricCompatible`). Two facts tie `L k` to $L$:
-`L 1` is isomorphic to `L`, and `L (k + l)` is isomorphic to Tau Ceti's
-tensor product of `L k` and `L l`. With the library's
-`TauCeti.complexEulerClass_tensorProduct` (over a compact base) this gives
+`L 1` is isomorphic to `L`, and `L k` is Tau Ceti's line of the character
+$z\mapsto z^k$. With Tau Ceti's `characterFirstChernClass_zpow` this gives
 $c_1(L^{\otimes k})=k\,c_1(L)$.
 
 For a section $s$ of `L k` and a point $x$, $\partial s(x)$ and
@@ -728,8 +727,8 @@ and the prerequisites, placed by topic.
   (`g.IsConnectionCurvature hI (-(2 * π) • ω)`, for any closed $\omega$);
   the sign of the Euler class is that of prerequisite 3.
 - `Power/Basic.lean`: `L k`, the associated bundle for $g\cdot z=g^kz$; its
-  Hermitian metric; `powerOneEquiv : L 1 ≃ L`, `powerAddEquiv` with Tau
-  Ceti's tensor product; `complexEulerClass_power` (`k •` the class of
+  Hermitian metric; `powerOneEquiv : L 1 ≃ L`; its Euler class as Tau
+  Ceti's `characterFirstChernClass` of `z ↦ zᵏ`; `complexEulerClass_power` (`k •` the class of
   `L`, so $-k\,a$ for the bundle of `LineBundle.lean`).
 - `Power/Connection.lean`: the connection $D_k$ on `L k` as a Mathlib
   `CovariantDerivative`. It is complex linear and metric, has the local
@@ -947,7 +946,7 @@ only for issues that are done, and issue 10 waits only for #3391.
   `integralTopForm_eq_closedFormHomologyPeriod`, the circle bundle of a
   Hermitian line bundle (`Hermitian/CircleBundle.lean`,
   `Hermitian/UnitFrame.lean`).
-- Merged files of *Chern classes*: `TauCeti.complexEulerClass_tensorProduct`,
+- Merged files of *Chern classes*:
   `Projectivization.complexEulerClass_twistCore_one`,
   `TopCat.uliftIntegralCohomologyIso`.
 - Merged files of *Smooth families*: `hasFiniteGoodCover_of_compactSpace`.

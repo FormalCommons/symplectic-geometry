@@ -147,14 +147,11 @@ These answer the questions that `DESIGN.md` leaves to this file.
    transitively, and the unitary matrices fixing $V_0$ are the real orthogonal
    ones, under which Souriau's formula is invariant (Tau Ceti's
    `Matrix.spectralAngleSum_conj`), so the definition does not depend on the
-   choice. Naturality under all of $\mathrm{Sp}(2n)$ is then a theorem. Its
-   proof joins $1$ to $\Psi$ by a path $P$ in $\mathrm{Sp}(2n)$, lifts
-   $s\mapsto P(s)V$ to a path $U(s)$ of unitary frames, and compares the two
-   ends of the square $(s,t)\mapsto U(s)^{-1}P(s)\Lambda(t)$ relative to $V_0$
-   with catenation, homotopy invariance and the zero axiom: along the two side
-   edges of the square the dimension of the intersection with $V_0$ does not
-   change. The argument adapts Tau Ceti's proof of
-   `TauCeti.GLSymplectic.conleyZehnderIndex_map_conj`.
+   choice. Naturality under all of $\mathrm{Sp}(2n)$ is then a theorem: it is
+   Tau Ceti's symplectic invariance of the index of a pair of paths of unitary
+   frames, `Matrix.UnitaryGroup.pairMaslovIndex_eq_of_realImage_eq_map_realCoordLin`,
+   read through unitary frames, with Tau Ceti's
+   `TauCeti.GLSymplectic.imageUnitaryFrame` framing the images under $\Psi$.
 5. **The dictionary with Tau Ceti.** All of Tau Ceti's Lagrangian Maslov
    theory lives on `EuclideanSpace ℂ ι` (or on a general complex space),
    framed by unitary or complex-linear maps. A unitary
@@ -577,13 +574,14 @@ The Robbin–Salamon index of paths, relative to a Lagrangian `V`.
 
 - `ℒ.pathMaslovIndex_smul (Ψ : GLSymplectic ι ℝ) (γ) (V) :
   pathMaslovIndex (γ.map (continuous_const_smul Ψ)) (Ψ • V) = pathMaslovIndex γ V`,
-  by the square of Decision 4, through
-  `ℒ.pathMaslovIndex_eq_of_homotopy`: a homotopy `F : C(I × I, ℒ ι)` from
+  from Tau Ceti's
+  `Matrix.UnitaryGroup.pairMaslovIndex_eq_of_realImage_eq_map_realCoordLin`
+  (Decision 4), through `ℒ.pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex`.
+- `ℒ.pathMaslovIndex_eq_of_homotopy`: a homotopy `F : C(I × I, ℒ ι)` from
   `γ₀` to `γ₁` whose ends `F (s, 0)`, `F (s, 1)` keep the dimension of their
   intersections with `V` does not change the index relative to `V` (Mathlib's
-  `Path.Homotopic.map_trans_evalAt` and the zero axiom); both adapt
-  the proof of Tau Ceti's `TauCeti.GLSymplectic.conleyZehnderIndex_map_conj`,
-  and move dimensions to `V₀` by `ℒ.finrank_inf_unitaryFrame`.
+  `Path.Homotopic.map_trans_evalAt` and the zero axiom); it adapts
+  the proof of Tau Ceti's `TauCeti.GLSymplectic.conleyZehnderIndex_map_conj`.
 - `ℒ.pathMaslovIndex_add_half_sub_mem (γ : Path Λ Λ') (V) :
   pathMaslovIndex γ V + (finrank (Λ ⊓ V) - finrank (Λ' ⊓ V)) / 2 ∈ Set.range (Int.cast : ℤ → ℝ)`
   (the values property), from Tau Ceti's
