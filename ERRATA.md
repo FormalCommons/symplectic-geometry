@@ -408,6 +408,51 @@ Each entry has this form:
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
 
+### Lie brackets in the Nijenhuis tensor are Mathlib's
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*, and
+  the page's conventions on the Lie bracket and on $N_J$.
+- **Difference:** the plan writes brackets of vector fields with the book's
+  sign, $[X,Y]_{\mathrm b}=-[X,Y]$, where $[X,Y]$ is the commutator of
+  derivations, and defines $N_J$ through them. The library uses Mathlib's
+  `VectorField.mlieBracket`, the commutator, and Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis`, whose value on vector
+  fields (`nijenhuis_apply`) is $[JX,JY]-[X,Y]-J[JX,Y]-J[X,JY]$ for that
+  bracket. Putting $[X,Y]_{\mathrm b}=-[X,Y]$ into the plan's definition
+  gives this expression, so `nijenhuis` is the plan's $N_J$ itself, with no
+  sign and no factor, and each statement about `nijenhuis` in
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor`
+  (`Geometry/Symplectic/Manifold/Nijenhuis.lean`) reads as the plan's
+  statement about $N_J$, the formula of part 5 included. Only a bracket
+  written out changes sign: `mlieBracket I X Y` is $-[X,Y]_{\mathrm b}$ in
+  the plan, and Tau Ceti's `TauCeti.complexMlieBracket` in part 6, the
+  complex-bilinear extension of `mlieBracket`, is the negative of the
+  plan's complexified bracket, which does not change which fields are
+  closed under it.
+- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
+- **Issue:** #16200.
+
+### The Nijenhuis tensor is not shown to be smooth
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*,
+  part 1.
+- **Difference:** the plan concludes from the $C^\infty(M)$-bilinearity and
+  the skew-symmetry of $N_J$ that it is a two-form on $M$ with values in
+  $TM$. Part 1 of
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor` gives, at each
+  point $x$, a skew-symmetric continuous bilinear map `J.nijenhuis x` on
+  $T_xM$ whose value on vector fields differentiable at $x$ is the bracket
+  expression (Tau Ceti's `nijenhuis`, `nijenhuis_apply` and
+  `nijenhuis_antisymm`). This is tensoriality at each point, and
+  $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
+  Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
+  bilinear maps $TM\times TM\to TM$, and the part's design does not plan
+  it. Issue #16283 asks for that proof; once it is done, this entry goes.
+- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
+- **Issue:** #16200.
+
 ### Sign of the de Rham class of the Fubini–Study form
 
 - **Kind:** `difference`.
