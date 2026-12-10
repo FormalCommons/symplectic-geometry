@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty
 Over compact bases, the Chern classes of complex vector bundles are natural: the classes of a
 pull-back `f *ᵖ E` are the pull-backs along `f` of the classes of `E`, isomorphic bundles have the
 same classes, and the classes of a trivial bundle vanish in positive degree.
+Hatcher (Theorem 3.2) states naturality over paracompact bases.
 
 All three come from one statement, `chernClass_eq_singularCohomologyMap_of_projectiveBundle`: a
 map `g : P(E') → P(E)` of projective bundles over a map `h : B' → B` of bases, between bundles

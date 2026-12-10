@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
 For complex vector bundles `E₁` and `E₂` over a compact base, of ranks `n₁` and `n₂`,
 `c(E₁ ⊕ E₂) = c(E₁) c(E₂)`, that is `c_k(E₁ ⊕ E₂) = ∑_{i ≤ k} cᵢ(E₁) ⌣ c_{k-i}(E₂)`.
+Hatcher (Theorem 3.2) states the formula over paracompact bases.
 
 The proof is Hatcher's, which needs no splitting principle. Let `P = P(E₁ ⊕ E₂)`, with
 projection `π` and tautological class `x`, and let `rₗ = ∑_{i ≤ nₗ} π^* cᵢ(Eₗ) x^{nₗ-i}` on `P`.
