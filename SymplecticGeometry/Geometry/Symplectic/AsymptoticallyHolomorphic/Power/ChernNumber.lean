@@ -60,7 +60,7 @@ theorem PowerBundle.chernNumber_power (k : ℤ) :
     chernNumber o hn (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k) =
       k * chernNumber o hn F V := by
   rw [chernNumber_def, chernNumber_def,
-    firstChernClass_eq_complexEulerClass _ (PowerModel.finrank_eq_one k),
+    firstChernClass_eq_complexEulerClass _ (CharacterLine.finrank_eq_one _),
     firstChernClass_eq_complexEulerClass _ (Fact.out : finrank ℂ F = 1),
     ← PowerBundle.zsmul_complexEulerClass_eq_of_metric ContMDiffHermitianMetric.metric
       ContMDiffHermitianMetric.inner_I_smul k, map_zsmul, ULift.smul_down, smul_eq_mul]

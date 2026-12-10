@@ -118,7 +118,7 @@ theorem eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet
       (fun x _ ↦ (hsl t x).mdifferentiableAt (by simp)) (hdom t)
   let E' := EuclideanSpace ℝ (Fin (2 * n))
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-    rw [finrank_euclideanSpace_fin, PowerModel.finrank_real_eq_two, hn]
+    rw [finrank_euclideanSpace_fin, CharacterLine.finrank_real_eq_two, hn]
     ring
   -- Step 2: the zero sets move by a smooth isotopy `e` from the inclusion of `{s 0 = 0}`.
   let _ : ChartedSpace E' {x | s 0 x = 0} := transverseZeroSetChartedSpace (by simp) (hsl 0)

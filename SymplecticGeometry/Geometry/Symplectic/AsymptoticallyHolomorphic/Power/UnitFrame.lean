@@ -179,7 +179,7 @@ theorem phaseForm_powerConnection_apply_eq_frame (hα : IsCircleConnectionForm �
       ((hσ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) hf
       (Filter.eventually_of_mem (hU.mem_nhds hx) hs), hs x hx,
     ← AssociatedBundle.mk_smul_scalar, AssociatedBundle.inner_mk, inner_add_right,
-    PowerModel.real_inner_eq_re_inner (_ • f x) (_ • f x), inner_smul_left, inner_smul_right,
+    CharacterLine.real_inner_eq_re_inner (_ • f x) (_ • f x), inner_smul_left, inner_smul_right,
     inner_self_eq_norm_sq_to_K, hfn]
   simp
 
