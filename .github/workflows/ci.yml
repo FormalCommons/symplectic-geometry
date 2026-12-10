@@ -234,13 +234,14 @@ jobs:
       # Ceti modules that the library imports, a small part of Tau Ceti. The
       # script reads the names from the text of the two source trees, Tau
       # Ceti's as Lake has put it in .lake/packages, in some seconds; it
-      # builds and runs nothing of them. A move of Tau Ceti that brings such
-      # a name fails here until the library's declaration is removed or
-      # renamed, as the move's issue says.
+      # builds and runs nothing of them. So main never has such a name, and
+      # a move of Tau Ceti that brings one fails here until the library's
+      # declaration is removed or renamed, as the move's issue says. The
+      # script is for Node, which the runner and the agents' jobs both have.
       - name: check that the library shares no name with Tau Ceti
         run: |
-          python3 -I .github/name-clashes.py --self-test
-          python3 -I .github/name-clashes.py
+          node .github/name-clashes.mjs --self-test
+          node .github/name-clashes.mjs
       # main's latest build of the library: the latest save of the workflow
       # cache-library, which follows main (`-inc-`) and is a few commits
       # behind, or without one the latest save of any kind. Lake takes a
