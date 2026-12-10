@@ -110,6 +110,10 @@ noncomputable section
 open Bundle Manifold TauCeti TauCeti.Manifold TauCeti.PrincipalBundle
 open scoped Manifold ContDiff Topology InnerProductSpace
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
@@ -135,8 +139,8 @@ theorem phaseForm_powerConnection_neg (u : Π y, PowerBundle P k y) (y : B) :
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
 `D_k u y v = (i β_y v) • u y`, for the phase form `β_y v = ⟪i u y, D_k u y v⟫`. -/
 theorem powerConnection_eq_I_mul_phaseForm_smul {u : Π y, PowerBundle P k y} {y : B}
-    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y)
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) y)
     (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
     powerConnection α k u y v =
       (Complex.I * ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y v : ℂ)) •
@@ -152,8 +156,8 @@ theorem powerConnection_eq_I_mul_phaseForm_smul {u : Π y, PowerBundle P k y} {y
 `y`, `D_k u y v = (i β_y(v)) • u y` for the phase form `β_y = ⟪i u y, D_k u y ·⟫`
 at `y`, seen as an alternating map on one vector. -/
 theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k y} {y : B}
-    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y)
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) y)
     (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
     powerConnection α k u y v =
       (Complex.I * (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
@@ -168,8 +172,8 @@ theorem phaseForm_powerConnection_apply_eq_frame (hα : IsCircleConnectionForm �
     {σ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
     (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
-    {s : Π x, PowerBundle P k x} {f : B → PowerModel k} {x : B} (hx : x ∈ U)
-    (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
+    {s : Π x, PowerBundle P k x} {f : B → 𝕃 k} {x : B} (hx : x ∈ U)
+    (hf : MDifferentiableAt IB 𝓘(ℝ, 𝕃 k) f x)
     (hs : ∀ y ∈ U, s y = AssociatedBundle.mk Circle (σ y) (f y)) (hfn : ‖f x‖ = 1)
     (v : TangentSpace IB x) :
     (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) s x v =
@@ -188,8 +192,8 @@ theorem phaseForm_powerConnection_apply_eq_frame (hα : IsCircleConnectionForm �
 base is of class `C^n` at `x`. -/
 theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     {n : WithTop ℕ∞} (hn : n ≤ ∞) {u : Π y, PowerBundle P k y} {x : B}
-    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) (n + 1)
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
+    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, 𝕃 k)) (n + 1)
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) x)
     (hnorm : ∀ᶠ y in 𝓝 x, ‖u y‖ = 1) :
     ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ)
@@ -198,8 +202,8 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
           ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y))) x := by
   -- Near `x`, write `u = [τ, f]` in the preferred local section `τ` of `P` at `x`.
   set τ : ∀ y, P y := localSection Circle P x
-  set e := trivializationAt (PowerModel k) (PowerBundle P k) x
-  set f : B → PowerModel k := fun y ↦ (e ⟨y, u y⟩).2
+  set e := trivializationAt (𝕃 k) (PowerBundle P k) x
+  set f : B → 𝕃 k := fun y ↦ (e ⟨y, u y⟩).2
   set U := (trivializationAt Circle P x).baseSet
   set A := TauCeti.mpullback IB (IB.prod (𝓡 1))
     (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) α.val with hAdef
@@ -210,20 +214,20 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) U := by
     simpa only [τ, PrincipalBundle.preferredSection_eq_homeomorph_mk_localSection] using
       PrincipalBundle.contMDiffOn_preferredSection (P := P) (n := ∞) (IB := IB) (IG := 𝓡 1) x
-  have hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) (n + 1) f x := (contMDiffAt_section_iff x).1 hu
+  have hf : ContMDiffAt IB 𝓘(ℝ, 𝕃 k) (n + 1) f x := (contMDiffAt_section_iff x).1 hu
   -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are of class `C^n`.
   have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (A y)) x :=
     (ContMDiffAt.mpullback_form (α.contMDiff _) (hτ.contMDiffAt
       (FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x))
       (by simp)).of_le hn
-  have hdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] PowerModel k)) n
-      (fun y ↦ TotalSpace.mk' (EB →L[ℝ] PowerModel k)
-        (E := fun y : B ↦ TangentSpace IB y →L[ℝ] PowerModel k) y (mvfderiv IB f y)) x :=
+  have hdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] 𝕃 k)) n
+      (fun y ↦ TotalSpace.mk' (EB →L[ℝ] 𝕃 k)
+        (E := fun y : B ↦ TangentSpace IB y →L[ℝ] 𝕃 k) y (mvfderiv IB f y)) x :=
     hf.contMDiffAt_totalSpaceMk_mvfderiv
-  have hL : ContMDiffAt IB 𝓘(ℝ, PowerModel k →L[ℝ] ℝ) n
+  have hL : ContMDiffAt IB 𝓘(ℝ, 𝕃 k →L[ℝ] ℝ) n
       (fun y ↦ innerSL ℝ (Complex.I • f y)) x :=
-    ((innerSL ℝ).contMDiff.comp ((Complex.I • ContinuousLinearMap.id ℝ (PowerModel k)).contMDiff)
+    ((innerSL ℝ).contMDiff.comp ((Complex.I • ContinuousLinearMap.id ℝ (𝕃 k)).contMDiff)
       ).contMDiffAt.comp x (hf.of_le le_self_add)
   have hLdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB →L[ℝ] ℝ) (E := fun y : B ↦ TangentSpace IB y →L[ℝ] ℝ) y
@@ -253,17 +257,17 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
 `v ↦ ⟪i u y, D_k u y v⟫` on the base is smooth. -/
 theorem isSmoothForm_phaseForm_powerConnection [FiniteDimensional ℝ EB]
     (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y}
-    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y))) :
+    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y))) :
     IsSmoothForm IB ∞ (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
       (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y)) := by
   have := contMDiffCovariantDerivative_powerConnection α k hα
   -- Multiplication by `i` is a smooth field of endomorphisms.
-  have hJ : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k →L[ℝ] PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k →L[ℝ] PowerModel k)
+  have hJ : ContMDiff IB (IB.prod 𝓘(ℝ, 𝕃 k →L[ℝ] 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k →L[ℝ] 𝕃 k)
         (E := fun z ↦ PowerBundle P k z →L[ℝ] PowerBundle P k z) y
         (Complex.I • .id ℝ (PowerBundle P k y))) := by
-    convert contMDiff_smulIEquiv_bundle (IB := IB) (n := ∞) (G := PowerModel k)
+    convert contMDiff_smulIEquiv_bundle (IB := IB) (n := ∞) (G := 𝕃 k)
       (W := PowerBundle P k) using 3 with y
     ext
     simp
@@ -279,8 +283,8 @@ section of `PowerBundle P k` of norm one. Then there is a smooth real one-form `
 with `D_k u = (i β) • u`, that is `powerConnection α k u y v = (i β_y(v)) • u y`. -/
 theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionForm α)
     {u : Π y, PowerBundle P k y}
-    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
+    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)))
     (hnorm : ∀ y, ‖u y‖ = 1) :
     ∃ β : SmoothForm IB B ℝ 1, ∀ y (v : TangentSpace IB y),
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
@@ -299,8 +303,8 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
 where `β_x v = ⟪i u x, D_k u x v⟫` is the phase form of `u` for `D_k`. Only the
 differentiability of `s` at `x` is assumed: `s` may vanish at other points. -/
 theorem powerConnection_eq_smul_normalize {s : Π y, PowerBundle P k y} {x : B}
-    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x)
     (hx : s x ≠ 0) (v : TangentSpace IB x) :
     powerConnection α k s x v =
       ((mvfderiv IB (fun y ↦ ‖s y‖) x v : ℝ) + Complex.I *
@@ -310,8 +314,8 @@ theorem powerConnection_eq_smul_normalize {s : Π y, PowerBundle P k y} {x : B}
   set ρ : B → ℝ := fun y ↦ ‖s y‖
   set u : Π y, PowerBundle P k y := fun y ↦ NormedSpace.normalize (s y)
   have hρ : MDifferentiableAt IB 𝓘(ℝ) ρ x := hs.norm_bundle hx
-  have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
+  have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) x :=
     hs.normalize_bundle hx
   have hDu := powerConnection_eq_I_mul_phaseForm_smul α k hu
     (hρ.continuousAt.eventually_norm_normalize_eq_one hx) v
@@ -332,8 +336,8 @@ theorem powerConnection_eq_smul_normalize {s : Π y, PowerBundle P k y} {x : B}
 such that `D_k u = (i β) • u` near `x`. Then at `x` the curvature of `D_k` on `u`, along vector
 fields `X`, `Y` differentiable at `x`, is `R(X, Y) u = (i (dβ)_x (X x, Y x)) • u x`. -/
 theorem curvatureOperator_powerConnection_of_eq_smul {u : Π y, PowerBundle P k y} {x : B}
-    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x) {β : RoughForm IB B ℝ 1}
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) x) {β : RoughForm IB B ℝ 1}
     (hβd : MDifferentiableAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ))
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (β y)) x)
     (hβ : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace IB y,
@@ -361,8 +365,8 @@ theorem curvatureOperator_powerConnection_of_eq_smul {u : Π y, PowerBundle P k 
 one-form, differentiable at `x`, with `D_k u = (i β) • u` near `x`. Then `(dβ)_x = k (F_α)_x`. -/
 theorem mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul [CompleteSpace EB]
     [IB.Boundaryless] (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y} {x : B}
-    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) 2
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
+    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, 𝕃 k)) 2
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) x)
     (h0 : u x ≠ 0) {β : RoughForm IB B ℝ 1}
     (hβd : MDifferentiableAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ))
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (β y)) x)
@@ -393,8 +397,8 @@ a section of `PowerBundle P k` of class `C²` with no zero, on which `D_k u = (i
 smooth real one-form `β`. Then `dβ = k F_α`. -/
 theorem mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul [CompleteSpace EB]
     [IB.Boundaryless] (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y}
-    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) 2
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
+    (hu : ContMDiff IB (IB.prod 𝓘(ℝ, 𝕃 k)) 2
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)))
     (h0 : ∀ y, u y ≠ 0) {β : SmoothForm IB B ℝ 1}
     (hβ : ∀ y (v : TangentSpace IB y),
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y) :
@@ -407,8 +411,8 @@ of class `C²` at `x` and has norm one near `x`, the real one-form `β = ⟪i u,
 `(dβ)_x = k (F_α)_x`. -/
 theorem mextDeriv_phaseForm_powerConnection_apply [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y} {x : B}
-    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) 2
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
+    (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, 𝕃 k)) 2
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (u y)) x)
     (hnorm : ∀ᶠ y in 𝓝 x, ‖u y‖ = 1) :
     TauCeti.mextDeriv (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
       (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y) :
@@ -428,8 +432,8 @@ theorem mextDeriv_phaseForm_powerConnection_apply [CompleteSpace EB] [IB.Boundar
 connection form `α` with curvature `F_α`. -/
 theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {s : Π y, PowerBundle P k y}
-    (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hs : ContMDiff IB (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)))
     (h0 : ∀ y, s y ≠ 0) :
     (k : ℝ) • hα.curvature ∈ exactForms IB B 2 := by
   -- Divide `s` by its norm, and take the one-form `β` of the unit section.
