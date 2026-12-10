@@ -94,7 +94,8 @@ the norm of the gradient is then preserved by
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017]
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §9.3 (the gradient-like condition (9.9))
+  §9.3 (the gradient-like condition (9.9), where `δ` is a constant; with a constant the condition
+  can be stronger when `X` has infinitely many zeros)
 -/
 
 public section

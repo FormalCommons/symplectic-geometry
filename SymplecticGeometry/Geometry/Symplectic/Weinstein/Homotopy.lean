@@ -32,11 +32,12 @@ homotopy when they have regular barriers that agree at the seam. Without that hy
 concatenation can fail to have any regular barrier: a pair of critical points born in the first
 homotopy, or dying in the second, blocks the values between its critical values at the seam, and
 such pairs can block every regular value there. Two Weinstein structures are *Weinstein
-homotopic* when one Weinstein homotopy joins them, as in Cieliebak–Eliashberg's Theorem 1.1; this
-relation is reflexive and symmetric, and it is not claimed here to be transitive. Their
-Definition 11.19 differs: there, a Weinstein homotopy on a manifold may be a composition of
-finitely many families of this kind, each with its own barrier, so their relation is transitive,
-and a homotopy in the sense of this file is the case of a single family.
+homotopic* when one Weinstein homotopy joins them; this relation is reflexive and symmetric, and
+it is not claimed here to be transitive. Cieliebak–Eliashberg's Theorem 1.1 uses the relation of
+their Definition 11.19, which differs in two ways: a Weinstein homotopy on a manifold may be a
+composition of finitely many families with a barrier each, so their relation is transitive; and
+on a cobordism, birth–death points occur only at finitely many isolated times, while here every
+member may have them.
 
 ## Main declarations
 

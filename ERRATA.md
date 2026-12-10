@@ -1836,18 +1836,97 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `IsWeinsteinHomotopy.trans` and
   `IsWeinsteinHomotopy.areWeinsteinHomotopic_trans` only when their
   barriers agree at the seam; the library does not claim that the
-  relation is transitive. In the book's terms, a library homotopy is a
-  Weinstein homotopy, and a Weinstein homotopy of the book is a chain of
-  finitely many library homotopies, each starting where the one before
-  ends. The milestone's theorem
+  relation is transitive.
+
+  The two notions also treat degenerate functions differently. On a
+  cobordism, the paragraph after Definition 11.19 asks, through Smale
+  homotopies (Definition 9.32), that $\varphi_t$ be Morse except at
+  finitely many times, at each of which it has a single birth–death point
+  whose value no other critical point shares. The library's
+  `IsWeinsteinHomotopy` asks only that each member be an
+  `IsWeinsteinStructure`, whose function is generalized Morse, so it
+  allows birth–death points at every time; for instance
+  `IsWeinsteinHomotopy.refl` of a structure with a birth–death point (the
+  library's structures allow them, see the module docstring of
+  `Geometry/Symplectic/Weinstein/Basic.lean` and *Cieliebak–Eliashberg's
+  Theorem 13.9 without its fixed function*) is a homotopy of the library
+  and not one of the book's. The book's formulation on a manifold, by
+  exhaustions, asks of each $\varphi_t$ only that its critical points be
+  Morse or birth–death, as the library does. So neither notion contains
+  the other: the library's has one barrier where the book's may have
+  several, and may have more degenerate times than the book allows on a
+  cobordism. A library homotopy whose birth–death times are finite and
+  separated as in Definition 9.32 is a Weinstein homotopy of the book,
+  and a Weinstein homotopy of the book is a chain of finitely many library
+  homotopies, each starting where the one before ends. The members of
+  both are also Weinstein structures in two different senses, as
+  *Cieliebak–Eliashberg's gradient-like condition with a constant* says.
+  The milestone's theorem
   `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
   (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
-  homotopy exists, so with the library's notion it says no less than with
-  the book's; a statement that took a homotopy as a hypothesis would say
-  less.
+  homotopy exists in the library's sense, so its conclusion is not
+  comparable with the book's.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: Theorem 1.1, Definition 11.5, §11.6 with
-  Definition 11.19, the paragraph after it and Figure 11.1.
+  the `url` of `references.bib`: Theorem 1.1, Definition 9.32,
+  Definition 11.5, §11.6 with Definition 11.19, the paragraph after it and
+  Figure 11.1.
+- **Issue:** #16361.
+
+### Cieliebak–Eliashberg's gradient-like condition with a constant
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
+  11.10, with the definition of a Weinstein structure in the introduction
+  (p. 4); for the Weinstein structures of *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
+  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
+  metric and some constant $\delta > 0$. The library's `IsGradientLike`
+  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
+  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
+  positive continuous function. The book's condition implies the
+  library's. The converse holds on a compact set, where $\delta$ has a
+  positive minimum, and away from the zeros of $X$, where the metric
+  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
+  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
+  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
+  combinations of metrics, since $|d\varphi|^2$ is a convex function of
+  the metric. So the two agree for Weinstein domains (the field points
+  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
+  and for Weinstein structures with finitely many critical points. They
+  differ near infinitely many zeros: on the disjoint union of planes
+  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
+  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
+  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
+  condition, with $\delta$ constant on each plane, but no metric gives a
+  constant: at the zero of the $k$-th plane, averaging the linearized
+  inequality over the unit circle bounds $\delta$ by a multiple of
+  $1/k$. (The example is disconnected; a connected one was not
+  checked.) Of the milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
+  takes a Weinstein structure in the library's sense, so it assumes less
+  than the book, but the members of its homotopy are also Weinstein
+  structures only in that sense. The first half concludes only the
+  library's condition, although $X_\psi$ is the gradient of $\psi$ for
+  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
+  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
+  introduction's definition are those of the library: an exhausting
+  function is a proper one bounded below; birth–death points are the
+  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function*; and for a domain, `IsWeinsteinDomain` asks that the
+  function be constant on the boundary and below that value inside, with
+  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
+  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
+  the upper boundary, and the inequality inside because the function has
+  no interior maximum in positive dimension, a zero of a Liouville field
+  having index at most half the dimension (Lemma 11.13 (a)).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
+  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
+  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
+  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
+  cites, was read in no copy.
 - **Issue:** #16361.
 
 ### Donaldson's hypersurfaces on connected manifolds of dimension at least four
