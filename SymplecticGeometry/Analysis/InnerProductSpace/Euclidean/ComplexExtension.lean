@@ -51,12 +51,15 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
 
 Along the way, `TauCeti.complexEuclideanEquivRealProd_I_smul` and
 `TauCeti.I_smul_complexEuclideanEquivRealProd_symm` say how multiplication by `i` acts on real
-and imaginary parts, and `TauCeti.norm_complexEuclideanEquivRealProd_fst_le`,
-`TauCeti.norm_complexEuclideanEquivRealProd_snd_le` bound their norms by that of the point, and
-`TauCeti.norm_complexEuclideanEquivRealProd_symm_mk_zero` and
-`TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk` give the norms of the points `x + i 0`
-and `0 + i y`. `TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero` gives the distance
-`‖y‖` from `x + i y` to `x + i 0`, and
+and imaginary parts. `EuclideanSpace.reCLM_apply`, `EuclideanSpace.imCLM_apply` and
+`EuclideanSpace.ofRealCLM_apply` identify Tau Ceti's maps `EuclideanSpace.reCLM`,
+`EuclideanSpace.imCLM` and `EuclideanSpace.ofRealCLM` with the components of
+`TauCeti.complexEuclideanEquivRealProd` and of its inverse on `(x, 0)`, so that Tau Ceti's
+`EuclideanSpace.norm_reCLM_le`, `EuclideanSpace.norm_imCLM_le` and
+`EuclideanSpace.norm_ofRealCLM` bound the norms of the real and imaginary parts and give the norm
+of the point `x + i 0`. `TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk` gives the norm
+of the point `0 + i y`. `TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero` gives
+the distance `‖y‖` from `x + i y` to `x + i 0`, and
 `TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le` says that `x + i 0` is at
 least as close as `x + i y` to every real point. Finally
 `TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff` says that the
@@ -79,6 +82,33 @@ public section
 noncomputable section
 
 open TauCeti
+
+namespace EuclideanSpace
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Tau Ceti's componentwise real part `EuclideanSpace.reCLM` is the first component of
+`TauCeti.complexEuclideanEquivRealProd`. -/
+theorem reCLM_apply (z : EuclideanSpace ℂ ι) :
+    reCLM z = (complexEuclideanEquivRealProd ι z).1 := by
+  ext i
+  simp
+
+/-- Tau Ceti's componentwise imaginary part `EuclideanSpace.imCLM` is the second component of
+`TauCeti.complexEuclideanEquivRealProd`. -/
+theorem imCLM_apply (z : EuclideanSpace ℂ ι) :
+    imCLM z = (complexEuclideanEquivRealProd ι z).2 := by
+  ext i
+  simp
+
+/-- Tau Ceti's embedding `EuclideanSpace.ofRealCLM` sends `x` to the point `x + i 0` of
+`TauCeti.complexEuclideanEquivRealProd`. -/
+theorem ofRealCLM_apply (x : EuclideanSpace ℝ ι) :
+    ofRealCLM x = (complexEuclideanEquivRealProd ι).symm (x, 0) := by
+  ext i
+  simp
+
+end EuclideanSpace
 
 namespace ContinuousLinearMap
 
@@ -171,30 +201,6 @@ theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
   simp
   linear_combination (↑(p.2.ofLp i) : ℂ) * Complex.I_sq
 
-/-- The real part of a point of `ℂⁿ` has norm at most the norm of the point. -/
-theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_fst_le (z : EuclideanSpace ℂ ι) :
-    ‖(complexEuclideanEquivRealProd ι z).1‖ ≤ ‖z‖ := by
-  have h := norm_complexEuclideanEquivRealProd_symm_sq (complexEuclideanEquivRealProd ι z)
-  rw [ContinuousLinearEquiv.symm_apply_apply] at h
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1
-    (h ▸ le_add_of_nonneg_right (sq_nonneg _))
-
-/-- The imaginary part of a point of `ℂⁿ` has norm at most the norm of the point. -/
-theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_snd_le (z : EuclideanSpace ℂ ι) :
-    ‖(complexEuclideanEquivRealProd ι z).2‖ ≤ ‖z‖ := by
-  have h := norm_complexEuclideanEquivRealProd_symm_sq (complexEuclideanEquivRealProd ι z)
-  rw [ContinuousLinearEquiv.symm_apply_apply] at h
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1
-    (h ▸ le_add_of_nonneg_left (sq_nonneg _))
-
-/-- The real point `x + i 0` of `ℂⁿ` has the norm of `x`. -/
-@[simp]
-theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_mk_zero
-    (x : EuclideanSpace ℝ ι) : ‖(complexEuclideanEquivRealProd ι).symm (x, 0)‖ = ‖x‖ := by
-  have h := norm_complexEuclideanEquivRealProd_symm_sq (ι := ι) (x, 0)
-  rw [norm_zero, zero_pow two_ne_zero, add_zero] at h
-  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
-
 /-- The purely imaginary point `0 + i y` of `ℂⁿ` has the norm of `y`. -/
 @[simp]
 theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk
@@ -223,8 +229,9 @@ theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le
   have h : (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) - k =
       (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι (z - k)).1, 0) :=
     (complexEuclideanEquivRealProd ι).injective (by ext <;> simp [hk])
-  rw [h, norm_complexEuclideanEquivRealProd_symm_mk_zero]
-  exact norm_complexEuclideanEquivRealProd_fst_le _
+  rw [h, ← EuclideanSpace.ofRealCLM_apply, EuclideanSpace.norm_ofRealCLM,
+    ← EuclideanSpace.reCLM_apply]
+  exact EuclideanSpace.norm_reCLM_le _
 
 /-- A point of `ℂⁿ` has imaginary part `0` exactly when it lies in the real subspace `ℝⁿ`. -/
 theorem _root_.TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff {z : EuclideanSpace ℂ ι} :
@@ -251,7 +258,8 @@ theorem _root_.TauCeti.infDist_realSubspace (z : EuclideanSpace ℂ ι) :
       complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hk
     calc ‖(complexEuclideanEquivRealProd ι z).2‖
         = ‖(complexEuclideanEquivRealProd ι (z - k)).2‖ := by simp [hk]
-      _ ≤ dist z k := dist_eq_norm z k ▸ norm_complexEuclideanEquivRealProd_snd_le _
+      _ ≤ dist z k := dist_eq_norm z k ▸ EuclideanSpace.imCLM_apply (z - k) ▸
+          EuclideanSpace.norm_imCLM_le _
 
 /-- The point of `EuclideanSpace ℂ (ι ⊕ κ)` that corresponds to `p = (z, w)` has imaginary part
 `0` exactly when all coordinates of `z` and of `w` are real. -/

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Distribution.FlatChart
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import TauCeti.LinearAlgebra.Projection.ProdEquiv
 
 /-!
 # Flat charts of a distribution into a product
@@ -20,10 +21,11 @@ at each point `y` of its source carries `D y` onto the vectors with second compo
 (`TauCeti.IsInvolutiveDistribution.exists_flatPartialDiffeomorph`).
 
 It is Tau Ceti's Frobenius theorem `TauCeti.IsInvolutiveDistribution.exists_flatChart`, read in
-coordinates adapted to the flat subspace: split the model space along that subspace, identify the
-two factors with `F₁` and `F₂`, and translate and rescale (Tau Ceti's `Diffeomorph.smulAdd`) so
-that the point goes to `0` and the unit ball lies in the target. The flat chart is read as a
-partial diffeomorphism into the model space as in Tau Ceti's
+coordinates adapted to the flat subspace: identify the model space with `F₁ × F₂` so that the
+flat subspace goes onto `F₁ × {0}` (Tau Ceti's `Submodule.exists_linearEquiv_map_eq_ker_snd`),
+and translate and rescale (Tau Ceti's `Diffeomorph.smulAdd`) so that the point goes to `0`
+and the unit ball lies in the target. The flat chart is read as a partial diffeomorphism into the
+model space as in Tau Ceti's
 `OpenPartialHomeomorph.toPartialDiffeomorphOfMemMaximalAtlas`, which asks for a boundaryless
 model; here only `M` is boundaryless, and the target is open by
 `OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas`.
@@ -72,18 +74,11 @@ theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
     hinv.exists_flatChart (m := ⊤) le_top (n := ∞) (by simp) hD
       (BoundarylessManifold.isInteriorPoint (I := I) (x := x))
   -- A splitting `A : E ≃ F₁ × F₂` that carries `W` onto the first factor.
-  obtain ⟨C, hWC⟩ := W.exists_isCompl
-  have hC : finrank ℝ C = finrank ℝ F₂ := by
-    have := Submodule.finrank_add_eq_of_isCompl hWC
-    omega
-  let A : E ≃L[ℝ] F₁ × F₂ :=
-    (Submodule.prodEquivOfIsCompl W C hWC).symm.toContinuousLinearEquiv.trans
-      ((ContinuousLinearEquiv.ofFinrankEq (hW.trans h₁.symm)).prodCongr
-        (ContinuousLinearEquiv.ofFinrankEq hC))
+  obtain ⟨L, hL⟩ := W.exists_linearEquiv_map_eq_ker_snd (P := F₁) (Q := F₂) (hW.trans h₁.symm)
+    (by omega)
+  let A : E ≃L[ℝ] F₁ × F₂ := L.toContinuousLinearEquiv
   have hA (z : E) : (A z).2 = 0 ↔ z ∈ W := by
-    simp only [A, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.prodCongr_apply,
-      LinearEquiv.coe_toContinuousLinearEquiv', ContinuousLinearEquiv.map_eq_zero_iff,
-      Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero]
+    simpa [A] using SetLike.ext_iff.1 hL.symm (A z)
   -- `I ∘ e` as a partial diffeomorphism into `E`. Its target is open because `M` has no boundary
   -- (Tau Ceti's `toPartialDiffeomorphOfMemMaximalAtlas` asks the model `I` to be boundaryless).
   let κ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ :=

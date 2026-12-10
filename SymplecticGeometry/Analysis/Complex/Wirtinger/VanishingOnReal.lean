@@ -94,7 +94,7 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
         _ ≤ max C 0 * ‖‖z - x‖ ^ N‖ := by
             rw [norm_pow, norm_norm, him]
             gcongr
-            exact norm_complexEuclideanEquivRealProd_snd_le _
+            exact EuclideanSpace.imCLM_apply (z - x) ▸ EuclideanSpace.norm_imCLM_le (z - x)
     -- So the derivative of order `k` of `fderiv ℝ D` at `x` takes complex-linear values.
     have hQ := ContDiffAt.iteratedFDeriv_fderiv_apply_I_smul_of_isBigO_conjWirtingerDeriv
       (hDx.of_le (by exact_mod_cast hj)) hO (by omega)

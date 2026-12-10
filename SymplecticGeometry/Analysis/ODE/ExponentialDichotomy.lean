@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.ODE.Linear
 import TauCeti.Analysis.ODE.ExponentialDichotomy
-import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
 
 /-!
 # Exponential dichotomies split the space
@@ -19,17 +18,14 @@ follows from Tau Ceti's `ContinuousLinearMap.range_eq_stableSubspace_of_exponent
 `ContinuousLinearMap.range_id_sub_eq_unstableSubspace_of_exponential_bounds`, since the range and
 the kernel of an idempotent are complementary.
 
-On a finite-dimensional space, Tau Ceti's `ContinuousLinearMap.exists_projection_exponential_bounds`
-gives such a dichotomy for every hyperbolic operator, in its real form: no pair `v, w`, not both
-zero, has `A v = -ω • w` and `A w = ω • v`.
+For a hyperbolic operator on a finite-dimensional space, the same splitting is Tau Ceti's
+`ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero`.
 
 ## Main results
 
 * `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace_of_exponential_bounds`: the stable
   and unstable subspaces of an operator whose flow has an exponential dichotomy are
   complementary.
-* `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace`: the same for a hyperbolic
-  operator on a finite-dimensional space.
 -/
 
 public section
@@ -56,20 +52,6 @@ theorem isCompl_stableSubspace_unstableSubspace_of_exponential_bounds {A P : X �
   rwa [toLinearMap_sub, coe_id]
 
 end Complete
-
-section FiniteDimensional
-
-variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
-
-/-- If no pair `v, w`, not both zero, has `A v = -ω • w` and `A w = ω • v`, then the stable and
-unstable subspaces of `A` are complementary. -/
-theorem isCompl_stableSubspace_unstableSubspace {A : X →L[ℝ] X}
-    (hA : ∀ (ω : ℝ) (v w : X), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
-    IsCompl A.stableSubspace A.unstableSubspace := by
-  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ := A.exists_projection_exponential_bounds hA
-  exact isCompl_stableSubspace_unstableSubspace_of_exponential_bounds (K := K) hα hP hAP hs hu
-
-end FiniteDimensional
 
 end ContinuousLinearMap
 

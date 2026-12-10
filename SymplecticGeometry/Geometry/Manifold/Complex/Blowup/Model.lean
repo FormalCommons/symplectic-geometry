@@ -564,8 +564,7 @@ noncomputable def blowupModelChart (i : Fin (n + 1)) :
       rw [Fin.update_insertNth, insertNth_one_affineChart_eq_normalizedRep i hp]
     refine ext ?_ ?_
     · simp only [pr_mk, Fin.insertNth_apply_same, hv]
-      conv_rhs => rw [← mk_rep p.pr]
-      exact (mk_eq_mk_iff' ℂ _ _ _ _).2 ⟨_, (normalizedRep_def _ _).symm⟩
+      exact mk_normalizedRep ((affineOpen_eq_linearProjectionDomain (K := ℂ) i).subset hp)
     · simp only [blowdown_mk, Fin.insertNth_apply_same, hv]
       rw [affineOpen_eq_linearProjectionDomain] at hp
       simpa using apply_smul_normalizedRep hp p.blowdown_mem_submodule
@@ -1097,7 +1096,7 @@ theorem isRegularPoint_pr (p : BlowupModel n) :
         _ ((contMDiffOn_affineChart i 1).contMDiffAt hU))
   have hps : pr ∘ s =ᶠ[𝓝 p.pr] id := Filter.mem_of_superset hU fun ℓ hℓ => by
     simp only [Set.mem_ofPred_eq, Function.comp_apply, s, pr_blowupModelChart_symm_apply,
-      Fin.update_insertNth, mk_insertNth_one_affineChart hℓ, id]
+      Fin.update_insertNth, mk_insertNth_affineChart hℓ, id]
   rw [← hsp]
   exact TauCeti.isRegularPoint_of_comp_eventuallyEq_id
     ((contMDiff_pr 1).mdifferentiable one_ne_zero _) (hs.mdifferentiableAt one_ne_zero) hps

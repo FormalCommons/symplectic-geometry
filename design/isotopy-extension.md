@@ -334,14 +334,11 @@ The file gives steps 1 and 2 of isotopy extension at every time, which
    that agrees with the map on $[0,1]\times U$. Seeley's extension extends
    maps into a normed
    space, so the target is moved into one. Tau Ceti's
-   `IsCompact.exists_opens_nonempty_smoothEmbedding_euclidean`, built on the
-   map of Mathlib's `SmoothBumpCovering.embeddingPiTangent`, embeds a
-   neighbourhood `W` of the compact track of `L` into a Euclidean space,
-   with a smooth retraction of a
-   neighbourhood of its image onto it
-   (`TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction`). The extension is
+   `IsCompact.exists_euclidean_retraction` gives a smooth map of the target
+   into a Euclidean space with a left inverse on a neighbourhood `W` of the
+   compact track of `L`, smooth on a neighbourhood of the image of `W`. The extension is
    *Smooth families*' `ContMDiff/TimeExtension.lean` applied to the
-   composite with the embedding, followed by the retraction, for times close to $[0,1]$.
+   composite with that map, followed by the left inverse, for times close to $[0,1]$.
 2. `TauCeti.exists_contMDiff_forall_isSmoothEmbedding_comp`. For `G` smooth
    on `Ioo (-δ) (1 + δ) ×ˢ V` whose slices at those times are smooth
    embeddings of `V`, compose with a smooth `c : ℝ → (-δ, 1 + δ)` that is the

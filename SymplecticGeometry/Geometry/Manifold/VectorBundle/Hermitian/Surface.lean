@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Nonvanishing
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.OrthogonalComplement
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.LinearAlgebra.Basis.Fin
 
 /-!
 # Unitary frames over manifolds with boundary
@@ -173,7 +174,7 @@ theorem exists_unitary_trivialization_of_boundary_nonempty
         ∀ v, b.equivFun (e ⟨x, v⟩).2 = (L v).ofLp := by
   have : FiniteDimensional ℂ F := b.finiteDimensional_of_finite
   obtain ⟨s, hs, hon⟩ := g.exists_orthonormal_contMDiffSection_of_boundary_nonempty hI hS
-    ((finrank_eq_card_basis b).trans (Fintype.card_fin k))
+    b.finrank_eq_of_fin
   let : SymplecticGeometry.Bundle.ContMDiffHermitianMetric (𝓡∂ 2) ∞ F V := ⟨g, hI⟩
   obtain ⟨e, he, heU, hL⟩ := Bundle.exists_unitary_trivialization_of_orthonormal isOpen_univ
     (fun i ↦ (hs i).contMDiffOn) (fun x _ ↦ hon x) b
