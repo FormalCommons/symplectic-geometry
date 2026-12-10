@@ -53,9 +53,11 @@ over `𝕜`, and `ν` its normal bundle, with fibres `ν_x = T_{f x} N ⧸ df_x 
 
 ## Implementation notes
 
-Continuity of a section of the Hom bundle is turned into continuity of its map of total spaces,
-and back, by Tau Ceti's `TauCeti.continuous_hom_bundle_iff`; the normal class map is a quotient
-map from the total space of `f^* TN` onto that of `ν`
+The normal class map is a continuous section of the Hom bundle from `f^* TN` to `ν`: this is
+the case `m = 0` of Tau Ceti's `TauCeti.SmoothEmbedding.contMDiff_normalClassL`. Continuity of a
+section of the Hom bundle is turned into continuity of its map of total spaces by Tau Ceti's
+`TauCeti.continuous_hom_bundle_iff`; the normal class map is a quotient map from the total space
+of `f^* TN` onto that of `ν`
 (`TauCeti.SmoothEmbedding.isQuotientMap_normalQuotientMap`). The finite dimension of the model
 space of `M`, which the vector bundle structure on `ν` needs, comes from the injectivity of the
 differential at a point (Tau Ceti's `Manifold.IsImmersion.finiteDimensional_tangentSpace`); over
