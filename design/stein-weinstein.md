@@ -12999,9 +12999,9 @@ containing `ι '' closedBall 0 1`:
   because the base is contractible: Tau Ceti's
   `ContMDiffAlmostComplexStructure.exists_continuous_frame` and
   `exists_trivialization_baseSet_eq_univ_of_contractibleSpace` give it
-  continuously, and Mathlib's smoothing with values in convex sets
-  (`exists_contMDiffSection_forall_mem_convex_of_local`,
-  `Geometry/Manifold/PartitionOfUnity.lean`) makes it smooth, since
+  continuously, and Tau Ceti's smoothing with values in convex sets
+  (`TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local`,
+  `Geometry/Manifold/PartitionOfUnity/TangentCoordinates.lean`) makes it smooth, since
   complex-linear maps with the prescribed restriction to the first
   factor and close to a given one form a convex set, and invertibility
   is open. The building issue checks this step first; if the complement

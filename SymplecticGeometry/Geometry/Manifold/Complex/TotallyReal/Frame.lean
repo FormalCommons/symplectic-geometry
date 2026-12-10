@@ -9,14 +9,13 @@ public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.Normed.Operator.Perturbation
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.VectorBundle.Complement
 import SymplecticGeometry.Topology.VectorBundle.Frame
+import TauCeti.Geometry.Manifold.PartitionOfUnity.TangentCoordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 
 /-!
@@ -65,12 +64,9 @@ at `x₀`, where `B₀ x₀` is already `J`-linear
 it stays close to `B₀` in the sense that
 `(L y, B₀ y)⁻¹ ∘ (B - B₀ y) ∘ snd` has norm less than `1`. That condition, together with
 `J`-linearity, is convex in `B`, does not depend on charts, and keeps `(L y, B)` invertible
-(`ContinuousLinearMap.IsInvertible.of_norm_inverse_comp_sub_lt_one`). Mathlib's
-`exists_contMDiffSection_forall_mem_convex_of_local` glues these local frames to a smooth section
-of the bundle of maps from the trivial bundle with fibre `G₂` to the pullback of `TM` along `ι`,
-which is smooth in tangent coordinates
-(`Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates`). The gluing follows
-that of Tau Ceti's `Bundle.Pullback.exists_contMDiff_hom_map_smul_eq_cast`.
+(`ContinuousLinearMap.IsInvertible.of_norm_inverse_comp_sub_lt_one`). These local frames are
+glued by a partition of unity into a family smooth in tangent coordinates with Tau Ceti's
+`TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local`.
 
 ## Main results
 
@@ -334,9 +330,9 @@ continuous as a map `X × G₂ → TM`, such that each `(L x, B₀ x) : G₁ × 
 isomorphism. Then there are maps `B x : G₂ → T_(ι x) M`, complex linear for `J` and smooth in
 tangent coordinates, such that each `(L x, B x)` is again an isomorphism.
 
-The family `B` is a smooth section, glued by a partition of unity
-(`exists_contMDiffSection_forall_mem_convex_of_local`), of the bundle of maps from the trivial
-bundle `ι^* G₂` to `ι^* TM`, with values in the convex sets of `J`-linear maps `B` for which
+The family `B` is glued by a partition of unity
+(`TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local`) from local
+families with values in the convex sets of `J`-linear maps `B` for which
 `(L x, B₀ x)⁻¹ ∘ (B - B₀ x) ∘ snd` has norm less than `1`. -/
 theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
@@ -355,61 +351,48 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
         (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) f₂ ι B x₀) x₀) ∧
       (∀ x v, B x (Complex.I • v) = J.toEndomorphism (ι x) (B x v)) ∧
       ∀ x, ((L x).coprod (B x)).IsInvertible := by
-  -- `L` and `B₀` as families of maps into the fixed space `E`.
   let L' (x : X) : G₁ →L[ℝ] E := L x
   let B₀' (x : X) : G₂ →L[ℝ] E := B₀ x
-  let ιc : C(X, M) := ⟨ι, hι.continuous⟩
-  have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := G₂) (E := Trivial M G₂)
-    (IB := 𝓘(ℝ, E)) (f := ιc) hι
-  have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E)
-    (E := TangentSpace 𝓘(ℝ, E)) (IB := 𝓘(ℝ, E)) (f := ιc) hι
-  let Z (x : X) :=
-    ((ιc : X → M) *ᵖ (Trivial M G₂)) x →L[ℝ] ((ιc : X → M) *ᵖ (TangentSpace 𝓘(ℝ, E))) x
-  -- The fibres of `Z` are those of `G₂ →L[ℝ] E`.
-  let toE (x : X) (B : Z x) : G₂ →L[ℝ] E := B
   -- The defect of `B` from `B₀ x`, read in the frame `(L x, B₀ x)`.
   let P (x : X) (B : G₂ →L[ℝ] E) : G₁ × G₂ →L[ℝ] G₁ × G₂ :=
     ((L' x).coprod (B₀' x)).inverse ∘L (B - B₀' x) ∘L snd ℝ G₁ G₂
-  let t (x : X) : Set (Z x) := {B | (∀ v, toE x B (Complex.I • v) =
-    J.toEndomorphism (ι x) (toE x B v)) ∧ P x (toE x B) ∈ Metric.ball 0 1}
+  let t (x : X) : Set (G₂ →L[ℝ] E) := {B | (∀ v, B (Complex.I • v) =
+    J.toEndomorphism (ι x) (B v)) ∧ P x B ∈ Metric.ball 0 1}
   have hconv (x : X) : Convex ℝ (t x) := by
     rintro B ⟨hBI, hBP⟩ B' ⟨hB'I, hB'P⟩ a b ha hb hab
-    have hE : toE x (a • B + b • B') = a • toE x B + b • toE x B' := rfl
     refine ⟨fun v ↦ ?_, ?_⟩
-    · rw [hE, add_apply, smul_apply, smul_apply, hBI, hB'I, add_apply, smul_apply, smul_apply]
+    · rw [add_apply, smul_apply, smul_apply, hBI, hB'I, add_apply, smul_apply, smul_apply]
       -- `J` acts on the tangent space, which is `E` only up to unfolding.
       let Jx : E →L[ℝ] E := J.toEndomorphism (ι x)
-      change a • Jx (toE x B v) + b • Jx (toE x B' v) = Jx (a • toE x B v + b • toE x B' v)
+      change a • Jx (B v) + b • Jx (B' v) = Jx (a • B v + b • B' v)
       rw [map_add, map_smul, map_smul]
     · obtain rfl : b = 1 - a := by linarith
-      have hPab : P x (toE x (a • B + (1 - a) • B')) =
-          a • P x (toE x B) + (1 - a) • P x (toE x B') := by
-        have hsub : a • toE x B + (1 - a) • toE x B' - B₀' x =
-            a • (toE x B - B₀' x) + (1 - a) • (toE x B' - B₀' x) := by module
-        simp only [hE, P, hsub, comp_add, comp_smul, add_comp, smul_comp]
+      have hPab : P x (a • B + (1 - a) • B') = a • P x B + (1 - a) • P x B' := by
+        have hsub : a • B + (1 - a) • B' - B₀' x =
+            a • (B - B₀' x) + (1 - a) • (B' - B₀' x) := by module
+        simp only [P, hsub, comp_add, comp_smul, add_comp, smul_comp]
       rw [hPab]
       exact convex_ball 0 1 hBP hB'P ha hb hab
-  have hloc (x₀ : X) : ∃ U ∈ 𝓝 x₀, ∃ s : ∀ x, Z x,
-      ContMDiffOn IX (IX.prod 𝓘(ℝ, G₂ →L[ℝ] E)) ∞
-        (fun x ↦ TotalSpace.mk' (G₂ →L[ℝ] E) x (s x)) U ∧ ∀ y ∈ U, s y ∈ t y := by
-    obtain ⟨U, hU, s, hs, hst⟩ :=
-      exists_mem_nhds_frame_near J hι (L := L') hL (B₀ := B₀') hB₀ hB₀I hB₀L x₀
-    exact ⟨U, hU, s, fun y hy ↦
-      ((Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates ιc (hι y) 0
-        s).2 (hs y hy)).contMDiffWithinAt, hst⟩
-  obtain ⟨σ, hσ⟩ := exists_contMDiffSection_forall_mem_convex_of_local IX Z t hconv hloc
-  refine ⟨fun x ↦ σ x, fun f₂ x₀ ↦ ?_, fun x v ↦ (hσ x).1 v, fun x ↦ ?_⟩
-  · exact (Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates ιc (hι x₀) f₂
-      (fun x ↦ σ x)).1 (σ.contMDiff x₀)
+  obtain ⟨B, hB, hBt⟩ :=
+    TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local
+      (I := 𝓘(ℝ, G₂)) (K := 𝓘(ℝ, E)) (J := IX) (n := ⊤) (f := (0 : X → G₂)) (g := ι) (S := t)
+      hconv fun x₀ ↦ by
+        obtain ⟨U, hU, s, hs, hst⟩ :=
+          exists_mem_nhds_frame_near J hι (L := L') hL (B₀ := B₀') hB₀ hB₀I hB₀L x₀
+        exact ⟨interior U, isOpen_interior, mem_interior_iff_mem_nhds.2 hU, s,
+          fun y hy ↦ hs y (interior_subset hy), fun y hy ↦ hst y (interior_subset hy)⟩
+  refine ⟨B, fun f₂ x₀ ↦ ?_, fun x v ↦ (hBt x).1 v, fun x ↦ ?_⟩
+  · rw [inTangentCoordinates_model_space_source (I := 𝓘(ℝ, E)) f₂ 0 ι B x₀]
+    exact hB x₀
   · -- Read the maps in the normed space `E`, which the tangent spaces are only up to unfolding.
-    change ((L' x).coprod (toE x (σ x))).IsInvertible
+    let B' : G₂ →L[ℝ] E := B x
+    change ((L' x).coprod B').IsInvertible
     refine (show ((L' x).coprod (B₀' x)).IsInvertible from
       hB₀L x).of_norm_inverse_comp_sub_lt_one ?_
-    have hsub : (L' x).coprod (toE x (σ x)) - (L' x).coprod (B₀' x) =
-        (toE x (σ x) - B₀' x) ∘L snd ℝ G₁ G₂ := by
+    have hsub : (L' x).coprod B' - (L' x).coprod (B₀' x) = (B' - B₀' x) ∘L snd ℝ G₁ G₂ := by
       ext p <;> simp
     rw [hsub]
-    exact mem_ball_zero_iff.1 (hσ x).2
+    exact mem_ball_zero_iff.1 (hBt x).2
 
 /-- **A smooth complex complement along a map from a contractible manifold.** Let `ι : X → M` be
 a smooth map from a contractible σ-compact Hausdorff finite-dimensional manifold into a real
