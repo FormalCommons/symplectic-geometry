@@ -16,10 +16,10 @@ public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 For `g` in a Lie group `G` and `X` in its Lie algebra, the curve `s ↦ g * exp (s • X)` has at
 every time `t` the velocity `X_{g exp (t X)}` of the left-invariant vector field of `X`, so that
 its left-trivialized velocity is the constant `X`. At `0`, the exponential itself has derivative
-the identity. At a general point `X`, read on the model space `E`, its derivative is left
-translation by `exp X` after the series `oneSubExpNegDivSelf ℝ (ad X)`, that is
-`(1 - exp (-ad X)) / ad X`; so the left-trivialized derivative of `z ↦ exp (X z)` is that series
-applied to the derivative of `X`.
+the identity (Tau Ceti's `hasMFDerivAt_mulInvariantExp_zero`). At a general point `X`, read on
+the model space `E`, its derivative is left translation by `exp X` after the series
+`oneSubExpNegDivSelf ℝ (ad X)`, that is `(1 - exp (-ad X)) / ad X`; so the left-trivialized
+derivative of `z ↦ exp (X z)` is that series applied to the derivative of `X`.
 
 ## Main results
 
@@ -27,8 +27,6 @@ applied to the derivative of `X`.
   value of the left-invariant vector field of `X` at `g * exp (t • X)`.
 * `mfderiv_inv_mul_curveVelocity_mul_mulInvariantExp_smul`: translated back to the identity by
   `(g * exp (t • X))⁻¹`, that velocity is `X`.
-* `hasMFDerivAt_mulInvariantExp_modelSpace_zero`: read on the model space, the exponential has
-  derivative the identity at `0`.
 * `hasMFDerivAt_mulInvariantExp_comp_zero`: for a continuous linear map `L` into `E`, the map
   `p ↦ exp (L p)` has derivative `L` at `0`; and
   `hasMFDerivAt_mulInvariantExp_mul_mulInvariantExp_comp_zero`: for two such maps `A` and `B`,
@@ -44,9 +42,8 @@ left translation by `g`, which preserves left-invariant fields
 (`mfderiv_mul_left_mulInvariantVectorField`); the second then applies Tau Ceti's
 `TauCeti.mfderiv_inv_mul_mulInvariantVectorField`.
 
-The third is Tau Ceti's `hasFDerivAt_extChartAt_mulInvariantExp_zero`, the same statement in the
-identity chart of `G`, read as a manifold derivative. The fourth composes it with `L` by the chain
-rule, and takes the product by `HasMFDerivAt.mul_of_eq_one`.
+The third composes Tau Ceti's `hasMFDerivAt_mulInvariantExp_zero` with `L` by the chain rule, and
+the fourth takes the product by `HasMFDerivAt.mul_of_eq_one`.
 
 The fifth is Tau Ceti's `LeftInvariantDerivation.hasMFDerivAt_lieExp`, the same formula on
 `LeftInvariantDerivation I G`, carried to `E` by `lieExp_eq_mulInvariantExp` and the isometric
@@ -97,27 +94,13 @@ theorem mfderiv_inv_mul_curveVelocity_mul_mulInvariantExp_smul (g : G) (X : Grou
   rw [curveVelocity_mul_mulInvariantExp_smul,
     TauCeti.mfderiv_inv_mul_mulInvariantVectorField]
 
-/-- **The derivative of the exponential at `0`.** Read on the model space `E` of `G`, the
-exponential `v ↦ exp v` has derivative the identity at `0`. -/
-theorem hasMFDerivAt_mulInvariantExp_modelSpace_zero [FiniteDimensional ℝ E] :
-    HasMFDerivAt 𝓘(ℝ, E) I
-      (fun v : E ↦ mulInvariantExp (I := I) (G := G) (v : GroupLieAlgebra I G)) 0
-      (ContinuousLinearMap.id ℝ E) := by
-  have h0 : mulInvariantExp (I := I) (G := G) ((0 : E) : GroupLieAlgebra I G) = 1 :=
-    mulInvariantExp_zero
-  refine ⟨(contMDiff_mulInvariantExp (I := I) (G := G)).continuous.continuousAt, ?_⟩
-  rw [writtenInExtChartAt, extChartAt_self_eq, h0]
-  simp only [hasFDerivWithinAt_univ, ModelWithCorners.range_eq_univ]
-  -- The casts between the tangent spaces and the model spaces are identities.
-  exact hasFDerivAt_extChartAt_mulInvariantExp_zero (I := I) (G := G)
-
 /-- For a continuous linear map `L : F →L[ℝ] E` into the model space of `G`, the map
 `p ↦ exp (L p)` has derivative `L` at `0`. -/
 theorem hasMFDerivAt_mulInvariantExp_comp_zero [FiniteDimensional ℝ E]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (L : F →L[ℝ] E) :
     HasMFDerivAt 𝓘(ℝ, F) I
       (fun p : F ↦ mulInvariantExp (I := I) (G := G) (L p : GroupLieAlgebra I G)) 0 L := by
-  have h := hasMFDerivAt_mulInvariantExp_modelSpace_zero (I := I) (G := G)
+  have h := hasMFDerivAt_mulInvariantExp_zero (I := I) (G := G)
   rw [← map_zero L] at h
   exact (h.comp 0 L.hasMFDerivAt).congr_mfderiv (ContinuousLinearMap.id_comp _)
 
