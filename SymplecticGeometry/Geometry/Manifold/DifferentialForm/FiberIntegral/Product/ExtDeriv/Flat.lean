@@ -32,7 +32,8 @@ derivative of an `n`-form on `F`, whose integral vanishes by Stokes's theorem on
 manifold `F` (`TauCeti.SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero`).
 
 This is the case of a flat base of the argument of Bott–Tu, §6, that integration along the fibre
-commutes with `d`.
+commutes with `d`. Bott–Tu state it for forms with compact vertical support and a fibre that need
+not be compact; here the fibre is closed and every smooth form is integrated.
 
 ## References
 
