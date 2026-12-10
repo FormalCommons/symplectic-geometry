@@ -49,7 +49,8 @@ locally constant.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §4.5,
   equation (4.5.4) and the paragraph after it.
 * [C. Wendl, *Lectures on Holomorphic Curves in Symplectic and Contact Geometry*][Wendl2010],
-  Definition 2.18 and Proposition 2.19.
+  Definition 2.18 and Proposition 2.19. Wendl allows a noncompact surface; here the surface is
+  closed and the map smooth.
 -/
 
 public section

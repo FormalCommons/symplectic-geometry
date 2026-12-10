@@ -197,7 +197,7 @@ Each entry has this form:
   copy.
 - **Issue:** #16210.
 
-### Energy of pseudoholomorphic curves: zero energy on closed surfaces only, and no area
+### Energy of pseudoholomorphic curves: no zero-energy case and no area on noncompact surfaces
 
 - **Kind:** `difference`.
 - **Where:** Wendl2010 (arXiv version 2), equation (2.6), Definition 2.18
@@ -209,22 +209,36 @@ Each entry has this form:
   Equation (2.6) says that the area of $u$ for the symmetrized metric
   $g_J$ is $\int_\Sigma u^*\omega$; Definition 2.18 calls that integral the
   energy; Proposition 2.19 says that it is nonnegative, and zero exactly
-  when $u$ is locally constant. The library has the identity and the nonnegativity for any
-  oriented surface: for any $J$, the energy of a pseudoholomorphic map, Tau
+  when $u$ is locally constant. For any oriented surface and any $J$, the
+  library has the identity: the energy of a pseudoholomorphic map, Tau
   Ceti's `TauCeti.SmoothTwoForm.energy`, is $\int_\Sigma u^*\omega$
-  (`TauCeti.SmoothTwoForm.energy_eq_integralTopForm_mpullback`), and under
-  tameness it is nonnegative (`TauCeti.SmoothTwoForm.Tames.energy_nonneg`);
-  but these integrals are Lean's, which are $0$ where the form is not
-  integrable. That the energy is zero exactly when the map is locally
+  (`TauCeti.SmoothTwoForm.energy_eq_integralTopForm_mpullback`). Under
+  tameness it has the nonnegativity when the orientation makes the frames
+  $(e,je)$ positive (`TauCeti.SmoothTwoForm.Tames.energy_nonneg`); under
+  the opposite orientation the energy changes sign. These integrals are
+  Lean's, which are $0$ where the form is not integrable. On a surface
+  $\Sigma$, that the energy is zero exactly when the map is locally
   constant is proved for a compact surface and a $C^1$ map only
   (`TauCeti.SmoothTwoForm.Tames.energy_eq_zero_iff_isLocallyConstant`, in
-  `Geometry/Symplectic/JHolomorphic/Energy/Surface.lean`). Neither the
-  library nor its design has that equality case on a noncompact domain,
-  where the energy may be infinite, nor the geometric area of a map: the
-  left side of (2.6) appears only as the energy
-  $\tfrac12\int_\Sigma\lvert du\rvert^2\mathrm{dvol}_\Sigma$, which for a
-  pseudoholomorphic map is that area, but the library does not say so. The
-  milestone, whose surface is closed, needs neither.
+  `Geometry/Symplectic/JHolomorphic/Energy/Surface.lean`). For maps from
+  open subsets of $\mathbb R^2$, with no compactness, Tau Ceti has more.
+  For a tame pair on a vector space, a $C^1$ map on a connected open
+  domain has zero energy exactly when it is constant
+  (`TauCeti.SymplecticForm.stdComplexLineEnergy_eq_zero_iff_exists_eqOn_const`);
+  for a tame manifold target, the energy is zero exactly when the
+  differential vanishes almost everywhere
+  (`TauCeti.SmoothTwoForm.Tames.stdComplexLineEnergy_eq_zero_iff`). It
+  also has the metric area of a map to a vector space,
+  `TauCeti.SymplecticForm.stdComplexLineArea`, which for a compatible
+  pair equals the energy of a holomorphic map
+  (`TauCeti.SymplecticForm.stdComplexLineArea_eq_stdComplexLineEnergy`).
+  What neither the library, Tau Ceti nor the design has is the equality
+  case on a noncompact surface $\Sigma$ with a manifold target, where the
+  energy may be infinite, and the geometric area of a map from such a
+  surface: there the left side of (2.6) appears only as the energy
+  $\tfrac12\int_\Sigma\lvert du\rvert^2\mathrm{dvol}_\Sigma$, which for
+  a pseudoholomorphic map is that area, but the library does not say so.
+  The milestone, whose surface is closed, needs neither.
 - **Compared with:** Wendl2010 itself, in the free copy of arXiv:1011.1690,
   version 2.
 - **Issue:** #16210.
