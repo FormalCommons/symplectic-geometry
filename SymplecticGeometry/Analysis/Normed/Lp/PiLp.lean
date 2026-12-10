@@ -17,7 +17,7 @@ composition. It also bounds the operator norm of a coordinate projection `PiLp.p
 one, so that following a continuous semilinear map into `PiLp p β` by a coordinate projection
 does not increase its operator norm. From Tau Ceti's `PiLp.norm_le_sum_norm`, a vector
 whose coordinates all have norm at most `B` has norm at most `card ι * B`; for `p = 2`, Tau
-Ceti's `PiLp.dist_le_sqrt_card_mul_dist_ofLp` improves this to `√(card ι) * B`. Over proper
+Ceti's `PiLp.norm_le_sqrt_card_mul_norm_ofLp` improves this to `√(card ι) * B`. Over proper
 coordinate spaces the vectors with all coordinates of norm at most `B` form a compact set, and for
 `p ≥ 1` each coordinate map is `1`-Lipschitz. When the coordinates lie in normed star groups,
 applying `star` to every coordinate preserves the norm, for every `p`, by Tau Ceti's
@@ -89,8 +89,8 @@ theorem norm_le_sqrt_card_mul_of_norm_apply_le {γ : ι → Type*}
   rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
   · simp [Subsingleton.elim x 0]
   have hB : 0 ≤ B := (norm_nonneg _).trans (h i)
-  simpa [dist_zero_right] using (dist_le_sqrt_card_mul_dist_ofLp x 0).trans (by
-    gcongr; simpa [dist_zero_right] using (pi_norm_le_iff_of_nonneg hB).2 h)
+  exact (norm_le_sqrt_card_mul_norm_ofLp x).trans (by
+    gcongr; simpa using (pi_norm_le_iff_of_nonneg hB).2 h)
 
 end PiLp
 

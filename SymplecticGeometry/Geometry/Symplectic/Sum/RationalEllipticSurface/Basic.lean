@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Holo
 public import SymplecticGeometry.LinearAlgebra.Projectivization.Perp
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Model
 import SymplecticGeometry.Geometry.Symplectic.Blowup.PencilIncidence
+import TauCeti.Algebra.Polynomial.Roots
 import TauCeti.AlgebraicTopology.FundamentalGroup.Product
 import TauCeti.RingTheory.MvPolynomial.Symmetric.PowerSum.Basic
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.ComplFinite
@@ -303,7 +304,7 @@ theorem eval_pderiv_inl_hessePencil (v : Fin 3 → R) (w : Fin 2 → R) (l : Fin
 `v`, is `3 v_l²`. -/
 theorem eval_pderiv_hesseCubics_zero (v : Fin 3 → R) (l : Fin 3) :
     eval v (pderiv l (hesseCubics R 0)) = 3 * v l ^ 2 := by
-  fin_cases l <;> simp [hesseCubics_zero', pderiv_X]
+  simp [hesseCubics_zero]
 
 /-- The Hesse pencil is weighted homogeneous of degree `n + m` for weights `w` that give each
 line coordinate `s, t` the weight `n` and for which both cubics are weighted homogeneous of degree
@@ -699,9 +700,9 @@ theorem mem_baseLocus_iff {p : ℙ ℂ (Fin 3 → ℂ)} :
 the other two `a`, `b` satisfy `a³ = -b³`, so they are both nonzero and the point is
 `[0 : 1 : c]`, `[1 : 0 : c]` or `[1 : c : 0]` with `c³ = -1`. -/
 theorem finite_baseLocus : baseLocus.Finite := by
-  have hc : {c : ℂ | c ^ 3 = -1}.Finite :=
-    ((Polynomial.nthRoots 3 (-1 : ℂ)).toFinset.finite_toSet).subset fun c hc ↦ by
-      simpa [Polynomial.mem_nthRoots] using hc
+  have hc : {c : ℂ | c ^ 3 = -1}.Finite := by
+    simpa only [Set.preimage, Set.mem_singleton_iff] using
+      (Set.finite_singleton (-1 : ℂ)).preimage_pow (d := 3) (by norm_num)
   have h0 (c : ℂ) : ![0, 1, c] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 1)
   have h1 (c : ℂ) : ![1, 0, c] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
   have h2 (c : ℂ) : ![1, c, 0] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)

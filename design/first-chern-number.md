@@ -803,11 +803,11 @@ issues, in an order where each issue's blockers come before it.
    Done when these are proved and build.
 2. **Evenness of the first Betti number of a closed orientable surface.**
    `AlgebraicTopology/Singular/SurfaceGenus.lean` (the name of Tau Ceti's
-   file, so that the two merge): `TauCeti.HomologicalOrientation.even_finrank_singularHomology_one`,
-   for a compact homologically oriented surface (connected or not), `finrank ℚ
-   H₁(M; ℚ)` is even. Only this is new; the step from evenness to
-   `χ = 2 - 2 * surfaceGenus` is already Tau Ceti's
-   `eulerChar_eq_two_sub_two_mul_genus_iff_even_finrank` with
+   file, so that the two merge). The evenness of `finrank ℚ H₁(M; ℚ)` for a
+   compact homologically oriented surface is Tau Ceti's
+   `TauCeti.HomologicalOrientation.even_finrank_singularHomology_of_odd`, and
+   `χ = 2 - 2 * surfaceGenus` is Tau Ceti's
+   `eulerChar_eq_two_sub_two_mul_genus` with
    `genus_eq_surfaceGenus` (`AlgebraicTopology/Cellular/EulerCharacteristic/Genus.lean`;
    `TauCeti.IsMorse.finiteCWType` or `FiniteCWType.of_isManifold` gives the
    instance). The same file has `TauCeti.surfaceGenus_sphere`: the unit
