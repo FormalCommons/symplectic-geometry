@@ -172,10 +172,8 @@ theorem exists_isLocalDiffeomorphAt :
       HAdd.hAdd (α := TangentSpace I' x) (β := TangentSpace I' x)
         (InfinitesimalAction.fundamental I G I' M ξ x) (L p) := by
     rw [hsplit, map_add, hTξ, hLapply]
-  rw [hT, mkTangentMap_apply, InfinitesimalAction.fundamental_apply]
-  -- That lemma differentiates along the projection of `H.RightTranslation × (A × V)`, which is
-  -- `(g, p) ↦ [g, p]` on `G × (A × V)` with the same charts; what is left is the reading of
-  -- `(ξ, p)` as a tangent vector of the product.
+  rw [hT, mkTangentMap_apply, InfinitesimalAction.fundamental_apply,
+    BalancedProduct.mfderiv_mk_toRightTranslation]
   refine Eq.trans ?_ (e.mfderiv_linearTubeMap_mfderiv_quotientMk hL F ξ p)
   congr 2
   exact tangentSpaceProdEquiv_symm_apply _ _
