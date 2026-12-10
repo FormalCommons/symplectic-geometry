@@ -129,7 +129,7 @@ estimate, the regularity of the kernel and everything about $J\ne i$.
   and `isIntegrable_of_finrank_eq_two`
   (`Geometry/Manifold/Complex/Isothermal.lean`); contractibility of the
   tamed structures,
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames`
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology`
   (`Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`); the
   orientation of a complex curve,
   `SymplecticGeometry.complexManifoldHomologicalOrientation`
@@ -161,7 +161,7 @@ These settle the points of *The design file decides* of part 45.
    (`TauCeti.SmoothTwoForm.IsNondegenerate.orientation_eq_toVectorBundleOrientation_volumeOrientation`);
    the first fact does not give this one. And $\mathcal J_\sigma$ is
    contractible, hence preconnected, for every frame topology
-   (`contractibleSpace_tames`). Continuity statements are for
+   (Tau Ceti's `contractibleSpace_tames_frameTopology`). Continuity statements are for
    `SmoothAlmostComplexStructure.frameTopology e U hU` with arbitrary
    covering frames, compared with the atlas norms through Tau Ceti's
    `ContMDiffSection.withSeminorms_finiteAtlasSeminorm`
