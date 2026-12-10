@@ -86,7 +86,7 @@ classification of closed surfaces is used anywhere in the part.
 
 What the Euler class does not give for free is additivity, the hard direction
 of naturality, and the existence of bundles with every Chern number.
-Additivity comes from `firstChernClass_prod`, applied to the complex bundle
+Additivity comes from Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`, applied to the complex bundle
 of `J₁.prod J₂`. The other two come from the disc clutching formula: the
 Chern number is the degree of the determinant (for symplectic frames, the
 Maslov index) of the transition loop between a frame over a disc and a frame
@@ -226,8 +226,8 @@ fibrewise isomorphisms, also between different models),
   `evalFundamentalClass_id_singularCohomologyMap_eq_degree_smul`, which needs
   the target compact and preconnected.
 
-Additivity on direct sums, over a compact normal base, is `firstChernClass_prod`
-(`Topology/VectorBundle/Complex/ChernClass/FirstChernClass.lean`).
+Additivity on direct sums, over any base, is Tau Ceti's
+`TauCeti.firstChernClass_prod_eq_add`.
 
 ### `Topology/ContinuousMap/Defs.lean`
 
@@ -302,7 +302,7 @@ complex ones that `chernNumber_congr` takes.
 - `symplecticChernNumber_whitneySum`: for nondegenerate `ω₁`, `ω₂`, the number
   of `ω₁.prod ω₂` is the sum of their numbers. Compatible `J₁`, `J₂` give the
   compatible `J₁.prod J₂`, whose complex bundle is the direct sum of theirs;
-  then `firstChernClass_prod`.
+  then `TauCeti.firstChernClass_prod_eq_add`.
 - The file imports `Geometry/Manifold/VectorBundle/Symplectic/FirstChernClass.lean`
   of *First Chern class of nondegenerate forms*; `Tames.chernNumber_eq`,
   `symplecticChernNumber_neg`,
@@ -1172,11 +1172,12 @@ issues, in an order where each issue's blockers come before it.
      projection after `y ↦ φ (y - p)`, then `Circle.singularHomologyOneIso`
      (`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection`).
    - `AlgebraicTopology/Singular/LocalHomology/Complex.lean`, used by
-     `DiscBoundaryClass.lean` and `BoundaryDegree.lean`: the local
-     orientation of `ℂ` at `0` is the one selected by `Complex.orientation`
-     (`TauCeti.complexHomologicalOrientation_apply_zero`), and radial
-     projection sends it to the generator of `H₁(Circle)`
-     (`SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`).
+     `DiscBoundaryClass.lean` and `BoundaryDegree.lean`: radial projection
+     sends the local orientation of `ℂ` at `0` selected by
+     `Complex.orientation` to the generator of `H₁(Circle)`
+     (`SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`);
+     Tau Ceti's `TauCeti.complexHomologicalOrientation_complex_zero` says
+     that this is the local orientation of `ℂ` as a complex manifold.
    - `AlgebraicTopology/Singular/LocalHomology/DiscBoundaryClass.lean`, a
      prerequisite of `BoundaryDegree.lean`:
      the closed unit disc of `ℂ` in

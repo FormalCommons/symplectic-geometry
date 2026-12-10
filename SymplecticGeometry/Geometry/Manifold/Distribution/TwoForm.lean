@@ -35,8 +35,8 @@ bundle, `(u, v) ↦ τ(u, v)` for `u, v ∈ D x`.
 
 The restriction is the pull-back of `τ`, read as a two-form on the tangent bundle by
 `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv`, along Tau Ceti's smooth family of
-inclusions `TauCeti.IsContMDiffDistribution.inclusionHom`, by
-`SymplecticGeometry.Bundle.ContMDiffTwoForm.compContinuousLinearMap`. The bundle structure of `D`
+inclusions `TauCeti.IsContMDiffDistribution.inclusionHom`, by Tau Ceti's
+`ContMDiffSection.compContinuousLinearMapLinearMap`. The bundle structure of `D`
 is the one that `hD` gives, used as local instances.
 -/
 
@@ -61,8 +61,8 @@ def restrictTwoForm : letI := hD.fiberBundle; letI := hD.vectorBundle
     SmoothTwoForm IM M →ₗ[ℝ]
       SymplecticGeometry.Bundle.ContMDiffTwoForm IM ⊤ (Fin k → ℝ) (fun x ↦ D x) :=
   letI := hD.fiberBundle; letI := hD.vectorBundle
-  (SymplecticGeometry.Bundle.ContMDiffTwoForm.compContinuousLinearMap (fun x ↦ hD.inclusionHom x)
-    hD.inclusionHom.contMDiff).comp
+  ((ContMDiffSection.compContinuousLinearMapLinearMap (Fin 2) hD.inclusionHom).restrictScalars
+    ℝ).comp
     (SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv (I := IM) (M := M)).symm.toLinearMap
 
 /-- The restriction of `τ` to `D` takes on vectors of `D x` the value of `τ` on them. -/
@@ -72,7 +72,8 @@ theorem restrictTwoForm_apply (τ : SmoothTwoForm IM M) (x : M) (v : Fin 2 → D
     hD.restrictTwoForm τ x v = τ.val x (Subtype.val ∘ v) := by
   let := hD.fiberBundle; let := hD.vectorBundle
   simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-    SymplecticGeometry.Bundle.ContMDiffTwoForm.compContinuousLinearMap_apply,
+    LinearMap.coe_restrictScalars, ContMDiffSection.compContinuousLinearMapLinearMap_apply,
+    ContMDiffSection.compContinuousLinearMap_apply,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv_symm_apply, inclusionHom_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Submodule.coe_subtypeL,
     Submodule.coe_subtype]
@@ -86,6 +87,7 @@ theorem bilinFormAt_restrictTwoForm (τ : SmoothTwoForm IM M) (x : M) :
   let := hD.fiberBundle; let := hD.vectorBundle
   ext u v
   simp only [restrictTwoForm, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearMap.coe_restrictScalars, ContMDiffSection.compContinuousLinearMapLinearMap_apply,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap,
     SymplecticGeometry.Bundle.ContMDiffTwoForm.bilinFormAt_tangentEquiv_symm, inclusionHom_apply,
     LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, Submodule.subtypeL_apply]

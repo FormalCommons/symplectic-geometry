@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.FiberBundle.Separation
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Flow.Basic
@@ -761,12 +761,12 @@ theorem contMDiff_completionField :
   intro z
   by_cases hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = z
   · obtain ⟨q, hq, rfl⟩ := hz
-    exact (h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).contMDiffAt_of_eventually_mfderiv_apply_eq
+    exact (h.isLocalDiffeomorphOn_completionEnd ⟨q, hq⟩).contMDiffAt_of_related
       (by simp) (Manifold.contMDiff_prodVectorField_constVectorField_zero 1 q)
       (Filter.eventually_of_mem ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq) fun r hr ↦
         h.mfderiv_completionEnd_apply hr)
   · obtain ⟨p, hp, rfl⟩ := (h.exists_completionEnd_or_toCompletion _).resolve_left hz
-    exact (h.isLocalDiffeomorphAt_toCompletion hp).contMDiffAt_of_eventually_mfderiv_apply_eq
+    exact (h.isLocalDiffeomorphAt_toCompletion hp).contMDiffAt_of_related
       (by simp) (h.isOutwardPointingField.contMDiff p)
       (Filter.eventually_of_mem (((𝓡∂ (n + 1)).isOpen_interior one_ne_zero).mem_nhds hp)
         fun r hr ↦ h.mfderiv_toCompletion_apply_of_mem_interior hr)

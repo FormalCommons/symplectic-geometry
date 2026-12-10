@@ -20,8 +20,9 @@ import TauCeti.LinearAlgebra.Dual.Lemmas
 If the kernel of a one-form `α` at `x` lies in that of `β`, and `α_x(v) = 1`, then
 `β_x = β_x(v) α_x` (`TauCeti.RoughForm.apply_eq_smul_of_ker_le`). This holds for rough forms,
 with no smoothness asked. It is derived from Tau Ceti's
-`Module.Dual.mem_span_singleton_of_ker_le_ker`, applied to the linear maps `α_x` and `β_x`, and
-names the coefficient as `β_x(v)`.
+`Module.Dual.mul_apply_eq_mul_apply_of_ker_le_ker`, applied to the linear maps `α_x` and `β_x`
+and the vectors `v` and `w`. It gives `α_x(v) β_x(w) = β_x(v) α_x(w)`, which for `α_x(v) = 1`
+is the claim evaluated at `w`.
 
 At a point `z` of the target of the preferred chart `φ = extChartAt 𝓘(ℝ, E) x`, the value of a
 one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
@@ -72,12 +73,8 @@ at `x`: if `α_x(v) = 1`, then `β_x = β_x(v) α_x`. -/
 theorem apply_eq_smul_of_ker_le {α β : RoughForm I M ℝ 1} {x : M} {v : TangentSpace I x}
     (hker : α.ker x ≤ β.ker x) (hv : α x ![v] = 1) : β x = β x ![v] • α x := by
   rw [ker_eq_ker_eval, ker_eq_ker_eval] at hker
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1
-    (Module.Dual.mem_span_singleton_of_ker_le_ker hker)
-  have h (w : TangentSpace I x) : β x ![w] = c * α x ![w] := by
-    simpa using (LinearMap.congr_fun hc w).symm
   ext w
-  simp [h, hv]
+  simpa [hv] using Module.Dual.mul_apply_eq_mul_apply_of_ker_le_ker hker v w
 
 section Chart
 

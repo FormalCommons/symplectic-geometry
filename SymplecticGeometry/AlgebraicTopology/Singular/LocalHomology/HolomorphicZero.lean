@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import TauCeti.Analysis.Complex.Conformal.LocalIndex
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex
 
 /-!
 # A map to `ℂ` with one simple holomorphic zero
@@ -122,7 +121,7 @@ theorem boundaryDegree_eq_localIndex {X : Type} {N : Type*} [TopologicalSpace X]
   have hι₀ : (⟨ι, hι.continuous⟩ : C(M, X)) ⁻¹' {ι x} ⊆ {x} := fun z hz ↦ hι.injective hz
   refine o.boundaryDegree_eq_of_localHomologyMap_eq_zsmul hn hι hιf hf hGι hu ?_
   -- Restrict `[X, ∂X]` to the zero, where it is the local orientation of `o`, read through `ι`.
-  rw [← complexHomologicalOrientation_apply_zero,
+  rw [← complexHomologicalOrientation_complex_zero,
     ← localHomologyRestriction_comp_localHomologyMap _ G (singleton_subset_iff.2 (mem_range_self _))
       hG.subset, ConcreteCategory.comp_apply, localHomologyRestriction_fundamentalClassRel,
     localHomologyIsoOfIsOpenEmbedding_hom, ← ConcreteCategory.comp_apply,

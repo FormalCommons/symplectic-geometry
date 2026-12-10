@@ -297,7 +297,7 @@ The list is in the order of the paths.
 | `Geometry/Manifold/Projectivization/Hypersurface/Surface.lean` | surfaces in $\mathbb CP^3$ | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Threefold.lean` | threefolds in $\mathbb CP^4$ | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Veronese.lean` | $X$ as a hyperplane section of the Veronese image | 12 |
-| `Geometry/Manifold/Projectivization/TwistCore.lean` | sums and tensor products of the bundles $\mathcal O(k)$ | 2 |
+| `Geometry/Manifold/Projectivization/TwistCore.lean` | sums of the bundles $\mathcal O(k)$, and the trivialization of $\mathcal O(0)$ | 2 |
 | `Geometry/Manifold/SmoothEmbedding/NormalSpace/Splitting.lean` | $TM\oplus\nu\cong f^*TN$ | 4 |
 | `Geometry/Manifold/SmoothEmbedding/RestrictScalars.lean` | a holomorphic embedding is a real smooth embedding | 12 |
 | `LinearAlgebra/Pi/LinearForm.lean` | a nonzero linear form as a coordinate of an automorphism | 12 |
@@ -334,9 +334,7 @@ Namespace `SymplecticGeometry`.
 
 ### `Geometry/Manifold/Projectivization/TwistCore.lean`
 
-Namespace `Projectivization`, over a field `𝕜` as Tau Ceti's `twistCore`
-where nothing else is needed, and over a complete one for the continuity of
-the tensor products on total spaces.
+Namespace `Projectivization`, over a field `𝕜` as Tau Ceti's `twistCore`.
 
 - The bundle $\mathcal O(k)\otimes\mathbb C^\iota$ is
   `twistSumCore fun _ : ι ↦ k`: Tau Ceti's core of the sum of the `𝒪(k l)`
@@ -349,14 +347,10 @@ the tensor products on total spaces.
   of Tau Ceti's `Topology/Algebra/Module/Equiv/Pi.lean`), continuous on
   total spaces in both directions. It makes $\mathcal O(k)^{\oplus r}$ an
   iterated direct sum for the Whitney formula.
-- `twistCoreTensorEquiv k l x`: the fibrewise equivalence
-  `(twistCore (k + l)).Fiber x ≃L[𝕜] (twistCore k).Fiber x ⊗[𝕜]
-  (twistCore l).Fiber x`, `a ↦ a ⊗ 1` in each chart, derived from
-  `ScalarCocycle.lineBundleCoreTensorEquiv`, continuous on total spaces for Tau
-  Ceti's tensor product bundle (`Topology/VectorBundle/TensorProduct/Basic.lean`);
-  and `twistCoreZeroTrivialization`, the trivialization of `twistCore 0`
-  (`twistTransition_zero`). #1040 uses the case `k = 1`, `l = -1`; if it
-  has merged a general form by then, this item is not added again.
+- `twistCoreZeroTrivialization`, the trivialization of `twistCore 0`
+  (`twistTransition_zero`). The isomorphism `𝒪(k) ⊗ 𝒪(l) ≃ 𝒪(k + l)` is
+  Tau Ceti's `twistTensorEquiv`
+  (`Geometry/Manifold/Projectivization/LineBundle/Tensor.lean`).
 - `eval_affineChart_dehomogenize_eq_twistTransition_mul`,
   `HasMFDerivAt.eval_affineChart_dehomogenize` and
   `contMDiffOn_eval_affineChart`: on `U_i ∩ U_j` the dehomogenizations of
@@ -394,7 +388,7 @@ Namespace `Projectivization`, on `ℙ ℂ (Fin (m + 1) → ℂ)`.
 Namespace `Projectivization`, with `h := hyperplaneClass (Fin (m + 1) → ℂ)`.
 
 - `chernClass_one_twistCore (k : ℤ)`: $c_1(\mathcal O(k))=k\,h$, by induction
-  with `twistCoreTensorEquiv`, `TauCeti.complexEulerClass_tensorProduct`
+  with Tau Ceti's `twistTensorEquiv`, `TauCeti.firstChernClass_tensorProduct_eq_add`
   and `complexEulerClass_twistCore_one` (#1040), read through
   `chernClass_one_eq_complexEulerClass`; `totalChernClass_twistCore`:
   $c(\mathcal O(k))=1+k\,h$.
@@ -644,7 +638,7 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
   `EvenIntegralCohomology`, `evenIntegralCohomologyMap`, `hyperplaneClass`
   (#1028, #1034, #1035); `chernClass_pullback`, `chernClass_congr`,
   `chernClass_trivial` (#1037); `totalChernClass_prod` (#1038);
-  `complexEulerClass_tensorProduct`, `complexEulerClass_twistCore_one`
+  `complexEulerClass_twistCore_one`
   (#1040); `chernClass_finrank_eq_complexEulerClass` (#1043);
   `evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType` and the alternating sum
   (#1045).

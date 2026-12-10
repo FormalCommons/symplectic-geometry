@@ -37,14 +37,11 @@ The smoothness of the line bundle over a manifold,
 The core follows Tau Ceti's `TauCeti.signedPointTwistCore` and `Projectivization.twistCore`:
 scalar coordinate changes `ContinuousLinearMap.lsmul 𝕜 𝕜` of a scalar cocycle. As in Tau Ceti's
 `TauCeti.fiberBundleCoreOfGroupCocycle`, the preferred charts are data of the cocycle, so that a
-cocycle can be given the preferred charts of an existing core, as
-`Projectivization.twistScalarCocycle` is given those of `Projectivization.twistCore`. The cores
-for `k + l`, `k` and `l` share their charts and their preferred chart at each point, so the
-tensor isomorphism needs no scalar factor. The tensor section adapts the proofs that the
-library first gave for `Projectivization.twistCoreTensorEquiv`, which
-`SymplecticGeometry/Geometry/Manifold/Projectivization/TwistCore.lean` now derives from
-`lineBundleCoreTensorEquiv`. Its continuity on total spaces is Tau Ceti's
-`TauCeti.continuous_hom_bundle_of_inCoordinates_eq_const` with Mathlib's
+cocycle can be given the preferred charts of an existing core. The cores for `k + l`, `k` and `l`
+share their charts and their preferred chart at each point, so the tensor isomorphism needs no
+scalar factor. For the cores `Projectivization.twistCore`, Tau Ceti has the inverse isomorphism
+`Projectivization.twistTensorEquiv`. The continuity of `lineBundleCoreTensorEquiv` on total
+spaces is Tau Ceti's `TauCeti.continuous_hom_bundle_of_inCoordinates_eq_const` with Mathlib's
 `Continuous.clm_bundle_apply`, since in the trivializations at every point it is the same map
 `a ↦ a ⊗ 1` (by the library's `ContinuousLinearMap.inCoordinates_eq_of_forall_apply`).
 
