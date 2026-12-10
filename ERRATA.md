@@ -164,6 +164,80 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017.
 
+### Chern classes and the Leray–Hirsch theorem over compact bases only
+
+- **Kind:** `difference`.
+- **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, and A. Hatcher,
+  *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the module
+  docstrings of part 33 *Chern classes* credit
+  (`Topology/VectorBundle/Complex/ChernClass/Basic.lean`, `Naturality.lean`
+  and `Whitney.lean` in that folder, and
+  `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`); *The bases* in
+  `design/chern-classes.md`.
+- **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
+  bundle over a paracompact base (the standing convention of his Chapter 3),
+  classes $c_i(E)\in H^{2i}(B;\mathbb Z)$ that are natural, satisfy the
+  Whitney sum formula, vanish above the rank and are normalized on the
+  tautological line over $\mathbb CP^\infty$; and it says that these
+  properties determine them. His Theorem 4D.1, the Leray–Hirsch theorem,
+  holds for a fibre bundle over any base. The library proves these only
+  over compact bases. Its Leray–Hirsch theorem,
+  `TopCat.lerayHirsch_bijective` and `TopCat.integralLerayHirsch_bijective`,
+  assumes that finitely many of the trivializations `trivializationAt`
+  cover the base. Its Chern classes
+  `SymplecticGeometry.Bundle.chernClass` are defined over every base, but
+  where the Leray–Hirsch map of the projective bundle in the top degree is
+  not known to be bijective their classes of positive degree are `0`, and
+  every theorem about them assumes `[CompactSpace B]`: the Leray–Hirsch
+  theorem for the projective bundle
+  (`bijective_integralLerayHirsch_projectiveBundle`), the defining relation
+  and its uniqueness (`sum_chernClass_mul_projectiveBundleClass_pow`,
+  `chernClass_eq_of_sum_mul_pow_eq_zero`), naturality along maps between
+  compact spaces (`chernClass_pullback`, `chernClass_congr`,
+  `chernClass_trivial`), the Whitney formula (`chernClass_prod`,
+  `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
+  Euler class and $c_1$ as `TauCeti.firstChernClass`
+  (`chernClass_finrank_eq_complexEulerClass`,
+  `chernClass_one_eq_firstChernClass`). So over a paracompact base that is
+  not compact the library says nothing of its classes. The uniqueness part
+  of Theorem 3.2 is neither in the library nor in
+  `design/chern-classes.md`. The design takes compact bases because every
+  base of *Projective hypersurfaces* is compact, and the plan asks for
+  nothing more.
+- **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
+  `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
+  convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
+  Theorem 4D.1, in the free copy on its author's web page, which has no key
+  in `references.bib`. [BottTu1982], §20, and Milnor–Stasheff,
+  *Characteristic Classes*, §14, which the same docstrings cite and which
+  have no free copy, were not read.
+- **Issue:** #16213.
+
+### Euler number of the tangent bundle in positive dimension only
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
+  projective hypersurfaces*, the fact about the Euler class of a tangent
+  bundle that the page lists among the inputs of the milestone; and
+  Milnor–Stasheff, *Characteristic Classes*, §11, which the module
+  docstring of `Geometry/Manifold/Orientation/EulerCharacteristic.lean`
+  credits for it.
+- **Difference:** the plan takes $\langle e(TM),[M]\rangle=\chi(M)$ for
+  closed oriented manifolds $M$ with no bound on their dimension. The
+  library's
+  `TauCeti.Manifold.Orientation.evalFundamentalClass_eulerClass_eq_sum_finrank_singularHomology`
+  and `evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType` (same
+  namespace and file) assume a model space of dimension `m + 1`, with an
+  orientation indexed by `Fin (m + 1)`, so manifolds of dimension zero, the
+  finite sets of points, are left out. The reason is Tau Ceti's: its Euler
+  class of an oriented vector bundle,
+  `TauCeti.VectorBundleOrientation.eulerClass`, is defined only for a fibre
+  of dimension `n + 1`.
+- **Compared with:** the plan alone. Milnor–Stasheff, §11, and
+  [BottTu1982], §11, which the module docstring also cites, have no free
+  copy and were not read.
+- **Issue:** #16213.
+
 ### Hypersurfaces of degree zero are empty
 
 - **Where:** `atlas/almost-complex-structures.md`, *Chern classes of

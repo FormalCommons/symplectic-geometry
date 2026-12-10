@@ -43,6 +43,9 @@ boundaryless model `I`. Tau Ceti's Euler characteristic statement also takes its
 from `TauCeti.FiniteCWType.of_isManifold` instead of an instance argument.
 
 Odd dimensions are included: then both sides vanish, which the statements do not need to say.
+Dimension zero is not: Milnor–Stasheff (§11) has no bound on the dimension, but Tau Ceti's Euler
+class of an oriented bundle, `TauCeti.VectorBundleOrientation.eulerClass`, needs a fibre of
+positive dimension.
 
 ## Proof
 

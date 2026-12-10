@@ -26,7 +26,8 @@ generated in degrees `d ≤ n`, and that classes `c d i ∈ Hᵈ(Z; k)` restrict
 `⨁_{d + q = n} ⨁_{i : ι d} H^q(Y; k) ⟶ Hⁿ(Z; k)`, `(a_{d,i}) ↦ ∑ π^* a_{d,i} ⌣ c d i`,
 
 is bijective (`TopCat.lerayHirsch_bijective`, and `TopCat.lerayHirschEquiv` for the linear
-equivalence). For a map `p : E ⟶ B` with finitely many trivializations covering the base, this is
+equivalence). Hatcher (Theorem 4D.1) allows any base; here finitely many trivializations cover
+it. For a map `p : E ⟶ B` with finitely many trivializations covering the base, this is
 Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`; the file adds the form over a finite
 union of open sets, each inside the base set of some trivialization, for the restriction of `p`
 there (`TopCat.lerayHirschRestrict_biUnion_bijective`), with the classes read through Tau Ceti's

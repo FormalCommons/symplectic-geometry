@@ -22,6 +22,9 @@ theorem every class of `P(E)` is uniquely `∑_{i < n} π^* aᵢ ⌣ xⁱ` when 
 classes `c_k(E) ∈ H^{2k}(B; ℤ)` are the coefficients for which `c₀(E) = 1` and
 `∑_{i ≤ n} π^* cᵢ(E) ⌣ x^{n-i} = 0`, and `c_k(E) = 0` for `k > n`. This is Grothendieck's
 definition, in the normalization of Bott–Tu, §20: for a line bundle `c₁` is the Euler class.
+Hatcher (Theorem 3.2) has the classes and their properties over every paracompact base, and
+shows that the properties determine them; here the results that rest on the Leray–Hirsch
+theorem assume a compact base, and that uniqueness is not stated.
 
 ## Main definitions
 
