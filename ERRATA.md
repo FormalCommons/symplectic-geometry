@@ -117,49 +117,41 @@ Each entry has this form:
   and 2.5.2, was read in no copy.
 - **Issue:** #16, #16158.
 
-### Crossing form: the frame expression, not the Lagrangian complement
+### Crossing form: no identification of the tangent space with quadratic forms
 
 - **Kind:** `difference`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
   of Lagrangian subspaces*, the quadratic form $Q_t$; [RobbinSalamon1993],
   Theorem 1.1.
-- **Difference:** Theorem 1.1 of Robbin–Salamon describes the form $Q$ that
-  a curve $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ in
-  three parts. Part (1) builds it from a Lagrangian complement $W$ of
-  $\Lambda$: for $v\in\Lambda$ and small $t$ let $w(t)\in W$ satisfy
-  $v+w(t)\in\Lambda(t)$, and set
-  $Q(v)=\frac{d}{dt}\big|_{t=0}\,\omega(v,w(t))$; the claim is that $Q$ does
-  not depend on $W$. Part (2) gives, for a frame $(X(t),Y(t))$ and
-  $v=(X(0)u,Y(0)u)$, the value
-  $Q(v)=\langle X(0)u,\dot Y(0)u\rangle-\langle Y(0)u,\dot X(0)u\rangle$.
-  Part (3) is the naturality $Q(\Psi\Lambda,\Psi\hat\Lambda)\circ\Psi
-  =Q(\Lambda,\hat\Lambda)$ for symplectic $\Psi$. The library takes the
-  expression of part (2) as its definition:
-  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+- **Difference:** Robbin–Salamon read the form $Q$ that a curve
+  $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ as the image
+  of its velocity under an identification of the tangent space
+  $T_\Lambda\mathcal{L}(n)$ with the quadratic forms on $\Lambda$, which they
+  set up before Theorem 1.1. The library does not set up that
+  identification. It defines $Q$ by the frame expression of part (2) of the
+  theorem: `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
   $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
-  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`), and for
-  $V$ the whole space it is $Q$ on all of $\Lambda$ in the coordinates of
-  the frame. It proves that this does not depend on the frame
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`). It
+  proves that this does not depend on the frame
   (`SymplecticGeometry.lagrangianCrossingForm_mul_apply`, a conjunct of the
   milestone theorem
   `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`, and
-  `lagrangianCrossingForm_mul_equivalent`), and part (3) up to isometry
-  (`lagrangianCrossingForm_symplectic_mul_equivalent`). Part (1) is not
-  proved: neither the library nor `design/maslov-index.md` defines $Q$
-  through a complement $W$ or shows that this agrees with the frame
-  expression. The module docstring of Tau Ceti's
-  `TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` remarks that the
-  complement description is the frame that sends $v\in\Lambda$ to
-  $v+w(s)$, so that part (1) would follow from the independence of the
-  frame, but no declaration there states it either. Nor does the library
-  set up the identification of the tangent space $T_\Lambda\mathcal{L}(n)$
-  with the quadratic forms on $\Lambda$ that the paper states before the
-  theorem. The milestone's statement, which
-  asks for the frame expression and its independence of the frame, is met.
-- **Compared with:** the source itself: Theorem 1.1 and its proof, read in
-  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
-  the plan links under the milestone.
-- **Issue:** #16379.
+  `lagrangianCrossingForm_mul_equivalent`), part (3) up to isometry
+  (`lagrangianCrossingForm_symplectic_mul_equivalent`), and part (1): the
+  form defined through a complement $W$ of $\Lambda$,
+  `SymplecticGeometry.complementCrossingForm`, equals the frame expression
+  for every complement, Lagrangian or not
+  (`complementCrossingForm_eq_lagrangianCrossingForm`), so it does not depend
+  on $W$. The library's form is a function on $\Lambda$ attached to a path
+  with a differentiable frame, not a function of a tangent vector of
+  $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
+  expression and its independence of the frame, is met.
+- **Compared with:** for #16379, the source itself: Theorem 1.1 and its
+  proof, read in the preprint of [RobbinSalamon1993] dated August 1992, the
+  free copy that the plan links under the milestone. For #16533, part (1)
+  was compared with the account of it in the earlier text of this entry,
+  not with the source.
+- **Issue:** #16379, #16533.
 
 ### Hörmander index: only its independence of the path
 

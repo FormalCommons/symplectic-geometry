@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Instances.Matrix
+import TauCeti.Topology.Instances.Matrix
 
 /-!
 # Topological facts about matrices
@@ -18,6 +19,8 @@ This file complements Mathlib's `Mathlib.Topology.Instances.Matrix`.
 * `Continuous.isOpen_setOfPred_isUnit_det`: for a continuous family `f` of square matrices over a
   topological field in which points are closed, the parameters `x` at which `f x` is invertible
   form an open set.
+* `ContinuousWithinAt.eventually_isUnit_matrix`: such a family that is continuous within `s` at
+  `t` and invertible at `t` is invertible at the points of `s` near `t`.
 * `Matrix.isOpen_setOfPred_isUnit_det_map_im`: the complex matrices whose imaginary part is
   invertible form an open set.
 * `Matrix.isOpen_setOfPred_isUnit_det_toBlocks₂₁`: over a topological field in which points are
@@ -38,6 +41,17 @@ theorem Continuous.isOpen_setOfPred_isUnit_det {X K n : Type*} [TopologicalSpace
     {f : X → Matrix n n K} (hf : Continuous f) : IsOpen {x | IsUnit (f x).det} := by
   simp only [isUnit_iff_ne_zero]
   exact isOpen_ne_fun hf.matrix_det continuous_const
+
+open scoped Topology in
+/-- A family of square matrices over a topological field whose points are closed, continuous
+within `s` at `t` and invertible at `t`, is invertible at the points of `s` near `t`. -/
+theorem ContinuousWithinAt.eventually_isUnit_matrix {α n K : Type*} [TopologicalSpace α]
+    [Fintype n] [DecidableEq n] [Field K] [TopologicalSpace K] [IsTopologicalRing K]
+    [T1Space K] {M : α → Matrix n n K} {s : Set α} {t : α} (hM : ContinuousWithinAt M s t)
+    (ht : IsUnit (M t)) : ∀ᶠ x in 𝓝[s] t, IsUnit (M x) := by
+  filter_upwards [hM.eventually_matrix_det_ne_zero
+    ((Matrix.isUnit_iff_isUnit_det _).1 ht).ne_zero] with x hx
+  exact (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hx)
 
 namespace Matrix
 
