@@ -8,7 +8,6 @@ module
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
-import TauCeti.LinearAlgebra.Matrix.Determinant.Pencil
 
 /-!
 # Real matrices read as complex matrices
@@ -36,8 +35,6 @@ frames in `ℂⁿ` (§2.3).
 * `Matrix.range_toEuclideanLin_fromRows`: the column space of `fromRows X Y` in `ℝ²ⁿ` is the
   real image `(X + i Y) ℝⁿ` (Tau Ceti's `Matrix.realImage`), read in real coordinates through
   `TauCeti.complexToRealEuclideanIsometry`.
-* `Matrix.exists_det_sub_smul_ne_zero`: if `det (X + i Y) ≠ 0`, then `det (X - t Y) ≠ 0` for
-  some real `t`.
 
 ## References
 
@@ -108,28 +105,6 @@ theorem range_toEuclideanLin_fromRows [Fintype n] [DecidableEq n] (X Y : Matrix 
   · rintro ⟨_, ⟨u, rfl⟩, rfl⟩
     refine ⟨WithLp.toLp 2 u, ?_⟩
     ext (i | i) <;> simp [mulVec, dotProduct, Complex.re_sum, Complex.im_sum]
-
-open Polynomial in
-/-- For real square matrices `X`, `Y` with `det (X + i Y) ≠ 0`, some real `t` has
-`det (X - t Y) ≠ 0`: the determinant `det (X - t Y)` is a real polynomial in `t` whose value at
-`t = -i` is `det (X + i Y)`, so it is not the zero polynomial. -/
-theorem exists_det_sub_smul_ne_zero [Fintype n] [DecidableEq n] {X Y : Matrix n n ℝ}
-    (h : (X.map ofReal + I • Y.map ofReal).det ≠ 0) :
-    ∃ t : ℝ, (X - t • Y).det ≠ 0 := by
-  set p : ℝ[X] := ((Polynomial.X : ℝ[X]) • (-Y).map C + X.map C).det
-  have heval (t : ℝ) : p.eval t = (X - t • Y).det := by
-    rw [eval_det_X_add_C, smul_neg, neg_add_eq_sub]
-  have haeval : aeval (-I) p = (X.map ofReal + I • Y.map ofReal).det := by
-    rw [AlgHom.map_det]
-    congr 1
-    ext i j
-    simp only [AlgHom.mapMatrix_apply, map_apply, Matrix.add_apply, Matrix.neg_apply,
-      Matrix.smul_apply, smul_eq_mul, map_add, map_mul, map_neg, aeval_C, aeval_X,
-      Complex.coe_algebraMap]
-    ring
-  have hp : p ≠ 0 := fun hp ↦ h (by rw [← haeval, hp, map_zero])
-  by_contra! H
-  exact hp (Polynomial.funext fun t ↦ by simp [heval, H])
 
 end Matrix
 
