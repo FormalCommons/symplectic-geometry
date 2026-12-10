@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 import TauCeti.Topology.ComplexProjectiveSpace.Projectivization.Unitary
@@ -28,19 +27,17 @@ form through `fubiniStudyForm_def`. The potentials are proved on `ℂⁿ⁺¹ �
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold` of a complex manifold.
 
 * `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm`: the Fubini–Study form is invariant
-  under the unitary group, acting by `U • [x] = [U x]`. Tau Ceti's
-  biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω` carries this
+  under the unitary group, acting by `U • [x] = [U x]`. The inverse of Tau Ceti's
+  biholomorphism `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n` carries this
   action, written through `Matrix.UnitaryGroup.toGL`
   (`Matrix.UnitaryGroup.toGL_smul_projectivization`), to Tau Ceti's action `A • [x] = [A x]` on
   its model (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul`), which
   preserves Tau Ceti's form (`TauCeti.ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm`).
 * `SymplecticGeometry.compatible_fubiniStudyForm`: the Fubini–Study form is compatible with `J`.
-  It is `π` times the pull-back of Tau Ceti's form, which is compatible with the complex
-  structure of `TauCeti.ComplexProjectiveSpace n`
-  (`TauCeti.ComplexProjectiveSpace.compatible_fubiniStudyForm`), along the inverse of the
-  biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω`, and
-  compatibility passes to pull-backs along pseudoholomorphic immersions
-  (`TauCeti.SmoothTwoForm.Compatible.mpullback`).
+  It is `π` times Tau Ceti's form
+  `TauCeti.ComplexProjectiveSpace.projectivizationFubiniStudyForm n`, which is Kähler
+  (`TauCeti.ComplexProjectiveSpace.isKahler_projectivizationFubiniStudyForm`), and compatibility
+  is kept by positive multiples (`TauCeti.SmoothTwoForm.Compatible.smul`).
 * `SymplecticGeometry.isKahler_fubiniStudyForm`: the Fubini–Study form is Kähler for `J`.
 * `SymplecticGeometry.isKahler_mpullback_fubiniStudyForm`: on a smooth embedding `f : N → ℂPⁿ`
   with `J`-invariant tangent images, the pull-back of the Fubini–Study form is symplectic and
@@ -88,17 +85,19 @@ variable {n : ℕ}
 theorem mpullback_unitary_smul_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
     SmoothForm.mpullback (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ U • x) (contMDiff_const_smul U)
       (fubiniStudyForm n) = fubiniStudyForm n := by
-  set D := (ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ
-  -- Tau Ceti's identification `D` of `ℙ ℂ (Fin (n + 1) → ℂ)` with `ℂPⁿ` commutes with the
-  -- actions of `U`, and Tau Ceti's action preserves Tau Ceti's form.
-  have hcomp : D ∘ (U • ·) = (U • ·) ∘ D := by
+  -- Tau Ceti's identification of `ℙ ℂ (Fin (n + 1) → ℂ)` with `ℂPⁿ` commutes with the actions
+  -- of `U`, and Tau Ceti's action preserves Tau Ceti's form.
+  have hcomp : (ComplexProjectiveSpace.homeomorphProjectivization n).symm ∘ (U • ·) =
+      (U • ·) ∘ (ComplexProjectiveSpace.homeomorphProjectivization n).symm := by
     funext x
     rw [Function.comp_apply, ← Matrix.UnitaryGroup.toGL_smul_projectivization]
-    simp [D, -Matrix.UnitaryGroup.toGL_smul_projectivization,
+    simp [-Matrix.UnitaryGroup.toGL_smul_projectivization,
       ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul]
-  rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
+  rw [fubiniStudyForm_def, ComplexProjectiveSpace.projectivizationFubiniStudyForm_def,
+    SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback_of_comp_eq _ _
-      ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
+      (ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm_real n ∞)
+      (contMDiff_const_smul U) hcomp,
     ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm]
 
 /-! ### Compatibility and the Kähler property -/
@@ -111,19 +110,9 @@ open SmoothAlmostComplexStructure
 `J`-invariant, and `ω_FS(v, J v) > 0` for every nonzero tangent vector `v`. -/
 theorem compatible_fubiniStudyForm :
     (fubiniStudyForm n).Compatible (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))) := by
-  have hhol : IsPseudoholomorphic (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)))
-      (ofComplexManifold (Fin n → ℂ) (ComplexProjectiveSpace n))
-      ((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ) := by
-    rw [Diffeomorph.coe_restrictScalars',
-      ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm]
-    exact isPseudoholomorphic_ofComplexManifold_iff.2
-      ((ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm (n := n) 1).mdifferentiable
-        one_ne_zero)
   rw [fubiniStudyForm_def]
-  exact (ComplexProjectiveSpace.compatible_fubiniStudyForm.mpullback _ hhol fun x ↦
-    (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
-      ℝ).isInvertible_mfderiv
-      (by simp) (x := x)).injective).smul Real.pi_pos
+  exact (ComplexProjectiveSpace.isKahler_projectivizationFubiniStudyForm n).compatible.smul
+    Real.pi_pos
 
 /-- The Fubini–Study form is Kähler for the complex structure of `ℂPⁿ`: it is closed, compatible
 with the complex structure, and the complex structure is integrable. -/
