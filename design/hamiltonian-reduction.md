@@ -147,8 +147,10 @@ product $M\times\mathcal O$.
 
 Further choices of this design:
 
-- **The reduced form is not a definition.** As in Tau Ceti, it is the
-  unique `η` of an `∃!` statement. The statements about it (its values on
+- **The reduced form is not a definition.** As in Tau Ceti, it is given
+  by an existence statement: here, a symplectic `η` with the pullback
+  equation, such that every two-form with that equation equals it. The
+  statements about it (its values on
   tangent vectors, its comparison under the diffeomorphism of the coadjoint
   orbit case) take any `η` with the pullback equation, so no
   `Classical.choose` is needed.
