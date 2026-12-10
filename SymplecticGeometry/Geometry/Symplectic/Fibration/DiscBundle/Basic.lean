@@ -210,6 +210,10 @@ open scoped Manifold ContDiff
 
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
 
+/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
+circle. -/
+local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -229,10 +233,10 @@ form `σ` of `ℂ` and the moment map `μ z = π k ‖z‖² · ξ₁*` of the a
 def modelForm (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) :
-    SmoothForm (IB.prod 𝓘(ℝ, PowerModel k)) (ManifoldTotalSpace (PowerModel k) (PowerBundle Q k))
+    SmoothForm (IB.prod 𝓘(ℝ, 𝕃 k)) (ManifoldTotalSpace (𝕃 k) (PowerBundle Q k))
       ℝ 2 :=
   SmoothForm.mpullback _
-      (projContMDiffMap ∞ (PowerModel k) (PowerBundle Q k) IB 𝓘(ℝ, PowerModel k)).contMDiff τ +
+      (projContMDiffMap ∞ (𝕃 k) (PowerBundle Q k) IB 𝓘(ℝ, 𝕃 k)).contMDiff τ +
     associatedForm (CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k))
       (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
       (CharacterLine.mpullback_smul_areaForm k) hA
@@ -242,7 +246,7 @@ theorem modelForm_def (τ : SmoothForm IB B ℝ 2)
     (hA : IsConnectionForm A) :
     modelForm k τ hA =
       SmoothForm.mpullback _
-          (projContMDiffMap ∞ (PowerModel k) (PowerBundle Q k) IB 𝓘(ℝ, PowerModel k)).contMDiff
+          (projContMDiffMap ∞ (𝕃 k) (PowerBundle Q k) IB 𝓘(ℝ, 𝕃 k)).contMDiff
           τ +
         associatedForm (CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k))
           (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
@@ -265,11 +269,11 @@ of `PowerBundle Q k` is `τ`. -/
 theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) :
-    SmoothForm.mpullback (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k))
+    SmoothForm.mpullback (ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k))
         (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB) (modelForm k τ hA) =
       τ := by
   -- The pull-back of the descended form is checked on `Q`, through `q ↦ (q, 0)`.
-  have hω : SmoothForm.mpullback (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k))
+  have hω : SmoothForm.mpullback (ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k))
       (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB)
       (associatedForm (CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k))
         (CharacterLine.isEquivariantMomentMap_neg_momentMap k)
@@ -291,14 +295,14 @@ pull-back along the fibre inclusion `z ↦ [q, z]` is the area form of `ℂ`. -/
 theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q) :
-    SmoothForm.mpullback (fun z : PowerModel k ↦ AssociatedBundle.chartedMk Circle _ Q (q, z))
+    SmoothForm.mpullback (fun z : 𝕃 k ↦ AssociatedBundle.chartedMk Circle _ Q (q, z))
         (AssociatedBundle.contMDiff_chartedMk_right ∞ IB (𝓡 1) _ q) (modelForm k τ hA) =
       CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k) := by
   rw [modelForm_def, map_add, mpullback_associatedForm_fiber, add_eq_right,
     SmoothForm.mpullback_mpullback]
   -- The fibre inclusion followed by the projection is constant.
   rw [SmoothForm.mpullback_congr _ contMDiff_const (by funext z; simp :
-      _ = fun _ : PowerModel k ↦ ManifoldTotalSpace.proj Circle Q q),
+      _ = fun _ : 𝕃 k ↦ ManifoldTotalSpace.proj Circle Q q),
     SmoothForm.mpullback_const]
 
 /-- The pull-back of the model form to `Q × ℂ` along the quotient map `(q, z) ↦ [q, z]` is
@@ -308,7 +312,7 @@ Weinstein's form. -/
 theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) :
-    SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (PowerModel k) Q)
+    SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (𝕃 k) Q)
         (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) (modelForm k τ hA) =
       SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback _ (projContMDiffMap ∞ Circle Q IB (𝓡 1)).contMDiff τ) +
@@ -327,8 +331,8 @@ theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
 theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q)
-    (u v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (q, 0)) :
-    (SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (PowerModel k) Q)
+    (u v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (q, 0)) :
+    (SmoothForm.mpullback (AssociatedBundle.chartedMk Circle (𝕃 k) Q)
         (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _) (modelForm k τ hA)).bilinFormAt
         (q, 0) u v =
       τ.bilinFormAt (projContMDiffMap ∞ Circle Q IB (𝓡 1) q)
@@ -337,7 +341,7 @@ theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ
         (CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k)).bilinFormAt 0 u.2 v.2 := by
   have hβ := mextDerivₗ_momentPairing_apply_eq_zero (CharacterLine.momentMap k)
     (CharacterLine.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg A
-    (p := (q, (0 : PowerModel k))) (CharacterLine.momentMap_zero k)
+    (p := (q, (0 : 𝕃 k))) (CharacterLine.momentMap_zero k)
     CharacterLine.mvfderiv_momentMap_apply_zero u v
   rw [mpullback_chartedMk_modelForm, weinsteinForm_def, SmoothForm.bilinFormAt_add,
     SmoothForm.bilinFormAt_add, LinearMap.add_apply, LinearMap.add_apply, LinearMap.add_apply,
@@ -357,26 +361,26 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) {b : B} (hτ : (τ.bilinFormAt b).Nondegenerate) :
     ((modelForm k τ hA).bilinFormAt
-      (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b)).Nondegenerate := by
+      (ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k) b)).Nondegenerate := by
   obtain ⟨q, rfl⟩ : ∃ q, projContMDiffMap ∞ Circle Q IB (𝓡 1) q = b := by
     simpa using proj_surjective Circle Q b
   have hπ := ManifoldTotalSpace.isSubmersion_proj ∞ Circle Q IB (𝓡 1)
-  set F := AssociatedBundle.chartedMk Circle (PowerModel k) Q
+  set F := AssociatedBundle.chartedMk Circle (𝕃 k) Q
   set dπ := mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q
-  have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+  have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
       F :=
     AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _
   have hsurj : Function.Surjective
-      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) F (q, 0)) :=
-    (AssociatedBundle.isSubmersion_chartedMk (IB := IB) (IG := 𝓡 1) (IF := 𝓘(ℝ, PowerModel k))
+      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (IB.prod 𝓘(ℝ, 𝕃 k)) F (q, 0)) :=
+    (AssociatedBundle.isSubmersion_chartedMk (IB := IB) (IG := 𝓡 1) (IF := 𝓘(ℝ, 𝕃 k))
       (n := ∞) ENat.LEInfty.out).surjective_mfderiv (by simp) (q, 0)
   -- The quotient map sends `x ↦ (x, 0)` to the zero section composed with `π`.
-  have hs : (fun z ↦ F (z, (0 : PowerModel k))) =
-      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) ∘
+  have hs : (fun z ↦ F (z, (0 : 𝕃 k))) =
+      ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k) ∘
         projContMDiffMap ∞ Circle Q IB (𝓡 1) := by
     rw [ManifoldTotalSpace.coe_projContMDiffMap]
     exact AssociatedBundle.zeroSection_comp_proj.symm
-  have hF0 : F (q, 0) = ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k)
+  have hF0 : F (q, 0) = ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k)
       (projContMDiffMap ∞ Circle Q IB (𝓡 1) q) := congrFun hs q
   -- It suffices that the null space of the pull-back at `(q, 0)` is the kernel of `dF`, which it
   -- always contains.
@@ -397,12 +401,12 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
   -- The base component of `u` is vertical, since `τ` is nondegenerate at `π q`.
   have hu₁ : dπ u.1 = 0 := hτ.1 _ fun a ↦ by
     obtain ⟨v, rfl⟩ := hπ.surjective_mfderiv (x := q) (by simp) a
-    have h := hval (v, (0 : PowerModel k))
+    have h := hval (v, (0 : 𝕃 k))
     dsimp only at h
     exact (add_zero _).symm.trans ((congrArg _ (map_zero _).symm).trans h)
   -- So `u = (u₁, 0)`, and `x ↦ [x, 0]` kills the vertical vector `u₁`.
   have h₁ (w : TangentSpace (IB.prod (𝓡 1)) q) (hw : dπ w = 0) :
-      mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, PowerModel k)) (fun z ↦ F (z, (0 : PowerModel k)))
+      mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, 𝕃 k)) (fun z ↦ F (z, (0 : 𝕃 k)))
         q w = 0 := by
     rw [hs]
     exact (mfderiv_comp_apply q
@@ -421,8 +425,8 @@ attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circle
 
 open Real
 
-/-- The real line `r ↦ r` of the model fibre `PowerModel k`. -/
-private def realLine (k : ℤ) : ℝ →L[ℝ] PowerModel k :=
+/-- The real line `r ↦ r` of the model fibre, the line of the character `z ↦ zᵏ`. -/
+private def realLine (k : ℤ) : ℝ →L[ℝ] 𝕃 k :=
   (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ k)).symm.toContinuousLinearMap.comp
     Complex.ofRealCLM
 
@@ -454,25 +458,25 @@ variable (Q k) in
 /-- The **disc bundle of area `1/k`** in `PowerBundle Q k`: the open set of the points `v` of the
 total space with `π k ‖v‖² < 1`. For `k ≤ 0` it is the whole total space. -/
 def discBundleOpens :
-    TopologicalSpace.Opens (ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) where
-  carrier := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ⁻¹'
+    TopologicalSpace.Opens (ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)) where
+  carrier := (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm ⁻¹'
     {v | π * k * ‖v.snd‖ ^ 2 < 1}
   is_open' := (isOpen_lt (continuous_const.mul
-    ((ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).pow 2))
+    ((ContinuousFiberNorm.continuous_norm (F := 𝕃 k) (E := PowerBundle Q k)).pow 2))
       continuous_const).preimage (ManifoldTotalSpace.homeomorph _ _).symm.continuous
 
 /-- A point of the total space lies in the disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`
 for the vector `v` it represents. -/
-theorem mem_discBundleOpens {x : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)} :
+theorem mem_discBundleOpens {x : ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)} :
     x ∈ discBundleOpens Q k ↔
-      π * k * ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ ^ 2
+      π * k * ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm x).snd‖ ^ 2
         < 1 :=
   Iff.rfl
 
 /-- The point of the total space that a vector `v` of `PowerBundle Q k` represents lies in the
 disc bundle of area `1/k` exactly when `π k ‖v‖² < 1`. -/
 @[simp]
-theorem homeomorph_mem_discBundleOpens (v : TotalSpace (PowerModel k) (PowerBundle Q k)) :
+theorem homeomorph_mem_discBundleOpens (v : TotalSpace (𝕃 k) (PowerBundle Q k)) :
     ManifoldTotalSpace.homeomorph _ _ v ∈ discBundleOpens Q k ↔ π * k * ‖v.snd‖ ^ 2 < 1 := by
   rw [mem_discBundleOpens, Homeomorph.symm_apply_apply]
 
@@ -482,10 +486,10 @@ embedding of `B` into the open set `discBundleOpens Q k`: the zero section
 `Bundle.zeroSectionSmoothEmbedding`, read in the charted copy of the total space and
 corestricted. -/
 def discBundleZeroSection :
-    SmoothEmbedding IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞ B (discBundleOpens Q k) :=
-  ((Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
+    SmoothEmbedding IB (IB.prod 𝓘(ℝ, 𝕃 k)) ∞ B (discBundleOpens Q k) :=
+  ((Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k) (by simp))
       |>.transDiffeomorphOfBoundaryless
-        (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB (PowerModel k) (PowerBundle Q k))
+        (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB (𝕃 k) (PowerBundle Q k))
         (by simp)).codRestrict (discBundleOpens Q k) fun b ↦ by
     simp [Bundle.zeroSection]
 
@@ -493,15 +497,15 @@ def discBundleZeroSection :
 section `TauCeti.ManifoldTotalSpace.zeroSection`. -/
 @[simp]
 theorem val_discBundleZeroSection_apply (b : B) :
-    (discBundleZeroSection IB Q k b : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
-      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b := by
+    (discBundleZeroSection IB Q k b : ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)) =
+      ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k) b := by
   simp [discBundleZeroSection, ManifoldTotalSpace.zeroSection_def]
 
 /-- Followed by the inclusion of the disc bundle, `discBundleZeroSection IB Q k` is the zero section
 `TauCeti.ManifoldTotalSpace.zeroSection`. -/
 theorem val_comp_discBundleZeroSection :
     Subtype.val ∘ discBundleZeroSection IB Q k =
-      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) :=
+      ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k) :=
   funext val_discBundleZeroSection_apply
 
 variable (Q k) in
@@ -509,7 +513,7 @@ variable (Q k) in
 `PowerBundle Q k` and `r : ℝ` go to the point `r • φ 1` of the disc bundle where `π k r² < 1`,
 and to the point `0` of the fibre of `φ` elsewhere. -/
 def discBundlePolar
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     discBundleOpens Q k :=
   if h : π * k * p.2 ^ 2 < 1 then
     ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p), by simpa using h⟩
@@ -517,7 +521,7 @@ def discBundlePolar
     ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale (p.1, 0)), by simp⟩
 
 theorem discBundlePolar_def
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     discBundlePolar Q k p =
       if h : π * k * p.2 ^ 2 < 1 then
         ⟨ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p), by simpa using h⟩
@@ -527,18 +531,18 @@ theorem discBundlePolar_def
 
 /-- Where `π k r² < 1`, the polar map is `(φ, r) ↦ r • φ 1`. -/
 theorem val_discBundlePolar
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : π * k * p.2 ^ 2 < 1) :
-    (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
+    (discBundlePolar Q k p : ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)) =
       ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale p) := by
   simp only [discBundlePolar_def, hp, ↓reduceDIte]
 
 /-- The polar map lies over the base point of the frame. -/
 @[simp]
 theorem proj_discBundlePolar
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     ManifoldTotalSpace.proj _ _
-        (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
+        (discBundlePolar Q k p : ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)) =
       ManifoldTotalSpace.proj _ _ p.1 := by
   rw [discBundlePolar_def]
   split_ifs <;> rw [ManifoldTotalSpace.proj_homeomorph_apply, Bundle.proj_sphereScale]
@@ -546,7 +550,7 @@ theorem proj_discBundlePolar
 variable (IB) in
 /-- The polar map sends `(φ, 0)` to the point of the zero section over the base point of `φ`. -/
 theorem discBundlePolar_zero
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)) :
     discBundlePolar Q k (φ, 0) =
       discBundleZeroSection IB Q k (ManifoldTotalSpace.proj _ _ φ) := by
   refine Subtype.ext ?_
@@ -556,9 +560,9 @@ theorem discBundlePolar_zero
 /-- The vector of the point `discBundlePolar Q k (φ, r)` has norm `|r|` where `π k r² < 1`, and
 norm `0` elsewhere. -/
 theorem norm_snd_discBundlePolar
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
-    ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm
-        (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k))).snd‖ =
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
+    ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm
+        (discBundlePolar Q k p : ManifoldTotalSpace (𝕃 k) (PowerBundle Q k))).snd‖ =
       if π * k * p.2 ^ 2 < 1 then |p.2| else 0 := by
   by_cases h : π * k * p.2 ^ 2 < 1
   · rw [ite_eq_left h, val_discBundlePolar h, Homeomorph.symm_apply_apply, Bundle.norm_sphereScale]
@@ -568,12 +572,12 @@ theorem norm_snd_discBundlePolar
 /-- **Every point of the disc bundle is a polar point.** A point of the disc bundle whose vector
 is `v` is `discBundlePolar Q k (φ, ‖v‖)` for some unitary frame `φ` of the fibre of `v`. -/
 theorem exists_discBundlePolar_norm_eq (y : discBundleOpens Q k) :
-    ∃ φ, discBundlePolar Q k (φ, ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+    ∃ φ, discBundlePolar Q k (φ, ‖((ManifoldTotalSpace.homeomorph (𝕃 k)
       (PowerBundle Q k)).symm y).snd‖) = y := by
-  set v := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y
+  set v := (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y
   have hy : π * k * ‖v.snd‖ ^ 2 < 1 := mem_discBundleOpens.1 y.property
   refine ⟨ManifoldTotalSpace.homeomorph _ _
-    ⟨v.proj, Bundle.normalizedFrame (F := PowerModel k) v.snd⟩, Subtype.ext ?_⟩
+    ⟨v.proj, Bundle.normalizedFrame (F := 𝕃 k) v.snd⟩, Subtype.ext ?_⟩
   rw [val_discBundlePolar hy, Bundle.sphereScale_homeomorph_normalizedFrame]
   exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
 
@@ -581,9 +585,9 @@ variable (IB) in
 /-- A point of the disc bundle whose vector has norm `0` is the point of the zero section over
 its base point. -/
 theorem eq_discBundleZeroSection_of_norm_eq_zero {v : discBundleOpens Q k}
-    (hv : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).snd‖ = 0) :
+    (hv : ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm v).snd‖ = 0) :
     v = discBundleZeroSection IB Q k
-      (ManifoldTotalSpace.proj (PowerModel k) (PowerBundle Q k) v) := by
+      (ManifoldTotalSpace.proj (𝕃 k) (PowerBundle Q k) v) := by
   obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
   rw [hv] at hφ
   rw [← hφ, proj_discBundlePolar]
@@ -593,7 +597,7 @@ theorem eq_discBundleZeroSection_of_norm_eq_zero {v : discBundleOpens Q k}
 for every frame `φ` and every `0 ≤ r ≤ ε` contains each point whose vector has norm at most `ε`. -/
 theorem mem_of_forall_discBundlePolar_mem {S : Set (discBundleOpens Q k)} {ε : ℝ}
     (hS : ∀ φ, ∀ r ∈ Set.Icc 0 ε, discBundlePolar Q k (φ, r) ∈ S) {y : discBundleOpens Q k}
-    (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ ≤ ε) :
+    (hy : ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd‖ ≤ ε) :
     y ∈ S := by
   obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
   rw [← hφ]
@@ -603,7 +607,7 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB Q k) in
 /-- **The polar map is smooth** on the open set `{π k r² < 1}`. -/
 theorem contMDiffOn_discBundlePolar :
-    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
       (discBundlePolar Q k) {p | π * k * p.2 ^ 2 < 1} := by
   refine (TauCeti.ContMDiffOn.subtypeVal_comp_iff _ _ _).1 ?_
   refine (((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
@@ -616,7 +620,7 @@ include IB in
 /-- For an open set `U` of the disc bundle, the points `(φ, r)` with `π k r² < 1` that the polar
 map sends into `U` form an open set. -/
 theorem isOpen_inter_preimage_discBundlePolar {U : Set (discBundleOpens Q k)} (hU : IsOpen U) :
-    IsOpen ({p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    IsOpen ({p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ |
       π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' U) :=
   (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
     (isOpen_lt (by fun_prop) continuous_const) hU
@@ -625,9 +629,9 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB) in
 /-- The polar map is smooth at every point `(φ, r)` with `π k r² < 1`. -/
 theorem contMDiffAt_discBundlePolar
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : π * k * p.2 ^ 2 < 1) :
-    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
       (discBundlePolar Q k) p :=
   (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
     ((continuous_const.mul (continuous_snd.pow 2)).continuousAt.eventually_lt_const hp)
@@ -636,9 +640,9 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB) in
 /-- The polar map is differentiable at every point `(φ, r)` with `π k r² < 1`. -/
 theorem mdifferentiableAt_discBundlePolar
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : π * k * p.2 ^ 2 < 1) :
-    MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+    MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) p :=
   (contMDiffAt_discBundlePolar IB hp).mdifferentiableAt (by simp)
 
@@ -650,15 +654,15 @@ points of the disc bundle of area `1/k` whose vector `v` is nonzero. Its inverse
 its normalized frame and its norm, as the inverse of the polar coordinates
 `Bundle.sphereScalePartialDiffeomorph` does. -/
 def discBundlePolarPartialDiffeomorph :
-    PartialDiffeomorph ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+    PartialDiffeomorph ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)
       (discBundleOpens Q k) ∞ where
   toFun := discBundlePolar Q k
-  invFun y := (Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞)
-    |>.toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y)
+  invFun y := (Bundle.sphereScalePartialDiffeomorph (𝕃 k) (PowerBundle Q k) IB ∞)
+    |>.toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y)
   source := {p | 0 < p.2 ∧ π * k * p.2 ^ 2 < 1}
   target :=
-    {y | ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd ≠ 0}
+    {y | ((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd ≠ 0}
   map_source' p hp := by
     rw [Set.mem_ofPred_eq, val_discBundlePolar hp.2, Homeomorph.symm_apply_apply, Ne,
       Bundle.sphereScale_snd_eq_zero_iff]
@@ -670,7 +674,7 @@ def discBundlePolarPartialDiffeomorph :
       ← Bundle.coe_sphereScalePartialDiffeomorph _ _ IB ∞]
     exact PartialEquiv.left_inv _ (by simp [hp.1])
   right_inv' y hy := by
-    have hy' : π * k * ((Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k)
+    have hy' : π * k * ((Bundle.sphereScalePartialDiffeomorph (𝕃 k) (PowerBundle Q k)
         IB ∞).toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph _ _).symm y)).2 ^ 2 < 1 := by
       simpa using mem_discBundleOpens.1 y.property
     refine Subtype.ext ?_
@@ -680,13 +684,13 @@ def discBundlePolarPartialDiffeomorph :
   open_source := (isOpen_lt continuous_const continuous_snd).inter
     (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const)
   open_target := by
-    convert (isOpen_zeroSectionCompl (PowerModel k) (PowerBundle Q k)).preimage
+    convert (isOpen_zeroSectionCompl (𝕃 k) (PowerBundle Q k)).preimage
       ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal) using 1
     ext y
     simp [mem_zeroSectionCompl]
   contMDiffOn_toFun := (contMDiffOn_discBundlePolar IB Q k).mono fun _ hp ↦ hp.2
   contMDiffOn_invFun :=
-    (Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞).symm.contMDiffOn
+    (Bundle.sphereScalePartialDiffeomorph (𝕃 k) (PowerBundle Q k) IB ∞).symm.contMDiffOn
       |>.comp ((ManifoldTotalSpace.contMDiff_homeomorph_symm ∞ _ _ IB).comp
         contMDiff_subtypeVal).contMDiffOn fun _ hy ↦ by simpa [mem_zeroSectionCompl] using hy
 
@@ -713,14 +717,14 @@ is nonzero. -/
 @[simp]
 theorem discBundlePolarPartialDiffeomorph_target :
     (discBundlePolarPartialDiffeomorph IB Q k).target = {y : discBundleOpens Q k |
-      ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd ≠ 0} :=
+      ((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd ≠ 0} :=
   (rfl)
 
 /-- A point of the disc bundle lies in the image of the polar coordinates exactly when its vector
 has positive norm. -/
 theorem mem_discBundlePolarPartialDiffeomorph_target_iff {y : discBundleOpens Q k} :
     y ∈ (discBundlePolarPartialDiffeomorph IB Q k).target ↔
-      0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ := by
+      0 < ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd‖ := by
   rw [discBundlePolarPartialDiffeomorph_target, Set.mem_ofPred_eq, norm_pos_iff]
 
 /-- The inverse of the polar coordinates on the disc bundle sends a point whose vector is `v` to
@@ -729,10 +733,10 @@ the normalized frame of `v` and its norm. -/
 theorem discBundlePolarPartialDiffeomorph_symm_apply (y : discBundleOpens Q k) :
     (discBundlePolarPartialDiffeomorph IB Q k).toPartialEquiv.symm y =
       (ManifoldTotalSpace.homeomorph _ _
-        ⟨ManifoldTotalSpace.proj (PowerModel k) (PowerBundle Q k) y,
-          Bundle.normalizedFrame (F := PowerModel k)
-            ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd⟩,
-        ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖) :=
+        ⟨ManifoldTotalSpace.proj (𝕃 k) (PowerBundle Q k) y,
+          Bundle.normalizedFrame (F := 𝕃 k)
+            ((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd⟩,
+        ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm y).snd‖) :=
   Bundle.sphereScalePartialDiffeomorph_symm_apply _ _ IB ∞ _
 
 end PolarPartialDiffeomorph
@@ -742,8 +746,8 @@ variable (Q k) in
 disc bundle. -/
 theorem continuous_norm_snd_discBundleOpens :
     Continuous fun x : discBundleOpens Q k ↦
-      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ :=
-  (ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k)).comp
+      ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm x).snd‖ :=
+  (ContinuousFiberNorm.continuous_norm (F := 𝕃 k) (E := PowerBundle Q k)).comp
     ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal)
 
 variable (IB Q k) in
@@ -752,17 +756,17 @@ form a basis of the neighbourhoods of its zero section. -/
 theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
     (nhdsSet (Set.range (discBundleZeroSection IB Q k))).HasBasis (fun r : ℝ ↦ 0 < r) fun r ↦
       {x : discBundleOpens Q k |
-        ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r} := by
+        ‖((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm x).snd‖ < r} := by
   -- For `PowerBundle Q k`, not a tangent bundle, so not
   -- `toIsContinuousRiemannianBundleTangentOfOne`.
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := IB) (n := ∞)
-    (F := PowerModel k) (V := PowerBundle Q k)
+    (F := 𝕃 k) (V := PowerBundle Q k)
   -- The disc bundle sits in the total space of `PowerBundle Q k` as an open subset, and its zero
   -- section is that of the bundle there.
-  have hg := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm.isInducing.comp
+  have hg := (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm.isInducing.comp
     (Topology.IsInducing.subtypeVal (t := (discBundleOpens Q k : Set _)))
   rw [hg.nhdsSet_eq_comap, ← Set.range_comp]
-  convert (hasBasis_nhdsSet_range_zeroSection (PowerModel k) (PowerBundle Q k)).comap _ using 4
+  convert (hasBasis_nhdsSet_range_zeroSection (𝕃 k) (PowerBundle Q k)).comap _ using 4
   · exact funext fun b ↦ by simp [val_discBundleZeroSection_apply]
   · rfl
 
@@ -772,7 +776,7 @@ neighbourhood `U` of the zero section of the disc bundle there is `δ > 0` such 
 theorem exists_pos_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
     {U : Set (discBundleOpens Q k)} (hU : U ∈ nhdsSet (Set.range (discBundleZeroSection IB Q k))) :
     ∃ δ, 0 < δ ∧
-      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
         |p.2| < δ → π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ U := by
   obtain ⟨r, hr, hrU⟩ := (hasBasis_nhdsSet_range_discBundleZeroSection IB Q k).mem_iff.1 hU
   -- Near `r = 0`, the inequality `π k r² < 1` holds.
@@ -812,21 +816,21 @@ The case `k = 0`, where `PowerBundle Q 0` is trivial, is left out. -/
 theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
     (τ : SmoothForm IB B ℝ 2) :
     SmoothForm.mpullback
-        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-          ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale p))
+        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
+          ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k) (Bundle.sphereScale p))
         ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
           (Bundle.contMDiff_sphereScale IB ∞))
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) =
       SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB
               (𝓡 1)).contMDiff τ) +
         mextDerivₗ _ 1 (SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
           (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))) := by
   refine mpullback_prodMap_unitFrame_id_injective hk ?_
   -- Along `unitFrame k × id`, the scaling map is the quotient map on the real line of `ℂ`.
-  have hcomp : (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+  have hcomp : (fun p ↦ ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)
       (Bundle.sphereScale p)) ∘ Prod.map (unitFrame (Q := Q) k) id =
       AssociatedBundle.chartedMk Circle _ Q ∘ Prod.map id (realLine k) :=
     funext fun ⟨q, r⟩ ↦ by
@@ -859,7 +863,7 @@ the bundle of unitary frames of `PowerBundle Q k`, `A_S = sphereConnectionForm h
 connection form, pulled back along the projection to `S`, and `r` the coordinate of `ℝ`. -/
 def spherePrimitive (hα : IsCircleConnectionForm α) :
     SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1 :=
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1 :=
   SmoothForm.funSMulₗ
     ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2 - ContMDiffMap.const (2 * π * k : ℝ)⁻¹)
     (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))
@@ -886,7 +890,7 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- The model primitive takes the value `(r² / 2 - c) A_S(v₁)` on a tangent vector `v = (v₁, v₂)`
 at `(φ, r)`, for `c = (2 π k)⁻¹`. -/
 theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (spherePrimitive k hα).val p ![v] =
       (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) * (sphereConnectionForm hα k).val p.1 ![v.1] := by
@@ -903,7 +907,7 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 `A_S = sphereConnectionForm hα k`. -/
 theorem mpullback_prodMk_spherePrimitive (hα : IsCircleConnectionForm α) (r : ℝ) :
     SmoothForm.mpullback
-        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦ (φ, r))
+        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) ↦ (φ, r))
         (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
       (r ^ 2 / 2 - (2 * π * k)⁻¹) • sphereConnectionForm hα k := by
   rw [spherePrimitive_def, SmoothForm.mpullback_funSMulₗ,
@@ -921,7 +925,7 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
 theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
     SmoothForm.mpullback
-        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) ↦
           (φ, (0 : ℝ)))
         (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
       -(2 * π * k : ℝ)⁻¹ • sphereConnectionForm hα k := by
@@ -933,11 +937,11 @@ theorem mextDerivₗ_mpullback_fst_sphereConnectionForm (hα : IsCircleConnectio
     {τ : SmoothForm IB B ℝ 2} (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
     mextDerivₗ _ 1 (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) :
         SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
-          (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1) =
+          (ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) ℝ 1) =
       -(2 * π * k) • SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB
               (𝓡 1)).contMDiff τ) := by
   rw [SmoothForm.mextDerivₗ_mpullback, mextDerivₗ_sphereConnectionForm, hcurv, _root_.map_smul,
     _root_.map_smul]
@@ -950,8 +954,8 @@ theorem mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive (hk : k 
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) :
     SmoothForm.mpullback
-        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-          ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale p))
+        (fun p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
+          ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k) (Bundle.sphereScale p))
         ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
           (Bundle.contMDiff_sphereScale IB ∞))
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) =
@@ -975,8 +979,8 @@ theorem mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionFor
         SmoothForm.funSMulₗ (1 - (π * k : ℝ) • ContMDiffMap.snd ^ 2)
           (SmoothForm.mpullback Prod.fst contMDiff_fst
             (SmoothForm.mpullback
-              (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1))
-              (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB
+              (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1))
+              (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB
                 (𝓡 1)).contMDiff τ)) := by
   have hc : (2 * π * k : ℝ)⁻¹ * (2 * π * k) = 1 :=
     inv_mul_cancel₀ (by simp [hk, Real.pi_ne_zero])
@@ -997,17 +1001,17 @@ tangent vectors `v = (v₁, v₂)` and `w = (w₁, w₂)` to
 to `B`. -/
 theorem eval₂_mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2} (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) (r : ℝ)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)) (r : ℝ)
     (v w : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r)) :
     (mextDerivₗ _ 1 (spherePrimitive k hα)).eval₂ (φ, r) v w =
       r * (v.2 * (sphereConnectionForm hα k).val φ ![w.1] -
           w.2 * (sphereConnectionForm hα k).val φ ![v.1]) +
         (1 - π * k * r ^ 2) * τ.eval₂ _
           (mfderiv (IB.prod (𝓡 1)) IB
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
             v.1)
           (mfderiv (IB.prod (𝓡 1)) IB
-            (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
+            (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ
             w.1) := by
   rw [mextDerivₗ_spherePrimitive hk hα hcurv]
   simp only [SmoothBundleForm.eval₂_apply, Submodule.coe_add, Pi.add_apply,
@@ -1031,12 +1035,12 @@ with `k F_α = -(2 π k) τ`, the two-form `d λ₀` is nondegenerate at every p
 theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} {r : ℝ}
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)} {r : ℝ}
     (hr : r ≠ 0) (hrk : π * k * r ^ 2 ≠ 1)
-    (hτ : (τ.bilinFormAt (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
+    (hτ : (τ.bilinFormAt (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)
       IB (𝓡 1) φ)).Nondegenerate) :
     ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate := by
-  set p := projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)
+  set p := projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)
   -- the fundamental vector field `X` at `φ`, vertical and with `A_S(X) = 1`
   set X := rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ
   have hAX :=
@@ -1061,7 +1065,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
   have h1 : mfderiv (IB.prod (𝓡 1)) IB p φ v.1 = 0 := by
     refine hτ.1 _ fun z ↦ ?_
     obtain ⟨u, rfl⟩ := (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)).surjective_mfderiv (by simp) φ z
+      (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)).surjective_mfderiv (by simp) φ z
     have h := hv ((u, 0) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
     dsimp only at h
     rw [h2, zero_mul, zero_mul, sub_self, mul_zero, zero_add] at h
@@ -1088,23 +1092,23 @@ holds in particular inside the disc bundle `π k ‖v‖² < 1`. -/
 theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    {v : TotalSpace (PowerModel k) (PowerBundle Q k)} (hv : v.snd ≠ 0)
+    {v : TotalSpace (𝕃 k) (PowerBundle Q k)} (hv : v.snd ≠ 0)
     (hvk : π * k * ‖v.snd‖ ^ 2 ≠ 1) (hτ : (τ.bilinFormAt v.proj).Nondegenerate) :
     ((modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)).bilinFormAt
       (ManifoldTotalSpace.homeomorph _ _ v)).Nondegenerate := by
-  set Φ := Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞
+  set Φ := Bundle.sphereScalePartialDiffeomorph (𝕃 k) (PowerBundle Q k) IB ∞
   have hvt : v ∈ Φ.target := by simpa [Φ, mem_zeroSectionCompl] using hv
   -- the polar coordinates `(φ, r)` of `v`, with `r = ‖v‖`
   set p := Φ.toPartialEquiv.symm v
   have hpv : Bundle.sphereScale p = v :=
     (congrFun (Bundle.coe_sphereScalePartialDiffeomorph _ _ IB ∞) p).symm.trans (Φ.right_inv hvt)
-  have hp1 : projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1) p.1 =
+  have hp1 : projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1) p.1 =
       v.proj := by
     simp [p, Φ]
   have hp2 : p.2 = ‖v.snd‖ := by simp [p, Φ]
   -- The polar coordinates followed by `homeomorph` are a local diffeomorphism at `p`.
-  have hloc : IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+  have hloc : IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (fun q : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
         ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale q)) p := by
     convert IsLocalDiffeomorphAt.comp
       (hg := (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB _ _).isLocalDiffeomorph _)
@@ -1114,8 +1118,8 @@ theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
   have hinv := hloc.isInvertible_mfderiv (by simp)
   -- So nondegeneracy at `v` is that of the pull-back `d λ₀` at `p`.
   have key := SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff
-    (p := fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-      ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k) (Bundle.sphereScale q))
+    (p := fun q : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
+      ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k) (Bundle.sphereScale q))
     ((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp (Bundle.contMDiff_sphereScale IB ∞))
     (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα)) ⟨hinv.injective, hinv.surjective⟩
   rw [mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hα hcurv, hpv] at key
@@ -1133,7 +1137,7 @@ theorem isSymplectic_mpullback_subtypeVal_modelForm (hk : k ≠ 0)
       (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hα))) := by
   refine (isClosed_modelForm hτ.isClosed _).isSymplectic_mpullback_subtypeVal fun x hx ↦ ?_
-  obtain ⟨v, rfl⟩ := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).surjective x
+  obtain ⟨v, rfl⟩ := (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).surjective x
   rw [homeomorph_mem_discBundleOpens] at hx
   have hτv := hτ.isNondegenerate.nondegenerate_bilinFormAt v.proj
   by_cases hv : v.snd = 0
@@ -1171,9 +1175,9 @@ open Real
 zero section `discBundleZeroSection IB Q k` is the zero section
 `Bundle.zeroSectionSmoothEmbedding`. -/
 theorem homeomorph_symm_comp_discBundleZeroSection :
-    ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val) ∘
+    ((ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm ∘ Subtype.val) ∘
         discBundleZeroSection IB Q k =
-      Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (n := ∞)
+      Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k) (n := ∞)
         (by simp) := by
   funext b
   simp [Bundle.coe_zeroSectionSmoothEmbedding, ManifoldTotalSpace.zeroSection_def]
@@ -1189,40 +1193,40 @@ def discBundleZeroSectionNormalEquiv (b : B) :
     (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
       PowerBundle Q k b :=
   ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
-      (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
+      (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k) (by simp))
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
       homeomorph_symm_comp_discBundleZeroSection b
       (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
-    (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b)
+    (Bundle.normalSpaceZeroSectionEquiv IB (𝕃 k) (PowerBundle Q k) (by simp) b)
 
 /-- `discBundleZeroSectionNormalEquiv` is the composite of the two identifications. -/
 theorem discBundleZeroSectionNormalEquiv_def (b : B) :
     discBundleZeroSectionNormalEquiv IB Q k b =
       ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
-          (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k)
+          (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k)
             (by simp))
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
           homeomorph_symm_comp_discBundleZeroSection b
           (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
-        (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b) :=
+        (Bundle.normalSpaceZeroSectionEquiv IB (𝕃 k) (PowerBundle Q k) (by simp) b) :=
   (rfl)
 
 /-- `discBundleZeroSectionNormalEquiv` sends the normal class of a tangent vector `w` at `0_b` to
 the vertical part of `w`, read in the total space of `PowerBundle Q k`. -/
 theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
-    (w : TangentSpace (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k b)) :
+    (w : TangentSpace (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleZeroSection IB Q k b)) :
     discBundleZeroSectionNormalEquiv IB Q k b
         ((discBundleZeroSection IB Q k).isImmersion.normalClass b ENat.coe_top_ne_zero w) =
-      TauCeti.Bundle.zeroSectionVerticalPart IB (PowerModel k) (PowerBundle Q k) b
-        (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k))
-          (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm
+      TauCeti.Bundle.zeroSectionVerticalPart IB (𝕃 k) (PowerBundle Q k) b
+        (mfderiv (IB.prod 𝓘(ℝ, 𝕃 k)) (IB.prod 𝓘(ℝ, 𝕃 k))
+          (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm
           (discBundleZeroSection IB Q k b) w) := by
   rw [discBundleZeroSectionNormalEquiv_def, ContinuousLinearEquiv.trans_apply,
     SmoothEmbedding.normalSpaceEquivOfComp_apply, SmoothEmbedding.normalMap_normalClass]
   refine (Bundle.normalSpaceZeroSectionEquiv_normalClass _ b _).trans (congrArg _ ?_)
   rw [tangentSpaceCast_apply,
     mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
-      (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp))
+      (𝕃 k) (PowerBundle Q k) _).mdifferentiableAt (by simp))
       (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)),
     TauCeti.Manifold.mfderiv_subtype_val_apply]
 
@@ -1232,20 +1236,20 @@ read in the total space, is `z ↦ L z` in the fibre over `b` for a continuous l
 to `L z`. -/
 theorem discBundleZeroSectionNormalEquiv_normalClass_mfderiv {P : Type*} [NormedAddCommGroup P]
     [NormedSpace ℝ P] {b : B} {L : P →L[ℝ] PowerBundle Q k b}
-    {γ : P → ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)}
-    (hL : (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ γ =ᶠ[nhds 0]
-      fun z ↦ TotalSpace.mk' (PowerModel k) b (L z)) (z : P) :
+    {γ : P → ManifoldTotalSpace (𝕃 k) (PowerBundle Q k)}
+    (hL : (ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)).symm ∘ γ =ᶠ[nhds 0]
+      fun z ↦ TotalSpace.mk' (𝕃 k) b (L z)) (z : P) :
     discBundleZeroSectionNormalEquiv IB Q k b
         ((discBundleZeroSection IB Q k).isImmersion.normalClass b ENat.coe_top_ne_zero
-          (mfderiv 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, PowerModel k)) γ 0 z)) = L z := by
-  set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+          (mfderiv 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, 𝕃 k)) γ 0 z)) = L z := by
+  set e := ManifoldTotalSpace.homeomorph (𝕃 k) (PowerBundle Q k)
   -- `γ` passes through the point `0_b` of the zero section at `0`.
   have h0 : γ 0 = discBundleZeroSection IB Q k b :=
     e.symm.injective (hL.self_of_nhds.trans (by
       simp [e, ManifoldTotalSpace.zeroSection_def, Bundle.zeroSection]))
   -- Near `0`, `γ` is `e` composed with the fibre-linear map, so it is differentiable at `0`.
-  have hγ : MDifferentiableAt 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, PowerModel k)) γ 0 := by
-    refine (((ManifoldTotalSpace.contMDiff_homeomorph (IB := IB) ∞ (PowerModel k)
+  have hγ : MDifferentiableAt 𝓘(ℝ, P) (IB.prod 𝓘(ℝ, 𝕃 k)) γ 0 := by
+    refine (((ManifoldTotalSpace.contMDiff_homeomorph (IB := IB) ∞ (𝕃 k)
       (PowerBundle Q k) _).mdifferentiableAt (by simp)).comp (0 : P)
       (Bundle.hasMFDerivAt_totalSpaceMk_comp (IB := IB) b L 0).mdifferentiableAt
       ).congr_of_eventuallyEq ?_
@@ -1254,21 +1258,21 @@ theorem discBundleZeroSectionNormalEquiv_normalClass_mfderiv {P : Type*} [Normed
     rw [← hz]; exact (e.apply_symm_apply _).symm
   exact (discBundleZeroSectionNormalEquiv_normalClass b _).trans ((congrArg _
     ((mfderiv_comp_apply_of_eq 0 ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
-      (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp)) hγ h0 z).symm.trans
+      (𝕃 k) (PowerBundle Q k) _).mdifferentiableAt (by simp)) hγ h0 z).symm.trans
       (hL.mfderiv_apply_eq z))).trans
     (TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB) b L z))
 
 /-- The inverse of `discBundleZeroSectionNormalEquiv` sends the class `[p, z]` of the fibre over
 `b` to the normal class of the velocity at `0`, along `z`, of the fibre inclusion `z' ↦ [p, z']`
 through `p`. -/
-theorem discBundleZeroSectionNormalEquiv_symm_mk {b : B} (p : Q b) (z : PowerModel k) :
+theorem discBundleZeroSectionNormalEquiv_symm_mk {b : B} (p : Q b) (z : 𝕃 k) :
     (discBundleZeroSectionNormalEquiv IB Q k b).symm (AssociatedBundle.mk Circle p z) =
       (discBundleZeroSection IB Q k).isImmersion.normalClass b ENat.coe_top_ne_zero
-        (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-          (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
+        (mfderiv 𝓘(ℝ, 𝕃 k) (IB.prod 𝓘(ℝ, 𝕃 k))
+          (fun z' ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q
             (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')) 0 z) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, discBundleZeroSectionNormalEquiv_normalClass_mfderiv
-    (L := (AssociatedBundle.mkContinuousLinearEquiv ℝ Circle (F := PowerModel k)
+    (L := (AssociatedBundle.mkContinuousLinearEquiv ℝ Circle (F := 𝕃 k)
       p).toContinuousLinearMap) (.of_eq (funext fun z' ↦ by simp))]
   exact (AssociatedBundle.mkContinuousLinearEquiv_apply (𝕜 := ℝ) _ _).symm
 
@@ -1280,27 +1284,27 @@ the normal bundle of `discBundleZeroSection IB Q k`, with Tau Ceti's bundle stru
 `PowerBundle Q k`. -/
 theorem contMDiff_discBundleZeroSectionNormalEquiv {P₀ : Type*} [NormedAddCommGroup P₀]
     [NormedSpace ℝ P₀] [FiniteDimensional ℝ P₀]
-    (hP₀ : Module.finrank ℝ P₀ = Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB) :
+    (hP₀ : Module.finrank ℝ P₀ = Module.finrank ℝ (EB × 𝕃 k) - Module.finrank ℝ EB) :
     letI := (discBundleZeroSection IB Q k).normalSpaceFiberBundle ENat.coe_top_ne_zero hP₀
-    ContMDiff (IB.prod 𝓘(ℝ, P₀)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+    ContMDiff (IB.prod 𝓘(ℝ, P₀)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
       (fun p : TotalSpace P₀ (fun b ↦
           (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
-        TotalSpace.mk' (PowerModel k) (E := PowerBundle Q k) p.proj
+        TotalSpace.mk' (𝕃 k) (E := PowerBundle Q k) p.proj
           (discBundleZeroSectionNormalEquiv IB Q k p.proj p.snd)) := by
-  have hdim : Module.finrank ℝ (PowerModel k) =
-      Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB := by
+  have hdim : Module.finrank ℝ (𝕃 k) =
+      Module.finrank ℝ (EB × 𝕃 k) - Module.finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
   let := (discBundleZeroSection IB Q k).normalSpaceFiberBundle ENat.coe_top_ne_zero hP₀
-  let := (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k)
+  let := (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k)
     (n := ∞) (by simp)).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
   let Ψ := (discBundleZeroSection IB Q k).normalBundleDiffeomorphOfComp
-    (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
+    (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := 𝕃 k) (PowerBundle Q k) (by simp))
     ENat.coe_top_ne_zero ENat.coe_top_ne_zero
     (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
     homeomorph_symm_comp_discBundleZeroSection (r := ∞) (by simp) (by simp) hP₀ hdim
-    (ContMDiff.comp (ManifoldTotalSpace.contMDiff_homeomorph_symm (∞ + 1) (PowerModel k)
+    (ContMDiff.comp (ManifoldTotalSpace.contMDiff_homeomorph_symm (∞ + 1) (𝕃 k)
       (PowerBundle Q k) IB) contMDiff_subtypeVal)
-  have h₂ := Bundle.contMDiff_normalSpaceZeroSectionEquiv (IB := IB) (F := PowerModel k)
+  have h₂ := Bundle.contMDiff_normalSpaceZeroSectionEquiv (IB := IB) (F := 𝕃 k)
     (V := PowerBundle Q k) (by simp) hdim
   exact (h₂.comp Ψ.contMDiff).congr fun p ↦ by
     -- Stated for `Ψ p` so that `rw` sees this file's instances, not the `haveI`s of Tau Ceti's.
@@ -1315,20 +1319,20 @@ quotient map with that of a vertical vector `(0, z)` to zero. -/
 private theorem eval₂_modelForm_chartedMk_inl_inr (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q)
-    (u : TangentSpace (IB.prod (𝓡 1)) q) (z : PowerModel k) :
-    (modelForm k τ hA).eval₂ (AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, 0))
-      (mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun x ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (x, 0)) q u)
-      (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, z')) 0 z) = 0 := by
-  have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (AssociatedBundle.chartedMk Circle (PowerModel k) Q) :=
+    (u : TangentSpace (IB.prod (𝓡 1)) q) (z : 𝕃 k) :
+    (modelForm k τ hA).eval₂ (AssociatedBundle.chartedMk Circle (𝕃 k) Q (q, 0))
+      (mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun x ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q (x, 0)) q u)
+      (mfderiv 𝓘(ℝ, 𝕃 k) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun z' ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q (q, z')) 0 z) = 0 := by
+  have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (IB.prod 𝓘(ℝ, 𝕃 k)) ∞
+      (AssociatedBundle.chartedMk Circle (𝕃 k) Q) :=
     AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _
-  have hd (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (q, (0 : PowerModel k))) :=
+  have hd (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (q, (0 : 𝕃 k))) :=
     mfderiv_prod_eq_add_apply (v := v) (hF.mdifferentiableAt (x := (q, 0)) (by simp))
-  set a : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (q, (0 : PowerModel k)) :=
+  set a : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (q, (0 : 𝕃 k)) :=
     (u, 0) with ha
-  set c : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (q, (0 : PowerModel k)) :=
+  set c : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ, 𝕃 k)) (q, (0 : 𝕃 k)) :=
     (0, z) with hc
   have h := bilinFormAt_mpullback_chartedMk_modelForm_zero τ hA q a c
   rw [SmoothForm.bilinFormAt_mpullback, LinearMap.BilinForm.comp_apply] at h
@@ -1345,36 +1349,36 @@ vector of the zero section with a vertical vector to zero. -/
 private theorem eval₂_mpullback_modelForm_tangent_vertical (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q) {b : B}
-    (hb : projContMDiffMap ∞ Circle Q IB (𝓡 1) q = b) (u₀ : TangentSpace IB b) (z : PowerModel k) :
+    (hb : projContMDiffMap ∞ Circle Q IB (𝓡 1) q = b) (u₀ : TangentSpace IB b) (z : 𝕃 k) :
     (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
         (modelForm k τ hA)).eval₂ (discBundleZeroSection IB Q k b)
-      (mfderiv IB (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k) b u₀)
-      (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, z')) 0 z) = 0 := by
+      (mfderiv IB (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleZeroSection IB Q k) b u₀)
+      (mfderiv 𝓘(ℝ, 𝕃 k) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun z' ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q (q, z')) 0 z) = 0 := by
   subst hb
   have hπ := ManifoldTotalSpace.isSubmersion_proj ∞ Circle Q IB (𝓡 1)
   obtain ⟨u, rfl⟩ := hπ.surjective_mfderiv (x := q) (by simp) u₀
-  have hzs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k))
+  have hzs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, 𝕃 k))
+      (ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k))
       (projContMDiffMap ∞ Circle Q IB (𝓡 1) q) :=
     (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB (n := ∞)).mdifferentiableAt (by simp)
-  have hs : (fun x ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (x, (0 : PowerModel k))) =
-      ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) ∘
+  have hs : (fun x ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q (x, (0 : 𝕃 k))) =
+      ManifoldTotalSpace.zeroSection (𝕃 k) (PowerBundle Q k) ∘
         projContMDiffMap ∞ Circle Q IB (𝓡 1) := by
     rw [ManifoldTotalSpace.coe_projContMDiffMap]
     exact AssociatedBundle.zeroSection_comp_proj.symm
   -- The tangent vector of the zero section is the image of the horizontal vector `(u, 0)`.
-  have ht : mfderiv IB (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k)
+  have ht : mfderiv IB (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleZeroSection IB Q k)
       (projContMDiffMap ∞ Circle Q IB (𝓡 1) q)
       (mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q u) =
-      mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun x ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (x, 0)) q u := by
+      mfderiv (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun x ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q (x, 0)) q u := by
     refine (TauCeti.Manifold.mfderiv_subtype_val_comp_apply _).symm.trans ?_
     rw [val_comp_discBundleZeroSection, hs]
     exact (mfderiv_comp_apply q hzs (hπ.contMDiff.mdifferentiableAt (by simp)) u).symm
   refine (SmoothForm.eval₂_mpullback _ _ _ _ _ _).trans ?_
   erw [TauCeti.Manifold.mfderiv_subtype_val_apply, TauCeti.Manifold.mfderiv_subtype_val_apply, ht]
-  have hy : AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, 0) =
+  have hy : AssociatedBundle.chartedMk Circle (𝕃 k) Q (q, 0) =
       discBundleZeroSection IB Q k (projContMDiffMap ∞ Circle Q IB (𝓡 1) q) := by
     rw [val_discBundleZeroSection_apply]
     exact congrFun hs q
@@ -1387,14 +1391,14 @@ private theorem eval₂_mpullback_modelForm_tangent_vertical (τ : SmoothForm IB
 vertical vectors. -/
 private theorem eval₂_mpullback_modelForm_vertical_vertical (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
-    (hA : IsConnectionForm A) {b : B} (p : Q b) (z z' : PowerModel k) :
+    (hA : IsConnectionForm A) {b : B} (p : Q b) (z z' : 𝕃 k) :
     (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
         (modelForm k τ hA)).eval₂ (discBundleZeroSection IB Q k b)
-      (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
+      (mfderiv 𝓘(ℝ, 𝕃 k) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun z' ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q
           (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')) 0 z)
-      (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
-        (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q
+      (mfderiv 𝓘(ℝ, 𝕃 k) (IB.prod 𝓘(ℝ, 𝕃 k))
+        (fun z' ↦ AssociatedBundle.chartedMk Circle (𝕃 k) Q
           (ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩, z')) 0 z') =
       (CharacterLine.areaForm (ContinuousMonoidHom.id Circle ^ k)).eval₂ 0 z z' := by
   set q := ManifoldTotalSpace.homeomorph Circle Q ⟨b, p⟩
@@ -1402,7 +1406,7 @@ private theorem eval₂_mpullback_modelForm_vertical_vertical (τ : SmoothForm I
   refine (congrArg₂ (SmoothBundleForm.eval₂ (modelForm k τ hA) _)
     (TauCeti.Manifold.mfderiv_subtype_val_apply _ _)
     (TauCeti.Manifold.mfderiv_subtype_val_apply _ _)).trans ?_
-  have hy : AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, 0) =
+  have hy : AssociatedBundle.chartedMk Circle (𝕃 k) Q (q, 0) =
       discBundleZeroSection IB Q k b := by
     simp [q, ManifoldTotalSpace.zeroSection_def, AssociatedBundle.mk_zero, Bundle.zeroSection]
   generalize (discBundleZeroSection IB Q k b).val = y at hy
@@ -1422,7 +1426,7 @@ form `σ(z, z')` of the model fibre, for every `p` in the fibre of `Q` over `b`.
 theorem symplecticNormalForm_discBundleZeroSection_symm_mk (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2} (hτ : SmoothTwoForm.IsSymplectic τ)
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) {b : B} (p : Q b)
-    (z z' : PowerModel k) :
+    (z z' : 𝕃 k) :
     (discBundleZeroSection IB Q k).symplecticNormalForm
         (hasSymplecticTangentImages_discBundleZeroSection hk hα hτ hcurv) b ENat.coe_top_ne_zero
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (AssociatedBundle.mk Circle p z))
@@ -1448,7 +1452,7 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (Complex.I • ℓ)) := by
   obtain ⟨p⟩ : Nonempty (Q b) := inferInstance
   obtain ⟨w, rfl⟩ := (frameEquiv (k := k) p).symm.surjective ℓ
-  have hz : ((CharacterLine.toComplex _).symm w : PowerModel k) ≠ 0 := by
+  have hz : ((CharacterLine.toComplex _).symm w : 𝕃 k) ≠ 0 := by
     simpa using fun hw : w = 0 ↦ hℓ (by rw [hw, map_zero])
   rw [frameEquiv_symm_apply]
   generalize (CharacterLine.toComplex (ContinuousMonoidHom.id Circle ^ k)).symm w = z at hz ⊢

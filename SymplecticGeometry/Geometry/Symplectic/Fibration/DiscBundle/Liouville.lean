@@ -64,6 +64,10 @@ attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circle
 
 open Real
 
+/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
+circle. -/
+local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -83,14 +87,14 @@ unitary frames of `PowerBundle Q k` and `r` the coordinate of `ℝ`. Where `r �
 with `d λ₀` to the model primitive `λ₀`
 (`interior_sphereLiouvilleField_mextDerivₗ_spherePrimitive`); on `S × {0}` it is `0`. -/
 def sphereLiouvilleField
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p :=
   ((0, (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) / p.2) : TangentSpace (IB.prod (𝓡 1)) p.1 × ℝ)
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
   [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
 theorem sphereLiouvilleField_def
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     sphereLiouvilleField IB k p =
       ((0, (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) / p.2) : TangentSpace (IB.prod (𝓡 1)) p.1 × ℝ) :=
   (rfl)
@@ -100,7 +104,7 @@ omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
 /-- The Liouville field of the model primitive has no component along `S`. -/
 @[simp]
 theorem sphereLiouvilleField_fst
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     (sphereLiouvilleField IB k p).1 = 0 :=
   (rfl)
 
@@ -110,7 +114,7 @@ omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
 `(r² / 2 - c) / r`, for `c = (2 π k)⁻¹`. -/
 @[simp]
 theorem sphereLiouvilleField_snd
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
     (sphereLiouvilleField IB k p).2 = (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) / p.2 :=
   (rfl)
 
@@ -120,7 +124,7 @@ pairs the field `X₀ = sphereLiouvilleField IB k` with a tangent vector `w` to 
 theorem eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : p.2 ≠ 0) (w : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (mextDerivₗ _ 1 (spherePrimitive k hα)).eval₂ p (sphereLiouvilleField IB k p) w =
       (spherePrimitive k hα).val p ![w] := by
@@ -129,7 +133,7 @@ theorem eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField (hk : k ≠ 0)
     ContinuousAlternatingMap.map_coord_zero _ 0
       ((Matrix.cons_val_zero _ _).trans (sphereLiouvilleField_fst p))
   have hdp : mfderiv (IB.prod (𝓡 1)) IB
-      (projContMDiffMap ∞ Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) p.1
+      (projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)) p.1
       (sphereLiouvilleField IB k p).1 = 0 :=
     (congrArg _ (sphereLiouvilleField_fst p)).trans (ContinuousLinearMap.map_zero _)
   refine (eval₂_mextDerivₗ_spherePrimitive hk hα hcurv p.1 p.2 _ w).trans ?_
@@ -146,7 +150,7 @@ theorem eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField (hk : k ≠ 0)
 theorem interior_sphereLiouvilleField_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : p.2 ≠ 0) :
     RoughForm.interior (sphereLiouvilleField IB k) (mextDerivₗ _ 1 (spherePrimitive k hα)).val p =
       (spherePrimitive k hα).val p := by
@@ -162,14 +166,14 @@ omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless]
 `t = π r²` of `S × ℝ`, the field `X₀ = sphereLiouvilleField IB k` has `dt(X₀) = t - 1/k` at every
 point `(φ, r)` with `r ≠ 0`. -/
 theorem mfderiv_pi_mul_sq_snd_sphereLiouvilleField
-    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)
     (hp : p.2 ≠ 0) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ)
-        (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+        (fun q : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
           π * q.2 ^ 2) p (sphereLiouvilleField IB k p) =
       π * p.2 ^ 2 - (k : ℝ)⁻¹ := by
   have h : HasMFDerivAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ)
-      (fun q : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      (fun q : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ ↦
         π * q.2 ^ 2) p _ :=
     (((hasDerivAt_pow 2 p.2).const_mul π).hasFDerivAt.hasMFDerivAt).comp p (hasMFDerivAt_snd p)
   refine ((DFunLike.congr_fun h.mfderiv _).trans <| (ContinuousLinearMap.comp_apply _ _ _).trans
@@ -187,7 +191,7 @@ section `r = 0`, where it pairs `∂_r` with every tangent vector to `0`: so `r 
 theorem ne_zero_of_nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
-    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} {r : ℝ}
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)} {r : ℝ}
     (h : ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate) : r ≠ 0 := by
   rintro rfl
   -- `show` types the pair `(0, 1)` as a tangent vector, so that `bilinFormAt_apply` rewrites.
@@ -207,7 +211,7 @@ theorem isNondegenerate_mpullback_subtypeVal_mextDerivₗ_spherePrimitive (hk : 
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ) (hτ : SmoothTwoForm.IsNondegenerate τ)
     {U : TopologicalSpace.Opens
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)}
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)}
     (hU : ∀ p ∈ U, p.2 ≠ 0 ∧ π * k * p.2 ^ 2 ≠ 1) :
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback (Subtype.val : U → _) contMDiff_subtypeVal
       (mextDerivₗ _ 1 (spherePrimitive k hα))) :=
@@ -226,7 +230,7 @@ theorem interiorEquiv_symm_mpullback_subtypeVal_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • hα.curvature = -(2 * π * k) • τ)
     {U : TopologicalSpace.Opens
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)}
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)}
     (hnd : SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback (Subtype.val : U → _)
       contMDiff_subtypeVal (mextDerivₗ _ 1 (spherePrimitive k hα)))) (x : U) :
     hnd.interiorEquiv.symm (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
