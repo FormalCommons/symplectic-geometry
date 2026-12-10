@@ -22,10 +22,10 @@ values.
 
 In the degree of the rank, `relDualClassOf` commutes with the real image of a pair
 (`TopPair.singularCohomologyRealImage`):
-`TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyRealImage`. Both sides restrict, by
-excision, to the image of the real image of `u` under the pair isomorphism of any normalized tube,
-by the naturality of the real image (`TopPair.singularCohomologyRealImage_naturality`), and such
-a restriction determines the class (`relDualClassOf_eq_of_isNormalizedTube`, in
+`TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyRealImage`. For a normalized tube,
+both sides pull back along its map of pairs `TauCeti.tubePairMap` to the real image of `u`, by the
+naturality of the real image (`TopPair.singularCohomologyRealImage_naturality`), and this
+pull-back determines the class (`relDualClassOf_eq_of_isNormalizedTube`, in
 `DualClass/Slice.lean`).
 As the real canonical Thom class is the real image of the integral one, the real relative dual
 class is the real image of `relDualClass f hn hdim hf o hr`, and its image in `Hʳ(X; ℝ)` is the
