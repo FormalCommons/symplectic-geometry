@@ -27,8 +27,6 @@ seen as a normed `ℝ`-algebra through `Matrix.l2OpNormedAlgebraReal`.
 
 ## Main definitions and results
 
-* `SymplecticGeometry.LagrangianGrassmannian.graphYUnitary`: the unitary frame of the chart
-  point `graphY S` obtained by orthonormalizing the frame `fromRows S 1`.
 * `SymplecticGeometry.LagrangianGrassmannian.contMDiff_unitaryOfFrame`: the unitary matrix
   `unitaryOfFrame` of a smooth family of Lagrangian frames is smooth.
 * `SymplecticGeometry.LagrangianGrassmannian.contMDiff_graphYUnitary`: `graphYUnitary S` is
@@ -57,23 +55,6 @@ local notation "ℒ" ι => LagrangianGrassmannian (stdForm ι)
 namespace LagrangianGrassmannian
 
 attribute [local instance] Matrix.l2OpNormedAlgebraReal
-
-/-- The unitary frame of the chart point `graphY S = {(S y, y)}`: the unitary matrix
-`unitaryOfFrame` of the Lagrangian frame `fromRows S 1`, that is, the real orthonormalization of
-the complex frame `S + i`. -/
-noncomputable def graphYUnitary (S : selfAdjoint (Matrix ι ι ℝ)) : unitaryGroup ι ℂ :=
-  unitaryOfFrame (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property))
-
-theorem graphYUnitary_def (S : selfAdjoint (Matrix ι ι ℝ)) :
-    graphYUnitary S =
-      unitaryOfFrame (isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property)) :=
-  (rfl)
-
-/-- The unitary matrix `graphYUnitary S` frames the chart point `graphY S`. -/
-@[simp]
-theorem unitaryFrame_graphYUnitary (S : selfAdjoint (Matrix ι ι ℝ)) :
-    unitaryFrame (graphYUnitary S) = graphY S :=
-  (graphY_eq_unitaryFrame S).symm
 
 /-- The unitary matrix `unitaryOfFrame` of a Lagrangian frame `fromRows X Y` depends smoothly on
 the frame: if `X` and `Y` are `C^n` maps from a manifold into real square matrices, then so is
