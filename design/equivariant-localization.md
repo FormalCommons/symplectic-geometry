@@ -20,7 +20,7 @@ Math. 69 (1982), 259–268.
 Paths of new files are under `SymplecticGeometry/`; Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All declarations of Tau Ceti
 and Mathlib named below were checked against the pinned versions (Tau Ceti
-`c9d170eed5a8`).
+`2843bb3f0450`).
 
 ## Conventions
 
@@ -77,7 +77,7 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   `σ.liouvilleMeasure n` $=|\sigma^n/n!|$ (`LiouvilleMeasure.lean`) with
   `MeasurableEmbedding.map_liouvilleMeasure`,
   `Homeomorph.measurePreserving_liouvilleMeasure` and
-  `SymplecticForm.liouvilleMeasure_constSmooth_stdSymplecticForm` (Lebesgue
+  `TauCeti.SymplecticForm.liouvilleMeasure_constSmooth_stdSymplecticForm` (Lebesgue
   measure on the product model); the Duistermaat–Heckman measure
   `duistermaatHeckmanMeasure` (`DuistermaatHeckman.lean`), the push-forward
   of the Liouville measure, with `duistermaatHeckmanMeasure_univ`.
@@ -124,7 +124,7 @@ formula.
    `∫ x, Complex.exp (-ħ * H x) ∂σ.liouvilleMeasure n`, which needs no
    orientation and makes sense for complex $\hbar$. It equals the integral
    of the top form $e^{-\hbar H}\sigma^n/n!$ over $M$ with its symplectic
-   orientation, by Tau Ceti's
+   orientation for real $\hbar$, by Tau Ceti's
    `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`. At $\hbar=0$ it is the
    total Liouville measure, `duistermaatHeckmanMeasure_univ` of the
    Duistermaat–Heckman measure, as the review of #2250 suggested.
@@ -336,7 +336,8 @@ turns a Liouville integral over the target of a symplectic chart from
 `StdSpace (Fin n)` into a Lebesgue integral over its source, and
 `SymplecticGeometry.integral_stdSpace_iteratedDeriv_neg_sum_mul_sq` reads the
 model integral of `HalfSqRadius.lean` on `StdSpace ι`. Issue 10 uses these
-two at each fixed point. The file also proves that the symplectic volume of
+two, `integral_liouvilleMeasure_of_isSymplecticMapOn_stdForm` and
+`integral_stdSpace_iteratedDeriv_neg_sum_mul_sq`, at each fixed point. The file also proves that the symplectic volume of
 a nonempty compact manifold is positive,
 `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`.
 
