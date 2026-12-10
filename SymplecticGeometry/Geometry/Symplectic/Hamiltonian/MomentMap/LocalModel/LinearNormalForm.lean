@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Symplectic.Coadjoint
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
 import SymplecticGeometry.Algebra.Lie.Coadjoint
-import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 
 /-!
 # The two-form of the local model at `(1, 0, 0)` and the linear normal form
@@ -48,15 +47,8 @@ model: no change of sign is needed.
   `linearModelMap`, the form at `(1, 0, 0)` is the form of the linear normal form model.
 * `SymplecticGeometry.LocalModelData.isCompl_range_linearModelMap`: the range of
   `linearModelMap` is a complement of `𝔥 × 0`.
-* `SymplecticGeometry.LocalModelData.tangentSpaceProdEquiv_mfderiv_conj_smul_one_zero`: for
-  `k ∈ K`, the differential at `(1, 0, 0)` of `(g, p) ↦ (k g k⁻¹, k • p)` is
-  `(ξ, a, b) ↦ (Ad_k ξ, repA k a, rep k b)`. Its `G` component is
-  `TauCeti.Lie.mfderiv_conj_one_apply` (`Ad_k` is the differential at `1` of conjugation),
-  and its fibre component is `mfderiv_fiberDistribMulAction_const_smul`, combined by
-  `TauCeti.Manifold.mfderiv_prodMap_apply`.
 * `SymplecticGeometry.LocalModelData.linearModelMap_linearModelRepresentation`: `linearModelMap`
-  intertwines the action of `K` on the model with that differential, the action of `K` on the
-  tangent space at `(1, 0, 0)`.
+  takes the action of `k ∈ K` on the model to `(ξ, p) ↦ (Ad_k ξ, k • p)` on `𝔤 × (A × V)`.
 
 ## References
 
@@ -212,55 +204,18 @@ theorem linearModelRepresentation_apply (k : K) (m : D.𝔪) (f : Module.Dual �
       ((D.adjoint𝔪 k m, D.adjoint𝔪.dual k f), (D.adjoint𝔮 k q, D.repV k b)) :=
   (rfl)
 
-/-- **The differential of the action of `K` at `(1, 0, 0)`.** For `k ∈ K`, the differential at
-`(1, 0, 0)` of the map `(g, p) ↦ (k g k⁻¹, k • p)` of `G × (A × V)` sends the tangent vector
-`(ξ, a, b)` to `(Ad_k ξ, repA k a, rep k b)`. -/
-theorem tangentSpaceProdEquiv_mfderiv_conj_smul_one_zero (k : K)
-    {u : TangentSpace (I.prod 𝓘(ℝ, A × V)) ((1 : G), ((0 : A), (0 : V)))}
-    {ξ : GroupLieAlgebra I G} {a : A} {b : V}
-    (hu : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u = (ξ, (a, b))) :
-    letI := D.fiberDistribMulAction
-    tangentSpaceProdEquiv _
-        (mfderiv (I.prod 𝓘(ℝ, A × V)) (I.prod 𝓘(ℝ, A × V))
-          (fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2))
-          ((1 : G), ((0 : A), (0 : V))) u) =
-      (adjointRepresentation ℝ I G k ξ, (D.repA k a, D.rep k b)) := by
-  let := D.fiberDistribMulAction
-  -- The map is the product of conjugation by `k`, whose differential at `1` is `Ad_k`, and of
-  -- the linear action of `k` on `A × V`.
-  have hg : MDifferentiableAt 𝓘(ℝ, A × V) 𝓘(ℝ, A × V) (fun q : A × V ↦ k • q) 0 :=
-    D.fiberDistribMulAction_smul_eq_toContinuousLinearMap k ▸
-      ContinuousLinearMap.mdifferentiableAt _
-  rw [← (tangentSpaceProdEquiv _).symm_apply_apply u, hu]
-  refine (congrArg (tangentSpaceProdEquiv _)
-    (mfderiv_prodMap_apply (p := ((1 : G), ((0 : A), (0 : V))))
-      ((mdifferentiable_conj (k : G)).mdifferentiableAt) hg (ξ, (a, b)))).trans ?_
-  -- The point of `tangentSpaceProdEquiv_symm_apply` is given, since the image of `(1, 0, 0)` is
-  -- written in two ways that agree only up to unfolding.
-  rw [tangentSpaceProdEquiv_apply,
-    tangentSpaceProdEquiv_symm_apply (p := ((k : G) * 1 * (k : G)⁻¹, k • ((0 : A), (0 : V))))]
-  exact Prod.ext (mfderiv_conj_one_apply (k : G) ξ)
-    ((D.mfderiv_fiberDistribMulAction_const_smul k 0 (a, b)).trans
-      (D.fiberDistribMulAction_smul k (a, b)))
-
-/-- **`linearModelMap` is equivariant.** The action of `k ∈ K` on the linear normal form model is
-taken by `linearModelMap` to the differential at `(1, 0, 0)` of the map
-`(g, p) ↦ (k g k⁻¹, k • p)` of `G × (A × V)`. -/
+/-- **`linearModelMap` is equivariant.** For `k ∈ K`, `linearModelMap` takes the action of `k` on
+the linear normal form model to `(ξ, p) ↦ (Ad_k ξ, k • p)` on `𝔤 × (A × V)`. -/
 theorem linearModelMap_linearModelRepresentation (k : K)
     (x : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) :
     letI := D.fiberDistribMulAction
     D.linearModelMap (D.linearModelRepresentation k x) =
-      tangentSpaceProdEquiv _
-        (mfderiv (I.prod 𝓘(ℝ, A × V)) (I.prod 𝓘(ℝ, A × V))
-          (fun x : G × (A × V) ↦ ((k : G) * x.1 * (k : G)⁻¹, k • x.2))
-          ((1 : G), ((0 : A), (0 : V)))
-          ((tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V)))).symm (D.linearModelMap x))) := by
-  rw [D.tangentSpaceProdEquiv_mfderiv_conj_smul_one_zero k
-    ((tangentSpaceProdEquiv _).apply_symm_apply _)]
+      (adjointRepresentation ℝ I G k (D.linearModelMap x).1, k • (D.linearModelMap x).2) := by
   obtain ⟨⟨m, f⟩, q, b⟩ := x
+  let := D.fiberDistribMulAction
+  rw [fiberDistribMulAction_smul]
   simp only [linearModelRepresentation_apply, linearModelMap_apply, coe_adjoint𝔪_apply,
-    coe_adjoint𝔮_apply, map_add, repA_apply, LinearEquiv.apply_symm_apply,
-    repV_apply]
+    coe_adjoint𝔮_apply, map_add, repA_apply, LinearEquiv.apply_symm_apply, repV_apply]
 
 end LocalModelData
 

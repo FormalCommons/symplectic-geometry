@@ -361,7 +361,7 @@ theorem finrank_prod_eq_finrank_of_mem_source [IsManifold I ∞ M] [FiniteDimens
   have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
     (Ψ.isLocalDiffeomorphAt _ _ _ hx).finrank_eq (by simp)
   rw [← hdim, Module.finrank_prod, Module.finrank_prod, Module.finrank_prod,
-    PowerModel.finrank_real_eq_two k,
+    CharacterLine.finrank_real_eq_two (ContinuousMonoidHom.id Circle ^ k),
     finrank_euclideanSpace, Fintype.card_fin, Module.finrank_self]
 
 variable [IsManifold I ∞ M] [FiniteDimensional ℝ E]

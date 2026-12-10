@@ -37,7 +37,7 @@ This file computes its local classes at the points `0_z` of the zero section, it
   `LocalOrientation`, `PointFiber` and `ZeroDim` of `Geometry/Manifold/TubularNeighborhood/` give
   such a class in each case of dimension: the cross product of a local class of the normal fibre
   with one of `E`, normal factor first. The local class is therefore that cross product, written
-  as `SymplecticGeometry.localHomologyCross` applied to a tensor product, the form that the local
+  as `SymplecticGeometry.localHomologyCrossAt` applied to a tensor product, the form that the local
   cap computations of `Topology/VectorBundle/Thom/LocalCap.lean` take. A factor of dimension
   zero is the zero-dimensional local orientation `Orientation.localOrientationOfZeroDim` of the
   orientation at `z`: that of `Z`, or the normal orientation read in the trivialization.
@@ -221,7 +221,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass
         (fun x ↦ f.isImmersion.NormalSpace x hn) z (d + 1)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
           ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
-      (SymplecticGeometry.localHomologyCross (0 : P) (0 : E) (r + 1) (m + 1) (d + 1)
+      (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) (r + 1) (m + 1) (d + 1)
           (by omega)).hom
         (((Orientation.reindex ℝ P (finCongr hP)
           ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
@@ -260,7 +260,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass_of_finrank_eq_zero
         (fun x ↦ f.isImmersion.NormalSpace x hn) z (r + 1)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
           ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
-      (SymplecticGeometry.localHomologyCross (0 : P) (0 : E) (r + 1) 0 (r + 1)
+      (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) (r + 1) 0 (r + 1)
           (add_zero _)).hom
         (((Orientation.reindex ℝ P (finCongr hP)
           ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
@@ -269,7 +269,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass_of_finrank_eq_zero
           (Orientation.localOrientationOfZeroDim (P := E) (oZ.orientationAt z) hE).val) :=
   localChartLocalHomologyIso_inv_tubeFundamentalClass_of_localHomologyMap f hn hdim Φ
     hΦ.apply_zeroSection _ hV hK z hS hSc hSe h0 _
-    (localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCross_of_finrank_eq_zero Φ z hΦ
+    (localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCrossAt_of_finrank_eq_zero Φ z hΦ
       hE hP hV oX oZ hS hSc hSe h0)
 
 /-- **The local class of the tube's fundamental class, in codimension zero.** Let the normal
@@ -299,7 +299,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass_of_finrank_fiber_eq_
         (fun x ↦ f.isImmersion.NormalSpace x hn) z (m + 1)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
           ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
-      (SymplecticGeometry.localHomologyCross (0 : P) (0 : E) 0 (m + 1) (m + 1)
+      (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) 0 (m + 1) (m + 1)
           (zero_add _)).hom
         ((Orientation.localOrientationOfZeroDim (Orientation.reindex ℝ P (finCongr hP)
             ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
@@ -308,7 +308,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass_of_finrank_fiber_eq_
           (Orientation.localOrientation (F := E) (oZ.orientationAt z) hE).val) :=
   localChartLocalHomologyIso_inv_tubeFundamentalClass_of_localHomologyMap f hn hdim Φ
     hΦ.apply_zeroSection _ hV hK z hS hSc hSe h0 _
-    (localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCross_of_finrank_fiber_eq_zero
+    (localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCrossAt_of_finrank_fiber_eq_zero
       Φ z hΦ hE hP hV oX oZ hS hSc hSe h0)
 
 omit [J.Boundaryless] in
@@ -341,7 +341,7 @@ theorem
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
           ((oX.reindex (finCongr ((zero_add _).trans hP))).toHomologicalOrientationOfZeroDim)
           (by omega) hK)) =
-      (SymplecticGeometry.localHomologyCross (0 : P) (0 : E) 0 0 0 rfl).hom
+      (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) 0 0 0 rfl).hom
         ((Orientation.localOrientationOfZeroDim (Orientation.reindex ℝ P (finCongr hP)
             ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
               (Fin (finrank ℝ P)) (mem_baseSet_trivializationAt P _ z)

@@ -31,9 +31,11 @@ along that diffeomorphism (`SymplecticGeometry.AreWeinsteinHomotopic.pullback`) 
 Together with the converse direction, that a Stein function `φ` gives a Weinstein structure
 through a Morse perturbation of `exp ∘ φ`
 (`SymplecticGeometry.IsSteinFunction.exists_isWeinsteinStructure`), this gives the passage between
-Stein and Weinstein structures (Cieliebak–Eliashberg, Theorem 1.1 (a) and Theorem 13.9). Neither
-direction assumes anything on the dimension: in odd real dimension there is no complex model `E`,
-and the library's induction over sublevels needs no restriction in even dimension.
+Stein and Weinstein structures (Cieliebak–Eliashberg, Theorem 1.1 (a) and Theorem 13.9),
+except that the book keeps the function along the homotopy, up to an increasing reparametrization
+of its values, and the library does not. Neither direction assumes anything on the dimension: in
+odd real dimension there is no complex model `E`, and the library's induction over sublevels needs
+no restriction in even dimension.
 
 ## Main declarations
 
@@ -66,7 +68,11 @@ Hausdorff real manifold `M` modelled on a finite-dimensional complex space `E`. 
 complex manifold `N` modelled on `E`, a diffeomorphism `e : N ≃ M` of real manifolds and a
 generalized Morse Stein function `ψ` on `N` whose Liouville field `X_ψ` is complete, such that the
 pullback `(e^* σ, e^* X, f ∘ e)` is Weinstein homotopic to the Weinstein structure
-`(ω_ψ, X_ψ, ψ)` of `ψ`, where `ω_ψ = d(-dψ ∘ i)`. -/
+`(ω_ψ, X_ψ, ψ)` of `ψ`, where `ω_ψ = d(-dψ ∘ i)`.
+
+Unlike Theorem 13.9 of [CieliebakEliashberg2012], whose homotopy has the given function at every
+time after an increasing reparametrization of `ℝ`, here the function may change along the
+homotopy, and `ψ` is not claimed to be `g ∘ f ∘ e` for an increasing `g`. -/
 theorem IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic {M : Type u}
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
