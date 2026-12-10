@@ -17,7 +17,7 @@ spanned by the velocity of `Circle.exp` at `0`, `SymplecticGeometry.circleLieGen
 fundamental vector field of this element that a connection form on a principal circle bundle
 takes to `1`. Tau Ceti describes the same element as a left-invariant derivation,
 `circleExpGenerator`, the generator of the one-parameter subgroup `Circle.exp`; the two agree
-under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`, which is Tau Ceti's
+under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`. This agreement is Tau Ceti's
 `leftInvariantDerivationLinearIsometryEquivModelVectorSpace_circleLieAlgebraEquiv_symm` at `1`.
 
 ## Main definitions
