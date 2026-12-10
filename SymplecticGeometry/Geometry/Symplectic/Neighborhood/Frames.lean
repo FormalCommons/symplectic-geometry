@@ -437,11 +437,11 @@ variable {E E' H H' M Q : Type*}
   [IsManifold J ∞ Q] {K : Type*} [FunLike K Q M] [ContinuousMapClass K Q M]
   {σ : SmoothTwoForm I M}
 
-/-- **Frames of the symplectic complements of the tangent images.** Let `σ` be a nondegenerate
-two-form on `M` and `f : Q → M` a smooth map whose derivatives are injective. Then the symplectic
-complements `W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have `C^∞` local
-frames of size `dim M - dim Q` in the pull-back `f *ᵖ TM`. The map need not be isotropic, so
-`W` may meet `W^ω`. -/
+/-- **Frames of the symplectic complements of the tangent images.** For a smooth map
+`f : Q → M` with injective derivatives and a nondegenerate two-form `σ` on `M`, the
+symplectic complements `W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have
+`C^∞` local frames of size `dim M - dim Q` in the pull-back `f *ᵖ TM`. The map need not be
+isotropic, so `W` may meet `W^ω`. -/
 theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNondegenerate)
     {f : K} (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
     HasLocalContMDiffSubbundleFrames (E := (f : Q → M) *ᵖ (TangentSpace I)) J ∞ E
