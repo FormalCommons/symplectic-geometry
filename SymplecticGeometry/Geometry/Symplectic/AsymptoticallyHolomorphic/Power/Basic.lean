@@ -138,12 +138,6 @@ local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle 
 
 namespace SymplecticGeometry
 
-/-! ### The model fibre -/
-
-/-- The **model fibre of weight `k`**: Tau Ceti's line of the character `z ↦ zᵏ` of the circle,
-that is `ℂ`, on which the circle acts by `g • z = g ^ k * z`. -/
-abbrev PowerModel (k : ℤ) : Type := CharacterLine (ContinuousMonoidHom.id Circle ^ k)
-
 /-! ### The bundle of weight `k` -/
 
 variable {B : Type*} [TopologicalSpace B] (P : B → Type*) [TopologicalSpace (TotalSpace Circle P)]
