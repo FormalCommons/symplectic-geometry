@@ -55,7 +55,7 @@ Already proved:
 - the polar deformation `Matrix.GeneralLinearGroup.polarDeformation A t`
   $=P^{1-t}U$ for $A=PU$, $P=\sqrt{AA^*}$, with `polarDeformation_zero`,
   `polarDeformation_one`, `polarDeformation_toUnits` (it fixes unitary
-  matrices) and `polarHomotopy` (`Analysis/Matrix/Polar/Deformation.lean`);
+  matrices) and `polarHomotopy` (Tau Ceti's `Analysis/Matrix/Polar/Deformation.lean`);
   `CFC.rpow_unitary_mul_mul_star` (unitary conjugation commutes with real
   powers);
 - `TauCeti.Matrix.instPathConnectedSpaceSpecialOrthogonalGroup`, and the
@@ -172,14 +172,16 @@ general topology, general lemmas on complex linear maps, the units of
 square $-1$, the inverse of
 an element and of a matrix of square $-1$, the agreement of the
 matrices given by `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin`, a star-ring
-lemma on elements of square $-1$, the conjugation identity for units of square $-1$, the polar deformation of
-matrices of square $-1$, the orthogonal complex structures, the map from
+lemma on elements of square $-1$, the conjugation identity for units of square $-1$, the orthogonal complex structures, the map from
 $\mathbb{R}^3$ to the pure quaternions, and the
 orientation of bases adapted to a transported structure. The actions
 and their topology are stated for any space, so that later work can use
 them. The library's `Geometry/Symplectic/Orientation.lean` has the same
-path as the Tau Ceti file cited in the first section, on purpose: its one
-lemma extends that file and is a candidate to move there.
+path as the Tau Ceti file cited in the first section, on purpose: this
+part's lemma extends that file and is a candidate to move there. Other parts
+have since added their own lemmas to it and to
+`Analysis/CStarAlgebra/Matrix.lean`; both files stay with this part, and
+their uses are listed below.
 
 | File | Contents |
 |---|---|
@@ -358,6 +360,13 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   `TauCeti.SymplecticForm` and at Tau Ceti's path, so that it can move
   upstream next to `Tames.orientation_reindex` unchanged.
 
+The file belongs to this part. Other parts keep their linear lemmas on
+symplectic orientations in it, in the same namespace: *Compatible symplectic
+forms* those on continuous families, orthogonal splittings and the forms
+$\tau+c\,L^*\beta$ (#7697, #7703, #7773), *Stein and Weinstein structures*
+the sign of the determinant (#10637), and *Sphere bundles over surfaces* the
+shear of a product form (#11721).
+
 ### `LinearAlgebra/ComplexStructure/Standard.lean`
 
 *Positively oriented structures.*
@@ -434,6 +443,12 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   for any `RCLike 𝕜`; besides Mathlib it imports only the library's
   `Analysis/Normed/Lp/PiLp.lean`, which imports only Tau Ceti.
   `Topology/ComplexStructure/Basic.lean` uses it.
+
+The file belongs to this part. Other work has added to it
+`Matrix.toEuclideanCLMContinuousLinearEquiv`, for the smoothness of
+`Matrix.toEuclideanCLM` (#1659), and *Lefschetz pencils* the operator norm
+bounds `Matrix.norm_toEuclideanCLM_vecMulVec` and
+`Matrix.norm_toEuclideanCLM_one_sub_vecMulVec_le` (#10567).
 
 ### `Algebra/Star/Basic.lean`
 
@@ -760,6 +775,28 @@ in turn imports `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible
 complex structures*, and `Orthogonal.lean` imports `Deformation.lean` of
 *Symplectic group*, as listed above, this part and each of those two uses a
 merged file of the other.
+
+`Geometry/Symplectic/Orientation.lean` is imported by *Asymptotically
+holomorphic sections* into
+`LinearAlgebra/Complex/DominantLinearPart/Symplectic.lean`, for
+`orientation_eq_map_prod_of_isCompl`; by *Symplectic fibrations* into
+`Geometry/Symplectic/Fibration/Basic.lean`, for
+`map_orientation_of_apply_symm_eq_prod_shear`; by *Compatible symplectic
+forms* into `Geometry/Symplectic/Fibration/Thurston.lean`, for
+`map_orientation_of_forall_ge_nondegenerate_add_smul_comp`; by *Symplectic
+vector bundles* into `Geometry/Symplectic/Manifold/Volume.lean`, for
+`orientation_eq_of_preconnectedSpace`; and by *Stein and Weinstein
+structures* into `Geometry/Symplectic/Manifold/SymplecticOrientation.lean`,
+for `det_pos_iff_orientation_eq` (all in `TauCeti.SymplecticForm`).
+`Analysis/CStarAlgebra/Matrix.lean` is imported by *Lefschetz pencils* into
+`Analysis/InnerProductSpace/SymmetricKernel.lean`, for
+`Matrix.norm_toEuclideanCLM_vecMulVec`; and, for
+`Matrix.toEuclideanCLMContinuousLinearEquiv`, by *Space of compatible
+complex structures* into `Geometry/Symplectic/CompatibleSpace/Siegel.lean`,
+by *Isotopy extension* into `LinearAlgebra/Symplectic/Standard/Frame.lean`
+and by *Symplectic blowup* into
+`Geometry/Symplectic/IsotopyExtension/Ball/Polar.lean`. Every such import
+on `main` when this list was written is in it; later ones are not recorded.
 
 ## Building issues
 
