@@ -1771,10 +1771,9 @@ Weinstein1978.
   or `(1 + γ)² ≤ s`, equal to $-1$ on the cylinder `t = δ²`, `s ≤ 1`, and
   below it inside, with $-1$ a regular value and a target
   reparametrization of the model function near the core. It gives no
-  path from $ar^2 - R^2$. The surrounding of
-  `IsJOrthogonallyAttached.exists_surround` uses only that end, and the
-  design plans no homotopy of functions (the entry *Cieliebak–Eliashberg's
-  Theorem 8.5 in a relative form*). The bound (4.1) and clause (iv) have
+  path from $ar^2 - R^2$. Why no homotopy is planned is in the entry
+  *The surrounding has no homotopy from the given function (Theorem 8.5)*.
+  The bound (4.1) and clause (iv) have
   their own entry, *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2
   fail far out*.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
@@ -1817,7 +1816,7 @@ Weinstein1978.
   square-root one in place of the numerical condition, and gives exactly
   two crossings, one on each side of `r₀`, with the order of the two
   shapes between and outside them. It does not derive such an `r₀` from
-  the numerical condition, does not bound the crossings by `4 b / (a - c)`,
+  the numerical condition, does not bound the crossings by `4 ℓ b / (a - c)`,
   and says nothing on their dependence on `a`, `b`, `c`. Its callers
   supply `r₀` themselves (`quadratic_lt_sqrt_of_mul_sq_le` for the
   constants of Remark 4.20).
@@ -1861,8 +1860,10 @@ Weinstein1978.
   `a > 1`, rescales one shape: its members are linear with one slope
   `d ∈ (0, 1)` for all `ℓ > 0`, and only on `r ≤ ℓ β`, an interval that
   shrinks to a point as `ℓ → 0`. It also gives what the lemma does not
-  state: the standard form already from `r ≥ ℓ γ`, smoothness in
-  `(ℓ, r)`, and members that increase strictly with `ℓ`. The two
+  state: the standard form already from `r ≥ ℓ γ`, and members that
+  increase strictly with `ℓ`. Like the lemma, it gives a family smooth
+  in `(ℓ, r)`: its clause `ContDiffAt ℝ ∞ (Function.uncurry χ)` holds at
+  each point of `[0, ∞) × (0, ∞)`. The two
   statements are not comparable. The theorem is not on the route of
   `IsJOrthogonallyAttached.exists_surround` (the entry *The parameter of
   the family in Lemma 4.26 is not monotone*).
@@ -1870,7 +1871,7 @@ Weinstein1978.
   the `url` of `references.bib`: the statement of Lemma 4.26.
 - **Issue:** #16188.
 
-### Cieliebak–Eliashberg's Proposition 3.26 without clauses (b) and (d)
+### Cieliebak–Eliashberg's Proposition 3.26 without clauses (b), (d), (e) and (f)
 
 - **Kind:** `difference`.
 - **Where:** [CieliebakEliashberg2012], Proposition 3.26, used in
@@ -1885,14 +1886,20 @@ Weinstein1978.
   $J$-convexity bounded below uniformly, and (d) if $\varphi$ and $\psi$
   are Morse with the conditions there on their stable and unstable spaces
   at the critical points on $K$, there is a vector field gradient-like
-  for both. `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`
+  for both, (e) if near $K$ in $L$ the gradient of $\psi$ for its own
+  metric is a positive multiple of that of $\varphi$, then the gradient of
+  $\vartheta$ is a positive multiple of that of $\varphi$ along $L$, and
+  (f) if $r\partial_r\varphi \ge \varepsilon r^2$ and
+  $r\partial_r\psi \ge \varepsilon r^2$ for the distance $r$ from $L$,
+  then $\vartheta$ can be taken with
+  $r\partial_r\vartheta \ge \varepsilon r^2/2$. `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`
   (`Geometry/Manifold/Complex/JConvex/Interpolation.lean`) asks for less
   (the two functions strictly plurisubharmonic only at the points of
   `ι '' K`, their 1-jets equal only near `K`) and gives `θ` equal to `ψ`
   on `V`, to `φ` near each point off `W`, strictly plurisubharmonic on
   `W`, between `φ` and `ψ`, and without critical points in `W` when `φ`
   has none on `ι '' K`. It does not state (b), a lower bound on the
-  modulus of convexity, or (d). Closeness to `φ` is not stated as such; for
+  modulus of convexity, (d), (e) or (f). Closeness to `φ` is not stated as such; for
   a small `U` it follows from `θ` lying between `φ` and `ψ`, which have the
   same 1-jet along `ι`, and from the bound on the differential that
   `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
@@ -2458,8 +2465,9 @@ Weinstein1978.
   of J-convex functions with its properties (a) and (b), from `ψ₀ = φ` to
   `ψ₁ = ψ`. `IsJOrthogonallyAttached.exists_surround` and
   `IsJOrthogonallyAttached.exists_surround_critical` give only the end
-  function, and the model of Corollary 4.4 is stated without its homotopy
-  too. For `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, the
+  function. The model of Corollary 4.4 is stated without its homotopy
+  too, as the entry *Cieliebak–Eliashberg's Corollary 4.4 without its
+  homotopy* records. For `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, the
   entry *Cieliebak–Eliashberg's Theorem 8.5 in a relative form* (#16215)
   records that it gives no homotopy. `design/stein-weinstein.md` (the entry of
   `Surround/Basic.lean`) states neither Theorem 8.5 nor its homotopies.
