@@ -563,12 +563,22 @@ theorem fiberEquivStrongDual𝔪_apply (p : A × V) :
   (rfl)
 
 /-- The identification `A × V ≃ 𝔪* × V` is smooth. -/
-theorem contMDiff_fiberEquivStrongDual𝔪 :
-    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) ∞ D.fiberEquivStrongDual𝔪 :=
+theorem contDiff_fiberEquivStrongDual𝔪 : ContDiff ℝ ∞ D.fiberEquivStrongDual𝔪 :=
   -- Without the explicit spaces, elaboration fails to unify the normed topology of
   -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that the equivalence carries.
-  (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
-    D.fiberEquivStrongDual𝔪).contMDiff
+  ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
+    D.fiberEquivStrongDual𝔪
+
+/-- The inverse `𝔪* × V ≃ A × V` of the identification is smooth. -/
+theorem contDiff_fiberEquivStrongDual𝔪_symm : ContDiff ℝ ∞ D.fiberEquivStrongDual𝔪.symm :=
+  -- The explicit spaces are needed for the same reason as in `contDiff_fiberEquivStrongDual𝔪`.
+  ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := StrongDual ℝ D.𝔪E × V) (F := A × V)
+    D.fiberEquivStrongDual𝔪.symm
+
+/-- The identification `A × V ≃ 𝔪* × V` is smooth, as a map of manifolds. -/
+theorem contMDiff_fiberEquivStrongDual𝔪 :
+    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) ∞ D.fiberEquivStrongDual𝔪 :=
+  D.contDiff_fiberEquivStrongDual𝔪.contMDiff
 
 /-- The linear action of `K` on `V` given by `rep`. It depends on `D`, so it is not a global
 instance: use it with `letI := D.repDistribMulAction`. -/
@@ -653,12 +663,10 @@ theorem contMDiff_covectorCLM : ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, E →L[ℝ
   let := D.repDistribMulAction
   have := D.smulCommClass_repDistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
-  refine ((contDiff_localModelMap D.σ
-    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨).comp
-    (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
-      D.fiberEquivStrongDual𝔪)).contMDiff.congr
-    fun p ↦ ?_
-  exact D.covectorCLM_eq_localModelMap p
+  exact ((contDiff_localModelMap D.σ
+    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪
+      D.proj𝔨).contMDiff.comp D.contMDiff_fiberEquivStrongDual𝔪).congr
+    D.covectorCLM_eq_localModelMap
 
 /-- The components `p ↦ ν p ξ` of the covectors of the local model are smooth on `A × V`. -/
 theorem contMDiff_covector_apply (ξ : GroupLieAlgebra I G) :

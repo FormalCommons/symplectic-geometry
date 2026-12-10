@@ -398,8 +398,7 @@ theorem contMDiffSMul_fiberDistribMulAction :
   have := D.contMDiffSMul_strongDual𝔪_prod
   -- `k • p = e⁻¹ (k • e p)` for the equivariant identification `e : A × V ≃ 𝔪* × V`, and the
   -- action on `𝔪* × V` is smooth.
-  refine ⟨((ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := StrongDual ℝ D.𝔪E × V) (F := A × V)
-    D.fiberEquivStrongDual𝔪.symm).contMDiff.comp
+  refine ⟨(D.contDiff_fiberEquivStrongDual𝔪_symm.contMDiff.comp
       ((ContMDiffSMul.contMDiff_smul (I := 𝓘(ℝ, F)) (n := ∞)).comp
         (contMDiff_fst.prodMk (D.contMDiff_fiberEquivStrongDual𝔪.comp contMDiff_snd)))).congr
     fun p ↦ ?_⟩
