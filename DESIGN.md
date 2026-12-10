@@ -4335,7 +4335,7 @@ Both milestones, proved in full. Their parts wait for no part of
 
 | Milestone | Where |
 |---|---|
-| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass` and `TauCeti.firstChernClass_pullback`; `TauCeti.firstChernClass_prod_eq_add`; merged, `firstChernClass_pullback_coe`, `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
+| *First Chern class of a complex vector bundle* | *Chern classes* (its extension). Existing inputs: from Tau Ceti, `TauCeti.firstChernClass`, `TauCeti.firstChernClass_pullback` and `TauCeti.firstChernClass_prod_eq_add`; merged, `firstChernClass_pullback_coe`, `firstChernClass_eq_complexEulerClass`, `complexEulerClass_twistCore_neg_one`, `totalChernClass_tangentSpace`. |
 | *Thom class and Poincaré dual of a submanifold* | *Poincaré duals of submanifolds*. Existing inputs: `TauCeti.VectorBundleOrientation.thomClassOfModel`, `TauCeti.VectorBundleOrientation.eulerClass`, `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`. |
 
 ### `auxiliary/connected-sums-and-blowups.md`
@@ -4516,10 +4516,8 @@ Both milestones, proved in full. Their parts wait for no part of
   $Z$ is stated as $d_Z\frown[X]=i_*[Z]$, so no inverse of the duality map
   is needed, and the blowup's class $e$ needs no compactness.
 - **Whitney formula over non-compact bases.** The page proposes integral
-  cocycles of transition functions on a good cover. The library has the
-  formula over compact bases, through the tautological lines of projective
-  spaces, and extends it to manifolds by a finite trivializing cover, which gives
-  a classifying map from the manifold itself, rather than building a
+  cocycles of transition functions on a good cover. Tau Ceti has the formula
+  over every base (`TauCeti.firstChernClass_prod_eq_add`), so the library builds no
   second, Čech, description of the class.
 - **The rational elliptic surface.** The page reaches $E(1)$ by blowing
   up $\mathbb CP^2$ in the nine points where two cubics of a pencil meet. The library
