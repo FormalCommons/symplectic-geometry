@@ -167,6 +167,38 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+### Fibre integrals over closed fibres only
+
+- **Kind:** `difference`.
+- **Where:** [BottTu1982], §6, integration along the fibre, its
+  commutation with $d$ and the projection formula, which
+  `atlas/symplectic-fibrations.md` cites for the operator $\int_F$ that
+  *Coupling form of a symplectic connection* uses.
+- **Difference:** as the design reports it, Bott–Tu define the operator
+  and prove that it commutes with $d$ and satisfies the projection formula
+  for oriented bundles and forms whose support is compact in the vertical
+  direction, so that the fibre need not be compact. The library treats only
+  a closed fibre, compact and boundaryless, and integrates every smooth
+  form: `TauCeti.MapFiber.Atlas.fiberIntegral`,
+  `TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv` and
+  `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`, and on a product
+  `SymplecticGeometry.prodFiberIntegral`,
+  `SymplecticGeometry.prodFiberIntegral_mextDeriv` and
+  `SymplecticGeometry.prodFiberIntegral_wedge_mpullback_fst`, all with
+  `[CompactSpace F]`. Stokes's theorem on the closed fibre takes the place
+  of the support condition. The case of a non-compact fibre is in neither
+  the library nor its design (`design/fiber-integration.md`, *Closed
+  fibre*); the page needs only compact fibres, since its total spaces are
+  compact. The sign convention, base vectors first, is the one the design
+  attributes to Bott–Tu, and the page fixes none, so no difference of
+  convention is recorded.
+- **Compared with:** the account of [BottTu1982], §6, in
+  `design/fiber-integration.md` (*Decisions* and *References*); the source
+  itself was not read.
+- **Issue:** #16176.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification
