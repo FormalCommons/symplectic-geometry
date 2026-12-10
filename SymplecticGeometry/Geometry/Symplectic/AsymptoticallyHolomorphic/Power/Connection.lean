@@ -43,7 +43,7 @@ flat derivative of the preferred frame of `PowerBundle P k` at `x`
 (`TauCeti.Manifold.frameCovariantDerivative`, for a real basis of the model fibre) plus the
 infinitesimal action of `(σ_x^* A)_x` on the fibre. The infinitesimal action of `r ξ₀` on the
 model fibre of weight `k` is multiplication by `i k r`
-(`SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`), so that term is
+(`TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`), so that term is
 the endomorphism-valued one-form `SymplecticGeometry.powerConnectionForm`,
 `v ↦ (i k (σ_x^* α) v) • ·` (`SymplecticGeometry.powerConnection_apply`). This reads Tau Ceti's
 definition, which only its private lemmas `TauCeti.AssociatedBundle.covariantDerivative_apply`,
@@ -211,7 +211,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
     RoughForm.mapCoeff_apply, ContinuousLinearMap.toSpanSingleton_apply,
     smul_circleLieGeneratorModel,
-    PowerModel.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
+    CharacterLine.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
   rw [AssociatedBundle.trivializationAt_symmL_smul, e.symmL_continuousLinearMapAt hxe]
 
 /-- `D_k` commutes with negation, on every section: the flat derivative of the preferred frame
@@ -312,7 +312,7 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
-    PowerModel.fundamentalLinearMap_smul_circleLieGenerator]
+    CharacterLine.fundamentalLinearMap_smul_circleLieGenerator]
 
 /-! ### Smoothness -/
 
@@ -374,7 +374,7 @@ theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricComp
   generalize TauCeti.mpullback IB (IB.prod (𝓡 1)) (preferredSection Circle P x) α.val x
     ![X x] = a
   rw [inner_add_left, inner_add_right, add_add_add_comm, left_eq_add]
-  simp only [PowerModel.real_inner_eq_re_inner, inner_smul_left, inner_smul_right,
+  simp only [CharacterLine.real_inner_eq_re_inner, inner_smul_left, inner_smul_right,
     ← Complex.add_re, map_mul, Complex.conj_I, Complex.conj_ofReal, map_intCast, neg_mul,
     neg_add_cancel, Complex.zero_re]
 
@@ -405,7 +405,7 @@ theorem curvatureOperator_powerConnection_of_frame [CompleteSpace EB]
     gaugeCurvature_mapCoeff_toSpanSingleton _ (GroupLieAlgebra.bracketL_self _),
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
-    PowerModel.fundamentalLinearMap_smul_circleLieGenerator, mextDerivₗ_apply,
+    CharacterLine.fundamentalLinearMap_smul_circleLieGenerator, mextDerivₗ_apply,
     TauCeti.mpullback_mextDeriv_at hσ ((α.contMDiff _).of_le (by simp)), hs.self_of_nhds,
     AssociatedBundle.mk_smul_scalar]
 

@@ -353,7 +353,7 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
         (Projectivization.mk ℂ ![a, b] hab) ∧
       ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
           (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
-            (PowerModel.finrank_eq_one k))).hom
+            (CharacterLine.finrank_eq_one _))).hom
         (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2) hn).toHomologicalOrientation
           (n := 2 * j + 3) (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
         ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
@@ -364,11 +364,11 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
     D.norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
       hρ₀ hk hk0 hc hg hB hs hlt₁ hlt₂ hbase (by omega) hab hreg
   have hE : Module.finrank ℝ E' + Module.finrank ℝ (PowerModel k) = Module.finrank ℝ E := by
-    rw [PowerModel.finrank_real_eq_two, hn, hE']
+    rw [CharacterLine.finrank_real_eq_two, hn, hE']
     ring
   obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=
     exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-      (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
+      (CharacterLine.finrank_eq_one _) (powerConnection α k) hsm hdom hE hE'
   exact ⟨Z, _, _, _, _, _, i, hi, hrange.trans (fiberClosure_pencilMap_mk_eq hB hab).symm, hclass⟩
 
 end Embedding

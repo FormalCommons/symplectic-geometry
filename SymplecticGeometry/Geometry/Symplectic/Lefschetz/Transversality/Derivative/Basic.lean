@@ -50,7 +50,8 @@ to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_
 last needs no chart: in the trivialization of `PowerBundle P k` at the point, which is complex
 linear on the fibres, the quotient is the quotient of the coordinates of the two components, so
 it follows from `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`
-(`Geometry/Manifold/VectorBundle/CoordRatio.lean`) with the functional `PowerModel.toComplex`
+(`Geometry/Manifold/VectorBundle/CoordRatio.lean`) with the functional
+`TauCeti.CharacterLine.toComplex`
 and `SymplecticGeometry.pencilQuotient_smul_fst`.
 
 ## The reading in a chart
@@ -289,7 +290,7 @@ theorem mdifferentiableAt_pencilQuotient
   set e := trivializationAt (PowerModel k) (PowerBundle P k) y
   have hy : y ∈ e.baseSet := mem_baseSet_trivializationAt _ _ y
   refine e.mdifferentiableAt_of_eventually_eq_smul hy hd₀ hd₁
-    ((PowerModel.toComplex (k := k)).toContinuousLinearEquiv : PowerModel k →L[ℂ] ℂ) ?_
+    ((CharacterLine.toComplex (ContinuousMonoidHom.id Circle ^ k)) : PowerModel k →L[ℂ] ℂ) ?_
     (.of_forall fun y' h ↦ (pencilQuotient_smul_fst h).symm)
   simpa using (e.snd_apply_ne_zero_iff ℂ (v := ⟨y, (s y).1⟩) hy).2 hne
 
