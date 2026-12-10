@@ -621,14 +621,15 @@ theorem unitFrameAt_def (p : Q b) :
 /-- The frame `unitFrameAt k p` sends `z` to the class `[p, z]`. -/
 @[simp]
 theorem frame_unitFrameAt (p : Q b) (z : ℂ) :
-    (unitFrameAt k p).frame z = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm z) := by
+    (unitFrameAt k p).frame z =
+      AssociatedBundle.mk Circle p ((CharacterLine.toComplex _).symm z) := by
   rw [unitFrameAt_def, Fiber.frame_ofFrame, frameEquiv_symm_apply]
 
 /-- The frame `unitFrameAt k p` is the library's `Bundle.normalizedFrame` of its unit vector
 `[p, 1]`. -/
 theorem unitFrameAt_eq_normalizedFrame (p : Q b) :
     unitFrameAt k p = Bundle.normalizedFrame (F := PowerModel k)
-      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) := by
+      (AssociatedBundle.mk Circle p ((CharacterLine.toComplex _).symm 1) : PowerBundle Q k b) := by
   rw [← frame_unitFrameAt, Bundle.normalizedFrame_frame_one]
 
 /-- **`unitFrameAt` is equivariant with weight `k`**: the frame given by `p · g` is the frame
@@ -646,7 +647,7 @@ theorem real_inner_smul_frame_unitFrameAt (c : ℂ) (p₀ p : Q b) :
       ((starRingEnd ℂ) c * (PrincipalBundle.division Circle p₀ p : ℂ) ^ k).re := by
   rw [frame_unitFrameAt, frame_unitFrameAt, mk_eq_smul_mk p₀ p,
     ← AssociatedBundle.mk_smul_scalar, ← AssociatedBundle.mk_smul_scalar,
-    AssociatedBundle.inner_mk, PowerModel.real_inner_eq_re_inner, inner_smul_left,
+    AssociatedBundle.inner_mk, CharacterLine.real_inner_eq_re_inner, inner_smul_left,
     inner_smul_right, inner_self_eq_norm_sq_to_K]
   simp
 
@@ -656,11 +657,11 @@ theorem real_inner_smul_frame_unitFrameAt (c : ℂ) (p₀ p : Q b) :
 def unitFrame : ManifoldTotalSpace Circle Q →
     ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) :=
   Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
-    (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _)
+    (AssociatedBundle.mk Circle p ((CharacterLine.toComplex _).symm 1) : PowerBundle Q k _)
 
 theorem unitFrame_def :
     unitFrame (Q := Q) k = Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
-      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _) :=
+      (AssociatedBundle.mk Circle p ((CharacterLine.toComplex _).symm 1) : PowerBundle Q k _) :=
   (rfl)
 
 /-- The unit frame map at a point `p` of the total space of `Q` is the frame `unitFrameAt k p`
@@ -710,7 +711,7 @@ theorem sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
     Bundle.sphereScale (unitFrame k q, r) =
       ⟨ManifoldTotalSpace.proj Circle Q q,
         AssociatedBundle.mk Circle ((ManifoldTotalSpace.homeomorph Circle Q).symm q).snd
-          (PowerModel.toComplex.symm r)⟩ := by
+          ((CharacterLine.toComplex _).symm r)⟩ := by
   obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
   rw [unitFrame_homeomorph, Bundle.sphereScale_homeomorph]
   -- The fibre point depends on the base point: expose both to rewrite them together.
@@ -723,7 +724,7 @@ theorem sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
 `q` and `r : ℝ` is the quotient map `AssociatedBundle.chartedMk` at `(q, r)`. -/
 theorem homeomorph_sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
     ManifoldTotalSpace.homeomorph _ _ (Bundle.sphereScale (unitFrame k q, r)) =
-      AssociatedBundle.chartedMk Circle _ Q (q, PowerModel.toComplex.symm r) := by
+      AssociatedBundle.chartedMk Circle _ Q (q, (CharacterLine.toComplex _).symm r) := by
   rw [sphereScale_unitFrame, AssociatedBundle.chartedMk_apply]
 
 /-- **The unit frame map is smooth**, as a map from the total space of `Q` to the bundle of
@@ -734,7 +735,7 @@ theorem contMDiff_unitFrame :
   refine Bundle.contMDiff_normalizedFrameMap ?_ fun _ ↦ mk_one_ne_zero
   exact ((ManifoldTotalSpace.contMDiff_homeomorph_symm _ _ _ _).comp
     (AssociatedBundle.contMDiff_chartedMk_left ∞ IB 𝓘(ℝ, PowerModel k) (IG := 𝓡 1) (P := Q)
-      (PowerModel.toComplex.symm 1))).congr fun q ↦
+      ((CharacterLine.toComplex _).symm 1))).congr fun q ↦
         (AssociatedBundle.homeomorph_symm_chartedMk (q, _)).symm
 
 /-- Along the unit frame map, the real inner product of `c • [σ, 1]` with the unit vector of the
@@ -809,7 +810,7 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
   simp only [Function.comp_apply] at ha hb
   -- The unit vector of `τ` is `[σ, 1]`, so its phase form is `k σ^* α`.
   have hconn := phaseForm_powerConnection_apply_eq_frame α k hα hU hσ hφ
-    (f := fun _ ↦ PowerModel.toComplex.symm 1) mdifferentiableAt_const
+    (f := fun _ ↦ (CharacterLine.toComplex _).symm 1) mdifferentiableAt_const
     (s := fun x ↦ (unitFrameAt k (σ x)).frame 1) (fun y _ ↦ frame_unitFrameAt k (σ y) 1) (by simp)
     (mfderiv (IB.prod (𝓡 1)) IB pS (unitFrame k q)
       (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ))

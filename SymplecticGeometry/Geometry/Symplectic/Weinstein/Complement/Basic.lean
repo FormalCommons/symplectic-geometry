@@ -224,7 +224,7 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
     (hF : finrank ℝ F = 2 * (n + 1)) :
     ∀ᶠ k : ℕ in Filter.atTop,
       have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-        rw [PowerModel.finrank_real_eq_two, hn, hE']; ring
+        rw [CharacterLine.finrank_real_eq_two, hn, hE']; ring
       ∃ (s : Π x, PowerBundle P k x)
         (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
           fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -305,7 +305,7 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
     (hασ : hα.curvature = -(2 * Real.pi) • σ) :
     ∀ᶠ k : ℕ in Filter.atTop,
       have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-        rw [PowerModel.finrank_real_eq_two, hn, hE']; ring
+        rw [CharacterLine.finrank_real_eq_two, hn, hE']; ring
       ∃ (s : Π x, PowerBundle P k x)
         (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
           fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
