@@ -388,7 +388,7 @@ embedding of the closed ball of radius `√(l² + ε²)`, for `0 < l` and `0 < �
    the maps `Φ ℓ` form a smooth map of total spaces, in the charts of Tau Ceti's
    `normalSpaceFiberBundle` for any model fibres of the right rank, and carry the normal
    symplectic form of `ω̃_ψ` to that of `blowupForm n l`, so that they preserve the symplectic
-   normal orientations. These are the hypotheses `Φ`, `hΦ` and `hΦσ` of `exists_blowdown`.
+   normal orientations. So they give the hypotheses `Φ`, `hΦ` and `hΦσ` of `exists_blowdown`.
    Unlike McDuff–Salamon's (7.1.14), the statement does not say that `e ℓ` is complex linear
    (see `ERRATA.md`);
 4. the collapse map induces a homeomorphism onto `M̃_ψ` from the quotient of `M ∖ ψ(B°(l))` by
