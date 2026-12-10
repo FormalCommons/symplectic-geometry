@@ -194,6 +194,10 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+**Sources not read:** McDuffSalamon2017, Thurston1976.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Cieliebak–Eliashberg's Lemma 5.40 only at the real points of ℂⁿ
