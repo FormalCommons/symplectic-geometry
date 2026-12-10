@@ -90,6 +90,12 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/- The order-`1` manifold structure on the open subset `discBundleOpens` comes from that of the
+ambient total space. Without this priority, the search for it, next to the local charted space
+on the zero set, first goes through the instances for `minSmoothness ℝ n`, at more than half of
+the default limit of the instance search. -/
+attribute [local instance high] TopologicalSpace.Opens.instIsManifoldSubtypeMem
+
 /-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
 local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
 
