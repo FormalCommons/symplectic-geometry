@@ -907,7 +907,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
                 p).toContinuousLinearMap +
             (ContinuousLinearMap.toSpanSingleton ℝ
               (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
-              (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm (α.val p.1)).comp
+              ((RoughForm.evalL α.val p.1).comp
                 ((ContinuousLinearMap.fst ℝ _ _).comp
                   (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                     p).toContinuousLinearMap))) +
