@@ -3080,29 +3080,26 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   its use in the proof of Theorem 8.5.
 - **Issue:** #16188.
 
-### Constants of the quadratic shape need a small γ
+### Constants of the quadratic shape under an explicit bound on γ
 
 - **Kind:** `difference`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
   §4.5, Remark 4.20.
-- **Error:** the remark offers `c = (1 + a)/2` and `b = γ(a - 1)/16` for the
-  quadratic shape `1 + b r + c r²/2` in the proof of Lemma 4.19, which needs
-  that shape to pass below `√(1 + a r²)` before `γ` and needs `b < 1`, with no
-  bound on `γ` in terms of `a`. For `a = 100` and `γ = 1/2`, the quadratic
-  shape at `γ` is about `8.86` while `√(1 + a γ²)` is about `5.10`, and
-  `b ≈ 3.09 > 1`. Lemma 4.19 itself is not affected, since a smaller `γ` gives
-  a stronger conclusion.
-- **Fix:** `quadratic_lt_sqrt_of_mul_sq_le` proves the remark's claim under
-  `γ (a + 1)² ≤ a - 1`, which also gives `b < 1`, with the counterexample above
-  as an `example` next to it; `exists_isConvexShapeAt_eq_linear_eq_sqrt` uses
-  the constants for `min γ ((a - 1)/(a + 1)²)` (both in
-  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
+- **Difference:** for the proof of Lemma 4.19, the remark takes
+  `c = (1 + a)/2` and `b = γ(a - 1)/16` in the quadratic shape
+  `1 + b r + c r²/2`, which must lie below `√(1 + a r²)` at `r = γ`, with
+  `b < 1`, and asks for `γ` to be small enough without saying how small.
+  The library makes this explicit: `quadratic_lt_sqrt_of_mul_sq_le` proves
+  the first under `γ (a + 1)² ≤ a - 1`, a bound that also gives `b < 1`, and
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt` applies it to
+  `min γ ((a - 1)/(a + 1)²)` (both in
+  `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`). Some bound
+  is needed: for `a = 100` and `γ = 1/2` the quadratic shape at `γ` is about
+  `8.86` while `√(1 + a γ²)` is about `5.10`, as the `example` next to
+  `quadratic_lt_sqrt_of_mul_sq_le` checks, and `b ≈ 3.09 > 1`. Lemma 4.19 is
+  unaffected, since a smaller `γ` gives a stronger conclusion.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: Remark 4.20 and the proof of Lemma 4.19.
-  There the remark asks for `γ` to be sufficiently small, which the text
-  above does not mention; so no error of the book is claimed here, and the
-  hypothesis `γ (a + 1)² ≤ a - 1` of `quadratic_lt_sqrt_of_mul_sq_le` is an
-  explicit form of that condition.
 - **Issue:** #6628.
 
 ### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
