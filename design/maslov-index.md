@@ -229,11 +229,10 @@ and pairs).
   from the graph chart `ℒ.graphYChart`: every point of `ℒ ι` is `W • V₁ ι`
   for some unitary `W` (`MulAction.exists_smul_eq`), and on the open set
   `W • graphYChart.source` the section sends `Λ` to
-  `W * ℒ.unitaryOfFrame (isLagrangian_range_fromRows_one hS)`. Here
+  `W * ℒ.graphYUnitary S`, continuous by `ℒ.continuous_graphYUnitary`. Here
   `S : selfAdjoint (Matrix ι ι ℝ)` is the `graphYChart` value of `W⁻¹ • Λ`,
-  and `hS := isHermitian_iff_isSymm.1 S.property` is its symmetry, since the
-  chart takes values in `selfAdjoint`; the Lagrangian frame `fromRows S 1`
-  (complex frame $S+i$) spans $\{x=Sy\}$. Tau Ceti's
+  and `ℒ.graphYUnitary S` is `unitaryOfFrame` of the Lagrangian frame
+  `fromRows S 1` (complex frame $S+i$), which spans $\{x=Sy\}$. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers` makes the trivializations,
   `TauCeti.hasHomotopyLiftingProperty_of_exists_trivialization` gives the
   homotopy lifting property, and
