@@ -889,7 +889,7 @@ theorem contMDiffOn_complexSliceMap (C : LieComplexification I G IC Gc)
     C.contMDiff_expI.comp L₁.contMDiff
   have hb : ContMDiff 𝓘(ℝ, K × K × S) IC ∞ fun p ↦
       C.toHom (mulInvariantExp (I := I) (G := G) (L₂ p : GroupLieAlgebra I G)) :=
-    C.toHom.contMDiff_toFun.comp (contMDiff_mulInvariantExp.comp L₂.contMDiff)
+    C.toHom.contMDiff_toFun.comp L₂.contMDiff.mulInvariantExp
   have hσ : ContMDiffOn 𝓘(ℝ, K × K × S) I' ∞ (fun p ↦ e.chart.symm (P p))
       {p | (p.2.2 : TangentSpace I' x) ∈ e.chart.target} :=
     e.contMDiffOn_chart_symm.comp P.contMDiff.contMDiffOn fun _ hp ↦ hp
