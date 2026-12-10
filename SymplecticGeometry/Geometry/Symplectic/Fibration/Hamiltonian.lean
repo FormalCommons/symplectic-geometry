@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
+import SymplecticGeometry.Topology.Path
 
 /-!
 # Hamiltonian connections and Hamiltonian fibrations
@@ -224,8 +225,7 @@ theorem exists_loop_at_and_exists_mem_hamiltonianGroup_iff [PreconnectedSpace B]
           ⇑φ = hD.parallelTransportIn (A.trivAt b₀) (A.trivAt b₀) δ 0 1) := by
   -- A smooth path `p` from `b₀` to `γ 0`.
   obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_curve (I := IB) (n := ⊤) b₀ (γ 0)
-  let p : Path b₀ (γ 0) :=
-    ⟨⟨fun t ↦ c t, hc.continuous.comp continuous_subtypeVal⟩, hc₀ 0 le_rfl, hc₁ 1 le_rfl⟩
+  let p : Path b₀ (γ 0) := Path.ofLine hc.continuous.continuousOn (hc₀ 0 le_rfl) (hc₁ 1 le_rfl)
   have hb₀ : c 0 ∈ (A.trivAt b₀).baseSet := by
     rw [hc₀ 0 le_rfl]; exact A.mem_baseSet_trivAt b₀
   have hb₁ : c 1 ∈ (A.trivAt b).baseSet := by rwa [hc₁ 1 le_rfl]
@@ -236,7 +236,7 @@ theorem exists_loop_at_and_exists_mem_hamiltonianGroup_iff [PreconnectedSpace B]
   -- the two holonomies.
   have hPS := hS.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA hc hb₀ hb₁
   refine ⟨p, δ, hδ, hδp, hδ0.trans (hc₀ 0 le_rfl),
-    fun hg hr ↦ hδH (congrFun (Path.coe_mk_mk ..)) hg hr,
+    fun hg hr ↦ hδH (Path.ofLine_apply _ _ _) hg hr,
     (SmoothForm.exists_mem_hamiltonianGroup_coe_eq_iff_of_comp_eq hPS (funext fun v ↦ ?_)).symm⟩
   rw [comp_apply, comp_apply, coe_parallelTransportInDiffeomorph, hδT]
 
