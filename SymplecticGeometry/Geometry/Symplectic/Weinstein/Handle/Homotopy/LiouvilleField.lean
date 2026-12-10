@@ -32,8 +32,8 @@ starts at `X`, stays equal to `X` off a compact subset of `U`, and ends equal to
 provided that `f` has a good normal form at `p`: a Morse–Bott chart (in particular a Morse chart)
 or a birth–death chart. These are steps 1 and 2 of the proof of Lemma 12.9 of
 [CieliebakEliashberg2012], for an isotropic submanifold that is a point. The book's lemma, for an
-isotropic submanifold of any dimension and with the field equal to `(1 - t) X + t X'` near the
-compact set at every time `t`, is not proved here.
+isotropic submanifold of positive dimension on which the fields differ, and with the field equal
+to `(1 - t) X + t X'` near a given compact subset at every time `t`, is not proved here.
 
 The proof follows the book. In a chart `e` at `p`, the difference `X' - X` is the Hamiltonian
 field of a function `H` with `H p = 0` and `|H| ≤ A ‖z‖ ‖Df̃‖`

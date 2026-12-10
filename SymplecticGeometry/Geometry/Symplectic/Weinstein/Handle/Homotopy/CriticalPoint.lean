@@ -175,7 +175,8 @@ Weinstein homotopy with the form fixed, supported in a compact subset of `U`, en
 `(X', f')` near `p`, and keeps `f` if `f' = f` on `U`
 (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`). This is the
 hyperbolic case of Proposition 12.12 of [CieliebakEliashberg2012] for a local structure with the
-same form.
+same form. Unlike the book, it does not say that the zero at `p` stays hyperbolic, and has no
+clause on stable manifolds.
 
 If `f' = f` on `U`, moving the field alone is enough
 (`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`). Otherwise,

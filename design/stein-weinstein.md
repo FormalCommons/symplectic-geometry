@@ -15584,7 +15584,9 @@ contact structure). These are the numbers that
 functions there (its Definition 11.10 and Remark 11.11 (ii)), so the
 nondegeneracy assumed above is the book's case, and the pointwise form of
 isotropy, for every `C¹` map into the stable set, gives the contact
-isotropy at every regular level. No difference was found. The stable
+isotropy at every regular level. The comparison found the differences
+that `ERRATA.md` records in *Cieliebak–Eliashberg's Proposition 11.9 for
+the stable space only*. The stable
 manifold theorem is the one that Tau Ceti proves after Chicone and
 Coppel.
 
@@ -15777,8 +15779,10 @@ cobordisms) for `Cobordism.lean`; §12.3, the extension `Ŷ` of a field
 on an isotropic submanifold, with Lemma 12.8 (i), for `Model.lean`, where
 `L = ℝᵏ` and `Y = -q` give `modelHandleField k m`; and Proposition 9.19
 with the discussion after Lemma 11.13 for `Attachment.lean`, whose
-theorem the book does not state as a numbered result. No difference was
-found. The attachment theorem is
+theorem the book does not state as a numbered result. The comparison
+found the differences that `ERRATA.md` records in *Cieliebak–Eliashberg's
+Proposition 9.19 and §11.4 inside one Weinstein manifold*. The attachment
+theorem is
 the Weinstein form of the handle-attachment theorem of Morse theory
 (Milnor, *Morse Theory*, §3).
 

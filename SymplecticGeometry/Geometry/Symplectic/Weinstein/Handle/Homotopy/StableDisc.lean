@@ -35,19 +35,22 @@ near `Δ`, and whose functions keep their values on that compact set in the `ε`
 same critical points as `f`.
 
 This is the case of Proposition 12.14 of [CieliebakEliashberg2012] in which the local structure
-already has the form `ω`, so that no Moser step is needed. For a local form `ω'` on `U`, the file
+already has the form `ω`, so that no Moser step is needed. Unlike the book, it asks the
+structures to agree on an open `N ∋ p`, and keeps the homotopy fixed only near a compact subset
+of `N`, not on the whole set where they agree. For a local form `ω'` on `U`, the file
 also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of any given closed
 subset of `N`, that pulls `ω'` back to `ω` near `Δ` and keeps the field
 equal to `X` along `Δ`. Finally, it pulls a whole local structure `(ω', X', f')` back along that
 diffeotopy, to one with the form `ω` near `Δ` that meets the hypotheses of the first result.
 
-The last theorem puts these together into Proposition 12.14 itself, for a local structure
+The last theorem puts these together into Proposition 12.14, for a local structure
 `(ω', X', f')` whose form is any closed two-form on `U` that agrees with `ω` on an open `N`
 around `ι '' sphere 0 1 ∪ {p}`, has the same pullback along `ι` and stays nondegenerate along `Δ`
 on the segment from `ω|U`: a Weinstein homotopy from `(ω, X, f)`, fixed off a compact subset of
 `U` and near `ι '' sphere 0 1 ∪ {p}` and any given compact subset of `N`, that ends equal to
 `(ω', X', f')` near `Δ`, with the same control of the functions and of their critical points,
-and with fixed form when `ω' = ω|U`.
+and with fixed form when `ω' = ω|U`. Unlike the book, it asks the structures to agree on `N`,
+and keeps the homotopy fixed only near `ι '' sphere 0 1 ∪ {p}` and a compact subset of `N`.
 
 ## Main results
 
@@ -77,7 +80,8 @@ on `N` it equals `X`. The proof then has two steps:
    values in the thickening, so that the compact set it moves stays there;
 2. the function, with the field of step 1 fixed:
    `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`
-   (Proposition 9.23 of the book, along a disc), on the open set of step 1 intersected with `N`.
+   (the proof of Proposition 9.23 (a) of the book, along a disc), on the open set of step 1
+   intersected with `N`.
 
 They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`, at
 barriers of regular values of `f` above the thickening; it also keeps every regular value of `f`

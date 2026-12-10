@@ -2915,15 +2915,10 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   stable half-discs of Lemma 9.35 that its proof uses, are neither in the
   library nor in `design/stein-weinstein.md` (issue 18g of that design):
   the half-disc is a centre-stable manifold of a degenerate zero, which
-  neither Mathlib nor Tau Ceti provides. The book's Weinstein structures
-  are Morse (Definition 11.10), with birth–death points allowed only along
-  homotopies (Remark 11.11 (ii)), while `IsWeinsteinStructure`
-  (`Weinstein/Basic.lean`) allows them in every structure. The library
-  removes them instead, with the form fixed, by perturbing the field and
-  the function near each one
-  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`
-  and `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse`,
-  `Handle/Homotopy/BirthDeath.lean`), a step that the book does not need.
+  neither Mathlib nor Tau Ceti provides. That `IsWeinsteinStructure`
+  allows birth–death points, which the book's Definition 11.10 excludes,
+  and that the library removes them instead, is recorded in item 1 of
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: Lemma 9.35, Definition 11.10,
   Remark 11.11, Proposition 12.12 and its proof.
@@ -2948,7 +2943,10 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`,
   keeps the function when `f' = f` on `U`, so a local structure with
   another form and the same function is reached with the function fixed
-  neither in the library nor in `design/stein-weinstein.md`. (The
+  neither in the library nor in `design/stein-weinstein.md`. The
+  fixed-form version, which `CriticalPoint.lean` also credits as the
+  hyperbolic case of the proposition, likewise does not say that the zero
+  stays hyperbolic and has no clause (iv). (The
   hypothesis that `p` is the only zero of `X` in `U` is implicit in the
   book: its (ii) at `t = 0` says so of `V_loc`.)
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
@@ -3001,8 +2999,9 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   domain. The attachment theorem,
   `IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq`
   (`Handle/Attachment.lean`), moves along the orbits, by a diffeomorphism
-  of the whole manifold that fixes `{f ≤ a}`, any sublevel `{g ≤ 0}` around
-  the lower domain and the stable sets onto `{f ≤ b}`. It fixes the stable
+  of the whole manifold that fixes `{f ≤ a}` and the stable sets pointwise
+  and carries any sublevel `{g ≤ 0}` around the lower domain and the stable
+  sets onto `{f ≤ b}`. It fixes the stable
   sets pointwise, where Proposition 9.19 fixes a neighbourhood of the
   skeleton, so it is not comparable with that proposition. No handle is
   glued to a domain, and no framing is taken; the converse of
