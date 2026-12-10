@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Sym.Card
 import Mathlib.Tactic.Ring
+import TauCeti.Data.Nat.Choose.Basic
 
 /-!
 # Counting unordered pairs
@@ -35,14 +36,13 @@ theorem card_sum_sym2_subtype_ne_add_one {σ : Type*} [Fintype σ] [DecidableEq 
     rw [card_subtype_compl, card_subtype_eq]
     have := card_pos_iff.2 ⟨a⟩
     omega
-  rw [card_sum, Sym2.card, Sym2.card, hσ, Nat.choose_succ_succ (_ + 1), Nat.choose_one_right]
+  rw [card_sum, Sym2.card, Sym2.card, hσ, Nat.succ_choose_two (_ + 1)]
   ring
 
 /-- Twice the cardinality of `σ ⊕ Sym2 σ` is `n ^ 2 + 3 n`, `n = card σ`. -/
 theorem two_mul_card_sum_sym2 (σ : Type*) [Fintype σ] :
     2 * card (σ ⊕ Sym2 σ) = card σ ^ 2 + 3 * card σ := by
-  rw [card_sum, Sym2.card, Nat.choose_two_right, Nat.add_sub_cancel, Nat.mul_add,
-    Nat.mul_div_cancel' ((Nat.even_mul_succ_self _).two_dvd.trans (by rw [Nat.mul_comm]))]
+  rw [card_sum, Sym2.card, Nat.mul_add, Nat.two_mul_choose_two, Nat.add_sub_cancel]
   ring
 
 end Fintype
@@ -71,7 +71,7 @@ the `n` pairs `s(a, i)` are left out of the `(n + 1).choose 2` pairs. -/
 theorem card_subtype_notMem [Fintype α] [DecidableEq α] (a : α) :
     Fintype.card {z : Sym2 α // a ∉ z} = (Fintype.card α).choose 2 := by
   rw [Fintype.card_subtype_compl, Fintype.card_congr (equivSubtypeMem a).symm, Sym2.card,
-    Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_sub_cancel_left]
+    Nat.succ_choose_two, Nat.add_sub_cancel]
 
 end Sym2
 
