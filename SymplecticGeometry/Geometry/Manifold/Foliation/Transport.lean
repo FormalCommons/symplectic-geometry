@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Foliation.Leaf
+public import TauCeti.Geometry.Manifold.Foliation.Chart
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.LineMap
 import SymplecticGeometry.Geometry.Manifold.Distribution.FlatChart
 import SymplecticGeometry.Geometry.Manifold.Foliation.Constancy
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Transport along the leaves of a foliation
@@ -19,30 +16,22 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 Let `𝓕` be a smooth foliation of rank `k` of a boundaryless finite-dimensional manifold `M`
 modelled on `E`. This file studies how points move along the leaves of `𝓕`.
 
-Its first result is the existence of foliated charts
-(`TauCeti.Foliation.exists_foliatedChart`): for normed spaces `F₁`, `F₂` of dimensions `k` and
-`dim E - k`, every point `x` has an open neighbourhood `U` with a diffeomorphism `Ψ` onto the
-product `ball 0 1 ×ˢ ball 0 1` of the open unit balls of `F₁` and `F₂`, with `Ψ x = 0`, whose
-derivative carries the tangent spaces of `𝓕` onto the vectors with second component `0`, and such
-that two points of `U` with the same second coordinate lie on the same leaf. The sets of `U` on
-which the second coordinate is constant are the plaques of the chart.
-
-The chart is the flat partial diffeomorphism of
-`TauCeti.IsInvolutiveDistribution.exists_flatPartialDiffeomorph` (a form of the Frobenius theorem),
-restricted to the preimage of the product of balls by
-`PartialDiffeomorph.exists_diffeomorph_ball_prod_ball`, as in the proof of
-`TauCeti.SmoothForm.exists_isCharacteristicSubmersion`. Two points of a plaque are joined by the
-preimage of the segment between their images, a curve tangent to `𝓕` (the segment argument of
-Tau Ceti's `TauCeti.Foliation.sameLeaf_ofSubmodule_iff`, read through the chart), so
-`TauCeti.Foliation.sameLeaf_of_contMDiffOn_of_tangent` puts them on one leaf
-(`TauCeti.Foliation.sameLeaf_symm_of_segment_subset`).
+Its local tool is Tau Ceti's notion of a foliation chart, `TauCeti.Foliation.IsFoliationChart`,
+whose plaques lie in leaves (`TauCeti.Foliation.IsFoliationChart.sameLeaf_of_snd_eq`). Tau Ceti's
+`TauCeti.Foliation.exists_isFoliationChart` puts every point in the source of one when the model
+`I` is boundaryless; `TauCeti.Foliation.exists_isFoliationChart_of_boundarylessManifold` does so
+when only `M` is, from the flat partial diffeomorphism of
+`TauCeti.IsInvolutiveDistribution.exists_flatPartialDiffeomorph` (a form of the Frobenius theorem)
+and Tau Ceti's `TauCeti.Foliation.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd`. The second
+coordinate of such a chart is a transverse coordinate of `𝓕`
+(`TauCeti.Foliation.exists_transverseCoordinate`).
 
 The file then shows that leaves can be followed smoothly
 (`TauCeti.Foliation.SameLeaf.exists_transport`): if `x` and `y` lie on one leaf, a map `φ`,
 smooth near `x`, sends `x` to `y` and every nearby point `z` to a point of the leaf of `z`. In a
-flat chart, translating the image by a vector with second component `0` moves two points of the
-same plaque into each other. Along a curve tangent to `𝓕`, the second coordinate in a flat chart
-has derivative `0`, so it is constant on a piece of the curve near each parameter
+foliation chart, translating the image by a vector with second component `0` moves two points of
+the same plaque into each other. Along a curve tangent to `𝓕`, the second coordinate in a
+foliation chart has derivative `0`, so it is constant on a piece of the curve near each parameter
 (`TauCeti.Foliation.apply_eq_of_contMDiffOn_of_tangent`); composing such translations and using
 that `[0, 1]` is connected (`IsPreconnected.induction₂'`) handles one curve, and Tau Ceti's
 `TauCeti.Foliation.sameLeaf_le` handles chains of curves. It follows that the union of the leaves
@@ -53,14 +42,13 @@ carried back into the open set by such a map, and so are the points near it.
 
 * `TauCeti.Foliation.rank_le_finrank`: the rank of a foliation is at most the dimension of the
   model space.
-* `TauCeti.Foliation.exists_foliatedChart`: a foliated chart of `𝓕` around any point, onto the
-  product of the unit balls of `F₁` and `F₂`.
-* `TauCeti.Foliation.exists_transverseCoordinate`: the second coordinate of a foliated chart, a
+* `TauCeti.Foliation.IsFoliationChart.snd_mfderiv_apply_eq_zero_iff`: in a foliation chart, a
+  tangent vector lies in the tangent space of the foliation exactly when its image is horizontal.
+* `TauCeti.Foliation.exists_isFoliationChart_of_boundarylessManifold`: a foliation chart around
+  any point of a boundaryless manifold.
+* `TauCeti.Foliation.exists_transverseCoordinate`: the second coordinate of a foliation chart, a
   map to `F₂` that is smooth near `x`, whose derivative has kernel the tangent space of `𝓕`, and
   whose fibres near `x` lie in leaves.
-* `TauCeti.Foliation.sameLeaf_symm_of_segment_subset`: in a flat partial diffeomorphism, the
-  preimages of the ends of a segment in its target with constant second component lie on one
-  leaf.
 * `TauCeti.Foliation.SameLeaf.exists_transport`: smooth local transport along a leaf.
 * `TauCeti.Foliation.isOpen_saturation`: the saturation of an open set is open.
 
@@ -95,86 +83,70 @@ theorem rank_le_finrank (𝓕 : Foliation I n M k) (x : M) : k ≤ finrank 𝕜 
 
 end Rank
 
+section Chart
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {n m : ℕ∞ω} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I (n + 1) M] {k : ℕ} {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
+  [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
+
+/-- At a point `y` of the source of a foliation chart `φ`, a tangent vector `v` lies in the tangent
+space of the foliation exactly when `dφ_y v` is horizontal. -/
+theorem IsFoliationChart.snd_mfderiv_apply_eq_zero_iff {𝓕 : Foliation I n M k}
+    {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) m} (hφ : 𝓕.IsFoliationChart φ)
+    (hm : m ≠ 0) {y : M} (hy : y ∈ φ.source) (v : TangentSpace I y) :
+    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y := by
+  have h := hφ.map_mfderiv_distribution y hy
+  obtain ⟨e, he⟩ := φ.isInvertible_mfderiv hm hy
+  constructor
+  · intro hv
+    have hv' : (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap v ∈
+        (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap := by
+      rw [h]
+      exact hv
+    obtain ⟨w, hw, hwv⟩ := hv'
+    rw [← he] at hwv
+    exact e.injective hwv ▸ hw
+  · intro hv
+    have hv' := Submodule.mem_map_of_mem (f := (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y).toLinearMap) hv
+    rw [h] at hv'
+    exact hv'
+
+end Chart
+
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] [BoundarylessManifold I M] {k : ℕ}
   {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁]
   [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂]
 
-omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] [FiniteDimensional ℝ F₁]
-  [FiniteDimensional ℝ F₂] in
-/-- Let `Φ` be a partial diffeomorphism into `F₁ × F₂` whose derivative sends no tangent vector
-outside the tangent spaces of `𝓕` to a vector with second component `0`. If the segment between
-two points `p`, `q` with the same second component lies in the target of `Φ`, then `Φ.symm p` and
-`Φ.symm q` lie on the same leaf of `𝓕`: the preimage of the segment is a curve tangent to `𝓕`. -/
-theorem sameLeaf_symm_of_segment_subset {𝓕 : Foliation I ∞ M k}
-    {Φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞}
-    (hflat : ∀ y ∈ Φ.source, ∀ v : TangentSpace I y,
-      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y v).2 = 0 → v ∈ 𝓕.distribution y)
-    {p q : F₁ × F₂} (hpq : segment ℝ p q ⊆ Φ.target) (h : p.2 = q.2) :
-    𝓕.SameLeaf (Φ.symm p) (Φ.symm q) := by
-  have hpq' : (q - p).2 = 0 := by simp [h]
-  let ℓ : ℝ → F₁ × F₂ := AffineMap.lineMap p q
-  have hℓ : MapsTo ℓ (Icc 0 1) Φ.target := fun _ ht ↦ hpq (lineMap_mem_segment ℝ p q ht)
-  let γ : ℝ → M := Φ.symm ∘ ℓ
-  have hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (Icc 0 1) :=
-    (Φ.symm.contMDiffOn.comp_lineMap hpq).of_le (by simp)
-  have htan (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      curveVelocityWithin I γ (Icc 0 1) t ∈ 𝓕.distribution (γ t) := by
-    have hγt : γ t ∈ Φ.source := Φ.map_target (hℓ ht)
-    have hU' : UniqueDiffWithinAt ℝ (Icc (0 : ℝ) 1) t := uniqueDiffOn_Icc zero_lt_one t ht
-    refine hflat _ hγt _ ?_
-    rw [← curveVelocityWithin_map (Φ.mdifferentiableAt (by simp) hγt) hU'
-      ((hγ t ht).mdifferentiableWithinAt one_ne_zero), curveVelocityWithin_eq_derivWithin,
-      derivWithin_congr (f₁ := Φ ∘ γ) (f := ℓ) (fun s hs ↦ Φ.right_inv (hℓ hs))
-        (Φ.right_inv (hℓ ht))]
-    rw [AffineMap.hasDerivWithinAt_lineMap.derivWithin hU']
-    exact hpq'
-  have h01 := sameLeaf_of_contMDiffOn_of_tangent hγ htan (left_mem_Icc.2 zero_le_one)
-    (right_mem_Icc.2 zero_le_one)
-  simpa [γ, ℓ] using h01
+/-- **Foliation charts on a boundaryless manifold.** Let `𝓕` be a smooth foliation of rank `k` of a
+boundaryless manifold modelled on `E`, and let `F₁`, `F₂` be normed spaces with `dim F₁ = k` and
+`dim E = k + dim F₂`. Every point `x` lies in the source of a foliation chart of `𝓕` into
+`F₁ × F₂` whose target is a ball centred at the image of `x`.
 
-/-- **Foliated charts.** Let `𝓕` be a smooth foliation of rank `k` of a boundaryless manifold
-modelled on `E`, and let `F₁`, `F₂` be normed spaces with `dim F₁ = k` and `dim E = k + dim F₂`.
-Every point `x` has an open neighbourhood `U` with a diffeomorphism `Ψ` from `U` onto the product
-of the open unit balls of `F₁` and `F₂`, such that
-* `Ψ x = 0`;
-* at every `u ∈ U`, a tangent vector `v` lies in the tangent space of `𝓕` exactly when the second
-  component of `dΨ_u v` is `0`;
-* two points of `U` whose images under `Ψ` have the same second component lie on the same leaf
-  of `𝓕`. -/
-theorem exists_foliatedChart (𝓕 : Foliation I ∞ M k) (h₁ : finrank ℝ F₁ = k)
+Tau Ceti's `TauCeti.Foliation.exists_isFoliationChart` asks the model `I` to be boundaryless;
+here only the manifold is. -/
+theorem exists_isFoliationChart_of_boundarylessManifold (𝓕 : Foliation I ∞ M k)
+    (h₁ : finrank ℝ F₁ = k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) (x : M) :
-    ∃ (U : Opens M) (hxU : x ∈ U) (Ψ : U ≃ₘ^∞⟮I, 𝓘(ℝ, F₁ × F₂)⟯
-        (⟨Metric.ball 0 1 ×ˢ Metric.ball 0 1, Metric.isOpen_ball.prod Metric.isOpen_ball⟩ :
-          Opens (F₁ × F₂))),
-      (Ψ ⟨x, hxU⟩ : F₁ × F₂) = 0 ∧
-      (∀ (u : U) (v : TangentSpace I u),
-        (mfderiv I 𝓘(ℝ, F₁ × F₂) (fun u ↦ (Ψ u : F₁ × F₂)) u v).2 = 0 ↔
-          v ∈ 𝓕.distribution u) ∧
-      ∀ u u' : U, (Ψ u : F₁ × F₂).2 = (Ψ u' : F₁ × F₂).2 → 𝓕.SameLeaf u u' := by
-  obtain ⟨Φ, hx, h0, hball, hflat⟩ :=
+    ∃ (φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞) (r : ℝ),
+      𝓕.IsFoliationChart φ ∧ x ∈ φ.source ∧ 0 < r ∧ φ.target = Metric.ball (φ x) r := by
+  obtain ⟨Φ, hx, -, -, hflat⟩ :=
     𝓕.isInvolutiveDistribution.exists_flatPartialDiffeomorph 𝓕.isContMDiffDistribution h₁ h₂ x
-  obtain ⟨U, hxU, Ψ, hΨ0, hUΨ⟩ := Φ.exists_diffeomorph_ball_prod_ball hx h0 hball
-  have hΨ (u : U) : (Ψ u : F₁ × F₂) = Φ u := (hUΨ u).2
-  have huΦ (u : U) : (u : M) ∈ Φ.source ∧ Φ u ∈ Metric.ball 0 1 ×ˢ Metric.ball 0 1 :=
-    ⟨(hUΨ u).1, hΨ u ▸ (Ψ u).property⟩
-  have hVt : Metric.ball (0 : F₁) 1 ×ˢ Metric.ball (0 : F₂) 1 ⊆ Φ.target :=
-    (ball_prod_same (0 : F₁) (0 : F₂) 1).symm ▸ hball
-  refine ⟨U, hxU, Ψ, hΨ0, fun u v ↦ ?_, fun u u' huu' ↦ ?_⟩
-  · -- `Ψ` is `Φ` on `U`, read in the tangent spaces of `F₁ × F₂`.
-    have hcomp := mfderiv_comp_subtype_val_apply (I := 𝓘(ℝ, F₁ × F₂)) (f := Φ) v
-    rw [show (Φ ∘ Subtype.val : U → F₁ × F₂) = fun u ↦ (Ψ u : F₁ × F₂) from
-      funext fun u ↦ (hΨ u).symm] at hcomp
-    rw [hcomp]
-    exact hflat u (huΦ u).1 v
-  -- The segment from `Φ u` to `Φ u'` lies in the product of balls, and is flat.
-  have hseg : segment ℝ (Φ u) (Φ u') ⊆ Φ.target :=
-    (((convex_ball (0 : F₁) 1).prod (convex_ball (0 : F₂) 1)).segment_subset (huΦ u).2
-      (huΦ u').2).trans hVt
-  have h := sameLeaf_symm_of_segment_subset (fun y hy v ↦ (hflat y hy v).1) hseg
-    (by simp only [← hΨ, huu'])
-  simpa [Φ.left_inv (huΦ u).1, Φ.left_inv (huΦ u').1] using h
+  have hΦ (y : M) (hy : y ∈ Φ.source) :
+      (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap =
+        LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
+    obtain ⟨e, he⟩ := Φ.isInvertible_mfderiv (by simp) hy
+    ext w
+    refine ⟨fun ⟨v, hv, hvw⟩ ↦ hvw ▸ (hflat y hy v).2 hv, fun hw ↦ ?_⟩
+    obtain ⟨v, rfl⟩ := e.surjective w
+    refine ⟨v, (hflat y hy v).1 ?_, by simp [← he]⟩
+    rw [← he]
+    exact hw
+  obtain ⟨φ, r, hφ, hxφ, hr, ht, -, -⟩ :=
+    𝓕.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd Φ hΦ hx
+  exact ⟨φ, r, hφ, hxφ, hr, ht⟩
 
 /-- **Transverse coordinates of a foliation.** Let `𝓕` be a smooth foliation of rank `k` of a
 boundaryless manifold modelled on `E`, and let `F₂` be a normed space with
@@ -183,38 +155,26 @@ smooth at every point of `V`, such that
 * at every `z ∈ V`, the kernel of `dψ_z` is the tangent space of `𝓕`;
 * two points of `V` with the same image under `ψ` lie on the same leaf of `𝓕`.
 
-The map `ψ` is the second coordinate of a foliated chart (`exists_foliatedChart`), extended by
-`0` outside its domain. -/
+The map `ψ` is the second coordinate of a foliation chart
+(`exists_isFoliationChart_of_boundarylessManifold`). -/
 theorem exists_transverseCoordinate (𝓕 : Foliation I ∞ M k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) (x : M) :
     ∃ (V : Opens M) (ψ : M → F₂), x ∈ V ∧ (∀ z ∈ V, ContMDiffAt I 𝓘(ℝ, F₂) ∞ ψ z) ∧
       (∀ z ∈ V, ∀ v : TangentSpace I z,
         mfderiv I 𝓘(ℝ, F₂) ψ z v = 0 ↔ v ∈ 𝓕.distribution z) ∧
       ∀ z ∈ V, ∀ z' ∈ V, ψ z = ψ z' → 𝓕.SameLeaf z z' := by
-  classical
-  obtain ⟨V, hxV, Ψ, -, hflat, hleaf⟩ := 𝓕.exists_foliatedChart
+  obtain ⟨φ, -, hφ, hx, -, -⟩ := 𝓕.exists_isFoliationChart_of_boundarylessManifold
     (F₁ := EuclideanSpace ℝ (Fin k)) (F₂ := F₂) finrank_euclideanSpace_fin h₂ x
-  let Ψ' : V → EuclideanSpace ℝ (Fin k) × F₂ := fun w ↦ Ψ w
-  let ψ : M → F₂ := fun z ↦ if h : z ∈ V then (Ψ' ⟨z, h⟩).2 else 0
-  have hψV : ψ ∘ Subtype.val = fun w ↦ (Ψ' w).2 :=
-    funext fun w ↦ by simp [ψ, w.property]
-  have hΨ : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin k) × F₂) ∞ Ψ' :=
-    contMDiff_subtypeVal.comp Ψ.contMDiff
-  have hψ (z : V) : ContMDiffAt I 𝓘(ℝ, F₂) ∞ ψ z := by
-    have : ContMDiffAt I 𝓘(ℝ, F₂) ∞ (fun w ↦ (Ψ' w).2) z :=
-      contDiff_snd.contMDiff.contMDiffAt.comp z (hΨ z)
-    rw [← hψV] at this
-    exact contMDiffAt_subtype_iff.1 this
-  refine ⟨V, ψ, hxV, fun z hz ↦ hψ ⟨z, hz⟩, fun z hz v ↦ ?_, fun z hz z' hz' h ↦
-    hleaf ⟨z, hz⟩ ⟨z', hz'⟩ (by simpa [ψ, hz, hz'] using h)⟩
-  -- On `V`, the derivative of `ψ` is the second component of that of the chart.
-  have e : mfderiv I 𝓘(ℝ, F₂) ψ z v = (mfderiv I 𝓘(ℝ, EuclideanSpace ℝ (Fin k) × F₂) Ψ' ⟨z, hz⟩ v :
-      EuclideanSpace ℝ (Fin k) × F₂).2 := by
-    refine (mfderiv_comp_subtype_val_apply (U := V) (f := ψ) (x := ⟨z, hz⟩) v).symm.trans ?_
-    rw [hψV]
-    exact ((hΨ ⟨z, hz⟩).mdifferentiableAt (by simp)).mvfderiv_snd_apply v
-  rw [e]
-  exact hflat ⟨z, hz⟩ v
+  refine ⟨⟨φ.source, φ.open_source⟩, fun z ↦ (φ z).2, hx, fun z hz ↦ ?_, fun z hz v ↦ ?_,
+    fun z hz z' hz' h ↦ hφ.sameLeaf_of_snd_eq (by simp) hz hz' h⟩
+  · exact contDiff_snd.contMDiff.contMDiffAt.comp z
+      (φ.contMDiffOn.contMDiffAt (φ.open_source.mem_nhds hz))
+  · -- The derivative of the second coordinate is the second component of that of the chart.
+    have e : mfderiv I 𝓘(ℝ, F₂) (fun z ↦ (φ z).2) z v =
+        (mfderiv I 𝓘(ℝ, EuclideanSpace ℝ (Fin k) × F₂) φ z v).2 :=
+      (φ.mdifferentiableAt (by simp) hz).mvfderiv_snd_apply v
+    rw [e]
+    exact hφ.snd_mfderiv_apply_eq_zero_iff (by simp) hz v
 
 omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] [FiniteDimensional ℝ F₁]
   [FiniteDimensional ℝ F₂] in
@@ -244,68 +204,56 @@ private theorem Transportable.trans {x y z : M} (hxy : Transportable 𝓕 x y)
 
 omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] [FiniteDimensional ℝ F₁]
   [FiniteDimensional ℝ F₂] in
-/-- In a flat partial diffeomorphism whose target contains the unit ball, two points of the
-preimage of the ball with the same second coordinate can be carried to each other: near `a`,
-translate the image by `Φ b - Φ a`. -/
-private theorem transportable_of_snd_eq {Φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞}
-    (hball : Metric.ball 0 1 ⊆ Φ.target)
-    (hflat : ∀ y ∈ Φ.source, ∀ v : TangentSpace I y,
-      (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y v).2 = 0 → v ∈ 𝓕.distribution y)
-    {a b : M} (ha : a ∈ Φ.source) (hb : b ∈ Φ.source) (ha' : Φ a ∈ Metric.ball 0 1)
-    (hb' : Φ b ∈ Metric.ball 0 1) (h : (Φ a).2 = (Φ b).2) : Transportable 𝓕 a b := by
-  set d := Φ b - Φ a
+/-- Two points of the source of a foliation chart with the same second coordinate can be carried
+to each other: near `a`, translate the image by `φ b - φ a`, which stays in one plaque. -/
+private theorem transportable_of_snd_eq {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞}
+    (hφ : 𝓕.IsFoliationChart φ) {a b : M} (ha : a ∈ φ.source) (hb : b ∈ φ.source)
+    (h : (φ a).2 = (φ b).2) : Transportable 𝓕 a b := by
+  set d := φ b - φ a
   have hd : d.2 = 0 := by simp [d, h]
-  let W : Set (F₁ × F₂) := Metric.ball 0 1 ∩ (· + d) ⁻¹' Metric.ball 0 1
+  let W : Set (F₁ × F₂) := φ.target ∩ (· + d) ⁻¹' φ.target
   have hW : IsOpen W :=
-    Metric.isOpen_ball.inter (Metric.isOpen_ball.preimage (continuous_id.add continuous_const))
-  have hV : IsOpen (Φ.source ∩ Φ ⁻¹' W) :=
-    Φ.isOpen_inter_preimage hW
-  refine ⟨Φ.source ∩ Φ ⁻¹' W, hV.mem_nhds ⟨ha, ha', by simpa [d] using hb'⟩,
-    fun z ↦ Φ.symm (Φ z + d), ?_, by simp [d, Φ.left_inv hb], fun z hz ↦ ?_⟩
-  · exact Φ.symm.contMDiffOn.comp ((contDiff_id.add contDiff_const).contMDiff.comp_contMDiffOn
-      (Φ.contMDiffOn.mono inter_subset_left)) fun z hz ↦ hball hz.2.2
-  · have hseg : segment ℝ (Φ z) (Φ z + d) ⊆ Φ.target :=
-      ((convex_ball (0 : F₁ × F₂) 1).segment_subset hz.2.1 hz.2.2).trans hball
-    have h := sameLeaf_symm_of_segment_subset hflat hseg (by simp [hd])
-    simpa [Φ.left_inv hz.1] using h
+    φ.open_target.inter (φ.open_target.preimage (continuous_id.add continuous_const))
+  refine ⟨φ.source ∩ φ ⁻¹' W,
+    (φ.contMDiffOn.continuousOn.isOpen_inter_preimage φ.open_source hW).mem_nhds
+      ⟨ha, φ.map_source ha, by simpa [d] using φ.map_source hb⟩,
+    fun z ↦ φ.symm (φ z + d), ?_, by simp [d, φ.left_inv hb], fun z hz ↦ ?_⟩
+  · exact φ.symm.contMDiffOn.comp ((contDiff_id.add contDiff_const).contMDiff.comp_contMDiffOn
+      (φ.contMDiffOn.mono inter_subset_left)) fun z hz ↦ hz.2.2
+  · exact hφ.sameLeaf_of_snd_eq (by simp) hz.1 (φ.map_target hz.2.2)
+      (by simp [φ.right_inv hz.2.2, hd])
 
 /-- Along a curve tangent to `𝓕`, each point can be carried to each nearby point of the curve and
-back: in a flat chart around it, the second coordinate is constant along the curve. -/
+back: in a foliation chart around it, the second coordinate is constant along the curve. -/
 private theorem eventually_transportable_curve (h₁ : finrank ℝ F₁ = k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) {γ : ℝ → M}
     (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (Icc 0 1))
     (htan : ∀ t ∈ Icc (0 : ℝ) 1, curveVelocityWithin I γ (Icc 0 1) t ∈ 𝓕.distribution (γ t))
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ∀ᶠ s in 𝓝[Icc 0 1] t, Transportable 𝓕 (γ t) (γ s) ∧ Transportable 𝓕 (γ s) (γ t) := by
-  obtain ⟨Φ, hx, h0, hball, hflat⟩ :=
-    𝓕.isInvolutiveDistribution.exists_flatPartialDiffeomorph 𝓕.isContMDiffDistribution h₁ h₂ (γ t)
-  have hO : IsOpen (Φ.source ∩ Φ ⁻¹' Metric.ball 0 1) :=
-    Φ.isOpen_inter_preimage Metric.isOpen_ball
-  have hγO : γ ⁻¹' (Φ.source ∩ Φ ⁻¹' Metric.ball 0 1) ∈ 𝓝[Icc 0 1] t :=
-    (hγ t ht).continuousWithinAt.preimage_mem_nhdsWithin (hO.mem_nhds ⟨hx, by simp [h0]⟩)
+  obtain ⟨φ, -, hφ, hx, -, -⟩ := 𝓕.exists_isFoliationChart_of_boundarylessManifold h₁ h₂ (γ t)
+  have hγO : γ ⁻¹' φ.source ∈ 𝓝[Icc 0 1] t :=
+    (hγ t ht).continuousWithinAt.preimage_mem_nhdsWithin (φ.open_source.mem_nhds hx)
   obtain ⟨δ, hδ, hδO⟩ := Metric.mem_nhdsWithin_iff.mp hγO
   set S := Metric.ball t δ ∩ Icc 0 1
-  -- The second coordinate of `Φ` has derivative `0` along `𝓕`, so it is constant along `γ`
+  -- The second coordinate of `φ` has derivative `0` along `𝓕`, so it is constant along `γ`
   -- on the convex set `S`.
-  have hsnd (y : M) (hy : y ∈ Φ.source) :
-      MDifferentiableAt I 𝓘(ℝ, F₂) (fun y ↦ (Φ y).2) y :=
-    (ContinuousLinearMap.snd ℝ F₁ F₂).mdifferentiableAt.comp y (Φ.mdifferentiableAt (by simp) hy)
-  have hconst (s : ℝ) (hs : s ∈ S) : (Φ (γ s)).2 = (Φ (γ t)).2 := by
-    have hker (y : M) (hy : y ∈ Φ.source) :
-        𝓕.distribution y ≤ (mfderiv I 𝓘(ℝ, F₂) (fun y ↦ (Φ y).2) y).ker :=
-      fun v hv ↦ by
-        rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
-        exact ((Φ.mdifferentiableAt (by simp) hy).mvfderiv_snd_apply v).trans ((hflat y hy v).2 hv)
-    exact apply_eq_of_contMDiffOn_of_tangent hsnd hker hγ
-      ((convex_ball t δ).inter (convex_Icc 0 1)) inter_subset_right (fun r hr ↦ (hδO hr).1)
-      (fun r hr ↦ htan r hr.2) hs ⟨Metric.mem_ball_self hδ, ht⟩
+  have hsnd (y : M) (hy : y ∈ φ.source) :
+      MDifferentiableAt I 𝓘(ℝ, F₂) (fun y ↦ (φ y).2) y :=
+    (ContinuousLinearMap.snd ℝ F₁ F₂).mdifferentiableAt.comp y (φ.mdifferentiableAt (by simp) hy)
+  have hker (y : M) (hy : y ∈ φ.source) :
+      𝓕.distribution y ≤ (mfderiv I 𝓘(ℝ, F₂) (fun y ↦ (φ y).2) y).ker := fun v hv ↦ by
+    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
+    exact ((φ.mdifferentiableAt (by simp) hy).mvfderiv_snd_apply v).trans
+      ((hφ.snd_mfderiv_apply_eq_zero_iff (by simp) hy v).2 hv)
   filter_upwards [inter_mem_nhdsWithin _ (Metric.ball_mem_nhds t hδ)] with s hs
   have hs' : s ∈ S := ⟨hs.2, hs.1⟩
-  have hst := hconst s hs'
-  have h0' : Φ (γ t) ∈ Metric.ball 0 1 := by simp [h0]
-  have hflat' := fun y hy v ↦ (hflat y hy v).1
-  exact ⟨transportable_of_snd_eq hball hflat' hx (hδO hs').1 h0' (hδO hs').2 hst.symm,
-    transportable_of_snd_eq hball hflat' (hδO hs').1 hx (hδO hs').2 h0' hst⟩
+  have hst : (φ (γ s)).2 = (φ (γ t)).2 :=
+    apply_eq_of_contMDiffOn_of_tangent hsnd hker hγ ((convex_ball t δ).inter (convex_Icc 0 1))
+      inter_subset_right (fun r hr ↦ hδO hr) (fun r hr ↦ htan r hr.2) hs'
+      ⟨Metric.mem_ball_self hδ, ht⟩
+  exact ⟨transportable_of_snd_eq hφ hx (hδO hs') hst.symm,
+    transportable_of_snd_eq hφ (hδO hs') hx hst⟩
 
 /-- The ends of a curve tangent to `𝓕` can be carried to each other, by connectedness of
 `[0, 1]`. -/
