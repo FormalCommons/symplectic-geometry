@@ -986,12 +986,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   and the two units at `q₀` only, at every order `n : WithTop ℕ∞`. The
   library uses it as it is.
   `Geometry/Manifold/VectorBundle/Cayley.lean` has `cayleyPathDomain`
-  above. That file imports only Mathlib's
-  `Geometry/Manifold/VectorBundle/Hom.lean`, Tau Ceti's
-  `Geometry/Symplectic/Cayley/Smooth.lean`,
-  `Topology/VectorBundle/Coordinates.lean`, and part 9's
-  `Geometry/Symplectic/Cayley/Domain.lean`; `Contractible.lean` imports
-  it. Then `hΦ` holds at
+  above, and `Contractible.lean` imports it. Then `hΦ` holds at
   each point of `univ ×ˢ O`: apply the lemma with parameter space
   `ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x)`, base map the bundle
   projection, `c` the time through `smoothTransition (1 - ·)`, `A` the value
@@ -1118,9 +1113,10 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   `y ↦ e.symm (b y) (v i)` along `b` (Tau Ceti's sections composed with `b`,
   which is $C^n$ at `y₀` as the projection of `hβ`) and Mathlib's
   `ContMDiffAt.clm_bundle_apply` along `b`; the module docstring credits that
-  proof, and that of `contMDiffAt_sectionAlong_flatL`. As for
-  the bundle Cayley lemma above, the library's lemma is removed if Tau Ceti
-  generalizes its own. In `Symplectic/Basic.lean`, `flat` becomes
+  proof, and that of `contMDiffAt_sectionAlong_flatL`. As was
+  done for the bundle Cayley lemma, now Tau Ceti's
+  `ContMDiffAt.cayleyPathFormula_hom_bundle`, the library's lemma is removed
+  if Tau Ceti generalizes its own. In `Symplectic/Basic.lean`, `flat` becomes
   `flatAt F (ω x)` (`flat_def`) and `contMDiff_flat` the case `b = id` of
   `contMDiffAt_sectionAlong_flatAt`, and `ofBilinearSection` takes its values from
   `alternatingMapOfBilin`, so that each chart argument is made once.

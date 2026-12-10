@@ -16,7 +16,8 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 Let `V` be a real vector bundle with model fibre `F`. For endomorphisms `A`, `B` of a fibre, Tau
 Ceti's Cayley path `TauCeti.cayleyPathFormula b A B = A (1 + b C)(1 - b C)⁻¹`, with
 `C = TauCeti.cayleyFormula A B`, needs both `1 - A B` and `1 - b C` to be units. Tau Ceti shows
-that, along a `Cⁿ` base map, it is `Cⁿ` as a map into the endomorphism bundle wherever both are
+that, for a complete `F`, along a `Cⁿ` base map and for `Cⁿ` families `A`, `B` and coefficient
+`b`, it is `Cⁿ` as a map into the endomorphism bundle at each point where both are units
 (`ContMDiffAt.cayleyPathFormula_hom_bundle`). This file describes where that holds for the whole
 segment of coefficients `[0, 1]`.
 
