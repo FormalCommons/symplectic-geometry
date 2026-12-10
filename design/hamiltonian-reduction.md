@@ -242,19 +242,21 @@ and let `hfree : ∀ x, μ x = 0 → MulAction.stabilizer G x = ⊥`.
 - The reduced form:
 
   ```lean
-  theorem existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
+  theorem exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique
       (hσ : σ.IsSymplectic) (hG) (hfree) (hn) [ProperSMul G h.zeroLevel] :
       letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
       letI := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree hn
-      ∃! η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
+      ∃ η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
           (MulAction.orbitRel.Quotient G h.zeroLevel),
         η.IsSymplectic ∧
           SmoothForm.mpullback π (h.isSubmersion_quotientMk_zeroLevel …).contMDiff η =
-            SmoothForm.mpullback Subtype.val (h.isSmoothEmbedding_coe_zeroLevel …).contMDiff σ
+            SmoothForm.mpullback Subtype.val (h.isSmoothEmbedding_coe_zeroLevel …).contMDiff σ ∧
+          ∀ η', SmoothForm.mpullback π _ η' = SmoothForm.mpullback Subtype.val _ σ → η' = η
   ```
 
   from `existsUnique_isSymplectic_mpullback_eq_mpullback` with `K = G`,
-  `φ = id`.
+  `φ = id`; uniqueness among all two-forms because `π` is a surjective
+  submersion.
 - `finrank_quotientModelSpace_zeroLevel (z : h.zeroLevel) :
   finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) + 2 * finrank ℝ 𝔤 =
   finrank ℝ E'`, from Tau Ceti's
@@ -333,7 +335,7 @@ The tangent spaces of the quotient, and the first milestone.
      `leaf_characteristicFoliation_zeroLevel`;
   5. the quotient is a manifold, it has a symplectic form with the pullback
      equation, as in
-     `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback`,
+     `exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_unique`,
      and every two-form with that equation is equal to it;
   6. `Nonempty h.zeroLevel →
      finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) + 2 * finrank ℝ 𝔤 = finrank ℝ E'`;
@@ -404,10 +406,12 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
 - `mpullback_orbitLevelGraph_prod`: the product form pulled back along
   `Subtype.val ∘ orbitLevelGraph` is
   `SmoothForm.mpullback Subtype.val _ σ + SmoothForm.mpullback orbitLevelProj _ η.coadjointOrbitForm`.
-- `existsUnique_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_add_mpullback (hσ) (hG) … :
-  ∃! ω_red, ω_red.IsSymplectic ∧ SmoothForm.mpullback π_Q _ ω_red =
+- `exists_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_add_mpullback_and_unique
+  (hσ) (hG) … :
+  ∃ ω_red, ω_red.IsSymplectic ∧ SmoothForm.mpullback π_Q _ ω_red =
   SmoothForm.mpullback Subtype.val _ σ +
-  SmoothForm.mpullback orbitLevelProj _ η.coadjointOrbitForm`: the product's
+  SmoothForm.mpullback orbitLevelProj _ η.coadjointOrbitForm ∧
+  ∀ ω', SmoothForm.mpullback π_Q _ ω' = … → ω' = ω_red`: the product's
   zero-level form pulled back along `orbitLevelQuotientDiffeomorph`;
   uniqueness because `π_Q` is a surjective submersion.
 - `isSymplectomorphism_orbitLevelQuotientDiffeomorph`: if `ω_red` satisfies
@@ -430,8 +434,9 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
      $\pi^*\omega_{\mathrm{red}}=i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$, to which
      every two-form with that equation is equal;
   4. the dimension formula, for nonempty $Q$;
-  5. the product's zero-level quotient $P/G$ has a unique symplectic form
-     with the zero-level equation of the product;
+  5. the product's zero-level quotient $P/G$ has a symplectic form with the
+     zero-level equation of the product, to which every two-form with that
+     equation is equal;
   6. `orbitLevelQuotientDiffeomorph` is a symplectomorphism
      (`IsSymplectomorphism`) from the reduced form of $Q$ to that of the
      product's zero level, as in

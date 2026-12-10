@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
@@ -1234,12 +1235,10 @@ theorem IsCircleConnectionForm.wedge_associatedForm_self {σ : SmoothTwoForm IF 
           (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle Circle P F) IB IF)
           (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle Circle P F) IB IF).contMDiff
           hα.curvature) := by
-  have hq := AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) IF (G := Circle) (F := F) (P := P)
   have hsub := AssociatedBundle.isSubmersion_chartedMk (n := ∞) (IB := IB) (IG := 𝓡 1)
     (IF := IF) (G := Circle) (F := F) (P := P) ENat.LEInfty.out
   -- Pull back to `P × F`, where the associated form is Weinstein's form.
-  refine SmoothForm.mpullback_injective_of_surjective hq AssociatedBundle.surjective_chartedMk
-    (fun x ↦ hsub.surjective_mfderiv (by simp) x) ?_
+  refine hsub.mpullback_injective AssociatedBundle.surjective_chartedMk ?_
   rw [map_smul, SmoothForm.mpullback_wedge, SmoothForm.mpullback_wedge,
     SmoothForm.mpullback_funSMulₗ, mpullback_chartedMk_associatedForm,
     associatedMomentFunction_comp_chartedMk,
