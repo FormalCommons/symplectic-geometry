@@ -30,10 +30,12 @@ The special case for relative CW models: if `X` is a Hausdorff space with a rela
 structure over the image of an embedding `j : Z → X`, with no cells of dimension at most `n`,
 and `h : X ≃ₕ M` is a homotopy equivalence with `h ∘ j = f`, then `f : Z → M` is `n`-connected
 (`ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv`). The models of Tau Ceti's
-`TauCeti.IsMorse.exists_relCWComplex_homotopyEquiv_sublevel` have this form. There the image of
-`j` is the `n`-skeleton, so its inclusion is `n`-connected by Tau Ceti's
-`TauCeti.isNConnected_of_range_eq_skeletonLT`, and composing with the homeomorphism onto that
-image and with `h` keeps it so.
+`TauCeti.IsMorse.exists_relCWComplex_homotopyEquiv_sublevel` have this form. With no cells of
+dimension at most `n`, the image of `j` is the `n`-skeleton, so its inclusion is `n`-connected by
+Tau Ceti's `TauCeti.isNConnected_of_range_eq_skeletonLT`, and composing with the homeomorphism
+onto that image and with `h` keeps it so. The lemma is applied to the inclusion of that image, a
+subspace of `X`, and not to `j` itself, because it takes its source in the universe of `X`,
+while `Z` may live in another one.
 
 ## References
 
