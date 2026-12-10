@@ -1258,13 +1258,13 @@ issues, in an order where each issue's blockers come before it.
      given by Sard's theorem (`TauCeti.dense_isRegularValue`), whose fibre
      is finite, and interpolating in `|g|` back to the original map near the
      level set.
-   - `Geometry/Manifold/RegularValue/LevelCollar.lean`: for a smooth
-     `g : M → ℝ` on a compact manifold without boundary with regular value
-     `0`, the inclusion `TauCeti.levelInclusion g 0` of $g^{-1}(0)$ into
+   - `Geometry/Manifold/RegularValue/SublevelBoundaryDegree.lean`: for a
+     smooth `g : M → ℝ` on a compact manifold without boundary with regular
+     value `0`, the inclusion `TauCeti.levelInclusion g 0` of $g^{-1}(0)$ into
      $\{g\le0\}$ is `TauCeti.IsCollared` by Tau Ceti's
      `TauCeti.isCollared_levelInclusion_of_compactSpace`
-     (`Geometry/Manifold/Morse/Deformation/Collar.lean`); this file gives the
-     rest of the boundary-degree setting of $\{g\le0\}$. The smooth form of
+     (`Geometry/Manifold/Morse/Deformation/Collar.lean`); this file gives
+     with it the boundary degree on $\{g\le0\}$. The smooth form of
      the argument principle above uses this collar, and so does
      `Splitting.lean`.
 

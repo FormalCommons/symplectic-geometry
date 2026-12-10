@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import TauCeti.Analysis.Complex.NormalizedDeterminant
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Topological
-public import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelCollar
+public import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundaryDegree
 public import SymplecticGeometry.Topology.Algebra.SymplecticGroup
 public import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.FundamentalGroup
 public import TauCeti.Topology.Algebra.Group.Basic

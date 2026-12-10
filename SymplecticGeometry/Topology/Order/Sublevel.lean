@@ -41,6 +41,14 @@ The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSp
 `Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`), and a
 neighbourhood of each point and each set where `f < c` (`Continuous.sublevelOpens_mem_nhds`,
 `Continuous.sublevelOpens_mem_nhdsSet`).
+
+For a continuous `g : M → α` to a linear order with a zero and the order-closed topology, such as
+`ℝ`, `SymplecticGeometry.sublevelBoundary` is the set of points of `{g ≤ 0}` outside the image of
+`{g < 0}`, that is, those with `g x = 0`
+(`SymplecticGeometry.mem_sublevelBoundary_iff_eq_zero`); they lie in `{g ≥ 0}`
+(`SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary`). The inclusion of `{g < 0}` into
+`{g ≤ 0}` is an open embedding (`SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio`), and
+`{g ≤ 0}` is compact when `M` is (`SymplecticGeometry.compactSpace_setOf_le`).
 -/
 
 public section
@@ -161,5 +169,48 @@ theorem Continuous.sublevelOpens_mem_nhdsSet {X α : Type*} [TopologicalSpace X]
     [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
     {s : Set X} (hs : ∀ x ∈ s, f x < c) : (hf.sublevelOpens c : Set X) ∈ 𝓝ˢ s :=
   (hf.sublevelOpens c).isOpen.mem_nhdsSet.2 fun x hx ↦ hf.mem_sublevelOpens.2 (hs x hx)
+
+namespace SymplecticGeometry
+
+variable {M α : Type*} [TopologicalSpace M] [LinearOrder α] [TopologicalSpace α]
+  [OrderClosedTopology α] [Zero α] {g : M → α}
+
+/-- For a continuous `g : M → α`, the set of points of the sublevel set `{g ≤ 0}` outside the
+image of the open sublevel `{g < 0}`; these are the points with `g x = 0`
+(`SymplecticGeometry.mem_sublevelBoundary_iff_eq_zero`). When `0` is a regular value of a smooth
+`g`, this is the boundary of `{g ≤ 0}`. For other `g` it need not be the frontier of `{g ≤ 0}`:
+for `g = 0` it is all of `M`. -/
+noncomputable abbrev sublevelBoundary (hg : Continuous g) : Set {x | g x ≤ 0} :=
+  (range (inclusion (s := (hg.sublevelOpens 0 : Set M)) (t := {x | g x ≤ 0})
+    fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le))ᶜ
+
+/-- A point `x` of `{g ≤ 0}` lies on the boundary `sublevelBoundary hg` if and only if
+`0 ≤ g x`. -/
+theorem mem_sublevelBoundary_iff {hg : Continuous g} {x : {x | g x ≤ 0}} :
+    x ∈ sublevelBoundary hg ↔ 0 ≤ g x := by
+  simp [Subtype.ext_iff]
+
+/-- A point `x` of `{g ≤ 0}` lies in `sublevelBoundary hg` if and only if `g x = 0`. -/
+theorem mem_sublevelBoundary_iff_eq_zero {hg : Continuous g} {x : {x | g x ≤ 0}} :
+    x ∈ sublevelBoundary hg ↔ g x = 0 :=
+  mem_sublevelBoundary_iff.trans ⟨x.property.out.antisymm, ge_of_eq⟩
+
+/-- The inclusion of the open set `{g < 0}` into `{g ≤ 0}` is an open embedding. -/
+theorem isOpenEmbedding_inclusion_preimage_Iio (hg : Continuous g) :
+    IsOpenEmbedding (inclusion (s := (hg.sublevelOpens 0 : Set M)) (t := {x | g x ≤ 0})
+      fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le) :=
+  IsOpenEmbedding.inclusion _ ((hg.sublevelOpens 0).isOpen.preimage continuous_subtypeVal)
+
+/-- On a compact space, the sublevel set `{g ≤ 0}` of a continuous `g` is compact. -/
+theorem compactSpace_setOf_le [CompactSpace M] (hg : Continuous g) :
+    CompactSpace {x | g x ≤ 0} :=
+  isCompact_iff_compactSpace.1 (isClosed_le hg continuous_const).isCompact
+
+/-- A point of `sublevelBoundary hg` lies in `{g ≥ 0}`. -/
+theorem mem_preimage_Ici_of_mem_sublevelBoundary {hg : Continuous g} {x : {x | g x ≤ 0}}
+    (hx : x ∈ sublevelBoundary hg) : (x : M) ∈ g ⁻¹' Ici 0 :=
+  mem_preimage.2 (mem_Ici.2 (mem_sublevelBoundary_iff.1 hx))
+
+end SymplecticGeometry
 
 end

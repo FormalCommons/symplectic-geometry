@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Tietze
-public import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelCollar
+public import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundaryDegree
 public import TauCeti.Topology.VectorBundle.Hom
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass

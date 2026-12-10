@@ -10,34 +10,29 @@ public import TauCeti.Geometry.Manifold.Morse.Deformation.Collar
 public import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
-# The boundary of a regular sublevel set
+# The boundary degree on a regular sublevel set
 
-Let `g : M → ℝ` be a smooth function on a compact boundaryless manifold, with `0` a regular value.
-Then the level set `g⁻¹(0)` is collared in the sublevel set `{g ≤ 0}`: the inclusion
-`TauCeti.levelInclusion g 0` is `TauCeti.IsCollared`, by Tau Ceti's
-`TauCeti.isCollared_levelInclusion_of_compactSpace`. This file names the other data with which
-`{g ≤ 0}` is a compact space with collared boundary in the form that
-`TauCeti.HomologicalOrientation.boundaryDegree` takes.
+Let `M` be a closed smooth surface oriented by `oM`, and let `g : M → ℝ` be smooth with regular
+value `0`. The sublevel set `{g ≤ 0}` is then a compact surface with boundary: it is compact
+(`SymplecticGeometry.compactSpace_setOf_le`), its interior `{g < 0}` is open in `M`
+(`SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio`), and its boundary
+`SymplecticGeometry.sublevelBoundary`, the level set `g⁻¹(0)`
+(`SymplecticGeometry.sublevelBoundary_eq_range_levelInclusion`), is collared by Tau Ceti's
+`TauCeti.isCollared_levelInclusion_of_compactSpace`.
 
-For a continuous `g`, `SymplecticGeometry.sublevelBoundary` is the complement in `{g ≤ 0}` of
-the image of the open set `{g < 0}`. Its points are those with `g x = 0`
-(`SymplecticGeometry.mem_sublevelBoundary_iff_eq_zero`), and they lie in `{g ≥ 0}`
-(`SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary`). On a compact `M` the sublevel
-set is compact (`SymplecticGeometry.compactSpace_setOf_le`), and the inclusion of `{g < 0}` into
-it is an open embedding (`SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio`), whose image
-is the complement of that of `g⁻¹(0)` by Tau Ceti's
-`TauCeti.range_inclusion_eq_compl_range_levelInclusion`. With the collar, on a closed surface `M`
-oriented by `oM` and for a smooth `g`, they give the boundary degree of a circle-valued map on
-`sublevelBoundary`, taken on the surface `{g ≤ 0}` whose interior `{g < 0}` is oriented by the
-restriction of `oM` (`TauCeti.HomologicalOrientation.sublevelBoundaryDegree`), with its product
-formula, its homotopy invariance and its vanishing for maps that extend over `{g ≤ 0}`.
+This file defines the boundary degree of a circle-valued map on `sublevelBoundary`, taken on the
+surface `{g ≤ 0}` whose interior carries the orientation restricted from `oM`
+(`TauCeti.HomologicalOrientation.sublevelBoundaryDegree`), as an instance of
+`TauCeti.HomologicalOrientation.boundaryDegree`, and gives its product formula, its homotopy
+invariance and its vanishing for maps that extend over `{g ≤ 0}`.
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
-  Theorem 3.1 (the product structure of a band without critical points).
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 9.25 (collars).
+  Springer, 2013, Proposition 5.47 (regular sublevel sets are regular domains, with boundary the
+  level).
+* [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7: degrees
+  of circle-valued maps on the boundary of a surface.
 -/
 
 public section
@@ -47,43 +42,13 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-variable {M : Type*} [TopologicalSpace M] {g : M → ℝ}
-
-/-- For a continuous `g : M → ℝ`, the points of the sublevel set `{g ≤ 0}` outside the image of
-the open set `{g < 0}`, taken as a `TopologicalSpace.Opens M`; these are the points with
-`g x = 0`. When `0` is a regular value of a smooth `g`, this is the boundary of `{g ≤ 0}`, in the
-form that the boundary degree (`TauCeti.HomologicalOrientation.boundaryDegree`) takes. For
-other `g` it need not be the frontier of `{g ≤ 0}`: for `g = 0` it is all of `M`. -/
-noncomputable abbrev sublevelBoundary (hg : Continuous g) : Set {x | g x ≤ 0} :=
-  (range (inclusion (s := (hg.sublevelOpens 0 : Set M)) (t := {x | g x ≤ 0})
-    fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le))ᶜ
-
-/-- A point `x` of `{g ≤ 0}` lies on the boundary `sublevelBoundary hg` if and only if
-`0 ≤ g x`. -/
-theorem mem_sublevelBoundary_iff {hg : Continuous g} {x : {x | g x ≤ 0}} :
-    x ∈ sublevelBoundary hg ↔ 0 ≤ g x := by
-  simp [Subtype.ext_iff]
-
-/-- A point `x` of `{g ≤ 0}` lies in `sublevelBoundary hg` if and only if `g x = 0`. -/
-theorem mem_sublevelBoundary_iff_eq_zero {hg : Continuous g} {x : {x | g x ≤ 0}} :
-    x ∈ sublevelBoundary hg ↔ g x = 0 :=
-  mem_sublevelBoundary_iff.trans ⟨x.property.out.antisymm, ge_of_eq⟩
-
-/-- The inclusion of the open set `{g < 0}` into `{g ≤ 0}` is an open embedding. -/
-theorem isOpenEmbedding_inclusion_preimage_Iio (hg : Continuous g) :
-    IsOpenEmbedding (inclusion (s := (hg.sublevelOpens 0 : Set M)) (t := {x | g x ≤ 0})
-      fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le) :=
-  IsOpenEmbedding.inclusion _ ((hg.sublevelOpens 0).isOpen.preimage continuous_subtypeVal)
-
-/-- On a compact space, the sublevel set `{g ≤ 0}` of a continuous `g` is compact. -/
-theorem compactSpace_setOf_le [CompactSpace M] (hg : Continuous g) :
-    CompactSpace {x | g x ≤ 0} :=
-  isCompact_iff_compactSpace.1 (isClosed_le hg continuous_const).isCompact
-
-/-- A point of `sublevelBoundary hg` lies in `{g ≥ 0}`. -/
-theorem mem_preimage_Ici_of_mem_sublevelBoundary {hg : Continuous g} {x : {x | g x ≤ 0}}
-    (hx : x ∈ sublevelBoundary hg) : (x : M) ∈ g ⁻¹' Ici 0 :=
-  mem_preimage.2 (mem_Ici.2 (mem_sublevelBoundary_iff.1 hx))
+/-- The boundary `sublevelBoundary hg` of `{g ≤ 0}` is the range of the inclusion
+`TauCeti.levelInclusion g 0` of the level set `g⁻¹(0)`. -/
+theorem sublevelBoundary_eq_range_levelInclusion {M α : Type*} [TopologicalSpace M]
+    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] [Zero α] {g : M → α}
+    (hg : Continuous g) : sublevelBoundary hg = range (levelInclusion g 0) := by
+  rw [sublevelBoundary, range_inclusion_eq_compl_range_levelInclusion
+    (fun _ ↦ hg.mem_sublevelOpens) fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le, compl_compl]
 
 end SymplecticGeometry
 
