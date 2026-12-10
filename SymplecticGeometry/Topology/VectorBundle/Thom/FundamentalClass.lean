@@ -86,8 +86,9 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩)
-              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) (ModuleCat.of ℤ (ULift.{0} ℤ)) q
+            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P V)) (thomPairProj P V)
+              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩ ⁻¹'
                 ({b}ᶜ : Set (TopCat.of B)))
@@ -106,10 +107,11 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv (o b).val)) :
     ((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
-        (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩)
+        (thomPairProj P V)
       (((thomPair P V).singularCap ℤ (ρ_ _).inv (ρ_ _).hom r q n h u).hom γ) =
-      o.fundamentalClass hq :=
-  o.map_singularCap_eq_fundamentalClass ℤ hq _ _ _ (isOpen_zeroSectionCompl P V) r n h u γ
+      o.fundamentalClass hq := by
+  simp only [thomPairProj_def] at hγ ⊢
+  exact o.map_singularCap_eq_fundamentalClass ℤ hq _ _ _ (isOpen_zeroSectionCompl P V) r n h u γ
     fun b ↦ (centeredExtChartAt I b).injective_localHomologyMap_sourceRestrict _
       (mem_centeredExtChartAt_source I b) (centeredExtChartAt_self I b) q (by
       rw [← thomPairLocalHomologyRestriction_comp_singularHomologyMap_ofSubsetMap _ _ _ b n
@@ -138,8 +140,9 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_nhds {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv
           (TopPair.singularHomologyMap
-            (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩)
-              (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) (ModuleCat.of ℤ (ULift.{0} ℤ)) q
+            (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P V)) (thomPairProj P V)
+              (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def])
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩ ⁻¹'
                 ({b}ᶜ : Set (TopCat.of B)))
@@ -158,7 +161,7 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_nhds {q : ℕ}
           (centeredExtChartAt I b).open_source.isOpenEmbedding_subtypeVal
           ⟨b, mem_centeredExtChartAt_source I b⟩ q).inv (o b).val)) :
     ((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
-        (TopCat.ofHom ⟨π P V, FiberBundle.continuous_proj P V⟩)
+        (thomPairProj P V)
       (((thomPair P V).singularCap ℤ (ρ_ _).inv (ρ_ _).hom r q n h u).hom γ) =
       o.fundamentalClass hq := by
   refine map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt (I := I) o hq h u γ

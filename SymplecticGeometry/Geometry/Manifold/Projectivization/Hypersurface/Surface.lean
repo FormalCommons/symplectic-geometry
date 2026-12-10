@@ -35,9 +35,10 @@ hyperplane class. This file specializes the general results on hypersurfaces to 
   `⟨c₂, [X]⟩ = (d² - 4d + 6) d`. By Poincaré duality the intersection form is nondegenerate, so
   `b⁺ + b⁻ = b₂`
   (`TauCeti.HomologicalOrientation.sigPos_add_sigNeg_intersectionQuadraticForm`), which gives
-  `b⁺` and `b⁻`.
+  `b⁺` and `b⁻` (`sigPos_sigNeg_surface`).
 
-The formulas for `b₂`, `b⁺` and `b⁻` fail for `d = 0`, where `X` is empty.
+The formulas for `b₂`, `b⁺` and `b⁻` fail for `d = 0`, where `X` is empty; the one for `σ`
+holds in every degree.
 
 ## Main results
 
@@ -50,9 +51,10 @@ The following are in the namespace `SymplecticGeometry.SmoothProjectiveHypersurf
 * `evalFundamentalClass_integralCup_chernClass_one_surface`,
   `evalFundamentalClass_chernClass_two_surface`: the Chern numbers `⟨c₁ ⌣ c₁, [X]⟩` and
   `⟨c₂, [X]⟩`.
-* `signature_surface`: given the signature theorem, and for `d ≠ 0`, `3σ = (4 - d²) d`,
+* `signature_surface`: given the signature theorem, `3σ = (4 - d²) d` for every `d`.
+* `sigPos_sigNeg_surface`: given the signature theorem, and for `d ≠ 0`,
   `3b⁺ = d³ - 6d² + 11d - 3` and `3b⁻ = 2d³ - 6d² + 7d - 3`; `sigPos_fermat_zero` shows that
-  the last two need `d ≠ 0`.
+  `d ≠ 0` is needed.
 
 ## References
 
@@ -148,17 +150,13 @@ theorem evalFundamentalClass_chernClass_two_surface :
     evalFundamentalClass_hyperplaneClass_pow (n := 1), smul_eq_mul]
 
 /-- **The signature of a surface in `ℂℙ³`.** Let `X ⊆ ℂℙ³` be a smooth surface of degree `d`,
-oriented by its complex structure, `σ` its signature
-(`TauCeti.HomologicalOrientation.signature`, in degree `2`), and `b⁺`, `b⁻` the positive and
-negative indices of inertia of the quadratic form of its intersection form on `H²(X; ℚ)`
-(`TauCeti.HomologicalOrientation.intersectionQuadraticForm`), so that `σ = b⁺ - b⁻`. Assume the
-signature theorem `3σ = ⟨c₁ ⌣ c₁, [X]⟩ - 2 ⟨c₂, [X]⟩`, which the library does not prove, and
-`d ≠ 0`. Then `3σ = (4 - d²) d`, `3b⁺ = d³ - 6d² + 11d - 3` and `3b⁻ = 2d³ - 6d² + 7d - 3`.
-Only the formulas for `b⁺` and `b⁻` use `d ≠ 0` (see `sigPos_fermat_zero`); the one for `σ`
-follows from the signature theorem in every degree.
+oriented by its complex structure, and `σ` its signature
+(`TauCeti.HomologicalOrientation.signature`, in degree `2`). Assume the signature theorem
+`3σ = ⟨c₁ ⌣ c₁, [X]⟩ - 2 ⟨c₂, [X]⟩`, which the library does not prove. Then
+`3σ = (4 - d²) d`, for every `d`: for `d = 0` both sides vanish.
 
 Milestone: *Chern classes of projective hypersurfaces*. -/
-theorem signature_surface (hd : d ≠ 0)
+theorem signature_surface
     (hsignature : 3 * (complexManifoldHomologicalOrientation (Fin 2 → ℂ) X
         (Module.finrank_fin_fun ℂ)).signature
         (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)) ℚ
@@ -175,8 +173,35 @@ theorem signature_surface (hd : d ≠ 0)
     3 * (complexManifoldHomologicalOrientation (Fin 2 → ℂ) X (Module.finrank_fin_fun ℂ)).signature
         (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)) ℚ
         (show 2 + 2 = 2 * 1 + 1 + 1 from rfl) =
-        (4 - (d : ℤ) ^ 2) * d ∧
-      3 * (sigPos
+      (4 - (d : ℤ) ^ 2) * d := by
+  rw [hsignature, evalFundamentalClass_integralCup_chernClass_one_surface,
+    evalFundamentalClass_chernClass_two_surface]
+  ring
+
+/-- **The indices of inertia of a surface in `ℂℙ³`.** Let `X ⊆ ℂℙ³` be a smooth surface of
+degree `d ≠ 0`, oriented by its complex structure, and `b⁺`, `b⁻` the positive and negative
+indices of inertia of the quadratic form of its intersection form on `H²(X; ℚ)`
+(`TauCeti.HomologicalOrientation.intersectionQuadraticForm`), so that `σ = b⁺ - b⁻`. Assume
+the signature theorem `3σ = ⟨c₁ ⌣ c₁, [X]⟩ - 2 ⟨c₂, [X]⟩`, which the library does not prove.
+Then `3b⁺ = d³ - 6d² + 11d - 3` and `3b⁻ = 2d³ - 6d² + 7d - 3`. Both need `d ≠ 0` (see
+`sigPos_fermat_zero`).
+
+Milestone: *Chern classes of projective hypersurfaces*. -/
+theorem sigPos_sigNeg_surface (hd : d ≠ 0)
+    (hsignature : 3 * (complexManifoldHomologicalOrientation (Fin 2 → ℂ) X
+        (Module.finrank_fin_fun ℂ)).signature
+        (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)) ℚ
+        (show 2 + 2 = 2 * 1 + 1 + 1 from rfl) =
+      complexManifoldEvalFundamentalClass (Fin 2 → ℂ) X (Module.finrank_fin_fun ℂ)
+        ((TopCat.of X).integralCup (2 * 1) (2 * 1) (2 * (1 + 1)) rfl
+          (chernClass (Fin 2 → ℂ)
+            (TangentSpace 𝓘(ℂ, Fin 2 → ℂ) : X → Type) 1)
+          (chernClass (Fin 2 → ℂ)
+            (TangentSpace 𝓘(ℂ, Fin 2 → ℂ) : X → Type) 1)) -
+        2 * complexManifoldEvalFundamentalClass (Fin 2 → ℂ) X
+          (Module.finrank_fin_fun ℂ) (chernClass (Fin 2 → ℂ)
+            (TangentSpace 𝓘(ℂ, Fin 2 → ℂ) : X → Type) 2)) :
+    3 * (sigPos
           ((complexManifoldHomologicalOrientation (Fin 2 → ℂ) X
             (Module.finrank_fin_fun ℂ)).intersectionQuadraticForm
             (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)) ℚ
@@ -188,10 +213,8 @@ theorem signature_surface (hd : d ≠ 0)
             (finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)) ℚ
             (show 2 + 2 = 2 * 1 + 1 + 1 from rfl)) : ℤ) =
         2 * (d : ℤ) ^ 3 - 6 * d ^ 2 + 7 * d - 3 := by
-  rw [evalFundamentalClass_integralCup_chernClass_one_surface,
-    evalFundamentalClass_chernClass_two_surface, HomologicalOrientation.signature_def,
-    QuadraticForm.signature_def] at hsignature
-  rw [HomologicalOrientation.signature_def, QuadraticForm.signature_def]
+  have hσ := X.signature_surface hsignature
+  rw [HomologicalOrientation.signature_def, QuadraticForm.signature_def] at hσ
   have hb := congrArg (Nat.cast : ℕ → ℤ) <|
     (complexManifoldHomologicalOrientation (Fin 2 → ℂ) X (Module.finrank_fin_fun ℂ))
       |>.sigPos_add_sigNeg_intersectionQuadraticForm
@@ -200,9 +223,9 @@ theorem signature_surface (hd : d ≠ 0)
         even_two
   push_cast at hb
   rw [X.bettiNumber_two_surface hd] at hb
-  exact ⟨by rw [hsignature]; ring, by linarith, by linarith⟩
+  exact ⟨by linarith, by linarith⟩
 
-/-- `signature_surface` needs `d ≠ 0` for `b⁺` and `b⁻`: the Fermat surface of degree `0` is
+/-- `sigPos_sigNeg_surface` needs `d ≠ 0`: the Fermat surface of degree `0` is
 empty, so every quadratic form on its `H²(X; ℚ)` has `b⁺ = 0`, while
 `(d³ - 6d² + 11d - 3) / 3 = -1` for `d = 0`. -/
 theorem sigPos_fermat_zero

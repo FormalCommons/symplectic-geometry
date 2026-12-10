@@ -358,6 +358,7 @@ section Proper
 
 omit [I.Boundaryless] [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
+omit [ConnectedSpace G] in
 /-- The Kempf–Ness function at a zero `q` of the moment map with discrete stabilizer in `Gc` is
 proper, in the setting of `kempfNessFunction_add_moment_le`. -/
 theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedAction C J)
