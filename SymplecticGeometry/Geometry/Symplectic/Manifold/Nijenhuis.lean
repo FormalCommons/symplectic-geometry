@@ -48,9 +48,9 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
 ## Main declarations
 
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_self_apply`: `N_J(v, Jv) = 0`.
-* `TauCeti.SmoothAlmostComplexStructure.contMDiffAt_nijenhuis_apply`: `N_J` of vector fields
-  smooth at a point is smooth there.
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_nijenhuis`: `N_J` is a smooth section.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiffAt_nijenhuis_apply`: `N_J` of vector fields
+  `C^n` at a point, for `n ≤ ∞`, is `C^n` there.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_nijenhuis_of_eventually_related`: naturality for
   related vector fields along any `C²` map intertwining two structures.
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_pullback`: naturality under pullback along a
@@ -87,9 +87,9 @@ theorem nijenhuis_self_apply {x : M} (v : TangentSpace I x) : J.nijenhuis x v (J
 section Smooth
 
 attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField in
-/-- The Nijenhuis tensor sends vector fields that are smooth at `x` to a vector field that is
-smooth at `x`. -/
-theorem contMDiffAt_nijenhuis_apply {X Y : Π x : M, TangentSpace I x} {x : M}
+/-- A step of `contMDiff_nijenhuis`: on vector fields that are `C^∞` at `x`, `N_J` is the bracket
+expression, which is `C^∞` at `x`. -/
+private theorem contMDiffAt_nijenhuis_apply_of_smooth {X Y : Π x : M, TangentSpace I x} {x : M}
     (hX : CMDiffAt ∞ (T% X) x) (hY : CMDiffAt ∞ (T% Y) x) :
     CMDiffAt ∞ (T% (fun y ↦ J.nijenhuis y (X y) (Y y))) x := by
   have hJ {V : Π x : M, TangentSpace I x} (hV : CMDiffAt ∞ (T% V) x) :
@@ -121,7 +121,7 @@ theorem contMDiff_nijenhuis :
   let b := Module.finBasis ℝ E
   refine ContMDiffOn.contMDiffAt ?_ he
   -- Test the outer and then the inner linear maps on the local frame of `e`, on which `N_J` is
-  -- smooth by `contMDiffAt_nijenhuis_apply`.
+  -- smooth by `contMDiffAt_nijenhuis_apply_of_smooth`.
   apply TauCeti.Manifold.contMDiffOn_hom_of_localFrame
     (V' := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
     (e' := e.continuousLinearMap (RingHom.id ℝ) e) b (f := id) contMDiffOn_id
@@ -132,7 +132,15 @@ theorem contMDiff_nijenhuis :
   intro j y hy
   have hF (k : Fin (Module.finrank ℝ E)) : CMDiffAt ∞ (T% (e.localFrame b k)) y :=
     (e.contMDiffOn_localFrame_baseSet_of_basis b k).contMDiffAt (e.open_baseSet.mem_nhds hy)
-  exact (J.contMDiffAt_nijenhuis_apply (hF i) (hF j)).contMDiffWithinAt
+  exact (J.contMDiffAt_nijenhuis_apply_of_smooth (hF i) (hF j)).contMDiffWithinAt
+
+/-- The Nijenhuis tensor sends vector fields that are `C^n` at `x`, for `n ≤ ∞`, to a vector field
+that is `C^n` at `x`. -/
+theorem contMDiffAt_nijenhuis_apply {n : WithTop ℕ∞} (hn : n ≤ ∞)
+    {X Y : Π x : M, TangentSpace I x} {x : M}
+    (hX : CMDiffAt n (T% X) x) (hY : CMDiffAt n (T% Y) x) :
+    CMDiffAt n (T% (fun y ↦ J.nijenhuis y (X y) (Y y))) x :=
+  ((J.contMDiff_nijenhuis x).of_le hn).clm_bundle_apply₂ hX hY
 
 end Smooth
 
