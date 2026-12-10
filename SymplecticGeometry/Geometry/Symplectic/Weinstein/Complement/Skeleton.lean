@@ -78,7 +78,7 @@ open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Function Module TauCeti TauCeti.OrthonormalFrameBundle Bundle Manifold
 
 /-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
-local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
 
 namespace SymplecticGeometry
 

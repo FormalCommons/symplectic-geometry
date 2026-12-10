@@ -162,7 +162,7 @@ open scoped Manifold ContDiff Topology
 attribute [local instance] finrank_real_complex_fact'
 
 /-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
-local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ k)
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
 
 namespace SymplecticGeometry
 
@@ -718,6 +718,11 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     SmoothForm.mpullback (polarZeroSlice Ψ hs h0 hX) (polarZeroSlice Ψ hs h0 hX).contMDiff
         (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f hf) hs h0) = 0 := by
+  -- Found here once, so that the rewrites below do not run out of time searching for it.
+  have : IsManifold ((IB.prod (𝓡 1)).prod 𝓘(ℝ, ℝ)) 1 (nonzeroOpens
+      (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+        (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+        (contMDiff_hadamardQuotient_tubePolarMap hs h0))) := inferInstance
   have hj (φ) := (congrArg (fun p ↦ TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar _ k p))
     (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
       (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
