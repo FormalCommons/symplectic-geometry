@@ -21,6 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.Topology.Instances.Matrix
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 import Mathlib.RingTheory.PicardGroup
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.RingTheory.Valuation.ValuationRing
@@ -495,9 +496,12 @@ theorem contDiffOn_ofComplexStructureMatrix :
     ContDiffOn ℝ ∞ (ofComplexStructureMatrix : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ → Matrix ι ι ℂ)
       {M : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ | IsUnit M.toBlocks₂₁.det} := by
   intro M hM
-  have hofReal : ContDiff ℝ ∞ fun Y : Matrix ι ι ℝ ↦ Y.map ofReal :=
-    (LinearMap.toContinuousLinearMap
-      (Complex.ofRealCLM.toLinearMap.mapMatrix : Matrix ι ι ℝ →ₗ[ℝ] Matrix ι ι ℂ)).contDiff
+  /- The operator norm's topology on matrices is the product topology only up to unfolding, so
+  `simp` cannot rewrite with `Matrix.coe_ofRealCLM` here; `convert` leaves the equation of
+  functions, which `exact` closes at default transparency. -/
+  have hofReal : ContDiff ℝ ∞ fun Y : Matrix ι ι ℝ ↦ Y.map ofReal := by
+    convert (Matrix.ofRealCLM : Matrix ι ι ℝ →L[ℝ] Matrix ι ι ℂ).contDiff using 1
+    exact Matrix.coe_ofRealCLM.symm
   /- The four blocks, as the inverse of `fromBlocksLinearEquiv`. Its smoothness goes through
   `IsBoundedLinearMap`, so that it stays in the operator norm's topology: the coercion lemma of
   `LinearMap.toContinuousLinearMap` would ask for the product topology on matrices instead. -/
