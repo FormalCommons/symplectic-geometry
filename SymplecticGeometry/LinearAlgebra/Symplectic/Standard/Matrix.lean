@@ -13,7 +13,7 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic
-import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
+import TauCeti.LinearAlgebra.Matrix.Symmetric
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import TauCeti.LinearAlgebra.Matrix.SesquilinearForm
 
@@ -315,7 +315,7 @@ theorem isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible
   have h₂₁ :=
     toBlocks₂₁_mul_toBlocks₁₁_add_of_mul_self_eq_neg_one J.toEuclideanLin_symm_mul_self
   have hCt : M.toBlocks₂₁ᵀ = M.toBlocks₂₁ := isHermitian_iff_isSymm.1 hC.isHermitian
-  refine isSymm_mul_nonsing_inv_of_transpose_mul_eq ?_
+  refine isSymm_mul_nonsing_inv_of_transpose_mul_eq (Eq.symm ?_)
   rw [hCt, ← neg_neg M.toBlocks₁₁ᵀ, ← toBlocks₂₂_eq_neg_transpose_of_invariant hJ.invariant,
     Matrix.neg_mul, ← eq_neg_of_add_eq_zero_left h₂₁]
 

@@ -12,14 +12,11 @@ public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 
 Facts about symmetric matrices that Mathlib does not have.
 
-If `Aᵀ B = Bᵀ A`, then `A B⁻¹` is symmetric. When `B` is invertible, `A B⁻¹` equals
-`B⁻ᵀ (Aᵀ B) B⁻¹`, whose transpose is `B⁻ᵀ (Bᵀ A) B⁻¹`; otherwise Mathlib's `B⁻¹` is `0`.
 For a symmetric `X` and `P = 1 - u vᵀ`, the difference `X - Pᵀ X P` is a sum of three rank-one
 matrices.
 
 ## Main results
 
-* `Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`: `A B⁻¹` is symmetric when `Aᵀ B = Bᵀ A`.
 * `Matrix.isSelfAdjoint_one_iff_isSymm`: the matrices that are self-adjoint for the bilinear form
   of the identity matrix, which make up Mathlib's `selfAdjointMatricesSubmodule 1`, are the
   symmetric matrices.
@@ -32,19 +29,6 @@ public section
 namespace Matrix
 
 variable {n : Type*}
-
-/-- If `Aᵀ B = Bᵀ A`, then `A B⁻¹` is symmetric. No invertibility is needed, since Mathlib's
-`B⁻¹` is `0` when `det B` is not a unit. -/
-theorem isSymm_mul_nonsing_inv_of_transpose_mul_eq [Fintype n] [DecidableEq n] {α : Type*}
-    [CommRing α] {A B : Matrix n n α} (hAB : Aᵀ * B = Bᵀ * A) : (A * B⁻¹).IsSymm := by
-  by_cases hB : IsUnit B.det
-  swap
-  · simp [nonsing_inv_apply_not_isUnit _ hB, IsSymm]
-  rw [IsSymm, transpose_mul, transpose_nonsing_inv]
-  calc Bᵀ⁻¹ * Aᵀ = Bᵀ⁻¹ * (Aᵀ * B) * B⁻¹ := by
-        rw [Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hB, Matrix.mul_one]
-    _ = A * B⁻¹ := by
-        rw [hAB, ← Matrix.mul_assoc, nonsing_inv_mul _ (by rwa [det_transpose]), Matrix.one_mul]
 
 /-- A matrix is self-adjoint for the bilinear form of the identity matrix, `Aᵀ * 1 = 1 * A`,
 exactly when it is symmetric. With `mem_selfAdjointMatricesSubmodule`, `simp` reduces membership
