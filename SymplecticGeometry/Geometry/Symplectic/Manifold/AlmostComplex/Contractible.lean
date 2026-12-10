@@ -19,11 +19,11 @@ proves, for the `C^∞` topologies on compact sets given by frames of the endomo
 the bundle of alternating two-forms of `TM`:
 
 * for a nondegenerate smooth two-form `σ`, the smooth almost complex structures tamed by `σ`, and
-  those compatible with `σ`, form contractible spaces, for Tau Ceti's
-  `TauCeti.SmoothAlmostComplexStructure.frameTopology`; this is Tau Ceti's
+  those compatible with `σ`, form contractible spaces for Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.frameTopology`, by Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames_frameTopology` and
-  `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible_frameTopology`, which this
-  file restates for the frames of the preferred trivializations;
+  `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible_frameTopology`; this file
+  restates only the tame case, for the frames of the preferred trivializations;
 * for a smooth almost complex structure `J`, the smooth two-forms that tame `J`, and those
   compatible with `J`, form contractible spaces;
 * for a Riemannian metric `g` on `M`, the map `ω ↦ J_{g,ω}` from the nondegenerate two-forms to
@@ -53,12 +53,13 @@ carried over by the homeomorphism
 Tau Ceti's Cayley path it is
 `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.continuous_cayleyPath`. The contraction is
 built as `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.cayleyContraction` is, with Tau
-Ceti's path and the fixed point `J₀` (`TauCeti.SmoothTwoForm.Compatible.cayleyPath_self`). It is
-the counterpart, for smooth structures on `M`, of Tau Ceti's linear
-`TauCeti.SymplecticForm.Compatible.cayleyContraction`, whose name it takes. It is not Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.tameCayleyContraction`, which scales the Cayley coordinate
-at `J₀` instead of following the Cayley path: the contraction of the structures on the sphere in
-`SymplecticGeometry/Geometry/Diffeomorphism/Sphere/ComplexStructure.lean` needs the Cayley path.
+Ceti's path and the fixed point `J₀` (`TauCeti.SmoothTwoForm.Compatible.cayleyPath_self`). At
+time `t` it scales the Cayley coordinate at `J₀` by `smoothTransition (1 - t)`, so it is Tau
+Ceti's `TauCeti.SmoothAlmostComplexStructure.tameCayleyContraction`, which scales it by `1 - t`,
+with the time reparametrized by `smoothTransition`. It is kept because its `_apply` lemma gives
+its values as points of `TauCeti.SmoothTwoForm.Compatible.cayleyPath`, the form that the
+contraction of the structures on the sphere in
+`SymplecticGeometry/Geometry/Diffeomorphism/Sphere/ComplexStructure.lean` uses.
 
 ## Main results
 
