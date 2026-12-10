@@ -353,8 +353,9 @@ theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace [CompleteSpac
 /-- **The centre-stable subspace at a zero of a Liouville field is isotropic.** Let `Z` be a
 Liouville vector field of a two-form `σ` on a boundaryless manifold, let `p` be a zero of `Z`, and
 let `A` be the linearization of `Z` at `p`. Then `σ_p (u, v) = 0` for all `u`, `v` in the
-spectral subspace of `A` for the closed left half-plane `re ≤ 0`, the sum of the stable and centre
-spaces of `A`. The zero need not be nondegenerate, nor `σ_p` nondegenerate. -/
+spectral subspace of `A` for the closed left half-plane `re ≤ 0`, which in finite dimension is the
+sum of the stable and centre spaces of `A`. The zero need not be nondegenerate, nor `σ_p`
+nondegenerate. -/
 theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos
     {σ : RoughForm I N ℝ 2} {Z : (x : N) → TangentSpace I x} (hZ : IsLiouvilleVectorField σ Z)
     {p : N} (hp : Z p = 0) {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) I id Z p)
