@@ -44,8 +44,9 @@ and both compositions keep differentiability, by Tau Ceti's
 * `ContMDiffSMul.prod_modelWithCornersSelf`: on a product `M × N` of normed spaces, the
   factorwise action of `G` is jointly `Cⁿ` for the model `𝓘(𝕜, M × N)` when the actions on `M`
   and on `N` are jointly `Cⁿ` for `𝓘(𝕜, M)` and `𝓘(𝕜, N)`. Mathlib's `Prod.contMDiffSMul` gives
-  the same for the product model `𝓘(𝕜, M).prod 𝓘(𝕜, N)`, which carries another charted space
-  structure on `M × N`.
+  the same for the product model `𝓘(𝕜, M).prod 𝓘(𝕜, N)` and the product charted space on
+  `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
+  an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances.
 -/
 
 public section
