@@ -14,10 +14,10 @@ public import SymplecticGeometry.Topology.Order.Sublevel
 
 Let `M` be a closed smooth surface oriented by `oM`, and let `g : M → ℝ` be smooth with regular
 value `0`. The sublevel set `{g ≤ 0}` is then a compact surface with boundary: it is compact
-(`SymplecticGeometry.compactSpace_setOf_le`), its interior `{g < 0}` is open in `M`
-(`SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio`), and its boundary
-`SymplecticGeometry.sublevelBoundary`, the level set `g⁻¹(0)`
-(`SymplecticGeometry.sublevelBoundary_eq_range_levelInclusion`), is collared by Tau Ceti's
+(`Continuous.compactSpace_setOf_le`), the inclusion of its interior `{g < 0}` into it is an open
+embedding (`Continuous.isOpenEmbedding_inclusion_preimage_Iio`), and its boundary
+`Continuous.sublevelBoundary`, the level set `g⁻¹(0)`
+(`Continuous.sublevelBoundary_eq_range_levelInclusion`), is collared by Tau Ceti's
 `TauCeti.isCollared_levelInclusion_of_compactSpace`.
 
 This file defines the boundary degree of a circle-valued map on `sublevelBoundary`, taken on the
@@ -40,21 +40,20 @@ public section
 open Set TauCeti Topology
 open scoped Manifold ContDiff
 
-namespace SymplecticGeometry
+namespace Continuous
 
-/-- The boundary `sublevelBoundary hg` of `{g ≤ 0}` is the range of the inclusion
-`TauCeti.levelInclusion g 0` of the level set `g⁻¹(0)`. -/
+/-- The boundary `hg.sublevelBoundary c` of `{g ≤ c}` is the range of the inclusion
+`TauCeti.levelInclusion g c` of the level set `g⁻¹(c)`. -/
 theorem sublevelBoundary_eq_range_levelInclusion {M α : Type*} [TopologicalSpace M]
-    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] [Zero α] {g : M → α}
-    (hg : Continuous g) : sublevelBoundary hg = range (levelInclusion g 0) := by
+    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] {g : M → α}
+    (hg : Continuous g) (c : α) : hg.sublevelBoundary c = range (levelInclusion g c) := by
   rw [sublevelBoundary, range_inclusion_eq_compl_range_levelInclusion
     (fun _ ↦ hg.mem_sublevelOpens) fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le, compl_compl]
 
-end SymplecticGeometry
+end Continuous
 
 namespace TauCeti.HomologicalOrientation
 
-open SymplecticGeometry
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type} [TopologicalSpace M] [ChartedSpace E M] [T2Space M] [CompactSpace M]
@@ -68,47 +67,47 @@ variable (oM : HomologicalOrientation M E 2) (hn : Module.finrank ℝ E = 2)
 `sublevelBoundary` of `{g ≤ 0}` to the circle, this is the boundary degree of `u` on the compact
 surface `{g ≤ 0}`, whose interior `{g < 0}` carries the orientation restricted from `oM` and
 whose boundary is collared by `TauCeti.isCollared_levelInclusion_of_compactSpace`. -/
-noncomputable def sublevelBoundaryDegree (u : C(↥(sublevelBoundary hg.continuous), Circle)) :
+noncomputable def sublevelBoundaryDegree (u : C(↥(hg.continuous.sublevelBoundary 0), Circle)) :
     ℤ :=
-  haveI := compactSpace_setOf_le hg.continuous
+  haveI := hg.continuous.compactSpace_setOf_le 0
   (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryDegree hn
-    (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
+    (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
     (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
     (isCollared_levelInclusion_of_compactSpace hg h0) u
 
-theorem sublevelBoundaryDegree_def (u : C(↥(sublevelBoundary hg.continuous), Circle)) :
-    haveI := compactSpace_setOf_le hg.continuous
+theorem sublevelBoundaryDegree_def (u : C(↥(hg.continuous.sublevelBoundary 0), Circle)) :
+    haveI := hg.continuous.compactSpace_setOf_le 0
     oM.sublevelBoundaryDegree hn hg h0 u =
       (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryDegree hn
-        (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
+        (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
         (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
         (isCollared_levelInclusion_of_compactSpace hg h0) u :=
   (rfl)
 
 /-- The pointwise product of two circle maps on the boundary of `{g ≤ 0}` has the sum of their
 boundary degrees on `{g ≤ 0}`. -/
-theorem sublevelBoundaryDegree_mul (u v : C(↥(sublevelBoundary hg.continuous), Circle)) :
+theorem sublevelBoundaryDegree_mul (u v : C(↥(hg.continuous.sublevelBoundary 0), Circle)) :
     oM.sublevelBoundaryDegree hn hg h0 (u * v) =
       oM.sublevelBoundaryDegree hn hg h0 u + oM.sublevelBoundaryDegree hn hg h0 v := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   simp only [sublevelBoundaryDegree_def, boundaryDegree_mul]
 
 /-- Homotopic circle maps on the boundary of `{g ≤ 0}` have the same boundary degree on
 `{g ≤ 0}`. -/
 theorem sublevelBoundaryDegree_eq_of_homotopy
-    {u v : C(↥(sublevelBoundary hg.continuous), Circle)} (F : u.Homotopy v) :
+    {u v : C(↥(hg.continuous.sublevelBoundary 0), Circle)} (F : u.Homotopy v) :
     oM.sublevelBoundaryDegree hn hg h0 u = oM.sublevelBoundaryDegree hn hg h0 v := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   rw [sublevelBoundaryDegree_def, sublevelBoundaryDegree_def]
   exact boundaryDegree_eq_of_homotopy _ _ _ _ _ F
 
 /-- A circle map on the boundary of `{g ≤ 0}` that is the restriction of a continuous map
 `v : {g ≤ 0} → S¹` has boundary degree `0` on `{g ≤ 0}`. -/
 theorem sublevelBoundaryDegree_eq_zero_of_extend_Iic
-    {u : C(↥(sublevelBoundary hg.continuous), Circle)} (v : C({x | g x ≤ 0}, Circle))
-    (hv : ∀ z : ↥(sublevelBoundary hg.continuous), v z = u z) :
+    {u : C(↥(hg.continuous.sublevelBoundary 0), Circle)} (v : C({x | g x ≤ 0}, Circle))
+    (hv : ∀ z : ↥(hg.continuous.sublevelBoundary 0), v z = u z) :
     oM.sublevelBoundaryDegree hn hg h0 u = 0 := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   rw [sublevelBoundaryDegree_def]
   exact boundaryDegree_eq_zero_of_extend _ _ _ _ _ v hv
 

@@ -352,20 +352,20 @@ by `oM`, and `g : M → ℝ` smooth with regular value `0`. For a continuous `Ψ
 `sublevelBoundary` of `{g ≤ 0}` to `Sp(2n)`, this is the boundary Maslov index of `Ψ` on the
 compact surface `{g ≤ 0}`, whose interior `{g < 0}` carries the orientation restricted from `oM`
 and whose boundary is collared by `TauCeti.isCollared_levelInclusion_of_compactSpace`. -/
-def sublevelBoundaryMaslovIndex (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
+def sublevelBoundaryMaslovIndex (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     ℤ :=
-  haveI := compactSpace_setOf_le hg.continuous
+  haveI := hg.continuous.compactSpace_setOf_le 0
   (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
-    (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
+    (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
     (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
     (isCollared_levelInclusion_of_compactSpace hg h0) Ψ
 
 theorem sublevelBoundaryMaslovIndex_def
-    (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
-    haveI := compactSpace_setOf_le hg.continuous
+    (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
+    haveI := hg.continuous.compactSpace_setOf_le 0
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
-        (isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
+        (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
         (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
         (isCollared_levelInclusion_of_compactSpace hg h0) Ψ :=
   (rfl)
@@ -373,36 +373,36 @@ theorem sublevelBoundaryMaslovIndex_def
 /-- The boundary Maslov index of `Ψ` on `{g ≤ 0}` is the boundary degree there of `ρ ∘ Ψ`, where
 `ρ = TauCeti.GLSymplectic.maslovPhase`. -/
 theorem sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree
-    (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
+    (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       oM.sublevelBoundaryDegree hn hg h0 (maslovPhaseMap.comp Ψ) := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryDegree_def, boundaryMaslovIndex_def]
 
 /-- The pointwise product of two maps from the boundary of `{g ≤ 0}` to `Sp(2n)` has the sum of
 their boundary Maslov indices on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_mul
-    (Ψ Ψ' : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)) :
+    (Ψ Ψ' : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 (Ψ * Ψ') =
       oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ + oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   simp only [sublevelBoundaryMaslovIndex_def, boundaryMaslovIndex_mul]
 
 /-- Homotopic maps from the boundary of `{g ≤ 0}` to `Sp(2n)` have the same boundary Maslov
 index on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_eq_of_homotopy
-    {Ψ Ψ' : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)} (F : Ψ.Homotopy Ψ') :
+    {Ψ Ψ' : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)} (F : Ψ.Homotopy Ψ') :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryMaslovIndex_def]
   exact boundaryMaslovIndex_eq_of_homotopy _ _ _ _ _ F
 
 /-- A map from the boundary of `{g ≤ 0}` to `Sp(2n)` that is the restriction of a continuous map
 `Φ : {g ≤ 0} → Sp(2n)` has boundary Maslov index `0` on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic
-    {Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)}
+    {Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)}
     (Φ : C({x | g x ≤ 0}, GLSymplectic n ℝ))
-    (hΦ : ∀ z : ↥(sublevelBoundary hg.continuous), Φ z = Ψ z) :
+    (hΦ : ∀ z : ↥(hg.continuous.sublevelBoundary 0), Φ z = Ψ z) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = 0 := by
   rw [sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree]
   exact oM.sublevelBoundaryDegree_eq_zero_of_extend_Iic hn hg h0 (maslovPhaseMap.comp Φ)
@@ -414,9 +414,9 @@ value `0`, splitting `M` into `Σ₁ = {g ≤ 0}` and `Σ₂ = {g ≥ 0}`. A map
 Maslov index `0` on `Σ₁`, whose interior `{g < 0}` carries the orientation restricted from
 `oM`. -/
 theorem sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici
-    {Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic n ℝ)}
+    {Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)}
     (Φ : C(g ⁻¹' Ici 0, GLSymplectic n ℝ))
-    (hΦ : ∀ z, Φ ⟨_, mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ = Ψ z) :
+    (hΦ : ∀ z, Φ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ = Ψ z) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = 0 := by
   rw [sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree]
   exact oM.sublevelBoundaryDegree_eq_zero_of_extend_Ici hn hg h0 (maslovPhaseMap.comp Φ)
@@ -453,14 +453,14 @@ theorem chernNumber_eq_boundaryDegree_normalizedDet
     (hΦ₁ : Continuous fun q : {x | g x ≤ 0} × G ↦ TotalSpace.mk' G (q.1 : M) (Φ₁ q.1 q.2))
     {Φ₂ : ∀ x : g ⁻¹' Ici 0, G ≃L[ℂ] E x}
     (hΦ₂ : Continuous fun q : g ⁻¹' Ici 0 × G ↦ TotalSpace.mk' G (q.1 : M) (Φ₂ q.1 q.2))
-    {u : C(↥(sublevelBoundary hg.continuous), Circle)}
-    (hu : ∀ (z : ↥(sublevelBoundary hg.continuous))
+    {u : C(↥(hg.continuous.sublevelBoundary 0), Circle)}
+    (hu : ∀ (z : ↥(hg.continuous.sublevelBoundary 0))
       (hz : ((z : {x | g x ≤ 0}) : M) ∈ g ⁻¹' Ici 0),
       u z = ((Φ₂ ⟨_, hz⟩).trans (Φ₁ z).symm).normalizedDet) :
     chernNumber oM hn G E = oM.sublevelBoundaryDegree hn hg h0 u := by
-  let j₁ : ↥(sublevelBoundary hg.continuous) → {x | g x ≤ 0} := Subtype.val
-  let j₂ : ↥(sublevelBoundary hg.continuous) → g ⁻¹' Ici 0 :=
-    fun z ↦ ⟨_, mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩
+  let j₁ : ↥(hg.continuous.sublevelBoundary 0) → {x | g x ≤ 0} := Subtype.val
+  let j₂ : ↥(hg.continuous.sublevelBoundary 0) → g ⁻¹' Ici 0 :=
+    fun z ↦ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩
   -- The determinants of the two frames are nowhere vanishing sections of the determinant line
   -- over `{g ≤ 0}` and over `{g ≥ 0}`; on the boundary the second is the first times the
   -- determinant of the transition.
@@ -474,7 +474,7 @@ theorem chernNumber_eq_boundaryDegree_normalizedDet
     (c := fun z ↦ LinearMap.det
       (((Φ₂ (j₂ z)).trans (Φ₁ (j₁ z)).symm).toLinearEquiv : G →ₗ[ℂ] G))
     (fun z _ ↦ DetBundle.ofFrame_eq_det_smul _ _) fun z ↦ ?_
-  rw [hu z (mem_preimage_Ici_of_mem_sublevelBoundary z.property),
+  rw [hu z (hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property),
     ContinuousLinearEquiv.coe_normalizedDet]
 
 /-! ### The splitting formula for symplectic frames -/
@@ -514,9 +514,9 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     (hΦ₂ : Continuous fun q : g ⁻¹' Ici 0 × StdSpace κ ↦
       TotalSpace.mk' F (q.1 : M) (Φ₂ q.1 q.2))
     (hΦ₂σ : ∀ (x : g ⁻¹' Ici 0) v w, σ.bilinFormAt x (Φ₂ x v) (Φ₂ x w) = stdForm κ v w)
-    (Ψ : C(↥(sublevelBoundary hg.continuous), GLSymplectic κ ℝ))
-    (hΨ : ∀ (z : ↥(sublevelBoundary hg.continuous)) v,
-      Φ₂ ⟨_, mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ v =
+    (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ))
+    (hΨ : ∀ (z : ↥(hg.continuous.sublevelBoundary 0)) v,
+      Φ₂ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ v =
       Φ₁ z (toEuclideanLin (Ψ z : GL (κ ⊕ κ) ℝ) v)) :
     symplecticChernNumber oM hn G σ = oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ := by
   -- Every fibre carries one of the symplectic frames.
@@ -543,12 +543,12 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
   obtain ⟨P', Θ₂, hP', hΘ₂, hΘ₂Φ⟩ :=
     hJ.exists_continuous_GLSymplectic_complexFrame (f := ((↑) : g ⁻¹' Ici 0 → M)) hΦ₂ hΦ₂σ
   -- On the boundary the new transition is `P⁻¹ Ψ P'`.
-  let Pinv : C(↥(sublevelBoundary hg.continuous), GLSymplectic κ ℝ) :=
+  let Pinv : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹).comp
       ⟨Subtype.val, continuous_subtypeVal⟩
-  let Pout : C(↥(sublevelBoundary hg.continuous), GLSymplectic κ ℝ) :=
+  let Pout : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     (⟨P', hP'⟩ : C(g ⁻¹' Ici 0, GLSymplectic κ ℝ)).comp
-      ⟨fun z ↦ ⟨_, mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩,
+      ⟨fun z ↦ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩,
         (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _⟩
   -- By the complex formula, the number is the boundary Maslov index of `P⁻¹ Ψ P'`. The term of
   -- `P⁻¹` vanishes since `P⁻¹` is defined on all of `Σ₁`, and that of `P'` since `P'` is defined
