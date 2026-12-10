@@ -39,7 +39,7 @@ On a complex module, with `j` multiplication by `i`, the complement can be taken
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §12.5.
+  §12.4, Corollary 12.13.
 -/
 
 public section
