@@ -6,15 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
-public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.MomentMap
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.TangentSpace
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
 import SymplecticGeometry.Algebra.Lie.Coadjoint
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# The local model at a point of a Hamiltonian `G`-manifold, and its tangent space at `[1, 0]`
+# The local model at a point of a Hamiltonian `G`-manifold
 
 Let a real Lie group `G` act smoothly on a manifold `M` with a nondegenerate two-form `σ` and a
 coadjoint-equivariant moment map `μ`, and let `x ∈ M` have compact stabilizer `H = G_x` which
@@ -35,22 +35,12 @@ gives some. The symplectic vector space of the model is the symplectic slice
 `W^σ ⧸ (W ∩ W^σ)` at `x`, `W = 𝔤 · x`, with its reduced form, carried to a normed space `V` by a
 linear isomorphism `eV`, since the model asks for a normed space; likewise `A` is a normed space
 with a linear isomorphism `eA : A ≃ 𝔪*`. The representation of `H` is
-`TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, `[u] ↦ [dh_x u]`, and its
-infinitesimal map is `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceIsotropyAction`,
-`[u] ↦ [A_ξ u]`, both carried to `V` by `eV`.
+`TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, `[u] ↦ [dh_x u]`, carried
+to `V` by `eV`.
 
-The smoothness of the representation and its derivative at `1` come from those of the tangent
-representation `h ↦ dh_x` (`TauCeti.contMDiff_tangentRepresentation_apply` and
-`TauCeti.mfderiv_tangentRepresentation_apply_one`), through continuous linear maps
+The smoothness of the representation comes from that of the tangent representation `h ↦ dh_x`
+(`TauCeti.contMDiff_tangentRepresentation_apply`), through continuous linear maps
 `T_x M → V` and `V → T_x M` that read the quotient `W^σ ⧸ (W ∩ W^σ)` on `W^σ`.
-
-Finally, the tangent space of the model `Y = G ×_H (A × V)` at `[1, 0]` is identified with
-`T_x M`: `SymplecticGeometry.LocalModelData.linearModelEquiv` identifies it with the linear model
-`(𝔪 × 𝔪*) × (𝔮 × V)`, and Tau Ceti's equivariant linear normal form at `x`, with `V` read as the
-slice through `eV`, identifies that model with `T_x M`. A direction `(ξ, 0)` at `(1, 0, 0)` with
-`ξ = h + m + q`, `h ∈ 𝔤_x`, `m ∈ 𝔪`, `q ∈ 𝔮`, has the same image under `dπ` as `(m + q, 0)`
-(`SymplecticGeometry.LocalModelData.linearModelEquiv_mk_zero_mk_zero`), and `h_M(x) = 0`, so the
-composite sends it to `ξ_M(x)`.
 
 ## Main definitions
 
@@ -66,22 +56,14 @@ composite sends it to `ξ_M(x)`.
   symplectomorphism onto the symplectic slice with its reduced form.
 * `SymplecticGeometry.LocalModelData.ofPoint_rep`: the representation is the one of the
   stabilizer on the slice, conjugated by `eV` (`LinearEquiv.autCongr`).
-* `SymplecticGeometry.LocalModelData.ofPoint_rep_apply`,
-  `SymplecticGeometry.LocalModelData.ofPoint_ρ_apply`: `eV` intertwines the representation and
-  its infinitesimal map with those of the stabilizer and of the isotropy algebra on the slice.
-* `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_symplecticSliceRepresentation_apply`,
-  `TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_symplecticSliceRepresentation_apply_one`: the
-  representation of the stabilizer on the symplectic slice, read on `V` through `eV`, is smooth,
-  and its derivative at `1` is the action of the isotropy algebra.
+* `SymplecticGeometry.LocalModelData.ofPoint_rep_apply`: `eV` intertwines the representation
+  with that of the stabilizer on the slice.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_symplecticSliceRepresentation_apply`: the
+  representation of the stabilizer on the symplectic slice, read on `V` through `eV`, is smooth.
 * `SymplecticGeometry.LocalModelData.exists_linearEquiv_linearModel_ofPoint`: Tau Ceti's
   equivariant linear normal form at `x`, with `V` read as the slice through `eV`, as a linear
   isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M` that takes `σ_x` to the form of the model, sends `m`
-  and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer. The two
-  results below are derived from it.
-* `SymplecticGeometry.LocalModelData.exists_linearEquiv_tangentSpace_ofPoint`: a linear
-  isomorphism from the tangent space of the model at `[1, 0]` to `T_x M` that takes the
-  descended form to `σ_x`, intertwines the actions of the stabilizer, and sends `dπ (ξ, 0)` to
-  `ξ_M(x)`.
+  and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer.
 * `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`: the splitting of the data
   at `x` and a linear isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`, in the form of the hypotheses
   `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
@@ -117,8 +99,8 @@ namespace SymplecticGeometry
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G] [T2Space G]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
   {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [I'.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I' ∞ M] [T2Space M]
@@ -160,7 +142,7 @@ variable (hσ : σ.IsNondegenerate)
     (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
   (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)
 
-omit [I.Boundaryless] [T2Space G] [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ V] in
+omit [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ V] in
 /-- Read through maps `L`, `S` as in `exists_clm_symplecticSlice`, the representation of the
 stabilizer on the symplectic slice is the tangent representation. -/
 private theorem symm_symplecticSliceRepresentation_apply_eq {L : E' →L[ℝ] V} {S : V →L[ℝ] E'}
@@ -181,7 +163,7 @@ private theorem symm_symplecticSliceRepresentation_apply_eq {L : E' →L[ℝ] V}
   rw [← hv', SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation_mk]
   exact (hL _ _).symm
 
-omit [I.Boundaryless] [T2Space G] [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ F] in
+omit [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ F] in
 /-- For an embedded Lie subgroup structure `d` on the stabilizer `G_x` and a linear isomorphism
 `eV` of `V` with the symplectic slice at `x`, the representation `[u] ↦ [dh_x u]` of `G_x` on the
 slice, read on `V` through `eV`, is jointly smooth on `G_x × V`. -/
@@ -195,39 +177,6 @@ theorem _root_.TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_symplecticSliceRe
   exact (L.contMDiff.comp ((contMDiff_tangentRepresentation_apply d _).comp
     (contMDiff_fst.prodMk (S.contMDiff.comp contMDiff_snd)))).congr fun p ↦
       symm_symplecticSliceRepresentation_apply_eq hσ hσG eV hL hS p.1 p.2
-
-/-- For an embedded Lie subgroup structure `d` on the stabilizer `G_x` and a linear isomorphism
-`eV` of `V` with the symplectic slice at `x`, the derivative at `1` in the direction `ζ` of
-`k ↦ eV⁻¹ (k · eV v)` is `eV⁻¹ ([A_ξ] (eV v))`, where `ξ ∈ 𝔤_x` is the image of `ζ` under the
-differential at `1` of the inclusion `G_x → G` and `[A_ξ]` is
-`TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceIsotropyAction`. -/
-theorem _root_.TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_symplecticSliceRepresentation_apply_one
-    (d : EmbeddedLieSubgroupData I (stabilizer G x) F) :
-    let _ := d.chartedSpace
-    ∀ (ζ : GroupLieAlgebra 𝓘(ℝ, F) (stabilizer G x)) (v : V),
-      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, V)
-          (fun k : stabilizer G x ↦ eV.symm (hσ.symplecticSliceRepresentation hσG k (eV v))) 1 ζ =
-        eV.symm ((hσ.symplecticSliceIsotropyAction hσG
-          ⟨(stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
-            (TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer (I' := I') d).le
-              (LinearMap.mem_range_self _ ζ)⟩ :
-            Module.End ℝ (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x))
-          (eV v)) := by
-  intro _ ζ v
-  obtain ⟨L, S, hL, hS⟩ := exists_clm_symplecticSlice hσ eV
-  obtain ⟨hv, hv'⟩ := hS v
-  have hd : ∀ g ∈ stabilizer G x, MDifferentiableAt I' I' (fun y : M ↦ g • y) x :=
-    fun g _ ↦ ContMDiffSMul.mdifferentiable_const_smul (I := I) (n := ∞) (by simp) g x
-  have hφ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E')
-      (fun k : stabilizer G x ↦ show E' from tangentRepresentation hd k (S v)) 1 :=
-    (((contMDiff_tangentRepresentation_apply d hd).comp
-      (contMDiff_id.prodMk contMDiff_const)).mdifferentiable (by simp)) 1
-  have h2 := (L.hasMFDerivAt.comp 1 hφ.hasMFDerivAt).mfderiv
-  rw [Function.comp_def] at h2
-  rw [funext (symm_symplecticSliceRepresentation_apply_eq hσ hσG eV hL hS · v), h2]
-  refine (congrArg L (mfderiv_tangentRepresentation_apply_one d hd ζ (S v))).trans ?_
-  rw [hL _ (hσ.isotropyLinearization_apply_mem_orthogonal hσG _ hv), ← hv',
-    SmoothTwoForm.IsNondegenerate.symplecticSliceIsotropyAction_mk]
 
 end SliceRepresentation
 
@@ -259,7 +208,7 @@ group structure of an embedded Lie subgroup `d`, for instance
   as `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements` provides;
 * `(V, σ_V, rep)` is the symplectic slice at `x` with its reduced form and the representation
   `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, carried to `V` by
-  `eV : V ≃ W^σ ⧸ (W ∩ W^σ)`, and `ρ` is `symplecticSliceIsotropyAction` carried to `V`;
+  `eV : V ≃ W^σ ⧸ (W ∩ W^σ)`;
 * `A ≃ 𝔪*` is `eA`. -/
 @[expose]
 def LocalModelData.ofPoint :
@@ -295,21 +244,6 @@ def LocalModelData.ofPoint :
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply,
         LinearEquiv.symm_symm]
       exact hσ.contMDiff_symplecticSliceRepresentation_apply hσG eV d
-    ρ := (skewAdjointLieSubalgebraEquiv _ eV).symm.toLinearEquiv.toLinearMap ∘ₗ
-      hσ.symplecticSliceIsotropyAction hσG
-    mfderiv_rep_apply_of_mem ξ hξ v := by
-      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-      rw [funext fun k ↦ LinearEquiv.autCongr_apply_apply eV.symm
-        (hσ.symplecticSliceRepresentation hσG k) v, LinearEquiv.symm_symm]
-      -- The ascription states the rest in `V` rather than in the tangent space `T V`.
-      refine (hσ.mfderiv_symplecticSliceRepresentation_apply_one hσG eV d ξ v).trans
-        (?_ : (_ : V) = _)
-      -- `ρ` is defined on `𝔥` as a submodule, the isotropy action on the isotropy Lie
-      -- subalgebra; the two types agree by definition, and `change` states `ρ` on the latter.
-      change _ = ((skewAdjointLieSubalgebraEquiv _ eV).symm
-        (hσ.symplecticSliceIsotropyAction hσG ⟨_, hξ⟩) : Module.End ℝ V) v
-      rw [skewAdjointLieSubalgebraEquiv_symm_apply, LinearEquiv.lieConj_apply,
-        LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm]
     equivDual𝔪 := eA }
 
 namespace LocalModelData
@@ -395,26 +329,6 @@ theorem ofPoint_rep_apply :
   rw [ofPoint_rep, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply]
 
-/-- `eV` intertwines the infinitesimal map `ρ` of the local model at `x` with the action
-`[u] ↦ [A_ξ u]` of the isotropy algebra on the symplectic slice. -/
-@[simp]
-theorem ofPoint_ρ_apply :
-    let _ := d.chartedSpace
-    let _ := d.lieGroup
-    let _ := d.contMDiffSMul (I'' := I) (M := G)
-    ∀ (ξ : (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).𝔥) (v : V),
-      eV (((ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).ρ ξ : Module.End ℝ V) v) =
-        (hσ.symplecticSliceIsotropyAction hσG ⟨ξ.val, ξ.property⟩ :
-          Module.End ℝ (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x))
-          (eV v) := by
-  intro _ _ _ ξ v
-  -- `ρ` is defined on `𝔥` as a submodule, the isotropy action on the isotropy Lie subalgebra;
-  -- the two types agree by definition, and `change` states `ρ` on the latter.
-  change eV (((skewAdjointLieSubalgebraEquiv _ eV).symm
-    (hσ.symplecticSliceIsotropyAction hσG ⟨ξ.val, ξ.property⟩) : Module.End ℝ V) v) = _
-  rw [skewAdjointLieSubalgebraEquiv_symm_apply, LinearEquiv.lieConj_apply,
-    LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply]
-
 @[simp]
 theorem ofPoint_equivDual𝔪 :
     let _ := d.chartedSpace
@@ -483,79 +397,6 @@ theorem exists_linearEquiv_linearModel_ofPoint :
     · exact Subtype.ext (coe_adjoint𝔮_apply _ k q)
     · exact (congrArg eV (repV_apply _ k b)).trans
         (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k b)
-
-/-! ### The tangent space at `[1, 0]` -/
-
-/-- **The tangent space of the local model at `[1, 0]` is `T_x M`.** For the data `D` of the
-local model at `x`, with `Y = G ×_{G_x} (A × V)`, its descended form `ω` and the
-projection `π (g, p) = [g, p]`, some linear isomorphism `T : T_{[1, 0]} Y ≃ T_x M`
-
-* takes `ω` at `[1, 0]` to `σ_x`;
-* intertwines the differential at `[1, 0]` of `y ↦ k • y` with `dk_x`, for each `k ∈ G_x`;
-* sends `dπ_(1, 0, 0) (ξ, 0)` to the fundamental vector `ξ_M(x)`, for each `ξ ∈ 𝔤`. -/
-theorem exists_linearEquiv_tangentSpace_ofPoint :
-    let _ := d.chartedSpace
-    let _ := d.lieGroup
-    let _ := d.contMDiffSMul (I'' := I) (M := G)
-    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
-    letI := D.fiberDistribMulAction
-    haveI := D.contMDiffSMul_fiberDistribMulAction
-    letI := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I
-      𝓘(ℝ, A × V) F
-    haveI := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-      (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-    ∃ T : TangentSpace 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V)))
-        (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-          ((0 : A), (0 : V))) ≃ₗ[ℝ] TangentSpace I' x,
-      (∀ u v, SmoothBundleForm.eval₂ σ x (T u) (T v) =
-        SmoothBundleForm.eval₂
-            (balancedProductInducedForm I G _ D.contMDiff_covectorCLM D.covectorCLM_smul
-              D.mpullback_smul_mpullback_snd_constSmooth
-              D.isMomentMap_mpullback_snd_constSmooth)
-          (BalancedProduct.mk (stabilizer G x) ((stabilizer G x).toRightTranslation (1 : G))
-            ((0 : A), (0 : V))) u v) ∧
-      (∀ (k : stabilizer G x) u,
-        T (D.tangentRepresentationOneZero k u) =
-          tangentRepresentation (fun (g : G) _ ↦
-            ContMDiffSMul.mdifferentiable_const_smul (I := I) (n := ∞) (by simp) g x) k
-            (T u)) ∧
-      ∀ ξ : GroupLieAlgebra I G,
-        T (D.orbitTangentMap ξ) = InfinitesimalAction.fundamental I G I' M ξ x := by
-  intro _ _ _ D
-  let := D.fiberDistribMulAction
-  have := D.contMDiffSMul_fiberDistribMulAction
-  let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (A × V) I 𝓘(ℝ, A × V) F
-  have := BalancedProduct.isManifold_rightTranslation (K := stabilizer G x) (Z := A × V)
-    (I := I) (IZ := 𝓘(ℝ, A × V)) (F := F)
-  obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
-    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
-  refine ⟨D.linearModelEquiv.symm ≪≫ₗ e, fun u v ↦ ?_, fun k u ↦ ?_, fun ξ ↦ ?_⟩
-  · obtain ⟨y₁, rfl⟩ := D.linearModelEquiv.surjective u
-    obtain ⟨y₂, rfl⟩ := D.linearModelEquiv.surjective v
-    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-      LinearEquiv.symm_apply_apply, he, eval₂_balancedProductInducedForm_linearModelEquiv]
-  · obtain ⟨y, rfl⟩ := D.linearModelEquiv.surjective u
-    rw [← linearModelEquiv_linearModelRepresentation, LinearEquiv.trans_apply,
-      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
-    exact hek k y
-  · -- Write `ξ = h + m + q` with `h ∈ 𝔤_x`, `m ∈ 𝔪` and `q ∈ 𝔮`.
-    obtain ⟨κ, hκ, q, hq, rfl⟩ := Submodule.mem_sup.1 (h𝔮.sup_eq_top ▸ Submodule.mem_top (x := ξ))
-    obtain ⟨h, hh, m, hm, rfl⟩ := Submodule.mem_sup.1 (h𝔪'.symm ▸ hκ)
-    -- The `𝔥` direction is in the kernel of `dπ`, so `dπ (ξ, 0)` is in the image of the model.
-    have hm' : m ∈ D.𝔪 := hm
-    have hq' : q ∈ D.𝔮 := hq
-    rw [← D.linearModelEquiv_mk_zero_mk_zero ⟨m, hm'⟩ ⟨q, hq'⟩
-      ((congrArg (· ∈ D.𝔥) (by abel : h + m + q - (m + q) = h)).mpr hh),
-      LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-    -- `e` sends `((m, 0), (q, 0))` to `m_M(x) + q_M(x)`, and `h_M(x) = 0`.
-    have h0 : (InfinitesimalAction.fundamental I G I' M).eval x h = 0 :=
-      (InfinitesimalAction.eval_apply _ x h).trans ((InfinitesimalAction.mem_isotropy_iff _ x).1 hh)
-    have hsplit : (((⟨m, hm'⟩ : D.𝔪), (0 : Module.Dual ℝ D.𝔪)), ((⟨q, hq'⟩ : D.𝔮), (0 : V))) =
-        ((⟨m, hm'⟩, 0), (0, 0)) + ((0, 0), (⟨q, hq'⟩, 0)) := by
-      simp
-    rw [hsplit, map_add, he𝔪, he𝔮, ← InfinitesimalAction.eval_apply,
-      ← InfinitesimalAction.eval_apply, ← InfinitesimalAction.eval_apply, map_add, map_add, h0,
-      zero_add]
 
 /-! ### The linear normal form at `x` in the shape of Tau Ceti's local normal form -/
 
@@ -630,6 +471,7 @@ theorem exists_linearNormalForm_ofPoint :
       toLinearMap_equivStrongDual𝔪, repDistribMulAction_smul]
     exact this
 
+variable [I.Boundaryless] [T2Space G] in
 /-- **The linear normal form at every point, in the form of the hypotheses of Tau Ceti's local
 normal form.** Let `G` act smoothly on `M`, let the stabilizer `G_x` of a point `x` be compact,
 let `σ` be nondegenerate and preserved by `G_x`, and let `μ` be a coadjoint-equivariant moment
