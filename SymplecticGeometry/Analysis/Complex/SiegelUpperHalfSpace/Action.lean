@@ -18,7 +18,7 @@ import TauCeti.Data.Matrix.Block
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
 import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.QuasiSplit
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
-import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import TauCeti.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.UnitaryGroupOf
 import TauCeti.LinearAlgebra.Matrix.Symmetric
