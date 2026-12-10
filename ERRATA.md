@@ -304,6 +304,37 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017.
 
+### Contact Hamiltonian flows are rescaled over all real times
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-manifolds.md`, *Contact vector fields and
+  contact Hamiltonians*, the clause on the flow of a smooth family $H_t$.
+- **Difference:** the page states
+  $\phi_t^*\alpha=\exp\bigl(\int_0^tR(H_s)\circ\phi_s\,ds\bigr)\alpha$
+  wherever the flow from the identity is defined, and does not say over
+  which times the family $H_t$ is given; the plan's other families, such as
+  that of *Gray stability*, are over $[0,1]$. The library states the clause
+  for a family over all of `ℝ`, a function `f : ℝ → M → ℝ` smooth on
+  `ℝ × M`, with the maximal flow `TauCeti.timeDependentFlowOf` of the fields
+  $X_{f_t}$ on its domain `TauCeti.timeDependentFlowDomain`
+  (`TauCeti.SmoothForm.IsContactForm.contactVectorFields_correspondence`,
+  from Tau Ceti's
+  `TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField`),
+  because the library's isotopies over $[0,1]$, Tau Ceti's
+  `TauCeti.Diffeotopy`, are defined at every time and point, and cannot
+  express a flow that exists only on part of $[0,1]\times M$. If the
+  plan's $H_t$ is a family over `ℝ`, the library's clause is the plan's.
+  If it is a family over $[0,1]$ only, the library states nothing about
+  it directly: such a family first has to be extended to a smooth family
+  over `ℝ`, by
+  `SymplecticGeometry.timeExtend` (smooth by `ContMDiff.timeExtend`), and
+  the clause is then about the flow of that extension at times in $[0,1]$;
+  the library defines no flow of a family over $[0,1]$ to compare it with.
+  The plan's wording admits both readings.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose discussion of
+  contact flows on p. 132 the page cites, was not read.
+- **Issue:** #16203.
+
 ### The isotropic neighbourhood theorem reads the normal isomorphism through a lift
 
 - **Kind:** `difference`.
@@ -726,26 +757,6 @@ Each entry has this form:
   complex-bilinear extension of `mlieBracket`, is the negative of the
   plan's complexified bracket, which does not change which fields are
   closed under it.
-- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
-- **Issue:** #16200.
-
-### The Nijenhuis tensor is not shown to be smooth
-
-- **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*,
-  part 1.
-- **Difference:** the plan concludes from the $C^\infty(M)$-bilinearity and
-  the skew-symmetry of $N_J$ that it is a two-form on $M$ with values in
-  $TM$. Part 1 of
-  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor` gives, at each
-  point $x$, a skew-symmetric continuous bilinear map `J.nijenhuis x` on
-  $T_xM$ whose value on vector fields differentiable at $x$ is the bracket
-  expression (Tau Ceti's `nijenhuis`, `nijenhuis_apply` and
-  `nijenhuis_antisymm`). This is tensoriality at each point, and
-  $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
-  Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
-  bilinear maps $TM\times TM\to TM$, and the part's design does not plan
-  it. Issue #16283 asks for that proof; once it is done, this entry goes.
 - **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
 - **Issue:** #16200.
 
