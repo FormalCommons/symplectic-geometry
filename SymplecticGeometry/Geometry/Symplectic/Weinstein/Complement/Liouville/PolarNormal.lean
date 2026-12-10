@@ -10,6 +10,7 @@ import Mathlib.MeasureTheory.Integral.CircleIntegral
 import SymplecticGeometry.Analysis.Normed.Group.NormSq
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The derivatives of the polar map of the disc bundle near the zero section
@@ -291,7 +292,7 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
   have hcircle : MDifferentiableAt 𝓘(ℝ) (IB.prod (𝓡 1))
       (fun t : ℝ ↦ op (Circle.exp t) • Φ) 0 :=
     (horbit _).comp (0 : ℝ) (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero)
-  rw [hpolar.mfderiv_apply_mk_zero,
+  rw [hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl,
     rightFundamentalVectorField_circleLieGenerator_eq_mfderiv (horbit 1),
     ← mfderiv_comp_apply_of_eq 0 hslice hcircle (by simp) 1, hcurve,
     mfderiv_comp_apply_of_eq 0 ((contMDiffAt_discBundleFrameMap hr').mdifferentiableAt (by simp))

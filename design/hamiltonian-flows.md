@@ -254,9 +254,9 @@ These settle the questions that `DESIGN.md` leaves to this file.
    `Geometry/Manifold/Instances/Icc.lean`, for the unit time field `∂ₜ` of
    a cylinder and derivatives on intervals, which concern intervals only, and
    `Geometry/Manifold/MFDeriv/Prod.lean`, for the derivative of a map on a
-   product on `(v, 0)` and on `(0, w)`, which concerns products only
-   (`MDifferentiableAt.mfderiv_apply_mk_zero` and
-   `MDifferentiableAt.mfderiv_apply_zero_mk`). Tau Ceti has a
+   product on `(0, w)`, which concerns products only
+   (`MDifferentiableAt.mfderiv_apply_zero_mk`; on `(v, 0)` Tau Ceti has
+   `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`). Tau Ceti has a
    folder `Geometry/Diffeomorphism/Diffeotopy/` with no `Velocity.lean`. The two
    flux files stay flat in `Geometry/Symplectic/Flux/`: a folder
    `Flux/Hamiltonian/` here would stand beside Tau Ceti's
@@ -276,7 +276,7 @@ Tau Ceti unchanged.
 |---|---|
 | `Algebra/Lie/Quotient.lean` | `LieHom.coe_quotKerEquivRange_mk`: the value of `LieHom.quotKerEquivRange` on a class, for `PoissonAlgebra.lean` |
 | `Geometry/Manifold/Instances/Icc.lean` | `contMDiff_prodVectorField_one_zero` and `unitIntervalTimeField`: the unit time field `∂ₜ` of a cylinder `[0, 1] × P` is a smooth section; derivatives of maps on intervals |
-| `Geometry/Manifold/MFDeriv/Prod.lean` | `MDifferentiableAt.mfderiv_apply_mk_zero`, `MDifferentiableAt.mfderiv_apply_zero_mk`: the derivative of a map on a product on `(v, 0)`, and on `(0, w)`, is a partial derivative |
+| `Geometry/Manifold/MFDeriv/Prod.lean` | `MDifferentiableAt.mfderiv_apply_zero_mk`: the derivative of a map on a product on `(0, w)` is a partial derivative (on `(v, 0)`, Tau Ceti's `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`) |
 | `Geometry/Diffeomorphism/Diffeotopy/Basic.lean` | `connectedComponent_apply`: each slice keeps points in their components; that the slices and their inverses cancel in the coerced form `Φ (t, ·)` is Tau Ceti's `apply_mk_symm_apply` and `symm_apply_mk_apply` |
 | `Geometry/Diffeomorphism/Diffeotopy/Velocity.lean` | `Diffeotopy.velocity`, its joint smoothness, its value along the motion, its values for `refl` and the flow diffeotopies, and the pullback of $\iota_{X_t}\sigma$ by $\phi_t$ |
 | `Geometry/Symplectic/Hamiltonian/PoissonAlgebra.lean` | the Leibniz rule, the local time-dependent flow, the kernel and the quotient, the milestone *Hamiltonian flows and the Poisson algebra* |

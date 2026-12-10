@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.Compactness.Normed
@@ -123,7 +123,8 @@ theorem isMIntegralCurveOn_completionEnd (x : (𝓡∂ (n + 1)).boundary W) :
   refine ContinuousLinearMap.ext_ring ?_
   have key := h.mfderiv_completionEnd_apply hq
   rw [Manifold.prodVectorField_constVectorField_zero_apply] at key
-  exact (hd.mfderiv_apply_mk_zero 1).symm.trans (key.trans (one_smul ℝ _).symm)
+  exact (hd.mfderiv_apply_inl_eq_of_eventuallyEq .rfl 1).symm.trans
+    (key.trans (one_smul ℝ _).symm)
 
 /-- **Translation along the end.** For `s > -ε` and `s + t > -ε`, `ε = collarWidth`, the flow
 of the Liouville field of the completion takes the point `(s, x)` of the end in time `t` to the

@@ -644,7 +644,7 @@ Expected size: 300 lines.
   `Liouville/Scaling.lean`, and by `TauCeti.RoughForm.pushforwardAt` and
   `TauCeti.mpullback_apply_eq_of_apply_eq_pushforwardAt`, in `Completion.lean`.
 - *Hamiltonian flows*: `Geometry/Manifold/MFDeriv/Prod.lean`
-  (`MDifferentiableAt.mfderiv_apply_mk_zero`), merged, in `Completion.lean`.
+  (`IsDiffImmersionAt.comp_prodMk_right`), merged, in `Completion.lean`.
 - The library: `Geometry/Manifold/IsManifold/InteriorBoundary.lean` of
   *Symplectic vector bundles* (`ModelWithCorners.interiorOpens`,
   `ModelWithCorners.BoundarylessManifold.interior`), merged.

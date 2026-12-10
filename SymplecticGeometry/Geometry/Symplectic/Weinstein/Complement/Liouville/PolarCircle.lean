@@ -147,7 +147,7 @@ theorem mfderiv_discBundlePolar_mk_zero
   have hslice : (fun φ' ↦ discBundlePolar Q k (φ', 0)) = discBundleZeroSection IB Q k ∘ p := by
     funext φ'
     rw [discBundlePolar_zero IB, Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap]
-  refine (hpolar.mfderiv_apply_mk_zero _).trans ?_
+  refine (hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl _).trans ?_
   rw [hslice]
   exact mfderiv_comp_apply φ
     ((discBundleZeroSection IB Q k).contMDiff.mdifferentiableAt (by simp))
@@ -295,7 +295,7 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
           (discBundlePolar Q k) (φ, 0) (0, 1) := by
     refine (mfderiv_prod_eq_add_apply hpolar).trans ?_
     -- `erw`: the pairs `(w, 0)` and `(0, 1)` live in the model of the tangent space
-    erw [hpolar.mfderiv_apply_mk_zero, hpolar.mfderiv_apply_zero_mk,
+    erw [hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl, hpolar.mfderiv_apply_zero_mk,
       ← ContinuousLinearMap.map_smul]
     congr 2
     exact (mul_one a).symm

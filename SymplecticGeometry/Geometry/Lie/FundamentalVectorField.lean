@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Lie.Tangent.Power
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 
 /-!
@@ -89,9 +89,9 @@ adapts that of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case o
 with the varying `ξ` in place of the constant one. It pushes the field
 `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
 `ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
-`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_mk_zero`. Composing with a
-`C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
-`(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
+`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`.
+Composing with a `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`,
+the regularity of `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
 
 `TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero` is the velocity at time zero of the orbit
 curve `t ↦ exp (t ξ) • x` of a `C¹` left action: it is `ξ_M(x)`. It is Tau Ceti's
@@ -464,8 +464,9 @@ theorem contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M] (hmn : 
   have hdiff : MDifferentiableAt (I.prod I') I'
       (Function.uncurry fun (g : G) (y : M) ↦ g • y) (1, x) :=
     (hA.of_le (le_add_self.trans hmn)).mdifferentiableAt one_ne_zero
-  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_apply_mk_zero ξ).trans
-    (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
+  exact congrArg (Bundle.TotalSpace.mk x)
+    ((hdiff.mfderiv_apply_inl_eq_of_eventuallyEq .rfl ξ).trans
+      (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
 
 /-- **Fundamental vector fields of a varying Lie algebra element.** For a `C^n` action,
 `m + 1 ≤ n` and a `C^m` map `ζ : N → E` into the model space `E` of `G`, which is the Lie

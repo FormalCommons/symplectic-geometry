@@ -183,7 +183,7 @@ theorem velocityForm_apply (t : unitInterval) (x : P) (v : E') :
   refine (mpullback_apply_pair _ _ _ _ _).trans ?_
   rw [hT]
   exact congrArg₂ (fun a b ↦ σ.val (F (t, x)) ![a, b])
-    (hF.mfderiv_apply_mk_zero _)
+    (hF.mfderiv_apply_inl_eq_of_eventuallyEq .rfl _)
     (hF.mfderiv_apply_zero_mk v)
 
 /-- The slice of the velocity form at time `t` sends `v` at `x` to `σ (∂ₜ F (t, x), dF_t v)`. -/
@@ -238,8 +238,8 @@ theorem mpullback_prodMk_velocityForm_eq_timeInterior {G : ℝ × P → M}
     exact (mfderiv_comp_apply t hGt (mdifferentiableAt_subtypeVal_Icc t) 1).trans
       (congrArg _ (mfderiv_subtypeVal_Icc_one t))
   rw [ht, show (fun y ↦ F (t, y)) = fun y ↦ G (t, y) from funext fun y ↦ hFG (t, y), hFG]
-  exact congrArg₂ (fun a b ↦ σ.val (G (t, x)) ![a, b]) (hGd.mfderiv_apply_mk_zero (1 : ℝ))
-    (hGd.mfderiv_apply_zero_mk v)
+  exact congrArg₂ (fun a b ↦ σ.val (G (t, x)) ![a, b])
+    (hGd.mfderiv_apply_inl_eq_of_eventuallyEq .rfl (1 : ℝ)) (hGd.mfderiv_apply_zero_mk v)
 
 variable {σ} in
 /-- **The velocity is determined by the velocity form.** Let `σ` be nondegenerate and let `P` and
@@ -460,8 +460,8 @@ theorem hasHamiltonian_iff_velocityForm {σ : SmoothTwoForm I M} {Φ : Diffeotop
       mextDeriv (RoughForm.ofFunction I fun y ↦ F (y, t)) x ![v] =
         mvfderiv (I.prod (𝓡∂ 1)) F (x, t) (v, (0 : EuclideanSpace ℝ (Fin 1))) := by
     refine (mextDeriv_ofFunction_apply _ x v).trans ?_
-    exact (MDifferentiableAt.mfderiv_apply_mk_zero
-      (hF.mdifferentiableAt (x := (x, t)) (by simp)) v).symm.trans
+    exact (MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq
+      (hF.mdifferentiableAt (x := (x, t)) (by simp)) .rfl v).symm.trans
       (mvfderiv_apply_eq_mfderiv_apply F (x, t) _).symm
   rw [hasHamiltonian_iff]
   refine and_congr_right fun hF ↦ ⟨fun h t ↦ ?_, fun h p v ↦ ?_⟩
@@ -514,7 +514,7 @@ theorem isSmoothFamily_velocityForm (σ : SmoothTwoForm I M)
   refine (TauCeti.mpullback_apply_pair _ _ _ _ _).trans ?_
   rw [unitIntervalSqSndField_apply]
   refine congrArg₂ (fun a b ↦ σ.val _ ![a, b]) ?_ ?_
-  · exact (hĜd.mfderiv_apply_mk_zero _).trans
+  · exact (hĜd.mfderiv_apply_inl_eq_of_eventuallyEq .rfl _).trans
       ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd).mfderiv_apply_zero_mk _)
   · exact hĜd.mfderiv_apply_zero_mk _
 
