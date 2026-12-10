@@ -9,9 +9,11 @@
 // where Lake puts Tau Ceti's source).
 //
 // A library declaration with the same full name as a declaration of Tau Ceti
-// breaks every file that imports both modules. `lake build` does not see it
-// unless some library file imports both, and the library builds only the Tau
-// Ceti modules that it imports, a small part of Tau Ceti. So this reads the
+// stops every file that imports both modules from loading, unless both are
+// theorems with the same statement; and then the library repeats Tau Ceti,
+// which AGENTS.md rules out (*Use what exists*). `lake build` does not see
+// it unless some library file imports both, and the library builds only the
+// Tau Ceti modules that it imports, a small part of Tau Ceti. So this reads the
 // names from the text of the two source trees. It builds nothing, imports
 // nothing and runs no Lean, and takes some seconds. It is written for Node
 // because the agents' jobs and CI both have it.
@@ -24,7 +26,9 @@
 // `lemma`, `def`, `abbrev`, `instance` with a name, `structure`, `class`,
 // `inductive`, `opaque`, `alias`), with the namespaces around them, outside
 // comments and strings. It skips `private` declarations, whose names cannot
-// clash. It counts a declaration outside a `public section` like any other.
+// clash, and, in a file that starts with `module`, every declaration that
+// is not public (neither in a `public section` nor marked `public`): no
+// other file sees such a declaration, so its name cannot clash either.
 //
 // What it does not read, so that it can miss a clash: the names that Lean
 // generates (structure projections, constructors, the lemmas of `simps`
@@ -136,7 +140,7 @@ const KEYS = String.raw`theorem|lemma|def|abbrev|instance|structure|inductive|op
 const EVENT = new RegExp(
   String.raw`^[ \t]*(?:` +
     String.raw`namespace\s+(?<namespace>${NAME})` +
-    String.raw`|${ATTR}(?:(?:public|noncomputable|meta)\s+)*(?<section>section)${STOP}(?:[ \t]+(?<sectionName>${NAME}))?` +
+    String.raw`|${ATTR}(?<sectionMods>(?:(?:public|noncomputable|meta)\s+)*)(?<section>section)${STOP}(?:[ \t]+(?<sectionName>${NAME}))?` +
     String.raw`|(?<mutual>mutual)${STOP}` +
     String.raw`|(?<end>end)${STOP}(?:[ \t]+(?<endName>${NAME})|[ \t]*\n[ \t]+(?<endNameBelow>${NAME})[ \t]*$)?` +
     String.raw`|${ATTR}(?<mods>${MODS})(?<key>${KEYS})\s+(?:\(\s*priority${STOP}[^)\n]*\)\s*)?(?<rest>[^\n]*)` +
@@ -161,26 +165,36 @@ function declared(key, rest) {
   return [m[0]];
 }
 
-// The full names that the text declares, in order.
+// The full names that the text declares for other files, in order.
 function names(text) {
-  const scopes = [];    // a namespace's part, or null for a section or `mutual`
+  const stripped = strip(text.replaceAll('\r\n', '\n'));
+  // In a file that starts with `module`, only what is public is seen
+  // outside it; in another file, everything that is not `private`.
+  const isModule = /^module[ \t]*$/.test(stripped.trimStart().split('\n', 1)[0]);
+  // Each scope: a namespace's part (or null for a section or `mutual`), and
+  // whether it is a `public section`. `namespace A.B` opens two.
+  const scopes = [];
   const found = [];
-  for (const m of strip(text.replaceAll('\r\n', '\n')).matchAll(EVENT)) {
+  for (const m of stripped.matchAll(EVENT)) {
     const g = m.groups;
     if (g.namespace) {
-      scopes.push(...parts(g.namespace));
+      for (const part of parts(g.namespace)) scopes.push({ part, isPublic: false });
     } else if (g.section) {
+      const isPublic = g.sectionMods.split(/\s+/).includes('public');
       const count = g.sectionName ? parts(g.sectionName).length : 1;
-      for (let i = 0; i < count; i++) scopes.push(null);
+      for (let i = 0; i < count; i++) scopes.push({ part: null, isPublic });
     } else if (g.mutual) {
-      scopes.push(null);
+      scopes.push({ part: null, isPublic: false });
     } else if (g.end) {
       // `end A.B` closes two scopes, a bare `end` one.
       const name = g.endName ?? g.endNameBelow;
       const count = name ? parts(name).length : 1;
       for (let i = 0; i < count; i++) scopes.pop();
-    } else if (!g.mods.split(/\s+/).includes('private')) {
-      const prefix = scopes.filter((s) => s !== null);
+    } else {
+      const mods = g.mods.split(/\s+/);
+      if (mods.includes('private')) continue;
+      if (isModule && !mods.includes('public') && !scopes.some((s) => s.isPublic)) continue;
+      const prefix = scopes.filter((s) => s.part !== null).map((s) => s.part);
       for (const name of declared(g.key.split(/\s+/)[0], g.rest)) {
         if (name === '_' || !WHOLE_NAME.test(name)) continue;
         if (name.startsWith('_root_.')) found.push(name.slice('_root_.'.length));
@@ -295,14 +309,44 @@ const EXPECTED = [
   'A.B.Even', 'A.B.Odd', 'A.inA', 'C.D.inCD', 'E.inE', 'K', 'M.inM', 'last',
 ];
 
+// A file that starts with `module`: only its public declarations count.
+const MODULE_SAMPLE = String.raw`/-
+A header comment.
+-/
+module
+
+public import Foo
+
+theorem hidden : True := trivial
+public theorem shown : True := trivial
+namespace N
+theorem alsoHidden : True := trivial
+@[expose] public section
+theorem inPublic : True := trivial
+section Inner
+theorem inInner : True := trivial
+end Inner
+namespace P
+private theorem stillPrivate : True := trivial
+theorem inNamespace : True := trivial
+end P
+end
+theorem hiddenAgain : True := trivial
+end N
+`;
+const MODULE_EXPECTED = ['shown', 'N.inPublic', 'N.inInner', 'N.P.inNamespace'];
+
 function selfTest() {
-  const got = names(SAMPLE);
-  if (JSON.stringify(got) === JSON.stringify(EXPECTED)) {
-    console.log('name-clashes: self-test passed');
-    return 0;
+  let failed = 0;
+  for (const [sample, expected] of [[SAMPLE, EXPECTED], [MODULE_SAMPLE, MODULE_EXPECTED]]) {
+    const got = names(sample);
+    if (JSON.stringify(got) !== JSON.stringify(expected)) {
+      failed++;
+      console.log(`name-clashes: self-test FAILED\n  expected ${expected.join(' ')}\n  got      ${got.join(' ')}`);
+    }
   }
-  console.log(`name-clashes: self-test FAILED\n  expected ${EXPECTED.join(' ')}\n  got      ${got.join(' ')}`);
-  return 1;
+  if (!failed) console.log('name-clashes: self-test passed');
+  return failed ? 1 : 0;
 }
 
 function main(argv) {

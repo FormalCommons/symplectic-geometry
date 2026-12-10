@@ -221,7 +221,8 @@ line of a comment with `axiom`.
   the move brought, remove the library's versions, and move every use to
   Tau Ceti's. A declaration of the library never has the full name of one
   of Tau Ceti's, in a Tau Ceti module that the library imports or in any
-  other: a file that imports both would not load.
+  other: a file that imports both would not load, unless both are theorems
+  with the same statement, and then the library repeats Tau Ceti.
   `node .github/name-clashes.mjs` lists the names that it can read from the
   two source trees, in a few seconds and without a build, and CI fails on
   them. Modules under Tau Ceti's `TauCeti/Examples/` do not count as what
