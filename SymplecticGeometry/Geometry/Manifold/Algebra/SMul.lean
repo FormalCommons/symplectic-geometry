@@ -29,6 +29,13 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
 * `ContMDiffSMul.restrictScalars`: an action that is jointly `Cⁿ` over `𝕜'` is jointly `Cⁿ`
   over a smaller field `𝕜`. It is the counterpart for joint smoothness of Tau Ceti's
   `ContMDiffConstSMul.restrictScalars`, and its proof follows that one.
+* `ContMDiffSMul.prod_modelWithCornersSelf`: on a product `M × N` of normed spaces, the
+  factorwise action of `G` is jointly `Cⁿ` for the model `𝓘(𝕜, M × N)` when the actions on `M`
+  and on `N` are jointly `Cⁿ` for `𝓘(𝕜, M)` and `𝓘(𝕜, N)`. Mathlib's `Prod.contMDiffSMul` gives
+  the same for the product model `𝓘(𝕜, M).prod 𝓘(𝕜, N)` and the product charted space on
+  `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
+  an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances. Like
+  `Prod.contMDiffSMul`, it is an instance.
 -/
 
 public section
@@ -83,6 +90,26 @@ theorem restrictScalars (h : ContMDiffSMul 𝓘(𝕜', E) 𝓘(𝕜', F) n G M) 
     ContMDiffSMul 𝓘(𝕜, E) 𝓘(𝕜, F) n G M :=
   ⟨by simpa only [ModelWithCorners.restrictScalars_prod, modelWithCornersSelf_restrictScalars]
     using h.contMDiff_smul.restrictScalars 𝕜⟩
+
+end ContMDiffSMul
+
+namespace ContMDiffSMul
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [NormedAddCommGroup M]
+  [NormedSpace 𝕜 M] [NormedAddCommGroup N] [NormedSpace 𝕜 N] [SMul G M] [SMul G N] {n : ℕ∞ω}
+
+/-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the factorwise action
+`g • (x, y) = (g • x, g • y)` is jointly `Cⁿ` if the actions on `M` and on `N` are. -/
+@[to_additive prod_modelWithCornersSelf
+/-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the
+factorwise additive action `g +ᵥ (x, y) = (g +ᵥ x, g +ᵥ y)` is jointly `Cⁿ` if the additive
+actions on `M` and on `N` are. -/]
+instance prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
+    [ContMDiffSMul I 𝓘(𝕜, N) n G N] : ContMDiffSMul I 𝓘(𝕜, M × N) n G (M × N) :=
+  ⟨(contMDiff_fst.smul (contDiff_fst.contMDiff.comp contMDiff_snd)).prodMk_space
+    (contMDiff_fst.smul (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
 
 end ContMDiffSMul
 

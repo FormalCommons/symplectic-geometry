@@ -66,6 +66,7 @@ Each entry has this form:
 
 ### Complex structures on the zero space form one component
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*.
 - **Error:** the milestone says, with no bound on $n$, that the space of
@@ -81,7 +82,9 @@ Each entry has this form:
   `nat_card_connectedComponents_almostComplexStructure_stdSpace_of_isEmpty`:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
-- **Issue:** #16.
+- **Compared with:** the plan alone; McDuffSalamon2017, Propositions 2.5.1
+  and 2.5.2, was read in no copy.
+- **Issue:** #16, #16158.
 
 ### Hörmander index: only its independence of the path
 
@@ -201,9 +204,38 @@ Each entry has this form:
 - **Compared with:** the plan alone.
 - **Issue:** #16162.
 
+### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
+  structures are standard*, the description of the component of $J_0$.
+- **Difference:** the plan describes the component of $J_0$ as the complex
+  structures compatible with an orientation of $\mathbb{R}^{2n}$ that it calls
+  standard. It fixes neither that orientation nor what compatibility means,
+  that is, the order in which a basis adapted to $J$ lists its vectors.
+  The library takes the interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$ together
+  with the symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`), which is the orientation of the
+  interleaved Darboux bases $(x_1,y_1,\dots,x_n,y_n)$; this is the fourth
+  conjunct of `complexStructures_classification`, from
+  `isPositivelyOriented_iff_orientation` and
+  `connectedComponent_stdComplexStructure`. It is also the complex orientation
+  that the identification $(x,y)\mapsto x+iy$ of the plan's conventions
+  gives. The other natural pairing, the block order
+  $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the orientation of the coordinate
+  basis $(x_1,\dots,x_n,y_1,\dots,y_n)$, describes the same component, since
+  $J_0x_j=y_j$. The two orientations, and the two orders, differ by the sign
+  $(-1)^{n(n-1)/2}$, so a statement in one convention translates into the
+  other by changing both together; for $n=1$ they agree. Only a mix of the
+  two conventions would leave out $J_0$, when $n\equiv2,3$ modulo $4$.
+- **Compared with:** the plan alone, and decision 6 of
+  `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
+  copy.
+- **Issue:** #16158.
+
 ## atlas/almost-complex-structures.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** Chern1955, McDuffSalamon2017.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -237,6 +269,37 @@ Each entry has this form:
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
+
+### Sign of the de Rham class of the Fubini–Study form
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Fubini–Study form on
+  complex projective space*, the remark after the milestone that relates
+  the normalization to the hyperplane class $h$.
+- **Difference:** the plan concludes $[\omega_{\mathrm{FS}}]=\pi h$ from the
+  area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
+  has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
+  (`integralTopForm_mpullback_map_fubiniStudyForm` and
+  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
+  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
+  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
+  $-o$, not of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
+  $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
+  `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
+  $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
+  of the tangent bundle. The plan's equation is the library's for the
+  opposite pairing of de Rham classes with surfaces: where the plan has
+  $h$, read $-h$ in these two theorems. The form, its normalization and the
+  area of a line are the plan's; only the comparison of classes carries the
+  sign, as in the entries on the blowup form and on Lefschetz pencils under
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #8883, #16207.
 
 ## atlas/symplectic-group-actions.md
 
@@ -1026,6 +1089,72 @@ Sternberg1977, Thurston1976, Weinstein1978.
   `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
 - **Issue:** #6628.
 
+### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, where
+  `J` is any complex structure on `ℂⁿ` with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`,
+  the bound (4.1), and the sets on which `J`-convexity is claimed are not
+  bounded.
+- **Error:** in Theorem 4.1, `Σ` agrees with the level `{a r² - R² = -1}`
+  wherever `r ≥ γ`; in Theorem 4.2, `Ψ = a r² - R²` on `Ω_ext ∩ {r ≥ γ}`;
+  in Corollary 4.4, `Ψ₀ = a r² - R²` on all of `ℂⁿ`. Each is claimed
+  `J`-convex for every `J` with (4.1), and (4.1) bounds `J - i` uniformly,
+  while the normalized Levi form of the levels of `Q = a r² - R²` decays
+  like `1 / r` far out. A counterexample, for `n = k = 2`, so that
+  `r = |x|`, `R = |y|` and `Q = a |x|² - |y|²`: let `χ` be a real smooth
+  function with compact support on `ℂ`, equal to `1` near `0`, let
+  `0 < η ≤ 1`, and let `F (z₁, z₂) = (z₁ + i η χ(z₂) |z₂|², z₂)` and
+  `J = F_* i`.
+  - `F` is a diffeomorphism, with inverse
+    `(z₁, z₂) ↦ (z₁ - i η χ(z₂) |z₂|², z₂)`, so `J` is an integrable complex
+    structure. Write `F = id + η G`; then `A = DG` depends on `z₂` only, has
+    image in the `z₁`-line and vanishes on it, so `A² = 0` and
+    `J = (1 + η A) i (1 - η A) = i + η (A i - i A) - η² A i A`. The
+    derivatives of `A` up to order two are bounded, since `χ |z₂|²` has
+    compact support, so `‖J - i‖_{C²} ≤ C η` on all of `ℂ²`, with `C`
+    depending on `χ` only. Taking `η ≤ c(a, 2) γ¹² / C` gives (4.1).
+  - `J`-convexity of `Q` or of its levels near a point is `i`-convexity of
+    `Q ∘ F` or of its levels near the preimage. At `p = (T + i Y, 0)` one
+    has `F p = p` and `DF_p = id`, and near `p`,
+    `Q ∘ F = a (x₁² + x₂²) - (y₁ + η χ(z₂) |z₂|²)² - y₂²`, whose
+    differential at `p` is `2 a T dx₁ - 2 Y dy₁`. So the complex tangency of
+    the level through `p` is the `z₂`-line, and on it the Levi form
+    `∂_{z₂} ∂_{z̄₂} (Q ∘ F) (p)` is `(a - 1)/2 - 2 η Y`. Equivalently, along
+    the `J`-holomorphic disc `w ↦ F (T + i Y, w)`, which is tangent to the
+    level at `w = 0`, `Q = Q p + a (Re w)² - (Im w)² - 2 η Y |w|² - η² |w|⁴`
+    near `w = 0`.
+  - Theorem 4.1 (iv): take `Y = √(1 + a T²)`, so `Q p = -1`, and `T > γ`,
+    so that `Σ = {Q = -1}` near `p`, cooriented by `∇Q` as by `∇Ψ`. For
+    `T` large, `2 η Y > (a - 1)/2`, and `Σ` is not `J`-convex at `p`.
+  - Theorem 4.2 (iv): take `Y = √a T` and `T > γ`. Then `Q p = 0 > -1`, so
+    `p` is inside `Ω_ext` and `Ψ = Q` near `p`, and for `T` large the Levi
+    form above is negative, so `Ψ` is not `J`-convex at `p`.
+  - Corollary 4.4: the same point shows that `Ψ₀ = Q` is not `J`-convex.
+
+  For every `γ` and every positive `c(a, n)` some `η` gives (4.1), so no
+  choice of the constant saves the three statements. The counterexample was
+  proposed in #16139, after point 6 of the comment of 2 December on
+  #13164; each step above was checked here against the source's
+  statements. Nothing is claimed for bounded sets.
+- **Fix:** the library claims `J`-convexity only on a bounded handle, for
+  one `γ`. `exists_isLeviPosLevelMarginAt_bentHandleLevel`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`) gives
+  the margin `c γ⁶` of the leaf where `t ≤ γ²` and `s ≤ (1 + γ)²`, with
+  `(s, t) = shape p` the library's squared radii, and
+  `exists_modelSurround_comp_modelChart_symm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) carries
+  it through a chart that is holomorphic to some order along the core, and
+  claims strict plurisubharmonicity only at points of that handle. Through
+  it, `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
+  three statements, nor the bound (4.1).
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
+
 ### The corner of the hypersurface in Theorem 4.2
 
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
@@ -1206,6 +1335,79 @@ Sternberg1977, Thurston1976, Weinstein1978.
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Issue:** #13244.
+
+### The parameter of the family in Lemma 4.26 is not monotone
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.6, the proof of Lemma 4.26, where Steps 1–4 are joined into one
+  homotopy of the shapes `ψ_{b,d,λ}`, which is then indexed by `λ`.
+- **Error:** the proof takes `a = 64` and `c = 2`. Step 2 fixes
+  `0 < λ* < γ/8`, and Step 3 ends at `(b, d, λ) = (1, 2, λ*)`. Step 4
+  follows the curve `b_d + b_d³ = d`, `λ_d = γ (a - d²)/(2 d)` for
+  `d ∈ [2, 8]`, which at `d = 2` starts at `λ₂ = γ · 60/4 = 15 γ`, not at
+  `λ*`; the proof itself notes `λ₂ > λ*` and that `ψ_{1,2,λ}` is
+  `i`-convex for `λ ∈ [λ*, λ₂]`. So the joined path has to raise `λ` from
+  `λ* < γ/8` to `15 γ` at `(b, d) = (1, 2)` before Step 4 lowers it to
+  `0`. The summary of the proof instead goes from `(1, 2, λ*)` straight to
+  `(b₈, 8, 0)` and says that `λ` never increases along the homotopy; a
+  path from `(1, 2, λ*)` on which `λ` falls while `d` rises leaves the
+  curve of Step 4, where no `i`-convexity is argued. With `λ` rising and
+  then falling, each value in `(λ*, 15 γ)` below `1` is taken more than
+  once, so the perturbation to a path on which `λ` strictly decreases, and
+  the indexing of the family by `λ ∈ [0, 1]`, do not follow as written.
+  The statement of Lemma 4.26 is not shown false here.
+- **Fix:** the library does not use the proof. The route of #13161 to
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) uses one leaf,
+  `bentHandleLeaf` with its margin `isShapeLevelMarginAt_bentHandleLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`), and
+  no family of shapes: neither `Surround/ShapeFamily.lean` nor
+  `Surround/SurroundFamily.lean` is among the modules that `Basic.lean`
+  imports, directly or not. Off that route,
+  `exists_convexShapeFamily_sqrt` (`Surround/ShapeFamily.lean`), whose
+  docstring credits Lemma 4.26, does not follow the book's path either: it
+  rescales one shape, `ℓ ψ (r / ℓ)`, with `ψ` from
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt`.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
+
+### The proof of Corollary 4.3 loses the tolerance at small scales
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.1, the proof of Corollary 4.3.
+- **Error:** Corollary 4.3 is stated for `J` as in Theorem 4.1, that is,
+  with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`. Its proof applies Theorem 4.1 with
+  the parameters `a` and `t γ` for every `t ∈ (0, 1]`, and takes the
+  hypersurfaces `Σ_t` so obtained as levels of the function it builds.
+  Theorem 4.1 (iv) at the parameter `t γ` makes `Σ_t` `J`-convex only when
+  `‖J - i‖_{C²} ≤ c(a, n) (t γ)¹²`. For a fixed `J ≠ i` this fails for all
+  small `t`, so the cited theorem says nothing about the `J`-convexity of
+  those `Σ_t`, nor of the levels near `r = 0` that the corollary's (iii)
+  describes; the proof gives no tolerance uniform in `t`. This is a step
+  that does not follow; the statement is not shown false here. Separately,
+  the open set the proof builds contains `Ω_ext` of Theorem 4.2, on which
+  `Ψ = a r² - R²` far out, so the proof also uses Theorem 4.2 (iv) on a set
+  that is not bounded (the entry *Corollary 4.4 and clause (iv) of
+  Theorems 4.1 and 4.2 fail far out*).
+- **Fix:** the library does not use Corollary 4.3. For a single `γ`,
+  `exists_modelSurround_comp_modelChart_symm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) gives the
+  function inside the bent hypersurface, with the margin
+  `c γ⁶` of `exists_isLeviPosLevelMarginAt_bentHandleLevel` on the
+  handle and no family indexed by a scale. Near the core, where Corollary
+  4.3 (iii) asks for a target reparametrization of `r`, its own conclusion
+  gives `Ψ = e ∘ Ψst` with `e' > 0`; and the convex function of the level
+  is chosen afterwards on `M`, by compactness.
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) are built on it.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
 
 ### The slope and the constant of the Struwe piece in Proposition 4.33
 
