@@ -3186,10 +3186,11 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   for a disc on whose points the two fields already agree. Both give the
   segment `(1 - t) X + t X_loc` near `K` at every time, stated with a field
   `Y'` on `M` that equals `X_loc` on its domain; they do not say that the
-  fields stay tangent to a submanifold. The lemma for an isotropic submanifold of
-  positive dimension on which the fields differ is neither in the library
-  nor in `design/stein-weinstein.md`: the steps that the book takes with it
-  (in Propositions 12.12 and 12.14) are taken there by other routes. That
+  fields stay tangent to a submanifold. The lemma for an isotropic
+  submanifold of positive dimension on which the fields differ is neither
+  in the library nor in `design/stein-weinstein.md`: the steps that the
+  book takes with it (in Propositions 12.12 and 12.14) are taken there by
+  other routes. That
   one step suffices at a point, where the book takes several small ones, is
   a different proof and not a difference of statement.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
