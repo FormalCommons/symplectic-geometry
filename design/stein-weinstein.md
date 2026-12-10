@@ -94,10 +94,10 @@ fit Tau Ceti's without a change of sign.
   $df(X)\ge\delta\,(|X|^2+|df|^2)$. Cieliebak–Eliashberg's (9.9)
   asks for a constant `δ > 0` instead (`ERRATA.md`,
   *Cieliebak–Eliashberg's gradient-like condition with a constant*).
-  Tau Ceti's `TauCeti.IsAdaptedPseudoGradient` is not used for it: it asks the field
-  to be linear in a Morse chart at each critical point, which a Liouville
-  field near a critical point is not, and it is written for decreasing
-  functions. The metric is `g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E
+  Tau Ceti's `TauCeti.IsAdaptedPseudoGradient` is not used for it: it
+  asks the field to be linear in a Morse chart at each critical point,
+  which a Liouville field near a critical point is not, and it is
+  written for decreasing functions. The metric is `g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E
   (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)` (Mathlib), and $|df|^2$ is the
   square norm of Tau Ceti's `TauCeti.mgradient` for the
   `RiemannianBundle` instance that `g` gives, introduced by `letI` in the
