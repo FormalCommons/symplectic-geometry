@@ -58,6 +58,10 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
+circle. -/
+local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -69,7 +73,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
   {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃 k)) I (discBundleOpens Q k) M ∞}
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
@@ -82,7 +86,7 @@ theorem exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
     (hΨ : ∀ b, discBundleZeroSection IB Q k b ∈ Ψ.source) {U : Set M}
     (hU : U ∈ nhdsSet (range fun b ↦ Ψ (discBundleZeroSection IB Q k b))) :
     ∃ δ, 0 < δ ∧
-      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
         |p.2| < δ → π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
           Ψ (discBundlePolar Q k p) ∈ U := by
   -- The points of the source of `Ψ` that `Ψ` sends into `U` form a neighbourhood of the zero
@@ -108,22 +112,22 @@ in `[0, 1]`, equal to `1` on `r ≤ r₂ / 4` and to `0` on `r ≥ r₂ / 2`, wi
 that `h (Ψ (discBundlePolar Q k (φ, r))) = χ r * g₀ (φ, r)` for `0 < r < r₂`. -/
 theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace B]
     [T2Space M] {r₂ : ℝ} (hr₂ : 0 < r₂)
-    (hband : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+    (hband : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
       |p.2| < r₂ → π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source)
-    {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ → ℝ}
+    {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ → ℝ}
     (hg₀ : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂}) :
     ∃ h : M → ℝ, tsupport h ⊆ Ψ.target ∧
       tsupport h ⊆ (fun p ↦ Ψ (discBundlePolar Q k p)) '' (univ ×ˢ Icc 0 (r₂ / 2)) ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h {x | ∀ b, Ψ (discBundleZeroSection IB Q k b) ≠ x} ∧
-      (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p) ∧
       (∀ x, h x ≠ 0 →
-        ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
           0 < p.2 ∧ p.2 < r₂ / 2 ∧ Ψ (discBundlePolar Q k p) = x ∧
             ∃ a ∈ Icc (0 : ℝ) 1, h x = a * g₀ p) ∧
       ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ (∀ r, χ r ∈ Icc (0 : ℝ) 1) ∧ (∀ r ≤ r₂ / 4, χ r = 1) ∧
         (∀ r, r₂ / 2 ≤ r → χ r = 0) ∧ (∀ r, |deriv χ r| ≤ 8 / r₂) ∧
-        ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
           0 < p.2 → p.2 < r₂ → h (Ψ (discBundlePolar Q k p)) = χ p.2 * g₀ p := by
   classical
   -- The function is `χ(r) g₀(φ, r)` at the image under `Ψ` of the nonzero vector `r • φ 1` of
@@ -131,7 +135,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   -- from `r₂ / 2` on.
   -- The polar coordinates on the disc bundle.
   set P := discBundlePolarPartialDiffeomorph IB Q k
-  have hPs (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+  have hPs (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ) :
       p ∈ P.source ↔ 0 < p.2 ∧ π * k * p.2 ^ 2 < 1 := by
     rw [discBundlePolarPartialDiffeomorph_source]
     exact Iff.rfl
@@ -141,7 +145,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   set N : Set (discBundleOpens Q k) := P.target ∩ P.toPartialEquiv.symm ⁻¹' {p | p.2 < r₂}
   set T : Set M := Ψ.target ∩ Ψ.toPartialEquiv.symm ⁻¹' N
   -- A point `Ψ (discBundlePolar Q k p)` with `0 < p.2 < r₂` lies in `T`.
-  have hmemT (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+  have hmemT (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)
       (hp0 : 0 < p.2) (hp : p.2 < r₂) : Ψ (discBundlePolar Q k p) ∈ T := by
     have hp' : |p.2| < r₂ := by rwa [abs_of_pos hp0]
     have hPp : p ∈ P.source := (hPs p).2 ⟨hp0, (hband p hp').1⟩
@@ -152,7 +156,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   -- The compact image `K` of the closed band `0 ≤ r ≤ r₂ / 2` under `Ψ ∘ discBundlePolar Q k`.
   set K : Set M := (fun p ↦ Ψ (discBundlePolar Q k p)) '' (univ ×ˢ Icc 0 (r₂ / 2))
   have hsub : univ ×ˢ Icc 0 (r₂ / 2) ⊆
-      {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ |
         |p.2| < r₂} := fun p hp ↦ by
     rw [mem_ofPred_eq, abs_of_nonneg hp.2.1]
     linarith [hp.2.2]
@@ -175,7 +179,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   -- Where the function does not vanish, it is `χ(r) g₀(φ, r)` at `Ψ (discBundlePolar Q k (φ, r))`
   -- with `0 < r < r₂ / 2`, and `0 ≤ χ ≤ 1`.
   have hnz : ∀ x, (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) x ≠ 0 →
-      ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 ∧ p.2 < r₂ / 2 ∧ Ψ (discBundlePolar Q k p) = x ∧
           ∃ a ∈ Icc (0 : ℝ) 1, (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) x = a * g₀ p := by
     intro x hx
@@ -196,7 +200,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   have htK : tsupport (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K :=
     closure_minimal hsupp hKc.isClosed
   -- At `Ψ (discBundlePolar Q k (φ, r))` with `0 < r < r₂`, the function is `χ(r) g₀(φ, r)`.
-  have hval (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+  have hval (p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ)
       (hp : 0 < p.2) (hp2 : p.2 < r₂) :
       T.indicator (fun x ↦ χ (w x).2 * g₀ (w x)) (Ψ (discBundlePolar Q k p)) =
         χ p.2 * g₀ p := by
