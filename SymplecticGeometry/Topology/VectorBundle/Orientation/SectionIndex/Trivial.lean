@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Degree
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex
 
 /-!
 # Local indices of sections of the trivial plane bundle
