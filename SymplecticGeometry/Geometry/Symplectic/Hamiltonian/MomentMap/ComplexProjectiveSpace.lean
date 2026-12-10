@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Basic
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.Sphere.SkewHermitian
 import TauCeti.Geometry.Manifold.Instances.Unitary.Special
@@ -322,7 +321,7 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
         rw [InfinitesimalAction.fundamental_apply, InfinitesimalAction.comp_apply,
           Diffeomorph.coe_restrictScalars',
         ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField,
-          LieEquiv.coe_toLieHom]).const_smul (-2⁻¹)
+          LieEquiv.coe_toLieHom]).smul (-2⁻¹)
     rw [SmoothForm.mpullback_smul, smul_smul,
       show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring, ← fubiniStudyForm_def] at h
     convert h using 2 with x
