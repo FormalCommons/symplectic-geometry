@@ -27,7 +27,8 @@ Tau Ceti's entrywise `Matrix.hasDerivWithinAt_mul_of_entries`, and
 that a shift of the variable multiplies by a constant matrix, `Z (r + a) = Z r * g`, has
 derivative `Z' * g` at `t + a` if it has derivative `Z'` at `t`
 (`HasDerivAt.matrix_of_forall_add_eq_mul`). For
-square matrices, the derivative of the inverse at an invertible value is `-X⁻¹ X' X⁻¹`
+square matrices with entries in a nontrivially normed field `𝕜'` that is a normed `𝕜`-algebra,
+the derivative of the inverse at an invertible value is `-X⁻¹ X' X⁻¹`
 (`HasDerivWithinAt.matrix_inv`), from Tau Ceti's entrywise
 `Matrix.hasDerivWithinAt_inv_of_entries`. Tau Ceti's `HasDerivAt.matrix_inv` states this for
 `HasDerivAt`, with matrices in the operator norm.
@@ -143,8 +144,9 @@ theorem HasDerivAt.matrix_of_forall_add_eq_mul {𝔸 : Type*} [NormedRing 𝔸] 
 omit [Finite n] in
 /-- **Derivative of the inverse** of a matrix-valued function, at a point where the value is
 invertible: `(X⁻¹)' = -X⁻¹ X' X⁻¹`. -/
-theorem HasDerivWithinAt.matrix_inv [Fintype n] [DecidableEq n]
-    {X : 𝕜 → Matrix n n 𝕜} {X' : Matrix n n 𝕜}
+theorem HasDerivWithinAt.matrix_inv [Fintype n] [DecidableEq n] {𝕜' : Type*}
+    [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜'] {X : 𝕜 → Matrix n n 𝕜'}
+    {X' : Matrix n n 𝕜'}
     (hX : HasDerivWithinAt X X' s t) (ht : IsUnit (X t)) :
     HasDerivWithinAt (fun r ↦ (X r)⁻¹) (-((X t)⁻¹ * X' * (X t)⁻¹)) s t :=
   hasDerivWithinAt_matrix.2 <| hasDerivWithinAt_inv_of_entries (fun i j ↦ hX.matrix_elem i j)
