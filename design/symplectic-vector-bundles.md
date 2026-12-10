@@ -1301,8 +1301,8 @@ that of the theorem of the previous section end with the line Milestone:
 *Symplectic vector bundles are complex vector bundles*.
 
 - **Symplectic to complex.** Transport $J_1$ by $\Phi$ to
-  $J_1'$ (`ContMDiffComplexStructure.pushforward`), which tames $\omega_2$
-  by `Tames.pushforward`, since $\Phi$ carries $\omega_1$ to $\omega_2$. For two structures taming the same form,
+  $J_1'$ (`ContMDiffComplexStructure.pushforward`), which $\omega_2$ tames
+  by `Tames.pushforward`, since $\Phi$ carries $\omega_1$ to $\omega_2$. For two structures tamed by the same form,
   $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's
   `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`) and $J_2A=AJ_1'$; it is a
   polynomial in the

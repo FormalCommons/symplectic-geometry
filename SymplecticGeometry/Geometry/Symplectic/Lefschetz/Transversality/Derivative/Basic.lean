@@ -212,6 +212,10 @@ public section
 open Bundle TauCeti
 open scoped Manifold ContDiff Topology
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 variable {M : Type*} [TopologicalSpace M] {P : M → Type*}
@@ -281,16 +285,16 @@ components of the pair `s` are differentiable at `y`, as maps into the total spa
 `PowerBundle P k`, and `(s y).1 ≠ 0`, then the pencil quotient is differentiable at `y`: in the
 trivialization at `y` it is the quotient of the coordinates of the two components. -/
 theorem mdifferentiableAt_pencilQuotient
-    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
-    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y' ↦ TotalSpace.mk' (𝕃 k) y' (s y').2) y)
     (hne : (s y).1 ≠ 0) :
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
-  set e := trivializationAt (PowerModel k) (PowerBundle P k) y
+  set e := trivializationAt (𝕃 k) (PowerBundle P k) y
   have hy : y ∈ e.baseSet := mem_baseSet_trivializationAt _ _ y
   refine e.mdifferentiableAt_of_eventually_eq_smul hy hd₀ hd₁
-    ((CharacterLine.toComplex (ContinuousMonoidHom.id Circle ^ k)) : PowerModel k →L[ℂ] ℂ) ?_
+    ((CharacterLine.toComplex (ContinuousMonoidHom.id Circle ^ k)) : 𝕃 k →L[ℂ] ℂ) ?_
     (.of_forall fun y' h ↦ (pencilQuotient_smul_fst h).symm)
   simpa using (e.snd_apply_ne_zero_iff ℂ (v := ⟨y, (s y).1⟩) hy).2 hne
 

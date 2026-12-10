@@ -51,6 +51,10 @@ public section
 open scoped Manifold ContDiff
 open TauCeti Bundle
 
+/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
+`z ↦ zᵏ` of the circle. -/
+local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 section Linearization
@@ -70,15 +74,15 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `SymplecticGeometry.pairOneZeroPart J α k s x` is the complex-linear part of the linearization of
 `s`, for `J x` on `T_x M` and multiplication by `i` on the fibre. -/
 theorem pairOneZeroPart_eq_complexLinearPart_sectionLinearization
-    (h₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
-    (h₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) x) (hx : s x = 0) :
+    (h₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) x)
+    (h₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) x) (hx : s x = 0) :
     pairOneZeroPart J α k s x =
       complexLinearPartContinuousLinearMap (J.toEndomorphism x)
         (Complex.smulIEquiv (PowerBundle P k x × PowerBundle P k x) :
           PowerBundle P k x × PowerBundle P k x →L[ℝ] PowerBundle P k x × PowerBundle P k x)
-        (sectionLinearization (F := PowerModel k × PowerModel k)
+        (sectionLinearization (F := 𝕃 k × 𝕃 k)
           (E := PowerBundle P k ×ᵇ PowerBundle P k) I id s x) := by
   rw [(powerConnection α k).sectionLinearization_prod_eq (powerConnection α k) h₁ h₂ hx,
     ← J.oneZeroPart_eq_complexLinearPartContinuousLinearMap
@@ -90,14 +94,14 @@ complex-antilinear part of the linearization of `s`, for `J x` on `T_x M` and mu
 `i` on the fibre, is the pair of the `(0,1)`-parts of the covariant derivatives
 `powerConnection α k` of its components. -/
 theorem complexAntilinearPart_sectionLinearization_pair
-    (h₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
-    (h₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) x) (hx : s x = 0) :
+    (h₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).1) x)
+    (h₂ : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y).2) x) (hx : s x = 0) :
     complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
         (Complex.smulIEquiv (PowerBundle P k x × PowerBundle P k x) :
           PowerBundle P k x × PowerBundle P k x →L[ℝ] PowerBundle P k x × PowerBundle P k x)
-        (sectionLinearization (F := PowerModel k × PowerModel k)
+        (sectionLinearization (F := 𝕃 k × 𝕃 k)
           (E := PowerBundle P k ×ᵇ PowerBundle P k) I id s x) =
       (J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) x)).prod
         (J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) x)) := by
@@ -138,8 +142,8 @@ theorem IsUniformlyTransversePair.eventually_exists_rightInverse_complexLinearPa
     (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).2)
     (ht : IsUniformlyTransversePair J α η s) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      ContMDiff I (I.prod 𝓘(ℝ, PowerModel k × PowerModel k)) ∞
-          (fun y ↦ TotalSpace.mk' (PowerModel k × PowerModel k)
+      ContMDiff I (I.prod 𝓘(ℝ, 𝕃 k × 𝕃 k)) ∞
+          (fun y ↦ TotalSpace.mk' (𝕃 k × 𝕃 k)
             (E := PowerBundle P k ×ᵇ PowerBundle P k) y (s k y)) ∧
         ∀ x, s k x = 0 →
           ∃ g : PowerBundle P k x × PowerBundle P k x →L[ℝ] TangentSpace I x,
@@ -147,14 +151,14 @@ theorem IsUniformlyTransversePair.eventually_exists_rightInverse_complexLinearPa
                 (Complex.smulIEquiv (PowerBundle P k x × PowerBundle P k x) :
                   PowerBundle P k x × PowerBundle P k x →L[ℝ]
                     PowerBundle P k x × PowerBundle P k x)
-                (sectionLinearization (F := PowerModel k × PowerModel k)
+                (sectionLinearization (F := 𝕃 k × 𝕃 k)
                   (E := PowerBundle P k ×ᵇ PowerBundle P k) I id (s k) x) ∘L g =
               ContinuousLinearMap.id ℝ _ ∧
             ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
                 (Complex.smulIEquiv (PowerBundle P k x × PowerBundle P k x) :
                   PowerBundle P k x × PowerBundle P k x →L[ℝ]
                     PowerBundle P k x × PowerBundle P k x)
-                (sectionLinearization (F := PowerModel k × PowerModel k)
+                (sectionLinearization (F := 𝕃 k × 𝕃 k)
                   (E := PowerBundle P k ×ᵇ PowerBundle P k) I id (s k) x)‖ * ‖g‖ < 1 := by
   filter_upwards [RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs₁,
     RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs₂,

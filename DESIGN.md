@@ -1569,7 +1569,7 @@ it into issues; the overview fixes its folders and its dependencies.
         AnalyticOnNhd ℂ (siegelAction ψ) S) ∧
       (MulAction.stabilizer G (basePoint : S)).map G.subtype =
         ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
-      Function.Bijective (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
+      IsHomeomorph (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
       (∀ F : S → 𝒥₀,
         (Function.Bijective F ∧ (F basePoint : ACS) = stdComplexStructure (Fin n) ∧
           ∀ (Ψ : G) Z, (F (Ψ • Z) : ACS) = (Ψ : GL (Fin n ⊕ Fin n) ℝ) • (F Z : ACS)) ↔
@@ -1594,8 +1594,7 @@ it into issues; the overview fixes its folders and its dependencies.
   `coe_GLSymplectic_smul`, `analyticOnNhd_siegelAction` with
   `GLSymplectic.mem_iff'`, `map_subtype_stabilizer_basePoint` with
   `range_realify_comp_toUnits`, and
-  `MulAction.injective_ofQuotientStabilizer` with
-  `exists_smul_basePoint_eq`). The second conjunct is new: the formula of
+  `quotientStabilizerHomeomorphOfSigmaCompact`). The second conjunct is new: the formula of
   the action, which the holomorphy conjunct needs to speak of it, and which
   `siegelAction_def` writes as $(AZ+B)(CZ+D)^{-1}$.
 
@@ -2644,7 +2643,7 @@ complete target and a function on the whole half-space.
 ### 22. Almost complex manifolds
 
 - **Files:** `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`
-  (the subtypes of taming and of compatible structures of
+  (the subtypes of tame and of compatible structures of
   `TauCeti.SmoothAlmostComplexStructure I M` for a nondegenerate `ω` are
   contractible in Tau Ceti's `frameTopology`, by Tau Ceti's
   `contractibleSpace_tames_frameTopology` and
@@ -2924,8 +2923,8 @@ complete target and a function on the whole half-space.
   (`TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`, Tau Ceti's
   `TauCeti.firstChernClass` of the complex tangent bundle of a compatible
   $J$, chosen by Tau Ceti's `IsNondegenerate.exists_compatible`; it equals
-  the class of every compatible and every taming $J$, since two structures
-  taming one form give isomorphic complex bundles, by the merged
+  the class of every compatible and every tame $J$, since two structures
+  tamed by one form give isomorphic complex bundles, by the merged
   classification of *Symplectic vector bundles*; and it is constant along a
   smooth family $\omega_t$ over $[0,1]$, the slices of a two-form on
   $\mathbb R\times M$, by pulling the tangent bundle back to

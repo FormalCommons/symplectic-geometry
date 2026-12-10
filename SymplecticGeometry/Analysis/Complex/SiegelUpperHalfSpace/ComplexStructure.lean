@@ -25,6 +25,10 @@ import Mathlib.RingTheory.PicardGroup
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.RingTheory.Valuation.ValuationRing
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import Mathlib.Topology.Baire.LocallyCompactRegular
+import SymplecticGeometry.Topology.Algebra.SymplecticGroup
+import SymplecticGeometry.Topology.Algebra.GroupAction.Transitive
+import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
 
 /-!
 # The Siegel upper half space and the compatible complex structures
@@ -706,9 +710,9 @@ end LinftyOp
 /-- **The Siegel upper half space.** The symplectic group acts on the Siegel upper half space by
 `Ψ • Z = (AZ + B)(CZ + D)⁻¹`, transitively, and holomorphically near every point of the Siegel
 upper half space. The stabilizer of `i𝟙` is the realified unitary group, and the orbit map of `i𝟙`
-is a bijection from the quotient by it. There is exactly one bijection onto the `ω₀`-compatible
-complex structures on `StdSpace (Fin n)` that sends `i𝟙` to `J₀` and intertwines the action with
-the action of `Ψ` in `GL`, that is, with conjugation `J ↦ Ψ J Ψ⁻¹`; its matrix is
+induces a homeomorphism from the quotient by it. There is exactly one bijection onto the
+`ω₀`-compatible complex structures on `StdSpace (Fin n)` that sends `i𝟙` to `J₀` and intertwines
+the action with the action of `Ψ` in `GL`, that is, with conjugation `J ↦ Ψ J Ψ⁻¹`; its matrix is
 `J(Z) = !![X Y⁻¹, -Y - X Y⁻¹ X; Y⁻¹, -Y⁻¹ X]`, and it is a diffeomorphism in coordinates: `J(Z)`
 and the formula of the inverse are smooth on open sets of matrices containing the Siegel upper
 half space and the compatible complex structures.
@@ -729,7 +733,7 @@ theorem mulAction_GLSymplectic_and_compatibleEquiv (n : ℕ) :
     (MulAction.stabilizer (GLSymplectic (Fin n) ℝ) (basePoint : SiegelUpperHalfSpace n)).map
         (GLSymplectic (Fin n) ℝ).subtype =
       ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
-    Function.Bijective (MulAction.ofQuotientStabilizer (GLSymplectic (Fin n) ℝ)
+    IsHomeomorph (MulAction.ofQuotientStabilizer (GLSymplectic (Fin n) ℝ)
       (basePoint : SiegelUpperHalfSpace n)) ∧
     (∀ F : SiegelUpperHalfSpace n → {J : AlmostComplexStructure (StdSpace (Fin n)) //
         (stdForm (Fin n)).Compatible J},
@@ -764,9 +768,9 @@ theorem mulAction_GLSymplectic_and_compatibleEquiv (n : ℕ) :
     fun Ψ ↦ analyticOnNhd_siegelAction
       ((GLSymplectic.mem_iff'.1 Ψ.property).trans (one_smul ℝ _).symm) one_ne_zero,
     map_subtype_stabilizer_basePoint.trans GeneralLinearGroup.range_realify_comp_toUnits.symm,
-    ⟨MulAction.injective_ofQuotientStabilizer _ _, fun Z ↦
-      (exists_smul_basePoint_eq Z).imp' QuotientGroup.mk fun Ψ hΨ ↦
-        (MulAction.ofQuotientStabilizer_mk _ _ Ψ).trans hΨ⟩,
+    coe_quotientStabilizerHomeomorphOfSigmaCompact (GLSymplectic (Fin n) ℝ)
+        (basePoint : SiegelUpperHalfSpace n) ▸
+      (quotientStabilizerHomeomorphOfSigmaCompact _ _).isHomeomorph,
     eq_compatibleEquiv_iff,
     fun _ ↦ LinearEquiv.symm_apply_apply _ _,
     fun _ ↦ rfl,
