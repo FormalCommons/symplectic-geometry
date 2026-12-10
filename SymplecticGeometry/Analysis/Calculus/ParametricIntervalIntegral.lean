@@ -63,8 +63,8 @@ theorem hasDerivAt_integral_integral_of_contDiff {G : ℝ × ℝ × ℝ → F}
     TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt (G := fun q ↦ G (q.1, t, q.2))
       (fun _ _ ↦ (hG.comp (by fun_prop)).contDiffAt) fun θ _ ↦ hd t θ
   have hcd : ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ ∫ θ in c..d, G (p.1, p.2, θ)) :=
-    contDiffOn_univ.mp <| ContDiffOn.parametric_intervalIntegral (μ := MeasureTheory.volume)
-      (f := fun (p : ℝ × ℝ) θ ↦ G (p.1, p.2, θ)) isOpen_univ (hG.comp (by fun_prop)).contDiffOn
+    ContDiff.parametric_intervalIntegral (f := fun q : (ℝ × ℝ) × ℝ ↦ G (q.1.1, q.1.2, q.2))
+      (hG.comp (by fun_prop))
   exact TauCeti.hasDerivAt_intervalIntegral_of_contDiffAt
     (G := fun p ↦ ∫ θ in c..d, G (p.1, p.2, θ)) (fun _ _ ↦ hcd.contDiffAt) fun t _ ↦ hin t
 
