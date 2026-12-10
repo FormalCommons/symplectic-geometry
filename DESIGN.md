@@ -1100,7 +1100,7 @@ it into issues; the overview fixes its folders and its dependencies.
   the unitary matrix `unitaryOfFrame` (`Action.lean`) of the Lagrangian
   frame `fromRows S 1`, $S$ being the coordinate of the graph chart of
   `Graph.lean` on the Lagrangians transverse to $V_0$: it frames
-  $\{x=Sy\}$ by `graphY_eq_unitaryFrame` and is continuous by
+  $\{x=Sy\}$ by `unitaryFrame_graphYUnitary` and is continuous by
   `continuous_unitaryOfFrame`, so no unitary frame is built by hand; left
   translation by $\mathrm{U}(n)$ gives sections near every point. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers`
