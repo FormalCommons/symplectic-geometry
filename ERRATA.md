@@ -724,6 +724,100 @@ Each entry has this form:
   `s = 64 t + 1` where `γ² ≤ t`.
 - **Issue:** #9005.
 
+### The fibre metric in Lemma 12.8 (i) and (iii)
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §12.3, Lemma 12.8 (i) and (iii) and their proof (p. 259 and 260),
+  for the lift `Ŷ = p ∂_p + z ∂_z / 2 + X_H`, `H = ⟨p, Y(q)⟩`, and
+  `ρ = |p|² + |z|²`, the norm of `p` coming from a Riemannian metric on `L`
+  that the book introduces before the lemma without tying it to `Y`.
+- **Error:** the lemma assumes only that the eigenvalues of `DY` at the
+  zeros of `Y` have real part `< 1`, and claims in (i) that
+  `Ŷ · ρ ≥ ε ρ` near `K` for some `ε > 0`, and in (iii) that `Ŷ` is
+  gradient-like for `ψ̂ = ψ + ρ` near `K` when `Y` is gradient-like for `ψ`.
+  In coordinates the `p`-component of `Ŷ` is `(I - DY(q)ᵀ) p`. The proof
+  passes from the eigenvalues of `I - DY(q)` having real part at least `ε`
+  near `K` to `⟨p, (I - DY(q)) p⟩ ≥ ε |p|²` in normal coordinates at `q`.
+  That step fails in two ways.
+  1. *At a zero, for a metric not adapted to `Y`.* A lower bound on the real
+     parts of the eigenvalues does not bound the quadratic form, which
+     depends on the symmetric part. Take `L = ℝ²` with the Euclidean metric,
+     `ℓ = 0` and `Y q = M q` with `M = [[1/2, 3], [0, 1/2]]`, whose only
+     eigenvalue is `1/2`. At `q = 0` and `p = (1, 1)`,
+     `⟨p, (I - Mᵀ) p⟩ = -2`, so `Ŷ · ρ = -4 s² = -2 ρ` at `(0, s p)` for
+     every `s ≠ 0`, and (i) fails near `K = {0}`. With `ψ q = ⟨q, S q⟩`, `S`
+     positive definite with `Mᵀ S + S M` positive definite, `Y` is
+     gradient-like for `ψ`, while `Ŷ · ψ̂ = -4 s² < 0` at `(0, s p)`, where
+     `Ŷ ≠ 0`, so (iii) fails too. This is the example of row 18e in
+     `design/stein-weinstein.md`. It rules out reading the lemma for every
+     Riemannian metric, the Euclidean one included, or for a metric fixed
+     before `Y`.
+  2. *Away from the zeros, for every metric.* The hypothesis concerns only
+     the zeros of `Y`, but the proof uses the eigenvalue bound on all of a
+     neighbourhood of `K`. Take `L = ℝ²`, `ℓ = 0`, `J` the rotation by a
+     right angle and `Y q = (|q|² - 1) q + J q`. Its only zero is `0`, where
+     `DY = J - I` has eigenvalues `-1 ± i`, so the hypothesis holds. The
+     unit circle `K` is a periodic orbit of period `T = 2π`, and its
+     multipliers are `1` and `exp ∫₀ᵀ div Y = e^{4π}`, since `div Y = 2` on
+     the circle. For any metric, with `G(q)` its matrix on covectors, along
+     the cotangent lift `p' = -DYᵀ p` of an orbit one has
+     `Ŷ · ρ = 2 ρ + (d/dt) ρ`. If `Ŷ · ρ ≥ ε ρ` held near `K`, then
+     `ρ(T) ≥ e^{(ε - 2) T} ρ(0)` along the lift of the circle. But the lift
+     of the return map is `Φ(T)^{-T}`, which has the real eigenvalue
+     `e^{-4π} = e^{-2T}`, and along its eigenvector
+     `ρ(T) = e^{-4T} ρ(0)`. So no Riemannian metric on `L` gives (i) near
+     this `K`. Here `Y` is gradient-like for no function, so (iii) is not
+     affected.
+
+  What the proof does justify is a metric adapted to `Y` at its zeros. At a
+  zero `q₀` the eigenvalues of `I - DY(q₀)` have positive real part, so
+  there is a scalar product `P` with `P(p, (I - DY(q₀)ᵀ) p) > 0` for
+  `p ≠ 0`, a Lyapunov form of `I - DY(q₀)ᵀ`. For a metric equal to such a
+  `P` at `q₀`, the book's computation gives the inequality of (i) on a
+  neighbourhood of `q₀`. If `Y` is gradient-like for `ψ` and has finitely
+  many zeros in `K`, (i) holds near all of `K` for the conformal metric
+  `e^{C ψ} G₀`, where `G₀` is constant and Lyapunov as above near each
+  zero, and `C` is large. Writing `S_G = 2 G + (d/dt) G` along the lift,
+  one has `S_{e^{Cψ} G₀} = e^{C ψ} (C (Y · ψ) G₀ + S_{G₀})`. Here `Y · ψ ≥ 0`
+  everywhere and `S_{G₀} > 0` near the zeros, while `Y · ψ` has a positive
+  lower bound on the rest of `K`. This metric is not in the book. For (iii)
+  the inequality of (i) is needed only near the zeros, since at a point of
+  `L` where `Y ≠ 0` one has `Ŷ · ψ̂ = Y · ψ > 0` and that is an open
+  condition. So (iii) holds for every metric that is Lyapunov in this sense
+  at each zero of `Y` in `K`.
+- **Fix:** on `ℝᵏ`, the library proves (iii), and the nullity and the
+  stable dimension of (ii), but not (i). In place of the metric it uses a
+  constant bilinear form `P`, under hypotheses that differ from result to
+  result (`Geometry/Symplectic/Weinstein/Handle/Homotopy/IsotropicLift.lean`,
+  row 18e of `design/stein-weinstein.md`).
+  - For (iii), `exists_nhds_isGradientLike_isotropicLiftField` takes one
+    symmetric `P` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero
+    `x₀` of `Y` in `K`, and puts `P(y, y)` in place of `|p|²` in `ψ̂`.
+    Without such a hypothesis the conclusion fails, as example 1 shows.
+  - For (ii), the results concern one point `x` of the core, which need
+    not be a zero of `Y`, with no `K`.
+    `finrank_ker_fderiv_isotropicLiftField_modelDisc` takes any bilinear
+    `P` with the positivity above at `x`, and
+    `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
+    symmetric positive definite one.
+
+  A positive definite `P` with that positivity at `x₀` exists exactly when
+  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
+  there. So at a single zero the hypotheses of both results for (ii) can be
+  met wherever the book's hypothesis holds. The result for (iii) is not
+  comparable with the corrected lemma. It says less, since a single `P`
+  must serve at every zero in `K`, while a metric adapted to `Y` may change
+  from zero to zero. It also says more, since it does not ask `P` to be
+  positive: for `k = 1`, `DY(x₀) = 2` and `P = -1`, one has
+  `P(y, y - 2 y) = y² > 0`, so it applies at a zero where the book's
+  hypothesis fails. No result of the library uses the lift: row 18f does
+  without it.
+- **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
+  free version linked from `references.bib` and the open-access copy of the
+  published book (https://d-nb.info/1245792601/34), which agree here.
+- **Issue:** #16147.
+
 ### The local normal form needs forms of the same orientation
 
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
