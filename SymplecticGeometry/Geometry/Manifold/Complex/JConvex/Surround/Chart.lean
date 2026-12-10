@@ -59,11 +59,10 @@ The third part of the file reads the model space in the coordinates of one compl
 space, those of `Surround/AlmostHolomorphic.lean`. Since `ℂᵏ × ℂᵐ` carries the sup norm of the
 product, it is not isometric to `EuclideanSpace ℂ (Fin k ⊕ Fin m)`; Mathlib's continuous complex
 linear equivalence `EuclideanSpace.sumEquivProd` identifies the two. Imaginary parts are taken
-with Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`, and the real points through the inverse
-of `sumEquivProd` are described by
-`TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff` from
-`SymplecticGeometry/Analysis/InnerProductSpace/Euclidean/ComplexExtension.lean`. Here the core is
-shown to be real, and the imaginary part to have norm at most `√(t p)` for the shape coordinate
+with Tau Ceti's componentwise imaginary part `EuclideanSpace.imCLM`, in which the results of
+`Surround/AlmostHolomorphic.lean` and `Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean`
+are stated, so that they apply without conversion. Here the core is shown to be real, and the
+imaginary part to have norm at most `√(t p)` for the shape coordinate
 `t p = (SymplecticGeometry.shape p).2`.
 
 The final part builds, near one point `p₀` of the core, the local map of the correction of order
@@ -110,10 +109,10 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
   glue to one such map on the whole space, agreeing with each to the same order. This is the
   gluing along the core, which is not compact, of the proof of Proposition 5.55; it is the case
   of the core of `SymplecticGeometry.exists_contDiff_glue_of_norm_iteratedFDeriv_sub_le`.
-* `SymplecticGeometry.complexEuclideanEquivRealProd_sumEquivProd_symm_modelDisc_snd`: in the
-  coordinates of `EuclideanSpace ℂ (Fin k ⊕ Fin m)`, the core is real.
-* `SymplecticGeometry.norm_complexEuclideanEquivRealProd_sumEquivProd_symm_snd_le`: in those
-  coordinates, the imaginary part of `p` has norm at most `√(t p)`.
+* `SymplecticGeometry.imCLM_sumEquivProd_symm_modelDisc`: in the coordinates of
+  `EuclideanSpace ℂ (Fin k ⊕ Fin m)`, the core is real.
+* `SymplecticGeometry.norm_imCLM_sumEquivProd_symm_le`: in those coordinates, the imaginary
+  part of `p` has norm at most `√(t p)`.
 * `SymplecticGeometry.exists_almostHolomorphic_modelDisc`: near a point of the core, a map `G`
   of the model space, fixing the real points and with differential the identity on the core,
   such that `Φ₀ ∘ G`, read in a chart of `M`, has `∂̄` of order `N` in the imaginary part.
@@ -319,26 +318,20 @@ section EuclideanCoordinates
 
 /-! ### The core and the shape in Euclidean coordinates -/
 
-open TauCeti
-
 /-- In the coordinates of `EuclideanSpace ℂ (Fin k ⊕ Fin m)`, the core is real: the point that
 corresponds to `ι₀ x = modelDisc k m x` has imaginary part `0`. -/
-theorem complexEuclideanEquivRealProd_sumEquivProd_symm_modelDisc_snd
-    (x : EuclideanSpace ℝ (Fin k)) :
-    (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm (modelDisc k m x))).2 =
-      0 :=
-  complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff.2
-    ⟨fun i ↦ by simp, fun j ↦ by simp⟩
+theorem imCLM_sumEquivProd_symm_modelDisc (x : EuclideanSpace ℝ (Fin k)) :
+    EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm (modelDisc k m x)) = 0 := by
+  ext (i | j) <;> simp
 
 /-- In the coordinates of `EuclideanSpace ℂ (Fin k ⊕ Fin m)`, the imaginary part of the point
 that corresponds to `p` has norm at most `√(t p)`, where `t p = (shape p).2`. -/
-theorem norm_complexEuclideanEquivRealProd_sumEquivProd_symm_snd_le
+theorem norm_imCLM_sumEquivProd_symm_le
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p)).2‖ ≤
-      √(shape p).2 := by
+    ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p)‖ ≤ √(shape p).2 := by
   refine Real.le_sqrt_of_sq_le ?_
   rw [EuclideanSpace.norm_sq_eq, Fintype.sum_sum_type, shape_snd, EuclideanSpace.norm_sq_eq]
-  simp only [complexEuclideanEquivRealProd_apply_snd, EuclideanSpace.sumEquivProd_symm_apply_inl,
+  simp only [EuclideanSpace.ofLp_imCLM, EuclideanSpace.sumEquivProd_symm_apply_inl,
     EuclideanSpace.sumEquivProd_symm_apply_inr, Real.norm_eq_abs, sq_abs]
   refine add_le_add le_rfl (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [sq, ← Complex.normSq_eq_norm_sq]
@@ -413,17 +406,17 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     ∃ (G : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (C : ℝ),
       ContDiffOn ℝ ∞ G U ∧ G '' U ⊆ Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source ∧
-      (∀ z ∈ U, (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0 →
+      (∀ z ∈ U, EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0 →
         G z = z) ∧
       (∀ z ∈ U, z ∈ range (modelDisc k m) → fderiv ℝ G z = ContinuousLinearMap.id ℝ _) ∧
       (∀ z ∈ U, ‖conjWirtingerDeriv
           (fun w ↦ extChartAt 𝓘(ℝ, E) (Φ₀ p₀) (Φ₀ (G (EuclideanSpace.sumEquivProd w))))
           (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^ N) ∧
+        C * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^ N) ∧
       ∀ z ∈ U, ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ
           (fun w ↦ extChartAt 𝓘(ℝ, E) (Φ₀ p₀) (Φ₀ (G (EuclideanSpace.sumEquivProd w)))) w))
           (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^
+        C * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^
           (N - 1) := by
   -- `Lr`: the identification `L` of the model space with `ℂ^(k ⊕ m)`, as a real equivalence.
   set Lr : (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ≃L[ℝ]
@@ -448,8 +441,8 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     rw [mem_preimage, Lr.symm_apply_apply]
     exact ⟨hp₀Φ, mem_chart_source E (Φ₀ (modelDisc k m x₀))⟩
   have hreal : ∀ x, EuclideanSpace.imCLM (Lr (modelDisc k m x)) = 0 := fun x ↦ by
-    rw [EuclideanSpace.imCLM_apply, hLr]
-    exact complexEuclideanEquivRealProd_sumEquivProd_symm_modelDisc_snd x
+    rw [hLr]
+    exact imCLM_sumEquivProd_symm_modelDisc x
   have hinv : (fderiv ℝ h (Lr (modelDisc k m x₀))).IsInvertible := by
     simpa only [Lr.symm_symm] using Φ₀.isInvertible_fderiv_extChartAt_comp_comp (by simp) Lr.symm
       hp₀Φ (mem_chart_source E _)
@@ -466,7 +459,7 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     exact hG'S ⟨_, hp, rfl⟩
   · intro p hp hp0
     dsimp only
-    rw [hG'fix _ hp ((EuclideanSpace.imCLM_apply _).trans hp0), Lr.symm_apply_apply]
+    rw [hG'fix _ hp hp0, Lr.symm_apply_apply]
   · rintro p hp ⟨x, rfl⟩
     -- At a core point, the derivative of `h` commutes with `i`, since that of `Φ₀` does.
     have hx := hU'S hp
@@ -483,11 +476,11 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
     simp
   · intro p hp
     dsimp only
-    rw [he, ← EuclideanSpace.imCLM_apply]
+    rw [he]
     exact hC₁ _ hp
   · intro p hp
     dsimp only
-    rw [he, ← EuclideanSpace.imCLM_apply]
+    rw [he]
     exact hC₂ _ hp
 
 end LocalMap
@@ -518,12 +511,12 @@ private theorem exists_eventually_norm_conjWirtingerDeriv_extChartAt_le {N : ℕ
     (hGS : G '' U ⊆ Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₂).source) {C : ℝ}
     (hC : ∀ z ∈ U,
       ‖conjWirtingerDeriv (fun v ↦ extChartAt 𝓘(ℝ, E) x₂ (Φ₀ (G (Lr.symm v)))) (Lr z)‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ (Lr z)).2‖ ^ N)
+        C * ‖EuclideanSpace.imCLM (Lr z)‖ ^ N)
     {z₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hz₀ : z₀ ∈ U)
     (hz₀₁ : Φ₀ (G z₀) ∈ (chartAt E x₁).source) :
     ∃ C', ∀ᶠ w in 𝓝 (Lr z₀),
       ‖conjWirtingerDeriv (fun v ↦ extChartAt 𝓘(ℝ, E) x₁ (Φ₀ (G (Lr.symm v)))) w‖ ≤
-        C' * ‖(complexEuclideanEquivRealProd _ w).2‖ ^ N := by
+        C' * ‖EuclideanSpace.imCLM w‖ ^ N := by
   set κ₁ := extChartAt 𝓘(ℝ, E) x₁
   set κ₂ := extChartAt 𝓘(ℝ, E) x₂
   -- `τ`: the change of charts, holomorphic on the open set `T`.
@@ -559,7 +552,7 @@ private theorem exists_eventually_norm_conjWirtingerDeriv_extChartAt_le {N : ℕ
     simp only [Function.comp_apply, τ, Y]
     rw [κ₂.left_inv (by rw [extChartAt_source]; exact (hGS ⟨_, hv, rfl⟩).2)]
   have hb : ∀ᶠ w in 𝓝 (Lr z₀), ‖conjWirtingerDeriv Y w‖ ≤
-      C * ‖(complexEuclideanEquivRealProd _ w).2‖ ^ N := by
+      C * ‖EuclideanSpace.imCLM w‖ ^ N := by
     filter_upwards [hU'.mem_nhds hz₀'] with w hw
     simpa only [Lr.apply_symm_apply] using hC _ hw
   refine ⟨(‖fderiv ℂ τ (Y (Lr z₀))‖ + 1) * C, ?_⟩
@@ -591,23 +584,23 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
     (hG₁S : G₁ '' U₁ ⊆ Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₁).source)
     (hG₂S : G₂ '' U₂ ⊆ Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₂).source)
     (hG₁fix : ∀ z ∈ U₁,
-      (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0 → G₁ z = z)
+      EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0 → G₁ z = z)
     (hG₂fix : ∀ z ∈ U₂,
-      (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0 → G₂ z = z)
+      EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0 → G₂ z = z)
     {C₁ C₂ : ℝ}
     (hC₁ : ∀ z ∈ U₁, ‖conjWirtingerDeriv
         (fun w ↦ extChartAt 𝓘(ℝ, E) x₁ (Φ₀ (G₁ (EuclideanSpace.sumEquivProd w))))
         (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-      C₁ * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^ N)
+      C₁ * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^ N)
     (hC₂ : ∀ z ∈ U₂, ‖conjWirtingerDeriv
         (fun w ↦ extChartAt 𝓘(ℝ, E) x₂ (Φ₀ (G₂ (EuclideanSpace.sumEquivProd w))))
         (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-      C₂ * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^ N)
+      C₂ * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^ N)
     {K : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hK : IsCompact K)
     (hKU : K ⊆ U₁ ∩ U₂)
-    (hKre : ∀ z ∈ K, (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0) :
+    (hKre : ∀ z ∈ K, EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0) :
     ∃ C, ∀ᶠ z in 𝓝ˢ K, ∀ j ≤ N + 1, ‖iteratedFDeriv ℝ j (G₁ - G₂) z‖ ≤
-      C * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^
+      C * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^
         (N + 1 - j) := by
   set Lr : (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ≃L[ℝ]
       EuclideanSpace ℂ (Fin k ⊕ Fin m) :=
@@ -617,8 +610,6 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
   have hLrs : ⇑Lr.symm = EuclideanSpace.sumEquivProd := by
     rw [ContinuousLinearEquiv.coe_restrictScalars'_symm, ContinuousLinearEquiv.symm_symm]
   simp only [← hLr, ← hLrs] at hG₁fix hG₂fix hC₁ hC₂ hKre ⊢
-  -- The bounds in the imaginary coordinate are stated with `EuclideanSpace.imCLM`.
-  simp only [← EuclideanSpace.imCLM_apply] at hG₁fix hG₂fix hC₁ hKre ⊢
   set S₁ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₁).source
   have hS₁ : IsOpen S₁ :=
     Φ₀.isOpen_inter_preimage (chartAt E x₁).open_source
@@ -656,7 +647,6 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
     obtain ⟨C', hC'⟩ := exists_eventually_norm_conjWirtingerDeriv_extChartAt_le Φ₀ Lr hU₂
       (hG₂.of_le (by exact_mod_cast Nat.le_add_left 1 N)) hG₂S hC₂ hw.2.1 hw.2.2.2
     rw [Lr.apply_symm_apply] at hC'
-    simp only [← EuclideanSpace.imCLM_apply] at hC'
     obtain ⟨Bw, hBwsub, hBw, hwBw⟩ := mem_nhds_iff.1 (inter_mem hC' (hOw.mem_nhds hw))
     have hBwO : Bw ⊆ Lr.symm ⁻¹' O := fun _ hv ↦ (hBwsub hv).2
     -- The readings of `g₁` and `g₂` in the chart at `x₁`, and their difference `D`.
@@ -906,23 +896,23 @@ private theorem exists_norm_conjWirtingerDeriv_comp_le_of_iteratedFDeriv_sub_eq_
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hG₁ : ContDiffOn ℝ ∞ G₁ B) (hG₂ : ContDiffOn ℝ ∞ G₂ B) (hG₁S : MapsTo G₁ B S)
     (hG₂S : MapsTo G₂ B S)
-    (hjet : ∀ z ∈ B, (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0 →
+    (hjet : ∀ z ∈ B, EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0 →
       ∀ l ≤ N + 1, iteratedFDeriv ℝ l (G₁ - G₂) z = 0)
     {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ B)
-    (hp₀re : (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p₀)).2 = 0)
+    (hp₀re : EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p₀) = 0)
     (hC₁ : ∀ z ∈ B, ‖conjWirtingerDeriv (fun w ↦ h (G₁ (EuclideanSpace.sumEquivProd w)))
           (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-        C₁ * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^ (N + 1))
+        C₁ * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^ (N + 1))
     (hC₁' : ∀ z ∈ B, ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ
           (fun w ↦ h (G₁ (EuclideanSpace.sumEquivProd w))) w))
           (EuclideanSpace.sumEquivProd.symm z)‖ ≤
-        C₁ * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2‖ ^ N) :
+        C₁ * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z)‖ ^ N) :
     ∃ U ∈ 𝓝 (EuclideanSpace.sumEquivProd.symm p₀), ∃ C₂, ∀ v ∈ U,
       ‖conjWirtingerDeriv (fun w ↦ h (G₂ (EuclideanSpace.sumEquivProd w))) v‖ ≤
-          C₂ * ‖(complexEuclideanEquivRealProd _ v).2‖ ^ (N + 1) ∧
+          C₂ * ‖EuclideanSpace.imCLM v‖ ^ (N + 1) ∧
         ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ
           (fun w ↦ h (G₂ (EuclideanSpace.sumEquivProd w))) w)) v‖ ≤
-          C₂ * ‖(complexEuclideanEquivRealProd _ v).2‖ ^ N := by
+          C₂ * ‖EuclideanSpace.imCLM v‖ ^ N := by
   set Lr : (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ≃L[ℝ]
       EuclideanSpace ℂ (Fin k ⊕ Fin m) :=
     (EuclideanSpace.sumEquivProd (𝕜 := ℂ)).symm.restrictScalars' ℝ
@@ -931,8 +921,6 @@ private theorem exists_norm_conjWirtingerDeriv_comp_le_of_iteratedFDeriv_sub_eq_
   have hLrs : ⇑Lr.symm = EuclideanSpace.sumEquivProd := by
     rw [ContinuousLinearEquiv.coe_restrictScalars'_symm, ContinuousLinearEquiv.symm_symm]
   simp only [← hLr, ← hLrs] at hjet hp₀re hC₁ hC₁' ⊢
-  -- The bounds in the imaginary coordinate are stated with `EuclideanSpace.imCLM`.
-  simp only [← EuclideanSpace.imCLM_apply] at hjet hp₀re hC₁ hC₁' ⊢
   obtain ⟨Ub, hUb, Cb, hCb⟩ :=
     exists_norm_iteratedFDeriv_comp_sub_comp_le Lr hS hh hB hG₁ hG₂ hG₁S hG₂S hjet hp₀ hp₀re
   set UE := interior Ub ∩ Lr.symm ⁻¹' B
@@ -959,12 +947,12 @@ private theorem exists_norm_conjWirtingerDeriv_comp_sumEquivProd_symm_le {W : Ty
     [NormedAddCommGroup W] [NormedSpace ℂ W] (N : ℕ) (C : ℝ) :
     ∃ C', ∀ (F : EuclideanSpace ℂ (Fin k ⊕ Fin m) → W)
       (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-      ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p)).2‖ ≤ 1 →
+      ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p)‖ ≤ 1 →
       ‖conjWirtingerDeriv F (EuclideanSpace.sumEquivProd.symm p)‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p)).2‖ ^ (N + 1) →
+        C * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p)‖ ^ (N + 1) →
       ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ F w))
           (EuclideanSpace.sumEquivProd.symm p)‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm p)).2‖ ^ N →
+        C * ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p)‖ ^ N →
       ‖conjWirtingerDeriv (F ∘ EuclideanSpace.sumEquivProd.symm) p‖ ≤ C' * √(shape p).2 ^ N ∧
         ‖fderiv ℝ (conjWirtingerDeriv (F ∘ EuclideanSpace.sumEquivProd.symm)) p‖ ≤
           C' * √(shape p).2 ^ (N - 1) := by
@@ -972,9 +960,9 @@ private theorem exists_norm_conjWirtingerDeriv_comp_sumEquivProd_symm_le {W : Ty
   set nL := ‖(L : (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →L[ℂ]
     EuclideanSpace ℂ (Fin k ⊕ Fin m))‖
   refine ⟨max C 0 * (nL + nL ^ 2), fun F p ha1 h₁ h₂ ↦ ?_⟩
-  set a := ‖(complexEuclideanEquivRealProd _ (L p)).2‖
+  set a := ‖EuclideanSpace.imCLM (L p)‖
   have ha0 : 0 ≤ a := norm_nonneg _
-  have hat : a ≤ √(shape p).2 := norm_complexEuclideanEquivRealProd_sumEquivProd_symm_snd_le p
+  have hat : a ≤ √(shape p).2 := norm_imCLM_sumEquivProd_symm_le p
   have hLn : 0 ≤ nL := norm_nonneg _
   have hC : C ≤ max C 0 := le_max_left _ _
   constructor
@@ -1047,10 +1035,10 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
     fun x : EuclideanSpace ℝ (Fin k) ↦ exists_almostHolomorphic_modelDisc (N := N + 1)
       (by omega) Φ₀ hΦ₀I (mem_range_self x) (hsrc (mem_range_self x))
   set w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ := fun y ↦
-    ‖(complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm y)).2‖
-  have hw : Continuous w := (continuous_snd.comp ((complexEuclideanEquivRealProd _).continuous.comp
-    EuclideanSpace.sumEquivProd.symm.continuous)).norm
-  have hreal := complexEuclideanEquivRealProd_sumEquivProd_symm_modelDisc_snd (k := k) (m := m)
+    ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm y)‖
+  have hw : Continuous w := (EuclideanSpace.imCLM.continuous.comp
+    EuclideanSpace.sumEquivProd.symm.continuous).norm
+  have hreal := imCLM_sumEquivProd_symm_modelDisc (k := k) (m := m)
   -- Steps 3 and 4: the local maps agree to order `N + 2`, and glue to `G'`.
   obtain ⟨G', hG', hG'fix, hG'd, hG'b⟩ := exists_contDiff_glue_modelDisc (U := U) hUo
     (fun _ ⟨x, hx⟩ ↦ mem_iUnion.2 ⟨x, hx ▸ hpU x⟩) hGc
@@ -1089,7 +1077,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
   have hB : IsOpen B := (hB₀o.inter (hUo x₀)).inter (hS₀.preimage hG'.continuous)
   have hp₀B : p₀ ∈ B := ⟨⟨hpB₀, hpU x₀⟩, by rw [mem_preimage, hG'fix]; exact hUS x₀ (hpU x₀)⟩
   have hjet : ∀ z ∈ B,
-      (complexEuclideanEquivRealProd _ (EuclideanSpace.sumEquivProd.symm z)).2 = 0 →
+      EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm z) = 0 →
       ∀ l ≤ N + 1, iteratedFDeriv ℝ l (G x₀ - G') z = 0 := by
     intro z hz hz0 l hl
     have hb := hB₀sub hz.1.1 l (by omega)

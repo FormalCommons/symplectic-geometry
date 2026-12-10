@@ -34,6 +34,13 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
   `f` is differentiable at `g • x`. It weakens the hypothesis of Tau Ceti's
   `MDifferentiableAt.smul_point_of_apply_smul`, which asks for the identity at every `y`, and its
   proof adapts that one.
+* `ContMDiffSMul.prod_modelWithCornersSelf`: on a product `M × N` of normed spaces, the
+  factorwise action of `G` is jointly `Cⁿ` for the model `𝓘(𝕜, M × N)` when the actions on `M`
+  and on `N` are jointly `Cⁿ` for `𝓘(𝕜, M)` and `𝓘(𝕜, N)`. Mathlib's `Prod.contMDiffSMul` gives
+  the same for the product model `𝓘(𝕜, M).prod 𝓘(𝕜, N)` and the product charted space on
+  `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
+  an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances. Like
+  `Prod.contMDiffSMul`, it is an instance.
 -/
 
 public section
@@ -119,5 +126,25 @@ theorem MDifferentiableAt.smul_point_of_eventually_apply_smul {𝕜 : Type*}
       (contMDiff_const_smul (I := I) (n := n) g⁻¹).continuous.tendsto (g • x)
   filter_upwards [htends.eventually hf] with y hy
   rw [Function.comp_apply, Function.comp_apply, ← hy, smul_inv_smul]
+
+namespace ContMDiffSMul
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [NormedAddCommGroup M]
+  [NormedSpace 𝕜 M] [NormedAddCommGroup N] [NormedSpace 𝕜 N] [SMul G M] [SMul G N] {n : ℕ∞ω}
+
+/-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the factorwise action
+`g • (x, y) = (g • x, g • y)` is jointly `Cⁿ` if the actions on `M` and on `N` are. -/
+@[to_additive prod_modelWithCornersSelf
+/-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the
+factorwise additive action `g +ᵥ (x, y) = (g +ᵥ x, g +ᵥ y)` is jointly `Cⁿ` if the additive
+actions on `M` and on `N` are. -/]
+instance prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
+    [ContMDiffSMul I 𝓘(𝕜, N) n G N] : ContMDiffSMul I 𝓘(𝕜, M × N) n G (M × N) :=
+  ⟨(contMDiff_fst.smul (contDiff_fst.contMDiff.comp contMDiff_snd)).prodMk_space
+    (contMDiff_fst.smul (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
+
+end ContMDiffSMul
 
 end
