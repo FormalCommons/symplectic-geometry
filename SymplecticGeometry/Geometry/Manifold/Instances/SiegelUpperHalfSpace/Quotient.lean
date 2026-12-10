@@ -7,14 +7,11 @@ module
 
 public import TauCeti.Geometry.Lie.Subgroup.Quotient
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Action
-import TauCeti.Geometry.Manifold.GroupAction.HomogeneousOrbit
-import TauCeti.Geometry.Manifold.Immersion.Diffeomorph
-import TauCeti.Topology.Algebra.GroupAction.Transitive
 import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Homogeneous
 import TauCeti.Topology.Algebra.ConstMulAction
+import TauCeti.Topology.Algebra.Group.Units
 import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
-import SymplecticGeometry.Topology.Algebra.GroupAction.Transitive
-import Mathlib.Topology.Baire.LocallyCompactRegular
+import SymplecticGeometry.Geometry.Manifold.GroupAction.Transitive
 
 /-!
 # The Siegel upper half space is diffeomorphic to `Sp(2n, ℝ)/U(n)`
@@ -36,12 +33,10 @@ matrices (`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those 
 matrices carry Tau Ceti's local instance `Matrix.linftyOpTopologicalSpace`.
 
 The proof is general theory. The action is smooth
-(`TauCeti.SiegelUpperHalfSpace.instContMDiffSMulGLSymplectic`), so Tau Ceti's
-`TauCeti.isImmersion_ofQuotientStabilizer` makes the map out of the quotient an immersion. The
-identity of the Siegel upper half space is one too, so the homeomorphism
-`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact` is a diffeomorphism by
-`Homeomorph.diffeomorphOfImmersions`. The construction is that of
-`SymplecticGeometry.LagrangianGrassmannian.quotientDiffeomorph` for the Lagrangian Grassmannian.
+(`TauCeti.SiegelUpperHalfSpace.instContMDiffSMulGLSymplectic`) and transitive, and the group is
+σ-compact for the operator norm topology, so the library's
+`TauCeti.quotientStabilizerDiffeomorphOfSigmaCompact`, the diffeomorphism `G ⧸ G_x ≃ M` of a
+transitive smooth action, applies to the base point `i𝟙`.
 
 ## Main definitions and results
 
@@ -90,11 +85,6 @@ local instance : SigmaCompactSpace (GLSymplectic (Fin g) ℝ) :=
   -- The type ascription makes `isClosed_GLSymplectic` speak of the operator norm topology.
   IsClosed.sigmaCompactSpace (X := GL (Fin g ⊕ Fin g) ℝ) (isClosed_GLSymplectic (Fin g) ℝ)
 
-/-- The action is continuous for the topology of the `L∞` operator norm on the group, since it is
-smooth. -/
-local instance : ContinuousSMul (GLSymplectic (Fin g) ℝ) (SiegelUpperHalfSpace g) :=
-  ContMDiffSMul.continuousSMul (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)) (I' := 𝓘(ℝ, 𝒮 g)) ∞
-
 /-- The stabilizer of a point `Z` of the Siegel upper half space in the real symplectic group is
 closed. -/
 theorem isClosed_stabilizer (Z : SiegelUpperHalfSpace g) :
@@ -119,12 +109,16 @@ def quotientDiffeomorph :
       (GLSymplectic (Fin g) ℝ ⧸
         MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
       (SiegelUpperHalfSpace g) ∞ :=
-  letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-    (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
-  (quotientStabilizerHomeomorphOfSigmaCompact (GLSymplectic (Fin g) ℝ)
-      (basePoint : SiegelUpperHalfSpace g)).diffeomorphOfImmersions
-    (isImmersion_ofQuotientStabilizer (isClosed_stabilizer _)) Manifold.IsImmersion.id
-    ((Function.id_comp _).trans (coe_quotientStabilizerHomeomorphOfSigmaCompact _ _))
+  quotientStabilizerDiffeomorphOfSigmaCompact 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, 𝒮 g)
+    (isClosed_stabilizer basePoint)
+
+/-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space sends the coset of
+`Ψ` to `Ψ • i𝟙`. -/
+theorem quotientDiffeomorph_mk (Ψ : GLSymplectic (Fin g) ℝ) :
+    letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+      (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
+    quotientDiffeomorph g (QuotientGroup.mk Ψ) = Ψ • basePoint :=
+  quotientStabilizerDiffeomorphOfSigmaCompact_mk _ Ψ
 
 /-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space is the map
 `MulAction.ofQuotientStabilizer` induced by the orbit map of `i𝟙`. -/
@@ -136,17 +130,8 @@ theorem coe_quotientDiffeomorph :
         (basePoint : SiegelUpperHalfSpace g) :=
   letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
     (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
-  funext fun q ↦ (Homeomorph.diffeomorphOfImmersions_apply
-    (e := quotientStabilizerHomeomorphOfSigmaCompact _ _) _ _ _ q).trans
-    (congrFun (coe_quotientStabilizerHomeomorphOfSigmaCompact _ _) q)
-
-/-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space sends the coset of
-`Ψ` to `Ψ • i𝟙`. -/
-theorem quotientDiffeomorph_mk (Ψ : GLSymplectic (Fin g) ℝ) :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-      (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
-    quotientDiffeomorph g (QuotientGroup.mk Ψ) = Ψ • basePoint := by
-  rw [coe_quotientDiffeomorph, MulAction.ofQuotientStabilizer_mk]
+  funext fun q ↦ QuotientGroup.induction_on q fun Ψ ↦
+    (quotientDiffeomorph_mk Ψ).trans (MulAction.ofQuotientStabilizer_mk _ _ Ψ).symm
 
 end SiegelUpperHalfSpace
 
