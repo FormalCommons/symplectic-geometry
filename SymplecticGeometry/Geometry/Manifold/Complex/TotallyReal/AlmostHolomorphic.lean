@@ -785,7 +785,8 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     exact ContinuousLinearMap.comp_apply _ _ _
   -- The bounds: `∂̄ Q` at `P z`, `ρ₀ x` from below, and `g` from below.
   have ht1 : t ≤ 1 := by
-    have h := norm_complexEuclideanEquivRealProd_snd_le (z - z₀)
+    have h := EuclideanSpace.norm_imCLM_le (z - z₀)
+    rw [EuclideanSpace.imCLM_apply] at h
     rw [map_sub, Prod.snd_sub, hz₀re, sub_zero] at h
     exact h.trans (by simpa [dist_eq_norm] using (Metric.mem_ball.1 hzb).le)
   have hQz : ‖conjWirtingerDeriv Q (P z)‖ ≤ max C₂ 0 * t ^ k :=

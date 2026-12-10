@@ -13,6 +13,7 @@ import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
+import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Analysis.Normed.Operator.Prod
@@ -46,10 +47,10 @@ that is the locus `y = 0`, `w = 0`.
   is a complement of the image of `ι₀`, by Tau Ceti's `LinearMap.bijective_comp_iff`
   (`SymplecticGeometry.isCompl_range_modelDisc_ker_modelDiscProj`);
 * `SymplecticGeometry.modelImProj k m`: the projection `(x + i y, w) ↦ y`, the other component
-  of `TauCeti.complexEuclideanEquivRealProd`. By Tau Ceti's
-  `TauCeti.norm_complexEuclideanEquivRealProd_symm_sq`, `‖π₀ p‖² + ‖y‖² = ‖x + i y‖²`
-  (`SymplecticGeometry.norm_modelDiscProj_sq_add_norm_modelImProj_sq`), so neither projection
-  increases the norm of the first factor. The kernel of `π₀` is `iℝᵏ × 0 ⊔ 0 × ℂᵐ`
+  of `TauCeti.complexEuclideanEquivRealProd`. Neither projection increases the norm of the first
+  factor (`SymplecticGeometry.norm_modelDiscProj_le`, `SymplecticGeometry.norm_modelImProj_le`),
+  by Tau Ceti's `EuclideanSpace.norm_reCLM_le` and `EuclideanSpace.norm_imCLM_le`. The kernel of
+  `π₀` is `iℝᵏ × 0 ⊔ 0 × ℂᵐ`
   (`SymplecticGeometry.ker_modelDiscProj_eq_map_range_modelDisc_sup_ker_fst`), and
   `ℝᵏ × 0 ⊔ iℝᵏ × 0` is a complement of `0 × ℂᵐ`
   (`SymplecticGeometry.isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst`);
@@ -189,7 +190,8 @@ theorem modelDisc_apply_snd (x : EuclideanSpace ℝ (Fin k)) : (modelDisc k m x)
 /-- The model disc `ι₀` preserves norms: `‖ι₀ x‖ = ‖x‖`. -/
 @[simp]
 theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ = ‖x‖ := by
-  rw [modelDisc_apply, Prod.norm_mk, norm_zero, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  have h : modelDisc k m x = (EuclideanSpace.ofRealCLM x, 0) := by ext j <;> simp [modelDisc_apply]
+  rw [h, Prod.norm_mk, norm_zero, EuclideanSpace.norm_ofRealCLM]
   simp
 
 /-- In the real coordinates `(x, y)` of `ℂᵏ`, the first component of `ι₀ x` is `(x, 0)`. -/
@@ -245,26 +247,17 @@ theorem modelImProj_apply_eq_complexEuclideanEquivRealProd
     modelImProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).2 :=
   (rfl)
 
-/-- The squares of the norms of the real and imaginary parts of `p₁` add up to `‖p₁‖²`. -/
-theorem norm_modelDiscProj_sq_add_norm_modelImProj_sq
-    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    ‖modelDiscProj k m p‖ ^ 2 + ‖modelImProj k m p‖ ^ 2 = ‖p.1‖ ^ 2 := by
-  have h := norm_complexEuclideanEquivRealProd_symm_sq (complexEuclideanEquivRealProd (Fin k) p.1)
-  rw [ContinuousLinearEquiv.symm_apply_apply] at h
-  rw [modelDiscProj_apply_eq_complexEuclideanEquivRealProd,
-    modelImProj_apply_eq_complexEuclideanEquivRealProd, h]
-
 /-- The projection `π₀` does not increase norms: `‖π₀ v‖ ≤ ‖v₁‖`. -/
 theorem norm_modelDiscProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelDiscProj k m v‖ ≤ ‖v.1‖ := by
-  have h := norm_modelDiscProj_sq_add_norm_modelImProj_sq v
-  exact le_of_sq_le_sq (by nlinarith [norm_nonneg (modelImProj k m v)]) (norm_nonneg _)
+  rw [modelDiscProj_apply_eq_complexEuclideanEquivRealProd, ← EuclideanSpace.reCLM_apply]
+  exact EuclideanSpace.norm_reCLM_le _
 
 /-- The projection `(z, w) ↦ Im z` does not increase the norm of `z`. -/
 theorem norm_modelImProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelImProj k m v‖ ≤ ‖v.1‖ := by
-  have h := norm_modelDiscProj_sq_add_norm_modelImProj_sq v
-  exact le_of_sq_le_sq (by nlinarith [norm_nonneg (modelDiscProj k m v)]) (norm_nonneg _)
+  rw [modelImProj_apply_eq_complexEuclideanEquivRealProd, ← EuclideanSpace.imCLM_apply]
+  exact EuclideanSpace.norm_imCLM_le _
 
 /-- The first component of `p - ι₀ (π₀ p)` has the norm of `Im p₁`. -/
 theorem norm_fst_sub_modelDisc_modelDiscProj

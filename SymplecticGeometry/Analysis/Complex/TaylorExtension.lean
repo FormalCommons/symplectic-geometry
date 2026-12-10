@@ -322,8 +322,8 @@ theorem norm_conjWirtingerDeriv_taylorExtension_le {N : ℕ} {f : EuclideanSpace
         exact hD _
     _ ≤ ‖c‖ * (max M 0 * (‖v‖ * ‖(e z).2‖ ^ N) + max M 0 * (‖v‖ * ‖(e z).2‖ ^ N)) := by
         gcongr
-        · exact norm_complexEuclideanEquivRealProd_fst_le v
-        · exact norm_complexEuclideanEquivRealProd_snd_le v
+        · exact EuclideanSpace.reCLM_apply v ▸ EuclideanSpace.norm_reCLM_le v
+        · exact EuclideanSpace.imCLM_apply v ▸ EuclideanSpace.norm_imCLM_le v
     _ = _ := by ring
 
 /-- The bundled conjugate Wirtinger derivative of the truncated Taylor extension of a
