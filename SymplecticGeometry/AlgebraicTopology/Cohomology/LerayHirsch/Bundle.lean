@@ -28,7 +28,8 @@ generated in degrees `d ≤ n`, and that classes `c d i ∈ Hᵈ(Z; k)` restrict
 is bijective (`TopCat.lerayHirsch_bijective`, and `TopCat.lerayHirschEquiv` for the linear
 equivalence). Hatcher (Theorem 4D.1) allows any base, and in place of the condition on homology
 asks that the cohomology of `F` be free and finitely generated in each degree. For a
-map `p : E ⟶ B` as above, this is Tau Ceti's `TopCat.lerayHirsch_bijective_of_trivializations`;
+map `p : E ⟶ B` with finitely many trivializations covering `B`, the bijectivity is Tau Ceti's
+`TopCat.lerayHirsch_bijective_of_trivializations`;
 the file adds the form over a finite union of open sets, each inside the base set of some
 trivialization, for the restriction of `p` there (`TopCat.lerayHirschRestrict_biUnion_bijective`),
 with the classes read through Tau Ceti's fibre inclusions `Bundle.Trivialization.fiberInclusion`.

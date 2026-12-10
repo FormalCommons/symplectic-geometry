@@ -240,14 +240,14 @@ Each entry has this form:
 ### Chern classes over compact bases, Leray–Hirsch over a finite cover
 
 - **Kind:** `difference`.
-- **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, and A. Hatcher,
-  *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the module
-  docstrings of part 33 *Chern classes* credit
-  (`Topology/VectorBundle/Complex/ChernClass/Basic.lean`, `Naturality.lean`,
-  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` in that
-  folder, and `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`);
-  Milnor–Stasheff, *Characteristic Classes*, §14, which `EulerClass.lean`
-  and `FirstChernClass.lean` credit for the top class and for $c_1$;
+- **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, which the module
+  docstrings of `Topology/VectorBundle/Complex/ChernClass/Basic.lean`,
+  `Naturality.lean` and `Whitney.lean` (part 33 *Chern classes*) credit;
+  A. Hatcher, *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the
+  module docstring of `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`
+  credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
+  `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
+  credit for the top class and for $c_1$;
   *The bases* in `design/chern-classes.md`.
 - **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
   bundle over a paracompact base (the standing convention of his Chapter 3),
@@ -272,8 +272,9 @@ Each entry has this form:
   every base, and over every base $c_0=1$ and the classes above the rank
   vanish (`chernClass_zero`, `chernClass_eq_zero_of_finrank_lt`, and the
   lemmas on `totalChernClass` that follow from them). Where the
-  Leray–Hirsch map of the projective bundle in the top degree is not known
-  to be bijective, the classes of positive degree are `0`. The results that
+  Leray–Hirsch map of the projective bundle in degree $2n$, $n$ the rank,
+  is not bijective, the classes of positive degree are `0` by definition;
+  the library proves that map bijective only over a compact base. The results that
   rest on the Leray–Hirsch theorem assume `[CompactSpace B]`: the
   Leray–Hirsch theorem for the projective bundle
   (`bijective_integralLerayHirsch_projectiveBundle`), the defining relation
