@@ -617,7 +617,8 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
   have hLrs : ⇑Lr.symm = EuclideanSpace.sumEquivProd := by
     rw [ContinuousLinearEquiv.coe_restrictScalars'_symm, ContinuousLinearEquiv.symm_symm]
   simp only [← hLr, ← hLrs] at hG₁fix hG₂fix hC₁ hC₂ hKre ⊢
-  set e := complexEuclideanEquivRealProd (Fin k ⊕ Fin m)
+  -- The bounds in the imaginary coordinate are stated with `EuclideanSpace.imCLM`.
+  simp only [← EuclideanSpace.imCLM_apply] at hG₁fix hG₂fix hC₁ hKre ⊢
   set S₁ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₁).source
   have hS₁ : IsOpen S₁ :=
     Φ₀.isOpen_inter_preimage (chartAt E x₁).open_source
@@ -644,7 +645,8 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
   have hOU₂ : Lr.symm ⁻¹' O ⊆ Lr.symm ⁻¹' U₂ := fun _ h ↦ h.2.1
   have hNle : (N : WithTop ℕ∞) ≤ N + 1 := by exact_mod_cast N.le_succ
   -- The jets of order `N` of `g₁ - g₂` vanish at the real points of `L O`.
-  have hjet : ∀ w ∈ Lr.symm ⁻¹' O, (e w).2 = 0 → ∀ j ≤ N, iteratedFDeriv ℝ j (g₁ - g₂) w = 0 := by
+  have hjet : ∀ w ∈ Lr.symm ⁻¹' O, EuclideanSpace.imCLM w = 0 →
+      ∀ j ≤ N, iteratedFDeriv ℝ j (g₁ - g₂) w = 0 := by
     intro w hw hw0 j hj
     set z := Lr.symm w
     have hz₁ : g₁ w = z := hG₁fix z hw.1 (by rwa [Lr.apply_symm_apply])
@@ -654,6 +656,7 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
     obtain ⟨C', hC'⟩ := exists_eventually_norm_conjWirtingerDeriv_extChartAt_le Φ₀ Lr hU₂
       (hG₂.of_le (by exact_mod_cast Nat.le_add_left 1 N)) hG₂S hC₂ hw.2.1 hw.2.2.2
     rw [Lr.apply_symm_apply] at hC'
+    simp only [← EuclideanSpace.imCLM_apply] at hC'
     obtain ⟨Bw, hBwsub, hBw, hwBw⟩ := mem_nhds_iff.1 (inter_mem hC' (hOw.mem_nhds hw))
     have hBwO : Bw ⊆ Lr.symm ⁻¹' O := fun _ hv ↦ (hBwsub hv).2
     -- The readings of `g₁` and `g₂` in the chart at `x₁`, and their difference `D`.
@@ -850,13 +853,13 @@ private theorem exists_norm_iteratedFDeriv_comp_sub_comp_le {F : Type*} [NormedA
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hG₁ : ContDiffOn ℝ ∞ G₁ B) (hG₂ : ContDiffOn ℝ ∞ G₂ B) (hG₁S : MapsTo G₁ B S)
     (hG₂S : MapsTo G₂ B S)
-    (hjet : ∀ z ∈ B, (complexEuclideanEquivRealProd _ (Lr z)).2 = 0 →
+    (hjet : ∀ z ∈ B, EuclideanSpace.imCLM (Lr z) = 0 →
       ∀ l ≤ N, iteratedFDeriv ℝ l (G₁ - G₂) z = 0)
     {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ B)
-    (hp₀re : (complexEuclideanEquivRealProd _ (Lr p₀)).2 = 0) :
+    (hp₀re : EuclideanSpace.imCLM (Lr p₀) = 0) :
     ∃ U ∈ 𝓝 (Lr p₀), ∃ C, ∀ w ∈ U, ∀ j ≤ N + 1,
       ‖iteratedFDeriv ℝ j (h ∘ G₁ ∘ Lr.symm - h ∘ G₂ ∘ Lr.symm) w‖ ≤
-        C * ‖(complexEuclideanEquivRealProd _ w).2‖ ^ (N + 1 - j) := by
+        C * ‖EuclideanSpace.imCLM w‖ ^ (N + 1 - j) := by
   have hc₁ : ∀ z ∈ B, ContDiffAt ℝ ∞ G₁ z := fun z hz ↦ hG₁.contDiffAt (hB.mem_nhds hz)
   have hc₂ : ∀ z ∈ B, ContDiffAt ℝ ∞ G₂ z := fun z hz ↦ hG₂.contDiffAt (hB.mem_nhds hz)
   have hch : ∀ z ∈ S, ContDiffAt ℝ ∞ h z := fun z hz ↦ hh.contDiffAt (hS.mem_nhds hz)
@@ -865,11 +868,11 @@ private theorem exists_norm_iteratedFDeriv_comp_sub_comp_le {F : Type*} [NormedA
   have hDc : ContDiffOn ℝ (N + 1) ((h ∘ G₁ - h ∘ G₂) ∘ Lr.symm) (Lr.symm ⁻¹' B) :=
     (((hh.comp hG₁ hG₁S).sub (hh.comp hG₂ hG₂S)).comp Lr.symm.contDiff.contDiffOn
       fun _ hw ↦ hw).of_le (by exact_mod_cast le_top)
-  have h0 : ∀ w ∈ Lr.symm ⁻¹' B, (complexEuclideanEquivRealProd _ w).2 = 0 →
+  have h0 : ∀ w ∈ Lr.symm ⁻¹' B, EuclideanSpace.imCLM w = 0 →
       ∀ j ≤ N, iteratedFDeriv ℝ j ((h ∘ G₁ - h ∘ G₂) ∘ Lr.symm) w = 0 := by
     intro w hw hw0 j hj
     set z := Lr.symm w
-    have hz0 : (complexEuclideanEquivRealProd _ (Lr z)).2 = 0 := by simpa [z] using hw0
+    have hz0 : EuclideanSpace.imCLM (Lr z) = 0 := by simpa [z] using hw0
     have hN : (N : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
     have hsame : SameJetAt ℝ N z G₁ G₂ :=
       (sameJetAt_iff_iteratedFDeriv_sub_eq_zero ((hc₁ z hw).of_le hN) ((hc₂ z hw).of_le hN)).2
@@ -928,6 +931,8 @@ private theorem exists_norm_conjWirtingerDeriv_comp_le_of_iteratedFDeriv_sub_eq_
   have hLrs : ⇑Lr.symm = EuclideanSpace.sumEquivProd := by
     rw [ContinuousLinearEquiv.coe_restrictScalars'_symm, ContinuousLinearEquiv.symm_symm]
   simp only [← hLr, ← hLrs] at hjet hp₀re hC₁ hC₁' ⊢
+  -- The bounds in the imaginary coordinate are stated with `EuclideanSpace.imCLM`.
+  simp only [← EuclideanSpace.imCLM_apply] at hjet hp₀re hC₁ hC₁' ⊢
   obtain ⟨Ub, hUb, Cb, hCb⟩ :=
     exists_norm_iteratedFDeriv_comp_sub_comp_le Lr hS hh hB hG₁ hG₂ hG₁S hG₂S hjet hp₀ hp₀re
   set UE := interior Ub ∩ Lr.symm ⁻¹' B
