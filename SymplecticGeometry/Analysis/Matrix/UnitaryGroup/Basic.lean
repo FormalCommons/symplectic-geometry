@@ -58,12 +58,6 @@ theorem detCircle_unitaryReindexContinuousMulEquiv {κ : Type*} [Fintype κ] [De
   refine Circle.ext ?_
   rw [coe_detCircle, coe_detCircle, coe_unitaryReindexContinuousMulEquiv_apply, det_reindex_self]
 
-/-- A special unitary matrix has determinant `1`. -/
-@[simp]
-theorem detCircle_inclusion_specialUnitaryGroup (A : specialUnitaryGroup ι ℂ) :
-    detCircle (Submonoid.inclusion specialUnitaryGroup_le_unitaryGroup A) = 1 :=
-  Circle.ext (by simpa using (mem_specialUnitaryGroup_iff.1 A.property).2)
-
 variable (ι) in
 /-- The section `S¹ → U(ι)` of the determinant that sends `z` to the diagonal matrix
 `diag(1, …, z, …, 1)`, with `z` in position `i₀`. -/
@@ -86,10 +80,7 @@ theorem continuous_detSection (i₀ : ι) : Continuous (detSection ι i₀) :=
 /-- `detSection` is a section of the determinant. -/
 @[simp]
 theorem detCircle_detSection (i₀ : ι) (z : Circle) : detCircle (detSection ι i₀ z) = z := by
-  refine Circle.ext ?_
-  rw [coe_detCircle, coe_detSection, det_diagonal,
-    Finset.prod_eq_single i₀ (fun i _ hi ↦ by simp [Pi.mulSingle_eq_of_ne hi]) (by simp)]
-  simp
+  simp [detSection_apply]
 
 end Matrix.UnitaryGroup
 
