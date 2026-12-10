@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Determinant
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.DetBundle.Trivialization
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv

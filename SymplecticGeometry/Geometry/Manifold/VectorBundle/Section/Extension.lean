@@ -8,8 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Covector
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-public import TauCeti.Geometry.Manifold.VectorBundle.Submersion
-public import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
+import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 
 /-!
 # Global sections with a prescribed value and derivative
@@ -19,19 +18,17 @@ any vector. This file adds sections whose derivative at the base point is also p
 
 The differential at `b` of a section `s` of a fibre bundle, read in the preferred chart at `s b`,
 sends a tangent vector `u` to `(u, D u)`, where `D` is the derivative at `b` of `s` read in the
-trivialization at `b` (`Bundle.mfderiv_section_apply`). In a smooth real vector bundle with fibre
-`F` over a Hausdorff manifold with finite-dimensional model `E`, for every vector `p` over `q`,
-every covector `ξ : E →L[ℝ] ℝ` and every `b : F` there is a global smooth section `s` through `p`
-with `D u = ξ u • b` (`ContMDiffSection.exists_mfderiv_eq`). Near `q` it reads, in the
-trivialization at `q`, as `y ↦ e p + (f y - f q) • b`, where `f` is a smooth function with
+trivialization at `b` (Tau Ceti's `TauCeti.Manifold.mfderiv_totalSpaceMk`). In a smooth real
+vector bundle with fibre `F` over a Hausdorff manifold with finite-dimensional model `E`, for
+every vector `p` over `q`, every covector `ξ : E →L[ℝ] ℝ` and every `b : F` there is a global
+smooth section `s` through `p` with `D u = ξ u • b` (`ContMDiffSection.exists_mfderiv_eq`). Near
+`q` it reads, in the trivialization at `q`, as `y ↦ e p + (f y - f q) • b`, where `f` is a smooth function with
 differential `ξ` at `q` (`SmoothBumpFunction.bumpCovector`); Tau Ceti's
 `Bundle.Trivialization.exists_contMDiffSection_snd_eventuallyEq` gives a global section with
 this coordinate.
 
 ## Main results
 
-* `Bundle.mfderiv_section_apply`: the differential of a section of a fibre bundle, in the preferred
-  chart at its value.
 * `ContMDiffSection.exists_mfderiv_eq`: smooth sections of a vector bundle with a prescribed value
   and a prescribed derivative of the form `u ↦ ξ u • b` at a point.
 -/
@@ -42,38 +39,6 @@ noncomputable section
 
 open Bundle Filter
 open scoped Manifold Topology ContDiff
-
-namespace Bundle
-
-variable {𝕜 B F : Type*} {V : B → Type*} [NontriviallyNormedField 𝕜]
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace (TotalSpace F V)]
-  [∀ x, TopologicalSpace (V x)] {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B]
-  [ChartedSpace HB B] [FiberBundle F V]
-
-/-- **The differential of a section.** Let `s` be a section of a fibre bundle, differentiable at
-`b`. Tangent vectors at `s b` are read in the preferred chart at `s b`, as pairs of a base and a
-fibre coordinate. Then the differential of `s` at `b` sends `u` to `u` itself and the derivative
-at `b` of `s` read in the trivialization at `b`, applied to `u`. The second component is also the
-fibre part of the first jet of `s` at `b` (`TauCeti.FirstJetBundle.jet_snd_eq_mfderiv`). -/
-theorem mfderiv_section_apply {s : ∀ b, V b} {b : B}
-    (hs : MDifferentiableAt IB (IB.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F y (s y)) b)
-    (u : TangentSpace IB b) :
-    mfderiv IB (IB.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F y (s y)) b u =
-      (u, mfderiv IB 𝓘(𝕜, F) (fun y ↦ (trivializationAt F V b ⟨y, s y⟩).2) b u) := by
-  refine Prod.ext ?_ ?_
-  · -- The derivative of the projection is the first coordinate, and `π ∘ s = id`.
-    have h := congrArg (· u) (mfderiv_proj_comp_mfderiv_of_proj_comp_eq_id hs rfl)
-    simp only [mfderiv_proj] at h
-    exact h
-  · -- The derivative of the fibre coordinate is the second coordinate; apply the chain rule.
-    have h := mfderiv_comp_apply (I' := IB.prod 𝓘(𝕜, F)) b
-      ((TotalSpace.contMDiffAt_trivializationAt_snd (n := 1) (IB := IB)
-        (TotalSpace.mk' F b (s b))).mdifferentiableAt one_ne_zero) hs u
-    rw [TotalSpace.mfderiv_trivializationAt_snd] at h
-    exact h.symm
-
-end Bundle
 
 namespace ContMDiffSection
 
@@ -108,8 +73,7 @@ theorem exists_mfderiv_eq (q : M) (p : V q) (ξ : E →L[ℝ] ℝ) (b : F) :
   have hsq : s q = p := (e.continuousLinearEquivAt ℝ q hq).injective <| by
     simpa [g] using hev.eq_of_nhds
   refine ⟨s, hsq, fun u ↦ ?_⟩
-  rw [Bundle.mfderiv_section_apply ((s.contMDiff q).mdifferentiableAt (by simp))]
-  congr 1
+  rw [TauCeti.Manifold.mfderiv_totalSpaceMk ((s.contMDiff q).mdifferentiableAt (by simp))]
   have hfd : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ f y - f q) q :=
     ((hf.sub contMDiff_const) q).mdifferentiableAt (by simp)
   have hd : mvfderiv I g q u = ξ u • b := by
@@ -118,8 +82,7 @@ theorem exists_mfderiv_eq (q : M) (p : V q) (ξ : E →L[ℝ] ℝ) (b : F) :
     -- `ξ` is a covector on the model space, read on the tangent space `TangentSpace I q = E`.
     exact ContinuousLinearMap.smulRight_apply (M₁ := E) (c := ξ) (f := b) (x := u)
   rw [← hev.mvfderiv_eq] at hd
-  rw [← mvfderiv_apply_eq_mfderiv_apply]
-  exact hd
+  exact Prod.ext rfl hd
 
 end ContMDiffSection
 

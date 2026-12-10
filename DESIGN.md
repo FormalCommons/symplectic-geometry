@@ -2139,8 +2139,8 @@ complete target and a function on the whole half-space.
   file: Hamiltonian vector fields of $C^{n+1}$ functions are $C^n$, which
   `Lift.lean` uses); and
   `Geometry/Manifold/VectorBundle/Section/Extension.lean` (named like Tau
-  Ceti's file, whose `FiberBundle.contMDiffExtend` it uses: the differential
-  of a section in the chart at its value, `Bundle.mfderiv_section_apply`, and
+  Ceti's file, whose `FiberBundle.contMDiffExtend` and
+  `TauCeti.Manifold.mfderiv_totalSpaceMk` it uses:
   smooth sections of any smooth vector bundle with a given value and a
   derivative $u\mapsto\xi(u)\,b$ at a point,
   `ContMDiffSection.exists_mfderiv_eq`, which `Liouville.lean` tests
