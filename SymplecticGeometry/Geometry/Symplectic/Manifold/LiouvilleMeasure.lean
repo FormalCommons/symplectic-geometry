@@ -39,9 +39,9 @@ compactly supported function `f`:
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`). With `f = 1`, on a
 compact manifold it says that the integral of `σⁿ / n!` is the Liouville measure of the whole
 manifold (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm`). So on a compact
-surface, two
-nondegenerate closed two-forms with the same de Rham class and the same symplectic orientation
-have the same total Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`).
+surface, two nondegenerate closed two-forms with the same de Rham class and the same symplectic
+orientation have the same total Liouville measure
+(`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`).
 With Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, the
 case `f = 1` shows that the
 symplectic volume of a nonempty compact manifold is positive
