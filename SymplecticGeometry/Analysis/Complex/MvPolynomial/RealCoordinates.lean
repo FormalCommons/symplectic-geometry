@@ -44,9 +44,14 @@ The real polynomial for `|Q(x)|²` is the one that the proof of Tau Ceti's
 `MvPolynomial.measure_setOf_eval_ofReal_eq_zero` builds; the quotients then follow from
 `Complex.div_re` and `Complex.div_im`.
 
+In the library, `GaussianDel/ChartQuotient.lean` uses these statements to write the bad
+parameters of the local step of Giroux's Lemma 14 [Giroux2017, Section B] as values of real
+rational maps, to which the real avoidance estimate
+`SymplecticGeometry.exists_forall_le_dist_eval_div_of_finite` applies.
+
 ## References
 
-* [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
 -/
 
 public section

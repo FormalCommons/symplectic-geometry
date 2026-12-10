@@ -438,6 +438,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} {hB : B.Nondegenerate}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
+omit [ConnectedSpace G] in
 /-- **The negative gradient flow of `‖μ‖²` stays in the complex orbit.** Let the action of `Gc`
 on the compact manifold `M` without boundary be a complexified action, let `-μ` be an equivariant
 moment map for `σ`, let the `C¹` metric be `⟪u, w⟫ = σ(u, J w)`, and let `B` be a nondegenerate
@@ -513,6 +514,7 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
   rw [map_smul, C.im_cplx_lieMap, map_smul, smul_eq_mul, heq, momentNormSq_apply,
     LinearEquiv.coe_toLinearMap, momentSharp_def]
 
+omit [ConnectedSpace G] in
 /-- **Linear descent of the Kempf–Ness function along the flow of `‖μ‖²`.** In the setting of
 `exists_mem_orbit_maximalIntegralCurve`, let `B` be moreover nonnegative and `Ad`-invariant, let
 `m²` be the infimum of `‖μ‖²` over the `Gc`-orbit of `p`, and let `L` bound `√(‖μ‖²)` on `M`,
