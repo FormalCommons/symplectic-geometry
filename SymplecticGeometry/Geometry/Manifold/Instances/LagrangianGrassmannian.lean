@@ -246,10 +246,8 @@ theorem contMDiff_unitaryFrame :
             Ring.inverse (((V⁻¹ * U : unitaryGroup ι ℂ) : Matrix ι ι ℂ).map Complex.im)) := by
     rw [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp, chartAt_eq,
       unitaryChart_apply, ← unitaryFrame_mul]
-    apply Subtype.ext
-    rw [selfAdjointPartL_apply_coe, ← nonsing_inv_eq_ringInverse,
-      ← coe_graphYChart_unitaryFrame hU, (graphYChart _).property.star_eq, ← smul_add,
-      ← two_smul ℝ, smul_smul, invOf_mul_self, one_smul]
+    rw [← nonsing_inv_eq_ringInverse, ← coe_graphYChart_unitaryFrame hU]
+    exact ((graphYChart _).property.selfAdjointPart_apply ℝ).symm
   -- That formula is a smooth function of the matrix `V⁻¹ U`, which depends smoothly on `U`.
   have h₀ := (hs U₀).1 (mem_chart_source _ _)
   have hre : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.re :=
