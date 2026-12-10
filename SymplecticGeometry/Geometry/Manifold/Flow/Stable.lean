@@ -43,13 +43,10 @@ flow by a level that its field crosses upwards.
 ## Implementation notes
 
 The first result is `IsMIntegralCurveOn.globalFlow_sub_eq` for the `φ`-orbit seen as an
-integral curve of `w`. The `φ`-orbits in the stable set of `p` stay in it, so by the first result
-they are `ψ`-orbits; this gives one inclusion, and shows that each point of the stable set has the
-same orbit for both flows. Conversely, a `ψ`-orbit that tends to `p` stays, from some time `T` on,
-in a neighbourhood of `p` on which the fields agree, so on `[T, ∞)` it is an integral curve of `v`,
-hence a `φ`-orbit (`IsMIntegralCurveOn.globalFlow_sub_eq_Ici`). Its point at time `T` then lies in
-the stable set of `p` for `φ` (`Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn`), where the two
-orbits agree for all times, so the starting point lies there too.
+integral curve of `w`. The second is Tau Ceti's `Flow.stableSet_eq_of_forall_notMem`, for the
+set `A` of points where `w ≠ v`: by the first result, applied over all times and, with the roles
+of the fields exchanged, over the nonnegative times, an orbit or a forward orbit of either flow
+that avoids `A` is one of the other flow.
 
 For the fourth result, the curve `γ` enters `O` and stays there from some time `t₁ ≥ 0` on.
 From then on it runs in `O ∩ K`, where `Y = X` nearby, so it agrees with the `Ψ`-orbit of
@@ -107,24 +104,14 @@ neighbourhood of `p`, then the stable set of `p` under the flow of `w` is that u
 theorem stableSet_globalFlow_eq_of_eqOn {p : M}
     (hvw : EqOn w v (Flow.stableSet (globalFlow v hv hvc) p)) (hp : w =ᶠ[𝓝 p] v) :
     Flow.stableSet (globalFlow w hw hwc) p = Flow.stableSet (globalFlow v hv hvc) p := by
-  set φ := globalFlow v hv hvc
-  set ψ := globalFlow w hw hwc with hψ
-  -- On the stable set of `p` for `φ`, the two flows have the same orbits.
-  have horbit : ∀ x ∈ Flow.stableSet φ p, ∀ t, ψ t x = φ t x := fun x hx t ↦
-    globalFlow_apply_eq_of_forall_eq hv hvc hw hwc isPreconnected_univ (mem_univ 0)
-      (fun r _ ↦ hvw ((Flow.apply_mem_stableSet_iff φ r).2 hx)) (mem_univ t)
-  refine Subset.antisymm (fun x hx ↦ ?_) fun x hx ↦
-    Flow.mem_stableSet.2 ((Flow.mem_stableSet.1 hx).congr fun t ↦ (horbit x hx t).symm)
-  -- From some time `T` on, the `ψ`-orbit of `x` stays where `w = v`, so it is a `φ`-orbit.
-  obtain ⟨T, hT⟩ := eventually_atTop.1 ((Flow.mem_stableSet.1 hx).eventually hp)
-  have hγ : IsMIntegralCurveOn (fun s ↦ ψ s x) v (Ici T) := fun s hs ↦ by
-    rw [← hT s hs]
-    exact (hψ ▸ isMIntegralCurve_globalFlow hw hwc x).isMIntegralCurveOn (Ici T) s hs
-  have hy : ψ T x ∈ Flow.stableSet φ p :=
-    (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn fun s hs ↦
-      (hγ.globalFlow_sub_eq_Ici hv hvc hs).symm).1 (Flow.mem_stableSet.1 hx)
-  rw [← ψ.map_neg_apply_map T x, horbit _ hy]
-  exact (Flow.apply_mem_stableSet_iff φ (-T)).2 hy
+  -- Orbits of either flow that avoid the points where `w ≠ v` are orbits of the other.
+  refine Flow.stableSet_eq_of_forall_notMem (A := {x | w x ≠ v x})
+    (hp.mono fun _ h ↦ not_not.2 h)
+    (fun y hy t ↦ not_not.2 (hvw ((Flow.apply_mem_stableSet_iff _ t).2 hy)))
+    (fun y hy t ↦ globalFlow_apply_eq_of_forall_eq hv hvc hw hwc isPreconnected_univ
+      (mem_univ 0) (fun r _ ↦ not_not.1 (hy r)) (mem_univ t))
+    fun y hy t ht ↦ globalFlow_apply_eq_of_forall_eq hw hwc hv hvc isPreconnected_Ici
+      self_mem_Ici (fun r hr ↦ (not_not.1 (hy r hr)).symm) ht
 
 end TauCeti
 
