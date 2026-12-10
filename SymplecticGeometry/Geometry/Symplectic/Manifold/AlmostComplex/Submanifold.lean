@@ -136,7 +136,6 @@ both forms are antisymmetric. Only taming is used: the `σ`-orthogonal need not 
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_restrict_eq_zero`,
   `TauCeti.SmoothTwoForm.IsKahler.restrict`: vanishing of the Nijenhuis tensor and the Kähler
   condition pass to complex submanifolds.
-* `TauCeti.SmoothTwoForm.Tames.complex_submanifold`: these statements together.
 * `TauCeti.SmoothTwoForm.Tames.orientationAt_volumeOrientation_restrict`: the symplectic
   orientation of the pull-back of a taming form is the complex orientation of the restricted
   structure.
@@ -145,6 +144,9 @@ both forms are antisymmetric. Only taming is used: the `σ`-orthogonal need not 
   for that orientation.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`: integrability passes to the
   restriction on a boundaryless submanifold.
+* `TauCeti.SmoothTwoForm.Tames.complex_submanifold`: the results above on taming, compatibility,
+  symplectic submanifolds and the Kähler condition, together with `IsIntegrable.restrict`, for
+  a submanifold `N` without boundary.
 * `TauCeti.SmoothTwoForm.Tames.restrictOpen`, `TauCeti.SmoothTwoForm.Compatible.restrictOpen`:
   taming and compatibility pass to open subsets.
 * `TauCeti.SmoothTwoForm.compatible_of_compatible_restrictOpen`: compatibility on the sets of an
@@ -419,7 +421,8 @@ theorem IsKahler.restrict (hσ : σ.IsKahler J) :
 
 /-- **Complex submanifolds of tame and Kähler manifolds.** Let `σ` be a two-form on `M` taming a
 smooth almost complex structure `J` (so `σ` is nondegenerate), and let `f : N → M` be a smooth
-embedding whose tangent images are `J`-invariant, with restricted structure `J|_N`. Then
+embedding of a manifold `N` without boundary whose tangent images are `J`-invariant, with
+restricted structure `J|_N`. Then
 
 1. the pull-back `f^* σ` is nondegenerate, and it tames `J|_N`;
 2. if `σ` is compatible with `J`, then `f^* σ` is compatible with `J|_N`;
@@ -427,10 +430,13 @@ embedding whose tangent images are `J`-invariant, with restricted structure `J|_
    symplectic;
 4. if `(σ, J)` is Kähler (closed, compatible, with vanishing Nijenhuis tensor), then so is
    `(f^* σ, J|_N)`;
-5. if `J` is integrable, then so is `J|_N`; here `N` has no boundary.
+5. if `J` is integrable, then so is `J|_N`.
 
 By 2, 3 and 5, if `σ` is closed and compatible with an integrable `J`, then `f^* σ` is closed and
-compatible with the integrable structure `J|_N`.
+compatible with the integrable structure `J|_N`. Only clause 5 uses that `N` has no boundary:
+clauses 1 to 4 hold for any `N`, by `Tames.restrict`, `Compatible.restrict`,
+`Tames.isSymplecticSubmanifoldEmbedding`, `Tames.isSymplectic_mpullback` and
+`IsKahler.restrict`.
 
 Milestone: *Complex submanifolds of Kähler manifolds*. -/
 theorem Tames.complex_submanifold [BoundarylessManifold I' N] (hσ : σ.Tames J) :
