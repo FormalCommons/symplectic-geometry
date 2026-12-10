@@ -304,6 +304,37 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017.
 
+### Contact Hamiltonian flows are rescaled over all real times
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-manifolds.md`, *Contact vector fields and
+  contact Hamiltonians*, the clause on the flow of a smooth family $H_t$.
+- **Difference:** the page states
+  $\phi_t^*\alpha=\exp\bigl(\int_0^tR(H_s)\circ\phi_s\,ds\bigr)\alpha$
+  wherever the flow from the identity is defined, and does not say over
+  which times the family $H_t$ is given; the plan's other families, such as
+  that of *Gray stability*, are over $[0,1]$. The library states the clause
+  for a family over all of `ℝ`, a function `f : ℝ → M → ℝ` smooth on
+  `ℝ × M`, with the maximal flow `TauCeti.timeDependentFlowOf` of the fields
+  $X_{f_t}$ on its domain `TauCeti.timeDependentFlowDomain`
+  (`TauCeti.SmoothForm.IsContactForm.contactVectorFields_correspondence`,
+  from Tau Ceti's
+  `TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField`),
+  because the library's isotopies over $[0,1]$, Tau Ceti's
+  `TauCeti.Diffeotopy`, are defined at every time and point, and cannot
+  express a flow that exists only on part of $[0,1]\times M$. If the
+  plan's $H_t$ is a family over `ℝ`, the library's clause is the plan's.
+  If it is a family over $[0,1]$ only, the library states nothing about
+  it directly: such a family first has to be extended to a smooth family
+  over `ℝ`, by
+  `SymplecticGeometry.timeExtend` (smooth by `ContMDiff.timeExtend`), and
+  the clause is then about the flow of that extension at times in $[0,1]$;
+  the library defines no flow of a family over $[0,1]$ to compare it with.
+  The plan's wording admits both readings.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose discussion of
+  contact flows on p. 132 the page cites, was not read.
+- **Issue:** #16203.
+
 ### The isotropic neighbourhood theorem reads the normal isomorphism through a lift
 
 - **Kind:** `difference`.
