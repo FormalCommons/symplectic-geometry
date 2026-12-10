@@ -426,10 +426,14 @@ embedding whose tangent images are `J`-invariant, with restricted structure `J|_
 3. if `σ` is closed, then `f` is a symplectic submanifold embedding for `σ`, and `f^* σ` is
    symplectic;
 4. if `(σ, J)` is Kähler (closed, compatible, with vanishing Nijenhuis tensor), then so is
-   `(f^* σ, J|_N)`.
+   `(f^* σ, J|_N)`;
+5. if `J` is integrable, then so is `J|_N`; here `N` has no boundary.
+
+By 2, 3 and 5, if `σ` is closed and compatible with an integrable `J`, then `f^* σ` is closed and
+compatible with the integrable structure `J|_N`.
 
 Milestone: *Complex submanifolds of Kähler manifolds*. -/
-theorem Tames.complex_submanifold (hσ : σ.Tames J) :
+theorem Tames.complex_submanifold [BoundarylessManifold I' N] (hσ : σ.Tames J) :
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback f f.contMDiff σ) ∧
       SmoothTwoForm.Tames (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ) ∧
       (σ.Compatible J →
@@ -437,10 +441,12 @@ theorem Tames.complex_submanifold (hσ : σ.Tames J) :
       (σ.IsClosed → hσ.isNondegenerate.IsSymplecticSubmanifoldEmbedding I' f ∧
         SmoothTwoForm.IsSymplectic (SmoothForm.mpullback f f.contMDiff σ)) ∧
       (σ.IsKahler J →
-        SmoothTwoForm.IsKahler (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ)) :=
+        SmoothTwoForm.IsKahler (SmoothForm.mpullback f f.contMDiff σ) (J.restrict f hJ)) ∧
+      (J.IsIntegrable → (J.restrict f hJ).IsIntegrable) :=
   ⟨(hσ.restrict hJ).isNondegenerate, hσ.restrict hJ, fun h ↦ h.restrict hJ,
     fun h ↦ ⟨hσ.isSymplecticSubmanifoldEmbedding hJ, hσ.isSymplectic_mpullback hJ
-      ⟨h, hσ.isNondegenerate⟩⟩, fun h ↦ h.restrict hJ⟩
+      ⟨h, hσ.isNondegenerate⟩⟩, fun h ↦ h.restrict hJ,
+    SmoothAlmostComplexStructure.IsIntegrable.restrict hJ⟩
 
 /-! ### The orientation of a complex submanifold -/
 
