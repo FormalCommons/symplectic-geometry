@@ -15,7 +15,7 @@ tube of `f`, as in `SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Loc
 This file treats the case where `P` has dimension zero and `Z`, hence `X`, has positive dimension
 `m + 1`. The cross product `TauCeti.LocalOrientation.cross` of the local orientations of the
 normal fibre and of `Z`, which describes the positive-dimensional case, is replaced by the cross
-product `SymplecticGeometry.localHomologyCross` of the local orientation of `P` at the origin
+product `SymplecticGeometry.localHomologyCrossAt` of the local orientation of `P` at the origin
 selected by the normal orientation at `z`, read in the preferred trivialization of the normal
 bundle (`Orientation.localOrientationOfZeroDim`), with the local orientation of `E` selected by the
 orientation of `Z` at `z`.
@@ -24,9 +24,9 @@ The chart form
 (`localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_of_finrank_fiber_eq_zero`)
 follows from `localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_eq_localOrientation`
 and the library's unit law
-`Orientation.localHomologyCross_localOrientationOfZeroDim_tmul_localOrientation`. The form
+`Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation`. The form
 read from the total space of the normal bundle
-(`localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCross_of_finrank_fiber_eq_zero`)
+(`localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCrossAt_of_finrank_fiber_eq_zero`)
 then follows by
 `TauCeti.SmoothEmbedding.localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart`.
 
@@ -36,7 +36,7 @@ then follows by
   the chart `normalTubeChart Φ z`, translated so that `f z` goes to the origin, carries the local
   orientation of `X` at `f z` to the cross product of the local orientations of the normal fibre
   and of `Z`.
-* `localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCross_of_finrank_fiber_eq_zero`:
+* `localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCrossAt_of_finrank_fiber_eq_zero`:
   the tube carries that cross product, read in the total space at `0_z` through
   `Bundle.Trivialization.localChartLocalHomologyIso`, to the local orientation of `X` at `f z`.
 
@@ -76,7 +76,7 @@ fibre is a point.** Let `oX` and `oZ` orient `X` and `Z`, where `Z` and `X` have
 `m + 1` and the normal fibre `P` dimension zero, and let `e` be the preferred trivialization of
 the normal bundle at `z`. The chart `normalTubeChart Φ z` of a normalized tube `Φ`, translated so
 that `f z` goes to the origin, carries the local orientation of `X` at `f z` to the cross product
-`SymplecticGeometry.localHomologyCross` of the local orientation of `P` at the origin selected by
+`SymplecticGeometry.localHomologyCrossAt` of the local orientation of `P` at the origin selected by
 the normal orientation `normalOrientation f hn hdim oX oZ` at `z` read in `e` with the local
 orientation of `E` selected by the orientation of `Z` at `z`. -/
 theorem localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_of_finrank_fiber_eq_zero
@@ -97,7 +97,7 @@ theorem localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_of_finrank
         (((normalTubeChart Φ z).open_source.isOpenEmbedding_subtypeVal.localOrientationEquiv
           ⟨f z, mem_normalTubeChart_source Φ z hΦ⟩ (m + 1)).symm
           ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV (f z))).val =
-      (SymplecticGeometry.localHomologyCross (0 : P) (0 : E) 0 (m + 1) (m + 1) (zero_add _)).hom
+      (SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) 0 (m + 1) (m + 1) (zero_add _)).hom
         ((Orientation.localOrientationOfZeroDim (Orientation.reindex ℝ P (finCongr hP)
           ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
             (Fin (finrank ℝ P)) (mem_baseSet_trivializationAt P _ z)
@@ -116,7 +116,7 @@ theorem localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_of_finrank
   refine (localHomologyMap_sub_normalTubeChart_toHomologicalOrientation_eq_localOrientation Φ z hΦ
     hE hV hdX oX oZ).trans ?_
   -- The tangent space of `Z` at `z` is `E` only by definition, so `rw` does not match these.
-  erw [Orientation.localHomologyCross_localOrientationOfZeroDim_tmul_localOrientation hP hE
+  erw [Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation hP hE
     (Orientation.reindex ℝ P (finCongr hP)
       ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
         (Fin (finrank ℝ P)) (mem_baseSet_trivializationAt P _ z)
@@ -150,12 +150,12 @@ space, when the normal fibre is a point.** In the setting of
 open set of its target containing `0` that `c⁻¹` carries into the base set of the preferred
 trivialization `e` of the normal bundle at `z`. The isomorphism
 `Bundle.Trivialization.localChartLocalHomologyIso` of `e` and `c` carries the cross product
-`SymplecticGeometry.localHomologyCross` of the local orientation of `P` at the origin selected by
+`SymplecticGeometry.localHomologyCrossAt` of the local orientation of `P` at the origin selected by
 the normal orientation at `z` read in `e` with the local orientation of `E` selected by the
 orientation of `Z` at `z` to a local class of the total space at `0_z`. The tube `Φ` carries that
 class to the local orientation of `X` at `f z`. -/
 theorem
-    localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCross_of_finrank_fiber_eq_zero
+    localHomologyMap_localChartLocalHomologyIso_hom_localHomologyCrossAt_of_finrank_fiber_eq_zero
     (hΦ : f.IsNormalizedTube hn hdim Φ) {m : ℕ} (hE : finrank ℝ E = m + 1)
     (hP : finrank ℝ P = 0) (hV : finrank ℝ V = m + 1)
     (oX : Manifold.Orientation J X (Fin (m + 1 + finrank ℝ P)))
@@ -175,7 +175,7 @@ theorem
         (m + 1)
         ((Trivialization.localChartLocalHomologyIso (ModuleCat.of ℤ (ULift.{0} ℤ)) hS hSc hSe
           (mem_centeredExtChartAt_source I z) (centeredExtChartAt_self I z) h0 (m + 1)).hom
-          ((SymplecticGeometry.localHomologyCross (0 : P) (0 : E) 0 (m + 1) (m + 1)
+          ((SymplecticGeometry.localHomologyCrossAt (0 : P) (0 : E) 0 (m + 1) (m + 1)
             (zero_add _)).hom
             ((Orientation.localOrientationOfZeroDim (Orientation.reindex ℝ P (finCongr hP)
                 ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).mapOrientation
