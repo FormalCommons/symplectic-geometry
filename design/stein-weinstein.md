@@ -16956,9 +16956,11 @@ Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
 #14209. The book was not at hand for #14128 either. The route that
-#14128 takes rests on none of these four (*Lemma 12.7 (i)* below), and
-no difference between them and the book has been shown, so `ERRATA.md`
-has no entry for them.
+#14128 takes rests on none of these four (*Lemma 12.7 (i)* below). No
+difference between the book and the other three has been shown, so
+`ERRATA.md` has no entry for them. Lemma 12.7 (i), read with one
+constant on both ends, is false: see the entry *Cieliebak–Eliashberg's
+Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`.
 
 1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
    sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
@@ -17418,10 +17420,10 @@ proofs of Theorems 13.6, 14.13 and 15.1, Lemma 12.5 in those of
 Lemmas 12.18, 14.10 and 15.8, and Lemma 12.6 in that of Lemma 15.8
 (*Normal forms of homotopies*, **What the converse needs**). Of these
 this part follows only the proof of Theorem 13.6, and there row 19l3
-takes the place of Lemma 12.7 (i). That review did not have the book
-at hand, and no difference between it and item 1 had been shown, so
-`ERRATA.md` got no entry; item 1 stays marked as coming from the
-maintainer's comment.
+takes the place of Lemma 12.7 (i). Read with one constant on both ends,
+Lemma 12.7 (i) is false: see the entry *Cieliebak–Eliashberg's
+Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`. Item 1
+stays marked as coming from the maintainer's comment.
 
 - **Row 19i4** (refactor; `Handle/Homotopy/Function.lean` and
   `Analysis/SpecialFunctions/SmoothTransition/Basic.lean`). Two

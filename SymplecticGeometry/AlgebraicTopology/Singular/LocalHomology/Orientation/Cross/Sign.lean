@@ -16,7 +16,7 @@ orientations at the origin (`TauCeti.LocalOrientation.cross`, in `Orientation/Cr
 is `(-1) ^ ((m + 1) * (n + 1))` times Tau Ceti's ordered product `TauCeti.LocalOrientation.prod`
 (`TauCeti.LocalOrientation.coe_cross_eq_neg_one_pow_smul`). The cross product is Tau Ceti's local
 cross product restricted to the origin
-(`SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction`), so
+(`SymplecticGeometry.localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction`), so
 this is Tau Ceti's
 `TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`. So the cross
 product is the ordered product or its negative, according to the parity of `(m + 1) * (n + 1)`
@@ -72,6 +72,7 @@ variable {E F E' F' G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F'] [NormedSpace ℝ F'] [NormedAddCommGroup G] [NormedSpace ℝ G]
   {m n p d : ℕ}
 
+open SymplecticGeometry in
 /-- **The cross product of local orientations, with its sign.** For local orientations `z` of `E`
 and `z'` of `F` at the origin, of dimensions `m + 1` and `n + 1`, the cross product `z × z'` is
 `(-1) ^ ((m + 1) * (n + 1))` times the ordered product `TauCeti.LocalOrientation.prod`, as local
@@ -85,8 +86,7 @@ theorem coe_cross_eq_neg_one_pow_smul (hE : finrank ℝ E = m + 1) (hF : finrank
   -- With `d + 1 = m + 1 + (n + 1)` by definition, both sides are Tau Ceti's statement.
   refine Eq.trans ?_
     (localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod hE hF z z')
-  exact
-    SymplecticGeometry.localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction_apply
+  exact localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction_apply
       (0 : E) (0 : F) (m + 1) (n + 1) (z.val ⊗ₜ z'.val)
 
 
