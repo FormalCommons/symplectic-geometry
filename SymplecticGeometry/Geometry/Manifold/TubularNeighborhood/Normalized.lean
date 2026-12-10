@@ -95,7 +95,7 @@ sends horizontal vectors to tangent vectors of `f` and vertical vectors `(0, w)`
 with normal class of coordinate `w`; so the normal class of `D v` has coordinate the second
 component of `v` (`IsNormalizedTube.normalClassL_mfderiv_zeroSection`), and the chain rule
 applied to `h`, which is differentiable since the tube is a local diffeomorphism
-(`MDifferentiableAt.of_comp_isLocalDiffeomorph`), gives the claim.
+(`IsLocalDiffeomorphAt.comp_mdifferentiableAt_iff`), gives the claim.
 
 ## Main definitions
 
@@ -839,7 +839,7 @@ theorem IsNormalizedTube.hasFDerivAt_trivializationAt_snd {f : SmoothEmbedding I
   -- `h` is differentiable at `0`, and its differential `L` followed by the differential `D` of
   -- `F` at `p₀` is `A`.
   have hd : MDifferentiableAt 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P)) h 0 :=
-    .of_comp_isLocalDiffeomorph (h0 ▸ hl) (by simp) hc
+    ((h0 ▸ hl).comp_mdifferentiableAt_iff (by simp) hc).mp
       (hg.mdifferentiableAt.congr_of_eventuallyEq hFh)
   set D := mfderiv (I.prod 𝓘(ℝ, P)) J F p₀
   set L := mfderiv 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P)) h 0
