@@ -162,8 +162,9 @@ neighbourhood of `B₁` its path component is a path-connected open neighbourhoo
 * [F. Lalonde, D. McDuff, *Symplectic structures on fiber bundles*][LalondeMcDuff2003],
   with the erratum [LalondeMcDuff2005].
 
-Unlike Theorem B.2 of [LalondeMcDuff2005], the theorems here assume symplectic trivializations
-along all loops, and unlike Remark 6.5.4 of [McDuffSalamon2017] and the erratum, they do not
+Unlike Theorem B.2 of [LalondeMcDuff2005], `isHamiltonianFibration_tfae_oneSkeleton` and
+`isHamiltonianFibration_tfae_triangulation` assume symplectic trivializations along all loops,
+and unlike Remark 6.5.4 of [McDuffSalamon2017] and the erratum, they do not
 show that the lifting condition is independent of `τ`; see `ERRATA.md`.
 -/
 
