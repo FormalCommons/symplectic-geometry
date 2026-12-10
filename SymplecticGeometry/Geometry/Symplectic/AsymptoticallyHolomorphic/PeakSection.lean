@@ -781,6 +781,10 @@ and `D.peakSection_mul k x j` satisfy:
 * for every sequence of centres `x k`, the sequences `D.peakSection k (x k)` and
   `D.peakSection_mul k (x k) j` are asymptotically holomorphic.
 
+Auroux's Lemma 2 [Auroux2002] gives its lower bound on the ball of rescaled radius `1` and bounds
+covariant derivatives; here the radius `R` is not explicit, and the derivatives are the jets of
+the readings in the charts `D`.
+
 Milestone: *Asymptotically holomorphic peak sections*. -/
 theorem exists_peakSection_estimates [T2Space M] [I.Boundaryless]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))

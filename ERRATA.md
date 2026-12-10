@@ -169,6 +169,98 @@ Each entry has this form:
 
 ## atlas/constructing-symplectic-manifolds.md
 
+### Asymptotic holomorphy is measured by jets in rescaled charts
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, the definition of
+  asymptotically holomorphic sequences before *Asymptotically holomorphic
+  peak sections*, and through it that milestone, *Global uniform
+  transversality of asymptotically holomorphic sections* and *Lefschetz
+  connectivity of asymptotically holomorphic hypersurfaces*; Auroux
+  [Auroux2002], Definition 1.
+- **Difference:** Auroux, and the plan after him, call a sequence $s_k$
+  asymptotically holomorphic when the covariant derivatives
+  $\nabla^ps_k$ of every order are bounded, in the metric $g_k$, by
+  constants $C_p$ that do not depend on $k$, and those of $\bar\partial s_k$
+  by $C_pk^{-1/2}$. The library's
+  `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/Basic.lean`) takes a
+  family `D` of rescaled unitary charts and frames as a parameter, and asks,
+  for all large $k$ and every centre $x$, that the reading of $s_k$ in the
+  chart and frame of `D` at $x$, and its $\bar\partial$ reading, be smooth
+  at the centre, and that the norms of their iterated derivatives at the
+  centre, up to each order $r$ (`jetNorm`, `dbarJetNorm` in
+  `Reading.lean`), be at most $C_r$ and $C_rk^{-1/2}$. The design
+  (`design/asymptotically-holomorphic-sections.md`, *How the
+  $k$-dependent estimates are written*) chose this because neither Tau
+  Ceti nor Mathlib has connections on $L^{\otimes k}\otimes T^*M^{\otimes r}$,
+  and argues that the bounds on covariant derivatives follow from the jet
+  bounds through the chart changes; but the library proves no comparison
+  between the two notions, nor between the notions for two chart families.
+  So `exists_peakSection_estimates`, `exists_isUniformlyTransverse` and
+  `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` state
+  the milestones for a notion that is not shown to agree with the source's,
+  and their Gaussian bounds are bounds on these jets. The hypersurface
+  theorem `exists_symplecticHypersurface` mentions no chart and is not
+  affected. The estimates use explicit constants and "for all large $k$"
+  (`Filter.atTop`), as the plan's do, and no `Asymptotics.IsBigO`.
+- **Compared with:** [Auroux2002], Definition 1 and Theorem 1, in the arXiv
+  copy (math/0204286v1); and the plan.
+- **Issue:** #16187.
+
+### Auroux's avoidance estimate is proved for maps to ℂⁿ⁺¹ only
+
+- **Kind:** `difference`.
+- **Where:** Auroux [Auroux2000], Proposition 2, which
+  `atlas/constructing-symplectic-manifolds.md` cites for *Local quantitative
+  transversality for approximately holomorphic functions*.
+- **Difference:** Auroux's proposition takes maps $f$ from the ball of
+  radius $\frac{11}{10}$ in $\mathbb C^n$ to $\mathbb C^m$ for every $m>n$,
+  with $|f|\le1$, $|\bar\partial f|\le\eta$ and
+  $|\nabla\bar\partial f|\le\eta$, for every $\delta$ with
+  $0<\delta<\frac12$ and $\eta=\delta\log(\delta^{-1})^{-p}$; it gives a
+  $w$ with $|w|\le\delta$ and $|f-w|\ge\eta$ on the unit ball, and the same
+  for one-parameter families, with $w_t$ continuous in $t$. The library's
+  forms in `Analysis/Complex/Avoidance.lean` (`exists_infDist_image_ge`,
+  `exists_infDist_iUnion_image_ge`,
+  `exists_norm_le_lt_infDist_image_of_norm_le`,
+  `exists_norm_le_lt_infDist_iUnion_image_of_norm_le`) have $m=n+1$ only,
+  and hold for $\delta$ below some $\delta_0$ that the proof does not
+  make explicit; there is no version for families. They need less of the
+  maps (`C¹`, with a sup bound on $\bar\partial$ and none on its
+  derivative) and also treat finitely many maps at once. The case $m>n+1$
+  follows from $m=n+1$ by keeping $n+1$ of the coordinates, as Auroux
+  notes, but the library does not state it; no part of the library needs
+  it or the families.
+- **Compared with:** [Auroux2000], Proposition 2 and the start of its proof
+  in §2.3, in the author's copy that `references.bib` links.
+- **Issue:** #16187.
+
+### Donaldson's hypersurfaces on connected manifolds of dimension at least four
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  symplectic hypersurface theorem*; Giroux [Giroux2017], Theorem 0, which
+  the page lists among its sources.
+- **Difference:** Giroux states Donaldson's theorem for every closed
+  manifold $V$ with a symplectic form with integral periods: for all large
+  $k$ there is a symplectic submanifold of codimension two, Poincaré dual
+  to $k[\omega]$, whose inclusion is $(n-1)$-connected, with
+  $2n=\dim V$. He asks neither that $V$ be connected nor that $n\ge2$, and
+  does not claim that the submanifold is connected. The plan's milestone
+  assumes both, and also asserts that $Z_k$ is connected, and
+  `exists_symplecticHypersurface`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/Hypersurface.lean`) has
+  the plan's hypotheses (`ConnectedSpace M`, dimension $2(n+2)$). So for a
+  surface, or a manifold that is not connected, the library states no
+  hypersurface theorem, although the results it is assembled from up to
+  `exists_isUniformlyTransverse` hold on every closed manifold. The library
+  takes any integral lift of $[\omega]$, which includes Giroux's integral
+  periods.
+- **Compared with:** [Giroux2017], Theorem 0, in the arXiv copy
+  (1803.05929); and the plan.
+- **Issue:** #16187.
+
 ### Giroux's Lemma 12 does not reach the compactification
 
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
@@ -309,6 +401,54 @@ Each entry has this form:
     They are a record, not work left for this milestone.
 - **Issue:** #14637, #14655, #15090.
 
+### Local quantitative transversality for small δ only
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Local
+  quantitative transversality for approximately holomorphic functions*;
+  Auroux [Auroux2002], Proposition 3.
+- **Difference:** Auroux's proposition holds for every $\delta$ with
+  $0<\delta<\frac14$, with an exponent $p'$ that depends only on $n$, for
+  $f$ with $|f|_{C^1}\le1$ and $|\bar\partial f|_{C^2}\le\eta$, and its
+  conclusion is that $f_w$ is $\eta$-transverse to $0$ on the unit ball:
+  where $|f_w|<\eta$, the derivative of $f_w$ has a right inverse of norm
+  less than $\eta^{-1}$, so that its norm is more than $\eta$. The plan
+  asks for the estimate only for all sufficiently small $\delta$, and the
+  library's `exists_norm_le_max_ge_of_dbar_le`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/LocalTransversality.lean`)
+  proves it, as the plan has it, for $\delta$ below some $\delta_0$ that it
+  does not make explicit. Its conclusion
+  $\epsilon\le\max(|f_w|,|\partial f_w|)$ gives $|df_w|\ge\epsilon$ where
+  $|f_w|<\epsilon$, since $|df_w|\ge|\partial f_w|$, but not the strict
+  inequality. It assumes that $f$ is $C^2$ on the open ball of radius
+  $\frac{11}{10}$, which Auroux's hypotheses give only through the
+  regularity of $\bar\partial$, a step the library does not prove; it
+  bounds $\bar\partial f$ in $C^1$ only, and it allows any bound $A$ in
+  place of $1$, with $p$ depending on $A$ and $n$.
+- **Compared with:** [Auroux2002], Proposition 3 and the definition of
+  $\eta$-transversality before Theorem 1, in the arXiv copy
+  (math/0204286v1); and the plan.
+- **Issue:** #16187.
+
+### Peak sections are bounded below on a ball of unspecified radius
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Asymptotically
+  holomorphic peak sections*; Auroux [Auroux2002], Lemma 2.
+- **Difference:** Auroux's lemma bounds the norm of the section
+  $s^{\mathrm{ref}}_{k,x}$ below by a universal constant on the ball of
+  $g_k$-radius $1$ about $x$. The plan asks for such a bound on a ball of
+  some fixed positive radius, and `exists_peakSection_estimates`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/PeakSection.lean`) gives
+  the bound $e^{-1/4}$ for rescaled distances less than some $R>0$ that
+  it does not make explicit, with the rescaled distance
+  $\sqrt{2\pi k}\,d_g$, which is the distance of Auroux's $g_k$. Its
+  Gaussian bounds hold for derivatives of every order, where Auroux's
+  lemma has order two, and it also treats the sections $z_jp_{k,x}$.
+- **Compared with:** [Auroux2002], Lemma 2, in the arXiv copy
+  (math/0204286v1); and the plan.
+- **Issue:** #16187.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
@@ -423,6 +563,40 @@ Each entry has this form:
   sign appears only when integral classes are compared with de Rham
   integration.
 - **Issue:** #8166.
+
+### Sign of the integral lift in Donaldson's hypersurface theorem
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  symplectic hypersurface theorem* and the choice of the line bundle in the
+  proof that follows it.
+- **Difference:** a sign convention. The page takes a Hermitian line bundle
+  $L$ with $c_1(L)=a$, for the integral lift $a$ of $[\omega]$, and a
+  connection of curvature $-2\pi i\omega$, and gets $[Z_k]=\mathrm{PD}(ka)$.
+  The library keeps the curvature: `exists_prequantumLineBundle`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/LineBundle.lean`) gives
+  a connection of curvature $-2\pi i\omega$, but its bundle has Euler class
+  `complexEulerClass L = -a`, and `exists_symplecticHypersurface`
+  (`Hypersurface.lean`) states $i_*[Z]=(-k\,a)\frown[M]$, for the
+  fundamental classes of `toHomologicalOrientation` of the symplectic
+  orientations. The reason is how de Rham classes pair with
+  homology: an integral lift is taken through `TauCeti.deRhamHom`, which
+  pairs with the fundamental class of a closed oriented surface as minus
+  the integral
+  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`),
+  so that $-a$ is the lift of $[\omega]$ for the usual pairing, and the
+  Euler class of $L$, which is its usual first Chern class, is $-a$
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
+  library's statement is the page's for the lift $-a$. How the
+  fundamental classes of `toHomologicalOrientation` compare with
+  integration in higher dimensions is not fixed in the library, as the
+  docstring of `exists_symplecticHypersurface` says. The zero-set
+  criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`
+  involves no lift and has the page's class, with $c_1(L)$ read as the
+  Euler class. The entries above on Lefschetz pencils use the same sign.
+- **Compared with:** the plan alone; [McDuffSalamon2017] and
+  [Donaldson1996] were not read.
+- **Issue:** #16187.
 
 ### The parametric h-principle on open manifolds is a weak equivalence
 
