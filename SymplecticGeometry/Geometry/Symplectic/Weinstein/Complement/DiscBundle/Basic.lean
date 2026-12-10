@@ -98,20 +98,22 @@ complement `nonzeroOpens hs` of `Z`, such that
   * a point `x` off `Z` lies outside `V` exactly when some integral curve of the Liouville field
     `X' = correctedLiouvilleField` of `λ'`, defined on `[0, ∞)`, starts at `x`.
 
-Compared with Giroux's statement: he cuts `M` into a Liouville domain and a standard symplectic
-disc bundle neighbourhood of `Z`, glued along their common boundary. Here the Liouville domain
-is the filling `W` of Proposition 5, whose boundary `q` collapses onto `Z`, and the disc bundle
-is the whole open disc bundle of area `1/k`, embedded by `Θ` onto the complement of the skeleton
-of `X'`, the set of points whose forward orbit exists for all times. Giroux's two pieces are
-recovered for each `0 < δ < 1/k`: `Θ` of the closed disc bundle of area `δ`, and
-`M ∖ Θ(D_δ)`, with `D_δ` the open disc bundle of area `δ`, a compact subset of `M ∖ Z` that
-contains the skeleton and that the backward flow of `X'` takes into every neighbourhood of it;
-the two pieces meet along `Θ` of the circle bundle of area `δ`. Since `Θ` pulls `λ'` back to
-`spherePrimitive`, it carries the model Liouville field to `X'` on the punctured disc bundle.
-Giroux's Corollary 8 holds for every symplectic hypersurface of degree `k` and every Liouville
-compactification of its complement, and says that the complement of the skeleton has full
-measure, while this theorem is only for the zero set of `s` and the filling `W` built here, and
-says nothing of measure. -/
+Compared with Giroux's statement: his Corollary 8 takes any symplectic hypersurface of degree
+`k` and any Liouville compactification of its complement, and says that the complement of the
+skeleton has full measure and is a standard symplectic disc bundle of area `1/k`. This theorem
+gives the second claim, for the skeleton of `X'`, the set of points off `Z` whose forward orbit
+exists for all times: `Θ` maps the whole open disc bundle of area `1/k` onto its complement `V`.
+It does so only for the zero set of a section `s` satisfying `hdom`, not for every symplectic
+hypersurface of degree `k`, and only for the one compactification built here, the filling `W`
+of Proposition 5, whose boundary `q` collapses onto `Z`; and it says nothing of measure.
+`ERRATA.md` records this as *Giroux's Corollary 8 for one compactification, without full
+measure*, and the restriction to zero sets as *Giroux's Proposition 5 only for zero sets of
+sections*. Since `Θ` pulls `λ'` back to `spherePrimitive`, it carries the model Liouville field
+to `X'` on the punctured disc bundle. It follows that for each `0 < δ < 1/k`, `M` is the union
+of `Θ` of the closed disc bundle of area `δ`, a neighbourhood of `Z`, and `M ∖ Θ(D_δ)`, with
+`D_δ` the open disc bundle of area `δ`, a compact subset of `M ∖ Z` that contains the skeleton
+and that the backward flow of `X'` takes into every neighbourhood of it; the two pieces meet
+along `Θ` of the circle bundle of area `δ`. -/
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1)
     (hk : 0 < k) (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
