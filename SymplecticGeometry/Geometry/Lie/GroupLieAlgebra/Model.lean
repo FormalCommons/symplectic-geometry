@@ -35,8 +35,6 @@ It also evaluates Tau Ceti's linear equivalence `groupLieAlgebraEquivModelVector
 * `toContinuousLinearMap_conj_groupLieAlgebraEquivModelVectorSpace_apply`: an endomorphism of
   `GroupLieAlgebra I G`, conjugated to `E` by that identification, acts on `E` as itself; the
   `_ad_apply` form evaluates the conjugate of `ad X` to the bracket with `X`.
-* `GroupLieAlgebra.adjointContinuousLinearMap_bracketL`: the adjoint action preserves the
-  bracket.
 -/
 
 public section
@@ -85,24 +83,10 @@ theorem bracketL_apply_eq_lie (a b : GroupLieAlgebra I G) :
   rw [bracketL_def]
   exact lieL_apply a b
 
-/-- The bracket on the model space is antisymmetric. -/
-theorem bracketL_swap (v w : E) : bracketL I G w v = -bracketL I G v w := by
-  rw [bracketL_apply, bracketL_apply, ← lie_skew, map_neg]
-
 /-- The bracket on the model space vanishes on equal arguments. -/
 @[simp]
 theorem bracketL_self (v : E) : bracketL I G v v = 0 := by
   rw [bracketL_apply, lie_self, map_zero]
-
-/-- The adjoint action preserves the bracket. -/
-theorem adjointContinuousLinearMap_bracketL (g : G) (v w : E) :
-    (adjointContinuousLinearMap (I := I) g : E →L[ℝ] E) (bracketL I G v w) =
-      bracketL I G ((adjointContinuousLinearMap (I := I) g : E →L[ℝ] E) v)
-        ((adjointContinuousLinearMap (I := I) g : E →L[ℝ] E) w) :=
-  -- `tangentSpaceCastModel` is the identity, so Tau Ceti's lemma for `GroupLieAlgebra I G`
-  -- applies to the two sides as they are.
-  (congrArg _ (bracketL_apply v w)).trans <| (adjointContinuousLinearMap_lie (I := I) g v w).trans
-    (bracketL_apply (I := I) (G := G) _ _).symm
 
 end Bracket
 
