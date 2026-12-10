@@ -18,7 +18,9 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 For a complex vector bundle `E → B` of rank `r + 1` over a compact Hausdorff base, the top Chern
 class `c_{r+1}(E)` is Tau Ceti's Euler class `TauCeti.complexEulerClass` of `E`, read in integral
 cohomology through `TopCat.uliftIntegralCohomologyIso`
-(`SymplecticGeometry.Bundle.chernClass_finrank_eq_complexEulerClass`).
+(`SymplecticGeometry.Bundle.chernClass_finrank_eq_complexEulerClass`). The result is credited
+below to Milnor–Stasheff (§14), who assume no compactness of the base; here it is stated over a
+compact Hausdorff base only.
 
 The proof is by induction on `r` with the splitting principle. For a line bundle it is
 `chernClass_one_eq_complexEulerClass`. For `E` of rank `r + 2`, let `π : P(E) → B` be its projective

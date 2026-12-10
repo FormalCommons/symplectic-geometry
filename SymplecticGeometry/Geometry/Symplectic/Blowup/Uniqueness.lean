@@ -291,13 +291,9 @@ private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : �
     he.exists_hasHamiltonian_extension hσ hdim hl.le hlR hj₁
       (hψ₂.isSymplecticBallEmbedding.mono (min_le_right r₁ r₂)) he₀ he₁
   set f : unitInterval × StdSpace (Fin (n + 1)) → M := fun p ↦ Φ (p.1, ψ₁ p.2)
-  have hf : IsSymplecticBallFamily σ (min r₁ r₂) f := by
-    obtain ⟨U, hU, hrU, hψU⟩ := hj₁.exists_contMDiffOn
-    exact (isSymplecticBallFamily_def _ _ _).2
-      ⟨⟨U, hU, hrU, Φ.contMDiff.comp_contMDiffOn
-        (contMDiffOn_fst.prodMk (hψU.comp contMDiffOn_snd fun p hp ↦ hp.2))⟩,
-        fun t ↦ hj₁.diffeotopy_comp
-          ((Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1 t)⟩
+  have hf : IsSymplecticBallFamily σ (min r₁ r₂) f :=
+    hj₁.isSymplecticBallFamily_diffeotopy_comp
+      (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 hΦ).1
   have hf0 (z : StdSpace (Fin (n + 1))) : f (0, z) = ψ₁ z := Φ.apply_zero _
   have hf1 (z : StdSpace (Fin (n + 1))) (hz : z ∈ closedBall 0 ρ) : f (1, z) = ψ₂ z :=
     (Φ.final_apply _).symm.trans (hΦ₁ z hz)
