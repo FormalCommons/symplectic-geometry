@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
+import TauCeti.LinearAlgebra.ExtendByZero
 
 /-!
 # The de Rham class of the Fubini–Study form
@@ -126,7 +127,8 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
   · -- Restrict to a projective line, on which `H²(-; ℝ)` injects.
     let ι := Function.ExtendByZero.linearMap ℂ ℂ
       (Fin.castLE (by omega) : Fin 2 → Fin (m + 1 + 1))
-    have hι : Function.Injective ι := Function.extend_injective (Fin.castLE_injective _) 0
+    have hι : Function.Injective ι :=
+      Function.ExtendByZero.linearMap_injective ℂ (Fin.castLE_injective _)
     have hf := contMDiff_map_restrictScalars ι hι ∞
     refine injective_singularCohomologyMap_map_real ι hι (n := 1) (by simp) one_ne_zero ?_
     have h := deRhamHom_map hf 2 (deRhamCohomology.mk _ 2 ⟨(Real.pi)⁻¹ • fubiniStudyForm (m + 1),

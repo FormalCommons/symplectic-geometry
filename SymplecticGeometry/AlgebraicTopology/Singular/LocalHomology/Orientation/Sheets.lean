@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.LinearAlgebra.Basis.Fin
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
 import SymplecticGeometry.AlgebraicTopology.Singular.Contractible
@@ -341,14 +342,14 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_si
     let p : sphere (0 : E) 1 := ⟨b (Fin.last _), by simp⟩
     (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl E) (x := 0)
         (OpenPartialHomeomorph.mem_refl_source _) b.toBasis.orientation
-        ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ R (m + 2) (m + 1) ≫
       (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set E))
         (complRay p ∩ complRay (-p))).singularHomologyπ R (m + 1) =
     (singularHomologyComplSingletonIsoOfOrientation R
         (OpenPartialHomeomorph.refl (ℝ ∙ (p : E))ᗮ) (x := 0)
         (OpenPartialHomeomorph.mem_refl_source _) b.orthogonalLast.toBasis.orientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).inv ≫
+        b.orthogonalLast.toBasis.finrank_eq_of_fin).inv ≫
       (TopPair.singularHomologyMap (orthogonalSheetPairMap p (neg_ne_zero.2 one_ne_zero)) R
           (m + 1) -
         TopPair.singularHomologyMap (orthogonalSheetPairMap p one_ne_zero) R (m + 1)) := by
@@ -358,11 +359,11 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_si
   dsimp only at hsusp
   generalize (singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl E)
     (x := 0) (OpenPartialHomeomorph.mem_refl_source _) b.toBasis.orientation
-    ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).inv = gE at hsusp ⊢
+    b.toBasis.finrank_eq_of_fin).inv = gE at hsusp ⊢
   generalize (singularHomologyComplSingletonIsoOfOrientation R
     (OpenPartialHomeomorph.refl (ℝ ∙ (p : E))ᗮ) (x := 0)
     (OpenPartialHomeomorph.mem_refl_source _) b.orthogonalLast.toBasis.orientation
-    ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).inv = gG
+    b.orthogonalLast.toBasis.finrank_eq_of_fin).inv = gG
     at hsusp ⊢
   have pU := singularHomologyδ_singularHomologyπ_inv_excisionMap_left R p gE gG hsusp
   have pV := singularHomologyδ_singularHomologyπ_inv_excisionMap_right R p gE gG hsusp
@@ -415,15 +416,15 @@ theorem singularHomologyπ_singularHomologyδ_localOrientation :
         ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{w} ℤ)) (m + 2) (m + 1) rfl
           (b.toBasis.orientation.localOrientation
-            ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _))).val) =
+            b.toBasis.finrank_eq_of_fin).val) =
       TopPair.singularHomologyMap (orthogonalSheetPairMap p (neg_ne_zero.2 one_ne_zero))
           (ModuleCat.of ℤ (ULift.{w} ℤ)) (m + 1)
           (b.orthogonalLast.toBasis.orientation.localOrientation
-            ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).val -
+            b.orthogonalLast.toBasis.finrank_eq_of_fin).val -
         TopPair.singularHomologyMap (orthogonalSheetPairMap p one_ne_zero)
           (ModuleCat.of ℤ (ULift.{w} ℤ)) (m + 1)
           (b.orthogonalLast.toBasis.orientation.localOrientation
-            ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _))).val := by
+            b.orthogonalLast.toBasis.finrank_eq_of_fin).val := by
   intro p
   rw [Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
     Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
@@ -611,7 +612,7 @@ theorem LocalOrientation.singularHomologyπ_singularHomologyδ_prod {m : ℕ}
   have he : e.orientation = ω := Basis.orientation_adjustToOrientation _ _
   have hd : m + 1 + (0 + 1) = m + 1 + 1 := rfl
   set B := ((e.prod (Basis.singleton (Fin 1) ℝ)).reindex finSumFinEquiv).reindex (finCongr hd)
-  have hFR : finrank ℝ (F × ℝ) = m + 1 + 1 := (finrank_eq_card_basis B).trans (Fintype.card_fin _)
+  have hFR : finrank ℝ (F × ℝ) = m + 1 + 1 := B.finrank_eq_of_fin
   have hw : LocalOrientation.prod (n := 0) (d := m + 1) hF (finrank_self ℝ) rfl
       (ω.localOrientation hF) ((Basis.singleton (Fin 1) ℝ).orientation.localOrientation
         (finrank_self ℝ)) = B.orientation.localOrientation hFR := by
@@ -624,13 +625,13 @@ theorem LocalOrientation.singularHomologyπ_singularHomologyδ_prod {m : ℕ}
   let p : sphere (0 : EuclideanSpace ℝ (Fin (m + 2))) 1 := ⟨b (Fin.last _), by simp⟩
   have hwE : (B.orientation.localOrientation hFR).map (b.prodEquivOfBasis e).complZeroPairIso =
       b.toBasis.orientation.localOrientation
-        ((finrank_eq_card_basis b.toBasis).trans (Fintype.card_fin _)) := by
+        b.toBasis.finrank_eq_of_fin := by
     rw [← Orientation.localOrientation_map (b.prodEquivOfBasis e) _ hFR, ← Basis.orientation_map,
       show B.map (b.prodEquivOfBasis e : (F × ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (m + 2))) =
         b.toBasis by simpa [B] using b.map_prodEquivOfBasis e]
   have hzG : (ω.localOrientation hF).map (b.orthogonalLastEquivOfBasis e).complZeroPairIso =
       b.orthogonalLast.toBasis.orientation.localOrientation
-        ((finrank_eq_card_basis b.orthogonalLast.toBasis).trans (Fintype.card_fin _)) := by
+        b.orthogonalLast.toBasis.finrank_eq_of_fin := by
     rw [← Orientation.localOrientation_map (b.orthogonalLastEquivOfBasis e) _ hF, ← he,
       ← Basis.orientation_map, show e.map (b.orthogonalLastEquivOfBasis e :
         F ≃ₗ[ℝ] (ℝ ∙ (p : EuclideanSpace ℝ (Fin (m + 2))))ᗮ) = b.orthogonalLast.toBasis from

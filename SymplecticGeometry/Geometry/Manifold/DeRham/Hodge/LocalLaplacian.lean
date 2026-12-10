@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
 import TauCeti.Analysis.Calculus.ContDiff.FDeriv.Apply
 import TauCeti.Analysis.Calculus.SecondDerivative
+import TauCeti.LinearAlgebra.Basis.Fin
 
 /-!
 # The codifferential and the Hodge Laplacian in a chart
@@ -384,7 +385,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_eq
       (k := k) (l := 0) hkl (by omega) b
     refine ⟨B, C, hB, hC, fun α y hy ↦ ?_⟩
     rw [SmoothForm.hodgeLaplacian_add_one_zero o hkl, h α y hy]
-    have hm : finrank ℝ E = k + 1 := by rw [finrank_eq_card_basis b, Fintype.card_fin]; omega
+    have hm : finrank ℝ E = k + 1 := by rw [b.finrank_eq_of_fin]; omega
     have hι (i : Fin m) (w : E [⋀^Fin (k + 1)]→L[ℝ] ℝ) (v : E) :
         alternatizeUncurryFin ((LinearMap.toContinuousLinearMap (b.coord i)).smulRight
           (w.curryLeft v)) = LinearMap.toContinuousLinearMap (b.coord i) v • w := by
