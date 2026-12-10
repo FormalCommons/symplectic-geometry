@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Clutching
+import SymplecticGeometry.Analysis.Normed.Ring.Units
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.CompactCharts
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Basic
@@ -19,8 +20,8 @@ point `w` the fibre maps satisfy `‖f₀(w)⁻¹ ∘ f₁(w) - 1‖ < 1`, then 
 and by `f₁` are isomorphic.
 
 The straight segment `(1 - t) f₀ + t f₁`, for `t ∈ [0, 1]`, is invertible at each point: after
-`f₀⁻¹` it is `1 - t (1 - f₀⁻¹ f₁)`, a unit by the Neumann series
-(`TauCeti.FiniteRankBundleCore.isIso_of_norm_conj_lt_one`). It is an
+`f₀⁻¹` it is the point `(1 - t) 1 + t f₀⁻¹ f₁` of the segment from `1` to `f₀⁻¹ f₁`, a unit by
+`Units.isUnit_one_sub_smul_add_smul_of_norm_lt_one` (the Neumann series). It is an
 automorphism of the pullback of `E` to `(X × I) × Circle` with the fibre maps of `f₀` at time `0`
 and of `f₁` at time `1`, so `TauCeti.FiniteRankBundleCore.nonempty_iso_clutching_of_homotopic`
 applies. This is the step of [Hatcher2017, §2.1] that clutching functions close enough to each
@@ -32,6 +33,8 @@ the chart, the criteria also take the estimate after a change of coordinates `U`
 
 ## Main definitions and results
 
+* `TauCeti.FiniteRankBundleCore.isIso_of_isUnit_fiberMap_comp`: a morphism `f₁` of finite-rank
+  cores is an isomorphism if, for an isomorphism `f₀`, the fibre maps of `f₀⁻¹ f₁` are units;
 * `TauCeti.FiniteRankBundleCore.isIso_of_norm_conj_lt_one`: a morphism `f₁` of finite-rank cores
   is an isomorphism if, for an isomorphism `f₀`, some conjugate of `f₀⁻¹ f₁` is within `1` of the
   identity at every point;
@@ -72,19 +75,13 @@ variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace X]
   {E : FiniteRankBundleCore 𝕜 X}
 
 /-- A morphism `f₁ : A ⟶ D` of finite-rank cores is an isomorphism if, for an isomorphism
-`f₀ : A ≅ D`, at every point `x` some change of coordinates `U` brings `f₀⁻¹ ∘ f₁` within
-distance less than `1` of the identity: `‖U⁻¹ ∘ f₀⁻¹ ∘ f₁ ∘ U - 1‖ < 1`. -/
-theorem isIso_of_norm_conj_lt_one [CompleteSpace 𝕜] {B : Type*} [TopologicalSpace B]
+`f₀ : A ≅ D`, the fibre map of `f₀⁻¹ ∘ f₁` at every point is a unit of the ring of endomorphisms
+of the fibre. -/
+theorem isIso_of_isUnit_fiberMap_comp [CompleteSpace 𝕜] {B : Type*} [TopologicalSpace B]
     {A D : FiniteRankBundleCore 𝕜 B} (f₀ : A ≅ D) (f₁ : A ⟶ D)
-    (h : ∀ x, ∃ U : ((Fin A.rank → 𝕜) →L[𝕜] (Fin A.rank → 𝕜))ˣ,
-      ‖↑U⁻¹ * ((f₀.inv.fiberMap x).comp (f₁.fiberMap x)) * ↑U - 1‖ < 1) :
+    (h : ∀ x, IsUnit ((f₀.inv.fiberMap x).comp (f₁.fiberMap x))) :
     IsIso f₁ := by
   refine (isIso_iff_bijective _).2 fun x ↦ ?_
-  obtain ⟨U, hU⟩ := h x
-  -- By the Neumann series, `f₀⁻¹ ∘ f₁` is a unit of the ring of endomorphisms of the fibre.
-  have hc : IsUnit (1 - (1 - ↑U⁻¹ * ((f₀.inv.fiberMap x).comp (f₁.fiberMap x)) * ↑U)) :=
-    isUnit_one_sub_of_norm_lt_one (by rwa [norm_sub_rev])
-  rw [sub_sub_cancel, Units.isUnit_mul_units, Units.isUnit_units_mul] at hc
   have hf : f₁.fiberMap x =
       (isoFiberEquiv f₀ x : (Fin A.rank → 𝕜) →L[𝕜] (Fin D.rank → 𝕜)).comp
         ((f₀.inv.fiberMap x).comp (f₁.fiberMap x)) := by
@@ -92,7 +89,22 @@ theorem isIso_of_norm_conj_lt_one [CompleteSpace 𝕜] {B : Type*} [TopologicalS
       fiberMap_inv_hom_id, ContinuousLinearMap.id_comp]
   rw [hf, ContinuousLinearMap.coe_comp]
   exact (isoFiberEquiv f₀ x).bijective.comp
-    (ContinuousLinearEquiv.unitsEquiv 𝕜 _ hc.unit).bijective
+    (ContinuousLinearEquiv.unitsEquiv 𝕜 _ (h x).unit).bijective
+
+/-- A morphism `f₁ : A ⟶ D` of finite-rank cores is an isomorphism if, for an isomorphism
+`f₀ : A ≅ D`, at every point `x` some change of coordinates `U` brings `f₀⁻¹ ∘ f₁` within
+distance less than `1` of the identity: `‖U⁻¹ ∘ f₀⁻¹ ∘ f₁ ∘ U - 1‖ < 1`. -/
+theorem isIso_of_norm_conj_lt_one [CompleteSpace 𝕜] {B : Type*} [TopologicalSpace B]
+    {A D : FiniteRankBundleCore 𝕜 B} (f₀ : A ≅ D) (f₁ : A ⟶ D)
+    (h : ∀ x, ∃ U : ((Fin A.rank → 𝕜) →L[𝕜] (Fin A.rank → 𝕜))ˣ,
+      ‖↑U⁻¹ * ((f₀.inv.fiberMap x).comp (f₁.fiberMap x)) * ↑U - 1‖ < 1) :
+    IsIso f₁ := by
+  refine isIso_of_isUnit_fiberMap_comp f₀ f₁ fun x ↦ ?_
+  obtain ⟨U, hU⟩ := h x
+  -- By the Neumann series, the conjugate of `f₀⁻¹ ∘ f₁` by `U` is a unit.
+  have hc : IsUnit (1 - (1 - ↑U⁻¹ * ((f₀.inv.fiberMap x).comp (f₁.fiberMap x)) * ↑U)) :=
+    isUnit_one_sub_of_norm_lt_one (by rwa [norm_sub_rev])
+  rwa [sub_sub_cancel, Units.isUnit_mul_units, Units.isUnit_units_mul] at hc
 
 /-- **Invertibility is open over a compact base.** Over a compact Hausdorff base, for an
 isomorphism `a` and any morphism `b` of finite-rank cores, `a + c b` is an isomorphism for every
@@ -216,9 +228,8 @@ theorem isIso_segmentHom_of_norm_conj_lt_one (f₀ : E.circlePullback ≅ E.circ
     (h : ∀ w, ∃ U : ((Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜))ˣ,
       ‖↑U⁻¹ * ((f₀.inv.fiberMap w).comp (f₁.fiberMap w)) * ↑U - 1‖ < 1) :
     IsIso (segmentHom f₀.hom f₁) := by
-  refine isIso_of_norm_conj_lt_one (pullbackForgetTimeIso f₀) _ fun b ↦ ?_
+  refine isIso_of_isUnit_fiberMap_comp (pullbackForgetTimeIso f₀) _ fun b ↦ ?_
   obtain ⟨U, hU⟩ := h (b.1.1, b.2)
-  refine ⟨U, ?_⟩
   set s := algebraMap ℝ 𝕜 b.1.2 with hs_def
   have hs : ‖s‖ ≤ 1 := by
     rw [hs_def, norm_algebraMap', Real.norm_eq_abs, abs_of_nonneg b.1.2.property.1]
@@ -226,23 +237,22 @@ theorem isIso_segmentHom_of_norm_conj_lt_one (f₀ : E.circlePullback ≅ E.circ
   rw [pullbackForgetTimeIso_inv, fiberMap_pullbackForgetTime, fiberMap_segmentHom,
     ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_smul,
     fiberMap_hom_inv_id, ← ContinuousLinearMap.one_def]
+  set g := (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2))
   -- The goal is stated in the endomorphisms of `Fin r → 𝕜`, `r` the rank of the pullback of `E`
   -- to `(X × I) × Circle`; state it in those of `Fin E.circlePullback.rank → 𝕜`, the same ring
   -- since both ranks are that of `E` by definition.
-  change ‖(↑U⁻¹ : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) *
-    ((1 - s) • 1 + s • (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2))) * ↑U -
-      1‖ < 1
-  -- At time `s`, `f₀⁻¹ ∘ ((1 - s) f₀ + s f₁) - 1 = s (f₀⁻¹ ∘ f₁ - 1)`, in any coordinates.
-  have he : (↑U⁻¹ : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) *
-      ((1 - s) • 1 + s • (f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2))) * ↑U -
-        1 = s • (↑U⁻¹ * ((f₀.inv.fiberMap (b.1.1, b.2)).comp (f₁.fiberMap (b.1.1, b.2))) * ↑U -
-          1) := by
-    ext v : 1
-    simp only [sub_apply, mul_apply_eq_comp, add_apply, smul_apply, one_apply_eq_self, map_add,
-      map_smul, ContinuousLinearMap.units_inv_apply_apply]
-    module
-  rw [he, norm_smul]
-  exact (mul_le_of_le_one_left (norm_nonneg _) hs).trans_lt hU
+  change IsUnit ((1 - s) •
+    (1 : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) + s • g)
+  -- After conjugating by `U`, this is a point of the segment from `1` to `U⁻¹ ∘ f₀⁻¹ ∘ f₁ ∘ U`.
+  have hc := Units.isUnit_one_sub_smul_add_smul_of_norm_lt_one 1 (b := ↑U⁻¹ * g * ↑U)
+    (by rwa [inv_one, Units.val_one, one_mul]) hs
+  rwa [Units.val_one,
+    show (1 - s) • (1 : (Fin E.circlePullback.rank → 𝕜) →L[𝕜] (Fin E.circlePullback.rank → 𝕜)) +
+        s • (↑U⁻¹ * g * ↑U) = ↑U⁻¹ * ((1 - s) • 1 + s • g) * ↑U by
+      ext v : 1
+      simp only [add_apply, smul_apply, mul_apply_eq_comp, one_apply_eq_self, map_add, map_smul,
+        ContinuousLinearMap.units_inv_apply_apply],
+    Units.isUnit_mul_units, Units.isUnit_units_mul] at hc
 
 /-- The segment from an automorphism `f₀` to a morphism `f₁` is invertible if `f₀⁻¹ ∘ f₁` is
 everywhere within distance less than `1` of the identity. -/
