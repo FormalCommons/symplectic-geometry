@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
 # Maps of pulled-back tangent bundles induced by a map of ambient manifolds
@@ -17,7 +18,7 @@ bundles `f *ᵖ TN → g *ᵖ TN'` over `u`, `Bundle.Pullback.pullbackTangentMap
 `x` goes to `mfderiv v (f x) w`, moved to the tangent space at `g (u x)` by Tau Ceti's
 `TauCeti.tangentSpaceCast`. When `v ∘ f = g ∘ u`, its lift to the tangent bundle of `N'` is the
 tangent map of `v` (`Bundle.Pullback.lift_pullbackTangentMap`), and it is continuous as soon as
-`f` is continuous, `g` is an embedding and `v` is `C¹` at each point `f x`
+`f` is continuous, `g` is inducing and `v` is `C¹` at each point `f x`
 (`Bundle.Pullback.continuous_pullbackTangentMap_of_contMDiffAt`).
 
 For smooth embeddings `f` and `g`, this map gives the map of intrinsic normal bundles of a
@@ -88,29 +89,22 @@ theorem lift_pullbackTangentMap {f : M → N} {g : M' → N'} {u : M → M'} {v 
       tangentMap J J' v (Pullback.lift f p) :=
   TotalSpace.ext (congrFun h p.proj).symm (heq_tangentSpaceCast (congrFun h p.proj) _)
 
-/-- For a continuous map `f : M → N`, an embedding `g : M' → N'` and a commuting square
+/-- For a continuous map `f : M → N`, an inducing map `g : M' → N'` and a commuting square
 `v ∘ f = g ∘ u`, the map `pullbackTangentMap` of pulled-back tangent bundles is continuous as
 soon as `v` is `C¹` at each point `f x` of the image of `f`. -/
 theorem continuous_pullbackTangentMap_of_contMDiffAt [TopologicalSpace M] [TopologicalSpace M']
     [IsManifold J 1 N] [IsManifold J' 1 N'] {f : M → N} {g : M' → N'} {u : M → M'}
-    {v : N → N'} (hf : Continuous f) (hg : Topology.IsEmbedding g)
+    {v : N → N'} (hf : Continuous f) (hg : Topology.IsInducing g)
     (hv : ∀ x, ContMDiffAt J J' 1 v (f x)) (h : v ∘ f = g ∘ u) :
     Continuous (pullbackTangentMap (F := F) (F' := F') (J := J) (J' := J') f g u v) := by
-  apply (inducing_pullbackTotalSpaceEmbedding F' (TangentSpace J') g).continuous_iff.mpr
-  have heq : pullbackTotalSpaceEmbedding g ∘ pullbackTangentMap f g u v =
-      fun p => (u p.proj, tangentMap J J' v (Pullback.lift f p)) := by
-    funext p
-    -- The second component of `pullbackTotalSpaceEmbedding` is `Pullback.lift` by definition.
-    exact Prod.ext (proj_pullbackTangentMap (J := J) (J' := J') f g u v p)
-      (lift_pullbackTangentMap h p)
-  rw [heq]
   have hvf : Continuous (v ∘ f) := continuous_iff_continuousAt.2 fun x ↦
     (hv x).continuousAt.comp hf.continuousAt
   have hu : Continuous u := hg.continuous_iff.2 (h ▸ hvf)
-  refine (hu.comp (Pullback.continuous_proj F (TangentSpace J) f)).prodMk
-    (continuous_iff_continuousAt.2 fun p ↦ ?_)
-  exact (ContMDiffAt.continuousAt_tangentMap (x₀ := Pullback.lift f p) (hv p.proj)
-    le_rfl).comp (Pullback.continuous_lift F (TangentSpace J) f).continuousAt
+  refine continuous_iff.2 ⟨hu.comp (Pullback.continuous_proj F (TangentSpace J) f), ?_⟩
+  simp only [lift_pullbackTangentMap h]
+  exact continuous_iff_continuousAt.2 fun p ↦
+    (ContMDiffAt.continuousAt_tangentMap (x₀ := Pullback.lift f p) (hv p.proj) le_rfl).comp
+      (Pullback.continuous_lift F (TangentSpace J) f).continuousAt
 
 end Bundle.Pullback
 

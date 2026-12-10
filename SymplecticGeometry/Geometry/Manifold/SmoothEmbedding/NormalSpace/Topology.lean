@@ -86,7 +86,7 @@ theorem continuous_normalBundleMap_of_contMDiffAt
   rw [f.continuous_normalBundle_iff hn]
   convert (g.isQuotientMap_normalQuotientMap (K := K') hm).continuous.comp
     (Pullback.continuous_pullbackTangentMap_of_contMDiffAt (F := F) (F' := F')
-      f.contMDiff.continuous g.isEmbedding hv h) using 1
+      f.contMDiff.continuous g.isEmbedding.isInducing hv h) using 1
   funext p
   rw [comp_apply, comp_apply, Pullback.pullbackTangentMap_def]
   exact f.normalBundleMap_normalQuotientMap g hn hm h p
