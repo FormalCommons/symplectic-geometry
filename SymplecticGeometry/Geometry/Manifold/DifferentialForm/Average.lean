@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Average
 public import TauCeti.Geometry.Manifold.DeRham.PathIntegral
-import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 /-!
 # Averaging closed one-forms over a connected group
 
-Let a group `G` that is a compact, path-connected smooth manifold act smoothly on a boundaryless
+Let a group `G` that is a compact, connected smooth manifold act smoothly on a boundaryless
 manifold `M`, and let `μ` be a probability measure on `G`. Tau Ceti's
 `TauCeti.SmoothForm.measureAverage J μ` averages a form over the action, and keeps closed forms
 closed. This file shows that on a Hausdorff `M` the average of a closed one-form `γ` lies in
@@ -29,8 +29,8 @@ class of `H¹` has an invariant representative.
 
 The argument has three steps.
 
-* Each `g ∈ G` is joined to `1` by a path, which can be taken smooth
-  (`Path.exists_homotopic_contMDiff_extend`). Acting along it is a smooth homotopy from the
+* Each `g ∈ G` is joined to `1` by a smooth path on `[0, 1]`
+  (`TauCeti.exists_contMDiff_unitInterval`). Acting along it is a smooth homotopy from the
   identity of `M` to `g • ·`, so by homotopy invariance
   (`TauCeti.SmoothForm.mpullback_sub_mem_exactForms_of_homotopy`) the closed form
   `(g •)^* γ - γ` is exact, in every degree.
@@ -55,7 +55,7 @@ closed and exact forms, so it lies in the class of the original form. The transp
 
 ## Main results
 
-* `TauCeti.SmoothForm.mpullback_smul_sub_mem_exactForms`: an element of a path-connected group
+* `TauCeti.SmoothForm.mpullback_smul_sub_mem_exactForms`: an element of a connected group
   acts trivially on de Rham cohomology.
 * `TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self`,
   `TauCeti.SmoothForm.measureAverage_eq_self_iff_forall_mpullback_smul`: Tau Ceti's invariance of
@@ -91,22 +91,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace G] [ChartedSpace H' G] [IsManifold J ∞ G] [ContMDiffSMul J I ∞ G M]
 
 include J in
-/-- **Elements of a path-connected group act trivially on de Rham cohomology.** If a
-group `G` that is a path-connected Hausdorff manifold without boundary acts smoothly on `M`, then
-for every closed real form `γ` on `M` and every `g : G`, the difference `(g •)^* γ - γ` is exact. -/
-theorem mpullback_smul_sub_mem_exactForms [FiniteDimensional ℝ E'] [J.Boundaryless] [T2Space G]
-    [PathConnectedSpace G] {k : ℕ} {γ : SmoothForm I M ℝ k} (hγ : γ ∈ closedForms I M k)
-    (g : G) :
+/-- **Elements of a connected group act trivially on de Rham cohomology.** If a group `G` that is
+a preconnected manifold acts smoothly on `M`, then for every closed real form `γ` on `M` and every
+`g : G`, the difference `(g •)^* γ - γ` is exact. -/
+theorem mpullback_smul_sub_mem_exactForms [PreconnectedSpace G] {k : ℕ}
+    {γ : SmoothForm I M ℝ k} (hγ : γ ∈ closedForms I M k) (g : G) :
     mpullback (g • ·) (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) γ - γ ∈
       exactForms I M k := by
-  obtain ⟨p, -, hp⟩ := (PathConnectedSpace.somePath (1 : G) g).exists_homotopic_contMDiff_extend
-    (J := J) ⊤
-  have hF : ContMDiff (I.prod (𝓡∂ 1)) I ∞ fun q : M × Icc (0 : ℝ) 1 ↦ p.extend q.2 • q.1 :=
-    (contMDiff_smul (I := J) (I' := I)).comp
-      ((hp.comp (contMDiff_subtypeVal_Icc.comp contMDiff_snd)).prodMk contMDiff_fst)
+  obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := J) (n := ⊤) (1 : G) g
+  have hF : ContMDiff (I.prod (𝓡∂ 1)) I ∞ fun q : M × Icc (0 : ℝ) 1 ↦ c q.2 • q.1 :=
+    (contMDiff_smul (I := J) (I' := I)).comp ((hc.comp contMDiff_snd).prodMk contMDiff_fst)
   simpa using neg_mem (mpullback_sub_mem_exactForms_of_homotopy contMDiff_id
-    (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) hF (fun x ↦ by simp)
-    (fun x ↦ by simp) hγ)
+    (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) hF (fun x ↦ by simp [hc₀])
+    (fun x ↦ by simp [hc₁]) hγ)
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -173,12 +170,12 @@ theorem pathIntegral_measureAverage [CompleteSpace F] [IsFiniteMeasure μ]
     (hc.of_le (by simp)), Measure.restrict_univ]
 
 /-- **Averaging a closed one-form changes it by an exact form.** Let a group `G` that is a
-compact, path-connected smooth manifold act smoothly on a Hausdorff, boundaryless
+compact, connected smooth manifold act smoothly on a Hausdorff, boundaryless
 manifold `M`, and let `μ` be a probability measure on `G`. For a closed real one-form `γ` on `M`,
 the difference between its average over `G` and `γ` is exact: the average represents the de Rham
 class of `γ`. -/
-theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    [I.Boundaryless] [J.Boundaryless] [T2Space M] [PathConnectedSpace G]
+theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E]
+    [I.Boundaryless] [T2Space M] [PreconnectedSpace G]
     [IsProbabilityMeasure μ] {γ : SmoothForm I M ℝ 1} (hγ : γ ∈ closedForms I M 1) :
     measureAverage J μ γ - γ ∈ exactForms I M 1 := by
   have hclosed : measureAverage J μ γ ∈ closedForms I M 1 :=
@@ -200,12 +197,12 @@ theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteD
 
 attribute [local instance] BoundarylessModel.interiorChartedSpace in
 /-- **Closed one-forms have invariant representatives**, on a boundaryless manifold whose model
-may have boundary. Let a group `G` that is a compact, path-connected smooth manifold act smoothly
+may have boundary. Let a group `G` that is a compact, connected smooth manifold act smoothly
 on a Hausdorff, boundaryless manifold `M`, and let `μ` be a right-invariant
 probability measure on `G`. Every closed real one-form `γ` on `M` differs by an exact form from a
 closed one-form `γ'` invariant under every `g • ·`. -/
-theorem exists_invariant_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    [BoundarylessManifold I M] [J.Boundaryless] [T2Space M] [PathConnectedSpace G]
+theorem exists_invariant_sub_mem_exactForms_one [FiniteDimensional ℝ E]
+    [BoundarylessManifold I M] [T2Space M] [PreconnectedSpace G]
     [MeasurableMul G] [μ.IsMulRightInvariant] [IsProbabilityMeasure μ]
     {γ : SmoothForm I M ℝ 1} (hγ : γ ∈ closedForms I M 1) :
     ∃ γ' ∈ closedForms I M 1, (∀ g : G,
