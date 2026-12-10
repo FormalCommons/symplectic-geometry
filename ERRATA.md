@@ -588,20 +588,31 @@ Each entry has this form:
   condition. So (iii) holds for every metric that is Lyapunov in this sense
   at each zero of `Y` in `K`.
 - **Fix:** on `ℝᵏ`, the library proves (iii), and the nullity and the
-  stable dimension of (ii), but not (i). It uses a single constant symmetric
-  form `P` in place of the metric, with the hypothesis
-  `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero `x₀` of `Y` in
-  `K`, and `P` positive definite for the stable dimension:
-  `exists_nhds_isGradientLike_isotropicLiftField`,
-  `finrank_ker_fderiv_isotropicLiftField_modelDisc` and
-  `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc`
-  (`Geometry/Symplectic/Weinstein/Handle/Homotopy/IsotropicLift.lean`, row
-  18e of `design/stein-weinstein.md`). Without that hypothesis the
-  conclusion fails, as example 1 shows. This also says less than the
-  corrected lemma. One constant `P` must serve at every zero in `K`, while
-  a metric adapted to `Y` may vary from zero to zero. For a single zero a
-  `P` exists exactly when the book's eigenvalue hypothesis holds there. No
-  result of the library uses the lift: row 18f does without it.
+  stable dimension of (ii), but not (i). In place of the metric it uses a
+  constant bilinear form `P`, under hypotheses that differ from result to
+  result (`Geometry/Symplectic/Weinstein/Handle/Homotopy/IsotropicLift.lean`,
+  row 18e of `design/stein-weinstein.md`).
+  - For (iii), `exists_nhds_isGradientLike_isotropicLiftField` takes one
+    symmetric `P` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0` at every zero
+    `x₀` of `Y` in `K`, and puts `P(y, y)` in place of `|p|²` in `ψ̂`.
+    Without such a hypothesis the conclusion fails, as example 1 shows.
+  - For (ii), the results concern one zero `x₀`, with no `K`.
+    `finrank_ker_fderiv_isotropicLiftField_modelDisc` takes any bilinear
+    `P` with the positivity above at `x₀`, and
+    `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
+    symmetric positive definite one.
+
+  A positive definite `P` with that positivity at `x₀` exists exactly when
+  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
+  there. So at a single zero the hypotheses of both results for (ii) can be
+  met wherever the book's hypothesis holds. The result for (iii) is not
+  comparable with the corrected lemma. It says less, since a single `P`
+  must serve at every zero in `K`, while a metric adapted to `Y` may change
+  from zero to zero. It also says more, since it does not ask `P` to be
+  positive: for `k = 1`, `DY(x₀) = 2` and `P = -1`, one has
+  `P(y, y - 2 y) = y² > 0`, so it applies at a zero where the book's
+  hypothesis fails. No result of the library uses the lift: row 18f does
+  without it.
 - **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
   free version linked from `references.bib` and the open-access copy of the
   published book (https://d-nb.info/1245792601/34), which agree here.
