@@ -577,3 +577,157 @@ Each entry has this form:
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Issue:** #13244.
+
+### The surrounding domain of Theorems 8.4 and 8.5 (c) need not contain the old one
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Definition 8.2, Theorem 8.4 and Theorem 8.5 (c).
+- **Difference:** in the book `W` is a cobordism whose lower boundary
+  `∂₋W` is J-concave. By Definition 8.2, Theorem 8.4 gives, inside any
+  neighbourhood `U` of `∂₋W ∪ Δ`, a J-convex hypersurface that bounds a
+  domain lying in `U` and containing `∂₋W ∪ Δ`; Theorem 8.5 (c) gives such a
+  hypersurface as a level of its function `ψ`. In the library the old
+  domain is the sublevel `{φ ≤ 0}` and `∂₋W` is the level `{φ = 0}`, so the
+  book's domain, together with `{φ ≤ 0}`, is a new sublevel that contains
+  all of `{φ ≤ 0}` and the disc and lies in `{φ ≤ 0} ∪ U`.
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) give the disc
+  in `{ψ < 0}` and `ψ = h ∘ φ` near every point off `U`, with `h 0 = 0`
+  and `h' > 0`; so `{ψ ≤ 0}` agrees with `{φ ≤ 0}` off `U` and lies in
+  `{φ ≤ 0} ∪ U`, but nothing is said at the points of `{φ ≤ 0}`, or of
+  `{φ = 0}`, in `U` off the disc. The relative surrounding of row 19,
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Relative/Basic.lean`), gives
+  the disc and the points of `{φ ≤ 0}` off `U` in `{ψ' < c₀}`, with
+  `{ψ' ≤ c₀}` compact; it states neither that the rest of `{φ ≤ 0}` lies in
+  `{ψ' ≤ c₀}` nor that `{ψ' ≤ c₀}` lies in `{φ ≤ 0} ∪ U`.
+  `design/stein-weinstein.md` (*Comparison with `φ`*, under issue 14d)
+  looked for two sufficient conditions for `{φ ≤ 0} ⊆ {ψ ≤ 0}` near the
+  boundary sphere of the disc, where `ψ = h ∘ f` and the model `Ψ` is read
+  through the chart `Φ` along the disc: (P1) `Ψ ≤ Ψst` on the handle
+  `H γ`, and (P2) `(1 + Ψst) ∘ Φ.symm ≤ 0` wherever `φ ≤ 0` near the
+  sphere. For (P1), with the standard function `Ψst = a t - s`, the level
+  `-1` of the `Ψ` that extends the collar (`exists_modelSurround`) has
+  points of `H γ` with `s = 64 t₁ + 1`, where
+  `Ψst = (a - 64) t₁ - 1 < -1`, so (P1) fails for every `a < 64`; the
+  library's model takes the coefficient `64` (`modelHandle k m 1 64`), and
+  there the statement of `exists_modelSurround_comp_modelChart_symm` does
+  not give (P1), which is neither proved nor refuted. (P2) can fail for
+  charts that the hypotheses allow: near `0` in `ℂ²`, the boundary
+  `Re z₁ = |z₂|² + 2 Re (z₂²)` is J-convex, its Levi form on the complex
+  tangent line being `|dz₂|²`, but its transverse quadratic part is
+  `-|w|²` along imaginary `w`, below the model's `64 t`, and no
+  complex-linear frame removes the term `Re (z₂²)`. So the containment
+  argument stops there. Whether a second-order holomorphic correction of
+  `Φ` along the core gives (P2) is open. No error of the book is claimed:
+  it deduces Theorem 8.4 from Theorem 8.5 through Lemma 8.7, a route the
+  library does not take.
+- **Compared with:** [CieliebakEliashberg2012] itself, Definition 8.2 and
+  Theorems 8.4 and 8.5 (pp. 156–157), in the open-access copy of the
+  published book (https://d-nb.info/1245792601/34); and, for (P1) and
+  (P2), the account in `design/stein-weinstein.md`, *Comparison with `φ`*
+  under issue 14d and step 4 of the route of row 14d7.
+- **Issue:** #16144.
+
+### The surrounding has no homotopy from the given function (Theorem 8.5)
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5, the homotopy `ψ_t`.
+- **Difference:** Theorem 8.5 also gives a homotopy `ψ_t`, `t ∈ [0, 1]`,
+  of J-convex functions with its properties (a) and (b), from `ψ₀ = φ` to
+  `ψ₁ = ψ`. No surrounding declaration of the library gives one:
+  `IsJOrthogonallyAttached.exists_surround`,
+  `IsJOrthogonallyAttached.exists_surround_critical` and
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm` give only the
+  end function, and the model of Corollary 4.4 is stated without its
+  homotopy too. `design/stein-weinstein.md` (the entry of
+  `Surround/Basic.lean`) states neither Theorem 8.5 nor its homotopies.
+  The Weinstein homotopy of
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround`
+  (`Geometry/Symplectic/Weinstein/Handle/SteinSurround.lean`) is the
+  deformation to the Stein germ that comes before the surrounding; it does
+  not join `ψ'` to the germ through J-convex functions.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding is not J-orthogonal to a larger totally real submanifold
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, the last sentences of Theorems 8.4 and 8.5.
+- **Difference:** both theorems add a conditional conclusion for a totally
+  real submanifold `L ⊃ Δ` with `dim L > dim Δ`: in Theorem 8.4, if `L` is
+  J-orthogonally attached to `∂₋W`, the surrounding hypersurface can be
+  taken J-orthogonal to `L`; in Theorem 8.5, if `L` is J-orthogonal to
+  every regular level of `φ`, so can every `ψ_t`. No declaration of the
+  library has such an `L`: `IsJOrthogonallyAttached.exists_surround`,
+  `IsJOrthogonallyAttached.exists_surround_critical` and
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm` concern the disc
+  `ι` alone.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorems 8.4 and 8.5
+  (pp. 156–157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding keeps the critical point and its stable disc only in part (Theorem 8.5 (b))
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5 (b).
+- **Difference:** in Theorem 8.5 (b), the restriction of `ψ` to the region
+  `N ⊂ U` of the modification has `p` as its only critical point, and the
+  stable disc of `p` for `ψ` is `Δ`. In the library,
+  `IsJOrthogonallyAttached.exists_surround_critical` gives, within
+  `{ψ ≤ 0}` only, that each critical point is `ι 0` or a critical point of
+  `φ` near which `ψ = h ∘ φ`, which may lie in `U`; that `ι 0` is
+  nondegenerate of index `dim F`; and that `ψ ∘ ι` strictly decreases along
+  each radius of the disc. `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`
+  gives that `ι 0` is the only critical point of `ψ'` in
+  `U ∩ {ψ' ≤ c₀}`, and that `ψ' = φ'` near the closed disc. Neither says
+  anything of critical points in `U` above the sublevel, nor that the disc
+  is the stable disc of `ι 0` for the gradient of the new function. Row 19
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround`)
+  records only that the stable set, for the Liouville field of the end
+  structure, of each critical point below `c₀` lies in the open set where
+  the structure is unchanged.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
+
+### The surrounding of Theorem 8.5 starts from a germ and agrees with it in part
+
+- **Kind:** `difference`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §8.2, Theorem 8.5, its hypotheses and (a).
+- **Difference:** Theorem 8.5 starts from a J-convex Morse function `φ`
+  on all of `W`, constant on `∂₋W` without critical points there, and a
+  critical point `p` all of whose backward gradient trajectories reach
+  `∂₋W`, with stable disc `Δ`. Its `ψ` has J-convex levels on all of `W`
+  and, by (a), equals `φ` near `∂₋W` and outside a neighbourhood `N ⊂ U`
+  of `Δ`, and is target equivalent to `φ` near `Δ`. In
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical` the function `φ`
+  only defines the old domain: there is no given function near the disc,
+  `ψ` is the convex reparametrization `h ∘ φ`, not `φ`, off `U`, and `ψ` is
+  strictly plurisubharmonic only on `{ψ ≤ 0}`. In
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm` the given
+  function is a germ `φ'` on an open set `D` around `{φ ≤ 0}` and the
+  disc, equal to `φ` on `{φ ≤ 0}`, with `φ' (ι x) = φ' (ι 0) (1 - ‖x‖²)`
+  and a Hessian at `ι 0` that splits definitely along the disc; `ι` is
+  not assumed to be a stable disc. Its `ψ'` equals `φ'` on an open set
+  containing the closed disc (equality, which is more than target
+  equivalence), the points of `{a₀ ≤ φ ≤ 0}` off `U` and a given compact
+  set; it is `κ ∘ φ` near the points off `U` where `φ < 0`; it is strictly
+  plurisubharmonic only on `{ψ' ≤ c₀}`; and nothing is said of it at the
+  points off `U` where `φ > 0`, or near the points of `{φ = 0}` in `U`
+  off the disc and that compact set.
+- **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
+  (p. 157), in the open-access copy of the published book
+  (https://d-nb.info/1245792601/34).
+- **Issue:** #16144.
