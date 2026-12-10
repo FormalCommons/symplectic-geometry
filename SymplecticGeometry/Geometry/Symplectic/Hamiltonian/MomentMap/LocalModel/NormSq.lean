@@ -105,7 +105,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   (D : LocalModelData (I := I) K (F := F) V A)
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)} (hB : B.Nondegenerate)
 
-
 /-- The composite of the covectors `ν = D.covector` of the local model with any linear functional
 on `𝔤*` is a polynomial function on `A × V`: it is the sum of a constant, a linear functional
 and a quadratic form. -/
