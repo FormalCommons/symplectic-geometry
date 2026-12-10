@@ -348,8 +348,9 @@ In namespace `OnePoint`, for the Riemann sphere read as a real surface:
 `complexCurveOrientation ℂ (OnePoint ℂ)`), and
 `isOrientationPreservingAt_equivProjectivization` (for the complex
 orientations on both sides). In namespace `SymplecticGeometry`:
-`mpullback_diffeomorphSphere_sphereVolumeForm` (the round area form pulls
-back to `(4 * Real.pi) • OnePoint.fubiniStudyForm`) with its `_symm_` form.
+`mpullback_diffeomorphSphere_symm_fubiniStudyForm`, the inverse form of Tau
+Ceti's `OnePoint.mpullback_diffeomorphSphere_sphereCoordsIsometry_sphereVolumeForm`
+(the round area form pulls back to `(4 * Real.pi) • OnePoint.fubiniStudyForm`).
 `Normalization.lean` imports it.
 
 ### `TauCeti.Manifold.Orientation.IsOrientationPreservingAt.reindex`
@@ -511,7 +512,8 @@ inserted by `Fin.insertNth` splits off the dot product), which
   ($[1+x_3:x_1+ix_2]$), `sphereToProjectiveLine_of_ne_northPole`
   ($[x_1-ix_2:1-x_3]$), and
   `mpullback_sphereToProjectiveLine_fubiniStudyForm` (part 4, stereographic
-  sentence), from `mpullback_diffeomorphSphere_sphereVolumeForm` and
+  sentence), from `OnePoint.mpullback_diffeomorphSphere_sphereCoordsIsometry_sphereVolumeForm`
+  and
   `mpullback_equivProjectivization_fubiniStudyForm`.
 - `integralTopForm_fubiniStudyForm_one : integralTopForm
   (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) (fubiniStudyForm 1).val = Real.pi`.
