@@ -8,9 +8,11 @@ module
 public import SymplecticGeometry.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Reindex
 public import TauCeti.Topology.Algebra.SymplecticGroup
 import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.Basic
+import TauCeti.Topology.Algebra.Group.Units
+import TauCeti.Topology.Instances.Matrix
 
 /-!
-# Continuity of reindexing the symplectic group
+# Continuity of reindexing the symplectic group, and σ-compactness
 
 Reindexing a symplectic matrix along an equivalence of index types
 (`TauCeti.GLSymplectic.reindex`) permutes its entries, so it is continuous for the topology of
@@ -21,12 +23,16 @@ which proves the continuity of the direct sum `TauCeti.GLSymplectic.sum`. Since 
 reindexing along `e` is reindexing along `e.symm`, reindexing is an isomorphism of topological
 groups.
 
+Over a σ-compact ring the symplectic group is σ-compact, as a closed subgroup of the σ-compact
+group of invertible matrices.
+
 ## Main definitions and results
 
 * `TauCeti.GLSymplectic.continuous_reindex`: reindexing is continuous.
 * `TauCeti.GLSymplectic.reindexContinuousMulEquiv`: reindexing as an isomorphism
   `GLSymplectic ι R ≃ₜ* GLSymplectic κ R` of topological groups, with
   `reindexContinuousMulEquiv_apply` and `symm_reindexContinuousMulEquiv`.
+* The `SigmaCompactSpace (TauCeti.GLSymplectic ι R)` instance.
 
 ## References
 
@@ -73,6 +79,12 @@ theorem reindexContinuousMulEquiv_apply (e : ι ≃ κ) (A : GLSymplectic ι R) 
 theorem symm_reindexContinuousMulEquiv (e : ι ≃ κ) :
     (reindexContinuousMulEquiv R e).symm = reindexContinuousMulEquiv R e.symm :=
   ContinuousMulEquiv.ext fun A ↦ DFunLike.congr_fun (symm_reindex (R := R) e) A
+
+/-- The symplectic group over a σ-compact `T₁` topological ring is σ-compact: it is a closed
+subgroup (`TauCeti.isClosed_GLSymplectic`) of the σ-compact group of invertible matrices. -/
+instance [IsTopologicalRing R] [T1Space R] [SigmaCompactSpace R] :
+    SigmaCompactSpace (GLSymplectic ι R) :=
+  (isClosed_GLSymplectic ι R).sigmaCompactSpace
 
 end TauCeti.GLSymplectic
 

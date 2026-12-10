@@ -56,8 +56,9 @@ it is gradient-like near the core for a function extending a given one.
   of `Y` in `K`, the zeros of the lift on an open neighbourhood of `ι₀ '' K` all lie on the core,
   hence are the points `ι₀ x` with `Y x = 0`: the neighbourhood is the set of `(x + i y, w)` with
   `Y x ≠ 0` or `I - DY(x)ᵀ` invertible, an open condition, and a zero there has `y = 0`.
-  Compactness of `K` is not needed. The book's hypothesis, a form `P` with `P(y, y - DY(x)ᵀ y)`
-  positive definite, implies the injectivity.
+  Compactness of `K` is not needed. A form `P` with `P(y, y - DY(x)ᵀ y) > 0` for `y ≠ 0`, the
+  condition that stands in below for the eigenvalue hypothesis of the book, implies the
+  injectivity.
 * `SymplecticGeometry.fderiv_isotropicLiftField_modelDisc`: for `Y` of class `C²` at `x`, the
   derivative of the lift at `ι₀ x` is `DY(x) ⊕ (I - DY(x)ᵀ) ⊕ ½ I` in the real coordinates
   `(x, y, w)`, since the term in `D²Y` vanishes at `y = 0`; pointwise, this is
@@ -70,10 +71,11 @@ it is gradient-like near the core for a function extending a given one.
   `ContinuousLinearMap.stableSubspace_prodMap`, carried through the real coordinates by
   `ContinuousLinearEquiv.stableSubspace_conjContinuousAlgEquiv`.
 * `SymplecticGeometry.finrank_ker_fderiv_isotropicLiftField_modelDisc` and
-  `SymplecticGeometry.finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc`: under the
-  book's hypothesis on a form `P`, the lift has at `ι₀ x` the nullity and the stable dimension of
-  `Y` at `x`. A positive definite symmetric `P` with `P(y, y - DY(x)ᵀ y) > 0` for `y ≠ 0` is a
-  Lyapunov form of `I - DY(x)ᵀ`, so that operator has no nonzero stable vector
+  `SymplecticGeometry.finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc`: under a
+  condition on a form `P` at `x` that stands in for the eigenvalue hypothesis of the book (see
+  below), the lift has at `ι₀ x` the nullity and the stable dimension of `Y` at `x`. A
+  positive definite symmetric `P` with `P(y, y - DY(x)ᵀ y) > 0` for `y ≠ 0` is a Lyapunov
+  form of `I - DY(x)ᵀ`, so that operator has no nonzero stable vector
   (`ContinuousLinearMap.stableSubspace_eq_bot_of_apply_pos`); the kernel needs only the positivity
   of `P(y, y - DY(x)ᵀ y)`.
 * `SymplecticGeometry.isotropicLiftFunction`: the function
@@ -101,6 +103,26 @@ it is gradient-like near the core for a function extending a given one.
   (`SymplecticGeometry.norm_isotropicLiftField_le` and
   `SymplecticGeometry.norm_fderiv_isotropicLiftFunction_le`). Without the hypothesis on `P` the
   conclusion fails, as the entry of `design/stein-weinstein.md` for this file shows.
+
+## Comparison with Lemma 12.8 of the book
+
+The book assumes that every eigenvalue of `DY` at a zero of `Y` in `K` has real part `< 1`, and
+measures `p` with a Riemannian metric on the core. The results above use instead a constant
+bilinear form `P` on `ℝᵏ` with `P(y, y - DY(x₀)ᵀ y) > 0` for `y ≠ 0`, and the hypotheses on `P`
+differ from result to result. At a single zero `x₀`, a positive definite symmetric `P` with this
+property exists exactly when the eigenvalues of `DY(x₀)` have real part `< 1` (Lyapunov's
+theorem), so the results on the nullity and the stable dimension apply wherever the book's
+hypothesis holds. Symmetry is needed here: for `k = 2`, `J` the rotation by a right angle,
+`DY(x₀) = I + J` and `P(u, v) = uᵀ (I - J) v`, one has `P(y, y) = ‖y‖²` and
+`P(y, y - DY(x₀)ᵀ y) = P(y, J y) = ‖y‖²`, though the eigenvalues `1 ± i` have real part 1. A
+symmetric `P` that is not positive can exist where that hypothesis fails: for `k = 1`,
+`DY(x₀) = 2` and `P = -1`, one has `P(y, y - 2 y) = y² > 0`. On the other hand,
+`SymplecticGeometry.exists_nhds_isGradientLike_isotropicLiftField` asks one `P` to serve at every
+zero of `Y` in `K`, while a metric may be adapted to `Y` differently at each zero, so that result
+and part (iii) of the lemma are not comparable. Part (i) of the lemma, the lower bound on the
+derivative of `ρ = |p|² + |z|²` along the lift, is not proved here. The entry *The fibre metric
+in Lemma 12.8 (i) and (iii)* of `ERRATA.md` shows that the book's argument for (i) and (iii)
+needs a metric adapted to `Y`, and records how the results here relate to the lemma.
 
 In the book the lift is `p ∂_p + z ∂_z / 2 + X_H` on `T^*ℝᵏ × ℂᵐ`, with `H = ⟨p, Y(q)⟩`. Tau
 Ceti's `TauCeti.cotangentLiouvilleField` and Hamiltonian fields live on cotangent models whose

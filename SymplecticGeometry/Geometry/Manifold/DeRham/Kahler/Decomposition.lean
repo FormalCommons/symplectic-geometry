@@ -36,6 +36,10 @@ onto cohomology, the spaces `H^{p,q}`, `p + q = k`, form a Hodge decomposition o
 The results hold for every orientation of `M`: harmonic forms, and so the pieces, do not depend
 on it. In particular they hold for the symplectic orientation of a Kähler form.
 
+The result differs from [Demailly2012], Theorem (8.5), whose `H^{p,q}` is Dolbeault cohomology:
+here `H^{p,q}` is a subspace of de Rham cohomology, and no comparison with Dolbeault cohomology is
+proved.
+
 ## Main definitions
 
 * `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`: the classes of closed forms of type
