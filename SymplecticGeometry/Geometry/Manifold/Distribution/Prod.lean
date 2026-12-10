@@ -63,15 +63,15 @@ theorem IsDistributionFrameOn.map_mfderiv_prod_left (hX : IsDistributionFrameOn 
     have h : CMDiff[U ×ˢ univ] n fun p : M × M' ↦
         (equivTangentBundleProd I M I' M').symm
           ((⟨p.1, X i p.1⟩ : TangentBundle I M),
-            zeroSection E' (TangentSpace I' : M' → Type _) p.2) :=
+            (⟨p.2, 0⟩ : TangentBundle I' M')) :=
       contMDiff_equivTangentBundleProd_symm.comp_contMDiffOn
         (((hX.contMDiffOn i).comp contMDiffOn_fst fun _ hp ↦ (mem_prod.1 hp).1).prodMk
           ((contMDiff_zeroSection 𝕜 (TangentSpace I' : M' → Type _)).comp
             contMDiff_snd).contMDiffOn)
     refine h.congr fun p _ ↦ ?_
-    rw [mfderiv_prodMk_left_apply]
-    -- Both sides are `⟨p, (X i p.1, 0)⟩`, once `equivTangentBundleProd` is unfolded.
-    rfl
+    rw [← Manifold.mk_tangentSpaceProdEquiv_symm]
+    exact congrArg _ ((Manifold.tangentSpaceProdEquiv p).eq_symm_apply.2
+      (Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left (X i p.1)))
   linearIndependent hp := by
     rw [mfderiv_prod_left]
     exact (hX.linearIndependent hp.1).map' _

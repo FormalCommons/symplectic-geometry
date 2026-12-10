@@ -27,16 +27,13 @@ has one.
 * `SymplecticGeometry.isSmoothlyContractible_self`: a real normed space is smoothly contractible.
 * `SymplecticGeometry.IsSmoothlyContractible.of_starConvex_image`: a nonempty open set `U ⊆ M`
   carried by a map `φ`, smooth on `U` and with a smooth left inverse on `φ '' U`, onto a
-  star-convex subset of a normed space is smoothly contractible, by straight lines.
+  star-convex subset of a normed space is smoothly contractible, by straight lines, whose
+  smoothness comes from Tau Ceti's `ContMDiff.lineMap`
+  (`TauCeti/Geometry/Manifold/ContMDiff/LineMap.lean`).
 * `StarConvex.isSmoothlyContractible`, `Convex.isSmoothlyContractible` and
   `SymplecticGeometry.IsSmoothlyContractible.of_starConvex_image_extChartAt`: its cases for an
   open set of the model space with star-convex image, a nonempty open convex set of a normed
   space, and an open set inside a chart with star-convex image.
-* `StarConvex.lineContraction`: the straight-line contraction `(x, s) ↦ c + s • (x - c)` of an
-  open set of a normed space, star-convex about `c`, with `StarConvex.contMDiff_lineContraction`
-  and its ends `StarConvex.lineContraction_zero` and `StarConvex.lineContraction_one`. Its
-  smoothness, and that of the lines in `of_starConvex_image`, comes from Tau Ceti's
-  `ContMDiff.lineMap` (`TauCeti/Geometry/Manifold/ContMDiff/LineMap.lean`).
 * `SymplecticGeometry.exists_mem_subset_isSmoothlyContractible`: every neighbourhood of a point
   contains a smoothly contractible open neighbourhood of it;
   `SymplecticGeometry.exists_mem_isSmoothlyContractible`: every point has a smoothly contractible
@@ -313,41 +310,5 @@ theorem hasFiniteGoodCover_of_convex {ι : Type*} [Finite ι] {U : Opens E} {V :
   (isFiniteGoodCover_comap_of_convex hV hU).hasFiniteGoodCover
 
 end SymplecticGeometry
-
-namespace StarConvex
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {U : Opens V} {c : V}
-
-/-- The **straight-line contraction** of an open set `U` of a real normed space that is
-star-convex about `c`: the map `U × [0, 1] → U` taking `(x, s)` to
-`AffineMap.lineMap c x s = c + s • (x - c)`. -/
-def lineContraction (hU : StarConvex ℝ c (U : Set V)) : U × unitInterval → U := fun p ↦
-  ⟨AffineMap.lineMap c (p.1 : V) (p.2 : ℝ),
-    hU.segment_subset p.1.property (lineMap_mem_segment ℝ _ _ p.2.property)⟩
-
-@[simp]
-theorem coe_lineContraction (hU : StarConvex ℝ c (U : Set V)) (p : U × unitInterval) :
-    (hU.lineContraction p : V) = AffineMap.lineMap c (p.1 : V) (p.2 : ℝ) :=
-  (rfl)
-
-/-- At time `0`, the straight-line contraction is the constant map at the centre. -/
-theorem lineContraction_zero (hU : StarConvex ℝ c (U : Set V)) (hc : c ∈ U) (x : U) :
-    hU.lineContraction (x, 0) = ⟨c, hc⟩ :=
-  Subtype.ext (by simp)
-
-/-- At time `1`, the straight-line contraction is the identity. -/
-@[simp]
-theorem lineContraction_one (hU : StarConvex ℝ c (U : Set V)) (x : U) :
-    hU.lineContraction (x, 1) = x :=
-  Subtype.ext (by simp)
-
-/-- The straight-line contraction is smooth. -/
-theorem contMDiff_lineContraction (hU : StarConvex ℝ c (U : Set V)) :
-    ContMDiff (𝓘(ℝ, V).prod (𝓡∂ 1)) 𝓘(ℝ, V) ∞ hU.lineContraction := by
-  rw [← ContMDiff.subtypeVal_comp_iff]
-  exact contMDiff_const.lineMap ((contMDiff_subtypeVal (U := U)).comp contMDiff_fst)
-    ((contMDiff_subtypeVal_Icc (x := 0) (y := 1)).comp contMDiff_snd)
-
-end StarConvex
 
 end

@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Time extension of maps
@@ -337,10 +338,8 @@ theorem ContMDiff.contDiffOn_extChartAt_comp_projIcc [IsManifold I ∞ M] [IsMan
     (by rw [projIcc_of_mem _ (hab hq.1)]; exact hq.1) q.2 hq.2
   have hf' := (hf.contMDiffOn (s := univ ×ˢ univ)).comp_projIcc_extChartAt_symm (x₀ := x₀)
     (V := U ∩ (extChartAt I x₀).target) hab fun _ hu ↦ ⟨hu.2, trivial⟩
-  refine contMDiffOn_iff_contDiffOn.1 (contMDiffOn_extChartAt.comp
-    (hf'.mono fun q hq ↦ ⟨hq.1, hq.2, (hU' hq).1⟩) fun q hq ↦ ?_)
-  rw [← extChartAt_source J]
-  exact (hU' hq).2
+  exact (hf'.mono fun q (hq : q ∈ Icc a b ×ˢ U) ↦
+    ⟨hq.1, hq.2, (hU' hq).1⟩).contDiffOn_extChartAt_comp fun _ hq ↦ (hU' hq).2
 
 end Charts
 

@@ -32,10 +32,11 @@ expression in every chart, and so does a smooth map from a normed space into a m
   manifold, `C^n` on a set, is `C^n` read in every extended chart of the maximal atlas, where its
   reading is defined. It is the counterpart of Tau Ceti's
   `ContMDiffOn.contDiffOn_comp_symm_of_mem_maximalAtlas`, which reads a map out of the manifold
-  through the inverse of such a chart.
-* `ContMDiffOn.contDiffOn_extChartAt_comp_inter`: the case of the preferred chart at a point.
-  Tau Ceti's `ContMDiffOn.contDiffOn_extChartAt_comp` is the form for a set that `g` maps into
-  the source of the chart.
+  through the inverse of such a chart, and of Tau Ceti's
+  `OpenPartialHomeomorph.contDiffOn_extend_comp`, which reads a map between manifolds in charts
+  of both maximal atlases. For the preferred chart at a point, Tau Ceti's
+  `ContMDiffOn.contDiffOn_extChartAt_comp` is the form for a set that `g` maps into the source
+  of the chart.
 -/
 
 public section
@@ -82,13 +83,5 @@ theorem ContMDiffOn.contDiffOn_extend_comp_of_mem_maximalAtlas {N : Type*} [Topo
     ContDiffOn 𝕜 m (e.extend I ∘ g) (s ∩ g ⁻¹' e.source) :=
   contMDiffOn_iff_contDiffOn.1 <|
     (e.contMDiffOn_extend he).comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
-
-/-- A map from a normed space into `M` that is `C^n` on a set `s` is `C^n` in every chart: its
-reading `extChartAt I x ∘ g` is `C^n` on the points of `s` that `g` maps into the source of the
-chart at `x`. -/
-theorem ContMDiffOn.contDiffOn_extChartAt_comp_inter {g : F → M}
-    {s : Set F} (hg : ContMDiffOn 𝓘(𝕜, F) I n g s) (x : M) :
-    ContDiffOn 𝕜 n (extChartAt I x ∘ g) (s ∩ g ⁻¹' (chartAt H x).source) :=
-  hg.contDiffOn_extend_comp_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas x)
 
 end
