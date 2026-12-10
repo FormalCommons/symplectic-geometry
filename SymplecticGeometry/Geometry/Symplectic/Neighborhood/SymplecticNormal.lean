@@ -16,8 +16,8 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
 /-!
 # The symplectic normal bundle of an isotropic immersion
 
-Let `σ` be a nondegenerate two-form on `M` and let `f : Q → M` be a smooth isotropic map with
-injective derivatives. At `q : Q` write `ω = σ_{f q}` and `W_q = df_q(T_q Q)` for the tangent
+Fix a smooth isotropic map `f : Q → M` with injective derivatives, for a nondegenerate
+two-form `σ` on `M`. At `q : Q` write `ω = σ_{f q}` and `W_q = df_q(T_q Q)` for the tangent
 image, so that `W_q ⊆ W_q^ω`. The symplectic normal space of `f` at `q` is the reduced space
 `W_q^ω ⧸ W_q` of `W_q^ω` (`TauCeti.SymplecticForm.ReducedSpace`), whose radical is `W_q`. This
 file shows that these spaces form a smooth vector bundle over `Q`, of rank `dim M - 2 dim Q`.
