@@ -148,9 +148,12 @@ fit Tau Ceti's without a change of sign.
   after the reparametrization flat at the ends, the glued `c k` are
   smooth. Cieliebak–Eliashberg's step-by-step constructions meet in this
   way, at fixed regular levels. `AreWeinsteinHomotopic` means joined by
-  one Weinstein homotopy, as in their Theorem 1.1 and the milestone; it is
-  reflexive and symmetric, and the part does not claim that it is
-  transitive. A proof that builds a homotopy in finitely many steps
+  one Weinstein homotopy; it is reflexive and symmetric, and the part does
+  not claim that it is transitive. Their Theorem 1.1 uses instead the
+  relation of their Definition 11.19, where a homotopy may compose finitely
+  many families with a barrier each, so that their relation is transitive
+  (`ERRATA.md`, *Cieliebak–Eliashberg's Weinstein homotopies with a single
+  regular barrier*). A proof that builds a homotopy in finitely many steps
   glues them by `.trans` with matching barriers; the infinitely many
   steps of the induction over sublevels are glued by row 20d
   (*The induction over sublevels*).
@@ -15584,7 +15587,9 @@ contact structure). These are the numbers that
 functions there (its Definition 11.10 and Remark 11.11 (ii)), so the
 nondegeneracy assumed above is the book's case, and the pointwise form of
 isotropy, for every `C¹` map into the stable set, gives the contact
-isotropy at every regular level. No difference was found. The stable
+isotropy at every regular level. The comparison found the differences
+that `ERRATA.md` records in *Cieliebak–Eliashberg's Proposition 11.9 for
+the stable space only*. The stable
 manifold theorem is the one that Tau Ceti proves after Chicone and
 Coppel.
 
@@ -15777,8 +15782,10 @@ cobordisms) for `Cobordism.lean`; §12.3, the extension `Ŷ` of a field
 on an isotropic submanifold, with Lemma 12.8 (i), for `Model.lean`, where
 `L = ℝᵏ` and `Y = -q` give `modelHandleField k m`; and Proposition 9.19
 with the discussion after Lemma 11.13 for `Attachment.lean`, whose
-theorem the book does not state as a numbered result. No difference was
-found. The attachment theorem is
+theorem the book does not state as a numbered result. The comparison
+found the differences that `ERRATA.md` records in *Cieliebak–Eliashberg's
+Proposition 9.19 and §11.4 inside one Weinstein manifold*. The attachment
+theorem is
 the Weinstein form of the handle-attachment theorem of Morse theory
 (Milnor, *Morse Theory*, §3).
 

@@ -29,7 +29,7 @@ adjust implicit arguments and instance arguments to what elaborates.
 ## Setting and conventions
 
 - `G` is a Lie group over `I : ModelWithCorners ℝ E H` (`[LieGroup I ∞ G]`,
-  `E` finite-dimensional, no boundary), compact and connected; its Lie
+  `E` finite-dimensional, no boundary), compact; its Lie
   algebra is `𝔤 := GroupLieAlgebra I G` and its exponential
   `mulInvariantExp`.
 - `M` is a manifold over `I' : ModelWithCorners ℝ E' H'`, compact,
@@ -219,7 +219,7 @@ adjust implicit arguments and instance arguments to what elaborates.
    proves neither Theorem 5.3 in its general form nor Theorem D.4. $P(\xi)$ is
    defined by the convergence of $\exp(it\xi)\,g\,\exp(-it\xi)$, which needs
    only `expI`, and (ii) is proved from `polar`, `cplx` and `lieMap` by
-   an open-and-closed argument on the connected group $G^{\mathbb C}$, which,
+   an open-and-closed argument along polar paths that start in $G$, which,
    like Appendix E, avoids the structure theory of Lie groups. It uses the
    eigenspaces of $\operatorname{ad}(i\xi)$, an operator that is symmetric for
    an inner product built from `B`. *How the criteria use them*, under
@@ -332,7 +332,7 @@ For a symmetric `Ad`-invariant `B`, so that `B` is also
 
 ### `Geometry/Lie/Subgroup/Parabolic.lean` (decision 8)
 
-Here `G` is compact and connected and `E` finite-dimensional, as in the
+Here `G` is compact and `E` finite-dimensional, as in the
 setting; the proofs choose `B` with
 `TauCeti.Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant`,
 so no statement takes it.

@@ -76,7 +76,7 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G] [ConnectedSpace G]
+  [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [FiniteDimensional ℝ EC]
   {HC : Type*} [TopologicalSpace HC] {IC : ModelWithCorners ℝ EC HC} [IC.Boundaryless]
   {Gc : Type*} [TopologicalSpace Gc] [ChartedSpace HC Gc] [Group Gc] [LieGroup IC ∞ Gc]
@@ -95,8 +95,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- **Sufficiency in the polystable Hilbert–Mumford criterion.** Let a compact connected Lie
-group `G`, whose model has no boundary, with complexification `C` act on a compact manifold `M`,
+/-- **Sufficiency in the polystable Hilbert–Mumford criterion.** Let a compact Lie group `G`,
+whose model has no boundary, with complexification `C` act on a compact manifold `M`,
 the action of `Gc` being a complexified action for an integrable almost complex structure `J`
 preserved by every `g • ·` with `g : G`. Let `σ` be closed and `G`-invariant, let `-μ` be an
 equivariant moment map for `σ`, let the metric be `g(u, w) = σ(u, J w)`, and let `B` be a
@@ -186,9 +186,8 @@ theorem isStable_of_momentWeight_neg (h : IsComplexifiedAction C J) (hσc : σ.I
 `p` is semistable and `limitPoint C p ξ` lies in the `Gc`-orbit of `p` for every
 `ξ ∈ nonzeroPeriods I G` with `momentWeight C μ p ξ = 0`.
 
-This is [GeorgoulasRobbinSalamon2021], Theorem 12.5, for connected `G` only, with the weight
-condition tested on nonzero periods only, not also on all nonzero `ξ` or on directions conjugate
-under `Gc`. -/
+This is [GeorgoulasRobbinSalamon2021], Theorem 12.5, with the weight condition tested on
+nonzero periods only, not also on all nonzero `ξ` or on directions conjugate under `Gc`. -/
 theorem isPolystable_iff_isSemistable_and_limitPoint_mem_orbit (h : IsComplexifiedAction C J)
     (hσc : σ.IsClosed)
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
@@ -212,9 +211,8 @@ theorem isPolystable_iff_isSemistable_and_limitPoint_mem_orbit (h : IsComplexifi
 `isPolystable_of_isSemistable_of_limitPoint_mem_orbit`, a point `p` is stable exactly when
 `momentWeight C μ p ξ < 0` for every `ξ ∈ nonzeroPeriods I G`.
 
-This is [GeorgoulasRobbinSalamon2021], Theorem 12.6, for connected `G` only, with the weight
-condition tested on nonzero periods only, not also on all nonzero `ξ` or on directions conjugate
-under `Gc`. -/
+This is [GeorgoulasRobbinSalamon2021], Theorem 12.6, with the weight condition tested on
+nonzero periods only, not also on all nonzero `ξ` or on directions conjugate under `Gc`. -/
 theorem isStable_iff_momentWeight_neg (h : IsComplexifiedAction C J) (hσc : σ.IsClosed)
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := 𝓘(ℝ, E')) g) σ = σ)
@@ -233,8 +231,8 @@ theorem isStable_iff_momentWeight_neg (h : IsComplexifiedAction C J) (hσc : σ.
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E') x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E') 1 E' (fun x : M ↦ TangentSpace 𝓘(ℝ, E') x)] in
-/-- **The Hilbert–Mumford numerical criteria.** Let a compact connected Lie group `G`, whose model
-has no boundary, with complexification `C : LieComplexification I G IC Gc`, act on a compact
+/-- **The Hilbert–Mumford numerical criteria.** Let a compact Lie group `G`, whose model has no
+boundary, with complexification `C : LieComplexification I G IC Gc`, act on a compact
 manifold `M` without boundary carrying a Kähler pair `(σ, J)`, with `J` integrable, each `g • ·`
 preserving `σ` and `J`, and the action of `Gc` a complexified action. Let `-μ` be an equivariant
 moment map for `σ` (the library's sign convention for the `μ` of the Kempf–Ness picture), and let
@@ -255,8 +253,8 @@ it.
 This is [GeorgoulasRobbinSalamon2021], Theorems 12.2, 12.5 and 12.6; see also
 [McDuffSalamon2017], Theorem 5.7.2. Theorems 12.2, 12.5 and 12.6 of
 [GeorgoulasRobbinSalamon2021] hold for every compact `G` and also give each criterion with the
-weights tested on all nonzero `ξ` and on directions conjugate under `Gc`; this one assumes `G`
-connected, tests nonzero periods only, and takes for `Gc` any `LieComplexification` of `G`.
+weights tested on all nonzero `ξ` and on directions conjugate under `Gc`; this one tests nonzero
+periods only, and takes for `Gc` any `LieComplexification` of `G`.
 
 Milestone: *Hilbert–Mumford numerical criteria*. -/
 theorem hilbertMumford (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)
