@@ -61,8 +61,7 @@ theorem homeomorphUpperHalfPlane_smul (Ψ : GLSymplectic (Fin 1) ℝ)
     simp [Equiv.coe_reindexGL]
   ext1
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
-  simp only [← Homeomorph.coe_toEquiv, toEquiv_homeomorphUpperHalfPlane,
-    hΨ, h₀, h₁]
+  simp only [coe_homeomorphUpperHalfPlane, hΨ, h₀, h₁]
   simp [siegelAction_def, siegelNumerator_def, siegelFactor_def, Matrix.mul_apply, toBlocks₁₁,
     toBlocks₁₂, toBlocks₂₁, toBlocks₂₂, div_eq_mul_inv]
 

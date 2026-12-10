@@ -59,15 +59,9 @@ public section
 noncomputable section
 
 open Matrix
-open scoped Matrix.Norms.Operator
+open scoped Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
-
-/- The local instance above would also change the subspace topology of the Siegel upper half
-space; this local instance keeps that topology, the one of the manifold structure of
-`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`. -/
-local instance (priority := high) {g : ℕ} : TopologicalSpace (TauCeti.SiegelUpperHalfSpace g) :=
-  @instTopologicalSpaceSubtype _ _ instTopologicalSpaceMatrix
 
 namespace SymplecticGeometry
 

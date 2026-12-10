@@ -107,10 +107,20 @@ theorem toEquiv_homeomorphUpperHalfPlane :
   rfl
 
 @[simp]
+theorem coe_homeomorphUpperHalfPlane :
+    ⇑homeomorphUpperHalfPlane = ⇑siegelUpperHalfSpaceOneEquiv.symm :=
+  (rfl)
+
+@[simp]
+theorem coe_homeomorphUpperHalfPlane_symm :
+    ⇑homeomorphUpperHalfPlane.symm = ⇑siegelUpperHalfSpaceOneEquiv :=
+  (rfl)
+
+@[simp]
 theorem homeomorphUpperHalfPlane_basePoint :
     homeomorphUpperHalfPlane (basePoint : SiegelUpperHalfSpace 1) = UpperHalfPlane.I := by
   ext
-  simp [← Homeomorph.coe_toEquiv, UpperHalfPlane.coe_I]
+  simp [UpperHalfPlane.coe_I]
 
 end TauCeti.SiegelUpperHalfSpace
 

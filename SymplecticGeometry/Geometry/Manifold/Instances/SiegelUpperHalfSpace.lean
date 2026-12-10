@@ -30,8 +30,11 @@ The model space carries the `L∞` operator norm of `Matrix.Norms.Operator`. The
 does not depend on that choice, but an instance must name one. The topology of that norm agrees
 with Mathlib's topology on matrices only after unfolding instances, so, as in Tau Ceti's
 `TauCeti/Geometry/Manifold/Instances/GeneralLinearGroup.lean`, the file selects Tau Ceti's
-`Matrix.linftyOpTopologicalSpace` as a local instance. The manifold instances need no such
-instance; to state `chartAt` or smoothness into the matrices, `open scoped Matrix.Norms.Operator`
+`Matrix.linftyOpTopologicalSpace` as a local instance. That local instance would also change the
+subspace topology of the Siegel upper half space, so the file pins that topology to the one
+induced by Mathlib's topology on matrices, by the scoped instance
+`TauCeti.SiegelUpperHalfSpace.instTopologicalSpaceMatrixSubtype`. To state `chartAt` or
+smoothness into the matrices, `open scoped Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace`
 and enable `attribute [local instance] Matrix.linftyOpTopologicalSpace`.
 
 The model is a complex normed space, and the manifold structure is stated over every normed
@@ -76,10 +79,13 @@ namespace TauCeti.SiegelUpperHalfSpace
 
 variable {g : ℕ}
 
-/- The local instance above would also change the subspace topology of the Siegel upper half
-space, and the instances below would then not apply to its own topology; this local instance
-keeps that topology, the one induced by Mathlib's topology on matrices. -/
-local instance (priority := high) : TopologicalSpace (SiegelUpperHalfSpace g) :=
+/-- The topology of the Siegel upper half space, induced by Mathlib's topology on matrices. It is
+the subspace topology, but stated with that topology on matrices, so that it stays the topology
+of `SiegelUpperHalfSpace g` where `Matrix.linftyOpTopologicalSpace` is a local instance, as it is
+in this file. The manifold instances below are stated for it; a file that enables that local
+instance opens the scope `TauCeti.SiegelUpperHalfSpace` to use them. -/
+scoped instance (priority := high) instTopologicalSpaceMatrixSubtype :
+    TopologicalSpace (SiegelUpperHalfSpace g) :=
   @instTopologicalSpaceSubtype _ _ instTopologicalSpaceMatrix
 
 /-- The model space: the complex symmetric matrices, as Mathlib's submodule of matrices that are

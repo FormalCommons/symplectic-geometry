@@ -207,14 +207,8 @@ private theorem complexStructureMatrix_eq_mul_transpose_mul_J (Z : SiegelUpperHa
   rw [coe_translationLevi]
   set k : Matrix (Fin g) (Fin g) ℝ := ↑G
   set h : Matrix (Fin g) (Fin g) ℝ := ↑G⁻¹
-  have hhg : h * k = 1 := by rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hYinv : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ = hᵀ * h := by
-    rw [← hG]
-    refine inv_eq_left_inv ?_
-    calc hᵀ * h * (k * kᵀ) = hᵀ * (h * k) * kᵀ := by simp only [Matrix.mul_assoc]
-      _ = 1 := by
-        rw [hhg, Matrix.mul_one]
-        exact mul_eq_one_comm.mp (GeneralLinearGroup.coe_transpose_mul_coe_inv_transpose G)
+    rw [← hG, Matrix.mul_inv_rev, ← transpose_nonsing_inv, ← coe_units_inv]
   have hX : ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.re)ᵀ = (Z : Matrix (Fin g) (Fin g) ℂ).map
       Complex.re := by
     rw [← transpose_map, transpose_eq Z.property]
@@ -815,8 +809,7 @@ theorem stdComplexSymplecticForm_tames_transport_complexStructure (Z : SiegelUpp
     mem_siegelUpperHalfSpace_one_iff.1 Z.property
   rw [stdComplexSymplecticForm_tames_iff_im_pos, AlmostComplexStructure.transport_apply,
     LinearIsometryEquiv.coe_symm_toLinearEquiv, LinearIsometryEquiv.coe_toLinearEquiv,
-    StdSpace.equivComplex_symm_one]
-  erw [complexStructure_single_inl]
+    StdSpace.equivComplex_symm_one, Fin.default_eq_zero, complexStructure_single_inl]
   simpa [Complex.div_im] using hy
 
 end SiegelUpperHalfSpace
