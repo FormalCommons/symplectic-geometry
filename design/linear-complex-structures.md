@@ -364,7 +364,8 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   `isPositivelyOriented_smul_stdComplexStructure_iff :
   IsPositivelyOriented (g • J₀) ↔ 0 < (g : Matrix _ _ ℝ).det` (the hard
   direction: two such `g` differ by an element of the stabilizer, a
-  realification, whose determinant is $|\det|^2>0$ by `Matrix.det_realify`);
+  realification, whose determinant is positive by Tau Ceti's
+  `Matrix.GeneralLinearGroup.range_realify_le_GLPos`);
   `isPositivelyOriented_transport_iff (Φ : StdSpace ι ≃ₗ[ℝ] StdSpace ι) :
   IsPositivelyOriented (J₀.transport Φ) ↔ 0 < LinearMap.det (Φ : _ →ₗ[ℝ] _)`;
   `exists_not_isPositivelyOriented [Nonempty ι]` (the transport of $J_0$ by the
