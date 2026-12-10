@@ -52,14 +52,13 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
   `homeomorphSphere ∞ = (0, 0, 1)` of Tau Ceti's model of the unit sphere of `ℝ³`, and the
   inverse of Tau Ceti's isometry `sphereCoordsIsometry`, `z ↦ (Re z, -Im z, 0)`, on the
   orthogonal projection onto the plane orthogonal to it;
-* `SymplecticGeometry.mpullback_diffeomorphSphere_sphereVolumeForm`: inverse stereographic
-  projection `OnePoint.diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry` pulls the
-  area form `vol(x, ·, ·)` of the round sphere back to `4π` times `OnePoint.fubiniStudyForm`, and
-  `SymplecticGeometry.mpullback_diffeomorphSphere_symm_fubiniStudyForm` states the inverse
-  relation. This is Tau Ceti's general `OnePoint.mpullback_diffeomorphSphere_sphereVolumeForm`
-  for this choice of `v` and `ι`, for which the frame `(v, ι 1, ι i) = (e₃, e₁, -e₂)` has
-  volume `-1`. As a map, this diffeomorphism is Tau Ceti's Pauli model
-  `OnePoint.homeomorphSphere` (`OnePoint.diffeomorphSphere_sphereCoordsIsometry_apply`).
+* `SymplecticGeometry.mpullback_diffeomorphSphere_symm_fubiniStudyForm`: stereographic
+  projection, the inverse of `OnePoint.diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry`,
+  pulls `OnePoint.fubiniStudyForm` back to `(4π)⁻¹` times the area form `vol(x, ·, ·)` of the
+  round sphere. This inverts Tau Ceti's
+  `OnePoint.mpullback_diffeomorphSphere_sphereCoordsIsometry_sphereVolumeForm`, which pulls the
+  area form back to `4π` times the Fubini–Study form. As a map, this diffeomorphism is Tau Ceti's
+  Pauli model `OnePoint.homeomorphSphere` (`OnePoint.diffeomorphSphere_sphereCoordsIsometry_apply`).
 
 ## References
 
@@ -276,27 +275,6 @@ open OnePoint (diffeomorphSphere homeomorphSphere sphereCoordsIsometry fubiniStu
 open scoped OnePoint
 
 /-! ### Inverse stereographic projection from the north pole and the area form of the sphere -/
-/-- **The round sphere is `4π` times the Fubini–Study sphere, as an area form.** Inverse
-stereographic projection `diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry` from the
-north pole pulls the outward-normal area form `vol(x, ·, ·)` of the unit sphere of `ℝ³` back to
-`4π` times the Fubini–Study form `OnePoint.fubiniStudyForm` of the Riemann sphere. As a map, this
-diffeomorphism is the Pauli model `homeomorphSphere`
-(`OnePoint.diffeomorphSphere_sphereCoordsIsometry_apply`). -/
-theorem mpullback_diffeomorphSphere_sphereVolumeForm :
-    SmoothForm.mpullback (diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry)
-        ((diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).contMDiff.of_le le_top)
-        (Orientation.sphereVolumeForm o₃) =
-      (4 * Real.pi) • fubiniStudyForm := by
-  -- The frame `(v, ι 1, ι i) = (e₃, e₁, -e₂)` of Tau Ceti's general comparison is negative.
-  have hvol : Orientation.volumeForm o₃ ![(homeomorphSphere ∞ : ℝ³),
-      (sphereCoordsIsometry 1 : ℝ³), (sphereCoordsIsometry Complex.I : ℝ³)] = -1 := by
-    rw [Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin 3) ℝ) rfl,
-      Module.Basis.det_apply, Matrix.det_fin_three]
-    simp [Module.Basis.toMatrix_apply]
-  rw [SmoothForm.mpullback_eq_iff,
-    OnePoint.mpullback_diffeomorphSphere_sphereVolumeForm _ sphereCoordsIsometry o₃, hvol,
-    SetLike.val_smul, mul_neg_one, neg_neg]
-
 /-- Stereographic projection from the north pole, the inverse of
 `diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry`, pulls the Fubini–Study form of the
 Riemann sphere back to `(4π)⁻¹` times the area form of the unit sphere of `ℝ³`. As a map, this
@@ -307,10 +285,16 @@ theorem mpullback_diffeomorphSphere_symm_fubiniStudyForm :
         ((diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).symm.contMDiff.of_le le_top)
         fubiniStudyForm =
       (4 * Real.pi)⁻¹ • Orientation.sphereVolumeForm o₃ := by
+  -- Tau Ceti's comparison of the two area forms, read on smooth forms.
+  have hvol : SmoothForm.mpullback (diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry)
+        ((diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).contMDiff.of_le le_top)
+        (Orientation.sphereVolumeForm o₃) = (4 * Real.pi) • fubiniStudyForm := by
+    rw [SmoothForm.mpullback_eq_iff,
+      OnePoint.mpullback_diffeomorphSphere_sphereCoordsIsometry_sphereVolumeForm,
+      SetLike.val_smul]
   have h₄ : (4 * Real.pi)⁻¹ • (4 * Real.pi) • fubiniStudyForm = fubiniStudyForm := by
     rw [smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
-  rw [← h₄, map_smul, ← mpullback_diffeomorphSphere_sphereVolumeForm,
-    SmoothForm.mpullback_mpullback]
+  rw [← h₄, map_smul, ← hvol, SmoothForm.mpullback_mpullback]
   rw [SmoothForm.mpullback_eq_self_of_eq_id _
     (diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).self_comp_symm]
 
