@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.ComplSingleton
 import SymplecticGeometry.Topology.VectorBundle.Thom.CupEulerClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.Algebra.DirectSum.Pow
 
 /-!
 # The hyperplane class and the cohomology ring of a complex projective space
@@ -207,7 +208,7 @@ theorem hyperplaneClass_pow_eq_zero (hV : finrank ℂ V = n + 1) :
     (TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V) ^ (n + 1) = 0 := by
   have := ModuleCat.subsingleton_of_isZero (isZero_integralCohomology_of_lt hV (m := 2 * (n + 1))
     (by omega))
-  rw [TopCat.evenIntegralCohomologyOf_pow_eq_of, Subsingleton.elim
+  rw [DirectSum.of_one_pow_eq_of_apply, Subsingleton.elim
     (((TopCat.of (ℙ ℂ V)).evenIntegralCohomologyOf 1 (hyperplaneClass V) ^ (n + 1)) (n + 1)) 0,
     map_zero]
 
@@ -257,7 +258,7 @@ theorem surjective_aeval_hyperplaneClass (hV : finrank ℂ V = n + 1) :
     · obtain ⟨m, rfl⟩ := (bijective_zsmul_hyperplaneClass_pow hV hk).2 a
       refine ⟨m • X ^ k, ?_⟩
       rw [map_zsmul, map_pow, aeval_X]
-      conv_lhs => rw [TopCat.evenIntegralCohomologyOf_pow_eq_of]
+      conv_lhs => rw [DirectSum.of_one_pow_eq_of_apply]
       exact (map_zsmul _ _ _).symm
     · have := ModuleCat.subsingleton_of_isZero (isZero_integralCohomology_of_lt hV (m := 2 * k)
         (by omega))
