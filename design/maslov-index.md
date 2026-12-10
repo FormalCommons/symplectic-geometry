@@ -231,9 +231,8 @@ and pairs).
   `W • graphYChart.source` the section sends `Λ` to
   `W * ℒ.graphYUnitary S`, continuous by `ℒ.continuous_graphYUnitary`. Here
   `S : selfAdjoint (Matrix ι ι ℝ)` is the `graphYChart` value of `W⁻¹ • Λ`,
-  and `ℒ.graphYUnitary S` is the unitary matrix `unitaryOfFrame` of the
-  Lagrangian frame `fromRows S 1`
-  (complex frame $S+i$) spans $\{x=Sy\}$. Tau Ceti's
+  and `ℒ.graphYUnitary S` is `unitaryOfFrame` of the Lagrangian frame
+  `fromRows S 1` (complex frame $S+i$), which spans $\{x=Sy\}$. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers` makes the trivializations,
   `TauCeti.hasHomotopyLiftingProperty_of_exists_trivialization` gives the
   homotopy lifting property, and
