@@ -303,7 +303,7 @@ theorem eval_pderiv_inl_hessePencil (v : Fin 3 → R) (w : Fin 2 → R) (l : Fin
 `v`, is `3 v_l²`. -/
 theorem eval_pderiv_hesseCubics_zero (v : Fin 3 → R) (l : Fin 3) :
     eval v (pderiv l (hesseCubics R 0)) = 3 * v l ^ 2 := by
-  fin_cases l <;> simp [hesseCubics_zero', pderiv_X]
+  simp [hesseCubics_zero]
 
 /-- The Hesse pencil is weighted homogeneous of degree `n + m` for weights `w` that give each
 line coordinate `s, t` the weight `n` and for which both cubics are weighted homogeneous of degree
