@@ -27,7 +27,7 @@ trivialization of `M × ℂ`, which reads the orientation of every fibre as itse
 (`Bundle.Trivial.mapOrientation_trivialization`), and for the local index by
 `TauCeti.HomologicalOrientation.localIndex_eq_iff`. The local orientation of `ℂ` at the origin
 selected by `Complex.orientation` is that of its canonical orientation
-(`TauCeti.complexHomologicalOrientation_apply_zero`). The computation in the identity
+(`TauCeti.complexHomologicalOrientation_complex_zero`). The computation in the identity
 trivialization follows the step of the proof of
 `TauCeti.VectorBundleOrientation.sum_sectionIndex_eq_boundaryDegree` that reads indices in the
 trivial bundle.
@@ -70,7 +70,7 @@ theorem sectionIndex_trivial_eq_localIndex (oM : HomologicalOrientation M E 2)
     Complex.finrank_real_complex oM hs (Bundle.Trivial.trivialization M ℂ) hU hzU hUz
     (fun _ _ ↦ by simp) (ω := Complex.orientation) (fun _ _ ↦ by simp) (g.restrict U)
     (fun x ↦ by simp) (fun x hx ↦ Subtype.ext (hUz x x.property (by simpa using hx)))
-  rw [hoz, ← complexHomologicalOrientation_apply_zero] at h
+  rw [hoz, ← complexHomologicalOrientation_complex_zero] at h
   exact (((oM'.localIndex_eq_iff (complexHomologicalOrientation ℂ) Complex.finrank_real_complex g
     hgz hU hzU hUz).2 h)).symm
 

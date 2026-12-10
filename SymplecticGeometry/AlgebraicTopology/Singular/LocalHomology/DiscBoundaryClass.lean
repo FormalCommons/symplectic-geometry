@@ -36,7 +36,7 @@ The inclusion of `D` into `ℂ` is a map of pairs `(D, S¹) ⟶ (ℂ, ℂ ∖ {0
 `[D, S¹]` to the local orientation of `ℂ` at `0`: restrict to the centre of the disc, where
 `[D, S¹]` is the local orientation of the open disc, and that is the pull-back of the local
 orientation of `ℂ` (`TauCeti.comap_subtypeVal_complexHomologicalOrientation`), which is the one
-selected by `Complex.orientation` (`TauCeti.complexHomologicalOrientation_apply_zero`).
+selected by `Complex.orientation` (`TauCeti.complexHomologicalOrientation_complex_zero`).
 
 ## Main results
 
@@ -128,7 +128,7 @@ theorem localHomologyMap_fundamentalClassRel_closedBall
   rw [h1, ConcreteCategory.comp_apply,
     HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
     localHomologyIsoOfIsOpenEmbedding_hom, ← ConcreteCategory.comp_apply, localHomologyMap_comp,
-    ← complexHomologicalOrientation_apply_zero,
+    ← complexHomologicalOrientation_complex_zero,
     ← comap_subtypeVal_complexHomologicalOrientation hval, HomologicalOrientation.comap_apply,
     IsOpenEmbedding.coe_localOrientationEquiv_symm]
   rw [localHomologyMap_congr R (j₁ := discVal.comp ⟨ι, isOpenEmbedding_ι.continuous⟩)

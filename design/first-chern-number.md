@@ -1172,10 +1172,11 @@ issues, in an order where each issue's blockers come before it.
      projection after `y ↦ φ (y - p)`, then `Circle.singularHomologyOneIso`
      (`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection`).
    - `AlgebraicTopology/Singular/LocalHomology/Complex.lean`, used by
-     `DiscBoundaryClass.lean` and `BoundaryDegree.lean`: the local
-     orientation of `ℂ` at `0` is the one selected by `Complex.orientation`
-     (`TauCeti.complexHomologicalOrientation_apply_zero`), and radial
-     projection sends it to the generator of `H₁(Circle)`
+     `DiscBoundaryClass.lean` and `BoundaryDegree.lean`: radial projection
+     sends the local orientation of `ℂ` at `0` selected by
+     `Complex.orientation` to the generator of `H₁(Circle)`; Tau Ceti's
+     `TauCeti.complexHomologicalOrientation_complex_zero` says that this is
+     the local orientation of `ℂ` as a complex manifold
      (`SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`).
    - `AlgebraicTopology/Singular/LocalHomology/DiscBoundaryClass.lean`, a
      prerequisite of `BoundaryDegree.lean`:
