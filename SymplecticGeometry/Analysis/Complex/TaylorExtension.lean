@@ -11,7 +11,7 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExt
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Symmetric
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import SymplecticGeometry.Analysis.Normed.Module.Multilinear.Basic
+import TauCeti.Analysis.Normed.Module.Multilinear.Basic
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 
@@ -373,7 +373,7 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_taylorExtension_le {N : ℕ}
     (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (N + 1) ↦ EuclideanSpace ℝ ι')
       W).toContinuousLinearEquiv.toContinuousLinearMap
   have hΦ (M) : ‖Φ M‖ ≤ ‖M‖ :=
-    (ContinuousLinearMap.norm_flipMultilinear_le _).trans M.curryLeft_norm.le
+    (ContinuousLinearMap.norm_flipMultilinear _).le.trans M.curryLeft_norm.le
   set D := iteratedFDeriv ℝ (N + 1) f
   have hD : Differentiable ℝ D := hf.differentiable_iteratedFDeriv (by norm_cast; omega)
   have hQ : (fun z ↦ ContinuousLinearMap.complexAntilinearPartL

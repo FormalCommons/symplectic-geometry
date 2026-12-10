@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.FiberClosure
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.EulerCharacteristic
 public import TauCeti.Geometry.Manifold.Morse.CWModel
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -483,8 +483,10 @@ theorem card_criticalPoints [FiniteDimensional ℝ F] [I.Boundaryless] [FiniteCW
   have hsumχ := hsum.eulerChar_eq
   rw [← (remodelHomeomorph _ X).eulerChar_eq] at hsumχ
   have hχX := hπ'.eulerChar_eq ht' hconnF
-  rw [eF.eulerChar_eq, ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE'
-    ).toHomologicalOrientation (n := 1) hE').eulerChar_eq_two_sub_two_mul_surfaceGenus hE'] at hχX
+  let oZ := (hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE'
+    ).toHomologicalOrientation (n := 1) hE'
+  rw [eF.eulerChar_eq, oZ.eulerChar_eq_two_sub_two_mul_genus hE', oZ.genus_eq_surfaceGenus hE']
+    at hχX
   have hg := two_mul_genus_sub_two hF hE' hσ hi a k hk hJ G
   linear_combination -hχX + hsumχ + hcard + 2 * hg
 

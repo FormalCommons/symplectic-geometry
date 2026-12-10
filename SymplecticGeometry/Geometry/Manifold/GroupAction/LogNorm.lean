@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Analysis.SpecialFunctions.Log.NormSq
 
 /-!
 # The logarithm of the norm along an orbit
@@ -58,7 +59,7 @@ theorem contMDiff_log_norm_sq_inv_smul (𝕜 : Type*) [RCLike 𝕜] [InnerProduc
   intro g
   have hw : T (g⁻¹ • v) ≠ 0 := (map_ne_zero_iff T hT).2 ((smul_ne_zero_iff_ne g⁻¹).2 hv)
   have hlog : ContDiffAt ℝ n (fun y : V ↦ Real.log (‖T y‖ ^ 2)) (g⁻¹ • v) :=
-    ((T.contDiff.norm_sq 𝕜).contDiffAt).log (pow_ne_zero 2 (norm_ne_zero_iff.2 hw))
+    T.contDiff.contDiffAt.log_norm_sq 𝕜 hw
   exact hlog.contMDiffAt.comp g ((contMDiff_inv I n).smul contMDiff_const g)
 
 /-- **The differential of the log-norm along an orbit.** For a `C¹` action of a Lie group `K` on

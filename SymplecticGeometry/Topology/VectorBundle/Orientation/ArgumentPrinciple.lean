@@ -170,7 +170,7 @@ theorem sum_sectionIndex_eq_boundaryDegree (oL : VectorBundleOrientation F L (Fi
     {u : C(↥((range ι)ᶜ : Set X), Circle)}
     (hu : ∀ z, (u z : ℂ) = ‖τ z (t z)‖⁻¹ • τ z (t z)) :
     ∑ z ∈ hZ.toFinset, (oL.pullback ⟨ι, hι.continuous⟩).sectionIndex hF o
-        (s := fun x ↦ t (ι x)) (Pullback.continuous_iff.2 ⟨continuous_id, ht.comp hι.continuous⟩)
+        (s := fun x ↦ t (ι x)) (Pullback.continuous_section_comp ht hι.continuous)
         z =
       o.boundaryDegree hn hι hιf hf u := by
   set G : C(X, ℂ) := ⟨fun x ↦ τ x (t x), hτ.comp ht⟩
@@ -178,7 +178,7 @@ theorem sum_sectionIndex_eq_boundaryDegree (oL : VectorBundleOrientation F L (Fi
   -- The section is named, with the fibres of the pull-back, so that every term is type-correct.
   set s : ∀ x, ((⟨ι, hι.continuous⟩ : C(M, X)) *ᵖ L) x := fun x ↦ t (ι x)
   have hs : Continuous fun x ↦ TotalSpace.mk' F x (s x) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, ht.comp hι.continuous⟩
+    Pullback.continuous_section_comp ht hι.continuous
   suffices key : o.boundaryDegree hn hι hιf hf u = ∑ z ∈ hZ.toFinset,
       (oL.pullback ⟨ι, hι.continuous⟩).sectionIndex hF o hs z from
     key.symm

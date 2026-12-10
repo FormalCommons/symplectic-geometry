@@ -24,11 +24,12 @@ import TauCeti.Topology.FiberBundle.Trivial
 
 Let `M` be a closed smooth surface with a homological orientation `oM`, and let `g : M → ℝ` be a
 smooth function with regular value `0`. It splits `M` into `Σ₁ = {g ≤ 0}` and `Σ₂ = {g ≥ 0}`,
-which meet along the level set `C = g⁻¹(0)`. By `SymplecticGeometry.isCollared_inclusion_levelSet`,
+which meet along the level set `C = g⁻¹(0)`. By `TauCeti.isCollared_levelInclusion_of_compactSpace`,
 `Σ₁` is a compact surface whose boundary `C` is collared, and its interior is the open set
-`{g < 0}` (`SymplecticGeometry.range_inclusion_preimage_Iio`), oriented by the restriction of
-`oM`: this is the setting of the boundary degree (`TauCeti.HomologicalOrientation.boundaryDegree`),
-which on `Σ₁` is `TauCeti.HomologicalOrientation.sublevelBoundaryDegree`.
+`{g < 0}` (`TauCeti.range_inclusion_eq_compl_range_levelInclusion`), oriented by the restriction
+of `oM`: this is the setting of the boundary degree
+(`TauCeti.HomologicalOrientation.boundaryDegree`), which on `Σ₁` is
+`TauCeti.HomologicalOrientation.sublevelBoundaryDegree`.
 
 Let `L` be an oriented real plane bundle over `M`, `τ` a frame of `L` over `Σ₁` (linear
 isomorphisms `τ x : L_x ≃ ℂ`, continuous on the total space, carrying the orientation of `L` to
@@ -111,17 +112,17 @@ continuous section of `L` over `{g ≥ 0}`. Then `s` extends to a continuous sec
 with finitely many zeros, all in `{g < 0}`. -/
 theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (hn : finrank ℝ E = finrank ℝ V) (hg : Continuous g)
-    {τ : ∀ x : g ⁻¹' Iic 0, L x ≃L[ℝ] V}
+    {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] V}
     (hτ : Continuous fun v : TotalSpace F
-      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C(g ⁻¹' Iic 0, M))) *ᵖ L) ↦ τ v.proj v.snd)
+      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0) :
     ∃ t : ∀ x, L x, Continuous (fun x ↦ TotalSpace.mk' F x (t x)) ∧
       (∀ x : g ⁻¹' Ici 0, t x = s x) ∧ {x | t x = 0}.Finite ∧ ∀ x, t x = 0 → g x < 0 := by
-  let i₁ : C(g ⁻¹' Iic 0, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- `s` read in the frame `τ` on the level set `g⁻¹(0)`.
   have hc₀ : Continuous fun y : g ⁻¹' {0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L)
-      (⟨y, (y.property : g y = 0).le⟩ : g ⁻¹' Iic 0) (s ⟨y, (y.property : g y = 0).ge⟩) :=
+      (⟨y, (y.property : g y = 0).le⟩ : {x | g x ≤ 0}) (s ⟨y, (y.property : g y = 0).ge⟩) :=
     Pullback.continuous_iff.2 ⟨continuous_subtypeVal.subtype_mk _,
       hs.comp (continuous_subtypeVal.subtype_mk _)⟩
   -- Extend it to `M` (Tietze), then change it off the level set to have finitely many zeros.
@@ -135,7 +136,7 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
   -- The section: `τ⁻¹ h` on `{g ≤ 0}` and `s` on `{g > 0}`.
   let t : ∀ x, L x := fun x ↦
     if hx : g x ≤ 0 then (τ ⟨x, hx⟩).symm (h x) else s ⟨x, (not_le.1 hx).le⟩
-  have ht₁ (x : g ⁻¹' Iic 0) : t x = (τ x).symm (h x) := dite_eq_left x.property
+  have ht₁ (x : {x | g x ≤ 0}) : t x = (τ x).symm (h x) := dite_eq_left x.property
   have ht₂ (x : g ⁻¹' Ici 0) : t x = s x := by
     by_cases hx : g x ≤ 0
     · have hx0 : g x = 0 := le_antisymm hx x.property
@@ -152,19 +153,19 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
     lt_of_le_of_ne ((hZt x).1 hx).1 (hhne x ((hZt x).1 hx).2)⟩
   -- `τ⁻¹ h` is continuous on `{g ≤ 0}`, as the inverse of a frame is continuous.
   have hτ' : Continuous fun v : TotalSpace F ((⇑i₁) *ᵖ L) ↦
-      TotalSpace.mk' V (E := Bundle.Trivial (g ⁻¹' Iic 0) V) v.proj (τ v.proj v.snd) :=
+      TotalSpace.mk' V (E := Bundle.Trivial {x | g x ≤ 0} V) v.proj (τ v.proj v.snd) :=
     (Bundle.Trivial.isInducing_toProd _ V).continuous_iff.2
       ((Pullback.continuous_proj F L i₁).prodMk hτ)
-  have hh : Continuous fun x : g ⁻¹' Iic 0 ↦
-      TotalSpace.mk' V (E := Bundle.Trivial (g ⁻¹' Iic 0) V) x (h x) :=
+  have hh : Continuous fun x : {x | g x ≤ 0} ↦
+      TotalSpace.mk' V (E := Bundle.Trivial {x | g x ≤ 0} V) x (h x) :=
     Bundle.Trivial.continuous_section_iff.2 (h.continuous.comp continuous_subtypeVal)
-  have hτs : Continuous fun x : g ⁻¹' Iic 0 ↦
+  have hτs : Continuous fun x : {x | g x ≤ 0} ↦
       TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x ((τ x).symm (h x)) :=
     (TauCeti.continuous_bundle_symm (F₁ := F) (E₁ := (⇑i₁) *ᵖ L) (F₂ := V)
-      (E₂ := Bundle.Trivial (g ⁻¹' Iic 0) V) τ hτ').comp hh
+      (E₂ := Bundle.Trivial {x | g x ≤ 0} V) τ hτ').comp hh
   -- The section is continuous on the closed sets `{g ≤ 0}` and `{g ≥ 0}`, which cover `M`.
   refine continuousOn_univ.1 ?_
-  rw [← show g ⁻¹' Iic 0 ∪ g ⁻¹' Ici 0 = univ from
+  rw [← show {x | g x ≤ 0} ∪ g ⁻¹' Ici 0 = univ from
     eq_univ_of_forall fun x ↦ (le_total (g x) 0).imp id id]
   refine ContinuousOn.union_of_isClosed ?_ ?_ (isClosed_Iic.preimage hg)
     (isClosed_Ici.preimage hg) <;> rw [continuousOn_iff_continuous_domRestrict]
@@ -204,9 +205,9 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (oL : VectorBundleOrientation F L (Fin 2)) (hF : finrank ℝ F = 2)
     (oM : HomologicalOrientation M E 2) (hn : finrank ℝ E = 2)
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g 0)
-    {τ : ∀ x : g ⁻¹' Iic 0, L x ≃L[ℝ] ℂ}
+    {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] ℂ}
     (hτ : Continuous fun v : TotalSpace F
-      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C(g ⁻¹' Iic 0, M))) *ᵖ L) ↦ τ v.proj v.snd)
+      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
     (hτo : ∀ x, Orientation.map (Fin 2) (τ x).toLinearEquiv (oL x) = Complex.orientation)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0)
@@ -216,9 +217,9 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
       (oL.eulerClass hF)).down =
       oM.sublevelBoundaryDegree hn hg h0 u := by
   rw [HomologicalOrientation.sublevelBoundaryDegree_def]
-  have := SymplecticGeometry.compactSpace_preimage_Iic hg.continuous
+  have := SymplecticGeometry.compactSpace_setOf_le hg.continuous
   have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
-  let i₁ : C(g ⁻¹' Iic 0, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- A section `t` extending `s`, with finitely many zeros, all in `{g < 0}`.
   obtain ⟨t, ht, ht₂, hZ, hZneg⟩ :=
     SymplecticGeometry.exists_section_eq_finite_setOfPred_eq_zero
@@ -226,17 +227,17 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
   -- Adding up the local indices of `t` at its zeros gives the Euler number.
   rw [evalFundamentalClass_eulerClass_eq_sum_sectionIndex oL hF oM ht hn hZ]
   -- The argument principle on `{g ≤ 0}`, for the frame `τ` and the restriction of `t`.
-  have hτo' (x : g ⁻¹' Iic 0) :
+  have hτo' (x : {x | g x ≤ 0}) :
       Orientation.map (Fin 2) (τ x).toLinearEquiv ((oL.pullback i₁) x) = Complex.orientation := by
     rw [pullback_apply]
     exact hτo x
-  have ht' : Continuous fun x : g ⁻¹' Iic 0 ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x (t x) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, ht.comp continuous_subtypeVal⟩
+  have ht' : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x (t x) :=
+    Pullback.continuous_section_comp ht continuous_subtypeVal
   refine Eq.trans ?_ (sum_sectionIndex_eq_boundaryDegree (oL.pullback i₁) hF
     (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)) hn
     (SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
-    (SymplecticGeometry.range_inclusion_preimage_Iio hg.continuous)
-    (SymplecticGeometry.isCollared_inclusion_levelSet hg h0) hτ hτo'
+    (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
+    (isCollared_levelInclusion_of_compactSpace hg h0) hτ hτo'
     (t := fun x ↦ t x) ht' (hZ.preimage Subtype.val_injective.injOn)
     (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x hx)⟩, rfl⟩) (u := u)
     (fun z ↦ by
@@ -283,24 +284,24 @@ circle equal to `c / |c|`. -/
 theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank ℂ G = 0 + 1)
     (oM : HomologicalOrientation M E 2) (hn : finrank ℝ E = 2)
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g 0)
-    {σ : ∀ x : g ⁻¹' Iic 0, L x}
-    (hσ : Continuous fun x : g ⁻¹' Iic 0 ↦ TotalSpace.mk' G (x : M) (σ x)) (hσ0 : ∀ x, σ x ≠ 0)
+    {σ : ∀ x : {x | g x ≤ 0}, L x}
+    (hσ : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' G (x : M) (σ x)) (hσ0 : ∀ x, σ x ≠ 0)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' G (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0)
     {c : ↥(SymplecticGeometry.sublevelBoundary hg.continuous) → ℂ}
     (hsc : ∀ (z : ↥(SymplecticGeometry.sublevelBoundary hg.continuous))
-      (hz : ((z : g ⁻¹' Iic 0) : M) ∈ g ⁻¹' Ici 0), s ⟨_, hz⟩ = c z • σ z)
+      (hz : ((z : {x | g x ≤ 0}) : M) ∈ g ⁻¹' Ici 0), s ⟨_, hz⟩ = c z • σ z)
     {u : C(↥(SymplecticGeometry.sublevelBoundary hg.continuous), Circle)}
     (hu : ∀ z, (u z : ℂ) = c z / ‖c z‖) :
     (oM.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
       (complexEulerClass (r := 0) G L hG)).down =
       oM.sublevelBoundaryDegree hn hg h0 u := by
   have hG1 : finrank ℂ G = 1 := hG
-  let i₁ : C(g ⁻¹' Iic 0, M) := ⟨Subtype.val, continuous_subtypeVal⟩
-  have hσ₁ : Continuous fun x : g ⁻¹' Iic 0 ↦ TotalSpace.mk' G (E := (⇑i₁) *ᵖ L) x (σ x) :=
+  let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  have hσ₁ : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' G (E := (⇑i₁) *ᵖ L) x (σ x) :=
     Pullback.continuous_iff.2 ⟨continuous_id, hσ⟩
   -- The frame `c ↦ c • σ x` of `L` over `{g ≤ 0}`, and its inverse `τ`.
-  let Φ : ∀ x : g ⁻¹' Iic 0, ℂ ≃L[ℝ] L x := fun x ↦
+  let Φ : ∀ x : {x | g x ≤ 0}, ℂ ≃L[ℝ] L x := fun x ↦
     (TauCeti.VectorBundle.lineCoord hG1 (hσ0 x)).symm.restrictScalars' ℝ
   have hΦ : ∀ x c, Φ x c = c • σ x := fun x c ↦
     (congrFun (ContinuousLinearEquiv.coe_restrictScalars' ℝ _) c).trans

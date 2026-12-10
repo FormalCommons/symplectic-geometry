@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
-import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import TauCeti.LinearAlgebra.Matrix.OfReal
 
 /-!
 # Chart points and transverse pairs of Lagrangians
@@ -280,8 +280,9 @@ private theorem exists_isCompl_graphY_smul_one (Λ : ℒ ι) :
   have hU : X.map Complex.ofReal + Complex.I • Y.map Complex.ofReal = U := by
     ext i j
     simp [X, Y, mul_comm Complex.I]
-  obtain ⟨t, ht⟩ := exists_det_sub_smul_ne_zero (X := X) (Y := Y)
+  obtain ⟨s, hs⟩ := exists_det_add_smul_ne_zero (X := X) (Y := Y)
     (by rw [hU]; exact (UnitaryGroup.det_isUnit U).ne_zero)
+  obtain ⟨t, ht⟩ : ∃ t : ℝ, (X - t • Y).det ≠ 0 := ⟨-s, by rwa [neg_smul, sub_neg_eq_add]⟩
   refine ⟨t, (isCompl_iff_disjoint _ _).2 (Submodule.disjoint_def.2 fun z hz hzU ↦ ?_)⟩
   rw [coe_unitaryFrame] at hzU
   obtain ⟨u, rfl⟩ := hzU
@@ -311,51 +312,30 @@ theorem exists_isCompl_isCompl (Λ Λ' : ℒ ι) :
   · have h := (isCompl_smul_iff g).2 ht
     rwa [smul_inv_smul] at h
 
-/-! ### Transverse pairs -/
+/-! ### Transverse pairs
 
-/-- The shear `fromBlocks 1 S 0 1`, `(x, y) ↦ (x + S y, y)`, of a symmetric matrix `S`, as an
-element of the symplectic group. -/
-private noncomputable def shear {S : Matrix ι ι ℝ} (hS : S.IsSymm) : GLSymplectic ι ℝ :=
-  (GLSymplectic.mulEquivSymplecticGroup ι ℝ).symm
-    ⟨fromBlocks 1 S 0 1, SymplecticGroup.fromBlocks_upper_mem hS.eq⟩
+The shear `(x, y) ↦ (x + S y, y)` of a symmetric matrix `S` is Tau Ceti's symplectic matrix
+`GLSymplectic.upperUnipotent S hS`, whose underlying matrix is `fromBlocks 1 S 0 1`. -/
 
-private theorem toEuclideanLin_shear {S : Matrix ι ι ℝ} (hS : S.IsSymm) (z : StdSpace ι) :
-    StdSpace.x
-        (toEuclideanLin ((shear hS : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) z) =
-        z.x + S *ᵥ z.y ∧
-      StdSpace.y
-        (toEuclideanLin ((shear hS : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) z) =
-        z.y := by
-  simp [shear]
-
-private theorem shear_smul_horizontal {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
-    shear hS • horizontal ι = horizontal ι := by
+private theorem upperUnipotent_smul_horizontal {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
+    GLSymplectic.upperUnipotent S hS • horizontal ι = horizontal ι := by
   refine ext fun z ↦ ?_
   rw [← mem_toSubmodule, ← mem_toSubmodule, coe_smul, coe_horizontal, Submodule.mem_map,
     LinearMap.mem_ker]
   simp only [LinearMap.mem_ker]
   constructor
   · rintro ⟨w, hw, rfl⟩
-    rw [(toEuclideanLin_shear hS w).2]
-    exact hw
+    simpa using hw
   · intro hz
-    refine ⟨z, hz, StdSpace.ext ?_ (toEuclideanLin_shear hS z).2⟩
-    rw [(toEuclideanLin_shear hS z).1, hz, mulVec_zero, add_zero]
+    refine ⟨z, hz, StdSpace.ext ?_ (by simp)⟩
+    simp [hz]
 
-private theorem shear_smul_vertical {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
-    shear hS • vertical ι = graphY ⟨S, isHermitian_iff_isSymm.2 hS⟩ := by
-  refine ext fun z ↦ ?_
-  rw [← mem_toSubmodule, coe_smul, coe_vertical, Submodule.mem_map, mem_graphY_iff]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [(toEuclideanLin_shear hS w).1, (toEuclideanLin_shear hS w).2, LinearMap.mem_ker.1 hw,
-      zero_add]
-  · intro hz
-    refine ⟨(StdSpace.equivProd ι).symm (0, z.y), by simp, StdSpace.ext ?_ ?_⟩
-    · rw [(toEuclideanLin_shear hS _).1, hz]
-      simp
-    · rw [(toEuclideanLin_shear hS _).2]
-      simp
+private theorem upperUnipotent_smul_vertical {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
+    GLSymplectic.upperUnipotent S hS • vertical ι =
+      graphY ⟨S, isHermitian_iff_isSymm.2 hS⟩ := by
+  rw [← graphY_zero, ← toSubmodule_injective.eq_iff, coe_smul_graphY, graphY_eq_ofFrame,
+    coe_ofFrame]
+  simp
 
 /-- **Transverse pairs form one orbit.** For complementary Lagrangians `Λ`, `Λ'`, some symplectic
 matrix maps `{y = 0}` to `Λ` and `{x = 0}` to `Λ'`. -/
@@ -367,8 +347,9 @@ theorem exists_smul_eq_horizontal_vertical {Λ Λ' : ℒ ι}
     rw [← isCompl_smul_iff g, smul_inv_smul]
     exact h.symm
   obtain ⟨S, hS, hΛ'⟩ := isCompl_horizontal_iff.1 h'
-  refine ⟨g * shear hS, by rw [mul_smul, shear_smul_horizontal], ?_⟩
-  rw [mul_smul, shear_smul_vertical, ← eq_inv_smul_iff]
+  refine ⟨g * GLSymplectic.upperUnipotent S hS,
+    by rw [mul_smul, upperUnipotent_smul_horizontal], ?_⟩
+  rw [mul_smul, upperUnipotent_smul_vertical, ← eq_inv_smul_iff]
   exact toSubmodule_injective hΛ'.symm
 
 end DecidableEq

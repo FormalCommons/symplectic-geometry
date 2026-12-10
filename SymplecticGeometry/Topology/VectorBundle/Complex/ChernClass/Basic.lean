@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
+import TauCeti.Algebra.DirectSum.Pow
 
 /-!
 # Chern classes
@@ -407,7 +408,7 @@ private theorem sum_mul_pow_eq (a : ∀ k : ℕ, (TopCat.of B).integralCohomolog
     (projectiveBundleClassPow G E) (2 * (finrank ℂ G - (k + 1)))
     (2 * (k + 1)) (by omega) ⟨⟨finrank ℂ G - (k + 1), by omega⟩, rfl⟩ (a (k + 1)))).symm
   rw [TopCat.evenIntegralCohomologyMap_of,
-    TopCat.evenIntegralCohomologyOf_pow_eq_of _ _ (finrank ℂ G - (k + 1)),
+    DirectSum.of_one_pow_eq_of_apply _ (finrank ℂ G - (k + 1)),
     TopCat.evenIntegralCohomologyOf_mul_of_add_eq _ (Nat.add_sub_cancel' (by omega)),
     projectiveBundleClassPow_mk G E ⟨finrank ℂ G - (k + 1), by omega⟩]
 
@@ -452,13 +453,13 @@ theorem sum_mul_projectiveBundleClass_pow_eq_zero_iff
           (projectiveBundleClass G E) ^ finrank ℂ G) (finrank ℂ G)) := by
       refine DirectSum.of_injective (β := fun k : ℕ ↦
         ↥((TopCat.of (ProjectiveBundle ℂ G E)).integralCohomology (2 * k))) (finrank ℂ G) ?_
-      rw [map_neg, ← TopCat.evenIntegralCohomologyOf_pow_eq_of]
+      rw [map_neg, ← DirectSum.of_one_pow_eq_of_apply]
       exact eq_neg_of_add_eq_zero_right h
     rw [← hc ⟨k, by omega⟩, ← (AddEquiv.ofBijective _ hbij).eq_symm_apply.2 h']
     exact (lerayHirschElem_apply G a ⟨k, by omega⟩).symm
   · rw [← eq_lerayHirschElem G _ a fun k ↦ (hc k).trans (h _ (by omega)).symm,
       ← AddEquiv.ofBijective_apply _ hbij, AddEquiv.apply_symm_apply, map_neg,
-      ← TopCat.evenIntegralCohomologyOf_pow_eq_of, add_neg_cancel]
+      ← DirectSum.of_one_pow_eq_of_apply, add_neg_cancel]
 
 /-- **The defining relation of the Chern classes.** Over a compact base, for `E` of rank `n`,
 `∑_{i ≤ n} π^* cᵢ(E) ⌣ x^{n-i} = 0` in the even integral cohomology ring of the projective

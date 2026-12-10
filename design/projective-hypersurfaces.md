@@ -633,11 +633,10 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
 
 - `two_mul_surfaceGenus`: `2 * (TauCeti.surfaceGenus X : ℤ) = (d - 1) * (d - 2)`,
   the example of *Adjunction formula*, with the line Milestone: *Adjunction
-  formula*. From $\chi(X)=d(3-d)$ (`eulerChar_eq`), which is even and at most
-  $2$, Tau Ceti's `RiemannSurface.eulerChar_eq_two_sub_two_mul_genus_iff`
+  formula*. From $\chi(X)=d(3-d)$ (`eulerChar_eq`), Tau Ceti's
+  `HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus`
   and `HomologicalOrientation.genus_eq_surfaceGenus`, the curve being
-  connected (`connectedSpace`). No evenness of $b_1$ and no self-intersection
-  number is needed.
+  connected (`connectedSpace`). No self-intersection number is needed.
 
 ## What the part uses
 

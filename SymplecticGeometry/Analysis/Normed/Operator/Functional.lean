@@ -10,6 +10,7 @@ import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Normed.Operator.NormedSpace
 import Mathlib.Tactic.Positivity
 import TauCeti.Analysis.Normed.Group.Basic
+import TauCeti.Analysis.Normed.Module.Dual.Basic
 
 /-!
 # Norm bounds from a lower bound on a real functional
@@ -114,11 +115,7 @@ theorem mul_norm_le_opNorm_of_mul_le_apply (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2
     c * ‖v‖ ≤ ‖ℓ‖ := by
   rcases le_or_gt c 0 with hc | hc
   · nlinarith [norm_nonneg v, norm_nonneg ℓ]
-  have h1 : ℓ v ≤ ‖ℓ‖ * ‖v‖ := (le_abs_self _).trans (ℓ.le_opNorm v)
-  rcases (norm_nonneg v).eq_or_lt with h0 | h0
-  · rw [← h0, mul_zero]; exact norm_nonneg ℓ
-  · refine le_of_mul_le_mul_right ?_ h0
-    nlinarith [sq_nonneg ‖ℓ‖]
+  exact mul_norm_le_norm_of_mul_sq_le (by nlinarith [sq_nonneg ‖ℓ‖])
 
 /-- If `c (‖v‖² + ‖ℓ‖²) ≤ ℓ v`, then `c ‖ℓ‖ ≤ ‖v‖`. -/
 theorem mul_opNorm_le_norm_of_mul_le_apply (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) :
