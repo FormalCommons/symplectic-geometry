@@ -92,8 +92,7 @@ theorem mpullback_smul_areaForm (g : Circle) :
     SmoothForm.mpullback (fun v : PowerModel k ↦ g • v)
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g)
         (areaForm (ContinuousMonoidHom.id Circle ^ k)) =
-        areaForm (ContinuousMonoidHom.id Circle ^ k) :=
-by
+        areaForm (ContinuousMonoidHom.id Circle ^ k) := by
   rw [areaForm_def]
   exact (imInnerSymplecticForm (PowerModel k)).mpullback_smul_constSmooth (𝓡 1)
     (imInnerSymplecticForm_smul_smul g)

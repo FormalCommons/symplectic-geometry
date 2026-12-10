@@ -33,8 +33,9 @@ that action, are in `Geometry/Symplectic/AsymptoticallyHolomorphic/Power/MomentM
 
 ## References
 
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Chapter 5
-  (Hamiltonian circle actions and their moment maps) and §6.3 (Weinstein's construction).
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.1
+  (the standard symplectic form `ω₀ = Σ dxⱼ ∧ dyⱼ` on `ℝ²ⁿ`; the area form is `ω₀` for `n = 1`,
+  through `ℂ = ℝ²`).
 -/
 
 public section
