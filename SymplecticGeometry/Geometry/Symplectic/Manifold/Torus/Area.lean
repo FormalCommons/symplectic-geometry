@@ -140,12 +140,12 @@ theorem integralTopForm_torusSymplecticForm :
     (SmoothForm.mpullback Prod.snd contMDiff_snd (AddCircle.timeForm b)) with hW
   have h1 : SmoothForm.mpullback Φ hΦ (torusTimeForm p (.inl ())) =
       SmoothForm.mpullback Prod.fst contMDiff_fst (AddCircle.timeForm a) := by
-    rw [torusTimeForm_def, ← LinearMap.comp_apply, ← SmoothForm.mpullback_comp]
+    rw [torusTimeForm_def, SmoothForm.mpullback_mpullback]
     exact SmoothForm.mpullback_congr _ _
       (funext (addCircleProdHomeomorphTorus_apply_inl p)) _
   have h2 : SmoothForm.mpullback Φ hΦ (torusTimeForm p (.inr ())) =
       SmoothForm.mpullback Prod.snd contMDiff_snd (AddCircle.timeForm b) := by
-    rw [torusTimeForm_def, ← LinearMap.comp_apply, ← SmoothForm.mpullback_comp]
+    rw [torusTimeForm_def, SmoothForm.mpullback_mpullback]
     exact SmoothForm.mpullback_congr _ _
       (funext (addCircleProdHomeomorphTorus_apply_inr p)) _
   have hpull : SmoothForm.mpullback Φ hΦ (torusSymplecticForm p) = W := by

@@ -486,7 +486,7 @@ theorem mk_mpullback_eq {γ : ℝ → B} {Φ : ℝ × F → M}
       SmoothForm.mpullback g g.contMDiff (SmoothForm.mpullback j hj α) := by
     rw [← SmoothForm.mpullback_congr (hj.comp g.contMDiff) _
       (hΦ.fiberInclusionMap_comp_diffeomorph t (γ t) hb),
-      SmoothForm.mpullback_comp _ _ g.contMDiff hj, LinearMap.comp_apply]
+      ← SmoothForm.mpullback_mpullback _ _ g.contMDiff hj]
   refine ⟨hpb ▸ SmoothForm.mpullback_mem_closedForms g g.contMDiff hαb, ?_⟩
   rw [← deRhamCohomology.map_mk_eq_mk_of_mpullback_eq g.contMDiff (α := ⟨_, hαb⟩) hpb.symm, hcb]
   -- The fibre class at `γ t` is computed along the curve `u ↦ γ (t - t u)` back to `γ 0`.
