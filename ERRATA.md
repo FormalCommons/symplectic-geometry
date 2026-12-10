@@ -309,6 +309,36 @@ Each entry has this form:
     They are a record, not work left for this milestone.
 - **Issue:** #14637, #14655, #15090.
 
+### McDuff–Salamon's induction on the dimension of the core is not used
+
+- **Kind:** `difference`.
+- **Where:** McDuffSalamon2017, Lemma 7.3.2, the induction on $m$, for
+  `atlas/constructing-symplectic-manifolds.md`, *Relative extension of
+  exact symplectic forms over a handle core*.
+- **Difference:** the source proves the case of a one-dimensional core and
+  only sketches an induction on the dimension $m$ of the core, as the plan
+  notes. The design could not complete the sketch and gave it up
+  (`design/symplectic-h-principle.md`, Decision 2 and the section on
+  `HandleCore.lean`): applying a lower case to a splitting of the core gives
+  a homotopy fixed only near the faces of the smaller core, so it moves the
+  form near the other attaching faces; and the formula along the fibres with
+  which the library proves the case $m=1$
+  (`exists_homotopy_exact_of_closed_near_attaching_fin_one`,
+  `Geometry/Symplectic/HPrinciple/HandleCore/OneDimensional.lean`) keeps the
+  pullback of the restriction of $\tau$ to the core, which vanishes when
+  $m=1$ but need not be small when $m>1$. Neither
+  is shown to be an error of the source, whose induction may be completed
+  in another way. The library proves every $m$ at once by holonomic
+  approximation near the core and compression of the cube, after
+  Eliashberg–Mishachev's argument (EliashbergMishachev2002, §10.2):
+  `exists_homotopy_exact_of_exact_near_attaching` and the milestone
+  `exists_homotopy_exact_of_forall_exact_near_attaching`
+  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`).
+- **Compared with:** the plan's account of the source, and the design's
+  (`design/symplectic-h-principle.md`, the section on `HandleCore.lean`);
+  McDuffSalamon2017 was not read.
+- **Issue:** #16186.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
@@ -424,12 +454,43 @@ Each entry has this form:
   integration.
 - **Issue:** #8166.
 
+### The handle-core lemma is stated for forms on the whole model space
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Relative
+  extension of exact symplectic forms over a handle core*.
+- **Difference:** in the plan the forms $\tau_\lambda$ live on the cube
+  $I^{2n}$, so exactness near the attaching faces means exactness on a
+  neighbourhood of $(\partial I^m)\times I^{2n-m}$ inside the cube, and the
+  relative clause is about parameters at which $\tau_\lambda$ is exact on
+  the cube. The milestone
+  `exists_homotopy_exact_of_forall_exact_near_attaching`
+  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`) takes forms on all of
+  $D=\mathbb R^m\times\mathbb R^k$ (`design/symplectic-h-principle.md`,
+  Decision 2, so that no form on a subset is needed). Its hypothesis asks
+  each $\tau_\lambda$, $\lambda\in K$, to have a primitive on a
+  neighbourhood of the attaching faces in $D$, and its relative clause
+  applies at parameters where $\tau_\lambda$ has a primitive on a
+  neighbourhood of the cube in $D$. Both ask the form to be closed a little
+  outside the cube, which the plan does not; in exchange the conclusions
+  hold on neighbourhoods in $D$ and the end form is exact on all of $D$. To
+  apply the library's statement to a family given on the cube, one has to
+  extend it to $D$ so that the extension stays exact near the faces, and
+  near the cube at the parameters of the relative clause. The library
+  proves no lemma that makes such an extension, so for a family given only
+  on the cube, or exact only on the cube itself, the two statements are
+  not comparable.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose Lemma 7.3.2
+  the plan cites, was not read.
+- **Issue:** #16186.
+
 ### The parametric h-principle on open manifolds is a weak equivalence
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Gromov's
   h-principle for symplectic forms on open manifolds*, its parametric
   statement.
-- **Error:** the page asks for the inclusion of the symplectic forms in a
+- **Difference:** the page asks for the inclusion of the symplectic forms in a
   class $a$ into the nondegenerate two-forms, both in the compact-open
   $C^\infty$ topology, to be a homotopy equivalence. The proofs in the
   sources give a weak homotopy equivalence: they deform families over a
@@ -438,19 +499,51 @@ Each entry has this form:
   §2.1 and Theorem 2.1.2; M. Bertelson, *A h-principle for open relations
   invariant under foliated isotopies*, arXiv:math/0011045, Theorem 8.2,
   for a prescribed class). A weak equivalence between spaces of CW type is
-  a homotopy equivalence, but when $M$ has infinitely many components, or
-  is connected of infinite type, neither space need have CW type
-  (`design/symplectic-h-principle.md`, Decision 5), and the step from the
-  weak to the genuine equivalence is missing. No counterexample is known;
-  for a connected open $M$ of infinite type the genuine equivalence is an
-  open question.
-- **Fix:** the library proves the weak homotopy equivalence for every open
-  $M$, `isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass`, which
-  carries the milestone line, and, as a corollary, the homotopy equivalence
-  for an $M$ each of whose components compresses into a compact set,
-  `exists_homotopyEquiv_symplecticFormsInClass` (both in
-  `Geometry/Symplectic/HPrinciple/Parametric.lean`).
+  a homotopy equivalence, but when a component of $M$ does not compress
+  into a compact set, as for a connected $M$ of infinite type, neither
+  space need have CW type (`design/symplectic-h-principle.md`, Decision 5),
+  and the step from the weak to the genuine equivalence is missing there.
+  No counterexample is known; for a connected open $M$ of infinite type the
+  genuine equivalence is an open question. The expert group ruled on #3898
+  that the parametric statement is to be read as a weak homotopy
+  equivalence. The library proves the weak homotopy equivalence for every
+  open $M$, `isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass`,
+  which carries the milestone line, and, as a corollary, the homotopy
+  equivalence for an $M$ each of whose components compresses into a
+  compact set, `exists_homotopyEquiv_symplecticFormsInClass` (both in
+  `Geometry/Symplectic/HPrinciple/Parametric.lean`). That corollary allows
+  infinitely many components, so only a component that does not compress,
+  such as one of infinite type, is left open.
+- **Compared with:** the plan, and the account of the two arXiv papers
+  above that the expert group gave on #3898; EliashbergMishachev2002,
+  which the plan cites for the parametric statement, was not read.
 - **Issue:** #3898.
+
+### The path statement on open manifolds keeps the regularity of the path
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Gromov's
+  h-principle for symplectic forms on open manifolds*, the assertion on
+  paths.
+- **Difference:** by the plan, a path of nondegenerate two-forms between
+  two symplectic forms of class $a$ can be replaced by a smooth one that
+  stays among the symplectic forms of that class; the plan does not say how
+  regular the given path is. The library proves two versions
+  (`Geometry/Symplectic/HPrinciple/OpenManifold.lean`). For a given path
+  that is a smooth family over $[0,1]$ it gives a smooth path of
+  symplectic forms in the class,
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_isSmoothFamily_isSymplectic_of_homotopy`.
+  For a given path that is only continuous in the compact-open $C^\infty$
+  topology (the frame topology) it gives a path among the symplectic forms
+  of the class that is again only continuous in that topology,
+  `SymplecticGeometry.joinedIn_symplecticFormsInClass_of_joined`. So if
+  the plan's given path is meant to be continuous, the library does not
+  show that the new path can be taken smooth. The plan can be read both
+  ways; with a smooth given path, the first version is the plan's
+  statement.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose Theorem 7.3.1
+  the plan cites, was not read.
+- **Issue:** #16186.
 
 ### The pointwise connected-sum obstruction in dimension zero
 
