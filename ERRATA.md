@@ -2561,6 +2561,223 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` (version 2.2, November 2017).
 - **Issue:** #16179.
 
+### Cieliebak–Eliashberg's Corollary 12.13 as the standard handle at one critical point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Corollary 12.13 (p. 264 of
+  the authors' version).
+- **Difference:** the book deduces from Proposition 12.12 that a Weinstein
+  structure with hyperbolic and embryonic critical points is homotopic to
+  one that is Stein, near all its critical points, for a complex structure
+  given in advance. The theorem that `Handle/Homotopy/CriticalPoint.lean`
+  calls Corollary 12.13,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`,
+  treats one nondegenerate critical point `p`: with the form fixed, it ends
+  at `modelHandleField k m` and `f p + modelHandle k m a b`, read near `p`
+  through a chart in which `ω` is constant and a linear isomorphism with
+  `ℂᵏ × ℂᵐ`. It says nothing of a complex structure, which it neither takes
+  as data nor shows the end to be Stein for; the point model is made Stein
+  in `Handle/SteinGerm.lean`, for the route of Proposition 13.12. Neither
+  the library nor `design/stein-weinstein.md` has the corollary at all
+  critical points at once, nor its embryonic case (see *Cieliebak–Eliashberg's
+  Proposition 12.12 only at nondegenerate critical points*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.12 and Corollary 12.13.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Lemma 12.9 only at a point and along a disc
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.3, Lemma 12.9 (p. 260–261 of
+  the authors' version).
+- **Difference:** the book's lemma takes an isotropic submanifold `L`,
+  possibly with boundary, a compact `K ⊆ L`, and two Liouville fields `X`
+  and `X_loc` tangent to `L` and gradient-like for a function that is
+  transversely nondegenerate along `L`; it gives Liouville fields `X_t`,
+  tangent to `L` and gradient-like, equal to `X` off `V_loc` and on
+  `L ∩ {X_loc = X}`, and equal to `(1 - t) X + t X_loc` near `K` for every
+  `t`. The library proves two cases, both with a fixed function, in
+  `Handle/Homotopy/LiouvilleField.lean`:
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`, for `L`
+  a point `p` that is a nondegenerate critical point or the centre of a
+  birth–death chart, and
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall`,
+  for a disc on whose points the two fields already agree. Both end at
+  `X_loc` near `K` only at time `1`; they do not say that the fields
+  between are the segment from `X` to `X_loc` near `K`, nor that they stay
+  tangent to a submanifold. The lemma for an isotropic submanifold of
+  positive dimension on which the fields differ is neither in the library
+  nor in `design/stein-weinstein.md`: the steps that the book takes with it
+  (in Propositions 12.12 and 12.14) are taken there by other routes. That
+  one step suffices at a point, where the book takes several small ones, is
+  a different proof and not a difference of statement.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.9 and its proof.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 11.9 for the stable space only
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.3, Proposition 11.9 (p. 241–242
+  of the authors' version).
+- **Difference:** the book's proposition holds at any zero `p` of a
+  Liouville field, possibly degenerate: (a) the sum `E⁻ ⊕ E⁰` of the stable
+  and centre spaces at `p` is isotropic, (b) the local stable manifold is
+  isotropic, (c) the local unstable manifold is coisotropic, and (d) at an
+  embryonic zero the extended stable manifold is isotropic. The library,
+  citing (a) and (b) in `Handle/Linearization.lean` and
+  `Handle/StableDisc.lean`, has the isotropy of the stable space `E⁻` at
+  any zero (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`,
+  `Geometry/Symplectic/Liouville/VectorField.lean`),
+  the index bound `IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`, and
+  the isotropy of the stable set of a nondegenerate critical point of a
+  Weinstein structure
+  (`IsWeinsteinStructure.mpullback_eq_zero_of_range_subset_stableSet`).
+  The centre space in (a), part (b) at a degenerate zero, and parts (c) and
+  (d) are neither in the library nor in `design/stein-weinstein.md`, which
+  leaves out the stable sets of birth–death points (see
+  *Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical
+  points*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 11.9.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical points
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Proposition 12.12, its
+  embryonic case, with Lemma 9.35 (p. 193), Definition 11.10 and
+  Remark 11.11 (ii) (p. 243 of the authors' version).
+- **Difference:** the book proves the local normal form at a hyperbolic and
+  at an embryonic (birth–death) critical point. The library has only the
+  hyperbolic case
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`,
+  `Handle/Homotopy/CriticalPoint.lean`). The embryonic case, and the
+  stable half-discs of Lemma 9.35 that its proof uses, are neither in the
+  library nor in `design/stein-weinstein.md` (issue 18g of that design):
+  the half-disc is a centre-stable manifold of a degenerate zero, which
+  neither Mathlib nor Tau Ceti provides. The book's Weinstein structures
+  are Morse (Definition 11.10), with birth–death points allowed only along
+  homotopies (Remark 11.11 (ii)), while `IsWeinsteinStructure`
+  (`Weinstein/Basic.lean`) allows them in every structure. The library
+  removes them instead, with the form fixed, by perturbing the field and
+  the function near each one
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`
+  and `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse`,
+  `Handle/Homotopy/BirthDeath.lean`), a step that the book does not need.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 9.35, Definition 11.10,
+  Remark 11.11, Proposition 12.12 and its proof.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.12 without its clause on the stable manifold
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.4, Proposition 12.12,
+  hyperbolic case, conclusions (ii) and (iv) and the clause on a fixed
+  function (p. 264 of the authors' version).
+- **Difference:** besides what the library states, the book's proposition
+  says (ii) that `X_t` has a unique zero in `V_loc`, at `p`, and that it is
+  hyperbolic; (iv) that if `X_loc` and `X` have the same stable manifold of
+  `p`, then so has every `X_t`; and that the function can be kept fixed
+  whenever `φ_loc = φ`, independently of the form.
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`
+  (`Handle/Homotopy/CriticalPoint.lean`) states that `p` is the only zero of
+  each `X t` in `U`, given that it is the only zero of `X` there, but not
+  that it is hyperbolic; it has no clause on stable manifolds; and it has
+  no clause on a fixed function. Only its fixed-form version,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`,
+  keeps the function when `f' = f` on `U`, so a local structure with
+  another form and the same function is reached with the function fixed
+  neither in the library nor in `design/stein-weinstein.md`. (The
+  hypothesis that `p` is the only zero of `X` in `U` is implicit in the
+  book: its (ii) at `t = 0` says so of `V_loc`.)
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.12 and its proof.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 12.14 with agreement near the critical point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.5, Proposition 12.14 (p. 265 of
+  the authors' version).
+- **Difference:** the book asks the local structure to coincide with
+  `(ω, X, φ)` on the disc `Δ` and near `∂Δ`, and gives a homotopy that
+  stays equal to `(ω, X, φ)` outside `V_loc` and on the whole region where
+  the two structures agree. The library's
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
+  (`Handle/Homotopy/StableDisc.lean`) also asks them to agree on an open
+  set `N` containing `p`, which the book does not; it keeps the homotopy
+  fixed off a compact subset of `U`, near `ι '' sphere 0 1`, near `p` and
+  near a given compact `L ⊆ N`, but not on the rest of the set where the
+  two structures agree. The proof of Proposition 13.12 uses the
+  proposition only after Corollary 12.13 has made the structure standard
+  near `p`, so the extra hypothesis holds there. On the forms the library
+  asks less than the book: equal pullbacks along the disc, and every form
+  of the segment from `ω` to `ω_loc` nondegenerate at the points of `Δ`;
+  both hold when the forms agree at the points of `Δ`. So it does without
+  the isotropic neighbourhood theorem with which the book's proof begins,
+  and without Lemma 12.8.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 12.14 and its proof, and the
+  proof of Proposition 13.12.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 9.19 and §11.4 inside one Weinstein manifold
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §9.4, Proposition 9.19 (p. 198 of
+  the authors' version), Definition 11.10 (Weinstein cobordisms) and the
+  reading of Lemma 11.13 in §11.4 (p. 244) as a handle decomposition.
+- **Difference:** the book's Weinstein cobordisms are compact manifolds
+  with boundary; Proposition 9.19 gives, in a flow box, a diffeotopy that
+  preserves the trajectories, is the identity near the boundary and near
+  the skeleton, and pushes a regular sublevel into a given neighbourhood of
+  the lower boundary and the skeleton; and §11.4 reads regular sublevels as
+  a handle decomposition, with no numbered statement. The library's
+  `IsWeinsteinCobordism` (`Handle/Cobordism.lean`) is the region between
+  two regular levels of a Weinstein structure on a boundaryless manifold,
+  so it covers only the cobordisms cut out of a Weinstein manifold: in
+  positive dimension, only those whose lower boundary bounds a Weinstein
+  domain. The attachment theorem,
+  `IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq`
+  (`Handle/Attachment.lean`), moves along the orbits, by a diffeomorphism
+  of the whole manifold that fixes `{f ≤ a}`, any sublevel `{g ≤ 0}` around
+  the lower domain and the stable sets onto `{f ≤ b}`. It fixes the stable
+  sets pointwise, where Proposition 9.19 fixes a neighbourhood of the
+  skeleton, so it is not comparable with that proposition. No handle is
+  glued to a domain, and no framing is taken; the converse of
+  *Passage between Stein and Weinstein structures* builds no new manifold.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Proposition 9.19, Definition 11.10,
+  Lemma 11.13 and the discussion after it.
+- **Issue:** #16359.
+
+### Cieliebak–Eliashberg's Proposition 9.23 (a) only for Weinstein structures and Lyapunov functions
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §9.5, Proposition 9.23 (p. 200 of
+  the authors' version).
+- **Difference:** part (a) of the book's proposition holds for any vector
+  field `X` with a hyperbolic or embryonic zero `p` and for weak Lyapunov
+  functions: those whose critical points are the zeros of `X` and that
+  increase along `X` elsewhere. The library's
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`
+  (`Handle/Homotopy/Function.lean`) takes the field of a Weinstein
+  structure and a critical point of its function, and asks `X` to be
+  gradient-like, in the sense of (9.9), for the new function near `p`; it
+  gives a homotopy of functions for which `X` is gradient-like. So a weak
+  Lyapunov function is neither taken nor produced, and other fields are
+  not covered. Part (b), for families through a birth or death point, is
+  neither in the library nor in `design/stein-weinstein.md`.
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`,
+  the version along a disc, follows the book's proof of part (a) and is
+  not a numbered result of the book.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3, the definitions of (weak) Lyapunov
+  functions, and Proposition 9.23 with its proof.
+- **Issue:** #16359.
+
 ### Constants of the quadratic shape need a small γ
 
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
@@ -2796,6 +3013,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The local normal form needs forms of the same orientation
 
+- **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, Proposition 12.12 (hyperbolic case), in the form that issue 18d of
   `design/stein-weinstein.md` gave it.
@@ -2817,6 +3035,13 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_modelHandle_nhds`)
   and of `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`.
   The counterexample is recorded in the theorem's docstring.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the authors'
+  version at the `url` of `references.bib`: Proposition 12.12 (p. 264) and
+  its proof. The book's statement has no orientation condition either: it
+  asks of `ω_loc` only that it be symplectic near `p`, so the example above
+  is also a counterexample to the book's hyperbolic case. The proof's first
+  step, which moves `ω_loc` onto `ω` near `p` by Darboux's theorem and a
+  diffeotopy, is where the condition is needed.
 - **Issue:** #8720.
 
 ### The lower bound on the quadratic part in Lemma 4.32 (b)

@@ -579,7 +579,8 @@ These data are bundled as a `SymplecticGeometry.StableDiscHomotopy ω X f p ι U
 
 This is Proposition 12.14 of [CieliebakEliashberg2012], in the form in which the proof of its
 Proposition 13.12 uses it: the book does not ask that the structures agree near `p`, but that
-proof only applies it to local structures that do. -/
+proof only applies it to local structures that do. The book also keeps the homotopy fixed on the
+whole set where the two structures agree, and this theorem only near `L`, `p` and the sphere. -/
 theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     (hW : IsWeinsteinStructure ω X f) {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
