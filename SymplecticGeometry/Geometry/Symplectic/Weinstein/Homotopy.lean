@@ -36,8 +36,9 @@ homotopic* when one Weinstein homotopy joins them; this relation is reflexive an
 it is not claimed here to be transitive. Cieliebak–Eliashberg's Theorem 1.1 uses the relation of
 their Definition 11.19, which differs in two ways: a Weinstein homotopy on a manifold may be a
 composition of finitely many families with a barrier each, so their relation is transitive; and
-on a cobordism, birth–death points occur only at finitely many isolated times, while here every
-member may have them.
+each member satisfies the gradient-like condition (9.9) with a constant `δ`, while
+`SymplecticGeometry.IsGradientLike` lets `δ` be a positive continuous function (see the entry
+*Cieliebak–Eliashberg's gradient-like condition with a constant* in `ERRATA.md`).
 
 ## Main declarations
 

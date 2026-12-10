@@ -1839,30 +1839,29 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   barriers agree at the seam; the library does not claim that the
   relation is transitive.
 
-  The two notions also treat degenerate functions differently. On a
-  cobordism, the paragraph after Definition 11.19 asks, through Smale
-  homotopies (Definition 9.32), that $\varphi_t$ be Morse except at
-  finitely many times, at each of which it has a single birth–death point
-  whose value no other critical point shares. The library's
-  `IsWeinsteinHomotopy` asks only that each member be an
-  `IsWeinsteinStructure`, whose function is generalized Morse, so it
-  allows birth–death points at every time; for instance
-  `IsWeinsteinHomotopy.refl` of a structure with a birth–death point (the
-  library's structures allow them, see the module docstring of
-  `Geometry/Symplectic/Weinstein/Basic.lean` and *Cieliebak–Eliashberg's
-  Theorem 13.9 without its fixed function*) is a homotopy of the library
-  and not one of the book's. The book's formulation on a manifold, by
-  exhaustions, asks of each $\varphi_t$ only that its critical points be
-  Morse or birth–death, as the library does. So neither notion contains
-  the other: the library's has one barrier where the book's may have
-  several, and may have more degenerate times than the book allows on a
-  cobordism. A library homotopy whose birth–death times are finite and
-  separated as in Definition 9.32 is a Weinstein homotopy of the book,
-  and a Weinstein homotopy of the book is a chain of finitely many library
-  homotopies, each starting where the one before ends. The members of
-  both are also Weinstein structures in two different senses, as
-  *Cieliebak–Eliashberg's gradient-like condition with a constant* says.
-  The milestone's theorem
+  On a manifold, the two notions ask the same of the critical points of
+  each member: the book's formulation by exhaustions asks of each
+  $\varphi_t$ only that its critical points be Morse or birth–death, and
+  the library's `IsWeinsteinHomotopy` asks that each member be an
+  `IsWeinsteinStructure`, whose function is generalized Morse (see the
+  module docstring of `Geometry/Symplectic/Weinstein/Basic.lean` and
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*). The
+  finitely many separated birth–death times of Smale homotopies
+  (Definition 9.32) are asked only on a cobordism; at most, the
+  description of a simple homotopy through Smale homotopies could be
+  read as such a condition on each piece between two consecutive levels.
+  The members differ instead in the gradient-like condition: each member
+  of a homotopy of the book satisfies (9.9) with a constant $\delta$,
+  while `IsGradientLike` lets $\delta$ be a positive continuous function,
+  as *Cieliebak–Eliashberg's gradient-like condition with a constant*
+  says. So neither notion contains the other: the book's has several
+  barriers where the library's has one, and the library's allows members
+  that meet (9.9) with no constant $\delta$. A library homotopy whose
+  members all satisfy (9.9) with a constant $\delta$, for instance one
+  whose members each have finitely many critical points, is a Weinstein
+  homotopy of the book, and a Weinstein homotopy of the book is a chain
+  of finitely many library homotopies, each starting where the one
+  before ends. The milestone's theorem
   `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
   (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
   homotopy exists in the library's sense, so its conclusion is not

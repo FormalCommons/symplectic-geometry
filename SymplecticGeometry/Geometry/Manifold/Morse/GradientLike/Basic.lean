@@ -27,9 +27,11 @@ continuous function `δ > 0`,
 
 `δ x * (g x (X x) (X x) + ‖grad f x‖ ^ 2) ≤ df_x (X x)` for every `x`,
 
-where the gradient and its norm are those of `g`. This is the quantitative condition of
-McDuff–Salamon, Definition 7.4.5, and of Cieliebak–Eliashberg, the one with which Weinstein
-structures are defined. It makes `f` increase strictly along `X` away from the critical points of
+where the gradient and its norm are those of `g`. This is the quantitative condition with which
+Weinstein structures are defined, after McDuff–Salamon, Definition 7.4.5, and Cieliebak–Eliashberg,
+(9.9). Cieliebak–Eliashberg ask for a constant `δ` where this definition allows a positive
+continuous function; the two conditions agree on compact sets, and can differ when `X` has
+infinitely many zeros. It makes `f` increase strictly along `X` away from the critical points of
 `f`, and makes the zeros of `X` exactly these critical points.
 
 This file holds the definition and its global API. The local version `IsGradientLikeAt` and the
