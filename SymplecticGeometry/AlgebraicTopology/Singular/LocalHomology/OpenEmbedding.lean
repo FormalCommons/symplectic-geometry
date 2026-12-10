@@ -18,8 +18,7 @@ of a point.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
-shows that these isomorphisms are natural along a commuting square `h ∘ ι = ι' ∘ φ` in which
-`ι`, `ι'` and `φ` are open embeddings and `h` is any continuous map.
+shows that it carries the class of the point `x` to the class of `j x`.
 
 For an open partial homeomorphism `c : M → Q` and a point `x` of its source, the local homology
 of `M` at `x` can be read in `c`: in the source of `c` first, through the inverse of
@@ -33,9 +32,6 @@ of `M` at `x` can be read in `c`: in the source of `c` first, through the invers
 
 ## Main results
 
-* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom`: along
-  such a square, the isomorphism for `ι` followed by the map induced by `h` is the isomorphism
-  for `φ` followed by the isomorphism for `ι'`.
 * `TauCeti.localHomologyPointClass_comp_localHomologyIsoOfIsOpenEmbedding_hom`: the isomorphism
   at a point carries the class of the point to the class of its image.
 * `Topology.IsOpenEmbedding.injective_localHomologyMap`: with coefficients in a module, the
@@ -83,25 +79,7 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
 end Excision
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
-  {X M X' M' : Type w} [TopologicalSpace X] [TopologicalSpace M] [TopologicalSpace X']
-  [TopologicalSpace M'] [T1Space X] [T1Space X'] [T1Space M']
-
-/-- **Naturality of the local isomorphisms of open embeddings.** Let `ι : M → X`,
-`ι' : M' → X'` and `φ : M → M'` be open embeddings and `h : X → X'` a continuous map with
-`h ∘ ι = ι' ∘ φ`. Then the identification of `Hₖ(M, M ∖ {x})` with `Hₖ(X, X ∖ {ι x})` followed
-by the map induced by `h` is the identification with `Hₖ(M', M' ∖ {φ x})` followed by the
-identification with `Hₖ(X', X' ∖ {ι' (φ x)})`. -/
-@[reassoc]
-lemma localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_eq_hom_comp_hom {ι : M → X}
-    {ι' : M' → X'} {φ : M → M'} (hι : IsOpenEmbedding ι) (hι' : IsOpenEmbedding ι')
-    (hφ : IsOpenEmbedding φ)
-    (h : C(X, X')) (hsq : h ∘ ι = ι' ∘ φ) (x : M) (hx : h ⁻¹' {ι' (φ x)} ⊆ {ι x}) (k : ℕ) :
-    (localHomologyIsoOfIsOpenEmbedding R hι x k).hom ≫ localHomologyMap R h hx k =
-      (localHomologyIsoOfIsOpenEmbedding R hφ x k).hom ≫
-        (localHomologyIsoOfIsOpenEmbedding R hι' (φ x) k).hom := by
-  simp only [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp]
-  congr 1
-  exact ContinuousMap.ext fun y ↦ congrFun hsq y
+  {X M : Type w} [TopologicalSpace X] [TopologicalSpace M] [T1Space X]
 
 /-- The identification `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the local homology of `M`
 at `x` with that of `X` at `ι x` carries the class of the point `x` to the class of `ι x`. -/

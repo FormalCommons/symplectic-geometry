@@ -11,6 +11,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.CompatibleForm
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Lie.Functor
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
+import TauCeti.Geometry.Lie.MaurerCartan
 import SymplecticGeometry.Analysis.RCLike.Basic
 import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 import TauCeti.LinearAlgebra.Projection
@@ -264,13 +265,15 @@ theorem im_mfderiv_inv_mul_mfderiv_toHom_comp {EN : Type*} [NormedAddCommGroup E
     C.im (mfderiv IC IC ((C.toHom (f z))⁻¹ * ·) (C.toHom (f z))
       (mfderiv IN IC (C.toHom ∘ f) z w)) = 0 := by
   have hc := mfderiv_comp_apply z ((C.toHom.contMDiff_toFun.mdifferentiable (by simp)) (f z)) hf w
-  have h0 (ξ : GroupLieAlgebra I G) : C.im (C.toHom.groupLieAlgebraLieHom ξ) = 0 := by
-    rw [← lieMap_def, im_lieMap]
+  have h0 (ξ : GroupLieAlgebra I G) : C.im (C.toHom.toMonoidHom.groupLieAlgebraMap I IC ξ) = 0 := by
+    rw [← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, ← lieMap_def, im_lieMap]
+  have hθ := C.toHom.leftMaurerCartanForm_apply_mfderiv (f z) (mfderiv IN I f z w)
+  rw [TauCeti.leftMaurerCartanForm_apply, TauCeti.leftMaurerCartanForm_apply] at hθ
   -- `rw` cannot rewrite under `C.im` here: its argument has type
   -- `TangentSpace IC ((C.toHom (f z))⁻¹ * C.toHom (f z))`, which is `GroupLieAlgebra IC Gc` only
   -- up to unfolding, so the equalities are chained as terms.
   exact (congrArg (fun v ↦ C.im (mfderiv IC IC ((C.toHom (f z))⁻¹ * ·) (C.toHom (f z)) v)) hc).trans
-    ((congrArg C.im (C.toHom.mfderiv_inv_mul_mfderiv (f z) (mfderiv IN I f z w))).trans (h0 _))
+    ((congrArg C.im hθ).trans (h0 _))
 
 /-- Every element of the Lie algebra of `Gc` is `lieMap (re x) + cplx (lieMap (im x))`. -/
 theorem lieMap_re_add_cplx_lieMap_im (x : GroupLieAlgebra IC Gc) :

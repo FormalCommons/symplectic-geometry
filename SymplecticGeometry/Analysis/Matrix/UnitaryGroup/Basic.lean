@@ -9,25 +9,23 @@ public import TauCeti.Analysis.Matrix.UnitaryGroup.Torus
 public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.Basic
 
 /-!
-# The determinant of the unitary group and a section of it
+# The determinant of the unitary group under block embedding and reindexing
 
 Facts about Tau Ceti's determinant `Matrix.UnitaryGroup.detCircle : U(ι) → S¹` on the complex
 unitary group `U(ι) = Matrix.unitaryGroup ι ℂ`: it is unchanged by the block embedding
-`B ↦ diag(1, B)` and by reindexing, and it has a continuous homomorphic section
-`z ↦ diag(1, …, z, …, 1)`, with `z` in a chosen position `i₀`.
+`B ↦ diag(1, B)` and by reindexing.
 
-The continuous retraction of `U(ι)` onto the special unitary group
-`SU(ι) = Matrix.specialUnitaryGroup ι ℂ`, `A ↦ A · diag(1, …, star (det A), …, 1)`, is Tau Ceti's
+The section `z ↦ diag(1, …, z, …, 1)` of the determinant is Tau Ceti's
+`Matrix.UnitaryGroup.diagonalCircleSmoothHom`, and the continuous retraction of `U(ι)` onto the
+special unitary group `SU(ι) = Matrix.specialUnitaryGroup ι ℂ`,
+`A ↦ A · diag(1, …, star (det A), …, 1)`, is Tau Ceti's
 `Matrix.UnitaryGroup.toSpecialUnitaryAt`, with `Matrix.UnitaryGroup.continuous_toSpecialUnitaryAt`.
-
-## Main definitions
-
-* `Matrix.UnitaryGroup.detSection`: the homomorphism `S¹ → U(ι)`, `z ↦ diag(1, …, z, …, 1)`, a
-  section of `detCircle`.
 
 ## Main results
 
-* `Matrix.UnitaryGroup.detCircle_detSection`: `detSection` is a section of the determinant.
+* `Matrix.UnitaryGroup.detCircle_fromBlocksOne`: the determinant of `diag(1_r, B)` is that of `B`.
+* `Matrix.UnitaryGroup.detCircle_unitaryReindexContinuousMulEquiv`: reindexing does not change
+  the determinant.
 
 ## References
 
@@ -36,8 +34,6 @@ The continuous retraction of `U(ι)` onto the special unitary group
 -/
 
 public section
-
-open TauCeti
 
 namespace Matrix.UnitaryGroup
 
@@ -57,30 +53,6 @@ theorem detCircle_unitaryReindexContinuousMulEquiv {κ : Type*} [Fintype κ] [De
     detCircle (unitaryReindexContinuousMulEquiv ℂ e U) = detCircle U := by
   refine Circle.ext ?_
   rw [coe_detCircle, coe_detCircle, coe_unitaryReindexContinuousMulEquiv_apply, det_reindex_self]
-
-variable (ι) in
-/-- The section `S¹ → U(ι)` of the determinant that sends `z` to the diagonal matrix
-`diag(1, …, z, …, 1)`, with `z` in position `i₀`. -/
-noncomputable def detSection (i₀ : ι) : Circle →* unitaryGroup ι ℂ :=
-  (unitaryTorusHom ι).comp (MonoidHom.mulSingle (fun _ : ι ↦ Circle) i₀)
-
-theorem detSection_apply (i₀ : ι) (z : Circle) :
-    detSection ι i₀ z = unitaryTorusHom ι (Pi.mulSingle i₀ z) :=
-  (rfl)
-
-@[simp]
-theorem coe_detSection (i₀ : ι) (z : Circle) :
-    (detSection ι i₀ z : Matrix ι ι ℂ) =
-      diagonal fun i ↦ ((Pi.mulSingle i₀ z : ι → Circle) i : ℂ) := by
-  rw [detSection_apply, coe_unitaryTorusHom]
-
-theorem continuous_detSection (i₀ : ι) : Continuous (detSection ι i₀) :=
-  continuous_unitaryTorusHom.comp (continuous_mulSingle (A := fun _ : ι ↦ Circle) i₀)
-
-/-- `detSection` is a section of the determinant. -/
-@[simp]
-theorem detCircle_detSection (i₀ : ι) (z : Circle) : detCircle (detSection ι i₀ z) = z := by
-  simp [detSection_apply]
 
 end Matrix.UnitaryGroup
 

@@ -93,7 +93,8 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
     `polarFormulaAt` and `polarEndAt` with their lemmas,
     `contMDiffOn_polarFormulaAt` and `contMDiffOn_polarEndAt`, which go
     through an equivalence of `F` with a Euclidean space; each use of Tau
-    Ceti's `Tames.isUnit_one_sub_mul` (`Geometry/Symplectic/Cayley/Basic.lean`),
+    Ceti's `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`
+    (`Topology/VectorBundle/Complex/Cayley.lean`),
     in the symplectic-to-complex direction of the classification; and
     `Compatible.mem_cayleyPathDomain`, which applies part 9's
     `Compatible.mem_cayleyDomain` in `F` (see *Contractibility and the
@@ -125,10 +126,9 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 | `Geometry/Manifold/VectorBundle/ComplexStructure.lean` | `Bundle.ContMDiffComplexStructure`, its API, transport and topology; the comparison with Tau Ceti on $TM$; pull-back, direct sum and multiplication by `Complex.I` | 1, 2, 20 |
 | `Geometry/Manifold/VectorBundle/Symplectic/Basic.lean` | `Bundle.ContMDiffTwoForm`, nondegeneracy, transport along bundle isomorphisms, the comparison with `TauCeti.SmoothTwoForm`, the flat form `flat` in the bundle of bilinear forms; symplectic isomorphisms and frames; forms of rank two | 3, 19, 27 |
 | `Geometry/Manifold/VectorBundle/Section/Topology.lean` | a section as a $C^n$ map into the total space; continuity of fibrewise maps on section spaces | 4 |
-| `Geometry/Manifold/ContMDiffMap/Chart/CodRestrict.lean` | corestriction of $C^n$ maps to an open subset of the target, continuous for the weak Whitney topology | 4 |
 | `Geometry/Manifold/ContMDiffMap/Chart/Restriction.lean` | ambient chart derivatives of a function that agrees on an open set `U` with a $C^n$ map on `U`, and their convergence as that map converges in the weak Whitney topology on `U` | 4 |
 | `Geometry/Manifold/VectorBundle/Symplectic/ComplexStructure/Basic.lean` | tame and compatible pairs, $\omega_{g,J}$, the metric `Compatible.metric` of a compatible pair, the spaces of forms taming a fixed $J$; $J_{g,\omega}$ and existence; the five lemmas that tie `polarFormulaAt` and `polarEndAt` to these, and the two that tie `flatAt` and `alternatingMapOfBilin` to them | 5, 6, 8, 27 |
-| `Geometry/Manifold/VectorBundle/Cayley.lean` | the Cayley path formula in the endomorphism bundle of a vector bundle: the set `cayleyPathDomain` of the points where the path from a reference endomorphism is defined for every coefficient in $[0,1]$ | 7 |
+| `Topology/VectorBundle/Cayley.lean` | the Cayley path formula in the endomorphism bundle of a vector bundle: the set `cayleyPathDomain` of the points where the path from a reference endomorphism is defined for every coefficient in $[0,1]$ | 7 |
 | `Geometry/Manifold/VectorBundle/Riemannian/PolarEnd.lean` | for a bundle metric `g`, $J_{g,\sigma}$ on the bundle of bilinear forms (`polarFormulaDomain`, `polarFormulaAt` and its smoothness) and $J_{g,\omega_{g,B}}$ on the endomorphism bundle (`compatibleBilinAt`, `polarEndDomain`, `polarEndAt` and its smoothness) | 6, 8 |
 | `Geometry/Manifold/VectorBundle/Riemannian/SectionTopology.lean` | contractibility of the space of bundle metrics | 7 |
 | `Geometry/Manifold/VectorBundle/Symplectic/ComplexStructure/Contractible.lean` | contractibility for a fixed form or structure, continuity of $\omega\mapsto J_{g,\omega}$ and $J\mapsto\omega_{g,J}$, the homotopy equivalence, the second milestone | 7, 8, 27 |
@@ -180,8 +180,7 @@ folder at the same place, so that the two merge upstream.
 
 **Departures from `DESIGN.md`.** Each has its reason, and the overview
 lists each one: #59, #113, #212 and #218 brought it in line with the
-earlier ones, and #276, which planned `CodRestrict.lean`, added that
-file to it.
+earlier ones.
 
 - The overview's `.../Symplectic/ComplexStructure.lean` becomes a folder of
   two files from the start, since its content is more than one file holds.
@@ -189,13 +188,10 @@ file to it.
   `Symplectic/Trivialization.lean`, a file of their own: the local Darboux
   frames and the reduction of the structure group are a topic apart from
   the definitions in `Basic.lean`.
-- `ContMDiffMap/Chart/CodRestrict.lean` is new: it holds a general fact
-  about Tau Ceti's weak Whitney topology that the proof of
-  `continuous_fiberwiseMap` uses (see *Continuity of fibrewise maps*), and
-  sits in the Tau Ceti folder of that topology so that it can merge there.
-  `ContMDiffMap/Chart/Restriction.lean` is new for the same reason: it
-  holds the chart lemmas that the proof of `continuous_toContMDiffMap`
-  uses, and has the path of Tau Ceti's file of the same name, whose lemmas
+- `ContMDiffMap/Chart/Restriction.lean` is new: it holds general facts
+  about Tau Ceti's weak Whitney topology, the chart lemmas that the proof
+  of `continuous_toContMDiffMap` uses (see *Continuity of fibrewise maps*),
+  and has the path of Tau Ceti's file of the same name, whose lemmas
   it generalizes, so that the two can merge. It came with the code of
   issue 4 (#334).
 - Five files are new (`IsManifold/InteriorBoundary.lean`,
@@ -211,11 +207,13 @@ file to it.
   zero set that `Section/Generic.lean` uses holds for any continuous section
   of a topological vector bundle and needs no smooth structure, so it sits
   with the topological bundles.
-- `VectorBundle/Cayley.lean` stands apart from the symplectic files: the
-  set `cayleyPathDomain` that the contractibility
+- `Topology/VectorBundle/Cayley.lean` stands apart from the symplectic
+  files: the set `cayleyPathDomain` that the contractibility
   proofs use mentions no symplectic notion of this part, only Mathlib's
   endomorphism bundle and Tau Ceti's and part 9's linear Cayley formula
-  (and, for one membership lemma, Tau Ceti's linear forms on a fibre).
+  (and, for one membership lemma, Tau Ceti's linear forms on a fibre). It
+  needs no smooth structure either, so it sits with the topological
+  bundles.
 - The contractibility of bundle metrics sits with Tau Ceti's topology on
   metrics, not in a symplectic file, since it mentions only Mathlib and Tau
   Ceti types.
@@ -726,8 +724,9 @@ are the composite `G p ∘ σ s` of
 
 - `σ s : C^n⟮I, U' j; I.prod 𝓘(𝕜, F), N j⟯`, the map `x ↦ ⟨x, s x⟩`
   restricted to `U' j` and corestricted to `N j`, that is
-  `((toContMDiffMap s).restrict (U' j)).codRestrict (N j) _`, with the two
-  helpers below and Tau Ceti's `ContMDiffMap.restrict`; and
+  `((toContMDiffMap s).restrict (U' j)).codRestrictOpens (N j) _`, with the
+  helper below and Tau Ceti's `ContMDiffMap.restrict` and
+  `ContMDiffMap.codRestrictOpens`; and
 - `G p : C^n⟮I.prod 𝓘(𝕜, F), N j; 𝓘(𝕜, F'), F'⟯`, the map
   `v ↦ (e' j ⟨v.proj, Φ p v.proj v.snd⟩).2`, which is jointly $C^n$ on
   `P × N j` by `hΦ` and the smoothness of `e' j` over its base set.
@@ -736,8 +735,9 @@ Then `p ↦ G p` is continuous by Tau Ceti's
 `ContMDiff.continuous_manifoldWeakWhitney`
 (`Geometry/Manifold/ContMDiffMap/Chart/ManifoldFamily.lean`); `s ↦ σ s` by
 `continuous_toContMDiffMap`, Tau Ceti's `ContMDiffMap.continuous_restrict`
-(`.../ContMDiffMap/Chart/Restriction.lean`) and the family form
-`Continuous.codRestrict_manifoldWeakWhitney`; and the
+(`.../ContMDiffMap/Chart/Restriction.lean`) and Tau Ceti's
+`ContMDiffMap.continuous_codRestrictOpens_manifoldWeakWhitney`
+(`.../ContMDiffMap/Chart/Opens.lean`); and the
 composite by Tau Ceti's `ContMDiffMap.continuous_comp_manifoldWeakWhitney`
 (`.../ContMDiffMap/Chart/Comp.lean`). That last lemma assumes local
 compactness of the models of the source (`EB`) and of the middle manifold
@@ -749,7 +749,7 @@ continuity of composition through a middle manifold whose model is not
 locally compact, which neither Tau Ceti nor Mathlib provides; the docstring
 says so.
 
-**The two helpers.** They are general facts about sections and about
+**The helpers.** They are general facts about sections and about
 $C^n$ maps, so they are public and named.
 
 - In `Section/Topology.lean`, namespace `ContMDiffSection`: a section as a
@@ -821,44 +821,10 @@ $C^n$ maps, so they are public and named.
   `ContMDiffMap.iteratedFDerivWithin_eq_restrict_taylorComp` and
   `ContMDiffMap.tendsto_iteratedFDerivWithin_of_restrict`, which are the case
   `g = f.restrict U` of a $C^n$ map `f` on all of `M`, by the same proofs.
-- In `Geometry/Manifold/ContMDiffMap/Chart/CodRestrict.lean`, namespace
-  `ContMDiffMap`, beside Tau Ceti's weak Whitney files: corestriction of a
-  $C^n$ map to an open subset of the target that contains its range.
 
-  ```lean
-  def codRestrict (f : C^n⟮I, M; J, N⟯) (W : Opens N) (h : ∀ x, f x ∈ W) : C^n⟮I, M; J, W⟯
-
-  @[simp] theorem coe_codRestrict_apply (f : C^n⟮I, M; J, N⟯) (W : Opens N)
-      (h : ∀ x, f x ∈ W) (x : M) : (f.codRestrict W h x : N) = f x
-
-  @[simp] theorem val_comp_codRestrict (f : C^n⟮I, M; J, N⟯) (W : Opens N)
-      (h : ∀ x, f x ∈ W) : Subtype.val ∘ f.codRestrict W h = f
-
-  theorem codRestrict_mem_chartJetSet_iff [IsManifold I n M] [IsManifold J n N]
-      (f : C^n⟮I, M; J, N⟯) (W : Opens N) (h : ∀ x, f x ∈ W) (x : M) (y : W) (m : ℕ)
-      (K : Set (extChartAt I x).target) (V : Set (E [×m]→L[𝕜] F)) :
-      f.codRestrict W h ∈ chartJetSet x y m K V ↔ f ∈ chartJetSet x (y : N) m K V
-
-  theorem continuous_codRestrict_manifoldWeakWhitney [IsManifold I n M] [IsManifold J n N]
-      (W : Opens N) :
-      Continuous fun f : {f : C^n⟮I, M; J, N⟯ // ∀ x, f x ∈ W} ↦ f.1.codRestrict W f.2
-
-  theorem _root_.Continuous.codRestrict_manifoldWeakWhitney [IsManifold I n M]
-      [IsManifold J n N] {P : Type*} [TopologicalSpace P] {g : P → C^n⟮I, M; J, N⟯}
-      (hg : Continuous g) (W : Opens N) (h : ∀ p x, g p x ∈ W) :
-      Continuous fun p ↦ (g p).codRestrict W (h p)
-  ```
-
-  Here `E` and `F` are the model spaces of `M` and `N`. The last lemma is the
-  form for a continuous family of maps, which the proof of
-  `continuous_fiberwiseMap` uses.
-
-  Smoothness of the corestriction is Tau Ceti's
-  `TauCeti.ContMDiff.subtypeVal_comp_iff`. Continuity needs no local
-  compactness: a chart of `W` is the restriction of a chart of `N`
-  (Mathlib's `OpenPartialHomeomorph.subtypeRestr`, with `subtypeRestr_coe`
-  and `subtypeRestr_source`), so the preimage of a chart test of `W` is the
-  trace on the subtype of a chart test of `N`.
+Corestriction to an open subset of the target, with its continuity for the
+weak Whitney topology, is Tau Ceti's `ContMDiffMap.codRestrictOpens`
+(`.../ContMDiffMap/Chart/Opens.lean`).
 
 **Remarks.** The docstring records the
 example of `DESIGN.md` showing that continuity in the parameter alone does
@@ -881,7 +847,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   $[0,1]$. Only the reference differs between them, so the set and its
   arguments (independence from the trivialization, the units, openness and
   membership) are planned once, for an arbitrary reference, in
-  `Geometry/Manifold/VectorBundle/Cayley.lean`. The set and its first
+  `Topology/VectorBundle/Cayley.lean`. The set and its first
   four lemmas mention only
   Mathlib's bundles and the linear Cayley formula, so they go in Mathlib's
   namespace `Bundle`, as `Bundle.polarFormulaDomain` does; the membership
@@ -985,7 +951,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   fibre `F`, along a $C^n$ base map `f : P → M`, given $C^n$ `c`, `A`, `C`
   and the two units at `q₀` only, at every order `n : WithTop ℕ∞`. The
   library uses it as it is.
-  `Geometry/Manifold/VectorBundle/Cayley.lean` has `cayleyPathDomain`
+  `Topology/VectorBundle/Cayley.lean` has `cayleyPathDomain`
   above, and `Contractible.lean` imports it. Then `hΦ` holds at
   each point of `univ ×ˢ O`: apply the lemma with parameter space
   `ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x)`, base map the bundle
@@ -1339,8 +1305,9 @@ that of the theorem of the previous section end with the line Milestone:
 - **Symplectic to complex.** Transport $J_1$ by $\Phi$ to
   $J_1'$ (`ContMDiffComplexStructure.pushforward`), which tames $\omega_2$
   by `Tames.pushforward`, since $\Phi$ carries $\omega_1$ to $\omega_2$. For two structures taming the same form,
-  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's linear
-  `Tames.isUnit_one_sub_mul`) and $J_2A=AJ_1'$; it is a polynomial in the
+  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's
+  `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`) and $J_2A=AJ_1'$; it is a
+  polynomial in the
   sections, hence $C^n$, and $A\circ\Phi$ is the complex isomorphism. No
   ODE is needed in this direction.
 - **Complex to symplectic.** Transport $\omega_1$ to $\omega_1'$
@@ -2156,11 +2123,8 @@ of *Constructions* for *First Chern number*.
 4. **Continuity of fibrewise maps.** `Section/Topology.lean`:
    `toContMDiffMap` with `toContMDiffMap_apply` and
    `continuous_toContMDiffMap`, `fiberwiseMap`, `fiberwiseMap_apply`,
-   `continuous_fiberwiseMap`; and, in `ContMDiffMap/Chart/CodRestrict.lean`,
-   `ContMDiffMap.codRestrict` with `coe_codRestrict_apply` and
-   `continuous_codRestrict_manifoldWeakWhitney`. Blockers: none. If the
-   issue is long, the two helpers (`toContMDiffMap` with its lemmas, and
-   `CodRestrict.lean`) become a first issue of their own.
+   `continuous_fiberwiseMap`. Blockers: none. If the issue is long,
+   `toContMDiffMap` with its lemmas becomes a first issue of its own.
 5. **Tame and compatible pairs.** `Symplectic/ComplexStructure/Basic.lean`:
    `Tames`, `Invariant`, `Compatible` with their unfolding lemmas and
    pointwise characterizations, `Tames.pushforward` and
@@ -2180,7 +2144,7 @@ of *Constructions* for *First Chern number*.
    `Symplectic/ComplexStructure/Contractible.lean`: the four
    `contractibleSpace_…` theorems, through Tau Ceti's bundle Cayley lemma
    `ContMDiffAt.cayleyPathFormula_hom_bundle`;
-   `cayleyPathDomain` with its lemmas in `VectorBundle/Cayley.lean`;
+   `cayleyPathDomain` with its lemmas in `Topology/VectorBundle/Cayley.lean`;
    and the contractibility of metrics in
    `Riemannian/SectionTopology.lean`. Blockers: 4, 6, and part 9's building
    issue 6 (`Geometry/Symplectic/Cayley/Domain.lean` of

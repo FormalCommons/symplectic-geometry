@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
+import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 
 /-!
@@ -158,12 +158,11 @@ theorem continuous_frameTopology_of_continuous_totalSpaceMap [CompleteSpace 𝕜
     simp only [ContMDiffMap.comp_apply, totalSpaceMap_apply, hσ]
     exact (hy y).2
   have hc : ∀ j, Continuous fun p ↦
-      (L j).comp (g.comp (((A p).totalSpaceMap.comp (σ j)).codRestrict N (hN p j))) := fun j ↦
-    (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney (L j)).comp
-      ((ContMDiffMap.continuous_postcomp_manifoldWeakWhitney g).comp
+      (L j).comp (g.comp (((A p).totalSpaceMap.comp (σ j)).codRestrictOpens N (hN p j))) :=
+    fun j ↦ (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney (L j)).comp
+      ((ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney _ _ N g).comp
         ((ContMDiffMap.continuous_comp_manifoldWeakWhitney.comp
-          (hA.prodMk continuous_const)).codRestrict_manifoldWeakWhitney N
-            (fun p ↦ hN p j)))
+          (hA.prodMk continuous_const)).subtype_mk fun p ↦ hN p j))
   refine (continuous_finsetSum Finset.univ fun j _ ↦ hc j).congr fun p ↦ ?_
   ext y w
   rw [ContMDiffMap.coe_sum, Finset.sum_apply, FunLike.coe_sum, Finset.sum_apply]
@@ -176,7 +175,7 @@ theorem continuous_frameTopology_of_continuous_totalSpaceMap [CompleteSpace 𝕜
       (trivializationAt _ _ x₀).coe_baseSetOpens.subset (A p) y (b j) = _ from
     Bundle.Trivialization.frameCoordinates_continuousLinearMap_apply tV tW hU' (A p) y (b j)]
   rw [ContMDiffMap.comp_apply, ContMDiffMap.comp_apply]
-  simp only [L, g, ContMDiffMap.coeFn_mk, ContMDiffMap.coe_codRestrict_apply,
+  simp only [L, g, ContMDiffMap.coeFn_mk, ContMDiffMap.coe_codRestrictOpens_apply,
     ContMDiffMap.comp_apply, hσ, totalSpaceMap_apply]
   simp [tV, tW]
 
