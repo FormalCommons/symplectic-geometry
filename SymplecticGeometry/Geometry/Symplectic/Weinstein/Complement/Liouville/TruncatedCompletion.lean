@@ -69,6 +69,9 @@ open scoped Manifold ContDiff Topology
 
 universe u
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 section CollapsingFilling
@@ -155,7 +158,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 /-- There is a radius `0 < ε < r` with `π k ε² < 1`. -/
@@ -198,15 +201,15 @@ variable {n : ℕ}
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf))))
           σ Ψ
       Ψ.source)
-  (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+  (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+    fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
   (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
   (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
   (hσ : SmoothTwoForm.IsNondegenerate
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
   {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
   (hbandr : {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
         polarQuotientOpens Ψ hs h0)
   (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
         ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
@@ -240,7 +243,7 @@ theorem exists_isStrongFilling_tubeExterior :
       (hW : IsStrongFilling σW univ Y) (ι : C(W, M)) (ε : ℝ) (_ : 0 < ε) (_ : π * k * ε ^ 2 < 1)
       (_ : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
       (e : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
       (_ : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
       (hι : ∀ p, ι p ∈ nonzeroOpens hs)

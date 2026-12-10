@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
+public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Geometry.Symplectic.Flux.Parametric
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointHamiltonian
 
 /-!
@@ -31,14 +33,19 @@ whose Steps 3 and 4 the proof repeats:
    `s ↦ H (t, s)` is a trajectory of `Φ_t` (`TauCeti.Diffeotopy.apply_eq_of_mfderiv_eq_velocity`).
 
 For a family `e` of symplectic balls centred at the points `H (t, 0)`, the hypotheses on `e` come
-from `SymplecticGeometry.IsSymplecticBallFamily.exists_smoothIsotopy`. The result then moves the
-centre of a family of balls along a null-homotopy of the loop of centres, a step of the proof of
-Lemma 7.1.25 of [McDuffSalamon2017].
+from `SymplecticGeometry.IsSymplecticBallFamily.exists_smoothIsotopy`, and the file states the
+result for such families too (in the namespace `SymplecticGeometry`,
+`IsSymplecticBallFamily.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq`). It moves
+the centre of a family of balls along a null-homotopy of the loop of centres, a step of the proof
+of Lemma 7.1.25 of [McDuffSalamon2017].
 
 ## Main results
 
 * `SymplecticGeometry.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq`: Hamiltonian
   diffeotopies, with a parameter `t`, that move `H (t, 0)` along `s ↦ H (t, s)`.
+* `IsSymplecticBallFamily.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq`:
+  the same, in the namespace `SymplecticGeometry`, for the centres `H (t, 0)` of a family
+  of symplectic balls.
 
 ## References
 
@@ -104,6 +111,37 @@ theorem exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq [FiniteDim
     SmoothTwoForm.isHamiltonianVectorField_iff.1 ((hgen t).isHamiltonianVectorField u),
     mvfderiv_apply_eq_mfderiv_apply]
   exact hdF t u v
+
+/-- **Moving the centres of a family of symplectic balls.** Let `σ` be a symplectic form on a
+Hausdorff, σ-compact, boundaryless manifold `M` of dimension `2n`, let `e` be a smooth family
+over `[0, 1]` of symplectic embeddings of the closed ball `B(r)` of `StdSpace (Fin n)`, `0 < r`,
+and let `G : [0, 1] × [0, 1] → M` be smooth with `G (t, 0) = e (t, 0)`. Then there are compactly
+supported Hamiltonian diffeotopies `Φ_t` of `M`, `t ∈ [0, 1]`, such that
+* `(t, s, y) ↦ Φ_t (s, y)` is smooth;
+* `Φ_t (s, G (t, 0)) = G (t, s)` for every `t` and `s`;
+* `Φ_t` is the identity at every time whenever `G (t, s) = G (t, 0)` for all `s`. -/
+theorem IsSymplecticBallFamily.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq
+    [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+    (hσ : σ.IsSymplectic) {n : ℕ} (hdim : Module.finrank ℝ E = 2 * n) {r : ℝ} (hr : 0 < r)
+    {e : unitInterval × StdSpace (Fin n) → M} (he : IsSymplecticBallFamily σ r e)
+    {G : unitInterval × unitInterval → M} (hG : ContMDiff ((𝓡∂ 1).prod (𝓡∂ 1)) I ∞ G)
+    (heG : ∀ t, e (t, 0) = G (t, 0)) :
+    ∃ Φ : unitInterval → Diffeotopy I ∞ M, (∀ t, (Φ t).IsCompactlySupportedHamiltonian σ) ∧
+      ContMDiff (((𝓡∂ 1).prod (𝓡∂ 1)).prod I) I ∞
+        (fun p : (unitInterval × unitInterval) × M ↦ Φ p.1.1 (p.1.2, p.2)) ∧
+      (∀ t s, Φ t (s, G (t, 0)) = G (t, s)) ∧
+      ∀ t, (∀ s, G (t, s) = G (t, 0)) → ∀ s y, Φ t (s, y) = y := by
+  -- Near `B(r)`, the family `e` is a smooth isotopy `k`.
+  obtain ⟨V, hrV, f₀, f₁, k, hk⟩ := he.exists_smoothIsotopy hr
+  have hd : Module.finrank ℝ (StdSpace (Fin n)) = Module.finrank ℝ E := by
+    simp [hdim, two_mul]
+  obtain ⟨Φ, -, -, -, hΦ, hΦs, -, hΦG, hΦid⟩ :=
+    SymplecticGeometry.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq hσ hd hG
+      (e := fun p : unitInterval × V ↦ k p) k.contMDiff
+      (fun t ↦ by simpa only [SmoothIsotopy.toContMDiffMap_apply] using k.isSmoothEmbedding t)
+      (x₀ := ⟨0, hrV (Metric.mem_closedBall_self hr.le)⟩) (fun t ↦ (hk _).trans (heG t))
+      isOpen_univ fun _ _ ↦ Set.mem_univ _
+  exact ⟨Φ, hΦ, hΦs, hΦG, hΦid⟩
 
 end SymplecticGeometry
 

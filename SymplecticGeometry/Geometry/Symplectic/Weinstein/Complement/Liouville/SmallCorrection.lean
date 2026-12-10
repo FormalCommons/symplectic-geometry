@@ -14,8 +14,9 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 /-!
 # Giroux's Lemma 7 with a small correction
 
-This file proves Lemma 7 of Giroux's Section A in a strengthened form: the correcting function `h`
-on `M` can be chosen with its topological support in any given neighbourhood `U` of the image of
+This file proves the correction near the zero set that takes the place of Lemma 7 of Giroux's
+Section A in the library's proof of his Proposition 5: the correcting function `h` on `M` can be
+chosen with its topological support in any given neighbourhood `U` of the image of
 the zero section, and with `‖s‖ ‖dh‖ ≤ ε` for any given `ε > 0`, for a continuous Riemannian
 metric on `M`. The first step bounds `‖dh‖` near the slice by a constant that does not depend on
 the radius of the cut-off.
@@ -54,12 +55,12 @@ primitive `λ₀` there. At a point `g p` of the support with `s (g p) ≠ 0` we
 `‖s (g p)‖ ≤ C' r` (`PowerBundle.exists_norm_apply_tubePolarMap_le`) and `‖dh‖ ≤ C`, so
 `‖s‖ ‖dh‖ ≤ C' C δ`, which is at most `ε` for a small `δ`.
 
-Giroux states Lemma 7 for a primitive of the symplectic form on the complement of a symplectic
-hypersurface and a tubular neighbourhood of it. Here it is stated for the primitive
-`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`, which is the case his
-Proposition 5 uses; the exact form `dh` is written through the differential `mfderiv` of `h`,
-evaluated along `tubePolarMap`, and its size through `mvfderiv`, with the norm dual to the
-Riemannian one.
+Giroux's Lemma 7 is about a one-form whose differential may degenerate along the boundary of a
+domain, and his proof of Proposition 5 applies it on a real blow-up of `M` along the hypersurface,
+with no exact correction. The correction here is the library's own step, stated for the primitive
+`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`; the exact form `dh` is written
+through the differential `mfderiv` of `h`, evaluated along `tubePolarMap`, and its size through
+`mvfderiv`, with the norm dual to the Riemannian one.
 
 ## Main results
 
@@ -81,6 +82,9 @@ open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real TopologicalSpace
 open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
+
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
 
 namespace SymplecticGeometry
 
@@ -104,7 +108,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {V : M → Type*} [∀ x, NormedAddCommGroup (V x)] [∀ x, NormedSpace ℝ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle ∞ F V I]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I (discBundleOpens Q k) M ∞}
   {s : Π x, V x}
 
 /-- **The differential of the cut-off primitive is bounded uniformly in the cut-off radius.**
@@ -130,37 +134,37 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
-    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0)
-    {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ → ℝ}
-    (hg₀ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+    {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ → ℝ}
+    (hg₀ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ,
       |p.2| ≤ r₃ → ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) 1 g₀ p) {C₁ : ℝ}
-    (hC₁ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+    (hC₁ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ,
       |p.2| ≤ r₃ → |g₀ p| ≤ C₁ * |p.2| ∧
         |mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) g₀ p
           (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, (0 : ℝ))| ≤
           C₁ * |p.2|) :
     ∃ C, ∀ δ, 0 < δ → δ ≤ r₃ → ∀ (h : M → ℝ) (χ : ℝ → ℝ), Differentiable ℝ χ →
       (∀ r, χ r ∈ Icc (0 : ℝ) 1) → (∀ r, |deriv χ r| ≤ 8 / δ) →
-      (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 < δ → h (Ψ (discBundlePolar Q k p)) = χ p.2 * g₀ p) →
-      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 < δ → ‖mvfderiv I h (Ψ (discBundlePolar Q k p))‖ ≤ C := by
   -- Some continuous Riemannian metric on `S × ℝ`, for the comparison in polar coordinates.
   obtain ⟨gS⟩ := TauCeti.nonempty_contMDiffRiemannianMetric
     (IB := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (n := ⊤) (F := (EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
     (E := fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p)
   let _ : RiemannianBundle fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p := ⟨gS.toRiemannianMetric⟩
   have : IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
-      fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      fun p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hK : IsCompact {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
+      (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
     isCompact_setOf_abs_snd_le r₃
   obtain ⟨C₀, hC₀, hpolar⟩ :=
     exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar hk hαQ hcurv hτ hΨ hs h0 hband
@@ -198,7 +202,7 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
       mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun q ↦ χ q.2) p v =
         mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) Prod.snd p v * deriv χ p.2 := by
     rw [show (fun q : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦ χ q.2) = χ ∘ Prod.snd from rfl,
+        (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ ↦ χ q.2) = χ ∘ Prod.snd from rfl,
       TauCeti.mvfderiv_comp_snd_apply_eq_smul_deriv, hS, smul_eq_mul]
   -- The reading of `dh` in polar coordinates is the differential of `χ(r) g₀`.
   have hcomp (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
@@ -266,7 +270,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
@@ -277,13 +281,13 @@ is `polarPrimitiveDifference`, the pull-back of `zeroSetPrimitive α k hα hs - 
 `tubePolarMap` at `p` is `spherePrimitive`. -/
 private lemma zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive_of_eventuallyEq
     (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     {h : M → ℝ} {p : polarQuotientOpens Ψ hs h0} (hp : 0 < p.val.2)
     (hd : MDifferentiableAt I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p))
     {g₀ : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ}
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ}
     (hev : h ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] g₀ ∘ Subtype.val)
     (hdg₀ : ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
@@ -343,8 +347,8 @@ private lemma norm_mul_norm_mvfderiv_le_of_tsupport_subset
 
 
 variable [I.Boundaryless] in
-/-- **Giroux's Lemma 7, near the zero set, with a small correction.** Over a compact Hausdorff
-base `B`, for a Hausdorff `M` with a continuous Riemannian metric, under the hypotheses of
+/-- **A small correction near the zero set, in place of Giroux's Lemma 7.** Over a compact
+Hausdorff base `B`, for a Hausdorff `M` with a continuous Riemannian metric, under the hypotheses of
 `exists_pos_mfderiv_eq_polarPrimitiveDifference` and for a nondegenerate `τ`, let `U` be a
 neighbourhood of the image under `Ψ` of the zero section and `ε > 0`. Then there are a function
 `h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target of `Ψ`
@@ -356,7 +360,11 @@ that
   value of `zeroSetPrimitive α k hα hs` at `g p` on `dg_p v`, minus `dh_{g p} (dg_p v)`, is that
   of `spherePrimitive` at `p` on `v`;
 * at each `x` with `s x ≠ 0`, `‖s x‖ * ‖dh_x‖ ≤ ε`, for the norm of `mvfderiv I h x` dual to the
-  Riemannian norm on `T_x M`. -/
+  Riemannian norm on `T_x M`.
+
+Giroux's Lemma 7 is another statement, about one-forms whose differential may degenerate along
+the boundary of a domain, and this theorem is the step that takes its place in the library's
+proof of Proposition 5. -/
 theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] [T2Space B]
     [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I x]
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x] (hk : k ≠ 0)
@@ -369,20 +377,20 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hsrc : ∀ b, discBundleZeroSection IB ((f : B → M) *ᵖ P) k b ∈ Ψ.source)
     {c : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+        (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
-          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+    (hŝ : ∀ φ, TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+          (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
+        TotalSpace.mk' (𝕃[k]) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
+            (F := 𝕃[k]) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
     {U : Set M}
     (hU : U ∈ nhdsSet (range fun b ↦ Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)))
@@ -390,7 +398,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Ψ.target ∧ tsupport h ⊆ U ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
       {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
         polarQuotientOpens Ψ hs h0 ∧
       (∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
         ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
@@ -405,7 +413,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     exists_pos_mfderiv_eq_polarPrimitiveDifference f hf hk hα hασ hcurv hΨ hs h0 hsrc hc hŝ
   obtain ⟨C₁, hC₁⟩ := hbd (r₂ / 2) (by linarith)
   have hband₃ : {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₂ / 2} ⊆
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₂ / 2} ⊆
       polarQuotientOpens Ψ hs h0 := fun p hp ↦ hband (by
     have hp' : |p.2| ≤ r₂ / 2 := hp
     rw [mem_ofPred_eq]
@@ -435,7 +443,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
   -- The band `0 ≤ r ≤ δ / 2`, whose image contains the topological support of `h`, lies in
   -- `|r| ≤ δ / 2`.
   have hKb (p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)
       (hp : p ∈ univ ×ˢ Icc (0 : ℝ) (δ / 2)) : |p.2| ≤ δ / 2 := by
     rw [abs_of_nonneg hp.2.1]
     exact hp.2.2
