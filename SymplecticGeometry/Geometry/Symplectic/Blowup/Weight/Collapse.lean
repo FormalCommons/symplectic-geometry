@@ -372,7 +372,9 @@ embedding of the closed ball of radius `√(l² + ε²)`, for `0 < l` and `0 < �
    isomorphisms from the normal space of the divisor at each line `ℓ` onto `ℓ` that form a
    continuous map of total spaces, the normal bundle with Tau Ceti's topology, and that send the
    normal class of the image under `inr` of a tangent vector `w` of the model at
-   `zeroSection ℓ` to the differential of the blowdown applied to `w`;
+   `zeroSection ℓ` to the differential of the blowdown applied to `w`. Unlike McDuff–Salamon's
+   (7.1.14), these isomorphisms are only continuous and `ℝ`-linear: the statement does not say
+   that they are smooth or complex linear (see `ERRATA.md`);
 4. the collapse map induces a homeomorphism onto `M̃_ψ` from the quotient of `M ∖ ψ(B°(l))` by
    its fibres, and these fibres are the points off the sphere `ψ(∂B(l))` and the images under `ψ`
    of the Hopf circles of that sphere;
