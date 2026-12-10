@@ -348,7 +348,7 @@ The pointwise statements. With `f`, `hR` and `τ` as above (of `τ`, only
 
 - `IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image`: for a
   Lagrangian immersion `g`, second countable `N` (then `C` is too, `c`
-  being an embedding), nonempty `N`, and boundaryless `C`,
+  being an embedding), `finrank ℝ F ≤ finrank ℝ E`, and boundaryless `C`,
   `hτ.IsLagrangianImmersionRange.{u} r (leafSpaceMk '' range c)` for
   `r = finrank ℝ G - (finrank ℝ E - finrank ℝ F)`: there are a
   type `S`, in
@@ -379,8 +379,8 @@ The pointwise statements. With `f`, `hR` and `τ` as above (of `τ`, only
   homeomorphically onto the part of that set in `f '' range c`, which is
   open and closed in it by `isClopen_range`.
 - `IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`,
-  the milestone, for a Lagrangian immersion `g` and second countable,
-  nonempty `N`: the general statement of `Immersion.lean`; for
+  the milestone, for a Lagrangian immersion `g` and second countable
+  `N` with `finrank ℝ F ≤ finrank ℝ E`: the general statement of `Immersion.lean`; for
   nonempty `C` under transversality,
   `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`; and, if the leaf
   space of $Q$ is Hausdorff (`T2Space`) and every fibre of
