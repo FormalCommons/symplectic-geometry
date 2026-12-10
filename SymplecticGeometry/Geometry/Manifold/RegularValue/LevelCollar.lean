@@ -41,7 +41,6 @@ formula, its homotopy invariance and its vanishing for maps that extend over `{g
 -/
 
 public section
-public section
 
 open Set TauCeti Topology
 open scoped Manifold ContDiff
