@@ -38,13 +38,21 @@ open ball of radius `δ` would lie in the `t`-thickening of the zero set of `Q`,
 
 This is the real counterpart of the algebraic part of the proof of
 `SymplecticGeometry.exists_infDist_iUnion_image_ge`, Auroux's avoidance estimate [Auroux2000],
-where the measure bound for complex tubes is replaced by the real bound above. Donaldson's
-quantitative transversality [Donaldson1996] in its real form rests on estimates of this kind.
+where the measure bound for complex tubes is replaced by the real bound above. In the library it
+is the avoidance step of the real transversality estimate in the local step of Giroux's Lemma 14
+[Giroux2017, Section B]. Giroux obtains that estimate from the quantitative Sard theorem of
+[Donaldson1999, Section 5] in its real form, due to J.-P. Mohsen (arXiv:1307.0837, Section 6).
+`GaussianDel/Transverse.lean` proves it instead by an algebraic route: the bad parameters lie
+near the images of real rational maps, and this file gives a small parameter that stays away
+from all of those images.
 
 ## References
 
 * [D. Auroux, *Symplectic 4-manifolds as branched coverings of ℂℙ²*][Auroux2000], Proposition 2.
-* [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999], Section 5.
+* J.-P. Mohsen, *Transversalité quantitative en géométrie symplectique : sous-variétés et
+  hypersurfaces*, arXiv:1307.0837, Section 6.
 -/
 
 public section

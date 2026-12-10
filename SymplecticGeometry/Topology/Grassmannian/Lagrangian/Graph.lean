@@ -30,7 +30,8 @@ open quotient map, this formula gives the openness and continuity that the chart
 ## Main definitions and results
 
 * `SymplecticGeometry.LagrangianGrassmannian.continuous_graphY`: the chart point `{(S y, y)}`
-  depends continuously on `S`.
+  depends continuously on `S`, and so does its unitary frame `graphYUnitary S`
+  (`continuous_graphYUnitary`).
 * `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_eq_graphY_iff`: `unitaryFrame U` is
   `graphY S` iff `Im U` is invertible and `S = Re U (Im U)⁻¹`.
 * `SymplecticGeometry.LagrangianGrassmannian.isOpenEmbedding_graphY`: `graphY` is an open
@@ -80,6 +81,15 @@ theorem continuous_graphY : Continuous (graphY : selfAdjoint (Matrix ι ι ℝ) 
   classical
   rw [funext graphY_eq_ofFrame]
   exact continuous_ofFrame continuous_subtypeVal continuous_const _
+
+/-- The unitary frame `graphYUnitary S` of the chart point `{(S y, y)}` depends continuously on
+the symmetric matrix `S`. -/
+@[fun_prop]
+theorem continuous_graphYUnitary [DecidableEq ι] :
+    Continuous (graphYUnitary : selfAdjoint (Matrix ι ι ℝ) → unitaryGroup ι ℂ) :=
+  (continuous_unitaryOfFrame continuous_subtypeVal continuous_const fun S ↦
+    isLagrangian_range_fromRows_one (isHermitian_iff_isSymm.1 S.property)).congr
+      fun S ↦ (graphYUnitary_def S).symm
 
 /-! ### Unitary frames transverse to the horizontal subspace -/
 
