@@ -361,13 +361,12 @@ reindexed orientation `complexCurveOrientation`; `Complex/Orientation.lean`
 imports that file. The library had a copy of it from Tau Ceti's main branch,
 which the move to `c9d170eed5a8` (#2025) deleted.
 
-### `Geometry/Manifold/Orientation/Sphere.lean`
+### `Orientation.sphereOrientation_def`
 
-In namespace `Orientation`: `sphereOrientation_eq_ofTopForm`, Tau Ceti's
+Tau Ceti's, in its `Geometry/Manifold/Orientation/Sphere.lean`: the
 outward-normal orientation `o.sphereOrientation` is the orientation
 `Manifold.Orientation.ofTopForm` of `o.sphereVolumeForm`, for any `E` and
-`n`. Tau Ceti does not expose the definition of `sphereOrientation`.
-`Geometry/Symplectic/Manifold/Volume.lean` imports it.
+`n`. `Geometry/Symplectic/Manifold/Volume.lean` uses it.
 
 ### `Geometry/Manifold/Projectivization/Hopf.lean`
 

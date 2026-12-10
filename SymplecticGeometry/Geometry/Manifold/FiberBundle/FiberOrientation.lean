@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
-import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
+import TauCeti.Geometry.Manifold.Orientation.Pullback
 import TauCeti.Geometry.Manifold.Orientation.Family
 
 /-!
@@ -27,7 +27,8 @@ it at every point. The argument has three steps:
 
 * each fibre map is a diffeomorphism of the preconnected manifold `F`, so it preserves `oF`
   everywhere or reverses it everywhere
-  (`IsLocalDiffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`);
+  (Tau Ceti's
+  `Diffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`);
 * a change of charts composes the fibre map on both sides with coordinate changes
   (`Bundle.Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans` and
   `Bundle.Trivialization.fiberDiffeomorph_eq_trans_coordChangeDiffeomorph`), which lie in the
@@ -105,9 +106,9 @@ theorem HasStructureGroup.forall_isOrientationPreservingAt_or_forall_isOrientati
     ⟨_, fun _ ↦ Iff.rfl⟩
   -- Each fibre map preserves `oF` everywhere or reverses it everywhere.
   have hdi {b₀ b₁ b : B} (hb₀ : b ∈ (A.trivAt b₀).baseSet) (hb₁ : b ∈ (A'.trivAt b₁).baseSet) :=
-    IsLocalDiffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt
-      (Diffeomorph.isLocalDiffeomorph ((A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁)
-        (hA.isContMDiff_trivAt b₀) (hA'.isContMDiff_trivAt b₁) Φ h hb₀ hb₁)) hn oF oF
+    Diffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt
+      ((A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁) (hA.isContMDiff_trivAt b₀)
+        (hA'.isContMDiff_trivAt b₁) Φ h hb₀ hb₁) hn oF oF
   -- Over `b`, the fibre map through any charts preserves `oF` everywhere exactly when `Q b`.
   have hQ {b₀ b₁ b : B} (hb₀ : b ∈ (A.trivAt b₀).baseSet) (hb₁ : b ∈ (A'.trivAt b₁).baseSet) :
       Q b ↔ ∀ v, IsOrientationPreservingAt oF oF ((A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁)

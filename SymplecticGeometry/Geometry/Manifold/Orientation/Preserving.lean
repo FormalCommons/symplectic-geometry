@@ -38,9 +38,13 @@ A local diffeomorphism of a preconnected manifold preserves orientations at one 
 it does at any other (`IsLocalDiffeomorph.isOrientationPreservingAt_iff`), by Tau Ceti's
 `IsPreconnected.isOrientationPreservingAt_iff` on the whole manifold. So it preserves
 orientations at every point or reverses them at every point
-(`IsLocalDiffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`), and
-negating the target orientation where needed makes it preserve, or reverse, orientations at every
-point (`IsLocalDiffeomorph.exists_orientation_forall_isOrientationPreservingAt`,
+(`IsLocalDiffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`). This
+generalizes Tau Ceti's
+`Diffeomorph.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt` from
+diffeomorphisms to local diffeomorphisms, and its proof follows Tau Ceti's, through
+`IsLocalDiffeomorphAt.not_isOrientationPreservingAt_iff`. Negating the target orientation
+where needed makes it preserve, or reverse, orientations at every point
+(`IsLocalDiffeomorph.exists_orientation_forall_isOrientationPreservingAt`,
 `IsLocalDiffeomorph.exists_orientation_forall_isOrientationReversingAt`).
 
 Orientation preservation of `g : M → N` at `x` can be read in the preferred tangent
@@ -145,11 +149,10 @@ theorem
     [IsManifold I' 1 M'] {n : WithTop ℕ∞} {f : M → M'} (hf : IsLocalDiffeomorph I I' n f)
     (hn : n ≠ 0) (o : Manifold.Orientation I M ι) (o' : Manifold.Orientation I' M' ι) :
     (∀ x, IsOrientationPreservingAt o o' f x) ∨ ∀ x, IsOrientationReversingAt o o' f x := by
-  by_cases h : ∀ x, IsOrientationPreservingAt o o' f x
-  · exact .inl h
-  · obtain ⟨x, hx⟩ := not_forall.1 h
-    exact .inr fun y ↦ ((hf y).isOrientationPreservingAt_or_isOrientationReversingAt hn o o'
-      ).resolve_left fun hy ↦ hx ((hf.isOrientationPreservingAt_iff hn o o' x y).2 hy)
+  refine or_iff_not_imp_left.2 fun h y ↦ ?_
+  obtain ⟨x, hx⟩ := not_forall.1 h
+  exact ((hf y).not_isOrientationPreservingAt_iff hn o o').1 fun hy ↦
+    hx ((hf.isOrientationPreservingAt_iff hn o o' x y).2 hy)
 
 /-- For a `Cⁿ` local diffeomorphism `f : M → M'`, `n ≠ 0`, out of a preconnected manifold `M`,
 and orientations `o` of `M` and `o'` of `M'`, either `o'` or `-o'` is an orientation of `M'` such
