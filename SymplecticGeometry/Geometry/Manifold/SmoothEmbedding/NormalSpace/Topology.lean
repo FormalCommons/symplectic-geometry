@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
-import TauCeti.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Pullback
 
 /-!
 # Continuity of maps out of the intrinsic normal bundle
@@ -23,19 +23,10 @@ continuous as soon as `v` is `C¹` at each of these points
 `ContMDiffAt.congr_of_eventuallyEq`, this covers an ambient map that agrees, near the image of
 `f`, with a map that is `C¹` there.
 
-On ambient representatives the normal-bundle map is `TauCeti.SmoothEmbedding.pullbackTangentMap`,
-the map of pulled-back ambient tangent bundles that the differentials of `v` induce, whose lift
-to the tangent bundle of `N'` is the tangent map of `v`
-(`TauCeti.SmoothEmbedding.lift_pullbackTangentMap`). This pair is Tau Ceti's private
-`pullbackTangentMap` and `lift_pullbackTangentMap`
-(`TauCeti/Geometry/Manifold/SmoothEmbedding/NormalSpace/VectorBundle/Map.lean`), made public here
-so that both the continuity and the smoothness statements of the library use it; the definition
-drops the unused hypothesis `v ∘ f = g ∘ u` of Tau Ceti's.
-
-The continuity of `pullbackTangentMap`, and with it that of the normal-bundle map, is proved as
-in Tau Ceti's `TauCeti.SmoothEmbedding.continuous_normalBundleMap`, with the continuity of `v` and
-of its tangent map taken pointwise, at the points over the image of `f`, through
-`ContMDiffAt.continuousAt` and `ContMDiffAt.continuousAt_tangentMap`.
+On ambient representatives the normal-bundle map is `Bundle.Pullback.pullbackTangentMap`, the
+map of pulled-back ambient tangent bundles that the differentials of `v` induce. As in Tau Ceti's
+`TauCeti.SmoothEmbedding.continuous_normalBundleMap`, the proof passes the continuity of that map
+(`Bundle.Pullback.continuous_pullbackTangentMap_of_contMDiffAt`) to the quotient.
 
 For a family `g x : T_(f x) N → E₂ x` of continuous linear maps whose kernels are the tangent
 ranges of `f`, Tau Ceti's `Manifold.IsImmersion.normalSpaceEquivOfKer` gives isomorphisms of the
@@ -48,10 +39,6 @@ smoothness.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.pullbackTangentMap`: the map of pulled-back ambient tangent bundles
-  that a map of ambient manifolds induces, with `TauCeti.SmoothEmbedding.lift_pullbackTangentMap`.
-* `TauCeti.SmoothEmbedding.continuous_pullbackTangentMap_of_contMDiffAt`: it is continuous when
-  the ambient map is `C¹` at each point of the image of the source embedding.
 * `TauCeti.SmoothEmbedding.continuous_normalBundleMap_of_contMDiffAt`: the normal-bundle map of a
   commuting square is continuous when the ambient map is `C¹` at each point of the image of the
   source embedding.
@@ -88,67 +75,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [TopologicalSpace M'] [ChartedSpace H' M']
   [TopologicalSpace N'] [ChartedSpace G' N'] [IsManifold J' 1 N'] {n m : ℕ∞ω}
 
-section PullbackTangentMap
-
-omit [TopologicalSpace M] [TopologicalSpace M'] [IsManifold J 1 N] [IsManifold J' 1 N']
-
-/-- The map of pulled-back ambient tangent bundles `f *ᵖ TN → g *ᵖ TN'` that the differentials of
-`v : N → N'` induce over `u : M → M'`: a vector `w` over `x` goes to `mfderiv v (f x) w`, moved
-to the tangent space at `g (u x)` by `tangentSpaceCast`. For a commuting square
-`v ∘ f = g ∘ u` its lift to the tangent bundle of `N'` is the tangent map of `v`
-(`TauCeti.SmoothEmbedding.lift_pullbackTangentMap`). -/
-noncomputable def pullbackTangentMap (f : M → N) (g : M' → N') (u : M → M') (v : N → N')
-    (p : TotalSpace F (f *ᵖ (TangentSpace J))) : TotalSpace F' (g *ᵖ (TangentSpace J')) :=
-  ⟨u p.proj, tangentSpaceCast J' (v (f p.proj)) (g (u p.proj)) (mfderiv J J' v (f p.proj) p.snd)⟩
-
-theorem pullbackTangentMap_def (f : M → N) (g : M' → N') (u : M → M') (v : N → N')
-    (p : TotalSpace F (f *ᵖ (TangentSpace J))) :
-    pullbackTangentMap (J := J) (J' := J') f g u v p =
-      ⟨u p.proj, tangentSpaceCast J' (v (f p.proj)) (g (u p.proj))
-        (mfderiv J J' v (f p.proj) p.snd)⟩ :=
-  (rfl)
-
-@[simp]
-theorem proj_pullbackTangentMap (f : M → N) (g : M' → N') (u : M → M') (v : N → N')
-    (p : TotalSpace F (f *ᵖ (TangentSpace J))) :
-    (pullbackTangentMap (J := J) (J' := J') f g u v p).proj = u p.proj :=
-  (rfl)
-
-omit [TopologicalSpace M] [TopologicalSpace M'] in
-/-- For a commuting square `v ∘ f = g ∘ u`, lifting `pullbackTangentMap` to the tangent bundle
-of `N'` gives the tangent map of `v` at the lifted point. -/
-theorem lift_pullbackTangentMap {f : M → N} {g : M' → N'} {u : M → M'} {v : N → N'}
-    (h : v ∘ f = g ∘ u) (p : TotalSpace F (f *ᵖ (TangentSpace J))) :
-    Pullback.lift g (pullbackTangentMap (J := J) (J' := J') f g u v p) =
-      tangentMap J J' v (Pullback.lift f p) :=
-  TotalSpace.ext (congrFun h p.proj).symm (heq_tangentSpaceCast (congrFun h p.proj) _)
-
-end PullbackTangentMap
-
-/-- For smooth embeddings `f : M → N`, `g : M' → N'` and a commuting square `v ∘ f = g ∘ u`,
-the map `pullbackTangentMap` of pulled-back ambient tangent bundles is continuous as soon as `v`
-is `C¹` at each point `f x` of the image of `f`. -/
-theorem continuous_pullbackTangentMap_of_contMDiffAt
-    (f : SmoothEmbedding I J n M N) (g : SmoothEmbedding I' J' m M' N') {u : M → M'}
-    {v : N → N'} (hv : ∀ x, ContMDiffAt J J' 1 v (f x)) (h : v ∘ f = g ∘ u) :
-    Continuous (pullbackTangentMap (F := F) (F' := F') (J := J) (J' := J') f g u v) := by
-  apply (inducing_pullbackTotalSpaceEmbedding F' (TangentSpace J')
-    (g : M' → N')).continuous_iff.mpr
-  have heq : pullbackTotalSpaceEmbedding g ∘ pullbackTangentMap f g u v =
-      fun p => (u p.proj, tangentMap J J' v (Pullback.lift f p)) := by
-    funext p
-    -- The second component of `pullbackTotalSpaceEmbedding` is `Pullback.lift` by definition.
-    exact Prod.ext (proj_pullbackTangentMap (J := J) (J' := J') f g u v p)
-      (lift_pullbackTangentMap h p)
-  rw [heq]
-  have hvf : Continuous (v ∘ f) := continuous_iff_continuousAt.2 fun x ↦
-    (hv x).continuousAt.comp f.contMDiff.continuous.continuousAt
-  have hu : Continuous u := g.isEmbedding.continuous_iff.2 (h ▸ hvf)
-  refine (hu.comp (Pullback.continuous_proj F (TangentSpace J) f)).prodMk
-    (continuous_iff_continuousAt.2 fun p ↦ ?_)
-  exact (ContMDiffAt.continuousAt_tangentMap (x₀ := Pullback.lift f p) (hv p.proj)
-    le_rfl).comp (Pullback.continuous_lift F (TangentSpace J) f).continuousAt
-
 /-- For smooth embeddings `f : M → N` and `g : M' → N'` and maps `u : M → M'`, `v : N → N'` with
 `v ∘ f = g ∘ u`, the induced map of intrinsic normal bundles is continuous as soon as `v` is `C¹`
 at each point `f x` of the image of `f`. -/
@@ -159,9 +85,10 @@ theorem continuous_normalBundleMap_of_contMDiffAt
     Continuous (f.normalBundleMap (K := K) (K' := K') g hn hm h) := by
   rw [f.continuous_normalBundle_iff hn]
   convert (g.isQuotientMap_normalQuotientMap (K := K') hm).continuous.comp
-    (continuous_pullbackTangentMap_of_contMDiffAt (F := F) (F' := F') f g hv h) using 1
+    (Pullback.continuous_pullbackTangentMap_of_contMDiffAt (F := F) (F' := F')
+      f.contMDiff.continuous g.isEmbedding hv h) using 1
   funext p
-  rw [comp_apply, comp_apply, pullbackTangentMap_def]
+  rw [comp_apply, comp_apply, Pullback.pullbackTangentMap_def]
   exact f.normalBundleMap_normalQuotientMap g hn hm h p
 
 section KerEquiv
