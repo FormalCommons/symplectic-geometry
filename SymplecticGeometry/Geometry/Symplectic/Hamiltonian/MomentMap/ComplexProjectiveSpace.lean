@@ -9,8 +9,7 @@ public import TauCeti.Geometry.Symplectic.Coadjoint.ComplexProjectiveSpace
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
-import SymplecticGeometry.LinearAlgebra.Projectivization.Action
-import TauCeti.Topology.ComplexProjectiveSpace.Projectivization.Unitary
+import SymplecticGeometry.Topology.ComplexProjectiveSpace.Unitary
 
 /-!
 # The unitary action on `ℙ ℂ (Fin (n + 1) → ℂ)`: generators and moment map
@@ -25,7 +24,7 @@ Tau Ceti gives the group-level moment map of the same group on its sphere-quotie
 `-(2π) τ`, where `τ` is Tau Ceti's Fubini–Study form
 (`TauCeti.ComplexProjectiveSpace.isEquivariantMomentMap_unitaryGroupMomentMap`). Write
 `D = diffeomorphProjectivization n ω`, which is equivariant
-(`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul`), so that
+(`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), so that
 `fubiniStudyForm n = π (D⁻¹)^* τ`. Pulling Tau Ceti's moment map back along `D⁻¹`
 (`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.mpullback`) and rescaling by `-1/2` shows that `-μ`
 is a moment map for `fubiniStudyForm n`, where `μ x = ½ unitaryGroupMomentMap n (D⁻¹ x)`.
@@ -139,8 +138,7 @@ theorem unitaryProjectivizationMoment_smul (g : unitary (Matrix (Fin (n + 1)) (F
         (unitaryProjectivizationMoment n x) := by
   rw [unitaryProjectivizationMoment_def, unitaryProjectivizationMoment_def,
     ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
-    ← Matrix.UnitaryGroup.toGL_smul_projectivization g x,
-    ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul, map_smul]
+    ComplexProjectiveSpace.homeomorphProjectivization_symm_smul, map_smul]
   exact congrArg _
     (ComplexProjectiveSpace.isEquivariantMomentMap_unitaryGroupMomentMap.apply_smul g _)
 
@@ -159,8 +157,7 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
         ℝ).contMDiff.of_le le_top) fun g x ↦ by
           rw [Diffeomorph.coe_restrictScalars',
             ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
-            ← Matrix.UnitaryGroup.toGL_smul_projectivization g x,
-            ComplexProjectiveSpace.homeomorphProjectivization_symm_toGL_smul]).smul (-2⁻¹)
+            ComplexProjectiveSpace.homeomorphProjectivization_symm_smul]).smul (-2⁻¹)
   rw [SmoothForm.mpullback_smul, smul_smul,
     show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring, ← fubiniStudyForm_def] at h
   convert h using 2 with x
