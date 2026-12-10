@@ -2846,7 +2846,7 @@ complete target and a function on the whole half-space.
   symplectomorphisms, and `IsKahler`), `LeviCivita.lean`, `Curvature.lean`
   (the curvature and the sign of the sectional curvature),
   `Geodesic.lean` (the geodesics $J\exp(-J\hat Jt)$ and completeness) and
-  `Siegel.lean` (for $V$ = `StdSpace ι` the holomorphic diffeomorphism with
+  `Siegel.lean` (for $V$ = `StdSpace (Fin n)` the holomorphic diffeomorphism with
   *Siegel upper half space*'s $\mathcal S_n$ and the pulled-back metric).
 - **Builds on:** *Nijenhuis tensor* (only `Integrable.lean`); *Almost
   complex manifolds* (only `Metric.lean`); the merged
