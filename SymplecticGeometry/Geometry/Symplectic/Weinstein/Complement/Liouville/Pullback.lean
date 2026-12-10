@@ -612,7 +612,7 @@ private theorem correctedPrimitive_completionMap_completionEnd
     (hW.mpullback_completionEnd_completionPrimitive (t, x) ⟨htc, trivial⟩) w
   rw [mpullback_apply] at h2
   rw [SmoothForm.symplectization_neg, NegMemClass.coe_neg, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply] at h1
+    neg_apply] at h1
   rw [h1, h2]
 
 include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY
@@ -711,7 +711,7 @@ theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive
   rw [← apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq (G := G)
       (φ := Subtype.val ∘ Subtype.val) (Φ := q) (.of_eq hqG.symm) hGd
       (hj.mdifferentiableAt (by simp)) _ hG,
-    mpullback_apply, NegMemClass.coe_neg, Pi.neg_apply, ContinuousAlternatingMap.neg_apply]
+    mpullback_apply, NegMemClass.coe_neg, Pi.neg_apply, neg_apply]
   exact correctedPrimitive_apply_mfderiv_completionMap f hf hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
     hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
     ((IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).1 z.property) hGd hG _
