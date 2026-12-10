@@ -63,6 +63,7 @@ theorem translationLevi_def (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
   (rfl)
 
 /-- The matrix of `translationLevi Z G` is `!![G, X G⁻ᵀ; 0, G⁻ᵀ]`, for `Z = X + iY`. -/
+@[simp]
 theorem coe_translationLevi (Z : SiegelUpperHalfSpace g) (G : GL (Fin g) ℝ) :
     (((translationLevi Z G : GLSymplectic (Fin g) ℝ) : GL (Fin g ⊕ Fin g) ℝ) :
         Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) =

@@ -97,6 +97,7 @@ theorem orbitSection_def (Z : SiegelUpperHalfSpace g) :
   (rfl)
 
 /-- The matrix of `orbitSection Z` is `[[√Y, X √Y⁻¹], [0, √Y⁻¹]]`, for `Z = X + iY`. -/
+@[simp]
 theorem coe_orbitSection (Z : SiegelUpperHalfSpace g) :
     ((orbitSection Z : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) =
       fromBlocks (CFC.sqrt ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im))
@@ -170,8 +171,8 @@ theorem contMDiff_orbitSection :
     (contMDiff_coe (𝕜 := ℝ)).contMDiffAt.contMDiffWithinAt
     (s := Set.univ) fun W _ ↦ posDef_im W.property
   refine h.congr (fun W _ ↦ ?_) ?_
-  · simp [coe_orbitSection]
-  · simp [coe_orbitSection]
+  · simp
+  · simp
 
 end TauCeti.SiegelUpperHalfSpace
 
