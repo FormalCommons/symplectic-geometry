@@ -178,6 +178,7 @@ Each entry has this form:
 
 ### The centre of the equivariant Darboux chart is a fixed point
 
+- **Kind:** `error`.
 - **Where:** `atlas/symplectic-group-actions.md`, *Equivariant Darboux
   theorem and quadratic local moment maps*.
 - **Error:** the milestone lets the point $p$ be any point of $M$, but asks
@@ -192,6 +193,11 @@ Each entry has this form:
   `TauCeti.SmoothTwoForm.IsSymplectic.exists_equivariant_darbouxChart` and
   `TauCeti.SmoothTwoForm.IsMomentMap.exists_weightModelChart`, which
   *Equivariant normal forms* translates (see `DESIGN.md`).
+- **Compared with:** the plan, and CannasdaSilva2001, Theorems 3.1.1 and
+  3.1.2, in the free copy that `references.bib` links to (the notes of
+  July 2001, pp. 33–34): both theorems take the centre of the chart to be a
+  point fixed by the group. GuilleminSternberg1990, which the plan cites
+  for the proof, was not read.
 - **Issue:** #2247.
 
 ## atlas/symplectic-fibrations.md
