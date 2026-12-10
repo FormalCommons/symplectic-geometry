@@ -137,6 +137,25 @@ Each entry has this form:
   $\mathrm{SU}(n)$ holds for every $n$.
 - **Issue:** #4.
 
+### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
+  space*.
+- **Difference:** from the stabilizer of $i\mathbb{1}$ the plan concludes
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are
+  isomorphic, without saying in which category. The milestone
+  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
+  proves that the stabilizer of `basePoint` in
+  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
+  the orbit map of `basePoint` induces a bijection
+  (`MulAction.ofQuotientStabilizer`) from the quotient by the stabilizer
+  onto the Siegel upper half space. It does not state that this bijection is
+  a homeomorphism or a diffeomorphism of homogeneous spaces. The plan can be
+  read either way.
+- **Compared with:** the plan alone.
+- **Issue:** #16162.
+
 ## atlas/almost-complex-structures.md
 
 ### Hypersurfaces of degree zero are empty
