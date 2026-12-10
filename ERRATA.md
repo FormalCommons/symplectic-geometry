@@ -62,7 +62,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -117,6 +117,50 @@ Each entry has this form:
   and 2.5.2, was read in no copy.
 - **Issue:** #16, #16158.
 
+### Crossing form: the frame expression, not the Lagrangian complement
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the quadratic form $Q_t$; [RobbinSalamon1993],
+  Theorem 1.1.
+- **Difference:** Theorem 1.1 of Robbin–Salamon describes the form $Q$ that
+  a curve $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ in
+  three parts. Part (1) builds it from a Lagrangian complement $W$ of
+  $\Lambda$: for $v\in\Lambda$ and small $t$ let $w(t)\in W$ satisfy
+  $v+w(t)\in\Lambda(t)$, and set
+  $Q(v)=\frac{d}{dt}\big|_{t=0}\,\omega(v,w(t))$; the claim is that $Q$ does
+  not depend on $W$. Part (2) gives, for a frame $(X(t),Y(t))$ and
+  $v=(X(0)u,Y(0)u)$, the value
+  $Q(v)=\langle X(0)u,\dot Y(0)u\rangle-\langle Y(0)u,\dot X(0)u\rangle$.
+  Part (3) is the naturality $Q(\Psi\Lambda,\Psi\hat\Lambda)\circ\Psi
+  =Q(\Lambda,\hat\Lambda)$ for symplectic $\Psi$. The library takes the
+  expression of part (2) as its definition:
+  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+  $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
+  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`), and for
+  $V$ the whole space it is $Q$ on all of $\Lambda$ in the coordinates of
+  the frame. It proves that this does not depend on the frame
+  (`SymplecticGeometry.lagrangianCrossingForm_mul_apply`, a conjunct of the
+  milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`, and
+  `lagrangianCrossingForm_mul_equivalent`), and part (3) up to isometry
+  (`lagrangianCrossingForm_symplectic_mul_equivalent`). Part (1) is not
+  proved: neither the library nor `design/maslov-index.md` defines $Q$
+  through a complement $W$ or shows that this agrees with the frame
+  expression. The module docstring of Tau Ceti's
+  `TauCeti/Geometry/Symplectic/Lagrangian/Crossing.lean` remarks that the
+  complement description is the frame that sends $v\in\Lambda$ to
+  $v+w(s)$, so that part (1) would follow from the independence of the
+  frame, but no declaration there states it either. Nor does the library
+  set up the identification of the tangent space $T_\Lambda\mathcal{L}(n)$
+  with the quadratic forms on $\Lambda$ that the paper states before the
+  theorem. The milestone's statement, which
+  asks for the frame expression and its independence of the frame, is met.
+- **Compared with:** the source itself: Theorem 1.1 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
+  the plan links under the milestone.
+- **Issue:** #16379.
+
 ### Hörmander index: only its independence of the path
 
 - **Kind:** `difference`.
@@ -145,6 +189,42 @@ Each entry has this form:
   the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
   the plan links under the milestone.
 - **Issue:** #16155, #16278.
+
+### Maslov index for paths: no classification up to stratum homotopy
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
+  of Lagrangian subspaces*, the homotopy and values properties;
+  [RobbinSalamon1993], Theorem 2.4.
+- **Difference:** Robbin–Salamon call a homotopy of Lagrangian paths
+  $\Lambda_s:[a,b]\to\mathcal{L}(n)$ a stratum homotopy relative to $V$ when
+  $\dim(\Lambda_s(a)\cap V)=k_a$ and $\dim(\Lambda_s(b)\cap V)=k_b$ do not
+  depend on $s$. Their Theorem 2.4 says that two Lagrangian paths, whose ends
+  need not agree, are stratum homotopic relative to $V$ exactly when their
+  invariants $\mu$, $k_a$ and $k_b$ agree, and that
+  $\mu+\tfrac12(k_a-k_b)\in\mathbb{Z}$, so that loops have integral index.
+  The library proves the relation
+  (`SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_add_half_sub_mem`,
+  a conjunct of the milestone theorem
+  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`) and
+  one direction of the equivalence: a stratum homotopy does not change the
+  index (`LagrangianGrassmannian.pathMaslovIndex_eq_of_homotopy`, in
+  `LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), and it
+  does not change $k_a$ and $k_b$ by definition. It does not prove the
+  converse, that two paths with the same $\mu$, $k_a$ and $k_b$ are stratum
+  homotopic. The paper's proof moves the ends of one path within their
+  strata onto those of the other, by the connectedness of each stratum
+  $\Sigma_k(V)$ (its Corollary 4.4), and then applies the homotopy property
+  for fixed ends. The library has that property
+  (`LagrangianGrassmannian.pathMaslovIndex_eq_iff_homotopic`, a conjunct of
+  the milestone theorem), but neither the library nor
+  `design/maslov-index.md` proves that the strata are connected or states
+  the converse. The milestone's statement, which asks for the relation and
+  for the equivalence with homotopy with fixed ends, is met.
+- **Compared with:** the source itself: Theorem 2.4 and its proof (in §4,
+  after Theorem 4.9), read in the preprint of [RobbinSalamon1993]
+  dated August 1992, the free copy that the plan links under the milestone.
+- **Issue:** #16379.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
@@ -1059,9 +1139,119 @@ Each entry has this form:
 
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** GotayLashofSniatyckiWeinstein1983,
+**Sources not read:** Arnold1995, GotayLashofSniatyckiWeinstein1983,
 GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
 Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
+
+### Dehn twists are compared by symplectic, not exact, isotopies
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], the paragraph before Proposition 1.11, for
+  *Dehn twist along a framed Lagrangian sphere* in
+  `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel makes two separate claims. Each twist he builds is
+  exact and satisfies the analogue of his equation (1.8) for the action of
+  an exact Lagrangian. And its class in $\pi_0(\mathrm{Symp}^e(M))$, the
+  group of exact symplectic automorphisms that are the identity near the
+  boundary, does not depend on the choices. The library's
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and the milestone,
+  join two twists by a compactly supported diffeotopy whose time slices
+  preserve the symplectic form; they do not say that the slices are exact.
+  Each twist is exact on its own
+  (`SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`), but the library
+  has no analogue of (1.8). On the page, too, the class is taken among
+  symplectomorphisms with compact support, with no exactness.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### Framings of a Lagrangian sphere are read with smooth isotopies
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the definition of a framing; [Seidel2003], the
+  paragraph before Proposition 1.11.
+- **Difference:** the page and Seidel call two parametrizations
+  $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
+  inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
+  with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
+  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
+  takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
+  diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
+  (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
+  union of classes of `FramingRel`, and the invariance of the twist under
+  `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
+  the milestone, is weaker than invariance under the path reading. The two
+  agree once a continuous path in the diffeomorphism group can be replaced by
+  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
+  can be read both ways; the experts may say which was meant.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
+  [Seidel1997Thesis] was not read.
+- **Issue:** #16182.
+
+### Model Dehn twists are built for one turn only
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2003], Lemma 1.8 and equation (1.7), for *Dehn twist
+  along a framed Lagrangian sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** Seidel's lemma takes a smooth $R$ that vanishes for large
+  $t$ and satisfies $R(-t)=R(t)-kt$ for small $|t|$, for any integer $k$,
+  and shows that the time-$2\pi$ map of $R(\mu)$ extends to a compactly
+  supported symplectic automorphism $\phi$ of $T^*S^n$ with
+  $\phi^*\theta-\theta=dK$. The library's
+  `SymplecticGeometry.IsTwistProfile` (`DehnTwist/Model.lean`) asks for
+  $k=1$, with the relation for every $t$; `SymplecticGeometry.modelTwist`,
+  `SymplecticGeometry.mpullback_modelTwist_liouvilleForm` and the rest of
+  the file treat that case only, and $k=-1$ only as the inverse
+  (`SymplecticGeometry.coe_modelTwist_symm`). The relation for every $t$
+  loses nothing, since the twist depends only on $R$ restricted to
+  $[0,\infty)$. The
+  page's milestone takes $k=1$, as the library does.
+- **Compared with:** [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### The chart and framing of a Dehn twist are compared only without boundary
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Dehn twist along a framed
+  Lagrangian sphere*, the twist along a sphere; [Seidel2003], §1.1 and the
+  paragraph before Proposition 1.11.
+- **Difference:** the page lets $M$ have a boundary, with the sphere $L$ in
+  its interior. In Seidel's §1.1 a symplectic manifold is compact, with a
+  boundary along which a Liouville field points outward. The library's
+  twist `SymplecticGeometry.dehnTwist` (`DehnTwist/Sphere.lean`), its
+  symplecticity and exactness (`SymplecticGeometry.mpullback_dehnTwist`,
+  `SymplecticGeometry.exists_mpullback_dehnTwist_sub_eq`) and its
+  independence of the profile
+  (`SymplecticGeometry.exists_diffeotopy_dehnTwist_eq_of_isTwistProfile`)
+  allow a boundary. Its independence of the chart and of the framing, such as
+  `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq`, and hence the
+  milestone `SymplecticGeometry.dehnTwist_isSymplectic_and_framing_invariant`,
+  assume `[I.Boundaryless]`. For a manifold with boundary they apply to its
+  interior, where the twist and the isotopies have compact support, but the
+  library does not state the passage back to $M$. `design/dehn-twists.md`
+  (*Decisions*) makes this choice.
+- **Compared with:** the plan; [Seidel2003] in arXiv version 2.
+- **Issue:** #16182.
+
+### The one framing of a Lagrangian 2-sphere is not proved
+
+- **Kind:** `difference`.
+- **Where:** [Seidel2008], §1a, for *Dehn twist along a framed Lagrangian
+  sphere* in `atlas/symplectic-fibrations.md`.
+- **Difference:** for a Lagrangian 2-sphere in a closed symplectic
+  4-manifold, Seidel explains that the twist does not depend on the
+  identification of $S^2$ with $L$, since the model twist commutes with
+  $O(3)$ and $\mathrm{Diff}(S^2)$ is homotopy equivalent to $O(3)$ by Smale's theorem.
+  The library proves only that the twist depends on the class of the
+  parametrization under `SymplecticGeometry.FramingRel`, for every $n$; it
+  does not prove that any two parametrizations of a 2-sphere, or of a
+  circle, are related. `DESIGN.md` (part 55) and `design/dehn-twists.md`
+  (*Milestones*) leave this out of the milestone, so that the part does not
+  wait for *Diffeomorphisms of the 2-sphere*. The page mentions the fact
+  among its remarks, not in the statement of the milestone.
+- **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
+  [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
+- **Issue:** #16182.
 
 ### Fibre integrals over compact fibres only
 
@@ -1351,6 +1541,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 - **Issue:** #16177.
 
 ## atlas/constructing-symplectic-manifolds.md
+
+**Sources not read:** McDuffSalamon2017.
 
 ### Asymptotic holomorphy is measured by jets in rescaled charts
 
@@ -2662,63 +2854,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ## auxiliary/connected-sums-and-blowups.md
 
-### Balls of the connected sum defined on the whole model space
-
-- **Kind:** `difference`.
-- **Where:** `auxiliary/connected-sums-and-blowups.md`, *Disc theorem*, its
-  second statement; and the first statement of *Blowup as a connected sum
-  with the reversed projective space* in
-  `atlas/constructing-symplectic-manifolds.md`, which `DESIGN.md` gives to
-  part 57 too. One entry covers both, by the rule of one entry per
-  difference: the library proves that first statement with
-  `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt` (the
-  docstring of `exceptionalClass_restrict_divisor` names it), the theorem
-  from which it also gets the disc theorem's second statement, so the
-  difference is the same at both places.
-- **Difference:** the page forms the oriented connected sum from
-  orientation-preserving embeddings $\iota_i$ of the closed unit ball $B$,
-  which extend to smooth embeddings of some open set containing $B$. The
-  library states the independence of the sum from these choices only for
-  balls defined on the whole model space $E$, in two forms.
-  - `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`
-    (`Geometry/Manifold/ConnectedSum/OrientationPreserving.lean`) proves
-    the first statement of the blowup milestone and, through
-    `TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`,
-    the disc theorem's second statement. It is about Tau Ceti's
-    `TauCeti.ConnectedSum`, which has no isometry $\Phi$, no
-    $\varepsilon$ and no annulus: it removes only the centres $e_i(0)$ and
-    glues $e_1(v)$ to $e_2(v/\lvert v\rvert^2)$ for every $v\ne0$, so it
-    uses each ball $e_i\colon E\to M_i$ on all of $E$. Its balls are open
-    embeddings and smooth local diffeomorphisms of all of $E$, and the
-    theorem asks $e_1$ to preserve and $e_2$ to reverse orientation at
-    every point of $E$, not only on the unit ball.
-  - `SymplecticGeometry.ConnectedSum.AnnulusSum` and its theorem
-    `AnnulusSum.exists_diffeomorph_isOrientationPreservingAt` (both in
-    `Geometry/Manifold/ConnectedSum/Annulus.lean`) give the page's own
-    construction, for $\iota_i\colon E\to M_i$ that are open embeddings and
-    smooth local diffeomorphisms of all of $E$, orientation-preserving on
-    the open unit ball. This construction reads $\iota_i$ only on the open
-    unit ball: it removes the image of the closed ball of radius
-    $\varepsilon^2$ and glues along the image of the annulus
-    $\varepsilon^2<\lvert\xi\rvert<1$.
-    `AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`
-    (same file) identifies each `AnnulusSum` with Tau Ceti's oriented
-    connected sum by an orientation-preserving diffeomorphism.
-
-  An embedding given on a neighbourhood of $B$ agrees near $B$ with one
-  defined on all of $E$: compose it with a radial diffeomorphism of $E$ onto
-  a ball of radius $\rho>1$ inside that neighbourhood, equal to the
-  identity on a ball slightly larger than $B$. The result preserves
-  orientation at every point of $E$, since the ball of radius $\rho$ is
-  connected and contains $B$. So every connected sum of the page is an
-  `AnnulusSum`, and its balls so extended satisfy the hypotheses of the
-  Tau Ceti form, the second one composed with $\Phi$ as `AnnulusSum` does;
-  but the library states neither this reduction nor the
-  independence for balls given on a neighbourhood of $B$. #16268 proposes
-  to remove the difference.
-- **Compared with:** the plan alone; [McDuffSalamon2017], Exercise 7.1.4,
-  which the page follows for the construction, was not read.
-- **Issue:** #16179, #16268.
+**Sources not read:** McDuffSalamon2017.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 

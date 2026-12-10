@@ -65,7 +65,9 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
   cup product with values in `ULift ℤ` to `TopCat.integralCup`.
 * `TopCat.singularKronecker_uliftIntegralCohomologyIso_hom` and
   `TopCat.singularKronecker_integralCohomologyOne`: Kronecker pairings after
-  `TopCat.uliftIntegralCohomologyIso`, and that of the unit class with zeroth homology.
+  `TopCat.uliftIntegralCohomologyIso`, and that of the unit class with zeroth homology;
+  `TauCeti.singularHomology₀Section_singularKronecker_integralCohomologyOne_apply`: the unit class
+  takes the value `1` at every point.
 * `TopCat.integralCohomologyEquiv_apply_eq_linearCongr` and
   `TopCat.integralCohomologyEquiv_symm_apply`: the
   values of Tau Ceti's `TopCat.integralCohomologyEquiv` and of its inverse.
@@ -211,6 +213,16 @@ theorem singularKronecker_integralCohomologyOne :
     X.singularKronecker ℤ 0 X.integralCohomologyOne =
       X.singularHomology₀ε _ ≫ ModuleCat.ofHom ULift.moduleEquiv.toLinearMap :=
   singularKronecker_constSingularCocycle X ℤ _
+
+variable {X} in
+/-- The unit class `1 ∈ H⁰(X; ℤ)` has the value `1` at every point: its Kronecker pairing with
+the class of a point is `1`. -/
+theorem _root_.TauCeti.singularHomology₀Section_singularKronecker_integralCohomologyOne_apply
+    (x : X) :
+    (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) x ≫
+      X.singularKronecker ℤ 0 X.integralCohomologyOne).hom 1 = 1 := by
+  rw [singularKronecker_integralCohomologyOne, singularHomology₀Section_singularHomology₀ε_assoc]
+  simp
 
 end ULift
 
