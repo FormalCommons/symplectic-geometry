@@ -21,6 +21,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Support
 
 /-!
 # Changing the function of a Weinstein structure, with the form and the field fixed
@@ -280,9 +281,8 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
   have hdβO {x : M} (hx : x ∈ O) : mvfderiv 𝓘(ℝ, E) β x = 0 := by
     have hβx : β =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := mem_interior_iff_mem_nhds.1 hx
     rw [hβx.mvfderiv_eq, mvfderiv_const]
-  have hpK : p ∈ interior K := interior_mono (show {x | β x = 1} ⊆ K from fun x hx ↦
-    subset_tsupport β (Function.mem_support.2 (by rw [show β x = 1 from hx]; exact one_ne_zero)))
-    hpO
+  have hpK : p ∈ interior K :=
+    interior_mono (show {x | β x = 1} ⊆ K from TauCeti.preimage_one_subset_tsupport β) hpO
   -- Near `K`, `X` stays gradient-like for small perturbations of the differential of `f`.
   obtain ⟨V, -, hKV, η, hη, hgl⟩ := exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
     g hβc isOpen_interior (fun x _ ↦ hXgl x) (fun x _ ↦ hXgl x)
