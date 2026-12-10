@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
+import TauCeti.Analysis.SpecialFunctions.Log.Bounds
 
 /-!
 # The bent leaf past the Struwe stretch
@@ -214,7 +215,7 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
   have hlog : log (K * δ / 2 / δ) = 4 / d ^ 2 - log 2 := by
     rw [show K * δ / 2 / δ = K / 2 by field_simp, log_div (by positivity) two_ne_zero, hK_def,
       log_exp]
-  have hl2 : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos two_pos]
+  have hl2 : log 2 ≤ 1 := Real.log_two_le_one
   have h25 : (5 / (3 * d)) ^ 2 = 4 / d ^ 2 - 11 / 36 * (4 / d ^ 2) := by
     field_simp
     ring
@@ -885,7 +886,7 @@ theorem deriv_mul_axisStruweLeaf_sub_div_le (hδ : 0 < δ) (hd : 0 < d) (hd₂ :
     linarith
   have hlog : log (axisStruweLeaf v) ≤ (3 / d) ^ 2 := by
     have hA0 : 0 < axisStruweLeaf v := by linarith [le_axisStruweLeaf v]
-    have h2 : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos two_pos]
+    have h2 : log 2 ≤ 1 := Real.log_two_le_one
     have h5 : 1 ≤ 5 / d ^ 2 := by
       rw [le_div_iff₀ (by positivity)]
       nlinarith
@@ -1190,7 +1191,7 @@ theorem isShapeLevelMarginAt_struweShape_exp_of_mem_Ioc (hδ : 0 < δ) (hd : 0 <
   have hℓ₀ := pos_of_mul_exp_mul_le_mul_pow hδ hd hℓ
   have hlog : log (2 * K * δ / δ) = log 2 + 4 / d ^ 2 := by
     rw [mul_div_cancel_right₀ _ hδ.ne', log_mul two_ne_zero (exp_pos _).ne', log_exp]
-  have hl2 : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos two_pos]
+  have hl2 : log 2 ≤ 1 := Real.log_two_le_one
   have hL : log (2 * K * δ / δ) * d ^ 2 ≤ 47 / 10 := by
     rw [hlog, add_mul, div_mul_cancel₀ _ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_left hd₂ hd.le]
