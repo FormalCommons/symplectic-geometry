@@ -171,15 +171,15 @@ variable (I M a b F k) in
 /-- The homotopy operator `K` of the contraction of `M × [a, b]` onto its bottom level: the
 `k`-form `K η = h (c^* η)` built from a `(k + 1)`-form `η`, where `c` is
 `SymplecticGeometry.prodIccContraction` and `h` is the homotopy operator
-`TauCeti.SmoothForm.homotopyOperator`. -/
+`TauCeti.homotopyOperatorₗ`. -/
 def prodIccHomotopyOperator :
     SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F (k + 1) →ₗ[ℝ]
       SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F k :=
-  SmoothForm.homotopyOperator ∘ₗ
+  homotopyOperatorₗ ∘ₗ
     SmoothForm.mpullback (prodIccContraction M a b) (contMDiff_prodIccContraction I M a b)
 
 theorem prodIccHomotopyOperator_apply (η : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F (k + 1)) :
-    prodIccHomotopyOperator I M a b F k η = SmoothForm.homotopyOperator
+    prodIccHomotopyOperator I M a b F k η = homotopyOperatorₗ
       (SmoothForm.mpullback (prodIccContraction M a b) (contMDiff_prodIccContraction I M a b) η) :=
   (rfl)
 
@@ -191,7 +191,7 @@ theorem mextDerivₗ_prodIccHomotopyOperator [CompleteSpace F]
     mextDerivₗ (I.prod (𝓡∂ 1)) k (prodIccHomotopyOperator I M a b F k η) =
       η - SmoothForm.mpullback (fun x : M × Icc a b ↦ (x.1, ⊥))
         (contMDiff_fst.prodMk contMDiff_const) η := by
-  rw [prodIccHomotopyOperator_apply, SmoothForm.mextDerivₗ_homotopyOperator_mpullback _
+  rw [prodIccHomotopyOperator_apply, SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback _
     contMDiff_id (contMDiff_prodIccContraction I M a b) prodIccContraction_zero
     prodIccContraction_one hη, SmoothForm.mpullback_id, LinearMap.id_apply]
 
@@ -206,7 +206,7 @@ theorem mpullback_prodMap_prodIccHomotopyOperator [CompleteSpace F] {E' H' N : T
       prodIccHomotopyOperator I' N a b F k
         (SmoothForm.mpullback (Prod.map f id) (hf.prodMap contMDiff_id) η) := by
   rw [prodIccHomotopyOperator_apply, prodIccHomotopyOperator_apply,
-    SmoothForm.mpullback_homotopyOperator, SmoothForm.mpullback_mpullback,
+    SmoothForm.mpullback_homotopyOperatorₗ, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_mpullback]
   simp only [prodIccContraction_comp_prodMap]
 
@@ -225,7 +225,7 @@ theorem prodIccHomotopyOperator_apply_apply [CompleteSpace F]
           fun i ↦ mfderiv ((I.prod (𝓡∂ 1)).prod (𝓡∂ 1)) (I.prod (𝓡∂ 1))
             (prodIccContraction M a b) (x, projIcc 0 1 zero_le_one r)
             (w i, (0 : EuclideanSpace ℝ (Fin 1)))) := by
-  rw [prodIccHomotopyOperator_apply, SmoothForm.coe_homotopyOperator]
+  rw [prodIccHomotopyOperator_apply, homotopyOperatorₗ_apply]
   refine (homotopyOperator_apply_apply ((SmoothForm.mpullback (prodIccContraction M a b)
     (contMDiff_prodIccContraction I M a b) η).isSmoothForm.of_le (by simp)) x w).trans ?_
   refine intervalIntegral.integral_congr fun r _ ↦ ?_

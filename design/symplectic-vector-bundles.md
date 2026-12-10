@@ -93,7 +93,8 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
     `polarFormulaAt` and `polarEndAt` with their lemmas,
     `contMDiffOn_polarFormulaAt` and `contMDiffOn_polarEndAt`, which go
     through an equivalence of `F` with a Euclidean space; each use of Tau
-    Ceti's `Tames.isUnit_one_sub_mul` (`Geometry/Symplectic/Cayley/Basic.lean`),
+    Ceti's `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`
+    (`Topology/VectorBundle/Complex/Cayley.lean`),
     in the symplectic-to-complex direction of the classification; and
     `Compatible.mem_cayleyPathDomain`, which applies part 9's
     `Compatible.mem_cayleyDomain` in `F` (see *Contractibility and the
@@ -157,7 +158,7 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 | `Topology/FiberBundle/Principal/ChangeGroup.lean` | change of structure group of a principal bundle along `G ≃ₜ* H` | 26 |
 | `Geometry/Manifold/IsManifold/InteriorBoundary.lean` | the interior of a manifold with boundary as a boundaryless manifold | 12 |
 | `Topology/Connected/Clopen.lean` | preconnectedness of a dense subset from local preconnectedness | 12 |
-| `Geometry/Manifold/Boundary/Collar/Push.lean` | pushing a compact manifold with boundary into its interior | 13 |
+| `Geometry/Manifold/Boundary/Push.lean` | pushing a compact manifold with boundary into its interior | 13 |
 | `Topology/VectorBundle/ZeroSet.lean` | closedness of the zero set of a continuous section along a map | 14 |
 | `Geometry/Manifold/VectorBundle/Section/Generic.lean` | sections with closed discrete zero sets over boundaryless manifolds | 14 |
 | `Geometry/Diffeomorphism/Diffeotopy/Discrete.lean` | a diffeotopy whose final map sends a compact set off a closed discrete set | 16 |
@@ -199,7 +200,7 @@ file to it.
   it generalizes, so that the two can merge. It came with the code of
   issue 4 (#334).
 - Five files are new (`IsManifold/InteriorBoundary.lean`,
-  `Topology/Connected/Clopen.lean`, `Boundary/Collar/Push.lean`, `Section/Generic.lean`,
+  `Topology/Connected/Clopen.lean`, `Boundary/Push.lean`, `Section/Generic.lean`,
   `Section/Nonvanishing.lean`): they hold the prerequisites of the route to
   the third milestone below, which replaces the book's cutting of the surface.
 - `Geometry/Diffeomorphism/Diffeotopy/Discrete.lean` is new: the step of
@@ -1339,8 +1340,9 @@ that of the theorem of the previous section end with the line Milestone:
 - **Symplectic to complex.** Transport $J_1$ by $\Phi$ to
   $J_1'$ (`ContMDiffComplexStructure.pushforward`), which tames $\omega_2$
   by `Tames.pushforward`, since $\Phi$ carries $\omega_1$ to $\omega_2$. For two structures taming the same form,
-  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's linear
-  `Tames.isUnit_one_sub_mul`) and $J_2A=AJ_1'$; it is a polynomial in the
+  $A=\tfrac12(1-J_2J_1')$ is invertible (Tau Ceti's
+  `ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`) and $J_2A=AJ_1'$; it is a
+  polynomial in the
   sections, hence $C^n$, and $A\circ\Phi$ is the complex isomorphism. No
   ODE is needed in this direction.
 - **Complex to symplectic.** Transport $\omega_1$ to $\omega_1'$
@@ -2023,15 +2025,15 @@ that Tau Ceti has or nearly has.
    interior $\mathring\Sigma$. For rank above $2$ it has no zero at all (Tau
    Ceti's `ContMDiffSection.mem_residual_setOf_affineFamily_ne_zero`); for
    rank $2$ its zero set is closed and discrete (issue 14), so finite on a
-   compact $K\subset\mathring\Sigma$ that the collar push of issue 13 maps
+   compact $K\subset\mathring\Sigma$ that the push of issue 13 maps
    `S` into. $\mathring\Sigma$ minus the other zeros is connected (issue 12
    and Tau
    Ceti's `isPreconnected_sdiff_of_isOpen_of_isDiscrete_of_one_lt_rank`), so a
    compactly supported diffeotopy (Tau Ceti's
    `exists_diffeotopy_final_comp_eq_of_isPreconnected`,
    `Geometry/Diffeomorphism/Diffeotopy/Configuration.lean`) moves these
-   finitely many zeros out of $K$, into the collar. Composing the inverse of
-   its final map with the collar push gives a map $h:\Sigma\to\Sigma$
+   finitely many zeros out of $K$. Composing the inverse of
+   its final map with the push gives a map $h:\Sigma\to\Sigma$
    homotopic to the identity along which the section has no zero, so
    $h^*E\cong E$ (Tau Ceti's
    `ContinuousMap.Homotopic.exists_continuousLinearEquiv_pullback`) has a
@@ -2271,17 +2273,15 @@ of *Constructions* for *First Chern number*.
     is the image of a convex set in a chart; the topological step,
     `Dense.isPreconnected_of_forall_exists_mem_nhds`, goes in
     `Topology/Connected/Clopen.lean`. Blockers: none.
-13. **Pushing into the interior.** `Boundary/Collar/Push.lean`, namespace
-    `TauCeti.IsCollar`: for a compact Hausdorff manifold modelled on
-    `𝓡∂ (k + 1)` with a collar `hc : IsCollar c` (from Tau Ceti's
-    `isCollared_subtypeVal_boundary_of_compactSpace`),
-    `IsCollar.exists_homotopy_push`: there are a compact $K\subseteq$
+13. **Pushing into the interior.** `Boundary/Push.lean`, namespace
+    `ModelWithCorners`: for a compact Hausdorff charted space over a
+    finite-dimensional real model `I`,
+    `ModelWithCorners.exists_homotopy_push`: there are a compact $K\subseteq$
     `I.interior M`, an open subset of the interior disjoint from $K$ and
-    nonempty when the boundary is (the image under `c` of the depths in
-    $(0,1/4)$, inside `TauCeti.collarPart c (1 / 4)`), and a
-    homotopy from the identity to a map with image in $K$. The map is the
-    homotopy inverse of Tau Ceti's `IsCollar.complHomotopyEquiv`, which
-    takes every depth $s$ to $\max(s, 1/2 - s)\ge 1/4$. Blockers: none.
+    nonempty when the boundary is (the rest of the interior), and a
+    homotopy from the identity to a map with image in $K$. The map comes
+    from Tau Ceti's `ModelWithCorners.exists_homotopyRel_id_mapsTo_interior`,
+    and $K$ is its image. Blockers: none.
 14. **Sections with discrete zeros.** `Section/Generic.lean`, namespace
     `ContMDiffSection`: `exists_mem_span_isClosed_isDiscrete_zero`, over a
     second-countable boundaryless manifold modelled on a finite-dimensional

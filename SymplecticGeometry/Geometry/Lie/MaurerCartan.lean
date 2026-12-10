@@ -8,28 +8,24 @@ module
 public import TauCeti.Geometry.Lie.MaurerCartan
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Lie.MaurerCartan.Equation
 
 /-!
 # The left Maurer–Cartan form: right translates and the structure equation
 
 Tau Ceti defines the left Maurer–Cartan form `θ_g v = d(L_{g⁻¹})_g v` of a real Lie group `G`
 (`TauCeti.leftMaurerCartanForm`), a smooth one-form with values in the model space `E`, which is
-the Lie algebra `GroupLieAlgebra I G`, and proves its pointwise laws under left and right
-translations. This file identifies `θ` with a left-invariant form, and adds the law under right
-translations as an identity of smooth forms, the Maurer–Cartan equation, and the structure
-equation along a map from a normed space.
+the Lie algebra `GroupLieAlgebra I G`, proves its pointwise laws under left and right
+translations, and proves the Maurer–Cartan equation `dθ(v, w) = -⁅θ v, θ w⁆`
+(`TauCeti.mextDeriv_leftMaurerCartanForm_apply`). This file adds the law under right translations
+as an identity of smooth forms, and the structure equation along a map from a normed space.
 
 ## Main results
 
-* `TauCeti.leftMaurerCartanForm_eq_leftInvariantSmoothForm`: `θ` is the left-invariant extension
-  of the identity of the Lie algebra.
 * `SymplecticGeometry.mpullback_mul_right_leftMaurerCartanForm`: right translation by `h` pulls
   `θ` back to its image under `Ad(h⁻¹)`, as smooth forms.
 * `SymplecticGeometry.differentiable_mfderiv_inv_mul_mfderiv`: the left-trivialized derivative
   `y ↦ d(L_{(γ y)⁻¹})(dγ_y v)` of a smooth map `γ` from a normed space to `G` is differentiable.
-* `SymplecticGeometry.mextDeriv_leftMaurerCartanForm_apply`: the Maurer–Cartan equation
-  `dθ(v, w) = -⁅θ v, θ w⁆`, for `G` finite-dimensional.
 * `SymplecticGeometry.fderiv_leftMaurerCartanForm_mfderiv_sub`: the structure equation for the
   left-trivialized derivatives `a_v = θ (dγ v)` of a smooth map `γ` from a normed space to `G`,
   `∂_v a_w - ∂_w a_v = -⁅a_v, a_w⁆`; for a two-parameter map `γ : ℝ × ℝ → G` and the coordinate
@@ -38,13 +34,12 @@ equation along a map from a normed space.
 ## Implementation notes
 
 The identity of smooth forms under right translations is Tau Ceti's pointwise
-`TauCeti.leftMaurerCartanForm_apply_mfderiv_mul_right`. The Maurer–Cartan equation is Tau Ceti's
-`TauCeti.mextDeriv_leftInvariantForm`, which computes the exterior derivative of a left-invariant
-form by the Chevalley–Eilenberg differential, read on `θ`. The structure equation along `γ` pulls
+`TauCeti.leftMaurerCartanForm_apply_mfderiv_mul_right`. The structure equation along `γ` pulls
 `θ` back to the normed space (`TauCeti.SmoothForm.mextDeriv_mpullback_apply_two`), identifies the
-exterior derivative there with that of a normed space (`TauCeti.mextDeriv_eq_extDeriv`), and
+exterior derivative there with that of a normed space (`TauCeti.mextDeriv_eq_extDeriv`),
 evaluates it on a pair of directions as a difference of directional derivatives
-(`TauCeti.extDeriv_apply_pair_of_differentiableAt`).
+(`TauCeti.extDeriv_apply_pair_of_differentiableAt`), and concludes by Tau Ceti's Maurer–Cartan
+equation, with the bracket `GroupLieAlgebra.bracketL` on the model space.
 
 ## References
 
@@ -58,25 +53,6 @@ noncomputable section
 
 open TauCeti TauCeti.Lie
 open scoped Manifold ContDiff
-
-namespace TauCeti
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-
-/-- The left Maurer–Cartan form is the left-invariant extension of the identity of the Lie algebra
-`GroupLieAlgebra I G`, read as a one-form on it with values in the model space `E`. -/
-theorem leftMaurerCartanForm_eq_leftInvariantSmoothForm :
-    leftMaurerCartanForm I G = leftInvariantSmoothForm I G E 1
-      (ContinuousAlternatingMap.ofSubsingleton ℝ (GroupLieAlgebra I G) E 0
-        (ContinuousLinearMap.id ℝ E)) := by
-  refine SmoothBundleForm.ext_eval₁ fun g u ↦ ?_
-  rw [leftInvariantSmoothForm_val, leftInvariantForm_apply, leftMaurerCartanForm_apply]
-  -- The identity of `E` applied to the translated vector is that vector, by definition.
-  rfl
-
-end TauCeti
 
 namespace SymplecticGeometry
 
@@ -110,7 +86,8 @@ theorem differentiable_mfderiv_inv_mul_mfderiv {γ : E' → G} (hγ : ContMDiff 
     Differentiable ℝ fun y ↦
       mfderiv I I ((γ y)⁻¹ * ·) (γ y) (mfderiv 𝓘(ℝ, E') I γ y v) := by
   simpa [leftMaurerCartanForm_apply] using
-    SmoothForm.differentiable_apply_one_mfderiv (leftMaurerCartanForm I G) hγ v
+    ((leftMaurerCartanForm I G).isSmoothForm.contDiff_apply_mfderiv (hγ.of_le (by simp)) v)
+      |>.differentiable (by simp)
 
 end LeftTrivialization
 
@@ -121,33 +98,7 @@ section StructureEquation
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 variable [FiniteDimensional ℝ E]
-
-/-- **The Maurer–Cartan equation**: the exterior derivative of the left Maurer–Cartan form `θ`
-is `dθ(v, w) = -⁅θ v, θ w⁆`, the bracket being that of `GroupLieAlgebra I G` read on the model
-space `E` (`GroupLieAlgebra.bracketL`). -/
-theorem mextDeriv_leftMaurerCartanForm_apply (g : G) (v w : TangentSpace I g) :
-    mextDeriv (leftMaurerCartanForm I G).val g ![v, w] =
-      -GroupLieAlgebra.bracketL I G
-        ((leftMaurerCartanForm I G).val g ![v]) ((leftMaurerCartanForm I G).val g ![w]) := by
-  rw [GroupLieAlgebra.bracketL_apply, tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply,
-    tangentSpaceCastModel_symm_apply]
-  obtain ⟨ξ, rfl⟩ := exists_mulInvariantVectorField_eq v
-  obtain ⟨η, rfl⟩ := exists_mulInvariantVectorField_eq w
-  have hvw : ![mulInvariantVectorField ξ g, mulInvariantVectorField η g] =
-      fun i ↦ mulInvariantVectorField (![ξ, η] i) g :=
-    FinVec.etaExpand_eq fun i ↦ mulInvariantVectorField (![ξ, η] i) g
-  rw [leftMaurerCartanForm_apply_mulInvariantVectorField,
-    leftMaurerCartanForm_apply_mulInvariantVectorField,
-    leftMaurerCartanForm_eq_leftInvariantSmoothForm,
-    leftInvariantSmoothForm_val, mextDeriv_leftInvariantForm, hvw,
-    leftInvariantForm_apply_mulInvariantVectorField, LieModule.Cohomology.trivialD_succ_apply]
-  -- The identity of `E` read on `⁅ξ, η⁆`.
-  have hid : ContinuousAlternatingMap.ofSubsingleton ℝ (GroupLieAlgebra I G) E 0
-      (ContinuousLinearMap.id ℝ E) ![⁅ξ, η⁆] = ⁅ξ, η⁆ :=
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply ..
-  simp [hid]
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 /-- **The structure equation along a map from a normed space.** For a smooth map `γ : E' → G`,
 write `a_v y = θ (dγ_y v)` for the left-trivialized derivative of `γ` in the direction `v`, `θ`
@@ -170,7 +121,8 @@ theorem fderiv_leftMaurerCartanForm_mfderiv_sub {γ : E' → G} (hγ : ContMDiff
       (SmoothForm.mpullback_apply_one γ hγ _ y u)
   rw [← hfun, ← hfun]
   exact (extDeriv_apply_pair_of_differentiableAt hd v w).symm.trans
-    (hpull.trans (mextDeriv_leftMaurerCartanForm_apply _ _ _))
+    (hpull.trans
+      (mextDeriv_leftMaurerCartanForm_apply GroupLieAlgebra.bracketL_apply_eq_lie _ _ _))
 
 end StructureEquation
 

@@ -95,12 +95,8 @@ space of the foliation exactly when `dφ_y v` is horizontal. -/
 theorem IsFoliationChart.snd_mfderiv_apply_eq_zero_iff {𝓕 : Foliation I n M k}
     {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) m} (hφ : 𝓕.IsFoliationChart φ)
     (hm : m ≠ 0) {y : M} (hy : y ∈ φ.source) (v : TangentSpace I y) :
-    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y := by
-  rw [← Submodule.comap_map_eq_of_injective (φ.isInvertible_mfderiv hm hy).injective
-    (𝓕.distribution y), hφ.map_mfderiv_distribution y hy]
-  -- Membership in `comap _ (ker snd)` is `(dφ_y v).2 = 0`, read in `F₁ × F₂`, which is
-  -- `TangentSpace 𝓘(ℝ, F₁ × F₂) _` by definition; `simp` cannot see through that.
-  rfl
+    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y :=
+  φ.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd hm hy (hφ.map_mfderiv_distribution y hy) v
 
 end Chart
 
@@ -122,15 +118,8 @@ theorem exists_isFoliationChart_of_boundarylessManifold (𝓕 : Foliation I ∞ 
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) (x : M) :
     ∃ (φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞) (r : ℝ),
       𝓕.IsFoliationChart φ ∧ x ∈ φ.source ∧ 0 < r ∧ φ.target = Metric.ball (φ x) r := by
-  obtain ⟨Φ, hx, -, -, hflat⟩ :=
+  obtain ⟨Φ, hx, -, -, hΦ⟩ :=
     𝓕.isInvolutiveDistribution.exists_flatPartialDiffeomorph 𝓕.isContMDiffDistribution h₁ h₂ x
-  have hΦ (y : M) (hy : y ∈ Φ.source) :
-      (𝓕.distribution y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap =
-        LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
-    rw [show 𝓕.distribution y = (LinearMap.ker (LinearMap.snd ℝ F₁ F₂)).comap
-        (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap from
-      Submodule.ext fun v ↦ (hflat y hy v).symm]
-    exact Submodule.map_comap_eq_of_surjective (Φ.isInvertible_mfderiv (by simp) hy).surjective _
   obtain ⟨φ, r, hφ, hxφ, hr, ht, -, -⟩ :=
     𝓕.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd Φ hΦ hx
   exact ⟨φ, r, hφ, hxφ, hr, ht⟩

@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
 # Balls of an extended chart
@@ -26,6 +27,8 @@ radius `2 * r > 0` about the chart point of `x` lies in the chart target, there 
 This is Tau Ceti's `OpenPartialHomeomorph.chartBall` for the extended chart, which is only a
 partial equivalence onto a subset of `range I`; `extChartAt_image_chartBall` is the analogue of
 Tau Ceti's `OpenPartialHomeomorph.image_chartBall`, with the ball cut down to `range I`.
+`exists_chartBall_subset` is Tau Ceti's `TauCeti.exists_ball_inter_range_subset_extChartAt`,
+read as an inclusion of chart balls.
 In the chart, the map of `exists_contMDiff_eqOn_id_chartBall` sends `z` to `c + β z • (z - c)`,
 where `c` is the chart point of `x` and `β` a smooth bump equal to `1` on the ball of radius `r`;
 Tau Ceti's `TauCeti.Manifold.exists_contMDiff_eq_comp_extChartAt` extends it to `M`.
@@ -106,9 +109,7 @@ the chart target. -/
 theorem exists_chartBall_subset {x : M} {V : Set M} (hV : V ∈ 𝓝 x) :
     ∃ r > 0, Metric.ball (extChartAt I x x) r ∩ range I ⊆ (extChartAt I x).target ∧
       (chartBall I x r : Set M) ⊆ V := by
-  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhdsWithin_iff.1 (Filter.inter_mem
-    (extChartAt_target_mem_nhdsWithin (I := I) x)
-    (mem_nhdsWithin_of_mem_nhds (extChartAt_preimage_mem_nhds (I := I) hV)))
+  obtain ⟨r, hr, hsub⟩ := TauCeti.exists_ball_inter_range_subset_extChartAt (I := I) hV
   refine ⟨r, hr, fun z hz ↦ (hsub hz).1, fun y hy ↦ ?_⟩
   have h := (hsub ⟨hy.2, extChartAt_target_subset_range x ((extChartAt I x).map_source hy.1)⟩).2
   rwa [mem_preimage, (extChartAt I x).left_inv hy.1] at h
