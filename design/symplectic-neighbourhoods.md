@@ -456,7 +456,8 @@ nothing symplectic, so it sits with the manifold topic, beside Tau Ceti's
   IsContMDiffDistribution I ∞ k D) (h₁ : finrank ℝ F₁ = k) (h₂ : finrank ℝ
   E = k + finrank ℝ F₂) (x : M)`, with `[BoundarylessManifold I M]`: a
   `PartialDiffeomorph` `Φ` into `F₁ × F₂` with `x` in its source,
-  `Φ x = 0`, the unit ball in its target, and `(dΦ_y v).2 = 0 ↔ v ∈ D y`
+  `Φ x = 0`, the unit ball in its target, and
+  `(D y).map (mfderiv … Φ y).toLinearMap = LinearMap.ker (LinearMap.snd ℝ F₁ F₂)`
   on its source. Route: Tau Ceti's `exists_flatChart`, a splitting of the
   model space along the flat subspace, and `Diffeomorph.smulAdd`.
 
