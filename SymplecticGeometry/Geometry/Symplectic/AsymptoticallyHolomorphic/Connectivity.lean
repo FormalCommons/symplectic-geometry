@@ -450,7 +450,7 @@ theorem RescaledUnitaryCharts.isNConnected_zeroSet_inclusion [I.Boundaryless]
     have h2 := finrank_le_of_surjective_sectionLinearization
       (surjective_sectionLinearization_of_le_transversalityQuantity (ht x) (hd x)
         (hsm.mdifferentiableAt (by simp)) hx)
-    rw [PowerModel.finrank_real_eq_two] at h2
+    rw [CharacterLine.finrank_real_eq_two] at h2
     omega
   exact ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv h hj.isEmbedding hh
     fun m hm ↦ hcell m (by omega)
