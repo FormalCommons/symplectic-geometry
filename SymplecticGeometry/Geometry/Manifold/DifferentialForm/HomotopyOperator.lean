@@ -25,31 +25,31 @@ pointwise bounds and vanishing results for the homotopy operator.
 
 ## Main results
 
-* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_add_homotopyOperator_mextDerivₗ`: for a form
+* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_add_homotopyOperatorₗ_mextDerivₗ`: for a form
   `φ` with values in a Banach space, `d (h φ) + h (d φ) = ι₁^* φ - ι₀^* φ`, where
   `ιₜ x = (x, t)`; it is Tau Ceti's
   `TauCeti.mextDeriv_homotopyOperator_add_homotopyOperator_mextDeriv` on smooth forms.
-* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator`: its case of a closed form,
+* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ`: its case of a closed form,
   `d (h φ) = ι₁^* φ - ι₀^* φ`.
-* `SmoothForm.mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ`:
+* `SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ`:
   for a smooth `Φ : M × [0, 1] → N` from a smooth map `g₀` to a smooth map `g₁` and any form
   `z` on `N` with values in a Banach space, `d (h (Φ^* z)) + h (Φ^* (d z)) = g₁^* z - g₀^* z`.
   It is Tau Ceti's
   `TauCeti.mextDeriv_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDeriv` on
   smooth forms.
-* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback`: its case of a closed form `z`,
+* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback`: its case of a closed form `z`,
   `d (h (Φ^* z)) = g₁^* z - g₀^* z`.
-* `mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero`
+* `mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ_eq_zero`
   (in `TauCeti.SmoothForm`): its case of a homotopy whose two ends agree,
   `d (h (Φ^* z)) + h (Φ^* (d z)) = 0`.
-* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`: for a smooth
+* `TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction`: for a smooth
   `Φ : M × [0, 1] → M` from a constant map to the identity and a closed form `z` of positive
   degree with values in a Banach space, `h (Φ^* z)` is a primitive of `z`.
 * `TauCeti.SmoothForm.exists_mextDerivₗ_eq_mpullback_sub_of_homotopy`: for a smooth
   `Φ : M × [0, 1] → M` from the identity to a smooth map `f` and a closed form `z` with values in
   a Banach space, `f^* z - z = d γ` for a form `γ`, namely `h (Φ^* z)`, that vanishes at every
   point that `Φ` keeps fixed.
-* `TauCeti.SmoothForm.mpullback_homotopyOperator`: naturality, `g^* (h φ) = h ((g × id)^* φ)`;
+* `TauCeti.SmoothForm.mpullback_homotopyOperatorₗ`: naturality, `g^* (h φ) = h ((g × id)^* φ)`;
   it is Tau Ceti's `TauCeti.homotopyOperator_mpullback_prodMap_id_of_isSmoothForm` on smooth
   forms.
 * `TauCeti.norm_homotopyOperator_apply_le`: a pointwise bound for `h φ` from a bound for `φ` on
@@ -69,10 +69,10 @@ pointwise bounds and vanishing results for the homotopy operator.
   compact, `h (Φ^* φ)` vanishes on a neighbourhood of `S`.
 * `TauCeti.SmoothForm.mextDerivₗ_apply_eq_zero_of_eventuallyEq_mextDerivₗ`: a form that is `dβ`
   near `x` is closed at `x`, since `d` is local and `d² = 0`.
-* `TauCeti.SmoothForm.eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero`: for a smooth
+* `TauCeti.SmoothForm.eventually_homotopyOperatorₗ_mpullback_mextDerivₗ_eq_zero`: for a smooth
   `Φ : M × [0, 1] → N` mapping `S × [0, 1]` into an open set on which `τ = dβ`, with `S`
   compact, `h (Φ^* dτ)` vanishes on a neighbourhood of `S`.
-* `TauCeti.SmoothForm.exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_on`: for a smooth
+* `TauCeti.SmoothForm.exists_mextDerivₗ_eq_sub_homotopyOperatorₗ_mpullback_on`: for a smooth
   homotopy `Φ : M × [0, 1] → M` to the identity, if `τ = dβ` on `W` and `Φ (·, 0)` maps `W₀`
   into `W`, then `τ - h (Φ^* dτ)` is exact on `W₀`.
 
@@ -103,7 +103,7 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
 /-- **The homotopy formula.** For a smooth form `φ` on `M × [0, 1]` with values in a Banach
 space, `d (h φ) + h (d φ) = ι₁^* φ - ι₀^* φ`, where `ιₜ x = (x, t)`: the homotopy operator is a
 cochain homotopy between the pullbacks along the two ends of the cylinder. -/
-theorem mextDerivₗ_homotopyOperator_add_homotopyOperator_mextDerivₗ [CompleteSpace F]
+theorem mextDerivₗ_homotopyOperatorₗ_add_homotopyOperatorₗ_mextDerivₗ [CompleteSpace F]
     (φ : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc (0 : ℝ) 1) F (k + 1)) :
     mextDerivₗ I k (homotopyOperatorₗ φ) +
         homotopyOperatorₗ (mextDerivₗ (I.prod (𝓡∂ 1)) (k + 1) φ) =
@@ -119,14 +119,14 @@ theorem mextDerivₗ_homotopyOperator_add_homotopyOperator_mextDerivₗ [Complet
 /-- **The homotopy formula for closed forms.** For a closed smooth form `φ` on `M × [0, 1]` with
 values in a Banach space, the exterior derivative of `h φ` is the difference `ι₁^* φ - ι₀^* φ`
 of the slices of `φ` at the ends, where `ιₜ x = (x, t)`. -/
-theorem mextDerivₗ_homotopyOperator [CompleteSpace F]
+theorem mextDerivₗ_homotopyOperatorₗ [CompleteSpace F]
     {φ : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc (0 : ℝ) 1) F (k + 1)}
     (hφ : mextDerivₗ (I.prod (𝓡∂ 1)) (k + 1) φ = 0) :
     mextDerivₗ I k (homotopyOperatorₗ φ) =
       mpullback (fun x : M ↦ (x, (1 : Icc (0 : ℝ) 1))) (contMDiff_id.prodMk contMDiff_const) φ -
         mpullback (fun x : M ↦ (x, (0 : Icc (0 : ℝ) 1))) (contMDiff_id.prodMk contMDiff_const)
           φ := by
-  rw [← mextDerivₗ_homotopyOperator_add_homotopyOperator_mextDerivₗ, hφ, map_zero, add_zero]
+  rw [← mextDerivₗ_homotopyOperatorₗ_add_homotopyOperatorₗ_mextDerivₗ, hφ, map_zero, add_zero]
 
 /-- **The homotopy formula along a smooth homotopy.** Let `Φ : M × [0, 1] → N` be a smooth
 homotopy from a smooth map `g₀`, `Φ (x, 0) = g₀ x`, to a smooth map `g₁`, `Φ (x, 1) = g₁ x`. For
@@ -134,7 +134,7 @@ a smooth `(k + 1)`-form `z` on `N` with values in a Banach space, closed or not,
 `d (h (Φ^* z)) + h (Φ^* (d z)) = g₁^* z - g₀^* z`. It is Tau Ceti's
 `TauCeti.mextDeriv_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDeriv` on smooth
 forms. -/
-theorem mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ
+theorem mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ
     [CompleteSpace F] {g₀ g₁ : M → N} (hg₀ : ContMDiff I I' ∞ g₀) (hg₁ : ContMDiff I I' ∞ g₁)
     {Φ : M × unitInterval → N} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ)
     (h₀ : ∀ x, Φ (x, 0) = g₀ x) (h₁ : ∀ x, Φ (x, 1) = g₁ x) (z : SmoothForm I' N F (k + 1)) :
@@ -151,37 +151,37 @@ theorem mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_m
 `Φ : M × [0, 1] → N` be a smooth homotopy from a smooth map `g₀`, `Φ (x, 0) = g₀ x`, to a smooth
 map `g₁`, `Φ (x, 1) = g₁ x`. For a closed `(k + 1)`-form `z` on `N` with values in a Banach
 space, `d (h (Φ^* z)) = g₁^* z - g₀^* z`. -/
-theorem mextDerivₗ_homotopyOperator_mpullback [CompleteSpace F] {g₀ g₁ : M → N}
+theorem mextDerivₗ_homotopyOperatorₗ_mpullback [CompleteSpace F] {g₀ g₁ : M → N}
     (hg₀ : ContMDiff I I' ∞ g₀) (hg₁ : ContMDiff I I' ∞ g₁) {Φ : M × unitInterval → N}
     (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ) (h₀ : ∀ x, Φ (x, 0) = g₀ x)
     (h₁ : ∀ x, Φ (x, 1) = g₁ x) {z : SmoothForm I' N F (k + 1)}
     (hz : mextDerivₗ I' (k + 1) z = 0) :
     mextDerivₗ I k (homotopyOperatorₗ (mpullback Φ hΦ z)) =
       mpullback g₁ hg₁ z - mpullback g₀ hg₀ z := by
-  rw [← mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ
+  rw [← mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ
     hg₀ hg₁ hΦ h₀ h₁, hz, map_zero, map_zero, add_zero]
 
 /-- **The homotopy formula along a homotopy with equal ends.** Let `Φ : M × [0, 1] → N` be
 smooth with `Φ (x, 0) = Φ (x, 1)` for every `x`. For a smooth `(k + 1)`-form `z` on `N` with
 values in a Banach space, `d (h (Φ^* z)) + h (Φ^* (d z)) = 0`: the boundary term of the homotopy
 formula vanishes. -/
-theorem mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ_eq_zero
+theorem mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ_eq_zero
     [CompleteSpace F] {Φ : M × unitInterval → N} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ)
     (h : ∀ x, Φ (x, 0) = Φ (x, 1)) (z : SmoothForm I' N F (k + 1)) :
     mextDerivₗ I k (homotopyOperatorₗ (mpullback Φ hΦ z)) +
         homotopyOperatorₗ (mpullback Φ hΦ (mextDerivₗ I' (k + 1) z)) = 0 := by
   have hg : ContMDiff I I' ∞ fun x ↦ Φ (x, 0) := hΦ.comp (contMDiff_id.prodMk contMDiff_const)
-  rw [mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ hg hg hΦ
+  rw [mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ hg hg hΦ
     (fun _ ↦ rfl) (fun x ↦ (h x).symm), sub_self]
 
 /-- Let `Φ : M × [0, 1] → M` be a smooth contraction of `M` to `c`, with `Φ (x, 0) = c` and
 `Φ (x, 1) = x`. For a closed `(k + 1)`-form `z` with values in a Banach space, the form
 `h (Φ^* z)` is a primitive of `z`. -/
-theorem mextDerivₗ_homotopyOperator_mpullback_of_contraction [CompleteSpace F] {c : M}
+theorem mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction [CompleteSpace F] {c : M}
     {Φ : M × unitInterval → M} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I ∞ Φ) (h₀ : ∀ x, Φ (x, 0) = c)
     (h₁ : ∀ x, Φ (x, 1) = x) {z : SmoothForm I M F (k + 1)} (hz : mextDerivₗ I (k + 1) z = 0) :
     mextDerivₗ I k (homotopyOperatorₗ (mpullback Φ hΦ z)) = z := by
-  rw [mextDerivₗ_homotopyOperator_mpullback contMDiff_const contMDiff_id hΦ h₀ h₁ hz,
+  rw [mextDerivₗ_homotopyOperatorₗ_mpullback contMDiff_const contMDiff_id hΦ h₀ h₁ hz,
     mpullback_const, sub_zero, mpullback_id, LinearMap.id_apply]
 
 /-- **A primitive of `f^* z - z` vanishing where the homotopy is stationary.** Let
@@ -196,14 +196,14 @@ theorem exists_mextDerivₗ_eq_mpullback_sub_of_homotopy [CompleteSpace F] {f : 
     ∃ γ : SmoothForm I M F k, mextDerivₗ I k γ = mpullback f hf z - z ∧
       ∀ x, (∀ t, Φ (x, t) = x) → γ.val x = 0 := by
   refine ⟨homotopyOperatorₗ (mpullback Φ hΦ z), ?_, fun x hx ↦ ?_⟩
-  · rw [mextDerivₗ_homotopyOperator_mpullback contMDiff_id hf hΦ h₀ h₁ hz, mpullback_id,
+  · rw [mextDerivₗ_homotopyOperatorₗ_mpullback contMDiff_id hf hΦ h₀ h₁ hz, mpullback_id,
       LinearMap.id_apply]
   · rw [homotopyOperatorₗ_apply, coe_mpullback]
     exact TauCeti.homotopyOperator_mpullback_apply_eq_zero hx _
 
 /-- **Naturality of the homotopy operator.** For a smooth map `g : M' → M` and a smooth form `φ`
 on `M × [0, 1]`, `g^* (h φ) = h ((g × id)^* φ)`. -/
-theorem mpullback_homotopyOperator {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+theorem mpullback_homotopyOperatorₗ {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M']
     [ChartedSpace H' M'] [IsManifold I' ∞ M'] [CompleteSpace F] {g : M' → M}
     (hg : ContMDiff I' I ∞ g) (φ : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc (0 : ℝ) 1) F (k + 1)) :
@@ -381,7 +381,7 @@ theorem mextDerivₗ_apply_eq_zero_of_eventuallyEq_mextDerivₗ {τ : SmoothForm
 /-- Let `Φ : M × [0, 1] → N` be smooth, and let a smooth form `τ` on `N` be `dβ` on an open set
 `W`. If `Φ` maps `S × [0, 1]` into `W` for a compact `S ⊆ M`, then `h (Φ^* dτ)` vanishes on a
 neighbourhood of `S`. -/
-theorem eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero {Φ : M × unitInterval → N}
+theorem eventually_homotopyOperatorₗ_mpullback_mextDerivₗ_eq_zero {Φ : M × unitInterval → N}
     (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ) {τ : SmoothForm I' N F (k + 1)}
     {β : SmoothForm I' N F k} {W : Set N} (hW : IsOpen W)
     (hβ : ∀ y ∈ W, (mextDerivₗ I' k β).val y = τ.val y) {S : Set M} (hS : IsCompact S)
@@ -395,7 +395,7 @@ theorem eventually_homotopyOperator_mpullback_mextDerivₗ_eq_zero {Φ : M × un
 /-- Let `Φ : M × [0, 1] → M` be a smooth homotopy to the identity, `Φ (x, 1) = x`, and let a
 smooth form `τ` with values in a Banach space be `dβ` on a set `W`. If `Φ (·, 0)` maps a set `W₀`
 into `W`, then `τ - h (Φ^* dτ)` is `dγ` on `W₀` for a smooth form `γ` on `M`. -/
-theorem exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_on [CompleteSpace F]
+theorem exists_mextDerivₗ_eq_sub_homotopyOperatorₗ_mpullback_on [CompleteSpace F]
     {Φ : M × unitInterval → M} (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I ∞ Φ) (h₁ : ∀ x, Φ (x, 1) = x)
     {τ : SmoothForm I M F (k + 1)} {β : SmoothForm I M F k} {W : Set M}
     (hβ : ∀ x ∈ W, (mextDerivₗ I k β).val x = τ.val x) {W₀ : Set M}
@@ -406,7 +406,7 @@ theorem exists_mextDerivₗ_eq_sub_homotopyOperator_mpullback_on [CompleteSpace 
   -- The homotopy formula gives `τ - h (Φ^* dτ) = g^* τ + d (h (Φ^* τ))`, with `g = Φ (·, 0)`.
   have hη : homotopyOperatorₗ (mpullback Φ hΦ (mextDerivₗ I (k + 1) τ)) =
       τ - mpullback _ hg τ - mextDerivₗ I k (homotopyOperatorₗ (mpullback Φ hΦ τ)) := by
-    have h := mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ hg
+    have h := mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ hg
       contMDiff_id hΦ (fun _ ↦ rfl) h₁ τ
     rw [mpullback_id, LinearMap.id_apply] at h
     rw [← h]

@@ -14,10 +14,10 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 The homotopy operator `TauCeti.homotopyOperatorₗ`, integration in the last variable of
 the cylinder `M' × [0, 1]`, takes smooth families of forms on the cylinder, over any parameter
 manifold `N`, to smooth families of forms on `M'`
-(`SymplecticGeometry.IsSmoothFamily.homotopyOperator`). With
+(`SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ`). With
 `SymplecticGeometry.IsSmoothFamily.mpullback`, so does `ω ↦ h (Φ^* ω)` for a smooth
 `Φ : M' × [0, 1] → M`, and in particular, as a linear map, it preserves smooth families
-(`SymplecticGeometry.preservesSmoothFamilies_homotopyOperator_mpullback`).
+(`SymplecticGeometry.preservesSmoothFamilies_homotopyOperatorₗ_mpullback`).
 For a contraction `Φ` of `M`, this is the primitive of closed forms that the Poincaré lemma
 gives, and it depends smoothly on the form.
 
@@ -26,13 +26,13 @@ the slices of a smooth form `Ω` on `N × (M' × [0, 1])`, pull `Ω` back along
 `G ((t, x), s) = (t, (x, s))` on `(N × M') × [0, 1]` and apply the homotopy operator in
 the last variable. The slices of the result are the forms `h (ω t)`, because the homotopy
 operator commutes with pullback along the slice inclusions `x ↦ (t, x)`
-(`TauCeti.SmoothForm.mpullback_homotopyOperator`).
+(`TauCeti.SmoothForm.mpullback_homotopyOperatorₗ`).
 
 ## Main results
 
-* `SymplecticGeometry.IsSmoothFamily.homotopyOperator`: `t ↦ h (ω t)` is a smooth family of
+* `SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ`: `t ↦ h (ω t)` is a smooth family of
   forms on `M'` whenever `t ↦ ω t` is one on `M' × [0, 1]`, over any parameter manifold.
-* `SymplecticGeometry.preservesSmoothFamilies_homotopyOperator_mpullback`: `ω ↦ h (Φ^* ω)`,
+* `SymplecticGeometry.preservesSmoothFamilies_homotopyOperatorₗ_mpullback`: `ω ↦ h (Φ^* ω)`,
   restricted to any submodule of forms, takes smooth families to smooth families.
 
 ## References
@@ -63,12 +63,12 @@ variable {E H M E' H' M' F : Type*}
 `(k + 1)`-forms on the cylinder `M' × [0, 1]` with values in a Banach space, over any parameter
 manifold `N`, the family `t ↦ h α_t` of `k`-forms on `M'`, the homotopy operator in the last
 variable, is smooth. -/
-theorem IsSmoothFamily.homotopyOperator {EN HN N : Type*} [NormedAddCommGroup EN]
+theorem IsSmoothFamily.homotopyOperatorₗ {EN HN N : Type*} [NormedAddCommGroup EN]
     [NormedSpace ℝ EN] [TopologicalSpace HN] [TopologicalSpace N] [ChartedSpace HN N]
     {K : ModelWithCorners ℝ EN HN} [IsManifold K ∞ N]
     {α : N → SmoothForm (I'.prod (𝓡∂ 1)) (M' × Icc (0 : ℝ) 1) F (k + 1)}
     (hα : IsSmoothFamily K α) :
-    IsSmoothFamily K fun t ↦ homotopyOperatorₗ (α t) := by
+    IsSmoothFamily K fun t ↦ TauCeti.homotopyOperatorₗ (α t) := by
   obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp hα
   -- The family is read on the cylinder `(N × M') × [0, 1]`, through `((t, x), s) ↦ (t, (x, s))`.
   let G : (N × M') × Icc (0 : ℝ) 1 → N × (M' × Icc (0 : ℝ) 1) := fun p ↦ (p.1.1, (p.1.2, p.2))
@@ -76,7 +76,7 @@ theorem IsSmoothFamily.homotopyOperator {EN HN N : Type*} [NormedAddCommGroup EN
     (contMDiff_fst.comp contMDiff_fst).prodMk
       ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd)
   refine isSmoothFamily_def.mpr
-    ⟨homotopyOperatorₗ (SmoothForm.mpullback G hG Ω), fun t ↦ ?_⟩
+    ⟨TauCeti.homotopyOperatorₗ (SmoothForm.mpullback G hG Ω), fun t ↦ ?_⟩
   -- The slice inclusion at `t`, and the inclusion of the cylinder over it.
   have hι : ContMDiff I' (K.prod I') ∞ (Prod.mk t : M' → N × M') :=
     contMDiff_const.prodMk contMDiff_id
@@ -87,16 +87,16 @@ theorem IsSmoothFamily.homotopyOperator {EN HN N : Type*} [NormedAddCommGroup EN
     rw [← hΩ t, SmoothForm.mpullback_mpullback]
     -- Both maps are `(x, s) ↦ (t, (x, s))`, by the definition of `G`.
     rfl
-  rw [SmoothForm.mpullback_homotopyOperator, hslice]
+  rw [SmoothForm.mpullback_homotopyOperatorₗ, hslice]
 
 /-- **The homotopy operator preserves smooth families.** For a smooth map `Φ : M' × [0, 1] → M`
 and a submodule `D` of the smooth `(k + 1)`-forms on `M` with values in a Banach space, the linear
 map `ω ↦ h (Φ^* ω)` on `D`, the homotopy operator after pullback along `Φ`, takes smooth families
 of forms over any smooth parameter manifold to smooth families. -/
-theorem preservesSmoothFamilies_homotopyOperator_mpullback {Φ : M' × Icc (0 : ℝ) 1 → M}
+theorem preservesSmoothFamilies_homotopyOperatorₗ_mpullback {Φ : M' × Icc (0 : ℝ) 1 → M}
     (hΦ : ContMDiff (I'.prod (𝓡∂ 1)) I ∞ Φ) (D : Submodule ℝ (SmoothForm I M F (k + 1))) :
     PreservesSmoothFamilies
       (homotopyOperatorₗ ∘ₗ SmoothForm.mpullback Φ hΦ ∘ₗ D.subtype) :=
-  preservesSmoothFamilies_def.mpr fun _ hα ↦ (hα.mpullback Φ hΦ).homotopyOperator
+  preservesSmoothFamilies_def.mpr fun _ hα ↦ (hα.mpullback Φ hΦ).homotopyOperatorₗ
 
 end SymplecticGeometry

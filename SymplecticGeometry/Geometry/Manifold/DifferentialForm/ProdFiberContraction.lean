@@ -37,8 +37,8 @@ is `(0, v)`, and its spatial derivative has operator norm at most `1` for the su
 particular it vanishes there when `σ` vanishes along that segment.
 
 Since `Φ` is smooth, `ω ↦ h (Φ^* ω)` takes smooth families of forms to smooth families
-(`SymplecticGeometry.preservesSmoothFamilies_homotopyOperator_mpullback`, or
-`SymplecticGeometry.IsSmoothFamily.homotopyOperator` after
+(`SymplecticGeometry.preservesSmoothFamilies_homotopyOperatorₗ_mpullback`, or
+`SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ` after
 `SymplecticGeometry.IsSmoothFamily.mpullback`).
 
 This file carries Tau Ceti's flat relative Poincaré construction
@@ -55,7 +55,7 @@ plan of `TauCeti.mextDeriv_vectorBundlePoincareHomotopy_add_vectorBundlePoincare
 ## Main results
 
 * `SymplecticGeometry.contMDiff_prodFiberContraction`: it is smooth, up to the ends of `[0, 1]`.
-* `SymplecticGeometry.mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction`: for
+* `SymplecticGeometry.mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction`: for
   `dim E ≤ k` and a smooth `(k + 1)`-form `τ` with values in a Banach space,
   `d (h (Φ^* τ)) = τ - h (Φ^* (d τ))`.
 * `SymplecticGeometry.norm_homotopyOperator_mpullback_prodFiberContraction_apply_le`: the bound
@@ -197,7 +197,7 @@ theorem norm_mfderiv_prodFiberContraction_comp_inl_le (x : (E × F) × unitInter
 dimension at most `k`, and `τ` be a smooth `(k + 1)`-form on `E × F` with values in a Banach
 space, closed or not. Then `d (h (Φ^* τ)) = τ - h (Φ^* (d τ))`, where `Φ` is the fibrewise
 contraction and `h` the homotopy operator. -/
-theorem mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction [FiniteDimensional ℝ E]
+theorem mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction [FiniteDimensional ℝ E]
     [CompleteSpace G] {k : ℕ} (hE : Module.finrank ℝ E ≤ k)
     (τ : SmoothForm 𝓘(ℝ, E × F) (E × F) G (k + 1)) :
     mextDerivₗ 𝓘(ℝ, E × F) k (homotopyOperatorₗ
@@ -214,7 +214,7 @@ theorem mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction [FiniteDime
       SmoothForm.eq_zero_of_finrank_lt (Nat.lt_succ_of_le hE) (SmoothForm.mpullback _ hinl τ),
       map_zero]
   have key :=
-    SmoothForm.mextDerivₗ_homotopyOperator_mpullback_add_homotopyOperator_mpullback_mextDerivₗ
+    SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ
     hg contMDiff_id (contMDiff_prodFiberContraction E F) (fun p ↦ prodFiberContraction_zero p)
     (fun p ↦ prodFiberContraction_one p) τ
   rwa [hg₀, sub_zero, SmoothForm.mpullback_id, LinearMap.id_apply, ← eq_sub_iff_add_eq] at key

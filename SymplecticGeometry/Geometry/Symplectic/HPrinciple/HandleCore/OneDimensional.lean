@@ -33,7 +33,7 @@ to forms exact on all of `D`; parameters for which `τ` is already exact near `Q
 
 Write `Φ ((u, v), s) = (u, s • v)` for the fibrewise contraction onto the core and `h` for the
 homotopy operator. Since the core is one-dimensional, `τ' := d (h (Φ^* τ))` equals
-`τ - h (Φ^* dτ)` (`SymplecticGeometry.mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction`),
+`τ - h (Φ^* dτ)` (`SymplecticGeometry.mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction`),
 so `τ'` is exact on `D`, and differs from `τ` by a term that
 
 * vanishes at the points whose fibre segment to the core stays in `W`, where `τ` is closed, which
@@ -128,8 +128,8 @@ theorem exists_homotopy_exact_of_closed_near_attaching_fin_one {K : Set L} (hK :
   set η : L → SmoothTwoForm 𝓘(ℝ, (Fin 1 → ℝ) × F) ((Fin 1 → ℝ) × F) := fun l ↦
     homotopyOperatorₗ (SmoothForm.mpullback _ hΦ (mextDerivₗ _ 2 (τ l))) with hηdef
   have hτη (l : L) : mextDerivₗ _ 1 (β' l) = τ l - η l :=
-    mextDerivₗ_homotopyOperator_mpullback_prodFiberContraction (k := 1) (by simp) (τ l)
-  have hβ' : IsSmoothFamily 𝓘(ℝ, L) β' := (hτ.mpullback _ hΦ).homotopyOperator
+    mextDerivₗ_homotopyOperatorₗ_mpullback_prodFiberContraction (k := 1) (by simp) (τ l)
+  have hβ' : IsSmoothFamily 𝓘(ℝ, L) β' := (hτ.mpullback _ hΦ).homotopyOperatorₗ
   -- The points whose fibre segment to the core stays in `W` form an open neighbourhood of `A`.
   set T : Set ((Fin 1 → ℝ) × F) := {x | ∀ s : unitInterval, (x.1, (s : ℝ) • x.2) ∈ W} with hTdef
   have hT : IsOpen T := by

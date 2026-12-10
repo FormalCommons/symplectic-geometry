@@ -576,7 +576,7 @@ identity, which Tau Ceti proves (`IsNondegenerate.poissonBracket_jacobi`).
   `Flux/CompactSupport.lean`, and the merged `DeRham/GoodCover/Basic.lean`
   (smoothly contractible manifolds) and
   `DifferentialForm/SmoothFamily/HomotopyOperator.lean` (the homotopy operator
-  on smooth families of forms, `IsSmoothFamily.homotopyOperator`, and through
+  on smooth families of forms, `IsSmoothFamily.homotopyOperatorₗ`, and through
   `DifferentialForm/HomotopyOperator.lean` the primitive of a closed form
   given by a contraction), through
   `DifferentialForm/SmoothFamily/Poincare.lean` (the parametric Poincaré

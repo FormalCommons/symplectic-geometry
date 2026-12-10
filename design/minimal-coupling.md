@@ -288,7 +288,7 @@ Proof:
 1. $\delta=\omega_1-\omega_0$ is closed, invariant, has zero slices and
    $\iota_X\delta=0$. With the contraction $c$ above,
    $\sigma=K\delta$ (the homotopy operator of $c^*\delta$) has
-   $d\sigma=\delta$ (`mextDerivₗ_homotopyOperator`, as the slice at $a$
+   $d\sigma=\delta$ (`mextDerivₗ_homotopyOperatorₗ`, as the slice at $a$
    vanishes), is invariant because $c$ is equivariant, has no
    $d\lambda$ component, and $\sigma(X)=0$.
 2. $\omega_s=\omega_0+s\delta$ is a coupling form for every $s$

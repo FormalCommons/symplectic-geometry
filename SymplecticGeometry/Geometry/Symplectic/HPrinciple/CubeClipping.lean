@@ -23,7 +23,7 @@ into `A` to the identity, which preserves `A`, `Q` and the collar at every time,
 of `Q` by more than `2δ`, and whose stages have derivative of norm at most `5`, whatever `δ` is
 (`SymplecticGeometry.exists_contMDiff_cubeClipping`). It is the homotopy that the homotopy
 operator `TauCeti.homotopyOperatorₗ` is applied to, through
-`TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback`, in the handle-core lemma of
+`TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback`, in the handle-core lemma of
 McDuff–Salamon, Lemma 7.3.2.
 
 The sup norm is not smooth at the corners of `A`, so the homotopy is built coordinatewise: for a
