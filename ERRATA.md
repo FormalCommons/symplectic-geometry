@@ -465,7 +465,10 @@ Each entry has this form:
   relative clause is about parameters at which $\tau_\lambda$ is exact on
   the cube. The milestone
   `exists_homotopy_exact_of_forall_exact_near_attaching`
-  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`) takes forms on all of
+  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`), like its case
+  $m=1$, `exists_homotopy_exact_of_closed_near_attaching_fin_one`
+  (`Geometry/Symplectic/HPrinciple/HandleCore/OneDimensional.lean`),
+  which asks for closed forms near the faces, takes forms on all of
   $D=\mathbb R^m\times\mathbb R^k$ (`design/symplectic-h-principle.md`,
   Decision 2, so that no form on a subset is needed). Its hypothesis asks
   each $\tau_\lambda$, $\lambda\in K$, to have a primitive on a
