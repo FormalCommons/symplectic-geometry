@@ -242,9 +242,9 @@ theorem SmoothEmbedding.exists_liouville_of_isContactForm [FiniteDimensional ℝ
     have hc : ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
         (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ) (E := fun y : M ↦ TangentSpace I y →L[ℝ] ℝ) y (c y))
         x := by
-      refine contMDiffAt_ofSubsingleton_iff.1 ?_
-      convert (hβ x hx).neg_section using 3 with y
-      exact (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I y) ℝ 0).apply_symm_apply _
+      convert RoughForm.contMDiffAt_evalL_iff.2 (hβ x hx).neg_section using 3 with y
+      ext v
+      simp [c, Matrix.vec_single_eq_const]
     exact ((SmoothTwoForm.contMDiffAt_inverse_flat (hσn.isInvertible_flat x)).clm_bundle_apply
       hc).contMDiffWithinAt
   have hdσ : mextDeriv σ.val = 0 := (SmoothForm.isClosed_def σ).1 hσ.isClosed

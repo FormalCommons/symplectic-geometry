@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Tietze
-public import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelCollar
+public import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundaryDegree
 public import TauCeti.Topology.VectorBundle.Hom
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
@@ -211,13 +211,13 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (hτo : ∀ x, Orientation.map (Fin 2) (τ x).toLinearEquiv (oL x) = Complex.orientation)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0)
-    {u : C(↥(SymplecticGeometry.sublevelBoundary hg.continuous), Circle)}
+    {u : C(↥(hg.continuous.sublevelBoundary 0), Circle)}
     (hu : ∀ z hz, (u z : ℂ) = ‖τ z (s ⟨z, hz⟩)‖⁻¹ • τ z (s ⟨z, hz⟩)) :
     (oM.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
       (oL.eulerClass hF)).down =
       oM.sublevelBoundaryDegree hn hg h0 u := by
   rw [HomologicalOrientation.sublevelBoundaryDegree_def]
-  have := SymplecticGeometry.compactSpace_setOf_le hg.continuous
+  have := hg.continuous.compactSpace_setOf_le 0
   have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
   let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- A section `t` extending `s`, with finitely many zeros, all in `{g < 0}`.
@@ -235,14 +235,13 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     Pullback.continuous_section_comp ht continuous_subtypeVal
   refine Eq.trans ?_ (sum_sectionIndex_eq_boundaryDegree (oL.pullback i₁) hF
     (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)) hn
-    (SymplecticGeometry.isOpenEmbedding_inclusion_preimage_Iio hg.continuous)
+    (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
     (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
     (isCollared_levelInclusion_of_compactSpace hg h0) hτ hτo'
     (t := fun x ↦ t x) ht' (hZ.preimage Subtype.val_injective.injOn)
     (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x hx)⟩, rfl⟩) (u := u)
     (fun z ↦ by
-      rw [ht₂ ⟨z, SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary
-        (hg := hg.continuous) z.property⟩]
+      rw [ht₂ ⟨z, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩]
       exact hu z _))
   -- Each local index on `{g < 0}` is the local index on `M` at the same point.
   symm
@@ -288,10 +287,10 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
     (hσ : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' G (x : M) (σ x)) (hσ0 : ∀ x, σ x ≠ 0)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' G (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0)
-    {c : ↥(SymplecticGeometry.sublevelBoundary hg.continuous) → ℂ}
-    (hsc : ∀ (z : ↥(SymplecticGeometry.sublevelBoundary hg.continuous))
+    {c : ↥(hg.continuous.sublevelBoundary 0) → ℂ}
+    (hsc : ∀ (z : ↥(hg.continuous.sublevelBoundary 0))
       (hz : ((z : {x | g x ≤ 0}) : M) ∈ g ⁻¹' Ici 0), s ⟨_, hz⟩ = c z • σ z)
-    {u : C(↥(SymplecticGeometry.sublevelBoundary hg.continuous), Circle)}
+    {u : C(↥(hg.continuous.sublevelBoundary 0), Circle)}
     (hu : ∀ z, (u z : ℂ) = c z / ‖c z‖) :
     (oM.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
       (complexEulerClass (r := 0) G L hG)).down =
@@ -346,9 +345,9 @@ interior `{g < 0}` carries the orientation restricted from `oM`. -/
 theorem sublevelBoundaryDegree_eq_zero_of_extend_Ici (oM : HomologicalOrientation M E 2)
     (hn : finrank ℝ E = 2) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g)
     (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g 0) (v : C(g ⁻¹' Ici 0, Circle))
-    {u : C(↥(SymplecticGeometry.sublevelBoundary hg.continuous), Circle)}
+    {u : C(↥(hg.continuous.sublevelBoundary 0), Circle)}
     (hu : ∀ z, u z =
-      v ⟨_, SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩) :
+      v ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩) :
     oM.sublevelBoundaryDegree hn hg h0 u = 0 := by
   -- The argument principle for the trivial line bundle, with the section `1` over `{g ≤ 0}` and
   -- the section `v` over `{g ≥ 0}`; the Euler class of the trivial bundle vanishes.
@@ -362,7 +361,7 @@ theorem sublevelBoundaryDegree_eq_zero_of_extend_Ici (oM : HomologicalOrientatio
       (continuous_subtypeVal.prodMk (continuous_subtypeVal.comp v.continuous)))
     (fun x ↦ Circle.coe_ne_zero _)
     (c := fun z ↦
-      (v ⟨_, SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ : ℂ))
+      (v ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ : ℂ))
     (fun z hz ↦ by simp) (u := u) fun z ↦ by
       rw [Circle.norm_coe, Complex.ofReal_one, div_one, hu z]
   rw [complexEulerClass_trivial, map_zero] at h
