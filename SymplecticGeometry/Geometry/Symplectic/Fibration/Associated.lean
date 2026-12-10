@@ -925,7 +925,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
   · -- The two arguments of `σ_v`.
     congr 1
     ext i
-    fin_cases i <;> simp [Matrix.vec_single_eq_const, smul_circleLieGeneratorModel,
+    fin_cases i <;> simp [smul_circleLieGeneratorModel,
       fundamentalVectorField_smul]
   · -- The curvature term.
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,

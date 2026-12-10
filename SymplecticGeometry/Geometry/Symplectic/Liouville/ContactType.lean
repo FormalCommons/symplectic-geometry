@@ -54,7 +54,7 @@ builds such a field from a prescribed contact form.
   of `-σ` near the image with `i^*β = α` comes from a tubular retraction and the relative Poincaré
   lemma (`TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`), and `Z` is the field
   with `ι_Z σ = -β`, obtained pointwise from the inverse flat map of `σ`
-  (`TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`,
+  (`TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_evalL`,
   `TauCeti.SmoothTwoForm.contMDiffAt_inverse_flat`). It is Liouville by
   `TauCeti.mlieDerivForm_apply_eq_self_of_eventually_interior_eq`, with the primitive `-β`. It
   is transverse because a vector `v` with `di(v) = Z` would satisfy `α(v) = 0` and `ι_v dα = α`,
@@ -234,17 +234,14 @@ theorem SmoothEmbedding.exists_liouville_of_isContactForm [FiniteDimensional ℝ
   obtain ⟨U, hU, hiU, β, hβ, hdβ, hiβ⟩ := i.exists_mextDeriv_eq_and_mpullback_eq hσ.isClosed.neg
     (by rw [hdα, map_neg])
   -- The field `Z` with `ι_Z σ = -β`.
-  let c : (x : M) → TangentSpace I x →L[ℝ] ℝ := fun x ↦
-    (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0).symm (-β x)
+  let c : (x : M) → TangentSpace I x →L[ℝ] ℝ := fun x ↦ (-β).evalL x
   let Z : (x : M) → TangentSpace I x := fun x ↦ (σ.flat x).inverse (c x)
-  have hZσ : RoughForm.interior Z σ.val = -β := hσn.interior_flat_inverse_ofSubsingleton (-β)
+  have hZσ : RoughForm.interior Z σ.val = -β := hσn.interior_flat_inverse_evalL (-β)
   have hZ : ContMDiffOn I I.tangent (⊤ : ℕ∞) (T% Z) U := fun x hx ↦ by
     have hc : ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
         (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ) (E := fun y : M ↦ TangentSpace I y →L[ℝ] ℝ) y (c y))
-        x := by
-      convert RoughForm.contMDiffAt_evalL_iff.2 (hβ x hx).neg_section using 3 with y
-      ext v
-      simp [c, Matrix.vec_single_eq_const]
+        x :=
+      RoughForm.contMDiffAt_evalL_iff.2 (hβ x hx).neg_section
     exact ((SmoothTwoForm.contMDiffAt_inverse_flat (hσn.isInvertible_flat x)).clm_bundle_apply
       hc).contMDiffWithinAt
   have hdσ : mextDeriv σ.val = 0 := (SmoothForm.isClosed_def σ).1 hσ.isClosed

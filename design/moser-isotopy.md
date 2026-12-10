@@ -264,7 +264,7 @@ except the second:
 - `interior_flat_inverse_apply`: if `(σ.flat x).IsInvertible`, then for a
   covector field `c`, `RoughForm.interior (fun y ↦ (σ.flat y).inverse (c y))
   σ.val x` is `c x` read as a one-form.
-- `IsNondegenerate.interior_flat_inverse_ofSubsingleton`: for a nondegenerate
+- `IsNondegenerate.interior_flat_inverse_evalL`: for a nondegenerate
   `σ` and a rough one-form `β`, the field sending `x` to `(σ.flat x).inverse`
   of `β x` read as a covector contracts with `σ` to `β`.
 - `contMDiffAt_sectionAlong_flat_inverse_apply`: for two-forms `σ m` and

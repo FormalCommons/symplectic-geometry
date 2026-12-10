@@ -242,7 +242,7 @@ In `TauCeti`, beside Tau Ceti's file, for `ω` a closed `C¹` two-form
   *Moser isotopy*);
   `Y` is the field with $\iota_Y\omega=-\lambda$, given at each point by the
   inverse flat map `(ω.flat x).inverse`
-  (`SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`, in
+  (`SmoothTwoForm.IsNondegenerate.interior_flat_inverse_evalL`, in
   `Geometry/Symplectic/Manifold/Flat.lean` of *Moser isotopy*, and Tau Ceti's
   `SmoothTwoForm.contMDiffAt_inverse_flat` for smoothness on `U`); it is Liouville by
   Cartan's formula. Transversality: at a point where `Y` is tangent,
@@ -662,7 +662,7 @@ Expected size: 300 lines.
   and (`TauCeti.SmoothForm.restrictInterior`) in `ContactType.lean`, `Collar.lean` and
   `Scaling.lean`.
 - *Moser isotopy*: `Geometry/Symplectic/Manifold/Flat.lean`
-  (`SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`), merged, only in
+  (`SmoothTwoForm.IsNondegenerate.interior_flat_inverse_evalL`), merged, only in
   `ContactType.lean`.
 - Tau Ceti, Liouville and contact type: `IsLiouvilleVectorField`,
   `isLiouvilleVectorField_iff_mextDeriv_interior_eq`, `IsContactType`,
