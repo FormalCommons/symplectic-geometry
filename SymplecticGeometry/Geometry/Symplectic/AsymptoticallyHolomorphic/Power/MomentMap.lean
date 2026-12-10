@@ -9,21 +9,22 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Complex.CharacterLine
 import SymplecticGeometry.Geometry.Symplectic.Complex.ImInner
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
-# The area form and the moment map of the model fibre of weight `k`
+# The invariant area form and the moment map of the model fibre of weight `k`
 
 The model fibre `SymplecticGeometry.PowerModel k` is `ℂ`, on which the circle acts by
-`g • z = g ^ k * z`. This file gives it its area form and the moment map of this action, in the
-form that Weinstein's construction `SymplecticGeometry.associatedForm`
-(`Geometry/Symplectic/Fibration/Associated.lean`) takes for the bundle
-`SymplecticGeometry.PowerBundle P k`.
+`g • z = g ^ k * z`. This file shows that its area form is invariant under this action, and gives
+the moment map of the action, in the form that Weinstein's construction
+`SymplecticGeometry.associatedForm` (`Geometry/Symplectic/Fibration/Associated.lean`)
+takes for the bundle `SymplecticGeometry.PowerBundle P k`.
 
-* The area form `σ = dx ∧ dy` is the constant two-form `(u, v) ↦ Im (conj u * v)`, Tau Ceti's
-  `TauCeti.imInnerSymplecticForm` as a constant form (`TauCeti.SymplecticForm.constSmooth`). It is
-  defined, and is symplectic, on the line of every character. For the weight `k`, the circle acts
+* The area form `σ = dx ∧ dy` is the constant two-form `(u, v) ↦ Im (conj u * v)` of the line of
+  every character, `TauCeti.CharacterLine.areaForm`
+  (`Geometry/Symplectic/Complex/CharacterLine.lean`). For the weight `k`, the circle acts
   on it by linear symplectomorphisms, since `g ^ k` has modulus one, so that the action is
   isometric and commutes with the complex scalars
   (`TauCeti.imInnerSymplecticForm_smul_smul`, in `Geometry/Symplectic/Complex/ImInner.lean`);
@@ -46,14 +47,10 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 
 ## Main definitions
 
-* `TauCeti.CharacterLine.areaForm χ`: the area form of the line of a character `χ`.
 * `TauCeti.CharacterLine.momentMap k`: the map `z ↦ π k ‖z‖² · ξ₁*`.
 
 ## Main results
 
-* `TauCeti.CharacterLine.areaForm_apply`: `σ_z(u, v) = Im (conj u * v)`.
-* `TauCeti.CharacterLine.isSymplectic_areaForm`: the area form is closed and
-  nondegenerate.
 * `TauCeti.CharacterLine.mpullback_smul_areaForm`: the area form is invariant under the
   action of weight `k`.
 * `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
@@ -86,35 +83,6 @@ open scoped Manifold ContDiff InnerProductSpace
 
 namespace TauCeti.CharacterLine
 
-section AreaForm
-
-variable {G : Type} [Group G] [TopologicalSpace G] (χ : G →ₜ* Circle)
-
-/-- The **area form** `dx ∧ dy` of the line of a character: the constant two-form
-`(u, v) ↦ Im (conj u * v)`. -/
-def areaForm : SmoothTwoForm 𝓘(ℝ, CharacterLine χ) (CharacterLine χ) :=
-  (imInnerSymplecticForm (CharacterLine χ)).constSmooth
-
-theorem areaForm_def : areaForm χ = (imInnerSymplecticForm (CharacterLine χ)).constSmooth :=
-  (rfl)
-
-variable {χ} in
-/-- The area form of the line of a character is `(u, v) ↦ Im (conj u * v)`. -/
-theorem areaForm_apply (z : CharacterLine χ) (u v : TangentSpace 𝓘(ℝ, CharacterLine χ) z) :
-    (areaForm χ).eval₂ z u v =
-      (starRingEnd ℂ (toComplex _ (NormedSpace.fromTangentSpace z u)) *
-        toComplex _ (NormedSpace.fromTangentSpace z v)).im := by
-  rw [areaForm_def, SymplecticForm.fromTangentSpace_constSmooth_apply,
-    imInnerSymplecticForm_apply]
-  -- The Hermitian product of the model fibre is that of `ℂ`, through `toComplex`.
-  rw [← inner_toComplex, RCLike.inner_apply']
-
-/-- The area form of the line of a character is symplectic: closed and nondegenerate. -/
-theorem isSymplectic_areaForm : (areaForm χ).IsSymplectic :=
-  SymplecticForm.isSymplectic_constSmooth _
-
-end AreaForm
-
 variable {k : ℤ}
 
 variable (k) in
@@ -125,7 +93,9 @@ theorem mpullback_smul_areaForm (g : Circle) :
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g)
         (areaForm (ContinuousMonoidHom.id Circle ^ k)) =
         areaForm (ContinuousMonoidHom.id Circle ^ k) :=
-  (imInnerSymplecticForm (PowerModel k)).mpullback_smul_constSmooth (𝓡 1)
+by
+  rw [areaForm_def]
+  exact (imInnerSymplecticForm (PowerModel k)).mpullback_smul_constSmooth (𝓡 1)
     (imInnerSymplecticForm_smul_smul g)
 
 /-! ### The fundamental vector field -/
