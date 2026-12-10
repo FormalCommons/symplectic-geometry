@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 import TauCeti.Topology.ComplexProjectiveSpace.Projectivization.Unitary
 import TauCeti.Geometry.Manifold.Instances.Sphere.SkewHermitian
 import TauCeti.Geometry.Manifold.Instances.Unitary.Special
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # The unitary action on `ℙ ℂ (Fin (n + 1) → ℂ)`: generators and moment map
@@ -317,18 +318,15 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
         𝔤[n] ≃ₗ⁅ℝ⁆ unitaryLieAlgebra (Fin (n + 1))).toLieHom).mpullback
       (a' := InfinitesimalAction.fundamental
         (Unitary.model (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) _ 𝓘(ℝ, Fin n → ℂ) _)
-      (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
-        ℝ).contMDiff.of_le le_top)
+      (ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm_real n ∞)
       fun ξ x ↦ by
         rw [InfinitesimalAction.fundamental_apply, InfinitesimalAction.comp_apply,
-          Diffeomorph.coe_restrictScalars',
+          ← ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm (n := n) ω,
         ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField,
           LieEquiv.coe_toLieHom]).smul (-2⁻¹)
     rw [SmoothForm.mpullback_smul, smul_smul,
-      show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring] at h
-    simp only [Diffeomorph.coe_restrictScalars',
-      ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm] at h
-    rw [← ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, ← fubiniStudyForm_def] at h
+      show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring,
+      ← ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, ← fubiniStudyForm_def] at h
     convert h using 2 with x
     ext ξ
     simp [unitaryProjectivizationMoment_def]

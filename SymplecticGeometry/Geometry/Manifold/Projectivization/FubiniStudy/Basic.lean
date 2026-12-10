@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 public import SymplecticGeometry.Geometry.Manifold.Complex.RadialPotential
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
-public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import TauCeti.Geometry.Contact.Sphere
 public import TauCeti.Geometry.Diffeomorphism.Sphere
