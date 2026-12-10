@@ -562,7 +562,7 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul
   have h2 := DFunLike.congr_fun (mpullback_flowOf_comp_apply_eq_symplectization
     hW.contMDiff_completionField hι₁ hZα (hc.mem_flowDomain _ _) (p := (u, φ))) ![w]
   rw [mpullback_apply, SmoothForm.symplectization_apply, hw, NegMemClass.coe_neg, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply] at h2
+    neg_apply] at h2
   simp only at h2
   have hv : ∀ x : TangentSpace (𝓡 (n + 1)) (Fl (u, φ)),
       (![mfderiv (𝓡 (n + 1)) I G (Fl (u, φ)) x] : Fin 1 → TangentSpace I (G (Fl (u, φ)))) =

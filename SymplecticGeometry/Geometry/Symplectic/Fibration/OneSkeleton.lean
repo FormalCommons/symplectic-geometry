@@ -202,7 +202,7 @@ theorem IsSymplecticTrivializationAlong.transgressionForm_loopConcat {Θ : B × 
     (τ : SmoothForm IM M ℝ 2) :
     hc.transgressionForm τ = h₁.transgressionForm τ + h₂.transgressionForm τ := by
   refine Subtype.ext (funext fun v ↦ ContinuousAlternatingMap.ext fun w ↦ ?_)
-  rw [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
+  rw [Submodule.coe_add, Pi.add_apply, add_apply,
     hc.transgressionForm_apply, h₁.transgressionForm_apply, h₂.transgressionForm_apply]
   -- On `[0, 1/2]` the concatenation runs through `γ₁` reparametrized by `β (6 t - 1)`, and on
   -- `[1/2, 1]` through `γ₂` reparametrized by `β (6 t - 4)`, where `β = Real.smoothTransition`.
