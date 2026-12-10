@@ -6,16 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
+public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
+public import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
+public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.LocalPotential
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Affine
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -74,10 +74,12 @@ form of the circle. The existence of connection forms,
 
 ## Implementation notes
 
-That `d α` vanishes on vertical vectors is the case `G = Circle` of
-`TauCeti.PrincipalBundle.IsConnectionForm.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero`,
-applied to `α ξ₀` through `SymplecticGeometry.isConnectionForm_mapCoeff_iff` and
-`TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`.
+The curvature is Tau Ceti's central curvature form
+`TauCeti.PrincipalBundle.IsConnectionForm.curvaturePairing` of `α ξ₀` for the linear form
+`r ξ₀ ↦ r`, the inverse of `SymplecticGeometry.circleLieGeneratorEquiv`, which is `Ad`-invariant
+because the adjoint action of `Circle` is trivial. Its pull-back is `d α` by
+`TauCeti.PrincipalBundle.IsConnectionForm.mpullback_proj_curvaturePairing_eq_mextDerivₗ`, and it is
+closed by `TauCeti.PrincipalBundle.IsConnectionForm.isClosed_curvaturePairing`.
 
 The transformation law `IsCircleConnectionForm.mpullback_op_smul_apply` is Tau Ceti's law for a
 commutative structure group,
@@ -209,45 +211,38 @@ section Curvature
 
 variable [IB.Boundaryless]
 
-/-- The exterior derivative of a connection form is basic for the projection. -/
-theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionForm α) {n : ℕ∞ω} :
-    RoughForm.IsBasic (V := ℝ) IB (ManifoldTotalSpace.projContMDiffMap n Circle P IB (𝓡 1))
-      (mextDerivₗ (IB.prod (𝓡 1)) 1 α).val := by
-  rw [ManifoldTotalSpace.coe_projContMDiffMap]
-  exact PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
-    (fun z ↦ by rw [← SmoothForm.mextDerivₗ_mpullback, hα.mpullback_op_smul])
-    (SmoothForm.isSemibasic_iff.mpr fun x v j hv ↦ by
-      have h := (isConnectionForm_mapCoeff_iff.mpr hα)
-        |>.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero
-          GroupLieAlgebra.bracketL_apply_eq_lie v hv
-      rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-          (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _),
-        SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-        ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel] at h
-      exact (smul_eq_zero.mp h).resolve_right circleLieGenerator_ne_zero)
-
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
 smooth `2`-form on `B` whose pull-back along the projection is `d α`
-(`IsCircleConnectionForm.curvature_eq_iff`). The curvature with values in `i ℝ` of McDuff–Salamon
-is `i` times it. -/
+(`IsCircleConnectionForm.curvature_eq_iff`). It is Tau Ceti's central curvature form
+`TauCeti.PrincipalBundle.IsConnectionForm.curvaturePairing` of the `𝔤`-valued connection form
+`α ξ₀`, for the `Ad`-invariant linear form `r ξ₀ ↦ r`. The curvature with values in `i ℝ` of
+McDuff–Salamon is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
-  SmoothForm.descendedForm (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
-    (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ
+  (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing GroupLieAlgebra.bracketL_apply_eq_lie
+    (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
-    hα.curvature = SmoothForm.descendedForm
-      (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-      (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
-      (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ :=
+    hα.curvature = (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing
+      GroupLieAlgebra.bracketL_apply_eq_lie
+      (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) :=
   (rfl)
 
 /-- The pull-back of the curvature of a connection form `α` along the projection is `d α`. -/
 theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm α) :
     SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature =
-      mextDerivₗ (IB.prod (𝓡 1)) 1 α :=
-  SmoothForm.mpullback_descendedForm
+      mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
+  have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback_proj_curvaturePairing_eq_mextDerivₗ
+    (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
+    (hL := apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
+  rw [SmoothForm.mapCoeff_mapCoeff, circleLieGeneratorEquiv_symm_comp_toSpanSingleton,
+    SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
+  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+  exact h
 
 /-- The curvature of a connection form `α` is the only `2`-form on the base whose pull-back along
 the projection is `d α`. -/
@@ -256,14 +251,15 @@ theorem IsCircleConnectionForm.curvature_eq_iff (hα : IsCircleConnectionForm α
     hα.curvature = β ↔
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff β =
-      mextDerivₗ (IB.prod (𝓡 1)) 1 α :=
-  eq_comm.trans SmoothForm.eq_descendedForm_iff
+      mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
+  rw [← hα.mpullback_curvature,
+    (ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1)).eq_iff, eq_comm]
 
 /-- The curvature of a connection form is closed. -/
 theorem IsCircleConnectionForm.isClosed_curvature (hα : IsCircleConnectionForm α) :
     hα.curvature.IsClosed := by
-  rw [curvature_def, SmoothForm.isClosed_descendedForm_iff]
-  exact SmoothForm.isClosed_mextDerivₗ α
+  rw [curvature_def]
+  exact IsConnectionForm.isClosed_curvaturePairing _
 
 /-- A `2`-form on the base is closed if a nonzero multiple of it is the curvature of a connection
 form. -/
@@ -304,9 +300,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
   -- `r ↦ r ξ₀` is `circleLieGeneratorEquiv`, whose inverse `L` is a left inverse of it.
   set L := (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
-  have hL' : L.comp (ContinuousLinearMap.toSpanSingleton ℝ
-      circleLieGeneratorModel) = ContinuousLinearMap.id ℝ ℝ := by
-    rw [← coe_circleLieGeneratorEquiv, ContinuousLinearEquiv.coe_symm_comp_coe]
+  have hL' := circleLieGeneratorEquiv_symm_comp_toSpanSingleton
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
   refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩
