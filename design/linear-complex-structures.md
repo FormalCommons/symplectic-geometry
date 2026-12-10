@@ -195,7 +195,7 @@ lemma extends that file and is a candidate to move there.
 | `Analysis/CStarAlgebra/Matrix.lean` | the matrix of a linear endomorphism of `EuclideanSpace 𝕜 n` is the same through `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin` |
 | `Algebra/Star/Basic.lean` | in a star ring, an element of square $-1$ has $a^\ast a = (a a^\ast)^{-1}$ |
 | `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean` | the polar unitary factor of a unit of square $-1$ inverts the powers of its positive factor |
-| `Analysis/Matrix/Polar/Deformation.lean` | the polar deformation preserves square $-1$ |
+| `Analysis/Matrix/Polar/Deformation.lean` | a file of *Symplectic group*; this part adds that the polar deformation preserves square $-1$ |
 | `Topology/ComplexStructure/Orthogonal.lean` | the orthogonal complex structures, the deformation retraction onto them |
 | `Analysis/Quaternion.lean` | the linear isometry from `EuclideanSpace ℝ (Fin 3)` to the pure quaternions, and the square of its values |
 | `Topology/ComplexStructure/Oriented.lean` | the stabilizer of $J_0$ in $\mathrm{SO}(2n)$, the component of $J_0$, the two components, the homotopy type $\mathrm{SO}(2n)/\mathrm{U}(n)$, the case $\mathbb{R}^4$, the milestone |
@@ -433,8 +433,7 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   toEuclideanCLM.symm (LinearMap.toContinuousLinearMap f) = toEuclideanLin.symm f`,
   for any `RCLike 𝕜`; besides Mathlib it imports only the library's
   `Analysis/Normed/Lp/PiLp.lean`, which imports only Tau Ceti.
-  `Topology/ComplexStructure/Basic.lean`
-  uses it.
+  `Topology/ComplexStructure/Basic.lean` uses it.
 
 ### `Algebra/Star/Basic.lean`
 
@@ -462,6 +461,9 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   C⋆-algebra qualifies). The proof is the computation of decision 5.
 
 ### `Analysis/Matrix/Polar/Deformation.lean`
+
+The file belongs to *Symplectic group*, which gives it the right form of the
+polar deformation (`DESIGN.md`); this part adds one lemma to it.
 
 - `Matrix.GeneralLinearGroup.polarDeformation_mul_self_of_mul_self_eq_neg_one
   {A : GL n 𝕜} (hA : (A : Matrix n n 𝕜) * A = -1) (t : ℝ) :
@@ -712,6 +714,10 @@ it mentions complex structures.
   `LinearAlgebra/Symplectic/Compatible.lean`, which `Standard.lean` imports for
   `compatible_iff_exists_isSymplectomorphism_stdForm` (transitivity of the
   symplectic group on the compatible structures).
+- From *Symplectic group*, only the merged file
+  `Analysis/Matrix/Polar/Deformation.lean`, into which this part puts
+  `polarDeformation_mul_self_of_mul_self_eq_neg_one` and which
+  `Topology/ComplexStructure/Orthogonal.lean` imports for that lemma.
 - No other part.
 
 Other parts use merged files of this one. *Compatible complex structures*
@@ -722,21 +728,38 @@ the same file, for `IsComplexLinearMap.symm_linearEquiv`, and
 `Topology/ComplexStructure/Compatible/Matrix.lean`, for
 `AlmostComplexStructure.homeomorphMatrix`, `Standard.lean` into
 `Topology/Algebra/Matrix/SymplecticGroup/CompactSubgroup.lean`, for
-`stabilizer_stdComplexStructure`, and `Topology/ComplexStructure/Orthogonal.lean`
-into `Topology/ComplexStructure/Compatible/SymplecticForms.lean`, for
-`metricComplexStructures_innerSL`; it states its own equivariance
-with Tau Ceti's `transport` directly. *Siegel upper half
-space* imports `Action.lean` and `Standard.lean`. `DESIGN.md` records these
-two in its build-order table. *Standard model* imports `Action.lean` into
+`stabilizer_stdComplexStructure`, and
+`Topology/ComplexStructure/Orthogonal.lean` into
+`Topology/ComplexStructure/Compatible/SymplecticForms.lean`, for
+`metricComplexStructures_innerSL`; it states its own equivariance with Tau
+Ceti's `transport` directly. *Siegel upper half space* imports `Action.lean`
+and `Standard.lean`. `DESIGN.md` records these two in its build-order table.
+*Standard model* imports `Action.lean` into
 `LinearAlgebra/Symplectic/Standard/Matrix.lean`, for
-`AlmostComplexStructure.toEuclideanLin_symm_mul_self`. *Complex submanifolds* imports `Hom.lean` into
+`AlmostComplexStructure.toEuclideanLin_symm_mul_self`. *Symplectic group*
+imports `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean`
+into `Analysis/Matrix/Polar/Deformation.lean`, for
+`Units.polarUnitary_mul_rpow_mul_star_of_mul_self_eq_neg_one`. *First Chern
+number* imports `Action.lean` into
+`Analysis/Matrix/SymplecticGroup/ComplexStructure.lean`, for
+`AlmostComplexStructure.toLinearMap_generalLinearGroup_smul`. *Space of
+compatible complex structures* imports `Topology/ComplexStructure/Basic.lean`
+into `Geometry/Manifold/Instances/CompatibleComplexStructures.lean`, for
+`AlmostComplexStructure.isUnit_toContinuousLinearMap`, and into
+`Geometry/Symplectic/CompatibleSpace/Curvature.lean` and
+`Geometry/Symplectic/CompatibleSpace/Geodesic.lean`, for its `T2Space`
+instance. *Lefschetz pencils* imports `Standard.lean` into
+`Geometry/Symplectic/Lefschetz/Perturbation/BasePoint.lean`, for
+`exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean`. *Complex
+submanifolds* imports `Hom.lean` into
 `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`, for
 `IsComplexLinearMap.exists_leftInverse_of_injective`, and *Adjunction*
 imports it into `LinearAlgebra/ComplexStructure/Orientation.lean`, for
-`IsComplexLinearMap.exists_rightInverse_of_surjective`. Since `Standard.lean` in turn imports
-`LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex
-structures*, as listed above, each of this part and *Compatible complex
-structures* uses a merged file of the other.
+`IsComplexLinearMap.exists_rightInverse_of_surjective`. Since `Standard.lean`
+in turn imports `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible
+complex structures*, and `Orthogonal.lean` imports `Deformation.lean` of
+*Symplectic group*, as listed above, this part and each of those two uses a
+merged file of the other.
 
 ## Building issues
 
