@@ -241,8 +241,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (t := fun x ↦ t x) ht' (hZ.preimage Subtype.val_injective.injOn)
     (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x hx)⟩, rfl⟩) (u := u)
     (fun z ↦ by
-      rw [ht₂ ⟨z, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary
-        (hg := hg.continuous) z.property⟩]
+      rw [ht₂ ⟨z, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩]
       exact hu z _))
   -- Each local index on `{g < 0}` is the local index on `M` at the same point.
   symm
