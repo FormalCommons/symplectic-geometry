@@ -1148,7 +1148,8 @@ then imports `ChernClass/FirstChernClass.lean`.
   indices, the additive cohomology of $\mathbb CP^n$ and its comparison with
   `ℙ ℂ (Fin (n + 1) → ℂ)`, trivial embeddings and complements of bundles,
   tensor products of bundles, `Projectivization.twistCore`, Morse functions
-  and Poincaré–Hopf for their gradients; for the finite trivializing covers, its gap
+  and Poincaré–Hopf for their gradients; for the finite trivializing
+  covers, its gap
   trivializations of a partition of unity
   (`Topology/FiberBundle/GapTrivialization.lean`,
   `Topology/VectorBundle/Countable.lean`) and its embedding of a bundle with
