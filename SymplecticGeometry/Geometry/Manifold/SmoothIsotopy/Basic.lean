@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
+public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Opens
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -95,23 +95,25 @@ variable [IsManifold I n M] {f₀ f₁ : C^n⟮J, P; I, M⟯}
 /-- The **corestriction** of a smooth isotopy `F` whose motion lies in an open set `U ⊆ M`: the
 isotopy `(t, x) ↦ F (t, x)` into `U`, from the corestriction of `f₀` to that of `f₁`. -/
 def codRestrict (F : SmoothIsotopy f₀ f₁) (U : Opens M) (h : ∀ p, F p ∈ U) :
-    SmoothIsotopy (f₀.codRestrict U fun x ↦ F.apply_zero x ▸ h (0, x))
-      (f₁.codRestrict U fun x ↦ F.apply_one x ▸ h (1, x)) where
-  toContMDiffMap := F.toContMDiffMap.codRestrict U h
+    SmoothIsotopy (f₀.codRestrictOpens U fun x ↦ F.apply_zero x ▸ h (0, x))
+      (f₁.codRestrictOpens U fun x ↦ F.apply_one x ▸ h (1, x)) where
+  toContMDiffMap := F.toContMDiffMap.codRestrictOpens U h
   map_zero_left x := Subtype.ext <| by
-    simp only [ContMDiffMap.coe_codRestrict_apply, toContMDiffMap_apply, apply_zero]
+    simp only [ContMDiffMap.coe_codRestrictOpens_apply, toContMDiffMap_apply, apply_zero]
   map_one_left x := Subtype.ext <| by
-    simp only [ContMDiffMap.coe_codRestrict_apply, toContMDiffMap_apply, apply_one]
+    simp only [ContMDiffMap.coe_codRestrictOpens_apply, toContMDiffMap_apply, apply_one]
   isSmoothEmbedding t := by
     -- the slice of the corestriction is the slice of `F` with values in `U`
-    rw [show (fun x ↦ F.toContMDiffMap.codRestrict U h (t, x)) = fun x ↦ ⟨F (t, x), h (t, x)⟩ from
-      funext fun x ↦ Subtype.ext (ContMDiffMap.coe_codRestrict_apply _ _ _ _)]
+    rw [show (fun x ↦ F.toContMDiffMap.codRestrictOpens U h (t, x)) =
+        fun x ↦ ⟨F (t, x), h (t, x)⟩ from
+      funext fun x ↦ Subtype.ext (ContMDiffMap.coe_codRestrictOpens_apply _ _ _ _)]
     exact (F.isSmoothEmbedding t).codRestrict U fun x ↦ h (t, x)
 
 @[simp]
 theorem coe_codRestrict_apply (F : SmoothIsotopy f₀ f₁) (U : Opens M) (h : ∀ p, F p ∈ U)
     (p : unitInterval × P) : (F.codRestrict U h p : M) = F p := by
-  rw [← toContMDiffMap_apply, codRestrict, ContMDiffMap.coe_codRestrict_apply, toContMDiffMap_apply]
+  rw [← toContMDiffMap_apply, codRestrict, ContMDiffMap.coe_codRestrictOpens_apply,
+    toContMDiffMap_apply]
 
 end CodRestrict
 

@@ -158,7 +158,7 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
   have : IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
       fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
         TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hK : IsCompact {p : ManifoldTotalSpace Circle
       (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
     isCompact_setOf_abs_snd_le r₃

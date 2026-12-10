@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Manifold.VectorField.Derivation
 import TauCeti.Geometry.Manifold.VectorField.ComplexDerivation
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
-public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+public import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Integration by parts along a compactly supported vector field
@@ -56,7 +56,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [MeasurableSpace M] [BorelSpace M]
   {X : (x : M) → TangentSpace I x}
 
-attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+attribute [local instance] IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 /-- **Integration by parts along a compactly supported vector field**: for `C¹` functions `f` and
 `g` and a compactly supported `C¹` vector field `X` on a manifold without boundary,
@@ -92,7 +92,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
   [MeasurableSpace M] [BorelSpace M]
 
-attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+attribute [local instance] IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
 
 omit [I.Boundaryless] [T2Space M] in
 /-- For a complex-valued smooth function `u`, a real smooth function `g` and a compactly

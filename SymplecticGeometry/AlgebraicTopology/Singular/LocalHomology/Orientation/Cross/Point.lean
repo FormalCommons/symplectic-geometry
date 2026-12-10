@@ -192,7 +192,7 @@ theorem coe_map_uniqueProd_symm_complZeroPairIso [Unique P] {d : ℕ}
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         ((ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
         (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) d z.val := by
-  rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom]
+  rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact ConcreteCategory.congr_hom (localHomologyMap_congr (ModuleCat.of ℤ (ULift.{0} ℤ))
     (j₁ := ((ContinuousLinearEquiv.uniqueProd ℝ Q P).symm : Q →L[ℝ] P × Q).toContinuousMap)
     (j₂ := (ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
@@ -207,7 +207,7 @@ theorem coe_map_prodUnique_symm_complZeroPairIso [Unique Q] {d : ℕ}
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         ((ContinuousMap.id P).prodMk (ContinuousMap.const P (0 : Q)))
         (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h)) d z.val := by
-  rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom]
+  rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact ConcreteCategory.congr_hom (localHomologyMap_congr (ModuleCat.of ℤ (ULift.{0} ℤ))
     (j₁ := ((ContinuousLinearEquiv.prodUnique ℝ P Q).symm : P →L[ℝ] P × Q).toContinuousMap)
     (j₂ := (ContinuousMap.id P).prodMk (ContinuousMap.const P (0 : Q)))

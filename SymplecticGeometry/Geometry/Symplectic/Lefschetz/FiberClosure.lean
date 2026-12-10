@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBund
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
 import SymplecticGeometry.Algebra.Module.IntSMul
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The fibre closures of Donaldson's pencils
@@ -289,7 +289,7 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
   obtain ⟨J, hc⟩ := hσ.exists_compatible
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin 2) (by simpa using hE) hc hα hασ
   obtain ⟨s₀, hs₁, hs₂, η, hη, ht, ht₁, ht₂, hpencil⟩ :=

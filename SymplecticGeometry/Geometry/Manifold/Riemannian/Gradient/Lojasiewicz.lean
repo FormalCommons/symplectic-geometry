@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.Morse.GradientFlow
 import TauCeti.Analysis.Calculus.Lojasiewicz
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.Riemannian.Basic
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Integrability along negative gradient trajectories under a Łojasiewicz inequality
@@ -86,7 +85,7 @@ theorem integrableOn_Ioi_norm_mgradient_maximalIntegralCurve_of_lojasiewicz
     IntegrableOn (fun t ↦ ‖mgradient I f (maximalIntegralCurve (-mgradient I f) x t)‖)
       (Ioi 0) := by
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   set γ := maximalIntegralCurve (-mgradient I f) x
   have htend : Tendsto γ atTop (𝓝 p) :=
     tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt hf hx hp ⟨θ, hθ, c, hc, hL⟩

@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The norm square of a moment map
@@ -366,7 +366,7 @@ theorem tendsto_maximalIntegralCurve_momentNormSq [CompactSpace M]
               (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) x t) -
                 momentNormSq μ (B.toDual hB).symm p) ^ (1 - θ) / (c * (1 - θ))) := by
   have : IsContinuousRiemannianBundle E' (fun x : M ↦ TangentSpace I' x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
   have hL (q : M) := exists_lojasiewicz_momentNormSq hσc hσ hσG hμ hB hBG q
@@ -401,7 +401,7 @@ theorem integrableOn_Ioi_momentNormSq_maximalIntegralCurve [CompactSpace M]
     MeasureTheory.IntegrableOn (fun t ↦ momentNormSq μ (B.toDual hB).symm
       (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p t)) (Ioi 0) := by
   have : IsContinuousRiemannianBundle E' (fun x : M ↦ TangentSpace I' x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
   obtain ⟨hI, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p

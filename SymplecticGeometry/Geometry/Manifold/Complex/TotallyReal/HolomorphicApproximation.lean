@@ -8,7 +8,7 @@ module
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import Mathlib.Topology.VectorBundle.Riemannian
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Existence
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
 import SymplecticGeometry.Geometry.Manifold.Complex.SublevelDomain
@@ -314,7 +314,7 @@ theorem _root_.ContMDiffOn.exists_mdifferentiableOn_near [SecondCountableTopolog
   let : MeasurableSpace E := borel E
   have : BorelSpace E := ⟨rfl⟩
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   -- The inner product of the tangent spaces is `g`'s by the choice of the `RiemannianBundle`.
   exact exists_mdifferentiableOn_near_of_riemannian g.toContinuousRiemannianMetric
     (fun x v ↦ real_inner_self_eq_norm_sq v) hcard hU hφ hinj hK hKU htr hf hε
