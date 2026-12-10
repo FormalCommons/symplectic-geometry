@@ -630,9 +630,7 @@ nontrivial finite-dimensional real inner product space `E`, with orientations `o
 respectively preserve and reverse orientation from some orientation `oE` of `E`. Then the oriented
 connected sum `M # N` is diffeomorphic to the connected sum along `e₁` and `e₂` by a
 diffeomorphism which carries `TauCeti.OrientedConnectedSum.orientation oM oN` to
-`TauCeti.ConnectedSum.orientation`.
-
-Milestone: *Disc theorem*. -/
+`TauCeti.ConnectedSum.orientation`. -/
 theorem exists_diffeomorph_connectedSum_isOrientationPreservingAt {e₁ : E → M} {e₂ : E → N}
     (h₁ : IsOpenEmbedding e₁) (h₂ : IsOpenEmbedding e₂)
     (d₁ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e₁) (d₂ : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e₂)
