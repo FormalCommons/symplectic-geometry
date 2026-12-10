@@ -919,8 +919,8 @@ Each entry has this form:
 ## atlas/symplectic-fibrations.md
 
 **Sources not read:** GotayLashofSniatyckiWeinstein1983,
-GuilleminLermanSternberg1996, McDuffSalamon2017, Sternberg1977, Thurston1976,
-Weinstein1978.
+GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
+Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
@@ -954,6 +954,36 @@ Weinstein1978.
   `design/fiber-integration.md` (*Decisions* and *References*); the source
   itself was not read.
 - **Issue:** #16176.
+
+### Oriented 2-sphere bundles are bundles with a smooth atlas in Diff⁺(S²)
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Classification of oriented
+  2-sphere bundles over surfaces*, which cites [McDuffSalamon2017],
+  Lemma 6.2.3 and Exercise 6.2.4.
+- **Difference:** the plan counts the orientable $S^2$-bundles over a
+  closed connected oriented surface $B$ up to isomorphism, and says that
+  $P\times_{S^1}S^2$ is trivial exactly when the Euler number of the
+  principal circle bundle $P$ is even. The library reads an orientable
+  bundle as a map with a smooth atlas whose fibre is `OnePoint ℂ` and
+  whose coordinate changes lie in `diffPlus`, and an isomorphism as a
+  diffeomorphism over $B$. `exists_diffeomorph_prod_xor_ruledSurface`
+  says that every such bundle is diffeomorphic over $B$ to exactly one of
+  `S × OnePoint ℂ` and the fixed model `ruledSurface S`. That a bundle
+  whose total space is orientable has such an atlas, which is the other
+  reading of the word, is not proved. The second statement,
+  `exists_diffeomorph_prod_iff_even_chernNumber`, is stated for the bundle
+  of unitary frames of a smooth Hermitian line bundle $V$, with the first
+  Chern number of $V$ as the Euler number, and not for an arbitrary smooth
+  principal `Circle`-bundle: the library does not show that every
+  principal circle bundle is such a frame bundle. The plan's word
+  "orientable" can be read the library's way, since the milestone's name
+  speaks of oriented bundles. No reading of the plan restricts the parity
+  criterion to frame bundles: that half is narrower than the plan until
+  #16329 proves it for every principal circle bundle.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was read in no
+  copy.
+- **Issue:** #16184; the gap in the parity criterion is #16329.
 
 ### Real first Chern classes are Chern–Weil de Rham classes
 
@@ -1109,6 +1139,35 @@ Weinstein1978.
 - **Compared with:** the plan's account of the exercise, and the design;
   not [McDuffSalamon2017].
 - **Issue:** #16180.
+
+### The coefficients on the nontrivial 2-sphere bundle are integrals over two sections
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Symplectic classes on the
+  nontrivial 2-sphere bundle over a surface*, and the basis $b_\pm$ that
+  the page takes from [McDuffSalamon2017], equation (6.2.1).
+- **Difference:** the plan writes a class as $a=\mu_+b_++\mu_-b_-$ in the
+  basis $b_+=\mathrm{PD}([B_1])$, $b_-=-\mathrm{PD}([B_{-1}])$ of
+  $H^2(X_B;\mathbb R)$. The library uses no Poincaré duality here: its
+  `ruledCoefficients S a` is the pair of integrals over $B$ of the
+  pull-backs of $a$ along the two pole sections of `ruledSurface S`, the
+  one through `0` first and the one through `∞` second. By the pairings
+  $\langle b_\pm,[B_{\pm1}]\rangle=1$ and
+  $\langle b_\pm,[B_{\mp1}]\rangle=0$ that the plan gives, this pair is
+  $(\mu_-,\mu_+)$ when the section through `∞` is $B_1$ and the one
+  through `0` is $B_{-1}$. The library makes that choice by the vertical
+  Chern numbers $1$ and $-1$ of the two sections
+  (`verticalChernNumber_poleSection_ruledSurface`), and checks it against
+  the fibre integral $\mu_+-\mu_-$ of a class
+  (`fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub`). It proves neither
+  that these Chern numbers are the self-intersections of the sections,
+  nor the relations $[B_{k+2}]=[B_k]+[F]$, nor that $b_\pm$ is a basis.
+  So the milestone `ruledCoefficients_abs_lt_and_exists_isOrientedCompatible`
+  reads the plan's $(\mu_-,\mu_+)$ as `ruledCoefficients S a`, in that
+  order.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was read in no
+  copy.
+- **Issue:** #16184.
 
 ### The flux group is the set of fluxes of smooth loops
 
