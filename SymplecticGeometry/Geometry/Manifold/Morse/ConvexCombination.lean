@@ -24,7 +24,7 @@ equal to one of them near `p`, by Tau Ceti's
 a nondegenerate critical point of `g` itself
 (`TauCeti.IsManifoldNondegenerateCriticalPoint.of_isGradientLikeAt`).
 
-The same holds for birth–death critical points. If `X` is `C³` at `p` and gradient-like near `p`
+The same holds for birth–death critical points. If `X` is `C²` at `p` and gradient-like near `p`
 for `f` and for a function `g` that is smooth near `p`, and `f` has a birth–death chart at `p`
 (`SymplecticGeometry.BirthDeathChart`), then so does `g`
 (`SymplecticGeometry.BirthDeathChart.nonempty_of_isGradientLikeAt`). Since `X` is gradient-like for
@@ -167,22 +167,22 @@ end TauCeti
 
 namespace SymplecticGeometry
 
-/-- **The birth–death type is fixed by a gradient-like field.** Let `X` be `C³` at `p` and
+/-- **The birth–death type is fixed by a gradient-like field.** Let `X` be `C²` at `p` and
 gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. If `f` has a
 birth–death chart at `p` and `g` is smooth near `p`, then `g` has a birth–death chart at `p`. -/
 theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathChart E f p)
     (hg : ∀ᶠ y in 𝓝 p, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ g y)
     (hXf : IsGradientLikeAt f X p) (hXg : IsGradientLikeAt g X p)
-    (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 3 (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) :
+    (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) :
     Nonempty (BirthDeathChart E g p) := by
   have hf := φ.eventually_contMDiffAt
   obtain ⟨e, -, -, hkerF, h3F⟩ := (nonempty_birthDeathChart_iff hf).1 ⟨φ⟩
   have hfp := φ.mem_criticalPoints
   -- `p` is a critical point of `g`, since `X` vanishes there.
   have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g := (hXf.mem_criticalPoints_iff hXg).1 hfp
-  have hF : ContDiffAt ℝ 4 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=
+  have hF : ContDiffAt ℝ 3 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=
     hf.self_of_nhds.contDiffAt_comp_extChartAt_symm.of_le (by norm_num)
-  have hG : ContDiffAt ℝ 4 (g ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=
+  have hG : ContDiffAt ℝ 3 (g ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=
     hg.self_of_nhds.contDiffAt_comp_extChartAt_symm.of_le (by norm_num)
   have hXd := hX.mdifferentiableAt (by norm_num)
   -- Both Hessians have the kernel of the linearization of `X`, so the same kernel `ℝ ∙ e`.
@@ -211,14 +211,14 @@ theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathCha
     hκF hκG (by rw [smul_apply, h3G, smul_zero])
   rwa [smul_apply, smul_eq_mul, mul_eq_zero, or_iff_right (by norm_num)] at h
 
-/-- **The birth–death type along a segment of functions.** Let `X` be `C³` at `p` and
+/-- **The birth–death type along a segment of functions.** Let `X` be `C²` at `p` and
 gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`, let `f` have a
 birth–death chart at `p`, and let `g` be smooth near `p`. Then `(1 - s) • f + s • g` has a
 birth–death chart at `p` for every `s ∈ [0, 1]`. -/
 theorem BirthDeathChart.nonempty_one_sub_smul_add_smul {p : M} (φ : BirthDeathChart E f p)
     (hg : ∀ᶠ y in 𝓝 p, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ g y)
     (hXf : IsGradientLikeAt f X p) (hXg : IsGradientLikeAt g X p)
-    (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 3 (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
+    (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     Nonempty (BirthDeathChart E ((1 - s) • f + s • g) p) := by
   have hf := φ.eventually_contMDiffAt

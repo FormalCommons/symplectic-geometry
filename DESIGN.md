@@ -1761,7 +1761,7 @@ it into issues; the overview fixes its folders and its dependencies.
   it, and their convergence in the weak Whitney topology; another step of
   the proof of that lemma, generalizing the lemmas of Tau Ceti's file of the
   same name and sitting beside it so that the two can merge),
-  `Geometry/Manifold/VectorBundle/Cayley.lean` (the joint regularity that
+  `Topology/VectorBundle/Cayley.lean` (the joint regularity that
   the lemma of `Section/Topology.lean` asks for in the contractibility
   proofs is Tau Ceti's `ContMDiffAt.cayleyPathFormula_hom_bundle`, the
   smoothness of `cayleyPathFormula` as a map into the endomorphism bundle of

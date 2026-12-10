@@ -129,7 +129,7 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 | `Geometry/Manifold/ContMDiffMap/Chart/CodRestrict.lean` | corestriction of $C^n$ maps to an open subset of the target, continuous for the weak Whitney topology | 4 |
 | `Geometry/Manifold/ContMDiffMap/Chart/Restriction.lean` | ambient chart derivatives of a function that agrees on an open set `U` with a $C^n$ map on `U`, and their convergence as that map converges in the weak Whitney topology on `U` | 4 |
 | `Geometry/Manifold/VectorBundle/Symplectic/ComplexStructure/Basic.lean` | tame and compatible pairs, $\omega_{g,J}$, the metric `Compatible.metric` of a compatible pair, the spaces of forms taming a fixed $J$; $J_{g,\omega}$ and existence; the five lemmas that tie `polarFormulaAt` and `polarEndAt` to these, and the two that tie `flatAt` and `alternatingMapOfBilin` to them | 5, 6, 8, 27 |
-| `Geometry/Manifold/VectorBundle/Cayley.lean` | the Cayley path formula in the endomorphism bundle of a vector bundle: the set `cayleyPathDomain` of the points where the path from a reference endomorphism is defined for every coefficient in $[0,1]$ | 7 |
+| `Topology/VectorBundle/Cayley.lean` | the Cayley path formula in the endomorphism bundle of a vector bundle: the set `cayleyPathDomain` of the points where the path from a reference endomorphism is defined for every coefficient in $[0,1]$ | 7 |
 | `Geometry/Manifold/VectorBundle/Riemannian/PolarEnd.lean` | for a bundle metric `g`, $J_{g,\sigma}$ on the bundle of bilinear forms (`polarFormulaDomain`, `polarFormulaAt` and its smoothness) and $J_{g,\omega_{g,B}}$ on the endomorphism bundle (`compatibleBilinAt`, `polarEndDomain`, `polarEndAt` and its smoothness) | 6, 8 |
 | `Geometry/Manifold/VectorBundle/Riemannian/SectionTopology.lean` | contractibility of the space of bundle metrics | 7 |
 | `Geometry/Manifold/VectorBundle/Symplectic/ComplexStructure/Contractible.lean` | contractibility for a fixed form or structure, continuity of $\omega\mapsto J_{g,\omega}$ and $J\mapsto\omega_{g,J}$, the homotopy equivalence, the second milestone | 7, 8, 27 |
@@ -212,11 +212,13 @@ file to it.
   zero set that `Section/Generic.lean` uses holds for any continuous section
   of a topological vector bundle and needs no smooth structure, so it sits
   with the topological bundles.
-- `VectorBundle/Cayley.lean` stands apart from the symplectic files: the
-  set `cayleyPathDomain` that the contractibility
+- `Topology/VectorBundle/Cayley.lean` stands apart from the symplectic
+  files: the set `cayleyPathDomain` that the contractibility
   proofs use mentions no symplectic notion of this part, only Mathlib's
   endomorphism bundle and Tau Ceti's and part 9's linear Cayley formula
-  (and, for one membership lemma, Tau Ceti's linear forms on a fibre).
+  (and, for one membership lemma, Tau Ceti's linear forms on a fibre). It
+  needs no smooth structure either, so it sits with the topological
+  bundles.
 - The contractibility of bundle metrics sits with Tau Ceti's topology on
   metrics, not in a symplectic file, since it mentions only Mathlib and Tau
   Ceti types.
@@ -882,7 +884,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   $[0,1]$. Only the reference differs between them, so the set and its
   arguments (independence from the trivialization, the units, openness and
   membership) are planned once, for an arbitrary reference, in
-  `Geometry/Manifold/VectorBundle/Cayley.lean`. The set and its first
+  `Topology/VectorBundle/Cayley.lean`. The set and its first
   four lemmas mention only
   Mathlib's bundles and the linear Cayley formula, so they go in Mathlib's
   namespace `Bundle`, as `Bundle.polarFormulaDomain` does; the membership
@@ -986,7 +988,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   fibre `F`, along a $C^n$ base map `f : P → M`, given $C^n$ `c`, `A`, `C`
   and the two units at `q₀` only, at every order `n : WithTop ℕ∞`. The
   library uses it as it is.
-  `Geometry/Manifold/VectorBundle/Cayley.lean` has `cayleyPathDomain`
+  `Topology/VectorBundle/Cayley.lean` has `cayleyPathDomain`
   above, and `Contractible.lean` imports it. Then `hΦ` holds at
   each point of `univ ×ˢ O`: apply the lemma with parameter space
   `ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x)`, base map the bundle
@@ -2182,7 +2184,7 @@ of *Constructions* for *First Chern number*.
    `Symplectic/ComplexStructure/Contractible.lean`: the four
    `contractibleSpace_…` theorems, through Tau Ceti's bundle Cayley lemma
    `ContMDiffAt.cayleyPathFormula_hom_bundle`;
-   `cayleyPathDomain` with its lemmas in `VectorBundle/Cayley.lean`;
+   `cayleyPathDomain` with its lemmas in `Topology/VectorBundle/Cayley.lean`;
    and the contractibility of metrics in
    `Riemannian/SectionTopology.lean`. Blockers: 4, 6, and part 9's building
    issue 6 (`Geometry/Symplectic/Cayley/Domain.lean` of

@@ -131,6 +131,7 @@ theorem norm_fderiv_fderiv_mul_one_sub_logCutoffProfile_comp_le (hε : 0 < ε)
   have hD : fderiv ℝ (1 - logCutoffProfile ε δ ∘ ρ) = -fderiv ℝ (logCutoffProfile ε δ ∘ ρ) :=
     funext fun _ ↦ fderiv_const_sub (1 : ℝ)
   have hu : ContDiffAt ℝ 2 (1 - logCutoffProfile ε δ ∘ ρ) p := contDiffAt_const.sub hh
+  rw [Pi.mul_def]
   refine (SymplecticGeometry.norm_fderiv_fderiv_mul_le hχ hu).trans ?_
   have hD2 : ‖fderiv ℝ (fderiv ℝ (1 - logCutoffProfile ε δ ∘ ρ)) p‖ =
       ‖fderiv ℝ (fderiv ℝ (logCutoffProfile ε δ ∘ ρ)) p‖ := by
@@ -144,7 +145,7 @@ theorem norm_fderiv_fderiv_mul_one_sub_logCutoffProfile_comp_le (hε : 0 < ε)
     simpa only [Pi.sub_apply, Pi.one_apply, Function.comp_apply] using
       abs_one_sub_logCutoffProfile_le (δ := δ) hε (by linarith) (ρ p)
   calc _ ≤ 1 * ‖fderiv ℝ (fderiv ℝ (logCutoffProfile ε δ ∘ ρ)) p‖ +
-        1 * ‖fderiv ℝ (fderiv ℝ χ) p‖ +
+        ‖fderiv ℝ (fderiv ℝ χ) p‖ * 1 +
           2 * (B * ‖fderiv ℝ (logCutoffProfile ε δ ∘ ρ) p‖) := by
         gcongr
     _ ≤ _ := by linarith
