@@ -117,30 +117,30 @@ Each entry has this form:
   $\mathrm{SU}(n)$ holds for every $n$.
 - **Issue:** #4.
 
-### The standard orientation of the plane is read as the symplectic one
+### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
 
 - **Kind:** `difference`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
   structures are standard*, the description of the component of $J_0$.
-- **Difference:** the plan describes the component of $J_0$ through an
-  orientation of $\mathbb{R}^{2n}$ that it calls standard, without fixing
-  which one, while its conventions give $\mathbb{R}^{2n}$ the coordinates
-  $z=(x,y)$. Two orientations come to mind, and they differ by the sign
-  $(-1)^{n(n-1)/2}$: that of the coordinate basis in the order
-  $(x_1,\dots,x_n,y_1,\dots,y_n)$, and the symplectic orientation of
-  $\omega_0$, that of the bases $(x_1,y_1,\dots,x_n,y_n)$. Since
-  $J_0x_j=y_j$, the bases adapted to $J_0$ induce the second, so with the
-  first the description would leave out $J_0$ itself whenever $n\equiv2,3$
-  modulo $4$, for instance on $\mathbb{R}^4$. The library uses the
-  symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
-  `TauCeti.SymplecticForm.orientation`): the fourth conjunct of
-  `complexStructures_classification`, from
+- **Difference:** the plan describes the component of $J_0$ as the complex
+  structures compatible with an orientation of $\mathbb{R}^{2n}$ that it calls
+  standard. It fixes neither that orientation nor what compatibility means,
+  that is, the order in which a basis adapted to $J$ lists its vectors.
+  The library takes the interleaved order $(v_1,Jv_1,\dots,v_n,Jv_n)$ together
+  with the symplectic orientation `(stdForm ι).orientation` (Tau Ceti's
+  `TauCeti.SymplecticForm.orientation`), which is the orientation of the
+  interleaved Darboux bases $(x_1,y_1,\dots,x_n,y_n)$; this is the fourth
+  conjunct of `complexStructures_classification`, from
   `isPositivelyOriented_iff_orientation` and
-  `connectedComponent_stdComplexStructure`, says that the component of $J_0$
-  consists of the structures whose adapted bases
-  $(v_1,Jv_1,\dots,v_n,Jv_n)$ induce that orientation. For the coordinate
-  orientation, multiply by $(-1)^{n(n-1)/2}$. The plan can be read either
-  way; only the reading that the library uses is true for every $n$.
+  `connectedComponent_stdComplexStructure`. It is also the complex orientation
+  that the identification $(x,y)\mapsto x+iy$ of the plan's conventions
+  gives. The other natural pairing, the block order
+  $(v_1,\dots,v_n,Jv_1,\dots,Jv_n)$ with the orientation of the coordinate
+  basis $(x_1,\dots,x_n,y_1,\dots,y_n)$, describes the same component, since
+  $J_0x_j=y_j$. The two orientations, and the two orders, differ by the sign
+  $(-1)^{n(n-1)/2}$, so a statement in one convention translates into the
+  other by changing both together; for $n=1$ they agree. Only a mix of the
+  two conventions would leave out $J_0$, when $n\equiv2,3$ modulo $4$.
 - **Compared with:** the plan alone, and decision 6 of
   `design/linear-complex-structures.md`; McDuffSalamon2017 was read in no
   copy.
