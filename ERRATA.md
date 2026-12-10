@@ -374,7 +374,34 @@ Each entry has this form:
 
 ## atlas/almost-complex-structures.md
 
-**Sources not read:** Chern1955, McDuffSalamon2017.
+**Sources not read:** Chern1955, GriffithsHarris1978, McDuffSalamon2017.
+
+### Hodge pieces are subspaces of de Rham cohomology, not Dolbeault groups
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Hodge decomposition on
+  closed Kähler manifolds*; Demailly2012, Chapter VI, Theorem (8.5), p. 311,
+  and (8.12), p. 313.
+- **Difference:** Demailly's $H^{p,q}(X;\mathbb C)$ is Dolbeault
+  cohomology, and Theorem (8.5) gives canonical isomorphisms
+  $H^k_{DR}(X;\mathbb C)\cong\bigoplus_{p+q=k}H^{p,q}(X;\mathbb C)$ and
+  $H^{q,p}\cong\overline{H^{p,q}}$; Corollary (8.7) adds that Bott–Chern
+  cohomology maps isomorphically onto both. The plan takes $H^{p,q}(M)$ to
+  be the classes of closed forms of type $(p,q)$, and remarks that this
+  agrees with Dolbeault cohomology. The library follows the plan:
+  `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`
+  (`Geometry/Manifold/DeRham/Kahler/Decomposition.lean`) is a subspace of
+  `complexDeRhamCohomology I M k`, and the milestone
+  `TauCeti.SmoothTwoForm.IsKahler.hodge_decomposition`
+  (`Kahler/HodgeNumbers.lean`) and `isHodgeDecomposition_hodgePiece` are
+  about these subspaces. Neither the library nor `design/hodge-theory.md`
+  compares them with Dolbeault or Bott–Chern cohomology (Tau Ceti's
+  `dolbeaultCohomology` needs a manifold modelled on `𝓘(ℂ, E)`), so the
+  library has the plan's statement but not the identification of its pieces
+  and Hodge numbers with Demailly's.
+- **Compared with:** Demailly2012, in the free copy that `references.bib`
+  links to (the version of June 21, 2012), pp. 311–313.
+- **Issue:** #16209.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -1536,24 +1563,18 @@ Weinstein1978.
   into all of them induces a bijection of path components, and derives the
   isotopy of the blowup forms from it. The library puts no topology on
   spaces of embeddings, so the bijection is not stated. What it proves is
-  the injectivity, for smooth families over `unitInterval`:
-  `exists_based_family_of_family`
+  the injectivity and the surjectivity, for smooth families over
+  `unitInterval`. For the injectivity, `exists_based_family_of_family`
   (`Geometry/Symplectic/IsotopyExtension/Ball/Based.lean`) replaces a
   smooth family of ball embeddings whose two ends are centred at $p_0$ by
   one with the same ends that is centred at $p_0$ at all times; two based
   embeddings joined only by a continuous path of embeddings are not
   covered. The consequence for the blowup is
   `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
-  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
-  every ball embedding is joined by a smooth family to one centred at
-  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
-  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
-  give it as it stands: it needs a second embedding of the same radius,
-  and agrees with it only on a small ball. The route is the one inside its
-  proof, a compactly supported Hamiltonian diffeotopy that moves the
-  centre to $p_0$, composed with the embedding.
-  `design/symplectic-blowup.md` leaves that corollary to a later proof that
-  needs it.
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). For the surjectivity,
+  `IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq` (same file
+  as the injectivity) joins every ball embedding by a smooth family to one
+  centred at $p_0$, for connected $M$.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
   `references.bib` gives no free one.
