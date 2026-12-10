@@ -58,11 +58,15 @@ design files (`design/sphere-diffeomorphisms.md`,
   (`Topology/FiberBundle/Basic.lean`), with `isContMDiff_productAtlas`
   (`FiberBundle/MapFiber.lean`) and `hasStructureGroup_productAtlas`
   (`FiberBundle/StructureGroup.lean`; every coordinate change is `1`).
-- **Circle bundles.** A principal circle bundle over `S` is, as in the
-  `example` of `Geometry/Manifold/FiberBundle/Principal/Connection/Circle.lean`,
-  the unitary frame bundle `Fiber ℂ F V ℂ` of a Hermitian line bundle `V`.
-  Its Euler number $e(P)$ is the first Chern number of `V`,
-  `chernNumber (S.o.toHomologicalOrientation _) _ F V`, as
+- **Circle bundles.** A principal circle bundle over `S` is a smooth
+  principal `Circle`-bundle `P` (`[PrincipalBundle Circle P]`,
+  `[ContMDiffFiberBundle ∞ Circle P (𝓡 2) (𝓡 1)]`). Its Euler number
+  $e(P)$ is the first Chern number of the line bundle `PowerBundle P 1`,
+  `chernNumber (S.o.toHomologicalOrientation _) _ (𝕃 1) (PowerBundle P 1)`.
+  For the unitary frame bundle `Fiber ℂ F V ℂ` of a Hermitian line bundle
+  `V`, as in the `example` of
+  `Geometry/Manifold/FiberBundle/Principal/Connection/Circle.lean`, this is
+  the first Chern number of `V` (`PowerBundle.chernNumber_power`), as
   `chernNumber_eq_integral_curvature` uses it. Only the parity of $e(P)$
   enters the classification, so its sign convention does not matter there.
 - **Circle action on the fibre.** `Circle` acts on `OnePoint ℂ` by
@@ -461,7 +465,9 @@ About 900 lines over three issues.
   line bundle `V` over `S`,
   `TauCeti.AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ)` is
   isomorphic over `S` to the product exactly when its Chern number is
-  even.
+  even. `exists_diffeomorph_prod_iff_even_chernNumber_powerBundle`
+  (`SphereBundle/PrincipalCircle.lean`) gives the same for every smooth
+  principal `Circle`-bundle `P`, with $e(P)$ as in *Circle bundles*.
 
 About 500 lines.
 

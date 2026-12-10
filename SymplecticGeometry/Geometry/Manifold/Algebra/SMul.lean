@@ -41,6 +41,9 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
   `M × N`, which agree with `𝓘(𝕜, M × N)` and the charted space of a normed space only up to
   an equality (`modelWithCornersSelf_prod`, `chartedSpaceSelf_prod`), not as instances. Like
   `Prod.contMDiffSMul`, it is an instance.
+* `ContMDiffSMul.of_continuousLinearEquiv`: an action of `G` on a normed space `M` is jointly
+  `Cⁿ` if a continuous linear equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map
+  `f : G → N → N`, that is, if `e (g • x) = f g (e x)`.
 -/
 
 public section
@@ -144,6 +147,30 @@ instance prod_modelWithCornersSelf [ContMDiffSMul I 𝓘(𝕜, M) n G M]
     [ContMDiffSMul I 𝓘(𝕜, N) n G N] : ContMDiffSMul I 𝓘(𝕜, M × N) n G (M × N) :=
   ⟨(contMDiff_fst.smul (contDiff_fst.contMDiff.comp contMDiff_snd)).prodMk_space
     (contMDiff_fst.smul (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
+
+end ContMDiffSMul
+
+namespace ContMDiffSMul
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [NormedAddCommGroup M]
+  [NormedSpace 𝕜 M] [NormedAddCommGroup N] [NormedSpace 𝕜 N] [SMul G M] {n : ℕ∞ω}
+
+/-- An action of `G` on a normed space `M` is jointly `Cⁿ` if a continuous linear equivalence
+`e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
+`e (g • x) = f g (e x)`: then `g • x = e.symm (f g (e x))`. With `f g y = g • y`, this says that
+an action on `M` is jointly `Cⁿ` when `e` is equivariant for a jointly `Cⁿ` action on `N`. -/
+@[to_additive
+/-- An additive action of `G` on a normed space `M` is jointly `Cⁿ` if a continuous linear
+equivalence `e : M ≃L[𝕜] N` carries it to a jointly `Cⁿ` map `f : G → N → N`, in the sense that
+`e (g +ᵥ x) = f g (e x)`. -/]
+theorem of_continuousLinearEquiv (e : M ≃L[𝕜] N) {f : G → N → N}
+    (hf : ContMDiff (I.prod 𝓘(𝕜, N)) 𝓘(𝕜, N) n fun p : G × N ↦ f p.1 p.2)
+    (he : ∀ (g : G) (x : M), e (g • x) = f g (e x)) : ContMDiffSMul I 𝓘(𝕜, M) n G M :=
+  ⟨(e.symm.contDiff.contMDiff.comp
+      (hf.comp (contMDiff_fst.prodMk (e.contDiff.contMDiff.comp contMDiff_snd)))).congr
+    fun p ↦ (e.symm_apply_apply _).symm.trans (congrArg e.symm (he p.1 p.2))⟩
 
 end ContMDiffSMul
 

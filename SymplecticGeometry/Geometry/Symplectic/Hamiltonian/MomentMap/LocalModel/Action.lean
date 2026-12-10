@@ -343,17 +343,11 @@ theorem contMDiffSMul_strongDual𝔪DistribMulAction :
     letI := D.strongDual𝔪DistribMulAction
     ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, StrongDual ℝ D.𝔪E) ∞ K (StrongDual ℝ D.𝔪E) := by
   let := D.strongDual𝔪DistribMulAction
-  have he : ContDiff ℝ ∞ fun a : StrongDual ℝ D.𝔪E ↦ D.equivStrongDual𝔪.symm a :=
-    -- Without the explicit spaces, elaboration fails to unify the normed topology of
-    -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that `symm` carries.
-    ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := StrongDual ℝ D.𝔪E) (F := A)
-      D.equivStrongDual𝔪.symm
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E)) (𝓘(ℝ, F).prod 𝓘(ℝ, A)) ∞
-      fun p : K × StrongDual ℝ D.𝔪E ↦ (p.1, D.equivStrongDual𝔪.symm p.2) :=
-    contMDiff_fst.prodMk (he.contMDiff.comp contMDiff_snd)
-  refine ⟨(D.equivStrongDual𝔪.contDiff.contMDiff.comp (D.contMDiff_repA.comp hA)).congr
-    fun p ↦ ?_⟩
-  exact strongDual𝔪DistribMulAction_smul_def D p.1 p.2
+  -- `equivStrongDual𝔪.symm : 𝔪* ≃ A` carries the action of `k` to `repA k`, which is jointly
+  -- smooth.
+  refine ContMDiffSMul.of_continuousLinearEquiv D.equivStrongDual𝔪.symm (f := fun k ↦ D.repA k)
+    D.contMDiff_repA fun k a ↦ ?_
+  rw [strongDual𝔪DistribMulAction_smul_def, ContinuousLinearEquiv.symm_apply_apply]
 
 /-- The action of `K` on Tau Ceti's fibre `𝔪* × V`, the product of the actions
 `D.strongDual𝔪DistribMulAction` on `𝔪*` and `D.repDistribMulAction` on `V`, is smooth. This is the
@@ -396,14 +390,12 @@ theorem contMDiffSMul_fiberDistribMulAction :
   let := D.strongDual𝔪DistribMulAction
   let := D.repDistribMulAction
   have := D.contMDiffSMul_strongDual𝔪_prod
-  -- `k • p = e⁻¹ (k • e p)` for the equivariant identification `e : A × V ≃ 𝔪* × V`, and the
-  -- action on `𝔪* × V` is smooth.
-  refine ⟨(D.contDiff_fiberEquivStrongDual𝔪_symm.contMDiff.comp
-      ((ContMDiffSMul.contMDiff_smul (I := 𝓘(ℝ, F)) (n := ∞)).comp
-        (contMDiff_fst.prodMk (D.contMDiff_fiberEquivStrongDual𝔪.comp contMDiff_snd)))).congr
-    fun p ↦ ?_⟩
-  dsimp only [Function.comp_apply]
-  rw [← fiberEquivStrongDual𝔪_smul, ContinuousLinearEquiv.symm_apply_apply]
+  -- The identification `A × V ≃ 𝔪* × V` is equivariant, and the action on `𝔪* × V` is smooth.
+  -- Without the explicit target space, elaboration fails to unify the normed topology of
+  -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps.
+  exact ContMDiffSMul.of_continuousLinearEquiv (N := StrongDual ℝ D.𝔪E × V)
+    D.fiberEquivStrongDual𝔪 (ContMDiffSMul.contMDiff_smul (I := 𝓘(ℝ, F)))
+    D.fiberEquivStrongDual𝔪_smul
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
