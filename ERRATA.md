@@ -62,6 +62,8 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
@@ -80,6 +82,29 @@ Each entry has this form:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
 - **Issue:** #16.
+
+### Lagrangian Grassmannian and U(n)/O(n) only as topological spaces
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Lagrangian frames and
+  the Lagrangian Grassmannian*, third item.
+- **Difference:** the plan writes $\mathcal{L}(n)\cong\mathrm{U}(n)/\mathrm{O}(n)$
+  next to the claim that $\mathcal{L}(n)$ is a manifold, without saying in
+  which category the identification holds; it can be read as a bijection, a
+  homeomorphism or a diffeomorphism of manifolds. The milestone
+  `lagrangianGrassmannian_properties`
+  (`Geometry/Manifold/Instances/LagrangianGrassmannian.lean`) proves a
+  homeomorphism, `LagrangianGrassmannian.quotientHomeomorph`
+  (`Topology/Grassmannian/Lagrangian/Quotient.lean`), which sends the coset
+  of `U` to `unitaryFrame U`, the image of the horizontal subspace under `U`,
+  and separately a smooth structure on `ℒ ι`
+  modelled on the symmetric matrices. It puts no smooth structure on the
+  quotient and does not prove the homeomorphism smooth, so under the
+  diffeomorphism reading it says less. #16224 proposes to prove the
+  diffeomorphism, with Tau Ceti's smooth structure on the quotient of a Lie
+  group by a closed subgroup.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #16153.
 
 ### The fundamental group of U(n) in dimension zero
 
