@@ -95,7 +95,10 @@ adjust implicit arguments and instance arguments to what elaborates.
    `ContMDiffMonoidMorphism.groupLieAlgebraLieHom`, with `map_lieExp` for
    its exponential (`Geometry/Lie/Functor.lean`). Then
    `cplx` is a `TauCeti.AlmostComplexStructure` on `GroupLieAlgebra IC Gc`
-   that commutes with each `ad` (a complex Lie algebra). The range of
+   that commutes with each `ad` (a complex Lie algebra), and, as the field
+   `cplx_tangentAd_toHom`, with `Ad (toHom u)` for each `u : G`. For
+   connected `Gc` the second follows from the first; for disconnected `G`
+   it does not (#16408). The range of
    `lieMap` is `TauCeti.IsMaximalTotallyReal` for `cplx`, so that it and
    the range of `cplx ∘ lieMap` are complementary. Finally there is
    `polar : (E × G) ≃ₘ⟮_, IC⟯ Gc`, with `𝔤` read as its model space `E` (the
@@ -265,7 +268,7 @@ All in `SymplecticGeometry`, with `C : LieComplexification I G IC Gc`.
 - `C.expI ξ := mulInvariantExp (C.cplx (C.lieMap ξ))`, with `expI_zero`,
   `expI_add_smul` for `s t : ℝ`
   (`expI ((s + t) • ξ) = expI (s • ξ) * expI (t • ξ)`), and
-  `C.toHom u * C.expI ξ * (C.toHom u)⁻¹ = C.expI (Ad u ξ)` for connected `G`.
+  `C.toHom u * C.expI ξ * (C.toHom u)⁻¹ = C.expI (Ad u ξ)`.
 - `IsComplexifiedAction C J` (decision 2), with
   `IsComplexifiedAction.fundamentalVectorField_cplx` and
   `isMIntegralCurve_expI_smul` (the velocity of $t\mapsto\exp(it\xi)p$ is
@@ -305,7 +308,7 @@ All in `SymplecticGeometry`, with `C : LieComplexification I G IC Gc`.
 
 ### `Geometry/Lie/Complexification/Polar.lean` (the polar radius)
 
-For connected `G` and a symmetric `Ad`-invariant `B`, so that `B` is also
+For a symmetric `Ad`-invariant `B`, so that `B` is also
 `ad`-invariant (`TauCeti.Lie.lieInvariant_iff_adjoint_invariant`):
 
 - `polar_symm_inv`: if `C.polar.symm a = (η, u)` then
@@ -958,7 +961,7 @@ with every element of `𝔞 ξ`. It is a set in the statements below; a
 proof that needs it as a `Submodule` builds it there.
 
 - `sqrt_polar_symm_fst_le_add_mul` (`Geometry/Lie/Complexification/Polar.lean`,
-  with the polar radius): for connected `G`, a symmetric, nonnegative, `Ad`-invariant `B`,
+  with the polar radius): for a symmetric, nonnegative, `Ad`-invariant `B`,
   a curve `a` with `HasLeftTrivializedDerivOn a v univ` and
   `√(B (C.im (v t)) (C.im (v t))) ≤ K` for all `t`, the polar radius
   `√(B η η)` of `a t`, for `(η, u) = C.polar.symm (a t)`, is at most that of
