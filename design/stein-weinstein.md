@@ -16921,9 +16921,11 @@ Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
 #14209. The book was not at hand for #14128 either. The route that
-#14128 takes rests on none of these four (*Lemma 12.7 (i)* below), and
-no difference between them and the book has been shown, so `ERRATA.md`
-has no entry for them.
+#14128 takes rests on none of these four (*Lemma 12.7 (i)* below). No
+difference between the book and the other three has been shown, so
+`ERRATA.md` has no entry for them. Lemma 12.7 (i), read with one
+constant on both ends, is false: see the entry *Cieliebak–Eliashberg's
+Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`.
 
 1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
    sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
