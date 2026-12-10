@@ -263,24 +263,25 @@ Each entry has this form:
   McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
-### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
+### Sp(2n)/U(n) and the Siegel space only as topological spaces
 
 - **Kind:** `difference`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
   space*.
-- **Difference:** from the stabilizer of $i\mathbb{1}$ the plan concludes
-  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are
-  isomorphic, without saying in which category. The milestone
+- **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are isomorphic, and
+  does not name the category; the identification can be read as a bijection, a
+  homeomorphism or a diffeomorphism. The milestone
   `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
-  proves that the stabilizer of `basePoint` in
+  states that the stabilizer of `basePoint` in
   `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
-  the orbit map of `basePoint` induces a bijection
-  (`MulAction.ofQuotientStabilizer`) from the quotient by the stabilizer
-  onto the Siegel upper half space. It does not state that this bijection is
-  a homeomorphism or a diffeomorphism of homogeneous spaces. The plan can be
-  read either way.
+  the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
+  Siegel upper half space is a homeomorphism
+  (`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`). It puts no smooth
+  structure on the quotient, so under the diffeomorphism reading it says
+  less.
 - **Compared with:** the plan alone.
-- **Issue:** #16162.
+- **Issue:** #16162, #16249.
 
 ### The standard orientation of $\mathbb{R}^{2n}$ is read as the symplectic one
 
@@ -373,7 +374,34 @@ Each entry has this form:
 
 ## atlas/almost-complex-structures.md
 
-**Sources not read:** Chern1955, McDuffSalamon2017.
+**Sources not read:** Chern1955, GriffithsHarris1978, McDuffSalamon2017.
+
+### Hodge pieces are subspaces of de Rham cohomology, not Dolbeault groups
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Hodge decomposition on
+  closed Kähler manifolds*; Demailly2012, Chapter VI, Theorem (8.5), p. 311,
+  and (8.12), p. 313.
+- **Difference:** Demailly's $H^{p,q}(X;\mathbb C)$ is Dolbeault
+  cohomology, and Theorem (8.5) gives canonical isomorphisms
+  $H^k_{DR}(X;\mathbb C)\cong\bigoplus_{p+q=k}H^{p,q}(X;\mathbb C)$ and
+  $H^{q,p}\cong\overline{H^{p,q}}$; Corollary (8.7) adds that Bott–Chern
+  cohomology maps isomorphically onto both. The plan takes $H^{p,q}(M)$ to
+  be the classes of closed forms of type $(p,q)$, and remarks that this
+  agrees with Dolbeault cohomology. The library follows the plan:
+  `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`
+  (`Geometry/Manifold/DeRham/Kahler/Decomposition.lean`) is a subspace of
+  `complexDeRhamCohomology I M k`, and the milestone
+  `TauCeti.SmoothTwoForm.IsKahler.hodge_decomposition`
+  (`Kahler/HodgeNumbers.lean`) and `isHodgeDecomposition_hodgePiece` are
+  about these subspaces. Neither the library nor `design/hodge-theory.md`
+  compares them with Dolbeault or Bott–Chern cohomology (Tau Ceti's
+  `dolbeaultCohomology` needs a manifold modelled on `𝓘(ℂ, E)`), so the
+  library has the plan's statement but not the identification of its pieces
+  and Hodge numbers with Demailly's.
+- **Compared with:** Demailly2012, in the free copy that `references.bib`
+  links to (the version of June 21, 2012), pp. 311–313.
+- **Issue:** #16209.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -407,6 +435,51 @@ Each entry has this form:
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
+
+### Lie brackets in the Nijenhuis tensor are Mathlib's
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*, and
+  the page's conventions on the Lie bracket and on $N_J$.
+- **Difference:** the plan writes brackets of vector fields with the book's
+  sign, $[X,Y]_{\mathrm b}=-[X,Y]$, where $[X,Y]$ is the commutator of
+  derivations, and defines $N_J$ through them. The library uses Mathlib's
+  `VectorField.mlieBracket`, the commutator, and Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis`, whose value on vector
+  fields (`nijenhuis_apply`) is $[JX,JY]-[X,Y]-J[JX,Y]-J[X,JY]$ for that
+  bracket. Putting $[X,Y]_{\mathrm b}=-[X,Y]$ into the plan's definition
+  gives this expression, so `nijenhuis` is the plan's $N_J$ itself, with no
+  sign and no factor, and each statement about `nijenhuis` in
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor`
+  (`Geometry/Symplectic/Manifold/Nijenhuis.lean`) reads as the plan's
+  statement about $N_J$, the formula of part 5 included. Only a bracket
+  written out changes sign: `mlieBracket I X Y` is $-[X,Y]_{\mathrm b}$ in
+  the plan, and Tau Ceti's `TauCeti.complexMlieBracket` in part 6, the
+  complex-bilinear extension of `mlieBracket`, is the negative of the
+  plan's complexified bracket, which does not change which fields are
+  closed under it.
+- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
+- **Issue:** #16200.
+
+### The Nijenhuis tensor is not shown to be smooth
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*,
+  part 1.
+- **Difference:** the plan concludes from the $C^\infty(M)$-bilinearity and
+  the skew-symmetry of $N_J$ that it is a two-form on $M$ with values in
+  $TM$. Part 1 of
+  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor` gives, at each
+  point $x$, a skew-symmetric continuous bilinear map `J.nijenhuis x` on
+  $T_xM$ whose value on vector fields differentiable at $x$ is the bracket
+  expression (Tau Ceti's `nijenhuis`, `nijenhuis_apply` and
+  `nijenhuis_antisymm`). This is tensoriality at each point, and
+  $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
+  Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
+  bilinear maps $TM\times TM\to TM$, and the part's design does not plan
+  it. Issue #16283 asks for that proof; once it is done, this entry goes.
+- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
+- **Issue:** #16200.
 
 ### Sign of the de Rham class of the Fubini–Study form
 
@@ -443,6 +516,31 @@ Each entry has this form:
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
 
+### Bjorndahl–Karshon's Theorem 30 only for a compact manifold
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Convexity and
+  connectedness of moment-map fibers*; [BjorndahlKarshon2010], Theorem 30,
+  which the plan cites for the proof.
+- **Difference:** Theorem 30 of Bjorndahl and Karshon does not ask the
+  manifold to be compact: it asks only that the moment map be proper as a
+  map to some convex subset of $\mathfrak t^*$ (the manifold being
+  connected, as their Theorem 10 needs). Besides convexity of the image and
+  connectedness of the levels, it also concludes that the moment map is open
+  as a map onto its image. The library's
+  `SymplecticGeometry.atiyah_guillemin_sternberg` assumes `M` compact, as
+  the plan's milestone does, and does not state openness onto the image.
+  Tau Ceti has the non-compact case for a moment map proper into a convex
+  open set, for the convexity of the image and the connectedness of the
+  fibres
+  (`TauCeti.SmoothTwoForm.IsMomentMap.convex_range_toContinuousLinearMap_of_codRestrict`,
+  `isPreconnected_preimage_singleton_toContinuousLinearMap_of_codRestrict`),
+  but neither library proves the openness, nor the case of a convex set
+  that is not open.
+- **Compared with:** [BjorndahlKarshon2010], Theorems 10 and 30, in the
+  arXiv copy math/0701745v4.
+- **Issue:** #16166.
+
 ### Clean reduction of Lagrangian submanifolds asks for a nonempty coisotropic submanifold
 
 - **Kind:** `difference`.
@@ -465,6 +563,30 @@ Each entry has this form:
 - **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
   5.4.7, was not read.
 - **Issue:** #16161.
+
+### Reduced forms are unique among symplectic forms
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Marsden–Weinstein
+  reduction* and *Reduction at a coadjoint orbit and the shifting
+  construction*.
+- **Difference:** both milestones say that the pullback equation
+  $\pi^*\omega_{\mathrm{red}}=i^*\omega$ (at a coadjoint orbit,
+  $i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$) determines the reduced form.
+  This can be read as uniqueness among all two-forms on the quotient, or
+  only among symplectic ones. The library proves the second reading:
+  conjunct 5 of `SymplecticGeometry.symplecticReduction_zeroLevel` and
+  conjunct 3 of `SymplecticGeometry.symplecticReduction_coadjointOrbit`
+  are `∃! ω, ω.IsSymplectic ∧ …`, which excludes only a second symplectic
+  form with the equation. Conjunct 5 of the second milestone holds for every
+  two-form with the equation, but only once the product's zero level has a
+  reduced form, which that theorem does not state. The first reading holds
+  as well, since $\pi$ is a surjective submersion and pullback along it is
+  injective (Tau Ceti's
+  `TauCeti.SmoothForm.mpullback_injective_of_surjective`); #16286 proposes
+  adding it to both milestones.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #16163.
 
 ### The centre of the equivariant Darboux chart is a fixed point
 
@@ -1103,8 +1225,75 @@ Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Giroux's Corollary 18 without the Morse property
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 18, used for the Stein conclusion of
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Corollary 18 gives, on a Weinstein domain $(F,\lambda)$,
+  a complex structure $J$ on $F$ and a $J$-convex Morse function
+  $\phi\colon F\to\mathbb{R}_{\le 0}$ with $\partial F=\{\phi=0\}$ a regular
+  level and $d\lambda=dd^J\phi$. `Weinstein/Stein/Domain.lean` embeds $F$
+  in a complex manifold with a Stein function that is only generalized
+  Morse (`IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`), and
+  `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
+  gives a function with $\partial F$ as its regular zero level that is
+  only said to have finitely many critical points in $F$, not to be Morse.
+  Theorem 1, and the milestone, ask for no more.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Corollary 4 with countably many discs at each of finitely many points
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 4 and the sentence after it, for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux takes for $\Delta$ the skeleton of a Weinstein
+  domain of Theorem 2, which his introduction describes as the union of the
+  stable manifolds of the critical points of a Lyapunov function, each an
+  isotropic submanifold; $V\setminus\Delta$ then carries the structure of
+  Biran's standard disc bundle over $W$, of area $1/k$.
+  `exists_isWeinsteinDomain_skeleton_compl_zeroSet`
+  (`Complement/Skeleton.lean`), through `HasSkeletonDiscBundleDecomposition`,
+  gives the disc bundle, and writes the image of the skeleton as a union,
+  over finitely many points `p`, of the ranges of countably many smooth
+  embeddings `d p j` of $\mathbb{R}^m$, each through `p` and pulling the
+  symplectic form back to zero, with $2m$ at most the dimension. It does
+  not say that the embeddings at one point together make up one
+  injectively immersed disc, the stable manifold of `p`: the library has
+  no global stable manifold theorem for these fields
+  (`design/stein-weinstein.md`, *Giroux's Remark 3 and Corollary 4*).
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Corollary 8 for one compactification, without full measure
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Corollary 8, used through Corollary 4 for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Corollary 8 takes any symplectic hypersurface $W$ of
+  degree $k$ and any Liouville compactification $(F,\lambda)$ of
+  $V\setminus W$ in the sense of Proposition 5, and says that the
+  complement in $V$ of the skeleton of $(F,\lambda)$ has full measure and
+  is a standard symplectic disc bundle of area $1/k$.
+  `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
+  (`Complement/DiscBundle/Basic.lean`) takes the hypersurfaces of the
+  entry *Giroux's Proposition 5 only for zero sets of sections*, and the
+  one compactification that it builds, with the corrected primitive
+  $\lambda'$: a symplectic diffeomorphism `Θ` of the whole open disc bundle
+  of area $1/k$ onto the set of points of $M$ that are on $Z$ or whose
+  forward orbit under the Liouville field of $\lambda'$ does not exist for
+  all times. It does not say that this set has full measure. Corollary 4
+  uses neither.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
 ### Giroux's Lemma 12 does not reach the compactification
 
+- **Kind:** `error`.
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
   its use after Proposition 13, for *Stein and Weinstein complements of
   Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
@@ -1125,7 +1314,34 @@ Weinstein1978.
   (issues 26a–26c), and near the boundary the function is interpolated
   with the height of the completion (issue 26f), in
   `exists_isWeinsteinDomain_compl_zeroSet`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1: Lemma 12, the
+  paragraph after it, and Proposition 5 with its proof.
 - **Issue:** #12634.
+
+### Giroux's Lemma 14 by its proof, not by the cheaper route of his remark
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section B, the remark after the proof of
+  Lemma 14, used through Proposition 13 for *Stein and Weinstein
+  complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux proves Lemma 14 with the real form, due to
+  Mohsen, of the quantitative Sard theorem of Section 5 of
+  [Donaldson1999], and remarks that the argument could be changed to use
+  a trick of Auroux instead, which would be technically simpler. The
+  library does not take that route. `design/stein-weinstein.md` (*The local step of Giroux's
+  Lemma 14*) found that the estimates of that kind which it has need the
+  bad parameters to lie in a set of complex codimension one, while the
+  parameters at which $\nabla's$ has a degenerate zero form a set of real
+  codimension one; it did not find how to change the argument, and it
+  shows no error in the remark.
+  `IsUniformlyTransverse.exists_isUniformlyTransverseDel`
+  (`Complement/Transversality/Global.lean`) follows Giroux's proof, with a
+  real quantitative Sard estimate proved through thin tubes around real
+  algebraic hypersurfaces.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; Auroux's trick
+  only through the account in `design/stein-weinstein.md`.
+- **Issue:** #16192.
 
 ### Giroux's Lemma 19 smooths the wrong maximum
 
@@ -1160,8 +1376,94 @@ Weinstein1978.
   which have the same text in all three places.
 - **Issue:** #14761, #16106.
 
+### Giroux's Lemma 7 replaced by a correction near the zero set
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Lemma 7 and the proof of Proposition 5, for
+  *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Lemma 7 takes a domain $F$ with a one-form $\lambda$
+  that is a positive contact form on $\partial F$ and whose differential is
+  symplectic inside $F$ but may degenerate along $\partial F$. It extends
+  the foliation of the Liouville field to a foliation of $F$ transverse to
+  $\partial F$, and gives a unique smooth homeomorphism from the collar of
+  orbits that leave through $\partial F$ onto the part $s\le 1$ of the
+  symplectization of $\partial F$, carrying $\lambda$ to the canonical
+  form, whose singular points are those where $d\lambda$ degenerates, with
+  folds where $(d\lambda)^n$ vanishes transversely. Giroux applies it to a
+  real blow-up of $V$ along $W$. The library proves no such lemma. The
+  theorem that it calls Lemma 7,
+  `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
+  (`Complement/Liouville/SmallCorrection.lean`), says that near the zero
+  set the primitive $\lambda_s$ minus $dh$, for a small `h` supported near
+  the zero set, is the model primitive $\lambda_0$ of a disc bundle; the
+  compactification of Proposition 5 is then a truncated completion of a
+  sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
+  statements are not comparable.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192; #16349 for the other places that still call the
+  library's correction Giroux's Lemma 7.
+
+### Giroux's Proposition 5 only for zero sets of sections
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Proposition 5, used for the Weinstein
+  conclusion of *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Proposition 5 takes any symplectic hypersurface $W$
+  Poincaré dual to $k[\omega]$. Besides the properties that Theorem 2
+  repeats, it says that $-2k\pi i\lambda$ restricts to $\partial F$ as a
+  unitary connection form with curvature $-2k\pi i\,\omega|_W$.
+  `PowerBundle.exists_isStrongFilling_compl_zeroSet`
+  (`Complement/Liouville/ZeroSet.lean`) takes $k>0$ and only the zero set
+  of a smooth section of `PowerBundle P k` whose derivative at each zero
+  has a smaller complex-antilinear than complex-linear part, for a
+  compatible `J`; and it says nothing of the form $\iota_Y\sigma_W$ on
+  $\partial W$: the diffeomorphism `e` of $\partial W$ onto the circle
+  bundle `S` is not shown to carry it to a multiple of the connection form
+  of `S`. The milestone needs neither: its hypersurface is such a zero set,
+  and Theorem 2 has no clause on the boundary form. The rest agrees with
+  Giroux's normalization, as the approving review of #3345 asked to check:
+  Giroux's $\partial F$ is the unit circle bundle of $L$ over $W$, and the
+  library's is the bundle of unitary frames of the restriction of
+  `PowerBundle P k` to `Z`, which
+  `exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace` embeds
+  onto the unit normal vectors of `Z`; Giroux's $c_1(L)$ lifts $k[\omega]$,
+  and `Z` is dual to the Euler class of `PowerBundle P k`
+  (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`), whose real
+  image is $k[\sigma]$ since `α` has curvature $-2\pi\sigma$.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
+- **Issue:** #16192.
+
+### Giroux's Remark 3 only for the sequence the construction starts from
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Remark 3, and the first paragraph of the proof
+  of Proposition 13, for *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Remark 3 deduces from the uniqueness theorem of
+  [Auroux1997], Theorem 2, that for large $k$ the hypersurfaces of
+  Theorems 1 and 2 are Hamiltonian isotopic to the zero sets of any
+  asymptotically holomorphic, uniformly transverse sequence, Donaldson's
+  among them. The library gives the isotopy only to the sequence $s_0$
+  that the section is built from:
+  `IsUniformlyTransverse.eventually_exists_isSteinFunction_and_isWeinsteinDomain_compl`
+  (`Complement/Skeleton.lean`) gives, for a given $s_0$ and each large
+  $k$, a section `s`, depending on $s_0$, whose zero set is the image of
+  that of $s_0\,k$ under the time-one map of a compactly supported
+  Hamiltonian diffeotopy, as the proof of Proposition 13 says. For
+  another sequence $s_0'$ the library's isotopy,
+  `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet`,
+  needs the linear homotopy from $s_0$ to $s_0'$ to stay uniformly
+  transverse; Auroux's theorem does without that hypothesis, and neither
+  the library nor its design (row 29d) has it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; [Auroux1997]
+  only through Giroux's citation of it.
+- **Issue:** #16192.
+
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
+- **Kind:** `difference`.
 - **Where:** [Giroux2017], Section C (Theorem 17, Corollary 18, Lemma 19)
   and the sentence after Theorem 2 that derives Theorem 1 from it and
   [CieliebakEliashberg2012], for *Stein and Weinstein complements of
@@ -1245,6 +1547,9 @@ Weinstein1978.
     $V\setminus W$, are recorded in the comments of #14637 and #14631,
     and #14655 chose the route of this entry.
     They are a record, not work left for this milestone.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1: the
+  introduction with Theorems 1 and 2, the sentence after Theorem 2, and
+  Section C; and the milestone in the plan.
 - **Issue:** #14637, #14655, #15090.
 
 ### Lemma 7.1.25 is stated for smooth families of ball embeddings
@@ -1258,24 +1563,18 @@ Weinstein1978.
   into all of them induces a bijection of path components, and derives the
   isotopy of the blowup forms from it. The library puts no topology on
   spaces of embeddings, so the bijection is not stated. What it proves is
-  the injectivity, for smooth families over `unitInterval`:
-  `exists_based_family_of_family`
+  the injectivity and the surjectivity, for smooth families over
+  `unitInterval`. For the injectivity, `exists_based_family_of_family`
   (`Geometry/Symplectic/IsotopyExtension/Ball/Based.lean`) replaces a
   smooth family of ball embeddings whose two ends are centred at $p_0$ by
   one with the same ends that is centred at $p_0$ at all times; two based
   embeddings joined only by a continuous path of embeddings are not
   covered. The consequence for the blowup is
   `IsNormalizedBallEmbedding.exists_diffeotopy_of_simplyConnected`
-  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). The surjectivity, that
-  every ball embedding is joined by a smooth family to one centred at
-  $p_0$, is not stated. `exists_hamiltonian_comp_eqOn`
-  (`Geometry/Symplectic/IsotopyExtension/Ball/Homogeneity.lean`) does not
-  give it as it stands: it needs a second embedding of the same radius,
-  and agrees with it only on a small ball. The route is the one inside its
-  proof, a compactly supported Hamiltonian diffeotopy that moves the
-  centre to $p_0$, composed with the embedding.
-  `design/symplectic-blowup.md` leaves that corollary to a later proof that
-  needs it.
+  (`Geometry/Symplectic/Blowup/Uniqueness.lean`). For the surjectivity,
+  `IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq` (same file
+  as the injectivity) joins every ball embedding by a smooth family to one
+  centred at $p_0$, for connected $M$.
 - **Compared with:** the plan alone, with its account of
   [McDuffSalamon2017], Lemma 7.1.25; the book was read in no copy, since
   `references.bib` gives no free one.
