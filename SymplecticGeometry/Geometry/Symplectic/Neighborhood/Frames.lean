@@ -51,8 +51,12 @@ total spaces. These are the smoothness facts that the extension along a submanif
   bundle maps are frames (`TauCeti.HasLocalContMDiffSubbundleFrames.map`), and so are frames of
   two summands meeting in `0` put together (`TauCeti.HasLocalContMDiffSubbundleFrames.sup_fin`).
 * `E` and `K^{⊥g}` are orthogonal complements of smooth subbundles for smooth fields of
-  bilinear forms, `σ` and `σ(J ·, ·)`, so
-  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl` applies. The orthogonal for
+  bilinear forms, `σ` and `σ(J ·, ·)`. The kernel of `σ` is `0` in each fibre
+  (`TauCeti.SmoothTwoForm.IsNondegenerate.ker_toLinearMap₁₂_flat_eq_bot`), so
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` gives frames of `E`
+  with no complement needed; `K` and `K^{⊥g}` are complementary, so
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl` gives frames of `K^{⊥g}`.
+  The orthogonal for
   `σ` is the symplectic complement, and that for `σ(J ·, ·)` is the `g`-orthogonal, by
   `TauCeti.SmoothTwoForm.IsNondegenerate.orthogonal_flat` and
   `TauCeti.SmoothTwoForm.Compatible.orthogonal_flatComp`
@@ -62,9 +66,9 @@ total spaces. These are the smoothness facts that the extension along a submanif
   fibrewise map of constant rank: that projection is smooth by
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_of_isCompl`, applied
   to the frames of `K^{⊥g}` and `K` above.
-* `W^ω` is the orthogonal of `W` for the smooth field of forms `σ`, whose kernel is `0` in
-  each fibre, so `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` applies
-  with no complement; for this piece the map need only have injective derivatives.
+* `W^ω` is the orthogonal of `W` for `σ`, so
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` applies to it too; for
+  this piece the map need only have injective derivatives.
 * The projections onto the pieces along complementary pieces are smooth by Tau Ceti's
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`.
 
@@ -197,14 +201,10 @@ theorem hasLocalContMDiffSubbundleFrames_normalComplement (hc : σ.Compatible Jc
         (Jc.almostComplexStructureAt (f q)) (mfderiv J I f q).range := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
     Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  have h := (f.hasLocalContMDiffSubbundleFrames_sup_map_radical hc hk).orthogonal_of_isCompl
+  have h := (f.hasLocalContMDiffSubbundleFrames_sup_map_radical hc hk).orthogonal_of_disjoint_ker
     (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flat (f q))
-    (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) fun q ↦ by
-      have h := (hc.compatibleAt (f q)).isCompl_sup_map_normalComplement
-        (W := (mfderiv J I f q).range)
-      rw [SymplecticForm.normalComplement_def,
-        ← hc.isNondegenerate.orthogonal_flat (f q) (_ ⊔ _)] at h
-      exact h
+    (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) fun q ↦
+      eq_bot_iff.mpr (inf_le_right.trans (hc.isNondegenerate.ker_toLinearMap₁₂_flat_eq_bot _).le)
   -- The fibres of the pull-back are the tangent spaces of `M` under another name, so the
   -- family is rewritten as the family of `h` before it is closed by `h`.
   have hfun : (fun q ↦ (hc.isNondegenerate.symplecticFormAt (f q)).normalComplement
@@ -452,9 +452,7 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNo
   have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
     |>.orthogonal_of_disjoint_ker (E := (f : Q → M) *ᵖ (TangentSpace I))
       (β := fun q ↦ σ.flat (f q)) (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
-      fun q ↦ (disjoint_bot_right.mono_right (LinearMap.ker_eq_bot.mpr fun _ _ h ↦
-        isNondegenerate_iff_injective_flat.mp hσ (f q)
-          (ContinuousLinearMap.coe_injective h)).le).eq_bot
+      fun q ↦ eq_bot_iff.mpr (inf_le_right.trans (hσ.ker_toLinearMap₁₂_flat_eq_bot (f q)).le)
   -- As in `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_normalComplement`, the
   -- family is rewritten as that of `h`.
   have hfun : (fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) =
