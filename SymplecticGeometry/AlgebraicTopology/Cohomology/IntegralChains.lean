@@ -318,6 +318,7 @@ theorem singularCohomologyIntChainsIso_hom_naturality {Y : TopCat.{0}} (f : X ‚ü
     Category.assoc]
   refine whisker_eq (Y.restrictScalarsCohomologyMap _ _ p) ?_
   rw [HomologicalComplex.homologyMapIso_hom, HomologicalComplex.homologyMapIso_hom]
+  -- `TopCat.singularCohomologyMap` is an abbreviation for the `homologyMap` of the cochain map.
   exact (HomologicalComplex.homologyMap_comp _ _ p).symm.trans <|
     (congrArg (HomologicalComplex.homologyMap ¬∑ p)
       (singularCochainComplexRestrictScalarsUnitIso_hom_naturality k f)).trans
