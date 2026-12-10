@@ -651,18 +651,20 @@ Each entry has this form:
   `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
   Euler class and $c_1$ as `TauCeti.firstChernClass`
   (`chernClass_finrank_eq_complexEulerClass`,
-  `chernClass_one_eq_firstChernClass`). So do the first Chern class of a
+  `chernClass_one_eq_firstChernClass`). So does the first Chern class of a
   tensor product of complex line bundles, $c_1(L\otimes L')=c_1(L)+c_1(L')$,
   for bundles (`chernClass_one_tensorProduct`) and for Tau Ceti's
   finite-rank cores (`TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`),
-  and the other results on cores in `Core.lean`
-  (`TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq`,
-  `TauCeti.FiniteRankBundleCore.chernClass_trivial`), where the
-  Milnor–Stasheff account that these files credit takes no compact base.
+  which `Tensor.lean` and `Core.lean` credit to Milnor–Stasheff, whose
+  account takes no compact base. The two other results of `Core.lean`,
+  `TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq` and
+  `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
+  `[CompactSpace B]` too, since they rest on `chernClass_congr` and
+  `SymplecticGeometry.Bundle.chernClass_trivial` above.
   That the properties of Theorem 3.2 determine the classes is neither in
-  the library nor in `design/chern-classes.md`. The design takes compact bases because every
-  base of *Projective hypersurfaces* is compact, and the plan asks for
-  nothing more.
+  the library nor in `design/chern-classes.md`. The design takes compact
+  bases because every base of *Projective hypersurfaces* is compact, and
+  the plan asks for nothing more.
 - **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
   `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
   convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
@@ -671,7 +673,8 @@ Each entry has this form:
   which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
   `Core.lean` cite, and
   [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
-  `Whitney.lean`, `EulerClass.lean` and `FirstChernClass.lean` cite.
+  `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
+  `Tensor.lean` cite.
 - **Issue:** #16213, #16393.
 
 ### Euler number of the tangent bundle in positive dimension only
