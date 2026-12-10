@@ -36,6 +36,10 @@ The results of Tau Ceti are stated in Tau Ceti's sign for moment maps; the theor
 for which `fun x ↦ -μ x` is a moment map in Tau Ceti's sense. Convexity, the convex hull and the
 fibres are unchanged by the sign, up to negation.
 
+Bjorndahl and Karshon's Theorem 30 asks only that the moment map be proper as a map to a convex
+subset of the dual, not that `M` be compact, and also gives that it is open onto its image; the
+theorem here assumes `M` compact and does not state openness.
+
 ## Main results
 
 * `SymplecticGeometry.atiyah_guillemin_sternberg`: the convexity theorem of Atiyah and

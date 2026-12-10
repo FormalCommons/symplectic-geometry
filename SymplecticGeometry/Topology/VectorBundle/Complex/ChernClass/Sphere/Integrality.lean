@@ -69,7 +69,9 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDime
 /-- **Bott's integrality theorem on even spheres.** Let `V` be a complex vector bundle over the
 unit sphere `S^{2(r+1)}` of a real inner product space `E` of dimension `2 (r + 1) + 1`, and let
 `o` be an orientation of the sphere. Then `r!` divides the evaluation of the Chern class
-`c_{r+1}(V)` on the fundamental class of `o`. -/
+`c_{r+1}(V)` on the fundamental class of `o`. Hatcher (Corollary 4.4) also proves the converse,
+that every multiple of `r!` is this evaluation for some bundle; this theorem gives only the
+divisibility. -/
 theorem factorial_dvd_evalFundamentalClass_chernClass_sphere {r : ℕ}
     (hn : finrank ℝ (EuclideanSpace ℝ (Fin n)) = 2 * r + 2)
     (o : Manifold.Orientation (𝓡 n) (sphere (0 : E) 1) (Fin (2 * r + 2))) :

@@ -56,6 +56,9 @@ open scoped Manifold ContDiff Topology
 
 universe u
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -90,8 +93,8 @@ Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
 theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -100,19 +103,19 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞
-        (ManifoldTotalSpace (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) ∞
+        (ManifoldTotalSpace (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
       inferInstance
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) 1
+    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) 1
         (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       .of_le (n := ∞) (by simp)
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback ι ι.contMDiff σ) ∧
-    ∃ (Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) I
+    ∃ (Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) I
         (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞)
       (h0 : ∀ z,
         s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) = 0)
@@ -129,7 +132,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
         ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z) = x) ∧
       0 < r₁ ∧
       {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) × ℝ |
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) × ℝ |
           |p.2| < r₁} ⊆
         polarQuotientOpens Φ hs h0 ∧
       (∀ (p : polarQuotientOpens Φ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
@@ -158,15 +161,15 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   have h0 (z) : s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) =
       0 := by rw [hΦι, SmoothEmbedding.coe_ofNormDbarLt]; exact z.property
   -- The Hadamard quotient of `s` along `Φ` on the slice `r = 0`.
-  have hŝ (φ) : TotalSpace.mk' (PowerModel k)
+  have hŝ (φ) : TotalSpace.mk' (𝕃[k])
         (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k (φ, 0)))
-        (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
+        (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (𝕃[k])
           (fun p ↦ Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p))
           (fun p ↦ s (Φ (discBundlePolar ((ι : _ → M) *ᵖ P) k p))) (φ, 0)) =
-      TotalSpace.mk' (PowerModel k)
+      TotalSpace.mk' (𝕃[k])
         ((ι : _ → M) (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ ι (ManifoldTotalSpace.proj _ _ φ)
+          (F := 𝕃[k]) ℂ ι (ManifoldTotalSpace.proj _ _ φ)
           (√(c (ManifoldTotalSpace.proj _ _ φ)) •
             ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) := by
     obtain ⟨⟨z, φ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
@@ -228,24 +231,27 @@ that
 The conditions on `h` and the height `H` go beyond Giroux's statement; they are what the
 Weinstein domain built on the complement needs.
 
-Compared with Giroux's statement: he takes `M ∖ Z` with a Liouville form that differs from the
-primitive `λ_s = -(2πk)⁻¹ β` of `σ` by an exact form `dh` supported near `Z`, `β` being the
-connection one-form of the unit section `s / ‖s‖`, and makes it the interior of a compact
-Liouville domain. Here the Liouville domain is `W`, a strong filling on all of itself, its
-Liouville form on the interior is `λ'`, and the compactification is made explicit by `q` and
-`e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`,
-for the fibre metric carried from `PowerBundle P k`, through
+Compared with Giroux's statement: he makes `M ∖ Z`, with the primitive `λ_s = -(2πk)⁻¹ β` of
+`σ`, `β` being the connection one-form of the unit section `s / ‖s‖`, the interior of a compact
+Liouville domain, through the form that the connection induces on the real blow-up of `M` along
+`Z`, with no exact correction. Here the Liouville domain is `W`, a strong filling on all of
+itself, its Liouville form on the interior is `λ' = λ_s - dh`, and the compactification is made
+explicit by `q` and `e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the
+normal bundle of `Z`, for the fibre metric carried from `PowerBundle P k`, through
 `SymplecticGeometry.unitFrameToNormalSpace`; `q` then collapses each circle onto its base point.
 The normalization is Giroux's: `Z` is dual to
 the Euler class of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`),
 whose real image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The zero set `Z`
 is not empty, since otherwise `λ_s` would be a primitive of `σ` on all of the closed manifold
-`M` (`zeroSet_nonempty`). -/
+`M` (`zeroSet_nonempty`). Giroux's Proposition 5 takes any symplectic hypersurface dual to
+`k [σ]`, not only such a zero set, and also says that `-2πk i` times the Liouville form on the
+boundary is a connection form of curvature `-2πk i σ` over `Z`, which this theorem does not
+state. -/
 theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (D : CovariantDerivative I (𝕃[k]) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞ fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hdom : ∀ x, s x = 0 →
       letI := hc.riemannianBundle
       ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -254,7 +260,7 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
+    (hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E)
     {U : Set M} (hU : U ∈ 𝓝ˢ {x | s x = 0}) {ε : ℝ} (hε : 0 < ε) [Nonempty M] :
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
@@ -268,7 +274,7 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
         (𝓘(ℝ, E').prod (𝓡 1))
         fun φ : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
+            (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ) ↦
           ι (ManifoldTotalSpace.proj _ _ φ) := by
   intro ι
   let := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE

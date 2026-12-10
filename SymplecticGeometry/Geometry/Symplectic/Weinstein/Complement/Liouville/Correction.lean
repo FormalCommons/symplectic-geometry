@@ -161,6 +161,9 @@ open scoped Manifold ContDiff Topology
 
 attribute [local instance] finrank_real_complex_fact'
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
@@ -183,7 +186,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle ∞ F V I]
-  (Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞)
+  (Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I (discBundleOpens Q k) M ∞)
   {s : Π x, V x}
 
 /-- The open set of the points `p = (φ, r)` of `S × ℝ`, for `S` the bundle of unitary frames of
@@ -191,7 +194,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 and at which the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))` does not vanish. -/
 def polarQuotientOpens (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
-    Opens (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) where
+    Opens (ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ) where
   carrier := {p | π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
     hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
       (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0}
@@ -212,7 +215,7 @@ variable {Ψ}
 theorem mem_polarQuotientOpens
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ} :
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ} :
     p ∈ polarQuotientOpens Ψ hs h0 ↔ π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
       hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
         (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0 :=
@@ -224,7 +227,7 @@ vector under `φ` lies in the source of `Ψ` and the Hadamard quotient does not 
 theorem mk_zero_mem_polarQuotientOpens_iff
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
-    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} :
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ)} :
     (φ, 0) ∈ polarQuotientOpens Ψ hs h0 ↔
       discBundleZeroSection IB Q k (ManifoldTotalSpace.proj _ _ φ) ∈
           Ψ.source ∧
@@ -241,11 +244,11 @@ theorem exists_pos_setOf_abs_lt_subset_polarQuotientOpens [CompactSpace B]
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hΨ : {x : discBundleOpens Q k |
-      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀} ⊆
+      ‖((ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle Q k)).symm x).snd‖ < r₀} ⊆
         Ψ.source)
     (hne : ∀ φ, hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
       (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0) :
-    ∃ r₁, 0 < r₁ ∧ {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+    ∃ r₁, 0 < r₁ ∧ {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| < r₁} ⊆ polarQuotientOpens Ψ hs h0 := by
   obtain ⟨r₁, hr₁, -, h⟩ := exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero hr₀
     hΨ (hs.of_le (by simp)) h0 hne
@@ -288,7 +291,7 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- The map `p ↦ Ψ (discBundlePolar Q k p)` is smooth at each point `p = (φ, r)` of `S × ℝ` with
 `π k r² < 1` whose image under the polar map lies in the source of `Ψ`. -/
 theorem contMDiffAt_comp_discBundlePolar
-    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ) × ℝ}
     (hp : π * k * p.2 ^ 2 < 1) (hΨ : discBundlePolar Q k p ∈ Ψ.source) :
     ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ (fun p ↦ Ψ (discBundlePolar Q k p)) p :=
   (Ψ.contMDiffAt hΨ).comp p
@@ -336,14 +339,14 @@ theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
         (mextDerivₗ _ 1 (spherePrimitive k hαQ)) := by
   -- The polar map on `polarQuotientOpens`, with values in the source of `Ψ`.
   let j : polarQuotientOpens Ψ hs h0 → discBundleOpens Q k := fun p ↦ discBundlePolar Q k p
-  have hj : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞ j :=
+  have hj : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃[k])) ∞ j :=
     (contMDiffOn_discBundlePolar IB Q k).comp_contMDiff contMDiff_subtypeVal
       fun p ↦ (mem_polarQuotientOpens.1 p.property).1
   have hjs (p : polarQuotientOpens Ψ hs h0) : j p ∈ Ψ.source :=
     (mem_polarQuotientOpens.1 p.property).2.1
   -- Followed by the inclusion of the disc bundle, it is the polar map `sphereScale`.
   have hcomp : (Subtype.val : discBundleOpens Q k → _) ∘ j =
-      (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+      (fun p ↦ ManifoldTotalSpace.homeomorph (𝕃[k]) (PowerBundle Q k)
         (Bundle.sphereScale p)) ∘ Subtype.val :=
     funext fun p ↦ val_discBundlePolar (mem_polarQuotientOpens.1 p.property).1
   refine (hΨ.mpullback_comp_eq hj hjs (fun p ↦ Ψ.mdifferentiableAt (by simp) (hjs p))
@@ -358,7 +361,7 @@ has the dimension of the model space `E` of `M`. -/
 theorem finrank_prod_eq_finrank_of_mem_source [IsManifold I ∞ M] [FiniteDimensional ℝ E]
     {x : discBundleOpens Q k} (hx : x ∈ Ψ.source) :
     Module.finrank ℝ ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ) = Module.finrank ℝ E := by
-  have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
+  have hdim : Module.finrank ℝ (EB × 𝕃[k]) = Module.finrank ℝ E :=
     (Ψ.isLocalDiffeomorphAt _ _ _ hx).finrank_eq (by simp)
   rw [← hdim, Module.finrank_prod, Module.finrank_prod, Module.finrank_prod,
     CharacterLine.finrank_real_eq_two (ContinuousMonoidHom.id Circle ^ k),
@@ -402,7 +405,7 @@ def polarZeroSlice (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSp
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0)
     (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0) :
     SmoothEmbedding (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
-      (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+      (ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ))
       (polarQuotientOpens Ψ hs h0) :=
   (SmoothEmbedding.prodMkLeft _ _ ∞ (0 : ℝ) (by simp)).codRestrict _
     fun φ ↦ by rw [SmoothEmbedding.prodMkLeft_apply]; exact hX φ
@@ -412,7 +415,7 @@ theorem coe_polarZeroSlice_apply
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
     (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ)) :
     (polarZeroSlice Ψ hs h0 hX φ : _ × ℝ) = (φ, 0) := by
   rw [polarZeroSlice, SmoothEmbedding.val_codRestrict_apply,
     SmoothEmbedding.prodMkLeft_apply]
@@ -429,7 +432,7 @@ theorem mfderiv_polarZeroSlice_apply
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
     (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle Q k) ℂ))
     (w : TangentSpace (IB.prod (𝓡 1)) φ) :
     mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (polarZeroSlice Ψ hs h0 hX) φ w =
       (w, (0 : ℝ)) := by
@@ -450,15 +453,15 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I (discBundleOpens Q k) M ∞}
   {s : Π x, PowerBundle P k x}
 
 omit [IsManifold I ∞ M] in
 /-- On `polarQuotientOpens`, the Hadamard quotient, moved into `PowerBundle (g *ᵖ P) k` for
 `g = tubePolarMap`, does not vanish. -/
 theorem mem_nonzeroOpens_hadamardQuotient_tubePolarMap
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
     p ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
@@ -472,8 +475,8 @@ omit [IsManifold I ∞ M] in
 /-- Where the radius does not vanish, `s` does not vanish at the image of a point of
 `polarQuotientOpens` under `tubePolarMap`. -/
 theorem tubePolarMap_mem_nonzeroOpens
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
     (hp : p.val.2 ≠ 0) : tubePolarMap Ψ hs h0 p ∈ nonzeroOpens hs := by
   rw [mem_nonzeroOpens, apply_tubePolarMap_eq_smul hs h0 p]
@@ -482,8 +485,8 @@ theorem tubePolarMap_mem_nonzeroOpens
 /-- The map from `polarQuotientOpens` to the open subset of it where the moved Hadamard quotient
 does not vanish, which is all of it. -/
 def toNonzeroOpensHadamardQuotient
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
     nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
@@ -494,8 +497,8 @@ def toNonzeroOpensHadamardQuotient
 omit [IsManifold I ∞ M] in
 @[simp]
 theorem coe_toNonzeroOpensHadamardQuotient
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
     (toNonzeroOpensHadamardQuotient hs h0 p : polarQuotientOpens Ψ hs h0) = p :=
   (rfl)
@@ -503,8 +506,8 @@ theorem coe_toNonzeroOpensHadamardQuotient
 omit [IsManifold I ∞ M] in
 /-- The map `toNonzeroOpensHadamardQuotient` is smooth. -/
 theorem contMDiff_toNonzeroOpensHadamardQuotient
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
     ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
       (toNonzeroOpensHadamardQuotient hs h0) :=
@@ -514,8 +517,8 @@ omit [IsManifold I ∞ M] in
 /-- The differential of `toNonzeroOpensHadamardQuotient` is the identity of the common model
 space of the tangent spaces. -/
 theorem mfderiv_toNonzeroOpensHadamardQuotient_apply
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0)
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
@@ -531,8 +534,8 @@ variable (α k) in
 `polarQuotientOpens`), and `λ₀` is the restriction of the model primitive
 `spherePrimitive k hαQ` of `S × ℝ`. -/
 def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleConnectionForm αQ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
     SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (polarQuotientOpens Ψ hs h0) ℝ 1 :=
   SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
@@ -546,8 +549,8 @@ def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleC
 
 theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
     (hαQ : IsCircleConnectionForm αQ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
     polarPrimitiveDifference k α hα hαQ hs h0 =
       SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
@@ -565,8 +568,8 @@ variable (α k) in
 pulled-back connection form and of the Hadamard quotient, minus that of `spherePrimitive`. -/
 theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
     (hαQ : IsCircleConnectionForm αQ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0)
     (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (polarPrimitiveDifference k α hα hαQ hs h0).val p ![v] =
@@ -589,8 +592,8 @@ variable (α k) in
 `spherePrimitive k hαQ` at `p` on `v`. -/
 theorem polarPrimitiveDifference_apply_of_ne_zero (hα : IsCircleConnectionForm α)
     (hαQ : IsCircleConnectionForm αQ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
     (hp : p.val.2 ≠ 0) (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
     (polarPrimitiveDifference k α hα hαQ hs h0).val p ![v] =
@@ -615,8 +618,8 @@ theorem isClosed_polarPrimitiveDifference (hk : k ≠ 0) (hα : IsCircleConnecti
     (hΨ : SmoothTwoForm.IsSymplecticMapOn
       (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
         (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
     (polarPrimitiveDifference k α hα hαQ hs h0).IsClosed := by
   -- The exterior derivative of `λ̂` is the restriction of `g^* σ`, for `g = tubePolarMap`.
@@ -653,7 +656,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K) (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
@@ -664,25 +667,25 @@ lies in the source of `Ψ`. If the Hadamard quotient of `p ↦ s (Ψ (discBundle
 `(φ, 0)` is the point `(f y, e y (c • φ 1))` of the total space of `PowerBundle P k`, for a real
 `c ≠ 0`, then `(φ, 0)` lies in `polarQuotientOpens`, since the quotient has norm `|c|`. -/
 theorem mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame
-    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
-    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)}
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)}
     (hφ : discBundleZeroSection IB ((f : B → M) *ᵖ P) k
         (ManifoldTotalSpace.proj _ _ φ) ∈ Ψ.source)
     {c : ℝ} (hc : c ≠ 0)
-    (hŝ : TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
-          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+    (hŝ : TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+          (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
+        TotalSpace.mk' (𝕃[k]) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
+            (F := 𝕃[k]) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     (φ, 0) ∈ polarQuotientOpens Ψ hs h0 := by
   refine mk_zero_mem_polarQuotientOpens_iff.2 ⟨hφ, ?_⟩
   rw [← norm_ne_zero_iff,
-    congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hŝ,
+    congrArg (fun z : TotalSpace (𝕃[k]) (PowerBundle P k) ↦ ‖z.snd‖) hŝ,
     AssociatedBundle.norm_pullbackContinuousLinearEquiv]
   simp [norm_smul, hc]
 
@@ -698,25 +701,30 @@ For the tube of `exists_partialDiffeomorph_discBundle_zeroSet`, the hypothesis o
 `c φ = √(c' y)` for the function `c'` of the tube, by
 `totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt`. -/
 theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
     {c : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+        (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
-          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+    (hŝ : ∀ φ, TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+          (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
+        TotalSpace.mk' (𝕃[k]) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
+            (F := 𝕃[k]) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     SmoothForm.mpullback (polarZeroSlice Ψ hs h0 hX) (polarZeroSlice Ψ hs h0 hX).contMDiff
         (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f hf) hs h0) = 0 := by
-  have hj (φ) := (congrArg (fun p ↦ TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar _ k p))
-    (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+  -- Found here once, so that the rewrites below do not run out of time searching for it.
+  have : IsManifold ((IB.prod (𝓡 1)).prod 𝓘(ℝ, ℝ)) 1 (nonzeroOpens
+      (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+        (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+        (contMDiff_hadamardQuotient_tubePolarMap hs h0))) := inferInstance
+  have hj (φ) := (congrArg (fun p ↦ TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar _ k p))
+    (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
       (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
       (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) p))
     (coe_polarZeroSlice_apply hX φ)).trans (hŝ φ)
@@ -755,27 +763,27 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hsrc : ∀ b, discBundleZeroSection IB ((f : B → M) *ᵖ P) k b ∈ Ψ.source)
     {c : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+        (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
-          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+    (hŝ : ∀ φ, TotalSpace.mk' (𝕃[k]) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+          (hadamardQuotient (IB.prod (𝓡 1)) (𝕃[k])
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
+        TotalSpace.mk' (𝕃[k]) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
+            (F := 𝕃[k]) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     ∃ r₂ : ℝ, 0 < r₂ ∧
       {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} ⊆
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} ⊆
         polarQuotientOpens Ψ hs h0 ∧
       ∃ g₀ : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ,
+          (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ,
         ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂} ∧
         (∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| < r₂ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
@@ -784,7 +792,7 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
                 p ![v]) ∧
         (∀ φ, g₀ (φ, 0) = 0) ∧
         ∀ r₃ < r₂, ∃ C : ℝ, ∀ p : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ, |p.2| ≤ r₃ →
+            (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ, |p.2| ≤ r₃ →
           |g₀ p| ≤ C * |p.2| ∧
             |mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) g₀ p
               (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, (0 : ℝ))| ≤
@@ -799,16 +807,16 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
   refine ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, hg₀0, fun r₃ hr₃ ↦ ?_⟩
   -- The bounds hold on the compact band `|r| ≤ r₃`, inside the open band `|r| < r₂`.
   have hK := isCompact_setOf_abs_snd_le (X := ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) r₃
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) r₃
   have hKW : {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₃} ⊆
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₃} ⊆
       {p | |p.2| < r₂} :=
     fun _ hp ↦ lt_of_le_of_lt hp hr₃
   have hW : IsOpen {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
     isOpen_lt (continuous_abs.comp continuous_snd) continuous_const
   have hW0 (φ) (_ : (φ, (0 : ℝ)) ∈ {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂}) :
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂}) :
       g₀ (φ, 0) = 0 :=
     hg₀0 φ
   obtain ⟨C₁, hC₁⟩ := hK.exists_forall_norm_le_mul_abs_snd hKW hW (hg₀.of_le (by simp)) hW0
@@ -844,8 +852,8 @@ section `s` does not vanish, and `σ` nondegenerate there, the vector field `X'`
 submanifold `nonzeroOpens hs` with `ι_{X'} σ = λ' = zeroSetPrimitive α k hα hs - dh`, given by Tau
 Ceti's `SmoothTwoForm.IsNondegenerate.interiorEquiv`. -/
 def correctedLiouvilleField (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
@@ -858,8 +866,8 @@ variable (α k) in
 /-- The Liouville field of the corrected primitive is the field that `interiorEquiv` gives the
 restriction of `zeroSetPrimitive α k hα hs - dh` to `nonzeroOpens hs`. -/
 theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
@@ -872,8 +880,8 @@ theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
 `v` with `σ_x(v, ·) = λ'_x`, for `λ' = zeroSetPrimitive α k hα hs - dh` and the restriction of `σ`
 to `nonzeroOpens hs`. -/
 theorem correctedLiouvilleField_apply_eq_iff (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {x : nonzeroOpens hs}
@@ -890,8 +898,8 @@ theorem correctedLiouvilleField_apply_eq_iff (hα : IsCircleConnectionForm α)
 /-- The Liouville field `X'` of the corrected primitive contracts the restriction of `σ` to
 `nonzeroOpens hs` into `λ' = zeroSetPrimitive α k hα hs - dh`: `ι_{X'} σ = λ'`. -/
 theorem interior_correctedLiouvilleField (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
@@ -906,8 +914,8 @@ omit [FiniteDimensional ℝ E] in
 /-- The corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` pairs with a tangent vector
 `u` at a point `x` where `s` does not vanish to `λ_s(u) - dh_x(u)`. -/
 theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (x : nonzeroOpens hs)
     (u : TangentSpace I x) :
     (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -923,8 +931,8 @@ theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α
 `λ' = zeroSetPrimitive α k hα hs - dh`: at a point `x` where `s` does not vanish, it pairs with a
 tangent vector `u` to `λ_s(u) - dh_x(u)`. -/
 theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (x : nonzeroOpens hs)
@@ -941,8 +949,8 @@ primitive `λ' = zeroSetPrimitive α k hα hs - dh` is a Liouville vector field 
 `σ` to `nonzeroOpens hs`: `L_{X'} σ = dλ' = σ`. -/
 theorem isLiouvilleVectorField_correctedLiouvilleField [I.Boundaryless] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
@@ -958,7 +966,7 @@ theorem isLiouvilleVectorField_correctedLiouvilleField [I.Boundaryless] (hk : k 
 variable {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K)
   (hf : ContMDiff IB I ∞ f)
   [ContMDiffFiberBundle ∞ Circle ((f : B → M) *ᵖ P) IB (𝓡 1)]
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, 𝕃[k])) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 /-- **The Liouville field of the corrected primitive on the punctured tube.** In the setting of
@@ -978,8 +986,8 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
@@ -1029,8 +1037,8 @@ theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f hf)))) σ Ψ
         Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+      fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
@@ -1056,7 +1064,7 @@ theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
   rw [htg.mfderiv_eq]
   exact (Manifold.mfderiv_comp_subtype_val_apply
     (f := fun q : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦ π * q.2 ^ 2) _).trans
+      (Fiber ℂ (𝕃[k]) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦ π * q.2 ^ 2) _).trans
     (mfderiv_pi_mul_sq_snd_sphereLiouvilleField p.val hp)
 
 end LiouvilleField
