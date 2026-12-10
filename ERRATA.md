@@ -419,27 +419,88 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Kind:** `difference`.
 - **Where:** [CieliebakEliashberg2012], Theorem 13.9 and Theorem 1.1
   (a), for *Passage between Stein and Weinstein structures* in
-  `atlas/constructing-symplectic-manifolds.md`.
+  `atlas/constructing-symplectic-manifolds.md`; and the versions for
+  cobordisms, Theorems 13.4–13.6.
 - **Difference:** the book gives, on a Weinstein manifold
   $(V,\omega,X,\varphi)$, a Stein structure $(J,\varphi)$ with the same
   function, up to a target reparametrization that Theorem 1.1 leaves
   out of its notation, and a Weinstein homotopy to $W(J,\varphi)$ with
-  the function fixed. The theorem
-  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic` in
-  `design/stein-weinstein.md` (rows 20 and 21) gives a Stein function
-  `ψ` and a homotopy that need not fix the function, and `ψ` need not
-  be a reparametrization of the given one: rows 18g and 20b first make
-  the function Morse with distinct critical values, the one-level steps
-  of row 19 do not end at `κ 1 ∘ f` (*The comparison inside the handle*
-  there), and the end function is `exp ∘ f ∞`. The plan's milestone asks
-  only for a homotopy through Weinstein structures, so it can be read in
-  this weaker form or in the book's. Neither the book nor the design
-  assumes anything on the dimension.
+  the function fixed. In Theorem 13.9, $\varphi$ is an exhausting Morse
+  function (Definition 11.10). In Theorem 1.1 (a), $\varphi$ is an
+  exhausting generalized Morse function, since the introduction defines
+  Weinstein structures that way (p. 4); the remark after Corollary 13.7
+  (p. 274) extends that corollary to generalized Morse functions.
+  Theorems 13.4, 13.5 and 13.6 keep the function in the same way, within
+  an ambient complex structure, relative to the lower boundary, and for
+  families. The theorem
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`; rows 20 and 21 of
+  `design/stein-weinstein.md`), which is also the second conjunct of the
+  milestone
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`,
+  gives a Stein function `ψ` and a homotopy that need not fix the
+  function, and `ψ` need not be a reparametrization of the given one.
+  The plan's milestone asks only for a homotopy through Weinstein
+  structures, so it can be read in this weaker form or in the book's.
+  Neither the book nor the design assumes anything on the dimension.
+
+  The homotopy is that of
+  `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`
+  (`Geometry/Symplectic/Weinstein/Stein/Exhaustion.lean`), made of five
+  pieces, and four of them may change the function:
+  1. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` (row 18g)
+     perturbs the function near each birth–death point to make it Morse.
+     The library's Weinstein structures allow such points. Definition
+     11.10, and so Theorem 13.9, excludes them, but Theorem 1.1 (a)
+     admits them and keeps the function there, so this piece changes the
+     function in a case that Theorem 1.1 (a) covers.
+  2. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
+     (row 20b) moves the critical values apart, so that each step of the
+     induction crosses a single critical point.
+  3. The rescaling of the Liouville form,
+     `IsWeinsteinStructure.isWeinsteinHomotopy_rescale`, holds the
+     function fixed.
+  4. The induction over sublevels,
+     `IsWeinsteinStructure.nonempty_steinInduction` (row 19), crosses each
+     critical level by the route of #14240 (`design/stein-weinstein.md`,
+     *The route: a marked regular level and a scaled top*). A step starts
+     from the function $g$ of the current stage, which the earlier pieces
+     and steps may already have changed, and has its own marked regular
+     level $m$. It keeps the sublevel $\{g\le m\}$ as a set
+     (`SteinSublevelStep.preimage_Iic_ρ`), but its end function there
+     need not be a reparametrization of $g$; in particular it need not
+     be `κ 1 ∘ g` (*The comparison inside the handle* in the design).
+  5. `IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto` replaces
+     the limit function `f ∞` by `exp ∘ f ∞`. This is a change of
+     target, but `f ∞` need not be target equivalent to the given
+     function.
+
+  Why: across one critical level the book pulls the Stein structure back
+  by a diffeomorphism that takes the sublevels of the given function to
+  those of the $J$-convex one (Lemma 9.29), and then joins the result to
+  the given structure with the function fixed (Theorem 6.23 and
+  Corollary 12.3). The design calls this route (i)
+  (`design/stein-weinstein.md`, *The comparison inside the handle: the
+  marked regular level (#14240)*) and names three ingredients for it
+  that neither the library nor Tau Ceti has: Lemma 9.29, which compares
+  two functions across the critical level; a Morse lemma with
+  parameters, since near the critical point the function is the point
+  model of row 18d and not a reparametrization of the given one; and a
+  homotopy with fixed function across the critical level, where the
+  level is singular, built from the isotopies of contact structures that
+  the Gray theorems (`Geometry/Contact/Gray.lean` and Tau Ceti's) give
+  on the regular levels only. The marked regular level reuses the rows
+  already built inside the handle and gives all that the induction
+  needs, so it was taken instead.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
-  `references.bib`: Theorem 1.1, Section 13.2, the proofs of
-  Theorems 13.4 and 13.5 and of Proposition 13.12, and the proof of
-  Theorem 8.16, along which the book derives Theorem 13.9.
-- **Issue:** #16106.
+  `references.bib`: Theorem 1.1 (a) with the convention on target
+  equivalence just before it and the definition of a Weinstein structure
+  (p. 4), Definition 11.10, Section 13.2 with Theorems 13.4–13.6 and
+  13.9, the proofs of Theorems 13.4 and 13.5 and of Proposition 13.12,
+  the remark after Corollary 13.7 (pp. 273–274), and the proof of
+  Theorem 8.16, along which the book derives Theorem 13.9; and, for the
+  three ingredients of route (i), `design/stein-weinstein.md`.
+- **Issue:** #16106, #16143.
 
 ### Cieliebak–Eliashberg's Theorem 5.53 only on compact sets
 
