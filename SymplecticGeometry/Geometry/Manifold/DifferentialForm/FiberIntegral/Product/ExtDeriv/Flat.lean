@@ -29,7 +29,7 @@ the derivatives in the base of the fibre integrals
 (`SymplecticGeometry.mfderiv_integralTopForm_prodFiberIntegrand_apply`), whose alternating sum is
 `d ∫_F α` (`TauCeti.mextDeriv_opens_apply`). For `m = n + 1` the remaining term is the exterior
 derivative of an `n`-form on `F`, whose integral vanishes by Stokes's theorem on the closed
-manifold `F` (`TauCeti.integralTopForm_mextDeriv_eq_zero`).
+manifold `F` (`TauCeti.SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero`).
 
 This is the case of a flat base of the argument of Bott–Tu, §6, that integration along the fibre
 commutes with `d`.
@@ -157,9 +157,7 @@ theorem prodFiberIntegral_mextDeriv_opens {m : ℕ} (o : Manifold.Orientation J 
       -- `β` is, by its definition, the integrand `prodFiberIntegrand (cast α) b v`.
       rfl
     rw [h, ← SmoothForm.integralTopFormₗ_apply, ← SmoothForm.integralTopFormₗ_apply, map_add,
-      map_zsmul, SmoothForm.integralTopFormₗ_apply o (mextDerivₗ J n β), mextDerivₗ_apply,
-      integralTopForm_mextDeriv_eq_zero o (SmoothForm.isSmoothForm _ |>.of_le (by simp))
-        (isClosed_tsupport _).isCompact, smul_zero, add_zero]
+      map_zsmul, SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero o β, smul_zero, add_zero]
 
 end SymplecticGeometry
 

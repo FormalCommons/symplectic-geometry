@@ -32,6 +32,9 @@ model; here only `M` is boundaryless, and the target is open by
 
 ## Main results
 
+* `PartialDiffeomorph.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd`: if the derivative of a
+  partial diffeomorphism `φ` into `F₁ × F₂` carries a subspace `V` onto `F₁ × {0}`, then `v ∈ V`
+  exactly when `dφ v` has second component `0`.
 * `TauCeti.IsInvolutiveDistribution.exists_flatPartialDiffeomorph`: a flat partial
   diffeomorphism into `F₁ × F₂`, centred at a given point, whose target contains the unit ball.
 
@@ -45,8 +48,31 @@ public section
 
 noncomputable section
 
-open Set Function Manifold Module
+open Set Manifold Module
 open scoped Manifold ContDiff
+
+namespace PartialDiffeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H M : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M]
+  [ChartedSpace H M] {n : WithTop ℕ∞} {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
+
+/-- Let `φ` be a partial diffeomorphism into `F₁ × F₂` whose derivative at a point `y` of its
+source carries a subspace `V` of the tangent space at `y` onto the kernel of the second projection.
+Then a tangent vector `v` at `y` lies in `V` exactly when `dφ_y v` has second component `0`. -/
+theorem snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd
+    (φ : PartialDiffeomorph I 𝓘(𝕜, F₁ × F₂) M (F₁ × F₂) n) (hn : n ≠ 0) {y : M}
+    (hy : y ∈ φ.source) {V : Submodule 𝕜 (TangentSpace I y)}
+    (hV : V.map (mfderiv I 𝓘(𝕜, F₁ × F₂) φ y).toLinearMap =
+      LinearMap.ker (LinearMap.snd 𝕜 F₁ F₂)) (v : TangentSpace I y) :
+    (mfderiv I 𝓘(𝕜, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ V := by
+  rw [← Submodule.comap_map_eq_of_injective (φ.isInvertible_mfderiv hn hy).injective V, hV]
+  -- Membership in `comap _ (ker snd)` is `(dφ_y v).2 = 0`, read in `F₁ × F₂`, which is
+  -- `TangentSpace 𝓘(𝕜, F₁ × F₂) _` by definition; `simp` cannot see through that.
+  rfl
+
+end PartialDiffeomorph
 
 namespace TauCeti
 
@@ -59,16 +85,17 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 /-- **Flat charts into a product.** Let `D` be a smooth involutive distribution of rank `k` on a
 boundaryless manifold modelled on `E`, with `dim F₁ = k` and `dim E = k + dim F₂`. Every point `x`
 is in the source of a partial diffeomorphism `Φ` into `F₁ × F₂` with `Φ x = 0`, whose target
-contains the open unit ball, and such that at every `y` in its source a tangent vector `v` lies in
-`D y` exactly when the second component of `dΦ_y v` is `0`. -/
+contains the open unit ball, and whose derivative at every `y` in its source carries `D y` onto
+the kernel of the second projection `F₁ × F₂ → F₂`, which is the form of flatness that Tau Ceti's
+`TauCeti.Foliation.exists_isFoliationChart_of_map_mfderiv_eq_ker_snd` takes. -/
 theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
     {D : Π x : M, Submodule ℝ (TangentSpace I x)} (hinv : IsInvolutiveDistribution I D)
     (hD : IsContMDiffDistribution I ∞ k D) (h₁ : finrank ℝ F₁ = k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) (x : M) :
     ∃ Φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) ∞,
       x ∈ Φ.source ∧ Φ x = 0 ∧ Metric.ball 0 1 ⊆ Φ.target ∧
-        ∀ y ∈ Φ.source, ∀ v : TangentSpace I y,
-          (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y v).2 = 0 ↔ v ∈ D y := by
+        ∀ y ∈ Φ.source, (D y).map (mfderiv I 𝓘(ℝ, F₁ × F₂) Φ y).toLinearMap =
+          LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
   -- A flat chart `e` of `D` at `x`: `d(I ∘ e)` carries `D` onto `W`.
   obtain ⟨e, W, he, hxe, hW, hflat⟩ :=
     hinv.exists_flatChart (m := ⊤) le_top (n := ∞) (by simp) hD
@@ -77,8 +104,6 @@ theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
   obtain ⟨L, hL⟩ := W.exists_linearEquiv_map_eq_ker_snd (P := F₁) (Q := F₂) (hW.trans h₁.symm)
     (by omega)
   let A : E ≃L[ℝ] F₁ × F₂ := L.toContinuousLinearEquiv
-  have hA (z : E) : (A z).2 = 0 ↔ z ∈ W := by
-    simpa [A] using SetLike.ext_iff.1 hL.symm (A z)
   -- `I ∘ e` as a partial diffeomorphism into `E`. Its target is open because `M` has no boundary
   -- (Tau Ceti's `toPartialDiffeomorphOfMemMaximalAtlas` asks the model `I` to be boundaryless).
   let κ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ :=
@@ -102,7 +127,7 @@ theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
   let Φ := κ.trans G.toPartialDiffeomorph
   have hΦ : (Φ : M → F₁ × F₂) = (fun z ↦ ε⁻¹ • (A z - A (κ x))) ∘ (I ∘ e) := by
     ext1 y; simp [Φ, hG, hκ]
-  refine ⟨Φ, by simpa [Φ] using hxκ, by simp [hΦ, ← hκ], fun v hv ↦ ?_, fun y hy v ↦ ?_⟩
+  refine ⟨Φ, by simpa [Φ] using hxκ, by simp [hΦ, ← hκ], fun v hv ↦ ?_, fun y hy ↦ ?_⟩
   · have hv' : ε • v + A (κ x) ∈ Metric.ball (A (κ x)) ε := by
       rw [mem_ball_zero_iff] at hv
       simpa [norm_smul, abs_of_pos hε] using mul_lt_of_lt_one_right hε hv
@@ -116,15 +141,13 @@ theorem IsInvolutiveDistribution.exists_flatPartialDiffeomorph {k : ℕ}
     have hg : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, F₁ × F₂)
         (fun z ↦ ε⁻¹ • (A z - A (κ x))) ((I ∘ e) y) (ε⁻¹ • (A : E →L[ℝ] F₁ × F₂)) :=
       ((A.hasFDerivAt.sub_const _).const_smul ε⁻¹).hasMFDerivAt
-    have hinj : Injective (mfderiv I 𝓘(ℝ, E) (I ∘ e) y) := by
-      rw [← hκ]; exact (κ.isInvertible_mfderiv (by simp) (by simpa [κ] using hye)).injective
-    rw [hΦ, (hg.comp y hd.hasMFDerivAt).mfderiv]
-    -- The derivatives land in tangent spaces of normed spaces, which are the spaces themselves;
-    -- `change` reads the composite as a plain composite, which `rw` cannot reach through them.
-    change (ε⁻¹ • A (mfderiv I 𝓘(ℝ, E) (I ∘ e) y v)).2 = 0 ↔ _
-    simp only [Prod.smul_snd, smul_eq_zero, inv_eq_zero, hε.ne', false_or]
-    refine (hA _).trans ?_
-    rw [← hflat y hye]
-    exact ⟨fun ⟨w, hw, hwv⟩ ↦ hinj hwv ▸ hw, fun h ↦ ⟨v, h, rfl⟩⟩
+    -- The derivative of `Φ` is that of `I ∘ e` followed by `ε⁻¹ • A`. Its tangent spaces are the
+    -- model spaces only up to unfolding `TangentSpace`, so the composite is first stated in `E`.
+    have hmap : (D y).map ((ε⁻¹ • (A : E →L[ℝ] F₁ × F₂)).comp
+        (mfderiv I 𝓘(ℝ, E) (I ∘ e) y)).toLinearMap = LinearMap.ker (LinearMap.snd ℝ F₁ F₂) := by
+      refine (Submodule.map_comp _ _ _).trans ((congrArg (Submodule.map _) (hflat y hye)).trans ?_)
+      rw [ContinuousLinearMap.toLinearMap_smul]
+      exact (W.map_smul _ _ (inv_ne_zero hε.ne')).trans hL
+    rwa [hΦ, (hg.comp y hd.hasMFDerivAt).mfderiv]
 
 end TauCeti

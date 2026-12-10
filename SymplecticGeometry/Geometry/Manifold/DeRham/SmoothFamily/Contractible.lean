@@ -29,9 +29,9 @@ contraction, from the constant map at `c` to the identity, chosen once from
   pullback along the contraction. By the homotopy formula, `d (h (Φ^* z)) = z - c^* z`, and the
   pullback `c^* z` along the constant map vanishes in positive degree
   (`TauCeti.SmoothForm.mpullback_const`); together they give
-  `TauCeti.SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction`. The primitive takes
+  `TauCeti.SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction`. The primitive takes
   smooth families to smooth families by
-  `SymplecticGeometry.preservesSmoothFamilies_homotopyOperator_mpullback`.
+  `SymplecticGeometry.preservesSmoothFamilies_homotopyOperatorₗ_mpullback`.
 
 This is the base case of the Mayer–Vietoris induction over a good cover, and the smooth
 dependence on families of the Poincaré lemma in the form Weil gives it [Weil1952, §2].
@@ -97,11 +97,11 @@ noncomputable def SmoothCohomologySplitting.ofIsSmoothlyContractible
       | _ + 1, _ => Submodule.zero_mem _
     proj_zero := fun _ ↦ rfl
     primitive := fun k ↦
-      SmoothForm.homotopyOperator ∘ₗ SmoothForm.mpullback _ hΦ.1 ∘ₗ
+      homotopyOperatorₗ ∘ₗ SmoothForm.mpullback _ hΦ.1 ∘ₗ
         (closedForms I N (k + 1)).subtype
     mextDerivₗ_primitive := fun k z ↦ by
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-        SmoothForm.mextDerivₗ_homotopyOperator_mpullback_of_contraction hΦ.1 hΦ.2.1 hΦ.2.2
+        SmoothForm.mextDerivₗ_homotopyOperatorₗ_mpullback_of_contraction hΦ.1 hΦ.2.1 hΦ.2.2
           ((mem_closedForms_iff_mextDerivₗ_eq_zero I _).mp z.property),
         LinearMap.zero_apply, sub_zero]
     eq_zero_of_mem_exactForms := by
@@ -139,7 +139,7 @@ theorem proj_ofIsSmoothlyContractible_succ (k : ℕ) :
 after pullback along the contraction `Φ` chosen from `h`. -/
 theorem primitive_ofIsSmoothlyContractible (k : ℕ) :
     (ofIsSmoothlyContractible I h).primitive k =
-      SmoothForm.homotopyOperator ∘ₗ
+      homotopyOperatorₗ ∘ₗ
         SmoothForm.mpullback _ (isSmoothlyContractible_def.mp h).choose_spec.choose_spec.1 ∘ₗ
         (closedForms I N (k + 1)).subtype :=
   (rfl)
@@ -158,7 +158,7 @@ theorem isSmooth_ofIsSmoothlyContractible :
       exact preservesSmoothFamilies_zero
   preservesSmoothFamilies_primitive k := by
     rw [primitive_ofIsSmoothlyContractible]
-    exact preservesSmoothFamilies_homotopyOperator_mpullback _ (closedForms I N (k + 1))
+    exact preservesSmoothFamilies_homotopyOperatorₗ_mpullback _ (closedForms I N (k + 1))
 
 end SmoothCohomologySplitting
 

@@ -205,7 +205,7 @@ against the volume form. In the coordinate formula for $d\alpha$ on
 $(v_0,0),\dots,(v_r,0),(0,w_1),\dots,(0,w_m)$ the terms that differentiate in
 the base directions give $d\int_F\alpha$, and the remaining terms are, for
 each `b`, the exterior derivative on `F` of an $(m-1)$-form, whose integral
-vanishes by `TauCeti.integralTopForm_mextDeriv_eq_zero`. For `m = 0` there are
+vanishes by `TauCeti.SmoothForm.integralTopFormₗ_mextDerivₗ_eq_zero`. For `m = 0` there are
 no such terms and Stokes is not used; the statement holds for every `m`.
 About 400 lines.
 

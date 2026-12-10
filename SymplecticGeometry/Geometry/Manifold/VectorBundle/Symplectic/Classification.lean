@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Symplectic.LinearMoser
-import TauCeti.Geometry.Symplectic.Cayley.Basic
+import TauCeti.Topology.VectorBundle.Complex.Cayley
 
 /-!
 # Symplectic and complex isomorphisms of vector bundles
@@ -34,8 +34,8 @@ needed beyond being a manifold.
 
 Both directions follow McDuff–Salamon, Theorem 2.6.3. From symplectic to complex: transport `J₁`
 along a symplectic isomorphism `Φ`; then `ω₂` tames both `J₂` and the transported `J₁'`, and
-`1 - J₂ J₁'` is invertible (the argument of Tau Ceti's
-`TauCeti.SymplecticForm.Tames.isUnit_one_sub_mul`)
+`1 - J₂ J₁'` is invertible (Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames`)
 and intertwines `J₁'` with `J₂`. From complex to symplectic: transport `ω₁` along a complex
 isomorphism; then `ω₁'` and `ω₂` both tame `J₂`, so all their convex combinations are
 nondegenerate, and the linear Moser flow of the segment from `ω₁'` to `ω₂` along
@@ -82,17 +82,6 @@ section Complex
 
 variable {ω : ContMDiffTwoForm I n F V} {J J' : ContMDiffComplexStructure I m F V}
 
-/-- For two complex structures tamed by the same form, `1 - J' J` is invertible on each fibre:
-Tau Ceti's `TauCeti.SymplecticForm.Tames.isUnit_one_sub_mul` on the fibre. -/
-private theorem Tames.isUnit_one_sub (h : ω.Tames J) (h' : ω.Tames J') (x : M) :
-    IsUnit (1 - J' x * J x) := by
-  have := VectorBundle.finiteDimensional ℝ F V x
-  have hn := h.isNondegenerate
-  have hu := TauCeti.SymplecticForm.Tames.isUnit_one_sub_mul (hn.tames_iff.1 h' x)
-    (hn.tames_iff.1 h x)
-  rw [J.almostComplexStructureAt_toLinearMap, J'.almostComplexStructureAt_toLinearMap] at hu
-  exact ContinuousLinearMap.isUnit_of_isUnit_toLinearMap_of_finiteDimensional (by simpa using hu)
-
 /-- **Complex structures tamed by one form are isomorphic.** If a two-form tames two complex
 structures `J` and `J'` of class `Cᵐ`, some fibrewise linear equivalences `Ψ`, whose map of total
 spaces is `Cᵐ`, carry `J` to `J'`. -/
@@ -101,7 +90,13 @@ theorem Tames.exists_complex_bundleEquiv [ContMDiffVectorBundle m F V I] (h : ω
     ∃ Ψ : ∀ x, V x ≃L[ℝ] V x, ContMDiff (I.prod 𝓘(ℝ, F)) (I.prod 𝓘(ℝ, F)) m
         (fun v : TotalSpace F V ↦ TotalSpace.mk' F v.proj (Ψ v.proj v.snd)) ∧
       ∀ x v, Ψ x (J x v) = J' x (Ψ x v) := by
-  let Ψ x := ContinuousLinearEquiv.unitsEquiv ℝ (V x) (h.isUnit_one_sub h' x).unit
+  have hn := h.isNondegenerate
+  have hu (x : M) : IsUnit (1 - J' x * J x) := by
+    simpa using TauCeti.Bundle.ContinuousComplexStructure.isUnit_one_sub_mul_of_tames
+      (σ := hn.symplecticFormAt) (J₀ := J'.toContinuousComplexStructure)
+      (J₁ := J.toContinuousComplexStructure) (by simpa using hn.tames_iff.1 h' x)
+      (by simpa using hn.tames_iff.1 h x)
+  let Ψ x := ContinuousLinearEquiv.unitsEquiv ℝ (V x) (hu x).unit
   have hΨ (x : M) (v : V x) : Ψ x v = v - J' x (J x v) := by
     simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
   refine ⟨Ψ, ?_, fun x v ↦ ?_⟩
