@@ -21,13 +21,11 @@ Let `f : Z → X` be a smooth embedding with closed range and normal bundle `ν`
 section. For `x : Z`, the *normal slice* of `Φ` at `x` is the map of pairs
 `(ν_x, ν_x ∖ 0) ⟶ (X, X ∖ f(Z))`, `v ↦ Φ(x, v)`
 (`TauCeti.SmoothEmbedding.normalSlice`): the inclusion of the fibre into the Thom pair of `ν`,
-then the pair isomorphism `tubePairIso` of `Φ`, then the excision inclusion
-`(W, W ∖ f(Z)) ⟶ (X, X ∖ f(Z))`.
+then Tau Ceti's map of pairs `TauCeti.tubePairMap` of `Φ`.
 
 In degree `r`, a class of the Thom pair of `ν` is determined by its restrictions to the fibres
-(Tau Ceti's `TauCeti.singularCohomology_thomPair_ext`). Since `tubePairIso` is an isomorphism and
-excision onto `W` is one in cohomology, a class `c ∈ Hʳ(X, X ∖ f(Z))` restricts on `(W, W ∖ f(Z))`
-to the image of `u ∈ Hʳ(ν, ν ∖ 0)` under the tube exactly when, at every point `x`, its pull-back
+(Tau Ceti's `TauCeti.singularCohomology_thomPair_ext`). So a class `c ∈ Hʳ(X, X ∖ f(Z))` pulls
+back along `tubePairMap` to `u ∈ Hʳ(ν, ν ∖ 0)` exactly when, at every point `x`, its pull-back
 along the normal slice at `x` is the restriction of `u` to the fibre over `x`
 (`singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice`). No condition on `u`, such as
 being a Thom class, is needed; the degree must be the rank `r`, the degree in which Tau
@@ -112,8 +110,8 @@ is the pull-back along `φ` of the dual class of `f` with `o` (`relDualClass_tra
 ## Main results
 
 * `TauCeti.SmoothEmbedding.singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice`: for any
-  tube, a class of degree `r` restricts to the image of `u` exactly when its slices are the fibre
-  restrictions of `u`.
+  tube, a class of degree `r` pulls back to `u` along `tubePairMap` exactly when its slices are
+  the fibre restrictions of `u`.
 * `TauCeti.SmoothEmbedding.singularCohomologyMap_slice_eq_of_hasFDerivAt`: the local-degree
   lemma: a map on a space `Q` whose derivative at `0`, followed by the quotient onto the normal
   space, is a linear isomorphism `m : Q ≃ ν_x` pulls classes back as the normal slice read

@@ -16,24 +16,24 @@ public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 Let `f : Z → X` be a smooth embedding of boundaryless manifolds with closed range, `X` Hausdorff
 and second countable, and let `ν` be its normal bundle, with model fibre `P`. A tube `Φ` of `f`, a
 diffeomorphism of the total space of `ν` onto an open set `W ⊆ X` equal to `f` on the zero
-section, is injective, so it carries the nonzero vectors exactly onto `W ∖ f(Z)`: it is an
-isomorphism of pairs `(ν, ν ∖ 0) ≅ (W, W ∖ f(Z))` (`TauCeti.SmoothEmbedding.tubePairIso`). Since
-`f(Z)` is closed and lies in the open set `W`, excision identifies
-`Hⁿ(X, X ∖ f(Z)) ≅ Hⁿ(W, W ∖ f(Z))` (Tau Ceti's
-`TopPair.isIso_singularCohomologyMap_excisionMap_of_isClosed_subset`).
+section, is an open embedding `ν → X` (`tubeMap`) that is `f` on the zero section. Tau Ceti's
+tube API in `TauCeti/Topology/VectorBundle/Thom/Tube/Basic.lean` applies to it: pulling back along
+its map of pairs `TauCeti.tubePairMap` is an isomorphism
+`TauCeti.tubeCohomologyIso : Hⁿ(X, X ∖ f(Z)) ≅ Hⁿ(ν, ν ∖ 0)`, by excision, and
+`TauCeti.tubeExtension` is its inverse followed by the map to `Hⁿ(X)`.
 
 Through the normalized tube with image in `X` that `exists_isNormalizedTube_subset` gives, a
 relative class `u ∈ Hⁿ(ν, ν ∖ 0)` therefore defines a class
 `TauCeti.SmoothEmbedding.relDualClassOf f hn hdim hf u ∈ Hⁿ(X, X ∖ f(Z))`, and its image
-`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`. They are linear in `u`. For an orientation `o` of `ν` and
+`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`, its tubular extension. They are linear in `u`. For an orientation `o` of `ν` and
 the canonical Thom class `o.canonicalThomClass hr` of
 `SymplecticGeometry/Topology/VectorBundle/Orientation/ThomClass.lean`, with coefficients
 `ULift ℤ`, these are `relDualClass f hn hdim hf o hr` and the *dual class*
 `dualClass f hn hdim hf o hr ∈ Hʳ(X; ℤ)` of the oriented submanifold, `r` its codimension.
 
-The dual class vanishes on `X ∖ f(Z)` (`dualClassOf_restrict_compl`, from the exact sequence of
-the pair), and its pull-back along `f` is the Euler class of `u` (`dualClassOf_restrict`), since
-the tube restricted to the zero section is `f`. For the canonical Thom class in positive rank this
+The dual class vanishes on `X ∖ f(Z)` (`dualClassOf_restrict_compl`), and its pull-back along `f`
+is the Euler class of `u` (`dualClassOf_restrict`): these are Tau Ceti's
+`TauCeti.singularCohomologyMap_map_tubeExtension` and `TauCeti.singularCohomologyMap_tubeExtension`. For the canonical Thom class in positive rank this
 is the Euler class `o.eulerClass` of the oriented normal bundle
 (`dualClass_restrict_eq_eulerClass`). Reversing the orientation negates the dual class
 (`dualClass_neg`).
