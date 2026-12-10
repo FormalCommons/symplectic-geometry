@@ -418,10 +418,149 @@ Each entry has this form:
   for the proof, was not read.
 - **Issue:** #2247.
 
+### The complexification of the group is a hypothesis given as data
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Chapter 2 and Appendix B.
+- **Difference:** the plan and the source start from the complexification
+  $G^{\mathbb C}$ of $G$, which the source realizes as a closed subgroup of
+  $\mathrm{GL}(n,\mathbb C)$ for $G\subset\mathrm U(n)$, and whose polar
+  decomposition $G^{\mathbb C}=\exp(i\mathfrak g)G$ it proves. Neither
+  Mathlib nor Tau Ceti constructs it, and the library does not either: the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) take a `LieComplexification I G IC Gc`
+  (`Geometry/Lie/Complexification/Basic.lean`), that is a Lie group `Gc`
+  with an injective morphism from `G`, a complex structure on its Lie
+  algebra in which that of `G` is maximal totally real, and the polar map
+  as a diffeomorphism, and they hold for every such `Gc`. The holomorphic
+  extension of the action is the predicate `IsComplexifiedAction`, which
+  asks only that the action of `Gc` extend that of `G` and that
+  $X_{i\xi}=JX_\xi$. So the milestones apply to the plan's
+  setting once its $G^{\mathbb C}$ is shown to carry this structure, which
+  the source does in Appendix B and the library does not.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The group is connected in the Kähler stability milestones
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and Theorems 4.1,
+  4.3, 7.3, 12.2, 12.5 and 12.6.
+- **Difference:** the plan takes $G$ compact and connected, and so do the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`), through `[ConnectedSpace G]`, as
+  do the library lemmas they rest on, such as
+  `isSemistable_iff_momentWeight_nonpos` (`MomentMap/HilbertMumford.lean`).
+  The source's results cited for them hold for any compact subgroup $G$ of
+  $\mathrm U(n)$: it asks for connectedness only in its chapter on
+  rationality, and remarks in Chapter 4 that for connected $G$ the
+  normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
+  that is not connected the milestones say nothing, while the source's
+  theorems apply.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Hilbert–Mumford criteria test only nonzero periods
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
+  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorems
+  12.2, 12.5 and 12.6.
+- **Difference:** each of the three theorems of the source states that its
+  stability condition is equivalent to a weight condition over each of four
+  sets of directions: the nonzero periods $\Lambda$, all nonzero
+  $\xi\in\mathfrak g$, and the $G^{\mathbb C}$-conjugates $\Lambda^c$ and
+  $\mathcal T^c$ of these, with weights along such conjugates. The plan
+  asks for the conditions over $\Lambda$, and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) states those. The conditions over
+  all nonzero $\xi$ follow from library lemmas that are not part of the
+  milestone: `IsSemistable.momentWeight_nonpos`,
+  `IsPolystable.limitPoint_mem_orbit` and `IsStable.momentWeight_neg`
+  (`MomentMap/HilbertMumford.lean`) hold for every $\xi$, and the converse
+  directions follow from those over $\Lambda$. The library defines no weight
+  along a direction outside $\mathfrak g$ (`design/kahler-stability.md`,
+  decision 8), so the conditions over $\Lambda^c$ and $\mathcal T^c$ are
+  not stated.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness function is convex along the curves $g\exp(it\xi)$
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorem 4.3 (i).
+- **Difference:** the plan and the source state that $\Phi_p$ is convex
+  along the geodesics of $G^{\mathbb C}/G$, for the Riemannian metric of
+  nonpositive curvature that the source puts on it, whose geodesics it
+  describes as the curves $\pi(g\exp(it\xi))$. The library puts no metric
+  on `Gc ⧸ C.toHom.range`. The milestone `kempfNess`
+  (`KempfNess/Stability.lean`) states instead that
+  `t ↦ kempfNessFunction C μ p (g * C.expI (t • ξ))` is convex for all `g`
+  and `ξ` (`convexOn_kempfNessFunction_geodesic`), and that $\Phi_p$ is
+  invariant under right multiplication by `G`, so that it induces
+  `kempfNessFunctionQuotient` (both declarations in
+  `KempfNess/Function.lean`). Through the source's description of the
+  geodesics this is the plan's statement; the library does not prove that
+  description.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), Chapter 4, and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness milestone states part of the source's Theorems 4.1 and 4.3
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and
+  Theorems 4.1 and 4.3.
+- **Difference:** the plan cites these results for the existence,
+  uniqueness, convexity and critical points of $\Phi_p$ and for the
+  uniqueness of the $G$-orbit of zeros, and `kempfNess`
+  (`KempfNess/Stability.lean`) states those parts. It does not state the
+  rest of the cited results: Theorem 4.1 (ii), that $g\mapsto g^{-1}p$
+  carries the gradient of $\Phi_p$ for the left-invariant metric on
+  $G^{\mathbb C}$ to that of $\tfrac12\|\mu\|^2$; Theorem 4.3, that
+  $\Phi_p$ is Morse–Bott on $G^{\mathbb C}/G$, that its critical set is a
+  closed connected submanifold made of its absolute minima, that its
+  negative gradient flow lines converge exponentially when that set is
+  nonempty and always approach the infimum, the formula for its
+  covariant Hessian, that (vi) a curve $g$ in $G^{\mathbb C}$ projects to
+  a negative gradient flow line exactly when
+  $\mathrm{Im}(g^{-1}\dot g)=\mu(g^{-1}p)$, that (vii)
+  $\Phi_{h^{-1}p}(h^{-1}g)=\Phi_p(g)-\Phi_p(h)$, and that (viii) when the
+  critical set is nonempty, a sequence on which $\Phi_p$ is bounded above
+  has a convergent subsequence after left multiplication by elements of
+  the identity component of the stabilizer of $p$ in $G^{\mathbb C}$; and
+  the second claim of Lemma 2.1, that from
+  $\exp(i\eta)u\,x_0=x_1$ with $\mu(x_0)=\mu(x_1)=0$ follow $ux_0=x_1$ and
+  $X_\eta(x_1)=0$. The library defines no metric on `Gc` or on
+  `Gc ⧸ C.toHom.range`, so the gradient and Morse–Bott statements are not
+  there. Some neighbours are: the second derivative of $\Phi_p$ along
+  $g\exp(it\xi)$ (`hasDerivAt_deriv_kempfNessFunction_geodesic`), that
+  $\Phi_p\ge0$ when $\mu(p)=0$ (`kempfNessFunction_nonneg_of_moment_eq_zero`),
+  the cocycle identity in the form
+  $\Phi_p(ag)=\Phi_p(a)+\Phi_{a^{-1}p}(g)$, which is (vii) and which the
+  milestone does not restate (`kempfNessFunction_mul`, all three in
+  `KempfNess/Function.lean`), the flow of $\|\mu\|^2$ written in
+  `Gc` (`exists_mem_orbit_maximalIntegralCurve`, `KempfNess/NormSquare.lean`)
+  and the stabilizer of a zero of $\mu$
+  (`IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`,
+  `KempfNess/Stabilizer.lean`).
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
-Sternberg1977, Thurston1976, Weinstein1978.
+**Sources not read:** GotayLashofSniatyckiWeinstein1983,
+GuilleminLermanSternberg1996, McDuffSalamon2017, Sternberg1977, Thurston1976,
+Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
@@ -455,6 +594,75 @@ Sternberg1977, Thurston1976, Weinstein1978.
   `design/fiber-integration.md` (*Decisions* and *References*); the source
   itself was not read.
 - **Issue:** #16176.
+
+### Real first Chern classes are Chern–Weil de Rham classes
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, its convention that real
+  cohomology is de Rham cohomology, and *Chern class criterion for
+  compatible symplectic forms*, which uses the first Chern classes of $TF$
+  and of the vertical bundle only through their images in real cohomology.
+- **Difference:** the page takes the image of the integral first Chern class
+  in real cohomology and reads it as a de Rham class. The library does not
+  define its real first Chern class as the image of the integral one: it
+  defines it directly as a de Rham class by Chern–Weil. For a principal
+  circle bundle it is $-(2\pi)^{-1}$ times the class of the curvature
+  of any connection form (`SymplecticGeometry.realFirstChernClass`); for a
+  complex line bundle with a Hermitian metric it is that class of the
+  bundle of unitary frames
+  (`Bundle.ContMDiffRiemannianMetric.realFirstChernClass`); and for a
+  symplectic vector bundle it is the class of the complex bundle given by a
+  tamed complex structure
+  (`SymplecticGeometry.Bundle.ContMDiffTwoForm.IsNondegenerate.realFirstChernClass`,
+  and `TauCeti.SmoothTwoForm.IsNondegenerate.realFirstChernClass` for a
+  tangent bundle such as $TF$). The vertical class of the milestone is
+  `TauCeti.MapFiber.Atlas.realFirstChernClass_vertical`.
+  The page's real $c_1$ is this Chern–Weil class, so the milestone, which
+  is stated in de Rham cohomology, needs no translation. Over a closed
+  oriented surface the integral of the class is the first Chern number
+  (`Bundle.ContMDiffRiemannianMetric.integral_realFirstChernClass`, and
+  `SymplecticGeometry.Bundle.ContMDiffComplexStructure.integral_realFirstChernClass`
+  for the class of a complex vector bundle, which is behind the vertical
+  class and that of $TF$).
+  A sign enters only when the class is compared with Tau Ceti's integral
+  classes. In the plane, Tau Ceti's local orientation is minus the class of
+  the positively oriented standard 2-simplex
+  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, which is
+  about `fullSimplex 2` in `EuclideanSpace ℝ (Fin 2)` only). Hence Tau
+  Ceti's fundamental class of an oriented surface, and its Thom and Euler
+  classes of a complex line bundle, among them `TauCeti.firstChernClass`,
+  are the negatives of the classical ones; a Chern number, which pairs two
+  such classes, is the classical one. The sign in other dimensions was not
+  compared, and this entry claims nothing about it. The de Rham homomorphism
+  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
+  minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
+  `TauCeti.complexEulerClass`
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  main results of
+  `Geometry/Manifold/VectorBundle/Hermitian/ChernWeil.lean`, all in the
+  namespace `SymplecticGeometry.Bundle`, prove this identity in the
+  following cases, not yet for every line bundle: for every line bundle
+  over a closed connected oriented surface
+  (`deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`, whose
+  numerical form is the integral identity above), for pull-backs and
+  descent along them (`deRhamHom_realFirstChernClass_pullback_eq_neg`,
+  `deRhamHom_realFirstChernClass_eq_neg_of_pullback`), over a base that a
+  surface maps to by a homotopy equivalence
+  (`deRhamHom_realFirstChernClass_eq_neg_of_homotopyEquiv`), for every line
+  bundle over $\mathbb{CP}^N$
+  (`deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`), and for
+  pull-backs of `Projectivization.twistCore 1`
+  (`deRhamHom_realFirstChernClass_eq_neg`). The same sign, from the plane,
+  enters the comparison with Tau Ceti's dual class of a codimension-two
+  submanifold, as in the entry *Sign of the exceptional class in the class
+  of the blowup form* below.
+  `DESIGN.md` gives the reason for the choice (*Departures from the plan's
+  advice*, *Real Chern classes*): the Chern–Weil class is defined over every
+  Hausdorff $\sigma$-compact base and comes with a curvature form that
+  represents it.
+- **Compared with:** the plan alone.
+- **Issue:** #16167.
 
 ### The flux group is the set of fluxes of smooth loops
 
