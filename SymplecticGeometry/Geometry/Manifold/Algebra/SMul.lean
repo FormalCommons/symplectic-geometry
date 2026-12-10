@@ -29,11 +29,16 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
 * `ContMDiffSMul.restrictScalars`: an action that is jointly `Cⁿ` over `𝕜'` is jointly `Cⁿ`
   over a smaller field `𝕜`. It is the counterpart for joint smoothness of Tau Ceti's
   `ContMDiffConstSMul.restrictScalars`, and its proof follows that one.
+* `MDifferentiableAt.smul_point_of_eventually_apply_smul`: if `f (g • y) = r • f y` for `y` near
+  `x`, where `g` and `r` act by `Cⁿ` maps with `n ≠ 0`, and `f` is differentiable at `x`, then
+  `f` is differentiable at `g • x`. It weakens the hypothesis of Tau Ceti's
+  `MDifferentiableAt.smul_point_of_apply_smul`, which asks for the identity at every `y`, and its
+  proof adapts that one.
 -/
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace Diffeomorph
 
@@ -85,5 +90,34 @@ theorem restrictScalars (h : ContMDiffSMul 𝓘(𝕜', E) 𝓘(𝕜', F) n G M) 
     using h.contMDiff_smul.restrictScalars 𝕜⟩
 
 end ContMDiffSMul
+
+/-- If `f (g • y) = r • f y` for every `y` near `x`, where `g` and `r` act by `Cⁿ` maps with
+`n ≠ 0`, and `f` is differentiable at `x`, then `f` is differentiable at `g • x`: near `g • x`,
+`f` agrees with `(r • ·) ∘ f ∘ (g⁻¹ • ·)`. -/
+@[to_additive /-- If `f (g +ᵥ y) = r +ᵥ f y` for every `y` near `x`, where `g` and `r` act by
+`Cⁿ` maps with `n ≠ 0`, and `f` is differentiable at `x`, then `f` is differentiable at
+`g +ᵥ x`. -/]
+theorem MDifferentiableAt.smul_point_of_eventually_apply_smul {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 E' H'}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+    {Γ R : Type*} [Group Γ] [MulAction Γ M] [SMul R N] {n : ℕ∞ω} [ContMDiffConstSMul I n Γ M]
+    [ContMDiffConstSMul J n R N] {f : M → N} {x : M} (hfx : MDifferentiableAt I J f x)
+    (hn : n ≠ 0) {g : Γ} {r : R} (hf : ∀ᶠ y in 𝓝 x, f (g • y) = r • f y) :
+    MDifferentiableAt I J f (g • x) := by
+  have hcomp : MDifferentiableAt I J ((fun y : N ↦ r • y) ∘ f ∘ fun y : M ↦ g⁻¹ • y) (g • x) :=
+    ((contMDiff_const_smul (I := J) (n := n) r).mdifferentiableAt hn).comp _
+      (MDifferentiableAt.comp_of_eq (hg := hfx)
+        (hf := (contMDiff_const_smul (I := I) (n := n) g⁻¹).mdifferentiableAt hn)
+        (hy := inv_smul_smul g x))
+  refine hcomp.congr_of_eventuallyEq ?_
+  have htends : Filter.Tendsto (fun y : M ↦ g⁻¹ • y) (𝓝 (g • x)) (𝓝 x) := by
+    simpa only [inv_smul_smul] using
+      (contMDiff_const_smul (I := I) (n := n) g⁻¹).continuous.tendsto (g • x)
+  filter_upwards [htends.eventually hf] with y hy
+  rw [Function.comp_apply, Function.comp_apply, ← hy, smul_inv_smul]
 
 end
