@@ -87,11 +87,10 @@ theorem flat_val_apply (x : M) :
     (flat X hX).val x =
       ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0 (innerSL ℝ (X x)) := by
   ext v
-  rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, innerSL_apply_apply,
-    ← flat_apply (hX := hX)]
-  congr 1
-  funext i
-  rw [Fin.fin_one_eq_zero i, Matrix.cons_val_zero]
+  simp only [flat, degreeOneEquiv_symm_apply_apply,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+  exact congrArg (fun L : TangentSpace I x →L[ℝ] ℝ ↦ L (v 0))
+    (congrFun (ContMDiffSection.coeFn_mk (fun y ↦ innerSL ℝ (X y)) _) x)
 
 /-- The section of the flat of `X` sends a tangent vector `v` at `x` to `g_x(X x, v)`. -/
 theorem degreeOneEquiv_flat_apply (x : M) (v : TangentSpace I x) :
