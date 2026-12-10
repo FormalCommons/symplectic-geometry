@@ -28,6 +28,8 @@ linear map, not a smooth form.
 
 * `TauCeti.SmoothForm.flat`: the smooth one-form `g(X, ·)` of a smooth vector field `X`.
 * `TauCeti.SmoothForm.flat_apply`: `X♭_x(v) = g_x(X x, v)`.
+* `TauCeti.SmoothForm.flat_val_apply`: `X♭_x` is the covector `g_x(X x, ·)`, seen as an
+  alternating map in one variable.
 * `TauCeti.SmoothForm.flat_add`, `TauCeti.SmoothForm.flat_smul`, `TauCeti.SmoothForm.flat_zero`,
   `TauCeti.SmoothForm.flat_neg`, `TauCeti.SmoothForm.flat_sub`: the flat is `ℝ`-linear in the
   field. For bundled fields `X Y : Cₛ^∞⟮I; E, TangentSpace I⟯`, `simp` splits the flat of
@@ -78,6 +80,18 @@ variable {X : (x : M) → TangentSpace I x}
 theorem flat_apply (x : M) (v : TangentSpace I x) : (flat X hX).val x ![v] = inner ℝ (X x) v := by
   rw [flat, degreeOneEquiv_symm_apply_apply]
   exact innerSL_apply_apply ℝ (X x) v
+
+/-- At each point `x`, the flat of `X` is the covector `g_x(X x, ·)`, seen as an alternating map
+in one variable. -/
+theorem flat_val_apply (x : M) :
+    (flat X hX).val x =
+      ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0 (innerSL ℝ (X x)) := by
+  ext v
+  rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, innerSL_apply_apply,
+    ← flat_apply (hX := hX)]
+  congr 1
+  funext i
+  rw [Fin.fin_one_eq_zero i, Matrix.cons_val_zero]
 
 /-- The section of the flat of `X` sends a tangent vector `v` at `x` to `g_x(X x, v)`. -/
 theorem degreeOneEquiv_flat_apply (x : M) (v : TangentSpace I x) :
