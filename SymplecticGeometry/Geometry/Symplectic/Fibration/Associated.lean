@@ -909,7 +909,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
                 p).toContinuousLinearMap +
             (ContinuousLinearMap.toSpanSingleton ℝ
               (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
-              (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm (α.val p.1)).comp
+              ((RoughForm.evalL α.val p.1).comp
                 ((ContinuousLinearMap.fst ℝ _ _).comp
                   (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                     p).toContinuousLinearMap))) +
@@ -927,7 +927,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
   · -- The two arguments of `σ_v`.
     congr 1
     ext i
-    fin_cases i <;> simp [Matrix.vec_single_eq_const, smul_circleLieGeneratorModel,
+    fin_cases i <;> simp [smul_circleLieGeneratorModel,
       fundamentalVectorField_smul]
   · -- The curvature term.
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,

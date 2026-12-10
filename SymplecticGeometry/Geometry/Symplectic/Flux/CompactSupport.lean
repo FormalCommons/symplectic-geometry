@@ -317,8 +317,7 @@ theorem exists_interior_velocity_eq_add_mextDeriv (hσ : SmoothTwoForm.IsSymplec
       filter_upwards [hC.isClosed.isOpen_compl.mem_nhds hy.2] with z hz
       exact hGC (z, t) hz
     rw [hΩval, Pi.add_apply, hβL t y hy.1, zero_add]
-    exact mextDeriv_ofFunction_apply_eq_zero_iff.2 (by
-      rw [hGy.mfderiv_eq, mfderiv_const, ContinuousLinearMap.comp_zero])
+    exact mextDeriv_ofFunction_eq_zero_of_eventuallyEq_const hGy
   obtain ⟨Φ, hint, hpres, hfix⟩ := exists_interior_velocity_eq hσ hΩd (hL.union hC) hΩL
   exact ⟨Φ, fun t ↦ (hint t).trans (hΩval t), hpres, hfix⟩
 

@@ -165,8 +165,8 @@ def powerConnectionForm (b x : B) :
     PowerBundle P k x →L[ℝ] TangentSpace IB x →L[ℝ] PowerBundle P k x :=
   ContinuousLinearMap.smulRightL ℝ ℝ ℂ (TangentSpace IB x) (PowerBundle P k x)
     ((Complex.I * k) • Complex.ofRealCLM.comp
-      ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB x) ℝ (0 : Fin 1)).symm
-        (TauCeti.mpullback IB (IB.prod (𝓡 1)) (preferredSection Circle P b) α.val x)))
+      (RoughForm.evalL (TauCeti.mpullback IB (IB.prod (𝓡 1)) (preferredSection Circle P b) α.val)
+        x))
 
 /-- `powerConnectionForm α k b x w` sends `v` to `(i k (σ_b^* α)_x v) • w`. -/
 @[simp]

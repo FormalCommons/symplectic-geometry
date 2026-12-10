@@ -133,13 +133,12 @@ theorem sum_fintsupport_mextDeriv_ofFunction_comp [IsManifold IX 1 X] (hb : Cont
     funext y
     ext v
     simp [Finset.sum_apply]
-  have hone : ∀ᶠ y in 𝓝 x, (∑ i ∈ ρ.fintsupport (b x), ρ i ∘ b) y = (0 : X → ℝ) y + 1 := by
+  have hone : (∑ i ∈ ρ.fintsupport (b x), ρ i ∘ b) =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
     filter_upwards [hb.continuous.continuousAt.eventually
       (ρ.eventually_finsupport_subset (b x))] with y hy
     simpa [Finset.sum_apply] using ρ.sum_finsupport' (x₀ := b y) (mem_univ _) hy
   rw [← Finset.sum_apply, ← mextDeriv_sum _ _ hsmooth, hsum,
-    mextDeriv_ofFunction_eq_of_eventuallyEq_add_const hone, mextDeriv_ofFunction_zero,
-    Pi.zero_apply]
+    mextDeriv_ofFunction_eq_zero_of_eventuallyEq_const hone]
 
 end SmoothPartitionOfUnity
 

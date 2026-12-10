@@ -167,15 +167,14 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
       ((ContinuousLinearMap.toSpanSingleton ℝ
         (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator
           (((𝒜).trivAt b) x).2)).comp
-      (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm
-        (α.val (preferredSection Circle P b (((𝒜).trivAt b) x).1))).comp
+      ((RoughForm.evalL α.val (preferredSection Circle P b (((𝒜).trivAt b) x).1)).comp
         (mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b)
           (((𝒜).trivAt b) x).1))).toLinearMap, fun X Y ↦ ?_⟩
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
     TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
     ← SmoothForm.bilinFormAt_apply, ← SmoothForm.bilinFormAt_apply]
   refine (smul_associatedForm_add_apply_mfderiv_symm hμ hσG hα c β hx X Y).trans ?_
-  congr 3 <;> simp [Matrix.vec_single_eq_const]
+  congr 3 <;> simp
 
 end SymplecticGeometry
 

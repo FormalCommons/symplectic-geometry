@@ -582,9 +582,8 @@ theorem exists_mpullback_sub_eq_mextDerivₗ_of_partialDiffeomorph [IsManifold I
     have hnhds := hC.isOpen_compl.mem_nhds fun h ↦ hx (image_mono hCW h)
     have hid : (Φ : M' → M') =ᶠ[𝓝 x] id := eventually_of_mem hnhds hΦ
     rw [hid.mpullback_apply_eq_self, sub_self,
-      mextDeriv_ofFunction_eq_of_eventuallyEq_add_const (g := 0) (c := 0)
-        (eventually_of_mem hnhds fun y hy ↦ by simp [hK₀C y hy]),
-      mextDeriv_ofFunction_zero, Pi.zero_apply]
+      mextDeriv_ofFunction_eq_zero_of_eventuallyEq_const (r := 0)
+        (eventually_of_mem hnhds fun y hy ↦ by simp [hK₀C y hy])]
 
 end TauCeti.SmoothForm
 
