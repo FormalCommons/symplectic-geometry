@@ -753,6 +753,9 @@ zero set `Z_k = {x | s k x = 0}`, with no cell of dimension less than `dim M / 2
 equivalence `h` with `h (j z) = z`. So `M` is, up to homotopy, `Z_k` with cells of dimension at
 least `dim M / 2` attached.
 
+Auroux's Proposition 2 [Auroux1997] is stated for sections whose covariant derivatives are
+bounded; here asymptotic holomorphy bounds the jets of the readings of `s k` in the charts `D`.
+
 Milestone: *Lefschetz connectivity of asymptotically holomorphic hypersurfaces*. -/
 theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Boundaryless]
     [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
