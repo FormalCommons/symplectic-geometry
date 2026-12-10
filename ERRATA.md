@@ -1388,19 +1388,20 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   says that every such bundle is diffeomorphic over $B$ to exactly one of
   `S × OnePoint ℂ` and the fixed model `ruledSurface S`. That a bundle
   whose total space is orientable has such an atlas, which is the other
-  reading of the word, is not proved. The second statement,
-  `exists_diffeomorph_prod_iff_even_chernNumber`, is stated for the bundle
-  of unitary frames of a smooth Hermitian line bundle $V$, with the first
-  Chern number of $V$ as the Euler number, and not for an arbitrary smooth
-  principal `Circle`-bundle: the library does not show that every
-  principal circle bundle is such a frame bundle. The plan's word
-  "orientable" can be read the library's way, since the milestone's name
-  speaks of oriented bundles. No reading of the plan restricts the parity
-  criterion to frame bundles: that half is narrower than the plan until
-  #16329 proves it for every principal circle bundle.
+  reading of the word, is not proved. The plan's word "orientable" can be
+  read the library's way, since the milestone's name speaks of oriented
+  bundles. The parity criterion,
+  `exists_diffeomorph_prod_iff_even_chernNumber_powerBundle`, holds for
+  every smooth principal `Circle`-bundle $P$; it takes as Euler number of
+  $P$ the first Chern number of the line bundle `PowerBundle P 1`, that
+  is $P\times_{S^1}\mathbb C$ for the weight-one character. Conventions
+  for the Euler number differ by a sign, which does not change its
+  parity. The library proves it only for smooth bundles, and does not
+  show that a topological principal circle bundle has a smooth structure.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was read in no
   copy.
-- **Issue:** #16184; the gap in the parity criterion is #16329.
+- **Issue:** #16184; the parity criterion for every principal circle
+  bundle is #16329.
 
 ### Real first Chern classes are Chern–Weil de Rham classes
 
