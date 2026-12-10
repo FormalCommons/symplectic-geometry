@@ -16954,13 +16954,19 @@ does not apply to it (*Volume*, under *The comparison inside the
 handle*).
 
 *What row 20 needs of one step, and the route of #14128 (#14209).*
-The book was not at hand for this paragraph either. The numbers
+For #16225, item 1 below was compared with the authors' version of the
+book (`stein105.pdf`); the rest of this paragraph was not compared with
+the book. The numbers
 Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
-#14209. The book was not at hand for #14128 either. The route that
+#14209. That comment credits the scaled top of Proposition 13.12 (i)
+to Corollary 12.3 (iii), which the book's proof does not cite (item 1):
+the misattribution is the comment's, not an error of the book. The book
+was not at hand for #14128 either. The route that
 #14128 takes rests on none of these four (*Lemma 12.7 (i)* below). No
-difference between the book and the other three has been shown, so
+difference between the book and the comment's account of the other
+results has been shown, so
 `ERRATA.md` has no entry for them. Lemma 12.7 (i), read with one
 constant on both ends, is false: see the entry *Cieliebak–Eliashberg's
 Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`.
