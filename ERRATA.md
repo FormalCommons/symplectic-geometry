@@ -371,6 +371,40 @@ Each entry has this form:
   two pages disagree.
 - **Issue:** #16190.
 
+## auxiliary/smooth-primitives.md
+
+**Sources not read:** BottTu1982, McDuffSalamon2017, Weil1952.
+
+### Weil's convex covers only on compact manifolds, as contractible covers
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/smooth-primitives.md`, *Smooth families of
+  primitives*, where the page gets a finite good cover of a closed manifold
+  from Weil's construction [Weil1952, §1, pp. 120–122]; and
+  `SymplecticGeometry.hasFiniteGoodCover_of_compactSpace`
+  (`Geometry/Manifold/DeRham/GoodCover/Compact.lean`), whose module
+  docstring credits that construction.
+- **Difference:** as the page reports it, Weil's result holds on every
+  paracompact manifold: its open sets have compact closures, form a
+  locally finite family, and each nonempty finite intersection of them is
+  diffeomorphic to a convex open subset of $\mathbb{R}^n$. The
+  library proves only the compact case, for a compact Hausdorff
+  boundaryless manifold modelled on a finite-dimensional space, and its
+  conclusion, `HasFiniteGoodCover I M`, says only that each nonempty
+  intersection of members of a finite cover is smoothly contractible
+  (`SymplecticGeometry.IsSmoothlyContractible`), not that it is
+  diffeomorphic to a convex or star-shaped open set. Its proof does carry
+  each such intersection onto a convex set in a chart, but no statement
+  records it. Neither the library nor `design/smooth-families.md` has the
+  noncompact case or the convex charts. The milestone does not need them:
+  `SymplecticGeometry.exists_primitiveMap_of_hasFiniteGoodCover` assumes
+  only `HasFiniteGoodCover I M`, which every good cover in the page's sense
+  satisfies, through the straight-line contractions of its star-shaped
+  sets, and the page applies Weil's result only to closed manifolds.
+- **Compared with:** the page's account of Weil1952; the article itself
+  was not read.
+- **Issue:** #16191.
+
 ## atlas/almost-complex-structures.md
 
 **Sources not read:** Chern1955, McDuffSalamon2017.
