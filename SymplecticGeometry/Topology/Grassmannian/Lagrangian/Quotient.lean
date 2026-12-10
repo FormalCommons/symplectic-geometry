@@ -9,8 +9,8 @@ public import TauCeti.Analysis.InnerProductSpace.Projection.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
 public import TauCeti.Topology.Algebra.GroupAction.Transitive
-public import TauCeti.Topology.Homeomorph.Quotient
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
+import TauCeti.Topology.Algebra.Group.Quotient.Basic
 
 /-!
 # The Lagrangian Grassmannian as the homogeneous space `U(n)/O(n)`
@@ -98,14 +98,14 @@ induces a homeomorphism from the quotient of `U(n)` by the real orthogonal subgr
 the space of Lagrangian subspaces of `StdSpace ι`. -/
 noncomputable def quotientHomeomorph :
     unitaryGroup ι ℂ ⧸ UnitaryGroup.realSubgroup ι ≃ₜ ℒ ι :=
-  (Homeomorph.Quotient.congrRight fun _ _ ↦ by rw [stabilizer_horizontal]).trans
+  (Subgroup.quotientHomeomorphOfEq (stabilizer_horizontal (ι := ι)).symm).trans
     (quotientStabilizerHomeomorph _ (horizontal ι)
       (continuous_unitaryFrame.congr unitaryFrame_def))
 
 @[simp]
 theorem quotientHomeomorph_mk (U : unitaryGroup ι ℂ) :
     quotientHomeomorph ι (QuotientGroup.mk U) = unitaryFrame U := by
-  rw [quotientHomeomorph, Homeomorph.trans_apply, Homeomorph.Quotient.congrRight_mk,
+  rw [quotientHomeomorph, Homeomorph.trans_apply, Subgroup.quotientHomeomorphOfEq_mk,
     quotientStabilizerHomeomorph_mk, unitaryFrame_def]
 
 /-- The unitary frame map is an open quotient map: it is the quotient map `U(n) → U(n)/O(n)`

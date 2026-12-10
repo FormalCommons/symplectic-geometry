@@ -128,10 +128,10 @@ theorem locallyIntegrableOn_iUnion_of_isOpen {X ε ι : Type*} [MeasurableSpace 
     [TopologicalSpace X] [TopologicalSpace ε] [ContinuousENorm ε] {μ : Measure X} {f : X → ε}
     {s : ι → Set X} (hs : ∀ i, IsOpen (s i)) :
     LocallyIntegrableOn f (⋃ i, s i) μ ↔ ∀ i, LocallyIntegrableOn f (s i) μ := by
-  refine ⟨fun h i ↦ h.mono_set (subset_iUnion s i), fun h y hy ↦ ?_⟩
+  refine ⟨fun h i ↦ h.mono_set (subset_iUnion s i), fun h ↦
+    locallyIntegrableOn_of_forall_exists_mem_nhdsWithin fun y hy ↦ ?_⟩
   obtain ⟨i, hi⟩ := mem_iUnion.1 hy
-  rw [(isOpen_iUnion hs).nhdsWithin_eq hy, ← (hs i).nhdsWithin_eq hi]
-  exact h i y hi
+  exact ⟨s i, mem_nhdsWithin_of_mem_nhds ((hs i).mem_nhds hi), h i⟩
 
 end MeasureTheory
 
