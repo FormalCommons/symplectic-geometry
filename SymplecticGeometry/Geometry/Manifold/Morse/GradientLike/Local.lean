@@ -104,7 +104,8 @@ neighbourhood `K` of `Φ y`, and the gluing by
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §9.3 (the gradient-like condition (9.9)), and the proof of Lemma 12.9 (convex combinations of
+  §9.3 (the gradient-like condition (9.9), with a constant `δ` where `IsGradientLike` allows a
+  positive continuous function), and the proof of Lemma 12.9 (convex combinations of
   fields)
 -/
 

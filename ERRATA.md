@@ -605,7 +605,8 @@ Each entry has this form:
   credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
   `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
   credit for the top class and for $c_1$, and `Tensor.lean` and `Core.lean`
-  there credit for $c_1$ of a tensor product of line bundles;
+  there credit for $c_1$ of a tensor product of line bundles; Milnor–Stasheff,
+  §16, which `Newton.lean` there credits for the Newton classes $s_j$;
   *The bases* in `design/chern-classes.md`.
 - **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
   bundle over a paracompact base (the standing convention of his Chapter 3),
@@ -653,6 +654,15 @@ Each entry has this form:
   `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
   `[CompactSpace B]` too, since they rest on `chernClass_congr` and
   `SymplecticGeometry.Bundle.chernClass_trivial` above.
+  The Newton classes $s_j$ of `Newton.lean`, whose account in Milnor–Stasheff
+  takes no compact base, are defined over every base too, and over every
+  base $s_0$ is the rank (`newtonClass_zero`), $s_j(L)=c_1(L)^j$ for a line
+  bundle (`newtonClass_of_finrank_eq_one`) and Newton's identity holds
+  (`newtonClass_eq_of_cup_eq_zero`); but naturality and invariance
+  (`newtonClass_pullback`, `newtonClass_congr`), the vanishing on a trivial
+  bundle (`newtonClass_trivial`) and additivity on direct sums
+  (`newtonClass_prod`) assume `[CompactSpace B]`, since they rest on the
+  results on Chern classes above.
   That the properties of Theorem 3.2 determine the classes is neither in
   the library nor in `design/chern-classes.md`. The design takes compact
   bases because every base of *Projective hypersurfaces* is compact, and
@@ -663,11 +673,11 @@ Each entry has this form:
   Theorem 4D.1, in the free copy on its author's web page, which has no key
   in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
   which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
-  `Core.lean` cite, and
+  `Core.lean` cite; Milnor–Stasheff, §16, which `Newton.lean` cites; and
   [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
   `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
   `Tensor.lean` cite.
-- **Issue:** #16213, #16393.
+- **Issue:** #16213, #16393, #16553.
 
 ### Euler number of the tangent bundle in positive dimension only
 
