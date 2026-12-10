@@ -25,6 +25,7 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeForm.Measure
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.Lp.Restriction
 import TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
+import TauCeti.MeasureTheory.Function.Holder
 import TauCeti.MeasureTheory.Integral.ContinuousMap
 import TauCeti.Topology.Algebra.Support
 import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
@@ -906,7 +907,7 @@ theorem inner_ofSmooth_eq_integral_localize [T2Space M] {ι : Type*} [Fintype ι
       (E [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (e.coord p)
   let G (p : Fin (Module.finrank ℝ (E [⋀^Fin k]→L[ℝ] ℝ))) (y : E) : ℝ :=
     D y * ψ.formInnerInChart y (e p) (β.localize ψ χ y)
-  have hGm (p) : MemLp (G p) 2 volume := by
+  have hGm (p) (q : ENNReal) : MemLp (G p) q volume := by
     refine Continuous.memLp_of_hasCompactSupport ?_ ?_
     · refine ContinuousOn.continuous_of_tsupport_subset ?_ ψ.open_target
         ((closure_mono (Function.support_subset_iff'.2 fun y hy ↦ by
@@ -914,31 +915,23 @@ theorem inner_ofSmooth_eq_integral_localize [T2Space M] {ι : Type*} [Fintype ι
       exact ((contDiffOn_const.mul (ψ.contDiffOn_riemannianJacobian_symm b (by simp))).mul
         (ψ.contDiffOn_formInnerInChart subset_rfl contDiffOn_const hβl.contDiffOn)).continuousOn
     · exact hβc.mono_of_eq_zero fun y hy ↦ by simp [G, hy]
-  let B := ContinuousLinearMap.mul ℝ ℝ
+  let T (p : Fin (Module.finrank ℝ (E [⋀^Fin k]→L[ℝ] ℝ))) : L2Form I M k →L[ℝ] Lp ℝ 2 volume :=
+    (L p).compLpL 2 volume ∘L localize ψ χ hχ
   have key (v : L2Form I M k) : ∫ y, D y * ψ.formInnerInChart y (localize ψ χ hχ v y)
-      (β.localize ψ χ y) =
-        ∑ p, B.lpPairing volume 2 2 ((L p).compLp (localize ψ χ hχ v)) (hGm p).toLp := by
-    have hint (p) : Integrable (fun y ↦ L p (localize ψ χ hχ v y) * G p y) volume :=
-      ((L p).comp_memLp' (Lp.memLp _)).integrable_mul (hGm p)
-    simp_rw [ContinuousLinearMap.lpPairing_eq_integral]
-    rw [← integral_finsetSum _ fun p _ ↦ (hint p).congr ?_]
-    · refine integral_congr_ae ?_
-      filter_upwards [ae_all_iff.2 fun p ↦ (L p).coeFn_compLp (localize ψ χ hχ v),
-        ae_all_iff.2 fun p ↦ (hGm p).coeFn_toLp] with y h1 h2
-      simp only [B, ContinuousLinearMap.mul_apply', h1, h2, G, L,
-        LinearMap.coe_toContinuousLinearMap',
-        Module.Basis.coord_apply]
-      conv_lhs => rw [← e.sum_repr (localize ψ χ hχ v y)]
-      simp only [map_sum, map_smul, _root_.sum_apply, _root_.smul_apply, smul_eq_mul,
-        Finset.mul_sum]
-      exact Finset.sum_congr rfl fun p _ ↦ by ring
-    · filter_upwards [(L p).coeFn_compLp (localize ψ χ hχ v), (hGm p).coeFn_toLp]
-        with y h1 h2
-      simp [B, h1, h2]
+      (β.localize ψ χ y) = ∑ p, ∫ y, T p v y * G p y := by
+    rw [← integral_finsetSum (f := fun p y ↦ T p v y * G p y) _
+      fun p _ ↦ (Lp.memLp (T p v)).integrable_mul (hGm p 2)]
+    refine integral_congr_ae ?_
+    filter_upwards [ae_all_iff.2 fun p ↦ (L p).coeFn_compLpL (localize ψ χ hχ v)] with y h1
+    simp only [T, ContinuousLinearMap.comp_apply, h1, G, L,
+      LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply]
+    conv_lhs => rw [← e.sum_repr (localize ψ χ hχ v y)]
+    simp only [map_sum, map_smul, _root_.sum_apply, _root_.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun p _ ↦ by ring
   rw [key u]
   refine induction_on u (isClosed_eq (continuous_id.inner continuous_const)
-    (continuous_finsetSum _ fun p _ ↦ ((B.lpPairing volume 2 2).flip (hGm p).toLp).continuous.comp
-      (((L p).compLpL 2 volume).continuous.comp (localize ψ χ hχ).continuous))) fun α ↦ ?_
+    (continuous_finsetSum _ fun p _ ↦ (T p).continuous_integral_apply_mul (hGm p _))) fun α ↦ ?_
   borelize M
   rw [← key, inner_ofSmooth_eq_integral,
     integral_alternatingFormInner_eq_integral_formInnerInChart ψ b hχ hβ]
