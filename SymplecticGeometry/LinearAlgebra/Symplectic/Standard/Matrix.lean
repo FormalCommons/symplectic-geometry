@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic
 import TauCeti.LinearAlgebra.Matrix.Symmetric
+import TauCeti.Data.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import TauCeti.LinearAlgebra.Matrix.SesquilinearForm
 
@@ -109,10 +110,8 @@ theorem stdForm_toEuclideanLin_toEuclideanLin {κ μ : Type*} [Fintype κ] [Deci
       u.ofLp ⬝ᵥ ((Aᵀ * -J ι ℝ * B) *ᵥ v.ofLp) := by
   have h := stdForm_apply_toEuclideanLin 1 (toEuclideanLin A u) (toEuclideanLin B v)
   rw [toLpLin_one, LinearMap.id_apply, Matrix.mul_one] at h
-  rw [h]
+  rw [h, dotProduct_transpose_mul_mul_mulVec]
   simp only [toLpLin_apply]
-  rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec u.ofLp,
-    vecMul_transpose]
 
 /-- A real matrix `A` indexed by `ι ⊕ ι` is symplectic, `Aᵀ J A = J`, if and only if its map
 `Matrix.toEuclideanLin A` preserves the standard symplectic form:
