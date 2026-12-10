@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Basic
+import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Derivative
 import TauCeti.Topology.Algebra.Module.Determinant
 
@@ -43,7 +43,7 @@ complex linear, carries it to the complex orientation of `G`
 (`LinearEquiv.map_complexOrientation`; the two steps together are
 `TauCeti.map_orientationAt_reindex_complexManifoldOrientation`). That is how the complex-linear
 trivialization `e` reads the orientation of every fibre
-(`TauCeti.VectorBundleOrientation.mapOrientation_complex_of_isLinear`, a form of
+(Tau Ceti's `TauCeti.VectorBundleOrientation.mapOrientation_complex`, a form of
 `Bundle.Trivialization.mapOrientation_complexOrientation`). In this chart the section has
 derivative `A ∘ A⁻¹ = id` at the image of `z`, of determinant `1`.
 
@@ -131,7 +131,7 @@ theorem sectionIndex_eq_one_of_complexLinear {r : ℕ} (hE : finrank ℂ E = r +
   -- The trivialization `e` reads the orientation of every fibre as `ω`.
   have ho : ∀ x (hx : x ∈ e.baseSet), e.mapOrientation (Fin (2 * r + 1 + 1)) hx (oV x) = ω := by
     intro x hx
-    rw [reindex_apply, Trivialization.mapOrientation_reindex, mapOrientation_complex_of_isLinear]
+    rw [reindex_apply, Trivialization.mapOrientation_reindex, mapOrientation_complex]
   -- The chart `φ` carries the local orientation of `M` at `z` to the one selected by `ω`.
   have hω := map_orientationAt_complexManifoldOrientationOfFinrank hE
     (by rw [← A.toLinearEquiv.finrank_eq, hE]) A z

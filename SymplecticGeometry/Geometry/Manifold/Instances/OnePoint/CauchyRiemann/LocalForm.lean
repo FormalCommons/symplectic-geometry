@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Isothermal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroOnePart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Basic
 import TauCeti.Analysis.Complex.Wirtinger.Similarity.Basic
 import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Holomorphic
 import TauCeti.Topology.DiscreteSubset
@@ -91,7 +90,7 @@ scalar and its continuity, adapts Tau Ceti's `TauCeti.expReGauge` and
 `TauCeti.expReTrivialization`. Multiplication by a nonzero complex number is complex linear, so
 this trivialization still reads the canonical orientation of the fibres
 (`TauCeti.VectorBundleOrientation.complex`) as that of `ℂ`
-(`TauCeti.VectorBundleOrientation.mapOrientation_complex_of_isLinear`). These are the local
+(`TauCeti.VectorBundleOrientation.mapOrientation_complex`). These are the local
 hypotheses of
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_analyticOrderNatAt`
 at a zero of the section, apart from the orientation of the chart. That the chart also carries
@@ -457,7 +456,7 @@ theorem exists_trivialization_analyticAt_of_mem_twistOneKernel {s : OnePoint ℂ
     have hr : ψ.toPartialEquiv (ψ.symm.toPartialEquiv w) = w := ψ.right_inv hw
     rw [hr, mul_comm]
   · rw [VectorBundleOrientation.reindex_apply, Trivialization.mapOrientation_reindex,
-      VectorBundleOrientation.mapOrientation_complex_of_isLinear e hx]
+      VectorBundleOrientation.mapOrientation_complex _ _ e hx]
   · rw [Trivialization.transFiberwiseLinear_apply]
     simp [e₁, e₀, m, mul_comm]
 
