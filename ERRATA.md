@@ -167,6 +167,52 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+### Real first Chern classes are Chern–Weil de Rham classes
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, its convention that real
+  cohomology is de Rham cohomology, and *Chern class criterion for
+  compatible symplectic forms*, which uses the first Chern classes of $TF$
+  and of the vertical bundle only through their images in real cohomology.
+- **Difference:** the page takes the image of the integral first Chern class
+  in real cohomology and reads it as a de Rham class. The library does not
+  define its real first Chern class as the image of the integral one: it
+  defines it directly as a de Rham class by Chern–Weil. For a principal
+  circle bundle it is $-(2\pi)^{-1}$ times the class of the curvature
+  of any connection form (`SymplecticGeometry.realFirstChernClass`), and
+  for a symplectic vector bundle it is the class of the complex bundle given
+  by a tamed complex structure
+  (`SymplecticGeometry.Bundle.ContMDiffTwoForm.IsNondegenerate.realFirstChernClass`).
+  The vertical class of the milestone is
+  `TauCeti.MapFiber.Atlas.realFirstChernClass_vertical`. The library proves
+  that this class agrees with the integral one in two cases only: over a
+  closed oriented surface, where the integral of the Chern–Weil form is the
+  first Chern number (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`),
+  and for Hermitian line bundles pulled back from
+  `Projectivization.twistCore 1` along smooth maps
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
+  second identity has a sign: Tau Ceti's de Rham homomorphism
+  `TauCeti.deRhamHom` sends the Chern–Weil class to **minus** the real
+  image of the Euler class `TauCeti.complexEulerClass`, which for a line
+  bundle is its first Chern class
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  sign comes from Tau Ceti's comparison of de Rham integration with
+  singular cohomology, not from the Chern–Weil class: over a closed surface
+  with an orientation $o$, its integral for $o$ is the first Chern number
+  for the homological orientation of $o$. So a statement of the page in real
+  cohomology is the library's statement for de Rham classes, with the
+  Chern–Weil class in place of $c_1$; where a statement passes to singular
+  cohomology through `TauCeti.deRhamHom`, the page's real image of $c_1$
+  is minus the image of the Chern–Weil class.
+  `DESIGN.md` gives the reason for the choice (*Departures from the plan's
+  advice*, *Real Chern classes*): the Chern–Weil class is defined over every
+  Hausdorff $\sigma$-compact base and comes with a curvature form that
+  represents it.
+- **Compared with:** the plan alone.
+- **Issue:** #16167.
+
 ## atlas/constructing-symplectic-manifolds.md
 
 ### Giroux's Lemma 12 does not reach the compactification
