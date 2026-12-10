@@ -27,9 +27,12 @@ realifications of the invertible complex `n × n` matrices; so the complex struc
 are the points of `GL(2n, ℝ) / GL(n, ℂ)`.
 
 A complex structure is *positively oriented* (`SymplecticGeometry.IsPositivelyOriented`) if it is
-`g • J₀` for a matrix `g` of positive determinant. This agrees with the orientation condition of
-McDuff–Salamon: these are exactly the structures whose adapted bases `(v₁, J v₁, …, vₙ, J vₙ)`
-induce the symplectic orientation of `ω₀` (Tau Ceti's `TauCeti.SymplecticForm.orientation`).
+`g • J₀` for a matrix `g` of positive determinant. Equivalently, its adapted bases, listed in
+the interleaved order `(v₁, J v₁, …, vₙ, J vₙ)`, induce the symplectic orientation of `ω₀`
+(Tau Ceti's `TauCeti.SymplecticForm.orientation`). This is how the library reads the standard
+orientation of `ℝ²ⁿ` and the compatibility of a complex structure with it; the entry of
+`ERRATA.md` on the standard orientation compares it with the block order
+`(v₁, …, vₙ, J v₁, …, J vₙ)` taken with the coordinate orientation.
 
 ## Main definitions
 

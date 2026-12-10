@@ -70,6 +70,10 @@ of it (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`).
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   Exercise 6.5.1.
+
+Of that exercise, `exists_trivialization_skeleton_one` proves only one implication, from the
+hypothesis of symplectic trivializations along all loops rather than from the holonomy condition;
+see `ERRATA.md`.
 -/
 
 public section
@@ -263,7 +267,11 @@ loop of `B` has a symplectic trivialization along it, and let `f : Realization K
 triangulation of `B`, not necessarily smooth. Then there are a smooth trivialization `Φ` of
 `proj` whose coordinate changes with the charts of `A` preserve `σ`, and a path-connected open
 set `U` inside its base set that contains the image under `f` of the realization of the
-1-skeleton of `K`. -/
+1-skeleton of `K`.
+
+This is a part of [McDuffSalamon2017], Exercise 6.5.1, from a different hypothesis: it assumes
+trivializations along all loops instead of the holonomy condition, and proves nothing of the
+converse or of the case of the circle (see `ERRATA.md`). -/
 theorem exists_trivialization_skeleton_one [CompactSpace B] [ConnectedSpace B]
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hS : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
