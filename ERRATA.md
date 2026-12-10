@@ -2011,6 +2011,126 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Cieliebak–Eliashberg's Weinstein homotopies with a single regular barrier
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §11.6, Definition 11.19 and the
+  definition of simple and composed Morse homotopies after it (author
+  version, p. 246), with Definition 11.5; the notion of homotopy in
+  Theorem 1.1 (a) and in *Passage between Stein and Weinstein structures*
+  in `atlas/constructing-symplectic-manifolds.md`, whose notes for
+  formalizers point to these places.
+- **Difference:** on a manifold, the book calls a family of functions
+  $\varphi_t$ a simple Morse homotopy when smooth functions
+  $c_1 < c_2 < \cdots$ on $[0,1]$ exist with $c_k(t)$ a regular value of
+  $\varphi_t$ and $\bigcup_k\{\varphi_t \le c_k(t)\} = V$, and a Morse
+  homotopy when it is a composition of finitely many simple ones; a
+  Weinstein homotopy is a smooth family of Weinstein structures whose
+  functions form a Morse homotopy, and Liouville homotopies (Definition
+  11.5) are composed of simple ones in the same way. Figure 11.1 shows a
+  composition of two simple homotopies that is not simple. So the book's
+  relation of being Weinstein homotopic is transitive. The library's
+  `IsWeinsteinHomotopy` (`Geometry/Symplectic/Weinstein/Homotopy.lean`)
+  asks for one sequence of levels on all of $[0,1]$
+  (`IsRegularBarrier`, with $c_k \to \infty$ uniformly, which for
+  exhausting functions is the book's union condition): it is the book's
+  simple case. `AreWeinsteinHomotopic` means joined by one such homotopy.
+  It is reflexive and symmetric, and two homotopies concatenate by
+  `IsWeinsteinHomotopy.trans` and
+  `IsWeinsteinHomotopy.areWeinsteinHomotopic_trans` only when their
+  barriers agree at the seam; the library does not claim that the
+  relation is transitive.
+
+  On a manifold, the two notions ask the same of the critical points of
+  each member: the book's formulation by exhaustions asks of each
+  $\varphi_t$ only that its critical points be Morse or birth–death, and
+  the library's `IsWeinsteinHomotopy` asks that each member be an
+  `IsWeinsteinStructure`, whose function is generalized Morse (see the
+  module docstring of `Geometry/Symplectic/Weinstein/Basic.lean` and
+  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*). The
+  finitely many separated birth–death times of Smale homotopies
+  (Definition 9.32) are asked only on a cobordism; at most, the
+  description of a simple homotopy through Smale homotopies could be
+  read as such a condition on each piece between two consecutive levels.
+  The members differ instead in the gradient-like condition: each member
+  of a homotopy of the book satisfies (9.9) with a constant $\delta$,
+  while `IsGradientLike` lets $\delta$ be a positive continuous function,
+  as *Cieliebak–Eliashberg's gradient-like condition with a constant*
+  says. So neither notion contains the other: the book's has several
+  barriers where the library's has one, and the library's allows members
+  that meet (9.9) with no constant $\delta$. A library homotopy whose
+  members all satisfy (9.9) with a constant $\delta$, for instance one
+  whose members each have finitely many critical points, is a Weinstein
+  homotopy of the book, and a Weinstein homotopy of the book is a chain
+  of finitely many library homotopies, each starting where the one
+  before ends. The milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`) concludes that a
+  homotopy exists in the library's sense, so its conclusion is not
+  comparable with the book's.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Theorem 1.1, Definition 9.32,
+  Definition 11.5, §11.6 with Definition 11.19, the paragraph after it and
+  Figure 11.1.
+- **Issue:** #16361.
+
+### Cieliebak–Eliashberg's gradient-like condition with a constant
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
+  11.10, with the definition of a Weinstein structure in the introduction
+  (p. 4); for the Weinstein structures of *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
+  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
+  metric and some constant $\delta > 0$. The library's `IsGradientLike`
+  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
+  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
+  positive continuous function. The book's condition implies the
+  library's. The converse holds on a compact set, where $\delta$ has a
+  positive minimum, and away from the zeros of $X$, where the metric
+  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
+  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
+  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
+  combinations of metrics, since $|d\varphi|^2$ is a convex function of
+  the metric. So the two agree for Weinstein domains (the field points
+  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
+  and for Weinstein structures with finitely many critical points. They
+  differ near infinitely many zeros: on the disjoint union of planes
+  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
+  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
+  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
+  condition, with $\delta$ constant on each plane, but no metric gives a
+  constant: at the zero of the $k$-th plane, averaging the linearized
+  inequality over the unit circle bounds $\delta$ by a multiple of
+  $1/k$. (The example is disconnected; a connected one was not
+  checked.) Of the milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
+  takes a Weinstein structure in the library's sense, so it assumes less
+  than the book, but the members of its homotopy are also Weinstein
+  structures only in that sense. The first half concludes only the
+  library's condition, although $X_\psi$ is the gradient of $\psi$ for
+  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
+  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
+  introduction's definition are those of the library: an exhausting
+  function is a proper one bounded below; birth–death points are the
+  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function*; and for a domain, `IsWeinsteinDomain` asks that the
+  function be constant on the boundary and below that value inside, with
+  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
+  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
+  the upper boundary, and the inequality inside because the function has
+  no interior maximum in positive dimension, a zero of a Liouville field
+  having index at most half the dimension (Lemma 11.13 (a)).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
+  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
+  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
+  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
+  cites, was read in no copy.
+- **Issue:** #16361.
+
 ### Donaldson's hypersurfaces on connected manifolds of dimension at least four
 
 - **Kind:** `difference`.
@@ -3400,6 +3520,34 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §12.1, Lemma 12.1 (i), Remark
+  12.2 (a) and Corollary 12.3 (i); the library uses the rescaling in its
+  route to *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`, which no milestone states.
+- **Difference:** for a Weinstein cobordism with Liouville form
+  $\lambda$ and field $X$, Lemma 12.1 (i) says that $f\lambda$ defines a
+  Weinstein structure with the same function exactly when $f > 0$ and
+  $f + df(X) > 0$, with Liouville field $(f/(f + df(X)))X$; by Remark
+  12.2 (a) the same holds on a Weinstein manifold when the new field is
+  also complete, which is automatic when $df(X) \ge 0$. Corollary 12.3
+  (i) joins $\lambda$ to $f\lambda$ by the forms $(1 - t + tf)\lambda$
+  under the same condition. In `Geometry/Symplectic/Weinstein/Rescale.lean`,
+  `IsWeinsteinStructure.rescale`,
+  `isWeinsteinStructure_rescale_of_isCompleteVectorField` and the
+  homotopy `IsWeinsteinStructure.isWeinsteinHomotopy_rescale` ask
+  $dh(X) \ge 0$ of the factor $h > 0$ in place of $h + dh(X) > 0$, and
+  give only the implication from the condition to a Weinstein structure;
+  the converse is not stated. The library's route rescales only by
+  factors that grow along the field, such as $\exp\circ f$, so it needs
+  no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
+  12.3 with their proofs.
+- **Issue:** #16361.
 
 ### The constant term of Q in the proof of Proposition 4.33
 
