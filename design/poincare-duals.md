@@ -330,23 +330,23 @@ With `hf : IsClosed (range f)` and a normalized tube `Φ` with open image
 
 - `TauCeti.SmoothEmbedding.tubePairIso f hn hdim Φ hΦ` (`hΦ`: `Φ` is `f` on the zero
   section): the isomorphism of pairs
-  $(\nu,\nu\setminus Z)\cong(W,W\setminus Z)$, and
-  `relDualClassOf f hn hdim hf u`, for `u` in $H^n(\nu,\nu\setminus Z;R,k,M)$:
-  the class of $H^n(X,X\setminus Z)$ corresponding to `u` under this
-  isomorphism and the excision isomorphism
-  $H^n(X,X\setminus Z)\cong H^n(W,W\setminus Z)$ of Tau Ceti's
-  `TopPair.isIso_singularCohomologyMap_excisionMap_of_isClosed_subset`, through the tube chosen by
-  `exists_isNormalizedTube_subset` with `O = univ`; `dualClassOf f hn hdim hf u`,
-  its image in $H^n(X)$.
+  $(\nu,\nu\setminus Z)\cong(W,W\setminus Z)$.
+- `relDualClassOf f hn hdim hf u`, for `u` in $H^n(\nu,\nu\setminus Z;R,k,M)$:
+  the image of `u` under the inverse of Tau Ceti's
+  `TauCeti.tubeCohomologyIso` $H^n(X,X\setminus Z)\cong H^n(\nu,\nu\setminus Z)$ for the
+  open embedding `f.tubeMap hn hdim Φ` of the tube chosen by
+  `exists_isNormalizedTube_subset` with `O = univ`;
+  `dualClassOf f hn hdim hf u`, its image in $H^n(X)$, defined as
+  `TauCeti.tubeExtension` of `u`.
 - `relDualClass f hn hdim hf o hr` and `dualClass f hn hdim hf o hr`, the classes of
   `o.canonicalThomClass hr`, with coefficients
   `ULift ℤ`.
 - `dualClassOf_restrict_compl`: the restriction of `dualClassOf f hn hdim hf u` to
-  $X\setminus\operatorname{range}f$ is zero (exactness of the pair);
+  $X\setminus\operatorname{range}f$ is zero (`TauCeti.singularCohomologyMap_map_tubeExtension`);
   `dualClass_restrict_compl`, its case for `dualClass`.
 - `dualClassOf_restrict`: its pull-back along `f` is
-  `TauCeti.eulerClass R k M P _ n u`, since `Φ` composed with the zero
-  section is `f`; `dualClass_restrict`, its case for `dualClass`, and
+  `TauCeti.eulerClass R k M P _ n u` (`TauCeti.singularCohomologyMap_tubeExtension`);
+  `dualClass_restrict`, its case for `dualClass`, and
   `dualClass_restrict_eq_eulerClass`, for `r = n + 1`, with
   `VectorBundleOrientation.eulerClass o` (by `canonicalThomClass_eq_thomClass`).
 - `dualClassOf_neg`, `dualClass_neg` (reversing the orientation), and

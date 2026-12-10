@@ -123,7 +123,7 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
               (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hK)) := by
   let := f.normalSpaceFiberBundle hn hdim
   obtain ⟨W, Φ, hΦ, hrel⟩ :=
-    f.exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf
+    f.exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf
       (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ) (M := L) hn hdim hf
   have hfW := range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection
   have hK : IsCompact (Subtype.val ⁻¹' range f : Set W) :=
@@ -165,15 +165,31 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
       f.isEmbedding.continuous.comp (FiberBundle.continuous_proj P _)⟩ :=
     VectorBundle.homotopic_comp_zeroSection_proj g (f := ⟨f, f.isEmbedding.continuous⟩)
       (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)
-  have hg : TopPair.Hom.fst (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom ≫
-      TopPair.Hom.fst (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) =
-      TopCat.ofHom g :=
-    tubePairIso_hom_fst_comp_excisionMap_fst f hn hdim Φ hΦ.apply_zeroSection
+  -- The pair isomorphism of the tube, followed by excision, is the map of pairs of the tube.
+  set t := f.tubePairIso hn hdim Φ hΦ.apply_zeroSection
+  set e := TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ
+  have hpt (v : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn)) :
+      TopPair.Hom.fst e (TopPair.Hom.fst t.hom v) = g v :=
+    (TopPair.excisionMap_fst_apply _ _ _).trans
+      ((congrArg Subtype.val (tubePairIso_hom_fst_apply f hn hdim Φ hΦ.apply_zeroSection v)).trans
+        (f.tubeMap_apply hn hdim Φ v).symm)
+  have hg : TopPair.Hom.fst t.hom ≫ TopPair.Hom.fst e = TopCat.ofHom g := TopCat.ext hpt
+  have hte : t.hom ≫ e = tubePairMap P _ g (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+      (f := ⟨f, f.isEmbedding.continuous⟩)
+      (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection) :=
+    TopPair.hom_ext_of_fst _ (by
+      rw [TopPair.Hom.fst_comp, tubePairMap_fst]
+      exact TopCat.ext fun v ↦ (hpt v).trans (tubeHom_apply P _ (Φ := g) v).symm)
+  have hrel' : TopPair.singularCohomologyMap e p (f.relDualClassOf hn hdim hf u) =
+      TopPair.singularCohomologyMap t.inv p u := by
+    have := congrArg (TopPair.singularCohomologyMap t.inv p) (hrel p u)
+    rwa [← hte, TopPair.singularCohomologyMap_comp_apply,
+      ← TopPair.singularCohomologyMap_comp_apply, Iso.inv_hom_id,
+      TopPair.singularCohomologyMap_id, ModuleCat.id_apply] at this
   -- Naturality of the relative cap product along excision and along the tube.
-  have hnat₁ := TopPair.singularCap_naturality
-    (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) ℤ (ρ_ _).inv (ρ_ L).hom
+  have hnat₁ := TopPair.singularCap_naturality e ℤ (ρ_ _).inv (ρ_ L).hom
     p q n h (f.relDualClassOf hn hdim hf u)
-  rw [hrel] at hnat₁
+  rw [hrel'] at hnat₁
   have hnat₂ := TopPair.singularCap_naturality (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom
     ℤ (ρ_ _).inv (ρ_ L).hom p q n h (TopPair.singularCohomologyMap
       (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv p u)
