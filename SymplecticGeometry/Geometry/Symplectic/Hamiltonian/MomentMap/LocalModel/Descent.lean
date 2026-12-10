@@ -29,16 +29,14 @@ is `D.form`: this is the case of the local model of
 `SymplecticGeometry/Geometry/Symplectic/Cotangent/Bundle/Induced/BalancedProduct.lean`, read
 through `SymplecticGeometry.LocalModelData.form_def`.
 
-The moment map property follows the proof of Tau Ceti's
-`TauCeti.CotangentBundle.isMomentMap_localModelForm`, for the fibre `A × V` in place of
-`𝔪* × V`: Tau Ceti's quadratic moment map of `K` on `(V, σ)`
-(`TauCeti.SymplecticForm.isMomentMap_linearActionMomentMap`) pulls back along the equivariant
-projection `pr_V`, and adding the constant `τ ∘ ι` gives `p ↦ ν p ∘ ι`. For the last step, `ν` is
-Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through `A ≃ 𝔪*`
-(`SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`), and on the image of the Lie
-algebra of `K` the projection `proj𝔪` vanishes and `proj𝔨` is a left inverse of that inclusion
-(`SymplecticGeometry.LocalModelData.proj𝔪_groupLieAlgebraMap_subtype`,
-`SymplecticGeometry.LocalModelData.proj𝔨_groupLieAlgebraMap_subtype`).
+The moment map property is Tau Ceti's `TauCeti.CotangentBundle.isMomentMap_localModelForm`, for
+the data (`SymplecticGeometry.LocalModelData.isMomentMap_localModelForm`), pulled back along the
+equivariant identification `SymplecticGeometry.LocalModelData.fiberEquivStrongDual𝔪` of `A × V`
+with Tau Ceti's fibre `𝔪* × V` (Tau Ceti's `TauCeti.SmoothTwoForm.IsMomentMap.mpullback`). That
+identification pulls Tau Ceti's fibre form back to `pr_V^* σ`
+(`SymplecticGeometry.LocalModelData.mpullback_fiberEquivStrongDual𝔪_localModelForm`), and Tau
+Ceti's fibre moment map back to the covectors
+(`SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`).
 
 ## Main results
 
@@ -100,36 +98,29 @@ theorem isMomentMap_mpullback_snd_constSmooth :
         (D.covectorCLM p : E →ₗ[ℝ] ℝ) ∘ₗ (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap := by
   let := D.fiberDistribMulAction
   have := D.contMDiffSMul_fiberDistribMulAction
+  let := D.strongDual𝔪DistribMulAction
   let := D.repDistribMulAction
   have := D.smulCommClass_repDistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
-  -- The projection `pr_V` is `K`-equivariant, so it relates the fundamental vector fields.
+  have := D.contMDiffSMul_strongDual𝔪_prod
+  -- The identification `A × V ≃ 𝔪* × V` is `K`-equivariant, so it relates the fundamental vector
+  -- fields.
   have hrel (κ : GroupLieAlgebra 𝓘(ℝ, F) K) (p : A × V) :
-      mfderiv 𝓘(ℝ, A × V) 𝓘(ℝ, V) Prod.snd p
+      mfderiv 𝓘(ℝ, A × V) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) D.fiberEquivStrongDual𝔪 p
         (InfinitesimalAction.fundamental 𝓘(ℝ, F) K 𝓘(ℝ, A × V) (A × V) κ p) =
-        InfinitesimalAction.fundamental 𝓘(ℝ, F) K 𝓘(ℝ, V) V κ p.2 := by
+        InfinitesimalAction.fundamental 𝓘(ℝ, F) K 𝓘(ℝ, StrongDual ℝ D.𝔪E × V)
+          (StrongDual ℝ D.𝔪E × V) κ (D.fiberEquivStrongDual𝔪 p) := by
     rw [InfinitesimalAction.fundamental_apply, InfinitesimalAction.fundamental_apply]
     exact mfderiv_fundamentalVectorField_of_map_smul
-      ((contDiff_snd (n := 1)).contMDiff.mdifferentiableAt one_ne_zero)
+      (D.contMDiff_fiberEquivStrongDual𝔪.mdifferentiableAt (by simp))
       ((ContMDiffSMul.contMDiff_smul_const (I := 𝓘(ℝ, F)) (n := ∞) p).mdifferentiableAt
         (by simp))
-      (fun k ↦ (congrArg Prod.snd (D.fiberDistribMulAction_smul k p)).trans
-        (D.repDistribMulAction_smul k p.2).symm) κ
-  -- `μ_V ∘ pr_V`, shifted by the constant `τ ∘ ι`, is a moment map; it is `p ↦ ν p ∘ ι`.
-  have h := ((D.σ.isMomentMap_linearActionMomentMap (I := 𝓘(ℝ, F)) D.σ_smul_smul).mpullback
-    contDiff_snd.contMDiff hrel).add_const
-    (D.τ ∘ₗ (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap)
+      (fun k ↦ D.fiberEquivStrongDual𝔪_smul k p) κ
+  have h := D.isMomentMap_localModelForm.mpullback D.contMDiff_fiberEquivStrongDual𝔪 hrel
+  rw [mpullback_fiberEquivStrongDual𝔪_localModelForm] at h
   convert h using 1
   funext p
-  ext κ
-  -- Read `ν` as Tau Ceti's `localModelMap`, at the image of `κ`, which `proj𝔪` kills.
-  rw [D.covectorCLM_eq_localModelMap]
-  have hκ := localModelMap_apply D.σ
-    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨
-    (D.equivStrongDual𝔪 p.1, p.2) (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ)
-  rw [proj𝔪_groupLieAlgebraMap_subtype, proj𝔨_groupLieAlgebraMap_subtype, map_zero, add_zero,
-    add_comm] at hκ
-  exact hκ
+  rw [Function.comp_apply, covectorCLM_eq_localModelMap, fiberEquivStrongDual𝔪_apply]
 
 /-- **The vertical space at `(1, 0, 0)`.** A tangent vector at `(1, 0, 0)` lies in the kernel of
 the differential of the projection `(g, p) ↦ [g, p]` onto `G ×_K (A × V)` exactly when it is

@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.No
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
 import TauCeti.Analysis.Calculus.Deriv.Growth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
@@ -130,7 +131,9 @@ subspace accumulate at `ξ` (`mem_closure_smul_nonzeroPeriods`), and by homogene
 periods has positive weight (`exists_momentWeight_pos_of_not_isSemistable`). With
 `IsSemistable.momentWeight_nonpos`, this is the semistable numerical criterion
 (`isSemistable_iff_momentWeight_nonpos`) of [GeorgoulasRobbinSalamon2021] (arXiv v2,
-Theorem 12.2) and [McDuffSalamon2017], Theorem 5.7.2.
+Theorem 12.2) and [McDuffSalamon2017], Theorem 5.7.2. Unlike Theorem 12.2 of
+[GeorgoulasRobbinSalamon2021], which holds for every compact `G` and also tests all nonzero `ξ`
+and directions conjugate under `Gc`, it assumes `G` connected and tests nonzero periods only.
 
 ## Main definitions
 

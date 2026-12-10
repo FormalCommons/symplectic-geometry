@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Linea
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.LinearAlgebra.Prod
 
 /-!
 # The data of the Marle–Guillemin–Sternberg local model
@@ -220,11 +221,9 @@ theorem isCompl_𝔪_sup : IsCompl D.𝔪 (D.𝔥 ⊔ D.𝔮) :=
 /-- The sum map `𝔪 × 𝔮 → 𝔤`, `(m, q) ↦ m + q`, is injective, since `𝔪` and `𝔮` are
 independent. -/
 theorem injective_coprod_subtype_𝔪_𝔮 :
-    Function.Injective (D.𝔪.subtype.coprod D.𝔮.subtype) := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range, Submodule.ker_subtype,
-    Submodule.ker_subtype, Submodule.prod_bot]
-  rw [Submodule.range_subtype, Submodule.range_subtype]
-  exact D.isCompl_𝔪_sup.disjoint.mono_right le_sup_right
+    Function.Injective (D.𝔪.subtype.coprod D.𝔮.subtype) :=
+  Submodule.injective_coprod_subtype_of_disjoint
+    (D.isCompl_𝔪_sup.disjoint.mono_right le_sup_right)
 
 /-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` maps the coadjoint stabilizer `𝔤_τ` onto `𝔪`. -/
 theorem map_projectionOnto_lieAnnihilator_eq_top :
