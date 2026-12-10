@@ -1728,8 +1728,9 @@ it into issues; the overview fixes its folders and its dependencies.
   endomorphism bundle, `polarEndAt` on the open set `polarEndDomain`; it
   mentions no symplectic form on the bundle, so it sits apart from the
   symplectic files),
-  `.../Symplectic/Trivialization.lean` (local Darboux frames, by a
-  symplectic Gram–Schmidt on sections, local symplectic trivializations and
+  `.../Symplectic/Trivialization.lean` (local Darboux frames, by Tau Ceti's
+  `exists_contMDiffOn_bilinear_symm_apply_eq`, local symplectic
+  trivializations and
   the reduction of the structure group to $\mathrm{Sp}(F,\sigma)$),
   `.../Symplectic/Classification.lean` (two symplectic bundles
   with tame complex structures are isomorphic as symplectic bundles if and
@@ -2289,8 +2290,8 @@ complete target and a function on the whole half-space.
   file: Hamiltonian vector fields of $C^{n+1}$ functions are $C^n$, which
   `Lift.lean` uses); and
   `Geometry/Manifold/VectorBundle/Section/Extension.lean` (named like Tau
-  Ceti's file, whose `FiberBundle.contMDiffExtend` it uses: the differential
-  of a section in the chart at its value, `Bundle.mfderiv_section_apply`, and
+  Ceti's file, whose `FiberBundle.contMDiffExtend` and
+  `TauCeti.Manifold.mfderiv_totalSpaceMk` it uses:
   smooth sections of any smooth vector bundle with a given value and a
   derivative $u\mapsto\xi(u)\,b$ at a point,
   `ContMDiffSection.exists_mfderiv_eq`, which `Liouville.lean` tests

@@ -511,8 +511,7 @@ noncomputable def Iso.pullbackTrivial (φ : S' → S) (hφ : ContMDiff (𝓡 2) 
     ((trivial S n).pullback φ hφ).Iso (trivial S' n) where
   toFun _ := ContinuousLinearEquiv.refl ℝ (StdSpace (Fin n))
   contMDiff := Trivial.contMDiff_mk_iff.2 ⟨contMDiff_proj _,
-    (Trivial.contMDiff_mk_iff.1 (contMDiff_id (I := (𝓡 2).prod 𝓘(ℝ, StdSpace (Fin n)))
-      (M := TotalSpace (StdSpace (Fin n)) (Trivial S (StdSpace (Fin n)))))).2.comp
+    (Trivial.contMDiff_snd (I := 𝓡 2) (B := S) (F := StdSpace (Fin n))).comp
       (Pullback.contMDiff_lift (⟨φ, hφ.continuous⟩ : C(S', S)) hφ)⟩
   pushforward_eq := (ContMDiffTwoForm.pushforward_eq_iff _ _).2 fun x v w ↦ by
     rw [ContMDiffTwoForm.bilinFormAt_pullback, ContMDiffTwoForm.bilinFormAt_const,
