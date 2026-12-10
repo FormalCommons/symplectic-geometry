@@ -442,7 +442,6 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       ∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ', ψ' x ≤ c₀ →
         x = ι 0 ∨ x ∉ U ∧ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ φ x < 0 ∧ ψ' =ᶠ[𝓝 x] κ ∘ φ := by
   classical
-  have ha₀ : a₀ < 0 := ha₂.1.trans ha₂.2
   have hφ1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 φ := hφ.of_le (by simp)
   have hφ'1 : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 1 φ' D := hφ'D.of_le (by simp)
   have hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0 := by
