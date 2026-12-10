@@ -310,8 +310,9 @@ The part uses the following from other parts:
   only Tau Ceti, for `IsComplexLinearMap.symm_linearEquiv`.
   `Topology/ComplexStructure/Compatible/Matrix.lean` imports
   `Topology/ComplexStructure/Basic.lean`, which besides `Action.lean` imports
-  only Tau Ceti and merged files that import no file of this part, for `AlmostComplexStructure.homeomorphMatrix` and
-  `coe_homeomorphMatrix` in `compatibleEquivPosDefSymplectic`.
+  only Tau Ceti and merged files that import no file of this part, for
+  `AlmostComplexStructure.homeomorphMatrix` and `coe_homeomorphMatrix` in
+  `compatibleEquivPosDefSymplectic`.
   `Topology/Algebra/Matrix/SymplecticGroup/CompactSubgroup.lean` imports
   `LinearAlgebra/ComplexStructure/Standard.lean`, for
   `stabilizer_stdComplexStructure`; besides `Action.lean` and `Hom.lean`, that

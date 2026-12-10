@@ -410,9 +410,10 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
   SmoothForm.mpullback orbitLevelProj _ η.coadjointOrbitForm`: the product's
   zero-level form pulled back along `orbitLevelQuotientDiffeomorph`;
   uniqueness because `π_Q` is a surjective submersion.
-- `mpullback_orbitLevelQuotientDiffeomorph`: if `ω_red` satisfies that
-  equation and `ω̃` satisfies the zero-level equation of the product, then
-  `SmoothForm.mpullback orbitLevelQuotientDiffeomorph _ ω̃ = ω_red`.
+- `isSymplectomorphism_orbitLevelQuotientDiffeomorph`: if `ω_red` satisfies
+  that equation and `ω̃` satisfies the zero-level equation of the product, then
+  `ω_red.IsSymplectomorphism ω̃ orbitLevelQuotientDiffeomorph` (Tau Ceti's
+  predicate, by `isSymplectomorphism_iff_mpullback_eq`).
 - `finrank_quotientModelSpace_orbitLevel (x : h.orbitLevel η) :
   finrank ℝ (ProperSMul.QuotientModelSpace E (Fin m → ℝ)) + 2 * finrank ℝ 𝔤 =
   finrank ℝ E' + finrank ℝ (Subgroup.QuotientModelSpace I _)`.
@@ -431,9 +432,10 @@ orbit projections of `h.orbitLevel η` and of `hP.zeroLevel`.
   4. the dimension formula, for nonempty $Q$;
   5. the product's zero-level quotient $P/G$ has a unique symplectic form
      with the zero-level equation of the product;
-  6. `orbitLevelQuotientDiffeomorph` carries the reduced form of the
-     product's zero level to that of $Q$, as in
-     `mpullback_orbitLevelQuotientDiffeomorph`.
+  6. `orbitLevelQuotientDiffeomorph` is a symplectomorphism
+     (`IsSymplectomorphism`) from the reduced form of $Q$ to that of the
+     product's zero level, as in
+     `isSymplectomorphism_orbitLevelQuotientDiffeomorph`.
 
   Its docstring ends with "Milestone: *Reduction at a coadjoint orbit and
   the shifting construction*."
