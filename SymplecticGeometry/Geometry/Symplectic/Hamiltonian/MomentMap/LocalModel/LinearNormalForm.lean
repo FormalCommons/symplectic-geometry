@@ -134,20 +134,15 @@ theorem linearModelMap_apply (m : D.𝔪) (f : Module.Dual ℝ D.𝔪) (q : D.�
     D.linearModelMap ((m, f), (q, b)) = ((m : GroupLieAlgebra I G) + q, (D.equivDual𝔪.symm f, b)) :=
   (rfl)
 
-/-- `linearModelMap` is injective, since `𝔪` and `𝔮` are independent. -/
+/-- `linearModelMap` is injective: on `𝔪 × 𝔮` it is the sum map, injective by
+`injective_coprod_subtype_𝔪_𝔮`, and on `𝔪* × V` it is `equivDual𝔪.symm × id`. -/
 theorem injective_linearModelMap : Function.Injective D.linearModelMap := by
-  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-  rintro ⟨⟨m, f⟩, q, b⟩ h
-  simp only [LinearMap.mem_ker, linearModelMap_apply, Prod.mk_eq_zero,
-    LinearEquiv.map_eq_zero_iff] at h
-  obtain ⟨hmq, rfl, rfl⟩ := h
-  have hq : (q : GroupLieAlgebra I G) = 0 := by
-    refine Submodule.disjoint_def.1 (D.isCompl_𝔪_sup.disjoint.mono_right le_sup_right) _ ?_
-      q.property
-    rw [eq_neg_of_add_eq_zero_right hmq]
-    exact neg_mem m.property
-  have hm : (m : GroupLieAlgebra I G) = 0 := by rwa [hq, add_zero] at hmq
-  simp [Submodule.coe_eq_zero.1 hm, Submodule.coe_eq_zero.1 hq]
+  rintro ⟨⟨m, f⟩, q, b⟩ ⟨⟨m', f'⟩, q', b'⟩ h
+  simp only [linearModelMap_apply, Prod.mk.injEq] at h
+  obtain ⟨hmq, hf, rfl⟩ := h
+  obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1
+    (D.injective_coprod_subtype_𝔪_𝔮 (a₁ := (m, q)) (a₂ := (m', q')) hmq)
+  rw [D.equivDual𝔪.symm.injective hf]
 
 /-- The range of `linearModelMap` is `(𝔪 ⊕ 𝔮) × A × V`. -/
 theorem range_linearModelMap :
