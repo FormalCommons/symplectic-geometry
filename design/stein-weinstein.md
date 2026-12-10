@@ -19133,8 +19133,8 @@ starts from a domain whose one-form is contact on the boundary and has a
 differential that may degenerate there, and gives a unique smooth
 homeomorphism from the collar of outgoing orbits onto the part `s ≤ 1`
 of the symplectization of the boundary; it makes no exact correction.
-The two statements are not comparable; the `ERRATA.md` entry of #16192
-records this.
+The two statements are not comparable; `ERRATA.md` records this as
+*Giroux's Lemma 7 replaced by a correction near the zero set*.
 
 **Proposition 5, in Lean.** A sketch in the same sense. In the setting
 above, with `S` the circle bundle of 22a for `Q = ι *ᵖ P` (the
@@ -19462,8 +19462,9 @@ of the complement of a symplectic hypersurface of degree `k`, and says
 that the complement of its skeleton has full measure and is a standard
 symplectic disc bundle of area $1/k$. The theorem above has the second
 claim, through `Θ`, for the one compactification that Proposition 5
-builds here, and does not state the first; the `ERRATA.md` entry of
-#16192 records this. The published version also describes the smooth
+builds here, and does not state the first; `ERRATA.md` records this as
+*Giroux's Corollary 8 for one compactification, without full measure*.
+The published version also describes the smooth
 structure of the standard disc bundle by a radial coordinate `r` with
 `1 - r` the symplectization coordinate, under which the form does not
 extend smoothly over the zero section. The model form here is smooth in

@@ -1103,6 +1103,31 @@ Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Giroux's Corollary 8 for one compactification, without full measure
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section A, Corollary 8, used through
+  Corollary 4 for *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux's Corollary 8 applies to every Liouville
+  compactification $(F,\lambda)$, in the sense of Proposition 5, of the
+  complement $V\setminus W$ of a symplectic hypersurface of degree $k$,
+  and gives two things: the complement in $V$ of the skeleton of
+  $(F,\lambda)$ has full measure, and it is a standard symplectic disc
+  bundle of area $1/k$.
+  `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
+  (`Complement/DiscBundle/Basic.lean`) is about the single
+  compactification that the library builds for a zero set `Z`, with the
+  corrected primitive $\lambda'$. It gives the second claim: a symplectic
+  diffeomorphism `Θ` from the open disc bundle of area $1/k$ onto the set
+  of points of $M$ that lie on `Z` or whose forward orbit under the
+  Liouville field of $\lambda'$ is not defined for all times. It does not
+  state the first claim. Corollary 4 needs neither the first claim nor
+  other compactifications.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16242.
+
 ### Giroux's Lemma 12 does not reach the compactification
 
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
@@ -1159,6 +1184,30 @@ Weinstein1978.
   published version at the `url` of `references.bib` (pp. 386–387),
   which have the same text in all three places.
 - **Issue:** #14761, #16106.
+
+### Giroux's Lemma 7 replaced by a correction near the zero set
+
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section A, Lemma 7 and its use in the proof of
+  Proposition 5, for *Stein and Weinstein complements of Donaldson
+  hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Giroux's Lemma 7 concerns a domain with a one-form that
+  restricts to a positive contact form on the boundary and whose
+  differential is symplectic in the interior but may degenerate on the
+  boundary. It gives a unique smooth homeomorphism from the collar of
+  orbits that leave through the boundary onto the part $s\le 1$ of the
+  symplectization of the boundary, which carries the one-form to the
+  canonical one; Giroux applies it to a real blow-up of $V$ along $W$.
+  The library has no such lemma. In its place, in the proof of
+  Proposition 5,
+  `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
+  (`Complement/Liouville/SmallCorrection.lean`) finds a small function
+  `h` supported near the zero set such that, near the zero set,
+  $\lambda_s-dh$ pulls back to the model primitive `spherePrimitive` of a
+  disc bundle. The two statements are not comparable.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16242.
 
 ### Giroux's standard disc bundle in a radial coordinate
 
