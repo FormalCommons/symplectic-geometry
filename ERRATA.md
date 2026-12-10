@@ -108,6 +108,7 @@ Each entry has this form:
 
 ### The fundamental group of U(n) in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Fundamental group of the
   unitary group*.
 - **Error:** the milestone asserts, with no bound on $n$, that the complex
@@ -117,10 +118,11 @@ Each entry has this form:
   `Matrix.symplecticGroup (Fin 0) ℝ` each have one element (the empty matrix),
   so their fundamental groups are trivial, while $\pi_1(S^1)\cong\mathbb{Z}$.
 - **Fix:** the *Unitary group topology* part of `DESIGN.md` states both
-  isomorphisms for $n\ge1$, the generality in which the book's argument
-  works; for $n=0$, next to them, the library proves that the fundamental
-  groups are trivial, which is the counterexample. For the unitary group
-  this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
+  isomorphisms for $n\ge1$, where the plan's proof route, through the
+  fibrations of $\mathrm{U}(n)$ over $S^1$ and of $\mathrm{SU}(n)$ over
+  $S^{2n-1}$, works; for $n=0$, next to them, the library proves that the
+  fundamental groups are trivial, which is the counterexample. For the
+  unitary group this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
   stated for a nonempty index type, with the counterexample
   `Matrix.UnitaryGroup.not_bijective_fundamentalGroupMap_detCircle_of_isEmpty`
   (`Analysis/Matrix/UnitaryGroup/FundamentalGroup.lean`); that the fundamental
@@ -135,6 +137,8 @@ Each entry has this form:
   search shows that the fundamental group is trivial for an empty index type.
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
+- **Compared with:** the plan alone; the counterexample is checked in Lean.
+  McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
 ### The quotient of Sp(2n) by U(n) is identified with the Siegel space as a set
