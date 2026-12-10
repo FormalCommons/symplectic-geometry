@@ -19,6 +19,7 @@ import TauCeti.Topology.ConnectedComponents
 import TauCeti.Data.Fin.Sum
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.Flat.TorsionFree
+import TauCeti.Topology.Algebra.Group.Quotient.Basic
 
 /-!
 # The components of the space of complex structures, SO(2n)/U(n), and the case of ℝ⁴
@@ -234,10 +235,8 @@ noncomputable def quotientUnitaryHomeomorph :
     specialOrthogonalGroup (ι ⊕ ι) ℝ ⧸
         MulAction.stabilizer (specialOrthogonalGroup (ι ⊕ ι) ℝ) (stdComplexStructure ι) ≃ₜ
       positiveOrthogonalComplexStructures ι :=
-  (Homeomorph.Quotient.congrRight fun _ _ ↦ by
-      rw [SubMulAction.stabilizer_of_subMul
-        ⟨_, stdComplexStructure_mem_positiveOrthogonalComplexStructures (ι := ι)⟩]).trans
-    (quotientStabilizerHomeomorph _
+  (Subgroup.quotientHomeomorphOfEq (by rw [SubMulAction.stabilizer_of_subMul])).trans
+    (quotientStabilizerHomeomorph (specialOrthogonalGroup (ι ⊕ ι) ℝ)
       ⟨_, stdComplexStructure_mem_positiveOrthogonalComplexStructures⟩
       (continuous_induced_rng.2 (continuous_id.smul continuous_const)))
 
@@ -246,7 +245,7 @@ noncomputable def quotientUnitaryHomeomorph :
 theorem coe_quotientUnitaryHomeomorph_mk (g : specialOrthogonalGroup (ι ⊕ ι) ℝ) :
     (quotientUnitaryHomeomorph ι (QuotientGroup.mk g) : AlmostComplexStructure (StdSpace ι)) =
       g • stdComplexStructure ι := by
-  rw [quotientUnitaryHomeomorph, Homeomorph.trans_apply]
+  rw [quotientUnitaryHomeomorph, Homeomorph.trans_apply, Subgroup.quotientHomeomorphOfEq_mk]
   exact congrArg Subtype.val (quotientStabilizerHomeomorph_mk _ _ _ g)
 
 /-! ### The component of `J₀` -/
