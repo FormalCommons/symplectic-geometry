@@ -11,10 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
-import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
-import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal.Bundle
 
 /-!
 # The normal bundle of the divisor of the blowup of weight `l`, through the model chart
