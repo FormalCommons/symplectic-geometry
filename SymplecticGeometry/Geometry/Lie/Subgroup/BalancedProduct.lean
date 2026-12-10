@@ -6,12 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.Subgroup.BalancedProduct
-import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 public import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Lie.Exponential.Derivative
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
+import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 
 /-!
