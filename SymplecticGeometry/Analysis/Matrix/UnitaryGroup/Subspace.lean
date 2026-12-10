@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.Matrix.EuclideanLin
+import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import TauCeti.Topology.Grassmannian.StarProjection.Action
 import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic
 
@@ -24,8 +25,8 @@ coordinate subspace.
 
 ## Main results
 
-* `Matrix.UnitaryGroup.toEuclideanLin_eq_toLinearIsometryEquiv`: a unitary matrix acts on
-  `EuclideanSpace 𝕜 ι` as its linear isometry `Matrix.UnitaryGroup.toLinearIsometryEquiv`.
+* `Matrix.map_toEuclideanLin_eq_of_le`: an invertible matrix that maps a subspace into one of
+  the same dimension maps it onto it.
 * `Matrix.UnitaryGroup.exists_map_toEuclideanLin_eq_of_finrank_eq`: two subspaces of the same
   dimension are related by a unitary matrix.
 * `Matrix.exists_det_eq_one_map_toEuclideanLin_eq_span_single`: a real subspace of dimension `#s`
@@ -41,23 +42,16 @@ namespace Matrix
 
 variable {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
 
-namespace UnitaryGroup
-
-/-- A unitary matrix acts on `EuclideanSpace 𝕜 ι` as its linear isometry. -/
-theorem toEuclideanLin_eq_toLinearIsometryEquiv (A : unitaryGroup ι 𝕜) :
-    toEuclideanLin (A : Matrix ι ι 𝕜) =
-      (toLinearIsometryEquiv A).toLinearEquiv.toLinearMap := by
-  ext1 v
-  simp [toLpLin_apply, toLinearIsometryEquiv_apply]
-
-/-- A unitary matrix maps a subspace onto a subspace of the same dimension as soon as it maps it
-into that subspace. -/
-theorem map_toEuclideanLin_eq_of_le (A : unitaryGroup ι 𝕜)
+/-- An invertible matrix maps a subspace onto a subspace of the same dimension as soon as it maps
+it into that subspace. -/
+theorem map_toEuclideanLin_eq_of_le {A : Matrix ι ι 𝕜} (hA : A.det ≠ 0)
     {P Q : Submodule 𝕜 (EuclideanSpace 𝕜 ι)} (h : finrank 𝕜 P = finrank 𝕜 Q)
-    (hle : P.map (toEuclideanLin (A : Matrix ι ι 𝕜)) ≤ Q) :
-    P.map (toEuclideanLin (A : Matrix ι ι 𝕜)) = Q :=
+    (hle : P.map (toEuclideanLin A) ≤ Q) :
+    P.map (toEuclideanLin A) = Q :=
   Submodule.eq_of_le_of_finrank_eq hle <| by
-    rw [toEuclideanLin_eq_toLinearIsometryEquiv, LinearEquiv.finrank_map_eq, h]
+    rw [← toLinearMap_toLinearEquiv_toEuclideanCLE A hA, LinearEquiv.finrank_map_eq, h]
+
+namespace UnitaryGroup
 
 /-- **`U(n)` is transitive on subspaces of a given dimension.** Two subspaces of
 `EuclideanSpace 𝕜 ι` of the same dimension are related by a unitary matrix. -/
@@ -72,10 +66,9 @@ theorem exists_map_toEuclideanLin_eq_of_finrank_eq {P Q : Submodule 𝕜 (Euclid
   have hPQ := congrArg (fun R : Euclidean.grassmannian 𝕜 (EuclideanSpace 𝕜 ι) (finrank 𝕜 P) ↦
     (R : EuclideanSpace 𝕜 ι →L[𝕜] EuclideanSpace 𝕜 ι).range) hu
   simp only [Euclidean.grassmannian.range_coe_smul, Submodule.range_starProjection] at hPQ
-  refine ⟨A, Eq.trans ?_ hPQ⟩
-  rw [toEuclideanLin_eq_toLinearIsometryEquiv, hA]
-  exact congrArg P.map (LinearMap.ext fun v ↦
-    DFunLike.congr_fun (Unitary.coe_linearIsometryEquiv_apply u) v)
+  refine ⟨A, Eq.trans (congrArg P.map (LinearMap.ext fun v ↦ ?_)) hPQ⟩
+  rw [← coe_toEuclideanCLM_eq_toEuclideanLin, ← coe_toLinearIsometryEquiv, hA]
+  exact DFunLike.congr_fun (Unitary.coe_linearIsometryEquiv_apply u) v
 
 end UnitaryGroup
 
@@ -108,7 +101,8 @@ theorem exists_det_eq_one_map_toEuclideanLin_eq_span_single (s : Finset ι)
     norm_num
   refine ⟨R * A₀, hdet, ?_⟩
   rw [Submonoid.coe_mul, toLpLin_mul_same, Submodule.map_comp, hA₀E]
-  refine UnitaryGroup.map_toEuclideanLin_eq_of_le R rfl ?_
+  refine map_toEuclideanLin_eq_of_le
+    (by rw [hR, TauCeti.det_orthogonalDiagonalReflection]; norm_num) rfl ?_
   rw [Submodule.map_span, Submodule.span_le]
   rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
   have hRj : toEuclideanLin (R : Matrix ι ι ℝ) (EuclideanSpace.single j 1) =

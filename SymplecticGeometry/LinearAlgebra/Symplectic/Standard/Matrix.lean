@@ -71,7 +71,9 @@ conditions on that map.
   product `M₁₁ M₂₁⁻¹` is symmetric.
 * `SymplecticGeometry.StdSpace.x_toEuclideanLin_fromBlocks` and
   `SymplecticGeometry.StdSpace.y_toEuclideanLin_fromBlocks`: the block matrix
-  `fromBlocks A B C D` sends coordinates `(x, y)` to `(A x + B y, C x + D y)`.
+  `fromBlocks A B C D` sends coordinates `(x, y)` to `(A x + B y, C x + D y)`;
+  `SymplecticGeometry.StdSpace.toEuclideanLin_fromBlocks_ofX`: in particular `diag(A, A)` acts
+  on `{y = 0}` as `A`.
 * `SymplecticGeometry.StdSpace.sumEquiv_toEuclideanLin_symplecticSum`: through the splitting
   `StdSpace.sumEquiv ι κ`, the map of Tau Ceti's `Matrix.symplecticSum A B` is the product of the
   maps of `A` and `B`.
@@ -348,6 +350,13 @@ theorem StdSpace.y_toEuclideanLin_fromBlocks (A B C D : Matrix ι ι ℝ) (z : S
     show z.y = fun j ↦ z (.inr j) from funext (y_apply z)]
   funext i
   simp [y_apply, fromBlocks_mulVec, Function.comp_def]
+
+/-- On the subspace `{y = 0}`, the block matrix `diag(A, A)` acts as `A` on the
+`x`-coordinates. -/
+@[simp]
+theorem StdSpace.toEuclideanLin_fromBlocks_ofX (A : Matrix ι ι ℝ) (a : ι → ℝ) :
+    toEuclideanLin (fromBlocks A 0 0 A) (ofX ι a) = ofX ι (A *ᵥ a) :=
+  StdSpace.ext (by simp) (by simp)
 
 /-- On the standard plane read as `ℂ` through `StdSpace.equivComplex`, the map of the
 realification of the `1 × 1` complex matrix `(c)` is multiplication by `c`. -/

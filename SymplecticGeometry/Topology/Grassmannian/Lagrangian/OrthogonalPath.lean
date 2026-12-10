@@ -8,15 +8,12 @@ module
 public import Mathlib.Topology.Connected.PathConnected
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
-public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
-import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Subspace
-import SymplecticGeometry.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
 import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
-import TauCeti.LinearAlgebra.Matrix.Realify
+import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import TauCeti.Topology.Algebra.OrthogonalGroup
 
 /-!
@@ -24,16 +21,13 @@ import TauCeti.Topology.Algebra.OrthogonalGroup
 
 Write `ℒ ι` for the Lagrangian Grassmannian of the standard model `(StdSpace ι, ω₀)` and
 `ℝⁿ = {y = 0}` for its horizontal Lagrangian. A real orthogonal matrix `A`, acting on `ℒ ι`
-through `U(n)`, fixes `ℝⁿ` and acts on it by `x ↦ A x`. This file uses such matrices to move
-the intersection `Λ ∩ ℝⁿ` of a Lagrangian `Λ` to the span of some coordinate vectors, without
-changing the dimension of the intersection along the way.
+through `U(n)`, fixes `ℝⁿ` and acts on it by `x ↦ A x`
+(`LagrangianGrassmannian.coe_orthogonalComplexMatrix_smul_inf_horizontal`). This file uses such
+matrices to move the intersection `Λ ∩ ℝⁿ` of a Lagrangian `Λ` to the span of some coordinate
+vectors, without changing the dimension of the intersection along the way.
 
 ## Main results
 
-* `SymplecticGeometry.LagrangianGrassmannian.orthogonalComplexMatrix_smul_horizontal`: a real
-  orthogonal matrix fixes `ℝⁿ`.
-* `SymplecticGeometry.LagrangianGrassmannian.coe_orthogonalComplexMatrix_smul_inf_horizontal`:
-  `(A • Λ) ∩ ℝⁿ` is the image of `Λ ∩ ℝⁿ` under the block matrix `diag(A, A)`.
 * `SymplecticGeometry.LagrangianGrassmannian.exists_joinedIn_inf_horizontal_eq_span`: if
   `Λ ∩ ℝⁿ` has dimension `#s` for a finite set `s` of indices, then `Λ` is joined, by a path of
   Lagrangians that all meet `ℝⁿ` in dimension `#s`, to a Lagrangian meeting `ℝⁿ` in the span of
@@ -62,29 +56,9 @@ local notation "ℒ" ι => LagrangianGrassmannian (stdForm ι)
 
 namespace LagrangianGrassmannian
 
-/-- A real orthogonal matrix, acting through `U(n)`, fixes the horizontal Lagrangian. -/
-@[simp]
-theorem orthogonalComplexMatrix_smul_horizontal (A : orthogonalGroup ι ℝ) :
-    orthogonalComplexMatrix A • horizontal ι = horizontal ι := by
-  have h := UnitaryGroup.orthogonalComplexMatrix_mem_realSubgroup A
-  rwa [← stabilizer_horizontal, MulAction.mem_stabilizer_iff] at h
+/-! ### The embedding `x ↦ (x, 0)` read on Euclidean space -/
 
-/-- The intersection of `A • Λ` with the horizontal Lagrangian, for a real orthogonal matrix `A`,
-is the image of `Λ ∩ {y = 0}` under the block matrix `diag(A, A)`. -/
-theorem coe_orthogonalComplexMatrix_smul_inf_horizontal (A : orthogonalGroup ι ℝ) (Λ : ℒ ι) :
-    ((orthogonalComplexMatrix A • Λ : ℒ ι) : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι =
-      ((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι).map
-        (toEuclideanLin (fromBlocks (A : Matrix ι ι ℝ) 0 0 A)) := by
-  conv_lhs => rw [← orthogonalComplexMatrix_smul_horizontal A]
-  rw [unitary_smul_def, unitary_smul_def, coe_smul_eq_map_toEuclideanCLE,
-    coe_smul_eq_map_toEuclideanCLE, ← Submodule.map_inf _ (LinearEquiv.injective _),
-    toLinearMap_toLinearEquiv_toEuclideanCLE, GLSymplectic.coe_ofUnitary,
-    coe_orthogonalComplexMatrix, ← Complex.coe_algebraMap, realify_map_ofReal]
-
-/-! ### The embedding `x ↦ (x, 0)` -/
-
-/-- The embedding `x ↦ (x, 0)` of `EuclideanSpace ℝ ι` onto the horizontal Lagrangian: `ofX`
-read on Euclidean space. -/
+/-- `StdSpace.ofX` read on `EuclideanSpace ℝ ι`. -/
 private noncomputable def inX : EuclideanSpace ℝ ι →ₗ[ℝ] StdSpace ι :=
   ofX ι ∘ₗ (WithLp.linearEquiv 2 ℝ (ι → ℝ)).toLinearMap
 
@@ -93,48 +67,34 @@ private theorem inX_apply (v : EuclideanSpace ℝ ι) : inX v = ofX ι v.ofLp :=
   (rfl)
 
 omit [DecidableEq ι] in
-/-- `Λ ∩ {y = 0}` is the image under `inX` of the vectors `v` with `(v, 0) ∈ Λ`. -/
 private theorem map_comap_inX (Λ : ℒ ι) :
     ((Λ : Submodule ℝ (StdSpace ι)).comap inX).map inX =
       (Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι := by
-  ext z
-  simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.mem_inf]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨hv, mem_horizontal_iff.2 (by rw [inX_apply, y_ofX])⟩
-  · rintro ⟨hz, hy⟩
-    have hz' : inX (WithLp.toLp 2 z.x) = z := StdSpace.ext (by simp [inX_apply])
-      (by rw [inX_apply, y_ofX, mem_horizontal_iff.1 hy])
-    exact ⟨_, hz'.symm ▸ hz, hz'⟩
+  rw [Submodule.map_comap_eq, inX, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _),
+    range_ofX_eq_ker_y, ← coe_horizontal, inf_comm]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem injective_inX : Function.Injective (inX (ι := ι)) := fun _ _ h ↦
-  WithLp.ofLp_injective 2 (injective_ofX h)
+private theorem injective_inX : Function.Injective (inX (ι := ι)) :=
+  injective_ofX.comp (WithLp.linearEquiv 2 ℝ (ι → ℝ)).injective
 
-/-- On `{y = 0}`, the block matrix `diag(A, A)` acts as `A` on the `x`-coordinates. -/
 private theorem toEuclideanLin_fromBlocks_comp_inX (A : Matrix ι ι ℝ) :
     toEuclideanLin (fromBlocks A 0 0 A) ∘ₗ inX = inX ∘ₗ toEuclideanLin A := by
   ext1 v
-  refine StdSpace.ext ?_ ?_
-  · simp only [LinearMap.comp_apply, x_toEuclideanLin_fromBlocks, inX_apply, x_ofX, y_ofX,
-      mulVec_zero, add_zero]
-    simp [toLpLin_apply]
-  · simp only [LinearMap.comp_apply, y_toEuclideanLin_fromBlocks, inX_apply, x_ofX, y_ofX,
-      mulVec_zero, zero_mulVec, add_zero]
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, inX_apply, inX_apply,
+    StdSpace.toEuclideanLin_fromBlocks_ofX]
+  simp [toLpLin_apply]
 
 omit [Fintype ι] in
 private theorem inX_single (i : ι) :
     inX (EuclideanSpace.single i (1 : ℝ)) = EuclideanSpace.single (Sum.inl i) 1 := by
-  refine StdSpace.ext ?_ ?_ <;> funext j <;>
-    simp [inX_apply, x_apply, y_apply, Pi.single_apply]
+  simp [inX_apply]
 
 /-! ### The path -/
 
 /-- **An orthogonal path to a coordinate position.** If a Lagrangian `Λ` meets the horizontal
 Lagrangian `ℝⁿ = {y = 0}` in dimension `#s`, for a finite set `s` of indices, then `Λ` is joined,
 inside the set of Lagrangians that meet `ℝⁿ` in dimension `#s`, to a Lagrangian `Λ'` with
-`Λ' ∩ ℝⁿ` the span of the coordinate vectors `∂/∂xᵢ`, `i ∈ s`. The path is `t ↦ A t • Λ` for a
-path of real orthogonal matrices `A t`. -/
+`Λ' ∩ ℝⁿ` the span of the coordinate vectors `∂/∂xᵢ`, `i ∈ s`. -/
 theorem exists_joinedIn_inf_horizontal_eq_span (Λ : ℒ ι) {s : Finset ι}
     (hs : finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) = s.card) :
     ∃ Λ' : ℒ ι,
