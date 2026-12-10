@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.MomentMap
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.TangentSpace
+import SymplecticGeometry.Algebra.Lie.Coadjoint
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 
 /-!
@@ -75,6 +76,12 @@ composite sends it to `ξ_M(x)`.
   isomorphism from the tangent space of the model at `[1, 0]` to `T_x M` that takes the
   descended form to `σ_x`, intertwines the actions of the stabilizer, and sends `dπ (ξ, 0)` to
   `ξ_M(x)`.
+* `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`: the splitting of the data
+  at `x` and a linear isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`, in the form of the hypotheses
+  `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
+  `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`. The
+  isomorphism is Tau Ceti's equivariant linear normal form at `x` with `V` read as the slice
+  through `eV`, as in `exists_linearEquiv_tangentSpace_ofPoint`.
 
 ## References
 
@@ -501,6 +508,106 @@ theorem exists_linearEquiv_tangentSpace_ofPoint :
       (InfinitesimalAction.eval_apply _ x h).trans ((InfinitesimalAction.mem_isotropy_iff _ x).1 hh)
     rw [← InfinitesimalAction.eval_apply, ← InfinitesimalAction.eval_apply, map_add, map_add,
       map_add, h0, zero_add]
+
+/-! ### The linear normal form at `x` in the shape of Tau Ceti's local normal form -/
+
+/-- **The linear normal form at `x`, in the form of the hypotheses of Tau Ceti's local normal
+form** (`TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`).
+For the data `D` of the local model at `x`, with `j : 𝔪 → 𝔤` the inclusion, `P = D.proj𝔪`,
+`ν = μ x` read as a continuous linear form, `ω_V = D.σ`, and `G_x` acting on `𝔪*` by
+`D.strongDual𝔪DistribMulAction` and on `V` by `D.repDistribMulAction`:
+
+* `G_x` is the stabilizer of `x`, and `F` has the dimension of the isotropy algebra `𝔤_x`;
+* `P (j m) = m` for `m ∈ 𝔪`, `P` vanishes on `𝔮`, `𝔤` is the direct sum of the image of the Lie
+  algebra of `G_x` and of `j(𝔪) + 𝔮`, and `ν ⁅j m, ζ⁆ = 0` for `m ∈ 𝔪` and `ζ ∈ 𝔤`;
+* some linear isomorphism `e : (𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M` satisfies
+  `σ_x (e y, e z) = b(m) - a(m') + ν ⁅q, q'⁆ + ω_V (v, w)` for `y = ((m, a), (q, v))` and
+  `z = ((m', b), (q', w))`, sends `((m, 0), (0, 0))` to `(j m)_M(x)` and `((0, 0), (q, 0))` to
+  `q_M(x)`, and sends `((0, k • a), (0, k • v))` to `dk_x (e ((0, a), (0, v)))` for `k ∈ G_x`. -/
+theorem exists_linearNormalForm_ofPoint :
+    let _ := d.chartedSpace
+    let _ := d.lieGroup
+    let _ := d.contMDiffSMul (I'' := I) (M := G)
+    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+    letI := D.strongDual𝔪DistribMulAction
+    letI := D.repDistribMulAction
+    ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
+      Module.finrank ℝ F =
+        Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x) ∧
+      (∀ m, D.proj𝔪 ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) = m) ∧
+      (∀ q ∈ D.𝔮, D.proj𝔪 q = 0) ∧
+      IsCompl
+        (LinearMap.range ((stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap)
+        (LinearMap.range ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G).coprod D.𝔮.subtype)) ∧
+      (∀ (m : D.𝔪E) (ζ : GroupLieAlgebra I G),
+        (LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ
+          (⁅(D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m, ζ⁆ : GroupLieAlgebra I G) = 0) ∧
+      ∃ e : ((D.𝔪E × Module.Dual ℝ D.𝔪E) × (D.𝔮 × V)) ≃ₗ[ℝ] TangentSpace I' x,
+        (∀ y z, σ.eval₂ x (e y) (e z) = z.1.2 y.1.1 - y.1.2 z.1.1 +
+          (LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ
+            (⁅(y.2.1 : GroupLieAlgebra I G), z.2.1⁆ : GroupLieAlgebra I G) + D.σ y.2.2 z.2.2) ∧
+        (∀ m, e ((m, 0), (0, 0)) = InfinitesimalAction.fundamental I G I' M
+          ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) x) ∧
+        (∀ q : D.𝔮, e ((0, 0), (q, 0)) = InfinitesimalAction.fundamental I G I' M q x) ∧
+        ∀ (k : stabilizer G x) (a : StrongDual ℝ D.𝔪E) (v : V),
+          e ((0, ((k • a : StrongDual ℝ D.𝔪E) : D.𝔪E →ₗ[ℝ] ℝ)), (0, k • v)) =
+            mfderiv I' I' (fun y : M ↦ (k : G) • y) x
+              (e ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, v))) := by
+  intro _ _ _ D
+  let := D.strongDual𝔪DistribMulAction
+  let := D.repDistribMulAction
+  -- `D.𝔪.subtype m` is `m` read in `E`, and the continuous linear form of `D.τ` takes the values
+  -- of `D.τ`, both by definition; the statement keeps Tau Ceti's form of these hypotheses.
+  refine ⟨rfl, D.equiv𝔥.finrank_eq, D.proj𝔪_coe, fun _ ↦ D.proj𝔪_apply_of_mem_𝔮,
+    D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod,
+    fun m ↦ D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m.property), ?_⟩
+  obtain ⟨e, he, he𝔪, he𝔮, -, hek⟩ :=
+    hσ.exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_symplecticSlice hσG
+      (hμ.momentCocycle_eq_zero x) (isCompact_iff_compactSpace.2 ‹_›) h𝔪 h𝔪' h𝔮
+  -- `D`'s model `(𝔪 × 𝔪*) × (𝔮 × V)` is Tau Ceti's with the symplectic slice read on `V`.
+  let ψ : ((D.𝔪E × Module.Dual ℝ D.𝔪E) × (D.𝔮 × V)) ≃ₗ[ℝ]
+      ((𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
+        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :=
+    (LinearEquiv.refl ℝ _).prodCongr ((LinearEquiv.refl ℝ _).prodCongr eV)
+  have hψ (m f q b) : ψ ((m, f), (q, b)) = ((m, f), (q, eV b)) := rfl
+  refine ⟨ψ ≪≫ₗ e, fun y z ↦ ?_, fun m ↦ ?_, fun q ↦ ?_, fun k a v ↦ ?_⟩
+  · obtain ⟨⟨m₁, f₁⟩, q₁, b₁⟩ := y
+    obtain ⟨⟨m₂, f₂⟩, q₂, b₂⟩ := z
+    simp only [LinearEquiv.trans_apply]
+    refine (hσ.symplecticFormAt_apply x _ _).symm.trans ((he.apply _ _).trans ?_)
+    have hΩ (y z : (𝔪.toSubmodule × Module.Dual ℝ 𝔪.toSubmodule) ×
+        (𝔮.toSubmodule × hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)) :
+        cotangentSymplecticForm.prod (((μ x).kirillovSymplecticForm h𝔮).prod
+          ((hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
+            ((InfinitesimalAction.fundamental I G I' M).orbitTangent x)))) y z =
+          z.1.2 y.1.1 - y.1.2 z.1.1 + (μ x ⁅(y.2.1 : GroupLieAlgebra I G), z.2.1⁆ +
+            (hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
+              ((InfinitesimalAction.fundamental I G I' M).orbitTangent x)) y.2.2 z.2.2) := by
+      simp only [SymplecticForm.prod_apply, cotangentSymplecticForm_apply,
+        Module.Dual.kirillovSymplecticForm_apply]
+    rw [hΩ, add_assoc]
+    -- `ofPoint` is exposed: its `𝔪` and `𝔮` are those of `x`, its `τ` is `μ x`, which its
+    -- continuous linear form takes the values of, and its form `σ` is the reduced form read
+    -- through `eV`, so the two sides agree by unfolding `D`.
+    rfl
+  · rw [LinearEquiv.trans_apply, hψ, map_zero]
+    exact he𝔪 m
+  · rw [LinearEquiv.trans_apply, hψ, map_zero]
+    exact he𝔮 q
+  · rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hψ, hψ]
+    refine (congrArg e ?_).trans ((hek k ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, eV v))).trans ?_)
+    · obtain ⟨η, rfl⟩ := D.equivStrongDual𝔪.surjective a
+      simp only [Representation.prod_apply_apply, map_zero]
+      refine Prod.ext (Prod.ext rfl ?_) (Prod.ext rfl ?_)
+      · dsimp only
+        rw [strongDual𝔪DistribMulAction_smul, toLinearMap_equivStrongDual𝔪,
+          toLinearMap_equivStrongDual𝔪, equivDual𝔪_repA, adjoint𝔪_def]
+        -- `D.sub𝔪` is `𝔪` by definition, since `sub𝔪` and `ofPoint` are exposed.
+        rfl
+      · dsimp only
+        rw [repDistribMulAction_smul]
+        exact ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k v
+    · exact DFunLike.congr_fun (tangentRepresentation_apply _ k) _
 
 end LocalModelData
 
