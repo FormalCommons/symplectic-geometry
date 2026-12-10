@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import TauCeti.Geometry.Symplectic.LinearReduction
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
 import TauCeti.Topology.Sets.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -248,7 +249,7 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens
       (mfderiv J₁ I₁ f₁ (φ q)).range :=
     SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h₁ (φ q)) ⟨u, rfl⟩
   refine ⟨hu ▸ Submodule.add_mem _ (hL q v hv) hW₁, ?_⟩
-  rw [hLΦ, SymplecticForm.ReducedSpace.mk_eq_mk_iff, SymplecticForm.orthogonal_orthogonal]
+  rw [hLΦ, SymplecticForm.ReducedSpace.mk_eq_mk_iff_sub_mem]
   exact ⟨-u, by simp [hu]⟩
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
