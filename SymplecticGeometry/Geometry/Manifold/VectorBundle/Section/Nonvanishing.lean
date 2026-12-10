@@ -10,10 +10,9 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import Mathlib.Topology.Baire.CompleteMetrizable
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Discrete
-import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Push
+import SymplecticGeometry.Geometry.Manifold.Boundary.Push
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Generic
-import TauCeti.Geometry.Manifold.Boundary.Collar.Topological
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Nonvanishing
 import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.HomotopyInvariance
@@ -30,9 +29,8 @@ every bundle of rank at least two. The argument replaces the book's cutting of t
    sections has no zeros if the rank exceeds `d` (Tau Ceti's
    `ContMDiffSection.mem_residual_setOf_affineFamily_ne_zero`), and a discrete set of zeros if
    the rank is `d` (`ContMDiffSection.mem_residual_setOfPred_isDiscrete_zero_affineFamily`).
-2. A collar of the boundary gives a map `g : M → M` homotopic to the identity with image in a
-   compact subset `K` of `M°` that misses a nonempty open subset of `M°`
-   (`TauCeti.IsCollar.exists_homotopy_push`).
+2. A map `g : M → M` homotopic to the identity has image in a compact subset `K` of `M°` that
+   misses a nonempty open subset of `M°` (`ModelWithCorners.exists_homotopy_push`).
 3. `M°` is connected, and stays connected after removing a closed discrete set, so some
    diffeotopy of `M°` has a final map that sends no point of `K` to a zero of `σ`
    (`TauCeti.exists_diffeotopy_apply_one_notMem`); its inverse carries the finitely many zeros in
@@ -137,9 +135,8 @@ theorem exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
   obtain ⟨σ, hσ⟩ := exists_contMDiffSection_isDiscrete_interior (I := 𝓡∂ (n + 2)) (V := V)
     (by simpa using hF)
   -- Push `M` into a compact subset `K` of its interior, missing a nonempty open set `O`.
-  obtain ⟨c, hc⟩ := isCollared_iff.1
-    (isCollared_subtypeVal_boundary_of_compactSpace (n := n + 1) (M := M))
-  obtain ⟨K, O, g, hK, hKi, -, hOi, hOK, hO, hgK, hg⟩ := hc.exists_homotopy_push
+  obtain ⟨K, O, g, hK, hKi, -, hOi, hOK, hO, hgK, hg⟩ :=
+    (𝓡∂ (n + 2)).exists_homotopy_push (M := M)
   -- Move the zeros of `σ` off `K`, inside the interior.
   let U := (𝓡∂ (n + 2)).interior M
   have hKU : IsCompact ((↑) ⁻¹' K : Set U) :=
