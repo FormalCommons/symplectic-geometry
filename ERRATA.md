@@ -1137,7 +1137,7 @@ Each entry has this form:
 
 **Sources not read:** GotayLashofSniatyckiWeinstein1983,
 GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
-Sternberg1977, Thurston1976, Weinstein1978.
+Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
@@ -1731,8 +1731,9 @@ Sternberg1977, Thurston1976, Weinstein1978.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
-- **Issue:** #16192.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
 
@@ -1843,9 +1844,10 @@ Sternberg1977, Thurston1976, Weinstein1978.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
-- **Issue:** #16192; #16349 for the other places that still call the
-  library's correction Giroux's Lemma 7.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16192, #16242; #16349 for the other places that still call
+  the library's correction Giroux's Lemma 7.
 
 ### Giroux's Proposition 5 only for zero sets of sections
 
@@ -1903,6 +1905,37 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1; [Auroux1997]
   only through Giroux's citation of it.
 - **Issue:** #16192.
+
+### Giroux's standard disc bundle in a radial coordinate
+
+- **Kind:** `error`.
+- **Where:** [Giroux2017], Section A, the description of a standard
+  symplectic disc bundle before Corollary 8, in the published version
+  (p. 375), used through Corollary 8 and Corollary 4 for *Stein and
+  Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Error:** the disc bundle is the part $s\le 1$ of the symplectization
+  of the circle bundle $K$, with the form $d(s\alpha)$, with each circle of
+  $K=\{s=1\}$ collapsed to a point, and the published text gives the
+  fibres polar coordinates $(r,\theta)$ in which $1-r$ is the
+  symplectization coordinate $s$. With that smooth structure the form is
+  not smooth at the zero section: on a fibre, where $\alpha$ restricts to
+  $d\theta/2\pi$, it is $-dr\wedge d\theta/2\pi$, that is
+  $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates $x+iy=re^{i\theta}$,
+  which is unbounded as $r\to 0$. The fibres still have area $1$. With
+  $1-r^2$ in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which
+  is smooth. arXiv:1803.05929v1 has no such sentence.
+- **Fix:** the library's disc bundle is `discBundleOpens` with
+  `modelForm` (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on
+  the line bundle with its linear fibre coordinate; its primitive off the
+  zero section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$,
+  which is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
+  `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
+  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this
+  disc bundle.
+- **Compared with:** [Giroux2017], in the published version at the `url`
+  of `references.bib` and in arXiv:1803.05929v1.
+- **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
@@ -3085,12 +3118,12 @@ Sternberg1977, Thurston1976, Weinstein1978.
   replaces the book's shape of Proposition 4.33 has the margin `γ²/13` at
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
-- **Compared with:** [CieliebakEliashberg2012]: the statement of Lemma
-  4.32 (b) in the authors' version at the `url` of `references.bib`; its
-  proof and its use in the proof of Proposition 4.33 as read in the
-  open-access copy of the published book (https://d-nb.info/1245792601/34)
-  in #13164 and #13244.
-- **Issue:** #13244.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links: the definition of `Q`
+  in §4.5 (page 73), Lemma 4.32 (b) with the last step of its proof
+  (pages 87–88), and the choice `b = γ (a - 1)/16` with the quoted bound
+  in the proof of Proposition 4.33 (pages 89–90).
+- **Issue:** #13244, #16242.
 
 ### The parameter of the family in Lemma 4.26 is not monotone
 
