@@ -5,49 +5,35 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ContinuousAlternatingMap
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
-public import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 
 /-!
-# The exterior derivative of a two-form through a connection
+# Two readings of the covariant derivative of a two-form
 
-Let `∇` be a connection on the tangent bundle of a manifold, with torsion `T`, and let `σ` be a
-smooth real two-form. Its covariant derivative `∇σ` is the derivative of the field of bilinear
-maps `σ♭ = TauCeti.SmoothTwoForm.flat σ` for the connection induced by `∇` on
-`Hom(TM, Hom(TM, ℝ))`, that is `covT.hom (covT.hom (CovariantDerivative.trivial ℝ)) σ.flat`.
-This file expresses the exterior derivative through it:
+Let `∇` be a connection on the tangent bundle of a manifold and let `σ` be a smooth real
+two-form. Its covariant derivative `∇σ` can be read in two ways: as the derivative of the field
+of bilinear maps `σ♭ = TauCeti.SmoothTwoForm.flat σ` for the connection induced by `∇` on
+`Hom(TM, Hom(TM, ℝ))`, that is `covT.hom (covT.hom (CovariantDerivative.trivial ℝ)) σ.flat`,
+or as the derivative of `σ` itself for the connection
+`covT.continuousAlternatingMap (Fin 2) (CovariantDerivative.trivial ℝ)` induced on alternating
+maps. This file shows that the two agree.
 
-`dσ(u, v, w) = (∇_u σ)(v, w) + (∇_v σ)(w, u) + (∇_w σ)(u, v)`
-`  + σ(T(u, v), w) + σ(T(v, w), u) + σ(T(w, u), v)`.
+Tau Ceti's `CovariantDerivative.mextDeriv_apply_two` and
+`CovariantDerivative.mextDeriv_apply_two_of_torsion_eq_zero` give the exterior derivative of a
+two-form through the second reading. Rewriting them with the lemma below gives the same formulas
+through the first one.
 
 ## Main results
 
-* `CovariantDerivative.mextDeriv_smoothTwoForm`: the formula above, for any connection.
-* `CovariantDerivative.mextDeriv_smoothTwoForm_of_torsion_eq_zero`: at a point where the
-  torsion vanishes, `dσ` is the cyclic sum of `∇σ`.
-
-These are the two-form analogues of Tau Ceti's `CovariantDerivative.mextDeriv_ofSubsingleton`
-and `CovariantDerivative.mextDeriv_ofSubsingleton_of_torsion_eq_zero` for one-forms, and their
-proofs adapt those two proofs (in
-`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ExteriorDerivative`) from one-forms to
-two-forms: extend the tangent vectors to smooth vector fields, expand both sides through the
-fields and the torsion, compare with the invariant formula
-`TauCeti.SmoothForm.mextDeriv_apply_two`, and for the torsion-free case drop the torsion terms.
-The general proof finishes as Tau Ceti's private `exteriorTwoValue_apply`, behind
-`CovariantDerivative.exteriorCovariantDerivativeTwo_apply`, does: it swaps the arguments of the
-terms `σ(·, ∇·)` and collects terms. It also follows the steps of
-`CovariantDerivative.exteriorCovariantDerivativeTwo_apply` and of its private lemma
-`hom_twoFormTensor_apply` (in
-`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Exterior.Two`), here for scalar
-two-forms and the ordinary exterior derivative.
-
-## References
-
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  proof of Lemma 4.1.14.
+* `CovariantDerivative.hom_hom_flat_apply_eq_continuousAlternatingMap`: the two readings of `∇σ`
+  agree. The proof evaluates both on extensions of the tangent vectors to vector fields, by
+  Tau Ceti's `CovariantDerivative.hom_hom_apply` and
+  `CovariantDerivative.continuousAlternatingMap_apply`, as Tau Ceti's private
+  `continuousAlternatingMap_apply_vecCons` (behind `CovariantDerivative.mextDeriv_apply_two`)
+  does for the second reading.
 -/
 
 public section
@@ -64,51 +50,29 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   (covT : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- The exterior derivative of a smooth two-form `σ`, through a connection `∇` on the tangent
-bundle with torsion `T`: `dσ(u, v, w)` is the cyclic sum of `(∇_u σ)(v, w) + σ(T(u, v), w)`. -/
-theorem mextDeriv_smoothTwoForm (σ : TauCeti.SmoothTwoForm I M) (x : M)
+/-- The covariant derivative of a smooth two-form `σ`, for a connection `∇` on the tangent
+bundle, is the same whether `σ` is read as the field of bilinear maps `σ♭`, with the connection
+induced on `Hom(TM, Hom(TM, ℝ))`, or as a field of alternating maps, with the connection induced
+on alternating maps: `(∇_u σ♭) v w = (∇_u σ)(v, w)`. -/
+theorem hom_hom_flat_apply_eq_continuousAlternatingMap (σ : TauCeti.SmoothTwoForm I M) (x : M)
     (u v w : TangentSpace I x) :
-    TauCeti.mextDeriv σ.val x ![u, v, w] =
-      covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w +
-        covT.hom (covT.hom (trivial ℝ)) σ.flat x v w u +
-        covT.hom (covT.hom (trivial ℝ)) σ.flat x w u v +
-        σ.eval₂ x (covT.torsion x u v) w + σ.eval₂ x (covT.torsion x v w) u +
-        σ.eval₂ x (covT.torsion x w u) v := by
-  -- Extend the vectors to fields, and expand both sides through them.
-  have hU := mdifferentiableAt_extend I E u
+    covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w =
+      covT.continuousAlternatingMap (Fin 2) (trivial ℝ) σ.val x u ![v, w] := by
   have hV := mdifferentiableAt_extend I E v
   have hW := mdifferentiableAt_extend I E w
-  have hσ := σ.contMDiff_flat.mdifferentiableAt (x := x) (by simp)
-  have hd := TauCeti.SmoothForm.mextDeriv_apply_two (φ := σ) hU hV hW
-  have h₁ := covT.hom_hom_apply covT (trivial ℝ) hσ hV hW u
-  have h₂ := covT.hom_hom_apply covT (trivial ℝ) hσ hW hU v
-  have h₃ := covT.hom_hom_apply covT (trivial ℝ) hσ hU hV w
-  have hT₁ := covT.torsion_apply hU hV
-  have hT₂ := covT.torsion_apply hV hW
-  have hT₃ := covT.torsion_apply hW hU
-  simp only [extend_apply_self] at hd h₁ h₂ h₃ hT₁ hT₂ hT₃
-  rw [hd, h₁, h₂, h₃, hT₁, hT₂, hT₃]
-  -- Write every term through `σ.flat`, with the fields and brackets in the same order.
-  have hWU : (fun y ↦ σ.flat y (extend E w y) (extend E u y)) =
-      -fun y ↦ σ.flat y (extend E u y) (extend E w y) :=
-    funext fun y ↦ σ.flat_apply_swap y _ _
-  rw [hWU, VectorField.mlieBracket_swap_apply (V := extend E w),
-    σ.flat_apply_swap x v (covT (extend E w) x u), σ.flat_apply_swap x w (covT (extend E u) x v),
-    σ.flat_apply_swap x u (covT (extend E v) x w)]
-  simp only [trivial_apply, mvfderiv_neg, ← TauCeti.SmoothBundleForm.eval₂_apply,
-    ← TauCeti.SmoothTwoForm.flat_apply, map_sub, map_neg, sub_apply, neg_apply]
-  abel
-
-/-- At a point where a connection `∇` on the tangent bundle is torsion free, the exterior
-derivative of a smooth two-form `σ` is the cyclic sum of its covariant derivative:
-`dσ(u, v, w) = (∇_u σ)(v, w) + (∇_v σ)(w, u) + (∇_w σ)(u, v)`. -/
-theorem mextDeriv_smoothTwoForm_of_torsion_eq_zero (σ : TauCeti.SmoothTwoForm I M) {x : M}
-    (ht : covT.torsion x = 0) (u v w : TangentSpace I x) :
-    TauCeti.mextDeriv σ.val x ![u, v, w] =
-      covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w +
-        covT.hom (covT.hom (trivial ℝ)) σ.flat x v w u +
-        covT.hom (covT.hom (trivial ℝ)) σ.flat x w u v := by
-  simp only [covT.mextDeriv_smoothTwoForm, ht, zero_apply, ← TauCeti.SmoothTwoForm.flat_apply,
-    map_zero, add_zero]
+  have h₁ := covT.hom_hom_apply covT (trivial ℝ)
+    (σ.contMDiff_flat.mdifferentiableAt (x := x) (by simp)) hV hW u
+  have h₂ := covT.continuousAlternatingMap_apply (trivial ℝ)
+    ((σ.contMDiff x).mdifferentiableAt (by simp)) (s := ![extend E v, extend E w])
+    (fun i ↦ by fin_cases i <;> assumption) u
+  have htuple (a b : Π y : M, TangentSpace I y) (y : M) :
+      (fun i ↦ ![a, b] i y) = ![a y, b y] := by
+    funext i; fin_cases i <;> rfl
+  simp only [htuple, Fin.sum_univ_two, extend_apply_self] at h₁ h₂
+  simp only [TauCeti.SmoothTwoForm.flat_apply, TauCeti.SmoothBundleForm.eval₂_apply] at h₁
+  rw [h₁, h₂, sub_sub]
+  congr 2 <;> exact congrArg (σ.val x) (by funext i; fin_cases i <;> rfl)
 
 end CovariantDerivative
+
+end
