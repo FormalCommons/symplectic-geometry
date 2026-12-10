@@ -23,6 +23,7 @@ import TauCeti.Analysis.Calculus.Deriv.BoundedReparametrization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
+import TauCeti.Geometry.Contact.StableHamiltonian.Flow
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
@@ -45,8 +46,8 @@ Tau Ceti's `TauCeti.Geometry.Contact.StableHamiltonian` with the following.
   an invertible map to the cotangent space, and `R` is the preimage of `α`.
 * **Invariance.** `L_R σ = 0` and `L_R α = 0`, by Cartan's formula, and so the maximal flow of `R`
   pulls `σ` and `α` back to themselves wherever it is defined. On a compact boundaryless
-  manifold `R` is complete
-  (`TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`), and
+  manifold `R` is complete (Tau Ceti's
+  `TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`), and
   when `R` is complete each time-`t` map of its flow, as Tau Ceti's diffeomorphism
   `TauCeti.globalFlowDiffeomorph`, pulls `σ` and `α` back to themselves.
 * **The contact case, in the book's signs.** For a contact form `α`, the pair `(α, -dα)` is a
@@ -108,7 +109,6 @@ along `(r, x) ↦ (c r, x)`, where `c` is a smooth map of `ℝ` into `[-ε / 2, 
   `TauCeti.SmoothForm.IsStableHamiltonian.mlieDerivForm_characteristicVectorField_oneForm`
 * `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_twoForm`,
   `TauCeti.SmoothForm.IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_oneForm`
-* `TauCeti.SmoothForm.IsStableHamiltonian.isCompleteVectorField_characteristicVectorField`
 * in the namespace `TauCeti.SmoothForm.IsStableHamiltonian`:
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_twoForm`,
   `mpullback_globalFlowDiffeomorph_characteristicVectorField_oneForm`
@@ -331,13 +331,6 @@ theorem mpullback_flowOf_characteristicVectorField_oneForm {t : ℝ} {x : M}
     ((contMDiff_characteristicVectorField h).of_le (by simp))
     (fun y ↦ apply_characteristicVectorField (h.isContact y))
     h.interior_mextDeriv_characteristicVectorField hx
-
-/-- On a compact boundaryless manifold, the characteristic vector field of a stable Hamiltonian
-structure is complete. -/
-theorem isCompleteVectorField_characteristicVectorField [CompactSpace M] :
-    IsCompleteVectorField (α.characteristicVectorField σ) :=
-  isCompleteVectorField_of_compactSpace
-    ((contMDiff_characteristicVectorField h).of_le (by simp))
 
 /-- **The global flow of the characteristic vector field preserves the two-form.** If the
 characteristic vector field of a stable Hamiltonian structure `(α, σ)` is complete, the
