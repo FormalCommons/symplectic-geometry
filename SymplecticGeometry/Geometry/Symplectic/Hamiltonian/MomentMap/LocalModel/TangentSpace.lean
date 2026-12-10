@@ -35,10 +35,11 @@ of `y ↦ k • y`: Tau Ceti's `TauCeti.tangentRepresentationOfMemFixedPoints`, 
 `K` at its fixed point `[1, 0]`. Since `(k • ·) ∘ π = π ∘ c_k` with
 `c_k (g, p) = (k g k⁻¹, k • p)`, it sends `dπ_(1, 0, 0) (ξ, p)` to `dπ_(1, 0, 0) (Ad_k ξ, k • p)`
 (Tau Ceti's `TauCeti.BalancedProduct.mfderiv_smul_mfderiv_quotientMk_rightTranslation_one`, at
-the fixed point `0`, on which `k` acts linearly). In the coordinates of `linearModelEquiv` this is
-Tau Ceti's `TauCeti.BalancedProduct.mfderiv_smul_tangentEquivOfIsCompl`, with
-`(m, q) ↦ (Ad_k m, Ad_k q)` as the lift of `Ad_k` along the sum map, so `linearModelEquiv` is
-`K`-equivariant.
+the fixed point `0`, on which `k` acts linearly). As `linearModelEquiv x` is
+`dπ_(1, 0, 0) (linearModelMap x)`, and `linearModelMap` takes the action of `k` on the model to
+`(ξ, p) ↦ (Ad_k ξ, k • p)`
+(`SymplecticGeometry.LocalModelData.linearModelMap_linearModelRepresentation`), `linearModelEquiv`
+is `K`-equivariant.
 
 The file also splits the tangent space at `[1, 0]` into the directions `dπ_(1, 0, 0) (ξ, 0)`,
 `ξ ∈ 𝔤`, tangent to the orbit of `[1, 0]`, and the fibre directions `dπ_(1, 0, 0) (0, p)`,
@@ -325,22 +326,8 @@ theorem linearModelEquiv_linearModelRepresentation (k : K)
     (x : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) :
     D.linearModelEquiv (D.linearModelRepresentation k x) =
       D.tangentRepresentationOneZero k (D.linearModelEquiv x) := by
-  let := D.fiberDistribMulAction
-  have := D.contMDiffSMul_fiberDistribMulAction
-  let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
-  obtain ⟨⟨m, f⟩, q, b⟩ := x
-  -- Tau Ceti's isotropy action in the coordinates of `tangentEquivOfIsCompl`, with the lift
-  -- `(m, q) ↦ (Ad_k m, Ad_k q)` of `Ad_k` along the sum map `𝔪 × 𝔮 → 𝔤`.
-  rw [tangentRepresentationOneZero_apply, linearModelRepresentation_apply,
-    linearModelEquiv_eq_tangentEquivOfIsCompl, linearModelEquiv_eq_tangentEquivOfIsCompl,
-    BalancedProduct.mfderiv_smul_tangentEquivOfIsCompl (A := (D.adjoint𝔪 k).prodMap (D.adjoint𝔮 k))]
-  · rw [LinearMap.prodMap_apply, mfderiv_fiberDistribMulAction_const_smul,
-      fiberDistribMulAction_smul, repA_apply, LinearEquiv.apply_symm_apply, repV_apply]
-  · rintro ⟨m', q'⟩
-    rw [LinearMap.prodMap_apply, LinearMap.coprod_apply, LinearMap.coprod_apply, map_add,
-      Submodule.subtype_apply, Submodule.subtype_apply, Submodule.subtype_apply,
-      Submodule.subtype_apply, coe_adjoint𝔪_apply, coe_adjoint𝔮_apply, adjointRepresentation_apply,
-      adjointRepresentation_apply]
+  rw [linearModelEquiv_apply, linearModelEquiv_apply, tangentRepresentationOneZero_mkTangentMap,
+    linearModelMap_linearModelRepresentation]
 
 /-! ### The fibre directions and the orbit directions at `[1, 0]` -/
 
