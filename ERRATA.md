@@ -192,7 +192,8 @@ Each entry has this form:
   it vanishes on torsion classes, and exactly when the loop transgressions
   of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
   (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
-  with `AddMonoidHom.exists_lift_of_torsion_le_ker`).
+  with `AddMonoidHom.exists_lift_of_torsion_le_ker` and its converse
+  `AddMonoidHom.torsion_le_ker_of_lift`).
 - **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
   of math/0010275; for [McDuffSalamon2017], the plan's account and the
   design, not the book.
