@@ -425,9 +425,14 @@ there is no complex `E`, and no Weinstein structure on a nonempty `M`.
 The theorem `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
 is the conjunction of the two halves, in the page's form. Docstring
 line: "Milestone: *Passage between Stein and Weinstein structures*."
-The building issue checks Theorem 1.1 (a) and Theorem 13.9 for a
-dimension hypothesis; the design of rows 19 and 20 assumes none, and
-if the book has one, `ERRATA.md` records whether the proof needs it.
+Theorem 1.1 (a) and Theorem 13.9 of [CieliebakEliashberg2012], read in
+the authors' version, assume nothing on the dimension, and Section 13.2
+says that its results hold in dimension 4 with no further hypothesis;
+the design of rows 19 and 20 assumes nothing on it either. The book's
+Stein structure has the given function, up to target reparametrization,
+and its homotopy fixes the function; the theorem above claims neither,
+as `ERRATA.md` records (*Cieliebak–Eliashberg's Theorem 13.9 without
+its fixed function*).
 
 Expected size: 150 lines.
 
@@ -12999,9 +13004,9 @@ containing `ι '' closedBall 0 1`:
   because the base is contractible: Tau Ceti's
   `ContMDiffAlmostComplexStructure.exists_continuous_frame` and
   `exists_trivialization_baseSet_eq_univ_of_contractibleSpace` give it
-  continuously, and Mathlib's smoothing with values in convex sets
-  (`exists_contMDiffSection_forall_mem_convex_of_local`,
-  `Geometry/Manifold/PartitionOfUnity.lean`) makes it smooth, since
+  continuously, and Tau Ceti's smoothing with values in convex sets
+  (`TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local`,
+  `Geometry/Manifold/PartitionOfUnity/TangentCoordinates.lean`) makes it smooth, since
   complex-linear maps with the prescribed restriction to the first
   factor and close to a given one form a convex set, and invertibility
   is open. The building issue checks this step first; if the complement
@@ -14222,11 +14227,23 @@ with `(ω, X, φ)` on an open set around `p` and the boundary sphere, in
 field and function at every point of the disc, and whose forms must
 stay nondegenerate along the disc when joined to `ω` by a segment. This
 part fixes which local structure that is, the order of the steps that
-produce it, and what the homotopy ends at. The book's text was not at
-hand here either. The account of Lemma 8.7 and of Steps 1–3 of the proof
-of Proposition 13.12 below is that of #13643 and of row 18f's entry, and
-the choice rests only on what rows 14d–14h and 18f state; the building
-issues compare it with the book and record a difference in `ERRATA.md`.
+produce it, and what the homotopy ends at. The account of Lemma 8.7 and
+of Steps 1–3 of the proof of Proposition 13.12 below was first that of
+#13643 and of row 18f's entry, and the choice rests only on what rows
+14d–14h and 18f state. It has since been compared with the authors'
+version of [CieliebakEliashberg2012]. There Step 1 makes the structure
+Stein near `p` (Corollary 12.13); Step 2 makes the stable disc totally
+real for the given integrable `J` by an isotopy of discs (Corollary
+7.31); Step 3 applies Lemma 8.7 and then Proposition 12.14, so that the
+structure is Stein near the lower boundary and the disc; and Step 4
+applies Theorem 8.5, keeping the function near them. Steps 1, 5 and 6
+below follow the book's Steps 1, 3 and 4. Steps 3 and 4 below take the
+place of its Step 2: they build the complex structure so that the disc
+is totally real from the start, as the book's proof of Theorem 13.5
+builds its `J` (Theorem 8.11 and Proposition 9.19). That is a choice of
+route and needs no entry in `ERRATA.md`. Row 19g states less than
+Lemma 8.7, and `ERRATA.md` records how (*Cieliebak–Eliashberg's Lemma
+8.7 only for a disc*).
 
 *Why the Stein structure of `ψ'` cannot be the local structure.* The
 open point of #13666 offered to lengthen the disc downwards into
@@ -14856,10 +14873,11 @@ Row 19's entry is rewritten in *Across one critical level*, under
 **The surrounding relative to the germ (design issue 19h, #13809).**
 Step 6 above, designed along route A of #13809: a smoothed maximum of
 the Stein germ `φ̂` with an affine function of the surrounding of row 14f,
-in the form of row 14d20b. The book's text was not at hand here either,
-so the account of Theorem 8.5 is not checked against it; nothing below
-rests on its wording. The building issues compare the result with the
-book and record any difference in `ERRATA.md`.
+in the form of row 14d20b. Nothing below rests on the wording of the
+book's Theorem 8.5. The statement of row 19h5 was compared with that
+theorem in the authors' version of [CieliebakEliashberg2012]: the two
+are not comparable, and `ERRATA.md` says how
+(*Cieliebak–Eliashberg's Theorem 8.5 in a relative form*).
 
 *What it uses.* Row 14f in the form of 14d20b (so 14d20a and 14d8g with
 it), the smoothed maximum of `JConvex/Smoothing.lean` (row 11), and two
@@ -16327,10 +16345,15 @@ subsection assembles: *The Weinstein germ near the disc (#13781)*,
 *The surrounding relative to the germ (design issue 19h, #13809)* and
 *The comparison with the Stein structure of the surrounding (#13989)*,
 all under `JConvex/Surround/`, and *The integrable structure across one
-handle* below. The book's text was not at hand when this subsection was
-written; it rests on what those rows state, and the building issues
-compare the result with the proof of Theorem 13.6 and record a
-difference in `ERRATA.md`.
+handle* below. It rests on what those rows state. For a point as
+parameter space, Theorem 13.6 of [CieliebakEliashberg2012] is Theorem
+13.5, which the book proves from Theorem 13.4 and Proposition 13.12.
+The steps below were compared with those proofs in the authors'
+version. They differ from them in route (*The Weinstein germ near the
+disc*, the note on #13666 under step 7, and *The comparison inside the
+handle*), which needs no entry in `ERRATA.md`, and in that the end
+function is not `κ 1 ∘ f` inside `D`, which `ERRATA.md` records
+(*Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*).
 
 *Stein structures on an open set (row 19j).* Issue 19 works on a real
 manifold `M` over `𝓘(ℝ, E)`, `E` a finite-dimensional complex normed
@@ -16859,9 +16882,12 @@ Step 8 then applies 19i2 to `E` and `(σS, XS, ψ')` on `W`, with `O`; step
   `C ∩ {-ε < f < 0}` only in `Δ⁻` (step 2), where `ψ' = f`; the open set
   is an intersection, as above; `C ⊆ {-ε < f}` is a conclusion of 19k,
   so no lemma on the thickening is needed.
-- #13666: the route above rests only on rows of this library; the
-  building issue compares it with the proof of Proposition 13.12 and
-  records a difference in `ERRATA.md`.
+- #13666: the route above rests only on rows of this library. It was
+  compared with the proof of Proposition 13.12 in the authors' version
+  of [CieliebakEliashberg2012]: where the book extends the Stein
+  structure of the surrounding over the cobordism by Lemma 12.1, steps 8
+  and 9 compare the two structures by rows 19i1–19i3. That is a choice
+  of route, so `ERRATA.md` has no entry for it.
 - #5857 and #6050: step 7 does not need `{f ≤ 0} ⊆ {ψ' ≤ 0}` nor
   `{f ≤ 0} ⊆ {ψ' < c₀}`: steps 8 and 9 read only the four points of the
   conclusion, and `{ψ' < -2 * ε} = {f < -2 * ε}` is the one comparison of
@@ -17538,9 +17564,16 @@ whole manifold, and row 21 turns it into the first milestone. Source:
 the deduction of Theorem 13.9 from the one-level step in
 [CieliebakEliashberg2012], read for a point as the parameter space,
 with the completeness repair that a maintainer proposed on #14209
-(third comment there). The book was not at hand when this subsection
-was written; its building issues compare the steps with the proof of
-Theorem 13.9 and record a difference in `ERRATA.md`.
+(third comment there). The steps were compared with the authors'
+version of the book. It derives Theorem 13.9 from Theorem 13.5 in one
+sentence, by an induction over sublevels as in its proof of Theorem
+8.16, which goes over elementary cobordisms between regular levels,
+each of which may hold several critical points. The rows below take one
+critical point at a time, after row 20b separates the critical values,
+and repair the completeness of the limit field, of which that sentence says
+nothing; both are choices of route. The end function is `exp ∘ f ∞`,
+not the given one, as `ERRATA.md` records (*Cieliebak–Eliashberg's
+Theorem 13.9 without its fixed function*).
 
 *What row 20 takes from row 19.* Row 19's conclusion is used through
 the following facts only, each checked against its statement and *What
@@ -18038,8 +18071,11 @@ dimension `n` near the attaching sphere is replaced by a real analytic
 one, and the real analytic band is extended to a holomorphic chart on an
 open set of `ℂⁿ`. The design uses Theorem 5.53 only in the form of the
 approximation below and Lemma 5.40 only in the form of the
-complexification below; the building issues compare these forms with the
-book and record a difference in `ERRATA.md`.
+complexification below. Both forms were compared with the authors'
+version of the book, and each states less than the book's result, as
+`ERRATA.md` records (*Cieliebak–Eliashberg's Lemma 5.40 only at the
+real points of ℂⁿ* and *Cieliebak–Eliashberg's Theorem 5.53 only on
+compact sets*).
 
 *What exists.* Mathlib has `AnalyticAt` and `AnalyticOnNhd` over `ℝ` and
 `ℂ`, `AnalyticAt.restrictScalars`, `ContDiffAt.analyticAt` for `ω`, the
@@ -20706,9 +20742,11 @@ negative. The comparison function is `φ₃ = a φ₁ + b` with
 `0 < a < -b / δ`: then `φ₃ > 2 b ≥ φ₂` on `{φ₁ = -δ}` and
 `φ₃ = b < 0 = φ₂` on `{φ₁ = 0}`. The function to smooth is
 `max φ₂ φ₃`. The arXiv text writes `max (φ₁, φ₂)` there, which is
-a slip; the building issue checks the printed form of the bound on
-`a` (no positive `a` is below `b / δ`, as `b < 0`) and records both
-in `ERRATA.md`. Lemma 19 also claims that the new function is Morse
+a slip, and asks for `a < b / δ`, which no positive `a` satisfies, as
+`b < 0`. The published version (Pure Appl. Math. Q. 13 (2017),
+pp. 386–387, at the `url` of `references.bib`) has both as the arXiv
+text does; `ERRATA.md` records them (*Giroux's Lemma 19 smooths the
+wrong maximum*). Lemma 19 also claims that the new function is Morse
 and a reparametrization of `φ₁` up to a diffeomorphism; neither is
 used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`

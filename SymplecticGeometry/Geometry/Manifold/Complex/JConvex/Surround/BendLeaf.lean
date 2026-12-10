@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AxisFamily
 
+import Mathlib.Tactic.NormNum.RealSqrt
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -669,8 +670,7 @@ at least `2 √(log x)` (`SymplecticGeometry.two_mul_sqrt_log_le_struweShape`). 
 theorem two_div_three_le_struweShape_one_one_zero_exp_one_div_nine :
     2 / 3 ≤ struweShape 1 1 0 (exp (1 / 9)) := by
   have h := two_mul_sqrt_log_le_struweShape (one_le_exp (by norm_num : (0 : ℝ) ≤ 1 / 9))
-  rw [log_exp, (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)]
-    at h
+  rw [log_exp, show √(1 / 9 : ℝ) = 1 / 3 by norm_num] at h
   linarith
 
 /-- Struwe's shape of width `1` vanishing at `1` rises by at least `1 / 4` from
@@ -682,8 +682,7 @@ theorem one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub :
   have ha : (1 : ℝ) < exp (1 / 9) - 1 / 12 := by linarith
   have hlt : exp (1 / 9) - 1 / 12 < exp (1 / 9) := by linarith
   have h := le_struweShape_sub_struweShape one_pos le_rfl 0 ha.le hlt.le
-  rw [div_one, log_exp,
-    (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
+  rw [div_one, log_exp, show √(1 / 9 : ℝ) = 1 / 3 by norm_num] at h
   norm_num at h ⊢
   linarith
 

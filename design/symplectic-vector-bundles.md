@@ -913,11 +913,8 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
     `TauCeti.SymplecticForm.Compatible.mem_cayleyDomain_of_continuousLinearEquiv`
     (for a topological vector space with a continuous linear equivalence to a
     finite-dimensional normed space), in part 9's
-    `Geometry/Symplectic/Cayley/Domain.lean` next to `Compatible.mem_cayleyDomain`,
-    with `Compatible.exists_toLinearMap_eq_cayleyPathFormula`: there the Cayley path
-    `cayleyPathFormula (smoothTransition t) A B` represents an `ω`-tame
-    structure, `ω`-compatible when the endpoint is, transported from Tau
-    Ceti's linear `Compatible.cayleyPath`. These statements need only
+    `Geometry/Symplectic/Cayley/Domain.lean` next to `Compatible.mem_cayleyDomain`.
+    It needs only
     `[FiniteDimensional ℝ F]`: completeness of `F` then comes from Mathlib's
     instance `FiniteDimensional.proper_real`.
 - **Fixed form, tame and compatible structures.** Fix a compatible `J₀`

@@ -1,33 +1,68 @@
-# Errata
+# Errata and differences
 
 Errors found in the plan and in the sources it cites while formalizing them,
-and what the library does about each. `AGENTS.md` says when to add an entry.
+and the places where the library knowingly differs from the plan or from a
+source although no error has been shown; and what the library does about
+each. `AGENTS.md` says when to add an entry, in *Errors in the plan and its
+sources* and *Differences from the plan and its sources*.
+
+Every entry has a kind:
+
+- `error`: an error that is shown here, by a counterexample or by the step
+  that is false or does not follow. Only an entry of this kind corrects the
+  plan.
+- `reported error`: a result that the library avoids because an issue, a
+  comment or a design says that it is wrong, and that nobody has shown to be
+  wrong here. It is a report, not a finding of the library.
+- `difference`: the library states less than a source's result, or a
+  statement that is not comparable with it; or it gave up a step or a route
+  of a source or of the plan that it could not justify; or it does not use
+  a convention of the plan. No error is claimed.
+
+An entry without a **Kind** line was added before the kinds existed, and may
+lack **Compared with**. Read it by what it says: as an `error` only if it
+shows one.
 
 There is a section for each page of the plan, in the plan's order, headed
 with the page's file name, such as `## atlas/linear-symplectic-geometry.md`,
-and `## Other sources` last, for errors in sources that no page covers. Add a
-missing section in its place in that order. Within a section, entries go in
-alphabetical order of their titles, with a blank line between them, so that
-two pull requests conflict only when their entries land in the same place.
+and `## Other sources` last, for entries on sources that no page covers. Add
+a missing section in its place in that order. A section can begin with the
+line `**Sources not read:** Key1, Key2.`, with `references.bib` keys;
+`AGENTS.md` says which sources it lists (*Differences from the plan and its
+sources*). Within a section, entries go in alphabetical order of their
+titles, with a blank line between them, so that two pull requests conflict
+only when their entries land in the same place.
 
 Each entry has this form:
 
 ```markdown
 ### <A short title>
 
+- **Kind:** `error`, `reported error` or `difference`.
 - **Where:** the plan's page and milestone, or the source and its location.
-- **Error:** what it says, in your own words for the atlas, which is
-  private and must not be quoted, or quoted for a published source; and why
-  that is wrong: a counterexample, or the step that is false or does not
-  follow.
-- **Fix:** what the library proves instead, or the route it takes, naming the
-  declarations.
+- **Error:** for an `error`: what the plan or the source says, in your own
+  words for the atlas, which is private and must not be quoted, or quoted
+  for a published source; and why that is wrong: a counterexample, or the
+  step that is false or does not follow.
+- **Report:** for a `reported error`, in place of **Error**: what is said to
+  be wrong, where that was said, what has been checked and what has not,
+  and how the library avoids the result.
+- **Difference:** for a `difference`, in place of **Error**: what the plan
+  or the source states or does, what the library states or does instead,
+  naming the declarations, and why.
+- **Fix:** for an `error`: what the library proves instead, or the route it
+  takes, naming the declarations.
   Or, while there is none, **Unresolved:** the routes tried, and where each
   failed.
+- **Compared with:** the source itself, named by its `references.bib` key,
+  in the published copy or a free one; or an account of it, and where that
+  is; or the plan alone.
 - **Issue:** #<number>.
 ```
 
 ## atlas/linear-symplectic-geometry.md
+
+**Sources not read:** McDuffSalamon2017.
 
 ### Complex structures on the zero space form one component
 
@@ -47,6 +82,29 @@ Each entry has this form:
   for empty `ι` the count is one. The other conclusions of the milestone are
   stated for every $n$ (`design/linear-complex-structures.md`).
 - **Issue:** #16.
+
+### Lagrangian Grassmannian and U(n)/O(n) only as topological spaces
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Lagrangian frames and
+  the Lagrangian Grassmannian*, third item.
+- **Difference:** the plan writes $\mathcal{L}(n)\cong\mathrm{U}(n)/\mathrm{O}(n)$
+  next to the claim that $\mathcal{L}(n)$ is a manifold, without saying in
+  which category the identification holds; it can be read as a bijection, a
+  homeomorphism or a diffeomorphism of manifolds. The milestone
+  `lagrangianGrassmannian_properties`
+  (`Geometry/Manifold/Instances/LagrangianGrassmannian.lean`) proves a
+  homeomorphism, `LagrangianGrassmannian.quotientHomeomorph`
+  (`Topology/Grassmannian/Lagrangian/Quotient.lean`), which sends the coset
+  of `U` to `unitaryFrame U`, the image of the horizontal subspace under `U`,
+  and separately a smooth structure on `ℒ ι`
+  modelled on the symmetric matrices. It puts no smooth structure on the
+  quotient and does not prove the homeomorphism smooth, so under the
+  diffeomorphism reading it says less. #16224 proposes to prove the
+  diffeomorphism, with Tau Ceti's smooth structure on the quotient of a Lie
+  group by a closed subgroup.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #16153.
 
 ### The fundamental group of U(n) in dimension zero
 
@@ -116,6 +174,8 @@ Each entry has this form:
 
 ## atlas/symplectic-group-actions.md
 
+**Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
+
 ### The centre of the equivariant Darboux chart is a fixed point
 
 - **Where:** `atlas/symplectic-group-actions.md`, *Equivariant Darboux
@@ -134,7 +194,137 @@ Each entry has this form:
   *Equivariant normal forms* translates (see `DESIGN.md`).
 - **Issue:** #2247.
 
+## atlas/symplectic-fibrations.md
+
+**Sources not read:** McDuffSalamon2017, Thurston1976.
+
 ## atlas/constructing-symplectic-manifolds.md
+
+### Cieliebak–Eliashberg's Lemma 5.40 only at the real points of ℂⁿ
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Lemma 5.40, used through the
+  proof of Proposition 8.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the lemma extends a real analytic map from a real
+  analytic totally real submanifold $M$ of half dimension in a complex
+  manifold $V$, uniquely, to a holomorphic map on a neighbourhood of all
+  of $M$; when the map is a real analytic diffeomorphism onto a totally
+  real submanifold of a complex manifold of the same dimension, the
+  extension is a biholomorphism between neighbourhoods of the two. The
+  design of `Geometry/Manifold/Complex/Complexification.lean` in
+  `design/stein-weinstein.md` (issues 19b and 19c) states it only for
+  $M$ an open set of real points of $\mathbb{C}^\iota$:
+  `ContMDiffOn.exists_complexification` extends the map to an open set
+  whose real points are those of the given one,
+  `MDifferentiableOn.eqOn_of_forall_real` gives uniqueness on
+  preconnected open sets that contain the real parts of their points,
+  and `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv` gives a
+  biholomorphism only near a compact set on which the map is injective.
+  That is all that the design's use, one disc at a time, needs.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Lemma 8.7 only for a disc
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Lemma 8.7, used in Step 3 of the
+  proof of Proposition 13.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the lemma takes any compact totally real submanifold
+  $L$, possibly with boundary, and a nowhere vanishing field $X$ tangent
+  to $L$ and gradient-like for $\varphi$, and gives a $J$-convex
+  $\tilde\varphi$ near $L$, equal to $\varphi$ on $L$ and near the
+  compact $K$, with $\nabla\tilde\varphi = X$ along $L$ and with $L$
+  $J$-orthogonal to the level sets of $\tilde\varphi$. Row 19g of
+  `design/stein-weinstein.md`,
+  `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq`,
+  states it only for $L$ the image of a closed ball under a smooth
+  embedding, and does not conclude that $L$ is $J$-orthogonal to the
+  level sets of the new function; no step of the design reads that
+  conclusion. It allows the field to vanish at points where the given
+  function already has the prescribed germ, which the lemma does not.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 13.9 without its fixed function
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 13.9 and Theorem 1.1
+  (a), for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the book gives, on a Weinstein manifold
+  $(V,\omega,X,\varphi)$, a Stein structure $(J,\varphi)$ with the same
+  function, up to a target reparametrization that Theorem 1.1 leaves
+  out of its notation, and a Weinstein homotopy to $W(J,\varphi)$ with
+  the function fixed. The theorem
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic` in
+  `design/stein-weinstein.md` (rows 20 and 21) gives a Stein function
+  `ψ` and a homotopy that need not fix the function, and `ψ` need not
+  be a reparametrization of the given one: rows 18g and 20b first make
+  the function Morse with distinct critical values, the one-level steps
+  of row 19 do not end at `κ 1 ∘ f` (*The comparison inside the handle*
+  there), and the end function is `exp ∘ f ∞`. The plan's milestone asks
+  only for a homotopy through Weinstein structures, so it can be read in
+  this weaker form or in the book's. Neither the book nor the design
+  assumes anything on the dimension.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`: Theorem 1.1, Section 13.2, the proofs of
+  Theorems 13.4 and 13.5 and of Proposition 13.12, and the proof of
+  Theorem 8.16, along which the book derives Theorem 13.9.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 5.53 only on compact sets
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 5.53, used through the
+  proof of Proposition 8.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem approximates a smooth section of a real
+  analytic fibre bundle over a real analytic manifold by real analytic
+  sections, in $C^k$ within a positive continuous function on the whole
+  base, and keeps the normal $d$-jet along a properly embedded real
+  analytic submanifold along which it is real analytic. Issue 19a of
+  `design/stein-weinstein.md`, `ContDiff.exists_analyticOnNhd_near`,
+  approximates maps from a Euclidean space to a finite-dimensional space
+  in $C^r$ within a constant on a compact set, with no jet condition, and
+  issue 19d approximates a totally real embedding into a complex
+  manifold in $C^1$ on a compact set. The design needs no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 8.5 in a relative form
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 8.5, used in Step 4 of
+  the proof of Proposition 13.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem takes a $J$-convex Morse function
+  $\varphi$ on a complex cobordism with $J$-concave lower boundary and a
+  critical point $p$, and gives a $J$-convex $\psi$ on the whole
+  cobordism, equal to $\varphi$ near the lower boundary and outside a
+  neighbourhood of the stable disc, target equivalent to $\varphi$ near
+  the disc, whose only critical point near the disc is $p$ with the same
+  stable disc, and with a level set that surrounds the lower boundary and
+  the disc; it also gives a homotopy of such functions from $\varphi$,
+  and a version that keeps a larger totally real submanifold
+  $J$-orthogonal to the levels. Row 19h5 of `design/stein-weinstein.md`,
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, works on a
+  manifold without boundary, with the sublevel `{φ ≤ 0}` in place of
+  the lower boundary, and gives a function equal to a second given
+  function `φ̂` near the disc and the collar, equal to `κ̃ ∘ φ` (not to
+  `φ`) near the points outside a neighbourhood `U` of the disc where
+  `φ < 0`, strictly plurisubharmonic only on its compact sublevel below
+  the regular level `c₀`, with critical points there only at `p` and
+  at critical points of `φ`. It gives no homotopy of functions and no
+  totally real version. The two statements are not comparable; the
+  design uses only its own.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
 
 ### Giroux's Lemma 12 does not reach the compactification
 
@@ -162,6 +352,7 @@ Each entry has this form:
 
 ### Giroux's Lemma 19 smooths the wrong maximum
 
+- **Kind:** `error`.
 - **Where:** [Giroux2017], proof of Lemma 19 (arXiv:1803.05929v1), used
   for *Stein and Weinstein complements of Donaldson hypersurfaces* in
   `atlas/constructing-symplectic-manifolds.md` through Corollary 18.
@@ -187,7 +378,10 @@ Each entry has this form:
   $\phi_1$; it does not claim the Morse property or the equivalence. For
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
-- **Issue:** #14761.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib` (pp. 386–387),
+  which have the same text in all three places.
+- **Issue:** #14761, #16106.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
@@ -438,6 +632,10 @@ Each entry has this form:
   `Geometry/Symplectic/Sum/Pointwise.lean`).
 - **Issue:** #3447.
 
+## auxiliary/diffeomorphisms-of-the-2-sphere.md
+
+**Sources not read:** EarleEells1967, Smale1959.
+
 ## Other sources
 
 ### Constants of the quadratic shape need a small γ
@@ -544,3 +742,58 @@ Each entry has this form:
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Issue:** #13244.
+
+### The slope and the constant of the Struwe piece in Proposition 4.33
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.7, the proof of Proposition 4.33, where it bounds the modulus of
+  convexity of the part of the shape given by the solution `φ` of Struwe's
+  equation (4.8), with Lemma 4.31 and, behind it, Lemma 4.15, Lemma 4.19,
+  Remark 4.20 and Proposition 4.21.
+- **Error:** two steps of that bound fail; its order `γ²` survives both.
+  1. *The slope.* The proof says: "By construction the function φ satisfies
+     φ′ > d". In Proposition 4.21, `φ` is the solution of Lemma 4.15, with
+     `φ′ r = 1/√(ln (r/δ))`, and it is used on `[δ, K δ]`, where it meets the
+     line `L r = 1 + d r` (scale `λ = 1`). With `K = e^{4/d²}`, as in Lemma
+     4.31, `φ′ (K δ) = d/2`, which the proof of Lemma 4.31 states, and
+     `φ′ r > d` holds only for `r < δ K^{1/4}`. So `φ′ ≤ d` on
+     `[δ K^{1/4}, K δ]`, a part of `[δ, K δ]` that ends at the join.
+     Lemma 4.15 (b) itself only claims `φ′ (K δ) ≤ d`.
+  2. *The constant.* The proof then writes
+     "μ̄ > d²/32 > γ²(a − 1)²/2⁹". Remark 4.20 gives `b = γ (a - 1)/16 < d`,
+     which yields `d²/32 > b²/32 = γ² (a - 1)²/2¹³` and no more: the
+     printed bound needs `d > γ (a - 1)/4 = 4 b`. The proof of Lemma 4.19
+     does not give that, and for small `γ` excludes it. With `c = (a + 1)/2`
+     it chooses `d ∈ (b, 1)` with `r_QL = 2 (d - b)/c < r_SQ` and
+     `r_QL < d³`, where `r_SQ < 4 b/(a - c)`. The first gives
+     `d < b (3 a + 1)/(a - 1) = γ (3 a + 1)/16`. If `d ≥ 4 b`, then
+     `d - b ≥ 3 d/4`, and the second gives `3/(a + 1) < d²`. Both together
+     need `3 · 256 < γ² (a + 1)(3 a + 1)²`, which fails for small `γ`. For
+     instance, for `a = 2` and `γ = 1/10` every admissible `d` is below
+     `4 b`, so `d²/32 < γ² (a - 1)²/2⁹`.
+- **Fix:** neither step is needed for the conclusion of Proposition 4.33.
+  Lemma 4.31 already concludes `μ̄ > min (1/8, d²/32)` on the Struwe part,
+  from Proposition 4.30 (iv) with `σ = d/2`, the lower bound for `φ′` that
+  concavity gives up to `K δ`. As `d < 1`, this is `d²/32`, and so
+  `μ̄ > γ² (a - 1)²/2¹³` there. It is still of order `γ²` for fixed `a`,
+  so the common lower bound `c_a γ⁶` of the four parts, and the tolerance
+  `c (a, n) γ¹²`, stand with a smaller `c_a`. The library uses neither the
+  bound `φ′ > d` nor the book's constant (`design/stein-weinstein.md`,
+  *One bent hypersurface with a margin (#13191)*). Its Struwe piece is that
+  of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
+  with `K = exp (4 / d ^ 2)`, whose slope at `K δ` is `d / 2`
+  (`deriv_struweShape`), as in Lemma 4.31. `isShapeLevelMarginAt_bendLeaf`
+  gives it the margin `d ^ 2 / 50` in the scale-free sense of
+  `IsShapeLevelMarginAt`, and `isShapeLevelMarginAt_bentHandleLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`) gives
+  the whole leaf of the model handle the margin `γ ^ 2 / 13`. Neither of the
+  book's two moduli is used. The bound for the `Q`-part in the same proof
+  has its own entry, *The lower bound on the quadratic part in Lemma 4.32
+  (b)*.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links (pages 71–72 for Lemma 4.15,
+  76–77 for Lemma 4.19, Remark 4.20 and Proposition 4.21, 87 for Lemma 4.31,
+  89–90 for Proposition 4.33); the two steps were reported in point 2 of a
+  comment of 2 December 2026 on #13164.
+- **Issue:** #16146.

@@ -682,9 +682,9 @@ fibres of that pull-back. The file imports the three files above.
 ### Tau Ceti's Euler class and Gysin files
 
 The library uses these declarations of Tau Ceti, which it had copied from
-Tau Ceti's main branch (commit `aa1b4e9e2a`, later than the pinned
-`c9d170eed5a8`, which has all of them too) before the version then pinned
-had them; the move to `c9d170eed5a8` (#2025) deleted the copies.
+Tau Ceti's main branch (commit `aa1b4e9e2a`, later than `c9d170eed5a8`,
+which has all of them too) before the version then pinned had them; the
+move to `c9d170eed5a8` (#2025) deleted the copies.
 
 - `Topology/VectorBundle/Smul.lean`:
   `TauCeti.VectorBundle.totalSpaceHomotopyEquiv`, the projection of a real
@@ -941,12 +941,13 @@ The cross product of local orientations:
 homology of `X × Y` at `(x, y)`;
 `SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
 orientations of vector spaces to a local orientation; and
-`TauCeti.LocalOrientation.cross`, with `cross_neg_left`, `cross_neg_right`,
-and the naturality `cross_map_complZeroPairIso`. The sign
+`TauCeti.LocalOrientation.cross`. The sign
 `(-1) ^ ((m + 1) * (n + 1))` comparing it with
 `TauCeti.LocalOrientation.prod` (`coe_cross_eq_neg_one_pow_smul`) is in
 `Cross/Sign.lean`, from Tau Ceti's
-`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`.
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`,
+with `cross_neg_left`, `cross_neg_right` and the naturality
+`cross_map_complZeroPairIso`, derived from Tau Ceti's lemmas for `prod`.
 
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 

@@ -328,9 +328,6 @@ in a trivialization since the fibres carry no norm, are
 With `hf : IsClosed (range f)` and a normalized tube `Φ` with open image
 `W ⊇ range f`:
 
-- `TauCeti.SmoothEmbedding.tubePairIso f hn hdim Φ hΦ` (`hΦ`: `Φ` is `f` on the zero
-  section): the isomorphism of pairs
-  $(\nu,\nu\setminus Z)\cong(W,W\setminus Z)$.
 - `relDualClassOf f hn hdim hf u`, for `u` in $H^n(\nu,\nu\setminus Z;R,k,M)$:
   the image of `u` under the inverse of Tau Ceti's
   `TauCeti.tubeCohomologyIso` $H^n(X,X\setminus Z)\cong H^n(\nu,\nu\setminus Z)$ for the

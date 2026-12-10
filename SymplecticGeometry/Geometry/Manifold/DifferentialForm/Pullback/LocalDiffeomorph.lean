@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
-import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
+import TauCeti.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -87,8 +87,7 @@ The group action also carries such an identity along an orbit: if a map `f` that
 `z ↦ g • z`, and is differentiable at `y`, pulls a form `ω` back to `η` at `y`, both forms being
 invariant under `g`, then it does so at `g • y` (`TauCeti.mpullback_apply_smul_eq_of_apply_eq`),
 since the differential of `z ↦ g • z` at `y` is onto. Such an `f` is differentiable at `g • y`
-too (`MDifferentiableAt.at_smul_of_map_smul`, from
-`SymplecticGeometry.Geometry.Manifold.Algebra.SMul`).
+too (Tau Ceti's `MDifferentiableAt.smul_point_of_apply_smul`).
 
 For `f : M → M'` and a form `α` on `M`, `TauCeti.RoughForm.pushforwardAt I I' f α x z` is `α x`
 read through the inverse of the differential of `f` at `x`, as an alternating map on the tangent
@@ -395,7 +394,7 @@ theorem mpullback_apply_smul_eq_of_apply_eq [IsManifold I 1 M] {G : Type*} [Grou
     exact ((Diffeomorph.constSmul I 1 g).isInvertible_mfderiv one_ne_zero).surjective
   refine (mpullback_apply_eq_mpullback_apply_iff hsurj).1 ?_
   -- Both sides at `y`: `(f ∘ (g • ·))^* α = ((g • ·) ∘ f)^* α = f^* α = β = (g • ·)^* β`.
-  rw [hβ, ← mpullback_comp_at hgM (hf.at_smul_of_map_smul g hfg),
+  rw [hβ, ← mpullback_comp_at hgM (hf.smul_point_of_apply_smul one_ne_zero hfg),
     show f ∘ (g • ·) = (g • ·) ∘ f from funext hfg, mpullback_comp_at hf hgM', hα, h]
 
 /-- Let `f` be differentiable at `x` with surjective differential there, and `G` a map
