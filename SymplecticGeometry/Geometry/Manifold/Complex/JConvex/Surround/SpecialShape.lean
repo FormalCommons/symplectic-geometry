@@ -20,6 +20,7 @@ import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.Order.Piecewise
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.Real.Sqrt
 
 /-!
@@ -344,9 +345,7 @@ theorem strictMonoOn_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (c 
     StrictMonoOn (fun r ↦ struweShape δ K c r - r * deriv (struweShape δ K c) r) (Ioi δ) := by
   have h := fun r (hr : δ < r) ↦ hasDerivAt_mul_struweShape_sub_mul_deriv hδ hK 1 c hr
   simp only [one_mul, sub_self, zero_mul, zero_add] at h
-  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioi δ)
-    (fun r hr ↦ (h r hr).continuousAt.continuousWithinAt)
-    (fun r hr ↦ (h r (by rwa [interior_Ioi] at hr)).hasDerivWithinAt) fun r hr ↦ ?_
+  refine TauCeti.strictMonoOn_of_hasDerivAt_pos (convex_Ioi δ) h fun r hr ↦ ?_
   rw [interior_Ioi] at hr
   have : 0 < √(log (r / δ)) := sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr))
   positivity
