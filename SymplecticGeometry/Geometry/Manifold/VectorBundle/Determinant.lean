@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.VectorBundle.DetBundle.CongrModel
 public import TauCeti.Geometry.Manifold.VectorBundle.Determinant
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
-import SymplecticGeometry.Topology.VectorBundle.DetBundle.Trivialization
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 
@@ -34,10 +32,10 @@ instance `VectorBundle.ComplexToReal.vectorBundle`.
 
 A fibrewise isomorphism `e x : E x ≃ E' x` of vector bundles over `𝕜'`, whose models `G` and `G'`
 may differ, induces the map `TauCeti.DetBundle.congrModelHomeomorph` of the total spaces of the
-determinant lines. In the charts at a point it multiplies the coordinate by the determinant of
-the coordinate expression of `e`, composed with a fixed identification of the models
-(`TauCeti.DetBundle.chartCoord_congrModelEquiv_eq_det`). If `e` is `C^n` over `𝕜` on total
-spaces, that expression is `C^n` over `𝕜`
+determinant lines. In the charts at a point it multiplies the coordinate by the determinant
+`ContinuousLinearMap.coordDet` of the coordinate expression of `e`, taken in the bases
+`Module.finBasis` of the models (`TauCeti.DetBundle.chartCoord_congrModelEquiv`). If `e` is
+`C^n` over `𝕜` on total spaces, that expression is `C^n` over `𝕜`
 (`contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars`), so the factor is `C^n` and
 vanishes nowhere, and its inverse is `C^n` too. A fibrewise map that is a `C^n` family of linear
 maps in the trivializations at each point is `C^n`
@@ -57,7 +55,7 @@ For a continuous map `f : B' → B` of manifolds, Tau Ceti identifies the pull-b
 determinant line with the determinant line of the pull-back
 (`TauCeti.DetBundle.pullbackHomeomorph`). The preferred trivializations of both are those induced
 by the trivialization of `E` at the image point, and in them the identification keeps the
-coordinate (`TauCeti.DetBundle.snd_trivializationAt_pullbackEquiv`), so it is `C^n` in both
+coordinate (`TauCeti.DetBundle.trivializationAt_pullbackEquiv_snd`), so it is `C^n` in both
 directions by the same lemma. Neither `f` nor `E` needs to be smooth.
 
 For a `Cⁿ` complex structure `J` on a `Cⁿ` real vector bundle over a σ-compact Hausdorff
@@ -130,21 +128,17 @@ private theorem exists_contMDiffAt_chartCoord_congrModelEquiv (e : ∀ x, E x �
           s x * chartCoord (trivializationAt G E a) hx v := by
   set t := trivializationAt G E a
   set t' := trivializationAt G' E' a
-  have h : finrank 𝕜' G' = finrank 𝕜' G :=
-    (VectorBundle.modelEquiv G G' a (e a)).toLinearEquiv.finrank_eq.symm
-  set L : G' →L[𝕜'] G :=
-    ((finBasis 𝕜' G').equiv (finBasis 𝕜' G) (finCongr h) : G' ≃ₗ[𝕜'] G).toContinuousLinearMap
-  -- The coordinate expression of `e` is `C^n` over `𝕜`, and so is its determinant after `L`.
+  have h : finrank 𝕜' G = finrank 𝕜' G' :=
+    (VectorBundle.modelEquiv G G' a (e a)).toLinearEquiv.finrank_eq
+  -- The coordinate expression of `e` is `C^n` over `𝕜`, and so is its coordinate determinant.
   have hT := contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars
     (fun x ↦ (e x : E x →L[𝕜'] E' x)) a fun _ ↦ he _
-  have hdet : ContDiff 𝕜 n fun T : G →L[𝕜'] G' ↦ LinearMap.det ((T.comp L : G' →L[𝕜'] G') :
-      G' →ₗ[𝕜'] G') :=
-    (ContinuousLinearMap.contDiff_det.comp
-      ((ContinuousLinearMap.compL 𝕜' G' G G').flip L).contDiff).restrict_scalars 𝕜
+  have hdet : ContDiff 𝕜 n fun T : G →L[𝕜'] G' ↦ T.coordDet h :=
+    (ContinuousLinearMap.contDiff_coordDet h).restrict_scalars 𝕜
   refine ⟨_, hdet.contMDiff.contMDiffAt.comp a hT, fun x hx hx' ↦
-    ⟨fun h0 ↦ ?_, fun v ↦ chartCoord_congrModelEquiv_eq_det e h t t' hx hx' v⟩⟩
+    ⟨fun h0 ↦ ?_, fun v ↦ chartCoord_congrModelEquiv e h t t' hx hx' v⟩⟩
   -- A zero factor would send the nonzero vector of chart coordinate `1` to zero.
-  have h1 := chartCoord_congrModelEquiv_eq_det e h t t' hx hx' ((chartCoord t hx).symm 1)
+  have h1 := chartCoord_congrModelEquiv e h t t' hx hx' ((chartCoord t hx).symm 1)
   rw [LinearEquiv.apply_symm_apply, mul_one] at h1
   have h2 := h1.trans h0
   rw [LinearEquiv.map_eq_zero_iff, ContinuousLinearEquiv.map_eq_zero_iff,
@@ -256,7 +250,9 @@ theorem contMDiff_pullbackHomeomorph :
     (E₁ := (f : B' → B) *ᵖ (DetBundle 𝕜' G E)) (E₂ := DetBundle 𝕜' G ((f : B' → B) *ᵖ E))
     (fun y ↦ pullbackEquiv (f : B' → B) y) (ContinuousLinearMap.id 𝕜 𝕜') fun a y hy v ↦ by
       rw [ContinuousLinearMap.id_apply]
-      exact snd_trivializationAt_pullbackEquiv f hy.1 v).congr
+      exact trivializationAt_pullbackEquiv_snd f (by
+        simpa only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+          Set.mem_preimage, trivializationAt_eq, trivialization_baseSet] using hy.1) v).congr
     fun p ↦ by simp
 
 omit [NormedSpace 𝕜 G] [IsScalarTower 𝕜 𝕜' G] in
@@ -270,7 +266,9 @@ theorem contMDiff_pullbackHomeomorph_symm :
     (E₁ := DetBundle 𝕜' G ((f : B' → B) *ᵖ E)) (E₂ := (f : B' → B) *ᵖ (DetBundle 𝕜' G E))
     (fun y ↦ (pullbackEquiv (f : B' → B) y).symm) (ContinuousLinearMap.id 𝕜 𝕜')
       fun a y hy u ↦ by
-        rw [ContinuousLinearMap.id_apply, ← snd_trivializationAt_pullbackEquiv f hy.2,
+        rw [ContinuousLinearMap.id_apply, ← trivializationAt_pullbackEquiv_snd f (by
+          simpa only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+            Set.mem_preimage, trivializationAt_eq, trivialization_baseSet] using hy.2),
           ContinuousLinearEquiv.apply_symm_apply]).congr
     fun p ↦ by simp
 

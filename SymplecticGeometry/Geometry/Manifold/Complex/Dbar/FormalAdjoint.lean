@@ -15,7 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Module
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Exp
@@ -51,7 +51,7 @@ identity does not use it.
 For a smooth complex `1`-form `f`, the same construction at every point gives smooth real vector
 fields `A = J.dbarAdjointFieldRe f` and `B = J.dbarAdjointFieldIm f`, built from the sharps of the
 real and imaginary parts of `f` (`TauCeti.SmoothForm.sharp`) and the vector field `J X`, the
-image of `X` under `ContMDiffSection.applyLinearMap` for `J`. For a smooth weight `ψ`,
+image of `X` under Tau Ceti's `ContMDiffSection.clmApply` for `J`. For a smooth weight `ψ`,
 integrating `du(A) e^{-ψ}` and `du(B) e^{-ψ}` by parts along these compactly supported fields
 (`TauCeti.Manifold.integral_mvfderiv_complex_mul_of_hasCompactSupport_field`), with
 `d(e^{-ψ}) = -e^{-ψ} dψ`, moves all derivatives onto the weight and the fields, which gives the
@@ -273,44 +273,46 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 The pairing `⟪∂̄u, f⟫` is the conjugate of `du(A) + i du(B)`, with `B = J.dbarAdjointFieldIm f`. -/
 def dbarAdjointFieldRe : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
   (2⁻¹ : ℝ) • (SmoothForm.sharpEquiv.toLinearMap ∘ₗ SmoothForm.mapCoeff reCLM +
-    J.toEndomorphism.applyLinearMap ∘ₗ SmoothForm.sharpEquiv.toLinearMap ∘ₗ
+    J.toEndomorphism.clmApplyLinearMap.restrictScalars ℝ ∘ₗ SmoothForm.sharpEquiv.toLinearMap ∘ₗ
       SmoothForm.mapCoeff imCLM)
 
 /-- The field `A` of `f` is `(X + J Y) / 2`, as a smooth vector field. -/
 theorem dbarAdjointFieldRe_def (f : SmoothForm I M ℂ 1) :
     J.dbarAdjointFieldRe f = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
-      J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp) := by
+      J.toEndomorphism.clmApplyLinearMap (SmoothForm.mapCoeff imCLM f).sharp) := by
   simp only [dbarAdjointFieldRe, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply]
+    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply, LinearMap.coe_restrictScalars]
 
 /-- The real-linear map sending a complex `1`-form `f` to the real vector field
 `B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts
 of `f`. -/
 def dbarAdjointFieldIm : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
-  (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap ∘ₗ SmoothForm.sharpEquiv.toLinearMap ∘ₗ
-      SmoothForm.mapCoeff reCLM -
+  (2⁻¹ : ℝ) • (J.toEndomorphism.clmApplyLinearMap.restrictScalars ℝ ∘ₗ
+      SmoothForm.sharpEquiv.toLinearMap ∘ₗ SmoothForm.mapCoeff reCLM -
     SmoothForm.sharpEquiv.toLinearMap ∘ₗ SmoothForm.mapCoeff imCLM)
 
 /-- The field `B` of `f` is `(J X - Y) / 2`, as a smooth vector field. -/
 theorem dbarAdjointFieldIm_def (f : SmoothForm I M ℂ 1) :
-    J.dbarAdjointFieldIm f = (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap
+    J.dbarAdjointFieldIm f = (2⁻¹ : ℝ) • (J.toEndomorphism.clmApplyLinearMap
       (SmoothForm.mapCoeff reCLM f).sharp - (SmoothForm.mapCoeff imCLM f).sharp) := by
   simp only [dbarAdjointFieldIm, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply]
+    LinearEquiv.coe_toLinearMap, SmoothForm.sharpEquiv_apply, LinearMap.coe_restrictScalars]
 
 /-- The value of `A` at `x` is `(X x + J (Y x)) / 2`. -/
 theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldRe f x = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp x +
       J x ((SmoothForm.mapCoeff imCLM f).sharp x)) := by
   simp only [dbarAdjointFieldRe_def, ContMDiffSection.coe_smul, ContMDiffSection.coe_add,
-    Pi.smul_apply, Pi.add_apply, ContMDiffSection.applyLinearMap_apply]
+    Pi.smul_apply, Pi.add_apply, ContMDiffSection.clmApplyLinearMap_apply,
+    ContMDiffSection.clmApply_apply]
 
 /-- The value of `B` at `x` is `(J (X x) - Y x) / 2`. -/
 theorem dbarAdjointFieldIm_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldIm f x = (2⁻¹ : ℝ) • (J x ((SmoothForm.mapCoeff reCLM f).sharp x) -
       (SmoothForm.mapCoeff imCLM f).sharp x) := by
   simp only [dbarAdjointFieldIm_def, ContMDiffSection.coe_smul, ContMDiffSection.coe_sub,
-    Pi.smul_apply, Pi.sub_apply, ContMDiffSection.applyLinearMap_apply]
+    Pi.smul_apply, Pi.sub_apply, ContMDiffSection.clmApplyLinearMap_apply,
+    ContMDiffSection.clmApply_apply]
 
 /-- `A` vanishes where `f` does. -/
 theorem dbarAdjointFieldRe_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :

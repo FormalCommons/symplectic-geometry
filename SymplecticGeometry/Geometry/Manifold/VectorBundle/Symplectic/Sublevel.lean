@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Surface
-import SymplecticGeometry.Geometry.Manifold.RegularValue.StrictSublevel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 import SymplecticGeometry.Topology.Order.Sublevel
 
@@ -34,7 +33,8 @@ Tau Ceti makes the sublevel set `S = {f ≤ a}` a compact connected surface with
 (`TauCeti.contMDiff_subtypeVal_scalarRegularSublevel`). The pull-back of `ω` to `S` has a global
 frame by `ContMDiffTwoForm.IsNondegenerate.exists_isSymplecticFrameOn_univ_of_boundary_nonempty`.
 On `{f < a}` the frame is read through the inclusion of `{f < a}` into `S`, which is smooth by
-`TauCeti.contMDiff_codRestrict_scalarRegularSublevel`, and
+`TauCeti.contMDiffOn_subtypeVal_comp_scalarRegularSublevel_iff`, since its composite with the
+inclusion of `S` into `M` is the inclusion of `{f < a}`; and
 `IsSymplecticFrameOn.of_pullback_subtypeVal` makes it a frame of `ω` there.
 
 ## References
@@ -107,7 +107,9 @@ theorem IsNondegenerate.exists_isSymplecticFrameOn_setOfPred_lt (hω : ω.IsNond
   have hU : (U : Set M) = {x | f x < a} := hf.continuous.coe_sublevelOpens a
   have hUS : (U : Set M) ⊆ S := fun _ hx ↦ (hf.continuous.mem_sublevelOpens.1 hx).le
   refine ⟨Φ, hU ▸ hΨ.of_pullback_subtypeVal hUS
-    (TauCeti.contMDiff_codRestrict_scalarRegularSublevel hreg hn hm hf hU.subset)
+    (contMDiffOn_univ.1 <|
+      (TauCeti.contMDiffOn_subtypeVal_comp_scalarRegularSublevel_iff hreg hn hm hf le_rfl).1 <|
+        by simpa [Function.comp_def] using contMDiff_subtypeVal.contMDiffOn)
     fun x hx ↦ dite_eq_left (hf.continuous.mem_sublevelOpens.1 hx).le⟩
 
 end Bundle.ContMDiffTwoForm

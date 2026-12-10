@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 import TauCeti.Topology.FiberBundle.Pullback
+import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 
 /-!

@@ -185,9 +185,9 @@ hypothesis: where Leray–Hirsch fails it has the value `0`, and no theorem
 is stated there.
 
 The extension leaves these hypotheses as they are. It concerns only $c_1$,
-in the form `firstChernClass`, and gets the Whitney formula over bases that
-need not be compact from finite trivializing covers, which it builds over
-every finite-dimensional manifold. The classes $c_k$ over such bases would
+in the form `firstChernClass`, whose Whitney formula over every base is Tau
+Ceti's `TauCeti.firstChernClass_prod_eq_add`, so it needs no finite
+trivializing cover. The classes $c_k$ over such bases would
 need Leray–Hirsch over the same covers, which the plan does not ask for.
 
 ### `FirstChernClass.lean` stays where it is
@@ -203,8 +203,8 @@ and so the two stay one notion.
 
 ### The extension for `auxiliary/first-chern-class.md`
 
-Most of *First Chern class of a complex vector bundle* is merged. What is
-missing is the Whitney formula over a base that is not compact, the value
+Most of *First Chern class of a complex vector bundle* is merged, and its
+Whitney formula over every base is Tau Ceti's. What is missing is the value
 of $c_1(T\mathbb CP^{n-1})$, $c_1$ of the tautological line in the form of
 `firstChernClass`, and the page's normalization of $h$ by its value on a
 projective line. The class is Tau Ceti's `TauCeti.firstChernClass`,
@@ -212,21 +212,19 @@ with values in `H²(B; ULift ℤ)` as everywhere in the library; statements
 that involve $h$ go through `TopCat.uliftIntegralCohomologyIso`, as
 `chernClass_one_eq_firstChernClass` does.
 
-**The milestone.** Each theorem below (not the definition) carries the line
-*Milestone: First Chern class of a complex vector bundle*; together they are
-the page's statement.
+**The milestone.** Each library theorem below carries the line
+*Milestone: First Chern class of a complex vector bundle*; together with the
+definition and the Whitney formula, which are Tau Ceti's and used as they
+stand, they are the page's statement.
 
 - The class: Tau Ceti's `TauCeti.firstChernClass G E`, defined for a
   complex vector bundle over any `B : Type`.
 - Naturality: `firstChernClass_pullback_coe` (merged), for every continuous map,
   so for smooth maps in particular.
-- The Whitney formula: `firstChernClass_prod_of_chartedSpace`, for `B`
-  Hausdorff and σ-compact with `[ChartedSpace H B]` and a model
-  `I : ModelWithCorners ℝ E H` with `[FiniteDimensional ℝ E]`:
+- The Whitney formula: Tau Ceti's `TauCeti.firstChernClass_prod_eq_add`,
+  over any base:
   `firstChernClass (G₁ × G₂) (E₁ ×ᵇ E₂) = firstChernClass G₁ E₁ +
-  firstChernClass G₂ E₂`. No smoothness and no compactness is assumed, and a
-  boundary is allowed, so every smooth manifold of the page is covered. The
-  merged `firstChernClass_prod`, over a compact normal base, stays.
+  firstChernClass G₂ E₂`.
 - Lines: `firstChernClass_eq_complexEulerClass` (merged), over any base.
 - The tautological line:
   `Projectivization.firstChernClass_tautological`, for a finite-dimensional
@@ -257,14 +255,16 @@ the page's statement.
   This is the argument of `evalFundamentalClass_hyperplaneClass_pow` of
   *Projective hypersurfaces* for a single linear form.
 
-**Finite trivializing covers.** The Whitney formula over compact bases
-rests on a classifying map of each line to a finite projective space, from
-a fibrewise injection into a trivial bundle; and Tau Ceti's
+**Finite trivializing covers.** The library's earlier proof of the Whitney
+formula over compact bases rested on a classifying map of each line to a
+finite projective space, from a fibrewise injection into a trivial bundle;
+and Tau Ceti's
 `TauCeti.exists_continuous_injective_pi_of_iUnion_baseSet`
 (`Topology/VectorBundle/TrivialEmbedding.lean`) gives such an injection over
 any normal base from finitely many linear trivializations whose base sets
-cover it. So the extension needs one thing: a finite trivializing cover. It
-is recorded as a predicate on bundles,
+cover it. Tau Ceti's `TauCeti.firstChernClass_prod_eq_add` now gives the
+Whitney formula over every base, so the milestone no longer rests on a
+finite trivializing cover. It is recorded as a predicate on bundles,
 `SymplecticGeometry.Bundle.HasFiniteTrivializingCover 𝕜 F E`, that some
 `s : Finset (Trivialization F (π F E))` consists of `𝕜`-linear
 trivializations whose base sets cover `B`. Its sources are compactness and
@@ -347,8 +347,8 @@ hypotheses of Tau Ceti's `TauCeti.thomEquivOfBiUnionEqUniv` (index type
 gets a Thom isomorphism from it. That part proves the Thom isomorphism
 over Hausdorff, locally compact, second-countable bases by Tau Ceti's
 Mayer–Vietoris induction (`design/poincare-duals.md`, *Decisions*), and so
-waits for no issue of this extension. Issues 17–23 serve the Whitney
-formula for $c_1$ alone.
+waits for no issue of this extension. Issues 17–23 served the Whitney
+formula for $c_1$ alone, which Tau Ceti now proves over every base.
 
 ## Conventions
 
@@ -783,8 +783,7 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, for the value of
-`TauCeti.LocalOrientation.crossSign m 0`:
+in the second factor, which no file of the library uses any more (#15896):
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of
@@ -871,8 +870,8 @@ map induced by the coefficient associator and by the associator
 `(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign;
 and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
 with coefficients in `ULift ℤ` multiplied by
-`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for the value of
-`TauCeti.LocalOrientation.crossSign` in the file below. The
+`(ModuleCat.uliftTensorSelfIso ℤ).hom`, for
+`SymplecticGeometry.localHomologyCross_assoc` in the file below. The
 chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 `SSet.shuffleAssocHomotopy` on singular chains, and
 `TopCat.shufflePairAssocHomotopy`, its descent to the relative chains.
@@ -886,15 +885,17 @@ The cross product of local orientations, for the Whitney file below:
 `SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
 orientations of vector spaces to a local orientation; and
 `TauCeti.LocalOrientation.cross`, with `cross_neg_left`, `cross_neg_right`,
-the naturality `cross_map_complZeroPairIso`, and the sign
-`TauCeti.LocalOrientation.crossSign m n` comparing it with
-`TauCeti.LocalOrientation.prod` (`coe_cross_eq_crossSign_smul`), whose value
-is not computed there.
+and the naturality `cross_map_complZeroPairIso`. The sign
+`(-1) ^ ((m + 1) * (n + 1))` comparing it with
+`TauCeti.LocalOrientation.prod` (`coe_cross_eq_neg_one_pow_smul`) is in
+`Cross/Sign.lean`, from Tau Ceti's
+`TauCeti.localHomologyRestriction_localHomologyCross_eq_neg_one_pow_smul_prod`.
 
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 
 Tau Ceti's Mayer–Vietoris connecting morphism read through the pair of
-one piece, for computing `crossSign m 0` through the sphere generator:
+one piece, for reading the ordered product with the line on the sheets
+(`Orientation/Sheets.lean`) through the sphere generator:
 `TopCat.mayerVietorisδ_eq_singularHomologyδ_left`, the composite of
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
@@ -913,8 +914,8 @@ each followed by the inclusion of its pair into `(X, U ∩ V)`.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Suspension.lean`
 
-The sphere suspension read in the pair `(E, E ∖ {0})`, for computing
-`crossSign m 0`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
+The sphere suspension read in the pair `(E, E ∖ {0})`, for the sheets of
+`Orientation/Sheets.lean`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
 `p` its last vector, `E ∖ {0}` is covered by `SymplecticGeometry.complRay p` and
 `SymplecticGeometry.complRay (-p)`, the points off the open rays through `p` and
 `-p`. `SymplecticGeometry.mayerVietorisδ_singularHomologyδ_localOrientation`: the
@@ -945,19 +946,10 @@ for it:
 
 ### `Topology/VectorBundle/Orientation/Complex/Tensor.lean`
 
-- `TauCeti.complexEulerClass_tensorProduct`: for complex line bundles `L`,
-  `L'` over a normal base, each with a finite trivializing cover, the
-  Euler class of `L ⊗ L'` (Tau Ceti's
-  `Topology/VectorBundle/TensorProduct/Basic.lean`) is
-  the sum of
-  their Euler classes. Proof: a fibrewise injection into a trivial bundle
-  (`TauCeti.weightedTrivializationMap`) gives classifying maps to
-  projective spaces, under which `L ⊗ L'` is pulled back from the external
-  tensor product of the tautological lines on $\mathbb P^N\times\mathbb P^M$.
-  There $H^2$ is free on the two pulled-back hyperplane classes (Tau Ceti's
-  `TopCat.lerayHirsch_fst_bijective`, with the ring of
-  `ChernClass/ProjectiveSpace.lean`), and restricting to the two axes
-  gives the coefficients.
+- The Euler class of a tensor product of complex lines is the sum of their
+  Euler classes over any base: Tau Ceti's
+  `TauCeti.firstChernClass_tensorProduct_eq_add`, read through
+  `firstChernClass_eq_complexEulerClass`.
 - `Projectivization.complexEulerClass_twistCore_one`: on
   `ℙ ℂ (Fin (n + 1) → ℂ)`, the Euler class of Tau Ceti's
   `Projectivization.twistCore 1`, read through `uliftIntegralCohomologyIso`,
@@ -994,9 +986,8 @@ Ceti's file has:
   `chernClass G E 1 = (uliftIntegralCohomologyIso _ 2).hom
   (firstChernClass G E)`. By induction on the rank with
   the splitting principle: both sides are additive on `L ×ᵇ Q`, the first
-  by `chernClass_prod`, the second by Tau Ceti's `TauCeti.DetBundle.prodEquiv`,
-  `TauCeti.complexEulerClass_tensorProduct` and
-  `TauCeti.firstChernClass_eq_of_fiberwise`; on
+  by `chernClass_prod`, the second by Tau Ceti's
+  `TauCeti.firstChernClass_prod_eq_add`; on
   lines both are `complexEulerClass` (`firstChernClass_eq_complexEulerClass`).
   Rank zero: both vanish (`chernClass_eq_zero_of_finrank_lt`, and Tau Ceti's
   `TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`).
@@ -1112,24 +1103,7 @@ map are generalized to a normal base and `HasFiniteTrivializingCover`
 hypotheses, and every use is updated:
 `SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` and
 `exists_complexEulerClass_eq_singularCohomologyMap_tautological`
-(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`), and
-`TauCeti.complexEulerClass_tensorProduct`
-(`Topology/VectorBundle/Orientation/Complex/Tensor.lean`), for lines
-`L` and `L'` each with a finite trivializing cover over `ℂ`. The callers
-over compact bases (`firstChernClass_prod`, `chernClass_one_tensorProduct`)
-pass `HasFiniteTrivializingCover.of_compactSpace`.
-
-#### `Geometry/Manifold/VectorBundle/FirstChernClass.lean`
-
-`SymplecticGeometry.Bundle.firstChernClass_prod_of_chartedSpace`, the
-Whitney formula of the milestone, as stated above: the determinant lines of
-`E₁` and `E₂` have finite trivializing covers by
-`HasFiniteTrivializingCover.of_chartedSpace` and
-`HasFiniteTrivializingCover.detBundle`, so the proof of
-`firstChernClass_prod` (`TauCeti.DetBundle.prodEquiv` and the tensor formula)
-applies. The issue of this file also adds the milestone line to the
-docstrings of `firstChernClass_pullback_coe` and
-`firstChernClass_eq_complexEulerClass`.
+(`Topology/VectorBundle/ProjectiveBundle/ClassifyingMap.lean`).
 
 #### `Geometry/Manifold/Projectivization/HyperplaneClass.lean`
 
@@ -1194,7 +1168,7 @@ orientation `TauCeti.complexManifoldOrientation` belongs to that part's
 design.
 
 *Complex blowup* computes $c_1$ of a blowup with
-`firstChernClass_prod_of_chartedSpace`, `firstChernClass_pullback_coe`,
+`TauCeti.firstChernClass_prod_eq_add`, `firstChernClass_pullback_coe`,
 `firstChernClass_tautological` and `firstChernClass_tangentSpace`.
 
 ## Issues

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 public import TauCeti.Geometry.Symplectic.LinearReduction
+public import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
 import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
@@ -315,17 +316,14 @@ private noncomputable def backMap : V₁ →ₗ[ℝ] V₀ :=
   W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
     W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement
 
-variable (ω₀) in
-/-- The map `x ↦ u` with `ω₁ u y = ω₀ x (backMap y)` for all `y`. -/
-private noncomputable def pairMap : V₀ →ₗ[ℝ] V₁ :=
-  (ω₁.toBilinForm.toDual ω₁.nondegenerate).symm.toLinearMap ∘ₗ
-    (backMap hJ₁ b).dualMap ∘ₗ ω₀.toBilinForm
-
-/-- The value of the extension on `J₀ K₀`: `pairMap` corrected by an element of `K₁`. -/
+/-- The value of the extension on `J₀ K₀`: the left adjoint of `backMap`, the map `x ↦ u` with
+`ω₁ u y = ω₀ x (backMap y)` for all `y`, corrected by an element of `K₁`. -/
 private noncomputable def mapJ : V₀ →ₗ[ℝ] V₁ :=
-  pairMap ω₀ hJ₁ b - (2⁻¹ : ℝ) • (W₁.subtype ∘ₗ b.toLinearMap ∘ₗ Submodule.inclusion inf_le_left ∘ₗ
-    (W₀ ⊓ ω₀.orthogonal W₀).projectionOnto _
-      (hJ₀.isCompl_orthogonal_associatedBilinForm _) ∘ₗ backMap hJ₁ b ∘ₗ pairMap ω₀ hJ₁ b)
+  ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate -
+    (2⁻¹ : ℝ) • (W₁.subtype ∘ₗ b.toLinearMap ∘ₗ Submodule.inclusion inf_le_left ∘ₗ
+      (W₀ ⊓ ω₀.orthogonal W₀).projectionOnto _
+        (hJ₀.isCompl_orthogonal_associatedBilinForm _) ∘ₗ backMap hJ₁ b ∘ₗ
+      ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate)
 
 /-- The linear map underlying `TauCeti.SymplecticForm.Compatible.extendAlong`. -/
 private noncomputable def extendAlongMap : V₀ →ₗ[ℝ] V₁ :=
@@ -343,11 +341,6 @@ omit [FiniteDimensional ℝ V₀] in
 private theorem backMap_eq_zero {y : V₁} (hy : y ∈ ω₁.normalComplement J₁ W₁) :
     backMap hJ₁ b y = 0 := by
   simp [backMap, Submodule.projectionOnto_apply_of_mem_right _ (Submodule.mem_sup_right hy)]
-
-omit [FiniteDimensional ℝ V₀] in
-private theorem pairMap_apply_apply (x : V₀) (y : V₁) :
-    ω₁ (pairMap ω₀ hJ₁ b x) y = ω₀ x (backMap hJ₁ b y) := by
-  simp [pairMap]
 
 /-- Against a vector of `J₀ K₀`, a vector pairs as its `g₀`-orthogonal projection onto
 `K₀ = W₀ ∩ W₀^ω`. -/
@@ -367,20 +360,27 @@ private theorem apply_projectionOnto_inf {x : V₀}
 /-- The correction term of `mapJ`, in `K₀`. -/
 private noncomputable def corr (x : V₀) : W₀ :=
   Submodule.inclusion inf_le_left ((W₀ ⊓ ω₀.orthogonal W₀).projectionOnto _
-    (hJ₀.isCompl_orthogonal_associatedBilinForm _) (backMap hJ₁ b (pairMap ω₀ hJ₁ b x)))
+    (hJ₀.isCompl_orthogonal_associatedBilinForm _)
+      (backMap hJ₁ b (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)))
 
 private theorem corr_mem (x : V₀) :
     (corr hJ₀ hJ₁ b x : V₀) ∈ ω₀.orthogonal W₀ :=
   ((W₀ ⊓ ω₀.orthogonal W₀).projectionOnto _
-    (hJ₀.isCompl_orthogonal_associatedBilinForm _) (backMap hJ₁ b (pairMap ω₀ hJ₁ b x))).property.2
+    (hJ₀.isCompl_orthogonal_associatedBilinForm _)
+      (backMap hJ₁ b (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x))).property.2
 
 private theorem mapJ_apply (x : V₀) :
-    mapJ hJ₀ hJ₁ b x = pairMap ω₀ hJ₁ b x - (2⁻¹ : ℝ) • (b (corr hJ₀ hJ₁ b x) : V₁) :=
+    mapJ hJ₀ hJ₁ b x =
+      ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x -
+        (2⁻¹ : ℝ) • (b (corr hJ₀ hJ₁ b x) : V₁) :=
   (rfl)
 
 private theorem apply_corr {x y : V₀} (hy : y ∈ (W₀ ⊓ ω₀.orthogonal W₀).map J₀.toLinearMap) :
-    ω₀ y (corr hJ₀ hJ₁ b x) = ω₁ (pairMap ω₀ hJ₁ b y) (pairMap ω₀ hJ₁ b x) := by
-  rw [pairMap_apply_apply, corr, Submodule.coe_inclusion, apply_projectionOnto_inf hJ₀ hy]
+    ω₀ y (corr hJ₀ hJ₁ b x) =
+      ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate y)
+        (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x) := by
+  rw [ω₁.apply_leftAdjoint, toBilinForm_apply, corr, Submodule.coe_inclusion,
+    apply_projectionOnto_inf hJ₀ hy]
 
 variable {b} (hb : ∀ x y : W₀, ω₁ (b x) (b y) = ω₀ x y)
 include hb
@@ -391,12 +391,14 @@ private theorem apply_mapJ_eq_zero (x : V₀) {y : V₁} (hy : y ∈ ω₁.norma
   have h : ω₁ (b (corr hJ₀ hJ₁ b x)) y = 0 :=
     mem_orthogonal_iff.1 (normalComplement_le_orthogonal hy) _ (b _).property
   simp only [mapJ_apply, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-    pairMap_apply_apply, backMap_eq_zero hJ₁ b hy, h, map_zero, smul_zero, sub_zero]
+    LinearMap.BilinForm.apply_leftAdjoint, backMap_eq_zero hJ₁ b hy, h, map_zero, smul_zero,
+    sub_zero]
 
 private theorem apply_coe_mapJ (w : W₀) (x : V₀) :
     ω₁ (b w) (mapJ hJ₀ hJ₁ b x) = ω₀ w x := by
-  have h₁ : ω₁ (b w) (pairMap ω₀ hJ₁ b x) = ω₀ w x := by
-    rw [← ω₁.neg_eq, pairMap_apply_apply, backMap_apply_coe, ω₀.neg_eq]
+  have h₁ :
+      ω₁ (b w) (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x) = ω₀ w x := by
+    rw [← ω₁.neg_eq, ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe, ω₀.neg_eq]
   have h₂ : ω₁ (b w) (b (corr hJ₀ hJ₁ b x)) = 0 := by
     rw [hb]
     exact mem_orthogonal_iff.1 (corr_mem hJ₀ hJ₁ b x) w w.property
@@ -407,13 +409,17 @@ private theorem mapJ_apply_mapJ {x x' : V₀}
     (hx : x ∈ (W₀ ⊓ ω₀.orthogonal W₀).map J₀.toLinearMap)
     (hx' : x' ∈ (W₀ ⊓ ω₀.orthogonal W₀).map J₀.toLinearMap) :
     ω₁ (mapJ hJ₀ hJ₁ b x) (mapJ hJ₀ hJ₁ b x') = 0 := by
-  have f₁ : ω₁ (pairMap ω₀ hJ₁ b x) (b (corr hJ₀ hJ₁ b x')) =
-      ω₁ (pairMap ω₀ hJ₁ b x) (pairMap ω₀ hJ₁ b x') := by
-    rw [pairMap_apply_apply, backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx]
-  have f₂ : ω₁ (b (corr hJ₀ hJ₁ b x)) (pairMap ω₀ hJ₁ b x') =
-      ω₁ (pairMap ω₀ hJ₁ b x) (pairMap ω₀ hJ₁ b x') := by
-    rw [← ω₁.neg_eq, pairMap_apply_apply, backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx',
-      ω₁.neg_eq]
+  have f₁ : ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)
+        (b (corr hJ₀ hJ₁ b x')) =
+      ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)
+        (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') := by
+    rw [ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe, apply_corr hJ₀ hJ₁ b hx]
+  have f₂ : ω₁ (b (corr hJ₀ hJ₁ b x))
+        (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') =
+      ω₁ (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x)
+        (ω₀.toBilinForm.leftAdjoint (backMap hJ₁ b) ω₁.nondegenerate x') := by
+    rw [← ω₁.neg_eq, ω₁.apply_leftAdjoint, toBilinForm_apply, backMap_apply_coe,
+      apply_corr hJ₀ hJ₁ b hx', ω₁.neg_eq]
   have f₃ : ω₁ (b (corr hJ₀ hJ₁ b x)) (b (corr hJ₀ hJ₁ b x')) = 0 := by
     rw [hb]
     exact mem_orthogonal_iff.1 (corr_mem hJ₀ hJ₁ b x') _ (corr hJ₀ hJ₁ b x).property
@@ -576,8 +582,9 @@ into `W₁^ω` and preserving `ω` there, this is the linear symplectomorphism `
 * on the normal complement `E₀`, `L` followed by the projection onto `E₁` along `W₁ ⊕ J₁ K₁`
   (`TauCeti.SymplecticForm.Compatible.extendAlong_apply_of_mem_normalComplement`);
 * on `J₀ K₀`, `x ↦ u - ½ b κ`, where `u` is the vector with `ω₁(u, y) = ω₀(x, b⁻¹ p y)` for
-  all `y`, `p` the projection onto `W₁` along `J₁ K₁ ⊕ E₁`, and `κ` the `g₀`-orthogonal projection
-  of `b⁻¹ p u` onto `K₀`; the correction makes the image of `J₀ K₀` isotropic.
+  all `y` (Tau Ceti's `LinearMap.BilinForm.leftAdjoint` of `b⁻¹ p`), `p` the projection onto
+  `W₁` along `J₁ K₁ ⊕ E₁`, and `κ` the `g₀`-orthogonal projection of `b⁻¹ p u` onto `K₀`; the
+  correction makes the image of `J₀ K₀` isotropic.
 
 Its formula is `TauCeti.SymplecticForm.Compatible.extendAlong_def`. -/
 noncomputable def Compatible.extendAlong : V₀ ≃ₗ[ℝ] V₁ :=
@@ -588,19 +595,15 @@ noncomputable def Compatible.extendAlong : V₀ ≃ₗ[ℝ] V₁ :=
 theorem Compatible.extendAlong_def :
     (hJ₀.extendAlong hJ₁ b hb L hL hLω hdim : V₀ →ₗ[ℝ] V₁) =
       W₁.subtype ∘ₗ b.toLinearMap ∘ₗ W₀.projectionOnto _ hJ₀.isCompl_map_sup_normalComplement +
-      ((ω₁.toBilinForm.toDual ω₁.nondegenerate).symm.toLinearMap ∘ₗ
-          (W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
-            W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement).dualMap ∘ₗ
-          ω₀.toBilinForm -
+      (ω₀.toBilinForm.leftAdjoint (W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
+            W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement) ω₁.nondegenerate -
         (2⁻¹ : ℝ) • (W₁.subtype ∘ₗ b.toLinearMap ∘ₗ Submodule.inclusion inf_le_left ∘ₗ
           (W₀ ⊓ ω₀.orthogonal W₀).projectionOnto _
             (hJ₀.isCompl_orthogonal_associatedBilinForm _) ∘ₗ
           (W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
             W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement) ∘ₗ
-          (ω₁.toBilinForm.toDual ω₁.nondegenerate).symm.toLinearMap ∘ₗ
-          (W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
-            W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement).dualMap ∘ₗ
-          ω₀.toBilinForm)) ∘ₗ
+          ω₀.toBilinForm.leftAdjoint (W₀.subtype ∘ₗ b.symm.toLinearMap ∘ₗ
+            W₁.projectionOnto _ hJ₁.isCompl_map_sup_normalComplement) ω₁.nondegenerate)) ∘ₗ
         ((W₀ ⊓ ω₀.orthogonal W₀).map J₀.toLinearMap).projection _
           hJ₀.isCompl_map_self_sup_normalComplement +
       (ω₁.normalComplement J₁ W₁).projection _ hJ₁.isCompl_sup_map_normalComplement.symm ∘ₗ

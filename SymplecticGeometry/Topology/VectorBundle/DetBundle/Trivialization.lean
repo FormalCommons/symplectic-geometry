@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Topology.VectorBundle.Determinant
-import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
 # Trivializations of the determinant line from arbitrary linear trivializations
@@ -22,12 +21,6 @@ at a point, it is multiplication by the determinant of the coordinate change of 
 continuous since the model is finite-dimensional
 (`Bundle.Trivialization.continuousOn_coordChangeL`).
 
-For a continuous map `f : B' → B`, the preferred trivializations of the pull-back of `det E` and
-of the determinant line of `f *ᵖ E` both read a fibre in the chart coordinate of the
-trivialization of `E` at the image point, so Tau Ceti's `TauCeti.DetBundle.pullbackEquiv` keeps
-that coordinate. The proof is the step of Tau Ceti's proof of the continuity of
-`TauCeti.DetBundle.pullbackHomeomorph`, from `TauCeti.DetBundle.chartCoord_pullbackEquiv`.
-
 ## Main definitions and results
 
 * `TauCeti.DetBundle.trivializationOfIsLinear e`: the trivialization of `det E` over the base set
@@ -37,9 +30,6 @@ that coordinate. The proof is the step of Tau Ceti's proof of the continuity of
   (`TauCeti.DetBundle.trivializationOfIsLinear_eq_trivialization`).
 * `TauCeti.DetBundle.coordChangeL_trivializationOfIsLinear`: the coordinate changes of these
   trivializations are the determinants of those of `E`.
-* `TauCeti.DetBundle.snd_trivializationAt_pullbackEquiv`: in the preferred trivializations,
-  Tau Ceti's map `TauCeti.DetBundle.pullbackEquiv` from the pull-back of `det E` to the
-  determinant line of the pull-back keeps the coordinate.
 * `SymplecticGeometry.Bundle.HasFiniteTrivializingCover.detBundle`: if `E` has a finite
   trivializing cover, so does its determinant line, with model `𝕜`.
 
@@ -180,33 +170,6 @@ theorem trivializationOfIsLinear_eq_trivialization (e : Trivialization F (π F E
   Trivialization.toPretrivialization_injective <|
     (trivializationOfIsLinear_toPretrivialization e).trans
       (trivialization_toPretrivialization e).symm
-
-section Pullback
-
-variable {B' : Type*} [TopologicalSpace B'] {K : Type*} [FunLike K B' B]
-  [ContinuousMapClass K B' B] (f : K)
-
-/-- Read in the preferred trivializations at a point, the map `TauCeti.DetBundle.pullbackEquiv`
-from the pull-back of `det E` to the determinant line of `f *ᵖ E` keeps the coordinate. -/
-theorem snd_trivializationAt_pullbackEquiv {a y : B'}
-    (hy : y ∈ (trivializationAt 𝕜 ((f : B' → B) *ᵖ (DetBundle 𝕜 F E)) a).baseSet)
-    (v : ((f : B' → B) *ᵖ (DetBundle 𝕜 F E)) y) :
-    (trivializationAt 𝕜 (DetBundle 𝕜 F ((f : B' → B) *ᵖ E)) a
-        ⟨y, pullbackEquiv (f : B' → B) y v⟩).2 =
-      (trivializationAt 𝕜 ((f : B' → B) *ᵖ (DetBundle 𝕜 F E)) a ⟨y, v⟩).2 := by
-  simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
-    mem_preimage, trivializationAt_eq, trivialization_baseSet] at hy
-  have hy' : y ∈ (trivializationAt F ((f : B' → B) *ᵖ E) a).baseSet := by
-    simpa only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
-      mem_preimage] using hy
-  rw [Pullback.trivializationAt_snd, trivializationAt_eq, trivializationAt_eq,
-    trivialization_apply_mk _ hy']
-  -- `Pullback.lift f ⟨y, v⟩` is `⟨f y, v⟩` (`Pullback.lift_mk`), but `v` lies in the fibre of the
-  -- type alias `f *ᵖ det E`, so rewriting by it does not typecheck; `exact` sees through the alias.
-  exact (chartCoord_pullbackEquiv _ f hy' v).trans
-    (congrArg Prod.snd (trivialization_apply_mk _ hy v)).symm
-
-end Pullback
 
 end TauCeti.DetBundle
 

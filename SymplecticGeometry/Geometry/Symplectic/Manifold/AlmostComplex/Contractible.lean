@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
 public import TauCeti.Topology.Homotopy.HomotopyEquiv.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Contractible
-import TauCeti.Topology.Homotopy.DeformationRetract
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Contractible
 
 /-!
 # Contractible spaces of tame and compatible almost complex structures on a manifold
@@ -19,8 +19,11 @@ proves, for the `C^∞` topologies on compact sets given by frames of the endomo
 the bundle of alternating two-forms of `TM`:
 
 * for a nondegenerate smooth two-form `σ`, the smooth almost complex structures tamed by `σ`, and
-  those compatible with `σ`, form contractible spaces, for Tau Ceti's
-  `TauCeti.SmoothAlmostComplexStructure.frameTopology`;
+  those compatible with `σ`, form contractible spaces for Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.frameTopology`, by Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames_frameTopology` and
+  `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible_frameTopology`; this file
+  restates only the tame case, for the frames of the preferred trivializations;
 * for a smooth almost complex structure `J`, the smooth two-forms that tame `J`, and those
   compatible with `J`, form contractible spaces;
 * for a Riemannian metric `g` on `M`, the map `ω ↦ J_{g,ω}` from the nondegenerate two-forms to
@@ -31,8 +34,8 @@ the bundle of alternating two-forms of `TM`:
 * for a `σ`-compatible structure `J₀`, Tau Ceti's Cayley path
   `TauCeti.SmoothTwoForm.Compatible.cayleyPath` from `J₀` to a `σ`-tame structure `J` is jointly
   continuous in the time and in `J`, so that, run backwards, it contracts the `σ`-tame structures
-  onto `J₀`, and the `σ`-compatible ones onto `J₀`, relative to `J₀`. This part needs neither
-  the Hausdorff nor the σ-compact hypothesis.
+  onto `J₀`, relative to `J₀`. This part needs neither the Hausdorff nor the σ-compact
+  hypothesis.
 
 Tau Ceti puts no topology on `TauCeti.SmoothTwoForm`, so the spaces of forms are subtypes of
 this library's `SymplecticGeometry.Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpace I)`, which
@@ -40,8 +43,8 @@ this library's `SymplecticGeometry.Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpac
 two-forms, with the frame topology of sections; tameness and compatibility are Tau Ceti's, read
 through `tangentEquiv`.
 
-Every statement but the contractions and the contractibility of the tame and of the compatible
-structures is the case `V = TM` of a statement for vector bundles in
+Every statement but the contraction along the Cayley path and the contractibility of the tame
+and of the compatible structures is the case `V = TM` of a statement for vector bundles in
 `SymplecticGeometry/Geometry/Manifold/VectorBundle/Symplectic/ComplexStructure/Contractible.lean`,
 carried over by the homeomorphism
 `SymplecticGeometry.Bundle.ContMDiffComplexStructure.tangentHomeomorph` and the comparisons
@@ -50,24 +53,19 @@ carried over by the homeomorphism
 Tau Ceti's Cayley path it is
 `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.continuous_cayleyPath`. The contraction is
 built as `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.cayleyContraction` is, with Tau
-Ceti's path and the fixed point `J₀` (`TauCeti.SmoothTwoForm.Compatible.cayleyPath_self`), and
-its restriction to the compatible structures is
-`ContinuousMap.HomotopyRel.restrictSubtype`, which applies since the Cayley path between
-compatible structures stays among them (Tau Ceti's
-`TauCeti.SmoothTwoForm.Compatible.compatible_cayleyPath`). The tame
-and the compatible structures are contractible through them, for a compatible `J₀` that
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible` gives.
-They are the counterparts, for smooth structures on `M`, of Tau Ceti's linear
-`TauCeti.SymplecticForm.Compatible.cayleyContraction` and
-`TauCeti.SymplecticForm.Compatible.compatibleCayleyContraction`, whose names they take.
+Ceti's path and the fixed point `J₀` (`TauCeti.SmoothTwoForm.Compatible.cayleyPath_self`). At
+time `t` it scales the Cayley coordinate at `J₀` by `smoothTransition (1 - t)`, so it is Tau
+Ceti's `TauCeti.SmoothAlmostComplexStructure.tameCayleyContraction`, which scales it by `1 - t`,
+with the time reparametrized by `smoothTransition`. It is kept because its `_apply` lemma gives
+its values as points of `TauCeti.SmoothTwoForm.Compatible.cayleyPath`, the form that the
+contraction of the structures on the sphere in
+`SymplecticGeometry/Geometry/Diffeomorphism/Sphere/ComplexStructure.lean` uses.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames`,
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_compatible`: the almost complex
-  structures tamed by, or compatible with, a nondegenerate form form contractible spaces;
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology`
-  is the tame case for the frame topology of the preferred trivializations.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology`:
+  the almost complex structures tamed by a nondegenerate form form a contractible space for the
+  frame topology of the preferred trivializations.
 * `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames`,
   `TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible`: the two-forms that tame, or
   are compatible with, an almost complex structure form contractible spaces.
@@ -85,9 +83,6 @@ They are the counterparts, for smooth structures on `M`, of Tau Ceti's linear
 * `TauCeti.SmoothTwoForm.Compatible.cayleyContraction`, with
   `TauCeti.SmoothTwoForm.Compatible.cayleyContraction_apply`: the contraction of the `σ`-tame
   structures onto a `σ`-compatible `J₀`, as a homotopy relative to `{J₀}`.
-* `TauCeti.SmoothTwoForm.Compatible.compatibleCayleyContraction`, with
-  `TauCeti.SmoothTwoForm.Compatible.compatibleCayleyContraction_apply`: its restriction to the
-  `σ`-compatible structures.
 
 ## References
 
@@ -178,38 +173,9 @@ theorem cayleyContraction_apply (h₀ : σ.Compatible J₀) (hcover : ∀ x, ∃
       h₀.cayleyPath J.property (1 - t) :=
   (rfl)
 
-omit [T2Space M] [SigmaCompactSpace M] in
-/-- For a covering frame system of the endomorphism bundle of `TM`, the Cayley paths run backwards
-contract the space of `σ`-compatible smooth almost complex structures onto one of them, `J₀`,
-relative to `J₀`: the restriction of `cayleyContraction`, since by Tau Ceti's
-`TauCeti.SmoothTwoForm.Compatible.compatible_cayleyPath` the Cayley path between two
-`σ`-compatible structures stays among them. -/
-noncomputable def compatibleCayleyContraction (h₀ : σ.Compatible J₀)
-    (hcover : ∀ x, ∃ i, x ∈ U i) :
-    letI := SmoothAlmostComplexStructure.frameTopology e U hU
-    (ContinuousMap.id {J : SmoothAlmostComplexStructure I M // σ.Compatible J}).HomotopyRel
-      (ContinuousMap.const _ ⟨J₀, h₀⟩) {⟨J₀, h₀⟩} :=
-  letI := SmoothAlmostComplexStructure.frameTopology e U hU
-  ContinuousMap.HomotopyRel.restrictSubtype (fun _ hJ ↦ hJ.tames) h₀
-    (h₀.cayleyContraction e U hU hcover) fun t J hJ ↦ by
-      rw [h₀.cayleyContraction_apply e U hU hcover]
-      exact h₀.compatible_cayleyPath hJ _
-
-omit [T2Space M] [SigmaCompactSpace M] in
-/-- At time `t`, the compatible Cayley contraction onto `J₀` sends a `σ`-compatible structure `J`
-to the Cayley path from `J₀` to `J` at time `1 - t`. -/
-@[simp]
-theorem compatibleCayleyContraction_apply (h₀ : σ.Compatible J₀) (hcover : ∀ x, ∃ i, x ∈ U i)
-    (t : unitInterval) (J : {J : SmoothAlmostComplexStructure I M // σ.Compatible J}) :
-    (h₀.compatibleCayleyContraction e U hU hcover (t, J) : SmoothAlmostComplexStructure I M) =
-      h₀.cayleyPath J.property.tames (1 - t) :=
-  letI := SmoothAlmostComplexStructure.frameTopology e U hU
-  (ContinuousMap.HomotopyRel.coe_restrictSubtype_apply _ _ _ _ _).trans
-    (h₀.cayleyContraction_apply e U hU hcover t _)
-
 end TauCeti.SmoothTwoForm.Compatible
 
-/-! ### Structures tamed by, or compatible with, a nondegenerate form -/
+/-! ### Structures tamed by a nondegenerate form, in the preferred frames -/
 
 namespace TauCeti.SmoothTwoForm
 
@@ -217,40 +183,16 @@ variable {σ : SmoothTwoForm I M}
 
 /-- On a Hausdorff σ-compact manifold modelled on a finite-dimensional space, the smooth almost
 complex structures tamed by a nondegenerate smooth two-form `σ` form a contractible space, for the
-`C^∞` topology in any covering frames of the endomorphism bundle of `TM`. It is contracted to a
-`σ`-compatible structure `J₀` along Tau Ceti's Cayley paths from `J₀`. -/
-theorem IsNondegenerate.contractibleSpace_tames (hσ : σ.IsNondegenerate)
-    (hcover : ∀ x, ∃ i, x ∈ U i) :
-    letI := SmoothAlmostComplexStructure.frameTopology e U hU
-    ContractibleSpace {J : SmoothAlmostComplexStructure I M // σ.Tames J} := by
-  let _ := SmoothAlmostComplexStructure.frameTopology e U hU
-  obtain ⟨J₀, h₀⟩ := hσ.exists_compatible
-  exact (contractible_iff_id_nullhomotopic _).2
-    ⟨⟨J₀, h₀.tames⟩, ⟨(h₀.cayleyContraction e U hU hcover).toHomotopy⟩⟩
-
-/-- On a Hausdorff σ-compact manifold modelled on a finite-dimensional space, the smooth almost
-complex structures tamed by a nondegenerate smooth two-form `σ` form a contractible space, for the
 `C^∞` topology `SmoothAlmostComplexStructure.trivializationAtFrameTopology` of the preferred
-trivializations of the endomorphism bundle of `TM`. -/
+trivializations of the endomorphism bundle of `TM`. This is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames_frameTopology` for these frames. -/
 theorem IsNondegenerate.contractibleSpace_tames_trivializationAtFrameTopology
     (hσ : σ.IsNondegenerate) :
     letI := SmoothAlmostComplexStructure.trivializationAtFrameTopology I M
     ContractibleSpace {J : SmoothAlmostComplexStructure I M // σ.Tames J} := by
   rw [SmoothAlmostComplexStructure.trivializationAtFrameTopology_def]
-  exact hσ.contractibleSpace_tames _ _ _ (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
-
-/-- On a Hausdorff σ-compact manifold modelled on a finite-dimensional space, the smooth almost
-complex structures compatible with a nondegenerate smooth two-form `σ` form a contractible space,
-for the `C^∞` topology in any covering frames of the endomorphism bundle of `TM`. It is contracted
-to one of them, `J₀`, along Tau Ceti's Cayley paths from `J₀`. -/
-theorem IsNondegenerate.contractibleSpace_compatible (hσ : σ.IsNondegenerate)
-    (hcover : ∀ x, ∃ i, x ∈ U i) :
-    letI := SmoothAlmostComplexStructure.frameTopology e U hU
-    ContractibleSpace {J : SmoothAlmostComplexStructure I M // σ.Compatible J} := by
-  let _ := SmoothAlmostComplexStructure.frameTopology e U hU
-  obtain ⟨J₀, h₀⟩ := hσ.exists_compatible
-  exact (contractible_iff_id_nullhomotopic _).2
-    ⟨⟨J₀, h₀⟩, ⟨(h₀.compatibleCayleyContraction e U hU hcover).toHomotopy⟩⟩
+  exact SmoothAlmostComplexStructure.contractibleSpace_tames_frameTopology _ _ _ hσ
+    (FiberBundle.exists_mem_baseSetOpens_trivializationAt _ _)
 
 end TauCeti.SmoothTwoForm
 
@@ -421,8 +363,10 @@ theorem contractibleSpace_compatible_tames_tangent (hcover : ∀ x, ∃ i, x ∈
           ∀ ω, c (.mk ω) = .mk
             (ContMDiffComplexStructure.tangentEquiv
               (ω.property.polarComplexStructure g)).toSmooth :=
-  ⟨fun _ hσ ↦ ⟨hσ.contractibleSpace_tames e U hU hcover,
-      hσ.contractibleSpace_compatible e U hU hcover⟩,
+  ⟨fun _ hσ ↦
+      ⟨TauCeti.SmoothAlmostComplexStructure.contractibleSpace_tames_frameTopology e U hU hσ hcover,
+        TauCeti.SmoothAlmostComplexStructure.contractibleSpace_compatible_frameTopology e U hU hσ
+          hcover⟩,
     fun J ↦ ⟨J.contractibleSpace_tames e' U' hU', J.contractibleSpace_compatible e' U' hU'⟩,
     fun g ↦ ContMDiffTwoForm.exists_homotopyEquiv_smoothAlmostComplexStructure e U hU e' U' hU' g
       hcover hcover',

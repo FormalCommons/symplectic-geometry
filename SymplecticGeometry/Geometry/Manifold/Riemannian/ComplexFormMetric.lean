@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
-import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
@@ -540,21 +539,20 @@ theorem norm_toWithHermitianGram_wedgeMul_le (x : M)
 sum of the squared real Gram norms of the real and imaginary parts, which are continuous. -/
 instance instContinuousFiberNorm :
     TauCeti.ContinuousFiberNorm (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) := by
-  -- The real Gram metric is continuous on the real forms, read in the copy
-  -- `TauCeti.WithFiberMetric`, and taking real or imaginary parts is continuous.
+  -- The real Gram pairing is continuous on continuous families of real forms, and taking
+  -- real or imaginary parts is continuous.
   have hpart (L : ℂ →L[ℝ] ℝ) : Continuous fun z : TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ)
       (WithHermitianGram I M k) ↦
       (TauCeti.formMetric I M k).inner z.proj
         (L.compContinuousAlternatingMap ((toWithHermitianGram I M k z.proj).symm z.snd))
         (L.compContinuousAlternatingMap ((toWithHermitianGram I M k z.proj).symm z.snd)) := by
-    have hv := (TauCeti.WithFiberMetric.continuous_totalSpaceMk_toWithFiberMetric_iff
-      (TauCeti.formMetric I M k) (p := fun z : TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ)
-        (WithHermitianGram I M k) ↦ z.proj)
-      (s := fun z ↦ L.compContinuousAlternatingMap
-        ((toWithHermitianGram I M k z.proj).symm z.snd))).2
+    simp only [TauCeti.formMetric_inner]
+    exact TauCeti.continuous_alternatingFormInner_of_continuous
+      (b := fun z : TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) ↦ z.proj)
       (Bundle.ContinuousAlternatingMap.continuous_compContinuousAlternatingMap_trivial
         (F₁ := E) (E₁ := TangentSpace I) (ι := Fin k) L)
-    simpa only [TauCeti.WithFiberMetric.inner_toWithFiberMetric] using hv.inner_bundle hv
+      (Bundle.ContinuousAlternatingMap.continuous_compContinuousAlternatingMap_trivial
+        (F₁ := E) (E₁ := TangentSpace I) (ι := Fin k) L)
   refine ⟨((hpart reCLM).add (hpart imCLM)).sqrt.congr fun z ↦ ?_⟩
   rw [Pi.add_apply, toWithHermitianGram_symm_apply, ← norm_sq_eq, Real.sqrt_sq (norm_nonneg _)]
 

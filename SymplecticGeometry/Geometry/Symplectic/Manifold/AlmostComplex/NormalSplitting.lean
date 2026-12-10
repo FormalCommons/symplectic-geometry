@@ -67,10 +67,6 @@ Hausdorff σ-compact `M`, a form compatible with `Jf` exists by
 * `TauCeti.SmoothEmbedding.contMDiff_normalSplitting`: the splitting is smooth on total spaces;
   `TauCeti.SmoothEmbedding.pushforward_normalSplitting`: it carries `ω` to
   `(ω.compMFDeriv f f.contMDiff).prod (normalForm f hdim hJ ω hω)`.
-* `TauCeti.SmoothEmbedding.normalSplitting_apply_almostComplexStructure`,
-  `TauCeti.SmoothEmbedding.pushforward_pullbackContMDiffComplexStructure_normalSplitting`: for a
-  pseudoholomorphic `f` and a compatible `ω`, the splitting carries the pull-back of `J` to the
-  direct sum of the structure of `M` and the induced structure on `ν`.
 
 ## Implementation notes
 
@@ -430,12 +426,12 @@ def normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     ContMDiffTwoForm I' ⊤ P (fun x ↦ f.isImmersion.NormalSpace x hn) :=
   letI := f.normalSpaceFiberBundle hn hdim
   letI := f.normalSpaceVectorBundle hn hdim
-  ContMDiffTwoForm.compContinuousLinearMap (V := (f : M → X) *ᵖ (TangentSpace I))
-    (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-    (fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x))
-    ((TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
-      (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
-        (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)) ω
+  ContMDiffSection.compContinuousLinearMap (V₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+    (V₂ := (f : M → X) *ᵖ (TangentSpace I)) ω
+    ⟨fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x),
+      (TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+        (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
+          (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)⟩
 
 variable (f) in
 theorem normalForm_def (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
@@ -446,13 +442,12 @@ theorem normalForm_def (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     f.normalForm hdim hJ ω hω =
-      ContMDiffTwoForm.compContinuousLinearMap (V := (f : M → X) *ᵖ (TangentSpace I))
-        (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-        (fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x))
-        ((TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
-      (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
-        (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω))
-        ω :=
+      ContMDiffSection.compContinuousLinearMap (V₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+        (V₂ := (f : M → X) *ᵖ (TangentSpace I)) ω
+        ⟨fun x ↦ f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x),
+          (TauCeti.contMDiff_hom_bundle_iff (E₁ := fun x ↦ f.isImmersion.NormalSpace x hn)
+            (E₂ := (f : M → X) *ᵖ (TangentSpace I)) _).2
+              (contMDiff_complementRepresentative_orthogonalTangentRange hdim hJ hω)⟩ :=
   (rfl)
 
 /-- The form on the normal bundle at `x` is `ω_x(r ·, r ·)`, with `r` the representative map into
@@ -469,8 +464,9 @@ theorem normalForm_apply (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   rw [normalForm_def]
-  exact ContMDiffTwoForm.compContinuousLinearMap_apply
-      (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn) _ _ ω x
+  -- The bundle map applied at `x` is the representative map only after unfolding the fibre of
+  -- the pull-back bundle, in which it lands, so `coeFn_mk` cannot rewrite it; hence `exact`.
+  exact ContMDiffSection.compContinuousLinearMap_apply ω _ x
 
 /-- The form on the normal bundle takes on `a`, `b` the value of `ω` on their representatives in
 the `ω`-orthogonal of the tangent image. -/
@@ -487,9 +483,10 @@ theorem bilinFormAt_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank �
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   rw [normalForm_def]
+  -- As in `normalForm_apply`, the bundle map applied at `x` is the representative map only after
+  -- unfolding the fibre of the pull-back bundle; hence `exact`.
   exact ContMDiffTwoForm.bilinFormAt_compContinuousLinearMap
-      (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn)
-    _ _ ω x a b
+    (V₂ := fun x ↦ f.isImmersion.NormalSpace x hn) ω _ x a b
 
 /-- On the normal classes of two vectors of the `ω`-orthogonal of the tangent image, the form on
 the normal bundle is `ω`. -/
@@ -525,29 +522,6 @@ theorem complementRepresentative_normalComplexStructureAt
   rw [pullbackContMDiffComplexStructure_apply,
     ← normalComplexStructureAt_normalClass (hJ x),
     normalClass_complementRepresentative]
-
-omit [FiniteDimensional ℝ E'] in
-/-- **The splitting along a pseudoholomorphic embedding is complex linear.** Let `f` be
-pseudoholomorphic from `j` to `J`, and `ω` a two-form compatible with the pull-back of `J`. The
-splitting `v ↦ (u, a)` of `T_{f x} X` into `T_x M × ν_x` along the `ω`-orthogonal of the tangent
-image sends `J v` to `(j u, J_ν a)`, with `J_ν` the structure that `J` induces on `ν_x`. -/
-theorem normalSplitting_apply_almostComplexStructure {j : SmoothAlmostComplexStructure I' M}
-    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
-        (f.isImmersion.tangentRange x hn))
-    (hf : IsPseudoholomorphic j J f)
-    (hω : ω.Compatible (J.pullbackContMDiffComplexStructure f f.contMDiff)) (x : M)
-    (v : TangentSpace I (f x)) :
-    f.normalSplitting hJ ω hω.tames x (J (f x) v) =
-      (j x (f.normalSplitting hJ ω hω.tames x v).1,
-        f.normalComplexStructureAt hn J x (hJ x) (f.normalSplitting hJ ω hω.tames x v).2) := by
-  set Φ := f.normalSplitting hJ ω hω.tames x
-  refine (Φ.symm_apply_eq.1 ?_).symm
-  rw [normalSplitting_symm_apply, (hf.isPseudoholomorphicAt x).mfderiv_apply_commute,
-    complementRepresentative_normalComplexStructureAt hJ hω, ← J.tangentEquiv_apply,
-    ← J.tangentEquiv_apply, ← map_add, J.tangentEquiv_apply,
-    ← normalSplitting_symm_apply hJ hω.tames x (Φ v)]
-  -- `v` is a vector of the pull-back fibre, `TangentSpace I (f x)` under another name.
-  erw [Φ.symm_apply_apply]
 
 /-- If `ω` is compatible with the pull-back of `J`, the form on the normal bundle is compatible
 with the complex structure that `J` induces on the normal bundle. -/
@@ -608,33 +582,6 @@ theorem pushforward_normalSplitting (hdim : finrank ℝ P = finrank ℝ E - finr
   -- so expanding the bilinear form needs `erw`.
   erw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply]
   erw [h₁, h₂, add_zero, zero_add]
-
-/-- If `f` is pseudoholomorphic from `j` to `J` and `ω` is compatible with the pull-back of `J`,
-the splitting carries the pull-back of `J` to the direct sum of `j` and of the complex structure
-that `J` induces on the normal bundle. -/
-theorem pushforward_pullbackContMDiffComplexStructure_normalSplitting
-    {j : SmoothAlmostComplexStructure I' M} (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
-    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
-        (f.isImmersion.tangentRange x hn))
-    (hf : IsPseudoholomorphic j J f)
-    (hω : ω.Compatible (J.pullbackContMDiffComplexStructure f f.contMDiff)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    letI := f.normalSpaceVectorBundle hn hdim
-    (J.pullbackContMDiffComplexStructure f f.contMDiff).pushforward
-        (f.normalSplitting hJ ω hω.tames)
-        (contMDiff_normalSplitting hdim hJ hω.tames) =
-      (ContMDiffComplexStructure.tangentEquiv.symm (j.toContMDiff ⊤)).prod
-        (f.contMDiffNormalComplexStructure hdim J hJ) := by
-  let := f.normalSpaceFiberBundle hn hdim
-  let := f.normalSpaceVectorBundle hn hdim
-  refine ContMDiffComplexStructure.ext fun x v ↦ ?_
-  rw [ContMDiffComplexStructure.pushforward_apply,
-    ← SmoothAlmostComplexStructure.apply_eq_pullbackContMDiffComplexStructure_apply]
-  rw [normalSplitting_apply_almostComplexStructure hJ hf hω x
-    ((f.normalSplitting hJ ω hω.tames x).symm v)]
-  rw [ContinuousLinearEquiv.apply_symm_apply, ContMDiffComplexStructure.prod_apply,
-    ContMDiffComplexStructure.tangentEquiv_symm_apply,
-    SmoothAlmostComplexStructure.toContMDiff_apply, contMDiffNormalComplexStructure_apply]
 
 end TauCeti.SmoothEmbedding
 
