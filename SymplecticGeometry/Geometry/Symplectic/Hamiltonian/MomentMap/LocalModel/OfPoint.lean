@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.TangentSpace
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The local model at a point of a Hamiltonian `G`-manifold, and its tangent space at `[1, 0]`
@@ -86,6 +87,16 @@ composite sends it to `ξ_M(x)`.
   `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`. The
   isomorphism is that of `exists_linearEquiv_linearModel_ofPoint`.
+* `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer`:
+  at every point `x` with compact stabilizer, the data of the local model can be chosen so that
+  the previous result applies. The stabilizer carries the closed-subgroup structure
+  `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, the complements come from
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`, and `V`, `A` are
+  Euclidean spaces identified with the slice and with `𝔪*` by `LinearEquiv.ofFinrankEq`. With
+  the fibre lemmas of `MomentMap/LocalModel/Action.lean`, its output is everything that
+  `TauCeti.CotangentBundle.exists_partialDiffeomorph_apply_eq_balancedProductInducedMomentMap`
+  and the other theorems of Tau Ceti's `Induced/NormalForm.lean` take at `x`. For a proper
+  action every stabilizer is compact (`ProperSMul.isCompact_stabilizer`).
 
 ## References
 
@@ -618,6 +629,93 @@ theorem exists_linearNormalForm_ofPoint :
     rw [strongDual𝔪DistribMulAction_smul, toLinearMap_equivStrongDual𝔪,
       toLinearMap_equivStrongDual𝔪, repDistribMulAction_smul]
     exact this
+
+/-- **The linear normal form at every point, in the form of the hypotheses of Tau Ceti's local
+normal form.** Let `G` act smoothly on `M`, let the stabilizer `G_x` of a point `x` be compact,
+let `σ` be nondegenerate and preserved by `G_x`, and let `μ` be a coadjoint-equivariant moment
+map of `σ`. Give `G_x` the closed-subgroup Lie structure
+`TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, and let `V` and `A` be the Euclidean spaces of
+the dimensions of the symplectic slice at `x` and of `𝔤_{μ x} ⧸ 𝔤_x`. Then there are
+`G_x`-invariant complements `𝔪` of `𝔤_x` in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤`, and linear
+isomorphisms `eV` of `V` with the slice and `eA : A ≃ 𝔪*`, for which the data
+`D = LocalModelData.ofPoint …` of the local model at `x` satisfy the conclusion of
+`SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`. These are the hypotheses
+`hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of
+`TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`, for
+`j : 𝔪 → 𝔤` the inclusion, `P = D.proj𝔪`, `ν` the continuous linear form of `μ x` and
+`ω_V = D.σ`, with `G_x` acting on `𝔪*` by `D.strongDual𝔪DistribMulAction` and on `V` by
+`D.repDistribMulAction`.
+
+The other inputs of Tau Ceti's local normal form hold for every `LocalModelData`: the
+smoothness of the action on the fibre is `D.contMDiffSMul_strongDual𝔪_prod`, `hf` is
+`(TauCeti.CotangentBundle.contDiff_localModelMap ..).contMDiff`, and `hfK`, `hσK`, `hμ` are
+`D.localModelMap_smul`, `D.mpullback_smul_localModelForm` and `D.isMomentMap_localModelForm`.
+For a proper action, `ProperSMul.isCompact_stabilizer` gives the compactness of `G_x`. -/
+theorem exists_linearNormalForm_ofPoint_of_isCompact_stabilizer {x : M}
+    (hc : IsCompact (stabilizer G x : Set G)) (hσ : σ.IsNondegenerate)
+    (hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
+    (hμ : σ.IsEquivariantMomentMap μ) :
+    haveI hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
+    haveI : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
+    let d := EmbeddedLieSubgroupData.ofIsClosed (I := I) hx
+    let _ := d.chartedSpace
+    let _ := d.lieGroup
+    let _ := d.contMDiffSMul (I'' := I) (M := G)
+    let V := EuclideanSpace ℝ (Fin (Module.finrank ℝ
+      (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)))
+    let A := EuclideanSpace ℝ (Fin (Module.finrank ℝ
+      (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule -
+      Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule))
+    ∃ (𝔪 𝔮 : Subrepresentation ((adjointRepresentation ℝ I G).comp (stabilizer G x).subtype))
+      (h𝔪 : Disjoint ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule
+        𝔪.toSubmodule)
+      (h𝔪' : ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule ⊔
+        𝔪.toSubmodule = (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule)
+      (h𝔮 : IsCompl (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule 𝔮.toSubmodule)
+      (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)
+      (eA : A ≃ₗ[ℝ] Module.Dual ℝ 𝔪.toSubmodule),
+      let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+      letI := D.strongDual𝔪DistribMulAction
+      letI := D.repDistribMulAction
+      ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
+      Module.finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule =
+        Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x) ∧
+      (∀ m, D.proj𝔪 ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) = m) ∧
+      (∀ q ∈ D.𝔮, D.proj𝔪 q = 0) ∧
+      IsCompl
+        (LinearMap.range ((stabilizer G x).subtype.groupLieAlgebraMap
+          𝓘(ℝ, (Lie.lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule)
+          I).toLinearMap)
+        (LinearMap.range ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G).coprod D.𝔮.subtype)) ∧
+      (∀ (m : D.𝔪E) (ζ : GroupLieAlgebra I G),
+        (LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ
+          (⁅(D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m, ζ⁆ : GroupLieAlgebra I G) = 0) ∧
+      ∃ e : ((D.𝔪E × Module.Dual ℝ D.𝔪E) × (D.𝔮 × V)) ≃ₗ[ℝ] TangentSpace I' x,
+        (∀ y z, σ.eval₂ x (e y) (e z) = z.1.2 y.1.1 - y.1.2 z.1.1 +
+          (LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ
+            (⁅(y.2.1 : GroupLieAlgebra I G), z.2.1⁆ : GroupLieAlgebra I G) + D.σ y.2.2 z.2.2) ∧
+        (∀ m, e ((m, 0), (0, 0)) = InfinitesimalAction.fundamental I G I' M
+          ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) x) ∧
+        (∀ q : D.𝔮, e ((0, 0), (q, 0)) = InfinitesimalAction.fundamental I G I' M q x) ∧
+        ∀ (k : stabilizer G x) (a : StrongDual ℝ D.𝔪E) (v : V),
+          e ((0, ((k • a : StrongDual ℝ D.𝔪E) : D.𝔪E →ₗ[ℝ] ℝ)), (0, k • v)) =
+            mfderiv I' I' (fun y : M ↦ (k : G) • y) x
+              (e ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, v))) := by
+  have hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
+  have : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
+  intro d _ _ _ V A
+  obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮⟩ := hσ.exists_subrepresentation_complements hσG
+    (hμ.momentCocycle_eq_zero x) hc
+  -- `dim 𝔪 = dim 𝔤_{μ x} - dim 𝔤_x`, since `𝔤_x ⊕ 𝔪 = 𝔤_{μ x}`.
+  have hA := Submodule.finrank_sup_add_finrank_inf_eq
+    ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule 𝔪.toSubmodule
+  rw [h𝔪', h𝔪.eq_bot, finrank_bot, add_zero] at hA
+  have hA' : Module.finrank ℝ A = Module.finrank ℝ (Module.Dual ℝ 𝔪.toSubmodule) := by
+    rw [finrank_euclideanSpace_fin, Subspace.dual_finrank_eq]
+    omega
+  exact ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮, LinearEquiv.ofFinrankEq _ _ finrank_euclideanSpace_fin,
+    LinearEquiv.ofFinrankEq _ _ hA', exists_linearNormalForm_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 _ _⟩
 
 end LocalModelData
 
