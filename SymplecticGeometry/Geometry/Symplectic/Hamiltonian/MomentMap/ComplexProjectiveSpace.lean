@@ -153,15 +153,14 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
   -- is one for `-2 ω_FS`, since `ω_FS = π (D⁻¹)^* τ`; rescale by `-1/2`.
   have h := ((ComplexProjectiveSpace.isEquivariantMomentMap_unitaryGroupMomentMap
     (n := n)).mpullback
-      (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
-        ℝ).contMDiff.of_le le_top) fun g x ↦ by
-          rw [Diffeomorph.coe_restrictScalars',
-            ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
-            ComplexProjectiveSpace.homeomorphProjectivization_symm_smul]).smul (-2⁻¹)
+      (ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm_real n ∞)
+        (ComplexProjectiveSpace.homeomorphProjectivization_symm_smul)).smul (-2⁻¹)
   rw [SmoothForm.mpullback_smul, smul_smul,
-    show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring, ← fubiniStudyForm_def] at h
+    show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring,
+    ← ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, ← fubiniStudyForm_def] at h
   convert h using 2 with x
-  rw [Function.comp_apply, Diffeomorph.coe_restrictScalars', unitaryProjectivizationMoment_def]
+  rw [Function.comp_apply, unitaryProjectivizationMoment_def,
+    ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm]
   module
 
 end SymplecticGeometry

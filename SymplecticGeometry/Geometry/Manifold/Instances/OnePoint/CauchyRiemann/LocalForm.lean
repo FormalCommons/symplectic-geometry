@@ -23,7 +23,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Similarity.Weak
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
-import SymplecticGeometry.Topology.Connected.Clopen
+import TauCeti.Topology.Connected.Basic
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffRepresentative
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
@@ -107,7 +107,7 @@ trivialization above, its coordinate is complex analytic, so near each point the
 vanishes identically or has no zero on a punctured neighbourhood, by Tau Ceti's
 `Bundle.Trivialization.eventually_eq_zero_or_eventually_ne_zero_of_eventually_eq_mul` (with the
 constant factor `1`). Since the sphere is connected, this dichotomy gives unique continuation
-(`PreconnectedSpace.eq_zero_of_eventually_eq_zero`); since it is also compact, Tau Ceti's
+(`TauCeti.eq_zero_of_eventually_eq_zero_of_forall_eventually`); since it is also compact, Tau Ceti's
 `TauCeti.finite_setOf_eq_zero_of_forall_eventually` turns it into the finiteness of the zeros of
 a nonzero kernel element.
 
@@ -476,7 +476,7 @@ theorem eventually_eq_zero_or_eventually_ne_zero_of_mem_twistOneKernel {s : OneP
 `D_J s = 0` that vanishes on a neighbourhood of one point of the sphere is zero. -/
 theorem eq_zero_of_eventually_eq_zero_of_mem_twistOneKernel {s : OnePoint ℂ → ℂ}
     (hs : s ∈ twistOneKernel J) {z : OnePoint ℂ} (hz : ∀ᶠ y in 𝓝 z, s y = 0) : s = 0 :=
-  PreconnectedSpace.eq_zero_of_eventually_eq_zero
+  TauCeti.eq_zero_of_eventually_eq_zero_of_forall_eventually
     (eventually_eq_zero_or_eventually_ne_zero_of_mem_twistOneKernel hs) hz
 
 /-- **Zeros of a nonzero smooth kernel element are isolated.** If `s ≠ 0` is a smooth section
