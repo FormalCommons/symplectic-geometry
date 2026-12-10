@@ -298,13 +298,14 @@ theorem integralTopForm_mpullback_map_fubiniStudyForm {n : ℕ}
   obtain _ | n := n
   · simpa using LinearMap.finrank_le_finrank_of_injective hf
   -- Read the line on the Riemann sphere and in Tau Ceti's `ComplexProjectiveSpace (n + 1)`.
-  set D := (ComplexProjectiveSpace.diffeomorphProjectivization (n + 1) ω).symm.restrictScalars' ℝ
+  set D := (ComplexProjectiveSpace.homeomorphProjectivization (n + 1)).symm
   have he : Topology.IsOpenEmbedding (OnePoint.equivProjectivization ℂ) := by
     simpa using (OnePoint.diffeomorphProjectivization ℂ ω).toHomeomorph.isOpenEmbedding
   have hu : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞
       (D ∘ map f hf ∘ OnePoint.equivProjectivization ℂ) :=
-    D.contMDiff.of_le le_top |>.comp ((contMDiff_map_restrictScalars f hf ∞).comp
-      (OnePoint.contMDiff_equivProjectivization_real.of_le le_top))
+    (ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm_real (n + 1) ∞).comp
+      ((contMDiff_map_restrictScalars f hf ∞).comp
+        (OnePoint.contMDiff_equivProjectivization_real.of_le le_top))
   have hx (x : OnePoint ℂ) : ComplexProjectiveSpace.homeomorphProjectivization (n + 1)
       ((D ∘ map f hf ∘ OnePoint.equivProjectivization ℂ) x) =
         map f hf (OnePoint.equivProjectivization ℂ x) := by
@@ -312,7 +313,8 @@ theorem integralTopForm_mpullback_map_fubiniStudyForm {n : ℕ}
   rw [← he.integralTopForm_mpullback_of_isOrientationPreservingAt
       OnePoint.isOrientationPreservingAt_equivProjectivization (by simp),
     ← SmoothForm.coe_mpullback _ (OnePoint.contMDiff_equivProjectivization_real.of_le le_top),
-    SmoothForm.mpullback_mpullback, fubiniStudyForm_def, SmoothForm.mpullback_smul,
+    SmoothForm.mpullback_mpullback, fubiniStudyForm_def,
+    ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback, Submodule.coe_smul, integralTopForm_smul,
     SmoothForm.coe_mpullback, complexCurveOrientation_def]
   -- On the Riemann sphere, the line has area `1` for Tau Ceti's form. The map `u` is given so

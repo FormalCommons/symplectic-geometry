@@ -326,7 +326,10 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
         ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField,
           LieEquiv.coe_toLieHom]).const_smul (-2⁻¹)
     rw [SmoothForm.mpullback_smul, smul_smul,
-      show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring, ← fubiniStudyForm_def] at h
+      show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring] at h
+    simp only [Diffeomorph.coe_restrictScalars',
+      ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm] at h
+    rw [← ComplexProjectiveSpace.projectivizationFubiniStudyForm_def, ← fubiniStudyForm_def] at h
     convert h using 2 with x
     ext ξ
     simp [unitaryProjectivizationMoment_def]
