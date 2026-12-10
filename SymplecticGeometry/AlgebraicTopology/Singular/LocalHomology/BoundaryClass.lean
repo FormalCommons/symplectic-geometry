@@ -5,7 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Instances.Sphere
+public import TauCeti.AlgebraicTopology.Singular.Circle
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
+public import TauCeti.Topology.Circle.Loop
 import TauCeti.Data.Set.Image
 
 /-!
@@ -27,6 +32,18 @@ fundamental class `[X, ∂X]` to the *boundary class* `∂[X, ∂X] ∈ Hₙ(∂
   boundary class.
 * `TauCeti.HomologicalOrientation.map_subtypeVal_boundaryClass`: the boundary class vanishes in
   `Hₙ(X; ℤ)`, by exactness of the sequence of the pair.
+* `TauCeti.HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary`: when `∂X` is an
+  `n`-manifold, the boundary class is the fundamental class of `∂X` for Tau Ceti's boundary
+  orientation `TauCeti.HomologicalOrientation.boundary`.
+* `TauCeti.HomologicalOrientation.boundaryClass_eq_sum_mapFundamentalClass_comap`: if `∂X` is
+  the union of the pairwise disjoint ranges of finitely many open embeddings of compact
+  manifolds, the boundary class is the sum of the images of their fundamental classes for the
+  pulled-back boundary orientation, by Tau Ceti's
+  `TauCeti.HomologicalOrientation.fundamentalClass_eq_sum_mapFundamentalClass_comap`.
+* `TauCeti.HomologicalOrientation.sum_map_toCircle_eq_boundaryClass`: the case of a boundary
+  covered by loops `γ i` that are open embeddings of the circle, each of which sends the generator
+  of `H₁(S¹; ℤ)` (`Circle.singularHomologyOneIso`) to the fundamental class of the circle for the
+  pulled-back boundary orientation: the classes of the loops add up to the boundary class.
 * `TauCeti.HomologicalOrientation.localHomologyMap_homeomorph_fundamentalClassRel_comap`,
   `TauCeti.HomologicalOrientation.map_boundaryClass_comap`: a homeomorphism `h : X ≃ₜ X'` that
   restricts to a homeomorphism `φ : M ≃ₜ M'` carries the relative fundamental class and the
@@ -90,6 +107,65 @@ theorem map_subtypeVal_boundaryClass :
     (ModuleCat.of ℤ (ULift.{0} ℤ)) (n + 1) n rfl
   -- `h` is the vanishing of the composite morphism; evaluate it at `[X, ∂X]`.
   exact ConcreteCategory.congr_hom h (o.fundamentalClassRel hn hι hιf hf)
+
+section Pieces
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [ChartedSpace F ↥((range ι)ᶜ : Set X)]
+
+/-- **The boundary class is the fundamental class of the boundary.** When the boundary `∂X` is a
+manifold of dimension `n`, the boundary class is the fundamental class of `∂X` for the boundary
+orientation `TauCeti.HomologicalOrientation.boundary`. -/
+theorem boundaryClass_eq_fundamentalClass_boundary [CompactSpace ↥((range ι)ᶜ : Set X)]
+    (hF : finrank ℝ F = n) :
+    o.boundaryClass hn hι hιf hf = (o.boundary (F := F) hn hι hιf hf rfl).fundamentalClass hF := by
+  rw [fundamentalClass_boundary, boundaryClass_def]
+
+/-- **The boundary class of a decomposition of the boundary into open pieces.** Let the boundary
+`∂X`, a manifold of dimension `n`, be the union of the pairwise disjoint ranges of finitely many
+open embeddings `j i : N i → ∂X` of compact spaces. Then the boundary class is the sum of the
+images of the fundamental classes of the `N i`, oriented by pulling back the boundary orientation
+`TauCeti.HomologicalOrientation.boundary`. -/
+theorem boundaryClass_eq_sum_mapFundamentalClass_comap (hF : finrank ℝ F = n) {κ : Type*}
+    [Fintype κ] {N : κ → Type} [∀ i, TopologicalSpace (N i)] [∀ i, T2Space (N i)]
+    [∀ i, ChartedSpace F (N i)] [∀ i, CompactSpace (N i)]
+    {j : ∀ i, C(N i, ↥((range ι)ᶜ : Set X))} (hj : ∀ i, IsOpenEmbedding (j i))
+    (hdisj : Pairwise fun i k ↦ Disjoint (range (j i)) (range (j k)))
+    (hcover : ∀ z, ∃ i, z ∈ range (j i)) :
+    o.boundaryClass hn hι hιf hf =
+      ∑ i, ((o.boundary (F := F) hn hι hιf hf rfl).comap (hj i)).mapFundamentalClass hF (j i) := by
+  have : CompactSpace ↥((range ι)ᶜ : Set X) :=
+    isCompact_iff_compactSpace.1 hι.isOpen_range.isClosed_compl.isCompact
+  rw [o.boundaryClass_eq_fundamentalClass_boundary hn hι hιf hf hF]
+  exact fundamentalClass_eq_sum_mapFundamentalClass_comap _ hF hj hdisj hcover
+
+end Pieces
+
+/-- **Loops covering the boundary represent the boundary class.** Let the boundary `∂X` of a
+compact surface be a `1`-manifold modelled on `EuclideanSpace ℝ (Fin 1)`, and let `γ i` be
+finitely many loops in `∂X` that, read as maps from the circle (`Path.toCircle`), are open
+embeddings with pairwise disjoint ranges covering `∂X`. Suppose that each sends the generator of
+`H₁(S¹; ℤ)` (`Circle.singularHomologyOneIso`) to the fundamental class of the circle oriented by
+pulling back the boundary orientation along it: the loops run positively around the boundary.
+Then the images of the generator along the loops add up to the boundary class. -/
+theorem sum_map_toCircle_eq_boundaryClass (o : HomologicalOrientation M E 2)
+    (hn : finrank ℝ E = 2) (hι : IsOpenEmbedding ι) (hιf : range ι = (range f)ᶜ)
+    (hf : IsCollared f) [ChartedSpace (EuclideanSpace ℝ (Fin 1)) ↥((range ι)ᶜ : Set X)]
+    {κ : Type*} [Fintype κ] {x : κ → ↥((range ι)ᶜ : Set X)} (γ : ∀ i, Path (x i) (x i))
+    (hγ : ∀ i, IsOpenEmbedding (γ i).toCircle)
+    (hdisj : Pairwise fun i k ↦ Disjoint (range (γ i).toCircle) (range (γ k).toCircle))
+    (hcover : ∀ z, ∃ i, z ∈ range (γ i).toCircle)
+    (hpos : ∀ i, ((o.boundary (F := EuclideanSpace ℝ (Fin 1)) hn hι hιf hf rfl).comap
+        (hγ i)).fundamentalClass finrank_euclideanSpace_fin =
+      (Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) :
+    ∑ i, (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
+        (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom (γ i).toCircle)).hom
+          ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) =
+      o.boundaryClass hn hι hιf hf := by
+  rw [o.boundaryClass_eq_sum_mapFundamentalClass_comap hn hι hιf hf finrank_euclideanSpace_fin hγ
+    hdisj hcover]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [mapFundamentalClass_def, hpos i]
 
 section Homeomorph
 
