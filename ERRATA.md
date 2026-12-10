@@ -259,14 +259,15 @@ Each entry has this form:
   such classes, is the classical one. The sign in other dimensions was not
   compared, and this entry claims nothing about it. The de Rham homomorphism
   `TauCeti.deRhamHom` is the classical map, so the image under it of
-  `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is minus the real
-  image of `TauCeti.firstChernClass`, which for a line bundle is
+  `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
+  minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
   `TauCeti.complexEulerClass`
   (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
   main results of
   `Geometry/Manifold/VectorBundle/Hermitian/ChernWeil.lean`, all in the
-  namespace `SymplecticGeometry.Bundle`, prove this identity for every line
-  bundle over a closed connected oriented surface
+  namespace `SymplecticGeometry.Bundle`, prove this identity in the
+  following cases, not yet for every line bundle: for every line bundle
+  over a closed connected oriented surface
   (`deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`, whose
   numerical form is the integral identity above), for pull-backs and
   descent along them (`deRhamHom_realFirstChernClass_pullback_eq_neg`,
@@ -276,10 +277,10 @@ Each entry has this form:
   bundle over $\mathbb{CP}^N$
   (`deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`), and for
   pull-backs of `Projectivization.twistCore 1`
-  (`deRhamHom_realFirstChernClass_eq_neg`). The same sign applies to every
-  comparison with Tau Ceti's integral classes through `TauCeti.deRhamHom`,
-  as in the entry *Sign of the exceptional class in the class of the
-  blowup form* below.
+  (`deRhamHom_realFirstChernClass_eq_neg`). The same sign, from the plane,
+  enters the comparison with Tau Ceti's dual class of a codimension-two
+  submanifold, as in the entry *Sign of the exceptional class in the class
+  of the blowup form* below.
   `DESIGN.md` gives the reason for the choice (*Departures from the plan's
   advice*, *Real Chern classes*): the Chern–Weil class is defined over every
   Hausdorff $\sigma$-compact base and comes with a curvature form that
