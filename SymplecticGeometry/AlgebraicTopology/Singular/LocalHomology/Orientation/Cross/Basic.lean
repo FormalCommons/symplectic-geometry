@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
-import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
 import SymplecticGeometry.Topology.Constructions.SumProd
@@ -212,58 +211,6 @@ theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : 
     ← TopCat.singularHomologyCross_comp_singularHomologyπ_union]
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((reassoc_of% hπ) _))
 
-/-- **Naturality of the cross product of local homology classes.** For maps `f : X → X'` and
-`g : Y → Y'` with `f⁻¹(x') ⊆ {x}` and `g⁻¹(y') ⊆ {y}`, `f_* a × g_* b = (f × g)_* (a × b)`. -/
-@[elementwise]
-theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCross (f : C(X, X'))
-    (g : C(Y, Y')) {x : X} {x' : X'} {y : Y} {y' : Y'} (hf : f ⁻¹' {x'} ⊆ {x})
-    (hg : g ⁻¹' {y'} ⊆ {y}) (p q n : ℕ) (h : p + q = n) :
-    (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) f hf p ⊗ₘ
-        localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g hg q) ≫
-        localHomologyCross x' y' p q n h =
-      localHomologyCross x y p q n h ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (f.prodMap g) (by
-          rintro ⟨a, b⟩ hab
-          simp only [mem_preimage, ContinuousMap.prodMap_apply, Prod.map, mem_singleton_iff,
-            Prod.mk.injEq] at hab
-          exact Prod.ext (hf hab.1) (hg hab.2)) n := by
-  rw [localHomologyMap_def, localHomologyMap_def, localHomologyCross, localHomologyCross,
-    TopCat.singularHomologyCrossRelPair_naturality_assoc]
-  refine Eq.trans ?_ (Category.assoc _ _ _).symm
-  refine congrArg (TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫ ·) ?_
-  have hf' : MapsTo (TopCat.ofHom f) ({x}ᶜ : Set (TopCat.of X)) ({x'}ᶜ : Set (TopCat.of X')) :=
-    fun a ha ha' ↦ ha (hf ha')
-  have hg' : MapsTo (TopCat.ofHom g) ({y}ᶜ : Set (TopCat.of Y)) ({y'}ᶜ : Set (TopCat.of Y')) :=
-    fun a ha ha' ↦ ha (hg ha')
-  have hL : MapsTo (TopCat.ofHom (f.prodMap g)) ({(x, y)}ᶜ : Set (TopCat.of (X × Y)))
-      ({(x', y')}ᶜ : Set (TopCat.of (X' × Y'))) := by
-    rintro ⟨a, b⟩ hab h'
-    simp only [TopCat.hom_ofHom, ContinuousMap.prodMap_apply, Prod.map] at h'
-    exact hab (Prod.ext (hf (congrArg Prod.fst h')) (hg (congrArg Prod.snd h')))
-  -- The maps of pairs commute, and the coefficient change is natural.
-  have hpair : TopPair.ofSubsetMap _ (TopCat.mapsTo_tensorHom_preimage_union _ _ hf' hg') ≫
-      TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x' y') =
-      TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) ≫
-        TopPair.ofSubsetMap _ hL := by
-    have hk : MapsTo ((TopCat.ofHom f ⊗ₘ TopCat.ofHom g) ≫
-        (TopCat.tensorObjIsoProd X' Y').hom)
-        (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-          CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))
-        ({(x', y')}ᶜ : Set (TopCat.of (X' × Y'))) :=
-      (mapsTo_preimage_fst_compl_union_preimage_snd_compl x' y').comp
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ hf' hg')
-    exact (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ hk rfl).trans
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ hk
-        (TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap f g)).symm
-  have h1 := congrArg (TopPair.singularHomologyMap ·
-    (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) n) hpair
-  simp only [TopPair.singularHomologyMap_comp] at h1
-  have h2 := TopPair.singularHomologyMap_singularHomologyCoefficientMap
-    (ModuleCat.uliftTensorSelfIso ℤ).hom (TopPair.ofSubsetMap _ hL) n
-  rw [reassoc_of% h1, localHomologyMap_def]
-  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)
-
 /-- **The cross product of local homology classes is the Künneth map.** With the coefficients
 `ULift ℤ` read as `ℤ` through `TopPair.uliftIntSingularHomologyIso`, the cross product of local
 homology classes at `x` and `y` is the inclusion of the summand
@@ -329,6 +276,27 @@ theorem localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction (
     localHomologyRestriction_def, TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
     TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom_assoc,
     ← TopPair.singularHomologyMap_comp, hpair]
+
+/-- **Naturality of the cross product of local homology classes.** For maps `f : X → X'` and
+`g : Y → Y'` with `f⁻¹(x') ⊆ {x}` and `g⁻¹(y') ⊆ {y}`, `f_* a × g_* b = (f × g)_* (a × b)`. -/
+@[elementwise]
+theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCross (f : C(X, X'))
+    (g : C(Y, Y')) {x : X} {x' : X'} {y : Y} {y' : Y'} (hf : f ⁻¹' {x'} ⊆ {x})
+    (hg : g ⁻¹' {y'} ⊆ {y}) (p q n : ℕ) (h : p + q = n) :
+    (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) f hf p ⊗ₘ
+        localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g hg q) ≫
+        localHomologyCross x' y' p q n h =
+      localHomologyCross x y p q n h ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (f.prodMap g) (by
+          rintro ⟨a, b⟩ hab
+          simp only [mem_preimage, ContinuousMap.prodMap_apply, Prod.map, mem_singleton_iff,
+            Prod.mk.injEq] at hab
+          exact Prod.ext (hf hab.1) (hg hab.2)) n := by
+  subst h
+  rw [localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction,
+    localHomologyCross_eq_localHomologyCross_comp_localHomologyRestriction]
+  exact ModuleCat.MonoidalCategory.tensor_ext fun a b ↦
+    localHomologyRestriction_localHomologyCross_localHomologyMap_tmul f g hf hg _ _ a b
 
 end Cross
 

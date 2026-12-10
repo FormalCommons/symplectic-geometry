@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Data.Set.Image
 
 /-!
