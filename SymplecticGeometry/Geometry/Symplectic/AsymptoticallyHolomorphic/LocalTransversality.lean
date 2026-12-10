@@ -232,6 +232,11 @@ there. Then some `w = (w₀, w₁, …, wₙ) ∈ ℂⁿ⁺¹`, indexed by `Opti
 `‖w‖ ≤ δ` and, for `f_w = f - w₀ - Σ_j w_j z_j`, satisfies `ε ≤ max |f_w z| ‖∂f_w(z)‖` at every
 point `z` of the closed unit ball.
 
+Auroux's Proposition 3 [Auroux2002] holds for every `δ < 1 / 4` and gives, where `|f_w| < ε`, a
+right inverse of `df_w` of norm less than `ε⁻¹`; here `δ` is below an unspecified `δ₀`, the
+conclusion bounds only `∂f_w`, which with `‖∂̄f_w‖ ≤ ε` gives no such right inverse, and `f` is
+assumed `C²`.
+
 Milestone: *Local quantitative transversality for approximately holomorphic functions*. -/
 theorem exists_norm_le_max_ge_of_dbar_le (A : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →

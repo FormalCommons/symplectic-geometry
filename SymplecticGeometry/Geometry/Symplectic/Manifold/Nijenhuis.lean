@@ -5,10 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Eigenbundle.Involutive
 public import TauCeti.Geometry.Symplectic.Manifold.Surface
+import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis.CovariantDerivative
 
@@ -20,6 +22,12 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
 `N_J(X, Y) = [JX, JY] - [X, Y] - J[JX, Y] - J[X, JY]`:
 
 * `N_J(v, Jv) = 0`;
+* smoothness: `x ↦ N_J(x)` is a smooth section of the bundle of bilinear maps `TM × TM → TM`.
+  On smooth vector fields `N_J` is the bracket expression above, which is smooth by Mathlib's
+  `ContMDiffAt.mlieBracket_vectorField`; testing on the local frame of a trivialization of `TM`,
+  twice, through Tau Ceti's `TauCeti.Manifold.contMDiffOn_hom_of_localFrame`, then gives the
+  smoothness of the section, as Tau Ceti's `TauCeti.Manifold.contMDiffOn_bilinear_of_localFrame`
+  does for bilinear forms;
 * naturality for related vector fields: if a `C²` map `f : M → N` intertwines `J` with `K` near
   `x`, `df ∘ J = K ∘ df`, and the fields `X, Y` on `M` are `f`-related near `x` to fields `V, W`
   on `N`, then `df_x (N_J(X, Y) x) = N_K(V, W) (f x)`. The differential of `f` need not be
@@ -40,6 +48,9 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
 ## Main declarations
 
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_self_apply`: `N_J(v, Jv) = 0`.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiff_nijenhuis`: `N_J` is a smooth section.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiffAt_nijenhuis_apply`: `N_J` of vector fields
+  `C^n` at a point, for `n ≤ ∞`, is `C^n` there.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_nijenhuis_of_eventually_related`: naturality for
   related vector fields along any `C²` map intertwining two structures.
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_pullback`: naturality under pullback along a
@@ -72,6 +83,66 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 /-- The Nijenhuis tensor vanishes on a vector and its image under `J`: `N_J(v, Jv) = 0`. -/
 theorem nijenhuis_self_apply {x : M} (v : TangentSpace I x) : J.nijenhuis x v (J x v) = 0 := by
   simp
+
+section Smooth
+
+attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField in
+/-- A step of `contMDiff_nijenhuis`: on vector fields that are `C^∞` at `x`, `N_J` is the bracket
+expression, which is `C^∞` at `x`. -/
+private theorem contMDiffAt_nijenhuis_apply_of_smooth {X Y : Π x : M, TangentSpace I x} {x : M}
+    (hX : CMDiffAt ∞ (T% X) x) (hY : CMDiffAt ∞ (T% Y) x) :
+    CMDiffAt ∞ (T% (fun y ↦ J.nijenhuis y (X y) (Y y))) x := by
+  have hJ {V : Π x : M, TangentSpace I x} (hV : CMDiffAt ∞ (T% V) x) :
+      CMDiffAt ∞ (T% (fun z ↦ J z (V z))) x :=
+    (J.toEndomorphism.contMDiff x).clm_bundle_apply hV
+  have hbr {V W : Π x : M, TangentSpace I x} (hV : CMDiffAt ∞ (T% V) x)
+      (hW : CMDiffAt ∞ (T% W) x) : CMDiffAt ∞ (T% (mlieBracket I V W)) x :=
+    hV.mlieBracket_vectorField hW (by simp)
+  -- The bracket expression is smooth at `x`, and near `x` it is the Nijenhuis tensor applied to
+  -- `X` and `Y`, since these are differentiable there.
+  have h := (((hbr (hJ hX) (hJ hY)).sub_section (hbr hX hY)).sub_section
+    (hJ (hbr (hJ hX) hY))).sub_section (hJ (hbr hX (hJ hY)))
+  refine h.congr_of_eventuallyEq ?_
+  filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hX.of_le (by simp)),
+    (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hY.of_le (by simp))] with y hXy hYy
+  rw [J.nijenhuis_apply (hXy.mdifferentiableAt (by simp)) (hYy.mdifferentiableAt (by simp))]
+  simp only [Pi.sub_apply]
+
+/-- **The Nijenhuis tensor is smooth.** The map `x ↦ N_J(x)` is a smooth section of the bundle of
+bilinear maps `TM × TM → TM`, the bundle of continuous linear maps from `TM` to the bundle of
+continuous linear maps from `TM` to `TM`. -/
+theorem contMDiff_nijenhuis :
+    CMDiff ∞ (fun x : M ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] E)
+      (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) x
+      (J.nijenhuis x)) := by
+  intro x₀
+  set e := trivializationAt E (TangentSpace I) x₀
+  have he : e.baseSet ∈ 𝓝 x₀ := e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt E _ x₀)
+  let b := Module.finBasis ℝ E
+  refine ContMDiffOn.contMDiffAt ?_ he
+  -- Test the outer and then the inner linear maps on the local frame of `e`, on which `N_J` is
+  -- smooth by `contMDiffAt_nijenhuis_apply_of_smooth`.
+  apply TauCeti.Manifold.contMDiffOn_hom_of_localFrame
+    (V' := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y)
+    (e' := e.continuousLinearMap (RingHom.id ℝ) e) b (f := id) contMDiffOn_id
+    (fun y hy ↦ ⟨hy, hy, hy⟩)
+  intro i
+  apply TauCeti.Manifold.contMDiffOn_hom_of_localFrame (V' := TangentSpace I) (e' := e) b
+    (f := id) contMDiffOn_id (fun y hy ↦ ⟨hy, hy⟩)
+  intro j y hy
+  have hF (k : Fin (Module.finrank ℝ E)) : CMDiffAt ∞ (T% (e.localFrame b k)) y :=
+    (e.contMDiffOn_localFrame_baseSet_of_basis b k).contMDiffAt (e.open_baseSet.mem_nhds hy)
+  exact (J.contMDiffAt_nijenhuis_apply_of_smooth (hF i) (hF j)).contMDiffWithinAt
+
+/-- The Nijenhuis tensor sends vector fields that are `C^n` at `x`, for `n ≤ ∞`, to a vector field
+that is `C^n` at `x`. -/
+theorem contMDiffAt_nijenhuis_apply {n : WithTop ℕ∞} (hn : n ≤ ∞)
+    {X Y : Π x : M, TangentSpace I x} {x : M}
+    (hX : CMDiffAt n (T% X) x) (hY : CMDiffAt n (T% Y) x) :
+    CMDiffAt n (T% (fun y ↦ J.nijenhuis y (X y) (Y y))) x :=
+  ((J.contMDiff_nijenhuis x).of_le hn).clm_bundle_apply₂ hX hY
+
+end Smooth
 
 section Pullback
 
@@ -154,8 +225,8 @@ end Pullback
 Mathlib's `mlieBracket`, and `N_J(X, Y) = [JX, JY] - [X, Y] - J[JX, Y] - J[X, JY]`.
 
 1. `N_J` is a tensor, a continuous bilinear map on each tangent space, whose value on vector fields
-   differentiable at a point is the expression above, and it is skew-symmetric. Smoothness of
-   `x ↦ N_J(x)` as a section of the bundle of bilinear maps `TM × TM → TM` is not proved.
+   differentiable at a point is the expression above; it is skew-symmetric, and `x ↦ N_J(x)` is a
+   smooth section of the bundle of bilinear maps `TM × TM → TM`.
 2. `N_J(v, Jv) = 0`, `N_J(Jv, w) = N_J(v, Jw) = -J N_J(v, w)`, and `N_J = 0` in dimension two.
 3. For a diffeomorphism `φ : M' → M` and vector fields `X`, `Y` on `M`,
    `N_{φ^* J}(φ^* X, φ^* Y) = φ^* N_J(X, Y)`.
@@ -174,6 +245,9 @@ theorem nijenhuis_tensor :
           J x (mlieBracket I (fun y ↦ J y (X y)) Y x) -
           J x (mlieBracket I X (fun y ↦ J y (Y y)) x)) ∧
     (∀ (x : M) (v w : TangentSpace I x), J.nijenhuis x v w = -J.nijenhuis x w v) ∧
+    CMDiff ∞ (fun x : M ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] E)
+      (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) x
+      (J.nijenhuis x)) ∧
     (∀ (x : M) (v w : TangentSpace I x), J.nijenhuis x v (J x v) = 0 ∧
       J.nijenhuis x (J x v) w = -J x (J.nijenhuis x v w) ∧
       J.nijenhuis x v (J x w) = -J x (J.nijenhuis x v w)) ∧
@@ -195,7 +269,7 @@ theorem nijenhuis_tensor :
     (IsInvolutiveComplexDistribution I
         (fun x ↦ eigenspace ((J.almostComplexStructureAt x).toLinearMap.baseChange ℂ) Complex.I) ↔
       J.nijenhuis = 0) := by
-  exact ⟨fun hX hY ↦ J.nijenhuis_apply hX hY, fun x ↦ J.nijenhuis_antisymm,
+  exact ⟨fun hX hY ↦ J.nijenhuis_apply hX hY, fun x ↦ J.nijenhuis_antisymm, J.contMDiff_nijenhuis,
     fun x v w ↦ ⟨J.nijenhuis_self_apply v, J.nijenhuis_apply_left v w,
       J.nijenhuis_apply_right v w⟩, J.nijenhuis_eq_zero_of_finrank_eq_two,
     fun φ X Y x ↦ nijenhuis_mpullback φ J X Y x, fun J₀ ↦ J₀.nijenhuis_constSmooth,

@@ -117,8 +117,8 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
           hU ((isOpen_compl_singleton.preimage (FiberBundle.continuous_proj P E)).preimage
             continuous_subtypeVal) r q n hn a ≫
         TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (TopCat.ofHom ⟨π P E, FiberBundle.continuous_proj P E⟩)
-            (mapsTo_preimage _ ({b}ᶜ : Set (TopCat.of B)))) N q ≫
+          (TopPair.ofSubsetMap (X := TopCat.of (TotalSpace P E)) (thomPairProj P E)
+            (B' := ({b}ᶜ : Set (TopCat.of B))) fun _ hv ↦ by rwa [thomPairProj_def]) N q ≫
         ((localHomologyIsoOfIsOpenEmbedding N c.open_source.isOpenEmbedding_subtypeVal
           ⟨b, hb⟩ q).inv : localHomology N {b} q ⟶ _) ≫
         localHomologyMap N c.sourceRestrict
@@ -134,6 +134,7 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
           r q n hn a' ≫
         TopPair.singularHomologyMap
           (TopPair.ofSubsetMap (snd (TopCat.of P) (TopCat.of Q)) (mapsTo_preimage _ _)) N q := by
+  simp only [thomPairProj_def]
   have hW := (isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × Q)
   have h0' : ((0, 0) : P × Q) ∈ univ ×ˢ S := mk_mem_prod (mem_univ _) h0
   have hpt := (localChart_preimage_singleton_zeroSection hS hSc hSe hb hcb h0).subset
