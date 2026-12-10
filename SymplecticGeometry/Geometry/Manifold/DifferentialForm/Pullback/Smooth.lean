@@ -127,10 +127,6 @@ under translation by `c`, so is the pullback along `u` of every form
   is invariant under it.
 * `TauCeti.SmoothForm.mpullback_comp_comp_eq_of_mpullback_eq`: if `a^* (i^* σ) = j^* τ`, then
   `(i ∘ a ∘ g)^* σ = (j ∘ g)^* τ` for every smooth `g`.
-* `TauCeti.SmoothForm.contDiff_apply_mfderiv`: along a smooth map `γ` from a normed space, a
-  smooth form evaluated on the images under `dγ` of fixed vectors is a smooth function, with
-  `TauCeti.SmoothForm.contDiff_apply_one_mfderiv` and
-  `TauCeti.SmoothForm.differentiable_apply_one_mfderiv` for one-forms.
 -/
 
 public section
@@ -353,32 +349,6 @@ theorem mpullback_prodMk_apply_one (b : M) (φ : SmoothForm (I.prod I') (M × M'
     (mpullback (Prod.mk b : M' → M × M') (contMDiff_const.prodMk contMDiff_id) φ).val y ![v] =
       φ.val (b, y) ![(((0 : E), v) : TangentSpace (I.prod I') (b, y))] := by
   rw [coe_mpullback, RoughForm.mpullback_prodMk_apply_one]
-
-/-- Let `γ : E → M'` be a smooth map from a normed space. Evaluating a smooth `k`-form `η` at
-`γ y` on the images under `dγ_y` of fixed vectors `v i` gives a smooth function of `y`. -/
-theorem contDiff_apply_mfderiv (η : SmoothForm I' M' F k) {γ : E → M'}
-    (hγ : ContMDiff 𝓘(ℝ, E) I' ∞ γ) (v : Fin k → E) :
-    ContDiff ℝ ∞ fun y ↦ η.val (γ y) fun i ↦ mfderiv 𝓘(ℝ, E) I' γ y (v i) := by
-  have h := isSmoothForm_modelSpace_iff.1 (mpullback γ hγ η).isSmoothForm
-  convert (ContinuousAlternatingMap.apply ℝ E F v).contDiff.comp h using 1
-  funext y
-  exact (mpullback_apply γ hγ η y v).symm
-
-/-- Let `γ : E → M'` be a smooth map from a normed space. Evaluating a smooth one-form `η` at
-`γ y` on `dγ_y w`, for a fixed vector `w`, gives a smooth function of `y`. -/
-theorem contDiff_apply_one_mfderiv (η : SmoothForm I' M' F 1) {γ : E → M'}
-    (hγ : ContMDiff 𝓘(ℝ, E) I' ∞ γ) (w : E) :
-    ContDiff ℝ ∞ fun y ↦ η.val (γ y) ![mfderiv 𝓘(ℝ, E) I' γ y w] := by
-  convert contDiff_apply_mfderiv η hγ ![w] using 2 with y
-  -- `w` is a vector of `E` rather than of a tangent space, so the lemmas are applied by `exact`.
-  exact (mpullback_apply_one γ hγ η y w).symm.trans (mpullback_apply γ hγ η y ![w])
-
-/-- Let `γ : E → M'` be a smooth map from a normed space. Evaluating a smooth one-form `η` at
-`γ y` on `dγ_y w`, for a fixed vector `w`, gives a differentiable function of `y`. -/
-theorem differentiable_apply_one_mfderiv (η : SmoothForm I' M' F 1) {γ : E → M'}
-    (hγ : ContMDiff 𝓘(ℝ, E) I' ∞ γ) (w : E) :
-    Differentiable ℝ fun y ↦ η.val (γ y) ![mfderiv 𝓘(ℝ, E) I' γ y w] :=
-  (contDiff_apply_one_mfderiv η hγ w).differentiable (by simp)
 
 end SmoothForm
 

@@ -151,7 +151,7 @@ omit [IsManifold IM ∞ M] in
 smooth. -/
 theorem contMDiff_cylinder :
     ContMDiff (IF.prod (𝓡∂ 1)) IM ∞ fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1) :=
-  hΦ.contMDiff.comp ((contMDiff_subtypeVal_Icc.comp contMDiff_snd).prodMk contMDiff_fst)
+  hΦ.contMDiff.comp contMDiff_subtypeVal_snd_prodMk_fst
 
 /-- The **transgression form** along a symplectic trivialization `Φ` of a loop: the linear map
 taking a two-form `τ` on `M` to the homotopy operator (`TauCeti.SmoothForm.homotopyOperator`)
