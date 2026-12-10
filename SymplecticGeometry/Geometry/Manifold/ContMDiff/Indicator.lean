@@ -12,7 +12,6 @@ import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import TauCeti.Topology.OpenPartialHomeomorph.Support
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Topology.Algebra.Support
 
 /-!
 # Extending a function by zero along a chart
