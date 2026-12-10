@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
 
 /-!
 # Matrix groups acting on a projective space, and the projective line
@@ -18,6 +19,8 @@ Algebraic facts about projective spaces of coordinate vector spaces that complem
 ## Main results
 
 * `Matrix.SpecialLinearGroup.toGL_smul_projectivization`: `SL_n(K)` acts on `ℙ K (n → K)`
+  through its image in `GL_n(K)`.
+* `Matrix.UnitaryGroup.toGL_smul_projectivization`: a unitary group acts on `ℙ K (n → K)`
   through its image in `GL_n(K)`.
 * `Matrix.UnitaryGroup.map_toLinearEquiv_projectivization`: the map of `ℙ K (n → K)` induced by
   a unitary matrix, seen as a linear equivalence, is the action of that matrix.
@@ -42,6 +45,15 @@ theorem toGL_smul_projectivization {n K : Type*} [Fintype n] [DecidableEq n] [Fi
 end Matrix.SpecialLinearGroup
 
 namespace Matrix.UnitaryGroup
+
+/-- A unitary matrix acts on the projective space `ℙ K (n → K)` as its image in the general linear
+group does. -/
+@[simp]
+theorem toGL_smul_projectivization {n K : Type*} [Fintype n] [DecidableEq n] [Field K]
+    [StarRing K] (U : unitaryGroup n K) (x : ℙ K (n → K)) : toGL U • x = U • x := by
+  induction x using Projectivization.ind with
+  | h v hv =>
+    simp only [Projectivization.smul_mk, toGL_smul, Submonoid.smul_def, smul_eq_mulVec]
 
 /-- The map of the projective space `ℙ K (n → K)` induced by the linear equivalence of a unitary
 matrix `U` is the action `x ↦ U • x` of `U`. -/
