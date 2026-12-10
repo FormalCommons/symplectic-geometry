@@ -1763,12 +1763,11 @@ it into issues; the overview fixes its folders and its dependencies.
   it, and their convergence in the weak Whitney topology; another step of
   the proof of that lemma, generalizing the lemmas of Tau Ceti's file of the
   same name and sitting beside it so that the two can merge),
-  `Geometry/Manifold/VectorBundle/Cayley.lean` (smoothness of Tau Ceti's
-  `cayleyPathFormula` as a map into the endomorphism bundle of any vector
-  bundle, along a base map, at every order, generalizing by the same proof
-  Tau Ceti's `ContMDiffAt.cayleyPathFormula_hom_bundle`, which is the case
-  of $TM$ at order $\infty$; it supplies the joint regularity that the lemma of
-  `Section/Topology.lean` asks for in the contractibility proofs; and
+  `Geometry/Manifold/VectorBundle/Cayley.lean` (the joint regularity that
+  the lemma of `Section/Topology.lean` asks for in the contractibility
+  proofs is Tau Ceti's `ContMDiffAt.cayleyPathFormula_hom_bundle`, the
+  smoothness of `cayleyPathFormula` as a map into the endomorphism bundle of
+  any vector bundle, along a base map, at every order; the file has
   `Bundle.cayleyPathDomain`, the set of points $q$ of the total space at
   which, read in a trivialization, the triple of a coefficient $b$, the
   reference endomorphism at $q$ and the fibre value of $q$ lies in part 9's
