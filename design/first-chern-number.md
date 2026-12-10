@@ -1490,8 +1490,8 @@ proved again. Its smooth structure is Tau Ceti's
     `Geometry/Manifold/Boundary/Collar/Double/Topology.lean`, the instance
     `T2Space c.Double` for Hausdorff `W`; it, compactness and
     connectedness are Tau Ceti's instances on `BoundaryPushout`. So
-    `c.Double` is connected when `W` is connected with nonempty boundary. The two copies
-    of `W` are `Double.inl` and `Double.inr`, and their closed-embedding,
+    `c.Double` is connected when `W` is connected with nonempty boundary.
+    The two copies of `W` are `Double.inl` and `Double.inr`, and their closed-embedding,
     agreement and open-interior facts are Tau Ceti's. Blocked by 18d.
 18f. **The orientation of the double.**
     `Geometry/Manifold/Boundary/Collar/Double/Orientation.lean`: for an
