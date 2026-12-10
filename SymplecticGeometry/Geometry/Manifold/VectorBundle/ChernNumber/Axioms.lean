@@ -75,10 +75,9 @@ is that of `TM` oriented by `o`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.complexEulerClass_eq_eulerClass`). By Poincaré–Hopf its
 evaluation is the Euler characteristic
 (`TauCeti.Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType`).
-The first Betti
-number of `M` is even (`TauCeti.HomologicalOrientation.even_finrank_singularHomology_one`), so
-the Euler characteristic is `2 - 2 g`
-(`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus_iff_even_finrank` and
+The Euler
+characteristic of a closed connected oriented surface is `2 - 2 g`
+(`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus` and
 `TauCeti.HomologicalOrientation.genus_eq_surfaceGenus`). The same route, for the complex
 orientation of a complex manifold, gives
 `SymplecticGeometry.evalFundamentalClass_chernClass_eq_eulerChar`.
@@ -147,8 +146,7 @@ theorem symplecticChernNumber_tangent {σ : SmoothTwoForm 𝓘(ℝ, EM) M} (hσ 
     firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),
     hσ.complexEulerClass_eq_eulerClass hn hJ.tames, ho,
     Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType,
-    ((o.toHomologicalOrientation hn).eulerChar_eq_two_sub_two_mul_genus_iff_even_finrank hn).2
-      ((o.toHomologicalOrientation hn).even_finrank_singularHomology_one hn),
+    (o.toHomologicalOrientation hn).eulerChar_eq_two_sub_two_mul_genus hn,
     (o.toHomologicalOrientation hn).genus_eq_surfaceGenus hn]
 
 include hn in
