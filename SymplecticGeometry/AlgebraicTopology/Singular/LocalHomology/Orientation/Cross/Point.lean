@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 import TauCeti.LinearAlgebra.TensorProduct.ZSMul

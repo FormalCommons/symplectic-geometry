@@ -60,9 +60,11 @@ milestone that collects the properties of the blowup.
 * `SymplecticGeometry.WeightBlowup.isSymplectic_form_and_divisor`: the blowup along a ball,
   collecting for symplectic `σ` the symplectic form of `Blowup/Weight/Basic.lean`, the divisor
   with its form `l² ω_FS` and its normal bundle, the tautological line
-  (`continuous_normalSpaceDivisorEquiv`), through the smooth symplectic identification with the
-  normal bundle of the model's zero section of `Blowup/Weight/NormalBundle.lean`
-  (`normalSpaceDivisorEquiv_eq_trans`), the description of the blowup as a quotient above, and
+  (`continuous_normalSpaceDivisorEquiv`), through the identification `normalSpaceModelChartEquiv`
+  with the normal bundle of the model's zero section (`normalSpaceDivisorEquiv_def`, in
+  `Blowup/Weight/Basic.lean`), which is smooth and symplectic by
+  `contMDiff_normalSpaceModelChartEquiv` and `symplecticNormalForm_normalSpaceModelChartEquiv` of
+  `Blowup/Weight/NormalBundle.lean`, the description of the blowup as a quotient above, and
   the volume identity `liouvilleMeasure_form_add` of `Blowup/Weight/Volume.lean`.
 
 ## References
@@ -461,7 +463,7 @@ theorem isSymplectic_form_and_divisor [SecondCountableTopology M] [MeasurableSpa
     fun hn ↦ ⟨normalSpaceDivisorEquiv hψ hl.le hε hn, normalSpaceModelChartEquiv hψ hl.le hε hn,
       continuous_normalSpaceDivisorEquiv hψ hl.le hε,
       normalSpaceDivisorEquiv_normalClass hψ hl.le hε hn,
-      normalSpaceDivisorEquiv_eq_trans hψ hl.le hε hn,
+      normalSpaceDivisorEquiv_def hψ hl.le hε hn,
       fun hP₀ hP₁ ↦ contMDiff_normalSpaceModelChartEquiv hψ hl.le hε hn hP₀ hP₁,
       symplecticNormalForm_normalSpaceModelChartEquiv hψ hl.le hε hn _ _⟩,
     ⟨collapseHomeomorph hψ hl hε, collapseHomeomorph_mk hψ hl hε⟩,

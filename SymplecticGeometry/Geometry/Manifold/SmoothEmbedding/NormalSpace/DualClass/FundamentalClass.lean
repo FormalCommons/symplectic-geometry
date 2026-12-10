@@ -47,7 +47,7 @@ contractible set `S ∋ 0` of that chart whose image lies over a trivializing se
 * `Topology/VectorBundle/Thom/LocalCap.lean` evaluates the cap product of such a class with the
   canonical Thom class: it is the factor of `Z`. In rank zero the sign of the normal orientation
   enters both the local class and the cap product, and the two signs cancel;
-* `OrientedChart.lean` and `Orientation/ZeroDimChart.lean` identify that factor with the local
+* `OrientedChart.lean` and `Orientation/ZeroDim/Chart.lean` identify that factor with the local
   orientation of `oZ` at `z`, read in the same chart.
 
 The normal orientation is indexed by `Fin (finrank ℝ P)`. The local cap computations take an

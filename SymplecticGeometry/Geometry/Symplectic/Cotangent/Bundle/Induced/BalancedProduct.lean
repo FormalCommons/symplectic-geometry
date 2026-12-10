@@ -9,22 +9,19 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProdu
 public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
 public import TauCeti.RepresentationTheory.InvariantForm
 
-import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
 
 /-!
-# The induced form on `G ×_K N`, read on `G × N`
+# The moment map of `G ×_K N`
 
-Let `G` be a real Lie group, `K` a closed subgroup acting on a manifold `N` with a two-form `σ`,
-and `f : N → 𝔤*` a `K`-equivariant map whose restriction to the Lie algebra of `K` is a moment
-map. Tau Ceti's `TauCeti.CotangentBundle.balancedProductInducedForm` is the descent of the induced
-form `-d⟨f, θ⟩ + pr_N^* σ` to the balanced product `G ×_K N`, and Tau Ceti states its pullback
-along the quotient map from `K.RightTranslation × N`. This file states it along the projection
-`(g, n) ↦ [g, n]` from `G × N` itself, and the equivariance of Tau Ceti's moment map
-`TauCeti.CotangentBundle.balancedProductInducedMomentMap`, which needs no smooth structure. For an
-`Ad`-invariant nondegenerate form `B` on `𝔤`, this equivariance and the `G`-invariance of the norm
-square of an equivariant map (`TauCeti.momentNormSq_smul`) make the norm square of the moment map
-at `[g, n]` independent of `g`.
+Let `G` be a real Lie group, `K` a subgroup acting on a set `N`, and `f : N → 𝔤*` a
+`K`-equivariant map. Tau Ceti's `TauCeti.CotangentBundle.balancedProductInducedMomentMap` is the
+map `[g, n] ↦ Ad*_g (f n)` on the balanced product `G ×_K N`, the moment map of Tau Ceti's
+descended form `TauCeti.CotangentBundle.balancedProductInducedForm`. This file states its
+equivariance, which needs no smooth structure, and, for an `Ad`-invariant nondegenerate form `B`
+on `𝔤`, derives from it and the `G`-invariance of the norm square of an equivariant map
+(`TauCeti.momentNormSq_smul`) that the norm square of the moment map at `[g, n]` does not depend
+on `g`.
 
 ## Main results
 
@@ -34,10 +31,6 @@ at `[g, n]` independent of `g`.
   `TauCeti.CotangentBundle.isEquivariantMomentMap_balancedProductInducedForm`, stated apart.
 * `TauCeti.CotangentBundle.dualForm_balancedProductInducedMomentMap_mk`: for `Ad`-invariant `B`,
   `B^∨ (μ [g, n]) (μ [g, n]) = B^∨ (f n) (f n)`, with `B^∨ = B.dualForm hB`.
-* `TauCeti.CotangentBundle.mpullback_mk_balancedProductInducedForm`: the induced form on
-  `G ×_K N` pulls back to `TauCeti.CotangentBundle.inducedForm` along `G × N → G ×_K N`.
-* `TauCeti.CotangentBundle.eval₂_balancedProductInducedForm_mfderiv_mk`: its values on images of
-  tangent vectors of `G × N` are those of the induced form.
 
 ## References
 
@@ -95,69 +88,6 @@ theorem dualForm_balancedProductInducedMomentMap_mk [FiniteDimensional ℝ E] {N
     SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm,
     balancedProductInducedMomentMap_mk (g := 1), map_one] at h
   exact h
-
-variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsClosed (K : Set G)]
-  {EN HN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [FiniteDimensional ℝ EN]
-  [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN} [IN.Boundaryless]
-  {N : Type*} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N] [T2Space N]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K] [ContMDiffSMul 𝓘(ℝ, F) I ∞ K G]
-  [MulAction K N] [ContMDiffSMul 𝓘(ℝ, F) IN ∞ K N]
-  {σ : SmoothTwoForm IN N} {f : N → E →L[ℝ] ℝ} {hf : ContMDiff IN 𝓘(ℝ, E →L[ℝ] ℝ) ∞ f}
-  {hfK : ∀ (k : K) (n : N), f (k • n) = f n ∘L Lie.adjointContinuousLinearMap (I := I) (k : G)⁻¹}
-  {hσK : ∀ k : K, SmoothForm.mpullback (fun n : N ↦ k • n)
-    (ContMDiffSMul.contMDiff_const_smul (I := 𝓘(ℝ, F)) k) σ = σ}
-  {hμ : σ.IsMomentMap (InfinitesimalAction.fundamental 𝓘(ℝ, F) K IN N)
-    fun n ↦ (f n : E →ₗ[ℝ] ℝ) ∘ₗ (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap}
-
-/-- **The induced form on `G ×_K N` pulls back to the induced form on `G × N`** along the
-projection `(g, n) ↦ [g, n]`: its pullback is `-d⟨f, θ⟩ + pr_N^* σ`. -/
-@[simp]
-theorem mpullback_mk_balancedProductInducedForm :
-    letI := BalancedProduct.rightTranslationChartedSpace K N I IN F
-    haveI := BalancedProduct.isManifold_rightTranslation (K := K) (Z := N) (I := I) (IZ := IN)
-      (F := F)
-    ∀ hπ : ContMDiff (I.prod IN) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EN)) ∞
-      (fun p : G × N ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2),
-    SmoothForm.mpullback _ hπ (balancedProductInducedForm I G σ hf hfK hσK hμ) =
-      inducedForm I G σ hf := by
-  let := BalancedProduct.rightTranslationChartedSpace K N I IN F
-  have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := N) (I := I) (IZ := IN)
-    (F := F)
-  rw [BalancedProduct.mk_toRightTranslation_eq_quotientMk_comp]
-  intro _
-  let T := (Subgroup.RightTranslation.toRightTranslationDiffeomorph I K ∞).prodCongr
-    (Diffeomorph.refl IN N ∞)
-  have h := SmoothForm.mpullback_mpullback_symm T (inducedForm I G σ hf)
-  simp only [T, Diffeomorph.prodCongr_symm, Diffeomorph.coe_prodCongr, Diffeomorph.symm_refl,
-    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph,
-    Subgroup.RightTranslation.coe_toRightTranslationDiffeomorph_symm, Diffeomorph.coe_refl] at h
-  rw [← SmoothForm.mpullback_mpullback _ _ _
-    (BalancedProduct.isSubmersion_quotientMk_rightTranslation (K := K) (Z := N) (I := I)
-      (IZ := IN) (F := F)).contMDiff, mpullback_quotientMk_balancedProductInducedForm]
-  exact h
-
-/-- **The induced form on `G ×_K N` on images of tangent vectors of `G × N`.** For the projection
-`π : G × N → G ×_K N`, `(g, n) ↦ [g, n]`, it takes the values of the induced form on `G × N`:
-`ω_(π x)(dπ u, dπ w) = (-d⟨f, θ⟩ + pr_N^* σ)_x(u, w)`. -/
-theorem eval₂_balancedProductInducedForm_mfderiv_mk (x : G × N)
-    (u w : TangentSpace (I.prod IN) x) :
-    letI := BalancedProduct.rightTranslationChartedSpace K N I IN F
-    haveI := BalancedProduct.isManifold_rightTranslation (K := K) (Z := N) (I := I) (IZ := IN)
-      (F := F)
-    SmoothBundleForm.eval₂ (balancedProductInducedForm I G σ hf hfK hσK hμ)
-        (BalancedProduct.mk K (K.toRightTranslation x.1) x.2)
-        (mfderiv (I.prod IN) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EN))
-          (fun p : G × N ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2) x u)
-        (mfderiv (I.prod IN) 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EN))
-          (fun p : G × N ↦ BalancedProduct.mk K (K.toRightTranslation p.1) p.2) x w) =
-      SmoothBundleForm.eval₂ (inducedForm I G σ hf) x u w := by
-  let := BalancedProduct.rightTranslationChartedSpace K N I IN F
-  have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := N) (I := I) (IZ := IN)
-    (F := F)
-  have hπ := (BalancedProduct.isSubmersion_mk_toRightTranslation (K := K) (Z := N) (I := I)
-    (IZ := IN) (F := F)).contMDiff
-  rw [← SmoothForm.eval₂_mpullback _ hπ, mpullback_mk_balancedProductInducedForm hπ]
 
 end TauCeti.CotangentBundle
 

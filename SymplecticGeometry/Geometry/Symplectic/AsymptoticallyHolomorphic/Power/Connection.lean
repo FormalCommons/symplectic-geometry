@@ -148,10 +148,6 @@ noncomputable section
 open Bundle Manifold TauCeti TauCeti.Manifold TauCeti.PrincipalBundle
 open scoped Manifold ContDiff Topology
 
-/-- The line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the character
-`z ↦ zᵏ` of the circle. -/
-local notation:max "𝕃" k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-
 namespace SymplecticGeometry
 
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
