@@ -311,6 +311,7 @@ Each entry has this form:
 
 ### Sign of the canonical class term in the genus of the regular fibres
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the genus of the regular
   fibre closures and the number of singular fibres; and, in
@@ -346,10 +347,14 @@ Each entry has this form:
   $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
   pencil of lines and three for the pencil of conics, as it should; with
   the library's lift, the page's signs give $12$ and $27$.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12513, #12643.
 
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the class of the regular
   fibre closures; and the item *Fibres in real homology* of
@@ -383,6 +388,9 @@ Each entry has this form:
   $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
   `exists_isLefschetzPencil` takes this sign: its regular fibre closures
   satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
+- **Compared with:** the plan alone, and its reading in
+  `design/lefschetz-pencils.md`; McDuffSalamon2017, Theorem 7.4.12, and
+  Donaldson1999 were read in no copy.
 - **Issue:** #12512, #12647.
 
 ### Sign of the exceptional class in the class of the blowup form
