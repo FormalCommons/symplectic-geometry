@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import TauCeti.Analysis.Complex.NormalizedDeterminant
-import SymplecticGeometry.Analysis.Complex.NormalizedDeterminant
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 
 /-!
@@ -102,7 +101,7 @@ theorem trans_unitFrame_symm_apply {x : B} (φ ψ : Fiber ℂ F E ℂ x) (v : F)
 element `division Circle φ ψ` of the circle that carries `φ` to `ψ`. -/
 theorem normalizedDet_trans_unitFrame_symm {x : B} (φ ψ : Fiber ℂ F E ℂ x) :
     ((unitFrame e ψ).trans (unitFrame e φ).symm).normalizedDet = division Circle φ ψ := by
-  rw [ContinuousLinearEquiv.normalizedDet_eq_pow_of_apply_eq_smul _ _
+  rw [ContinuousLinearEquiv.normalizedDet_eq_pow_finrank_of_apply_eq_smul
     (trans_unitFrame_symm_apply e φ ψ), Fact.out (p := finrank ℂ F = 1), pow_one]
 
 omit [ContinuousFiberNorm F E] [Fact (finrank ℂ F = 1)] in
