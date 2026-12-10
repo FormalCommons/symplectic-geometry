@@ -29,7 +29,7 @@ In degree `r`, a class of the Thom pair of `ν` is determined by its restriction
 excision onto `W` is one in cohomology, a class `c ∈ Hʳ(X, X ∖ f(Z))` restricts on `(W, W ∖ f(Z))`
 to the image of `u ∈ Hʳ(ν, ν ∖ 0)` under the tube exactly when, at every point `x`, its pull-back
 along the normal slice at `x` is the restriction of `u` to the fibre over `x`
-(`singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice`). No condition on `u`, such as
+(`singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice`). No condition on `u`, such as
 being a Thom class, is needed; the degree must be the rank `r`, the degree in which Tau
 Ceti's uniqueness by fibre restrictions holds.
 
@@ -61,7 +61,7 @@ which reads a normal slice of a normalized tube through any linear isomorphism `
 lemma applied to `Φ` and to `Φ'` shows that their normal slices at `x` pull classes back alike
 (`singularCohomologyMap_normalSlice_eq_of_isNormalizedTube`). By the slice criterion, every
 normalized tube then carries `relDualClassOf f hn hdim hf u` for `u` of degree `r`
-(`singularCohomologyMap_excisionMap_relDualClassOf`, `relDualClassOf_eq_of_isNormalizedTube`), so
+(`singularCohomologyMap_tubePairMap_relDualClassOf`, `relDualClassOf_eq_of_isNormalizedTube`), so
 that `c = relDualClassOf f hn hdim hf u` exactly when the slices of `c` along any normalized tube
 are the fibre restrictions of `u` (`eq_relDualClassOf_iff_forall_slice`).
 
@@ -111,7 +111,7 @@ is the pull-back along `φ` of the dual class of `f` with `o` (`relDualClass_tra
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice`: for any
+* `TauCeti.SmoothEmbedding.singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice`: for any
   tube, a class of degree `r` restricts to the image of `u` exactly when its slices are the fibre
   restrictions of `u`.
 * `TauCeti.SmoothEmbedding.singularCohomologyMap_slice_eq_of_hasFDerivAt`: the local-degree
@@ -121,7 +121,7 @@ is the pull-back along `φ` of the dual class of `f` with `o` (`relDualClass_tra
 * `TauCeti.SmoothEmbedding.singularCohomologyMap_normalSlice_eq_of_isNormalizedTube`: the normal
   slices of two normalized tubes at a point pull classes back alike.
 * `TauCeti.SmoothEmbedding.relDualClassOf_eq_of_isNormalizedTube`,
-  `TauCeti.SmoothEmbedding.singularCohomologyMap_excisionMap_relDualClassOf`: independence of the
+  `TauCeti.SmoothEmbedding.singularCohomologyMap_tubePairMap_relDualClassOf`: independence of the
   tube: for `u` of degree `r`, with coefficients `R, M : ModuleCat k` and `R` projective over `k`,
   every normalized tube carries `relDualClassOf f hn hdim hf u`.
 * `TauCeti.SmoothEmbedding.eq_relDualClassOf_iff_forall_slice`: for `u` of degree `r`, a class
@@ -173,8 +173,8 @@ section NormalSlice
 
 /-- **The normal slice of a tube.** For a tube `Φ` of `f` onto an open set `W ⊆ X`, equal to `f`
 on the zero section, and a point `x : Z`, the map of pairs `(ν_x, ν_x ∖ 0) ⟶ (X, X ∖ f(Z))`,
-`v ↦ Φ(x, v)`: the fibre inclusion into the Thom pair of the normal bundle, followed by the pair
-isomorphism of the tube and the inclusion `(W, W ∖ f(Z)) ⟶ (X, X ∖ f(Z))`. -/
+`v ↦ Φ(x, v)`: the fibre inclusion into the Thom pair of the normal bundle, followed by the map of
+pairs `TauCeti.tubePairMap` of the tube read as a map into `X`. -/
 def normalSlice (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -185,11 +185,12 @@ def normalSlice (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
         ({0}ᶜ : Set (f.isImmersion.NormalSpace x hn)) ⟶
       TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ :=
   letI := f.normalSpaceFiberBundle hn hdim
-  fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn) x ≫ (f.tubePairIso hn hdim Φ hΦ).hom ≫
-    TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ
+  fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn) x ≫
+    tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+      (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ)
 
-/-- The normal slice of a tube factors through the fibre inclusion, the pair isomorphism of the
-tube and excision. -/
+/-- The normal slice of a tube is the fibre inclusion followed by the map of pairs of the
+tube. -/
 theorem normalSlice_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -199,8 +200,8 @@ theorem normalSlice_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω)
     letI := f.normalSpaceFiberBundle hn hdim
     f.normalSlice hn hdim Φ hΦ x =
       fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn) x ≫
-          (f.tubePairIso hn hdim Φ hΦ).hom ≫
-        TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ :=
+        tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ) :=
   (rfl)
 
 /-- On ambient spaces, the normal slice of a tube at `x` sends `v` to `Φ(x, v)`. -/
@@ -214,13 +215,14 @@ theorem normalSlice_fst_apply (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ
     TopPair.Hom.fst (f.normalSlice hn hdim Φ hΦ x) v =
       (Φ (TotalSpace.mk' P x v) : X) := by
   let := f.normalSpaceFiberBundle hn hdim
-  rw [normalSlice_def, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp]
+  rw [normalSlice_def, TopPair.Hom.fst_comp, tubePairMap_fst]
   refine (ConcreteCategory.comp_apply (X := TopCat.of (f.isImmersion.NormalSpace x hn)) _ _ v).trans
       ?_
-  rw [ConcreteCategory.comp_apply]
-  exact (tubePairIso_hom_fst_comp_excisionMap_fst_apply f hn hdim Φ hΦ _).trans
-    (congrArg (fun v ↦ (Φ v : X)) (fiberThomPairMap_fst_apply P
-        (fun x ↦ f.isImmersion.NormalSpace x hn) x v))
+  -- Term mode: `tubeHom` lands in `TopCat.of X`, the ambient space of `(X, X ∖ f(Z))` only after
+  -- unfolding, so `rw [tubeHom_apply]` cannot match.
+  exact (tubeHom_apply P _ (Φ := f.tubeMap hn hdim Φ) _).trans ((f.tubeMap_apply hn hdim Φ _).trans
+    (congrArg (fun v ↦ (Φ v : X))
+      (fiberThomPairMap_fst_apply P (fun x ↦ f.isImmersion.NormalSpace x hn) x v)))
 
 /-- **The normal slice read through a linear isomorphism.** For a linear isomorphism
 `m : P ≃ ν_x` and a map of pairs `h : (X, X ∖ f(Z)) ⟶ (Y, B')`, the inclusion
@@ -261,11 +263,10 @@ variable {k : Type*} [CommRing k] {R M : ModuleCat.{w} k} [Module.Projective k R
 
 /-- **A class is determined by its normal slices.** For a tube `Φ` of `f` onto an open set `W`,
 equal to `f` on the zero section, and a class `u` of the Thom pair of the normal bundle in the
-degree `r = finrank ℝ P` of its rank, a class `c ∈ Hʳ(X, X ∖ f(Z))` restricts on
-`(W, W ∖ f(Z))` to the image of `u` under the pair isomorphism of `Φ` exactly when, at every
-`x : Z`, its pull-back along the normal slice of `Φ` at `x` is the restriction of `u` to the fibre
-over `x`. -/
-theorem singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice
+degree `r = finrank ℝ P` of its rank, a class `c ∈ Hʳ(X, X ∖ f(Z))` pulls back to `u` along the
+map of pairs `TauCeti.tubePairMap` of `Φ` exactly when, at every `x : Z`, its pull-back along the
+normal slice of `Φ` at `x` is the restriction of `u` to the fibre over `x`. -/
+theorem singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice
     (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -277,27 +278,17 @@ theorem singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice
     (c : (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomology R k M
       (finrank ℝ P)) :
     letI := f.normalSpaceFiberBundle hn hdim
-    TopPair.singularCohomologyMap (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ)
-        _ c = TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ).inv _ u ↔
+    TopPair.singularCohomologyMap
+        (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ)) _ c = u ↔
       ∀ x, TopPair.singularCohomologyMap (f.normalSlice hn hdim Φ hΦ x) _ c =
         TopPair.singularCohomologyMap (fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn)
             x) _ u := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  set t := f.tubePairIso hn hdim Φ hΦ
-  set e := TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ
-  have hslice (x : Z) : TopPair.singularCohomologyMap (f.normalSlice hn hdim Φ hΦ x) _ c =
-      TopPair.singularCohomologyMap (fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn) x)
-          _
-        (TopPair.singularCohomologyMap t.hom _ (TopPair.singularCohomologyMap e _ c)) := by
-    rw [normalSlice_def, TopPair.singularCohomologyMap_comp_apply,
-      TopPair.singularCohomologyMap_comp_apply]
-  simp only [hslice]
-  have hu := (TopPair.singularCohomologyMapIso R k M t (finrank ℝ P)).inv_hom_id_apply u
-  have hc := (TopPair.singularCohomologyMapIso R k M t (finrank ℝ P)).hom_inv_id_apply
-  rw [TopPair.singularCohomologyMapIso_hom, TopPair.singularCohomologyMapIso_inv] at hu hc
-  refine ⟨fun h x ↦ by rw [h, hu], fun h ↦ ?_⟩
-  rw [← singularCohomology_thomPair_ext h, hc]
+  refine ⟨fun h x ↦ by rw [normalSlice_def, TopPair.singularCohomologyMap_comp_apply, h],
+    fun h ↦ singularCohomology_thomPair_ext fun x ↦ ?_⟩
+  rw [← TopPair.singularCohomologyMap_comp_apply, ← normalSlice_def f hn hdim Φ hΦ, h]
 
 end Slice
 
@@ -370,12 +361,15 @@ private theorem singularCohomologyMap_slice_eq_of_isOpen {f : SmoothEmbedding I 
       (TopCat.ofHom ⟨O.domRestrict (Ψ ∘ g), (hΨc.comp hgO hOW).domRestrict⟩)
       (B := {⟨0, hO0⟩}ᶜ) (B' := zeroSectionCompl P _)
       fun w hw ↦ mem_zeroSectionCompl.2 (hψ0 w w.property fun h ↦ hw (Subtype.ext h))
-  have hLψ : LO = ψ ≫ (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom ≫
-      TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ := by
+  have hLψ : LO = ψ ≫ tubePairMap P _ (f.tubeMap hn hdim Φ)
+      (f.isOpenEmbedding_tubeMap hn hdim Φ).injective (f := ⟨f, f.isEmbedding.continuous⟩)
+      (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection) := by
     refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun w ↦ ?_)
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply]
-    refine Eq.trans ?_ (tubePairIso_hom_fst_comp_excisionMap_fst_apply f hn hdim Φ _ _).symm
+    rw [TopPair.Hom.fst_comp, tubePairMap_fst]
+    -- Term mode, as in `normalSlice_fst_apply`.
+    refine Eq.trans ?_ ((f.tubeMap_apply hn hdim Φ _).symm.trans
+      ((tubeHom_apply P _ (Φ := f.tubeMap hn hdim Φ) _).symm.trans
+        (ConcreteCategory.comp_apply _ _ w).symm))
     simp only [LO, ψ]
     -- The `MapsTo` proofs of `LO` and `ψ` typecheck only after unfolding `ofSubset`, which keeps
     -- `rw` from matching; `generalize_proofs` replaces them by hypotheses.
@@ -610,9 +604,9 @@ variable {k : Type*} [CommRing k] {R M : ModuleCat.{w} k} [Module.Projective k R
 /-- **Every normalized tube carries the relative dual class.** For every normalized tube `Φ` of
 `f` onto an open set `W` and every class `u` of the Thom pair of the normal bundle in the degree
 `r = finrank ℝ P` of its rank, with coefficients `R, M : ModuleCat k` and `R` projective over
-`k`, the restriction of `relDualClassOf f hn hdim hf u` to `(W, W ∖ f(Z))` by excision is the
-image of `u` under the pair isomorphism of `Φ`. -/
-theorem singularCohomologyMap_excisionMap_relDualClassOf (f : SmoothEmbedding I J ∞ Z X)
+`k`, the pull-back of `relDualClassOf f hn hdim hf u` along the map of pairs `TauCeti.tubePairMap`
+of `Φ` is `u`. -/
+theorem singularCohomologyMap_tubePairMap_relDualClassOf (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     (hf : IsClosed (range f)) {W : TopologicalSpace.Opens X}
     {Φ : letI := f.normalSpaceFiberBundle hn hdim
@@ -621,24 +615,25 @@ theorem singularCohomologyMap_excisionMap_relDualClassOf (f : SmoothEmbedding I 
     (u : letI := f.normalSpaceFiberBundle hn hdim
       (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M
           (finrank ℝ P)) :
-    TopPair.singularCohomologyMap (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ)
-        _ (f.relDualClassOf hn hdim hf u) =
-      TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv _ u := by
+    TopPair.singularCohomologyMap
+        (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩)
+          (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)) _
+        (f.relDualClassOf hn hdim hf u) = u := by
   obtain ⟨W₀, Φ₀, hΦ₀, h⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf (R := R) (k := k)
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf (R := R) (k := k)
       (M := M) f hn hdim hf
-  rw [singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice]
+  rw [singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice f hn hdim Φ hΦ.apply_zeroSection]
   intro x
   rw [singularCohomologyMap_normalSlice_eq_of_isNormalizedTube hΦ₀ hΦ]
-  exact (singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice f hn hdim Φ₀ _ u _).1
+  exact (singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice f hn hdim Φ₀ _ u _).1
     (h _ u) x
 
 /-- **The dual class does not depend on the tube.** Let `Φ` be any normalized tube of `f` onto an
 open set `W`, and `u` a class of the Thom pair of the normal bundle in the degree
 `r = finrank ℝ P` of its rank, with coefficients `R, M : ModuleCat k` and `R` projective over
-`k`. A class `c ∈ Hʳ(X, X ∖ f(Z))` whose restriction to `(W, W ∖ f(Z))`
-by excision is the image of `u` under the pair isomorphism of `Φ` is
-`relDualClassOf f hn hdim hf u`. -/
+`k`. A class `c ∈ Hʳ(X, X ∖ f(Z))` that pulls back to `u` along the map of pairs
+`TauCeti.tubePairMap` of `Φ` is `relDualClassOf f hn hdim hf u`. -/
 theorem relDualClassOf_eq_of_isNormalizedTube (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     (hf : IsClosed (range f)) {W : TopologicalSpace.Opens X}
@@ -650,13 +645,15 @@ theorem relDualClassOf_eq_of_isNormalizedTube (f : SmoothEmbedding I J ∞ Z X)
     {c : (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomology R k M
       (finrank ℝ P)}
     (hc : TopPair.singularCohomologyMap
-        (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) _ c =
-      TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv _ u) :
+        (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+          (f := ⟨f, f.isEmbedding.continuous⟩)
+          (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)) _ c = u) :
     f.relDualClassOf hn hdim hf u = c := by
-  refine TopPair.injective_singularCohomologyMap_excisionMap_of_isClosed_subset (R := R)
-    (k := k) (M := M) (X := TopCat.of X) W.isOpen hf
-    (range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection) (finrank ℝ P) ?_
-  rw [singularCohomologyMap_excisionMap_relDualClassOf f hn hdim hf hΦ, hc]
+  let := f.normalSpaceFiberBundle hn hdim
+  refine (ConcreteCategory.bijective_of_isIso (tubeCohomologyIso R k M P _
+    (f.isOpenEmbedding_tubeMap hn hdim Φ) (f := ⟨f, f.isEmbedding.continuous⟩)
+    (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection) hf (finrank ℝ P)).hom).1 ?_
+  rw [tubeCohomologyIso_hom, singularCohomologyMap_tubePairMap_relDualClassOf f hn hdim hf hΦ, hc]
 
 /-- **The relative class of a submanifold is determined by its normal slices.** Let `Φ` be any
 normalized tube of `f` onto an open set `W`, and `u` a class of the Thom pair of the normal bundle
@@ -679,10 +676,11 @@ theorem eq_relDualClassOf_iff_forall_slice (f : SmoothEmbedding I J ∞ Z X) (hn
       ∀ x, TopPair.singularCohomologyMap (f.normalSlice hn hdim Φ hΦ.apply_zeroSection x) _ c =
         TopPair.singularCohomologyMap (fiberThomPairMap P (fun x ↦ f.isImmersion.NormalSpace x hn)
             x) _ u := by
-  rw [← singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice]
+  rw [← singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice f hn hdim Φ
+    hΦ.apply_zeroSection]
   refine ⟨?_, fun h ↦ (relDualClassOf_eq_of_isNormalizedTube f hn hdim hf hΦ h).symm⟩
   rintro rfl
-  exact singularCohomologyMap_excisionMap_relDualClassOf f hn hdim hf hΦ u
+  exact singularCohomologyMap_tubePairMap_relDualClassOf f hn hdim hf hΦ u
 
 /-- **The normal slices of the relative dual class.** Let `Φ` be a normalized tube of `f`,
 `x : Z`, and `m : Q ≃ ν_x` a linear isomorphism from a real normed space `Q` of dimension `r`
@@ -933,21 +931,22 @@ theorem relDualClassOf_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : 
   let := f.normalSpaceFiberBundle hn hdim
   let := (f.transDiffeomorph φ.symm).normalSpaceFiberBundle hn hdim
   obtain ⟨W, Φ, hΦ, -⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf (R := R) (k := k)
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf (R := R) (k := k)
       (M := M) f hn hdim hf
   obtain ⟨W', Φ', hΦ', -⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf (R := R) (k := k)
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf (R := R) (k := k)
       (M := M) (f.transDiffeomorph φ.symm) hn hdim (f.isClosed_range_transDiffeomorph hf φ.symm)
   refine relDualClassOf_eq_of_isNormalizedTube _ hn hdim _ hΦ' ?_
-  rw [singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice]
+  rw [singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice _ hn hdim Φ'
+    hΦ'.apply_zeroSection]
   intro x
   rw [← TopPair.singularCohomologyMap_comp_apply,
     singularCohomologyMap_normalSlice_transDiffeomorph φ hΦ hΦ' x,
     ← TopPair.singularCohomologyMap_comp_apply,
     fiberThomPairMap_comp_transDiffeomorphThomPairMap f hn hdim φ x,
     TopPair.singularCohomologyMap_comp_apply, TopPair.singularCohomologyMap_comp_apply,
-    (singularCohomologyMap_excisionMap_eq_iff_forall_normalSlice f hn hdim Φ
-      hΦ.apply_zeroSection u _).1 (singularCohomologyMap_excisionMap_relDualClassOf f hn hdim hf
+    (singularCohomologyMap_tubePairMap_eq_iff_forall_normalSlice f hn hdim Φ
+      hΦ.apply_zeroSection u _).1 (singularCohomologyMap_tubePairMap_relDualClassOf f hn hdim hf
         hΦ u) x]
 
 /-- **Naturality of the absolute class under a diffeomorphism.** Let `φ : X' ≃ X` be a
