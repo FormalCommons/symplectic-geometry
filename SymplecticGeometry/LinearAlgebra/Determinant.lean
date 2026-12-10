@@ -16,14 +16,14 @@ its determinant, but it is stated with `∘ₗ`, and `simp` keeps composites `Li
 linear equivalences in their `trans` form. This file states the same fact for automorphisms
 written as `trans` chains and read as linear maps.
 
-Since `LinearEquiv.trans_assoc` is not a `simp` lemma, the conjugate `e ∘ g ∘ e⁻¹` gets one
-`simp` lemma for each bracketing of its `trans` chain: the left-nested
-`(e.symm.trans g).trans e`, which `e.symm ≪≫ₗ g ≪≫ₗ e` denotes and which `simp` makes of
-`↑e ∘ₗ ↑g ∘ₗ ↑e.symm`, and the right-nested `e.symm.trans (g.trans e)`.
+The conjugate `e ∘ g ∘ e⁻¹` is stated for both bracketings of its `trans` chain: the left-nested
+`(e.symm.trans g).trans e`, which `e.symm ≪≫ₗ g ≪≫ₗ e` denotes, and the right-nested
+`e.symm.trans (g.trans e)`. Only the second is a `simp` lemma, since `simp` brings the first
+to the second.
 
 ## Main results
 
-* `LinearEquiv.det_coe_conj` (`@[simp]`) and `LinearEquiv.det_coe_symm_trans_trans`
+* `LinearEquiv.det_coe_conj` and `LinearEquiv.det_coe_symm_trans_trans`
   (`@[simp]`): for `e : N ≃ₗ[R] M` and `g : N ≃ₗ[R] N`, the automorphism `e ∘ g ∘ e⁻¹` of `M`,
   written `(e.symm.trans g).trans e` or `e.symm.trans (g.trans e)`, has the determinant of `g`;
 * `LinearEquiv.det_coe_trans_symm`: for `e f : N ≃ₗ[R] M`, the automorphisms `e⁻¹ ∘ f` of `N`
@@ -44,7 +44,6 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGrou
 /-- Conjugating an automorphism `g` of `N` by a linear equivalence `e : N ≃ₗ[R] M` does not
 change its determinant: `det (e ∘ g ∘ e⁻¹) = det g`, for the conjugate written as the
 left-nested chain `(e.symm.trans g).trans e`. -/
-@[simp]
 theorem det_coe_conj (e : N ≃ₗ[R] M) (g : N ≃ₗ[R] N) :
     LinearMap.det ((e.symm.trans g).trans e : M →ₗ[R] M) = LinearMap.det (g : N →ₗ[R] N) :=
   LinearMap.det_conj (g : N →ₗ[R] N) e
