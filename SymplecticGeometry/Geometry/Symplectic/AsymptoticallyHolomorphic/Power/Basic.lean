@@ -9,8 +9,9 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Associated.Metric
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
+public import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
-import TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic
+import TauCeti.Topology.VectorBundle.Associated.EulerClass
 
 /-!
 # Powers of a principal circle bundle
@@ -39,9 +40,9 @@ that its model fibre is `ℂ` for every `k`.
 
 Through its `ℂ`-module structure the model fibre also has Mathlib's action of weight one
 (`Circle.instSMul`, `Circle.instMulAction`, `Circle.instDistribMulAction`); the action through the
-character has higher priority, and `TauCeti.CharacterLine.smul_def_id_zpow` rewrites it as
-multiplication by `(g : ℂ) ^ k`. The proof of `TauCeti.CharacterLine.instContMDiffSMulIdZPow`
-follows that of Tau Ceti's `Circle.instContMDiffSMul`. The bundle declarations adapt Tau Ceti's
+character has higher priority, and `TauCeti.CharacterLine.smul_def_id_zpow` (in
+`SymplecticGeometry/Topology/VectorBundle/Associated/Circle/Character.lean`) rewrites it as
+multiplication by `(g : ℂ) ^ k`. The bundle declarations adapt Tau Ceti's
 declarations for the determinant line of a `Spinᶜ` structure: `SymplecticGeometry.PowerBundle`
 adapts `TauCeti.SpinCStructure.determinantLine`, `SymplecticGeometry.PowerBundle.finrank_eq_one`
 adapts `TauCeti.SpinCStructure.finrank_determinantLine`, and
@@ -66,12 +67,13 @@ complex scalars on the fibres, `TauCeti.AssociatedBundle.instIsScalarTower` of
 * for a smooth principal bundle over a real manifold, the smooth vector bundle structure
   (`SymplecticGeometry.PowerBundle.contMDiffVectorBundle`) and the smoothness of the metric, from
   `Geometry/Manifold/VectorBundle/Associated/` (`Basic.lean` and `Metric.lean`), since the action
-  is smooth (`TauCeti.CharacterLine.instContMDiffSMulIdZPow`).
+  is smooth (`TauCeti.CharacterLine.instContMDiffSMulIdZPow`, in
+  `SymplecticGeometry/Geometry/Manifold/GroupAction/CharacterLine.lean`).
 
 The bundle of weight `k` is the associated bundle of Tau Ceti's line of the character `z ↦ zᵏ` of
-`Circle`, so its Euler class (`TauCeti.complexEulerClass`) is, by definition, Tau Ceti's
+`Circle`, so its Euler class (`TauCeti.complexEulerClass`) is Tau Ceti's
 `TauCeti.PrincipalBundle.characterFirstChernClass` of that character
-(`SymplecticGeometry.PowerBundle.complexEulerClass_eq_characterFirstChernClass`), and Tau Ceti's
+(`TauCeti.PrincipalBundle.complexEulerClass_associatedBundle_characterLine`), and Tau Ceti's
 `TauCeti.PrincipalBundle.characterFirstChernClass_zpow` makes it `k` times the class of
 `PowerBundle P 1`, over every base. Through `powerOneEquiv`, for the unitary frames of a Hermitian
 line bundle `V`, the class of `PowerBundle P 1` is that of `V`
@@ -83,9 +85,7 @@ than from instances, the same holds with `e(V)` taken for `V`'s own vector bundl
 of `V` is that of `PowerBundle P 1`
 (`SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`).
 
-The file states the smoothness of the action of weight `k`, which Tau Ceti's smooth associated
-bundles ask of the model fibre, and checks the
-structures of the bundle by `example`s.
+The file checks the structures of the bundle by `example`s.
 
 ## Main definitions
 
@@ -107,8 +107,6 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv`,
   `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv_symm`: `powerOneEquiv` and its inverse
   are continuous on total spaces.
-* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_characterFirstChernClass`: the Euler class
-  of `PowerBundle P k` is Tau Ceti's first Chern class of the line of the character `z ↦ zᵏ`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`:
   `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_one`: for the unitary frames of a Hermitian
@@ -142,46 +140,6 @@ namespace SymplecticGeometry
 /-- The **model fibre of weight `k`**: Tau Ceti's line of the character `z ↦ zᵏ` of the circle,
 that is `ℂ`, on which the circle acts by `g • z = g ^ k * z`. -/
 abbrev PowerModel (k : ℤ) : Type := CharacterLine (ContinuousMonoidHom.id Circle ^ k)
-
-end SymplecticGeometry
-
-namespace TauCeti.CharacterLine
-
-variable {k : ℤ}
-
-/-- On the line of the character `z ↦ zᵏ`, the action of `g` is scalar multiplication by
-`g ^ k`. -/
-theorem smul_def_id_zpow (g : Circle) (w : CharacterLine (ContinuousMonoidHom.id Circle ^ k)) :
-    g • w = ((g : ℂ) ^ k) • w := by
-  rw [smul_def, ContinuousMonoidHom.zpow_apply, ContinuousMonoidHom.coe_id, id, Circle.coe_zpow]
-
-/-- On the line of the character `z ↦ zᵏ`, `g` acts by multiplication by `g ^ k`. -/
-theorem toComplex_smul_id_zpow (g : Circle)
-    (w : CharacterLine (ContinuousMonoidHom.id Circle ^ k)) :
-    toComplex _ (g • w) = (g : ℂ) ^ k * toComplex _ w := by
-  rw [smul_def_id_zpow, map_smul, smul_eq_mul]
-
-attribute [local instance] finrank_real_complex_fact'
-
-/-- The circle acts smoothly on the line of the character `z ↦ zᵏ`. -/
-instance instContMDiffSMulIdZPow {n : ℕ∞ω} :
-    ContMDiffSMul (𝓡 1) 𝓘(ℝ, CharacterLine (ContinuousMonoidHom.id Circle ^ k)) n Circle
-      (CharacterLine (ContinuousMonoidHom.id Circle ^ k)) where
-  contMDiff_smul := by
-    -- The action is multiplication by the image of `g ^ k` in `ℂ`.
-    have hsmul : ContDiff ℝ n
-        fun p : ℂ × CharacterLine (ContinuousMonoidHom.id Circle ^ k) ↦ p.1 • p.2 :=
-      contDiff_fst.smul contDiff_snd
-    exact (hsmul.comp_contMDiff (((contMDiff_coe_sphere.comp
-      (contMDiff_zpow (I := 𝓡 1) (G := Circle) k)).comp contMDiff_fst).prodMk_space
-        contMDiff_snd)).congr
-      fun p ↦ by
-        rw [Function.comp_apply, smul_def_id_zpow]
-        exact congrArg (· • p.2) (Circle.coe_zpow p.1 k).symm
-
-end TauCeti.CharacterLine
-
-namespace SymplecticGeometry
 
 /-! ### The bundle of weight `k` -/
 
@@ -413,20 +371,13 @@ variable {B : Type} [TopologicalSpace B]
   (P : B → Type) [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
 
-/-- **The bundle of weight `k` is the line of the character `z ↦ zᵏ`**: the Euler class of
-`PowerBundle P k` is Tau Ceti's first Chern class of the line of the `k`-th power of the identity
-character of `Circle`. -/
-theorem complexEulerClass_eq_characterFirstChernClass (k : ℤ) :
-    complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (CharacterLine.finrank_eq_one _) =
-      PrincipalBundle.characterFirstChernClass P (ContinuousMonoidHom.id Circle ^ k) := by
-  rw [PrincipalBundle.characterFirstChernClass_def, lineFirstChernClass_def]
-
 /-- The Euler class of `PowerBundle P k` is `k` times that of `PowerBundle P 1`. -/
 theorem complexEulerClass_eq_zsmul (k : ℤ) :
     complexEulerClass (r := 0) (PowerModel k) (PowerBundle P k) (CharacterLine.finrank_eq_one _) =
       k • complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
         (CharacterLine.finrank_eq_one _) := by
-  rw [complexEulerClass_eq_characterFirstChernClass, complexEulerClass_eq_characterFirstChernClass,
+  rw [PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
+    PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
     PrincipalBundle.characterFirstChernClass_zpow, zpow_one]
 
 end EulerClass

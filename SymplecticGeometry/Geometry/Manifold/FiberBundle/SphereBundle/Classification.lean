@@ -654,25 +654,27 @@ theorem hasStructureGroup_mapFiberAtlas_circle :
 
 /-! ### The vertical bundles along the pole sections -/
 
-/-- The model fibre of weight `k` as the real tangent space of the sphere at a point `z`: both are
+/-- The line of a character as the real tangent space of the sphere at a point `z`: both are
 `ℂ`, and the isomorphism is `TauCeti.CharacterLine.toComplex`. -/
-noncomputable def _root_.TauCeti.CharacterLine.toTangentSpace (k : ℤ) (z : OnePoint ℂ) :
-    PowerModel k ≃L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z :=
-  CharacterLine.toComplexReal _
+noncomputable def _root_.TauCeti.CharacterLine.toTangentSpace {G : Type} [Group G]
+    [TopologicalSpace G] (χ : G →ₜ* Circle) (z : OnePoint ℂ) :
+    CharacterLine χ ≃L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z :=
+  CharacterLine.toComplexReal χ
 
 @[simp]
-theorem _root_.TauCeti.CharacterLine.toTangentSpace_apply {k : ℤ} (z : OnePoint ℂ)
-    (e : PowerModel k) :
-    CharacterLine.toTangentSpace k z e = CharacterLine.toComplex _ e :=
-  CharacterLine.toComplexReal_apply _ e
+theorem _root_.TauCeti.CharacterLine.toTangentSpace_apply {G : Type} [Group G]
+    [TopologicalSpace G] {χ : G →ₜ* Circle} (z : OnePoint ℂ) (e : CharacterLine χ) :
+    CharacterLine.toTangentSpace χ z e = CharacterLine.toComplex χ e :=
+  CharacterLine.toComplexReal_apply χ e
 
 /-- **The weight at `0` is `-1`.** The identification of the model fibre of weight `-1` with the
 tangent space of the sphere at `0` intertwines the action of the circle with the derivatives at
 `0` of the rotations `z ↦ u • z`, which are multiplication by `u⁻¹`. -/
 theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : PowerModel (-1)) :
-    CharacterLine.toTangentSpace (-1) ((0 : ℂ) : OnePoint ℂ) (u • e) =
+    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) ((0 : ℂ) : OnePoint ℂ)
+        (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ)
-        (CharacterLine.toTangentSpace (-1) _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
   rw [CharacterLine.toTangentSpace_apply, CharacterLine.toTangentSpace_apply,
     OnePoint.mfderiv_circle_smul_zero_apply, CharacterLine.toComplex_smul_id_zpow, zpow_neg_one]
 
@@ -680,9 +682,9 @@ theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : 
 tangent space of the sphere at `∞` intertwines the action of the circle with the derivatives at
 `∞` of the rotations `z ↦ u • z`, which are multiplication by `u` in the inverted chart. -/
 theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_infty (u : Circle) (e : PowerModel 1) :
-    CharacterLine.toTangentSpace 1 OnePoint.infty (u • e) =
+    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) OnePoint.infty (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) OnePoint.infty
-        (CharacterLine.toTangentSpace 1 _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
   rw [CharacterLine.toTangentSpace_apply, CharacterLine.toTangentSpace_apply,
     OnePoint.mfderiv_circle_smul_infty_apply, CharacterLine.toComplex_smul_id_zpow, zpow_one]
 
@@ -703,12 +705,13 @@ noncomputable def verticalEquivZero (b : B) :
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_zero⟩ b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero
-    (CharacterLine.toTangentSpace (-1) _) b
+    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b
 
 theorem verticalEquivZero_def (b : B) :
     verticalEquivZero IB P b =
       AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
-        OnePoint.circle_smul_zero (CharacterLine.toTangentSpace (-1) _) b :=
+        OnePoint.circle_smul_zero
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b :=
   (rfl)
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivZero` sends `[p, e]` to the derivative at `0` of
@@ -717,7 +720,7 @@ theorem verticalEquivZero_def (b : B) :
 theorem verticalEquivZero_mk {b : B} (p : P b) (e : PowerModel (-1)) :
     verticalEquivZero IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero p
-        (CharacterLine.toTangentSpace (-1) _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
   rw [verticalEquivZero_def]
   exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ CharacterLine.toTangentSpace_smul_zero p e
 
@@ -734,12 +737,13 @@ noncomputable def verticalEquivInfty (b : B) :
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_infty⟩ b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty
-    (CharacterLine.toTangentSpace 1 _) b
+    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b
 
 theorem verticalEquivInfty_def (b : B) :
     verticalEquivInfty IB P b =
       AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
-        OnePoint.circle_smul_infty (CharacterLine.toTangentSpace 1 _) b :=
+        OnePoint.circle_smul_infty
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b :=
   (rfl)
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivInfty` sends `[p, e]` to the derivative at `∞`
@@ -748,7 +752,7 @@ of `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
 theorem verticalEquivInfty_mk {b : B} (p : P b) (e : PowerModel 1) :
     verticalEquivInfty IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty p
-        (CharacterLine.toTangentSpace 1 _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
   rw [verticalEquivInfty_def]
   exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ CharacterLine.toTangentSpace_smul_infty p
     e
@@ -814,7 +818,7 @@ theorem contMDiff_verticalEquivInfty :
 /-! ### The complex orientation along the pole sections -/
 
 /-- **The vertical isomorphisms along a pole section carry `i` to the complex orientation.** Let
-`z` be fixed by the rotations, with `CharacterLine.toTangentSpace k z` intertwining the weight `k`
+`z` be fixed by the rotations, with `CharacterLine.toTangentSpace _ z` intertwining the weight `k`
 action with the derivatives of the rotations at `z`. Let `τ` be a two-form on
 `P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
 form positive for the complex orientation of `OnePoint ℂ`. Then `τ(Φ e, Φ (i e)) > 0` for every
@@ -823,9 +827,9 @@ nonzero `e` in the fibre over `b` of `PowerBundle P k`, where `Φ` is the isomor
 through `z`. -/
 theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z)
-    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace k z (u • e) =
+    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace _ z (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
-        (CharacterLine.toTangentSpace k z e))
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z e))
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
       (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
     (hτ : (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive (SmoothForm.mpullback _
@@ -839,9 +843,9 @@ theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint �
         (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P) ⟨_, hz⟩ b⟩)
       (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
-        (CharacterLine.toTangentSpace k z) b e)
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z) b e)
       (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
-        (CharacterLine.toTangentSpace k z) b (Complex.I • e)) := by
+        (CharacterLine.toTangentSpace _ z) b (Complex.I • e)) := by
   obtain ⟨p, c, rfl⟩ := AssociatedBundle.exists_mk e
   have hc : CharacterLine.toComplex _ c ≠ 0 := fun h ↦
     he (by rw [(ContinuousLinearEquiv.map_eq_zero_iff _).1 h, AssociatedBundle.mk_zero])
@@ -850,14 +854,15 @@ theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint �
     SmoothBundleForm.eval₂_apply]
   -- `τ` on these vectors is its pull-back along `w ↦ [p, w]`, which is positive at `z`.
   have key := AssociatedBundle.apply_mfderivMkEquiv (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hz
-    p τ.val ![CharacterLine.toTangentSpace k z c, CharacterLine.toTangentSpace k z (Complex.I • c)]
+    p τ.val
+      ![CharacterLine.toTangentSpace _ z c, CharacterLine.toTangentSpace _ z (Complex.I • c)]
   have hpos := apply_pos_of_isPositiveAt_complexCurveOrientation (E := ℂ) (M := OnePoint ℂ)
     (by simp) ((AssociatedBundle.isPositive_mpullback_mk (IG := 𝓡 1) (n := ∞) (by simp)
       OnePoint.isOrientationPreservingAt_circle_smul
       (by simpa only [SmoothForm.coe_mpullback] using hτ) p).isPositiveAt z) hc
   have e1 : (![CharacterLine.toComplex _ c, Complex.I • CharacterLine.toComplex _ c] :
       Fin 2 → TangentSpace 𝓘(ℝ, ℂ) z) =
-      ![CharacterLine.toTangentSpace k z c, CharacterLine.toTangentSpace k z (Complex.I • c)] := by
+      ![CharacterLine.toTangentSpace _ z c, CharacterLine.toTangentSpace _ z (Complex.I • c)] := by
     simp
   rw [e1, ← key] at hpos
   convert hpos using 2
@@ -933,14 +938,14 @@ variable {S : ClosedConnectedOrientedSurface}
 /-- **The vertical Chern number along a section through a fixed point.** Let `V` be a complex
 line bundle with a smooth Hermitian metric over `S`, and `P` its principal `Circle`-bundle of
 unitary frames. Let `z` be a point of `OnePoint ℂ` fixed by the rotations, at which
-`CharacterLine.toTangentSpace k z` intertwines the action of weight `k` with the derivatives of the
+`CharacterLine.toTangentSpace _ z` intertwines the action of weight `k` with the derivatives of the
 rotations. Then the vertical Chern number of `P ×_{S¹} OnePoint ℂ` along the section through `z`
 is `k` times the first Chern number of `V`. -/
 theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z)
-    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace k z (u • e) =
+    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace _ z (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
-        (CharacterLine.toTangentSpace k z e)) :
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z e)) :
     verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
         (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
@@ -965,7 +970,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
       (𝓡 2) (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
         y).ker) b :=
     AssociatedBundle.fixedPointVerticalEquiv (𝓡 2) (𝓡 1) (n := ∞) (by simp) hz
-      (CharacterLine.toTangentSpace k z) b
+      (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z) b
   have hΨ : ContMDiff _ _ ∞ _ := AssociatedBundle.contMDiff_fixedPointVerticalEquiv (n := ∞)
     (m := ∞) (IG := 𝓡 1) (by simp) le_rfl hz _ hL hD
   -- The pull-back of `τ` along `Ψ` tames multiplication by `i`.
