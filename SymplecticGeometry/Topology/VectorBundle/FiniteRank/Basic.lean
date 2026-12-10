@@ -71,7 +71,9 @@ and, since jointly faithful functors jointly reflect monomorphisms and epimorphi
 * `TauCeti.FiniteRankBundleCore.epi_of_surjective_fiberMap`: a bundle map that is surjective on
   every fibre is an epimorphism;
 * `TauCeti.FiniteRankBundleCore.isIso_of_injective_fiberMap`: an endomorphism that is injective on
-  every fibre is an isomorphism, the fibres being finite-dimensional.
+  every fibre is an isomorphism, the fibres being finite-dimensional;
+* `TauCeti.FiniteRankBundleCore.isIso_iff_isUnit_fiberMap`: an endomorphism is an isomorphism
+  exactly when each of its fibre maps is a unit of the endomorphism ring of its fibre.
 
 ## References
 
@@ -281,6 +283,14 @@ theorem isIso_of_injective_fiberMap [CompleteSpace 𝕜] (f : A ⟶ A)
   (isIso_iff_bijective f).2 fun x ↦ by
     have h : Function.Injective (f.fiberMap x).toLinearMap := hf x
     exact ⟨h, LinearMap.injective_iff_surjective.1 h⟩
+
+/-- An endomorphism of a finite-rank core over a complete field is an isomorphism if and only if
+its fibre map at every point is a unit of the ring of endomorphisms of the fibre. -/
+theorem isIso_iff_isUnit_fiberMap [CompleteSpace 𝕜] (f : A ⟶ A) :
+    IsIso f ↔ ∀ x, IsUnit (f.fiberMap x) :=
+  ⟨fun _ x ↦ ⟨(isoFiberEquiv (asIso f) x).toUnit, toContinuousLinearMap_isoFiberEquiv _ x⟩,
+    fun h ↦ (isIso_iff_bijective f).2 fun x ↦
+      (ContinuousLinearEquiv.unitsEquiv 𝕜 _ (h x).unit).bijective⟩
 
 end FiniteRankBundleCore
 
