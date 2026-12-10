@@ -25,6 +25,8 @@ vanishes. This complements Tau Ceti's `TauCeti.ModelWithCorners.mem_boundary_euc
   read as an interior point.
 * `TauCeti.extChartAt_self_apply_zero`: the extended chart at a boundary point sends it to the
   hyperplane where the zeroth coordinate vanishes.
+* `TauCeti.EuclideanHalfSpace.mem_interior_opens_iff`: a point of an open subset of the
+  half-space is an interior point of it exactly when its zeroth coordinate is positive.
 * `TauCeti.IsOutwardPointingField.isTransverseAlong_subtypeVal`: an outward field is transverse to
   the boundary.
 
@@ -68,6 +70,16 @@ theorem extChartAt_self_apply_zero {q : W} (hq : q ∈ (𝓡∂ (n + 1)).boundar
     (mem_extChartAt_target (I := 𝓡∂ (n + 1)) q)).1
   rw [extChartAt_to_inv] at h
   exact h hq
+
+/-- A point of an open subset `U` of the half-space is an interior point of `U` exactly when its
+zeroth coordinate is positive. -/
+theorem EuclideanHalfSpace.mem_interior_opens_iff {U : TopologicalSpace.Opens
+    (EuclideanHalfSpace (n + 1))} {x : U} :
+    x ∈ (𝓡∂ (n + 1)).interior U ↔ 0 < (x : EuclideanHalfSpace (n + 1)).val 0 := by
+  rw [ModelWithCorners.interior_open, mem_preimage]
+  -- The half-space is a manifold over itself with the identity as a chart.
+  exact ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff
+    (e := OpenPartialHomeomorph.refl _) (mem_univ _)
 
 /-- An outward field is transverse to the boundary. -/
 theorem IsOutwardPointingField.isTransverseAlong_subtypeVal [IsManifold (𝓡∂ (n + 1)) ∞ W]
