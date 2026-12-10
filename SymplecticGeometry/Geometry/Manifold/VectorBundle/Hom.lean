@@ -19,7 +19,10 @@ Let `Φ x : V₁ x ≃L V₂ x` be fibrewise equivalences of vector bundles whos
 bundle of continuous linear maps `V₂ x →L V₁ x` (`contMDiff_hom_bundle_symm`). The forward maps
 `Φ x` form a `C^n` section by Tau Ceti's `TauCeti.contMDiff_hom_bundle_iff`, and so do their
 inverses by Tau Ceti's `ContMDiff.clm_bundle_equiv_symm`. As in
-`TauCeti.contMDiff_bundle_symm`, only the source bundle `V₁` needs finite rank.
+`TauCeti.contMDiff_bundle_symm`, only the source bundle `V₁` needs finite rank. Conversely, a
+`C^n` section of the endomorphism bundle of `V₁` that is invertible in every fibre comes from
+fibrewise equivalences whose map of total spaces is `C^n`
+(`ContMDiff.exists_bundleEquiv_of_isUnit`).
 
 A map `g` out of the total space of the trivial bundle with fibre `W` over `M` is `C^n` (at a
 point, within a set, on a set) exactly when `(x, v) ↦ g ⟨x, v⟩` is, as a map on `M × W`
@@ -82,6 +85,24 @@ theorem contMDiff_hom_bundle_symm (Φ : ∀ x, V₁ x ≃L[𝕜] V₂ x)
     hΦ).clm_bundle_equiv_symm
 
 end SymplecticGeometry
+
+/-- **A `C^n` section of fibrewise automorphisms.** Let `P` be a `C^n` section of the
+endomorphism bundle of `V₁`, of finite rank, whose value `P x` is invertible in every fibre. Then
+`P` comes from fibrewise continuous linear equivalences `Ψ x : V₁ x ≃L V₁ x` whose map of total
+spaces is `C^n`. -/
+theorem ContMDiff.exists_bundleEquiv_of_isUnit {P : ∀ x, V₁ x →L[𝕜] V₁ x}
+    (hP : ContMDiff I (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₁)) n
+      (fun x ↦ TotalSpace.mk' (F₁ →L[𝕜] F₁) (E := fun x ↦ V₁ x →L[𝕜] V₁ x) x (P x)))
+    (hu : ∀ x, IsUnit (P x)) :
+    ∃ Ψ : ∀ x, V₁ x ≃L[𝕜] V₁ x, (∀ x v, Ψ x v = P x v) ∧
+      ContMDiff (I.prod 𝓘(𝕜, F₁)) (I.prod 𝓘(𝕜, F₁)) n
+        (fun p : TotalSpace F₁ V₁ ↦ TotalSpace.mk' F₁ p.proj (Ψ p.proj p.snd)) := by
+  let Ψ x := ContinuousLinearEquiv.unitsEquiv 𝕜 (V₁ x) (hu x).unit
+  have hΨ (x : M) (v : V₁ x) : Ψ x v = P x v := by
+    simp [Ψ, ContinuousLinearEquiv.unitsEquiv_apply]
+  have hΨ' (x : M) : (Ψ x : V₁ x →L[𝕜] V₁ x) = P x := ContinuousLinearMap.ext (hΨ x)
+  exact ⟨Ψ, hΨ, (TauCeti.contMDiff_hom_bundle_iff fun x ↦ (Ψ x : V₁ x →L[𝕜] V₁ x)).1 <| by
+    simpa only [hΨ'] using hP⟩
 
 section Trivial
 

@@ -99,6 +99,9 @@ open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 open Set Module TauCeti TauCeti.SmoothAlmostComplexStructure TauCeti.OrthonormalFrameBundle Bundle
   Manifold
 
+/-- Tau Ceti's line `ℂ` on which the circle acts through the character `z ↦ zᵏ`. -/
+local notation "𝕃[" k "]" => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 namespace SymplecticGeometry
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
@@ -141,8 +144,8 @@ theorem IsUniformlyTransverse.eventually_exists_isQuasiholomorphic_image_zeroSet
     (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
     ∀ᶠ k : ℕ in Filter.atTop,
       ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)),
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+          fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x)),
         (∀ x, s x = 0 →
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
               (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
@@ -223,11 +226,11 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
     (hF : finrank ℝ F = 2 * (n + 1)) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+      have hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E := by
         rw [CharacterLine.finrank_real_eq_two, hn, hE']; ring
       ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+          fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
         (hdom : ∀ x, s x = 0 →
           letI := hc.riemannianBundle
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -263,7 +266,7 @@ theorem exists_isSteinFunction_and_isWeinsteinDomain_compl {n : ℕ}
           (f : W → ℝ) (c : ℝ) (q : C(W, M))
           (e : (𝓡∂ (2 * n + 1 + 1)).boundary W ≃ₘ⟮𝓡 (2 * n + 1), (𝓘(ℝ, E').prod (𝓡 1))⟯
             ManifoldTotalSpace Circle
-              (Fiber ℂ (PowerModel k) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
+              (Fiber ℂ (𝕃[k]) (PowerBundle ((ι : _ → M) *ᵖ P) k) ℂ))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
           IsWeinsteinCompactification σ σW Y f c q Ψ
             fun x ↦ ι (ManifoldTotalSpace.proj _ _ (e x)) := by
@@ -304,11 +307,11 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
     (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * Real.pi) • σ) :
     ∀ᶠ k : ℕ in Filter.atTop,
-      have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
+      have hE : finrank ℝ E' + finrank ℝ (𝕃[k]) = finrank ℝ E := by
         rw [CharacterLine.finrank_real_eq_two, hn, hE']; ring
       ∃ (s : Π x, PowerBundle P k x)
-        (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-          fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+        (hs : ContMDiff I (I.prod 𝓘(ℝ, 𝕃[k])) ∞
+          fun x ↦ TotalSpace.mk' (𝕃[k]) x (s x))
         (hdom : ∀ x, s x = 0 →
           letI := hc.riemannianBundle
           ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
@@ -323,18 +326,18 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
           (powerConnection α k) hs hdom hE
         let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k)
           (powerConnection α k) hs hdom hE
-        letI := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
+        letI := ι.normalSpaceFiberBundle (P := 𝕃[k]) (by simp) (Nat.eq_sub_of_add_eq' hE)
         ∃ (W : Type u) (_ : TopologicalSpace W)
           (_ : ChartedSpace (EuclideanHalfSpace (2 * n + 1 + 1)) W)
           (_ : IsManifold (𝓡∂ (2 * n + 1 + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
           (σW : SmoothTwoForm (𝓡∂ (2 * n + 1 + 1)) W)
           (Y : Π x, TangentSpace (𝓡∂ (2 * n + 1 + 1)) x)
           (f : W → ℝ) (c : ℝ) (q : C(W, M))
-          (j : (𝓡∂ (2 * n + 1 + 1)).boundary W → TotalSpace (PowerModel k) fun z ↦
+          (j : (𝓡∂ (2 * n + 1 + 1)).boundary W → TotalSpace (𝕃[k]) fun z ↦
             ι.isImmersion.NormalSpace z (WithTop.coe_ne_zero.2 ENat.top_ne_zero))
           (Ψ : (𝓡∂ (2 * n + 1 + 1)).interior W ≃ₘ⟮𝓡 (2 * n + 1 + 1), I⟯ nonzeroOpens hs),
           IsWeinsteinCompactification σ σW Y f c q Ψ (fun x ↦ ι (j x).proj) ∧
-          IsSmoothEmbedding (𝓡 (2 * n + 1)) (𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k)) ∞ j ∧
+          IsSmoothEmbedding (𝓡 (2 * n + 1)) (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃[k])) ∞ j ∧
           range j = {v | ‖normalSpaceEquivOfNormDbarLt hc (PowerBundle.finrank_eq_one P k)
             (powerConnection α k) hs hdom hE v.proj v.snd‖ = 1} := by
   have hF : finrank ℝ (EuclideanSpace ℂ (Fin (n + 1))) = 2 * (n + 1) := by
@@ -349,9 +352,9 @@ theorem exists_isWeinsteinDomain_compl_isSmoothEmbedding_normalSpace {n : ℕ}
     (powerConnection α k) hs hdom hE
   let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k)
     (powerConnection α k) hs hdom hE
-  let := ι.normalSpaceFiberBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
-  let := ι.normalSpaceVectorBundle (P := PowerModel k) (by simp) (Nat.eq_sub_of_add_eq' hE)
-  have := ι.normalSpaceContMDiffVectorBundle (P := PowerModel k) (m := ∞) (by simp) (by simp)
+  let := ι.normalSpaceFiberBundle (P := 𝕃[k]) (by simp) (Nat.eq_sub_of_add_eq' hE)
+  let := ι.normalSpaceVectorBundle (P := 𝕃[k]) (by simp) (Nat.eq_sub_of_add_eq' hE)
+  have := ι.normalSpaceContMDiffVectorBundle (P := 𝕃[k]) (m := ∞) (by simp) (by simp)
     (Nat.eq_sub_of_add_eq' hE)
   obtain ⟨W, tW, cW, mW, hT2, hcpt, σW, Y, f, c, q, e, Ψ, ⟨hW, hq, hΨ, hqe⟩⟩ := hW
   have hN := contMDiff_normalSpaceEquivOfNormDbarLt_symm hc (PowerBundle.finrank_eq_one P k)
