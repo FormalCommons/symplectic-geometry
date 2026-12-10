@@ -2868,29 +2868,52 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: the statement of Lemma 2.7.
 - **Issue:** #16188.
 
-### Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the crossings without the factor λ
+### Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places the crossings without the factor λ
 
 - **Kind:** `error`.
-- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (c).
-- **Error:** the lemma says that, for every $\lambda > 0$, the crossings
-  $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
-  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, and its proof reduces to
-  $\lambda = 1$ by rescaling. Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$
-  and $S_\lambda(r) = \lambda S_1(r/\lambda)$, the crossings for $\lambda$
-  are $\lambda$ times those for $\lambda = 1$, so the bound fails for
-  $\lambda \ne 1$. For $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the
-  numerical condition holds ($0.5 < 27$), but the crossings are about
-  $0.67$ and $32.3$, both above $4b/(a-c) \approx 0.13$. What the
-  rescaling gives is $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$.
-- **Fix:** the library states no bound on the crossings, so no statement
-  changes. `exists_crossings_quadratic_sqrt`
-  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) places
-  them on either side of a point `r₀` where the quadratic shape is below
-  the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c) from a
-  point below instead of its numerical condition*.
+- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (a)–(c).
+- **Error:** the lemma is stated for every $\lambda > 0$, for the shapes
+  $S_\lambda(r) = \sqrt{\lambda^2 + a r^2}$,
+  $Q_\lambda(r) = \lambda + b r + c r^2/(2\lambda)$ and
+  $L_\lambda(r) = \lambda + d r$, but each of its three clauses gives the
+  crossings of the shapes for $\lambda = 1$: (a) says that $Q_\lambda$ and
+  $L_\lambda$ meet only at $r_{QL} = 2(d-b)/c$, (b) that $S_\lambda$ and
+  $L_\lambda$ meet only at $r_{SL} = 2d/(a-d^2)$, and (c) that the two
+  crossings $r_{SQ} < r'_{SQ}$ of $S_\lambda$ and $Q_\lambda$ satisfy
+  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$; the proof of (c) reduces to
+  $\lambda = 1$ by rescaling, and calls (a) and (b) simple computations.
+  Since $Q_\lambda(r) = \lambda Q_1(r/\lambda)$,
+  $S_\lambda(r) = \lambda S_1(r/\lambda)$ and
+  $L_\lambda(r) = \lambda L_1(r/\lambda)$, the crossings for $\lambda$ are
+  $\lambda$ times those for $\lambda = 1$, so all three clauses fail for
+  $\lambda \ne 1$:
+  - (a) for $\lambda = 2$, $b = 1$, $c = 1$, $d = 2$ the formula gives
+    $2$, but $Q_2(2) = 5$ and $L_2(2) = 6$; the shapes meet at $4$.
+  - (b) for $\lambda = 2$, $a = 2$, $d = 1$ the formula gives $2$, but
+    $S_2(2) = \sqrt{12}$ and $L_2(2) = 4$; the shapes meet at $4$.
+  - (c) for $a = 4$, $b = 0.1$, $c = 1$ and $\lambda = 10$ the numerical
+    condition holds ($0.5 < 27$), but the crossings are about $0.67$ and
+    $32.3$, both above $4b/(a-c) \approx 0.13$.
+
+  What the rescaling gives is $r_{QL} = 2\lambda(d-b)/c$,
+  $r_{SL} = 2\lambda d/(a-d^2)$ and
+  $0 < r_{SQ} < 4\lambda b/(a-c) < r'_{SQ}$. The proof of Lemma 4.19
+  applies (a) and (c) with $\lambda = 1$ only, where the printed
+  formulas are right.
+- **Fix:** the library states (a) and (b) with the factor:
+  `quadratic_eq_linear_iff` and `sqrt_eq_linear_iff`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) give
+  the crossings `2 ℓ (d - b) / c` and `2 ℓ d / (a - d²)` of the shapes of
+  parameter `ℓ`. It states no bound on the crossings of (c), so no
+  statement changes there. `exists_crossings_quadratic_sqrt` (same file)
+  places them on either side of a point `r₀` where the quadratic shape is
+  below the square-root one; see *Cieliebak–Eliashberg's Lemma 4.18 (c)
+  from a point below instead of its numerical condition*.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: the statement of Lemma 4.18 and its proof.
-- **Issue:** #16188.
+  the `url` of `references.bib`: the definitions of $S_\lambda$,
+  $Q_\lambda$ and $L_\lambda$ before Lemma 4.17, the statement of
+  Lemma 4.18 and its proof.
+- **Issue:** #16188, #16438.
 
 ### Cieliebak–Eliashberg's Lemma 4.18 (c) from a point below instead of its numerical condition
 
@@ -2901,8 +2924,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $S_\lambda$ and the quadratic shape $Q_\lambda$ meet at exactly two
   points $r_{SQ} < r'_{SQ}$ with $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$,
   depending smoothly on $a$, $b$, $c$. That bound holds only for
-  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (c) bounds the
-  crossings without the factor λ*.
+  $\lambda = 1$: see *Cieliebak–Eliashberg's Lemma 4.18 (a)–(c) places
+  the crossings without the factor λ*.
   `exists_crossings_quadratic_sqrt`
   (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) takes,
   for `c > 0`, a point `r₀ > 0` where the quadratic shape is below the
