@@ -16,7 +16,7 @@ A. Hatcher, *Algebraic Topology*, §§2.1 and 3.3 (the class of a simplex,
 local orientations and fundamental classes along compact sets).
 
 The declarations and files of Tau Ceti named under *What there is* were
-checked against the pinned Tau Ceti `c9d170eed5a8` (see `lakefile.toml`).
+checked against the then pinned Tau Ceti `c9d170eed5a8`.
 The rest of the file was written against Tau Ceti `v4.37.0-rc1` and its
 later commit `464618e8a5`, both of which `c9d170eed5a8` contains. Paths of
 Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`.

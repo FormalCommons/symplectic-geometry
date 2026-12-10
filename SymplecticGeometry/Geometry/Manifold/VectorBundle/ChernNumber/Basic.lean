@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classificati
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.Structure.Prod
 
 /-!
 # First Chern numbers of symplectic bundles on surfaces
@@ -46,9 +47,9 @@ data:
   and invariance under isomorphisms of symplectic bundles;
 * `symplecticChernNumber_whitneySum`: the number of a direct sum `(V₁ ⊕ V₂, ω₁ ⊕ ω₂)` is the sum
   of the numbers of the summands. A sum of compatible complex structures is compatible with the
-  sum of the forms, its complex bundle is the direct sum of theirs
-  (`ContMDiffComplexStructure.prodFiberEquiv`), and the first Chern number is additive
-  (`chernNumber_prod`).
+  sum of the forms, its complex bundle is the direct sum of theirs (by Tau Ceti's
+  `TauCeti.Bundle.ContinuousComplexStructure.prodFiberEquivOfIntertwines`), and the first Chern
+  number is additive (`chernNumber_prod`).
 
 ## Implementation notes
 
@@ -428,7 +429,13 @@ theorem symplecticChernNumber_whitneySum {ω₁ : ContMDiffTwoForm 𝓘(ℝ, EM)
   rw [symplecticChernNumber_eq_chernNumber o hn G (hJ₁.prod hJ₂).tames,
     symplecticChernNumber_eq_chernNumber o hn G₁ hJ₁.tames,
     symplecticChernNumber_eq_chernNumber o hn G₂ hJ₂.tames,
-    chernNumber_congr o hn (J₁.prodFiberEquiv J₂) (J₁.continuous_prodFiberEquiv G G₁ G₂ J₂),
+    ← chernNumber_congr o hn _
+      (J₁.toContinuousComplexStructure.continuous_prodFiberEquivOfIntertwines
+        J₂.toContinuousComplexStructure (J₁.prod J₂).toContinuousComplexStructure (f := id)
+        (fun x ↦ ContinuousLinearEquiv.refl ℝ _)
+        (fun _ _ _ ↦ by simp [ContMDiffComplexStructure.toContinuousComplexStructure_apply])
+        G₁ G₂ G
+        (continuous_id.congr fun _ ↦ rfl)),
     chernNumber_prod]
 
 end WhitneySum

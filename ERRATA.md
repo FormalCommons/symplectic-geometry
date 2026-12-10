@@ -1,29 +1,62 @@
-# Errata
+# Errata and differences
 
 Errors found in the plan and in the sources it cites while formalizing them,
-and what the library does about each. `AGENTS.md` says when to add an entry.
+and the places where the library knowingly differs from the plan or from a
+source although no error has been shown; and what the library does about
+each. `AGENTS.md` says when to add an entry, in *Errors in the plan and its
+sources* and *Differences from the plan and its sources*.
+
+Every entry has a kind:
+
+- `error`: an error that is shown here, by a counterexample or by the step
+  that is false or does not follow. Only an entry of this kind corrects the
+  plan.
+- `reported error`: a result that the library avoids because an issue, a
+  comment or a design says that it is wrong, and that nobody has shown to be
+  wrong here. It is a report, not a finding of the library.
+- `difference`: the library states less than a source's result, or a
+  statement that is not comparable with it; or it gave up a step or a route
+  of a source or of the plan that it could not justify; or it does not use
+  a convention of the plan. No error is claimed.
+
+An entry without a **Kind** line was added before the kinds existed, and may
+lack **Compared with**. Read it by what it says: as an `error` only if it
+shows one.
 
 There is a section for each page of the plan, in the plan's order, headed
 with the page's file name, such as `## atlas/linear-symplectic-geometry.md`,
-and `## Other sources` last, for errors in sources that no page covers. Add a
-missing section in its place in that order. Within a section, entries go in
-alphabetical order of their titles, with a blank line between them, so that
-two pull requests conflict only when their entries land in the same place.
+and `## Other sources` last, for entries on sources that no page covers. Add
+a missing section in its place in that order. A section can begin with the
+line `**Sources not read:** Key1, Key2.`, with `references.bib` keys;
+`AGENTS.md` says which sources it lists (*Differences from the plan and its
+sources*). Within a section, entries go in alphabetical order of their
+titles, with a blank line between them, so that two pull requests conflict
+only when their entries land in the same place.
 
 Each entry has this form:
 
 ```markdown
 ### <A short title>
 
+- **Kind:** `error`, `reported error` or `difference`.
 - **Where:** the plan's page and milestone, or the source and its location.
-- **Error:** what it says, in your own words for the atlas, which is
-  private and must not be quoted, or quoted for a published source; and why
-  that is wrong: a counterexample, or the step that is false or does not
-  follow.
-- **Fix:** what the library proves instead, or the route it takes, naming the
-  declarations.
+- **Error:** for an `error`: what the plan or the source says, in your own
+  words for the atlas, which is private and must not be quoted, or quoted
+  for a published source; and why that is wrong: a counterexample, or the
+  step that is false or does not follow.
+- **Report:** for a `reported error`, in place of **Error**: what is said to
+  be wrong, where that was said, what has been checked and what has not,
+  and how the library avoids the result.
+- **Difference:** for a `difference`, in place of **Error**: what the plan
+  or the source states or does, what the library states or does instead,
+  naming the declarations, and why.
+- **Fix:** for an `error`: what the library proves instead, or the route it
+  takes, naming the declarations.
   Or, while there is none, **Unresolved:** the routes tried, and where each
   failed.
+- **Compared with:** the source itself, named by its `references.bib` key,
+  in the published copy or a free one; or an account of it, and where that
+  is; or the plan alone.
 - **Issue:** #<number>.
 ```
 

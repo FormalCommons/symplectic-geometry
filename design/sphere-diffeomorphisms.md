@@ -13,8 +13,8 @@ the library already has.
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. Every Tau Ceti declaration
-named below was checked against the pinned version `c9d170eed5a8`. All new
-declarations are in the namespace `SymplecticGeometry`.
+named below was checked against the then pinned version `c9d170eed5a8`. All
+new declarations are in the namespace `SymplecticGeometry`.
 
 ## Notation
 

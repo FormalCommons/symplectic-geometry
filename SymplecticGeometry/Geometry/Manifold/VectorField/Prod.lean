@@ -21,7 +21,7 @@ In particular, let `v` be a vector of a real normed space `E` and `N` a manifold
 `TauCeti.constVectorField v` of `E` and the zero field of `N`, takes the value `(v, 0)` of
 `E × E'` at every point. For `E = ℝ` and `v = 1` this is the field `∂_s` on `ℝ × N`; written as
 `(1, 0)` its image under a differential is the derivative of a slice `s ↦ f (s, y)`
-(`MDifferentiableAt.mfderiv_apply_mk_zero`).
+(`MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`).
 
 The field `(v, 0)` is smooth, as the product of two smooth fields. For `E = ℝ` and `v = 1` this
 gives the smoothness of the time field `∂_t = (1, 0)` on `ℝ × M`, so it is a smooth section

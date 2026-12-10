@@ -485,9 +485,10 @@ The change of cochain values in singular cohomology, in the namespace
 for `g : M ⟶ M'`, the map on cohomology of
 `ChainComplex.linearYonedaObjMap k g`, with `_id`, `_comp` and `_naturality`,
 and `singularCohomologyValueIso X k e n` for `e : M ≅ M'`
-(`TauCeti/AlgebraicTopology/Cohomology/Basic.lean`). This file adds:
+(`TauCeti/AlgebraicTopology/Cohomology/Basic.lean`); its value on a cocycle
+class is Tau Ceti's `ChainComplex.homologyMap_linearYonedaObjMap_homologyπ_apply`.
+This file adds:
 
-- `singularCohomologyValueMap_homologyπ`: its value on a cocycle class.
 - `singularCup_singularCohomologyValueMap`: if `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`, the
   change of values carries the cup product along `μ` to the cup product
   along `μ'`.
@@ -681,9 +682,9 @@ fibres of that pull-back. The file imports the three files above.
 ### Tau Ceti's Euler class and Gysin files
 
 The library uses these declarations of Tau Ceti, which it had copied from
-Tau Ceti's main branch (commit `aa1b4e9e2a`, later than the pinned
-`c9d170eed5a8`, which has all of them too) before the version then pinned
-had them; the move to `c9d170eed5a8` (#2025) deleted the copies.
+Tau Ceti's main branch (commit `aa1b4e9e2a`, later than `c9d170eed5a8`,
+which has all of them too) before the version then pinned had them; the
+move to `c9d170eed5a8` (#2025) deleted the copies.
 
 - `Topology/VectorBundle/Smul.lean`:
   `TauCeti.VectorBundle.totalSpaceHomotopyEquiv`, the projection of a real

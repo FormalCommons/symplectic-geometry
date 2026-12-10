@@ -18,7 +18,7 @@ of a smooth even function as a function of $t^2$ is Whitney's theorem (H. Whitne
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`;
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`. Tau Ceti
-declarations were checked at the pinned commit `c9d170eed5a8`. Throughout,
+declarations were checked at the then pinned commit `c9d170eed5a8`. Throughout,
 `E := EuclideanSpace ℝ (Fin (n + 1))`, `Sⁿ := Metric.sphere (0 : E) 1` with
 Mathlib's manifold structure modelled on `𝓡 n`, and
 `T*Sⁿ := TauCeti.CotangentBundle (𝓡 n) Sⁿ`, with Tau Ceti's Liouville form

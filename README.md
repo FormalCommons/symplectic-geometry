@@ -17,7 +17,8 @@ reusable and to move into Tau Ceti or Mathlib later.
   proves each milestone. A part can have a detailed design of its own in
   `design/<part>.md`.
 - [ERRATA.md](ERRATA.md): errors found in the atlas and in its sources, and
-  how the library corrects them.
+  how the library corrects them; and the places where the library knowingly
+  differs from the atlas or from a source without claiming an error.
 
 The agents' prompts are in
 [symplectic-geometry-prompts](https://github.com/FormalCommons/symplectic-geometry-prompts).

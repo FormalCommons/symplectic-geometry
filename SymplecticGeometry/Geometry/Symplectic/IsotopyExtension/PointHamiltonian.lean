@@ -103,15 +103,10 @@ theorem exists_contMDiff_mfderiv_eq_velocity_contraction [FiniteDimensional ℝ 
   let α : unitInterval × unitInterval → SmoothForm 𝓘(ℝ, E') P ℝ 1 := fun q ↦
     SmoothForm.mpullback (Prod.mk q.2) (contMDiff_const.prodMk contMDiff_id)
       ((kt q.1).velocityForm σ)
-  let L : unitInterval × unitInterval → E' →L[ℝ] ℝ := fun q ↦
-    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E') (F := ℝ) (0 : Fin 1)).symm
-      ((α q).val x₀)
+  let L : unitInterval × unitInterval → E' →L[ℝ] ℝ := fun q ↦ RoughForm.evalL (α q).val x₀
   have hL (q : unitInterval × unitInterval) (v : TangentSpace 𝓘(ℝ, E') x₀) :
-      L q v = (α q).val x₀ ![v] := by
-    rw [Matrix.vec_single_eq_const]
-    exact (congrArg (· v) (ContinuousAlternatingMap.ofSubsingletonLIE_symm_apply (𝕜 := ℝ)
-      (E := E') (F := ℝ) (0 : Fin 1) ((α q).val x₀))).trans
-      (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply _ _ _ _ _ _)
+      L q v = (α q).val x₀ ![v] :=
+    RoughForm.evalL_apply _ _ v
   have hvel (t s : unitInterval) :
       mfderiv (𝓡∂ 1) I (fun u ↦ k (t, u, x₀)) s 1 = mfderiv (𝓡∂ 1) I (fun u ↦ H (t, u)) s 1 :=
     congrArg (fun f ↦ mfderiv (𝓡∂ 1) I f s 1) (funext fun u ↦ hkH t u)
@@ -124,13 +119,20 @@ theorem exists_contMDiff_mfderiv_eq_velocity_contraction [FiniteDimensional ℝ 
     rfl
   let h : unitInterval × unitInterval × P → ℝ := fun p ↦ L (p.1, p.2.1) (p.2.2 : E')
   have hh : ContMDiff ((𝓡∂ 1).prod ((𝓡∂ 1).prod 𝓘(ℝ, E'))) 𝓘(ℝ) ∞ h := by
+    -- `L q` is the preimage of `(α q).val x₀` under the isometry `ofSubsingletonLIE`, which
+    -- applies as `ofSubsingleton` (`ofSubsingletonLIE_apply`); `rw` with that lemma fails here,
+    -- since `TangentSpace 𝓘(ℝ, E') x₀` and `E'` only agree after unfolding.
+    have hLe (q : unitInterval × unitInterval) : L q =
+        (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E') (F := ℝ)
+          (0 : Fin 1)).symm ((α q).val x₀) :=
+      (LinearIsometryEquiv.eq_symm_apply _).2 (RoughForm.ofSubsingleton_evalL _ _)
     have hLs : ContMDiff ((𝓡∂ 1).prod (𝓡∂ 1)) 𝓘(ℝ, E' →L[ℝ] ℝ) ∞ L :=
-      (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E') (F := ℝ)
+      ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E') (F := ℝ)
         (0 : Fin 1)).symm.contDiff.contMDiff.comp
         ((isSmoothFamily_velocityForm σ (Ĝ := fun q ↦ k (q.1.1, q.1.2, q.2))
           (hk.comp ((contMDiff_fst.comp contMDiff_fst).prodMk
             ((contMDiff_snd.comp contMDiff_fst).prodMk contMDiff_snd))) kt
-          fun t p ↦ hkt t p).contMDiff_val_apply x₀)
+          fun t p ↦ hkt t p).contMDiff_val_apply x₀)).congr hLe
     exact (hLs.comp (contMDiff_fst.prodMk contMDiff_snd.fst)).clm_apply
       (contMDiff_subtypeVal.comp contMDiff_snd.snd)
   -- Step 3: a function `F` that reads `h` along `k`.

@@ -37,8 +37,9 @@ that Weinstein's construction `SymplecticGeometry.associatedForm`
   for `-2π ω_FS`. Hence `ω_FS (X_{ξ₁}, ·) = (-2π ω_FS) (R, ·) = dh`, and the map
   `μ = -h · ξ₁*`, where `ξ₁*` is the coordinate along `ξ₁`
   (`SymplecticGeometry.circlePeriodOneCoord`), has `-μ` as a moment map for `ω_FS` in Tau Ceti's
-  sense, the sign convention of `associatedForm`. Since the circle is commutative, `-μ` is
-  coadjoint-equivariant
+  sense, the sign convention of `associatedForm`
+  (`TauCeti.SmoothTwoForm.isMomentMap_smul_circlePeriodOneCoord_iff`). Since the circle is
+  commutative, `-μ` is coadjoint-equivariant
   (`TauCeti.SmoothTwoForm.IsMomentMap.isEquivariantMomentMap_circle`).
 
 The moment map vanishes at the fixed point `0` and is `-ξ₁*` at the fixed point `∞`.
@@ -230,21 +231,16 @@ theorem isMomentMap_neg_circleMomentMap :
     fubiniStudyForm.IsMomentMap
       (InfinitesimalAction.fundamental (𝓡 1) Circle 𝓘(ℝ, ℂ) (OnePoint ℂ))
       fun x ↦ -circleMomentMap x := by
-  have hneg (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-      (fun x ↦ (-circleMomentMap x) ξ) = circlePeriodOneCoord ξ • fubiniStudyHeight := by
+  have hneg : (fun x ↦ -circleMomentMap x) =
+      fun x ↦ fubiniStudyHeight x • circlePeriodOneCoord := by
     funext x
-    rw [LinearMap.neg_apply, circleMomentMap_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  refine SmoothTwoForm.isMomentMap_iff.2 fun ξ ↦ ⟨?_, ?_⟩
-  · rw [hneg]
-    exact contMDiff_fubiniStudyHeight.const_smul _
-  · have hX : InfinitesimalAction.fundamental (𝓡 1) Circle 𝓘(ℝ, ℂ) (OnePoint ℂ) ξ =
-        circlePeriodOneCoord ξ • ((-(2 * π)) • rotationVectorField) := by
-      funext x
-      rw [InfinitesimalAction.fundamental_apply, fundamentalVectorField_circle, Pi.smul_apply,
-        Pi.smul_apply, smul_smul, mul_comm]
-    rw [hneg, hX]
-    exact isHamiltonianVectorField_neg_two_pi_smul_rotationVectorField.const_smul _
+    ext ξ
+    rw [LinearMap.neg_apply, circleMomentMap_apply, LinearMap.smul_apply, smul_eq_mul, neg_mul,
+      neg_neg]
+  rw [hneg, SmoothTwoForm.isMomentMap_smul_circlePeriodOneCoord_iff,
+    funext fundamentalVectorField_circlePeriodOneGenerator]
+  exact ⟨isHamiltonianVectorField_neg_two_pi_smul_rotationVectorField,
+    contMDiff_fubiniStudyHeight⟩
 
 /-- **The moment map of the rotations is equivariant**: `-μ` is a coadjoint-equivariant moment
 map of the rotations of the Riemann sphere for the Fubini–Study form. With
