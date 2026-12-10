@@ -6,11 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Analysis.InnerProductSpace.Complex
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 
 /-!
 # Associated bundles of an arbitrary smooth principal circle bundle
