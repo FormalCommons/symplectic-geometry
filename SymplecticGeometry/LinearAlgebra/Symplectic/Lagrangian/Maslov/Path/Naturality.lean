@@ -31,7 +31,10 @@ of a path `γ` in `ℒ ι` relative to a Lagrangian `V`.
 * `pathMaslovIndex_eq_iff_homotopic`: two paths with the same ends are homotopic with fixed ends
   exactly when they have the same index, relative to any Lagrangian.
 * `pathMaslovIndex_sub_pathMaslovIndex`: the difference `μ(γ, V') - μ(γ, V)` depends only on the
-  ends of `γ` (it is the Hörmander index of the four Lagrangians).
+  ends of `γ` (it is the Hörmander index of the four Lagrangians). Of [RobbinSalamon1993],
+  Theorem 3.5, only this independence of the path is proved: the library defines no Hörmander
+  index as a function of four Lagrangians and does not prove its formula for graphs (see
+  `ERRATA.md`).
 
 ## Implementation notes
 
@@ -200,7 +203,8 @@ theorem pathMaslovIndex_eq_iff_homotopic {Λ Λ' : ℒ ι} {γ γ' : Path Λ Λ'
 
 /-- **The difference of the indices relative to two Lagrangians depends only on the ends.** For two
 paths `γ`, `γ'` from `Λ` to `Λ'` and two Lagrangians `V`, `V'`,
-`μ(γ, V') - μ(γ, V) = μ(γ', V') - μ(γ', V)`. -/
+`μ(γ, V') - μ(γ, V) = μ(γ', V') - μ(γ', V)`. This is only the independence part of
+[RobbinSalamon1993], Theorem 3.5; the formula for the Hörmander index of graphs is not proved. -/
 theorem pathMaslovIndex_sub_pathMaslovIndex {Λ Λ' : ℒ ι} (γ γ' : Path Λ Λ') (V V' : ℒ ι) :
     pathMaslovIndex γ V' - pathMaslovIndex γ V = pathMaslovIndex γ' V' - pathMaslovIndex γ' V := by
   have h := (pathMaslovIndex_eq_maslovIndex (γ.trans γ'.symm) V).trans
