@@ -11,9 +11,9 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal.Bundle
 
 /-!
@@ -37,9 +37,9 @@ These isomorphisms are what the blowdown of a divisor (`Blowup/Blowdown.lean`) a
   `TauCeti.SmoothEmbedding.contMDiff_normalBundleMap_of_contMDiffAt`, since the model chart is
   smooth on its source;
 * they carry the normal symplectic form of the divisor for `form hψ hl hε` to that of the zero
-  section for `blowupForm n l` (`symplecticNormalForm_normalSpaceModelChartEquiv`), by Tau Ceti's
-  naturality `TauCeti.SmoothEmbedding.symplecticNormalForm_normalMap`, since the model chart is
-  symplectic on its source (`isSymplecticMapOn_modelChart`).
+  section for `blowupForm n l` (`symplecticNormalForm_normalSpaceModelChartEquiv`), by the
+  library's `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp`, since the
+  model chart is symplectic on its source (`isSymplecticMapOn_modelChart`).
 
 `exists_normalSpaceEquiv_divisor` collects these in the form of the hypotheses `Φ`, `hΦ` and
 `hΦσ` of `SymplecticGeometry.exists_blowdown`, for symplectic `σ`, `0 < l` and `0 < ε`; the
@@ -218,13 +218,10 @@ theorem symplecticNormalForm_normalSpaceModelChartEquiv {hω : (form hψ hl hε)
     (zeroSectionRealEmbedding n).symplecticNormalForm hg q hn
         (normalSpaceModelChartEquiv hψ hl hε hn q v)
         (normalSpaceModelChartEquiv hψ hl hε hn q w) =
-      (divisor hψ hl hε).symplecticNormalForm hf q hn v w := by
-  have hq := (divisor_mem_modelChart_source hψ hl hε q).1
-  rw [normalSpaceModelChartEquiv_apply, normalSpaceModelChartEquiv_apply]
-  exact (divisor hψ hl hε).symplecticNormalForm_normalMap _ hf hg hn hn _
-    (((modelChart hψ hl hε).contMDiffAt hq).mdifferentiableAt (by simp))
-    (SmoothTwoForm.isSymplecticMapOn_iff.1 (isSymplecticMapOn_modelChart hψ hl hε) _ hq)
-    surjective_mfderiv_id v w
+      (divisor hψ hl hε).symplecticNormalForm hf q hn v w :=
+  SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp _ _ hf hg hn hn _ q _
+    (SmoothTwoForm.isSymplecticMapOn_iff.1 (isSymplecticMapOn_modelChart hψ hl hε) _
+      (divisor_mem_modelChart_source hψ hl hε q).1) v w
 
 
 end WeightBlowup
