@@ -16,6 +16,7 @@ import SymplecticGeometry.Topology.VectorBundle.Thom.CupEulerClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Algebra.DirectSum.Pow
+import TauCeti.Algebra.Polynomial.Div
 
 /-!
 # The hyperplane class and the cohomology ring of a complex projective space
@@ -242,8 +243,7 @@ theorem aeval_hyperplaneClass_eq_zero_iff (hV : finrank ℂ V = n + 1) (p : ℤ[
       (congrArg (fun y : (TopCat.of (ℙ ℂ V)).EvenIntegralCohomology ↦ y i) hr)
     rw [DirectSum.zero_apply] at hri
     exact (bijective_zsmul_hyperplaneClass_pow hV hi).1 (hri.trans (zero_smul ℤ _).symm)
-  · exact coeff_eq_zero_of_degree_lt ((degree_modByMonic_lt p (monic_X_pow (n + 1))).trans_le
-      (by rw [degree_X_pow]; exact_mod_cast hi))
+  · exact coeff_modByMonic_X_pow_of_le p hi
 
 /-- Every class in the even integral cohomology ring of `ℙ ℂ V` is a polynomial in the hyperplane
 class, for `finrank ℂ V = n + 1`. -/
