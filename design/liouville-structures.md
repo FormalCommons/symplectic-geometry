@@ -680,17 +680,16 @@ Expected size: 300 lines.
   `apply_characteristicVectorField`, `interior_characteristicVectorField`,
   `eq_characteristicVectorField_iff`,
   `IsStableHamiltonian.interior_mextDeriv_characteristicVectorField`,
-  `IsContactForm.isStableHamiltonian`, `IsContactForm.contMDiff_reebVectorField`
-  and `contactFlatEquiv` (adapted), `ContinuousAlternatingMap.pairedWedge_wedgePow_ne_zero_iff`,
-  `Module.Dual.isContact_iff_separatingLeft_add_smulRight`,
+  `IsContactForm.isStableHamiltonian`,
+  `IsStableHamiltonian.contMDiff_characteristicVectorField`,
+  `IsStableHamiltonian.mpullback_flowOf_characteristicVectorField_apply` and
+  `_apply_twoForm`, `ContinuousAlternatingMap.pairedWedge_wedgePow_ne_zero_iff`,
   `Module.Dual.isContact_iff_nondegenerate_symplectizationForm`.
 - Tau Ceti, forms and flows: `mlieDerivForm`,
   `mlieDerivForm_eq_interior_mextDeriv_add`, `RoughForm.interior`,
   `SmoothTwoForm.interiorₗ` with `coe_interiorₗ`,
   `SmoothTwoForm.IsNondegenerate.interiorEquiv`,
   `SmoothForm.mpullback`, `mextDerivₗ`, `flowOf`, `globalFlow`,
-  `mpullback_flowOf_apply_of_mextDeriv_interior_eq_zero`,
-  `mpullback_flowOf_apply_of_interior_mextDeriv_eq_zero`,
   `IsLocalDiffeomorphAt.contMDiffAt_mpullback_form_iff`,
   `SmoothBundleForm.eq_of_forall_mem_dense`;
   tubular neighbourhoods and relative primitives:
