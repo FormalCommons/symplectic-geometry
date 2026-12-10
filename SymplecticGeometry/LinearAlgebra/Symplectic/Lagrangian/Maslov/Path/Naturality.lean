@@ -109,7 +109,7 @@ theorem pathMaslovIndex_smul (Ψ : GLSymplectic ι ℝ) {Λ Λ' : ℒ ι} (γ : 
   let δ' := ((Path.refl Ψ).prod δ).map GLSymplectic.continuous_imageUnitaryFrame
   rw [← unitaryFrame_imageUnitaryFrame,
     pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex _ δ' (fun t ↦ by
-      simp [δ', unitaryFrame_imageUnitaryFrame, hδ]),
+      simp [δ', hδ]),
     pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex γ δ hδ]
   exact UnitaryGroup.pairMaslovIndex_eq_of_realImage_eq_map_realCoordLin (Path.refl Ψ) δ
     (Path.refl W) δ' (Path.refl _) (fun t ↦ by simp [δ']) (fun t ↦ by simp)

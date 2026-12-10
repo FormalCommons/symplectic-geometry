@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Lagrangian
 public import TauCeti.Topology.Algebra.Matrix.Realify
 public import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Projective
 public import TauCeti.Analysis.Matrix.SymplecticGroup.UnitaryFrame
+import SymplecticGeometry.Analysis.Complex.Euclidean.Matrix
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
@@ -222,19 +223,9 @@ theorem coe_unitaryFrame_eq_map (U : unitaryGroup ι ℂ) :
         (complexToRealEuclideanIsometry ι).toLinearEquiv.toLinearMap := by
   rw [unitaryFrame_def, coe_unitary_smul, coe_horizontal, map_realImage]
 
-/-- Read in `StdSpace ι` through `complexToRealEuclideanIsometry ι`, Tau Ceti's real-linear map
-`Matrix.realCoordLin P` of `EuclideanSpace ℂ ι` is the matrix `P`. -/
-theorem _root_.TauCeti.complexToRealEuclideanIsometry_realCoordLin
-    (P : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (v : EuclideanSpace ℂ ι) :
-    complexToRealEuclideanIsometry ι (realCoordLin P v) =
-      toEuclideanLin P (complexToRealEuclideanIsometry ι v) := by
-  apply WithLp.ofLp_injective
-  rw [complexToRealEuclideanIsometry_apply, complexToRealEuclideanIsometry_apply,
-    ofLp_complexToRealEuclidean, complexToRealPi_realCoordLin, ofLp_toLpLin,
-    ofLp_complexToRealEuclidean]
-
 /-- Tau Ceti's frame `GLSymplectic.imageUnitaryFrame Ψ U` of the image of `U ℝⁿ` under a
 symplectic matrix `Ψ` frames the Lagrangian `Ψ • unitaryFrame U`. -/
+@[simp]
 theorem unitaryFrame_imageUnitaryFrame (Ψ : GLSymplectic ι ℝ) (U : unitaryGroup ι ℂ) :
     unitaryFrame (GLSymplectic.imageUnitaryFrame Ψ U) = Ψ • unitaryFrame U := by
   refine toSubmodule_injective ?_
