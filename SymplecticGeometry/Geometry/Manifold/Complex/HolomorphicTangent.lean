@@ -27,6 +27,12 @@ the two bundles have the same first Chern class.
 
 ## Main definitions and results
 
+* `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_complexToRealEquiv` and
+  `TauCeti.SmoothAlmostComplexStructure.complexToRealEquiv_symm_ofComplexManifold`:
+  `TangentSpace.complexToRealEquiv` carries multiplication by `Complex.I` on the holomorphic
+  tangent space to the structure `ofComplexManifold E M`. Tau Ceti has the first privately for
+  `E = ℂ`, as `complexToRealEquiv_smul_I` in
+  `TauCeti/Geometry/Manifold/VectorBundle/CauchyRiemann/ZeroOne/DualValued.lean`.
 * `TauCeti.SmoothAlmostComplexStructure.ofComplexManifoldTangentEquiv`: the complex-linear
   equivalence of the fibre of `(TM, i)` at `x` with the holomorphic tangent space at `x`.
 * `TauCeti.SmoothAlmostComplexStructure.continuous_ofComplexManifoldTangentEquiv`: it is
@@ -61,6 +67,25 @@ namespace TauCeti.SmoothAlmostComplexStructure
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
+/-- Multiplication by `i` on the real tangent space, `ofComplexManifold E M`, corresponds under
+`TangentSpace.complexToRealEquiv x` to multiplication by `Complex.I` on the holomorphic tangent
+space at `x`. -/
+theorem ofComplexManifold_complexToRealEquiv (x : M) (v : TangentSpace 𝓘(ℂ, E) x) :
+    ofComplexManifold E M x (TangentSpace.complexToRealEquiv x v) =
+      TangentSpace.complexToRealEquiv x (Complex.I • v) := by
+  rw [ofComplexManifold_apply_tangentSpace, TangentSpace.complexToRealEquiv_apply,
+    TangentSpace.complexToRealEquiv_apply, map_smul (tangentSpaceCastModel 𝓘(ℂ, E) x),
+    tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_apply]
+
+/-- Multiplication by `i` on the real tangent space, `ofComplexManifold E M`, read on the
+holomorphic tangent space through the inverse of `TangentSpace.complexToRealEquiv x`, is
+multiplication by `Complex.I`. -/
+theorem complexToRealEquiv_symm_ofComplexManifold (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
+    (TangentSpace.complexToRealEquiv x).symm (ofComplexManifold E M x v) =
+      Complex.I • (TangentSpace.complexToRealEquiv x).symm v := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, ← ofComplexManifold_complexToRealEquiv,
+    ContinuousLinearEquiv.apply_symm_apply]
+
 /-- On a complex manifold `M` modelled on `E`, the fibre at `x` of the real tangent bundle made
 complex by multiplication by `i` is the holomorphic tangent space at `x`; as a real-linear map, the
 equivalence is the inverse of `TangentSpace.complexToRealEquiv x`. -/
@@ -74,11 +99,7 @@ def ofComplexManifoldTangentEquiv (n : ℕ∞) (x : M) :
     (W := TangentSpace 𝓘(ℂ, E)) (fun x ↦ (TangentSpace.complexToRealEquiv x).symm)
     (fun x v ↦ by
       rw [ContMDiffAlmostComplexStructure.toContinuousComplexStructure_apply, toContMDiff_apply,
-        TangentSpace.complexToRealEquiv_symm_apply, TangentSpace.complexToRealEquiv_symm_apply,
-        ofComplexManifold_apply_tangentSpace, ← map_smul]
-      -- The structure gives `I • v` with `v` read in `E`, so the real cast of `v` on the right
-      -- is that vector only by definition.
-      exact congrArg _ (tangentSpaceCastModel_apply (I := 𝓘(ℝ, E)) x _))
+        complexToRealEquiv_symm_ofComplexManifold])
     x
 
 @[simp]

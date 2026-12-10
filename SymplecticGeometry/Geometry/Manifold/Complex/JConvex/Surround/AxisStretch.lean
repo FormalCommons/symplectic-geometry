@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweStretch
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Order.Monotone.InvFunOn
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Struwe's shape and the turn near the axis, read over the height
@@ -302,7 +303,7 @@ the slope `√(log (struweOverR v))` of `struweOverR` at `v` is at most `0.1087`
 `log x ≤ x - 1`. -/
 theorem deriv_struweOverR_le {v : ℝ} (hv : 0 < v) (h : struweOverR v ≤ 1.0118) :
     deriv struweOverR v ≤ 0.1087 := by
-  rw [deriv_struweOverR hv, show (0.1087 : ℝ) = √(0.1087 ^ 2) by rw [sqrt_sq (by norm_num)]]
+  rw [deriv_struweOverR hv, show (0.1087 : ℝ) = √(0.1087 ^ 2) by norm_num]
   refine sqrt_le_sqrt ?_
   have := log_le_sub_one_of_pos (zero_lt_one.trans (one_lt_struweOverR hv))
   norm_num at h ⊢

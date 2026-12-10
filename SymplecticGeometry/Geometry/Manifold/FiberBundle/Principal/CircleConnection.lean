@@ -6,16 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
+public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
+public import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
+public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.LocalPotential
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Affine
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -74,10 +74,12 @@ form of the circle. The existence of connection forms,
 
 ## Implementation notes
 
-That `d α` vanishes on vertical vectors is the case `G = Circle` of
-`TauCeti.PrincipalBundle.IsConnectionForm.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero`,
-applied to `α ξ₀` through `SymplecticGeometry.isConnectionForm_mapCoeff_iff` and
-`TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`.
+The curvature is Tau Ceti's central curvature form
+`TauCeti.PrincipalBundle.IsConnectionForm.curvaturePairing` of `α ξ₀` for the linear form
+`r ξ₀ ↦ r`, the inverse of `SymplecticGeometry.circleLieGeneratorEquiv`, which is `Ad`-invariant
+because the adjoint action of `Circle` is trivial. Its pull-back is `d α` by
+`TauCeti.PrincipalBundle.IsConnectionForm.mpullback_proj_curvaturePairing_eq_mextDerivₗ`, and it is
+closed by `TauCeti.PrincipalBundle.IsConnectionForm.isClosed_curvaturePairing`.
 
 The transformation law `IsCircleConnectionForm.mpullback_op_smul_apply` is Tau Ceti's law for a
 commutative structure group,
@@ -209,45 +211,38 @@ section Curvature
 
 variable [IB.Boundaryless]
 
-/-- The exterior derivative of a connection form is basic for the projection. -/
-theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionForm α) {n : ℕ∞ω} :
-    RoughForm.IsBasic (V := ℝ) IB (ManifoldTotalSpace.projContMDiffMap n Circle P IB (𝓡 1))
-      (mextDerivₗ (IB.prod (𝓡 1)) 1 α).val := by
-  rw [ManifoldTotalSpace.coe_projContMDiffMap]
-  exact PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
-    (fun z ↦ by rw [← SmoothForm.mextDerivₗ_mpullback, hα.mpullback_op_smul])
-    (SmoothForm.isSemibasic_iff.mpr fun x v j hv ↦ by
-      have h := (isConnectionForm_mapCoeff_iff.mpr hα)
-        |>.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero
-          GroupLieAlgebra.bracketL_apply_eq_lie v hv
-      rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-          (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _),
-        SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-        ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel] at h
-      exact (smul_eq_zero.mp h).resolve_right circleLieGenerator_ne_zero)
-
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
 smooth `2`-form on `B` whose pull-back along the projection is `d α`
-(`IsCircleConnectionForm.curvature_eq_iff`). The curvature with values in `i ℝ` of McDuff–Salamon
-is `i` times it. -/
+(`IsCircleConnectionForm.curvature_eq_iff`). It is Tau Ceti's central curvature form
+`TauCeti.PrincipalBundle.IsConnectionForm.curvaturePairing` of the `𝔤`-valued connection form
+`α ξ₀`, for the `Ad`-invariant linear form `r ξ₀ ↦ r`. The curvature with values in `i ℝ` of
+McDuff–Salamon is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
-  SmoothForm.descendedForm (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
-    (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ
+  (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing GroupLieAlgebra.bracketL_apply_eq_lie
+    (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
-    hα.curvature = SmoothForm.descendedForm
-      (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-      (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
-      (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ :=
+    hα.curvature = (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing
+      GroupLieAlgebra.bracketL_apply_eq_lie
+      (apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) :=
   (rfl)
 
 /-- The pull-back of the curvature of a connection form `α` along the projection is `d α`. -/
 theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm α) :
     SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature =
-      mextDerivₗ (IB.prod (𝓡 1)) 1 α :=
-  SmoothForm.mpullback_descendedForm
+      mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
+  have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback_proj_curvaturePairing_eq_mextDerivₗ
+    (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
+    (hL := apply_adjointContinuousLinearMap_of_isMulCommutative
+      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
+  rw [SmoothForm.mapCoeff_mapCoeff, circleLieGeneratorEquiv_symm_comp_toSpanSingleton,
+    SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
+  rw [SmoothForm.mpullback_congr _ (ManifoldTotalSpace.contMDiff_proj ∞ Circle P IB (𝓡 1))
+    (ManifoldTotalSpace.coe_projContMDiffMap ..)]
+  exact h
 
 /-- The curvature of a connection form `α` is the only `2`-form on the base whose pull-back along
 the projection is `d α`. -/
@@ -256,14 +251,15 @@ theorem IsCircleConnectionForm.curvature_eq_iff (hα : IsCircleConnectionForm α
     hα.curvature = β ↔
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff β =
-      mextDerivₗ (IB.prod (𝓡 1)) 1 α :=
-  eq_comm.trans SmoothForm.eq_descendedForm_iff
+      mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
+  rw [← hα.mpullback_curvature,
+    (ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1)).eq_iff, eq_comm]
 
 /-- The curvature of a connection form is closed. -/
 theorem IsCircleConnectionForm.isClosed_curvature (hα : IsCircleConnectionForm α) :
     hα.curvature.IsClosed := by
-  rw [curvature_def, SmoothForm.isClosed_descendedForm_iff]
-  exact SmoothForm.isClosed_mextDerivₗ α
+  rw [curvature_def]
+  exact IsConnectionForm.isClosed_curvaturePairing _
 
 /-- A `2`-form on the base is closed if a nonzero multiple of it is the curvature of a connection
 form. -/
@@ -304,9 +300,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
   -- `r ↦ r ξ₀` is `circleLieGeneratorEquiv`, whose inverse `L` is a left inverse of it.
   set L := (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
-  have hL' : L.comp (ContinuousLinearMap.toSpanSingleton ℝ
-      circleLieGeneratorModel) = ContinuousLinearMap.id ℝ ℝ := by
-    rw [← coe_circleLieGeneratorEquiv, ContinuousLinearEquiv.coe_symm_comp_coe]
+  have hL' := circleLieGeneratorEquiv_symm_comp_toSpanSingleton
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
   refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩
@@ -417,16 +411,15 @@ theorem IsCircleConnectionForm.apply_eq_mpullback_add_mpullback (hα : IsCircleC
   rw [hid, mpullback_id, mpullback_comp_at hpd hsd] at h
   rw [h, add_comm]
 
-/-- **Change of local section.** Let `σ` be a section of `P` that is smooth on an open set `U` of
-the base, and `τ` a section differentiable at `x ∈ U`, both read as maps into the charted total
-space. At `x`, the pull-back of a connection form `α` along `τ` is its pull-back along `σ` plus the
-pull-back of the angular form `dθ` of the circle along the transition `g = σ⁻¹ τ`, the map with
-`τ = σ • g` (`TauCeti.PrincipalBundle.division`): `τ^* α = σ^* α + g^* dθ`. -/
+/-- **Change of local section.** Let `σ` and `τ` be sections of `P`, both read as maps into the
+charted total space and differentiable at `x`. At `x`, the pull-back of a connection form `α` along
+`τ` is its pull-back along `σ` plus the pull-back of the angular form `dθ` of the circle along the
+transition `g = σ⁻¹ τ`, the map with `τ = σ • g` (`TauCeti.PrincipalBundle.division`):
+`τ^* α = σ^* α + g^* dθ`. -/
 theorem IsCircleConnectionForm.mpullback_apply_eq_mpullback_division_add
-    (hα : IsCircleConnectionForm α) {σ τ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
-    (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
-      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
-    {x : B} (hx : x ∈ U)
+    (hα : IsCircleConnectionForm α) {σ τ : ∀ b, P b} {x : B}
+    (hσ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) x)
     (hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩) x) :
     TauCeti.mpullback IB (IB.prod (𝓡 1))
@@ -435,40 +428,26 @@ theorem IsCircleConnectionForm.mpullback_apply_eq_mpullback_division_add
           circleAngularForm x +
         TauCeti.mpullback IB (IB.prod (𝓡 1))
           (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) α.val x := by
-  have hσc : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U :=
-    ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph hσ
-  set t := fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩
-  set θ := (PrincipalBundle.trivializationOfSection σ hU hσc).manifoldSnd with hθdef
-  -- Along `τ`, the fibre coordinate of the trivialization of `σ` is the transition `σ⁻¹ τ`.
-  have hθt : θ ∘ t = fun b ↦ PrincipalBundle.division Circle (σ b) (τ b) :=
-    funext fun b ↦ by
-      simp only [hθdef, t, Function.comp_apply, Trivialization.manifoldSnd_homeomorph,
-        PrincipalBundle.trivializationOfSection_apply]
-  have hxt : ((ManifoldTotalSpace.homeomorph Circle P).symm (t x)).proj ∈ U := by
-    simpa [t] using hx
-  have hg : MDifferentiableAt IB (𝓡 1) (fun b ↦ PrincipalBundle.division Circle (σ b) (τ b)) x :=
-    hθt ▸ ((PrincipalBundle.contMDiffAt_snd_trivializationOfSection hσ hxt).mdifferentiableAt
-      (by simp)).comp x hτ
   -- `τ` is `σ` acted on by the transition `σ⁻¹ τ`.
-  have hts : t = fun b ↦ op (PrincipalBundle.division Circle (σ b) (τ b)) •
-      ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩ :=
+  have hts : (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, τ b⟩) =
+      fun b ↦ op (PrincipalBundle.division Circle (σ b) (τ b)) •
+        ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩ :=
     funext fun b ↦ by
-      simp only [t, ManifoldTotalSpace.smul_homeomorph, PrincipalBundle.smul_division]
-  rw [hts, hα.mpullback_op_smul_apply
-    ((hσ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) hg, add_comm]
+      simp only [ManifoldTotalSpace.smul_homeomorph, PrincipalBundle.smul_division]
+  rw [hts, hα.mpullback_op_smul_apply hσ (hσ.division hτ), add_comm]
 
-/-- **Change of local section by a real phase.** Let `σ` be a section of `P` that is smooth on an
-open set `U` of the base, read as a map into the charted total space, and `f : B → ℝ` a function
-that is `C¹` at `x ∈ U`. At `x`, the pull-back of a connection form `α` along the section
-`τ = σ • exp (f i)` is its pull-back along `σ` plus `df`: `τ^* α = df + σ^* α`.
+/-- **Change of local section by a real phase.** Let `σ` be a section of `P`, read as a map into
+the charted total space, and `f : B → ℝ` a function, both `C¹` at a point `x` of the base. At `x`,
+the pull-back of a connection form `α` along the section `τ = σ • exp (f i)` is its pull-back
+along `σ` plus `df`: `τ^* α = df + σ^* α`.
 
-The section `τ` is smooth wherever `σ` and `f` are (`ContMDiffOn.totalSpaceMk_smul`), and the
+The section `τ` is `C¹` at `x` as `σ` and `f` are (`ContMDiffAt.totalSpaceMk_smul`), and the
 transition from `σ` to `τ` is `exp (f i)` (`TauCeti.PrincipalBundle.division_eq_iff`). -/
 theorem IsCircleConnectionForm.mpullback_apply_op_circleExp_smul_eq_mextDeriv_add
-    (hα : IsCircleConnectionForm α) {σ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
-    (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
-      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
-    {f : B → ℝ} {x : B} (hx : x ∈ U) (hf : ContMDiffAt IB 𝓘(ℝ) 1 f x) :
+    (hα : IsCircleConnectionForm α) {σ : ∀ b, P b} {x : B}
+    (hσ : ContMDiffAt IB (IB.prod (𝓡 1)) 1
+      (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) x)
+    {f : B → ℝ} (hf : ContMDiffAt IB 𝓘(ℝ) 1 f x) :
     TauCeti.mpullback IB (IB.prod (𝓡 1))
         (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, op (Circle.exp (f b)) • σ b⟩) α.val
           x =
@@ -477,12 +456,12 @@ theorem IsCircleConnectionForm.mpullback_apply_op_circleExp_smul_eq_mextDeriv_ad
           (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) α.val x := by
   have hτ : ContMDiffAt IB (IB.prod (𝓡 1)) 1
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, op (Circle.exp (f b)) • σ b⟩) x :=
-    ((hσ.contMDiffAt (hU.mem_nhds hx)).of_le (by simp)).totalSpaceMk_smul
-      (contMDiff_circleExp.contMDiffAt.comp x hf)
+    hσ.totalSpaceMk_smul (contMDiff_circleExp.contMDiffAt.comp x hf)
   have hdiv : (fun b ↦ PrincipalBundle.division Circle (σ b) (op (Circle.exp (f b)) • σ b)) =
       fun b ↦ Circle.exp (f b) :=
     funext fun _ ↦ PrincipalBundle.division_eq_iff.mpr rfl
-  rw [hα.mpullback_apply_eq_mpullback_division_add hU hσ hx (hτ.mdifferentiableAt one_ne_zero),
+  rw [hα.mpullback_apply_eq_mpullback_division_add
+      (hσ.mdifferentiableAt one_ne_zero) (hτ.mdifferentiableAt one_ne_zero),
     hdiv, mpullback_circleExp_comp_circleAngularForm_apply (hf.mdifferentiableAt one_ne_zero)]
 
 /-- **The curvature in a local section.** At a point `x` near which a section `σ` of `P` is

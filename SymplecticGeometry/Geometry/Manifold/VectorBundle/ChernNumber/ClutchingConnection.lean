@@ -180,7 +180,8 @@ private theorem mpullback_apply_eq_add_of_collar
     obtain ⟨z', hz', rfl⟩ := hy
     obtain ⟨hz'0, hz'1⟩ := mem_annulus.1 hz'
     exact PrincipalBundle.division_eq_iff.2 (hrel z' hz'0 hz'1).symm
-  rw [hα.mpullback_apply_eq_mpullback_division_add hrange hσ (mem_range_self z)
+  rw [hα.mpullback_apply_eq_mpullback_division_add
+      ((hσ.contMDiffAt (hrange.mem_nhds (mem_range_self z))).mdifferentiableAt (by simp))
       (hσout.mdifferentiableAt (by simp)),
     mpullback_circleAngularForm_eq_of_eventuallyEq_phase_zpow φ hcoord
       (mem_range_self z) (by rwa [CoordinateDisc.coord_apply]) hDk

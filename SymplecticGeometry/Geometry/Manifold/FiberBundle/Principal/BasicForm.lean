@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Descent
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorField
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
@@ -26,11 +25,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 
 Let `P` be a smooth principal `G`-bundle over `B`, with charted total space
 `TauCeti.ManifoldTotalSpace G P` and projection `π`. The projection is invariant under the right
-action of `G`, so a form pulled back from `B` is invariant. Conversely, a form on the total space
-that is invariant under the action and vanishes as soon as one of its arguments is vertical is
-basic for `π` (`TauCeti.RoughForm.IsBasic`), hence a pull-back from `B` when Tau Ceti's descent
-applies: the points of a fibre are related by the action
-(`TauCeti.PrincipalBundle.exists_op_smul_eq_of_proj_eq`).
+action of `G`, so a form pulled back from `B` is invariant. The converse, that an invariant form
+vanishing on vertical vectors is basic for `π`, is Tau Ceti's
+`TauCeti.PrincipalBundle.isBasic_proj_of_mpullback_eq`. This file also computes Lie derivatives of
+invariant and equivariant forms along fundamental vector fields.
 
 ## Main results
 
@@ -39,10 +37,6 @@ applies: the points of a fibre are related by the action
   are invariant under the action.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
   invariant under the action.
-* `TauCeti.PrincipalBundle.isBasic_of_mpullback_op_smul`: an invariant form that is semibasic
-  for the projection (`TauCeti.RoughForm.IsSemibasic`), that is, vanishes on
-  vertical vectors, is basic for the projection. It is Tau Ceti's
-  `TauCeti.RoughForm.isBasic_of_mpullback_eq` for the right translations of a principal bundle.
 * `TauCeti.PrincipalBundle.hasDerivAt_mpullback_op_mulInvariantExp_smul`: the Lie derivative of a
   form differentiable at a point along the fundamental vector field of `ξ` is the velocity at `0`
   of its pull-backs along `y ↦ y • exp (t ξ)`.
@@ -149,24 +143,6 @@ theorem mpullback_op_smul_mpullback_proj {F : Type*} [NormedAddCommGroup F] [Nor
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a := by
   simp only [SmoothForm.mpullback_mpullback, ManifoldTotalSpace.coe_projContMDiffMap,
     proj_comp_op_smul]
-
-/-- **Invariant semibasic forms are basic.** On a smooth principal bundle, a smooth form that is
-invariant under the right action of `G` and semibasic for the projection, that is, vanishes as
-soon as one of its arguments is vertical, is basic for the projection. -/
-theorem isBasic_of_mpullback_op_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {k : ℕ} {β : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) F k}
-    (hβ : ∀ g : G, SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ op g • x)
-      (contMDiff_const_smul (op g)) β = β)
-    (hvert : RoughForm.IsSemibasic (F := F) IB (ManifoldTotalSpace.proj G P) β.val) :
-    RoughForm.IsBasic (V := F) IB (ManifoldTotalSpace.proj G P) β.val := by
-  refine RoughForm.isBasic_of_mpullback_eq
-    (σ := fun (g : G) (x : ManifoldTotalSpace G P) ↦ op g • x)
-    (ManifoldTotalSpace.mdifferentiableAt_proj (IB := IB) (IF := IG))
-    (fun g ↦ (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp))
-    proj_comp_op_smul
-    (fun x y hxy ↦ Or.inr (exists_op_smul_eq_of_proj_eq hxy))
-    (RoughForm.isSemibasic_iff.mp hvert) fun g ↦ ?_
-  rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul (op g)), hβ]
 
 end Basic
 

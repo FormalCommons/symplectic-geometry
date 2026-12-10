@@ -18,8 +18,7 @@ The mathematics is McDuff–Salamon [McDuffSalamon2017], §2.6: Theorem 2.6.3
 and Exercise 2.6.2 (first milestone), Proposition 2.6.4 (second milestone)
 and Proposition 2.6.7 (third milestone). All Tau Ceti and Mathlib names below
 were checked against Tau Ceti `v4.37.0-rc1` and its Mathlib, the versions
-pinned when this file was written; `lakefile.toml` pins Tau Ceti
-`c9d170eed5a8` now. Tau Ceti
+pinned when this file was written. Tau Ceti
 paths are relative to `.lake/packages/TauCeti/TauCeti/`, and the library's
 paths to `SymplecticGeometry/`.
 
@@ -962,20 +961,22 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   `WithTop ℕ∞` of the design's regularity `n : ℕ∞`, never at the analytic
   order, since `smoothTransition` is smooth but not analytic. That the path
   stays tame, and compatible when `J` is, are Tau
-  Ceti's linear lemmas behind `SmoothTwoForm.Compatible.tames_cayleyPath` and
-  `compatible_cayleyPath` (`.../AlmostComplex/CayleyPath.lean`), which this
-  generalizes. In `Contractible.lean` the smoothness on `univ ×ˢ O` is
-  `ContMDiffComplexStructure.contMDiffOn_cayleyPathFormula` (with the time
-  through `smoothTransition`), the membership of the values of a tame `J` is
+  Ceti's `Bundle.ContinuousComplexStructure.tames_cayleyPath` and
+  `compatible_cayleyPath` (`TauCeti/Topology/VectorBundle/Complex/Cayley.lean`).
+  In `Contractible.lean` the smoothness on `univ ×ˢ O` is
+  `contMDiffOn_cayleyPathFormula_of_contMDiffOn` with reference `J₀` (and the
+  time through `smoothTransition`), the membership of the values of a tame `J` is
   `ContMDiffTwoForm.Compatible.mem_cayleyPathDomain`, and the structures on
-  the path are `ContMDiffTwoForm.Compatible.cayleyPath h₀ h t`, the bundle
-  form of Tau Ceti's `SmoothTwoForm.Compatible.cayleyPath`, with
-  `cayleyPath_apply`, `exists_almostComplexStructureAt_cayleyPath`,
+  the path are `ContMDiffTwoForm.Compatible.cayleyPath h₀ h t`, Tau Ceti's
+  `Bundle.ContinuousComplexStructure.cayleyPath`, `Cⁿ` by its
+  `contMDiff_cayleyPath_apply`, with
+  `cayleyPath_apply`,
   `tames_cayleyPath`, `compatible_cayleyPath`, `cayleyPath_of_nonpos`,
   `cayleyPath_of_one_le` and `continuous_cayleyPath` (joint continuity in the
   time and the tame structure, from `continuous_fiberwiseMap`); the
-  contraction is the path at time `1 - t`. The endpoints use part 9's
-  `cayleyPathFormula_zero` and `cayleyPathFormula_one`.
+  contraction is the path at time `1 - t`. The endpoints are Tau Ceti's
+  `ContinuousComplexStructure.cayleyPath_of_nonpos`, `cayleyPath_of_one_le`
+  and `cayleyPath_self`.
   Results: `ContMDiffTwoForm.IsNondegenerate.contractibleSpace_tames`
   and `contractibleSpace_compatible` (`ContractibleSpace {J // ω.Tames J}`,
   resp. `Compatible`, for every covering frame system).
@@ -1218,8 +1219,7 @@ continuity is `continuous_fiberwiseMap`; that one is Tau Ceti's
   continuity for a reference `A` that is `Cⁿ` on an open set `W` are
   `contMDiffOn_cayleyPathFormula_of_contMDiffOn` and
   `continuous_fiberwiseMap_cayleyPathFormula`, which give, with `W = univ`,
-  `contMDiffOn_cayleyPathFormula` and `Compatible.continuous_cayleyPath`
-  too. Then come `mk_mem_polarEndDomain_inter_cayleyPathDomain`,
+  `Compatible.continuous_cayleyPath` too. Then come `mk_mem_polarEndDomain_inter_cayleyPathDomain`,
   `continuous_cayleyPath_polarComplexStructure` and the homotopy
   `homotopic_polarComplexStructure_compatibleForm` from
   $J\mapsto J_{g_1,\omega_{g_0,J}}$ to the identity.

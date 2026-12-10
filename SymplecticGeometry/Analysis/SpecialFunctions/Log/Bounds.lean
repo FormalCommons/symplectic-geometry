@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.SpecialFunctions.Log.Bounds
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Bounds on the logarithm for Struwe's shapes
@@ -131,8 +132,7 @@ theorem one_lt_and_log_pos_and_two_le_mul_sqrt_log {d K : ℝ} (hd : 0 < d)
   have hlog₀ : 0 < log K := (by positivity : (0 : ℝ) < 4 / d ^ 2).trans_le hlog
   refine ⟨(one_lt_exp_iff.2 (by positivity : (0 : ℝ) < 4 / d ^ 2)).trans_le hK, hlog₀, ?_⟩
   have h4 : √(4 / d ^ 2) = 2 / d := by
-    rw [sqrt_div' _ (by positivity), show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num),
-      sqrt_sq hd.le]
+    rw [sqrt_div' _ (by positivity), show √(4 : ℝ) = 2 by norm_num, sqrt_sq hd.le]
   have := sqrt_le_sqrt hlog
   rw [h4, div_le_iff₀ hd] at this
   linarith

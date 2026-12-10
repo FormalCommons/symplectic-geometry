@@ -203,7 +203,7 @@ theorem IsCircleConnectionForm.exists_mpullback_symm_mpullback_eq_stdConnectionF
   rw [mpullback_apply_congr (η := mextDeriv (RoughForm.ofFunction I fun x ↦ θ (χ x)) +
       mpullback I (I.prod (𝓡 1)) t₀ α.val)
       (hα.mpullback_apply_op_circleExp_smul_eq_mextDeriv_add (x := χ.symm.toPartialEquiv z)
-        hU hτ₀ ⟨z, hz, rfl⟩ (hθχz.of_le (by simp))),
+        ((ht₀ hz).of_le (by simp)) (hθχz.of_le (by simp))),
     map_add, Pi.add_apply, mpullback_mextDeriv_ofFunction_apply
       ((hχs hz').mdifferentiableAt (by simp)) (hθχz.mdifferentiableAt (by simp)),
     add_comm, ← hθβ z hz]

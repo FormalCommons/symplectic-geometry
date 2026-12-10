@@ -397,8 +397,7 @@ theorem fderiv_frameChange_apply (hα : IsCircleConnectionForm α) {k : ℕ} (hk
     D.mfderiv_chart_symm_chartTransition hws v
   -- The change of section: `σ_x^* α = g^* dθ + σ_y^* α` at `p`.
   have hA := congrArg (· ![u]) (hα.mpullback_apply_eq_mpullback_division_add
-    (D.isOpen_image_symm_ball hk y le_rfl) (D.contMDiffOn_frame hk y) hpy
-    (hFx.mdifferentiableAt (by simp)))
+    (hFy.mdifferentiableAt (by simp)) (hFx.mdifferentiableAt (by simp)))
   simp only [add_apply] at hA
   -- The model forms in the two charts.
   have hmy := D.connectionForm_eq_model hk y w hwB v

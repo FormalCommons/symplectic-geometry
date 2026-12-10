@@ -240,6 +240,22 @@ theorem Compatible.compatibleAt (h : ω.Compatible J) (x : M) :
     (h.isNondegenerate.symplecticFormAt x).Compatible (J.almostComplexStructureAt x) :=
   h.isNondegenerate.compatible_iff.1 h x
 
+/-- A compatible pair is a linear compatible pair on every fibre, for the underlying continuous
+complex structure `J.toContinuousComplexStructure`. -/
+theorem Compatible.compatibleAt_toContinuousComplexStructure (h : ω.Compatible J) (x : M) :
+    (h.isNondegenerate.symplecticFormAt x).Compatible
+      (J.toContinuousComplexStructure.almostComplexStructureAt x) := by
+  rw [ContMDiffComplexStructure.toContinuousComplexStructure_almostComplexStructureAt]
+  exact h.compatibleAt x
+
+/-- For a nondegenerate form, a tame pair is a linear tame pair on every fibre, for the underlying
+continuous complex structure `J.toContinuousComplexStructure`. -/
+theorem IsNondegenerate.tamesAt_toContinuousComplexStructure (hω : ω.IsNondegenerate)
+    (h : ω.Tames J) (x : M) :
+    (hω.symplecticFormAt x).Tames (J.toContinuousComplexStructure.almostComplexStructureAt x) := by
+  rw [ContMDiffComplexStructure.toContinuousComplexStructure_almostComplexStructureAt]
+  exact hω.tames_iff.1 h x
+
 /-! ### Convexity -/
 
 /-- The two-forms that tame a fixed complex structure form a convex set. -/

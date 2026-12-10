@@ -935,9 +935,9 @@ chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Cross/Basic.lean`
 
 The cross product of local orientations:
-`SymplecticGeometry.localHomologyCross`, the cross product of the pairs
-`(X, X ∖ {x})` and `(Y, Y ∖ {y})` read in the local homology of `X × Y` at
-`(x, y)` with the coefficients multiplied by `ModuleCat.uliftTensorSelfIso ℤ`;
+`SymplecticGeometry.localHomologyCross`, Tau Ceti's local cross product
+`TauCeti.localHomologyCross` along `{x}` and `{y}`, restricted to the local
+homology of `X × Y` at `(x, y)`;
 `SymplecticGeometry.isLocalOrientation_localHomologyCross`, that it carries local
 orientations of vector spaces to a local orientation; and
 `TauCeti.LocalOrientation.cross`, with `cross_neg_left`, `cross_neg_right`,

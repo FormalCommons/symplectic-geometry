@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
-public import TauCeti.AlgebraicTopology.Cohomology.Excision
+public import TauCeti.Topology.VectorBundle.Thom.Tube.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 
 /-!
@@ -16,33 +16,33 @@ public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 Let `f : Z → X` be a smooth embedding of boundaryless manifolds with closed range, `X` Hausdorff
 and second countable, and let `ν` be its normal bundle, with model fibre `P`. A tube `Φ` of `f`, a
 diffeomorphism of the total space of `ν` onto an open set `W ⊆ X` equal to `f` on the zero
-section, is injective, so it carries the nonzero vectors exactly onto `W ∖ f(Z)`: it is an
-isomorphism of pairs `(ν, ν ∖ 0) ≅ (W, W ∖ f(Z))` (`TauCeti.SmoothEmbedding.tubePairIso`). Since
-`f(Z)` is closed and lies in the open set `W`, excision identifies
-`Hⁿ(X, X ∖ f(Z)) ≅ Hⁿ(W, W ∖ f(Z))` (Tau Ceti's
-`TopPair.isIso_singularCohomologyMap_excisionMap_of_isClosed_subset`).
+section, is an open embedding `ν → X` (`tubeMap`) that is `f` on the zero section. Tau Ceti's
+tube API in `TauCeti/Topology/VectorBundle/Thom/Tube/Basic.lean` applies to it: pulling back along
+its map of pairs `TauCeti.tubePairMap` is an isomorphism
+`TauCeti.tubeCohomologyIso : Hⁿ(X, X ∖ f(Z)) ≅ Hⁿ(ν, ν ∖ 0)`, by excision, and
+`TauCeti.tubeExtension` is its inverse followed by the map to `Hⁿ(X)`.
 
 Through the normalized tube with image in `X` that `exists_isNormalizedTube_subset` gives, a
 relative class `u ∈ Hⁿ(ν, ν ∖ 0)` therefore defines a class
 `TauCeti.SmoothEmbedding.relDualClassOf f hn hdim hf u ∈ Hⁿ(X, X ∖ f(Z))`, and its image
-`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`. They are linear in `u`. For an orientation `o` of `ν` and
-the canonical Thom class `o.canonicalThomClass hr` of
+`dualClassOf f hn hdim hf u ∈ Hⁿ(X)`, its tubular extension. They are linear in `u`. For an
+orientation `o` of `ν` and the canonical Thom class `o.canonicalThomClass hr` of
 `SymplecticGeometry/Topology/VectorBundle/Orientation/ThomClass.lean`, with coefficients
 `ULift ℤ`, these are `relDualClass f hn hdim hf o hr` and the *dual class*
 `dualClass f hn hdim hf o hr ∈ Hʳ(X; ℤ)` of the oriented submanifold, `r` its codimension.
 
-The dual class vanishes on `X ∖ f(Z)` (`dualClassOf_restrict_compl`, from the exact sequence of
-the pair), and its pull-back along `f` is the Euler class of `u` (`dualClassOf_restrict`), since
-the tube restricted to the zero section is `f`. For the canonical Thom class in positive rank this
-is the Euler class `o.eulerClass` of the oriented normal bundle
-(`dualClass_restrict_eq_eulerClass`). Reversing the orientation negates the dual class
-(`dualClass_neg`).
+The dual class vanishes on `X ∖ f(Z)` (`dualClassOf_restrict_compl`), and its pull-back along `f`
+is the Euler class of `u` (`dualClassOf_restrict`): these are Tau Ceti's
+`TauCeti.singularCohomologyMap_map_tubeExtension` and `TauCeti.singularCohomologyMap_tubeExtension`.
+For the canonical Thom class in positive rank this is the Euler class `o.eulerClass` of the
+oriented normal bundle (`dualClass_restrict_eq_eulerClass`). Reversing the orientation negates the
+dual class (`dualClass_neg`).
 
 The class is defined through one chosen normalized tube, which
-`exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf` records. For `u` in the
+`exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf` records. For `u` in the
 degree `r = finrank ℝ P` of the rank, with coefficients `R, M : ModuleCat k` and `R` projective
 over `k`, it does not depend on the choice of tube: `relDualClassOf_eq_of_isNormalizedTube`, in
-`DualClass/Slice.lean`, where `singularCohomologyMap_excisionMap_relDualClassOf` states that
+`DualClass/Slice.lean`, where `singularCohomologyMap_tubePairMap_relDualClassOf` states that
 property for every normalized tube.
 
 ## Main definitions
@@ -149,37 +149,6 @@ theorem tubePairIso_inv_fst_apply (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ :
   exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of W)
     (B := Subtype.val ⁻¹' (range f)ᶜ) _ _ y
 
-/-- The pair isomorphism of a tube, followed by excision, sends a vector `v` to `Φ v` in `X`. -/
-theorem tubePairIso_hom_fst_comp_excisionMap_fst_apply (f : SmoothEmbedding I J ∞ Z X)
-    (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
-    {W : TopologicalSpace.Opens X}
-    (Φ : letI := f.normalSpaceFiberBundle hn hdim
-      TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-    (hΦ : letI := f.normalSpaceFiberBundle hn hdim
-      ∀ x, (Φ (zeroSection P _ x) : X) = f x)
-          (v : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    TopPair.Hom.fst (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ)
-      (TopPair.Hom.fst (f.tubePairIso hn hdim Φ hΦ).hom v) = (Φ v : X) :=
-  (TopPair.excisionMap_fst_apply _ _ _).trans
-    (congrArg Subtype.val (tubePairIso_hom_fst_apply f hn hdim Φ hΦ v))
-
-/-- On total spaces, the pair isomorphism of a tube followed by excision is the tube, read as a
-map to `X`. -/
-theorem tubePairIso_hom_fst_comp_excisionMap_fst (f : SmoothEmbedding I J ∞ Z X)
-    (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
-    {W : TopologicalSpace.Opens X}
-    (Φ : letI := f.normalSpaceFiberBundle hn hdim
-      TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-    (hΦ : letI := f.normalSpaceFiberBundle hn hdim
-      ∀ x, (Φ (zeroSection P _ x) : X) = f x) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    TopPair.Hom.fst (f.tubePairIso hn hdim Φ hΦ).hom ≫
-        TopPair.Hom.fst (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) =
-      TopCat.ofHom (f.tubeMap hn hdim Φ) :=
-  TopCat.ext fun v ↦ (tubePairIso_hom_fst_comp_excisionMap_fst_apply f hn hdim Φ hΦ v).trans
-    (f.tubeMap_apply hn hdim Φ v).symm
-
 end TubePair
 
 section DualClassOf
@@ -188,56 +157,29 @@ variable {C : Type u} [Category.{v} C] [Limits.HasCoproducts.{w} C] [Abelian C] 
   {k : Type*} [Ring k] [Linear k C] {M : C}
   [I.Boundaryless] [J.Boundaryless] [T2Space X] [SecondCountableTopology X]
 
-variable (R k M) in
-/-- The map `Hⁿ(ν, ν ∖ 0) ⟶ Hⁿ(X, X ∖ f(Z))` through the chosen normalized tube and excision. -/
-private def relDualClassHom (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
-    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) (n : ℕ) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M n ⟶
-      (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomology R k M n :=
-  let := f.normalSpaceFiberBundle hn hdim
-  let h := f.exists_isNormalizedTube_subset (P := P) hdim isOpen_univ (subset_univ _)
-  let hΦ := h.choose_spec.2.choose_spec
-  haveI := TopPair.isIso_singularCohomologyMap_excisionMap_of_isClosed_subset R k M
-    (X := TopCat.of X) (U := (h.choose : Set X)) h.choose.isOpen hf
-    (range_subset_of_apply_zeroSection f hn hdim _ hΦ.apply_zeroSection) n
-  TopPair.singularCohomologyMap (f.tubePairIso hn hdim _ hΦ.apply_zeroSection).inv n ≫
-    inv (TopPair.singularCohomologyMap
-      (TopPair.excisionMap (X := TopCat.of X) (h.choose : Set X) (range f)ᶜ) n)
-
-/-- The map `relDualClassHom` inverts excision after the pair isomorphism of a normalized tube. -/
-private theorem exists_relDualClassHom (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
-    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    ∃ (W : TopologicalSpace.Opens X)
-      (Φ : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-      (hΦ : f.IsNormalizedTube hn hdim Φ), ∀ n,
-        relDualClassHom R k M f hn hdim hf n ≫ TopPair.singularCohomologyMap
-            (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) n =
-          TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv n := by
-  let := f.normalSpaceFiberBundle hn hdim
-  let h := f.exists_isNormalizedTube_subset (P := P) hdim isOpen_univ (subset_univ _)
-  refine ⟨h.choose, h.choose_spec.2.choose, h.choose_spec.2.choose_spec, fun n ↦ ?_⟩
-  rw [relDualClassHom, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-
 /-- **The relative class of a submanifold given by a class of its normal bundle.** For a smooth
 embedding `f : Z → X` with closed range and a relative class `u ∈ Hⁿ(ν, ν ∖ 0)` of the Thom pair
-of its normal bundle, the class of `Hⁿ(X, X ∖ f(Z))` that corresponds to `u` under the pair
-isomorphism `tubePairIso` of a normalized tube onto an open set `W` and the excision isomorphism
-`Hⁿ(X, X ∖ f(Z)) ≅ Hⁿ(W, W ∖ f(Z))`. The tube is one that `exists_isNormalizedTube_subset`
-gives; `exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf` states the
-property of it that the definition uses. -/
+of its normal bundle, the class of `Hⁿ(X, X ∖ f(Z))` that pulls back to `u` along the map of
+pairs `TauCeti.tubePairMap` of a normalized tube `Φ` (read as a map into `X` by `tubeMap`): the
+image of `u` under the inverse of Tau Ceti's excision isomorphism `TauCeti.tubeCohomologyIso`.
+The tube is one that `exists_isNormalizedTube_subset` gives;
+`exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf` states the property of
+it that the definition uses. -/
 def relDualClassOf (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {n : ℕ}
     (u : letI := f.normalSpaceFiberBundle hn hdim
       (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M n) :
     (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomology R k M n :=
-  relDualClassHom R k M f hn hdim hf n u
+  let := f.normalSpaceFiberBundle hn hdim
+  let h := f.exists_isNormalizedTube_subset (P := P) hdim isOpen_univ (subset_univ _)
+  (tubeCohomologyIso R k M P _ (f.isOpenEmbedding_tubeMap hn hdim h.choose_spec.2.choose)
+    (f := ⟨f, f.isEmbedding.continuous⟩)
+    (f.tubeMap_zeroSection hn hdim _ h.choose_spec.2.choose_spec.apply_zeroSection) hf n).inv u
 
-/-- The relative class `relDualClassOf f hn hdim hf u` is defined through a normalized tube `Φ`
-onto an open set `W`: restricted to `(W, W ∖ f(Z))` by excision, it is the image of `u` under the
-pair isomorphism of `Φ`. -/
-theorem exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf
+/-- The relative class `relDualClassOf f hn hdim hf u` is defined through a normalized tube `Φ`:
+its pull-back along the map of pairs `TauCeti.tubePairMap` of `Φ`, read as a map into `X`, is
+`u`. -/
+theorem exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf
     (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) :
     letI := f.normalSpaceFiberBundle hn hdim
@@ -246,11 +188,15 @@ theorem exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf
       (hΦ : f.IsNormalizedTube hn hdim Φ), ∀ (n : ℕ)
         (u : (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M n),
         TopPair.singularCohomologyMap
-            (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) n
-            (f.relDualClassOf hn hdim hf u) =
-          TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv n u := by
-  obtain ⟨W, Φ, hΦ, h⟩ := exists_relDualClassHom (R := R) (k := k) (M := M) f hn hdim hf
-  exact ⟨W, Φ, hΦ, fun n u ↦ by rw [relDualClassOf, ← ConcreteCategory.comp_apply, h]⟩
+            (tubePairMap P _ (f.tubeMap hn hdim Φ) (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+              (f := ⟨f, f.isEmbedding.continuous⟩)
+              (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)) n
+            (f.relDualClassOf hn hdim hf u) = u := by
+  let := f.normalSpaceFiberBundle hn hdim
+  let h := f.exists_isNormalizedTube_subset (P := P) hdim isOpen_univ (subset_univ _)
+  refine ⟨h.choose, h.choose_spec.2.choose, h.choose_spec.2.choose_spec, fun n u ↦ ?_⟩
+  rw [relDualClassOf, ← tubeCohomologyIso_hom]
+  exact Iso.inv_hom_id_apply _ u
 
 /-- **Relative classes of `X` are classes of the normal bundle**: in every degree `n`, the map
 `u ↦ relDualClassOf f hn hdim hf u` from `Hⁿ(ν, ν ∖ 0)`, the cohomology of the Thom pair of the
@@ -259,25 +205,8 @@ theorem bijective_relDualClassOf (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : 
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) (n : ℕ) :
     letI := f.normalSpaceFiberBundle hn hdim
     Function.Bijective fun u : (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)
-        ).singularCohomology R k M n ↦ f.relDualClassOf hn hdim hf u := by
-  let := f.normalSpaceFiberBundle hn hdim
-  obtain ⟨W, Φ, hΦ, h⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf (R := R) (k := k)
-      (M := M) f hn hdim hf
-  refine ⟨fun u u' huu' ↦ ?_, fun c ↦ ?_⟩
-  · have := congrArg (TopPair.singularCohomologyMap
-      (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom n) (congrArg (TopPair.singularCohomologyMap
-        (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) n) huu')
-    simpa only [h, ← TopPair.singularCohomologyMap_comp_apply, Iso.hom_inv_id,
-      TopPair.singularCohomologyMap_id, CategoryTheory.id_apply] using this
-  refine ⟨TopPair.singularCohomologyMap (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom n
-    (TopPair.singularCohomologyMap
-      (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ) n c), ?_⟩
-  refine TopPair.injective_singularCohomologyMap_excisionMap_of_isClosed_subset (R := R)
-    (k := k) (M := M) (X := TopCat.of X) W.isOpen hf
-    (range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection) n ?_
-  rw [h, ← TopPair.singularCohomologyMap_comp_apply, Iso.inv_hom_id,
-    TopPair.singularCohomologyMap_id, CategoryTheory.id_apply]
+        ).singularCohomology R k M n ↦ f.relDualClassOf hn hdim hf u :=
+  ConcreteCategory.bijective_of_isIso _
 
 /-- The relative class of the zero class is zero. -/
 @[simp]
@@ -333,17 +262,22 @@ theorem relDualClassOf_singularCohomologyLinearCongr {L₁ L₂ : Linear k C} (e
   subst e
   simp only [TopPair.singularCohomologyLinearCongr_refl, LinearEquiv.refl_apply]
 
-/-- **The absolute class of a submanifold given by a class of its normal bundle**: the image in
-`Hⁿ(X)` of the relative class `relDualClassOf f hn hdim hf u ∈ Hⁿ(X, X ∖ f(Z))`. -/
+/-- **The absolute class of a submanifold given by a class of its normal bundle**: the image of
+`u` under Tau Ceti's tubular extension `TauCeti.tubeExtension` along the normalized tube that
+defines `relDualClassOf f hn hdim hf u`, that is, the image in `Hⁿ(X)` of that relative class
+(`dualClassOf_def`). -/
 def dualClassOf (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {n : ℕ}
     (u : letI := f.normalSpaceFiberBundle hn hdim
       (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M n) :
     (TopCat.of X).singularCohomology R k M n :=
-  (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyπ R k M n
-    (f.relDualClassOf hn hdim hf u)
+  let := f.normalSpaceFiberBundle hn hdim
+  let h := f.exists_isNormalizedTube_subset (P := P) hdim isOpen_univ (subset_univ _)
+  tubeExtension R k M P _ (f.isOpenEmbedding_tubeMap hn hdim h.choose_spec.2.choose)
+    (f := ⟨f, f.isEmbedding.continuous⟩)
+    (f.tubeMap_zeroSection hn hdim _ h.choose_spec.2.choose_spec.apply_zeroSection) hf n u
 
-/-- The absolute class, unfolded. -/
+/-- The absolute class is the image of the relative class in `Hⁿ(X)`. -/
 theorem dualClassOf_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {n : ℕ}
     (u : letI := f.normalSpaceFiberBundle hn hdim
@@ -351,7 +285,7 @@ theorem dualClassOf_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω)
     f.dualClassOf hn hdim hf u =
       (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyπ R k M n
         (f.relDualClassOf hn hdim hf u) :=
-  (rfl)
+  tubeExtension_apply ..
 
 /-- The absolute class of the negative is the negative of the absolute class. -/
 @[simp]
@@ -364,15 +298,17 @@ theorem dualClassOf_neg (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω)
   exact map_neg _ _
 
 /-- **The class vanishes off the submanifold**: the restriction of `dualClassOf f hn hdim hf u` to
-`X ∖ f(Z)` is zero, by exactness of the sequence of the pair `(X, X ∖ f(Z))`. -/
+`X ∖ f(Z)` is zero. -/
 theorem dualClassOf_restrict_compl (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {n : ℕ}
     (u : letI := f.normalSpaceFiberBundle hn hdim
       (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology R k M n) :
     TopCat.singularCohomologyMap (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).map n
       (f.dualClassOf hn hdim hf u) = 0 := by
-  rw [dualClassOf_def]
-  exact TopPair.singularCohomologyπ_comp_singularCohomologyMap_apply ..
+  let := f.normalSpaceFiberBundle hn hdim
+  rw [TopPair.ofSubset_map, dualClassOf]
+  exact singularCohomologyMap_map_tubeExtension R k M P _ _
+    (f := ⟨f, f.isEmbedding.continuous⟩) _ hf u
 
 /-- **The restriction to the submanifold is the Euler class**: the pull-back along `f` of
 `dualClassOf f hn hdim hf u` is the Euler class of `u`, its pull-back along the zero section of
@@ -385,34 +321,10 @@ theorem dualClassOf_restrict (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ�
     letI := f.normalSpaceVectorBundle hn hdim
     TopCat.singularCohomologyMap (TopCat.ofHom ⟨f, f.isEmbedding.continuous⟩) n
       (f.dualClassOf hn hdim hf u) = eulerClass R k M P (fun x ↦ f.isImmersion.NormalSpace x hn) n
-          u := by
-  let := f.normalSpaceFiberBundle hn hdim
-  let := f.normalSpaceVectorBundle hn hdim
-  obtain ⟨W, Φ, hΦ, h⟩ := exists_relDualClassHom (R := R) (k := k) (M := M) f hn hdim hf
-  set t := f.tubePairIso hn hdim Φ hΦ.apply_zeroSection
-  -- `f` is the zero section, followed by the tube and the inclusion of its image.
-  have hfac : TopCat.singularCohomologyMap (R := R) (k := k) (M := M)
-      (TopCat.ofHom ⟨f, f.isEmbedding.continuous⟩) n =
-      TopCat.singularCohomologyMap
-          (TopPair.Hom.fst (TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ)) n ≫
-        TopCat.singularCohomologyMap (TopPair.Hom.fst t.hom) n ≫
-          TopCat.singularCohomologyMap (zeroSectionHom P _) n := by
-    rw [← TopCat.singularCohomologyMap_comp, ← TopCat.singularCohomologyMap_comp]
-    have hpt (x : Z) : TopPair.Hom.fst (TopPair.excisionMap (X := TopCat.of X) (W : Set X)
-        (range f)ᶜ) (TopPair.Hom.fst t.hom (zeroSectionHom P _ x)) = f x := by
-      rw [zeroSectionHom_apply, tubePairIso_hom_fst_comp_excisionMap_fst_apply]
-      exact hΦ.apply_zeroSection x
-    exact congrArg (TopCat.singularCohomologyMap · n) (TopCat.ext fun x ↦ (hpt x).symm)
-  have key : relDualClassHom R k M f hn hdim hf n ≫
-      (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyπ R k M n ≫
-        TopCat.singularCohomologyMap (TopCat.ofHom ⟨f, f.isEmbedding.continuous⟩) n =
-      eulerClass R k M P (fun x ↦ f.isImmersion.NormalSpace x hn) n := by
-    rw [hfac, TopPair.singularCohomologyπ_naturality_assoc, reassoc_of% (h n),
-      TopPair.singularCohomologyπ_naturality_assoc, ← TopPair.singularCohomologyMap_comp_assoc,
-      Iso.hom_inv_id, TopPair.singularCohomologyMap_id, Category.id_comp, eulerClass_def]
-  have := ConcreteCategory.congr_hom key u
-  simp only [ConcreteCategory.comp_apply] at this
-  exact this
+          u :=
+  letI := f.normalSpaceFiberBundle hn hdim
+  letI := f.normalSpaceVectorBundle hn hdim
+  singularCohomologyMap_tubeExtension ..
 
 end DualClassOf
 
