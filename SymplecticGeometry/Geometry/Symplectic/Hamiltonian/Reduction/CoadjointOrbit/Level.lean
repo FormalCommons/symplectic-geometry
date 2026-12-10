@@ -43,6 +43,8 @@ of reduction at a coadjoint orbit through the product:
 * `zeroLevelProdChartedSpace`: if moreover `M` is boundaryless and Hausdorff, `σ` is
   nondegenerate and `G` acts freely on `Q`, the atlas `zeroLevelChartedSpace` of the product's
   zero level for the product form, modelled on `Fin m → ℝ`, `m = dim M + dim O - dim 𝔤`.
+  `zeroLevelProd_hypotheses` collects the hypotheses, other than properness, that it and the
+  other zero-level results of `ZeroLevel/Basic.lean` take for the product form.
 * `orbitLevelChartedSpace`, `isManifold_orbitLevel`: under the same hypotheses `Q` is a manifold,
   with that atlas carried over by the graph (Tau Ceti's `Homeomorph.pullbackChartedSpace`).
   `orbitLevelGraphDiffeomorph`: the graph is then a diffeomorphism onto that level, and
@@ -277,6 +279,23 @@ variable [I'.Boundaryless] [T2Space M] {m : ℕ} (hσ : σ.IsNondegenerate)
   (hm : finrank ℝ E' + finrank ℝ (Subgroup.QuotientModelSpace I
     ((Lie.coadjointRepresentation ℝ I G).stabilizer η)) - finrank ℝ (GroupLieAlgebra I G) = m)
 
+omit [I'.Boundaryless] [T2Space M] in
+include hσ hfree hm in
+/-- **The zero-level hypotheses for the product.** What the results of `ZeroLevel/Basic.lean` ask
+of the product form `σ.prod η.coadjointOrbitForm` and its moment map `(x, q) ↦ μ x + ι q` on
+`M × (G ⧸ G_η)`, other than properness: the form is nondegenerate, `G` acts freely at every point
+of the zero level (`stabilizer_zeroLevel_prod_eq_bot`), and `dim (M × (G ⧸ G_η)) - dim 𝔤 = m`. -/
+theorem zeroLevelProd_hypotheses :
+    (σ.prod η.coadjointOrbitForm).IsNondegenerate ∧
+      (∀ p : M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η),
+        μ p.1 + (Lie.coadjointRepresentation ℝ I G).orbitMap η p.2 = 0 →
+          MulAction.stabilizer G p = ⊥) ∧
+      finrank ℝ (E' × Subgroup.QuotientModelSpace I
+        ((Lie.coadjointRepresentation ℝ I G).stabilizer η)) -
+          finrank ℝ (GroupLieAlgebra I G) = m :=
+  ⟨hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate,
+    h.stabilizer_zeroLevel_prod_eq_bot η hfree, by rwa [Module.finrank_prod]⟩
+
 include hσ hfree hm in
 /-- The atlas of the zero level of the product moment map on `M × (G ⧸ G_η)`: the atlas
 `zeroLevelChartedSpace` for the product form `σ.prod η.coadjointOrbitForm`, which is nondegenerate
@@ -288,16 +307,14 @@ orbit (`stabilizer_zeroLevel_prod_eq_bot`). It is modelled on `Fin m → ℝ` fo
 @[expose, instance_reducible]
 def zeroLevelProdChartedSpace :
     ChartedSpace (Fin m → ℝ) (h.prod_coadjointOrbitForm η).zeroLevel :=
-  (h.prod_coadjointOrbitForm η).zeroLevelChartedSpace
-    (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
-    (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
+  have hP := h.zeroLevelProd_hypotheses hσ hfree hm
+  (h.prod_coadjointOrbitForm η).zeroLevelChartedSpace hP.1 hP.2.1 (n := m) hP.2.2
 
 /-- `zeroLevelProdChartedSpace` is the atlas `zeroLevelChartedSpace` of the product form. -/
 theorem zeroLevelProdChartedSpace_def :
     h.zeroLevelProdChartedSpace hσ hfree hm =
-      (h.prod_coadjointOrbitForm η).zeroLevelChartedSpace
-        (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
-        (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod]) :=
+      have hP := h.zeroLevelProd_hypotheses hσ hfree hm
+      (h.prod_coadjointOrbitForm η).zeroLevelChartedSpace hP.1 hP.2.1 (n := m) hP.2.2 :=
   (rfl)
 
 /-- The zero level of the product moment map is a smooth manifold, for the atlas
@@ -305,9 +322,8 @@ theorem zeroLevelProdChartedSpace_def :
 theorem isManifold_zeroLevelProd :
     letI := h.zeroLevelProdChartedSpace hσ hfree hm
     IsManifold 𝓘(ℝ, Fin m → ℝ) ∞ (h.prod_coadjointOrbitForm η).zeroLevel :=
-  (h.prod_coadjointOrbitForm η).isManifold_zeroLevel
-    (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
-    (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
+  have hP := h.zeroLevelProd_hypotheses hσ hfree hm
+  (h.prod_coadjointOrbitForm η).isManifold_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
 
 /-- The inclusion of the zero level of the product moment map into `M × (G ⧸ G_η)` is a smooth
 embedding, for the atlas `zeroLevelProdChartedSpace`. -/
@@ -318,9 +334,8 @@ theorem isSmoothEmbedding_coe_zeroLevelProd :
         ((Lie.coadjointRepresentation ℝ I G).stabilizer η))) ∞
       (Subtype.val : (h.prod_coadjointOrbitForm η).zeroLevel →
         M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η)) :=
-  (h.prod_coadjointOrbitForm η).isSmoothEmbedding_coe_zeroLevel
-    (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
-    (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
+  have hP := h.zeroLevelProd_hypotheses hσ hfree hm
+  (h.prod_coadjointOrbitForm η).isSmoothEmbedding_coe_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
 
 include hσ hfree hm in
 /-- **The atlas of the preimage of an embedded orbit.** If the form is nondegenerate, the orbit
@@ -437,9 +452,8 @@ theorem isSmoothEmbedding_fst_comp_coe_zeroLevelProd :
   have hu : u ∈ LinearMap.range (mfderiv 𝓘(ℝ, Fin m → ℝ) _ (Subtype.val :
       (h.prod_coadjointOrbitForm η).zeroLevel → _) z).toLinearMap :=
     LinearMap.mem_range_self _ v
-  rw [(h.prod_coadjointOrbitForm η).range_mfderiv_coe_zeroLevel
-    (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
-    (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod]),
+  have hP := h.zeroLevelProd_hypotheses hσ hfree hm
+  rw [(h.prod_coadjointOrbitForm η).range_mfderiv_coe_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2,
     LinearMap.mem_ker, IsMomentMap.differential_prod_apply h.toIsMomentMap
       η.isEquivariantMomentMap_coadjointOrbitForm.toIsMomentMap] at hu
   have h1 : u.1 = 0 := (TauCeti.mfderiv_fst_apply _ _).symm.trans hv
