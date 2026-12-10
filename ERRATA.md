@@ -628,6 +628,10 @@ Each entry has this form:
   `Geometry/Symplectic/Sum/Pointwise.lean`).
 - **Issue:** #3447.
 
+## auxiliary/diffeomorphisms-of-the-2-sphere.md
+
+**Sources not read:** EarleEells1967, Smale1959.
+
 ## Other sources
 
 ### Constants of the quadratic shape need a small γ
