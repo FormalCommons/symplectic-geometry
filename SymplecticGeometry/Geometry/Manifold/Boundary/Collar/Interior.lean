@@ -159,14 +159,11 @@ theorem subtypeVal_comp_interiorMap :
 
 /-- The collar on positive depth is an open embedding into the charted interior of `W`. -/
 theorem isOpenEmbedding_interiorMap : IsOpenEmbedding c.interiorMap := by
-  have h : IsOpenEmbedding (Subtype.val ∘ c.interiorMap) := by
-    rw [subtypeVal_comp_interiorMap]
-    exact c.isOpenEmbedding.comp (IsOpenEmbedding.id.prodMap
-      ((𝓡∂ 1).isOpen_interior one_ne_zero).isOpenEmbedding_subtypeVal)
-  refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1 h.isEmbedding, ?_⟩
-  -- The range is the preimage of the range of the composite, an open subset of `W`.
-  rw [isOpen_induced_iff]
-  exact ⟨_, h.isOpen_range, by rw [range_comp, preimage_image_eq _ Subtype.val_injective]⟩
+  refine .of_comp _
+    ((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional W).isOpenEmbedding_subtypeVal ?_
+  rw [subtypeVal_comp_interiorMap]
+  exact c.isOpenEmbedding.comp (IsOpenEmbedding.id.prodMap
+    ((𝓡∂ 1).isOpen_interior one_ne_zero).isOpenEmbedding_subtypeVal)
 
 /-- The collar on positive depth is `C^k` between the boundaryless models `ℝⁿ × ℝ¹` and
 `ℝⁿ⁺¹`. -/

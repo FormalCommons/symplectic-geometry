@@ -73,9 +73,9 @@ theorem extChartAt_self_apply_zero {q : W} (hq : q ∈ (𝓡∂ (n + 1)).boundar
 
 /-- A point of an open subset `U` of the half-space is an interior point of `U` exactly when its
 zeroth coordinate is positive. -/
-theorem EuclideanHalfSpace.mem_interior_opens_iff {U : TopologicalSpace.Opens
-    (EuclideanHalfSpace (n + 1))} {x : U} :
-    x ∈ (𝓡∂ (n + 1)).interior U ↔ 0 < (x : EuclideanHalfSpace (n + 1)).val 0 := by
+theorem EuclideanHalfSpace.mem_interior_opens_iff {d : ℕ} [NeZero d]
+    {U : TopologicalSpace.Opens (EuclideanHalfSpace d)} {x : U} :
+    x ∈ (𝓡∂ d).interior U ↔ 0 < (x : EuclideanHalfSpace d).val 0 := by
   rw [ModelWithCorners.interior_open, mem_preimage]
   -- The half-space is a manifold over itself with the identity as a chart.
   exact ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff
