@@ -20,8 +20,9 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
 `y` in `EuclideanSpace ℝ ι'` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z`
-and `EuclideanSpace.imCLM z`; the real point `x + i 0` is `EuclideanSpace.ofRealCLM x`. For a map `f : EuclideanSpace ℝ ι' → W` into a
-complex normed space, the truncated Taylor extension of order `N` is
+and `EuclideanSpace.imCLM z`; the real point `x + i 0` is `EuclideanSpace.ofRealCLM x`. For a
+map `f : EuclideanSpace ℝ ι' → W` into a complex normed space, the truncated Taylor extension
+of order `N` is
 `taylorExtension N f (x + i y) = ∑_{j ≤ N} (i ^ j / j!) • D^j f(x) (y, …, y)`,
 the Taylor polynomial of `f` at `x`, of order `N`, evaluated at the imaginary increment `i y`.
 It is the classical almost analytic extension of `f`, truncated at order `N`, and it restricts
