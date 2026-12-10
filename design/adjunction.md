@@ -148,7 +148,7 @@ additivity, which is stated for symplectic bundles, applies to it directly:
    `Jf`-invariant, so `ω`, which tames `Jf`, is nondegenerate on it, and
    its `ω`-orthogonal
    $W^\omega$ is a complement and is `Jf`-invariant. The library's
-   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl` and
+   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint` and
    `contMDiff_totalSpace_projectionOnto_orthogonal`,
    `contMDiff_totalSpace_orthogonal_projectionOnto`
    (`Geometry/Manifold/VectorBundle/Orthogonal.lean`, applied to the flat of

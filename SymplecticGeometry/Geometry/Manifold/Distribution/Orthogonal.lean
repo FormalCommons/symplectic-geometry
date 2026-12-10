@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 
 Let `D` be a `C^n` distribution of rank `k` on a manifold `M` modelled on a finite-dimensional
 space `E`, and `β` a `C^n` field of continuous bilinear forms on the tangent spaces. If `D x` and
-its `β x`-orthogonal are complementary at every point, which holds when every `β x` is reflexive
+its `β x`-orthogonal meet only in `0` at every point, which holds when every `β x` is reflexive
 and nondegenerate on `D x`, then the `β`-orthogonals of `D` form a `C^n` distribution of rank
 `dim M - k`. This is the bilinear-form counterpart of Tau Ceti's metric
 `TauCeti.IsContMDiffDistribution.orthogonal`.
@@ -23,7 +23,7 @@ and nondegenerate on `D x`, then the `β`-orthogonals of `D` form a `C^n` distri
 The proof goes through local frames. Tau Ceti's
 `TauCeti.IsContMDiffDistribution.hasLocalContMDiffSubbundleFrames` gives `D` local frames as a
 family of subspaces of the tangent bundle, and
-`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl` and
+`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint` and
 `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal` give frames of its orthogonal. The
 converse `TauCeti.HasLocalContMDiffSubbundleFrames.isContMDiffDistribution`, in
 `SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle`, makes these frames a
@@ -31,7 +31,7 @@ distribution again.
 
 ## Main results
 
-* `TauCeti.IsContMDiffDistribution.bilinFormOrthogonal_of_isCompl`,
+* `TauCeti.IsContMDiffDistribution.bilinFormOrthogonal_of_disjoint`,
   `TauCeti.IsContMDiffDistribution.bilinFormOrthogonal`: the `β`-orthogonal of a `C^n`
   distribution of rank `k` is a `C^n` distribution of rank `dim M - k`.
 
@@ -63,18 +63,19 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 /-- **Orthogonals of a distribution for a field of bilinear forms.** Let `β` be a `C^n` field of
 continuous bilinear forms on the tangent spaces of a `C^(n + 1)` manifold modelled on a
 finite-dimensional space `E`, and `D` a `C^n` distribution of rank `k` such that `D x` and its
-`β x`-orthogonal are complementary at every point. Then the `β`-orthogonals of `D` form a `C^n`
-distribution of rank `finrank 𝕜 E - k`. -/
-theorem bilinFormOrthogonal_of_isCompl [IsManifold I (n + 1) M]
+`β x`-orthogonal meet only in `0` at every point, so that they are complementary
+(`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`). Then the `β`-orthogonals of `D` form a
+`C^n` distribution of rank `finrank 𝕜 E - k`. -/
+theorem bilinFormOrthogonal_of_disjoint [IsManifold I (n + 1) M]
     (hD : IsContMDiffDistribution I n k D)
     (hβ : ContMDiff I (I.prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] 𝕜)) n
       (fun x ↦ TotalSpace.mk' (E →L[𝕜] E →L[𝕜] 𝕜) x (β x)))
-    (hc : ∀ x, IsCompl (D x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (D x))) :
+    (hc : ∀ x, Disjoint (D x) (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (D x))) :
     IsContMDiffDistribution I n (finrank 𝕜 E - k)
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (D x) :=
   let : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  (hD.hasLocalContMDiffSubbundleFrames.orthogonal_of_isCompl hβ hc).isContMDiffDistribution
+  (hD.hasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint hβ hc).isContMDiffDistribution
 
 /-- **Orthogonals of a distribution for a field of reflexive forms.** Let `β` be a `C^n` field of
 continuous bilinear forms on the tangent spaces of a `C^(n + 1)` manifold modelled on a

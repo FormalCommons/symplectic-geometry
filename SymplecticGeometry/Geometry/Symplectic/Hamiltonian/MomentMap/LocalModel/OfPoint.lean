@@ -21,7 +21,7 @@ coadjoint-equivariant moment map `μ`, and let `x ∈ M` have compact stabilizer
 preserves `σ`. Give `H` the Lie group structure of an embedded Lie subgroup `d` of `G`, such as
 the closed-subgroup structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`. This file feeds
 `x` into the Marle–Guillemin–Sternberg local model `G ×_H (𝔪* × V)`: it builds the data
-`SymplecticGeometry.LocalModelData H V A` of the model from `x`.
+`SymplecticGeometry.LocalModelData H V` of the model from `x`.
 
 The covector is `τ = μ x`, fixed by `H` by equivariance, and `𝔥` is the isotropy algebra `𝔤_x`,
 the image of the differential at `1` of the inclusion `H → G`
@@ -33,8 +33,7 @@ they can be those to which Tau Ceti applies its equivariant linear normal form
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`
 gives some. The symplectic vector space of the model is the symplectic slice
 `W^σ ⧸ (W ∩ W^σ)` at `x`, `W = 𝔤 · x`, with its reduced form, carried to a normed space `V` by a
-linear isomorphism `eV`, since the model asks for a normed space; likewise `A` is a normed space
-with a linear isomorphism `eA : A ≃ 𝔪*`. The representation of `H` is
+linear isomorphism `eV`, since the model asks for a normed space. The representation of `H` is
 `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, `[u] ↦ [dh_x u]`, carried
 to `V` by `eV`.
 
@@ -49,8 +48,8 @@ The smoothness of the representation comes from that of the tangent representati
 ## Main results
 
 * `SymplecticGeometry.LocalModelData.ofPoint_τ`, `SymplecticGeometry.LocalModelData.ofPoint_𝔥`,
-  `SymplecticGeometry.LocalModelData.ofPoint_𝔪`, `SymplecticGeometry.LocalModelData.ofPoint_𝔮`,
-  `SymplecticGeometry.LocalModelData.ofPoint_equivDual𝔪`: the covector, the splitting and `A ≃ 𝔪*`.
+  `SymplecticGeometry.LocalModelData.ofPoint_𝔪`, `SymplecticGeometry.LocalModelData.ofPoint_𝔮`: the
+  covector and the splitting.
 * `SymplecticGeometry.LocalModelData.ofPoint_σ`,
   `SymplecticGeometry.LocalModelData.isSymplectomorphism_ofPoint_σ`: `eV` is a linear
   symplectomorphism onto the symplectic slice with its reduced form.
@@ -73,8 +72,8 @@ The smoothness of the representation comes from that of the tangent representati
   at every point `x` with compact stabilizer, the data of the local model can be chosen so that
   the previous result applies. The stabilizer carries the closed-subgroup structure
   `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, the complements come from
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`, and `V`, `A` are
-  Euclidean spaces identified with the slice and with `𝔪*` by `LinearEquiv.ofFinrankEq`. With
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`, and `V` is a
+  Euclidean space identified with the slice by `LinearEquiv.ofFinrankEq`. With
   the fibre lemmas of `MomentMap/LocalModel/Action.lean`, its output is everything that
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_apply_eq_balancedProductInducedMomentMap`
   and the other theorems of Tau Ceti's `Induced/NormalForm.lean` take at `x`. For a proper
@@ -108,7 +107,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {σ : SmoothTwoForm I' M} {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)} {x : M}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensional ℝ A]
 
 omit [I'.Boundaryless] [T2Space M] in
 /-- A linear isomorphism `V ≃ W^σ ⧸ (W ∩ W^σ)` is read through continuous linear maps
@@ -193,10 +191,9 @@ variable (hσ : σ.IsNondegenerate)
     (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule)
   (h𝔮 : IsCompl (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule 𝔮.toSubmodule)
   (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)
-  (eA : A ≃ₗ[ℝ] Module.Dual ℝ 𝔪.toSubmodule)
 
 -- The definition is exposed so that other files see its `𝔥`, `𝔪` and `𝔮` as the given subspaces
--- by definition: the types of its fields, such as that of `equivDual𝔪`, are stated with them.
+-- by definition: the types of the API, such as `Module.Dual ℝ D.𝔪`, are stated with them.
 /-- **The data of the local model at a point `x` of a Hamiltonian `G`-manifold** `(M, σ)` with
 coadjoint-equivariant moment map `μ`, whose stabilizer `H = G_x` is compact and carries the Lie
 group structure of an embedded Lie subgroup `d`, for instance
@@ -208,14 +205,13 @@ group structure of an embedded Lie subgroup `d`, for instance
   as `TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements` provides;
 * `(V, σ_V, rep)` is the symplectic slice at `x` with its reduced form and the representation
   `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, carried to `V` by
-  `eV : V ≃ W^σ ⧸ (W ∩ W^σ)`;
-* `A ≃ 𝔪*` is `eA`. -/
+  `eV : V ≃ W^σ ⧸ (W ∩ W^σ)`. -/
 @[expose]
 def LocalModelData.ofPoint :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    LocalModelData (I := I) (stabilizer G x) (F := F) V A := by
+    LocalModelData (I := I) (stabilizer G x) (F := F) V := by
   intro _ _ _
   exact
   { τ := μ x
@@ -243,8 +239,7 @@ def LocalModelData.ofPoint :
     contMDiff_rep := by
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply,
         LinearEquiv.symm_symm]
-      exact hσ.contMDiff_symplecticSliceRepresentation_apply hσG eV d
-    equivDual𝔪 := eA }
+      exact hσ.contMDiff_symplecticSliceRepresentation_apply hσG eV d }
 
 namespace LocalModelData
 
@@ -254,7 +249,7 @@ theorem ofPoint_τ :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).τ = μ x :=
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).τ = μ x :=
   (rfl)
 
 /-- The Lie algebra `𝔥` of the local model at `x` is the isotropy algebra `𝔤_x`. -/
@@ -263,7 +258,7 @@ theorem ofPoint_𝔥 :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).𝔥 =
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).𝔥 =
       ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule :=
   (rfl)
 
@@ -272,7 +267,7 @@ theorem ofPoint_𝔪 :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).𝔪 = 𝔪.toSubmodule :=
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).𝔪 = 𝔪.toSubmodule :=
   (rfl)
 
 @[simp]
@@ -280,7 +275,7 @@ theorem ofPoint_𝔮 :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).𝔮 = 𝔮.toSubmodule :=
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).𝔮 = 𝔮.toSubmodule :=
   (rfl)
 
 /-- The symplectic form of the local model at `x` is the reduced form of the symplectic slice,
@@ -289,7 +284,7 @@ theorem ofPoint_σ :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).σ =
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).σ =
       ((hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
         ((InfinitesimalAction.fundamental I G I' M).orbitTangent x))).transport eV.symm :=
   (rfl)
@@ -300,7 +295,7 @@ theorem isSymplectomorphism_ofPoint_σ :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    SymplecticForm.IsSymplectomorphism (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).σ
+    SymplecticForm.IsSymplectomorphism (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).σ
       ((hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
         ((InfinitesimalAction.fundamental I G I' M).orbitTangent x))) eV :=
   SymplecticForm.isSymplectomorphism_iff_transport_eq.2
@@ -312,7 +307,7 @@ theorem ofPoint_rep :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).rep =
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).rep =
       (LinearEquiv.autCongr eV.symm).toMonoidHom.comp (hσ.symplecticSliceRepresentation hσG) :=
   (rfl)
 
@@ -323,19 +318,11 @@ theorem ofPoint_rep_apply :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    ∀ (k : stabilizer G x) (v : V), eV ((ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).rep k v) =
+    ∀ (k : stabilizer G x) (v : V), eV ((ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV).rep k v) =
       hσ.symplecticSliceRepresentation hσG k (eV v) := by
   intro _ _ _ k v
   rw [ofPoint_rep, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply]
-
-@[simp]
-theorem ofPoint_equivDual𝔪 :
-    let _ := d.chartedSpace
-    let _ := d.lieGroup
-    let _ := d.contMDiffSMul (I'' := I) (M := G)
-    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).equivDual𝔪 = eA :=
-  (rfl)
 
 /-! ### The linear normal form at `x` -/
 
@@ -351,7 +338,7 @@ theorem exists_linearEquiv_linearModel_ofPoint :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV
     ∃ e : ((D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) ≃ₗ[ℝ] TangentSpace I' x,
       (∀ y z, σ.eval₂ x (e y) (e z) =
         (cotangentSymplecticForm.prod ((D.τ.kirillovSymplecticForm D.isCompl_𝔮).prod D.σ)) y z) ∧
@@ -396,7 +383,7 @@ theorem exists_linearEquiv_linearModel_ofPoint :
       rfl
     · exact Subtype.ext (coe_adjoint𝔮_apply _ k q)
     · exact (congrArg eV (repV_apply _ k b)).trans
-        (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA k b)
+        (ofPoint_rep_apply hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV k b)
 
 /-! ### The linear normal form at `x` in the shape of Tau Ceti's local normal form -/
 
@@ -417,7 +404,7 @@ theorem exists_linearNormalForm_ofPoint :
     let _ := d.chartedSpace
     let _ := d.lieGroup
     let _ := d.contMDiffSMul (I'' := I) (M := G)
-    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+    let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV
     letI := D.strongDual𝔪DistribMulAction
     letI := D.repDistribMulAction
     ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
@@ -452,7 +439,7 @@ theorem exists_linearNormalForm_ofPoint :
     D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod,
     fun m ↦ D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m.property), ?_⟩
   obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
-    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+    exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV
   refine ⟨e, fun y z ↦ ?_, he𝔪, he𝔮, fun k a v ↦ ?_⟩
   · -- `he y z` restated with the form applied through its coercion, which `obtain` has
     -- beta-reduced in `he`, so that the `_apply` lemmas below match it.
@@ -463,12 +450,12 @@ theorem exists_linearNormalForm_ofPoint :
       Module.Dual.kirillovSymplecticForm_apply] at h
     -- The continuous linear form of `D.τ` takes the values of `D.τ` by definition.
     exact h.trans (add_assoc _ _ _).symm
-  · obtain ⟨η, rfl⟩ := D.equivStrongDual𝔪.surjective a
-    have := hek k ((0, D.equivDual𝔪 η), (0, v))
-    rw [linearModelRepresentation_apply, map_zero, map_zero, ← equivDual𝔪_repA, repV_apply,
+  · -- `𝔪E` is `𝔪` read in `E`, so a linear form on `𝔪E` is one on `𝔪`.
+    have := (congrArg e (D.linearModelRepresentation_apply k 0 (a : D.𝔪E →ₗ[ℝ] ℝ) 0 v)).symm.trans
+      (hek k _)
+    rw [map_zero, map_zero, repV_apply,
       tangentRepresentation_apply] at this
-    rw [strongDual𝔪DistribMulAction_smul, toLinearMap_equivStrongDual𝔪,
-      toLinearMap_equivStrongDual𝔪, repDistribMulAction_smul]
+    rw [coe_strongDual𝔪DistribMulAction_smul, repDistribMulAction_smul]
     exact this
 
 variable [I.Boundaryless] [T2Space G] in
@@ -476,10 +463,10 @@ variable [I.Boundaryless] [T2Space G] in
 normal form.** Let `G` act smoothly on `M`, let the stabilizer `G_x` of a point `x` be compact,
 let `σ` be nondegenerate and preserved by `G_x`, and let `μ` be a coadjoint-equivariant moment
 map of `σ`. Give `G_x` the closed-subgroup Lie structure
-`TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, and let `V` and `A` be the Euclidean spaces of
-the dimensions of the symplectic slice at `x` and of `𝔤_{μ x} ⧸ 𝔤_x`. Then there are
-`G_x`-invariant complements `𝔪` of `𝔤_x` in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤`, and linear
-isomorphisms `eV` of `V` with the slice and `eA : A ≃ 𝔪*`, for which the data
+`TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`, and let `V` be the Euclidean space of the
+dimension of the symplectic slice at `x`. Then there are `G_x`-invariant complements `𝔪` of `𝔤_x`
+in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤`, and a linear isomorphism `eV` of `V` with the slice,
+for which the data
 `D = LocalModelData.ofPoint …` of the local model at `x` satisfy the conclusion of
 `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`. These are the hypotheses
 `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of
@@ -506,18 +493,14 @@ theorem exists_linearNormalForm_ofPoint_of_isCompact_stabilizer {x : M}
     let _ := d.contMDiffSMul (I'' := I) (M := G)
     let V := EuclideanSpace ℝ (Fin (Module.finrank ℝ
       (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)))
-    let A := EuclideanSpace ℝ (Fin (Module.finrank ℝ
-      (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule -
-      Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule))
     ∃ (𝔪 𝔮 : Subrepresentation ((adjointRepresentation ℝ I G).comp (stabilizer G x).subtype))
       (h𝔪 : Disjoint ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule
         𝔪.toSubmodule)
       (h𝔪' : ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule ⊔
         𝔪.toSubmodule = (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule)
       (h𝔮 : IsCompl (lieAnnihilator ℝ (GroupLieAlgebra I G) (μ x)).toSubmodule 𝔮.toSubmodule)
-      (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)
-      (eA : A ≃ₗ[ℝ] Module.Dual ℝ 𝔪.toSubmodule),
-      let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA
+      (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x),
+      let D := ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV
       letI := D.strongDual𝔪DistribMulAction
       letI := D.repDistribMulAction
       ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
@@ -546,18 +529,11 @@ theorem exists_linearNormalForm_ofPoint_of_isCompact_stabilizer {x : M}
               (e ((0, (a : D.𝔪E →ₗ[ℝ] ℝ)), (0, v))) := by
   have hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
   have : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
-  intro d _ _ _ V A
+  intro d _ _ _ V
   obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮⟩ := hσ.exists_subrepresentation_complements hσG
     (hμ.momentCocycle_eq_zero x) hc
-  -- `dim 𝔪 = dim 𝔤_{μ x} - dim 𝔤_x`, since `𝔤_x ⊕ 𝔪 = 𝔤_{μ x}`.
-  have hA := Submodule.finrank_sup_add_finrank_inf_eq
-    ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule 𝔪.toSubmodule
-  rw [h𝔪', h𝔪.eq_bot, finrank_bot, add_zero] at hA
-  have hA' : Module.finrank ℝ A = Module.finrank ℝ (Module.Dual ℝ 𝔪.toSubmodule) := by
-    rw [finrank_euclideanSpace_fin, Subspace.dual_finrank_eq]
-    omega
   exact ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮, LinearEquiv.ofFinrankEq _ _ finrank_euclideanSpace_fin,
-    LinearEquiv.ofFinrankEq _ _ hA', exists_linearNormalForm_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 _ _⟩
+    exists_linearNormalForm_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 _⟩
 
 end LocalModelData
 
