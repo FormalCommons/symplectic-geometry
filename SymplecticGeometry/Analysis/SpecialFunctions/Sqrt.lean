@@ -51,15 +51,8 @@ import TauCeti.Analysis.Real.Sqrt
   of `t ↦ f (√t) ^ 2` at `t > 0`, for `f` that is differentiable, or `C²`, at `√t`.
 * `Real.tendsto_deriv_sqrt_sub`: for `0 < a` and `0 < δ`, the slope of `r ↦ √(a r² - a δ²)`
   tends to `+∞` at `δ`, by `Real.deriv_sqrt_sub`.
-* `Real.sqrt_sixtyFour_mul_sub_sixtyFour_mul`: `√(64 x - 64 y) = 8 √(x - y)` for all real `x`
-  and `y`, from Tau Ceti's `Real.sqrt_sq_mul`.
-* `Real.abs_sqrt_sub_sqrt_div_mul_le`: for `a` and `b` at least `c > 0`,
-  `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`, from Tau Ceti's
-  `Real.lipschitzOnWith_sqrt_Ici`.
 * `Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`: for `0 < a`, a function equal to `√(a r² + c)` at
   every `r ≥ γ` tends to `+∞` at `+∞`.
-* `Real.inv_sqrt_natCast_le_one`: `(√k)⁻¹ ≤ 1` for every natural number `k`, the case `k = 0`
-  included, since `(√0)⁻¹ = 0`.
 -/
 
 public section
@@ -270,11 +263,6 @@ theorem iteratedDeriv_two_sq_comp_sqrt {f : ℝ → ℝ} {t : ℝ} (hf : ContDif
   rw [show (fun t ↦ f (√t) ^ 2) = ((fun y : ℝ ↦ y ^ 2) ∘ f) ∘ fun t ↦ √t from rfl,
     iteratedDeriv_two_comp_sqrt (hsq.comp _ hf) ht, hdg, hd2g]
 
-/-- `√(64 x - 64 y) = 8 √(x - y)` for all real `x` and `y`. -/
-theorem sqrt_sixtyFour_mul_sub_sixtyFour_mul (x y : ℝ) :
-    √(64 * x - 64 * y) = 8 * √(x - y) := by
-  rw [← mul_sub, show (64 : ℝ) = 8 ^ 2 by norm_num, sqrt_sq_mul, abs_of_pos (by norm_num)]
-
 open Filter Set Topology in
 /-- The slope of `r ↦ √(a r² - a δ²)` tends to `+∞` at `δ`, for `0 < a` and `0 < δ`: the
 shape has a vertical tangent at `δ`. -/
@@ -292,27 +280,6 @@ theorem tendsto_deriv_sqrt_sub {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
     ((continuous_const.mul continuous_id).tendsto δ).mono_left nhdsWithin_le_nhds
   refine (h₁.pos_mul_atTop (mul_pos ha hδ) (tendsto_inv_nhdsGT_zero.comp h₀)).congr fun r ↦ ?_
   rw [deriv_sqrt_sub, Function.comp_apply, div_eq_mul_inv]
-
-/-- If `a` and `b` are at least `c > 0`, then `|√a - √b| / (√a √b) ≤ |a - b| / (2 c √c)`. -/
-theorem abs_sqrt_sub_sqrt_div_mul_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b) :
-    |√a - √b| / (√a * √b) ≤ |a - b| / (2 * c * √c) := by
-  have hc0 : 0 < √c := sqrt_pos.2 hc
-  have hca : √c ≤ √a := sqrt_le_sqrt ha
-  -- `√` is `(2 √c)⁻¹`-Lipschitz on `[c, ∞)`, and `√a √b ≥ c`.
-  have hlip : |√a - √b| ≤ |a - b| / (2 * √c) := by
-    have h := (lipschitzOnWith_sqrt_Ici hc).dist_le_mul a ha b hb
-    rwa [dist_eq, dist_eq, coe_toNNReal _ (by positivity), inv_mul_eq_div] at h
-  have hab : c ≤ √a * √b := by
-    rw [← mul_self_sqrt hc.le]
-    exact mul_le_mul hca (sqrt_le_sqrt hb) hc0.le (hc0.le.trans hca)
-  calc |√a - √b| / (√a * √b) ≤ |a - b| / (2 * √c) / c :=
-        div_le_div₀ (by positivity) hlip hc hab
-    _ = |a - b| / (2 * c * √c) := by rw [div_div, mul_right_comm]
-
-/-- For every natural number `k`, `(√k)⁻¹ ≤ 1`, also at `k = 0`, where `(√0)⁻¹ = 0`. -/
-theorem inv_sqrt_natCast_le_one (k : ℕ) : (√(k : ℝ))⁻¹ ≤ 1 := by
-  rw [← Real.sqrt_inv]
-  exact Real.sqrt_le_one.mpr (Nat.cast_inv_le_one k)
 
 open Filter in
 /-- For `0 < a`, a function that equals `√(a r² + c)` at every `r ≥ γ` tends to `+∞` at

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ConstantRank.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.LinearAlgebra.Dimension.Submodule
 
 /-!
@@ -124,8 +125,10 @@ theorem ContMDiffOn.exists_partialDiffeomorph_comp_eq_mfderivModel_comp
       EqOn (Ψ ∘ f) (mfderivModel I J f x ∘ Φ) Φ.source := by
   obtain ⟨φ, ψ, hxφ, hφU, hφx, hφ, hφi, hψx, hψ, hψi, hmap, hlin⟩ :=
     hf.exists_openPartialHomeomorph_comp_eq_mfderiv_comp hU hx hn hrank
-  refine ⟨{ φ with contMDiffOn_toFun := hφ, contMDiffOn_invFun := hφi },
-    { ψ with contMDiffOn_toFun := hψ, contMDiffOn_invFun := hψi }, hxφ, hφU, hφx, hψx, hmap,
-    fun y hy ↦ ?_⟩
+  refine ⟨φ.toPartialDiffeomorphOfContMDiffOn hφ hφi, ψ.toPartialDiffeomorphOfContMDiffOn hψ hψi,
+    ?_⟩
+  simp only [OpenPartialHomeomorph.toPartialDiffeomorphOfContMDiffOn_source,
+    OpenPartialHomeomorph.coe_toPartialDiffeomorphOfContMDiffOn]
+  refine ⟨hxφ, hφU, hφx, hψx, hmap, fun y hy ↦ ?_⟩
   rw [comp_apply, comp_apply, mfderivModel_apply]
   exact hlin y hy

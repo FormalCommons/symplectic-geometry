@@ -8,9 +8,8 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import TauCeti.Analysis.Calculus.Deriv.Second
 
 /-!
 # Derivatives of a local left inverse in one variable
@@ -22,9 +21,9 @@ local left inverse of `f` at `a`: `g (f x) = x` for `x` near `a`.
   `(f' a)⁻¹` at `f a`, by Mathlib's `HasStrictDerivAt.to_local_left_inverse`.
 * `ContDiffAt.deriv_to_local_left_inverse`: `g' (f a) = (f' a)⁻¹`.
 * `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`: for `n = 2`, `g'' (f a) = -f'' a / f' a ³`.
-  The map `g` is `C²` at `f a` by `ContDiffAt.to_local_left_inverse`, and differentiating
-  `g ∘ f = id` twice by the chain rule `iteratedDeriv_comp_two` gives
-  `g'' (f a) f' a ² + g' (f a) f'' a = 0`.
+  The map `g` is `C²` at `f a` by `ContDiffAt.to_local_left_inverse`, and Tau Ceti's
+  `TauCeti.deriv_deriv_comp_of_comp_eventuallyEq_id`, which differentiates `g ∘ f = id` twice,
+  gives `g' (f a) ² f'' a + g'' (f a) f' a = 0`.
 -/
 
 public section
@@ -52,11 +51,13 @@ theorem ContDiffAt.deriv_to_local_left_inverse {n : WithTop ℕ∞} (hf : ContDi
 theorem ContDiffAt.iteratedDeriv_two_to_local_left_inverse (hf : ContDiffAt 𝕂 2 f a)
     (hf' : deriv f a ≠ 0) (hg : ∀ᶠ x in 𝓝 a, g (f x) = x) :
     iteratedDeriv 2 g (f a) = -iteratedDeriv 2 f a / deriv f a ^ 3 := by
-  have hid : g ∘ f =ᶠ[𝓝 a] id := hg
-  have h₂ := iteratedDeriv_comp_two (hf.to_local_left_inverse
-    ((hf.differentiableAt two_ne_zero).hasDerivAt.hasFDerivAt_equiv hf') two_ne_zero hg) hf
-  have h₀ : iteratedDeriv 2 (id : 𝕂 → 𝕂) a = 0 := by simp [iteratedDeriv_succ]
-  rw [hid.iteratedDeriv_eq 2, hf.deriv_to_local_left_inverse two_ne_zero hf' hg, h₀] at h₂
+  -- Tau Ceti's second-order chain rule for `id ∘ f` through the left inverse `g` of `f`.
+  have h := TauCeti.deriv_deriv_comp_of_comp_eventuallyEq_id (w := id)
+    (hf.to_local_left_inverse ((hf.differentiableAt two_ne_zero).hasDerivAt.hasFDerivAt_equiv hf')
+      two_ne_zero hg) hf contDiffAt_id hg
+  simp only [Function.id_comp, deriv_id', deriv_const', hf.deriv_to_local_left_inverse two_ne_zero
+    hf' hg] at h
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero]
   rw [eq_div_iff (pow_ne_zero 3 hf')]
-  field_simp at h₂
-  linear_combination -h₂
+  field_simp at h
+  linear_combination h

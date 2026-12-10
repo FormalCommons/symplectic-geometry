@@ -186,8 +186,8 @@ the only `dualClass` is a private helper of local orientations.
     Ceti's `thomEquivOfBiUnionEqUniv`) would also give it over every
     manifold, but this part, and through it the milestone, would then wait
     for that extension's covering-dimension issues (17–23 there). The
-    finite covers stay where *Chern classes* needs them, for the
-    classifying maps of its Whitney formula.
+    finite covers stay in *Chern classes* as general results; no milestone
+    uses them since Tau Ceti proves the Whitney formula for $c_1$.
   - Tau Ceti's chain-level homology Thom isomorphism
     `TauCeti.quasiIso_pushforwardCapChainMap_thomPair` (`Thom/Homology.lean`),
     a quasi-isomorphism between complexes of free modules, gives a
