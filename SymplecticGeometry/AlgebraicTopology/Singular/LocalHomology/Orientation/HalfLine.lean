@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coordinate
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
@@ -19,7 +19,7 @@ import TauCeti.Topology.Path.RealCoordinate
 The initial segment `[0, ε)` of the half-line, Tau Ceti's
 `TauCeti.EuclideanHalfSpace.normalIioOpens ε`, carries the standard orientation
 `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation ε`. Its interior, the points of
-positive depth (`TauCeti.EuclideanHalfSpace.mem_interior_normalIioOpens_iff`), is a manifold
+positive depth (`TauCeti.EuclideanHalfSpace.mem_interior_opens_iff`), is a manifold
 without boundary modelled on `ℝ¹` (Tau Ceti's charted interior), oriented by the restriction of
 this orientation carried there by `TauCeti.Manifold.Orientation.toInterior`; so Tau Ceti's
 `TauCeti.Manifold.Orientation.toHomologicalOrientation` gives a generator of the local homology of
@@ -47,21 +47,17 @@ smooth orientation of a circle against the class of an increasing path in the sa
 
 ## Main results
 
-* `TauCeti.EuclideanHalfSpace.mem_interior_normalIioOpens_iff`: the interior of `[0, ε)` consists
-  of its points of positive depth.
-* `TauCeti.EuclideanHalfSpace.isOpenEmbedding_interior_normalIioOpens_val_zero`: the depth is an
-  open embedding of the interior of `[0, ε)` into `ℝ`.
-* `TauCeti.Manifold.Orientation.toHomologicalOrientation_real_apply`: the local orientations of
-  the standard orientation of `ℝ` are those selected by the identity chart.
-
 In the namespace `SymplecticGeometry.EuclideanHalfSpace`:
 
-* `isOrientationPreservingAt_interior_normalIioOpens_val_zero`: the depth preserves orientation
-  on the interior of `[0, ε)`.
 * `coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom`: read in `[0, ε)`, the
   local orientation at `x` is minus the class of a path of increasing depth through `x`.
 * `toHomologicalOrientation_apply_eq_localOrientationOfCoordinate`: on the interior, it is the
   local orientation of the depth coordinate.
+
+The facts about the depth that the proofs use, that it is injective, an open embedding on the
+interior and orientation-preserving there, are in
+`SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Basic` and
+`SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation`.
 
 ## References
 
@@ -76,72 +72,9 @@ noncomputable section
 
 open CategoryTheory Manifold Module Topology unitInterval
 
-namespace TauCeti.EuclideanHalfSpace
-
-/-- The interior of the initial segment `[0, ε)` of the half-line consists of its points of
-positive depth. -/
-theorem mem_interior_normalIioOpens_iff {ε : ℝ} (x : normalIioOpens ε) :
-    x ∈ (𝓡∂ 1).interior (normalIioOpens ε) ↔ 0 < (x : EuclideanHalfSpace 1).val 0 := by
-  rw [ModelWithCorners.interior_open, Set.mem_preimage]
-  simp [ModelWithCorners.interior, ModelWithCorners.IsInteriorPoint,
-    interior_range_modelWithCornersEuclideanHalfSpace]
-
-/-- The depth `s ↦ s 0` is an open embedding of the interior of `[0, ε)`, Tau Ceti's charted
-interior, into `ℝ`. -/
-theorem isOpenEmbedding_interior_normalIioOpens_val_zero (ε : ℝ) :
-    IsOpenEmbedding fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
-      ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0 := by
-  -- The depth is the interval reading `homeomorphNormalIioOpens ε`, an injective map.
-  have h : (fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
-      ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0) =
-      Subtype.val ∘ homeomorphNormalIioOpens ε ∘ Subtype.val := by
-    funext s
-    simp
-  rw [h]
-  exact (continuous_subtypeVal.comp ((homeomorphNormalIioOpens ε).continuous.comp
-    continuous_subtypeVal)).isOpenEmbedding_of_injective (E := EuclideanSpace ℝ (Fin 1))
-    (F := ℝ) (Subtype.val_injective.comp ((homeomorphNormalIioOpens ε).injective.comp
-      Subtype.val_injective)) (by simp)
-
-end TauCeti.EuclideanHalfSpace
-
-namespace TauCeti.Manifold.Orientation
-
-/-- The local orientation at `y` of the standard orientation of `ℝ` is the one selected by the
-identity chart and the orientation of `ℝ` in which `1` is positive. -/
-theorem toHomologicalOrientation_real_apply (y : ℝ) :
-    real.toHomologicalOrientation (by simp : finrank ℝ ℝ = 0 + 1) y =
-      (OpenPartialHomeomorph.refl ℝ).localOrientationOfOrientedChart
-        (OpenPartialHomeomorph.mem_refl_source y) (Basis.singleton (Fin 1) ℝ).orientation
-        (by simp) := by
-  rw [toHomologicalOrientation_apply, localOrientationOfManifoldOrientation_eq,
-    orientationAt_real]
-  simp only [chartAt_self_eq]
-
-end TauCeti.Manifold.Orientation
-
 namespace SymplecticGeometry.EuclideanHalfSpace
 
 open TauCeti TauCeti.EuclideanHalfSpace
-
-/-- The depth `s ↦ s 0` of the interior of `[0, ε)` preserves orientation at every point, from the
-restriction of the standard orientation of `[0, ε)`, carried to Tau Ceti's charted interior, to
-the standard orientation of `ℝ`. -/
-theorem isOrientationPreservingAt_interior_normalIioOpens_val_zero {ε : ℝ}
-    (x : (𝓡∂ 1).interior (normalIioOpens ε)) :
-    TauCeti.Manifold.Orientation.IsOrientationPreservingAt
-      ((normalIioOpensOrientation ε).restrict
-        ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior
-      TauCeti.Manifold.Orientation.real
-      (fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
-        ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0) x := by
-  have h := ((isOrientationPreservingAt_normalIioOpens_val_zero _).comp
-    (TauCeti.Manifold.Orientation.isOrientationPreservingAt_restrict _ _ _)).comp
-    (TauCeti.Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph_symm
-      ((normalIioOpensOrientation ε).restrict ((𝓡∂ 1).interiorOpens (normalIioOpens ε))) 1 x)
-  convert h using 1
-  funext s
-  simp
 
 /-- **The local orientations of `[0, ε)`, on paths.** Orient the interior of `[0, ε)` by the
 restriction of its standard orientation, and let `x` be an interior point. Read in the local
@@ -166,11 +99,12 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
             (s : EuclideanHalfSpace 1).val 0) h))) _ 1).hom (ULift.up 1) := by
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
   have hι := ((𝓡∂ 1).isOpen_interior (M := normalIioOpens ε) one_ne_zero).isOpenEmbedding_subtypeVal
-  -- The depth of `[0, ε)`, through the interval reading.
+  -- The depth of `[0, ε)`, an injective map.
   set d : C(normalIioOpens ε, ℝ) :=
     ⟨fun s ↦ (s : EuclideanHalfSpace 1).val 0, by fun_prop⟩
   have hd : d ⁻¹' {d x} ⊆ {(x : normalIioOpens ε)} := fun s hs ↦
-    (homeomorphNormalIioOpens ε).injective (Subtype.ext (by simpa [d] using hs))
+    Subtype.val_injective (Function.LeftInverse.injective normalRay_normalCoord
+      (by simpa [d] using hs))
   set G := localHomologyIsoOfIsOpenEmbedding R hι x 1
   set F := localHomologyIsoOfIsOpenEmbedding R
     (isOpenEmbedding_interior_normalIioOpens_val_zero ε) x 1
@@ -190,7 +124,8 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
     TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation _
       (by simp : finrank ℝ ℝ = 0 + 1) _ _
       (isOrientationPreservingAt_interior_normalIioOpens_val_zero x),
-    TauCeti.Manifold.Orientation.toHomologicalOrientation_real_apply]
+    TauCeti.Manifold.Orientation.real_eq_model,
+    TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply]
   exact coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
 
 /-- **The local orientations of `[0, ε)` are those of the depth coordinate.** Orient the interior

@@ -16,7 +16,8 @@ Tau Ceti's `TauCeti.Manifold.Orientation.toHomologicalOrientation` turns an orie
 orientation at `x` is read in the preferred chart at `x`. This file reads it in an arbitrary chart
 `χ` at `x` with values in a real inner product space `F`: if `D` is the derivative at `x` of `χ`
 read in the extended preferred chart, then the local orientation of `o` at `x` is the one that `χ`
-selects for the image of the tangent orientation of `o` at `x` under `D`.
+selects for the image of the tangent orientation of `o` at `x` under `D`. For a constant
+orientation of an inner product space, the preferred chart is the identity.
 
 It also shows that a continuous map `f : M → N` that preserves orientation at `x`, the only point
 of its fibre, carries the local orientation of `o` at `x` to that of `o'` at `f x`, through the
@@ -25,6 +26,8 @@ map that `f` itself induces on local homology.
 ## Main results
 
 * `TauCeti.Manifold.Orientation.toHomologicalOrientation_apply_eq_localOrientationOfOrientedChart`.
+* `TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply`: the local orientations of
+  a constant orientation of an inner product space are those of the identity chart.
 * `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`: orientation-preserving
   maps carry local orientations to local orientations.
 * `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`: along an orientation-preserving
@@ -95,6 +98,24 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfOrientedChart
   rw [OpenPartialHomeomorph.coe_localOrientationOfOrientedChart_eq_sign_det_smul _ _ φ χ hxφ hx
     hd (by simp), ContinuousLinearMap.det_id, sign_one, SignType.coe_one, one_smul]
 
+section Model
+
+variable {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {n : ℕ}
+
+/-- **The local orientations of a constant orientation of a model space.** The local orientation
+at `x` of the constant orientation `model o _` of the inner product space `E` is the one that the
+identity chart of `E` selects for `o`. -/
+theorem toHomologicalOrientation_model_apply (o : _root_.Orientation ℝ E (Fin (n + 1)))
+    (hι : Fintype.card (Fin (n + 1)) = finrank ℝ E) (hE : finrank ℝ E = n + 1) (x : E) :
+    (model (I := 𝓘(ℝ, E)) o hι).toHomologicalOrientation hE x =
+      (OpenPartialHomeomorph.refl E).localOrientationOfOrientedChart
+        (OpenPartialHomeomorph.mem_refl_source x) o hE := by
+  rw [toHomologicalOrientation_apply, localOrientationOfManifoldOrientation_eq,
+    orientationAt_model]
+  simp only [chartAt_self_eq]
+
+end Model
 
 section LocalHomologyMap
 
