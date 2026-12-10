@@ -136,7 +136,7 @@ theorem HasWeakFDerivOn.eLpNorm_complexLinearPart_le_eLpNorm_complexAntilinearPa
   have hlim (P : (ℂ →L[ℝ] F) → F) (hPc : Continuous P) (hPn : ∀ A, ‖P A‖ ≤ ‖A‖) :
       Tendsto (fun n ↦ eLpNorm (P ∘ fderiv ℝ (w n) - P ∘ D) 2 volume) atTop (𝓝 0) :=
     tendsto_eLpNorm_comp_sub_comp_of_tendsto one_le_two (by norm_num) hPc hPn hdm hD hconv'
-  refine eLpNorm_le_eLpNorm_of_tendsto one_le_two
+  refine eLpNorm_le_eLpNorm_of_tendsto
     (a' := fun n z ↦ (fderiv ℝ (w n) z).complexLinearPart 1)
     (b' := fun n z ↦ (fderiv ℝ (w n) z).complexAntilinearPart 1) (.of_forall fun n ↦ ?_)
     (hlim (fun A ↦ A.complexLinearPart 1)

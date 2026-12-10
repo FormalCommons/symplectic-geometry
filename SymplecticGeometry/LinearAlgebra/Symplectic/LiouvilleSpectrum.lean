@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
+import TauCeti.Algebra.Lie.SkewAdjoint
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 
 /-!
@@ -91,8 +92,10 @@ variable {ω} in
 theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
     A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm ↔
       ∀ u v, ω (A u) v + ω u (A v) = ω u v := by
-  refine ⟨fun hA u v => ?_, fun hA => (LinearMap.mem_skewAdjointSubmodule _).2 fun u v => ?_⟩
-  · have h := (LinearMap.mem_skewAdjointSubmodule _).1 hA u v
+  rw [← LieSubalgebra.mem_toSubmodule, skewAdjointLieSubalgebra_toSubmodule,
+    LinearMap.mem_skewAdjointSubmodule]
+  refine ⟨fun hA u v => ?_, fun hA u v => ?_⟩
+  · have h := hA u v
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub, map_smul,
       map_neg, Pi.neg_apply, smul_eq_mul] at h
     linarith
