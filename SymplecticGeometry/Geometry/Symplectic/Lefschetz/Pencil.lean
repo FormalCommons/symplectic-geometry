@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.EulerCharacteristic
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The Lefschetz fibration on the blowup of a pencil at all its base points
@@ -468,7 +469,7 @@ theorem card_criticalPoints [FiniteDimensional ℝ F] [I.Boundaryless] [FiniteCW
   have eZ : Z ≃ₜ fiberClosure B π t :=
     hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
   have eF : {x // π' x = t} ≃ₜ Z :=
-    ((Homeomorph.refl X).subtype fun x ↦ by simp).trans (e.trans eZ.symm)
+    (Homeomorph.Set.preimageSingleton π' t).symm.trans (e.trans eZ.symm)
   have : ConnectedSpace (fiberClosure B π t) := isConnected_iff_connectedSpace.1 hconn
   have : ConnectedSpace Z := eZ.symm.surjective.connectedSpace eZ.symm.continuous
   have hconnF : IsConnected (π' ⁻¹' {t}) :=

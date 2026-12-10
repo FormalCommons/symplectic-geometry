@@ -378,7 +378,6 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
       ⟨fun p ↦ isEmptyElim (p.proj : M)⟩
     have : IsEmpty (PowerBundle.discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
       ⟨fun p ↦ isEmptyElim (p.val.proj : M)⟩
-    have : IsEmpty (⊥ : TopologicalSpace.Opens M) := ⟨fun x ↦ isEmptyElim (x : M)⟩
     refine ⟨0, contMDiffOn_const, PowerBundle.hasDiscBundleEmbedding_def.2 ⟨⊥, .ofIsEmpty,
       ⟨fun b ↦ isEmptyElim (b : M),
         SmoothTwoForm.isSymplecticMap_iff.2 fun x ↦ isEmptyElim x⟩,

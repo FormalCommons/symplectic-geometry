@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import Mathlib.Topology.Sets.OpenCover
-public import TauCeti.Topology.ConnectedComponents
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 
 /-!
@@ -21,9 +20,6 @@ forms, one on each `U i`, and closedness and exactness can be tested on the memb
 
 ## Main declarations
 
-* `ConnectedComponents.isConnected_opens`: in a locally connected space, each connected
-  component, as an open set, is connected. Tau Ceti's `ConnectedComponents.connectedSpace_opens`
-  is the corresponding instance on the open submanifold.
 * `TauCeti.SmoothForm.ofDisjointCover`: the smooth form on `M` glued from a family of smooth
   forms on the `U i`, pointwise by Mathlib's `Set.liftCover`. Its restriction to `U i` is the
   `i`-th form (`TauCeti.SmoothForm.mpullback_subtypeVal_ofDisjointCover`).
@@ -50,18 +46,6 @@ public section
 
 open Function Set TopologicalSpace
 open scoped Manifold ContDiff
-
-namespace ConnectedComponents
-
-variable {X : Type*} [TopologicalSpace X] [LocallyConnectedSpace X]
-
-/-- In a locally connected space, each connected component, as an open set, is connected. -/
-theorem isConnected_opens (C : ConnectedComponents X) : IsConnected (C.opens : Set X) := by
-  obtain ⟨x, rfl⟩ := surjective_coe C
-  rw [coe_opens_mk]
-  exact isConnected_connectedComponent
-
-end ConnectedComponents
 
 namespace TauCeti
 

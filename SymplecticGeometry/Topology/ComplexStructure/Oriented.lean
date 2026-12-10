@@ -15,6 +15,7 @@ public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.Topology.ComplexStructure.Orbit
 import TauCeti.Geometry.Sphere.Connected
 import TauCeti.Topology.PathComponent
+import TauCeti.Topology.ConnectedComponents
 import TauCeti.Data.Fin.Sum
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.Flat.TorsionFree
@@ -304,12 +305,9 @@ theorem isPathConnected_setOfPred_isPositivelyOriented :
 /-- The connected component of `J₀` consists of the positively oriented complex structures. -/
 theorem connectedComponent_stdComplexStructure :
     connectedComponent (stdComplexStructure ι) = {J | IsPositivelyOriented J} :=
-  Set.Subset.antisymm
-    ((isClopen_setOfPred_isPositivelyOriented (ι := ι)).connectedComponent_subset
-      isPositivelyOriented_stdComplexStructure)
-    (IsPreconnected.subset_connectedComponent
-      (isPathConnected_setOfPred_isPositivelyOriented (ι := ι)).isConnected.isPreconnected
-      isPositivelyOriented_stdComplexStructure)
+  ((isPathConnected_setOfPred_isPositivelyOriented (ι := ι)).isConnected.isPreconnected
+    |>.eq_connectedComponent_of_isClopen isClopen_setOfPred_isPositivelyOriented
+      isPositivelyOriented_stdComplexStructure).symm
 
 omit [DecidableEq ι] in
 /-- **In positive dimension the complex structures of `ℝ²ⁿ` form two components**: the
