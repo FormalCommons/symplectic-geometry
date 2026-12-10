@@ -35,6 +35,8 @@ complex structure `J'` on `V`, equal to `J` off a compact set that misses `W`, i
 open set containing `W` and the image of the closed unit disc, along which `ι` is still totally
 real for `J'`. This is Proposition 8.12 of [CieliebakEliashberg2012] for one disc, relative to
 `W`; since the change happens off `W`, `J'` agrees with `J` on an open set around all of `W`.
+Unlike the proposition, it does not make `J'` `C⁰`-close to `J`, nor confine the change to a
+given neighbourhood of the disc.
 
 The file also proves a second form,
 `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`: if a smooth

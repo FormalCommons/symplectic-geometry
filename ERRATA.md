@@ -1636,17 +1636,22 @@ Sternberg1977, Thurston1976, Weinstein1978.
   of $\varphi$ it gives Stein structures $(J_u,\varphi)$ extending the
   given ones near $\partial_-W$ and for $u \in \partial D^k$, and a
   homotopy with fixed function from $W(J_u,\varphi)$ to the given family,
-  fixed near $\partial_-W$ and for $u \in \partial D^k$; Corollary 13.7
-  restates it as a weak homotopy equivalence. The library proves only
-  the case $k = 0$, which is Theorem 13.5, one critical level at a time
+  fixed near $\partial_-W$ and for $u \in \partial D^k$; Corollary 13.7,
+  a weak homotopy equivalence, follows from it, and is equivalent to it
+  without the condition near $\partial_-W$. The library proves no case
+  of Theorem 13.6, nor of Theorem 13.5, as the book states them. It
+  proves a step across one critical level, on a manifold without
+  boundary, that follows the book's proof with a point as parameter
+  space but ends Stein for a new almost complex structure and moves the
+  function
   (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`,
   `Geometry/Symplectic/Weinstein/Stein/Handle.lean`, whose module
-  docstring credits Theorem 13.6), and `design/stein-weinstein.md` plans
-  no family version, nor the parametric forms of Proposition 8.12,
-  Lemma 8.7, Proposition 12.14 and Theorem 8.5 that the book's proof
-  uses. The milestone needs only a point. How the case $k = 0$ differs
-  from the book's, since it does not keep the function, is in
-  *Cieliebak–Eliashberg's Theorem 13.9 without its fixed function*.
+  docstring credits Theorem 13.6), and from it the result for a whole
+  manifold that *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function* describes. `design/stein-weinstein.md` plans no family
+  version, nor the parametric forms of Proposition 8.12, Lemma 8.7,
+  Proposition 12.14 and Theorem 8.5 that the book's proof uses. The
+  milestone needs only a point.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
   the `url` of `references.bib`: §13.2, Theorems 13.5 and 13.6 and
   Corollary 13.7; §13.3, the proof of Theorem 13.6.

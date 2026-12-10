@@ -16963,8 +16963,8 @@ handle*).
 
 *What row 20 needs of one step, and the route of #14128 (#14209).*
 For #16225, item 1 below was compared with the authors' version of the
-book (`stein105.pdf`); for #16360, the comment's account of the four
-results named next was compared there too. The numbers
+book (`stein105.pdf`); for #16360, the comment's account of
+Corollary 12.3 (iii) and Lemma 9.29 was compared there too. The numbers
 Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
@@ -18680,7 +18680,8 @@ around the whole lower part, and not only on a smaller collar, and the
 there, which only see the structure near `{φ ≤ 0}`, are unchanged. For
 #16360 this was compared with the proof of Proposition 8.12 in the
 authors' version of the book, whose final diffeomorphism is the
-identity only near the boundary; nothing below rests on its wording.
+identity near the boundary and outside a neighbourhood of the disc;
+nothing below rests on its wording.
 How the statement differs from the proposition is in `ERRATA.md`
 (*Cieliebak–Eliashberg's Proposition 8.12 without C⁰-smallness*).
 
