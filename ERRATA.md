@@ -62,6 +62,8 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
+**Sources not read:** McDuffSalamon2017.
+
 ### Complex structures on the zero space form one component
 
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Linear complex
@@ -83,6 +85,7 @@ Each entry has this form:
 
 ### The fundamental group of U(n) in dimension zero
 
+- **Kind:** `error`.
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Fundamental group of the
   unitary group*.
 - **Error:** the milestone asserts, with no bound on $n$, that the complex
@@ -110,6 +113,8 @@ Each entry has this form:
   search shows that the fundamental group is trivial for an empty index type.
   The simple connectivity of
   $\mathrm{SU}(n)$ holds for every $n$.
+- **Compared with:** the plan alone; the counterexample is checked in Lean.
+  McDuffSalamon2017 (Proposition 2.2.6) was read in no copy.
 - **Issue:** #4.
 
 ## atlas/almost-complex-structures.md
