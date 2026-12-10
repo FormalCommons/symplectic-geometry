@@ -64,6 +64,37 @@ Each entry has this form:
 
 **Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
 
+### Circle connection forms are real one-forms
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Chern–Weil formula for
+  circle bundles over surfaces*.
+- **Difference:** the plan takes a connection on the unit circle bundle $P$
+  to be a form $A\in\Omega^1(P,i\mathbb{R})$, so that its curvature $F_A$ and
+  the forms $\tau$ of the converse are $i\mathbb{R}$-valued 2-forms on
+  $\Sigma$. The library uses real forms only, since Tau Ceti integrates real
+  forms: a connection form is a real 1-form $\alpha$ on $P$, with $A=i\alpha$
+  (`SymplecticGeometry.IsCircleConnectionForm`), normalized to be $1$ on the
+  fundamental vector field of `SymplecticGeometry.circleLieGenerator`, the
+  velocity at $0$ of `Circle.exp`, $t\mapsto e^{it}$; its curvature
+  `IsCircleConnectionForm.curvature` is the real 2-form $f$ with $F_A=if$.
+  The milestone
+  `SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature_and_exists`
+  therefore states $c_1=-(2\pi)^{-1}\int_\Sigma f$, and its converse for a
+  real 2-form $\sigma$ with $\int_\Sigma\sigma=-2\pi c_1$. To translate, put
+  $A=i\alpha$, $F_A=if$ and $\tau=i\sigma$: then
+  $\frac{i}{2\pi}\int F_A=-\frac{1}{2\pi}\int f$, and
+  $\int\tau=-2\pi i\,c_1$ becomes $\int\sigma=-2\pi c_1$. The Chern number
+  there is taken for the homological orientation given by the smooth
+  orientation of $\Sigma$
+  (`TauCeti.Manifold.Orientation.toHomologicalOrientation`); for $TS^2$, with
+  the orientation of the complex structure of $S^2$, both sides are $2$
+  (*Conventions* and `ChernWeil.lean` in `design/first-chern-number.md`).
+- **Compared with:** the plan alone, and the *Conventions* of
+  `design/first-chern-number.md`; McDuffSalamon2017, Theorem 2.7.4, was read
+  in no copy.
+- **Issue:** #16165.
+
 ### Complex structures on the zero space form one component
 
 - **Kind:** `error`.
@@ -130,6 +161,53 @@ Each entry has this form:
   group by a closed subgroup.
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #16153.
+
+### Maslov indices along a splitting are paired with the boundary class
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *First Chern number of
+  symplectic vector bundles over surfaces*: its formula for $c_1$ through the
+  splitting $\Sigma=\Sigma_1\cup_C\Sigma_2$; also the extension lemma for maps
+  $\partial\Sigma\to\mathrm{Sp}(2n)$.
+- **Difference:** the plan adds up the Maslov indices of the transition
+  loops $\Psi=\Phi_1^{-1}\Phi_2$ along the components of $C$, each run
+  through in the direction that $\Sigma_1$ induces on its boundary, and its
+  extension lemma asks for $\deg(\rho\circ\Psi)=0$ along $\partial\Sigma$ run
+  through in the same way. Tau Ceti has the pieces this needs: the induced
+  orientation of a boundary (`TauCeti.boundaryOrientation`), the boundary
+  orientation `TauCeti.HomologicalOrientation.boundary`, whose fundamental
+  class is the boundary of the relative fundamental class
+  (`TauCeti.HomologicalOrientation.fundamentalClass_boundary`), and the
+  parametrization of a compact connected oriented 1-manifold without
+  boundary by `Circle`
+  (`TauCeti.exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`).
+  What is missing is the link between them, below. In place of the sum the
+  library uses the boundary Maslov index
+  (`TauCeti.HomologicalOrientation.boundaryMaslovIndex`, with its forms
+  `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex` and
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex`): the degree of
+  $\rho\circ\Psi$ paired with the boundary class of the relative fundamental
+  class of $(\Sigma_1,C)$. A splitting is given by a smooth
+  $g:\Sigma\to\mathbb{R}$ with regular value $0$, with $\Sigma_1=\{g\le0\}$
+  and $\Sigma_2=\{g\ge0\}$
+  (`SymplecticGeometry.Bundle.symplecticChernNumber_eq_boundaryMaslovIndex`),
+  and the extension lemma
+  (`TauCeti.Manifold.Orientation.exists_extension_iff_boundaryMaslovIndex_eq_zero`)
+  is stated for a compact connected surface over `𝓡∂ 2` with an orientation
+  of its interior. `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum`
+  turns the boundary Maslov index into a sum of Maslov indices of loops, but
+  only for loops whose classes add up to the boundary class. The library
+  proves neither that the loops running through the components of $C$ in
+  the boundary direction have this property, nor that every splitting along
+  a smooth separating curve comes from such a $g$. So the two theorems are
+  not directly comparable with the plan's statements, although they agree
+  with them once these two facts are known. Issue #16250 asks for the first
+  of them, which would remove this difference. The extension lemma does not
+  ask for a nonempty boundary, which only makes it more general.
+- **Compared with:** the plan alone, and `Splitting.lean` and
+  `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
+  Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
+- **Issue:** #16165.
 
 ### Regular representatives: interior crossings not shown simple
 
@@ -233,9 +311,69 @@ Each entry has this form:
   copy.
 - **Issue:** #16158.
 
-## atlas/almost-complex-structures.md
+## atlas/symplectic-manifolds.md
 
 **Sources not read:** McDuffSalamon2017.
+
+### The page and the plan's sign page use opposite signs
+
+- **Kind:** `difference`.
+- **Where:** the signs in which `atlas/symplectic-manifolds.md` states its
+  milestones, among them *Symplectic vector fields and isotopy
+  generators*, *Hamiltonian flows and the Poisson algebra*, *Hamiltonian
+  isotopies and their composition*, *Canonical cotangent structure and
+  cotangent lifts* and the milestones on symplectizations and on
+  hypersurfaces of contact type; against `auxiliary/02-signs.md`.
+- **Difference:** `auxiliary/02-signs.md` fixes, for every page, the
+  usual bracket of vector fields, $\iota(X_H)\omega=-dH$,
+  $\omega_{\mathrm{can}}=d\lambda_{\mathrm{can}}$ on $T^*L$, the
+  symplectization $(\mathbb{R}\times M,d(e^t\alpha))$ and the contact form
+  $\iota(Z)\omega|_M$ of a hypersurface of contact type, and asks a page
+  whose source has other signs to restate it in these. The page instead
+  states its milestones in McDuff–Salamon's signs: the bracket
+  $[X,Y]_{\mathrm b}$, which is minus the usual one,
+  $\iota(X_H)\omega=dH$, $\omega_{\mathrm{can}}=-d\lambda_{\mathrm{can}}$,
+  $-d(e^s\alpha)$ for symplectizations, and $-i^*(\iota_Y\omega)$ for
+  contact forms of hypersurfaces.
+  The page does not say that it departs from the sign page, and the sign
+  page names no page as an exception, so the plan is not consistent here.
+  The library follows the milestones, which fix their own signs
+  (`DESIGN.md`, *Manifolds, families and signs* and *Signs on
+  `atlas/symplectic-manifolds.md`*): it writes them with Tau Ceti's and
+  Mathlib's objects as they are, and makes no definition for a sign
+  change. A statement of the page reads in the signs of
+  `auxiliary/02-signs.md` as follows.
+  - On a given symplectic manifold $(M,\omega)$, the page's $X_H$ and the
+    page's bracket are minus those of the sign page: the sign page's
+    $X_H$ is `TauCeti.SmoothTwoForm.hamiltonianVectorField` of $-H$, and
+    the page's bracket is `-VectorField.mlieBracket`. Both pages define
+    $\{F,G\}$ as $\omega(X_F,X_G)$, where the two signs cancel, so the
+    Poisson brackets agree; and with each page's own bracket of vector
+    fields, $F\mapsto X_F$ takes Poisson brackets to brackets on both.
+    The contact form that the page gives a hypersurface transverse to a
+    Liouville field $Z$ of $\omega$ is minus the sign page's; with Tau
+    Ceti's `TauCeti.IsContactType`, whose primitive $\lambda$ satisfies
+    $\iota_Z\omega=\lambda$, it is $-i^*\lambda$.
+  - On cotangent bundles and symplectizations the page's symplectic form
+    is minus the sign page's: Tau Ceti's
+    `TauCeti.CotangentBundle.symplecticForm` is $-d\lambda_{\mathrm{can}}$
+    (`TauCeti.CotangentBundle.symplecticForm_eq_neg_mextDeriv`), as on the
+    page, and the page's $-d(e^s\alpha)$ is $-d$ of
+    `TauCeti.SmoothForm.symplectization α`, which the sign page uses
+    without the sign. On these, the Hamiltonian field of a function, the
+    Liouville fields, the induced contact forms and the Reeb fields are
+    the same under both, the orientation given by $\omega^n$ in dimension
+    $2n$ changes by $(-1)^n$, and $(q,p)\mapsto(q,-p)$ carries one
+    cotangent form to the other.
+- **Compared with:** the plan alone, `atlas/symplectic-manifolds.md`
+  and `auxiliary/02-signs.md`; McDuffSalamon2017, whose signs the page
+  takes, was not read. The approving review of #420 first noted that the
+  two pages disagree.
+- **Issue:** #16190.
+
+## atlas/almost-complex-structures.md
+
+**Sources not read:** Chern1955, McDuffSalamon2017.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -352,11 +490,149 @@ Each entry has this form:
   for the proof, was not read.
 - **Issue:** #2247.
 
+### The complexification of the group is a hypothesis given as data
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Chapter 2 and Appendix B.
+- **Difference:** the plan and the source start from the complexification
+  $G^{\mathbb C}$ of $G$, which the source realizes as a closed subgroup of
+  $\mathrm{GL}(n,\mathbb C)$ for $G\subset\mathrm U(n)$, and whose polar
+  decomposition $G^{\mathbb C}=\exp(i\mathfrak g)G$ it proves. Neither
+  Mathlib nor Tau Ceti constructs it, and the library does not either: the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) take a `LieComplexification I G IC Gc`
+  (`Geometry/Lie/Complexification/Basic.lean`), that is a Lie group `Gc`
+  with an injective morphism from `G`, a complex structure on its Lie
+  algebra in which that of `G` is maximal totally real, and the polar map
+  as a diffeomorphism, and they hold for every such `Gc`. The holomorphic
+  extension of the action is the predicate `IsComplexifiedAction`, which
+  asks only that the action of `Gc` extend that of `G` and that
+  $X_{i\xi}=JX_\xi$. So the milestones apply to the plan's
+  setting once its $G^{\mathbb C}$ is shown to carry this structure, which
+  the source does in Appendix B and the library does not.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The group is connected in the Kähler stability milestones
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence* and *Hilbert–Mumford numerical criteria*;
+  [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and Theorems 4.1,
+  4.3, 7.3, 12.2, 12.5 and 12.6.
+- **Difference:** the plan takes $G$ compact and connected, and so do the
+  milestones `kempfNess` (`KempfNess/Stability.lean`) and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`), through `[ConnectedSpace G]`, as
+  do the library lemmas they rest on, such as
+  `isSemistable_iff_momentWeight_nonpos` (`MomentMap/HilbertMumford.lean`).
+  The source's results cited for them hold for any compact subgroup $G$ of
+  $\mathrm U(n)$: it asks for connectedness only in its chapter on
+  rationality, and remarks in Chapter 4 that for connected $G$ the
+  normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
+  that is not connected the milestones say nothing, while the source's
+  theorems apply.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Hilbert–Mumford criteria test only nonzero periods
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
+  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorems
+  12.2, 12.5 and 12.6.
+- **Difference:** each of the three theorems of the source states that its
+  stability condition is equivalent to a weight condition over each of four
+  sets of directions: the nonzero periods $\Lambda$, all nonzero
+  $\xi\in\mathfrak g$, and the $G^{\mathbb C}$-conjugates $\Lambda^c$ and
+  $\mathcal T^c$ of these, with weights along such conjugates. The plan
+  asks for the conditions over $\Lambda$, and `hilbertMumford`
+  (`KempfNess/NumericalCriterion.lean`) states those. The conditions over
+  all nonzero $\xi$ follow from library lemmas that are not part of the
+  milestone: `IsSemistable.momentWeight_nonpos`,
+  `IsPolystable.limitPoint_mem_orbit` and `IsStable.momentWeight_neg`
+  (`MomentMap/HilbertMumford.lean`) hold for every $\xi$, and the converse
+  directions follow from those over $\Lambda$. The library defines no weight
+  along a direction outside $\mathfrak g$ (`design/kahler-stability.md`,
+  decision 8), so the conditions over $\Lambda^c$ and $\mathcal T^c$ are
+  not stated.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness function is convex along the curves $g\exp(it\xi)$
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Theorem 4.3 (i).
+- **Difference:** the plan and the source state that $\Phi_p$ is convex
+  along the geodesics of $G^{\mathbb C}/G$, for the Riemannian metric of
+  nonpositive curvature that the source puts on it, whose geodesics it
+  describes as the curves $\pi(g\exp(it\xi))$. The library puts no metric
+  on `Gc ⧸ C.toHom.range`. The milestone `kempfNess`
+  (`KempfNess/Stability.lean`) states instead that
+  `t ↦ kempfNessFunction C μ p (g * C.expI (t • ξ))` is convex for all `g`
+  and `ξ` (`convexOn_kempfNessFunction_geodesic`), and that $\Phi_p$ is
+  invariant under right multiplication by `G`, so that it induces
+  `kempfNessFunctionQuotient` (both declarations in
+  `KempfNess/Function.lean`). Through the source's description of the
+  geodesics this is the plan's statement; the library does not prove that
+  description.
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), Chapter 4, and the plan.
+- **Issue:** #16170.
+
+### The Kempf–Ness milestone states part of the source's Theorems 4.1 and 4.3
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Kempf–Ness
+  correspondence*; [GeorgoulasRobbinSalamon2021], arXiv v2, Lemma 2.1 and
+  Theorems 4.1 and 4.3.
+- **Difference:** the plan cites these results for the existence,
+  uniqueness, convexity and critical points of $\Phi_p$ and for the
+  uniqueness of the $G$-orbit of zeros, and `kempfNess`
+  (`KempfNess/Stability.lean`) states those parts. It does not state the
+  rest of the cited results: Theorem 4.1 (ii), that $g\mapsto g^{-1}p$
+  carries the gradient of $\Phi_p$ for the left-invariant metric on
+  $G^{\mathbb C}$ to that of $\tfrac12\|\mu\|^2$; Theorem 4.3, that
+  $\Phi_p$ is Morse–Bott on $G^{\mathbb C}/G$, that its critical set is a
+  closed connected submanifold made of its absolute minima, that its
+  negative gradient flow lines converge exponentially when that set is
+  nonempty and always approach the infimum, the formula for its
+  covariant Hessian, that (vi) a curve $g$ in $G^{\mathbb C}$ projects to
+  a negative gradient flow line exactly when
+  $\mathrm{Im}(g^{-1}\dot g)=\mu(g^{-1}p)$, that (vii)
+  $\Phi_{h^{-1}p}(h^{-1}g)=\Phi_p(g)-\Phi_p(h)$, and that (viii) when the
+  critical set is nonempty, a sequence on which $\Phi_p$ is bounded above
+  has a convergent subsequence after left multiplication by elements of
+  the identity component of the stabilizer of $p$ in $G^{\mathbb C}$; and
+  the second claim of Lemma 2.1, that from
+  $\exp(i\eta)u\,x_0=x_1$ with $\mu(x_0)=\mu(x_1)=0$ follow $ux_0=x_1$ and
+  $X_\eta(x_1)=0$. The library defines no metric on `Gc` or on
+  `Gc ⧸ C.toHom.range`, so the gradient and Morse–Bott statements are not
+  there. Some neighbours are: the second derivative of $\Phi_p$ along
+  $g\exp(it\xi)$ (`hasDerivAt_deriv_kempfNessFunction_geodesic`), that
+  $\Phi_p\ge0$ when $\mu(p)=0$ (`kempfNessFunction_nonneg_of_moment_eq_zero`),
+  the cocycle identity in the form
+  $\Phi_p(ag)=\Phi_p(a)+\Phi_{a^{-1}p}(g)$, which is (vii) and which the
+  milestone does not restate (`kempfNessFunction_mul`, all three in
+  `KempfNess/Function.lean`), the flow of $\|\mu\|^2$ written in
+  `Gc` (`exists_mem_orbit_maximalIntegralCurve`, `KempfNess/NormSquare.lean`)
+  and the stabilizer of a zero of $\mu$
+  (`IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`,
+  `KempfNess/Stabilizer.lean`).
+- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
+  that `references.bib` links), and the plan.
+- **Issue:** #16170.
+
 ## atlas/symplectic-fibrations.md
 
-**Sources not read:** Arnold1995, GuilleminLermanSternberg1996,
-McDuffSalamon2017, Seidel1997Thesis, Sternberg1977, Thurston1976,
-Weinstein1978.
+**Sources not read:** Arnold1995, GotayLashofSniatyckiWeinstein1983,
+GuilleminLermanSternberg1996, McDuffSalamon2017, Seidel1997Thesis,
+Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Dehn twists are compared by symplectic, not exact, isotopies
 
@@ -467,6 +743,194 @@ Weinstein1978.
 - **Compared with:** [Seidel2008] in arXiv version 3; for the same fact in
   [Seidel1997Thesis], Proposition 2.3, the thesis was not read.
 - **Issue:** #16182.
+
+### Fibre integrals over compact fibres only
+
+- **Kind:** `difference`.
+- **Where:** [BottTu1982], §6, integration along the fibre, its
+  commutation with $d$ and the projection formula, which
+  `atlas/symplectic-fibrations.md` cites for the operator $\int_F$ that
+  *Coupling form of a symplectic connection* uses.
+- **Difference:** as the design reports it, Bott–Tu define the operator
+  and prove that it commutes with $d$ and satisfies the projection formula
+  for oriented bundles and forms whose support is compact in the vertical
+  direction, so that the fibre need not be compact. The library treats only
+  a compact fibre, and integrates every smooth form: `TauCeti.MapFiber.Atlas.fiberIntegral`,
+  `TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv` and
+  `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`, and on a product
+  `SymplecticGeometry.prodFiberIntegral`,
+  `SymplecticGeometry.prodFiberIntegral_mextDeriv` and
+  `SymplecticGeometry.prodFiberIntegral_wedge_mpullback_fst`, all with
+  `[CompactSpace F]`. Only the two results on $d$,
+  `fiberIntegral_mextDeriv` and `prodFiberIntegral_mextDeriv`, also take
+  the fibre to be boundaryless (`[BoundarylessManifold J F]`): there
+  Stokes's theorem on the closed fibre takes the place of the support
+  condition. The other four allow a fibre with boundary, which goes beyond
+  the source and needs no entry. The case of a non-compact fibre is in neither
+  the library nor its design (`design/fiber-integration.md`, *Closed
+  fibre*); the page needs only compact fibres, since its total spaces are
+  compact. The sign convention, base vectors first, is the one the design
+  attributes to Bott–Tu, and the page fixes none, so no difference of
+  convention is recorded.
+- **Compared with:** the account of [BottTu1982], §6, in
+  `design/fiber-integration.md` (*Decisions* and *References*); the source
+  itself was not read.
+- **Issue:** #16176.
+
+### Real first Chern classes are Chern–Weil de Rham classes
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, its convention that real
+  cohomology is de Rham cohomology, and *Chern class criterion for
+  compatible symplectic forms*, which uses the first Chern classes of $TF$
+  and of the vertical bundle only through their images in real cohomology.
+- **Difference:** the page takes the image of the integral first Chern class
+  in real cohomology and reads it as a de Rham class. The library does not
+  define its real first Chern class as the image of the integral one: it
+  defines it directly as a de Rham class by Chern–Weil. For a principal
+  circle bundle it is $-(2\pi)^{-1}$ times the class of the curvature
+  of any connection form (`SymplecticGeometry.realFirstChernClass`); for a
+  complex line bundle with a Hermitian metric it is that class of the
+  bundle of unitary frames
+  (`Bundle.ContMDiffRiemannianMetric.realFirstChernClass`); and for a
+  symplectic vector bundle it is the class of the complex bundle given by a
+  tamed complex structure
+  (`SymplecticGeometry.Bundle.ContMDiffTwoForm.IsNondegenerate.realFirstChernClass`,
+  and `TauCeti.SmoothTwoForm.IsNondegenerate.realFirstChernClass` for a
+  tangent bundle such as $TF$). The vertical class of the milestone is
+  `TauCeti.MapFiber.Atlas.realFirstChernClass_vertical`.
+  The page's real $c_1$ is this Chern–Weil class, so the milestone, which
+  is stated in de Rham cohomology, needs no translation. Over a closed
+  oriented surface the integral of the class is the first Chern number
+  (`Bundle.ContMDiffRiemannianMetric.integral_realFirstChernClass`, and
+  `SymplecticGeometry.Bundle.ContMDiffComplexStructure.integral_realFirstChernClass`
+  for the class of a complex vector bundle, which is behind the vertical
+  class and that of $TF$).
+  A sign enters only when the class is compared with Tau Ceti's integral
+  classes. In the plane, Tau Ceti's local orientation is minus the class of
+  the positively oriented standard 2-simplex
+  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, which is
+  about `fullSimplex 2` in `EuclideanSpace ℝ (Fin 2)` only). Hence Tau
+  Ceti's fundamental class of an oriented surface, and its Thom and Euler
+  classes of a complex line bundle, among them `TauCeti.firstChernClass`,
+  are the negatives of the classical ones; a Chern number, which pairs two
+  such classes, is the classical one. The sign in other dimensions was not
+  compared, and this entry claims nothing about it. The de Rham homomorphism
+  `TauCeti.deRhamHom` is the classical map, so the image under it of
+  `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` is expected to be
+  minus the real image of `TauCeti.firstChernClass`, which for a line bundle is
+  `TauCeti.complexEulerClass`
+  (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The
+  main results of
+  `Geometry/Manifold/VectorBundle/Hermitian/ChernWeil.lean`, all in the
+  namespace `SymplecticGeometry.Bundle`, prove this identity in the
+  following cases, not yet for every line bundle: for every line bundle
+  over a closed connected oriented surface
+  (`deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace`, whose
+  numerical form is the integral identity above), for pull-backs and
+  descent along them (`deRhamHom_realFirstChernClass_pullback_eq_neg`,
+  `deRhamHom_realFirstChernClass_eq_neg_of_pullback`), over a base that a
+  surface maps to by a homotopy equivalence
+  (`deRhamHom_realFirstChernClass_eq_neg_of_homotopyEquiv`), for every line
+  bundle over $\mathbb{CP}^N$
+  (`deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`), and for
+  pull-backs of `Projectivization.twistCore 1`
+  (`deRhamHom_realFirstChernClass_eq_neg`). The same sign, from the plane,
+  enters the comparison with Tau Ceti's dual class of a codimension-two
+  submanifold, as in the entry *Sign of the exceptional class in the class
+  of the blowup form* below.
+  `DESIGN.md` gives the reason for the choice (*Departures from the plan's
+  advice*, *Real Chern classes*): the Chern–Weil class is defined over every
+  Hausdorff $\sigma$-compact base and comes with a curvature form that
+  represents it.
+- **Compared with:** the plan alone.
+- **Issue:** #16167.
+
+### Hamiltonian fibrations: independence of the lifting condition from τ
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*, as the page attributes to
+  [McDuffSalamon2017], Remark 6.5.4; and [LalondeMcDuff2005], Appendix B
+  of arXiv:math/0010275v3, the paragraph before Theorem B.2.
+- **Difference:** both sources add to the theorem that whether the flux
+  homomorphism $f_\tau$ lifts to $H^1(F;\mathbb R)$ does not depend on the
+  closed connection form $\tau$ that restricts to the fibre forms (the
+  erratum says it for the class $a=[\tau]$). The library proves the
+  characterization with "some $\tau$" in statement 3, as the milestone
+  has it (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` and
+  `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`),
+  but not that a lift for one such $\tau$ gives a lift for every other.
+  `design/hamiltonian-fibrations.md` leaves it out
+  (`Characterization.lean`), as not part of the milestone. What the
+  library has for every closed $\tau$ is that $f_\tau$ lifts exactly when
+  it vanishes on torsion classes, and exactly when the loop transgressions
+  of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
+  (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
+  with `AddMonoidHom.exists_lift_of_torsion_le_ker` and its converse
+  `AddMonoidHom.torsion_le_ker_of_lift`).
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275; for [McDuffSalamon2017], the plan's account and the
+  design, not the book.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: the characterization assumes trivial loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*; [LalondeMcDuff2005], Theorem B.2 (the corrected
+  Theorem 1.1 of [LalondeMcDuff2003]), Appendix B of
+  arXiv:math/0010275v3.
+- **Difference:** Theorem B.2 says, for a symplectic bundle over a
+  connected CW complex with closed symplectic fibre, that the bundle is
+  Hamiltonian if and only if (i) its restriction to the 1-skeleton has a
+  symplectic trivialization whose flux vanishes on loops with torsion
+  class in $H_1(B;\mathbb Z)$, and (ii) the fibre class extends to a class
+  of $H^2$ of the total space. It assumes no triviality along loops:
+  triviality over the 1-skeleton is part of condition (i). The library's
+  theorem, like the milestone, takes as a hypothesis that every smooth
+  1-periodic loop of $B$ has a symplectic trivialization along it
+  (`TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops`), and
+  its base is a compact manifold, the image of the compact total space.
+  The library proves neither that a Hamiltonian fibration has
+  trivializations along all loops nor that a symplectic trivialization
+  near the 1-skeleton gives them; so it does not yield Theorem B.2 where
+  that hypothesis is not known. Under the hypothesis, its statement 4 for
+  some trivialization (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`)
+  corresponds to conditions (i) and (ii) of Theorem B.2, and statement 2
+  to its conclusion.
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: trivializations near the 1-skeleton
+
+- **Kind:** `difference`.
+- **Where:** [McDuffSalamon2017], Exercise 6.5.1, as
+  `atlas/symplectic-fibrations.md` describes it in its section on
+  Hamiltonian fibrations; `design/hamiltonian-fibrations.md`, Decision 9.
+- **Difference:** the page gives the exercise as two equivalences: a
+  symplectic trivialization over the 1-skeleton exists exactly when the
+  holonomy of every symplectic connection around every loop is
+  symplectically isotopic to the identity; and a symplectic fibration over
+  the circle with fibre $(F,\sigma)$ that is not trivial exists exactly
+  when the symplectomorphism group of $(F,\sigma)$ is not connected. The
+  design calls its Decision 9 this exercise. The library proves one
+  implication, from another hypothesis: if every smooth 1-periodic loop
+  has a symplectic trivialization along it, then a symplectic
+  trivialization exists over a path-connected open neighbourhood of the
+  image of the 1-skeleton of any triangulation
+  (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`). Under the
+  same hypothesis it shows that holonomies are symplectically isotopic to
+  the identity
+  (`TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`).
+  It does not prove that a trivialization near the 1-skeleton gives the
+  holonomy condition for loops that leave its base set, nor that the
+  holonomy condition gives a trivialization, nor the statement about
+  fibrations over the circle.
+- **Compared with:** the plan's account of the exercise, and the design;
+  not [McDuffSalamon2017].
+- **Issue:** #16180.
 
 ### The flux group is the set of fluxes of smooth loops
 
@@ -927,6 +1391,36 @@ Weinstein1978.
   `references.bib` gives no free one.
 - **Issue:** #16183, #16280.
 
+### McDuff–Salamon's induction on the dimension of the core is not used
+
+- **Kind:** `difference`.
+- **Where:** McDuffSalamon2017, Lemma 7.3.2, the induction on $m$, for
+  `atlas/constructing-symplectic-manifolds.md`, *Relative extension of
+  exact symplectic forms over a handle core*.
+- **Difference:** the source proves the case of a one-dimensional core and
+  only sketches an induction on the dimension $m$ of the core, as the plan
+  notes. The design could not complete the sketch and gave it up
+  (`design/symplectic-h-principle.md`, Decision 2 and the section on
+  `HandleCore.lean`): applying a lower case to a splitting of the core gives
+  a homotopy fixed only near the faces of the smaller core, so it moves the
+  form near the other attaching faces; and the formula along the fibres with
+  which the library proves the case $m=1$
+  (`exists_homotopy_exact_of_closed_near_attaching_fin_one`,
+  `Geometry/Symplectic/HPrinciple/HandleCore/OneDimensional.lean`) keeps the
+  pullback of the restriction of $\tau$ to the core, which vanishes when
+  $m=1$ but need not be small when $m>1$. Neither
+  is shown to be an error of the source, whose induction may be completed
+  in another way. The library proves every $m$ at once by holonomic
+  approximation near the core and compression of the cube, after
+  Eliashberg–Mishachev's argument (EliashbergMishachev2002, §10.2):
+  `exists_homotopy_exact_of_exact_near_attaching` and the milestone
+  `exists_homotopy_exact_of_forall_exact_near_attaching`
+  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`).
+- **Compared with:** the plan's account of the source, and the design's
+  (`design/symplectic-h-principle.md`, the section on `HandleCore.lean`);
+  McDuffSalamon2017 was not read.
+- **Issue:** #16186.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
 - **Kind:** `difference`.
@@ -1059,6 +1553,39 @@ Weinstein1978.
   no copy, since `references.bib` gives no free one.
 - **Issue:** #8166.
 
+### The handle-core lemma is stated for forms on the whole model space
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Relative
+  extension of exact symplectic forms over a handle core*.
+- **Difference:** in the plan the forms $\tau_\lambda$ live on the cube
+  $I^{2n}$, so exactness near the attaching faces means exactness on a
+  neighbourhood of $(\partial I^m)\times I^{2n-m}$ inside the cube, and the
+  relative clause is about parameters at which $\tau_\lambda$ is exact on
+  the cube. The milestone
+  `exists_homotopy_exact_of_forall_exact_near_attaching`
+  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`), like its case
+  $m=1$, `exists_homotopy_exact_of_closed_near_attaching_fin_one`
+  (`Geometry/Symplectic/HPrinciple/HandleCore/OneDimensional.lean`),
+  which asks for closed forms near the faces, takes forms on all of
+  $D=\mathbb R^m\times\mathbb R^k$ (`design/symplectic-h-principle.md`,
+  Decision 2, so that no form on a subset is needed). Its hypothesis asks
+  each $\tau_\lambda$, $\lambda\in K$, to have a primitive on a
+  neighbourhood of the attaching faces in $D$, and its relative clause
+  applies at parameters where $\tau_\lambda$ has a primitive on a
+  neighbourhood of the cube in $D$. Both ask the form to be closed a little
+  outside the cube, which the plan does not; in exchange the conclusions
+  hold on neighbourhoods in $D$ and the end form is exact on all of $D$. To
+  apply the library's statement to a family given on the cube, one has to
+  extend it to $D$ so that the extension stays exact near the faces, and
+  near the cube at the parameters of the relative clause. The library
+  proves no lemma that makes such an extension, so for a family given only
+  on the cube, or exact only on the cube itself, the two statements are
+  not comparable.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose Lemma 7.3.2
+  the plan cites, was not read.
+- **Issue:** #16186.
+
 ### The normal bundle of the divisor of a weighted blowup is a real isomorphism
 
 - **Kind:** `difference`.
@@ -1090,10 +1617,11 @@ Weinstein1978.
 
 ### The parametric h-principle on open manifolds is a weak equivalence
 
+- **Kind:** `difference`.
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Gromov's
   h-principle for symplectic forms on open manifolds*, its parametric
   statement.
-- **Error:** the page asks for the inclusion of the symplectic forms in a
+- **Difference:** the page asks for the inclusion of the symplectic forms in a
   class $a$ into the nondegenerate two-forms, both in the compact-open
   $C^\infty$ topology, to be a homotopy equivalence. The proofs in the
   sources give a weak homotopy equivalence: they deform families over a
@@ -1102,19 +1630,51 @@ Weinstein1978.
   §2.1 and Theorem 2.1.2; M. Bertelson, *A h-principle for open relations
   invariant under foliated isotopies*, arXiv:math/0011045, Theorem 8.2,
   for a prescribed class). A weak equivalence between spaces of CW type is
-  a homotopy equivalence, but when $M$ has infinitely many components, or
-  is connected of infinite type, neither space need have CW type
-  (`design/symplectic-h-principle.md`, Decision 5), and the step from the
-  weak to the genuine equivalence is missing. No counterexample is known;
-  for a connected open $M$ of infinite type the genuine equivalence is an
-  open question.
-- **Fix:** the library proves the weak homotopy equivalence for every open
-  $M$, `isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass`, which
-  carries the milestone line, and, as a corollary, the homotopy equivalence
-  for an $M$ each of whose components compresses into a compact set,
-  `exists_homotopyEquiv_symplecticFormsInClass` (both in
-  `Geometry/Symplectic/HPrinciple/Parametric.lean`).
+  a homotopy equivalence, but when a component of $M$ does not compress
+  into a compact set, as for a connected $M$ of infinite type, neither
+  space need have CW type (`design/symplectic-h-principle.md`, Decision 5),
+  and the step from the weak to the genuine equivalence is missing there.
+  No counterexample is known; for a connected open $M$ of infinite type the
+  genuine equivalence is an open question. The expert group ruled on #3898
+  that the parametric statement is to be read as a weak homotopy
+  equivalence. The library proves the weak homotopy equivalence for every
+  open $M$, `isWeakHomotopyEquivalence_inclusion_symplecticFormsInClass`,
+  which carries the milestone line, and, as a corollary, the homotopy
+  equivalence for an $M$ each of whose components compresses into a
+  compact set, `exists_homotopyEquiv_symplecticFormsInClass` (both in
+  `Geometry/Symplectic/HPrinciple/Parametric.lean`). That corollary allows
+  infinitely many components, so only a component that does not compress,
+  such as one of infinite type, is left open.
+- **Compared with:** the plan, and the account of the two arXiv papers
+  above that the expert group gave on #3898; EliashbergMishachev2002,
+  which the plan cites for the parametric statement, was not read.
 - **Issue:** #3898.
+
+### The path statement on open manifolds keeps the regularity of the path
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Gromov's
+  h-principle for symplectic forms on open manifolds*, the assertion on
+  paths.
+- **Difference:** by the plan, a path of nondegenerate two-forms between
+  two symplectic forms of class $a$ can be replaced by a smooth one that
+  stays among the symplectic forms of that class; the plan does not say how
+  regular the given path is. The library proves two versions
+  (`Geometry/Symplectic/HPrinciple/OpenManifold.lean`). For a given path
+  that is a smooth family over $[0,1]$ it gives a smooth path of
+  symplectic forms in the class,
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_isSmoothFamily_isSymplectic_of_homotopy`.
+  For a given path that is only continuous in the compact-open $C^\infty$
+  topology (the frame topology) it gives a path among the symplectic forms
+  of the class that is again only continuous in that topology,
+  `SymplecticGeometry.joinedIn_symplecticFormsInClass_of_joined`. So if
+  the plan's given path is meant to be continuous, the library does not
+  show that the new path can be taken smooth. The plan can be read both
+  ways; with a smooth given path, the first version is the plan's
+  statement.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose Theorem 7.3.1
+  the plan cites, was not read.
+- **Issue:** #16186.
 
 ### The pointwise connected-sum obstruction in dimension zero
 
@@ -1176,11 +1736,132 @@ Weinstein1978.
   Example 7.1.7, was read in no copy.
 - **Issue:** #16185.
 
+## auxiliary/connected-sums-and-blowups.md
+
+### Balls of the connected sum defined on the whole model space
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/connected-sums-and-blowups.md`, *Disc theorem*, its
+  second statement; and the first statement of *Blowup as a connected sum
+  with the reversed projective space* in
+  `atlas/constructing-symplectic-manifolds.md`, which `DESIGN.md` gives to
+  part 57 too. One entry covers both, by the rule of one entry per
+  difference: the library proves that first statement with
+  `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt` (the
+  docstring of `exceptionalClass_restrict_divisor` names it), the theorem
+  from which it also gets the disc theorem's second statement, so the
+  difference is the same at both places.
+- **Difference:** the page forms the oriented connected sum from
+  orientation-preserving embeddings $\iota_i$ of the closed unit ball $B$,
+  which extend to smooth embeddings of some open set containing $B$. The
+  library states the independence of the sum from these choices only for
+  balls defined on the whole model space $E$, in two forms.
+  - `TauCeti.ConnectedSum.exists_diffeomorph_isOrientationPreservingAt`
+    (`Geometry/Manifold/ConnectedSum/OrientationPreserving.lean`) proves
+    the first statement of the blowup milestone and, through
+    `TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`,
+    the disc theorem's second statement. It is about Tau Ceti's
+    `TauCeti.ConnectedSum`, which has no isometry $\Phi$, no
+    $\varepsilon$ and no annulus: it removes only the centres $e_i(0)$ and
+    glues $e_1(v)$ to $e_2(v/\lvert v\rvert^2)$ for every $v\ne0$, so it
+    uses each ball $e_i\colon E\to M_i$ on all of $E$. Its balls are open
+    embeddings and smooth local diffeomorphisms of all of $E$, and the
+    theorem asks $e_1$ to preserve and $e_2$ to reverse orientation at
+    every point of $E$, not only on the unit ball.
+  - `SymplecticGeometry.ConnectedSum.AnnulusSum` and its theorem
+    `AnnulusSum.exists_diffeomorph_isOrientationPreservingAt` (both in
+    `Geometry/Manifold/ConnectedSum/Annulus.lean`) give the page's own
+    construction, for $\iota_i\colon E\to M_i$ that are open embeddings and
+    smooth local diffeomorphisms of all of $E$, orientation-preserving on
+    the open unit ball. This construction reads $\iota_i$ only on the open
+    unit ball: it removes the image of the closed ball of radius
+    $\varepsilon^2$ and glues along the image of the annulus
+    $\varepsilon^2<\lvert\xi\rvert<1$.
+    `AnnulusSum.exists_diffeomorph_orientedConnectedSum_isOrientationPreservingAt`
+    (same file) identifies each `AnnulusSum` with Tau Ceti's oriented
+    connected sum by an orientation-preserving diffeomorphism.
+
+  An embedding given on a neighbourhood of $B$ agrees near $B$ with one
+  defined on all of $E$: compose it with a radial diffeomorphism of $E$ onto
+  a ball of radius $\rho>1$ inside that neighbourhood, equal to the
+  identity on a ball slightly larger than $B$. The result preserves
+  orientation at every point of $E$, since the ball of radius $\rho$ is
+  connected and contains $B$. So every connected sum of the page is an
+  `AnnulusSum`, and its balls so extended satisfy the hypotheses of the
+  Tau Ceti form, the second one composed with $\Phi$ as `AnnulusSum` does;
+  but the library states neither this reduction nor the
+  independence for balls given on a neighbourhood of $B$. #16268 proposes
+  to remove the difference.
+- **Compared with:** the plan alone; [McDuffSalamon2017], Exercise 7.1.4,
+  which the page follows for the construction, was not read.
+- **Issue:** #16179, #16268.
+
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
 **Sources not read:** EarleEells1967, Smale1959.
 
+## auxiliary/first-chern-class.md
+
+### Order of the normal and tangent orientations of a submanifold
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/first-chern-class.md`, *Thom class and Poincaré
+  dual of a submanifold*, the normal orientation induced by orientations of
+  $X$ and $Z$; and *The order of the orientations* under *Decisions* in
+  `design/poincare-duals.md`.
+- **Difference:** the page orients $X|_Z$ with the normal directions first and
+  those of $Z$ second, and states $d_Z=\mathrm{PD}(i_*[Z])$ for the
+  normal orientation that this order induces. The library's
+  `TauCeti.SmoothEmbedding.normalOrientation f hn hdim oX oZ`, which the
+  fifth part of the milestone
+  `TauCeti.SmoothEmbedding.bijective_thomMap_and_dualClass_cap_fundamentalClass`
+  (`Geometry/Manifold/Orientation/DualClass.lean`) uses, is Tau Ceti's
+  `Orientation.cokerOfExact` of $0\to T_zZ\to T_{f(z)}X\to\nu_z\to0$: as an
+  orientation of vector spaces it puts the tangent directions first, so a
+  positive basis of $T_zZ$ followed by lifts of a positive basis of $\nu_z$
+  is a positive basis of $T_{f(z)}X$. As a linear orientation of $\nu_z$ it
+  is $(-1)^{r\dim Z}$ times the one that the page's order gives, $r$ being
+  the codimension. The library takes it because, in local homology, the
+  cross product of the classes selected by orientations
+  $\omega$ and $\omega'$ is $(-1)^{\dim\cdot\dim'}$ times the class
+  selected by the product orientation
+  (the library's
+  `TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`):
+  the tangent-first linear orientation is the normal-first cross product
+  there, and with it $d_Z\frown[X]=f_*[Z]$ holds with no sign for Tau Ceti's
+  fundamental classes. So the library's statement is the page's with
+  "followed by" read as the homology cross product, normal factor first.
+  Read with linear orientations instead, the two normal orientations agree
+  when $r\dim Z$ is even and are opposite otherwise; since reversing the
+  normal orientation negates $d_Z$ (`TauCeti.SmoothEmbedding.dualClass_neg`),
+  the page's normal orientation then has
+  $d_Z\frown[X]=(-1)^{r\dim Z}f_*[Z]$ for Tau Ceti's fundamental classes.
+- **Compared with:** the plan alone, and `design/poincare-duals.md`.
+- **Issue:** #16179.
+
 ## Other sources
+
+### Bott's integrality on spheres without its converse
+
+- **Kind:** `difference`.
+- **Where:** [Hatcher2017], Section 4.1, Corollary 4.4 (version 2.2), which
+  part 60 *Almost complex spheres* uses for the input on spheres of
+  *Pointwise connected-sum obstruction for symplectic forms* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** Hatcher proves that a class of $H^{2n}(S^{2n};\mathbb Z)$
+  is $c_n(E)$ for some complex vector bundle $E\to S^{2n}$ if and only if it
+  is divisible by $(n-1)!$. The library's
+  `SymplecticGeometry.Bundle.factorial_dvd_evalFundamentalClass_chernClass_sphere`
+  (`Topology/VectorBundle/Complex/ChernClass/Sphere/Integrality.lean`),
+  whose docstring calls it Bott's integrality theorem, proves one direction:
+  for a complex vector bundle $V$ over $S^{2(r+1)}$ and an orientation of
+  the sphere, $r!$ divides $\langle c_{r+1}(V),[S^{2(r+1)}]\rangle$. That
+  every multiple of $r!$ arises from some bundle is neither in the library
+  nor in `design/almost-complex-spheres.md`; the theorem on almost complex
+  spheres needs only the divisibility.
+- **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
+  `references.bib` (version 2.2, November 2017).
+- **Issue:** #16179.
 
 ### Constants of the quadratic shape need a small γ
 
@@ -1199,6 +1880,72 @@ Weinstein1978.
   the constants for `min γ ((a - 1)/(a + 1)²)` (both in
   `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
 - **Issue:** #6628.
+
+### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.1: Theorem 4.1 (iv), Theorem 4.2 (iv) and Corollary 4.4, where
+  `J` is any complex structure on `ℂⁿ` with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`,
+  the bound (4.1), and the sets on which `J`-convexity is claimed are not
+  bounded.
+- **Error:** in Theorem 4.1, `Σ` agrees with the level `{a r² - R² = -1}`
+  wherever `r ≥ γ`; in Theorem 4.2, `Ψ = a r² - R²` on `Ω_ext ∩ {r ≥ γ}`;
+  in Corollary 4.4, `Ψ₀ = a r² - R²` on all of `ℂⁿ`. Each is claimed
+  `J`-convex for every `J` with (4.1), and (4.1) bounds `J - i` uniformly,
+  while the normalized Levi form of the levels of `Q = a r² - R²` decays
+  like `1 / r` far out. A counterexample, for `n = k = 2`, so that
+  `r = |x|`, `R = |y|` and `Q = a |x|² - |y|²`: let `χ` be a real smooth
+  function with compact support on `ℂ`, equal to `1` near `0`, let
+  `0 < η ≤ 1`, and let `F (z₁, z₂) = (z₁ + i η χ(z₂) |z₂|², z₂)` and
+  `J = F_* i`.
+  - `F` is a diffeomorphism, with inverse
+    `(z₁, z₂) ↦ (z₁ - i η χ(z₂) |z₂|², z₂)`, so `J` is an integrable complex
+    structure. Write `F = id + η G`; then `A = DG` depends on `z₂` only, has
+    image in the `z₁`-line and vanishes on it, so `A² = 0` and
+    `J = (1 + η A) i (1 - η A) = i + η (A i - i A) - η² A i A`. The
+    derivatives of `A` up to order two are bounded, since `χ |z₂|²` has
+    compact support, so `‖J - i‖_{C²} ≤ C η` on all of `ℂ²`, with `C`
+    depending on `χ` only. Taking `η ≤ c(a, 2) γ¹² / C` gives (4.1).
+  - `J`-convexity of `Q` or of its levels near a point is `i`-convexity of
+    `Q ∘ F` or of its levels near the preimage. At `p = (T + i Y, 0)` one
+    has `F p = p` and `DF_p = id`, and near `p`,
+    `Q ∘ F = a (x₁² + x₂²) - (y₁ + η χ(z₂) |z₂|²)² - y₂²`, whose
+    differential at `p` is `2 a T dx₁ - 2 Y dy₁`. So the complex tangency of
+    the level through `p` is the `z₂`-line, and on it the Levi form
+    `∂_{z₂} ∂_{z̄₂} (Q ∘ F) (p)` is `(a - 1)/2 - 2 η Y`. Equivalently, along
+    the `J`-holomorphic disc `w ↦ F (T + i Y, w)`, which is tangent to the
+    level at `w = 0`, `Q = Q p + a (Re w)² - (Im w)² - 2 η Y |w|² - η² |w|⁴`
+    near `w = 0`.
+  - Theorem 4.1 (iv): take `Y = √(1 + a T²)`, so `Q p = -1`, and `T > γ`,
+    so that `Σ = {Q = -1}` near `p`, cooriented by `∇Q` as by `∇Ψ`. For
+    `T` large, `2 η Y > (a - 1)/2`, and `Σ` is not `J`-convex at `p`.
+  - Theorem 4.2 (iv): take `Y = √a T` and `T > γ`. Then `Q p = 0 > -1`, so
+    `p` is inside `Ω_ext` and `Ψ = Q` near `p`, and for `T` large the Levi
+    form above is negative, so `Ψ` is not `J`-convex at `p`.
+  - Corollary 4.4: the same point shows that `Ψ₀ = Q` is not `J`-convex.
+
+  For every `γ` and every positive `c(a, n)` some `η` gives (4.1), so no
+  choice of the constant saves the three statements. The counterexample was
+  proposed in #16139, after point 6 of the comment of 2 December on
+  #13164; each step above was checked here against the source's
+  statements. Nothing is claimed for bounded sets.
+- **Fix:** the library claims `J`-convexity only on a bounded handle, for
+  one `γ`. `exists_isLeviPosLevelMarginAt_bentHandleLevel`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`) gives
+  the margin `c γ⁶` of the leaf where `t ≤ γ²` and `s ≤ (1 + γ)²`, with
+  `(s, t) = shape p` the library's squared radii, and
+  `exists_modelSurround_comp_modelChart_symm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) carries
+  it through a chart that is holomorphic to some order along the core, and
+  claims strict plurisubharmonicity only at points of that handle. Through
+  it, `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
+  three statements, nor the bound (4.1).
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
 
 ### The corner of the hypersurface in Theorem 4.2
 
@@ -1312,9 +2059,13 @@ Weinstein1978.
     `finrank_stableSubspace_fderiv_isotropicLiftField_modelDisc` takes a
     symmetric positive definite one.
 
-  A positive definite `P` with that positivity at `x₀` exists exactly when
-  every eigenvalue of `DY(x₀)` has real part `< 1`, the book's hypothesis
-  there. So at a single zero the hypotheses of both results for (ii) can be
+  A symmetric positive definite `P` with that positivity at `x₀` exists
+  exactly when every eigenvalue of `DY(x₀)` has real part `< 1`, the book's
+  hypothesis there (Lyapunov's theorem). The "only if" needs the symmetry:
+  for `k = 2`, `J` the rotation by a right angle, `DY(x₀) = I + J` and
+  `P(u, v) = uᵀ(I - J)v`, one has `J y = y - DY(x₀)ᵀ y` and
+  `P(y, y) = P(y, J y) = |y|²`, while the eigenvalues `1 ± i` of `DY(x₀)`
+  have real part `1`. So at a single zero the hypotheses of both results for (ii) can be
   met wherever the book's hypothesis holds. The result for (iii) is not
   comparable with the corrected lemma. It says less, since a single `P`
   must serve at every zero in `K`, while a metric adapted to `Y` may change
@@ -1380,6 +2131,79 @@ Weinstein1978.
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Issue:** #13244.
+
+### The parameter of the family in Lemma 4.26 is not monotone
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.6, the proof of Lemma 4.26, where Steps 1–4 are joined into one
+  homotopy of the shapes `ψ_{b,d,λ}`, which is then indexed by `λ`.
+- **Error:** the proof takes `a = 64` and `c = 2`. Step 2 fixes
+  `0 < λ* < γ/8`, and Step 3 ends at `(b, d, λ) = (1, 2, λ*)`. Step 4
+  follows the curve `b_d + b_d³ = d`, `λ_d = γ (a - d²)/(2 d)` for
+  `d ∈ [2, 8]`, which at `d = 2` starts at `λ₂ = γ · 60/4 = 15 γ`, not at
+  `λ*`; the proof itself notes `λ₂ > λ*` and that `ψ_{1,2,λ}` is
+  `i`-convex for `λ ∈ [λ*, λ₂]`. So the joined path has to raise `λ` from
+  `λ* < γ/8` to `15 γ` at `(b, d) = (1, 2)` before Step 4 lowers it to
+  `0`. The summary of the proof instead goes from `(1, 2, λ*)` straight to
+  `(b₈, 8, 0)` and says that `λ` never increases along the homotopy; a
+  path from `(1, 2, λ*)` on which `λ` falls while `d` rises leaves the
+  curve of Step 4, where no `i`-convexity is argued. With `λ` rising and
+  then falling, each value in `(λ*, 15 γ)` below `1` is taken more than
+  once, so the perturbation to a path on which `λ` strictly decreases, and
+  the indexing of the family by `λ ∈ [0, 1]`, do not follow as written.
+  The statement of Lemma 4.26 is not shown false here.
+- **Fix:** the library does not use the proof. The route of #13161 to
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) uses one leaf,
+  `bentHandleLeaf` with its margin `isShapeLevelMarginAt_bentHandleLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`), and
+  no family of shapes: neither `Surround/ShapeFamily.lean` nor
+  `Surround/SurroundFamily.lean` is among the modules that `Basic.lean`
+  imports, directly or not. Off that route,
+  `exists_convexShapeFamily_sqrt` (`Surround/ShapeFamily.lean`), whose
+  docstring credits Lemma 4.26, does not follow the book's path either: it
+  rescales one shape, `ℓ ψ (r / ℓ)`, with `ψ` from
+  `exists_isConvexShapeAt_eq_linear_eq_sqrt`.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
+
+### The proof of Corollary 4.3 loses the tolerance at small scales
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.1, the proof of Corollary 4.3.
+- **Error:** Corollary 4.3 is stated for `J` as in Theorem 4.1, that is,
+  with `‖J - i‖_{C²} ≤ c(a, n) γ¹²`. Its proof applies Theorem 4.1 with
+  the parameters `a` and `t γ` for every `t ∈ (0, 1]`, and takes the
+  hypersurfaces `Σ_t` so obtained as levels of the function it builds.
+  Theorem 4.1 (iv) at the parameter `t γ` makes `Σ_t` `J`-convex only when
+  `‖J - i‖_{C²} ≤ c(a, n) (t γ)¹²`. For a fixed `J ≠ i` this fails for all
+  small `t`, so the cited theorem says nothing about the `J`-convexity of
+  those `Σ_t`, nor of the levels near `r = 0` that the corollary's (iii)
+  describes; the proof gives no tolerance uniform in `t`. This is a step
+  that does not follow; the statement is not shown false here. Separately,
+  the open set the proof builds contains `Ω_ext` of Theorem 4.2, on which
+  `Ψ = a r² - R²` far out, so the proof also uses Theorem 4.2 (iv) on a set
+  that is not bounded (the entry *Corollary 4.4 and clause (iv) of
+  Theorems 4.1 and 4.2 fail far out*).
+- **Fix:** the library does not use Corollary 4.3. For a single `γ`,
+  `exists_modelSurround_comp_modelChart_symm`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelMargin.lean`) gives the
+  function inside the bent hypersurface, with the margin
+  `c γ⁶` of `exists_isLeviPosLevelMarginAt_bentHandleLevel` on the
+  handle and no family indexed by a scale. Near the core, where Corollary
+  4.3 (iii) asks for a target reparametrization of `r`, its own conclusion
+  gives `Ψ = e ∘ Ψst` with `e' > 0`; and the convex function of the level
+  is chosen afterwards on `M`, by compactness.
+  `IsJOrthogonallyAttached.exists_surround` and
+  `IsJOrthogonallyAttached.exists_surround_critical`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) are built on it.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
+  copy of the published book at https://d-nb.info/1245792601/34.
+- **Issue:** #16145.
 
 ### The slope and the constant of the Struwe piece in Proposition 4.33
 

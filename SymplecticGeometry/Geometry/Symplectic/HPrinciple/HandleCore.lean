@@ -26,7 +26,10 @@ a fixed open `W ⊇ A` for those parameters.
 `SymplecticGeometry.exists_homotopy_exact_of_exact_near_attaching` deforms `τ`, smoothly in the
 parameter and in time, through forms nondegenerate on `Q` and equal to `τ` near `A`, to forms
 exact on all of `D`; a parameter at which `τ` is exact near `Q` stays exact near `Q`. This is the
-working lemma behind McDuff–Salamon's Lemma 7.3.2, for a core of any dimension.
+working lemma behind McDuff–Salamon's Lemma 7.3.2, for a core of any dimension. The forms here
+live on all of `D`, not on the cube alone, and need primitives on neighbourhoods in `D` of the
+attaching faces, and of the cube for the relative clause; `ERRATA.md` compares this with the
+statement for forms on the cube.
 
 ## The construction
 
@@ -68,7 +71,9 @@ gluing, since each step is constant while the other moves.
 
 * `SymplecticGeometry.exists_homotopy_exact_of_exact_near_attaching`
 * `SymplecticGeometry.exists_homotopy_exact_of_forall_exact_near_attaching`: the handle-core
-  lemma, McDuff–Salamon's Lemma 7.3.2.
+  lemma, McDuff–Salamon's Lemma 7.3.2, for forms on all of `D`, not on the cube
+  alone, with primitives on neighbourhoods in `D` of the attaching faces, and of the cube for the
+  relative clause (see `ERRATA.md`).
 
 ## References
 
