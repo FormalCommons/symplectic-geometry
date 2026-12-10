@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.CleanIntersection
 public import TauCeti.Geometry.Manifold.RegularValue.Rank
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import SymplecticGeometry.Geometry.Manifold.Foliation.LeafSpace.Smooth
+import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Symplectic.Coisotropic.Reduction
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.Tangent
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
@@ -166,8 +167,8 @@ theorem mfderivRank_leafSpaceMk_comp_eq (hc : IsCleanIntersection I J K L f g c)
       finrank ℝ G - (finrank ℝ E - finrank ℝ F) := by
   have h₁ := hc.two_mul_mfderivRank_leafSpaceMk_comp_add hR hg.isLagrangianMap x
   have h₂ := hg.two_mul_finrank
-  have h₃ := LinearMap.finrank_le_finrank_of_injective (hi.mfderiv_injective (by simp) (c x))
-  simp only [finrank_tangentSpace] at h₃
+  have : Nonempty N := ⟨c x⟩
+  have h₃ := hi.finrank_le (by simp)
   omega
 
 /-- **The reduced Lagrangian is Lagrangian.** Let `τ` be a nondegenerate two-form on the leaf space
