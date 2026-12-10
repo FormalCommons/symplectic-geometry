@@ -22,8 +22,9 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 
 Tau Ceti's `Diffeomorph.orientationPreservingSubgroup hn o` is the subgroup of `C^n`
 self-diffeomorphisms of a manifold `M` that preserve an orientation `o` at every point. This file
-shows how it depends on `o`, how it behaves under conjugation, and that it is open and closed for
-the weak Whitney topology when `M` is compact.
+shows how it depends on `o` and how it behaves under conjugation. On a compact manifold it also
+shows that preserving orientations at a point is an open condition on the diffeomorphism and the
+point together.
 
 * `Diffeomorph.orientationPreservingSubgroup_neg`: a diffeomorphism preserves `o` exactly when it
   preserves `-o`, so the subgroup is the same for both.
@@ -36,9 +37,13 @@ the weak Whitney topology when `M` is compact.
   outward-normal orientation `o.sphereOrientation` of every orientation `o` of `ℝⁿ⁺¹`, by Tau
   Ceti's `Orientation.isOrientationPreservingAt_unitSphereEquiv`.
 
-## Openness and closedness for the weak Whitney topology
+## Openness for the weak Whitney topology
 
-On a compact manifold, with Tau Ceti's weak Whitney topology on diffeomorphisms:
+On a compact manifold, with Tau Ceti's weak Whitney topology on diffeomorphisms, Tau Ceti's
+`Diffeomorph.isClopen_orientationPreservingSubgroup` shows that the subgroup is open and closed,
+and `Diffeomorph.isClopen_setOf_isOrientationPreservingAt` that preserving orientations at a
+fixed point is an open and closed condition on the diffeomorphism. This file lets the point move
+as well:
 
 * `Diffeomorph.eventually_isOrientationPreservingAt`: if a diffeomorphism preserves orientations at
   a point, then so does every nearby diffeomorphism at every nearby point. The derivative, read in
@@ -49,11 +54,6 @@ On a compact manifold, with Tau Ceti's weak Whitney topology on diffeomorphisms:
   those trivializations, are locally constant. The argument adapts Tau Ceti's
   `TauCeti.Manifold.Orientation.isLocallyConstant_isOrientationPreservingAt`, which treats a
   jointly `C¹` family with a fixed source point, to a weak Whitney neighbourhood and a moving point.
-* `Diffeomorph.isOpen_orientationPreservingSubgroup`: the subgroup is open, by the tube lemma
-  `IsCompact.eventually_forall_of_forall_eventually`;
-* `Diffeomorph.isClosed_orientationPreservingSubgroup`: it is closed, as every open subgroup of a
-  group with separately continuous multiplication is (`Subgroup.isClosed_of_isOpen`). Tau Ceti's
-  `Diffeomorph.isClopen_orientationPreservingSubgroup` gives both together.
 
 ## References
 
@@ -214,23 +214,6 @@ theorem eventually_isOrientationPreservingAt (hn : n ≠ 0) {o : Orientation I M
   convert hpos using 2
   ext v
   simp [K, hcT p hp hq]
-
-/-- On a compact manifold, the `C^n` diffeomorphisms preserving an orientation `o` at every point,
-`n ≠ 0`, form an open subgroup for the weak Whitney topology. -/
-theorem isOpen_orientationPreservingSubgroup (hn : n ≠ 0) (o : Orientation I M ι) :
-    IsOpen (orientationPreservingSubgroup hn o : Set (TauCeti.Diff I M n)) := by
-  refine isOpen_iff_mem_nhds.2 fun f hf ↦ ?_
-  filter_upwards [isCompact_univ.eventually_forall_of_forall_eventually
-    (P := fun (g : TauCeti.Diff I M n) x ↦ Orientation.IsOrientationPreservingAt o o g x)
-    fun x _ ↦ eventually_isOrientationPreservingAt hn
-    (mem_orientationPreservingSubgroup_iff.1 hf x)] with g hg
-  exact mem_orientationPreservingSubgroup_iff.2 fun x ↦ hg x (mem_univ x)
-
-/-- On a compact manifold, the `C^n` diffeomorphisms preserving an orientation `o` at every point,
-`n ≠ 0`, form a closed subgroup for the weak Whitney topology. -/
-theorem isClosed_orientationPreservingSubgroup (hn : n ≠ 0) (o : Orientation I M ι) :
-    IsClosed (orientationPreservingSubgroup hn o : Set (TauCeti.Diff I M n)) :=
-  Subgroup.isClosed_of_isOpen _ (isOpen_orientationPreservingSubgroup hn o)
 
 end WeakWhitney
 end Diffeomorph
