@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
+import TauCeti.Analysis.Calculus.Bilinear
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -679,7 +679,8 @@ private theorem isGradientLikeAt_isotropicLiftField_modelDisc_of_eq_zero
       P.bilinearComp (ContinuousLinearMap.id ℝ _) B
     have hT (B : EuclideanSpace ℝ (Fin k) →L[ℝ] EuclideanSpace ℝ (Fin k)) (u v) :
         T B u v = P u (B v) := by simp [T]
-    have hTc : Continuous T := continuous_const.clm_bilinearComp continuous_const continuous_id
+    have hTc : Continuous T := continuous_iff_continuousAt.2 fun _ ↦
+      continuousAt_const.clm_bilinearComp continuousAt_const continuousAt_id
     have h := (isCompact_singleton (x := ())).eventually_forall_mul_norm_sq_le
       (b := fun q ↦ T q.2) (hTc.comp continuous_snd).continuousOn
       (mem_univ (ContinuousLinearMap.id ℝ _ - A₀.adjoint)) (half_lt_self hc₁)

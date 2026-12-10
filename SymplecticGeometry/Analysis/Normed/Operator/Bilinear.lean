@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import TauCeti.Analysis.Calculus.Bilinear
 import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!
@@ -20,10 +21,9 @@ import TauCeti.Analysis.Normed.Operator.Prod
   `ContinuousLinearMap.apply_mk_eq_smul_add_smul` applied in both arguments.
 * `ContinuousOn.clm_bilinearComp`: the pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
-  of parameters in any topological space, is continuous on it. It is the continuous analogue of
-  Tau Ceti's `ContDiffOn.clm_bilinearComp`, with the same proof. `Continuous.clm_bilinearComp`
-  is its form for families continuous everywhere, deduced as Tau Ceti's `Continuous.bilinearComp`
-  is.
+  of parameters in any topological space, is continuous on it. Tau Ceti has the forms at a point
+  and everywhere (`ContinuousAt.clm_bilinearComp`, `ContinuousLinearMap.continuous_bilinearComp`);
+  this is the form on a set, deduced from Tau Ceti's joint continuity.
 -/
 
 public section
@@ -67,27 +67,18 @@ end ContinuousLinearMap
 section BilinearComp
 
 variable {𝕜 X E₁ E₂ F₁ F₂ G : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace X]
-  [SeminormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [SeminormedAddCommGroup E₂] [NormedSpace 𝕜 E₂]
-  [SeminormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [SeminormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
-  [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
+  [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂]
+  [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
+  [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
 /-- The pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of continuous bilinear maps along
 two families of continuous linear maps is continuous on a set where all three families are. -/
 theorem ContinuousOn.clm_bilinearComp {s : Set X} {B : X → F₁ →L[𝕜] F₂ →L[𝕜] G}
     {L₁ : X → E₁ →L[𝕜] F₁} {L₂ : X → E₂ →L[𝕜] F₂} (hB : ContinuousOn B s)
     (hL₁ : ContinuousOn L₁ s) (hL₂ : ContinuousOn L₂ s) :
-    ContinuousOn (fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x)) s := by
-  refine (((ContinuousLinearMap.compL 𝕜 E₂ F₂ G).flip.continuous.comp_continuousOn hL₂).clm_comp
-    (hB.clm_comp hL₁)).congr fun x _ ↦ ?_
-  ext u v
-  simp
-
-/-- The pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a continuous family of continuous bilinear
-maps along two continuous families of continuous linear maps is continuous. -/
-theorem Continuous.clm_bilinearComp {B : X → F₁ →L[𝕜] F₂ →L[𝕜] G} {L₁ : X → E₁ →L[𝕜] F₁}
-    {L₂ : X → E₂ →L[𝕜] F₂} (hB : Continuous B) (hL₁ : Continuous L₁) (hL₂ : Continuous L₂) :
-    Continuous fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x) :=
-  continuousOn_univ.mp (hB.continuousOn.clm_bilinearComp hL₁.continuousOn hL₂.continuousOn)
+    ContinuousOn (fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x)) s :=
+  ContinuousLinearMap.continuous_bilinearComp.comp_continuousOn
+    (f := fun x ↦ (B x, L₁ x, L₂ x)) (hB.prodMk (hL₁.prodMk hL₂))
 
 end BilinearComp
 
