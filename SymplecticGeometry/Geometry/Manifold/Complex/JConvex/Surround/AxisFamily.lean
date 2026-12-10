@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Stru
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.Order.Piecewise
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # The family near the axis: one profile for the whole leaf
@@ -196,8 +197,7 @@ theorem deriv_axisStruweLeaf_mem_Icc {v : ℝ} (hv : v ≤ struweShape 1 1 0 (ex
   have hv₀ : 0 < v := by linarith
   have hσ := (struweOverR_le_iff_le_struweShape hv₀ (one_le_exp (by norm_num))).2 hv
   rw [deriv_axisStruweLeaf_of_lt (by linarith),
-    show (3 / 7 : ℝ) = √(9 / 49) by rw [show (9 / 49 : ℝ) = (3 / 7) ^ 2 by norm_num,
-      sqrt_sq (by norm_num)]]
+    show (3 / 7 : ℝ) = √(9 / 49) by norm_num]
   exact sqrt_le_sqrt ((log_le_iff_le_exp (zero_lt_one.trans (one_lt_struweOverR hv₀))).2 hσ)
 
 /-- For `v > 1 / 10` the second derivative of the profile is `1 / (2 * struweOverR v)`. -/
