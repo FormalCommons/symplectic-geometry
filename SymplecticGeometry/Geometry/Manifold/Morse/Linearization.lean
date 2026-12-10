@@ -52,7 +52,7 @@ and the analysis of its stable discs build on these results.
   any chart `e` of the maximal atlas whose source contains `p`, with `B` the second derivative
   of `f ∘ e.symm` at `e p` and `A` the derivative there of the field read in `e`.
 * `exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`: at such a point, if
-  `f` is `C⁴` and `X` is `C³`, and `B e = 0`, the inequality read along the parabolas
+  `f` is `C³` and `X` is `C²`, and `B e = 0`, the inequality read along the parabolas
   `t ↦ t • e + t ^ 2 • w` at order `t ^ 4`, in the same form
   `c * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`.
 * `IsGradientLike.exists_pos_mul_norm_sq_le_hessian`: for `X` gradient-like and `p`
@@ -244,15 +244,15 @@ theorem exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv {p : M}
 
 /-- **The gradient-like inequality at fourth order, along the kernel of the Hessian.** Let `X` be
 gradient-like for `f` near a critical point `p` of `f` (`IsGradientLikeAt`), let `f` be
-`C⁴` in the chart at `p`, with derivatives `B = D²F` and `D³F` there, and let `X` be `C³` at `p`,
+`C³` in the chart at `p`, with derivatives `B = D²F` and `D³F` there, and let `X` be `C²` at `p`,
 with `Y` its expression in the chart. Let `B e = 0`. Then there is `c > 0` such that, for every
 `w`, with `α = B w + D³F e e / 2` and `β = DY w + D²Y e e / 2`,
 `c * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β`. This is the inequality read along the parabolas
 `t ↦ t • e + t ^ 2 • w` of the chart, at order `t ^ 4`. -/
 theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     (hX : IsGradientLikeAt f X p) (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hf : ContDiffAt ℝ 4 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p))
-    (hXp : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 3
+    (hf : ContDiffAt ℝ 3 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p))
+    (hXp : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2
       (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) {e : E}
     (he : fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) e = 0) :
     ∃ c > 0, ∀ w : E,
@@ -282,7 +282,7 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
   rw [← extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
     ← extChartAt_model_apply_eq_chartAt_apply (𝕜 := ℝ)] at hev
   have hXd := hXp.mdifferentiableAt (by norm_num)
-  have hY : ContDiffAt ℝ 3 Y (φ p) := hXp.contDiffAt_mpullback_extChartAt_symm
+  have hY : ContDiffAt ℝ 2 Y (φ p) := hXp.contDiffAt_mpullback_extChartAt_symm
   have hY₀ : Y (φ p) = 0 := (VectorField.mpullback_extChartAt_symm_self X p).trans hX₀
   have hD₀ : fderiv ℝ (f ∘ φ.symm) (φ p) = 0 :=
     fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hp
@@ -296,7 +296,7 @@ theorem exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero {p : M}
     exact (ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc₂ h₂).le he
   exact ⟨κ, hκ, (hf.fderiv_right (m := 2) (by norm_num))
     |>.mul_norm_sq_add_opNorm_sq_le_of_eventually_of_fderiv_apply_eq_zero hD₀ he
-      (hY.of_le (by norm_num)) hY₀ hYe hev⟩
+      hY hY₀ hYe hev⟩
 
 /-- **The gradient-like inequality at second order, in a chart.** Let `X` be gradient-like for
 `f` near a nondegenerate critical point `p` of `f` (`IsGradientLikeAt`), and let `e` be a chart

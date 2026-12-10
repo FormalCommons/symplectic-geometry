@@ -135,11 +135,9 @@ theorem hasDerivAt_rectangleIntegral_slice [CompleteSpace F] {τ : RoughForm I M
   let D : ℝ × ℝ × ℝ → F := fun x ↦
     (mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) I u (mextDeriv τ) :
       ℝ × ℝ × ℝ → (ℝ × ℝ × ℝ) [⋀^Fin 3]→L[ℝ] F) x ![(1, 0, 0), (0, 1, 0), (0, 0, 1)]
-  have hψ : ContDiff ℝ 1 ψ :=
-    isSmoothForm_modelSpace_iff.mp (hτ.mpullback (by simpa [one_add_one_eq_two] using hu))
   -- The coefficients `τ (∂ᵢu, ∂ⱼu)` of the pullback, and their partial derivatives.
   have hg (v : Fin 2 → ℝ × ℝ × ℝ) : ContDiff ℝ 1 fun y ↦ ψ y v :=
-    (ContinuousAlternatingMap.apply ℝ (ℝ × ℝ × ℝ) F v).contDiff.comp hψ
+    hτ.contDiff_mpullback_apply (by simpa [one_add_one_eq_two] using hu) v
   have hgd (v : Fin 2 → ℝ × ℝ × ℝ) (w : ℝ × ℝ × ℝ) :
       Continuous fun y ↦ fderiv ℝ (fun y ↦ ψ y v) y w :=
     ((hg v).continuous_fderiv one_ne_zero).clm_apply continuous_const

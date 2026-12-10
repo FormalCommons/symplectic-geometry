@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Derivative
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.UnitIntervalProd
@@ -79,7 +80,8 @@ connected.
   are (`TauCeti.SmoothForm.eq_zero_of_forall_mpullback_prodMk_eq_zero`).
 * `TauCeti.SmoothIsotopy.mpullback_prodMk_velocityForm_eq_timeInterior`: for an isotopy that is
   the restriction of a smooth map `G` on `ℝ × P`, the slices of the velocity form are those of
-  `ι_{∂_t} G^* σ`.
+  `ι_{∂_t} G^* σ`, which Tau Ceti's `TauCeti.mpullback_prodMk_interior_mpullback_apply` reads as
+  the contraction of `σ` along `G_t` and the velocity of `G`.
 * `TauCeti.SmoothIsotopy.eq_mfderiv_of_forall_eq_mpullback_prodMk_velocityForm`: for a
   nondegenerate `σ` and manifolds of the same dimension, the velocity `∂ₜ F (t, x)` is the only
   vector at `F (t, x)` whose contraction with `σ`, pulled back by `F_t`, is the slice of the
@@ -222,12 +224,17 @@ theorem mpullback_prodMk_velocityForm_eq_timeInterior {G : ℝ × P → M}
         (SmoothForm.mpullback G hG σ).timeInterior := by
   refine SmoothBundleForm.ext_eval₁ fun x v ↦ ?_
   have hGd := hG.mdifferentiableAt (x := ((t : ℝ), x)) (by simp)
-  symm
-  rw [SmoothForm.mpullback_prodMk_apply_one, SmoothForm.coe_timeInterior]
-  refine (RoughForm.interior_apply _ _ _ _).trans ?_
-  rw [SmoothForm.coe_mpullback]
-  refine (mpullback_apply_pair _ _ _ ((1 : ℝ), (0 : E')) _).trans ?_
-  refine Eq.trans ?_ (mpullback_prodMk_velocityForm σ F t x v).symm
+  -- The slice of `ι_{∂_t} G^* σ` is the contraction of `σ` along `G_t` and the velocity of `G`.
+  -- Tau Ceti states it for `fun q ↦ G (q.1, q.2)`, which is `G` by eta for pairs.
+  have hc : TauCeti.mpullback J (𝓘(ℝ, ℝ).prod J) (Prod.mk (t : ℝ))
+      ((TauCeti.mpullback (𝓘(ℝ, ℝ).prod J) I G σ.val).interior
+        (fun _ ↦ ((1 : ℝ), (0 : E')))) x =
+      contractionAlongMap J I (fun y ↦ G ((t : ℝ), y))
+        (fun z ↦ Manifold.curveVelocity I (fun u ↦ G (u, z)) t) σ.val x :=
+    mpullback_prodMk_interior_mpullback_apply (p := fun s y ↦ G (s, y)) hGd σ.val
+  refine (mpullback_prodMk_velocityForm σ F t x v).trans ?_
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_timeInterior, SmoothForm.coe_mpullback, hc,
+    contractionAlongMap_apply, Manifold.curveVelocity_apply]
   have hGt : MDifferentiableAt 𝓘(ℝ, ℝ) I (fun s : ℝ ↦ G (s, x)) t :=
     hGd.comp (t : ℝ) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
   -- The time derivative of `s ↦ F (s, x)` is that of `s ↦ G (s, x)` on the unit vector.
@@ -238,8 +245,10 @@ theorem mpullback_prodMk_velocityForm_eq_timeInterior {G : ℝ × P → M}
     exact (mfderiv_comp_apply t hGt (mdifferentiableAt_subtypeVal_Icc t) 1).trans
       (congrArg _ (mfderiv_subtypeVal_Icc_one t))
   rw [ht, show (fun y ↦ F (t, y)) = fun y ↦ G (t, y) from funext fun y ↦ hFG (t, y), hFG]
-  exact congrArg₂ (fun a b ↦ σ.val (G (t, x)) ![a, b]) (hGd.mfderiv_apply_mk_zero (1 : ℝ))
-    (hGd.mfderiv_apply_zero_mk v)
+  -- The one remaining vector is `![dG v]` on one side and `fun i ↦ dG (![v] i)` on the other.
+  congr 2
+  exact funext fun i ↦ (Matrix.cons_val_fin_one _ _ i).trans
+    (congrArg _ (Matrix.cons_val_fin_one _ _ i).symm)
 
 variable {σ} in
 /-- **The velocity is determined by the velocity form.** Let `σ` be nondegenerate and let `P` and

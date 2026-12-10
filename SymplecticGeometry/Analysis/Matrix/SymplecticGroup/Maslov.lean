@@ -9,10 +9,11 @@ public import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.FundamentalGrou
 public import SymplecticGeometry.Topology.Algebra.SymplecticGroup
 public import TauCeti.Analysis.Complex.NormalizedDeterminant
 public import TauCeti.Topology.Homotopy.Path
-public import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
+public import TauCeti.Geometry.Lie.Subgroup.Unitary.Determinant
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Topology.Algebra.Group.Basic
 import SymplecticGeometry.Analysis.Matrix.Polar.GLSymplectic
+import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Realify
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.Topology.Algebra.Matrix.Realify
@@ -260,11 +261,12 @@ open TauCeti TauCeti.GLSymplectic
 /-- The loop `ζ ↦ ζ ^ k` in `U(1) = Sp(2) ∩ O(2)`, as a map from the circle to symplectic
 `2 × 2` matrices: the realification of the `1 × 1` unitary matrix `ζ ^ k`. -/
 noncomputable def circlePowLoop (k : ℤ) : C(Circle, GLSymplectic (Fin 1) ℝ) :=
-  ⟨fun ζ ↦ ofUnitary (detSection (Fin 1) 0 (ζ ^ k)),
-    continuous_ofUnitary.comp ((continuous_detSection 0).comp (continuous_zpow k))⟩
+  ⟨fun ζ ↦ ofUnitary (diagonalCircleSmoothHom (0 : Fin 1) (ζ ^ k)),
+    continuous_ofUnitary.comp
+      ((map_continuous (diagonalCircleSmoothHom (0 : Fin 1))).comp (continuous_zpow k))⟩
 
 theorem circlePowLoop_apply (k : ℤ) (ζ : Circle) :
-    circlePowLoop k ζ = ofUnitary (detSection (Fin 1) 0 (ζ ^ k)) :=
+    circlePowLoop k ζ = ofUnitary (diagonalCircleSmoothHom (0 : Fin 1) (ζ ^ k)) :=
   (rfl)
 
 /-- The loop `ζ ↦ ζ ^ k` passes through the identity at `ζ = 1`. -/
@@ -277,7 +279,7 @@ theorem circlePowLoop_one (k : ℤ) : circlePowLoop k 1 = 1 := by
 theorem coe_circlePowLoop_apply (k : ℤ) (ζ : Circle) :
     ((circlePowLoop k ζ : GL (Fin 1 ⊕ Fin 1) ℝ) : Matrix (Fin 1 ⊕ Fin 1) _ ℝ) =
       (diagonal fun _ : Fin 1 ↦ (ζ : ℂ) ^ k).realify := by
-  rw [circlePowLoop_apply, coe_ofUnitary, coe_detSection]
+  rw [circlePowLoop_apply, coe_ofUnitary, coe_diagonalCircleSmoothHom, coe_unitaryTorusHom]
   congr 2 with i
   rw [Subsingleton.elim i 0, Pi.mulSingle_eq_same, Circle.coe_zpow]
 
@@ -285,7 +287,8 @@ theorem coe_circlePowLoop_apply (k : ℤ) (ζ : Circle) :
 @[simp]
 theorem maslovPhase_circlePowLoop_apply (k : ℤ) (ζ : Circle) :
     maslovPhase (circlePowLoop k ζ) = ζ ^ k := by
-  rw [circlePowLoop_apply, maslovPhase_ofUnitary, detCircle_detSection]
+  rw [circlePowLoop_apply, maslovPhase_ofUnitary, coe_diagonalCircleSmoothHom,
+    detCircle_unitaryTorusHom, Fintype.prod_pi_mulSingle']
 
 /-- The loop `ζ ↦ ζ ^ k` in `U(1) ⊆ Sp(2)` has Maslov index `k`. -/
 @[simp]

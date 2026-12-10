@@ -941,7 +941,7 @@ this design already follows. `Ball/Isotopy.lean` cites
   `Ball/Isotopy.lean` uses the resulting
   `IsSmoothlyContractible.exists_contMDiff_mextDeriv_eq_of_forall_mem_closedForms`);
   the homotopy operator on smooth families
-  `SymplecticGeometry.IsSmoothFamily.homotopyOperator` in
+  `SymplecticGeometry.IsSmoothFamily.homotopyOperatorₗ` in
   `Geometry/Manifold/DifferentialForm/SmoothFamily/HomotopyOperator.lean`
   (used by `DifferentialForm/VectorBundlePoincare.lean`); and the
   instance

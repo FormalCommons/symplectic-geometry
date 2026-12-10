@@ -90,6 +90,55 @@ Gysin sequence (Milnor–Stasheff, §14) or a classifying space:
   satisfy for sums and for lines are then proved by induction on the rank:
   the top class is the Euler class, and $c_1$ is `firstChernClass`.
 
+### The library's projective bundle, not Tau Ceti's
+
+The classes are built on the library's
+`SymplecticGeometry.Bundle.ProjectiveBundle 𝕜 G E`
+(`Topology/VectorBundle/ProjectiveBundle/`), and not on Tau Ceti's
+projectivization `TauCeti.ProjectiveBundle 𝕜 F E V`
+(`Topology/VectorBundle/Projectivization/`), although at the pinned commit
+Tau Ceti has, for its own construction, the tautological line bundle, the
+maps `map` and `mapOfInjective`, the summand inclusions `inl` and `inr` with
+the deformations `lineFstHomotopy`, and the Stiefel–Whitney classes by the
+same relation. Both are the bundle of lines in the fibres, but they ask for
+different data:
+
+- Tau Ceti's needs `RCLike 𝕜`, fibres `E b` that are normed spaces with inner
+  products (`InnerProductSpace 𝕜 (E b)`, `ContinuousFiberNorm F E`) and a
+  model space `V` with `Fact (finrank 𝕜 V = finrank 𝕜 F)`, since it is the
+  bundle associated with the orthonormal frame bundle. Its `map` takes
+  fibrewise isometries. The library's needs a nontrivially normed field and
+  fibres that are only topological vector spaces, and its `map` takes
+  fibrewise linear isomorphisms.
+- The bundles whose Chern classes the library takes have no norm on their
+  fibres: `chernClass` is stated for `[∀ b, Module ℂ (E b)]` with
+  `[∀ b, TopologicalSpace (E b)]`, and so are the pull-backs, the products
+  `E₁ ×ᵇ E₂` and the tautological lines (fibre `p.2.submodule`). On Tau
+  Ceti's construction each class would be defined through a Hermitian
+  metric on a copy of `E`, as `TauCeti.WithFiberMetric` does for
+  Stiefel–Whitney classes. That costs a metric that exists, so a Hausdorff
+  base for the Whitney formula and naturality (now `[CompactSpace B]` alone,
+  and no hypothesis for the definition), and a proof that the classes do
+  not depend on the metric. Tau Ceti proves that for Stiefel–Whitney
+  classes only (`TauCeti.stiefelWhitneyClass_withFiberMetric`), where its
+  line class is pinned down by the uniqueness of mod `2` Thom classes; over
+  `ℤ` that uniqueness fails, and the comparison would rest on the
+  naturality of the complex Euler class instead.
+- The part is built on the library's construction, from
+  `ProjectiveBundle/Basic.lean` to `ChernClass/Whitney.lean`. A move would
+  change every file of the part and gain no generality: it would lose the
+  metric-free statements and the non-Hausdorff compact bases.
+
+So the library keeps its construction, and "Use Tau Ceti" issues do not
+move the Chern classes onto Tau Ceti's projectivization. Its declarations
+are not repeats of Tau Ceti's: they hold under weaker hypotheses, as the
+check of #15741 found. Lemmas of Tau Ceti that hold for any vector bundle
+or for `ℙ 𝕜 V`, and not only for its projectivization, are used as they
+are, as this file already does. Stiefel–Whitney classes are Tau Ceti's;
+the library defines none. A homeomorphism between the two constructions
+for a bundle with fibre inner products is not planned, since no milestone
+needs it.
+
 ### The Euler characteristic by Poincaré–Hopf for a gradient
 
 For a compact boundaryless smooth manifold $M$ of dimension $m+1$ with an
@@ -528,8 +577,8 @@ homology projective in every degree and finitely generated in degrees
 
 In the namespace `SymplecticGeometry.Bundle`, for a vector bundle `E` over
 `B` with finite-dimensional model `G` over a nontrivially normed field `𝕜`
-(the Chern classes use `𝕜 = ℂ`; `𝕜 = ℝ` serves later Stiefel–Whitney
-classes at no cost):
+(the Chern classes use `𝕜 = ℂ`; *The library's projective bundle, not Tau
+Ceti's* says why it is not Tau Ceti's `TauCeti.ProjectiveBundle`):
 
 - `ProjectiveBundle 𝕜 G E := Bundle.TotalSpace (ℙ 𝕜 G) (fun b ↦ ℙ 𝕜 (E b))`,
   the projective bundle, with its topology and `FiberBundle (ℙ 𝕜 G)`
@@ -789,7 +838,8 @@ Hausdorff.
 ### `AlgebraicTopology/Singular/Kunneth/Connecting.lean`
 
 The connecting morphism on the cross product of the pairs of the file below,
-in the second factor, which no file of the library uses any more (#15896):
+in the second factor, kept as a general result that no file of the library
+uses:
 `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`,
 that the connecting morphism of `(X × Y, A × Y ∪ X × B)`, followed by the map
 to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the image of
@@ -900,8 +950,7 @@ and the naturality `cross_map_complZeroPairIso`. The sign
 ### `AlgebraicTopology/Singular/MayerVietoris/Connecting.lean`
 
 Tau Ceti's Mayer–Vietoris connecting morphism read through the pair of
-one piece, for reading the ordered product with the line on the sheets
-(`Orientation/Sheets.lean`) through the sphere generator:
+one piece, kept as a general result that no file of the library uses:
 `TopCat.mayerVietorisδ_eq_singularHomologyδ_left`, the composite of
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
@@ -920,8 +969,9 @@ each followed by the inclusion of its pair into `(X, U ∩ V)`.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Suspension.lean`
 
-The sphere suspension read in the pair `(E, E ∖ {0})`, for the sheets of
-`Orientation/Sheets.lean`. For an orthonormal basis `b` of `E` of dimension `m + 2`,
+The sphere suspension read in the pair `(E, E ∖ {0})`, kept as a general
+result that no file of the library uses. For an orthonormal basis `b` of `E`
+of dimension `m + 2`,
 `p` its last vector, `E ∖ {0}` is covered by `SymplecticGeometry.complRay p` and
 `SymplecticGeometry.complRay (-p)`, the points off the open rays through `p` and
 `-p`. `SymplecticGeometry.mayerVietorisδ_singularHomologyδ_localOrientation`: the

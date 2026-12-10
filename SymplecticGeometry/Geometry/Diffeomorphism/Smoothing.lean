@@ -16,7 +16,7 @@ import TauCeti.Topology.Homotopy.Homotopic.PathComponent
 import TauCeti.Topology.PathComponent
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Topology
-import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.CodRestrict
+import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.FamilySmoothing
 import SymplecticGeometry.Topology.Connected.PathConnected
 
@@ -44,15 +44,15 @@ The proof embeds `F` by `e` in a Euclidean space `V` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction`). The maps `F → V` with values in `W`
 form an open set, since `F` is compact (Tau Ceti's `TauCeti.isOpen_forall_prodMk_mem`), and on it
 `h ↦ r ∘ h` is continuous for the weak Whitney topologies
-(`ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney` and Tau Ceti's
-`ContMDiffMap.continuous_postcomp_manifoldWeakWhitney`). The maps `h` for which `r ∘ h` is a
-diffeomorphism are therefore open (Tau Ceti's `Diffeomorph.isOpen_range_toContMDiffMap`). The
-family `k ↦ e ∘ γ k` lies in that open set, and the parameter smoothing
-`ContinuousMap.exists_contMDiff_uncurry_approx_manifoldWeakWhitney` gives a jointly smooth
-family `g`, equal to `e ∘ γ` near `C`, such that every segment from `e ∘ γ k` to `g k` stays in
-it. The homotopy is `(t, k) ↦ r ∘ (e ∘ γ k + t • (g k - e ∘ γ k))`, read as a family of
-diffeomorphisms through the embedding `Diffeomorph.isEmbedding_toContMDiffMap`; its end
-`r ∘ g` is jointly smooth, and is bundled by `Diffeomorph.ofSmoothFamily`.
+(Tau Ceti's `ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney`). The maps `h`
+for which `r ∘ h` is a diffeomorphism are therefore open (Tau Ceti's
+`Diffeomorph.isOpen_range_toContMDiffMap`). The family `k ↦ e ∘ γ k` lies in that open set,
+and the parameter smoothing `ContinuousMap.exists_contMDiff_uncurry_approx_manifoldWeakWhitney`
+gives a jointly smooth family `g`, equal to `e ∘ γ` near `C`, such that every segment from
+`e ∘ γ k` to `g k` stays in it. The homotopy is `(t, k) ↦ r ∘ (e ∘ γ k + t • (g k - e ∘ γ k))`,
+read as a family of diffeomorphisms through the embedding
+`Diffeomorph.isEmbedding_toContMDiffMap`; its end `r ∘ g` is jointly smooth, and is bundled by
+`Diffeomorph.ofSmoothFamily`.
 
 This adapts the proof of Tau Ceti's `TauCeti.SmoothEmbedding.exists_contMDiff_homotopyRel`
 from maps into an embedded manifold to families of diffeomorphisms: the straight-line homotopy
@@ -147,11 +147,11 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
   let S : Set C^∞⟮IF, F; 𝓘(ℝ, V), V⟯ := {h | ∀ x, h x ∈ W}
   have hSo : IsOpen S := by
     exact TauCeti.isOpen_forall_prodMk_mem (ι := id) continuous_id (hW.preimage continuous_eval)
-  let Φ : S → C^∞⟮IF, F; IF, F⟯ := fun h ↦ rW.comp (h.val.codRestrict Wo h.property)
-  have hΦ : Continuous Φ := (ContMDiffMap.continuous_postcomp_manifoldWeakWhitney rW).comp
-    (ContMDiffMap.continuous_codRestrict_manifoldWeakWhitney Wo)
+  let Φ : S → C^∞⟮IF, F; IF, F⟯ := fun h ↦ rW.comp (h.val.codRestrictOpens Wo h.property)
+  have hΦ : Continuous Φ :=
+    ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney _ _ Wo rW
   have hΦ_apply (h : S) (x : F) : Φ h x = r (h.val x) :=
-    congrArg r (ContMDiffMap.coe_codRestrict_apply h.val Wo h.property x)
+    congrArg r (ContMDiffMap.coe_codRestrictOpens_apply h.val Wo h.property x)
   let R := range (Diffeomorph.toContMDiffMap : TauCeti.Diff IF F ∞ → C^∞⟮IF, F; IF, F⟯)
   have hemb := Diffeomorph.isEmbedding_toContMDiffMap (I := IF) (J := IF) (M := F) (N := F)
     (n := ∞)
