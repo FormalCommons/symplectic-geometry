@@ -382,8 +382,8 @@ Issues 1, 2 and 5 can start at once.
 ## Uses
 
 - Merged files of *First Chern number*:
-  `Geometry/Manifold/FiberBundle/Principal/BasicForm.lean` (descent of
-  basic forms, invariant forms along fundamental fields) and
+  `Geometry/Manifold/FiberBundle/Principal/BasicForm.lean` (invariant
+  forms along fundamental fields) and
   `CircleConnection.lean` (the circle comparison);
   `Geometry/Lie/Exponential/Circle.lean`
   (`circleLieGenerator`).

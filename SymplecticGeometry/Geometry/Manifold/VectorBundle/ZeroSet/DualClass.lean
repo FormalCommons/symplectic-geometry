@@ -257,7 +257,7 @@ theorem relDualClassOf_ofTransverseSection {k : Type*} [CommRing k] {R M : Modul
   let := (ofTransverseSection hm hsm hs hE).normalSpaceFiberBundle (P := F') hm
     (Nat.eq_sub_of_add_eq' hE)
   obtain ⟨W, Φ, hΦ, -⟩ :=
-    exists_isNormalizedTube_singularCohomologyMap_excisionMap_relDualClassOf (R := R) (k := k)
+    exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf (R := R) (k := k)
       (M := M) (ofTransverseSection hm hsm hs hE) hm (Nat.eq_sub_of_add_eq' hE)
       (isClosed_range_ofTransverseSection hm hsm hs hE)
   refine (eq_relDualClassOf_iff_forall_slice _ hm _ _ hΦ _ _).2 fun x ↦ ?_
