@@ -270,6 +270,37 @@ Each entry has this form:
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Issue:** #1148.
 
+### Sign of the de Rham class of the Fubini–Study form
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Fubini–Study form on
+  complex projective space*, the remark after the milestone that relates
+  the normalization to the hyperplane class $h$.
+- **Difference:** the plan concludes $[\omega_{\mathrm{FS}}]=\pi h$ from the
+  area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
+  has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
+  (`integralTopForm_mpullback_map_fubiniStudyForm` and
+  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  but its comparison `TauCeti.deRhamHom` of de Rham classes with singular
+  cohomology evaluates the class of a closed two-form $\varphi$ on a closed
+  surface oriented by $o$ to $\int_o\varphi$ on the fundamental class of
+  $-o$, not of $o$
+  (`TauCeti.Manifold.Orientation.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). So
+  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
+  $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
+  `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
+  $[(n+1)\,\omega_{\mathrm{FS}}/\pi]$ is minus Tau Ceti's first Chern class
+  of the tangent bundle. The plan's equation is the library's for the
+  opposite pairing of de Rham classes with surfaces: where the plan has
+  $h$, read $-h$ in these two theorems. The form, its normalization and the
+  area of a line are the plan's; only the comparison of classes carries the
+  sign, as in the entries on the blowup form and on Lefschetz pencils under
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
+- **Issue:** #8883, #16207.
+
 ## atlas/symplectic-group-actions.md
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
