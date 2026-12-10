@@ -9,9 +9,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Topology.Instances.Matrix
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Shift
-import TauCeti.Analysis.Calculus.FDeriv.Inv
+import TauCeti.Analysis.Calculus.Deriv.Matrix
 
 /-!
 # Derivatives of matrix-valued functions
@@ -22,18 +21,18 @@ Through the entries, the two notions agree as they do for normed spaces
 (`hasDerivWithinAt_matrix_univ`, `HasDerivAt.matrix_hasDerivWithinAt`). From this we get the
 derivatives of a constant (`hasDerivWithinAt_matrix_const`) and of a transpose
 (`HasDerivWithinAt.matrix_transpose`), and the product rule for products of possibly
-rectangular matrices with entries in a normed `𝕜`-algebra (`HasDerivWithinAt.matrix_mul`, and
+rectangular matrices with entries in a normed `𝕜`-algebra (`HasDerivWithinAt.matrix_mul`, from
+Tau Ceti's entrywise `Matrix.hasDerivWithinAt_mul_of_entries`, and
 `HasDerivAt.matrix_mul_const`, `HasDerivAt.matrix_const_mul` for a constant factor). A function
 that a shift of the variable multiplies by a constant matrix, `Z (r + a) = Z r * g`, has
 derivative `Z' * g` at `t + a` if it has derivative `Z'` at `t`
 (`HasDerivAt.matrix_of_forall_add_eq_mul`). For
 square matrices, the derivative of the inverse at an invertible value is `-X⁻¹ X' X⁻¹`
-(`HasDerivWithinAt.matrix_inv`), from Tau Ceti's `Matrix.hasFDerivAt_inv`. Tau Ceti's
-`HasDerivAt.matrix_inv` states this for `HasDerivAt`, with matrices in the operator norm.
+(`HasDerivWithinAt.matrix_inv`), from Tau Ceti's entrywise
+`Matrix.hasDerivWithinAt_inv_of_entries`. Tau Ceti's `HasDerivAt.matrix_inv` states this for
+`HasDerivAt`, with matrices in the operator norm.
 
-Matrices carry their default topology, that of functions `m → n → F`; no matrix norm is needed,
-except inside the proof of `HasDerivWithinAt.matrix_inv`, which reads the matrices in the `L^∞`
-operator norm `Matrix.linftyOpNormedAddCommGroup` to apply `Matrix.hasFDerivAt_inv`.
+Matrices carry their default topology, that of functions `m → n → F`; no matrix norm is needed.
 The names follow `Continuous.matrix_elem`, `Continuous.matrix_transpose` and
 `Continuous.matrix_mul`.
 -/
@@ -109,11 +108,9 @@ theorem HasDerivWithinAt.matrix_transpose [Finite m] {A : 𝕜 → Matrix m n F}
 theorem HasDerivWithinAt.matrix_mul {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 𝕜 𝔸] [Fintype m]
     {A : 𝕜 → Matrix l m 𝔸} {B : 𝕜 → Matrix m n 𝔸} {A' : Matrix l m 𝔸} {B' : Matrix m n 𝔸}
     (hA : HasDerivWithinAt A A' s t) (hB : HasDerivWithinAt B B' s t) :
-    HasDerivWithinAt (fun r ↦ A r * B r) (A' * B t + A t * B') s t := by
-  refine hasDerivWithinAt_matrix.2 fun i j ↦ ?_
-  simpa only [Matrix.mul_apply, Matrix.add_apply, ← Finset.sum_add_distrib] using
-    HasDerivWithinAt.fun_sum (u := Finset.univ) fun k _ ↦
-      (hA.matrix_elem i k).fun_mul (hB.matrix_elem k j)
+    HasDerivWithinAt (fun r ↦ A r * B r) (A' * B t + A t * B') s t :=
+  hasDerivWithinAt_matrix.2 <|
+    hasDerivWithinAt_mul_of_entries (fun i k ↦ hA.matrix_elem i k) fun k j ↦ hB.matrix_elem k j
 
 /-- **Product rule** with a constant right factor, for matrix-valued functions with entries in a
 normed `𝕜`-algebra: `(A C)' = A' C`. -/
@@ -149,15 +146,8 @@ invertible: `(X⁻¹)' = -X⁻¹ X' X⁻¹`. -/
 theorem HasDerivWithinAt.matrix_inv [Fintype n] [DecidableEq n]
     {X : 𝕜 → Matrix n n 𝕜} {X' : Matrix n n 𝕜}
     (hX : HasDerivWithinAt X X' s t) (ht : IsUnit (X t)) :
-    HasDerivWithinAt (fun r ↦ (X r)⁻¹) (-((X t)⁻¹ * X' * (X t)⁻¹)) s t := by
-  -- Tau Ceti's `Matrix.hasFDerivAt_inv` reads matrices in the `L^∞` operator norm.
-  let _ : NormedAddCommGroup (Matrix n n 𝕜) := Matrix.linftyOpNormedAddCommGroup
-  let _ : NormedSpace 𝕜 (Matrix n n 𝕜) := Matrix.linftyOpNormedSpace
-  have hi := (Matrix.hasFDerivAt_inv ((Matrix.isUnit_iff_isUnit_det _).1 ht)).comp_hasDerivWithinAt
-    t hX
-  simp only [Function.comp_def, neg_apply, ContinuousLinearMap.mulLeftRight_apply] at hi
-  -- The topology of that norm is the default topology of matrices by definition, but not up to
-  -- reducible unfolding, so `simpa` would not close the goal; `exact` does.
-  exact hi
+    HasDerivWithinAt (fun r ↦ (X r)⁻¹) (-((X t)⁻¹ * X' * (X t)⁻¹)) s t :=
+  hasDerivWithinAt_matrix.2 <| hasDerivWithinAt_inv_of_entries (fun i j ↦ hX.matrix_elem i j)
+    ((Matrix.isUnit_iff_isUnit_det _).1 ht)
 
 end
