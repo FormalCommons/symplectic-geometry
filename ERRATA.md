@@ -1544,7 +1544,8 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ## atlas/constructing-symplectic-manifolds.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** Donaldson1996, Donaldson1999, EliashbergMishachev2002,
+Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
 
 ### Asymptotic holomorphy is measured by jets in rescaled charts
 
@@ -3013,13 +3014,16 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ## auxiliary/connected-sums-and-blowups.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** Hirsch1976, Kosinski1993, McDuffSalamon2017,
+Palais1960.
 
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
 **Sources not read:** EarleEells1967, Smale1959.
 
 ## auxiliary/first-chern-class.md
+
+**Sources not read:** BottTu1982.
 
 ### Order of the normal and tangent orientations of a submanifold
 
