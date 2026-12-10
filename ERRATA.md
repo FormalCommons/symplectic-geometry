@@ -30,8 +30,8 @@ a missing section in its place in that order. A section can begin with the
 line `**Sources not read:** Key1, Key2.`, with `references.bib` keys;
 `AGENTS.md` says which sources it lists (*Differences from the plan and its
 sources*). Within a section, entries go in alphabetical order of their
-titles, with a blank line between them, so that two pull requests conflict
-only when their entries land in the same place.
+titles, ignoring case, with a blank line between them, so that two pull
+requests conflict only when their entries land in the same place.
 
 Each entry has this form:
 
@@ -265,6 +265,26 @@ Each entry has this form:
   Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
 - **Issue:** #16165.
 
+### Sp(2n)/U(n) and the Siegel space only as topological spaces
+
+- **Kind:** `difference`.
+- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
+  space*.
+- **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
+  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are isomorphic, and
+  does not name the category; the identification can be read as a bijection, a
+  homeomorphism or a diffeomorphism. The milestone
+  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
+  states that the stabilizer of `basePoint` in
+  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
+  the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
+  Siegel upper half space is a homeomorphism
+  (`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`). It puts no smooth
+  structure on the quotient, so under the diffeomorphism reading it says
+  less.
+- **Compared with:** the plan alone.
+- **Issue:** #16162, #16249.
+
 ### The fundamental group of U(n) in dimension zero
 
 - **Kind:** `error`.
@@ -457,32 +477,90 @@ Each entry has this form:
 
 **Sources not read:** Chern1955, GriffithsHarris1978, McDuffSalamon2017.
 
-### Hodge pieces are subspaces of de Rham cohomology, not Dolbeault groups
+### Chern classes over compact bases, Leray–Hirsch over a finite cover
 
 - **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Hodge decomposition on
-  closed Kähler manifolds*; Demailly2012, Chapter VI, Theorem (8.5), p. 311,
-  and (8.12), p. 313.
-- **Difference:** Demailly's $H^{p,q}(X;\mathbb C)$ is Dolbeault
-  cohomology, and Theorem (8.5) gives canonical isomorphisms
-  $H^k_{DR}(X;\mathbb C)\cong\bigoplus_{p+q=k}H^{p,q}(X;\mathbb C)$ and
-  $H^{q,p}\cong\overline{H^{p,q}}$; Corollary (8.7) adds that Bott–Chern
-  cohomology maps isomorphically onto both. The plan takes $H^{p,q}(M)$ to
-  be the classes of closed forms of type $(p,q)$, and remarks that this
-  agrees with Dolbeault cohomology. The library follows the plan:
-  `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`
-  (`Geometry/Manifold/DeRham/Kahler/Decomposition.lean`) is a subspace of
-  `complexDeRhamCohomology I M k`, and the milestone
-  `TauCeti.SmoothTwoForm.IsKahler.hodge_decomposition`
-  (`Kahler/HodgeNumbers.lean`) and `isHodgeDecomposition_hodgePiece` are
-  about these subspaces. Neither the library nor `design/hodge-theory.md`
-  compares them with Dolbeault or Bott–Chern cohomology (Tau Ceti's
-  `dolbeaultCohomology` needs a manifold modelled on `𝓘(ℂ, E)`), so the
-  library has the plan's statement but not the identification of its pieces
-  and Hodge numbers with Demailly's.
-- **Compared with:** Demailly2012, in the free copy that `references.bib`
-  links to (the version of June 21, 2012), pp. 311–313.
-- **Issue:** #16209.
+- **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, which the module
+  docstrings of `Topology/VectorBundle/Complex/ChernClass/Basic.lean`,
+  `Naturality.lean` and `Whitney.lean` (part 33 *Chern classes*) credit;
+  A. Hatcher, *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the
+  module docstring of `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`
+  credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
+  `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
+  credit for the top class and for $c_1$, and `Tensor.lean` and `Core.lean`
+  there credit for $c_1$ of a tensor product of line bundles; Milnor–Stasheff,
+  §16, which `Newton.lean` there credits for the Newton classes $s_j$;
+  *The bases* in `design/chern-classes.md`.
+- **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
+  bundle over a paracompact base (the standing convention of his Chapter 3),
+  classes $c_i(E)\in H^{2i}(B;\mathbb Z)$ that are natural, satisfy the
+  Whitney sum formula, vanish above the rank and are normalized on the
+  tautological line over $\mathbb CP^\infty$; and it says that these
+  properties determine them. His Theorem 4D.1, the Leray–Hirsch theorem,
+  holds for a fibre bundle over any base whose fibre has cohomology free
+  and finitely generated in each degree.
+
+  The library's Leray–Hirsch theorem, `TopCat.lerayHirsch_bijective` and
+  `TopCat.integralLerayHirsch_bijective`, differs in two hypotheses. It
+  assumes that finitely many of the trivializations `trivializationAt`
+  cover the base. And in place of Hatcher's condition on the cohomology of
+  the fibre it asks that the homology $H_d(F;k)$ be `Projective` in every
+  degree (an instance argument) and `Module.Finite` in the degrees
+  $d\le n$. Over $\mathbb Z$ neither condition is shown here to imply the
+  other; for the fibre $\mathbb CP^{n-1}$, the only one part 33 uses, both
+  hold.
+
+  Its Chern classes `SymplecticGeometry.Bundle.chernClass` are defined over
+  every base, and over every base $c_0=1$ and the classes above the rank
+  vanish (`chernClass_zero`, `chernClass_eq_zero_of_finrank_lt`, and the
+  lemmas on `totalChernClass` that follow from them). Where the
+  Leray–Hirsch map of the projective bundle in degree $2n$, $n$ the rank,
+  is not bijective, the classes of positive degree are `0` by definition;
+  the library proves that map bijective only over a compact base. The results that
+  rest on the Leray–Hirsch theorem assume `[CompactSpace B]`: the
+  Leray–Hirsch theorem for the projective bundle
+  (`bijective_integralLerayHirsch_projectiveBundle`), the defining relation
+  and its uniqueness (`sum_chernClass_mul_projectiveBundleClass_pow`,
+  `chernClass_eq_of_sum_mul_pow_eq_zero`), naturality along maps between
+  compact spaces (`chernClass_pullback`, `chernClass_congr`,
+  `chernClass_trivial`), the Whitney formula (`chernClass_prod`,
+  `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
+  Euler class and $c_1$ as `TauCeti.firstChernClass`
+  (`chernClass_finrank_eq_complexEulerClass`,
+  `chernClass_one_eq_firstChernClass`). So does the first Chern class of a
+  tensor product of complex line bundles, $c_1(L\otimes L')=c_1(L)+c_1(L')$,
+  for bundles (`chernClass_one_tensorProduct`) and for Tau Ceti's
+  finite-rank cores (`TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`),
+  which `Tensor.lean` and `Core.lean` credit to Milnor–Stasheff, whose
+  account takes no compact base. The two other results of `Core.lean`,
+  `TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq` and
+  `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
+  `[CompactSpace B]` too, since they rest on `chernClass_congr` and
+  `SymplecticGeometry.Bundle.chernClass_trivial` above.
+  The Newton classes $s_j$ of `Newton.lean`, whose account in Milnor–Stasheff
+  takes no compact base, are defined over every base too, and over every
+  base $s_0$ is the rank (`newtonClass_zero`), $s_j(L)=c_1(L)^j$ for a line
+  bundle (`newtonClass_of_finrank_eq_one`) and Newton's identity holds
+  (`newtonClass_eq_of_cup_eq_zero`); but naturality and invariance
+  (`newtonClass_pullback`, `newtonClass_congr`), the vanishing on a trivial
+  bundle (`newtonClass_trivial`) and additivity on direct sums
+  (`newtonClass_prod`) assume `[CompactSpace B]`, since they rest on the
+  results on Chern classes above.
+  That the properties of Theorem 3.2 determine the classes is neither in
+  the library nor in `design/chern-classes.md`. The design takes compact
+  bases because every base of *Projective hypersurfaces* is compact, and
+  the plan asks for nothing more.
+- **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
+  `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
+  convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
+  Theorem 4D.1, in the free copy on its author's web page, which has no key
+  in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
+  which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
+  `Core.lean` cite; Milnor–Stasheff, §16, which `Newton.lean` cites; and
+  [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
+  `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
+  `Tensor.lean` cite.
+- **Issue:** #16213, #16393, #16553.
 
 ### Classes of pseudoholomorphic curves are taken for the opposite homological orientation
 
@@ -574,91 +652,6 @@ Each entry has this form:
   version 2.
 - **Issue:** #16210.
 
-### Chern classes over compact bases, Leray–Hirsch over a finite cover
-
-- **Kind:** `difference`.
-- **Where:** [Hatcher2017], Section 3.1, Theorem 3.2, which the module
-  docstrings of `Topology/VectorBundle/Complex/ChernClass/Basic.lean`,
-  `Naturality.lean` and `Whitney.lean` (part 33 *Chern classes*) credit;
-  A. Hatcher, *Algebraic Topology*, Section 4.D, Theorem 4D.1, which the
-  module docstring of `AlgebraicTopology/Cohomology/LerayHirsch/Bundle.lean`
-  credits; Milnor–Stasheff, *Characteristic Classes*, §14, which
-  `EulerClass.lean` and `FirstChernClass.lean` in the `ChernClass` folder
-  credit for the top class and for $c_1$, and `Tensor.lean` and `Core.lean`
-  there credit for $c_1$ of a tensor product of line bundles; Milnor–Stasheff,
-  §16, which `Newton.lean` there credits for the Newton classes $s_j$;
-  *The bases* in `design/chern-classes.md`.
-- **Difference:** Hatcher's Theorem 3.2 gives, for every complex vector
-  bundle over a paracompact base (the standing convention of his Chapter 3),
-  classes $c_i(E)\in H^{2i}(B;\mathbb Z)$ that are natural, satisfy the
-  Whitney sum formula, vanish above the rank and are normalized on the
-  tautological line over $\mathbb CP^\infty$; and it says that these
-  properties determine them. His Theorem 4D.1, the Leray–Hirsch theorem,
-  holds for a fibre bundle over any base whose fibre has cohomology free
-  and finitely generated in each degree.
-
-  The library's Leray–Hirsch theorem, `TopCat.lerayHirsch_bijective` and
-  `TopCat.integralLerayHirsch_bijective`, differs in two hypotheses. It
-  assumes that finitely many of the trivializations `trivializationAt`
-  cover the base. And in place of Hatcher's condition on the cohomology of
-  the fibre it asks that the homology $H_d(F;k)$ be `Projective` in every
-  degree (an instance argument) and `Module.Finite` in the degrees
-  $d\le n$. Over $\mathbb Z$ neither condition is shown here to imply the
-  other; for the fibre $\mathbb CP^{n-1}$, the only one part 33 uses, both
-  hold.
-
-  Its Chern classes `SymplecticGeometry.Bundle.chernClass` are defined over
-  every base, and over every base $c_0=1$ and the classes above the rank
-  vanish (`chernClass_zero`, `chernClass_eq_zero_of_finrank_lt`, and the
-  lemmas on `totalChernClass` that follow from them). Where the
-  Leray–Hirsch map of the projective bundle in degree $2n$, $n$ the rank,
-  is not bijective, the classes of positive degree are `0` by definition;
-  the library proves that map bijective only over a compact base. The results that
-  rest on the Leray–Hirsch theorem assume `[CompactSpace B]`: the
-  Leray–Hirsch theorem for the projective bundle
-  (`bijective_integralLerayHirsch_projectiveBundle`), the defining relation
-  and its uniqueness (`sum_chernClass_mul_projectiveBundleClass_pow`,
-  `chernClass_eq_of_sum_mul_pow_eq_zero`), naturality along maps between
-  compact spaces (`chernClass_pullback`, `chernClass_congr`,
-  `chernClass_trivial`), the Whitney formula (`chernClass_prod`,
-  `totalChernClass_prod`), and, with `[T2Space B]` too, the top class as the
-  Euler class and $c_1$ as `TauCeti.firstChernClass`
-  (`chernClass_finrank_eq_complexEulerClass`,
-  `chernClass_one_eq_firstChernClass`). So does the first Chern class of a
-  tensor product of complex line bundles, $c_1(L\otimes L')=c_1(L)+c_1(L')$,
-  for bundles (`chernClass_one_tensorProduct`) and for Tau Ceti's
-  finite-rank cores (`TauCeti.FiniteRankBundleCore.chernClass_one_tensorObj`),
-  which `Tensor.lean` and `Core.lean` credit to Milnor–Stasheff, whose
-  account takes no compact base. The two other results of `Core.lean`,
-  `TauCeti.FiniteRankBundleCore.chernClass_ofBundleOfFinrankEq` and
-  `TauCeti.FiniteRankBundleCore.chernClass_trivial`, assume
-  `[CompactSpace B]` too, since they rest on `chernClass_congr` and
-  `SymplecticGeometry.Bundle.chernClass_trivial` above.
-  The Newton classes $s_j$ of `Newton.lean`, whose account in Milnor–Stasheff
-  takes no compact base, are defined over every base too, and over every
-  base $s_0$ is the rank (`newtonClass_zero`), $s_j(L)=c_1(L)^j$ for a line
-  bundle (`newtonClass_of_finrank_eq_one`) and Newton's identity holds
-  (`newtonClass_eq_of_cup_eq_zero`); but naturality and invariance
-  (`newtonClass_pullback`, `newtonClass_congr`), the vanishing on a trivial
-  bundle (`newtonClass_trivial`) and additivity on direct sums
-  (`newtonClass_prod`) assume `[CompactSpace B]`, since they rest on the
-  results on Chern classes above.
-  That the properties of Theorem 3.2 determine the classes is neither in
-  the library nor in `design/chern-classes.md`. The design takes compact
-  bases because every base of *Projective hypersurfaces* is compact, and
-  the plan asks for nothing more.
-- **Compared with:** [Hatcher2017] itself, in the free copy at the `url` of
-  `references.bib` (version 2.2, November 2017), Theorem 3.2 and the
-  convention at the start of Chapter 3; Hatcher's *Algebraic Topology*,
-  Theorem 4D.1, in the free copy on its author's web page, which has no key
-  in `references.bib`. Not read, having no free copy: Milnor–Stasheff, §14,
-  which `EulerClass.lean`, `FirstChernClass.lean`, `Tensor.lean` and
-  `Core.lean` cite; Milnor–Stasheff, §16, which `Newton.lean` cites; and
-  [BottTu1982], §20, which `Basic.lean`, `Naturality.lean`,
-  `Whitney.lean`, `EulerClass.lean`, `FirstChernClass.lean` and
-  `Tensor.lean` cite.
-- **Issue:** #16213, #16393, #16553.
-
 ### Euler number of the tangent bundle in positive dimension only
 
 - **Kind:** `difference`.
@@ -711,6 +704,33 @@ Each entry has this form:
   plan's advice*, *The signature theorem*.
 - **Compared with:** the plan alone.
 - **Issue:** #16214.
+
+### Hodge pieces are subspaces of de Rham cohomology, not Dolbeault groups
+
+- **Kind:** `difference`.
+- **Where:** `atlas/almost-complex-structures.md`, *Hodge decomposition on
+  closed Kähler manifolds*; Demailly2012, Chapter VI, Theorem (8.5), p. 311,
+  and (8.12), p. 313.
+- **Difference:** Demailly's $H^{p,q}(X;\mathbb C)$ is Dolbeault
+  cohomology, and Theorem (8.5) gives canonical isomorphisms
+  $H^k_{DR}(X;\mathbb C)\cong\bigoplus_{p+q=k}H^{p,q}(X;\mathbb C)$ and
+  $H^{q,p}\cong\overline{H^{p,q}}$; Corollary (8.7) adds that Bott–Chern
+  cohomology maps isomorphically onto both. The plan takes $H^{p,q}(M)$ to
+  be the classes of closed forms of type $(p,q)$, and remarks that this
+  agrees with Dolbeault cohomology. The library follows the plan:
+  `TauCeti.complexDeRhamCohomology.hodgePiece J k p q`
+  (`Geometry/Manifold/DeRham/Kahler/Decomposition.lean`) is a subspace of
+  `complexDeRhamCohomology I M k`, and the milestone
+  `TauCeti.SmoothTwoForm.IsKahler.hodge_decomposition`
+  (`Kahler/HodgeNumbers.lean`) and `isHodgeDecomposition_hodgePiece` are
+  about these subspaces. Neither the library nor `design/hodge-theory.md`
+  compares them with Dolbeault or Bott–Chern cohomology (Tau Ceti's
+  `dolbeaultCohomology` needs a manifold modelled on `𝓘(ℂ, E)`), so the
+  library has the plan's statement but not the identification of its pieces
+  and Hodge numbers with Demailly's.
+- **Compared with:** Demailly2012, in the free copy that `references.bib`
+  links to (the version of June 21, 2012), pp. 311–313.
+- **Issue:** #16209.
 
 ### Hypersurfaces of degree zero are empty
 
@@ -860,27 +880,6 @@ Each entry has this form:
 - **Compared with:** [BjorndahlKarshon2010], Theorems 10 and 30, in the
   arXiv copy math/0701745v4.
 - **Issue:** #16166.
-
-### The transverse clause of clean Lagrangian reduction asks for a nonempty intersection
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-group-actions.md`, *Clean reduction of
-  Lagrangian submanifolds*.
-- **Difference:** the plan does not assume that $L\cap Q$ is nonempty;
-  when it is empty, its conclusions hold trivially, because the image
-  $\bar L$ is empty. The transverse clause of the library's theorem
-  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`,
-  from `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, assumes
-  that the intersection `C` is nonempty. An empty `C` can be modelled on a
-  space of any dimension, so the source of `leafSpaceMk ∘ c` need not have
-  dimension $n-k$. The general and injective clauses allow an empty `C`,
-  and an empty `N`. In place of a nonempty `N`, the theorem assumes that
-  the model of `N` has dimension at most that of `M`, which is the
-  plan's hypothesis that $Q$ has a codimension $k$; for a nonempty `N` it
-  follows from `f` being an immersion.
-- **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
-  5.4.7, was not read.
-- **Issue:** #16161, #16297.
 
 ### Connection forms normalized on the generator of period 2π
 
@@ -1108,6 +1107,27 @@ Each entry has this form:
   *The Chern class*) leaves it out, and no milestone uses it.
 - **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
 - **Issue:** #16159.
+
+### The transverse clause of clean Lagrangian reduction asks for a nonempty intersection
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-group-actions.md`, *Clean reduction of
+  Lagrangian submanifolds*.
+- **Difference:** the plan does not assume that $L\cap Q$ is nonempty;
+  when it is empty, its conclusions hold trivially, because the image
+  $\bar L$ is empty. The transverse clause of the library's theorem
+  `SymplecticGeometry.IsCleanIntersection.isLagrangianImmersionRange_leafSpaceMk_image_and_transverse_and_injective`,
+  from `isLagrangianImmersion_leafSpaceMk_comp_of_transverse`, assumes
+  that the intersection `C` is nonempty. An empty `C` can be modelled on a
+  space of any dimension, so the source of `leafSpaceMk ∘ c` need not have
+  dimension $n-k$. The general and injective clauses allow an empty `C`,
+  and an empty `N`. In place of a nonempty `N`, the theorem assumes that
+  the model of `N` has dimension at most that of `M`, which is the
+  plan's hypothesis that $Q$ has a codimension $k$; for a nonempty `N` it
+  follows from `f` being an immersion.
+- **Compared with:** the plan alone. [McDuffSalamon2017], Proposition
+  5.4.7, was not read.
+- **Issue:** #16161, #16297.
 
 ## atlas/symplectic-fibrations.md
 
@@ -1617,6 +1637,63 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   in §2.3, in the author's copy that `references.bib` links.
 - **Issue:** #16187.
 
+### Cieliebak–Eliashberg's gradient-like condition with a constant
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
+  11.10, with the definition of a Weinstein structure in the introduction
+  (p. 4); for the Weinstein structures of *Passage between Stein and
+  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
+  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
+  metric and some constant $\delta > 0$. The library's `IsGradientLike`
+  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
+  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
+  positive continuous function. The book's condition implies the
+  library's. The converse holds on a compact set, where $\delta$ has a
+  positive minimum, and away from the zeros of $X$, where the metric
+  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
+  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
+  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
+  combinations of metrics, since $|d\varphi|^2$ is a convex function of
+  the metric. So the two agree for Weinstein domains (the field points
+  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
+  and for Weinstein structures with finitely many critical points. They
+  differ near infinitely many zeros: on the disjoint union of planes
+  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
+  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
+  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
+  condition, with $\delta$ constant on each plane, but no metric gives a
+  constant: at the zero of the $k$-th plane, averaging the linearized
+  inequality over the unit circle bounds $\delta$ by a multiple of
+  $1/k$. (The example is disconnected; a connected one was not
+  checked.) Of the milestone's theorem
+  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
+  takes a Weinstein structure in the library's sense, so it assumes less
+  than the book, but the members of its homotopy are also Weinstein
+  structures only in that sense. The first half concludes only the
+  library's condition, although $X_\psi$ is the gradient of $\psi$ for
+  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
+  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
+  introduction's definition are those of the library: an exhausting
+  function is a proper one bounded below; birth–death points are the
+  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function*; and for a domain, `IsWeinsteinDomain` asks that the
+  function be constant on the boundary and below that value inside, with
+  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
+  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
+  the upper boundary, and the inequality inside because the function has
+  no interior maximum in positive dimension, a zero of a Liouville field
+  having index at most half the dimension (Lemma 11.13 (a)).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
+  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
+  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
+  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
+  cites, was read in no copy.
+- **Issue:** #16361.
+
 ### Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends
 
 - **Kind:** `error`.
@@ -2044,63 +2121,6 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   the `url` of `references.bib`: Theorem 1.1, Definition 9.32,
   Definition 11.5, §11.6 with Definition 11.19, the paragraph after it and
   Figure 11.1.
-- **Issue:** #16361.
-
-### Cieliebak–Eliashberg's gradient-like condition with a constant
-
-- **Kind:** `difference`.
-- **Where:** [CieliebakEliashberg2012], (9.9) in §9.3 and Definition
-  11.10, with the definition of a Weinstein structure in the introduction
-  (p. 4); for the Weinstein structures of *Passage between Stein and
-  Weinstein structures* in `atlas/constructing-symplectic-manifolds.md`.
-- **Difference:** in (9.9), $X$ is gradient-like for $\varphi$ when
-  $X\cdot\varphi \ge \delta(|X|^2 + |d\varphi|^2)$ for some Riemannian
-  metric and some constant $\delta > 0$. The library's `IsGradientLike`
-  (`Geometry/Manifold/Morse/GradientLike/Basic.lean`), which
-  `IsWeinsteinStructure` and `IsWeinsteinDomain` use, lets $\delta$ be a
-  positive continuous function. The book's condition implies the
-  library's. The converse holds on a compact set, where $\delta$ has a
-  positive minimum, and away from the zeros of $X$, where the metric
-  $d\varphi\otimes d\varphi/d\varphi(X)$ plus any metric on
-  $\ker d\varphi$ makes $X$ the gradient of $\varphi$ and gives
-  $\delta = 1/2$; the condition with a fixed $\delta$ survives convex
-  combinations of metrics, since $|d\varphi|^2$ is a convex function of
-  the metric. So the two agree for Weinstein domains (the field points
-  out along the boundary, and `IsWeinsteinDomain.finite_criticalPoints`)
-  and for Weinstein structures with finitely many critical points. They
-  differ near infinitely many zeros: on the disjoint union of planes
-  $\mathbb{N}\times\mathbb{C}$, the structure with the standard form,
-  $X = \tfrac12 r\partial_r + k\partial_\theta$ and
-  $\varphi = r^2 + k$ on the $k$-th plane satisfies the library's
-  condition, with $\delta$ constant on each plane, but no metric gives a
-  constant: at the zero of the $k$-th plane, averaging the linearized
-  inequality over the unit circle bounds $\delta$ by a multiple of
-  $1/k$. (The example is disconnected; a connected one was not
-  checked.) Of the milestone's theorem
-  `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
-  (`Geometry/Symplectic/Weinstein/Stein/Basic.lean`), the second half
-  takes a Weinstein structure in the library's sense, so it assumes less
-  than the book, but the members of its homotopy are also Weinstein
-  structures only in that sense. The first half concludes only the
-  library's condition, although $X_\psi$ is the gradient of $\psi$ for
-  the metric of $\omega_\psi$ and $J$, so it meets (9.9) with
-  $\delta = 1/2$. The other conditions of Definition 11.10 and of the
-  introduction's definition are those of the library: an exhausting
-  function is a proper one bounded below; birth–death points are the
-  subject of *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
-  function*; and for a domain, `IsWeinsteinDomain` asks that the
-  function be constant on the boundary and below that value inside, with
-  $d\varphi(Y) > 0$ on the boundary. The book gets the last from its
-  Lyapunov cobordisms (Definition 9.26), whose field points outwards along
-  the upper boundary, and the inequality inside because the function has
-  no interior maximum in positive dimension, a zero of a Liouville field
-  having index at most half the dimension (Lemma 11.13 (a)).
-- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: §9.3 with (9.9) and (9.10), Definition
-  9.26, Definition 11.10 with the paragraph after it, Remark 11.11, Lemma
-  11.13 (a) and the introduction (p. 4). McDuff–Salamon's Definition
-  7.4.5, which the module docstring of `GradientLike/Basic.lean` also
-  cites, was read in no copy.
 - **Issue:** #16361.
 
 ### Donaldson's hypersurfaces on connected manifolds of dimension at least four
