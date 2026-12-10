@@ -115,6 +115,14 @@ theorem coe_circleLieGeneratorEquiv :
       ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel :=
   (rfl)
 
+/-- The inverse of `circleLieGeneratorEquiv` is a left inverse of `r ↦ r ξ₀`, with
+`ξ₀ = circleLieGeneratorModel`. -/
+theorem circleLieGeneratorEquiv_symm_comp_toSpanSingleton :
+    (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).comp
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) =
+      ContinuousLinearMap.id ℝ ℝ := by
+  rw [← coe_circleLieGeneratorEquiv, ContinuousLinearEquiv.coe_symm_comp_coe]
+
 /-- `circleLieGeneratorEquiv` sends `r` to `r • ξ₀`, a scalar multiple in the model vector
 space, with `ξ₀ = circleLieGeneratorModel`. -/
 @[simp]

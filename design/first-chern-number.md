@@ -977,10 +977,7 @@ issues, in an order where each issue's blockers come before it.
    the proofs use have files of their own:
    `Geometry/Manifold/DeRham/Circle.lean` (the rotations of the circle preserve
    `TauCeti.circleAngularForm`), at the place of the Tau Ceti file of the same
-   name, `Geometry/Manifold/FiberBundle/Principal/BasicForm.lean`
-   (`TauCeti.PrincipalBundle.isBasic_of_mpullback_op_smul`: on a smooth
-   principal bundle, an invariant form that vanishes on vertical vectors is
-   basic). The local connection forms are glued with Tau Ceti's
+   name. The local connection forms are glued with Tau Ceti's
    `TauCeti.isSmoothForm_sum_finsupport_smul_mpullback`. The example on the circle bundle imports
    `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean` of *Symplectic
    vector bundles*. Blocked by 3 only for its example; the definitions are for

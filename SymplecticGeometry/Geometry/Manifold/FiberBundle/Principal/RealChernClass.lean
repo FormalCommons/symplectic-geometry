@@ -104,12 +104,12 @@ theorem IsCircleConnectionForm.deRhamCohomology_mk_curvature_eq (hα : IsCircleC
     (hβ : IsCircleConnectionForm β) :
     deRhamCohomology.mk IB 2 ⟨hβ.curvature, hβ.curvature_mem_closedForms⟩ =
       deRhamCohomology.mk IB 2 ⟨hα.curvature, hα.curvature_mem_closedForms⟩ := by
-  obtain ⟨a, rfl, -⟩ := hα.existsUnique_eq_add_mpullback hβ
-  -- `hβ` and `hα.add_mpullback a` are proofs of the same proposition.
-  have h : hβ.curvature = hα.curvature + mextDerivₗ IB 1 a := hα.curvature_add_mpullback a
-  rw [deRhamCohomology.mk_eq_mk_iff, Submodule.coe_mk, Submodule.coe_mk, h, add_sub_cancel_left,
-    exactForms_succ]
-  exact LinearMap.mem_range_self _ a
+  have h := PrincipalBundle.IsConnectionForm.deRhamCohomology_mk_curvaturePairing_eq
+    (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
+    (hL := circleLieGeneratorEquiv_symm_adjointContinuousLinearMap)
+    (isConnectionForm_mapCoeff_iff.mpr hβ) (isConnectionForm_mapCoeff_iff.mpr hα)
+  simp only [IsCircleConnectionForm.curvature_def]
+  exact h
 
 /-- A form that is the curvature of a connection form on `P` is closed. -/
 theorem IsCircleConnectionCurvature.mem_closedForms {σ : SmoothForm IB B ℝ 2}
