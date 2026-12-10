@@ -473,10 +473,11 @@ theorem homeomorph_mem_discBundleOpens (v : TotalSpace (PowerModel k) (PowerBund
 variable (IB Q k) in
 /-- The **zero section of `PowerBundle Q k` into the disc bundle** of area `1/k`, as a smooth
 embedding of `B` into the open set `discBundleOpens Q k`: the zero section
-`Bundle.zeroSectionEmbedding`, read in the charted copy of the total space and corestricted. -/
+`Bundle.zeroSectionSmoothEmbedding`, read in the charted copy of the total space and
+corestricted. -/
 def discBundleZeroSection :
     SmoothEmbedding IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞ B (discBundleOpens Q k) :=
-  ((Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+  ((Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
       |>.transDiffeomorphOfBoundaryless
         (ManifoldTotalSpace.homeomorphDiffeomorph ∞ IB (PowerModel k) (PowerBundle Q k))
         (by simp)).codRestrict (discBundleOpens Q k) fun b ↦ by
@@ -1160,13 +1161,15 @@ section NormalBundle
 open Real
 
 /-- Followed by the inclusion of the disc bundle into the total space of `PowerBundle Q k`, the
-zero section `discBundleZeroSection IB Q k` is the zero section `Bundle.zeroSectionEmbedding`. -/
+zero section `discBundleZeroSection IB Q k` is the zero section
+`Bundle.zeroSectionSmoothEmbedding`. -/
 theorem homeomorph_symm_comp_discBundleZeroSection :
     ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm ∘ Subtype.val) ∘
         discBundleZeroSection IB Q k =
-      Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (n := ∞) (by simp) := by
+      Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (n := ∞)
+        (by simp) := by
   funext b
-  simp [Bundle.coe_zeroSectionEmbedding, ManifoldTotalSpace.zeroSection_def]
+  simp [Bundle.coe_zeroSectionSmoothEmbedding, ManifoldTotalSpace.zeroSection_def]
 
 variable (IB Q k) in
 /-- **The normal bundle of the zero section of the disc bundle is the line bundle.** The
@@ -1179,7 +1182,7 @@ def discBundleZeroSectionNormalEquiv (b : B) :
     (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
       PowerBundle Q k b :=
   ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
-      (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+      (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
       homeomorph_symm_comp_discBundleZeroSection b
       (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
@@ -1189,7 +1192,8 @@ def discBundleZeroSectionNormalEquiv (b : B) :
 theorem discBundleZeroSectionNormalEquiv_def (b : B) :
     discBundleZeroSectionNormalEquiv IB Q k b =
       ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
-          (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+          (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k)
+            (by simp))
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
           homeomorph_symm_comp_discBundleZeroSection b
           (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
@@ -1280,10 +1284,10 @@ theorem contMDiff_discBundleZeroSectionNormalEquiv {P₀ : Type*} [NormedAddComm
       Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
   let := (discBundleZeroSection IB Q k).normalSpaceFiberBundle ENat.coe_top_ne_zero hP₀
-  let := (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (n := ∞)
-    (by simp)).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+  let := (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k)
+    (n := ∞) (by simp)).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
   let Ψ := (discBundleZeroSection IB Q k).normalBundleDiffeomorphOfComp
-    (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
+    (Bundle.zeroSectionSmoothEmbedding (I := IB) (F := PowerModel k) (PowerBundle Q k) (by simp))
     ENat.coe_top_ne_zero ENat.coe_top_ne_zero
     (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
     homeomorph_symm_comp_discBundleZeroSection (r := ∞) (by simp) (by simp) hP₀ hdim

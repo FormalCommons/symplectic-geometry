@@ -14,7 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.HolomorphicEmbedding
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 
 /-!
 # The model blowup as the total space of the tautological line
@@ -96,7 +96,7 @@ inverse, in the frame of the chart `k` of `𝒪(-1)` the image of `(ℓ, z)` has
 holomorphic map `BlowupModel.blowdown`.
 
 The zero section is the image under `blowupModelTotalSpaceDiffeomorph` of the zero section of
-`𝒪(-1)`, a holomorphic embedding by `SymplecticGeometry.Bundle.zeroSectionEmbedding`, so it is
+`𝒪(-1)`, a holomorphic embedding by `Bundle.zeroSectionSmoothEmbedding`, so it is
 one too, by Tau Ceti's `Diffeomorph.isSmoothEmbedding_comp`.
 
 The differential of `blowdown` at `zeroSection ℓ` vanishes on the tangent image of the zero
@@ -262,11 +262,11 @@ noncomputable def zeroSectionEmbedding :
       (BlowupModel n) :=
   TauCeti.SmoothEmbedding.ofIsSmoothEmbedding zeroSection <| by
     -- Through `blowupModelTotalSpaceDiffeomorph`, `zeroSection` is the zero section of `𝒪(-1)`.
-    let e := Bundle.zeroSectionEmbedding 𝓘(ℂ, Fin n → ℂ) ℂ
+    let e := Bundle.zeroSectionSmoothEmbedding (I := 𝓘(ℂ, Fin n → ℂ)) (F := ℂ)
       (twistCore (𝕜 := ℂ) (n := n) (-1)).Fiber (n := ω) le_top
     have h : (zeroSection : ℙ ℂ (Fin (n + 1) → ℂ) → BlowupModel n) =
         blowupModelTotalSpaceDiffeomorph n ∘ e := by
-      rw [Bundle.coe_zeroSectionEmbedding]
+      rw [Bundle.coe_zeroSectionSmoothEmbedding]
       exact funext fun ℓ => (blowupModelTotalSpaceDiffeomorph_zero ℓ).symm
     rw [h]
     exact (blowupModelTotalSpaceDiffeomorph n).isSmoothEmbedding_comp le_top e.isSmoothEmbedding

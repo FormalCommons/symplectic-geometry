@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Data.ENat.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
@@ -20,7 +21,7 @@ space at the zero vector `0_b` splits as `T_b B × V b` (Tau Ceti's
 `TauCeti.Bundle.zeroSectionTangentEquiv`), and the horizontal summand is the tangent range of the
 zero section. The vertical part `TauCeti.Bundle.zeroSectionVerticalPart` of the splitting
 therefore identifies the normal space of the zero section
-`SymplecticGeometry.Bundle.zeroSectionEmbedding` at `b`, Tau Ceti's
+`Bundle.zeroSectionSmoothEmbedding` at `b`, Tau Ceti's
 `Manifold.IsImmersion.NormalSpace`, with the fibre `V b`. For a smooth bundle the identification
 is a smooth isomorphism of vector bundles over `B`.
 
@@ -37,8 +38,8 @@ is a smooth isomorphism of vector bundles over `B`.
 
 * `SymplecticGeometry.Bundle.normalSpaceZeroSectionEquiv_symm_apply`: the inverse sends `v` to the
   normal class of the velocity at `0` of the line `t ↦ t • v` in the fibre over `b`.
-* `SymplecticGeometry.Bundle.finrank_normalSpace_zeroSectionEmbedding`: the normal spaces of the
-  zero section have rank `finrank 𝕜 F`.
+* `SymplecticGeometry.Bundle.finrank_normalSpace_zeroSectionSmoothEmbedding`: the normal spaces of
+  the zero section have rank `finrank 𝕜 F`.
 * `SymplecticGeometry.Bundle.contMDiff_normalSpaceZeroSectionEquiv`,
   `SymplecticGeometry.Bundle.contMDiff_normalSpaceZeroSectionEquiv_symm`: the equivalences and
   their inverses are smooth as maps of total spaces.
@@ -86,8 +87,8 @@ variable {n : WithTop ℕ∞} [IsManifold IB n B] [ContMDiffVectorBundle n F V I
 
 variable (IB F V) in
 /-- The normal spaces of the zero section of `V` have the dimension of the model fibre `F`. -/
-theorem finrank_normalSpace_zeroSectionEmbedding (hn : 1 ≤ n) (b : B) :
-    finrank 𝕜 ((zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b
+theorem finrank_normalSpace_zeroSectionSmoothEmbedding (hn : 1 ≤ n) (b : B) :
+    finrank 𝕜 ((zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
       (ENat.one_le_iff_ne_zero_withTop.1 hn)) = finrank 𝕜 F := by
   rw [Manifold.IsImmersion.finrank_normalSpace, TauCeti.finrank_tangentSpace,
     TauCeti.finrank_tangentSpace, finrank_prod]
@@ -98,28 +99,29 @@ vertical part vanishes. -/
 theorem zeroSectionVerticalPart_eq_zero_iff_mem_tangentRange (hn : 1 ≤ n) (b : B)
     (w : TangentSpace (IB.prod 𝓘(𝕜, F)) (zeroSection F V b)) :
     zeroSectionVerticalPart IB F V b w = 0 ↔
-      w ∈ (zeroSectionEmbedding IB F V hn).isImmersion.tangentRange b
+      w ∈ (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.tangentRange b
         (ENat.one_le_iff_ne_zero_withTop.1 hn) := by
   rw [Manifold.IsImmersion.tangentRange_def, zeroSectionVerticalPart_eq_zero_iff,
-    coe_zeroSectionEmbedding]
+    coe_zeroSectionSmoothEmbedding]
 
 variable [∀ b, IsTopologicalAddGroup (V b)] [∀ b, ContinuousSMul 𝕜 (V b)] [∀ b, T2Space (V b)]
   [∀ b, FiniteDimensional 𝕜 (V b)]
 
 variable (IB F V) in
 /-- **The normal bundle of the zero section is the bundle.** The continuous linear equivalence
-from the normal space at `b` of the zero section `zeroSectionEmbedding IB F V hn`, Tau Ceti's
+from the normal space at `b` of the zero section
+`Bundle.zeroSectionSmoothEmbedding (I := IB) (F := F) V hn`, Tau Ceti's
 `Manifold.IsImmersion.NormalSpace`, onto the fibre `V b`. It sends the normal class of a tangent
 vector at `0_b` to its vertical part `TauCeti.Bundle.zeroSectionVerticalPart IB F V b`; its
 inverse sends `v` to the normal class of the velocity at `0` of `t ↦ t • v`
 (`normalSpaceZeroSectionEquiv_symm_apply`). -/
 def normalSpaceZeroSectionEquiv (hn : 1 ≤ n) (b : B) :
-    (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b
+    (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
         (ENat.one_le_iff_ne_zero_withTop.1 hn) ≃L[𝕜] V b :=
-  (zeroSectionEmbedding IB F V hn).isImmersion.normalSpaceEquivOfKer b
+  (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.normalSpaceEquivOfKer b
     (ENat.one_le_iff_ne_zero_withTop.1 hn)
     (zeroSectionVerticalPart IB F V b) (zeroSectionVerticalPart_eq_zero_iff_mem_tangentRange hn b)
-    ((finrank_normalSpace_zeroSectionEmbedding IB F V hn b).trans
+    ((finrank_normalSpace_zeroSectionSmoothEmbedding IB F V hn b).trans
       (VectorBundle.finrank_eq 𝕜 F V b).symm)
 
 /-- `normalSpaceZeroSectionEquiv` sends the normal class of a tangent vector `w` at `0_b` to the
@@ -128,7 +130,7 @@ vertical part of `w`. -/
 theorem normalSpaceZeroSectionEquiv_normalClass (hn : 1 ≤ n) (b : B)
     (w : TangentSpace (IB.prod 𝓘(𝕜, F)) (zeroSection F V b)) :
     normalSpaceZeroSectionEquiv IB F V hn b
-        ((zeroSectionEmbedding IB F V hn).isImmersion.normalClass b
+        ((zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.normalClass b
           (ENat.one_le_iff_ne_zero_withTop.1 hn) w) =
       zeroSectionVerticalPart IB F V b w :=
   Manifold.IsImmersion.normalSpaceEquivOfKer_normalClass ..
@@ -138,7 +140,7 @@ vector `(0, v)` of the splitting `TauCeti.Bundle.zeroSectionTangentEquiv b`, the
 the line `t ↦ t • v` in the fibre over `b`. -/
 theorem normalSpaceZeroSectionEquiv_symm_apply (hn : 1 ≤ n) (b : B) (v : V b) :
     (normalSpaceZeroSectionEquiv IB F V hn b).symm v =
-      (zeroSectionEmbedding IB F V hn).isImmersion.normalClass b
+      (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.normalClass b
         (ENat.one_le_iff_ne_zero_withTop.1 hn)
         (mfderiv 𝓘(𝕜) (IB.prod 𝓘(𝕜, F)) (fun t : 𝕜 ↦ (⟨b, t • v⟩ : TotalSpace F V)) 0 (1 : 𝕜)) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, ← zeroSectionTangentEquiv_symm_inr,
@@ -158,18 +160,23 @@ that of the normal bundle of the zero section, with Tau Ceti's bundle structure
 `TauCeti.SmoothEmbedding.normalSpaceFiberBundle` of model fibre `P`. -/
 theorem contMDiff_normalSpaceZeroSectionEquiv_symm (hn : 1 ≤ (∞ : WithTop ℕ∞))
     (hdim : finrank 𝕜 P = finrank 𝕜 (EB × F) - finrank 𝕜 EB) :
-    letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+    letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+      ENat.coe_top_ne_zero hdim
     ContMDiff (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, P)) ∞
       (fun p : TotalSpace F V ↦
         TotalSpace.mk' P (E := fun b ↦
-          (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b ENat.coe_top_ne_zero)
+          (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
+            ENat.coe_top_ne_zero)
           p.proj ((normalSpaceZeroSectionEquiv IB F V hn p.proj).symm p.snd)) := by
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+    ENat.coe_top_ne_zero hdim
   -- The velocities of the lines `t ↦ t • v` form a smooth map into the pulled-back tangent bundle.
   have hv := contMDiff_mfderiv_smul_curve (Φ := id)
-    (f := ⟨zeroSectionEmbedding IB F V hn, (zeroSectionEmbedding IB F V hn).contMDiff⟩)
-    (fun _ ↦ contMDiffAt_id) (funext fun b ↦ (congrFun (coe_zeroSectionEmbedding IB F V hn) b).symm)
-  have hq := (zeroSectionEmbedding IB F V hn).contMDiff_normalQuotientMap
+    (f := ⟨zeroSectionSmoothEmbedding (I := IB) (F := F) V hn,
+      (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).contMDiff⟩)
+    (fun _ ↦ contMDiffAt_id) (funext fun b ↦
+      (congrFun (coe_zeroSectionSmoothEmbedding (I := IB) (F := F) V hn) b).symm)
+  have hq := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).contMDiff_normalQuotientMap
     ENat.coe_top_ne_zero (m := ∞) (by simp) hdim
   refine (hq.comp hv).congr fun p ↦ ?_
   rw [normalSpaceZeroSectionEquiv_symm_apply]
@@ -180,13 +187,17 @@ normal bundle of the zero section, with Tau Ceti's bundle structure
 `TauCeti.SmoothEmbedding.normalSpaceFiberBundle` of model fibre `P`, to that of `V`. -/
 theorem contMDiff_normalSpaceZeroSectionEquiv (hn : 1 ≤ (∞ : WithTop ℕ∞))
     (hdim : finrank 𝕜 P = finrank 𝕜 (EB × F) - finrank 𝕜 EB) :
-    letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+    letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+      ENat.coe_top_ne_zero hdim
     ContMDiff (IB.prod 𝓘(𝕜, P)) (IB.prod 𝓘(𝕜, F)) ∞
       (fun p : TotalSpace P (fun b ↦
-          (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b ENat.coe_top_ne_zero) ↦
+          (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
+            ENat.coe_top_ne_zero) ↦
         TotalSpace.mk' F (E := V) p.proj (normalSpaceZeroSectionEquiv IB F V hn p.proj p.snd)) := by
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceVectorBundle ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+    ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceVectorBundle
+    ENat.coe_top_ne_zero hdim
   simpa only [ContinuousLinearEquiv.symm_symm] using
     contMDiff_bundle_symm (fun b ↦ (normalSpaceZeroSectionEquiv IB F V hn b).symm)
       (contMDiff_normalSpaceZeroSectionEquiv_symm hn hdim)
@@ -199,12 +210,16 @@ of model fibre `P`, onto the total space of `V`, given by `normalSpaceZeroSectio
 fibre. -/
 def normalBundleZeroSectionDiffeomorph (hn : 1 ≤ (∞ : WithTop ℕ∞))
     (hdim : finrank 𝕜 P = finrank 𝕜 (EB × F) - finrank 𝕜 EB) :
-    letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+    letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+      ENat.coe_top_ne_zero hdim
     TotalSpace P (fun b ↦
-        (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b ENat.coe_top_ne_zero) ≃ₘ⟮
+        (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
+          ENat.coe_top_ne_zero) ≃ₘ⟮
       IB.prod 𝓘(𝕜, P), IB.prod 𝓘(𝕜, F)⟯ TotalSpace F V :=
-  letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
-  letI := (zeroSectionEmbedding IB F V hn).normalSpaceVectorBundle ENat.coe_top_ne_zero hdim
+  letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+    ENat.coe_top_ne_zero hdim
+  letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceVectorBundle
+    ENat.coe_top_ne_zero hdim
   bundleDiffeomorph (normalSpaceZeroSectionEquiv IB F V hn)
     (contMDiff_normalSpaceZeroSectionEquiv hn hdim)
 
@@ -213,12 +228,16 @@ def normalBundleZeroSectionDiffeomorph (hn : 1 ≤ (∞ : WithTop ℕ∞))
 theorem normalBundleZeroSectionDiffeomorph_apply (hn : 1 ≤ (∞ : WithTop ℕ∞))
     (hdim : finrank 𝕜 P = finrank 𝕜 (EB × F) - finrank 𝕜 EB)
     (p : TotalSpace P (fun b ↦
-      (zeroSectionEmbedding IB F V hn).isImmersion.NormalSpace b ENat.coe_top_ne_zero)) :
-    letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+      (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).isImmersion.NormalSpace b
+        ENat.coe_top_ne_zero)) :
+    letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+      ENat.coe_top_ne_zero hdim
     normalBundleZeroSectionDiffeomorph IB F V hn hdim p =
       ⟨p.proj, normalSpaceZeroSectionEquiv IB F V hn p.proj p.snd⟩ := by
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceVectorBundle ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+    ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceVectorBundle
+    ENat.coe_top_ne_zero hdim
   exact bundleDiffeomorph_apply _ _ p
 
 /-- The inverse of `normalBundleZeroSectionDiffeomorph` applies the inverse of
@@ -226,11 +245,14 @@ theorem normalBundleZeroSectionDiffeomorph_apply (hn : 1 ≤ (∞ : WithTop ℕ�
 @[simp]
 theorem normalBundleZeroSectionDiffeomorph_symm_apply (hn : 1 ≤ (∞ : WithTop ℕ∞))
     (hdim : finrank 𝕜 P = finrank 𝕜 (EB × F) - finrank 𝕜 EB) (p : TotalSpace F V) :
-    letI := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
+    letI := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+      ENat.coe_top_ne_zero hdim
     (normalBundleZeroSectionDiffeomorph IB F V hn hdim).symm p =
       ⟨p.proj, (normalSpaceZeroSectionEquiv IB F V hn p.proj).symm p.snd⟩ := by
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
-  let := (zeroSectionEmbedding IB F V hn).normalSpaceVectorBundle ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceFiberBundle
+    ENat.coe_top_ne_zero hdim
+  let := (zeroSectionSmoothEmbedding (I := IB) (F := F) V hn).normalSpaceVectorBundle
+    ENat.coe_top_ne_zero hdim
   exact bundleDiffeomorph_symm_apply _ _ p
 
 end Smooth
