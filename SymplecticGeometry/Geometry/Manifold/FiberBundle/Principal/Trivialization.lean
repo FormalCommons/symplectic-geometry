@@ -22,11 +22,9 @@ total space, is `Bundle.Trivialization.manifoldSnd e`, defined for any fibre bun
   action of `g` pulls back `θ^* η` to `θ^* (R_g^* η)`, for every form `η` on `G`, `R_g` being
   right multiplication by `g`.
 
-Together with Tau Ceti's
-`TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul`, applied to `θ`
-through the same identity, it gives the local connection forms of
-`Principal/CircleConnection.lean`, for the angular form of the circle and for the trivialization
-of a local section. The fibre coordinate of
+Applied to `θ` through `Bundle.Trivialization.manifoldSnd_op_smul`, Tau Ceti's
+`TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul` gives the
+derivative of `θ` along the fundamental vector fields. The fibre coordinate of
 `trivializationAt G P b₀` is Tau Ceti's `TauCeti.ManifoldTotalSpace.fiberCoord G P b₀`
 (`Bundle.Trivialization.manifoldSnd_trivializationAt`), of which Tau Ceti states the same
 facts (`TauCeti.PrincipalBundle.fiberCoord_op_smul`,
