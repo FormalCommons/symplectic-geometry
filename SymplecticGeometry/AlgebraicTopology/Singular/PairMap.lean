@@ -55,16 +55,13 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 
 ## Main results
 
-* `TopPair.chainComplexMap_comp_singularChainComplexπFst`,
-  `TopPair.singularChainComplexπOfSubset_naturality`: the chains of the subspace vanish in the
-  relative chains, and the quotient map from the chains of the ambient space is natural; for
-  `TopPair.singularChainComplexπFst` this is Tau Ceti's
-  `TopPair.singularChainComplexπ_pair_naturality` and its `_assoc` form.
+* `TopPair.singularChainComplexπOfSubset_naturality`: the quotient map from the chains of `X` to
+  the chains relative to `A` is natural in maps of subspace pairs; this is Tau Ceti's
+  `TopPair.singularChainComplexπ_ofSubsetMap_naturality`, stated so that it rewrites goals written
+  with `TopPair.singularChainComplexπOfSubset`.
 * `TopPair.singularChainComplexπFst_coefficient_naturality`,
   `TopPair.singularChainComplexπOfSubset_coefficient_naturality`: the quotient maps from the
   chains of the ambient space are natural in the coefficient object.
-* `TopPair.homologyMap_comp_singularHomologyπFst`, `TopPair.singularHomologyπFst_naturality`: the
-  same on homology.
 * `TopPair.singularHomologyπFst_coefficient_naturality`: the map from the homology of the ambient
   space to the relative homology is natural in the coefficient object; this is Tau Ceti's
   `SSetPair.homologyπ_coefficient_naturality` for the simplicial pair of `P`.
@@ -205,12 +202,6 @@ an epimorphism. -/
 instance epi_singularChainComplexπFst : Epi (P.singularChainComplexπFst R) :=
   inferInstanceAs (Epi (P.singularChainComplexπ R))
 
-/-- The singular chains of the subspace of a pair vanish in its relative singular chains. -/
-@[reassoc]
-lemma chainComplexMap_comp_singularChainComplexπFst :
-    SSet.chainComplexMap (TopCat.toSSet.map P.map) R ≫ P.singularChainComplexπFst R = 0 :=
-  chainComplexMap_comp_singularChainComplexπ P R
-
 /-- The quotient map from the singular chains of the ambient space to the relative singular chains
 is natural in the coefficient object. -/
 @[reassoc]
@@ -247,9 +238,13 @@ instance epi_singularChainComplexπOfSubset (A : Set X) :
   inferInstanceAs (Epi ((ofSubset A).singularChainComplexπ R))
 
 /-- The quotient map from the singular chains of `X` to the relative singular chains of `(X, A)`
-is natural in the maps of pairs `TopPair.ofSubsetMap g hA : (X, A) ⟶ (Y, B)`. This is Tau Ceti's
-`TopPair.singularChainComplexπ_ofSubsetMap_naturality`, with the quotient maps written as
-`TopPair.singularChainComplexπOfSubset`, so that it and its `reassoc` form rewrite by `rw`. -/
+is natural in the maps of pairs `TopPair.ofSubsetMap g hA : (X, A) ⟶ (Y, B)`.
+
+This is Tau Ceti's `TopPair.singularChainComplexπ_ofSubsetMap_naturality`, with the quotient maps
+written as `TopPair.singularChainComplexπOfSubset`. Tau Ceti's lemma does not serve in its place:
+the implicit objects of its composites are written differently, so rewriting from right to left
+by it finds no instance in a goal stated with `TopPair.singularChainComplexπOfSubset`, as in the
+Künneth files under `Singular/Kunneth/`, while this lemma and its `reassoc` form do. -/
 @[reassoc]
 lemma singularChainComplexπOfSubset_naturality (g : X ⟶ Y) {A : Set X} {B : Set Y}
     (hA : Set.MapsTo g A B) :
@@ -323,21 +318,6 @@ lemma singularHomologyπFst_eq (n : ℕ) :
 of `P` is an epimorphism. -/
 instance epi_singularHomologyπFst_zero : Epi (P.singularHomologyπFst R 0) :=
   inferInstanceAs (Epi (P.singularHomologyπ R 0))
-
-/-- The singular homology of the subspace of a pair vanishes in its relative singular homology. -/
-@[reassoc]
-lemma homologyMap_comp_singularHomologyπFst (n : ℕ) :
-    SSet.homologyMap (TopCat.toSSet.map P.map) R n ≫ P.singularHomologyπFst R n = 0 :=
-  homologyMap_comp_singularHomologyπ P R n
-
-variable {P} in
-/-- The map from the singular homology of the ambient space to the relative singular homology is
-natural in maps of pairs. -/
-@[reassoc]
-lemma singularHomologyπFst_naturality {Q : TopPair.{w}} (f : P ⟶ Q) (n : ℕ) :
-    SSet.homologyMap (TopCat.toSSet.map (Hom.fst f)) R n ≫ Q.singularHomologyπFst R n =
-      P.singularHomologyπFst R n ≫ TopPair.singularHomologyMap f R n :=
-  singularHomologyπ_naturality f R n
 
 /-- The map induced on homology by `TopPair.singularChainComplexπFst` is
 `TopPair.singularHomologyπFst`. -/

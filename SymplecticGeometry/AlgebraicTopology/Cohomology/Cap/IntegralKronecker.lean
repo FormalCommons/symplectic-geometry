@@ -81,13 +81,13 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
   let U := ModuleCat.of ℤ (ULift.{0} ℤ)
   let ν := (ModuleCat.uliftTensorSelfIso ℤ).hom
   have hρ : (U ◁ integralCoeffIso.inv) ≫ ν = (ρ_ U).hom := by
-    rw [integralCoeffIso_inv_eq_ofHom]
+    rw [integralCoeffIso_inv_eq_one_ulift]
     -- `ν` and the image of `integralCoeffIso.inv` are `μ` and `η` of `U` by
     -- `ModuleCat.mul_ulift` and `ModuleCat.one_ulift`, which `rw` does not apply
     -- through the `let`s
     exact MonObj.mul_one U
   have hlam : (integralCoeffIso.inv ▷ U) ≫ ν = (λ_ U).hom := by
-    rw [integralCoeffIso_inv_eq_ofHom]
+    rw [integralCoeffIso_inv_eq_one_ulift]
     -- as in `hρ`
     exact MonObj.one_mul U
   have hν : ν = (integralCoeffIso.hom ▷ U) ≫ (λ_ U).hom := by
