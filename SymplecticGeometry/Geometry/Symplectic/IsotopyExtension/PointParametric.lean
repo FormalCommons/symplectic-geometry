@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import SymplecticGeometry.Geometry.Symplectic.Flux.Parametric
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointHamiltonian
@@ -39,6 +41,12 @@ result for such families too (in the namespace `SymplecticGeometry`,
 the centre of a family of balls along a null-homotopy of the loop of centres, a step of the proof
 of Lemma 7.1.25 of [McDuffSalamon2017].
 
+For a single smooth path `c` from `p` to `q`, with the inverse of the chart at `p` as the
+embedding (`isSmoothEmbedding_extChartAt_symm`), this gives a compactly supported Hamiltonian
+diffeotopy whose final diffeomorphism maps `p` to `q`, on a connected `M`
+(`SymplecticGeometry.exists_isCompactlySupportedHamiltonian_final_apply_eq`); the path comes from
+`TauCeti.exists_contMDiff_unitInterval`. No symplectic ball about `p` is needed.
+
 ## Main results
 
 * `SymplecticGeometry.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq`: Hamiltonian
@@ -46,6 +54,8 @@ of Lemma 7.1.25 of [McDuffSalamon2017].
 * `IsSymplecticBallFamily.exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq`:
   the same, in the namespace `SymplecticGeometry`, for the centres `H (t, 0)` of a family
   of symplectic balls.
+* `SymplecticGeometry.exists_isCompactlySupportedHamiltonian_final_apply_eq`: on a connected
+  manifold, a compactly supported Hamiltonian diffeotopy maps any point to any other.
 
 ## References
 
@@ -142,6 +152,33 @@ theorem IsSymplecticBallFamily.exists_isCompactlySupportedHamiltonian_param_appl
       (x₀ := ⟨0, hrV (Metric.mem_closedBall_self hr.le)⟩) (fun t ↦ (hk _).trans (heG t))
       isOpen_univ fun _ _ ↦ Set.mem_univ _
   exact ⟨Φ, hΦ, hΦs, hΦG, hΦid⟩
+
+/-- **Hamiltonian diffeotopies act transitively on points.** Let `σ` be a symplectic form on a
+preconnected, Hausdorff, σ-compact, boundaryless manifold `M` with a finite-dimensional model.
+For any two points `p` and `q` of `M` there is a compactly supported Hamiltonian diffeotopy `Φ`
+of `M` whose final diffeomorphism maps `p` to `q`. -/
+theorem exists_isCompactlySupportedHamiltonian_final_apply_eq [FiniteDimensional ℝ E]
+    [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [PreconnectedSpace M]
+    (hσ : σ.IsSymplectic) (p q : M) :
+    ∃ Φ : Diffeotopy I ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final p = q := by
+  -- A smooth path `c` from `p` to `q`, and the inverse chart at `p` on its target.
+  obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := I) (n := ⊤) p q
+  let P : Opens E := extChartTargetOpens I p
+  have hemb : IsSmoothEmbedding 𝓘(ℝ, E) I ∞ fun x : P ↦ (extChartAt I p).symm x :=
+    isSmoothEmbedding_extChartAt_symm p (by simp [P])
+  have hH : ContMDiff ((𝓡∂ 1).prod (𝓡∂ 1)) I ∞ fun x : unitInterval × unitInterval ↦ c x.2 :=
+    hc.comp contMDiff_snd
+  have he : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) I ∞
+      fun x : unitInterval × P ↦ (extChartAt I p).symm x.2 :=
+    hemb.contMDiff.comp contMDiff_snd
+  obtain ⟨Φ, -, -, -, hΦ, -, -, hΦc, -⟩ :=
+    exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq hσ rfl hH he (fun _ ↦ hemb)
+      (x₀ := ⟨extChartAt I p p, mem_extChartTargetOpens.2 (mem_extChartAt_target p)⟩)
+      (fun _ ↦ (extChartAt_to_inv p).trans hc₀.symm) isOpen_univ fun _ _ ↦ Set.mem_univ _
+  refine ⟨Φ 0, hΦ 0, ?_⟩
+  -- `hΦc 0 1`, with the composite `(t, s) ↦ c s` evaluated.
+  have h : Φ 0 (1, c 0) = c 1 := hΦc 0 1
+  rwa [hc₀, hc₁, ← Diffeotopy.final_apply] at h
 
 end SymplecticGeometry
 
