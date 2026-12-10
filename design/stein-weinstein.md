@@ -15775,13 +15775,22 @@ it as in part (i)). It does not cite Corollary 12.3: issue 18a adds
 Corollary 12.3 (i) for the library's own homotopy from a structure to
 its rescaling. Their proofs rest on
 Lemmas 12.8 and 12.9 and on Proposition 9.23 (a). The other statements
-of the chapter serve their Chapter 14 on flexible structures, which no
-milestone of this part needs, and are not planned:
+of the chapter are not planned, since no milestone of this part needs
+them:
 
 - two structures with the same function and isotopic attaching spheres
   (Lemmas 12.18 and 12.23, through the holonomy of Lemmas 12.5–12.7): the
   proof of Proposition 13.12 never compares two cobordisms, so no
-  statement takes a framing either;
+  statement takes a framing either. The book also invokes the holonomy
+  lemmas elsewhere: Lemma 12.5 in the proofs of Lemma 12.18, Lemma 14.10
+  and Lemma 15.8, Lemma 12.6 in that of Lemma 15.8, and Lemma 12.7 in
+  those of Theorem 13.6 (for families that are not elementary, to extend
+  a homotopy from one piece over the whole cobordism), Theorem 14.13 and
+  Theorem 15.1. Of these proofs this part follows only that of
+  Theorem 13.6, for a point as parameter space, and where that proof
+  extends a step over the rest of the cobordism the route uses row 19l3
+  (`IsWeinsteinHomotopy.exists_isWeinsteinHomotopy_exp_smul_above`) in
+  place of Lemma 12.7 (i);
 - creation and cancellation of pairs of critical points
   (Propositions 12.21 and 12.22, through Lemma 12.10);
 - a structure adjusted to a handle decomposition: the decomposition that
@@ -17422,12 +17431,15 @@ above stands as it is.
 
 *Lemma 12.7 (i) (note of the review of #14234).* The route uses row
 19l3 at the top, not Lemma 12.7, so the design does not rest on item 1
-of *What row 20 needs of one step*, nor on the remark of *Normal forms
-of homotopies* that Lemmas 12.5–12.7 serve only Chapter 14. Read with
-one constant on both ends, Lemma 12.7 (i) is false: see the entry
-*Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends*
-in `ERRATA.md`. Item 1 stays marked as coming from the maintainer's
-comment.
+of *What row 20 needs of one step*. The book invokes Lemma 12.7 in the
+proofs of Theorems 13.6, 14.13 and 15.1, Lemma 12.5 in those of
+Lemmas 12.18, 14.10 and 15.8, and Lemma 12.6 in that of Lemma 15.8
+(*Normal forms of homotopies*, **What the converse needs**). Of these
+this part follows only the proof of Theorem 13.6, and there row 19l3
+takes the place of Lemma 12.7 (i). Read with one constant on both ends,
+Lemma 12.7 (i) is false: see the entry *Cieliebak–Eliashberg's
+Lemma 12.7 (i) with one constant on both ends* in `ERRATA.md`. Item 1
+stays marked as coming from the maintainer's comment.
 
 - **Row 19i4** (refactor; `Handle/Homotopy/Function.lean` and
   `Analysis/SpecialFunctions/SmoothTransition/Basic.lean`). Two

@@ -110,9 +110,9 @@ Proposition 10.2.12.
 These settle the questions that `DESIGN.md` leaves to this file.
 
 1. **Setting.** All statements are about Tau Ceti's `Diffeotopy J ∞ M`,
-   `fluxGroup`, `endpointFlux` and `hamiltonianGroup`, with no topology on
-   the diffeomorphism group, as `DESIGN.md` says under *Flux and
-   cohomology*. The flux is Tau Ceti's, with the page's sign. A closed
+   `fluxGroup`, `endpointFlux` and `hamiltonianGroup`, which are built from
+   smooth diffeotopies. The diffeomorphism group has a topology (`DESIGN.md`,
+   *Diffeomorphism groups*), but this part's proofs do not use it. The flux is Tau Ceti's, with the page's sign. A closed
    manifold is `[CompactSpace M] [T2Space M] [J.Boundaryless]
    [FiniteDimensional ℝ E]`. Each statement takes only the hypotheses its
    proof uses: Proposition 10.2.12 and the countability need only a closed
