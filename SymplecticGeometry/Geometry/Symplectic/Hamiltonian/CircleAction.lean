@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
+import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.PoincarePairing.Nondegenerate
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Average
@@ -130,7 +131,8 @@ theorem integralTopForm_wedge_interior_wedge_wedgePow_eq_zero [BoundarylessManif
       (SmoothForm.wedge (σ.interiorₗ X) (σ.wedgePow n) : RoughForm I M ℝ (1 + 2 * n)) := by
     rw [SmoothForm.coe_wedge, SmoothTwoForm.coe_interiorₗ,
       InfinitesimalAction.coe_fundamental_toSectionLinearMap]
-  rw [hcoe, integralTopForm_wedge_eq_of_sub_mem_exactForms_left o hγ hγγ' hη, ← hcoe]
+  rw [hcoe, integralTopForm_wedge_eq_of_sub_mem_exactForms o hγγ'
+    ((compactlySupportedClosedForms_eq_closedForms I _).ge hη), ← hcoe]
   -- The function `γ'(X_ξ)` is constant and vanishes at the fixed point `p`, so the integrand is
   -- zero.
   have hγ'X (x : M) : γ'.val x ![fundamentalVectorField I ξ x] = 0 := by

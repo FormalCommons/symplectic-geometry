@@ -28,13 +28,14 @@ values this is Tau Ceti's `TopPair.singularCohomologyMap_comp_homologyMap_linear
 stated for the composite `homologyMap` that `TopPair.singularCohomologyValueMap` abbreviates),
 and with the map
 `TopPair.singularCohomologyπ` from relative to absolute cohomology, followed on the absolute side
-by the change for spaces (the `_singularCohomologyπ` lemmas; for the change of chain
-coefficients this is Tau Ceti's
-`TopPair.singularCohomologyπ_comp_singularCohomologyChainCoefficientMap`). An isomorphism of chain
+by the change for spaces (`TopPair.singularCohomologyLinearCongr_singularCohomologyπ`; for the
+changes of chain coefficients and of values these are Tau Ceti's
+`TopPair.singularCohomologyπ_comp_singularCohomologyChainCoefficientMap` and
+`TopPair.singularCohomologyπ_comp_homologyMap_linearYonedaObjMap`). An isomorphism of chain
 coefficients or of values gives an isomorphism of cohomology
 (`TopPair.singularCohomologyChainCoefficientIso`, `TopPair.singularCohomologyValueIso`). The
-change of values commutes with Tau Ceti's Kronecker map `TopPair.singularKronecker`
-(`TopPair.singularKronecker_singularCohomologyValueMap`).
+change of values commutes with Tau Ceti's Kronecker map `TopPair.singularKronecker`, by Tau Ceti's
+`TopPair.singularKronecker_coefficient_naturality`.
 
 For a pair of spaces in `Type`, the three combine, along `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`,
 into `TopPair.uliftIntegralCohomologyEquiv`: the `ℤ`-linear equivalence from cohomology with
@@ -130,26 +131,6 @@ theorem singularCohomologyValueMap_comp (P : TopPair.{w}) (R : C) (k : Type*) [R
     P.singularCohomologyValueMap R k (g ≫ g') n =
       P.singularCohomologyValueMap R k g n ≫ P.singularCohomologyValueMap R k g' n := by
   simp [singularCohomologyValueMap, homologyMap_comp]
-
-/-- The change of cochain values commutes with the map from relative to absolute cohomology. -/
-@[reassoc]
-theorem singularCohomologyπ_singularCohomologyValueMap (P : TopPair.{w}) (R : C) (k : Type*)
-    [Ring k] [Linear k C] (g : M ⟶ M') (n : ℕ) :
-    P.singularCohomologyπ R k M n ≫ P.fst.singularCohomologyValueMap (R := R) k g n =
-      P.singularCohomologyValueMap R k g n ≫ P.singularCohomologyπ R k M' n := by
-  rw [singularCohomologyValueMap, TopCat.singularCohomologyValueMap, singularCohomologyπ,
-    singularCohomologyπ, ← homologyMap_comp, ← homologyMap_comp]
-  congr 1
-  exact (ChainComplex.linearYonedaObjMap_comp_linearYonedaFunctor_map k _ g).symm
-
-/-- **The Kronecker map under a change of values**: for `g : M ⟶ M'`, evaluating the class
-`g_* α ∈ Hⁿ(X, A; R, M')` on `Hₙ(X, A; R)` is evaluating `α` and then applying `g`. -/
-theorem singularKronecker_singularCohomologyValueMap (P : TopPair.{w}) (R : C) (k : Type*)
-    [Ring k] [Linear k C] (g : M ⟶ M') (n : ℕ) (α : P.singularCohomology R k M n) :
-    P.singularKronecker k n (P.singularCohomologyValueMap R k g n α) =
-      P.singularKronecker k n α ≫ g := by
-  rw [singularKronecker_def, singularKronecker_def]
-  exact TauCeti.ChainComplex.kronecker_coefficient_naturality g n α
 
 /-- The isomorphism `Hⁿ(X, A; R, M) ≅ Hⁿ(X, A; R, M')` induced by an isomorphism `e : M ≅ M'` of
 cochain values, with underlying map `TopPair.singularCohomologyValueMap`. -/
@@ -298,7 +279,7 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n :
   rw [uliftIntegralCohomologyEquiv_apply, ← singularCohomologyLinearCongr_singularCohomologyπ,
     ← ConcreteCategory.comp_apply, ← singularCohomologyπ_comp_singularCohomologyChainCoefficientMap,
     ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
-    ← singularCohomologyπ_singularCohomologyValueMap, ConcreteCategory.comp_apply,
+    ← singularCohomologyπ_comp_homologyMap_linearYonedaObjMap, ConcreteCategory.comp_apply,
     TopCat.integralCohomologyEquiv_apply_eq_linearCongr, TopCat.uliftIntegralCohomologyIso_hom,
     Iso.symm_hom,
     integralCoeffIso_inv_eq_uliftIntIso_inv]
