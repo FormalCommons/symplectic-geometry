@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.NullHomotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointParametric
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Homogeneity
 
 /-!
 # Families of symplectic balls with a fixed centre
@@ -21,8 +22,10 @@ symplectic embeddings of the closed ball `B(r)`, `0 < r`, whose two ends `e (0, 
 same two ends whose centre `e' (t, 0)` is `p₀` at every time
 (`SymplecticGeometry.exists_based_family_of_family`). This is the first proof of Lemma 7.1.25
 of [McDuffSalamon2017]. The lemma there is a bijection on the path components of spaces of
-embeddings; this file proves its injectivity, for smooth families, and puts no topology on those
-spaces (see `ERRATA.md`).
+embeddings; this file proves its injectivity and its surjectivity, both for smooth families, and
+puts no topology on those spaces (see `ERRATA.md`). The surjectivity holds for connected `M`:
+every symplectic embedding `ψ` of `B(r)` is joined by a smooth family to one centred at a given
+point `p₀` (`SymplecticGeometry.IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq`).
 
 The proof follows theirs. The centres `t ↦ e (t, 0)` form a smooth loop based at `p₀`. Since `M`
 is simply connected, the loop bounds a smooth map `H` on the square with `H (t, 0) = e (t, 0)`,
@@ -35,11 +38,20 @@ is constant (`SymplecticGeometry.exists_isCompactlySupportedHamiltonian_param_ap
 The family `e' (t, z) = Φ_t (1, e (t, z))` has centre `H (t, 1) = p₀`, the ends of `e`, and
 symplectic slices (`SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`).
 
+For the surjectivity, a diffeotopy moving `ψ 0` to `p₀`
+(`TauCeti.exists_diffeotopy_final_apply_eq`) gives a smooth path `c` from `ψ 0` to `p₀`. The
+same result on Hamiltonian diffeotopies, for the map `(t, s) ↦ c s`, which does not depend on
+`t`, gives a compactly supported Hamiltonian diffeotopy `Φ` with `Φ (1, ψ 0) = p₀`, and
+`(s, z) ↦ Φ (s, ψ z)` is the family
+(`SymplecticGeometry.IsSymplecticBallEmbedding.isSymplecticBallFamily_diffeotopy_comp`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_based_family_of_family`: in a simply connected manifold, a family of
   symplectic balls whose ends share their centre can be replaced by one with the same ends and a
   fixed centre.
+* `SymplecticGeometry.IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq`: in a connected
+  manifold, every symplectic ball is joined by a smooth family to one with a given centre.
 
 ## References
 
@@ -97,6 +109,41 @@ theorem exists_based_family_of_family [FiniteDimensional ℝ E] [I.Boundaryless]
   · exact (he.isSymplecticBallEmbedding t).diffeotopy_comp
       ((Diffeotopy.isCompactlySupportedHamiltonian_iff.1 (hΦ t)).1 1)
   · exact (congrArg (fun y ↦ Φ t (1, y)) (hG₀ t).symm).trans ((hΦG t 1).trans (hG₁ t))
+
+/-- **Moving a symplectic ball to a given centre.** Let `σ` be a symplectic form on a
+preconnected, Hausdorff, σ-compact, boundaryless manifold `M` of dimension `2n`, let `ψ` be a
+symplectic embedding of the closed ball `B(r)` of `StdSpace (Fin n)`, `0 < r`, and let `p₀ ∈ M`.
+Then there is a smooth family `e` of symplectic embeddings of `B(r)` with `e (0, ·) = ψ` and
+`e (1, 0) = p₀`. This is the surjectivity in Lemma 7.1.25 of [McDuffSalamon2017], which is
+stated there on path components of spaces of embeddings, for simply connected `M`; here the paths
+are smooth families and `M` need only be connected. -/
+theorem IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq [FiniteDimensional ℝ E]
+    [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [PreconnectedSpace M]
+    (hσ : σ.IsSymplectic) (hdim : Module.finrank ℝ E = 2 * n) {r : ℝ} (hr : 0 < r)
+    {ψ : StdSpace (Fin n) → M} (hψ : IsSymplecticBallEmbedding σ r ψ) (p₀ : M) :
+    ∃ e : unitInterval × StdSpace (Fin n) → M, IsSymplecticBallFamily σ r e ∧
+      (∀ z, e (0, z) = ψ z) ∧ e (1, 0) = p₀ := by
+  -- A smooth path `c` from `ψ 0` to `p₀`, along a diffeotopy `Ψ` that moves one to the other.
+  obtain ⟨Ψ, -, -, -, hΨ⟩ :=
+    exists_diffeotopy_final_apply_eq (I := I) (n := ∞) (m := ⊤) le_top le_rfl (ψ 0) p₀
+  have hc : ContMDiff (𝓡∂ 1) I ∞ fun s ↦ Ψ (s, ψ 0) :=
+    Ψ.contMDiff.comp (contMDiff_id.prodMk contMDiff_const)
+  -- Near `B(r)`, `ψ` is a smooth embedding, seen as a constant isotopy `k`.
+  obtain ⟨V, hrV, f₀, f₁, k, hk⟩ := (isSymplecticBallFamily_const hψ).exists_smoothIsotopy hr
+  have hd : Module.finrank ℝ (StdSpace (Fin n)) = Module.finrank ℝ E := by
+    simp [hdim, two_mul]
+  -- A compactly supported Hamiltonian diffeotopy `Φ 0` that moves `ψ 0` along `c`.
+  obtain ⟨Φ, -, -, -, hΦ, -, -, hΦc, -⟩ :=
+    exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq hσ hd
+      (hc.comp (contMDiff_snd (M := unitInterval) (I := 𝓡∂ 1)))
+      (e := fun p : unitInterval × V ↦ k p) k.contMDiff
+      (fun t ↦ by simpa only [SmoothIsotopy.toContMDiffMap_apply] using k.isSmoothEmbedding t)
+      (x₀ := ⟨0, hrV (mem_closedBall_self hr.le)⟩) (fun t ↦ (hk _).trans (Ψ.apply_zero _).symm)
+      isOpen_univ fun _ _ ↦ mem_univ _
+  refine ⟨fun p ↦ Φ 0 (p.1, ψ p.2), hψ.isSymplecticBallFamily_diffeotopy_comp
+    (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 (hΦ 0)).1, fun z ↦ (Φ 0).apply_zero _, ?_⟩
+  have h : Φ 0 (1, Ψ (0, ψ 0)) = Ψ (1, ψ 0) := hΦc 0 1
+  rwa [Ψ.apply_zero, ← Ψ.final_apply, hΨ] at h
 
 end SymplecticGeometry
 
