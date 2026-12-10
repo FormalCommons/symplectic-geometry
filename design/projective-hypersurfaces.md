@@ -297,7 +297,7 @@ The list is in the order of the paths.
 | `Geometry/Manifold/Projectivization/Hypersurface/Surface.lean` | surfaces in $\mathbb CP^3$ | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Threefold.lean` | threefolds in $\mathbb CP^4$ | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Veronese.lean` | $X$ as a hyperplane section of the Veronese image | 12 |
-| `Geometry/Manifold/Projectivization/TwistCore.lean` | sums and tensor products of the bundles $\mathcal O(k)$ | 2 |
+| `Geometry/Manifold/Projectivization/TwistCore.lean` | sums of the bundles $\mathcal O(k)$, and the trivialization of $\mathcal O(0)$ | 2 |
 | `Geometry/Manifold/SmoothEmbedding/NormalSpace/Splitting.lean` | $TM\oplus\nu\cong f^*TN$ | 4 |
 | `Geometry/Manifold/SmoothEmbedding/RestrictScalars.lean` | a holomorphic embedding is a real smooth embedding | 12 |
 | `LinearAlgebra/Pi/LinearForm.lean` | a nonzero linear form as a coordinate of an automorphism | 12 |

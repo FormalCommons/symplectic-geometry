@@ -17,7 +17,6 @@ import SymplecticGeometry.Topology.VectorBundle.TensorProduct.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
-import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import TauCeti.Geometry.Manifold.Projectivization.LineBundle.Tensor
 import SymplecticGeometry.AlgebraicTopology.Singular.Nullhomotopic
 

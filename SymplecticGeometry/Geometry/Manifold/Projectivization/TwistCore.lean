@@ -15,7 +15,6 @@ import Mathlib.Analysis.Analytic.Polynomial
 import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.Section
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
-import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
