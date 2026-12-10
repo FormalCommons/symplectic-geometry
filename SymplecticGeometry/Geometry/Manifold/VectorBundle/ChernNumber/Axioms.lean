@@ -75,8 +75,7 @@ is that of `TM` oriented by `o`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.complexEulerClass_eq_eulerClass`). By Poincaré–Hopf its
 evaluation is the Euler characteristic
 (`TauCeti.Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType`).
-The Euler
-characteristic of a closed connected oriented surface is `2 - 2 g`
+The Euler characteristic of a closed connected oriented surface is `2 - 2 g`
 (`TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus` and
 `TauCeti.HomologicalOrientation.genus_eq_surfaceGenus`). The same route, for the complex
 orientation of a complex manifold, gives
