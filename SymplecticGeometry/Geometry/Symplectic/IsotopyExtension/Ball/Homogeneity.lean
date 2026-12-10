@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
-import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Homogeneity
 
 /-!
 # Moving one symplectic ball onto another
@@ -21,10 +21,10 @@ diffeotopy `Φ` with `Φ_1 ∘ ψ₀ = ψ₁` on `B(ρ)`
 `Φ` fixes that centre at all times. This is the first part of McDuff–Salamon, Proposition 7.1.22.
 
 The proof joins the centres `ψ₀ 0` and `ψ₁ 0` by a smooth path: the constant path if they are
-equal, and otherwise the path `t ↦ Ψ_t (ψ₀ 0)` along a diffeotopy `Ψ` with `Ψ_1 (ψ₀ 0) = ψ₁ 0`,
-which Tau Ceti's homogeneity lemma `TauCeti.exists_diffeotopy_final_apply_eq` gives. A path of
-centres is a smooth family of symplectic embeddings of `B(0)`
-(`SymplecticGeometry.IsSymplecticBallFamily.of_path`), with ends `ψ₀` and `ψ₁` on `B(0)`.
+equal, and otherwise any smooth path between them, which exists since `M` is connected
+(`TauCeti.exists_contMDiff_unitInterval`). A path of centres is a smooth family of symplectic
+embeddings of `B(0)` (`SymplecticGeometry.IsSymplecticBallFamily.of_path`), with ends `ψ₀` and
+`ψ₁` on `B(0)`.
 The Hamiltonian extension of such a family with prescribed ends
 (`SymplecticGeometry.IsSymplecticBallFamily.exists_hasHamiltonian_extension`, with `r₀ = 0`)
 gives `Φ`, a radius `ρ > 0` with `Φ_1 ∘ ψ₀ = ψ₁` on `B(ρ)`, and `Φ_t (ψ₀ 0)` equal to the path at
@@ -73,10 +73,8 @@ theorem exists_hamiltonian_comp_eqOn [FiniteDimensional ℝ E] [I.Boundaryless] 
       c 0 = ψ₀ 0 ∧ c 1 = ψ₁ 0 ∧ (ψ₀ 0 = ψ₁ 0 → ∀ t, c t = ψ₀ 0) := by
     by_cases h : ψ₀ 0 = ψ₁ 0
     · exact ⟨fun _ ↦ ψ₀ 0, contMDiff_const, rfl, h, fun _ _ ↦ rfl⟩
-    obtain ⟨Ψ, -, -, -, hΨ⟩ :=
-      exists_diffeotopy_final_apply_eq (I := I) (n := ∞) (m := ⊤) le_top le_rfl (ψ₀ 0) (ψ₁ 0)
-    exact ⟨fun t ↦ Ψ (t, ψ₀ 0), Ψ.contMDiff.comp (contMDiff_id.prodMk contMDiff_const),
-      Ψ.apply_zero _, by rw [← hΨ, Diffeotopy.final_apply], fun h' ↦ (h h').elim⟩
+    obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := I) (n := ⊤) (ψ₀ 0) (ψ₁ 0)
+    exact ⟨c, hc, hc₀, hc₁, fun h' ↦ (h h').elim⟩
   -- The path is a family of balls of radius `0` with ends `ψ₀` and `ψ₁` on `B(0)`.
   have hend {ψ : StdSpace (Fin n) → M} {i : unitInterval} (hi : c i = ψ 0) :
       ∀ z ∈ closedBall (0 : StdSpace (Fin n)) 0, c (i, z).1 = ψ z := by

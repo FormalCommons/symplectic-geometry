@@ -9,6 +9,8 @@ public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Graph
 public import TauCeti.Analysis.Calculus.ContDiff.Star
 public import TauCeti.Geometry.Manifold.Instances.Unitary
 import SymplecticGeometry.LinearAlgebra.Matrix.SelfAdjoint
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
+import SymplecticGeometry.Topology.Algebra.Module.Star
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 
 /-!
@@ -101,11 +103,8 @@ theorem contDiffOn_graphYChart_smul_graphY :
     exact (h₁.contDiffAt.mul (h₂.contDiffAt.inverse hS)).contDiffWithinAt
   rw [hs]
   refine hF.congr fun S hS ↦ ?_
-  -- Mathlib generates only `selfAdjointPartL_apply_coe` for `selfAdjointPartL`, so there is no
-  -- `selfAdjointPartL_apply` to rewrite with: unfold it to `selfAdjointPart` by `change`.
-  change _ = selfAdjointPart ℝ _
   rw [← nonsing_inv_eq_ringInverse, ← coe_graphYChart_eq_mul_inv (coe_smul_graphY g S) hS]
-  exact ((graphYChart (g • graphY S : ℒ ι)).property.selfAdjointPart_apply ℝ).symm
+  exact ((graphYChart (g • graphY S : ℒ ι)).property.selfAdjointPartL_apply ℝ).symm
 
 end Blocks
 
@@ -247,15 +246,13 @@ theorem contMDiff_unitaryFrame :
     rw [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp, chartAt_eq,
       unitaryChart_apply, ← unitaryFrame_mul]
     rw [← nonsing_inv_eq_ringInverse, ← coe_graphYChart_unitaryFrame hU]
-    exact ((graphYChart _).property.selfAdjointPart_apply ℝ).symm
+    exact ((graphYChart _).property.selfAdjointPartL_apply ℝ).symm
   -- That formula is a smooth function of the matrix `V⁻¹ U`, which depends smoothly on `U`.
   have h₀ := (hs U₀).1 (mem_chart_source _ _)
-  have hre : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.re :=
-    (LinearMap.toContinuousLinearMap
-      (Complex.reLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
-  have him : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.im :=
-    (LinearMap.toContinuousLinearMap
-      (Complex.imLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
+  have hre : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.re := by
+    simpa only [coe_reCLM] using (reCLM : Matrix ι ι ℂ →L[ℝ] Matrix ι ι ℝ).contDiff
+  have him : ContDiff ℝ ∞ fun W : Matrix ι ι ℂ ↦ W.map Complex.im := by
+    simpa only [coe_imCLM] using (imCLM : Matrix ι ι ℂ →L[ℝ] Matrix ι ι ℝ).contDiff
   have hg : ContDiffAt ℝ ∞ (fun W : Matrix ι ι ℂ ↦ selfAdjointPartL ℝ (Matrix ι ι ℝ)
       (W.map Complex.re * Ring.inverse (W.map Complex.im)))
       ((V⁻¹ * U₀ : unitaryGroup ι ℂ) : Matrix ι ι ℂ) :=

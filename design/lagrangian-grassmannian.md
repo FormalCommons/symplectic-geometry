@@ -840,8 +840,8 @@ built the same way; the building issue credits it.
   `S` is the chart value of `U⁻¹ • Λ'` in `graphYChart`. It is a section by
   `unitaryFrame_mul`, `unitaryFrame_graphYUnitary` (`Transverse.lean`) and
   `graphYChart_symm_apply`; it is continuous on the open set by
-  `continuous_unitaryOfFrame` (`Quotient.lean`) for the frames
-  `fromRows S 1`, composed with the continuity of `graphYChart` on its
+  `continuous_graphYUnitary` (`Graph.lean`), composed with the
+  continuity of `graphYChart` on its
   source and of the action. No frame is orthonormalized by hand here. Tau Ceti's
   `Subgroup.localSectionTrivializationOfCosetFibers` makes the
   trivialization, with fibres given by `unitaryFrame_eq_unitaryFrame_iff`.
