@@ -637,6 +637,10 @@ namespace SymplecticGeometry
 
 open TauCeti SymplecticGeometry.Bundle
 
+/-- The model fibre of `PowerBundle P k`: Tau Ceti's line of the character `z ↦ zᵏ` of the
+circle. -/
+local notation "𝕃 " k:max => CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
+
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
   {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
@@ -670,7 +674,7 @@ theorem _root_.TauCeti.CharacterLine.toTangentSpace_apply {G : Type} [Group G]
 /-- **The weight at `0` is `-1`.** The identification of the model fibre of weight `-1` with the
 tangent space of the sphere at `0` intertwines the action of the circle with the derivatives at
 `0` of the rotations `z ↦ u • z`, which are multiplication by `u⁻¹`. -/
-theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : PowerModel (-1)) :
+theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : 𝕃 (-1)) :
     CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) ((0 : ℂ) : OnePoint ℂ)
         (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ)
@@ -681,7 +685,7 @@ theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : 
 /-- **The weight at `∞` is `1`.** The identification of the model fibre of weight `1` with the
 tangent space of the sphere at `∞` intertwines the action of the circle with the derivatives at
 `∞` of the rotations `z ↦ u • z`, which are multiplication by `u` in the inverted chart. -/
-theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_infty (u : Circle) (e : PowerModel 1) :
+theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_infty (u : Circle) (e : 𝕃 1) :
     CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) OnePoint.infty (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) OnePoint.infty
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
@@ -717,7 +721,7 @@ theorem verticalEquivZero_def (b : B) :
 /-- `SymplecticGeometry.PowerBundle.verticalEquivZero` sends `[p, e]` to the derivative at `0` of
 `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
 @[simp]
-theorem verticalEquivZero_mk {b : B} (p : P b) (e : PowerModel (-1)) :
+theorem verticalEquivZero_mk {b : B} (p : P b) (e : 𝕃 (-1)) :
     verticalEquivZero IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero p
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
@@ -749,7 +753,7 @@ theorem verticalEquivInfty_def (b : B) :
 /-- `SymplecticGeometry.PowerBundle.verticalEquivInfty` sends `[p, e]` to the derivative at `∞`
 of `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
 @[simp]
-theorem verticalEquivInfty_mk {b : B} (p : P b) (e : PowerModel 1) :
+theorem verticalEquivInfty_mk {b : B} (p : P b) (e : 𝕃 1) :
     verticalEquivInfty IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty p
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
@@ -771,8 +775,8 @@ isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivZero` form a smooth ma
 form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
 theorem contMDiff_verticalEquivZero :
     letI := hD.fiberBundle
-    ContMDiff (IB.prod 𝓘(ℝ, PowerModel (-1))) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
-      (fun x : TotalSpace (PowerModel (-1)) (PowerBundle P (-1)) ↦
+    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 (-1))) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (𝕃 (-1)) (PowerBundle P (-1)) ↦
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
@@ -797,8 +801,8 @@ isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivInfty` form a smooth m
 form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
 theorem contMDiff_verticalEquivInfty :
     letI := hD.fiberBundle
-    ContMDiff (IB.prod 𝓘(ℝ, PowerModel 1)) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
-      (fun x : TotalSpace (PowerModel 1) (PowerBundle P 1) ↦
+    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 1)) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (𝕃 1) (PowerBundle P 1) ↦
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
@@ -827,7 +831,7 @@ nonzero `e` in the fibre over `b` of `PowerBundle P k`, where `Φ` is the isomor
 through `z`. -/
 theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z)
-    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace _ z (u • e) =
+    (hL : ∀ (u : Circle) (e : 𝕃 k), CharacterLine.toTangentSpace _ z (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z e))
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
@@ -943,7 +947,7 @@ rotations. Then the vertical Chern number of `P ×_{S¹} OnePoint ℂ` along the
 is `k` times the first Chern number of `V`. -/
 theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z)
-    (hL : ∀ (u : Circle) (e : PowerModel k), CharacterLine.toTangentSpace _ z (u • e) =
+    (hL : ∀ (u : Circle) (e : 𝕃 k), CharacterLine.toTangentSpace _ z (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) z
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ k) z e)) :
     verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
@@ -963,7 +967,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
   let := hD.fiberBundle; let := hD.vectorBundle
   let σ : C(S, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
     ⟨_, hs.continuous⟩
-  have := Complex.fact_finrank_real_eq_two_mul_finrank (PowerModel k)
+  have := Complex.fact_finrank_real_eq_two_mul_finrank (𝕃 k)
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
   -- The vertical isomorphisms `Ψ` from `PowerBundle P k` along the section.
   let Ψ (b : S) : PowerBundle P k b ≃L[ℝ] ((σ : S → _) *ᵖ fun y ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ))
@@ -976,7 +980,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
   -- The pull-back of `τ` along `Ψ` tames multiplication by `i`.
   have hJ : ((ContMDiffTwoForm.pushforward Ψ hΨ).symm
       ((hD.restrictTwoForm τ).pullback σ hs)).Tames
-      (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ (PowerModel k) (PowerBundle P k)) := by
+      (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ (𝕃 k) (PowerBundle P k)) := by
     rw [ContMDiffTwoForm.tames_def]
     intro b e he
     rw [ContMDiffComplexStructure.ofComplexModule_apply,
@@ -984,7 +988,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
       ContMDiffTwoForm.bilinFormAt_pullback, IsContMDiffDistribution.bilinFormAt_restrictTwoForm]
     exact PowerBundle.bilinFormAt_fixedPointVerticalEquiv_I_smul_pos hz hL (hτ b) he
   rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm hA hH hτ _ hs hD
-      (PowerModel k) Ψ hΨ,
+      (𝕃 k) Ψ hΨ,
     symplecticChernNumber_eq_chernNumber _ _ _ hJ, chernNumber_ofComplexModule,
     PowerBundle.chernNumber_power]
 
