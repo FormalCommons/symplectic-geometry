@@ -567,7 +567,9 @@ point `ℓ₀ = C δ` and slope bound `M` of
 least `N (3 + L)`, and `δ` so small that `2 t₁ + 18 ℓ₀ ≤ 1` and `t₁ + 2 δ ≤ 6 γ` for the height
 `t₁ = bridgeHeight L δ ℓ₀` of its bridge leaves. The leaves near `-8 δ` are standard from
 `r₀ = (2 + L) δ` on, and the clause on the low leaves holds with `ℓ₃ = -4 δ`. A leaf with
-`χ ℓ δ ≤ N (r₀ + δ) ≤ ℓ₀` has `ℓ < ℓ₀`, since the leaves `ℓ ≥ ℓ₀` lie above `ℓ₀` at `δ`. -/
+`χ ℓ δ ≤ N (r₀ + δ) ≤ ℓ₀` has `ℓ < ℓ₀`, since the leaves `ℓ ≥ ℓ₀` lie above `ℓ₀` at `δ`.
+Unlike Proposition 4.27, whose family is piecewise smooth, smoothness in `ℓ` is stated here only
+for the low leaves. -/
 theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) (N : ℝ) :
     ∀ᶠ δ in 𝓝[>] 0, ∃ χ : ℝ → ℝ → ℝ,
       (∀ k : ℕ, ContinuousOn (fun q : ℝ × ℝ ↦ iteratedDeriv k (χ q.1) q.2)

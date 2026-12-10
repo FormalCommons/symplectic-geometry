@@ -334,7 +334,8 @@ on a compact set.** Let `K` be compact and `f` be `C²` at each point of `K`, su
 point `x` of `K` the Levi form of `f` has positive real part on the nonzero vectors `v` with
 `df(v) = df(i v) = 0`. Then there is `C ≥ 0` such that `g ∘ f` is strictly plurisubharmonic at
 every point of `K`, for every function `g : ℝ → ℝ` that is `C²` at each point of `f '' K`, with
-`0 < g'` and `C g' ≤ g''` there. -/
+`0 < g'` and `C g' ≤ g''` there. Cieliebak–Eliashberg's Lemma 2.7 gives one such reparametrization
+on a whole manifold whose levels are compact; this statement holds on a compact set only. -/
 theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDimensional ℂ E]
     [IsManifold 𝓘(ℂ, E) 2 M] {f : M → ℝ} {K : Set M} (hK : IsCompact K)
     (hf : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
@@ -400,7 +401,9 @@ through a partial diffeomorphism.** Let `Φ` be a smooth partial diffeomorphism 
 space `F` to `M`, let `H ⊆ Φ.source` be compact, and let `ℓ` be a `C²` function on `F` such that
 at each zero `p ∈ H` of `ℓ` the Levi form of `ℓ ∘ Φ⁻¹` at `Φ p` is positive on the complex
 tangencies of its level. Then there are `A > 0` and `τ > 0` such that `exp (A ℓ) ∘ Φ⁻¹` is
-strictly plurisubharmonic at `Φ p` for every `p ∈ H` with `|ℓ p| ≤ τ`. -/
+strictly plurisubharmonic at `Φ p` for every `p ∈ H` with `|ℓ p| ≤ τ`.
+Unlike Cieliebak–Eliashberg's Proposition 3.38, it gives no normalization of the gradient and no
+bounds on the moduli of convexity. -/
 theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
     [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

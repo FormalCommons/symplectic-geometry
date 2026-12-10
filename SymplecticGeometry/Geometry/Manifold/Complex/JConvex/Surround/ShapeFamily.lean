@@ -110,7 +110,9 @@ variable {δ : ℝ}
 
 /-- **Struwe's shape on `(δ, 2 δ]`** (Cieliebak–Eliashberg, Lemma 4.23). For `0 < δ` and
 `4 ≤ d`, Struwe's shape with value `2 d δ` at `2 δ` is an `i`-convex shape at every point of
-`(δ, 2 δ]`. -/
+`(δ, 2 δ]`.
+Lemma 4.23 also bounds the value at `δ` below by `d δ` and the slope at `2 δ` above by `d`; these
+bounds are not stated here. -/
 theorem isConvexShapeAt_struweShape_two {d r : ℝ} (hδ : 0 < δ) (hd : 4 ≤ d)
     (hr : r ∈ Ioc δ (2 * δ)) : IsConvexShapeAt (struweShape δ 2 (2 * d * δ)) r := by
   have hexp : exp (4 / 3 ^ 2) ≤ 2 := by
@@ -134,7 +136,9 @@ are `d ∈ (0, 1)`, `β ∈ (0, γ)` and a family `χ ℓ` of smooth functions s
 
 and, on `[0, ∞) × (0, ∞)`, `(ℓ, r) ↦ χ ℓ r` is smooth at every point, so that each
 `iteratedDeriv k (χ ℓ) r` is jointly continuous in `(ℓ, r)` there, and is strictly increasing
-in `ℓ` for each `r > 0`: the members do not cross. -/
+in `ℓ` for each `r > 0`: the members do not cross. Unlike Lemma 4.26, whose members are linear on
+one interval `[0, β]` with slopes that decrease from `√a`, these members share one slope, on
+intervals `[0, ℓ β]` that shrink with `ℓ`. -/
 theorem exists_convexShapeFamily_sqrt {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     ∃ d ∈ Ioo 0 1, ∃ β ∈ Ioo 0 γ, ∃ χ : ℝ → ℝ → ℝ, (∀ ℓ, ContDiff ℝ ∞ (χ ℓ)) ∧
       (∀ ℓ, 0 ≤ ℓ → ∀ r, 0 < r → IsConvexShapeAt (χ ℓ) r) ∧

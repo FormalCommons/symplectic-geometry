@@ -708,8 +708,9 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Difference:** the theorem approximates a smooth section of a real
   analytic fibre bundle over a real analytic manifold by real analytic
   sections, in $C^k$ within a positive continuous function on the whole
-  base, and keeps the normal $d$-jet along a properly embedded real
-  analytic submanifold along which it is real analytic. Issue 19a of
+  base, and keeps the normal $d$-jet of the section along a properly
+  embedded real analytic submanifold on which that jet is real analytic.
+  Issue 19a of
   `design/stein-weinstein.md`, `ContDiff.exists_analyticOnNhd_near`,
   approximates maps from a Euclidean space to a finite-dimensional space
   in $C^r$ within a constant on a compact set, with no jet condition, and
@@ -1278,8 +1279,234 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 ## Other sources
 
+### Cieliebak–Eliashberg's Corollary 4.4 without its homotopy
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §4.1, Corollary 4.4.
+- **Difference:** the corollary gives a smooth family of functions
+  $\Psi_t$, $t \in [0,1]$, on $\mathbb{C}^n$, with $J$-convex levels,
+  that starts at $\Psi_0 = ar^2 - R^2$, equals $ar^2 - R^2$ for every $t$
+  where $r \ge \gamma$ or $R \ge 1 + \gamma$, is target equivalent to
+  $ar^2 - R^2$ near $\{r = 0\}$, and has $\Psi_1 \le -1$ on the domain
+  bounded by the hypersurface of Theorem 4.1. `exists_modelSurround`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelHandle/Surround.lean`)
+  states only the end $t = 1$, for the standard complex structure: a
+  function `H ∘ shape` with a convex increasing `g` making `g ∘ H ∘ shape`
+  strictly plurisubharmonic, equal to the model function where `γ² ≤ t`
+  or `(1 + γ)² ≤ s`, equal to $-1$ on the cylinder `t = δ²`, `s ≤ 1`, and
+  below it inside, with $-1$ a regular value and a target
+  reparametrization of the model function near the core. It gives no
+  path from $ar^2 - R^2$. The surrounding of
+  `IsJOrthogonallyAttached.exists_surround` uses only that end, and the
+  design plans no homotopy of functions (the entry *Cieliebak–Eliashberg's
+  Theorem 8.5 in a relative form*). The bound (4.1) and clause (iv) have
+  their own entry, *Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2
+  fail far out*.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Corollary 4.4.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Lemma 2.7 only on a compact set
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Lemma 2.7.
+- **Difference:** the lemma takes a function $\varphi$ without critical
+  points on an almost complex manifold, all of whose level sets are compact
+  and $J$-convex, and gives one convex increasing $f$ with $f\circ\varphi$
+  $J$-convex on the whole manifold.
+  `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
+  (`Geometry/Manifold/Complex/JConvex/Hypersurface.lean`) works on a
+  complex manifold and only on a compact set `K`: if at each point of `K`
+  the Levi form of `f` is positive on the complex tangencies of its level,
+  there is `C ≥ 0` such that `g ∘ f` is strictly plurisubharmonic on `K`
+  for every `g` with `0 < g'` and `C g' ≤ g''` on `f '' K`. It allows
+  critical points, but it does not give one reparametrization that works
+  on all of a manifold whose levels are compact. The design uses it only
+  on compact sets.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Lemma 2.7.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Lemma 4.18 (c) from a point below instead of its numerical condition
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §4.5, Lemma 4.18 (c).
+- **Difference:** for $\lambda, b > 0$, $a > c \ge 0$ and
+  $2b^2(a+c)^2 < (a-c)^3$, the lemma says that the square-root shape
+  $S_\lambda$ and the quadratic shape $Q_\lambda$ meet at exactly two
+  points $\lambda r_{SQ} < \lambda r'_{SQ}$ with
+  $0 < r_{SQ} < 4b/(a-c) < r'_{SQ}$, depending smoothly on $a$, $b$, $c$.
+  `exists_crossings_quadratic_sqrt`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`) takes,
+  for `c > 0`, a point `r₀ > 0` where the quadratic shape is below the
+  square-root one in place of the numerical condition, and gives exactly
+  two crossings, one on each side of `r₀`, with the order of the two
+  shapes between and outside them. It does not derive such an `r₀` from
+  the numerical condition, does not bound the crossings by `4 b / (a - c)`,
+  and says nothing on their dependence on `a`, `b`, `c`. Its callers
+  supply `r₀` themselves (`quadratic_lt_sqrt_of_mul_sq_le` for the
+  constants of Remark 4.20).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Lemma 4.18.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Lemma 4.23 only its convexity clause
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §4.6, Lemma 4.23.
+- **Difference:** for $\delta > 0$ and $d \ge 4$ the lemma gives a solution
+  $\varphi$ of Struwe's equation (4.8) on $[\delta, 2\delta]$ with (a)
+  $\varphi'(\delta) = +\infty$ and $\varphi(\delta) \ge d\delta$, (b)
+  $\varphi(2\delta) = 2d\delta$ and $\varphi'(2\delta) \le d$, and (c)
+  the inequality (4.9), so that it is an $i$-convex shape.
+  `isConvexShapeAt_struweShape_two`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ShapeFamily.lean`) states
+  (c) for the solution `struweShape δ 2 (2 * d * δ)`, whose value at
+  `2 δ` is `2 d δ` (`struweShape_apply_mul`) and whose slope tends to
+  `+∞` at `δ` (`tendsto_deriv_struweShape`). The bounds
+  `φ δ ≥ d δ` and `φ' (2 δ) ≤ d` are not stated. The theorem is not on
+  the route of `IsJOrthogonallyAttached.exists_surround`.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Lemma 4.23.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Lemma 4.26 with one slope on shrinking intervals
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §4.6, Lemma 4.26.
+- **Difference:** for $a = 64$, the lemma gives a smooth family of
+  increasing $i$-convex shapes $\varphi_\lambda$, $\lambda \in [0,1]$,
+  with $\varphi_0(r) = 8r$, with $\varphi_\lambda(r) =
+  \sqrt{64r^2 + \lambda^2}$ for $r \ge \gamma$, and with
+  $\varphi_\lambda(r) = \lambda + d_\lambda r$ for $r \le \beta$, where
+  $\beta \in (0,\gamma)$ does not depend on $\lambda$ and the slope
+  $d_\lambda$ decreases from $d_0 = 8$ to $d_1 \le 1$.
+  `exists_convexShapeFamily_sqrt`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ShapeFamily.lean`), for any
+  `a > 1`, rescales one shape: its members are linear with one slope
+  `d ∈ (0, 1)` for all `ℓ > 0`, and only on `r ≤ ℓ β`, an interval that
+  shrinks to a point as `ℓ → 0`. It also gives what the lemma does not
+  state: the standard form already from `r ≥ ℓ γ`, smoothness in
+  `(ℓ, r)`, and members that increase strictly with `ℓ`. The two
+  statements are not comparable. The theorem is not on the route of
+  `IsJOrthogonallyAttached.exists_surround` (the entry *The parameter of
+  the family in Lemma 4.26 is not monotone*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Lemma 4.26.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Proposition 3.26 without clauses (b) and (d)
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Proposition 3.26, used in
+  the proof of Theorem 8.5.
+- **Difference:** the proposition takes two $J$-convex functions $\varphi$,
+  $\psi$ on a complex manifold whose values and differentials agree along
+  a totally real submanifold $L$, a compact $K \subset L$ and a
+  neighbourhood $U$ of $K$, and gives a $J$-convex $\vartheta$, equal to
+  $\varphi$ outside $U$ and to $\psi$ near $K$, such that (b) $\vartheta$
+  and $\varphi$ agree along $L$ with their differentials, (c)
+  $\vartheta$ can be taken $C^1$-close to $\varphi$ with its modulus of
+  $J$-convexity bounded below uniformly, and (d) if $\varphi$ and $\psi$
+  are Morse with the conditions there on their stable and unstable spaces
+  at the critical points on $K$, there is a vector field gradient-like
+  for both. `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`
+  (`Geometry/Manifold/Complex/JConvex/Interpolation.lean`) asks for less
+  (the two functions strictly plurisubharmonic only at the points of
+  `ι '' K`, their 1-jets equal only near `K`) and gives `θ` equal to `ψ`
+  on `V`, to `φ` near each point off `W`, strictly plurisubharmonic on
+  `W`, between `φ` and `ψ`, and without critical points in `W` when `φ`
+  has none on `ι '' K`. It does not state (b), a lower bound on the
+  modulus of convexity, or (d). Closeness to `φ` is not stated as such; for
+  a small `U` it follows from `θ` lying between `φ` and `ψ`, which have the
+  same 1-jet along `ι`, and from the bound on the differential that
+  `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
+  adds. The design needs only these conclusions.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Proposition 3.26.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Proposition 3.38 without its bounds
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Proposition 3.38.
+- **Difference:** for a compact $J$-convex hypersurface $\Sigma$ in
+  $\mathbb{C}^n$, possibly with boundary, the proposition gives a $J$-convex
+  function $\phi$ near $\Sigma$ with $\Sigma = \{\phi = 0\}$ and, along
+  $\Sigma$, $|\nabla\phi| = 1$ and lower and upper bounds on the moduli of
+  $J$-convexity of $\phi$ in terms of those of $\Sigma$.
+  `exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`
+  (`Geometry/Manifold/Complex/JConvex/Hypersurface.lean`), which its file
+  credits to this proposition, takes a function `ℓ` read through a partial
+  diffeomorphism `Φ` whose zero level has positive Levi form on its
+  complex tangencies at the points of a compact `H`, and gives `A > 0` and
+  `τ > 0` with `exp (A ℓ) ∘ Φ⁻¹` strictly plurisubharmonic at `Φ p` for
+  `p ∈ H` with `|ℓ p| ≤ τ`. It has the qualitative part only: no
+  normalization of the gradient and none of the bounds on the moduli, and
+  the design states no quantitative form of it.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Proposition 3.38.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Proposition 4.27 smooth in the parameter only on its low leaves
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §4.6, Proposition 4.27.
+- **Difference:** the proposition gives a piecewise smooth family of
+  increasing $i$-convex shapes $\varphi_\lambda$ on $[\delta,\infty)$,
+  $\lambda \in [-8\delta, 1]$, with the bottom member
+  $\sqrt{64r^2 - 64\delta^2}$, the standard members from $r \ge \gamma$
+  on, a vertical tangent at $\delta$, and $1 < \varphi_1(\delta) < 1 +
+  \gamma$. `exists_convexShapeFamily_surround`
+  (`Geometry/Manifold/Complex/JConvex/Surround/SurroundFamily.lean`) has
+  these four clauses. On the regularity in the parameter it states joint
+  continuity of every `r`-derivative on `[-8 δ, 1] × (δ, ∞)`, and joint
+  smoothness only near `[-8 δ, ℓ₃] × (δ, ∞)` for some `ℓ₃ < 0`; for the
+  other leaves it does not state that the family is piecewise smooth in
+  `ℓ`. It adds clauses that the book does not have: a lower bound on the
+  slope of the low leaves, the Struwe slope on `(δ, 3 δ]`, and that every
+  leaf lies below the top one. The two statements are not comparable. The
+  theorem is not on the route of `IsJOrthogonallyAttached.exists_surround`.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Proposition 4.27.
+- **Issue:** #16188.
+
+### Cieliebak–Eliashberg's Proposition 5.55 only along the core of the model handle
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Proposition 5.55, used in
+  the proof of Theorem 8.5.
+- **Difference:** the proposition takes complex manifolds $V$ of dimension
+  $n$ and $\tilde V$, Stein, a totally real submanifold $L \subset V$ of
+  dimension $n$ and any smooth map $f\colon L \to \tilde V$, and gives for
+  each $k$ an extension $F$ of $f$ to a neighbourhood of $L$ whose
+  $\bar\partial F$ vanishes along $L$ with its $k$-jet; when the
+  dimensions agree and $f$ is a diffeomorphism onto a totally real
+  submanifold, $F$ is a diffeomorphism near $L$ and the two complex
+  structures agree along the image with their $k$-jets.
+  `exists_modelChart`
+  (`Geometry/Manifold/Complex/JConvex/Surround/Chart.lean`) takes for $V$
+  the model space `ℂᵏ × ℂᵐ` and for $L$ its core `ℝᵏ × 0`, of dimension
+  `k`, which is half the dimension only when `m = 0`; it takes a smooth
+  map `ι` of the core into a complex manifold `M` of the same dimension,
+  not necessarily Stein, together with complex-linear isomorphisms `A x`
+  along it extending `dι`, and gives a partial diffeomorphism `Φ` with
+  `Φ ∘ modelDisc k m = ι`, `dΦ = A x` on the core, and `∂̄` of its chart
+  readings bounded by `C √t ^ N`, with its derivative bounded by
+  `C √t ^ (N - 1)`, near each point of the core. It does not treat a
+  general totally real submanifold, nor maps that are not diffeomorphisms
+  onto their image. The two statements are not comparable.
+  `design/stein-weinstein.md` (issue 14d13) describes the proposition as
+  one for a totally real disc in an almost complex manifold; the book
+  states it for complex manifolds.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statement of Proposition 5.55, and
+  its use in the proof of Theorem 8.5.
+- **Issue:** #16188.
+
 ### Constants of the quadratic shape need a small γ
 
+- **Kind:** `difference`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*,
   §4.5, Remark 4.20.
 - **Error:** the remark offers `c = (1 + a)/2` and `b = γ(a - 1)/16` for the
@@ -1294,6 +1521,12 @@ Sternberg1977, Thurston1976, Weinstein1978.
   as an `example` next to it; `exists_isConvexShapeAt_eq_linear_eq_sqrt` uses
   the constants for `min γ ((a - 1)/(a + 1)²)` (both in
   `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: Remark 4.20 and the proof of Lemma 4.19.
+  There the remark asks for `γ` to be sufficiently small, which the text
+  above does not mention; so no error of the book is claimed here, and the
+  hypothesis `γ (a + 1)² ≤ a - 1` of `quadratic_lt_sqrt_of_mul_sq_le` is an
+  explicit form of that condition.
 - **Issue:** #6628.
 
 ### Corollary 4.4 and clause (iv) of Theorems 4.1 and 4.2 fail far out
@@ -1364,6 +1597,7 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The corner of the hypersurface in Theorem 4.2
 
+- **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, Theorem 4.2 (iii) and its proof in §4.6–4.7, for the hypersurface
   `Σ` of Theorem 4.1 built from the shape `χ` and the family of
@@ -1394,6 +1628,10 @@ Sternberg1977, Thurston1976, Weinstein1978.
   and the hypersurface of the statement's shape `χ` (the top leaf of a separate
   application of `exists_convexShapeFamily_surround`) are both the line
   `s = 64 t + 1` where `γ² ≤ t`.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: the statements of Theorem 4.1, Proposition
+  4.21 and Proposition 4.27, and the proof of Theorem 4.1 (i)–(iii), which
+  defines `Σ` as the graph together with the piece of the cylinder.
 - **Issue:** #9005.
 
 ### The fibre metric in Lemma 12.8 (i) and (iii)
@@ -1517,6 +1755,7 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The lower bound on the quadratic part in Lemma 4.32 (b)
 
+- **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, §4.7, Lemma 4.32 (b), and its use for the `Q`-part in the proof of
   Proposition 4.33.
@@ -1541,6 +1780,11 @@ Sternberg1977, Thurston1976, Weinstein1978.
   replaces the book's shape of Proposition 4.33 has the margin `γ²/13` at
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
+- **Compared with:** [CieliebakEliashberg2012]: the statement of Lemma
+  4.32 (b) in the authors' version at the `url` of `references.bib`; its
+  proof and its use in the proof of Proposition 4.33 as read in the
+  open-access copy of the published book (https://d-nb.info/1245792601/34)
+  in #13164 and #13244.
 - **Issue:** #13244.
 
 ### The parameter of the family in Lemma 4.26 is not monotone

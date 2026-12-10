@@ -949,7 +949,9 @@ theorem quadratic_sq_sub_eq_mul_cubic {ℓ : ℝ} (hℓ : ℓ ≠ 0) (a b c r : 
 Lemma 4.18). Let `0 < ℓ`, `0 < b` and `0 < c`, and suppose that the quadratic shape
 `ℓ + b r + c r² / (2 ℓ)` is below `√(ℓ² + a r²)` at some `r₀ > 0`. Then on `(0, ∞)` the two
 meet at exactly two points `r₁ ∈ (0, r₀)` and `r₂ > r₀`: the quadratic shape is below the other
-on `(r₁, r₂)` and above it on `(0, r₁)` and on `(r₂, ∞)`. -/
+on `(r₁, r₂)` and above it on `(0, r₁)` and on `(r₂, ∞)`. Lemma 4.18 (c) assumes instead
+`2 b² (a + c)² < (a - c)³`, and also places the crossings on either side of `4 b / (a - c)` and
+says that they depend smoothly on `a`, `b`, `c`. -/
 theorem exists_crossings_quadratic_sqrt {ℓ a b c r₀ : ℝ} (hℓ : 0 < ℓ) (hb : 0 < b) (hc : 0 < c)
     (hr₀ : 0 < r₀) (h : ℓ + b * r₀ + c * r₀ ^ 2 / (2 * ℓ) < √(ℓ ^ 2 + a * r₀ ^ 2)) :
     ∃ r₁ ∈ Ioo 0 r₀, ∃ r₂ ∈ Ioi r₀, ∀ r, 0 < r →
