@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.EqualChernNumber
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
-import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Equivariant
 
 /-!
 # Associated bundles of an arbitrary smooth principal circle bundle
@@ -91,16 +91,11 @@ theorem diffeomorphicOver_associatedBundle_unitFrame :
     ManifoldTotalSpace.DiffeomorphicOver (IB.prod IX) (IB.prod IX) ∞
       X (AssociatedBundle Circle Q X)
       X (AssociatedBundle Circle (Fiber ℂ (𝕃 1) (PowerBundle Q 1) ℂ) X) := by
-  refine ManifoldTotalSpace.diffeomorphicOver_iff.2
-    ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := IX) (MonoidHom.id Circle)
-      (fun _ ↦ unitFrameAt 1) (fun _ p g ↦ by rw [unitFrameAt_op_smul, zpow_one g]; rfl)
-      ((contMDiff_unitFrame 1).congr fun q ↦ ?_) (fun _ _ ↦ rfl),
-      ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
-  · obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
-    rw [unitFrame_homeomorph, Homeomorph.symm_apply_apply]
-  · obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-    rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
-      ManifoldTotalSpace.proj_homeomorph_apply]
+  refine AssociatedBundle.diffeomorphicOver_of_equivariant (IF := IX) (MonoidHom.id Circle)
+    (fun _ ↦ unitFrameAt 1) (fun _ p g ↦ by rw [unitFrameAt_op_smul, zpow_one g]; rfl)
+    ((contMDiff_unitFrame 1).congr fun q ↦ ?_) (fun _ _ ↦ rfl)
+  obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
+  rw [unitFrame_homeomorph, Homeomorph.symm_apply_apply]
 
 end PowerBundle
 
