@@ -799,7 +799,7 @@ to `Hₙ'(A × Y ∪ X × B, A × Y)`, sends `a × b` to `(-1) ^ p` times the im
 
 ### `AlgebraicTopology/Singular/Kunneth/RelativePair.lean`
 
-The homology cross product of two pairs, for the Whitney file below:
+The homology cross product of two pairs:
 `TopCat.singularHomologyCrossRelPair`,
 `Hₚ(X, A; R) ⊗ H_q(Y, B; S) ⟶ Hₙ(X × Y, fst⁻¹(A) ∪ snd⁻¹(B); R ⊗ S)`, built
 from Tau Ceti's shuffle map `TopCat.shufflePair`, with `_def`,
@@ -821,16 +821,16 @@ move to `c9d170eed5a8` (#2025):
 
 ### `AlgebraicTopology/Cohomology/Cup/RelativeKronecker.lean`
 
-The Kronecker pairing of the relative cross products, for the Whitney file
-below: `TopCat.singularHomologyCrossRelPair_comp_singularKronecker_singularRelativeCross`,
+The Kronecker pairing of the relative cross products, for
+`Cap/CrossRelPair.lean`:
+`TopCat.singularHomologyCrossRelPair_comp_singularKronecker_singularRelativeCross`,
 `⟨a × b, x × y⟩ = μ (⟨a, x⟩ ⊗ ⟨b, y⟩)` for Tau Ceti's
 `TauCeti.singularRelativeCross` and `TopCat.singularHomologyCrossRelPair`,
-with no sign. For coefficient morphisms `u : T ⟶ R ⊗ S` it adds
-`TopCat.singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup` and
-`TopCat.singularKronecker_singularRelativeCupPullback_fst_snd`, and the form
-for local classes, `TauCeti.singularKronecker_complZeroPairCross`, with
-coefficients in modules, which applies to the cup data of
-`eulerClass_thomClassOfModel_prod`. The file is in `Cup/`, next to Tau Ceti's
+with no sign, from `TopCat.homologyMap_shufflePair_singularRelativeCross`.
+The product of local classes of finite-dimensional real spaces is
+evaluated on local cross products by Tau Ceti's
+`TauCeti.singularKronecker_complZeroPairCross_localHomologyCross`; the
+library has no form of it for other spaces or coefficients. The file is in `Cup/`, next to Tau Ceti's
 `Cup/Relative.lean`, and not in a folder `Cohomology/CrossProduct/`, which
 would be named like Tau Ceti's file `Cohomology/CrossProduct.lean`. Its chain-level
 steps, the shuffle map of the pairs into the small chains
@@ -884,7 +884,7 @@ chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Cross/Basic.lean`
 
-The cross product of local orientations, for the Whitney file below:
+The cross product of local orientations:
 `SymplecticGeometry.localHomologyCross`, the cross product of the pairs
 `(X, X ∖ {x})` and `(Y, Y ∖ {y})` read in the local homology of `X × Y` at
 `(x, y)` with the coefficients multiplied by `ModuleCat.uliftTensorSelfIso ℤ`;
