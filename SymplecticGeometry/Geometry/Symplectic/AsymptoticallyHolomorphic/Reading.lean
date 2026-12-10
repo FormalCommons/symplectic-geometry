@@ -147,7 +147,7 @@ theorem fibreEquiv_def (k : ℕ) (x : M) (z : StdSpace ι) :
 @[simp]
 theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : PowerModel k) :
     D.fibreEquiv k x z (AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z)) w) =
-      PowerModel.toComplex w := by
+      CharacterLine.toComplex _ w := by
   rw [fibreEquiv_def, PowerBundle.frameEquiv_mk]
 
 /-- The vector of coordinate `w` is the class of the frame and of `w`, seen in the model fibre
@@ -155,7 +155,7 @@ theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : PowerModel k) :
 theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
     (D.fibreEquiv k x z).symm w =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm w) := by
+        ((CharacterLine.toComplex _).symm w) := by
   rw [fibreEquiv_def, PowerBundle.frameEquiv_symm_apply]
 
 /-- The **reading of a section** `s` of `PowerBundle P k` in the chart `D.chart k x` and the
@@ -179,7 +179,7 @@ theorem fibreEquiv_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
 class of the frame and of the reading at `z`. -/
 theorem apply_chart_symm_eq_mk (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     s ((D.chart k x).symm z) = AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-      (PowerModel.toComplex.symm (D.reading k x s z)) := by
+      ((CharacterLine.toComplex _).symm (D.reading k x s z)) := by
   rw [← fibreEquiv_symm_apply, reading_def, LinearIsometryEquiv.symm_apply_apply]
 
 /-- On the image of the ball of radius `ρ₀ * √k` under the inverse chart, a section is the class
@@ -187,7 +187,7 @@ of the frame and of its reading at the chart's value. -/
 theorem apply_eq_mk_reading_chart {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y, PowerBundle P k y)
     {y : M} (hy : y ∈ (D.chart k x).symm '' ball 0 (ρ₀ * √k)) :
     s y = AssociatedBundle.mk Circle (D.frame k x y)
-      (PowerModel.toComplex.symm (D.reading k x s (D.chart k x y))) := by
+      ((CharacterLine.toComplex _).symm (D.reading k x s (D.chart k x y))) := by
   obtain ⟨z, hz, rfl⟩ := hy
   have h := D.apply_chart_symm_eq_mk k x s z
   rw [PartialDiffeomorph.symm_toPartialEquiv] at h
@@ -420,16 +420,16 @@ theorem powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
     powerConnection α k s ((D.chart k x).symm z)
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm (D.connectionReading k x s z v)) := by
+        ((CharacterLine.toComplex _).symm (D.connectionReading k x s z v)) := by
   set ψ := D.chart k x
   have hzt : z ∈ ψ.target := D.ball_subset_target hk x hz
   have hψz : ψ (ψ.symm z) = z := ψ.right_inv hzt
   have hU : IsOpen (ψ.symm '' ball 0 (ρ₀ * √k)) := D.isOpen_image_symm_ball hk x le_rfl
   -- The coordinate of `s` in the frame, as a function on `M` with values in `PowerModel k`, is
   -- `g ∘ ψ`, with `g` the reading followed by the real-linear equivalence `L`.
-  set L : ℂ ≃L[ℝ] PowerModel k := PowerModel.toComplexReal.symm
-  have hL (w : ℂ) : L w = PowerModel.toComplex.symm w :=
-    PowerModel.toComplexReal_symm_apply w
+  set L : ℂ ≃L[ℝ] PowerModel k := (CharacterLine.toComplexReal _).symm
+  have hL (w : ℂ) : L w = (CharacterLine.toComplex _).symm w :=
+    CharacterLine.toComplexReal_symm_apply _ w
   set g : StdSpace ι → PowerModel k := L ∘ D.reading k x s
   have hgw (w : StdSpace ι) : g w = L (D.reading k x s w) := rfl
   have hg : HasFDerivAt g ((L : ℂ →L[ℝ] PowerModel k).comp (fderiv ℝ (D.reading k x s) z)) z :=
@@ -506,7 +506,7 @@ theorem zeroOnePart_powerConnection_chart_symm_apply
     J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z))
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm (D.dbarReading k x s z v)) := by
+        ((CharacterLine.toComplex _).symm (D.dbarReading k x s z v)) := by
   have hJ := J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x)
     (D.ball_subset_target hk x hz) v
   rw [J.zeroOnePart_apply, ← hJ, D.powerConnection_chart_symm_apply hα hk hz hs,
@@ -529,7 +529,7 @@ theorem oneZeroPart_powerConnection_chart_symm_apply
     J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm (complexLinearPart
+        ((CharacterLine.toComplex _).symm (complexLinearPart
           (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z :
             StdSpace ι →ₗ[ℝ] StdSpace ι)
           (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
@@ -762,9 +762,9 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   have hF : ContMDiffAt I (I.prod (𝓡 1)) n
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
     ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
-  set L : ℂ ≃L[ℝ] PowerModel k := PowerModel.toComplexReal.symm
-  have hL (w : ℂ) : L w = PowerModel.toComplex.symm w :=
-    PowerModel.toComplexReal_symm_apply w
+  set L : ℂ ≃L[ℝ] PowerModel k := (CharacterLine.toComplexReal _).symm
+  have hL (w : ℂ) : L w = (CharacterLine.toComplex _).symm w :=
+    CharacterLine.toComplexReal_symm_apply _ w
   have hψ : ContMDiffAt I 𝓘(ℝ, StdSpace ι) n ψ x :=
     (ψ.contMDiffAt (D.mem_source hk x)).of_le (by exact_mod_cast le_top)
   have hr0 : ContMDiffAt 𝓘(ℝ, StdSpace ι) 𝓘(ℝ, ℂ) n (D.reading k x s) (ψ x) := by
