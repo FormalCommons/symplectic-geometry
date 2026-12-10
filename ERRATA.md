@@ -991,28 +991,6 @@ Each entry has this form:
 - **Compared with:** the plan alone; [McDuffSalamon2017] was not read.
 - **Issue:** #16159.
 
-### The group is connected in the Kähler stability milestones
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-group-actions.md`, *Hilbert–Mumford
-  numerical criteria*; [GeorgoulasRobbinSalamon2021], arXiv v2,
-  Theorems 12.2, 12.5 and 12.6.
-- **Difference:** the plan takes $G$ compact and connected, and so does the
-  milestone `hilbertMumford` (`KempfNess/NumericalCriterion.lean`), through
-  `[ConnectedSpace G]`, as do some library lemmas it rests on, such as
-  `momentWeight_toHom_smul` (`MomentMap/HilbertMumford.lean`). The milestone
-  `kempfNess` (`KempfNess/Stability.lean`) and
-  `isSemistable_iff_momentWeight_nonpos` hold for every compact $G$.
-  The source's results cited for them hold for any compact subgroup $G$ of
-  $\mathrm U(n)$: it asks for connectedness only in its chapter on
-  rationality, and remarks in Chapter 4 that for connected $G$ the
-  normalization of $\Phi_x$ on $G$ may be imposed at $1$ alone. So for a group
-  that is not connected the milestone says nothing, while the source's
-  theorems apply.
-- **Compared with:** [GeorgoulasRobbinSalamon2021], arXiv v2 (the free copy
-  that `references.bib` links), and the plan.
-- **Issue:** #16170.
-
 ### The Hilbert–Mumford criteria test only nonzero periods
 
 - **Kind:** `difference`.
