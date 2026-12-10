@@ -348,7 +348,9 @@ theorem weinsteinForm_apply [CompleteSpace EF] [MulAction G F] [ContMDiffSMul IG
   simp only [LinearMap.neg_apply] at hc
   rw [weinsteinForm_def, SmoothBundleForm.add_apply, add_apply,
     mextDerivₗ_momentPairing_apply,
-    gaugeCurvature_val _ (fun a b ↦ GroupLieAlgebra.bracketL_swap b a)]
+    gaugeCurvature_val _
+      (fun a b : EG ↦
+        Lie.skew_of_eq_lie (I := IG) (G := G) GroupLieAlgebra.bracketL_apply_eq_lie a b)]
   -- `μ p.2` is linear on `𝔤`, not on the model space `EG` where the values of `A` lie: split the
   -- sum through `momentMapCLM`, which is linear on `EG`.
   simp only [← momentMapCLM_apply μ hμs]
