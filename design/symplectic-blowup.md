@@ -570,9 +570,9 @@ For `M` connected, without boundary, Hausdorff and σ-compact, `0 < r`.
   null-homotopic, a smooth null-homotopy moves the centres back by
   Hamiltonian diffeotopies, as in `exists_hamiltonian_comp_eqOn`.
   Surjectivity on components, which the page's note derives from moving
-  the centre, is `exists_hamiltonian_comp_eqOn` itself, and is stated as
-  the corollary `exists_based_family_of_exists_family` for completeness
-  only if a later proof needs it.
+  the centre, is `IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq`:
+  for connected `M`, every ball embedding is joined by an
+  `IsSymplecticBallFamily` to one centred at `p₀`.
 
 ### `Blowup/Uniqueness.lean`
 
