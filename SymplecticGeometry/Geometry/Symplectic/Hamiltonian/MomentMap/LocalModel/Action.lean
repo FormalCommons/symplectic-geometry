@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Lie.Adjoint.Splitting
+import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 
 /-!
 # The action of `K` on the splitting and on the fibre `𝔪* × V` of the local model
@@ -60,10 +61,9 @@ Its component in `A` is computed through the functionals `η ↦ equivDual𝔪 �
 `K → G` and Tau Ceti's `TauCeti.Lie.mvfderiv_coadjointRepresentation_apply_one`, with that lemma's
 sign. Its component in `V` is `D.mfderiv_rep_apply`, and Tau Ceti's
 `MDifferentiableAt.mvfderiv_prodMk_apply` combines the two. The equivariance of `ν`, with the
-fact that each `rep k` preserves `σ` (Tau Ceti's
-`TauCeti.SymplecticForm.IsSymplectomorphism.mpullback_constSmooth`), makes the form of the local
-model invariant under `(g, p) ↦ (g * k⁻¹, k • p)`, by
-`TauCeti.CotangentBundle.mpullback_prodMap_mul_right_inducedForm` with `k⁻¹` in place of `k`.
+invariance of `pr_V^* σ` under `K`, makes the form of the local model invariant under
+`(g, p) ↦ (g * k⁻¹, k • p)`, by `TauCeti.CotangentBundle.mpullback_prodMap_mul_right_inducedForm`
+with `k⁻¹` in place of `k`.
 
 Tau Ceti's normal form (`TauCeti/Geometry/Symplectic/Cotangent/Bundle/Induced/NormalForm.lean`)
 takes its fibre as `StrongDual ℝ 𝔪 × V`, with the product of an action of `K` on `StrongDual ℝ 𝔪`
@@ -75,6 +75,13 @@ Ceti's `TauCeti.CotangentBundle.localModelMap_smul`,
 `TauCeti.CotangentBundle.isMomentMap_localModelForm`; the first is
 `(TauCeti.CotangentBundle.contDiff_localModelMap ..).contMDiff`.
 
+The facts on `A × V` come from these. The identification
+`D.fiberEquivStrongDual𝔪 : A × V ≃ 𝔪* × V`, `(η, v) ↦ (equivStrongDual𝔪 η, v)`, is equivariant
+and pulls `localModelForm 𝔪 σ` back to `pr_V^* σ`. Through it, the equivariance of the covectors
+`ν` is `localModelMap_smul`, and the invariance of `pr_V^* σ` is `mpullback_smul_localModelForm`;
+the moment map property on `A × V`, in `MomentMap/LocalModel/Descent.lean`, is likewise
+`isMomentMap_localModelForm` pulled back.
+
 ## Main definitions
 
 * `SymplecticGeometry.LocalModelData.repA`: the representation of `K` on `A ≃ 𝔪*`, the dual of
@@ -82,6 +89,8 @@ Ceti's `TauCeti.CotangentBundle.localModelMap_smul`,
 * `SymplecticGeometry.LocalModelData.fiberDistribMulAction`: the action of `K` on `A × V`.
 * `SymplecticGeometry.LocalModelData.strongDual𝔪DistribMulAction`: the action of `K` on `𝔪*`,
   read as continuous linear forms, carried over from `repA`.
+* `SymplecticGeometry.LocalModelData.fiberEquivStrongDual𝔪`: the identification of `A × V` with
+  Tau Ceti's fibre `StrongDual ℝ 𝔪 × V`.
 
 ## Main results
 
@@ -118,6 +127,10 @@ Ceti's `TauCeti.CotangentBundle.localModelMap_smul`,
   `SymplecticGeometry.LocalModelData.mpullback_smul_localModelForm`,
   `SymplecticGeometry.LocalModelData.isMomentMap_localModelForm`: the hypotheses `hfK`, `hσK`
   and `hμ` of `TauCeti.CotangentBundle.balancedProductInducedForm` for the data.
+* `SymplecticGeometry.LocalModelData.fiberEquivStrongDual𝔪_smul`,
+  `SymplecticGeometry.LocalModelData.mpullback_fiberEquivStrongDual𝔪_localModelForm`: the
+  identification `A × V ≃ 𝔪* × V` is equivariant and pulls `localModelForm 𝔪 σ` back to
+  `pr_V^* σ`.
 * `SymplecticGeometry.LocalModelData.covector_smul`,
   `SymplecticGeometry.LocalModelData.covectorCLM_smul`: `ν (k • p) = Ad*_k (ν p)`.
 * `SymplecticGeometry.LocalModelData.mpullback_smul_mpullback_snd_constSmooth`: the pullback of
@@ -291,15 +304,20 @@ is a smooth manifold when the model `I` of `G` is boundaryless
 theorem contMDiffSMul_fiberDistribMulAction :
     letI := D.fiberDistribMulAction
     ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, A × V) ∞ K (A × V) := by
+  -- The factorwise action of `repA` on `A` and of `rep` on `V` is `D.fiberDistribMulAction`.
+  have h : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) 𝓘(ℝ, A × V) ∞
+      fun p : K × (A × V) ↦ (D.repA p.1 p.2.1, D.rep p.1 p.2.2) := by
+    let : MulAction K A := MulAction.compHom A D.repA
+    let := D.repDistribMulAction
+    have : ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, A) ∞ K A :=
+      ⟨by simpa only [MulAction.compHom_smul_def, Module.End.smul_def] using D.contMDiff_repA⟩
+    have := D.contMDiffSMul_repDistribMulAction
+    simpa only [Prod.smul_def, D.repDistribMulAction_smul, MulAction.compHom_smul_def,
+      Module.End.smul_def] using
+      (ContMDiffSMul.prod_modelWithCornersSelf (I := 𝓘(ℝ, F)) (n := ∞) (G := K) (M := A)
+        (N := V)).contMDiff_smul
   let := D.fiberDistribMulAction
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, A)) ∞
-      fun p : K × (A × V) ↦ (p.1, p.2.1) :=
-    contMDiff_fst.prodMk (contDiff_fst.contMDiff.comp contMDiff_snd)
-  have hV : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, A × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, V)) ∞
-      fun p : K × (A × V) ↦ (p.1, p.2.2) :=
-    contMDiff_fst.prodMk (contDiff_snd.contMDiff.comp contMDiff_snd)
-  exact ⟨((D.contMDiff_repA.comp hA).prodMk_space (D.contMDiff_rep.comp hV)).congr
-    fun p ↦ D.fiberDistribMulAction_smul p.1 p.2⟩
+  exact ⟨h.congr fun p ↦ D.fiberDistribMulAction_smul p.1 p.2⟩
 
 /-- The action of `k` on the fibre `A × V` is the continuous linear map
 `(η, v) ↦ (repA k η, rep k v)`. -/
@@ -370,15 +388,7 @@ theorem contMDiffSMul_strongDual𝔪_prod :
   let := D.repDistribMulAction
   have := D.contMDiffSMul_strongDual𝔪DistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
-  have hA : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V))
-      (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E)) ∞
-      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.1) :=
-    contMDiff_fst.prodMk (contDiff_fst.contMDiff.comp contMDiff_snd)
-  have hV : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, StrongDual ℝ D.𝔪E × V)) (𝓘(ℝ, F).prod 𝓘(ℝ, V)) ∞
-      fun p : K × (StrongDual ℝ D.𝔪E × V) ↦ (p.1, p.2.2) :=
-    contMDiff_fst.prodMk (contDiff_snd.contMDiff.comp contMDiff_snd)
-  exact ⟨(ContMDiffSMul.contMDiff_smul.comp hA).prodMk_space
-    (ContMDiffSMul.contMDiff_smul.comp hV)⟩
+  infer_instance
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
@@ -539,6 +549,54 @@ theorem isMomentMap_localModelForm :
   CotangentBundle.isMomentMap_localModelForm D.σ _ D.proj𝔪 D.proj𝔨 D.σ_smul_smul
     D.proj𝔪_groupLieAlgebraMap_subtype D.proj𝔨_groupLieAlgebraMap_subtype
 
+/-! ### The fibre `A × V` read as Tau Ceti's fibre `𝔪* × V` -/
+
+/-- The identification `(η, v) ↦ (equivStrongDual𝔪 η, v)` of the fibre `A × V` of the local model
+with Tau Ceti's fibre `StrongDual ℝ 𝔪 × V`. -/
+def fiberEquivStrongDual𝔪 : (A × V) ≃L[ℝ] (StrongDual ℝ D.𝔪E × V) :=
+  D.equivStrongDual𝔪.prodCongr (ContinuousLinearEquiv.refl ℝ V)
+
+@[simp]
+theorem fiberEquivStrongDual𝔪_apply (p : A × V) :
+    D.fiberEquivStrongDual𝔪 p = (D.equivStrongDual𝔪 p.1, p.2) :=
+  (rfl)
+
+/-- The identification `A × V ≃ 𝔪* × V` is smooth. -/
+theorem contMDiff_fiberEquivStrongDual𝔪 :
+    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, StrongDual ℝ D.𝔪E × V) ∞ D.fiberEquivStrongDual𝔪 :=
+  -- Without the explicit spaces, elaboration fails to unify the normed topology of
+  -- `StrongDual ℝ D.𝔪E` with the topology of continuous linear maps that the equivalence carries.
+  (ContinuousLinearEquiv.contDiff (𝕜 := ℝ) (E := A × V) (F := StrongDual ℝ D.𝔪E × V)
+    D.fiberEquivStrongDual𝔪).contMDiff
+
+/-- The identification `A × V ≃ 𝔪* × V` is `K`-equivariant, for the action
+`D.fiberDistribMulAction` on `A × V` and the product of `D.strongDual𝔪DistribMulAction` and
+`D.repDistribMulAction` on `𝔪* × V`. -/
+theorem fiberEquivStrongDual𝔪_smul (k : K) (p : A × V) :
+    letI := D.fiberDistribMulAction
+    letI := D.strongDual𝔪DistribMulAction
+    letI := D.repDistribMulAction
+    D.fiberEquivStrongDual𝔪 (k • p) = k • D.fiberEquivStrongDual𝔪 p := by
+  let := D.fiberDistribMulAction
+  let := D.strongDual𝔪DistribMulAction
+  let := D.repDistribMulAction
+  rw [fiberEquivStrongDual𝔪_apply, fiberEquivStrongDual𝔪_apply, fiberDistribMulAction_smul,
+    Prod.smul_mk, strongDual𝔪DistribMulAction_smul, repDistribMulAction_smul]
+
+/-- Tau Ceti's fibre form `localModelForm 𝔪 σ` pulls back along `A × V ≃ 𝔪* × V` to the pullback
+`pr_V^* σ` of the symplectic form of `V` to `A × V`. -/
+theorem mpullback_fiberEquivStrongDual𝔪_localModelForm :
+    SmoothForm.mpullback D.fiberEquivStrongDual𝔪 D.contMDiff_fiberEquivStrongDual𝔪
+        (CotangentBundle.localModelForm D.𝔪E D.σ) =
+      SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth := by
+  refine SmoothBundleForm.ext_eval₂ fun p u w ↦ ?_
+  rw [SmoothForm.eval₂_mpullback, CotangentBundle.eval₂_localModelForm, SmoothForm.eval₂_mpullback,
+    ContinuousLinearEquiv.mfderiv_eq]
+  -- The second component of `fiberEquivStrongDual𝔪 u` is `u.2` (`fiberEquivStrongDual𝔪_apply`),
+  -- which `rw` cannot use here: the coercion to a linear map is typed at the tangent spaces.
+  exact (D.σ.eval₂_constSmooth_mfderiv_continuousLinearMap (ContinuousLinearMap.snd ℝ A V) p u
+    w).symm
+
 /-- The equivariance of the covectors of the local model, read as continuous linear forms:
 `ν (k • p) = ν p ∘ Ad_{k⁻¹}`. This is the hypothesis `hfK` of
 `TauCeti.CotangentBundle.balancedProductInducedForm` read on `A × V`, and the case of
@@ -551,10 +609,8 @@ theorem covectorCLM_smul (k : K) (p : A × V) :
   have := D.smulCommClass_repDistribMulAction
   have := D.contMDiffSMul_repDistribMulAction
   let := D.strongDual𝔪DistribMulAction
-  have hp : (D.equivStrongDual𝔪 (k • p).1, (k • p).2) = k • (D.equivStrongDual𝔪 p.1, p.2) := by
-    rw [fiberDistribMulAction_smul, Prod.smul_mk, strongDual𝔪DistribMulAction_smul,
-      repDistribMulAction_smul]
-  rw [covectorCLM_eq_localModelMap, covectorCLM_eq_localModelMap, hp]
+  rw [covectorCLM_eq_localModelMap, covectorCLM_eq_localModelMap, ← fiberEquivStrongDual𝔪_apply,
+    ← fiberEquivStrongDual𝔪_apply, fiberEquivStrongDual𝔪_smul]
   exact D.localModelMap_smul k _
 
 /-- The covectors `ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` of the local model are equivariant:
@@ -568,8 +624,10 @@ theorem covector_smul (k : K) (p : A × V) :
   exact congrArg (· ξ) (D.covectorCLM_smul k p)
 
 /-- The pullback `pr_V^* σ` of the symplectic form of `V` to `A × V` is invariant under the action
-of `K`: `pr_V (k • p) = rep k (pr_V p)` and `rep k` preserves `σ`. This is the hypothesis `hσK` of
-`TauCeti.CotangentBundle.balancedProductInducedForm`. -/
+of `K`. This is the hypothesis `hσK` of `TauCeti.CotangentBundle.balancedProductInducedForm` read
+on `A × V`, and the case of `mpullback_smul_localModelForm`, by
+`mpullback_fiberEquivStrongDual𝔪_localModelForm` and the equivariance
+`fiberEquivStrongDual𝔪_smul`. -/
 @[simp]
 theorem mpullback_smul_mpullback_snd_constSmooth (k : K) :
     letI := D.fiberDistribMulAction
@@ -579,14 +637,14 @@ theorem mpullback_smul_mpullback_snd_constSmooth (k : K) :
         (SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth) =
       SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth := by
   let := D.fiberDistribMulAction
-  have he : SymplecticForm.IsSymplectomorphism D.σ D.σ
-      (D.rep k).toContinuousLinearEquiv.toLinearEquiv := by
-    rw [LinearEquiv.toLinearEquiv_toContinuousLinearEquiv]
-    exact D.isSymplectomorphism_rep k
-  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ contDiff_snd.contMDiff
-    (D.rep k).toContinuousLinearEquiv.toDiffeomorph.contMDiff
-    (funext fun p ↦ congrArg Prod.snd (D.fiberDistribMulAction_smul k p)),
-    he.mpullback_constSmooth]
+  let := D.strongDual𝔪DistribMulAction
+  let := D.repDistribMulAction
+  have := D.contMDiffSMul_strongDual𝔪_prod
+  rw [← mpullback_fiberEquivStrongDual𝔪_localModelForm,
+    SmoothForm.mpullback_mpullback_of_comp_eq _ _ D.contMDiff_fiberEquivStrongDual𝔪
+      (ContMDiffSMul.contMDiff_const_smul (I := 𝓘(ℝ, F)) k)
+      (funext fun p ↦ D.fiberEquivStrongDual𝔪_smul k p),
+    D.mpullback_smul_localModelForm k]
 
 /-- The two-form of the local model on `G × (A × V)` is invariant under the action
 `(g, p) ↦ (g * k⁻¹, k • p)` of `k ∈ K`: the covectors `ν` are equivariant (`covector_smul`), and
