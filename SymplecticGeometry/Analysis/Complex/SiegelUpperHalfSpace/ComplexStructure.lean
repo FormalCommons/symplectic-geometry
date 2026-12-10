@@ -30,6 +30,7 @@ import SymplecticGeometry.Topology.Algebra.SymplecticGroup
 import SymplecticGeometry.Topology.Algebra.GroupAction.Transitive
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Orbit
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 
 /-!
 # The Siegel upper half space and the compatible complex structures
@@ -497,12 +498,10 @@ theorem contDiffOn_complexStructureMatrix :
     ContDiffOn ℝ ∞ (complexStructureMatrix : Matrix ι ι ℂ → Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
       {Z : Matrix ι ι ℂ | IsUnit (Z.map Complex.im).det} := by
   intro Z hZ
-  have hre : ContDiff ℝ ∞ fun Z : Matrix ι ι ℂ ↦ Z.map Complex.re :=
-    (LinearMap.toContinuousLinearMap
-      (Complex.reLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
-  have him : ContDiff ℝ ∞ fun Z : Matrix ι ι ℂ ↦ Z.map Complex.im :=
-    (LinearMap.toContinuousLinearMap
-      (Complex.imLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ)).contDiff
+  have hre : ContDiff ℝ ∞ fun Z : Matrix ι ι ℂ ↦ Z.map Complex.re := by
+    simpa only [coe_reCLM] using (Matrix.reCLM : Matrix ι ι ℂ →L[ℝ] Matrix ι ι ℝ).contDiff
+  have him : ContDiff ℝ ∞ fun Z : Matrix ι ι ℂ ↦ Z.map Complex.im := by
+    simpa only [coe_imCLM] using (Matrix.imCLM : Matrix ι ι ℂ →L[ℝ] Matrix ι ι ℝ).contDiff
   have hinv : ContDiffAt ℝ ∞ (fun W : Matrix ι ι ℂ ↦ (W.map Complex.im)⁻¹) Z := by
     simpa only [nonsing_inv_eq_ringInverse] using
       him.contDiffAt.inverse ((isUnit_iff_isUnit_det _).2 hZ)
@@ -522,9 +521,8 @@ theorem contDiffOn_complexStructureMatrix :
 /-- The real linear map `dZ ↦ !![Ẏ, Ẋ; 0, 0]` from complex matrices `dZ = Ẋ + iẎ` to real block
 matrices: the derivative of `Z ↦ !![Y, X; 0, 1]`. -/
 def imReBlocks : Matrix ι ι ℂ →L[ℝ] Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
-  LinearMap.toContinuousLinearMap <| (fromBlocksLinearEquiv ℝ).toLinearMap ∘ₗ
-    (((Complex.imLm.mapMatrix : Matrix ι ι ℂ →ₗ[ℝ] Matrix ι ι ℝ).prod
-      Complex.reLm.mapMatrix).prod 0)
+  (LinearMap.toContinuousLinearMap (fromBlocksLinearEquiv ℝ).toLinearMap).comp
+    ((Matrix.imCLM.prod Matrix.reCLM).prod 0)
 
 /-- The value of `imReBlocks`: `!![Im W, Re W; 0, 0]`. -/
 theorem imReBlocks_apply (W : Matrix ι ι ℂ) :

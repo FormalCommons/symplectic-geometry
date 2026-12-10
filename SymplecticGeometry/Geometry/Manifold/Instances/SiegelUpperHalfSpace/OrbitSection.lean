@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Analysis.Matrix.Sqrt
+import SymplecticGeometry.Topology.Algebra.Matrix.Complex
 import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
@@ -125,20 +126,18 @@ private theorem contDiffOn_orbitSectionMatrix :
     ContDiffOn ℝ ∞ (fun Z : Matrix (Fin g) (Fin g) ℂ ↦
       fromBlocks (CFC.sqrt (Z.map Complex.im)) (Z.map Complex.re * (CFC.sqrt (Z.map Complex.im))⁻¹)
         0 (CFC.sqrt (Z.map Complex.im))⁻¹) {Z | (Z.map Complex.im).PosDef} := by
-  let re : Matrix (Fin g) (Fin g) ℂ →L[ℝ] Matrix (Fin g) (Fin g) ℝ :=
-    LinearMap.toContinuousLinearMap Complex.reLm.mapMatrix
-  let im : Matrix (Fin g) (Fin g) ℂ →L[ℝ] Matrix (Fin g) (Fin g) ℝ :=
-    LinearMap.toContinuousLinearMap Complex.imLm.mapMatrix
+  have him : ContDiff ℝ ∞ fun Z : Matrix (Fin g) (Fin g) ℂ ↦ Z.map Complex.im :=
+    coe_imCLM (m := Fin g) (n := Fin g) ▸ ContinuousLinearMap.contDiff _
   have hC : ContDiffOn ℝ ∞ (fun Z : Matrix (Fin g) (Fin g) ℂ ↦ CFC.sqrt (Z.map Complex.im))
       {Z | (Z.map Complex.im).PosDef} :=
-    contDiffOn_sqrt_linftyOp.comp im.contDiff.contDiffOn fun _ hZ ↦ hZ
+    contDiffOn_sqrt_linftyOp.comp him.contDiffOn fun _ hZ ↦ hZ
   have hCinv : ContDiffOn ℝ ∞ (fun Z : Matrix (Fin g) (Fin g) ℂ ↦ (CFC.sqrt (Z.map Complex.im))⁻¹)
       {Z | (Z.map Complex.im).PosDef} :=
     contDiffOn_linftyOp_iff.2 <| ContDiffOn.matrix_inv_apply (contDiffOn_linftyOp_iff.1 hC)
       fun _ hZ ↦ (PosDef.isUnit_det_sqrt hZ).ne_zero
   have hX : ContDiffOn ℝ ∞ (fun Z : Matrix (Fin g) (Fin g) ℂ ↦ Z.map Complex.re)
       {Z | (Z.map Complex.im).PosDef} :=
-    re.contDiff.contDiffOn
+    (coe_reCLM (m := Fin g) (n := Fin g) ▸ ContinuousLinearMap.contDiff _).contDiffOn
   have hXC := hX.mul hCinv
   refine contDiffOn_linftyOp_iff.2 ?_
   rintro (i | i) (j | j)

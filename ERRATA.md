@@ -146,29 +146,6 @@ Each entry has this form:
   the plan links under the milestone.
 - **Issue:** #16155, #16278.
 
-### Lagrangian Grassmannian and U(n)/O(n) only as topological spaces
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Lagrangian frames and
-  the Lagrangian Grassmannian*, third item.
-- **Difference:** the plan writes $\mathcal{L}(n)\cong\mathrm{U}(n)/\mathrm{O}(n)$
-  next to the claim that $\mathcal{L}(n)$ is a manifold, without saying in
-  which category the identification holds; it can be read as a bijection, a
-  homeomorphism or a diffeomorphism of manifolds. The milestone
-  `lagrangianGrassmannian_properties`
-  (`Geometry/Manifold/Instances/LagrangianGrassmannian.lean`) proves a
-  homeomorphism, `LagrangianGrassmannian.quotientHomeomorph`
-  (`Topology/Grassmannian/Lagrangian/Quotient.lean`), which sends the coset
-  of `U` to `unitaryFrame U`, the image of the horizontal subspace under `U`,
-  and separately a smooth structure on `ℒ ι`
-  modelled on the symmetric matrices. It puts no smooth structure on the
-  quotient and does not prove the homeomorphism smooth, so under the
-  diffeomorphism reading it says less. #16224 proposes to prove the
-  diffeomorphism, with Tau Ceti's smooth structure on the quotient of a Lie
-  group by a closed subgroup.
-- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
-- **Issue:** #16153.
-
 ### Maslov indices along a splitting are paired with the boundary class
 
 - **Kind:** `difference`.
@@ -303,6 +280,37 @@ Each entry has this form:
 ## atlas/symplectic-manifolds.md
 
 **Sources not read:** McDuffSalamon2017.
+
+### Contact Hamiltonian flows are rescaled over all real times
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-manifolds.md`, *Contact vector fields and
+  contact Hamiltonians*, the clause on the flow of a smooth family $H_t$.
+- **Difference:** the page states
+  $\phi_t^*\alpha=\exp\bigl(\int_0^tR(H_s)\circ\phi_s\,ds\bigr)\alpha$
+  wherever the flow from the identity is defined, and does not say over
+  which times the family $H_t$ is given; the plan's other families, such as
+  that of *Gray stability*, are over $[0,1]$. The library states the clause
+  for a family over all of `ℝ`, a function `f : ℝ → M → ℝ` smooth on
+  `ℝ × M`, with the maximal flow `TauCeti.timeDependentFlowOf` of the fields
+  $X_{f_t}$ on its domain `TauCeti.timeDependentFlowDomain`
+  (`TauCeti.SmoothForm.IsContactForm.contactVectorFields_correspondence`,
+  from Tau Ceti's
+  `TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField`),
+  because the library's isotopies over $[0,1]$, Tau Ceti's
+  `TauCeti.Diffeotopy`, are defined at every time and point, and cannot
+  express a flow that exists only on part of $[0,1]\times M$. If the
+  plan's $H_t$ is a family over `ℝ`, the library's clause is the plan's.
+  If it is a family over $[0,1]$ only, the library states nothing about
+  it directly: such a family first has to be extended to a smooth family
+  over `ℝ`, by
+  `SymplecticGeometry.timeExtend` (smooth by `ContMDiff.timeExtend`), and
+  the clause is then about the flow of that extension at times in $[0,1]$;
+  the library defines no flow of a family over $[0,1]$ to compare it with.
+  The plan's wording admits both readings.
+- **Compared with:** the plan alone; McDuffSalamon2017, whose discussion of
+  contact flows on p. 132 the page cites, was not read.
+- **Issue:** #16203.
 
 ### The isotropic neighbourhood theorem reads the normal isomorphism through a lift
 
@@ -618,11 +626,11 @@ Each entry has this form:
   reading. It does not prove the signature theorem.
   `signature_surface` (`Hypersurface/Surface.lean`, namespace
   `SymplecticGeometry.SmoothProjectiveHypersurface`) assumes that identity
-  for the given surface (hypothesis `hsignature`), derives the formula for
-  $\sigma$ from it, and those for $b^\pm$ with the relation $b^++b^-=b_2$,
-  which it proves. It also assumes `d ≠ 0` for all three conclusions,
-  though only those for $b^\pm$ need it (see *Hypersurfaces of degree zero
-  are empty*); #16332 proposes dropping it from the formula for $\sigma$.
+  for the given surface (hypothesis `hsignature`) and derives the formula
+  for $\sigma$ from it, in every degree. `sigPos_sigNeg_surface` (same
+  file) assumes it too, and derives those for $b^\pm$ with the relation
+  $b^++b^-=b_2$, which it proves, for `d ≠ 0` (see *Hypersurfaces of
+  degree zero are empty*).
   The Chern classes, $\chi$ and $b_2$ are proved without the
   hypothesis. A proof of the signature theorem would need cobordism or
   index theory; `DESIGN.md` records the choice under *Departures from the
@@ -647,15 +655,13 @@ Each entry has this form:
   $\chi=d^3-4d^2+6d$ and $\sigma=\tfrac13(4-d^2)d$ do hold for $d=0$, all
   being zero.
 - **Fix:** the library assumes `d ≠ 0` in `bettiNumber_two_surface`,
-  `signature_surface` (`Hypersurface/Surface.lean`),
+  `sigPos_sigNeg_surface` (`Hypersurface/Surface.lean`),
   `bettiNumber_two_threefold`, `bettiNumber_four_threefold`,
   `bettiNumber_three_threefold` (`Hypersurface/Threefold.lean`) and
   `two_mul_surfaceGenus` (`Hypersurface/PlaneCurve.lean`), all in the
   namespace `SymplecticGeometry.SmoothProjectiveHypersurface`. The Chern
-  classes and `eulerChar_surface` are stated for every `d`.
-  `signature_surface` takes `d ≠ 0` for all three of its equations,
-  although only those for $b^\pm$ need it; #16332 proposes dropping it
-  from the equation for $\sigma$. The
+  classes, `eulerChar_surface` and the formula for $\sigma$
+  (`signature_surface`) are stated for every `d`. The
   counterexamples are the Fermat hypersurfaces of degree zero, which are
   empty (`instIsEmpty` in `Hypersurface/Basic.lean`): the surface has
   $b_2=0\neq-2$ (`bettiNumber_two_fermat_zero`) and $b^+=0\neq-1$
@@ -665,44 +671,6 @@ Each entry has this form:
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
 - **Compared with:** the plan alone.
 - **Issue:** #1148.
-
-### Kähler submanifolds are stated with a vanishing Nijenhuis tensor
-
-- **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Complex submanifolds of
-  Kähler manifolds*, the claim that the Kähler property passes to
-  complex submanifolds.
-- **Difference:** in the plan, a Kähler manifold has an integrable $J$, one
-  that is constant in the charts of some atlas, and the milestone asks that
-  the restricted structure be Kähler in that sense. The milestone's theorem,
-  `TauCeti.SmoothTwoForm.Tames.complex_submanifold`
-  (`Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`), concludes
-  less: with Tau Ceti's `TauCeti.SmoothTwoForm.IsKahler`, which asks for
-  $N_J=0$ instead of integrability, it says that if $(\sigma,J)$ is closed,
-  compatible and has $N_J=0$, then the pull-back of $\sigma$ with the
-  restricted structure is too (`TauCeti.SmoothTwoForm.IsKahler.restrict`).
-  This is a gap in the theorem's statement, not a convention: the bullet
-  *Integrable and Kähler* of `DESIGN.md` keeps `IsKahler` for results whose
-  proof needs only $N_J=0$, and plans the integrability predicate for the
-  integrable case of this milestone. The library has no integrability
-  theorem in general, only in real dimension two
-  (`TauCeti.SmoothAlmostComplexStructure.isIntegrable_of_finrank_eq_two`),
-  so it cannot pass from the one notion to the other. It does prove the
-  missing part: an integrable $J$ has $N_J=0$
-  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`),
-  so a Kähler triple of the plan is an `IsKahler` pair and restricts as
-  above; and on a submanifold without boundary whose tangent spaces are
-  $J$-invariant, the restriction of an integrable $J$ is integrable
-  (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`). The
-  milestone's theorem and its docstring do not include this last result;
-  #16284 adds it to the statement, and the gap lasts until then. The rest
-  of the milestone in this part (nondegeneracy, taming, compatibility, and
-  the symplectic submanifold when the form is closed) is as the plan
-  states it.
-- **Compared with:** the plan alone, and the bullet *Integrable and
-  Kähler* and part 25 of `DESIGN.md`; McDuffSalamon2017, Exercise 4.3.5
-  (ii), was read in no copy.
-- **Issue:** #16204; #16284 completes the statement.
 
 ### Lie brackets in the Nijenhuis tensor are Mathlib's
 
@@ -726,26 +694,6 @@ Each entry has this form:
   complex-bilinear extension of `mlieBracket`, is the negative of the
   plan's complexified bracket, which does not change which fields are
   closed under it.
-- **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
-- **Issue:** #16200.
-
-### The Nijenhuis tensor is not shown to be smooth
-
-- **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Nijenhuis tensor*,
-  part 1.
-- **Difference:** the plan concludes from the $C^\infty(M)$-bilinearity and
-  the skew-symmetry of $N_J$ that it is a two-form on $M$ with values in
-  $TM$. Part 1 of
-  `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor` gives, at each
-  point $x$, a skew-symmetric continuous bilinear map `J.nijenhuis x` on
-  $T_xM$ whose value on vector fields differentiable at $x$ is the bracket
-  expression (Tau Ceti's `nijenhuis`, `nijenhuis_apply` and
-  `nijenhuis_antisymm`). This is tensoriality at each point, and
-  $C^\infty(M)$-bilinearity follows from it. Neither the library nor Tau
-  Ceti proves that $x\mapsto N_J(x)$ is a smooth section of the bundle of
-  bilinear maps $TM\times TM\to TM$, and the part's design does not plan
-  it. Issue #16283 asks for that proof; once it is done, this entry goes.
 - **Compared with:** the plan alone; McDuffSalamon2017 was read in no copy.
 - **Issue:** #16200.
 
@@ -880,30 +828,6 @@ Each entry has this form:
   mentions a connection form, so the milestone needs no translation.
 - **Compared with:** the plan alone.
 - **Issue:** #16159.
-
-### Reduced forms are unique among symplectic forms
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-group-actions.md`, *Marsden–Weinstein
-  reduction* and *Reduction at a coadjoint orbit and the shifting
-  construction*.
-- **Difference:** both milestones say that the pullback equation
-  $\pi^*\omega_{\mathrm{red}}=i^*\omega$ (at a coadjoint orbit,
-  $i^*\omega+(\mu|_Q)^*\omega_{\mathcal O}$) determines the reduced form.
-  This can be read as uniqueness among all two-forms on the quotient, or
-  only among symplectic ones. The library proves the second reading:
-  conjunct 5 of `SymplecticGeometry.symplecticReduction_zeroLevel` and
-  conjunct 3 of `SymplecticGeometry.symplecticReduction_coadjointOrbit`
-  are `∃! ω, ω.IsSymplectic ∧ …`, which excludes only a second symplectic
-  form with the equation. Conjunct 5 of the second milestone holds for every
-  two-form with the equation, but only once the product's zero level has a
-  reduced form, which that theorem does not state. The first reading holds
-  as well, since $\pi$ is a surjective submersion and pullback along it is
-  injective (Tau Ceti's
-  `TauCeti.SmoothForm.mpullback_injective_of_surjective`); #16286 proposes
-  adding it to both milestones.
-- **Compared with:** the plan alone; McDuffSalamon2017 was not read.
-- **Issue:** #16163.
 
 ### The centre of the equivariant Darboux chart is a fixed point
 
@@ -1137,7 +1061,7 @@ Each entry has this form:
 
 **Sources not read:** GotayLashofSniatyckiWeinstein1983,
 GuilleminLermanSternberg1996, McDuff1990, McDuff1994, McDuffSalamon2017,
-Sternberg1977, Thurston1976, Weinstein1978.
+Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
 
 ### Fibre integrals over compact fibres only
 
@@ -1171,6 +1095,92 @@ Sternberg1977, Thurston1976, Weinstein1978.
   `design/fiber-integration.md` (*Decisions* and *References*); the source
   itself was not read.
 - **Issue:** #16176.
+
+### Hamiltonian fibrations: independence of the lifting condition from τ
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*, as the page attributes to
+  [McDuffSalamon2017], Remark 6.5.4; and [LalondeMcDuff2005], Appendix B
+  of arXiv:math/0010275v3, the paragraph before Theorem B.2.
+- **Difference:** both sources add to the theorem that whether the flux
+  homomorphism $f_\tau$ lifts to $H^1(F;\mathbb R)$ does not depend on the
+  closed connection form $\tau$ that restricts to the fibre forms (the
+  erratum says it for the class $a=[\tau]$). The library proves the
+  characterization with "some $\tau$" in statement 3, as the milestone
+  has it (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` and
+  `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`),
+  but not that a lift for one such $\tau$ gives a lift for every other.
+  `design/hamiltonian-fibrations.md` leaves it out
+  (`Characterization.lean`), as not part of the milestone. What the
+  library has for every closed $\tau$ is that $f_\tau$ lifts exactly when
+  it vanishes on torsion classes, and exactly when the loop transgressions
+  of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
+  (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
+  with `AddMonoidHom.exists_lift_of_torsion_le_ker` and its converse
+  `AddMonoidHom.torsion_le_ker_of_lift`).
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275; for [McDuffSalamon2017], the plan's account and the
+  design, not the book.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: the characterization assumes trivial loops
+
+- **Kind:** `difference`.
+- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
+  Hamiltonian fibrations*; [LalondeMcDuff2005], Theorem B.2 (the corrected
+  Theorem 1.1 of [LalondeMcDuff2003]), Appendix B of
+  arXiv:math/0010275v3.
+- **Difference:** Theorem B.2 says, for a symplectic bundle over a
+  connected CW complex with closed symplectic fibre, that the bundle is
+  Hamiltonian if and only if (i) its restriction to the 1-skeleton has a
+  symplectic trivialization whose flux vanishes on loops with torsion
+  class in $H_1(B;\mathbb Z)$, and (ii) the fibre class extends to a class
+  of $H^2$ of the total space. It assumes no triviality along loops:
+  triviality over the 1-skeleton is part of condition (i). The library's
+  theorem, like the milestone, takes as a hypothesis that every smooth
+  1-periodic loop of $B$ has a symplectic trivialization along it
+  (`TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops`), and
+  its base is a compact manifold, the image of the compact total space.
+  The library proves neither that a Hamiltonian fibration has
+  trivializations along all loops nor that a symplectic trivialization
+  near the 1-skeleton gives them; so it does not yield Theorem B.2 where
+  that hypothesis is not known. Under the hypothesis, its statement 4 for
+  some trivialization (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`)
+  corresponds to conditions (i) and (ii) of Theorem B.2, and statement 2
+  to its conclusion.
+- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
+  of math/0010275.
+- **Issue:** #16180.
+
+### Hamiltonian fibrations: trivializations near the 1-skeleton
+
+- **Kind:** `difference`.
+- **Where:** [McDuffSalamon2017], Exercise 6.5.1, as
+  `atlas/symplectic-fibrations.md` describes it in its section on
+  Hamiltonian fibrations; `design/hamiltonian-fibrations.md`, Decision 9.
+- **Difference:** the page gives the exercise as two equivalences: a
+  symplectic trivialization over the 1-skeleton exists exactly when the
+  holonomy of every symplectic connection around every loop is
+  symplectically isotopic to the identity; and a symplectic fibration over
+  the circle with fibre $(F,\sigma)$ that is not trivial exists exactly
+  when the symplectomorphism group of $(F,\sigma)$ is not connected. The
+  design calls its Decision 9 this exercise. The library proves one
+  implication, from another hypothesis: if every smooth 1-periodic loop
+  has a symplectic trivialization along it, then a symplectic
+  trivialization exists over a path-connected open neighbourhood of the
+  image of the 1-skeleton of any triangulation
+  (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`). Under the
+  same hypothesis it shows that holonomies are symplectically isotopic to
+  the identity
+  (`TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`).
+  It does not prove that a trivialization near the 1-skeleton gives the
+  holonomy condition for loops that leave its base set, nor that the
+  holonomy condition gives a trivialization, nor the statement about
+  fibrations over the circle.
+- **Compared with:** the plan's account of the exercise, and the design;
+  not [McDuffSalamon2017].
+- **Issue:** #16180.
 
 ### Oriented 2-sphere bundles are bundles with a smooth atlas in Diff⁺(S²)
 
@@ -1271,92 +1281,6 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** the plan alone.
 - **Issue:** #16167.
 
-### Hamiltonian fibrations: independence of the lifting condition from τ
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
-  Hamiltonian fibrations*, as the page attributes to
-  [McDuffSalamon2017], Remark 6.5.4; and [LalondeMcDuff2005], Appendix B
-  of arXiv:math/0010275v3, the paragraph before Theorem B.2.
-- **Difference:** both sources add to the theorem that whether the flux
-  homomorphism $f_\tau$ lifts to $H^1(F;\mathbb R)$ does not depend on the
-  closed connection form $\tau$ that restricts to the fibre forms (the
-  erratum says it for the class $a=[\tau]$). The library proves the
-  characterization with "some $\tau$" in statement 3, as the milestone
-  has it (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae` and
-  `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`),
-  but not that a lift for one such $\tau$ gives a lift for every other.
-  `design/hamiltonian-fibrations.md` leaves it out
-  (`Characterization.lean`), as not part of the milestone. What the
-  library has for every closed $\tau$ is that $f_\tau$ lifts exactly when
-  it vanishes on torsion classes, and exactly when the loop transgressions
-  of $[\tau]$ along loops with torsion class lie in $\Gamma_\sigma$
-  (`TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`
-  with `AddMonoidHom.exists_lift_of_torsion_le_ker` and its converse
-  `AddMonoidHom.torsion_le_ker_of_lift`).
-- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
-  of math/0010275; for [McDuffSalamon2017], the plan's account and the
-  design, not the book.
-- **Issue:** #16180.
-
-### Hamiltonian fibrations: the characterization assumes trivial loops
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-fibrations.md`, *Characterization of
-  Hamiltonian fibrations*; [LalondeMcDuff2005], Theorem B.2 (the corrected
-  Theorem 1.1 of [LalondeMcDuff2003]), Appendix B of
-  arXiv:math/0010275v3.
-- **Difference:** Theorem B.2 says, for a symplectic bundle over a
-  connected CW complex with closed symplectic fibre, that the bundle is
-  Hamiltonian if and only if (i) its restriction to the 1-skeleton has a
-  symplectic trivialization whose flux vanishes on loops with torsion
-  class in $H_1(B;\mathbb Z)$, and (ii) the fibre class extends to a class
-  of $H^2$ of the total space. It assumes no triviality along loops:
-  triviality over the 1-skeleton is part of condition (i). The library's
-  theorem, like the milestone, takes as a hypothesis that every smooth
-  1-periodic loop of $B$ has a symplectic trivialization along it
-  (`TauCeti.MapFiber.Atlas.HasSymplecticTrivializationsAlongLoops`), and
-  its base is a compact manifold, the image of the compact total space.
-  The library proves neither that a Hamiltonian fibration has
-  trivializations along all loops nor that a symplectic trivialization
-  near the 1-skeleton gives them; so it does not yield Theorem B.2 where
-  that hypothesis is not known. Under the hypothesis, its statement 4 for
-  some trivialization (`TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_triangulation`)
-  corresponds to conditions (i) and (ii) of Theorem B.2, and statement 2
-  to its conclusion.
-- **Compared with:** [LalondeMcDuff2005], in Appendix B of arXiv version 3
-  of math/0010275.
-- **Issue:** #16180.
-
-### Hamiltonian fibrations: trivializations near the 1-skeleton
-
-- **Kind:** `difference`.
-- **Where:** [McDuffSalamon2017], Exercise 6.5.1, as
-  `atlas/symplectic-fibrations.md` describes it in its section on
-  Hamiltonian fibrations; `design/hamiltonian-fibrations.md`, Decision 9.
-- **Difference:** the page gives the exercise as two equivalences: a
-  symplectic trivialization over the 1-skeleton exists exactly when the
-  holonomy of every symplectic connection around every loop is
-  symplectically isotopic to the identity; and a symplectic fibration over
-  the circle with fibre $(F,\sigma)$ that is not trivial exists exactly
-  when the symplectomorphism group of $(F,\sigma)$ is not connected. The
-  design calls its Decision 9 this exercise. The library proves one
-  implication, from another hypothesis: if every smooth 1-periodic loop
-  has a symplectic trivialization along it, then a symplectic
-  trivialization exists over a path-connected open neighbourhood of the
-  image of the 1-skeleton of any triangulation
-  (`TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`). Under the
-  same hypothesis it shows that holonomies are symplectically isotopic to
-  the identity
-  (`TauCeti.IsEhresmannConnection.IsSymplectic.parallelTransportInDiffeomorph_mem_isotopyStabilizer`).
-  It does not prove that a trivialization near the 1-skeleton gives the
-  holonomy condition for loops that leave its base set, nor that the
-  holonomy condition gives a trivialization, nor the statement about
-  fibrations over the circle.
-- **Compared with:** the plan's account of the exercise, and the design;
-  not [McDuffSalamon2017].
-- **Issue:** #16180.
-
 ### The coefficients on the nontrivial 2-sphere bundle are integrals over two sections
 
 - **Kind:** `difference`.
@@ -1427,6 +1351,97 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Issue:** #16177.
 
 ## atlas/constructing-symplectic-manifolds.md
+
+### Asymptotic holomorphy is measured by jets in rescaled charts
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, the definition of
+  asymptotically holomorphic sequences before *Asymptotically holomorphic
+  peak sections*, and through it that milestone, *Global uniform
+  transversality of asymptotically holomorphic sections* and *Lefschetz
+  connectivity of asymptotically holomorphic hypersurfaces*; Auroux
+  [Auroux2002], Definition 1.
+- **Difference:** Auroux, and the plan after him, call a sequence $s_k$
+  asymptotically holomorphic when the covariant derivatives
+  $\nabla^ps_k$ of every order are bounded, in the metric $g_k$, by
+  constants $C_p$ that do not depend on $k$, and those of $\bar\partial s_k$
+  by $C_pk^{-1/2}$. The library's
+  `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/Basic.lean`) takes a
+  family `D` of rescaled unitary charts and frames as a parameter, and asks,
+  for all large $k$ and every centre $x$, that the reading of $s_k$ in the
+  chart and frame of `D` at $x$, and its $\bar\partial$ reading, be smooth
+  at the centre, and that the norms of their iterated derivatives at the
+  centre, up to each order $r$ (`jetNorm`, `dbarJetNorm` in
+  `Reading.lean`), be at most $C_r$ and $C_rk^{-1/2}$. The design
+  (`design/asymptotically-holomorphic-sections.md`, *How the
+  $k$-dependent estimates are written*) chose this because neither Tau
+  Ceti nor Mathlib has connections on $L^{\otimes k}\otimes T^*M^{\otimes r}$,
+  and argues that the bounds on covariant derivatives follow from the jet
+  bounds through the chart changes. The library proves only part of that.
+  At the centre of each chart it proves equalities, not only bounds: the
+  rescaled norms of $\partial s_k$ and $\bar\partial s_k$ at $x$ are the
+  norms at $0$ of the model $\partial$ of the reading and of the
+  $\bar\partial$ reading
+  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`,
+  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_eq` in
+  `Basic.lean`), $\|s_k(x)\|$ is the jet norm of order $0$
+  (`RescaledUnitaryCharts.jetNorm_zero`), and the norm of the
+  $\bar\partial$ reading at $0$ is the $\bar\partial$ jet norm of order $0$
+  (`RescaledUnitaryCharts.dbarJetNorm_zero`, both in `Reading.lean`). So the
+  two notions agree, up to constants, on the bounds of $s_k$ and
+  $\nabla s_k$ and of $\bar\partial s_k$ itself, in both directions. From
+  these the library derives the bound of order $0$ on $\bar\partial s_k$
+  in the rescaled metric, uniformly in the point
+  (`RescaledUnitaryCharts.exists_norm_zeroOnePart_powerConnection_le`,
+  `RescaledUnitaryCharts.exists_rpow_mul_norm_zeroOnePart_powerConnection_le`),
+  and bounds by the $1$-jet norm of the rescaled $\partial s_k$ and
+  $\bar\partial s_k$ at the centre
+  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`,
+  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm`).
+  It compares no derivatives of higher order, in either direction, and
+  does not compare the notions for two chart families `D` and `D'`. So
+  `exists_peakSection_estimates`,
+  `exists_isUniformlyTransverse` and
+  `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` state
+  the milestones for a notion that is shown to agree with the source's
+  only at these low orders,
+  and their Gaussian bounds are bounds on these jets. The hypersurface
+  theorem `exists_symplecticHypersurface` mentions no chart and is not
+  affected. The estimates use explicit constants and "for all large $k$"
+  (`Filter.atTop`), as the plan's do, and no `Asymptotics.IsBigO`.
+- **Compared with:** [Auroux2002], Definition 1 and Theorem 1, in the arXiv
+  copy (math/0204286v1); [Auroux1997], Proposition 2, in the author's copy
+  that `references.bib` links; and the plan.
+- **Issue:** #16187.
+
+### Auroux's avoidance estimate is proved for maps to ℂⁿ⁺¹ only
+
+- **Kind:** `difference`.
+- **Where:** Auroux [Auroux2000], Proposition 2, which
+  `atlas/constructing-symplectic-manifolds.md` cites for *Local quantitative
+  transversality for approximately holomorphic functions*.
+- **Difference:** Auroux's proposition takes maps $f$ from the ball of
+  radius $\frac{11}{10}$ in $\mathbb C^n$ to $\mathbb C^m$ for every $m>n$,
+  with $|f|\le1$, $|\bar\partial f|\le\eta$ and
+  $|\nabla\bar\partial f|\le\eta$, for every $\delta$ with
+  $0<\delta<\frac12$ and $\eta=\delta\log(\delta^{-1})^{-p}$; it gives a
+  $w$ with $|w|\le\delta$ and $|f-w|\ge\eta$ on the unit ball, and the same
+  for one-parameter families, with $w_t$ continuous in $t$. The library's
+  forms in `Analysis/Complex/Avoidance.lean` (`exists_infDist_image_ge`,
+  `exists_infDist_iUnion_image_ge`,
+  `exists_norm_le_lt_infDist_image_of_norm_le`,
+  `exists_norm_le_lt_infDist_iUnion_image_of_norm_le`) have $m=n+1$ only,
+  and hold for $\delta$ below some $\delta_0$ that the proof does not
+  make explicit; there is no version for families. They need less of the
+  maps (`C¹`, with a sup bound on $\bar\partial$ and none on its
+  derivative) and also treat finitely many maps at once. The case $m>n+1$
+  follows from $m=n+1$ by keeping $n+1$ of the coordinates, as Auroux
+  notes, but the library does not state it; no part of the library needs
+  it or the families.
+- **Compared with:** [Auroux2000], Proposition 2 and the start of its proof
+  in §2.3, in the author's copy that `references.bib` links.
+- **Issue:** #16187.
 
 ### Cieliebak–Eliashberg's Lemma 12.7 (i) with one constant on both ends
 
@@ -1528,6 +1543,132 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
   `references.bib`.
 - **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Proposition 13.12 with a new almost complex structure and without its diffeotopy
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §13.3, Proposition 13.12 and its
+  proof, from which the book proves Theorem 13.4 and, through it,
+  Theorem 13.5; for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the proposition assumes what Theorem 13.4 does: a
+  Weinstein cobordism $(W,\omega,X,\varphi)$ with an integrable complex
+  structure $J$ on all of $W$, such that near $\partial_-W$ the function
+  $\varphi$ is $J$-convex and the structure is $W(J,\varphi)$, and such
+  that $J$ is homotopic rel $\partial_-W$ to an almost complex structure
+  compatible with $\omega$. It gives a Weinstein homotopy
+  $(\omega_t, X_t, \varphi_t)$ and a regular value $c$ of $\varphi_1$
+  with (i) the homotopy starts at the given structure and agrees with it
+  near $\partial_-W$ and up to scaling near $\partial_+W$; (ii)
+  $\varphi_1$ is $J$-convex on $\{\varphi_1 \le c\}$, where the end
+  structure is $W(J,\varphi_1)$ for the given $J$; (iii) $\varphi_1$ has
+  no critical point in $\{\varphi_1 \ge c\}$; (iv)
+  $\varphi_t = \varphi\circ f_t$ for a diffeotopy $f_t$ fixed near
+  $\partial W$ with $f_0 = \mathrm{id}$. The module docstring of
+  `Geometry/Symplectic/Weinstein/Stein/Handle.lean` presents
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`
+  as the outcome of the library's proof of Proposition 13.12, which
+  follows the proof of Theorem 13.6 for a point instead. It crosses one
+  nondegenerate critical point `p` on a manifold without boundary,
+  starting from a structure that is Stein for an almost complex `J` only
+  on an open set around `{f ≤ l}`, and its end (`SteinSublevelStep`) is
+  the Stein structure of its function on an open set around `{f ≤ m}`
+  for a new almost complex structure `J'`, equal to `J` near `{f ≤ a}`.
+  So (ii) holds for `J'` and not for a given integrable structure on the
+  whole manifold: the setting is that of Theorems 13.5 and 13.6, where
+  the complex structure is built along the way, and the two statements
+  are not comparable. Conclusion (i) holds in the form of the fields
+  `ωt_apply_of_mem`, `Xt_apply_of_mem`, `ft_apply_of_mem` (fixed near
+  `{f ≤ a}`) and `ωt_apply_of_le`, `Xt_apply_of_le`, `ft_apply_of_le`
+  (above the level `c''` the function and the field are fixed and the
+  form is `exp (μ t) • σ`), and (iii) in the form of
+  `SteinSublevelStep.exists_pos_forall_mem_Ioo_preimage_Iic_subset`: at
+  and above a level just above `ρ 1`, the critical points of `ft 1` are
+  those of `f` above `b`.
+  Conclusion (iv) is neither stated nor planned by the design: a step
+  gives instead that no function `ft t` has a critical point that `f`
+  does not have, that each maps the band `{a < f ≤ c''}` into
+  `Ioc a c''`, and that `{ft t ≤ ρ t} = {f ≤ m}` along a smooth path `ρ`
+  of regular values. In §13.3 the book uses (iv) to derive Theorem 13.4,
+  which the library does not state; how the end function differs from
+  the book's fixed one is in *Cieliebak–Eliashberg's Theorem 13.9
+  without its fixed function*.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §13.2, Theorems 13.4–13.6 and the proof
+  of Theorem 13.5; §13.3, Proposition 13.12 and its proof, and the proofs
+  of Theorems 13.4 and 13.6.
+- **Issue:** #16360.
+
+### Cieliebak–Eliashberg's Proposition 8.12 without C⁰-smallness
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §8.3, Proposition 8.12 and
+  Remark 8.13, used in a parametric form in Step 1 of the proof of
+  Theorem 13.6, for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the proposition takes an almost complex manifold
+  $(W,J)$ of dimension $2n$ with compact boundary $\partial_-W$, near
+  which $J$ is integrable, and an embedded totally real $k$-disc
+  $\Delta$, $k \le n$, attached transversely to $\partial_-W$ along
+  $\partial\Delta$. It gives a $C^0$-small perturbation $\tilde J$ of $J$
+  that is integrable near $\partial_-W \cup \Delta$, equals $J$ near
+  $\partial_-W$ and outside a neighbourhood of $\Delta$, and for which
+  $\Delta$ is totally real; Remark 8.13 adds a parametric version.
+  `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc`
+  and `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`
+  (`Geometry/Manifold/Complex/TotallyReal/DiscNeighborhood.lean`; *The
+  integrable structure across one handle* in `design/stein-weinstein.md`)
+  work on a manifold without boundary, with a closed set `W` inside an
+  open set where `J` is integrable in place of the collar of
+  $\partial_-W$, and with a smooth injective immersion `ι` of a ball of
+  radius greater than `1` whose tangent images are totally real, with no
+  condition of attachment. They give `J'` equal to `J` off a compact set
+  `Z` disjoint from `W`, integrable on an open set around `W` and the
+  image of the closed unit ball, along which `ι` stays totally real; the
+  second also gives that a two-form that tames `J` along that image
+  tames `J'` near it, which is the form that the library's proof of
+  Proposition 13.12 uses. Neither says that `J'` is $C^0$-close to `J`,
+  nor puts `Z` inside a prescribed neighbourhood of the disc, and there
+  is no parametric version (see *Cieliebak–Eliashberg's Theorem 13.6
+  only for a point*).
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §8.3, Proposition 8.12, its proof and
+  Remark 8.13; §13.3, Step 1 of the proof of Theorem 13.6.
+- **Issue:** #16360.
+
+### Cieliebak–Eliashberg's Theorem 13.6 only for a point
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], §13.2, Theorem 13.6, for
+  *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem takes a family of Weinstein cobordism
+  structures $(W,\omega_u,X_u,\varphi)$, $u \in D^k$, $k \ge 0$, with one
+  Morse function $\varphi$, Stein near $\partial_-W$ for every $u$ and on
+  all of $W$ for $u \in \partial D^k$. After a target reparametrization
+  of $\varphi$ it gives Stein structures $(J_u,\varphi)$ extending the
+  given ones near $\partial_-W$ and for $u \in \partial D^k$, and a
+  homotopy with fixed function from $W(J_u,\varphi)$ to the given family,
+  fixed near $\partial_-W$ and for $u \in \partial D^k$; Corollary 13.7,
+  a weak homotopy equivalence, follows from it, and is equivalent to it
+  without the condition near $\partial_-W$. The library proves no case
+  of Theorem 13.6, nor of Theorem 13.5, as the book states them. It
+  proves a step across one critical level, on a manifold without
+  boundary, that follows the book's proof with a point as parameter
+  space but ends Stein for a new almost complex structure and moves the
+  function
+  (`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel`,
+  `Geometry/Symplectic/Weinstein/Stein/Handle.lean`, whose module
+  docstring credits Theorem 13.6), and from it the result for a whole
+  manifold that *Cieliebak–Eliashberg's Theorem 13.9 without its fixed
+  function* describes. `design/stein-weinstein.md` plans no family
+  version, nor the parametric forms of Proposition 8.12, Lemma 8.7,
+  Proposition 12.14 and Theorem 8.5 that the book's proof uses. The
+  milestone needs only a point.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at
+  the `url` of `references.bib`: §13.2, Theorems 13.5 and 13.6 and
+  Corollary 13.7; §13.3, the proof of Theorem 13.6.
+- **Issue:** #16360.
 
 ### Cieliebak–Eliashberg's Theorem 13.9 without its fixed function
 
@@ -1667,6 +1808,31 @@ Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib`.
 - **Issue:** #16106.
 
+### Donaldson's hypersurfaces on connected manifolds of dimension at least four
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  symplectic hypersurface theorem*; Giroux [Giroux2017], Theorem 0, which
+  the page lists among its sources.
+- **Difference:** Giroux states Donaldson's theorem for every closed
+  manifold $V$ with a symplectic form with integral periods: for all large
+  $k$ there is a symplectic submanifold of codimension two, Poincaré dual
+  to $k[\omega]$, whose inclusion is $(n-1)$-connected, with
+  $2n=\dim V$. He asks neither that $V$ be connected nor that $n\ge2$, and
+  does not claim that the submanifold is connected. The plan's milestone
+  assumes both, and also asserts that $Z_k$ is connected, and
+  `exists_symplecticHypersurface`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/Hypersurface.lean`) has
+  the plan's hypotheses (`ConnectedSpace M`, dimension $2(n+2)$). So for a
+  surface, or a manifold that is not connected, the library states no
+  hypersurface theorem, although the results it is assembled from up to
+  `exists_isUniformlyTransverse` hold on every closed manifold. The library
+  takes any integral lift of $[\omega]$, which includes Giroux's integral
+  periods.
+- **Compared with:** [Giroux2017], Theorem 0, in the arXiv copy
+  (1803.05929); and the plan.
+- **Issue:** #16187.
+
 ### Giroux's Corollary 18 without the Morse property
 
 - **Kind:** `difference`.
@@ -1730,8 +1896,9 @@ Sternberg1977, Thurston1976, Weinstein1978.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
-- **Issue:** #16192.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
 
@@ -1842,9 +2009,10 @@ Sternberg1977, Thurston1976, Weinstein1978.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1.
-- **Issue:** #16192; #16349 for the other places that still call the
-  library's correction Giroux's Lemma 7.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib`.
+- **Issue:** #16192, #16242; #16349 for the other places that still call
+  the library's correction Giroux's Lemma 7.
 
 ### Giroux's Proposition 5 only for zero sets of sections
 
@@ -1902,6 +2070,37 @@ Sternberg1977, Thurston1976, Weinstein1978.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1; [Auroux1997]
   only through Giroux's citation of it.
 - **Issue:** #16192.
+
+### Giroux's standard disc bundle in a radial coordinate
+
+- **Kind:** `error`.
+- **Where:** [Giroux2017], Section A, the description of a standard
+  symplectic disc bundle before Corollary 8, in the published version
+  (p. 375), used through Corollary 8 and Corollary 4 for *Stein and
+  Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Error:** the disc bundle is the part $s\le 1$ of the symplectization
+  of the circle bundle $K$, with the form $d(s\alpha)$, with each circle of
+  $K=\{s=1\}$ collapsed to a point, and the published text gives the
+  fibres polar coordinates $(r,\theta)$ in which $1-r$ is the
+  symplectization coordinate $s$. With that smooth structure the form is
+  not smooth at the zero section: on a fibre, where $\alpha$ restricts to
+  $d\theta/2\pi$, it is $-dr\wedge d\theta/2\pi$, that is
+  $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates $x+iy=re^{i\theta}$,
+  which is unbounded as $r\to 0$. The fibres still have area $1$. With
+  $1-r^2$ in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which
+  is smooth. arXiv:1803.05929v1 has no such sentence.
+- **Fix:** the library's disc bundle is `discBundleOpens` with
+  `modelForm` (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on
+  the line bundle with its linear fibre coordinate; its primitive off the
+  zero section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$,
+  which is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
+  `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
+  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this
+  disc bundle.
+- **Compared with:** [Giroux2017], in the published version at the `url`
+  of `references.bib` and in arXiv:1803.05929v1.
+- **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
@@ -2022,6 +2221,46 @@ Sternberg1977, Thurston1976, Weinstein1978.
   `references.bib` gives no free one.
 - **Issue:** #16183, #16280.
 
+### Local quantitative transversality for small δ only
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Local
+  quantitative transversality for approximately holomorphic functions*;
+  Auroux [Auroux2002], Proposition 3.
+- **Difference:** Auroux's proposition holds for every $\delta$ with
+  $0<\delta<\frac14$, with an exponent $p'$ that depends only on $n$, for
+  $f$ with $|f|_{C^1}\le1$ and $|\bar\partial f|_{C^2}\le\eta$, and its
+  conclusion is that $f_w$ is $\eta$-transverse to $0$ on the unit ball:
+  where $|f_w|<\eta$, the derivative $\nabla f_w$ is onto and has a right
+  inverse of norm less than $\eta^{-1}$. The plan asks for the estimate
+  only for all sufficiently small $\delta$, and the
+  library's `exists_norm_le_max_ge_of_dbar_le`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/LocalTransversality.lean`)
+  proves it, as the plan has it, for $\delta$ below some $\delta_0$ that it
+  does not make explicit. Its conclusion
+  $\epsilon\le\max(|f_w|,|\partial f_w|)$ gives no right inverse at all:
+  where $|f_w|<\epsilon$ it gives $|\partial f_w|\ge\epsilon$, while the
+  hypothesis allows $|\bar\partial f_w|=|\bar\partial f|$ up to $\epsilon$,
+  so the lower bound $|\partial f_w|-|\bar\partial f_w|$ on the smallest
+  singular value of $df_w$ can be $0$. The
+  plan notes that the two forms agree only after $\eta$ is made smaller;
+  the library does not prove that step. The theorem also assumes that $f$
+  is $C^2$ on the open ball of radius $\frac{11}{10}$. Auroux's hypotheses
+  give this only through the regularity of $\bar\partial$, a step the
+  library does not prove. The plan's milestone asks only that $f$ have
+  $C^1$ norm at most $1$ and that $\bar\partial f$ be bounded in $C^2$. It can
+  be read for every such $f$, which the theorem reaches only through that
+  regularity step. It can
+  also be read for $f$ the reading of a smooth section in a chart, as in
+  its use for global transversality, and that is covered. The experts may
+  decide which reading was meant. The theorem bounds $\bar\partial f$ in
+  $C^1$ only, and it allows any bound $A$ in
+  place of $1$, with $p$ depending on $A$ and $n$.
+- **Compared with:** [Auroux2002], Proposition 3 and the definition of
+  $\eta$-transversality before Theorem 1, in the arXiv copy
+  (math/0204286v1); and the plan.
+- **Issue:** #16187.
+
 ### McDuff–Salamon's induction on the dimension of the core is not used
 
 - **Kind:** `difference`.
@@ -2051,6 +2290,25 @@ Sternberg1977, Thurston1976, Weinstein1978.
   (`design/symplectic-h-principle.md`, the section on `HandleCore.lean`);
   McDuffSalamon2017 was not read.
 - **Issue:** #16186.
+
+### Peak sections are bounded below on a ball of unspecified radius
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Asymptotically
+  holomorphic peak sections*; Auroux [Auroux2002], Lemma 2.
+- **Difference:** Auroux's lemma bounds the norm of the section
+  $s^{\mathrm{ref}}_{k,x}$ below by a universal constant on the ball of
+  $g_k$-radius $1$ about $x$. The plan asks for such a bound on a ball of
+  some fixed positive radius, and `exists_peakSection_estimates`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/PeakSection.lean`) gives
+  the bound $e^{-1/4}$ for rescaled distances less than some $R>0$ that
+  it does not make explicit, with the rescaled distance
+  $\sqrt{2\pi k}\,d_g$, which is the distance of Auroux's $g_k$. Its
+  Gaussian bounds hold for derivatives of every order, where Auroux's
+  lemma has order two, and it also treats the sections $z_jp_{k,x}$.
+- **Compared with:** [Auroux2002], Lemma 2, in the arXiv copy
+  (math/0204286v1); and the plan.
+- **Issue:** #16187.
 
 ### Sign of the canonical class term in the genus of the regular fibres
 
@@ -2183,6 +2441,40 @@ Sternberg1977, Thurston1976, Weinstein1978.
   $e$ in [McDuffSalamon2017], p. 311, and of (7.1.30); the book was read in
   no copy, since `references.bib` gives no free one.
 - **Issue:** #8166.
+
+### Sign of the integral lift in Donaldson's hypersurface theorem
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  symplectic hypersurface theorem* and the choice of the line bundle in the
+  proof that follows it.
+- **Difference:** a sign convention. The page takes a Hermitian line bundle
+  $L$ with $c_1(L)=a$, for the integral lift $a$ of $[\omega]$, and a
+  connection of curvature $-2\pi i\omega$, and gets $[Z_k]=\mathrm{PD}(ka)$.
+  The library keeps the curvature: `exists_prequantumLineBundle`
+  (`Geometry/Symplectic/AsymptoticallyHolomorphic/LineBundle.lean`) gives
+  a connection of curvature $-2\pi i\omega$, but its bundle has Euler class
+  `complexEulerClass L = -a`, and `exists_symplecticHypersurface`
+  (`Hypersurface.lean`) states $i_*[Z]=(-k\,a)\frown[M]$, for the
+  fundamental classes of `toHomologicalOrientation` of the symplectic
+  orientations. The reason is how de Rham classes pair with
+  homology: an integral lift is taken through `TauCeti.deRhamHom`, which
+  pairs with the fundamental class of a closed oriented surface as minus
+  the integral
+  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`),
+  so that $-a$ is the lift of $[\omega]$ for the usual pairing, and the
+  Euler class of $L$, which is its usual first Chern class, is $-a$
+  (`SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg`). The
+  library's statement is the page's for the lift $-a$. How the
+  fundamental classes of `toHomologicalOrientation` compare with
+  integration in higher dimensions is not fixed in the library, as the
+  docstring of `exists_symplecticHypersurface` says. The zero-set
+  criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`
+  involves no lift and has the page's class, with $c_1(L)$ read as the
+  Euler class. The entries above on Lefschetz pencils use the same sign.
+- **Compared with:** the plan alone; [McDuffSalamon2017] and
+  [Donaldson1996] were not read.
+- **Issue:** #16187.
 
 ### The handle-core lemma is stated for forms on the whole model space
 
@@ -2788,6 +3080,7 @@ Sternberg1977, Thurston1976, Weinstein1978.
 
 ### The lower bound on the quadratic part in Lemma 4.32 (b)
 
+- **Kind:** `error`.
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
   Back*, §4.7, Lemma 4.32 (b), and its use for the `Q`-part in the proof of
   Proposition 4.33.
@@ -2812,7 +3105,12 @@ Sternberg1977, Thurston1976, Weinstein1978.
   replaces the book's shape of Proposition 4.33 has the margin `γ²/13` at
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
-- **Issue:** #13244.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links: the definition of `Q`
+  in §4.5 (page 73), Lemma 4.32 (b) with the last step of its proof
+  (pages 87–88), and the choice `b = γ (a - 1)/16` with the quoted bound
+  in the proof of Proposition 4.33 (pages 89–90).
+- **Issue:** #13244, #16242.
 
 ### The parameter of the family in Lemma 4.26 is not monotone
 

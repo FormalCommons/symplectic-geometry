@@ -7,10 +7,10 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.NullHomotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointParametric
-import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Homogeneity
 
 /-!
 # Families of symplectic balls with a fixed centre
@@ -36,11 +36,11 @@ in the namespace `SymplecticGeometry`).
 The family `e' (t, z) = Φ_t (1, e (t, z))` has centre `H (t, 1) = p₀`, the ends of `e`, and
 symplectic slices (`SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`).
 
-For the surjectivity, a diffeotopy moving `ψ 0` to `p₀`
-(`TauCeti.exists_diffeotopy_final_apply_eq`) gives a smooth path `c` from `ψ 0` to `p₀`. The
-same result on Hamiltonian diffeotopies, for the map `(t, s) ↦ c s`, which does not depend on
-`t`, gives a compactly supported Hamiltonian diffeotopy `Φ` with `Φ (1, ψ 0) = p₀`, and
-`(s, z) ↦ Φ (s, ψ z)` is the family
+For the surjectivity, take a smooth path `c` from `ψ 0` to `p₀`, which exists since `M` is
+connected (`TauCeti.exists_contMDiff_unitInterval`). The same result on Hamiltonian
+diffeotopies, for the map `(t, s) ↦ c s`, which does not depend on `t`, gives a compactly
+supported Hamiltonian diffeotopy `Φ` with `Φ (1, ψ 0) = p₀`, and `(s, z) ↦ Φ (s, ψ z)` is the
+family
 (`SymplecticGeometry.IsSymplecticBallEmbedding.isSymplecticBallFamily_diffeotopy_comp`).
 
 ## Main results
@@ -114,22 +114,19 @@ theorem IsSymplecticBallEmbedding.exists_family_apply_one_zero_eq [FiniteDimensi
     {ψ : StdSpace (Fin n) → M} (hψ : IsSymplecticBallEmbedding σ r ψ) (p₀ : M) :
     ∃ e : unitInterval × StdSpace (Fin n) → M, IsSymplecticBallFamily σ r e ∧
       (∀ z, e (0, z) = ψ z) ∧ e (1, 0) = p₀ := by
-  -- A smooth path `c` from `ψ 0` to `p₀`, along a diffeotopy `Ψ` that moves one to the other.
-  obtain ⟨Ψ, -, -, -, hΨ⟩ :=
-    exists_diffeotopy_final_apply_eq (I := I) (n := ∞) (m := ⊤) le_top le_rfl (ψ 0) p₀
-  have hc : ContMDiff (𝓡∂ 1) I ∞ fun s ↦ Ψ (s, ψ 0) :=
-    Ψ.contMDiff.comp (contMDiff_id.prodMk contMDiff_const)
+  -- A smooth path `c` from `ψ 0` to `p₀`.
+  obtain ⟨c, hc, hc₀, hc₁⟩ := exists_contMDiff_unitInterval (I := I) (n := ⊤) (ψ 0) p₀
   -- A compactly supported Hamiltonian diffeotopy `Φ 0` that moves `ψ 0` along `c`, from the
   -- constant family `ψ`.
   obtain ⟨Φ, hΦ, -, hΦc, -⟩ :=
     (isSymplecticBallFamily_const hψ).exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq
       hσ hdim hr (hc.comp (contMDiff_snd (M := unitInterval) (I := 𝓡∂ 1)))
-      fun t ↦ (Ψ.apply_zero _).symm
+      fun _ ↦ by exact hc₀.symm
   refine ⟨fun p ↦ Φ 0 (p.1, ψ p.2), hψ.isSymplecticBallFamily_diffeotopy_comp
     (Diffeotopy.isCompactlySupportedHamiltonian_iff.1 (hΦ 0)).1, fun z ↦ (Φ 0).apply_zero _, ?_⟩
-  -- `hΦc 0 1`, with the composite `(t, s) ↦ Ψ (s, ψ 0)` evaluated.
-  have h : Φ 0 (1, Ψ (0, ψ 0)) = Ψ (1, ψ 0) := hΦc 0 1
-  rwa [Ψ.apply_zero, ← Ψ.final_apply, hΨ] at h
+  -- `hΦc 0 1`, with the composite `(t, s) ↦ c s` evaluated.
+  have h : Φ 0 (1, c 0) = c 1 := hΦc 0 1
+  rwa [hc₀, hc₁] at h
 
 end SymplecticGeometry
 

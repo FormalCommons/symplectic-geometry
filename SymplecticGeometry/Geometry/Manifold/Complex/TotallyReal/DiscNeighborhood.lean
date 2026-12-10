@@ -35,6 +35,8 @@ complex structure `J'` on `V`, equal to `J` off a compact set that misses `W`, i
 open set containing `W` and the image of the closed unit disc, along which `ι` is still totally
 real for `J'`. This is Proposition 8.12 of [CieliebakEliashberg2012] for one disc, relative to
 `W`; since the change happens off `W`, `J'` agrees with `J` on an open set around all of `W`.
+Unlike the proposition, it does not make `J'` `C⁰`-close to `J`, nor confine the change to a
+given neighbourhood of the disc.
 
 The file also proves a second form,
 `TauCeti.SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc_of_tames`: if a smooth
@@ -380,7 +382,9 @@ off which `J' = J`, an open set `O` containing `W` and the image under `ι` of t
 ball, and an open set `T` containing that image, such that `J'` is integrable on `O`, the
 tangent images of `ι` at the points of the closed unit ball are totally real for `J'`, and `σ`
 tames `J'` at every point of `T`. This is [CieliebakEliashberg2012], Proposition 8.12, for one
-disc, relative to `W`, with the taming kept as in the proof of Proposition 13.12 there. -/
+disc, relative to `W`, with the taming kept as in the proof of Proposition 13.12 there; unlike
+the proposition, it does not make `J'` `C⁰`-close to `J` nor put `Z` inside a given
+neighbourhood of the disc. -/
 theorem exists_isIntegrable_nhds_disc_of_tames
     (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
     (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)
@@ -436,7 +440,9 @@ ball and tangent images there totally real for `J`. Then there are a smooth almo
 structure `J'` on `V`, a compact set `Z` disjoint from `W` off which `J' = J`, and an open set
 `O` containing `W` and the image under `ι` of the closed unit ball, such that `J'` is integrable
 on `O` and the tangent images of `ι` at the points of the closed unit ball are totally real for
-`J'`. This is [CieliebakEliashberg2012], Proposition 8.12, for one disc, relative to `W`. -/
+`J'`. This is [CieliebakEliashberg2012], Proposition 8.12, for one disc, relative to `W`; unlike
+the proposition, it does not make `J'` `C⁰`-close to `J` nor put `Z` inside a given
+neighbourhood of the disc. -/
 theorem exists_isIntegrable_nhds_disc
     (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
     (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)

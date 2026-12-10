@@ -75,7 +75,13 @@ variable {n : ℕ} (o : HomologicalOrientation M E (n + 1)) (hn : finrank ℝ E 
 
 /-- **The boundary class** `∂[X, ∂X] ∈ Hₙ(∂X; ℤ)` of a compact `(n + 1)`-manifold `X` with
 collared boundary `∂X`, the complement of `ι(M)`: the image of the relative fundamental class
-`[X, ∂X]` under the connecting morphism of the pair `(X, ∂X)`. -/
+`[X, ∂X]` under the connecting morphism of the pair `(X, ∂X)`.
+
+This is the right-hand side of Tau Ceti's
+`TauCeti.HomologicalOrientation.fundamentalClass_boundary`, but it needs no manifold structure and
+no compactness instance on `∂X`. When `∂X` is a compact `n`-manifold, it is the fundamental class
+of `∂X` for the boundary orientation `TauCeti.HomologicalOrientation.boundary`
+(`TauCeti.HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary`). -/
 def boundaryClass :
     ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).obj
       (TopCat.of ↥((range ι)ᶜ : Set X)) :=
