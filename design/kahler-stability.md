@@ -1247,7 +1247,7 @@ Issues 1, 5, 7 and 8 can start at once; the Kempf–Ness milestone
 * [V. Georgoulas, J. W. Robbin and D. A. Salamon, *The Moment-Weight
   Inequality and the Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021],
   arXiv v2, Lemmas 2.1, 2.3, 7.5 and 8.4, Theorems 4.1, 4.3, 5.3, 7.2,
-  7.3, 8.5, 12.2, 12.4, 12.5 and 12.6, Definition 7.1, and Appendices D and E.
+  7.3, 7.4, 8.5, 12.2, 12.4, 12.5 and 12.6, Definition 7.1, and Appendices D and E.
 * [V. Guillemin and S. Sternberg][GuilleminSternberg1990], for the local
   normal form.
 * E. Lerman, *Gradient flow of the norm squared of a moment map*, Enseign.
