@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Manifold.Instances.Icc
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
+import TauCeti.Geometry.Manifold.Instances.Icc.Curve
 
 /-!
 # The smooth transition function as a smooth map to the unit interval
@@ -17,13 +17,12 @@ Tau Ceti's `unitInterval.smoothTransition` is Mathlib's `Real.smoothTransition` 
 surjective and sends `(0, 1)` onto `(0, 1)`, and that it is smooth for the manifold-with-boundary
 structure of the unit interval, by Tau Ceti's `ContMDiff.smoothTransition`. Its derivative sends
 the unit vector `1` of `ℝ` to `deriv Real.smoothTransition u` times the unit tangent vector of the
-interval (`unitInterval.mfderiv_smoothTransition_one`). Tau Ceti's
+interval (`unitInterval.mfderiv_smoothTransition_one`), a case of Tau Ceti's
+`TauCeti.mfderiv_Icc_apply_one_eq_deriv_smul` for curves in a closed interval. Tau Ceti's
 `TauCeti.collaredSmoothTransitionUnit` is the analogous map for the reparametrization
 `t ↦ Real.smoothTransition (2 * t - 1 / 2)`. Since that map is constant near both ends of the
 unit interval, Tau Ceti's `TauCeti.collaredFirstHalf` composed with the clamp `Set.projIcc 0 1`
-is `t ↦ collaredSmoothTransitionUnit (2 * t)` on all of `ℝ` (`TauCeti.collaredFirstHalf_projIcc`),
-and `collaredFirstHalf` is `0` near time `0` and `1` near time `1`
-(`TauCeti.eventually_collaredFirstHalf_eq_zero`, `TauCeti.eventually_collaredFirstHalf_eq_one`).
+is `t ↦ collaredSmoothTransitionUnit (2 * t)` on all of `ℝ` (`TauCeti.collaredFirstHalf_projIcc`).
 The second half `TauCeti.collaredSecondHalf` leaves `0` only once the first half has reached
 `1` (`TauCeti.collaredFirstHalf_eq_one_of_collaredSecondHalf_ne_zero`).
 -/
@@ -60,12 +59,9 @@ theorem contMDiff_smoothTransition {n : ℕ∞ω} (hn : n ≤ ∞) :
 `s' = deriv Real.smoothTransition`. -/
 theorem mfderiv_smoothTransition_one (u : ℝ) :
     mfderiv 𝓘(ℝ) (𝓡∂ 1) smoothTransition u 1 = deriv Real.smoothTransition u • 1 := by
-  refine mfderiv_apply_eq_smul_one_Icc
-    ((contMDiff_smoothTransition le_rfl).mdifferentiableAt (by simp)) ?_
-  have hc : Subtype.val ∘ smoothTransition = Real.smoothTransition :=
-    funext coe_smoothTransition
-  rw [hc, ← mvfderiv_apply_eq_mfderiv_apply]
-  exact TauCeti.mvfderiv_apply_one_eq_deriv Real.smoothTransition u
+  rw [TauCeti.mfderiv_Icc_apply_one_eq_deriv_smul
+    ((contMDiff_smoothTransition le_rfl).mdifferentiableAt (by simp))]
+  simp only [coe_smoothTransition]
 
 end unitInterval
 
@@ -87,20 +83,6 @@ theorem collaredFirstHalf_projIcc {n : ℕ∞ω} (hn : n ≤ ∞) (t : ℝ) :
   · rw [min_eq_left h', max_eq_right zero_le_one,
       collaredSmoothTransitionUnit_eq_one_of_ge (by norm_num),
       collaredSmoothTransitionUnit_eq_one_of_ge (by linarith)]
-
-/-- The first half of a stationary-time concatenation is `0` near time `0`. -/
-theorem eventually_collaredFirstHalf_eq_zero {n : ℕ∞ω} (hn : n ≤ ∞) :
-    ∀ᶠ t in 𝓝 (0 : unitInterval), collaredFirstHalf hn t = 0 := by
-  filter_upwards [(continuous_subtypeVal.tendsto 0).eventually
-    (gt_mem_nhds (by norm_num : ((0 : unitInterval) : ℝ) < 1 / 8))] with t ht
-  exact collaredFirstHalf_eq_zero_of_le hn ht.le
-
-/-- The first half of a stationary-time concatenation is `1` near time `1`. -/
-theorem eventually_collaredFirstHalf_eq_one {n : ℕ∞ω} (hn : n ≤ ∞) :
-    ∀ᶠ t in 𝓝 (1 : unitInterval), collaredFirstHalf hn t = 1 := by
-  filter_upwards [(continuous_subtypeVal.tendsto 1).eventually
-    (lt_mem_nhds (by norm_num : (3 / 8 : ℝ) < ((1 : unitInterval) : ℝ)))] with t ht
-  exact collaredFirstHalf_eq_one_of_ge hn ht.le
 
 /-- The second half of a stationary-time concatenation leaves `0` only once the first half has
 reached `1`. -/
