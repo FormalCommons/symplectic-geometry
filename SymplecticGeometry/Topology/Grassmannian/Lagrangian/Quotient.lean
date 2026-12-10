@@ -125,7 +125,6 @@ theorem isQuotientMap_unitaryFrame :
 
 /-! ### Continuity in the frame -/
 
-open scoped Matrix.Norms.L2Operator in
 /-- The unitary matrix of a Lagrangian frame `fromRows X Y` depends continuously on the frame. -/
 theorem continuous_unitaryOfFrame {T : Type*} [TopologicalSpace T] {X Y : T → Matrix ι ι ℝ}
     (hX : Continuous X) (hY : Continuous Y)
