@@ -229,6 +229,8 @@ Each entry has this form:
 
 ## atlas/symplectic-group-actions.md
 
+**Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.
+
 ### The centre of the equivariant Darboux chart is a fixed point
 
 - **Where:** `atlas/symplectic-group-actions.md`, *Equivariant Darboux
