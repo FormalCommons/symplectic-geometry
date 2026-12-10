@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import TauCeti.Topology.FiberBundle.Proper
 public import TauCeti.Topology.FiberBundle.Separation
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
@@ -314,8 +315,7 @@ bundle with nonempty manifold fibre is injective: the projection is a surjective
 theorem mpullback_projContMDiffMap_injective [Nonempty F] :
     Function.Injective (SmoothForm.mpullback (F := G) (k := k) (projContMDiffMap ∞ F E IB IF)
       (projContMDiffMap ∞ F E IB IF).contMDiff) :=
-  SmoothForm.mpullback_injective_of_surjective _ (by simpa using proj_surjective F E)
-    ((isSubmersion_proj ∞ F E IB IF).surjective_mfderiv (by simp))
+  (isSubmersion_proj ∞ F E IB IF).mpullback_injective (by simpa using proj_surjective F E)
 
 end Pullback
 
