@@ -105,8 +105,11 @@ hypersurface of degree `k`, and only for the one compactification built here, th
 of Proposition 5, whose boundary `q` collapses onto `Z`; and it says nothing of measure.
 `ERRATA.md` records this as *Giroux's Corollary 8 for one compactification, without full
 measure*, and the restriction to zero sets as *Giroux's Proposition 5 only for zero sets of
-sections*. Since `Θ` pulls `λ'` back to `spherePrimitive`, it carries the model Liouville field
-to `X'` on the punctured disc bundle. It follows that for each `0 < δ < 1/k`, `M` is the union
+sections*. The disc bundle here carries the linear fibre coordinate of the line bundle, not the
+polar coordinate of the published text, in which the form is not smooth on the zero section;
+`ERRATA.md` explains this under *Giroux's standard disc bundle in a radial coordinate*. Since
+`Θ` pulls `λ'` back to `spherePrimitive`, it carries the model Liouville field to `X'` on the
+punctured disc bundle. It follows that for each `0 < δ < 1/k`, `M` is the union
 of `Θ` of the closed disc bundle of area `δ`, a neighbourhood of `Z`, and `M ∖ Θ(D_δ)`, with
 `D_δ` the open disc bundle of area `δ`, a compact subset of `M ∖ Z` that contains the skeleton
 and that the backward flow of `X'` takes into every neighbourhood of it; the two pieces meet

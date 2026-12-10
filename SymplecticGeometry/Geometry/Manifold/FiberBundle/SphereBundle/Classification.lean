@@ -7,18 +7,17 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FrameMap
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Clutching
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.EqualChernNumber
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.ChernNumber
-import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
 
 /-!
 # Oriented sphere bundles over a surface: vertical Chern number, ruled surface, classification
@@ -156,18 +155,12 @@ on the product.
   the ruled surface has first Chern number `1`
   (`SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle_unique`), so the
   vertical Chern numbers of its pole sections are `-1` and `1`.
-* `SymplecticGeometry.diffeomorphicOver_associatedBundle_of_chernNumber_eq`: for two Hermitian
-  line bundles over `S` with equal first Chern numbers, the associated bundles
-  `P ×_{S¹} OnePoint ℂ` are diffeomorphic over `S`. The isomorphism property of the first Chern
-  number (`SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff`) gives a symplectic
-  isomorphism of the line bundles for the forms of their metrics
-  (`SymplecticSurfaceBundle.hermitian`); its map of unitary frames
-  (`SymplecticGeometry.Bundle.symplecticFrameMap` of `Hermitian/FrameMap.lean`) is smooth and
-  `Circle`-equivariant, so Tau Ceti's `TauCeti.AssociatedBundle.diffeomorphOfEquivariant`
-  applies.
-* `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq`: the same conclusion when
-  the first Chern numbers are only congruent modulo `2`. Each bundle is first replaced by the
-  clutching line bundle of `ruledSurfaceDisc S` with its number, and clutching line bundles whose
+* `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq`: for two Hermitian line
+  bundles over `S` whose first Chern numbers are congruent modulo `2`, the associated bundles
+  `P ×_{S¹} OnePoint ℂ` are diffeomorphic over `S`. Each bundle is first replaced by the
+  clutching line bundle of `ruledSurfaceDisc S` with its number
+  (`SymplecticGeometry.diffeomorphicOver_associatedBundle_of_chernNumber_eq` of
+  `SphereBundle/EqualChernNumber.lean`), and clutching line bundles whose
   numbers are congruent modulo `2` have diffeomorphic sphere bundles
   (`SymplecticGeometry.Bundle.diffeomorphicOver_clutchingSphere_of_modEq` of
   `SphereBundle/ClutchingLineBundle.lean`).
@@ -1019,72 +1012,6 @@ theorem verticalChernNumber_poleSection :
 
 end PoleSection
 
-/-! ### Line bundles with equal Chern numbers -/
-
-section EqualChernNumber
-
-open OrthonormalFrameBundle
-open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal
-
-variable {S : ClosedConnectedOrientedSurface}
-  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
-  [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
-  {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
-  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
-  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
-  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
-  [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
-  {F' : Type} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [NormedSpace ℂ F']
-  [IsScalarTower ℝ ℂ F'] [Fact (finrank ℂ F' = 1)]
-  {V' : S → Type} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)] [∀ x, Module ℂ (V' x)]
-  [∀ x, IsScalarTower ℝ ℂ (V' x)] [∀ x, TopologicalSpace (V' x)]
-  [∀ x, IsTopologicalAddGroup (V' x)] [∀ x, ContinuousSMul ℝ (V' x)]
-  [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
-  [ContMDiffVectorBundle ∞ F' V' (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F' V']
-
-/-- **Hermitian line bundles with equal Chern numbers have diffeomorphic associated sphere
-bundles.** Let `V` and `V'` be complex line bundles with smooth Hermitian metrics over `S`, with
-the same first Chern number, and `P`, `P'` their principal `Circle`-bundles of unitary frames.
-Then there is a diffeomorphism over `S` from `P ×_{S¹} OnePoint ℂ` to `P' ×_{S¹} OnePoint ℂ`. -/
-theorem diffeomorphicOver_associatedBundle_of_chernNumber_eq
-    (h : chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-        (finrank_euclideanSpace_fin (n := 2)) F V =
-      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-        (finrank_euclideanSpace_fin (n := 2)) F' V') :
-    ManifoldTotalSpace.DiffeomorphicOver ((𝓡 2).prod 𝓘(ℝ, ℂ)) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
-      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-      (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
-  have : FiniteDimensional ℂ F := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
-  have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
-  have : FiniteDimensional ℂ F' := Module.finite_of_finrank_eq_succ (Fact.out (p := _ = 1))
-  have : FiniteDimensional ℝ F' := Module.Finite.trans ℂ F'
-  -- A symplectic isomorphism `Φ : V ≅ V'` for the forms of the metrics.
-  obtain ⟨Φ⟩ := (SymplecticSurfaceBundle.symplecticChernNumber_nonempty_iso_iff
-    (E := SymplecticSurfaceBundle.hermitian S F V)
-    (E' := SymplecticSurfaceBundle.hermitian S F' V')).2
-    ⟨by rw [SymplecticSurfaceBundle.hermitian_n, SymplecticSurfaceBundle.hermitian_n,
-        Fact.out (p := finrank ℂ F = 1), Fact.out (p := finrank ℂ F' = 1)],
-      (SymplecticSurfaceBundle.symplecticChernNumber_hermitian F V).trans
-        (h.trans (SymplecticSurfaceBundle.symplecticChernNumber_hermitian F' V').symm)⟩
-  have hΨ : ∀ x (v w : V x), inner ℝ (Complex.I • (Φ.toFun x : V x →ₗ[ℝ] V' x) v)
-      ((Φ.toFun x : V x →ₗ[ℝ] V' x) w) = inner ℝ (Complex.I • v) w := fun x v w ↦ by
-    rw [← SymplecticSurfaceBundle.hermitian_form_apply,
-      ← SymplecticSurfaceBundle.hermitian_form_apply]
-    exact Φ.form_apply_toFun x v w
-  refine ManifoldTotalSpace.diffeomorphicOver_iff.2
-    ⟨AssociatedBundle.diffeomorphOfEquivariant (IF := 𝓘(ℝ, ℂ)) (MonoidHom.id Circle)
-    (symplecticFrameMap F' fun x ↦ (Φ.toFun x : V x →ₗ[ℝ] V' x))
-    (fun b p g ↦ symplecticFrameMap_op_circle_smul hΨ b g p)
-    (by
-      rw [← ManifoldTotalSpace.fiberwiseMap_eq]
-      exact contMDiff_symplecticFrameMap hΨ Φ.contMDiff)
-    fun _ _ ↦ rfl, ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
-  obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
-    ManifoldTotalSpace.proj_homeomorph_apply]
-
-end EqualChernNumber
-
 /-! ### The ruled surface -/
 
 variable (S : ClosedConnectedOrientedSurface)
@@ -1291,13 +1218,15 @@ theorem associatedSphereBundle_iso_of_chernNumber_modEq
       (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
       (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F' V' ℂ) (OnePoint ℂ)) := by
   -- Pass to the clutching line bundles of `ruledSurfaceDisc S` with the same numbers.
-  have h₁ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F := F) (V := V)
-    (F' := ℂ) (V' := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
+  have h₁ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (X := OnePoint ℂ) (IX := 𝓘(ℝ, ℂ))
+    (F := F) (V := V) (F' := ℂ)
+    (V' := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) Subsingleton.pairwise).Fiber)
     (chernNumber_clutchingLineBundle_unique (κ := Unit) (ruledSurfaceDisc S) _ _).symm
-  have h₃ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (F' := F') (V' := V')
-    (F := ℂ) (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
+  have h₃ := diffeomorphicOver_associatedBundle_of_chernNumber_eq (X := OnePoint ℂ) (IX := 𝓘(ℝ, ℂ))
+    (F' := F') (V' := V') (F := ℂ)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ chernNumber
       (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F' V') Subsingleton.pairwise).Fiber)
     (chernNumber_clutchingLineBundle_unique (κ := Unit) (ruledSurfaceDisc S) _ _)
