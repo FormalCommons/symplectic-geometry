@@ -507,7 +507,7 @@ homology projective in every degree and finitely generated in degrees
   trivializations of the atlas. The fibre inclusion `Bundle.Trivialization.fiberInclusionMap`
   comes from `Topology/FiberBundle/Basic.lean` of *Symplectic vector bundles*.
 - `TopCat.lerayHirschEquiv`, the linear equivalence, with its value on
-  summands; and `TopCat.singularCohomologyMap_injective_of_lerayHirsch_injective`,
+  summands; and Tau Ceti's `TopCat.injective_singularCohomologyMap_of_injective_lerayHirsch`,
   the injectivity of
   `π^*` (the summand of the unit class, when `c 0` is the unit), the form
   the splitting principle uses.
