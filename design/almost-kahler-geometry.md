@@ -62,18 +62,21 @@ derivative on $TM$. In the statements,
   Mathlib's `CovariantDerivative.torsion`). The second identity of the
   first milestone comes from Tau Ceti's `Kahler/Connection.lean` (below).
 - **Exterior derivative through a connection.** Tau Ceti's
-  `ExteriorDerivative.lean` treats one-forms
-  (`CovariantDerivative.mextDeriv_ofSubsingleton`, its torsion-free case
-  and the closedness criterion). Its `Exterior/Two.lean` defines exterior
-  covariant differentiation of bundle-valued two-forms,
-  `exteriorCovariantDerivativeTwo`, with the intrinsic formula
-  `exteriorCovariantDerivativeTwo_apply` and independence of the auxiliary
-  tangent connection `exteriorCovariantDerivativeTwo_eq`. Its definition is
-  the cyclic sum of the covariant derivative of the form plus a torsion
-  term, but that expression and its lemmas (`twoFormTensor`,
-  `exteriorTwoValue`, `hom_twoFormTensor_apply`) are private, so no public
-  statement gives $d\sigma$ as the cyclic sum of $\nabla\sigma$. This is
-  what `TwoForm.lean` adds.
+  `ExteriorDerivative.lean` gives $d$ of one-forms
+  (`CovariantDerivative.mextDeriv_ofSubsingleton`) and of two-forms
+  (`CovariantDerivative.mextDeriv_apply_two`, for a form differentiable at
+  the point and any coefficient space) through a connection on the tangent
+  bundle, as a sum of covariant derivatives plus torsion terms, with their
+  torsion-free cases (`mextDeriv_apply_two_of_torsion_eq_zero`) and the
+  closedness criteria (`mextDeriv_two_eq_zero_iff_of_torsion_eq_zero`).
+  For two-forms it reads $\nabla\sigma$ through the connection
+  `cov.continuousAlternatingMap (Fin 2) (trivial F)` on alternating maps;
+  `TwoForm.lean` relates that reading to the one of choice 3. Its
+  `Exterior/Two.lean` defines exterior covariant differentiation of
+  bundle-valued two-forms, `exteriorCovariantDerivativeTwo`, with the
+  intrinsic formula `exteriorCovariantDerivativeTwo_apply` and
+  independence of the auxiliary tangent connection
+  `exteriorCovariantDerivativeTwo_eq`.
 - **Two-forms as bilinear fields.** `TauCeti.SmoothTwoForm.flat σ x :
   TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ`, with `flat_apply`
   (`σ.flat x v w = σ.eval₂ x v w`) and `contMDiff_flat`
@@ -159,11 +162,13 @@ derivative on $TM$. In the statements,
 Two further choices:
 
 3. **$\nabla\sigma$ as a Hom-connection derivative.** $\nabla\sigma$ is
-   `cov.hom (cov.hom (trivial ℝ)) σ.flat`, the two-form analogue of the
-   `cov.hom (trivial F) α` of Tau Ceti's `ExteriorDerivative.lean` and of
-   the private tensor of `Exterior/Two.lean`, rather than Tau Ceti's
+   `cov.hom (cov.hom (trivial ℝ)) σ.flat`, the derivative of $\sigma$ read
+   as a field of bilinear maps, rather than Tau Ceti's
    `CovariantDerivative.derivBilinearTensor`, whose argument order differs
-   and which nothing below needs.
+   and which nothing below needs. This bilinear reading is kept, and
+   `TwoForm.lean`'s `hom_hom_flat_apply_eq_continuousAlternatingMap` equates
+   it with the alternating one of Tau Ceti's `mextDeriv_apply_two`, so that
+   formula applies to it.
 4. **The fourth identity is linear algebra.** Once the first three hold and
    $d\sigma=0$, the trilinear form $(u,v,w)\mapsto\langle(\nabla_uJ)v,w\rangle$ at
    a point is skew in its last two arguments, satisfies
@@ -185,7 +190,7 @@ follow.
 
 | File | Contents |
 |---|---|
-| `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean` | $d\sigma$ as the cyclic sum of $\nabla\sigma$ plus torsion terms, and without them for a torsion-free connection; namespace `CovariantDerivative` |
+| `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean` | the covariant derivative of a two-form read on bilinear maps equals its reading on alternating maps, which Tau Ceti's formula for $d\sigma$ uses; namespace `CovariantDerivative` |
 | `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` | the fourth identity, $\nabla_u\sigma$ through $\nabla_uJ$, and the first milestone; namespace `TauCeti.SmoothAlmostComplexStructure`, the milestone in `TauCeti.SmoothTwoForm.Compatible` |
 | `Geometry/Symplectic/Manifold/Kahler.lean` | the identity for $\langle N_J(u,v),w\rangle$ and the second milestone; same namespaces |
 | `LinearAlgebra/ComplexStructure/Trilinear.lean` | the algebraic step of the fourth identity; namespace `LinearMap` |
@@ -210,27 +215,22 @@ None. The part states its results with Mathlib's and Tau Ceti's objects:
 ### `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean`
 
 For `covT : CovariantDerivative I E (TangentSpace I : M → Type _)`,
-`σ : TauCeti.SmoothTwoForm I M`, `x : M` and `u v w : TangentSpace I x`,
-with `D := covT.hom (covT.hom (CovariantDerivative.trivial ℝ)) σ.flat x`, so
-that `D u v w` is $(\nabla_u\sigma)(v,w)$:
+`σ : TauCeti.SmoothTwoForm I M`, `x : M` and `u v w : TangentSpace I x`:
 
-- `CovariantDerivative.mextDeriv_smoothTwoForm`:
+- `CovariantDerivative.hom_hom_flat_apply_eq_continuousAlternatingMap`:
   ```
-  TauCeti.mextDeriv σ.val x ![u, v, w] =
-    D u v w + D v w u + D w u v +
-      σ.eval₂ x (covT.torsion x u v) w + σ.eval₂ x (covT.torsion x v w) u +
-      σ.eval₂ x (covT.torsion x w u) v
+  covT.hom (covT.hom (trivial ℝ)) σ.flat x u v w =
+    covT.continuousAlternatingMap (Fin 2) (trivial ℝ) σ.val x u ![v, w]
   ```
-  Tau Ceti's `mextDeriv_apply_two`, with `D` in place of the connection
-  `covT.continuousAlternatingMap (Fin 2) (trivial ℝ)` on alternating maps.
-  Proof: rewrite `D` into that connection, then rearrange by alternation
-  and the antisymmetry of the torsion.
-- `CovariantDerivative.mextDeriv_smoothTwoForm_of_torsion_eq_zero`
-  (`ht : covT.torsion x = 0`): `TauCeti.mextDeriv σ.val x ![u, v, w] =
-  D u v w + D v w u + D w u v`.
+  that is, $(\nabla_u\sigma^\flat)(v,w)=(\nabla_u\sigma)(v,w)$. Proof: extend
+  `v` and `w` to fields and evaluate both sides by `hom_hom_apply` and
+  `continuousAlternatingMap_apply`.
 
-About 150 lines. The module docstring credits Tau Ceti's
-`mextDeriv_apply_two`, from which the formula follows.
+Rewriting Tau Ceti's `mextDeriv_apply_two` and
+`mextDeriv_apply_two_of_torsion_eq_zero` with it gives $d\sigma$ through
+the bilinear reading; the file restates neither. The module docstring
+credits Tau Ceti's private `continuousAlternatingMap_apply_vecCons`, whose
+steps the proof follows.
 
 ### `LinearAlgebra/ComplexStructure/Trilinear.lean`
 
@@ -361,8 +361,8 @@ About 250 lines.
 
 Each is a few hundred lines; each is blocked by the issues it names.
 
-1. **$d$ of a two-form through a connection.** `TwoForm.lean`, all of it.
-   About 150 lines. No blockers.
+1. **The two readings of $\nabla\sigma$.** `TwoForm.lean`, all of it.
+   No blockers.
 2. **The identities for $\nabla J$, and the first milestone.**
    `Trilinear.lean` and `LeviCivita.lean`. About 300 lines. Blocked by 1,
    by #860 (`Metric.lean`).

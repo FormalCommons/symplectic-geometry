@@ -2619,10 +2619,10 @@ complete target and a function on the whole half-space.
 ### 26. Almost Kähler geometry (needs `design/almost-kahler-geometry.md`)
 
 - **Files:** `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean`
-  (for a covariant derivative without torsion, the exterior derivative of
-  a two-form as the cyclic sum of $\nabla\omega$; Tau Ceti's two-form formula in
-  `Geometry/Manifold/VectorBundle/CovariantDerivative/ExteriorDerivative.lean`,
-  restated through the connection on bilinear maps, in Mathlib's namespace `CovariantDerivative`),
+  (the covariant derivative of a two-form read on bilinear maps equals
+  its reading on alternating maps, through which Tau Ceti's
+  `Geometry/Manifold/VectorBundle/CovariantDerivative/ExteriorDerivative.lean`
+  gives $d\omega$, in Mathlib's namespace `CovariantDerivative`),
   `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` (for
   $J\in\mathcal J(M,\omega)$ and the Levi-Civita connection of $g_J$: the
   four identities, the fourth for closed $\omega$),
