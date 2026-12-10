@@ -164,7 +164,7 @@ theorem exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
   obtain ⟨Φ, hΦ, -⟩ := (hg.trans ⟨G'⟩).symm.exists_continuousLinearEquiv_pullback
     (𝕜 := ℝ) (F := F) (E := V)
   have h1 : Continuous fun x ↦ TotalSpace.mk' F (E := (h : M → M) *ᵖ V) x (σ (h x)) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, σ.contMDiff.continuous.comp h.continuous⟩
+    Pullback.continuous_section_comp σ.contMDiff.continuous h.continuous
   exact TauCeti.exists_contMDiffSection_forall_ne_zero_of_continuous (n := ⊤)
     (s := fun x ↦ Φ x (σ (h x))) ((Pullback.continuous_lift F V _).comp (hΦ.comp h1))
     fun x hx ↦ hh0 x ((Φ x).map_eq_zero_iff.1 hx)
