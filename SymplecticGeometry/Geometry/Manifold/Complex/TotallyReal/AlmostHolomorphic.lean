@@ -23,12 +23,16 @@ import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 # Almost holomorphic extensions along a totally real map
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
-`y` the two components of Tau Ceti's `TauCeti.complexEuclideanEquivRealProd ι' z`, and call `z`
-real when `y = 0`. This file compares a nonnegative function on a manifold, pulled back to
-`EuclideanSpace ℂ ι'`, with the square of the imaginary coordinate near the real points where it
-vanishes, and builds an almost holomorphic complexification of a map `ψ : ℝⁿ → ℂⁿ` whose
-derivative at a point has a maximal totally real image, with an almost holomorphic extension
-through it of a function on `ℝⁿ`. The Euclidean bounds that the comparison rests on are
+`y` the two components of Tau Ceti's `TauCeti.complexEuclideanEquivRealProd ι' z`, that is its
+real and imaginary parts `EuclideanSpace.reCLM z` and `EuclideanSpace.imCLM z`, and call `z`
+real when `y = 0`. The three results on `EuclideanSpace ℂ ι'` built from truncated Taylor
+extensions are stated with `EuclideanSpace.reCLM`, `imCLM` and `ofRealCLM`, the rest with
+`TauCeti.complexEuclideanEquivRealProd`. This file compares a nonnegative function on a
+manifold, pulled back to `EuclideanSpace ℂ ι'`, with the square of the imaginary
+coordinate near the real points where it vanishes, and builds an almost holomorphic
+complexification of a map `ψ : ℝⁿ → ℂⁿ` whose derivative at a point has a maximal totally
+real image, with an almost holomorphic extension through it of a function on `ℝⁿ`.
+The Euclidean bounds that the comparison rests on are
 in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean`.
 It also reads a bound on `∂̄` by a power of such a function on a complex manifold, through a map
 into a chart, as a bound by a power of the imaginary coordinate.
@@ -134,6 +138,9 @@ open scoped ContDiff Manifold
 
 variable {ι' : Type*} [Fintype ι']
 
+open EuclideanSpace (imCLM imCLM_ofRealCLM ofRealCLM ofRealCLM_reCLM_of_imCLM_eq_zero reCLM
+  reCLM_ofRealCLM)
+
 open Metric Set in
 /-- **An almost holomorphic complexification of a totally real map, with its local inverse.** Let
 `ψ : ℝⁿ → ℂⁿ` be smooth on an open set `U ∋ x₀`, suppose that the complex-linear extension of the
@@ -147,31 +154,25 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
     {ψ : EuclideanSpace ℝ ι' → EuclideanSpace ℂ ι'} {U : Set (EuclideanSpace ℝ ι')}
     (hU : IsOpen U) (hψ : ContDiffOn ℝ ∞ ψ U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
     (hinv : (ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀)).IsInvertible) :
-    ∃ S, IsOpen S ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S ∧
+    ∃ S, IsOpen S ∧ ofRealCLM x₀ ∈ S ∧
     ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι') (EuclideanSpace ℂ ι'), ContDiff ℝ ∞ ⇑P ∧
-      fderiv ℝ P ((complexEuclideanEquivRealProd ι').symm (x₀, 0)) =
-        ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
-      (fderiv ℝ P ((complexEuclideanEquivRealProd ι').symm (x₀, 0))).IsInvertible ∧
-      (∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 →
-        P z = ψ (complexEuclideanEquivRealProd ι' z).1) ∧
+      fderiv ℝ P (ofRealCLM x₀) = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
+      (fderiv ℝ P (ofRealCLM x₀)).IsInvertible ∧
+      (∀ z ∈ S, imCLM z = 0 → P z = ψ (reCLM z)) ∧
       S ⊆ P.source ∧ ContDiffOn ℝ ∞ P.symm P.target ∧
-    ∃ C, ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ C ∧
-      ‖conjWirtingerDeriv P z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
-  set e := complexEuclideanEquivRealProd ι'
-  set z₀ := e.symm (x₀, 0)
+    ∃ C, ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ C ∧ ‖conjWirtingerDeriv P z‖ ≤ C * ‖imCLM z‖ ^ N := by
+  set z₀ := ofRealCLM x₀
   -- A globally smooth map `ψ'` that agrees with `ψ` on a ball around `x₀`, with a bound
   -- `C₁ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `Ψ` over it.
   obtain ⟨ψ', δ, C₁, hδ, hψ', hψψ', hC₁⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hψ hx₀
-  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply] at hC₁
   set Ψ := taylorExtension N ψ'
   have hΨ : ContDiff ℝ ∞ Ψ := contDiff_infty_taylorExtension hψ'
   have hψN : ContDiff ℝ (N + 1) ψ' := hψ'.of_le (mod_cast le_top)
   have hψψ'x₀ : ψ' =ᶠ[𝓝 x₀] ψ :=
     Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self hδ)) hψψ'
   have hdΨ : fderiv ℝ Ψ z₀ = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) := by
-    rw [show z₀ = EuclideanSpace.ofRealCLM x₀ from (EuclideanSpace.ofRealCLM_apply x₀).symm,
-      fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
+    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
   -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
   obtain ⟨A, hA⟩ := hinv
   obtain ⟨P, hP, hz₀P, -, hPc⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
@@ -182,9 +183,9 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
   -- `S`: an open set around `z₀`, in `P.source` and over the ball, on which the derivative of
   -- `P.symm` at `Ψ z` stays below `K`.
   set K := ‖fderiv ℝ P.symm (Ψ z₀)‖ + 1
-  have hball : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ :=
-    (e.continuous.fst.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
-  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧ ‖fderiv ℝ P.symm (Ψ z)‖ < K :=
+  have hball : ∀ᶠ z in 𝓝 z₀, reCLM z ∈ ball x₀ δ :=
+    (reCLM.continuous.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
+  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ reCLM z ∈ ball x₀ δ ∧ ‖fderiv ℝ P.symm (Ψ z)‖ < K :=
     (P.open_source.eventually_mem hz₀P).and (hball.and
       (((hdPs.continuousAt (P.open_target.mem_nhds hΨz₀)).comp
         hΨ.continuous.continuousAt).norm.eventually (gt_mem_nhds (lt_add_one _))))
@@ -195,10 +196,8 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
     fun z hz ↦ (hSs hz).1, hPc, max K C₁, fun z hz ↦ ⟨(hSs hz).2.2.le.trans (le_max_left _ _),
       (hC₁ z (hSs hz).2.1).1.trans (by gcongr; exact le_max_right _ _)⟩⟩
   -- At the real points, `Ψ` is `ψ' = ψ`.
-  calc Ψ z = Ψ (EuclideanSpace.ofRealCLM (e z).1) := by
-        rw [EuclideanSpace.ofRealCLM_apply,
-          complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
-    _ = ψ (e z).1 := (taylorExtension_ofReal N ψ' _).trans (hψψ' (hSs hz).2.1)
+  calc Ψ z = Ψ (ofRealCLM (reCLM z)) := by rw [ofRealCLM_reCLM_of_imCLM_eq_zero hz0]
+    _ = ψ (reCLM z) := (taylorExtension_ofReal N ψ' _).trans (hψψ' (hSs hz).2.1)
 
 open Metric Set in
 /-- **An almost holomorphic extension through a local inverse.** Let `P` be an open partial
@@ -214,22 +213,19 @@ theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
     (hPs : ContDiffOn ℝ ∞ P.symm P.target) {S : Set (EuclideanSpace ℂ ι')} (hSo : IsOpen S)
     (hSP : S ⊆ P.source) (hPd : DifferentiableOn ℝ P S) {K C : ℝ}
     (hK : ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ K)
-    (hC : ∀ z ∈ S, ‖conjWirtingerDeriv P z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
+    (hC : ∀ z ∈ S, ‖conjWirtingerDeriv P z‖ ≤ C * ‖imCLM z‖ ^ N)
     {f : EuclideanSpace ℝ ι' → ℂ} {U : Set (EuclideanSpace ℝ ι')} (hU : IsOpen U)
     (hf : ContDiffOn ℝ ∞ f U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
-    (hz₀ : (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S) :
-    ∃ S' ⊆ S, IsOpen S' ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S' ∧
+    (hz₀ : ofRealCLM x₀ ∈ S) :
+    ∃ S' ⊆ S, IsOpen S' ∧ ofRealCLM x₀ ∈ S' ∧
     ∃ Q : EuclideanSpace ℂ ι' → ℂ, ContDiffOn ℝ ∞ Q P.target ∧
-      (∀ᶠ x in 𝓝 x₀, Q (P ((complexEuclideanEquivRealProd ι').symm (x, 0))) = f x) ∧
-    ∃ C', ∀ z ∈ S',
-      ‖conjWirtingerDeriv Q (P z)‖ ≤ C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
-  set e := complexEuclideanEquivRealProd ι'
-  set z₀ := e.symm (x₀, 0)
+      (∀ᶠ x in 𝓝 x₀, Q (P (ofRealCLM x)) = f x) ∧
+    ∃ C', ∀ z ∈ S', ‖conjWirtingerDeriv Q (P z)‖ ≤ C' * ‖imCLM z‖ ^ N := by
+  set z₀ := ofRealCLM x₀
   -- A globally smooth map `f'` that agrees with `f` on a ball around `x₀`, with a bound
   -- `C₂ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `T` over it, and `Q = T ∘ P.symm`.
   obtain ⟨f', δ, C₂, hδ, hf', hff', hC₂⟩ :=
     exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hf hx₀
-  simp only [EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply] at hC₂
   set T := taylorExtension N f'
   have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf'
   set Q := T ∘ P.symm
@@ -240,9 +236,9 @@ theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
   -- `S'`: an open set around `z₀`, in `S` and over the ball, on which the derivative of `Q` at
   -- `P z` stays below `B`.
   set B := ‖fderiv ℝ Q (P z₀)‖ + 1
-  have hball : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ :=
-    (e.continuous.fst.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
-  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ S ∧ (e z).1 ∈ ball x₀ δ ∧ ‖fderiv ℝ Q (P z)‖ < B :=
+  have hball : ∀ᶠ z in 𝓝 z₀, reCLM z ∈ ball x₀ δ :=
+    (reCLM.continuous.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
+  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ S ∧ reCLM z ∈ ball x₀ δ ∧ ‖fderiv ℝ Q (P z)‖ < B :=
     (hSo.eventually_mem hz₀).and (hball.and
       (((hdQ.continuousAt (P.open_target.mem_nhds (P.map_source hz₀P))).comp
         (P.continuousAt hz₀P)).norm.eventually (gt_mem_nhds (lt_add_one _))))
@@ -252,16 +248,14 @@ theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
   set K' := max K 0
   refine ⟨S', fun z hz ↦ (hS's hz).1, hS'o, hz₀S', Q, hQ, ?_, (b + B * a) * K', fun z hz ↦ ?_⟩
   · -- `Q (P (x + i 0)) = T (x + i 0) = f' x = f x` near `x₀`.
-    have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 z₀) :=
-      (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀
-    filter_upwards [hofR.eventually (P.open_source.eventually_mem hz₀P),
+    filter_upwards [(ofRealCLM.continuous.tendsto x₀).eventually
+        (P.open_source.eventually_mem hz₀P),
       isOpen_ball.mem_nhds (mem_ball_self hδ)] with x hxP hxb
     simp only [Q, Function.comp_apply, P.left_inv hxP]
-    rw [← EuclideanSpace.ofRealCLM_apply]
     exact (taylorExtension_ofReal N f' x).trans (hff' hxb)
   -- `∂̄ Q (P z)` through `∂̄ T z`, `∂̄ P z` and `dP.symm (P z)`.
   obtain ⟨hzS, hzb, hzB⟩ := hS's hz
-  set t := ‖(e z).2‖
+  set t := ‖imCLM z‖
   have hzP := hSP hzS
   have h1 : ‖conjWirtingerDeriv P z‖ ≤ a * t ^ N :=
     (hC z hzS).trans (by gcongr; exact le_max_left _ _)
@@ -289,18 +283,14 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
     {U : Set (EuclideanSpace ℝ ι')} (hU : IsOpen U) (hψ : ContDiffOn ℝ ∞ ψ U)
     (hf : ContDiffOn ℝ ∞ f U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
     (hinv : (ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀)).IsInvertible) :
-    ∃ S, IsOpen S ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S ∧
+    ∃ S, IsOpen S ∧ ofRealCLM x₀ ∈ S ∧
     ∃ Ψ : EuclideanSpace ℂ ι' → EuclideanSpace ℂ ι', ContDiff ℝ ∞ Ψ ∧
-      fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0)) =
-        ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
-      (fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0))).IsInvertible ∧
-      (∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 →
-        Ψ z = ψ (complexEuclideanEquivRealProd ι' z).1) ∧
+      fderiv ℝ Ψ (ofRealCLM x₀) = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
+      (fderiv ℝ Ψ (ofRealCLM x₀)).IsInvertible ∧ (∀ z ∈ S, imCLM z = 0 → Ψ z = ψ (reCLM z)) ∧
     ∃ V, IsOpen V ∧ Ψ '' S ⊆ V ∧ ∃ Q : EuclideanSpace ℂ ι' → ℂ, ContDiffOn ℝ ∞ Q V ∧
       (∀ᶠ x in 𝓝 x₀, Q (ψ x) = f x) ∧ ∃ C, ∀ z ∈ S,
-        ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
-        ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
-  set e := complexEuclideanEquivRealProd ι'
+        ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ C * ‖imCLM z‖ ^ N ∧
+        ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖imCLM z‖ ^ N := by
   obtain ⟨S, hSo, hz₀S, P, hΨ, hdΨ, hΨinv, hΨre, hSP, hPs, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification_openPartialHomeomorph hN hU hψ hx₀ hinv
   obtain ⟨S', hS'S, hS'o, hz₀S', Q, hQ, hQf, C₂, hC₂⟩ :=
@@ -313,11 +303,9 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
   · rintro _ ⟨z, hz, rfl⟩
     exact P.map_source (hSP (hS'S hz))
   · -- At `x + i 0 ∈ S`, `P (x + i 0) = ψ x`.
-    have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 (e.symm (x₀, 0))) :=
-      (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀
-    filter_upwards [hQf, hofR.eventually (hSo.mem_nhds hz₀S)] with x hx hxS
-    rw [← hx, hΨre (e.symm (x, 0)) hxS (by simp [e])]
-    simp [e]
+    filter_upwards [hQf, (ofRealCLM.continuous.tendsto x₀).eventually (hSo.mem_nhds hz₀S)]
+      with x hx hxS
+    rw [← hx, hΨre (ofRealCLM x) hxS (imCLM_ofRealCLM x), reCLM_ofRealCLM]
   · gcongr; exact le_max_right _ _
   · gcongr; exact le_max_left _ _
 
@@ -651,6 +639,9 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
   obtain ⟨S, hSo, hz₀S, P, hΨ, -, hΨinv, hΨre, hSP, hPs, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification_openPartialHomeomorph hN (hW.preimage q.continuous)
       hψ hx₀' hinv
+  -- Read the complexification in `TauCeti.complexEuclideanEquivRealProd`, as the statement is.
+  rw [EuclideanSpace.ofRealCLM_apply] at hz₀S hΨinv
+  simp only [EuclideanSpace.imCLM_apply, EuclideanSpace.reCLM_apply] at hΨre hC₁
   set c₀ := complexEuclideanEquivRealProd ι
   set z₀ := c₀.symm (x₀', 0)
   have hΨz₀ : P z₀ = L (e p) := by
@@ -736,9 +727,12 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   set e := chartAt E p
   have he : e ∈ atlas E M := chart_mem_atlas E p
   set q := EuclideanSpace.equiv ι ℝ
-  set c₀ := complexEuclideanEquivRealProd ι
-  set z₀ := c₀.symm (q.symm x₀, 0)
-  have hz₀re : (c₀ z₀).2 = 0 := by simp [z₀]
+  set z₀ := EuclideanSpace.ofRealCLM (q.symm x₀)
+  -- Read the data of `exists_almostHolomorphic_complexification_chartAt` with
+  -- `EuclideanSpace.ofRealCLM`, `reCLM` and `imCLM`, in which
+  -- `exists_almostHolomorphic_extension_comp_symm` is stated.
+  rw [← EuclideanSpace.ofRealCLM_apply] at hz₀S hG
+  simp only [← EuclideanSpace.imCLM_apply, ← EuclideanSpace.reCLM_apply] at hΨre hC₁ hGe
   -- The extension `Q` of `f` through the local inverse `P.symm` of `P`.
   obtain ⟨S', -, hS'o, hz₀S', Q, hQ, hQf', C₂, hC₂⟩ :=
     exists_almostHolomorphic_extension_comp_symm P hPs hSo hSP
@@ -747,12 +741,12 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
       (hf.comp (s := q ⁻¹' U) q.contDiff.contDiffOn fun _ h ↦ h) (x₀ := q.symm x₀)
       (by simpa using hx₀) hz₀S
   have hQf : ∀ᶠ x in 𝓝 x₀, Q (L (e (φ x))) = f x := by
-    have hR : Tendsto (fun x ↦ c₀.symm (q.symm x, 0)) (𝓝 x₀) (𝓝 z₀) :=
-      (c₀.symm.continuous.comp ((q.symm.continuous).prodMk continuous_const)).tendsto x₀
+    have hR : Tendsto (fun x ↦ EuclideanSpace.ofRealCLM (q.symm x)) (𝓝 x₀) (𝓝 z₀) :=
+      (EuclideanSpace.ofRealCLM.continuous.comp q.symm.continuous).tendsto x₀
     filter_upwards [(q.symm.continuous.tendsto x₀).eventually hQf',
       hR.eventually (hSo.mem_nhds hz₀S)] with x hx hxS
-    rw [hΨre (c₀.symm (q.symm x, 0)) hxS (by simp)] at hx
-    simpa [c₀] using hx
+    rw [hΨre _ hxS (EuclideanSpace.imCLM_ofRealCLM _), EuclideanSpace.reCLM_ofRealCLM] at hx
+    simpa using hx
   -- Near `p`, `g` bounds the derivative of the chart; the open set `V`.
   obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
   rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at hB
@@ -772,7 +766,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     (max C₂ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * c ^ k * B, fun x hx v ↦ ?_⟩
   obtain ⟨hTB, ⟨hxe, hzx, -, -, hcz, -⟩, hzb, hzS'⟩ := hVs hx
   set z := G x
-  set t := ‖(c₀ z).2‖
+  set t := ‖EuclideanSpace.imCLM z‖
   -- `∂̄ F` at `x` is `∂̄ Q` at `P z = L (e x)`, after `L ∘ de`.
   have hQd : DifferentiableAt ℝ (fun w ↦ Q (L w)) (e x) :=
     ((hQ.differentiableOn (by simp)).differentiableAt (P.open_target.mem_nhds (hV₁ x hx))).comp _
@@ -789,8 +783,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   -- The bounds: `∂̄ Q` at `P z`, `ρ₀ x` from below, and `g` from below.
   have ht1 : t ≤ 1 := by
     have h := EuclideanSpace.norm_imCLM_le (z - z₀)
-    rw [EuclideanSpace.imCLM_apply] at h
-    rw [map_sub, Prod.snd_sub, hz₀re, sub_zero] at h
+    rw [map_sub, EuclideanSpace.imCLM_ofRealCLM, sub_zero] at h
     exact h.trans (by simpa [dist_eq_norm] using (Metric.mem_ball.1 hzb).le)
   have hQz : ‖conjWirtingerDeriv Q (P z)‖ ≤ max C₂ 0 * t ^ k :=
     (hC₂ z hzS').trans (mul_le_mul (le_max_left _ _)
