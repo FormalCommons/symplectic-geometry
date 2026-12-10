@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -325,7 +325,7 @@ complex tangencies of its level through `x`. -/
 @[simp]
 theorem isManifoldLeviPosLevelAt_sub_const_iff {f : M → ℝ} {x : M} (c : ℝ) :
     IsManifoldLeviPosLevelAt E (fun y ↦ f y - c) x ↔ IsManifoldLeviPosLevelAt E f x := by
-  simp only [isManifoldLeviPosLevelAt_iff, TauCeti.mvfderiv_sub_const, manifoldLeviForm_sub_const]
+  simp only [isManifoldLeviPosLevelAt_iff, mvfderiv_sub_const, manifoldLeviForm_sub_const]
 
 /-! ### Convex reparametrizations of a defining function -/
 

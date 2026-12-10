@@ -106,7 +106,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   have hF0 {x : M} (hx : φ x = v) : F x = 0 := by simp [F, hx]
   have hdF {x : M} (hx : φ x = v) (u : TangentSpace 𝓘(ℝ, E) x) :
       mvfderiv 𝓘(ℝ, E) F x u = w x * mvfderiv 𝓘(ℝ, E) φ x u := by
-    rw [mvfderiv_fun_mul_apply' (hmd hws x) (hmd hφv x), TauCeti.mvfderiv_sub_const, hx]
+    rw [mvfderiv_fun_mul_apply' (hmd hws x) (hmd hφv x), mvfderiv_sub_const, hx]
     ring
   -- `F` has positive Levi form on the complex tangencies of its level at the points of `L₀`, so
   -- `φ₂ = F (1 + C F)` is strictly plurisubharmonic there for some `C > 0`.

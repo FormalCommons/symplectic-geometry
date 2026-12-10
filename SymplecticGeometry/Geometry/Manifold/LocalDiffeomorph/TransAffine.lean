@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Following a chart into a normed space by an affine map
@@ -132,7 +131,7 @@ theorem transAffine_apply_symm_apply_self (hp : p ∈ φ.target) :
 theorem mvfderiv_transSubRight (y : M) :
     mvfderiv I (φ.transSubRight p) y = mvfderiv I φ y := by
   rw [show ⇑(φ.transSubRight p) = fun y ↦ φ y - p from funext (φ.transSubRight_apply p),
-    mvfderiv_sub_const]
+    TauCeti.mvfderiv_sub_const]
 
 /-- The derivative of `φ.transAffine p A` is `A` composed with the derivative of `φ`, at
 every point. -/
