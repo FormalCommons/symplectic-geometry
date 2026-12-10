@@ -18,8 +18,8 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.SymmetricFinite
 # Maps with small ∂̄ that vanish on the real points
 
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
-`y` in `EuclideanSpace ℝ ι'` the two components of Tau Ceti's
-`TauCeti.complexEuclideanEquivRealProd ι' z`, and call `z` real when `y = 0`. This file shows
+`y` in `EuclideanSpace ℝ ι'` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z`
+and `EuclideanSpace.imCLM z`, and call `z` real when `y = 0`. This file shows
 that a map whose conjugate Wirtinger derivative is `O(‖y‖ ^ N)` and which vanishes at the real
 points vanishes there to order `N + 1`, and that agreement to that order between two maps
 carries bounds on `∂̄` from one to the other.
@@ -62,7 +62,7 @@ public section
 
 namespace SymplecticGeometry
 
-open TauCeti Topology
+open EuclideanSpace TauCeti Topology
 
 variable {ι' : Type*} [Fintype ι'] {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
 
@@ -72,13 +72,12 @@ iterated derivatives of every order `j ≤ N` equal to zero at each real point o
 theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     {D : EuclideanSpace ℂ ι' → W} {U : Set (EuclideanSpace ℂ ι')} (hU : IsOpen U)
     (hD : ContDiffOn ℝ N D U)
-    (hD0 : ∀ x ∈ U, (complexEuclideanEquivRealProd ι' x).2 = 0 → D x = 0)
+    (hD0 : ∀ x ∈ U, imCLM x = 0 → D x = 0)
     (hC : ∀ z ∈ U,
-      ‖conjWirtingerDeriv D z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
-    {x : EuclideanSpace ℂ ι'} (hxU : x ∈ U) (hx : (complexEuclideanEquivRealProd ι' x).2 = 0)
+      ‖conjWirtingerDeriv D z‖ ≤ C * ‖imCLM z‖ ^ N)
+    {x : EuclideanSpace ℂ ι'} (hxU : x ∈ U) (hx : imCLM x = 0)
     {j : ℕ} (hj : j ≤ N) :
     iteratedFDeriv ℝ j D x = 0 := by
-  set e := complexEuclideanEquivRealProd ι'
   have hDx : ContDiffAt ℝ N D x := hD.contDiffAt (hU.mem_nhds hxU)
   refine ContinuousMultilinearMap.eq_zero_of_map_update_I_smul ?_ fun y ↦ ?_
   · -- Complex linearity in each argument.
@@ -89,13 +88,12 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     have hO : (fun z ↦ conjWirtingerDeriv D z) =O[𝓝 x] fun z ↦ ‖z - x‖ ^ N := by
       refine Asymptotics.IsBigO.of_bound (max C 0) ?_
       filter_upwards [hU.mem_nhds hxU] with z hz
-      have him : (e z).2 = EuclideanSpace.imCLM (z - x) := by
-        rw [EuclideanSpace.imCLM_apply, map_sub, Prod.snd_sub, hx, sub_zero]
-      calc _ ≤ max C 0 * ‖(e z).2‖ ^ N := (hC z hz).trans (by gcongr; exact le_max_left _ _)
+      have him : imCLM z = imCLM (z - x) := by rw [map_sub, hx, sub_zero]
+      calc _ ≤ max C 0 * ‖imCLM z‖ ^ N := (hC z hz).trans (by gcongr; exact le_max_left _ _)
         _ ≤ max C 0 * ‖‖z - x‖ ^ N‖ := by
             rw [norm_pow, norm_norm, him]
             gcongr
-            exact EuclideanSpace.norm_imCLM_le (z - x)
+            exact norm_imCLM_le (z - x)
     -- So the derivative of order `k` of `fderiv ℝ D` at `x` takes complex-linear values.
     have hQ := ContDiffAt.iteratedFDeriv_fderiv_apply_I_smul_of_isBigO_conjWirtingerDeriv
       (hDx.of_le (by exact_mod_cast hj)) hO (by omega)
@@ -109,27 +107,28 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
         iteratedFDeriv_succ_apply_right, Fin.init_update_last, Function.update_self]
     rw [hlast, hlast, hQ]
   · -- Vanishing on real arguments: `D` vanishes on the real points `y + i 0` of `U`.
-    set L : EuclideanSpace ℝ ι' →L[ℝ] EuclideanSpace ℂ ι' := EuclideanSpace.ofRealCLM
-    have hL (y) : L y = e.symm (y, 0) := EuclideanSpace.ofRealCLM_apply y
-    have hLx : L (e x).1 = x := by rw [hL, ← hx]; simp
-    have hxL : (e x).1 ∈ L ⁻¹' U := by simpa [hLx]
+    set L : EuclideanSpace ℝ ι' →L[ℝ] EuclideanSpace ℂ ι' := ofRealCLM
+    have hLx : L (reCLM x) = x := ofRealCLM_reCLM_of_imCLM_eq_zero hx
+    have hxL : reCLM x ∈ L ⁻¹' U := by simpa [hLx]
     have hU' : IsOpen (L ⁻¹' U) := hU.preimage L.continuous
     have h := L.iteratedFDerivWithin_comp_right hD hU.uniqueDiffOn hU'.uniqueDiffOn hxL
       (i := j) (by exact_mod_cast hj)
     rw [iteratedFDerivWithin_congr (f := 0) (f₁ := D ∘ L)
-        (fun y hy ↦ hD0 (L y) hy (by simp [hL, e])) hxL,
+        (fun y hy ↦ hD0 (L y) hy (imCLM_ofRealCLM y)) hxL,
       iteratedFDerivWithin_zero, hLx, iteratedFDerivWithin_of_isOpen j hU hxU] at h
-    simpa [hL] using congr($h.symm y)
+    -- `ContinuousMultilinearMap.eq_zero_of_map_update_I_smul` is stated with
+    -- `TauCeti.complexEuclideanEquivRealProd`.
+    simpa [L, ofRealCLM_apply] using congr($h.symm y)
 
 /-- Under the hypotheses of `iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le`, with
 `1 ≤ N`, the derivative of `D` vanishes at each real point of `U`. -/
 theorem fderiv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     {D : EuclideanSpace ℂ ι' → W} {U : Set (EuclideanSpace ℂ ι')} (hU : IsOpen U)
     (hD : ContDiffOn ℝ N D U)
-    (hD0 : ∀ x ∈ U, (complexEuclideanEquivRealProd ι' x).2 = 0 → D x = 0)
+    (hD0 : ∀ x ∈ U, imCLM x = 0 → D x = 0)
     (hC : ∀ z ∈ U,
-      ‖conjWirtingerDeriv D z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
-    {x : EuclideanSpace ℂ ι'} (hxU : x ∈ U) (hx : (complexEuclideanEquivRealProd ι' x).2 = 0)
+      ‖conjWirtingerDeriv D z‖ ≤ C * ‖imCLM z‖ ^ N)
+    {x : EuclideanSpace ℂ ι'} (hxU : x ∈ U) (hx : imCLM x = 0)
     (hN : 1 ≤ N) :
     fderiv ℝ D x = 0 := by
   rw [← norm_eq_zero, ← norm_iteratedFDeriv_one,
@@ -143,13 +142,13 @@ real points: there are a neighbourhood `U'` of `K` and a constant `C'` with
 theorem exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     {D : EuclideanSpace ℂ ι' → W} {U K : Set (EuclideanSpace ℂ ι')} (hU : IsOpen U)
     (hD : ContDiffOn ℝ (N + 1) D U)
-    (hD0 : ∀ x ∈ U, (complexEuclideanEquivRealProd ι' x).2 = 0 → D x = 0)
+    (hD0 : ∀ x ∈ U, imCLM x = 0 → D x = 0)
     (hC : ∀ z ∈ U,
-      ‖conjWirtingerDeriv D z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
+      ‖conjWirtingerDeriv D z‖ ≤ C * ‖imCLM z‖ ^ N)
     (hK : IsCompact K) (hKU : K ⊆ U)
-    (hKre : ∀ z ∈ K, (complexEuclideanEquivRealProd ι' z).2 = 0) :
+    (hKre : ∀ z ∈ K, imCLM z = 0) :
     ∃ U' ∈ 𝓝ˢ K, ∃ C', ∀ z ∈ U', ∀ j ≤ N + 1,
-      ‖iteratedFDeriv ℝ j D z‖ ≤ C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N + 1 - j) :=
+      ‖iteratedFDeriv ℝ j D z‖ ≤ C' * ‖imCLM z‖ ^ (N + 1 - j) :=
   exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero hU hD hK hKU hKre
     fun _ hxU hx _ hj ↦ iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le hU
       (hD.of_le (by exact_mod_cast N.le_succ)) hD0 hC hxU hx hj
@@ -163,17 +162,17 @@ theorem exists_norm_conjWirtingerDeriv_le_of_norm_iteratedFDeriv_sub_le {N : ℕ
     {e₁ e₂ : EuclideanSpace ℂ ι' → W} {U : Set (EuclideanSpace ℂ ι')} (hU : IsOpen U)
     (he₁ : ContDiffOn ℝ 2 e₁ U) (he₂ : ContDiffOn ℝ 2 e₂ U)
     (hC : ∀ z ∈ U, ∀ j ∈ Finset.Icc 1 2, ‖iteratedFDeriv ℝ j (e₁ - e₂) z‖ ≤
-      C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N + 1 - j))
+      C * ‖imCLM z‖ ^ (N + 1 - j))
     (hC₁ : ∀ z ∈ U,
-      ‖conjWirtingerDeriv e₁ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
+      ‖conjWirtingerDeriv e₁ z‖ ≤ C₁ * ‖imCLM z‖ ^ N)
     (hC₁' : ∀ z ∈ U,
       ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ e₁ w)) z‖ ≤
-        C₁ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1)) :
+        C₁ * ‖imCLM z‖ ^ (N - 1)) :
     ∃ C₂, ∀ z ∈ U,
-      ‖conjWirtingerDeriv e₂ z‖ ≤ C₂ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
+      ‖conjWirtingerDeriv e₂ z‖ ≤ C₂ * ‖imCLM z‖ ^ N ∧
       ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ e₂ w)) z‖ ≤
-        C₂ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1) := by
-  set t := fun z ↦ ‖(complexEuclideanEquivRealProd ι' z).2‖
+        C₂ * ‖imCLM z‖ ^ (N - 1) := by
+  set t := fun z : EuclideanSpace ℂ ι' ↦ ‖imCLM z‖
   refine ⟨C₁ + max C 0, fun z hz ↦ ?_⟩
   have h₁ := he₁.contDiffAt (hU.mem_nhds hz)
   have h₂ := he₂.contDiffAt (hU.mem_nhds hz)

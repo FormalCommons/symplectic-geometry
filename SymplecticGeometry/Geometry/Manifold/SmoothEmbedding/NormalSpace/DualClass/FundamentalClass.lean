@@ -94,7 +94,6 @@ variable {H G : Type*} {E V P Z X : Type} [NormedAddCommGroup E] [NormedSpace �
   {hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E} {W : TopologicalSpace.Opens X}
   (Φ : letI := f.normalSpaceFiberBundle hn hdim
     TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-  (hK : IsCompact (range f))
 
 /-- **The projection carries the cap product of the Thom class with the tube's class to the
 fundamental class of the submanifold.** Let `f : Z → X` be a smooth embedding of a compact
@@ -118,11 +117,13 @@ theorem map_proj_singularCap_tubeFundamentalClass
           (ρ_ _).hom (finrank ℝ P) (m + 1) (d + 1) (by omega)
           ((normalOrientation f hn hdim oX oZ).canonicalThomClass rfl)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
-          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
+          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV
+          (isCompact_range f.isEmbedding.continuous))) =
       (oZ.toHomologicalOrientation hE).fundamentalClass hE := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   have : T2Space Z := f.isEmbedding.t2Space
+  have hK : IsCompact (range f) := isCompact_range f.isEmbedding.continuous
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
@@ -155,11 +156,13 @@ theorem map_proj_singularCap_tubeFundamentalClass_of_finrank_fiber_eq_zero
           (ρ_ _).hom (finrank ℝ P) (m + 1) (m + 1) (by omega)
           ((normalOrientation f hn hdim oX oZ).canonicalThomClass rfl)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
-          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
+          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV
+          (isCompact_range f.isEmbedding.continuous))) =
       (oZ.toHomologicalOrientation hE).fundamentalClass hE := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   have : T2Space Z := f.isEmbedding.t2Space
+  have hK : IsCompact (range f) := isCompact_range f.isEmbedding.continuous
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
@@ -193,11 +196,13 @@ theorem map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero
           (ρ_ _).hom (finrank ℝ P) 0 (r + 1) (by omega)
           ((normalOrientation f hn hdim oX oZ).canonicalThomClass rfl)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
-          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV hK)) =
+          ((oX.reindex (finCongr (by omega))).toHomologicalOrientation hV) hV
+          (isCompact_range f.isEmbedding.continuous))) =
       oZ.toHomologicalOrientationOfZeroDim.fundamentalClass hE := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   have : T2Space Z := f.isEmbedding.t2Space
+  have hK : IsCompact (range f) := isCompact_range f.isEmbedding.continuous
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
@@ -235,11 +240,12 @@ theorem
           ((normalOrientation f hn hdim oX oZ).canonicalThomClass rfl)).hom
         (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection
           ((oX.reindex (finCongr ((zero_add _).trans hP))).toHomologicalOrientationOfZeroDim)
-          (by omega) hK)) =
+          (by omega) (isCompact_range f.isEmbedding.continuous))) =
       oZ.toHomologicalOrientationOfZeroDim.fundamentalClass hE := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   have : T2Space Z := f.isEmbedding.t2Space
+  have hK : IsCompact (range f) := isCompact_range f.isEmbedding.continuous
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
