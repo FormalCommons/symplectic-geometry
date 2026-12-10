@@ -1385,14 +1385,9 @@ it into issues; the overview fixes its folders and its dependencies.
   Mathlib's `UpperHalfPlane` action and with Tau Ceti's
   `stdComplexSymplecticForm_tames_iff_im_pos`.
   General files about matrices, outside the part's folder, serve it:
-  `LinearAlgebra/Matrix/PosDef/Basic.lean` (`Matrix.posDef_iff_of_unique`:
-  over an index type with one element, a matrix is positive definite exactly
-  when its entry is positive), `LinearAlgebra/Matrix/PosDef/Block.lean`
+  `LinearAlgebra/Matrix/PosDef/Block.lean`
   (`Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the
-  diagonal blocks of a positive definite matrix are positive definite), `LinearAlgebra/Matrix/PosDef/OfReal.lean`
-  (`Matrix.posDef_map_algebraMap_iff` and `Matrix.posDef_map_ofReal_iff`: a
-  real matrix is positive definite exactly when its image over an `RCLike`
-  field is, through Tau Ceti's realification),
+  diagonal blocks of a positive definite matrix are positive definite),
   Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean`
   (`Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`: $AB^{-1}$ is symmetric
   when $A^{T}B=B^{T}A$),
@@ -1406,18 +1401,15 @@ it into issues; the overview fixes its folders and its dependencies.
   with invertible imaginary part, and the block matrices over such a field
   whose square lower left block is invertible, are open). They import only Mathlib, Tau Ceti and each other.
 - **Builds on:** *Standard model*; compatibility is Tau Ceti's `Compatible`.
-  It also depends on files of three other parts. `Basic.lean` (for
-  `Matrix.map_re_add_I_smul_map_im`, $Z = X + iY$) and `ComplexStructure.lean`
-  import `LinearAlgebra/Matrix/OfReal.lean`, the general matrix file of
-  *Lagrangian Grassmannian* on reading real matrices as complex ones.
-  `ComplexStructure.lean` also imports
-  `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` from *Symplectic group*
-  and two files of *Linear complex structures*:
+  It also depends on files of other parts. `ComplexStructure.lean` imports
+  `LinearAlgebra/Matrix/OfReal.lean`, the general matrix file of
+  *Lagrangian Grassmannian* on reading real matrices as complex ones, and two
+  files of *Linear complex structures*:
   `LinearAlgebra/ComplexStructure/Action.lean` and
   `LinearAlgebra/ComplexStructure/Standard.lean` (from which it uses that an
   invertible symplectic matrix preserves and reflects compatibility with
-  $\omega_0$, `compatible_generalLinearGroup_smul_iff`). The first three
-  import only Mathlib and Tau Ceti. `Standard.lean` imports
+  $\omega_0$, `compatible_generalLinearGroup_smul_iff`). `OfReal.lean` and
+  `ComplexStructure/Action.lean` import only Mathlib and Tau Ceti. `Standard.lean` imports
   `ComplexStructure/Action.lean`, the *Standard model* file
   `LinearAlgebra/Symplectic/Standard/Matrix.lean`
   and a third file of *Linear complex structures*, the library's
@@ -1429,9 +1421,7 @@ it into issues; the overview fixes its folders and its dependencies.
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
   structures* (not Tau Ceti's file of the same path),
   `Symplectic/Standard/Basic.lean` of *Standard model* and
-  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. `Action.lean` imports
-  `LinearAlgebra/Matrix/SymplecticGroup/UnitaryGroupOf.lean` from
-  *Symplectic group*, which imports only Mathlib and Tau Ceti. All these files
+  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. All these files
   are merged. So the part needs only level-0 parts
   and merged files of other parts, and still sits at level 1.
 - **Tau Ceti's Siegel space.** Since the move to Tau Ceti `2843bb3f0450`, the
@@ -1461,7 +1451,7 @@ it into issues; the overview fixes its folders and its dependencies.
     `Matrix.IsSymm.map`, and `Matrix.map_re_add_I_smul_map_im`); the
     topology with `isEmbedding_coe`, `continuous_coe`, `continuous_re`,
     `continuous_im`, `Continuous.siegelUpperHalfSpaceMk` and the `T3Space`
-    and `Inhabited` instances (the subspace topology, its instances and
+    instance (the subspace topology, its instances and
     `Continuous.subtype_mk`); `I`, `coe_I`, `re_I`, `im_I`, `posDef_im`,
     `isUnit_det_map_im` (`basePoint`, `coe_basePoint`, `posDef_im`,
     `det_im_ne_zero`); the `SMul` and `MulAction` instances of
@@ -1499,16 +1489,20 @@ it into issues; the overview fixes its folders and its dependencies.
     (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
     `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
     and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
-    becomes a step of its proof; and `homeomorphUpperHalfPlane :
+    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`,
+    which the single chart of the manifold structure needs; and
+    `homeomorphUpperHalfPlane :
     SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
     is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
     (`toEquiv_homeomorphUpperHalfPlane`), with `homeomorphUpperHalfPlane_basePoint`;
     its two coercion lemmas give way to Tau Ceti's
     `coe_siegelUpperHalfSpaceOneEquiv_apply` and `…_symm_apply`.
   - restated, in `Action.lean` and the same namespace, for
-    `Ψ : GLSymplectic (Fin 1) ℝ`: `exists_specialLinearGroup_coe_eq` and
-    `homeomorphUpperHalfPlane_smul` (Tau Ceti does not compare the genus-one
-    action with Mathlib's).
+    `Ψ : GLSymplectic (Fin 1) ℝ`: `homeomorphUpperHalfPlane_smul`, with the
+    element of `SL(2, ℝ)` that Tau Ceti's
+    `GLSymplecticFin.mulEquivSpecialLinearGroup` and `mulEquivGLSymplectic`
+    attach to `Ψ` in place of `exists_specialLinearGroup_coe_eq` (Tau Ceti
+    does not compare the genus-one action with Mathlib's).
   - restated in `ComplexStructure.lean`, in `SymplecticGeometry.SiegelUpperHalfSpace`,
     for `Z : TauCeti.SiegelUpperHalfSpace g` and `Ψ : GLSymplectic (Fin g) ℝ`
     acting on complex structures through its coercion to
@@ -4175,7 +4169,7 @@ behind.
 | 1 | *Lagrangian Grassmannian* | *Standard model*, *Symplectic vector spaces* (only `Subspace.lean`, which is merged) |
 | 1 | *Linear nonsqueezing* | *Standard model* |
 | 1 | *Linear complex structures* | *Standard model*; *Compatible complex structures* (only `LinearAlgebra/Symplectic/Compatible.lean`, which besides Mathlib and Tau Ceti imports only `LinearAlgebra/ComplexStructure/Action.lean` of this part, `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex structures* itself, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model* and `LinearAlgebra/Symplectic/Subspace.lean` of *Symplectic vector spaces* (which in turn imports `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of *Symplectic group*, which imports only Mathlib and Tau Ceti); all of them are merged. In turn, *Compatible complex structures* uses the merged `LinearAlgebra/ComplexStructure/Action.lean`, `Topology/ComplexStructure/Basic.lean`, `LinearAlgebra/ComplexStructure/Standard.lean` and `Topology/ComplexStructure/Orthogonal.lean` of this part, as its row lists) |
-| 1 | *Siegel upper half space* | *Standard model*; *Lagrangian Grassmannian* (only `LinearAlgebra/Matrix/OfReal.lean`, which imports only Mathlib and Tau Ceti and is merged); *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `LinearAlgebra/ComplexStructure/Standard.lean`, which besides it imports only *Standard model*, `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures* (which in turn imports, besides Mathlib and Tau Ceti, only `Action.lean`, `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex structures*, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model* and `LinearAlgebra/Symplectic/Subspace.lean` of *Symplectic vector spaces*) and the library's `Geometry/Symplectic/Orientation.lean`, and that file, which imports only Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged) |
+| 1 | *Siegel upper half space* | *Standard model*; *Lagrangian Grassmannian* (only `LinearAlgebra/Matrix/OfReal.lean`, which imports only Mathlib and Tau Ceti and is merged); *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `LinearAlgebra/ComplexStructure/Standard.lean`, which besides it imports only *Standard model*, `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures* (which in turn imports, besides Mathlib and Tau Ceti, only `Action.lean`, `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex structures*, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model* and `LinearAlgebra/Symplectic/Subspace.lean` of *Symplectic vector spaces*) and the library's `Geometry/Symplectic/Orientation.lean`, and that file, which imports only Tau Ceti; all of them are merged) |
 | 1 | *Symplectic vector bundles* | *Standard model*, *Linear Moser*; its existence issue also the two `PolarComplexStructure/` issues of *Compatible complex structures*, its contractibility issue the Cayley domain issue of that part, and its homotopy-equivalence issue those three, none of which waits for another part |
 | 1 | *Hamiltonian flows* | *Smooth families* (only `Diffeotopy/Real.lean`, for `SymplecticIsotopy.lean`, and `ContMDiff/TimeExtension.lean`, for `Flux/CompactSupport.lean`; the other files can start at once); `PoissonAlgebra.lean` imports `Geometry/Manifold/DifferentialForm/Flow/Family.lean` of *Contact geometry*, which besides Tau Ceti imports only `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` of *Moser isotopy* and `Geometry/Manifold/DifferentialForm/SmoothFamily/Basic.lean` of *Smooth families*; all three are merged, so it can start at once |
 | 1 | *Moser isotopy* | *Smooth families* (only `Stability.lean`; the other files can start at once); `Isotopy.lean` derives its theorem from `Moser/Family.lean` of *Isotopy extension* |
