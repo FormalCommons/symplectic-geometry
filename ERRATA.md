@@ -196,6 +196,132 @@ Each entry has this form:
 
 ## atlas/constructing-symplectic-manifolds.md
 
+### Cieliebak–Eliashberg's Lemma 5.40 only at the real points of ℂⁿ
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Lemma 5.40, used through the
+  proof of Proposition 8.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the lemma extends a real analytic map from a real
+  analytic totally real submanifold $M$ of half dimension in a complex
+  manifold $V$, uniquely, to a holomorphic map on a neighbourhood of all
+  of $M$; when the map is a real analytic diffeomorphism onto a totally
+  real submanifold of a complex manifold of the same dimension, the
+  extension is a biholomorphism between neighbourhoods of the two. The
+  design of `Geometry/Manifold/Complex/Complexification.lean` in
+  `design/stein-weinstein.md` (issues 19b and 19c) states it only for
+  $M$ an open set of real points of $\mathbb{C}^\iota$:
+  `ContMDiffOn.exists_complexification` extends the map to an open set
+  whose real points are those of the given one,
+  `MDifferentiableOn.eqOn_of_forall_real` gives uniqueness on
+  preconnected open sets that contain the real parts of their points,
+  and `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv` gives a
+  biholomorphism only near a compact set on which the map is injective.
+  That is all that the design's use, one disc at a time, needs.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Lemma 8.7 only for a disc
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Lemma 8.7, used in Step 3 of the
+  proof of Proposition 13.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the lemma takes any compact totally real submanifold
+  $L$, possibly with boundary, and a nowhere vanishing field $X$ tangent
+  to $L$ and gradient-like for $\varphi$, and gives a $J$-convex
+  $\tilde\varphi$ near $L$, equal to $\varphi$ on $L$ and near the
+  compact $K$, with $\nabla\tilde\varphi = X$ along $L$ and with $L$
+  $J$-orthogonal to the level sets of $\tilde\varphi$. Row 19g of
+  `design/stein-weinstein.md`,
+  `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq`,
+  states it only for $L$ the image of a closed ball under a smooth
+  embedding, and does not conclude that $L$ is $J$-orthogonal to the
+  level sets of the new function; no step of the design reads that
+  conclusion. It allows the field to vanish at points where the given
+  function already has the prescribed germ, which the lemma does not.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 13.9 without its fixed function
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 13.9 and Theorem 1.1
+  (a), for *Passage between Stein and Weinstein structures* in
+  `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the book gives, on a Weinstein manifold
+  $(V,\omega,X,\varphi)$, a Stein structure $(J,\varphi)$ with the same
+  function, up to a target reparametrization that Theorem 1.1 leaves
+  out of its notation, and a Weinstein homotopy to $W(J,\varphi)$ with
+  the function fixed. The theorem
+  `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic` in
+  `design/stein-weinstein.md` (rows 20 and 21) gives a Stein function
+  `ψ` and a homotopy that need not fix the function, and `ψ` need not
+  be a reparametrization of the given one: rows 18g and 20b first make
+  the function Morse with distinct critical values, the one-level steps
+  of row 19 do not end at `κ 1 ∘ f` (*The comparison inside the handle*
+  there), and the end function is `exp ∘ f ∞`. The plan's milestone asks
+  only for a homotopy through Weinstein structures, so it can be read in
+  this weaker form or in the book's. Neither the book nor the design
+  assumes anything on the dimension.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`: Theorem 1.1, Section 13.2, the proofs of
+  Theorems 13.4 and 13.5 and of Proposition 13.12, and the proof of
+  Theorem 8.16, along which the book derives Theorem 13.9.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 5.53 only on compact sets
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 5.53, used through the
+  proof of Proposition 8.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem approximates a smooth section of a real
+  analytic fibre bundle over a real analytic manifold by real analytic
+  sections, in $C^k$ within a positive continuous function on the whole
+  base, and keeps the normal $d$-jet along a properly embedded real
+  analytic submanifold along which it is real analytic. Issue 19a of
+  `design/stein-weinstein.md`, `ContDiff.exists_analyticOnNhd_near`,
+  approximates maps from a Euclidean space to a finite-dimensional space
+  in $C^r$ within a constant on a compact set, with no jet condition, and
+  issue 19d approximates a totally real embedding into a complex
+  manifold in $C^1$ on a compact set. The design needs no more.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
+### Cieliebak–Eliashberg's Theorem 8.5 in a relative form
+
+- **Kind:** `difference`.
+- **Where:** [CieliebakEliashberg2012], Theorem 8.5, used in Step 4 of
+  the proof of Proposition 13.12 for *Passage between Stein and Weinstein
+  structures* in `atlas/constructing-symplectic-manifolds.md`.
+- **Difference:** the theorem takes a $J$-convex Morse function
+  $\varphi$ on a complex cobordism with $J$-concave lower boundary and a
+  critical point $p$, and gives a $J$-convex $\psi$ on the whole
+  cobordism, equal to $\varphi$ near the lower boundary and outside a
+  neighbourhood of the stable disc, target equivalent to $\varphi$ near
+  the disc, whose only critical point near the disc is $p$ with the same
+  stable disc, and with a level set that surrounds the lower boundary and
+  the disc; it also gives a homotopy of such functions from $\varphi$,
+  and a version that keeps a larger totally real submanifold
+  $J$-orthogonal to the levels. Row 19h5 of `design/stein-weinstein.md`,
+  `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, works on a
+  manifold without boundary, with the sublevel `{φ ≤ 0}` in place of
+  the lower boundary, and gives a function equal to a second given
+  function `φ̂` near the disc and the collar, equal to `κ̃ ∘ φ` (not to
+  `φ`) near the points outside a neighbourhood `U` of the disc where
+  `φ < 0`, strictly plurisubharmonic only on its compact sublevel below
+  the regular level `c₀`, with critical points there only at `p` and
+  at critical points of `φ`. It gives no homotopy of functions and no
+  totally real version. The two statements are not comparable; the
+  design uses only its own.
+- **Compared with:** [CieliebakEliashberg2012], in the authors' version at the `url` of
+  `references.bib`.
+- **Issue:** #16106.
+
 ### Giroux's Lemma 12 does not reach the compactification
 
 - **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
@@ -222,6 +348,7 @@ Each entry has this form:
 
 ### Giroux's Lemma 19 smooths the wrong maximum
 
+- **Kind:** `error`.
 - **Where:** [Giroux2017], proof of Lemma 19 (arXiv:1803.05929v1), used
   for *Stein and Weinstein complements of Donaldson hypersurfaces* in
   `atlas/constructing-symplectic-manifolds.md` through Corollary 18.
@@ -247,7 +374,10 @@ Each entry has this form:
   $\phi_1$; it does not claim the Morse property or the equivalence. For
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
-- **Issue:** #14761.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
+  published version at the `url` of `references.bib` (pp. 386–387),
+  which have the same text in all three places.
+- **Issue:** #14761, #16106.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
 
