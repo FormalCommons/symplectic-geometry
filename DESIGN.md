@@ -1421,9 +1421,7 @@ it into issues; the overview fixes its folders and its dependencies.
   `Geometry/Symplectic/Darboux/EuclideanBasis.lean` of *Compatible complex
   structures* (not Tau Ceti's file of the same path),
   `Symplectic/Standard/Basic.lean` of *Standard model* and
-  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. `Action.lean` imports
-  `LinearAlgebra/Matrix/SymplecticGroup/UnitaryGroupOf.lean` from
-  *Symplectic group*, which imports only Mathlib and Tau Ceti. All these files
+  `Symplectic/Subspace.lean` of *Symplectic vector spaces*. All these files
   are merged. So the part needs only level-0 parts
   and merged files of other parts, and still sits at level 1.
 - **Tau Ceti's Siegel space.** Since the move to Tau Ceti `2843bb3f0450`, the
