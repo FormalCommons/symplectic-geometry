@@ -199,7 +199,7 @@ Each entry has this form:
   `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
   the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
   Siegel upper half space is a homeomorphism
-  (`SiegelUpperHalfSpace.quotientStabilizerHomeomorph`). It puts no smooth
+  (`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`). It puts no smooth
   structure on the quotient, so under the diffeomorphism reading it says
   less.
 - **Compared with:** the plan alone.

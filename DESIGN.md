@@ -1563,8 +1563,7 @@ it into issues; the overview fixes its folders and its dependencies.
         AnalyticOnNhd ℂ (siegelAction ψ) S) ∧
       (MulAction.stabilizer G (basePoint : S)).map G.subtype =
         ((GeneralLinearGroup.realify (Fin n) ℂ).comp Unitary.toUnits).range ∧
-      (∃ e : G ⧸ MulAction.stabilizer G (basePoint : S) ≃ₜ S,
-        ⇑e = MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
+      IsHomeomorph (MulAction.ofQuotientStabilizer G (basePoint : S)) ∧
       (∀ F : S → 𝒥₀,
         (Function.Bijective F ∧ (F basePoint : ACS) = stdComplexStructure (Fin n) ∧
           ∀ (Ψ : G) Z, (F (Ψ • Z) : ACS) = (Ψ : GL (Fin n ⊕ Fin n) ℝ) • (F Z : ACS)) ↔
