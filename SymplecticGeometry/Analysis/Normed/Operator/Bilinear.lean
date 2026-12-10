@@ -21,9 +21,10 @@ import TauCeti.Analysis.Normed.Operator.Prod
   `ContinuousLinearMap.apply_mk_eq_smul_add_smul` applied in both arguments.
 * `ContinuousOn.clm_bilinearComp`: the pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
-  of parameters in any topological space, is continuous on it. Tau Ceti has the forms at a point
-  and everywhere (`ContinuousAt.clm_bilinearComp`, `ContinuousLinearMap.continuous_bilinearComp`);
-  this is the form on a set, deduced from Tau Ceti's joint continuity.
+  of parameters in any topological space, is continuous on it. `Continuous.clm_bilinearComp` is
+  its form for families continuous everywhere. Tau Ceti has the joint continuity of
+  `(B, L₁, L₂) ↦ B.bilinearComp L₁ L₂` (`ContinuousLinearMap.continuous_bilinearComp`) and the
+  form at a point (`ContinuousAt.clm_bilinearComp`); both forms here are deduced from the former.
 -/
 
 public section
@@ -79,6 +80,14 @@ theorem ContinuousOn.clm_bilinearComp {s : Set X} {B : X → F₁ →L[𝕜] F�
     ContinuousOn (fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x)) s :=
   ContinuousLinearMap.continuous_bilinearComp.comp_continuousOn
     (f := fun x ↦ (B x, L₁ x, L₂ x)) (hB.prodMk (hL₁.prodMk hL₂))
+
+/-- The pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a continuous family of continuous bilinear
+maps along two continuous families of continuous linear maps is continuous. -/
+theorem Continuous.clm_bilinearComp {B : X → F₁ →L[𝕜] F₂ →L[𝕜] G} {L₁ : X → E₁ →L[𝕜] F₁}
+    {L₂ : X → E₂ →L[𝕜] F₂} (hB : Continuous B) (hL₁ : Continuous L₁) (hL₂ : Continuous L₂) :
+    Continuous fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x) :=
+  ContinuousLinearMap.continuous_bilinearComp.comp (f := fun x ↦ (B x, L₁ x, L₂ x))
+    (hB.prodMk (hL₁.prodMk hL₂))
 
 end BilinearComp
 

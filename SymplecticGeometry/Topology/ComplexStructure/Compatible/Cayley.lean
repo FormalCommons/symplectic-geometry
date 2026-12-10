@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 public import TauCeti.Geometry.Symplectic.ExistsCompatible
-import TauCeti.Analysis.Calculus.Bilinear
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
 
 /-!
@@ -71,8 +71,7 @@ theorem isOpen_setOfPred_strictContraction [FiniteDimensional ℝ V] :
     IsOpen {C : V →L[ℝ] V | ∀ v, v ≠ 0 → ω (C v) (J₀ (C v)) < ω v (J₀ v)} := by
   let g := (ω.associatedBilinForm J₀).toContinuousBilinearMap
   have hB : Continuous fun C : V →L[ℝ] V => g - g.bilinearComp C C :=
-    continuous_const.sub <| continuous_iff_continuousAt.2 fun _ ↦
-      continuousAt_const.clm_bilinearComp continuousAt_id continuousAt_id
+    continuous_const.sub (continuous_const.clm_bilinearComp continuous_id continuous_id)
   convert isOpen_setOf_forall_bilinear_apply_self_pos.preimage hB using 1
   ext C
   simp [g, associatedBilinForm_apply]
