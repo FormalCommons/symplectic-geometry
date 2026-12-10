@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Descent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
-public import TauCeti.LinearAlgebra.LinearMap.Comp
-import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
+public import TauCeti.Geometry.Lie.Subgroup.BalancedProduct.Tangent
 
 /-!
 # The tangent space of `G ×_K (A × V)` at `[1, 0]` and the linear normal form
@@ -19,20 +18,27 @@ and projection `π : G × (A × V) → Y`. This file
 identifies the tangent space of `Y` at `[1, 0]`, with `ω` and the action of `K`, with the linear
 normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` of Tau Ceti's `MomentMap/LinearNormalForm.lean`.
 
-The identification is `dπ_(1, 0, 0) ∘ D.linearModelMap`, with the tangent space of `G × (A × V)` at
-`(1, 0, 0)` read as `𝔤 × A × V`; the file defines this reading of `dπ_(1, 0, 0)` once, as the
-linear map `SymplecticGeometry.LocalModelData.mkTangentMap`. Its kernel is `𝔥 × 0`
+The identification `SymplecticGeometry.LocalModelData.linearModelEquiv` is Tau Ceti's
+`TauCeti.BalancedProduct.tangentEquivOfIsCompl` at the fixed point `0` of `A × V`, for the sum map
+`𝔪 × 𝔮 → 𝔤`, `(m, q) ↦ m + q`, which is injective and whose image is a complement of `𝔥`
+(`SymplecticGeometry.LocalModelData.injective_coprod_subtype_𝔪_𝔮` and
+`SymplecticGeometry.LocalModelData.isCompl_range_groupLieAlgebraMap_subtype_range_coprod`),
+after the coordinates of the model are reordered as `(𝔪 × 𝔮) × (A × V)`. It sends `x` to
+`dπ_(1, 0, 0) (linearModelMap x)`, with the tangent space of `G × (A × V)` at `(1, 0, 0)` read as
+`𝔤 × A × V`; the file defines this reading of `dπ_(1, 0, 0)` once, as the linear map
+`SymplecticGeometry.LocalModelData.mkTangentMap`. Its kernel is `𝔥 × 0`
 (`SymplecticGeometry.LocalModelData.mem_ker_mfderiv_mk_one_zero_iff`) and it is onto, since `π`
-is a submersion. The range of `linearModelMap` is a complement of `𝔥 × 0`, so the composite is
-bijective (Tau Ceti's `LinearMap.bijective_comp_iff`). The form `ω` at `[1, 0]` evaluates on images
-under `dπ` as `D.form` at `(1, 0, 0)`, which on the range of `linearModelMap` is the model's form.
+is a submersion. The form `ω` at `[1, 0]` evaluates on images under `dπ` as `D.form` at
+`(1, 0, 0)`, which on the range of `linearModelMap` is the model's form.
 Finally, `k ∈ K` fixes `[1, 0]`, so `K` acts on the tangent space there by the differentials
 of `y ↦ k • y`: Tau Ceti's `TauCeti.tangentRepresentationOfMemFixedPoints`, for the action of
 `K` at its fixed point `[1, 0]`. Since `(k • ·) ∘ π = π ∘ c_k` with
 `c_k (g, p) = (k g k⁻¹, k • p)`, it sends `dπ_(1, 0, 0) (ξ, p)` to `dπ_(1, 0, 0) (Ad_k ξ, k • p)`
 (Tau Ceti's `TauCeti.BalancedProduct.mfderiv_smul_mfderiv_quotientMk_rightTranslation_one`, at
-the fixed point `0`, on which `k` acts linearly), and `linearModelMap` intertwines `dc_k` at
-`(1, 0, 0)` with the representation of `K` on the model.
+the fixed point `0`, on which `k` acts linearly). In the coordinates of `linearModelEquiv` this is
+Tau Ceti's `TauCeti.BalancedProduct.mfderiv_smul_tangentEquivOfIsCompl`, with
+`(m, q) ↦ (Ad_k m, Ad_k q)` as the lift of `Ad_k` along the sum map, so `linearModelEquiv` is
+`K`-equivariant.
 
 The file also splits the tangent space at `[1, 0]` into the directions `dπ_(1, 0, 0) (ξ, 0)`,
 `ξ ∈ 𝔤`, tangent to the orbit of `[1, 0]`, and the fibre directions `dπ_(1, 0, 0) (0, p)`,
@@ -48,7 +54,8 @@ with `LinearMap.inl` and `LinearMap.inr`. The fibre map is `K`-equivariant becau
 * `SymplecticGeometry.LocalModelData.tangentRepresentationOneZero`: the representation
   `k ↦ d(k • ·)_[1, 0]` of `K` on the tangent space of `G ×_K (A × V)` at `[1, 0]`.
 * `SymplecticGeometry.LocalModelData.linearModelEquiv`: the linear equivalence from the linear
-  normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` to the tangent space of `G ×_K (A × V)` at `[1, 0]`.
+  normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` to the tangent space of `G ×_K (A × V)` at `[1, 0]`,
+  built from Tau Ceti's `TauCeti.BalancedProduct.tangentEquivOfIsCompl`.
 * `SymplecticGeometry.LocalModelData.fiberTangentMap`,
   `SymplecticGeometry.LocalModelData.orbitTangentMap`: the linear maps `p ↦ dπ_(1, 0, 0) (0, p)`
   and `ξ ↦ dπ_(1, 0, 0) (ξ, 0)` into the tangent space at `[1, 0]`.
@@ -58,8 +65,8 @@ with `LinearMap.inl` and `LinearMap.inr`. The fibre map is `K`-equivariant becau
 * `SymplecticGeometry.LocalModelData.ker_mkTangentMap`,
   `SymplecticGeometry.LocalModelData.surjective_mkTangentMap`: `mkTangentMap` has kernel `𝔥 × 0`
   and is onto.
-* `SymplecticGeometry.LocalModelData.bijective_mkTangentMap_comp_linearModelMap`:
-  `x ↦ dπ_(1, 0, 0) (linearModelMap x)` is bijective.
+* `SymplecticGeometry.LocalModelData.linearModelEquiv_apply`: `linearModelEquiv` sends `x` to
+  `dπ_(1, 0, 0) (linearModelMap x)`.
 * `SymplecticGeometry.LocalModelData.eval₂_balancedProductInducedForm_linearModelEquiv`: through
   `linearModelEquiv`, the descended form at `[1, 0]` is the form of the linear normal form model.
 * `SymplecticGeometry.LocalModelData.tangentRepresentationOneZero_mkTangentMap`: `d(k • ·)_[1, 0]`
@@ -164,19 +171,12 @@ theorem surjective_mkTangentMap : Function.Surjective D.mkTangentMap := by
     (x := ((1 : G), ((0 : A), (0 : V)))) (by simp)).comp
     (tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V)))).symm.surjective
 
-/-- **The linear normal form model spans the tangent space at `[1, 0]`.** The map
-`x ↦ dπ_(1, 0, 0) (linearModelMap x)` from the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` to
-the tangent space of `G ×_K (A × V)` at `[1, 0]`, where `π (g, p) = [g, p]`, is bijective. -/
-theorem bijective_mkTangentMap_comp_linearModelMap :
-    Function.Bijective (D.mkTangentMap ∘ₗ D.linearModelMap) :=
-  -- The range of `linearModelMap` is a complement of the kernel `𝔥 × 0` of the surjective map
-  -- `mkTangentMap`.
-  LinearMap.bijective_comp_iff.2 ⟨D.injective_linearModelMap,
-    D.ker_mkTangentMap ▸ D.isCompl_range_linearModelMap, D.surjective_mkTangentMap⟩
-
 /-- **The linear normal form model is the tangent space at `[1, 0]`.** The linear equivalence
-`x ↦ dπ_(1, 0, 0) (linearModelMap x)` from the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` to
-the tangent space of `G ×_K (A × V)` at `[1, 0]`, where `π (g, p) = [g, p]`. -/
+`((m, f), (q, b)) ↦ dπ_(1, 0, 0) (m + q, f, b)` from the linear normal form model
+`(𝔪 × 𝔪*) × (𝔮 × V)` to the tangent space of `G ×_K (A × V)` at `[1, 0]`, where
+`π (g, p) = [g, p]` and `f ∈ 𝔪*` is read in `A`. It is Tau Ceti's
+`TauCeti.BalancedProduct.tangentEquivOfIsCompl` at the fixed point `0`, for the sum map
+`𝔪 × 𝔮 → 𝔤`, after the coordinates are reordered to `(𝔪 × 𝔮) × (A × V)`. -/
 def linearModelEquiv :
     letI := D.fiberDistribMulAction
     haveI := D.contMDiffSMul_fiberDistribMulAction
@@ -184,12 +184,46 @@ def linearModelEquiv :
     ((D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) ≃ₗ[ℝ]
       TangentSpace 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × (A × V)))
         (BalancedProduct.mk K (K.toRightTranslation (1 : G)) ((0 : A), (0 : V))) :=
-  LinearEquiv.ofBijective (D.mkTangentMap ∘ₗ D.linearModelMap)
-    D.bijective_mkTangentMap_comp_linearModelMap
+  let := D.fiberDistribMulAction
+  have := D.contMDiffSMul_fiberDistribMulAction
+  (LinearEquiv.prodProdProdComm ℝ D.𝔪 (Module.Dual ℝ D.𝔪) D.𝔮 V ≪≫ₗ
+      (LinearEquiv.refl ℝ (D.𝔪 × D.𝔮)).prodCongr
+        (D.equivDual𝔪.symm.prodCongr (LinearEquiv.refl ℝ V))) ≪≫ₗ
+    BalancedProduct.tangentEquivOfIsCompl F (IZ := 𝓘(ℝ, A × V)) (z₀ := (0 : A × V))
+      (fun k ↦ smul_zero k) D.injective_coprod_subtype_𝔪_𝔮
+      D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod
 
-theorem linearModelEquiv_apply (x : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) :
-    D.linearModelEquiv x = D.mkTangentMap (D.linearModelMap x) :=
+/-- `linearModelEquiv` sends `((m, f), (q, b))` to the image of `((m, q), (f, b))`, with `f` read
+in `A`, under Tau Ceti's `TauCeti.BalancedProduct.tangentEquivOfIsCompl` for the sum map
+`𝔪 × 𝔮 → 𝔤`. -/
+theorem linearModelEquiv_eq_tangentEquivOfIsCompl (m : D.𝔪) (f : Module.Dual ℝ D.𝔪) (q : D.𝔮)
+    (b : V) :
+    letI := D.fiberDistribMulAction
+    haveI := D.contMDiffSMul_fiberDistribMulAction
+    letI := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
+    D.linearModelEquiv ((m, f), (q, b)) =
+      BalancedProduct.tangentEquivOfIsCompl F (IZ := 𝓘(ℝ, A × V)) (z₀ := (0 : A × V))
+        (fun k ↦ smul_zero k) D.injective_coprod_subtype_𝔪_𝔮
+        D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod
+        ((m, q), (D.equivDual𝔪.symm f, b)) :=
   (rfl)
+
+/-- `linearModelEquiv` is `x ↦ dπ_(1, 0, 0) (linearModelMap x)`, where `π (g, p) = [g, p]`. -/
+theorem linearModelEquiv_apply (x : (D.𝔪 × Module.Dual ℝ D.𝔪) × (D.𝔮 × V)) :
+    D.linearModelEquiv x = D.mkTangentMap (D.linearModelMap x) := by
+  let := D.fiberDistribMulAction
+  have := D.contMDiffSMul_fiberDistribMulAction
+  let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
+  obtain ⟨⟨m, f⟩, q, b⟩ := x
+  have hy := tangentSpaceProdEquiv_symm_apply (I := I) (J := 𝓘(ℝ, A × V))
+    ((1 : G), ((0 : A), (0 : V))) (D.linearModelMap ((m, f), (q, b)))
+  rw [linearModelEquiv_eq_tangentEquivOfIsCompl, BalancedProduct.tangentEquivOfIsCompl_apply,
+    mkTangentMap_apply, BalancedProduct.mfderiv_mk_toRightTranslation, hy, linearModelMap_apply,
+    LinearMap.coprod_apply, Submodule.subtype_apply, Submodule.subtype_apply]
+  -- The two sides differ only in how `(m + q, f, b)` is typed: in the tangent space of
+  -- `K.RightTranslation × (A × V)` at `(1, 0)`, or in `𝔤 × (A × V)`, and in writing the origin of
+  -- `A × V` as `0` or as `(0, 0)`.
+  rfl
 
 /-- **The descended form at `[1, 0]` is the linear normal form.** Through `linearModelEquiv`, the
 descended form `ω` of the local model at `[1, 0]` is the form of the linear normal form model
@@ -292,9 +326,21 @@ theorem linearModelEquiv_linearModelRepresentation (k : K)
     D.linearModelEquiv (D.linearModelRepresentation k x) =
       D.tangentRepresentationOneZero k (D.linearModelEquiv x) := by
   let := D.fiberDistribMulAction
-  rw [linearModelEquiv_apply, linearModelEquiv_apply, tangentRepresentationOneZero_mkTangentMap,
-    linearModelMap_linearModelRepresentation, D.tangentSpaceProdEquiv_mfderiv_conj_smul_one_zero k
-      ((tangentSpaceProdEquiv _).apply_symm_apply _), D.fiberDistribMulAction_smul]
+  have := D.contMDiffSMul_fiberDistribMulAction
+  let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
+  obtain ⟨⟨m, f⟩, q, b⟩ := x
+  -- Tau Ceti's isotropy action in the coordinates of `tangentEquivOfIsCompl`, with the lift
+  -- `(m, q) ↦ (Ad_k m, Ad_k q)` of `Ad_k` along the sum map `𝔪 × 𝔮 → 𝔤`.
+  rw [tangentRepresentationOneZero_apply, linearModelRepresentation_apply,
+    linearModelEquiv_eq_tangentEquivOfIsCompl, linearModelEquiv_eq_tangentEquivOfIsCompl,
+    BalancedProduct.mfderiv_smul_tangentEquivOfIsCompl (A := (D.adjoint𝔪 k).prodMap (D.adjoint𝔮 k))]
+  · rw [LinearMap.prodMap_apply, mfderiv_fiberDistribMulAction_const_smul,
+      fiberDistribMulAction_smul, repA_apply, LinearEquiv.apply_symm_apply, repV_apply]
+  · rintro ⟨m', q'⟩
+    rw [LinearMap.prodMap_apply, LinearMap.coprod_apply, LinearMap.coprod_apply, map_add,
+      Submodule.subtype_apply, Submodule.subtype_apply, Submodule.subtype_apply,
+      Submodule.subtype_apply, coe_adjoint𝔪_apply, coe_adjoint𝔮_apply, adjointRepresentation_apply,
+      adjointRepresentation_apply]
 
 /-! ### The fibre directions and the orbit directions at `[1, 0]` -/
 
