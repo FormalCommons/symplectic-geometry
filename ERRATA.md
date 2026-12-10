@@ -357,6 +357,39 @@ Each entry has this form:
 **Sources not read:** GuilleminLermanSternberg1996, McDuffSalamon2017,
 Sternberg1977, Thurston1976, Weinstein1978.
 
+### Fibre integrals over compact fibres only
+
+- **Kind:** `difference`.
+- **Where:** [BottTu1982], §6, integration along the fibre, its
+  commutation with $d$ and the projection formula, which
+  `atlas/symplectic-fibrations.md` cites for the operator $\int_F$ that
+  *Coupling form of a symplectic connection* uses.
+- **Difference:** as the design reports it, Bott–Tu define the operator
+  and prove that it commutes with $d$ and satisfies the projection formula
+  for oriented bundles and forms whose support is compact in the vertical
+  direction, so that the fibre need not be compact. The library treats only
+  a compact fibre, and integrates every smooth form: `TauCeti.MapFiber.Atlas.fiberIntegral`,
+  `TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv` and
+  `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`, and on a product
+  `SymplecticGeometry.prodFiberIntegral`,
+  `SymplecticGeometry.prodFiberIntegral_mextDeriv` and
+  `SymplecticGeometry.prodFiberIntegral_wedge_mpullback_fst`, all with
+  `[CompactSpace F]`. Only the two results on $d$,
+  `fiberIntegral_mextDeriv` and `prodFiberIntegral_mextDeriv`, also take
+  the fibre to be boundaryless (`[BoundarylessManifold J F]`): there
+  Stokes's theorem on the closed fibre takes the place of the support
+  condition. The other four allow a fibre with boundary, which goes beyond
+  the source and needs no entry. The case of a non-compact fibre is in neither
+  the library nor its design (`design/fiber-integration.md`, *Closed
+  fibre*); the page needs only compact fibres, since its total spaces are
+  compact. The sign convention, base vectors first, is the one the design
+  attributes to Bott–Tu, and the page fixes none, so no difference of
+  convention is recorded.
+- **Compared with:** the account of [BottTu1982], §6, in
+  `design/fiber-integration.md` (*Decisions* and *References*); the source
+  itself was not read.
+- **Issue:** #16176.
+
 ### The flux group is the set of fluxes of smooth loops
 
 - **Kind:** `difference`.
