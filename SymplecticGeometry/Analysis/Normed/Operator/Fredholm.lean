@@ -8,19 +8,13 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
-public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
 import TauCeti.Analysis.Fredholm.SemiFredholm
 
 /-!
-# Fredholm operators: surjectivity from the index, and connected families
-
-Two general facts about Fredholm operators.
+# Fredholm operators along connected families
 
 ## Main results
 
-* `ContinuousLinearMap.surjective_iff_index_eq_finrank_ker`: a continuous linear map with a
-  finite-dimensional cokernel is onto exactly when its index is the dimension of its kernel. One
-  direction is Tau Ceti's `ContinuousLinearMap.index_of_surjective`.
 * `ContinuousOn.isFredholm_of_isPreconnected_of_continuousLinearEquiv`: Tau Ceti's
   `ContinuousOn.isFredholm_of_isPreconnected`, for operators into a normed space that is only
   isomorphic to a Hilbert space. Along a preconnected family of operators with closed range and
@@ -28,34 +22,6 @@ Two general facts about Fredholm operators.
 -/
 
 public section
-
-namespace ContinuousLinearMap
-
-open Module
-
-/-- A continuous linear map with a finite-dimensional cokernel is onto if and only if its index
-equals the dimension of its kernel. -/
-theorem surjective_iff_index_eq_finrank_ker {𝕜 E F : Type*} [DivisionRing 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-    [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] (T : E →L[𝕜] F)
-    [FiniteDimensional 𝕜 (F ⧸ T.range)] :
-    Function.Surjective T ↔ T.index = (finrank 𝕜 T.ker : ℤ) := by
-  refine ⟨T.index_of_surjective, fun h ↦ ?_⟩
-  have h0 : finrank 𝕜 (F ⧸ T.range) = 0 := by
-    rw [index_eq_finrank_sub] at h
-    omega
-  rw [← coe_coe, ← LinearMap.range_eq_top, ← Submodule.Quotient.subsingleton_iff]
-  exact finrank_zero_iff.1 h0
-
-/-- A Fredholm operator whose index equals the dimension of its kernel is onto. -/
-theorem IsFredholm.surjective_of_index_eq_finrank_ker {𝕜 E F : Type*}
-    [NontriviallyNormedField 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-    [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] {T : E →L[𝕜] F}
-    (hT : T.IsFredholm) (h : T.index = (finrank 𝕜 T.ker : ℤ)) : Function.Surjective T :=
-  have := hT.finite_coker
-  T.surjective_iff_index_eq_finrank_ker.2 h
-
-end ContinuousLinearMap
 
 open ContinuousLinearMap in
 /-- **Fredholmness along a connected family, into a space isomorphic to a Hilbert space.** Let

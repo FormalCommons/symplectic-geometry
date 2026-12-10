@@ -20,7 +20,7 @@ import TauCeti.Topology.ContinuousOn.CompactDomination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Order.Basic
+import TauCeti.Order.Monotone.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Order.Compact
@@ -823,7 +823,7 @@ theorem criticalPoints_collarFunction_subset
     criticalPoints I (collarFunction f χ c' F a) ⊆
       criticalPoints I F ∩ f ⁻¹' Iio c' ∪ criticalPoints I f ∩ f ⁻¹' Ioi c'' := by
   intro x hx
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   rcases lt_or_ge (f x) c' with h | h
   · exact Or.inl ⟨(collarFunction_eventuallyEq_of_lt h).mem_criticalPoints_iff.1 hx, h⟩
   rcases lt_or_ge c'' (f x) with h' | h'
@@ -1022,7 +1022,7 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
     (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
     (t : unitInterval) : IsGradientLike f (collarField Λ f χ C t) := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Y t`.
@@ -1095,7 +1095,7 @@ theorem IsWeinsteinStructure.collarForm_zero_and_off_collar (hW : IsWeinsteinStr
         (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • η.val x ∧
         collarField Λ f χ C t x = X x := by
   have hΩ₀ := hW.mextDerivₗ_eq_of_val_eq_interior hΛ
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   refine ⟨by rw [collarForm_zero, hΩ₀],
     collarField_zero Λ f χ C (fun x ↦ by
       rw [hΩ₀]; exact hW.isSymplectic.isNondegenerate.isInvertible_flat x) hΩ₀ hΛ,
@@ -1221,7 +1221,7 @@ private theorem IsWeinsteinHomotopy.contMDiff_collarFunction (hH : IsWeinsteinHo
     (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) :
     ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞ fun p : unitInterval × M ↦
       collarFunction f χ c' (Ft p.1) (e p.1) p.2 := by
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   intro p
   rcases lt_or_ge (f p.2) c' with hp | hp
   · refine (hH.contMDiff_function p).congr_of_eventuallyEq ?_
@@ -1288,7 +1288,7 @@ private theorem IsWeinsteinHomotopy.isGradientLike_collarFunction [T2Space M]
       (collarField Λ f χ C t) := by
   have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Xt t`, gradient-like for `Ft t`.
@@ -1330,7 +1330,7 @@ private theorem IsWeinsteinHomotopy.isWeinsteinStructure_collarFunction [T2Space
     IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)) (collarField Λ f χ C t)
       (collarFunction f χ c' (Ft t) (e t)) := by
   set G := collarFunction f χ c' (Ft t) (e t)
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
   have hn := hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ hχ₁ hχ₀ t
   have hGt : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ G :=
@@ -1394,7 +1394,7 @@ theorem IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm [T2Space M]
         (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • (ωt 0).val x ∧
         collarField Λ f χ C t x = Xt 0 x := by
   have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hc : c' ≤ c'' := TauCeti.le_of_forall_le_eq_of_forall_ge_eq hχ₁ hχ₀ one_ne_zero
   obtain ⟨h₀, h₀', hlow, hhigh⟩ := hW.collarForm_zero_and_off_collar (C := C) Λ (hΛ 0)
     (fun _ hs x _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x) hχ₁ hχ₀
   -- The barrier: regular values of `f` above `c''`, where `G t = f`; `G t ≤ c''` below.
