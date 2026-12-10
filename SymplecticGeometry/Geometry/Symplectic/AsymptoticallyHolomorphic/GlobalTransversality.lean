@@ -719,6 +719,9 @@ sequence `s` of sections, `s k` of `PowerBundle P k`, and `η > 0` such that `s`
 transverse with constant `η`: for all large `k` and every point `y`,
 `η ≤ max ‖s k y‖ ((2π k)^(-1/2) ‖∂ (s k) y‖)`.
 
+Auroux's Theorem 1 [Auroux2002] bounds covariant derivatives of `s k` in the rescaled metric;
+here asymptotic holomorphy bounds the jets of the readings of `s k` in the charts `D` instead.
+
 Milestone: *Global uniform transversality of asymptotically holomorphic sections*. -/
 theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryless]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
