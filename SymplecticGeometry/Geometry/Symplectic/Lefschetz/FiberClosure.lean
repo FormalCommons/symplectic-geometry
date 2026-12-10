@@ -254,9 +254,9 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
         ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
           ).uliftCupPairing hE (p := 2) (q := 2) rfl
             (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-              (PowerModel.finrank_eq_one _))
+              (CharacterLine.finrank_eq_one _))
             (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-              (PowerModel.finrank_eq_one _)) ∧
+              (CharacterLine.finrank_eq_one _)) ∧
       IsLefschetzPencil σ J B (fun y : B.complOpens ↦ pencilMap k s y) ∧
       (∃ δ ψ g, IsNormalizedBaseData σ J B (fun y : B.complOpens ↦ pencilMap k s y) δ ψ g) ∧
       (∀ (a b : ℂ) (hab : ![a, b] ≠ 0),
@@ -272,7 +272,7 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
             (Projectivization.mk ℂ ![a, b] hab) ∧
           ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl
               (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
-                (PowerModel.finrank_eq_one k))).hom
+                (CharacterLine.finrank_eq_one _))).hom
             (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation
               (n := 3) hE).fundamentalClass hE) =
             ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Lie.Exponential.Circle
+public import TauCeti.Geometry.Lie.FundamentalVectorField.Circle
 import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
@@ -37,6 +38,11 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`. This agreement i
   `ξ₀ = circleLieGenerator`, is injective.
 * `SymplecticGeometry.circleLieGeneratorEquiv`: the same map as a continuous linear equivalence
   `ℝ ≃L[ℝ] EuclideanSpace ℝ (Fin 1)`.
+* `SymplecticGeometry.circleLieGeneratorEquiv_symm_apply`: its inverse, the coordinate along
+  `circleLieGenerator`, is Tau Ceti's `imCircleLieAlgebra`, the imaginary part of the derivative
+  at `1` of the inclusion `Circle → ℂ`.
+* `SymplecticGeometry.mvfderiv_coe_circle_eq_circleLieGeneratorEquiv_symm_smul_I`: read in `ℂ`
+  through that derivative, `ξ` is its coordinate along `circleLieGenerator` times `i`.
 * `SymplecticGeometry.leftInvariantDerivationEquivGroupLieAlgebra_circleExpGenerator`: Tau Ceti's
   `circleExpGenerator` corresponds to `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circleLieGenerator`: the one-parameter subgroup of
@@ -142,6 +148,27 @@ theorem circleLieGeneratorEquiv_symm_smul (r : ℝ) :
 theorem circleLieGeneratorEquiv_symm_circleLieGeneratorModel :
     circleLieGeneratorEquiv.symm circleLieGeneratorModel = 1 := by
   simpa using circleLieGeneratorEquiv_symm_smul 1
+
+/-- The coordinate of `ξ` along `circleLieGenerator`, given by the inverse of
+`circleLieGeneratorEquiv`, is Tau Ceti's `imCircleLieAlgebra ξ`: the imaginary part of the image
+of `ξ` under the derivative at `1` of the inclusion `Circle → ℂ`. -/
+theorem circleLieGeneratorEquiv_symm_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    circleLieGeneratorEquiv.symm ξ = imCircleLieAlgebra ξ := by
+  have h (r : ℝ) : imCircleLieAlgebra (circleLieGeneratorEquiv r) = r := by
+    rw [circleLieGeneratorEquiv_apply, smul_circleLieGeneratorModel, map_smul, smul_eq_mul]
+    -- `circleLieGenerator` is typed in the Lie algebra, and Tau Ceti's value on it as a tangent
+    -- vector at `Circle.exp 0`, so `rw` cannot match them and the two are chained as terms.
+    exact (congrArg (r * ·) imCircleLieAlgebra_mfderiv_circleExp).trans (mul_one r)
+  -- `circleLieGeneratorEquiv.symm` takes its argument in the model vector space, the type of
+  -- `GroupLieAlgebra (𝓡 1) Circle` by definition, so the equations are chained as terms.
+  exact (h _).symm.trans (congrArg imCircleLieAlgebra (circleLieGeneratorEquiv.apply_symm_apply ξ))
+
+/-- Read in `ℂ` through the derivative at `1` of the inclusion `Circle → ℂ`, an element `ξ` of the
+Lie algebra of `Circle` is `r i`, where `r` is the coordinate of `ξ` along `circleLieGenerator`. -/
+theorem mvfderiv_coe_circle_eq_circleLieGeneratorEquiv_symm_smul_I
+    (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 ξ = circleLieGeneratorEquiv.symm ξ • Complex.I := by
+  rw [circleLieGeneratorEquiv_symm_apply, mvfderiv_coe_circle_eq_smul_I]
 
 /-- The Lie algebra of `Circle` is a real vector space of dimension one. -/
 theorem finrank_groupLieAlgebra_circle :

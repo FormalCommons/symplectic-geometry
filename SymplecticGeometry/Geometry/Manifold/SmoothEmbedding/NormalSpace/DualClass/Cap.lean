@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OpenEmbedding
 import SymplecticGeometry.Topology.VectorBundle.TotalSpaceHomotopy
 
 /-!
@@ -22,11 +21,10 @@ statement only asserts that some normalized tube has this property),
 
 `dualClassOf f u ⌢ [X] = (f ∘ π)_* (u ⌢ μ_Φ)`,
 
-where `μ_Φ ∈ Hₙ(ν, ν ∖ 0)` is the fundamental class of `W` along `f(Z)`, for the orientation of
-`W` restricted from `oX` (Tau Ceti's `HomologicalOrientation.comap` and
-`HomologicalOrientation.fundamentalClassOn`), carried to the normal bundle by the pair isomorphism
-`TauCeti.SmoothEmbedding.tubePairIso` of `Φ`: the class
-`TauCeti.SmoothEmbedding.tubeFundamentalClass` of the tube.
+where `μ_Φ ∈ Hₙ(ν, ν ∖ 0)` is the class `TauCeti.SmoothEmbedding.tubeFundamentalClass` of
+the tube: the class that the map of pairs `TauCeti.tubePairMap` of `Φ`, read as a map into `X`,
+carries to the fundamental class of `X` along `f(Z)` (Tau Ceti's
+`HomologicalOrientation.fundamentalClassOn`).
 
 The proof has three steps.
 
@@ -34,12 +32,10 @@ The proof has three steps.
   relative cap product of `α` with the image of `[X]` in `Hₙ(X, X ∖ f(Z))`
   (Tau Ceti's `TopPair.singularCap_singularCohomologyπ`), and that image is the fundamental class
   of `X` along the compact set `f(Z)` (`HomologicalOrientation.singularHomologyπ_fundamentalClass`).
-* The fundamental class of `X` along `f(Z)` is the image of that of `W`, as both restrict to the
-  local orientations of `oX` (`HomologicalOrientation.eq_fundamentalClassOn` and
-  `HomologicalOrientation.localHomologyRestriction_localHomologyMap_fundamentalClassOn_comap`), so
-  naturality of the relative cap product (`TopPair.singularCap_naturality`) along excision and
-  along the tube carries the cap product to the normal bundle.
-* The tube followed by the inclusion of `W` is homotopic to `f ∘ π`, since `Φ` is `f` on the zero
+* That fundamental class is the image of `μ_Φ` under the map of pairs of the tube, which pulls
+  the relative class of `u` back to `u`, so naturality of the relative cap product
+  (`TopPair.singularCap_naturality`) along that map carries the cap product to the normal bundle.
+* The tube, read as a map into `X`, is homotopic to `f ∘ π`, since `Φ` is `f` on the zero
   section and the zero section after `π` is homotopic to the identity of `ν`
   (Tau Ceti's `VectorBundle.totalSpaceHomotopyEquiv`, through
   `TauCeti.VectorBundle.homotopic_comp_zeroSection_proj`), so both maps act alike on homology.
@@ -97,10 +93,8 @@ normalized tube `Φ` of `f` onto an open set `W ⊆ X` such that, for every clas
 
 `dualClassOf f hn hdim hf u ⌢ [X] = (f ∘ π)_* (u ⌢ μ_Φ)` in `H_q(X; L)`,
 
-where `μ_Φ ∈ Hₙ(ν, ν ∖ 0; ℤ)`, the class `tubeFundamentalClass` of `Φ`, is the fundamental
-class of `W` along `f(Z)`, for the orientation `oX` restricted to `W`, carried to the normal
-bundle by the pair isomorphism `tubePairIso` of `Φ` (after the identity of `W`, which writes
-`W ∖ f(Z)` as the preimage of `X ∖ f(Z)`). -/
+where `μ_Φ ∈ Hₙ(ν, ν ∖ 0; ℤ)`, the class `tubeFundamentalClass` of `Φ`, is the class that the
+map of pairs `tubePairMap` of `Φ` carries to the fundamental class of `X` along `f(Z)`. -/
 theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
     (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f))
@@ -108,8 +102,7 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
     letI := f.normalSpaceFiberBundle hn hdim
     ∃ (W : TopologicalSpace.Opens X)
       (Φ : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-      (hΦ : f.IsNormalizedTube hn hdim Φ)
-      (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)), ∀ {p q : ℕ} (h : p + q = n)
+      (hΦ : f.IsNormalizedTube hn hdim Φ), ∀ {p q : ℕ} (h : p + q = n)
         (u : (thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomology
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ L p),
         ((TopCat.of X).singularCap ℤ (ρ_ _).inv (ρ_ L).hom p q n h
@@ -120,81 +113,30 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
             (((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCap ℤ (ρ_ _).inv
                 (ρ_ L).hom
               p q n h u).hom
-              (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hK)) := by
+              (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hf.isCompact)) := by
   let := f.normalSpaceFiberBundle hn hdim
   obtain ⟨W, Φ, hΦ, hrel⟩ :=
     f.exists_isNormalizedTube_singularCohomologyMap_tubePairMap_relDualClassOf
       (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ) (M := L) hn hdim hf
-  have hfW := range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection
-  have hK : IsCompact (Subtype.val ⁻¹' range f : Set W) :=
-    Topology.IsInducing.subtypeVal.isCompact_preimage' hf.isCompact (by simpa using hfW)
-  refine ⟨W, Φ, hΦ, hK, fun {p q} h u ↦ ?_⟩
-  -- The identity of `W`, followed by the excision map, is the inclusion of `W` as a map of pairs.
-  have hιex : TopPair.ofSubsetMap (X := TopCat.of W) (Y := TopCat.of W)
-      (B := (Subtype.val ⁻¹' range f)ᶜ) (B' := Subtype.val ⁻¹' (range f)ᶜ) (𝟙 _)
-      (fun _ hx ↦ hx) ≫ TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ =
-      TopPair.ofSubsetMap (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
-        (B := (Subtype.val ⁻¹' range f : Set W)ᶜ) (B' := (range f)ᶜ)
-        ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 subset_rfl)) :=
-    TopPair.hom_ext_of_fst _ (by
-      refine TopCat.ext fun x ↦ ?_
-      rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.excisionMap_fst_apply]
-      -- The proof `fun _ hx ↦ hx` above typechecks only after unfolding `ofSubset`, which keeps
-      -- `rw` from matching; `generalize_proofs` replaces it by a hypothesis.
-      generalize_proofs
-      rw [TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply]
-      rfl)
-  -- The inclusion of `W` carries the fundamental class of `W` along `f(Z)` to that of `X`.
-  have h1 : (TopPair.singularHomologyMap (TopPair.ofSubsetMap (X := TopCat.of W)
-      (Y := TopCat.of W) (B := (Subtype.val ⁻¹' range f)ᶜ) (B' := Subtype.val ⁻¹' (range f)ᶜ)
-      (𝟙 _) (fun _ hx ↦ hx) ≫ TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ)
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) n).hom
-        ((oX.comap W.isOpenEmbedding').fundamentalClassOn hnX hK) =
-      oX.fundamentalClassOn hnX hf.isCompact := by
-    rw [hιex, ← localHomologyMap_def]
-    exact oX.localHomologyMap_fundamentalClassOn_comap_preimage hnX W.isOpenEmbedding'
-      (j := ⟨Subtype.val, continuous_subtypeVal⟩) hf.isCompact (by simpa using hfW) hK
-  -- The class `μ_Φ` is carried back to the class of `W` by the tube.
-  have hμ := (f.singularHomologyMap_tubePairIso_hom_tubeFundamentalClass hn hdim Φ
-    hΦ.apply_zeroSection oX hnX hK).symm
-  -- The tube, followed by the inclusion of `W`, is homotopic to `f ∘ π`, as `Φ` is `f` on the
-  -- zero section and the zero section after `π` is homotopic to the identity.
+  refine ⟨W, Φ, hΦ, fun {p q} h u ↦ ?_⟩
+  -- The tube, read as a map into `X`, is homotopic to `f ∘ π`, as `Φ` is `f` on the zero section
+  -- and the zero section after `π` is homotopic to the identity.
   let := f.normalSpaceVectorBundle hn hdim
   let g := f.tubeMap hn hdim Φ
   have hgf : g.Homotopic ⟨fun v ↦ f v.proj,
       f.isEmbedding.continuous.comp (FiberBundle.continuous_proj P _)⟩ :=
     VectorBundle.homotopic_comp_zeroSection_proj g (f := ⟨f, f.isEmbedding.continuous⟩)
       (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)
-  -- The pair isomorphism of the tube, followed by excision, is the map of pairs of the tube.
-  set t := f.tubePairIso hn hdim Φ hΦ.apply_zeroSection
-  set e := TopPair.excisionMap (X := TopCat.of X) (W : Set X) (range f)ᶜ
-  have hpt (v : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn)) :
-      TopPair.Hom.fst e (TopPair.Hom.fst t.hom v) = g v :=
-    (TopPair.excisionMap_fst_apply _ _ _).trans
-      ((congrArg Subtype.val (tubePairIso_hom_fst_apply f hn hdim Φ hΦ.apply_zeroSection v)).trans
-        (f.tubeMap_apply hn hdim Φ v).symm)
-  have hg : TopPair.Hom.fst t.hom ≫ TopPair.Hom.fst e = TopCat.ofHom g := TopCat.ext hpt
-  have hte : t.hom ≫ e = tubePairMap P _ g (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
-      (f := ⟨f, f.isEmbedding.continuous⟩)
-      (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection) :=
-    TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.Hom.fst_comp, tubePairMap_fst]
-      exact TopCat.ext fun v ↦ (hpt v).trans (tubeHom_apply P _ (Φ := g) v).symm)
-  have hrel' : TopPair.singularCohomologyMap e p (f.relDualClassOf hn hdim hf u) =
-      TopPair.singularCohomologyMap t.inv p u := by
-    have := congrArg (TopPair.singularCohomologyMap t.inv p) (hrel p u)
-    rwa [← hte, TopPair.singularCohomologyMap_comp_apply,
-      ← TopPair.singularCohomologyMap_comp_apply, Iso.inv_hom_id,
-      TopPair.singularCohomologyMap_id, ModuleCat.id_apply] at this
-  -- Naturality of the relative cap product along excision and along the tube.
-  have hnat₁ := TopPair.singularCap_naturality e ℤ (ρ_ _).inv (ρ_ L).hom
+  set t := tubePairMap P _ g (f.isOpenEmbedding_tubeMap hn hdim Φ).injective
+    (f := ⟨f, f.isEmbedding.continuous⟩) (f.tubeMap_zeroSection hn hdim Φ hΦ.apply_zeroSection)
+  -- The map of pairs of the tube carries `μ_Φ` to the fundamental class of `X` along `f(Z)`.
+  have hμ := (f.singularHomologyMap_tubePairMap_tubeFundamentalClass hn hdim Φ
+    hΦ.apply_zeroSection oX hnX hf.isCompact).symm
+  -- Naturality of the relative cap product along the map of pairs of the tube.
+  have hnat := TopPair.singularCap_naturality t ℤ (ρ_ _).inv (ρ_ L).hom
     p q n h (f.relDualClassOf hn hdim hf u)
-  rw [hrel'] at hnat₁
-  have hnat₂ := TopPair.singularCap_naturality (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).hom
-    ℤ (ρ_ _).inv (ρ_ L).hom p q n h (TopPair.singularCohomologyMap
-      (f.tubePairIso hn hdim Φ hΦ.apply_zeroSection).inv p u)
-  rw [← TopPair.singularCohomologyMap_comp_apply, Iso.hom_inv_id,
-    TopPair.singularCohomologyMap_id, ModuleCat.id_apply] at hnat₂
+  have hg : tubeHom P _ g = TopCat.ofHom g := TopCat.ext (tubeHom_apply P _)
+  rw [hrel p u, tubePairMap_fst, hg] at hnat
   -- The cap product with `[X]` is the relative cap product with the image of `[X]` in
   -- `Hₙ(X, X ∖ f(Z))`.
   rw [dualClassOf_def]
@@ -204,13 +146,10 @@ theorem exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass
   refine (ConcreteCategory.comp_apply _ _ _).trans ?_
   -- `erw`: the lemmas apply linear maps through `ModuleCat.Hom.hom`, the goal through
   -- `ConcreteCategory.hom`.
-  erw [oX.singularHomologyπ_fundamentalClass hnX hf.isCompact, ← h1,
-    TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-    ← hnat₁, hμ, ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply _
-      (((TopPair.interPair (X := TopCat.of X) (W : Set X) (range f)ᶜ).singularCap ℤ (ρ_ _).inv
-        (ρ_ L).hom p q n h) _), ← hnat₂, ← ConcreteCategory.comp_apply, Category.assoc,
-    ← Functor.map_comp, hg, ContinuousMap.singularHomologyFunctor_map_eq_of_homotopic L q hgf]
-  exact ConcreteCategory.comp_apply _ _ _
+  erw [oX.singularHomologyπ_fundamentalClass hnX hf.isCompact, hμ, ← ConcreteCategory.comp_apply,
+    ← hnat, ConcreteCategory.comp_apply]
+  erw [ContinuousMap.singularHomologyFunctor_map_eq_of_homotopic L q hgf]
+  rfl
 
 /-- **The cap product of a dual class with the fundamental class, through any tube.** Let
 `f : Z → X` be a smooth embedding with closed range into a compact manifold `X` with a homological
@@ -233,22 +172,22 @@ theorem dualClass_cap_fundamentalClass_of_forall_isNormalizedTube (f : SmoothEmb
       letI := f.normalSpaceVectorBundle hn hdim
       ∀ (W : TopologicalSpace.Opens X)
         (Φ : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-        (hΦ : f.IsNormalizedTube hn hdim Φ) (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)),
+        (hΦ : f.IsNormalizedTube hn hdim Φ),
         ((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
             (TopCat.ofHom ⟨π P _, FiberBundle.continuous_proj P _⟩)
           (((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCap ℤ (ρ_ _).inv
               (ρ_ _).hom r q n h (o.canonicalThomClass hr)).hom
-            (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hK)) = c) :
+            (f.tubeFundamentalClass hn hdim Φ hΦ.apply_zeroSection oX hnX hf.isCompact)) = c) :
     ((TopCat.of X).singularCap ℤ (ρ_ _).inv (ρ_ _).hom r q n h
         (f.dualClass hn hdim hf o hr)).hom (oX.fundamentalClass hnX) =
       ((singularHomologyFunctor (ModuleCat.{0} ℤ) q).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
         (TopCat.ofHom ⟨f, f.isEmbedding.continuous⟩) c := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  obtain ⟨W, Φ, hΦ, hK, hcap⟩ :=
+  obtain ⟨W, Φ, hΦ, hcap⟩ :=
     f.exists_isNormalizedTube_singularCap_dualClassOf_fundamentalClass hn hdim hf oX hnX
       (ModuleCat.of ℤ (ULift.{0} ℤ))
-  rw [dualClass_def, hcap, ← hc W Φ hΦ hK]
+  rw [dualClass_def, hcap, ← hc W Φ hΦ]
   -- The push-forward along `f ∘ π` is that along `π` followed by that along `f`; `f ∘ π` is the
   -- composite `ContinuousMap.comp` of the two maps by definition.
   exact (ConcreteCategory.congr_hom (Functor.map_comp _

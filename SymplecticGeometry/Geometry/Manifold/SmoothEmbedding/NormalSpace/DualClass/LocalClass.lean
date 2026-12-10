@@ -16,17 +16,17 @@ public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalHomologyRestric
 Let `f : Z → X` be a smooth embedding with normal bundle `π : ν → Z`, `Φ : ν ≅ W ⊆ X` a tube of
 `f` (a diffeomorphism onto an open set, equal to `f` on the zero section) and `oX` a homological
 orientation of `X` of dimension `n`. The class `tubeFundamentalClass f hn hdim Φ hΦ oX hnX hK` in
-`Hₙ(ν, ν ∖ 0; ℤ)` is the fundamental class of `W` along `f(Z)`, for `oX` restricted to `W`,
-carried to the normal bundle by the inverse of the pair isomorphism `tubePairIso` of `Φ`: the
-class `μ_Φ` of `TauCeti.SmoothEmbedding.tubeFundamentalClass`.
+`Hₙ(ν, ν ∖ 0; ℤ)`, for `f(Z)` compact, is the class that the map of pairs `TauCeti.tubePairMap` of
+`Φ`, read as a map into `X`, carries to the fundamental class of `X` along `f(Z)`: the class `μ_Φ`
+of `TauCeti.SmoothEmbedding.tubeFundamentalClass`.
 
 This file computes its local classes at the points `0_z` of the zero section, its images in
 `Hₙ(ν, ν ∖ 0_z; ℤ)` under `SymplecticGeometry.thomPairLocalHomologyRestriction`, for every tube.
 
 * The tube carries the local class at `0_z` to the local orientation `oX (f z)`
-  (`localHomologyMap_tubeFundamentalClass`). The composite of the pair maps involved is the
-  inclusion of `W` followed by the restriction to `f z`, so this is Tau Ceti's
-  `HomologicalOrientation.localHomologyRestriction_localHomologyMap_fundamentalClassOn_comap`.
+  (`localHomologyMap_tubeFundamentalClass`). Restricting to the point `0_z` and then pushing forward
+  along the tube is pushing forward along the map of pairs of the tube and then restricting to
+  `f z`, so this is Tau Ceti's `HomologicalOrientation.localHomologyRestriction_fundamentalClassOn`.
 * The tube is an open embedding, so it induces an isomorphism of local homology at `0_z`
   (Tau Ceti's `isIso_localHomologyMap`). Hence a class of `P × E` at the origin that the chart
   `Bundle.Trivialization.localChartLocalHomologyIso` and the tube carry to the local orientation
@@ -95,7 +95,7 @@ theorem localHomologyMap_tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X)
     (hΦ : letI := f.normalSpaceFiberBundle hn hdim
       ∀ x, (Φ (zeroSection P _ x) : X) = f x)
     [ChartedSpace F X] (oX : HomologicalOrientation X F n) (hnX : finrank ℝ F = n)
-    (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) (z : Z) :
+    (hK : IsCompact (range f)) (z : Z) :
     letI := f.normalSpaceFiberBundle hn hdim
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (f.tubeMap hn hdim Φ) (S := {zeroSection P _ z}) (T := {f z})
@@ -105,27 +105,23 @@ theorem localHomologyMap_tubeFundamentalClass (f : SmoothEmbedding I J ∞ Z X)
           (fun x ↦ f.isImmersion.NormalSpace x hn) z n).hom
           (f.tubeFundamentalClass hn hdim Φ hΦ oX hnX hK)) = (oX (f z)).val := by
   let := f.normalSpaceFiberBundle hn hdim
-  have hfz : f z ∈ (W : Set X) := by rw [← hΦ z]; exact (Φ _).property
-  have h := oX.localHomologyRestriction_localHomologyMap_fundamentalClassOn_comap hnX
-    W.isOpenEmbedding' (j := ⟨Subtype.val, continuous_subtypeVal⟩) hK subset_rfl
-    (x := ⟨f z, hfz⟩) (mem_range_self z)
+  have h := oX.localHomologyRestriction_fundamentalClassOn hnX hK (mem_range_self z)
+  rw [← f.singularHomologyMap_tubePairMap_tubeFundamentalClass hn hdim Φ hΦ oX hnX hK] at h
   refine Eq.trans ?_ h
-  rw [thomPairLocalHomologyRestriction_def, tubeFundamentalClass_def,
-    localHomologyRestriction_def, localHomologyMap_def, localHomologyMap_def,
+  rw [thomPairLocalHomologyRestriction_def, localHomologyRestriction_def, localHomologyMap_def,
     ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-    ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
+  -- Both composites are maps of pairs whose map of total spaces is the tube.
   refine congrArg (fun g ↦ TopPair.singularHomologyMap g (ModuleCat.of ℤ (ULift.{0} ℤ)) n _)
-    (TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun w ↦ ?_))
-  simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
-  -- The `MapsTo` proofs of the pairs typecheck only after unfolding `ofSubset`, which keeps `rw`
-  -- from matching; `generalize_proofs` replaces them by hypotheses.
+    (TopPair.hom_ext_of_fst _ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, tubePairMap_fst]
+  -- The `MapsTo` proofs of the restrictions typecheck only after unfolding `ofSubset`, which keeps
+  -- `rw` from matching; `generalize_proofs` replaces them by hypotheses.
   generalize_proofs
-  rw [TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
-    TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply, tubePairIso_inv_fst_apply]
-  simp only [TopCat.hom_ofHom, TopCat.hom_id, ContinuousMap.coe_mk, tubeMap_apply,
-    Diffeomorph.apply_symm_apply, ContinuousMap.id_apply]
-  exact congrArg Subtype.val (ContinuousMap.id_apply (α := W) w)
+  rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
+  -- The identities are of `TopPair.fst` of the pairs, which `simp` does not see as objects of
+  -- `TopCat`; both sides apply the tube to `v` after an identity.
+  exact TopCat.ext fun v ↦ (tubeHom_apply P _ v).symm
 
 /-- **A local class of the tube's fundamental class, read in a chart of the total space.** Let `c`
 be the chart of `Z` at `z` read in `E` and translated so that `z` goes to `0`, and `S` an open
@@ -142,7 +138,7 @@ theorem localChartLocalHomologyIso_inv_tubeFundamentalClass_of_localHomologyMap
     (hΦ : letI := f.normalSpaceFiberBundle hn hdim
       ∀ x, (Φ (zeroSection P _ x) : X) = f x)
     [ChartedSpace F X] (oX : HomologicalOrientation X F n) (hnX : finrank ℝ F = n)
-    (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) (z : Z) {S : Set E} (hS : IsOpen S)
+    (hK : IsCompact (range f)) (z : Z) {S : Set E} (hS : IsOpen S)
     (hSc : S ⊆ (centeredExtChartAt I z).target)
     (hSe : letI := f.normalSpaceFiberBundle hn hdim
       MapsTo (centeredExtChartAt I z).symm S
@@ -195,7 +191,7 @@ variable [I.Boundaryless] [J.Boundaryless] [ChartedSpace V X] {f : SmoothEmbeddi
   {W : TopologicalSpace.Opens X}
   (Φ : letI := f.normalSpaceFiberBundle hn hdim
     TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ≃ₘ^∞⟮I.prod 𝓘(ℝ, P), J⟯ W)
-  (hK : IsCompact (Subtype.val ⁻¹' range f : Set W)) (z : Z) {S : Set E}
+  (hK : IsCompact (range f)) (z : Z) {S : Set E}
 
 /-- **The local class of the tube's fundamental class, in positive dimension and codimension.**
 Let `Z` have dimension `m + 1` and the normal fibre `P` dimension `r + 1`, with orientations `oZ`
