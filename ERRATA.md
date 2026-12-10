@@ -123,21 +123,28 @@ Each entry has this form:
 - **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
   of Lagrangian subspaces*, the property on the dependence on the reference
   Lagrangian; [RobbinSalamon1993], Theorem 3.5.
-- **Difference:** the milestone asks that $\mu(\Lambda,V_1)-\mu(\Lambda,V_0)$
-  depend only on $V_0$, $V_1$ and the two ends of $\Lambda$, and cites
-  Theorem 3.5 of Robbin–Salamon for it, which, by the plan's account, also
-  gives a formula for this Hörmander index when the Lagrangians are graphs.
-  The library proves the independence only:
+- **Difference:** Theorem 3.5 of Robbin–Salamon has three parts. Part (1)
+  says that $s(V_0,V_1;\Lambda_0,\Lambda_1)=\mu(\Lambda,V_1)-\mu(\Lambda,V_0)$
+  does not depend on the path $\Lambda$ from $\Lambda_0$ to $\Lambda_1$;
+  part (2) is the antisymmetry
+  $s(\Lambda_0,\Lambda_1;V_0,V_1)=-s(V_0,V_1;\Lambda_0,\Lambda_1)$; part (3)
+  gives, for $V_j=\mathrm{Gr}(A_j)$ and $\Lambda_j=\mathrm{Gr}(B_j)$ with
+  $A_j$, $B_j$ symmetric, the value
+  $\tfrac12\operatorname{sign}(B_1-A_1)-\tfrac12\operatorname{sign}(B_0-A_1)
+  -\tfrac12\operatorname{sign}(B_1-A_0)+\tfrac12\operatorname{sign}(B_0-A_0)$.
+  The milestone asks for part (1) only, and the library proves part (1)
+  only:
   `SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_sub_pathMaslovIndex`
   (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), a
   conjunct of the milestone theorem
   `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`. Neither
-  the library nor `design/maslov-index.md` defines the Hörmander index as a
-  function of four Lagrangians or proves the formula for graphs. The
-  milestone's statement is met; the rest of Theorem 3.5 is not.
-- **Compared with:** the plan's account of [RobbinSalamon1993], Theorem 3.5,
-  in the milestone's list of sources; the paper itself was not read.
-- **Issue:** #16155.
+  the library nor `design/maslov-index.md` defines $s$ as a function of four
+  Lagrangians, or proves parts (2) and (3). The milestone's statement is met;
+  the rest of Theorem 3.5 is not.
+- **Compared with:** the source itself: Theorem 3.5 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
+  the plan links under the milestone.
+- **Issue:** #16155, #16278.
 
 ### Lagrangian Grassmannian and U(n)/O(n) only as topological spaces
 
@@ -208,25 +215,6 @@ Each entry has this form:
   `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
   Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
 - **Issue:** #16165.
-
-### Regular representatives: interior crossings not shown simple
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
-  of Lagrangian subspaces*, the existence of representatives with regular
-  crossings; [RobbinSalamon1993], Lemma 2.2.
-- **Difference:** by the plan's account, the perturbation of Lemma 2.2 gives,
-  besides regular crossings at the ends, simple crossings in the interior
-  (crossings where the intersection with the reference Lagrangian is a line).
-  The library's
-  `SymplecticGeometry.LagrangianGrassmannian.exists_homotopic_regular`
-  (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Regular.lean`), a conjunct
-  of `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`,
-  gives a homotopic path with a smooth frame whose crossings are all regular,
-  as the milestone asks, and says nothing on their dimension.
-- **Compared with:** the plan's account of the proof of [RobbinSalamon1993],
-  Lemma 2.2, under the milestone; the paper itself was not read.
-- **Issue:** #16155.
 
 ### The fundamental group of U(n) in dimension zero
 
