@@ -220,13 +220,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   have hlow1 (t : unitInterval) (x : M) (hx : a < f x) : a < S.ft t x := by
     by_cases hxC : x ∈ S.C
     · linarith [(S.image_C_subset t ⟨x, hxC, rfl⟩).1]
-    · rw [(S.eq_of_notMem_C t x hxC).2.2]
-      exact hx
+    · rwa [(S.eq_of_notMem_C t x hxC).2.2]
   /- Step 8, the conjugation, at the level `-2 * ε`. -/
   have ha' (x : S.W) (hx : S.ψ' x < -2 * ε) : S.ft 1 x < -2 * ε := by
     have hfx : f x < -2 * ε := (Set.ext_iff.1 S.setOf_lt_eq x).1 hx
-    rw [(S.eq_of_notMem_C 1 x (hoff x (by linarith))).2.2]
-    exact hfx
+    rwa [(S.eq_of_notMem_C 1 x (hoff x (by linarith))).2.2]
   have ha'O : {x | S.ft 1 x < -2 * ε} ⊆ S.O₈ := fun x hx ↦ by
     rw [mem_ofPred_eq] at hx
     have hxC := hoffE x (by linarith)
@@ -262,8 +260,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
   have hmf : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f m :=
     isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, hx, hxm⟩ ↦ by
       have hxp := hcritf x hx ⟨by linarith, by linarith⟩
-      rw [hxp] at hxm
-      linarith
+      linarith [hxp ▸ hxm]
   have hmE (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (S.ft t) m :=
     S.isRegularValue m hmf (fun h ↦ by linarith [h.2]) t
   /- Step 8, the function, with `f p < c₁ < c₂ ≤ c₀` and `c₂ < c₄ < m`. -/
@@ -294,9 +291,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     obtain ⟨hxR, hhx, hθx⟩ := hR.exists_mem_of_lt x hE'
     exact ⟨hxR, hhx, hθx, (S.eq_of_notMem_C 1 x hxC).2.2⟩
   have hU : (hW.sublevelOpens aS : Set M) ∈ 𝓝ˢ (f ⁻¹' Iic a) :=
-    hW.sublevelOpens_mem_nhdsSet fun x hx ↦ by
-      rw [mem_preimage, mem_Iic] at hx
-      linarith
+    hW.sublevelOpens_mem_nhdsSet fun x hx ↦ by rw [mem_preimage, mem_Iic] at hx; linarith
   obtain ⟨J₉, hJ₉, ⟨O₉, -, hsubO₉, hSO₉⟩, hJ₉L⟩ :=
     hE.exists_isSteinStructureOn_restrictOpen_localPullback (J := J) hh hR.isSteinStructureOn
       (hR.isCompact_sublevel c₁ (by linarith))
@@ -338,8 +333,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       have hKx := hKa x hxK
       rw [(S.eq_of_notMem_C 1 x hxC).2.2] at hKx
       linarith
-    have hfix := hGfix t x fun hx' ↦ hx'.elim hxC hxK
-    rwa [S.ωt_zero, S.Xt_zero, S.ft_zero] at hfix
+    simpa only [S.ωt_zero, S.Xt_zero, S.ft_zero] using hGfix t x fun hx' ↦ hx'.elim hxC hxK
   · refine collaredConcat_mem (s := {g : M → ℝ | a < g x}) (fun t ↦ hlow1 t x hx) (fun t ↦ ?_) t
     rw [mem_ofPred_eq]
     rcases le_or_gt (S.ft 1 x) aS with h' | h'
@@ -353,8 +347,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
       · have hx2 := hKa x hx
         rw [(S.eq_of_notMem_C 1 x hxC).2.2] at hx2
         linarith
-  · have hfix := hGfix t x hx
-    rwa [S.ωt_zero, S.Xt_zero, S.ft_zero] at hfix
+  · simpa only [S.ωt_zero, S.Xt_zero, S.ft_zero] using hGfix t x hx
   · -- On the first piece a critical point of `f` keeps its value below `m` on `C` and its
     -- value `f x ≠ m` off `C`; on the second it is a critical point, and `m` is regular.
     refine collaredConcat_mem (s := {g : M → ℝ | ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g x ≠ m})
