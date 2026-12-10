@@ -61,7 +61,8 @@ like `‖ξ‖ t` (`LieComplexification.sqrt_polar_symm_fst_le_add_mul`). Agains
 inequality.
 
 Weights and limit points move as expected under `G` and under the parabolic subgroup
-`C.parabolic ξ` of [GeorgoulasRobbinSalamon2021] (arXiv v2, Lemma 7.5). For `u : G` the curve
+`C.parabolic ξ`, as in [GeorgoulasRobbinSalamon2021] (arXiv v2, Theorem 5.3 (i) and (ii), and its
+proof for limit points). For `u : G` the curve
 `exp (i t Ad_u ξ) u x` is `u exp (i t ξ) x` (`LieComplexification.toHom_mul_expI_mul_inv`), and
 `μ` is equivariant, which gives `momentWeight_toHom_smul` and `limitPoint_toHom_smul`. For `q`
 in `C.parabolic ξ`, `exp (i t ξ) q x` is the conjugate `exp (i t ξ) q exp (-i t ξ)`, which
@@ -78,7 +79,10 @@ These give the necessity halves of the polystable and stable criteria, following
 [GeorgoulasRobbinSalamon2021], Theorem 7.4. The weight `w_μ(x, ξ)` is the infimum of the
 antitone function `t ↦ ⟨μ (exp (i t ξ) x), ξ⟩`, so it equals its value `⟨μ x, ξ⟩` at `t = 0`
 exactly when that function is constant, that is, when `x` is fixed by every `exp (i t ξ)`
-(`momentWeight_eq_moment_iff`). Writing `g = u q` with `u : G` and `q` parabolic turns this into
+(`momentWeight_eq_moment_iff`). For `μ x = 0` and `ξ ≠ 0` this is the equivalence of (i) and (ii)
+in [GeorgoulasRobbinSalamon2021] (arXiv v2, Lemma 7.5), and the weight-zero step below follows its
+proof that (i) gives (ii) and then (iii), with the limit point moved as in the proof of
+Theorem 5.3. Writing `g = u q` with `u : G` and `q` parabolic turns this into
 `exists_momentWeight_smul_eq_moment_of_forall_expI_smul_eq`. For a polystable `p`, splitting
 `g⁻¹ = q u` for a `g` with `μ (g p) = 0` gives `p = q x` with `μ x = 0`
 (`IsPolystable.exists_mem_parabolic_smul_eq`), so `w_μ(p, ξ) = w_μ(x, ξ) ≤ ⟨μ x, ξ⟩ = 0`
@@ -203,8 +207,8 @@ and directions conjugate under `Gc`, it assumes `G` connected and tests nonzero 
 ## References
 
 * [V. Georgoulas, J. W. Robbin and D. A. Salamon, *The Moment-Weight Inequality and the
-  Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021], Lemmas 7.5 and 10.5 and Theorems 7.4
-  and 12.2 (arXiv v2).
+  Hilbert–Mumford Criterion*][GeorgoulasRobbinSalamon2021], Lemmas 7.5 and 10.5 and Theorems 5.3,
+  7.4, 11.1, 12.2 and 12.5 (arXiv v2).
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §5.7,
   Theorem 5.7.2.
 -/
