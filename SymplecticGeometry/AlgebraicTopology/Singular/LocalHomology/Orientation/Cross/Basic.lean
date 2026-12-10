@@ -283,12 +283,15 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
           singularHomologyKunnethPair ℤ ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) n ≫
             TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (ModuleCat.of ℤ ℤ) n := by
-  -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`.
+  -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`. It is stated with
+  -- `𝟙_ (ModuleCat ℤ)`, the form of `ℤ` in the goal; Tau Ceti's lemma writes `ModuleCat.of ℤ ℤ`,
+  -- which is the same module by definition.
+  have e₀ : (ModuleCat.uliftTensorSelfIso ℤ).hom ≫ uliftIntIso.hom =
+      (uliftIntIso.hom ⊗ₘ uliftIntIso.hom) ≫ (λ_ (𝟙_ (ModuleCat.{0} ℤ))).hom :=
+    tensorHom_uliftIntIso_hom_comp_leftUnitor_hom.symm
   have e := congrArg (fun φ ↦ TopPair.singularHomologyCoefficientMap φ (TopPair.ofSubset
       (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n)
-    (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
-      (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n) e₀
   simp only [TopPair.singularHomologyCoefficientMap_comp] at e
   simp only [TopPair.uliftIntSingularHomologyIso_hom]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
