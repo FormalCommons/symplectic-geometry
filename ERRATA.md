@@ -95,8 +95,9 @@ Each entry has this form:
   `Matrix.symplecticGroup (Fin 0) ℝ` each have one element (the empty matrix),
   so their fundamental groups are trivial, while $\pi_1(S^1)\cong\mathbb{Z}$.
 - **Fix:** the *Unitary group topology* part of `DESIGN.md` states both
-  isomorphisms for $n\ge1$, the generality in which the book's argument
-  works; for $n=0$, next to them, the library proves that the fundamental
+  isomorphisms for $n\ge1$, where the plan's proof route, through the
+  fibrations over $\mathrm{SU}(n)$, works; for $n=0$, next to them, the
+  library proves that the fundamental
   groups are trivial, which is the counterexample. For the unitary group
   this is `Matrix.UnitaryGroup.bijective_fundamentalGroupMap_detCircle_and_simplyConnectedSpace`,
   stated for a nonempty index type, with the counterexample
