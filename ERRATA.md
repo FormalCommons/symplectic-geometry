@@ -734,3 +734,58 @@ Each entry has this form:
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
 - **Issue:** #13244.
+
+### The slope and the constant of the Struwe piece in Proposition 4.33
+
+- **Kind:** `error`.
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.7, the proof of Proposition 4.33, where it bounds the modulus of
+  convexity of the part of the shape given by the solution `φ` of Struwe's
+  equation (4.8), with Lemma 4.31 and, behind it, Lemma 4.15, Lemma 4.19,
+  Remark 4.20 and Proposition 4.21.
+- **Error:** two steps of that bound fail; its order `γ²` survives both.
+  1. *The slope.* The proof says: "By construction the function φ satisfies
+     φ′ > d". In Proposition 4.21, `φ` is the solution of Lemma 4.15, with
+     `φ′ r = 1/√(ln (r/δ))`, and it is used on `[δ, K δ]`, where it meets the
+     line `L r = 1 + d r` (scale `λ = 1`). With `K = e^{4/d²}`, as in Lemma
+     4.31, `φ′ (K δ) = d/2`, which the proof of Lemma 4.31 states, and
+     `φ′ r > d` holds only for `r < δ K^{1/4}`. So `φ′ ≤ d` on
+     `[δ K^{1/4}, K δ]`, a part of `[δ, K δ]` that ends at the join.
+     Lemma 4.15 (b) itself only claims `φ′ (K δ) ≤ d`.
+  2. *The constant.* The proof then writes
+     "μ̄ > d²/32 > γ²(a − 1)²/2⁹". Remark 4.20 gives `b = γ (a - 1)/16 < d`,
+     which yields `d²/32 > b²/32 = γ² (a - 1)²/2¹³` and no more: the
+     printed bound needs `d > γ (a - 1)/4 = 4 b`. The proof of Lemma 4.19
+     does not give that, and for small `γ` excludes it. With `c = (a + 1)/2`
+     it chooses `d ∈ (b, 1)` with `r_QL = 2 (d - b)/c < r_SQ` and
+     `r_QL < d³`, where `r_SQ < 4 b/(a - c)`. The first gives
+     `d < b (3 a + 1)/(a - 1) = γ (3 a + 1)/16`. If `d ≥ 4 b`, then
+     `d - b ≥ 3 d/4`, and the second gives `3/(a + 1) < d²`. Both together
+     need `3 · 256 < γ² (a + 1)(3 a + 1)²`, which fails for small `γ`. For
+     instance, for `a = 2` and `γ = 1/10` every admissible `d` is below
+     `4 b`, so `d²/32 < γ² (a - 1)²/2⁹`.
+- **Fix:** neither step is needed for the conclusion of Proposition 4.33.
+  Lemma 4.31 already concludes `μ̄ > min (1/8, d²/32)` on the Struwe part,
+  from Proposition 4.30 (iv) with `σ = d/2`, the lower bound for `φ′` that
+  concavity gives up to `K δ`. As `d < 1`, this is `d²/32`, and so
+  `μ̄ > γ² (a - 1)²/2¹³` there. It is still of order `γ²` for fixed `a`,
+  so the common lower bound `c_a γ⁶` of the four parts, and the tolerance
+  `c (a, n) γ¹²`, stand with a smaller `c_a`. The library uses neither the
+  bound `φ′ > d` nor the book's constant (`design/stein-weinstein.md`,
+  *One bent hypersurface with a margin (#13191)*). Its Struwe piece is that
+  of `bendLeaf` (`Geometry/Manifold/Complex/JConvex/Surround/BendLeaf.lean`),
+  with `K = exp (4 / d ^ 2)`, whose slope at `K δ` is `d / 2`
+  (`deriv_struweShape`), as in Lemma 4.31. `isShapeLevelMarginAt_bendLeaf`
+  gives it the margin `d ^ 2 / 50` in the scale-free sense of
+  `IsShapeLevelMarginAt`, and `isShapeLevelMarginAt_bentHandleLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`) gives
+  the whole leaf of the model handle the margin `γ ^ 2 / 13`. Neither of the
+  book's two moduli is used. The bound for the `Q`-part in the same proof
+  has its own entry, *The lower bound on the quadratic part in Lemma 4.32
+  (b)*.
+- **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
+  authors' version that `references.bib` links (pages 71–72 for Lemma 4.15,
+  76–77 for Lemma 4.19, Remark 4.20 and Proposition 4.21, 87 for Lemma 4.31,
+  89–90 for Proposition 4.33); the two steps were reported in point 2 of a
+  comment of 2 December 2026 on #13164.
+- **Issue:** #16146.
