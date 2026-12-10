@@ -700,7 +700,9 @@ theorem mem_baseLocus_iff {p : ℙ ℂ (Fin 3 → ℂ)} :
 the other two `a`, `b` satisfy `a³ = -b³`, so they are both nonzero and the point is
 `[0 : 1 : c]`, `[1 : 0 : c]` or `[1 : c : 0]` with `c³ = -1`. -/
 theorem finite_baseLocus : baseLocus.Finite := by
-  have hc : {c : ℂ | c ^ 3 = -1}.Finite := (Set.finite_singleton _).preimage_pow (by norm_num)
+  have hc : {c : ℂ | c ^ 3 = -1}.Finite := by
+    simpa only [Set.preimage, Set.mem_singleton_iff] using
+      (Set.finite_singleton (-1 : ℂ)).preimage_pow (d := 3) (by norm_num)
   have h0 (c : ℂ) : ![0, 1, c] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 1)
   have h1 (c : ℂ) : ![1, 0, c] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
   have h2 (c : ℂ) : ![1, c, 0] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
