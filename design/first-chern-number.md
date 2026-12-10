@@ -703,10 +703,17 @@ collar of `∂S` (one exists: the instance `Nonempty (SmoothCollar n ∞ W)` of
     with `TauCeti.HasHomotopyExtensionProperty.exists_homotopy_of_restrict`
     turns this into an extension of `Ψ`.
   - **Why the double and not capping.** Capping `∂S` with discs
-    (prerequisite 8) needs loops that parametrize `∂S`, the classification
-    of compact 1-manifolds, which neither this library nor Tau Ceti has; a
-    bundle clutched over several discs; and a comparison of the classes of
-    the cap circles with the boundary class of `S`. The double needs none
+    (prerequisite 8) takes loops that parametrize `∂S`. Tau Ceti's
+    `TauCeti.exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`
+    parametrizes each component by `Circle`, preserving orientation, so
+    such loops exist; but capping would still need one loop chosen for
+    each of the finitely many components and turned into a loop on
+    `AddCircle 1` that reverses orientation to `TauCeti.boundaryOrientation o`,
+    as `capDiscs.orientation` asks; a bundle clutched by `Ψ` over all the
+    discs at once; and a comparison of the classes of the cap circles with
+    the boundary class of `S`, through a relation between
+    `TauCeti.boundaryOrientation` and `TauCeti.HomologicalOrientation.boundary`
+    that neither this library nor Tau Ceti has. The double needs none
     of these: `height` makes it a split surface whose half `{height ≤ 0}` is
     `S`, so `symplecticChernNumber_eq_boundaryMaslovIndex` computes the
     number directly, and a global frame gives the extension without
