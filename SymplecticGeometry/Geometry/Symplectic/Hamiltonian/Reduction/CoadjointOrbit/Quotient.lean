@@ -25,6 +25,9 @@ builds the reduced space `Q / G` and compares it with `P / G`.
   `isSubmersion_quotientMk_orbitLevel`: the quotient manifold theorem for the free proper action
   of `G` on `Q`; `zeroLevelProdQuotientChartedSpace` and its two lemmas are the atlas of `P / G`
   from `ZeroLevel/Basic.lean`, for the product form.
+* `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback`: `P / G` carries a
+  unique symplectic form `ωP` with `π_P^* ωP = j^* (σ.prod ω_O)`, the case of the product of
+  `existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback`.
 * `orbitLevelQuotientDiffeomorph`, `orbitLevelQuotientDiffeomorph_mk`: the graph descends to a
   diffeomorphism `Q / G ≃ P / G` (Tau Ceti's `ProperSMul.orbitRelQuotientDiffeomorph`).
 * `mpullback_orbitLevelGraph_prod`: the product form pulls back along the graph to
@@ -236,6 +239,40 @@ theorem isSubmersion_quotientMk_zeroLevelProd :
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
 
+/-- **The reduced form of the product's zero level.** Let `G` act smoothly by symplectomorphisms
+on a symplectic manifold `(M, σ)`, with coadjoint-equivariant moment map `μ`, let the orbit map of
+`η` be a topological embedding, and let `G` act freely and properly on the preimage of the orbit.
+Then the quotient `P / G` of the zero level `P` of the moment map `(x, q) ↦ μ x + ι q` of
+`σ.prod ω_O` on `M × (G ⧸ G_η)` carries a unique symplectic form `ωP` with
+`π_P^* ωP = j^* (σ.prod ω_O)`, for the orbit projection `π_P` and the inclusion `j` of `P`. -/
+theorem existsUnique_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback
+    (hσ : σ.IsSymplectic)
+    (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) :
+    letI := h.zeroLevelProdChartedSpace hσ.isNondegenerate hfree hm
+    letI := h.zeroLevelProdQuotientChartedSpace hemb hσ.isNondegenerate hfree hm
+    haveI := h.isManifold_zeroLevelProd hσ.isNondegenerate hfree hm
+    haveI := h.isManifold_zeroLevelProdQuotient hemb hσ.isNondegenerate hfree hm
+    ∃! ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
+        (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+      ωP.IsSymplectic ∧
+        SmoothForm.mpullback _
+            (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree hm).contMDiff
+            ωP =
+          SmoothForm.mpullback Subtype.val
+            (h.isSmoothEmbedding_coe_zeroLevelProd hσ.isNondegenerate hfree hm).contMDiff
+            (σ.prod η.coadjointOrbitForm) := by
+  have := h.properSMul_zeroLevel_prod hemb
+  -- The atlases `zeroLevelProdChartedSpace` and `zeroLevelProdQuotientChartedSpace` are by
+  -- definition those of `ZeroLevel/Basic.lean` for the product form
+  -- (`zeroLevelProdChartedSpace_def`, `zeroLevelProdQuotientChartedSpace_def`).
+  exact (h.prod_coadjointOrbitForm η)
+      |>.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
+      (hσ.prod η.isSymplectic_coadjointOrbitForm)
+      (fun g ↦ mpullback_smul_prod (IG := I) g (hG g) (η.mpullback_smul_coadjointOrbitForm g
+        (ContMDiffSMul.contMDiff_const_smul (I := I) g)))
+      (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
+
 /-- **The two reduced spaces are diffeomorphic.** The graph `orbitLevelGraphDiffeomorph` is
 `G`-equivariant, so it descends to a diffeomorphism from the reduced space `Q / G` at the orbit
 onto the quotient by `G` of the zero level of the product moment map on `M × (G ⧸ G_η)`
@@ -363,15 +400,9 @@ theorem existsUnique_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_a
   have := h.isManifold_orbitLevelQuotient hemb hσ.isNondegenerate hfree hm
   have := h.isManifold_zeroLevelProd hσ.isNondegenerate hfree hm
   have := h.isManifold_zeroLevelProdQuotient hemb hσ.isNondegenerate hfree hm
-  have := h.properSMul_zeroLevel_prod hemb
   -- The reduced form of the product's zero level, pulled back along the diffeomorphism.
   obtain ⟨ωP, ⟨hωs, hω⟩, -⟩ :=
-    (h.prod_coadjointOrbitForm η)
-      |>.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
-      (hσ.prod η.isSymplectic_coadjointOrbitForm)
-      (fun g ↦ mpullback_smul_prod (IG := I) g (hG g) (η.mpullback_smul_coadjointOrbitForm g
-        (ContMDiffSMul.contMDiff_const_smul (I := I) g)))
-      (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
+    h.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback hemb hfree hm hσ hG
   let D := h.orbitLevelQuotientDiffeomorph hemb hσ.isNondegenerate hfree hm
   have hD := h.mpullback_orbitLevelQuotientDiffeomorph hemb hσ.isNondegenerate hfree hm
   have hπ := h.isSubmersion_quotientMk_orbitLevel hemb hσ.isNondegenerate hfree hm
@@ -435,8 +466,11 @@ quotient of the zero level `P` of the moment map `(x, q) ↦ μ x - ι q` of `σ
    `π^* ω_red = i^* σ + (μ|_Q)^* ω_O`, for the orbit projection `π` and the map
    `μ|_Q = orbitLevelProj : Q → G ⧸ G_η`;
 4. if `Q` is nonempty, `dim (Q / G) + 2 dim 𝔤 = dim M + dim O`;
-5. the diffeomorphism `orbitLevelQuotientDiffeomorph : Q / G → P / G` pulls the reduced form of
-   `P / G` back to that of `Q / G`.
+5. `P / G` has a unique symplectic form `ωP` such that `π_P^* ωP = j^* (σ.prod ω_O)`, for the
+   orbit projection `π_P` and the inclusion `j` of `P` into `M × O`;
+6. the diffeomorphism `orbitLevelQuotientDiffeomorph : Q / G → P / G` pulls every two-form on
+   `P / G` with the equation of 5 back to every two-form on `Q / G` with the equation of 3; with
+   3 and 5, it is thus a symplectomorphism from `(Q / G, ω_red)` onto `(P / G, ωP)`.
 
 Milestone: *Reduction at a coadjoint orbit and the shifting construction*. -/
 theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
@@ -483,6 +517,15 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
           2 * finrank ℝ (GroupLieAlgebra I G) =
         finrank ℝ E' + finrank ℝ (Subgroup.QuotientModelSpace I
           ((Lie.coadjointRepresentation ℝ I G).stabilizer η))) ∧
+    (∃! ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
+        (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+      ωP.IsSymplectic ∧
+        SmoothForm.mpullback _
+            (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree' hm).contMDiff
+            ωP =
+          SmoothForm.mpullback Subtype.val
+            (h.isSmoothEmbedding_coe_zeroLevelProd hσ.isNondegenerate hfree' hm).contMDiff
+            (σ.prod η.coadjointOrbitForm)) ∧
     ∀ (ωred : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
         (MulAction.orbitRel.Quotient G (h.orbitLevel η)))
       (ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
@@ -511,6 +554,8 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
       h.existsUnique_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_add_mpullback hemb
         hfree' hm hσ hG⟩,
     fun ⟨x⟩ ↦ h.finrank_quotientModelSpace_orbitLevel hemb hσ.isNondegenerate hfree' hm x,
+    h.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback hemb hfree' hm hσ
+      hG,
     h.mpullback_orbitLevelQuotientDiffeomorph hemb hσ.isNondegenerate hfree' hm⟩
 
 end SymplecticGeometry
