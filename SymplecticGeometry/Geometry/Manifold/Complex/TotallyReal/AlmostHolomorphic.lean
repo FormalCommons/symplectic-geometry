@@ -25,13 +25,12 @@ import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i y`, with `x` and
 `y` its real and imaginary parts, Tau Ceti's `EuclideanSpace.reCLM z` and
 `EuclideanSpace.imCLM z`, and call `z` real when `y = 0`, that is when `z` is
-`EuclideanSpace.ofRealCLM x`. The results are stated with these maps; the Euclidean bounds they
-use, stated with `TauCeti.complexEuclideanEquivRealProd`, are applied through
-`EuclideanSpace.imCLM_apply`. This file compares a nonnegative function on a
-manifold, pulled back to `EuclideanSpace ℂ ι'`, with the square of the imaginary
-coordinate near the real points where it vanishes, and builds an almost holomorphic
-complexification of a map `ψ : ℝⁿ → ℂⁿ` whose derivative at a point has a maximal totally
-real image, with an almost holomorphic extension through it of a function on `ℝⁿ`.
+`EuclideanSpace.ofRealCLM x`. The results, and the Euclidean bounds they use, are stated with
+these maps. This file compares a nonnegative function on a manifold, pulled back to
+`EuclideanSpace ℂ ι'`, with the square of the imaginary coordinate near the real points where it
+vanishes, and builds an almost holomorphic complexification of a map `ψ : ℝⁿ → ℂⁿ` whose
+derivative at a point has a maximal totally real image, with an almost holomorphic extension
+through it of a function on `ℝⁿ`.
 The Euclidean bounds that the comparison rests on are
 in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean`.
 It also reads a bound on `∂̄` by a power of such a function on a complex manifold, through a map
@@ -332,7 +331,6 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
     (hpos : ∀ w ∉ L, 0 < criticalHessian I ρ₀ x w w) :
     ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖imCLM z‖ ^ 2 ≤ ρ₀ (Ψ z) := by
   subst hΨx
-  set e := complexEuclideanEquivRealProd ι'
   -- `Ψ z₀` is a minimum of `ρ₀`, hence a critical point.
   have hmin : IsLocalMin ρ₀ (Ψ z₀) := by
     have hx0 : ρ₀ (Ψ z₀) = 0 := hre.self_of_nhds hz₀re
@@ -342,20 +340,17 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   obtain ⟨S, hSs, hSo, hz₀S⟩ := mem_nhds_iff.1
     (((contMDiffAt_iff_contDiffAt.1 (hρ.comp z₀ hΨ)).eventually (by simp)).and
       ((hΨ.continuousAt.eventually hρ0).and hre))
-  -- The Euclidean bound is stated with `TauCeti.complexEuclideanEquivRealProd`.
-  simp only [EuclideanSpace.imCLM_apply] at hSs hz₀re ⊢
   refine exists_mul_norm_sq_le_of_nonneg_of_eq_zero hSo
     (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
     (fun z hz ↦ (hSs hz).2.2) hz₀S hz₀re fun v hv ↦ ?_
   -- The second derivative of `ρ₀ ∘ Ψ` is the critical Hessian of `ρ₀` on the image vectors, and
   -- an imaginary vector `i v` with `dΨ (i v) ∈ L` is real, hence zero.
-  have hchain := criticalHessian_comp_apply rfl hρ hΨ hcrit (e.symm (0, v)) (e.symm (0, v))
+  have hchain := criticalHessian_comp_apply rfl hρ hΨ hcrit (Complex.I • ofRealCLM v)
+    (Complex.I • ofRealCLM v)
   rw [criticalHessian_modelSpace] at hchain
   refine (hpos _ fun hmem ↦ hv ?_).trans_eq hchain.symm
   obtain ⟨u, hu⟩ := hL _ hmem
-  have h := hinj hu
-  rw [EuclideanSpace.ofRealCLM_apply] at h
-  simpa using (congrArg Prod.snd (e.symm.injective h)).symm
+  simpa [EuclideanSpace.imCLM_smul] using (congrArg imCLM (hinj hu)).symm
 
 end Manifold
 
@@ -413,9 +408,8 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
     ((hρ'.eventually (by simp)).and (hρ0'.and hre))
   obtain ⟨U, hU, A, hA⟩ := exists_le_mul_norm_sq_of_nonneg_of_eq_zero (r := ρ₀ ∘ χ.symm ∘ Ψ) hSo
     (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
-    (fun z hz hz0 ↦ (hSs hz).2.2 ((EuclideanSpace.imCLM_apply z).trans hz0))
-    (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
-    (by simpa [EuclideanSpace.imCLM_apply] using hz₀)
+    (fun z hz ↦ (hSs hz).2.2) (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
+    (by simpa using hz₀)
   rw [nhdsSet_singleton] at hU
   -- So `‖∂̄ (D ∘ χ.symm) (Ψ z)‖ ≤ √(K A ^ k) ‖y‖ ^ k`, and the weighted bound concludes.
   set A' := max A 0
@@ -428,7 +422,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
   set t := ‖imCLM z‖
   have : 0 ≤ ρ₀ (χ.symm (Ψ z)) ^ k := pow_nonneg hρu k
   have hρA : ρ₀ (χ.symm (Ψ z)) ≤ A' * t ^ 2 :=
-    (hA z hzU).trans (by rw [← EuclideanSpace.imCLM_apply]; gcongr; exact le_max_left _ _)
+    (hA z hzU).trans (by gcongr; exact le_max_left _ _)
   rw [show K' * t ^ k = Real.sqrt (max K 0 * (A' * t ^ 2) ^ k) by
     rw [mul_pow, ← pow_mul, mul_comm 2 k, pow_mul, ← mul_assoc, Real.sqrt_mul (by positivity),
       Real.sqrt_sq (by positivity)]]
@@ -819,8 +813,6 @@ private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
     simpa only [D', Function.comp_assoc] using hDe.comp z₀ (hΨ.contDiffAt.of_le (by simp))
   obtain ⟨U₃, hU₃s, hU₃o, hz₀U₃⟩ := _root_.mem_nhds_iff.1
     ((hD'.eventually (by simp)).and (hre.and hC₂))
-  -- The Euclidean bound is stated with `TauCeti.complexEuclideanEquivRealProd`.
-  simp only [EuclideanSpace.imCLM_apply] at hU₃s hz₀ ⊢
   obtain ⟨U', hU', C', hC'⟩ := exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le hU₃o
     (fun z hz ↦ (hU₃s hz).1.contDiffWithinAt) (fun z hz hz0 ↦ ((hU₃s hz).2.1 hz0).2)
     (fun z hz ↦ (hU₃s hz).2.2) (isCompact_singleton (x := z₀))
