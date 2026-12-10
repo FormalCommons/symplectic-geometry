@@ -22,6 +22,9 @@ the polynomial expressing the power sum `∑ xᵢʲ` in the elementary symmetric
 at `c₁, …, cₙ` in the even integral cohomology ring, and read in degree `2j`. For Chern roots
 `xᵢ` it is `∑ xᵢʲ`: unlike the Chern classes it is additive on direct sums. These classes are
 the integral form of the Chern character, `s_j = j! ch_j`, as in Milnor–Stasheff, §16.
+Milnor–Stasheff, credited below, assume no compactness of the base; here naturality,
+invariance under isomorphism, the vanishing on trivial bundles and additivity are stated over a
+compact base only, since they rest on results on Chern classes that the library proves only there.
 
 ## Main definitions
 
