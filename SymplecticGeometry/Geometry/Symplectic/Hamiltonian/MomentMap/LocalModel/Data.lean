@@ -6,12 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Linear
 
-import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.LinearAlgebra.Prod
 
 /-!
 # The data of the Marle–Guillemin–Sternberg local model
@@ -31,8 +27,7 @@ structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed` gives one.
   `𝔥 ⊕ 𝔪 = 𝔤_τ` and `𝔤_τ ⊕ 𝔮 = 𝔤`, where `𝔤_τ` is the coadjoint stabilizer
   `lieAnnihilator ℝ 𝔤 τ`, in the form of Tau Ceti's linear normal form;
 * a finite-dimensional symplectic vector space `(V, σ)` with a smooth representation of `K` by
-  linear symplectomorphisms, and its infinitesimal map `ρ : 𝔥 → sp(V, σ)`, which is the
-  derivative at `1` of the orbit maps `k ↦ k • v`;
+  linear symplectomorphisms;
 * a normed space `A` with a linear isomorphism `A ≃ 𝔪*`, which gives `𝔪*` a norm.
 
 The splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` gives the extension by zero `ι𝔪 : 𝔪* → 𝔤*`, and the linear data
@@ -94,8 +89,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- The data of the Marle–Guillemin–Sternberg local model `G ×_K (𝔪* × V)` for a compact closed
 subgroup `K` of `G` with a Lie group structure on which it acts smoothly on `G`: a covector `τ`
 fixed by `K`, the Lie algebra `𝔥` of `K` in `𝔤`, a `K`-invariant splitting
-`𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` with `𝔥 ⊕ 𝔪 = 𝔤_τ`, a smooth symplectic representation of `K` on `(V, σ)`
-with its infinitesimal map `ρ : 𝔥 → sp(V, σ)`, and an isomorphism of `A` with `𝔪*`. -/
+`𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` with `𝔥 ⊕ 𝔪 = 𝔤_τ`, a smooth symplectic representation of `K` on `(V, σ)`,
+and an isomorphism of `A` with `𝔪*`. -/
 structure LocalModelData (K : Subgroup G) [IsClosed (K : Set G)] [CompactSpace K]
     [FiniteDimensional ℝ F] [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K]
     [ContMDiffSMul 𝓘(ℝ, F) I ∞ K G]
@@ -125,14 +120,6 @@ structure LocalModelData (K : Subgroup G) [IsClosed (K : Set G)] [CompactSpace K
   rep : K →* V ≃ₗ[ℝ] V
   isSymplectomorphism_rep : ∀ k, SymplecticForm.IsSymplectomorphism σ σ (rep k)
   contMDiff_rep : ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, V)) 𝓘(ℝ, V) ∞ fun p : K × V ↦ rep p.1 p.2
-  /-- The infinitesimal map `𝔥 → sp(V, σ)` of the representation. -/
-  ρ : 𝔥 →ₗ[ℝ] skewAdjointLieSubalgebra σ.toBilinForm
-  /-- `ρ` is the derivative at `1` of the orbit maps `k ↦ rep k v`. Use
-  `LocalModelData.mfderiv_rep_apply`, which needs no proof of membership in `𝔥`. -/
-  mfderiv_rep_apply_of_mem : ∀ (ξ : GroupLieAlgebra 𝓘(ℝ, F) K)
-    (hξ : K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ξ ∈ 𝔥) (v : V),
-    mfderiv 𝓘(ℝ, F) 𝓘(ℝ, V) (fun k : K ↦ rep k v) 1 ξ =
-      (ρ ⟨_, hξ⟩ : Module.End ℝ V) v
   /-- The identification of `A` with `𝔪*`. -/
   equivDual𝔪 : A ≃ₗ[ℝ] Module.Dual ℝ 𝔪
 
