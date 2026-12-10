@@ -82,7 +82,8 @@ vanish on the slice. Since `g₀` is smooth on the band, it is `O(r)` on each co
 circle action on `S`, by Hadamard's lemma (`IsCompact.exists_forall_norm_le_mul_abs_snd` and
 `IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`).
 
-Giroux's Lemma 7 follows from `g₀` and these bounds, by a cut-off carried to `M`; it is
+The correction near the zero set that takes the place of Giroux's Lemma 7 follows from `g₀` and
+these bounds, by a cut-off carried to `M`; it is
 `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, in
 `Liouville/SmallCorrection.lean`.
 
@@ -91,7 +92,7 @@ Where `σ` is nondegenerate off the zero set of `s`, the corrected primitive
 (`PowerBundle.correctedLiouvilleField`), the field that Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` gives `λ'` for the restriction of `σ`. At a
 point `p` of `polarQuotientOpens` with `r ≠ 0` where the pull-back of `λ'` along `g` is `λ₀`, as
-Lemma 7 gives on the punctured band `0 < r < r₁`, the field `X'` at `g p` is `dg_p` of the
+that correction gives on the punctured band `0 < r < r₁`, the field `X'` at `g p` is `dg_p` of the
 Liouville field `X₀ = sphereLiouvilleField IB k` of `λ₀`
 (`PowerBundle.correctedLiouvilleField_tubePolarMap`): for a nondegenerate `τ`, the form
 `dλ₀ = g^* σ` is nondegenerate at `p`, so `dg_p` is injective, hence onto by the dimension count
@@ -148,8 +149,8 @@ same identity for `X₀`.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its proof, and the proof of Proposition 5.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
+  of Proposition 5, where the library replaces Lemma 7 by a correction near the zero set.
 -/
 
 public section
@@ -973,7 +974,7 @@ variable {K : Type*} [FunLike K B M] [ContinuousMapClass K B M] (f : K)
 `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, for a nondegenerate `τ` and `σ`
 nondegenerate where `s` does not vanish, let `p = (φ, r)` be a point of `polarQuotientOpens` with
 `r ≠ 0` at which the pull-back of `λ' = zeroSetPrimitive α k hα hs - dh` along
-`g = tubePolarMap` is the model primitive `λ₀`, as Lemma 7 gives for `0 < r < r₁`. Then the
+`g = tubePolarMap` is the model primitive `λ₀`, as that theorem gives for `0 < r < r₁`. Then the
 Liouville field `X'` of `λ'` at `g p` is the image `dg_p (X₀ p)` of the Liouville field
 `X₀ = sphereLiouvilleField IB k` of `λ₀`. -/
 theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)

@@ -29,9 +29,9 @@ The data of Section A around `Z` are collected in
 the symplectic tube `Φ` of `exists_partialDiffeomorph_discBundle_zeroSet` around `Z`, its
 Hadamard quotient on the slice `r = 0`
 (`totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt`),
-and the corrected primitive of Giroux's Lemma 7
-(`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). The proof of Proposition 5 feeds
-them into the abstract statement
+and the corrected primitive, from the correction near the zero set that takes the place of
+Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). The proof of
+Proposition 5 feeds them into the abstract statement
 `SymplecticGeometry.PowerBundle.exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, and
 that of Giroux's Corollary 8 (`Complement/DiscBundle/Basic.lean`) into its analogue for the
 disc bundle.
@@ -89,7 +89,8 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   `‖s x‖ * ‖dh_x‖ ≤ ε` wherever `s x ≠ 0`, for the metric of `(σ, J)`.
 
 `Φ` is the tube of `exists_partialDiffeomorph_discBundle_zeroSet` and `h` the function of
-Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
+the correction that takes the place of Giroux's Lemma 7
+(`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
 theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
@@ -190,8 +191,8 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
       Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι : _ → M) *ᵖ P) k z)) =
       {x | s x = 0} :=
     Subset.antisymm (range_subset_iff.2 h0) fun x hx ↦ hzero x hx
-  -- Giroux's Lemma 7: the corrected primitive near `Z`, with the correction supported in `U`
-  -- and small.
+  -- The correction that takes the place of Giroux's Lemma 7: the corrected primitive near `Z`,
+  -- with the correction supported in `U` and small.
   let _ := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
