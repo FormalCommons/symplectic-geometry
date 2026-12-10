@@ -23,8 +23,8 @@ Wirtinger derivatives `∂̄ⱼ f` whose `2`-jets are at most `η = δ / log (1 
 proves that a quadratic perturbation `f - quadraticPerturbation w` with `‖w‖ ≤ δ` makes the
 Gaussian `(1,0)`-derivative `gaussianDel c (f - quadraticPerturbation w)` real transverse to `0`
 with constant `η` on a ball `closedBall 0 r₀`, where `r₀` and `p` depend only on `c` and `n`.
-This is the local estimate behind Lemma 14 of [Giroux2017, Section B], proved by Donaldson's
-quantitative Sard argument [Donaldson1996] in its real form.
+This is the local estimate behind Lemma 14 of [Giroux2017, Section B], proved by the real form of
+Donaldson's quantitative Sard argument [Donaldson1999, Section 5].
 
 ## Main result
 
@@ -49,7 +49,7 @@ is `0` and the claim is trivial.
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B.
-* [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996].
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999], Section 5.
 -/
 
 public section
