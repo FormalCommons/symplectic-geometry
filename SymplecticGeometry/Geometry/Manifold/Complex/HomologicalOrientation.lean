@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
@@ -14,6 +15,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimFundamentalClass
 
 /-!
 # The homological orientation and fundamental class of a complex manifold
@@ -39,6 +41,20 @@ finitely many zeros,
 computes the pairing of its Euler class `TauCeti.complexEulerClass` with `[M]` as the sum of the
 local indices of `s` at its zeros, by Tau Ceti's
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sectionIndex`.
+
+In complex dimension zero, `finrank ℂ E = 0`, the manifold is a discrete set of points, each
+oriented positively, and the homological orientation has degree `0`:
+
+* `SymplecticGeometry.complexManifoldHomologicalOrientationOfFinrankZero`: the complex
+  orientation, reindexed to `Fin 0`, as a homological orientation of degree `0` through Tau
+  Ceti's `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim`, with its `_def`
+  lemma; `SymplecticGeometry.complexManifoldHomologicalOrientationOfFinrankZero_eq_ofUnits`
+  writes it as Tau Ceti's `TauCeti.HomologicalOrientation.ofUnits` with every sign `+1`;
+* `SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero`: for `M` compact, the
+  pairing `H⁰(M; ℤ) → ℤ` with the fundamental class for that orientation, with its `_def`
+  lemma; `complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne` says that the
+  unit class pairs to the number of points `Nat.card M`, by
+  `TauCeti.Manifold.Orientation.evalFundamentalClass_toHomologicalOrientationOfZeroDim_eq_card`.
 
 Tau Ceti's `TauCeti.complexHomologicalOrientation` (in
 `TauCeti/Geometry/Manifold/Complex/FundamentalClass.lean`) is the same construction for the model
@@ -139,6 +155,71 @@ theorem complexManifoldEvalFundamentalClass_complexEulerClass_eq_sum_sectionInde
     complexEulerClass_def,
     VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sectionIndex _ _ _ hs
       (finrank_real_of_finrank_complex_eq_add_one hE) hZ]
+
+section FinrankZero
+
+variable (E M)
+
+/-- **The homological orientation of a zero-dimensional complex manifold.** A complex manifold
+`M` modelled on `𝓘(ℂ, E)`, with `finrank ℂ E = 0`, is oriented by its complex structure: Tau
+Ceti's `complexManifoldOrientation E M`, reindexed along `2 * finrank ℂ E = 0`, gives through
+`Manifold.Orientation.toHomologicalOrientationOfZeroDim` a homological orientation of `M` in
+degree `0`. -/
+noncomputable def complexManifoldHomologicalOrientationOfFinrankZero (hE : finrank ℂ E = 0) :
+    HomologicalOrientation M E 0 :=
+  ((complexManifoldOrientation E M).reindex
+    (finCongr (by rw [hE]))).toHomologicalOrientationOfZeroDim
+
+theorem complexManifoldHomologicalOrientationOfFinrankZero_def (hE : finrank ℂ E = 0) :
+    complexManifoldHomologicalOrientationOfFinrankZero E M hE =
+      ((complexManifoldOrientation E M).reindex
+        (finCongr (by rw [hE]))).toHomologicalOrientationOfZeroDim :=
+  (rfl)
+
+/-- The homological orientation of a zero-dimensional complex manifold gives every point the
+sign `+1`: it is `HomologicalOrientation.ofUnits` of the constant sign `1`. -/
+theorem complexManifoldHomologicalOrientationOfFinrankZero_eq_ofUnits (hE : finrank ℂ E = 0) :
+    complexManifoldHomologicalOrientationOfFinrankZero E M hE =
+      HomologicalOrientation.ofUnits
+        (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (1 : M → ℤˣ) := by
+  rw [complexManifoldHomologicalOrientationOfFinrankZero_def,
+    Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits]
+  congr 1
+  funext x
+  rw [ite_eq_left (orientationAt_reindex_complexManifoldOrientation_of_isEmpty _ x), Pi.one_apply]
+
+/-- **The evaluation on the fundamental class of a zero-dimensional complex manifold**,
+`c ↦ ⟨c, [M]⟩`. For a compact complex manifold `M` modelled on `𝓘(ℂ, E)`, with
+`finrank ℂ E = 0`, the `ℤ`-linear map `H⁰(M; ℤ) → ℤ` that pairs a class with the fundamental
+class of `M` for its complex orientation
+`complexManifoldHomologicalOrientationOfFinrankZero E M hE`. -/
+noncomputable def complexManifoldEvalFundamentalClassOfFinrankZero [CompactSpace M]
+    (hE : finrank ℂ E = 0) :
+    (TopCat.of M).integralCohomology 0 →ₗ[ℤ] ℤ :=
+  (complexManifoldHomologicalOrientationOfFinrankZero E M hE).evalFundamentalClass
+    (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (ModuleCat.of ℤ ℤ) (ContinuousMap.id M)
+
+theorem complexManifoldEvalFundamentalClassOfFinrankZero_def [CompactSpace M]
+    (hE : finrank ℂ E = 0) :
+    complexManifoldEvalFundamentalClassOfFinrankZero E M hE =
+      (complexManifoldHomologicalOrientationOfFinrankZero E M hE).evalFundamentalClass
+        (by rw [finrank_real_eq_two_mul_finrank_complex, hE]) (ModuleCat.of ℤ ℤ)
+        (ContinuousMap.id M) :=
+  (rfl)
+
+/-- **The unit class of a zero-dimensional complex manifold counts its points.** For a compact
+complex manifold `M` modelled on `𝓘(ℂ, E)`, with `finrank ℂ E = 0`, the unit class
+`1 ∈ H⁰(M; ℤ)` pairs to `Nat.card M` with the fundamental class for the complex orientation. -/
+theorem complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne [CompactSpace M]
+    (hE : finrank ℂ E = 0) :
+    complexManifoldEvalFundamentalClassOfFinrankZero E M hE (TopCat.of M).integralCohomologyOne =
+      Nat.card M := by
+  rw [complexManifoldEvalFundamentalClassOfFinrankZero_def,
+    complexManifoldHomologicalOrientationOfFinrankZero_def]
+  exact Manifold.Orientation.evalFundamentalClass_toHomologicalOrientationOfZeroDim_eq_card _
+    fun x ↦ orientationAt_reindex_complexManifoldOrientation_of_isEmpty _ x
+
+end FinrankZero
 
 end SymplecticGeometry
 
