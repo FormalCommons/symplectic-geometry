@@ -123,6 +123,7 @@ instance connectedSpace_interior_of_isManifold [IsManifold I 1 M] [ConnectedSpac
 instance connectedSpace_interiorOpens [IsManifold I 1 M] [ConnectedSpace M] :
     ConnectedSpace (I.interiorOpens M) :=
   isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
+
 /-- Let `x` be a point of `M` whose extended chart detects interior points: it sends a point of
 its source into the interior of the range of `I` exactly when that point is an interior point.
 Then `x` has arbitrarily small open neighbourhoods `V` whose interior points form a preconnected
