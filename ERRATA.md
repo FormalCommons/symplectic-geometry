@@ -823,37 +823,6 @@ Each entry has this form:
 - **Compared with:** the plan alone; McDuffSalamon2017 was not read.
 - **Issue:** #8883, #16207.
 
-### Zero-dimensional hypersurfaces are counted, not paired with $[M]$
-
-- **Kind:** `difference`.
-- **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
-  projective hypersurfaces*, parts 2 and 4, for $n=0$: the zero set $M$ of
-  a binary form of degree $d$ in $\mathbb CP^1$.
-- **Difference:** the plan gives $\langle\iota^*h^n,[M]\rangle=d$ and
-  $\chi(M)=\langle c_n(TM),[M]\rangle$ for every $n$. Tau Ceti's
-  `TauCeti.HomologicalOrientation.fundamentalClass` and
-  `TauCeti.HomologicalOrientation.evalFundamentalClass` allow dimension
-  zero, and Tau Ceti orients zero-dimensional manifolds
-  (`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim`). But
-  the library's complex orientation,
-  `SymplecticGeometry.complexManifoldHomologicalOrientation`, and its
-  pairing `SymplecticGeometry.complexManifoldEvalFundamentalClass` are
-  defined only for a model space of positive complex dimension, and the
-  part does not use Tau Ceti's zero-dimensional orientations, so it does
-  not state these pairings for $n=0$. It proves what they amount to for a finite set of points, each of sign
-  $+1$ for the complex orientation: `card_eq` says that $M$ has exactly
-  $d$ points, and `eulerChar_eq_of_dim_zero` that $\chi(M)=d$
-  (`Hypersurface/Line.lean`, namespace
-  `SymplecticGeometry.SmoothProjectiveHypersurface`). The pairings
-  themselves, `evalFundamentalClass_hyperplaneClass_pow`
-  (`Hypersurface/Degree.lean`) and
-  `eulerChar_eq_evalFundamentalClass_chernClass`
-  (`Hypersurface/EulerCharacteristic.lean`), are stated only for
-  hypersurfaces of positive dimension. #16332 proposes stating them for
-  $n=0$ too.
-- **Compared with:** the plan alone.
-- **Issue:** #16214.
-
 ## atlas/symplectic-group-actions.md
 
 **Sources not read:** Atiyah1982, GuilleminSternberg1990, McDuffSalamon2017.

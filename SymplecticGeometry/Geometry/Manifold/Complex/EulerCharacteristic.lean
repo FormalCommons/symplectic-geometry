@@ -18,6 +18,11 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.EulerClass
 Let `M` be a compact Hausdorff smooth complex manifold modelled on `𝓘(ℂ, E)`, with
 `finrank ℂ E = r + 1`, oriented by its complex structure. This file proves
 `SymplecticGeometry.evalFundamentalClass_chernClass_eq_eulerChar`: `⟨c_{r+1}(TM), [M]⟩ = χ(M)`.
+In dimension zero, with the fundamental class of the complex orientation of dimension zero,
+`SymplecticGeometry.evalFundamentalClassOfFinrankZero_chernClass_eq_eulerChar` says the same for
+`c₀(TM) = 1`: both sides are the number of points of `M`
+(`SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne` and
+`TauCeti.eulerChar_of_discreteTopology`).
 
 The top Chern class is the Euler class
 (`SymplecticGeometry.Bundle.chernClass_finrank_eq_complexEulerClass`), read in integral
@@ -70,6 +75,24 @@ theorem evalFundamentalClass_chernClass_eq_eulerChar {r : ℕ} (hE : finrank ℂ
     complexEulerClass_tangentSpace_eq_eulerClass hE,
     ← complexManifoldOrientationOfFinrank_def (M := M) hE,
     Manifold.Orientation.evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType]
+
+/-- **The Chern number of a zero-dimensional compact complex manifold is its Euler
+characteristic.** Let `M` be a compact Hausdorff smooth complex manifold modelled on
+`𝓘(ℂ, E)` with `finrank ℂ E = 0`, oriented by its complex structure
+(`complexManifoldHomologicalOrientationOfFinrankZero E M hE`). Then the Chern class
+`c₀(TM) = 1` evaluated on the fundamental class of `M`
+(`complexManifoldEvalFundamentalClassOfFinrankZero E M hE`) is the Euler characteristic
+`TauCeti.eulerChar M`, for any finite CW type of `M`. -/
+theorem evalFundamentalClassOfFinrankZero_chernClass_eq_eulerChar (hE : finrank ℂ E = 0) :
+    complexManifoldEvalFundamentalClassOfFinrankZero E M hE
+        (Bundle.chernClass E (TangentSpace 𝓘(ℂ, E) : M → Type) 0) =
+      eulerChar M := by
+  have : Subsingleton E := finrank_zero_iff.mp hE
+  have : DiscreteTopology M := ChartedSpace.discreteTopology E M
+  have : Finite M := finite_of_compact_of_discrete
+  rw [Bundle.chernClass_zero,
+    complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne,
+    eulerChar_of_discreteTopology]
 
 end SymplecticGeometry
 
