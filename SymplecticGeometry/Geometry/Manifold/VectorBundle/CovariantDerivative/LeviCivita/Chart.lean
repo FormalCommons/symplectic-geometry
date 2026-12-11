@@ -34,7 +34,9 @@ the pullbacks along `ψ` of `w` and of constant fields. The Koszul expression on
 `F` by `TauCeti.Manifold.koszulBilinear_mpullback_of_eventually`, and computed on `F` by
 `TauCeti.Manifold.koszulBilinear_const_const_model_space`. This gives `G` on the image under `dψ`
 of the covariant derivative of the pullback of `w`; near `ψ⁻¹ z` the field `W` is that pullback,
-and `G z` is nondegenerate, which gives the formula.
+and `G z` is nondegenerate, which gives the formula. The properties of `G` that this uses, its
+symmetry, differentiability and nondegeneracy, come from `G = PartialDiffeomorph.gramInChart ψ`
+on `U`.
 
 ## Main results
 
@@ -132,15 +134,21 @@ theorem apply_mfderiv_leviCivitaConnection_mpullback {n : ℕ∞ω}
     eventually_of_mem hO fun y hy ↦ ψ.isInvertible_mfderiv hn0 hy.1
   have hψC : ContMDiffAt I 𝓘(ℝ, F) n ψ p :=
     (ψ.contMDiffOn p hp).contMDiffAt (ψ.open_source.mem_nhds hp)
+  -- On `U`, `G` is the metric in the chart `ψ`.
+  have hGψ : ∀ y ∈ U, G y = ψ.gramInChart y := fun y hy ↦ by
+    ext a c
+    rw [PartialDiffeomorph.gramInChart_apply, hG y hy]
   -- Near `p`, the inner product is `G` read through `dψ`.
   have hb : ∀ᶠ y in 𝓝 p, ∀ a c : TangentSpace I y,
       innerSL ℝ a c = G (ψ y) (mfderiv I 𝓘(ℝ, F) ψ y a) (mfderiv I 𝓘(ℝ, F) ψ y c) := by
     filter_upwards [hO] with y hy a c
-    exact ψ.inner_eq_apply_mfderiv hn0 hy.1 (hG _ hy.2) a c
+    rw [hGψ _ hy.2, ψ.gramInChart_apply_mfderiv_apply hn0 hy.1, innerSL_apply_apply]
   have hGd : DifferentiableAt ℝ G z :=
-    ψ.differentiableAt_of_inner_mfderiv_symm hn hzt (eventually_of_mem (hU.mem_nhds hz) hG)
+    (((ψ.contDiffOn_gramInChart (m := 1) (by rw [one_add_one_eq_two]; exact hn)).differentiableOn
+      one_ne_zero z hzt).differentiableAt (ψ.open_target.mem_nhds hzt)).congr_of_eventuallyEq
+      (eventually_of_mem (hU.mem_nhds hz) hGψ)
   have hsymm : ∀ y ∈ U, ∀ a c, G y a c = G y c a := fun y hy a c ↦ by
-    rw [← hG y hy, ← hG y hy, real_inner_comm]
+    rw [hGψ y hy, ψ.gramInChart_comm]
   have hK := two_inner_leviCivitaConnection_mpullback_const (hψC.of_le hn) hinv hb
     (hψp ▸ hGd) (hψp ▸ hsymm z hz) (hψp ▸ hwz) u v
   rw [hψp] at hK
@@ -199,7 +207,10 @@ theorem leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind {n :
     Filter.univ_mem hWY]
   -- The pairing of `dψ` of the left side with every `v` under the nondegenerate `G z` is known.
   set A := leviCivitaConnection I M (mpullback I 𝓘(ℝ, F) ψ w') p (mfderiv 𝓘(ℝ, F) I ψ.symm z u)
-  have hnd := ψ.nondegenerate_of_inner_mfderiv_symm hn0 hzt (hG z hz)
+  have hGz : G z = ψ.gramInChart z := by
+    ext a c
+    rw [PartialDiffeomorph.gramInChart_apply, hG z hz]
+  have hnd := hGz ▸ ψ.nondegenerate_gramInChart hn0 hzt
   have hmain : mfderiv I 𝓘(ℝ, F) ψ p A = fderiv ℝ w z u + christoffelSecondKind G z u (w z) := by
     -- `show` gives the differential the type `F`, rather than a tangent space of `F`, so that
     -- the difference is taken in `F`.
