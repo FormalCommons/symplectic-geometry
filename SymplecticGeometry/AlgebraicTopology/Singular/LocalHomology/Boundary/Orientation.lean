@@ -35,8 +35,8 @@ The proof is local. At a point `z` of `∂S`, take a smooth collar `c`. By
 restriction of `[S, ∂S]` to the local homology at `c.complCollar (z, 1 / 2)` is the image under the
 collar of the local cross product `a × [τ]` of the smooth boundary orientation `a` at `z` with the
 class of a path `τ` of increasing depth. By
-`TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt`, the
-local image of `∂[S, ∂S]` at `z` is then `(-1) ^ (m + 2) • a = (-1) ^ m • a`.
+`TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass`,
+the local image of `∂[S, ∂S]` at `z` is then `(-1) ^ (m + 2) • a = (-1) ^ m • a`.
 The comparison of `∂[S, ∂S]` with the fundamental class of the smooth boundary orientation follows,
 since a top-dimensional class of the compact manifold `(𝓡∂ (m + 2)).boundary S` is determined by
 its local images (`TauCeti.singularHomology_ext_of_singularHomologyToLocalHomology`).
@@ -123,7 +123,7 @@ theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
   have h₁ : 1 / 2 < (τ 1 : ℝ) := by
     norm_num [τ]
   rw [HomologicalOrientation.boundaryClass_def,
-    IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt
+    IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass
       c.isCollar_complCollar z (m + 1) τ h₀ h₁ _ _
       (c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁)]
   simp [pow_succ]
