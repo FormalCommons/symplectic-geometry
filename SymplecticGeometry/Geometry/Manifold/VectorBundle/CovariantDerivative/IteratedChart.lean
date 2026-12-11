@@ -106,9 +106,7 @@ equivalences, such as the coordinates in a local frame, for which the gauge
   `f` is `Cʲ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
 
 The second follows from `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply` in
-`Φ` and the change of trivialization `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply`,
-the argument of `RescaledUnitaryCharts.fibreEquiv_iteratedCovariantDerivative_chart_symm_apply`
-made generic.
+`Φ` and the change of trivialization `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply`.
 
 ## References
 
