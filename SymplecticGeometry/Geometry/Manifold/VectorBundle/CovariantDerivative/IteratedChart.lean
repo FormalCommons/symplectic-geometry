@@ -16,6 +16,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
@@ -93,6 +94,21 @@ Together, these remove the regularity hypotheses on `Γ` and `A`:
 * `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply`: for `C^k` connections and
   `j - 1 ≤ k`, the reading of the iterated covariant derivative of order `j` at `z` of a section
   whose reading `f` is `Cʲ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
+
+The last section replaces the trivialization by any family `e y : V_{ψ⁻¹ y} ≃L F` of fibre
+equivalences, such as the coordinates in a local frame, for which the gauge
+`G y = e y ∘ Φ⁻¹_{ψ⁻¹ y}` against a trivialization `Φ` of the atlas is regular:
+
+* `CovariantDerivative.continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv`: if
+  `cov` reads as `d + A` in `e`, it reads in `Φ` as `d + G⁻¹ (DG + A G)`;
+* `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`: the
+  reading in `e` of the iterated covariant derivative of order `j` of a section whose reading
+  `f` is `Cʲ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
+
+The second follows from `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply` in
+`Φ` and the change of trivialization `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply`,
+the argument of `RescaledUnitaryCharts.fibreEquiv_iteratedCovariantDerivative_chart_symm_apply`
+made generic.
 
 ## References
 
@@ -581,6 +597,181 @@ theorem iteratedCovariantDerivative_chart_symm_apply [T2Space M] [FiniteDimensio
     (((contDiffOn_of_mfderiv_symm_apply_eq ψ hn hUψ hcovT).contDiffAt (hU.mem_nhds hz)).of_le hjk)
     (((contDiffOn_of_continuousLinearMapAt_symm_apply_eq ψ hk1 hU hUψ Φ hcov).contDiffAt
       hW).of_le hjk) u
+
+/-! ### Reading in a family of fibre equivalences
+
+A family `e y : V_{ψ⁻¹ y} ≃L F` of fibre equivalences need not come from a trivialization in the
+atlas of `V`. Over the base set of such a trivialization `Φ`, it differs from `Φ` by the gauge
+`G y = e y ∘ Φ⁻¹_{ψ⁻¹ y} : F →L F`. If `cov` reads as `d + A` in `e`, then it reads in `Φ` as
+`d + A_Φ`, with `A_Φ(y)(v) = G(y)⁻¹ ∘ (DG(y)(v) + A(y)(v) ∘ G(y))`, and
+`SymplecticGeometry.iteratedConnectionFDeriv_clm_apply` carries the iterated derivatives for
+`A_Φ` back to those for `A`.
+-/
+
+section FibreEquiv
+
+open ContinuousLinearMap
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle 1 F V I] in
+/-- **A connection read in a family of fibre equivalences, read in a trivialization.** Let `ψ` be
+a partial diffeomorphism from `M` onto an open subset of `E'`, `U ⊆ E'`, `Φ` a trivialization of
+`V`, and `e y : V_{ψ⁻¹ y} ≃L F` a family of continuous linear equivalences. Let `y ∈ ψ.target`
+with `ψ⁻¹ y` in the base set of `Φ`, such that the gauge `G y' = e y' ∘ Φ⁻¹_{ψ⁻¹ y'}` is
+differentiable at `y`. If `cov` reads at `y` as `d + A` on sections whose reading
+`y' ↦ e y' (σ (ψ⁻¹ y'))` on `U` is differentiable at `y`, then on a section whose reading `f` in
+`Φ` near `y` is differentiable at `y`,
+
+`Φ (∇_{dψ⁻¹_y v} σ) = Df(y)(v) + G(y)⁻¹ (DG(y)(v)(f y) + A(y)(v)(G(y)(f y)))`. -/
+theorem continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) {U : Set E'} (Φ : Trivialization F (π F V))
+    [Φ.IsLinear ℝ] (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) {A : E' → E' →L[ℝ] F →L[ℝ] F} {y : E'}
+    (hyψ : y ∈ ψ.target) (hyΦ : ψ.symm y ∈ Φ.baseSet)
+    (hG : DifferentiableAt ℝ
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
+    (hcov : ∀ {τ : Π x : M, V x} {g : E' → F},
+      (∀ y' ∈ U, g y' = e y' (τ (ψ.symm y'))) →
+      DifferentiableAt ℝ g y → ∀ v : E',
+      e y (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) = fderiv ℝ g y v + A y v (g y))
+    {σ : Π x : M, V x} {f : E' → F}
+    (hf : ∀ᶠ y' in 𝓝 y, f y' = Φ.continuousLinearMapAt ℝ (ψ.symm y') (σ (ψ.symm y')))
+    (hfy : DifferentiableAt ℝ f y) (v : E') :
+    Φ.continuousLinearMapAt ℝ (ψ.symm y) (cov σ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) =
+      fderiv ℝ f y v + inverse ((e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+        (fderiv ℝ (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y v (f y) +
+          A y v (e y (Φ.symmL ℝ (ψ.symm y) (f y)))) := by
+  set G : E' → F →L[ℝ] F := fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')
+  -- Near `y`, the reading of `σ` in `e` is `G` applied to its reading in `Φ`.
+  set g : E' → F := fun y' ↦ e y' (σ (ψ.symm y'))
+  have hg : g =ᶠ[𝓝 y] fun y' ↦ G y' (f y') := by
+    filter_upwards [hf, (ψ.isOpen_inter_preimage_symm Φ.open_baseSet).mem_nhds ⟨hyψ, hyΦ⟩]
+      with y' hfy' hy'Φ
+    simp only [g, G, hfy', ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Φ.symmL_continuousLinearMapAt hy'Φ.2]
+  have h := hcov (g := g) (fun _ _ ↦ rfl) ((hG.clm_apply hfy).congr_of_eventuallyEq hg) v
+  rw [hg.fderiv_eq, hg.eq_of_nhds, fderiv_clm_apply hG hfy] at h
+  -- At `y`, the inverse of the gauge is `Φ ∘ (e y)⁻¹`.
+  have h' := congrArg (Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘ (e y).symm) h
+  simp only [Function.comp_apply, ContinuousLinearEquiv.symm_apply_apply] at h'
+  rw [h', inverse_equiv_comp, Φ.inverse_symmL hyΦ]
+  simp only [G, add_apply, ContinuousLinearMap.comp_apply, flip_apply, map_add, add_assoc,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply,
+    Φ.continuousLinearMapAt_symmL hyΦ]
+
+omit [ContMDiffVectorBundle 1 F V I] in
+/-- **Iterated covariant derivatives read in a chart and a family of fibre equivalences.** Let
+`covT` and `cov` be `C^k` connections on the tangent bundle of a smooth Hausdorff manifold `M`
+and on a `C^(k+1)` bundle `V` with finite-dimensional fibre, `ψ` a partial diffeomorphism of
+class `C^(k+2)` from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open, and
+`e y : V_{ψ⁻¹ y} ≃L F` a family of continuous linear equivalences, not necessarily coming from a
+trivialization. Suppose that `covT` reads as `d + Γ` at every point of `U`, and `cov` as `d + A`
+in `e` at every point of `U`, in the sense of
+`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply` with `e y` in
+place of the trivialization. Let `Φ` be a trivialization of `V` in its atlas with `ψ⁻¹ z` in its
+base set, for some `z ∈ U`, such that the gauge `G y = e y ∘ Φ⁻¹_{ψ⁻¹ y}` is `C^(max j 1)` on
+the points `y ∈ U` with `ψ⁻¹ y` in the base set. Let `σ` be a section of `V` whose reading
+`f y = e y (σ (ψ⁻¹ y))` on `U` is `Cʲ` at `z`, and let `j - 1 ≤ k`. Then
+
+`e z (∇ʲσ (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j)) = ∇̂ʲ f (z) (u₁, …, u_j)`,
+
+where `∇ʲσ` is Tau Ceti's iterated covariant derivative and `∇̂ʲ f` is
+`SymplecticGeometry.iteratedConnectionFDeriv Γ A j f`. Here `E` is finite-dimensional, and `k`
+is finite or `∞`. -/
+theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
+    [FiniteDimensional ℝ F] {k : ℕ∞ω} [ENat.LEInfty k] [ContMDiffVectorBundle (k + 1) F V I]
+    [ContMDiffCovariantDerivative covT k] [ContMDiffCovariantDerivative cov k]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : k + 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F)
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
+      DifferentiableAt ℝ w y → ∀ v : E',
+      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcov : ∀ y ∈ U, ∀ {τ : Π x : M, V x} {g : E' → F},
+      (∀ y' ∈ U, g y' = e y' (τ (ψ.symm y'))) →
+      DifferentiableAt ℝ g y → ∀ v : E',
+      e y (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) = fderiv ℝ g y v + A y v (g y))
+    {σ : Π x : M, V x} {f : E' → F} (hf : ∀ y ∈ U, f y = e y (σ (ψ.symm y)))
+    (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] {j : ℕ}
+    (hG : ContDiffOn ℝ (max j 1 : ℕ)
+      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+      (U ∩ ψ.symm ⁻¹' Φ.baseSet))
+    (hjk : ((j - 1 : ℕ) : ℕ∞ω) ≤ k) {z : E'} (hz : z ∈ U) (hzΦ : ψ.symm z ∈ Φ.baseSet)
+    (hfz : ContDiffAt ℝ j f z) (u : Fin j → E') :
+    e z (iteratedCovariantDerivative covT cov j σ (ψ.symm z)
+        fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) =
+      iteratedConnectionFDeriv Γ A j f z u := by
+  set G : E' → F →L[ℝ] F := fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y)
+  set W := U ∩ ψ.symm ⁻¹' Φ.baseSet
+  have hWn : ∀ y ∈ W, W ∈ 𝓝 y := fun y hy ↦
+    Filter.mem_of_superset
+      ((hU.inter (ψ.isOpen_inter_preimage_symm Φ.open_baseSet)).mem_nhds ⟨hy.1, hUψ hy.1, hy.2⟩)
+      fun y' hy' ↦ ⟨hy'.1, hy'.2.2⟩
+  have hzW : z ∈ W := ⟨hz, hzΦ⟩
+  have hGd : ∀ y ∈ W, DifferentiableAt ℝ G y := fun y hy ↦
+    (hG.contDiffAt (hWn y hy)).differentiableAt (by simp)
+  -- Over the base set of `Φ`, the gauge is an equivalence, with inverse `Φ ∘ (e y)⁻¹`.
+  have hGy : ∀ y (hy : ψ.symm y ∈ Φ.baseSet),
+      G y = ((Φ.continuousLinearEquivAt ℝ (ψ.symm y) hy).symm.trans (e y) : F →L[ℝ] F) :=
+    fun y hy ↦ by
+      simp only [G, ← Φ.symm_continuousLinearEquivAt_eq' hy, ContinuousLinearEquiv.comp_coe]
+  set H : E' → F →L[ℝ] F := fun y ↦ inverse (G y)
+  have hHy : ∀ y, ψ.symm y ∈ Φ.baseSet →
+      H y = Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘L ((e y).symm : F →L[ℝ] V (ψ.symm y)) :=
+    fun y hy ↦ by simp only [H, G, inverse_equiv_comp, Φ.inverse_symmL hy]
+  have hGH : ∀ y, ψ.symm y ∈ Φ.baseSet → ∀ w, G y (H y w) = w := fun y hy w ↦ by
+    simp only [G, hHy y hy, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Φ.symmL_continuousLinearMapAt hy, ContinuousLinearEquiv.apply_symm_apply]
+  -- The connection field of `cov` in `Φ`.
+  set AΦ : E' → E' →L[ℝ] F →L[ℝ] F := fun y ↦
+    (compL ℝ F F F (H y)).comp (fderiv ℝ G y + ((compL ℝ F F F).flip (G y)).comp (A y))
+  have hcovΦ : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet → ∀ {τ : Π x : M, V x} {g : E' → F},
+      (∀ y' ∈ U, g y' = Φ.continuousLinearMapAt ℝ (ψ.symm y') (τ (ψ.symm y'))) →
+      DifferentiableAt ℝ g y → ∀ v : E',
+      Φ.continuousLinearMapAt ℝ (ψ.symm y) (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) =
+        fderiv ℝ g y v + AΦ y v (g y) := by
+    intro y hy hyΦ τ g hg hgy v
+    rw [continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv ψ Φ e (hUψ hy) hyΦ
+      (hGd y ⟨hy, hyΦ⟩) (hcov y hy) (Filter.eventually_of_mem (hU.mem_nhds hy) hg) hgy v]
+    simp only [AΦ, H, G, comp_apply, add_apply, compL_apply, flip_apply,
+      ContinuousLinearEquiv.coe_coe]
+  -- The reading of `σ` in `Φ`, and its relation with `f`.
+  set fΦ : E' → F := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))
+  have hfeq : f =ᶠ[𝓝 z] fun y ↦ G y (fΦ y) :=
+    Filter.eventually_of_mem (hWn z hzW) fun y hy ↦ by
+      simp only [hf y hy.1, G, fΦ, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+        Φ.symmL_continuousLinearMapAt hy.2]
+  have hH : ContDiffAt ℝ j H z := by
+    have h := contDiffAt_map_inverse (n := j)
+      ((Φ.continuousLinearEquivAt ℝ (ψ.symm z) hzΦ).symm.trans (e z))
+    rw [← hGy z hzΦ] at h
+    exact h.comp z ((hG.contDiffAt (hWn z hzW)).of_le (by exact_mod_cast le_max_left j 1))
+  have hfΦz : ContDiffAt ℝ j fΦ z :=
+    (hH.clm_apply hfz).congr_of_eventuallyEq <| Filter.eventually_of_mem (hWn z hzW)
+      fun y hy ↦ by simp only [fΦ, hf y hy.1, hHy y hy.2, ContinuousLinearMap.comp_apply,
+        ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply]
+  -- Read `∇ʲσ` in `Φ`, and move to `e` with the gauge `G`.
+  have hchart := iteratedCovariantDerivative_chart_symm_apply ψ hn hU hUψ Φ hcovT hcovΦ
+    (σ := σ) (f := fΦ) (fun _ _ ↦ rfl) hjk hz hzΦ hfΦz u
+  have hk1 : k + 1 ≤ n := le_trans (by gcongr; exact one_le_two) hn
+  have : ContMDiffVectorBundle 1 F V I := .of_le (le_add_self : (1 : ℕ∞ω) ≤ k + 1)
+  have hΓ := ((contDiffOn_of_mfderiv_symm_apply_eq ψ hn hUψ hcovT).contDiffAt
+    (hU.mem_nhds hz)).of_le hjk
+  have hAΦ := ((contDiffOn_of_continuousLinearMapAt_symm_apply_eq ψ hk1 hU hUψ Φ
+    hcovΦ).contDiffAt (hWn z hzW)).of_le hjk
+  rw [(hfeq.iteratedConnectionFDeriv j).eq_of_nhds,
+    iteratedConnectionFDeriv_clm_apply (A := AΦ)
+      (Filter.eventually_of_mem (hWn z hzW) fun y hy v w ↦ by
+        simp only [AΦ, ContinuousLinearMap.comp_apply, add_apply,
+          compL_apply, ContinuousLinearMap.flip_apply, hGH y hy.2]
+        abel)
+      hfΦz (Filter.eventually_of_mem (hWn z hzW) hGd) hΓ hAΦ,
+    compContinuousMultilinearMap_coe, Function.comp_apply, ← hchart]
+  simp only [G, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Φ.symmL_continuousLinearMapAt hzΦ]
+
+end FibreEquiv
 
 end CovariantDerivative
 
