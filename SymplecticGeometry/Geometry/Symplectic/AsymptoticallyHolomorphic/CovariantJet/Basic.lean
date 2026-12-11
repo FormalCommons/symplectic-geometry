@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CovariantJet.IteratedReading
+import SymplecticGeometry.Analysis.Normed.Module.Multilinear.NormScale
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 
 /-!
@@ -46,37 +47,6 @@ public section
 
 open scoped Manifold ContDiff Topology
 open TauCeti TauCeti.Manifold TauCeti.PrincipalBundle Bundle Metric CovariantDerivative Filter
-
-namespace ContinuousMultilinearMap
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι V W F G : Type*} [Fintype ι]
-  [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
-
-/-- Let `L : V →L W` be surjective and multiply every norm by `c > 0`. If two continuous
-multilinear maps `A` on `V` and `B` on `W` satisfy `‖A v‖ = ‖B (L ∘ v)‖` for every `v`, then
-`‖A‖ = c ^ card ι * ‖B‖`. -/
-theorem norm_eq_pow_mul_norm_of_norm_apply_eq {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ V) F}
-    {B : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ W) G} {L : V →L[𝕜] W}
-    (hL : Function.Surjective L) {c : ℝ} (hc : 0 < c) (hLc : ∀ v, ‖L v‖ = c * ‖v‖)
-    (h : ∀ v, ‖A v‖ = ‖B fun i ↦ L (v i)‖) :
-    ‖A‖ = c ^ Fintype.card ι * ‖B‖ := by
-  refine le_antisymm (A.opNorm_le_bound (by positivity) fun v ↦ ?_) ?_
-  · have hB := B.le_opNorm fun i ↦ L (v i)
-    simp only [hLc, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ] at hB
-    rw [h]
-    linarith
-  · rw [← le_div_iff₀' (by positivity)]
-    refine B.opNorm_le_bound (by positivity) fun u ↦ ?_
-    choose w hw using hL
-    have hw' (i : ι) : ‖w (u i)‖ = c⁻¹ * ‖u i‖ := by
-      rw [eq_inv_mul_iff_mul_eq₀ hc.ne', ← hLc, hw]
-    have hA := A.le_opNorm fun i ↦ w (u i)
-    simp only [hw', Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, h, hw] at hA
-    rw [div_eq_mul_inv, ← inv_pow]
-    exact hA.trans_eq (by ring)
-
-end ContinuousMultilinearMap
 
 namespace SymplecticGeometry
 
@@ -135,27 +105,6 @@ theorem rpow_mul_norm_iteratedCovariantDerivative_eq [T2Space M]
   rw [key, ← mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hkpos.le,
     ← Real.rpow_add hkpos]
   rw [show -(j : ℝ) / 2 + 1 / 2 * j = 0 by ring, Real.rpow_zero, one_mul]
-
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- **Uniform jets of the Christoffel symbols at the centres.** On a boundaryless manifold and for
-`ρ₀ > 0`, the `r`-jet norms at `0` of the Christoffel symbols of the second kind of the forms
-`D.associatedBilinFormInChart k x` are bounded independently of `k₀ ≤ k`, `k ≠ 0`, and of
-`x`. -/
-theorem exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le [I.Boundaryless]
-    (hρ₀ : 0 < ρ₀) (r : ℕ) :
-    ∃ B, ∀ k, k₀ ≤ k → k ≠ 0 → ∀ x : M,
-      jetNormAt ℝ r (christoffelSecondKind (D.associatedBilinFormInChart k x)) 0 ≤ B := by
-  obtain ⟨C, hC0, hC⟩ :=
-    D.exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInChart_le r
-  refine ⟨(r + 1) * C, fun k hk hk0 x ↦ ?_⟩
-  have hk1 : (√k)⁻¹ ≤ 1 :=
-    inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0))
-  rw [jetNormAt_def]
-  calc _ ≤ ∑ _j ∈ Finset.range (r + 1), C := Finset.sum_le_sum fun j hj ↦
-        (hC j (Finset.mem_range_succ_iff.1 hj) k hk x 0 (zero_mem_ball (ι := ι) hρ₀ hk0)).trans
-          (mul_le_of_le_one_right hC0 hk1)
-    _ = (r + 1) * C := by simp
 
 /-- **Rescaled covariant derivatives are bounded by the jet norm.** On a boundaryless, Hausdorff
 manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`, there is for each
