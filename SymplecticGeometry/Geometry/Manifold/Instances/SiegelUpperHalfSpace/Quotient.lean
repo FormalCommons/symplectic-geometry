@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Lie.Subgroup.Quotient
+public import SymplecticGeometry.Geometry.Lie.Subgroup.Quotient
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Action
 import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Homogeneous
 import TauCeti.Topology.Algebra.ConstMulAction
@@ -42,10 +42,11 @@ Tau Ceti's model space `Subgroup.QuotientModelSpace` of the quotient is `Euclide
 for a dimension `d` that, once elaborated, repeats the construction of the Lie algebras of the
 group and of the stabilizer many times. Stated with it, the type of the diffeomorphism would be a
 tree of billions of nodes, and `simp` or `apply` near it would spend seconds or more. So this
-file names the dimension, `quotientDim g`, with exactly the body that Tau Ceti's model space
-unfolds to, and registers Tau Ceti's charts and manifold structure on the quotient as instances
-for the model space `EuclideanSpace ℝ (Fin (quotientDim g))`. These are Tau Ceti's structures up
-to unfolding `quotientDim`, so Tau Ceti's results about the quotient apply to them as they are.
+file names the dimension, `quotientDim g`, a short name for the library's `Subgroup.quotientDim`,
+which has exactly the body that Tau Ceti's model space unfolds to, and registers Tau Ceti's
+charts and manifold structure on the quotient as instances for the model space
+`EuclideanSpace ℝ (Fin (quotientDim g))`. These are Tau Ceti's structures up to unfolding
+`quotientDim`, so Tau Ceti's results about the quotient apply to them as they are.
 This follows `SymplecticGeometry.LagrangianGrassmannian.quotientDim`.
 
 ## Main definitions and results
@@ -112,27 +113,19 @@ variable (g) in
 /-- The dimension `dim Sp(2g, ℝ) - dim U(g)` of the quotient of the real symplectic group by the
 stabilizer of `i𝟙`: the dimension of the model space `Lie.SymplecticGroupModel (Fin g) ℝ` of the
 group, minus that of the Lie algebra of the stabilizer, for the closed-subgroup charts on
-`GLSymplectic (Fin g) ℝ`. Tau Ceti's model space `Subgroup.QuotientModelSpace` of this quotient
-unfolds to `EuclideanSpace ℝ (Fin (quotientDim g))`. -/
+`GLSymplectic (Fin g) ℝ`. It is `Subgroup.quotientDim` for the stabilizer, so Tau Ceti's model
+space `Subgroup.QuotientModelSpace` of this quotient unfolds to
+`EuclideanSpace ℝ (Fin (quotientDim g))`. -/
 -- Exposed, so that other files can identify Tau Ceti's model space with this one by unfolding.
 @[expose] def quotientDim : ℕ :=
-  letI : T2Space (GLSymplectic (Fin g) ℝ) :=
-    𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).t2Space_of_lieGroup ∞
-  Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) -
-    Module.finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
-      (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
-        (basePoint : SiegelUpperHalfSpace g))).toSubmodule
+  Subgroup.quotientDim 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+    (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
 
 variable (g) in
 theorem quotientDim_def :
-    letI : T2Space (GLSymplectic (Fin g) ℝ) :=
-      𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).t2Space_of_lieGroup ∞
     quotientDim g =
-      Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) -
-        Module.finrank ℝ
-          (Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
-            (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
-              (basePoint : SiegelUpperHalfSpace g))).toSubmodule :=
+      Subgroup.quotientDim 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+        (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g)) :=
   (rfl)
 
 variable (g) in
@@ -147,11 +140,8 @@ theorem quotientDim_add_finrank_lieSubalgebraOfSubgroup :
             (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
               (basePoint : SiegelUpperHalfSpace g))).toSubmodule =
       Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) := by
-  have h := Subgroup.finrank_quotientModelSpace_add_finrank_lieSubalgebraOfSubgroup
-    𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-    (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
-    (isClosed_stabilizer basePoint)
-  rwa [finrank_euclideanSpace_fin] at h
+  rw [quotientDim_def]
+  exact Subgroup.quotientDim_add_finrank_lieSubalgebraOfSubgroup _ (isClosed_stabilizer basePoint)
 
 /-- Tau Ceti's charts on the quotient of the real symplectic group by the stabilizer of `i𝟙`
 (`Subgroup.quotientChartedSpaceOfIsClosed`), with their model space written as
