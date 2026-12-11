@@ -57,7 +57,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
   {n : WithTop ℕ∞}
 
-/-- A section `σ` of a vector bundle whose reading `y ↦ Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` in a partial
+/-- A section `σ` of a `C¹` vector bundle whose reading `y ↦ Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` in a partial
 diffeomorphism `ψ` of class `C¹` and a trivialization `Φ` of the bundle's atlas is differentiable
 at `z ∈ ψ.target`, with `ψ⁻¹ z` in the base set of `Φ`, is differentiable at `ψ⁻¹ z`. -/
 theorem mdifferentiableAt_section_of_differentiableAt_comp_symm
@@ -77,9 +77,9 @@ theorem mdifferentiableAt_section_of_differentiableAt_comp_symm
 
 /-- A section `T` of the bundle of continuous multilinear maps `(T_xM)^ι → V_x` whose reading
 `y ↦ Φ_{ψ⁻¹ y} ∘ T (ψ⁻¹ y) ∘ (dψ⁻¹_y × ⋯ × dψ⁻¹_y)` in a partial diffeomorphism `ψ` of class
-`C²` and a trivialization `Φ` of the atlas of `V` is differentiable at `z ∈ ψ.target`, with
-`ψ⁻¹ z` in the base set of `Φ`, is differentiable at `ψ⁻¹ z`, as a map into the total space of
-the bundle. -/
+`C²` and a trivialization `Φ` of the atlas of the `C¹` bundle `V` is differentiable at
+`z ∈ ψ.target`, with `ψ⁻¹ z` in the base set of `Φ`, is differentiable at `ψ⁻¹ z`, as a map
+into the total space of the bundle. Here `M` is a `C¹` manifold. -/
 theorem mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm
     [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
     [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I] (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
