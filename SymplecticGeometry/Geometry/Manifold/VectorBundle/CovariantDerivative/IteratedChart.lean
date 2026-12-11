@@ -16,6 +16,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
@@ -643,26 +644,19 @@ theorem continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv
   -- Near `y`, the reading of `σ` in `e` is `G` applied to its reading in `Φ`.
   set g : E' → F := fun y' ↦ e y' (σ (ψ.symm y'))
   have hg : g =ᶠ[𝓝 y] fun y' ↦ G y' (f y') := by
-    filter_upwards [hf, (ψ.toOpenPartialHomeomorph.continuousAt_symm hyψ).preimage_mem_nhds
-      (Φ.open_baseSet.mem_nhds hyΦ)] with y' hfy' hy'Φ
+    filter_upwards [hf, (ψ.isOpen_inter_preimage_symm Φ.open_baseSet).mem_nhds ⟨hyψ, hyΦ⟩]
+      with y' hfy' hy'Φ
     simp only [g, G, hfy', ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      Φ.symmL_continuousLinearMapAt (show ψ.symm y' ∈ Φ.baseSet from hy'Φ)]
+      Φ.symmL_continuousLinearMapAt hy'Φ.2]
   have h := hcov (g := g) (fun _ _ ↦ rfl) ((hG.clm_apply hfy).congr_of_eventuallyEq hg) v
   rw [hg.fderiv_eq, hg.eq_of_nhds, fderiv_clm_apply hG hfy] at h
-  -- At `y`, the gauge is the equivalence `e y ∘ Φ⁻¹`.
-  set Ψ := (Φ.continuousLinearEquivAt ℝ (ψ.symm y) hyΦ).symm.trans (e y)
-  have hGy : G y = (Ψ : F →L[ℝ] F) := by
-    ext w
-    simp [G, Ψ, Φ.symm_continuousLinearEquivAt_eq hyΦ]
-  have hΨ : ∀ c : V (ψ.symm y), Ψ.symm (e y c) = Φ.continuousLinearMapAt ℝ (ψ.symm y) c := by
-    intro c
-    simp [Ψ, Φ.coe_continuousLinearEquivAt_eq hyΦ]
-  rw [← hΨ, h]
-  change _ = fderiv ℝ f y v + inverse (G y) (fderiv ℝ G y v (f y) + A y v (G y (f y)))
-  rw [hGy, inverse_equiv]
-  simp only [add_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.flip_apply, ContinuousLinearEquiv.coe_coe, map_add,
-    ContinuousLinearEquiv.symm_apply_apply, add_assoc]
+  -- At `y`, the inverse of the gauge is `Φ ∘ (e y)⁻¹`.
+  have h' := congrArg (Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘ (e y).symm) h
+  simp only [Function.comp_apply, ContinuousLinearEquiv.symm_apply_apply] at h'
+  rw [h', Φ.inverse_comp_symmL hyΦ]
+  simp only [G, add_apply, ContinuousLinearMap.comp_apply, flip_apply, map_add, add_assoc,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply,
+    Φ.continuousLinearMapAt_symmL hyΦ]
 
 omit [ContMDiffVectorBundle 1 F V I] in
 /-- **Iterated covariant derivatives read in a chart and a family of fibre equivalences.** Let
@@ -717,19 +711,17 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
   have hzW : z ∈ W := ⟨hz, hzΦ⟩
   have hGd : ∀ y ∈ W, DifferentiableAt ℝ G y := fun y hy ↦
     (hG.contDiffAt (hWn y hy)).differentiableAt (by simp)
-  -- Over the base set of `Φ`, the gauge is an equivalence.
+  -- Over the base set of `Φ`, the gauge is an equivalence, with inverse `Φ ∘ (e y)⁻¹`.
   have hGy : ∀ y (hy : ψ.symm y ∈ Φ.baseSet),
-      G y = ((Φ.continuousLinearEquivAt ℝ (ψ.symm y) hy).symm.trans (e y) : F →L[ℝ] F) := by
-    intro y hy
-    ext w
-    simp [G, Φ.symm_continuousLinearEquivAt_eq hy]
+      G y = ((Φ.continuousLinearEquivAt ℝ (ψ.symm y) hy).symm.trans (e y) : F →L[ℝ] F) :=
+    fun y hy ↦ by simp only [G, Φ.comp_symmL_eq hy]
   set H : E' → F →L[ℝ] F := fun y ↦ inverse (G y)
+  have hHy : ∀ y, ψ.symm y ∈ Φ.baseSet →
+      H y = Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘L ((e y).symm : F →L[ℝ] V (ψ.symm y)) :=
+    fun y hy ↦ by simp only [H, G, Φ.inverse_comp_symmL hy]
   have hGH : ∀ y, ψ.symm y ∈ Φ.baseSet → ∀ w, G y (H y w) = w := fun y hy w ↦ by
-    simp only [H, hGy y hy, inverse_equiv, ContinuousLinearEquiv.coe_coe,
-      ContinuousLinearEquiv.apply_symm_apply]
-  have hHe : ∀ y, ψ.symm y ∈ Φ.baseSet → ∀ c, H y (e y c) =
-      Φ.continuousLinearMapAt ℝ (ψ.symm y) c := fun y hy c ↦ by
-    simp [H, hGy y hy, Φ.coe_continuousLinearEquivAt_eq hy]
+    simp only [G, hHy y hy, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Φ.symmL_continuousLinearMapAt hy, ContinuousLinearEquiv.apply_symm_apply]
   -- The connection field of `cov` in `Φ`.
   set AΦ : E' → E' →L[ℝ] F →L[ℝ] F := fun y ↦
     (compL ℝ F F F (H y)).comp (fderiv ℝ G y + ((compL ℝ F F F).flip (G y)).comp (A y))
@@ -741,9 +733,8 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
     intro y hy hyΦ τ g hg hgy v
     rw [continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv ψ Φ e (hUψ hy) hyΦ
       (hGd y ⟨hy, hyΦ⟩) (hcov y hy) (Filter.eventually_of_mem (hU.mem_nhds hy) hg) hgy v]
-    -- The two sides differ only by the abbreviations `H` and `G`.
-    simp only [AΦ, comp_apply, add_apply, compL_apply, flip_apply]
-    rfl
+    simp only [AΦ, H, G, comp_apply, add_apply, compL_apply, flip_apply,
+      ContinuousLinearEquiv.coe_coe]
   -- The reading of `σ` in `Φ`, and its relation with `f`.
   set fΦ : E' → F := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))
   have hfeq : f =ᶠ[𝓝 z] fun y ↦ G y (fΦ y) :=
@@ -757,7 +748,8 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
     exact h.comp z ((hG.contDiffAt (hWn z hzW)).of_le (by exact_mod_cast le_max_left j 1))
   have hfΦz : ContDiffAt ℝ j fΦ z :=
     (hH.clm_apply hfz).congr_of_eventuallyEq <| Filter.eventually_of_mem (hWn z hzW)
-      fun y hy ↦ by simp only [fΦ, hf y hy.1, hHe y hy.2]
+      fun y hy ↦ by simp only [fΦ, hf y hy.1, hHy y hy.2, ContinuousLinearMap.comp_apply,
+        ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply]
   -- Read `∇ʲσ` in `Φ`, and move to `e` with the gauge `G`.
   have hchart := iteratedCovariantDerivative_chart_symm_apply ψ hn hU hUψ Φ hcovT hcovΦ
     (σ := σ) (f := fΦ) (fun _ _ ↦ rfl) hjk hz hzΦ hfΦz u
