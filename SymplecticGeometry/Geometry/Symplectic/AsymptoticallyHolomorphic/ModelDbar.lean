@@ -202,6 +202,12 @@ theorem modelConnectionField_apply_mul (z v : StdSpace ι) (c w : ℂ) :
   simp only [modelConnectionField_apply, Complex.real_smul]
   ring
 
+/-- The model connection field is smooth: it is linear in the point. -/
+theorem contDiff_modelConnectionField {n : WithTop ℕ∞} :
+    ContDiff ℝ n (modelConnectionField (ι := ι)) := by
+  rw [show modelConnectionField (ι := ι) = _ from funext modelConnectionField_def]
+  fun_prop
+
 /-- The model connection is `d + A₀`. -/
 theorem modelConnection_apply_eq_fderiv_add (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelConnection f z v = fderiv ℝ f z v + modelConnectionField z v (f z) := by
