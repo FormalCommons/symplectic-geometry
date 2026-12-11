@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.LinearReduction
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
+import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 import TauCeti.Topology.Sets.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -78,8 +79,7 @@ theorem IsIsotropicMap.finrank_reducedSpace_orthogonal_add (h : hσ.IsIsotropicM
       ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) + 2 * finrank ℝ EQ =
       finrank ℝ E := by
   have := (hσ.symplecticFormAt (f q)).finrank_reducedSpace_orthogonal_add (mfderiv J I f q).range
-  rw [inf_eq_left.2 (SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h q)),
-    LinearMap.finrank_range_of_inj hq, finrank_tangentSpace,
+  rw [h.range_mfderiv_inf_orthogonal q, LinearMap.finrank_range_of_inj hq, finrank_tangentSpace,
     finrank_tangentSpace] at this
   omega
 

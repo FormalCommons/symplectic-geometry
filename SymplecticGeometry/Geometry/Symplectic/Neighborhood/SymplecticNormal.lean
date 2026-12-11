@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import SymplecticGeometry.LinearAlgebra.Quotient.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
+import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 
 /-!
 # The symplectic normal bundle of an isotropic immersion
@@ -207,7 +208,7 @@ theorem IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal
       ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range).subtype =
       LinearMap.ker ((hσ.symplecticFormAt (f q)).toBilinForm.restrict
         ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) := by
-    rw [SymplecticForm.ker_restrict_orthogonal, inf_eq_left.2 (hiso q)]
+    rw [SymplecticForm.ker_restrict_orthogonal, h.range_mfderiv_inf_orthogonal q]
   exact funext hker ▸ hW.comap_subtype
     (ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) hf (by simp) hinj) hiso
 
