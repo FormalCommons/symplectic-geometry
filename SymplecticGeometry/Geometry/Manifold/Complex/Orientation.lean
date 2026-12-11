@@ -24,7 +24,9 @@ For any reindexing:
 * `TauCeti.orientationAt_reindex_complexManifoldOrientation`: at every point, the reindexed
   orientation is the complex orientation `TauCeti.complexOrientation E` of the model, reindexed;
 * `TauCeti.map_orientationAt_reindex_complexManifoldOrientation`: a complex-linear isomorphism
-  `E ≃L[ℂ] G` carries it to the complex orientation of `G`, reindexed.
+  `E ≃L[ℂ] G` carries it to the complex orientation of `G`, reindexed;
+* `TauCeti.orientationAt_reindex_complexManifoldOrientation_of_isEmpty`: in complex dimension
+  zero, reindexed to an empty index type, it is the positive orientation at every point.
 
 For a real-differentiable map `f : M → N` of complex manifolds,
 `TauCeti.orientationSign_complexManifoldOrientation_eq_comp_chart` computes its orientation
@@ -101,6 +103,14 @@ theorem orientationAt_reindex_complexManifoldOrientation {ι : Type*} [Fintype �
       Orientation.reindex ℝ (TangentSpace 𝓘(ℝ, E) x) e (complexOrientation E) := by
   rw [Manifold.Orientation.orientationAt_reindex,
     orientationAt_complexManifoldOrientation_eq_complexOrientation]
+
+/-- On a zero-dimensional complex manifold, any reindexing of the complex orientation to an empty
+index type is the positive orientation at every point. -/
+theorem orientationAt_reindex_complexManifoldOrientation_of_isEmpty {ι : Type*} [Fintype ι]
+    [IsEmpty ι] (e : Fin (2 * finrank ℂ E) ≃ ι) (x : M) :
+    ((complexManifoldOrientation E M).reindex e).orientationAt x = positiveOrientation :=
+  (orientationAt_reindex_complexManifoldOrientation e x).trans
+    (reindex_complexOrientation_of_isEmpty e)
 
 /-- A complex-linear isomorphism `A : E ≃L[ℂ] G` carries the tangent orientation at any point of
 the complex orientation of `M`, reindexed to `Fin m`, to the complex orientation of `G`,

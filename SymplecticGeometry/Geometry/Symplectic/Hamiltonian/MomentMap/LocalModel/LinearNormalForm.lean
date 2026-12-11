@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 /-!
 # The representation of `K` on the linear normal form model
 
-Let `D : SymplecticGeometry.LocalModelData K V A` be the data of the Marle–Guillemin–Sternberg
+Let `D : SymplecticGeometry.LocalModelData K V` be the data of the Marle–Guillemin–Sternberg
 local model `G ×_K (𝔪* × V)`, with its splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮`. This file gives the
 representation of `K` on the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)` of Tau Ceti's
 `MomentMap/LinearNormalForm.lean`: the adjoint action on `𝔪` and `𝔮`, its dual on `𝔪*`, and
@@ -51,8 +51,7 @@ namespace LocalModelData
 variable {K : Subgroup G} [IsClosed (K : Set G)] [CompactSpace K] [FiniteDimensional ℝ F]
   [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K] [ContMDiffSMul 𝓘(ℝ, F) I ∞ K G]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensional ℝ A]
-  (D : LocalModelData (I := I) K (F := F) V A)
+  (D : LocalModelData (I := I) K (F := F) V)
 
 /-- The representation of `K` on the linear normal form model `(𝔪 × 𝔪*) × (𝔮 × V)`: the adjoint
 action on `𝔪` and `𝔮`, its dual on `𝔪*` and `rep` on `V`, as in Tau Ceti's equivariant linear normal

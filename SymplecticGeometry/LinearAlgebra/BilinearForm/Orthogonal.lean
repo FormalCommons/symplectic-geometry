@@ -23,9 +23,10 @@ the converse holds when `W` and its orthogonal span `M`
 form to another maps orthogonals onto orthogonals
 (`LinearMap.BilinForm.map_orthogonal_of_surjective`). In finite dimension, a form whose
 quadratic form is anisotropic, such as a positive definite symmetric form, makes every subspace
-complementary to its orthogonal (`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`), and
-a subspace that meets its orthogonal only in `0` meets the kernel of the form only in `0`
-(`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`).
+complementary to its orthogonal (`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`). A
+subspace that meets its orthogonal only in `0` is complementary to it
+(`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`) and meets the kernel of the form only in
+`0` (`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`).
 -/
 
 public section
@@ -95,13 +96,20 @@ section Field
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
+/-- In finite dimension, a subspace `W` that meets its `B`-orthogonal only in `0` is
+complementary to it, for any bilinear form `B`, symmetric or not. Mathlib's
+`LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint` gives this for a reflexive form. -/
+theorem isCompl_orthogonal_of_disjoint {B : LinearMap.BilinForm K V} {W : Submodule K V}
+    (h : Disjoint W (B.orthogonal W)) : IsCompl W (B.orthogonal W) :=
+  (Submodule.isCompl_iff_disjoint _ _
+    ((finrank_add_finrank_orthogonal' W).symm ▸ le_self_add)).2 h
+
 /-- In finite dimension, if the quadratic form `x ↦ B x x` of `B` is anisotropic, then every
 subspace `W` is complementary to its `B`-orthogonal. This applies to a symmetric form whose
 quadratic form is positive definite, through `QuadraticMap.PosDef.anisotropic`. -/
 theorem isCompl_orthogonal_of_anisotropic {B : LinearMap.BilinForm K V}
     (hBa : B.toQuadraticMap.Anisotropic) (W : Submodule K V) : IsCompl W (B.orthogonal W) :=
-  (Submodule.isCompl_iff_disjoint _ _
-      ((finrank_add_finrank_orthogonal' W).symm ▸ le_self_add)).2 <|
+  isCompl_orthogonal_of_disjoint <|
     Submodule.disjoint_def.2 fun v hv hv' ↦ hBa v <| by
       rw [LinearMap.BilinMap.toQuadraticMap_apply]
       exact mem_orthogonal_iff.1 hv' v hv
