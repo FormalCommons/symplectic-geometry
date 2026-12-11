@@ -68,9 +68,10 @@ boundary at `y` with a generator of the local homology of the depth interval at 
   the formula on the boundaryless models, with sign `-1`.
 * `TauCeti.SmoothCollar.localHomologyMap_localHomologyCross_pathPairHom`: the formula in `S` for
   the class of a path of increasing depth, with sign `+1`.
-* `TauCeti.SmoothCollar.singularHomologyMap_complCollar_localHomologyCrossAt`: the image under
-  `c.complCollar` of a local cross product with the depth direction, as an image under `c`.
-* `TauCeti.SmoothCollar.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt`: the
+* `TauCeti.SmoothCollar.collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross`:
+  the image under `c.complCollar` of a local cross product with the depth direction, as an image
+  under `c`.
+* `TauCeti.SmoothCollar.localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass`: the
   restriction of `[S, ∂S]` to the local homology at `c.complCollar (z, 1 / 2)` is the image under
   `c.complCollar` of `a × [τ]`, written with `TauCeti.IsCollar.collarCrossDepthClass`.
 
@@ -233,7 +234,7 @@ collar `c.complCollar : ∂S × [0, 1) → S`. Let `z ∈ ∂S`, let `y` be `z` 
 depths in `[0, 1)` with `τ 0 < 1 / 2 < τ 1`. Then the image under `c.complCollar` of the local
 cross product of `b`, carried to `∂S`, with the class `[τ]` is the image under `c` of the local
 cross product of `b` with the class of the path `τ` read in `normalIioOpens 1`. -/
-theorem singularHomologyMap_complCollar_localHomologyCrossAt (p : ℕ)
+theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross (p : ℕ)
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ))
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
     (b : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -342,7 +343,7 @@ complement `∂S` of the range of the inclusion of the interior, with the collar
 homology of `S` at `c.complCollar (z, 1 / 2)` is the image under `c.complCollar` of the local cross
 product `a × [τ]`, where `a` is the local orientation of the boundary at `z`, carried to the local
 homology of `∂S` at `z`, and `[τ]` is the class of `τ` in `H₁([0, 1), [0, 1) ∖ {1 / 2})`. -/
-theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [CompactSpace S]
+theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [CompactSpace S]
     (hk : k ≠ 0) (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ))
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ)) :
     localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -420,7 +421,8 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
       localHomologyIsoOfIsOpenEmbedding_hom]
   rw [hL _ ((c.coe_interiorMap_apply (y, t)).trans hp), ← hC' _ hp]
-  rw [c.singularHomologyMap_complCollar_localHomologyCrossAt (m + 1) z τ h₀ h₁]
+  rw [c.collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross (m + 1) z τ
+    h₀ h₁]
 
 end TauCeti.SmoothCollar
 
