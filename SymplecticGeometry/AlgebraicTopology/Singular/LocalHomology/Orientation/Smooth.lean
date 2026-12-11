@@ -214,7 +214,6 @@ theorem comap_toHomologicalOrientation {o : Manifold.Orientation I M (Fin (n + 1
   simpa using comap_changeModel_toHomologicalOrientation hE hE hj hjo rfl
 
 end Comap
-
 end TauCeti.Manifold.Orientation
 
 end

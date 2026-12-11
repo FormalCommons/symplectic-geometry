@@ -144,11 +144,13 @@ theorem boundaryDegree_neg_orientation (u : C(↥((range ι)ᶜ : Set X), Circle
 
 /-- The boundary degree does not depend on the model: it is the same for `o` and for `o` read on a
 model `F` of the same dimension. -/
+@[simp]
 theorem boundaryDegree_changeModel {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [FiniteDimensional ℝ F] [ChartedSpace F M] (h : finrank ℝ E = finrank ℝ F)
     (hF : finrank ℝ F = 2) (u : C(↥((range ι)ᶜ : Set X), Circle)) :
-    (o.changeModel F h).boundaryDegree hF hι hιf hf u = o.boundaryDegree hn hι hιf hf u := by
-  rw [boundaryDegree_def, boundaryDegree_def, boundaryClass_changeModel o hn hι hιf hf h hF]
+    (o.changeModel F h).boundaryDegree hF hι hιf hf u =
+      o.boundaryDegree (h.trans hF) hι hιf hf u := by
+  rw [boundaryDegree_def, boundaryDegree_def, boundaryClass_changeModel]
 
 /-- A map `∂X → S¹` that extends continuously to `X` has boundary degree `0`, since the boundary
 class vanishes in `H₁(X; ℤ)`. -/

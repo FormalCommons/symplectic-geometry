@@ -145,16 +145,19 @@ theorem comap_changeModel {M' : Type w} [TopologicalSpace M'] [T2Space M'] [Char
 `X` containing `M` as the open subset `ι(M)` with collared complement, the relative fundamental
 class `[X, ∂X]` of a homological orientation `o` of `M` is also that of `o` read on the model
 `F`. -/
+@[simp]
 theorem fundamentalClassRel_changeModel {X M : Type} {N : Type*} [TopologicalSpace X] [T2Space X]
     [CompactSpace X] [TopologicalSpace M] [T2Space M] [TopologicalSpace N] {E F : Type}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [ChartedSpace F M]
     {ι : M → X} {f : N → X} (o : HomologicalOrientation M E d) (h : finrank ℝ E = finrank ℝ F)
-    (hE : finrank ℝ E = d) (hF : finrank ℝ F = d) (hι : Topology.IsOpenEmbedding ι)
+    (hF : finrank ℝ F = d) (hι : Topology.IsOpenEmbedding ι)
     (hιf : Set.range ι = (Set.range f)ᶜ) (hf : IsCollared f) :
-    (o.changeModel F h).fundamentalClassRel hF hι hιf hf = o.fundamentalClassRel hE hι hιf hf :=
+    (o.changeModel F h).fundamentalClassRel hF hι hιf hf =
+      o.fundamentalClassRel (h.trans hF) hι hιf hf :=
   ((o.changeModel F h).eq_fundamentalClassRel hF hι hιf hf fun x ↦ by
-    rw [changeModel_apply, o.localHomologyRestriction_fundamentalClassRel hE hι hιf hf]).symm
+    rw [changeModel_apply,
+      o.localHomologyRestriction_fundamentalClassRel (h.trans hF) hι hιf hf]).symm
 
 end HomologicalOrientation
 
