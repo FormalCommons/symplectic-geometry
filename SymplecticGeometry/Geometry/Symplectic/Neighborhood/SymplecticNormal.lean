@@ -49,13 +49,13 @@ pull-backs of the tangent bundles induce smooth maps of these bundles.
 * A smooth family `L q : T_{f₀ q} M₀ → T_{f₁ (φ q)} M₁` of linear maps over a smooth map
   `φ : Q₀ → Q₁` that sends the `W^ω` of `f₀` into those of `f₁` induces a smooth map of
   symplectic normal bundles over `φ`
-  (`IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift`): restricted to the `W^ω`, `L`
+  (`IsIsotropicMap.contMDiffSymplecticNormalMap_of_lift`): restricted to the `W^ω`, `L`
   is a smooth map of these subbundles of the pull-backs of the tangent bundles
   (`contMDiff_totalSpace_orthogonalRangeMFDeriv_of_lift`), and Tau Ceti's
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_mapQ` passes to the quotients.
 * Conversely, over Hausdorff σ-compact `Q₀` and `Q₁`, every smooth map `Φ` of symplectic normal
   bundles over `φ` that is linear on the fibres is induced by such a lift
-  (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`), with no hypothesis on
+  (`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`), with no hypothesis on
   `M₀` and `M₁`. The lift projects onto `W₀^ω` along smooth complements, takes the class,
   applies `Φ`, and maps the result back into `W₁^ω` by a smooth linear splitting of the quotient
   map `W₁^ω → W₁^ω ⧸ W₁`. Both come from complements with smooth frames, which exist over the
@@ -91,7 +91,7 @@ theorem adapt `TauCeti.conformalSymplecticNormalPrebundle`,
 (`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Smooth.lean`), with the real-valued form
 `σ` in place of the line-valued Levi form, and with no nonemptiness hypothesis on `Q`.
 The proofs of `contMDiff_totalSpace_orthogonalRangeMFDeriv_of_lift` and
-`IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift` follow those of
+`IsIsotropicMap.contMDiffSymplecticNormalMap_of_lift` follow those of
 `TauCeti.contMDiff_totalSpace_leviOrthogonalPullbackMap` and
 `TauCeti.contMDiff_totalSpace_csnEquiv` respectively
 (`TauCeti/Geometry/Contact/ConformalSymplecticNormal/Diffeomorph.lean`), with a smooth section
@@ -125,9 +125,9 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
   sections of the symplectic normal bundle is a smooth function.
 * `contMDiff_totalSpace_orthogonalRangeMFDeriv_of_lift`: a smooth lift `L` over `φ` that maps
   the symplectic complements into each other is a smooth map of their bundles.
-* `IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift`: a smooth lift `L` over `φ`
+* `IsIsotropicMap.contMDiffSymplecticNormalMap_of_lift`: a smooth lift `L` over `φ`
   induces a smooth map of symplectic normal bundles.
-* `IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`: a smooth map of
+* `IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`: a smooth map of
   symplectic normal bundles over `φ`, linear on the fibres, is induced by a smooth lift `L`.
 
 ## References
@@ -530,7 +530,7 @@ The hypotheses on `L` are those of
 with `g` the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The maps `Φ q` need not
 be given as linear maps, since `L q` determines them; they preserve the reduced forms when `L q`
 preserves the forms on `W₀^ω` (`TauCeti.SymplecticForm.reduction_apply_apply_of_forall_mk_eq`). -/
-theorem IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift
+theorem IsIsotropicMap.contMDiffSymplecticNormalMap_of_lift
     {hσ₀ : σ₀.IsNondegenerate} {hσ₁ : σ₁.IsNondegenerate} {f₀ : K₀} {f₁ : K₁}
     (h₀ : hσ₀.IsIsotropicMap J₀ f₀) (hf₀ : ContMDiff J₀ I₀ ∞ f₀)
     (hinj₀ : ∀ q, Function.Injective (mfderiv J₀ I₀ f₀ q))
@@ -620,16 +620,16 @@ complements, where the complements have smooth frames and exist over the σ-comp
 (`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_hasLocalContMDiffSubbundleFrames`,
 `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`,
 `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_quotientEquivOfIsCompl`). The
-converse is `IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift`. -/
-theorem IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal
+converse is `IsIsotropicMap.contMDiffSymplecticNormalMap_of_lift`. -/
+theorem IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift
     [T2Space Q₀] [SigmaCompactSpace Q₀] [T2Space Q₁] [SigmaCompactSpace Q₁]
     {hσ₀ : σ₀.IsNondegenerate} {hσ₁ : σ₁.IsNondegenerate} {f₀ : K₀} {f₁ : K₁}
-    (h₀ : hσ₀.IsIsotropicMap J₀ f₀) (hf₀ : ContMDiff J₀ I₀ ∞ f₀)
-    (hinj₀ : ∀ q, Function.Injective (mfderiv J₀ I₀ f₀ q))
-    (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀)
-    (h₁ : hσ₁.IsIsotropicMap J₁ f₁) (hf₁ : ContMDiff J₁ I₁ ∞ f₁)
-    (hinj₁ : ∀ q, Function.Injective (mfderiv J₁ I₁ f₁ q))
-    (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁)
+    {h₀ : hσ₀.IsIsotropicMap J₀ f₀} {hf₀ : ContMDiff J₀ I₀ ∞ f₀}
+    {hinj₀ : ∀ q, Function.Injective (mfderiv J₀ I₀ f₀ q)}
+    {hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀}
+    {h₁ : hσ₁.IsIsotropicMap J₁ f₁} {hf₁ : ContMDiff J₁ I₁ ∞ f₁}
+    {hinj₁ : ∀ q, Function.Injective (mfderiv J₁ I₁ f₁ q)}
+    {hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁}
     {φ : Q₀ → Q₁} (hφ : ContMDiff J₀ J₁ ∞ φ) {g : K} (hg : ∀ q, g q = f₁ (φ q))
     (Φ : ∀ q, (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
         ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range) →ₗ[ℝ]
