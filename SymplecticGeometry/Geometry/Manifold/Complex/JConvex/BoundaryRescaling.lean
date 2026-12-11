@@ -91,7 +91,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ := by
   classical
   have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
-  have : IsManifold 𝓘(ℝ, E) 1 M := .of_le (n := ∞) (by simp)
   have hφs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ := φ.contMDiff
   have hws : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ w := w.contMDiff
   have hmd {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f :=

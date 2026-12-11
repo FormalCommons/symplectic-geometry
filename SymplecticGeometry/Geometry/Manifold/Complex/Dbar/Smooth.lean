@@ -223,10 +223,8 @@ theorem weakDbarOne_apply_of_isOfType [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   have hβα {x : M} (hx : x ∈ Ω) : ∀ᶠ y in 𝓝 x, β.val y = α.val y :=
     (hσ1.filter_mono (nhds_le_nhdsSet (subset_closure hx))).mono fun y hy ↦ by
       rw [hβ, hy, one_smul]
-  have hβ0 : ∀ x ∉ tsupport σ, β.val x = 0 := fun x hx ↦ by
-    rw [hβ, image_eq_zero_of_notMem_tsupport hx, zero_smul]
   have hβc : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) β.val :=
-    hσc.mono' fun x hx ↦ not_not.1 fun h ↦ hx (hβ0 x h)
+    hσc.of_isClosed_subset (isClosed_tsupport _) (SmoothForm.tsupport_funSMulₗ_subset_left g α)
   -- The weighted measures are finite.
   have hμΩ : μ Ω ≠ (∞ : ℝ≥0∞) :=
     ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne

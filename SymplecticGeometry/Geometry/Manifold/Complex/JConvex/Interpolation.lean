@@ -399,7 +399,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
               κ x₀ * ‖fderiv ℝ (φ ∘ (chartAt E x₀).symm) (chartAt E x₀ x)‖) := by
   classical
   have := FiniteDimensional.proper ℂ E
-  have : IsManifold 𝓘(ℂ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
   have hι_cont := h.isEmbedding.continuous
   -- The function `ρ`, a squared distance to the image of `ι` near `ι '' K`.
   obtain ⟨ρ, hρs, hρ0, V₀, hV₀, hKV₀, hρV₀, -, hpos⟩ :=
@@ -645,8 +644,8 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
         ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
           ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p)‖ ≤
             η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
-  have : IsManifold 𝓘(ℂ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.restrictScalars_of_ne_zero 1 two_ne_zero this
+  have : IsManifold 𝓘(ℝ, E) 1 M :=
+    IsManifold.restrictScalars_of_ne_zero 1 two_ne_zero inferInstance
   have heR (x₀ : M) : chartAt E x₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M :=
     IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 two_ne_zero
       (IsManifold.chart_mem_maximalAtlas x₀)
