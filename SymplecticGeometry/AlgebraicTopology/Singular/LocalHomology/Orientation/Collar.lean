@@ -262,7 +262,7 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
               (fun h ↦ h₁.ne' ((congrArg Subtype.val
                 ((homeomorphNormalIioOpens 1).symm.injective h)).trans CollarModel.coe_half)))
             (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) := by
-  rw [IsCollar.collarCrossDepthClass_def]
+  rw [IsCollar.collarCrossDepthClass_apply]
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
   -- `c.complCollar` is `c` after the change of coordinates `Φ`.
   set Φ := (ContinuousMap.inclusion
