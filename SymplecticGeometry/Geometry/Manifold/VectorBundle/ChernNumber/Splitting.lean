@@ -134,6 +134,9 @@ argument principle for the trivial line bundle,
   and loops `φ i : Circle → ∂S` that run once around the components of `∂S` in the direction of
   the boundary orientation `TauCeti.boundaryOrientation`, the boundary Maslov index adds up the
   Maslov indices of the loops `Ψ ∘ φ i`.
+* `TauCeti.Manifold.Orientation.exists_boundaryMaslovIndex_eq_sum`: the same sum for any
+  orientation of the interior, which comes from an orientation of `S`
+  (`TauCeti.Manifold.Orientation.exists_toInterior_restrict_eq`).
 * `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_mul`,
   `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_of_homotopy`,
   `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic`: the product
@@ -429,6 +432,29 @@ theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2
   rw [ContinuousMap.toBasedLoop_toCircle, HomologicalOrientation.mapFundamentalClass_def, hc,
     Circle.fundamentalClass_toHomologicalOrientation_circleOrientation hE]
   simp
+
+/-- **The boundary Maslov index for any orientation of the interior, as a sum.** Let `S` be a
+compact smooth surface with boundary, modelled on the half-plane, and `o` any orientation of its
+interior. Then `o` comes from an orientation `oS` of `S` (`exists_toInterior_restrict_eq`), and
+for finitely many open embeddings `φ i : Circle → ∂S` with pairwise disjoint ranges that cover
+`∂S`, each preserving orientation from `circleOrientation` to `boundaryOrientation oS`, the
+boundary Maslov index of `Ψ : ∂S → Sp(2n)` for `o` is `∑ i, maslovIndex γᵢ`, where `γᵢ` is the
+loop `t ↦ Ψ (φ i (exp (2πit)))`. This is `boundaryMaslovIndex_restrict_eq_sum` for `oS`. -/
+theorem exists_boundaryMaslovIndex_eq_sum
+    (o : Manifold.Orientation (𝓡 2) ((𝓡∂ 2).interior S) (Fin 2)) :
+    ∃ oS : Manifold.Orientation (𝓡∂ 2) S (Fin 2),
+      (oS.restrict ((𝓡∂ 2).interiorOpens S)).toInterior = o ∧
+      ∀ {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S)),
+        (∀ i, IsOpenEmbedding (φ i)) →
+        (∀ i z, IsOrientationPreservingAt circleOrientation (boundaryOrientation oS) (φ i) z) →
+        (Pairwise fun i k ↦ Disjoint (range (φ i)) (range (φ k))) →
+        (∀ z, ∃ i, z ∈ range (φ i)) →
+        ∀ Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ),
+          o.boundaryMaslovIndex Ψ = ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop := by
+  obtain ⟨oS, hoS⟩ := exists_toInterior_restrict_eq o
+  refine ⟨oS, hoS, fun φ hφ hφo hdisj hcover Ψ ↦ ?_⟩
+  rw [← hoS]
+  exact boundaryMaslovIndex_restrict_eq_sum oS φ hφ hφo hdisj hcover Ψ
 
 end TauCeti.Manifold.Orientation
 
