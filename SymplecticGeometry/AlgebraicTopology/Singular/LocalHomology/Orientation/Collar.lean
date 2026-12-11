@@ -402,11 +402,13 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
     simpa [τ', t, s, CollarModel.coe_half] using h₀
   have h₁' : ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 <
       (τ' 1 : EuclideanHalfSpace 1).val 0 := by
+    -- `simp` leaves the comparison of the depths as a disjunction with a false right side.
     simpa [τ', t, s, CollarModel.coe_half] using (Or.inl h₁ : _ ∨ (2 : ℝ) < 0)
   have hC := c.localHomologyMap_localHomologyCross_pathPairHom o hk y t τ' h₀' h₁'
   -- The collar point `c.complCollar (z, 1 / 2)` is `c (y, t)`.
   have hp : c (y, (t : normalIioOpens 1)) = c.complCollar (z, CollarModel.half) :=
     (c.complCollar_apply z _).symm
+  -- Stated for any name `p` of the collar point, so that it applies at `c.complCollar (z, 1 / 2)`.
   have hC' : ∀ (p : S) (hpq : c (y, (t : normalIioOpens 1)) = p),
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨c, c.continuous⟩ (T := {p})
           (fun _ hq ↦ by
