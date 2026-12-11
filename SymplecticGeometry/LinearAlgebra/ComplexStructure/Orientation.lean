@@ -31,6 +31,8 @@ orientation meets direct sums and short exact sequences of complex-linear maps.
   is the product of the orientations of `J₁` and `J₂`.
 * `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
   real basis `(e, i e)` induces the canonical orientation of the complex vector space.
+* `TauCeti.reindex_complexOrientation_of_isEmpty`: in complex dimension zero, the canonical
+  orientation, reindexed to an empty index type, is the positive orientation.
 * `TauCeti.AlmostComplexStructure.shortExact_orientation`: for a short exact sequence of
   complex-linear maps, Tau Ceti's `Orientation.shortExact` induces the orientation of the middle
   structure from those of the outer ones.
@@ -169,5 +171,19 @@ theorem shortExact_orientation {U W : Type*} [AddCommGroup U] [Module ℝ U] [Fi
   rfl
 
 end TauCeti.AlmostComplexStructure
+
+namespace TauCeti
+
+/-- In complex dimension zero, the canonical orientation `TauCeti.complexOrientation E`,
+reindexed to an empty index type, is the positive orientation. -/
+theorem reindex_complexOrientation_of_isEmpty {E : Type*} [AddCommGroup E] [Module ℂ E]
+    [Module ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℂ E] {ι : Type*}
+    [IsEmpty ι] (e : Fin (2 * finrank ℂ E) ≃ ι) :
+    Orientation.reindex ℝ E e (complexOrientation E) = positiveOrientation := by
+  have : Fintype ι := .ofIsEmpty
+  rw [Basis.complexOrientation_eq (finBasis ℂ E), ← Basis.orientation_reindex,
+    ← Basis.orientation_reindex, Basis.orientation_isEmpty]
+
+end TauCeti
 
 end

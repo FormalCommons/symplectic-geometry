@@ -18,6 +18,8 @@ import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import SymplecticGeometry.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
+import TauCeti.LinearAlgebra.Matrix.Realify
 
 /-!
 # The symplectic and unitary actions on the Lagrangian Grassmannian
@@ -58,6 +60,9 @@ Write `ℒ ι` for the Lagrangian Grassmannian of the standard model `(StdSpace 
 * `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_eq_unitaryFrame_iff`: two unitary
   frames span the same Lagrangian iff they differ by a real orthogonal matrix, so the stabilizer
   of `{y = 0}` in `U(n)` is `O(n)` (`stabilizer_horizontal`).
+* `SymplecticGeometry.LagrangianGrassmannian.coe_orthogonalComplexMatrix_smul_inf_horizontal`:
+  a real orthogonal matrix `A` fixes `{y = 0}` (`orthogonalComplexMatrix_smul_horizontal`), and
+  `(A • Λ) ∩ {y = 0}` is the image of `Λ ∩ {y = 0}` under `diag(A, A)`.
 * `SymplecticGeometry.LagrangianGrassmannian.rotate_pi_div_two_horizontal`: a quarter turn
   takes `{y = 0}` to `{x = 0}`.
 
@@ -412,6 +417,25 @@ theorem stabilizer_horizontal :
     MulAction.stabilizer (unitaryGroup ι ℂ) (horizontal ι) = UnitaryGroup.realSubgroup ι := by
   ext U
   rw [MulAction.mem_stabilizer_iff, ← unitaryFrame_def, unitaryFrame_eq_horizontal_iff]
+
+/-- A real orthogonal matrix, acting through `U(n)`, fixes the horizontal Lagrangian. -/
+@[simp]
+theorem orthogonalComplexMatrix_smul_horizontal (A : orthogonalGroup ι ℝ) :
+    orthogonalComplexMatrix A • horizontal ι = horizontal ι := by
+  rw [← MulAction.mem_stabilizer_iff, stabilizer_horizontal]
+  exact UnitaryGroup.orthogonalComplexMatrix_mem_realSubgroup A
+
+/-- The intersection of `A • Λ` with the horizontal Lagrangian, for a real orthogonal matrix `A`,
+is the image of `Λ ∩ {y = 0}` under the block matrix `diag(A, A)`. -/
+theorem coe_orthogonalComplexMatrix_smul_inf_horizontal (A : orthogonalGroup ι ℝ) (Λ : ℒ ι) :
+    ((orthogonalComplexMatrix A • Λ : ℒ ι) : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι =
+      ((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι).map
+        (toEuclideanLin (fromBlocks (A : Matrix ι ι ℝ) 0 0 A)) := by
+  conv_lhs => rw [← orthogonalComplexMatrix_smul_horizontal A]
+  rw [unitary_smul_def, unitary_smul_def, coe_smul_eq_map_toEuclideanCLE,
+    coe_smul_eq_map_toEuclideanCLE, ← Submodule.map_inf _ (LinearEquiv.injective _),
+    toLinearMap_toLinearEquiv_toEuclideanCLE, GLSymplectic.coe_ofUnitary,
+    coe_orthogonalComplexMatrix, ← Complex.coe_algebraMap, realify_map_ofReal]
 
 end LagrangianGrassmannian
 
