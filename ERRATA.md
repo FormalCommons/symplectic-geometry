@@ -3311,7 +3311,7 @@ Palais1960.
   the `url` of `references.bib`: the statement of Lemma 4.26.
 - **Issue:** #16188.
 
-### Cieliebak–Eliashberg's Proposition 11.9 for the stable space only
+### Cieliebak–Eliashberg's Proposition 11.9 only in part (a) and at nondegenerate points
 
 - **Kind:** `difference`.
 - **Where:** [CieliebakEliashberg2012], §11.3, Proposition 11.9 (p. 241–242
@@ -3320,23 +3320,28 @@ Palais1960.
   Liouville field, possibly degenerate: (a) the sum `E⁻ ⊕ E⁰` of the stable
   and centre spaces at `p` is isotropic, (b) the local stable manifold is
   isotropic, (c) the local unstable manifold is coisotropic, and (d) at an
-  embryonic zero the extended stable manifold is isotropic. The library,
-  citing (a) and (b) in `Handle/Linearization.lean` and
-  `Handle/StableDisc.lean`, has the isotropy of the stable space `E⁻` at
-  any zero (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`,
-  `Geometry/Symplectic/Liouville/VectorField.lean`),
+  embryonic zero the extended stable manifold is isotropic. The library has
+  (a) at any zero, as the vanishing of `σ_p` on the spectral subspace of the
+  linearization for real part `≤ 0`
+  (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`,
+  `Geometry/Symplectic/Liouville/VectorField.lean`; its linear form is
+  `TauCeti.SymplecticForm.isIsotropic_spectralSubspace_re_nonpos`). Citing
+  (a) and (b) in `Handle/Linearization.lean` and `Handle/StableDisc.lean`, it
+  also has the isotropy of the stable space `E⁻` alone
+  (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`),
   the index bound `IsWeinsteinStructure.two_mul_manifoldMorseIndex_le`, and
   the isotropy of the stable set of a nondegenerate critical point of a
   Weinstein structure
   (`IsWeinsteinStructure.mpullback_eq_zero_of_range_subset_stableSet`).
-  The centre space in (a), part (b) at a degenerate zero, and parts (c) and
+  Part (b) at a degenerate zero, and parts (c) and
   (d) are neither in the library nor in `design/stein-weinstein.md`, which
   leaves out the stable sets of birth–death points (see
   *Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical
   points*).
 - **Compared with:** [CieliebakEliashberg2012], in the authors' version at
-  the `url` of `references.bib`: Proposition 11.9.
-- **Issue:** #16359.
+  the `url` of `references.bib`: Proposition 11.9. The update for part (a)
+  was compared with this entry's account of it only.
+- **Issue:** #16359; part (a), #16506.
 
 ### Cieliebak–Eliashberg's Proposition 12.12 only at nondegenerate critical points
 
