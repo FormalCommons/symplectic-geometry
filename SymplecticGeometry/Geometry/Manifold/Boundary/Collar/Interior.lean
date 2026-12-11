@@ -197,6 +197,7 @@ def complCollar :
 
 /-- The value of `c.complCollar` at `(z, t)` is `c` at `z`, read as a boundary point, and at the
 depth `t`, read in `normalIioOpens 1`. -/
+@[simp]
 theorem complCollar_apply (z : ↥((range (Subtype.val : (𝓡∂ (n + 1)).interior W → W))ᶜ))
     (t : Ico (0 : ℝ) 1) :
     c.complCollar (z, t) =

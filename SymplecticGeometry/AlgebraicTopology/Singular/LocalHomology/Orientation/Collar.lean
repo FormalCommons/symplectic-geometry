@@ -397,13 +397,16 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
   set t : (𝓡∂ 1).interior (normalIioOpens 1) :=
     ⟨s, TauCeti.EuclideanHalfSpace.mem_interior_opens_iff.2 hs⟩
   set τ' : C(I, normalIioOpens 1) := (homeomorphNormalIioOpens 1).symm.toContinuousMap.comp τ
+  -- The depth of `(homeomorphNormalIioOpens 1).symm r` in `normalIioOpens 1` is `r`.
+  have hd : ∀ r : Ico (0 : ℝ) 1,
+      (((homeomorphNormalIioOpens 1).symm r : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 =
+        r := fun r ↦ by rw [← coe_homeomorphNormalIioOpens, Homeomorph.apply_symm_apply]
   have h₀' : (τ' 0 : EuclideanHalfSpace 1).val 0 <
-      ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 := by
-    simpa [τ', t, s, CollarModel.coe_half] using h₀
+      ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 :=
+    (hd (τ 0)).trans_lt (h₀.trans_eq ((hd _).trans CollarModel.coe_half).symm)
   have h₁' : ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 <
-      (τ' 1 : EuclideanHalfSpace 1).val 0 := by
-    -- `simp` leaves the comparison of the depths as a disjunction with a false right side.
-    simpa [τ', t, s, CollarModel.coe_half] using (Or.inl h₁ : _ ∨ (2 : ℝ) < 0)
+      (τ' 1 : EuclideanHalfSpace 1).val 0 :=
+    ((hd _).trans CollarModel.coe_half).trans_lt (h₁.trans_eq (hd (τ 1)).symm)
   have hC := c.localHomologyMap_localHomologyCross_pathPairHom o hk y t τ' h₀' h₁'
   -- The collar point `c.complCollar (z, 1 / 2)` is `c (y, t)`.
   have hp : c (y, (t : normalIioOpens 1)) = c.complCollar (z, CollarModel.half) :=
