@@ -134,8 +134,8 @@ image point as the image of a tangent vector at the source point.
 * `PartialDiffeomorph.apply_fderiv_symm_trans_eq_of_mvfderiv`: the derivative of the transition
   between two partial diffeomorphisms, at a point `w`, preserves a form that both pull back to the
   same form at `Φ⁻¹ w`.
-* `PartialDiffeomorph.finiteDimensional`: if `Φ` has nonzero regularity and a nonempty source,
-  and the model space of `M` is finite-dimensional, then so is that of `N`.
+* `PartialDiffeomorph.mpullback_symm_apply`: the pullback of a vector field along `Φ⁻¹` is its
+  image under `dΦ` at the points of the target.
 * `PartialDiffeomorph.mpullback_apply_symm` and `PartialDiffeomorph.eqOn_mpullback`: the pullback
   of a vector field along `Φ` is its image under `d(Φ⁻¹)` at the points of the target, and a field
   whose image under `dΦ` is `Y` on a set is the pullback of `Y` at the points sent into that set.
@@ -672,24 +672,6 @@ theorem apply_fderiv_symm_trans_eq_of_mvfderiv {R : Type*}
 
 end SymmTrans
 
-section FiniteDimensional
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-
-/-- If the model space `E` of `M` is finite-dimensional, then so is the model space `F` of `N`
-as soon as some partial diffeomorphism `Φ` from `M` to `N`, of nonzero regularity, has a
-nonempty source: its differential at a point of the source is an isomorphism from `E` onto
-`F`. -/
-theorem finiteDimensional [FiniteDimensional 𝕜 E] (Φ : PartialDiffeomorph I J M N n)
-    (hn : n ≠ 0) (hs : Φ.source.Nonempty) : FiniteDimensional 𝕜 F := by
-  obtain ⟨x, hx⟩ := hs
-  obtain ⟨e, -⟩ := Φ.isInvertible_mfderiv hn hx
-  exact e.toLinearEquiv.finiteDimensional
-
-end FiniteDimensional
-
 section Pullback
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -710,6 +692,18 @@ theorem mpullback_apply_symm (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) {y 
       ((ψ.isInvertible_mfderiv hn (ψ.map_target hy)).inverse_apply_self _)
   rw [mpullback_apply]
   exact key _ (ψ.right_inv hy).symm
+
+/-- At a point `y` of the target of a partial diffeomorphism `ψ`, `n ≠ 0`, the pullback of a
+vector field `Y` on `M` along `ψ⁻¹` takes the value `dψ (Y (ψ⁻¹ y))` at `y`. -/
+theorem mpullback_symm_apply (hn : n ≠ 0) (Y : Π x : M, TangentSpace I x) {y : N}
+    (hy : y ∈ ψ.target) :
+    mpullback J I ψ.symm Y y = mfderiv I J ψ (ψ.symm y) (Y (ψ.symm y)) := by
+  have hy' : y ∈ ψ.symm.source := by
+    rwa [symm_toPartialEquiv, PartialEquiv.symm_source]
+  have hL := ψ.symm.isInvertible_mfderiv hn hy'
+  rw [mpullback_apply]
+  apply hL.injective
+  rw [hL.self_apply_inverse, ψ.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hy]
 
 /-- If a vector field `Y` on `N` is the image of the vector field `W` on `M` under a partial
 diffeomorphism `ψ`, `n ≠ 0`, at the points of a set `U`, then `W` is the pullback of `Y` along `ψ`

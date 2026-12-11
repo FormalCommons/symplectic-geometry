@@ -64,12 +64,12 @@ collar and without a class `γ`.
 
 * `TauCeti.IsCollar.slicePairHom_comp_innerPair_map_prodCollarSegmentTripleHom`: the slice of the
   product followed by the collar is the slice of the collar.
-* `TauCeti.IsCollar.singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt`: the
+* `TauCeti.IsCollar.singularHomologyδOfSubset_collarSegmentTriple_collarCrossDepthClass`: the
   connecting morphism of the triple on `c_* (a × [τ])` is `(-1) ^ (k + 1) • ψ_* a`.
-* `TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt`:
+* `TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass`:
   if `γ ∈ H_{k+1}(X, ∂X)` restricts at `p` to `c_* (a × [τ])`, then `∂γ` has image
   `(-1) ^ (k + 1) • a` at `z`.
-* `TauCeti.IsCollar.localHomologySuccIso_hom_localHomologyCrossAt`: under the same hypothesis, the
+* `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass`: under the same hypothesis, the
   collar suspension sends `c_* (a × [τ])` to `(-1) ^ (k + 1) • a`.
 * `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass_localHomologyPointClass`: in
   degree zero, the collar suspension sends `c_* ([z] × [τ])` to minus the class `[z]` of `z`, with
@@ -234,7 +234,7 @@ collar of `D ⊆ X` and `z ∈ D`. For `a ∈ H_k(D, D ∖ {z})` and a path `τ`
 morphism of the triple `(X, X ∖ {c (z, 1 / 2)}, X ∖ c ({z} × [0, 1 / 2]))` sends the image under
 `c` of the local cross product `a × [τ]` to `(-1) ^ (k + 1) • ψ_* a`, where `ψ` is the inclusion
 `TauCeti.IsCollar.collarSegmentTripleInnerMap`. -/
-theorem singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt (k : ℕ)
+theorem singularHomologyδOfSubset_collarSegmentTriple_collarCrossDepthClass (k : ℕ)
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
     (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set D) k) :
     TopTriple.singularHomologyδOfSubset (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -288,7 +288,7 @@ and `z ∈ ∂X`. Let
 `γ ∈ H_{k+1}(X, ∂X)` in the local homology of `X` at `c (z, 1 / 2)` is the image under `c` of the
 local cross product `a × [τ]`, then the image of the boundary `∂γ ∈ H_k(∂X)` in the local
 homology of `∂X` at `z` is `(-1) ^ (k + 1) • a`. -/
-theorem singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt (k : ℕ)
+theorem singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass (k : ℕ)
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
     (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) k)
     (γ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) S (k + 1))
@@ -303,7 +303,8 @@ theorem singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCross
     (singularHomologyδ_comp_singularHomologyπ_comp_collarSegmentTripleInnerMap
       (ModuleCat.of ℤ (ULift.{0} ℤ)) hc z k) γ
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hψ
-  rw [hγ, singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt hc z k τ h₀ h₁ a,
+  rw [hγ,
+    singularHomologyδOfSubset_collarSegmentTriple_collarCrossDepthClass hc z k τ h₀ h₁ a,
     ← map_zsmul] at hψ
   refine (singularHomologyToLocalHomology_eq_singularHomologyπ _ z _).trans ?_
   exact ((ModuleCat.mono_iff_injective _).1 inferInstance) hψ
@@ -314,7 +315,7 @@ the complement `∂X = X ∖ S` of a subset of a Hausdorff space, and `z ∈ ∂
 `c` of the local cross product `a × [τ]` is the restriction to the local homology at
 `c (z, 1 / 2)` of some `γ ∈ H_{k+1}(X, ∂X)`, then the collar suspension
 `TauCeti.IsCollar.localHomologySuccIso` sends it to `(-1) ^ (k + 1) • a`. -/
-theorem localHomologySuccIso_hom_localHomologyCrossAt (k : ℕ)
+theorem localHomologySuccIso_hom_collarCrossDepthClass (k : ℕ)
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
     (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) k)
     (γ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) S (k + 1))
@@ -325,15 +326,15 @@ theorem localHomologySuccIso_hom_localHomologyCrossAt (k : ℕ)
         (hc.collarCrossDepthClass z k τ h₀ h₁ a) =
       (-1 : ℤ) ^ (k + 1) • a := by
   rw [← hγ, ← singularHomologyToLocalHomology_singularHomologyδ]
-  exact singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt hc z k τ h₀ h₁
-    a γ hγ
+  exact singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass hc z k τ h₀
+    h₁ a γ hγ
 
 /-- **The collar suspension in degree zero.** Let `c` be a collar of the complement
 `∂X = X ∖ S` of a subset of a Hausdorff space, `z ∈ ∂X` and `τ` a path in `[0, 1)` with
 `τ 0 < 1 / 2 < τ 1`. The collar suspension `TauCeti.IsCollar.localHomologySuccIso` sends the image
 under `c` of the local cross product of the class of the point `z` with `[τ]` to minus the class
 of `z`. This is the case `k = 0` of
-`TauCeti.IsCollar.localHomologySuccIso_hom_localHomologyCrossAt`, where `(-1) ^ (0 + 1) = -1`,
+`TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass`, where `(-1) ^ (0 + 1) = -1`,
 without its hypothesis on a class of `H₁(X, ∂X)`. -/
 theorem localHomologySuccIso_hom_collarCrossDepthClass_localHomologyPointClass
     (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ)) :
