@@ -222,8 +222,18 @@ Each entry has this form:
   a smooth separating curve comes from such a $g$. So the two theorems are
   not directly comparable with the plan's statements, although they agree
   with them once these two facts are known. Issue #16250 asks for the first
-  of them, which would remove this difference. The extension lemma does not
-  ask for a nonempty boundary, which only makes it more general.
+  of them, which would remove this difference. For a surface with boundary
+  the first is proved: for an orientation of the whole surface,
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum` writes
+  the boundary Maslov index as the sum over loops `Circle → ∂S` that are open
+  embeddings with disjoint ranges covering `∂S` and that preserve orientation
+  for `TauCeti.boundaryOrientation`, and
+  `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`
+  is the extension lemma with that sum. These take the loops as hypotheses;
+  the library does not yet show that such a family exists, which Tau Ceti's
+  parametrization of each component by `Circle` would give. The extension
+  lemma does not ask for a nonempty boundary, which only makes it more
+  general.
 - **Compared with:** the plan alone, and `Splitting.lean` and
   `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
   Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
