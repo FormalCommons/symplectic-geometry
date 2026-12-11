@@ -6,14 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Splitting
-public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
-public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
-public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Topology.Circle.Loop
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Circle
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DoubleClutching
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Flow.Basic
 import SymplecticGeometry.Topology.Homotopy.Extension.Collar
@@ -47,29 +39,15 @@ property (`TauCeti.IsCollared.hasHomotopyExtensionProperty_range`), and the homo
 The book glues discs into the boundary circles of `S` instead. The double avoids parametrizing
 `∂S` by circles and comparing their orientations with the boundary class.
 
-That comparison gives the form of the lemma with loops. On a surface the boundary class
-`∂[S, ∂S]` is the fundamental class of the smooth boundary orientation
-(`TauCeti.Manifold.Orientation.boundaryClass_eq_mapFundamentalClass_of_surface`). Cut into the
-ranges of the loops
-(`TauCeti.HomologicalOrientation.fundamentalClass_eq_sum_mapFundamentalClass_comap`),
-it is the sum of the images of the fundamental classes of the circles, oriented by pulling back
-the boundary orientation; that pull-back is `circleOrientation`
-(`TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`), whose fundamental class is the
-generator of `H₁(Circle; ℤ)`
-(`Circle.fundamentalClass_toHomologicalOrientation_circleOrientation`). So the loops satisfy the
-hypothesis of `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum`.
-
 ## Main results
 
 * `TauCeti.Manifold.Orientation.exists_extension_iff_boundaryMaslovIndex_eq_zero`: a map from the
   boundary of a compact connected surface to the symplectic group extends over the surface if
   and only if its boundary Maslov index is `0`.
-* `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`: for an orientation of `S`
-  and loops `φ i : Circle → ∂S` that run once around the components of `∂S` in the direction of
-  the boundary orientation `TauCeti.boundaryOrientation`, the boundary Maslov index adds up the
-  Maslov indices of the loops `Ψ ∘ φ i`.
 * `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`: the extension
-  lemma with that sum in place of the boundary Maslov index.
+  lemma with the boundary Maslov index written as the sum of the Maslov indices along loops that
+  run once, positively, around the components of `∂S`
+  (`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`).
 
 ## References
 
@@ -198,57 +176,6 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
     simp
   rw [ContinuousMap.comp_apply, h₁]
   exact (reindexContinuousMulEquiv ℝ e).symm_apply_apply _
-
-/-! ### Sums over loops that run positively around the boundary -/
-
-omit [ConnectedSpace S] in
-/-- **The boundary Maslov index as a sum over boundary loops.** Let `S` be a compact smooth
-surface with boundary, modelled on the half-plane and oriented by `o`, and orient its interior by
-the restriction of `o`. Let `φ i : Circle → ∂S` be finitely many open embeddings with pairwise
-disjoint ranges that cover `∂S`, each preserving orientation from the counterclockwise orientation
-`circleOrientation` to the outward-first boundary orientation `boundaryOrientation o` at every
-point: the loops `φ i` run once, positively, around the components of `∂S`. Then the boundary
-Maslov index of `Ψ : ∂S → Sp(2n)` is `∑ i, maslovIndex γᵢ`, where `γᵢ` is the loop
-`t ↦ Ψ (φ i (exp (2πit)))`. -/
-theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
-    {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S))
-    (hφ : ∀ i, IsOpenEmbedding (φ i))
-    (hφo : ∀ i z, IsOrientationPreservingAt circleOrientation (boundaryOrientation o) (φ i) z)
-    (hdisj : Pairwise fun i k ↦ Disjoint (range (φ i)) (range (φ k)))
-    (hcover : ∀ z, ∃ i, z ∈ range (φ i)) {n : Type*} [Fintype n] [DecidableEq n]
-    (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ)) :
-    (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.boundaryMaslovIndex Ψ =
-      ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop := by
-  let j : C((𝓡∂ 2).boundary S, ↥((range (Subtype.val : (𝓡∂ 2).interior S → S))ᶜ)) :=
-    .inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.symm.subset
-  rw [boundaryMaslovIndex_def, HomologicalOrientation.boundaryMaslovIndex_eq_sum _ _ _ _ _
-    (fun i ↦ (j.comp (φ i)).toBasedLoop) ?_]
-  · exact Finset.sum_congr rfl fun i _ ↦ maslovIndex_congr _ _ fun t ↦ by
-      rw [Path.map_coe, Function.comp_apply, ContinuousMap.toBasedLoop_apply,
-        ContinuousMap.toBasedLoop_apply, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
-        ContinuousMap.comp_apply]
-      exact congrArg Ψ (Subtype.ext (by simp [j]))
-  -- The boundary class is the image of the fundamental class of the smooth boundary orientation,
-  -- which is the sum of the images of the fundamental classes of the circles.
-  have hE : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 0 + 1 := finrank_euclideanSpace_fin
-  have hcl : ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
-      finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
-      ((𝓡∂ 2).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
-      (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace =
-      ((boundaryOrientation o).toHomologicalOrientation hE).mapFundamentalClass hE j :=
-    boundaryClass_eq_mapFundamentalClass_of_surface o
-  rw [hcl, HomologicalOrientation.mapFundamentalClass_def,
-    HomologicalOrientation.fundamentalClass_eq_sum_mapFundamentalClass_comap _ _ hφ hdisj hcover,
-    map_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  -- The boundary orientation pulls back along `φ i` to the counterclockwise orientation, whose
-  -- fundamental class is the generator.
-  have hc : ((boundaryOrientation o).toHomologicalOrientation hE).comap
-      (hφ i) = circleOrientation.toHomologicalOrientation hE :=
-    comap_toHomologicalOrientation hE (hφ i) (hφo i)
-  rw [ContinuousMap.toBasedLoop_toCircle, HomologicalOrientation.mapFundamentalClass_def, hc,
-    Circle.fundamentalClass_toHomologicalOrientation_circleOrientation hE,
-    TopCat.ofHom_comp, CategoryTheory.Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
 
 /-- **The extension lemma with boundary loops.** Let `S` be a compact connected smooth surface
 with boundary, modelled on the half-plane and oriented by `o`, and let `φ i : Circle → ∂S` be
