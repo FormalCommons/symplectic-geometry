@@ -296,6 +296,16 @@ theorem IsConnectionFieldAt.apply_eq (h : IsConnectionFieldAt cov ψ U e A y)
     e y (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) = fderiv ℝ g y v + A y v (g y) :=
   h hg hgy v
 
+/-- Whether `cov` reads as `d + A` at `y` depends on `U` only near `y`: the reading in `ψ` and `e`
+on `U` gives the reading on any neighbourhood `U'` of `y`. -/
+theorem IsConnectionFieldAt.of_mem_nhds (h : IsConnectionFieldAt cov ψ U e A y) {U' : Set E'}
+    (hU' : U' ∈ 𝓝 y) : IsConnectionFieldAt cov ψ U' e A y := by
+  intro τ g hg hgy v
+  have hg' : (fun y' ↦ e y' (τ (ψ.symm y'))) =ᶠ[𝓝 y] g :=
+    Filter.eventually_of_mem hU' fun y' hy' ↦ (hg y' hy').symm
+  rw [← hg'.fderiv_eq, ← hg'.eq_of_nhds]
+  exact h (fun _ _ ↦ rfl) (hgy.congr_of_eventuallyEq hg') v
+
 end ConnectionField
 
 omit [FiniteDimensional ℝ E] in
