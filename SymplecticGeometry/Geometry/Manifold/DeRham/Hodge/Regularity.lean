@@ -429,7 +429,8 @@ theorem L2Form.IsWeakSolution.exists_contDiffOn_ae_eq_localize {u : L2Form I M k
     · simp [image_eq_zero_of_notMem_tsupport hya]
   obtain ⟨g', hg', hwg⟩ := exists_contDiffOn_ae_eq_of_forall_integral_apply_eq (μ := volume) hV b
     (A := fun i j y ↦ (Matrix.of fun i j ↦ ψ.gramInChart y (b i) (b j))⁻¹ i j) (B := B) (C := C)
-    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply b i j).mono hVt) (fun i ↦ (hB i).mono hVt)
+    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply (m := ∞) (by simp) b i j).mono hVt)
+    (fun i ↦ (hB i).mono hVt)
     (hC.mono hVt) (fun y hy _ hξ ↦ sum_sum_inv_gramInChart_mul_ne_zero ψ b (hVt hy) hξ)
     (w := w) (h := h) (hwloc.mono_set hVt)
     (contDiffOn_clm_apply.2 fun γ ↦ ((hD.mul (ψ.contDiffOn_formInnerInChart subset_rfl
@@ -533,7 +534,8 @@ private theorem exists_inner_hodgeLaplacian_extendByZeroAlong_le
   let e := Module.finBasis ℝ (E [⋀^Fin k]→L[ℝ] ℝ)
   obtain ⟨c, hc⟩ := exists_abs_integral_sum_mul_apply_le (μ := volume) ψ.open_target b
     (A := fun i j y ↦ -(Matrix.of fun i j ↦ ψ.gramInChart y (b i) (b j))⁻¹ i j) (B := B) (C := C)
-    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply b i j).neg.of_le (by simp))
+    (fun i j ↦
+      (ψ.contDiffOn_inv_gramInChart_apply (m := ∞) (by simp) b i j).neg.of_le (by simp))
     (fun i ↦ (hB i).continuousOn) hC.continuousOn
     (φ := fun q y ↦ D y • ψ.formInnerInChart y (e q))
     (fun q ↦ (contDiffOn_clm_apply.2 fun γ ↦ (hD.mul (ψ.contDiffOn_formInnerInChart_apply (e q)
@@ -731,7 +733,8 @@ private theorem isLocallySobolevAt_one_coordOfFun_localize_of_eq_one {u : L2Form
     e hΩ bΛ bD hbD (fun {U'} hU' {Ω'} hΩ' q {z'} hz' ↦ ?_) p hz
   exact isLocallySobolevAt_one_coordOfFun_of_abs_integral_le (μ := volume) (U := U') b
     (A := fun i j y ↦ (Matrix.of fun i j ↦ ψ.gramInChart y (b i) (b j))⁻¹ i j) (B := B) (C := C)
-    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply b i j).mono (hU'.trans hVt))
+    (fun i j ↦
+      (ψ.contDiffOn_inv_gramInChart_apply (m := ∞) (by simp) b i j).mono (hU'.trans hVt))
     (fun i ↦ (hB i).mono (hU'.trans hVt)) (hC.mono (hU'.trans hVt))
     (fun y hy _ hξ ↦ sum_sum_inv_gramInChart_mul_ne_zero ψ b (hVt (hU' hy)) hξ)
     (hwV.mono_set hU') (fun K hK hKU' ↦ hwP K hK (hKU'.trans hU')) e hΩ' bΛ bD hbD q hz'

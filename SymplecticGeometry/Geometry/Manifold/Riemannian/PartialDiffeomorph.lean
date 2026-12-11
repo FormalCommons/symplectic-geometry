@@ -62,8 +62,8 @@ injective (`TauCeti.riemannianJacobian_pos`), continuous
 * `PartialDiffeomorph.gramInChart_apply_mfderiv_apply`: the metric in the chart at `ψ x`, read
   through `dψ`, is the inner product of the tangent space at `x`.
 * `PartialDiffeomorph.contDiffOn_gramInChart`: the metric in the chart is `C^m` on `ψ.target`
-  for a `C^m` metric and `m + 1 ≤ n`; for a smooth metric and `n = ∞`, so are the entries of
-  the inverse of its Gram matrix in a basis (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`).
+  for a `C^m` metric and `m + 1 ≤ n`, and so are the entries of the inverse of its Gram matrix
+  in a basis (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`).
 * `PartialDiffeomorph.gramInChart_trans_apply`: how the metric in the chart changes when the chart
   is followed by a partial diffeomorphism of `F`.
 * `PartialDiffeomorph.gramInChart_extChartPartialDiffeomorph`: for the atlas chart at `x`, its
@@ -207,18 +207,18 @@ theorem contDiffOn_gramInChart {m : ℕ∞ω}
   refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
   exact ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv hmn ψ.open_target v w
 
-/-- For a smooth metric and a smooth partial diffeomorphism `ψ`, the entries of the inverse of
-the Gram matrix of a basis `b` of `F` for the metric in the chart `ψ` are smooth on the target of
-the chart. -/
-theorem contDiffOn_inv_gramInChart_apply
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
-    (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (b : Basis ι ℝ F) (i j : ι) :
-    ContDiffOn ℝ ∞ (fun y ↦ (Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j))⁻¹ i j)
+/-- For a `C^m` metric and a `C^n` partial diffeomorphism `ψ` with `m + 1 ≤ n`, the entries of
+the inverse of the Gram matrix of a basis `b` of `F` for the metric in the chart `ψ` are `C^m` on
+the target of the chart. -/
+theorem contDiffOn_inv_gramInChart_apply {m : ℕ∞ω}
+    [IsContMDiffRiemannianBundle I m E (fun x : M ↦ TangentSpace I x)]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n) (hmn : m + 1 ≤ n) {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (b : Basis ι ℝ F) (i j : ι) :
+    ContDiffOn ℝ m (fun y ↦ (Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j))⁻¹ i j)
       ψ.target :=
   ContDiffOn.matrix_inv_apply (fun i j ↦ contDiffOn_clm_apply.1
-      (contDiffOn_clm_apply.1 (ψ.contDiffOn_gramInChart (by simp)) (b i)) (b j))
-    (fun _ hy ↦ (ψ.posDef_gramInChart (by simp) b hy).det_pos.ne') i j
+      (contDiffOn_clm_apply.1 (ψ.contDiffOn_gramInChart hmn) (b i)) (b j))
+    (fun _ hy ↦ (ψ.posDef_gramInChart (by rintro rfl; simp at hmn) b hy).det_pos.ne') i j
 
 end Smooth
 

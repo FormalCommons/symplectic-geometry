@@ -266,7 +266,7 @@ private theorem exists_mpullback_symm_mextDeriv_codifferential_eq
   set g : E → Matrix (Fin m) (Fin m) ℝ := fun z ↦
     (Matrix.of fun i j ↦ ψ.gramInChart z (b i) (b j))⁻¹
   have hgs (j l : Fin m) : ContDiffOn ℝ ∞ (fun z ↦ g z j l) ψ.target :=
-    ψ.contDiffOn_inv_gramInChart_apply b j l
+    ψ.contDiffOn_inv_gramInChart_apply (m := ∞) (by simp) b j l
   -- The partial derivatives of `C₀` are smooth.
   have hdC₀ (i : Fin m) : ContDiffOn ℝ ∞ (fun z ↦ fderiv ℝ C₀ z (b i)) ψ.target :=
     hC₀.fderiv_apply_of_isOpen ψ.open_target (m := ∞) (by simp) (b i)
@@ -459,7 +459,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_transpose_eq
     SymplecticGeometry.exists_integral_apply_eq_integral_transpose_apply (μ := μ)
     ψ.open_target (fun i ↦ b i)
     (fun i j y ↦ -((Matrix.of fun i j ↦ ψ.gramInChart y (b i) (b j))⁻¹ i j)) B C
-    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply b i j).neg) hB hC
+    (fun i j ↦ (ψ.contDiffOn_inv_gramInChart_apply (m := ∞) (by simp) b i j).neg) hB hC
   refine ⟨B, C, B', C', hB, hC, hB', hC', hΔ, fun w a hw ha hac haU ↦ ?_⟩
   convert h w a hw ha hac haU using 4
   · simp only [neg_smul, Finset.sum_neg_distrib]
