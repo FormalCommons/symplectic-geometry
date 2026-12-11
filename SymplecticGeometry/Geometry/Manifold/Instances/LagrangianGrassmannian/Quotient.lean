@@ -146,6 +146,7 @@ theorem toHomeomorph_quotientDiffeomorph :
   Homeomorph.diffeomorphOfStabilizerEq_toHomeomorph _ _ _ _
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` sends the coset of `U` to `unitaryFrame U`. -/
+@[simp]
 theorem quotientDiffeomorph_mk (U : unitaryGroup ι ℂ) :
     quotientDiffeomorph ι (QuotientGroup.mk U) = unitaryFrame U :=
   (Homeomorph.diffeomorphOfStabilizerEq_apply _ _ _ _ _).trans (quotientHomeomorph_mk U)
