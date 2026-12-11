@@ -32,7 +32,7 @@ These quotients form the symplectic normal bundle of `fⱼ`
 milestone takes `Φ` smooth as a map of these bundles. The proof works with a smooth family of
 linear maps `L q : T_{f₀ q} M₀ → T_{f₁ (φ q)} M₁` that induces `Φ`, in the sense that `L` maps
 `W₀^ω` into `W₁^ω` and `Φ q [v] = [L q v]`: every smooth bundle map has such a lift
-(`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`), and the theorem is
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`), and the theorem is
 first proved in this form.
 
 ## Main results
@@ -52,7 +52,8 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
   smooth isomorphism `Φ` of symplectic normal bundles
   (`IsIsotropicMap.ContMDiffSymplecticNormalMap`).
 
-The first two follow from the comparison theorem
+`IsIsotropicMap.exists_symplectomorphism_opens_of_finrank_eq` and
+`IsIsotropicMap.exists_symplectomorphism_opens_of_lift` follow from the comparison theorem
 `TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq`, applied to `f₀` and
 `f₁ ∘ φ`, whose restricted forms both vanish.
 
@@ -278,7 +279,7 @@ the smoothness of `Φ` is assumed when these bounds hold; they hold whenever `Q�
 compactness of `Q₀` nor closedness of the images is assumed,
 nor are the ambient dimensions assumed equal, and the two submanifolds may be modelled on
 different spaces `J₀` and `J₁`. The proof lifts `Φ` to a smooth family of linear maps
-(`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`) and applies
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`) and applies
 `IsIsotropicMap.exists_symplectomorphism_opens_of_lift`.
 
 Milestone: *Isotropic neighbourhood theorem*. -/
@@ -328,12 +329,9 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens
   have : SecondCountableTopology Q₀ := f₀.isEmbedding.secondCountableTopology
   have : T2Space Q₁ := φ.symm.toHomeomorph.isEmbedding.t2Space
   have : SecondCountableTopology Q₁ := φ.symm.toHomeomorph.isEmbedding.secondCountableTopology
-  obtain ⟨L, hLs, hL, hLΦ⟩ := exists_lift_of_contMDiff_totalSpace_symplecticNormal h₀
-    f₀.contMDiff (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀ h₁ f₁.contMDiff
-    (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁ φ.contMDiff
+  obtain ⟨L, hLs, hL, hLΦ⟩ := (hΦs hdim₀ hdim₁).exists_lift φ.contMDiff
     (g := f₁.compDiffeomorphOfBoundaryless φ (by simp))
     (f₁.compDiffeomorphOfBoundaryless_apply φ (by simp)) (fun q ↦ (Φ q).toLinearMap)
-    (hΦs hdim₀ hdim₁)
   exact h₀.exists_symplectomorphism_opens_of_lift hω₀ hω₁ h₁ φ Φ hΦ L hLs hL hLΦ
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
