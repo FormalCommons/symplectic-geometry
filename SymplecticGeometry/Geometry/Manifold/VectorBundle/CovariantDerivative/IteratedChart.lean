@@ -230,7 +230,8 @@ theorem mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm
   simp only [ψ.mfderiv_symm_apply_mfderiv_apply hn0 hx]
   refine Eq.trans ?_ (congrArg (fun x' ↦ Φ.coordChangeL ℝ e₂ x
     (Φ.continuousLinearMapAt ℝ x' (T x' fun i ↦ e₁.symmL ℝ x (v i)))) (ψ.left_inv hx)).symm
-  exact (Φ.coordChangeL_continuousLinearMapAt (R := ℝ) e₂ ⟨hxΦ, hx₂⟩ _).symm
+  rw [Φ.continuousLinearMapAt_apply_of_mem ℝ hxΦ, e₂.continuousLinearMapAt_apply_of_mem ℝ hx₂]
+  exact (Φ.coordChangeL_apply_snd ℝ e₂ (p := ⟨_, _⟩) hxΦ hx₂).symm
 
 end PartialDiffeomorph
 

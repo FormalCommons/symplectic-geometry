@@ -15,8 +15,8 @@ import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
+import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Families of linear maps in tangent coordinates
@@ -413,7 +413,11 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
     ext v
     simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
       TangentBundle.symmL_model_space, ContinuousLinearMap.comp_apply]
-    exact (Φ₁.coordChangeL_continuousLinearMapAt Φ₀ ⟨hy₁', hy₀'⟩ _).symm
+    -- The goal reads the fibres as `TangentSpace I (f y)`, so the two sides are matched with
+    -- the lemmas' statements up to unfolding, by `Eq.trans` rather than by rewriting.
+    exact ((Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hy₀' _).trans
+      (Φ₁.coordChangeL_apply_snd 𝕜 Φ₀ (p := ⟨_, _⟩) hy₁' hy₀').symm).trans
+      (congrArg _ (Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hy₁' _).symm)
   exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
     heq).contDiffWithinAt
 

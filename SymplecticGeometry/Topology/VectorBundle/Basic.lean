@@ -21,9 +21,6 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
   base set, `e.symm y.proj (c • (e y).2) = c • y.snd`.
 * `Bundle.Trivialization.isLinear_restrOpen`: the restriction of a linear trivialization to an
   open set (Mathlib's `Bundle.Trivialization.restrOpen`) is linear.
-* `Bundle.Trivialization.coordChangeL_continuousLinearMapAt`: over a point of the base sets of
-  two linear trivializations `e` and `e'`, the coordinate change from `e` to `e'` sends the
-  `e`-coordinate of a vector to its `e'`-coordinate.
 * `Bundle.Trivialization.inverse_symmL`: for a linear trivialization `e` and a point `b` of its
   base set, the inverse of `e⁻¹_b : F → E b` is `e_b`.
 * `Bundle.zeroSection_def`: Mathlib's zero section `Bundle.zeroSection F E` sends `x` to
@@ -75,15 +72,6 @@ theorem inverse_symmL (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
     (hb : b ∈ e.baseSet) : (e.symmL R b).inverse = e.continuousLinearMapAt R b := by
   rw [← e.symm_continuousLinearEquivAt_eq' hb, ContinuousLinearMap.inverse_equiv,
     ContinuousLinearEquiv.symm_symm, e.coe_continuousLinearEquivAt_eq' hb]
-
-/-- Over a point `b` of the base sets of two linear trivializations `e` and `e'`, the coordinate
-change from `e` to `e'` sends the `e`-coordinate `e_b v` of a vector `v` of the fibre to its
-`e'`-coordinate `e'_b v`. -/
-theorem coordChangeL_continuousLinearMapAt (e e' : Trivialization F (π F E)) [e.IsLinear R]
-    [e'.IsLinear R] {b : B} (hb : b ∈ e.baseSet ∩ e'.baseSet) (v : E b) :
-    e.coordChangeL R e' b (e.continuousLinearMapAt R b v) = e'.continuousLinearMapAt R b v := by
-  rw [e.coordChangeL_apply e' hb, e.continuousLinearMapAt_apply_of_mem R hb.1,
-    e.symm_apply_apply_mk hb.1, e'.continuousLinearMapAt_apply_of_mem R hb.2]
 
 end Normed
 
