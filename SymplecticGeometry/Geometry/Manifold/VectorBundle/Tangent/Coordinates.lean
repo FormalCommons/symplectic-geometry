@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
@@ -403,12 +404,6 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
   have hA := hf₁.mfderiv_inTangentCoordinates (x₀ := y₁) hmn (mem_chart_source _ _)
     (mem_chart_source _ _)
   have hC := (hf₁.of_le (le_self_add.trans hmn)).coordChangeL he₁ hy₁
-  -- On the overlap, the change of trivialization carries `Φ₁` to `Φ₀`.
-  have hΦ : ∀ x ∈ Φ₁.baseSet ∩ Φ₀.baseSet, ∀ w : TangentSpace I x,
-      Φ₁.coordChangeL 𝕜 Φ₀ x (Φ₁.continuousLinearMapAt 𝕜 x w) = Φ₀.continuousLinearMapAt 𝕜 x w :=
-    fun x hx w ↦ by
-      rw [Φ₁.coordChangeL_apply Φ₀ hx, Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hx.1,
-        Φ₁.symm_apply_apply_mk hx.1, Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hx.2]
   have heq : (fun y ↦ (Φ₀.continuousLinearMapAt 𝕜 (f y)
       ∘L mfderiv 𝓘(𝕜, E') I f y : E' →L[𝕜] E)) =ᶠ[nhds y₁]
       fun y ↦ (Φ₁.coordChangeL 𝕜 Φ₀ (f y) : E →L[𝕜] E) ∘L
@@ -418,7 +413,7 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
     ext v
     simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
       TangentBundle.symmL_model_space, ContinuousLinearMap.comp_apply]
-    exact (hΦ (f y) ⟨hy₁', hy₀'⟩ _).symm
+    exact (Φ₁.coordChangeL_continuousLinearMapAt Φ₀ ⟨hy₁', hy₀'⟩ _).symm
   exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
     heq).contDiffWithinAt
 
