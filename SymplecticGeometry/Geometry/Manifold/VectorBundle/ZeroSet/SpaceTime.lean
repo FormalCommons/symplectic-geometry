@@ -44,12 +44,11 @@ the inclusion `y ↦ (t, y)` of a time slice.
 
 ## Main results
 
-* `SymplecticGeometry.contMDiff_totalSpace_pullback_snd`: the family is a smooth section of the
-  pull-back of `E'` along the second projection.
 * `SymplecticGeometry.sectionLinearization_pullback_snd_apply_zero_mk`: on a vector tangent to a
-  time slice, its linearization is that of the section at that time.
-* `SymplecticGeometry.surjective_sectionLinearization_pullback_snd`: it is transverse to the
-  zero section.
+  time slice, the linearization of the section `p ↦ s p.1 p.2` of the pull-back of `E'` along the
+  second projection is that of the section at that time.
+* `SymplecticGeometry.surjective_sectionLinearization_pullback_snd`: this section is transverse
+  to the zero section.
 * `SymplecticGeometry.spaceTimeZeroSetChartedSpace`,
   `SymplecticGeometry.isManifold_spaceTimeZeroSet`,
   `SymplecticGeometry.isSmoothEmbedding_coe_spaceTimeZeroSet`: the zero set in space-time as a
@@ -85,18 +84,6 @@ variable {V G X F' E : Type*}
   {s : ℝ → Π x, E' x}
 
 namespace SymplecticGeometry
-
-omit [∀ x, Module ℝ (E' x)] [VectorBundle ℝ F' E'] [ContMDiffVectorBundle ∞ F' E' J] in
-/-- **A smooth family of sections is a smooth section over space-time.** If
-`(t, x) ↦ s t x` is smooth into the total space of `E'`, then `p ↦ s p.1 p.2` is a smooth
-section of the pull-back of `E'` along the second projection `ℝ × X → X`. -/
-theorem contMDiff_totalSpace_pullback_snd
-    (hsm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
-      fun p : ℝ × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2)) :
-    ContMDiff (𝓘(ℝ, ℝ).prod J) ((𝓘(ℝ, ℝ).prod J).prod 𝓘(ℝ, F')) ∞ fun p : ℝ × X ↦
-      TotalSpace.mk' F' (E := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p
-        (s p.1 p.2) :=
-  (Pullback.contMDiff_mk_iff _ ContMDiffMap.snd.contMDiff).2 hsm
 
 /-- **The linearization of a family along a time slice.** For a smooth family `s` of sections
 of `E'`, the linearization at `(t, x)` of the section `p ↦ s p.1 p.2` of the pull-back of `E'`
@@ -161,7 +148,8 @@ noncomputable def spaceTimeZeroSetChartedSpace
       (s p.1 p.2 : ((ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p) = 0} :=
   transverseZeroSetChartedSpace
     (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') (by simp)
-    (contMDiff_totalSpace_pullback_snd hsm) (surjective_sectionLinearization_pullback_snd hsm hs)
+    ((Pullback.contMDiff_mk_iff _ ContMDiffMap.snd.contMDiff).2 hsm)
+    (surjective_sectionLinearization_pullback_snd hsm hs)
     (by rw [finrank_prod, finrank_prod, finrank_self]; omega)
 
 variable (hsm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
@@ -174,7 +162,8 @@ variable (hsm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
 theorem spaceTimeZeroSetChartedSpace_def :
     spaceTimeZeroSetChartedSpace hsm hs hE = transverseZeroSetChartedSpace
       (E' := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') (by simp)
-      (contMDiff_totalSpace_pullback_snd hsm) (surjective_sectionLinearization_pullback_snd hsm hs)
+      ((Pullback.contMDiff_mk_iff _ ContMDiffMap.snd.contMDiff).2 hsm)
+      (surjective_sectionLinearization_pullback_snd hsm hs)
       (by rw [finrank_prod, finrank_prod, finrank_self]; omega) :=
   (rfl)
 

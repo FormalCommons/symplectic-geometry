@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
-public import TauCeti.Topology.VectorBundle.Pullback
+public import TauCeti.Geometry.Manifold.VectorBundle.Pullback.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
@@ -29,13 +28,10 @@ fibre isomorphisms over the identity of the base.
   of `f^* g` is `g.inner (f x)`.
 * `Bundle.ContMDiffRiemannianMetric.pullbackBase_inner_smul_I`: for a complex bundle, if `g` is
   invariant under multiplication by `i`, so is `f^* g`.
-* `Bundle.Pullback.isContMDiffRiemannianBundle_of_contMDiff`: when the fibres of `f *ᵖ V`
-  keep the inner products of those of `V`, the pull-back of a `C^n` Riemannian bundle along a
-  `C^n` map, given by any continuous map class, is a `C^n` Riemannian bundle; for a bundled
-  `C^n` map this is an instance. Tau Ceti's instance `Bundle.Pullback.isContMDiffRiemannianBundle`
-  states it for the bundle along `ContinuousMap.ofClass f`. The theorem is the smooth
-  counterpart of Tau Ceti's `Bundle.Pullback.instIsContinuousRiemannianBundle`, and its proof
-  follows that one.
+* `Bundle.Pullback.instIsContMDiffRiemannianBundle`: the pull-back of a `C^n` Riemannian bundle
+  along a bundled `C^n` map `f` is a `C^n` Riemannian bundle. It is Tau Ceti's instance
+  `Bundle.Pullback.isContMDiffRiemannianBundle`, which is stated for the bundle along
+  `ContinuousMap.ofClass f`, restated for the bundle along the coercion `⇑f`.
 
 ## References
 
@@ -99,31 +95,22 @@ end Bundle.ContMDiffRiemannianMetric
 
 namespace Bundle.Pullback
 
-variable {B X F K EB HB EX HX : Type*}
+variable {B X F EB HB EX HX : Type*}
   [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B]
   [NormedAddCommGroup EX] [NormedSpace ℝ EX] [TopologicalSpace HX]
   {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X] [ChartedSpace HX X]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {V : B → Type*}
   [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℝ (V b)]
-  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
-  [FunLike K X B] [ContinuousMapClass K X B] {n : ℕ∞ω}
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V] {n : ℕ∞ω}
 
-/-- The pull-back `f *ᵖ V` of a `C^n` Riemannian bundle `V` along a `C^n` map `f`, whose fibre
-`V (f x)` over `x` keeps its inner product, is a `C^n` Riemannian bundle: its metric is
-`x ↦ g (f x)` for a `C^n` metric `g` of `V`. -/
-theorem isContMDiffRiemannianBundle_of_contMDiff [h : IsContMDiffRiemannianBundle IB n F V]
-    (f : K) (hf : ContMDiff IX IB n f) :
-    IsContMDiffRiemannianBundle IX n F ((f : X → B) *ᵖ V) := by
-  obtain ⟨g, hg, hgi⟩ := h.exists_contMDiff
-  exact ⟨⟨fun x ↦ g (f x), (contMDiff_bilinear_section_iff f hf fun x ↦ g (f x)).2 (hg.comp hf),
-    fun x v w ↦ hgi (f x) v w⟩⟩
-
-/-- The pull-back of a `C^n` Riemannian bundle along a bundled `C^n` map is a `C^n` Riemannian
-bundle. -/
+/-- The pull-back of a `C^n` Riemannian bundle along a bundled `C^n` map `f` is a `C^n` Riemannian
+bundle. This is Tau Ceti's `Bundle.Pullback.isContMDiffRiemannianBundle`, stated for the bundle
+along the coercion `⇑f` rather than along `ContinuousMap.ofClass f`, which instance search does
+not identify with it. -/
 instance instIsContMDiffRiemannianBundle [IsContMDiffRiemannianBundle IB n F V]
     (f : ContMDiffMap IX IB X B n) :
     IsContMDiffRiemannianBundle IX n F ((f : X → B) *ᵖ V) :=
-  isContMDiffRiemannianBundle_of_contMDiff f f.contMDiff
+  isContMDiffRiemannianBundle f
 
 end Bundle.Pullback
