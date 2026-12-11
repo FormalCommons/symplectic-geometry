@@ -288,6 +288,16 @@ theorem fderiv_iteratedConnectionFDeriv (j : ℕ) :
   simp only [Function.comp_apply, Pi.add_apply, Pi.sub_apply, key,
     LinearIsometryEquiv.apply_symm_apply]
 
+/-- The iterated derivatives near `z` depend only on the germ of `f` at `z`. -/
+theorem _root_.Filter.EventuallyEq.iteratedConnectionFDeriv {g : E → F} (h : f =ᶠ[𝓝 z] g)
+    (j : ℕ) : iteratedConnectionFDeriv Γ A j f =ᶠ[𝓝 z] iteratedConnectionFDeriv Γ A j g := by
+  induction j with
+  | zero => exact h.fun_comp _
+  | succ j ih =>
+    filter_upwards [ih.eventuallyEq_nhds, ih.fderiv (𝕜 := 𝕜)] with y hy hy'
+    rw [iteratedConnectionFDeriv_succ_eq, iteratedConnectionFDeriv_succ_eq]
+    simp only [Pi.add_apply, Pi.sub_apply, Function.comp_apply, hy', hy.eq_of_nhds]
+
 /-- For the trivial connections `Γ = 0` and `A = 0`, the iterated derivatives are Mathlib's
 `iteratedFDeriv`. -/
 @[simp]
