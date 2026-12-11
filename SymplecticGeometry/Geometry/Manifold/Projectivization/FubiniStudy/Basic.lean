@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 /-!
@@ -377,8 +378,7 @@ theorem existsUnique_mpullback_mkNonzero_eq :
     ∃! η : SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)),
       SmoothForm.mpullback (mkNonzero ℂ n) (contMDiff_mkNonzero ℂ n ∞) η = fubiniStudyLift n :=
   ⟨fubiniStudyForm n, mpullback_mkNonzero_fubiniStudyForm n, fun _ h ↦
-    SmoothForm.mpullback_injective_of_surjective _ (surjective_mkNonzero ℂ n)
-      ((isSubmersion_mkNonzero ℂ n).surjective_mfderiv (by simp))
+    (isSubmersion_mkNonzero ℂ n).mpullback_injective (surjective_mkNonzero ℂ n)
       (h.trans (mpullback_mkNonzero_fubiniStudyForm n).symm)⟩
 
 /-- The Fubini–Study form is the only smooth two-form on `ℂPⁿ` whose pull-back along the Hopf map
@@ -387,8 +387,7 @@ theorem existsUnique_mpullback_sphereHopf_eq :
     ∃! η : SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)),
       SmoothForm.mpullback (sphereHopf n) (contMDiff_sphereHopf n ∞) η = sphereStdForm n :=
   ⟨fubiniStudyForm n, mpullback_sphereHopf_fubiniStudyForm n, fun _ h ↦
-    SmoothForm.mpullback_injective_of_surjective _ (surjective_sphereHopf n)
-      ((isSubmersion_sphereHopf n).surjective_mfderiv (by simp))
+    (isSubmersion_sphereHopf n).mpullback_injective (surjective_sphereHopf n)
       (h.trans (mpullback_sphereHopf_fubiniStudyForm n).symm)⟩
 
 end SymplecticGeometry

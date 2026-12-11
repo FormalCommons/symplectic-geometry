@@ -7,7 +7,10 @@ module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.Riemannian.Basic
+import TauCeti.LinearAlgebra.BilinearForm.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -60,6 +63,12 @@ injective (`TauCeti.riemannianJacobian_pos`), continuous
 * `PartialDiffeomorph.gramInChart_extChartPartialDiffeomorph`: for the atlas chart at `x`, its
   matrix in the basis `finBasis ℝ E` is Tau Ceti's chart Gram matrix
   `Riemannian.Tensor.chartGramMatrix`.
+* `PartialDiffeomorph.inner_eq_apply_mfderiv`,
+  `PartialDiffeomorph.nondegenerate_of_inner_mfderiv_symm` and
+  `PartialDiffeomorph.differentiableAt_of_inner_mfderiv_symm`: for `ψ` onto an open subset of
+  another space `F`, a form on `F` that is the metric read through `dψ⁻¹` gives back the metric
+  through `dψ`, is nondegenerate, and, as a field near a point, is differentiable for a `C¹`
+  metric and `2 ≤ n`.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`: two-sided bounds for the
   differential of `ψ.symm` on a compact subset of `ψ.target`.
 * `PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`: the differential of `ψ` is bounded on
@@ -211,6 +220,56 @@ theorem gramInChart_extChartPartialDiffeomorph [FiniteDimensional ℝ E] [IsMani
       (Riemannian.Tensor.mfderivWithin_extChartAt_symm_finBasis_reindex_eq_chartLocalFrame
         (I := I) (Equiv.refl _) x hyt c).symm
   rw [gramInChart_apply, Riemannian.Tensor.chartGramMatrix_apply, hframe, hframe, hsymm]
+
+/-! ### The metric read through a partial diffeomorphism into another space -/
+
+section ReadThrough
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n)
+
+/-- If a bilinear form `B` on `F` is the metric at `ψ⁻¹ (ψ x)` read through the differential of
+`ψ.symm`, for a point `x` of the source of `ψ`, `n ≠ 0`, then the metric at `x` is `B` read
+through `dψ`: `⟪a, c⟫ = B (dψ a) (dψ c)`. -/
+theorem inner_eq_apply_mfderiv (hn : n ≠ 0) {B : F →L[ℝ] F →L[ℝ] ℝ} {x : M} (hx : x ∈ ψ.source)
+    (hB : ∀ u v : F,
+      ⟪mfderiv 𝓘(ℝ, F) I ψ.symm (ψ x) u, mfderiv 𝓘(ℝ, F) I ψ.symm (ψ x) v⟫ = B u v)
+    (a c : TangentSpace I x) :
+    ⟪a, c⟫ = B (mfderiv I 𝓘(ℝ, F) ψ x a) (mfderiv I 𝓘(ℝ, F) ψ x c) :=
+  (inner_tangentSpace_congr (ψ.left_inv hx).symm (ψ.mfderiv_symm_apply_mfderiv_apply hn hx a).symm
+    (ψ.mfderiv_symm_apply_mfderiv_apply hn hx c).symm).trans (hB _ _)
+
+/-- A bilinear form `B` on `F` that is the metric at `ψ⁻¹ z` read through the differential of
+`ψ.symm`, at a point `z` of the target of `ψ`, `n ≠ 0`, is nondegenerate. -/
+theorem nondegenerate_of_inner_mfderiv_symm (hn : n ≠ 0) {B : F →L[ℝ] F →L[ℝ] ℝ} {z : F}
+    (hz : z ∈ ψ.target)
+    (hB : ∀ u v : F, ⟪mfderiv 𝓘(ℝ, F) I ψ.symm z u, mfderiv 𝓘(ℝ, F) I ψ.symm z v⟫ = B u v) :
+    B.toBilinForm.Nondegenerate := by
+  refine LinearMap.BilinForm.nondegenerate_of_anisotropic _
+    ((LinearMap.BilinForm.anisotropic_toQuadraticMap_iff _).2 fun a ha ↦ ?_)
+  rw [ContinuousLinearMap.toBilinForm_apply, ← hB, inner_self_eq_zero] at ha
+  have h := ψ.mfderiv_apply_mfderiv_symm_apply hn hz a
+  rw [ha, map_zero] at h
+  exact h.symm
+
+/-- Let `ψ : M → F` be a `C^n` partial diffeomorphism, `2 ≤ n`, onto an open subset of a
+finite-dimensional real normed space, and the metric of `M` be `C¹`. A field `G` of bilinear forms
+on `F` that is, near a point `z` of the target of `ψ`, the metric read through the differential of
+`ψ.symm` is differentiable at `z`. -/
+theorem differentiableAt_of_inner_mfderiv_symm [FiniteDimensional ℝ F] [IsManifold I 1 M]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] (hn : 2 ≤ n)
+    {G : F → F →L[ℝ] F →L[ℝ] ℝ} {z : F} (hz : z ∈ ψ.target)
+    (hG : ∀ᶠ y in 𝓝 z, ∀ u v : F,
+      ⟪mfderiv 𝓘(ℝ, F) I ψ.symm y u, mfderiv 𝓘(ℝ, F) I ψ.symm y v⟫ = G y u v) :
+    DifferentiableAt ℝ G z := by
+  refine differentiableAt_clm_apply₂.2 fun a c ↦ ?_
+  have h := (ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv (m := 1)
+    (by rw [one_add_one_eq_two]; exact hn) ψ.open_target a c).differentiableOn (by simp) z hz
+  refine (h.differentiableAt (ψ.open_target.mem_nhds hz)).congr_of_eventuallyEq ?_
+  filter_upwards [hG] with y hy
+  exact (hy a c).symm
+
+end ReadThrough
 
 variable [IsManifold I 1 M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 

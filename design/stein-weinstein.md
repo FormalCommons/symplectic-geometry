@@ -88,14 +88,17 @@ fit Tau Ceti's without a change of sign.
 `DESIGN.md` leaves these questions to this file.
 
 - **Gradient-like fields.** The book's quantitative condition
-  (Definition 7.4.5), which is also Cieliebak–Eliashberg's: `X`
+  (Definition 7.4.5): `X`
   is gradient-like for `f` if, for some smooth Riemannian metric and some
   continuous positive function `δ`,
-  $df(X)\ge\delta\,(|X|^2+|df|^2)$. Tau Ceti's
-  `TauCeti.IsAdaptedPseudoGradient` is not used for it: it asks the field
-  to be linear in a Morse chart at each critical point, which a Liouville
-  field near a critical point is not, and it is written for decreasing
-  functions. The metric is `g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E
+  $df(X)\ge\delta\,(|X|^2+|df|^2)$. Cieliebak–Eliashberg's (9.9)
+  asks for a constant `δ > 0` instead (`ERRATA.md`,
+  *Cieliebak–Eliashberg's gradient-like condition with a constant*).
+  Tau Ceti's `TauCeti.IsAdaptedPseudoGradient` is not used for it: it
+  asks the field to be linear in a Morse chart at each critical point,
+  which a Liouville field near a critical point is not, and it is
+  written for decreasing functions. The metric is
+  `g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E
   (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)` (Mathlib), and $|df|^2$ is the
   square norm of Tau Ceti's `TauCeti.mgradient` for the
   `RiemannianBundle` instance that `g` gives, introduced by `letI` in the
@@ -153,7 +156,9 @@ fit Tau Ceti's without a change of sign.
   relation of their Definition 11.19, where a homotopy may compose finitely
   many families with a barrier each, so that their relation is transitive
   (`ERRATA.md`, *Cieliebak–Eliashberg's Weinstein homotopies with a single
-  regular barrier*). A proof that builds a homotopy in finitely many steps
+  regular barrier*). Their members also satisfy (9.9) with a constant
+  `δ`, which the library's need not, so neither notion of homotopy
+  contains the other. A proof that builds a homotopy in finitely many steps
   glues them by `.trans` with matching barriers; the infinitely many
   steps of the induction over sublevels are glued by row 20d
   (*The induction over sublevels*).
@@ -435,7 +440,14 @@ the design of rows 19 and 20 assumes nothing on it either. The book's
 Stein structure has the given function, up to target reparametrization,
 and its homotopy fixes the function; the theorem above claims neither,
 as `ERRATA.md` records (*Cieliebak–Eliashberg's Theorem 13.9 without
-its fixed function*).
+its fixed function*). Two more entries there explain why the theorem's
+conclusion and the book's cannot be compared: the library's homotopy
+has a single regular barrier on all of $[0,1]$, while the book allows
+a composition of simple ones (*Cieliebak–Eliashberg's Weinstein
+homotopies with a single regular barrier*), and its structures are
+gradient-like with a positive continuous $\delta$ in (9.9), while the
+book asks for a constant (*Cieliebak–Eliashberg's gradient-like
+condition with a constant*).
 
 Expected size: 150 lines.
 
