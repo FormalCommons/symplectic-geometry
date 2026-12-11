@@ -40,8 +40,7 @@ equivalences. So the proof applies
 family, with values in `ℂ`:
 
 * the connection reads in it as `d + A₀`
-  (`RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart`, from
-  `RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`);
+  (`RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart` in `Reading.lean`);
 * against the preferred trivialization `Φ` of `PowerBundle P k` at `ψ⁻¹ z`, its gauge is smooth
   (`RescaledUnitaryCharts.contDiffOn_fibreEquivL_comp_trivializationAt_symmL` in
   `FrameChange.lean`).
@@ -77,24 +76,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
 attribute [local instance] finrank_real_complex_fact'
-
-/-- **The connection on `L^k` in the frame, as a connection field.** For `k₀ ≤ k` and a point
-`y` of the ball of radius `ρ₀ * √k`, `powerConnection α k` reads at `y` as `d + A₀`, for the
-model connection field `A₀ = SymplecticGeometry.modelConnectionField`, in the chart
-`D.chart k x` and the real-linear coordinates `D.fibreEquivL k x` to `ℂ`, for
-readings on any neighbourhood `U` of `y` (`CovariantDerivative.IsConnectionFieldAt`). -/
-theorem isConnectionFieldAt_powerConnection_chart (hα : IsCircleConnectionForm α) {k : ℕ}
-    (hk : k₀ ≤ k) (x : M) {U : Set (StdSpace ι)} {y : StdSpace ι} (hy : y ∈ ball 0 (ρ₀ * √k))
-    (hU : U ∈ 𝓝 y) :
-    IsConnectionFieldAt (powerConnection α k) (D.chart k x) U
-      (fun y ↦ (D.fibreEquivL k x y : PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ))
-      modelConnectionField y := by
-  refine isConnectionFieldAt_iff.2 fun τ g hg hgy v ↦ ?_
-  simp only [ContinuousLinearEquiv.coe_coe, fibreEquivL_apply] at hg ⊢
-  have hr : D.reading k x τ =ᶠ[𝓝 y] g :=
-    Filter.eventually_of_mem hU fun y' hy' ↦ by rw [hg y' hy', reading_def]
-  rw [D.fibreEquiv_powerConnection_chart_symm_apply hα hk hy (hgy.congr_of_eventuallyEq hr) v,
-    hr.fderiv_eq, hr.eq_of_nhds]
 
 /-- **Iterated covariant derivatives of sections of `L^k` in the rescaled charts.** Let `M` carry
 the smooth Riemannian metric `σ(·, J ·)`, `α` a connection form, `k₀ ≤ k` with `k ≠ 0`, and `z`

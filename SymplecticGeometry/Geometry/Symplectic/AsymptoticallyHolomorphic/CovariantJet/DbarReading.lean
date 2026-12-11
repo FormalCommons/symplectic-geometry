@@ -15,7 +15,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Iterate
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.HomChart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CovariantJet.Christoffel
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CovariantJet.IteratedReading
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Regularity
@@ -46,9 +45,10 @@ The proof applies the reading of iterated covariant derivatives of a hom connect
 family of fibre equivalences,
 `CovariantDerivative.iteratedCovariantDerivative_hom_chart_symm_apply`, to the coordinates in the
 frame `D.fibreEquivL k x`, which are real-linear equivalences onto `ℂ`, with the readings of the two
-connections that `IteratedReading.lean` uses: the Levi-Civita connection reads through its
+connections that `IteratedReading.lean` also uses: the Levi-Civita connection reads through its
 Christoffel field, and `powerConnection α k` through the model connection field
-(`SymplecticGeometry.RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart`). It works on
+(`SymplecticGeometry.RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart` in
+`Reading.lean`). It works on
 an open neighbourhood of `z` where the reading of `s` is differentiable, on which
 `SymplecticGeometry.RescaledUnitaryCharts.zeroOnePart_powerConnection_chart_symm_apply` identifies
 the reading of `∂̄ s` with the `∂̄` reading.
