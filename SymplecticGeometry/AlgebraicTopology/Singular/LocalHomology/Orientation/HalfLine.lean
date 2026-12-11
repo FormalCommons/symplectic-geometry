@@ -134,8 +134,8 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
   have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
   rw [ConcreteCategory.comp_apply, show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext (by simp)]
     at h
-  -- `h` and the goal differ only by a beta reduction in the model `ℝ` and by how the morphisms
-  -- are coerced to functions, so `exact` and not `rw`.
+  -- `h` and the goal differ only by the beta reduction of `(fun _ ↦ ℝ) 0`, so `exact` and not
+  -- `rw`.
   exact h
 
 /-- **The local orientations of `[0, ε)` are those of the depth coordinate.** Orient the interior

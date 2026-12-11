@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Fundamen
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.HalfLine
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 
 /-!
@@ -396,17 +395,20 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
   set y := Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
   have hs₀ : (s : EuclideanHalfSpace 1).val 0 = 1 / 2 :=
-    (homeomorphNormalIioOpens_symm_coe_apply _).trans CollarModel.coe_half
+    (congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm _)).trans
+      ((normalRay_coe_apply_of_nonneg CollarModel.half.property.1).trans CollarModel.coe_half)
   have hs : 0 < (s : EuclideanHalfSpace 1).val 0 := hs₀ ▸ one_half_pos
   set t : (𝓡∂ 1).interior (normalIioOpens 1) :=
     ⟨s, TauCeti.EuclideanHalfSpace.mem_interior_opens_iff.2 hs⟩
   set τ' : C(I, normalIioOpens 1) := (homeomorphNormalIioOpens 1).symm.toContinuousMap.comp τ
   have h₀' : (τ' 0 : EuclideanHalfSpace 1).val 0 <
       ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 :=
-    (homeomorphNormalIioOpens_symm_coe_apply (τ 0)).trans_lt (h₀.trans_eq hs₀.symm)
+    ((congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm (τ 0))).trans
+      (normalRay_coe_apply_of_nonneg (τ 0).property.1)).trans_lt (h₀.trans_eq hs₀.symm)
   have h₁' : ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 <
       (τ' 1 : EuclideanHalfSpace 1).val 0 :=
-    hs₀.trans_lt (h₁.trans_eq (homeomorphNormalIioOpens_symm_coe_apply (τ 1)).symm)
+    hs₀.trans_lt (h₁.trans_eq ((congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm (τ 1))).trans
+      (normalRay_coe_apply_of_nonneg (τ 1).property.1)).symm)
   have hC := c.localHomologyMap_localHomologyCross_pathPairHom o hk y t τ' h₀' h₁'
   -- The collar point `c.complCollar (z, 1 / 2)` is `c (y, t)`.
   have hp : c (y, (t : normalIioOpens 1)) = c.complCollar (z, CollarModel.half) :=
