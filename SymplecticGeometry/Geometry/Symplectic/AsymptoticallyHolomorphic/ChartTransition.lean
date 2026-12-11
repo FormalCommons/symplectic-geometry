@@ -615,6 +615,14 @@ theorem contDiffOn_christoffelSecondKind_associatedBilinFormInChart [I.Boundaryl
       ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm.1
         (D.isInvertible_associatedBilinFormInChart hw)
 
+/-- On a boundaryless manifold and for `k ≥ k₀`, the Christoffel symbols of the second kind of
+`g_{k,x}` are smooth at the centre `0` of the chart centred at `x`. -/
+theorem contDiffAt_christoffelSecondKind_associatedBilinFormInChart [I.Boundaryless] {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) :
+    ContDiffAt ℝ ∞ (Manifold.christoffelSecondKind (D.associatedBilinFormInChart k x)) 0 :=
+  (D.contDiffOn_christoffelSecondKind_associatedBilinFormInChart k x).contDiffAt
+    ((D.chart k x).open_target.mem_nhds (D.zero_mem_chart_target hk x))
+
 /-- On a boundaryless manifold, the field `w ↦ g_{k,x}(w)⁻¹` of inverses is smooth on the target
 of the chart centred at `x`. -/
 theorem contDiffOn_inverse_associatedBilinFormInChart [I.Boundaryless] (k : ℕ) (x : M) :

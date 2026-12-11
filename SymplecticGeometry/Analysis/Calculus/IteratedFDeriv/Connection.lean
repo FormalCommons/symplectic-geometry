@@ -494,6 +494,25 @@ theorem contDiff_homConnectionField (hΓ : ContDiff 𝕜 n Γ) (hA : ContDiff �
     ContDiff 𝕜 n (homConnectionField Γ A) :=
   contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_homConnectionField hΓ.contDiffAt hA.contDiffAt
 
+/-- The `r`-jet norm of `homConnectionField Γ A` at `y` is at most the sum of the `r`-jet norms
+of `A` and `Γ`, when both are `C^r` at `y`. -/
+theorem jetNormAt_homConnectionField_le {r : ℕ} (hΓ : ContDiffAt 𝕜 r Γ y)
+    (hA : ContDiffAt 𝕜 r A y) :
+    jetNormAt 𝕜 r (homConnectionField Γ A) y ≤ jetNormAt 𝕜 r A y + jetNormAt 𝕜 r Γ y := by
+  have h1 := jetNormAt_clm_comp_left_le (G := F →L[𝕜] F) (H := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F)
+    (compL 𝕜 E F F) hA
+  have h2 := jetNormAt_clm_comp_left_le (G := E →L[𝕜] E) (H := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F)
+    (compL 𝕜 E E F).flip hΓ
+  have hd := contDiffAt_const.clm_comp (E := E) (F := F →L[𝕜] F)
+    (G := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F) (g := fun _ ↦ compL 𝕜 E F F) hA
+  have he := contDiffAt_const.clm_comp (E := E) (F := E →L[𝕜] E)
+    (G := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F) (g := fun _ ↦ (compL 𝕜 E E F).flip) hΓ
+  rw [funext (homConnectionField_def Γ A)]
+  have hc := norm_compL_le 𝕜 E F F
+  have hc' := (opNorm_flip (compL 𝕜 E E F)).trans_le (norm_compL_le 𝕜 E E F)
+  refine (jetNormAt_sub_le hd he).trans (add_le_add (h1.trans ?_) (h2.trans ?_)) <;>
+    exact mul_le_of_le_one_left (jetNormAt_nonneg _ _ _) ‹_›
+
 end HomConnectionField
 
 /-! ### Comparison with the ordinary iterated derivatives
