@@ -132,13 +132,13 @@ def interPairSndIso : (interPair A B).snd ≅ TopCat.of ↥(A ∩ B) :=
     (interPairSndHomeomorph A B)
 
 @[simp]
-lemma interPairSndIso_hom_apply (x : (interPair A B).snd) :
-    (interPairSndIso A B).hom x = interPairSndHomeomorph A B x :=
+lemma interPairSndIso_hom_hom :
+    (interPairSndIso A B).hom.hom = (interPairSndHomeomorph A B).toContinuousMap :=
   (rfl)
 
 @[simp]
-lemma interPairSndIso_inv_apply (y : ↥(A ∩ B)) :
-    (interPairSndIso A B).inv y = (interPairSndHomeomorph A B).symm y :=
+lemma interPairSndIso_inv_hom :
+    (interPairSndIso A B).inv.hom = (interPairSndHomeomorph A B).symm.toContinuousMap :=
   (rfl)
 
 /-- The inverse of `TopPair.interPairSndIso A B` followed by the embedding of the subspace of
