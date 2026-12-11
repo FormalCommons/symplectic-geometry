@@ -263,9 +263,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 `U ⊆ ψ.target` open, `y ∈ U`, `e y' : V_{ψ⁻¹ y'} ≃L F` a family of continuous linear
 equivalences, and `D y' : E' ≃L T_{ψ⁻¹ y'}M` a family that agrees with `dψ⁻¹_{y'}` on `U`, so
 that `ê y' = (D y').symm.arrowCongr (e y')` sends `B` to `e y' ∘ B ∘ dψ⁻¹_{y'}` for `y' ∈ U`.
-Suppose that at `y` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
-reading `w y' = dψ (W (ψ⁻¹ y'))` on `U` is differentiable at `y`, and the connection `cov` on `V`
-reads as `d + A` on sections whose reading `y' ↦ e y' (τ (ψ⁻¹ y'))` on `U` is differentiable
+Suppose that at `y` the connection `covT` on `TM` reads as `d + Γ` in the differentials
+`dψ_{ψ⁻¹ y'}` (`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and the connection `cov`
+on `V` reads as `d + A` on sections whose reading `y' ↦ e y' (τ (ψ⁻¹ y'))` on `U` is differentiable
 at `y` (`CovariantDerivative.IsConnectionFieldAt`). Suppose also that the gauge
 `y' ↦ e y' ∘ Φ⁻¹_{ψ⁻¹ y'}` of `e` against some trivialization `Φ` in the atlas of `V`,
 with `ψ⁻¹ y` in its base set, is differentiable at `y`. Then the connection `covT.hom cov`
@@ -285,11 +285,7 @@ theorem arrowCongr_hom_mfderiv_symm_apply
     (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] (hyΦ : ψ.symm y ∈ Φ.baseSet)
     (hG : DifferentiableAt ℝ
       (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
-    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
-      DifferentiableAt ℝ w y → ∀ v : E',
-      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcovT : IsConnectionFieldAt covT ψ U (fun y' ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y')) Γ y)
     (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y)
     {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
     (hg : ∀ y' ∈ U, g y' = (D y').symm.arrowCongr (e y') (B (ψ.symm y')))
@@ -335,7 +331,7 @@ theorem arrowCongr_hom_mfderiv_symm_apply
     (hgy.clm_apply (differentiableAt_const w)) v
   simp only [ContinuousLinearEquiv.coe_coe] at hA
   rw [h, map_sub, hA,
-    apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hcovT, ← hgB' y hy,
+    apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hyt hcovT, ← hgB' y hy,
     fderiv_clm_apply hgy (differentiableAt_const w)]
   simp [add_sub_assoc]
 

@@ -114,13 +114,10 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
     simp only [LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.restrictScalars_apply,
       LinearIsometryEquiv.coe_toLinearEquiv, e]
   have hUt : U ⊆ ψ.target := D.ball_subset_target hk x
-  have hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : StdSpace ι → StdSpace ι},
-      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y') (W (ψ.symm y'))) →
-      DifferentiableAt ℝ w y → ∀ v : StdSpace ι,
-      leviCivitaConnection I M W (ψ.symm y) (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y v) =
-        mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y
-          (fderiv ℝ w y v + christoffelSecondKind (D.associatedBilinFormInChart k x) y v (w y)) :=
-    fun y hy _ _ hw hwy v ↦
+  have hcovT : ∀ y ∈ U, IsConnectionFieldAt (leviCivitaConnection I M) ψ U
+      (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y))
+      (christoffelSecondKind (D.associatedBilinFormInChart k x)) y :=
+    fun y hy ↦ (isConnectionFieldAt_mfderiv_iff ψ (by simp) (hUt hy)).2 fun _ _ hw hwy v ↦
       D.leviCivitaConnection_chart_symm_apply hg hk hk0 x isOpen_ball hUt hw hy hwy v
   -- The connection reads as `d + A₀` in the frame.
   have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
