@@ -21,11 +21,11 @@ import TauCeti.Topology.VectorBundle.Hom
 # Fibre equivalences of the bundle `TM →L V` read through a partial diffeomorphism
 
 Let `ψ : M → E'` be a partial diffeomorphism onto an open subset of a normed space, `V → M` a
-vector bundle with fibre `F`, and `e y : V_{ψ⁻¹ y} ≃L F` a family of fibre equivalences. Together
-with the differential of `ψ⁻¹`, it gives the family of fibre equivalences of the bundle
-`x ↦ T_xM →L V_x`
+vector bundle with fibre `F`, and `e y : V_{ψ⁻¹ y} ≃L F'` a family of fibre equivalences onto a
+normed space `F'`, not necessarily `F`. Together with the differential of `ψ⁻¹`, it gives the
+family of fibre equivalences of the bundle `x ↦ T_xM →L V_x`
 
-`ê y : (T_{ψ⁻¹ y}M →L V_{ψ⁻¹ y}) ≃L (E' →L F)`, `B ↦ e y ∘ B ∘ dψ⁻¹_y`,
+`ê y : (T_{ψ⁻¹ y}M →L V_{ψ⁻¹ y}) ≃L (E' →L F')`, `B ↦ e y ∘ B ∘ dψ⁻¹_y`,
 
 which is `(D y).symm.arrowCongr (e y)` for a family `D y : E' ≃L T_{ψ⁻¹ y}M` that agrees with
 `dψ⁻¹_y` where it is needed. One such family is `PartialDiffeomorph.mfderivSymmEquivOrAt`, and
@@ -40,18 +40,19 @@ trivialization `Φ_T` in the atlas of the tangent bundle. On the base set of `Φ
 `Φ_T`, which is `C^m` by `ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`
 (`SymplecticGeometry/Geometry/Manifold/VectorBundle/Tangent/Coordinates.lean`).
 
-The conclusion is a statement about the gauge `E' → (E →L F) →L (E' →L F)`: the model fibre of
-`Φ̂` is `E →L F`, while `ê` takes values in `E' →L F`. For `𝕜 = ℝ` this is the form of the
+The conclusion is a statement about the gauge `E' → (E →L F) →L (E' →L F')`: the model fibre of
+`Φ̂` is `E →L F`, while `ê` takes values in `E' →L F'`. For `𝕜 = ℝ` this is the form of the
 regularity hypothesis `hG` of
 `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`
-for the bundle `TM →L V`, whose fibre equivalences may take values in any normed space `F'`:
-here `F' := E' →L F`, and no condition relates `E'` to `E`.
+for the bundle `TM →L V`, whose fibre equivalences may take values in any normed space:
+here `E' →L F'`, and no condition relates `E'` to `E`.
 
 The second result, `CovariantDerivative.arrowCongr_hom_mfderiv_symm_apply`, reads in `ê` the
 connection `covT.hom cov` that Tau Ceti's `CovariantDerivative.hom` builds on `x ↦ T_xM →L V_x`
 from a connection `covT` on `TM` and a connection `cov` on `V`. If, at a point `y`, `covT`
 reads in the chart `ψ` as `d + Γ` and `cov` reads in `e` as `d + A`, then `covT.hom cov` reads
-in `ê` as `d + Ā`, with `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`. The proof evaluates both
+in `ê` as `d + Ā`, with `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`, the field
+`SymplecticGeometry.homConnectionField Γ A`. The proof evaluates both
 sides on the pullback by `ψ` of a constant vector field, using `CovariantDerivative.hom_apply`.
 That lemma needs `B` to be differentiable as a section of the hom bundle. This follows from the
 differentiability of its reading `g` in `ê`
@@ -91,6 +92,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
   {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
   [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
   [∀ x, ContinuousSMul 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V]
@@ -99,12 +101,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 omit [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle 𝕜 F V] in
 /-- For `y` in the target of a partial diffeomorphism `ψ : M → E'` of nonzero regularity, the
 equivalence `(ψ.mfderivSymmEquivOrAt hn hy₀ y).symm.arrowCongr (e y)` of the fibres of the
-bundles `x ↦ T_xM →L V_x` and `E' →L F` sends `B` to `e y ∘ B ∘ dψ⁻¹_y`. -/
+bundles `x ↦ T_xM →L V_x` and `E' →L F'` sends `B` to `e y ∘ B ∘ dψ⁻¹_y`. -/
 theorem arrowCongr_mfderivSymmEquivOrAt_apply (ψ : PartialDiffeomorph I 𝓘(𝕜, E') M E' n)
-    (hn : n ≠ 0) {y₀ : E'} (hy₀ : y₀ ∈ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[𝕜] F) {y : E'}
+    (hn : n ≠ 0) {y₀ : E'} (hy₀ : y₀ ∈ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[𝕜] F') {y : E'}
     (hy : y ∈ ψ.target) (B : TangentSpace I (ψ.symm y) →L[𝕜] V (ψ.symm y)) :
     (ψ.mfderivSymmEquivOrAt hn hy₀ y).symm.arrowCongr (e y) B =
-      (e y : V (ψ.symm y) →L[𝕜] F) ∘L B ∘L mfderiv 𝓘(𝕜, E') I ψ.symm y := by
+      (e y : V (ψ.symm y) →L[𝕜] F') ∘L B ∘L mfderiv 𝓘(𝕜, E') I ψ.symm y := by
   ext v
   simp [hy]
 
@@ -112,7 +114,7 @@ variable [IsManifold I 1 M] [IsManifold I (m + 1) M]
 
 /-- **The gauge of the family `B ↦ e ∘ B ∘ dψ⁻¹` of fibre equivalences of `TM →L V`.** Let `ψ`
 be a partial diffeomorphism of class `Cⁿ` from `M` onto an open subset of `E'`,
-`U ⊆ ψ.target`, `e y : V_{ψ⁻¹ y} ≃L F` a family of continuous linear equivalences, and
+`U ⊆ ψ.target`, `e y : V_{ψ⁻¹ y} ≃L F'` a family of continuous linear equivalences, and
 `D y : E' ≃L T_{ψ⁻¹ y}M` a family that agrees with the differential of `ψ⁻¹` on `U`, so that
 `ê y = (D y).symm.arrowCongr (e y)` sends `B` to `e y ∘ B ∘ dψ⁻¹_y` for `y ∈ U`. Let `Φ` be a
 trivialization of `V` in its atlas, `Φ_T` one of the tangent bundle of `M` in its atlas, and `Φ̂`
@@ -124,17 +126,17 @@ theorem contDiffOn_arrowCongr_comp_symmL (ψ : PartialDiffeomorph I 𝓘(𝕜, E
     (hmn : m + 1 ≤ n) {U : Set E'} (hUψ : U ⊆ ψ.target)
     (D : ∀ y : E', E' ≃L[𝕜] TangentSpace I (ψ.symm y))
     (hD : ∀ y ∈ U, (D y : E' →L[𝕜] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(𝕜, E') I ψ.symm y)
-    (e : ∀ y : E', V (ψ.symm y) ≃L[𝕜] F) (Φ : Trivialization F (π F V))
+    (e : ∀ y : E', V (ψ.symm y) ≃L[𝕜] F') (Φ : Trivialization F (π F V))
     [MemTrivializationAtlas Φ] (ΦT : Trivialization E (π E (TangentSpace I : M → Type _)))
     [MemTrivializationAtlas ΦT]
-    (hG : ContDiffOn 𝕜 m (fun y ↦ (e y : V (ψ.symm y) →L[𝕜] F) ∘L Φ.symmL 𝕜 (ψ.symm y))
+    (hG : ContDiffOn 𝕜 m (fun y ↦ (e y : V (ψ.symm y) →L[𝕜] F') ∘L Φ.symmL 𝕜 (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet)) :
     ContDiffOn 𝕜 m
       (fun y ↦ ((D y).symm.arrowCongr (e y) :
-          (TangentSpace I (ψ.symm y) →L[𝕜] V (ψ.symm y)) →L[𝕜] E' →L[𝕜] F) ∘L
+          (TangentSpace I (ψ.symm y) →L[𝕜] V (ψ.symm y)) →L[𝕜] E' →L[𝕜] F') ∘L
         (ΦT.continuousLinearMap (RingHom.id 𝕜) Φ).symmL 𝕜 (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' (ΦT.continuousLinearMap (RingHom.id 𝕜) Φ).baseSet) := by
-  set G : E' → F →L[𝕜] F := fun y ↦ (e y : V (ψ.symm y) →L[𝕜] F) ∘L Φ.symmL 𝕜 (ψ.symm y)
+  set G : E' → F →L[𝕜] F' := fun y ↦ (e y : V (ψ.symm y) →L[𝕜] F') ∘L Φ.symmL 𝕜 (ψ.symm y)
   set K : E' → E' →L[𝕜] E := fun y ↦
     (ΦT.continuousLinearMapAt 𝕜 (ψ.symm y) ∘L mfderiv 𝓘(𝕜, E') I ψ.symm y : E' →L[𝕜] E)
   have hK : ContDiffOn 𝕜 m K (U ∩ ψ.symm ⁻¹' ΦT.baseSet) :=
@@ -143,7 +145,7 @@ theorem contDiffOn_arrowCongr_comp_symmL (ψ : PartialDiffeomorph I 𝓘(𝕜, E
   set S := U ∩ ψ.symm ⁻¹' (ΦT.continuousLinearMap (RingHom.id 𝕜) Φ).baseSet
   have hGS : ContDiffOn 𝕜 m G S := hG.mono fun y hy ↦ ⟨hy.1, hy.2.2⟩
   have hKS : ContDiffOn 𝕜 m K S := hK.mono fun y hy ↦ ⟨hy.1, hy.2.1⟩
-  refine (((compL 𝕜 E' F F).contDiff.comp_contDiffOn hGS).clm_comp
+  refine (((compL 𝕜 E' F F').contDiff.comp_contDiffOn hGS).clm_comp
     ((compL 𝕜 E' E F).flip.contDiff.comp_contDiffOn hKS)).congr fun y hy ↦ ?_
   ext C v
   simp only [comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.arrowCongr_apply,
@@ -159,13 +161,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℝ F']
   {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
   [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
   [∀ x, ContinuousSMul ℝ (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle 1 F V I] {n : WithTop ℕ∞}
 
 /-- Let `ψ` be a partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`,
-`U ⊆ ψ.target` open, `y ∈ U`, `e y' : V_{ψ⁻¹ y'} ≃L F` a family of continuous linear
+`U ⊆ ψ.target` open, `y ∈ U`, `e y' : V_{ψ⁻¹ y'} ≃L F'` a family of continuous linear
 equivalences, and `D y' : E' ≃L T_{ψ⁻¹ y'}M` a family that agrees with `dψ⁻¹_{y'}` on `U`.
 Suppose that the gauge `y' ↦ e y' ∘ Φ⁻¹_{ψ⁻¹ y'}` of `e` against a trivialization `Φ` in the
 atlas of `V`, with `ψ⁻¹ y` in its base set, is differentiable at `y`. Then a section `B` of the
@@ -176,11 +179,11 @@ theorem mdifferentiableAt_hom_of_differentiableAt_arrowCongr
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y))
     (hD : ∀ y ∈ U, (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y)
-    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) (Φ : Trivialization F (π F V))
+    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F') (Φ : Trivialization F (π F V))
     [MemTrivializationAtlas Φ] {y : E'} (hy : y ∈ U) (hyΦ : ψ.symm y ∈ Φ.baseSet)
     (hG : DifferentiableAt ℝ
-      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
-    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y)
+    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F'}
     (hg : ∀ y' ∈ U, g y' = (D y').symm.arrowCongr (e y') (B (ψ.symm y')))
     (hgy : DifferentiableAt ℝ g y) :
     MDiffAt (fun x ↦ TotalSpace.mk' (E →L[ℝ] F)
@@ -189,12 +192,13 @@ theorem mdifferentiableAt_hom_of_differentiableAt_arrowCongr
   have hyt : y ∈ ψ.target := hUψ hy
   set ΦT := trivializationAt E (TangentSpace I : M → Type _) (ψ.symm y)
   have hyT : ψ.symm y ∈ ΦT.baseSet := mem_baseSet_trivializationAt _ _ _
-  set G : E' → F →L[ℝ] F := fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')
+  set G : E' → F →L[ℝ] F' := fun y' ↦
+    (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')
   set K : E' → E' →L[ℝ] E := fun y' ↦
     (ΦT.continuousLinearMapAt ℝ (ψ.symm y') ∘L mfderiv 𝓘(ℝ, E') I ψ.symm y' : E' →L[ℝ] E)
   -- Over the base sets, the gauge `G` of `e` and the reading `K` of `dψ⁻¹` are equivalences.
   have hGe : ∀ y' (hy' : ψ.symm y' ∈ Φ.baseSet), G y' =
-      ((Φ.continuousLinearEquivAt ℝ (ψ.symm y') hy').symm.trans (e y') : F →L[ℝ] F) :=
+      ((Φ.continuousLinearEquivAt ℝ (ψ.symm y') hy').symm.trans (e y') : F →L[ℝ] F') :=
     fun y' hy' ↦ by
       simp only [G, ← Φ.symm_continuousLinearEquivAt_eq' hy', ContinuousLinearEquiv.comp_coe]
   have hKe : ∀ y' ∈ U, ∀ hy' : ψ.symm y' ∈ ΦT.baseSet, K y' =
@@ -251,6 +255,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℝ F']
   {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
   [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
   [∀ x, ContinuousSMul ℝ (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
@@ -260,7 +265,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The connection on `TM →L V` read in a chart and in the family `B ↦ e ∘ B ∘ dψ⁻¹`.** Let
 `ψ` be a partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`,
-`U ⊆ ψ.target` open, `y ∈ U`, `e y' : V_{ψ⁻¹ y'} ≃L F` a family of continuous linear
+`U ⊆ ψ.target` open, `y ∈ U`, `e y' : V_{ψ⁻¹ y'} ≃L F'` a family of continuous linear
 equivalences, and `D y' : E' ≃L T_{ψ⁻¹ y'}M` a family that agrees with `dψ⁻¹_{y'}` on `U`, so
 that `ê y' = (D y').symm.arrowCongr (e y')` sends `B` to `e y' ∘ B ∘ dψ⁻¹_{y'}` for `y' ∈ U`.
 Suppose that at `y` the connection `covT` on `TM` reads as `d + Γ` in the differentials
@@ -280,14 +285,14 @@ theorem arrowCongr_hom_mfderiv_symm_apply
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y))
     (hD : ∀ y ∈ U, (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y)
-    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
-    {A : E' → E' →L[ℝ] F →L[ℝ] F} {y : E'} (hy : y ∈ U)
+    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F') {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
+    {A : E' → E' →L[ℝ] F' →L[ℝ] F'} {y : E'} (hy : y ∈ U)
     (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] (hyΦ : ψ.symm y ∈ Φ.baseSet)
     (hG : DifferentiableAt ℝ
-      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y)
     (hcovT : IsConnectionFieldAt covT ψ U (fun y' ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y')) Γ y)
-    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y)
-    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
+    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F')) A y)
+    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F'}
     (hg : ∀ y' ∈ U, g y' = (D y').symm.arrowCongr (e y') (B (ψ.symm y')))
     (hgy : DifferentiableAt ℝ g y) (v : E') :
     (D y).symm.arrowCongr (e y) (covT.hom cov B (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) =
@@ -338,24 +343,25 @@ theorem arrowCongr_hom_mfderiv_symm_apply
 /-- **The connection field of `TM →L V` in the family `B ↦ e ∘ B ∘ dψ⁻¹`.** Under the
 hypotheses of `CovariantDerivative.arrowCongr_hom_mfderiv_symm_apply`, the connection
 `covT.hom cov` on `x ↦ T_xM →L V_x` has the connection field
-`Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)` at `y` in the family
+`Ā = SymplecticGeometry.homConnectionField Γ A`, `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`, at
+`y` in the family
 `ê y' = (D y').symm.arrowCongr (e y')`, in the sense of
 `CovariantDerivative.IsConnectionFieldAt`. -/
 theorem isConnectionFieldAt_hom_arrowCongr
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y))
     (hD : ∀ y ∈ U, (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y)
-    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
-    {A : E' → E' →L[ℝ] F →L[ℝ] F} {y : E'} (hy : y ∈ U)
+    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F') {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
+    {A : E' → E' →L[ℝ] F' →L[ℝ] F'} {y : E'} (hy : y ∈ U)
     (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] (hyΦ : ψ.symm y ∈ Φ.baseSet)
     (hG : DifferentiableAt ℝ
-      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y)
     (hcovT : IsConnectionFieldAt covT ψ U (fun y' ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y')) Γ y)
-    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y) :
+    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F')) A y) :
     IsConnectionFieldAt (covT.hom cov) ψ U
       (fun y' ↦ ((D y').symm.arrowCongr (e y') :
-        (TangentSpace I (ψ.symm y') →L[ℝ] V (ψ.symm y')) →L[ℝ] E' →L[ℝ] F))
-      (fun y' ↦ (compL ℝ E' F F).comp (A y') - (compL ℝ E' E' F).flip.comp (Γ y')) y := by
+        (TangentSpace I (ψ.symm y') →L[ℝ] V (ψ.symm y')) →L[ℝ] E' →L[ℝ] F'))
+      (homConnectionField Γ A) y := by
   refine isConnectionFieldAt_iff.2 fun τ h hτ hhy w ↦ ?_
   simp only [ContinuousLinearEquiv.coe_coe] at hτ ⊢
   rw [arrowCongr_hom_mfderiv_symm_apply ψ hn hU hUψ D hD e hy Φ hyΦ hG hcovT hcov hτ hhy w]
@@ -366,7 +372,7 @@ omit [ContMDiffVectorBundle 1 F V I] in
 `B ↦ e ∘ B ∘ dψ⁻¹`.** Let `covT` and `cov` be smooth connections on the tangent bundle of a
 smooth Hausdorff manifold `M` and on a smooth bundle `V` with finite-dimensional fibre `F`, `ψ`
 a smooth partial diffeomorphism from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open, and
-`e y : V_{ψ⁻¹ y} ≃L F` a family of continuous linear equivalences. Suppose that `covT` reads as
+`e y : V_{ψ⁻¹ y} ≃L F'` a family of continuous linear equivalences. Suppose that `covT` reads as
 `d + Γ` at every point of `U` in the differentials `dψ_{ψ⁻¹ y}`
 (`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and `cov` as
 `d + A` in `e` at every point of `U` (`CovariantDerivative.IsConnectionFieldAt`). Let `Φ` be a
@@ -379,30 +385,30 @@ on `U` is `Cʲ` at `z`. Then
 
 where `∇ʲB` is Tau Ceti's iterated covariant derivative for `covT` and the connection
 `covT.hom cov` on `x ↦ T_xM →L V_x`, and `∇̂ʲ g` is `SymplecticGeometry.iteratedConnectionFDeriv`
-for `Γ` and the connection field `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`. Here `E` is
-finite-dimensional. -/
+for `Γ` and the connection field `Ā = SymplecticGeometry.homConnectionField Γ A`,
+`Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`. Here `E` is finite-dimensional. -/
 theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDimensional ℝ F]
     [ContMDiffVectorBundle ∞ F V I] [ContMDiffCovariantDerivative covT ∞]
     [ContMDiffCovariantDerivative cov ∞]
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : ∞ ≤ n) {U : Set E'} (hU : IsOpen U)
-    (hUψ : U ⊆ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F)
-    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hUψ : U ⊆ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F')
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F' →L[ℝ] F'}
     (hcovT : ∀ y ∈ U,
       IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ y)
-    (hcov : ∀ y ∈ U, IsConnectionFieldAt cov ψ U (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F)) A y)
-    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
+    (hcov : ∀ y ∈ U, IsConnectionFieldAt cov ψ U (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F')) A y)
+    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F'}
     (hg : ∀ y ∈ U,
-      g y = (e y : V (ψ.symm y) →L[ℝ] F) ∘L B (ψ.symm y) ∘L mfderiv 𝓘(ℝ, E') I ψ.symm y)
+      g y = (e y : V (ψ.symm y) →L[ℝ] F') ∘L B (ψ.symm y) ∘L mfderiv 𝓘(ℝ, E') I ψ.symm y)
     (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] {j : ℕ}
     (hG : ContDiffOn ℝ (max j 1 : ℕ)
-      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet))
     {z : E'} (hz : z ∈ U) (hzΦ : ψ.symm z ∈ Φ.baseSet) (hgz : ContDiffAt ℝ j g z)
     (u : Fin j → E') (v : E') :
     e z (iteratedCovariantDerivative covT (covT.hom cov) j B (ψ.symm z)
         (fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) (mfderiv 𝓘(ℝ, E') I ψ.symm z v)) =
       iteratedConnectionFDeriv Γ
-        (fun y ↦ (compL ℝ E' F F).comp (A y) - (compL ℝ E' E' F).flip.comp (Γ y)) j g z u v := by
+        (homConnectionField Γ A) j g z u v := by
   have hn0 : n ≠ 0 := (lt_of_lt_of_le (WithTop.coe_lt_coe.2 (by simp)) hn).ne'
   have hn2 : 2 ≤ n := le_trans (WithTop.coe_le_coe.2 le_top) hn
   have hzt : z ∈ ψ.target := hUψ hz
@@ -420,7 +426,7 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
   have hzU₀ : z ∈ U₀ := ⟨hz, hzt, mem_baseSet_trivializationAt _ _ _, hzΦ⟩
   -- The gauge of `e`, and that of `ê` against `Φ̂`.
   have hG₀ : ContDiffOn ℝ (max j 1 : ℕ)
-      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y))
       (U₀ ∩ ψ.symm ⁻¹' Φ.baseSet) :=
     hG.mono fun y hy ↦ ⟨hy.1.1, hy.2⟩
   have hm : ((max j 1 : ℕ) : WithTop ℕ∞) + 1 ≤ ∞ := by
@@ -431,11 +437,11 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
   -- The hom connection reads as `d + Ā` in `ê` at every point of `U₀`.
   have hcovh : ∀ y ∈ U₀, IsConnectionFieldAt (covT.hom cov) ψ U₀
       (fun y ↦ ((D y).symm.arrowCongr (e y) :
-        (TangentSpace I (ψ.symm y) →L[ℝ] V (ψ.symm y)) →L[ℝ] E' →L[ℝ] F))
-      (fun y ↦ (compL ℝ E' F F).comp (A y) - (compL ℝ E' E' F).flip.comp (Γ y)) y := by
+        (TangentSpace I (ψ.symm y) →L[ℝ] V (ψ.symm y)) →L[ℝ] E' →L[ℝ] F'))
+      (homConnectionField Γ A) y := by
     intro y hy
     have hGy : DifferentiableAt ℝ
-        (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y :=
+        (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y :=
       (hG₀.contDiffAt (Filter.inter_mem (hU₀.mem_nhds hy) (Filter.mem_of_superset
         ((ψ.isOpen_inter_preimage_symm Φ.open_baseSet).mem_nhds ⟨hy.2.1, hy.2.2.2⟩)
         inter_subset_right))).differentiableAt (by simp)
@@ -454,7 +460,7 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
   -- At `z`, `ê z` composes with `e z` and with `dψ⁻¹_z`. The closing `exact` unfolds
   -- `ContinuousLinearMap.comp_apply`: `simp` cannot use it, since `dψ⁻¹_z` acts on the tangent
   -- space of `E'` at `z`, which is `E'` only by definition.
-  have hz' := congrArg (fun C : E' →L[ℝ] F ↦ C v) (ψ.arrowCongr_mfderivSymmEquivOrAt_apply hn0 hzt
+  have hz' := congrArg (fun C : E' →L[ℝ] F' ↦ C v) (ψ.arrowCongr_mfderivSymmEquivOrAt_apply hn0 hzt
     e hzt (iteratedCovariantDerivative covT (covT.hom cov) j B (ψ.symm z)
       fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)))
   rw [← h]
