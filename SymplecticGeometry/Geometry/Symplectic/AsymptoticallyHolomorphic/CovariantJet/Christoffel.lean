@@ -119,9 +119,13 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
   -- The form `g_{k,x}` is differentiable at `z`, since `c • g_{k,x}` is the metric read in `ψ`.
   have hzt := hUt hz
   have hgd : DifferentiableAt ℝ (D.associatedBilinFormInChart k x) z := by
+    have hgram : DifferentiableAt ℝ (D.chart k x).gramInChart z :=
+      (((D.chart k x).contDiffOn_gramInChart (m := 1) (by simp)).contDiffAt
+        ((D.chart k x).open_target.mem_nhds hzt)).differentiableAt one_ne_zero
     have h : DifferentiableAt ℝ (fun y ↦ c • D.associatedBilinFormInChart k x y) z :=
-      (D.chart k x).differentiableAt_of_inner_mfderiv_symm (by simp) hzt
-        (Filter.eventually_of_mem (hU.mem_nhds hz) hG)
+      hgram.congr_of_eventuallyEq <| Filter.eventually_of_mem (hU.mem_nhds hz) fun y hy ↦ by
+        ext a b
+        rw [PartialDiffeomorph.gramInChart_apply, hG y hy a b]
     have : Invertible c := invertibleOfNonzero hc
     exact (differentiableAt_smul_iff (𝕜 := ℝ) (R := ℝ) (f := D.associatedBilinFormInChart k x)
       (x := z) c).1 h
