@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Chart
@@ -37,6 +38,8 @@ kind (Tau Ceti's `TauCeti.Manifold.christoffelSecondKind_smul_apply` for a const
   field `W` whose reading `w` in the chart is differentiable at `z`,
   `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_{k,x}(z)(u, w z))`, with `Γ_{k,x}` the Christoffel symbols
   of the second kind of `g_{k,x}`.
+* `SymplecticGeometry.RescaledUnitaryCharts.isConnectionFieldAt_leviCivitaConnection_chart`: the
+  same reading, stated with `CovariantDerivative.IsConnectionFieldAt` and the field `Γ_{k,x}`.
 
 ## References
 
@@ -125,6 +128,23 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
   rw [christoffelSecondKind_smul_apply (f := fun _ ↦ c) (differentiableAt_const c) hgd hc
     (D.isInvertible_associatedBilinFormInChart hzt)]
   simp
+
+/-- **The Levi-Civita connection reads as `d + Γ_{k,x}` in a rescaled chart.** Let `M` carry a
+`C¹` Riemannian metric whose inner product is `σ(·, J ·)`, let `k ≥ k₀` with `k ≠ 0`, let `ψ` be
+the chart centred at `x` for the power `k`, and let `U` be an open set inside the target of `ψ`.
+Then at each `z ∈ U` the Levi-Civita connection reads as `d + Γ_{k,x}` in `ψ` and the
+differentials `dψ_{ψ⁻¹ y}` (`CovariantDerivative.IsConnectionFieldAt`), where `Γ_{k,x}` is the
+field of Christoffel symbols of the second kind of the forms `g_{k,x} = ω₀(·, J_x ·)`. -/
+theorem isConnectionFieldAt_leviCivitaConnection_chart [FiniteDimensional ℝ E]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ y (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) {U : Set (StdSpace ι)} (hU : IsOpen U)
+    (hUt : U ⊆ (D.chart k x).target) {z : StdSpace ι} (hz : z ∈ U) :
+    IsConnectionFieldAt (leviCivitaConnection I M) (D.chart k x) U
+      (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) ((D.chart k x).symm y))
+      (christoffelSecondKind (D.associatedBilinFormInChart k x)) z :=
+  (isConnectionFieldAt_mfderiv_iff (D.chart k x) (by simp) (hUt hz)).2 fun _ _ hw hwz u ↦
+    D.leviCivitaConnection_chart_symm_apply hg hk hk0 x hU hUt hw hz hwz u
 
 end RescaledUnitaryCharts
 
