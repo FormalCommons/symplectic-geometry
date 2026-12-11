@@ -54,7 +54,7 @@ The file then reads one total covariant derivative in `ψ` and `Φ`:
 
 Its proof evaluates the induced connection with the rule above on the pullbacks by `ψ` of
 constant vector fields: their readings are constant
-(`PartialDiffeomorph.mfderiv_mpullback_apply_symm`), so their covariant derivatives give the
+(`PartialDiffeomorph.mfderiv_apply_mpullback_apply_symm`), so their covariant derivatives give the
 Christoffel terms (`CovariantDerivative.apply_mpullback_const_mfderiv_symm_apply`).
 
 By induction on the order, the file then reads every iterated covariant derivative:
@@ -190,16 +190,6 @@ theorem mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm
   rw [Φ.coordChangeL_apply e₂ ⟨hxΦ, hx₂⟩, Φ.continuousLinearMapAt_apply_of_mem (R := ℝ) hxΦ,
     Φ.symm_apply_apply_mk hxΦ, e₂.continuousLinearMapAt_apply_of_mem (R := ℝ) hx₂]
 
-/-- At a point `y` of the target of a partial diffeomorphism `ψ` onto an open subset of `E'`,
-`n ≠ 0`, the pullback along `ψ` of a vector field `V` on `E'` reads as `V` in `ψ`: its image
-under `dψ` at `ψ⁻¹ y` is `V y`. -/
-theorem mfderiv_mpullback_apply_symm (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : n ≠ 0)
-    (V : Π y : E', TangentSpace 𝓘(ℝ, E') y) {y : E'} (hy : y ∈ ψ.target) :
-    mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (VectorField.mpullback I 𝓘(ℝ, E') ψ V (ψ.symm y)) = V y := by
-  rw [ψ.mpullback_apply_symm hn V hy]
-  -- `rw` cannot use the lemma: its vector lies in `TangentSpace 𝓘(ℝ, E') y`, not `E'`.
-  exact ψ.mfderiv_apply_mfderiv_symm_apply hn hy _
-
 end PartialDiffeomorph
 
 open SymplecticGeometry VectorField
@@ -236,7 +226,7 @@ theorem apply_mpullback_const_mfderiv_symm_apply (ψ : PartialDiffeomorph I 𝓘
     covT (mpullback I 𝓘(ℝ, E') ψ fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (ψ.symm z)
         (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
       mfderiv 𝓘(ℝ, E') I ψ.symm z (Γ z v w) := by
-  have h := hcovT (w := fun _ ↦ w) (fun y hy ↦ (ψ.mfderiv_mpullback_apply_symm hn
+  have h := hcovT (w := fun _ ↦ w) (fun y hy ↦ (ψ.mfderiv_apply_mpullback_apply_symm hn
     (fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (hUψ hy)).symm) (differentiableAt_const _) v
   simpa only [fderiv_const_apply, zero_apply, zero_add] using h
 
