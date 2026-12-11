@@ -710,7 +710,7 @@ theorem mpullback_symm_apply (hn : n ≠ 0) (Y : Π x : M, TangentSpace I x) {y 
     (hy : y ∈ ψ.target) :
     mpullback J I ψ.symm Y y = mfderiv I J ψ (ψ.symm y) (Y (ψ.symm y)) := by
   have hy' : y ∈ ψ.symm.source := by
-    rwa [symm_toPartialEquiv, PartialEquiv.symm_source]
+    rwa [symm_source]
   have hL := ψ.symm.isInvertible_mfderiv hn hy'
   rw [mpullback_apply]
   apply hL.injective
