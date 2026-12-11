@@ -87,6 +87,12 @@ connection:
   whose reading is constant, and `X` the pullback by `ψ` of the constant field `v`; that section
   is `C^k` by Tau Ceti's `CovariantDerivative.contMDiffOn_apply`.
 
+Together, these remove the regularity hypotheses on `Γ` and `A`:
+
+* `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply`: for `C^k` connections and
+  `j - 1 ≤ k`, the reading of the iterated covariant derivative of order `j` at `z` of a section
+  whose reading `f` is `Cʲ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
+
 ## References
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), the
@@ -513,6 +519,61 @@ theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
   have hX : X (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y v := ψ.mpullback_apply_symm hn0 _ hyt
   rw [← h, hX,
     Φ.continuousLinearMapAt_apply_of_mem (R := ℝ) hy.2]
+
+omit [ContMDiffVectorBundle 1 F V I] in
+/-- **Iterated covariant derivatives of `C^k` connections read in a chart and a
+trivialization.** Let `covT` and `cov` be `C^k` connections on the tangent bundle of a smooth
+Hausdorff manifold `M` and on a `C^(k+1)` bundle `V` with finite-dimensional fibre, `ψ` a
+partial diffeomorphism of class `C^(k+2)` from `M` onto an open subset of `E'`, `U ⊆ ψ.target`
+open, and `Φ` a trivialization of `V` in its atlas. Suppose that `covT` reads as `d + Γ` at every
+point of `U`, and `cov` as `d + A` at every point `y` of `U` with `ψ⁻¹ y` in the base set of
+`Φ`, in the sense of
+`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`. Let `σ` be a
+section of `V` whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is `Cʲ` at `z ∈ U`, with
+`ψ⁻¹ z` in the base set of `Φ`, and let `j - 1 ≤ k`. Then
+
+`Φ (∇ʲσ (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j)) = ∇̂ʲ f (z) (u₁, …, u_j)`,
+
+where `∇ʲσ` is Tau Ceti's iterated covariant derivative and `∇̂ʲ f` is
+`SymplecticGeometry.iteratedConnectionFDeriv Γ A j f`. Unlike
+`continuousLinearMapAt_iteratedCovariantDerivative_symm_apply`, no regularity of `Γ` and `A` is
+assumed: it follows from that of the connections. Here `E` is finite-dimensional, and `k` is
+finite or `∞`. -/
+theorem iteratedCovariantDerivative_chart_symm_apply [T2Space M] [FiniteDimensional ℝ F]
+    {k : ℕ∞ω} [ENat.LEInfty k] [ContMDiffVectorBundle (k + 1) F V I]
+    [ContMDiffCovariantDerivative covT k] [ContMDiffCovariantDerivative cov k]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : k + 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
+      DifferentiableAt ℝ w y → ∀ v : E',
+      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcov : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet → ∀ {τ : Π x : M, V x} {g : E' → F},
+      (∀ y' ∈ U, g y' = Φ.continuousLinearMapAt ℝ (ψ.symm y') (τ (ψ.symm y'))) →
+      DifferentiableAt ℝ g y → ∀ v : E',
+      Φ.continuousLinearMapAt ℝ (ψ.symm y) (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) =
+        fderiv ℝ g y v + A y v (g y))
+    {σ : Π x : M, V x} {f : E' → F}
+    (hf : ∀ y ∈ U, f y = Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y)))
+    {j : ℕ} (hjk : ((j - 1 : ℕ) : ℕ∞ω) ≤ k) {z : E'} (hz : z ∈ U) (hzΦ : ψ.symm z ∈ Φ.baseSet)
+    (hfz : ContDiffAt ℝ j f z) (u : Fin j → E') :
+    Φ.continuousLinearMapAt ℝ (ψ.symm z)
+        (iteratedCovariantDerivative covT cov j σ (ψ.symm z)
+          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) =
+      iteratedConnectionFDeriv Γ A j f z u := by
+  have : ContMDiffVectorBundle 1 F V I := .of_le (le_add_self : (1 : ℕ∞ω) ≤ k + 1)
+  have hk1 : k + 1 ≤ n := le_trans (by gcongr; exact one_le_two) hn
+  have hW : U ∩ ψ.symm ⁻¹' Φ.baseSet ∈ 𝓝 z :=
+    Filter.mem_of_superset
+      ((hU.inter (ψ.isOpen_inter_preimage_symm Φ.open_baseSet)).mem_nhds ⟨hz, hUψ hz, hzΦ⟩)
+      fun y hy ↦ ⟨hy.1, hy.2.2⟩
+  exact continuousLinearMapAt_iteratedCovariantDerivative_symm_apply ψ (le_add_self.trans hn) hU
+    hUψ Φ hcovT hcov hf hz hzΦ hfz
+    (((contDiffOn_of_mfderiv_symm_apply_eq ψ hn hUψ hcovT).contDiffAt (hU.mem_nhds hz)).of_le hjk)
+    (((contDiffOn_of_continuousLinearMapAt_symm_apply_eq ψ hk1 hU hUψ Φ hcov).contDiffAt
+      hW).of_le hjk) u
 
 end CovariantDerivative
 

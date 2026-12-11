@@ -60,7 +60,7 @@ boundary at `y` with a generator of the local homology of the depth interval at 
   (`SymplecticGeometry.localHomologyCrossAt`) of the boundary orientation `a` at `z` with the class
   of a path `τ` of increasing depth through `1 / 2`, that is, as
   `TauCeti.IsCollar.collarCrossDepthClass` for the collar `c.complCollar`. This is the hypothesis of
-  `TauCeti.IsCollar.localHomologySuccIso_hom_localHomologyCrossAt` for `[S, ∂S]`.
+  `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass` for `[S, ∂S]`.
 
 ## Main results
 
