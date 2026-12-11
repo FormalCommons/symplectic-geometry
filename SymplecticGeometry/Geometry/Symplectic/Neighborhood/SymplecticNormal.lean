@@ -58,9 +58,13 @@ pull-backs of the tangent bundles induce smooth maps of these bundles.
   (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`), with no hypothesis on
   `M₀` and `M₁`. The lift projects onto `W₀^ω` along smooth complements, takes the class,
   applies `Φ`, and maps the result back into `W₁^ω` by a smooth linear splitting of the quotient
-  map `W₁^ω → W₁^ω ⧸ W₁`. Both come from Riemannian metrics on the bundles over the bases
-  (`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_contMDiff_projectionOnto` and
-  `TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_contMDiff_quotientEquivOfIsCompl`).
+  map `W₁^ω → W₁^ω ⧸ W₁`. Both come from complements with smooth frames, which exist over the
+  σ-compact bases
+  (`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_hasLocalContMDiffSubbundleFrames`):
+  the projection is smooth by Tau Ceti's
+  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`,
+  and the splitting by
+  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_quotientEquivOfIsCompl`.
 
 The radicals are taken as the kernels of the restrictions of `ω` to the `W_q^ω`, so the fibres
 of the quotient are the reduced spaces `ω.ReducedSpace (ω.orthogonal W_q)` themselves, with no
@@ -560,10 +564,11 @@ These are the hypotheses on `L` of
 `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`, with `g`
 the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The lift is
 `L q = s₁ ∘ Φ q ∘ [·] ∘ P₀`, for the projection `P₀` of `f₀ *ᵖ TM₀` onto the `W₀^ω` along smooth
-complements and a smooth linear splitting `s₁` of the quotient map `W₁^ω → W₁^ω ⧸ W₁`, which
-exist over the σ-compact bases
-(`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_contMDiff_projectionOnto`,
-`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_contMDiff_quotientEquivOfIsCompl`). The
+complements and a smooth linear splitting `s₁` of the quotient map `W₁^ω → W₁^ω ⧸ W₁` along
+complements, where the complements have smooth frames and exist over the σ-compact bases
+(`TauCeti.HasLocalContMDiffSubbundleFrames.exists_isCompl_hasLocalContMDiffSubbundleFrames`,
+`TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`,
+`TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_quotientEquivOfIsCompl`). The
 converse is `IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift`. -/
 theorem IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal
     [T2Space Q₀] [SigmaCompactSpace Q₀] [T2Space Q₁] [SigmaCompactSpace Q₁]
@@ -627,8 +632,10 @@ theorem IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal
         finrank ℝ (Fin (finrank ℝ E₁ - finrank ℝ EQ₁) → ℝ) := by
     simp only [Fintype.card_fin, finrank_fin_fun]; omega
   -- Smooth complements `C₀` of the `W₀^ω`, and a smooth splitting of `W₁^ω → W₁^ω ⧸ W₁`.
-  obtain ⟨C₀, hC₀, hP₀, -⟩ := hW₀.exists_isCompl_contMDiff_projectionOnto
-  obtain ⟨C₁, hC₁, hS₁⟩ := hV₁.exists_isCompl_contMDiff_quotientEquivOfIsCompl hκ₁
+  obtain ⟨C₀, hC₀, hC₀f⟩ := hW₀.exists_isCompl_hasLocalContMDiffSubbundleFrames
+  obtain ⟨C₁, hC₁, hC₁f⟩ := hV₁.exists_isCompl_hasLocalContMDiffSubbundleFrames
+  have hP₀ := hW₀.contMDiff_totalSpace_projectionOnto_of_isCompl hC₀f hC₀
+  have hS₁ := hV₁.contMDiff_totalSpace_quotientEquivOfIsCompl hC₁f hC₁ hκ₁
   let P₀ (q : Q₀) := (orthogonalRangeMFDeriv J₀ hσ₀ f₀ q).projectionOnto _ (hC₀ q)
   let S₁ (q : Q₁) := Submodule.quotientEquivOfIsCompl _ _ (hC₁ q)
   let L (q : Q₀) : TangentSpace I₀ (f₀ q) →L[ℝ] TangentSpace I₁ (f₁ (φ q)) :=
