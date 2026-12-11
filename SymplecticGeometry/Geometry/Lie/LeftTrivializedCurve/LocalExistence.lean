@@ -91,7 +91,6 @@ private theorem mfderiv_extChartAt_symm_fderiv_chartMulLeft [LieGroup I (2 : ℕ
     mfderiv 𝓘(ℝ, E) I (extChartAt I (1 : G)).symm y
         (fderiv ℝ (chartMulLeft I G y) (extChartAt I (1 : G) 1) v) =
       mfderiv I I ((extChartAt I (1 : G)).symm y * ·) 1 v := by
-  have : IsManifold I 1 G := IsManifold.of_le (n := 2) (by norm_num)
   have : ContMDiffMul I 1 G := ContMDiffMul.of_le (n := 2) (by norm_num)
   set c := extChartAt I (1 : G) 1
   set g := (extChartAt I (1 : G)).symm y

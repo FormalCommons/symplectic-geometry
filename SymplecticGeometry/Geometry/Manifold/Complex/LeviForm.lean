@@ -383,8 +383,7 @@ theorem leviForm_comp_extChartAt_symm_apply [IsManifold 𝓘(ℂ, E) 2 M] {p : M
         (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z w)
         (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z
           w') := by
-  have : IsManifold 𝓘(ℝ, E) 1 M :=
-    (IsManifold.restrictScalars ℝ ‹_›).of_le (n := 2) (by norm_num)
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.restrictScalars ℝ ‹_›
   have hzt : z ∈ (chartAt E p).target := by simpa using hz
   have hx : (chartAt E p).symm z ∈ (chartAt E p).source := (chartAt E p).map_target hzt
   -- The real differential of `φ.symm` at `z` is the complex coordinate change from the chart at

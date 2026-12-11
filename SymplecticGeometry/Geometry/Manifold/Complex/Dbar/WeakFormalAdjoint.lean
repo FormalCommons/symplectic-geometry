@@ -342,10 +342,7 @@ private theorem HasWeakDbarOn.formalAdjoint_aux_of_tsupport_subset (huw : HasWea
     fun y hy ↦ mem_iUnion.2 ⟨y, hfΩ hy, mem_extChartAt_source y⟩
   have hk (k : Fin n) := huw.formalAdjoint_aux hΩ hψ (c k) (f := SmoothForm.funSMulₗ (χ k) f)
     (by rw [SmoothForm.coe_funSMulₗ]; exact hf.smul_left (f := ⇑(χ k)))
-    (by
-      rw [SmoothForm.coe_funSMulₗ]
-      exact (tsupport_smul_subset_left (M := ℝ) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (χ k) f.val).trans
-        (hχ k))
+    ((SmoothForm.tsupport_funSMulₗ_subset_left (χ k) f).trans (hχ k))
   rw [← f.sum_funSMulₗ_eq_self χ hsum, ← J.dbarFormalAdjointFunₗ_apply, map_sum]
   simp only [Submodule.coe_sum, Finset.sum_apply, map_sum, Finset.sum_mul, Finset.mul_sum,
     J.dbarFormalAdjointFunₗ_apply]

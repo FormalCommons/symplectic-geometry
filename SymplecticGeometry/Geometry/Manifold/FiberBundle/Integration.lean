@@ -460,7 +460,7 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsT
       integralTopForm oF σ.val * integralTopForm oB (SmoothForm.funSMulₗ (ρ i) β).val :=
     hA.integralTopForm_wedge_mpullback_of_tsupport_subset oB oF oM (hoM i)
       (fun b hb ↦ restrictsTo_iff.1 hη i b hb) (isClosed_tsupport _).isCompact
-      (by rw [SmoothForm.coe_funSMulₗ]; exact (tsupport_smul_subset_left _ _).trans (hρ i))
+      ((SmoothForm.tsupport_funSMulₗ_subset_left _ _).trans (hρ i))
   rw [← SmoothForm.integralTopFormₗ_apply, ← SmoothForm.integralTopFormₗ_apply oB, hβ, map_sum,
     map_sum, map_sum, map_sum, Finset.mul_sum]
   simp only [SmoothForm.integralTopFormₗ_apply, hloc]
