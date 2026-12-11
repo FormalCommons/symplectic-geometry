@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Point
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 
 /-!
 # The collar suspension of a local cross product with the depth direction
@@ -220,51 +221,12 @@ theorem collarCrossDepthClass_localHomologyPointClass (τ : C(I, Ico (0 : ℝ) 1
           ⟨fun t ↦ c (z, τ t), hc.isOpenEmbedding.continuous.comp (by fun_prop)⟩
           (hc.apply_ne_apply_half z h₀.ne) (hc.apply_ne_apply_half z h₁.ne'))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
-  rw [collarCrossDepthClass_def]
-  have hpt := localHomologyCrossAt_localHomologyPointClass_tmul z CollarModel.half 1
-    (TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
-        (B := {CollarModel.half}ᶜ) τ
-        (mem_compl_singleton_iff.2
-          fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
-        (mem_compl_singleton_iff.2
-          fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))
-  -- The path `τ`, followed by the inclusion `t ↦ (z, t)` and by the collar, is `t ↦ c (z, τ t)`.
-  have hpath : pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1)) (B := {CollarModel.half}ᶜ) τ
-        (mem_compl_singleton_iff.2
-          fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
-        (mem_compl_singleton_iff.2
-          fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)) ≫
-      TopPair.ofSubsetMap (X := TopCat.of (Ico (0 : ℝ) 1)) (Y := TopCat.of (D × Ico (0 : ℝ) 1))
-        (B := ({CollarModel.half} : Set (Ico (0 : ℝ) 1))ᶜ)
-        (B' := ({(z, CollarModel.half)} : Set (D × Ico (0 : ℝ) 1))ᶜ)
-        (TopCat.ofHom ((ContinuousMap.const (Ico (0 : ℝ) 1) z).prodMk (ContinuousMap.id _)))
-        (fun _ ht h ↦ ht (mem_singleton_iff.2 (congrArg Prod.snd (mem_singleton_iff.1 h)))) ≫
-      TopPair.ofSubsetMap (X := TopCat.of (D × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
-        (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
-        (B' := {c (z, CollarModel.half)}ᶜ)
-        (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-        (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)) =
-      pathPairHom (X := TopCat.of X) (B := {c (z, CollarModel.half)}ᶜ)
-        ⟨fun t ↦ c (z, τ t), hc.isOpenEmbedding.continuous.comp (by fun_prop)⟩
-        (hc.apply_ne_apply_half z h₀.ne) (hc.apply_ne_apply_half z h₁.ne') :=
-    -- Term-mode steps, not `rw`: the membership proofs of the maps of pairs are well typed only
-    -- after unfolding `TopPair.ofSubset`, which `rw` does not do. The composite of the paths is
-    -- `t ↦ c (z, τ t)` by definition of the composition of continuous maps.
-    (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ _) (pathPairHom_comp_ofSubsetMap _ _ _ _ _)).trans
-        (pathPairHom_comp_ofSubsetMap _ _ _ _ _))
-  -- The degrees `0 + 1` of the collar's map and `1` of the cross product agree by definition.
-  refine (congrArg (ConcreteCategory.hom (TopPair.singularHomologyMap
-    (TopPair.ofSubsetMap (X := TopCat.of (D × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
-      (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
-      (B' := {c (z, CollarModel.half)}ᶜ)
-      (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-      (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) 1)) (hpt.trans
-      (ConcreteCategory.congr_hom (localHomologyMap_def ..) _))).trans ?_
-  rw [← hpath, TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp]
-  simp only [ConcreteCategory.comp_apply]
+  rw [collarCrossDepthClass_def, localHomologyCrossAt_localHomologyPointClass_tmul,
+    ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]
+  exact ConcreteCategory.congr_hom
+    ((singularHomologyMap_pathPairHom_localHomologyMap_assoc ..).trans
+      ((TopPair.singularHomologyMap_comp ..).symm.trans
+        (congrArg (TopPair.singularHomologyMap · _ 1) (pathPairHom_comp_ofSubsetMap ..)))) _
 
 /-- **The segment triple on a local cross product with the depth direction.** Let `c` be a
 collar of `D ⊆ X` and `z ∈ D`. For `a ∈ H_k(D, D ∖ {z})` and a path `τ` in `[0, 1)` with
