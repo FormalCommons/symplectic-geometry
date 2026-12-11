@@ -45,7 +45,7 @@ reading `D.dbarReading k x s`.
 The proof applies the reading of iterated covariant derivatives of a hom connection through a
 family of fibre equivalences,
 `CovariantDerivative.iteratedCovariantDerivative_hom_chart_symm_apply`, to the coordinates in the
-frame `D.fibreEquiv k x`, taken as real-linear equivalences onto `ℂ`, with the readings of the two
+frame `D.fibreEquivL k x`, which are real-linear equivalences onto `ℂ`, with the readings of the two
 connections that `IteratedReading.lean` uses: the Levi-Civita connection reads through its
 Christoffel field, and `powerConnection α k` through the model connection field
 (`SymplecticGeometry.RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart`). It works on
@@ -134,21 +134,15 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
     ((hsV.mono interior_subset).contDiffAt (isOpen_interior.mem_nhds hy.1)).differentiableAt
       (by simp)
   set Γ := christoffelSecondKind (D.associatedBilinFormInChart k x)
-  -- The coordinates in the frame, as real-linear equivalences onto `ℂ`.
-  set e : ∀ y, PowerBundle P k (ψ.symm y) ≃L[ℝ] ℂ := fun y ↦
-    ((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv
-  have he : ∀ y w, e y w = D.fibreEquiv k x y w := fun _ _ ↦ by
-    simp only [LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.restrictScalars_apply,
-      LinearIsometryEquiv.coe_toLinearEquiv, e]
   have hcovT : ∀ y ∈ U, IsConnectionFieldAt (leviCivitaConnection I M) ψ U
       (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y)) Γ y :=
     fun _ hy ↦ D.isConnectionFieldAt_leviCivitaConnection_chart hg hk hk0 x hU hUt hy
   have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
-      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ)) modelConnectionField y :=
+      (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ)) modelConnectionField y :=
     fun _ hy ↦ D.isConnectionFieldAt_powerConnection_chart hα hk x (hUb hy) (hU.mem_nhds hy)
   -- On `U`, the reading of `∂̄ s` in the frame is the `∂̄` reading.
   have hdbar : ∀ y ∈ U, D.dbarReading k x s y =
-      (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ) ∘L
+      (D.fibreEquivL k x y : _ →L[ℝ] ℂ) ∘L
         J.zeroOnePart (powerConnection α k s (ψ.symm y)) ∘L
           mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y := fun y hy ↦ by
     refine ContinuousLinearMap.ext fun w ↦ ?_
@@ -159,19 +153,18 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
             fibreEquiv_mk, (CharacterLine.toComplex _).apply_symm_apply]
         -- `comp_apply` holds by definition here, but `rw` and `simp` cannot use it, since
         -- `dψ⁻¹_y` acts on the tangent space of `StdSpace ι` at `y`.
-        _ = _ := (he y _).symm
+        _ = _ := (D.fibreEquivL_apply k x y _).symm
   have hG : ContDiffOn ℝ (max j 1 : ℕ)
-      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
+      (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet) :=
-    ((D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
+    ((D.contDiffOn_fibreEquivL_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
       (by exact_mod_cast le_top)).mono (Set.inter_subset_inter_left _ hUb)
-  have hzΦ : ψ.symm z ∈ Φ.baseSet := by
-    rw [AssociatedBundle.baseSet_trivializationAt]
-    exact mem_baseSet_trivializationAt Circle P p₀
+  have hzΦ : ψ.symm z ∈ Φ.baseSet := mem_baseSet_trivializationAt (𝕃 k) (PowerBundle P k) p₀
   have hdz : ContDiffAt ℝ j (D.dbarReading k x s) z :=
     D.contDiffAt_dbarReading (n := j) (hUt hzU) (by exact_mod_cast hs)
-  exact (he z _).symm.trans (iteratedCovariantDerivative_hom_chart_symm_apply ψ le_rfl hU hUt e
-    hcovT hcov (B := fun y ↦ J.zeroOnePart (powerConnection α k s y)) hdbar Φ hG hzU hzΦ hdz u v)
+  exact (D.fibreEquivL_apply k x z _).symm.trans
+    (iteratedCovariantDerivative_hom_chart_symm_apply ψ le_rfl hU hUt (D.fibreEquivL k x) hcovT
+      hcov (B := fun y ↦ J.zeroOnePart (powerConnection α k s y)) hdbar Φ hG hzU hzΦ hdz u v)
 
 end RescaledUnitaryCharts
 
