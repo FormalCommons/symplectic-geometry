@@ -13,8 +13,10 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -308,8 +310,7 @@ theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
     obtain ⟨e, -⟩ := ψ.isInvertible_mfderiv hn0 (ψ.map_target (hUψ hz₀.1))
     exact e.toLinearEquiv.finiteDimensional
   have hWo : IsOpen W := by
-    have := ψ.symm.contMDiffOn.continuousOn.isOpen_inter_preimage ψ.open_target Φ.open_baseSet
-    have h := hU.inter (show IsOpen (ψ.target ∩ ψ.symm ⁻¹' Φ.baseSet) from this)
+    have h := hU.inter (ψ.isOpen_inter_preimage_symm Φ.open_baseSet)
     rwa [← Set.inter_assoc, Set.inter_eq_left.2 hUψ] at h
   set u := ψ.source ∩ Φ.baseSet
   have hu : IsOpen u := ψ.open_source.inter Φ.open_baseSet
@@ -317,9 +318,7 @@ theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
   -- The frame section `x ↦ Φ⁻¹_x e₀`, which reads as the constant `e₀`.
   set σ : Π x : M, V x := fun x ↦ Φ.symm x e₀
   have hσ : CMDiff[u] (k + 1) (T% σ) :=
-    ((Φ.contMDiffOn_section_baseSet_iff (n := k + 1) (s := σ)).2
-      ((contMDiffOn_const (c := e₀)).congr fun x hx ↦ by
-        simp [σ, Φ.apply_mk_symm hx])).mono Set.inter_subset_right
+    (TauCeti.Manifold.contMDiffOn_symm_baseSet (e := Φ) e₀).mono Set.inter_subset_right
   -- The pullback by `ψ` of the constant vector field `v`.
   set X : Π x : M, TangentSpace I x := mpullback I 𝓘(ℝ, E') ψ fun _ ↦ v
   have hX : CMDiff[u] k (T% X) := fun x hx ↦
