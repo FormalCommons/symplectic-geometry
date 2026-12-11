@@ -47,6 +47,9 @@ This file bundles it as a group homomorphism `Diffeomorph.constSmulHom I n` from
   is, if `Φ (g • x) = f g (Φ x)`.
 * `ContMDiffSMul.of_continuousLinearEquiv`: the same for a continuous linear equivalence
   `e : M ≃L[𝕜] N` between normed spaces, in place of `Φ`.
+* `ContMDiffConstSMul.of_diffeomorph`: the counterpart of `ContMDiffSMul.of_diffeomorph` for
+  actions by `Cⁿ` maps: `G` acts on `M` by `Cⁿ` maps if `Φ (g • x) = f g (Φ x)` for maps
+  `f g : N → N` that are each `Cⁿ`.
 -/
 
 public section
@@ -201,5 +204,30 @@ theorem of_continuousLinearEquiv (e : M ≃L[𝕜] N) {f : G → N → N}
     simpa only [ContinuousLinearEquiv.coe_toContDiffDiffeomorph] using he
 
 end ContMDiffSMul
+
+namespace ContMDiffConstSMul
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
+  {J : ModelWithCorners 𝕜 EM HM} {EN : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN]
+  {HN : Type*} [TopologicalSpace HN] {J' : ModelWithCorners 𝕜 EN HN}
+  {G : Type*} {M N : Type*} [TopologicalSpace M] [ChartedSpace HM M] [TopologicalSpace N]
+  [ChartedSpace HN N] [SMul G M] {n : ℕ∞ω}
+
+/-- `G` acts on a manifold `M` by `Cⁿ` maps if a `Cⁿ` diffeomorphism `Φ : M ≃ₘ^n⟮J, J'⟯ N`
+carries each `g • ·` to a `Cⁿ` map `f g : N → N`, in the sense that `Φ (g • x) = f g (Φ x)`:
+then `g • x = Φ.symm (f g (Φ x))`. With `f g y = g • y`, this says that an action on `M` is by
+`Cⁿ` maps when `Φ` is equivariant for an action on `N` by `Cⁿ` maps. -/
+@[to_additive
+/-- `G` acts additively on a manifold `M` by `Cⁿ` maps if a `Cⁿ` diffeomorphism
+`Φ : M ≃ₘ^n⟮J, J'⟯ N` carries each `g +ᵥ ·` to a `Cⁿ` map `f g : N → N`, in the sense that
+`Φ (g +ᵥ x) = f g (Φ x)`. -/]
+theorem of_diffeomorph (Φ : M ≃ₘ^n⟮J, J'⟯ N) {f : G → N → N}
+    (hf : ∀ g : G, ContMDiff J' J' n (f g)) (hΦ : ∀ (g : G) (x : M), Φ (g • x) = f g (Φ x)) :
+    ContMDiffConstSMul J n G M :=
+  ⟨fun g ↦ (Φ.symm.contMDiff.comp ((hf g).comp Φ.contMDiff)).congr
+    fun x ↦ (Φ.symm_apply_apply _).symm.trans (congrArg Φ.symm (hΦ g x))⟩
+
+end ContMDiffConstSMul
 
 end
