@@ -30,8 +30,9 @@ is `(∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j) (ι^* h) ^ n`
 (`SymplecticGeometry.SmoothProjectiveHypersurface.evalFundamentalClass_hyperplaneClass_pow`), so
 `χ(X) = d ∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j`. For `n = 0` this is `χ(X) = d`, the number
 of points of `X` (`SymplecticGeometry.SmoothProjectiveHypersurface.eulerChar_eq_of_dim_zero`), which
-is also the pairing of `c₀(TX) = 1` with the fundamental class of the complex orientation in
-dimension zero (`SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero`).
+is also `⟨c₀(TX), [X]⟩` for the complex orientation in dimension zero, as for every
+zero-dimensional compact complex manifold
+(`SymplecticGeometry.evalFundamentalClassOfFinrankZero_chernClass_eq_eulerChar`).
 
 ## Main results
 
@@ -94,9 +95,8 @@ theorem eulerChar_eq_evalFundamentalClassOfFinrankZero_chernClass
     (X : SmoothProjectiveHypersurface 0 d) :
     eulerChar X =
       complexManifoldEvalFundamentalClassOfFinrankZero (Fin 0 → ℂ) X (Module.finrank_fin_fun ℂ)
-        (chernClass (Fin 0 → ℂ) (TangentSpace 𝓘(ℂ, Fin 0 → ℂ) : X → Type) 0) := by
-  rw [chernClass_zero, complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne,
-    eulerChar_eq_of_dim_zero, card_eq]
+        (chernClass (Fin 0 → ℂ) (TangentSpace 𝓘(ℂ, Fin 0 → ℂ) : X → Type) 0) :=
+  (evalFundamentalClassOfFinrankZero_chernClass_eq_eulerChar (Module.finrank_fin_fun ℂ)).symm
 
 /-- **The Euler characteristic of a hypersurface.** A smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` of degree
 `d` has Euler characteristic `d ∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j`. -/

@@ -229,9 +229,10 @@ $X$ on the projective line $\{\ell_1=\dots=\ell_n=0\}$. Then:
 For `n = 0`, $X$ is a finite set of points, each of sign $+1$ for the
 complex orientation of dimension zero,
 `complexManifoldHomologicalOrientationOfFinrankZero`, so the pairing of the
-unit class with $[X]$ counts the points: issue 9 proves `Nat.card X = d`,
-and from it the pairings of parts 2 and 4 for `n = 0`. Part 4 for `n = 0`
-also needs `TauCeti.eulerChar X = d`, which issue 9 proves. $X$ is a compact manifold of dimension $0$,
+unit class with $[X]$ counts the points. Issue 9 proves `Nat.card X = d` and
+`TauCeti.eulerChar X = d`; the pairings of parts 2 and 4 for `n = 0` are in
+`Hypersurface/Degree.lean` and `Hypersurface/EulerCharacteristic.lean`.
+$X$ is a compact manifold of dimension $0$,
 hence finite and discrete; its `FiniteCWType` instance is Tau Ceti's
 `TauCeti.FiniteCWType.of_discreteTopology`, from the instances
 `DiscreteTopology X` and `Finite X` of issue 9, and Tau Ceti's

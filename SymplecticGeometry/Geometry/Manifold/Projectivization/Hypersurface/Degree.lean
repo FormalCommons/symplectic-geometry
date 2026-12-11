@@ -21,12 +21,18 @@ import Mathlib.Topology.Baire.LocallyCompactRegular
 /-!
 # The degree of a smooth projective hypersurface
 
-Let `X ⊆ ℂℙⁿ⁺¹` be a smooth projective hypersurface of degree `d` and positive dimension `n`,
-with inclusion `ι = X.embedding`, and let `h` be the hyperplane class of `ℂℙⁿ⁺¹`. This file proves
-`⟨(ι^* h) ^ n, [X]⟩ = d`, the fundamental class being that of the complex orientation of `X`
-(`SymplecticGeometry.complexManifoldEvalFundamentalClass`).
+Let `X ⊆ ℂℙⁿ⁺¹` be a smooth projective hypersurface of degree `d` and dimension `n`, with
+inclusion `ι = X.embedding`, and let `h` be the hyperplane class of `ℂℙⁿ⁺¹`. This file proves
+`⟨(ι^* h) ^ n, [X]⟩ = d` for every `n`, the fundamental class being that of the complex
+orientation of `X`.
 
-The class `(ι^* h) ^ n` is the top Chern class of `ι^* 𝒪(1)^{⊕n}`, by the Whitney sum formula for
+For `n = 0` the pairing is
+`SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero`, which sends the unit class
+`(ι^* h) ^ 0` to the number of points of `X`, and that number is `d`
+(`SymplecticGeometry.SmoothProjectiveHypersurface.card_eq`).
+
+For `n ≠ 0` the pairing is `SymplecticGeometry.complexManifoldEvalFundamentalClass`, and the class
+`(ι^* h) ^ n` is the top Chern class of `ι^* 𝒪(1)^{⊕n}`, by the Whitney sum formula for
 `𝒪(1)^{⊕n}` (`Projectivization.totalChernClass_twistSumCore`) and naturality, hence its
 Euler class (`SymplecticGeometry.Bundle.chernClass_finrank_eq_complexEulerClass`). Pairing the Euler
 class with `[X]` adds up, over the zeros of a section with finitely many zeros, its index at each
