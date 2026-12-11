@@ -199,8 +199,9 @@ lemma collarCrossDepthClass_def (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (
     (h₁ : 1 / 2 < (τ 1 : ℝ)) :
     hc.collarCrossDepthClass z k τ h₀ h₁ =
       (ρ_ _).inv ≫ _ ◁ ModuleCat.ofHom (LinearMap.toSpanSingleton ℤ
-      ((TopPair.ofSubset ({CollarModel.half}ᶜ : Set (TopCat.of (Ico (0 : ℝ) 1)))).singularHomology
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 : ModuleCat.{0} ℤ)
+          (TopPair.singularHomology
+            (TopPair.ofSubset ({CollarModel.half}ᶜ : Set (TopCat.of (Ico (0 : ℝ) 1))))
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 : ModuleCat.{0} ℤ)
           (TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
               (B := {CollarModel.half}ᶜ) τ
               (mem_compl_singleton_iff.2
