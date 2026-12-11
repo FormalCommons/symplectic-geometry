@@ -508,14 +508,8 @@ theorem jetNormAt_homConnectionField_le {r : ℕ} (hΓ : ContDiffAt 𝕜 r Γ y)
   have he := contDiffAt_const.clm_comp (E := E) (F := E →L[𝕜] E)
     (G := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F) (g := fun _ ↦ (compL 𝕜 E E F).flip) hΓ
   rw [funext (homConnectionField_def Γ A)]
-  have hc : ‖compL 𝕜 E F F‖ ≤ 1 :=
-    opNorm_le_bound _ zero_le_one fun M ↦ opNorm_le_bound _ (by positivity) fun B ↦ by
-      rw [compL_apply, one_mul]
-      exact opNorm_comp_le M B
-  have hc' : ‖(compL 𝕜 E E F).flip‖ ≤ 1 :=
-    opNorm_le_bound _ zero_le_one fun γ ↦ opNorm_le_bound _ (by positivity) fun B ↦ by
-      rw [flip_apply, compL_apply, one_mul, mul_comm]
-      exact opNorm_comp_le B γ
+  have hc := norm_compL_le 𝕜 E F F
+  have hc' := (opNorm_flip (compL 𝕜 E E F)).trans_le (norm_compL_le 𝕜 E E F)
   refine (jetNormAt_sub_le hd he).trans (add_le_add (h1.trans ?_) (h2.trans ?_)) <;>
     exact mul_le_of_le_one_left (jetNormAt_nonneg _ _ _) ‹_›
 

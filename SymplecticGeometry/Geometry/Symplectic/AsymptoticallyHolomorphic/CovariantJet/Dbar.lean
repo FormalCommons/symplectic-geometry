@@ -157,8 +157,7 @@ theorem exists_jetNormAt_homConnectionField_christoffelSecondKind_le [I.Boundary
         modelConnectionField) 0 ≤ B := by
   obtain ⟨B, hB⟩ := D.exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le hρ₀ r
   refine ⟨jetNormAt ℝ r (modelConnectionField (ι := ι)) 0 + B, fun k hk hk0 x ↦ ?_⟩
-  have hΓ := (D.contDiffOn_christoffelSecondKind_associatedBilinFormInChart k x).contDiffAt
-    ((D.chart k x).open_target.mem_nhds (D.zero_mem_chart_target hk x))
+  have hΓ := D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x
   exact (jetNormAt_homConnectionField_le (hΓ.of_le (WithTop.coe_le_coe.2 le_top))
     contDiff_modelConnectionField.contDiffAt).trans (add_le_add_right (hB k hk hk0 x) _)
 
@@ -194,9 +193,8 @@ theorem exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbar
     D.rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq hg hα hρ₀ hk₀ hk0 x
       (hs.of_le (by exact_mod_cast Nat.succ_le_succ (Finset.mem_range_succ_iff.1 hj))),
     dbarJetNorm_def]
-  have hΓ := ((D.contDiffOn_christoffelSecondKind_associatedBilinFormInChart k x).contDiffAt
-    ((D.chart k x).open_target.mem_nhds (D.zero_mem_chart_target hk₀ x))).of_le (m := (r - 1 : ℕ))
-      (WithTop.coe_le_coe.2 le_top)
+  have hΓ := (D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk₀ x).of_le
+    (m := (r - 1 : ℕ)) (WithTop.coe_le_coe.2 le_top)
   exact hC _ _ _ 0 (D.contDiffAt_dbarReading (D.zero_mem_chart_target hk₀ x) (by exact_mod_cast hs))
     hΓ (contDiffAt_homConnectionField hΓ contDiff_modelConnectionField.contDiffAt)
     (le_max_of_le_left (hB k hk₀ hk0 x)) (le_max_of_le_right (hB' k hk₀ hk0 x))
@@ -234,9 +232,8 @@ theorem exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zero
     D.rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq hg hα hρ₀ hk₀ hk0 x
       (hs.of_le (by exact_mod_cast Nat.succ_le_succ (Finset.mem_range_succ_iff.1 hj))),
     dbarJetNorm_def]
-  have hΓ := ((D.contDiffOn_christoffelSecondKind_associatedBilinFormInChart k x).contDiffAt
-    ((D.chart k x).open_target.mem_nhds (D.zero_mem_chart_target hk₀ x))).of_le (m := (r - 1 : ℕ))
-      (WithTop.coe_le_coe.2 le_top)
+  have hΓ := (D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk₀ x).of_le
+    (m := (r - 1 : ℕ)) (WithTop.coe_le_coe.2 le_top)
   exact hC _ _ _ 0 (D.contDiffAt_dbarReading (D.zero_mem_chart_target hk₀ x) (by exact_mod_cast hs))
     hΓ (contDiffAt_homConnectionField hΓ contDiff_modelConnectionField.contDiffAt)
     (le_max_of_le_left (hB k hk₀ hk0 x)) (le_max_of_le_right (hB' k hk₀ hk0 x))
