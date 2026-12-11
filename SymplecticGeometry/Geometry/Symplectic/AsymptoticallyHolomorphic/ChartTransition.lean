@@ -97,7 +97,9 @@ for it, for `k ≥ k₀`:
   the Leibniz bound
   `SymplecticGeometry.norm_iteratedFDeriv_christoffelSecondKind_le_of_forall_le` applied to the
   bounds above on `g_{k,x}` and on its inverses; every term carries a derivative of `g_{k,x}` of
-  positive order, hence the factor `(√k)⁻¹`;
+  positive order, hence the factor `(√k)⁻¹`. As `(√k)⁻¹ ≤ 1`, the `r`-jet norms of `Γ_{k,x}` at
+  `0` are then bounded independently of `k` and `x` (in the same namespace,
+  `exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le`);
 * with the comparison of `2π k σ(v, J v)` with the norm in the charts
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_isComparisonRadius`), there is a radius
   `ρ₁ > 0` such that the derivative at `0` of the transition from the chart at
@@ -675,6 +677,23 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
           (pow_le_pow_right₀ one_le_two hj) (christoffelSecondKindOfJetBilinNorm_nonneg _)) hM₁)
           (mul_nonneg hM₂ (inv_nonneg.2 (Real.sqrt_nonneg _)))
     _ = _ := by ring
+
+/-- **Uniform jets of the Christoffel symbols at the centres.** On a boundaryless manifold and for
+`ρ₀ > 0`, the `r`-jet norms at `0` of the Christoffel symbols of the second kind of the forms
+`D.associatedBilinFormInChart k x` are bounded independently of `k₀ ≤ k`, `k ≠ 0`, and of
+`x`. -/
+theorem exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le [I.Boundaryless]
+    (hρ₀ : 0 < ρ₀) (r : ℕ) :
+    ∃ B, ∀ k, k₀ ≤ k → k ≠ 0 → ∀ x : M,
+      jetNormAt ℝ r (Manifold.christoffelSecondKind (D.associatedBilinFormInChart k x)) 0 ≤ B := by
+  obtain ⟨C, hC0, hC⟩ :=
+    D.exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInChart_le r
+  refine ⟨(r + 1) * C, fun k hk hk0 x ↦ ?_⟩
+  rw [jetNormAt_def]
+  calc _ ≤ ∑ _j ∈ Finset.range (r + 1), C := Finset.sum_le_sum fun j hj ↦
+        (hC j (Finset.mem_range_succ_iff.1 hj) k hk x 0 (zero_mem_ball (ι := ι) hρ₀ hk0)).trans
+          (mul_le_of_le_one_right hC0 (Real.inv_sqrt_natCast_le_one k))
+    _ = (r + 1) * C := by simp
 
 /-! ### The derivatives of the transitions at the centre -/
 
