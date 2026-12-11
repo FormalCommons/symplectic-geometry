@@ -32,7 +32,7 @@ These quotients form the symplectic normal bundle of `fⱼ`
 milestone takes `Φ` smooth as a map of these bundles. The proof works with a smooth family of
 linear maps `L q : T_{f₀ q} M₀ → T_{f₁ (φ q)} M₁` that induces `Φ`, in the sense that `L` maps
 `W₀^ω` into `W₁^ω` and `Φ q [v] = [L q v]`: every smooth bundle map has such a lift
-(`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`), and the theorem is
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`), and the theorem is
 first proved in this form.
 
 ## Main results
@@ -44,14 +44,16 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
 * `IsIsotropicMap.exists_symplectomorphism_opens_of_finrank_eq`: for ambient manifolds of the
   same dimension, a smooth `L` that carries `W₀^ω` into `W₁^ω` and preserves `ω` there agrees
   modulo `W₁` with the derivative of a symplectomorphism `ψ` extending `φ`.
-* `IsIsotropicMap.exists_symplectomorphism_opens`: the isotropic neighbourhood theorem for an
-  isomorphism `Φ` of normal spaces induced by a smooth `L`, with `Φ` the map that `dψ` induces.
-  The ambient dimensions agree because of `Φ` and `dφ` when `Q₀` is nonempty, and empty open
-  sets will do when it is empty.
-* `IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`: the
-  isotropic neighbourhood theorem for a smooth isomorphism `Φ` of symplectic normal bundles.
+* `IsIsotropicMap.exists_symplectomorphism_opens_of_lift`: the isotropic neighbourhood theorem
+  for an isomorphism `Φ` of normal spaces induced by a smooth `L`, with `Φ` the map that `dψ`
+  induces. The ambient dimensions agree because of `Φ` and `dφ` when `Q₀` is nonempty, and empty
+  open sets will do when it is empty.
+* `IsIsotropicMap.exists_symplectomorphism_opens`: the isotropic neighbourhood theorem for a
+  smooth isomorphism `Φ` of symplectic normal bundles
+  (`IsIsotropicMap.ContMDiffSymplecticNormalMap`).
 
-The first two follow from the comparison theorem
+`IsIsotropicMap.exists_symplectomorphism_opens_of_finrank_eq` and
+`IsIsotropicMap.exists_symplectomorphism_opens_of_lift` follow from the comparison theorem
 `TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq`, applied to `f₀` and
 `f₁ ∘ φ`, whose restricted forms both vanish.
 
@@ -189,8 +191,8 @@ pull-backs `f₀ *ᵖ TM₀` and `(f₁ ∘ φ) *ᵖ TM₁`: `L q` maps `W₀^ω
 `Q₀` nor closedness of the images is assumed, and the ambient dimensions are not assumed equal:
 `Φ` forces it when `Q₀` is nonempty. The two submanifolds may be modelled on different spaces
 `J₀` and `J₁`. The same theorem with `Φ` smooth as a map of symplectic normal bundles is
-`IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`. -/
-theorem IsIsotropicMap.exists_symplectomorphism_opens
+`IsIsotropicMap.exists_symplectomorphism_opens`. -/
+theorem IsIsotropicMap.exists_symplectomorphism_opens_of_lift
     (h₀ : hω₀.isNondegenerate.IsIsotropicMap J₀ f₀)
     (h₁ : hω₁.isNondegenerate.IsIsotropicMap J₁ f₁) (φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁)
     (Φ : ∀ q, (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).ReducedSpace
@@ -265,10 +267,11 @@ boundary, `M₀` second countable, and write `Wⱼ` for the tangent image of `f�
 `φ : Q₀ ≃ Q₁` be a diffeomorphism, covered by an isomorphism `Φ` of symplectic
 vector bundles from the symplectic normal bundle `W₀^ω ⧸ W₀` of `f₀` onto that of `f₁`
 (`IsIsotropicMap.symplecticNormalPrebundle`): linear symplectomorphisms `Φ q` of the fibres, for
-the reduced forms, whose map of total spaces `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is smooth. Then there are
-open sets `U₀ ⊆ M₀` and `U₁ ⊆ M₁` and a diffeomorphism `ψ : U₀ ≃ U₁` pulling the restriction of
-`ω₁` back to that of `ω₀`, such that, for every `q`, `f₀ q ∈ U₀`, `ψ (f₀ q) = f₁ (φ q)`, and
-`dψ` maps `W₀^ω` into `W₁^ω` and induces `Φ q`: `Φ q [v] = [dψ v]`.
+the reduced forms, whose map of total spaces `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is smooth
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap`). Then there are open sets `U₀ ⊆ M₀` and
+`U₁ ⊆ M₁` and a diffeomorphism `ψ : U₀ ≃ U₁` pulling the restriction of `ω₁` back to that of
+`ω₀`, such that, for every `q`, `f₀ q ∈ U₀`, `ψ (f₀ q) = f₁ (φ q)`, and `dψ` maps `W₀^ω` into
+`W₁^ω` and induces `Φ q`: `Φ q [v] = [dψ v]`.
 
 The bundles, of rank `dim Mⱼ - 2 dim Qⱼ`, are formed under the bounds `2 dim Qⱼ ≤ dim Mⱼ`, so
 the smoothness of `Φ` is assumed when these bounds hold; they hold whenever `Q₀` is nonempty
@@ -276,11 +279,11 @@ the smoothness of `Φ` is assumed when these bounds hold; they hold whenever `Q�
 compactness of `Q₀` nor closedness of the images is assumed,
 nor are the ambient dimensions assumed equal, and the two submanifolds may be modelled on
 different spaces `J₀` and `J₁`. The proof lifts `Φ` to a smooth family of linear maps
-(`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`) and applies
-`IsIsotropicMap.exists_symplectomorphism_opens`.
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`) and applies
+`IsIsotropicMap.exists_symplectomorphism_opens_of_lift`.
 
 Milestone: *Isotropic neighbourhood theorem*. -/
-theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal
+theorem IsIsotropicMap.exists_symplectomorphism_opens
     [FiniteDimensional ℝ EQ₁] [IsManifold J₁ ∞ Q₁]
     (h₀ : hω₀.isNondegenerate.IsIsotropicMap J₀ f₀)
     (h₁ : hω₁.isNondegenerate.IsIsotropicMap J₁ f₁) (φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁)
@@ -294,25 +297,9 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
       ((hω₁.isNondegenerate.symplecticFormAt (f₁ (φ q))).reduction _) (Φ q))
     (hΦs : ∀ (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀)
         (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁),
-      letI := (h₀.symplecticNormalPrebundle f₀.contMDiff
-        (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀).totalSpaceTopology
-      letI := (h₀.symplecticNormalPrebundle f₀.contMDiff
-        (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀).toFiberBundle
-      letI := (h₁.symplecticNormalPrebundle f₁.contMDiff
-        (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁).totalSpaceTopology
-      letI := (h₁.symplecticNormalPrebundle f₁.contMDiff
-        (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁).toFiberBundle
-      ContMDiff (J₀.prod 𝓘(ℝ, Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ))
-        (J₁.prod 𝓘(ℝ, Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)) ∞
-        (fun p : TotalSpace (Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ)
-            (fun q ↦ (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).ReducedSpace
-              ((hω₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
-                (mfderiv J₀ I₀ f₀ q).range)) ↦
-          TotalSpace.mk' (Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)
-            (E := fun q ↦ (hω₁.isNondegenerate.symplecticFormAt (f₁ q)).ReducedSpace
-              ((hω₁.isNondegenerate.symplecticFormAt (f₁ q)).orthogonal
-                (mfderiv J₁ I₁ f₁ q).range))
-            (φ p.proj) (Φ p.proj p.snd))) :
+      h₀.ContMDiffSymplecticNormalMap f₀.contMDiff (f₀.isImmersion.mfderiv_injective (by simp))
+        hdim₀ h₁ f₁.contMDiff (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁ φ
+        fun q ↦ Φ q) :
     ∃ (U₀ : Opens M₀) (U₁ : Opens M₁) (ψ : U₀ ≃ₘ⟮I₀, I₁⟯ U₁),
       (∀ q, ∃ h : f₀ q ∈ U₀, (ψ ⟨f₀ q, h⟩ : M₁) = f₁ (φ q) ∧
         ∀ v (hv : v ∈ (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
@@ -327,7 +314,7 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
         SmoothForm.mpullback (Subtype.val : U₀ → M₀) contMDiff_subtypeVal ω₀ := by
   rcases isEmpty_or_nonempty Q₀ with hQ | ⟨⟨q₀⟩⟩
   · -- Without points, every family `L` lifts `Φ`.
-    exact h₀.exists_symplectomorphism_opens hω₀ hω₁ h₁ φ Φ hΦ (fun q ↦ isEmptyElim q)
+    exact h₀.exists_symplectomorphism_opens_of_lift hω₀ hω₁ h₁ φ Φ hΦ (fun q ↦ isEmptyElim q)
       (fun q ↦ isEmptyElim q) (fun q ↦ isEmptyElim q) (fun q ↦ isEmptyElim q)
   -- At a point, the isotropic tangent images bound the dimensions, so the bundles are formed.
   have hdim₀ := h₀.two_mul_finrank_le (f₀.isImmersion.mfderiv_injective (by simp) q₀)
@@ -342,13 +329,10 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
   have : SecondCountableTopology Q₀ := f₀.isEmbedding.secondCountableTopology
   have : T2Space Q₁ := φ.symm.toHomeomorph.isEmbedding.t2Space
   have : SecondCountableTopology Q₁ := φ.symm.toHomeomorph.isEmbedding.secondCountableTopology
-  obtain ⟨L, hLs, hL, hLΦ⟩ := exists_lift_of_contMDiff_totalSpace_symplecticNormal h₀
-    f₀.contMDiff (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀ h₁ f₁.contMDiff
-    (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁ φ.contMDiff
+  obtain ⟨L, hLs, hL, hLΦ⟩ := (hΦs hdim₀ hdim₁).exists_lift φ.contMDiff
     (g := f₁.compDiffeomorphOfBoundaryless φ (by simp))
     (f₁.compDiffeomorphOfBoundaryless_apply φ (by simp)) (fun q ↦ (Φ q).toLinearMap)
-    (hΦs hdim₀ hdim₁)
-  exact h₀.exists_symplectomorphism_opens hω₀ hω₁ h₁ φ Φ hΦ L hLs hL hLΦ
+  exact h₀.exists_symplectomorphism_opens_of_lift hω₀ hω₁ h₁ φ Φ hΦ L hLs hL hLΦ
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 

@@ -150,9 +150,9 @@ following choices.
   $L$ maps $W_0^\omega$ into $W_1^\omega$ and preserves $\omega$ on it.
   Every smooth bundle map of these quotient bundles is of this form,
   because smooth complements lift it
-  (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`),
+  (`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`),
   and the milestone, stated with the bundle, is
-  `IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`. The
+  `IsIsotropicMap.exists_symplectomorphism_opens`. The
   symplectic theorem is stated with Tau Ceti's normal bundle, as `DESIGN.md`
   says: $\Phi$ is a family
   `∀ q, f₀.isImmersion.NormalSpace q hn ≃L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn`, smooth on total
@@ -607,7 +607,7 @@ which says that $d\psi$ and $L$ induce the same map of the reduced spaces
 `ReducedSpace (orthogonal W)`. The restricted forms are `0`, so `φ` needs no
 hypothesis.
 
-`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_lift`
 states it with Tau Ceti's `ReducedSpace` and `reduction`: a
 family `Φ q` of linear symplectomorphisms of the reduced spaces, induced by
 a smooth `L` as above (`Φ q [v] = [L q v]`), and the conclusion
@@ -616,13 +616,13 @@ dimensions: `L` preserves $\omega$ because `Φ` does, and when `Q₀` is
 nonempty the dimensions agree, since `Φ` matches reduced spaces of
 dimension `dim M - 2 dim Q`.
 
-`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`,
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`,
 the milestone, takes instead `Φ` smooth as a map of the bundles
 `IsIsotropicMap.symplecticNormalPrebundle`. These bundles are formed under
 `2 dim Qⱼ ≤ dim Mⱼ`, so it assumes that smoothness for every proof of the
 bounds, which hold when `Q₀` is nonempty; for empty `Q₀` it applies the
 previous theorem directly, and otherwise with the lift of
-`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`.
+`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`.
 Milestone: *Isotropic neighbourhood theorem*.
 
 ### `Geometry/Symplectic/Neighborhood/Coisotropic.lean`
