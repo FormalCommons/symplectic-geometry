@@ -40,7 +40,7 @@ boundary.
   on `M` is a `C^n` scalar multiplication on the copy with its vector-space atlas, by
   `ContMDiffSMul.of_diffeomorph` for the inverse of `interiorDiffeomorph`;
   `TauCeti.BoundarylessModel.instContMDiffConstSMulInteriorChartedSpace` is the same for actions
-  by `C^n` maps.
+  by `C^n` maps, by `ContMDiffConstSMul.of_diffeomorph`.
 -/
 
 public section
@@ -177,15 +177,9 @@ with the vector-space atlas. -/
   /-- If every `g +ᵥ ·` is `C^n` on a boundaryless manifold, then every `g +ᵥ ·` is `C^n` on its
   copy with the vector-space atlas. -/]
 instance instContMDiffConstSMulInteriorChartedSpace [SMul G M] {n : ℕ∞ω}
-    [ContMDiffConstSMul I n G M] : ContMDiffConstSMul 𝓘(𝕜, E) n G (BoundarylessModel I M) where
-  contMDiff_const_smul g := by
-    let Φ := interiorDiffeomorph I (M := M) n
-    have h : (fun y : BoundarylessModel I M ↦ g • y) = Φ ∘ (fun x : M ↦ g • x) ∘ Φ.symm := by
-      funext y
-      rw [Function.comp_apply, Function.comp_apply, interiorDiffeomorph_smul,
-        Diffeomorph.apply_symm_apply]
-    rw [h]
-    exact Φ.contMDiff.comp ((contMDiff_const_smul g).comp Φ.symm.contMDiff)
+    [ContMDiffConstSMul I n G M] : ContMDiffConstSMul 𝓘(𝕜, E) n G (BoundarylessModel I M) :=
+  .of_diffeomorph (interiorDiffeomorph I (M := M) n).symm contMDiff_const_smul
+    (interiorDiffeomorph_symm_smul I n)
 
 end TauCeti.BoundarylessModel
 
