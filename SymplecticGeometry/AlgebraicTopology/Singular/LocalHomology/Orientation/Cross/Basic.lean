@@ -310,6 +310,7 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt (f : C(
 /-- **Graded commutativity of the cross product of local homology classes.** For
 `a ∈ Hₚ(X, X ∖ {x}; ℤ)` and `b ∈ H_q(Y, Y ∖ {y}; ℤ)`, the exchange of factors
 `X × Y → Y × X` carries `a × b` to `(-1)^(p * q) b × a`. -/
+@[elementwise]
 theorem localHomologyCrossAt_comp_localHomologyMap_prodSwap (x : X) (y : Y) (p q n : ℕ)
     (h : p + q = n) :
     localHomologyCrossAt x y p q n h ≫

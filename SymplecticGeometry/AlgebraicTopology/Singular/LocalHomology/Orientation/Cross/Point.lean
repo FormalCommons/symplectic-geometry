@@ -180,23 +180,21 @@ theorem localHomologyCrossAt_localHomologyPointClass_tmul (x : X) (y : Y) (q : �
         ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
         (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
   -- The exchange of factors carries the product to `b` times the class of `x`, with sign `1`.
-  have hs := ConcreteCategory.congr_hom
-    (localHomologyCrossAt_comp_localHomologyMap_prodSwap x y 0 q q (zero_add q))
+  have hs := localHomologyCrossAt_comp_localHomologyMap_prodSwap_apply x y 0 q q (zero_add q)
     (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) x 1 ⊗ₜ b)
-  rw [ConcreteCategory.comp_apply, zero_mul, pow_zero, one_smul, ConcreteCategory.comp_apply,
+  rw [zero_mul, pow_zero, one_smul,
     ModuleCat.MonoidalCategory.braiding_hom_apply,
     localHomologyCrossAt_tmul_localHomologyPointClass] at hs
   -- Exchange the factors back.
   have hm := congrArg (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
     (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q) hs
+  -- Exchanging the factors twice induces the identity, since the exchange is a homeomorphism.
   have hid : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
         (S := {(x, y)}) (T := {(y, x)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q ≫
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
         (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q =
         𝟙 _ :=
-    (localHomologyMap_comp _ _ _ _ _ q).trans <| (localHomologyMap_congr _
-      (j₂ := ContinuousMap.id (X × Y)) (ContinuousMap.ext fun _ ↦ rfl) _ q).trans <|
-      (localHomologyMap_id _ _ q).trans (localHomologyRestriction_refl _ _ _)
+    localHomologyMap_comp_localHomologyMap_symm _ (Homeomorph.prodComm X Y) _ _ q
   simp only [← ConcreteCategory.comp_apply] at hm
   rw [Category.assoc, hid, Category.comp_id] at hm
   refine hm.trans ?_
