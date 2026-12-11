@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import SymplecticGeometry.Analysis.Calculus.FiberRescale
 import TauCeti.Analysis.Calculus.FDeriv.Smul
 import TauCeti.Analysis.Calculus.ImplicitFunction.Basic
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 
 /-!
 # Functions vanishing on a regular zero set are multiples of its defining function
@@ -64,8 +65,7 @@ theorem ContDiffOn.exists_contDiffAt_eventuallyEq_mul_of_eq_zero {n : ℕ∞} {f
     by_contra! h
     exact hf' (ContinuousLinearMap.ext h)
   -- `t ↦ t • (L v)⁻¹ • v` is a right inverse of `L`.
-  have hright : Function.RightInverse (ContinuousLinearMap.toSpanSingleton ℝ ((L v)⁻¹ • v)) L :=
-    fun t ↦ by simp [hv]
+  have hright := L.rightInverse_toSpanSingleton_inv_smul hv
   have hsurj : L.range = ⊤ := LinearMap.range_eq_top.2 hright.surjective
   have hker : L.ker.ClosedComplemented := L.closedComplemented_ker_of_rightInverse _ hright
   have h1 : (1 : WithTop ℕ∞) ≤ n + 1 := le_add_self
