@@ -6,23 +6,22 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Wkp.Basic
-import SymplecticGeometry.MeasureTheory.Function.LpSpace.ContinuousLinearEquiv
-import SymplecticGeometry.Analysis.InnerProductSpace.ContinuousLinearEquiv
+import TauCeti.Analysis.Sobolev.GraphStep.Hilbert
+import TauCeti.Analysis.Sobolev.Wkp.IteratedGraph
 
 /-!
 # `W^{k,2}(Ω)` is isomorphic to a Hilbert space
 
 The norm of Tau Ceti's Sobolev space `TauCeti.Wkp μ Ω p k` is not given by an inner product,
 even at `p = 2`, since the iterated weak derivatives take values in spaces of multilinear maps
-with their operator norms. This file shows that at `p = 2` the space is nevertheless continuously
-linearly equivalent to a real Hilbert space.
+with their operator norms. This file records that at `p = 2` the space is nevertheless
+continuously linearly equivalent to a real Hilbert space, in the form that the Fredholm theory of
+Sobolev sections uses: an existential statement over a Hilbert space in the universe of `E`.
 
-For every exponent, the pair `u ↦ (lowerOrder k u, iteratedGradient k u)` embeds
-`W^{k+1,p}(Ω)` into the product of `W^{k,p}(Ω)` and the `Lᵖ` space of its highest derivatives,
-with a lower bound by the factor two (Tau Ceti's
-`TauCeti.Wkp.antilipschitzWith_lowerOrderL_prod_iteratedGradientL`), so with closed range. At
-`p = 2` the product is equivalent to a `WithLp 2` product of Hilbert spaces, by induction on `k`
-and `MeasureTheory.Lp.exists_continuousLinearEquiv_innerProductSpace`.
+Both ingredients are Tau Ceti's: `TauCeti.sobolevGraphEquivWkp` identifies `W^{k,2}(Ω)` with the
+real-valued iterated weak-derivative graph, and `TauCeti.sobolevGraphL2CoordinatesEquiv`, for a
+basis of `E`, identifies that graph with a closed subspace of an `ℓ²` product of copies of
+`L²(Ω)`, which is a Hilbert space.
 
 ## Main results
 
@@ -54,20 +53,9 @@ variable (μ Ω) in
 `W^{k,2}(Ω)` is continuously linearly equivalent to a real Hilbert space. -/
 theorem exists_continuousLinearEquiv_innerProductSpace (k : ℕ) :
     ∃ (K : Type u) (_ : NormedAddCommGroup K) (_ : InnerProductSpace ℝ K) (_ : CompleteSpace K),
-      Nonempty (Wkp μ Ω 2 k ≃L[ℝ] K) := by
-  induction k with
-  | zero => exact ⟨_, _, _, inferInstance, ⟨ContinuousLinearEquiv.refl ℝ (Lp ℝ 2 (μ.restrict Ω))⟩⟩
-  | succ k ih =>
-    obtain ⟨H₁, _, _, _, ⟨e₁⟩⟩ := ih
-    obtain ⟨H₂, _, _, _, ⟨e₂⟩⟩ :=
-      Lp.exists_continuousLinearEquiv_innerProductSpace (𝕜 := ℝ) (μ.restrict Ω)
-        (IteratedGradient E k)
-    have hanti :=
-      antilipschitzWith_lowerOrderL_prod_iteratedGradientL (mu := μ) (Omega := Ω) (p := 2) k
-    exact
-      ContinuousLinearMap.exists_continuousLinearEquiv_innerProductSpace_of_continuousLinearEquiv _
-        ((e₁.prodCongr e₂).trans (WithLp.prodContinuousLinearEquiv 2 ℝ H₁ H₂).symm)
-        hanti.injective (hanti.isClosed_range (ContinuousLinearMap.uniformContinuous _))
+      Nonempty (Wkp μ Ω 2 k ≃L[ℝ] K) :=
+  ⟨_, _, _, inferInstance, ⟨(sobolevGraphEquivWkp μ Ω 2 k).symm.trans
+    (sobolevGraphL2CoordinatesEquiv (X := ℝ) (Module.finBasis ℝ E) k)⟩⟩
 
 end TauCeti.Wkp
 
