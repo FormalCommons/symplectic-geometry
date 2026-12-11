@@ -82,6 +82,8 @@ target of `Λ`, not only at `x`.
   `U`, `k ≤ n`, read in such a partial diffeomorphism `Φ`, is `C^k` on the points of the target of
   `Φ` that `Φ.symm` sends into `U`.
 * `PartialDiffeomorph.symm_symm`: the inverse of the inverse of `Φ` is `Φ`.
+* `PartialDiffeomorph.symm_source`, `PartialDiffeomorph.symm_target`: the inverse of `Φ` has the
+  target of `Φ` as its source, and the source of `Φ` as its target.
 * `PartialDiffeomorph.isCompact_image_of_subset_source`: a partial diffeomorphism sends compact
   subsets of its source to compact sets; it is
   `OpenPartialHomeomorph.isCompact_image_of_subset_source` applied to `Φ.toOpenPartialHomeomorph`.
@@ -328,6 +330,16 @@ theorem PartialDiffeomorph.contDiffOn_comp_symm {G : Type*} [NormedAddCommGroup 
 /-- The inverse of the inverse of a partial diffeomorphism is the partial diffeomorphism itself. -/
 @[simp]
 theorem PartialDiffeomorph.symm_symm (Φ : PartialDiffeomorph I J M N n) : Φ.symm.symm = Φ :=
+  (rfl)
+
+/-- The source of the inverse of a partial diffeomorphism is its target. -/
+theorem PartialDiffeomorph.symm_source (Φ : PartialDiffeomorph I J M N n) :
+    Φ.symm.source = Φ.target :=
+  (rfl)
+
+/-- The target of the inverse of a partial diffeomorphism is its source. -/
+theorem PartialDiffeomorph.symm_target (Φ : PartialDiffeomorph I J M N n) :
+    Φ.symm.target = Φ.source :=
   (rfl)
 
 /-- The image of a compact subset of the source of a partial diffeomorphism is compact. -/

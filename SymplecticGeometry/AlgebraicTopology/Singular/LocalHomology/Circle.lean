@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.Topology.Circle.Loop
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.AddCircle
@@ -28,11 +27,7 @@ Consequently, a positively oriented parametrization `φ : Circle ≃ M` of a com
 one-manifold, such as the one of
 `TauCeti.exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt`, carries the
 generator to the fundamental class of `M`
-(`Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass`), and a loop
-`t ↦ j (φ (exp (2πit)))`, for a map `j : M → X`, read as a map from the circle by
-`Path.toCircle`, carries it to the push-forward of the fundamental class of `M` along `j`
-(`Path.map_toCircle_singularHomologyOneIso_inv_eq_mapFundamentalClass`). The last form is the
-one that `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum` asks of its loops.
+(`Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass`).
 
 ## Proof
 
@@ -54,8 +49,6 @@ loop `Circle.expLoop`, `t ↦ exp (2πit)`, whose class is minus the generator
   `H₁(Circle; ℤ)` is the fundamental class of `circleOrientation`.
 * `Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass`: an orientation-preserving
   diffeomorphism from the circle carries the generator to the fundamental class.
-* `Path.map_toCircle_singularHomologyOneIso_inv_eq_mapFundamentalClass`: the same for a loop
-  traced by such a diffeomorphism and pushed forward along a map.
 
 ## References
 
@@ -149,26 +142,3 @@ theorem Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass {k : With
   rw [← φ.mapFundamentalClass_toHomologicalOrientation hS hE circleOrientation o hk hφ,
     HomologicalOrientation.mapFundamentalClass_def,
     Circle.fundamentalClass_toHomologicalOrientation_circleOrientation]
-
-/-- **The class of a positively traversed loop.** Let `M` be a compact preconnected oriented
-one-manifold, `φ : Circle ≃ M` a diffeomorphism that preserves orientation from
-`TauCeti.circleOrientation` to `o` at every point, and `j : M → X` continuous. If the loop `γ`
-of `X` is `t ↦ j (φ (exp (2πit)))`, then `γ`, read as a map from the circle by `Path.toCircle`,
-carries the generator `(Circle.singularHomologyOneIso _).inv 1` of `H₁(Circle; ℤ)` to the
-push-forward along `j` of the fundamental class of `M` for the homological orientation of `o`. -/
-theorem Path.map_toCircle_singularHomologyOneIso_inv_eq_mapFundamentalClass {k : WithTop ℕ∞}
-    (φ : Circle ≃ₘ^k⟮𝓡 1, I⟯ M) (hk : k ≠ 0)
-    (hφ : ∀ z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation o φ z)
-    {X : Type} [TopologicalSpace X] (j : C(M, X)) {x : X} (γ : Path x x)
-    (hγ : ∀ t, γ t = j (φ (Circle.exp (2 * Real.pi * t)))) :
-    (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
-        (TopCat.ofHom γ.toCircle)).hom
-        ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) =
-      (o.toHomologicalOrientation hE).mapFundamentalClass hE j := by
-  have hγφ : γ.toCircle = j.comp φ.toHomeomorph.toContinuousMap :=
-    ContinuousMap.ext_unitToCircle fun t ↦ by
-      rw [Path.toCircle_unitToCircle, hγ, ContinuousMap.comp_apply, unitToCircle_apply,
-        Homeomorph.coe_toContinuousMap, Diffeomorph.coe_toHomeomorph]
-  rw [HomologicalOrientation.mapFundamentalClass_def,
-    ← φ.map_singularHomologyOneIso_inv_eq_fundamentalClass hE hk hφ, hγφ, TopCat.ofHom_comp,
-    Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
