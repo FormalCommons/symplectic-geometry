@@ -131,11 +131,10 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
     fun y hy _ _ hw hwy v ↦
       D.leviCivitaConnection_chart_symm_apply hg hk hk0 x isOpen_ball hUt hw hy hwy v
   -- The connection reads as `d + A` in the frame.
-  have hcov : ∀ y ∈ U, ∀ {τ : Π x : M, PowerBundle P k x} {g : StdSpace ι → 𝕃 k},
-      (∀ y' ∈ U, g y' = e y' (τ (ψ.symm y'))) → DifferentiableAt ℝ g y → ∀ v : StdSpace ι,
-      e y (powerConnection α k τ (ψ.symm y) (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y v)) =
-        fderiv ℝ g y v + A y v (g y) := by
-    intro y hy τ g hg hgy v
+  have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
+      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] 𝕃 k)) A y := by
+    refine fun y hy ↦ isConnectionFieldAt_iff.2 fun τ g hg hgy v ↦ ?_
+    simp only [ContinuousLinearEquiv.coe_coe] at hg ⊢
     have hr : D.reading k x τ =ᶠ[𝓝 y] fun y' ↦ T (g y') :=
       Filter.eventually_of_mem (isOpen_ball.mem_nhds hy) fun y' hy' ↦ by
         simp only [hg y' hy', he, ContinuousLinearEquiv.apply_symm_apply, ψ, reading_def]
