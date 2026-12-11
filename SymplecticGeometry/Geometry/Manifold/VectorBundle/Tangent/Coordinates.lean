@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -78,6 +79,13 @@ a continuous vector field under the differential of a `C¹` map `g : F → M`, r
 coordinates of a chart (`continuousAt_tangentCoordChange_mfderiv_apply`), since the differential
 of the chart at `z` is the tangent coordinate change to `z` (Mathlib's
 `mfderiv_chartAt_eq_tangentCoordChange`).
+
+The differential of a `Cⁿ` map `f` from an open subset of a normed space into `M`, read in any
+trivialization `Φ₀` in the atlas of the tangent bundle rather than only in the one at a fixed
+point, is `Cᵐ` for `m + 1 ≤ n` on the points that `f` sends to the base set of `Φ₀`
+(`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`). Its proof adapts that of Tau
+Ceti's `ContMDiffAt.mfderiv_inTangentCoordinates`, which it applies near each point `y₁`, and
+then changes trivialization from the one at `f y₁` to `Φ₀`.
 -/
 
 public section
@@ -369,6 +377,52 @@ theorem continuousOn_mvfderiv_extend_comp_tangentCoordChange
     (f := fun _ ↦ 0) (ι := id) (x₀ := x₀) contMDiffAt_id (by simpa using hp.2) (.id 𝕜 E)
   exact (contMDiffAt_mvfderiv_comp_of_inTangentCoordinates I (m := 0) (n := 1)
     (ψ.contMDiffAt_extend hψ hp.1) contMDiffAt_id hA (by simp)).continuousAt.continuousWithinAt
+
+section TrivializationAtlas
+
+open _root_.Bundle
+
+variable {I} {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {m n : WithTop ℕ∞}
+  [IsManifold I (m + 1) M]
+
+/-- Let `f` be a `Cⁿ` map from an open subset `s` of a normed space `E'` into a manifold `M`, and
+`m + 1 ≤ n`. Read in a trivialization `Φ₀` in the atlas of the tangent bundle of `M`, the
+differential of `f`, `y ↦ Φ₀ (f y) ∘ df_y : E' →L E`, is `C^m` on the points of `s` that `f`
+sends to the base set of `Φ₀`. -/
+theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E' → M} {s : Set E'}
+    (hf : ContMDiffOn 𝓘(𝕜, E') I n f s) (hmn : m + 1 ≤ n) (hs : IsOpen s)
+    (Φ₀ : Trivialization E (π E (TangentSpace I : M → Type _))) [MemTrivializationAtlas Φ₀] :
+    ContDiffOn 𝕜 m (fun y ↦ (Φ₀.continuousLinearMapAt 𝕜 (f y) ∘L mfderiv 𝓘(𝕜, E') I f y :
+        E' →L[𝕜] E)) (s ∩ f ⁻¹' Φ₀.baseSet) := by
+  let := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := m)
+  rintro y₁ ⟨hy₁s, hy₁⟩
+  set Φ₁ := trivializationAt E (TangentSpace I) (f y₁)
+  have hf₁ : ContMDiffAt 𝓘(𝕜, E') I n f y₁ := hf.contMDiffAt (hs.mem_nhds hy₁s)
+  have he₁ : f y₁ ∈ Φ₁.baseSet := mem_baseSet_trivializationAt _ _ _
+  -- The differential read in the trivialization at `f y₁`, and the change to the one at `x₀`.
+  have hA := hf₁.mfderiv_inTangentCoordinates (x₀ := y₁) hmn (mem_chart_source _ _)
+    (mem_chart_source _ _)
+  have hC := (hf₁.of_le (le_self_add.trans hmn)).coordChangeL he₁ hy₁
+  -- On the overlap, the change of trivialization carries `Φ₁` to `Φ₀`.
+  have hΦ : ∀ x ∈ Φ₁.baseSet ∩ Φ₀.baseSet, ∀ w : TangentSpace I x,
+      Φ₁.coordChangeL 𝕜 Φ₀ x (Φ₁.continuousLinearMapAt 𝕜 x w) = Φ₀.continuousLinearMapAt 𝕜 x w :=
+    fun x hx w ↦ by
+      rw [Φ₁.coordChangeL_apply Φ₀ hx, Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hx.1,
+        Φ₁.symm_apply_apply_mk hx.1, Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hx.2]
+  have heq : (fun y ↦ (Φ₀.continuousLinearMapAt 𝕜 (f y)
+      ∘L mfderiv 𝓘(𝕜, E') I f y : E' →L[𝕜] E)) =ᶠ[nhds y₁]
+      fun y ↦ (Φ₁.coordChangeL 𝕜 Φ₀ (f y) : E →L[𝕜] E) ∘L
+        inTangentCoordinates 𝓘(𝕜, E') I id f (mfderiv 𝓘(𝕜, E') I f) y₁ y := by
+    filter_upwards [hf₁.continuousAt.preimage_mem_nhds (Φ₁.open_baseSet.mem_nhds he₁),
+      hf₁.continuousAt.preimage_mem_nhds (Φ₀.open_baseSet.mem_nhds hy₁)] with y hy₁' hy₀'
+    ext v
+    simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
+      TangentBundle.symmL_model_space, ContinuousLinearMap.comp_apply]
+    exact (hΦ (f y) ⟨hy₁', hy₀'⟩ _).symm
+  exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
+    heq).contDiffWithinAt
+
+end TrivializationAtlas
 
 section RestrictScalars
 
