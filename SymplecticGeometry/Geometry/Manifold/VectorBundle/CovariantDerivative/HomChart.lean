@@ -9,10 +9,10 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Topology.VectorBundle.Hom
@@ -255,9 +255,10 @@ that `ê y' = (D y').symm.arrowCongr (e y')` sends `B` to `e y' ∘ B ∘ dψ⁻
 Suppose that at `y` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
 reading `w y' = dψ (W (ψ⁻¹ y'))` on `U` is differentiable at `y`, and the connection `cov` on `V`
 reads as `d + A` on sections whose reading `y' ↦ e y' (τ (ψ⁻¹ y'))` on `U` is differentiable
-at `y`. Suppose also that the gauge `y' ↦ e y' ∘ Φ⁻¹_{ψ⁻¹ y'}` of `e` against some trivialization
-`Φ` in the atlas of `V`, with `ψ⁻¹ y` in its base set, is differentiable at `y`. Then the
-connection `covT.hom cov` on `x ↦ T_xM →L V_x` reads at `y` as `d + Ā` in `ê`, where
+at `y` (`CovariantDerivative.IsConnectionFieldAt`). Suppose also that the gauge
+`y' ↦ e y' ∘ Φ⁻¹_{ψ⁻¹ y'}` of `e` against some trivialization `Φ` in the atlas of `V`,
+with `ψ⁻¹ y` in its base set, is differentiable at `y`. Then the connection `covT.hom cov`
+on `x ↦ T_xM →L V_x` reads at `y` as `d + Ā` in `ê`, where
 `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`: for a section `B` whose reading
 `g y' = ê y' (B (ψ⁻¹ y'))` on `U` is differentiable at `y`,
 
@@ -278,10 +279,7 @@ theorem arrowCongr_hom_mfderiv_symm_apply
       DifferentiableAt ℝ w y → ∀ v : E',
       covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
         mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
-    (hcov : ∀ {τ : Π x : M, V x} {g : E' → F},
-      (∀ y' ∈ U, g y' = e y' (τ (ψ.symm y'))) →
-      DifferentiableAt ℝ g y → ∀ v : E',
-      e y (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) = fderiv ℝ g y v + A y v (g y))
+    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y)
     {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
     (hg : ∀ y' ∈ U, g y' = (D y').symm.arrowCongr (e y') (B (ψ.symm y')))
     (hgy : DifferentiableAt ℝ g y) (v : E') :
@@ -318,8 +316,14 @@ theorem arrowCongr_hom_mfderiv_symm_apply
   have h := hom_apply covT cov hB (hX w) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)
   rw [hXy w y hy] at h
   simp only [ContinuousLinearEquiv.arrowCongr_apply, ContinuousLinearEquiv.symm_symm]
-  rw [h, map_sub, hcov (g := fun y' ↦ g y' w) (fun y' hy' ↦ by rw [hgB y' hy', hXy w y' hy'])
-      (hgy.clm_apply (differentiableAt_const w)) v,
+  have hA := hcov.apply_eq (τ := fun x ↦ B x (mpullback I 𝓘(ℝ, E') ψ (fun _ ↦ w) x))
+    (g := fun y' ↦ g y' w)
+    (fun y' hy' ↦ by
+      simp only [ContinuousLinearEquiv.coe_coe]
+      rw [hgB y' hy', hXy w y' hy'])
+    (hgy.clm_apply (differentiableAt_const w)) v
+  simp only [ContinuousLinearEquiv.coe_coe] at hA
+  rw [h, map_sub, hA,
     apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hcovT, ← hgB' y hy,
     fderiv_clm_apply hgy (differentiableAt_const w)]
   simp [add_sub_assoc]
