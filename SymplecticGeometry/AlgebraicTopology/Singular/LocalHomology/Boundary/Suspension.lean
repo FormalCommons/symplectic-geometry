@@ -222,7 +222,8 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] {S : Set X} {c : ↥Sᶜ ×
 include hc
 
 /-- **The local image of a boundary at a collared point, on a cross product with the depth
-direction.** Let `c` be a collar of the complement `∂X = X ∖ S` and `z ∈ ∂X`. Let
+direction.** Let `c` be a collar of the complement `∂X = X ∖ S` of a subset of a Hausdorff space,
+and `z ∈ ∂X`. Let
 `a ∈ H_k(∂X, ∂X ∖ {z})` and `τ` a path in `[0, 1)` with `τ 0 < 1 / 2 < τ 1`. If the image of
 `γ ∈ H_{k+1}(X, ∂X)` in the local homology of `X` at `c (z, 1 / 2)` is the image under `c` of the
 local cross product `a × [τ]`, then the image of the boundary `∂γ ∈ H_k(∂X)` in the local
