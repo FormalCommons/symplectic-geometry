@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import TauCeti.Analysis.Normed.Operator.Trilinear
 
 /-!
 # The model connection and the `∂̄` and `∂` operators on `StdSpace ι`
@@ -17,11 +18,11 @@ For a complex function `f` on `StdSpace ι`, this file defines the formula by wh
 unitary charts read the connection on the powers of a prequantum line bundle, and the `∂̄` and `∂`
 operators built from it and from `df`, for a field `J` of real-linear endomorphisms of `StdSpace ι`:
 
-* `SymplecticGeometry.modelConnection f z`: the real-linear map
-  `v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`; it is `df_z + A₀(z)(·)(f z)`
-  for the model connection field `SymplecticGeometry.modelConnectionField`,
-  `A₀(z)(v)(w) = -(ω₀(z, v) / 2) • (i w)`
-  (`SymplecticGeometry.modelConnection_apply_eq_fderiv_add`);
+* `SymplecticGeometry.modelConnectionField`: the model connection field
+  `A₀(z)(v)(w) = -(ω₀(z, v) / 2) • (i w)`, with `ω₀ = stdForm ι`, which is linear and hence
+  smooth in `z` (`SymplecticGeometry.contDiff_modelConnectionField`);
+* `SymplecticGeometry.modelConnection f z`: the real-linear map `df_z + A₀(z)(·)(f z)`, that is
+  `v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))` (`SymplecticGeometry.modelConnection_apply`);
 * `SymplecticGeometry.flatDbarWith J f z`: Tau Ceti's complex-antilinear part
   `TauCeti.complexAntilinearPart` of `df_z`, for `J z` on `StdSpace ι` and multiplication by `i`
   on `ℂ`, that is `v ↦ ½ (df_z v + i df_z (J z v))`;
@@ -140,61 +141,34 @@ public section
 open TauCeti ContinuousLinearMap
 open scoped Topology
 
+attribute [local instance] TauCeti.instNormedAddCommGroupBilinOp TauCeti.instNormedSpaceBilinOp
+
 namespace SymplecticGeometry
 
 variable {ι : Type*} [Fintype ι]
 
 /-! ### The model connection -/
 
-/-- The **model connection** of a complex function `f` on `StdSpace ι` at `z`: the real-linear map
-`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. It is `df_z + A₀(z)(·)(f(z))`
-for the model connection field `A₀ = SymplecticGeometry.modelConnectionField`
-(`SymplecticGeometry.modelConnection_apply_eq_fderiv_add`). -/
-noncomputable def modelConnection (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
-  fderiv ℝ f z -
-    ((2⁻¹ : ℝ) • LinearMap.toContinuousLinearMap ((stdForm ι).toBilinForm z)).smulRight
-      (Complex.I * f z)
-
-theorem modelConnection_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
-    modelConnection f z = fderiv ℝ f z -
-      ((2⁻¹ : ℝ) • LinearMap.toContinuousLinearMap ((stdForm ι).toBilinForm z)).smulRight
-        (Complex.I * f z) :=
-  (rfl)
-
-theorem modelConnection_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
-    modelConnection f z v = fderiv ℝ f z v - (2⁻¹ * stdForm ι z v : ℝ) • (Complex.I * f z) := by
-  rw [modelConnection_def, sub_apply, smulRight_apply, smul_apply,
-    LinearMap.coe_toContinuousLinearMap', smul_eq_mul]
-
-/-- The model connection as a function of the point:
-`w ↦ df_w - R (ω₀(w, ·) / 2) (i f(w))`, for `R = ContinuousLinearMap.smulRightL`, a continuous
-bilinear map. -/
-theorem modelConnection_eq (f : StdSpace ι → ℂ) :
-    modelConnection f = fun w ↦ fderiv ℝ f w -
-      smulRightL ℝ ℝ ℝ (StdSpace ι) ℂ
-        ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap w) (Complex.I * f w) := by
-  funext w
-  ext v
-  rw [modelConnection_apply]
-  simp only [sub_apply, smulRightL_apply_apply, smulRight_apply, smul_apply,
-    LinearMap.toContinuousBilinearMap_apply, smul_eq_mul]
-
 /-- The **model connection field** `A₀(z)(v)(w) = -(ω₀(z, v) / 2) i w` on `StdSpace ι`, with
 `ω₀ = stdForm ι`: the connection form of the model connection
 `SymplecticGeometry.modelConnection`, as a field of real-bilinear maps. -/
 noncomputable def modelConnectionField (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ →L[ℝ] ℂ :=
-  ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
-    (-(Complex.I • ContinuousLinearMap.id ℝ ℂ))
+  (((smulRightL ℝ ℝ ℝ (StdSpace ι) (ℂ →L[ℝ] ℂ)).flip
+    (-(Complex.I • ContinuousLinearMap.id ℝ ℂ))).comp
+      ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap)) z
 
+/-- The body of `SymplecticGeometry.modelConnectionField`: a continuous linear map of the point,
+`z ↦ R (ω₀(z, ·) / 2) (-i)`, for `R = ContinuousLinearMap.smulRightL`. -/
 theorem modelConnectionField_def (z : StdSpace ι) :
     modelConnectionField z =
-      ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
-        (-(Complex.I • ContinuousLinearMap.id ℝ ℂ)) :=
+      (((smulRightL ℝ ℝ ℝ (StdSpace ι) (ℂ →L[ℝ] ℂ)).flip
+        (-(Complex.I • ContinuousLinearMap.id ℝ ℂ))).comp
+          ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap)) z :=
   (rfl)
 
 theorem modelConnectionField_apply (z v : StdSpace ι) (w : ℂ) :
     modelConnectionField z v w = -((2⁻¹ * stdForm ι z v : ℝ) • (Complex.I * w)) := by
-  simp [modelConnectionField_def, smul_eq_mul]
+  simp [modelConnectionField_def, mul_assoc]
 
 /-- The model connection field is complex-linear in its last argument. -/
 theorem modelConnectionField_apply_mul (z v : StdSpace ι) (c w : ℂ) :
@@ -202,16 +176,32 @@ theorem modelConnectionField_apply_mul (z v : StdSpace ι) (c w : ℂ) :
   simp only [modelConnectionField_apply, Complex.real_smul]
   ring
 
-/-- The model connection field is smooth: it is linear in the point. -/
+/-- The model connection field is smooth, since it is linear in the point. -/
 theorem contDiff_modelConnectionField {n : WithTop ℕ∞} :
     ContDiff ℝ n (modelConnectionField (ι := ι)) := by
-  rw [show modelConnectionField (ι := ι) = _ from funext modelConnectionField_def]
-  fun_prop
+  rw [funext modelConnectionField_def]
+  exact ContinuousLinearMap.contDiff _
+
+/-- The **model connection** of a complex function `f` on `StdSpace ι` at `z`: the real-linear map
+`df_z + A₀(z)(·)(f(z))`, for the model connection field
+`A₀ = SymplecticGeometry.modelConnectionField`, that is
+`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`
+(`SymplecticGeometry.modelConnection_apply`). -/
+noncomputable def modelConnection (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
+  fderiv ℝ f z + (modelConnectionField z).flip (f z)
+
+theorem modelConnection_def (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelConnection f z = fderiv ℝ f z + (modelConnectionField z).flip (f z) :=
+  (rfl)
 
 /-- The model connection is `d + A₀`. -/
 theorem modelConnection_apply_eq_fderiv_add (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
     modelConnection f z v = fderiv ℝ f z v + modelConnectionField z v (f z) := by
-  rw [modelConnection_apply, modelConnectionField_apply, sub_eq_add_neg]
+  rw [modelConnection_def, add_apply, flip_apply]
+
+theorem modelConnection_apply (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelConnection f z v = fderiv ℝ f z v - (2⁻¹ * stdForm ι z v : ℝ) • (Complex.I * f z) := by
+  rw [modelConnection_apply_eq_fderiv_add, modelConnectionField_apply, sub_eq_add_neg]
 
 /-- The model connection is additive on functions differentiable at `z`. -/
 theorem modelConnection_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
@@ -272,12 +262,11 @@ theorem modelConnection_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace �
 /-- The model connection of `f` is `C^n` at a point where `f` is `C^(n + 1)`. -/
 theorem contDiffAt_modelConnection {n : ℕ∞} {f : StdSpace ι → ℂ} {z : StdSpace ι}
     (hf : ContDiffAt ℝ (n + 1) f z) : ContDiffAt ℝ n (modelConnection f) z := by
-  -- The connection term is linear in the point, through `ω₀`, times `i f`.
-  have hω : ContDiff ℝ n fun y : StdSpace ι ↦
-      (2⁻¹ : ℝ) • LinearMap.toContinuousLinearMap ((stdForm ι).toBilinForm y) :=
-    (stdForm ι).toBilinForm.toContinuousBilinearMap.contDiff.const_smul _
-  have h := (hf.fderiv_right le_rfl).sub
-    (hω.contDiffAt.smulRight ((contDiffAt_const (c := Complex.I)).mul (hf.of_le le_self_add)))
+  -- The connection term is the flip of the smooth field `A₀`, applied to `f`.
+  have hA : ContDiff ℝ n fun y : StdSpace ι ↦ (modelConnectionField y).flip := by
+    simpa only [Function.comp_def, coe_flipₗᵢ] using
+      (flipₗᵢ ℝ (StdSpace ι) ℂ ℂ).contDiff.comp (contDiff_modelConnectionField (ι := ι))
+  have h := (hf.fderiv_right le_rfl).add (hA.contDiffAt.clm_apply (hf.of_le le_self_add))
   exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ modelConnection_def ..)
 
 /-- **Jets of the model connection.** For every order `r` there is a constant `C ≥ 0` such that,
@@ -286,12 +275,11 @@ connection of `f` is at most `C * (1 + ‖z‖)` times the `(r + 1)`-jet norm of
 theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (f : StdSpace ι → ℂ) {z : StdSpace ι}, ContDiffAt ℝ (r + 1 : ℕ) f z →
       jetNormAt ℝ r (modelConnection f) z ≤ C * (1 + ‖z‖) * jetNormAt ℝ (r + 1) f z := by
-  set Ω : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℝ :=
-    (2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap
-  -- Instance search does not find the operator norm on this space of bilinear maps unaided.
-  let : NormedAddCommGroup (ℂ →L[ℝ] StdSpace ι →L[ℝ] ℂ) := ContinuousLinearMap.toNormedAddCommGroup
-  let : NormedSpace ℝ (ℂ →L[ℝ] StdSpace ι →L[ℝ] ℂ) := ContinuousLinearMap.toNormedSpace
-  set R := smulRightL ℝ ℝ ℝ (StdSpace ι) ℂ
+  -- The field `A₀` is a continuous linear map `Ω` of the point.
+  obtain ⟨Ω, hΩA⟩ : ∃ Ω : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ →L[ℝ] ℂ,
+      modelConnectionField = ⇑Ω := ⟨_, funext modelConnectionField_def⟩
+  set R : (StdSpace ι →L[ℝ] ℂ →L[ℝ] ℂ) →L[ℝ] ℂ →L[ℝ] StdSpace ι →L[ℝ] ℂ :=
+    (flipₗᵢ ℝ (StdSpace ι) ℂ ℂ).toContinuousLinearEquiv.toContinuousLinearMap
   refine ⟨1 + 2 ^ r * ‖R‖ * ‖Ω‖, by positivity, fun g z hs ↦ ?_⟩
   set J1 := jetNormAt ℝ (r + 1) g z
   have hJ1 : 0 ≤ J1 := jetNormAt_nonneg _ _ _
@@ -300,23 +288,22 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
     have := jetNormAt_continuousLinearMap_le Ω r z
     have := Ω.le_opNorm z
     nlinarith [norm_nonneg Ω]
-  have hIg : jetNormAt ℝ r (fun w ↦ Complex.I * g w) z ≤ J1 := by
-    have : jetNormAt ℝ r (Complex.I • g) z = jetNormAt ℝ r g z := by simp
-    exact this.le.trans (jetNormAt_mono g z (Nat.le_succ r))
-  have hIc : ContDiffAt ℝ r (fun w ↦ Complex.I * g w) z :=
-    (contDiffAt_const (c := Complex.I)).mul (hs.of_le (by exact_mod_cast Nat.le_succ r))
-  have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
+  have hg : jetNormAt ℝ r g z ≤ J1 := jetNormAt_mono g z (Nat.le_succ r)
+  have hgc : ContDiffAt ℝ r g z := hs.of_le (by exact_mod_cast Nat.le_succ r)
+  have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hgc
   have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 := jetNormAt_fderiv_le r g z
-  have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
+  have hL : modelConnection g = fderiv ℝ g + fun w ↦ R (Ω w) (g w) := by
     funext w
-    simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
+    rw [modelConnection_def, hΩA, Pi.add_apply]
+    simp only [R, LinearIsometryEquiv.coe_toContinuousLinearEquiv, ContinuousLinearEquiv.coe_coe,
+      coe_flipₗᵢ]
   rw [hL]
-  refine (jetNormAt_sub_le (hs'.fderiv_right le_rfl)
-    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc)).trans ?_
+  refine (jetNormAt_add_le (hs'.fderiv_right le_rfl)
+    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hgc)).trans ?_
   have : 0 ≤ ‖R‖ := ContinuousLinearMap.opNorm_nonneg R
   have : 0 ≤ ‖Ω‖ := Ω.opNorm_nonneg
   have : 0 ≤ jetNormAt ℝ r Ω z := jetNormAt_nonneg _ _ _
-  have : 0 ≤ jetNormAt ℝ r (fun w ↦ Complex.I * g w) z := jetNormAt_nonneg _ _ _
+  have : 0 ≤ jetNormAt ℝ r g z := jetNormAt_nonneg _ _ _
   calc _ ≤ J1 + 2 ^ r * ‖R‖ * (‖Ω‖ * (1 + ‖z‖)) * J1 := by
         refine add_le_add hd (hRjet.trans ?_)
         gcongr
