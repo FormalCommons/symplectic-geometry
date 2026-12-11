@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Iterate
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -212,7 +213,6 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
       fderiv ℝ t z (u 0) (Fin.tail u) +
         iteratedConnectionFDeriv.connectionTerm ℝ E' F j (A z) (t z) u -
         iteratedConnectionFDeriv.christoffelTerm ℝ E' F j (Γ z) (t z) u := by
-  classical
   have hn0 : n ≠ 0 := (lt_of_lt_of_le (by norm_num) hn).ne'
   have hzt : z ∈ ψ.target := hUψ hz
   have hx₀ : ψ.symm z ∈ ψ.source := ψ.map_target hzt
@@ -226,30 +226,19 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
       rfl
   -- The sections `s k`, pullbacks by `ψ` of the constant fields `u (k + 1)`, read as them.
   set s : Fin j → Π x : M, TangentSpace I x :=
-    fun k x ↦ (mfderiv I 𝓘(ℝ, E') ψ x).inverse (u k.succ) with hs_def
+    fun k ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y)
+  have hsy : ∀ k, ∀ y ∈ U, s k (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y (u k.succ) :=
+    fun k y hy ↦ ψ.mpullback_apply_symm hn0 _ (hUψ hy)
   have hsr : ∀ k, ∀ y ∈ U, u k.succ = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (s k (ψ.symm y)) :=
     fun k y hy ↦ by
-      simp only [hs_def]
-      exact ((ψ.isInvertible_mfderiv hn0 (x := ψ.symm y)
-        (ψ.map_target (hUψ hy))).self_apply_inverse _).symm
-  have hsy : ∀ k, ∀ y ∈ U, s k (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y (u k.succ) := by
-    intro k y hy
-    have hinv := ψ.isInvertible_mfderiv hn0 (x := ψ.symm y) (ψ.map_target (hUψ hy))
-    refine (hinv.inverse_apply_self _).symm.trans (Eq.trans ?_ (hinv.inverse_apply_self _))
-    exact congrArg _ ((hsr k y hy).symm.trans
-      (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy) _).symm)
-  have hs : ∀ k, MDiffAt (T% (s k)) (ψ.symm z) := fun k ↦ by
-    have hsk : s k = mpullback I 𝓘(ℝ, E') ψ fun y : E' ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y) :=
-      funext fun x ↦ by
-        simp only [hs_def]
-        exact (mpullback_apply (I := I) (I' := 𝓘(ℝ, E')) (f := ψ) (x := x)
-          (V := fun y : E' ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y))).symm
-    rw [hsk]
-    refine MDifferentiableAt.mpullback_vectorField ?_
+      rw [hsy k y hy]
+      -- `rw` cannot use the lemma: its vector lies in `TangentSpace 𝓘(ℝ, E') y`, not `E'`.
+      exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy) _).symm
+  have hs : ∀ k, MDiffAt (T% (s k)) (ψ.symm z) := fun k ↦
+    MDifferentiableAt.mpullback_vectorField
+      (TauCeti.mdifferentiableAt_vectorSpace_iff_differentiableAt.2 (differentiableAt_const _))
       ((ψ.contMDiffOn _ hx₀).contMDiffAt (ψ.open_source.mem_nhds hx₀))
       (ψ.isInvertible_mfderiv hn0 hx₀) hn
-    exact TauCeti.mdifferentiableAt_vectorSpace_iff_differentiableAt.2
-      (differentiableAt_const _)
   have hT := ψ.mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm hn Φ hzt
     hzΦ (htz.congr_of_eventuallyEq (Filter.eventually_of_mem (hU.mem_nhds hz)
       fun y hy ↦ (ht y hy).symm))
