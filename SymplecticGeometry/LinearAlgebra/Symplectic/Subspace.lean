@@ -43,6 +43,8 @@ subspace `W`, this file adds to Tau Ceti's theory of the symplectic complement `
   subspaces of `ω` onto those of `ω'` (for `c = -1`: an anti-symplectic map);
 * `TauCeti.SymplecticForm.isIsotropic_inf_orthogonal`: the radical `W ∩ W^ω` of a subspace is
   isotropic;
+* `TauCeti.SymplecticForm.IsIsotropic.inf_orthogonal_eq`: an isotropic subspace is its own
+  radical;
 * `TauCeti.SymplecticForm.isSymplectic_left_of_isCompl`,
   `TauCeti.SymplecticForm.isSymplectic_right_of_isCompl` and
   `TauCeti.SymplecticForm.orthogonal_eq_of_isCompl`: if `V = H ⊕ L` with `H` and `L` orthogonal
@@ -181,6 +183,10 @@ theorem isLagrangian_map_iff_of_apply_eq_mul {W : Type*} [AddCommGroup W] [Modul
 theorem isIsotropic_inf_orthogonal (W : Submodule ℝ V) :
     ω.IsIsotropic (W ⊓ ω.orthogonal W) :=
   isIsotropic_iff.2 fun _ hv _ hw => mem_orthogonal_iff.1 hw.2 _ hv.1
+
+/-- An isotropic subspace is its own radical: `W ∩ W^ω = W`. -/
+theorem IsIsotropic.inf_orthogonal_eq (h : ω.IsIsotropic L) : L ⊓ ω.orthogonal L = L :=
+  inf_eq_left.2 (isIsotropic_iff_le.1 h)
 
 section IsCompl
 

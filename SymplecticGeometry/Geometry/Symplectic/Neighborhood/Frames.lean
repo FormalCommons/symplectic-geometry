@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Extension
+public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
+import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -98,6 +100,16 @@ maps, with its smoothness `hf` and the injectivity `hinj` of its derivatives.
 * `IsNondegenerate.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`:
   frames of the symplectic complements `W^ω` of the tangent images, of size `dim M - dim Q`,
   with no hypothesis on the kernels of `f^* σ`.
+
+For an isotropic map (`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap`), `K = W`, so the
+kernels of `f^* σ` all have dimension `dim Q` and the hypothesis on them can be dropped. The
+lemmas of the namespace `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap` state this case:
+
+* `IsIsotropicMap.hasLocalContMDiffSubbundleFrames_map_range_mfderiv`: frames of `J W`.
+* `IsIsotropicMap.contMDiff_totalSpace_projection_orthogonal_range_mfderiv`,
+  `IsIsotropicMap.contMDiff_totalSpace_projection_normalComplement`: the projections onto `W^ω`
+  along `J W`, and onto `E` along `W ⊕ J W`, are smooth. So `J W` is a smooth complement of
+  `W^ω` in `f *ᵖ TM`, and `E` one of `W` in `W^ω`.
 
 ## References
 
@@ -473,6 +485,73 @@ theorem contMDiff_totalSpace_projection_radical (hc : σ.Compatible Jc)
         (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm _
 
 end Compatible
+
+namespace IsNondegenerate.IsIsotropicMap
+
+variable {hσ : σ.IsNondegenerate}
+
+omit [FiniteDimensional ℝ E] in
+/-- **Frames of `J W`.** For a smooth isotropic map `f` with injective derivatives and a
+compatible `J`, the images `J W` of the tangent images `W = df_q(T_q Q)` have `C^∞` local
+frames of size `dim Q` in the pull-back `f *ᵖ TM`. -/
+theorem hasLocalContMDiffSubbundleFrames_map_range_mfderiv (h : hσ.IsIsotropicMap J f)
+    (hc : σ.Compatible Jc) (hf : ContMDiff J I ∞ f)
+    (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
+    HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E'))
+      (E := (f : Q → M) *ᵖ (TangentSpace I))
+      fun q ↦ (mfderiv J I f q).range.map (Jc.almostComplexStructureAt (f q)).toLinearMap := by
+  have hfun := funext fun q ↦ congrArg
+    (Submodule.map (Jc.almostComplexStructureAt (f q)).toLinearMap)
+    (h.range_mfderiv_inf_orthogonal q)
+  exact hfun ▸ hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_map_radical hf hinj
+    (h.finrank_ker_bilinFormAt_mpullback hf)
+
+/-- **The projection onto `W^ω` along `J W` is smooth.** For a smooth isotropic map `f` with
+injective derivatives and a compatible `J`, the image `J W` of each tangent image
+`W = df_q(T_q Q)` is a complement of its symplectic complement `W^ω`
+(`TauCeti.SymplecticForm.Compatible.isCompl_orthogonal_map_of_isIsotropic`), and the
+projection of the pull-back `f *ᵖ TM` onto the `W^ω` along the `J W` is a smooth map from the
+total space of `f *ᵖ TM` to itself. -/
+theorem contMDiff_totalSpace_projection_orthogonal_range_mfderiv (h : hσ.IsIsotropicMap J f)
+    (hc : σ.Compatible Jc) (hf : ContMDiff J I ∞ f)
+    (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
+    ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
+      (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
+        (⟨w.proj, ((hσ.symplecticFormAt (f w.proj)).orthogonal
+          (mfderiv J I f w.proj).range).projection _
+          ((hc.compatibleAt (f w.proj)).isCompl_orthogonal_map_of_isIsotropic
+            (isIsotropicMap_iff_forall.1 h w.proj)) w.snd⟩ :
+          TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
+  have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  exact (hσ.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf hinj)
+    |>.contMDiff_totalSpace_projection_of_isCompl
+      (h.hasLocalContMDiffSubbundleFrames_map_range_mfderiv hc hf hinj) fun q ↦
+        (hc.compatibleAt (f q)).isCompl_orthogonal_map_of_isIsotropic
+          (isIsotropicMap_iff_forall.1 h q)
+
+/-- **The projection onto the normal complement along `W ⊕ J W` is smooth.** For a smooth
+isotropic map `f` with injective derivatives and a compatible `J`, the pull-back `f *ᵖ TM` splits
+as `(W ⊕ J W) ⊕ E` for the tangent images `W = df_q(T_q Q)` and their normal complements `E`
+(`TauCeti.SymplecticForm.Compatible.isCompl_sup_map_normalComplement_of_isIsotropic`), and the
+projection onto the `E` along the `W ⊕ J W` is a smooth map from the total space of `f *ᵖ TM` to
+itself. On `W^ω` its kernel is `W`
+(`TauCeti.SymplecticForm.Compatible.projection_normalComplement_eq_zero_iff_of_isIsotropic`). -/
+theorem contMDiff_totalSpace_projection_normalComplement (h : hσ.IsIsotropicMap J f)
+    (hc : σ.Compatible Jc) (hf : ContMDiff J I ∞ f)
+    (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
+    ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
+      (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
+        (⟨w.proj, ((hσ.symplecticFormAt (f w.proj)).normalComplement
+          (Jc.almostComplexStructureAt (f w.proj)) (mfderiv J I f w.proj).range).projection _
+          ((hc.compatibleAt (f w.proj)).isCompl_sup_map_normalComplement_of_isIsotropic
+            (isIsotropicMap_iff_forall.1 h w.proj)).symm w.snd⟩ :
+          TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
+  refine (hc.contMDiff_totalSpace_projection_normalComplement hf hinj
+    (h.finrank_ker_bilinFormAt_mpullback hf)).congr fun w ↦ ?_
+  simp_rw [h.range_mfderiv_inf_orthogonal]
+
+end IsNondegenerate.IsIsotropicMap
 
 end TauCeti.SmoothTwoForm
 

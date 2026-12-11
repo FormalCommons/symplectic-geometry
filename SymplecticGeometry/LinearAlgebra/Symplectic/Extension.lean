@@ -61,6 +61,14 @@ submanifold needs.
   `W^ω ⧸ K`.
 * `TauCeti.SymplecticForm.Compatible.isSymplectomorphism_normalComplementEquiv`: the map
   `E ≃ W^ω ⧸ K` carries the restriction of `ω` to `E` to the reduced form.
+* `TauCeti.SymplecticForm.Compatible.projection_normalComplement_eq_zero_iff`: on `W^ω`, the
+  projection onto `E` along `W ⊕ J K` vanishes exactly on `K`.
+* `TauCeti.SymplecticForm.Compatible.sup_normalComplement_of_isIsotropic`,
+  `TauCeti.SymplecticForm.Compatible.isCompl_orthogonal_map_of_isIsotropic`,
+  `TauCeti.SymplecticForm.Compatible.isCompl_sup_map_normalComplement_of_isIsotropic`,
+  `TauCeti.SymplecticForm.Compatible.projection_normalComplement_eq_zero_iff_of_isIsotropic`:
+  for isotropic `W`, `W^ω = W ⊕ E`, `V = W^ω ⊕ J W = (W ⊕ J W) ⊕ E`, and the projection onto
+  `E` along `W ⊕ J W` has kernel `W` on `W^ω`.
 * `TauCeti.SymplecticForm.Compatible.isSymplectomorphism_extendAlong`,
   `TauCeti.SymplecticForm.Compatible.extendAlong_apply_coe`,
   `TauCeti.SymplecticForm.Compatible.extendAlong_sub_mem`.
@@ -299,6 +307,44 @@ theorem Compatible.isSymplectomorphism_normalComplementEquiv [FiniteDimensional 
     IsSymplectomorphism (ω.restrict _ hJ.isSymplectic_normalComplement.nondegenerate_restrict)
       (ω.reduction (ω.orthogonal W)) (hJ.normalComplementEquiv W) :=
   isSymplectomorphism_reducedSpaceEquivOfSlice ..
+
+/-- A vector `v` of `W^ω` projects to `0` in the normal complement `E` along `W ⊕ J K` exactly
+when `v` lies in the radical `K = W ∩ W^ω`. -/
+theorem Compatible.projection_normalComplement_eq_zero_iff [FiniteDimensional ℝ V]
+    (hv : v ∈ ω.orthogonal W) :
+    (ω.normalComplement J W).projection _ hJ.isCompl_sup_map_normalComplement.symm v = 0 ↔
+      v ∈ W ⊓ ω.orthogonal W := by
+  rw [Submodule.projection_apply_eq_zero_iff]
+  exact ⟨fun hv' ↦ ⟨hJ.orthogonal_inf_sup_map_le ⟨hv, hv'⟩, hv⟩,
+    fun hv' ↦ Submodule.mem_sup_left hv'.1⟩
+
+/-- For an isotropic subspace `W`, `W^ω = W ⊕ E`: the radical of `W` is `W` itself. -/
+theorem Compatible.sup_normalComplement_of_isIsotropic [FiniteDimensional ℝ V]
+    (hW : ω.IsIsotropic W) : W ⊔ ω.normalComplement J W = ω.orthogonal W := by
+  simpa only [hW.inf_orthogonal_eq] using hJ.inf_sup_normalComplement (W := W)
+
+/-- For an isotropic subspace `W`, the image `J W` is a complement of `W^ω`. -/
+theorem Compatible.isCompl_orthogonal_map_of_isIsotropic [FiniteDimensional ℝ V]
+    (hW : ω.IsIsotropic W) : IsCompl (ω.orthogonal W) (W.map J.toLinearMap) := by
+  have h := hJ.isCompl_map_self_sup_normalComplement (W := W)
+  rw [hW.inf_orthogonal_eq, hJ.sup_normalComplement_of_isIsotropic hW] at h
+  exact h.symm
+
+/-- For an isotropic subspace `W`, `V = (W ⊕ J W) ⊕ E`. -/
+theorem Compatible.isCompl_sup_map_normalComplement_of_isIsotropic [FiniteDimensional ℝ V]
+    (hW : ω.IsIsotropic W) : IsCompl (W ⊔ W.map J.toLinearMap) (ω.normalComplement J W) := by
+  simpa only [hW.inf_orthogonal_eq] using hJ.isCompl_sup_map_normalComplement (W := W)
+
+/-- For an isotropic subspace `W`, a vector `v` of `W^ω` projects to `0` in the normal complement
+`E` along `W ⊕ J W` exactly when `v ∈ W`. So the projection onto `E` induces a well-defined map
+on `W^ω ⧸ W`. -/
+theorem Compatible.projection_normalComplement_eq_zero_iff_of_isIsotropic [FiniteDimensional ℝ V]
+    (hW : ω.IsIsotropic W) (hv : v ∈ ω.orthogonal W) :
+    (ω.normalComplement J W).projection _
+        (hJ.isCompl_sup_map_normalComplement_of_isIsotropic hW).symm v = 0 ↔ v ∈ W := by
+  have h := hJ.projection_normalComplement_eq_zero_iff hv
+  simp only [hW.inf_orthogonal_eq] at h
+  exact h
 
 end Pieces
 
