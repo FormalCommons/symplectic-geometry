@@ -223,7 +223,7 @@ namespace SymplecticGeometry
 /-- `𝕃 k` is Tau Ceti's line `TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ k)` of the
 character `z ↦ zᵏ` of the circle, the weight `k` being cast to `ℤ`. Being a `notation3`,
 it is also printed: goals and messages show `𝕃 k` for `k : ℤ`, and `𝕃 ↑k` for `k : ℕ`. -/
-scoped notation3:max "𝕃 " k:max =>
+scoped notation3 "𝕃 " k:max =>
   TauCeti.CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))
 
 end SymplecticGeometry
