@@ -1306,12 +1306,9 @@ theorem exists_diffeomorph_prod_iff_even_chernNumber :
     have := Int.even_iff.1 h
     unfold Int.ModEq
     omega
-  obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
-    (associatedSphereBundle_iso_of_chernNumber_modEq h0)
   obtain ⟨Φ₀, hΦ₀⟩ := exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero S
-  refine ⟨Ψ.trans Φ₀.symm, fun y ↦ ?_⟩
-  rw [Diffeomorph.coe_trans, Function.comp_apply, ← hΦ₀, Diffeomorph.apply_symm_apply]
-  exact ManifoldTotalSpace.isOverBase_iff.1 hΨ y
+  exact ((associatedSphereBundle_iso_of_chernNumber_modEq h0).exists_diffeomorph_iff
+    Prod.fst).2 ⟨Φ₀.symm, fun y ↦ by rw [← hΦ₀, Diffeomorph.apply_symm_apply]⟩
 
 variable {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
   {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} [IM.Boundaryless]

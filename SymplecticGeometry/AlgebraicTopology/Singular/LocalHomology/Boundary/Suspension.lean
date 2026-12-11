@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Connecting
 
 /-!
-# The collar segment triple on a local cross product with the depth direction
+# The collar suspension of a local cross product with the depth direction
 
 Let `c : D × [0, 1) → X` be a collar of a subset `D` of a space `X`, `z ∈ D`, `p = c (z, 1 / 2)`
 and `σ = c ({z} × [0, 1 / 2])` (`TauCeti.IsCollar.collarSegment`). This file computes the
@@ -30,12 +30,24 @@ connecting morphism and the computation in the product
 `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_lt` of `Boundary/Triple.lean`, the
 first slice induces zero and the second induces the same map as `ψ`.
 
+When `D = ∂X = X ∖ S` is the complement of a subset, the connecting morphism of `(X, ∂X)` at `z`,
+read through `ψ`, is that of the triple
+(`TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ_comp_collarSegmentTripleInnerMap`).
+Since `ψ` induces isomorphisms, a class `γ ∈ H_{k+1}(X, ∂X)` whose image in the local homology at
+`p` is `c_* (a × [τ])` has boundary with image `(-1) ^ (k + 1) • a` in the local homology of `∂X`
+at `z`. By Tau Ceti's `TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ`, this is also
+the value of Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` on
+`c_* (a × [τ])`. The suspension is computed here only on images of such classes `γ`: outside its
+own file Tau Ceti describes it only through that lemma, which concerns restrictions of classes of
+`H_{k+1}(X, ∂X)`.
+
 The generator of the depth direction is the path class `[τ]`, as in
 `TauCeti.SmoothCollar.localHomologyMap_localHomologyCross_pathPairHom`. Tau Ceti's local
 orientation of the depth coordinate is `-[τ]`
 (`TauCeti.coe_localOrientationOfCoordinate_eq_neg_pathPairHom`), so with that generator the sign
 is `(-1) ^ k`. For `k = 0` the sign `-1` is that of Tau Ceti's degree-zero computation
-`TauCeti.IsCollar.cubeRelClass_pathPairHom_localHomologySuccIso_hom`.
+`TauCeti.IsCollar.cubeRelClass_pathPairHom_localHomologySuccIso_hom`; this agreement is not
+checked in Lean.
 
 ## Main definitions
 
@@ -47,6 +59,11 @@ is `(-1) ^ k`. For `k = 0` the sign `-1` is that of Tau Ceti's degree-zero compu
   product followed by the collar is the slice of the collar.
 * `TauCeti.IsCollar.singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt`: the
   connecting morphism of the triple on `c_* (a × [τ])` is `(-1) ^ (k + 1) • ψ_* a`.
+* `TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt`:
+  if `γ ∈ H_{k+1}(X, ∂X)` restricts at `p` to `c_* (a × [τ])`, then `∂γ` has image
+  `(-1) ^ (k + 1) • a` at `z`.
+* `TauCeti.IsCollar.localHomologySuccIso_hom_localHomologyCrossAt`: under the same hypothesis, the
+  collar suspension sends `c_* (a × [τ])` to `(-1) ^ (k + 1) • a`.
 
 ## Implementation notes
 
@@ -197,6 +214,104 @@ theorem singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt (k :
   simp
 
 end Slice
+
+section Complement
+
+variable {X : Type} [TopologicalSpace X] [T2Space X] {S : Set X} {c : ↥Sᶜ × Ico (0 : ℝ) 1 → X}
+  (hc : IsCollar (Subtype.val : ↥Sᶜ → X) c) (z : ↥Sᶜ)
+include hc
+
+/-- **The local image of a boundary at a collared point, on a cross product with the depth
+direction.** Let `c` be a collar of the complement `∂X = X ∖ S` of a subset of a Hausdorff space,
+and `z ∈ ∂X`. Let
+`a ∈ H_k(∂X, ∂X ∖ {z})` and `τ` a path in `[0, 1)` with `τ 0 < 1 / 2 < τ 1`. If the image of
+`γ ∈ H_{k+1}(X, ∂X)` in the local homology of `X` at `c (z, 1 / 2)` is the image under `c` of the
+local cross product `a × [τ]`, then the image of the boundary `∂γ ∈ H_k(∂X)` in the local
+homology of `∂X` at `z` is `(-1) ^ (k + 1) • a`. -/
+theorem singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt (k : ℕ)
+    (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
+    (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) k)
+    (γ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) S (k + 1))
+    (hγ : localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (singleton_subset_iff.2 (notMem_compl_iff.1 (hc.apply_half_notMem z))) (k + 1) γ =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (X := TopCat.of (↥Sᶜ × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
+          (B := ({(z, CollarModel.half)}ᶜ : Set (↥Sᶜ × Ico (0 : ℝ) 1)))
+          (B' := {c (z, CollarModel.half)}ᶜ)
+          (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
+          (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1)
+        (localHomologyCrossAt z CollarModel.half k 1 (k + 1) rfl (a ⊗ₜ
+          TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
+              (B := {CollarModel.half}ᶜ) τ
+              (mem_compl_singleton_iff.2
+                fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
+              (mem_compl_singleton_iff.2
+                fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1)))) :
+    singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) z k
+        ((TopPair.ofSubset (X := TopCat.of X) Sᶜ).singularHomologyδ
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1) k rfl γ) =
+      (-1 : ℤ) ^ (k + 1) • a := by
+  have hψ := ConcreteCategory.congr_hom
+    (singularHomologyδ_comp_singularHomologyπ_comp_collarSegmentTripleInnerMap
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) hc z k) γ
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hψ
+  rw [hγ, singularHomologyδOfSubset_collarSegmentTriple_localHomologyCrossAt hc z k τ h₀ h₁ a,
+    ← map_zsmul] at hψ
+  refine (singularHomologyToLocalHomology_eq_singularHomologyπ _ z _).trans ?_
+  exact ((ModuleCat.mono_iff_injective _).1 inferInstance) hψ
+
+/-- **The collar suspension on a cross product with the depth direction.** Let `c` be a collar of
+the complement `∂X = X ∖ S` of a subset of a Hausdorff space, and `z ∈ ∂X`. Let
+`a ∈ H_k(∂X, ∂X ∖ {z})` and `τ` a path in `[0, 1)` with `τ 0 < 1 / 2 < τ 1`. If the image under
+`c` of the local cross product `a × [τ]` is the restriction to the local homology at
+`c (z, 1 / 2)` of some `γ ∈ H_{k+1}(X, ∂X)`, then the collar suspension
+`TauCeti.IsCollar.localHomologySuccIso` sends it to `(-1) ^ (k + 1) • a`. -/
+theorem localHomologySuccIso_hom_localHomologyCrossAt (k : ℕ)
+    (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
+    (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) k)
+    (γ : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) S (k + 1))
+    (hγ : localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (singleton_subset_iff.2 (notMem_compl_iff.1 (hc.apply_half_notMem z))) (k + 1) γ =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (X := TopCat.of (↥Sᶜ × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
+          (B := ({(z, CollarModel.half)}ᶜ : Set (↥Sᶜ × Ico (0 : ℝ) 1)))
+          (B' := {c (z, CollarModel.half)}ᶜ)
+          (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
+          (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1)
+        (localHomologyCrossAt z CollarModel.half k 1 (k + 1) rfl (a ⊗ₜ
+          TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
+              (B := {CollarModel.half}ᶜ) τ
+              (mem_compl_singleton_iff.2
+                fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
+              (mem_compl_singleton_iff.2
+                fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1)))) :
+    (hc.localHomologySuccIso (ModuleCat.of ℤ (ULift.{0} ℤ)) z k).hom
+        (TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (X := TopCat.of (↥Sᶜ × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
+            (B := ({(z, CollarModel.half)}ᶜ : Set (↥Sᶜ × Ico (0 : ℝ) 1)))
+            (B' := {c (z, CollarModel.half)}ᶜ)
+            (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
+            (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1)
+          (localHomologyCrossAt z CollarModel.half k 1 (k + 1) rfl (a ⊗ₜ
+            TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
+                (B := {CollarModel.half}ᶜ) τ
+                (mem_compl_singleton_iff.2
+                  fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
+                (mem_compl_singleton_iff.2
+                  fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
+              (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1)))) =
+      (-1 : ℤ) ^ (k + 1) • a := by
+  rw [← hγ, ← singularHomologyToLocalHomology_singularHomologyδ]
+  exact singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt hc z k τ h₀ h₁
+    a γ hγ
+
+end Complement
 
 end IsCollar
 

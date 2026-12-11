@@ -31,9 +31,11 @@ In complex dimension `n = 0` the hypersurface is a set of points of `ℂℙ¹`, 
 `ℂℙ¹`: the hypersurface has `d` points
 (`SymplecticGeometry.SmoothProjectiveHypersurface.card_eq`), it is discrete and finite, and its
 Euler characteristic is `d`
-(`SymplecticGeometry.SmoothProjectiveHypersurface.eulerChar_eq_of_dim_zero`). These are the case
-`n = 0` of the statements `⟨ι^* h ^ n, [X]⟩ = d` and `χ(X) = ⟨c_n(TX), [X]⟩` about the Chern classes
-of `X`, where the fundamental class of a zero-dimensional manifold is read as its count of points.
+(`SymplecticGeometry.SmoothProjectiveHypersurface.eulerChar_eq_of_dim_zero`). Each point has
+sign `+1` for the complex orientation in dimension zero, so the unit class pairs with the
+fundamental class to the number of points; this turns the two counts into the case `n = 0` of
+`⟨ι^* h ^ n, [X]⟩ = d` and `χ(X) = ⟨c_n(TX), [X]⟩`, which `Hypersurface/Degree.lean` and
+`Hypersurface/EulerCharacteristic.lean` state.
 
 ## Main results
 

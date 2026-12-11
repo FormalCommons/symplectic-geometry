@@ -37,9 +37,9 @@ The sections are built one pair at a time, by a symplectic version of the induct
 `Bundle.ContMDiffRiemannianMetric.exists_orthonormal_contMDiffSection_of_boundary_nonempty_of_le`
 (`Hermitian/Surface.lean`), itself adapted from Tau Ceti's
 `Bundle.ContMDiffRiemannianMetric.exists_orthonormal_contMDiffSection_of_finrank_lt`. Once `j`
-pairs `aᵢ`, `bᵢ` are chosen, their span `D` is a smooth subbundle on which `ω` is nondegenerate,
-so its `ω`-orthogonal is a smooth subbundle of rank `2 (k + r - j)`
-(`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`), at least `n + 2`. It has a smooth
+pairs `aᵢ`, `bᵢ` are chosen, their span `D` is a smooth subbundle that meets its `ω`-orthogonal
+only in `0`, so that orthogonal is a smooth subbundle of rank `2 (k + r - j)`, at least `n + 2`
+(`TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`). It has a smooth
 nowhere-zero section `u`
 (`SymplecticGeometry.exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty`). For a complex
 structure `J` compatible with `ω` (`ContMDiffTwoForm.IsNondegenerate.exists_compatible`),
@@ -129,7 +129,7 @@ private theorem hasLocalContMDiffSubbundleFrames_orthogonal_span_darboux {k : �
     TauCeti.hasLocalContMDiffSubbundleFrames_iff.2 fun x ↦ ⟨univ, isOpen_univ, mem_univ x, X,
       ⟨fun p ↦ (hX p).continuous.continuousOn, fun {y} _ ↦ Fintype.linearIndependent_iff.2
         fun g hg ↦ hzero y g fun j ↦ by simp [hg], fun _ ↦ rfl⟩, fun p ↦ (hX p).contMDiffOn⟩
-  -- `D` meets its `ω`-orthogonal only in `0`, so `ω` is nondegenerate on `D`.
+  -- `D` meets its `ω`-orthogonal only in `0`.
   have hdisj (x : M) : Disjoint (D x) ((ω.bilinFormAt x).orthogonal (D x)) := by
     refine Submodule.disjoint_def.2 fun s hs hs' ↦ ?_
     obtain ⟨g, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hs
@@ -137,12 +137,9 @@ private theorem hasLocalContMDiffSubbundleFrames_orthogonal_span_darboux {k : �
     have h := LinearMap.BilinForm.mem_orthogonal_iff.1 hs'
     simp [hzero x g fun j ↦ ⟨hrefl _ _ (h _ (hbD x j)), hrefl _ _ (h _ (haD x j))⟩]
   simp only [← orthogonal_flat]
-  refine hD.orthogonal ω.contMDiff_flat (fun x ↦ ?_) fun x ↦ ?_
-  · rw [hflat]
-    exact (ω.isAlt_bilinFormAt x).isRefl
-  · rw [hflat]
-    exact (ω.bilinFormAt x).nondegenerate_restrict_of_disjoint_orthogonal
-      (ω.isAlt_bilinFormAt x).isRefl (hdisj x)
+  refine hD.orthogonal_of_disjoint ω.contMDiff_flat fun x ↦ ?_
+  rw [hflat]
+  exact hdisj x
 
 omit [FiniteDimensional ℝ F] [ContMDiffVectorBundle n F V I] in
 /-- Let `aᵢ`, `bᵢ` be `Cⁿ` sections that satisfy the Darboux relations everywhere, `u` a

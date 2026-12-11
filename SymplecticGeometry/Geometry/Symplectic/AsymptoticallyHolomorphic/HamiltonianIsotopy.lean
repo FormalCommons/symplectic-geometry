@@ -114,13 +114,11 @@ theorem eventually_exists_isCompactlySupportedHamiltonian_image_zeroSet
   have hdom (t : unitInterval) := (hslice t t.property).2
   have htr (t : unitInterval) :
       ∀ x, s t x = 0 → Surjective
-        (sectionLinearization (F := CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) I
-          _root_.id (s t) x) :=
+        (sectionLinearization (F := 𝕃 k) I _root_.id (s t) x) :=
     isTransverse_of_norm_dbar_lt (PowerBundle.finrank_eq_one (P := P) k) (powerConnection α k)
       (fun x _ ↦ (hsl t x).mdifferentiableAt (by simp)) (hdom t)
   let E' := EuclideanSpace ℝ (Fin (2 * n))
-  have hE : finrank ℝ E' + finrank ℝ (CharacterLine (ContinuousMonoidHom.id Circle ^ (k : ℤ))) =
-      finrank ℝ E := by
+  have hE : finrank ℝ E' + finrank ℝ (𝕃 k) = finrank ℝ E := by
     rw [finrank_euclideanSpace_fin, CharacterLine.finrank_real_eq_two, hn]
     ring
   -- Step 2: the zero sets move by a smooth isotopy `e` from the inclusion of `{s 0 = 0}`.
