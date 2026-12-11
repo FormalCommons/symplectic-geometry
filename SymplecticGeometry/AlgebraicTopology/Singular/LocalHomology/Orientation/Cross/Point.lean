@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
-import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 
 /-!
 # The cross product of local homology classes with the class of a point
@@ -31,18 +30,8 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
   carries this product to `b` times the class of `x`, with the sign `(-1)^(0 * q) = 1`
   (`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), which the first
   case computes.
-* For a real normed space `P` of dimension zero and a local orientation `z` of a space `Q` of
-  dimension `m + 1` at the origin, the class of the origin of `P` times `z` is the image of `z`
-  under the inclusion `y ↦ (0, y)`
-  (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap`).
-  It is a special case of the previous one, proved here without it: both sides are
-  crossed on the left with a local orientation `r` of the line: the first case, the associativity
-  of the cross product
-  (`SymplecticGeometry.localHomologyCrossAt_assoc`) and its naturality show that the two products
-  agree, and the cross product with `r` of a multiple `c • v` of a local orientation `v` is
-  `c` times a local orientation, which has infinite order, so `c = 1`
-  (`SymplecticGeometry.eq_one_of_localHomologyCrossAt_tmul_zsmul_eq`). The image of `z` is also
-  `z` carried by the continuous linear equivalence `Q ≃ P × Q`
+* For a real normed space `P` with one point, the image of a local orientation `z` of `Q` under
+  the inclusion `y ↦ (0, y)` is `z` carried by the continuous linear equivalence `Q ≃ P × Q`
   (`TauCeti.LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso`, and
   `TauCeti.LocalOrientation.coe_map_prodUnique_symm_complZeroPairIso` for a factor on the right).
 
@@ -70,11 +59,6 @@ product orientation with the positive one is the image under the inclusion of th
   the class of a point on the right.
 * `SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`: the cross product with
   the class of a point on the left.
-* `SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap`: the
-  cross product of a local orientation with the class of the origin of a zero-dimensional space on
-  the left.
-* `SymplecticGeometry.eq_one_of_localHomologyCrossAt_tmul_zsmul_eq`: crossing with a local
-  orientation tells apart the multiples of a local orientation.
 * `Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation`,
   `Orientation.localHomologyCrossAt_localOrientation_tmul_localOrientationOfZeroDim`: the same
   for the local orientations selected by orientations.
@@ -95,8 +79,6 @@ open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Module
 open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl)
 
 namespace SymplecticGeometry
-
-section General
 
 variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
 
@@ -201,25 +183,6 @@ theorem localHomologyCrossAt_localHomologyPointClass_tmul (x : X) (y : Y) (q : �
   exact ConcreteCategory.congr_hom ((localHomologyMap_comp _ _ _ _ _ q).trans
     (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _)) b
 
-end General
-
-/-- **Crossing with a local orientation detects multiples of a local orientation.** For local
-orientations `r` of `E` and `v` of `F` at the origin, in the dimensions of the spaces, if
-`r × (c • v) = r × v` then `c = 1`. -/
-theorem eq_one_of_localHomologyCrossAt_tmul_zsmul_eq {E F : Type} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {k l d : ℕ}
-    (hE : finrank ℝ E = k + 1) (hF : finrank ℝ F = l + 1) (h : k + 1 + (l + 1) = d + 1)
-    (r : LocalOrientation E 0 (k + 1)) (v : LocalOrientation F 0 (l + 1)) {c : ℤ}
-    (hc : (localHomologyCrossAt (0 : E) (0 : F) (k + 1) (l + 1) (d + 1) h).hom
-        (r.val ⊗ₜ (c • v.val)) =
-      (localHomologyCrossAt (0 : E) (0 : F) (k + 1) (l + 1) (d + 1) h).hom (r.val ⊗ₜ v.val)) :
-    c = 1 := by
-  have hw := isLocalOrientation_localHomologyCrossAt hE hF h r v
-  apply (hw.linearEquiv (singularHomologyComplZeroIso (finrank_prod_eq_succ hE hF h))).injective
-  rw [hw.linearEquiv_apply, hw.linearEquiv_apply, one_smul]
-  refine Eq.trans ?_ hc
-  rw [TensorProduct.tmul_zsmul, map_zsmul]
-
 end SymplecticGeometry
 
 namespace TauCeti.LocalOrientation
@@ -259,100 +222,6 @@ theorem coe_map_prodUnique_symm_complZeroPairIso [Unique Q] {d : ℕ}
 
 end TauCeti.LocalOrientation
 
-namespace SymplecticGeometry
-
-variable {P Q : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q]
-  [NormedSpace ℝ Q] {m : ℕ}
-
-omit [NormedSpace ℝ P] [NormedSpace ℝ Q] in
-/-- The cross product on the left with a class `w` of the line, of the class of the origin of `P`
-times a class `z` of `Q`, is that of the image of `z` under `y ↦ (0, y)`: the associativity of the
-cross product, the cross product with the class of a point on the right, and naturality. -/
-private theorem localHomologyCrossAt_tmul_localHomologyCrossAt_localHomologyPointClass_tmul
-    (hd : 1 + (m + 1) = m + 1 + 1)
-    (w : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set ℝ) 1)
-    (z : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set Q)
-      (m + 1)) :
-    (localHomologyCrossAt (0 : ℝ) (0 : P × Q) 1 (m + 1) (m + 1 + 1) hd).hom
-        (w ⊗ₜ (localHomologyCrossAt (0 : P) (0 : Q) 0 (m + 1) (m + 1) (zero_add _)).hom
-          (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set P) 0 1 ⊗ₜ z)) =
-      (localHomologyCrossAt (0 : ℝ) (0 : P × Q) 1 (m + 1) (m + 1 + 1) hd).hom
-        (w ⊗ₜ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-          ((ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
-          (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) (m + 1) z) := by
-  have hA := localHomologyCrossAt_assoc_apply (0 : ℝ) (0 : P) (0 : Q) 1 0 (m + 1) 1 (m + 1)
-    (m + 1 + 1) (add_zero 1) (zero_add _) hd hd
-    ((w ⊗ₜ localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set P) 0 1) ⊗ₜ z)
-  simp only [ModuleCat.MonoidalCategory.whiskerRight_apply,
-    ModuleCat.MonoidalCategory.associator_hom_apply] at hA
-  rw [localHomologyCrossAt_tmul_localHomologyPointClass,
-    ModuleCat.MonoidalCategory.whiskerLeft_apply] at hA
-  refine hA.symm.trans ?_
-  have hid {Z : Type} [TopologicalSpace Z] (zz : Z) (k : ℕ) (h) :
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id Z) (S := {zz})
-        (T := {zz}) h k = 𝟙 _ := by
-    rw [localHomologyMap_id]
-    exact localHomologyRestriction_refl _ _ _
-  have hz := ConcreteCategory.congr_hom (hid (0 : Q) (m + 1) (fun _ h ↦ h)) z
-  have hw := ConcreteCategory.congr_hom (hid (0 : ℝ) 1 (fun _ h ↦ h)) w
-  simp only [ConcreteCategory.id_apply] at hz hw
-  have n1 := ConcreteCategory.congr_hom
-    (localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt
-    ((ContinuousMap.id ℝ).prodMk (ContinuousMap.const ℝ (0 : P))) (ContinuousMap.id Q)
-    (x := 0) (x' := (0, 0)) (y := 0) (y' := 0)
-    (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h))
-    (fun _ h ↦ h) 1 (m + 1) (m + 1 + 1) hd) (w ⊗ₜ z)
-  have n2 := ConcreteCategory.congr_hom
-    (localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt
-    (ContinuousMap.id ℝ) ((ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
-    (x := 0) (x' := 0) (y := 0) (y' := (0, 0)) (fun _ h ↦ h)
-    (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) 1 (m + 1) (m + 1 + 1) hd)
-    (w ⊗ₜ z)
-  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    hz, hw] at n1 n2
-  rw [n1, ← ConcreteCategory.comp_apply, localHomologyMap_comp]
-  refine Eq.trans ?_ n2.symm
-  exact ConcreteCategory.congr_hom
-    (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _) _
-
-/-- **The cross product with the class of the origin of a zero-dimensional space, on the left.**
-For a finite-dimensional real normed space `P` of dimension zero and a local orientation `z` of
-`Q` at the origin, of dimension `m + 1`, the cross product of the class of the origin in
-`H₀(P, P ∖ {0}; ℤ)` with `z` is the image of `z` under the inclusion `Q → P × Q`,
-`y ↦ (0, y)`. -/
-theorem localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap
-    [FiniteDimensional ℝ P] (hP : finrank ℝ P = 0) (hQ : finrank ℝ Q = m + 1)
-    (z : LocalOrientation Q 0 (m + 1)) :
-    (localHomologyCrossAt (0 : P) (0 : Q) 0 (m + 1) (m + 1) (zero_add _)).hom
-        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set P) 0 1 ⊗ₜ z.val) =
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        ((ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
-        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) (m + 1) z.val := by
-  have : Subsingleton P := Module.finrank_zero_iff.1 hP
-  let := uniqueOfSubsingleton (0 : P)
-  have hPQ : finrank ℝ (P × Q) = m + 1 :=
-    (ContinuousLinearEquiv.uniqueProd ℝ Q P).toLinearEquiv.finrank_eq.trans hQ
-  -- `v` is the image of `z`, a local orientation of `P × Q`; both sides are multiples of it.
-  let v := z.map (ContinuousLinearEquiv.uniqueProd ℝ Q P).symm.complZeroPairIso
-  have hv : v.val = _ := LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso (P := P) z
-  rw [← hv]
-  obtain ⟨c, hc⟩ : ∃ c : ℤ,
-      (localHomologyCrossAt (0 : P) (0 : Q) 0 (m + 1) (m + 1) (zero_add _)).hom
-        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set P) 0 1 ⊗ₜ z.val) =
-        c • v.val :=
-    ⟨_, ((LinearEquiv.apply_symm_apply _ _).symm.trans
-      (v.property.linearEquiv_apply (singularHomologyComplZeroIso hPQ) _))⟩
-  -- Crossed on the left with a local orientation `r` of the line, the two sides agree.
-  let r := (Basis.singleton (Fin 1) ℝ).orientation.localOrientation (finrank_self ℝ)
-  have hd : 1 + (m + 1) = m + 1 + 1 := by omega
-  have key :=
-    localHomologyCrossAt_tmul_localHomologyCrossAt_localHomologyPointClass_tmul (P := P) hd r.val
-      z.val
-  rw [← hv, hc] at key
-  rw [hc, eq_one_of_localHomologyCrossAt_tmul_zsmul_eq (finrank_self ℝ) hPQ hd r v key, one_smul]
-
-end SymplecticGeometry
-
 namespace Orientation
 
 open SymplecticGeometry
@@ -382,7 +251,7 @@ theorem localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation
         (ω'.localOrientation hQ).val) =
       ((ω'.map (Fin (m + 1)) J.toLinearEquiv).localOrientation hPQ).val := by
     rw [localOrientationOfZeroDim_positiveOrientation, localOrientationOfZeroDimChart_coe,
-      localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap hP hQ,
+      localHomologyCrossAt_localHomologyPointClass_tmul,
       localOrientation_map J ω' hQ hPQ]
     exact (LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso _).symm
   -- Linear algebra: `J` is the inclusion `Q → Q × P` followed by the exchange of factors.
