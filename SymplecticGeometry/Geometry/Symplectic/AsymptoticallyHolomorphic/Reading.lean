@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 
 /-!
 # Sections read in rescaled unitary charts, and their jet norms
@@ -105,6 +106,9 @@ negatives and complex multiples
 neighbours). Since the frame is smooth near the centre of its chart, a section whose reading at
 `x` is smooth at `0` is smooth at `x` as a map into the total space
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
+Conversely, the reading of a section that is smooth at `x` is smooth at `0`, since it is the
+Hermitian product of the unit vector of the frame with the section, composed with the inverse
+chart (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_zero_of_contMDiffAt`).
 
 The reading near `z` depends only on the germ of the section at `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.reading_eventuallyEq`), so the jet norms at `x` depend
@@ -846,6 +850,39 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   filter_upwards [hU] with y hy
   simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
   rw [D.apply_eq_mk_reading_chart hk x s hy, hL]
+
+/-- **A reading is smooth where the section is.** For `0 < ρ₀` and `k₀ ≤ k` with `k ≠ 0`, if a
+section `s` of `PowerBundle P k` is `C^n` at `x`, as a map into the total space of the bundle,
+then its reading in the chart centred at `x` is `C^n` at `0`. -/
+theorem contDiffAt_reading_zero_of_contMDiffAt (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y}
+    (hs : ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x) :
+    ContDiffAt ℝ n (D.reading k x s) 0 := by
+  set ψ := D.chart k x
+  have hU : ψ.symm '' ball 0 (ρ₀ * √k) ∈ 𝓝 x := D.image_symm_ball_mem_nhds hk x
+    (by have := Nat.pos_of_ne_zero hk0; positivity) le_rfl
+  have hF : ContMDiffAt I (I.prod (𝓡 1)) n
+      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
+    ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
+  -- The unit vector `[frame, 1]` of the frame is smooth at `x`.
+  have he : ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y (AssociatedBundle.mk Circle (D.frame k x y)
+        ((CharacterLine.toComplex _).symm 1) : PowerBundle P k y)) x := by
+    have hc : ContMDiffAt I 𝓘(ℝ, 𝕃 k) n
+        (fun _ : M ↦ ((CharacterLine.toComplex _).symm 1 : 𝕃 k)) x := contMDiffAt_const
+    have hmk := hF.totalSpaceMk_associatedBundleMk hc
+    refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (𝕃 k) (PowerBundle P k)
+      I).contMDiffAt.comp x hmk).congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
+    simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
+  have hi := he.inner_bundle_complex hs
+  have hψ : ContMDiffAt 𝓘(ℝ, StdSpace ι) I n ψ.symm 0 :=
+    ((ψ.symm.contMDiffOn.contMDiffAt
+      (ψ.open_target.mem_nhds (D.zero_mem_chart_target hk x))).of_le
+      (by exact_mod_cast le_top))
+  refine (contMDiffAt_iff_contDiffAt.1
+    (hi.comp_of_eq hψ (D.chart_symm_zero hk x))).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun z ↦ ?_)
+  rw [Function.comp_apply, ← D.inner_fibreEquiv_symm_one_apply, D.fibreEquiv_symm_apply]
 
 /-- The connection read in the chart at `z` depends only on the germ at `z` of the reading. -/
 theorem connectionReading_congr_of_eventuallyEq {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y}
