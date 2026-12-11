@@ -123,6 +123,8 @@ argument principle for the trivial line bundle,
   pulled-back orientation `o'.comap φ`.
 * `TauCeti.HomologicalOrientation.boundaryMaslovIndex_reindex`: reindexing the matrices keeps the
   boundary Maslov index.
+* `TauCeti.HomologicalOrientation.boundaryMaslovIndex_changeModel`: the boundary Maslov index does
+  not depend on the model.
 * `TauCeti.Manifold.Orientation.boundaryMaslovIndex_mul`,
   `TauCeti.Manifold.Orientation.boundaryMaslovIndex_eq_zero_of_extend`,
   `TauCeti.Manifold.Orientation.boundaryMaslovIndex_eq_of_homotopy`: the same properties for a
@@ -200,6 +202,16 @@ theorem boundaryMaslovIndex_eq_of_homotopy {Ψ Ψ' : C(↥((range ι)ᶜ : Set X
 theorem boundaryMaslovIndex_neg_orientation (Ψ : C(↥((range ι)ᶜ : Set X), GLSymplectic n ℝ)) :
     (-o).boundaryMaslovIndex hn hι hιf hf Ψ = -o.boundaryMaslovIndex hn hι hιf hf Ψ := by
   simp [boundaryMaslovIndex_def]
+
+/-- The boundary Maslov index does not depend on the model: it is the same for `o` and for `o` read
+on a model `F` of the same dimension. -/
+@[simp]
+theorem boundaryMaslovIndex_changeModel {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] [ChartedSpace F M] (h : Module.finrank ℝ E = Module.finrank ℝ F)
+    (hF : Module.finrank ℝ F = 2) (Ψ : C(↥((range ι)ᶜ : Set X), GLSymplectic n ℝ)) :
+    (o.changeModel F h).boundaryMaslovIndex hF hι hιf hf Ψ =
+      o.boundaryMaslovIndex (h.trans hF) hι hιf hf Ψ := by
+  rw [boundaryMaslovIndex_def, boundaryMaslovIndex_def, boundaryDegree_changeModel]
 
 /-- **The boundary Maslov index along loops.** Suppose that loops `γ i` in `∂X` represent the
 boundary class: the sum of their classes in `H₁(∂X; ℤ)`, the push-forwards along

@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.OpenEmbedding
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 
 /-!
 # Local homology transport does not depend on the model
@@ -24,7 +26,11 @@ set `L '' K` of `F`, so the transport for `F` has the property that characterize
 So a homological orientation for one atlas is one for the other
 (`TauCeti.HomologicalOrientation.changeModel`). This lets a homological orientation of `M` be
 compared, through an open embedding, with one of a space charted on another model of the same
-dimension.
+dimension. Since the local orientations do not change, neither does what is built from them alone:
+the pull-back along an open embedding (`TauCeti.HomologicalOrientation.comap_changeModel`) and the
+relative fundamental class (`TauCeti.HomologicalOrientation.fundamentalClassRel_changeModel`),
+which is characterized by its restrictions to the local orientations
+(`TauCeti.HomologicalOrientation.eq_fundamentalClassRel`).
 
 ## Main definitions and results
 
@@ -34,6 +40,10 @@ dimension.
   orientations.
 * `TauCeti.HomologicalOrientation.changeModel`: a homological orientation for the atlas on `E`,
   as one for the atlas on `F`.
+* `TauCeti.HomologicalOrientation.comap_changeModel`: pulling back along an open embedding
+  commutes with the change of model.
+* `TauCeti.HomologicalOrientation.fundamentalClassRel_changeModel`: the relative fundamental class
+  does not depend on the model.
 
 ## References
 
@@ -117,6 +127,37 @@ theorem changeModel_apply (o : HomologicalOrientation M E d) (h : finrank ℝ E 
 theorem changeModel_neg (o : HomologicalOrientation M E d) (h : finrank ℝ E = finrank ℝ F) :
     (-o).changeModel F h = -o.changeModel F h :=
   ext fun x ↦ by simp
+
+/-- Reading a homological orientation on its own model does not change it. -/
+@[simp]
+theorem changeModel_self (o : HomologicalOrientation M E d) (h : finrank ℝ E = finrank ℝ E) :
+    o.changeModel E h = o :=
+  ext fun x ↦ changeModel_apply o h x
+
+/-- Pulling back along an open embedding `j : M' → M` commutes with the change of model. -/
+theorem comap_changeModel {M' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace E M']
+    [ChartedSpace F M'] {j : M' → M} (hj : Topology.IsOpenEmbedding j)
+    (o : HomologicalOrientation M E d) (h : finrank ℝ E = finrank ℝ F) :
+    (o.changeModel F h).comap hj = (o.comap hj).changeModel F h :=
+  ext fun x ↦ by simp only [comap_apply, changeModel_apply]
+
+/-- **The relative fundamental class does not depend on the model.** For a compact Hausdorff space
+`X` containing `M` as the open subset `ι(M)` with collared complement, the relative fundamental
+class `[X, ∂X]` of a homological orientation `o` of `M` is also that of `o` read on the model
+`F`. -/
+@[simp]
+theorem fundamentalClassRel_changeModel {X M : Type} {N : Type*} [TopologicalSpace X] [T2Space X]
+    [CompactSpace X] [TopologicalSpace M] [T2Space M] [TopologicalSpace N] {E F : Type}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [ChartedSpace F M]
+    {ι : M → X} {f : N → X} (o : HomologicalOrientation M E d) (h : finrank ℝ E = finrank ℝ F)
+    (hF : finrank ℝ F = d) (hι : Topology.IsOpenEmbedding ι)
+    (hιf : Set.range ι = (Set.range f)ᶜ) (hf : IsCollared f) :
+    (o.changeModel F h).fundamentalClassRel hF hι hιf hf =
+      o.fundamentalClassRel (h.trans hF) hι hιf hf :=
+  ((o.changeModel F h).eq_fundamentalClassRel hF hι hιf hf fun x ↦ by
+    rw [changeModel_apply,
+      o.localHomologyRestriction_fundamentalClassRel (h.trans hF) hι hιf hf]).symm
 
 end HomologicalOrientation
 
