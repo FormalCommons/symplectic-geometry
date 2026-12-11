@@ -363,26 +363,25 @@ section ChangeOfTrivialization
 variable {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
   {A' : E → E →L[𝕜] F' →L[𝕜] F'} {g : E → F →L[𝕜] F'}
 
-/-- If `g` carries the connection `d + A` to `d + A'` near `z`, and `f`, `g` are `Cʲ` and `Γ`,
-`A` are `C^(j - 1)` at `z`, then near `z` the iterated derivatives of `y ↦ g(y)(f(y))` for `A'`
-are those of `f` for `A`, composed with `g`. -/
+/-- If `g` carries the connection `d + A` to `d + A'` near `z`, `f` is `Cʲ` and `Γ`, `A` are
+`C^(j - 1)` at `z`, and `g` is differentiable near `z`, then near `z` the iterated derivatives of
+`y ↦ g(y)(f(y))` for `A'` are those of `f` for `A`, composed with `g`. -/
 theorem iteratedConnectionFDeriv_clm_apply_eventuallyEq {j : ℕ}
     (hgA : ∀ᶠ y in 𝓝 z, ∀ v w, A' y v (g y w) + fderiv 𝕜 g y v w = g y (A y v w))
-    (hf : ContDiffAt 𝕜 j f z) (hg : ContDiffAt 𝕜 j g z)
+    (hf : ContDiffAt 𝕜 j f z) (hg : ∀ᶠ y in 𝓝 z, DifferentiableAt 𝕜 g y)
     (hΓ : ContDiffAt 𝕜 (j - 1 : ℕ) Γ z) (hA : ContDiffAt 𝕜 (j - 1 : ℕ) A z) :
     iteratedConnectionFDeriv Γ A' j (fun y ↦ g y (f y)) =ᶠ[𝓝 z]
       fun y ↦ (g y).compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f y) := by
   induction j generalizing z with
   | zero => exact .of_forall fun y ↦ by ext u; simp
   | succ j ih =>
-    filter_upwards [hgA.eventually_nhds, hgA, hf.eventually (by simp), hg.eventually (by simp),
-      hΓ.eventually (by simp), hA.eventually (by simp)] with y hgAy hgAy' hfy hgy hΓy hAy
+    filter_upwards [hgA.eventually_nhds, hgA, hf.eventually (by simp), hg.eventually_nhds, hg,
+      hΓ.eventually (by simp), hA.eventually (by simp)] with y hgAy hgAy' hfy hgy hgd hΓy hAy
     simp only [add_tsub_cancel_right] at hΓy hAy
     have hN : DifferentiableAt 𝕜 (iteratedConnectionFDeriv Γ A j f) y :=
       (contDiffAt_iteratedConnectionFDeriv (m := 1) hfy (by simpa using hΓy)
         (by simpa using hAy)).differentiableAt one_ne_zero
-    have hgd : DifferentiableAt 𝕜 g y := hgy.differentiableAt (by simp)
-    have h := ih hgAy (hfy.of_le (by norm_cast; omega)) (hgy.of_le (by norm_cast; omega))
+    have h := ih hgAy (hfy.of_le (by norm_cast; omega)) hgy
       (hΓy.of_le (by norm_cast; omega)) (hAy.of_le (by norm_cast; omega))
     have hD : fderiv 𝕜 (fun y ↦ (g y).compContinuousMultilinearMap
         (iteratedConnectionFDeriv Γ A j f y)) y =
@@ -398,11 +397,11 @@ theorem iteratedConnectionFDeriv_clm_apply_eventuallyEq {j : ℕ}
 
 /-- **Change of trivialization of the fibre.** If `g : E → (F →L[𝕜] F')` carries the connection
 `d + A` to `d + A'` near `z`, that is, `A'(y)(v)(g(y) w) + Dg(y)(v)(w) = g(y)(A(y)(v)(w))`, and
-`f`, `g` are `Cʲ` and `Γ`, `A` are `C^(j - 1)` at `z`, then
+`f` is `Cʲ`, `g` is differentiable near `z` and `Γ`, `A` are `C^(j - 1)` at `z`, then
 `∇̂'ʲ (g f)(z) = g(z) ∘ ∇̂ʲ f (z)`. -/
 theorem iteratedConnectionFDeriv_clm_apply {j : ℕ}
     (hgA : ∀ᶠ y in 𝓝 z, ∀ v w, A' y v (g y w) + fderiv 𝕜 g y v w = g y (A y v w))
-    (hf : ContDiffAt 𝕜 j f z) (hg : ContDiffAt 𝕜 j g z)
+    (hf : ContDiffAt 𝕜 j f z) (hg : ∀ᶠ y in 𝓝 z, DifferentiableAt 𝕜 g y)
     (hΓ : ContDiffAt 𝕜 (j - 1 : ℕ) Γ z) (hA : ContDiffAt 𝕜 (j - 1 : ℕ) A z) :
     iteratedConnectionFDeriv Γ A' j (fun y ↦ g y (f y)) z =
       (g z).compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f z) :=
