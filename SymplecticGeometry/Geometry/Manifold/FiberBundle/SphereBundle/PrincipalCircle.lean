@@ -168,24 +168,9 @@ theorem exists_diffeomorph_prod_iff_even_chernNumber_powerBundle :
       ∀ y, (Φ y).1 = ManifoldTotalSpace.proj _ _ y) ↔
     Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) (𝕃 1) (PowerBundle P 1)) := by
-  obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
-    (diffeomorphicOver_associatedBundle_clutchingLineBundle (IX := 𝓘(ℝ, ℂ)) S (P := P)
-      (X := OnePoint ℂ))
-  have key := exists_diffeomorph_prod_iff_even_chernNumber (F := ℂ)
-    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-        (finrank_euclideanSpace_fin (n := 2)) (𝕃 1) (PowerBundle P 1))
-      Subsingleton.pairwise).Fiber)
-  rw [chernNumber_clutchingLineBundle_unique] at key
-  rw [← key]
-  constructor
-  · rintro ⟨Φ, hΦ⟩
-    refine ⟨Ψ.symm.trans Φ, fun y ↦ ?_⟩
-    rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ,
-      ← ManifoldTotalSpace.isOverBase_iff.1 hΨ (Ψ.symm y), Diffeomorph.apply_symm_apply]
-  · rintro ⟨Φ, hΦ⟩
-    refine ⟨Ψ.trans Φ, fun y ↦ ?_⟩
-    rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ, ManifoldTotalSpace.isOverBase_iff.1 hΨ]
+  rw [(diffeomorphicOver_associatedBundle_clutchingLineBundle (IX := 𝓘(ℝ, ℂ)) S (P := P)
+      (X := OnePoint ℂ)).exists_diffeomorph_iff Prod.fst,
+    exists_diffeomorph_prod_iff_even_chernNumber, chernNumber_clutchingLineBundle_unique]
 
 end Surface
 

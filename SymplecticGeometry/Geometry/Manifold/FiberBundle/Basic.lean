@@ -72,7 +72,9 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.IsOverBase`: a map between charted total spaces of bundles over
   the same base commutes with the projections; it is closed under composition and right inverses.
 * `TauCeti.ManifoldTotalSpace.DiffeomorphicOver`: two bundles over the same base are `C^n`
-  diffeomorphic over it, with `DiffeomorphicOver.refl`, `.symm` and `.trans`.
+  diffeomorphic over it, with `DiffeomorphicOver.refl`, `.symm` and `.trans`; by
+  `DiffeomorphicOver.exists_diffeomorph_iff`, such bundles are diffeomorphic over the base to
+  the same spaces.
 * `TauCeti.ManifoldTotalSpace.homeomorphDiffeomorph`: for a normed space fibre with its self
   model, `homeomorph F E` as a `C^n` diffeomorphism, from Tau Ceti's `contMDiff_homeomorph` and
   `contMDiff_homeomorph_symm`; by
@@ -419,6 +421,22 @@ theorem DiffeomorphicOver.trans (h : DiffeomorphicOver J J' n F E F' E')
   let ⟨Φ, hΦ⟩ := h
   let ⟨Φ', hΦ'⟩ := h'
   ⟨Φ.trans Φ', by rw [Diffeomorph.coe_trans]; exact hΦ'.comp hΦ⟩
+
+/-- Bundles that are diffeomorphic over the base `B` are diffeomorphic over `B` to the same
+spaces: for a map `p : M → B`, the first bundle is `C^n` diffeomorphic to `M` by a map that
+carries its projection to `p` if and only if the second one is. Unlike
+`DiffeomorphicOver.trans`, this allows a space `M` that is not a charted total space, such as a
+product `B × X` with `p = Prod.fst`. -/
+theorem DiffeomorphicOver.exists_diffeomorph_iff {EM HM M : Type*} [NormedAddCommGroup EM]
+    [NormedSpace 𝕜 EM] [TopologicalSpace HM] {JM : ModelWithCorners 𝕜 EM HM} [TopologicalSpace M]
+    [ChartedSpace HM M] (h : DiffeomorphicOver J J' n F E F' E') (p : M → B) :
+    (∃ Φ : ManifoldTotalSpace F E ≃ₘ^n⟮J, JM⟯ M, ∀ y, p (Φ y) = proj F E y) ↔
+      ∃ Φ : ManifoldTotalSpace F' E' ≃ₘ^n⟮J', JM⟯ M, ∀ y, p (Φ y) = proj F' E' y := by
+  obtain ⟨Ψ, hΨ⟩ := h
+  refine ⟨fun ⟨Φ, hΦ⟩ ↦ ⟨Ψ.symm.trans Φ, fun y ↦ ?_⟩, fun ⟨Φ, hΦ⟩ ↦ ⟨Ψ.trans Φ, fun y ↦ ?_⟩⟩
+  · rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ,
+      hΨ.of_rightInverse Ψ.apply_symm_apply y]
+  · rw [Diffeomorph.coe_trans, Function.comp_apply, hΦ, hΨ y]
 
 end DiffeomorphicOver
 
