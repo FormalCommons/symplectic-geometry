@@ -10,7 +10,7 @@ public import TauCeti.Topology.PathSpace.CollaredTrans
 import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
 
 /-!
-# Homotopies of loops with fixed and with free base point
+# Homotopies of paths and loops with moving ends
 
 Two loops `γ γ' : Path x x` that are homotopic with fixed ends (`Path.Homotopic`) are also
 homotopic through loops, the base point being allowed to move:
@@ -28,6 +28,12 @@ with fixed ends from `γ₀ · δ` to `δ · γ₁`, by the square of the homoto
 (Mathlib's `Path.Homotopic.map_trans_evalAt`). The proof is that of Tau Ceti's
 `Path.exists_trans_homotopic_trans_of_homotopicWith`, which only says that some such `δ`
 exists; here the track `δ` is given, so that it can be identified.
+
+The same holds for a path `γ : Path x y` whose two ends move, each inside a set of its own,
+`A ∋ x` and `B ∋ y`: a homotopy with fixed ends is also a homotopy through paths with ends in
+`A` and `B`. Moreover, if `α : Path x x'` runs in `A` and `β : Path y y'` runs in `B`, then
+sliding the ends of `γ` along `α` and `β` is such a homotopy, from `γ` to `α⁻¹ · (γ · β)`. The
+stratum homotopy of the Maslov index for paths moves the ends of a path in this way.
 
 ## Main results
 

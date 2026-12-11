@@ -75,10 +75,10 @@ time follows Tau Ceti's `TauCeti.SmoothIsotopy.trans`, which concatenates smooth
 * [J. Robbin and D. Salamon, *The Maslov index for paths*][RobbinSalamon1993], Theorem 1.1, §2
   (crossings, the crossing-form formula and the isolation of regular crossings) and Theorems
   2.3–2.4 (the properties of the index). Of Theorem 1.1 the library proves the frame expression
-  (2), its independence of the frame, and naturality (3) up to isometry, but not the description
-  through a Lagrangian complement (1) (see `ERRATA.md`); Theorem 2.4, the values relation and
-  the classification up to homotopies of the ends inside the strata, is proved in
-  `Path/Naturality.lean`.
+  (2), its independence of the frame, naturality (3) up to isometry, and the description through
+  a complement (1), as `complementCrossingForm_eq_lagrangianCrossingForm`; Theorem 2.4, the
+  values relation and the classification up to homotopies of the ends inside the strata, is
+  proved in `Path/Naturality.lean`.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.3.
 -/
 
