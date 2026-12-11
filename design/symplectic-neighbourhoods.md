@@ -150,7 +150,7 @@ following choices.
   $L$ maps $W_0^\omega$ into $W_1^\omega$ and preserves $\omega$ on it.
   Every smooth bundle map of these quotient bundles is of this form,
   because smooth complements lift it
-  (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`),
+  (`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`),
   and the milestone, stated with the bundle, is
   `IsIsotropicMap.exists_symplectomorphism_opens`. The
   symplectic theorem is stated with Tau Ceti's normal bundle, as `DESIGN.md`
@@ -622,7 +622,7 @@ the milestone, takes instead `Φ` smooth as a map of the bundles
 `2 dim Qⱼ ≤ dim Mⱼ`, so it assumes that smoothness for every proof of the
 bounds, which hold when `Q₀` is nonempty; for empty `Q₀` it applies the
 previous theorem directly, and otherwise with the lift of
-`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`.
+`IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift`.
 Milestone: *Isotropic neighbourhood theorem*.
 
 ### `Geometry/Symplectic/Neighborhood/Coisotropic.lean`

@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.Sets.Opens
@@ -820,8 +821,7 @@ theorem exists_diffeomorph_opens_mpullback_eq {e : X → Y}
   have hmemΨ {x : X} (hx : x ∈ Φ.source) : e x ∈ Ψ.source := by
     rw [PartialDiffeomorph.trans_source]
     refine ⟨?_, by rw [mem_preimage, hees]; exact hx⟩
-    rw [PartialDiffeomorph.symm_toPartialEquiv, PartialEquiv.symm_source,
-      IsLocalDiffeomorph.partialDiffeomorphOfInjective_target]
+    rw [PartialDiffeomorph.symm_source, IsLocalDiffeomorph.partialDiffeomorphOfInjective_target]
     exact mem_range_self x
   refine ⟨⟨Ψ.source, Ψ.open_source⟩, ⟨Ψ.target, Ψ.open_target⟩, Ψ.toDiffeomorphSourceTarget,
     fun x hx ↦ ⟨hmemΨ hx, ?_⟩, ?_⟩
