@@ -29,6 +29,13 @@ between boundaryless models: from `∂W` times Tau Ceti's charted interior of `[
 `ℝⁿ × ℝ¹`, to the charted interior of `W`, over `ℝⁿ⁺¹`. It is a `C^k` open embedding. Its
 orientation sign is in `Boundary/Collar/Orientation.lean`.
 
+Finally, `c.complCollar` reads `c` as a collar, in the sense of Tau Ceti's `TauCeti.IsCollar`, of
+the complement of the range of the inclusion of the interior, with depths in the real interval
+`[0, 1)`: the form of the boundary that Tau Ceti's relative fundamental class of a compact `W`
+uses. It is `c` after the identification of that complement with `(𝓡∂ (n + 1)).boundary W`
+(`ModelWithCorners.compl_range_subtypeVal_interior`) and `homeomorphNormalIioOpens`, as in Tau
+Ceti's `TauCeti.SmoothCollar.isCollar`.
+
 ## Main definitions
 
 * `TauCeti.SmoothCollar.interiorRange`: the part of the charted interior of `W`, over
@@ -36,6 +43,8 @@ orientation sign is in `Boundary/Collar/Orientation.lean`.
 * `TauCeti.SmoothCollar.interiorCoord`: the collar coordinates of a point of it.
 * `TauCeti.SmoothCollar.interiorMap`: the collar on positive depth, into the charted interior of
   `W`.
+* `TauCeti.SmoothCollar.complCollar`: the collar of the complement of the range of the inclusion
+  of the interior.
 
 ## Main results
 
@@ -49,6 +58,7 @@ orientation sign is in `Boundary/Collar/Orientation.lean`.
 * `TauCeti.SmoothCollar.isOpenEmbedding_interiorMap`,
   `TauCeti.SmoothCollar.contMDiff_interiorMap`: the collar on positive depth is a `C^k` open
   embedding between the boundaryless models.
+* `TauCeti.SmoothCollar.isCollar_complCollar`: `c.complCollar` is a collar.
 
 ## References
 
@@ -185,6 +195,8 @@ def complCollar :
   fun p ↦ c (Set.inclusion (𝓡∂ (n + 1)).compl_range_subtypeVal_interior.subset p.1,
     (homeomorphNormalIioOpens 1).symm p.2)
 
+/-- The value of `c.complCollar` at `(z, t)` is `c` at `z`, read as a boundary point, and at the
+depth `t`, read in `normalIioOpens 1`. -/
 theorem complCollar_apply (z : ↥((range (Subtype.val : (𝓡∂ (n + 1)).interior W → W))ᶜ))
     (t : Ico (0 : ℝ) 1) :
     c.complCollar (z, t) =
