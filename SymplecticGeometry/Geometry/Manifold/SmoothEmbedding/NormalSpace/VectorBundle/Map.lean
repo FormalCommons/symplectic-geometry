@@ -90,11 +90,9 @@ theorem contMDiff_pullbackTangentMap_of_contMDiffAt
       (g.isSmoothEmbedding.of_le hgr).contMDiff_iff_comp.2 (h ▸ hvf)
     simp only [Pullback.proj_pullbackTangentMap]
     exact hu.comp (Bundle.contMDiff_proj ((f : M → N) *ᵖ (TangentSpace J)))
-  · have hlift : ContMDiff (I.prod 𝓘(𝕜, V)) (J.prod 𝓘(𝕜, V)) r
-        (fun p : TotalSpace V ((f : M → N) *ᵖ (TangentSpace J)) => Pullback.lift f p) :=
-      ((Bundle.Pullback.contMDiff_iff f (f.contMDiff.of_le hfr)).mp contMDiff_id).2
-    exact fun p ↦ (((hv p.proj).contMDiffAt_tangentMap (X := Pullback.lift f p) le_rfl).comp p
-      (hlift p)).congr_of_eventuallyEq (.of_forall (Pullback.lift_pullbackTangentMap h))
+  · exact fun p ↦ (((hv p.proj).contMDiffAt_tangentMap (X := Pullback.lift f p) le_rfl).comp p
+      (Bundle.Pullback.contMDiff_lift f (f.contMDiff.of_le hfr) p)).congr_of_eventuallyEq
+      (.of_forall (Pullback.lift_pullbackTangentMap h))
 
 /-- A commuting square `v ∘ f = g ∘ u` between smooth embeddings induces a `C^r` map of their
 intrinsic normal bundles as soon as the ambient map `v` is `C^(r + 1)` at each point `f x` of the
