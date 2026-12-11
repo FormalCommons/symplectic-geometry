@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
+import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Families of linear maps in tangent coordinates
@@ -403,12 +404,6 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
   have hA := hf₁.mfderiv_inTangentCoordinates (x₀ := y₁) hmn (mem_chart_source _ _)
     (mem_chart_source _ _)
   have hC := (hf₁.of_le (le_self_add.trans hmn)).coordChangeL he₁ hy₁
-  -- On the overlap, the change of trivialization carries `Φ₁` to `Φ₀`.
-  have hΦ : ∀ x ∈ Φ₁.baseSet ∩ Φ₀.baseSet, ∀ w : TangentSpace I x,
-      Φ₁.coordChangeL 𝕜 Φ₀ x (Φ₁.continuousLinearMapAt 𝕜 x w) = Φ₀.continuousLinearMapAt 𝕜 x w :=
-    fun x hx w ↦ by
-      rw [Φ₁.coordChangeL_apply Φ₀ hx, Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hx.1,
-        Φ₁.symm_apply_apply_mk hx.1, Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hx.2]
   have heq : (fun y ↦ (Φ₀.continuousLinearMapAt 𝕜 (f y)
       ∘L mfderiv 𝓘(𝕜, E') I f y : E' →L[𝕜] E)) =ᶠ[nhds y₁]
       fun y ↦ (Φ₁.coordChangeL 𝕜 Φ₀ (f y) : E →L[𝕜] E) ∘L
@@ -418,7 +413,11 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
     ext v
     simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
       TangentBundle.symmL_model_space, ContinuousLinearMap.comp_apply]
-    exact (hΦ (f y) ⟨hy₁', hy₀'⟩ _).symm
+    -- The goal reads the fibres as `TangentSpace I (f y)`, so the two sides are matched with
+    -- the lemmas' statements up to unfolding, by `Eq.trans` rather than by rewriting.
+    exact ((Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hy₀' _).trans
+      (Φ₁.coordChangeL_apply_snd 𝕜 Φ₀ (p := ⟨_, _⟩) hy₁' hy₀').symm).trans
+      (congrArg _ (Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hy₁' _).symm)
   exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
     heq).contDiffWithinAt
 
