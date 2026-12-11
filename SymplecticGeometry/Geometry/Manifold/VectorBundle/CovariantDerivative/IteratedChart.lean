@@ -99,6 +99,32 @@ public section
 open Bundle
 open scoped Manifold
 
+namespace Bundle.Trivialization
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
+  [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [FiberBundle F V]
+
+/-- A section `T` of continuous multilinear maps `(T_xM)^ι → V_x`, read through a map
+`g : E' → M` and a trivialization `Φ` as `Φ_{g y} ∘ T (g y) ∘ (dg_y × ⋯ × dg_y)`, takes at `w`
+the value `Φ_{g y} (T (g y) (dg_y w₁, …, dg_y wₙ))`. -/
+theorem compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply
+    (Φ : Trivialization F (π F V)) [Φ.IsLinear ℝ] {ι : Type*}
+    (T : Π x : M, ContinuousMultilinearMap ℝ (fun _ : ι ↦ TangentSpace I x) (V x)) (g : E' → M)
+    (y : E') (w : ι → E') :
+    (Φ.continuousLinearMapAt ℝ (g y)).compContinuousMultilinearMap
+        ((T (g y)).compContinuousLinearMap fun _ ↦ mfderiv 𝓘(ℝ, E') I g y) w =
+      Φ.continuousLinearMapAt ℝ (g y) (T (g y) fun i ↦ mfderiv 𝓘(ℝ, E') I g y (w i)) :=
+  -- The evaluation lemmas of the two compositions do not apply syntactically, the tangent
+  -- spaces of `E'` being `E'` only by definition.
+  rfl
+
+end Bundle.Trivialization
+
 namespace PartialDiffeomorph
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -257,9 +283,7 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
       (T (ψ.symm y) fun k ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w k)) :=
     fun y hy w ↦ by
       rw [ht y hy]
-      -- The evaluation lemmas of the two compositions do not match syntactically, the tangent
-      -- spaces of `E'` being `E'` only by definition; the equality holds by definition.
-      rfl
+      exact Φ.compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply _ _ y w
   -- The sections `s k`, pullbacks by `ψ` of the constant fields `u (k + 1)`, read as them.
   set s : Fin j → Π x : M, TangentSpace I x :=
     fun k ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y)
@@ -357,13 +381,9 @@ theorem continuousLinearMapAt_iteratedCovariantDerivative_symm_apply
       filter_upwards [hU.mem_nhds hz, hsymm, hfz.eventually (by simp), hΓ.eventually (by simp),
         hA.eventually (by simp)] with y hy hyΦ hfy hΓy hAy
       ext w
-      -- The two compositions evaluate to this by definition; their evaluation lemmas do not
-      -- apply, the tangent spaces of `E'` being `E'` only by definition.
-      change Φ.continuousLinearMapAt ℝ (ψ.symm y)
-        (iteratedCovariantDerivative covT cov j σ (ψ.symm y)
-          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w i)) = _
-      exact ih hy hyΦ (hfy.of_le (by exact_mod_cast Nat.le_succ j)) (hΓy.of_le hjle)
-        (hAy.of_le hjle) w
+      exact (Φ.compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply _ _ y w).trans
+        (ih hy hyΦ (hfy.of_le (by exact_mod_cast Nat.le_succ j)) (hΓy.of_le hjle)
+          (hAy.of_le hjle) w)
     have ht : DifferentiableAt ℝ t z :=
       ((contDiffAt_iteratedConnectionFDeriv (m := 1) (by simpa using hfz)
         (by simpa using hΓ) (by simpa using hA)).differentiableAt one_ne_zero).congr_of_eventuallyEq
