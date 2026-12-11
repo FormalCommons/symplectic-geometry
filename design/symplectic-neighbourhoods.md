@@ -424,7 +424,9 @@ constant rank and the smoothness of `L` are hypotheses of
 - `contMDiff_smoothExtendAlong`: it is a smooth section of the hom bundle
   of the pull-backs. Route: the frames of the pieces along `f`, and the smooth
   projections along the splittings that `extendAlong_def` uses, are in
-  `Neighborhood/Frames.lean` (namespace `TauCeti.SmoothEmbedding`), which
+  `Neighborhood/Frames.lean` (namespaces `TauCeti.SmoothTwoForm.IsNondegenerate`
+  and `TauCeti.SmoothTwoForm.Compatible`, for smooth maps with injective
+  derivatives), which
   imports `Geometry/Symplectic/Manifold/Flat.lean` of *Moser isotopy* for
   the flat maps of `σ` along `f`. Tau Ceti's `contMDiff_hom_bundle_iff`
   makes those projections smooth sections of the endomorphism bundles. On

@@ -198,11 +198,13 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
       rw [hY'Δ x hx]
       exact hW.isGradientLike.mvfderiv_apply_pos (hcrit x hx hxN)
   -- Step 1: the field, with `f` fixed.
-  obtain ⟨Y, hY, hY0, ⟨C₁, hC₁, hC₁U, hC₁X⟩, ⟨O', hO', hLO', hO'X⟩, hY1⟩ :=
+  obtain ⟨Y, hY, hY0, ⟨C₁, hC₁, hC₁U, hC₁X⟩, ⟨O', hO', hLO', hO'X⟩, hYs⟩ :=
     hW.exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall hX'₀ hX'₀ω
       (fun x hx ↦ hY'X' x (hU₀ hx)) hι hΔU₀ hY'Δ hN
       (fun x hx ↦ hY'N x ⟨hU₀ hx.1, hx.2⟩) hY'f (fun x hx ↦ hcrit x hx.1 hx.2)
       (hL.union isCompact_singleton) (union_subset hLN (singleton_subset_iff.2 hpN))
+  have hY1 : ∀ᶠ x in 𝓝ˢ (ι '' closedBall 0 1), Y 1 x = Y' x :=
+    hYs.mono fun x hx ↦ by simpa using hx 1
   obtain ⟨V, hV, hΔV, hVY⟩ := mem_nhdsSet_iff_exists.1 hY1
   have hY1V {x : M} (hx : x ∈ V) : Y 1 x = Y' x := hVY hx
   have hpO' : p ∈ O' := hLO' (.inr rfl)

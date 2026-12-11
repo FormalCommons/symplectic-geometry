@@ -10,6 +10,7 @@ public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
@@ -23,6 +24,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 
 /-!
 # Liouville vector fields: pullback, linearization at a zero, linear fields, local differences
@@ -63,7 +65,12 @@ holds as soon as `(L_Z σ)_p = σ_p`
 (`TauCeti.apply_sectionLinearization_add_of_mlieDerivForm_eq`). Along the flow of `A` the form
 `σ_p` then grows like `e ^ t`, so it vanishes on the stable subspace of `A`
 (`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace`, by
-`ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace`).
+`ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace`). More generally, `σ_p` vanishes
+on the spectral subspace of `A` for real part `≤ 0`, the sum of its stable and centre spaces
+(`TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`): `A` and
+`1 - A` are adjoint for `σ_p` (`LinearMap.isAdjointPair_one_sub_iff`), and no two eigenvalues
+of real part `≤ 0` add up to `1`
+(`LinearMap.IsAdjointPair.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`).
 
 On a finite-dimensional real normed space `V`, with a linear symplectic form `σ` seen as a
 constant form, a vector field `Z` is Liouville as soon as its derivative satisfies
@@ -131,7 +138,10 @@ Liouville field of `σ` (`TauCeti.IsLiouvilleVectorField.of_forall_exists_eventu
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   §11.1, where Liouville fields are defined by `L_X ω = ω`. The identity at a zero is the
   derivative at `t = 0` of `e^t ω_p (v, w) = ω_p (e^{tA} v, e^{tA} w)`, the expansion of `ω_p`
-  by the linearized flow in the proof of Proposition 11.9 (a). The radial field of
+  by the linearized flow in the proof of Proposition 11.9 (a). Part (a) itself, the isotropy of
+  the sum of the stable and centre spaces at any zero, is
+  `TauCeti.IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos`, proved by
+  pairing spectral subspaces instead of by the flow. The radial field of
   Example 11.12 (1) and the field of Example 11.18 are linear Liouville fields. The local
   Hamiltonian of the difference of two Liouville fields is the first step of the proof of
   Lemma 12.9, and the fields `X + t • Z`, with `Z` Hamiltonian, are those of its cut-off step.
@@ -340,6 +350,34 @@ theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_stableSubspace [CompleteSpac
   refine ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace (fun u v ↦ ?_) hu hv
   simp only [hB]
   exact hZ.apply_sectionLinearization_add hp u v
+
+/-- **The centre-stable subspace at a zero of a Liouville field is isotropic.** Let `Z` be a
+Liouville vector field of a two-form `σ` on a boundaryless manifold, let `p` be a zero of `Z`, and
+let `A` be the linearization of `Z` at `p`. Then `σ_p (u, v) = 0` for all `u`, `v` in the
+spectral subspace of `A` for the closed left half-plane `re ≤ 0`, which in finite dimension is the
+sum of the stable and centre spaces of `A`. The zero need not be nondegenerate, nor `σ_p`
+nondegenerate. -/
+theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos
+    {σ : RoughForm I N ℝ 2} {Z : (x : N) → TangentSpace I x} (hZ : IsLiouvilleVectorField σ Z)
+    {p : N} (hp : Z p = 0) {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) I id Z p)
+    {u v : E} (hu : u ∈ Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0})
+    (hv : v ∈ Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0}) : σ p ![u, v] = 0 := by
+  have hA' (u v : E) : σ p ![A u, v] + σ p ![u, A v] = σ p ![u, v] := by
+    subst hA
+    exact hZ.apply_sectionLinearization_add hp u v
+  -- The value of `σ` at `p`, an alternating map on the tangent space `E` at `p`, as a bilinear
+  -- map.
+  let σ₀ : E [⋀^Fin 2]→L[ℝ] ℝ := σ p
+  let B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ := (ContinuousAlternatingMap.flatL ℝ E ℝ σ₀).toLinearMap₁₂
+  have hB (u v : E) : B u v = σ p ![u, v] := by
+    rw [ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply]
+    exact ContinuousAlternatingMap.flatL_apply_apply σ₀ u v
+  have hAB : LinearMap.IsAdjointPair B B (A : E →ₗ[ℝ] E) ⇑(1 - (A : E →ₗ[ℝ] E)) :=
+    LinearMap.isAdjointPair_one_sub_iff.2 fun u v ↦ by
+      rw [hB, hB, hB, ContinuousLinearMap.coe_coe]
+      exact hA' u v
+  rw [← hB]
+  exact hAB.apply_eq_zero_of_mem_spectralSubspace_re_nonpos hu hv
 
 end Linearization
 

@@ -430,9 +430,10 @@ a compact `K ⊆ ψ.target`, used to show that `L2Form.localize` is bounded:
   `riemannianJacobian` of `ψ.symm` is bounded above and away from zero
   on `K`.
 
-The metric in a chart `ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n`:
+The metric in a chart `ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n` onto an open
+subset of a real normed space `F`:
 
-- `PartialDiffeomorph.gramInChart ψ : E → E →L[ℝ] E →L[ℝ] ℝ`, the inner
+- `PartialDiffeomorph.gramInChart ψ : F → F →L[ℝ] F →L[ℝ] ℝ`, the inner
   product at `ψ.symm y` read through `mfderiv` of `ψ.symm`, smooth on
   `ψ.target` when `n = ∞`.
 
