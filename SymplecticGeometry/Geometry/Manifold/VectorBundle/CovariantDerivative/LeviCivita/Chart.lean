@@ -9,8 +9,8 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Koszul
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -21,9 +21,10 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 Let `ψ : M → F` be a `C²` partial diffeomorphism from a Riemannian manifold onto an open subset of
 a finite-dimensional real normed space, and let `G : F → F →L[ℝ] F →L[ℝ] ℝ` be the metric read in
-`ψ` on an open set `U ⊆ ψ.target`: `G z u v = ⟪dψ⁻¹_z u, dψ⁻¹_z v⟫`. For a vector field `W` on `M`
-whose reading `w z = dψ (W (ψ⁻¹ z))` is differentiable at `z ∈ U`, the Levi-Civita connection
-reads as the flat derivative plus the Christoffel symbols of `G`:
+`ψ` on an open set `U ⊆ ψ.target`, that is, `G = PartialDiffeomorph.gramInChart ψ` on `U`, so that
+`G z u v = ⟪dψ⁻¹_z u, dψ⁻¹_z v⟫`. For a vector field `W` on `M` whose reading
+`w z = dψ (W (ψ⁻¹ z))` is differentiable at `z ∈ U`, the Levi-Civita connection reads as the flat
+derivative plus the Christoffel symbols of `G`:
 
 `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_G(z)(u, w z))`.
 
@@ -35,8 +36,7 @@ the pullbacks along `ψ` of `w` and of constant fields. The Koszul expression on
 `TauCeti.Manifold.koszulBilinear_const_const_model_space`. This gives `G` on the image under `dψ`
 of the covariant derivative of the pullback of `w`; near `ψ⁻¹ z` the field `W` is that pullback,
 and `G z` is nondegenerate, which gives the formula. The properties of `G` that this uses, its
-symmetry, differentiability and nondegeneracy, come from `G = PartialDiffeomorph.gramInChart ψ`
-on `U`.
+symmetry, differentiability and nondegeneracy, are those of the metric in the chart.
 
 ## Main results
 
@@ -107,16 +107,15 @@ theorem two_inner_leviCivitaConnection_mpullback_const {f : M → F} {p : M}
     ((koszul_apply ..).trans ((koszulBilinear_apply ..).symm.trans hKB))
 
 /-- **The Koszul formula read through a partial diffeomorphism.** Let `ψ : M → F` be a `C^n`
-partial diffeomorphism, `2 ≤ n`, onto an open subset of a normed space, and `G` the metric read
-through `ψ` on an open set `U ⊆ ψ.target`: `G y u v = ⟪dψ⁻¹_y u, dψ⁻¹_y v⟫` for `y ∈ U`. For
+partial diffeomorphism, `2 ≤ n`, onto an open subset of a normed space, and `G` equal on an open
+set `U ⊆ ψ.target` to the metric in the chart `ψ.gramInChart`, `G y u v = ⟪dψ⁻¹_y u, dψ⁻¹_y v⟫`. For
 `w : F → F` differentiable at `z ∈ U`, the covariant derivative `A` of the pullback of `w` along
 `ψ` in the direction `dψ⁻¹_z u` satisfies `G z (dψ A) v = G z (Dw(z) u) v + Γ₁(z)(u, w z, v)`,
 with `Γ₁` the Christoffel symbols of the first kind of `G`. -/
 theorem apply_mfderiv_leviCivitaConnection_mpullback {n : ℕ∞ω}
     (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n) (hn : 2 ≤ n) {U : Set F} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) {G : F → F →L[ℝ] F →L[ℝ] ℝ}
-    (hG : ∀ y ∈ U, ∀ u v : F,
-      inner ℝ (mfderiv 𝓘(ℝ, F) I ψ.symm y u) (mfderiv 𝓘(ℝ, F) I ψ.symm y v) = G y u v)
+    (hG : EqOn G ψ.gramInChart U)
     {w : F → F} {z : F} (hz : z ∈ U) (hwz : DifferentiableAt ℝ w z) (u v : F) :
     G z (mfderiv I 𝓘(ℝ, F) ψ (ψ.symm z) (leviCivitaConnection I M (mpullback I 𝓘(ℝ, F) ψ w)
         (ψ.symm z) (mfderiv 𝓘(ℝ, F) I ψ.symm z u))) v =
@@ -134,21 +133,17 @@ theorem apply_mfderiv_leviCivitaConnection_mpullback {n : ℕ∞ω}
     eventually_of_mem hO fun y hy ↦ ψ.isInvertible_mfderiv hn0 hy.1
   have hψC : ContMDiffAt I 𝓘(ℝ, F) n ψ p :=
     (ψ.contMDiffOn p hp).contMDiffAt (ψ.open_source.mem_nhds hp)
-  -- On `U`, `G` is the metric in the chart `ψ`.
-  have hGψ : ∀ y ∈ U, G y = ψ.gramInChart y := fun y hy ↦ by
-    ext a c
-    rw [PartialDiffeomorph.gramInChart_apply, hG y hy]
   -- Near `p`, the inner product is `G` read through `dψ`.
   have hb : ∀ᶠ y in 𝓝 p, ∀ a c : TangentSpace I y,
       innerSL ℝ a c = G (ψ y) (mfderiv I 𝓘(ℝ, F) ψ y a) (mfderiv I 𝓘(ℝ, F) ψ y c) := by
     filter_upwards [hO] with y hy a c
-    rw [hGψ _ hy.2, ψ.gramInChart_apply_mfderiv_apply hn0 hy.1, innerSL_apply_apply]
+    rw [hG hy.2, ψ.gramInChart_apply_mfderiv_apply hn0 hy.1, innerSL_apply_apply]
   have hGd : DifferentiableAt ℝ G z :=
     (((ψ.contDiffOn_gramInChart (m := 1) (by rw [one_add_one_eq_two]; exact hn)).differentiableOn
       one_ne_zero z hzt).differentiableAt (ψ.open_target.mem_nhds hzt)).congr_of_eventuallyEq
-      (eventually_of_mem (hU.mem_nhds hz) hGψ)
+      (hG.eventuallyEq_of_mem (hU.mem_nhds hz))
   have hsymm : ∀ y ∈ U, ∀ a c, G y a c = G y c a := fun y hy a c ↦ by
-    rw [hGψ y hy, ψ.gramInChart_comm]
+    rw [hG hy, ψ.gramInChart_comm]
   have hK := two_inner_leviCivitaConnection_mpullback_const (hψC.of_le hn) hinv hb
     (hψp ▸ hGd) (hψp ▸ hsymm z hz) (hψp ▸ hwz) u v
   rw [hψp] at hK
@@ -167,16 +162,15 @@ theorem apply_mfderiv_leviCivitaConnection_mpullback {n : ℕ∞ω}
 
 /-- **The Levi-Civita connection read through a partial diffeomorphism.** Let
 `ψ : M → F` be a `C^n` partial diffeomorphism, `2 ≤ n`, onto an open subset of a normed space,
-and `G` the metric read through `ψ` on an open set `U ⊆ ψ.target`:
-`G z u v = ⟪dψ⁻¹_z u, dψ⁻¹_z v⟫` for `z ∈ U`. If a vector field `W` on `M` reads as
+and `G` equal on an open set `U ⊆ ψ.target` to the metric in the chart `ψ.gramInChart`,
+`G z u v = ⟪dψ⁻¹_z u, dψ⁻¹_z v⟫`. If a vector field `W` on `M` reads as
 `w y = dψ (W (ψ⁻¹ y))` on `U`, and `w` is differentiable at `z ∈ U`, then
 `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_G(z)(u, w z))`, with `Γ_G` the Christoffel symbols of the
 second kind of `G`, its direction first. -/
 theorem leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind {n : ℕ∞ω}
     (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n) (hn : 2 ≤ n) {U : Set F} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) {G : F → F →L[ℝ] F →L[ℝ] ℝ}
-    (hG : ∀ y ∈ U, ∀ u v : F,
-      inner ℝ (mfderiv 𝓘(ℝ, F) I ψ.symm y u) (mfderiv 𝓘(ℝ, F) I ψ.symm y v) = G y u v)
+    (hG : EqOn G ψ.gramInChart U)
     {W : Π x : M, TangentSpace I x} {w : F → F}
     (hw : ∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, F) ψ (ψ.symm y) (W (ψ.symm y)))
     {z : F} (hz : z ∈ U) (hwz : DifferentiableAt ℝ w z) (u : F) :
@@ -207,10 +201,7 @@ theorem leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind {n :
     Filter.univ_mem hWY]
   -- The pairing of `dψ` of the left side with every `v` under the nondegenerate `G z` is known.
   set A := leviCivitaConnection I M (mpullback I 𝓘(ℝ, F) ψ w') p (mfderiv 𝓘(ℝ, F) I ψ.symm z u)
-  have hGz : G z = ψ.gramInChart z := by
-    ext a c
-    rw [PartialDiffeomorph.gramInChart_apply, hG z hz]
-  have hnd := hGz ▸ ψ.nondegenerate_gramInChart hn0 hzt
+  have hnd := hG hz ▸ ψ.nondegenerate_gramInChart hn0 hzt
   have hmain : mfderiv I 𝓘(ℝ, F) ψ p A = fderiv ℝ w z u + christoffelSecondKind G z u (w z) := by
     -- `show` gives the differential the type `F`, rather than a tangent space of `F`, so that
     -- the difference is taken in `F`.

@@ -108,12 +108,11 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
           christoffelSecondKind (D.associatedBilinFormInChart k x) z u (w z)) := by
   set c : ℝ := (2 * Real.pi * k)⁻¹
   have hc : c ≠ 0 := by positivity
-  have hG : ∀ y ∈ U, ∀ a b : StdSpace ι,
-      inner ℝ (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm y a)
-        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm y b) =
-        (fun y ↦ c • D.associatedBilinFormInChart k x y) y a b := fun y hy a b ↦ by
-    rw [D.inner_mfderiv_chart_symm_apply hg hk hk0 x (hUt hy), smul_apply,
-      smul_apply, smul_eq_mul]
+  have hG : EqOn (fun y ↦ c • D.associatedBilinFormInChart k x y) (D.chart k x).gramInChart U :=
+    fun y hy ↦ by
+      ext a b
+      rw [PartialDiffeomorph.gramInChart_apply,
+        D.inner_mfderiv_chart_symm_apply hg hk hk0 x (hUt hy), smul_apply, smul_apply, smul_eq_mul]
   rw [leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind (D.chart k x)
     (by simp) hU hUt hG hw hz hwz u]
   -- The form `g_{k,x}` is differentiable at `z`, since `c • g_{k,x}` is the metric read in `ψ`.
@@ -123,9 +122,7 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
       (((D.chart k x).contDiffOn_gramInChart (m := 1) (by simp)).contDiffAt
         ((D.chart k x).open_target.mem_nhds hzt)).differentiableAt one_ne_zero
     have h : DifferentiableAt ℝ (fun y ↦ c • D.associatedBilinFormInChart k x y) z :=
-      hgram.congr_of_eventuallyEq <| Filter.eventually_of_mem (hU.mem_nhds hz) fun y hy ↦ by
-        ext a b
-        rw [PartialDiffeomorph.gramInChart_apply, hG y hy a b]
+      hgram.congr_of_eventuallyEq (hG.eventuallyEq_of_mem (hU.mem_nhds hz))
     have : Invertible c := invertibleOfNonzero hc
     exact (differentiableAt_smul_iff (𝕜 := ℝ) (R := ℝ) (f := D.associatedBilinFormInChart k x)
       (x := z) c).1 h
