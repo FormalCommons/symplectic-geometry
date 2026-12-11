@@ -8,12 +8,17 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.VectorBundle.ContinuousMultilinearMap
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedCovariantDerivative
+public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
-# Differentiable sections read through a partial diffeomorphism and a trivialization
+# Sections and covariant derivatives read through a partial diffeomorphism and a trivialization
 
 Let `ψ : M → E'` be a partial diffeomorphism onto an open subset of a normed space, and `Φ` a
 trivialization in the atlas of a vector bundle `V → M` with fibre `F`. A section `σ` of `V` reads
@@ -35,10 +40,22 @@ readings. The class `C²` is needed for multilinear maps of positive arity: the 
 the bundle's own coordinates is `t ∘ ψ` composed with the differential of `ψ` read in the
 tangent bundle's coordinates, which is only `C^{n-1}`.
 
+The file then reads one total covariant derivative in `ψ` and `Φ`:
+
+* `CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`: if the
+  connections on `TM` and `V` read as `d + Γ` and `d + A` at `z`, then the reading of Tau
+  Ceti's `CovariantDerivative.totalCovariantDerivative` of `T` at `z` is the step of the
+  recursion that defines `SymplecticGeometry.iteratedConnectionFDeriv Γ A`, applied to `t`.
+
+Its proof evaluates the induced connection with the rule above on the pullbacks by `ψ` of
+constant vector fields: their readings are constant, so their covariant derivatives give the
+Christoffel terms.
+
 ## References
 
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), the
-  components of tensor fields in local coordinates and frames (Chapter 2).
+  components of tensor fields in local coordinates and frames (Chapter 2), and total covariant
+  derivatives (Chapter 4).
 -/
 
 public section
@@ -137,5 +154,119 @@ theorem mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm
     Φ.symm_apply_apply_mk hxΦ, e₂.continuousLinearMapAt_apply_of_mem (R := ℝ) hx₂]
 
 end PartialDiffeomorph
+
+open SymplecticGeometry VectorField
+open scoped ContDiff
+
+namespace CovariantDerivative
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
+  [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
+  [∀ x, ContinuousSMul ℝ (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle 1 F V I]
+  {covT : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  {cov : CovariantDerivative I F V} {n : WithTop ℕ∞}
+
+/-- **One total covariant derivative read in a chart and a trivialization.** Let `ψ` be a
+partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`, `U ⊆ ψ.target`
+open, `Φ` a trivialization of `V` in its atlas, and `z ∈ U` with `ψ⁻¹ z` in the base set of
+`Φ`. Suppose that at `z` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
+reading `w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, and the connection `cov` on `V`
+reads as `d + A` on sections whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is
+differentiable at `z`. Then for a section `T` of `Mult^j(TM, V)` whose reading
+`t y = Φ_{ψ⁻¹ y} ∘ T (ψ⁻¹ y) ∘ (dψ⁻¹_y × ⋯ × dψ⁻¹_y)` on `U` is differentiable at `z`,
+
+`Φ (∇T (dψ⁻¹_z u₀, …, dψ⁻¹_z u_j)) = Dt(z)(u₀)(u₁, …, u_j) + A(z)(u₀)(t z (u₁, …, u_j))`
+`  - ∑ᵢ t z (u₁, …, Γ(z)(u₀)(uᵢ), …, u_j)`,
+
+the step of the recursion of `SymplecticGeometry.iteratedConnectionFDeriv`. Here `∇T` is Tau
+Ceti's total covariant derivative, `M` and `V` are smooth enough for it to be defined, and `E`
+is finite-dimensional. -/
+theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F} {z : E'} (hz : z ∈ U)
+    (hzΦ : ψ.symm z ∈ Φ.baseSet)
+    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
+      DifferentiableAt ℝ w z → ∀ v : E',
+      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z)))
+    (hcov : ∀ {σ : Π x : M, V x} {f : E' → F},
+      (∀ y ∈ U, f y = Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))) →
+      DifferentiableAt ℝ f z → ∀ v : E',
+      Φ.continuousLinearMapAt ℝ (ψ.symm z) (cov σ (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v)) =
+        fderiv ℝ f z v + A z v (f z))
+    {j : ℕ} {T : Π x : M, ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ TangentSpace I x) (V x)}
+    {t : E' → ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E') F}
+    (ht : ∀ y ∈ U, t y = (Φ.continuousLinearMapAt ℝ (ψ.symm y)).compContinuousMultilinearMap
+      ((T (ψ.symm y)).compContinuousLinearMap fun _ ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y))
+    (htz : DifferentiableAt ℝ t z) (u : Fin (j + 1) → E') :
+    Φ.continuousLinearMapAt ℝ (ψ.symm z)
+        (totalCovariantDerivative covT cov j T (ψ.symm z)
+          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) =
+      fderiv ℝ t z (u 0) (Fin.tail u) +
+        iteratedConnectionFDeriv.connectionTerm ℝ E' F j (A z) (t z) u -
+        iteratedConnectionFDeriv.christoffelTerm ℝ E' F j (Γ z) (t z) u := by
+  have hn0 : n ≠ 0 := (lt_of_lt_of_le (by norm_num) hn).ne'
+  have hzt : z ∈ ψ.target := hUψ hz
+  have hx₀ : ψ.symm z ∈ ψ.source := ψ.map_target hzt
+  -- The reading of `T` evaluated on vectors pushed forward by `dψ⁻¹`.
+  have hty : ∀ y ∈ U, ∀ w : Fin j → E', t y w = Φ.continuousLinearMapAt ℝ (ψ.symm y)
+      (T (ψ.symm y) fun k ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w k)) :=
+    fun y hy w ↦ by
+      rw [ht y hy]
+      -- The evaluation lemmas of the two compositions do not match syntactically, the tangent
+      -- spaces of `E'` being `E'` only by definition; the equality holds by definition.
+      rfl
+  -- The sections `s k`, pullbacks by `ψ` of the constant fields `u (k + 1)`, read as them.
+  set s : Fin j → Π x : M, TangentSpace I x :=
+    fun k ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y)
+  have hsy : ∀ k, ∀ y ∈ U, s k (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y (u k.succ) :=
+    fun k y hy ↦ ψ.mpullback_apply_symm hn0 _ (hUψ hy)
+  have hsr : ∀ k, ∀ y ∈ U, u k.succ = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (s k (ψ.symm y)) :=
+    fun k y hy ↦ by
+      rw [hsy k y hy]
+      -- `rw` cannot use the lemma: its vector lies in `TangentSpace 𝓘(ℝ, E') y`, not `E'`.
+      exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy) _).symm
+  have hs : ∀ k, MDiffAt (T% (s k)) (ψ.symm z) := fun k ↦
+    MDifferentiableAt.mpullback_vectorField
+      (TauCeti.mdifferentiableAt_vectorSpace_iff_differentiableAt.2 (differentiableAt_const _))
+      ((ψ.contMDiffOn _ hx₀).contMDiffAt (ψ.open_source.mem_nhds hx₀))
+      (ψ.isInvertible_mfderiv hn0 hx₀) hn
+  have hT := ψ.mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm hn Φ hzt
+    hzΦ (htz.congr_of_eventuallyEq (Filter.eventually_of_mem (hU.mem_nhds hz)
+      fun y hy ↦ (ht y hy).symm))
+  have htail : Fin.tail (fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) = fun k ↦ s k (ψ.symm z) :=
+    funext fun k ↦ (hsy k z hz).symm
+  rw [totalCovariantDerivative_apply, htail, continuousMultilinearMap_apply covT cov hT hs,
+    map_sub, map_sum]
+  congr 1
+  · -- The first term is the derivative of the reading of `T (s₁, …, s_j)`.
+    rw [hcov (f := fun y ↦ t y (Fin.tail u)) (fun y hy ↦ ?_)
+      (htz.continuousMultilinear_apply_const _) (u 0),
+      fderiv_continuousMultilinear_apply_const_apply htz,
+      iteratedConnectionFDeriv.connectionTerm_apply]
+    rw [hty y hy]
+    congr 2
+    exact funext fun k ↦ (hsy k y hy).symm
+  · -- Each term of the sum is a Christoffel term, from the constant reading of `s k`.
+    rw [iteratedConnectionFDeriv.christoffelTerm_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [hcovT (hsr k) (differentiableAt_const _) (u 0)]
+    simp only [fderiv_const_apply, zero_apply, zero_add]
+    rw [hty z hz]
+    congr 2
+    funext i
+    rcases eq_or_ne i k with rfl | hik
+    · simp [Fin.tail_def]
+    · simp [hik, hsy i z hz, Fin.tail_def]
+
+end CovariantDerivative
 
 end
