@@ -29,7 +29,9 @@ is `(∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j) (ι^* h) ^ n`
 `⟨(ι^* h) ^ n, [X]⟩ = d`
 (`SymplecticGeometry.SmoothProjectiveHypersurface.evalFundamentalClass_hyperplaneClass_pow`), so
 `χ(X) = d ∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j`. For `n = 0` this is `χ(X) = d`, the number
-of points of `X` (`SymplecticGeometry.SmoothProjectiveHypersurface.eulerChar_eq_of_dim_zero`).
+of points of `X` (`SymplecticGeometry.SmoothProjectiveHypersurface.eulerChar_eq_of_dim_zero`), which
+is also the pairing of `c₀(TX) = 1` with the fundamental class of the complex orientation in
+dimension zero (`SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero`).
 
 ## Main results
 
@@ -39,6 +41,8 @@ The following are in the namespace `SymplecticGeometry.SmoothProjectiveHypersurf
 * `eulerChar_eq_evalFundamentalClass_chernClass`: `χ(X) = ⟨c_n(TX), [X]⟩` for `n ≠ 0`, written
   for a hypersurface of dimension `n + 1`, the fundamental class being that of the complex
   orientation.
+* `eulerChar_eq_evalFundamentalClassOfFinrankZero_chernClass`: `χ(X) = ⟨c₀(TX), [X]⟩` for
+  `n = 0`.
 * `eulerChar_eq`: `χ(X) = d ∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j`, for every `n`.
 
 ## References
@@ -79,6 +83,20 @@ theorem eulerChar_eq_evalFundamentalClass_chernClass (X : SmoothProjectiveHypers
         (chernClass (Fin (n + 1) → ℂ)
           (TangentSpace 𝓘(ℂ, Fin (n + 1) → ℂ) : X → Type) (n + 1)) :=
   (evalFundamentalClass_chernClass_eq_eulerChar (Module.finrank_fin_fun ℂ)).symm
+
+/-- **The Euler characteristic of a zero-dimensional hypersurface as a Chern number.** For a
+smooth hypersurface `X ⊆ ℂℙ¹`, oriented by its complex structure
+(`complexManifoldHomologicalOrientationOfFinrankZero`), the Euler characteristic of `X` is the
+Chern class `c₀(TX) = 1` evaluated on the fundamental class of `X`.
+
+Milestone: *Chern classes of projective hypersurfaces*. -/
+theorem eulerChar_eq_evalFundamentalClassOfFinrankZero_chernClass
+    (X : SmoothProjectiveHypersurface 0 d) :
+    eulerChar X =
+      complexManifoldEvalFundamentalClassOfFinrankZero (Fin 0 → ℂ) X (Module.finrank_fin_fun ℂ)
+        (chernClass (Fin 0 → ℂ) (TangentSpace 𝓘(ℂ, Fin 0 → ℂ) : X → Type) 0) := by
+  rw [chernClass_zero, complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne,
+    eulerChar_eq_of_dim_zero, card_eq]
 
 /-- **The Euler characteristic of a hypersurface.** A smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` of degree
 `d` has Euler characteristic `d ∑_{j ≤ n} (n + 2).choose (n - j) (-d) ^ j`. -/

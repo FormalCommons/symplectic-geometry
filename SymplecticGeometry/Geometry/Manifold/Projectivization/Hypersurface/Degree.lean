@@ -56,8 +56,11 @@ The following are in the namespace `SymplecticGeometry.SmoothProjectiveHypersurf
 * `card_setOfPred_linearSection_eq_zero`: for surjective `ℓ` whose section is transverse to zero,
   that section has exactly `d` zeros.
 * `evalFundamentalClass_hyperplaneClass_pow`: `⟨(ι^* h) ^ n, [X]⟩ = d` for `n ≠ 0`, written for a
-  hypersurface of dimension `n + 1`. The case `n = 0`, where the pairing is read as a count of
-  points, is `SmoothProjectiveHypersurface.card_eq`.
+  hypersurface of dimension `n + 1`.
+* `evalFundamentalClassOfFinrankZero_hyperplaneClass_pow`: the same for `n = 0`, where
+  `(ι^* h) ^ 0` is the unit class and the fundamental class is that of the complex orientation in
+  dimension zero (`SymplecticGeometry.complexManifoldEvalFundamentalClassOfFinrankZero`); it
+  follows from `SmoothProjectiveHypersurface.card_eq`.
 
 ## References
 
@@ -214,6 +217,19 @@ theorem evalFundamentalClass_hyperplaneClass_pow (X : SmoothProjectiveHypersurfa
     hz0 ((X.surjective_sectionLinearization_linearSection_iff hℓ hz0).1 (hreg z hz0))
   exact sectionIndex_eq_one_of_complexLinear (Module.finrank_fin_fun ℂ) hs hz0 _
     (mem_baseSet_trivializationAt _ _ z) A hA
+
+/-- **The degree of a zero-dimensional hypersurface as a pairing.** For a smooth hypersurface
+`X ⊆ ℂℙ¹` of degree `d`, oriented by its complex structure
+(`complexManifoldHomologicalOrientationOfFinrankZero`, every point with sign `+1`), the class
+`(ι^* h) ^ 0 = 1 ∈ H⁰(X; ℤ)` evaluated on the fundamental class of `X` is `d`.
+
+Milestone: *Chern classes of projective hypersurfaces*. -/
+theorem evalFundamentalClassOfFinrankZero_hyperplaneClass_pow
+    (X : SmoothProjectiveHypersurface 0 d) :
+    complexManifoldEvalFundamentalClassOfFinrankZero (Fin 0 → ℂ) X (Module.finrank_fin_fun ℂ)
+      (((TopCat.of X).evenIntegralCohomologyOf 1 X.hyperplaneClass ^ 0) 0) = d := by
+  rw [pow_zero, ← TopCat.evenIntegralCohomologyOf_one, DirectSum.of_eq_same,
+    complexManifoldEvalFundamentalClassOfFinrankZero_integralCohomologyOne, card_eq]
 
 end SmoothProjectiveHypersurface
 
