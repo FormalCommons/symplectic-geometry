@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ConnectionField
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedCovariantDerivative
@@ -38,8 +39,9 @@ equivalences. So the proof applies
 `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply` to that
 family, with values in `ℂ`:
 
-* the connection reads in it as `d + A₀`, by
-  `RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`;
+* the connection reads in it as `d + A₀`
+  (`RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart`, from
+  `RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`);
 * against the preferred trivialization `Φ` of `PowerBundle P k` at `ψ⁻¹ z`, its gauge is smooth
   (`RescaledUnitaryCharts.contDiffOn_fibreEquiv_comp_trivializationAt_symmL` in
   `FrameChange.lean`).
@@ -75,6 +77,25 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
 attribute [local instance] finrank_real_complex_fact'
+
+/-- **The connection on `L^k` in the frame, as a connection field.** For `k₀ ≤ k` and a point
+`y` of the ball of radius `ρ₀ * √k`, `powerConnection α k` reads at `y` as `d + A₀`, for the
+model connection field `A₀ = SymplecticGeometry.modelConnectionField`, in the chart
+`D.chart k x` and the coordinates `D.fibreEquiv k x` taken as real-linear maps to `ℂ`, for
+readings on any neighbourhood `U` of `y` (`CovariantDerivative.IsConnectionFieldAt`). -/
+theorem isConnectionFieldAt_powerConnection_chart (hα : IsCircleConnectionForm α) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {U : Set (StdSpace ι)} {y : StdSpace ι} (hy : y ∈ ball 0 (ρ₀ * √k))
+    (hU : U ∈ 𝓝 y) :
+    IsConnectionFieldAt (powerConnection α k) (D.chart k x) U
+      (fun y ↦ (((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv :
+        PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ)) modelConnectionField y := by
+  refine isConnectionFieldAt_iff.2 fun τ g hg hgy v ↦ ?_
+  simp only [ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv',
+    LinearEquiv.restrictScalars_apply, LinearIsometryEquiv.coe_toLinearEquiv] at hg ⊢
+  have hr : D.reading k x τ =ᶠ[𝓝 y] g :=
+    Filter.eventually_of_mem hU fun y' hy' ↦ by rw [hg y' hy', reading_def]
+  rw [D.fibreEquiv_powerConnection_chart_symm_apply hα hk hy (hgy.congr_of_eventuallyEq hr) v,
+    hr.fderiv_eq, hr.eq_of_nhds]
 
 /-- **Iterated covariant derivatives of sections of `L^k` in the rescaled charts.** Let `M` carry
 the smooth Riemannian metric `σ(·, J ·)`, `α` a connection form, `k₀ ≤ k` with `k ≠ 0`, and `z`
@@ -118,21 +139,13 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
       (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y))
       (christoffelSecondKind (D.associatedBilinFormInChart k x)) y :=
     fun _ hy ↦ D.isConnectionFieldAt_leviCivitaConnection_chart hg hk hk0 x isOpen_ball hUt hy
-  -- The connection reads as `d + A₀` in the frame.
   have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
-      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ)) modelConnectionField y := by
-    refine fun y hy ↦ isConnectionFieldAt_iff.2 fun τ g hg hgy v ↦ ?_
-    have hr : D.reading k x τ =ᶠ[𝓝 y] g :=
-      Filter.eventually_of_mem (isOpen_ball.mem_nhds hy) fun y' hy' ↦ by
-        simp only [hg y' hy', ContinuousLinearEquiv.coe_coe, he, ψ, reading_def]
-    rw [ContinuousLinearEquiv.coe_coe, he, D.fibreEquiv_powerConnection_chart_symm_apply hα hk hy
-        (hgy.congr_of_eventuallyEq hr) v, hr.fderiv_eq, hr.eq_of_nhds]
-  -- Over the base set of `Φ`, the gauge from `Φ` to the frame is smooth.
+      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ)) modelConnectionField y :=
+    fun _ hy ↦ D.isConnectionFieldAt_powerConnection_chart hα hk x hy (isOpen_ball.mem_nhds hy)
   have hG : ContDiffOn ℝ (max j 1 : ℕ)
       (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
-      (U ∩ ψ.symm ⁻¹' Φ.baseSet) := by
-    rw [AssociatedBundle.baseSet_trivializationAt]
-    exact (D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
+      (U ∩ ψ.symm ⁻¹' Φ.baseSet) :=
+    (D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
       (by exact_mod_cast le_top)
   have hzΦ : ψ.symm z ∈ Φ.baseSet := by
     rw [AssociatedBundle.baseSet_trivializationAt]
