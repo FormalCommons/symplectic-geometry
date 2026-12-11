@@ -64,6 +64,9 @@ image point as the image of a tangent vector at the source point.
 
 * `PartialDiffeomorph.mfderivSymmEquiv`: the differential of `Φ.symm` at a point `y` of the target,
   as a continuous linear equivalence whose inverse is the differential of `Φ` at `Φ.symm y`.
+* `PartialDiffeomorph.mfderivSymmEquivOrAt`: the same equivalences at the points of the target,
+  extended to all of `N` by the value at a fixed point of the target, for families that must be
+  indexed by every point.
 
 ## Main results
 
@@ -226,6 +229,40 @@ theorem toContinuousLinearMap_mfderivSymmEquiv_symm (Φ : PartialDiffeomorph I J
     ((Φ.mfderivSymmEquiv hn hy).symm : TangentSpace I (Φ.symm y) →L[𝕜] TangentSpace J y) =
       mfderiv I J Φ (Φ.symm y) :=
   (rfl)
+
+/-- The differential of `Φ.symm`, as a continuous linear equivalence, at each point `y` of the
+target of a partial diffeomorphism `Φ` of nonzero regularity, and its differential at a fixed
+point `y₀` of the target at the points outside it: a family of equivalences
+`T_y N ≃L T_{Φ.symm y} M` indexed by all of `N`, which agrees with the differential of `Φ.symm`
+on the target (`PartialDiffeomorph.toContinuousLinearMap_mfderivSymmEquivOrAt`). The tangent
+spaces are those of the model spaces at every point, so the value at `y₀` has the right type. -/
+noncomputable def mfderivSymmEquivOrAt (Φ : PartialDiffeomorph I J M N n) (hn : n ≠ 0) {y₀ : N}
+    (hy₀ : y₀ ∈ Φ.target) (y : N) : TangentSpace J y ≃L[𝕜] TangentSpace I (Φ.symm y) :=
+  open scoped Classical in
+  if hy : y ∈ Φ.target then Φ.mfderivSymmEquiv hn hy else (Φ.mfderivSymmEquiv hn hy₀ :)
+
+/-- At a point `y` of the target, `Φ.mfderivSymmEquivOrAt hn hy₀ y` is
+`Φ.mfderivSymmEquiv hn hy`. -/
+@[simp]
+theorem mfderivSymmEquivOrAt_of_mem (Φ : PartialDiffeomorph I J M N n) (hn : n ≠ 0) {y₀ : N}
+    (hy₀ : y₀ ∈ Φ.target) {y : N} (hy : y ∈ Φ.target) :
+    Φ.mfderivSymmEquivOrAt hn hy₀ y = Φ.mfderivSymmEquiv hn hy := by
+  simp [mfderivSymmEquivOrAt, hy]
+
+/-- At a point `y` outside the target, `Φ.mfderivSymmEquivOrAt hn hy₀ y` is the differential of
+`Φ.symm` at `y₀`, as an equivalence. -/
+theorem mfderivSymmEquivOrAt_of_notMem (Φ : PartialDiffeomorph I J M N n) (hn : n ≠ 0)
+    {y₀ : N} (hy₀ : y₀ ∈ Φ.target) {y : N} (hy : y ∉ Φ.target) :
+    Φ.mfderivSymmEquivOrAt hn hy₀ y = (Φ.mfderivSymmEquiv hn hy₀ :) := by
+  unfold mfderivSymmEquivOrAt
+  exact dite_eq_right hy
+
+/-- At a point of the target, `Φ.mfderivSymmEquivOrAt hn hy₀` is the differential of `Φ.symm`. -/
+theorem toContinuousLinearMap_mfderivSymmEquivOrAt (Φ : PartialDiffeomorph I J M N n)
+    (hn : n ≠ 0) {y₀ : N} (hy₀ : y₀ ∈ Φ.target) {y : N} (hy : y ∈ Φ.target) :
+    (Φ.mfderivSymmEquivOrAt hn hy₀ y : TangentSpace J y →L[𝕜] TangentSpace I (Φ.symm y)) =
+      mfderiv J I Φ.symm y := by
+  rw [Φ.mfderivSymmEquivOrAt_of_mem hn hy₀ hy, toContinuousLinearMap_mfderivSymmEquiv]
 
 end MFDerivSymmEquiv
 
