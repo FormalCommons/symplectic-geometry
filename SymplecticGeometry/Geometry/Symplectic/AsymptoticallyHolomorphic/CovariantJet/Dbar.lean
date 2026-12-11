@@ -40,19 +40,22 @@ The results are in the namespace `SymplecticGeometry.RescaledUnitaryCharts`.
   `CovariantJet/DbarReading.lean` at the centre, where the derivative of the chart is `√(2π k)`
   times an isometry and the frame is unitary
   (`ContinuousMultilinearMap.norm_eq_pow_mul_norm_of_norm_apply_eq`).
+* `contDiffAt_homConnectionField_christoffelSecondKind_associatedBilinFormInChart`: `Ā` is
+  smooth at `0`.
 * `exists_jetNormAt_homConnectionField_christoffelSecondKind_le`: the jets at `0` of `Ā` are
   bounded uniformly in `k` and `x`, since those of `Γ` are
   (`exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le`) and
   `SymplecticGeometry.jetNormAt_homConnectionField_le`.
-* `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm` and
-  `exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart`: for every
-  `r`, the sum over `j ≤ r` of `(2π k)^(-(j+1)/2) ‖∇̄ʲ (∂̄ s) x‖` and the `r`-jet norm
-  `D.dbarJetNorm k r s x` of `∂̄ s` bound each other up to a constant, for all large `k`, every
-  `x` and every `s` whose reading is `C^(r+1)` at `0`. As in `CovariantJet/Basic.lean`, they
-  follow from the norm identity and the uniform comparison, at the centre of the charts, of
-  `SymplecticGeometry.iteratedConnectionFDeriv` with `iteratedFDeriv`
-  (`exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le`), applied to the family `Ā`,
-  whose jets are bounded uniformly.
+* `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm_and_le`: for
+  every `r`, the sum over `j ≤ r` of `(2π k)^(-(j+1)/2) ‖∇̄ʲ (∂̄ s) x‖` and the `r`-jet norm
+  `D.dbarJetNorm k r s x` of `∂̄ s` bound each other up to one constant, for all large `k`, every
+  `x` and every `s` whose reading is `C^(r+1)` at `0`. Each of its two bounds is also stated
+  alone, as `exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm` and
+  `exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart`. As in
+  `CovariantJet/Basic.lean`, the comparison follows from the norm identity and the uniform
+  comparison, at the centre of the charts, of `SymplecticGeometry.iteratedConnectionFDeriv` with
+  `iteratedFDeriv` (`exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le`), applied to
+  the family `Ā`, whose jets are bounded uniformly.
 
 ## References
 
@@ -147,6 +150,17 @@ theorem rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq [T2Space M] [I.
     one_mul]
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- On a boundaryless manifold, for `k₀ ≤ k` the hom connection field
+`SymplecticGeometry.homConnectionField Γ SymplecticGeometry.modelConnectionField`, for the
+Christoffel field `Γ` of `D.associatedBilinFormInChart k x`, is smooth at `0`. -/
+theorem contDiffAt_homConnectionField_christoffelSecondKind_associatedBilinFormInChart
+    [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) (x : M) :
+    ContDiffAt ℝ ∞ (homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
+      modelConnectionField) 0 :=
+  contDiffAt_homConnectionField (D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x)
+    contDiff_modelConnectionField.contDiffAt
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **The jets of the hom connection field are bounded uniformly.** For `ρ₀ > 0` and every `r`,
 the `r`-jet norm at `0` of
 `SymplecticGeometry.homConnectionField Γ SymplecticGeometry.modelConnectionField`, for the
@@ -162,6 +176,50 @@ theorem exists_jetNormAt_homConnectionField_christoffelSecondKind_le [I.Boundary
   have hΓ := D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x
   exact (jetNormAt_homConnectionField_le (hΓ.of_le (WithTop.coe_le_coe.2 le_top))
     contDiff_modelConnectionField.contDiffAt).trans (add_le_add_right (hB k hk hk0 x) _)
+
+/-- **Rescaled covariant derivatives of `∂̄ s` and its jet norm bound each other.** On a
+boundaryless, Hausdorff manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`,
+there is for each `r` a constant `C` such that for all large `k`, every centre `x` and every
+section `s` of `L^k` whose reading at `x` is `C^(r+1)` at `0`, the sum over `j ≤ r` of
+`(2π k)^(-(j+1)/2) ‖∇̄ʲ (∂̄ s) x‖` is at most `C` times the `r`-jet norm `D.dbarJetNorm k r s x`
+of `∂̄ s`, and that jet norm is at most `C` times the sum. The norm of `∇̄ʲ (∂̄ s) x` is taken as
+a map of `j + 1` vectors. -/
+theorem exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm_and_le
+    [I.Boundaryless] [T2Space M] [FiniteDimensional ℝ E]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ y (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (r : ℕ) :
+    ∃ C, ∀ᶠ k : ℕ in atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+      ContDiffAt ℝ (r + 1) (D.reading k x s) 0 →
+      ∑ j ∈ Finset.range (r + 1), (2 * Real.pi * k) ^ (-((j : ℝ) + 1) / 2) *
+          ‖ContinuousMultilinearMap.uncurryRight (Ei := fun _ : Fin (j + 1) ↦ TangentSpace I x)
+            (iteratedCovariantDerivative (leviCivitaConnection I M)
+              ((leviCivitaConnection I M).hom (powerConnection α k)) j
+              (fun y ↦ J.zeroOnePart (powerConnection α k s y)) x)‖ ≤
+        C * D.dbarJetNorm k r s x ∧
+      D.dbarJetNorm k r s x ≤ C * ∑ j ∈ Finset.range (r + 1),
+        (2 * Real.pi * k) ^ (-((j : ℝ) + 1) / 2) *
+          ‖ContinuousMultilinearMap.uncurryRight (Ei := fun _ : Fin (j + 1) ↦ TangentSpace I x)
+            (iteratedCovariantDerivative (leviCivitaConnection I M)
+              ((leviCivitaConnection I M).hom (powerConnection α k)) j
+              (fun y ↦ J.zeroOnePart (powerConnection α k s y)) x)‖ := by
+  obtain ⟨B, hB⟩ := D.exists_jetNormAt_homConnectionField_christoffelSecondKind_le hρ₀ (r - 1)
+  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
+    (fun k x ↦ homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
+      modelConnectionField)
+    (fun k hk _ x ↦
+      (D.contDiffAt_homConnectionField_christoffelSecondKind_associatedBilinFormInChart hk x).of_le
+        (WithTop.coe_le_coe.2 le_top)) B hB
+  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
+  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
+  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
+  rw [Finset.sum_congr rfl fun j hj ↦
+    D.rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq hg hα hρ₀ hk₀ hk0 x
+      (hs.of_le (by exact_mod_cast Nat.succ_le_succ (Finset.mem_range_succ_iff.1 hj))),
+    dbarJetNorm_def]
+  exact hC k hk₀ hk0 x _
+    (D.contDiffAt_dbarReading (D.zero_mem_chart_target hk₀ x) (by exact_mod_cast hs))
 
 /-- **Rescaled covariant derivatives of `∂̄ s` are bounded by its jet norm.** On a boundaryless,
 Hausdorff manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`, there is for
@@ -183,22 +241,10 @@ theorem exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbar
               ((leviCivitaConnection I M).hom (powerConnection α k)) j
               (fun y ↦ J.zeroOnePart (powerConnection α k s y)) x)‖ ≤
         C * D.dbarJetNorm k r s x := by
-  obtain ⟨B, hB⟩ := D.exists_jetNormAt_homConnectionField_christoffelSecondKind_le hρ₀ (r - 1)
-  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
-    (fun k x ↦ homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
-      modelConnectionField)
-    (fun k hk x ↦ contDiffAt_homConnectionField
-      ((D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x).of_le
-        (WithTop.coe_le_coe.2 le_top)) contDiff_modelConnectionField.contDiffAt) B hB
-  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
-  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
-  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
-  rw [Finset.sum_congr rfl fun j hj ↦
-    D.rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq hg hα hρ₀ hk₀ hk0 x
-      (hs.of_le (by exact_mod_cast Nat.succ_le_succ (Finset.mem_range_succ_iff.1 hj))),
-    dbarJetNorm_def]
-  exact (hC k hk₀ hk0 x _
-    (D.contDiffAt_dbarReading (D.zero_mem_chart_target hk₀ x) (by exact_mod_cast hs))).1
+  obtain ⟨C, hC⟩ :=
+    D.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm_and_le hg
+      hα hρ₀ r
+  exact ⟨C, hC.mono fun _ h x s hs ↦ (h x s hs).1⟩
 
 /-- **The jet norm of `∂̄ s` is bounded by its rescaled covariant derivatives.** On a
 boundaryless, Hausdorff manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`,
@@ -221,22 +267,10 @@ theorem exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zero
             (iteratedCovariantDerivative (leviCivitaConnection I M)
               ((leviCivitaConnection I M).hom (powerConnection α k)) j
               (fun y ↦ J.zeroOnePart (powerConnection α k s y)) x)‖ := by
-  obtain ⟨B, hB⟩ := D.exists_jetNormAt_homConnectionField_christoffelSecondKind_le hρ₀ (r - 1)
-  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
-    (fun k x ↦ homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
-      modelConnectionField)
-    (fun k hk x ↦ contDiffAt_homConnectionField
-      ((D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x).of_le
-        (WithTop.coe_le_coe.2 le_top)) contDiff_modelConnectionField.contDiffAt) B hB
-  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
-  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
-  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
-  rw [Finset.sum_congr rfl fun j hj ↦
-    D.rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_eq hg hα hρ₀ hk₀ hk0 x
-      (hs.of_le (by exact_mod_cast Nat.succ_le_succ (Finset.mem_range_succ_iff.1 hj))),
-    dbarJetNorm_def]
-  exact (hC k hk₀ hk0 x _
-    (D.contDiffAt_dbarReading (D.zero_mem_chart_target hk₀ x) (by exact_mod_cast hs))).2
+  obtain ⟨C, hC⟩ :=
+    D.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm_and_le hg
+      hα hρ₀ r
+  exact ⟨C, hC.mono fun _ h x s hs ↦ (h x s hs).2⟩
 
 end RescaledUnitaryCharts
 

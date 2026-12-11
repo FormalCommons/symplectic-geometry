@@ -157,16 +157,16 @@ theorem isConnectionFieldAt_leviCivitaConnection_chart [FiniteDimensional ℝ E]
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **Covariant and flat jets at the centre bound each other uniformly.** On a boundaryless
 manifold with `ρ₀ > 0`, let `A k x` be connection fields on the model space with fibre `F` that are
-`C^(r-1)` at `0` for `k₀ ≤ k`, with `(r-1)`-jet norms at `0` at most `B` for `k₀ ≤ k` with
-`k ≠ 0`. Then there is a constant `C` such that for all `k₀ ≤ k` with `k ≠ 0`, every `x` and every
-`f` that is `C^r` at `0`, the sum over `j ≤ r` of the norms at `0` of
+`C^(r-1)` at `0`, with `(r-1)`-jet norms at `0` at most `B`, for `k₀ ≤ k` with `k ≠ 0`. Then
+there is a constant `C` such that for all `k₀ ≤ k` with `k ≠ 0`, every `x` and every `f` that is
+`C^r` at `0`, the sum over `j ≤ r` of the norms at `0` of
 `SymplecticGeometry.iteratedConnectionFDeriv Γ (A k x) j f`, for the Christoffel field `Γ` of
 `D.associatedBilinFormInChart k x`, is at most `C` times the `r`-jet norm of `f` at `0`, and that
 jet norm is at most `C` times the sum. -/
 theorem exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le [I.Boundaryless]
     (hρ₀ : 0 < ρ₀) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (r : ℕ)
     (A : ℕ → M → StdSpace ι → StdSpace ι →L[ℝ] F →L[ℝ] F)
-    (hA : ∀ k, k₀ ≤ k → ∀ x, ContDiffAt ℝ (r - 1 : ℕ) (A k x) 0) (B : ℝ)
+    (hA : ∀ k, k₀ ≤ k → k ≠ 0 → ∀ x, ContDiffAt ℝ (r - 1 : ℕ) (A k x) 0) (B : ℝ)
     (hB : ∀ k, k₀ ≤ k → k ≠ 0 → ∀ x, jetNormAt ℝ (r - 1) (A k x) 0 ≤ B) :
     ∃ C, ∀ k, k₀ ≤ k → k ≠ 0 → ∀ (x : M) (f : StdSpace ι → F), ContDiffAt ℝ r f 0 →
       ∑ j ∈ Finset.range (r + 1),
@@ -186,9 +186,9 @@ theorem exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le [I.Boundary
     (m := (r - 1 : ℕ)) (WithTop.coe_le_coe.2 le_top)
   have hΓB := le_max_of_le_left (c := B) (hBΓ k hk hk0 x)
   have hAB := le_max_of_le_right (b := BΓ) (hB k hk hk0 x)
-  exact ⟨(hC₁ _ _ f 0 hf hΓ (hA k hk x) hΓB hAB).trans
+  exact ⟨(hC₁ _ _ f 0 hf hΓ (hA k hk hk0 x) hΓB hAB).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (jetNormAt_nonneg _ _ _)),
-    (hC₂ _ _ f 0 hf hΓ (hA k hk x) hΓB hAB).trans
+    (hC₂ _ _ f 0 hf hΓ (hA k hk hk0 x) hΓB hAB).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _))⟩
 
 end RescaledUnitaryCharts
