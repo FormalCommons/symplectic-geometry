@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
-public import TauCeti.Geometry.Lie.Subgroup.Quotient
 public import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Real
+public import SymplecticGeometry.Geometry.Lie.Subgroup.Quotient
 import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.Action
 import TauCeti.LinearAlgebra.FiniteDimensional.SelfAdjoint
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Transitive
@@ -40,9 +40,10 @@ Tau Ceti's model space `Subgroup.QuotientModelSpace` of `U(n) ⧸ O(n)` is
 `EuclideanSpace ℝ (Fin d)` for a dimension `d` that, once elaborated, contains the whole
 construction of the Lie algebras of `U(n)` and `O(n)`, many times over. Stated with it, the types
 of the declarations below would be enormous trees, and `simp` and `apply` would spend seconds on
-each use. So this file names the dimension, `quotientDim ι`, with exactly the body that Tau Ceti's
-model space unfolds to, and registers Tau Ceti's charts and manifold structure on `U(n) ⧸ O(n)` as
-instances for the model space `EuclideanSpace ℝ (Fin (quotientDim ι))`. Since this is Tau Ceti's
+each use. So this file names the dimension, `quotientDim ι`, a short name for the library's
+`Subgroup.quotientDim`, which has exactly the body that Tau Ceti's model space unfolds to, and
+registers Tau Ceti's charts and manifold structure on `U(n) ⧸ O(n)` as instances for the model
+space `EuclideanSpace ℝ (Fin (quotientDim ι))`. Since this is Tau Ceti's
 model space up to unfolding `quotientDim`, Tau Ceti's results about `U(n) ⧸ O(n)` apply to these
 instances as they are.
 
@@ -78,27 +79,18 @@ namespace LagrangianGrassmannian
 attribute [local instance] Matrix.l2OpNormedAlgebraReal
 
 variable (ι) in
-/-- The dimension `dim U(n) - dim O(n)` of the homogeneous space `U(n) ⧸ O(n)`: the dimension of
-the Lie algebra of `U(n)`, for Tau Ceti's Lie group structure on `unitary (Matrix ι ι ℂ)`, minus
-that of the Lie algebra of its subgroup `O(n) = realSubgroup ι`. Tau Ceti's model space
-`Subgroup.QuotientModelSpace` of `U(n) ⧸ O(n)` unfolds to `EuclideanSpace ℝ (Fin (quotientDim ι))`.
--/
+/-- The dimension `dim U(n) - dim O(n)` of the homogeneous space `U(n) ⧸ O(n)`: the dimension of the
+Lie algebra of `U(n)`, for Tau Ceti's Lie group structure on `unitary (Matrix ι ι ℂ)`, minus
+that of the Lie algebra of its subgroup `O(n) = realSubgroup ι`. It is `Subgroup.quotientDim` for
+`O(n) ≤ U(n)`, so Tau Ceti's model space `Subgroup.QuotientModelSpace` of `U(n) ⧸ O(n)` unfolds to
+`EuclideanSpace ℝ (Fin (quotientDim ι))`. -/
 -- Exposed, so that other files can identify Tau Ceti's model space with this one by unfolding.
 @[expose] noncomputable def quotientDim : ℕ :=
-  letI : T2Space (unitaryGroup ι ℂ) := (Unitary.model (Matrix ι ι ℂ)).t2Space_of_lieGroup ∞
-  finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
-      (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule -
-    finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := Unitary.model (Matrix ι ι ℂ))
-      (realSubgroup ι)).toSubmodule
+  Subgroup.quotientDim (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι)
 
 variable (ι) in
 theorem quotientDim_def :
-    letI : T2Space (unitaryGroup ι ℂ) := (Unitary.model (Matrix ι ι ℂ)).t2Space_of_lieGroup ∞
-    quotientDim ι =
-      finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
-          (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule -
-        finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := Unitary.model (Matrix ι ι ℂ))
-          (realSubgroup ι)).toSubmodule :=
+    quotientDim ι = Subgroup.quotientDim (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι) :=
   (rfl)
 
 variable (ι) in
@@ -110,9 +102,8 @@ theorem quotientDim_add_finrank_lieSubalgebraOfSubgroup :
         (realSubgroup ι)).toSubmodule =
       finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
           (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule := by
-  have h := Subgroup.finrank_quotientModelSpace_add_finrank_lieSubalgebraOfSubgroup
-    (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι) (isClosed_realSubgroup ι)
-  rwa [finrank_euclideanSpace_fin] at h
+  rw [quotientDim_def]
+  exact Subgroup.quotientDim_add_finrank_lieSubalgebraOfSubgroup _ (isClosed_realSubgroup ι)
 
 /-- Tau Ceti's charts on the homogeneous space `U(n) ⧸ O(n)`
 (`Subgroup.quotientChartedSpaceOfIsClosed`), with their model space written as
