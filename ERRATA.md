@@ -182,44 +182,6 @@ Each entry has this form:
   the plan links under the milestone.
 - **Issue:** #16155, #16278.
 
-### Maslov index for paths: no classification up to stratum homotopy
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Maslov index for paths
-  of Lagrangian subspaces*, the homotopy and values properties;
-  [RobbinSalamon1993], Theorem 2.4.
-- **Difference:** Robbin–Salamon call a homotopy of Lagrangian paths
-  $\Lambda_s:[a,b]\to\mathcal{L}(n)$ a stratum homotopy relative to $V$ when
-  $\dim(\Lambda_s(a)\cap V)=k_a$ and $\dim(\Lambda_s(b)\cap V)=k_b$ do not
-  depend on $s$. Their Theorem 2.4 says that two Lagrangian paths, whose ends
-  need not agree, are stratum homotopic relative to $V$ exactly when their
-  invariants $\mu$, $k_a$ and $k_b$ agree, and that
-  $\mu+\tfrac12(k_a-k_b)\in\mathbb{Z}$, so that loops have integral index.
-  The library proves the relation
-  (`SymplecticGeometry.LagrangianGrassmannian.pathMaslovIndex_add_half_sub_mem`,
-  a conjunct of the milestone theorem
-  `SymplecticGeometry.pathMaslovIndex_eq_crossing_sum_and_properties`) and
-  one direction of the equivalence: a stratum homotopy does not change the
-  index (`LagrangianGrassmannian.pathMaslovIndex_eq_of_homotopy`, in
-  `LinearAlgebra/Symplectic/Lagrangian/Maslov/Path/Naturality.lean`), and it
-  does not change $k_a$ and $k_b$ by definition. It does not prove the
-  converse, that two paths with the same $\mu$, $k_a$ and $k_b$ are stratum
-  homotopic. The paper's proof moves the ends of one path within their
-  strata onto those of the other, by the connectedness of each stratum
-  $\Sigma_k(V)$ (its Corollary 4.4), and then applies the homotopy property
-  for fixed ends. The library has that property
-  (`LagrangianGrassmannian.pathMaslovIndex_eq_iff_homotopic`, a conjunct of
-  the milestone theorem), and it proves that the strata are path connected
-  (`LagrangianGrassmannian.isPathConnected_setOf_finrank_inf_eq_iff`, in
-  `Topology/Grassmannian/Lagrangian/Stratum.lean`), but neither the library
-  nor `design/maslov-index.md` states the converse. The milestone's
-  statement, which asks for the relation and
-  for the equivalence with homotopy with fixed ends, is met.
-- **Compared with:** the source itself: Theorem 2.4 and its proof (in §4,
-  after Theorem 4.9), read in the preprint of [RobbinSalamon1993]
-  dated August 1992, the free copy that the plan links under the milestone.
-- **Issue:** #16379, #16549.
-
 ### Maslov indices along a splitting are paired with the boundary class
 
 - **Kind:** `difference`.

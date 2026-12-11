@@ -76,9 +76,9 @@ time follows Tau Ceti's `TauCeti.SmoothIsotopy.trans`, which concatenates smooth
   (crossings, the crossing-form formula and the isolation of regular crossings) and Theorems
   2.3–2.4 (the properties of the index). Of Theorem 1.1 the library proves the frame expression
   (2), its independence of the frame, and naturality (3) up to isometry, but not the description
-  through a Lagrangian complement (1); of Theorem 2.4 it proves the values relation and the
-  invariance under homotopies of the ends inside the strata, but not the converse (see
-  `ERRATA.md`).
+  through a Lagrangian complement (1) (see `ERRATA.md`); Theorem 2.4, the values relation and
+  the classification up to homotopies of the ends inside the strata, is proved in
+  `Path/Naturality.lean`.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.3.
 -/
 
