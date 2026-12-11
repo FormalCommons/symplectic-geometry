@@ -92,7 +92,8 @@ factor, it gives `StdSpace.complexProdEquiv ι κ` from `ℂ^ι × ℂ^κ`, a sy
 `x_complexProdEquiv` and `y_complexProdEquiv`. Through `sumEquiv`, `StdSpace.stdInl k m` includes
 `StdSpace (Fin k)` in `StdSpace (Fin (k + m))` as the first `k` coordinate pairs, preserving
 `ω₀` (`stdForm_stdInl`), with range `range_stdInl`; and `StdSpace.ofX ι` includes `ι → ℝ` as
-the `x`-coordinates, onto the isotropic subspace `{y = 0}` (`range_ofX`, `stdForm_ofX`).
+the `x`-coordinates, onto the isotropic subspace `{y = 0}` (`range_ofX`, `range_ofX_eq_ker_y`,
+`stdForm_ofX`), sending `eᵢ` to `∂/∂xᵢ` (`ofX_single`).
 Composed, `stdInl k m ∘ ofX (Fin k)` is onto the isotropic subspace
 `{y = 0, and xⱼ = 0 for j ≥ k}` (`range_stdInl_ofX`).
 Likewise `StdSpace.stdInr k m` includes `StdSpace (Fin m)` as the last `m` pairs, `ω₀`-orthogonal
@@ -1041,6 +1042,21 @@ theorem range_ofX : Set.range (ofX ι) = {z | z.y = 0} := by
   ext z
   refine ⟨fun ⟨a, ha⟩ ↦ ha ▸ y_ofX a, fun hz ↦ ⟨z.x, ext (x_ofX _) ((y_ofX _).trans ?_)⟩⟩
   exact (Set.mem_ofPred_eq.mp hz).symm
+
+omit [Fintype ι] in
+/-- The range of `ofX ι`, as a subspace, is the kernel `{y = 0}` of the `y`-coordinates. -/
+theorem range_ofX_eq_ker_y : LinearMap.range (ofX ι) = LinearMap.ker (y (ι := ι)) :=
+  SetLike.coe_injective <| by
+    rw [LinearMap.coe_range, range_ofX]
+    ext z
+    simp
+
+omit [Fintype ι] in
+/-- `ofX ι` sends the coordinate vector `r eᵢ` of `ι → ℝ` to the coordinate vector `r ∂/∂xᵢ`. -/
+@[simp]
+theorem ofX_single [DecidableEq ι] (i : ι) (r : ℝ) :
+    ofX ι (Pi.single i r) = EuclideanSpace.single (Sum.inl i) r := by
+  refine ext ?_ ?_ <;> funext j <;> simp [x_apply, y_apply, Pi.single_apply]
 
 /-- The points `(a, 0)`, with `a : Fin k → ℝ` in the first `k` coordinates `x`, form the subspace
 `{y = 0, and xⱼ = 0 for j ≥ k}`. -/

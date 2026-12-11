@@ -440,7 +440,14 @@ the design of rows 19 and 20 assumes nothing on it either. The book's
 Stein structure has the given function, up to target reparametrization,
 and its homotopy fixes the function; the theorem above claims neither,
 as `ERRATA.md` records (*Cieliebak–Eliashberg's Theorem 13.9 without
-its fixed function*).
+its fixed function*). Two more entries there explain why the theorem's
+conclusion and the book's cannot be compared: the library's homotopy
+has a single regular barrier on all of $[0,1]$, while the book allows
+a composition of simple ones (*Cieliebak–Eliashberg's Weinstein
+homotopies with a single regular barrier*), and its structures are
+gradient-like with a positive continuous $\delta$ in (9.9), while the
+book asks for a constant (*Cieliebak–Eliashberg's gradient-like
+condition with a constant*).
 
 Expected size: 150 lines.
 

@@ -54,6 +54,12 @@ public section
 open Bundle Set Module TauCeti TauCeti.OrthonormalFrameBundle Real
 open scoped Manifold ContDiff Topology
 
+/- The order-`1` manifold structure on the open subset `discBundleOpens` comes from that of the
+ambient total space. Without this priority, the search for it, next to the local charted space
+on the zero set, first goes through the instances for `minSmoothness ℝ n`, at more than half of
+the default limit of the instance search. -/
+attribute [local instance high] TopologicalSpace.Opens.instIsManifoldSubtypeMem
+
 universe u
 
 namespace SymplecticGeometry
@@ -106,12 +112,6 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
     letI := zeroSetChartedSpaceOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
     let ι := SmoothEmbedding.ofNormDbarLt hc (PowerBundle.finrank_eq_one P k) D hs hdom hE
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃 k)) ∞
-        (ManifoldTotalSpace (𝕃 k) (PowerBundle ((ι : _ → M) *ᵖ P) k)) :=
-      inferInstance
-    haveI : IsManifold (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃 k)) 1
-        (discBundleOpens ((ι : _ → M) *ᵖ P) k) :=
-      .of_le (n := ∞) (by simp)
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback ι ι.contMDiff σ) ∧
     ∃ (Φ : PartialDiffeomorph (𝓘(ℝ, E').prod 𝓘(ℝ, 𝕃 k)) I
         (discBundleOpens ((ι : _ → M) *ᵖ P) k) M ∞)
