@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Conformal
 
@@ -22,7 +22,7 @@ connection of `g_J` in the chart `ψ = D.chart k x`, for `k ≥ k₀` with `k �
 Since `ψ` pulls `ω₀` back to `2π k σ` and intertwines `J` with `J_x`, the structure read in the
 chart, the inverse of `ψ` pulls `g_J` back to `(2π k)⁻¹ g_{k,x}` on the target of `ψ`, where
 `g_{k,x}(z)(u, v) = ω₀(u, J_x(z) v)` is `D.associatedBilinFormInChart k x`
-(`SymplecticGeometry.RescaledUnitaryCharts.inner_mfderiv_chart_symm_apply`). The general reading
+(`SymplecticGeometry.RescaledUnitaryCharts.gramInChart_chart`). The general reading
 of the Levi-Civita connection through a partial diffeomorphism,
 `CovariantDerivative.leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind`, then
 gives it as the flat derivative plus the Christoffel symbols of `(2π k)⁻¹ g_{k,x}`, and these are
@@ -31,8 +31,8 @@ kind (Tau Ceti's `TauCeti.Manifold.christoffelSecondKind_smul_apply` for a const
 
 ## Main results
 
-* `SymplecticGeometry.RescaledUnitaryCharts.inner_mfderiv_chart_symm_apply`: the metric `g_J`
-  read in the chart is `(2π k)⁻¹ g_{k,x}`.
+* `SymplecticGeometry.RescaledUnitaryCharts.gramInChart_chart`: the metric `g_J` read in the
+  chart, `PartialDiffeomorph.gramInChart`, is `(2π k)⁻¹ g_{k,x}`.
 * `SymplecticGeometry.RescaledUnitaryCharts.leviCivitaConnection_chart_symm_apply`: for a vector
   field `W` whose reading `w` in the chart is differentiable at `z`,
   `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_{k,x}(z)(u, w z))`, with `Γ_{k,x}` the Christoffel symbols
@@ -68,23 +68,22 @@ variable {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
 
 /-- **The metric read in a rescaled chart.** If the inner product on the tangent spaces is
 `σ(·, J ·)`, then for `k ≥ k₀` with `k ≠ 0` and `z` in the target of the chart `ψ` centred at `x`,
-`⟪dψ⁻¹_z u, dψ⁻¹_z v⟫ = (2π k)⁻¹ g_{k,x}(z)(u, v)`, where `g_{k,x}(z)(u, v) = ω₀(u, J_x(z) v)` and
-`J_x` is `J` read in the chart. -/
-theorem inner_mfderiv_chart_symm_apply (hg : ∀ y (v w : TangentSpace I y),
+the metric read in `ψ` at `z` is `(2π k)⁻¹ g_{k,x}(z)`, where `g_{k,x}(z)(u, v) = ω₀(u, J_x(z) v)`
+and `J_x` is `J` read in the chart. -/
+theorem gramInChart_chart (hg : ∀ y (v w : TangentSpace I y),
       inner ℝ v w = σ.eval₂ y v (J y w))
-    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
-    (u v : StdSpace ι) :
-    inner ℝ (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
-        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
-      (2 * Real.pi * k)⁻¹ * D.associatedBilinFormInChart k x z u v := by
+    {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) {z : StdSpace ι} (hz : z ∈ (D.chart k x).target) :
+    (D.chart k x).gramInChart z = (2 * Real.pi * k)⁻¹ • D.associatedBilinFormInChart k x z := by
   set ψ := D.chart k x
   have hy : ψ.symm z ∈ ψ.source := ψ.map_target hz
   have hψy : ψ (ψ.symm z) = z := ψ.right_inv hz
+  ext u v
   have h := D.eval₂_eq hk x _ hy (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm z u)
     (J (ψ.symm z) (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm z v))
   rw [← J.chartPushforward_apply_mvfderiv ψ hy, ψ.mvfderiv_apply_mfderiv_symm_apply (by simp) hz,
     ψ.mvfderiv_apply_mfderiv_symm_apply (by simp) hz, hψy] at h
-  rw [hg, associatedBilinFormInChart_apply, ← h]
+  rw [PartialDiffeomorph.gramInChart_apply, smul_apply, smul_apply, smul_eq_mul, hg,
+    associatedBilinFormInChart_apply, ← h]
   field_simp
 
 /-- **The Levi-Civita connection in a rescaled chart.** Let `M` carry a `C¹` Riemannian metric
@@ -109,10 +108,7 @@ theorem leviCivitaConnection_chart_symm_apply [FiniteDimensional ℝ E]
   set c : ℝ := (2 * Real.pi * k)⁻¹
   have hc : c ≠ 0 := by positivity
   have hG : EqOn (fun y ↦ c • D.associatedBilinFormInChart k x y) (D.chart k x).gramInChart U :=
-    fun y hy ↦ by
-      ext a b
-      rw [PartialDiffeomorph.gramInChart_apply,
-        D.inner_mfderiv_chart_symm_apply hg hk hk0 x (hUt hy), smul_apply, smul_apply, smul_eq_mul]
+    fun y hy ↦ (D.gramInChart_chart hg hk hk0 x (hUt hy)).symm
   rw [leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind (D.chart k x)
     (by simp) hU hUt hG hw hz hwz u]
   -- The form `g_{k,x}` is differentiable at `z`, since `c • g_{k,x}` is the metric read in `ψ`.
