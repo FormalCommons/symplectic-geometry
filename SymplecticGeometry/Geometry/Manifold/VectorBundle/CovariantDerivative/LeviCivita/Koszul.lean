@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Basic
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
@@ -92,10 +93,8 @@ theorem koszulBilinear_mpullback_of_eventually (hf : ContMDiffAt I J 2 f x)
       (hW : MDiffAt (T% W) (f x)) :
       mlieBracket I (mpullback I J f V) (mpullback I J f W) x =
         mpullback I J f (mlieBracket J V W) x := by
-    let _ : IsManifold I (minSmoothness ℝ 2) M := by
-      rw [minSmoothness_of_isRCLikeNormedField]; infer_instance
-    let _ : IsManifold J (minSmoothness ℝ 2) N := by
-      rw [minSmoothness_of_isRCLikeNormedField]; infer_instance
+    let _ : IsManifold I (minSmoothness ℝ 2) M := IsManifold.minSmoothness_of_isRCLikeNormedField
+    let _ : IsManifold J (minSmoothness ℝ 2) N := IsManifold.minSmoothness_of_isRCLikeNormedField
     exact (mpullback_mlieBracket hV hW hf (by simp)).symm
   have hval (V W : Π y : N, TangentSpace J y) :
       b x (mpullback I J f V x) (mpullback I J f W x) = b' (f x) (V (f x)) (W (f x)) :=
