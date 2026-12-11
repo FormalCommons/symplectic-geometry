@@ -171,12 +171,14 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
         (fun _ hq ↦ by rw [c.isOpenEmbedding.injective hq]; exact ⟨rfl, rfl⟩) (m + 1 + 1)
       (localHomologyCross {y} {(t : normalIioOpens 1)} (m + 1) 1
         (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-          (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ≫ TopPair.singularHomologyMap
+          TopPair.singularHomologyMap
             (pathPairHom (X := TopCat.of (normalIioOpens 1)) (B := {(t : normalIioOpens 1)}ᶜ) τ
               (fun h ↦ h₀.ne (congrArg (fun s : normalIioOpens 1 ↦
                 (s : EuclideanHalfSpace 1).val 0) h))
               (fun h ↦ h₁.ne' (congrArg (fun s : normalIioOpens 1 ↦
-                (s : EuclideanHalfSpace 1).val 0) h))) _ 1).hom (ULift.up 1))) =
+                (s : EuclideanHalfSpace 1).val 0) h)))
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
+            (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (fun _ hq ↦ Subtype.ext ((Set.mem_singleton_iff.1 hq).trans
           (c.coe_interiorMap_apply (y, t)).symm)) (m + 1 + 1)
@@ -392,21 +394,21 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
               (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) := by
   set y := Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
-  have hs : 0 < (s : EuclideanHalfSpace 1).val 0 := by
-    simp [s, CollarModel.coe_half]
+  have hs₀ : (s : EuclideanHalfSpace 1).val 0 = 1 / 2 :=
+    (congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm _)).trans
+      ((normalRay_coe_apply_of_nonneg CollarModel.half.property.1).trans CollarModel.coe_half)
+  have hs : 0 < (s : EuclideanHalfSpace 1).val 0 := hs₀ ▸ one_half_pos
   set t : (𝓡∂ 1).interior (normalIioOpens 1) :=
     ⟨s, TauCeti.EuclideanHalfSpace.mem_interior_opens_iff.2 hs⟩
   set τ' : C(I, normalIioOpens 1) := (homeomorphNormalIioOpens 1).symm.toContinuousMap.comp τ
-  -- The depth of `(homeomorphNormalIioOpens 1).symm r` in `normalIioOpens 1` is `r`.
-  have hd : ∀ r : Ico (0 : ℝ) 1,
-      (((homeomorphNormalIioOpens 1).symm r : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 =
-        r := fun r ↦ by rw [← coe_homeomorphNormalIioOpens, Homeomorph.apply_symm_apply]
   have h₀' : (τ' 0 : EuclideanHalfSpace 1).val 0 <
       ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 :=
-    (hd (τ 0)).trans_lt (h₀.trans_eq ((hd _).trans CollarModel.coe_half).symm)
+    ((congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm (τ 0))).trans
+      (normalRay_coe_apply_of_nonneg (τ 0).property.1)).trans_lt (h₀.trans_eq hs₀.symm)
   have h₁' : ((t : normalIioOpens 1) : EuclideanHalfSpace 1).val 0 <
       (τ' 1 : EuclideanHalfSpace 1).val 0 :=
-    ((hd _).trans CollarModel.coe_half).trans_lt (h₁.trans_eq (hd (τ 1)).symm)
+    hs₀.trans_lt (h₁.trans_eq ((congrArg (·.val 0) (coe_homeomorphNormalIioOpens_symm (τ 1))).trans
+      (normalRay_coe_apply_of_nonneg (τ 1).property.1)).symm)
   have hC := c.localHomologyMap_localHomologyCross_pathPairHom o hk y t τ' h₀' h₁'
   -- The collar point `c.complCollar (z, 1 / 2)` is `c (y, t)`.
   have hp : c (y, (t : normalIioOpens 1)) = c.complCollar (z, CollarModel.half) :=
@@ -418,12 +420,14 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
             rw [← hpq] at hq; rw [c.isOpenEmbedding.injective hq]; exact ⟨rfl, rfl⟩) (m + 1 + 1)
         (localHomologyCross {y} {(t : normalIioOpens 1)} (m + 1) 1
           (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-            (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ≫ TopPair.singularHomologyMap
+            TopPair.singularHomologyMap
               (pathPairHom (X := TopCat.of (normalIioOpens 1)) (B := {(t : normalIioOpens 1)}ᶜ) τ'
                 (fun h ↦ h₀'.ne (congrArg (fun s : normalIioOpens 1 ↦
                   (s : EuclideanHalfSpace 1).val 0) h))
                 (fun h ↦ h₁'.ne' (congrArg (fun s : normalIioOpens 1 ↦
-                  (s : EuclideanHalfSpace 1).val 0) h))) _ 1).hom (ULift.up 1))) =
+                  (s : EuclideanHalfSpace 1).val 0) h)))
+              (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
+              (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans
           ((c.coe_interiorMap_apply (y, t)).trans hpq).symm)) (m + 1 + 1)
@@ -449,8 +453,6 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
       localHomologyIsoOfIsOpenEmbedding_hom]
   rw [hL _ ((c.coe_interiorMap_apply (y, t)).trans hp), ← hC' _ hp]
   rw [c.singularHomologyMap_complCollar_localHomologyCrossAt (m + 1) z τ h₀ h₁]
-  -- The two sides agree up to unfolding `t` and `τ'` and the composite `cubeRelClass ≫ _`.
-  rfl
 
 end TauCeti.SmoothCollar
 
