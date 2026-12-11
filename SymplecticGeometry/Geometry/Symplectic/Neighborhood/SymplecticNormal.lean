@@ -214,10 +214,6 @@ theorem IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal
     (F' := Fin (finrank ℝ E - finrank ℝ EQ) → ℝ)
     (orthogonalRangeMFDeriv J hσ f)
   let := hW.fiberBundle
-  -- The tangent image lies in its symplectic complement, since it is isotropic.
-  have hiso (q : Q) : (mfderiv J I f q).range ≤
-      (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range :=
-    SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h q)
   -- The radicals are the tangent images, read in their symplectic complements.
   have hker (q : Q) : (mfderiv J I f q).range.comap
       ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range).subtype =
@@ -225,7 +221,8 @@ theorem IsIsotropicMap.hasLocalContMDiffSubbundleFrames_ker_restrict_orthogonal
         ((hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)) := by
     rw [SymplecticForm.ker_restrict_orthogonal, h.range_mfderiv_inf_orthogonal q]
   exact funext hker ▸ hW.comap_subtype
-    (ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) hf (by simp) hinj) hiso
+    (ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) hf (by simp) hinj)
+    h.range_mfderiv_le_orthogonal
 
 /-- **The symplectic normal bundle of an isotropic immersion.** Let `f : Q → M` be a smooth
 isotropic map with injective derivatives into a manifold with a nondegenerate two-form `σ`, and
