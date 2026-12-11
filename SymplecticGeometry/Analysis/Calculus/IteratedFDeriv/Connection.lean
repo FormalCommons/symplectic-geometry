@@ -51,6 +51,9 @@ search needs on these spaces of bilinear maps; files that use the bounds switch 
 * `SymplecticGeometry.iteratedConnectionFDeriv.connectionTerm` and
   `SymplecticGeometry.iteratedConnectionFDeriv.christoffelTerm`: the two lower order terms of the
   recursion, as continuous bilinear maps.
+* `SymplecticGeometry.homConnectionField Γ A`: the field `B ↦ A ∘ B - B ∘ Γ` of the connection
+  that `Γ` and `A` induce on the trivial bundle with fibre `E →L[𝕜] F`, with its regularity
+  lemmas `SymplecticGeometry.contDiffOn_homConnectionField` and its variants.
 
 ## Main results
 
@@ -433,6 +436,65 @@ theorem iteratedConnectionFDeriv_conjContinuousAlgEquiv_apply {j : ℕ} (L : F �
     (.of_forall fun y v w ↦ by simp) hf (.of_forall fun _ ↦ differentiableAt_const _) hΓ hA
 
 end ChangeOfTrivialization
+
+/-! ### The connection field of a hom connection
+
+On the trivial bundle with fibre `E →L[𝕜] F`, the fields `Γ` and `A` induce the connection
+`∇_u B = DB(u) + A(u) ∘ B - B ∘ Γ(u)`, whose field is `homConnectionField Γ A`. Its regularity
+lemmas are stated with Tau Ceti's shortcuts `TauCeti.instNormedAddCommGroupBilinOp` and
+`TauCeti.instNormedSpaceBilinOp`, without which instance search finds no norm on the space of
+its values; files that use them switch them on with `attribute [local instance]`.
+-/
+
+section HomConnectionField
+
+/-- The **connection field of the hom connection** on the trivial bundle with fibre
+`E →L[𝕜] F` formed by the fields `Γ` on `E` and `A` on `F`: it acts by
+`homConnectionField Γ A y u B = A(y)(u) ∘ B - B ∘ Γ(y)(u)`
+(`SymplecticGeometry.homConnectionField_apply`). -/
+def homConnectionField (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F) (y : E) :
+    E →L[𝕜] (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F :=
+  (compL 𝕜 E F F).comp (A y) - (compL 𝕜 E E F).flip.comp (Γ y)
+
+theorem homConnectionField_def (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F)
+    (y : E) :
+    homConnectionField Γ A y = (compL 𝕜 E F F).comp (A y) - (compL 𝕜 E E F).flip.comp (Γ y) :=
+  (rfl)
+
+@[simp]
+theorem homConnectionField_apply (Γ : E → E →L[𝕜] E →L[𝕜] E) (A : E → E →L[𝕜] F →L[𝕜] F)
+    (y u : E) (B : E →L[𝕜] F) :
+    homConnectionField Γ A y u B = A y u ∘L B - B ∘L Γ y u := by
+  simp [homConnectionField_def]
+
+attribute [local instance] TauCeti.instNormedAddCommGroupBilinOp TauCeti.instNormedSpaceBilinOp
+
+variable {Γ : E → E →L[𝕜] E →L[𝕜] E} {A : E → E →L[𝕜] F →L[𝕜] F} {n : WithTop ℕ∞}
+  {t : Set E} {y : E}
+
+theorem contDiffWithinAt_homConnectionField (hΓ : ContDiffWithinAt 𝕜 n Γ t y)
+    (hA : ContDiffWithinAt 𝕜 n A t y) :
+    ContDiffWithinAt 𝕜 n (homConnectionField Γ A) t y := by
+  rw [funext (homConnectionField_def Γ A)]
+  -- The spaces are given explicitly: elaboration gets stuck on the codomains otherwise.
+  exact (contDiffWithinAt_const.clm_comp (E := E) (F := F →L[𝕜] F)
+      (G := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F) hA).sub
+    (contDiffWithinAt_const.clm_comp (E := E) (F := E →L[𝕜] E)
+      (G := (E →L[𝕜] F) →L[𝕜] E →L[𝕜] F) hΓ)
+
+theorem contDiffAt_homConnectionField (hΓ : ContDiffAt 𝕜 n Γ y) (hA : ContDiffAt 𝕜 n A y) :
+    ContDiffAt 𝕜 n (homConnectionField Γ A) y :=
+  contDiffWithinAt_homConnectionField hΓ hA
+
+theorem contDiffOn_homConnectionField (hΓ : ContDiffOn 𝕜 n Γ t) (hA : ContDiffOn 𝕜 n A t) :
+    ContDiffOn 𝕜 n (homConnectionField Γ A) t :=
+  fun y hy ↦ contDiffWithinAt_homConnectionField (hΓ y hy) (hA y hy)
+
+theorem contDiff_homConnectionField (hΓ : ContDiff 𝕜 n Γ) (hA : ContDiff 𝕜 n A) :
+    ContDiff 𝕜 n (homConnectionField Γ A) :=
+  contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_homConnectionField hΓ.contDiffAt hA.contDiffAt
+
+end HomConnectionField
 
 /-! ### Comparison with the ordinary iterated derivatives
 

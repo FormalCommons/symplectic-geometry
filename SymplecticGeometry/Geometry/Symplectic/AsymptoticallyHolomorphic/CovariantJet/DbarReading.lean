@@ -30,22 +30,16 @@ on `TM` and the hom connection it forms with `powerConnection α k`, in the char
 `D.fibreEquiv k x y ∘ B ∘ dψ⁻¹_y : StdSpace ι →L[ℝ] ℂ`, and the reading of `∂̄ s` is the `∂̄`
 reading `D.dbarReading k x s`.
 
-## Main definitions
-
-* `SymplecticGeometry.RescaledUnitaryCharts.modelHomConnectionField Γ`: the connection field
-  `Ā(y)(w)(B) = A₀(y)(w) ∘ B - B ∘ Γ(y)(w)` on `StdSpace ι →L[ℝ] ℂ` that a field `Γ` on the tangent
-  spaces and the model connection field `A₀ = SymplecticGeometry.modelConnectionField` give the
-  hom connection.
-
 ## Main results
 
-* `SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_modelHomConnectionField` and its
-  variants: `Ā` is as regular as `Γ`.
-* `RescaledUnitaryCharts.fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply`:
+* `fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`:
   at a point `z` of the ball of radius `ρ₀ * √k` where the reading of `s` is `C^(j+1)`, the reading
-  of `∇̄ʲ (∂̄ s) (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j)` is
-  `SymplecticGeometry.iteratedConnectionFDeriv Γ Ā j (D.dbarReading k x s) z u`, for `Γ` the
-  Christoffel field of `D.associatedBilinFormInChart k x`.
+  of `∇̄ʲ (∂̄ s) (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j) (dψ⁻¹_z v)` is
+  `SymplecticGeometry.iteratedConnectionFDeriv Γ Ā j (D.dbarReading k x s) z u v`, for `Γ` the
+  Christoffel field of `D.associatedBilinFormInChart k x` and
+  `Ā = SymplecticGeometry.homConnectionField Γ SymplecticGeometry.modelConnectionField` the field
+  of the hom connection it forms with the model connection on `ℂ`.
 
 The proof applies the reading of iterated covariant derivatives of a hom connection through a
 family of fibre equivalences,
@@ -75,69 +69,6 @@ variable {ι : Type*} [Fintype ι]
 
 namespace RescaledUnitaryCharts
 
-/-! ### The connection field of the hom connection -/
-
-/- Shortcuts for the norm and the scalar operations on the space of endomorphisms of
-`StdSpace ι →L[ℝ] ℂ`, where the connection field takes its values: instance search runs out of
-time on them otherwise. -/
-noncomputable local instance (ι : Type*) [Fintype ι] :
-    NormedAddCommGroup ((StdSpace ι →L[ℝ] ℂ) →L[ℝ] StdSpace ι →L[ℝ] ℂ) :=
-  ContinuousLinearMap.toNormedAddCommGroup
-
-noncomputable local instance (ι : Type*) [Fintype ι] :
-    NormedSpace ℝ ((StdSpace ι →L[ℝ] ℂ) →L[ℝ] StdSpace ι →L[ℝ] ℂ) :=
-  ContinuousLinearMap.toNormedSpace
-
-/-- The **connection field of the hom connection** on `StdSpace ι →L[ℝ] ℂ` formed by a field `Γ`
-on the tangent spaces and the model connection field `A₀ = SymplecticGeometry.modelConnectionField`
-on `ℂ`: `Ā(y)(w)(B) = A₀(y)(w) ∘ B - B ∘ Γ(y)(w)`
-(`SymplecticGeometry.RescaledUnitaryCharts.modelHomConnectionField_apply`). -/
-noncomputable def modelHomConnectionField
-    (Γ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) (y : StdSpace ι) :
-    StdSpace ι →L[ℝ] (StdSpace ι →L[ℝ] ℂ) →L[ℝ] StdSpace ι →L[ℝ] ℂ :=
-  (compL ℝ (StdSpace ι) ℂ ℂ).comp (modelConnectionField y) -
-    (compL ℝ (StdSpace ι) (StdSpace ι) ℂ).flip.comp (Γ y)
-
-theorem modelHomConnectionField_def
-    (Γ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) (y : StdSpace ι) :
-    modelHomConnectionField Γ y =
-      (compL ℝ (StdSpace ι) ℂ ℂ).comp (modelConnectionField y) -
-        (compL ℝ (StdSpace ι) (StdSpace ι) ℂ).flip.comp (Γ y) :=
-  (rfl)
-
-@[simp]
-theorem modelHomConnectionField_apply
-    (Γ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) (y w : StdSpace ι)
-    (B : StdSpace ι →L[ℝ] ℂ) :
-    modelHomConnectionField Γ y w B = modelConnectionField y w ∘L B - B ∘L Γ y w := by
-  simp [modelHomConnectionField_def]
-
-section Regularity
-
-variable {Γ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι} {n : WithTop ℕ∞}
-  {t : Set (StdSpace ι)} {y : StdSpace ι}
-
-theorem contDiffWithinAt_modelHomConnectionField (hΓ : ContDiffWithinAt ℝ n Γ t y) :
-    ContDiffWithinAt ℝ n (modelHomConnectionField Γ) t y := by
-  rw [funext (modelHomConnectionField_def Γ)]
-  exact (contDiffWithinAt_const.clm_comp
-    (contDiff_modelConnectionField (ι := ι)).contDiffWithinAt).sub
-    (contDiffWithinAt_const.clm_comp hΓ)
-
-theorem contDiffAt_modelHomConnectionField (hΓ : ContDiffAt ℝ n Γ y) :
-    ContDiffAt ℝ n (modelHomConnectionField Γ) y :=
-  contDiffWithinAt_modelHomConnectionField hΓ
-
-theorem contDiffOn_modelHomConnectionField (hΓ : ContDiffOn ℝ n Γ t) :
-    ContDiffOn ℝ n (modelHomConnectionField Γ) t :=
-  fun y hy ↦ contDiffWithinAt_modelHomConnectionField (hΓ y hy)
-
-theorem contDiff_modelHomConnectionField (hΓ : ContDiff ℝ n Γ) :
-    ContDiff ℝ n (modelHomConnectionField Γ) :=
-  contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_modelHomConnectionField hΓ.contDiffAt
-
-end Regularity
-
 /-! ### The reading of `∇̄ʲ (∂̄ s)` -/
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -161,9 +92,9 @@ ball of radius `ρ₀ * √k` where the reading of a section `s` of `PowerBundle
 `∇̂ʲ (D.dbarReading k x s) (z)(u₁, …, u_j)(v)`, for the iterated derivatives
 `SymplecticGeometry.iteratedConnectionFDeriv` of the Christoffel field `Γ` of
 `D.associatedBilinFormInChart k x` and of the hom connection field
-`SymplecticGeometry.RescaledUnitaryCharts.modelHomConnectionField Γ`. Here `∂̄ s` is the
-`(0,1)`-part `J.zeroOnePart` of `D_k s`, and `∇̄ʲ` is Tau Ceti's iterated covariant derivative for
-the Levi-Civita connection and its hom connection with `powerConnection α k`. -/
+`SymplecticGeometry.homConnectionField Γ SymplecticGeometry.modelConnectionField`. Here `∂̄ s` is
+the `(0,1)`-part `J.zeroOnePart` of `D_k s`, and `∇̄ʲ` is Tau Ceti's iterated covariant derivative
+for the Levi-Civita connection and its hom connection with `powerConnection α k`. -/
 theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2Space M]
     [I.Boundaryless] [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
@@ -178,7 +109,8 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
           (fun i ↦ mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z (u i))
           (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v)) =
       iteratedConnectionFDeriv (christoffelSecondKind (D.associatedBilinFormInChart k x))
-        (modelHomConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))) j
+        (homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
+          modelConnectionField) j
         (D.dbarReading k x s) z u v := by
   have : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
@@ -187,7 +119,7 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
   set ψ := D.chart k x
   set p₀ := ψ.symm z
   set Φ := trivializationAt (𝕃 k) (PowerBundle P k) p₀
-  -- An open neighbourhood of `z` in the ball on which the reading of `s` is `C¹`.
+  -- An open neighbourhood of `z` in the ball on which the reading of `s` is `C^(j+1)`.
   obtain ⟨V, hV, hsV⟩ := hs.contDiffOn (m := j + 1) le_rfl (by simp)
   set U := interior V ∩ ball (0 : StdSpace ι) (ρ₀ * √k)
   have hU : IsOpen U := isOpen_interior.inter isOpen_ball
@@ -266,14 +198,14 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
       (ψ.open_target.mem_nhds (hUt hzU))).of_le (WithTop.coe_le_coe.2 le_top)
   have hT := iteratedConnectionFDeriv_clm_apply
     (g := fun _ ↦ (compL ℝ (StdSpace ι) ℂ (𝕃 k)) (T.symm : ℂ →L[ℝ] 𝕃 k))
-    (A' := fun y ↦ (compL ℝ (StdSpace ι) (𝕃 k) (𝕃 k)).comp (A y) -
-      (compL ℝ (StdSpace ι) (StdSpace ι) (𝕃 k)).flip.comp (Γ y))
-    (.of_forall fun y w C ↦ by ext; simp [A]) hdz
-    (.of_forall fun _ ↦ differentiableAt_const _) hΓ (contDiffAt_modelHomConnectionField hΓ)
+    (A' := homConnectionField Γ A) (.of_forall fun y w C ↦ by ext; simp [A]) hdz
+    (.of_forall fun _ ↦ differentiableAt_const _) hΓ
+    (contDiffAt_homConnectionField hΓ (contDiff_modelConnectionField (ι := ι)).contDiffAt)
   have hg' : g = fun y ↦ (compL ℝ (StdSpace ι) ℂ (𝕃 k)) (T.symm : ℂ →L[ℝ] 𝕃 k)
       (D.dbarReading k x s y) := by
     ext1 y
     rw [compL_apply]
+  rw [← funext (homConnectionField_def Γ A)] at h
   rw [← he, h, hg', hT]
   simp
 
