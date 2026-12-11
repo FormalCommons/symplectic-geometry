@@ -6,9 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.Orientation.Pullback
+import SymplecticGeometry.Topology.VectorBundle.Orientation.Dense
 
 /-!
-# The tangent orientations of a restricted orientation
+# The tangent orientations of a restricted orientation, and extension from a dense open subset
 
 Tau Ceti identifies the tangent space of an open subset `U` of a manifold `M` at a point `x` with
 the tangent space of `M` at `x` through `TauCeti.Manifold.tangentSpaceOpenEquiv x`, which is the
@@ -22,6 +25,13 @@ at the same point.
 * `TauCeti.Manifold.Orientation.orientationAt_restrict`: Tau Ceti's
   `TauCeti.Manifold.Orientation.map_orientationAt_restrict` without the transport,
   which is possible since `tangentSpaceOpenEquiv x` is the identity.
+* `TauCeti.Manifold.Orientation.exists_restrict_eq_of_dense`: if `U` is dense and every point has
+  arbitrarily small open neighbourhoods `V` with `V ∩ U` preconnected, every orientation of `U`
+  is the restriction of an orientation of `M`. Its tangent orientations, carried to `M`, extend
+  to an orientation of the tangent bundle by
+  `TauCeti.VectorBundleOrientation.exists_forall_eq_of_dense`; their local constancy comes from
+  Tau Ceti's `IsLocalDiffeomorphAt.eventually_mapOrientation_eq`, as in the proof of Tau Ceti's
+  `TauCeti.Manifold.Orientation.glue`.
 
 ## References
 
@@ -32,6 +42,7 @@ at the same point.
 public section
 
 open TopologicalSpace
+open scoped Topology
 
 namespace TauCeti.Manifold.Orientation
 
@@ -51,6 +62,37 @@ theorem orientationAt_restrict (o : Orientation I M ι) (U : Opens M) (x : U) :
     LinearEquiv.ext (TauCeti.Manifold.tangentSpaceOpenEquiv_apply x)
   rw [← map_orientationAt_restrict o U x, he]
   exact (Equiv.ext_iff.mp (_root_.Orientation.map_refl ι) _).symm
+
+/-- **Extending an orientation from a dense open subset.** Let `U` be a dense open subset of `M`
+such that every point `x` has arbitrarily small open neighbourhoods `V` with `V ∩ U`
+preconnected, as the interior of a manifold with boundary or corners has
+(`ModelWithCorners.exists_isOpen_isPreconnected_inter_interior`). Then every orientation of `U`
+is the restriction of an orientation of `M`. -/
+theorem exists_restrict_eq_of_dense {U : Opens M} (hU : Dense (U : Set M))
+    (hloc : ∀ x, ∀ N ∈ 𝓝 x, ∃ V ⊆ N, IsOpen V ∧ x ∈ V ∧ IsPreconnected (V ∩ (U : Set M)))
+    (o' : Orientation I U ι) : ∃ o : Orientation I M ι, o.restrict U = o' := by
+  classical
+  -- An orientation of `E`, used off `U`, where its value plays no role.
+  let ω : _root_.Orientation ℝ E ι :=
+    ((Module.finBasisOfFinrankEq ℝ E o'.card_eq.symm).reindex (Fintype.equivFin ι).symm).orientation
+  -- The tangent orientations of `o'`, carried to `M` along the inclusion.
+  let τ : ∀ x : M, _root_.Orientation ℝ (TangentSpace I x) ι := fun x ↦
+    if hx : x ∈ U then
+      _root_.Orientation.map ι (tangentSpaceOpenEquiv (I := I) ⟨x, hx⟩).toLinearEquiv
+        (o'.orientationAt ⟨x, hx⟩)
+    else ω
+  have hτ : ∀ z : U, τ z = _root_.Orientation.map ι (tangentSpaceOpenEquiv (I := I) z).toLinearEquiv
+      (o'.orientationAt z) := fun z ↦ by simp only [τ, z.property, ↓reduceDIte]
+  obtain ⟨σ, hσ⟩ := TauCeti.VectorBundleOrientation.exists_forall_eq_of_dense o'.card_eq hU hloc
+    τ fun x hx ↦ by
+      have h := (isLocalDiffeomorph_subtype_val (I := I) (n := 1) (U := U) ⟨x, hx⟩)
+        |>.eventually_mapOrientation_eq o' τ (.of_forall fun z ↦
+          ⟨tangentSpaceOpenEquiv (I := I) z, (mfderiv_subtype_val z).symm, (hτ z).symm⟩)
+      exact h.mono fun y hy _ ↦ hy
+  refine ⟨ofVectorBundleOrientation ω o'.card_eq σ, (eq_restrict_iff.2 fun z ↦ ?_).symm⟩
+  refine (isOrientationPreservingAt_iff_of_coe_eq _ _ _ z (tangentSpaceOpenEquiv (I := I) z)
+    (mfderiv_subtype_val z).symm).2 ?_
+  rw [orientationAt_ofVectorBundleOrientation, hσ z z.property, hτ]
 
 end TauCeti.Manifold.Orientation
 
