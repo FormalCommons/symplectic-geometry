@@ -8,10 +8,10 @@ module
 public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
 public import TauCeti.Geometry.Manifold.Orientation.OneDimensional
 import TauCeti.Geometry.Manifold.Topology
-import Mathlib.Topology.Connected.LocallyConnected
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Geometry.Manifold.Orientation.OpenSubset
+import TauCeti.Topology.ConnectedComponents
 
 /-!
 # Parametrizing a compact oriented one-manifold by finitely many circles
@@ -69,36 +69,28 @@ theorem exists_circle_parametrization_isOrientationPreservingAt
       Pairwise (fun i k ↦ Disjoint (range (φ i)) (range (φ k))) ∧
       ∀ x, ∃ i, x ∈ range (φ i) := by
   have : LocallyPathConnectedSpace M := I.locallyPathConnectedSpace_of_chartedSpace M
-  -- The component of `M` indexed by `i`, as an open subset.
-  let U (i : ConnectedComponents M) : Opens M :=
-    ⟨connectedComponent i.out, isOpen_connectedComponent⟩
-  have hU (x : M) : x ∈ U (ConnectedComponents.mk x) :=
-    ConnectedComponents.coe_eq_coe'.mp (Quotient.out_eq (ConnectedComponents.mk x)).symm
-  have he (i : ConnectedComponents M) : ∃ e : Circle ≃ₘ^∞⟮𝓡 1, I⟯ U i,
-      ∀ z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation (o.restrict (U i))
-        e z := by
-    have : CompactSpace (U i) :=
-      isCompact_iff_compactSpace.mp isClosed_connectedComponent.isCompact
-    have : PreconnectedSpace (U i) :=
-      Subtype.preconnectedSpace isConnected_connectedComponent.isPreconnected
+  have he (i : ConnectedComponents M) : ∃ e : Circle ≃ₘ^∞⟮𝓡 1, I⟯ i.opens,
+      ∀ z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation
+        (o.restrict i.opens) e z := by
+    have : CompactSpace i.opens :=
+      isCompact_iff_compactSpace.mp i.isClopen_opens.isClosed.isCompact
+    obtain ⟨x, hx⟩ := i.surjective_coe
     obtain ⟨e, -, he⟩ := exists_diffeomorph_circle_apply_one_eq_and_isOrientationPreservingAt
-      (o.restrict (U i)) ⟨i.out, mem_connectedComponent⟩
+      (o.restrict i.opens) ⟨x, ConnectedComponents.mem_opens.mpr hx⟩
     exact ⟨e, he⟩
   choose e he using he
   have hrange (i : ConnectedComponents M) :
-      range (Subtype.val ∘ e i) = (U i : Set M) := by
+      range (Subtype.val ∘ e i) = (i.opens : Set M) := by
     refine Subset.antisymm (range_subset_iff.mpr fun z ↦ (e i z).property) fun x hx ↦ ?_
     exact ⟨(e i).symm ⟨x, hx⟩, by simp⟩
   refine ⟨ConnectedComponents M, Fintype.ofFinite _,
     fun i ↦ ⟨Subtype.val ∘ e i, continuous_subtypeVal.comp (e i).continuous⟩,
-    fun i ↦ (U i).isOpen.isOpenEmbedding_subtypeVal.comp (e i).toHomeomorph.isOpenEmbedding,
-    fun i z ↦ (o.isOrientationPreservingAt_restrict (U i) _).comp (he i z),
+    fun i ↦ i.opens.isOpen.isOpenEmbedding_subtypeVal.comp (e i).toHomeomorph.isOpenEmbedding,
+    fun i z ↦ (o.isOrientationPreservingAt_restrict i.opens _).comp (he i z),
     fun i k hik ↦ ?_, fun x ↦ ⟨ConnectedComponents.mk x, ?_⟩⟩
-  · simp only [ContinuousMap.coe_mk, hrange]
-    refine connectedComponent_disjoint fun h ↦ hik ?_
-    rw [← Quotient.out_eq i, ← Quotient.out_eq k]
-    exact ConnectedComponents.coe_eq_coe.mpr h
-  · simpa only [ContinuousMap.coe_mk, hrange, SetLike.mem_coe] using hU x
+  · simpa only [ContinuousMap.coe_mk, hrange] using
+      Opens.coe_disjoint.mpr (ConnectedComponents.pairwise_disjoint_opens hik)
+  · simp only [ContinuousMap.coe_mk, hrange, SetLike.mem_coe, ConnectedComponents.mem_opens]
 
 variable {S : Type u} [TopologicalSpace S] [ChartedSpace (EuclideanHalfSpace 2) S]
   [IsManifold (𝓡∂ 2) ∞ S] [T2Space S] [CompactSpace S]
@@ -119,8 +111,6 @@ theorem exists_circle_parametrization_boundary_isOrientationPreservingAt
         (boundaryOrientation o) (φ i) z) ∧
       Pairwise (fun i k ↦ Disjoint (range (φ i)) (range (φ k))) ∧
       ∀ x, ∃ i, x ∈ range (φ i) :=
-  have : CompactSpace ((𝓡∂ 2).boundary S) :=
-    isCompact_iff_compactSpace.mp ((𝓡∂ 2).isClosed_boundary_of_finiteDimensional S).isCompact
   exists_circle_parametrization_isOrientationPreservingAt (boundaryOrientation o)
 
 end TauCeti
