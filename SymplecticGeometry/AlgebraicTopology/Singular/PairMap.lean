@@ -131,12 +131,10 @@ def interPairSndIso : (interPair A B).snd ≅ TopCat.of ↥(A ∩ B) :=
   TopCat.isoOfHomeo (X := (interPair A B).snd) (Y := TopCat.of ↥(A ∩ B))
     (interPairSndHomeomorph A B)
 
-@[simp]
 lemma interPairSndIso_hom_apply (x : (interPair A B).snd) :
     (interPairSndIso A B).hom x = interPairSndHomeomorph A B x :=
   (rfl)
 
-@[simp]
 lemma interPairSndIso_inv_apply (y : ↥(A ∩ B)) :
     (interPairSndIso A B).inv y = (interPairSndHomeomorph A B).symm y :=
   (rfl)
