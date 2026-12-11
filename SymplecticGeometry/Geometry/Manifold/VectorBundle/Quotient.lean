@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Quotient
 import Mathlib.LinearAlgebra.Projection
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 
 /-!
 # Smooth complements of subbundles and smooth splittings of quotient bundles
@@ -26,8 +27,8 @@ finite-dimensional fibres. This file proves two facts.
   to that of `E`: a smooth linear splitting of the quotient map. Near a point of `E ⧸ V`, a class
   is the class of a `C^n` family of vectors of `E`
   (`TauCeti.HasLocalContMDiffSubbundleFrames.exists_contMDiffAt_mk_eq`), and its image is the
-  projection of that family onto `C` along `V`, which is smooth by Tau Ceti's
-  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`.
+  projection of that family onto `C` along `V`, which is smooth by
+  `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_of_isCompl`.
 
 ## Main results
 
@@ -106,12 +107,8 @@ theorem contMDiff_totalSpace_quotientEquivOfIsCompl
       (fun p : TotalSpace (κ → ℝ) (fun x ↦ E x ⧸ V x) ↦
         (⟨p.proj, ((V p.proj).quotientEquivOfIsCompl (C p.proj) (hVC p.proj) p.snd :
           E p.proj)⟩ : TotalSpace F E)) := by
-  have := Fintype.ofFinite ι'
-  let := subbundleTopology F (F' := ι' → ℝ) C
-  let := hC.fiberBundle
   -- The projection of `E` onto `C` along `V`, read in `E`.
-  have hP := hC.contMDiff_totalSpace_inclusion.comp
-    (hC.contMDiff_totalSpace_projectionOnto_of_isCompl hV fun x ↦ (hVC x).symm)
+  have hP := hC.contMDiff_totalSpace_projection_of_isCompl hV fun x ↦ (hVC x).symm
   let := (hV.quotientPrebundle hκ).totalSpaceTopology
   let := (hV.quotientPrebundle hκ).toFiberBundle
   -- Near `p₀`, classes are classes of a smooth family `s` of vectors; project it onto `C`.
