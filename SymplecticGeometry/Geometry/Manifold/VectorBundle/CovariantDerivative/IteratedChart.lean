@@ -105,6 +105,29 @@ public section
 open Bundle
 open scoped Manifold
 
+namespace ContinuousLinearMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {W : Type*} [AddCommGroup W] [Module ℝ W] [TopologicalSpace W]
+
+/-- For a continuous linear map `L : W → F`, a map `g : E' → M` and a continuous multilinear map
+`T : (T_{g y}M)^ι → W`, the map `L ∘ T ∘ (dg_y × ⋯ × dg_y)` takes at `w` the value
+`L (T (dg_y w₁, …, dg_y wₙ))`. -/
+theorem compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply
+    (L : W →L[ℝ] F) {ι : Type*} (g : E' → M) (y : E')
+    (T : ContinuousMultilinearMap ℝ (fun _ : ι ↦ TangentSpace I (g y)) W) (w : ι → E') :
+    L.compContinuousMultilinearMap (T.compContinuousLinearMap fun _ ↦ mfderiv 𝓘(ℝ, E') I g y) w =
+      L (T fun i ↦ mfderiv 𝓘(ℝ, E') I g y (w i)) :=
+  -- The evaluation lemmas of the two compositions do not apply syntactically, the tangent
+  -- spaces of `E'` being `E'` only by definition.
+  rfl
+
+end ContinuousLinearMap
+
 namespace PartialDiffeomorph
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -263,9 +286,8 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
       (T (ψ.symm y) fun k ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w k)) :=
     fun y hy w ↦ by
       rw [ht y hy]
-      -- The evaluation lemmas of the two compositions do not match syntactically, the tangent
-      -- spaces of `E'` being `E'` only by definition; the equality holds by definition.
-      rfl
+      exact ContinuousLinearMap.compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply
+        _ _ y _ w
   -- The sections `s k`, pullbacks by `ψ` of the constant fields `u (k + 1)`, read as them.
   set s : Fin j → Π x : M, TangentSpace I x :=
     fun k ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y)
@@ -363,11 +385,9 @@ theorem continuousLinearMapAt_iteratedCovariantDerivative_symm_apply
       filter_upwards [hU.mem_nhds hz, hsymm, hfz.eventually (by simp), hΓ.eventually (by simp),
         hA.eventually (by simp)] with y hy hyΦ hfy hΓy hAy
       ext w
-      -- The two compositions evaluate to this by definition; their evaluation lemmas do not
-      -- apply, the tangent spaces of `E'` being `E'` only by definition.
-      change Φ.continuousLinearMapAt ℝ (ψ.symm y)
-        (iteratedCovariantDerivative covT cov j σ (ψ.symm y)
-          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w i)) = _
+      refine Eq.trans
+        (ContinuousLinearMap.compContinuousMultilinearMap_compContinuousLinearMap_mfderiv_apply
+          _ _ y _ w) ?_
       exact ih hy hyΦ (hfy.of_le (by exact_mod_cast Nat.le_succ j)) (hΓy.of_le hjle)
         (hAy.of_le hjle) w
     have ht : DifferentiableAt ℝ t z :=
