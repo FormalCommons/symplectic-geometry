@@ -103,8 +103,10 @@ obey the Leibniz rule
 The pairs of conditions "the reading and the `∂̄` reading are smooth at `0`" are kept by sums,
 negatives and complex multiples
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_and_dbarReading_add` and its
-neighbours). Since the frame is smooth near the centre of its chart, a section whose reading at
-`x` is smooth at `0` is smooth at `x` as a map into the total space
+neighbours). Since the frame is smooth near the centre of its chart, so is the section `[frame, f]`
+for a smooth `f`
+(`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_totalSpaceMk_frame`); hence a section whose
+reading at `x` is smooth at `0` is smooth at `x` as a map into the total space
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
 Conversely, the reading of a section that is smooth at `x` is smooth at `0`, since it is the
 Hermitian product of the unit vector of the frame with the section, composed with the inverse
@@ -819,6 +821,24 @@ theorem contDiffAt_dbarReading [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M}
     (J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)
   exact contDiffAt_modelDbarWith hJ hs
 
+/-- For `0 < ρ₀` and `k₀ ≤ k` with `k ≠ 0`, the section `y ↦ [D.frame k x y, f y]` of
+`PowerBundle P k`, built from the frame of the chart centred at `x` and a map `f : M → 𝕃 k`, is
+`C^n` at `x`, as a map into the total space of the bundle, when `f` is `C^n` at `x`. -/
+theorem contMDiffAt_totalSpaceMk_frame (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) {x : M} {f : M → 𝕃 k} (hf : ContMDiffAt I 𝓘(ℝ, 𝕃 k) n f x) :
+    ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n
+      (fun y ↦ TotalSpace.mk' (𝕃 k) y
+        (AssociatedBundle.mk Circle (D.frame k x y) (f y) : PowerBundle P k y)) x := by
+  have hU : (D.chart k x).symm '' ball 0 (ρ₀ * √k) ∈ 𝓝 x := D.image_symm_ball_mem_nhds hk x
+    (by have := Nat.pos_of_ne_zero hk0; positivity) le_rfl
+  have hF : ContMDiffAt I (I.prod (𝓡 1)) n
+      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
+    ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
+  refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (𝕃 k) (PowerBundle P k)
+    I).contMDiffAt.comp x (hF.totalSpaceMk_associatedBundleMk hf)).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y ↦ ?_)
+  simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
+
 /-- **A section is smooth where its reading is.** For `0 < ρ₀` and `k₀ ≤ k` with `k ≠ 0`, a
 section of `PowerBundle P k` whose reading at `x` is `C^n` at the centre `0` is `C^n` at `x`, as a
 map into the total space of the bundle. -/
@@ -830,10 +850,6 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   set ψ := D.chart k x
   have hU : ψ.symm '' ball 0 (ρ₀ * √k) ∈ 𝓝 x := D.image_symm_ball_mem_nhds hk x
     (by have := Nat.pos_of_ne_zero hk0; positivity) le_rfl
-  -- The frame is smooth at `x`, and so is the reading composed with the chart.
-  have hF : ContMDiffAt I (I.prod (𝓡 1)) n
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
-    ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
   set L : ℂ ≃L[ℝ] 𝕃 k := (CharacterLine.toComplexReal _).symm
   have hL (w : ℂ) : L w = (CharacterLine.toComplex _).symm w :=
     CharacterLine.toComplexReal_symm_apply _ w
@@ -844,11 +860,8 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
     exact hs.contMDiffAt
   have hr : ContMDiffAt I 𝓘(ℝ, 𝕃 k) n (fun y ↦ L (D.reading k x s (ψ y))) x :=
     (L : ℂ →L[ℝ] 𝕃 k).contMDiff.contMDiffAt.comp x (hr0.comp x hψ)
-  have hmk := hF.totalSpaceMk_associatedBundleMk hr
-  refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (𝕃 k) (PowerBundle P k)
-    I).contMDiffAt.comp x hmk).congr_of_eventuallyEq ?_
+  refine (D.contMDiffAt_totalSpaceMk_frame hρ₀ hk hk0 hr).congr_of_eventuallyEq ?_
   filter_upwards [hU] with y hy
-  simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
   rw [D.apply_eq_mk_reading_chart hk x s hy, hL]
 
 /-- **A reading is smooth where the section is.** For `0 < ρ₀` and `k₀ ≤ k` with `k ≠ 0`, if a
@@ -859,21 +872,9 @@ theorem contDiffAt_reading_zero_of_contMDiffAt (hρ₀ : 0 < ρ₀) {n : ℕ∞}
     (hs : ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n (fun y ↦ TotalSpace.mk' (𝕃 k) y (s y)) x) :
     ContDiffAt ℝ n (D.reading k x s) 0 := by
   set ψ := D.chart k x
-  have hU : ψ.symm '' ball 0 (ρ₀ * √k) ∈ 𝓝 x := D.image_symm_ball_mem_nhds hk x
-    (by have := Nat.pos_of_ne_zero hk0; positivity) le_rfl
-  have hF : ContMDiffAt I (I.prod (𝓡 1)) n
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
-    ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
   -- The unit vector `[frame, 1]` of the frame is smooth at `x`.
-  have he : ContMDiffAt I (I.prod 𝓘(ℝ, 𝕃 k)) n
-      (fun y ↦ TotalSpace.mk' (𝕃 k) y (AssociatedBundle.mk Circle (D.frame k x y)
-        ((CharacterLine.toComplex _).symm 1) : PowerBundle P k y)) x := by
-    have hc : ContMDiffAt I 𝓘(ℝ, 𝕃 k) n
-        (fun _ : M ↦ ((CharacterLine.toComplex _).symm 1 : 𝕃 k)) x := contMDiffAt_const
-    have hmk := hF.totalSpaceMk_associatedBundleMk hc
-    refine ((ManifoldTotalSpace.contMDiff_homeomorph_symm n (𝕃 k) (PowerBundle P k)
-      I).contMDiffAt.comp x hmk).congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
-    simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
+  have he := D.contMDiffAt_totalSpaceMk_frame hρ₀ hk hk0 (n := n)
+    (contMDiffAt_const (c := ((CharacterLine.toComplex _).symm 1 : 𝕃 k)) (x := x))
   have hi := he.inner_bundle_complex hs
   have hψ : ContMDiffAt 𝓘(ℝ, StdSpace ι) I n ψ.symm 0 :=
     ((ψ.symm.contMDiffOn.contMDiffAt
