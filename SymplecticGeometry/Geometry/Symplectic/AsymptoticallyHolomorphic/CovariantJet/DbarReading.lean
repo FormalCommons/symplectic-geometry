@@ -157,7 +157,7 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
   have hG : ContDiffOn ℝ (max j 1 : ℕ)
       (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet) :=
-    ((D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
+    ((D.contDiffOn_fibreEquivL_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
       (by exact_mod_cast le_top)).mono (Set.inter_subset_inter_left _ hUb)
   have hzΦ : ψ.symm z ∈ Φ.baseSet := mem_baseSet_trivializationAt (𝕃 k) (PowerBundle P k) p₀
   have hdz : ContDiffAt ℝ j (D.dbarReading k x s) z :=

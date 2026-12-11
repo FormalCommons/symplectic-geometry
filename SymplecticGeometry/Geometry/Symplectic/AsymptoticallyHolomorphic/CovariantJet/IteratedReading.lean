@@ -43,7 +43,7 @@ family, with values in `ℂ`:
   (`RescaledUnitaryCharts.isConnectionFieldAt_powerConnection_chart`, from
   `RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`);
 * against the preferred trivialization `Φ` of `PowerBundle P k` at `ψ⁻¹ z`, its gauge is smooth
-  (`RescaledUnitaryCharts.contDiffOn_fibreEquiv_comp_trivializationAt_symmL` in
+  (`RescaledUnitaryCharts.contDiffOn_fibreEquivL_comp_trivializationAt_symmL` in
   `FrameChange.lean`).
 
 ## References
@@ -81,7 +81,7 @@ attribute [local instance] finrank_real_complex_fact'
 /-- **The connection on `L^k` in the frame, as a connection field.** For `k₀ ≤ k` and a point
 `y` of the ball of radius `ρ₀ * √k`, `powerConnection α k` reads at `y` as `d + A₀`, for the
 model connection field `A₀ = SymplecticGeometry.modelConnectionField`, in the chart
-`D.chart k x` and the coordinates `D.fibreEquiv k x` taken as real-linear maps to `ℂ`, for
+`D.chart k x` and the real-linear coordinates `D.fibreEquivL k x` to `ℂ`, for
 readings on any neighbourhood `U` of `y` (`CovariantDerivative.IsConnectionFieldAt`). -/
 theorem isConnectionFieldAt_powerConnection_chart (hα : IsCircleConnectionForm α) {k : ℕ}
     (hk : k₀ ≤ k) (x : M) {U : Set (StdSpace ι)} {y : StdSpace ι} (hy : y ∈ ball 0 (ρ₀ * √k))
@@ -138,7 +138,7 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
   have hG : ContDiffOn ℝ (max j 1 : ℕ)
       (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet) :=
-    (D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
+    (D.contDiffOn_fibreEquivL_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
       (by exact_mod_cast le_top)
   have hzΦ : ψ.symm z ∈ Φ.baseSet := mem_baseSet_trivializationAt (𝕃 k) (PowerBundle P k) p₀
   have hn : (∞ : ℕ∞ω) + 2 ≤ ∞ := le_of_eq (by norm_cast)
