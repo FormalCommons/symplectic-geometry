@@ -302,13 +302,15 @@ theorem IsConnectionFieldAt.apply_eq (h : IsConnectionFieldAt cov ψ U e A y)
 
 end ConnectionField
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- On the tangent bundle, with the differentials `dψ_{ψ⁻¹ y}` as fibre maps to `E'`, the
 predicate `CovariantDerivative.IsConnectionFieldAt` says, at a point `z` of `ψ.target`, that
 `covT` reads as `d + Γ` through `dψ⁻¹_z`: for every vector field `W` whose reading
 `w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`,
-`∇_{dψ⁻¹_z v} W = dψ⁻¹_z (Dw(z)(v) + Γ(z)(v)(w z))`. -/
-theorem isConnectionFieldAt_mfderiv_iff (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : n ≠ 0)
+`∇_{dψ⁻¹_z v} W = dψ⁻¹_z (Dw(z)(v) + Γ(z)(v)(w z))`. Here `M` need only be `C¹`. -/
+theorem isConnectionFieldAt_mfderiv_iff [IsManifold I 1 M]
+    {covT : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : n ≠ 0)
     {U : Set E'} {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {z : E'} (hz : z ∈ ψ.target) :
     IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ z ↔
       ∀ ⦃W : Π x : M, TangentSpace I x⦄ ⦃w : E' → E'⦄,

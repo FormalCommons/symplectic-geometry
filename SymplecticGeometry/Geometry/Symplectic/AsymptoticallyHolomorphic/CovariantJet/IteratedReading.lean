@@ -117,8 +117,7 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
   have hcovT : ∀ y ∈ U, IsConnectionFieldAt (leviCivitaConnection I M) ψ U
       (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y))
       (christoffelSecondKind (D.associatedBilinFormInChart k x)) y :=
-    fun y hy ↦ (isConnectionFieldAt_mfderiv_iff ψ (by simp) (hUt hy)).2 fun _ _ hw hwy v ↦
-      D.leviCivitaConnection_chart_symm_apply hg hk hk0 x isOpen_ball hUt hw hy hwy v
+    fun _ hy ↦ D.isConnectionFieldAt_leviCivitaConnection_chart hg hk hk0 x isOpen_ball hUt hy
   -- The connection reads as `d + A₀` in the frame.
   have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
       (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ)) modelConnectionField y := by

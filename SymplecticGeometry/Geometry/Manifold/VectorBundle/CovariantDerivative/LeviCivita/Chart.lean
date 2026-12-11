@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCiv
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Koszul
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
@@ -28,6 +29,9 @@ derivative plus the Christoffel symbols of `G`:
 
 `∇_{dψ⁻¹_z u} W = dψ⁻¹_z (Dw(z) u + Γ_G(z)(u, w z))`.
 
+Put in terms of `CovariantDerivative.IsConnectionFieldAt`: at each point of `U`, the Levi-Civita
+connection reads as `d + Γ_G` in `ψ` and the differentials `dψ_{ψ⁻¹ y}`.
+
 The proof is that of Tau Ceti's
 `TauCeti.Manifold.leviCivitaConnection_model_space_eq_fderiv_add_christoffelSecondKind` and
 `TauCeti.Manifold.two_mul_leviCivitaConnection_model_space`, through the Koszul formula applied to
@@ -44,6 +48,8 @@ symmetry, differentiability and nondegeneracy, are those of the metric in the ch
   the covariant derivative of the pullback of `w`, read through `dψ`, with a vector of `F`.
 * `CovariantDerivative.leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind`: the
   Levi-Civita connection read through a partial diffeomorphism.
+* `CovariantDerivative.isConnectionFieldAt_leviCivitaConnection_mfderiv`: the same reading,
+  stated with `CovariantDerivative.IsConnectionFieldAt` and the Christoffel field `Γ_G`.
 
 ## References
 
@@ -218,6 +224,22 @@ theorem leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind {n :
     exact ψ.mfderiv_symm_apply_mfderiv_apply hn0 hp A
   rw [← hmain]
   exact (hback z hψp.symm).symm
+
+/-- **The Levi-Civita connection reads as `d + Γ_G` through a partial diffeomorphism.** Let
+`ψ : M → F` be a `C^n` partial diffeomorphism, `2 ≤ n`, onto an open subset of a normed space,
+and `G` equal on an open set `U ⊆ ψ.target` to the metric in the chart `ψ.gramInChart`. Then at
+each `z ∈ U` the Levi-Civita connection reads as `d + Γ_G` in `ψ` and the differentials
+`dψ_{ψ⁻¹ y}` (`CovariantDerivative.IsConnectionFieldAt`), where `Γ_G` is the field of
+Christoffel symbols of the second kind of `G`. -/
+theorem isConnectionFieldAt_leviCivitaConnection_mfderiv {n : ℕ∞ω}
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n) (hn : 2 ≤ n) {U : Set F} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) {G : F → F →L[ℝ] F →L[ℝ] ℝ} (hG : EqOn G ψ.gramInChart U)
+    {z : F} (hz : z ∈ U) :
+    IsConnectionFieldAt (leviCivitaConnection I M) ψ U
+      (fun y ↦ mfderiv I 𝓘(ℝ, F) ψ (ψ.symm y)) (christoffelSecondKind G) z :=
+  (isConnectionFieldAt_mfderiv_iff ψ (by rintro rfl; simp at hn) (hUψ hz)).2
+    fun _ _ hw hwz u ↦ leviCivitaConnection_symm_apply_eq_fderiv_add_christoffelSecondKind ψ hn
+      hU hUψ hG hw hz hwz u
 
 end CovariantDerivative
 
