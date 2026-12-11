@@ -66,6 +66,7 @@ image point as the image of a tangent vector at the source point.
 
 ## Main results
 
+* `PartialDiffeomorph.symm_symm`: the inverse of the inverse of `Φ` is `Φ`.
 * `PartialDiffeomorph.toOpenPartialHomeomorph_mdifferentiable`: `Φ` and its inverse are
   differentiable, in the sense of `OpenPartialHomeomorph.MDifferentiable`.
 * `PartialDiffeomorph.mfderiv_symm_apply_mfderiv_apply_of_mem_target`: for `y` in the target of
@@ -134,6 +135,8 @@ image point as the image of a tangent vector at the source point.
 * `PartialDiffeomorph.apply_fderiv_symm_trans_eq_of_mvfderiv`: the derivative of the transition
   between two partial diffeomorphisms, at a point `w`, preserves a form that both pull back to the
   same form at `Φ⁻¹ w`.
+* `PartialDiffeomorph.mpullback_symm_apply`: the pullback of a vector field along `Φ⁻¹` is its
+  image under `dΦ` at the points of the target.
 * `PartialDiffeomorph.mpullback_apply_symm` and `PartialDiffeomorph.eqOn_mpullback`: the pullback
   of a vector field along `Φ` is its image under `d(Φ⁻¹)` at the points of the target, and a field
   whose image under `dΦ` is `Y` on a set is the pullback of `Y` at the points sent into that set.
@@ -155,6 +158,11 @@ section MFDerivSymmEquiv
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- The inverse of the inverse of a partial diffeomorphism is the partial diffeomorphism itself. -/
+@[simp]
+theorem symm_symm (Φ : PartialDiffeomorph I J M N n) : Φ.symm.symm = Φ :=
+  (rfl)
 
 /-- A partial diffeomorphism of nonzero regularity, as an open partial homeomorphism, is
 differentiable together with its inverse. -/
@@ -690,6 +698,18 @@ theorem mpullback_apply_symm (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) {y 
       ((ψ.isInvertible_mfderiv hn (ψ.map_target hy)).inverse_apply_self _)
   rw [mpullback_apply]
   exact key _ (ψ.right_inv hy).symm
+
+/-- At a point `y` of the target of a partial diffeomorphism `ψ`, `n ≠ 0`, the pullback of a
+vector field `Y` on `M` along `ψ⁻¹` takes the value `dψ (Y (ψ⁻¹ y))` at `y`. -/
+theorem mpullback_symm_apply (hn : n ≠ 0) (Y : Π x : M, TangentSpace I x) {y : N}
+    (hy : y ∈ ψ.target) :
+    mpullback J I ψ.symm Y y = mfderiv I J ψ (ψ.symm y) (Y (ψ.symm y)) := by
+  have hy' : y ∈ ψ.symm.source := by
+    rwa [symm_toPartialEquiv, PartialEquiv.symm_source]
+  have hL := ψ.symm.isInvertible_mfderiv hn hy'
+  rw [mpullback_apply]
+  apply hL.injective
+  rw [hL.self_apply_inverse, ψ.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hy]
 
 /-- If a vector field `Y` on `N` is the image of the vector field `W` on `M` under a partial
 diffeomorphism `ψ`, `n ≠ 0`, at the points of a set `U`, then `W` is the pullback of `Y` along `ψ`

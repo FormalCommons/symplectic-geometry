@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Opens
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Glue
@@ -370,9 +371,8 @@ theorem _root_.PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_app
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   -- Apply the differential of `Ψ⁻¹` at `Ψ z`, which is injective.
   apply (Ψ.symm.isInvertible_mfderiv hn (Ψ.map_source hz)).injective
-  rw [Ψ.mfderiv_symm_apply_mfderiv_apply hn hz, PartialDiffeomorph.pushforwardEndomorphism_apply]
-  -- `Ψ.symm.symm` is `Ψ` by definition.
-  rfl
+  rw [Ψ.mfderiv_symm_apply_mfderiv_apply hn hz, PartialDiffeomorph.pushforwardEndomorphism_apply,
+    PartialDiffeomorph.symm_symm]
 
 omit [IsManifold IN ∞ N] in
 /-- **Taming moves through a partial diffeomorphism.** At a point `z` of the source of `Ψ`, a
