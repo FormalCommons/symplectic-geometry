@@ -93,6 +93,12 @@ theorem finrank_inf_unitaryFrame [DecidableEq ι] (Λ : ℒ ι) (U : unitaryGrou
       Module.finrank ℝ ↥(((U⁻¹ • Λ : ℒ ι) : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) := by
   rw [← finrank_unitary_smul_inf_smul U⁻¹, unitaryFrame_def, inv_smul_smul]
 
+/-- Two Lagrangians of `StdSpace ι` meet in dimension at most `n = Fintype.card ι`. -/
+theorem finrank_inf_le (Λ V : ℒ ι) :
+    Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ (V : Submodule ℝ (StdSpace ι))) ≤
+      Fintype.card ι :=
+  (Submodule.finrank_mono inf_le_right).trans V.finrank_eq_card.le
+
 /-! ### The points of the basic chart -/
 
 /-- The Lagrangian `{(S y, y)}` of a real symmetric matrix `S`: Tau Ceti's chart subspace
