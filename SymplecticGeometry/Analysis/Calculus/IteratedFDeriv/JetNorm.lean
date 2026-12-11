@@ -51,7 +51,9 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `f`.
 * `SymplecticGeometry.jetNormAt_succ`: the `(r + 1)`-jet norm of `f` is `‖f z‖` plus the `r`-jet
   norm of `fderiv 𝕜 f`, from Mathlib's `norm_iteratedFDeriv_fderiv`, so that the `r`-jet norm of
-  `fderiv 𝕜 f` is at most the `(r + 1)`-jet norm of `f` (`SymplecticGeometry.jetNormAt_fderiv_le`).
+  `fderiv 𝕜 f` is at most the `(r + 1)`-jet norm of `f` (`SymplecticGeometry.jetNormAt_fderiv_le`),
+  and the `m`-jet norm of `iteratedFDeriv 𝕜 j f` is at most the `(j + m)`-jet norm of `f`
+  (`SymplecticGeometry.jetNormAt_iteratedFDeriv_le`).
 * `SymplecticGeometry.jetNormAt_const`: the jet norm of a constant function.
 * `SymplecticGeometry.jetNormAt_le_of_norm_iteratedFDeriv_succ_le`: a bound of the `r`-jet norm
   from a common bound of the derivatives of orders `1` to `r`, and its form
@@ -68,7 +70,8 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
   `ContinuousLinearMap.norm_iteratedFDeriv_comp_left`.
 * `SymplecticGeometry.jetNormAt_comp_linearIsometryEquiv`: the jet norm of `f ∘ g`, for a linear
   isometry equivalence `g`, at `x` is that of `f` at `g x`, from Mathlib's
-  `LinearIsometryEquiv.norm_iteratedFDeriv_comp_right`;
+  `LinearIsometryEquiv.norm_iteratedFDeriv_comp_right`, and that of `g ∘ f` is that of `f`
+  (`SymplecticGeometry.jetNormAt_linearIsometryEquiv_comp`);
   `SymplecticGeometry.jetNormAt_clm_apply_const_le`: the jet norm of `y ↦ f y c` is at most `‖c‖`
   times that of `f`, from Mathlib's `norm_iteratedFDeriv_clm_apply_const`.
 * `SymplecticGeometry.jetNormAt_comp_const_smul_le`: for `‖a‖ ≤ 1`, the jet norm of
@@ -268,6 +271,16 @@ theorem jetNormAt_fderiv_le (r : ℕ) (f : E → F) (z : E) :
     jetNormAt 𝕜 r (fderiv 𝕜 f) z ≤ jetNormAt 𝕜 (r + 1) f z :=
   (le_add_of_nonneg_left (norm_nonneg (f z))).trans_eq (jetNormAt_succ r f z).symm
 
+/-- The `m`-jet norm of the `j`-th derivative of `f` at `z` is at most the `(j + m)`-jet norm of
+`f` at `z`. -/
+theorem jetNormAt_iteratedFDeriv_le (j m : ℕ) (f : E → F) (z : E) :
+    jetNormAt 𝕜 m (iteratedFDeriv 𝕜 j f) z ≤ jetNormAt 𝕜 (j + m) f z := by
+  simp only [jetNormAt_def, TauCeti.norm_iteratedFDeriv_iteratedFDeriv]
+  rw [show j + m + 1 = j + (m + 1) by omega,
+    Finset.sum_range_add (fun k ↦ ‖iteratedFDeriv 𝕜 k f z‖) j (m + 1)]
+  exact le_add_of_nonneg_of_le (Finset.sum_nonneg fun i _ ↦ norm_nonneg _)
+    (Finset.sum_congr rfl fun i _ ↦ by rw [add_comm]).le
+
 /-- A constant function has jet norm the norm of its value. -/
 @[simp]
 theorem jetNormAt_const (r : ℕ) (c : F) (z : E) :
@@ -350,6 +363,12 @@ the jet norm of `f ∘ g` at `x` is that of `f` at `g x`. -/
 theorem jetNormAt_comp_linearIsometryEquiv (g : G ≃ₗᵢ[𝕜] E) (r : ℕ) (f : E → F) (x : G) :
     jetNormAt 𝕜 r (f ∘ g) x = jetNormAt 𝕜 r f (g x) := by
   simp only [jetNormAt_def, g.norm_iteratedFDeriv_comp_right]
+
+/-- Composing on the left with a linear isometry equivalence `g` does not change the jet norm:
+the jet norm of `g ∘ f` at `x` is that of `f` at `x`, for every `f`. -/
+theorem jetNormAt_linearIsometryEquiv_comp (g : F ≃ₗᵢ[𝕜] G) (r : ℕ) (f : E → F) (x : E) :
+    jetNormAt 𝕜 r (g ∘ f) x = jetNormAt 𝕜 r f x := by
+  simp only [jetNormAt_def, g.norm_iteratedFDeriv_comp_left]
 
 /-- For a family `f` of continuous linear maps that is `C^r` at `x` and a vector `c`, the jet norm
 of `y ↦ f y c` at `x` is at most `‖c‖` times that of `f`. -/

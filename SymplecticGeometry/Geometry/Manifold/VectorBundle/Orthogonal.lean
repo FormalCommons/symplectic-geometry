@@ -17,6 +17,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Trivial
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
 # Orthogonal complements of smooth subbundles for a smooth field of bilinear forms
@@ -31,9 +32,9 @@ the vectors `w` with `β x v w = 0` for every `v ∈ V x`. If every `V x` meets 
 form, even where `V x` meets `V^β x`, and it holds when `V x` and `V^β x` meet only in `0`, in
 particular when they are complementary, by the dimension count
 `LinearMap.BilinForm.finrank_add_finrank_orthogonal'`
-(`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`). By Mathlib's
-`LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`, they are complementary when
-every `β x` is reflexive (for instance symmetric or alternating) and nondegenerate on `V x`.
+(`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`). By Tau Ceti's
+`LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate`, they meet only in `0`
+whenever every `β x` is nondegenerate on `V x`, reflexive or not.
 
 Near a point, with a `C^n` frame `D₁, …, D_r` of `V`, the subspace `V^β y` is the kernel of the
 pairings `w ↦ (β y (D j y) w)_j`, a `C^n` bundle map to the trivial bundle with fibre
@@ -62,7 +63,7 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
   whether or not `V x` and `V^β x` are complementary.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal`: the same frames when `V x` and `V^β x`
-  meet only in `0`, for instance for a reflexive form nondegenerate on `V x`.
+  meet only in `0`, for instance for a form nondegenerate on `V x`.
 * `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_orthogonal`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: when
   `V x` and `V^β x` meet only in `0`, so that they are complementary
@@ -284,23 +285,22 @@ theorem orthogonal_of_disjoint [FiniteDimensional 𝕜 F]
     have := VectorBundle.finiteDimensional 𝕜 F E x
     LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal (hc x)
 
-/-- **Smooth frames of the orthogonal of a smooth subbundle for a reflexive form.** Let `β` be a
-`C^n` field of reflexive bilinear forms (for instance symmetric or alternating ones) on a `C^n`
-vector bundle `E` with finite-dimensional model fibre `F`, and `V` a family of subspaces of the
-fibres with `C^n` local frames of size `r`, on which every `β x` is nondegenerate. Then the
-`β`-orthogonal of `V` has `C^n` local frames of size `finrank 𝕜 F - r`. It is complementary to
-`V` in every fibre, by `LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate`. -/
+/-- **Smooth frames of the orthogonal of a smooth subbundle for a form nondegenerate on it.**
+Let `β` be a `C^n` field of bilinear forms on a `C^n` vector bundle `E` with finite-dimensional
+model fibre `F`, and `V` a family of subspaces of the fibres with `C^n` local frames of size `r`, on
+which every `β x` is nondegenerate. Then the `β`-orthogonal of `V` has `C^n` local frames of size
+`finrank 𝕜 F - r`. No reflexivity is needed: nondegeneracy on `V x` makes `V x` meet its
+orthogonal only in `0` (`LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate`), so
+the two are complementary in every fibre. -/
 theorem orthogonal [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
     (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜) x (β x)))
-    (hrefl : ∀ x, LinearMap.BilinForm.IsRefl (β x).toLinearMap₁₂)
     (hnd : ∀ x, (LinearMap.BilinForm.restrict (β x).toLinearMap₁₂ (V x)).Nondegenerate) :
     HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
   hV.orthogonal_of_disjoint hβ fun x ↦
-    have := VectorBundle.finiteDimensional 𝕜 F E x
-    (LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate (hrefl x) (hnd x)).disjoint
+    LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate (hnd x)
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 

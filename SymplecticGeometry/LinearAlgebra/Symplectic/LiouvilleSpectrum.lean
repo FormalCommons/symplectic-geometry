@@ -39,6 +39,8 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
   `TauCeti.SymplecticForm.isIsotropic_spectralSubspace_one_lt_re`,
   `TauCeti.SymplecticForm.nondegenerate_domRestrict₁₂_spectralSubspace_re_neg`: the spectral
   subspaces for real part `< 0` and `> 1` are isotropic and paired nondegenerately by `ω`;
+  `TauCeti.SymplecticForm.isIsotropic_spectralSubspace_re_nonpos`: the one for real part `≤ 0`
+  is isotropic too;
   `TauCeti.SymplecticForm.isSymplectic_spectralSubspace_re_mem_Ioo`: the one for real part in
   `(0, 1)` is symplectic, and
   `TauCeti.SymplecticForm.spectralSubspace_re_mem_Ioo_le_orthogonal`: it is `ω`-orthogonal to the
@@ -107,11 +109,8 @@ theorem sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff :
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `A` and `1 - A` are adjoint
 for `ω`. -/
 theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
-    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) := by
-  intro x y
-  have h := sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA x y
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
-  linarith
+    LinearMap.IsAdjointPair ω.toBilinForm ω.toBilinForm A ⇑(1 - A) :=
+  LinearMap.isAdjointPair_one_sub_iff.2 (sub_half_smul_one_mem_skewAdjointLieSubalgebra_iff.1 hA)
 
 variable {ω}
 
@@ -144,12 +143,8 @@ spectral subspaces of `A` for `S` and for `T` when no `λ ∈ S` and `μ ∈ T` 
 theorem apply_eq_zero_of_mem_spectralSubspace
     (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) {S T : Set ℂ}
     (hST : ∀ z ∈ S, 1 - z ∉ T) {v w : V} (hv : v ∈ A.spectralSubspace S)
-    (hw : w ∈ A.spectralSubspace T) : ω v w = 0 := by
-  have hw' : w ∈ (1 - A).spectralSubspace ((fun z => 1 - z) ⁻¹' T) := by
-    rw [← one_smul ℝ (1 : Module.End ℝ V), Module.End.spectralSubspace_smul_one_sub]
-    simpa [Set.preimage_preimage] using hw
-  exact (isAdjointPair_one_sub ω hA).apply_eq_zero_of_mem_spectralSubspace
-    (Set.disjoint_left.2 hST) hv hw'
+    (hw : w ∈ A.spectralSubspace T) : ω v w = 0 :=
+  (isAdjointPair_one_sub ω hA).apply_eq_zero_of_mem_spectralSubspace_of_one_sub hST hv hw
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `ω` vanishes between the
 generalized eigenspaces of `A` for real `μ` and `ν` with `μ + ν ≠ 1`. -/
@@ -184,6 +179,15 @@ theorem isIsotropic_spectralSubspace_re_neg
     ω.IsIsotropic (A.spectralSubspace {z | z.re < 0}) :=
   isIsotropic_iff.2 fun _ hv _ hw => apply_eq_zero_of_mem_spectralSubspace hA
     (fun z (hz : z.re < 0) (h : (1 - z).re < 0) => by simp at h; linarith) hv hw
+
+/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then the spectral subspace of `A`
+for the closed left half-plane is isotropic. It is the sum of the spectral subspaces for real
+part `< 0` and `= 0`, the stable and centre spaces of `A`. -/
+theorem isIsotropic_spectralSubspace_re_nonpos
+    (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) :
+    ω.IsIsotropic (A.spectralSubspace {z | z.re ≤ 0}) :=
+  isIsotropic_iff.2 fun _ hv _ hw =>
+    (isAdjointPair_one_sub ω hA).apply_eq_zero_of_mem_spectralSubspace_re_nonpos hv hw
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then the spectral subspace of `A`
 for the half-plane of real part `> 1` is isotropic. -/

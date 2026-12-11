@@ -25,11 +25,17 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
   `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`), and over `ULift ℤ` the relative
   cross product with the class of a point is the image under that inclusion
   (`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
+* For any spaces, the class of `x` in `H₀(X, X ∖ {x}; ℤ)` times a class `b` of
+  `H_q(Y, Y ∖ {y}; ℤ)` is the image of `b` under the inclusion `y' ↦ (x, y')`
+  (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`). The exchange of factors
+  carries this product to `b` times the class of `x`, with the sign `(-1)^(0 * q) = 1`
+  (`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), which the first
+  case computes.
 * For a real normed space `P` of dimension zero and a local orientation `z` of a space `Q` of
   dimension `m + 1` at the origin, the class of the origin of `P` times `z` is the image of `z`
   under the inclusion `y ↦ (0, y)`
   (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap`).
-  No cross product with a point on the left is computed on chains here. Instead, both sides are
+  It is a special case of the previous one, proved here without it: both sides are
   crossed on the left with a local orientation `r` of the line: the first case, the associativity
   of the cross product
   (`SymplecticGeometry.localHomologyCrossAt_assoc`) and its naturality show that the two products
@@ -62,6 +68,8 @@ product orientation with the positive one is the image under the inclusion of th
 
 * `SymplecticGeometry.localHomologyCrossAt_tmul_localHomologyPointClass`: the cross product with
   the class of a point on the right.
+* `SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`: the cross product with
+  the class of a point on the left.
 * `SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul_eq_localHomologyMap`: the
   cross product of a local orientation with the class of the origin of a zero-dimensional space on
   the left.
@@ -159,6 +167,39 @@ theorem localHomologyCrossAt_tmul_localHomologyPointClass (x : X) (y : Y) (p : �
     TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso,
     ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hF]
   exact (ConcreteCategory.congr_hom (localHomologyMap_def ..) a).symm
+
+/-- **The cross product with the class of a point, on the left.** For points `x` of `X` and `y`
+of `Y` and a class `b` of `H_q(Y, Y ∖ {y}; ℤ)`, the cross product of the class of `x` in
+`H₀(X, X ∖ {x}; ℤ)` with `b` is the image of `b` under the inclusion `Y → X × Y`,
+`y' ↦ (x, y')`. -/
+theorem localHomologyCrossAt_localHomologyPointClass_tmul (x : X) (y : Y) (q : ℕ)
+    (b : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({y} : Set Y) q) :
+    (localHomologyCrossAt x y 0 q q (zero_add q)).hom
+        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) x 1 ⊗ₜ b) =
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+        ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
+        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
+  -- The exchange of factors carries the product to `b` times the class of `x`, with sign `1`.
+  have hs := localHomologyCrossAt_comp_localHomologyMap_prodSwap_apply x y 0 q q (zero_add q)
+    (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) x 1 ⊗ₜ b)
+  rw [zero_mul, pow_zero, one_smul,
+    ModuleCat.MonoidalCategory.braiding_hom_apply,
+    localHomologyCrossAt_tmul_localHomologyPointClass] at hs
+  -- Exchange the factors back.
+  have hm := congrArg (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
+    (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q) hs
+  -- Exchanging the factors twice induces the identity, since the exchange is a homeomorphism.
+  have hid : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
+        (S := {(x, y)}) (T := {(y, x)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q ≫
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
+        (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q =
+        𝟙 _ :=
+    localHomologyMap_comp_localHomologyMap_symm _ (Homeomorph.prodComm X Y) _ _ q
+  simp only [← ConcreteCategory.comp_apply] at hm
+  rw [Category.assoc, hid, Category.comp_id] at hm
+  refine hm.trans ?_
+  exact ConcreteCategory.congr_hom ((localHomologyMap_comp _ _ _ _ _ q).trans
+    (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _)) b
 
 end General
 

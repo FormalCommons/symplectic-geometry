@@ -137,7 +137,8 @@ private theorem contMDiff_projRange (hc : σ.Compatible Jc) {k : ℕ}
   unfold projRange
   exact (contMDiff_hom_bundle_iff (E₁ := (f : Q → M) *ᵖ (TangentSpace I))
     (E₂ := (f : Q → M) *ᵖ (TangentSpace I)) _).2
-      (f.contMDiff_totalSpace_projection_range_mfderiv hc hk)
+      (hc.contMDiff_totalSpace_projection_range_mfderiv f.contMDiff
+        (f.isImmersion.mfderiv_injective (by simp)) hk)
 
 /-- If the kernels of `f^* σ` have constant dimension, the projection onto `J K` is a smooth
 section of the bundle of endomorphisms of `f *ᵖ TM`. -/
@@ -150,7 +151,8 @@ private theorem contMDiff_projMapRadical (hc : σ.Compatible Jc) {k : ℕ}
   unfold projMapRadical
   exact (contMDiff_hom_bundle_iff (E₁ := (f : Q → M) *ᵖ (TangentSpace I))
     (E₂ := (f : Q → M) *ᵖ (TangentSpace I)) _).2
-      (f.contMDiff_totalSpace_projection_map_radical hc hk)
+      (hc.contMDiff_totalSpace_projection_map_radical f.contMDiff
+        (f.isImmersion.mfderiv_injective (by simp)) hk)
 
 /-- If the kernels of `f^* σ` have constant dimension, the projection onto the normal complement
 is a smooth section of the bundle of endomorphisms of `f *ᵖ TM`. -/
@@ -163,7 +165,8 @@ private theorem contMDiff_projNormalComplement (hc : σ.Compatible Jc) {k : ℕ}
   unfold projNormalComplement
   exact (contMDiff_hom_bundle_iff (E₁ := (f : Q → M) *ᵖ (TangentSpace I))
     (E₂ := (f : Q → M) *ᵖ (TangentSpace I)) _).2
-      (f.contMDiff_totalSpace_projection_normalComplement hc hk)
+      (hc.contMDiff_totalSpace_projection_normalComplement f.contMDiff
+        (f.isImmersion.mfderiv_injective (by simp)) hk)
 
 /-- If the kernels of `f^* σ` have constant dimension, the projection onto the radical is a smooth
 section of the bundle of endomorphisms of `f *ᵖ TM`. -/
@@ -176,7 +179,8 @@ private theorem contMDiff_projRadical (hc : σ.Compatible Jc) {k : ℕ}
   unfold projRadical
   exact (contMDiff_hom_bundle_iff (E₁ := (f : Q → M) *ᵖ (TangentSpace I))
     (E₂ := (f : Q → M) *ᵖ (TangentSpace I)) _).2
-      (f.contMDiff_totalSpace_projection_radical hc hk)
+      (hc.contMDiff_totalSpace_projection_radical f.contMDiff
+        (f.isImmersion.mfderiv_injective (by simp)) hk)
 
 
 end Pieces

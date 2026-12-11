@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Extension
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
@@ -15,14 +14,16 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
 import TauCeti.Geometry.Manifold.Distribution.VectorBundle
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 
 /-!
 # Smooth frames of the splitting along a submanifold
 
-Let `f : Q → M` be a smooth embedding into a manifold with a smooth two-form `σ` and a smooth
-almost complex structure `J` compatible with `σ`, and suppose that the pulled-back form `f^* σ`
-has kernels of constant dimension `k`. At `q ∈ Q`, write `ω` for the symplectic form `σ_{f q}`,
+Let `f : Q → M` be a smooth map with injective derivatives, such as a smooth embedding or an
+isotropic immersion, into a manifold with a smooth two-form `σ` and a smooth almost complex
+structure `J` compatible with `σ`, and suppose that the pulled-back form `f^* σ` has kernels of
+constant dimension `k`. At `q ∈ Q`, write `ω` for the symplectic form `σ_{f q}`,
 `g = ω(·, J ·)` for the associated metric, `W = df_q(T_q Q)` for the tangent image and
 `K = W ∩ W^ω` for its radical. The linear algebra of
 `SymplecticGeometry/LinearAlgebra/Symplectic/Extension.lean` splits `T_{f q} M` into the pieces
@@ -41,8 +42,8 @@ total spaces. These are the smoothness facts that the extension along a submanif
 
 ## Construction
 
-* `W` is the range of the derivative of the immersion `f`; its frames are
-  Tau Ceti's `Manifold.IsImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv`.
+* `W` is the range of the injective derivative of `f`; its frames are
+  Tau Ceti's `ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv`.
 * `K` is the image under `df` of the kernels of `f^* σ`, the preimages of `W^ω`
   (`TauCeti.SmoothTwoForm.IsNondegenerate.ker_bilinFormAt_mpullback_eq_comap_orthogonal` of Tau
   Ceti), which form a smooth distribution by Tau Ceti's
@@ -67,33 +68,36 @@ total spaces. These are the smoothness facts that the extension along a submanif
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_of_isCompl`, applied
   to the frames of `K^{⊥g}` and `K` above.
 * `W^ω` is the orthogonal of `W` for `σ`, so
-  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` applies to it too; for
-  this piece the map need only have injective derivatives.
+  `TauCeti.HasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint_ker` applies to it too, with no
+  hypothesis on the kernels of `f^* σ`.
 * The projections onto the pieces along complementary pieces are smooth by Tau Ceti's
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projectionOnto_of_isCompl`.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_radical`,
-  `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_map_radical`: frames of `K` and `J K`.
-* `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_sup_map_radical`: frames of
-  `W ⊕ J K`.
-* `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_radicalComplement`,
-  `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_normalComplement`: frames of `H` and
-  `E`.
-* `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_orthogonal_radical`,
-  `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement`,
-  `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_sup_normalComplement`: frames of
+The lemmas whose main hypothesis is the nondegeneracy of `σ` are in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`, and those that need the compatible `J` are in
+`TauCeti.SmoothTwoForm.Compatible`. Each takes the map as `f : F` for a type `F` of continuous
+maps, with its smoothness `hf` and the injectivity `hinj` of its derivatives.
+
+* `IsNondegenerate.hasLocalContMDiffSubbundleFrames_radical`,
+  `IsNondegenerate.hasLocalContMDiffSubbundleFrames_map_radical`: frames of `K` and `J K`.
+* `Compatible.hasLocalContMDiffSubbundleFrames_sup_map_radical`: frames of `W ⊕ J K`.
+* `Compatible.hasLocalContMDiffSubbundleFrames_radicalComplement`,
+  `Compatible.hasLocalContMDiffSubbundleFrames_normalComplement`: frames of `H` and `E`.
+* `Compatible.hasLocalContMDiffSubbundleFrames_orthogonal_radical`,
+  `Compatible.hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement`,
+  `Compatible.hasLocalContMDiffSubbundleFrames_sup_normalComplement`: frames of
   `K^{⊥g}`, `J K ⊕ E` and `W ⊕ E`.
-* `TauCeti.SmoothEmbedding.contMDiff_totalSpace_projection_range_mfderiv`,
-  `TauCeti.SmoothEmbedding.contMDiff_totalSpace_projection_map_radical`,
-  `TauCeti.SmoothEmbedding.contMDiff_totalSpace_projection_normalComplement`,
-  `TauCeti.SmoothEmbedding.contMDiff_totalSpace_projection_radical`: the projections onto
+* `Compatible.contMDiff_totalSpace_projection_range_mfderiv`,
+  `Compatible.contMDiff_totalSpace_projection_map_radical`,
+  `Compatible.contMDiff_totalSpace_projection_normalComplement`,
+  `Compatible.contMDiff_totalSpace_projection_radical`: the projections onto
   `W` along `J K ⊕ E`, onto `J K` along `W ⊕ E`, onto `E` along `W ⊕ J K`, and onto `K` along
   `K^{⊥g}` are smooth.
-* `TauCeti.SmoothTwoForm.IsNondegenerate.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`:
-  for a smooth map `f` with injective derivatives, not necessarily an embedding, frames of the
-  symplectic complements `W^ω` of the tangent images, of size `dim M - dim Q`.
+* `IsNondegenerate.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv`:
+  frames of the symplectic complements `W^ω` of the tangent images, of size `dim M - dim Q`,
+  with no hypothesis on the kernels of `f^* σ`.
 
 ## References
 
@@ -109,7 +113,7 @@ public section
 open Bundle Module Set
 open scoped Manifold ContDiff Bundle
 
-namespace TauCeti.SmoothEmbedding
+namespace TauCeti.SmoothTwoForm
 
 variable {E E' H H' M Q : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -117,32 +121,33 @@ variable {E E' H H' M Q : Type*}
   [IsManifold I ∞ M]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace Q] [ChartedSpace H' Q]
-  [IsManifold J ∞ Q]
-  (f : SmoothEmbedding J I ∞ Q M)
+  [IsManifold J ∞ Q] {F : Type*} [FunLike F Q M] [ContinuousMapClass F Q M]
+  {σ : SmoothTwoForm I M} {Jc : SmoothAlmostComplexStructure I M} {k : ℕ} {f : F}
 
-variable {σ : SmoothTwoForm I M} {Jc : SmoothAlmostComplexStructure I M} {k : ℕ}
+namespace IsNondegenerate
 
 omit [FiniteDimensional ℝ E] in
 /-- **Frames of the radical.** If the kernels of `f^* σ` all have dimension `k`, the radicals
 `W ∩ W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have `C^∞` local frames of
 size `k` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_radical (hω : σ.IsNondegenerate)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin k) (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ (mfderiv J I f q).range ⊓
         (hω.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range := by
-  have h := ((SmoothForm.mpullback f f.contMDiff σ).isContMDiffDistribution_ker_bilinFormAt
+  have h := ((SmoothForm.mpullback f hf σ).isContMDiffDistribution_ker_bilinFormAt
     (n := ∞) hk).hasLocalContMDiffSubbundleFrames.map (E₂ := (f : Q → M) *ᵖ (TangentSpace I))
     (P := fun q ↦ (mfderiv J I f q : TangentSpace J q →ₗ[ℝ] TangentSpace I (f q)))
-    (Bundle.Pullback.contMDiff_totalSpace_mfderiv f f.contMDiff) fun q ↦ by
+    (Bundle.Pullback.contMDiff_totalSpace_mfderiv f hf) fun q ↦ by
       have h : LinearMap.ker (mfderiv J I f q : TangentSpace J q →ₗ[ℝ] TangentSpace I (f q)) = ⊥ :=
-        LinearMap.ker_eq_bot.mpr (f.isImmersion.mfderiv_injective (by simp) q)
+        LinearMap.ker_eq_bot.mpr (hinj q)
       exact h ▸ disjoint_bot_right
   convert h using 1
   refine funext fun q ↦ ?_
   -- `df` maps the kernel of `f^* σ`, the preimage of `W^ω`, onto `W ∩ W^ω`.
-  rw [hω.ker_bilinFormAt_mpullback_eq_comap_orthogonal f.contMDiff]
+  rw [hω.ker_bilinFormAt_mpullback_eq_comap_orthogonal hf]
   exact (Submodule.map_comap_eq _ _).symm
 
 omit [FiniteDimensional ℝ E] in
@@ -150,7 +155,8 @@ omit [FiniteDimensional ℝ E] in
 dimension `k`, the images `J (W ∩ W^ω)` of the radicals of the tangent images have `C^∞` local
 frames of size `k` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_map_radical (hω : σ.IsNondegenerate)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin k) (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ ((mfderiv J I f q).range ⊓
@@ -165,45 +171,77 @@ theorem hasLocalContMDiffSubbundleFrames_map_radical (hω : σ.IsNondegenerate)
       ContinuousLinearMap.coe_coe]
     exact Bundle.Pullback.contMDiff_fiberwise (fun x v ↦ Jc x v)
       Jc.toEndomorphism.contMDiff_totalSpace_apply
-      f f.contMDiff
-  refine (f.hasLocalContMDiffSubbundleFrames_radical hω hk).map
+      f hf
+  refine (hω.hasLocalContMDiffSubbundleFrames_radical hf hinj hk).map
     (E := (f : Q → M) *ᵖ (TangentSpace I)) (E₂ := (f : Q → M) *ᵖ (TangentSpace I))
     (P := fun q ↦ (Jc.almostComplexStructureAt (f q)).toLinearMap) hJ fun q ↦ ?_
   have h : LinearMap.ker (Jc.almostComplexStructureAt (f q)).toLinearMap = ⊥ :=
     LinearMap.ker_eq_bot.mpr (Jc.almostComplexStructureAt (f q)).injective
   exact h ▸ disjoint_bot_right
 
+/-- **Frames of the symplectic complements of the tangent images.** For a smooth map
+`f : Q → M` with injective derivatives and a nondegenerate two-form `σ` on `M`, the
+symplectic complements `W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have
+`C^∞` local frames of size `dim M - dim Q` in the pull-back `f *ᵖ TM`. The map need not be
+isotropic, so `W` may meet `W^ω`. -/
+theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNondegenerate)
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
+    HasLocalContMDiffSubbundleFrames (E := (f : Q → M) *ᵖ (TangentSpace I)) J ∞ E
+      (Fin (finrank ℝ E - finrank ℝ E'))
+      fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range := by
+  have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
+    |>.orthogonal_of_disjoint_ker (E := (f : Q → M) *ᵖ (TangentSpace I))
+      (β := fun q ↦ σ.flat (f q)) (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
+      fun q ↦ eq_bot_iff.mpr (inf_le_right.trans (hσ.ker_toLinearMap₁₂_flat_eq_bot (f q)).le)
+  -- As in `TauCeti.SmoothTwoForm.Compatible.hasLocalContMDiffSubbundleFrames_normalComplement`,
+  -- the family is rewritten as that of `h`.
+  have hfun : (fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) =
+      fun q ↦ LinearMap.BilinForm.orthogonal (σ.flat (f q)).toLinearMap₁₂
+        (mfderiv J I f q).range :=
+    funext fun q ↦ (hσ.orthogonal_flat (f q) _).symm
+  rw [hfun]
+  exact h
+
+end IsNondegenerate
+
+namespace Compatible
+
 omit [FiniteDimensional ℝ E] in
 /-- **Frames of `W ⊕ J K`.** If the kernels of `f^* σ` all have dimension `k`, the sums
 `W ⊕ J K` of the tangent images `W` and the images under `J` of their radicals `K` have `C^∞`
 local frames of size `dim Q + k` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_sup_map_radical (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E' + k))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ (mfderiv J I f q).range ⊔ ((mfderiv J I f q).range ⊓
         (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range).map
           (Jc.almostComplexStructureAt (f q)).toLinearMap :=
-  (f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv (by simp) (by simp)).sup_fin
-    (f.hasLocalContMDiffSubbundleFrames_map_radical hc.isNondegenerate hk) fun q ↦
+  (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj).sup_fin
+    (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_map_radical hf hinj hk) fun q ↦
       (hc.compatibleAt (f q)).disjoint_map
 
 /-- **Frames of the normal complement.** If the kernels of `f^* σ` all have dimension `k`, the
 normal complements `E = (W ⊕ J K)^ω` of the tangent images `W`, for `ω = σ_{f q}`, have `C^∞`
 local frames of size `dim M - (dim Q + k)` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_normalComplement (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E - (finrank ℝ E' + k)))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ (hc.isNondegenerate.symplecticFormAt (f q)).normalComplement
         (Jc.almostComplexStructureAt (f q)) (mfderiv J I f q).range := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  have h := (f.hasLocalContMDiffSubbundleFrames_sup_map_radical hc hk).orthogonal_of_disjoint_ker
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  have h := (hc.hasLocalContMDiffSubbundleFrames_sup_map_radical hf hinj hk)
+    |>.orthogonal_of_disjoint_ker
     (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flat (f q))
-    (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) fun q ↦
+    (SmoothTwoForm.contMDiff_flat_pullback σ f hf) fun q ↦
       eq_bot_iff.mpr (inf_le_right.trans (hc.isNondegenerate.ker_toLinearMap₁₂_flat_eq_bot _).le)
   -- The fibres of the pull-back are the tangent spaces of `M` under another name, so the
   -- family is rewritten as the family of `h` before it is closed by `h`.
@@ -222,7 +260,8 @@ dimension `k`, the orthogonal complements `K^{⊥g}` of the radicals `K` of the 
 for the metrics `g = σ(·, J ·)`, have `C^∞` local frames of size `dim M - k` in the pull-back
 `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_orthogonal_radical (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E - k))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
@@ -230,12 +269,12 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_radical (hc : σ.Compatible 
         (Jc.almostComplexStructureAt (f q))).orthogonal ((mfderiv J I f q).range ⊓
           (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  have h := (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk)
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  have h := (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_radical hf hinj hk)
     |>.orthogonal_of_disjoint
       (E := (f : Q → M) *ᵖ (TangentSpace I)) (β := fun q ↦ σ.flatComp Jc.toEndomorphism (f q))
       (SmoothTwoForm.contMDiff_flatComp_pullback σ Jc.toEndomorphism f
-        f.contMDiff) fun q ↦ by
+        hf) fun q ↦ by
         have h := (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm
           ((mfderiv J I f q).range ⊓
             (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range)
@@ -257,14 +296,15 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_radical (hc : σ.Compatible 
 radical complements `H = W ∩ K^{⊥g}` of the tangent images `W`, for `ω = σ_{f q}` and
 `g = ω(·, J ·)`, have `C^∞` local frames of size `dim Q - k` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_radicalComplement (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E' - k))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ (hc.isNondegenerate.symplecticFormAt (f q)).radicalComplement
         (Jc.almostComplexStructureAt (f q)) (mfderiv J I f q).range := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
   -- The radical `K` and its orthogonal `S = K^{⊥g}` for the metric `g = σ(·, J ·)`.
   let K : Π q, Submodule ℝ (TangentSpace I (f q)) := fun q ↦ (mfderiv J I f q).range ⊓
     (hc.isNondegenerate.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range
@@ -274,14 +314,15 @@ theorem hasLocalContMDiffSubbundleFrames_radicalComplement (hc : σ.Compatible J
   have hKS (q : Q) : IsCompl (K q) (S q) :=
     (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm (K q)
   -- The projection onto `S` along `K` is smooth, as both are smooth subbundles.
-  have hQ := (f.hasLocalContMDiffSubbundleFrames_orthogonal_radical hc hk)
+  have hQ := (hc.hasLocalContMDiffSubbundleFrames_orthogonal_radical hf hinj hk)
     |>.contMDiff_totalSpace_projection_of_isCompl
-      (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk) fun q ↦ (hKS q).symm
+      (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_radical hf hinj hk) fun q ↦
+        (hKS q).symm
   refine hasLocalContMDiffSubbundleFrames_of_contMDiff_totalSpace_range
     (E₂ := (f : Q → M) *ᵖ (TangentSpace I))
     (fun q ↦ (S q).projection (K q) (hKS q).symm ∘ₗ
       (mfderiv J I f q : TangentSpace J q →ₗ[ℝ] TangentSpace I (f q)))
-    (hQ.comp (Pullback.contMDiff_totalSpace_mfderiv f f.contMDiff)) (fun q ↦ ?_) fun q ↦ ?_
+    (hQ.comp (Pullback.contMDiff_totalSpace_mfderiv f hf)) (fun q ↦ ?_) fun q ↦ ?_
   · -- The ranges are stated as subspaces of the tangent spaces of `M`, of which the fibres of
     -- the pull-back are another name.
     have h : LinearMap.range ((S q).projection (K q) (hKS q).symm ∘ₗ
@@ -293,12 +334,12 @@ theorem hasLocalContMDiffSubbundleFrames_radicalComplement (hc : σ.Compatible J
     exact h
   · -- `W = H ⊕ K`, with `dim W = dim Q` and `dim K = k`.
     have hW : finrank ℝ (mfderiv J I f q).range = finrank ℝ E' := by
-      have h := (f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞)
-        (by simp) (by simp)).hasLocalSubbundleFrames.finrank_eq q
+      have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞)
+        (by simp) hinj).hasLocalSubbundleFrames.finrank_eq q
       rw [Fintype.card_fin] at h
       exact h
     have hK : finrank ℝ (K q) = k := by
-      have h := (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk)
+      have h := (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_radical hf hinj hk)
         |>.hasLocalSubbundleFrames.finrank_eq q
       rw [Fintype.card_fin] at h
       exact h
@@ -316,7 +357,8 @@ theorem hasLocalContMDiffSubbundleFrames_radicalComplement (hc : σ.Compatible J
 images `J K` of the radicals of the tangent images and of the normal complements `E` have `C^∞`
 local frames of size `k + (dim M - (dim Q + k))` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (k + (finrank ℝ E - (finrank ℝ E' + k))))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
@@ -325,30 +367,32 @@ theorem hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement (hc : 
           (Jc.almostComplexStructureAt (f q)).toLinearMap ⊔
         (hc.isNondegenerate.symplecticFormAt (f q)).normalComplement
           (Jc.almostComplexStructureAt (f q)) (mfderiv J I f q).range :=
-  (f.hasLocalContMDiffSubbundleFrames_map_radical hc.isNondegenerate hk).sup_fin
-    (f.hasLocalContMDiffSubbundleFrames_normalComplement hc hk) fun q ↦
+  (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_map_radical hf hinj hk).sup_fin
+    (hc.hasLocalContMDiffSubbundleFrames_normalComplement hf hinj hk) fun q ↦
       (hc.compatibleAt (f q)).isCompl_sup_map_normalComplement.disjoint.mono_left le_sup_right
 
 /-- **Frames of `W ⊕ E`.** If the kernels of `f^* σ` all have dimension `k`, the sums of the
 tangent images `W` and of their normal complements `E` have `C^∞` local frames of size
 `dim Q + (dim M - (dim Q + k))` in the pull-back `f *ᵖ TM`. -/
 theorem hasLocalContMDiffSubbundleFrames_sup_normalComplement (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     HasLocalContMDiffSubbundleFrames J ∞ E (Fin (finrank ℝ E' + (finrank ℝ E - (finrank ℝ E' + k))))
       (E := (f : Q → M) *ᵖ (TangentSpace I))
       fun q ↦ (mfderiv J I f q).range ⊔
         (hc.isNondegenerate.symplecticFormAt (f q)).normalComplement
           (Jc.almostComplexStructureAt (f q)) (mfderiv J I f q).range :=
-  (f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv (by simp) (by simp)).sup_fin
-    (f.hasLocalContMDiffSubbundleFrames_normalComplement hc hk) fun q ↦
+  (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj).sup_fin
+    (hc.hasLocalContMDiffSubbundleFrames_normalComplement hf hinj hk) fun q ↦
       (hc.compatibleAt (f q)).isCompl_sup_map_normalComplement.disjoint.mono_left le_sup_left
 
 /-- **The projection onto the tangent image along `J K ⊕ E` is smooth.** If the kernels of
 `f^* σ` all have dimension `k`, the projection of the pull-back `f *ᵖ TM` onto the tangent
 images `W` along `J K ⊕ E` is a smooth map from the total space of `f *ᵖ TM` to itself. -/
 theorem contMDiff_totalSpace_projection_range_mfderiv (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
       (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
@@ -356,10 +400,10 @@ theorem contMDiff_totalSpace_projection_range_mfderiv (hc : σ.Compatible Jc)
           (hc.compatibleAt (f w.proj)).isCompl_map_sup_normalComplement w.snd⟩ :
           TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  exact (f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv (by simp) (by simp))
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  exact (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
     |>.contMDiff_totalSpace_projection_of_isCompl
-      (f.hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement hc hk) fun q ↦
+      (hc.hasLocalContMDiffSubbundleFrames_map_radical_sup_normalComplement hf hinj hk) fun q ↦
         (hc.compatibleAt (f q)).isCompl_map_sup_normalComplement
 
 /-- **The projection onto `J K` along `W ⊕ E` is smooth.** If the kernels of `f^* σ` all have
@@ -367,7 +411,8 @@ dimension `k`, the projection of the pull-back `f *ᵖ TM` onto the images `J K`
 of the tangent images `W`, along `W ⊕ E`, is a smooth map from the total space of `f *ᵖ TM` to
 itself. -/
 theorem contMDiff_totalSpace_projection_map_radical (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
       (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
@@ -378,10 +423,10 @@ theorem contMDiff_totalSpace_projection_map_radical (hc : σ.Compatible Jc)
           (hc.compatibleAt (f w.proj)).isCompl_map_self_sup_normalComplement w.snd⟩ :
           TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  exact (f.hasLocalContMDiffSubbundleFrames_map_radical hc.isNondegenerate hk)
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  exact (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_map_radical hf hinj hk)
     |>.contMDiff_totalSpace_projection_of_isCompl
-      (f.hasLocalContMDiffSubbundleFrames_sup_normalComplement hc hk) fun q ↦
+      (hc.hasLocalContMDiffSubbundleFrames_sup_normalComplement hf hinj hk) fun q ↦
         (hc.compatibleAt (f q)).isCompl_map_self_sup_normalComplement
 
 /-- **The projection onto the normal complement along `W ⊕ J K` is smooth.** If the kernels of
@@ -389,7 +434,8 @@ theorem contMDiff_totalSpace_projection_map_radical (hc : σ.Compatible Jc)
 complements `E` of the tangent images `W`, along `W ⊕ J K`, is a smooth map from the total
 space of `f *ᵖ TM` to itself. -/
 theorem contMDiff_totalSpace_projection_normalComplement (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
       (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
@@ -398,10 +444,10 @@ theorem contMDiff_totalSpace_projection_normalComplement (hc : σ.Compatible Jc)
           (hc.compatibleAt (f w.proj)).isCompl_sup_map_normalComplement.symm w.snd⟩ :
           TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  exact (f.hasLocalContMDiffSubbundleFrames_normalComplement hc hk)
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  exact (hc.hasLocalContMDiffSubbundleFrames_normalComplement hf hinj hk)
     |>.contMDiff_totalSpace_projection_of_isCompl
-      (f.hasLocalContMDiffSubbundleFrames_sup_map_radical hc hk) fun q ↦
+      (hc.hasLocalContMDiffSubbundleFrames_sup_map_radical hf hinj hk) fun q ↦
         (hc.compatibleAt (f q)).isCompl_sup_map_normalComplement.symm
 
 /-- **The metric projection onto the radical is smooth.** If the kernels of `f^* σ` all have
@@ -409,7 +455,8 @@ dimension `k`, the projection of the pull-back `f *ᵖ TM` onto the radicals `K`
 images along their orthogonal complements `K^{⊥g}`, for the metrics `g = σ(·, J ·)`, is a smooth
 map from the total space of `f *ᵖ TM` to itself. -/
 theorem contMDiff_totalSpace_projection_radical (hc : σ.Compatible Jc)
-    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f f.contMDiff σ).bilinFormAt q)) =
+    (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q))
+    (hk : ∀ q, finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) =
       k) :
     ContMDiff (J.prod 𝓘(ℝ, E)) (J.prod 𝓘(ℝ, E)) ∞
       (fun w : TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)) ↦
@@ -419,50 +466,14 @@ theorem contMDiff_totalSpace_projection_radical (hc : σ.Compatible Jc)
           ((hc.compatibleAt (f w.proj)).isCompl_orthogonal_associatedBilinForm _) w.snd⟩ :
           TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
   have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) f.contMDiff
-  exact (f.hasLocalContMDiffSubbundleFrames_radical hc.isNondegenerate hk)
+    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
+  exact (hc.isNondegenerate.hasLocalContMDiffSubbundleFrames_radical hf hinj hk)
     |>.contMDiff_totalSpace_projection_of_isCompl
-      (f.hasLocalContMDiffSubbundleFrames_orthogonal_radical hc hk) fun q ↦
+      (hc.hasLocalContMDiffSubbundleFrames_orthogonal_radical hf hinj hk) fun q ↦
         (hc.compatibleAt (f q)).isCompl_orthogonal_associatedBilinForm _
 
-end TauCeti.SmoothEmbedding
+end Compatible
 
-namespace TauCeti.SmoothTwoForm.IsNondegenerate
-
-variable {E E' H H' M Q : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M]
-  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
-  [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace Q] [ChartedSpace H' Q]
-  [IsManifold J ∞ Q] {K : Type*} [FunLike K Q M] [ContinuousMapClass K Q M]
-  {σ : SmoothTwoForm I M}
-
-/-- **Frames of the symplectic complements of the tangent images.** For a smooth map
-`f : Q → M` with injective derivatives and a nondegenerate two-form `σ` on `M`, the
-symplectic complements `W^ω` of the tangent images `W = df_q(T_q Q)`, for `ω = σ_{f q}`, have
-`C^∞` local frames of size `dim M - dim Q` in the pull-back `f *ᵖ TM`. The map need not be
-isotropic, so `W` may meet `W^ω`. -/
-theorem hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv (hσ : σ.IsNondegenerate)
-    {f : K} (hf : ContMDiff J I ∞ f) (hinj : ∀ q, Function.Injective (mfderiv J I f q)) :
-    HasLocalContMDiffSubbundleFrames (E := (f : Q → M) *ᵖ (TangentSpace I)) J ∞ E
-      (Fin (finrank ℝ E - finrank ℝ E'))
-      fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range := by
-  have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
-  have h := (hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj)
-    |>.orthogonal_of_disjoint_ker (E := (f : Q → M) *ᵖ (TangentSpace I))
-      (β := fun q ↦ σ.flat (f q)) (SmoothTwoForm.contMDiff_flat_pullback σ f hf)
-      fun q ↦ eq_bot_iff.mpr (inf_le_right.trans (hσ.ker_toLinearMap₁₂_flat_eq_bot (f q)).le)
-  -- As in `TauCeti.SmoothEmbedding.hasLocalContMDiffSubbundleFrames_normalComplement`, the
-  -- family is rewritten as that of `h`.
-  have hfun : (fun q ↦ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range) =
-      fun q ↦ LinearMap.BilinForm.orthogonal (σ.flat (f q)).toLinearMap₁₂
-        (mfderiv J I f q).range :=
-    funext fun q ↦ (hσ.orthogonal_flat (f q) _).symm
-  rw [hfun]
-  exact h
-
-end TauCeti.SmoothTwoForm.IsNondegenerate
+end TauCeti.SmoothTwoForm
 
 end
