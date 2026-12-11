@@ -91,12 +91,14 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
         (((normalIioOpensOrientation ε).restrict
           ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior.toHomologicalOrientation
           (by simp) x)).val =
-      -(cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ≫ TopPair.singularHomologyMap
+      -TopPair.singularHomologyMap
         (pathPairHom (X := TopCat.of (normalIioOpens ε)) (B := {(x : normalIioOpens ε)}ᶜ) τ
           (fun h ↦ h₀.ne (congrArg (fun s : normalIioOpens ε ↦
             (s : EuclideanHalfSpace 1).val 0) h))
           (fun h ↦ h₁.ne' (congrArg (fun s : normalIioOpens ε ↦
-            (s : EuclideanHalfSpace 1).val 0) h))) _ 1).hom (ULift.up 1) := by
+            (s : EuclideanHalfSpace 1).val 0) h)))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
+        (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
   have hι := ((𝓡∂ 1).isOpen_interior (M := normalIioOpens ε) one_ne_zero).isOpenEmbedding_subtypeVal
   -- The depth of `[0, ε)`, an injective map.
@@ -121,14 +123,20 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
     exact (ModuleCat.mono_iff_injective _).1 inferInstance
   apply hinj
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, ← ConcreteCategory.comp_apply, key,
-    map_neg, ← ConcreteCategory.comp_apply, Category.assoc,
+    map_neg, ← ConcreteCategory.comp_apply,
     singularHomologyMap_pathPairHom_localHomologyMap, localHomologyIsoOfIsOpenEmbedding_hom,
     TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation _
       (by simp : finrank ℝ ℝ = 0 + 1) _ _
       (isOrientationPreservingAt_interior_normalIioOpens_val_zero x),
     TauCeti.Manifold.Orientation.real_eq_model,
     TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply]
-  exact coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
+  -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
+  have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
+  rw [ConcreteCategory.comp_apply, show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext (by simp)]
+    at h
+  -- `h` and the goal differ only by the beta reduction of `(fun _ ↦ ℝ) 0`, so `exact` and not
+  -- `rw`.
+  exact h
 
 /-- **The local orientations of `[0, ε)` are those of the depth coordinate.** Orient the interior
 of `[0, ε)` by the restriction of its standard orientation. At an interior point `x`, the local
@@ -157,8 +165,9 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ
       (ContinuousMap.comp ⟨Subtype.val, continuous_subtypeVal⟩ γ) h₀ h₁,
     Topology.IsOpenEmbedding.coe_localOrientationEquiv,
     coe_localOrientationOfCoordinate_eq_neg_pathPairHom finrank_euclideanSpace_fin hW _ _ hx γ hγ
-      h₀ h₁, map_neg, localHomologyIsoOfIsOpenEmbedding_hom, ← ConcreteCategory.comp_apply,
-    Category.assoc, singularHomologyMap_pathPairHom_localHomologyMap]
+      h₀ h₁, map_neg, localHomologyIsoOfIsOpenEmbedding_hom, ConcreteCategory.comp_apply,
+    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext (by simp)]
+  conv_rhs => rw [← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
 
 end SymplecticGeometry.EuclideanHalfSpace
 

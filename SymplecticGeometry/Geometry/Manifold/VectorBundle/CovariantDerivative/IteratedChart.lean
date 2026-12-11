@@ -10,9 +10,11 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.VectorBundle.ContinuousMultilinearMap
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedCovariantDerivative
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -50,6 +52,27 @@ The file then reads one total covariant derivative in `ψ` and `Φ`:
 Its proof evaluates the induced connection with the rule above on the pullbacks by `ψ` of
 constant vector fields: their readings are constant, so their covariant derivatives give the
 Christoffel terms.
+
+By induction on the order, the file then reads every iterated covariant derivative:
+
+* `CovariantDerivative.continuousLinearMapAt_iteratedCovariantDerivative_symm_apply`: if the
+  connections read as `d + Γ` and `d + A` on `U`, the reading `f` of a section is `Cʲ` at `z`,
+  and `Γ`, `A` are `C^(j-1)` at `z`, then the reading of Tau Ceti's
+  `CovariantDerivative.iteratedCovariantDerivative` of order `j` at `z` is
+  `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
+
+Its step applies the previous result to the reading of `∇ʲσ`, which agrees with
+`iteratedConnectionFDeriv Γ A j f` near `z` by the induction hypothesis, since `Cʲ` regularity
+at a point holds on a neighbourhood; so the two have the same derivative at `z`.
+
+The pullbacks of constant vector fields also show that the Christoffel field is as regular as
+the connection:
+
+* `CovariantDerivative.contDiffOn_of_mfderiv_symm_apply_eq`: if a `C^k` connection on `TM`
+  reads as `d + Γ` at every point of `U ⊆ ψ.target`, for `ψ` of class `C^(k+2)`, then `Γ` is
+  `C^k` on `U`. Indeed `Γ y v w` is the reading at `y` of the vector field `∇_X W`, where
+  `X` and `W` are the pullbacks of the constant fields `v` and `w`, and that field is `C^k`
+  on the source of `ψ` by Tau Ceti's `CovariantDerivative.contMDiffOn_apply`.
 
 ## References
 
@@ -156,7 +179,7 @@ theorem mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm
 end PartialDiffeomorph
 
 open SymplecticGeometry VectorField
-open scoped ContDiff
+open scoped ContDiff Topology
 
 namespace CovariantDerivative
 
@@ -266,6 +289,131 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
     rcases eq_or_ne i k with rfl | hik
     · simp [Fin.tail_def]
     · simp [hik, hsy i z hz, Fin.tail_def]
+
+/-- **Iterated covariant derivatives read in a chart and a trivialization.** Let `ψ` be a
+partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open,
+and `Φ` a trivialization of `V` in its atlas. Suppose that at every point of `U` the connection
+`covT` on `TM` reads as `d + Γ`, and that at every point `y` of `U` with `ψ⁻¹ y` in the base set
+of `Φ` the connection `cov` on `V` reads as `d + A`, in the sense of
+`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`. Let `σ` be a
+section of `V` whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is `Cʲ` at `z ∈ U`, with
+`ψ⁻¹ z` in the base set of `Φ`, and suppose that `Γ` and `A` are `C^(j-1)` at `z`. Then the
+reading of `∇ʲσ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`:
+
+`Φ (∇ʲσ (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j)) = ∇̂ʲ f (z) (u₁, …, u_j)`.
+
+Here `∇ʲσ` is Tau Ceti's iterated covariant derivative. -/
+theorem continuousLinearMapAt_iteratedCovariantDerivative_symm_apply
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
+      DifferentiableAt ℝ w y → ∀ v : E',
+      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcov : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet → ∀ {τ : Π x : M, V x} {g : E' → F},
+      (∀ y' ∈ U, g y' = Φ.continuousLinearMapAt ℝ (ψ.symm y') (τ (ψ.symm y'))) →
+      DifferentiableAt ℝ g y → ∀ v : E',
+      Φ.continuousLinearMapAt ℝ (ψ.symm y) (cov τ (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v)) =
+        fderiv ℝ g y v + A y v (g y))
+    {σ : Π x : M, V x} {f : E' → F}
+    (hf : ∀ y ∈ U, f y = Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y)))
+    {j : ℕ} {z : E'} (hz : z ∈ U) (hzΦ : ψ.symm z ∈ Φ.baseSet) (hfz : ContDiffAt ℝ j f z)
+    (hΓ : ContDiffAt ℝ (j - 1 : ℕ) Γ z) (hA : ContDiffAt ℝ (j - 1 : ℕ) A z) (u : Fin j → E') :
+    Φ.continuousLinearMapAt ℝ (ψ.symm z)
+        (iteratedCovariantDerivative covT cov j σ (ψ.symm z)
+          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) =
+      iteratedConnectionFDeriv Γ A j f z u := by
+  induction j generalizing z with
+  | zero =>
+    rw [iteratedCovariantDerivative_zero_apply, iteratedConnectionFDeriv_zero_apply, hf z hz]
+  | succ j ih =>
+    -- The reading `t` of `∇ʲσ` agrees near `z` with `∇̂ʲ f`, by the induction hypothesis.
+    set t : E' → ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E') F := fun y ↦
+      (Φ.continuousLinearMapAt ℝ (ψ.symm y)).compContinuousMultilinearMap
+        ((iteratedCovariantDerivative covT cov j σ (ψ.symm y)).compContinuousLinearMap
+          fun _ ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y)
+    have hsymm : ∀ᶠ y in 𝓝 z, ψ.symm y ∈ Φ.baseSet :=
+      (ψ.toOpenPartialHomeomorph.continuousAt_symm (hUψ hz)).preimage_mem_nhds
+        (Φ.open_baseSet.mem_nhds hzΦ)
+    have hj : ((j + 1 - 1 : ℕ) : WithTop ℕ∞) = j := by simp
+    have hjle : ((j - 1 : ℕ) : WithTop ℕ∞) ≤ j := by exact_mod_cast Nat.sub_le j 1
+    rw [hj] at hΓ hA
+    have htN : t =ᶠ[𝓝 z] iteratedConnectionFDeriv Γ A j f := by
+      filter_upwards [hU.mem_nhds hz, hsymm, hfz.eventually (by simp), hΓ.eventually (by simp),
+        hA.eventually (by simp)] with y hy hyΦ hfy hΓy hAy
+      ext w
+      -- The two compositions evaluate to this by definition; their evaluation lemmas do not
+      -- apply, the tangent spaces of `E'` being `E'` only by definition.
+      change Φ.continuousLinearMapAt ℝ (ψ.symm y)
+        (iteratedCovariantDerivative covT cov j σ (ψ.symm y)
+          fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm y (w i)) = _
+      exact ih hy hyΦ (hfy.of_le (by exact_mod_cast Nat.le_succ j)) (hΓy.of_le hjle)
+        (hAy.of_le hjle) w
+    have ht : DifferentiableAt ℝ t z :=
+      ((contDiffAt_iteratedConnectionFDeriv (m := 1) (by simpa using hfz)
+        (by simpa using hΓ) (by simpa using hA)).differentiableAt one_ne_zero).congr_of_eventuallyEq
+        htN
+    rw [iteratedCovariantDerivative_succ,
+      continuousLinearMapAt_totalCovariantDerivative_symm_apply ψ hn hU hUψ Φ hz hzΦ
+        (hcovT z hz) (hcov z hz hzΦ) (t := t) (fun _ _ ↦ rfl) ht u,
+      htN.fderiv_eq, htN.eq_of_nhds, iteratedConnectionFDeriv_succ_eq]
+    simp
+
+/-- **The Christoffel field of a `C^k` connection, read in a partial diffeomorphism, is `C^k`.**
+Let `covT` be a `C^k` connection on the tangent bundle of `M`, `ψ` a partial diffeomorphism of
+class `C^n`, `k + 2 ≤ n`, from `M` onto an open subset of `E'`, and `U ⊆ ψ.target`. If at
+every point `z ∈ U` the connection reads as `d + Γ` on the vector fields whose reading
+`w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, then `Γ` is `C^k` on `U`. Here `M` is
+a Hausdorff smooth manifold, `E` is finite-dimensional, and `k` is finite or `∞`. -/
+theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEInfty k]
+    [ContMDiffCovariantDerivative covT k] (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
+    (hn : k + 2 ≤ n) {U : Set E'} (hUψ : U ⊆ ψ.target) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
+    (hcovT : ∀ z ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
+      DifferentiableAt ℝ w z → ∀ v : E',
+      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z))) :
+    ContDiffOn ℝ k Γ U := by
+  have hn1 : (1 : WithTop ℕ∞) ≤ n := le_trans (one_le_two.trans le_add_self) hn
+  have hn0 : n ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
+  have hk1 : k + 1 ≤ n := le_trans (by gcongr; exact one_le_two) hn
+  rcases U.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
+  · exact contDiffOn_empty
+  -- The model space `E'` is finite-dimensional, being isomorphic to `E` by `dψ`.
+  have : FiniteDimensional ℝ E' := by
+    obtain ⟨e, -⟩ := ψ.isInvertible_mfderiv hn0 (ψ.map_target (hUψ hz₀))
+    exact e.toLinearEquiv.finiteDimensional
+  -- The pullback by `ψ` of the constant vector field `v` on `E'`.
+  set P : E' → Π x : M, TangentSpace I x :=
+    fun v ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (v : TangentSpace 𝓘(ℝ, E') y)
+  have hPy : ∀ v, ∀ y ∈ ψ.target, P v (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y v :=
+    fun v y hy ↦ ψ.mpullback_apply_symm hn0 _ hy
+  have hP : ∀ v, ∀ m : ℕ∞ω, m + 1 ≤ n → CMDiff[ψ.source] m (T% (P v)) := fun v m hm x hx ↦
+    ((ψ.isLocalDiffeomorphAt _ _ _ hx).contMDiffAt_mpullback
+      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const _) hm).contMDiffWithinAt
+  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
+  -- `x ↦ ∇_{P v} P w` is `C^k` on the source of `ψ`, and so is its reading in `ψ`.
+  set Y : Π x : M, TangentSpace I x := fun x ↦ covT (P w) x (P v x)
+  have hY : CMDiff[ψ.source] k (T% Y) :=
+    covT.contMDiffOn_apply ψ.open_source (hP v k hk1)
+      (hP w (k + 1) (by rwa [add_assoc, one_add_one_eq_two]))
+  have hG : ContDiffOn ℝ k (mpullback 𝓘(ℝ, E') I ψ.symm Y) ψ.target := by
+    refine contMDiffOn_vectorSpace_iff_contDiffOn.1 fun y hy ↦ ?_
+    have hx : ψ.symm y ∈ ψ.source := ψ.map_target hy
+    exact ((ψ.symm.isLocalDiffeomorphAt _ _ _ hy).contMDiffAt_mpullback
+      ((hY _ hx).contMDiffAt (ψ.open_source.mem_nhds hx)) hk1).contMDiffWithinAt
+  refine hG.mono hUψ |>.congr fun y hy ↦ ?_
+  have hyt := hUψ hy
+  -- The reading of `covT` on the constant fields `w` and `v` gives `Γ y v w`.
+  have h := hcovT y hy (W := P w) (w := fun _ ↦ w) (fun y' hy' ↦ by
+    rw [hPy w y' (hUψ hy')]
+    exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy') _).symm)
+    (differentiableAt_const _) v
+  simp only [fderiv_const_apply, zero_apply, zero_add] at h
+  rw [← hPy v y hyt] at h
+  exact ((mpullback_apply_eq_iff (ψ.symm.isInvertible_mfderiv hn0 hyt) Y _).2 h.symm).symm
 
 end CovariantDerivative
 
