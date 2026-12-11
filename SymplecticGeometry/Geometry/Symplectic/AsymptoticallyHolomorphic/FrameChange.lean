@@ -63,7 +63,7 @@ power of their division, read in the chart centred at `x`, is the change of fram
 inverse chart lies over the base set of `Φ`. There a vector with coordinate `e` in `Φ` has
 coordinate `c e` in the frame, for that change of frame `c`. So the gauge between `Φ` and the frame
 is smooth
-(`SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_fibreEquiv_comp_trivializationAt_symmL`),
+(`SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_fibreEquivL_comp_trivializationAt_symmL`),
 which lets results that read a connection in a smooth family of fibre equivalences,
 such as `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`,
 reach the frame.
@@ -110,7 +110,7 @@ reach the frame.
 * `SymplecticGeometry.RescaledUnitaryCharts.fibreEquiv_trivializationAt_symm`: there the vector
   with coordinate `e` in the trivialization has coordinate `c e` in the frame, for the change of
   frame `c`.
-* `SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_fibreEquiv_comp_trivializationAt_symmL`:
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_fibreEquivL_comp_trivializationAt_symmL`:
   so the gauge between that trivialization and the frame is smooth there.
 
 ## References
@@ -613,14 +613,13 @@ theorem fibreEquiv_trivializationAt_symm {k : ℕ} {x p : M} {y : StdSpace ι}
 attribute [local instance] finrank_real_complex_fact' in
 /-- **The gauge from the preferred trivialization to the frame is smooth.** For `k ≥ k₀`, let
 `Φ` be the preferred trivialization of `PowerBundle P k` at `p`. The map that sends `y` to the
-real-linear map `e ↦ D.fibreEquiv k x y (Φ⁻¹ e)` from the model fibre to `ℂ` is `C^n`, for
+real-linear map `e ↦ D.fibreEquivL k x y (Φ⁻¹ e)` from the model fibre to `ℂ` is `C^n`, for
 every `n : ℕ∞`, on the points of the ball of radius `ρ₀ * √k` that the inverse of the chart
 centred at `x` sends into the base set of `Φ`. -/
-theorem contDiffOn_fibreEquiv_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+theorem contDiffOn_fibreEquivL_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
     (x p : M) :
     ContDiffOn ℝ n (fun y ↦
-        (((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv :
-            PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ) ∘L
+        (D.fibreEquivL k x y : PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ) ∘L
           (trivializationAt (𝕃 k) (PowerBundle P k) p).symmL ℝ ((D.chart k x).symm y))
       (ball 0 (ρ₀ * √k) ∩
         (D.chart k x).symm ⁻¹' (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet) := by
@@ -633,8 +632,7 @@ theorem contDiffOn_fibreEquiv_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ}
   have hyΦ : (D.chart k x).symm y ∈ (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet := by
     rw [AssociatedBundle.baseSet_trivializationAt]; exact hy.2
   rw [ContinuousLinearMap.comp_apply, Bundle.Trivialization.symmL_apply _ hyΦ,
-    ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv',
-    LinearEquiv.restrictScalars_apply, LinearIsometryEquiv.coe_toLinearEquiv,
+    ContinuousLinearEquiv.coe_coe, fibreEquivL_apply,
     D.fibreEquiv_trivializationAt_symm hy.2, Pi.smul_apply', smul_apply,
     smul_eq_mul, ContinuousLinearEquiv.coe_coe]
 
