@@ -53,6 +53,9 @@ Since `A₀` is linear in `z`, the `r`-jet norm of the connection reading at `z`
 constant, depending only on `r`, times `(1 + ‖z‖)` and the `(r + 1)`-jet norm of the reading
 (`SymplecticGeometry.exists_jetNormAt_modelConnection_le`, from
 `SymplecticGeometry.jetNormAt_bilinear_le`).
+So in the coordinate of the frame the connection reads as `d + A`, for the model connection
+field `A = SymplecticGeometry.modelConnectionField`
+(`SymplecticGeometry.RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`).
 The `∂̄` reading `D.dbarReading k x s z` is Tau Ceti's complex-antilinear part
 `TauCeti.complexAntilinearPart` of `D.connectionReading k x s z`, for the structure `J` pushed
 forward by the chart at `z` and multiplication by `i` on `ℂ`. For `k₀ ≤ k`, at a point `z` of the
@@ -468,6 +471,21 @@ theorem powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
   rw [mul_assoc Complex.I, ← Complex.ofReal_natCast, ← Complex.ofReal_mul, hc, Complex.real_smul]
   push_cast
   ring
+
+/-- **The connection in the frame of a rescaled unitary chart.** For `k₀ ≤ k`, at a point `z` of
+the ball of radius `ρ₀ * √k` where the reading `f` of `s` is differentiable, the coordinate in the
+frame of `D_k s` at `(D.chart k x).symm z`, evaluated on the image of `v` under the derivative of
+the inverse chart, is `Df(z)(v) + A₀(z)(v)(f z)`, for the model connection field
+`A₀ = SymplecticGeometry.modelConnectionField`. -/
+theorem fibreEquiv_powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
+    {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z) (v : StdSpace ι) :
+    D.fibreEquiv k x z (powerConnection α k s ((D.chart k x).symm z)
+        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v)) =
+      fderiv ℝ (D.reading k x s) z v + modelConnectionField z v (D.reading k x s z) := by
+  rw [D.powerConnection_chart_symm_apply hα hk hz hs v, fibreEquiv_mk,
+    (CharacterLine.toComplex _).apply_symm_apply, connectionReading_def,
+    modelConnection_apply_eq_fderiv_add]
 
 /-- The **`∂̄` reading of a section** `s` of `PowerBundle P k` at `z`: the model `∂̄`
 `SymplecticGeometry.modelDbarWith` of the reading of `s`, for the structure `J` pushed forward by

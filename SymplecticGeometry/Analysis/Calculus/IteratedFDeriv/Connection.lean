@@ -66,7 +66,9 @@ search needs on these spaces of bilinear maps; files that use the bounds switch 
 * `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply` and
   `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply_eventuallyEq`: a field
   `g : E → (F →L[𝕜] F')` that carries `d + A` to `d + A'` carries `∇̂ʲ f` to the iterated
-  derivative of `y ↦ g(y)(f(y))` for `A'`: a change of trivialization of the fibre.
+  derivative of `y ↦ g(y)(f(y))` for `A'`: a change of trivialization of the fibre. For a
+  constant `g = L`, an equivalence, `A'` is the conjugate `L A L⁻¹`
+  (`SymplecticGeometry.iteratedConnectionFDeriv_conjContinuousAlgEquiv_apply`).
 * `SymplecticGeometry.iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_eventuallyEq` and
   `SymplecticGeometry.jetNormAt_iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_le`: the
   recursion for `∇̂ʲ f - Dʲ f`, and the bound of the jet norms it gives.
@@ -416,6 +418,19 @@ theorem iteratedConnectionFDeriv_clm_apply {j : ℕ}
     iteratedConnectionFDeriv Γ A' j (fun y ↦ g y (f y)) z =
       (g z).compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f z) :=
   (iteratedConnectionFDeriv_clm_apply_eventuallyEq hgA hf hg hΓ hA).eq_of_nhds
+
+/-- **Constant change of trivialization.** For a continuous linear equivalence `L : F ≃L[𝕜] F'`,
+if `f` is `Cʲ` and `Γ`, `A` are `C^(j - 1)` at `z`, then the iterated derivative at `z` of
+`y ↦ L (f y)` for the conjugate field `L A L⁻¹` is `L ∘ ∇̂ʲ f (z)`. -/
+theorem iteratedConnectionFDeriv_conjContinuousAlgEquiv_apply {j : ℕ} (L : F ≃L[𝕜] F')
+    (hf : ContDiffAt 𝕜 j f z) (hΓ : ContDiffAt 𝕜 (j - 1 : ℕ) Γ z)
+    (hA : ContDiffAt 𝕜 (j - 1 : ℕ) A z) :
+    iteratedConnectionFDeriv Γ
+        (fun y ↦ (L.conjContinuousAlgEquiv : (F →L[𝕜] F) →L[𝕜] F' →L[𝕜] F') ∘L A y) j
+        (fun y ↦ L (f y)) z =
+      (L : F →L[𝕜] F').compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f z) :=
+  iteratedConnectionFDeriv_clm_apply (g := fun _ ↦ (L : F →L[𝕜] F'))
+    (.of_forall fun y v w ↦ by simp) hf (.of_forall fun _ ↦ differentiableAt_const _) hΓ hA
 
 end ChangeOfTrivialization
 

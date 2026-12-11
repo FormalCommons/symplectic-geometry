@@ -32,19 +32,21 @@ connection of the metric `σ(·, J ·)` on `TM`, in the chart `ψ = D.chart k x`
   of `D.associatedBilinFormInChart k x` and `A₀ = SymplecticGeometry.modelConnectionField` is the
   model connection field, `A₀(z)(v)(w) = -(ω₀(z, v) / 2) i w`.
 
-The general reading `CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply` needs a
-trivialization of the bundle's atlas, and the frame `D.frame k x` does not give one. So the proof
-reads `∇ʲ s` in the preferred trivialization `Φ` of `PowerBundle P k` at `ψ⁻¹ z`, whose frame is
-the preferred local section of `P`. On the ball, the coordinate in `D.frame k x` of a vector with
-coordinate `e` in `Φ` is `G(y) e = c(y) e`, for the change of frame
-`c = RescaledUnitaryCharts.trivializationFrameChange` of `FrameChange.lean`
-(`RescaledUnitaryCharts.fibreEquiv_eq_trivializationFrameChange_mul`). The connection reads in `Φ`
-as `d + A`, for `A = RescaledUnitaryCharts.trivializationConnectionField`
-(`RescaledUnitaryCharts.trivializationAt_powerConnection_chart_symm_apply`), and `G` carries
-`d + A` to `d + A₀`
-(`RescaledUnitaryCharts.trivializationFrameChange_mul_trivializationConnectionField_apply`), so
-`SymplecticGeometry.iteratedConnectionFDeriv_clm_apply` moves the iterated derivatives from `Φ` to
-the frame.
+The frame `D.frame k x` gives no trivialization of the bundle's atlas, but its coordinates,
+followed by the inverse of the real-linear identification `T : 𝕃 k ≃ ℂ` of the model fibre with
+`ℂ`, form a family of fibre equivalences. So the proof applies
+`CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply` to that
+family:
+
+* the connection reads in it as `d + T⁻¹ A₀ T`, by
+  `RescaledUnitaryCharts.fibreEquiv_powerConnection_chart_symm_apply`;
+* against the preferred trivialization `Φ` of `PowerBundle P k` at `ψ⁻¹ z`, its gauge is `T⁻¹`
+  composed with a smooth map
+  (`RescaledUnitaryCharts.contDiffOn_fibreEquiv_comp_trivializationAt_symmL` in
+  `FrameChange.lean`).
+
+The constant gauge `T` then carries the iterated derivatives for `T⁻¹ A₀ T` to those for `A₀`
+(`SymplecticGeometry.iteratedConnectionFDeriv_conjContinuousAlgEquiv_apply`).
 
 ## References
 
@@ -106,59 +108,73 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
   have : ContMDiffCovariantDerivative (powerConnection α k) ∞ :=
     contMDiffCovariantDerivative_powerConnection α k hα
   set ψ := D.chart k x
+  set U := ball (0 : StdSpace ι) (ρ₀ * √k)
   set p₀ := ψ.symm z
   set Φ := trivializationAt (𝕃 k) (PowerBundle P k) p₀
-  set U := ball (0 : StdSpace ι) (ρ₀ * √k) ∩ ψ.symm ⁻¹' (trivializationAt Circle P p₀).baseSet
-  set c := D.trivializationFrameChange k x p₀
   set T := CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-  have hUo : IsOpen U := D.isOpen_ball_inter_chart_symm_preimage_baseSet hk x p₀
-  have hUt : U ⊆ ψ.target := fun y hy ↦ D.ball_subset_target hk x hy.1
-  have hUΦ : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet := fun y hy ↦ by
-    rw [AssociatedBundle.baseSet_trivializationAt]; exact hy.2
-  have hzU : z ∈ U := ⟨hz, mem_baseSet_trivializationAt Circle P p₀⟩
-  have hc : ContDiffOn ℝ ∞ c U := D.contDiffOn_trivializationFrameChange hk x p₀
-  -- The gauge `G`, from the coordinate in `Φ` to the coordinate in the frame.
-  set G : StdSpace ι → 𝕃 k →L[ℝ] ℂ := fun y ↦ c y • (T : 𝕃 k →L[ℝ] ℂ)
-  have hgd : ∀ y ∈ U, DifferentiableAt ℝ G y := fun y hy ↦
-    ((hc.smul contDiffOn_const).contDiffAt (hUo.mem_nhds hy)).differentiableAt (by simp)
-  -- The reading of `∇ʲ s` in `Φ`, and the regularity of the Christoffel and connection fields.
-  set fΦ : StdSpace ι → 𝕃 k := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (s (ψ.symm y))
-  have hread : D.reading k x s =ᶠ[𝓝 z] fun y ↦ G y (fΦ y) :=
-    Filter.eventually_of_mem (hUo.mem_nhds hzU) fun y hy ↦ by
-      rw [D.reading_eq_trivializationFrameChange_mul hy.2]
-      simp only [G, fΦ, c, T, Φ, ψ, p₀, smul_apply, ContinuousLinearEquiv.coe_coe, smul_eq_mul]
+  -- The coordinates in the frame, as real-linear equivalences onto the model fibre `𝕃 k`.
+  set e : ∀ y, PowerBundle P k (ψ.symm y) ≃L[ℝ] 𝕃 k := fun y ↦
+    ((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv.trans T.symm
+  have he : ∀ y w, e y w = T.symm (D.fibreEquiv k x y w) := fun _ _ ↦ by
+    simp only [ContinuousLinearEquiv.trans_apply, LinearEquiv.coe_toContinuousLinearEquiv',
+      LinearEquiv.restrictScalars_apply, LinearIsometryEquiv.coe_toLinearEquiv, e]
+  -- The model connection field, carried to `𝕃 k`.
+  let A : StdSpace ι → StdSpace ι →L[ℝ] 𝕃 k →L[ℝ] 𝕃 k := fun y ↦
+    (T.symm.conjContinuousAlgEquiv : (ℂ →L[ℝ] ℂ) →L[ℝ] 𝕃 k →L[ℝ] 𝕃 k) ∘L modelConnectionField y
+  have hUt : U ⊆ ψ.target := D.ball_subset_target hk x
+  have hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : StdSpace ι → StdSpace ι},
+      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y') (W (ψ.symm y'))) →
+      DifferentiableAt ℝ w y → ∀ v : StdSpace ι,
+      leviCivitaConnection I M W (ψ.symm y) (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y v) =
+        mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y
+          (fderiv ℝ w y v + christoffelSecondKind (D.associatedBilinFormInChart k x) y v (w y)) :=
+    fun y hy _ _ hw hwy v ↦
+      D.leviCivitaConnection_chart_symm_apply hg hk hk0 x isOpen_ball hUt hw hy hwy v
+  -- The connection reads as `d + A` in the frame.
+  have hcov : ∀ y ∈ U, ∀ {τ : Π x : M, PowerBundle P k x} {g : StdSpace ι → 𝕃 k},
+      (∀ y' ∈ U, g y' = e y' (τ (ψ.symm y'))) → DifferentiableAt ℝ g y → ∀ v : StdSpace ι,
+      e y (powerConnection α k τ (ψ.symm y) (mfderiv 𝓘(ℝ, StdSpace ι) I ψ.symm y v)) =
+        fderiv ℝ g y v + A y v (g y) := by
+    intro y hy τ g hg hgy v
+    have hr : D.reading k x τ =ᶠ[𝓝 y] fun y' ↦ T (g y') :=
+      Filter.eventually_of_mem (isOpen_ball.mem_nhds hy) fun y' hy' ↦ by
+        simp only [hg y' hy', he, ContinuousLinearEquiv.apply_symm_apply, ψ, reading_def]
+    have hTg : HasFDerivAt (fun y' ↦ T (g y')) ((T : 𝕃 k →L[ℝ] ℂ).comp (fderiv ℝ g y)) y :=
+      T.hasFDerivAt.comp y hgy.hasFDerivAt
+    rw [he, D.fibreEquiv_powerConnection_chart_symm_apply hα hk hy
+        (hTg.differentiableAt.congr_of_eventuallyEq hr) v,
+      hr.fderiv_eq, hr.eq_of_nhds, hTg.fderiv, comp_apply, ContinuousLinearEquiv.coe_coe, map_add,
+      ContinuousLinearEquiv.symm_apply_apply]
+    simp only [A, comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousAlgEquiv.coeCLE_apply,
+      ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, ContinuousLinearEquiv.symm_symm]
+  -- Over the base set of `Φ`, the gauge from `Φ` to the frame is smooth.
+  have hG : ContDiffOn ℝ (max j 1 : ℕ)
+      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] 𝕃 k) ∘L Φ.symmL ℝ (ψ.symm y))
+      (U ∩ ψ.symm ⁻¹' Φ.baseSet) := by
+    rw [AssociatedBundle.baseSet_trivializationAt]
+    exact ((contDiffOn_const (c := (T.symm : ℂ →L[ℝ] 𝕃 k)).clm_comp
+      (D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL hk x p₀)).of_le
+        (by exact_mod_cast le_top)).congr fun y _ ↦ by
+      ext w
+      simp only [comp_apply, ContinuousLinearEquiv.coe_coe, he,
+        LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.restrictScalars_apply,
+        LinearIsometryEquiv.coe_toLinearEquiv, Φ, ψ]
+  have hzΦ : ψ.symm z ∈ Φ.baseSet := by
+    rw [AssociatedBundle.baseSet_trivializationAt]
+    exact mem_baseSet_trivializationAt Circle P p₀
   have hjk : ((j - 1 : ℕ) : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
   have hn : (∞ : ℕ∞ω) + 2 ≤ ∞ := le_of_eq (by norm_cast)
-  have hΓ := ((contDiffOn_of_mfderiv_symm_apply_eq ψ hn hUt fun y hy _ _ hw hwy v ↦
-    D.leviCivitaConnection_chart_symm_apply hg hk hk0 x hUo hUt hw hy hwy v).contDiffAt
-    (hUo.mem_nhds hzU)).of_le hjk
-  have hA := ((contDiffOn_of_continuousLinearMapAt_symm_apply_eq ψ (le_of_eq (by norm_cast)) hUo
-    hUt Φ fun y hy _ _ _ hτ ↦ D.trivializationAt_powerConnection_chart_symm_apply hα hk hy
-      (Filter.eventually_of_mem (hUo.mem_nhds hy) hτ)).contDiffAt
-      (Filter.mem_of_superset (hUo.mem_nhds hzU) fun y hy ↦ ⟨hy, hUΦ y hy⟩)).of_le hjk
-  have hfΦz : ContDiffAt ℝ j fΦ z := by
-    have hci : ContDiffAt ℝ j (fun y ↦ (c y)⁻¹) z :=
-      (((hc.inv fun y _ ↦ D.trivializationFrameChange_ne_zero k x p₀ y).contDiffAt
-        (hUo.mem_nhds hzU)).of_le (by exact_mod_cast le_top))
-    refine (T.symm.contDiff.contDiffAt.comp z (hci.mul hs)).congr_of_eventuallyEq ?_
-    filter_upwards [hread] with y hy
-    simp only [Function.comp_apply, hy, G, smul_apply, ContinuousLinearEquiv.coe_coe, smul_eq_mul]
-    rw [inv_mul_cancel_left₀ (D.trivializationFrameChange_ne_zero k x p₀ y),
-      ContinuousLinearEquiv.symm_apply_apply]
-  have hchart := iteratedCovariantDerivative_chart_symm_apply ψ hn hUo hUt Φ
-    (fun y hy _ _ hw hwy v ↦
-      D.leviCivitaConnection_chart_symm_apply hg hk hk0 x hUo hUt hw hy hwy v)
-    (fun y hy _ _ _ hτ ↦ D.trivializationAt_powerConnection_chart_symm_apply hα hk hy
-      (Filter.eventually_of_mem (hUo.mem_nhds hy) hτ))
-    (σ := s) (f := fΦ) (fun _ _ ↦ rfl) hjk hzU (hUΦ z hzU) hfΦz u
-  -- Move from `Φ` to the frame with the gauge `G`.
-  rw [(hread.iteratedConnectionFDeriv j).eq_of_nhds,
-    iteratedConnectionFDeriv_clm_apply (Filter.eventually_of_mem (hUo.mem_nhds hzU) fun y hy v w ↦
-      (D.trivializationFrameChange_mul_trivializationConnectionField_apply hk hy v w).symm)
-      hfΦz (Filter.eventually_of_mem (hUo.mem_nhds hzU) hgd) hΓ hA,
-    compContinuousMultilinearMap_coe, Function.comp_apply, ← hchart,
-    D.fibreEquiv_eq_trivializationFrameChange_mul hzU.2]
-  simp only [G, c, T, Φ, ψ, p₀, smul_apply, ContinuousLinearEquiv.coe_coe, smul_eq_mul]
+  -- Read `∇ʲ s` in the frame, with values in `𝕃 k`, and identify `𝕃 k` with `ℂ` by `T`.
+  have hread := continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply ψ hn
+    isOpen_ball hUt e hcovT hcov (σ := s) (f := fun y ↦ T.symm (D.reading k x s y))
+    (fun y _ ↦ by rw [he, fibreEquiv_apply]) Φ hG hjk hz hzΦ
+    (T.symm.contDiff.contDiffAt.comp z hs) u
+  have hΓ := ((contDiffOn_of_mfderiv_symm_apply_eq ψ hn hUt hcovT).contDiffAt
+    (isOpen_ball.mem_nhds hz)).of_le hjk
+  have h := congrArg T hread
+  rwa [he, T.apply_symm_apply, iteratedConnectionFDeriv_conjContinuousAlgEquiv_apply T.symm hs hΓ
+      (contDiff_modelConnectionField (ι := ι)).contDiffAt, compContinuousMultilinearMap_coe,
+    Function.comp_apply, ContinuousLinearEquiv.coe_coe, T.apply_symm_apply] at h
 
 end RescaledUnitaryCharts
 
