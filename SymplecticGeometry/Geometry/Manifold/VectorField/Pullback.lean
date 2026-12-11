@@ -44,6 +44,8 @@ pullback is the restriction of a vector field to `U`.
   `IsLocalDiffeomorph.contMDiff_mpullback` is the case of the whole of `N`. At a single point,
   `IsLocalDiffeomorphAt.contMDiffAt_mpullback`: if `f` is a local diffeomorphism at `x` and `V`
   is `C^m` at `f x`, then the pullback is `C^m` at `x`.
+* `PartialDiffeomorph.contMDiffOn_mpullback`: if `ψ` is a `C^n` partial diffeomorphism and `V`
+  is `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `ψ.source ∩ ψ ⁻¹' t`.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -71,8 +73,9 @@ has the proof of Tau Ceti's `TauCeti.IsLocalRiemannianIsometry.mpullback_apply_e
 `IsLocalDiffeomorph.contMDiffOn_mpullback`, `IsLocalDiffeomorph.contMDiff_mpullback` and
 `IsLocalDiffeomorphAt.contMDiffAt_mpullback` follow Mathlib's
 `ContMDiffOn.mpullback_vectorField_preimage`, `ContMDiff.mpullback_vectorField` and
-`ContMDiffAt.mpullback_vectorField_preimage`, with the invertibility of the differential
-given by `IsLocalDiffeomorph.isInvertible_mfderiv` and
+`ContMDiffAt.mpullback_vectorField_preimage`, and `PartialDiffeomorph.contMDiffOn_mpullback`
+follows `ContMDiffWithinAt.mpullback_vectorField_preimage`, with the invertibility of the
+differential given by `IsLocalDiffeomorph.isInvertible_mfderiv` and
 `IsLocalDiffeomorphAt.isInvertible_mfderiv`. The last is Mathlib's
 `IsMIntegralCurveOn.map_of_mfderiv_eq` in one direction and Tau Ceti's
 `IsLocalDiffeomorph.isMIntegralCurveOn_of_comp` in the other.
@@ -202,6 +205,19 @@ theorem IsLocalDiffeomorphAt.contMDiffAt_mpullback [CompleteSpace E] [IsManifold
     ContMDiffAt I I.tangent m (T% (VectorField.mpullback I J f V)) x :=
   hV.mpullback_vectorField_preimage hf.contMDiffAt
     (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn
+
+/-- The pullback of a vector field that is `C^m` on a set `t` along a partial diffeomorphism `ψ`
+of class `C^n`, with `m + 1 ≤ n`, is `C^m` on the points of the source of `ψ` that `ψ` sends
+into `t`. -/
+theorem PartialDiffeomorph.contMDiffOn_mpullback [CompleteSpace E] [IsManifold I 1 M]
+    [IsManifold J 1 N] (ψ : PartialDiffeomorph I J M N n) {V : Π y : N, TangentSpace J y}
+    {t : Set N} (hV : ContMDiffOn J J.tangent m (T% V) t) (hmn : m + 1 ≤ n) :
+    ContMDiffOn I I.tangent m (T% (VectorField.mpullback I J ψ V)) (ψ.source ∩ ψ ⁻¹' t) :=
+  fun x hx ↦
+    have hf := ψ.isLocalDiffeomorphAt I J n hx.1
+    ((hV _ hx.2).mpullback_vectorField_preimage hf.contMDiffAt
+      (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn).mono
+      Set.inter_subset_right
 
 namespace VectorField
 
