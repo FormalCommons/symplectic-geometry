@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
+import TauCeti.Algebra.Polynomial.Degree.Operations
 
 /-!
 # Markov's inequality on an interval
@@ -78,12 +79,9 @@ private theorem abs_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ} (hp : p.na
     {a b M : ℝ} (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) {c h : ℝ}
     (hch : ∀ u ∈ Icc (-1 : ℝ) 1, c + h * u ∈ Icc a b) :
     |h| * |p.derivative.eval (c + h)| ≤ n ^ 2 * M := by
-  have hdeg : (p.comp (C c + C h * X)).natDegree ≤ n := by
-    refine (natDegree_comp_le).trans ?_
-    calc p.natDegree * (C c + C h * X).natDegree ≤ n * 1 := by
-          gcongr
-          simpa only [add_comm] using natDegree_linear_le (a := h) (b := c)
-      _ = n := mul_one n
+  have hdeg : (p.comp (C c + C h * X)).natDegree ≤ n :=
+    (natDegree_comp_le_of_natDegree_le_one
+      (by simpa only [add_comm] using natDegree_linear_le (a := h) (b := c))).trans hp
   have := abs_eval_derivative_one_le hdeg (M := M) fun u hu ↦ by
     simpa only [eval_comp, eval_add, eval_C, eval_mul, eval_X] using hM _ (hch u hu)
   simpa only [derivative_comp, derivative_add, derivative_C, derivative_mul, derivative_X,
