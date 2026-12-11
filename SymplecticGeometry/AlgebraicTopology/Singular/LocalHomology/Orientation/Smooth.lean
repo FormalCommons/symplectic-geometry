@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChangeOfModel
 public import TauCeti.Geometry.Manifold.Degree.Homological
 import TauCeti.Topology.Algebra.Module.Determinant
 
@@ -33,9 +34,11 @@ map that `f` itself induces on local homology.
   times a local orientation.
 * `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`: orientation-preserving
   maps carry local orientations to local orientations.
-* `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`: along an orientation-preserving
+* `TauCeti.Manifold.Orientation.comap_changeModel_toHomologicalOrientation`,
+  `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`: along an orientation-preserving
   open embedding, the homological orientation of a smooth orientation pulls back to that of the
-  source.
+  source; in the first, the target may be modelled on another space, through
+  `TauCeti.HomologicalOrientation.changeModel`.
 
 ## Implementation notes
 
@@ -53,9 +56,9 @@ index as the orientation sign, on the whole source by
 `TauCeti.HomologicalOrientation.localIndex_eq_iff_of_preimage_subset`,
 from Tau Ceti's `TauCeti/AlgebraicTopology/Singular/LocalHomology/LocalIndex.lean`.
 
-The proof of `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation` opens as Tau Ceti's
-`TauCeti.comap_complexHomologicalOrientation` does, reducing to local
-orientations through `Topology.IsOpenEmbedding.localOrientationEquiv`.
+The proof of `TauCeti.Manifold.Orientation.comap_changeModel_toHomologicalOrientation` opens as Tau
+Ceti's `TauCeti.comap_complexHomologicalOrientation` does, reducing to local orientations
+through `Topology.IsOpenEmbedding.localOrientationEquiv`.
 -/
 
 public section
@@ -160,6 +163,37 @@ theorem localHomologyMap_toHomologicalOrientation (f : C(M, N)) {x : M}
 
 end LocalHomologyMap
 
+section ComapChangeModel
+
+variable {M N E F : Type} {H H' : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'} [J.Boundaryless]
+  [TopologicalSpace M] [ChartedSpace H M] [ChartedSpace E M] [T2Space M] [IsManifold I 1 M]
+  [TopologicalSpace N] [ChartedSpace H' N] [ChartedSpace F N] [ChartedSpace E N] [T2Space N]
+  [IsManifold J 1 N] {n : ℕ} (hE : finrank ℝ E = n + 1) (hF : finrank ℝ F = n + 1)
+
+/-- **Pulling back the homological orientation of a smooth orientation, across models.** Let
+`j : M → N` be an open embedding that preserves the orientations `o` of `M`, for a model on `E`,
+and `o'` of `N`, for a model on `F`, at every point. If `N` is also charted on `E`, then the
+pull-back along `j` of the homological orientation of `o'`, read on the model `E`
+(`TauCeti.HomologicalOrientation.changeModel`), is the homological orientation of `o`. -/
+theorem comap_changeModel_toHomologicalOrientation {o : Manifold.Orientation I M (Fin (n + 1))}
+    {o' : Manifold.Orientation J N (Fin (n + 1))} {j : M → N} (hj : Topology.IsOpenEmbedding j)
+    (hjo : ∀ x, IsOrientationPreservingAt o o' j x) (h : finrank ℝ F = finrank ℝ E) :
+    ((o'.toHomologicalOrientation hF).changeModel E h).comap hj =
+      o.toHomologicalOrientation hE := by
+  ext x : 1
+  apply (hj.localOrientationEquiv x (n + 1)).injective
+  rw [HomologicalOrientation.localOrientationEquiv_comap_apply,
+    HomologicalOrientation.changeModel_apply]
+  apply Subtype.ext
+  rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, localHomologyIsoOfIsOpenEmbedding_hom]
+  exact (localHomologyMap_toHomologicalOrientation hE hF ⟨j, hj.continuous⟩ _ (hjo x)).symm
+
+end ComapChangeModel
+
 section Comap
 
 variable {M N E : Type} {H H' : Type*}
@@ -177,14 +211,10 @@ theorem comap_toHomologicalOrientation {o : Manifold.Orientation I M (Fin (n + 1
     {o' : Manifold.Orientation J N (Fin (n + 1))} {j : M → N} (hj : Topology.IsOpenEmbedding j)
     (hjo : ∀ x, IsOrientationPreservingAt o o' j x) :
     (o'.toHomologicalOrientation hE).comap hj = o.toHomologicalOrientation hE := by
-  ext x : 1
-  apply (hj.localOrientationEquiv x (n + 1)).injective
-  rw [HomologicalOrientation.localOrientationEquiv_comap_apply]
-  apply Subtype.ext
-  rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, localHomologyIsoOfIsOpenEmbedding_hom]
-  exact (localHomologyMap_toHomologicalOrientation hE hE ⟨j, hj.continuous⟩ _ (hjo x)).symm
+  simpa using comap_changeModel_toHomologicalOrientation hE hE hj hjo rfl
 
 end Comap
+
 end TauCeti.Manifold.Orientation
 
 end

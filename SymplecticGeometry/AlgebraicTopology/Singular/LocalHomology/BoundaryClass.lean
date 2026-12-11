@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChangeOfModel
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 import TauCeti.Data.Set.Image
@@ -28,6 +29,9 @@ fundamental class `[X, ∂X]` to the *boundary class* `∂[X, ∂X] ∈ Hₙ(∂
   boundary class.
 * `TauCeti.HomologicalOrientation.map_subtypeVal_boundaryClass`: the boundary class vanishes in
   `Hₙ(X; ℤ)`, by exactness of the sequence of the pair.
+* `TauCeti.HomologicalOrientation.boundaryClass_changeModel`: the boundary class does not depend on
+  the model, since the relative fundamental class does not
+  (`TauCeti.HomologicalOrientation.fundamentalClassRel_changeModel`).
 * `TauCeti.HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary`: when `∂X` is an
   `n`-manifold, the boundary class is the fundamental class of `∂X` for Tau Ceti's boundary
   orientation `TauCeti.HomologicalOrientation.boundary`.
@@ -101,6 +105,19 @@ theorem map_subtypeVal_boundaryClass :
     (ModuleCat.of ℤ (ULift.{0} ℤ)) (n + 1) n rfl
   -- `h` is the vanishing of the composite morphism; evaluate it at `[X, ∂X]`.
   exact ConcreteCategory.congr_hom h (o.fundamentalClassRel hn hι hιf hf)
+
+section ChangeModel
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [ChartedSpace F M]
+
+/-- The boundary class does not depend on the model: it is the same for `o` and for `o` read on a
+model `F` of the same dimension. -/
+theorem boundaryClass_changeModel (h : finrank ℝ E = finrank ℝ F) (hF : finrank ℝ F = n + 1) :
+    (o.changeModel F h).boundaryClass hF hι hιf hf = o.boundaryClass hn hι hιf hf := by
+  rw [boundaryClass_def, boundaryClass_def, fundamentalClassRel_changeModel o h hn hF]
+
+end ChangeModel
 
 section Pieces
 
