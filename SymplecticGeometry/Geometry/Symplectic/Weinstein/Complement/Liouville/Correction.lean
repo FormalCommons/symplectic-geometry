@@ -174,13 +174,6 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
-/- The manifold structures on the open subsets `polarQuotientOpens` and `nonzeroOpens` of
-`S × ℝ` at a finite order come from those of the ambient space. Without this priority, the
-search for one at order `1` first goes through the instances for `minSmoothness ℝ n`, and from
-there rebuilds the smooth structure of the frame bundle `S` several times, close to the default
-limit of the instance search. -/
-attribute [local instance high] TopologicalSpace.Opens.instIsManifoldSubtypeMem
-
 /-! ### The open set of polar coordinates where the quotient does not vanish -/
 
 section Opens
