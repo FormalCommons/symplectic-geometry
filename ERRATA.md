@@ -229,9 +229,9 @@ Each entry has this form:
   embeddings with disjoint ranges covering `∂S` and that preserve orientation
   for `TauCeti.boundaryOrientation`, and
   `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`
-  is the extension lemma with that sum. These take the loops as hypotheses;
-  the library does not yet show that such a family exists, which Tau Ceti's
-  parametrization of each component by `Circle` would give. The extension
+  is the extension lemma with that sum. These take the loops as hypotheses,
+  and `TauCeti.exists_circle_parametrization_boundary_isOrientationPreservingAt`
+  shows that such loops exist. The extension
   lemma does not ask for a nonempty boundary, which only makes it more
   general.
 - **Compared with:** the plan alone, and `Splitting.lean` and
