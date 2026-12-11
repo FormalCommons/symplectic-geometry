@@ -105,6 +105,8 @@ over the identity.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.symplecticNormalPrebundle`: the
   symplectic normal bundle `W^ω ⧸ W` of a smooth isotropic immersion, as a vector prebundle
   with fibres `ω.ReducedSpace (ω.orthogonal W_q)`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.ContMDiffSymplecticNormalMap`: a family
+  of maps of the fibres over `φ : Q₀ → Q₁` is smooth as a map of symplectic normal bundles.
 
 ## Main results
 
@@ -451,6 +453,67 @@ theorem contMDiff_totalSpace_orthogonalRangeMFDeriv_of_lift (hσ₀ : σ₀.IsNo
   -- Restrict to the `W₁^ω`.
   exact hW₁.contMDiff_totalSpace_mk le_rfl hw fun p ↦ hL p.proj _ p.snd.property
 
+/-- **Smooth maps of symplectic normal bundles.** Let `f₀ : Q₀ → M₀` and `f₁ : Q₁ → M₁` be
+smooth isotropic maps with injective derivatives, for nondegenerate two-forms `σ₀` and `σ₁`,
+with `2 dim Qⱼ ≤ dim Mⱼ`, let `φ : Q₀ → Q₁` be a map, and let `Φ q` be maps from the symplectic
+normal space of `f₀` at `q` to that of `f₁` at `φ q`. The family `Φ` is a smooth map of
+symplectic normal bundles over `φ` when the map of total spaces `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is
+smooth for the bundle structures `IsIsotropicMap.symplecticNormalPrebundle` of `f₀` and `f₁`.
+Neither linearity of the `Φ q` nor smoothness of `φ` is part of the definition. -/
+def IsIsotropicMap.ContMDiffSymplecticNormalMap
+    {hσ₀ : σ₀.IsNondegenerate} {hσ₁ : σ₁.IsNondegenerate} {f₀ : K₀} {f₁ : K₁}
+    (h₀ : hσ₀.IsIsotropicMap J₀ f₀) (hf₀ : ContMDiff J₀ I₀ ∞ f₀)
+    (hinj₀ : ∀ q, Function.Injective (mfderiv J₀ I₀ f₀ q))
+    (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀)
+    (h₁ : hσ₁.IsIsotropicMap J₁ f₁) (hf₁ : ContMDiff J₁ I₁ ∞ f₁)
+    (hinj₁ : ∀ q, Function.Injective (mfderiv J₁ I₁ f₁ q))
+    (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁) (φ : Q₀ → Q₁)
+    (Φ : ∀ q, (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
+        ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range) →
+      (hσ₁.symplecticFormAt (f₁ (φ q))).ReducedSpace
+        ((hσ₁.symplecticFormAt (f₁ (φ q))).orthogonal (mfderiv J₁ I₁ f₁ (φ q)).range)) : Prop :=
+  letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).totalSpaceTopology
+  letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).toFiberBundle
+  letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).totalSpaceTopology
+  letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).toFiberBundle
+  ContMDiff (J₀.prod 𝓘(ℝ, Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ))
+    (J₁.prod 𝓘(ℝ, Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)) ∞
+    (fun p : TotalSpace (Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ)
+        (fun q ↦ (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
+          ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range)) ↦
+      TotalSpace.mk' (Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)
+        (E := fun q ↦ (hσ₁.symplecticFormAt (f₁ q)).ReducedSpace
+          ((hσ₁.symplecticFormAt (f₁ q)).orthogonal (mfderiv J₁ I₁ f₁ q).range))
+        (φ p.proj) (Φ p.proj p.snd))
+
+theorem IsIsotropicMap.contMDiffSymplecticNormalMap_def
+    {hσ₀ : σ₀.IsNondegenerate} {hσ₁ : σ₁.IsNondegenerate} {f₀ : K₀} {f₁ : K₁}
+    (h₀ : hσ₀.IsIsotropicMap J₀ f₀) (hf₀ : ContMDiff J₀ I₀ ∞ f₀)
+    (hinj₀ : ∀ q, Function.Injective (mfderiv J₀ I₀ f₀ q))
+    (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀)
+    (h₁ : hσ₁.IsIsotropicMap J₁ f₁) (hf₁ : ContMDiff J₁ I₁ ∞ f₁)
+    (hinj₁ : ∀ q, Function.Injective (mfderiv J₁ I₁ f₁ q))
+    (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁) (φ : Q₀ → Q₁)
+    (Φ : ∀ q, (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
+        ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range) →
+      (hσ₁.symplecticFormAt (f₁ (φ q))).ReducedSpace
+        ((hσ₁.symplecticFormAt (f₁ (φ q))).orthogonal (mfderiv J₁ I₁ f₁ (φ q)).range)) :
+    h₀.ContMDiffSymplecticNormalMap hf₀ hinj₀ hdim₀ h₁ hf₁ hinj₁ hdim₁ φ Φ ↔
+      letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).totalSpaceTopology
+      letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).toFiberBundle
+      letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).totalSpaceTopology
+      letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).toFiberBundle
+      ContMDiff (J₀.prod 𝓘(ℝ, Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ))
+        (J₁.prod 𝓘(ℝ, Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)) ∞
+        (fun p : TotalSpace (Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ)
+            (fun q ↦ (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
+              ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range)) ↦
+          TotalSpace.mk' (Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)
+            (E := fun q ↦ (hσ₁.symplecticFormAt (f₁ q)).ReducedSpace
+              ((hσ₁.symplecticFormAt (f₁ q)).orthogonal (mfderiv J₁ I₁ f₁ q).range))
+            (φ p.proj) (Φ p.proj p.snd)) :=
+  Iff.rfl
+
 /-- **A smooth lift induces a smooth map of symplectic normal bundles.** Let `f₀ : Q₀ → M₀` and
 `f₁ : Q₁ → M₁` be smooth isotropic maps with injective derivatives, for nondegenerate two-forms
 `σ₀` and `σ₁`, with `2 dim Qⱼ ≤ dim Mⱼ`, and let `φ : Q₀ → Q₁` be smooth. Write `Wⱼ` for the
@@ -459,13 +522,14 @@ the bundle of linear maps from `f₀ *ᵖ TM₀` to `g *ᵖ TM₁`, for any map 
 that maps `W₀^ω` into `W₁^ω`, and let `Φ q` be maps from the symplectic normal space of `f₀` at
 `q` to that of `f₁` at `φ q` with `Φ q [v] = [L q v]` for `v ∈ W₀^ω`. Then the map of total
 spaces `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is smooth for the bundle structures
-`IsIsotropicMap.symplecticNormalPrebundle` of `f₀` and `f₁`.
+`IsIsotropicMap.symplecticNormalPrebundle` of `f₀` and `f₁`
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap`).
 
 The hypotheses on `L` are those of
-`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`, with `g`
-the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The maps `Φ q` need not be given as linear
-maps, since `L q` determines them; they preserve the reduced forms when `L q` preserves the forms
-on `W₀^ω` (`TauCeti.SymplecticForm.reduction_apply_apply_of_forall_mk_eq`). -/
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_lift`,
+with `g` the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The maps `Φ q` need not
+be given as linear maps, since `L q` determines them; they preserve the reduced forms when `L q`
+preserves the forms on `W₀^ω` (`TauCeti.SymplecticForm.reduction_apply_apply_of_forall_mk_eq`). -/
 theorem IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift
     {hσ₀ : σ₀.IsNondegenerate} {hσ₁ : σ₁.IsNondegenerate} {f₀ : K₀} {f₁ : K₁}
     (h₀ : hσ₀.IsIsotropicMap J₀ f₀) (hf₀ : ContMDiff J₀ I₀ ∞ f₀)
@@ -487,19 +551,8 @@ theorem IsIsotropicMap.contMDiff_totalSpace_symplecticNormal_of_lift
         ((hσ₁.symplecticFormAt (f₁ (φ q))).orthogonal (mfderiv J₁ I₁ f₁ (φ q)).range))
     (hLΦ : ∀ q v (hv : v ∈ (hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range),
       Φ q (Submodule.Quotient.mk ⟨v, hv⟩) = Submodule.Quotient.mk ⟨L q v, hL q v hv⟩) :
-    letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).totalSpaceTopology
-    letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).toFiberBundle
-    letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).totalSpaceTopology
-    letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).toFiberBundle
-    ContMDiff (J₀.prod 𝓘(ℝ, Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ))
-      (J₁.prod 𝓘(ℝ, Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)) ∞
-      (fun p : TotalSpace (Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ)
-          (fun q ↦ (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
-            ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range)) ↦
-        TotalSpace.mk' (Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)
-          (E := fun q ↦ (hσ₁.symplecticFormAt (f₁ q)).ReducedSpace
-            ((hσ₁.symplecticFormAt (f₁ q)).orthogonal (mfderiv J₁ I₁ f₁ q).range))
-          (φ p.proj) (Φ p.proj p.snd)) := by
+    h₀.ContMDiffSymplecticNormalMap hf₀ hinj₀ hdim₀ h₁ hf₁ hinj₁ hdim₁ φ Φ := by
+  rw [contMDiffSymplecticNormalMap_def]
   let := subbundleTopology E₀ (E := (f₀ : Q₀ → M₀) *ᵖ (TangentSpace I₀))
     (F' := Fin (finrank ℝ E₀ - finrank ℝ EQ₀) → ℝ) (orthogonalRangeMFDeriv J₀ hσ₀ f₀)
   have hW₀ := hσ₀.hasLocalContMDiffSubbundleFrames_orthogonal_range_mfderiv hf₀ hinj₀
@@ -552,14 +605,15 @@ manifolds, for nondegenerate two-forms `σ₀` and `σ₁`, with `2 dim Qⱼ ≤
 `φ : Q₀ → Q₁` be smooth. Write `Wⱼ` for the tangent images. Let `Φ q` be linear maps from the
 symplectic normal space of `f₀` at `q` to that of `f₁` at `φ q` whose map of total spaces
 `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is smooth for the bundle structures
-`IsIsotropicMap.symplecticNormalPrebundle` of `f₀` and `f₁`. Then there is a smooth section `L`
-over `Q₀` of the bundle of linear maps from `f₀ *ᵖ TM₀` to `g *ᵖ TM₁`, for any map `g` equal to
-`f₁ ∘ φ`, that maps `W₀^ω` into `W₁^ω` and induces `Φ`: `Φ q [v] = [L q v]` for `v ∈ W₀^ω`.
+`IsIsotropicMap.symplecticNormalPrebundle` of `f₀` and `f₁`
+(`IsIsotropicMap.ContMDiffSymplecticNormalMap`). Then there is a smooth section `L` over `Q₀`
+of the bundle of linear maps from `f₀ *ᵖ TM₀` to `g *ᵖ TM₁`, for any map `g` equal to `f₁ ∘ φ`,
+that maps `W₀^ω` into `W₁^ω` and induces `Φ`: `Φ q [v] = [L q v]` for `v ∈ W₀^ω`.
 Nothing is assumed of the topologies of `M₀` and `M₁`.
 
 These are the hypotheses on `L` of
-`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`, with `g`
-the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The lift is
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_lift`,
+with `g` the composite `f₁.compDiffeomorphOfBoundaryless φ _`. The lift is
 `L q = s₁ ∘ Φ q ∘ [·] ∘ P₀`, for the projection `P₀` of `f₀ *ᵖ TM₀` onto the `W₀^ω` along smooth
 complements and a smooth linear splitting `s₁` of the quotient map `W₁^ω → W₁^ω ⧸ W₁` along
 complements, where the complements have smooth frames and exist over the σ-compact bases
@@ -581,19 +635,7 @@ theorem IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal
         ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range) →ₗ[ℝ]
       (hσ₁.symplecticFormAt (f₁ (φ q))).ReducedSpace
         ((hσ₁.symplecticFormAt (f₁ (φ q))).orthogonal (mfderiv J₁ I₁ f₁ (φ q)).range))
-    (hΦ : letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).totalSpaceTopology
-      letI := (h₀.symplecticNormalPrebundle hf₀ hinj₀ hdim₀).toFiberBundle
-      letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).totalSpaceTopology
-      letI := (h₁.symplecticNormalPrebundle hf₁ hinj₁ hdim₁).toFiberBundle
-      ContMDiff (J₀.prod 𝓘(ℝ, Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ))
-        (J₁.prod 𝓘(ℝ, Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)) ∞
-        (fun p : TotalSpace (Fin (finrank ℝ E₀ - 2 * finrank ℝ EQ₀) → ℝ)
-            (fun q ↦ (hσ₀.symplecticFormAt (f₀ q)).ReducedSpace
-              ((hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range)) ↦
-          TotalSpace.mk' (Fin (finrank ℝ E₁ - 2 * finrank ℝ EQ₁) → ℝ)
-            (E := fun q ↦ (hσ₁.symplecticFormAt (f₁ q)).ReducedSpace
-              ((hσ₁.symplecticFormAt (f₁ q)).orthogonal (mfderiv J₁ I₁ f₁ q).range))
-            (φ p.proj) (Φ p.proj p.snd))) :
+    (hΦ : h₀.ContMDiffSymplecticNormalMap hf₀ hinj₀ hdim₀ h₁ hf₁ hinj₁ hdim₁ φ fun q ↦ Φ q) :
     ∃ L : ∀ q, TangentSpace I₀ (f₀ q) →L[ℝ] TangentSpace I₁ (f₁ (φ q)),
       ContMDiff J₀ (J₀.prod 𝓘(ℝ, E₀ →L[ℝ] E₁)) ∞ (fun q ↦ TotalSpace.mk' (E₀ →L[ℝ] E₁)
         (E := fun q ↦ ((f₀ : Q₀ → M₀) *ᵖ (TangentSpace I₀)) q →L[ℝ]
@@ -602,6 +644,7 @@ theorem IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal
         L q v ∈ (hσ₁.symplecticFormAt (f₁ (φ q))).orthogonal (mfderiv J₁ I₁ f₁ (φ q)).range,
       ∀ q v (hv : v ∈ (hσ₀.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range),
         Φ q (Submodule.Quotient.mk ⟨v, hv⟩) = Submodule.Quotient.mk ⟨L q v, hL q v hv⟩ := by
+  rw [contMDiffSymplecticNormalMap_def] at hΦ
   have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E₀) (E := TangentSpace I₀)
     (IB := I₀) (IB' := J₀) hf₀
   have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E₁) (E := TangentSpace I₁)
