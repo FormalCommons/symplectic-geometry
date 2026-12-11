@@ -562,8 +562,7 @@ private theorem mextDeriv_apply_prodVectorField (i : ι) {x : EB} {y : F}
         (mvfderiv IF (fun y' ↦ τ.mixedComponent bs i x y' ![W₂ y']) y (W₁ y) -
           mvfderiv IF (fun y' ↦ τ.mixedComponent bs i x y' ![W₁ y']) y (W₂ y) -
           τ.mixedComponent bs i x y ![mlieBracket IF W₁ W₂ y]) := by
-  have : IsManifold IF (minSmoothness ℝ 2) F := by
-    rw [minSmoothness_of_isRCLikeNormedField]; infer_instance
+  have : IsManifold IF (minSmoothness ℝ 2) F := IsManifold.minSmoothness_of_isRCLikeNormedField
   have hτ' := hτ.mdifferentiableAt one_ne_zero
   set U := Manifold.prodVectorField (I := 𝓘(ℝ, EB)) (J := IF)
     (0 : (x : EB) → TangentSpace 𝓘(ℝ, EB) x) W₁
