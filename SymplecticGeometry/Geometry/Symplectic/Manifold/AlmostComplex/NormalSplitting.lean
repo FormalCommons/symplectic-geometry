@@ -81,7 +81,7 @@ lives only on `f *ᵖ TX`, so they are not used. Both are instances of Tau Ceti'
 
 The complement `W^ω` comes from Tau Ceti's
 `TauCeti.SymplecticForm.Tames.isSymplectic_of_mem_invtSubmodule`. The projection onto `W` along
-`W^ω` is smooth by `Manifold.IsImmersion.contMDiff_totalSpace_projection_range_mfderiv`
+`W^ω` is smooth by `ContMDiff.contMDiff_totalSpace_projection_range_mfderiv`
 (`SymplecticGeometry/Geometry/Manifold/VectorBundle/Orthogonal.lean`), applied to the flat maps
 of `ω`, as in `SymplecticGeometry/Geometry/Symplectic/Neighborhood/Frames.lean` for an
 ambient form. The representatives in `W^ω` are then smooth on the normal bundle by Tau Ceti's
@@ -285,8 +285,8 @@ theorem contMDiff_projection_orthogonalTangentRange
         TotalSpace.mk' E (E := (f : M → X) *ᵖ (TangentSpace I)) p.proj
           ((f.isImmersion.tangentRange p.proj hn).projection _
             (isCompl_tangentRange_orthogonal hJ hω p.proj) p.snd)) :=
-  f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp)
-    ω.contMDiff_flat (fun x ↦ ContMDiffTwoForm.orthogonal_flat ω x _)
+  f.contMDiff.contMDiff_totalSpace_projection_range_mfderiv (f.isImmersion.mfderiv_injective hn)
+    (by simp) ω.contMDiff_flat (fun x ↦ ContMDiffTwoForm.orthogonal_flat ω x _)
     (isCompl_tangentRange_orthogonal hJ hω)
 
 /-! ### Representatives of normal classes in the orthogonal -/

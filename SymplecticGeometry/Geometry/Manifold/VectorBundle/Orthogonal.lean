@@ -73,11 +73,11 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
 * `Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton`: in a real `C^n` Riemannian
   bundle, the orthogonal complements `(ℝ ∙ s x)ᗮ` of a nowhere-zero `C^n` section `s` have `C^n`
   local frames. This is the case where `β` is the metric and `V` is spanned by `s`.
-* `Manifold.IsImmersion.contMDiff_totalSpace_projection_range_mfderiv`: for an immersion `f`
-  and a `C^m` field of bilinear forms on `f *ᵖ TN` whose orthogonals complement the tangent
-  images, the projection onto the tangent images along those orthogonals is `C^m`. This is the
-  case where `V` is the image of `df`, with Tau Ceti's frames
-  `Manifold.IsImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv`.
+* `ContMDiff.contMDiff_totalSpace_projection_range_mfderiv`: for a `C^n` map `f` with injective
+  derivatives and a `C^m` field of bilinear forms on `f *ᵖ TN` whose orthogonals complement the
+  tangent images, the projection onto the tangent images along those orthogonals is `C^m`. This
+  is the case where `V` is the image of `df`, with Tau Ceti's frames
+  `ContMDiff.hasLocalContMDiffSubbundleFrames_range_mfderiv`.
 
 ## References
 
@@ -399,7 +399,7 @@ theorem hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton [FiniteDimens
 
 end Bundle
 
-namespace Manifold.IsImmersion
+namespace ContMDiff
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   {E E' H H' M N K : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
@@ -409,14 +409,14 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [FunLike K M N] [ContinuousMapClass K M N] {f : K} {n m : ℕ∞ω}
   [IsManifold I' 1 N] [IsManifold I (m + 1) M]
 
-/-- **The projection onto the tangent images of an immersion along a `β`-orthogonal is smooth.**
-Let `f : M → N` be a `C^n` immersion of a finite-dimensional manifold, `m + 1 ≤ n`, and `β` a
-`C^m` field of bilinear forms on the pull-back `f *ᵖ TN`. If at each point the tangent image
-`df_x(T_x M)` is complementary to a subspace `W x` that is its `β x`-orthogonal, then the
-projection of `f *ᵖ TN` onto the tangent images along `W` is a `C^m` map from the total space of
-`f *ᵖ TN` to itself. -/
-theorem contMDiff_totalSpace_projection_range_mfderiv (hf : IsImmersion I I' n f)
-    (hm : m + 1 ≤ n)
+/-- **The projection onto the tangent images of a map along a `β`-orthogonal is smooth.**
+Let `f : M → N` be a `C^n` map of a finite-dimensional manifold whose derivative is injective at
+every point, `m + 1 ≤ n`, and `β` a `C^m` field of bilinear forms on the pull-back `f *ᵖ TN`.
+If at each point the tangent image `df_x(T_x M)` is complementary to a subspace `W x` that is its
+`β x`-orthogonal, then the projection of `f *ᵖ TN` onto the tangent images along `W` is a `C^m`
+map from the total space of `f *ᵖ TN` to itself. -/
+theorem contMDiff_totalSpace_projection_range_mfderiv (hf : ContMDiff I I' n f)
+    (hinj : ∀ x, Function.Injective (mfderiv I I' (f : M → N) x)) (hm : m + 1 ≤ n)
     {β : Π x, ((f : M → N) *ᵖ (TangentSpace I')) x →L[𝕜]
       ((f : M → N) *ᵖ (TangentSpace I')) x →L[𝕜] 𝕜}
     (hβ : ContMDiff I (I.prod 𝓘(𝕜, E' →L[𝕜] E' →L[𝕜] 𝕜)) m
@@ -436,13 +436,12 @@ theorem contMDiff_totalSpace_projection_range_mfderiv (hf : IsImmersion I I' n f
       (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂
         (LinearMap.range (mfderiv I I' (f : M → N) x).toLinearMap)) :=
     (hW x).symm ▸ hc x
-  refine ((hf.hasLocalContMDiffSubbundleFrames_range_mfderiv
-    (ne_bot_of_le_ne_bot (by simp) hm) hm)
+  refine ((hf.hasLocalContMDiffSubbundleFrames_range_mfderiv hm hinj)
     |>.contMDiff_totalSpace_projection_orthogonal hβ hc').congr fun p ↦ ?_
   refine congrArg (TotalSpace.mk p.proj) ?_
   congr 2
   exact (hW p.proj).symm
 
-end Manifold.IsImmersion
+end ContMDiff
 
 end
