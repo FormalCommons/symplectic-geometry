@@ -43,8 +43,9 @@ the Lagrangian spanned by a frame that depends continuously on `S`
 joins every point of `Σ_k(V)`, inside the stratum, to a Lagrangian meeting `{y = 0}` in some
 `E s` (`LagrangianGrassmannian.exists_joinedIn_inf_horizontal_eq_span`). A general `V` is
 `U • {y = 0}` for a unitary `U` (`LagrangianGrassmannian.unitaryFrame_surjective`), and
-`Λ ↦ U • Λ` carries `Σ_k({y = 0})` onto `Σ_k(V)`
-(`LagrangianGrassmannian.finrank_inf_unitaryFrame`).
+`Σ_k(V)` is the preimage of `Σ_k({y = 0})` under the homeomorphism `Λ ↦ U⁻¹ • Λ`
+(`LagrangianGrassmannian.finrank_inf_unitaryFrame`). For `k > n` the stratum is empty, since two
+Lagrangians meet in dimension at most `n` (`LagrangianGrassmannian.finrank_inf_le`).
 
 ## References
 
@@ -85,15 +86,6 @@ theorem isPathConnected_setOf_inf_horizontal_eq (s : Finset ι) :
   rw [← range_graphYOn]
   exact isPathConnected_range (continuous_graphYOn s)
 
-/-- A Lagrangian meets `{y = 0}` in dimension at most `n`. -/
-theorem finrank_inf_horizontal_le (Λ : ℒ ι) :
-    Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) ≤ Fintype.card ι :=
-  calc Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι)
-      _ ≤ Module.finrank ℝ (horizontal ι : Submodule ℝ (StdSpace ι)) :=
-        Submodule.finrank_mono inf_le_right
-      _ = Fintype.card ι := by
-        rw [coe_horizontal, ← horizontalOn_univ, finrank_horizontalOn, Finset.card_univ]
-
 /-- For `k ≤ n`, the stratum `Σ_k({y = 0})` of the Lagrangians meeting `{y = 0}` in dimension `k`
 is path connected. -/
 theorem isPathConnected_setOf_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fintype.card ι) :
@@ -113,24 +105,18 @@ theorem isPathConnected_setOf_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fi
 
 /-- **The strata of the Lagrangian Grassmannian are path connected.** For a Lagrangian `V`, the
 stratum `Σ_k(V) = {Λ | dim (Λ ∩ V) = k}` is path connected, and in particular nonempty, if and
-only if `k ≤ n`; for `k > n` it is empty. This is the connectedness of the strata in
-[RobbinSalamon1993], §4; it says nothing of their smooth structure. -/
+only if `k ≤ n`; for `k > n` it is empty, by `finrank_inf_le`. This is the connectedness of
+the strata in [RobbinSalamon1993], §4; it says nothing of their smooth structure. -/
 theorem isPathConnected_setOf_finrank_inf_eq_iff (V : ℒ ι) {k : ℕ} :
     IsPathConnected {Λ : ℒ ι |
         Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ (V : Submodule ℝ (StdSpace ι))) = k} ↔
       k ≤ Fintype.card ι := by
   classical
   obtain ⟨U, rfl⟩ := unitaryFrame_surjective V
-  have hset : {Λ : ℒ ι | Module.finrank ℝ
-        ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ (unitaryFrame U : Submodule ℝ (StdSpace ι))) = k} =
-      (U • ·) '' {Λ : ℒ ι |
-        Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) = k} := by
-    ext Λ
-    simp only [Set.mem_ofPred_eq, finrank_inf_unitaryFrame, Set.mem_image]
-    exact ⟨fun h ↦ ⟨U⁻¹ • Λ, h, smul_inv_smul U Λ⟩, by rintro ⟨Λ, h, rfl⟩; rwa [inv_smul_smul]⟩
-  rw [hset]
-  refine ⟨fun ⟨_, ⟨Λ, hΛ, _⟩, _⟩ ↦ hΛ ▸ finrank_inf_horizontal_le Λ, fun hk ↦
-    (isPathConnected_setOf_finrank_inf_horizontal_eq hk).image (continuous_const_smul U)⟩
+  simp only [finrank_inf_unitaryFrame]
+  refine ⟨fun ⟨Λ, hΛ, _⟩ ↦ hΛ ▸ finrank_inf_le _ _, fun hk ↦ ?_⟩
+  exact (Homeomorph.smul U⁻¹).isPathConnected_preimage.2
+    (isPathConnected_setOf_finrank_inf_horizontal_eq hk)
 
 end LagrangianGrassmannian
 
