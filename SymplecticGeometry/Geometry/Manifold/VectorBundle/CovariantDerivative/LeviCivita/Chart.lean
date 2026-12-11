@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCiv
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ConnectionField
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Koszul
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
