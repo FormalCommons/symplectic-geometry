@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
@@ -171,6 +172,33 @@ theorem contMDiff_interiorMap :
     ContMDiff ((𝓡 n).prod (𝓡 1)) (𝓡 (n + 1)) k c.interiorMap :=
   ContMDiff.codRestrict_interior (c.contMDiff.comp (contMDiff_fst.prodMk
     ((ModelWithCorners.contMDiff_subtypeVal_interior (𝓡∂ 1)).comp contMDiff_snd))) _
+
+/-! ### The collar of the complement of the interior -/
+
+/-- The collar `c` as a collar of the complement `W ∖ int W` of the range of the inclusion of the
+interior, with depths in the real interval `[0, 1)`: it sends `(z, t)` to `c (z, t)`, with `z`
+read as a boundary point (`ModelWithCorners.compl_range_subtypeVal_interior`) and `t` read in
+`normalIioOpens 1` through `homeomorphNormalIioOpens`. This is the form of collar that Tau Ceti's
+results on the relative fundamental class of `W` take. -/
+def complCollar :
+    ↥((range (Subtype.val : (𝓡∂ (n + 1)).interior W → W))ᶜ) × Ico (0 : ℝ) 1 → W :=
+  fun p ↦ c (Set.inclusion (𝓡∂ (n + 1)).compl_range_subtypeVal_interior.subset p.1,
+    (homeomorphNormalIioOpens 1).symm p.2)
+
+theorem complCollar_apply (z : ↥((range (Subtype.val : (𝓡∂ (n + 1)).interior W → W))ᶜ))
+    (t : Ico (0 : ℝ) 1) :
+    c.complCollar (z, t) =
+      c (Set.inclusion (𝓡∂ (n + 1)).compl_range_subtypeVal_interior.subset z,
+        (homeomorphNormalIioOpens 1).symm t) :=
+  (rfl)
+
+/-- `c.complCollar` is a collar of the complement of the range of the inclusion of the
+interior. -/
+theorem isCollar_complCollar :
+    IsCollar (Subtype.val : ↥((range (Subtype.val : (𝓡∂ (n + 1)).interior W → W))ᶜ) → W)
+      c.complCollar :=
+  c.isCollar.comp_homeomorph
+    (Homeomorph.setCongr (𝓡∂ (n + 1)).compl_range_subtypeVal_interior)
 
 end TauCeti.SmoothCollar
 
