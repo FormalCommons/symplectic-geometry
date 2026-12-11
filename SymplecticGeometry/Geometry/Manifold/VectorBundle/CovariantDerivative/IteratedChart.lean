@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -306,10 +307,8 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   have hPy : ∀ v, ∀ y ∈ ψ.target, P v (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y v :=
     fun v y hy ↦ ψ.mpullback_apply_symm hn0 _ hy
   have hP : ∀ v, ∀ m : ℕ∞ω, m + 1 ≤ n → CMDiff[ψ.source] m (T% (P v)) := fun v m hm x hx ↦
-    (ContMDiffAt.mpullback_vectorField_preimage
-      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const _)
-      ((ψ.contMDiffOn _ hx).contMDiffAt (ψ.open_source.mem_nhds hx))
-      (ψ.isInvertible_mfderiv hn0 hx) hm).contMDiffWithinAt
+    ((ψ.isLocalDiffeomorphAt _ _ _ hx).contMDiffAt_mpullback
+      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const _) hm).contMDiffWithinAt
   refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
   -- `x ↦ ∇_{P v} P w` is `C^k` on the source of `ψ`, and so is its reading in `ψ`.
   set Y : Π x : M, TangentSpace I x := fun x ↦ covT (P w) x (P v x)
@@ -319,10 +318,8 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   have hG : ContDiffOn ℝ k (mpullback 𝓘(ℝ, E') I ψ.symm Y) ψ.target := by
     refine contMDiffOn_vectorSpace_iff_contDiffOn.1 fun y hy ↦ ?_
     have hx : ψ.symm y ∈ ψ.source := ψ.map_target hy
-    exact (ContMDiffWithinAt.mpullback_vectorField_preimage (hY _ hx)
-      ((ψ.symm.contMDiffOn _ hy).contMDiffAt (ψ.open_target.mem_nhds hy))
-      (ψ.symm.isInvertible_mfderiv hn0 hy) hk1).mono
-      fun y' hy' ↦ ψ.map_target hy'
+    exact ((ψ.symm.isLocalDiffeomorphAt _ _ _ hy).contMDiffAt_mpullback
+      ((hY _ hx).contMDiffAt (ψ.open_source.mem_nhds hx)) hk1).contMDiffWithinAt
   refine hG.mono hUψ |>.congr fun y hy ↦ ?_
   have hyt := hUψ hy
   -- The reading of `covT` on the constant fields `w` and `v` gives `Γ y v w`.
@@ -332,14 +329,7 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
     (differentiableAt_const _) v
   simp only [fderiv_const_apply, zero_apply, zero_add] at h
   rw [← hPy v y hyt] at h
-  have h' : mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (Y (ψ.symm y)) = Γ y v w :=
-    (congrArg (mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) h).trans
-      (ψ.mfderiv_apply_mfderiv_symm_apply hn0 hyt _)
-  rw [← h']
-  -- `key` is stated with `ψ.symm.symm`, which is `ψ` by definition; neither Mathlib nor this
-  -- library has a lemma for that, so the last step is checked up to this unfolding.
-  have key := ψ.symm.mpullback_apply_symm hn0 Y (y := ψ.symm y) (ψ.map_target hyt)
-  exact key.symm.trans (congrArg (mpullback 𝓘(ℝ, E') I ψ.symm Y) (ψ.right_inv hyt))
+  exact ((mpullback_apply_eq_iff (ψ.symm.isInvertible_mfderiv hn0 hyt) Y _).2 h.symm).symm
 
 end CovariantDerivative
 
