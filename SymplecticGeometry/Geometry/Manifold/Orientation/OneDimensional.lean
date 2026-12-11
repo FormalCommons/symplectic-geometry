@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
 public import TauCeti.Geometry.Manifold.Orientation.OneDimensional
-import Mathlib.Topology.Algebra.Module.LocallyConvex
+import TauCeti.Geometry.Manifold.Topology
 import Mathlib.Topology.Connected.LocallyConnected
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.Boundary.Invariance
@@ -68,11 +68,7 @@ theorem exists_circle_parametrization_isOrientationPreservingAt
       (∀ i z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation o (φ i) z) ∧
       Pairwise (fun i k ↦ Disjoint (range (φ i)) (range (φ k))) ∧
       ∀ x, ∃ i, x ∈ range (φ i) := by
-  -- A manifold is locally connected, since its model space is homeomorphic to a convex set.
-  have : LocallyConnectedSpace H :=
-    have := I.convex_range.locallyPathConnectedSpace
-    I.isClosedEmbedding.isEmbedding.toHomeomorph.isOpenEmbedding.locallyConnectedSpace
-  have : LocallyConnectedSpace M := ChartedSpace.locallyConnectedSpace H M
+  have : LocallyPathConnectedSpace M := I.locallyPathConnectedSpace_of_chartedSpace M
   -- The component of `M` indexed by `i`, as an open subset.
   let U (i : ConnectedComponents M) : Opens M :=
     ⟨connectedComponent i.out, isOpen_connectedComponent⟩
