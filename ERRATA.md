@@ -348,26 +348,6 @@ Each entry has this form:
   contact flows on p. 132 the page cites, was not read.
 - **Issue:** #16203.
 
-### The isotropic neighbourhood theorem bounds the dimension of an empty submanifold
-
-- **Kind:** `difference`.
-- **Where:** `atlas/symplectic-manifolds.md`, *Isotropic neighbourhood
-  theorem*.
-- **Difference:** the plan puts no condition on the dimensions of $Q_j$
-  and $M_j$.
-  `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`
-  assumes $2\dim Q_j\le\dim M_j$ for $j=0,1$, because the library's
-  bundle $(TQ_j)^{\omega_j}/TQ_j$,
-  `IsIsotropicMap.symplecticNormalPrebundle`, has the fixed rank
-  $\dim M_j-2\dim Q_j$ and is only built under that bound. An isotropic
-  immersion of a nonempty $Q_j$ satisfies it
-  (`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.two_mul_finrank_le`),
-  so the hypothesis excludes only empty manifolds $Q_j$ modelled on spaces
-  of more than half the dimension of $M_j$, where the plan's conclusion
-  holds with empty neighbourhoods.
-- **Compared with:** the plan alone.
-- **Issue:** #16449.
-
 ### The page and the plan's sign page use opposite signs
 
 - **Kind:** `difference`.

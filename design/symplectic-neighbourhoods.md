@@ -136,7 +136,8 @@ following choices.
   and $L=0$. For the symplectic theorem $L$ is $\Phi$ read through the
   symplectic normal representatives. For the isotropic theorem $L$ is the
   datum itself (next point).
-- **Reduced normal bundles are given by smooth lifts.** Tau Ceti has a
+- **Reduced normal bundles are quotient prebundles, read through smooth
+  lifts.** Tau Ceti has a
   smooth bundle structure on the normal bundle $TM|_Q/TQ$, but not on
   $(TQ)^\omega/TQ$. The library builds that bundle with Tau Ceti's
   quotient prebundles:
@@ -617,9 +618,11 @@ dimension `dim M - 2 dim Q`.
 
 `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`,
 the milestone, takes instead `Φ` smooth as a map of the bundles
-`IsIsotropicMap.symplecticNormalPrebundle`, which needs
-`2 dim Qⱼ ≤ dim Mⱼ`, and derives it from the previous theorem with the lift
-of `IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`.
+`IsIsotropicMap.symplecticNormalPrebundle`. These bundles are formed under
+`2 dim Qⱼ ≤ dim Mⱼ`, so it assumes that smoothness for every proof of the
+bounds, which hold when `Q₀` is nonempty; for empty `Q₀` it applies the
+previous theorem directly, and otherwise with the lift of
+`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`.
 Milestone: *Isotropic neighbourhood theorem*.
 
 ### `Geometry/Symplectic/Neighborhood/Coisotropic.lean`

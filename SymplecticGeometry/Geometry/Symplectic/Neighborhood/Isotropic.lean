@@ -261,8 +261,8 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens
 
 /-- **The isotropic neighbourhood theorem.** Let `f₀ : Q₀ → M₀` and `f₁ : Q₁ → M₁` be isotropic
 smooth embeddings into Hausdorff symplectic manifolds `(M₀, ω₀)` and `(M₁, ω₁)` without
-boundary, `M₀` second countable, with `2 dim Qⱼ ≤ dim Mⱼ`, and write `Wⱼ` for the tangent image
-of `fⱼ`. Let `φ : Q₀ ≃ Q₁` be a diffeomorphism, covered by an isomorphism `Φ` of symplectic
+boundary, `M₀` second countable, and write `Wⱼ` for the tangent image of `fⱼ`. Let
+`φ : Q₀ ≃ Q₁` be a diffeomorphism, covered by an isomorphism `Φ` of symplectic
 vector bundles from the symplectic normal bundle `W₀^ω ⧸ W₀` of `f₀` onto that of `f₁`
 (`IsIsotropicMap.symplecticNormalPrebundle`): linear symplectomorphisms `Φ q` of the fibres, for
 the reduced forms, whose map of total spaces `⟨q, x⟩ ↦ ⟨φ q, Φ q x⟩` is smooth. Then there are
@@ -270,9 +270,10 @@ open sets `U₀ ⊆ M₀` and `U₁ ⊆ M₁` and a diffeomorphism `ψ : U₀ �
 `ω₁` back to that of `ω₀`, such that, for every `q`, `f₀ q ∈ U₀`, `ψ (f₀ q) = f₁ (φ q)`, and
 `dψ` maps `W₀^ω` into `W₁^ω` and induces `Φ q`: `Φ q [v] = [dψ v]`.
 
-The bounds `2 dim Qⱼ ≤ dim Mⱼ` hold whenever `Qⱼ` is nonempty
-(`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.two_mul_finrank_le`); they are needed
-only to form the bundles. Neither compactness of `Q₀` nor closedness of the images is assumed,
+The bundles, of rank `dim Mⱼ - 2 dim Qⱼ`, are formed under the bounds `2 dim Qⱼ ≤ dim Mⱼ`, so
+the smoothness of `Φ` is assumed when these bounds hold; they hold whenever `Q₀` is nonempty
+(`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.two_mul_finrank_le`). Neither
+compactness of `Q₀` nor closedness of the images is assumed,
 nor are the ambient dimensions assumed equal, and the two submanifolds may be modelled on
 different spaces `J₀` and `J₁`. The proof lifts `Φ` to a smooth family of linear maps
 (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`) and applies
@@ -283,7 +284,6 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
     [FiniteDimensional ℝ EQ₁] [IsManifold J₁ ∞ Q₁]
     (h₀ : hω₀.isNondegenerate.IsIsotropicMap J₀ f₀)
     (h₁ : hω₁.isNondegenerate.IsIsotropicMap J₁ f₁) (φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁)
-    (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀) (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁)
     (Φ : ∀ q, (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).ReducedSpace
         ((hω₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal (mfderiv J₀ I₀ f₀ q).range) ≃ₗ[ℝ]
       (hω₁.isNondegenerate.symplecticFormAt (f₁ (φ q))).ReducedSpace
@@ -292,7 +292,9 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
     (hΦ : ∀ q, SymplecticForm.IsSymplectomorphism
       ((hω₀.isNondegenerate.symplecticFormAt (f₀ q)).reduction _)
       ((hω₁.isNondegenerate.symplecticFormAt (f₁ (φ q))).reduction _) (Φ q))
-    (hΦs : letI := (h₀.symplecticNormalPrebundle f₀.contMDiff
+    (hΦs : ∀ (hdim₀ : 2 * finrank ℝ EQ₀ ≤ finrank ℝ E₀)
+        (hdim₁ : 2 * finrank ℝ EQ₁ ≤ finrank ℝ E₁),
+      letI := (h₀.symplecticNormalPrebundle f₀.contMDiff
         (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀).totalSpaceTopology
       letI := (h₀.symplecticNormalPrebundle f₀.contMDiff
         (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀).toFiberBundle
@@ -323,6 +325,13 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
       SmoothForm.mpullback ψ ψ.contMDiff
           (SmoothForm.mpullback (Subtype.val : U₁ → M₁) contMDiff_subtypeVal ω₁) =
         SmoothForm.mpullback (Subtype.val : U₀ → M₀) contMDiff_subtypeVal ω₀ := by
+  rcases isEmpty_or_nonempty Q₀ with hQ | ⟨⟨q₀⟩⟩
+  · -- Without points, every family `L` lifts `Φ`.
+    exact h₀.exists_symplectomorphism_opens hω₀ hω₁ h₁ φ Φ hΦ (fun q ↦ isEmptyElim q)
+      (fun q ↦ isEmptyElim q) (fun q ↦ isEmptyElim q) (fun q ↦ isEmptyElim q)
+  -- At a point, the isotropic tangent images bound the dimensions, so the bundles are formed.
+  have hdim₀ := h₀.two_mul_finrank_le (f₀.isImmersion.mfderiv_injective (by simp) q₀)
+  have hdim₁ := h₁.two_mul_finrank_le (f₁.isImmersion.mfderiv_injective (by simp) (φ q₀))
   -- `Q₀` embeds in the Hausdorff second countable `M₀`, and `Q₁` is diffeomorphic to `Q₀`, so
   -- both are Hausdorff and σ-compact, as the lifting of `Φ` needs.
   have : LocallyCompactSpace HQ₀ := J₀.locallyCompactSpace
@@ -337,7 +346,8 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_sy
     f₀.contMDiff (f₀.isImmersion.mfderiv_injective (by simp)) hdim₀ h₁ f₁.contMDiff
     (f₁.isImmersion.mfderiv_injective (by simp)) hdim₁ φ.contMDiff
     (g := f₁.compDiffeomorphOfBoundaryless φ (by simp))
-    (f₁.compDiffeomorphOfBoundaryless_apply φ (by simp)) (fun q ↦ (Φ q).toLinearMap) hΦs
+    (f₁.compDiffeomorphOfBoundaryless_apply φ (by simp)) (fun q ↦ (Φ q).toLinearMap)
+    (hΦs hdim₀ hdim₁)
   exact h₀.exists_symplectomorphism_opens hω₀ hω₁ h₁ φ Φ hΦ L hLs hL hLΦ
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
