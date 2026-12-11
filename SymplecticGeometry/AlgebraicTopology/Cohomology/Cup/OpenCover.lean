@@ -14,8 +14,9 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.EvenIntegralCohomo
 Let `X = U ∪ V` with `U` and `V` open. If a class `a` restricts to zero on `U` and a class `b`
 restricts to zero on `V`, then `a ⌣ b = 0`. By the long exact sequences of the pairs `(X, U)` and
 `(X, V)`, the classes come from `H*(X, U)` and `H*(X, V)`; their relative cup product
-(`TopCat.singularRelativeCup` of Tau Ceti) lies in `H*(X, U ∪ V) = H*(X, X)` and maps to `a ⌣ b`,
-and the map `H*(X, X) → H*(X)` vanishes.
+(`TopCat.singularRelativeCup` of Tau Ceti) lies in `H*(X, U ∪ V) = H*(X, X)` and maps to `a ⌣ b`
+(`TopCat.singularCup_mem_range_singularCohomologyπ`), and the map `H*(X, X) → H*(X)` vanishes
+(`TopPair.eq_zero_of_mem_range_singularCohomologyπ_ofSubset_univ`).
 
 The argument is that of Tau Ceti's `IsPositiveDegreeCupProduct.exists_singularCohomologyπ_eq` and
 `lsCupLength_add_one_le_lsCategoryCount_univ`, for two open sets on which the classes vanish
@@ -59,22 +60,16 @@ theorem singularCup_eq_zero_of_union_eq_univ (u : T ⟶ R ⊗ S) (μ : M ⊗ N �
   -- A class restricting to zero on `A` comes from the cohomology of `(X, A)`.
   have lift (A : Set X) {R' M' : C} {m : ℕ} (c : X.singularCohomology R' k M' m)
       (hc : TopCat.singularCohomologyMap (ofHom (ContinuousMap.subtypeVal A)) m c = 0) :
-      ∃ z, (TopPair.ofSubset A).singularCohomologyπ R' k M' m z = c :=
+      c ∈ Set.range ((TopPair.ofSubset A).singularCohomologyπ R' k M' m) :=
     ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1
       ((TopPair.ofSubset A).singularCohomology_exact_space R' k M' m) c).1
       (by
         -- The second map of the exact sequence is the pull-back along `(ofSubset A).map`.
         change TopCat.singularCohomologyMap (TopPair.ofSubset A).map m c = 0
         rwa [TopPair.ofSubset_map])
-  obtain ⟨a', rfl⟩ := lift U a ha
-  obtain ⟨b', rfl⟩ := lift V b hb
-  rw [← singularCohomologyπ_singularRelativeCup k u μ U V (hU.preimage continuous_subtypeVal)
-    (hV.preimage continuous_subtypeVal) p q n h a' b']
-  generalize singularRelativeCup k u μ U V _ _ p q n h a' b' = z
-  revert z
-  rw [hUV]
-  intro z
-  exact ConcreteCategory.congr_hom (TopPair.singularCohomologyπ_ofSubset_univ X n) z
+  exact TopPair.eq_zero_of_mem_range_singularCohomologyπ_ofSubset_univ hUV
+    (singularCup_mem_range_singularCohomologyπ k u μ (hU.preimage continuous_subtypeVal)
+      (hV.preimage continuous_subtypeVal) h (lift U a ha) (lift V b hb))
 
 end Singular
 
