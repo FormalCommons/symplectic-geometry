@@ -18,7 +18,10 @@ unitary charts read the connection on the powers of a prequantum line bundle, an
 operators built from it and from `df`, for a field `J` of real-linear endomorphisms of `StdSpace ι`:
 
 * `SymplecticGeometry.modelConnection f z`: the real-linear map
-  `v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`;
+  `v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`; it is `df_z + A₀(z)(·)(f z)`
+  for the model connection field `SymplecticGeometry.modelConnectionField`,
+  `A₀(z)(v)(w) = -(ω₀(z, v) / 2) • (i w)`
+  (`SymplecticGeometry.modelConnection_apply_eq_fderiv_add`);
 * `SymplecticGeometry.flatDbarWith J f z`: Tau Ceti's complex-antilinear part
   `TauCeti.complexAntilinearPart` of `df_z`, for `J z` on `StdSpace ι` and multiplication by `i`
   on `ℂ`, that is `v ↦ ½ (df_z v + i df_z (J z v))`;
@@ -144,8 +147,9 @@ variable {ι : Type*} [Fintype ι]
 /-! ### The model connection -/
 
 /-- The **model connection** of a complex function `f` on `StdSpace ι` at `z`: the real-linear map
-`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. It is `df_z + i A₀(z) f(z)`, for
-`A₀(z) v = -ω₀(z, v) / 2`. -/
+`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. It is `df_z + A₀(z)(·)(f(z))`
+for the model connection field `A₀ = SymplecticGeometry.modelConnectionField`
+(`SymplecticGeometry.modelConnection_apply_eq_fderiv_add`). -/
 noncomputable def modelConnection (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
   fderiv ℝ f z -
     ((2⁻¹ : ℝ) • LinearMap.toContinuousLinearMap ((stdForm ι).toBilinForm z)).smulRight
@@ -174,6 +178,34 @@ theorem modelConnection_eq (f : StdSpace ι → ℂ) :
   rw [modelConnection_apply]
   simp only [sub_apply, smulRightL_apply_apply, smulRight_apply, smul_apply,
     LinearMap.toContinuousBilinearMap_apply, smul_eq_mul]
+
+/-- The **model connection field** `A₀(z)(v)(w) = -(ω₀(z, v) / 2) i w` on `StdSpace ι`, with
+`ω₀ = stdForm ι`: the connection form of the model connection
+`SymplecticGeometry.modelConnection`, as a field of real-bilinear maps. -/
+noncomputable def modelConnectionField (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ →L[ℝ] ℂ :=
+  ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
+    (-(Complex.I • ContinuousLinearMap.id ℝ ℂ))
+
+theorem modelConnectionField_def (z : StdSpace ι) :
+    modelConnectionField z =
+      ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
+        (-(Complex.I • ContinuousLinearMap.id ℝ ℂ)) :=
+  (rfl)
+
+theorem modelConnectionField_apply (z v : StdSpace ι) (w : ℂ) :
+    modelConnectionField z v w = -((2⁻¹ * stdForm ι z v : ℝ) • (Complex.I * w)) := by
+  simp [modelConnectionField_def, smul_eq_mul]
+
+/-- The model connection field is complex-linear in its last argument. -/
+theorem modelConnectionField_apply_mul (z v : StdSpace ι) (c w : ℂ) :
+    modelConnectionField z v (c * w) = c * modelConnectionField z v w := by
+  simp only [modelConnectionField_apply, Complex.real_smul]
+  ring
+
+/-- The model connection is `d + A₀`. -/
+theorem modelConnection_apply_eq_fderiv_add (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
+    modelConnection f z v = fderiv ℝ f z v + modelConnectionField z v (f z) := by
+  rw [modelConnection_apply, modelConnectionField_apply, sub_eq_add_neg]
 
 /-- The model connection is additive on functions differentiable at `z`. -/
 theorem modelConnection_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
