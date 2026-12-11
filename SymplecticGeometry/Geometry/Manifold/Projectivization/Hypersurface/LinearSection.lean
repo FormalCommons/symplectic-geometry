@@ -227,8 +227,8 @@ theorem contMDiff_linearSection_embedding (ℓ : (Fin (n + 2) → ℂ) →ₗ[�
       (fun x : X ↦ TotalSpace.mk' (ι → ℂ)
         (E := X.embedding *ᵖ (twistSumCore (𝕜 := ℂ) (n := n + 1) fun _ : ι ↦ 1).Fiber) x
         (Projectivization.linearSection ℓ (X.embedding x))) :=
-  (Bundle.Pullback.contMDiff_iff X.embedding X.embedding.contMDiff).2
-    ⟨contMDiff_id, (contMDiff_linearSection ℓ ω).comp X.embedding.contMDiff⟩
+  (Bundle.Pullback.contMDiff_mk_iff X.embedding X.embedding.contMDiff).2
+    ((contMDiff_linearSection ℓ ω).comp X.embedding.contMDiff)
 
 /-- **The section of `X.embedding^* 𝒪(1)^{⊕ι}` given by linear forms.** For a linear map
 `ℓ : ℂ^{n+2} → ℂ^ι`, the smooth section of the pull-back of `𝒪(1) ⊗ ℂ^ι` to `X` whose value at

@@ -96,7 +96,7 @@ theorem contMDiff_totalSpace_pullback_snd
     ContMDiff (𝓘(ℝ, ℝ).prod J) ((𝓘(ℝ, ℝ).prod J).prod 𝓘(ℝ, F')) ∞ fun p : ℝ × X ↦
       TotalSpace.mk' F' (E := (ContMDiffMap.snd : C^∞⟮𝓘(ℝ, ℝ).prod J, ℝ × X; J, X⟯) *ᵖ E') p
         (s p.1 p.2) :=
-  (Pullback.contMDiff_iff _ ContMDiffMap.snd.contMDiff).2 ⟨contMDiff_id, hsm⟩
+  (Pullback.contMDiff_mk_iff _ ContMDiffMap.snd.contMDiff).2 hsm
 
 /-- **The linearization of a family along a time slice.** For a smooth family `s` of sections
 of `E'`, the linearization at `(t, x)` of the section `p ↦ s p.1 p.2` of the pull-back of `E'`

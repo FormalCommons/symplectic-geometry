@@ -151,9 +151,7 @@ theorem contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :=
   (contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm (n := n) (IB' := IB') (𝕜' := 𝕜')
     f).comp
-    ((Bundle.Pullback.contMDiff_iff f hf (q := fun b ↦
-      (⟨b, s b⟩ : TotalSpace F ((f : B' → B) *ᵖ (AssociatedBundle G P F))))).2
-        ⟨contMDiff_id, hs⟩)
+    ((Bundle.Pullback.contMDiff_mk_iff f hf).2 hs)
 
 end Linear
 

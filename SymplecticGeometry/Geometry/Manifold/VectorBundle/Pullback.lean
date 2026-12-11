@@ -279,14 +279,13 @@ theorem contMDiff_continuousAlternatingMap_section_iff [Fintype ι] (f : K)
           (E := fun b ↦ V b [⋀^ι]→L[𝕜] Bundle.Trivial B G b) (f x) (A x)) := by
   constructor
   · intro h
-    have hA := ((Pullback.contMDiff_iff f hf).1
-      ((contMDiff_continuousAlternatingMap_totalSpace_symm f hf).comp h)).2
-    simpa only [Function.comp_def, Pullback.lift_mk] using hA
+    exact (Pullback.contMDiff_mk_iff f hf).1
+      ((contMDiff_continuousAlternatingMap_totalSpace_symm f hf).comp h)
   · intro h
     have hA : ContMDiff IX (IX.prod 𝓘(𝕜, F [⋀^ι]→L[𝕜] G)) n
         (fun x ↦ TotalSpace.mk' (F [⋀^ι]→L[𝕜] G)
           (E := (f : X → B) *ᵖ (fun b ↦ V b [⋀^ι]→L[𝕜] Bundle.Trivial B G b)) x (A x)) :=
-      (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_id, by simpa only [Pullback.lift_mk] using h⟩
+      (Pullback.contMDiff_mk_iff f hf).2 h
     exact (contMDiff_continuousAlternatingMap_totalSpace f hf).comp hA
 
 end Bundle.Pullback
@@ -384,14 +383,12 @@ theorem contMDiff_bilinear_section_iff (f : K) (hf : ContMDiff IX IB n f)
           (E := fun b ↦ V b →L[𝕜] V b →L[𝕜] 𝕜) (f x) (β x)) := by
   constructor
   · intro h
-    have hβ := ((Pullback.contMDiff_iff f hf).1
-      ((contMDiff_bilinear_totalSpace_symm f hf).comp h)).2
-    simpa only [Function.comp_def, Pullback.lift_mk] using hβ
+    exact (Pullback.contMDiff_mk_iff f hf).1 ((contMDiff_bilinear_totalSpace_symm f hf).comp h)
   · intro h
     have hβ : ContMDiff IX (IX.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
         (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜)
           (E := (f : X → B) *ᵖ (fun b ↦ V b →L[𝕜] V b →L[𝕜] 𝕜)) x (β x)) :=
-      (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_id, by simpa only [Pullback.lift_mk] using h⟩
+      (Pullback.contMDiff_mk_iff f hf).2 h
     exact (contMDiff_bilinear_totalSpace f hf).comp hβ
 
 end Bundle.Pullback

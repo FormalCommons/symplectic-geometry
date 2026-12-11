@@ -273,13 +273,9 @@ theorem lowerOrderL_bundleMapL (w : SobolevSection A μ p (k + 1)) :
     (A.ofBaseSet h).sectionChartData.lowerOrderL μ p k (bundleMapL A h hΦ μ p (k + 1) w) =
       bundleMapL A h hΦ μ p k (A.sectionChartData.lowerOrderL μ p k w) := by
   obtain ⟨s, hs⟩ := exists_section_ae_eq_coord _ _ _ _ w
-  have hs' (i : Fin A.n) : A.sectionChartData.chartValueL μ p k i
-      (A.sectionChartData.lowerOrderL μ p k w) =ᵐ[μ.restrict (A.image i)] A.coord i s := by
-    exact A.sectionChartData.chartValueL_coe_lowerOrderL μ p k w i ▸ hs i
-  refine eq_of_ae_eq_coord (s := fun x ↦ Φ x (s x)) (fun i ↦ ?_)
-    (chartValueL_bundleMapL_ae_coord hs')
-  exact (A.ofBaseSet h).sectionChartData.chartValueL_coe_lowerOrderL μ p k
-    (bundleMapL A h hΦ μ p (k + 1) w) i ▸ chartValueL_bundleMapL_ae_coord hs i
+  exact eq_of_ae_eq_coord (s := fun x ↦ Φ x (s x))
+    (SobolevSection.Represents.lowerOrderL fun i ↦ chartValueL_bundleMapL_ae_coord hs i)
+    (chartValueL_bundleMapL_ae_coord (SobolevSection.Represents.lowerOrderL hs))
 
 variable (A h k) in
 /-- **A `C^k` bound for a smooth hom section acting on `W^{k,p}`.** There is a constant `c`,
