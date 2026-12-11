@@ -43,18 +43,21 @@ its local images (`TauCeti.singularHomology_ext_of_singularHomologyToLocalHomolo
 
 ## Main results
 
-* `TauCeti.SmoothCollar.singularHomologyToLocalHomology_singularHomologyδ_fundamentalClassRel`:
-  for any smooth collar of `S`, the local image of `∂[S, ∂S]` at `z ∈ ∂S` is `(-1) ^ m` times the
-  local orientation of the smooth boundary orientation, carried to `∂S`.
+* `TauCeti.SmoothCollar.singularHomologyToLocalHomology_boundaryClass`: for any smooth collar of
+  `S`, the local image of `∂[S, ∂S]` at `z ∈ ∂S` is `(-1) ^ m` times the local orientation of the
+  smooth boundary orientation, carried to `∂S`.
 * `TauCeti.SmoothCollar.coe_boundary_apply_eq_neg_one_pow_smul`,
   `TauCeti.Manifold.Orientation.coe_boundary_apply_eq_neg_one_pow_smul`: so the local orientation
   of `HomologicalOrientation.boundary` at `z` is `(-1) ^ m` times that of the smooth boundary
   orientation, given a smooth collar, or on a smooth manifold, where one exists.
-* `TauCeti.Manifold.Orientation.boundaryClass_eq_neg_one_pow_smul_map_fundamentalClass`: the
+* `TauCeti.SmoothCollar.boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass`,
+  `TauCeti.Manifold.Orientation.boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass`: the
   boundary class `∂[S, ∂S]` (`TauCeti.HomologicalOrientation.boundaryClass`) is `(-1) ^ m` times
-  the image in `∂S` of the fundamental class of the smooth boundary orientation.
+  the image in `∂S` of the fundamental class of the smooth boundary orientation
+  (`TauCeti.HomologicalOrientation.mapFundamentalClass`), given a smooth collar, or on a smooth
+  manifold.
 * `TauCeti.Manifold.Orientation.coe_boundary_apply_eq_of_surface`,
-  `TauCeti.Manifold.Orientation.boundaryClass_eq_map_fundamentalClass_of_surface`: on a surface the
+  `TauCeti.Manifold.Orientation.boundaryClass_eq_mapFundamentalClass_of_surface`: on a surface the
   sign is `+1`, stated for the collar of the boundary and the homological orientation of the
   interior that `TauCeti.Manifold.Orientation.boundaryMaslovIndex` uses.
 
@@ -90,21 +93,18 @@ include c in
 /-- **The local image of `∂[S, ∂S]`.** Let `S` be a compact manifold modelled on `𝓡∂ (m + 2)`,
 oriented by `o`, with a `C^k` collar `c`, `k ≠ 0`. Orient the interior by the restriction of `o`,
 read homologically, and let `∂S` be the complement of the interior, collared by `hf`. Then at each
-`z ∈ ∂S` the image of the boundary `∂[S, ∂S] ∈ H_{m+1}(∂S)` of the relative fundamental class in
-the local homology of `∂S` at `z` is `(-1) ^ m` times the local orientation of the smooth boundary
-orientation `boundaryOrientation o` at the corresponding point of `(𝓡∂ (m + 2)).boundary S`,
-carried to `∂S`. -/
-theorem singularHomologyToLocalHomology_singularHomologyδ_fundamentalClassRel (hk : k ≠ 0)
+`z ∈ ∂S` the image of the boundary class `∂[S, ∂S] ∈ H_{m+1}(∂S)` in the local homology of `∂S`
+at `z` is `(-1) ^ m` times the local orientation of the smooth boundary orientation
+`boundaryOrientation o` at the corresponding point of `(𝓡∂ (m + 2)).boundary S`, carried to
+`∂S`. -/
+theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S))
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)) :
     singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) z (m + 1)
-        ((TopPair.ofSubset (X := TopCat.of S)
-          (range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ).singularHomologyδ
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1 + 1) (m + 1) rfl
-          (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
-            finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
-            ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
-            (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf)) =
+        (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+          finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
+          ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+          (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf) =
       (-1 : ℤ) ^ m • localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
         (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
@@ -122,10 +122,11 @@ theorem singularHomologyToLocalHomology_singularHomologyδ_fundamentalClassRel (
     norm_num [τ]
   have h₁ : 1 / 2 < (τ 1 : ℝ) := by
     norm_num [τ]
-  rw [IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt
+  rw [HomologicalOrientation.boundaryClass_def,
+    IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt
       c.isCollar_complCollar z (m + 1) τ h₀ h₁ _ _
-      (c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁),
-    pow_succ, pow_succ, mul_assoc, neg_one_mul, neg_neg, mul_one]
+      (c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁)]
+  simp [pow_succ]
 
 include c in
 /-- **The homological boundary orientation against the smooth one.** Let `S` be a compact manifold
@@ -151,8 +152,71 @@ theorem coe_boundary_apply_eq_neg_one_pow_smul {F : Type} [NormedAddCommGroup F]
         (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
         ((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
           (Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z)).val := by
-  rw [HomologicalOrientation.coe_boundary_apply]
-  exact c.singularHomologyToLocalHomology_singularHomologyδ_fundamentalClassRel o hk hf z
+  rw [HomologicalOrientation.coe_boundary_apply, ← HomologicalOrientation.boundaryClass_def]
+  exact c.singularHomologyToLocalHomology_boundaryClass o hk hf z
+
+include c in
+/-- **The boundary class against the smooth fundamental class of the boundary.** Let `S` be a
+compact manifold modelled on `𝓡∂ (m + 2)`, oriented by `o`, with a `C^k` collar `c`, `k ≠ 0`.
+Orient the interior by the restriction of `o`, read homologically, and let `∂S` be the complement
+of the interior, collared by `hf`. Then the boundary class `∂[S, ∂S] ∈ H_{m+1}(∂S)` is `(-1) ^ m`
+times the image in `∂S` of the fundamental class of `(𝓡∂ (m + 2)).boundary S` for the smooth
+boundary orientation `boundaryOrientation o`. -/
+theorem boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass (hk : k ≠ 0)
+    (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S)) :
+    ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
+        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf =
+      (-1 : ℤ) ^ m • ((boundaryOrientation o).toHomologicalOrientation
+        finrank_euclideanSpace_fin).mapFundamentalClass finrank_euclideanSpace_fin
+        (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset) := by
+  set i := ContinuousMap.inclusion
+    ((𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior (M := S)).subset
+  set j := ContinuousMap.inclusion
+    ((𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior (M := S)).symm.subset
+  set H := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (m + 1)).obj
+    (ModuleCat.of ℤ (ULift.{0} ℤ))
+  set oS := (o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+    finrank_euclideanSpace_fin
+  set oB := (boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
+  -- The image of the boundary class in `(𝓡∂ (m + 2)).boundary S` is `(-1) ^ m • [∂S]`: compare
+  -- the local images at every point.
+  have key : (H.map (TopCat.ofHom i)).hom (oS.boundaryClass finrank_euclideanSpace_fin
+      ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+      (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf) =
+      (-1 : ℤ) ^ m • oB.fundamentalClass finrank_euclideanSpace_fin := by
+    refine singularHomology_ext_of_singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ))
+      finrank_euclideanSpace_fin (D := univ) (fun y ↦ ⟨y, trivial, Joined.refl y⟩)
+      fun y _ ↦ ?_
+    rw [map_zsmul, HomologicalOrientation.singularHomologyToLocalHomology_fundamentalClass]
+    refine (singularHomologyToLocalHomology_singularHomologyMap _ i (x := j y)
+      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) _).trans ?_
+    rw [c.singularHomologyToLocalHomology_boundaryClass o hk hf (j y), map_zsmul]
+    congr 1
+    -- `i ∘ j` is the identity of `(𝓡∂ (m + 2)).boundary S`.
+    have hid := localHomologyMap_comp (ModuleCat.of ℤ (ULift.{0} ℤ)) i
+      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :))
+      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
+      (j := j) (S := {y}) (T := {j y}) (W := {y})
+    rw [localHomologyMap_eq_id (ModuleCat.of ℤ (ULift.{0} ℤ)) (j := i.comp j)
+      (ContinuousMap.ext fun _ ↦ rfl)] at hid
+    exact (ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom hid _)
+  have hji : (H.map (TopCat.ofHom j)).hom ((H.map (TopCat.ofHom i)).hom
+      (oS.boundaryClass finrank_euclideanSpace_fin
+        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf)) =
+      oS.boundaryClass finrank_euclideanSpace_fin
+        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf := by
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
+    -- `j ∘ i` is the identity of `∂S`.
+    have : TopCat.ofHom i ≫ TopCat.ofHom j = 𝟙 (TopCat.of _) :=
+      ConcreteCategory.hom_ext _ _ fun _ ↦ rfl
+    rw [this, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+  rw [← hji, key, HomologicalOrientation.mapFundamentalClass_def]
+  exact map_zsmul _ _ _
+
 end TauCeti.SmoothCollar
 
 namespace TauCeti.Manifold.Orientation
@@ -161,8 +225,7 @@ open SymplecticGeometry
 
 variable {m : ℕ} {S : Type} [TopologicalSpace S]
   [ChartedSpace (EuclideanHalfSpace (m + 1 + 1)) S] [IsManifold (𝓡∂ (m + 1 + 1)) ∞ S] [T2Space S]
-  [CompactSpace S] {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  [ChartedSpace F ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)]
+  [CompactSpace S]
 
 /-- **The homological boundary orientation against the smooth one.** Let `S` be a compact smooth
 manifold modelled on `𝓡∂ (m + 2)`, oriented by `o`. Orient the interior by the restriction of `o`,
@@ -171,7 +234,9 @@ orientation `HomologicalOrientation.boundary`, for any charted structure on `∂
 `hf` of the boundary. Then at each `z ∈ ∂S` its local orientation is `(-1) ^ m` times the local
 orientation of the smooth boundary orientation `boundaryOrientation o` at the corresponding point
 of `(𝓡∂ (m + 2)).boundary S`, carried to `∂S`. -/
-theorem coe_boundary_apply_eq_neg_one_pow_smul
+theorem coe_boundary_apply_eq_neg_one_pow_smul {F : Type} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [ChartedSpace F ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)]
     (o : Manifold.Orientation (𝓡∂ (m + 1 + 1)) S (Fin (m + 1 + 1)))
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S))
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)) :
@@ -195,66 +260,18 @@ restriction of `o`, read homologically, and let `∂S` be the complement of the 
 `hf`. Then the boundary class `∂[S, ∂S] ∈ H_{m+1}(∂S)` is `(-1) ^ m` times the image in `∂S` of
 the fundamental class of `(𝓡∂ (m + 2)).boundary S` for the smooth boundary orientation
 `boundaryOrientation o`. -/
-theorem boundaryClass_eq_neg_one_pow_smul_map_fundamentalClass
+theorem boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass
     (o : Manifold.Orientation (𝓡∂ (m + 1 + 1)) S (Fin (m + 1 + 1)))
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S)) :
     ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf =
-      (-1 : ℤ) ^ m • (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (m + 1)).obj
-        (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom
-          (ContinuousMap.inclusion
-            (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset))).hom
-        (((boundaryOrientation o).toHomologicalOrientation
-          finrank_euclideanSpace_fin).fundamentalClass finrank_euclideanSpace_fin) := by
+      (-1 : ℤ) ^ m • ((boundaryOrientation o).toHomologicalOrientation
+        finrank_euclideanSpace_fin).mapFundamentalClass finrank_euclideanSpace_fin
+        (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset) := by
   obtain ⟨c⟩ := nonempty_smoothCollar (n := m + 1) (M := S)
-  set i := ContinuousMap.inclusion
-    ((𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior (M := S)).subset
-  set j := ContinuousMap.inclusion
-    ((𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior (M := S)).symm.subset
-  set H := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (m + 1)).obj
-    (ModuleCat.of ℤ (ULift.{0} ℤ))
-  set oS := (o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
-    finrank_euclideanSpace_fin
-  set oB := (boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
-  -- The image of the boundary class in `(𝓡∂ (m + 2)).boundary S` is `(-1) ^ m • [∂S]`: compare
-  -- the local images at every point.
-  have key : (H.map (TopCat.ofHom i)).hom (oS.boundaryClass finrank_euclideanSpace_fin
-      ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
-      (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf) =
-      (-1 : ℤ) ^ m • oB.fundamentalClass finrank_euclideanSpace_fin := by
-    refine singularHomology_ext_of_singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ))
-      finrank_euclideanSpace_fin (D := univ) (fun y ↦ ⟨y, trivial, Joined.refl y⟩)
-      fun y _ ↦ ?_
-    rw [map_zsmul, HomologicalOrientation.singularHomologyToLocalHomology_fundamentalClass]
-    refine (singularHomologyToLocalHomology_singularHomologyMap _ i (x := j y)
-      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) _).trans ?_
-    rw [HomologicalOrientation.boundaryClass_def,
-      c.singularHomologyToLocalHomology_singularHomologyδ_fundamentalClassRel o (by simp) hf (j y),
-      map_zsmul]
-    congr 1
-    -- `i ∘ j` is the identity of `(𝓡∂ (m + 2)).boundary S`.
-    have hid := localHomologyMap_comp (ModuleCat.of ℤ (ULift.{0} ℤ)) i
-      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :))
-      (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
-      (j := j) (S := {y}) (T := {j y}) (W := {y})
-    rw [localHomologyMap_eq_id (ModuleCat.of ℤ (ULift.{0} ℤ)) (j := i.comp j)
-      (ContinuousMap.ext fun _ ↦ rfl)] at hid
-    exact (ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom hid _)
-  have hji : (H.map (TopCat.ofHom j)).hom ((H.map (TopCat.ofHom i)).hom
-      (oS.boundaryClass finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
-        (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf)) =
-      oS.boundaryClass finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
-        (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf := by
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-    -- `j ∘ i` is the identity of `∂S`.
-    have : TopCat.ofHom i ≫ TopCat.ofHom j = 𝟙 (TopCat.of _) := rfl
-    rw [this, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
-  rw [← hji, key]
-  exact map_zsmul _ _ _
+  exact c.boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass o (by simp) hf
 
 /-- **On a surface, the homological boundary orientation is the smooth one.** Let `S` be a compact
 smooth surface with boundary, modelled on the half-plane, oriented by `o`. Orient the interior by
@@ -291,19 +308,17 @@ interior by the restriction of `o`, read homologically, and collar the boundary 
 `TauCeti.Manifold.Orientation.boundaryMaslovIndex` does. Then the boundary class
 `∂[S, ∂S] ∈ H₁(∂S)` is the image in `∂S` of the fundamental class of `(𝓡∂ 2).boundary S` for the
 smooth boundary orientation `boundaryOrientation o`. -/
-theorem boundaryClass_eq_map_fundamentalClass_of_surface {S : Type} [TopologicalSpace S]
+theorem boundaryClass_eq_mapFundamentalClass_of_surface {S : Type} [TopologicalSpace S]
     [ChartedSpace (EuclideanHalfSpace 2) S] [IsManifold (𝓡∂ 2) ∞ S] [T2Space S] [CompactSpace S]
     (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2)) :
     ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
         ((𝓡∂ 2).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
         (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace =
-      (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
-        (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom
-          (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.symm.subset))).hom
-        (((boundaryOrientation o).toHomologicalOrientation
-          finrank_euclideanSpace_fin).fundamentalClass finrank_euclideanSpace_fin) :=
-  (boundaryClass_eq_neg_one_pow_smul_map_fundamentalClass (m := 0) o _).trans (one_smul _ _)
+      ((boundaryOrientation o).toHomologicalOrientation
+        finrank_euclideanSpace_fin).mapFundamentalClass finrank_euclideanSpace_fin
+        (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.symm.subset) :=
+  (boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass (m := 0) o _).trans (one_smul _ _)
 
 end TauCeti.Manifold.Orientation
 
