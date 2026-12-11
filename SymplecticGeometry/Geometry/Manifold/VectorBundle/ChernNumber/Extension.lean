@@ -66,8 +66,8 @@ hypothesis of `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum`.
   and only if its boundary Maslov index is `0`.
 * `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`: for an orientation of `S`
   and loops `φ i : Circle → ∂S` that run once around the components of `∂S` in the direction of
-  the boundary orientation `TauCeti.boundaryOrientation`, the boundary Maslov index is the sum of
-  the Maslov indices of the loops `Ψ ∘ φ i`.
+  the boundary orientation `TauCeti.boundaryOrientation`, the boundary Maslov index adds up the
+  Maslov indices of the loops `Ψ ∘ φ i`.
 * `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`: the extension
   lemma with that sum in place of the boundary Maslov index.
 
@@ -208,7 +208,7 @@ the restriction of `o`. Let `φ i : Circle → ∂S` be finitely many open embed
 disjoint ranges that cover `∂S`, each preserving orientation from the counterclockwise orientation
 `circleOrientation` to the outward-first boundary orientation `boundaryOrientation o` at every
 point: the loops `φ i` run once, positively, around the components of `∂S`. Then the boundary
-Maslov index of `Ψ : ∂S → Sp(2n)` is the sum of the Maslov indices of the loops
+Maslov index of `Ψ : ∂S → Sp(2n)` is `∑ i, maslovIndex γᵢ`, where `γᵢ` is the loop
 `t ↦ Ψ (φ i (exp (2πit)))`. -/
 theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
     {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S))
