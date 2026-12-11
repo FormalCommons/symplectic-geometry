@@ -30,6 +30,10 @@ chart of the maximal atlas.
   inclusion `I.interior M → M` is the boundary.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M` is a manifold without
   boundary.
+* `ModelWithCorners.exists_isOpen_isPreconnected_inter_interior`: over the reals, every point has
+  arbitrarily small open neighbourhoods whose interior points form a preconnected set. This
+  follows a step of the proof of Tau Ceti's `ModelWithCorners.isPreconnected_interior`, inside a
+  prescribed neighbourhood.
 * `ModelWithCorners.isConnected_interior`: the interior of a connected manifold is connected;
   `ModelWithCorners.connectedSpace_interior_of_isManifold` and
   `ModelWithCorners.connectedSpace_interiorOpens` are the corresponding instances, for the interior
@@ -118,6 +122,45 @@ instance connectedSpace_interiorOpens [IsManifold I 1 M] [ConnectedSpace M] :
     ConnectedSpace (I.interiorOpens M) :=
   isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
 
+
+/-- In a `C^n` manifold `M` with `n ≠ 0`, possibly with boundary or corners, every point `x` has
+arbitrarily small open neighbourhoods `V` whose interior points form a preconnected set: in the
+extended chart at `x`, take the points that a small ball around the image of `x` contains. Tau
+Ceti's `ModelWithCorners.isPreconnected_interior` proves, inside its proof, the existence of one
+such neighbourhood; this statement follows that proof, inside a prescribed neighbourhood `N`. -/
+theorem exists_isOpen_isPreconnected_inter_interior {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] {n : WithTop ℕ∞} [IsManifold I n M] (hn : n ≠ 0) (x : M) {N : Set M}
+    (hN : N ∈ 𝓝 x) :
+    ∃ V ⊆ N, IsOpen V ∧ x ∈ V ∧ IsPreconnected (V ∩ I.interior M) := by
+  let e := extChartAt I x
+  obtain ⟨r₁, hr₁, hr₁t⟩ :=
+    Metric.mem_nhdsWithin_iff.mp (extChartAt_target_mem_nhdsWithin (I := I) x)
+  obtain ⟨r₂, hr₂, hr₂N⟩ := Metric.mem_nhds_iff.mp (extChartAt_preimage_mem_nhds (I := I) hN)
+  let B := Metric.ball (e x) (min r₁ r₂)
+  have hB₁ : B ⊆ Metric.ball (e x) r₁ := Metric.ball_subset_ball (min_le_left _ _)
+  have hB₂ : B ⊆ Metric.ball (e x) r₂ := Metric.ball_subset_ball (min_le_right _ _)
+  let T := B ∩ interior (range I)
+  have hT : T ⊆ e.target := fun z hz ↦ hr₁t ⟨hB₁ hz.1, interior_subset hz.2⟩
+  have hImage : e.symm '' T = (e.source ∩ e ⁻¹' B) ∩ I.interior M := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      have hs := e.map_target (hT hz)
+      have he := e.right_inv (hT hz)
+      exact ⟨⟨hs, by simpa only [mem_preimage, he] using hz.1⟩,
+        (I.mem_interior_iff_extChartAt_mem_interior_range hn hs).2
+          (by simpa only [e, he] using hz.2)⟩
+    · rintro ⟨⟨hy, hyB⟩, hyI⟩
+      exact ⟨e y, ⟨hyB, (I.mem_interior_iff_extChartAt_mem_interior_range hn hy).1 hyI⟩,
+        e.left_inv hy⟩
+  refine ⟨e.source ∩ e ⁻¹' B, fun y hy ↦ ?_, isOpen_extChartAt_preimage' x Metric.isOpen_ball,
+    ⟨mem_extChartAt_source x, Metric.mem_ball_self (lt_min hr₁ hr₂)⟩, ?_⟩
+  · have h := hr₂N (hB₂ hy.2)
+    rwa [mem_preimage, e.left_inv hy.1] at h
+  · rw [← hImage]
+    exact ((convex_ball (e x) _).inter I.convex_range.interior).isPreconnected.image _
+      ((continuousOn_extChartAt_symm x).mono hT)
 end ModelWithCorners
 
 end

@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
 
 /-!
 # Maps into the charted interior, and its identification with the open interior
@@ -62,6 +63,11 @@ across it by `TauCeti.Manifold.Orientation.map`.
 * `TauCeti.Manifold.Orientation.isOrientationPreservingAt_subtypeVal_toInterior`: for an
   orientation `o` of `M`, the inclusion `I.interior M → M` preserves orientation from
   `(o.restrict (I.interiorOpens M)).toInterior` to `o`.
+* `TauCeti.Manifold.Orientation.exists_restrict_interiorOpens_eq`,
+  `TauCeti.Manifold.Orientation.exists_toInterior_restrict_eq`: every orientation of the
+  interior, as the open subset `I.interiorOpens M` or as Tau Ceti's charted interior, comes from
+  an orientation of `M`. The interior is dense (Tau Ceti's `ModelWithCorners.dense_interior`)
+  and locally preconnected near every point of `M`.
 
 ## References
 
@@ -229,6 +235,29 @@ theorem isOrientationPreservingAt_subtypeVal_toInterior (o : Orientation I M ι)
   convert h using 1
   ext y
   simp only [Function.comp_apply, ModelWithCorners.coe_interiorOpensDiffeomorph_symm_apply]
+
+/-- **Orientations of the interior extend.** Every orientation of the interior of `M`, as the open
+subset `I.interiorOpens M`, is the restriction of an orientation of `M`. The interior is dense,
+and near each point of `M` its points form a preconnected set, so this is
+`exists_restrict_eq_of_dense`. -/
+theorem exists_restrict_interiorOpens_eq (o' : Orientation I (I.interiorOpens M) ι) :
+    ∃ o : Orientation I M ι, o.restrict (I.interiorOpens M) = o' := by
+  refine exists_restrict_eq_of_dense ?_ (fun x _ hN ↦ ?_) o'
+  · rw [ModelWithCorners.coe_interiorOpens]
+    exact I.dense_interior one_ne_zero
+  · rw [ModelWithCorners.coe_interiorOpens]
+    exact I.exists_isOpen_isPreconnected_inter_interior one_ne_zero x hN
+
+/-- Every orientation of Tau Ceti's charted interior `I.interior M` is carried, by
+`TauCeti.Manifold.Orientation.toInterior`, from the restriction of an orientation of `M` to the
+interior. -/
+theorem exists_toInterior_restrict_eq (o' : Orientation 𝓘(ℝ, E) (I.interior M) ι) :
+    ∃ o : Orientation I M ι, (o.restrict (I.interiorOpens M)).toInterior = o' := by
+  obtain ⟨o, ho⟩ := exists_restrict_interiorOpens_eq
+    (o'.map (I.interiorOpensDiffeomorph M 1).symm one_ne_zero o'.card_eq)
+  refine ⟨o, ((eq_toInterior_iff 1).2 fun x ↦ ?_).symm⟩
+  rw [ho]
+  exact isOrientationPreservingAt_map _ _ _ _ x
 
 end TauCeti.Manifold.Orientation
 
