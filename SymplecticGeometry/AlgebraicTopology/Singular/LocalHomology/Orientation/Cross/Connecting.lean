@@ -84,7 +84,6 @@ def slicePairHom (x : M) (y : N) (t : N) (ht : t ≠ y) :
     (TopCat.ofHom ⟨fun m ↦ ⟨(m.val, t), m.property⟩, by fun_prop⟩) (by ext; rfl)
 
 /-- The slice at `t` sends `m` to `(m, t)`. -/
-@[simp]
 theorem slicePairHom_fst_apply (x : M) (y : N) (t : N) (ht : t ≠ y) (m : M) :
     (TopPair.Hom.fst (slicePairHom x y t ht) m).val = ((m, t) : M × N) :=
   (rfl)

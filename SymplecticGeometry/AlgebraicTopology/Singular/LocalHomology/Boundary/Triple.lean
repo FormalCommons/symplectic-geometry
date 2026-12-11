@@ -247,7 +247,6 @@ def collarSegmentTripleInnerMap :
       ⟨(w : D), notMem_collarSegment hc z w.property⟩, by fun_prop⟩) rfl
 
 /-- The inclusion `TauCeti.IsCollar.collarSegmentTripleInnerMap` sends `w ∈ D` to `w`. -/
-@[simp]
 lemma collarSegmentTripleInnerMap_fst_apply (w : D) :
     (TopPair.Hom.fst (collarSegmentTripleInnerMap hc z) w).val = w :=
   (rfl)
@@ -342,7 +341,6 @@ def collarSlicePairHom (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) :
         have := hc.isOpenEmbedding.continuous; fun_prop⟩) rfl
 
 /-- The slice `TauCeti.IsCollar.collarSlicePairHom` at `t` sends `m` to `c (m, t)`. -/
-@[simp]
 lemma collarSlicePairHom_fst_apply (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) (m : D) :
     (TopPair.Hom.fst (collarSlicePairHom hc z t ht) m).val = c (m, t) :=
   (rfl)
