@@ -90,7 +90,6 @@ theorem mextDeriv_prod_apply_of_mlieBracket_eq_zero {n : ℕ}
       ∑ i, (-1) ^ i.val •
         (fderiv ℝ (fun q ↦ φ (q, x) (i.removeNth fun j ↦ (c j, W j x))) p (c i) +
           mvfderiv I (fun y ↦ φ (p, y) (i.removeNth fun j ↦ (c j, W j y))) x (W i x)) := by
-  have : IsManifold I 1 M := .of_le (n := 2) (by norm_num)
   -- The product fields `(cᵢ, Wᵢ)`, constant in the parameter.
   set V : Fin (n + 1) → (z : P × M) → TangentSpace (𝓘(ℝ, P).prod I) z := fun i ↦
     Manifold.prodVectorField (fun _ ↦ (c i : P)) (W i) with hVdef
@@ -215,7 +214,6 @@ theorem mextDeriv_prod_apply_inl_eq_zero [PreconnectedSpace M] {n : ℕ}
     {x₀ : M} (hx₀ : ∀ p ∈ U, ∀ a : Fin n → P, φ (p, x₀) (fun i ↦ (a i, 0)) = 0)
     {p : P} (hp : p ∈ U) (x : M) (a : Fin (n + 1) → P) :
     mextDeriv φ (p, x) (fun i ↦ (a i, 0)) = 0 := by
-  have : IsManifold I 1 M := .of_le (n := 2) (by norm_num)
   set W : Set (P × M) := U ×ˢ Set.univ
   have hW : IsOpen W := hU.prod isOpen_univ
   -- `dφ` is a `C¹` section on `W`.

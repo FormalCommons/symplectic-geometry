@@ -777,8 +777,6 @@ theorem exists_smoothForm_mpullback_eq_and_mextDeriv_eq (Φ : PartialDiffeomorph
   obtain ⟨β, hΦβ, hβC⟩ := exists_smoothForm_mpullback_eq_and_eq_of_notMem Φ hC hCΦ 0 α
     fun y hy hyC ↦ by simpa using hα y hy hyC
   have hβ0 : ∀ x ∉ C, β.val x = 0 := fun x hx ↦ by simpa using hβC x hx
-  have : IsManifold I 2 M := IsManifold.of_le (n := ∞) (by simp)
-  have : IsManifold I' 2 M' := IsManifold.of_le (n := ∞) (by simp)
   refine ⟨β, hΦβ, hβ0, funext fun x ↦ ?_⟩
   by_cases hx : x ∈ C
   · obtain ⟨y, hy, rfl⟩ := Φ.toPartialEquiv.image_source_eq_target ▸ hCΦ hx

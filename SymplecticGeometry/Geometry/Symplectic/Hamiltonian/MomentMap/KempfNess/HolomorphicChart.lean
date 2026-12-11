@@ -208,7 +208,6 @@ theorem exists_equivariant_holomorphic_chart {J : SmoothAlmostComplexStructure I
     tangentRepresentation_apply hd k
   have hσ : Continuous σ := by
     have h1 : (1 : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
-    have : IsManifold I 1 G := .of_le (n := ∞) h1
     have : ContMDiffSMul I I' 1 G M := .of_le (m := ∞) h1
     exact continuous_tangentRepresentation I hd
   let Jx : E' →L[ℝ] E' := J.toEndomorphism x

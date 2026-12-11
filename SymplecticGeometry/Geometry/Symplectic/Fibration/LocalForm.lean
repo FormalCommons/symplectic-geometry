@@ -564,7 +564,6 @@ private theorem mextDeriv_apply_prodVectorField (i : ι) {x : EB} {y : F}
           τ.mixedComponent bs i x y ![mlieBracket IF W₁ W₂ y]) := by
   have : IsManifold IF (minSmoothness ℝ 2) F := by
     rw [minSmoothness_of_isRCLikeNormedField]; infer_instance
-  have : IsManifold IF 1 F := .of_le (n := 2) (by norm_num)
   have hτ' := hτ.mdifferentiableAt one_ne_zero
   set U := Manifold.prodVectorField (I := 𝓘(ℝ, EB)) (J := IF)
     (0 : (x : EB) → TangentSpace 𝓘(ℝ, EB) x) W₁
@@ -665,7 +664,6 @@ theorem mextDeriv_apply_eq_fderivFiberComponent_add_mextDeriv_mixedComponent [Co
     mextDeriv τ (x, y) ![((0 : EB), w₁), (0, w₂), (bs i, 0)] =
       τ.fderivFiberComponent x (bs i) y ![w₁, w₂] +
         mextDeriv (τ.mixedComponent bs i x) y ![w₁, w₂] := by
-  have : IsManifold IF 1 F := .of_le (n := 2) (by norm_num)
   -- Extend `w₁` and `w₂` to vector fields on `F` and apply the invariant formula on `F`.
   have hW₁ := FiberBundle.mdifferentiableAt_extend IF EF w₁
   have hW₂ := FiberBundle.mdifferentiableAt_extend IF EF w₂
