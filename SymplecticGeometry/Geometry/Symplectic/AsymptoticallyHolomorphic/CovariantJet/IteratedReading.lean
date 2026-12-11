@@ -21,8 +21,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Reg
 # Iterated covariant derivatives of sections of `L^k` read in the rescaled charts
 
 Let `D` be rescaled unitary charts. For a section `s` of `PowerBundle P k`, this file reads the
-iterated covariant derivative `∇ʲ s`, for the Levi-Civita connection of `g_J = σ(·, J ·)` and the
-connection `powerConnection α k`, in the chart `ψ = D.chart k x` and the frame `D.frame k x`:
+iterated covariant derivative `∇ʲ s`, taken with `powerConnection α k` and with the Levi-Civita
+connection of the metric `σ(·, J ·)` on `TM`, in the chart `ψ = D.chart k x` and the frame
+`D.frame k x`:
 
 * `RescaledUnitaryCharts.fibreEquiv_iteratedCovariantDerivative_chart_symm_apply`:
   at a point `z` of the ball of radius `ρ₀ * √k` where the reading `f = D.reading k x s` is `Cʲ`,
