@@ -84,7 +84,6 @@ def slicePairHom (x : M) (y : N) (t : N) (ht : t ≠ y) :
     (TopCat.ofHom ⟨fun m ↦ ⟨(m.val, t), m.property⟩, by fun_prop⟩) (by ext; rfl)
 
 /-- The slice at `t` sends `m` to `(m, t)`. -/
-@[simp]
 theorem slicePairHom_fst_apply (x : M) (y : N) (t : N) (ht : t ≠ y) (m : M) :
     (TopPair.Hom.fst (slicePairHom x y t ht) m).val = ((m, t) : M × N) :=
   (rfl)
@@ -113,7 +112,6 @@ theorem homFst_prodUnionTripleFstHom (x : M) (y : N) :
 
 /-- On the middle spaces, `SymplecticGeometry.prodUnionTripleFstHom` sends a point to itself,
 read in `M × N`. -/
-@[simp]
 theorem homSnd_prodUnionTripleFstHom_apply_coe (x : M) (y : N)
     (p : (TopPair.prodUnionTripleFst ({x}ᶜ : Set (TopCat.of M))
       ({y}ᶜ : Set (TopCat.of N))).snd) :

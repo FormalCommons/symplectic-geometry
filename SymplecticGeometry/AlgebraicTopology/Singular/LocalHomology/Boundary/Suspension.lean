@@ -123,7 +123,6 @@ lemma outerPair_map_prodCollarSegmentTripleHom :
   TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
 
 /-- On inner pairs, `TauCeti.IsCollar.prodCollarSegmentTripleHom` sends `q` to `c q`. -/
-@[simp]
 lemma innerPair_map_prodCollarSegmentTripleHom_fst_apply
     (q : ↥({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1))) :
     (TopPair.Hom.fst (TopTriple.innerPair.map (prodCollarSegmentTripleHom hc z)) q).val =
