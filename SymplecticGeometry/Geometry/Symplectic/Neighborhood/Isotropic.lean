@@ -247,7 +247,7 @@ theorem IsIsotropicMap.exists_symplectomorphism_opens
   -- `dψ v` differs from `L q v` by a vector of `W₁ ⊆ W₁^ω`, so both have the same class.
   have hW₁ : mfderiv J₁ I₁ f₁ (φ q) u ∈ (hω₁.isNondegenerate.symplecticFormAt (f₁ (φ q))).orthogonal
       (mfderiv J₁ I₁ f₁ (φ q)).range :=
-    SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h₁ (φ q)) ⟨u, rfl⟩
+    h₁.range_mfderiv_le_orthogonal (φ q) ⟨u, rfl⟩
   refine ⟨hu ▸ Submodule.add_mem _ (hL q v hv) hW₁, ?_⟩
   rw [hLΦ, SymplecticForm.ReducedSpace.mk_eq_mk_iff_sub_mem]
   exact ⟨-u, by simp [hu]⟩
