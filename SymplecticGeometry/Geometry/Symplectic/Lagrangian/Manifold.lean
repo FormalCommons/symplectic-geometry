@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
-public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
+import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 
