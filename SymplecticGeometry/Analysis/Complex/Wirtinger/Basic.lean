@@ -104,14 +104,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiff.continuous_conjWirtingerDeriv_apply_of_continuous`,
   `ContDiff.continuous_wirtingerDeriv_apply_of_continuous`: for `g` of class `C¹` and a continuous
   vector field `Z`, the maps `z ↦ \bar∂g(z) (Z z)` and `z ↦ ∂g(z) (Z z)` are continuous.
-* `ContDiff.continuous_wirtingerDeriv_of_one_le`,
-  `ContDiff.continuous_conjWirtingerDeriv_of_one_le`: for `g` of class `Cⁿ`, `n ≥ 1`, the maps
-  `y ↦ ∂g(y)` and `y ↦ \bar∂g(y)` are continuous, as Tau Ceti's
-  `ContDiff.continuous_wirtingerDeriv` is for `C¹` and Mathlib's `ContDiff.continuous_fderiv`
-  is for `fderiv`; and
-  `ContDiff.continuous_trace_wirtingerDeriv`: so is the holomorphic divergence
-  `z ↦ tr (∂Z(z))` of a
-  vector field `Z` of that class.
+* `ContDiff.continuous_trace_wirtingerDeriv`: for a vector field `Z` of class `Cⁿ`, `n ≥ 1`, the
+  holomorphic divergence `z ↦ tr (∂Z(z))` is continuous, by Tau Ceti's
+  `ContDiff.continuous_wirtingerDeriv`.
 * `ContDiffOn.continuousOn_wirtingerDeriv_apply_of_isOpen`,
   `ContDiffOn.continuousOn_conjWirtingerDeriv_apply_of_isOpen` and
   `ContDiffOn.continuousOn_trace_wirtingerDeriv_of_isOpen`: the local forms of the three previous
@@ -603,24 +598,12 @@ theorem _root_.ContDiffAt.wirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDiffAt
   exact ContinuousLinearMap.complexLinearPartL.contDiff.contDiffAt.comp x
     (hg.fderiv_right hmn)
 
-/-- The Wirtinger derivative `y ↦ ∂g(y)` of a map of class `Cⁿ`, `n ≥ 1`, as a map into the
-complex-linear operators, is continuous: the analogue of Mathlib's `ContDiff.continuous_fderiv`. -/
-theorem _root_.ContDiff.continuous_wirtingerDeriv_of_one_le {n : WithTop ℕ∞}
-    (hg : ContDiff ℝ n g) (hn : 1 ≤ n) : Continuous (TauCeti.wirtingerDeriv g) :=
-  (hg.of_le hn).continuous_wirtingerDeriv
-
-/-- The conjugate Wirtinger derivative `y ↦ \bar∂g(y)` of a map of class `Cⁿ`, `n ≥ 1`, as a map
-into the complex-antilinear operators, is continuous. -/
-theorem _root_.ContDiff.continuous_conjWirtingerDeriv_of_one_le {n : WithTop ℕ∞}
-    (hg : ContDiff ℝ n g) (hn : 1 ≤ n) : Continuous (TauCeti.conjWirtingerDeriv g) :=
-  (hg.of_le hn).continuous_conjWirtingerDeriv
-
 /-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `Cⁿ`, `n ≥ 1`, on a
 complex normed space, the complex trace of its Wirtinger derivative, is continuous. -/
 theorem _root_.ContDiff.continuous_trace_wirtingerDeriv {n : WithTop ℕ∞} {Z : V → V}
     (hZ : ContDiff ℝ n Z) (hn : 1 ≤ n) :
     Continuous fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z) :=
-  continuous_trace.comp (hZ.continuous_wirtingerDeriv_of_one_le hn)
+  continuous_trace.comp (hZ.of_le hn).continuous_wirtingerDeriv
 
 /-- The Wirtinger derivative of a map of class `C¹` on an open set `s`, along a vector field
 continuous on `s`, is continuous on `s`. -/

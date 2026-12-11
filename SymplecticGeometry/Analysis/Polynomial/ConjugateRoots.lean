@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+import TauCeti.Analysis.Complex.NormSq
 
 /-!
 # Complex roots of irreducible real polynomials
@@ -29,12 +30,7 @@ theorem Irreducible.eq_or_eq_conj_of_aeval_eq_zero {a : ℝ[X]} (ha : Irreducibl
     (hz : aeval z a = 0) (hw : aeval w a = 0) : w = z ∨ w = conj z := by
   set q : ℝ[X] := X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)
   have hq (u : ℂ) : aeval u q = (u - z) * (u - conj z) := by
-    have h₁ : ((2 : ℝ) : ℂ) * (z.re : ℂ) = z + conj z := by
-      rw [← Complex.ofReal_mul, Complex.add_conj]
-    have h₂ : ((Complex.normSq z : ℝ) : ℂ) = z * conj z := (Complex.mul_conj z).symm
-    simp only [q, map_add, map_sub, map_mul, map_pow, aeval_X, aeval_C,
-      Complex.coe_algebraMap, h₂]
-    linear_combination (-u) * h₁
+    simp [q, Complex.sub_mul_sub_conj]
   obtain ⟨r, hr⟩ := ha.dvd_iff_not_isCoprime.2 fun h =>
     ((isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := ℝ) ℂ a q).1 h z).elim (· hz)
       (· (by rw [hq]; ring))
