@@ -388,6 +388,18 @@ theorem jetNormAt_comp_left_le (L : F →L[𝕜] G) {r : ℕ} {f : E → F} {z :
   exact Finset.sum_le_sum fun j hj ↦ L.norm_iteratedFDeriv_comp_left hf
     (by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
 
+/-- The jet norm of `y ↦ L ∘L f y`, for a continuous linear map `L` and a map `f` into a space of
+continuous linear maps that is `C^r` at `z`, is at most `‖L‖` times the jet norm of `f`. -/
+theorem jetNormAt_clm_comp_left_le (L : G →L[𝕜] H) {r : ℕ} {f : E → F →L[𝕜] G} {z : E}
+    (hf : ContDiffAt 𝕜 r f z) :
+    jetNormAt 𝕜 r (fun y ↦ L ∘L f y) z ≤ ‖L‖ * jetNormAt 𝕜 r f z := by
+  have hL : ‖ContinuousLinearMap.compL 𝕜 F G H L‖ ≤ ‖L‖ :=
+    ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg L) fun g ↦ by
+      rw [ContinuousLinearMap.compL_apply]
+      exact ContinuousLinearMap.opNorm_comp_le L g
+  exact (jetNormAt_comp_left_le (ContinuousLinearMap.compL 𝕜 F G H L) hf).trans
+    (mul_le_mul_of_nonneg_right hL (jetNormAt_nonneg _ _ _))
+
 /-- The jet norm of the rescaling `z ↦ f (a • z)` at `z` is at most that of `f` at `a • z`, when
 `‖a‖ ≤ 1`, for every `f`. -/
 theorem jetNormAt_comp_const_smul_le (r : ℕ) (f : E → F) {a : 𝕜} (ha : ‖a‖ ≤ 1) (z : E) :

@@ -169,8 +169,8 @@ milestone states it.
 Auroux's Definition 1 [Auroux2002] bounds the covariant derivatives
 $\nabla^js_k$ in the metric $g_k$. This section plans the theorems that
 make the chart jets equivalent to those bounds, at every order, with
-constants that depend neither on $k$ nor on the centre $x$. Today the
-library compares them at orders $0$ and $1$ only (`jetNorm_zero`,
+constants that depend neither on $k$ nor on the centre $x$. Before
+`CovariantJet/`, the library compared them at orders $0$ and $1$ only (`jetNorm_zero`,
 `dbarJetNorm_zero`, `rpow_mul_norm_oneZeroPart_powerConnection_eq`,
 `rpow_mul_norm_zeroOnePart_powerConnection_eq`).
 
@@ -232,7 +232,10 @@ for every `r : ℕ`:
   the same with `ContDiffAt ℝ (r + 1) (D.reading k x s) 0`, `D.dbarJetNorm`,
   `∇̄ʲ` applied to `fun y ↦ J.zeroOnePart (powerConnection α k s y)`, and the
   weight `(2 * π * k) ^ (-((j : ℝ) + 1) / 2)`, since $\nabla^j\bar\partial s$
-  has $j+1$ slots.
+  has $j+1$ slots. Its norm is that of the map of $j+1$ vectors
+  `ContinuousMultilinearMap.uncurryRight (Ei := fun _ : Fin (j + 1) ↦ TangentSpace I x)`
+  of `∇̄ʲ (∂̄ s) x`, which has the same norm: Lean finds no norm on the
+  space of `∇̄ʲ (∂̄ s) x` itself.
 
 The weight is the factor by which the norm of a multilinear map in
 $g_k=2\pi k\,g_J$ differs from its norm in $g_J$. The hypothesis

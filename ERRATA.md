@@ -1480,41 +1480,41 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   centre, up to each order $r$ (`jetNorm`, `dbarJetNorm` in
   `Reading.lean`), be at most $C_r$ and $C_rk^{-1/2}$. The design
   (`design/asymptotically-holomorphic-sections.md`, *How the
-  $k$-dependent estimates are written*) chose this because neither Tau
-  Ceti nor Mathlib has connections on $L^{\otimes k}\otimes T^*M^{\otimes r}$,
-  and argues that the bounds on covariant derivatives follow from the jet
-  bounds through the chart changes. The library proves only part of that.
-  At the centre of each chart it proves equalities, not only bounds: the
-  rescaled norms of $\partial s_k$ and $\bar\partial s_k$ at $x$ are the
-  norms at $0$ of the model $\partial$ of the reading and of the
-  $\bar\partial$ reading
-  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`,
-  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_eq` in
-  `Basic.lean`), $\|s_k(x)\|$ is the jet norm of order $0$
-  (`RescaledUnitaryCharts.jetNorm_zero`), and the norm of the
-  $\bar\partial$ reading at $0$ is the $\bar\partial$ jet norm of order $0$
-  (`RescaledUnitaryCharts.dbarJetNorm_zero`, both in `Reading.lean`). So the
-  two notions agree, up to constants, on the bounds of $s_k$ and
-  $\nabla s_k$ and of $\bar\partial s_k$ itself, in both directions. From
-  these the library derives the bound of order $0$ on $\bar\partial s_k$
-  in the rescaled metric, uniformly in the point
-  (`RescaledUnitaryCharts.exists_norm_zeroOnePart_powerConnection_le`,
-  `RescaledUnitaryCharts.exists_rpow_mul_norm_zeroOnePart_powerConnection_le`),
-  and bounds by the $1$-jet norm of the rescaled $\partial s_k$ and
-  $\bar\partial s_k$ at the centre
-  (`RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`,
-  `RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm`).
-  It compares no derivatives of higher order, in either direction, and
-  does not compare the notions for two chart families `D` and `D'`. So
-  `exists_peakSection_estimates`,
+  $k$-dependent estimates are written*) chose this form so that the
+  estimates are written in charts. The library shows that, at the centre
+  of each chart, the two kinds of bounds agree up to constants, at every
+  order and in both directions, with constants that depend neither on $k$
+  nor on the centre. Take Tau Ceti's
+  `CovariantDerivative.iteratedCovariantDerivative` built from the metric
+  $g_J=\sigma(\cdot,J\cdot)$ through its Levi-Civita connection, from
+  `powerConnection` on $L^{\otimes k}$, and from the connection these two
+  induce on $T^*M\otimes L^{\otimes k}$. Then the sum over $p\le r$
+  of $(2\pi k)^{-p/2}\|\nabla^ps_k(x)\|$ and the jet norm of order $r$ of
+  $s_k$ at $x$ bound each other
+  (`RescaledUnitaryCharts.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm`,
+  `RescaledUnitaryCharts.exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative`
+  in `CovariantJet/Basic.lean`), and so do the sum over $p\le r$ of
+  $(2\pi k)^{-(p+1)/2}\|\nabla^p\bar\partial s_k(x)\|$ and the
+  $\bar\partial$ jet norm of order $r$
+  (`RescaledUnitaryCharts.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart_le_dbarJetNorm`,
+  `RescaledUnitaryCharts.exists_dbarJetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative_zeroOnePart`
+  in `CovariantJet/Dbar.lean`). These need the reading of $s_k$ to be
+  $C^r$, respectively $C^{r+1}$, at the centre, which the definition
+  provides. The factors $(2\pi k)^{-1/2}$ per slot turn norms in $g_J$
+  into norms in $g_k=2\pi k\,g_J$. So, for sequences whose readings are
+  smooth at the centres, the library's notion and the source's agree,
+  for every family `D`. What still differs is the form of the
+  definition: it takes the family `D` as a parameter, and no theorem
+  states that two families `D` and `D'` give the same notion, although
+  this follows from the comparisons. So `exists_peakSection_estimates`,
   `exists_isUniformlyTransverse` and
   `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` state
-  the milestones for a notion that is shown to agree with the source's
-  only at these low orders,
-  and their Gaussian bounds are bounds on these jets. The hypersurface
-  theorem `exists_symplecticHypersurface` mentions no chart and is not
-  affected. The estimates use explicit constants and "for all large $k$"
-  (`Filter.atTop`), as the plan's do, and no `Asymptotics.IsBigO`.
+  the milestones for a family of charts that their statements name, and
+  their Gaussian bounds are bounds on jets in those charts. The
+  hypersurface theorem `exists_symplecticHypersurface` mentions no chart
+  and is not affected. The estimates use explicit constants and "for all
+  large $k$" (`Filter.atTop`), as the plan's do, and no
+  `Asymptotics.IsBigO`.
 - **Compared with:** [Auroux2002], Definition 1 and Theorem 1, in the arXiv
   copy (math/0204286v1); [Auroux1997], Proposition 2, in the author's copy
   that `references.bib` links; and the plan.
