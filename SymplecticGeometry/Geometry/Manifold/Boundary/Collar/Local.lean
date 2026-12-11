@@ -40,6 +40,8 @@ coordinate of the half-line is one, and local diffeomorphisms at positive depth.
 
 * `TauCeti.EuclideanHalfSpace.normalRay_mem_normalIioOpens`: the normal ray at `r` lies in
   `normalIioOpens ε`, for `ε > 0`, exactly when `r < ε`.
+* `TauCeti.EuclideanHalfSpace.homeomorphNormalIioOpens_symm_coe_apply`: the point of
+  `normalIioOpens ε` that `(homeomorphNormalIioOpens ε).symm` gives at a depth `r` has depth `r`.
 * `SymplecticGeometry.EuclideanHalfSpace.continuous_normalIioRay` and
   `ContMDiffAt.normalIioRay`: the depth map is continuous, and smooth at positive depth.
 * `SymplecticGeometry.EuclideanHalfSpace.negNormalIioRay_negNormalCoord` and
@@ -63,6 +65,12 @@ namespace TauCeti.EuclideanHalfSpace
 theorem normalRay_mem_normalIioOpens {ε r : ℝ} (hε : 0 < ε) :
     normalRay r ∈ normalIioOpens ε ↔ r < ε := by
   rw [mem_normalIioOpens, normalRay_coe_apply, max_lt_iff, and_iff_left hε]
+
+/-- The point of the open segment `[0, ε)` at a depth `r ∈ [0, ε)`, given by the inverse of
+`homeomorphNormalIioOpens ε`, has depth `r`. -/
+theorem homeomorphNormalIioOpens_symm_coe_apply {ε : ℝ} (r : Ico (0 : ℝ) ε) :
+    ((homeomorphNormalIioOpens ε).symm r : EuclideanHalfSpace 1).val 0 = r := by
+  rw [← coe_homeomorphNormalIioOpens, Homeomorph.apply_symm_apply]
 
 end TauCeti.EuclideanHalfSpace
 
