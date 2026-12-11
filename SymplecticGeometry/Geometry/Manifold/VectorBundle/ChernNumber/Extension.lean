@@ -44,6 +44,10 @@ The book glues discs into the boundary circles of `S` instead. The double avoids
 * `TauCeti.Manifold.Orientation.exists_extension_iff_boundaryMaslovIndex_eq_zero`: a map from the
   boundary of a compact connected surface to the symplectic group extends over the surface if
   and only if its boundary Maslov index is `0`.
+* `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`: the extension
+  lemma with the boundary Maslov index written as the sum of the Maslov indices along loops that
+  run once, positively, around the components of `∂S`
+  (`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`).
 
 ## References
 
@@ -172,6 +176,30 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
     simp
   rw [ContinuousMap.comp_apply, h₁]
   exact (reindexContinuousMulEquiv ℝ e).symm_apply_apply _
+
+/-- **The extension lemma with boundary loops.** Let `S` be a compact connected smooth surface
+with boundary, modelled on the half-plane and oriented by `o`, and let `φ i : Circle → ∂S` be
+finitely many open embeddings with pairwise disjoint ranges that cover `∂S`, each preserving
+orientation from `circleOrientation` to the boundary orientation `boundaryOrientation o`. A
+continuous map `Ψ : ∂S → Sp(2n)` is the restriction of a continuous map `S → Sp(2n)` if and only
+if the Maslov indices of the loops `t ↦ Ψ (φ i (exp (2πit)))` add up to `0`.
+
+This is `exists_extension_iff_boundaryMaslovIndex_eq_zero` with the boundary Maslov index written
+as a sum by `boundaryMaslovIndex_restrict_eq_sum`. The boundary may be empty, and then both sides
+hold.
+
+Milestone: *First Chern number of symplectic vector bundles over surfaces*. -/
+theorem exists_extension_iff_sum_maslovIndex_eq_zero (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
+    {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S))
+    (hφ : ∀ i, IsOpenEmbedding (φ i))
+    (hφo : ∀ i z, IsOrientationPreservingAt circleOrientation (boundaryOrientation o) (φ i) z)
+    (hdisj : Pairwise fun i k ↦ Disjoint (range (φ i)) (range (φ k)))
+    (hcover : ∀ z, ∃ i, z ∈ range (φ i)) {n : Type*} [Fintype n] [DecidableEq n]
+    (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ)) :
+    (∃ Φ : C(S, GLSymplectic n ℝ), ∀ z : (𝓡∂ 2).boundary S, Φ z = Ψ z) ↔
+      ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop = 0 := by
+  rw [exists_extension_iff_boundaryMaslovIndex_eq_zero,
+    boundaryMaslovIndex_restrict_eq_sum o φ hφ hφo hdisj hcover]
 
 end TauCeti.Manifold.Orientation
 
