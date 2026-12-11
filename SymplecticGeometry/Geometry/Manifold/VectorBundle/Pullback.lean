@@ -48,7 +48,8 @@ identity, as in Tau Ceti's `Bundle.Pullback.contMDiff_homEquiv`. The two maps fo
 diffeomorphism of total spaces
 (`Bundle.Pullback.continuousAlternatingMapDiffeomorph`), as Tau Ceti's
 `Bundle.Pullback.homDiffeomorph` does for the bundle of linear maps. Each direction of the iff
-composes the section with one of these maps and then applies `Bundle.Pullback.contMDiff_iff`.
+composes the section with one of these maps and then applies Tau Ceti's
+`Bundle.Pullback.contMDiff_mk_iff`.
 
 In the same way, a family `β x` of continuous bilinear forms on `V (f x)` is a `C^n` section of
 the bundle of bilinear forms on `f *ᵖ V` exactly when `x ↦ ⟨f x, β x⟩` is `C^n` into the bundle
@@ -60,7 +61,7 @@ each point by `ContinuousLinearMap.eventually_inCoordinates_pullback_bilinear`
 (`SymplecticGeometry.Topology.VectorBundle.Pullback`). Its inverse is `C^n` too
 (`Bundle.Pullback.contMDiff_bilinear_totalSpace_symm`), the two form the diffeomorphism
 `Bundle.Pullback.bilinearDiffeomorph`, and both directions of the iff are compositions with them
-followed by Tau Ceti's `Bundle.Pullback.contMDiff_iff`.
+followed by Tau Ceti's `Bundle.Pullback.contMDiff_mk_iff`.
 
 Finally, for a `C^∞` map `f : Q → M`, the derivative `(q, v) ↦ (q, df_q v)` is a `C^∞` map from
 the tangent bundle of `Q` to the pull-back `f *ᵖ TM`
