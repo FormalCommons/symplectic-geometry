@@ -61,8 +61,6 @@ submanifold needs.
   `W^ω ⧸ K`.
 * `TauCeti.SymplecticForm.Compatible.isSymplectomorphism_normalComplementEquiv`: the map
   `E ≃ W^ω ⧸ K` carries the restriction of `ω` to `E` to the reduced form.
-* `TauCeti.SymplecticForm.Compatible.coe_normalComplementEquiv_symm_mk`: its inverse sends the
-  class of `v ∈ W^ω` to the projection of `v` onto `E` along `W ⊕ J K`.
 * `TauCeti.SymplecticForm.Compatible.projection_normalComplement_eq_zero_iff`: on `W^ω`, the
   projection onto `E` along `W ⊕ J K` vanishes exactly on `K`.
 * `TauCeti.SymplecticForm.Compatible.sup_normalComplement_of_isIsotropic`,
@@ -302,20 +300,6 @@ theorem Compatible.normalComplementEquiv_apply [FiniteDimensional ℝ V]
     hJ.normalComplementEquiv W x =
       Submodule.Quotient.mk ⟨x, normalComplement_le_orthogonal x.property⟩ :=
   reducedSpaceEquivOfSlice_apply ..
-
-/-- The inverse of the identification of the normal complement `E` with the reduced space
-`W^ω ⧸ K` sends the class of `v ∈ W^ω` to the projection of `v` onto `E` along `W ⊕ J K`. -/
-theorem Compatible.coe_normalComplementEquiv_symm_mk [FiniteDimensional ℝ V]
-    (hv : v ∈ ω.orthogonal W) :
-    ((hJ.normalComplementEquiv W).symm (Submodule.Quotient.mk ⟨v, hv⟩) : V) =
-      (ω.normalComplement J W).projection _ hJ.isCompl_sup_map_normalComplement.symm v := by
-  have hP := Submodule.projection_apply_mem (hJ.isCompl_sup_map_normalComplement (W := W)).symm v
-  suffices (hJ.normalComplementEquiv W).symm (Submodule.Quotient.mk ⟨v, hv⟩) = ⟨_, hP⟩ from
-    congrArg Subtype.val this
-  rw [LinearEquiv.symm_apply_eq, hJ.normalComplementEquiv_apply,
-    ReducedSpace.mk_eq_mk_iff_sub_mem]
-  exact hJ.orthogonal_inf_sup_map_le ⟨sub_mem hv (normalComplement_le_orthogonal hP),
-    Submodule.sub_projection_mem _ v⟩
 
 /-- The identification of the normal complement with the reduced space `W^ω ⧸ K` is a
 symplectomorphism for the restriction of `ω` and the reduced form. -/
