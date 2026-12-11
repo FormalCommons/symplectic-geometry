@@ -209,14 +209,16 @@ Each entry has this form:
   $\Sigma_k(V)$ (its Corollary 4.4), and then applies the homotopy property
   for fixed ends. The library has that property
   (`LagrangianGrassmannian.pathMaslovIndex_eq_iff_homotopic`, a conjunct of
-  the milestone theorem), but neither the library nor
-  `design/maslov-index.md` proves that the strata are connected or states
-  the converse. The milestone's statement, which asks for the relation and
+  the milestone theorem), and it proves that the strata are path connected
+  (`LagrangianGrassmannian.isPathConnected_setOf_finrank_inf_eq_iff`, in
+  `Topology/Grassmannian/Lagrangian/Stratum.lean`), but neither the library
+  nor `design/maslov-index.md` states the converse. The milestone's
+  statement, which asks for the relation and
   for the equivalence with homotopy with fixed ends, is met.
 - **Compared with:** the source itself: Theorem 2.4 and its proof (in §4,
   after Theorem 4.9), read in the preprint of [RobbinSalamon1993]
   dated August 1992, the free copy that the plan links under the milestone.
-- **Issue:** #16379.
+- **Issue:** #16379, #16549.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
