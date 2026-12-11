@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis.CovariantDerivative
+import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis.Pullback
 
 /-!
 # The Nijenhuis tensor: naturality and the formula through a connection
@@ -33,10 +34,10 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
   on `N`, then `df_x (N_J(X, Y) x) = N_K(V, W) (f x)`. The differential of `f` need not be
   invertible: each bracket is handled by Tau Ceti's
   `TauCeti.mfderiv_mlieBracket_of_eventually_related`;
-* naturality: for a diffeomorphism `h : M → N` and a structure `J` on `N`, the Nijenhuis tensor of
-  the pullback `h^* J` is the pullback of the Nijenhuis tensor of `J`. This is the case of the
-  previous point where `f = h`, `h^* J` and `J` are intertwined by `dh`, and the fields on `M`
-  are the pullbacks of fields on `N`;
+* naturality on vector fields: for a diffeomorphism `h : M → N`, a structure `J` on `N` and
+  vector fields `X, Y` on `N`, `N_{h^* J}(h^* X, h^* Y) = h^* N_J(X, Y)`. This is read off Tau
+  Ceti's `TauCeti.SmoothAlmostComplexStructure.mfderiv_nijenhuis_pullback`, the same naturality
+  on tangent vectors;
 * for a torsion-free covariant derivative `∇` on `TM`,
   `N_J(v, w) = (∇_{Jv} J) w - (∇_{Jw} J) v + (∇_v J) (J w) - (∇_w J) (J v)`, where
   `∇J` is the induced connection `CovariantDerivative.hom` applied to `J`. This is Tau Ceti's
@@ -53,10 +54,8 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
   `C^n` at a point, for `n ≤ ∞`, is `C^n` there.
 * `TauCeti.SmoothAlmostComplexStructure.mfderiv_nijenhuis_of_eventually_related`: naturality for
   related vector fields along any `C²` map intertwining two structures.
-* `TauCeti.SmoothAlmostComplexStructure.nijenhuis_pullback`: naturality under pullback along a
-  diffeomorphism, on tangent vectors.
-* `TauCeti.SmoothAlmostComplexStructure.nijenhuis_mpullback`: the same on vector fields,
-  `N_{h^* J}(h^* X, h^* Y) = h^* N_J(X, Y)`.
+* `TauCeti.SmoothAlmostComplexStructure.nijenhuis_mpullback`: naturality under pullback along a
+  diffeomorphism, on vector fields, `N_{h^* J}(h^* X, h^* Y) = h^* N_J(X, Y)`.
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor`: the properties of the Nijenhuis
   tensor, as one theorem.
 
@@ -68,7 +67,7 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
 
 public section
 
-open Bundle FiberBundle VectorField Module.End Filter
+open Bundle VectorField Module.End Filter
 open scoped Manifold ContDiff Topology
 
 namespace TauCeti
@@ -179,29 +178,6 @@ theorem mfderiv_nijenhuis_of_eventually_related (K : SmoothAlmostComplexStructur
     hJK.self_of_nhds, hJK.self_of_nhds, hbr hJX hJY hKV hKW (hJ hXV) (hJ hYW),
     hbr hX hY hV hW hXV hYW, hbr hJX hY hKV hW (hJ hXV) hYW, hbr hX hJY hV hKW hXV (hJ hYW)]
 
-/-- **Naturality of the Nijenhuis tensor.** For a diffeomorphism `h : M → N` and a smooth almost
-complex structure `J` on `N`, the Nijenhuis tensor of the pullback `h^* J` at `x` is the Nijenhuis
-tensor of `J` at `h x` read through the differential `dh_x`:
-`N_{h^* J}(v, w) = (dh_x)⁻¹ N_J(dh_x v, dh_x w)`. -/
-theorem nijenhuis_pullback (h : M ≃ₘ⟮I, I'⟯ N) (J : SmoothAlmostComplexStructure I' N) (x : M)
-    (v w : TangentSpace I x) :
-    (pullback h J).nijenhuis x v w = (mfderiv I I' h x).inverse
-      (J.nijenhuis (h x) (mfderiv I I' h x v) (mfderiv I I' h x w)) := by
-  have hinv := h.isInvertible_mfderiv (by simp) (x := x)
-  have hval (u : TangentSpace I x) :
-      VectorField.mpullback I I' h (extend E' (mfderiv I I' h x u)) x = u := by
-    rw [VectorField.mpullback_apply, extend_apply_self, hinv.inverse_apply_self]
-  have hext (u : TangentSpace I x) : MDiffAt (T% (extend E' (mfderiv I I' h x u))) (h x) :=
-    mdifferentiableAt_extend ..
-  have key := (pullback h J).mfderiv_nijenhuis_of_eventually_related J
-    ((h.contMDiff x).of_le (by simp)) (.of_forall (mfderiv_pullback_apply h J))
-    ((hext v).mpullback_vectorField (h.contMDiff x) hinv (by simp))
-    ((hext w).mpullback_vectorField (h.contMDiff x) hinv (by simp)) (hext v) (hext w)
-    (.of_forall (h.mfderiv_apply_mpullback (by simp) _))
-    (.of_forall (h.mfderiv_apply_mpullback (by simp) _))
-  rw [hval, hval, extend_apply_self, extend_apply_self] at key
-  rw [← key, hinv.inverse_apply_self]
-
 /-- **Naturality of the Nijenhuis tensor on vector fields.** For a diffeomorphism `h : M → N`, a
 smooth almost complex structure `J` on `N` and vector fields `X`, `Y` on `N`,
 `N_{h^* J}(h^* X, h^* Y) = h^* N_J(X, Y)`. -/
@@ -210,8 +186,10 @@ theorem nijenhuis_mpullback (h : M ≃ₘ⟮I, I'⟯ N) (J : SmoothAlmostComplex
     (pullback h J).nijenhuis x (VectorField.mpullback I I' h X x)
         (VectorField.mpullback I I' h Y x) =
       VectorField.mpullback I I' h (fun y ↦ J.nijenhuis y (X y) (Y y)) x := by
-  rw [nijenhuis_pullback, h.mfderiv_apply_mpullback (by simp),
-    h.mfderiv_apply_mpullback (by simp), VectorField.mpullback_apply]
+  have hinv := h.isInvertible_mfderiv (by simp) (x := x)
+  rw [← hinv.inverse_apply_self ((pullback h J).nijenhuis x _ _), mfderiv_nijenhuis_pullback,
+    h.mfderiv_apply_mpullback (by simp), h.mfderiv_apply_mpullback (by simp),
+    VectorField.mpullback_apply]
 
 end Pullback
 

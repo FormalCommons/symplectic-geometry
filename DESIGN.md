@@ -2696,9 +2696,9 @@ complete target and a function on the whole half-space.
 
 - **Files:** `Geometry/Symplectic/Manifold/Nijenhuis.lean` (named like Tau
   Ceti's file, in Tau Ceti's namespace
-  `TauCeti.SmoothAlmostComplexStructure`: $N_J(v,Jv)=0$; naturality,
-  `nijenhuis_pullback`, for Tau Ceti's `pullback` along a diffeomorphism,
-  from `mfderiv_nijenhuis_of_eventually_related`; and the formula of
+  `TauCeti.SmoothAlmostComplexStructure`: $N_J(v,Jv)=0$; naturality on
+  vector fields, `nijenhuis_mpullback`, for Tau Ceti's `pullback` along a
+  diffeomorphism, from Tau Ceti's `mfderiv_nijenhuis_pullback`; and the formula of
   $N_J$ through any torsion-free covariant derivative on $TM$ (from Tau Ceti's
   `nijenhuis_eq_hom_of_isTorsionFree`), with the
   milestone as one theorem) and
