@@ -31,7 +31,7 @@ This file shows that they differ by the sign `(-1) ^ m`, through the identificat
 surface (`m = 0`).
 
 The proof is local. At a point `z` of `∂S`, take a smooth collar `c`. By
-`TauCeti.SmoothCollar.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt`, the
+`TauCeti.SmoothCollar.localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass`, the
 restriction of `[S, ∂S]` to the local homology at `c.complCollar (z, 1 / 2)` is the image under the
 collar of the local cross product `a × [τ]` of the smooth boundary orientation `a` at `z` with the
 class of a path `τ` of increasing depth. By
@@ -125,7 +125,7 @@ theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
   rw [HomologicalOrientation.boundaryClass_def,
     IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass
       c.isCollar_complCollar z (m + 1) τ h₀ h₁ _ _
-      (c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁)]
+      (c.localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass o hk z τ h₀ h₁)]
   simp [pow_succ]
 
 include c in
