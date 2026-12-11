@@ -26,6 +26,8 @@ dimension count `2 * dim N = dim M` is left.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.isLagrangianImmersion_iff_of_isEmpty`: a map from an
   empty manifold is a Lagrangian immersion exactly when the source has half the dimension of
   the target.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.range_mfderiv_le_orthogonal`:
+  `W ≤ W^ω` for the tangent images `W` of an isotropic map.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.range_mfderiv_inf_orthogonal`:
   `W ∩ W^ω = W` for the tangent images `W` of an isotropic map.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.ker_bilinFormAt_mpullback_eq_top`,
@@ -59,12 +61,19 @@ theorem isLagrangianImmersion_iff_of_isEmpty [IsEmpty N] :
     ⟨IsImmersion.of_isEmpty J I ∞ f, isIsotropicMap_iff_forall.2 isEmptyElim, h⟩⟩
 
 omit [FiniteDimensional ℝ E] in
+/-- The tangent images `W = df_x(T_x N)` of an isotropic map lie in their symplectic
+orthogonals: `W ≤ W^ω` for `ω = σ_{f x}`. -/
+theorem IsIsotropicMap.range_mfderiv_le_orthogonal (h : hσ.IsIsotropicMap J f) (x : N) :
+    (mfderiv J I f x).range ≤ (hσ.symplecticFormAt (f x)).orthogonal (mfderiv J I f x).range :=
+  SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h x)
+
+omit [FiniteDimensional ℝ E] in
 /-- The tangent images `W = df_x(T_x N)` of an isotropic map are their own radicals:
 `W ∩ W^ω = W` for `ω = σ_{f x}`. -/
 theorem IsIsotropicMap.range_mfderiv_inf_orthogonal (h : hσ.IsIsotropicMap J f) (x : N) :
     (mfderiv J I f x).range ⊓ (hσ.symplecticFormAt (f x)).orthogonal (mfderiv J I f x).range =
       (mfderiv J I f x).range :=
-  (isIsotropicMap_iff_forall.1 h x).inf_orthogonal_eq
+  inf_eq_left.2 (h.range_mfderiv_le_orthogonal x)
 
 omit [FiniteDimensional ℝ E] in
 /-- The pulled-back form `f^* σ` of a smooth isotropic map vanishes, so each of its kernels is
@@ -73,7 +82,7 @@ theorem IsIsotropicMap.ker_bilinFormAt_mpullback_eq_top [IsManifold J ∞ N]
     (h : hσ.IsIsotropicMap J f) (hf : ContMDiff J I ∞ f) (x : N) :
     LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt x) = ⊤ := by
   rw [hσ.ker_bilinFormAt_mpullback_eq_comap_orthogonal hf, LinearMap.range_le_iff_comap.1
-    (SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h x))]
+    (h.range_mfderiv_le_orthogonal x)]
 
 omit [FiniteDimensional ℝ E] in
 /-- The kernels of the pulled-back form `f^* σ` of a smooth isotropic map have dimension

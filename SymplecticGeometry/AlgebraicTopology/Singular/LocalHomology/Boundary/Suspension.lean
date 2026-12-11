@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Point
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.PointClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 
 /-!
@@ -53,7 +54,9 @@ of a point (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmu
 (`TauCeti.IsCollar.collarCrossDepthClass_localHomologyPointClass`). Tau Ceti's degree-zero
 computation `TauCeti.IsCollar.cubeRelClass_pathPairHom_localHomologySuccIso_hom` then gives the
 value `-a` of the suspension on it, the sign `(-1) ^ (0 + 1)` of the formula above, for every
-collar and without a class `γ`.
+collar and without a class `γ`. Since the class of `z` generates `H₀(D, D ∖ {z})`
+(`TauCeti.epi_localHomologyPointClass_singleton`) and `c_* (a × [τ])` is additive in `a`, the
+suspension sends `c_* (a × [τ])` to `-a` for every `a` of degree zero.
 
 ## Main definitions
 
@@ -71,9 +74,9 @@ collar and without a class `γ`.
   `(-1) ^ (k + 1) • a` at `z`.
 * `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass`: under the same hypothesis, the
   collar suspension sends `c_* (a × [τ])` to `(-1) ^ (k + 1) • a`.
-* `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass_localHomologyPointClass`: in
-  degree zero, the collar suspension sends `c_* ([z] × [τ])` to minus the class `[z]` of `z`, with
-  no hypothesis on a class `γ`.
+* `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass_zero`: in degree zero, the
+  collar suspension sends `c_* (a × [τ])` to `-a` for every `a`, with no hypothesis on a class
+  `γ`.
 
 ## Implementation notes
 
@@ -209,6 +212,23 @@ lemma collarCrossDepthClass_def (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (
             (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) :=
   (rfl)
 
+/-- `TauCeti.IsCollar.collarCrossDepthClass` is additive in the class `a`. -/
+theorem collarCrossDepthClass_add (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2)
+    (h₁ : 1 / 2 < (τ 1 : ℝ))
+    (a b : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set D) k) :
+    hc.collarCrossDepthClass z k τ h₀ h₁ (a + b) =
+      hc.collarCrossDepthClass z k τ h₀ h₁ a + hc.collarCrossDepthClass z k τ h₀ h₁ b := by
+  rw [collarCrossDepthClass_def, collarCrossDepthClass_def, collarCrossDepthClass_def,
+    TensorProduct.add_tmul, map_add, map_add]
+
+/-- `TauCeti.IsCollar.collarCrossDepthClass` commutes with integer multiples of the class `a`. -/
+theorem collarCrossDepthClass_zsmul (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2)
+    (h₁ : 1 / 2 < (τ 1 : ℝ)) (n : ℤ)
+    (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set D) k) :
+    hc.collarCrossDepthClass z k τ h₀ h₁ (n • a) = n • hc.collarCrossDepthClass z k τ h₀ h₁ a :=
+  map_zsmul (AddMonoidHom.mk' (hc.collarCrossDepthClass z k τ h₀ h₁)
+    (hc.collarCrossDepthClass_add z k τ h₀ h₁)) n a
+
 /-- In degree zero, `TauCeti.IsCollar.collarCrossDepthClass` of the class of the point `z` in
 `H₀(D, D ∖ {z})` is the class in `H₁(X, X ∖ {c (z, 1 / 2)})` of the path `t ↦ c (z, τ t)` up the
 collar. -/
@@ -331,22 +351,36 @@ theorem localHomologySuccIso_hom_collarCrossDepthClass (k : ℕ)
 
 /-- **The collar suspension in degree zero.** Let `c` be a collar of the complement
 `∂X = X ∖ S` of a subset of a Hausdorff space, `z ∈ ∂X` and `τ` a path in `[0, 1)` with
-`τ 0 < 1 / 2 < τ 1`. The collar suspension `TauCeti.IsCollar.localHomologySuccIso` sends the image
-under `c` of the local cross product of the class of the point `z` with `[τ]` to minus the class
-of `z`. This is the case `k = 0` of
+`τ 0 < 1 / 2 < τ 1`. For every `a ∈ H₀(∂X, ∂X ∖ {z})`, the collar suspension
+`TauCeti.IsCollar.localHomologySuccIso` sends the image under `c` of the local cross product
+`a × [τ]` to `-a`. This is the case `k = 0` of
 `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass`, where `(-1) ^ (0 + 1) = -1`,
 without its hypothesis on a class of `H₁(X, ∂X)`. -/
-theorem localHomologySuccIso_hom_collarCrossDepthClass_localHomologyPointClass
-    (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ)) :
+theorem localHomologySuccIso_hom_collarCrossDepthClass_zero
+    (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
+    (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) 0) :
     (hc.localHomologySuccIso (ModuleCat.of ℤ (ULift.{0} ℤ)) z 0).hom
-        (hc.collarCrossDepthClass z 0 τ h₀ h₁
-          (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) z 1)) =
+        (hc.collarCrossDepthClass z 0 τ h₀ h₁ a) = -a := by
+  -- The case of the class of the point `z`, which generates `H₀(∂X, ∂X ∖ {z})`.
+  have hpt : (hc.localHomologySuccIso (ModuleCat.of ℤ (ULift.{0} ℤ)) z 0).hom
+      (hc.collarCrossDepthClass z 0 τ h₀ h₁
+        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) z 1)) =
       -localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) z 1 := by
-  rw [collarCrossDepthClass_localHomologyPointClass]
-  simpa only [ConcreteCategory.comp_apply, ModuleCat.hom_neg, LinearMap.neg_apply] using
-    ConcreteCategory.congr_hom
-      (hc.cubeRelClass_pathPairHom_localHomologySuccIso_hom (ModuleCat.of ℤ (ULift.{0} ℤ)) z τ h₀
-        h₁) 1
+    rw [collarCrossDepthClass_localHomologyPointClass]
+    simpa only [ConcreteCategory.comp_apply, ModuleCat.hom_neg, LinearMap.neg_apply] using
+      ConcreteCategory.congr_hom
+        (hc.cubeRelClass_pathPairHom_localHomologySuccIso_hom (ModuleCat.of ℤ (ULift.{0} ℤ)) z τ
+          h₀ h₁) 1
+  obtain ⟨n, rfl⟩ := (ModuleCat.epi_iff_surjective _).1
+    (epi_localHomologyPointClass_singleton (ModuleCat.of ℤ (ULift.{0} ℤ)) z) a
+  have hn : localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) z n =
+      n.down • localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({z} : Set ↥Sᶜ) z 1 := by
+    rw [← map_zsmul]
+    congr 1
+    ext
+    simp
+  rw [hn, collarCrossDepthClass_zsmul, map_zsmul, hpt]
+  exact zsmul_neg _ _
 
 end Complement
 
