@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Injective
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Topology
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.FormalPrimitive
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 
@@ -135,14 +136,14 @@ theorem chartPartialDiffeomorph_toPartialEquiv_symm_apply (c : BandCore I g a₀
 @[simp]
 theorem chartPartialDiffeomorph_source (c : BandCore I g a₀ a b) (i : c.ι) :
     (c.chartPartialDiffeomorph i).source = range (c.chart i) := by
-  rw [chartPartialDiffeomorph_def, PartialDiffeomorph.symm_toPartialEquiv, PartialEquiv.symm_source]
+  rw [chartPartialDiffeomorph_def, PartialDiffeomorph.symm_source]
   exact IsLocalDiffeomorph.partialDiffeomorphOfInjective_target (c.isLocalDiffeomorph_chart i) _
 
 /-- The target of `chartPartialDiffeomorph c i` is the whole domain of the chart. -/
 @[simp]
 theorem chartPartialDiffeomorph_target (c : BandCore I g a₀ a b) (i : c.ι) :
     (c.chartPartialDiffeomorph i).target = univ := by
-  rw [chartPartialDiffeomorph_def, PartialDiffeomorph.symm_toPartialEquiv, PartialEquiv.symm_target]
+  rw [chartPartialDiffeomorph_def, PartialDiffeomorph.symm_target]
   exact IsLocalDiffeomorph.partialDiffeomorphOfInjective_source (c.isLocalDiffeomorph_chart i) _
 
 /-- `chartPartialDiffeomorph c i` sends `c.chart i v` back to `v`. -/
