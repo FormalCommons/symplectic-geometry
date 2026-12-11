@@ -164,8 +164,8 @@ theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
   rw [fibreEquiv_def, PowerBundle.frameEquiv_symm_apply]
 
 /-- The coordinate `D.fibreEquiv k x z` of the fibre of `PowerBundle P k` at
-`(D.chart k x).symm z`, seen as a real-linear continuous equivalence onto `ℂ`: the frame of the
-fibre over the real numbers, as connection fields and trivializations read it. -/
+`(D.chart k x).symm z`, seen as a continuous `ℝ`-linear equivalence onto `ℂ`, in the form in which
+connection fields (`CovariantDerivative.IsConnectionFieldAt`) take a family of fibre coordinates. -/
 noncomputable def fibreEquivL (k : ℕ) (x : M) (z : StdSpace ι) :
     PowerBundle P k ((D.chart k x).symm z) ≃L[ℝ] ℂ :=
   (LinearIsometryEquiv.restrictScalars ℝ (D.fibreEquiv k x z)).toContinuousLinearEquiv
