@@ -103,8 +103,8 @@ obey the Leibniz rule
 The pairs of conditions "the reading and the `∂̄` reading are smooth at `0`" are kept by sums,
 negatives and complex multiples
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_and_dbarReading_add` and its
-neighbours). Since the frame is smooth near the centre of its chart, so is the section `[frame, f]`
-for a smooth `f`
+neighbours). Since the frame is smooth near the centre of its chart, the section `[frame, f]` is
+`C^n` at the centre when `f` is
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_totalSpaceMk_frame`); hence a section whose
 reading at `x` is smooth at `0` is smooth at `x` as a map into the total space
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
