@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Collar
 public import SymplecticGeometry.Topology.Order.Sublevel
-public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 
 /-!
 # The boundary degree on a regular sublevel set
@@ -19,11 +18,7 @@ value `0`. The sublevel set `{g ≤ 0}` is then a compact surface with boundary:
 embedding (`Continuous.isOpenEmbedding_inclusion_preimage_Iio`), and its boundary
 `Continuous.sublevelBoundary`, the level set `g⁻¹(0)`
 (`Continuous.sublevelBoundary_eq_range_levelInclusion`), is collared by Tau Ceti's
-`TauCeti.isCollared_levelInclusion_of_compactSpace`. For Tau Ceti's atlas
-`TauCeti.scalarRegularSublevelChartedSpace` of `{g ≤ 0}`, the manifold boundary is
-`Continuous.sublevelBoundary` (`TauCeti.boundary_scalarRegularSublevel_eq_sublevelBoundary`) and
-the manifold interior is the range of the inclusion of `{g < 0}`
-(`TauCeti.interior_scalarRegularSublevel_eq_range_inclusion`).
+`TauCeti.isCollared_levelInclusion_of_compactSpace`.
 
 This file defines the boundary degree of a circle-valued map on `sublevelBoundary`, taken on the
 surface `{g ≤ 0}` whose interior carries the orientation restricted from `oM`
@@ -56,40 +51,6 @@ theorem sublevelBoundary_eq_range_levelInclusion {M α : Type*} [TopologicalSpac
     (fun _ ↦ hg.mem_sublevelOpens) fun _ hx ↦ (hg.mem_sublevelOpens.1 hx).le, compl_compl]
 
 end Continuous
-
-/-! ### Tau Ceti's atlas of a regular sublevel -/
-
-namespace TauCeti
-
-variable {n : ℕ} {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {f : M → ℝ} {a : ℝ}
-  [I.Boundaryless] [FiniteDimensional ℝ E] (hreg : IsRegularValue I 𝓘(ℝ) f a)
-  (hn : Module.finrank ℝ E = n + 1) {m : ℕ∞ω} [IsManifold I m M] (hm : 1 ≤ m)
-  (hfm : ContMDiff I 𝓘(ℝ) m f)
-
-/-- For Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the sublevel `{f ≤ a}` at
-a regular value `a` of a `C^m` function, `1 ≤ m`, the manifold boundary of `{f ≤ a}` is the set
-`Continuous.sublevelBoundary` of its points outside the open sublevel `{f < a}`. -/
-theorem boundary_scalarRegularSublevel_eq_sublevelBoundary :
-    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
-    (𝓡∂ (n + 1)).boundary {x | f x ≤ a} = hfm.continuous.sublevelBoundary a := by
-  rw [boundary_scalarRegularSublevel hreg hn hm hfm]
-  ext x
-  exact hfm.continuous.mem_sublevelBoundary_iff_eq.symm
-
-/-- For Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the sublevel `{f ≤ a}` at
-a regular value `a` of a `C^m` function, `1 ≤ m`, the manifold interior of `{f ≤ a}` is the range
-of the inclusion of the open sublevel `{f < a}`. -/
-theorem interior_scalarRegularSublevel_eq_range_inclusion :
-    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
-    (𝓡∂ (n + 1)).interior {x | f x ≤ a} =
-      range (inclusion (s := (hfm.continuous.sublevelOpens a : Set M)) (t := {x | f x ≤ a})
-        fun _ hx ↦ (hfm.continuous.mem_sublevelOpens.1 hx).le) := by
-  rw [interior_scalarRegularSublevel hreg hn hm hfm]
-  ext x
-  simp [Subtype.ext_iff]
-
-end TauCeti
 
 namespace TauCeti.HomologicalOrientation
 

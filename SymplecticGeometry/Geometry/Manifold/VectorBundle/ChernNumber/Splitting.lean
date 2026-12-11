@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Orientation
+public import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
@@ -26,6 +27,8 @@ import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.ArgumentPrinciple
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.UnitaryFrame
 import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
+import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 
 /-!
 # The first Chern number through a splitting of the surface
@@ -579,13 +582,9 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
   -- The interior is charted on `ℝ²` and `U` on `EM`; to compare the orientations on one model,
   -- chart `U` on `ℝ²` as well, through a linear isomorphism `EM ≃L[ℝ] ℝ²`. Any such atlas
   -- will do, since the statement does not mention it.
-  let e : EM ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-    ContinuousLinearEquiv.ofFinrankEq (hn.trans finrank_euclideanSpace_fin.symm)
-  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) EM :=
-    e.toHomeomorph.toOpenPartialHomeomorph.singletonChartedSpace (by simp)
-  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) U := ChartedSpace.comp _ EM U
   have hn2 : Module.finrank ℝ EM = Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) :=
     hn.trans finrank_euclideanSpace_fin.symm
+  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) U := ChartedSpace.ofFinrankEq U hn2
   -- The orientation of `U` restricted from `o`, read on `ℝ²`, pulls back along `φ` to that of
   -- the interior, since `φ` followed by the inclusion of `U` is the inclusion of the interior.
   have hA : (((o.toHomologicalOrientation hn).comap U.isOpenEmbedding').changeModel _ hn2).comap
