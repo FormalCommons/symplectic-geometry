@@ -210,6 +210,14 @@ open scoped Manifold ContDiff
 
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
 
+/- A finite-order manifold structure on an open subset, such as `discBundleOpens Q k` or the open
+subsets of `S × ℝ` used by the Liouville correction, comes from that of the ambient manifold.
+Without this priority, the search for one at order `1` first tries Mathlib's instances for
+`minSmoothness ℝ n`, and with a local charted space on a zero set in scope it then needs more
+than half of the default limit of the instance search. The attribute is not local, so that every
+file that imports this one shares it. -/
+attribute [instance high] TopologicalSpace.Opens.instIsManifoldSubtypeMem
+
 namespace SymplecticGeometry
 
 namespace PowerBundle
