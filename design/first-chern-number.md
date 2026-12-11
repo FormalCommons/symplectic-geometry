@@ -712,8 +712,8 @@ collar of `∂S` (one exists: the instance `Nonempty (SmoothCollar n ∞ W)` of
     as `capDiscs.orientation` asks; a bundle clutched by `Ψ` over all the
     discs at once; and a comparison of the classes of the cap circles with
     the boundary class of `S`, through a relation between
-    `TauCeti.boundaryOrientation` and `TauCeti.HomologicalOrientation.boundary`
-    that neither this library nor Tau Ceti has. The double needs none
+    `TauCeti.boundaryOrientation` and `TauCeti.HomologicalOrientation.boundary`.
+    The double needs none
     of these: `height` makes it a split surface whose half `{height ≤ 0}` is
     `S`, so `symplecticChernNumber_eq_boundaryMaslovIndex` computes the
     number directly, and a global frame gives the extension without
