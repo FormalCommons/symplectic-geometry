@@ -48,7 +48,8 @@ identity, as in Tau Ceti's `Bundle.Pullback.contMDiff_homEquiv`. The two maps fo
 diffeomorphism of total spaces
 (`Bundle.Pullback.continuousAlternatingMapDiffeomorph`), as Tau Ceti's
 `Bundle.Pullback.homDiffeomorph` does for the bundle of linear maps. Each direction of the iff
-composes the section with one of these maps and then applies `Bundle.Pullback.contMDiff_iff`.
+composes the section with one of these maps and then applies Tau Ceti's
+`Bundle.Pullback.contMDiff_mk_iff`.
 
 In the same way, a family `β x` of continuous bilinear forms on `V (f x)` is a `C^n` section of
 the bundle of bilinear forms on `f *ᵖ V` exactly when `x ↦ ⟨f x, β x⟩` is `C^n` into the bundle
@@ -60,7 +61,7 @@ each point by `ContinuousLinearMap.eventually_inCoordinates_pullback_bilinear`
 (`SymplecticGeometry.Topology.VectorBundle.Pullback`). Its inverse is `C^n` too
 (`Bundle.Pullback.contMDiff_bilinear_totalSpace_symm`), the two form the diffeomorphism
 `Bundle.Pullback.bilinearDiffeomorph`, and both directions of the iff are compositions with them
-followed by Tau Ceti's `Bundle.Pullback.contMDiff_iff`.
+followed by Tau Ceti's `Bundle.Pullback.contMDiff_mk_iff`.
 
 Finally, for a `C^∞` map `f : Q → M`, the derivative `(q, v) ↦ (q, df_q v)` is a `C^∞` map from
 the tangent bundle of `Q` to the pull-back `f *ᵖ TM`
@@ -279,14 +280,13 @@ theorem contMDiff_continuousAlternatingMap_section_iff [Fintype ι] (f : K)
           (E := fun b ↦ V b [⋀^ι]→L[𝕜] Bundle.Trivial B G b) (f x) (A x)) := by
   constructor
   · intro h
-    have hA := ((Pullback.contMDiff_iff f hf).1
-      ((contMDiff_continuousAlternatingMap_totalSpace_symm f hf).comp h)).2
-    simpa only [Function.comp_def, Pullback.lift_mk] using hA
+    exact (Pullback.contMDiff_mk_iff f hf).1
+      ((contMDiff_continuousAlternatingMap_totalSpace_symm f hf).comp h)
   · intro h
     have hA : ContMDiff IX (IX.prod 𝓘(𝕜, F [⋀^ι]→L[𝕜] G)) n
         (fun x ↦ TotalSpace.mk' (F [⋀^ι]→L[𝕜] G)
           (E := (f : X → B) *ᵖ (fun b ↦ V b [⋀^ι]→L[𝕜] Bundle.Trivial B G b)) x (A x)) :=
-      (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_id, by simpa only [Pullback.lift_mk] using h⟩
+      (Pullback.contMDiff_mk_iff f hf).2 h
     exact (contMDiff_continuousAlternatingMap_totalSpace f hf).comp hA
 
 end Bundle.Pullback
@@ -384,14 +384,12 @@ theorem contMDiff_bilinear_section_iff (f : K) (hf : ContMDiff IX IB n f)
           (E := fun b ↦ V b →L[𝕜] V b →L[𝕜] 𝕜) (f x) (β x)) := by
   constructor
   · intro h
-    have hβ := ((Pullback.contMDiff_iff f hf).1
-      ((contMDiff_bilinear_totalSpace_symm f hf).comp h)).2
-    simpa only [Function.comp_def, Pullback.lift_mk] using hβ
+    exact (Pullback.contMDiff_mk_iff f hf).1 ((contMDiff_bilinear_totalSpace_symm f hf).comp h)
   · intro h
     have hβ : ContMDiff IX (IX.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
         (fun x ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜)
           (E := (f : X → B) *ᵖ (fun b ↦ V b →L[𝕜] V b →L[𝕜] 𝕜)) x (β x)) :=
-      (Pullback.contMDiff_iff f hf).2 ⟨contMDiff_id, by simpa only [Pullback.lift_mk] using h⟩
+      (Pullback.contMDiff_mk_iff f hf).2 h
     exact (contMDiff_bilinear_totalSpace f hf).comp hβ
 
 end Bundle.Pullback

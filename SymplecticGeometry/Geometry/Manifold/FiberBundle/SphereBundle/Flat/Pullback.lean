@@ -262,8 +262,7 @@ private theorem contMDiff_flatSectionS_comp :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
         (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x (flatSectionS (f x)) :=
-  (Bundle.Pullback.contMDiff_iff f f.contMDiff).2
-    ⟨contMDiff_id, contMDiff_flatSectionS.comp f.contMDiff⟩
+  (Bundle.Pullback.contMDiff_mk_iff f f.contMDiff).2 (contMDiff_flatSectionS.comp f.contMDiff)
 
 /-- `f^*ŝ` is a smooth section of the pull-back of the flat sphere bundle. -/
 theorem contMDiff_unitSection :
