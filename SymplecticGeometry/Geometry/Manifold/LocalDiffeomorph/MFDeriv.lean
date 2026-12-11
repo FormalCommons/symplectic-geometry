@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -139,6 +140,8 @@ image point as the image of a tangent vector at the source point.
 * `PartialDiffeomorph.mpullback_apply_symm` and `PartialDiffeomorph.eqOn_mpullback`: the pullback
   of a vector field along `Φ` is its image under `d(Φ⁻¹)` at the points of the target, and a field
   whose image under `dΦ` is `Y` on a set is the pullback of `Y` at the points sent into that set.
+* `PartialDiffeomorph.mfderiv_apply_mpullback_apply_symm`: at `Φ⁻¹ y`, for `y` in the target, `dΦ`
+  sends the value of the pullback of a vector field `V` to `V y`.
 -/
 
 public section
@@ -692,6 +695,14 @@ theorem mpullback_apply_symm (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) {y 
       ((ψ.isInvertible_mfderiv hn (ψ.map_target hy)).inverse_apply_self _)
   rw [mpullback_apply]
   exact key _ (ψ.right_inv hy).symm
+
+/-- At a point `y` of the target of a partial diffeomorphism `ψ`, `n ≠ 0`, the differential of `ψ`
+at `ψ⁻¹ y` sends the value there of the pullback of a vector field `V` along `ψ` to `V y`. -/
+theorem mfderiv_apply_mpullback_apply_symm (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) {y : N}
+    (hy : y ∈ ψ.target) : mfderiv I J ψ (ψ.symm y) (mpullback I J ψ V (ψ.symm y)) = V y :=
+  -- `rw` cannot turn `ψ (ψ⁻¹ y)` into `y` here: the type of `V`'s value depends on the point.
+  (mfderiv_apply_mpullback (ψ.isInvertible_mfderiv hn (ψ.map_target hy)) V).trans
+    (by rw [ψ.right_inv hy])
 
 /-- At a point `y` of the target of a partial diffeomorphism `ψ`, `n ≠ 0`, the pullback of a
 vector field `Y` on `M` along `ψ⁻¹` takes the value `dψ (Y (ψ⁻¹ y))` at `y`. -/

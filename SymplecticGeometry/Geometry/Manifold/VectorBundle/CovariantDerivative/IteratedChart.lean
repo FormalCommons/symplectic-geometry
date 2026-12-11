@@ -7,12 +7,12 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.VectorBundle.ContinuousMultilinearMap
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedCovariantDerivative
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -53,8 +53,9 @@ The file then reads one total covariant derivative in `ψ` and `Φ`:
   recursion that defines `SymplecticGeometry.iteratedConnectionFDeriv Γ A`, applied to `t`.
 
 Its proof evaluates the induced connection with the rule above on the pullbacks by `ψ` of
-constant vector fields: their readings are constant, so their covariant derivatives give the
-Christoffel terms.
+constant vector fields: their readings are constant
+(`PartialDiffeomorph.mfderiv_apply_mpullback_apply_symm`), so their covariant derivatives give the
+Christoffel terms (`CovariantDerivative.apply_mpullback_const_mfderiv_symm_apply`).
 
 By induction on the order, the file then reads every iterated covariant derivative:
 
@@ -237,6 +238,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {covT : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {cov : CovariantDerivative I F V} {n : WithTop ℕ∞}
 
+omit [FiniteDimensional ℝ E] in
+/-- Let `ψ` be a partial diffeomorphism from `M` onto an open subset of `E'`, `n ≠ 0`, and
+`U ⊆ ψ.target`. If at `z` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
+reading `w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, then on the pullback by `ψ` of
+the constant field `w` it gives the Christoffel term:
+`∇_{dψ⁻¹_z v} (ψ^* w) = dψ⁻¹_z (Γ(z)(v)(w))`. -/
+theorem apply_mpullback_const_mfderiv_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
+    (hn : n ≠ 0) {U : Set E'} (hUψ : U ⊆ ψ.target) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {z : E'}
+    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
+      DifferentiableAt ℝ w z → ∀ v : E',
+      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z)))
+    (v w : E') :
+    covT (mpullback I 𝓘(ℝ, E') ψ fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (ψ.symm z)
+        (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
+      mfderiv 𝓘(ℝ, E') I ψ.symm z (Γ z v w) := by
+  have h := hcovT (w := fun _ ↦ w) (fun y hy ↦ (ψ.mfderiv_apply_mpullback_apply_symm hn
+    (fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (hUψ hy)).symm) (differentiableAt_const _) v
+  simpa only [fderiv_const_apply, zero_apply, zero_add] using h
+
 /-- **One total covariant derivative read in a chart and a trivialization.** Let `ψ` be a
 partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`, `U ⊆ ψ.target`
 open, `Φ` a trivialization of `V` in its atlas, and `z ∈ U` with `ψ⁻¹ z` in the base set of
@@ -293,11 +315,6 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
     fun k ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (u k.succ : TangentSpace 𝓘(ℝ, E') y)
   have hsy : ∀ k, ∀ y ∈ U, s k (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y (u k.succ) :=
     fun k y hy ↦ ψ.mpullback_apply_symm hn0 _ (hUψ hy)
-  have hsr : ∀ k, ∀ y ∈ U, u k.succ = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (s k (ψ.symm y)) :=
-    fun k y hy ↦ by
-      rw [hsy k y hy]
-      -- `rw` cannot use the lemma: its vector lies in `TangentSpace 𝓘(ℝ, E') y`, not `E'`.
-      exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy) _).symm
   have hs : ∀ k, MDiffAt (T% (s k)) (ψ.symm z) := fun k ↦
     (((ψ.contMDiffOn_mpullback (m := 1) (t := Set.univ)
       (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const).contMDiffOn
@@ -322,9 +339,7 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
   · -- Each term of the sum is a Christoffel term, from the constant reading of `s k`.
     rw [iteratedConnectionFDeriv.christoffelTerm_apply]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [hcovT (hsr k) (differentiableAt_const _) (u 0)]
-    simp only [fderiv_const_apply, zero_apply, zero_add]
-    rw [hty z hz]
+    rw [apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hcovT, hty z hz]
     congr 2
     funext i
     rcases eq_or_ne i k with rfl | hik
@@ -444,11 +459,7 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   refine hG.mono hUψ |>.congr fun y hy ↦ ?_
   have hyt := hUψ hy
   -- The reading of `covT` on the constant fields `w` and `v` gives `Γ y v w`.
-  have h := hcovT y hy (W := P w) (w := fun _ ↦ w) (fun y' hy' ↦ by
-    rw [hPy w y' (hUψ hy')]
-    exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy') _).symm)
-    (differentiableAt_const _) v
-  simp only [fderiv_const_apply, zero_apply, zero_add] at h
+  have h := apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ (hcovT y hy) v w
   rw [← hPy v y hyt] at h
   exact ((mpullback_apply_eq_iff (ψ.symm.isInvertible_mfderiv hn0 hyt) Y _).2 h.symm).symm
 
