@@ -29,9 +29,11 @@ fibre isomorphisms over the identity of the base.
   of `f^* g` is `g.inner (f x)`.
 * `Bundle.ContMDiffRiemannianMetric.pullbackBase_inner_smul_I`: for a complex bundle, if `g` is
   invariant under multiplication by `i`, so is `f^* g`.
-* `Bundle.Pullback.isContMDiffRiemannianBundle`: when the fibres of `f *ᵖ V` keep the inner
-  products of those of `V`, the pull-back of a `C^n` Riemannian bundle along a `C^n` map is a
-  `C^n` Riemannian bundle; for a bundled `C^n` map this is an instance. It is the smooth
+* `Bundle.Pullback.isContMDiffRiemannianBundle_of_contMDiff`: when the fibres of `f *ᵖ V`
+  keep the inner products of those of `V`, the pull-back of a `C^n` Riemannian bundle along a
+  `C^n` map, given by any continuous map class, is a `C^n` Riemannian bundle; for a bundled
+  `C^n` map this is an instance. Tau Ceti's instance `Bundle.Pullback.isContMDiffRiemannianBundle`
+  states it for the bundle along `ContinuousMap.ofClass f`. The theorem is the smooth
   counterpart of Tau Ceti's `Bundle.Pullback.instIsContinuousRiemannianBundle`, and its proof
   follows that one.
 
@@ -110,8 +112,9 @@ variable {B X F K EB HB EX HX : Type*}
 /-- The pull-back `f *ᵖ V` of a `C^n` Riemannian bundle `V` along a `C^n` map `f`, whose fibre
 `V (f x)` over `x` keeps its inner product, is a `C^n` Riemannian bundle: its metric is
 `x ↦ g (f x)` for a `C^n` metric `g` of `V`. -/
-theorem isContMDiffRiemannianBundle [h : IsContMDiffRiemannianBundle IB n F V] (f : K)
-    (hf : ContMDiff IX IB n f) : IsContMDiffRiemannianBundle IX n F ((f : X → B) *ᵖ V) := by
+theorem isContMDiffRiemannianBundle_of_contMDiff [h : IsContMDiffRiemannianBundle IB n F V]
+    (f : K) (hf : ContMDiff IX IB n f) :
+    IsContMDiffRiemannianBundle IX n F ((f : X → B) *ᵖ V) := by
   obtain ⟨g, hg, hgi⟩ := h.exists_contMDiff
   exact ⟨⟨fun x ↦ g (f x), (contMDiff_bilinear_section_iff f hf fun x ↦ g (f x)).2 (hg.comp hf),
     fun x v w ↦ hgi (f x) v w⟩⟩
@@ -121,6 +124,6 @@ bundle. -/
 instance instIsContMDiffRiemannianBundle [IsContMDiffRiemannianBundle IB n F V]
     (f : ContMDiffMap IX IB X B n) :
     IsContMDiffRiemannianBundle IX n F ((f : X → B) *ᵖ V) :=
-  isContMDiffRiemannianBundle f f.contMDiff
+  isContMDiffRiemannianBundle_of_contMDiff f f.contMDiff
 
 end Bundle.Pullback
