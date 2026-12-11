@@ -203,7 +203,6 @@ theorem normalSlice_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω)
   (rfl)
 
 /-- On ambient spaces, the normal slice of a tube at `x` sends `v` to `Φ(x, v)`. -/
-@[simp]
 theorem normalSlice_fst_apply (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) {W : TopologicalSpace.Opens X}
     (Φ : letI := f.normalSpaceFiberBundle hn hdim
