@@ -147,8 +147,9 @@ variable {ι : Type*} [Fintype ι]
 /-! ### The model connection -/
 
 /-- The **model connection** of a complex function `f` on `StdSpace ι` at `z`: the real-linear map
-`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. It is `df_z + i A₀(z) f(z)`, for
-`A₀(z) v = -ω₀(z, v) / 2`. -/
+`v ↦ df_z v - (ω₀(z, v) / 2) • (i f(z))`, with `ω₀ = stdForm ι`. It is `df_z + A₀(z)(·)(f(z))`
+for the model connection field `A₀ = SymplecticGeometry.modelConnectionField`
+(`SymplecticGeometry.modelConnection_apply_eq_fderiv_add`). -/
 noncomputable def modelConnection (f : StdSpace ι → ℂ) (z : StdSpace ι) : StdSpace ι →L[ℝ] ℂ :=
   fderiv ℝ f z -
     ((2⁻¹ : ℝ) • LinearMap.toContinuousLinearMap ((stdForm ι).toBilinForm z)).smulRight
@@ -185,9 +186,21 @@ noncomputable def modelConnectionField (z : StdSpace ι) : StdSpace ι →L[ℝ]
   ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
     (-(Complex.I • ContinuousLinearMap.id ℝ ℂ))
 
+theorem modelConnectionField_def (z : StdSpace ι) :
+    modelConnectionField z =
+      ((2⁻¹ : ℝ) • (stdForm ι).toBilinForm.toContinuousBilinearMap z).smulRight
+        (-(Complex.I • ContinuousLinearMap.id ℝ ℂ)) :=
+  (rfl)
+
 theorem modelConnectionField_apply (z v : StdSpace ι) (w : ℂ) :
     modelConnectionField z v w = -((2⁻¹ * stdForm ι z v : ℝ) • (Complex.I * w)) := by
-  simp [modelConnectionField, smul_eq_mul]
+  simp [modelConnectionField_def, smul_eq_mul]
+
+/-- The model connection field is complex-linear in its last argument. -/
+theorem modelConnectionField_apply_mul (z v : StdSpace ι) (c w : ℂ) :
+    modelConnectionField z v (c * w) = c * modelConnectionField z v w := by
+  simp only [modelConnectionField_apply, Complex.real_smul]
+  ring
 
 /-- The model connection is `d + A₀`. -/
 theorem modelConnection_apply_eq_fderiv_add (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
