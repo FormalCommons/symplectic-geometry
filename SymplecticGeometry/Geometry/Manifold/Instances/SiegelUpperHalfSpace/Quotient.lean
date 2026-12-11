@@ -38,9 +38,24 @@ The proof is general theory. The action is smooth
 `TauCeti.quotientStabilizerDiffeomorphOfSigmaCompact`, the diffeomorphism `G ⧸ G_x ≃ M` of a
 transitive smooth action, applies to the base point `i𝟙`.
 
+Tau Ceti's model space `Subgroup.QuotientModelSpace` of the quotient is `EuclideanSpace ℝ (Fin d)`
+for a dimension `d` that, once elaborated, repeats the construction of the Lie algebras of the
+group and of the stabilizer many times. Stated with it, the type of the diffeomorphism would be a
+tree of billions of nodes, and `simp` or `apply` near it would spend seconds or more. So this
+file names the dimension, `quotientDim g`, with exactly the body that Tau Ceti's model space
+unfolds to, and registers Tau Ceti's charts and manifold structure on the quotient as instances
+for the model space `EuclideanSpace ℝ (Fin (quotientDim g))`. These are Tau Ceti's structures up
+to unfolding `quotientDim`, so Tau Ceti's results about the quotient apply to them as they are.
+This follows `SymplecticGeometry.LagrangianGrassmannian.quotientDim`.
+
 ## Main definitions and results
 
 * `TauCeti.SiegelUpperHalfSpace.isClosed_stabilizer`: the stabilizer of each point is closed.
+* `TauCeti.SiegelUpperHalfSpace.quotientDim`: the dimension of `Sp(2g, ℝ)/U(g)`, with
+  `quotientDim_add_finrank_lieSubalgebraOfSubgroup`.
+* `TauCeti.SiegelUpperHalfSpace.instChartedSpaceQuotient`,
+  `TauCeti.SiegelUpperHalfSpace.isManifold_quotient`: Tau Ceti's smooth structure on the
+  quotient, modelled on `EuclideanSpace ℝ (Fin (quotientDim g))`.
 * `TauCeti.SiegelUpperHalfSpace.quotientDiffeomorph`: the diffeomorphism from the quotient of
   `GLSymplectic (Fin g) ℝ` by the stabilizer of `i𝟙` onto the Siegel upper half space, whose
   underlying map is `MulAction.ofQuotientStabilizer` (`coe_quotientDiffeomorph`,
@@ -94,18 +109,77 @@ theorem isClosed_stabilizer (Z : SiegelUpperHalfSpace g) :
       (I' := 𝓘(ℝ, 𝒮 g)) (n := ∞) Z).continuous
 
 variable (g) in
+/-- The dimension `dim Sp(2g, ℝ) - dim U(g)` of the quotient of the real symplectic group by the
+stabilizer of `i𝟙`: the dimension of the model space `Lie.SymplecticGroupModel (Fin g) ℝ` of the
+group, minus that of the Lie algebra of the stabilizer, for the closed-subgroup charts on
+`GLSymplectic (Fin g) ℝ`. Tau Ceti's model space `Subgroup.QuotientModelSpace` of this quotient
+unfolds to `EuclideanSpace ℝ (Fin (quotientDim g))`. -/
+-- Exposed, so that other files can identify Tau Ceti's model space with this one by unfolding.
+@[expose] def quotientDim : ℕ :=
+  letI : T2Space (GLSymplectic (Fin g) ℝ) :=
+    𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).t2Space_of_lieGroup ∞
+  Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) -
+    Module.finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
+      (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
+        (basePoint : SiegelUpperHalfSpace g))).toSubmodule
+
+variable (g) in
+theorem quotientDim_def :
+    letI : T2Space (GLSymplectic (Fin g) ℝ) :=
+      𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).t2Space_of_lieGroup ∞
+    quotientDim g =
+      Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) -
+        Module.finrank ℝ
+          (Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
+            (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
+              (basePoint : SiegelUpperHalfSpace g))).toSubmodule :=
+  (rfl)
+
+variable (g) in
+/-- The dimensions of `Sp(2g, ℝ)/U(g)` and of the Lie algebra of the stabilizer of `i𝟙` add up to
+the dimension of the model space of the real symplectic group. -/
+theorem quotientDim_add_finrank_lieSubalgebraOfSubgroup :
+    letI : T2Space (GLSymplectic (Fin g) ℝ) :=
+      𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).t2Space_of_lieGroup ∞
+    quotientDim g +
+        Module.finrank ℝ
+          (Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
+            (MulAction.stabilizer (GLSymplectic (Fin g) ℝ)
+              (basePoint : SiegelUpperHalfSpace g))).toSubmodule =
+      Module.finrank ℝ (Lie.SymplecticGroupModel (Fin g) ℝ) := by
+  have h := Subgroup.finrank_quotientModelSpace_add_finrank_lieSubalgebraOfSubgroup
+    𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+    (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
+    (isClosed_stabilizer basePoint)
+  rwa [finrank_euclideanSpace_fin] at h
+
+/-- Tau Ceti's charts on the quotient of the real symplectic group by the stabilizer of `i𝟙`
+(`Subgroup.quotientChartedSpaceOfIsClosed`), with their model space written as
+`EuclideanSpace ℝ (Fin (quotientDim g))`. -/
+instance instChartedSpaceQuotient :
+    ChartedSpace (EuclideanSpace ℝ (Fin (quotientDim g)))
+      (GLSymplectic (Fin g) ℝ ⧸
+        MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g)) :=
+  Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+    (isClosed_stabilizer basePoint)
+
+/-- The quotient of the real symplectic group by the stabilizer of `i𝟙` is a smooth manifold for
+Tau Ceti's charts (`Subgroup.isManifold_quotientOfIsClosed`). -/
+instance isManifold_quotient :
+    IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim g))) ∞
+      (GLSymplectic (Fin g) ℝ ⧸
+        MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g)) :=
+  Subgroup.isManifold_quotientOfIsClosed (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
+    (isClosed_stabilizer basePoint)
+
+variable (g) in
 /-- **The Siegel upper half space is diffeomorphic to `Sp(2g, ℝ)/U(g)`.** The orbit map
 `Ψ ↦ Ψ • i𝟙` induces a smooth diffeomorphism from the quotient of `GLSymplectic (Fin g) ℝ` by
 the stabilizer of `i𝟙`, with Tau Ceti's smooth structure on the quotient of a Lie group by a
 closed subgroup, onto the Siegel upper half space, with its real manifold structure modelled on
 the complex symmetric matrices. Its underlying map is `MulAction.ofQuotientStabilizer`. -/
 def quotientDiffeomorph :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-      (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
-    Diffeomorph
-      𝓘(ℝ, Subgroup.QuotientModelSpace 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-        (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g)))
-      𝓘(ℝ, 𝒮 g)
+    Diffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim g))) 𝓘(ℝ, 𝒮 g)
       (GLSymplectic (Fin g) ℝ ⧸
         MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
       (SiegelUpperHalfSpace g) ∞ :=
@@ -116,21 +190,15 @@ def quotientDiffeomorph :
 `Ψ` to `Ψ • i𝟙`. -/
 @[simp]
 theorem quotientDiffeomorph_mk (Ψ : GLSymplectic (Fin g) ℝ) :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-      (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
     quotientDiffeomorph g (QuotientGroup.mk Ψ) = Ψ • basePoint :=
   quotientStabilizerDiffeomorphOfSigmaCompact_mk _ Ψ
 
 /-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space is the map
 `MulAction.ofQuotientStabilizer` induced by the orbit map of `i𝟙`. -/
 theorem coe_quotientDiffeomorph :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-      (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
     ⇑(quotientDiffeomorph g) =
       MulAction.ofQuotientStabilizer (GLSymplectic (Fin g) ℝ)
         (basePoint : SiegelUpperHalfSpace g) :=
-  letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
-    (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))
   funext fun q ↦ QuotientGroup.induction_on q fun Ψ ↦
     (quotientDiffeomorph_mk Ψ).trans (MulAction.ofQuotientStabilizer_mk _ _ Ψ).symm
 
