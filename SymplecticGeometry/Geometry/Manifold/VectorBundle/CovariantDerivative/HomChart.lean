@@ -56,6 +56,8 @@ That lemma needs `B` to be differentiable as a section of the hom bundle. This f
 differentiability of its reading `g` in `ê`
 (`PartialDiffeomorph.mdifferentiableAt_hom_of_differentiableAt_arrowCongr`): near `y`, the
 reading of `B` in `Φ̂` is `G(y')⁻¹ ∘ g y' ∘ K(y')⁻¹`.
+`CovariantDerivative.isConnectionFieldAt_hom_arrowCongr` restates this reading with the
+predicate `CovariantDerivative.IsConnectionFieldAt`, the form that the chart theorems take.
 
 The third result, `CovariantDerivative.iteratedCovariantDerivative_hom_chart_symm_apply`, puts
 the two together for smooth connections. It applies
@@ -336,6 +338,36 @@ theorem arrowCongr_hom_mfderiv_symm_apply
     fderiv_clm_apply hgy (differentiableAt_const w)]
   simp [add_sub_assoc]
 
+/-- **The connection field of `TM →L V` in the family `B ↦ e ∘ B ∘ dψ⁻¹`.** Under the
+hypotheses of `CovariantDerivative.arrowCongr_hom_mfderiv_symm_apply`, the connection
+`covT.hom cov` on `x ↦ T_xM →L V_x` has the connection field
+`Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)` at `y` in the family
+`ê y' = (D y').symm.arrowCongr (e y')`, in the sense of
+`CovariantDerivative.IsConnectionFieldAt`. -/
+theorem isConnectionFieldAt_hom_arrowCongr
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y))
+    (hD : ∀ y ∈ U, (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y)
+    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
+    {A : E' → E' →L[ℝ] F →L[ℝ] F} {y : E'} (hy : y ∈ U)
+    (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] (hyΦ : ψ.symm y ∈ Φ.baseSet)
+    (hG : DifferentiableAt ℝ
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
+    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
+      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
+      DifferentiableAt ℝ w y → ∀ v : E',
+      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
+        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y) :
+    IsConnectionFieldAt (covT.hom cov) ψ U
+      (fun y' ↦ ((D y').symm.arrowCongr (e y') :
+        (TangentSpace I (ψ.symm y') →L[ℝ] V (ψ.symm y')) →L[ℝ] E' →L[ℝ] F))
+      (fun y' ↦ (compL ℝ E' F F).comp (A y') - (compL ℝ E' E' F).flip.comp (Γ y')) y := by
+  refine isConnectionFieldAt_iff.2 fun τ h hτ hhy w ↦ ?_
+  simp only [ContinuousLinearEquiv.coe_coe] at hτ ⊢
+  rw [arrowCongr_hom_mfderiv_symm_apply ψ hn hU hUψ D hD e hy Φ hyΦ hG hcovT hcov hτ hhy w]
+  simp
+
 omit [ContMDiffVectorBundle 1 F V I] in
 /-- **Iterated covariant derivatives of sections of `TM →L V` read in a chart and in the family
 `B ↦ e ∘ B ∘ dψ⁻¹`.** Let `covT` and `cov` be smooth connections on the tangent bundle of a
@@ -423,16 +455,14 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
       (fun y ↦ ((D y).symm.arrowCongr (e y) :
         (TangentSpace I (ψ.symm y) →L[ℝ] V (ψ.symm y)) →L[ℝ] E' →L[ℝ] F))
       (fun y ↦ (compL ℝ E' F F).comp (A y) - (compL ℝ E' E' F).flip.comp (Γ y)) y := by
-    refine fun y hy ↦ isConnectionFieldAt_iff.2 fun τ h hτ hhy w ↦ ?_
+    intro y hy
     have hGy : DifferentiableAt ℝ
         (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y :=
       (hG₀.contDiffAt (Filter.inter_mem (hU₀.mem_nhds hy) (Filter.mem_of_superset
         ((ψ.isOpen_inter_preimage_symm Φ.open_baseSet).mem_nhds ⟨hy.2.1, hy.2.2.2⟩)
         inter_subset_right))).differentiableAt (by simp)
-    simp only [ContinuousLinearEquiv.coe_coe] at hτ ⊢
-    rw [arrowCongr_hom_mfderiv_symm_apply ψ hn2 hU₀ hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e hy Φ
-      hy.2.2.2 hGy (hcovT₀ y hy) ((hcov y hy.1).of_mem_nhds (hU₀.mem_nhds hy)) hτ hhy w]
-    simp
+    exact isConnectionFieldAt_hom_arrowCongr ψ hn2 hU₀ hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e hy
+      Φ hy.2.2.2 hGy (hcovT₀ y hy) ((hcov y hy.1).of_mem_nhds (hU₀.mem_nhds hy))
   have : ContMDiffVectorBundle 1 F V I := .of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   have : ContMDiffVectorBundle (∞ + 1) (E →L[ℝ] F) (fun x ↦ TangentSpace I x →L[ℝ] V x) I :=
     .of_le (n := ∞) (le_of_eq (by norm_cast))
