@@ -622,7 +622,9 @@ theorem contDiffOn_fibreEquiv_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ}
         (((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv :
             PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ) ∘L
           (trivializationAt (𝕃 k) (PowerBundle P k) p).symmL ℝ ((D.chart k x).symm y))
-      (ball 0 (ρ₀ * √k) ∩ (D.chart k x).symm ⁻¹' (trivializationAt Circle P p).baseSet) := by
+      (ball 0 (ρ₀ * √k) ∩
+        (D.chart k x).symm ⁻¹' (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet) := by
+  rw [AssociatedBundle.baseSet_trivializationAt]
   refine ((D.contDiffOn_trivializationFrameChange hk x p).smul
     (contDiffOn_const (c := (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ)) :
       𝕃 k →L[ℝ] ℂ)))).congr
