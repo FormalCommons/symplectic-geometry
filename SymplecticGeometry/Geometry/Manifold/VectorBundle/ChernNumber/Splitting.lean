@@ -107,6 +107,10 @@ defined on all of `Σ₁`, and the last as `P'` is defined on all of `Σ₂`
 (`TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici`, from the
 argument principle for the trivial line bundle,
 `TauCeti.HomologicalOrientation.sublevelBoundaryDegree_eq_zero_of_extend_Ici`).
+When the orientation of `M` is smooth, the comparison with `{g ≤ 0}` as a smooth surface with
+boundary and the sum over boundary loops on such a surface turn this into the sum of the Maslov
+indices of `Ψ` along loops that run positively around the components of `g⁻¹(0)`
+(`SymplecticGeometry.Bundle.symplecticChernNumber_eq_sum_maslovIndex`).
 
 ## Main definitions
 
@@ -165,6 +169,10 @@ argument principle for the trivial line bundle,
 * `SymplecticGeometry.Bundle.symplecticChernNumber_eq_boundaryMaslovIndex`: the first Chern number
   of a symplectic bundle with symplectic frames over the two sides of a splitting is the boundary
   Maslov index of the transition.
+* `SymplecticGeometry.Bundle.symplecticChernNumber_eq_sum_maslovIndex`: for a smooth orientation
+  of the surface, the same number adds up the Maslov indices of the transition along loops
+  that run once around the components of `g⁻¹(0)` in the direction of the boundary orientation of
+  `{g ≤ 0}`.
 
 ## References
 
@@ -781,6 +789,59 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     ContinuousMap.inv_apply, ContinuousMap.coe_mk]
   exact J.toContinuousComplexStructure.maslovPhase_inv_mul_mul_eq_normalizedDet (hΘ₁Φ z)
     (hΘ₂Φ ⟨_, hz⟩) (hΨ z)
+
+variable (G) in
+/-- **The splitting formula as a sum over boundary loops.** Let `M` be a closed smooth surface
+with a smooth orientation `o`, and `g : M → ℝ` smooth with regular value `0`, splitting `M` into
+`Σ₁ = {g ≤ 0}` and `Σ₂ = {g ≥ 0}`. Let `σ` be a two-form on a smooth vector bundle `V` over `M`,
+`Φ₁`, `Φ₂` symplectic frames of `V` over `Σ₁` and over `Σ₂`, and `Ψ` a continuous map from the
+boundary of `Σ₁` to the symplectic group with `Φ₂ = Φ₁ ∘ Ψ` there, as in
+`symplecticChernNumber_eq_boundaryMaslovIndex`. Give `Σ₁` Tau Ceti's structure of a smooth
+surface with boundary, oriented by `o.scalarRegularSublevel`, and let `φ i : Circle → ∂Σ₁` be
+finitely many open embeddings with pairwise disjoint ranges that cover `∂Σ₁`, each preserving
+orientation from `circleOrientation` to the boundary orientation of `Σ₁`: the loops `φ i` run
+once around the components of `g⁻¹(0)` in the direction that `Σ₁` induces. Then the first Chern
+number of `(V, σ)`, for the homological orientation of `o`, is `∑ i, maslovIndex γᵢ`, where `γᵢ`
+is the loop `t ↦ Ψ (φ i (exp (2πit)))`.
+
+Such loops exist (`TauCeti.exists_circle_parametrization_boundary_isOrientationPreservingAt`).
+
+Milestone: *First Chern number of symplectic vector bundles over surfaces*. -/
+theorem symplecticChernNumber_eq_sum_maslovIndex
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)]
+    (o : Manifold.Orientation 𝓘(ℝ, EM) M (Fin 2)) (hn : finrank ℝ EM = 2)
+    (hg : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, EM) 𝓘(ℝ) g 0)
+    {Φ₁ : ∀ x : {x | g x ≤ 0}, StdSpace κ ≃L[ℝ] V x}
+    (hΦ₁ : Continuous fun q : {x | g x ≤ 0} × StdSpace κ ↦
+      TotalSpace.mk' F (q.1 : M) (Φ₁ q.1 q.2))
+    (hΦ₁σ : ∀ (x : {x | g x ≤ 0}) v w, σ.bilinFormAt x (Φ₁ x v) (Φ₁ x w) = stdForm κ v w)
+    {Φ₂ : ∀ x : g ⁻¹' Ici 0, StdSpace κ ≃L[ℝ] V x}
+    (hΦ₂ : Continuous fun q : g ⁻¹' Ici 0 × StdSpace κ ↦
+      TotalSpace.mk' F (q.1 : M) (Φ₂ q.1 q.2))
+    (hΦ₂σ : ∀ (x : g ⁻¹' Ici 0) v w, σ.bilinFormAt x (Φ₂ x v) (Φ₂ x w) = stdForm κ v w)
+    (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ))
+    (hΨ : ∀ (z : ↥(hg.continuous.sublevelBoundary 0)) v,
+      Φ₂ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩ v =
+      Φ₁ z (toEuclideanLin (Ψ z : GL (κ ⊕ κ) ℝ) v))
+    {ι : Type*} [Fintype ι] :
+    letI := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
+    haveI := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
+    ∀ φ : ι → C(Circle, (𝓡∂ 2).boundary {x | g x ≤ 0}), (∀ i, IsOpenEmbedding (φ i)) →
+      (∀ i z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation
+        (boundaryOrientation (o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn)) (φ i) z) →
+      (Pairwise fun i k ↦ Disjoint (range (φ i)) (range (φ k))) →
+      (∀ z, ∃ i, z ∈ range (φ i)) →
+      symplecticChernNumber (o.toHomologicalOrientation hn) hn G σ =
+        ∑ i, maslovIndex ((Ψ.comp (.inclusion
+          (boundary_scalarRegularSublevel_eq_sublevelBoundary h0 hn (by simp) hg).subset)).comp
+            (φ i)).toBasedLoop := by
+  let := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
+  have := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
+  have := hg.continuous.compactSpace_setOf_le 0
+  intro φ hφ hφo hdisj hcover
+  rw [symplecticChernNumber_eq_boundaryMaslovIndex G _ hn hg h0 hΦ₁ hΦ₁σ hΦ₂ hΦ₂σ Ψ hΨ,
+    Manifold.Orientation.sublevelBoundaryMaslovIndex_toHomologicalOrientation]
+  exact Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum _ φ hφ hφo hdisj hcover _
 
 end Symplectic
 
