@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
 /-!
@@ -100,8 +101,7 @@ theorem mextDeriv_prod_apply_of_mlieBracket_eq_zero {n : ℕ}
     Manifold.mdifferentiableAt_prodVectorField (p := (p, x))
       ((contMDiff_tangentBundle_mk_const _).mdifferentiableAt one_ne_zero) (hW i)
   have hVV (i j : Fin (n + 1)) : mlieBracket (𝓘(ℝ, P).prod I) (V i) (V j) (p, x) = 0 := by
-    have : IsManifold I (minSmoothness ℝ 2) M := by
-      rw [minSmoothness_of_isRCLikeNormedField]; infer_instance
+    have : IsManifold I (minSmoothness ℝ 2) M := IsManifold.minSmoothness_of_isRCLikeNormedField
     rw [hVdef, Manifold.mlieBracket_prodVectorField (p := (p, x))
       ((contMDiff_tangentBundle_mk_const _).mdifferentiableAt one_ne_zero)
       ((contMDiff_tangentBundle_mk_const _).mdifferentiableAt one_ne_zero) (hW i) (hW j),
