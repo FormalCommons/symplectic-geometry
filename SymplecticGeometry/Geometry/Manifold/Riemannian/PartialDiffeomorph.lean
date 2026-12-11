@@ -21,17 +21,19 @@ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set
 
-Let `M` be a manifold whose tangent spaces carry a Riemannian metric, and let
-`ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n`, `n ≠ 0`, be a chart onto an open subset of a real
-normed space `E`. Reading the inner product of the tangent space at `ψ.symm y` through the
-differential of `ψ.symm` gives a bilinear form `PartialDiffeomorph.gramInChart ψ y` on `E`, the
-metric in the chart. Its Gram matrix in a basis is positive definite on `ψ.target`, and for
-`n = ∞`, a finite-dimensional `E` and a smooth metric it is smooth there.
+Let `M` be a manifold, modelled on `E`, whose tangent spaces carry a Riemannian metric, and let
+`ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n`, `n ≠ 0`, be a chart onto an open subset of a real
+normed space `F`. Reading the inner product of the tangent space at `ψ.symm y` through the
+differential of `ψ.symm` gives a bilinear form `PartialDiffeomorph.gramInChart ψ y` on `F`, the
+metric in the chart. On `ψ.target` it is positive definite, so nondegenerate, and reading it
+through `dψ` gives back the metric of `M`. For a finite-dimensional `F`, a `C^m` metric and
+`m + 1 ≤ n` it is `C^m` there.
 
-When `E` is finite-dimensional and the metric is continuous, on a compact set `K ⊆ ψ.target` the
-differential of `ψ.symm` is bounded above and below for the Riemannian norm on the tangent spaces
-of `M`, and the Riemannian Jacobian of `ψ.symm` is bounded above and away from zero. These are
-the estimates that compare integrals over `M` with integrals in a chart. On a compact subset of
+For a chart onto an open subset of `E` itself, when `E` is finite-dimensional and the metric is
+continuous, on a compact set `K ⊆ ψ.target` the differential of `ψ.symm` is bounded above and
+below for the Riemannian norm on the tangent spaces of `M`, and the Riemannian Jacobian of
+`ψ.symm` is bounded above and away from zero. These are the estimates
+that compare integrals over `M` with integrals in a chart. On a compact subset of
 `ψ.source`, the differential of `ψ` is bounded above and below too: both bounds follow from those
 for `ψ.symm` on the image of the set, since the two differentials are mutually inverse. The upper
 bound for `ψ` also bounds the differential of a function on `E` pulled back by `ψ` and extended by
@@ -47,7 +49,7 @@ injective (`TauCeti.riemannianJacobian_pos`), continuous
 
 ## Main definitions
 
-* `PartialDiffeomorph.gramInChart ψ y`: the bilinear form on `E` that is the metric at `ψ.symm y`
+* `PartialDiffeomorph.gramInChart ψ y`: the bilinear form on `F` that is the metric at `ψ.symm y`
   read through the differential of `ψ.symm`.
 
 ## Main results
@@ -55,20 +57,18 @@ injective (`TauCeti.riemannianJacobian_pos`), continuous
 * `PartialDiffeomorph.posDef_gramInChart` and `PartialDiffeomorph.gramInChart_apply_self_pos`: on
   `ψ.target`, the Gram matrix of the metric in the chart in a basis is positive definite, and the
   metric in the chart is positive on nonzero vectors.
-* `PartialDiffeomorph.contDiffOn_gramInChart`: the metric in the chart is smooth on `ψ.target`,
-  and so are the entries of the inverse of its Gram matrix in a basis
-  (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`).
+* `PartialDiffeomorph.nondegenerate_gramInChart`: on `ψ.target`, the metric in the chart is
+  nondegenerate.
+* `PartialDiffeomorph.gramInChart_apply_mfderiv_apply`: the metric in the chart at `ψ x`, read
+  through `dψ`, is the inner product of the tangent space at `x`.
+* `PartialDiffeomorph.contDiffOn_gramInChart`: the metric in the chart is `C^m` on `ψ.target`
+  for a `C^m` metric and `m + 1 ≤ n`; for a smooth metric and `n = ∞`, so are the entries of
+  the inverse of its Gram matrix in a basis (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`).
 * `PartialDiffeomorph.gramInChart_trans_apply`: how the metric in the chart changes when the chart
-  is followed by a partial diffeomorphism of `E`.
+  is followed by a partial diffeomorphism of `F`.
 * `PartialDiffeomorph.gramInChart_extChartPartialDiffeomorph`: for the atlas chart at `x`, its
   matrix in the basis `finBasis ℝ E` is Tau Ceti's chart Gram matrix
   `Riemannian.Tensor.chartGramMatrix`.
-* `PartialDiffeomorph.inner_eq_apply_mfderiv`,
-  `PartialDiffeomorph.nondegenerate_of_inner_mfderiv_symm` and
-  `PartialDiffeomorph.differentiableAt_of_inner_mfderiv_symm`: for `ψ` onto an open subset of
-  another space `F`, a form on `F` that is the metric read through `dψ⁻¹` gives back the metric
-  through `dψ`, is nondegenerate, and, as a field near a point, is differentiable for a `C¹`
-  metric and `2 ≤ n`.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`: two-sided bounds for the
   differential of `ψ.symm` on a compact subset of `ψ.target`.
 * `PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`: the differential of `ψ` is bounded on
@@ -117,39 +117,40 @@ section Metric
 
 open Bundle
 
-variable (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n)
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n)
 
 /-- The metric in the chart `ψ`: at `y`, the inner product of the tangent space at `ψ.symm y`,
-read on `E` through the differential of `ψ.symm`. -/
-def gramInChart (y : E) : E →L[ℝ] E →L[ℝ] ℝ :=
-  (ContinuousLinearMap.precomp ℝ (mfderiv 𝓘(ℝ, E) I ψ.symm y)).comp
-    ((innerSL ℝ (E := TangentSpace I (ψ.symm y))).comp (mfderiv 𝓘(ℝ, E) I ψ.symm y))
+read on `F` through the differential of `ψ.symm`. -/
+def gramInChart (y : F) : F →L[ℝ] F →L[ℝ] ℝ :=
+  (ContinuousLinearMap.precomp ℝ (mfderiv 𝓘(ℝ, F) I ψ.symm y)).comp
+    ((innerSL ℝ (E := TangentSpace I (ψ.symm y))).comp (mfderiv 𝓘(ℝ, F) I ψ.symm y))
 
-theorem gramInChart_apply (y v w : E) :
-    gramInChart ψ y v w = ⟪mfderiv 𝓘(ℝ, E) I ψ.symm y v, mfderiv 𝓘(ℝ, E) I ψ.symm y w⟫ :=
+theorem gramInChart_apply (y v w : F) :
+    gramInChart ψ y v w = ⟪mfderiv 𝓘(ℝ, F) I ψ.symm y v, mfderiv 𝓘(ℝ, F) I ψ.symm y w⟫ :=
   (rfl)
 
 /-- The metric in a chart is symmetric. -/
-theorem gramInChart_comm (y v w : E) : gramInChart ψ y v w = gramInChart ψ y w v := by
+theorem gramInChart_comm (y v w : F) : gramInChart ψ y v w = gramInChart ψ y w v := by
   rw [gramInChart_apply, gramInChart_apply, real_inner_comm]
 
-/-- On the target of the chart, the Gram matrix of the metric in a basis of `E` is positive
+/-- On the target of the chart, the Gram matrix of the metric in a basis of `F` is positive
 definite. -/
-theorem posDef_gramInChart (hn : n ≠ 0) {ι : Type*} [Finite ι] (b : Basis ι ℝ E) {y : E}
+theorem posDef_gramInChart (hn : n ≠ 0) {ι : Type*} [Finite ι] (b : Basis ι ℝ F) {y : F}
     (hy : y ∈ ψ.target) : (Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j)).PosDef := by
   have := Fintype.ofFinite ι
   set x := ψ.symm y
-  have hcomp : (ContinuousLinearMap.toLinearMap (mfderiv I 𝓘(ℝ, E) ψ x) :
-      TangentSpace I x →ₗ[ℝ] E) ∘ (fun i ↦ mfderiv 𝓘(ℝ, E) I ψ.symm y (b i)) = b :=
+  have hcomp : (ContinuousLinearMap.toLinearMap (mfderiv I 𝓘(ℝ, F) ψ x) :
+      TangentSpace I x →ₗ[ℝ] F) ∘ (fun i ↦ mfderiv 𝓘(ℝ, F) I ψ.symm y (b i)) = b :=
     funext fun i ↦ ψ.mfderiv_apply_mfderiv_symm_apply hn hy (b i)
-  have hli : LinearIndependent ℝ (fun i ↦ mfderiv 𝓘(ℝ, E) I ψ.symm y (b i)) :=
+  have hli : LinearIndependent ℝ (fun i ↦ mfderiv 𝓘(ℝ, F) I ψ.symm y (b i)) :=
     LinearIndependent.of_comp _ (by rw [hcomp]; exact b.linearIndependent)
   convert Matrix.posDef_gram_of_linearIndependent hli using 1
   ext i j
   rw [Matrix.gram_apply, Matrix.of_apply, gramInChart_apply]
 
 /-- On the target of the chart, the metric in the chart is positive on nonzero vectors. -/
-theorem gramInChart_apply_self_pos (hn : n ≠ 0) {y : E} (hy : y ∈ ψ.target) {v : E} (hv : v ≠ 0) :
+theorem gramInChart_apply_self_pos (hn : n ≠ 0) {y : F} (hy : y ∈ ψ.target) {v : F} (hv : v ≠ 0) :
     0 < gramInChart ψ y v v := by
   rw [gramInChart_apply]
   refine real_inner_self_pos.2 fun h0 ↦ hv ?_
@@ -157,15 +158,30 @@ theorem gramInChart_apply_self_pos (hn : n ≠ 0) {y : E} (hy : y ∈ ψ.target)
   rw [h0, map_zero] at h
   exact h.symm
 
-/-- **The metric under a change of coordinates.** If `Θ` is a partial diffeomorphism of `E`, the
+/-- On the target of the chart, the metric in the chart is nondegenerate. -/
+theorem nondegenerate_gramInChart (hn : n ≠ 0) {y : F} (hy : y ∈ ψ.target) :
+    (gramInChart ψ y).toBilinForm.Nondegenerate :=
+  LinearMap.BilinForm.nondegenerate_of_anisotropic _
+    ((LinearMap.BilinForm.anisotropic_toQuadraticMap_iff _).2 fun _ hv ↦
+      not_not.1 fun h0 ↦ (ψ.gramInChart_apply_self_pos hn hy h0).ne' hv)
+
+/-- At a point `x` of the source of `ψ`, `n ≠ 0`, the metric in the chart at `ψ x`, evaluated on
+the images under `dψ` of two tangent vectors at `x`, is their inner product. -/
+theorem gramInChart_apply_mfderiv_apply (hn : n ≠ 0) {x : M} (hx : x ∈ ψ.source)
+    (a c : TangentSpace I x) :
+    gramInChart ψ (ψ x) (mfderiv I 𝓘(ℝ, F) ψ x a) (mfderiv I 𝓘(ℝ, F) ψ x c) = ⟪a, c⟫ :=
+  (inner_tangentSpace_congr (ψ.left_inv hx).symm (ψ.mfderiv_symm_apply_mfderiv_apply hn hx a).symm
+    (ψ.mfderiv_symm_apply_mfderiv_apply hn hx c).symm).symm
+
+/-- **The metric under a change of coordinates.** If `Θ` is a partial diffeomorphism of `F`, the
 metric in the chart `ψ.trans Θ` at `w`, evaluated on the images under the derivative of `Θ` of
 two vectors, is the metric in the chart `ψ` at `Θ.symm w` evaluated on those vectors. -/
-theorem gramInChart_trans_apply (hn : n ≠ 0) (Θ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) E E n)
-    {w : E} (hw : w ∈ Θ.target) (hψ : Θ.symm w ∈ ψ.target) (u v : E) :
+theorem gramInChart_trans_apply (hn : n ≠ 0) (Θ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, F) F F n)
+    {w : F} (hw : w ∈ Θ.target) (hψ : Θ.symm w ∈ ψ.target) (u v : F) :
     gramInChart (ψ.trans Θ) w (fderiv ℝ Θ (Θ.symm w) u) (fderiv ℝ Θ (Θ.symm w) v) =
       gramInChart ψ (Θ.symm w) u v := by
-  have key (a : E) : mfderiv 𝓘(ℝ, E) I (ψ.trans Θ).symm w (fderiv ℝ Θ (Θ.symm w) a) =
-      mfderiv 𝓘(ℝ, E) I ψ.symm (Θ.symm w) a := by
+  have key (a : F) : mfderiv 𝓘(ℝ, F) I (ψ.trans Θ).symm w (fderiv ℝ Θ (Θ.symm w) a) =
+      mfderiv 𝓘(ℝ, F) I ψ.symm (Θ.symm w) a := by
     have h := Θ.mfderiv_symm_trans_apply_mfderiv_apply ψ.symm hn (Θ.map_target hw) hψ a
     rw [Θ.right_inv hw, mfderiv_eq_fderiv] at h
     rw [coe_trans_symm, ← coe_trans]
@@ -179,24 +195,29 @@ end Metric
 
 section Smooth
 
-variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞)
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  [IsManifold I 1 M]
 
-/-- The metric in a chart is smooth on the target of the chart. -/
-theorem contDiffOn_gramInChart
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
-    ContDiffOn ℝ ∞ (gramInChart ψ) ψ.target := by
+/-- For a `C^m` metric and a `C^n` partial diffeomorphism `ψ` with `m + 1 ≤ n`, the metric in the
+chart `ψ` is `C^m` on the target of the chart. -/
+theorem contDiffOn_gramInChart {m : ℕ∞ω}
+    [IsContMDiffRiemannianBundle I m E (fun x : M ↦ TangentSpace I x)]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n) (hmn : m + 1 ≤ n) :
+    ContDiffOn ℝ m (gramInChart ψ) ψ.target := by
   refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
-  exact ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv (by simp) ψ.open_target v w
+  exact ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv hmn ψ.open_target v w
 
-/-- The entries of the inverse of the Gram matrix of a basis `b` of `E` for the metric in a chart
-are smooth on the target of the chart. -/
+/-- For a smooth metric and a smooth partial diffeomorphism `ψ`, the entries of the inverse of
+the Gram matrix of a basis `b` of `F` for the metric in the chart `ψ` are smooth on the target of
+the chart. -/
 theorem contDiffOn_inv_gramInChart_apply
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (b : Basis ι ℝ E) (i j : ι) :
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞) {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℝ F) (i j : ι) :
     ContDiffOn ℝ ∞ (fun y ↦ (Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j))⁻¹ i j)
       ψ.target :=
-  ContDiffOn.matrix_inv_apply (fun i j ↦
-      contDiffOn_clm_apply.1 (contDiffOn_clm_apply.1 (contDiffOn_gramInChart ψ) (b i)) (b j))
+  ContDiffOn.matrix_inv_apply (fun i j ↦ contDiffOn_clm_apply.1
+      (contDiffOn_clm_apply.1 (ψ.contDiffOn_gramInChart (by simp)) (b i)) (b j))
     (fun _ hy ↦ (ψ.posDef_gramInChart (by simp) b hy).det_pos.ne') i j
 
 end Smooth
@@ -220,56 +241,6 @@ theorem gramInChart_extChartPartialDiffeomorph [FiniteDimensional ℝ E] [IsMani
       (Riemannian.Tensor.mfderivWithin_extChartAt_symm_finBasis_reindex_eq_chartLocalFrame
         (I := I) (Equiv.refl _) x hyt c).symm
   rw [gramInChart_apply, Riemannian.Tensor.chartGramMatrix_apply, hframe, hframe, hsymm]
-
-/-! ### The metric read through a partial diffeomorphism into another space -/
-
-section ReadThrough
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  (ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F n)
-
-/-- If a bilinear form `B` on `F` is the metric at `ψ⁻¹ (ψ x)` read through the differential of
-`ψ.symm`, for a point `x` of the source of `ψ`, `n ≠ 0`, then the metric at `x` is `B` read
-through `dψ`: `⟪a, c⟫ = B (dψ a) (dψ c)`. -/
-theorem inner_eq_apply_mfderiv (hn : n ≠ 0) {B : F →L[ℝ] F →L[ℝ] ℝ} {x : M} (hx : x ∈ ψ.source)
-    (hB : ∀ u v : F,
-      ⟪mfderiv 𝓘(ℝ, F) I ψ.symm (ψ x) u, mfderiv 𝓘(ℝ, F) I ψ.symm (ψ x) v⟫ = B u v)
-    (a c : TangentSpace I x) :
-    ⟪a, c⟫ = B (mfderiv I 𝓘(ℝ, F) ψ x a) (mfderiv I 𝓘(ℝ, F) ψ x c) :=
-  (inner_tangentSpace_congr (ψ.left_inv hx).symm (ψ.mfderiv_symm_apply_mfderiv_apply hn hx a).symm
-    (ψ.mfderiv_symm_apply_mfderiv_apply hn hx c).symm).trans (hB _ _)
-
-/-- A bilinear form `B` on `F` that is the metric at `ψ⁻¹ z` read through the differential of
-`ψ.symm`, at a point `z` of the target of `ψ`, `n ≠ 0`, is nondegenerate. -/
-theorem nondegenerate_of_inner_mfderiv_symm (hn : n ≠ 0) {B : F →L[ℝ] F →L[ℝ] ℝ} {z : F}
-    (hz : z ∈ ψ.target)
-    (hB : ∀ u v : F, ⟪mfderiv 𝓘(ℝ, F) I ψ.symm z u, mfderiv 𝓘(ℝ, F) I ψ.symm z v⟫ = B u v) :
-    B.toBilinForm.Nondegenerate := by
-  refine LinearMap.BilinForm.nondegenerate_of_anisotropic _
-    ((LinearMap.BilinForm.anisotropic_toQuadraticMap_iff _).2 fun a ha ↦ ?_)
-  rw [ContinuousLinearMap.toBilinForm_apply, ← hB, inner_self_eq_zero] at ha
-  have h := ψ.mfderiv_apply_mfderiv_symm_apply hn hz a
-  rw [ha, map_zero] at h
-  exact h.symm
-
-/-- Let `ψ : M → F` be a `C^n` partial diffeomorphism, `2 ≤ n`, onto an open subset of a
-finite-dimensional real normed space, and the metric of `M` be `C¹`. A field `G` of bilinear forms
-on `F` that is, near a point `z` of the target of `ψ`, the metric read through the differential of
-`ψ.symm` is differentiable at `z`. -/
-theorem differentiableAt_of_inner_mfderiv_symm [FiniteDimensional ℝ F] [IsManifold I 1 M]
-    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] (hn : 2 ≤ n)
-    {G : F → F →L[ℝ] F →L[ℝ] ℝ} {z : F} (hz : z ∈ ψ.target)
-    (hG : ∀ᶠ y in 𝓝 z, ∀ u v : F,
-      ⟪mfderiv 𝓘(ℝ, F) I ψ.symm y u, mfderiv 𝓘(ℝ, F) I ψ.symm y v⟫ = G y u v) :
-    DifferentiableAt ℝ G z := by
-  refine differentiableAt_clm_apply₂.2 fun a c ↦ ?_
-  have h := (ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv (m := 1)
-    (by rw [one_add_one_eq_two]; exact hn) ψ.open_target a c).differentiableOn (by simp) z hz
-  refine (h.differentiableAt (ψ.open_target.mem_nhds hz)).congr_of_eventuallyEq ?_
-  filter_upwards [hG] with y hy
-  exact (hy a c).symm
-
-end ReadThrough
 
 variable [IsManifold I 1 M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
