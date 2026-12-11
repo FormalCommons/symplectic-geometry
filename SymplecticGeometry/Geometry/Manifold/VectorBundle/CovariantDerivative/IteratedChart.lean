@@ -48,8 +48,10 @@ tangent bundle's coordinates, which is only `C^{n-1}`.
 
 The predicate `CovariantDerivative.IsConnectionFieldAt cov ψ U e A y` says that the connection
 `cov` on `V` reads as `d + A` at `y` in a family of fibre maps `e y : V_{ψ⁻¹ y} →L F'` to a
-normed space `F'`, such as those of a trivialization. The file then reads one total covariant
-derivative in `ψ` and `Φ`:
+normed space `F'`, such as those of a trivialization. On the tangent bundle, with the
+differentials `dψ_{ψ⁻¹ y}` as fibre maps, it says that the connection reads as `d + Γ` through
+`dψ⁻¹` (`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`). The file then reads one total
+covariant derivative in `ψ` and `Φ`:
 
 * `CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`: if the
   connections on `TM` and `V` read as `d + Γ` and `d + A` at `z`, then the reading of Tau
@@ -103,7 +105,9 @@ equivalences onto a normed space `F'`, such as the coordinates in a local frame,
 gauge `G y = e y ∘ Φ⁻¹_{ψ⁻¹ y} : F →L F'` against a trivialization `Φ` of the atlas is regular:
 
 * `CovariantDerivative.continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv`: if
-  `cov` reads as `d + A` in `e`, it reads in `Φ` as `d + G⁻¹ (DG + A G)`;
+  `cov` reads as `d + A` in `e`, it reads in `Φ` as `d + G⁻¹ (DG + A G)`, which
+  `CovariantDerivative.IsConnectionFieldAt.continuousLinearMapAt_of_continuousLinearEquiv` states
+  with the predicate;
 * `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`: the
   reading in `e` of the iterated covariant derivative of order `j` of a section whose reading
   `f` is `Cʲ` at `z` is `SymplecticGeometry.iteratedConnectionFDeriv Γ A j f z`.
@@ -299,33 +303,52 @@ theorem IsConnectionFieldAt.apply_eq (h : IsConnectionFieldAt cov ψ U e A y)
 end ConnectionField
 
 omit [FiniteDimensional ℝ E] in
-/-- Let `ψ` be a partial diffeomorphism from `M` onto an open subset of `E'`, `n ≠ 0`, and
-`U ⊆ ψ.target`. If at `z` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
-reading `w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, then on the pullback by `ψ` of
-the constant field `w` it gives the Christoffel term:
+/-- On the tangent bundle, with the differentials `dψ_{ψ⁻¹ y}` as fibre maps to `E'`, the
+predicate `CovariantDerivative.IsConnectionFieldAt` says, at a point `z` of `ψ.target`, that
+`covT` reads as `d + Γ` through `dψ⁻¹_z`: for every vector field `W` whose reading
+`w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`,
+`∇_{dψ⁻¹_z v} W = dψ⁻¹_z (Dw(z)(v) + Γ(z)(v)(w z))`. -/
+theorem isConnectionFieldAt_mfderiv_iff (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : n ≠ 0)
+    {U : Set E'} {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {z : E'} (hz : z ∈ ψ.target) :
+    IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ z ↔
+      ∀ ⦃W : Π x : M, TangentSpace I x⦄ ⦃w : E' → E'⦄,
+        (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
+        DifferentiableAt ℝ w z → ∀ v : E',
+          covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
+            mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z)) := by
+  refine isConnectionFieldAt_iff.trans <| forall₂_congr fun W w ↦ imp_congr_right fun _ ↦
+    imp_congr_right fun _ ↦ forall_congr' fun v ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [← h]
+    exact (ψ.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hz _).symm
+  · rw [h]
+    exact ψ.mfderiv_apply_mfderiv_symm_apply hn hz _
+
+omit [FiniteDimensional ℝ E] in
+/-- Let `ψ` be a partial diffeomorphism from `M` onto an open subset of `E'`, `n ≠ 0`,
+`U ⊆ ψ.target` and `z ∈ ψ.target`. If at `z` the connection `covT` on `TM` reads as `d + Γ` in the
+differentials `dψ_{ψ⁻¹ y}` (`CovariantDerivative.IsConnectionFieldAt`), then on the pullback by
+`ψ` of the constant field `w` it gives the Christoffel term:
 `∇_{dψ⁻¹_z v} (ψ^* w) = dψ⁻¹_z (Γ(z)(v)(w))`. -/
 theorem apply_mpullback_const_mfderiv_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
     (hn : n ≠ 0) {U : Set E'} (hUψ : U ⊆ ψ.target) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {z : E'}
-    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
-      DifferentiableAt ℝ w z → ∀ v : E',
-      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z)))
+    (hz : z ∈ ψ.target)
+    (hcovT : IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ z)
     (v w : E') :
     covT (mpullback I 𝓘(ℝ, E') ψ fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (ψ.symm z)
         (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
       mfderiv 𝓘(ℝ, E') I ψ.symm z (Γ z v w) := by
-  have h := hcovT (w := fun _ ↦ w) (fun y hy ↦ (ψ.mfderiv_apply_mpullback_apply_symm hn
-    (fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (hUψ hy)).symm) (differentiableAt_const _) v
+  have h := (isConnectionFieldAt_mfderiv_iff ψ hn hz).1 hcovT (w := fun _ ↦ w)
+    (fun y hy ↦ (ψ.mfderiv_apply_mpullback_apply_symm hn
+      (fun y ↦ (w : TangentSpace 𝓘(ℝ, E') y)) (hUψ hy)).symm) (differentiableAt_const _) v
   simpa only [fderiv_const_apply, zero_apply, zero_add] using h
 
 /-- **One total covariant derivative read in a chart and a trivialization.** Let `ψ` be a
 partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`, `U ⊆ ψ.target`
 open, `Φ` a trivialization of `V` in its atlas, and `z ∈ U` with `ψ⁻¹ z` in the base set of
-`Φ`. Suppose that at `z` the connection `covT` on `TM` reads as `d + Γ` on vector fields whose
-reading `w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, and the connection `cov` on `V`
-reads as `d + A` on sections whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is
-differentiable at `z`. Then for a section `T` of `Mult^j(TM, V)` whose reading
+`Φ`. Suppose that at `z` the connection `covT` on `TM` reads as `d + Γ` in the differentials
+`dψ_{ψ⁻¹ y}` (`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and the connection `cov` on
+`V` reads as `d + A` in `Φ` (`CovariantDerivative.IsConnectionFieldAt`). Then for a section `T` of
+`Mult^j(TM, V)` whose reading
 `t y = Φ_{ψ⁻¹ y} ∘ T (ψ⁻¹ y) ∘ (dψ⁻¹_y × ⋯ × dψ⁻¹_y)` on `U` is differentiable at `z`,
 
 `Φ (∇T (dψ⁻¹_z u₀, …, dψ⁻¹_z u_j)) = Dt(z)(u₀)(u₁, …, u_j) + A(z)(u₀)(t z (u₁, …, u_j))`
@@ -339,11 +362,7 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
     (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
     {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F} {z : E'} (hz : z ∈ U)
     (hzΦ : ψ.symm z ∈ Φ.baseSet)
-    (hcovT : ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
-      DifferentiableAt ℝ w z → ∀ v : E',
-      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z)))
+    (hcovT : IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ z)
     (hcov : IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) A z)
     {j : ℕ} {T : Π x : M, ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ TangentSpace I x) (V x)}
     {t : E' → ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E') F}
@@ -395,7 +414,7 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
   · -- Each term of the sum is a Christoffel term, from the constant reading of `s k`.
     rw [iteratedConnectionFDeriv.christoffelTerm_apply]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hcovT, hty z hz]
+    rw [apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hzt hcovT, hty z hz]
     congr 2
     funext i
     rcases eq_or_ne i k with rfl | hik
@@ -405,9 +424,9 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
 /-- **Iterated covariant derivatives read in a chart and a trivialization.** Let `ψ` be a
 partial diffeomorphism of class `C²` from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open,
 and `Φ` a trivialization of `V` in its atlas. Suppose that at every point of `U` the connection
-`covT` on `TM` reads as `d + Γ`, in the sense of
-`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`, and that at every
-point `y` of `U` with `ψ⁻¹ y` in the base set of `Φ` the connection `cov` on `V` reads as
+`covT` on `TM` reads as `d + Γ` in the differentials `dψ_{ψ⁻¹ y}`
+(`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and that at every point `y` of `U`
+with `ψ⁻¹ y` in the base set of `Φ` the connection `cov` on `V` reads as
 `d + A` in `Φ` (`CovariantDerivative.IsConnectionFieldAt`). Let `σ` be a
 section of `V` whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is `Cʲ` at `z ∈ U`, with
 `ψ⁻¹ z` in the base set of `Φ`, and suppose that `Γ` and `A` are `C^(j-1)` at `z`. Then the
@@ -420,11 +439,8 @@ theorem continuousLinearMapAt_iteratedCovariantDerivative_symm_apply
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
     {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
-    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
-      DifferentiableAt ℝ w y → ∀ v : E',
-      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcovT : ∀ y ∈ U,
+      IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ y)
     (hcov : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet →
       IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) A y)
     {σ : Π x : M, V x} {f : E' → F}
@@ -472,17 +488,14 @@ theorem continuousLinearMapAt_iteratedCovariantDerivative_symm_apply
 /-- **The Christoffel field of a `C^k` connection, read in a partial diffeomorphism, is `C^k`.**
 Let `covT` be a `C^k` connection on the tangent bundle of `M`, `ψ` a partial diffeomorphism of
 class `C^n`, `k + 2 ≤ n`, from `M` onto an open subset of `E'`, and `U ⊆ ψ.target`. If at
-every point `z ∈ U` the connection reads as `d + Γ` on the vector fields whose reading
-`w y = dψ (W (ψ⁻¹ y))` on `U` is differentiable at `z`, then `Γ` is `C^k` on `U`. Here `M` is
+every point `z ∈ U` the connection reads as `d + Γ` in the differentials `dψ_{ψ⁻¹ y}`
+(`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), then `Γ` is `C^k` on `U`. Here `M` is
 a Hausdorff smooth manifold, `E` is finite-dimensional, and `k` is finite or `∞`. -/
 theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEInfty k]
     [ContMDiffCovariantDerivative covT k] (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
     (hn : k + 2 ≤ n) {U : Set E'} (hUψ : U ⊆ ψ.target) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
-    (hcovT : ∀ z ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y ∈ U, w y = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y) (W (ψ.symm y))) →
-      DifferentiableAt ℝ w z → ∀ v : E',
-      covT W (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm z (fderiv ℝ w z v + Γ z v (w z))) :
+    (hcovT : ∀ z ∈ U,
+      IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ z) :
     ContDiffOn ℝ k Γ U := by
   have hn1 : (1 : WithTop ℕ∞) ≤ n := le_trans (one_le_two.trans le_add_self) hn
   have hn0 : n ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
@@ -513,7 +526,7 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   refine hG.mono hUψ |>.congr fun y hy ↦ ?_
   have hyt := hUψ hy
   -- The reading of `covT` on the constant fields `w` and `v` gives `Γ y v w`.
-  have h := apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ (hcovT y hy) v w
+  have h := apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hyt (hcovT y hy) v w
   rw [← hPy v y hyt] at h
   exact ((mpullback_apply_eq_iff (ψ.symm.isInvertible_mfderiv hn0 hyt) Y _).2 h.symm).symm
 
@@ -584,8 +597,8 @@ trivialization.** Let `covT` and `cov` be `C^k` connections on the tangent bundl
 Hausdorff manifold `M` and on a `C^(k+1)` bundle `V` with finite-dimensional fibre, `ψ` a
 partial diffeomorphism of class `C^(k+2)` from `M` onto an open subset of `E'`, `U ⊆ ψ.target`
 open, and `Φ` a trivialization of `V` in its atlas. Suppose that `covT` reads as `d + Γ` at every
-point of `U`, in the sense of
-`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`, and `cov` as
+point of `U` in the differentials `dψ_{ψ⁻¹ y}`
+(`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and `cov` as
 `d + A` in `Φ` at every point `y` of `U` with `ψ⁻¹ y` in the base set of `Φ`
 (`CovariantDerivative.IsConnectionFieldAt`). Let `σ` be a
 section of `V` whose reading `f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is `Cʲ` at `z ∈ U`, with
@@ -604,11 +617,8 @@ theorem iteratedCovariantDerivative_chart_symm_apply [T2Space M] [FiniteDimensio
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : k + 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ]
     {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
-    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
-      DifferentiableAt ℝ w y → ∀ v : E',
-      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcovT : ∀ y ∈ U,
+      IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ y)
     (hcov : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet →
       IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) A y)
     {σ : Π x : M, V x} {f : E' → F}
@@ -693,6 +703,33 @@ theorem continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv
     ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply,
     Φ.continuousLinearMapAt_symmL hyΦ]
 
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle 1 F V I] in
+/-- **Change of fibre maps.** Let `ψ` be a partial diffeomorphism from `M` onto an open subset of
+`E'`, `U ⊆ E'` open, `Φ` a trivialization of `V` with fibre `F`, and `e y : V_{ψ⁻¹ y} ≃L F'` a
+family of continuous linear equivalences onto a normed space `F'`. Let `y ∈ U ∩ ψ.target` with
+`ψ⁻¹ y` in the base set of `Φ`, such that the gauge `G y' = e y' ∘ Φ⁻¹_{ψ⁻¹ y'} : F →L F'` is
+differentiable at `y`. If `cov` reads as `d + A` at `y` in `e`, then it reads as
+`d + A_Φ` at `y` in `Φ`, with `A_Φ(y')(v) = G(y')⁻¹ ∘ (DG(y')(v) + A(y')(v) ∘ G(y'))`. -/
+theorem IsConnectionFieldAt.continuousLinearMapAt_of_continuousLinearEquiv
+    {ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n} {U : Set E'} (hU : IsOpen U)
+    {Φ : Trivialization F (π F V)} [Φ.IsLinear ℝ] {e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F'}
+    {A : E' → E' →L[ℝ] F' →L[ℝ] F'} {y : E'} (hy : y ∈ U) (hyψ : y ∈ ψ.target)
+    (hyΦ : ψ.symm y ∈ Φ.baseSet)
+    (hG : DifferentiableAt ℝ
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y)
+    (hcov : IsConnectionFieldAt cov ψ U (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F')) A y) :
+    IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y))
+      (fun y' ↦ (compL ℝ F F' F
+        (inverse ((e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')))).comp
+          (fderiv ℝ (fun y'' ↦ (e y'' : V (ψ.symm y'') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y'')) y' +
+            ((compL ℝ F F' F').flip
+              ((e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y'))).comp (A y'))) y := by
+  intro τ g hg hgy v
+  rw [continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv ψ Φ e hyψ hyΦ hG hcov
+    (Filter.eventually_of_mem (hU.mem_nhds hy) hg) hgy v]
+  simp only [comp_apply, add_apply, compL_apply, flip_apply, ContinuousLinearEquiv.coe_coe]
+
 omit [ContMDiffVectorBundle 1 F V I] in
 /-- **Iterated covariant derivatives read in a chart and a family of fibre equivalences.** Let
 `covT` and `cov` be `C^k` connections on the tangent bundle of a smooth Hausdorff manifold `M`
@@ -700,8 +737,8 @@ and on a `C^(k+1)` bundle `V` with finite-dimensional fibre, `ψ` a partial diff
 class `C^(k+2)` from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open, and
 `e y : V_{ψ⁻¹ y} ≃L F'` a family of continuous linear equivalences onto a normed space `F'`, not
 necessarily coming from a trivialization. Suppose that `covT` reads as `d + Γ` at every point
-of `U`, in the sense of
-`CovariantDerivative.continuousLinearMapAt_totalCovariantDerivative_symm_apply`, and `cov` as
+of `U` in the differentials `dψ_{ψ⁻¹ y}`
+(`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and `cov` as
 `d + A` in `e` at every point of `U` (`CovariantDerivative.IsConnectionFieldAt`). Let `Φ` be a
 trivialization of `V` in its atlas, with fibre `F` and with `ψ⁻¹ z` in its base set, for some
 `z ∈ U`, such that the gauge `G y = e y ∘ Φ⁻¹_{ψ⁻¹ y} : F →L F'` is `C^(max j 1)` on the points
@@ -719,11 +756,8 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
     (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : k + 2 ≤ n) {U : Set E'} (hU : IsOpen U)
     (hUψ : U ⊆ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F')
     {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F' →L[ℝ] F'}
-    (hcovT : ∀ y ∈ U, ∀ {W : Π x : M, TangentSpace I x} {w : E' → E'},
-      (∀ y' ∈ U, w y' = mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y') (W (ψ.symm y'))) →
-      DifferentiableAt ℝ w y → ∀ v : E',
-      covT W (ψ.symm y) (mfderiv 𝓘(ℝ, E') I ψ.symm y v) =
-        mfderiv 𝓘(ℝ, E') I ψ.symm y (fderiv ℝ w y v + Γ y v (w y)))
+    (hcovT : ∀ y ∈ U,
+      IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ y)
     (hcov : ∀ y ∈ U, IsConnectionFieldAt cov ψ U (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F')) A y)
     {σ : Π x : M, V x} {f : E' → F'} (hf : ∀ y ∈ U, f y = e y (σ (ψ.symm y)))
     (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] {j : ℕ}
@@ -760,12 +794,9 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
   set AΦ : E' → E' →L[ℝ] F →L[ℝ] F := fun y ↦
     (compL ℝ F F' F (H y)).comp (fderiv ℝ G y + ((compL ℝ F F' F').flip (G y)).comp (A y))
   have hcovΦ : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet →
-      IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) AΦ y := by
-    intro y hy hyΦ τ g hg hgy v
-    rw [continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv ψ Φ e (hUψ hy) hyΦ
-      (hGd y ⟨hy, hyΦ⟩) (hcov y hy) (Filter.eventually_of_mem (hU.mem_nhds hy) hg) hgy v]
-    simp only [AΦ, H, G, comp_apply, add_apply, compL_apply, flip_apply,
-      ContinuousLinearEquiv.coe_coe]
+      IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) AΦ y :=
+    fun y hy hyΦ ↦ (hcov y hy).continuousLinearMapAt_of_continuousLinearEquiv hU hy (hUψ hy) hyΦ
+      (hGd y ⟨hy, hyΦ⟩)
   -- The reading of `σ` in `Φ`, and its relation with `f`.
   set fΦ : E' → F := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))
   have hfeq : f =ᶠ[𝓝 z] fun y ↦ G y (fΦ y) :=
