@@ -41,11 +41,11 @@ trivialization `Φ_T` in the atlas of the tangent bundle. On the base set of `Φ
 (`SymplecticGeometry/Geometry/Manifold/VectorBundle/Tangent/Coordinates.lean`).
 
 The conclusion is a statement about the gauge `E' → (E →L F) →L (E' →L F)`: the model fibre of
-`Φ̂` is `E →L F`, while `ê` takes values in `E' →L F`. So it has the form of the regularity
-hypothesis of
+`Φ̂` is `E →L F`, while `ê` takes values in `E' →L F`. For `𝕜 = ℝ` this is the form of the
+regularity hypothesis `hG` of
 `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`
-for the bundle `TM →L V` only once that theorem allows `e` to take values in a space other than
-the model fibre of `Φ`; as that theorem stands, it applies only when `E' = E`.
+for the bundle `TM →L V`, whose fibre equivalences may take values in any normed space `F'`:
+here `F' := E' →L F`, and no condition relates `E'` to `E`.
 
 The second result, `CovariantDerivative.arrowCongr_hom_mfderiv_symm_apply`, reads in `ê` the
 connection `covT.hom cov` that Tau Ceti's `CovariantDerivative.hom` builds on `x ↦ T_xM →L V_x`
