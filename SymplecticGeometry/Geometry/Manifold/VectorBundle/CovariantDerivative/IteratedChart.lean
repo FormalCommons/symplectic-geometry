@@ -653,7 +653,7 @@ theorem continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv
   -- At `y`, the inverse of the gauge is `Φ ∘ (e y)⁻¹`.
   have h' := congrArg (Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘ (e y).symm) h
   simp only [Function.comp_apply, ContinuousLinearEquiv.symm_apply_apply] at h'
-  rw [h', Φ.inverse_comp_symmL hyΦ]
+  rw [h', inverse_equiv_comp, Φ.inverse_symmL hyΦ]
   simp only [G, add_apply, ContinuousLinearMap.comp_apply, flip_apply, map_add, add_assoc,
     ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply,
     Φ.continuousLinearMapAt_symmL hyΦ]
@@ -714,11 +714,12 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
   -- Over the base set of `Φ`, the gauge is an equivalence, with inverse `Φ ∘ (e y)⁻¹`.
   have hGy : ∀ y (hy : ψ.symm y ∈ Φ.baseSet),
       G y = ((Φ.continuousLinearEquivAt ℝ (ψ.symm y) hy).symm.trans (e y) : F →L[ℝ] F) :=
-    fun y hy ↦ by simp only [G, Φ.comp_symmL_eq hy]
+    fun y hy ↦ by
+      simp only [G, ← Φ.symm_continuousLinearEquivAt_eq' hy, ContinuousLinearEquiv.comp_coe]
   set H : E' → F →L[ℝ] F := fun y ↦ inverse (G y)
   have hHy : ∀ y, ψ.symm y ∈ Φ.baseSet →
       H y = Φ.continuousLinearMapAt ℝ (ψ.symm y) ∘L ((e y).symm : F →L[ℝ] V (ψ.symm y)) :=
-    fun y hy ↦ by simp only [H, G, Φ.inverse_comp_symmL hy]
+    fun y hy ↦ by simp only [H, G, inverse_equiv_comp, Φ.inverse_symmL hy]
   have hGH : ∀ y, ψ.symm y ∈ Φ.baseSet → ∀ w, G y (H y w) = w := fun y hy w ↦ by
     simp only [G, hHy y hy, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       Φ.symmL_continuousLinearMapAt hy, ContinuousLinearEquiv.apply_symm_apply]
