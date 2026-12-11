@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Orientation
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Suspension
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.HalfLine
@@ -58,7 +58,8 @@ boundary at `y` with a generator of the local homology of the depth interval at 
   path classes (`TauCeti.singularHomologyMap_pathPairHom_localHomologyMap`), writes it as the image
   under `c.complCollar` of the local cross product `a × [τ]`
   (`SymplecticGeometry.localHomologyCrossAt`) of the boundary orientation `a` at `z` with the class
-  of a path `τ` of increasing depth through `1 / 2`. This is the hypothesis of
+  of a path `τ` of increasing depth through `1 / 2`, that is, as
+  `TauCeti.IsCollar.collarCrossDepthClass` for the collar `c.complCollar`. This is the hypothesis of
   `TauCeti.IsCollar.localHomologySuccIso_hom_collarCrossDepthClass` for `[S, ∂S]`.
 
 ## Main results
@@ -71,7 +72,7 @@ boundary at `y` with a generator of the local homology of the depth interval at 
   `c.complCollar` of a local cross product with the depth direction, as an image under `c`.
 * `TauCeti.SmoothCollar.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt`: the
   restriction of `[S, ∂S]` to the local homology at `c.complCollar (z, 1 / 2)` is the image under
-  `c.complCollar` of `a × [τ]`.
+  `c.complCollar` of `a × [τ]`, written with `TauCeti.IsCollar.collarCrossDepthClass`.
 
 ## References
 
@@ -238,29 +239,12 @@ theorem singularHomologyMap_complCollar_localHomologyCrossAt (p : ℕ)
     (b : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
       ({Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z} :
         Set ((𝓡∂ (m + 1 + 1)).boundary S)) p) :
-    TopPair.singularHomologyMap
-        (TopPair.ofSubsetMap
-          (X := TopCat.of (↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ) ×
-            Ico (0 : ℝ) 1)) (Y := TopCat.of S)
-          (B := ({(z, CollarModel.half)}ᶜ : Set (_ × Ico (0 : ℝ) 1)))
-          (B' := {c.complCollar (z, CollarModel.half)}ᶜ)
-          (TopCat.ofHom ⟨c.complCollar, c.isCollar_complCollar.isOpenEmbedding.continuous⟩)
-          (fun _ hq h ↦ hq (c.isCollar_complCollar.isOpenEmbedding.injective h)))
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (p + 1)
-        (localHomologyCrossAt z CollarModel.half p 1 (p + 1) rfl
-          (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-              (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
-              (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
-              (T := {z}) (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :))
-              p b ⊗ₜ
-            TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
-                (B := {CollarModel.half}ᶜ) τ
-                (mem_compl_singleton_iff.2
-                  fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
-                (mem_compl_singleton_iff.2
-                  fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
-              (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
-              (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
+    c.isCollar_complCollar.collarCrossDepthClass z p τ h₀ h₁
+        (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+          (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
+          (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
+          (T := {z}) (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :))
+          p b) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨c, c.continuous⟩
         (T := {c.complCollar (z, CollarModel.half)})
         (fun q hq ↦ by
@@ -277,6 +261,7 @@ theorem singularHomologyMap_complCollar_localHomologyCrossAt (p : ℕ)
               (fun h ↦ h₁.ne' ((congrArg Subtype.val
                 ((homeomorphNormalIioOpens 1).symm.injective h)).trans CollarModel.coe_half)))
             (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) := by
+  rw [IsCollar.collarCrossDepthClass_def]
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
   -- `c.complCollar` is `c` after the change of coordinates `Φ`.
   set Φ := (ContinuousMap.inclusion
@@ -367,31 +352,14 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt [Co
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
-      TopPair.singularHomologyMap
-        (TopPair.ofSubsetMap
-          (X := TopCat.of (↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ) ×
-            Ico (0 : ℝ) 1)) (Y := TopCat.of S)
-          (B := ({(z, CollarModel.half)}ᶜ : Set (_ × Ico (0 : ℝ) 1)))
-          (B' := {c.complCollar (z, CollarModel.half)}ᶜ)
-          (TopCat.ofHom ⟨c.complCollar, c.isCollar_complCollar.isOpenEmbedding.continuous⟩)
-          (fun _ hq h ↦ hq (c.isCollar_complCollar.isOpenEmbedding.injective h)))
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1 + 1)
-        (localHomologyCrossAt z CollarModel.half (m + 1) 1 (m + 1 + 1) rfl
-          (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-              (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
-              (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
-              (T := {z})
-              (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
-              ((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
-                (Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z)).val ⊗ₜ
-            TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))
-                (B := {CollarModel.half}ᶜ) τ
-                (mem_compl_singleton_iff.2
-                  fun h ↦ h₀.ne ((congrArg Subtype.val h).trans CollarModel.coe_half))
-                (mem_compl_singleton_iff.2
-                  fun h ↦ h₁.ne' ((congrArg Subtype.val h).trans CollarModel.coe_half)))
-              (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
-              (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) := by
+      c.isCollar_complCollar.collarCrossDepthClass z (m + 1) τ h₀ h₁
+        (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+          (ContinuousMap.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
+          (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
+          (T := {z})
+          (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
+          ((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
+            (Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z)).val) := by
   set y := Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
   have hs₀ : (s : EuclideanHalfSpace 1).val 0 = 1 / 2 :=
