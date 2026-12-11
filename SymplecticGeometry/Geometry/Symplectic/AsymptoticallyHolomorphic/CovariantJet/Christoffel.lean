@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ConnectionField
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
@@ -40,6 +41,13 @@ kind (Tau Ceti's `TauCeti.Manifold.christoffelSecondKind_smul_apply` for a const
   of the second kind of `g_{k,x}`.
 * `SymplecticGeometry.RescaledUnitaryCharts.isConnectionFieldAt_leviCivitaConnection_chart`: the
   same reading, stated with `CovariantDerivative.IsConnectionFieldAt` and the field `Γ_{k,x}`.
+* `RescaledUnitaryCharts.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le`, in the
+  namespace `SymplecticGeometry`:
+  for connection fields `A k x` on the model space that are `C^(r-1)` at `0` with uniformly
+  bounded jets there, the sum over `j ≤ r` of the norms at `0` of
+  `SymplecticGeometry.iteratedConnectionFDeriv` for `Γ_{k,x}` and `A k x` and the `r`-jet norm at
+  `0` bound each other, with a constant independent of `k` and `x`. The comparisons of
+  `CovariantJet/Basic.lean` and `CovariantJet/Dbar.lean` follow from it.
 
 ## References
 
@@ -145,6 +153,43 @@ theorem isConnectionFieldAt_leviCivitaConnection_chart [FiniteDimensional ℝ E]
       (christoffelSecondKind (D.associatedBilinFormInChart k x)) z :=
   (isConnectionFieldAt_mfderiv_iff (D.chart k x) (by simp) (hUt hz)).2 fun _ _ hw hwz u ↦
     D.leviCivitaConnection_chart_symm_apply hg hk hk0 x hU hUt hw hz hwz u
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **Covariant and flat jets at the centre bound each other uniformly.** On a boundaryless
+manifold with `ρ₀ > 0`, let `A k x` be connection fields on the model space with fibre `F` that are
+`C^(r-1)` at `0` for `k₀ ≤ k`, with `(r-1)`-jet norms at `0` at most `B` for `k₀ ≤ k` with
+`k ≠ 0`. Then there is a constant `C` such that for all `k₀ ≤ k` with `k ≠ 0`, every `x` and every
+`f` that is `C^r` at `0`, the sum over `j ≤ r` of the norms at `0` of
+`SymplecticGeometry.iteratedConnectionFDeriv Γ (A k x) j f`, for the Christoffel field `Γ` of
+`D.associatedBilinFormInChart k x`, is at most `C` times the `r`-jet norm of `f` at `0`, and that
+jet norm is at most `C` times the sum. -/
+theorem exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le [I.Boundaryless]
+    (hρ₀ : 0 < ρ₀) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (r : ℕ)
+    (A : ℕ → M → StdSpace ι → StdSpace ι →L[ℝ] F →L[ℝ] F)
+    (hA : ∀ k, k₀ ≤ k → ∀ x, ContDiffAt ℝ (r - 1 : ℕ) (A k x) 0) (B : ℝ)
+    (hB : ∀ k, k₀ ≤ k → k ≠ 0 → ∀ x, jetNormAt ℝ (r - 1) (A k x) 0 ≤ B) :
+    ∃ C, ∀ k, k₀ ≤ k → k ≠ 0 → ∀ (x : M) (f : StdSpace ι → F), ContDiffAt ℝ r f 0 →
+      ∑ j ∈ Finset.range (r + 1),
+          ‖iteratedConnectionFDeriv (christoffelSecondKind (D.associatedBilinFormInChart k x))
+            (A k x) j f 0‖ ≤ C * jetNormAt ℝ r f 0 ∧
+        jetNormAt ℝ r f 0 ≤ C * ∑ j ∈ Finset.range (r + 1),
+          ‖iteratedConnectionFDeriv (christoffelSecondKind (D.associatedBilinFormInChart k x))
+            (A k x) j f 0‖ := by
+  obtain ⟨BΓ, hBΓ⟩ := D.exists_jetNormAt_christoffelSecondKind_associatedBilinFormInChart_le hρ₀
+    (r - 1)
+  obtain ⟨C₁, hC₁⟩ := exists_sum_norm_iteratedConnectionFDeriv_le_jetNormAt (𝕜 := ℝ)
+    (E := StdSpace ι) (F := F) r (max BΓ B)
+  obtain ⟨C₂, hC₂⟩ := exists_jetNormAt_le_sum_norm_iteratedConnectionFDeriv (𝕜 := ℝ)
+    (E := StdSpace ι) (F := F) r (max BΓ B)
+  refine ⟨max C₁ C₂, fun k hk hk0 x f hf ↦ ?_⟩
+  have hΓ := (D.contDiffAt_christoffelSecondKind_associatedBilinFormInChart hk x).of_le
+    (m := (r - 1 : ℕ)) (WithTop.coe_le_coe.2 le_top)
+  have hΓB := le_max_of_le_left (c := B) (hBΓ k hk hk0 x)
+  have hAB := le_max_of_le_right (b := BΓ) (hB k hk hk0 x)
+  exact ⟨(hC₁ _ _ f 0 hf hΓ (hA k hk x) hΓB hAB).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (jetNormAt_nonneg _ _ _)),
+    (hC₂ _ _ f 0 hf hΓ (hA k hk x) hΓB hAB).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _))⟩
 
 end RescaledUnitaryCharts
 
