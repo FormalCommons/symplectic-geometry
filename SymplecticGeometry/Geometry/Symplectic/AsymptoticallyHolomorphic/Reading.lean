@@ -101,10 +101,10 @@ negatives and complex multiples
 (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_and_dbarReading_add` and its
 neighbours). Since the frame is smooth near the centre of its chart, a section whose reading at
 `x` is smooth at `0` is smooth at `x` as a map into the total space
+(`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
 Conversely, the reading of a section that is smooth at `x` is smooth at `0`, since it is the
 Hermitian product of the unit vector of the frame with the section, composed with the inverse
 chart (`SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_zero_of_contMDiffAt`).
-(`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
 
 The reading near `z` depends only on the germ of the section at `(D.chart k x).symm z`
 (`SymplecticGeometry.RescaledUnitaryCharts.reading_eventuallyEq`), so the jet norms at `x` depend
