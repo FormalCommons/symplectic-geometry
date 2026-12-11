@@ -60,21 +60,17 @@ The same construction compares the frame `D.frame k x` with the preferred local 
 point `p`, the frame of the preferred trivialization `Φ` of `PowerBundle P k` at `p`. The `k`-th
 power of their division, read in the chart centred at `x`, is the change of frame
 `D.trivializationFrameChange k x p`, smooth on the points of the ball whose image under the
-inverse chart lies over the base set of `Φ`. There the reading of a section is that change of frame
-times the coordinate of the section in `Φ`, and `powerConnection α k` reads in `Φ` as `d + A`, for
-the connection field `A = D.trivializationConnectionField k x p`, obtained from the model
-connection field `SymplecticGeometry.modelConnectionField` by the gauge transformation of the
-change of frame. This lets results stated
-for trivializations of the bundle's atlas, such as
-`CovariantDerivative.iteratedCovariantDerivative_chart_symm_apply`, reach the frame.
+inverse chart lies over the base set of `Φ`. There a vector with coordinate `e` in `Φ` has
+coordinate `c e` in the frame, for that change of frame `c`. So the gauge between `Φ` and the frame
+is smooth, which lets results that read a connection in a smooth family of fibre equivalences,
+such as `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply`,
+reach the frame.
 
 ## Main definitions
 
 * `SymplecticGeometry.RescaledUnitaryCharts.frameChange`: the change of frame.
 * `SymplecticGeometry.RescaledUnitaryCharts.trivializationFrameChange`: the change of frame from
   the frame of the chart to the preferred trivialization at a point.
-* `SymplecticGeometry.RescaledUnitaryCharts.trivializationConnectionField`: the connection field
-  of `powerConnection α k` in the preferred trivialization, read in the chart.
 
 ## Main results
 
@@ -109,13 +105,9 @@ for trivializations of the bundle's atlas, such as
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffOn_trivializationFrameChange`: the change of
   frame to the preferred trivialization at `p` is smooth on the points of the ball that the inverse
   chart sends into the base set of that trivialization.
-* `SymplecticGeometry.RescaledUnitaryCharts.reading_eq_trivializationFrameChange_mul`: there the
-  reading of a section is the change of frame times its coordinate in the trivialization
-  (`SymplecticGeometry.RescaledUnitaryCharts.fibreEquiv_eq_trivializationFrameChange_mul` for a
-  single vector).
-* `SymplecticGeometry.RescaledUnitaryCharts.trivializationAt_powerConnection_chart_symm_apply`:
-  there the coordinate in the trivialization of `powerConnection α k s` is `dh + A h`, for `h` the
-  coordinate of `s` and `A` the connection field.
+* `SymplecticGeometry.RescaledUnitaryCharts.fibreEquiv_trivializationAt_symm`: there the vector
+  with coordinate `e` in the trivialization has coordinate `c e` in the frame, for the change of
+  frame `c`.
 
 ## References
 
@@ -574,47 +566,6 @@ theorem trivializationFrameChange_ne_zero (k : ℕ) (x p : M) (y : StdSpace ι) 
   rw [trivializationFrameChange_def]
   exact Circle.coe_ne_zero _
 
-/-- For `k ≥ k₀`, the points of the ball of radius `ρ₀ * √k` that the inverse of the chart
-centred at `x` sends into the base set of the preferred trivialization of `P` at `p` form an open
-set. -/
-theorem isOpen_ball_inter_chart_symm_preimage_baseSet {k : ℕ} (hk : k₀ ≤ k) (x p : M) :
-    IsOpen (ball 0 (ρ₀ * √k) ∩ (D.chart k x).symm ⁻¹' (trivializationAt Circle P p).baseSet) := by
-  have h := (isOpen_ball (x := (0 : StdSpace ι)) (ε := ρ₀ * √k)).inter
-    ((D.chart k x).isOpen_inter_preimage_symm (trivializationAt Circle P p).open_baseSet)
-  rwa [← Set.inter_assoc, Set.inter_eq_left.2 (D.ball_subset_target hk x)] at h
-
-/-- The **connection field in the preferred trivialization** at `p`, read in the chart centred
-at `x`: at `y`, the field `v ↦ T⁻¹ ∘ (A₀(y)(v) + c(y)⁻¹ dc_y(v)) ∘ T` of real-linear endomorphisms
-of `𝕃 k`, for `c = D.trivializationFrameChange k x p`, `A₀ = modelConnectionField`, `T` the
-real-linear identification `CharacterLine.toComplexReal` of `𝕃 k` with `ℂ`, and `dc_y(v)` acting
-on `ℂ` by multiplication. -/
-noncomputable def trivializationConnectionField (k : ℕ) (x p : M) (y : StdSpace ι) :
-    StdSpace ι →L[ℝ] 𝕃 k →L[ℝ] 𝕃 k :=
-  (ContinuousLinearMap.compL ℝ (𝕃 k) ℂ (𝕃 k) (CharacterLine.toComplexReal
-      (ContinuousMonoidHom.id Circle ^ (k : ℤ))).symm.toContinuousLinearMap).comp
-    (((ContinuousLinearMap.compL ℝ (𝕃 k) ℂ ℂ).flip (CharacterLine.toComplexReal
-        (ContinuousMonoidHom.id Circle ^ (k : ℤ))).toContinuousLinearMap).comp
-      (modelConnectionField y + (ContinuousLinearMap.mul ℝ ℂ).comp
-        ((D.trivializationFrameChange k x p y)⁻¹ • fderiv ℝ (D.trivializationFrameChange k x p) y)))
-
-theorem trivializationConnectionField_def (k : ℕ) (x p : M) (y : StdSpace ι) :
-    D.trivializationConnectionField k x p y =
-      (ContinuousLinearMap.compL ℝ (𝕃 k) ℂ (𝕃 k) (CharacterLine.toComplexReal
-          (ContinuousMonoidHom.id Circle ^ (k : ℤ))).symm.toContinuousLinearMap).comp
-        (((ContinuousLinearMap.compL ℝ (𝕃 k) ℂ ℂ).flip (CharacterLine.toComplexReal
-            (ContinuousMonoidHom.id Circle ^ (k : ℤ))).toContinuousLinearMap).comp
-          (modelConnectionField y + (ContinuousLinearMap.mul ℝ ℂ).comp
-            ((D.trivializationFrameChange k x p y)⁻¹ •
-              fderiv ℝ (D.trivializationFrameChange k x p) y))) :=
-  (rfl)
-
-theorem trivializationConnectionField_apply (k : ℕ) (x p : M) (y v : StdSpace ι) (e : 𝕃 k) :
-    D.trivializationConnectionField k x p y v e = (CharacterLine.toComplexReal _).symm
-      (modelConnectionField y v (CharacterLine.toComplexReal _ e) +
-        (D.trivializationFrameChange k x p y)⁻¹ * fderiv ℝ (D.trivializationFrameChange k x p) y v *
-          CharacterLine.toComplexReal _ e) := by
-  simp [trivializationConnectionField_def]
-
 end TrivializationFrameChange
 
 attribute [local instance] finrank_real_complex_fact' in
@@ -654,115 +605,6 @@ theorem fibreEquiv_trivializationAt_symm {k : ℕ} {x p : M} {y : StdSpace ι}
     PowerBundle.frameEquiv_apply_mk]
   simp only [trivializationFrameChange_def, CharacterLine.toComplexReal_apply,
     Circle.coe_pow, zpow_natCast]
-
-/-- Over a point `(D.chart k x)⁻¹ y` of the base set of the preferred trivialization `Φ` of
-`PowerBundle P k` at `p`, the coordinate of a vector in the frame `D.frame k x` is
-`c(y)` times its coordinate in `Φ`, read as a complex number, for
-`c = D.trivializationFrameChange k x p`. -/
-theorem fibreEquiv_eq_trivializationFrameChange_mul {k : ℕ} {x p : M} {y : StdSpace ι}
-    (hy : (D.chart k x).symm y ∈ (trivializationAt Circle P p).baseSet)
-    (w : PowerBundle P k ((D.chart k x).symm y)) :
-    D.fibreEquiv k x y w = D.trivializationFrameChange k x p y * CharacterLine.toComplexReal _
-      ((trivializationAt (𝕃 k) (PowerBundle P k) p).continuousLinearMapAt ℝ
-        ((D.chart k x).symm y) w) := by
-  have hy' : (D.chart k x).symm y ∈ (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet := by
-    rwa [AssociatedBundle.baseSet_trivializationAt]
-  rw [← D.fibreEquiv_trivializationAt_symm hy,
-    Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hy',
-    Trivialization.symm_apply_apply_mk _ hy']
-
-/-- **The reading through the preferred trivialization.** At a point `y` that the inverse of the
-chart centred at `x` sends into the base set of the preferred trivialization `Φ` of
-`PowerBundle P k` at `p`, the reading of a section `s` is `c(y)` times the coordinate of
-`s((D.chart k x)⁻¹ y)` in `Φ`, read as a complex number, for
-`c = D.trivializationFrameChange k x p`. -/
-theorem reading_eq_trivializationFrameChange_mul {k : ℕ} {x p : M} {y : StdSpace ι}
-    (hy : (D.chart k x).symm y ∈ (trivializationAt Circle P p).baseSet)
-    (s : Π y, PowerBundle P k y) :
-    D.reading k x s y = D.trivializationFrameChange k x p y * CharacterLine.toComplexReal _
-      ((trivializationAt (𝕃 k) (PowerBundle P k) p).continuousLinearMapAt ℝ
-        ((D.chart k x).symm y) (s ((D.chart k x).symm y))) := by
-  rw [reading_def, D.fibreEquiv_eq_trivializationFrameChange_mul hy]
-
-/-- **The connection in the preferred trivialization.** Let `k₀ ≤ k`, let `y` be a point of the
-ball of radius `ρ₀ * √k` that the inverse `ψ⁻¹` of the chart centred at `x` sends into the base
-set of the preferred trivialization `Φ` of `PowerBundle P k` at `p`, and let `h` agree near `y`
-with the coordinate in `Φ` of a section `s` along `ψ⁻¹`, and be differentiable at `y`. Then the
-coordinate in `Φ` of `powerConnection α k s` at `ψ⁻¹ y`, on the image of `v` under `dψ⁻¹_y`, is
-`dh_y v + A(y)(v)(h y)`, for `A = D.trivializationConnectionField k x p`. -/
-theorem trivializationAt_powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
-    {k : ℕ} (hk : k₀ ≤ k) {x p : M} {y : StdSpace ι}
-    (hy : y ∈ ball 0 (ρ₀ * √k) ∩ (D.chart k x).symm ⁻¹' (trivializationAt Circle P p).baseSet)
-    {s : Π y, PowerBundle P k y} {h : StdSpace ι → 𝕃 k}
-    (hs : h =ᶠ[𝓝 y] fun y' ↦ (trivializationAt (𝕃 k) (PowerBundle P k) p).continuousLinearMapAt
-      ℝ ((D.chart k x).symm y') (s ((D.chart k x).symm y')))
-    (hh : DifferentiableAt ℝ h y) (v : StdSpace ι) :
-    (trivializationAt (𝕃 k) (PowerBundle P k) p).continuousLinearMapAt ℝ ((D.chart k x).symm y)
-        (powerConnection α k s ((D.chart k x).symm y)
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm y v)) =
-      fderiv ℝ h y v + D.trivializationConnectionField k x p y v (h y) := by
-  set T := CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ))
-  have hU := D.isOpen_ball_inter_chart_symm_preimage_baseSet hk x p
-  have hc : DifferentiableAt ℝ (D.trivializationFrameChange k x p) y :=
-    ((D.contDiffOn_trivializationFrameChange (n := 1) hk x p).contDiffAt
-      (hU.mem_nhds hy)).differentiableAt one_ne_zero
-  have hTh : HasFDerivAt (fun y' ↦ T (h y')) ((T : 𝕃 k →L[ℝ] ℂ).comp (fderiv ℝ h y)) y :=
-    T.hasFDerivAt.comp y hh.hasFDerivAt
-  have hread : D.reading k x s =ᶠ[𝓝 y]
-      fun y' ↦ D.trivializationFrameChange k x p y' * T (h y') := by
-    filter_upwards [hs, hU.mem_nhds hy] with y' h1 h2
-    rw [D.reading_eq_trivializationFrameChange_mul h2.2, h1]
-  have hdiff : DifferentiableAt ℝ (D.reading k x s) y :=
-    (hc.mul hTh.differentiableAt).congr_of_eventuallyEq hread
-  have hX : D.fibreEquiv k x y (powerConnection α k s ((D.chart k x).symm y)
-      (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm y v)) = D.connectionReading k x s y v := by
-    rw [D.powerConnection_chart_symm_apply hα hk hy.1 hdiff v, fibreEquiv_mk]
-    exact (CharacterLine.toComplex _).apply_symm_apply _
-  apply T.injective
-  apply mul_left_cancel₀ (D.trivializationFrameChange_ne_zero k x p y)
-  rw [← D.fibreEquiv_eq_trivializationFrameChange_mul hy.2, hX, connectionReading_def,
-    modelConnection_apply_eq_fderiv_add, hread.fderiv_eq, hread.eq_of_nhds,
-    fderiv_fun_mul hc hTh.differentiableAt, hTh.fderiv, map_add,
-    trivializationConnectionField_apply, ContinuousLinearEquiv.apply_symm_apply,
-    modelConnectionField_apply_mul]
-  simp only [add_apply, smul_apply, ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
-    Function.comp_apply, smul_eq_mul]
-  field_simp [D.trivializationFrameChange_ne_zero k x p y]
-  ring
-
-/-- **The gauge relation of the connection field.** Let `k₀ ≤ k` and `y` a point of the ball of
-radius `ρ₀ * √k` that the inverse of the chart centred at `x` sends into the base set of the
-preferred trivialization of `P` at `p`. Let `G(y') = c(y') T`, for
-`c = D.trivializationFrameChange k x p` and `T` the identification of `𝕃 k` with `ℂ`, which
-takes coordinates in the trivialization to coordinates in the frame. Then
-`G(y) (A(y)(v) e) = A₀(y)(v)(G(y) e) + dG_y(v) e`, for
-`A = D.trivializationConnectionField k x p` and `A₀ = modelConnectionField`. -/
-theorem trivializationFrameChange_mul_trivializationConnectionField_apply {k : ℕ} (hk : k₀ ≤ k)
-    {x p : M} {y : StdSpace ι}
-    (hy : y ∈ ball 0 (ρ₀ * √k) ∩ (D.chart k x).symm ⁻¹' (trivializationAt Circle P p).baseSet)
-    (v : StdSpace ι) (e : 𝕃 k) :
-    D.trivializationFrameChange k x p y *
-        CharacterLine.toComplexReal _ (D.trivializationConnectionField k x p y v e) =
-      modelConnectionField y v
-          (D.trivializationFrameChange k x p y * CharacterLine.toComplexReal _ e) +
-        fderiv ℝ (fun y' ↦ D.trivializationFrameChange k x p y' •
-          (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ)) :
-            𝕃 k →L[ℝ] ℂ)) y v e := by
-  have hc : DifferentiableAt ℝ (D.trivializationFrameChange k x p) y :=
-    ((D.contDiffOn_trivializationFrameChange (n := 1) hk x p).contDiffAt
-      ((D.isOpen_ball_inter_chart_symm_preimage_baseSet hk x p).mem_nhds hy)).differentiableAt
-      one_ne_zero
-  have hG : fderiv ℝ (fun y' ↦ D.trivializationFrameChange k x p y' •
-      (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ)) : 𝕃 k →L[ℝ] ℂ)) y =
-        (fderiv ℝ (D.trivializationFrameChange k x p) y).smulRight
-          (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ)) : 𝕃 k →L[ℝ] ℂ) :=
-    (hc.hasFDerivAt.smul_const
-      (CharacterLine.toComplexReal (ContinuousMonoidHom.id Circle ^ (k : ℤ)) : 𝕃 k →L[ℝ] ℂ)).fderiv
-  rw [hG, trivializationConnectionField_apply,
-    ContinuousLinearEquiv.apply_symm_apply, modelConnectionField_apply_mul]
-  simp only [ContinuousLinearMap.smulRight_apply, smul_apply, ContinuousLinearEquiv.coe_coe,
-    smul_eq_mul]
-  field_simp [D.trivializationFrameChange_ne_zero k x p y]
 
 end RescaledUnitaryCharts
 
