@@ -114,6 +114,7 @@ def quotientDiffeomorph :
 
 /-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space sends the coset of
 `Ψ` to `Ψ • i𝟙`. -/
+@[simp]
 theorem quotientDiffeomorph_mk (Ψ : GLSymplectic (Fin g) ℝ) :
     letI := Subgroup.quotientChartedSpaceOfIsClosed 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
       (isClosed_stabilizer (basePoint : SiegelUpperHalfSpace g))

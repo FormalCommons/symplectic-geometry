@@ -46,6 +46,8 @@ statement for a coisotropic subspace `W` needs on top of it:
   map that sends `U₀` into `U₁` and preserves `ω` on `U₀`, when the reduced space of `U₁` has
   at most the dimension of that of `U₀`, sends the radical of `U₀` into that of `U₁` and
   induces a symplectomorphism of the reduced spaces.
+* `TauCeti.SymplecticForm.reduction_apply_apply_of_forall_mk_eq`: with no condition on the
+  dimensions, any map of the reduced spaces that `L` induces preserves the reduced forms.
 * `TauCeti.SymplecticForm.reducedSpaceEquivOfKerEq`, with `reducedSpaceEquivOfKerEq_mk`,
   `reducedSpaceEquivOfKerEq_symm_apply` and `isSymplectomorphism_reducedSpaceEquivOfKerEq`: if
   `ι : X → V` has range `W` and pulls `ω` back to `B`, and `g : X → U` is onto with kernel
@@ -218,6 +220,22 @@ theorem ker_restrict_le_comap_of_forall_apply_eq (hL : ∀ u ∈ U₀, L u ∈ U
     Submodule.Quotient.mk_eq_zero] at hu
   exact hu
 
+omit [FiniteDimensional ℝ V₀] [FiniteDimensional ℝ V₁] in
+/-- **Induced maps of reduced spaces preserve the reduced forms.** If `L` maps `U₀` into `U₁`
+and preserves `ω` on `U₀`, then every map `Φ` of the reduced spaces with `Φ [u] = [L u]` for
+`u ∈ U₀` carries the reduced form of `U₁` back to that of `U₀`. -/
+theorem reduction_apply_apply_of_forall_mk_eq (hL : ∀ u ∈ U₀, L u ∈ U₁)
+    (hLω : ∀ u ∈ U₀, ∀ v ∈ U₀, ω₁ (L u) (L v) = ω₀ u v)
+    {Φ : ω₀.ReducedSpace U₀ → ω₁.ReducedSpace U₁}
+    (hΦ : ∀ u : U₀, Φ (Submodule.Quotient.mk u) = Submodule.Quotient.mk ⟨L u, hL u u.property⟩)
+    (x y : ω₀.ReducedSpace U₀) : ω₁.reduction U₁ (Φ x) (Φ y) = ω₀.reduction U₀ x y := by
+  induction x using Submodule.Quotient.induction_on with
+  | H u =>
+  induction y using Submodule.Quotient.induction_on with
+  | H v =>
+  rw [hΦ, hΦ, reduction_mk, reduction_mk]
+  exact hLω u u.property v v.property
+
 /-- **Reduction of a map preserving `ω`.** If `L` maps `U₀` into `U₁` and preserves `ω` on `U₀`,
 and the reduced space of `U₁` has at most the dimension of that of `U₀`, then `[u] ↦ [L u]` is
 a well-defined symplectomorphism of the reduced spaces. -/
@@ -228,14 +246,8 @@ theorem exists_isSymplectomorphism_reducedSpace_of_forall_apply_eq (hL : ∀ u �
       IsSymplectomorphism (ω₀.reduction U₀) (ω₁.reduction U₁) e ∧
         ∀ u : U₀, e (Submodule.Quotient.mk u) = Submodule.Quotient.mk ⟨L u, hL u u.property⟩ := by
   set g := Submodule.mapQ _ _ (L.restrict hL) (ker_restrict_le_comap_of_forall_apply_eq hL hLω hdim)
-  have hg : ∀ x y, ω₁.reduction U₁ (g x) (g y) = ω₀.reduction U₀ x y := by
-    intro x y
-    induction x using Submodule.Quotient.induction_on with
-    | H u =>
-    induction y using Submodule.Quotient.induction_on with
-    | H v =>
-    simp only [g, Submodule.mapQ_apply, LinearMap.restrict_apply, reduction_mk]
-    exact hLω u u.property v v.property
+  have hg : ∀ x y, ω₁.reduction U₁ (g x) (g y) = ω₀.reduction U₀ x y :=
+    reduction_apply_apply_of_forall_mk_eq hL hLω fun _ ↦ rfl
   have hinj : Function.Injective g := by
     rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
     intro x hx
