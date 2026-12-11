@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
@@ -18,7 +19,9 @@ Let `f : M → ℝ` be a `C^m` function, `1 ≤ m`, on a boundaryless manifold m
 `E` of dimension `n + 1`, and let `a` be a regular value of `f`. Tau Ceti gives the sublevel
 `{x | f x ≤ a}` the atlas `TauCeti.scalarRegularSublevelChartedSpace`, modelled on
 `EuclideanHalfSpace (n + 1)`, for which its charted interior is the strict sublevel `{x | f x < a}`
-(`TauCeti.interior_scalarRegularSublevel`).
+(`TauCeti.interior_scalarRegularSublevel`). In the library's terms, this charted interior is the
+range of the inclusion of `{x | f x < a}`
+(`TauCeti.interior_scalarRegularSublevel_eq_range_inclusion`).
 
 This file shows that the inclusion of the sublevel into `M` is a `C^m` local diffeomorphism at
 each point of the strict sublevel
@@ -59,6 +62,18 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {n : ℕ} [I.Boundaryless] [FiniteDimensional ℝ E] {m : ℕ∞ω} [IsManifold I m M]
   (hreg : IsRegularValue I 𝓘(ℝ) f a) (hn : finrank ℝ E = n + 1) (hm : 1 ≤ m)
   (hfm : ContMDiff I 𝓘(ℝ) m f)
+
+/-- For Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the sublevel `{f ≤ a}` at
+a regular value `a` of a `C^m` function, `1 ≤ m`, the manifold interior of `{f ≤ a}` is the range
+of the inclusion of the open sublevel `{f < a}`. -/
+theorem interior_scalarRegularSublevel_eq_range_inclusion :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    (𝓡∂ (n + 1)).interior {x | f x ≤ a} =
+      range (inclusion (s := (hfm.continuous.sublevelOpens a : Set M)) (t := {x | f x ≤ a})
+        fun _ hx ↦ (hfm.continuous.mem_sublevelOpens.1 hx).le) := by
+  rw [interior_scalarRegularSublevel hreg hn hm hfm]
+  ext x
+  simp [Subtype.ext_iff]
 
 include hreg hn hm hfm in
 /-- Let `a` be a regular value of a `C^m` function `f : M → ℝ`, `1 ≤ m`. At each point `x` of the

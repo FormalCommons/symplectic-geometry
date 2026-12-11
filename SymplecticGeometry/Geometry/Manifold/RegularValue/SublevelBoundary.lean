@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Boundary
+public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Lift
 
@@ -17,7 +18,8 @@ Let `f : M → ℝ` be a `C^m` function, `1 ≤ m`, on a boundaryless manifold m
 `TauCeti.scalarRegularSublevelChartedSpace`, the sublevel `{x | f x ≤ a}` is a manifold with
 boundary, and its boundary `(𝓡∂ (n + 1)).boundary {x | f x ≤ a}`, the level `f⁻¹(a)` as a set
 (`TauCeti.boundary_scalarRegularSublevel`), is a manifold modelled on
-`EuclideanSpace ℝ (Fin n)`.
+`EuclideanSpace ℝ (Fin n)`. In the library's terms, this boundary is
+`Continuous.sublevelBoundary` (`TauCeti.boundary_scalarRegularSublevel_eq_sublevelBoundary`).
 
 This file shows that the inclusion `ι` of this boundary into `M`, the composite of the inclusions
 of the boundary into the sublevel and of the sublevel into `M`, is a `C^m` smooth embedding
@@ -62,6 +64,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (hfm : ContMDiff I 𝓘(ℝ) m f)
   {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
   {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+
+/-- For Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the sublevel `{f ≤ a}` at
+a regular value `a` of a `C^m` function, `1 ≤ m`, the manifold boundary of `{f ≤ a}` is the set
+`Continuous.sublevelBoundary` of its points outside the open sublevel `{f < a}`. -/
+theorem boundary_scalarRegularSublevel_eq_sublevelBoundary :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    (𝓡∂ (n + 1)).boundary {x | f x ≤ a} = hfm.continuous.sublevelBoundary a := by
+  rw [boundary_scalarRegularSublevel hreg hn hm hfm]
+  ext x
+  exact hfm.continuous.mem_sublevelBoundary_iff_eq.symm
 
 /-- **The boundary of a regular sublevel is embedded in the manifold.** Let `a` be a regular value
 of a `C^m` function `f : M → ℝ`, `1 ≤ m`. The inclusion into `M` of the boundary of the sublevel

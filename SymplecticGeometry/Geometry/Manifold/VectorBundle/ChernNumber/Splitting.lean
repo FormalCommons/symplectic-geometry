@@ -17,6 +17,8 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.Topology.Circle.Loop
+public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Orientation
+public import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
@@ -25,6 +27,8 @@ import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.ArgumentPrinciple
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.UnitaryFrame
 import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
+import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 
 /-!
 # The first Chern number through a splitting of the surface
@@ -71,7 +75,14 @@ hypothesis of `TauCeti.HomologicalOrientation.boundaryMaslovIndex_eq_sum`.
 A smooth `g : M → ℝ` with regular value `0` on a closed oriented surface `M` gives an instance of
 this setting: `X = Σ₁ = {g ≤ 0}`, with interior `{g < 0}`
 (`TauCeti.range_inclusion_eq_compl_range_levelInclusion`) and collared boundary the level set
-`g⁻¹(0)` (`TauCeti.isCollared_levelInclusion_of_compactSpace`). For a complex vector bundle
+`g⁻¹(0)` (`TauCeti.isCollared_levelInclusion_of_compactSpace`). When the orientation of `M` is
+smooth, the boundary Maslov index there is also that of `{g ≤ 0}` as a smooth surface with
+boundary, with Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` and the induced
+orientation `TauCeti.Manifold.Orientation.scalarRegularSublevel`
+(`TauCeti.Manifold.Orientation.sublevelBoundaryMaslovIndex_toHomologicalOrientation`). The two
+interiors, both `{g < 0}`, are charted on different models, `ℝ²` and the model of `M`; the proof
+reads both orientations on `ℝ²` (`TauCeti.HomologicalOrientation.changeModel`), where the
+invariance under homeomorphisms applies. For a complex vector bundle
 `E` over `M` with a frame `Φ₁` over `Σ₁` and a frame `Φ₂` over `Σ₂ = {g ≥ 0}`, the first Chern
 number of `E` is the boundary degree on `Σ₁` of the normalized complex determinant of the transition
 `Φ₁⁻¹ ∘ Φ₂` (`SymplecticGeometry.Bundle.chernNumber_eq_boundaryDegree_normalizedDet`). Indeed the
@@ -145,6 +156,9 @@ argument principle for the trivial line bundle,
 * `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici`: on a split
   closed surface, a map on `g⁻¹(0)` that extends continuously over `Σ₂` has boundary Maslov index
   `0` on `Σ₁`.
+* `TauCeti.Manifold.Orientation.sublevelBoundaryMaslovIndex_toHomologicalOrientation`: for a
+  smooth orientation of the closed surface, the boundary Maslov index on `Σ₁` is that of `Σ₁` as
+  a smooth surface with boundary, for the induced orientation restricted to its interior.
 * `SymplecticGeometry.Bundle.chernNumber_eq_boundaryDegree_normalizedDet`: the first Chern number
   of a complex bundle with frames over the two sides of a splitting is the boundary degree of the
   normalized determinant of the transition.
@@ -546,6 +560,81 @@ theorem sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici
     fun z ↦ by rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, hΦ]
 
 end TauCeti.HomologicalOrientation
+
+/-! ### The sublevel set as a smooth surface with boundary -/
+
+namespace TauCeti.Manifold.Orientation
+
+open SymplecticGeometry
+
+variable {EM : Type} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [FiniteDimensional ℝ EM]
+  {M : Type} [TopologicalSpace M] [ChartedSpace EM M] [T2Space M] [CompactSpace M]
+  [IsManifold 𝓘(ℝ, EM) ∞ M] {g : M → ℝ} {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **The boundary Maslov index on a sublevel set, as a surface with boundary.** Let `M` be a
+closed smooth surface oriented by `o`, and `g : M → ℝ` smooth with regular value `0`. For a
+continuous `Ψ` from the boundary `sublevelBoundary` of `{g ≤ 0}` to `Sp(2n)`, the boundary Maslov
+index of `Ψ` on `{g ≤ 0}` for the homological orientation of `o` is the boundary Maslov index of
+`Ψ` on `{g ≤ 0}` as a smooth surface with boundary, with Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace`, for the restriction to its interior of the induced
+orientation `o.scalarRegularSublevel`; there `Ψ` is read on the manifold boundary, which is
+`sublevelBoundary` (`TauCeti.boundary_scalarRegularSublevel_eq_sublevelBoundary`). -/
+theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
+    (o : Manifold.Orientation 𝓘(ℝ, EM) M (Fin 2)) (hn : Module.finrank ℝ EM = 2)
+    (hg : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, EM) 𝓘(ℝ) g 0)
+    (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
+    letI := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
+    haveI := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
+    haveI := hg.continuous.compactSpace_setOf_le 0
+    (o.toHomologicalOrientation hn).sublevelBoundaryMaslovIndex hn hg h0 Ψ =
+      ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
+          ((𝓡∂ 2).interiorOpens _)).toInterior.boundaryMaslovIndex
+        (Ψ.comp (.inclusion
+          (boundary_scalarRegularSublevel_eq_sublevelBoundary h0 hn (by simp) hg).subset)) := by
+  let := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
+  have := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
+  have := hg.continuous.compactSpace_setOf_le 0
+  let S := {x | g x ≤ 0}
+  let U : TopologicalSpace.Opens M := hg.continuous.sublevelOpens 0
+  have hint := interior_scalarRegularSublevel_eq_range_inclusion h0 hn (m := ∞) (by simp) hg
+  -- The charted interior of `{g ≤ 0}` is the open set `{g < 0}` of `M`.
+  let φ : (𝓡∂ 2).interior S ≃ₜ U :=
+    (Homeomorph.setCongr hint).trans
+      (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0).isEmbedding.toHomeomorph.symm
+  have hφ (p : (𝓡∂ 2).interior S) : ((φ p : M)) = ((p : S) : M) :=
+    congrArg (fun z ↦ (((z : range _) : S) : M))
+      ((hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0).isEmbedding.toHomeomorph
+        |>.apply_symm_apply (Homeomorph.setCongr hint p))
+  -- The interior is charted on `ℝ²` and `U` on `EM`; to compare the orientations on one model,
+  -- chart `U` on `ℝ²` as well, through a linear isomorphism `EM ≃L[ℝ] ℝ²`. Any such atlas
+  -- will do, since the statement does not mention it.
+  have hn2 : Module.finrank ℝ EM = Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) :=
+    hn.trans finrank_euclideanSpace_fin.symm
+  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) U := ChartedSpace.ofFinrankEq U hn2
+  -- The orientation of `U` restricted from `o`, read on `ℝ²`, pulls back along `φ` to that of
+  -- the interior, since `φ` followed by the inclusion of `U` is the inclusion of the interior.
+  have hA : (((o.toHomologicalOrientation hn).comap U.isOpenEmbedding').changeModel _ hn2).comap
+      φ.isOpenEmbedding = ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
+        ((𝓡∂ 2).interiorOpens _)).toInterior.toHomologicalOrientation
+          finrank_euclideanSpace_fin := by
+    rw [comap_toHomologicalOrientation hn U.isOpenEmbedding'
+      (o.isOrientationPreservingAt_restrict U)]
+    refine comap_changeModel_toHomologicalOrientation _ hn φ.isOpenEmbedding (fun x ↦ ?_) hn2
+    refine (isOrientationPreservingAt_restrict_iff_subtype_val_comp _ _ _ _).2 ?_
+    rw [show Subtype.val ∘ φ = (Subtype.val : S → M) ∘ Subtype.val from funext hφ]
+    exact (isOrientationPreservingAt_scalarRegularSublevel _ _ _ _ _).comp
+      (isOrientationPreservingAt_subtypeVal_toInterior _ x)
+  -- Both sides are the boundary Maslov index on `{g ≤ 0}`, for interiors identified by `φ`.
+  rw [HomologicalOrientation.sublevelBoundaryMaslovIndex_def, boundaryMaslovIndex_def, ← hA,
+    ← HomologicalOrientation.boundaryMaslovIndex_changeModel (h := hn2)
+      (hF := finrank_euclideanSpace_fin)]
+  refine (HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph (h := Homeomorph.refl S)
+    (φ := φ) (hφ := ?_) (g := .inclusion fun z hz ↦ ?_) (hg := fun _ ↦ rfl) (Ψ := Ψ) ..).symm
+  · exact funext fun p ↦ Subtype.ext (hφ p).symm
+  · -- The identity of `{g ≤ 0}` maps the complement of one interior to that of the other.
+    rwa [← hint, ← Subtype.range_coe (s := (𝓡∂ 2).interior S)]
+
+end TauCeti.Manifold.Orientation
 
 /-! ### The splitting formula for complex frames -/
 
