@@ -332,12 +332,13 @@ theorem LagrangianGrassmannian.exists_mul_eq_of_range_eq
     {Λ : LagrangianGrassmannian (stdForm ι)} {Z₁ Z₂ : Matrix (ι ⊕ ι) ι ℝ}
     (h₁ : LinearMap.range (toEuclideanLin Z₁) = Λ) (h₂ : LinearMap.range (toEuclideanLin Z₂) = Λ) :
     ∃ g : GL ι ℝ, Z₂ * (g : Matrix ι ι ℝ) = Z₁ := by
-  obtain ⟨g, hg⟩ := exists_mul_eq_of_range_le (L := Z₂) (L' := Z₁) fun j ↦ by
-    obtain ⟨v, hv⟩ : toEuclideanLin Z₁ (WithLp.toLp 2 (Pi.single j 1)) ∈
-        LinearMap.range (toEuclideanLin Z₂) := by
-      rw [h₂, ← h₁]; exact ⟨_, rfl⟩
-    exact ⟨WithLp.ofLp v, by simpa [toLpLin_apply] using congrArg WithLp.ofLp hv⟩
-  exact ⟨(isUnit_of_range_mul_eq (Z := Z₂) (hg ▸ h₁)).unit, hg⟩
+  refine exists_mul_GL_eq_of_range_le (by
+    rw [coe_mulVecLin]
+    exact (injective_toEuclideanLin_iff _).1 (injective_toEuclideanLin_of_range_eq h₁)) ?_
+  rintro _ ⟨v, rfl⟩
+  obtain ⟨u, hu⟩ : toEuclideanLin Z₁ (WithLp.toLp 2 v) ∈ LinearMap.range (toEuclideanLin Z₂) := by
+    rw [h₂, ← h₁]; exact ⟨_, rfl⟩
+  exact ⟨WithLp.ofLp u, by simpa [toLpLin_apply] using congrArg WithLp.ofLp hu⟩
 
 /-- The `x`-coordinates of `fromRows X Y` applied to `u` are `X u`. -/
 @[simp]
