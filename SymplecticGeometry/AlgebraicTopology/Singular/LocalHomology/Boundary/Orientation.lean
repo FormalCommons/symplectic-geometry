@@ -125,8 +125,7 @@ theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
   rw [HomologicalOrientation.boundaryClass_def,
     IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_localHomologyCrossAt
       c.isCollar_complCollar z (m + 1) τ h₀ h₁ _ _
-      ((c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁).trans
-        (IsCollar.collarCrossDepthClass_def _ _ _ _ _ _ _).symm)]
+      (c.localHomologyRestriction_fundamentalClassRel_eq_localHomologyCrossAt o hk z τ h₀ h₁)]
   simp [pow_succ]
 
 include c in
