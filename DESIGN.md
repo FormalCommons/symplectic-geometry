@@ -2487,8 +2487,9 @@ complete target and a function on the whole half-space.
   `Topology/Maps/Embedding.lean` (an inducing map cut out by a chart).
   The symplectic normal bundle of a symplectic submanifold is Tau Ceti's
   normal bundle with `TauCeti.SmoothEmbedding.symplecticNormalForm`; the
-  symplectic normal bundle $(TQ)^\omega/TQ$ of an isotropic one is given by
-  smooth lifts of its maps (see the design file).
+  symplectic normal bundle $(TQ)^\omega/TQ$ of an isotropic one is a
+  quotient of Tau Ceti's prebundles, whose maps have smooth lifts (see the
+  design file).
 - **Builds on:** *Moser isotopy* (`Relative.lean`, only for `Tubular.lean` and
   what follows it), *Symplectic
   vector spaces* (`Reduction.lean` and `Subspace.lean`, merged), *Compatible

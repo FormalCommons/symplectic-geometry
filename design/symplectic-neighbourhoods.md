@@ -138,15 +138,20 @@ following choices.
   datum itself (next point).
 - **Reduced normal bundles are given by smooth lifts.** Tau Ceti has a
   smooth bundle structure on the normal bundle $TM|_Q/TQ$, but not on
-  $(TQ)^\omega/TQ$. The isotropic theorem takes its isomorphism $\Phi$ of
+  $(TQ)^\omega/TQ$. The library builds that bundle with Tau Ceti's
+  quotient prebundles:
+  `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.symplecticNormalPrebundle`
+  (`Neighborhood/SymplecticNormal.lean`), with fibres
+  `(hω.symplecticFormAt (f q)).ReducedSpace ((hω.symplecticFormAt (f q)).orthogonal W_q)`.
+  The proof of the isotropic theorem takes its isomorphism $\Phi$ of
   symplectic normal bundles as the map that a smooth family
-  $L_q:T_{f_0q}M_0\to T_{f_1(\varphi q)}M_1$ induces on the fibres
-  `(hω.symplecticFormAt (f q)).ReducedSpace ((hω.symplecticFormAt (f q)).orthogonal W_q)`:
+  $L_q:T_{f_0q}M_0\to T_{f_1(\varphi q)}M_1$ induces on the fibres:
   $L$ maps $W_0^\omega$ into $W_1^\omega$ and preserves $\omega$ on it.
-  Every smooth bundle isomorphism of these quotient bundles is of this form,
-  because smooth complements lift it. So the statement is equivalent to the
-  milestone's and builds no bundle. A later page that needs the quotient
-  bundle itself can build it and its comparison with this form. The
+  Every smooth bundle map of these quotient bundles is of this form,
+  because smooth complements lift it
+  (`IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`),
+  and the milestone, stated with the bundle, is
+  `IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`. The
   symplectic theorem is stated with Tau Ceti's normal bundle, as `DESIGN.md`
   says: $\Phi$ is a family
   `∀ q, f₀.isImmersion.NormalSpace q hn ≃L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn`, smooth on total
@@ -601,14 +606,21 @@ which says that $d\psi$ and $L$ induce the same map of the reduced spaces
 `ReducedSpace (orthogonal W)`. The restricted forms are `0`, so `φ` needs no
 hypothesis.
 
-`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`,
-the milestone, states it with Tau Ceti's `ReducedSpace` and `reduction`: a
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens`
+states it with Tau Ceti's `ReducedSpace` and `reduction`: a
 family `Φ q` of linear symplectomorphisms of the reduced spaces, induced by
 a smooth `L` as above (`Φ q [v] = [L q v]`), and the conclusion
 `Φ q [v] = [mfderiv ψ v]`. It assumes neither a closed image nor equal
 dimensions: `L` preserves $\omega$ because `Φ` does, and when `Q₀` is
 nonempty the dimensions agree, since `Φ` matches reduced spaces of
-dimension `dim M - 2 dim Q`. Milestone: *Isotropic neighbourhood theorem*.
+dimension `dim M - 2 dim Q`.
+
+`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.exists_symplectomorphism_opens_of_contMDiff_totalSpace_symplecticNormal`,
+the milestone, takes instead `Φ` smooth as a map of the bundles
+`IsIsotropicMap.symplecticNormalPrebundle`, which needs
+`2 dim Qⱼ ≤ dim Mⱼ`, and derives it from the previous theorem with the lift
+of `IsIsotropicMap.exists_lift_of_contMDiff_totalSpace_symplecticNormal`.
+Milestone: *Isotropic neighbourhood theorem*.
 
 ### `Geometry/Symplectic/Neighborhood/Coisotropic.lean`
 
