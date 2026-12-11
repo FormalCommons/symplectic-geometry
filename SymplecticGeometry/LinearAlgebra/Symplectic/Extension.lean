@@ -61,7 +61,8 @@ submanifold needs.
   `W^ω ⧸ K`.
 * `TauCeti.SymplecticForm.Compatible.isSymplectomorphism_normalComplementEquiv`: the map
   `E ≃ W^ω ⧸ K` carries the restriction of `ω` to `E` to the reduced form.
-* `TauCeti.SymplecticForm.Compatible.sup_map_inf_orthogonal`: `(W ⊕ J K) ∩ W^ω = K`.
+* `TauCeti.SymplecticForm.Compatible.projection_normalComplement_eq_zero_iff`: on `W^ω`, the
+  projection onto `E` along `W ⊕ J K` vanishes exactly on `K`.
 * `TauCeti.SymplecticForm.Compatible.sup_normalComplement_of_isIsotropic`,
   `TauCeti.SymplecticForm.Compatible.isCompl_orthogonal_map_of_isIsotropic`,
   `TauCeti.SymplecticForm.Compatible.isCompl_sup_map_normalComplement_of_isIsotropic`,
@@ -307,34 +308,32 @@ theorem Compatible.isSymplectomorphism_normalComplementEquiv [FiniteDimensional 
       (ω.reduction (ω.orthogonal W)) (hJ.normalComplementEquiv W) :=
   isSymplectomorphism_reducedSpaceEquivOfSlice ..
 
-/-- `(W ⊕ J K) ∩ W^ω = K` for the radical `K = W ∩ W^ω`. So `K` is the kernel, on `W^ω`, of the
-projection onto the normal complement along `W ⊕ J K`. -/
-theorem Compatible.sup_map_inf_orthogonal [FiniteDimensional ℝ V] :
-    (W ⊔ (W ⊓ ω.orthogonal W).map J.toLinearMap) ⊓ ω.orthogonal W = W ⊓ ω.orthogonal W := by
-  have h := sup_inf_assoc_of_le (ω.normalComplement J W)
-    (inf_le_left.trans le_sup_left :
-      W ⊓ ω.orthogonal W ≤ W ⊔ (W ⊓ ω.orthogonal W).map J.toLinearMap)
-  rw [hJ.inf_sup_normalComplement, inf_comm (ω.normalComplement J W),
-    hJ.isCompl_sup_map_normalComplement.disjoint.eq_bot, sup_bot_eq] at h
-  rw [inf_comm, h]
+/-- A vector `v` of `W^ω` projects to `0` in the normal complement `E` along `W ⊕ J K` exactly
+when `v` lies in the radical `K = W ∩ W^ω`. -/
+theorem Compatible.projection_normalComplement_eq_zero_iff [FiniteDimensional ℝ V]
+    (hv : v ∈ ω.orthogonal W) :
+    (ω.normalComplement J W).projection _ hJ.isCompl_sup_map_normalComplement.symm v = 0 ↔
+      v ∈ W ⊓ ω.orthogonal W := by
+  rw [Submodule.projection_apply_eq_zero_iff]
+  exact ⟨fun hv' ↦ ⟨hJ.orthogonal_inf_sup_map_le ⟨hv, hv'⟩, hv⟩,
+    fun hv' ↦ Submodule.mem_sup_left hv'.1⟩
 
 /-- For an isotropic subspace `W`, `W^ω = W ⊕ E`: the radical of `W` is `W` itself. -/
 theorem Compatible.sup_normalComplement_of_isIsotropic [FiniteDimensional ℝ V]
     (hW : ω.IsIsotropic W) : W ⊔ ω.normalComplement J W = ω.orthogonal W := by
-  simpa only [inf_eq_left.2 (isIsotropic_iff_le.1 hW)] using hJ.inf_sup_normalComplement (W := W)
+  simpa only [hW.inf_orthogonal_eq] using hJ.inf_sup_normalComplement (W := W)
 
 /-- For an isotropic subspace `W`, the image `J W` is a complement of `W^ω`. -/
 theorem Compatible.isCompl_orthogonal_map_of_isIsotropic [FiniteDimensional ℝ V]
     (hW : ω.IsIsotropic W) : IsCompl (ω.orthogonal W) (W.map J.toLinearMap) := by
   have h := hJ.isCompl_map_self_sup_normalComplement (W := W)
-  rw [inf_eq_left.2 (isIsotropic_iff_le.1 hW), hJ.sup_normalComplement_of_isIsotropic hW] at h
+  rw [hW.inf_orthogonal_eq, hJ.sup_normalComplement_of_isIsotropic hW] at h
   exact h.symm
 
 /-- For an isotropic subspace `W`, `V = (W ⊕ J W) ⊕ E`. -/
 theorem Compatible.isCompl_sup_map_normalComplement_of_isIsotropic [FiniteDimensional ℝ V]
     (hW : ω.IsIsotropic W) : IsCompl (W ⊔ W.map J.toLinearMap) (ω.normalComplement J W) := by
-  simpa only [inf_eq_left.2 (isIsotropic_iff_le.1 hW)] using
-    hJ.isCompl_sup_map_normalComplement (W := W)
+  simpa only [hW.inf_orthogonal_eq] using hJ.isCompl_sup_map_normalComplement (W := W)
 
 /-- For an isotropic subspace `W`, a vector `v` of `W^ω` projects to `0` in the normal complement
 `E` along `W ⊕ J W` exactly when `v ∈ W`. So the projection onto `E` induces a well-defined map
@@ -343,10 +342,9 @@ theorem Compatible.projection_normalComplement_eq_zero_iff_of_isIsotropic [Finit
     (hW : ω.IsIsotropic W) (hv : v ∈ ω.orthogonal W) :
     (ω.normalComplement J W).projection _
         (hJ.isCompl_sup_map_normalComplement_of_isIsotropic hW).symm v = 0 ↔ v ∈ W := by
-  have h := hJ.sup_map_inf_orthogonal (W := W)
-  rw [inf_eq_left.2 (isIsotropic_iff_le.1 hW)] at h
-  rw [Submodule.projection_apply_eq_zero_iff]
-  exact ⟨fun hv' ↦ h ▸ ⟨hv', hv⟩, fun hv' ↦ Submodule.mem_sup_left hv'⟩
+  have h := hJ.projection_normalComplement_eq_zero_iff hv
+  simp only [hW.inf_orthogonal_eq] at h
+  exact h
 
 end Pieces
 

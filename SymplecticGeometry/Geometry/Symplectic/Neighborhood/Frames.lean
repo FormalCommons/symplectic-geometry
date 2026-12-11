@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
+import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -104,8 +105,6 @@ For an isotropic map (`TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap`), `
 kernels of `f^* σ` all have dimension `dim Q` and the hypothesis on them can be dropped. The
 lemmas of the namespace `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap` state this case:
 
-* `IsIsotropicMap.range_mfderiv_inf_orthogonal`, `IsIsotropicMap.finrank_ker_bilinFormAt_mpullback`:
-  `W ∩ W^ω = W`, and the kernels of `f^* σ` have dimension `dim Q`.
 * `IsIsotropicMap.hasLocalContMDiffSubbundleFrames_map_range_mfderiv`: frames of `J W`.
 * `IsIsotropicMap.contMDiff_totalSpace_projection_orthogonal_range_mfderiv`,
   `IsIsotropicMap.contMDiff_totalSpace_projection_normalComplement`: the projections onto `W^ω`
@@ -491,26 +490,6 @@ namespace IsNondegenerate.IsIsotropicMap
 
 variable {hσ : σ.IsNondegenerate}
 
-omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold J ∞ Q]
-  [ContinuousMapClass F Q M] in
-/-- The tangent images `W = df_q(T_q Q)` of an isotropic map are their own radicals:
-`W ∩ W^ω = W` for `ω = σ_{f q}`. -/
-theorem range_mfderiv_inf_orthogonal (h : hσ.IsIsotropicMap J f) (q : Q) :
-    (mfderiv J I f q).range ⊓ (hσ.symplecticFormAt (f q)).orthogonal (mfderiv J I f q).range =
-      (mfderiv J I f q).range :=
-  inf_eq_left.2 (SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h q))
-
-omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [ContinuousMapClass F Q M] in
-/-- The pulled-back form `f^* σ` of a smooth isotropic map vanishes, so its kernels are the
-whole tangent spaces of `Q`, of dimension `dim Q`. -/
-theorem finrank_ker_bilinFormAt_mpullback (h : hσ.IsIsotropicMap J f) (hf : ContMDiff J I ∞ f)
-    (q : Q) :
-    finrank ℝ (LinearMap.ker ((SmoothForm.mpullback f hf σ).bilinFormAt q)) = finrank ℝ E' := by
-  rw [hσ.ker_bilinFormAt_mpullback_eq_comap_orthogonal hf, LinearMap.range_le_iff_comap.1
-    (SymplecticForm.isIsotropic_iff_le.1 (isIsotropicMap_iff_forall.1 h q)), finrank_top]
-  -- The tangent space `TangentSpace J q` is the model space `E'` by definition.
-  rfl
-
 omit [FiniteDimensional ℝ E] in
 /-- **Frames of `J W`.** For a smooth isotropic map `f` with injective derivatives and a
 compatible `J`, the images `J W` of the tangent images `W = df_q(T_q Q)` have `C^∞` local
@@ -568,16 +547,9 @@ theorem contMDiff_totalSpace_projection_normalComplement (h : hσ.IsIsotropicMap
           ((hc.compatibleAt (f w.proj)).isCompl_sup_map_normalComplement_of_isIsotropic
             (isIsotropicMap_iff_forall.1 h w.proj)).symm w.snd⟩ :
           TotalSpace E ((f : Q → M) *ᵖ (TangentSpace I)))) := by
-  have : ContMDiffVectorBundle ∞ E ((f : Q → M) *ᵖ (TangentSpace I)) J :=
-    Bundle.Pullback.contMDiffVectorBundle (E := TangentSpace I) hf
-  have hW := hf.hasLocalContMDiffSubbundleFrames_range_mfderiv (m := ∞) (by simp) hinj
-  exact (hc.hasLocalContMDiffSubbundleFrames_normalComplement hf hinj
-    (h.finrank_ker_bilinFormAt_mpullback hf)).contMDiff_totalSpace_projection_of_isCompl
-      (hW.sup_fin (h.hasLocalContMDiffSubbundleFrames_map_range_mfderiv hc hf hinj) fun q ↦ by
-        have hd := (hc.compatibleAt (f q)).disjoint_map (W := (mfderiv J I f q).range)
-        rwa [h.range_mfderiv_inf_orthogonal q] at hd)
-      fun q ↦ ((hc.compatibleAt (f q)).isCompl_sup_map_normalComplement_of_isIsotropic
-        (isIsotropicMap_iff_forall.1 h q)).symm
+  refine (hc.contMDiff_totalSpace_projection_normalComplement hf hinj
+    (h.finrank_ker_bilinFormAt_mpullback hf)).congr fun w ↦ ?_
+  simp_rw [h.range_mfderiv_inf_orthogonal]
 
 end IsNondegenerate.IsIsotropicMap
 
