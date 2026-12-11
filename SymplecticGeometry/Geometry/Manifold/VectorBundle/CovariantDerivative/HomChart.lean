@@ -57,6 +57,16 @@ That lemma needs `B` to be differentiable as a section of the hom bundle. This f
 differentiability of its reading `g` in `ê`
 (`PartialDiffeomorph.mdifferentiableAt_hom_of_differentiableAt_arrowCongr`): near `y`, the
 reading of `B` in `Φ̂` is `G(y')⁻¹ ∘ g y' ∘ K(y')⁻¹`.
+`CovariantDerivative.isConnectionFieldAt_hom_arrowCongr` restates this reading with the
+predicate `CovariantDerivative.IsConnectionFieldAt`, the form that the chart theorems take.
+
+The third result, `CovariantDerivative.iteratedCovariantDerivative_hom_chart_symm_apply`, puts
+the two together for smooth connections. It applies
+`CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply` to the
+connection `covT.hom cov`, the family `ê` and the hom trivialization `Φ̂`, on the points of `U`
+over the base sets of `Φ` and of the preferred trivialization of `TM` at the base point. So the
+reading in `e` of `∇ʲB (dψ⁻¹ u₁, …, dψ⁻¹ u_j) (dψ⁻¹ v)` is
+`SymplecticGeometry.iteratedConnectionFDeriv Γ Ā j g` evaluated at `u` and then at `v`.
 
 ## References
 
@@ -233,7 +243,8 @@ end PartialDiffeomorph
 namespace CovariantDerivative
 
 open ContinuousLinearMap
-open VectorField
+open SymplecticGeometry VectorField
+open scoped Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -323,6 +334,131 @@ theorem arrowCongr_hom_mfderiv_symm_apply
     apply_mpullback_const_mfderiv_symm_apply ψ hn0 hUψ hyt hcovT, ← hgB' y hy,
     fderiv_clm_apply hgy (differentiableAt_const w)]
   simp [add_sub_assoc]
+
+/-- **The connection field of `TM →L V` in the family `B ↦ e ∘ B ∘ dψ⁻¹`.** Under the
+hypotheses of `CovariantDerivative.arrowCongr_hom_mfderiv_symm_apply`, the connection
+`covT.hom cov` on `x ↦ T_xM →L V_x` has the connection field
+`Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)` at `y` in the family
+`ê y' = (D y').symm.arrowCongr (e y')`, in the sense of
+`CovariantDerivative.IsConnectionFieldAt`. -/
+theorem isConnectionFieldAt_hom_arrowCongr
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : 2 ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y))
+    (hD : ∀ y ∈ U, (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y)
+    (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F) {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'}
+    {A : E' → E' →L[ℝ] F →L[ℝ] F} {y : E'} (hy : y ∈ U)
+    (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] (hyΦ : ψ.symm y ∈ Φ.baseSet)
+    (hG : DifferentiableAt ℝ
+      (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y)
+    (hcovT : IsConnectionFieldAt covT ψ U (fun y' ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y')) Γ y)
+    (hcov : IsConnectionFieldAt cov ψ U (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F)) A y) :
+    IsConnectionFieldAt (covT.hom cov) ψ U
+      (fun y' ↦ ((D y').symm.arrowCongr (e y') :
+        (TangentSpace I (ψ.symm y') →L[ℝ] V (ψ.symm y')) →L[ℝ] E' →L[ℝ] F))
+      (fun y' ↦ (compL ℝ E' F F).comp (A y') - (compL ℝ E' E' F).flip.comp (Γ y')) y := by
+  refine isConnectionFieldAt_iff.2 fun τ h hτ hhy w ↦ ?_
+  simp only [ContinuousLinearEquiv.coe_coe] at hτ ⊢
+  rw [arrowCongr_hom_mfderiv_symm_apply ψ hn hU hUψ D hD e hy Φ hyΦ hG hcovT hcov hτ hhy w]
+  simp
+
+omit [ContMDiffVectorBundle 1 F V I] in
+/-- **Iterated covariant derivatives of sections of `TM →L V` read in a chart and in the family
+`B ↦ e ∘ B ∘ dψ⁻¹`.** Let `covT` and `cov` be smooth connections on the tangent bundle of a
+smooth Hausdorff manifold `M` and on a smooth bundle `V` with finite-dimensional fibre `F`, `ψ`
+a smooth partial diffeomorphism from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open, and
+`e y : V_{ψ⁻¹ y} ≃L F` a family of continuous linear equivalences. Suppose that `covT` reads as
+`d + Γ` at every point of `U` in the differentials `dψ_{ψ⁻¹ y}`
+(`CovariantDerivative.isConnectionFieldAt_mfderiv_iff`), and `cov` as
+`d + A` in `e` at every point of `U` (`CovariantDerivative.IsConnectionFieldAt`). Let `Φ` be a
+trivialization of `V` in its atlas, with `ψ⁻¹ z` in its base set for some `z ∈ U`, such that the
+gauge `y ↦ e y ∘ Φ⁻¹_{ψ⁻¹ y}` is `C^(max j 1)` on the points `y ∈ U` with `ψ⁻¹ y` in the base
+set. Let `B` be a section of `x ↦ T_xM →L V_x` whose reading `g y = e y ∘ B (ψ⁻¹ y) ∘ dψ⁻¹_y`
+on `U` is `Cʲ` at `z`. Then
+
+`e z (∇ʲB (dψ⁻¹_z u₁, …, dψ⁻¹_z u_j) (dψ⁻¹_z v)) = ∇̂ʲ g (z) (u₁, …, u_j) v`,
+
+where `∇ʲB` is Tau Ceti's iterated covariant derivative for `covT` and the connection
+`covT.hom cov` on `x ↦ T_xM →L V_x`, and `∇̂ʲ g` is `SymplecticGeometry.iteratedConnectionFDeriv`
+for `Γ` and the connection field `Ā(y)(v)(C) = A(y)(v) ∘ C - C ∘ Γ(y)(v)`. Here `E` is
+finite-dimensional. -/
+theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDimensional ℝ F]
+    [ContMDiffVectorBundle ∞ F V I] [ContMDiffCovariantDerivative covT ∞]
+    [ContMDiffCovariantDerivative cov ∞]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n) (hn : ∞ ≤ n) {U : Set E'} (hU : IsOpen U)
+    (hUψ : U ⊆ ψ.target) (e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F)
+    {Γ : E' → E' →L[ℝ] E' →L[ℝ] E'} {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hcovT : ∀ y ∈ U,
+      IsConnectionFieldAt covT ψ U (fun y ↦ mfderiv I 𝓘(ℝ, E') ψ (ψ.symm y)) Γ y)
+    (hcov : ∀ y ∈ U, IsConnectionFieldAt cov ψ U (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F)) A y)
+    {B : Π x : M, TangentSpace I x →L[ℝ] V x} {g : E' → E' →L[ℝ] F}
+    (hg : ∀ y ∈ U,
+      g y = (e y : V (ψ.symm y) →L[ℝ] F) ∘L B (ψ.symm y) ∘L mfderiv 𝓘(ℝ, E') I ψ.symm y)
+    (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] {j : ℕ}
+    (hG : ContDiffOn ℝ (max j 1 : ℕ)
+      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+      (U ∩ ψ.symm ⁻¹' Φ.baseSet))
+    {z : E'} (hz : z ∈ U) (hzΦ : ψ.symm z ∈ Φ.baseSet) (hgz : ContDiffAt ℝ j g z)
+    (u : Fin j → E') (v : E') :
+    e z (iteratedCovariantDerivative covT (covT.hom cov) j B (ψ.symm z)
+        (fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)) (mfderiv 𝓘(ℝ, E') I ψ.symm z v)) =
+      iteratedConnectionFDeriv Γ
+        (fun y ↦ (compL ℝ E' F F).comp (A y) - (compL ℝ E' E' F).flip.comp (Γ y)) j g z u v := by
+  have hn0 : n ≠ 0 := (lt_of_lt_of_le (WithTop.coe_lt_coe.2 (by simp)) hn).ne'
+  have hn2 : 2 ≤ n := le_trans (WithTop.coe_le_coe.2 le_top) hn
+  have hzt : z ∈ ψ.target := hUψ hz
+  set ΦT := trivializationAt E (TangentSpace I : M → Type _) (ψ.symm z)
+  set Φh := ΦT.continuousLinearMap (RingHom.id ℝ) Φ
+  set D : ∀ y : E', E' ≃L[ℝ] TangentSpace I (ψ.symm y) := ψ.mfderivSymmEquivOrAt hn0 hzt
+  have hD : ∀ y ∈ ψ.target,
+      (D y : E' →L[ℝ] TangentSpace I (ψ.symm y)) = mfderiv 𝓘(ℝ, E') I ψ.symm y :=
+    fun y hy ↦ ψ.toContinuousLinearMap_mfderivSymmEquivOrAt hn0 hzt hy
+  -- Work on the neighbourhood `U₀` of `z` over the base sets of `Φ` and `Φ_T`.
+  set U₀ := U ∩ (ψ.target ∩ ψ.symm ⁻¹' Φh.baseSet)
+  have hU₀ : IsOpen U₀ := hU.inter (ψ.isOpen_inter_preimage_symm Φh.open_baseSet)
+  have hU₀U : U₀ ⊆ U := inter_subset_left
+  have hU₀ψ : U₀ ⊆ ψ.target := hU₀U.trans hUψ
+  have hzU₀ : z ∈ U₀ := ⟨hz, hzt, mem_baseSet_trivializationAt _ _ _, hzΦ⟩
+  -- The gauge of `e`, and that of `ê` against `Φ̂`.
+  have hG₀ : ContDiffOn ℝ (max j 1 : ℕ)
+      (fun y ↦ (e y : V (ψ.symm y) →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y))
+      (U₀ ∩ ψ.symm ⁻¹' Φ.baseSet) :=
+    hG.mono fun y hy ↦ ⟨hy.1.1, hy.2⟩
+  have hm : ((max j 1 : ℕ) : WithTop ℕ∞) + 1 ≤ ∞ := by
+    exact_mod_cast WithTop.coe_le_coe.2 (le_top : ((max j 1 + 1 : ℕ) : ℕ∞) ≤ ⊤)
+  have : IsManifold I ((max j 1 : ℕ) + 1) M := IsManifold.of_le (n := ∞) hm
+  have hGh := ψ.contDiffOn_arrowCongr_comp_symmL (m := (max j 1 : ℕ))
+    (hm.trans hn) hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e Φ ΦT hG₀
+  -- The hom connection reads as `d + Ā` in `ê` at every point of `U₀`.
+  have hcovh : ∀ y ∈ U₀, IsConnectionFieldAt (covT.hom cov) ψ U₀
+      (fun y ↦ ((D y).symm.arrowCongr (e y) :
+        (TangentSpace I (ψ.symm y) →L[ℝ] V (ψ.symm y)) →L[ℝ] E' →L[ℝ] F))
+      (fun y ↦ (compL ℝ E' F F).comp (A y) - (compL ℝ E' E' F).flip.comp (Γ y)) y := by
+    intro y hy
+    have hGy : DifferentiableAt ℝ
+        (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F) ∘L Φ.symmL ℝ (ψ.symm y')) y :=
+      (hG₀.contDiffAt (Filter.inter_mem (hU₀.mem_nhds hy) (Filter.mem_of_superset
+        ((ψ.isOpen_inter_preimage_symm Φ.open_baseSet).mem_nhds ⟨hy.2.1, hy.2.2.2⟩)
+        inter_subset_right))).differentiableAt (by simp)
+    exact isConnectionFieldAt_hom_arrowCongr ψ hn2 hU₀ hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e hy
+      Φ hy.2.2.2 hGy ((hcovT y hy.1).of_mem_nhds (hU₀.mem_nhds hy))
+      ((hcov y hy.1).of_mem_nhds (hU₀.mem_nhds hy))
+  have : ContMDiffVectorBundle 1 F V I := .of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
+  have : ContMDiffVectorBundle (∞ + 1) (E →L[ℝ] F) (fun x ↦ TangentSpace I x →L[ℝ] V x) I :=
+    .of_le (n := ∞) (le_of_eq (by norm_cast))
+  have h := continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply (k := ∞) ψ
+    (le_trans (le_of_eq (by norm_cast)) hn) hU₀ hU₀ψ (fun y ↦ (D y).symm.arrowCongr (e y))
+    (fun y hy ↦ (hcovT y (hU₀U hy)).of_mem_nhds (hU₀.mem_nhds hy)) hcovh (σ := B) (f := g)
+    (fun y hy ↦ (hg y (hU₀U hy)).trans
+      (ψ.arrowCongr_mfderivSymmEquivOrAt_apply hn0 hzt e (hU₀ψ hy) _).symm)
+    Φh hGh (WithTop.coe_le_coe.2 le_top) hzU₀ hzU₀.2.2 hgz u
+  -- At `z`, `ê z` composes with `e z` and with `dψ⁻¹_z`. The closing `exact` unfolds
+  -- `ContinuousLinearMap.comp_apply`: `simp` cannot use it, since `dψ⁻¹_z` acts on the tangent
+  -- space of `E'` at `z`, which is `E'` only by definition.
+  have hz' := congrArg (fun C : E' →L[ℝ] F ↦ C v) (ψ.arrowCongr_mfderivSymmEquivOrAt_apply hn0 hzt
+    e hzt (iteratedCovariantDerivative covT (covT.hom cov) j B (ψ.symm z)
+      fun i ↦ mfderiv 𝓘(ℝ, E') I ψ.symm z (u i)))
+  rw [← h]
+  exact hz'.symm
 
 end CovariantDerivative
 
