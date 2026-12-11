@@ -34,10 +34,25 @@ the stabilizer of a point that sends each coset `[g]` to `g • x` is a diffeomo
 rests on Tau Ceti's `TauCeti.isImmersion_ofQuotientStabilizer`), and `quotientHomeomorph ι` is one.
 
 As elsewhere, the matrices carry the `ℓ²` operator norm, made a normed `ℝ`-algebra by
-`Matrix.l2OpNormedAlgebraReal`, which callers make a local instance.
+`Matrix.l2OpNormedAlgebraReal`, a local instance here.
+
+Tau Ceti's model space `Subgroup.QuotientModelSpace` of `U(n) ⧸ O(n)` is
+`EuclideanSpace ℝ (Fin d)` for a dimension `d` that, once elaborated, contains the whole
+construction of the Lie algebras of `U(n)` and `O(n)`, many times over. Stated with it, the types
+of the declarations below would be enormous trees, and `simp` and `apply` would spend seconds on
+each use. So this file names the dimension, `quotientDim ι`, with exactly the body that Tau Ceti's
+model space unfolds to, and registers Tau Ceti's charts and manifold structure on `U(n) ⧸ O(n)` as
+instances for the model space `EuclideanSpace ℝ (Fin (quotientDim ι))`. Since this is Tau Ceti's
+model space up to unfolding `quotientDim`, Tau Ceti's results about `U(n) ⧸ O(n)` apply to these
+instances as they are.
 
 ## Main definitions and results
 
+* `SymplecticGeometry.LagrangianGrassmannian.quotientDim`: the dimension of `U(n) ⧸ O(n)`, with
+  `quotientDim_add_finrank_lieSubalgebraOfSubgroup`.
+* `SymplecticGeometry.LagrangianGrassmannian.instChartedSpaceQuotient`,
+  `SymplecticGeometry.LagrangianGrassmannian.isManifold_quotient`: Tau Ceti's smooth structure
+  on `U(n) ⧸ O(n)`, modelled on `EuclideanSpace ℝ (Fin (quotientDim ι))`.
 * `SymplecticGeometry.LagrangianGrassmannian.quotientDiffeomorph`: the diffeomorphism
   `U(n) ⧸ O(n) ≃ ℒ ι`, whose underlying homeomorphism is `quotientHomeomorph ι`
   (`toHomeomorph_quotientDiffeomorph`, `quotientDiffeomorph_mk`).
@@ -51,7 +66,7 @@ public section
 
 namespace SymplecticGeometry
 
-open Matrix TauCeti Matrix.UnitaryGroup
+open Matrix TauCeti Matrix.UnitaryGroup Module
 open scoped Manifold ContDiff Matrix.Norms.L2Operator
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -63,34 +78,76 @@ namespace LagrangianGrassmannian
 attribute [local instance] Matrix.l2OpNormedAlgebraReal
 
 variable (ι) in
+/-- The dimension `dim U(n) - dim O(n)` of the homogeneous space `U(n) ⧸ O(n)`: the dimension of
+the Lie algebra of `U(n)`, for Tau Ceti's Lie group structure on `unitary (Matrix ι ι ℂ)`, minus
+that of the Lie algebra of its subgroup `O(n) = realSubgroup ι`. Tau Ceti's model space
+`Subgroup.QuotientModelSpace` of `U(n) ⧸ O(n)` unfolds to `EuclideanSpace ℝ (Fin (quotientDim ι))`.
+-/
+-- Exposed, so that other files can identify Tau Ceti's model space with this one by unfolding.
+@[expose] noncomputable def quotientDim : ℕ :=
+  letI : T2Space (unitaryGroup ι ℂ) := (Unitary.model (Matrix ι ι ℂ)).t2Space_of_lieGroup ∞
+  finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
+      (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule -
+    finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := Unitary.model (Matrix ι ι ℂ))
+      (realSubgroup ι)).toSubmodule
+
+variable (ι) in
+theorem quotientDim_def :
+    letI : T2Space (unitaryGroup ι ℂ) := (Unitary.model (Matrix ι ι ℂ)).t2Space_of_lieGroup ∞
+    quotientDim ι =
+      finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
+          (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule -
+        finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := Unitary.model (Matrix ι ι ℂ))
+          (realSubgroup ι)).toSubmodule :=
+  (rfl)
+
+variable (ι) in
+/-- The dimensions of `U(n) ⧸ O(n)` and of the Lie algebra of `O(n)` add up to the dimension of
+the Lie algebra of `U(n)`. -/
+theorem quotientDim_add_finrank_lieSubalgebraOfSubgroup :
+    letI : T2Space (unitaryGroup ι ℂ) := (Unitary.model (Matrix ι ι ℂ)).t2Space_of_lieGroup ∞
+    quotientDim ι + finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := Unitary.model (Matrix ι ι ℂ))
+        (realSubgroup ι)).toSubmodule =
+      finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix ι ι ℂ))
+          (unitarySubgroup (Matrix ι ι ℂ)ˣ)).toSubmodule := by
+  have h := Subgroup.finrank_quotientModelSpace_add_finrank_lieSubalgebraOfSubgroup
+    (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι) (isClosed_realSubgroup ι)
+  rwa [finrank_euclideanSpace_fin] at h
+
+/-- Tau Ceti's charts on the homogeneous space `U(n) ⧸ O(n)`
+(`Subgroup.quotientChartedSpaceOfIsClosed`), with their model space written as
+`EuclideanSpace ℝ (Fin (quotientDim ι))`. -/
+noncomputable instance instChartedSpaceQuotient :
+    ChartedSpace (EuclideanSpace ℝ (Fin (quotientDim ι))) (unitaryGroup ι ℂ ⧸ realSubgroup ι) :=
+  Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
+    (isClosed_realSubgroup ι)
+
+/-- The homogeneous space `U(n) ⧸ O(n)` is a smooth manifold for Tau Ceti's charts
+(`Subgroup.isManifold_quotientOfIsClosed`). -/
+instance isManifold_quotient :
+    IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim ι))) ∞
+      (unitaryGroup ι ℂ ⧸ realSubgroup ι) :=
+  Subgroup.isManifold_quotientOfIsClosed (isClosed_realSubgroup ι)
+
+variable (ι) in
 /-- **The Lagrangian Grassmannian is diffeomorphic to `U(n)/O(n)`.** The unitary frame map
 `U ↦ U • {y = 0}` induces a smooth diffeomorphism from the homogeneous space `U(n) ⧸ O(n)`, with
 Tau Ceti's smooth structure on the quotient of a Lie group by a closed subgroup, onto `ℒ ι`, with
 its graph charts. Its underlying homeomorphism is `quotientHomeomorph ι`. -/
 noncomputable def quotientDiffeomorph :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
-      (isClosed_realSubgroup ι)
-    Diffeomorph 𝓘(ℝ, Subgroup.QuotientModelSpace (Unitary.model (Matrix ι ι ℂ)) (realSubgroup ι))
-      𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ)) (unitaryGroup ι ℂ ⧸ realSubgroup ι) (ℒ ι) ∞ :=
+    Diffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim ι))) 𝓘(ℝ, selfAdjoint (Matrix ι ι ℝ))
+      (unitaryGroup ι ℂ ⧸ realSubgroup ι) (ℒ ι) ∞ :=
   (quotientHomeomorph ι).diffeomorphOfStabilizerEq _ _ (isClosed_realSubgroup ι)
     stabilizer_horizontal fun U ↦ (quotientHomeomorph_mk U).trans (unitaryFrame_def U)
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` has `quotientHomeomorph ι` as its homeomorphism. -/
 theorem toHomeomorph_quotientDiffeomorph :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
-      (isClosed_realSubgroup ι)
     (quotientDiffeomorph ι).toHomeomorph = quotientHomeomorph ι :=
-  letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
-    (isClosed_realSubgroup ι)
   Homeomorph.diffeomorphOfStabilizerEq_toHomeomorph _ _ _ _
 
 /-- The diffeomorphism `U(n) ⧸ O(n) ≃ ℒ ι` sends the coset of `U` to `unitaryFrame U`. -/
 theorem quotientDiffeomorph_mk (U : unitaryGroup ι ℂ) :
-    letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
-      (isClosed_realSubgroup ι)
     quotientDiffeomorph ι (QuotientGroup.mk U) = unitaryFrame U :=
-  letI := Subgroup.quotientChartedSpaceOfIsClosed (Unitary.model (Matrix ι ι ℂ))
-    (isClosed_realSubgroup ι)
   (Homeomorph.diffeomorphOfStabilizerEq_apply _ _ _ _ _).trans (quotientHomeomorph_mk U)
 
 end LagrangianGrassmannian

@@ -66,8 +66,10 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   structure, Tau Ceti's `TauCeti.complexManifoldOrientation`, and
   $[X]$ and $\langle c,[X]\rangle$ are Tau Ceti's
   `HomologicalOrientation.fundamentalClass` and `evalFundamentalClass` for
-  its `toHomologicalOrientation`, as `DESIGN.md` says. This needs `n ≠ 0`:
-  Tau Ceti's homological orientations are of positive dimension. The Euler
+  its `toHomologicalOrientation`, as `DESIGN.md` says, for `n ≠ 0`
+  (`complexManifoldEvalFundamentalClass`). For `n = 0` the orientation is
+  `toHomologicalOrientationOfZeroDim`, and the pairing
+  `complexManifoldEvalFundamentalClassOfFinrankZero`. The Euler
   characteristic is Tau Ceti's `TauCeti.eulerChar`, under the instance
   `SmoothProjectiveHypersurface.instFiniteCWType`, Tau Ceti's
   `TauCeti.ComplexManifold.finiteCWType` for `X`. Betti numbers are
@@ -224,11 +226,13 @@ $X$ on the projective line $\{\ell_1=\dots=\ell_n=0\}$. Then:
   $d$ pairwise non-proportional linear forms, each with one zero on
   $\mathbb CP^1$ (`LinearAlgebra/Projectivization/BinaryForm.lean`).
 
-For `n = 0`, Tau Ceti's fundamental classes need positive dimension, so
-the pairing with $[X]$ is read as a count of points: part 2 of the milestone
-says that $X$ consists of $d$ points, and issue 9 proves `Nat.card X = d`.
-Part 4 for `n = 0` is a statement about $\chi(X)$, so issue 9 also proves
-`TauCeti.eulerChar X = d`. $X$ is a compact manifold of dimension $0$,
+For `n = 0`, $X$ is a finite set of points, each of sign $+1$ for the
+complex orientation of dimension zero,
+`complexManifoldHomologicalOrientationOfFinrankZero`, so the pairing of the
+unit class with $[X]$ counts the points. Issue 9 proves `Nat.card X = d` and
+`TauCeti.eulerChar X = d`; the pairings of parts 2 and 4 for `n = 0` are in
+`Hypersurface/Degree.lean` and `Hypersurface/EulerCharacteristic.lean`.
+$X$ is a compact manifold of dimension $0$,
 hence finite and discrete; its `FiniteCWType` instance is Tau Ceti's
 `TauCeti.FiniteCWType.of_discreteTopology`, from the instances
 `DiscreteTopology X` and `Finite X` of issue 9, and Tau Ceti's
@@ -489,9 +493,8 @@ For a compact Hausdorff complex manifold `M` modelled on `𝓘(ℂ, E)` with
   count of zeros of a binary form in `LinearAlgebra/Projectivization/BinaryForm.lean`.
 - `card_eq` (**milestone, part 2 for `n = 0`**, finitely many points
   of $\mathbb CP^1$): `Nat.card X = d`, the line being all of $\mathbb CP^1$.
-  For `n = 0` the pairing with $[X]$ is read as this count of points, since
-  Tau Ceti's fundamental classes need positive dimension. Its docstring ends
-  with the milestone line.
+  For `n = 0` the pairing of the unit class with $[X]$ is this count of
+  points. Its docstring ends with the milestone line.
 - `eulerChar_eq_of_dim_zero` (**milestone, part 4 for `n = 0`**):
   `TauCeti.eulerChar X = d`, with the instance
   `TauCeti.FiniteCWType.of_discreteTopology` on `X`, from `card_eq` and
@@ -499,8 +502,6 @@ For a compact Hausdorff complex manifold `M` modelled on `𝓘(ℂ, E)` with
   with the milestone line.
 
 ### `Geometry/Manifold/Projectivization/Hypersurface/Degree.lean`
-
-For `n ≠ 0`.
 
 - `complexEulerClass_twistSumCore_const_one_pullback`: the Euler class of
   $\iota^*\mathcal O(1)^{\oplus n}$ is $(\iota^*h)^n$, from
@@ -514,14 +515,12 @@ For `n ≠ 0`.
   and a complex trivialization, its index for the complex orientation is
   $1$.
 - **Milestone, part 2 (second half)** `evalFundamentalClass_hyperplaneClass_pow`:
-  $\langle(\iota^*h)^n,[X]\rangle=d$, by the argument of *Decisions*.
+  $\langle(\iota^*h)^n,[X]\rangle=d$ for `n ≠ 0`, by the argument of *Decisions*.
 
 ### `Geometry/Manifold/Projectivization/Hypersurface/EulerCharacteristic.lean`
 
-For `n ≠ 0`.
-
 - **Milestone, part 4** `eulerChar_eq_evalFundamentalClass_chernClass`:
-  $\chi(X)=\langle c_n(TX),[X]\rangle$, the general theorem of issue 7 for `X`.
+  $\chi(X)=\langle c_n(TX),[X]\rangle$ for `n ≠ 0`, the general theorem of issue 7 for `X`.
 - `eulerChar_eq`: $\chi(X)=d\sum_{j\le n}\binom{n+2}{n-j}(-d)^j$, from
   `chernClass_tangentSpace` and `evalFundamentalClass_hyperplaneClass_pow`,
   and for every `n`: for `n = 0` it is `eulerChar_eq_of_dim_zero`.
