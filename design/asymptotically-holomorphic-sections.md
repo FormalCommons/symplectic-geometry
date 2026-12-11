@@ -157,8 +157,9 @@ $C$ with, for large $k$ and every $x$, `jetNorm k r (s k) x ≤ C` and
 transverse** with constant $\eta>0$ (`IsUniformlyTransverse η`) when for
 large $k$ and every $x$,
 $\max(|s_k(x)|,(2\pi k)^{-1/2}\|\partial s_k(x)\|)\ge\eta$. These pointwise
-quantities need no chart. The jet norms depend on the chart family, but no
-statement compares two families: every statement takes the family as a
+quantities need no chart. The jet norms depend on the chart family, but
+asymptotic holomorphy, for the metric $\sigma(\cdot,J\cdot)$, does not;
+every statement takes the family as a
 parameter, and the proofs use one family from `exists_rescaledUnitaryCharts`
 throughout. The hypersurface theorem mentions no chart. The
 right-inverse form of transversality on the page is not built, since no

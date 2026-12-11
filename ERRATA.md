@@ -1503,14 +1503,15 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   provides. The factors $(2\pi k)^{-1/2}$ per slot turn norms in $g_J$
   into norms in $g_k=2\pi k\,g_J$. So, for sequences whose readings are
   smooth at the centres, the library's notion and the source's agree,
-  for every family `D`. What still differs is the form of the
-  definition: it takes the family `D` as a parameter, and no theorem
-  states that two families `D` and `D'` give the same notion, although
-  this follows from the comparisons. So `exists_peakSection_estimates`,
-  `exists_isUniformlyTransverse` and
-  `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` state
-  the milestones for a family of charts that their statements name, and
-  their Gaussian bounds are bounds on jets in those charts. The
+  for every family `D`, and two families `D`, `D'` for the same $\sigma$,
+  $J$, $\alpha$, with positive radii, give the same notion
+  (`RescaledUnitaryCharts.isAsymptoticallyHolomorphic_iff` in
+  `CovariantJet/ChartFamily.lean`). What still differs is only the form
+  of the definition, which takes the family as a parameter. So
+  `exists_peakSection_estimates`, `exists_isUniformlyTransverse` and
+  `IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet` name
+  a family of charts in their statements, and their Gaussian bounds are
+  bounds on jets in that family. The
   hypersurface theorem `exists_symplecticHypersurface` mentions no chart
   and is not affected. The estimates use explicit constants and "for all
   large $k$" (`Filter.atTop`), as the plan's do, and no
