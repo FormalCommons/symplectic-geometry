@@ -619,8 +619,7 @@ centred at `x` sends into the base set of `Φ`. -/
 theorem contDiffOn_fibreEquiv_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
     (x p : M) :
     ContDiffOn ℝ n (fun y ↦
-        (((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv :
-            PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ) ∘L
+        (D.fibreEquivL k x y : PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ) ∘L
           (trivializationAt (𝕃 k) (PowerBundle P k) p).symmL ℝ ((D.chart k x).symm y))
       (ball 0 (ρ₀ * √k) ∩
         (D.chart k x).symm ⁻¹' (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet) := by
@@ -633,8 +632,7 @@ theorem contDiffOn_fibreEquiv_comp_trivializationAt_symmL {n : ℕ∞} {k : ℕ}
   have hyΦ : (D.chart k x).symm y ∈ (trivializationAt (𝕃 k) (PowerBundle P k) p).baseSet := by
     rw [AssociatedBundle.baseSet_trivializationAt]; exact hy.2
   rw [ContinuousLinearMap.comp_apply, Bundle.Trivialization.symmL_apply _ hyΦ,
-    ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv',
-    LinearEquiv.restrictScalars_apply, LinearIsometryEquiv.coe_toLinearEquiv,
+    ContinuousLinearEquiv.coe_coe, fibreEquivL_apply,
     D.fibreEquiv_trivializationAt_symm hy.2, Pi.smul_apply', smul_apply,
     smul_eq_mul, ContinuousLinearEquiv.coe_coe]
 

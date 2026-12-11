@@ -34,7 +34,7 @@ connection of the metric `σ(·, J ·)` on `TM`, in the chart `ψ = D.chart k x`
   model connection field, `A₀(z)(v)(w) = -(ω₀(z, v) / 2) i w`.
 
 The frame `D.frame k x` gives no trivialization of the bundle's atlas, but its coordinates
-`D.fibreEquiv k x y`, taken as real-linear equivalences onto `ℂ`, form a family of fibre
+`D.fibreEquivL k x y`, real-linear equivalences onto `ℂ`, form a family of fibre
 equivalences. So the proof applies
 `CovariantDerivative.continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply` to that
 family, with values in `ℂ`:
@@ -87,11 +87,10 @@ theorem isConnectionFieldAt_powerConnection_chart (hα : IsCircleConnectionForm 
     (hk : k₀ ≤ k) (x : M) {U : Set (StdSpace ι)} {y : StdSpace ι} (hy : y ∈ ball 0 (ρ₀ * √k))
     (hU : U ∈ 𝓝 y) :
     IsConnectionFieldAt (powerConnection α k) (D.chart k x) U
-      (fun y ↦ (((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv :
-        PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ)) modelConnectionField y := by
+      (fun y ↦ (D.fibreEquivL k x y : PowerBundle P k ((D.chart k x).symm y) →L[ℝ] ℂ))
+      modelConnectionField y := by
   refine isConnectionFieldAt_iff.2 fun τ g hg hgy v ↦ ?_
-  simp only [ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv',
-    LinearEquiv.restrictScalars_apply, LinearIsometryEquiv.coe_toLinearEquiv] at hg ⊢
+  simp only [ContinuousLinearEquiv.coe_coe, fibreEquivL_apply] at hg ⊢
   have hr : D.reading k x τ =ᶠ[𝓝 y] g :=
     Filter.eventually_of_mem hU fun y' hy' ↦ by rw [hg y' hy', reading_def]
   rw [D.fibreEquiv_powerConnection_chart_symm_apply hα hk hy (hgy.congr_of_eventuallyEq hr) v,
@@ -128,32 +127,26 @@ theorem fibreEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Space M]
   set U := ball (0 : StdSpace ι) (ρ₀ * √k)
   set p₀ := ψ.symm z
   set Φ := trivializationAt (𝕃 k) (PowerBundle P k) p₀
-  -- The coordinates in the frame, as real-linear equivalences onto `ℂ`.
-  set e : ∀ y, PowerBundle P k (ψ.symm y) ≃L[ℝ] ℂ := fun y ↦
-    ((D.fibreEquiv k x y).restrictScalars ℝ).toContinuousLinearEquiv
-  have he : ∀ y w, e y w = D.fibreEquiv k x y w := fun _ _ ↦ by
-    simp only [LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.restrictScalars_apply,
-      LinearIsometryEquiv.coe_toLinearEquiv, e]
   have hUt : U ⊆ ψ.target := D.ball_subset_target hk x
   have hcovT : ∀ y ∈ U, IsConnectionFieldAt (leviCivitaConnection I M) ψ U
       (fun y ↦ mfderiv I 𝓘(ℝ, StdSpace ι) ψ (ψ.symm y))
       (christoffelSecondKind (D.associatedBilinFormInChart k x)) y :=
     fun _ hy ↦ D.isConnectionFieldAt_leviCivitaConnection_chart hg hk hk0 x isOpen_ball hUt hy
   have hcov : ∀ y ∈ U, IsConnectionFieldAt (powerConnection α k) ψ U
-      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ)) modelConnectionField y :=
+      (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ)) modelConnectionField y :=
     fun _ hy ↦ D.isConnectionFieldAt_powerConnection_chart hα hk x hy (isOpen_ball.mem_nhds hy)
   have hG : ContDiffOn ℝ (max j 1 : ℕ)
-      (fun y ↦ (e y : PowerBundle P k (ψ.symm y) →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
+      (fun y ↦ (D.fibreEquivL k x y : _ →L[ℝ] ℂ) ∘L Φ.symmL ℝ (ψ.symm y))
       (U ∩ ψ.symm ⁻¹' Φ.baseSet) :=
     (D.contDiffOn_fibreEquiv_comp_trivializationAt_symmL (n := ⊤) hk x p₀).of_le
       (by exact_mod_cast le_top)
-  have hzΦ : ψ.symm z ∈ Φ.baseSet := by
-    rw [AssociatedBundle.baseSet_trivializationAt]
-    exact mem_baseSet_trivializationAt Circle P p₀
+  have hzΦ : ψ.symm z ∈ Φ.baseSet := mem_baseSet_trivializationAt (𝕃 k) (PowerBundle P k) p₀
   have hn : (∞ : ℕ∞ω) + 2 ≤ ∞ := le_of_eq (by norm_cast)
-  simpa only [he] using continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply ψ hn
-    isOpen_ball hUt e hcovT hcov (σ := s) (f := D.reading k x s)
-    (fun y _ ↦ by rw [he, fibreEquiv_apply]) Φ hG (WithTop.coe_le_coe.2 le_top) hz hzΦ hs u
+  exact (D.fibreEquivL_apply k x z _).symm.trans
+    (continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply ψ hn isOpen_ball hUt
+      (D.fibreEquivL k x) hcovT hcov (σ := s) (f := D.reading k x s)
+      (fun y _ ↦ by rw [fibreEquivL_apply, fibreEquiv_apply]) Φ hG (WithTop.coe_le_coe.2 le_top)
+      hz hzΦ hs u)
 
 end RescaledUnitaryCharts
 

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+public import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
@@ -26,7 +27,8 @@ unitary frame `[D.frame k x _, 1]` of that fibre. This is `D.reading k x s`, and
 reading is complex linear in `s`. At each `z` it is the image of the value of `s` under the linear
 isometry `D.fibreEquiv k x z` of the fibre onto `ℂ` given by the frame; the reading is also the
 inner product of the vector of coordinate `1` with that value (the inner product being
-conjugate-linear in its first argument).
+conjugate-linear in its first argument). Over `ℝ`, the same coordinate is the continuous linear
+equivalence `D.fibreEquivL k x z`, in which connection fields and trivializations read the fibre.
 
 The `r`-jet norm `D.jetNorm k r s x` is the jet norm `SymplecticGeometry.jetNormAt ℝ r` of the
 reading at the centre `0` of the chart: the sum, over the orders `j ≤ r`, of the norms of the
@@ -160,6 +162,31 @@ theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
       AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
         ((CharacterLine.toComplex _).symm w) := by
   rw [fibreEquiv_def, PowerBundle.frameEquiv_symm_apply]
+
+/-- The coordinate `D.fibreEquiv k x z` of the fibre of `PowerBundle P k` at
+`(D.chart k x).symm z`, seen as a real-linear continuous equivalence onto `ℂ`: the frame of the
+fibre over the real numbers, as connection fields and trivializations read it. -/
+noncomputable def fibreEquivL (k : ℕ) (x : M) (z : StdSpace ι) :
+    PowerBundle P k ((D.chart k x).symm z) ≃L[ℝ] ℂ :=
+  (LinearIsometryEquiv.restrictScalars ℝ (D.fibreEquiv k x z)).toContinuousLinearEquiv
+
+theorem fibreEquivL_def (k : ℕ) (x : M) (z : StdSpace ι) :
+    D.fibreEquivL k x z =
+      (LinearIsometryEquiv.restrictScalars ℝ (D.fibreEquiv k x z)).toContinuousLinearEquiv :=
+  (rfl)
+
+@[simp]
+theorem fibreEquivL_apply (k : ℕ) (x : M) (z : StdSpace ι)
+    (v : PowerBundle P k ((D.chart k x).symm z)) :
+    D.fibreEquivL k x z v = D.fibreEquiv k x z v := by
+  rw [fibreEquivL_def, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+    LinearIsometryEquiv.coe_restrictScalars]
+
+@[simp]
+theorem fibreEquivL_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
+    (D.fibreEquivL k x z).symm w = (D.fibreEquiv k x z).symm w := by
+  rw [fibreEquivL_def, LinearIsometryEquiv.coe_symm_toContinuousLinearEquiv,
+    LinearIsometryEquiv.symm_restrictScalars, LinearIsometryEquiv.coe_restrictScalars]
 
 /-- The **reading of a section** `s` of `PowerBundle P k` in the chart `D.chart k x` and the
 frame `D.frame k x`: the complex function on `StdSpace ι` whose value at `z` is the coordinate
