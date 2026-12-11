@@ -13,8 +13,11 @@ public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Connection
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -73,6 +76,16 @@ the connection:
   `C^k` on `U`. Indeed `Γ y v w` is the reading at `y` of the vector field `∇_X W`, where
   `X` and `W` are the pullbacks of the constant fields `v` and `w`, and that field is `C^k`
   on the source of `ψ` by Tau Ceti's `CovariantDerivative.contMDiffOn_apply`.
+
+Finally, the same argument shows that the connection field `A` is as regular as the
+connection:
+
+* `CovariantDerivative.contDiffOn_of_continuousLinearMapAt_symm_apply_eq`: if a `C^k` connection
+  on a `C^(k+1)` bundle `V` with finite-dimensional fibre reads as `d + A` at every point of
+  `U ⊆ ψ.target` over the base set of `Φ`, for `ψ` of class `C^(k+1)`, then `A` is `C^k` there.
+  Indeed `A y v e₀` is the reading at `y` of `∇_X σ`, where `σ` is the section `x ↦ Φ⁻¹_x e₀`,
+  whose reading is constant, and `X` the pullback by `ψ` of the constant field `v`; that section
+  is `C^k` by Tau Ceti's `CovariantDerivative.contMDiffOn_apply`.
 
 ## References
 
@@ -414,6 +427,72 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   simp only [fderiv_const_apply, zero_apply, zero_add] at h
   rw [← hPy v y hyt] at h
   exact ((mpullback_apply_eq_iff (ψ.symm.isInvertible_mfderiv hn0 hyt) Y _).2 h.symm).symm
+
+omit [ContMDiffVectorBundle 1 F V I] in
+/-- **The connection field read in a chart and a trivialization is `C^k`.** Let `cov` be a `C^k`
+connection on a `C^(k+1)` bundle `V` over a smooth Hausdorff manifold `M`, `ψ` a partial
+diffeomorphism of class `C^(k+1)` from `M` onto an open subset of `E'`, `U ⊆ ψ.target` open, and
+`Φ` a trivialization of `V` in its atlas. Suppose that at each `z ∈ U` with `ψ⁻¹ z` in the base set
+of `Φ`, `cov` reads as `d + A`: for every section `σ` whose reading
+`f y = Φ_{ψ⁻¹ y} (σ (ψ⁻¹ y))` on `U` is differentiable at `z`,
+`Φ (∇_{dψ⁻¹_z v} σ) = Df(z)(v) + A(z)(v)(f z)`. Then `A` is `C^k` on the set of such points.
+Here `E` and `F` are finite-dimensional, and `k` is finite or `∞`. -/
+theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
+    [FiniteDimensional ℝ F] {k : ℕ∞ω} [ENat.LEInfty k] [ContMDiffVectorBundle (k + 1) F V I]
+    [ContMDiffCovariantDerivative cov k] (ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n)
+    (hn : k + 1 ≤ n) {U : Set E'} (hU : IsOpen U) (hUψ : U ⊆ ψ.target)
+    (Φ : Trivialization F (π F V)) [MemTrivializationAtlas Φ] {A : E' → E' →L[ℝ] F →L[ℝ] F}
+    (hcov : ∀ z ∈ U, ψ.symm z ∈ Φ.baseSet → ∀ {σ : Π x : M, V x} {f : E' → F},
+      (∀ y ∈ U, f y = Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))) →
+      DifferentiableAt ℝ f z → ∀ v : E',
+      Φ.continuousLinearMapAt ℝ (ψ.symm z) (cov σ (ψ.symm z) (mfderiv 𝓘(ℝ, E') I ψ.symm z v)) =
+        fderiv ℝ f z v + A z v (f z)) :
+    ContDiffOn ℝ k A (U ∩ ψ.symm ⁻¹' Φ.baseSet) := by
+  set W := U ∩ ψ.symm ⁻¹' Φ.baseSet
+  have hn0 : n ≠ 0 := (lt_of_lt_of_le (by simp) hn).ne'
+  rcases W.eq_empty_or_nonempty with hW | ⟨z₀, hz₀⟩
+  · simp [W, hW]
+  -- `E'` is finite-dimensional, being isomorphic to a tangent space of `M` by `dψ`.
+  have : FiniteDimensional ℝ E' := by
+    obtain ⟨e, -⟩ := ψ.isInvertible_mfderiv hn0 (ψ.map_target (hUψ hz₀.1))
+    exact e.toLinearEquiv.finiteDimensional
+  have hWo : IsOpen W := by
+    have h := hU.inter (ψ.isOpen_inter_preimage_symm Φ.open_baseSet)
+    rwa [← Set.inter_assoc, Set.inter_eq_left.2 hUψ] at h
+  set u := ψ.source ∩ Φ.baseSet
+  have hu : IsOpen u := ψ.open_source.inter Φ.open_baseSet
+  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun e₀ ↦ ?_
+  -- The frame section `x ↦ Φ⁻¹_x e₀`, which reads as the constant `e₀`.
+  set σ : Π x : M, V x := fun x ↦ Φ.symm x e₀
+  have hσ : CMDiff[u] (k + 1) (T% σ) :=
+    (TauCeti.Manifold.contMDiffOn_symm_baseSet (e := Φ) e₀).mono Set.inter_subset_right
+  -- The pullback by `ψ` of the constant vector field `v`.
+  set X : Π x : M, TangentSpace I x := mpullback I 𝓘(ℝ, E') ψ fun _ ↦ v
+  have hX : CMDiff[u] k (T% X) := fun x hx ↦
+    (ContMDiffAt.mpullback_vectorField_preimage
+      (contMDiffAt_vectorSpace_iff_contDiffAt.2 contDiffAt_const)
+      (ψ.contMDiffOn.contMDiffAt (ψ.open_source.mem_nhds hx.1))
+      (ψ.isInvertible_mfderiv hn0 hx.1) hn).contMDiffWithinAt
+  have : ContMDiffVectorBundle k F V I := .of_le (le_self_add (b := 1))
+  have hr := (Φ.contMDiffOn_section_iff hu Set.inter_subset_right).1
+    (cov.contMDiffOn_apply hu hX hσ)
+  have hc := hr.comp ((ψ.symm.contMDiffOn.of_le (le_self_add.trans hn)).mono
+    fun y (hy : y ∈ W) ↦ hUψ hy.1) fun y (hy : y ∈ W) ↦ ⟨ψ.map_target (hUψ hy.1), hy.2⟩
+  refine (contMDiffOn_iff_contDiffOn.1 hc).congr fun y hy ↦ ?_
+  have hyt : y ∈ ψ.target := hUψ hy.1
+  -- Near `y`, the reading of `σ` is the constant `e₀`.
+  set f : E' → F := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))
+  have hf : f =ᶠ[nhds y] fun _ ↦ e₀ :=
+    Filter.eventually_of_mem (hWo.mem_nhds hy) fun y' hy' ↦ by
+      simp only [f, σ, Φ.continuousLinearMapAt_apply_of_mem (R := ℝ) hy'.2,
+        Φ.apply_mk_symm hy'.2]
+  have h := hcov y hy.1 hy.2 (f := f) (fun _ _ ↦ rfl)
+    (differentiableAt_const e₀ |>.congr_of_eventuallyEq hf) v
+  rw [hf.fderiv_eq, fderiv_const_apply, hf.eq_of_nhds] at h
+  simp only [Function.comp_apply, zero_apply, zero_add] at h ⊢
+  have hX : X (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y v := ψ.mpullback_apply_symm hn0 _ hyt
+  rw [← h, hX,
+    Φ.continuousLinearMapAt_apply_of_mem (R := ℝ) hy.2]
 
 end CovariantDerivative
 
