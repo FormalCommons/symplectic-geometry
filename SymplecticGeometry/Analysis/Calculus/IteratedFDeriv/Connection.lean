@@ -63,6 +63,10 @@ search needs on these spaces of bilinear maps; files that use the bounds switch 
 * `SymplecticGeometry.contDiffAt_iteratedConnectionFDeriv` and
   `SymplecticGeometry.contDiffOn_iteratedConnectionFDeriv`: if `f` is `C^(j + m)` and `Γ`, `A`
   are `C^(j + m - 1)` near a point (on an open set), then `∇̂ʲ f` is `Cᵐ` near it (on it).
+* `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply` and
+  `SymplecticGeometry.iteratedConnectionFDeriv_clm_apply_eventuallyEq`: a field
+  `g : E → (F →L[𝕜] F')` that carries `d + A` to `d + A'` carries `∇̂ʲ f` to the iterated
+  derivative of `y ↦ g(y)(f(y))` for `A'`: a change of trivialization of the fibre.
 * `SymplecticGeometry.iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_eventuallyEq` and
   `SymplecticGeometry.jetNormAt_iteratedConnectionFDeriv_succ_sub_iteratedFDeriv_le`: the
   recursion for `∇̂ʲ f - Dʲ f`, and the bound of the jet norms it gives.
@@ -80,6 +84,11 @@ The definition and the regularity proofs follow Tau Ceti's `iteratedCovariantDer
 `iteratedCovariantDeriv_succ_eq`, `fderiv_iteratedCovariantDeriv` and
 `contDiff_iteratedCovariantDeriv`, with the Christoffel term added and the global smoothness
 replaced by smoothness at a point or on an open set.
+
+The proof of `iteratedConnectionFDeriv_clm_apply_eventuallyEq` follows the induction of Tau
+Ceti's `TauCeti.SeibergWitten.iteratedCovariantDeriv_sub_phaseForm_mul`, which is the global
+case `Γ = 0`, `F = F' = ℂ`, with `g` the multiplication by a circle-valued function; here the
+identity holds near a point, so the induction carries it on a neighbourhood.
 
 The comparison with the jet norm adapts the proof of Tau Ceti's
 `TauCeti.SeibergWitten.exists_norm_iteratedFDeriv_le_of_norm_iteratedCovariantDeriv_le`, which
@@ -339,6 +348,67 @@ theorem contDiffOn_iteratedConnectionFDeriv {s : Set E} (hs : IsOpen s) {j m : �
   (contDiffAt_iteratedConnectionFDeriv (hf.contDiffAt (hs.mem_nhds hy))
     (hΓ.contDiffAt (hs.mem_nhds hy)) (hA.contDiffAt (hs.mem_nhds hy))).contDiffWithinAt
 
+
+/-! ### Change of trivialization of the fibre
+
+A field `g : E → (F →L[𝕜] F')` of linear maps between the fibres carries the connection
+`d + A` on the trivial bundle with fibre `F` to the connection `d + A'` on the one with fibre
+`F'` when `D'(g f) = g (D f)` for every section `f`, that is, when
+`A'(y)(v)(g(y) w) + Dg(y)(v)(w) = g(y)(A(y)(v)(w))`. It then carries all the iterated
+derivatives too: `∇̂'ʲ (g f) = g ∘ ∇̂ʲ f`. No inverse of `g` is needed.
+-/
+
+section ChangeOfTrivialization
+
+variable {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {A' : E → E →L[𝕜] F' →L[𝕜] F'} {g : E → F →L[𝕜] F'}
+
+/-- If `g` carries the connection `d + A` to `d + A'` near `z`, and `f`, `g` are `Cʲ` and `Γ`,
+`A` are `C^(j - 1)` at `z`, then near `z` the iterated derivatives of `y ↦ g(y)(f(y))` for `A'`
+are those of `f` for `A`, composed with `g`. -/
+theorem iteratedConnectionFDeriv_clm_apply_eventuallyEq {j : ℕ}
+    (hgA : ∀ᶠ y in 𝓝 z, ∀ v w, A' y v (g y w) + fderiv 𝕜 g y v w = g y (A y v w))
+    (hf : ContDiffAt 𝕜 j f z) (hg : ContDiffAt 𝕜 j g z)
+    (hΓ : ContDiffAt 𝕜 (j - 1 : ℕ) Γ z) (hA : ContDiffAt 𝕜 (j - 1 : ℕ) A z) :
+    iteratedConnectionFDeriv Γ A' j (fun y ↦ g y (f y)) =ᶠ[𝓝 z]
+      fun y ↦ (g y).compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f y) := by
+  induction j generalizing z with
+  | zero => exact .of_forall fun y ↦ by ext u; simp
+  | succ j ih =>
+    filter_upwards [hgA.eventually_nhds, hgA, hf.eventually (by simp), hg.eventually (by simp),
+      hΓ.eventually (by simp), hA.eventually (by simp)] with y hgAy hgAy' hfy hgy hΓy hAy
+    simp only [add_tsub_cancel_right] at hΓy hAy
+    have hN : DifferentiableAt 𝕜 (iteratedConnectionFDeriv Γ A j f) y :=
+      (contDiffAt_iteratedConnectionFDeriv (m := 1) hfy (by simpa using hΓy)
+        (by simpa using hAy)).differentiableAt one_ne_zero
+    have hgd : DifferentiableAt 𝕜 g y := hgy.differentiableAt (by simp)
+    have h := ih hgAy (hfy.of_le (by norm_cast; omega)) (hgy.of_le (by norm_cast; omega))
+      (hΓy.of_le (by norm_cast; omega)) (hAy.of_le (by norm_cast; omega))
+    have hD : fderiv 𝕜 (fun y ↦ (g y).compContinuousMultilinearMap
+        (iteratedConnectionFDeriv Γ A j f y)) y =
+          (compContinuousMultilinearMapL 𝕜 (fun _ : Fin j ↦ E) F F').precompR E (g y)
+              (fderiv 𝕜 (iteratedConnectionFDeriv Γ A j f) y) +
+            (compContinuousMultilinearMapL 𝕜 (fun _ : Fin j ↦ E) F F').precompL E
+              (fderiv 𝕜 g y) (iteratedConnectionFDeriv Γ A j f y) :=
+      (compContinuousMultilinearMapL 𝕜 (fun _ : Fin j ↦ E) F F').fderiv_of_bilinear hgd hN
+    ext u
+    rw [iteratedConnectionFDeriv_succ_apply, h.fderiv_eq, h.eq_of_nhds, hD]
+    simp [iteratedConnectionFDeriv_succ_apply, ← hgAy' (u 0)]
+    abel
+
+/-- **Change of trivialization of the fibre.** If `g : E → (F →L[𝕜] F')` carries the connection
+`d + A` to `d + A'` near `z`, that is, `A'(y)(v)(g(y) w) + Dg(y)(v)(w) = g(y)(A(y)(v)(w))`, and
+`f`, `g` are `Cʲ` and `Γ`, `A` are `C^(j - 1)` at `z`, then
+`∇̂'ʲ (g f)(z) = g(z) ∘ ∇̂ʲ f (z)`. -/
+theorem iteratedConnectionFDeriv_clm_apply {j : ℕ}
+    (hgA : ∀ᶠ y in 𝓝 z, ∀ v w, A' y v (g y w) + fderiv 𝕜 g y v w = g y (A y v w))
+    (hf : ContDiffAt 𝕜 j f z) (hg : ContDiffAt 𝕜 j g z)
+    (hΓ : ContDiffAt 𝕜 (j - 1 : ℕ) Γ z) (hA : ContDiffAt 𝕜 (j - 1 : ℕ) A z) :
+    iteratedConnectionFDeriv Γ A' j (fun y ↦ g y (f y)) z =
+      (g z).compContinuousMultilinearMap (iteratedConnectionFDeriv Γ A j f z) :=
+  (iteratedConnectionFDeriv_clm_apply_eventuallyEq hgA hf hg hΓ hA).eq_of_nhds
+
+end ChangeOfTrivialization
 
 /-! ### Comparison with the ordinary iterated derivatives
 
