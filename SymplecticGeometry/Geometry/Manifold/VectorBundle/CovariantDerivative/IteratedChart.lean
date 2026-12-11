@@ -706,15 +706,16 @@ theorem continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle 1 F V I] in
 /-- **Change of fibre maps.** Let `ψ` be a partial diffeomorphism from `M` onto an open subset of
-`E'`, `U ⊆ E'` open, `Φ` a trivialization of `V` with fibre `F`, and `e y : V_{ψ⁻¹ y} ≃L F'` a
-family of continuous linear equivalences onto a normed space `F'`. Let `y ∈ U ∩ ψ.target` with
-`ψ⁻¹ y` in the base set of `Φ`, such that the gauge `G y' = e y' ∘ Φ⁻¹_{ψ⁻¹ y'} : F →L F'` is
-differentiable at `y`. If `cov` reads as `d + A` at `y` in `e`, then it reads as
-`d + A_Φ` at `y` in `Φ`, with `A_Φ(y')(v) = G(y')⁻¹ ∘ (DG(y')(v) + A(y')(v) ∘ G(y'))`. -/
+`E'`, `Φ` a trivialization of `V` with fibre `F`, and `e y : V_{ψ⁻¹ y} ≃L F'` a family of
+continuous linear equivalences onto a normed space `F'`. Let `U` be a neighbourhood of a point
+`y ∈ ψ.target` with `ψ⁻¹ y` in the base set of `Φ`, such that the gauge
+`G y' = e y' ∘ Φ⁻¹_{ψ⁻¹ y'} : F →L F'` is differentiable at `y`. If
+`cov` reads as `d + A` at `y` in `e`, then it reads as `d + A_Φ` at `y` in `Φ`,
+with `A_Φ(y')(v) = G(y')⁻¹ ∘ (DG(y')(v) + A(y')(v) ∘ G(y'))`. -/
 theorem IsConnectionFieldAt.continuousLinearMapAt_of_continuousLinearEquiv
-    {ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n} {U : Set E'} (hU : IsOpen U)
+    {ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' n} {U : Set E'} {y : E'} (hU : U ∈ 𝓝 y)
     {Φ : Trivialization F (π F V)} [Φ.IsLinear ℝ] {e : ∀ y : E', V (ψ.symm y) ≃L[ℝ] F'}
-    {A : E' → E' →L[ℝ] F' →L[ℝ] F'} {y : E'} (hy : y ∈ U) (hyψ : y ∈ ψ.target)
+    {A : E' → E' →L[ℝ] F' →L[ℝ] F'} (hyψ : y ∈ ψ.target)
     (hyΦ : ψ.symm y ∈ Φ.baseSet)
     (hG : DifferentiableAt ℝ
       (fun y' ↦ (e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y')) y)
@@ -727,7 +728,7 @@ theorem IsConnectionFieldAt.continuousLinearMapAt_of_continuousLinearEquiv
               ((e y' : V (ψ.symm y') →L[ℝ] F') ∘L Φ.symmL ℝ (ψ.symm y'))).comp (A y'))) y := by
   intro τ g hg hgy v
   rw [continuousLinearMapAt_apply_symm_apply_of_continuousLinearEquiv ψ Φ e hyψ hyΦ hG hcov
-    (Filter.eventually_of_mem (hU.mem_nhds hy) hg) hgy v]
+    (Filter.eventually_of_mem hU hg) hgy v]
   simp only [comp_apply, add_apply, compL_apply, flip_apply, ContinuousLinearEquiv.coe_coe]
 
 omit [ContMDiffVectorBundle 1 F V I] in
@@ -795,8 +796,8 @@ theorem continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply [T2Sp
     (compL ℝ F F' F (H y)).comp (fderiv ℝ G y + ((compL ℝ F F' F').flip (G y)).comp (A y))
   have hcovΦ : ∀ y ∈ U, ψ.symm y ∈ Φ.baseSet →
       IsConnectionFieldAt cov ψ U (fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y)) AΦ y :=
-    fun y hy hyΦ ↦ (hcov y hy).continuousLinearMapAt_of_continuousLinearEquiv hU hy (hUψ hy) hyΦ
-      (hGd y ⟨hy, hyΦ⟩)
+    fun y hy hyΦ ↦ (hcov y hy).continuousLinearMapAt_of_continuousLinearEquiv
+      (hU.mem_nhds hy) (hUψ hy) hyΦ (hGd y ⟨hy, hyΦ⟩)
   -- The reading of `σ` in `Φ`, and its relation with `f`.
   set fΦ : E' → F := fun y ↦ Φ.continuousLinearMapAt ℝ (ψ.symm y) (σ (ψ.symm y))
   have hfeq : f =ᶠ[𝓝 z] fun y ↦ G y (fΦ y) :=
