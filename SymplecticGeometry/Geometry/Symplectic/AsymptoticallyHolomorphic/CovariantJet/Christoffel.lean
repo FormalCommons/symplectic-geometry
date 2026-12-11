@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.IteratedChart
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ConnectionField
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Chart
