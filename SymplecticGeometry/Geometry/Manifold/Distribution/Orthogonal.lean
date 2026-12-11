@@ -77,9 +77,9 @@ theorem bilinFormOrthogonal_of_disjoint [IsManifold I (n + 1) M]
     TangentBundle.contMDiffVectorBundle
   (hD.hasLocalContMDiffSubbundleFrames.orthogonal_of_disjoint hβ hc).isContMDiffDistribution
 
-/-- **Orthogonals of a distribution for a field of nondegenerate forms.** Let `β` be a `C^n` field
-of continuous bilinear forms on the tangent spaces of a `C^(n + 1)` manifold modelled on a
-finite-dimensional space `E`, and `D` a `C^n` distribution of rank `k` on which every `β x` is
+/-- **Orthogonals of a distribution for a field of forms nondegenerate on it.** Let `β` be a
+`C^n` field of continuous bilinear forms on the tangent spaces of a `C^(n + 1)` manifold modelled
+on a finite-dimensional space `E`, and `D` a `C^n` distribution of rank `k` on which every `β x` is
 nondegenerate; the forms need not be reflexive. Then the `β`-orthogonals of `D` form a `C^n`
 distribution of rank `finrank 𝕜 E - k`. -/
 theorem bilinFormOrthogonal [IsManifold I (n + 1) M]

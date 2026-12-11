@@ -285,9 +285,9 @@ theorem orthogonal_of_disjoint [FiniteDimensional 𝕜 F]
     have := VectorBundle.finiteDimensional 𝕜 F E x
     LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal (hc x)
 
-/-- **Smooth frames of the orthogonal of a smooth subbundle for a nondegenerate form.** Let `β`
-be a `C^n` field of bilinear forms on a `C^n` vector bundle `E` with finite-dimensional model
-fibre `F`, and `V` a family of subspaces of the fibres with `C^n` local frames of size `r`, on
+/-- **Smooth frames of the orthogonal of a smooth subbundle for a form nondegenerate on it.**
+Let `β` be a `C^n` field of bilinear forms on a `C^n` vector bundle `E` with finite-dimensional
+model fibre `F`, and `V` a family of subspaces of the fibres with `C^n` local frames of size `r`, on
 which every `β x` is nondegenerate. Then the `β`-orthogonal of `V` has `C^n` local frames of size
 `finrank 𝕜 F - r`. No reflexivity is needed: nondegeneracy on `V x` makes `V x` meet its
 orthogonal only in `0` (`LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate`), so
