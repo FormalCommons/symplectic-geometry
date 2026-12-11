@@ -134,6 +134,8 @@ image point as the image of a tangent vector at the source point.
 * `PartialDiffeomorph.apply_fderiv_symm_trans_eq_of_mvfderiv`: the derivative of the transition
   between two partial diffeomorphisms, at a point `w`, preserves a form that both pull back to the
   same form at `Φ⁻¹ w`.
+* `PartialDiffeomorph.finiteDimensional`: if `Φ` has nonzero regularity and a nonempty source,
+  and the model space of `M` is finite-dimensional, then so is that of `N`.
 * `PartialDiffeomorph.mpullback_apply_symm` and `PartialDiffeomorph.eqOn_mpullback`: the pullback
   of a vector field along `Φ` is its image under `d(Φ⁻¹)` at the points of the target, and a field
   whose image under `dΦ` is `Y` on a set is the pullback of `Y` at the points sent into that set.
@@ -669,6 +671,24 @@ theorem apply_fderiv_symm_trans_eq_of_mvfderiv {R : Type*}
   rw [hT, hT, hB, hinv, hinv]
 
 end SymmTrans
+
+section FiniteDimensional
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- If the model space `E` of `M` is finite-dimensional, then so is the model space `F` of `N`
+as soon as some partial diffeomorphism `Φ` from `M` to `N`, of nonzero regularity, has a
+nonempty source: its differential at a point of the source is an isomorphism from `E` onto
+`F`. -/
+theorem finiteDimensional [FiniteDimensional 𝕜 E] (Φ : PartialDiffeomorph I J M N n)
+    (hn : n ≠ 0) (hs : Φ.source.Nonempty) : FiniteDimensional 𝕜 F := by
+  obtain ⟨x, hx⟩ := hs
+  obtain ⟨e, -⟩ := Φ.isInvertible_mfderiv hn hx
+  exact e.toLinearEquiv.finiteDimensional
+
+end FiniteDimensional
 
 section Pullback
 

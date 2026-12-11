@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousMultilinearMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -271,10 +270,10 @@ theorem continuousLinearMapAt_totalCovariantDerivative_symm_apply
       -- `rw` cannot use the lemma: its vector lies in `TangentSpace 𝓘(ℝ, E') y`, not `E'`.
       exact (ψ.mfderiv_apply_mfderiv_symm_apply hn0 (hUψ hy) _).symm
   have hs : ∀ k, MDiffAt (T% (s k)) (ψ.symm z) := fun k ↦
-    MDifferentiableAt.mpullback_vectorField
-      (TauCeti.mdifferentiableAt_vectorSpace_iff_differentiableAt.2 (differentiableAt_const _))
-      ((ψ.contMDiffOn _ hx₀).contMDiffAt (ψ.open_source.mem_nhds hx₀))
-      (ψ.isInvertible_mfderiv hn0 hx₀) hn
+    (((ψ.contMDiffOn_mpullback (m := 1) (t := Set.univ)
+      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const).contMDiffOn
+      (by rwa [one_add_one_eq_two])).mono fun _ hx ↦ ⟨hx, Set.mem_univ _⟩).contMDiffAt
+      (ψ.open_source.mem_nhds hx₀)).mdifferentiableAt one_ne_zero
   have hT := ψ.mdifferentiableAt_continuousMultilinearMap_of_differentiableAt_comp_symm hn Φ hzt
     hzΦ (htz.congr_of_eventuallyEq (Filter.eventually_of_mem (hU.mem_nhds hz)
       fun y hy ↦ (ht y hy).symm))
@@ -395,17 +394,16 @@ theorem contDiffOn_of_mfderiv_symm_apply_eq [T2Space M] {k : ℕ∞ω} [ENat.LEI
   rcases U.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
   · exact contDiffOn_empty
   -- The model space `E'` is finite-dimensional, being isomorphic to `E` by `dψ`.
-  have : FiniteDimensional ℝ E' := by
-    obtain ⟨e, -⟩ := ψ.isInvertible_mfderiv hn0 (ψ.map_target (hUψ hz₀))
-    exact e.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ E' := ψ.finiteDimensional hn0 ⟨_, ψ.map_target (hUψ hz₀)⟩
   -- The pullback by `ψ` of the constant vector field `v` on `E'`.
   set P : E' → Π x : M, TangentSpace I x :=
     fun v ↦ mpullback I 𝓘(ℝ, E') ψ fun y ↦ (v : TangentSpace 𝓘(ℝ, E') y)
   have hPy : ∀ v, ∀ y ∈ ψ.target, P v (ψ.symm y) = mfderiv 𝓘(ℝ, E') I ψ.symm y v :=
     fun v y hy ↦ ψ.mpullback_apply_symm hn0 _ hy
-  have hP : ∀ v, ∀ m : ℕ∞ω, m + 1 ≤ n → CMDiff[ψ.source] m (T% (P v)) := fun v m hm x hx ↦
-    ((ψ.isLocalDiffeomorphAt _ _ _ hx).contMDiffAt_mpullback
-      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const _) hm).contMDiffWithinAt
+  have hP : ∀ v, ∀ m : ℕ∞ω, m + 1 ≤ n → CMDiff[ψ.source] m (T% (P v)) := fun v m hm ↦
+    (ψ.contMDiffOn_mpullback (t := Set.univ)
+      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const).contMDiffOn
+      hm).mono fun _ hx ↦ ⟨hx, Set.mem_univ _⟩
   refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
   -- `x ↦ ∇_{P v} P w` is `C^k` on the source of `ψ`, and so is its reading in `ψ`.
   set Y : Π x : M, TangentSpace I x := fun x ↦ covT (P w) x (P v x)
@@ -453,9 +451,7 @@ theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
   rcases W.eq_empty_or_nonempty with hW | ⟨z₀, hz₀⟩
   · simp [W, hW]
   -- `E'` is finite-dimensional, being isomorphic to a tangent space of `M` by `dψ`.
-  have : FiniteDimensional ℝ E' := by
-    obtain ⟨e, -⟩ := ψ.isInvertible_mfderiv hn0 (ψ.map_target (hUψ hz₀.1))
-    exact e.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ E' := ψ.finiteDimensional hn0 ⟨_, ψ.map_target (hUψ hz₀.1)⟩
   have hWo : IsOpen W := by
     have h := hU.inter (ψ.isOpen_inter_preimage_symm Φ.open_baseSet)
     rwa [← Set.inter_assoc, Set.inter_eq_left.2 hUψ] at h
@@ -468,11 +464,10 @@ theorem contDiffOn_of_continuousLinearMapAt_symm_apply_eq [T2Space M]
     (TauCeti.Manifold.contMDiffOn_symm_baseSet (e := Φ) e₀).mono Set.inter_subset_right
   -- The pullback by `ψ` of the constant vector field `v`.
   set X : Π x : M, TangentSpace I x := mpullback I 𝓘(ℝ, E') ψ fun _ ↦ v
-  have hX : CMDiff[u] k (T% X) := fun x hx ↦
-    (ContMDiffAt.mpullback_vectorField_preimage
-      (contMDiffAt_vectorSpace_iff_contDiffAt.2 contDiffAt_const)
-      (ψ.contMDiffOn.contMDiffAt (ψ.open_source.mem_nhds hx.1))
-      (ψ.isInvertible_mfderiv hn0 hx.1) hn).contMDiffWithinAt
+  have hX : CMDiff[u] k (T% X) :=
+    (ψ.contMDiffOn_mpullback (t := Set.univ)
+      (contMDiff_vectorSpace_iff_contDiff.2 contDiff_const).contMDiffOn
+      hn).mono fun _ hx ↦ ⟨hx.1, Set.mem_univ _⟩
   have : ContMDiffVectorBundle k F V I := .of_le (le_self_add (b := 1))
   have hr := (Φ.contMDiffOn_section_iff hu Set.inter_subset_right).1
     (cov.contMDiffOn_apply hu hX hσ)
