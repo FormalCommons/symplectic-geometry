@@ -28,12 +28,14 @@ to the bounds on covariant derivatives in the metric `g_k = 2π k g_J` that Auro
   `RescaledUnitaryCharts.fibreEquiv_iteratedCovariantDerivative_chart_symm_apply` at the centre,
   where the derivative of the chart is `√(2π k)` times an isometry and the frame is unitary
   (`ContinuousMultilinearMap.norm_eq_pow_mul_norm_of_norm_apply_eq`).
-* `RescaledUnitaryCharts.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm` and
-  `RescaledUnitaryCharts.exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative`: for
-  every `r`, the sum over `j ≤ r` of `(2π k)^(-j/2) ‖∇ʲ s x‖` and the `r`-jet norm bound each
-  other up to a constant, for all large `k`, every `x` and every `s` whose reading is `C^r` at
-  `0`. They follow from the norm identity and the uniform comparison, at the centre of the charts,
-  of `SymplecticGeometry.iteratedConnectionFDeriv` with `iteratedFDeriv`
+* `RescaledUnitaryCharts.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm_and_le`:
+  for every `r`, the sum over `j ≤ r` of `(2π k)^(-j/2) ‖∇ʲ s x‖` and the `r`-jet norm bound each
+  other up to one constant, for all large `k`, every `x` and every `s` whose reading is `C^r` at
+  `0`. Each of its two bounds is also stated alone, as
+  `RescaledUnitaryCharts.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm` and
+  `RescaledUnitaryCharts.exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative`.
+  The comparison follows from the norm identity and the uniform comparison, at the centre of
+  the charts, of `SymplecticGeometry.iteratedConnectionFDeriv` with `iteratedFDeriv`
   (`RescaledUnitaryCharts.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le`), applied
   to the constant family `A₀`.
 
@@ -106,6 +108,35 @@ theorem rpow_mul_norm_iteratedCovariantDerivative_eq [T2Space M]
     ← Real.rpow_add hkpos]
   rw [show -(j : ℝ) / 2 + 1 / 2 * j = 0 by ring, Real.rpow_zero, one_mul]
 
+/-- **Rescaled covariant derivatives and the jet norm bound each other.** On a boundaryless,
+Hausdorff manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`, there is for
+each `r` a constant `C` such that for all large `k`, every centre `x` and every section `s` of
+`L^k` whose reading at `x` is `C^r` at `0`, the sum over `j ≤ r` of `(2π k)^(-j/2) ‖∇ʲ s x‖`
+is at most `C` times the `r`-jet norm `D.jetNorm k r s x`, and that jet norm is at most `C` times
+the sum. -/
+theorem exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm_and_le
+    [I.Boundaryless] [T2Space M] [FiniteDimensional ℝ E]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ y (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (r : ℕ) :
+    ∃ C, ∀ᶠ k : ℕ in atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+      ContDiffAt ℝ r (D.reading k x s) 0 →
+      ∑ j ∈ Finset.range (r + 1), (2 * Real.pi * k) ^ (-(j : ℝ) / 2) *
+          ‖iteratedCovariantDerivative (leviCivitaConnection I M) (powerConnection α k) j s x‖ ≤
+        C * D.jetNorm k r s x ∧
+      D.jetNorm k r s x ≤ C * ∑ j ∈ Finset.range (r + 1), (2 * Real.pi * k) ^ (-(j : ℝ) / 2) *
+          ‖iteratedCovariantDerivative (leviCivitaConnection I M) (powerConnection α k) j s x‖ := by
+  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
+    (fun _ _ ↦ modelConnectionField) (fun _ _ _ _ ↦ contDiff_modelConnectionField.contDiffAt) _
+    fun _ _ _ _ ↦ le_rfl
+  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
+  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
+  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
+  rw [Finset.sum_congr rfl fun j hj ↦ D.rpow_mul_norm_iteratedCovariantDerivative_eq hg hα hρ₀
+    hk₀ hk0 x (hs.of_le (by exact_mod_cast Finset.mem_range_succ_iff.1 hj)), jetNorm_def]
+  exact hC k hk₀ hk0 x _ hs
+
 /-- **Rescaled covariant derivatives are bounded by the jet norm.** On a boundaryless, Hausdorff
 manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`, there is for each
 `r` a constant `C` such that for all large `k`, every centre `x` and every section `s` of
@@ -121,15 +152,9 @@ theorem exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm [I.Bound
       ∑ j ∈ Finset.range (r + 1), (2 * Real.pi * k) ^ (-(j : ℝ) / 2) *
           ‖iteratedCovariantDerivative (leviCivitaConnection I M) (powerConnection α k) j s x‖ ≤
         C * D.jetNorm k r s x := by
-  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
-    (fun _ _ ↦ modelConnectionField) (fun _ _ _ ↦ contDiff_modelConnectionField.contDiffAt) _
-    fun _ _ _ _ ↦ le_rfl
-  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
-  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
-  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
-  rw [Finset.sum_congr rfl fun j hj ↦ D.rpow_mul_norm_iteratedCovariantDerivative_eq hg hα hρ₀
-    hk₀ hk0 x (hs.of_le (by exact_mod_cast Finset.mem_range_succ_iff.1 hj)), jetNorm_def]
-  exact (hC k hk₀ hk0 x _ hs).1
+  obtain ⟨C, hC⟩ :=
+    D.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm_and_le hg hα hρ₀ r
+  exact ⟨C, hC.mono fun _ h x s hs ↦ (h x s hs).1⟩
 
 /-- **The jet norm is bounded by the rescaled covariant derivatives.** On a boundaryless, Hausdorff
 manifold with the metric `σ(·, J ·)`, a connection form `α` and `ρ₀ > 0`, there is for each
@@ -145,15 +170,9 @@ theorem exists_jetNorm_le_sum_rpow_mul_norm_iteratedCovariantDerivative [I.Bound
       ContDiffAt ℝ r (D.reading k x s) 0 →
       D.jetNorm k r s x ≤ C * ∑ j ∈ Finset.range (r + 1), (2 * Real.pi * k) ^ (-(j : ℝ) / 2) *
           ‖iteratedCovariantDerivative (leviCivitaConnection I M) (powerConnection α k) j s x‖ := by
-  obtain ⟨C, hC⟩ := D.exists_sum_norm_iteratedConnectionFDeriv_le_and_jetNormAt_le hρ₀ r
-    (fun _ _ ↦ modelConnectionField) (fun _ _ _ ↦ contDiff_modelConnectionField.contDiffAt) _
-    fun _ _ _ _ ↦ le_rfl
-  refine ⟨C, eventually_atTop.2 ⟨max k₀ 1, fun k hk x s hs ↦ ?_⟩⟩
-  have hk₀ : k₀ ≤ k := le_of_max_le_left hk
-  have hk0 : k ≠ 0 := Nat.one_le_iff_ne_zero.1 (le_of_max_le_right hk)
-  rw [Finset.sum_congr rfl fun j hj ↦ D.rpow_mul_norm_iteratedCovariantDerivative_eq hg hα hρ₀
-    hk₀ hk0 x (hs.of_le (by exact_mod_cast Finset.mem_range_succ_iff.1 hj)), jetNorm_def]
-  exact (hC k hk₀ hk0 x _ hs).2
+  obtain ⟨C, hC⟩ :=
+    D.exists_sum_rpow_mul_norm_iteratedCovariantDerivative_le_jetNorm_and_le hg hα hρ₀ r
+  exact ⟨C, hC.mono fun _ h x s hs ↦ (h x s hs).2⟩
 
 end RescaledUnitaryCharts
 
