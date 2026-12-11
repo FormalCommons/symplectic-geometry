@@ -221,22 +221,6 @@ theorem ker_restrict_le_comap_of_forall_apply_eq (hL : ∀ u ∈ U₀, L u ∈ U
   exact hu
 
 omit [FiniteDimensional ℝ V₀] [FiniteDimensional ℝ V₁] in
-/-- **Induced maps of reduced spaces preserve radicals.** If `L` maps `U₀` into `U₁` and some map
-`Φ` of the reduced spaces satisfies `Φ [u] = [L u]` for `u ∈ U₀`, then `L` maps the radical
-`U₀ ∩ U₀^ω` into the radical `U₁ ∩ U₁^ω`, both seen as the kernels of the restricted forms. -/
-theorem ker_restrict_le_comap_of_forall_mk_eq (hL : ∀ u ∈ U₀, L u ∈ U₁)
-    {Φ : ω₀.ReducedSpace U₀ → ω₁.ReducedSpace U₁}
-    (hΦ : ∀ u : U₀, Φ (Submodule.Quotient.mk u) = Submodule.Quotient.mk ⟨L u, hL u u.property⟩) :
-    LinearMap.ker (ω₀.toBilinForm.restrict U₀) ≤
-      (LinearMap.ker (ω₁.toBilinForm.restrict U₁)).comap (L.restrict hL) := by
-  intro u hu
-  have h := (hΦ u).symm.trans (((congrArg Φ ((Submodule.Quotient.mk_eq_zero _).2 hu)).trans
-    (congrArg Φ (Submodule.Quotient.mk_zero _).symm)).trans (hΦ 0))
-  have hz : (⟨L 0, hL 0 (zero_mem _)⟩ : U₁) = 0 := Subtype.ext (map_zero L)
-  exact (Submodule.Quotient.mk_eq_zero (LinearMap.ker (ω₁.toBilinForm.restrict U₁))).1
-    (h.trans ((congrArg Submodule.Quotient.mk hz).trans (Submodule.Quotient.mk_zero _)))
-
-omit [FiniteDimensional ℝ V₀] [FiniteDimensional ℝ V₁] in
 /-- **Induced maps of reduced spaces preserve the reduced forms.** If `L` maps `U₀` into `U₁`
 and preserves `ω` on `U₀`, then every map `Φ` of the reduced spaces with `Φ [u] = [L u]` for
 `u ∈ U₀` carries the reduced form of `U₁` back to that of `U₀`. -/
