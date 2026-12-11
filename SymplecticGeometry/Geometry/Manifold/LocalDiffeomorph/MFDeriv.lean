@@ -66,7 +66,6 @@ image point as the image of a tangent vector at the source point.
 
 ## Main results
 
-* `PartialDiffeomorph.symm_symm`: the inverse of the inverse of `Φ` is `Φ`.
 * `PartialDiffeomorph.toOpenPartialHomeomorph_mdifferentiable`: `Φ` and its inverse are
   differentiable, in the sense of `OpenPartialHomeomorph.MDifferentiable`.
 * `PartialDiffeomorph.mfderiv_symm_apply_mfderiv_apply_of_mem_target`: for `y` in the target of
@@ -158,11 +157,6 @@ section MFDerivSymmEquiv
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-
-/-- The inverse of the inverse of a partial diffeomorphism is the partial diffeomorphism itself. -/
-@[simp]
-theorem symm_symm (Φ : PartialDiffeomorph I J M N n) : Φ.symm.symm = Φ :=
-  (rfl)
 
 /-- A partial diffeomorphism of nonzero regularity, as an open partial homeomorphism, is
 differentiable together with its inverse. -/
