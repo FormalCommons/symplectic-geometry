@@ -306,7 +306,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
   have hdG (t : unitInterval) (x : M) : mvfderiv 𝓘(ℝ, E) (G t) x =
       mvfderiv 𝓘(ℝ, E) f x + ((t : ℝ) * δ) • mvfderiv 𝓘(ℝ, E) β x := by
     rw [hG, mvfderiv_add (g' := fun y ↦ ((t : ℝ) * δ) • β y) (hfa x) ((hβa x).const_smul _),
-      mvfderiv_const_smul (hβa x)]
+      TauCeti.mvfderiv_const_smul (hβa x)]
   have hGs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun q : unitInterval × M ↦ G q.1 q.2) :=
     (hf.comp contMDiff_snd).add (((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul
@@ -466,7 +466,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
         (hβa x).mul ((hf'a x hxU).sub (hfa x))
       simp only [hG]
       rw [mvfderiv_add (g' := fun y ↦ (t : ℝ) • (β * (f' - f)) y) (hfa x)
-        (hk'.const_smul _), mvfderiv_const_smul hk',
+        (hk'.const_smul _), TauCeti.mvfderiv_const_smul hk',
         mvfderiv_mul (hβa x) ((hf'a x hxU).sub (hfa x)), mvfderiv_sub (hf'a x hxU) (hfa x)]
       simp only [Pi.sub_apply]
       module
