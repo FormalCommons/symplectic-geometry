@@ -138,7 +138,7 @@ theorem Tames.finite_setOf_eq_zero (hJ : σ.Tames J) (hE : finrank ℝ E = 2 * (
         ‖g‖ < 1) :
     {x | s x = 0}.Finite :=
   finite_setOf_eq_zero_of_coe_eq_sectionLinearization hs.continuous
-    (fun z _ ↦ ((mdifferentiableAt_totalSpace I _).1
+    (fun z _ ↦ ((mdifferentiableAt_totalSpace_iff I _).1
       ((hs z).mdifferentiableAt one_ne_zero)).2) fun z hz ↦ by
       obtain ⟨g, hg, hgn⟩ := hdom z hz
       obtain ⟨D, hD, -⟩ := hJ.exists_orientation_map_eq_complex hE hG hg hgn

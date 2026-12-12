@@ -274,7 +274,7 @@ theorem Bundle.exists_unitary_trivialization_of_orthonormal
     refine (ob x hx).toBasis.ext fun j ↦ ?_
     have hrep : (ob x hx).repr (s j x) = EuclideanSpace.single j 1 := by
       rw [← hob x hx j, OrthonormalBasis.repr_self]
-    simp [e.coe_linearMapAt_of_mem hxe, e, hob, hrep, Finsupp.single_eq_pi_single,
+    simp [e.coe_linearMapAt_of_mem hxe, e, hob, hrep, Finsupp.coe_single,
       ht.trivialization_complexDoubledFrame_apply_frame hU b hx]
   simpa [e.coe_linearMapAt_of_mem hxe] using LinearMap.congr_fun key v
 

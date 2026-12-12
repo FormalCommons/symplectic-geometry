@@ -116,7 +116,7 @@ namespace TauCeti.SmoothAlmostComplexStructure
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {V : M → Type*} [∀ x, TopologicalSpace (V x)] [∀ x, AddCommGroup (V x)] [∀ x, Module ℂ (V x)]
-  [∀ x, Module ℝ (V x)] [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, Module ℝ (V x)] [∀ x, IsTopologicalAddGroup (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, ContinuousSMul ℂ (V x)]
 
 variable (j : SmoothAlmostComplexStructure I M) {x : M}
@@ -278,7 +278,7 @@ section Prod
 
 variable {W : M → Type*} [∀ x, TopologicalSpace (W x)] [∀ x, AddCommGroup (W x)]
   [∀ x, Module ℂ (W x)] [∀ x, Module ℝ (W x)] [∀ x, IsTopologicalAddGroup (W x)]
-  [∀ x, ContinuousSMul ℝ (W x)] [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
+  [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
 
 /-- The `(0,1)`-part of a one-form with values in `V x × W x` is the pair of the `(0,1)`-parts of
 its components. -/

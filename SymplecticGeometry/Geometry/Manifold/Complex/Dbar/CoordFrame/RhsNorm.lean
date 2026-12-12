@@ -159,8 +159,8 @@ theorem memLp_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ : Continuous
     MemLp (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ :=
     exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (ψ := ψ) b p b' hΩ hψ hK hKD
-  exact memLp_iff.2 ((hle u h).trans_lt
-    (ENNReal.mul_lt_top hC.lt_top (memLp_iff.1 hu)))
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hle u h).trans_lt
+    (ENNReal.mul_lt_top hC.lt_top ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).1 hu)))
 
 /-- On a compact subset `K` of the chart image of `Ω` under the preferred chart `φ` at `p`, let
 `u` be a family of square-integrable functions for the weighted measure and `u₀` another, all
