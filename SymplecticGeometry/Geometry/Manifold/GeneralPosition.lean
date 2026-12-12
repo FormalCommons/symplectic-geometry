@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import TauCeti.Geometry.Manifold.FiberProduct.Manifold
 import TauCeti.Geometry.Manifold.IsManifold.Basic
-import TauCeti.Geometry.Manifold.Sard.Transversality
+import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diagonal
 import SymplecticGeometry.Geometry.Manifold.PerturbationFamily
 import SymplecticGeometry.Geometry.Manifold.RegularValue.Prod
