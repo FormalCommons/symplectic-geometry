@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
 public import TauCeti.Geometry.Manifold.DeRham.ComplexCoefficients
 public import TauCeti.Geometry.Manifold.DeRham.Harmonic
+public import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Complex
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
@@ -18,17 +19,16 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Codifferential
 
 Complex-valued smooth forms are the scalar extension of real ones
 (`TauCeti.SmoothForm.complexificationEquiv`). On an oriented Riemannian manifold of dimension
-`m = k + l`, this file extends the real Hodge Laplacian and Hodge star of Tau Ceti to complex
-forms by base change along that equivalence, so that they act on real and imaginary parts
-separately, and transfers the Hodge theorem of `DeRham/Hodge/Basic.lean` to complex forms and
-complex de Rham cohomology.
+`m = k + l`, this file extends the real Hodge Laplacian of Tau Ceti to complex forms by base
+change along that equivalence, so that it acts on real and imaginary parts separately, and
+uses Tau Ceti's complex-linear Hodge star `TauCeti.SmoothForm.complexHodgeStar`, which acts on
+them in the same way. It then transfers the Hodge theorem of `DeRham/Hodge/Basic.lean` to
+complex forms and complex de Rham cohomology.
 
 ## Main definitions
 
 * `TauCeti.SmoothForm.complexHodgeLaplacian`: the complex-linear Hodge Laplacian of complex
   `k`-forms, `TauCeti.SmoothForm.complexifyₗ` of the real one.
-* `TauCeti.SmoothForm.complexHodgeStar`: the complex-linear (not conjugate-linear) Hodge star
-  from complex `k`-forms to complex `l`-forms, `TauCeti.SmoothForm.complexifyₗ` of the real one.
 * `SymplecticGeometry.complexHarmonicForms`: the kernel of `complexHodgeLaplacian`, equivalently the
   complex forms whose real and imaginary parts are harmonic.
 * `SymplecticGeometry.complexHarmonicForms.toComplexDeRhamCohomology`: the complex de Rham class of
@@ -36,9 +36,9 @@ complex de Rham cohomology.
 * `SymplecticGeometry.complexHarmonicForms.complexDeRhamCohomologyEquiv`: the complex Hodge
   isomorphism between complex harmonic forms and complex de Rham cohomology.
 
-The `@[simp]` lemmas `complexHodgeLaplacian_def` and `complexHodgeStar_def` rewrite both
-operators to `TauCeti.SmoothForm.complexifyₗ` of the real ones, so that `simp` computes their
-real parts, imaginary parts and values on real forms with the lemmas of `complexifyₗ`.
+The `@[simp]` lemma `complexHodgeLaplacian_def` rewrites the Laplacian to
+`TauCeti.SmoothForm.complexifyₗ` of the real one, so that `simp` computes its real part,
+imaginary part and values on real forms with the lemmas of `complexifyₗ`.
 
 ## Main results
 
@@ -96,25 +96,11 @@ theorem complexHodgeLaplacian_def (o : Manifold.Orientation I M (Fin m)) (hkl : 
     complexHodgeLaplacian (I := I) o hkl = complexifyₗ (hodgeLaplacian o hkl) :=
   (rfl)
 
-/-- The Hodge star of complex-valued forms on an oriented Riemannian manifold of dimension
-`m = k + l`: the complexification of the real Hodge star, from complex `k`-forms to complex
-`l`-forms. It is the real Hodge star on real and imaginary parts, and involves no complex
-conjugation. -/
-def complexHodgeStar (o : Manifold.Orientation I M (Fin m)) (hkl : k + l = m) :
-    SmoothForm I M ℂ k →ₗ[ℂ] SmoothForm I M ℂ l :=
-  complexifyₗ (hodgeStar o hkl)
-
-/-- The complex Hodge star is the complexification of the real one. -/
-@[simp]
-theorem complexHodgeStar_def (o : Manifold.Orientation I M (Fin m)) (hkl : k + l = m) :
-    complexHodgeStar (I := I) o hkl = complexifyₗ (hodgeStar o hkl) :=
-  (rfl)
-
 /-- The complex Hodge star is injective. -/
 theorem complexHodgeStar_injective (o : Manifold.Orientation I M (Fin m)) (hkl : k + l = m) :
     Function.Injective (complexHodgeStar o hkl) := fun φ ψ h ↦ by
   rw [ext_iff_realPart_imaginaryPart] at h ⊢
-  simp only [complexHodgeStar_def, mapCoeff_reCLM_complexifyₗ, mapCoeff_imCLM_complexifyₗ] at h
+  simp only [mapCoeff_reCLM_complexHodgeStar, mapCoeff_imCLM_complexHodgeStar] at h
   exact ⟨hodgeStar_injective o hkl h.1, hodgeStar_injective o hkl h.2⟩
 
 end SmoothForm

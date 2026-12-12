@@ -65,7 +65,7 @@ The smoothness of the representation comes from that of the tangent representati
   and `q` to `m_M(x)` and `q_M(x)`, and intertwines the actions of the stabilizer.
 * `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`: the splitting of the data
   at `x` and a linear isomorphism `(𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M`, in the form of the hypotheses
-  `hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
+  `hK`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of Tau Ceti's
   `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`. The
   isomorphism is that of `exists_linearEquiv_linearModel_ofPoint`.
 * `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer`:
@@ -393,7 +393,7 @@ For the data `D` of the local model at `x`, with `j : 𝔪 → 𝔤` the inclusi
 `ν = μ x` read as a continuous linear form, `ω_V = D.σ`, and `G_x` acting on `𝔪*` by
 `D.strongDual𝔪DistribMulAction` and on `V` by `D.repDistribMulAction`:
 
-* `G_x` is the stabilizer of `x`, and `F` has the dimension of the isotropy algebra `𝔤_x`;
+* `G_x` is the stabilizer of `x`;
 * `P (j m) = m` for `m ∈ 𝔪`, `P` vanishes on `𝔮`, `𝔤` is the direct sum of the image of the Lie
   algebra of `G_x` and of `j(𝔪) + 𝔮`, and `ν ⁅j m, ζ⁆ = 0` for `m ∈ 𝔪` and `ζ ∈ 𝔤`;
 * some linear isomorphism `e : (𝔪 × 𝔪*) × (𝔮 × V) ≃ T_x M` satisfies
@@ -408,8 +408,6 @@ theorem exists_linearNormalForm_ofPoint :
     letI := D.strongDual𝔪DistribMulAction
     letI := D.repDistribMulAction
     ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
-      Module.finrank ℝ F =
-        Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x) ∧
       (∀ m, D.proj𝔪 ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) = m) ∧
       (∀ q ∈ D.𝔮, D.proj𝔪 q = 0) ∧
       IsCompl
@@ -434,7 +432,7 @@ theorem exists_linearNormalForm_ofPoint :
   let := D.repDistribMulAction
   -- `D.𝔪.subtype m` is `m` read in `E`, and the continuous linear form of `D.τ` takes the values
   -- of `D.τ`, both by definition; the statement keeps Tau Ceti's form of these hypotheses.
-  refine ⟨rfl, D.equiv𝔥.finrank_eq, D.proj𝔪_coe,
+  refine ⟨rfl, D.proj𝔪_coe,
     fun _ hq ↦ D.proj𝔪_apply_of_mem_sup (Submodule.mem_sup_right hq),
     D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod,
     fun m ↦ D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m.property), ?_⟩
@@ -469,7 +467,7 @@ in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤`, and a linear isomorphism
 for which the data
 `D = LocalModelData.ofPoint …` of the local model at `x` satisfy the conclusion of
 `SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint`. These are the hypotheses
-`hK`, `hF`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of
+`hK`, `hj`, `hP𝔮`, `hC`, `hjν`, `e`, `he`, `he𝔪`, `he𝔮`, `heK` of
 `TauCeti.CotangentBundle.exists_partialDiffeomorph_eval₂_balancedProductInducedForm_eq`, for
 `j : 𝔪 → 𝔤` the inclusion, `P = D.proj𝔪`, `ν` the continuous linear form of `μ x` and
 `ω_V = D.σ`, with `G_x` acting on `𝔪*` by `D.strongDual𝔪DistribMulAction` and on `V` by
@@ -504,8 +502,6 @@ theorem exists_linearNormalForm_ofPoint_of_isCompact_stabilizer {x : M}
       letI := D.strongDual𝔪DistribMulAction
       letI := D.repDistribMulAction
       ((stabilizer G x : Subgroup G) : Set G) = stabilizer G x ∧
-      Module.finrank ℝ (Lie.lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule =
-        Module.finrank ℝ ((InfinitesimalAction.fundamental I G I' M).isotropy x) ∧
       (∀ m, D.proj𝔪 ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G) m) = m) ∧
       (∀ q ∈ D.𝔮, D.proj𝔪 q = 0) ∧
       IsCompl

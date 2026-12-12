@@ -188,7 +188,7 @@ theorem exists_partialDiffeomorph_momentNormSq_eq_eval (hσc : σ.IsClosed)
   have hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
   have : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
   -- The linear normal form at `x`, for the local model `D` at `x`.
-  obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮, eV, hK, hF, hj, hP𝔮, hC, hjν, e, he, he𝔪, he𝔮, heK⟩ :=
+  obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮, eV, hK, hj, hP𝔮, hC, hjν, e, he, he𝔪, he𝔮, heK⟩ :=
     LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer hc hσ
       (fun g _ ↦ hσG g) hμ
   let d := EmbeddedLieSubgroupData.ofIsClosed (I := I) hx
@@ -212,7 +212,7 @@ theorem exists_partialDiffeomorph_momentNormSq_eq_eval (hσc : σ.IsClosed)
   -- Tau Ceti's local normal form: `Φ` from a neighbourhood of `x` into `Y`, with `μ_Y ∘ Φ = μ`.
   obtain ⟨Φ, hxΦ, hΦx, -, -, hΦμ⟩ := exists_partialDiffeomorph_balancedProductInducedMomentMap_eq
     (hf := hf) (hfK := D.localModelMap_smul) (hσK := D.mpullback_smul_localModelForm)
-    (hμ := D.isMomentMap_localModelForm) hσc hσG hμ (hσ.nondegenerate_bilinFormAt x) rfl hK hF hj
+    (hμ := D.isMomentMap_localModelForm) hσc hσG hμ (hσ.nondegenerate_bilinFormAt x) rfl hK hj
     hP𝔮 hC hjν e he he𝔪 he𝔮 heK
   have hpoly := dualForm_localModelMap_mem_polynomialFunctions (K := stabilizer G x) D.σ
     ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨 hB
