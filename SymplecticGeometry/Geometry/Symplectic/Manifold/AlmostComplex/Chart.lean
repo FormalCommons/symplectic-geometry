@@ -464,8 +464,10 @@ theorem _root_.PartialDiffeomorph.isPseudoholomorphicAt_symm_comp_smul
       (stdComplexStructureCLM_apply (ι := ι) w).symm
   have h₂ : IsPseudoholomorphicAt (stdComplexStructure ι).constSmooth
       (stdComplexStructure ι).constSmooth (fun z : StdSpace ι ↦ c • z) z := by
-    refine isPseudoholomorphicAt_of_hasMFDerivAt
-      (hasMFDerivAt_iff_hasFDerivAt.2 ((hasFDerivAt_id z).const_smul c)) fun w ↦ ?_
+    have hd :
+        HasFDerivAt (fun z : StdSpace ι ↦ c • z) (c • ContinuousLinearMap.id ℝ (StdSpace ι)) z :=
+      (hasFDerivAt_id z).const_smul c
+    refine isPseudoholomorphicAt_of_hasMFDerivAt (hasMFDerivAt_iff_hasFDerivAt.2 hd) fun w ↦ ?_
     have e (x v : StdSpace ι) :
         (stdComplexStructure ι).constSmooth x v = stdComplexStructure ι v :=
       AlmostComplexStructure.constSmooth_apply _ x v
