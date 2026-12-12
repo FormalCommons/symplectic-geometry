@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
-public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
+public import TauCeti.Geometry.Manifold.DifferentialForm.Complexification
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Derivation
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 
@@ -32,10 +32,10 @@ of complex-valued forms, and describes the range of Tau Ceti's type projections.
   in any complex normed space.
 * `ContMDiffSection.alternatingDerivation_mapCoeff_ofRealCLM`: on real forms, the complex
   derivation is the real one.
-* `ContMDiffSection.alternatingDerivation_eq_complexifyₗ`: on complex forms, the derivation is
-  the complexification of the real derivation.
-* `TauCeti.SmoothForm.complexifyₗ_alternatingDerivation`: if a real-linear map of real forms
-  commutes with the real derivation, its complexification commutes with the complex one.
+* `ContMDiffSection.alternatingDerivation_eq_complexifyLinearMap`: on complex forms, the
+  derivation is the complexification of the real derivation.
+* `TauCeti.SmoothForm.complexifyLinearMap_alternatingDerivation`: if a real-linear map of real
+  forms commutes with the real derivation, its complexification commutes with the complex one.
 * `TauCeti.SmoothForm.IsOfType.funSMulₗ`: multiplying by a smooth real function preserves the
   type of a form.
 * `TauCeti.SmoothForm.IsOfType.sum`: a finite sum of forms of type `(p,q)` has type `(p,q)`.
@@ -122,11 +122,11 @@ theorem realAlternatingDerivation_funSMulₗ
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- On complex forms, the derivation along an endomorphism field is the complexification of the
 real derivation along it. -/
-theorem alternatingDerivation_eq_complexifyₗ
+theorem alternatingDerivation_eq_complexifyLinearMap
     (A : ContMDiffSection I (E →L[ℝ] E) ∞ fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) :
     A.alternatingDerivation (F := ℂ) (k := k) =
-      SmoothForm.complexifyₗ A.realAlternatingDerivation :=
-  (SmoothForm.eq_complexifyₗ_iff _ _).2 (alternatingDerivation_mapCoeff_ofRealCLM A)
+      SmoothForm.complexifyLinearMap A.realAlternatingDerivation :=
+  (SmoothForm.eq_complexifyLinearMap_iff _).2 (alternatingDerivation_mapCoeff_ofRealCLM A)
 
 end ContMDiffSection
 
@@ -136,15 +136,17 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- If a real-linear map `f` of real forms commutes with the real derivation along an
 endomorphism field `A`, then its complexification commutes with the derivation along `A` of
 complex forms. -/
-theorem complexifyₗ_alternatingDerivation {l : ℕ}
+theorem complexifyLinearMap_alternatingDerivation {l : ℕ}
     (A : ContMDiffSection I (E →L[ℝ] E) ∞ fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
     {f : SmoothForm I M ℝ k →ₗ[ℝ] SmoothForm I M ℝ l}
     (hf : ∀ α, f (A.realAlternatingDerivation α) = A.realAlternatingDerivation (f α))
     (φ : SmoothForm I M ℂ k) :
-    complexifyₗ f (A.alternatingDerivation φ) = A.alternatingDerivation (complexifyₗ f φ) := by
+    complexifyLinearMap f (A.alternatingDerivation φ) =
+      A.alternatingDerivation (complexifyLinearMap f φ) := by
   have h : f ∘ₗ A.realAlternatingDerivation = A.realAlternatingDerivation ∘ₗ f := LinearMap.ext hf
-  simp only [ContMDiffSection.alternatingDerivation_eq_complexifyₗ, ← LinearMap.comp_apply,
-    ← complexifyₗ_comp, h]
+  simp only [ContMDiffSection.alternatingDerivation_eq_complexifyLinearMap,
+    ← LinearMap.comp_apply,
+    ← complexifyLinearMap_comp, h]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- The product of a smooth form of type `(p,q)` with a smooth real function has type `(p,q)`. -/

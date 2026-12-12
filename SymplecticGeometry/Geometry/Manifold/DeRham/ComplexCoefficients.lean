@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Hodge.Conjugation
 public import TauCeti.Geometry.Manifold.DeRham.ComplexCoefficients
+import TauCeti.Geometry.Manifold.DifferentialForm.Complexification
 
 /-!
 # Complex conjugation on complex de Rham cohomology
@@ -70,15 +71,14 @@ theorem conj_conj {k : ℕ} (φ : complexClosedForms I M k) : conj I (conj I φ)
 
 /-- The real part of the conjugate of a closed complex form is its real part. -/
 @[simp]
-theorem re_conj {k : ℕ} (φ : complexClosedForms I M k) : re I (conj I φ) = re I φ := by
-  refine Subtype.ext <| SmoothBundleForm.ext fun x v ↦ ?_
-  simp [RoughForm.mapCoeff_apply]
+theorem re_conj {k : ℕ} (φ : complexClosedForms I M k) : re I (conj I φ) = re I φ :=
+  Subtype.ext <| by rw [coe_re, coe_re, coe_conj, SmoothForm.mapCoeff_reCLM_mapCoeff_conj]
 
 /-- The imaginary part of the conjugate of a closed complex form is minus its imaginary part. -/
 @[simp]
-theorem im_conj {k : ℕ} (φ : complexClosedForms I M k) : im I (conj I φ) = -im I φ := by
-  refine Subtype.ext <| SmoothBundleForm.ext fun x v ↦ ?_
-  simp [RoughForm.mapCoeff_apply]
+theorem im_conj {k : ℕ} (φ : complexClosedForms I M k) : im I (conj I φ) = -im I φ :=
+  Subtype.ext <| by
+    rw [coe_im, Submodule.coe_neg, coe_im, coe_conj, SmoothForm.mapCoeff_imCLM_mapCoeff_conj]
 
 /-- The conjugate of a closed complex form `α + i β`, with `α` and `β` its real and imaginary
 parts, is `α + (-i) β`. -/

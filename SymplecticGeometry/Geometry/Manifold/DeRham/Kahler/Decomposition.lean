@@ -168,7 +168,8 @@ theorem complexHodgeLaplacian_alternatingDerivation (o : Manifold.Orientation I 
     complexHodgeLaplacian o hkl (J.toEndomorphism.alternatingDerivation φ) =
       J.toEndomorphism.alternatingDerivation (complexHodgeLaplacian o hkl φ) := by
   rw [complexHodgeLaplacian_def,
-    complexifyₗ_alternatingDerivation _ (hodgeLaplacian_realAlternatingDerivation o hJ hσ hg hkl)]
+    complexifyLinearMap_alternatingDerivation _
+      (hodgeLaplacian_realAlternatingDerivation o hJ hσ hg hkl)]
 
 /-- Under the hypotheses of `hodgeLaplacian_realAlternatingDerivation`, the complex Hodge
 Laplacian of a form of type `(p,q)` has type `(p,q)`. -/
@@ -191,8 +192,8 @@ theorem complexHodgeStar_alternatingDerivation (o : Manifold.Orientation I M (Fi
     (hA : ∀ x (u w : TangentSpace I x), ⟪A x u, w⟫ = -⟪u, A x w⟫) (φ : SmoothForm I M ℂ k) :
     complexHodgeStar o hkl (A.alternatingDerivation φ) =
       A.alternatingDerivation (complexHodgeStar o hkl φ) := by
-  rw [(eq_complexifyₗ_iff _ _).2 (complexHodgeStar_mapCoeff_ofRealCLM o hkl),
-    complexifyₗ_alternatingDerivation _ (hodgeStar_realAlternatingDerivation o hkl hA)]
+  rw [(eq_complexifyLinearMap_iff _).2 (complexHodgeStar_mapCoeff_ofRealCLM o hkl),
+    complexifyLinearMap_alternatingDerivation _ (hodgeStar_realAlternatingDerivation o hkl hA)]
 
 /-- On an oriented manifold of dimension `2 n` with a metric in which `J` is orthogonal, the
 complex Hodge star of a complex form of type `(p,q)`, with `p ≤ n` and `q ≤ n`, has type
