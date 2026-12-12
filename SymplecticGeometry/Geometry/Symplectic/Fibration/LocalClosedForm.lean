@@ -165,7 +165,8 @@ theorem exists_contMDiffOn_mvfderiv_eq_mixedCurl {U : Set EB} (hU : IsOpen U) {i
       fun y ↦ (RoughForm.baseComponent τ.val bs i j x y - h₀ (t, y)) - f₀ (x, y₀) :=
     funext fun y ↦ by simp only [f₀, hH hx y, t]
   have hd : mvfderiv IF (fun y ↦ h₀ (t, y)) y w = (α t).val y ![w] := by
-    rw [mvfderiv_apply_eq_mfderiv_apply, ← mextDeriv_ofFunction_apply, hdh₀ t]
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    ← mextDeriv_ofFunction_apply, hdh₀ t]
   rw [he, mvfderiv_fun_sub (((hfx x).sub hh).mdifferentiableAt (by simp))
       mdifferentiableAt_const, mvfderiv_const, sub_zero, mvfderiv_fun_sub
       ((hfx x).mdifferentiableAt (by simp)) (hh.mdifferentiableAt (by simp)), sub_apply, hd, hη,

@@ -178,7 +178,8 @@ theorem mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph (Z : TauCeti.Siegel
   have hc := (SymplecticForm.contMDiff_compatibleCLM («ω» := stdForm (Fin g)) (n := 1)
     (compatibleDiffeomorph g Z)).mdifferentiableAt one_ne_zero
   have hf := ((compatibleDiffeomorph g).contMDiff Z).mdifferentiableAt (by simp)
-  rw [mvfderiv_apply_eq_mfderiv_apply, ← mfderiv_comp_apply Z hc hf, h.mfderiv]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  ← mfderiv_comp_apply Z hc hf, h.mfderiv]
   -- The tangent space at `Z` is the model `𝒮 g` by definition; `simp` does not see
   -- through it to apply `ContinuousLinearMap.comp_apply`, so `exact` unfolds the composite.
   exact congrFun Matrix.coe_toEuclideanCLMContinuousLinearEquiv _

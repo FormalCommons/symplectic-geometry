@@ -65,7 +65,7 @@ theorem fiberMap_smul (c : C(B, 𝕜)) (a : CoordinateHom Z W) (x : B) :
 /-- Coordinate morphisms form a module over the ring of continuous scalar functions on the base,
 under the multiplication of their chart operators pointwise. -/
 instance instModuleContinuousMap : Module C(B, 𝕜) (CoordinateHom Z W) :=
-  letI : Module C(B, 𝕜) (B → F →L[𝕜] G) := Module.compHom _ ContinuousMap.coeFnRingHom
+  letI : Module C(B, 𝕜) (B → F →L[𝕜] G) := Module.compHom _ (FunLike.coeRingHom _)
   fiberMap_injective.module C(B, 𝕜) ⟨⟨fiberMap, funext fiberMap_zero⟩,
     fun a b ↦ funext (fiberMap_add a b)⟩ fun c a ↦ funext (fiberMap_smul c a)
 

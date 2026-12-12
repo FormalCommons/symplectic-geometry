@@ -536,7 +536,7 @@ theorem mfderiv_curveLift_of_ne_zero (hu : DifferentiableAt ℂ u t) (h0 : u t �
     hũd.hasMFDerivAt).congr_of_eventuallyEq_abuse hlift).mfderiv
   have h₂ : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ũ t c = c • deriv u t :=
     ((mfderiv_subtype_val_comp_apply c).symm.trans
-      (mvfderiv_apply_eq_mfderiv_apply (Subtype.val ∘ ũ) t c).symm).trans
+      (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (Subtype.val ∘ ũ) t c).symm).trans
       ((DFunLike.congr_fun hev.mvfderiv_eq c).trans ((mvfderiv_eq_fderiv_apply u t c).trans
         (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c)))
   rw [← hũt]
@@ -571,7 +571,7 @@ theorem mfderiv_blowdown_mfderiv_curveLift (hu : DifferentiableAt ℂ u t)
       (c • deriv u t : Fin (n + 1) → ℂ) :=
   -- The tangent spaces of `ℂ` and of `E` are `ℂ` and `E`.
   (mfderiv_blowdown_mfderiv_curveLift_eq_mfderiv hlift c).trans
-    ((mvfderiv_apply_eq_mfderiv_apply u t c).symm.trans
+    ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply u t c).symm.trans
       ((mvfderiv_eq_fderiv_apply u t c).trans (hu.fderiv_restrictScalars_eq_smul_deriv ℝ c)))
 
 /-! ### The lift of a line through the origin -/

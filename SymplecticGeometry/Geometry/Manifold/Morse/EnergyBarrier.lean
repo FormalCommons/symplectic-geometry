@@ -220,7 +220,7 @@ theorem exists_forall_mem_source_and_norm_centeredExtChartAt_le (hX : IsGradient
   rw [mvfderiv_centeredExtChartAt]
   have hyK : e y ∈ K := ⟨h₁, mem_closedBall_iff_norm.2 h₂⟩
   have hVy : mvfderiv 𝓘(ℝ, E) e y (X y) = V (e y) := by
-    rw [mvfderiv_apply_eq_mfderiv_apply, hVdef,
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply, hVdef,
       VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv X hy (by simp)]
   calc c * ‖mvfderiv 𝓘(ℝ, E) e y (X y)‖ ≤ c * max L 1 := by
         rw [hVy]

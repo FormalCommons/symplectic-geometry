@@ -307,7 +307,8 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
         (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x w) := by
     rw [(D.chart k x).criticalHessian_apply_eq_fderiv_fderiv (by simp) hsrc hg hcrit, hfg, hx0]
   have hJv := D.mvfderiv_chart_apply_almostComplex hk x v
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hJv
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply] at hJv
   rw [hH, hH, ← hJv]
 
 

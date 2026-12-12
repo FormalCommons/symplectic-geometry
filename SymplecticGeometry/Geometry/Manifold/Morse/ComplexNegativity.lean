@@ -213,7 +213,7 @@ private theorem mem_negJets_iff (J : SmoothAlmostComplexStructure I M) (g : C^�
       have hT' (u : TangentSpace I x) : T u = mfderiv I 𝓘(ℝ, E) (extChartAt I a) x u := by
         rw [← extChartAt.eq_1] at hT
         rw [← ContinuousLinearEquiv.coe_coe, hT]
-        exact mvfderiv_apply_eq_mfderiv_apply _ _ _
+        exact mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _
       rw [hT', hT']
       refine Eq.symm ((J.inChart_apply_eq_mfderiv a hz _).trans ?_)
       congr 2

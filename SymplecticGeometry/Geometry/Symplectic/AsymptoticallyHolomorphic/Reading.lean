@@ -499,7 +499,8 @@ theorem powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
       (((D.contMDiffOn_frame hk x).contMDiffAt (hU.mem_nhds hxU)).mdifferentiableAt (by simp)) hf
       (Filter.eventually_of_mem (hU.mem_nhds hxU) hsf),
     TauCeti.mvfderiv_comp_apply_of_differentiableAt (by rw [hψz]; exact hg.differentiableAt) hψ,
-    mvfderiv_apply_eq_mfderiv_apply, ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hzt v, hψz,
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hzt v, hψz,
     hg.fderiv, Function.comp_apply, hψz, hgw, hsm,
     ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, ← map_add, hL,
     connectionReading_apply]

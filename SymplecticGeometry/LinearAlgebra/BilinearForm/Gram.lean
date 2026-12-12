@@ -61,7 +61,7 @@ theorem sum_inv_toMatrix_mulVec_smul (B : LinearMap.BilinForm R M) (b : Basis ι
     ∑ i, ((toMatrix b B)⁻¹ *ᵥ fun j ↦ B (b j) x) i • b i = x := by
   have h : (fun j ↦ B (b j) x) = toMatrix b B *ᵥ b.repr x := by
     ext j
-    rw [apply_eq_dotProduct_toMatrix_mulVec b, b.repr_self, Finsupp.single_eq_pi_single,
+    rw [apply_eq_dotProduct_toMatrix_mulVec b, b.repr_self, Finsupp.coe_single,
       single_dotProduct, one_mul]
   rw [h, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hB, Matrix.one_mulVec, b.sum_repr]
 

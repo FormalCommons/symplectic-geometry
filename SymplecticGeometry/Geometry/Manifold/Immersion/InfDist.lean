@@ -118,7 +118,8 @@ private theorem fderiv_fderiv_apply_inr_pos (h : IsImmersionAtOfComplement F I' 
   have hvr : v ∉ LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap := by
     rw [← h.normalMap_eq_zero_iff
       (ENat.one_le_iff_ne_zero_withTop.1 (one_le_two.trans hn)) h.mem_domChart_source]
-    rwa [normalMap_apply, ← mvfderiv_apply_eq_mfderiv_apply, hv,
+    rwa [normalMap_apply, mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+    NormedSpace.fromTangentSpace_symm_apply, hv,
       ContinuousLinearEquiv.symm_apply_apply]
   have := hpos v hvr
   rwa [criticalHessian_apply_eq_of_mem_maximalAtlas hψ h.mem_codChart_source hρ hcrit, hv,

@@ -350,7 +350,8 @@ private theorem mvfderiv_eq_comp_mfderiv_pencilMap {i : Fin 2} {g : M → ℂ}
   ext v
   rw [hev.mvfderiv_eq, mvfderiv_comp_apply_of_differentiableAt
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0).differentiableAt
-    (hc.comp y hp), mvfderiv_apply_eq_mfderiv_apply, mfderiv_comp y hc hp]
+    (hc.comp y hp), mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply, mfderiv_comp y hc hp]
   simp
 
 /-- **The derivative of the pencil quotient through the pencil map.** Where the first component

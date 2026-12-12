@@ -229,7 +229,8 @@ theorem sliceAlong_eq_mpullback_sub_funSMulₗ {α : ℝ → SmoothForm I M ℝ 
     smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply ⟨σ, hσ⟩,
     ContMDiffMap.coeFn_mk, hh, smul_eq_mul, SmoothForm.mpullback_apply_one,
     Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
-    ← mvfderiv_apply_eq_mfderiv_apply, eq_sub_iff_add_eq]
+    mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply, NormedSpace.fromTangentSpace_symm_apply,
+    eq_sub_iff_add_eq]
   -- Expand `(a, u) = (0, u) + a • ∂ₜ` for `a = dσ (u)`, by linearity of `Λ` at `(σ y, y)`.
   have hlin : ∀ (a : ℝ) (z : E),
       Λ.val (σ y, y) ![((a, z) : TangentSpace (𝓘(ℝ, ℝ).prod I) (σ y, y))] =
@@ -276,7 +277,7 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
   have hdg : ∀ u : TangentSpace I x, mfderiv I (𝓘(ℝ, ℝ).prod I) g x u =
       ((mvfderiv I σ x u, u) : TangentSpace (𝓘(ℝ, ℝ).prod I) (g x)) := fun u ↦ by
     rw [Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
-      mvfderiv_apply_eq_mfderiv_apply]
+      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   -- Naturality of `d` and Leibniz' rule.
   have hd : mextDeriv (hα.sliceAlong σ hσ).val x ![v, w] =
       (SmoothForm.mpullback g hg (mextDerivₗ _ 1 Λ)).val x ![v, w] -

@@ -297,7 +297,7 @@ theorem mfderiv_apply_eq_smul_one_Icc {E H M : Type*} [NormedAddCommGroup E] [No
     {r : ℝ} (h : mfderiv I 𝓘(ℝ) (Subtype.val ∘ f) t v = r) :
     mfderiv I (𝓡∂ 1) f t v = r • (1 : TangentSpace (𝓡∂ 1) (f t)) := by
   refine (TauCeti.eq_mvfderiv_subtypeVal_smul_one_Icc _ _).trans ?_
-  rw [mvfderiv_apply_eq_mfderiv_apply,
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
     ← mfderiv_comp_apply t (mdifferentiableAt_subtypeVal_Icc _) hf, h]
 
 /-- Let `Φ : M × [x, y] → F`, with `F` a normed space, be differentiable at `(p, t)` and affine in
@@ -318,7 +318,7 @@ theorem mfderiv_apply_zero_one_of_eq_add_smul_Icc {E H M F : Type*} [NormedAddCo
   have hslice : (fun s ↦ Φ (p, s)) = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
   refine (hΦ.mfderiv_apply_zero_mk 1).trans ?_
   rw [hslice]
-  exact (mvfderiv_apply_eq_mfderiv_apply (F := F) _ _ _).symm.trans
+  exact (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (F := F) _ _ _).symm.trans
     hd.mvfderiv_comp_subtypeVal_Icc_one
 
 /-- Two continuous linear maps on a tangent space of a closed interval `[x, y]`, `x < y`, are equal
@@ -367,7 +367,7 @@ theorem mfderiv_convexComb_one (s t : Icc x y) (u : unitInterval) :
   have hd : HasDerivAt (fun r : ℝ ↦ (1 - r) * s + r * t) ((t : ℝ) - s) (u : ℝ) :=
     funext (AffineMap.lineMap_apply_ring (s : ℝ) t) ▸ AffineMap.hasDerivAt_lineMap
   rw [hval]
-  exact (mvfderiv_apply_eq_mfderiv_apply (F := ℝ) _ _ _).symm.trans
+  exact (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (F := ℝ) _ _ _).symm.trans
     hd.mvfderiv_comp_subtypeVal_Icc_one
 
 end Set.Icc

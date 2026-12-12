@@ -259,7 +259,8 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
     -- So `dg(X') = (1/k - π ε²) / π`, which is positive since `π k ε² < 1`.
     have hkε : π * k * ε ^ 2 < 1 := (mem_polarQuotientOpens.1 p.property).1
     have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-    rw [mvfderiv_apply_eq_mfderiv_apply, Manifold.mfderiv_comp_subtype_val_apply]
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    Manifold.mfderiv_comp_subtype_val_apply]
     have key (D : ℝ) (hD : π * (0 - D) = π * ε ^ 2 - (k : ℝ)⁻¹) : 0 < D := by
       have h1 : (k : ℝ)⁻¹ - π * ε ^ 2 = (k : ℝ)⁻¹ * (1 - π * k * ε ^ 2) := by
         field_simp

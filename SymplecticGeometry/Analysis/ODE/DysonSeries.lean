@@ -187,7 +187,7 @@ theorem norm_pathDysonSeries_apply_le (n : ℕ) (m : Fin n → C(Icc (0 : ℝ) 1
             ((continuous_const.mul (continuous_pow n)).intervalIntegrable _ _)
           have hu' : u ∈ Icc (0 : ℝ) 1 := uIcc_subset_Icc (left_mem_Icc.2 zero_le_one)
             s.property (Ioc_subset_Icc_self.trans (by rw [uIcc_of_le hs]) hu)
-          rw [projIcc_of_mem _ hu', ContinuousMap.mul_apply]
+          rw [projIcc_of_mem _ hu', mul_apply]
           refine (norm_mul_le _ _).trans ?_
           calc _ ≤ ‖(1 : B)‖ / n ! * (∏ i, ‖Fin.init m i‖) * u ^ n * ‖m (Fin.last n)‖ :=
                 mul_le_mul (ih (Fin.init m) ⟨u, hu'⟩) (ContinuousMap.norm_coe_le_norm _ _)
@@ -222,7 +222,7 @@ theorem pathDysonSeries_diag_apply {q : ℝ → B} {Q : C(Icc (0 : ℝ) 1, B)}
     rw [pathDysonSeries_succ_apply, ContinuousMap.unitIntervalIntegral_apply, dysonTerm_succ]
     refine intervalIntegral.integral_congr fun u hu => ?_
     have hu' := uIcc_subset_Icc (left_mem_Icc.2 zero_le_one) s.property hu
-    simp only [projIcc_of_mem _ hu', ContinuousMap.mul_apply]
+    simp only [projIcc_of_mem _ hu', mul_apply]
     rw [← hQ ⟨u, hu'⟩, ← ih ⟨u, hu'⟩]
     rfl
 

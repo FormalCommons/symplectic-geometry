@@ -74,7 +74,8 @@ theorem mvfderiv_ofReal_comp_apply (h : M → ℝ) (x : M) (v : TangentSpace I x
       Complex.ofRealCLM.mvfderiv_comp_apply hh, Complex.ofRealCLM_apply]
   · have hh' : ¬MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (h y : ℂ)) x := fun h' ↦
       hh (by simpa [Function.comp_def] using Complex.reCLM.mdifferentiableAt.comp x h')
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
       mfderiv_zero_of_not_mdifferentiableAt hh, mfderiv_zero_of_not_mdifferentiableAt hh',
       zero_apply, zero_apply]
     exact Complex.ofReal_zero.symm

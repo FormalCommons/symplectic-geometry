@@ -290,7 +290,7 @@ differential of `Φ.symm` at `w`. -/
 theorem mvfderiv_apply_mfderiv_symm_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
     {w : F} (hw : w ∈ Φ.target) (u : F) :
     mvfderiv I Φ (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) = u := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact Φ.mfderiv_apply_mfderiv_symm_apply hn hw u
 
 /-- For a partial diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F` and a
@@ -299,7 +299,7 @@ point `x` of its source, the differential of `Φ.symm` at `Φ x` undoes the diff
 theorem mfderiv_symm_apply_mvfderiv_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
     {x : M} (hx : x ∈ Φ.source) (v : TangentSpace I x) :
     mfderiv 𝓘(𝕜, F) I Φ.symm (Φ x) (mvfderiv I Φ x v) = v := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact Φ.mfderiv_symm_apply_mfderiv_apply hn hx v
 
 /-- For a partial diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F` and a
@@ -308,7 +308,7 @@ point `w` of its target, the differential of `Φ.symm` at `w` undoes the differe
 theorem mfderiv_symm_apply_mvfderiv_apply_of_mem_target (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n)
     (hn : n ≠ 0) {w : F} (hw : w ∈ Φ.target) (v : TangentSpace I (Φ.symm w)) :
     mfderiv 𝓘(𝕜, F) I Φ.symm w (mvfderiv I Φ (Φ.symm w) v) = v := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact Φ.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hw v
 
 /-- **The derivative of a map read through a partial diffeomorphism.** For a partial
@@ -371,7 +371,8 @@ derivative of `g ∘ Φ.symm` at `w` on `u` is the differential of `g` at `Φ.sy
 theorem fderiv_comp_symm_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
     (g : M → G) {w : F} (hw : w ∈ Φ.target) (u : F) :
     fderiv 𝕜 (g ∘ Φ.symm) w u = mvfderiv I g (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) := by
-  rw [Φ.fderiv_comp_symm hn g hw, mvfderiv_apply_eq_mfderiv_apply]
+  rw [Φ.fderiv_comp_symm hn g hw, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+  NormedSpace.fromTangentSpace_apply]
   -- The composite applied to `u`: `ContinuousLinearMap.comp_apply` does not rewrite here, since
   -- `u` lives in `F` and not in its type synonym `TangentSpace 𝓘(𝕜, F) w`.
   rfl
@@ -453,7 +454,7 @@ theorem _root_.OpenPartialHomeomorph.mvfderiv_apply_mfderiv_symm_apply_of_mem_ma
     {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E}
     (hz : z ∈ e.target) (u : E) :
     mvfderiv 𝓘(𝕜, E) e (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) = u := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz u
 
 /-- For a chart `e` of the `C^1` maximal atlas of a manifold modelled on `E` and a point `z` of its
@@ -463,7 +464,7 @@ theorem _root_.OpenPartialHomeomorph.mfderiv_symm_apply_mvfderiv_apply_of_mem_ma
     {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E}
     (hz : z ∈ e.target) (v : TangentSpace 𝓘(𝕜, E) (e.symm z)) :
     mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z (mvfderiv 𝓘(𝕜, E) e (e.symm z) v) = v := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he hz v
 
 end ChartComp

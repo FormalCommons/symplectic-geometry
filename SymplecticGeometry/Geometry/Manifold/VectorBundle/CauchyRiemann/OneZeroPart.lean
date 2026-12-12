@@ -360,7 +360,7 @@ theorem delFunction_eq_complexLinearPartContinuousLinearMap {F : Type*} [NormedA
     j.delFunction f x = complexLinearPartContinuousLinearMap (j.toEndomorphism x)
       (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
   ext v
-  simp [delFunction_apply, complexLinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
+  simp [delFunction_apply, complexLinearPart_apply]
 
 /-- For a Riemannian metric on `M`, the operator `∂bar` on functions `f : M → F` into a complex
 normed space is the complex-antilinear part of the differential, the operator
@@ -371,7 +371,7 @@ theorem dbarFunction_eq_complexAntilinearPartContinuousLinearMap {F : Type*}
     j.dbarFunction f x = complexAntilinearPartContinuousLinearMap (j.toEndomorphism x)
       (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
   ext v
-  simp [dbarFunction_apply, complexAntilinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
+  simp [dbarFunction_apply, complexAntilinearPart_apply]
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of the rank-one form
 `η ⊗ w` has operator norm `‖a‖ ‖w‖ / 2`, where `a = Re η + Im η ∘ j` is the real one-form of

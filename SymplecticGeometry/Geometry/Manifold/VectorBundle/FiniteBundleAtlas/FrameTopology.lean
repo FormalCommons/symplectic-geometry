@@ -226,7 +226,7 @@ theorem tendsto_frameTopology_of_tendstoLocallyUniformlyOn (A : FiniteBundleAtla
   filter_upwards [eventually_all.mpr fun y ↦ (eventually_all_finset _).mpr (hu y)] with p hp
   refine (ContMDiffSection.finiteAtlasSeminorm_lt_iff e' U' hU' c K m hm _ hε).mpr
     fun y m' hm' z hz ↦ ?_
-  rw [map_sub, ContMDiffMap.chartIteratedFDeriv_sub, ContinuousMap.sub_apply,
+  rw [map_sub, ContMDiffMap.chartIteratedFDeriv_sub, sub_apply,
     A.chartIteratedFDeriv_frameCoordinates_eq, A.chartIteratedFDeriv_frameCoordinates_eq,
     ← dist_eq_norm, dist_comm]
   exact hp y m' (Finset.mem_range.mpr (Nat.lt_succ_of_le hm')) z hz

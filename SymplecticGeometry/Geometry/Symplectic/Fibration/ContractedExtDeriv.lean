@@ -261,7 +261,8 @@ theorem mextDeriv_interior_curvatureIn_eq_zero {τ : SmoothTwoForm IM M}
     ext w
     rw [RoughForm.interior_apply, Pi.sub_apply, sub_apply,
       mextDeriv_ofFunction_apply, hβ_def, mpullback_interior_interior_apply,
-      ← mvfderiv_apply_eq_mfderiv_apply]
+      mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+      NormedSpace.fromTangentSpace_symm_apply]
     exact hD.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv hn₁ hA hτσ hb
       ((hv₁ b).of_le (by simp)) ((hv₂ b).of_le (by simp)) y w
   funext y

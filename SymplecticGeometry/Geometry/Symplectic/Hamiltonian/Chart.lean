@@ -170,8 +170,9 @@ theorem IsNondegenerate.mvfderiv_eq_inverseFlatInChart_fderiv (hσ : σ.IsNondeg
   have hAB := e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz w
   conv_lhs => rw [← hAB]
   conv_rhs => rw [← hAB]
-  rw [flatInChart_mvfderiv_mvfderiv he hz, hv, mvfderiv_apply_eq_mfderiv_apply,
-    mvfderiv_apply_eq_mfderiv_apply, hK]
+  rw [flatInChart_mvfderiv_mvfderiv he hz, hv, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+  NormedSpace.fromTangentSpace_apply,
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply, hK]
   exact (ContinuousLinearMap.comp_apply _ _ _).symm
 
 /-- **The Hamiltonian vector field read in a chart.** For a nondegenerate `σ`, a chart `e` of the

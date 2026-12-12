@@ -437,7 +437,7 @@ theorem boundaryDegree_prodFiberRetraction_comp_discComplementBoundaryHomeomorph
       map_zero_left x := by
         obtain ⟨p, rfl⟩ := (discComplementBoundaryHomeomorph φ hφ).surjective x
         rw [ContinuousMap.toFun_eq_coe, hK, homotopyFun_apply]
-        rw [ContinuousMap.inv_apply, hr]
+        rw [inv_apply, hr]
         split_ifs
         · ext
           simp

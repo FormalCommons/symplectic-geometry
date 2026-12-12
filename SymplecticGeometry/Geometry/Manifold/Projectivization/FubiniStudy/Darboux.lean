@@ -304,7 +304,8 @@ theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart (j : Fin (n + 1
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have hinv : (fubiniStudyDarbouxChart n j).symm (fubiniStudyDarbouxChart n j x) = x :=
     (fubiniStudyDarbouxChart n j).left_inv hx
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
     ← eval₂_fubiniStudyForm_mfderiv_darbouxChart_symm j
       ((fubiniStudyDarbouxChart n j).map_source hx),
     hinv]

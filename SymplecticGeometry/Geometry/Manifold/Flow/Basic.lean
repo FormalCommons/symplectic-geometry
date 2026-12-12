@@ -349,14 +349,16 @@ theorem apply_flowOf_eq_add
   -- `df(v) = 1 ≠ 0` on `W`, so `f` is differentiable there.
   have hf (y : M) (hy : y ∈ W) : MDifferentiableAt I 𝓘(ℝ) f y :=
     mdifferentiableAt_of_mvfderiv_apply_ne_zero (v := v y) (by
-      rw [mvfderiv_apply_eq_mfderiv_apply, hfv y hy]
+      rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+      hfv y hy]
       exact one_ne_zero)
   have hderiv : ∀ s ∈ uIcc 0 t,
       HasDerivWithinAt (fun s ↦ f (flowOf v s x) - s) 0 (uIcc 0 t) s := by
     intro s hs
     have hd := hasDerivAt_comp_flowOf hv (uIcc_subset_setOf_mem_flowDomain ht hs)
       (hf _ (htW s hs))
-    rw [mvfderiv_apply_eq_mfderiv_apply, hfv _ (htW s hs)] at hd
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    hfv _ (htW s hs)] at hd
     have hd' : HasDerivAt (fun s ↦ f (flowOf v s x) - s) (1 - 1) s := hd.sub (hasDerivAt_id' s)
     rw [sub_self] at hd'
     exact hd'.hasDerivWithinAt

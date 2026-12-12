@@ -170,7 +170,8 @@ theorem chartPushforward_apply_mvfderiv (ψ : PartialDiffeomorph I 𝓘(ℝ, G) 
     (hy : y ∈ ψ.source) (v : TangentSpace I y) :
     J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) (mvfderiv I ψ y v) =
       mvfderiv I ψ y (J y v) := by
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact J.chartPushforward_apply_mfderiv ψ hy v
 
 /-- Let `ψ` be a smooth chart from `M` into a real normed space `G`, `y` a point of its source,
@@ -186,7 +187,9 @@ theorem isPseudoholomorphicAt_comp_of_fderiv {F : Type*} [NormedAddCommGroup F]
   have hψ : MDifferentiableAt I 𝓘(ℝ, G) ψ y := ψ.mdifferentiableAt (by simp) hy
   refine isPseudoholomorphicAt_iff_mfderiv.2 ⟨hf.mdifferentiableAt.comp y hψ, fun v ↦ ?_⟩
   refine Eq.trans ?_ (ofComplexManifold_apply (E := F) _ _).symm
-  rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply,
+  rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+  NormedSpace.fromTangentSpace_symm_apply, mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+  NormedSpace.fromTangentSpace_symm_apply,
     mvfderiv_comp_apply_of_differentiableAt hf hψ, mvfderiv_comp_apply_of_differentiableAt hf hψ,
     ← J.chartPushforward_apply_mvfderiv ψ hy]
   exact hJ _
