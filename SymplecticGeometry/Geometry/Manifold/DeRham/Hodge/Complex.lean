@@ -28,7 +28,7 @@ complex forms and complex de Rham cohomology.
 ## Main definitions
 
 * `TauCeti.SmoothForm.complexHodgeLaplacian`: the complex-linear Hodge Laplacian of complex
-  `k`-forms, `TauCeti.SmoothForm.complexifyₗ` of the real one.
+  `k`-forms, `TauCeti.SmoothForm.complexifyLinearMap` of the real one.
 * `SymplecticGeometry.complexHarmonicForms`: the kernel of `complexHodgeLaplacian`, equivalently the
   complex forms whose real and imaginary parts are harmonic.
 * `SymplecticGeometry.complexHarmonicForms.toComplexDeRhamCohomology`: the complex de Rham class of
@@ -37,8 +37,8 @@ complex forms and complex de Rham cohomology.
   isomorphism between complex harmonic forms and complex de Rham cohomology.
 
 The `@[simp]` lemma `complexHodgeLaplacian_def` rewrites the Laplacian to
-`TauCeti.SmoothForm.complexifyₗ` of the real one, so that `simp` computes its real part,
-imaginary part and values on real forms with the lemmas of `complexifyₗ`.
+`TauCeti.SmoothForm.complexifyLinearMap` of the real one, so that `simp` computes its real part,
+imaginary part and values on real forms with the lemmas of `complexifyLinearMap`.
 
 ## Main results
 
@@ -88,12 +88,12 @@ dimension `m = k + l`: the complexification of the real Hodge Laplacian. It is t
 Laplacian on real and imaginary parts. -/
 def complexHodgeLaplacian (o : Manifold.Orientation I M (Fin m)) (hkl : k + l = m) :
     SmoothForm I M ℂ k →ₗ[ℂ] SmoothForm I M ℂ k :=
-  complexifyₗ (hodgeLaplacian o hkl)
+  complexifyLinearMap (hodgeLaplacian o hkl)
 
 /-- The complex Hodge Laplacian is the complexification of the real one. -/
 @[simp]
 theorem complexHodgeLaplacian_def (o : Manifold.Orientation I M (Fin m)) (hkl : k + l = m) :
-    complexHodgeLaplacian (I := I) o hkl = complexifyₗ (hodgeLaplacian o hkl) :=
+    complexHodgeLaplacian (I := I) o hkl = complexifyLinearMap (hodgeLaplacian o hkl) :=
   (rfl)
 
 /-- The complex Hodge star is injective. -/
@@ -122,9 +122,10 @@ theorem mem_complexExactForms_of_complexHodgeLaplacian_mem_complexClosedForms
     (hβ : SmoothForm.complexHodgeLaplacian o hkl β ∈ complexClosedForms I M k) :
     SmoothForm.complexHodgeLaplacian o hkl β ∈ complexExactForms I M k := by
   rw [mem_complexClosedForms_iff_realPart_imaginaryPart, SmoothForm.complexHodgeLaplacian_def,
-    SmoothForm.mapCoeff_reCLM_complexifyₗ, SmoothForm.mapCoeff_imCLM_complexifyₗ] at hβ
+    SmoothForm.mapCoeff_reCLM_complexifyLinearMap,
+    SmoothForm.mapCoeff_imCLM_complexifyLinearMap] at hβ
   rw [mem_complexExactForms_iff_realPart_imaginaryPart, SmoothForm.complexHodgeLaplacian_def,
-    SmoothForm.mapCoeff_reCLM_complexifyₗ, SmoothForm.mapCoeff_imCLM_complexifyₗ]
+    SmoothForm.mapCoeff_reCLM_complexifyLinearMap, SmoothForm.mapCoeff_imCLM_complexifyLinearMap]
   exact ⟨mem_exactForms_of_hodgeLaplacian_mem_closedForms o hkl hβ.1,
     mem_exactForms_of_hodgeLaplacian_mem_closedForms o hkl hβ.2⟩
 
@@ -274,7 +275,7 @@ theorem exists_mem_complexHarmonicForms_add_complexHodgeLaplacian
       Complex.I • SmoothForm.mapCoeff Complex.ofRealCLM γim, ?_⟩
   conv_lhs => rw [← SmoothForm.ofReal_realPart_add_I_smul_ofReal_imaginaryPart φ, hγre, hγim]
   simp only [SmoothForm.complexHodgeLaplacian_def, map_add, map_smul,
-    SmoothForm.complexifyₗ_mapCoeff_ofRealCLM, smul_add]
+    SmoothForm.complexifyLinearMap_mapCoeff_ofRealCLM, smul_add]
   abel
 
 end Compact

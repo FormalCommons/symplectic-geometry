@@ -542,10 +542,10 @@ Complex-valued forms on a closed oriented Riemannian manifold, by
 complexification:
 
 - `TauCeti.SmoothForm.complexHodgeLaplacian o hkl`, a ℂ-linear map of
-  `SmoothForm I M ℂ k`, defined as `TauCeti.SmoothForm.complexifyₗ` of the
+  `SmoothForm I M ℂ k`, defined as `TauCeti.SmoothForm.complexifyLinearMap` of the
   real operator, so that it acts on real and imaginary parts by the
-  lemmas of `complexifyₗ` (`mapCoeff_reCLM_complexifyₗ`,
-  `mapCoeff_imCLM_complexifyₗ`); and Tau Ceti's complex-linear Hodge star
+  lemmas of `complexifyLinearMap` (`mapCoeff_reCLM_complexifyLinearMap`,
+  `mapCoeff_imCLM_complexifyLinearMap`); and Tau Ceti's complex-linear Hodge star
   `TauCeti.SmoothForm.complexHodgeStar o hkl`, which acts on them by
   `mapCoeff_reCLM_complexHodgeStar` and `mapCoeff_imCLM_complexHodgeStar`.
 - `SymplecticGeometry.complexHarmonicForms o hkl : Submodule ℂ (SmoothForm I M ℂ k)`,
