@@ -114,7 +114,7 @@ theorem sectionIndex_toHomologicalOrientation_eq_one_of_boundaryless {z : M} (hz
   have hze : z ∈ e.baseSet := mem_baseSet_trivializationAt F V z
   -- The fibre coordinate of `s` in the preferred trivialization is differentiable at `z`.
   have hg : MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ (e ⟨y, s y⟩).2) z :=
-    ((mdifferentiableAt_totalSpace I (fun x ↦ TotalSpace.mk' F x (s x))).1 hsd).2
+    ((mdifferentiableAt_totalSpace_iff I (fun x ↦ TotalSpace.mk' F x (s x))).1 hsd).2
   -- The chart `φ`: the extended chart at `z` followed by `Λ = e_z ∘ D`.
   let Λ : E ≃L[ℝ] F := D.trans (e.continuousLinearEquivAt ℝ z hze)
   set φ : OpenPartialHomeomorph M F :=
@@ -212,7 +212,7 @@ theorem evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless [CompactSpac
   have := FiniteDimensional.of_finrank_eq_succ hF
   have hZ : {x | s x = 0}.Finite :=
     finite_setOf_eq_zero_of_surjective_sectionLinearization (hE.trans hF.symm) hs
-      (fun z hz ↦ ((mdifferentiableAt_totalSpace I _).1 (hsd z hz)).2) hreg
+      (fun z hz ↦ ((mdifferentiableAt_totalSpace_iff I _).1 (hsd z hz)).2) hreg
   rw [finsum_mem_eq_finite_toFinset_sum _ hZ,
     evalFundamentalClass_eulerClass_eq_sum_sectionIndex o hF _ hs hE hZ]
   refine Finset.sum_congr rfl fun z hz ↦ ?_
@@ -269,7 +269,7 @@ theorem sectionIndex_toHomologicalOrientation_fiberEquiv_symm_eq_ite {s : ∀ x,
     J.sectionLinearization_fiberEquiv_symm G (b := id) continuousAt_id hsd hz
   have hsd' : MDifferentiableAt I (I.prod 𝓘(ℝ, G))
       (fun x ↦ TotalSpace.mk' G x ((J.fiberEquiv x).symm (s x))) z :=
-    (mdifferentiableAt_totalSpace _ _).2 ⟨mdifferentiableAt_id,
+    (mdifferentiableAt_totalSpace_iff _ _).2 ⟨mdifferentiableAt_id,
       J.mdifferentiableAt_trivializationAt_fiberEquiv_symm G (b := id) continuousAt_id hsd hz⟩
   have hreg' : Function.Surjective (sectionLinearization (F := G) I id
       (fun x ↦ (J.fiberEquiv x).symm (s x)) z) := by

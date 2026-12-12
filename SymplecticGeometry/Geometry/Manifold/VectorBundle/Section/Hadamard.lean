@@ -192,7 +192,7 @@ theorem hadamardQuotient_mfderiv_apply_zero {v : ∀ p, TangentSpace IM (g p)} {
   have hΦ := ((hh.mfderiv_const (m := 0) (by simp)).continuousAt).comp hg
   rw [hadamardQuotient_zero, hadamardQuotient_zero,
     sectionLinearization_clm_apply_of_continuousAt_inCoordinates (b₂ := fun p ↦ h (g p)) hg
-      (hh.continuousAt.comp hg) hΦ ((mdifferentiableAt_totalSpace _ _).1 hv).2 hv0]
+      (hh.continuousAt.comp hg) hΦ ((mdifferentiableAt_totalSpace_iff _ _).1 hv).2 hv0]
   -- the two sides differ only by the identification of `TangentSpace` with the model space
   exact ContinuousLinearMap.comp_apply _ _ _
 

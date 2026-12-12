@@ -102,8 +102,8 @@ theorem sectionLinearization_prod_eq (cov₁ : CovariantDerivative I F₁ V₁)
     (h₂ : MDiffAt (T% (fun y ↦ (s y).2)) x) (hzero : s x = 0) :
     TauCeti.sectionLinearization (F := F₁ × F₂) (E := V₁ ×ᵇ V₂) I id s x =
       (cov₁ (fun y ↦ (s y).1) x).prod (cov₂ (fun y ↦ (s y).2) x) := by
-  rw [TauCeti.sectionLinearization_prod (b := id) ((mdifferentiableAt_section _ _).1 h₁)
-      ((mdifferentiableAt_section _ _).1 h₂),
+  rw [TauCeti.sectionLinearization_prod (b := id) ((mdifferentiableAt_section_iff _ _).1 h₁)
+      ((mdifferentiableAt_section_iff _ _).1 h₂),
     cov₁.apply_eq_sectionLinearization h₁ (by rw [hzero, Prod.fst_zero]),
     cov₂.apply_eq_sectionLinearization h₂ (by rw [hzero, Prod.snd_zero])]
 
