@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.CovariantDerivative
+import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
 /-!
 # Covariant derivatives read in the charts of a finite bundle atlas

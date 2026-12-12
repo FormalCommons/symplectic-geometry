@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
+public import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
-import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Differentiability of the ratio of two proportional sections of a vector bundle
