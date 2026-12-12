@@ -113,6 +113,7 @@ theorem hessianQuadraticForm_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L
     SymplecticGeometry.fderiv_fderiv_log_norm_sq_apply hF hF0, hdF, hd2F]
   simp only [F, qR, zero_apply, inner_zero_left, mul_zero, zero_mul, zero_div, add_zero,
     sub_zero, map_zero, smul_eq_mul, add_apply, flip_apply, bilinearRestrictScalars_apply,
+    ContinuousLinearMap.coe_restrictScalars',
     Complex.inner, div_re, Complex.sq_norm, mul_re, conj_re, conj_im, add_re, add_im, zero_re]
   ring
 
