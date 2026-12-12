@@ -280,7 +280,7 @@ theorem alongCurve_leviCivitaConnection_compatibleSpace {γ : ℝ → 𝒥}
           (dι[ω] (γ t) (W t) * deriv (ω.compatibleCLM ∘ γ) t +
             deriv (ω.compatibleCLM ∘ γ) t * dι[ω] (γ t) (W t))) := by
   have hγ : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, ω.compatibleModel) γ t :=
-    ((mdifferentiableAt_totalSpace _ _).1 hW).1
+    ((mdifferentiableAt_totalSpace_iff _ _).1 hW).1
   have hf : ContMDiffAt 𝓘(ℝ, ω.compatibleModel) 𝓘(ℝ, V →L[ℝ] V) 2 ω.compatibleCLM (γ t) :=
     contMDiff_compatibleCLM.contMDiffAt
   -- The ambient reading of `W`, a curve in `V →L[ℝ] V`, and its derivative.

@@ -268,7 +268,7 @@ theorem IsComplexifiedAction.isotropyLinearization_of_coe_eq_cplx
     ← sectionLinearization_eq_fderiv_mpullback_extChartAt_symm, hX]
   exact sectionLinearization_clm_apply_of_eq_zero (b := id)
     (J.toEndomorphism.contMDiff x).continuousAt
-    ((mdifferentiableAt_section I' _).1 hd) hζ
+    ((mdifferentiableAt_section_iff I' _).1 hd) hζ
 
 omit [T2Space M] [RiemannianBundle fun x : M ↦ TangentSpace I' x] in
 /-- **The linearized isotropy action of `Gc` on `C.cplx (C.lieMap η)`.** For a complexified action
