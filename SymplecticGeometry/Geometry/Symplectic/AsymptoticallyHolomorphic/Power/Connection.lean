@@ -270,7 +270,7 @@ theorem powerConnection_apply_of_mdifferentiableAt {s : Π x, PowerBundle P k x}
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (preferredSection Circle P x) α.val x ![v] : ℝ)) •
             (trivializationAt (𝕃 k) (PowerBundle P k) x ⟨x, s x⟩).2) := by
-  exact powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
+  exact powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section_iff _ _).1 hs)
     (AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x) v
 
 /-- **The Christoffel form of `D_k`.** In the preferred trivialization of `PowerBundle P k` at
@@ -353,8 +353,8 @@ theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricComp
     ⟨y, s y⟩).2
   set g : B → 𝕃 k := fun y ↦ (trivializationAt (𝕃 k) (PowerBundle P k) x
     ⟨y, t y⟩).2
-  have hf : MDifferentiableAt IB 𝓘(ℝ, 𝕃 k) f x := (mdifferentiableAt_section _ _).1 hs
-  have hg : MDifferentiableAt IB 𝓘(ℝ, 𝕃 k) g x := (mdifferentiableAt_section _ _).1 ht
+  have hf : MDifferentiableAt IB 𝓘(ℝ, 𝕃 k) f x := (mdifferentiableAt_section_iff _ _).1 hs
+  have hg : MDifferentiableAt IB 𝓘(ℝ, 𝕃 k) g x := (mdifferentiableAt_section_iff _ _).1 ht
   have hs' : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P x y) (f y) :=
     AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x
   have ht' : ∀ᶠ y in 𝓝 x, t y = AssociatedBundle.mk Circle (localSection Circle P x y) (g y) :=
