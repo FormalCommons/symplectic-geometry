@@ -183,7 +183,7 @@ theorem contMDiff_tangentRepresentation_apply [IsManifold I ∞ G]
   exact ((contMDiff_tangentRepresentation d hd).comp contMDiff_fst).clm_apply contMDiff_snd
 
 variable [FiniteDimensional ℝ E] [LieGroup I ∞ G] [T2Space G] [FiniteDimensional ℝ E']
-  [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ F]
+  [I'.Boundaryless] [T2Space M]
 
 /-- **The derivative at `1` of the tangent representation on a subgroup of the stabilizer.** For a
 smooth action of `G` on `M` and an embedded Lie subgroup structure on a subgroup `K` of the
@@ -200,7 +200,10 @@ theorem mfderiv_tangentRepresentation_restrict_inclusion_apply_one {K : Subgroup
             (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h v) 1 ζ =
         isotropyLinearization I' x
           ⟨K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
-            d.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hK ζ⟩ v := by
+            by
+              rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply]
+              exact K.subtype.fundamentalVectorField_groupLieAlgebraMap_eq_zero_of_forall_smul_eq
+                (fun k ↦ hK k.property) ζ⟩ v := by
   let _ := d.chartedSpace
   dsimp only
   intro ζ v
@@ -227,7 +230,10 @@ theorem mfderiv_tangentRepresentation_restrict_inclusion_apply_one {K : Subgroup
   exact (congrArg (fun w ↦ ContinuousLinearMap.apply ℝ E' v (mfderiv I 𝓘(ℝ, E' →L[ℝ] E')
       (tangentRepresentationInCoordinates I' x (1 : G)) 1 w)) hζ).trans
     (congrArg (ContinuousLinearMap.apply ℝ E' v) (mfderiv_tangentRepresentationInCoordinates_one
-      ⟨_, d.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hK ζ⟩))
+      ⟨_, by
+        rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply]
+        exact K.subtype.fundamentalVectorField_groupLieAlgebraMap_eq_zero_of_forall_smul_eq
+          (fun k ↦ hK k.property) ζ⟩))
 
 /-- **The derivative at `1` of the tangent representation.** For a smooth action of `G` on `M`
 and an embedded Lie subgroup structure on the stabilizer `G_x`, the derivative at `1` of

@@ -31,9 +31,8 @@ Let `S` be a subgroup of a finite-dimensional real Lie group `G`, and let
   Ceti's `EmbeddedLieSubgroupData.injective_groupLieAlgebraMap_subtype` and
   `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, the range is `𝔤_x`
   by Tau Ceti's `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`, and so it is for its
-  identity component; for any subgroup of a stabilizer, it lies in `𝔤_x`. The
-  inclusion also carries the exponential of `K` to that of `G` through this differential, by
-  Tau Ceti's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
+  identity component. The inclusion also carries the exponential of `K` to that of `G` through
+  this differential, by Tau Ceti's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
 
 These let the weight chart at a point `x` of a torus action, which Tau Ceti builds for a torus
 fixing `x`, be read on the isotropy algebra of `G` itself.
@@ -246,26 +245,6 @@ theorem range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabiliz
       ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule :=
   d.range_groupLieAlgebraMap_subtype_eq_isotropy (I' := I')
     (lieSubalgebraOfSubgroup_ambientConnectedComponentOfOne _)
-
-omit [IsTopologicalGroup G] in
-/-- For any embedded Lie subgroup structure on a subgroup `K` of the stabilizer `G_x`, the
-differential at `1` of the inclusion `K → G` takes values in the isotropy algebra
-`𝔤_x = {ξ | ξ_M(x) = 0}`. -/
-theorem groupLieAlgebraMap_subtype_mem_isotropy_of_le {x : M}
-    (hK : K ≤ MulAction.stabilizer G x) (d : EmbeddedLieSubgroupData I K F) :
-    let _ := d.chartedSpace
-    ∀ ζ, K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ ∈
-      (InfinitesimalAction.fundamental I G I' M).isotropy x := by
-  let _ := d.chartedSpace
-  dsimp only
-  intro ζ
-  have h₁ : I.IsInteriorPoint (1 : G) := BoundarylessManifold.isInteriorPoint
-  have hζ := LinearMap.mem_range_self (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap ζ
-  rw [d.range_groupLieAlgebraMap_subtype] at hζ
-  obtain ⟨X, hX, hXζ⟩ := hζ
-  have hX' := lieSubalgebraOfSubgroup_mono (I := I) hK hX
-  rw [lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x] at hX'
-  exact hXζ ▸ hX'
 
 /-- **The tangent space at `1` of the identity component of a stabilizer, as the isotropy
 algebra.** For an embedded Lie subgroup structure on the identity component `K` of `G_x`, the

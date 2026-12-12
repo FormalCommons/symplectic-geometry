@@ -219,8 +219,10 @@ theorem exists_mem_nonzeroPeriods_tendsto_expI_smul (h : IsComplexifiedAction C 
   let H₀ := (stabilizer G x).ambientConnectedComponentOfOne
   let C₀ := h.stabilizerComplexification hμ hg hx
   let ι := H₀.subtype.groupLieAlgebraMap 𝓘(ℝ, (lieSubalgebraOfSubgroup (I := I) H₀).toSubmodule) I
-  let ξ : 𝔥 := ⟨ι l, dH.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I')
-    (Subgroup.ambientConnectedComponentOfOne_le _) l⟩
+  let ξ : 𝔥 := ⟨ι l, by
+    rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply]
+    exact H₀.subtype.fundamentalVectorField_groupLieAlgebraMap_eq_zero_of_forall_smul_eq
+      (fun k ↦ Subgroup.ambientConnectedComponentOfOne_le _ k.property) l⟩
   set T : E' →L[ℝ] E' := J.toEndomorphism x ∘L isotropyLinearization I' x ξ
   -- `ρ (expI (s • l))` is the linear map `exp (s • T)`.
   have hρ (s : ℝ) : ((ρ (C₀.expI (s • l)) (v t₀) : TangentSpace I' x) : E') =

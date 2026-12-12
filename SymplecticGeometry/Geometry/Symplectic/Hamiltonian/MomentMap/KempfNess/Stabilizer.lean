@@ -86,8 +86,10 @@ directions because its composites with the inclusions of the closed subgroups ar
 (`TauCeti.Lie.EmbeddedLieSubgroupData.isSmoothEmbedding_subtypeVal`,
 `Manifold.IsSmoothEmbedding.contMDiff_iff_comp`). The first coordinate is read in the Lie algebra
 of `G` through the differential at `1` of the inclusion `H₀ → G`, whose range is the isotropy
-algebra (`TauCeti.Lie.EmbeddedLieSubgroupData.groupLieAlgebraEquivIsotropy`); a linear left
-inverse of that differential makes the inverse map smooth in it.
+algebra (`TauCeti.Lie.EmbeddedLieSubgroupData.groupLieAlgebraEquivIsotropy`); a continuous
+linear left inverse of that differential
+(`TauCeti.Lie.EmbeddedLieSubgroupData.hasLeftInverse_groupLieAlgebraMap_subtype`) makes the
+inverse map smooth in it.
 
 The isotropy algebra in `Gc` is read off from
 `IsComplexifiedAction.fundamentalVectorField_eq_zero_iff_of_moment_eq_zero`: the fundamental
@@ -288,8 +290,7 @@ noncomputable def IsComplexifiedAction.stabilizerPolar (h : IsComplexifiedAction
         (dH.coe_groupLieAlgebraEquivIsotropy (I' := I') p.1)
     contMDiff_invFun := by
       -- A continuous linear left inverse of `ι` reads off the first component.
-      obtain ⟨L, hL⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional
-        dH.injective_groupLieAlgebraMap_subtype
+      obtain ⟨L, hL⟩ := dH.hasLeftInverse_groupLieAlgebraMap_subtype
       refine ContMDiff.prodMk ?_ ?_
       · refine (L.contMDiff.comp (contMDiff_fst.comp
           (C.polar.symm.contMDiff.comp dK.contMDiff_subtypeVal))).congr fun g ↦ ?_
