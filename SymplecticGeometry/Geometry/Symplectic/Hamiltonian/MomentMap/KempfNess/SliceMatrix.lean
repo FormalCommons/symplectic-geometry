@@ -368,14 +368,19 @@ theorem IsComplexifiedAction.mfderiv_sliceMatrix_one_cplx :
     (tangentRepresentation hd).restrict (Subgroup.inclusion hle) g
   have hT : MDifferentiableAt 𝓘(ℝ, EC₀) 𝓘(ℝ, E' →L[ℝ] E') T 1 :=
     ((contMDiff_tangentRepresentation_restrict_inclusion hle dK hd).mdifferentiable (by simp)) 1
+  -- The differential at `1` of the inclusion `Gc₀ → Gc` takes values in the isotropy algebra.
+  have hmem (W : GroupLieAlgebra 𝓘(ℝ, EC₀) Gc₀) : Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC W ∈
+      (InfinitesimalAction.fundamental IC Gc I' M).isotropy x := by
+    rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply]
+    exact Gc₀.subtype.fundamentalVectorField_groupLieAlgebraMap_eq_zero_of_forall_smul_eq
+      (fun k ↦ hle k.property) W
   -- The derivative of the matrix is `sliceMatrixCLM b` applied to that of `T`, and the derivative
   -- of `T` applied to `b j` is `A_ξ (b j)`, `ξ` the image of `W` in `Gc`.
   have hderiv (W : GroupLieAlgebra 𝓘(ℝ, EC₀) Gc₀) (i j : ι) :
       mfderiv 𝓘(ℝ, EC₀) 𝓘(ℝ, Matrix ι ι ℂ)
         (fun g ↦ (h.sliceMatrix hμ hg hJi hJG hx hK hσG b g : Matrix ι ι ℂ)) 1 W i j =
       sliceEntry b i (isotropyLinearization I' x
-        ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC W,
-          dK.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hle W⟩
+        ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC W, hmem W⟩
         ((b j : complexOrbitNormal I G J x) : TangentSpace I' x)) := by
     have hfun : (fun g ↦ (h.sliceMatrix hμ hg hJi hJG hx hK hσG b g : Matrix ι ι ℂ)) =
         sliceMatrixCLM b ∘ T :=
@@ -388,11 +393,9 @@ theorem IsComplexifiedAction.mfderiv_sliceMatrix_one_cplx :
     exact (congrArg (· W) happly).symm.trans
       (mfderiv_tangentRepresentation_restrict_inclusion_apply_one hle dK hd W _)
   have hA := h.isotropyLinearization_of_coe_eq_cplx (x := x)
-    (ζ := ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC Z,
-      dK.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hle Z⟩)
+    (ζ := ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC Z, hmem Z⟩)
     (ζ' := ⟨Gc₀.subtype.groupLieAlgebraMap 𝓘(ℝ, EC₀) IC
-        ((h.stabilizerComplexification hμ hg hx).cplx Z),
-      dK.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') hle _⟩)
+        ((h.stabilizerComplexification hμ hg hx).cplx Z), hmem _⟩)
     (by rw [h.stabilizerComplexification_cplx]
         exact h.groupLieAlgebraMap_subtype_stabilizerCplx hμ hg hx dK Z)
   refine Matrix.ext fun i j ↦ ?_
