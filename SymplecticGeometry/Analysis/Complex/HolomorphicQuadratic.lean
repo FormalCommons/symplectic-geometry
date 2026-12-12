@@ -97,7 +97,7 @@ theorem fderiv_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w 
 theorem hessianQuadraticForm_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ}
     (hw : w ≠ 0) (v : E) :
     hessianQuadraticForm (fun z ↦ -Real.log ‖w + q z z‖) 0 v = -2 * (q v v / w).re := by
-  set qR := q.bilinearRestrictScalars ℝ
+  set qR := q.bilinearRestrictScalars ℝ ℝ
   set F : E → ℂ := fun z ↦ w + qR z z
   have hF : ContDiffAt ℝ 2 F 0 := (contDiffAt_const.add qR.contDiff_apply_self.contDiffAt)
   have hF0 : F 0 ≠ 0 := by simpa [F] using hw
