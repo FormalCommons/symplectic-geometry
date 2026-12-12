@@ -590,12 +590,9 @@ private theorem mextDeriv_apply_prodVectorField (i : ι) {x : EB} {y : F}
   have hV_apply (z : EB × F) : V z = ((0 : EB), W₂ z.2) := Manifold.prodVectorField_apply _ _ z
   have hX_apply (z : EB × F) : X z = (bs i, 0) := Manifold.prodVectorField_apply _ _ z
   -- The brackets of the frame: only `[(0, W₁), (0, W₂)] = (0, [W₁, W₂])` survives.
-  have hUV : mlieBracket (𝓘(ℝ, EB).prod IF) U V (x, y) = ((0 : EB), mlieBracket IF W₁ W₂ y) := by
-    rw [Manifold.mlieBracket_prodVectorField h0B h0B hW₁ hW₂]
-    refine Prod.ext ?_ (Manifold.prodVectorField_snd _ _ _)
-    -- The zero of `TangentSpace 𝓘(ℝ, EB) x` is that of `EB` only by unfolding `TangentSpace`.
-    simp only [Manifold.prodVectorField_fst, mlieBracket_zero_left]
-    rfl
+  have hUV : mlieBracket (𝓘(ℝ, EB).prod IF) U V (x, y) = ((0 : EB), mlieBracket IF W₁ W₂ y) :=
+    (Manifold.mlieBracket_prodVectorField_vertical_vertical (p := (x, y)) hW₁ hW₂).trans
+      (Manifold.prodVectorField_apply _ _ _)
   have hUX : mlieBracket (𝓘(ℝ, EB).prod IF) U X (x, y) = 0 := by
     rw [mlieBracket_swap_apply, neg_eq_zero]
     exact Manifold.mlieBracket_prodVectorField_horizontal_vertical hcB hW₁
