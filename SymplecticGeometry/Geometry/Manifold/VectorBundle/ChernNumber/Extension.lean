@@ -132,7 +132,7 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
       simp
     rw [hm]
     exact (doubleClutchingFrame c o hS Ψ hΨ true _).injective ((h₁.trans (hB z v)).trans h₃)
-  rw [ContinuousMap.mul_apply, ContinuousMap.inv_apply, hAB, mul_inv_cancel_right]
+  rw [mul_apply, inv_apply, hAB, mul_inv_cancel_right]
 
 local instance : IsManifold (𝓡 1) ∞ ((𝓡∂ 2).boundary S) := isManifold_boundary S
 

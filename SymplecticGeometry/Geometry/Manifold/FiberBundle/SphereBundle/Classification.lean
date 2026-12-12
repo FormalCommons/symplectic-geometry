@@ -925,6 +925,7 @@ variable {S : ClosedConnectedOrientedSurface}
   {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousConstSMul ℂ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
 
@@ -1194,6 +1195,7 @@ variable {S}
   {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousConstSMul ℂ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
   {F' : Type} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [NormedSpace ℂ F']
@@ -1201,6 +1203,7 @@ variable {S}
   {V' : S → Type} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)] [∀ x, Module ℂ (V' x)]
   [∀ x, IsScalarTower ℝ ℂ (V' x)] [∀ x, TopologicalSpace (V' x)]
   [∀ x, IsTopologicalAddGroup (V' x)] [∀ x, ContinuousSMul ℝ (V' x)]
+  [∀ x, ContinuousConstSMul ℂ (V' x)]
   [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
   [ContMDiffVectorBundle ∞ F' V' (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F' V']
 
@@ -1268,6 +1271,7 @@ variable {S}
   {V : S → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousConstSMul ℂ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   [ContMDiffVectorBundle ∞ F V (𝓡 2)] [ContMDiffHermitianMetric (𝓡 2) ∞ F V]
 

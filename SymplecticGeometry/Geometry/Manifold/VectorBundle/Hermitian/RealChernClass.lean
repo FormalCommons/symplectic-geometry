@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
-import SymplecticGeometry.Topology.VectorBundle.Pullback
+public import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Data.Bundle
 
 /-!
@@ -224,6 +224,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.realFirstChernClass_eq_map_of_eq
     {V' : B' → Type*} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)] [∀ x, Module ℂ (V' x)]
     [∀ x, IsScalarTower ℝ ℂ (V' x)] [∀ x, TopologicalSpace (V' x)]
     [∀ x, IsTopologicalAddGroup (V' x)] [∀ x, ContinuousSMul ℝ (V' x)]
+    [∀ x, ContinuousConstSMul ℂ (V' x)]
     [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
     [ContMDiffVectorBundle ∞ F' V' IB']
     (g' : ContMDiffRiemannianMetric IB' ∞ F' V')
@@ -289,6 +290,7 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.realFirstChernClass_congr
     {V' : B → Type*} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)] [∀ x, Module ℂ (V' x)]
     [∀ x, IsScalarTower ℝ ℂ (V' x)] [∀ x, TopologicalSpace (V' x)]
     [∀ x, IsTopologicalAddGroup (V' x)] [∀ x, ContinuousSMul ℝ (V' x)]
+    [∀ x, ContinuousConstSMul ℂ (V' x)]
     [TopologicalSpace (TotalSpace F' V')] [FiberBundle F' V'] [VectorBundle ℂ F' V']
     [ContMDiffVectorBundle ∞ F' V' IB]
     (g' : ContMDiffRiemannianMetric IB ∞ F' V')

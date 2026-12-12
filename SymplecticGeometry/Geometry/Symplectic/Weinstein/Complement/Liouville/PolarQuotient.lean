@@ -177,7 +177,7 @@ theorem hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization
   rw [hadamardQuotient_zero]
   have h := sectionLinearization_comp (F := F) (b := _root_.id) (s := s)
     (IN := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (hΦ.comp (φ, (0 : ℝ)) hpolar)
-    ((mdifferentiableAt_totalSpace _ _).1 hs).2
+    ((mdifferentiableAt_totalSpace_iff _ _).1 hs).2
   refine (DFunLike.congr_fun h _).trans ?_
   exact congrArg _ (mfderiv_comp_apply _ hΦ hpolar _)
 
