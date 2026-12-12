@@ -102,6 +102,7 @@ noncomputable scoped instance innerProductSpace (x : B) : InnerProductSpace ℂ 
 scoped instance isContinuousRiemannianBundle : IsContinuousRiemannianBundle F V :=
   instIsContinuousRiemannianBundle h.metric.toContinuousRiemannianMetric
 
+omit [∀ x, ContinuousConstSMul ℂ (V x)] in
 /-- The fibre metric of a smooth Hermitian metric is that of its underlying real metric. -/
 theorem riemannianBundle_def :
     (riemannianBundle : RiemannianBundle V) = ⟨h.metric.toRiemannianMetric⟩ := (rfl)

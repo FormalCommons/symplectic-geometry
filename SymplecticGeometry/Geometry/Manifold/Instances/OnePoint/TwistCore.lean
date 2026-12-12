@@ -112,7 +112,7 @@ theorem div_eventuallyEq_coordRatio_twistCore (k : ℤ) (s t : OnePoint ℂ → 
       ((twistCore (𝕜 := ℂ) k).localTriv x).coordRatio (x := p) (t p) (s p) := by
   filter_upwards [(chartAt ℂ x).open_source.eventually_mem (mem_chart_source ℂ x)] with p hp
   have hb : p ∈ ((twistCore (𝕜 := ℂ) k).localTriv x).baseSet := by simpa using hp
-  refine (Trivialization.coordRatio_eq_div_of_mem _ hb (t p) (s p) |>.trans ?_).symm
+  refine (Trivialization.coordRatio_eq_div_snd _ hb (t p) (s p) |>.trans ?_).symm
   rw [twistCore_localTriv_apply, twistCore_localTriv_apply]
   exact mul_div_mul_left _ _ (twistTransition_ne_zero k (mem_chart_source ℂ p) hp)
 
