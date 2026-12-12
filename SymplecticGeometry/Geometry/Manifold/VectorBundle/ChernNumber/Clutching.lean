@@ -644,7 +644,7 @@ theorem symplecticChernNumber_eq_sum_maslovIndex_clutching (hn : finrank ℝ EM 
     refine Circle.degree_congr _ _ fun t ↦ ?_
     rw [ContinuousMap.toBasedLoop_apply, Path.map_coe, Function.comp_apply,
       ContinuousMap.toBasedLoop_apply, ContinuousMap.coe_mk, clutchingTransition_def,
-      ContinuousMap.mul_apply, ContinuousMap.mul_apply]
+      mul_apply, mul_apply]
     simp only [Pinv, Pout, ContinuousMap.coe_mk]
     exact (J.toContinuousComplexStructure.maslovPhase_inv_mul_mul_eq_normalizedDet
       (hΘΦ i _) (hΘoutΦ ⟨_, boundaryCircle_mem_discComplement φ hφ i _⟩) (hΨ i _)).symm
