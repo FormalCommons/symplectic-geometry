@@ -72,7 +72,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 
 ## Implementation notes
 
-The map `OnePoint.circleToGL` is Tau Ceti's `TauCeti.diagGL` of the family `(u⁻¹, 1)` of units.
+The map `OnePoint.circleToGL` is Mathlib's `Matrix.GeneralLinearGroup.diagonal` of the family
+`(u⁻¹, 1)` of units.
 The joint smoothness of the circle action is that of the Möbius action of `GL(2, ℂ)` over `ℝ`
 (`OnePoint.instContMDiffSMulGLReal`, which restricts scalars in Tau Ceti's jointly analytic
 `OnePoint.instContMDiffSMul`), composed with the smooth map `OnePoint.circleToGL` by Mathlib's
@@ -122,7 +123,8 @@ open scoped MatrixGroups
 /-- The diagonal matrix `diag(u⁻¹, 1)` of `GL(2, ℂ)`, as a homomorphism from the unit circle. Its
 Möbius transformation is the rotation `z ↦ u⁻¹ * z` of the Riemann sphere. -/
 noncomputable def circleToGL : Circle →* GL (Fin 2) ℂ :=
-  TauCeti.diagGL.comp <| (MonoidHom.mulSingle (fun _ : Fin 2 ↦ ℂˣ) 0).comp <|
+  (Matrix.GeneralLinearGroup.diagonal (n := Fin 2) (R := ℂ)).comp <|
+    (MonoidHom.mulSingle (fun _ : Fin 2 ↦ ℂˣ) 0).comp <|
     Circle.toUnits.comp invMonoidHom
 
 /-- The matrix of `circleToGL u` is `diag(u⁻¹, 1)`. -/
