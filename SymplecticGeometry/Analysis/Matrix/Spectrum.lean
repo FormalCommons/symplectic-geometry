@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Matrix.Spectrum
-import TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates
 import TauCeti.Analysis.Matrix.Spectrum
 
 /-!
@@ -15,18 +14,17 @@ import TauCeti.Analysis.Matrix.Spectrum
 For a Hermitian matrix `A` over `ℝ` or `ℂ`, Mathlib's `Matrix.IsHermitian.eigenvectorBasis` is an
 orthonormal basis of `EuclideanSpace 𝕜 n` of eigenvectors of `A`, with eigenvalues
 `λ = hA.eigenvalues`. Write `x_i` for the coordinates of `x` in that basis. This file reads `A` in
-these coordinates: `A` multiplies `x_i` by `λ i`, the quadratic form `re ⟪A x, x⟫` is
-`∑ i, λ i * ‖x_i‖ ^ 2`, and `x` lies in the sum of the eigenspaces of the eigenvalues `λ i` with
-`x_i ≠ 0`.
+these coordinates: the quadratic form `re ⟪A x, x⟫` is `∑ i, λ i * ‖x_i‖ ^ 2`, and `x` lies in
+the sum of the eigenspaces of the eigenvalues `λ i` with `x_i ≠ 0`. That `A` multiplies `x_i` by
+`λ i`, and more generally a polynomial `p` multiplies it by `p (λ i)`, is Tau Ceti's
+`Matrix.IsHermitian.eigenvectorBasis_repr_aeval_mulVec`.
 
 The action of `A` on its eigenvectors is Tau Ceti's
-`Matrix.IsHermitian.toEuclideanLin_eigenvectorBasis`. The coordinate formula is Tau Ceti's
-`OrthonormalBasis.repr_apply_of_eigenbasis` for that basis, and the quadratic form is read off
+`Matrix.IsHermitian.toEuclideanLin_eigenvectorBasis`, and the quadratic form is read off
 Tau Ceti's `Matrix.IsHermitian.inner_toEuclideanLin_sum_smul_eigenvectorBasis`.
 
 ## Main results
 
-* `Matrix.IsHermitian.repr_toEuclideanLin`: the coordinates of `A x` are `λ i * x_i`.
 * `Matrix.IsHermitian.re_inner_toEuclideanLin_self`: `re ⟪A x, x⟫ = ∑ i, λ i * ‖x_i‖ ^ 2`.
 * `Matrix.IsHermitian.mem_iSup_eigenspace`: if every `λ i` with `x_i ≠ 0` lies in a set `S`,
   then `x` lies in the sum of the eigenspaces of `A` for the eigenvalues in `S`.
@@ -42,13 +40,6 @@ namespace Matrix.IsHermitian
 variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜] {A : Matrix n n 𝕜}
   (hA : A.IsHermitian)
 include hA
-
-/-- The coordinates of `A x` in the eigenvector basis of a Hermitian matrix `A` are those of `x`
-multiplied by the eigenvalues. -/
-theorem repr_toEuclideanLin (x : EuclideanSpace 𝕜 n) (i : n) :
-    hA.eigenvectorBasis.repr (toEuclideanLin A x) i =
-      hA.eigenvalues i * hA.eigenvectorBasis.repr x i :=
-  hA.eigenvectorBasis.repr_apply_of_eigenbasis _ hA.toEuclideanLin_eigenvectorBasis x i
 
 /-- The quadratic form of a Hermitian matrix `A` in its eigenvector basis:
 `re ⟪A x, x⟫ = ∑ i, λ i * ‖x_i‖ ^ 2`, with `λ i` the eigenvalues and `x_i` the coordinates of `x`
