@@ -741,13 +741,13 @@ noncomputable def symmetrizedJetProj :
         ext (i | e)
         · simp
         · induction e using Sym2.ind with
-          | h i j => simp only [Prod.snd_add, add_apply, PiLp.add_apply,
+          | mk i j => simp only [Prod.snd_add, add_apply, PiLp.add_apply,
               Sum.elim_inr, Sym2.lift_mk]; ring
       map_smul' := fun c x ↦ by
         ext (i | e)
         · simp
         · induction e using Sym2.ind with
-          | h i j => simp only [Prod.smul_snd, smul_apply, PiLp.smul_apply,
+          | mk i j => simp only [Prod.smul_snd, smul_apply, PiLp.smul_apply,
               smul_eq_mul, Sum.elim_inr, Sym2.lift_mk, RingHom.id_apply]; ring }
 
 /-- The linear coordinates of `symmetrizedJetProj x` are those of the vector `x.1`. -/
@@ -778,7 +778,7 @@ theorem norm_symmetrizedJetProj_le :
   · rw [symmetrizedJetProj_apply_inl]
     exact (PiLp.norm_apply_le x.1 i).trans (norm_fst_le x)
   · induction e using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       rw [symmetrizedJetProj_apply_inr_mk, norm_div, Complex.norm_two]
       linarith [norm_add_le (x.2 (EuclideanSpace.single j 1) i)
         (x.2 (EuclideanSpace.single i 1) j), hT i j, hT j i]
@@ -821,12 +821,12 @@ private noncomputable def jetMapZeroInv (c : ℂ) (d : σ → ℂ) :
         ext (i | e)
         · simp [mul_add]
         · induction e using Sym2.ind with
-          | h i j => simp only [PiLp.add_apply, Sum.elim_inr, Sym2.lift_mk]; ring
+          | mk i j => simp only [PiLp.add_apply, Sum.elim_inr, Sym2.lift_mk]; ring
       map_smul' := fun a u ↦ by
         ext (i | e)
         · simp [mul_left_comm]
         · induction e using Sym2.ind with
-          | h i j => simp only [PiLp.smul_apply, smul_eq_mul, Sum.elim_inr, Sym2.lift_mk,
+          | mk i j => simp only [PiLp.smul_apply, smul_eq_mul, Sum.elim_inr, Sym2.lift_mk,
               RingHom.id_apply]; ring }
 
 private theorem jetMapZeroInv_apply_inl (c : ℂ) (d : σ → ℂ) (u : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
@@ -849,7 +849,7 @@ private theorem comp_jetMapZeroInv {h : EuclideanSpace ℂ σ → ℂ} (hz : h 0
       jetMapZeroInv_apply_inl, symmetrizedJetProj_quotientDelJetMap_zero_apply_inl]
     field_simp
   · induction e using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
         jetMapZeroInv_apply_inl, jetMapZeroInv_apply_inr_mk,
         symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk]
@@ -921,7 +921,7 @@ theorem norm_quotientDelJetMapZeroEquiv_symm_le {h : EuclideanSpace ℂ σ → �
     rw [ContinuousLinearEquiv.coe_coe, quotientDelJetMapZeroEquiv_symm_apply_inl, norm_mul]
     nlinarith [mul_le_mul_of_nonneg_left (hu (.inl i)) (norm_nonneg (h 0)), norm_nonneg u]
   · induction e using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       have hD0 := (norm_nonneg _).trans (hD i)
       rw [ContinuousLinearEquiv.coe_coe, quotientDelJetMapZeroEquiv_symm_apply_inr_mk]
       have hc : ‖((if i = j then 2 else 1 : ℂ))‖⁻¹ ≤ 1 := by split_ifs <;> norm_num

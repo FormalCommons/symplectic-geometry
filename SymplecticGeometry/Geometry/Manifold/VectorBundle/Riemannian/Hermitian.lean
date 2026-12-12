@@ -87,6 +87,7 @@ variable {EB HB : Type*} {iEB : NormedAddCommGroup EB} {iEBℝ : NormedSpace ℝ
   {V : B → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousConstSMul ℂ (V x)]
   {iTV : TopologicalSpace (TotalSpace F V)} {fV : FiberBundle F V} {vV : VectorBundle ℂ F V}
   [h : ContMDiffHermitianMetric I n F V]
 

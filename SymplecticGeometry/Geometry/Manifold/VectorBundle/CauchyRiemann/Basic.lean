@@ -51,6 +51,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, ContinuousSMul ℂ (V x)]
   {j : SmoothAlmostComplexStructure I M}
 
+omit [∀ x, ContinuousSMul ℝ (V x)] in
 /-- The `(0,1)`-part of a `V`-valued one-form `η` vanishes exactly when `η` is complex linear for
 `j`: `η (j v) = i • η v` for every tangent vector `v`. -/
 theorem zeroOnePart_eq_zero_iff {x : M} {η : TangentSpace I x →L[ℝ] V x} :
