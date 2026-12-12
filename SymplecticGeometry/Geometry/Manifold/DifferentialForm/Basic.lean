@@ -82,7 +82,7 @@ theorem mdifferentiableAt_apply_vectorField {φ : RoughForm I M F k}
     (hV : ∀ i, MDifferentiableAt I I.tangent (fun y ↦ (V i y : TangentBundle I M)) x) :
     MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ φ y (V · y)) x := by
   have h := hφ.continuousAlternatingMap_bundle_apply (b := id) hV
-  simpa using ((mdifferentiableAt_totalSpace _ _).1 h).2
+  simpa using ((mdifferentiableAt_totalSpace_iff _ _).1 h).2
 
 /-- If a rough one-form `φ` is differentiable at `x`, as a section of the bundle of alternating
 maps, then its values `y ↦ φ y ![Z y]` on a vector field `Z` differentiable at `x` form a

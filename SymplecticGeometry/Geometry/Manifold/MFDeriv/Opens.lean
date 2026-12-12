@@ -121,7 +121,7 @@ at `x : U` of the restriction `f ∘ Subtype.val` of a map `f : E → E'` is the
 theorem mfderiv_modelSpace_comp_subtypeVal_apply {U : Opens E} {f : E → E'} {x : U}
     (v : TangentSpace 𝓘(𝕜, E) x) :
     mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E') (f ∘ Subtype.val) x v = fderiv 𝕜 f x v := by
-  rw [← mvfderiv_apply_eq_mfderiv_apply]
-  exact mvfderiv_modelSpace_comp_subtype_val_apply (f := f) v
+  rw [← mvfderiv_modelSpace_comp_subtype_val_apply (f := f) v,
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
 
 end
