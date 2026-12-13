@@ -20,8 +20,9 @@ holomorphic too (`TauCeti.SmoothAlmostComplexStructure.mdifferentiable_symm_of_p
 the inverse of `φ` then pulls `i` back to `i`
 (`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`).
 
-The equivalence combines two results of Tau Ceti: `φ^* J` is the one structure for which `φ` is
-pseudoholomorphic into `J` (`eq_pullback_iff_isPseudoholomorphic`), and the pseudoholomorphic
+The equivalence combines two results of Tau Ceti: for any almost complex structure `J` on `N`,
+`φ^* J` is the one structure for which `φ` is pseudoholomorphic into `J`
+(`eq_pullback_iff_isPseudoholomorphic`), and the pseudoholomorphic
 maps between complex manifolds are the holomorphic ones
 (`isPseudoholomorphic_ofComplexManifold_iff`).
 

@@ -61,8 +61,8 @@ theorem range_toContinuousLinearMap :
   refine Set.Subset.antisymm ?_ fun A (hA : A * A = -1) ↦ ?_
   · rintro _ ⟨J, rfl⟩
     exact toContinuousLinearMap_mul_self J
-  · refine ⟨⟨A.toLinearMap, ?_⟩, ContinuousLinearMap.coe_injective (by simp)⟩
-    exact TauCeti.mul_self_map_of_mul_self_eq_neg_one ContinuousLinearMap.toLinearMapRingHom hA
+  · exact ⟨.ofContinuousLinearMap A fun v ↦ by simpa using congr($hA v),
+      AlmostComplexStructure.toContinuousLinearMap_ofContinuousLinearMap A _⟩
 
 /-- Sending a complex structure to its endomorphism is a closed embedding into the continuous
 endomorphisms: the condition `J ∘ J = -1` is closed. -/
