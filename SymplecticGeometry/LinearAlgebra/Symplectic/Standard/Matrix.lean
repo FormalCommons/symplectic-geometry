@@ -12,7 +12,6 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Sum
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
-import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic
 import TauCeti.Algebra.Lie.SkewAdjoint
 import TauCeti.LinearAlgebra.Matrix.Symmetric
 import TauCeti.Data.Matrix.DotProduct
@@ -284,8 +283,10 @@ positive definite: it is the upper left block of the positive definite matrix `-
 matrix of `ω₀(·, J ·)`. -/
 theorem posDef_toBlocks₂₁_of_compatible {J : AlmostComplexStructure (StdSpace ι)}
     (hJ : (stdForm ι).Compatible J) : (toEuclideanLin.symm J.toLinearMap).toBlocks₂₁.PosDef := by
-  simpa only [neg_J_mul_eq_fromBlocks, toBlocks_fromBlocks₁₁] using
-    (compatible_stdForm_iff_posDef.1 hJ).toBlocks₁₁
+  have h := (compatible_stdForm_iff_posDef.1 hJ).toBlocks₁₁
+  rw [← fromBlocks_toBlocks (toEuclideanLin.symm J.toLinearMap), Matrix.neg_mul,
+    J_mul_fromBlocks, fromBlocks_neg] at h
+  simpa using h
 
 /-- The matrix of an `ω₀`-compatible complex structure has invertible lower left block. -/
 theorem isUnit_det_toBlocks₂₁_of_compatible {J : AlmostComplexStructure (StdSpace ι)}
@@ -301,9 +302,9 @@ theorem toBlocks₂₂_eq_neg_transpose_of_invariant {J : AlmostComplexStructure
     (toEuclideanLin.symm J.toLinearMap).toBlocks₂₂ =
       -(toEuclideanLin.symm J.toLinearMap).toBlocks₁₁ᵀ := by
   have h := congrArg toBlocks₁₂ (invariant_stdForm_iff_isSymm.1 hJ).eq
-  rw [neg_J_mul_eq_fromBlocks, fromBlocks_transpose, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₁₂,
-    transpose_neg] at h
-  exact h.symm
+  rw [← fromBlocks_toBlocks (toEuclideanLin.symm J.toLinearMap), Matrix.neg_mul,
+    J_mul_fromBlocks, fromBlocks_neg] at h
+  simpa [fromBlocks_transpose] using h.symm
 
 /-- For the matrix `M` of an `ω₀`-compatible complex structure, the product `M₁₁ M₂₁⁻¹` of the
 upper left block and the inverse of the lower left block is symmetric. -/

@@ -710,9 +710,6 @@ table may fall behind.
   square $-1$), and Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean` (for
   `Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`). The first imports only
   Mathlib and Tau Ceti and is merged, so the part still sits at level 0.
-  It imports, too, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of
-  *Symplectic group*, for `Matrix.neg_J_mul_eq_fromBlocks`; that file also
-  imports only Mathlib and Tau Ceti and is merged, so the level stays 0.
   `Matrix.lean` also imports `LinearAlgebra/Symplectic/Compatible.lean` of
   *Compatible complex structures*, for the matrix form of compatibility on
   `StdSpace ι` (`compatible_stdForm_iff_posDef` and its companions). That
@@ -764,9 +761,7 @@ table may fall behind.
   Mathlib's `SymplecticGroup.transpose_mem`: the `simp` lemmas
   `Matrix.J_inl_inl`, `Matrix.J_inl_inr`, `Matrix.J_inr_inl` and
   `Matrix.J_inr_inr` for the four blocks of `Matrix.J`, over a commutative
-  ring `Matrix.neg_J_mul_eq_fromBlocks` (the blocks of $-JM$ are those of
-  $M$, the lower ones moved up and the upper ones negated and moved down) and
-  `Matrix.IsSymm.mem_symplecticGroup_iff` (a symmetric $P$ is
+  ring `Matrix.IsSymm.mem_symplecticGroup_iff` (a symmetric $P$ is
   symplectic iff $(JP)^2=-1$), and, over a commutative star ring,
   `SymplecticGroup.star_mem` and `SymplecticGroup.star_mem_iff`),
   `Analysis/Matrix/Polar/Basic.lean` (the general right polar decomposition
