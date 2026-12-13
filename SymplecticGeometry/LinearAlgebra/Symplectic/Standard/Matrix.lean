@@ -10,10 +10,8 @@ public import Mathlib.Algebra.Lie.Classical
 public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Sum
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
-import SymplecticGeometry.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
 import TauCeti.Algebra.Lie.SkewAdjoint
-import TauCeti.LinearAlgebra.Matrix.Symmetric
 import TauCeti.Data.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import TauCeti.LinearAlgebra.Matrix.SesquilinearForm
@@ -312,14 +310,12 @@ theorem isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible
     {J : AlmostComplexStructure (StdSpace ι)} (hJ : (stdForm ι).Compatible J) :
     ((toEuclideanLin.symm J.toLinearMap).toBlocks₁₁ *
       (toEuclideanLin.symm J.toLinearMap).toBlocks₂₁⁻¹).IsSymm := by
-  set M := toEuclideanLin.symm J.toLinearMap
-  have hC := posDef_toBlocks₂₁_of_compatible hJ
-  have h₂₁ :=
-    toBlocks₂₁_mul_toBlocks₁₁_add_of_mul_self_eq_neg_one J.toEuclideanLin_symm_mul_self
-  have hCt : M.toBlocks₂₁ᵀ = M.toBlocks₂₁ := isHermitian_iff_isSymm.1 hC.isHermitian
-  refine isSymm_mul_nonsing_inv_of_transpose_mul_eq (Eq.symm ?_)
-  rw [hCt, ← neg_neg M.toBlocks₁₁ᵀ, ← toBlocks₂₂_eq_neg_transpose_of_invariant hJ.invariant,
-    Matrix.neg_mul, ← eq_neg_of_add_eq_zero_left h₂₁]
+  have hP := neg_J_mul_mem_symplecticGroup_of_invariant hJ.invariant
+  have hC := mul_nonsing_inv _ (isUnit_det_toBlocks₂₁_of_compatible hJ)
+  generalize toEuclideanLin.symm J.toLinearMap = M at hP hC ⊢
+  rw [← fromBlocks_toBlocks M, Matrix.neg_mul, J_mul_fromBlocks, fromBlocks_neg] at hP
+  have := SymplecticGroup.isSymm_toBlocks₂₁_mul hP (by simpa using hC)
+  simpa [Matrix.IsSymm, transpose_neg] using this
 
 /-- Through the splitting `StdSpace.sumEquiv ι κ`, Tau Ceti's symplectic direct sum
 `Matrix.symplecticSum A B` acts on `StdSpace (ι ⊕ κ)` as `A` on the first factor and `B` on the

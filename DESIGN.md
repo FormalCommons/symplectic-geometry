@@ -704,15 +704,9 @@ table may fall behind.
   (`Matrix.PosDef.toBlocks₁₁` and `Matrix.PosDef.toBlocks₂₂`: the diagonal
   blocks of a positive definite matrix are positive definite), which
   `Matrix.lean` imports and which imports only Mathlib and Tau Ceti.
-- **Builds on:** Mathlib, Tau Ceti. `Matrix.lean` also imports a general
-  matrix file that *Siegel upper half space* lists,
-  `LinearAlgebra/Matrix/Block.lean` (the block identities of a matrix with
-  square $-1$), and Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean` (for
-  `Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`). The first imports only
-  Mathlib and Tau Ceti and is merged, so the part still sits at level 0.
-  `Matrix.lean` also imports `LinearAlgebra/Symplectic/Compatible.lean` of
-  *Compatible complex structures*, for the matrix form of compatibility on
-  `StdSpace ι` (`compatible_stdForm_iff_posDef` and its companions). That
+- **Builds on:** Mathlib, Tau Ceti. `Matrix.lean` also imports
+  `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex
+  structures*, for the matrix form of compatibility on `StdSpace ι` (`compatible_stdForm_iff_posDef` and its companions). That
   file imports, besides Tau Ceti and Mathlib, `Standard/Basic.lean`,
   `LinearAlgebra/ComplexStructure/Action.lean`,
   `LinearAlgebra/ComplexStructure/Hom.lean`,
@@ -4172,7 +4166,7 @@ behind.
 
 | Level | Part | Builds on |
 |---|---|---|
-| 0 | *Standard model* | — (it imports `LinearAlgebra/Matrix/Block.lean` of *Siegel upper half space*, which imports only Mathlib and Tau Ceti and is merged, `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean` of *Symplectic group*, which imports only Mathlib and Tau Ceti and is merged, and the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`, and `LinearAlgebra/ComplexStructure/Action.lean` of *Linear complex structures*, which imports only Tau Ceti and is merged) |
+| 0 | *Standard model* | — (it imports the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`, and `LinearAlgebra/ComplexStructure/Action.lean` of *Linear complex structures*, which imports only Tau Ceti and is merged) |
 | 0 | *Symplectic group* | — |
 | 0 | *Linear Moser* | — (it imports `Topology/Algebra/Module/BilinearForm.lean` of *Compatible complex structures*, which imports only Mathlib and Tau Ceti and is merged) |
 | 0 | *Smooth families* | — (`Diffeotopy/Real.lean` imports `Geometry/Diffeomorphism/Diffeotopy/Velocity.lean` of *Hamiltonian flows*, which is merged and imports no file of *Smooth families*) |
