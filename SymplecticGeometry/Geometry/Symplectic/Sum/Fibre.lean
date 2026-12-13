@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Topology.Homotopy.Annulus
+import TauCeti.Analysis.Normed.Module.Ball.Exterior
 
 /-!
 # The symplectic fiber sum
@@ -199,7 +199,9 @@ theorem isPathConnected_range_comp_annulusToProdBall [PathConnectedSpace Q] {a :
     (haε : a < ε) :
     IsPathConnected (range (f ∘ annulusToProdBall : Q × annulus ℂ a ε → M)) := by
   have : PathConnectedSpace (annulus ℂ a ε) := isPathConnected_iff_pathConnectedSpace.1
-    (isPathConnected_annulus Complex.one_lt_rank_real_complex ha haε)
+    (coe_annulus_eq_ball_sdiff_closedBall (E := ℂ) a ε ▸
+      TauCeti.isPathConnected_ball_sdiff_closedBall Complex.one_lt_rank_real_complex 0
+        (ha.trans_lt haε) haε)
   exact _root_.isPathConnected_range (f.isOpenEmbedding_comp_annulusToProdBall a).continuous
 
 /-- The range of a product neighbourhood of radius `ε > 0` of a path connected `Q` is path
