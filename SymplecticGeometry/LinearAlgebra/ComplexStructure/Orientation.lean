@@ -135,13 +135,7 @@ theorem shortExact_orientation {U W : Type*} [AddCommGroup U] [Module ℝ U] [Fi
     rintro ⟨u, w⟩
     simp [he₁, (isComplexLinearMap_iff_apply _ _ _).1 hJf,
       (isComplexLinearMap_iff_apply _ _ _).1 hJs]
-  have hp : (J₁.orientation rfl).prod (J₂.orientation rfl) rfl rfl =
-      Orientation.reindex ℝ _ (finCongr finrank_prod) ((J₁.prod J₂).orientation rfl) := by
-    rw [← orientation_prod _ _ rfl rfl finrank_prod, orientation_eq_reindex]
-  rw [hp, Orientation.map_reindex, map_orientation he, orientation_eq_reindex,
-    ← Orientation.reindex_trans]
-  -- Both sides reindex the same orientation along casts between the same index types.
-  rfl
+  rw [← orientation_prod _ _ rfl rfl finrank_prod, map_orientation he, orientation_eq_reindex]
 
 end TauCeti.AlmostComplexStructure
 

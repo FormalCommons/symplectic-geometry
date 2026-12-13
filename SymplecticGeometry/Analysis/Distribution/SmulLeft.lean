@@ -14,7 +14,7 @@ import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 
 For a smooth function `g : E → ℝ`, a vector `v` and a test function or a distribution `T` on an
 open set `Ω`, the derivative along `v` of the product `g T` (Mathlib's `TestFunction.smulLeftCLM`
-and `Distribution.smulLeftCLM`) is `(∂_v g) T + g ∂_v T`:
+and Tau Ceti's `Distribution.smulLeftCLM`) is `(∂_v g) T + g ∂_v T`:
 
 * `TestFunction.lineDerivOp_smulLeftCLM`: the Leibniz rule for test functions;
 * `Distribution.lineDerivOp_smulLeftCLM`: the Leibniz rule for distributions, its transpose.
