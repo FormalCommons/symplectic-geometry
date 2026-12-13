@@ -334,8 +334,8 @@ Namespace `TauCeti.AlmostComplexStructure`, for an almost complex structure
 - `orientation_eq_complexOrientation`: Tau Ceti's `J.orientation rfl` is
   its `complexOrientation` of `V` with the complex structure
   `J.complexModule`.
-- `orientation_prod` (the orientation of `J₁.prod J₂` is the
-  product orientation). In real dimension two, a basis $(e, Je)$ gives
+- Tau Ceti's `orientation_prod` gives the orientation of `J₁.prod J₂` as the
+  product orientation. In real dimension two, a basis $(e, Je)$ gives
   the orientation of `J` by Tau Ceti's `orientation_eq_basis_orientation`.
 - `shortExact_orientation`: for a short exact sequence
   $0\to U\to V\to W\to 0$ whose maps are complex linear for `J₁`, `J`

@@ -19,7 +19,7 @@ makes it a complex vector space (Tau Ceti's `TauCeti.AlmostComplexStructure.comp
 which carries Tau Ceti's canonical real orientation `TauCeti.complexOrientation`: the orientation of
 `(v₁, J v₁, …, vₙ, J vₙ)` for any complex basis `(v₁, …, vₙ)`. This file shows that it is Tau
 Ceti's complex orientation `TauCeti.AlmostComplexStructure.orientation` of `J`, and how that
-orientation meets direct sums and short exact sequences of complex-linear maps.
+orientation meets short exact sequences of complex-linear maps.
 
 ## Main results
 
@@ -27,8 +27,6 @@ orientation meets direct sums and short exact sequences of complex-linear maps.
   `J` is the canonical orientation of the complex vector space `(V, J)`.
 * `TauCeti.AlmostComplexStructure.orientation_eq_reindex_orientation`: the complex orientations
   of `J` for two equal dimensions differ by reindexing.
-* `TauCeti.AlmostComplexStructure.orientation_prod`: the orientation of the direct sum `J₁ × J₂`
-  is the product of the orientations of `J₁` and `J₂`.
 * `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
   real basis `(e, i e)` induces the canonical orientation of the complex vector space.
 * `TauCeti.reindex_complexOrientation_of_isEmpty`: in complex dimension zero, the canonical
@@ -51,8 +49,7 @@ open Module
 
 namespace TauCeti.AlmostComplexStructure
 
-variable {V V' : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-  [AddCommGroup V'] [Module ℝ V'] [FiniteDimensional ℝ V']
+variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 
 /-- Under the complex structure induced by `J`, a finite-dimensional real space is
 finite-dimensional over `ℂ`. -/
@@ -103,28 +100,6 @@ theorem orientation_eq_of_complexModule_eq (J : AlmostComplexStructure V) [m : M
   subst h
   exact J.orientation_eq_complexOrientation
 
-/-- The orientation of the direct sum `J₁ × J₂` of two almost complex structures is the ordered
-product of their orientations, the directions of the first factor before those of the second. -/
-theorem orientation_prod (J₁ : AlmostComplexStructure V) (J₂ : AlmostComplexStructure V') :
-    (J₁.prod J₂).orientation rfl =
-      Orientation.reindex ℝ (V × V') (finCongr finrank_prod.symm)
-        ((J₁.orientation rfl).prod (J₂.orientation rfl) rfl rfl) := by
-  let := J₁.complexModule
-  let := J₂.complexModule
-  have := J₁.complexModule_isScalarTower
-  have := J₂.complexModule_isScalarTower
-  have := J₁.finiteDimensional_complexModule
-  have := J₂.finiteDimensional_complexModule
-  -- `J₁ × J₂` is multiplication by `i` on the product of the complex spaces `(V, J₁)`, `(V', J₂)`.
-  have hJ : J₁.prod J₂ = ofComplexModule (V × V') := by
-    ext p <;> simp
-  rw [hJ, orientation_ofComplexModule, orientation_eq_complexOrientation,
-    orientation_eq_complexOrientation,
-    Orientation.prod_reindex_finCongr, prod_complexOrientation, ← Orientation.reindex_trans,
-    ← Orientation.reindex_trans]
-  -- Both sides reindex the same orientation along casts between the same index types.
-  rfl
-
 /-- On a complex line `E`, a real basis `(e, i e)` induces the canonical orientation
 `TauCeti.complexOrientation E` of `E`, reindexed to `Fin 2`. -/
 theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul
@@ -162,9 +137,7 @@ theorem shortExact_orientation {U W : Type*} [AddCommGroup U] [Module ℝ U] [Fi
       (isComplexLinearMap_iff_apply _ _ _).1 hJs]
   have hp : (J₁.orientation rfl).prod (J₂.orientation rfl) rfl rfl =
       Orientation.reindex ℝ _ (finCongr finrank_prod) ((J₁.prod J₂).orientation rfl) := by
-    rw [orientation_prod, ← Orientation.reindex_trans,
-      show (finCongr finrank_prod.symm).trans (finCongr finrank_prod) = Equiv.refl _ from
-        Equiv.ext fun _ ↦ rfl, Orientation.reindex_refl, Equiv.refl_apply]
+    rw [← orientation_prod _ _ rfl rfl finrank_prod, orientation_eq_reindex]
   rw [hp, Orientation.map_reindex, map_orientation he, orientation_eq_reindex,
     ← Orientation.reindex_trans]
   -- Both sides reindex the same orientation along casts between the same index types.
