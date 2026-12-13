@@ -1406,9 +1406,6 @@ it into issues; the overview fixes its folders and its dependencies.
   Mathlib's `UpperHalfPlane` action and with Tau Ceti's
   `stdComplexSymplecticForm_tames_iff_im_pos`.
   General files about matrices, outside the part's folder, serve it:
-  Tau Ceti's `LinearAlgebra/Matrix/Symmetric.lean`
-  (`Matrix.isSymm_mul_nonsing_inv_of_transpose_mul_eq`: $AB^{-1}$ is symmetric
-  when $A^{T}B=B^{T}A$),
   `LinearAlgebra/Matrix/Block.lean` (the two identities between the blocks
   of $M$ that the first block column of $M^2=-1$ gives), and
   `Topology/Instances/Matrix.lean` (`Continuous.isOpen_setOfPred_isUnit_det`:
