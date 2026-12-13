@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Topology.VectorBundle.Complex.Structure
-public import TauCeti.Topology.VectorBundle.Conjugate
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.FiberBundle.Pullback
 
@@ -27,8 +26,8 @@ total space of `f *ᵖ K₁.Fiber` when they are from that of `f *ᵖ U₁`
 
 Now let `J₁` and `J₂` be continuous complex structures on real vector bundles `V₁` and `V₂` over
 the same base, and `Φ x : V₁ x ≃ V₂ x` real-linear equivalences of the fibres. If `Φ` intertwines
-`J₁` with `-J₂`, it is a complex-linear equivalence of `J₁.Fiber` with the conjugate bundle of
-`J₂.Fiber` (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivConjOfAnticommute`). When `Φ` is
+`J₁` with `-J₂`, it is a conjugate-linear equivalence of `J₁.Fiber` with `J₂.Fiber`
+(`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivConjOfAnticommute`). When `Φ` is
 continuous on total spaces, so is this equivalence, for any complex models of the two complex
 bundles.
 
@@ -59,7 +58,7 @@ public section
 
 noncomputable section
 
-open Bundle Module TauCeti.Conjugate
+open Bundle Module
 open scoped Topology
 
 namespace TauCeti.Bundle.ContinuousComplexStructure
@@ -140,29 +139,32 @@ theorem continuous_fiberEquivOfCommuteAt_pullback {X : Type*} [TopologicalSpace 
 
 end OverBaseMap
 
-/-! ### Maps to the conjugate bundle -/
+/-! ### Conjugate-linear maps -/
 
 section Anticommute
 
 variable (hΦ : ∀ b v, Φ b (J₁ b v) = -J₂ b (Φ b v))
 
-/-- A family of real-linear equivalences `Φ` that intertwines `J₁` with `-J₂`, as complex-linear
-equivalences from `J₁.Fiber b` to the conjugate of `J₂.Fiber b`. -/
-def fiberEquivConjOfAnticommute (b : B) : J₁.Fiber b ≃L[ℂ] ConjugateBundle J₂.Fiber b :=
-  ((J₁.fiberEquiv b).trans ((Φ b).trans ((J₂.fiberEquiv b).symm.trans toConjL'))).complexOfMapISmul
-    fun v ↦ ofConj.injective <| (J₂.fiberEquiv b).injective <| by
-      simp [hΦ, Complex.conj_I, neg_smul]
+/-- A family of real-linear equivalences `Φ` that intertwines `J₁` with `-J₂`, as conjugate-linear
+equivalences `J₁.Fiber b ≃ J₂.Fiber b`. -/
+def fiberEquivConjOfAnticommute (b : B) : J₁.Fiber b ≃L⋆[ℂ] J₂.Fiber b :=
+  let e := (J₁.fiberEquiv b).trans ((Φ b).trans (J₂.fiberEquiv b).symm)
+  { toEquiv := e.toEquiv
+    map_add' := e.map_add
+    map_smul' := e.toLinearMap.map_smul_eq_conj_smul_of_map_I_smul fun v ↦
+      (J₂.fiberEquiv b).injective <| by simp [e, hΦ]
+    continuous_toFun := e.continuous
+    continuous_invFun := e.symm.continuous }
 
 theorem fiberEquivConjOfAnticommute_apply (b : B) (v : J₁.Fiber b) :
     J₁.fiberEquivConjOfAnticommute J₂ Φ hΦ b v =
-      toConj ((J₂.fiberEquiv b).symm (Φ b (J₁.fiberEquiv b v))) := by
-  simp [fiberEquivConjOfAnticommute]
+      (J₂.fiberEquiv b).symm (Φ b (J₁.fiberEquiv b v)) :=
+  (rfl)
 
 @[simp]
-theorem fiberEquiv_ofConj_fiberEquivConjOfAnticommute (b : B) (v : J₁.Fiber b) :
-    J₂.fiberEquiv b (ofConj (J₁.fiberEquivConjOfAnticommute J₂ Φ hΦ b v)) =
-      Φ b (J₁.fiberEquiv b v) := by
-  rw [fiberEquivConjOfAnticommute_apply, ofConj_toConj, ContinuousLinearEquiv.apply_symm_apply]
+theorem fiberEquiv_fiberEquivConjOfAnticommute (b : B) (v : J₁.Fiber b) :
+    J₂.fiberEquiv b (J₁.fiberEquivConjOfAnticommute J₂ Φ hΦ b v) = Φ b (J₁.fiberEquiv b v) := by
+  rw [fiberEquivConjOfAnticommute_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 variable {G₁ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
   [FiniteDimensional ℝ F₁] [Fact (finrank ℝ F₁ = 2 * finrank ℂ G₁)]
@@ -174,13 +176,11 @@ theorem continuous_fiberEquivConjOfAnticommute
     (hc : Continuous fun p : TotalSpace F₁ V₁ ↦ TotalSpace.mk' F₂ (E := V₂) p.proj
       (Φ p.proj p.snd)) :
     Continuous fun p : TotalSpace G₁ J₁.Fiber ↦
-      TotalSpace.mk' (Conjugate G₂) (E := ConjugateBundle J₂.Fiber) p.proj
+      TotalSpace.mk' G₂ (E := J₂.Fiber) p.proj
         (J₁.fiberEquivConjOfAnticommute J₂ Φ hΦ p.proj p.snd) := by
-  refine ((ConjugateBundle.toConjHomeomorph G₂ J₂.Fiber).continuous.comp
-    (J₂.continuous_totalSpaceMk_fiberEquiv_symm G₂
-    (hc.comp (J₁.totalSpaceHomeomorph G₁).continuous))).congr fun p ↦ ?_
-  rw [Function.comp_apply, totalSpaceHomeomorph_apply,
-    ConjugateBundle.toConjHomeomorph_apply, fiberEquivConjOfAnticommute_apply]
+  refine (J₂.continuous_totalSpaceMk_fiberEquiv_symm G₂
+    (hc.comp (J₁.totalSpaceHomeomorph G₁).continuous)).congr fun p ↦ ?_
+  rw [totalSpaceHomeomorph_apply, fiberEquivConjOfAnticommute_apply]
 
 end Anticommute
 
