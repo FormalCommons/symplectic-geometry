@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.Topology.VectorBundle.Determinant.Conjugate
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.Conjugate
+public import TauCeti.Topology.VectorBundle.Conjugate
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.ContinuousMap.Defs
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Conjugate
 
 /-!
 # The first Chern class and the first Chern number
@@ -19,8 +19,9 @@ For a complex vector bundle `E → B` with finite-dimensional model `G`, the fir
 `c₁(E) ∈ H²(B; ℤ)` is Tau Ceti's `TauCeti.firstChernClass G E`, the first Chern class of the
 determinant line `TauCeti.DetBundle ℂ G E`. Tau Ceti proves its naturality
 (`TauCeti.firstChernClass_pullback`), its invariance under isomorphisms, also between different
-models (`TauCeti.firstChernClass_eq_of_fiberwise`), and its vanishing for a trivial bundle and in
-rank zero (`TauCeti.firstChernClass_trivial`, `TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`).
+models (`TauCeti.firstChernClass_eq_of_fiberwise`), its vanishing for a trivial bundle and in
+rank zero (`TauCeti.firstChernClass_trivial`, `TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`),
+and that the conjugate bundle has the opposite class (`TauCeti.firstChernClass_conjugateBundle`).
 This file adds what Tau Ceti does not have, and defines the first Chern number over a compact
 homologically oriented surface `M`, the integer `⟨c₁(E), [M]⟩`.
 
@@ -33,8 +34,6 @@ homologically oriented surface `M`, the integer `⟨c₁(E), [M]⟩`.
   `ContinuousMap.ofClass f`;
 * `firstChernClass_eq_complexEulerClass`: for a line bundle it is the Euler class of the bundle
   (from `TauCeti.firstChernClass_eq_lineFirstChernClass`);
-* `firstChernClass_conj`: the conjugate bundle has the opposite class
-  (from `TauCeti.DetBundle.conjugateHomeomorph`);
 * `chernNumber o hn G E`: the first Chern number over a compact oriented surface, with
   `chernNumber_neg_orientation`, `chernNumber_congr`, `chernNumber_detBundle`,
   `chernNumber_trivial`, `chernNumber_conj` and `chernNumber_pullback` (the number of a
@@ -121,19 +120,6 @@ theorem firstChernClass_eq_complexEulerClass
     firstChernClass G E = complexEulerClass G E hG := by
   rw [firstChernClass_eq_lineFirstChernClass hG, lineFirstChernClass_def]
 
-/-- **The first Chern class of the conjugate bundle** is the opposite of that of the bundle:
-`c₁(Ē) = -c₁(E)`. -/
-@[simp]
-theorem firstChernClass_conj :
-    firstChernClass (Conjugate G) (ConjugateBundle E) = -firstChernClass G E := by
-  -- The determinant line of `Ē` is the conjugate of the determinant line of `E`.
-  rw [firstChernClass_def, firstChernClass_def, lineFirstChernClass_def, lineFirstChernClass_def,
-    complexEulerClass_eq_of_fiberwise (finrank_complex.trans (finrank_self ℂ)) _
-      (φ := DetBundle.conjugateEquiv (F := G) (E := E))
-      ((DetBundle.conjugateHomeomorph (F := G) (E := E)).continuous.congr fun p ↦
-        DetBundle.conjugateHomeomorph_apply p)]
-  exact complexEulerClass_conjugateBundle_eq_neg_of_finrank_eq_one _
-
 end Class
 
 /-! ### The first Chern number over a surface -/
@@ -192,7 +178,7 @@ theorem chernNumber_detBundle :
 @[simp]
 theorem chernNumber_conj :
     chernNumber o hn (Conjugate G) (ConjugateBundle E) = -chernNumber o hn G E := by
-  rw [chernNumber_def, chernNumber_def, firstChernClass_conj, map_neg, ULift.neg_down]
+  rw [chernNumber_def, chernNumber_def, firstChernClass_conjugateBundle, map_neg, ULift.neg_down]
 
 /-- **The first Chern number of a pull-back** along a continuous map `f : M' → M` of compact
 oriented surfaces, `M` preconnected, is the degree of `f` times the number of the bundle:

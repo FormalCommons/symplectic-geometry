@@ -195,8 +195,10 @@ The class is Tau Ceti's `TauCeti.firstChernClass G E`, that of the line
 `D`, with `TauCeti.firstChernClass_def`, `TauCeti.firstChernClass_pullback`
 along `f : C(B', B)`, `TauCeti.firstChernClass_eq_of_fiberwise` (invariance under
 fibrewise isomorphisms, also between different models),
-`TauCeti.firstChernClass_trivial` and
-`TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero`. The file adds:
+`TauCeti.firstChernClass_trivial`,
+`TauCeti.firstChernClass_eq_zero_of_finrank_eq_zero` and
+`TauCeti.firstChernClass_conjugateBundle` (the conjugate bundle has the
+negated class). The file adds:
 
 - `firstChernClass_pullback_coe (f : K)`, for any
   `[ContinuousMapClass K B' B]`: the class of `f *ᵖ E` is the pull-back of
@@ -206,12 +208,6 @@ fibrewise isomorphisms, also between different models),
 - `firstChernClass_eq_complexEulerClass`: for a line bundle,
   `firstChernClass G E = complexEulerClass G E hG`, through
   `TauCeti.firstChernClass_eq_lineFirstChernClass`.
-- `firstChernClass_conj`: the conjugate bundle (Tau Ceti's
-  `Topology/VectorBundle/Conjugate.lean`) has the negated class.
-  `TauCeti.DetBundle.conjugateHomeomorph` identifies the determinant line of
-  the conjugate bundle with the conjugate of the determinant line, and
-  `TauCeti.complexEulerClass_conjugateBundle_eq_neg_of_finrank_eq_one`
-  applies.
 - `chernNumber o hn G E : ℤ`, for `o : TauCeti.HomologicalOrientation M E' 2`
   of a compact topological surface `M` and `hn : finrank ℝ E' = 2`: the
   integer under `o.evalFundamentalClass hn _ (ContinuousMap.id M)

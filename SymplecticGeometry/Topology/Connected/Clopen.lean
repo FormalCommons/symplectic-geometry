@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Connected.LocallyPathConnected
+import TauCeti.Topology.Connected.Basic
 
 /-!
 # Preconnected sets and clopen sets
@@ -31,10 +32,10 @@ with boundary, this shows that the interior of a connected manifold is connected
   preconnected union, if a subfamily has nonempty union and some member outside it is nonempty,
   then some member outside it meets that union. This is a one-step form of Tau Ceti's
   `IsPreconnected.transGen_of_iUnion_of_isClosed`, and is proved the same way.
-* `IsPreconnected.of_isOpen_of_union_eq_univ`: in a preconnected space covered by open sets `s`
-  and `t` that meet in a nonempty preconnected set, `s` is preconnected.
-* `IsPathConnected.of_isOpen_of_union_eq_univ`: the same for path connectedness, in a locally
-  path connected space.
+* `IsPathConnected.of_isOpen_of_union_eq_univ`: in a preconnected, locally path connected space
+  covered by open sets `s` and `t` that meet in a path connected set, `s` is path connected.
+  That `s` is preconnected is Tau Ceti's `IsPreconnected.sdiff_of_isPreconnected_sdiff`, with
+  the whole space, the closed set `sᶜ` and its open neighbourhood `t`.
 * `Continuous.induction₂_of_mapsTo_nhds`: for a continuous map `γ` from a preconnected linearly
   ordered space, and a neighbourhood `U b` of each point `b` of the target, a transitive relation
   that holds between any two points of each closed interval that `γ` maps into some `U b` holds
@@ -267,49 +268,15 @@ theorem IsPreconnected.exists_mem_sdiff_inter_nonempty [DecidableEq (Set X)]
     (hC₁n.mono fun y hy ↦ ⟨⟨C₁, (Finset.mem_sdiff.1 hC₁).1, hy⟩, C₁, hC₁, hy⟩)
   exact ⟨C, hC, x, hxQ, hxC⟩
 
-/-- In a preconnected space covered by two open sets `s` and `t` whose intersection is
-preconnected and nonempty, `s` is preconnected. A piece of a separation of `s` that misses
-`s ∩ t` misses `t`, so it is open and closed in the whole space. -/
-theorem IsPreconnected.of_isOpen_of_union_eq_univ [PreconnectedSpace X] {s t : Set X}
-    (hst : IsPreconnected (s ∩ t)) (hne : (s ∩ t).Nonempty) (hs : IsOpen s) (ht : IsOpen t)
-    (hunion : s ∪ t = univ) : IsPreconnected s := by
-  have key : ∀ u v : Set X, IsOpen u → IsOpen v → s ⊆ u ∪ v → s ∩ (u ∩ v) = ∅ →
-      s ∩ t ⊆ u → s ⊆ u := by
-    intro u v hu hv hsuv hdisj hstu
-    have hnot : ∀ y, y ∈ s → y ∈ u → y ∈ v → False := fun y h₁ h₂ h₃ ↦
-      (eq_empty_iff_forall_notMem.1 hdisj) y ⟨h₁, h₂, h₃⟩
-    have hcompl : (s ∩ v)ᶜ = t ∪ s ∩ u := by
-      ext y
-      simp only [mem_compl_iff, mem_inter_iff, mem_union, not_and]
-      refine ⟨fun h ↦ ?_, ?_⟩
-      · by_cases hyt : y ∈ t
-        · exact Or.inl hyt
-        · have hys : y ∈ s := (hunion.symm ▸ mem_univ y : y ∈ s ∪ t).resolve_right hyt
-          exact Or.inr ⟨hys, (hsuv hys).resolve_right (h hys)⟩
-      · rintro (hyt | ⟨hys, hyu⟩) hys' hyv
-        exacts [hnot y hys' (hstu ⟨hys', hyt⟩) hyv, hnot y hys hyu hyv]
-    have hclopen : IsClopen (s ∩ v) :=
-      ⟨by rw [← isOpen_compl_iff, hcompl]; exact ht.union (hs.inter hu), hs.inter hv⟩
-    rcases isClopen_iff.1 hclopen with h | h
-    · exact fun y hy ↦ (hsuv hy).resolve_right fun hyv ↦ (h ▸ ⟨hy, hyv⟩ : y ∈ (∅ : Set X))
-    · obtain ⟨y, hy⟩ := hne
-      exact (hnot y hy.1 (hstu hy) (h ▸ mem_univ y : y ∈ s ∩ v).2).elim
-  rw [isPreconnected_iff_subset_of_disjoint]
-  intro u v hu hv hsuv hdisj
-  have hdisj' : s ∩ t ∩ (u ∩ v) = ∅ :=
-    subset_empty_iff.1 (hdisj ▸ inter_subset_inter_left _ inter_subset_left)
-  rcases isPreconnected_iff_subset_of_disjoint.1 hst u v hu hv (inter_subset_left.trans hsuv)
-    hdisj' with h | h
-  · exact Or.inl (key u v hu hv hsuv hdisj h)
-  · exact Or.inr (key v u hv hu (union_comm u v ▸ hsuv) (inter_comm u v ▸ hdisj) h)
-
 /-- In a preconnected, locally path connected space covered by two open sets `s` and `t` whose
 intersection is path connected, `s` is path connected. -/
 theorem IsPathConnected.of_isOpen_of_union_eq_univ [PreconnectedSpace X]
     [LocallyPathConnectedSpace X] {s t : Set X} (hst : IsPathConnected (s ∩ t)) (hs : IsOpen s)
     (ht : IsOpen t) (hunion : s ∪ t = univ) : IsPathConnected s :=
-  hs.isConnected_iff_isPathConnected.1 ⟨hst.nonempty.mono inter_subset_left,
-    hst.isConnected.isPreconnected.of_isOpen_of_union_eq_univ hst.nonempty hs ht hunion⟩
+  hs.isConnected_iff_isPathConnected.1 ⟨hst.nonempty.mono inter_subset_left, by
+    simpa only [sdiff_compl, univ_inter] using isPreconnected_univ.sdiff_of_isPreconnected_sdiff
+      hs.isClosed_compl ht (compl_subset_iff_union.2 hunion) (subset_univ t)
+      (by simpa only [sdiff_compl, inter_comm] using hst.isConnected.isPreconnected)⟩
 
 open Set Filter Topology in
 /-- **Local-to-global along a continuous map out of an ordered space.** Let `γ` be a continuous
