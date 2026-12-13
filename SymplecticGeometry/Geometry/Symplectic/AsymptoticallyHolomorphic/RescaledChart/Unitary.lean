@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Topology.FiberBundle.Circle
 
@@ -286,7 +287,7 @@ structure RescaledUnitaryCharts (σ : SmoothTwoForm I M) (J : SmoothAlmostComple
 /-- The scale `√(2π k)` as a unit, for `k ≥ 1`. -/
 private theorem exists_unit_eq_sqrt (k : ℕ) : ∃ u : ℝˣ, 1 ≤ k → (u : ℝ) = √(2 * Real.pi * k) := by
   by_cases hk : 1 ≤ k
-  · refine ⟨Units.mk0 _ (Real.sqrt_ne_zero'.2 (by positivity)), fun _ ↦ rfl⟩
+  · exact ⟨Real.sqrtUnit (by positivity), fun _ ↦ Real.val_sqrtUnit _⟩
   · exact ⟨1, fun h ↦ absurd h hk⟩
 
 /-- **Existence of rescaled unitary charts.** On a compact boundaryless manifold `M` of dimension

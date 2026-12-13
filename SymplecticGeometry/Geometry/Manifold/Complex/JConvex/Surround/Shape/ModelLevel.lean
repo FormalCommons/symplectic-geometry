@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Analysis.Calculus.Morse.NormSq
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
@@ -507,18 +508,18 @@ def modelHandleSplitting {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       EuclideanSpace ℝ (Fin k) × WithLp 2 (EuclideanSpace ℝ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
   (((complexEuclideanEquivRealProd (Fin k)).prodCongr (.refl ℝ _)).trans
       (ContinuousLinearEquiv.prodAssoc ℝ _ _ _)).trans
-    ((ContinuousLinearEquiv.smulLeft (Units.mk0 √a (Real.sqrt_pos.2 ha).ne')).prodCongr
+    ((ContinuousLinearEquiv.smulLeft (Real.sqrtUnit ha)).prodCongr
       ((WithLp.prodContinuousLinearEquiv 2 ℝ _ _).symm.trans
-        (ContinuousLinearEquiv.smulLeft (Units.mk0 √b (Real.sqrt_pos.2 hb).ne'))))
+        (ContinuousLinearEquiv.smulLeft (Real.sqrtUnit hb))))
 
 theorem modelHandleSplitting_apply {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelHandleSplitting ha hb p = (√a • modelDiscProj k m p,
         √b • WithLp.toLp 2 (WithLp.toLp 2 fun j ↦ (p.1 j).im, p.2)) := by
   ext j
-  · simp [modelHandleSplitting]
+  · simp [modelHandleSplitting, Units.smul_def]
   · apply WithLp.ofLp_injective
-    ext j <;> simp [modelHandleSplitting]
+    ext j <;> simp [modelHandleSplitting, Units.smul_def]
 
 /-- For `0 < a` and `0 < b`, the model handle function `b t - a s` is Tau Ceti's quadratic model
 `(u, v) ↦ -‖u‖² + ‖v‖²` read through the splitting `modelHandleSplitting`. -/
