@@ -5,20 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dimension.Basic
 public import Mathlib.Topology.Homotopy.Equiv
 public import SymplecticGeometry.Topology.Sets.Annulus
-import Mathlib.Analysis.Normed.Module.Connected
 import TauCeti.Analysis.Normed.Module.Ball.Radial.PuncturedBall
 import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
 # Open annuli up to homotopy
 
-For a real normed space `E`, this file shows that the open annulus `a < ‖x‖ < b` is path
-connected when `0 ≤ a < b` and `E` has dimension at least two, and that for `0 ≤ a' ≤ a < b`
-the inclusion of the annulus `a < ‖x‖ < b` into the annulus `a' < ‖x‖ < b` is a homotopy
-equivalence. For the latter, Tau Ceti's radial push `TauCeti.puncturedBallPush` with
+For a real normed space `E`, this file shows that for `0 ≤ a' ≤ a < b` the inclusion of the
+annulus `a < ‖x‖ < b` into the annulus `a' < ‖x‖ < b` is a homotopy equivalence. Tau Ceti's
+radial push `TauCeti.puncturedBallPush` with
 radius `m = (a + b) / 2` moves each point of the larger annulus along its ray, never inward and
 never past norm `max ‖x‖ m`, and ends with norm at least `m`. So it is a deformation of the
 larger annulus into the smaller one that keeps the smaller one in itself, and
@@ -27,7 +24,6 @@ equivalence.
 
 ## Main results
 
-* `SymplecticGeometry.isPathConnected_annulus`: the annulus is path connected.
 * `SymplecticGeometry.annulusHomotopyEquiv`: the inclusion of `annulus E a b` into
   `annulus E a' b` as a homotopy equivalence, with `SymplecticGeometry.annulusHomotopyEquiv_toFun`.
 
@@ -44,24 +40,6 @@ open Set unitInterval TauCeti
 namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- For `0 ≤ a < b`, the open annulus `a < ‖x‖ < b` of a real normed space of dimension at least
-two is path connected. -/
-theorem isPathConnected_annulus (h : 1 < Module.rank ℝ E) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
-    IsPathConnected (annulus E a b : Set E) := by
-  have hS := (isPathConnected_sphere h (0 : E) zero_le_one).prod
-    ((convex_Ioo a b).isPathConnected (nonempty_Ioo.2 hab))
-  convert hS.image (f := fun p : E × ℝ ↦ p.2 • p.1) (by fun_prop) using 1
-  ext x
-  simp only [coe_annulus, mem_ofPred_eq, mem_image, Prod.exists, mem_prod, mem_sphere_iff_norm,
-    sub_zero, mem_Ioo]
-  refine ⟨fun hx ↦ ⟨‖x‖⁻¹ • x, ‖x‖, ⟨?_, hx⟩, ?_⟩, ?_⟩
-  · have : ‖x‖ ≠ 0 := (ha.trans_lt hx.1).ne'
-    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ this]
-  · have : ‖x‖ ≠ 0 := (ha.trans_lt hx.1).ne'
-    rw [smul_smul, mul_inv_cancel₀ this, one_smul]
-  · rintro ⟨u, r, ⟨hu, hr⟩, rfl⟩
-    rwa [norm_smul, hu, mul_one, Real.norm_of_nonneg (ha.trans hr.1.le)]
 
 section HomotopyEquiv
 

@@ -17,7 +17,8 @@ symplectic fibre sums are diffeomorphisms of such annuli, in a vector space or i
 ## Main definitions and results
 
 * `SymplecticGeometry.annulus E a b`: the open annulus `{x | a < ‖x‖ ∧ ‖x‖ < b}` of `E`, with
-  `coe_annulus` and `mem_annulus`.
+  `coe_annulus` and `mem_annulus`, and `coe_annulus_eq_ball_sdiff_closedBall`, which writes it
+  as a ball minus a closed ball about `0`.
 * `SymplecticGeometry.annulus_mono`: the annulus is monotone in its outer radius and antitone in
   its inner radius.
 * `SymplecticGeometry.map_mem_annulus_iff`: a semilinear isometry preserves membership in the
@@ -50,6 +51,13 @@ variable {E}
 @[simp]
 theorem coe_annulus (a b : ℝ) : (annulus E a b : Set E) = {x | a < ‖x‖ ∧ ‖x‖ < b} :=
   (rfl)
+
+/-- The open annulus `a < ‖x‖ < b` is the open ball of radius `b` about `0` minus the closed
+ball of radius `a` about `0`. -/
+theorem coe_annulus_eq_ball_sdiff_closedBall (a b : ℝ) :
+    (annulus E a b : Set E) = Metric.ball 0 b \ Metric.closedBall 0 a := by
+  ext
+  simp [and_comm]
 
 @[simp]
 theorem mem_annulus {a b : ℝ} {x : E} : x ∈ annulus E a b ↔ a < ‖x‖ ∧ ‖x‖ < b :=
