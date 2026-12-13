@@ -191,7 +191,7 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_ex
   have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
   rw [← hv, ← mul_pow]
   gcongr
-  rwa [mvfderiv_apply_eq_mfderiv_apply]
+  rwa [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
 
 namespace Bundle.ContinuousRiemannianMetric
 

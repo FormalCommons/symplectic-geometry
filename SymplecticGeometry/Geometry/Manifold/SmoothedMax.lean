@@ -105,7 +105,8 @@ theorem MDifferentiableAt.mvfderiv_smoothedMax (hf : MDifferentiableAt I 𝓘(�
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I g x :=
   -- For a real-valued function, `mvfderiv` is `mfderiv` followed by the identification of the
   -- tangent space of `ℝ` with `ℝ`, which is the identity by definition. Rewriting with
-  -- `mvfderiv_apply_eq_mfderiv_apply` does not get through the scalar multiples, whose types
+  -- `mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply` does not get through the scalar multiples,
+  -- whose types
   -- name different tangent spaces of `ℝ`, so the statement is checked by unfolding.
   hf.mfderiv_smoothedMax hg δ
 

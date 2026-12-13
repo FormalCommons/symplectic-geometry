@@ -348,7 +348,8 @@ theorem interior_couplingForm (hα : IsCircleConnectionForm α) (σ : SmoothTwoF
     funext (hα.couplingOneForm_apply_couplingField hβ)
   rw [add_apply, h0, zero_add, Pi.neg_apply,
     neg_apply, mextDeriv_ofFunction_apply, mextDerivₗ_apply, hC, hA]
-  rw [mvfderiv_sub_const, mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_sub_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+  NormedSpace.fromTangentSpace_apply]
 
 /-- **The coupling form of a connection form and a family of primitives.** Let `α` be a connection
 form with curvature `F`, let `τ` be a family of two-forms on `B` indexed by `[a, b]`, and let `σ`

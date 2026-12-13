@@ -130,7 +130,8 @@ theorem IsMomentMap.ker_differential_circle {σ : SmoothTwoForm I M}
   · intro hv
     refine LinearMap.ext_of_finrank_eq_one finrank_groupLieAlgebra_circle
       circlePeriodOneGenerator_ne_zero ?_
-    simp only [IsMomentMap.differential_apply, mvfderiv_apply_eq_mfderiv_apply,
+    simp only [IsMomentMap.differential_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply,
       LinearMap.zero_apply]
     exact hv
 

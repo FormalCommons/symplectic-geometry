@@ -194,7 +194,7 @@ theorem fiberMap_segmentHom (f₀ f₁ : E.circlePullback ⟶ E.circlePullback) 
     (segmentHom f₀ f₁).fiberMap b = (1 - algebraMap ℝ 𝕜 b.1.2) • f₀.fiberMap (b.1.1, b.2) +
       algebraMap ℝ 𝕜 b.1.2 • f₁.fiberMap (b.1.1, b.2) := by
   rw [segmentHom, fiberMap_add, fiberMap_smul, fiberMap_smul, fiberMap_pullbackForgetTime,
-    fiberMap_pullbackForgetTime, ContinuousMap.sub_apply, ContinuousMap.one_apply, time,
+    fiberMap_pullbackForgetTime, sub_apply, one_apply, time,
     ContinuousMap.coe_mk]
 
 theorem fiberMap_segmentHom_zero (f₀ f₁ : E.circlePullback ⟶ E.circlePullback) (w : X × Circle) :

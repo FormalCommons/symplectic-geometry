@@ -100,7 +100,6 @@ theorem ne_neg_of_tames [Nontrivial E] (hJ : σ.Tames J) (hK : σ.Tames K) (x : 
 
 variable {V : M → Type*} [∀ x, TopologicalSpace (V x)] [∀ x, AddCommGroup (V x)]
   [∀ x, Module ℂ (V x)] [∀ x, Module ℝ (V x)] [∀ x, IsTopologicalAddGroup (V x)]
-  [∀ x, ContinuousSMul ℝ (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, ContinuousSMul ℂ (V x)]
 
 /-- If a smooth two-form tames the smooth almost complex structures `J` and `K`, and the tangent

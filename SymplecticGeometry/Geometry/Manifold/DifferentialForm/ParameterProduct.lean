@@ -240,7 +240,8 @@ theorem mextDeriv_prod_apply_inl_eq_zero [PreconnectedSpace M] {n : ℕ}
     exact (Manifold.prodVectorField_apply (fun _ ↦ a i) (0 : (y : M) → TangentSpace I y) _).symm
   have hg0 (y : M) : mfderiv I 𝓘(ℝ, F) g y = 0 := by
     ext v
-    rw [← mvfderiv_apply_eq_mfderiv_apply]
+    rw [mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+    NormedSpace.fromTangentSpace_symm_apply]
     have h := mextDeriv_prod_apply_snoc_inr (hdφd (z := (p, y)) ⟨hp, trivial⟩) a v
     rw [mextDeriv_mextDeriv_of_isOpen hW hφ ⟨hp, trivial⟩] at h
     rw [FunLike.coe_zero, Pi.zero_apply, Finset.sum_eq_zero fun i _ ↦ ?_,

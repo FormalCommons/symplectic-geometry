@@ -553,8 +553,6 @@ end CompEventuallyEq
 
 section ImageVal
 
-omit [IsManifold I 1 M]
-
 variable [IsManifold I ∞ M] {W : Opens M} {V : Opens W}
 
 /-- Let `V` be an open subset of an open subset `W` of `M`, and `φ` a smooth form on `V` whose

@@ -292,7 +292,7 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
       simpa [y, hu_apply] using hu'1 i
     · refine le_max_of_le_right ?_
       induction e using Sym2.ind with
-      | h i j => simpa [y, l2_opNorm_toEuclideanCLM] using norm_apply_le_l2_opNorm S i j
+      | mk i j => simpa [y, l2_opNorm_toEuclideanCLM] using norm_apply_le_l2_opNorm S i j
   refine ⟨y, hyu, hyS, hyB, ?_⟩
   have hchart : symmKernelChart a y =
       (1 - vecMulVec u (Pi.single a 1))ᵀ * S * (1 - vecMulVec u (Pi.single a 1)) := by

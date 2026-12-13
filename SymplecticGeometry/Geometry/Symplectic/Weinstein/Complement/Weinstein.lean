@@ -445,7 +445,8 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
       rw [AddSubgroupClass.coe_sub, Pi.sub_apply, sub_apply]
       congr 1
       refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
-      rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]
+      rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      NormedSpace.fromTangentSpace_apply]
       exact Manifold.mfderiv_comp_subtype_val_apply _
   obtain ⟨f, c, hW, a, -, hfφ, hcrit⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
     (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφMorse.isGeneralizedMorse hφY

@@ -152,7 +152,6 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
     (fun i hi ↦ (hyF i hi).1.mdifferentiableAt (by simp)) hsum' (F i₀ y) v
   rw [J.dbarFunction_congr_of_eventuallyEq heq]
   set a := ρ₀ y ^ k * g.inner y v v
-  have ha : 0 ≤ a := mul_nonneg (pow_nonneg hy0 k) (g.inner_self_nonneg y v)
   -- Each term of the bound is at most `2 (Cᵢ + Bᵢ C'ᵢ) a`, squared.
   have hterm : ∀ i ∈ s, (|χ i y| * ‖J.dbarFunction (F i) y v‖ +
       ‖J.dbarFunction (fun y ↦ (χ i y : ℂ)) y v‖ * ‖F i y - F i₀ y‖) ^ 2 ≤

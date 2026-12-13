@@ -654,7 +654,8 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
     rw [hd, hval] at hv
     rw [TauCeti.mvfderiv_comp_apply_of_differentiableAt
       (hsymm ▸ (contDiff_modelLevel (n := 1)).differentiable one_ne_zero p)
-      (Φ.symm.mdifferentiableAt hn hιt), mvfderiv_apply_eq_mfderiv_apply, hsymm]
+      (Φ.symm.mdifferentiableAt hn hιt), mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      NormedSpace.fromTangentSpace_apply, hsymm]
     exact congrArg _ hv
   -- Every tangent vector at `ι x` is `A v` for `v = dΦ⁻¹ (ι x) w`.
   refine ContinuousLinearMap.ext fun w ↦ ?_

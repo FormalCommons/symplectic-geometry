@@ -42,7 +42,9 @@ theorem mpullback_const_smul_radialPrimitive (a : ℝ) :
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   -- `w` is a tangent vector at `x` and its image one at `a • x`; both sides are read in `V`.
   have hm : @Eq V (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (a • ·) x w) (a • w) :=
-    congrArg (· w) ((hasFDerivAt_id x).const_smul a).hasMFDerivAt.mfderiv
+    have hd : HasFDerivAt (fun x : V ↦ a • x) (a • ContinuousLinearMap.id ℝ V) x :=
+      (hasFDerivAt_id x).const_smul a
+    congrArg (· w) hd.hasMFDerivAt.mfderiv
   rw [mpullback_apply_one, radialPrimitive_apply, Pi.smul_apply,
     smul_apply, radialPrimitive_apply, hm]
   simp only [map_smul, smul_eq_mul]

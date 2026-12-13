@@ -289,6 +289,15 @@ theorem continuous_twistOneDelBarSobolev (hcover : ∀ x, ∃ i, x ∈ U i) (k :
     let _ := SmoothAlmostComplexStructure.frameTopology e U hU
     Continuous fun J ↦ twistOneDelBarSobolev J k := by
   let _ := SmoothAlmostComplexStructure.frameTopology e U hU
+  -- The vector bundle structures of the `𝒪(1)`-valued one-forms and of their endomorphisms,
+  -- given here because the instance search for the second exceeds the default limits.
+  have : VectorBundle ℝ (ℂ →L[ℝ] ℂ)
+      fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x :=
+    inferInstance
+  have : VectorBundle ℝ ((ℂ →L[ℝ] ℂ) →L[ℝ] ℂ →L[ℝ] ℂ) fun x : OnePoint ℂ ↦
+      (TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x) →L[ℝ]
+        TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x :=
+    Bundle.ContinuousLinearMap.vectorBundle (RingHom.id ℝ) _ _ _ _
   -- The `(0,1)`-projections are continuous into the frame topology of the preferred
   -- trivializations of the endomorphism bundle of the `𝒪(1)`-valued one-forms.
   have hΦ : Continuous fun J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦

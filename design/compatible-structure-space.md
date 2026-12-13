@@ -124,7 +124,7 @@ diffeomorphism. No Mathlib or Tau Ceti notion is redefined.
    tangent vector `a` at `J`, its reading is
    `Ĵ = mvfderiv 𝓘 ω.compatibleCLM J a`, the value of
    `mfderiv 𝓘 𝓘(ℝ, V →L[ℝ] V) ω.compatibleCLM J a` taken in `V →L[ℝ] V`
-   (`mvfderiv_apply_eq_mfderiv_apply`), so that products of readings are `*`.
+   (`mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply`), so that products of readings are `*`.
 4. **The complex structure, and integrability from the Cayley chart.** In
    Cayley coordinates $J=J_0(1+C)(1-C)^{-1}$ the differential is
    $\dot C\mapsto 2J_0(1-C)^{-1}\dot C(1-C)^{-1}$, and since $C$ and $\dot C$

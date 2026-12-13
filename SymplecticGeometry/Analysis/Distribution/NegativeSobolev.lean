@@ -98,7 +98,7 @@ theorem exists_norm_cutoffTempered_le_of_norm_le {T : 𝓓'(Ω, ℂ)} {ι : Type
         C' * (A * ‖SchwartzMap.toBesselPotentialSpaceCLM 1 2 f‖) := by
     have hle (h : 𝓓(Ω, ℂ)) : (eLpNorm (postcompCLM (𝕜 := ℝ) L h : E → ℝ) 2 volume).toReal ≤
         (eLpNorm (toSchwartzMapCLM ℂ h : E → ℂ) 2 volume).toReal :=
-      ENNReal.toReal_mono ((toSchwartzMapCLM ℂ h).memLp 2 volume).eLpNorm_ne_top
+      ENNReal.toReal_mono ((toSchwartzMapCLM ℂ h).memLp 2 two_ne_zero volume).eLpNorm_ne_top
         (eLpNorm_mono (postcompCLM (𝕜 := ℝ) L h).continuous.aestronglyMeasurable
           fun y ↦ by simpa using hL (h y))
     refine (hT' _ ((tsupport_comp_subset (map_zero L) g).trans hgV)).trans

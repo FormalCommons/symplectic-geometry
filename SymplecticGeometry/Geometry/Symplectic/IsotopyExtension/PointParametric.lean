@@ -119,7 +119,7 @@ theorem exists_isCompactlySupportedHamiltonian_param_apply_mk_zero_eq [FiniteDim
   refine (hσ.isNondegenerate.isInvertible_flat _).injective (ContinuousLinearMap.ext fun v ↦ ?_)
   rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
     SmoothTwoForm.isHamiltonianVectorField_iff.1 ((hgen t).isHamiltonianVectorField u),
-    mvfderiv_apply_eq_mfderiv_apply]
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact hdF t u v
 
 /-- **Moving the centres of a family of symplectic balls.** Let `σ` be a symplectic form on a

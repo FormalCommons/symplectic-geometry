@@ -107,7 +107,7 @@ theorem quadraticPerturbation_apply (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (z
   simp only [quadraticPerturbation_def, add_right_inj]
   refine Fintype.sum_congr _ _ fun e ↦ ?_
   induction e using Sym2.ind with
-  | h i j => simp [Sym2.mul_mk]
+  | mk i j => simp [Sym2.mul_mk]
 
 /-! ### Linearity in the coefficients -/
 
@@ -125,7 +125,7 @@ theorem quadraticPerturbation_apply_zero (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ
     zero_add]
   refine Finset.sum_eq_zero fun e _ ↦ ?_
   induction e using Sym2.ind with
-  | h i j => simp
+  | mk i j => simp
 
 theorem quadraticPerturbation_add (w w' : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     quadraticPerturbation (w + w') = quadraticPerturbation w + quadraticPerturbation w' := by
@@ -216,7 +216,7 @@ theorem quadraticPerturbation_quadraticPerturbationDilate (c : ℂ)
   · exact Finset.sum_congr rfl fun i _ ↦ by ring
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
     induction e using Sym2.ind with
-    | h i j => simp only [Sym2.lift_mk]; ring
+    | mk i j => simp only [Sym2.lift_mk]; ring
 
 /-- For `1 ≤ ‖c‖`, the dilated parameter `quadraticPerturbationDilate c w` has norm at most
 `‖c‖ ^ 2 * ‖w‖`. -/
@@ -357,7 +357,7 @@ theorem quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix
   refine Fintype.sum_congr _ _ fun e ↦ ?_
   rw [Finset.sum_congr rfl fun p hp ↦ by rw [(Finset.mem_filter.1 hp).2], ← Finset.sum_mul]
   induction e using Sym2.ind with
-  | h k l =>
+  | mk k l =>
     by_cases hkl : k = l
     · subst hkl
       have : ({p ∈ Finset.univ | s(p.1, p.2) = s(k, k)} : Finset (σ × σ)) = {(k, k)} := by
@@ -389,7 +389,7 @@ theorem norm_le_of_forall_norm_quadraticPerturbationMatrix_apply_le
     rintro (i | e)
     · exact hb i
     · induction e using Sym2.ind with
-      | h i j =>
+      | mk i j =>
         refine le_trans ?_ (hA i j)
         rw [quadraticPerturbationMatrix_apply, norm_mul]
         refine le_mul_of_one_le_left (norm_nonneg _) ?_
@@ -410,7 +410,7 @@ theorem contDiff_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
   refine (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_piLp_apply 2)).add
     (ContDiff.sum fun e _ ↦ contDiff_const.mul ?_)
   induction e using Sym2.ind with
-  | h i j => exact (contDiff_piLp_apply 2).mul (contDiff_piLp_apply 2)
+  | mk i j => exact (contDiff_piLp_apply 2).mul (contDiff_piLp_apply 2)
 
 theorem differentiable_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     Differentiable ℂ (quadraticPerturbation w) :=
@@ -469,7 +469,7 @@ theorem hasFDerivAt_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 �
       (Sym2.lift ⟨fun k l ↦ z k • EuclideanSpace.proj l + z l • EuclideanSpace.proj k,
         fun _ _ ↦ add_comm _ _⟩ e : EuclideanSpace ℂ σ →L[ℂ] ℂ) z := by
     induction e using Sym2.ind with
-    | h k l => exact (PiLp.hasFDerivAt_apply 2 z k).mul (PiLp.hasFDerivAt_apply 2 z l)
+    | mk k l => exact (PiLp.hasFDerivAt_apply 2 z k).mul (PiLp.hasFDerivAt_apply 2 z l)
   have hD : HasFDerivAt (quadraticPerturbation w)
       (∑ k, w (.inl k) • EuclideanSpace.proj k + ∑ e, w (.inr e) •
         (Sym2.lift ⟨fun k l ↦ z k • EuclideanSpace.proj l + z l • EuclideanSpace.proj k,
@@ -489,7 +489,7 @@ theorem hasFDerivAt_quadraticPerturbation (w : EuclideanSpace ℂ (σ ⊕ Sym2 �
     (fun _ _ ↦ Finset.mem_coe.2 (Finset.mem_univ _)) ?_ ?_
   · intro e _ he
     induction e using Sym2.ind with
-    | h k l =>
+    | mk k l =>
       have hk : k ≠ i := fun hk ↦ he ⟨l, by simp [hk]⟩
       have hl : l ≠ i := fun hl ↦ he ⟨k, by simp [hl, Sym2.eq_swap]⟩
       simp [hk, hl]

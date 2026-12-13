@@ -352,7 +352,8 @@ private theorem exists_contDiffOn_normalVector_covector
       (v : Fin k → TangentSpace 𝓘(ℝ, E) p) :
       mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.symm Φ.target φ (Φ p)
         (fun i ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ p (v i)) = φ p v := by
-    simpa only [mvfderiv_apply_eq_mfderiv_apply] using
+    simpa only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply] using
       Φ.mpullbackWithin_symm_apply_mvfderiv (by simp) φ hp v
   -- The slice point over `s`, and the tangent image of `Y` there, read in `Φ`.
   set z : F → E := fun s ↦ L (s, 0)
@@ -709,7 +710,9 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
     refine Eq.trans ?_ (ContinuousLinearMap.comp_apply _ _ _).symm
     rw [h.normalMap_apply]
     -- `d%` is `mfderiv` into `E`.
-    exact congrArg (fun b ↦ (L.symm b).2) (mvfderiv_apply_eq_mfderiv_apply _ _ _)
+    exact congrArg (fun b ↦ (L.symm b).2)
+      ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
+        (NormedSpace.fromTangentSpace_apply _ _))
   have hvF {y : F} (hy : y ∈ e.source) (hz : ι y ∈ (chartAt E z).source) : ContinuousAt vF y :=
     continuousAt_tangentCoordChange_mfderiv_apply ℝ (hι hy) hY.continuousAt hz
   have hγF {y : F} (hy : y ∈ e.source) (hU' : h.tangentialCoord (ι y) ∈ U) :

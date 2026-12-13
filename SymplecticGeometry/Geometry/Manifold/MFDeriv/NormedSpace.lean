@@ -35,8 +35,10 @@ linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector
 `mfderiv_comp_continuousLinearMap_apply`.
 
 `mvfderiv_eq_mfderiv` says that for a map into a normed space, `mvfderiv` is `mfderiv` into
-the self model of the target, as continuous linear maps. It is Tau Ceti's pointwise
-`mvfderiv_apply_eq_mfderiv_apply`, stated for the whole map.
+the self model of the target, as continuous linear maps. Tau Ceti's pointwise
+`mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply` passes through the identification
+`NormedSpace.fromTangentSpace` of the tangent spaces of `F` with `F`; this statement leaves that
+identification implicit, and its proof removes it with `NormedSpace.fromTangentSpace_apply`.
 
 `mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
 `g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
@@ -130,7 +132,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 differential into `𝓘(𝕜, F)`, the tangent spaces of `F` being `F` itself. -/
 theorem mvfderiv_eq_mfderiv (f : M → F) (x : M) :
     mvfderiv I f x = mfderiv I 𝓘(𝕜, F) f x :=
-  ContinuousLinearMap.ext (mvfderiv_apply_eq_mfderiv_apply f x)
+  ContinuousLinearMap.ext fun v ↦
+    (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply f x v).trans
+      (NormedSpace.fromTangentSpace_apply _ _)
 
 end ToMFDeriv
 

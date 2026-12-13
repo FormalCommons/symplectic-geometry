@@ -502,7 +502,8 @@ theorem memLp_indicator_coordFrameReading [Fintype ι] (hΩ : IsOpen Ω) (hψ : 
     MemLp (K.indicator (RoughForm.coordFrameReading b x
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) 2 μ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm b x μ hΩ hψ hK hKD
-  exact memLp_iff.2 ((hle f).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hle f).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
 
 /-- On a compact subset `K` of the chart image of `Ω`, the readings
 `RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
@@ -514,7 +515,8 @@ theorem memLp_indicator_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) 2 μ := by
   obtain ⟨C, hC, hle⟩ :=
     exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm b x μ hΩ hψ hK hKD
-  exact memLp_iff.2 ((hle h).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hle h).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
 
 /-- On a subset `K` of the chart image of `Ω`, the readings
 `RoughForm.coordFrameReading b x` of the difference `f - g` of two classes of square-integrable

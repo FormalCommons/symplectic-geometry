@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
-public import TauCeti.Geometry.Manifold.ConnectedSum.Sphere
+public import TauCeti.Geometry.Manifold.ConnectedSum.Sphere.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Euclidean.Inversion
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Sphere

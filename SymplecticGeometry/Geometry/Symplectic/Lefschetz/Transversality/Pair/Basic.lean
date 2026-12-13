@@ -419,7 +419,7 @@ theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
       D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hr v]
   have hA : pairOneZeroPart J α k s x =
       (C : ℂ × ℂ →L[ℝ] _) ∘L T ∘L mvfderiv I (D.chart k x) x := by
-    ext v <;> simp [C, T, key hs₁, key hs₂, -mvfderiv_apply_eq_mfderiv_apply]
+    ext v <;> simp [C, T, key hs₁, key hs₂]
   have h := ContinuousLinearMap.inv_rightInverseNorm_comp_le C T (mvfderiv I (D.chart k x) x)
   rw [← hA] at h
   have hp : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * √(2 * Real.pi * k) = 1 := by

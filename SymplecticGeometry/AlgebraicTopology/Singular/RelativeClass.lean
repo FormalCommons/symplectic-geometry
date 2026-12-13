@@ -317,10 +317,7 @@ lemma relClass_localHomologyMap {M N : Type w} [TopologicalSpace M] [Topological
   rw [TauCeti.localHomologyMap_def]
   refine (relClass_singularHomologyMap (P := ofSubset (Sᶜ : Set (TopCat.of M))) R σ hσ _).trans ?_
   congr 1
-  -- After the rewrite the two sides agree up to unfolding the source `(ofSubset Sᶜ).fst` of the
-  -- map of pairs, which is `TopCat.of M`.
   rw [ofSubsetMap_fst]
-  rfl
 
 end Abelian
 

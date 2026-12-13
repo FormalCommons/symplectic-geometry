@@ -134,7 +134,7 @@ theorem maslovPhase_mul_homotopic :
     (ContinuousMap.Homotopic.prodMap ⟨polarHomotopy (n := ι)⟩ ⟨polarHomotopy (n := ι)⟩)
   convert h using 1 <;> ext p
   · simp
-  · simp only [ContinuousMap.mul_apply, ContinuousMap.comp_apply, ContinuousMap.fst_apply,
+  · simp only [_root_.mul_apply, ContinuousMap.comp_apply, ContinuousMap.fst_apply,
       ContinuousMap.snd_apply, ContinuousMap.prodMap_apply, Prod.map_fst, Prod.map_snd,
       ContinuousMap.coe_mk, coe_maslovPhaseMap]
     rw [maslovPhase_inclusion_mul, maslovPhase_inclusion_polarUnitary,
@@ -156,7 +156,7 @@ theorem maslovIndex_toBasedLoop_mul (f g : C(Circle, GLSymplectic ι ℝ)) :
   rw [← maslovIndex_mul]
   exact maslovIndex_congr _ _ fun t ↦ by
     rw [Path.mul_apply, ContinuousMap.toBasedLoop_apply,
-      ContinuousMap.toBasedLoop_apply, ContinuousMap.toBasedLoop_apply, ContinuousMap.mul_apply]
+      ContinuousMap.toBasedLoop_apply, ContinuousMap.toBasedLoop_apply, _root_.mul_apply]
 
 /-! ### Complex-linear symplectic matrices -/
 

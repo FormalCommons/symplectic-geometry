@@ -274,7 +274,8 @@ theorem mvfderiv_compatibleCLM_apply (J : 𝒥) (a : ω.compatibleModel) :
       (2 : ℝ) • (ω.compatibleCLM ω.compatibleBase *
         Ring.inverse (1 - (ω.cayleyChart J : V →L[ℝ] V)) * (a : V →L[ℝ] V) *
           Ring.inverse (1 - (ω.cayleyChart J : V →L[ℝ] V))) := by
-  refine (mvfderiv_apply_eq_mfderiv_apply _ J a).trans ?_
+  refine ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ J a).trans
+      (NormedSpace.fromTangentSpace_apply _ _)).trans ?_
   rw [(hasMFDerivAt_compatibleCLM J).mfderiv]
   -- `a` is now read as a tangent vector, so the computation is made for a vector of the model.
   have h (b : ω.compatibleModel) : ((2 : ℝ) • (ContinuousLinearMap.mulLeftRight ℝ (V →L[ℝ] V)
@@ -319,7 +320,9 @@ theorem mfderiv_compatibleCLM_mem (J : 𝒥) (a : ω.compatibleModel) :
   -- The goal is stated in the tangent space of `V →L[ℝ] V`, so the formula for the differential
   -- is substituted through `congrArg` rather than rewritten.
   refine (congrArg (· ∈ ω.compatibleTangentSpaceCLM J.val)
-    ((mvfderiv_apply_eq_mfderiv_apply _ _ _).symm.trans (mvfderiv_compatibleCLM_apply J a))).mpr ?_
+    (((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
+        (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
+      (mvfderiv_compatibleCLM_apply J a))).mpr ?_
   rw [chartAt_eq] at hmem
   rw [mem_compatibleTangentSpaceCLM]
   convert hmem using 2
@@ -331,7 +334,7 @@ theorem mfderiv_compatibleCLM_mem (J : 𝒥) (a : ω.compatibleModel) :
 theorem mvfderiv_compatibleCLM_mem_compatibleTangentSpace (J : 𝒥)
     (a : TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :
     (dι[ω] J a).toLinearMap ∈ ω.compatibleTangentSpace J.val := by
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact mem_compatibleTangentSpaceCLM.1 (mfderiv_compatibleCLM_mem J a)
 
 /-- The ambient reading of a tangent vector at `J` is in the tangent space at `J` of the
@@ -493,7 +496,8 @@ theorem mvfderiv_compatibleCLM_compatibleTransport (J : 𝒥)
   have h2 := mfderiv_comp J (Ψ.arrowCongr Ψ).mdifferentiableAt
     ((contMDiff_compatibleCLM (n := 1)).mdifferentiableAt one_ne_zero (x := J))
   rw [hcomp, h2, ContinuousLinearEquiv.mfderiv_eq] at h1
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   exact (congrArg (fun L => L a) h1).symm
 
 /-- **Transitivity.** The linear symplectomorphisms act transitively on the `ω`-compatible

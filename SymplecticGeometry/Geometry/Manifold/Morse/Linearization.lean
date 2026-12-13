@@ -561,7 +561,8 @@ theorem isGradientLikeAt_of_mpullback_eventuallyEq_apply_sub {p : M}
   have h := VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X he₁ (e.map_source hp)
   rw [hX.eq_of_nhds, sub_self, map_zero, e.left_inv hp] at h
   refine (TauCeti.mdifferentiable_of_mem_maximalAtlas he₁).mfderiv_injective hp ?_
-  rw [map_zero, ← mvfderiv_apply_eq_mfderiv_apply]
+  rw [map_zero, mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+  NormedSpace.fromTangentSpace_symm_apply]
   -- `h` has its zero in `E`, the goal in the tangent space at `p`, which is `E`.
   exact h.symm
 

@@ -214,7 +214,9 @@ theorem fderiv_delReading_sub_smul_criticalPointCorrection_peakPair_zero {k : �
       hrk hc s (z := 0) (by simpa using half_pos hr0)] with y hy
     rw [hy, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_assoc]
   have hq0 : fderiv ℝ (c⁻¹ • f₀) 0 = 0 := by
-    rw [fderiv_const_smul_field, Pi.smul_apply, fderiv_quotientModel_zero, smul_zero]
+    rw [fderiv_const_smul_field, Pi.smul_apply, fderiv_quotientModel_zero]
+    -- Without the type, instance search for `smul_zero` gets stuck on metavariables.
+    exact smul_zero (A := StdSpace ι →L[ℝ] ℂ) c⁻¹
   rw [D.fderiv_delReading_zero_eq_of_fderiv_eq_zero hk hsq
     ((D.contDiff_quotientModel k a _ 0).const_smul c⁻¹).contDiffAt hq0, Pi.smul_comp]
 

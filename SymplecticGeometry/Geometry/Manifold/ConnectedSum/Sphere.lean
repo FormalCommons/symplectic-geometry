@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.ConnectedSum.Sphere
+public import TauCeti.Geometry.Manifold.ConnectedSum.Sphere.Basic
 
 /-!
 # Complementary balls

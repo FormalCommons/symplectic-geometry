@@ -116,7 +116,7 @@ namespace TauCeti.SmoothAlmostComplexStructure
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {V : M → Type*} [∀ x, TopologicalSpace (V x)] [∀ x, AddCommGroup (V x)] [∀ x, Module ℂ (V x)]
-  [∀ x, Module ℝ (V x)] [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, Module ℝ (V x)] [∀ x, IsTopologicalAddGroup (V x)]
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, ContinuousSMul ℂ (V x)]
 
 variable (j : SmoothAlmostComplexStructure I M) {x : M}
@@ -278,7 +278,7 @@ section Prod
 
 variable {W : M → Type*} [∀ x, TopologicalSpace (W x)] [∀ x, AddCommGroup (W x)]
   [∀ x, Module ℂ (W x)] [∀ x, Module ℝ (W x)] [∀ x, IsTopologicalAddGroup (W x)]
-  [∀ x, ContinuousSMul ℝ (W x)] [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
+  [∀ x, IsScalarTower ℝ ℂ (W x)] [∀ x, ContinuousSMul ℂ (W x)]
 
 /-- The `(0,1)`-part of a one-form with values in `V x × W x` is the pair of the `(0,1)`-parts of
 its components. -/
@@ -360,7 +360,7 @@ theorem delFunction_eq_complexLinearPartContinuousLinearMap {F : Type*} [NormedA
     j.delFunction f x = complexLinearPartContinuousLinearMap (j.toEndomorphism x)
       (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
   ext v
-  simp [delFunction_apply, complexLinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
+  simp [delFunction_apply, complexLinearPart_apply]
 
 /-- For a Riemannian metric on `M`, the operator `∂bar` on functions `f : M → F` into a complex
 normed space is the complex-antilinear part of the differential, the operator
@@ -371,7 +371,7 @@ theorem dbarFunction_eq_complexAntilinearPartContinuousLinearMap {F : Type*}
     j.dbarFunction f x = complexAntilinearPartContinuousLinearMap (j.toEndomorphism x)
       (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
   ext v
-  simp [dbarFunction_apply, complexAntilinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
+  simp [dbarFunction_apply, complexAntilinearPart_apply]
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of the rank-one form
 `η ⊗ w` has operator norm `‖a‖ ‖w‖ / 2`, where `a = Re η + Im η ∘ j` is the real one-form of

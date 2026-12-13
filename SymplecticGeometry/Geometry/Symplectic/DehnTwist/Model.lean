@@ -662,7 +662,8 @@ theorem _root_.Function.Even.mvfderiv_comp_cotangentNorm_eq_zero {g : ℝ → �
     funext fun w ↦ by simp only [Function.comp_apply, cotangentNorm_def]
   rw [ContinuousLinearMap.zero_comp] at hF
   ext w
-  rw [zero_apply, mvfderiv_apply_eq_mfderiv_apply, hfun]
+  rw [zero_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+  NormedSpace.fromTangentSpace_apply, hfun]
   exact (hF.mfderiv_comp_cotangentCoord_apply w).trans (zero_apply _)
 
 /-- For a twist profile `R`, the function `t ↦ R'(t) t - R(t)` is even. -/

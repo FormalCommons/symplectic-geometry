@@ -241,7 +241,8 @@ theorem fderivTransEquiv_mfderiv (v : TangentSpace 𝓘(ℂ, Fin (n + 1) → ℂ
     (mdifferentiableAt_iff_differentiableAt.1
       (((mdifferentiable c).symm.trans (mdifferentiable φ)).mdifferentiableAt hmem)))
   rw [c.symm_zero] at h
-  simp only [mvfderiv_apply_eq_mfderiv_apply, ContinuousLinearMap.comp_apply] at h
+  simp only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+  ContinuousLinearMap.comp_apply] at h
   rw [coe_fderivTransEquiv]
   exact h.symm
 

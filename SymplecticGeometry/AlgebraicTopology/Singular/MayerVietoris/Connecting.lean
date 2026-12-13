@@ -167,8 +167,6 @@ lemma chainComplexMap_toSmallSingularSubcomplex_comp_singularChainComplexπ {B :
       SSet.chainComplexMap (X.smallSingularSubcomplex 𝒰).ι R =
         SSet.chainComplexMap (toSSet.map (TopPair.ofSubset B).map) R := by
     rw [← Functor.map_comp, toSmallSingularSubcomplex_ι, TopPair.ofSubset_map]
-    -- `SSet.chainComplexMap` is the functor `(SSet.chainComplexFunctor C).obj R` on maps.
-    rfl
   exact ((reassoc_of% h₁) _).trans (TopPair.chainComplexMap_comp_singularChainComplexπ _ R)
 
 /-- For a member `A` of the family `𝒰` and a subset `B` of `X`, the chains of `A`, as small chains
@@ -185,8 +183,6 @@ lemma chainComplexMap_toSmallSingularSubcomplex_comp_singularChainComplexπ_eq {
       SSet.chainComplexMap (X.smallSingularSubcomplex 𝒰).ι R =
         SSet.chainComplexMap (toSSet.map (TopPair.Hom.fst (TopPair.excisionMap A B))) R := by
     rw [← Functor.map_comp, toSmallSingularSubcomplex_ι, TopPair.excisionMap_fst]
-    -- `SSet.chainComplexMap` is the functor `(SSet.chainComplexFunctor C).obj R` on maps.
-    rfl
   exact ((reassoc_of% h₁) _).trans (TopPair.singularChainComplexπ_pair_naturality _ R)
 
 end Small

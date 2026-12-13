@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
+public import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
-import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Differentiability of the ratio of two proportional sections of a vector bundle
@@ -27,7 +27,7 @@ instances of `SymplecticGeometry.Geometry.Manifold.Algebra.Structures` and
 
 When the model fibre is `𝕜'` itself, Tau Ceti's `Bundle.Trivialization.coordRatio` gives at each
 point `p` the scalar `e.coordRatio (σ p) (τ p)`, over `e.baseSet` the quotient of the coordinates
-of `τ p` and `σ p` in `e`, as `Bundle.Trivialization.coordRatio_eq_div_of_mem` states. Taking
+of `τ p` and `σ p` in `e`, as `Bundle.Trivialization.coordRatio_eq_div_snd` states. Taking
 `φ` to be the identity, this function is differentiable over `𝕜`, or `C^n` over `𝕜`, at every
 point of `e.baseSet` at which `σ` and `τ` are and `σ` does not vanish.
 
@@ -36,8 +36,6 @@ The proofs follow the differentiability step of Tau Ceti's
 
 ## Main results
 
-* `Bundle.Trivialization.coordRatio_eq_div_of_mem`: over the base set of `e`, the ratio is the
-  quotient of the coordinates of the two vectors in `e`.
 * `Bundle.Trivialization.eventuallyEq_div_of_eventually_eq_smul`: near `x`, a function `q` with
   `τ = q • σ` where `σ ≠ 0` is the quotient of the coordinates of `τ` and `σ` composed with `φ`.
 * `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`,
@@ -54,22 +52,6 @@ open Bundle Filter Set
 open scoped Manifold Topology ContDiff
 
 namespace Bundle.Trivialization
-
-section Div
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {B : Type*} [TopologicalSpace B]
-  {L : B → Type*} [TopologicalSpace (TotalSpace 𝕜 L)] [∀ x, TopologicalSpace (L x)]
-  [∀ x, AddCommMonoid (L x)] [∀ x, Module 𝕜 (L x)] [FiberBundle 𝕜 L]
-  (e : Trivialization 𝕜 (π 𝕜 L)) [e.IsLinear 𝕜]
-
-/-- Over the base set of a trivialization `e` of a bundle with model fibre `𝕜`, the ratio of
-`w` to `v` read in `e` is the quotient of the coordinates of `w` and `v` in `e`. -/
-theorem coordRatio_eq_div_of_mem {x : B} (hx : x ∈ e.baseSet) (v w : L x) :
-    e.coordRatio v w = (e ⟨x, w⟩).2 / (e ⟨x, v⟩).2 := by
-  rw [coordRatio_def, e.continuousLinearMapAt_apply_of_mem (R := 𝕜) hx,
-    e.continuousLinearMapAt_apply_of_mem (R := 𝕜) hx]
-
-end Div
 
 section General
 

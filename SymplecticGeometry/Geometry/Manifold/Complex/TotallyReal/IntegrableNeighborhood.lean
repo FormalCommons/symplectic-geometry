@@ -374,7 +374,8 @@ theorem pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply {p : V ×
       (I := 𝓘(ℝ, W)) (J := 𝓘(ℝ, V × V)) hS htgt u
     have hGG : (G.symm.toOpenPartialHomeomorph.symm : V × V → W) = G := by simp
     rw [← PartialDiffeomorph.subtypeRestr_toOpenPartialHomeomorph, hGG] at h
-    exact h.trans ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans
+    exact h.trans (((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (F := W) _ _ _).trans
+        (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
       (mvfderiv_eq_fderiv_apply _ _ _))
   have key := Φ.pushforwardEndomorphism_mfderiv_apply
     (AlmostComplexStructure.product V).constSmooth hsrc u

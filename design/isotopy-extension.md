@@ -297,7 +297,7 @@ topics: `CFC.contDiff_const_rpow`
 `selfAdjoint.contDiff_expUnitary_smul` (`Analysis/CStarAlgebra/Exponential.lean`),
 both files of this part, `Matrix.realifyCLM`, which `Connected.lean` imports from
 `Topology/Algebra/Matrix/Realify.lean` of *Lagrangian Grassmannian*, a merged file,
-and Tau Ceti's `SymplecticGroup.nonsing_inv_mem`.
+and Tau Ceti's `SymplecticGroup.nonsing_inv_mem_iff`.
 
 ### `Geometry/Manifold/SmoothEmbedding/Neighborhood.lean`
 

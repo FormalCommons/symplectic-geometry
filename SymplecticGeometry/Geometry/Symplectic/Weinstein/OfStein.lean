@@ -335,7 +335,8 @@ theorem mul_mvfderiv_dCLiouvilleField_comp {g g' g'' : ℝ → ℝ} {φ ψ a b :
     SmoothForm.extDerivWedgeₗ_apply, hcast, RoughForm.wedge_apply_one_one,
     mextDeriv_ofFunction_apply, covectorComplexStructure_apply_vec,
     SmoothForm.mextDerivₗ_ofFunction_apply, SmoothAlmostComplexStructure.apply_apply, map_neg,
-    ← mvfderiv_apply_eq_mfderiv_apply] at key
+    mfderiv_apply_eq_fromTangentSpace_symm_mvfderiv_apply,
+    NormedSpace.fromTangentSpace_symm_apply] at key
   linear_combination -key
 
 variable [FiniteDimensional ℂ E]

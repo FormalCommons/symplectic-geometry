@@ -92,8 +92,8 @@ theorem eLpNorm_wirtingerDeriv_le_eLpNorm_conjWirtingerDeriv (u : 𝓢(ℂ, F)) 
   rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at hle
   rw [← funext (SchwartzMap.wirtingerDerivCLM_apply u),
     ← funext (SchwartzMap.conjWirtingerDerivCLM_apply u)]
-  exact (ENNReal.toReal_le_toReal ((SchwartzMap.memLp _ 2 volume).eLpNorm_ne_top)
-      ((SchwartzMap.memLp _ 2 volume).eLpNorm_ne_top)).1 hle
+  exact (ENNReal.toReal_le_toReal ((SchwartzMap.memLp _ 2 two_ne_zero volume).eLpNorm_ne_top)
+      ((SchwartzMap.memLp _ 2 two_ne_zero volume).eLpNorm_ne_top)).1 hle
 
 /-- **The estimate for `∂̄ + μ ∂` on Schwartz functions**: if `‖μ‖ ≤ m` almost everywhere, then
 `(1 - m) ‖∂̄u‖₂ ≤ ‖∂̄u + μ ∂u‖₂`. -/
@@ -101,7 +101,7 @@ theorem eLpNorm_conjWirtingerDeriv_le_of_norm_le (u : 𝓢(ℂ, F)) {μ : ℂ �
     {m : ℝ≥0} (hμm : ∀ᵐ z, ‖μ z‖ ≤ m) :
     (1 - (m : ℝ≥0∞)) * eLpNorm (fun z ↦ conjWirtingerDeriv (⇑u) z 1) 2 volume ≤
       eLpNorm (fun z ↦ conjWirtingerDeriv (⇑u) z 1 + μ z • wirtingerDeriv (⇑u) z 1) 2 volume := by
-  have hm₁ := SchwartzMap.memLp (SchwartzMap.conjWirtingerDerivCLM F u) 2 volume
+  have hm₁ := SchwartzMap.memLp (SchwartzMap.conjWirtingerDerivCLM F u) 2 two_ne_zero volume
   rw [funext (SchwartzMap.conjWirtingerDerivCLM_apply u)] at hm₁
   exact one_sub_mul_eLpNorm_le_eLpNorm_add_smul one_le_two hμm
     (eLpNorm_wirtingerDeriv_le_eLpNorm_conjWirtingerDeriv u) hm₁.eLpNorm_ne_top

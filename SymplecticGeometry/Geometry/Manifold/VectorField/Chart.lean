@@ -126,7 +126,7 @@ theorem VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv (V : (x : M) →
   have h := mpullback_extChartAt_symm_apply_eq_mfderiv V ((extChartAt I x).map_target hu)
     (by simp [I.range_eq_univ])
   rw [(extChartAt I x).right_inv hu] at h
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
   exact h
 
@@ -299,7 +299,7 @@ theorem VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas
   have h := mpullback_extend_symm_apply_eq_mfderiv V he (e.map_target hz)
     (by simp)
   rw [e.extend_modelWithCornersSelf, OpenPartialHomeomorph.coe_toPartialEquiv, e.right_inv hz] at h
-  rw [mvfderiv_apply_eq_mfderiv_apply]
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   -- The two sides differ only in typing `de` with tangent spaces or with `E`, which agree.
   exact h
 
@@ -394,7 +394,7 @@ theorem VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback [IsManifo
   have h := (hΦ ⟨_, hz⟩).mfderiv_apply_mpullback one_ne_zero Z
   rw [e.right_inv hzt] at h
   rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V he hzt,
-    mvfderiv_apply_eq_mfderiv_apply, hV _ hz]
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply, hV _ hz]
   exact (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U) (f := e) _).symm.trans h
 
 /-- On a manifold modelled on `E`, let `e` be a chart of the `C¹` maximal atlas, `U` an open subset

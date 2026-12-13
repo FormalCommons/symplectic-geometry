@@ -150,7 +150,6 @@ theorem frameCovariantDerivative_twistCore_localTriv {y x : OnePoint ℂ}
   have hA : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun p ↦ twistTransition k p y p * s p) x
       (mvfderiv 𝓘(ℝ, ℂ) (fun p ↦ twistTransition k p y p * s p) x) := hg.hasMFDerivAt
   refine frameCovariantDerivative_eq_symmL_comp Complex.basisOneI hA (fun i ↦ ?_)
-    (by simpa using hx)
   filter_upwards [((chartAt ℂ y).open_source.mem_nhds hx)] with z hz
   have h := ((twistCore (𝕜 := ℂ) k).localTriv y).localFrameCoeff_eq_coeff (I := 𝓘(ℝ, ℂ))
     (b := Complex.basisOneI) (s := (s : Π p, (twistCore (𝕜 := ℂ) k).Fiber p)) (i := i)

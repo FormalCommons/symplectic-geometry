@@ -152,8 +152,9 @@ theorem exists_isothermal_coordinates [I.Boundaryless] (o : Manifold.Orientation
   refine ⟨ψ, hx, fun y hy ↦ ?_⟩
   let := o.fact_finrank_tangentSpace y
   refine (o.orientationAt y).isConformalMap_of_map_rightAngleRotation (fun v ↦ ?_) ?_
-  · rw [← rightAngleAlmostComplexStructure_apply, mvfderiv_apply_eq_mfderiv_apply,
-      mvfderiv_apply_eq_mfderiv_apply]
+  · rw [← rightAngleAlmostComplexStructure_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+  NormedSpace.fromTangentSpace_apply,
+      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
     exact ((hψ y hy).mfderiv_apply_commute v).trans
       (SmoothAlmostComplexStructure.ofComplexManifold_apply (E := ℂ) _ _)
   · -- The derivative of a partial diffeomorphism is injective, and the tangent plane is not zero.

@@ -153,7 +153,7 @@ theorem peakFunction_mul₂_mk (k : ℕ) (i j : ι) :
 theorem contDiff_peakFunction_mul₂ {n : ℕ∞} (k : ℕ) (e : Sym2 ι) :
     ContDiff ℝ n (peakFunction_mul₂ k e) := by
   induction e using Sym2.ind with
-  | h i j =>
+  | mk i j =>
     rw [peakFunction_mul₂_mk]
     exact (complexToRealEuclideanCoord ι i).contDiff.smul (contDiff_peakFunction_mul k j)
 
@@ -188,7 +188,7 @@ theorem exists_jetNormAt_peakFunction_mul₂_le (r : ℕ) :
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_peakFunction_mul_le (ι := ι) r
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k e z ↦ ?_⟩
   induction e using Sym2.ind with
-  | h i j =>
+  | mk i j =>
     rw [peakFunction_mul₂_mk]
     exact jetNormAt_coord_smul_le (contDiff_peakFunction_mul k j).contDiffAt i (h k j z)
 
@@ -208,7 +208,7 @@ theorem exists_jetNormAt_modelDbar_peakFunction_mul₂_le (r : ℕ) :
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_modelDbar_peakFunction_mul_le (ι := ι) r
   refine ⟨2 ^ r * C, N + 1, c, hc, fun k hk e z ↦ ?_⟩
   induction e using Sym2.ind with
-  | h i j =>
+  | mk i j =>
     rw [peakFunction_mul₂_mk]
     exact (jetNormAt_modelDbar_coord_smul_le
       (.of_forall fun _ ↦

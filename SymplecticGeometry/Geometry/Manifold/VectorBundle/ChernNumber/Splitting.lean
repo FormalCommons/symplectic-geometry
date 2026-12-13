@@ -785,8 +785,8 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
       simp only [Pout, ContinuousMap.comp_apply, ContinuousMap.coe_mk],
     zero_add, add_zero]
   -- The Maslov phase of the transition is the normalized determinant of the complex transition.
-  simp only [Pinv, Pout, ContinuousMap.comp_apply, maslovPhaseMap_apply, ContinuousMap.mul_apply,
-    ContinuousMap.inv_apply, ContinuousMap.coe_mk]
+  simp only [Pinv, Pout, ContinuousMap.comp_apply, maslovPhaseMap_apply, mul_apply,
+    inv_apply, ContinuousMap.coe_mk]
   exact J.toContinuousComplexStructure.maslovPhase_inv_mul_mul_eq_normalizedDet (hΘ₁Φ z)
     (hΘ₂Φ ⟨_, hz⟩) (hΨ z)
 

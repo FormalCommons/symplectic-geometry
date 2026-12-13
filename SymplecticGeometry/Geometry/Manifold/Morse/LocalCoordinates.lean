@@ -247,7 +247,8 @@ theorem isGradientLikeAt_of_mul_le_fderiv_comp_symm [T2Space M] [SigmaCompactSpa
       fderiv ℝ (f ∘ e.symm) (e y) (mvfderiv 𝓘(ℝ, E) e y v) =
         inner ℝ (mgradient 𝓘(ℝ, E) f y) v := by
     rw [e.fderiv_comp_symm_apply_of_mem_maximalAtlas (by simp) he hzt, inner_mgradient,
-      mvfderiv_apply_eq_mfderiv_apply e y v,
+      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply e y v,
+      NormedSpace.fromTangentSpace_apply,
       e.mfderiv_symm_apply_mfderiv_apply hys (mdifferentiableAt_of_mem_maximalAtlas he₁ hys)
         (mdifferentiableAt_symm_of_mem_maximalAtlas he₁ hzt) v,
       e.left_inv hys]

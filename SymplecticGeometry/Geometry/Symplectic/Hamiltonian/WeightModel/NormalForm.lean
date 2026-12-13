@@ -313,7 +313,8 @@ private theorem exists_weightChart_fundamentalVectorField_of_boundaryless [I'.Bo
     have h := chart'.mfderiv_symm_apply_mvfderiv_apply (by simp)
       (by simpa [chart'] using hΦsrc hz) (fundamentalVectorField (I := I) (G := G) I' ξ (Φ z))
     rw [hderiv (Φ z),
-      ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply, hvf _ (hΦsrc hz) ξ,
+      ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      NormedSpace.fromTangentSpace_apply, hvf _ (hΦsrc hz) ξ,
       weightInfinitesimalAction_apply, hchartΦ hz,
       show chart' (Φ z) = z from chart'.right_inv hz] at h
     simp only [hβα] at h

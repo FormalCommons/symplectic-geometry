@@ -192,7 +192,7 @@ theorem hadamardQuotient_mfderiv_apply_zero {v : ∀ p, TangentSpace IM (g p)} {
   have hΦ := ((hh.mfderiv_const (m := 0) (by simp)).continuousAt).comp hg
   rw [hadamardQuotient_zero, hadamardQuotient_zero,
     sectionLinearization_clm_apply_of_continuousAt_inCoordinates (b₂ := fun p ↦ h (g p)) hg
-      (hh.continuousAt.comp hg) hΦ ((mdifferentiableAt_totalSpace _ _).1 hv).2 hv0]
+      (hh.continuousAt.comp hg) hΦ ((mdifferentiableAt_totalSpace_iff _ _).1 hv).2 hv0]
   -- the two sides differ only by the identification of `TangentSpace` with the model space
   exact ContinuousLinearMap.comp_apply _ _ _
 
@@ -210,7 +210,8 @@ private theorem snd_trivialization_hadamardQuotient_zero {e : Trivialization F (
   refine (snd_trivialization_sectionLinearization_apply hg he hd h0 _).trans ?_
   have h1 := congrArg (fun L ↦ L (1 : ℝ)) (mvfderiv_curry_right x (0 : ℝ) hd)
   -- the right side of `h1` is the differential applied to `inr 1 = (0, 1)`
-  refine (mvfderiv_apply_eq_mfderiv_apply (I := IX.prod 𝓘(ℝ, ℝ)) _ _ _).symm.trans
+  refine ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (I := IX.prod 𝓘(ℝ, ℝ)) _ _ _).trans
+      (NormedSpace.fromTangentSpace_apply _ _)).symm.trans
     (h1.symm.trans ?_)
   refine (mvfderiv_eq_fderiv_apply (𝕜 := ℝ) _ _ (1 : ℝ)).trans ?_
   rw [funext (Function.curry_apply _ x)]
