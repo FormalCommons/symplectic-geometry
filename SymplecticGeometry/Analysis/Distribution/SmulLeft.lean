@@ -13,10 +13,10 @@ import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 # The Leibniz rule for products of distributions with smooth functions
 
 For a smooth function `g : E → ℝ`, a vector `v` and a test function or a distribution `T` on an
-open set `Ω`, the derivative along `v` of the product `g T` (Tau Ceti's `TestFunction.smulLeftCLM'`
+open set `Ω`, the derivative along `v` of the product `g T` (Mathlib's `TestFunction.smulLeftCLM`
 and `Distribution.smulLeftCLM`) is `(∂_v g) T + g ∂_v T`:
 
-* `TestFunction.lineDerivOp_smulLeftCLM'`: the Leibniz rule for test functions;
+* `TestFunction.lineDerivOp_smulLeftCLM`: the Leibniz rule for test functions;
 * `Distribution.lineDerivOp_smulLeftCLM`: the Leibniz rule for distributions, its transpose.
 
 The file also computes the derivative of `z ↦ ψ (L z) • v` for a real test function `ψ` and a
@@ -43,13 +43,14 @@ namespace TestFunction
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- **The Leibniz rule for test functions**: `∂_v (g φ) = (∂_v g) φ + g ∂_v φ`. -/
-theorem lineDerivOp_smulLeftCLM' (hg : ContDiff ℝ ∞ g) (φ : 𝓓(Ω, F)) (v : E) :
-    ∂_{v} (smulLeftCLM' hg φ) =
-      smulLeftCLM' (hg.fderiv_apply_const le_rfl v) φ + smulLeftCLM' hg (∂_{v} φ) := by
+theorem lineDerivOp_smulLeftCLM (hg : ContDiff ℝ ∞ g) (φ : 𝓓(Ω, F)) (v : E) :
+    ∂_{v} (smulLeftCLM Ω F ⊤ g φ) =
+      smulLeftCLM Ω F ⊤ (fun x ↦ fderiv ℝ g x v) φ + smulLeftCLM Ω F ⊤ g (∂_{v} φ) := by
   ext x
   have hφ : DifferentiableAt ℝ φ x := φ.contDiff.differentiable (by simp) x
-  simp only [lineDerivOp_apply_eq_fderiv, coe_smulLeftCLM, add_apply, smulLeftCLM'_apply]
-  rw [fderiv_smul (hg.differentiable (by simp) x) hφ]
+  simp only [lineDerivOp_apply_eq_fderiv, add_apply,
+    smulLeftCLM_apply_apply (hg.fderiv_apply_const (m := ∞) le_rfl v), smulLeftCLM_apply_apply hg]
+  rw [smulLeftCLM_apply hg, fderiv_fun_smul (hg.differentiable (by simp) x) hφ]
   simp [add_comm]
 
 /-- The derivative along `u` of `z ↦ ψ (L z) • v`, for a real test function `ψ` and a continuous
@@ -76,7 +77,7 @@ theorem lineDerivOp_smulLeftCLM (hg : ContDiff ℝ ∞ g) (T : 𝓓'(Ω, F)) (v 
       smulLeftCLM (hg.fderiv_apply_const le_rfl v) T + smulLeftCLM hg (∂_{v} T) := by
   ext φ
   simp only [lineDerivOp_apply_apply, smulLeftCLM_apply, add_apply,
-    map_neg, TestFunction.lineDerivOp_smulLeftCLM', map_add]
+    map_neg, TestFunction.lineDerivOp_smulLeftCLM hg, map_add]
   abel
 
 end Distribution

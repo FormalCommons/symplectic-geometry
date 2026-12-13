@@ -72,7 +72,7 @@ theorem smulLeftCLM_ofFun [FiniteDimensional ℝ E] {n : ℕ∞} {g : E → ℝ}
   have hgf : LocallyIntegrableOn (fun x ↦ g x • f x) Ω μ :=
     hf.continuousOn_smul Ω.isOpen.isLocallyClosed hg.continuous.continuousOn
   rw [smulLeftCLM_apply, ofFun_apply hf, ofFun_apply hgf]
-  simp [smul_smul, mul_comm]
+  simp [TestFunction.smulLeftCLM_apply_apply hg, smul_smul, mul_comm]
 
 /-- The distribution of a finite sum of functions locally integrable on `Ω` is the sum of their
 distributions. -/

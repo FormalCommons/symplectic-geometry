@@ -105,7 +105,8 @@ theorem smulLeftCLM_transportCLM (e : E' ≃L[ℝ] E) (h : MapsTo e Ω' V) (hg :
   simp only [smulLeftCLM_apply, transportCLM_apply]
   congr 1
   ext x
-  simp
+  simp [TestFunction.smulLeftCLM_apply_apply hg,
+    TestFunction.smulLeftCLM_apply_apply (hg.comp e.symm.contDiff)]
 
 end Distribution
 

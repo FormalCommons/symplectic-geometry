@@ -240,10 +240,10 @@ theorem secondOrderSystem_coordOfFun_apply (b : Module.Basis ι ℝ E)
       (hwV.ofReal_basis_repr bD l)
   -- The left side pairs `φ` with the coordinates of `w` through test functions `Ψ l`.
   let Ψ : κ → 𝓓(Ω, ℝ) := fun l ↦
-    (if l = k then ∑ i, ∑ j, TestFunction.smulLeftCLM' (hg i j) (∂_{e (b j)} (∂_{e (b i)} φ))
+    (if l = k then ∑ i, ∑ j, TestFunction.smulLeftCLM Ω ℝ ⊤ (g i j) (∂_{e (b j)} (∂_{e (b i)} φ))
       else 0) +
-      ∑ i, TestFunction.smulLeftCLM' (hβ k l i) (-∂_{e (b i)} φ) +
-      TestFunction.smulLeftCLM' (hγ k l) φ
+      ∑ i, TestFunction.smulLeftCLM Ω ℝ ⊤ (β k l i) (-∂_{e (b i)} φ) +
+      TestFunction.smulLeftCLM Ω ℝ ⊤ (γ k l) φ
   have h₁ : (∑ i, ∑ j, ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM (hg i j) (coordOfFun e hΩ bD w μ k))) +
       ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM (hβ k l i) (coordOfFun e hΩ bD w μ l)) +
       ∑ l, smulLeftCLM (hγ k l) (coordOfFun e hΩ bD w μ l)) φ =
@@ -262,7 +262,9 @@ theorem secondOrderSystem_coordOfFun_apply (b : Module.Basis ι ℝ E)
   simp only [map_add, map_neg, map_sum, map_smul, smul_eq_mul, hwB, hwC]
   by_cases hy : y ∈ V
   · simp only [smul_eq_mul, map_neg, Finset.sum_neg_distrib, add_apply, apply_ite,
-      FunLike.coe_zero, ite_apply, sum_apply, TestFunction.smulLeftCLM'_apply,
+      FunLike.coe_zero, ite_apply, sum_apply, TestFunction.smulLeftCLM_apply_apply (hg _ _),
+      TestFunction.smulLeftCLM_apply_apply (hβ _ _ _),
+      TestFunction.smulLeftCLM_apply_apply (hγ _ _),
       hgA _ _ y hy, hβB _ _ _ y hy, hγC _ _ y hy,
       TestFunction.lineDerivOp_apply,
       neg_mul, Pi.zero_apply, neg_apply, neg_neg, hbD, Complex.real_smul, Complex.ofReal_add,
